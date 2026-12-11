@@ -1,5 +1,9 @@
 {
   "@@locale": "fr",
+  "pendingWithdrawalBannerLabel": "Avis de confidentialité",
+  "pendingWithdrawalBannerClosed": "Certaines autorisations ont été désactivées pour votre sécurité.",
+  "pendingWithdrawalBannerLoopStopped": "Nous n'avons pas pu terminer la désactivation de certaines autorisations, nous avons donc arrêté de réessayer.",
+  "pendingWithdrawalBannerOk": "OK",
   "bloodCatalogRangeTitle": "À propos de ces plages",
   "bloodCatalogRangeBody": "Il s’agit de plages du catalogue, et non de celles de votre bilan de laboratoire. Vérifiez les unités et l’intervalle de référence indiqués sur votre propre compte rendu.",
   "bloodCatalogReviewTitle": "Examiner vos résultats",

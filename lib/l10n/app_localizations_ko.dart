@@ -9,6 +9,19 @@ class AppLocalizationsKo extends AppLocalizations {
   AppLocalizationsKo([String locale = 'ko']) : super(locale);
 
   @override
+  String get pendingWithdrawalBannerLabel => '개인정보 알림';
+
+  @override
+  String get pendingWithdrawalBannerClosed => '안전을 위해 일부 권한이 꺼졌어요.';
+
+  @override
+  String get pendingWithdrawalBannerLoopStopped =>
+      '일부 권한 끄기를 완료하지 못해 재시도를 멈췄어요.';
+
+  @override
+  String get pendingWithdrawalBannerOk => '확인';
+
+  @override
   String get bloodCatalogRangeTitle => '이 범위에 관하여';
 
   @override

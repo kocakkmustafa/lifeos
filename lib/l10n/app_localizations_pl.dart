@@ -9,6 +9,20 @@ class AppLocalizationsPl extends AppLocalizations {
   AppLocalizationsPl([String locale = 'pl']) : super(locale);
 
   @override
+  String get pendingWithdrawalBannerLabel => 'Informacja o prywatności';
+
+  @override
+  String get pendingWithdrawalBannerClosed =>
+      'Niektóre zgody zostały wyłączone dla Twojego bezpieczeństwa.';
+
+  @override
+  String get pendingWithdrawalBannerLoopStopped =>
+      'Nie udało się dokończyć wyłączania niektórych zgód, więc przerwaliśmy ponawianie.';
+
+  @override
+  String get pendingWithdrawalBannerOk => 'OK';
+
+  @override
   String get bloodCatalogRangeTitle => 'O tych zakresach';
 
   @override

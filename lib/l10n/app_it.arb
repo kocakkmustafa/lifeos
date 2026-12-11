@@ -1,4 +1,8 @@
 {
+  "pendingWithdrawalBannerLabel": "Avviso sulla privacy",
+  "pendingWithdrawalBannerClosed": "Alcuni permessi sono stati disattivati per la tua sicurezza.",
+  "pendingWithdrawalBannerLoopStopped": "Non siamo riusciti a completare la disattivazione di alcuni permessi, quindi abbiamo smesso di riprovare.",
+  "pendingWithdrawalBannerOk": "OK",
   "bloodCatalogRangeTitle": "Informazioni su questi intervalli",
   "bloodCatalogRangeBody": "Questi sono intervalli di catalogo, non quelli del tuo referto di laboratorio. Controlla le unità e l'intervallo di riferimento riportati sul tuo referto.",
   "bloodCatalogReviewTitle": "Esamina i tuoi risultati",

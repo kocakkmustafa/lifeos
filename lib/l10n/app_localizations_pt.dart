@@ -9,6 +9,20 @@ class AppLocalizationsPt extends AppLocalizations {
   AppLocalizationsPt([String locale = 'pt']) : super(locale);
 
   @override
+  String get pendingWithdrawalBannerLabel => 'Aviso de privacidade';
+
+  @override
+  String get pendingWithdrawalBannerClosed =>
+      'Algumas permissões foram desativadas por segurança.';
+
+  @override
+  String get pendingWithdrawalBannerLoopStopped =>
+      'Não conseguimos concluir a desativação de algumas permissões e paramos de tentar.';
+
+  @override
+  String get pendingWithdrawalBannerOk => 'Entendi';
+
+  @override
   String get bloodCatalogRangeTitle => 'Sobre estas faixas';
 
   @override
@@ -14502,6 +14516,20 @@ class AppLocalizationsPt extends AppLocalizations {
 /// The translations for Portuguese, as used in Brazil (`pt_BR`).
 class AppLocalizationsPtBr extends AppLocalizationsPt {
   AppLocalizationsPtBr() : super('pt_BR');
+
+  @override
+  String get pendingWithdrawalBannerLabel => 'Aviso de privacidade';
+
+  @override
+  String get pendingWithdrawalBannerClosed =>
+      'Algumas permissões foram desativadas por segurança.';
+
+  @override
+  String get pendingWithdrawalBannerLoopStopped =>
+      'Não conseguimos concluir a desativação de algumas permissões e paramos de tentar.';
+
+  @override
+  String get pendingWithdrawalBannerOk => 'Entendi';
 
   @override
   String get bloodCatalogRangeTitle => 'Sobre estas faixas';

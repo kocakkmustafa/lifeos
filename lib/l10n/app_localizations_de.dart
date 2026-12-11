@@ -9,6 +9,20 @@ class AppLocalizationsDe extends AppLocalizations {
   AppLocalizationsDe([String locale = 'de']) : super(locale);
 
   @override
+  String get pendingWithdrawalBannerLabel => 'Datenschutzhinweis';
+
+  @override
+  String get pendingWithdrawalBannerClosed =>
+      'Einige Berechtigungen wurden zu deiner Sicherheit ausgeschaltet.';
+
+  @override
+  String get pendingWithdrawalBannerLoopStopped =>
+      'Wir konnten das Ausschalten einiger Berechtigungen nicht abschließen und haben weitere Versuche gestoppt.';
+
+  @override
+  String get pendingWithdrawalBannerOk => 'OK';
+
+  @override
   String get bloodCatalogRangeTitle => 'Über diese Bereiche';
 
   @override
