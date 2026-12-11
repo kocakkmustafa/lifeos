@@ -105,6 +105,24 @@ class _BootScreenState extends ConsumerState<BootScreen> {
       _error = null;
     });
 
+    // `appDatabaseProvider` önceki (başarısız) açılışı ÖNBELLEKTE tutar: eski
+    // örnek yeniden denemede aynı hatayı verir. Taze örnek için sağlayıcı
+    // yenilenir, eski örnek beklenerek kapatılır (LIFE-229A).
+    if (ref.read(appDatabaseProvider.exists)) {
+      final stale = ref.read(appDatabaseProvider);
+      ref.invalidate(appDatabaseProvider);
+      try {
+        await stale.close();
+      } catch (e) {
+        if (!mounted) return;
+        setState(() {
+          _status = DbBootStatus.failedUnknown;
+          _error = e;
+        });
+        return;
+      }
+    }
+
     final db = ref.read(appDatabaseProvider);
     final status = await DbOpenGuard.open(db);
 
@@ -143,24 +161,8 @@ class _BootScreenState extends ConsumerState<BootScreen> {
         _status = DbBootStatus.loading;
         _error = null;
       });
-      // `appDatabaseProvider` önceki (başarısız) açılışı ÖNBELLEKTE tutar: eski
-      // örnek yeniden denemede aynı hatayı verir, güvenli depo düzelse bile
-      // açılmaz. Taze bir örnek için sağlayıcı yenilenir; eski örnek ayrıca
-      // beklenerek kapanır (açılmışsa yeni örnekle yarışmasın).
-      try {
-        if (ref.read(appDatabaseProvider.exists)) {
-          final stale = ref.read(appDatabaseProvider);
-          ref.invalidate(appDatabaseProvider);
-          await stale.close();
-        }
-      } catch (e) {
-        if (!mounted) return;
-        setState(() {
-          _status = DbBootStatus.failedUnknown;
-          _error = e;
-        });
-        return;
-      }
+      // Taze `appDatabaseProvider` örneği `_tryBootstrap` içinde kurulur (#400
+      // ile aynı yerleşim; `_initializeApp` sonunda oraya varır).
       await _initializeApp();
     } finally {
       _retryBusy = false;

@@ -395,11 +395,7 @@ void main() {
     });
   });
 
-  // BİLİNEN (çözülmedi): gövde geçer (işaretle doğrulandı), ama bu vakada test
-  // sonu `Hive.close()` dönmüyor ve koşu zaman aşımına dek asılı kalır
-  // (Kayıt Ekleri/LIFE-229A Bulgu, «Açık» bölümü). Ürün düzeltmesinden sonra
-  // yeniden bakılacak.
-  appTest('A2 sıfırlamasız «Tekrar dene»: tam açılış koşar, Hive yeniden '
+  appTest('A2sıfırlamasız «Tekrar dene»: tam açılış koşar, Hive yeniden '
       'başlatılmaz, hiçbir dosya değişmez, ekran yine kurtarma ekranı', (
     tester,
   ) async {
