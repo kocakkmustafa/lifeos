@@ -148,6 +148,74 @@ void main() {
     expect(find.text(_secret), findsNothing);
   });
 
+  final cover = find.byKey(const ValueKey('app-privacy-cover'));
+
+  testWidgets('inactive: örtü görünür; resumed + kilit kapalı: örtü kalkar', (
+    tester,
+  ) async {
+    SharedPreferences.setMockInitialValues({});
+    final auth = _FakeAuth();
+    await tester.pumpWidget(_harness(auth));
+    await _settle(tester);
+    expect(cover, findsNothing);
+
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+    await tester.pump();
+    expect(cover, findsOneWidget);
+
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+    await tester.pump();
+    expect(cover, findsNothing);
+    expect(find.text(_secret), findsOneWidget);
+    expect(auth.calls, 0);
+  });
+
+  testWidgets('paused: örtü görünür; örtü ekran okuyucuya içerik sızdırmaz', (
+    tester,
+  ) async {
+    SharedPreferences.setMockInitialValues({});
+    final handle = tester.ensureSemantics();
+    await tester.pumpWidget(_harness(_FakeAuth()));
+    await _settle(tester);
+    expect(find.semantics.byLabel(_secret), findsOneWidget);
+
+    final binding = tester.binding;
+    binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+    binding.handleAppLifecycleStateChanged(AppLifecycleState.hidden);
+    binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
+    await tester.pump();
+    expect(cover, findsOneWidget);
+    expect(find.semantics.byLabel(_secret), findsNothing);
+    handle.dispose();
+  });
+
+  testWidgets('kilit açıkken süre aşılan dönüşte örtü yerine kilit ekranı', (
+    tester,
+  ) async {
+    SharedPreferences.setMockInitialValues({AppLockPreferences.key: true});
+    var now = DateTime(2026, 12, 11, 12);
+    final auth = _FakeAuth(
+      outcomes: [AppLockOutcome.success, AppLockOutcome.failed],
+    );
+    await tester.pumpWidget(_harness(auth, clock: () => now));
+    await _settle(tester);
+
+    final binding = tester.binding;
+    binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+    binding.handleAppLifecycleStateChanged(AppLifecycleState.hidden);
+    binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
+    await tester.pump();
+    expect(cover, findsOneWidget);
+    now = now.add(kAppLockGrace);
+    binding.handleAppLifecycleStateChanged(AppLifecycleState.hidden);
+    binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+    binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+    await _settle(tester);
+    expect(cover, findsNothing);
+    expect(find.text('LifeOS kilitli'), findsOneWidget);
+    expect(find.text(_secret), findsNothing);
+  });
+
   test('tercih kalıcıdır', () async {
     SharedPreferences.setMockInitialValues({});
     final container = ProviderContainer();

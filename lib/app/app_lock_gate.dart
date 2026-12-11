@@ -27,6 +27,10 @@ class AppLockGate extends ConsumerStatefulWidget {
 class _AppLockGateState extends ConsumerState<AppLockGate>
     with WidgetsBindingObserver {
   bool _locked = false;
+
+  /// Uygulama ön planda değilken (uygulama değiştirici önizlemesi dahil)
+  /// içeriği örter. Kilit ayarından bağımsızdır.
+  bool _covered = false;
   bool _coldStartApplied = false;
   bool _authInFlight = false;
   DateTime? _backgroundedAt;
@@ -65,16 +69,21 @@ class _AppLockGateState extends ConsumerState<AppLockGate>
       case AppLifecycleState.paused:
       case AppLifecycleState.hidden:
         _backgroundedAt ??= _now();
+        if (!_covered) setState(() => _covered = true);
       case AppLifecycleState.resumed:
         final since = _backgroundedAt;
         _backgroundedAt = null;
-        if (_enabled &&
+        final relock =
+            _enabled &&
             since != null &&
-            _now().difference(since) >= kAppLockGrace) {
-          setState(() => _locked = true);
-        }
+            _now().difference(since) >= kAppLockGrace;
+        setState(() {
+          _covered = false;
+          if (relock) _locked = true;
+        });
         if (_locked) _tryUnlock();
       case AppLifecycleState.inactive:
+        if (!_covered) setState(() => _covered = true);
       case AppLifecycleState.detached:
         break;
     }
@@ -109,11 +118,39 @@ class _AppLockGateState extends ConsumerState<AppLockGate>
           offstage: _locked,
           child: TickerMode(
             enabled: !_locked,
-            child: ExcludeSemantics(excluding: _locked, child: widget.child),
+            child: ExcludeSemantics(
+              excluding: _locked || _covered,
+              child: widget.child,
+            ),
           ),
         ),
         if (_locked) _LockScreen(onUnlock: _tryUnlock),
+        if (_covered && !_locked) const _PrivacyCover(),
       ],
+    );
+  }
+}
+
+/// Arka plana geçişte uygulama değiştiricide görünen önizlemeyi örter.
+/// Metin ve anlamsal düğüm taşımaz: ekran okuyucuya içerik sızdırmaz.
+class _PrivacyCover extends StatelessWidget {
+  const _PrivacyCover();
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = LifePalette.of(context);
+    return ExcludeSemantics(
+      child: ColoredBox(
+        key: const ValueKey('app-privacy-cover'),
+        color: Theme.of(context).scaffoldBackgroundColor,
+        child: Center(
+          child: Icon(
+            Icons.lock_outline,
+            size: 40,
+            color: palette.inkSecondary,
+          ),
+        ),
+      ),
     );
   }
 }
