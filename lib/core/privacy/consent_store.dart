@@ -1,6 +1,6 @@
 import 'dart:convert';
 
-import 'package:flutter/foundation.dart' show visibleForTesting;
+import 'package:flutter/foundation.dart' show debugPrint, visibleForTesting;
 import 'package:lifeos/core/privacy/pending_withdrawal.dart';
 import 'package:lifeos/core/services/supabase_service.dart';
 import 'package:lifeos/core/storage/hive_service.dart';
@@ -109,6 +109,29 @@ class SecureSettingsConsentStore implements ConsentStore {
       await PendingWithdrawalFlag.clear();
     }
     return saved;
+  }
+
+  /// Açılışta bayrak kapatma uyguluyorsa kapatma görüntüsünü bir kez diske
+  /// yazar (YENİ-55); başarılı yazım bayrağı da temizler. Yazılamazsa kapatma
+  /// bellekte her açılışta sürer (güvenli yön). `true`: yazıldı ya da gerek yok.
+  static Future<bool> persistBootClosure() async {
+    try {
+      if (!PendingWithdrawalFlag.carriedOver) return true;
+      const store = SecureSettingsConsentStore();
+      final closed = store.read();
+      if (closed == _disk()) {
+        // Kapatma zaten diskte (ya da açık izin yok): bayrak gereksiz kalmış.
+        // Temizlenir; gereksiz "kapatıldı"/döngü bildirimi çıkmasın.
+        await PendingWithdrawalFlag.clear();
+        PendingWithdrawalFlag.acknowledgeNotice();
+        return true;
+      }
+      return await store.write(closed);
+    } catch (e) {
+      // Açılışı etkilemez; kapatma bellekte sürer (güvenli yön).
+      debugPrint('persistBootClosure: $e');
+      return false;
+    }
   }
 
   @override

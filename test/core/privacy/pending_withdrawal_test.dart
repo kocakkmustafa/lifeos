@@ -319,15 +319,16 @@ void main() {
   });
 
   group('yeniden açılış: içeriksiz bayrak', () {
-    test(
-      'bayrak İÇERİKSİZ: tek anahtar, değeri true; hesap/izin/zaman YOK',
-      () async {
-        await failedWithdrawal(ConsentPurpose.crashReport);
-        final prefs = await SharedPreferences.getInstance();
-        expect(prefs.getKeys(), {PendingWithdrawalFlag.key});
-        expect(prefs.get(PendingWithdrawalFlag.key), true);
-      },
-    );
+    test('bayrak İÇERİKSİZ: tek anahtar; değer yalnız sürüm, zaman ve sayaç; '
+        'hesap/izin YOK', () async {
+      await failedWithdrawal(ConsentPurpose.crashReport);
+      final prefs = await SharedPreferences.getInstance();
+      expect(prefs.getKeys(), {PendingWithdrawalFlag.key});
+      expect(
+        prefs.get(PendingWithdrawalFlag.key),
+        matches(RegExp(r'^v2:\d+:0$')),
+      );
+    });
 
     test('yeniden açılışta bayrak varsa hesaba bağlı HER verili izin kapalı; '
         'disk açılışta yeniden yazılmaz', () async {
@@ -602,6 +603,274 @@ void main() {
     });
   });
 
+  group('YENİ-55: silinemeyen bayrak döngüsü sınırlı', () {
+    var tick = 0;
+    DateTime fakeClock() =>
+        DateTime.utc(2026, 12, 4).add(Duration(hours: tick));
+
+    /// Yeniden açılış; her açılış ayrı zaman damgası alır. [prefs] verilirse
+    /// sıfırlamadan sonra takılır.
+    Future<void> boot({Future<SharedPreferences> Function()? prefs}) async {
+      tick++;
+      resetConsentProcessState();
+      PendingWithdrawalFlag.clock = fakeClock;
+      if (prefs != null) PendingWithdrawalFlag.prefs = prefs;
+      await PendingWithdrawalFlag.load();
+    }
+
+    /// Kullanıcı açılıştan sonra bir izni yeniden verir (başarılı yazım).
+    Future<void> regrant() async {
+      final next = store.read().withGrant(
+        ConsentPurpose.crashReport,
+        at: t0.add(Duration(days: tick)),
+        source: 'test',
+        accountId: 'a',
+      );
+      expect(await store.write(next), isTrue);
+    }
+
+    Future<void> settle() => Future<void>.delayed(Duration.zero);
+
+    test(
+      'bayrak SİLİNEMİYOR (remove/setBool başarısız): 3 açılıştan sonra '
+      'yeniden kapatma durur, bilgi durumu üretilir, bayrak "uygulandı"',
+      () async {
+        tick = 0;
+        PendingWithdrawalFlag.clock = fakeClock;
+        await failedWithdrawal(ConsentPurpose.crashReport);
+        final real = await SharedPreferences.getInstance();
+        Future<SharedPreferences> stuck() async => _StuckPrefs(real);
+
+        for (var i = 1; i <= PendingWithdrawalFlag.maxApplications; i++) {
+          await boot(prefs: stuck);
+          expect(
+            store.read().isGranted(ConsentPurpose.crashReport, accountId: 'a'),
+            isFalse,
+            reason: 'açılış $i: güvenli yön, kapalı',
+          );
+          expect(
+            PendingWithdrawalFlag.notice,
+            i == 1
+                ? PendingWithdrawalNotice.permissionsClosed
+                : PendingWithdrawalNotice.none,
+            reason: 'bilgi yalnız ilk kapatmada',
+          );
+          await settle();
+          await regrant(); // silme başarısız: bayrak kalır
+          expect(real.get(PendingWithdrawalFlag.key), isNotNull);
+        }
+
+        await boot(prefs: stuck);
+        expect(
+          store.read().isGranted(ConsentPurpose.crashReport, accountId: 'a'),
+          isTrue,
+          reason: 'sınır aşıldı: kullanıcının yeniden verdiği izin kapanmaz',
+        );
+        expect(
+          PendingWithdrawalFlag.notice,
+          PendingWithdrawalNotice.loopStopped,
+        );
+        await settle();
+        expect(
+          real.get(PendingWithdrawalFlag.key),
+          matches(RegExp(r'^v2:\d+:3:done$')),
+        );
+
+        await boot(prefs: stuck);
+        expect(
+          store.read().isGranted(ConsentPurpose.crashReport, accountId: 'a'),
+          isTrue,
+          reason: '"uygulandı" bayrak sonraki açılışta da kapatmaz',
+        );
+        expect(PendingWithdrawalFlag.notice, PendingWithdrawalNotice.none);
+      },
+    );
+
+    test(
+      'PREFS BOZUK (okunamaz, yazılamaz): sayaç izin kaydındaki '
+      'açılış kapatmalarından sayılır; 3. açılıştan sonra döngü biter',
+      () async {
+        tick = 0;
+        for (var i = 1; i <= PendingWithdrawalFlag.maxApplications; i++) {
+          await boot(prefs: brokenPrefs);
+          expect(
+            store.read().isGranted(ConsentPurpose.crashReport, accountId: 'a'),
+            isFalse,
+            reason: 'açılış $i: okunamayan bayrak kapalı-başarısız',
+          );
+          await regrant();
+        }
+        await boot(prefs: brokenPrefs);
+        expect(
+          store.read().isGranted(ConsentPurpose.crashReport, accountId: 'a'),
+          isTrue,
+          reason: 'döngü sınırlı: izin yeniden kapanmıyor',
+        );
+        expect(
+          PendingWithdrawalFlag.notice,
+          PendingWithdrawalNotice.loopStopped,
+        );
+      },
+    );
+
+    test('eski sürüm bayrağı (true) tek seferlik kapatır, bilgi üretir; '
+        'başarılı yazım silince döngü olmaz', () async {
+      tick = 0;
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setBool(PendingWithdrawalFlag.key, true);
+      await boot();
+      expect(
+        store.read().isGranted(ConsentPurpose.crashReport, accountId: 'a'),
+        isFalse,
+      );
+      expect(
+        PendingWithdrawalFlag.notice,
+        PendingWithdrawalNotice.permissionsClosed,
+      );
+      await regrant();
+      expect(await flagPersisted(), isFalse);
+    });
+
+    test(
+      'GERİ ÇEKME DİSKE HİÇ YAZILAMIYOR: sayaç dolsa da (4., 5. açılış) izinler '
+      'KAPALI kalır; yalnız bildirim/sayaç durur',
+      () async {
+        tick = 0;
+        PendingWithdrawalFlag.clock = fakeClock;
+        await failedWithdrawal(ConsentPurpose.crashReport);
+        for (var i = 1; i <= 5; i++) {
+          await boot();
+          SecureSettingsConsentStore.secureWriter = swallowWrites;
+          for (final p in ConsentPurpose.values) {
+            expect(
+              store.read().isGranted(p, accountId: 'a'),
+              isFalse,
+              reason: 'açılış $i: ${p.name} kapalı (disk eski "verildi")',
+            );
+          }
+          expect(
+            disk().isGranted(ConsentPurpose.crashReport, accountId: 'a'),
+            isTrue,
+            reason: 'disk gerçekten yazılamadı',
+          );
+          expect(
+            await SecureSettingsConsentStore.persistBootClosure(),
+            isFalse,
+            reason: 'yazım denemesi başarısız; kapatma bellekte sürer',
+          );
+          expect(
+            PendingWithdrawalFlag.notice,
+            i == 4
+                ? PendingWithdrawalNotice.loopStopped
+                : i == 1
+                ? PendingWithdrawalNotice.permissionsClosed
+                : PendingWithdrawalNotice.none,
+            reason: 'bildirim açılış $i',
+          );
+          await settle();
+        }
+      },
+    );
+
+    test('yazım çalışıyorsa kapatma görüntüsü açılışta BİR KEZ diske işlenir '
+        've bayrak temizlenir', () async {
+      await failedWithdrawal(ConsentPurpose.crashReport);
+      await boot();
+      expect(await SecureSettingsConsentStore.persistBootClosure(), isTrue);
+      expect(
+        disk().isGranted(ConsentPurpose.crashReport, accountId: 'a'),
+        isFalse,
+      );
+      expect(await flagPersisted(), isFalse);
+    });
+
+    test('geri çekme ZATEN diskte, bayrak kalmış: persistBootClosure bayrağı '
+        'temizler, bildirim çıkmaz', () async {
+      tick = 0;
+      await failedWithdrawal(ConsentPurpose.crashReport);
+      restoreDisk();
+      // Geri çekme (tüm izinler) diske işlendi ama bayrak silinememiş.
+      var closed = store.read();
+      for (final p in ConsentPurpose.values) {
+        closed = closed.withWithdrawal(
+          p,
+          at: t0,
+          source: PendingWithdrawalFlag.recoverySource,
+        );
+      }
+      await HiveService.writeSecureSetting(
+        SecureSettingsConsentStore.recordsKey,
+        ConsentCodec.encode(closed),
+      );
+      final real = await SharedPreferences.getInstance();
+      expect(real.containsKey(PendingWithdrawalFlag.key), isTrue);
+      await boot();
+      store.read(); // karar + bildirim üretimi
+      expect(await SecureSettingsConsentStore.persistBootClosure(), isTrue);
+      expect(await flagPersisted(), isFalse);
+      expect(PendingWithdrawalFlag.notice, PendingWithdrawalNotice.none);
+    });
+
+    test(
+      'raise() yazamazsa eski "uygulandı" bayrağı silinmeye çalışılır; '
+      'silinemese de bu süreçte yeni geri çekme KAPATIR (done a takılmaz)',
+      () async {
+        for (final removeWorks in [true, false]) {
+          tick = 0;
+          SharedPreferences.setMockInitialValues({
+            PendingWithdrawalFlag.key: 'v2:1:3:done',
+          });
+          final real = await SharedPreferences.getInstance();
+          await boot();
+          PendingWithdrawalFlag.prefs = () async => _StuckPrefs(
+            real,
+            setStringWorks: false,
+            removeWorks: removeWorks,
+          );
+          SecureSettingsConsentStore.secureWriter = swallowWrites;
+          final next = store.read().withWithdrawal(
+            ConsentPurpose.health,
+            at: t0,
+            source: 'test',
+            accountId: 'a',
+          );
+          expect(await store.holdPendingWithdrawal(next), isFalse);
+          expect(
+            real.containsKey(PendingWithdrawalFlag.key),
+            !removeWorks,
+            reason: 'removeWorks=$removeWorks: eski done bayrağı',
+          );
+          expect(
+            store.read().isGranted(ConsentPurpose.health, accountId: 'a'),
+            isFalse,
+            reason: 'yeni gerçek geri çekme bu süreçte kapalı',
+          );
+        }
+      },
+    );
+
+    test(
+      'bilgi durumu sağlayıcıdan okunur ve "gördüm" ile sıfırlanır',
+      () async {
+        tick = 0;
+        await failedWithdrawal(ConsentPurpose.crashReport);
+        await boot();
+        store.read(); // ilk okuma kararı verir
+        final c = ProviderContainer();
+        addTearDown(c.dispose);
+        expect(
+          c.read(pendingWithdrawalNoticeProvider),
+          PendingWithdrawalNotice.permissionsClosed,
+        );
+        c.read(pendingWithdrawalNoticeProvider.notifier).acknowledge();
+        expect(
+          c.read(pendingWithdrawalNoticeProvider),
+          PendingWithdrawalNotice.none,
+        );
+      },
+    );
+  });
+
   group('sağlayıcı katmanı: invalidate sonrası da kapalı', () {
     ProviderContainer make() {
       final c = ProviderContainer(
@@ -644,4 +913,38 @@ void main() {
       });
     }
   });
+}
+
+/// Bayrağı SİLEMEYEN (remove/setBool başarısız), ama okuyan ve `setString`
+/// yazabilen tercih deposu (silinemeyen bayrak senaryosu).
+class _StuckPrefs implements SharedPreferences {
+  _StuckPrefs(
+    this._inner, {
+    this.setStringWorks = true,
+    this.removeWorks = false,
+  });
+  final SharedPreferences _inner;
+  final bool setStringWorks;
+  final bool removeWorks;
+
+  @override
+  Object? get(String key) => _inner.get(key);
+
+  @override
+  bool containsKey(String key) => _inner.containsKey(key);
+
+  @override
+  Future<bool> remove(String key) async =>
+      removeWorks ? _inner.remove(key) : false;
+
+  @override
+  Future<bool> setBool(String key, bool value) async => false;
+
+  @override
+  Future<bool> setString(String key, String value) async =>
+      setStringWorks ? _inner.setString(key, value) : false;
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) =>
+      throw UnimplementedError(invocation.memberName.toString());
 }
