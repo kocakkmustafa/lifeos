@@ -54,6 +54,11 @@ jobs:
         run: |
           flutter pub get --enforce-lockfile
           git diff --exit-code -- pubspec.lock
+      # LIFE-240: rust/ ayrı pub paketi (LIFE-214); çözülmeden kökün analyze'ı
+      # rust/hook ve rust/test'te uri_does_not_exist ile düşer. Yerel kapıyla
+      # (tool/ci_local.sh) aynı betik; rust/ analiz dışına alınmaz.
+      - name: rust/ pub get
+        run: bash tool/ci_local_rust_pubget.sh "$GITHUB_WORKSPACE"
       - name: Analyze
         run: flutter analyze --fatal-warnings --no-fatal-infos
       # tool/architecture_check.sh ayrı iş akışında (architecture.yml) koşar.
