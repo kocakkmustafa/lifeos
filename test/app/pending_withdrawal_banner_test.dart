@@ -4,6 +4,11 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:lifeos/app/shell/app_shell.dart';
 import 'package:lifeos/core/privacy/consent_providers.dart';
+import 'package:lifeos/core/services/connectivity_service.dart';
+import 'package:lifeos/domain/consent/consent.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+import '../helpers/consent_fixtures.dart';
 import 'package:lifeos/core/privacy/pending_withdrawal.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/shared/design/app_theme.dart';
@@ -15,35 +20,43 @@ class _Notice extends PendingWithdrawalNoticeNotifier {
   PendingWithdrawalNotice build() => initial;
 }
 
-Widget _app(PendingWithdrawalNotice initial) => ProviderScope(
-  overrides: [
-    pendingWithdrawalNoticeProvider.overrideWith(() => _Notice(initial)),
-  ],
-  child: MaterialApp.router(
-    routerConfig: GoRouter(
-      initialLocation: '/today',
-      routes: [
-        ShellRoute(
-          builder: (_, state, child) => AppShell(location: null, child: child),
+/// [initial] null: sağlayıcı geçersiz KILINMAZ (gerçek statik bayrak okunur).
+Widget _app(PendingWithdrawalNotice? initial, {bool offline = false}) =>
+    ProviderScope(
+      overrides: [
+        if (initial != null)
+          pendingWithdrawalNoticeProvider.overrideWith(() => _Notice(initial)),
+        if (offline)
+          connectivityProvider.overrideWith(
+            (ref) => Stream.value(ConnectivityState.offline),
+          ),
+      ],
+      child: MaterialApp.router(
+        routerConfig: GoRouter(
+          initialLocation: '/today',
           routes: [
-            GoRoute(
-              path: '/today',
-              builder: (_, _) => const Scaffold(body: Text('BUGUN')),
-            ),
-            GoRoute(
-              path: '/settings/consent',
-              builder: (_, _) => const Scaffold(body: Text('RIZA-MERKEZI')),
+            ShellRoute(
+              builder: (_, state, child) =>
+                  AppShell(location: null, child: child),
+              routes: [
+                GoRoute(
+                  path: '/today',
+                  builder: (_, _) => const Scaffold(body: Text('BUGUN')),
+                ),
+                GoRoute(
+                  path: '/settings/privacy',
+                  builder: (_, _) => const Scaffold(body: Text('RIZA-MERKEZI')),
+                ),
+              ],
             ),
           ],
         ),
-      ],
-    ),
-    theme: buildAppTheme(),
-    locale: const Locale('tr'),
-    localizationsDelegates: AppLocalizations.localizationsDelegates,
-    supportedLocales: AppLocalizations.supportedLocales,
-  ),
-);
+        theme: buildAppTheme(),
+        locale: const Locale('tr'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+      ),
+    );
 
 const _banner = ValueKey('pending-withdrawal-banner');
 
@@ -52,6 +65,50 @@ ProviderContainer _container(WidgetTester t) =>
 
 void main() {
   tearDown(PendingWithdrawalFlag.debugReset);
+
+  testWidgets('gerçek statik bayrak: afiş görünür, Tamam statiği temizler', (
+    t,
+  ) async {
+    // Override YOK: bayrak yükleme yolu (açılış) → bildirim durumu → afiş.
+    SharedPreferences.setMockInitialValues({
+      PendingWithdrawalFlag.key: 'v2:1:0',
+    });
+    await PendingWithdrawalFlag.load();
+    PendingWithdrawalFlag.closeCarriedOver(
+      consentFixture(granted: {ConsentPurpose.aiTransfer}),
+    );
+    expect(
+      PendingWithdrawalFlag.notice,
+      PendingWithdrawalNotice.permissionsClosed,
+    );
+    await t.pumpWidget(_app(null));
+    await t.pumpAndSettle();
+    expect(find.byKey(_banner), findsOneWidget);
+    await t.tap(find.byKey(const ValueKey('pending-withdrawal-ok')));
+    await t.pumpAndSettle();
+    expect(find.byKey(_banner), findsNothing);
+    expect(PendingWithdrawalFlag.notice, PendingWithdrawalNotice.none);
+    // Aynı oturumda yeniden kurulumda geri gelmez.
+    await t.pumpWidget(const SizedBox());
+    await t.pumpWidget(_app(null));
+    await t.pumpAndSettle();
+    expect(find.byKey(_banner), findsNothing);
+  });
+
+  testWidgets(
+    'çevrimdışı şerit + afiş: üst üste binmez, içerik afişin altında',
+    (t) async {
+      await t.pumpWidget(
+        _app(PendingWithdrawalNotice.permissionsClosed, offline: true),
+      );
+      await t.pumpAndSettle();
+      final strip = t.getRect(find.byIcon(Icons.cloud_off));
+      final banner = t.getRect(find.byKey(_banner));
+      final content = t.getRect(find.text('BUGUN'));
+      expect(strip.bottom, lessThanOrEqualTo(banner.top + 1));
+      expect(banner.bottom, lessThanOrEqualTo(content.top + 1));
+    },
+  );
 
   testWidgets('durum none: afiş yok', (t) async {
     await t.pumpWidget(_app(PendingWithdrawalNotice.none));

@@ -7,15 +7,21 @@ import 'package:lifeos/core/privacy/pending_withdrawal.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/shared/design/tokens.dart';
 
-/// Rıza merkezi yolu (YENİ-56).
-const consentCenterPath = '/settings/consent';
+/// "İzinleri yeniden aç" yolu (YENİ-56): uygulamada var olan, yerelleştirilmiş
+/// gizlilik ve izin ayarları ekranı. (Rıza merkezi bileşeninin yerelleştirilmiş
+/// ekranı LIFE-218 kapsamındadır; o gelene dek yeni rota açılmaz.)
+const consentCenterPath = '/settings/privacy';
 
 /// Açılışta bekleyen geri çekme yüzünden izinler kapatıldıysa tek seferlik
 /// bilgi afişi (YENİ-56). Durum `none` iken hiçbir şey çizmez. "Tamam" ya da
 /// "İzinleri yeniden aç" bildirimi temizler; afiş izinleri AÇMAZ, yalnız rıza
 /// merkezine götürür.
 class PendingWithdrawalBanner extends ConsumerWidget {
-  const PendingWithdrawalBanner({super.key});
+  const PendingWithdrawalBanner({super.key, this.avoidTopInset = true});
+
+  /// Çentik/durum çubuğu payı bırakılsın mı (üstte çevrimdışı şeridi varsa
+  /// pay onda kullanılmıştır).
+  final bool avoidTopInset;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -36,6 +42,7 @@ class PendingWithdrawalBanner extends ConsumerWidget {
         key: const ValueKey('pending-withdrawal-banner'),
         color: palette.warning.withValues(alpha: 0.95),
         child: SafeArea(
+          top: avoidTopInset,
           bottom: false,
           child: Padding(
             padding: const EdgeInsets.fromLTRB(16, 8, 8, 8),
