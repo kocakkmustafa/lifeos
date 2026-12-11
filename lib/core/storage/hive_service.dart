@@ -18,6 +18,7 @@ import 'package:lifeos/core/storage/backup_models.dart';
 import 'package:lifeos/core/storage/backup_lifecycle.dart';
 import 'package:lifeos/core/storage/legacy_plain_migration.dart';
 import 'package:lifeos/core/storage/personal_boxes.dart';
+import 'package:lifeos/core/storage/resync_backup_store.dart';
 import 'package:lifeos/core/storage/user_profile_store.dart';
 
 final class HiveWipeIncomplete implements Exception {
@@ -288,6 +289,7 @@ class HiveService {
     try {
       // Şifre anahtarı yokken göç yok (düz kutu açılmaz, eski kopya kalır).
       if (_cipher != null) await _migrateUserProfile();
+      if (_cipher != null) await _migrateResyncBackups();
     } catch (e) {
       debugPrint('HiveService: profile migration deferred: $e');
     }
@@ -390,6 +392,7 @@ class HiveService {
     await _migrateUnscopedToGuest();
     _initialized = true;
     if (_cipher != null) await _migrateUserProfile();
+    if (_cipher != null) await _migrateResyncBackups();
   }
 
   /// Directory passed to `Hive.init`. Recorded so a full wipe can enumerate
@@ -1434,6 +1437,17 @@ class HiveService {
       await _metaBox.compact(); // düz baytlar dosyadan da gitsin
     },
   );
+
+  /// Veri anahtarı hazır mı (anahtarsızken şifreli kutuya yazılmaz).
+  static bool get hasDataKey => _cipher != null;
+
+  /// YENİ-10d: eski `app_meta` yeniden eşitleme yedeği → şifreli kutu.
+  static Future<void> _migrateResyncBackups() =>
+      ResyncBackupStore.migrateLegacy(
+        readMeta: readAppMeta,
+        writeMeta: writeAppMeta,
+        compactMeta: () => _metaBox.compact(),
+      );
 
   /// Günlük su hedefi (ml). Varsayılan **2500** — onboarding ekran 5'teki
   /// "hedef 2.5 L" ifadesiyle aynı sayı (DEFTER L-019: uygulama 3000 ml

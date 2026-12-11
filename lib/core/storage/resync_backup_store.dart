@@ -1,0 +1,120 @@
+import 'package:flutter/foundation.dart';
+import 'package:hive_ce/hive.dart';
+
+import 'package:lifeos/core/security/encrypted_box_opener.dart';
+import 'package:lifeos/core/services/scope_service.dart';
+import 'package:lifeos/core/storage/hive_service.dart';
+
+/// YENİ-10 dilim 4: "yeniden eşitle" yedeği (silinmeden önce alınan ham
+/// tracker/kayıt kopyaları = kişisel veri) düz `app_meta` kutusunda değil,
+/// kendi ŞİFRELİ kutusunda yaşar.
+///
+/// Kutu `EncryptedBoxOpener` defteriyle açılır; "şifreli dene, olmazsa düzden
+/// göç" YOK (Hive CE yanlış/eksik anahtarla açılan kutuyu sessizce siler).
+/// Anahtar yokken YAZILMAZ ve SİLİNMEZ: yazma fırlatır (çağıran silmeye
+/// geçmez), okuma eski kopyaya düşer, göç hiçbir şey yapmaz.
+///
+/// Anahtar = hesap kapsamı; değer = çalıştırma kimliği → yedek haritası
+/// (eski `app_meta.scopes[<kapsam>].syncResyncBackup` ile aynı biçim).
+class ResyncBackupStore {
+  ResyncBackupStore._();
+
+  static const String boxName = 'resync_backups';
+
+  /// Eski (1.6.x) yer: `app_meta.scopes[<kapsam>][legacyMetaKey]`.
+  static const String legacyMetaKey = 'syncResyncBackup';
+
+  static Future<Box<dynamic>> _open() =>
+      EncryptedBoxOpener.open<dynamic>(boxName);
+
+  /// Eşzamanlı okuma (Ayarlar satırı). Yeni kutuda geçerli kapsamın kaydı
+  /// varsa HER ZAMAN o döner; yoksa (göç ertelendi/başarısız) eski kopya SALT
+  /// OKUMA döner.
+  static Object? read() {
+    final scope = ScopeService.currentScope();
+    if (Hive.isBoxOpen(boxName)) {
+      final raw = Hive.box<dynamic>(boxName).get(scope);
+      if (raw is Map) return raw;
+    }
+    return HiveService.readScopedMeta()[legacyMetaKey];
+  }
+
+  /// Geçerli kapsamın yedek haritasını şifreli kutuya yazar ve diske basar.
+  /// Anahtar yoksa fırlatır: yedek yazılamadıysa çağıran silmeye geçmemeli.
+  static Future<void> write(Map<String, dynamic> runs) async {
+    if (!HiveService.hasDataKey) {
+      throw StateError('Resync backup needs the data key; nothing written.');
+    }
+    final box = await _open();
+    // Defterde şifreli kayıtlı değilse (açıcı anahtarı alamadı) yazılmaz.
+    if (!await EncryptedBoxOpener.isCommitted(boxName)) {
+      throw StateError('Resync backup box is not encrypted; nothing written.');
+    }
+    await box.put(ScopeService.currentScope(), runs);
+    await box.flush();
+  }
+
+  /// Doğrula-sonra-sil göçü (idempotent): eski kopyası olan her kapsam için
+  /// şifreli kutuya yaz → geri oku → eşitse VE kutu defterde şifreli
+  /// kayıtlıysa eski kopyayı sil. Şifreli kutuda kapsam kaydı zaten varsa o
+  /// kazanır. Eşit değilse eski kopyaya dokunulmaz (sonraki açılışta yeniden).
+  /// [readBack] yalnız testte doğrulama başarısızlığını benzetmek içindir.
+  static Future<void> migrateLegacy({
+    required Map<String, dynamic>? Function() readMeta,
+    required Future<void> Function(Map<String, dynamic> meta) writeMeta,
+    required Future<void> Function() compactMeta,
+    @visibleForTesting Object? Function(String scope)? readBack,
+  }) async {
+    final meta = readMeta() ?? const <String, dynamic>{};
+    final rawScopes = meta['scopes'] is Map ? meta['scopes'] as Map : const {};
+    final legacy = <String, Map<String, dynamic>>{
+      for (final e in rawScopes.entries)
+        if (e.value is Map && (e.value as Map)[legacyMetaKey] is Map)
+          e.key.toString(): Map<String, dynamic>.from(
+            (e.value as Map)[legacyMetaKey] as Map,
+          ),
+    };
+    // Taşınacak şey de kutu da yoksa kutu yaratılmaz; kutu diskteyse (önceki
+    // açılışta yazılmış yedek) eşzamanlı [read] için HER açılışta açılır.
+    if (legacy.isEmpty && !await Hive.boxExists(boxName)) return;
+    final box = await _open();
+    for (final e in legacy.entries) {
+      if (box.get(e.key) is Map) continue;
+      await box.put(e.key, e.value);
+      await box.flush();
+      final back = readBack != null ? readBack(e.key) : box.get(e.key);
+      if (back is! Map || !_deepEq(back, e.value)) {
+        debugPrint('ResyncBackupStore: doğrulama başarısız; eski kopya kaldı.');
+        return;
+      }
+    }
+    final names = await EncryptedBoxOpener.registeredBoxNames();
+    if (!names.contains(boxName)) return;
+    final scopes = Map<String, dynamic>.from(rawScopes);
+    for (final scope in legacy.keys) {
+      final slice = Map<String, dynamic>.from(scopes[scope] as Map)
+        ..remove(legacyMetaKey);
+      scopes[scope] = slice;
+    }
+    await writeMeta({...meta, 'scopes': scopes});
+    await compactMeta(); // düz baytlar dosyadan da gitsin
+  }
+
+  static bool _deepEq(Object? a, Object? b) {
+    if (a is Map && b is Map) {
+      if (a.length != b.length) return false;
+      for (final k in a.keys) {
+        if (!b.containsKey(k) || !_deepEq(a[k], b[k])) return false;
+      }
+      return true;
+    }
+    if (a is List && b is List) {
+      if (a.length != b.length) return false;
+      for (var i = 0; i < a.length; i++) {
+        if (!_deepEq(a[i], b[i])) return false;
+      }
+      return true;
+    }
+    return a == b;
+  }
+}
