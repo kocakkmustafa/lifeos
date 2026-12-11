@@ -2231,10 +2231,20 @@ class HiveService {
       }, lease);
       await _restoreStep('cleared');
 
+      // YENI-30: ids the backup marks permanently erased (bool true only)
+      // are not written back. The marker itself stays an ordinary tombstone;
+      // a backup never grants permanent-erasure authority.
+      final backupErased = <String>{
+        for (final t in tombstones)
+          if (t is Map && t['permanent'] == true && t['id'] is String)
+            t['id'] as String,
+      };
+
       for (final item in categories) {
         lease.checkCurrent();
         if (item is Map && item['id'] is String) {
-          if (isPermanentlyErased(item['id'] as String)) {
+          if (isPermanentlyErased(item['id'] as String) ||
+              backupErased.contains(item['id'])) {
             skipped++;
             continue;
           }
@@ -2254,10 +2264,12 @@ class HiveService {
         if (item is Map && item['id'] is String) {
           final trackerId = item['trackerId'] ?? item['categoryId'];
           if (trackerId is String) {
-            if (isPermanentlyErased(
-              item['id'] as String,
-              trackerId: trackerId,
-            )) {
+            if (backupErased.contains(item['id']) ||
+                backupErased.contains(trackerId) ||
+                isPermanentlyErased(
+                  item['id'] as String,
+                  trackerId: trackerId,
+                )) {
               skipped++;
               continue;
             }
@@ -2280,10 +2292,12 @@ class HiveService {
         if (item is Map && item['id'] is String) {
           final trackerId = item['trackerId'] ?? item['categoryId'];
           if (trackerId is String) {
-            if (isPermanentlyErased(
-              item['id'] as String,
-              trackerId: trackerId,
-            )) {
+            if (backupErased.contains(item['id']) ||
+                backupErased.contains(trackerId) ||
+                isPermanentlyErased(
+                  item['id'] as String,
+                  trackerId: trackerId,
+                )) {
               skipped++;
               continue;
             }
