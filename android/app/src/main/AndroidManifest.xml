@@ -94,6 +94,18 @@
                 <category android:name="android.intent.category.BROWSABLE" />
                 <data android:scheme="io.supabase.lifeos" />
             </intent-filter>
+            <!-- LIFE-239: doğrulanmış App Link (e-posta onayı / parola
+                 sıfırlama). Özel şema süzgeci yukarıda KALIR (1.6.1 ve eski
+                 e-postalar). Host/yol `auth_link.dart` ile aynı. -->
+            <intent-filter android:autoVerify="true">
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data
+                    android:scheme="https"
+                    android:host="links.yulalab.com"
+                    android:pathPrefix="/lifeos/auth/" />
+            </intent-filter>
             <!-- LIFE-P1-04a: paylaşım menüsünden düz metin/URL (görsel yok).
                  İçerik yalnız kayıt çubuğuna taslak olur; onaysız kayıt yok. -->
             <intent-filter>
