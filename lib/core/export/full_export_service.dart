@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'package:archive/archive.dart';
 import 'package:drift/drift.dart';
 import 'package:hive_ce/hive.dart';
+import 'package:meta/meta.dart';
 
 import 'package:lifeos/core/export/export_value_codec.dart';
 import 'package:lifeos/core/security/encrypted_box_opener.dart';
@@ -14,9 +15,16 @@ import 'package:lifeos/core/security/encrypted_box_opener.dart';
 /// paketi / LIFE-109). Kapsam listesi YENİ-31 sözleşme testiyle aynı
 /// kaynaktan doğrulanır (`backup_scope_contract_test.dart`).
 ///
-/// Bellek: Drift tabloları [pageSize] satırlık sayfalarla okunur (tek sorguda
-/// tüm tablo yüklenmez); her tablo/kutu ayrı dosyadır. 500 satır, geniş
-/// satırlı Brain hücrelerinde bile sayfa başına birkaç MB'ı geçmez.
+/// Bellek: Drift tabloları [pageSize] satırlık sayfalarla okunur; bu yalnız
+/// SORGU sonucunu sınırlar. Çıktı ise tümüyle RAM'dedir: her tablonun JSON
+/// metni bir dizge olarak üretilir, tüm dosyalar `Archive` içinde tutulur ve
+/// ZIP tek `Uint8List` olarak kodlanır (tepe bellek ~ JSON toplamı + ZIP).
+/// Büyük veride gerçek bellek kullanımı ÖLÇÜLMEDİ; H1'de (gerçek cihaz)
+/// ölçülecek, gerekirse dosyaya akıtan yazıma geçilir.
+///
+/// Hata yalıtımı: bir tablo/kutu açılamaz ya da okunamazsa dışa aktarım
+/// çökmez; o tür ZIP'e girmez, manifestte `errors` altına tür adı + hata TİPİ
+/// (mesaj/veri yok) yazılır ve `complete` false olur.
 class FullExportService {
   FullExportService({
     required this.databases,
@@ -130,33 +138,55 @@ class FullExportService {
       archive.addFile(ArchiveFile(path, bytes.length, bytes));
     }
 
+    final errors = <Map<String, Object?>>[];
+
     for (final e in databases.entries) {
       for (final t in e.value.allTables) {
         final name = t.actualTableName;
         if (excludedTables.containsKey(name)) continue;
-        final dump = await _dumpTable(e.value, name);
-        add('db/$name.json', dump.json);
-        files.add({
-          'path': 'db/$name.json',
-          'type': 'drift_table',
-          'source': e.key,
-          'rows': dump.rows,
-        });
+        try {
+          final dump = await dumpTable(e.value, name);
+          add('db/$name.json', dump.json);
+          files.add({
+            'path': 'db/$name.json',
+            'type': 'drift_table',
+            'source': e.key,
+            'rows': dump.rows,
+            'unserializable_values': dump.unserializable,
+            'redacted_keys': dump.redacted,
+          });
+        } catch (err) {
+          // Tablo ZIP'e girmez; yalnız hata TİPİ kaydedilir (mesaj/veri yok).
+          errors.add({
+            'name': name,
+            'type': 'drift_table',
+            'error_type': err.runtimeType.toString(),
+          });
+        }
       }
     }
 
     for (final name in userBoxes) {
-      final dump = await _dumpBox(name);
-      add('boxes/$name.json', dump.json);
-      files.add({
-        'path': 'boxes/$name.json',
-        'type': 'hive_box',
-        'source': 'hive',
-        'rows': dump.rows,
-        'present_on_device': dump.present,
-        'unserializable_values': dump.unserializable,
-        'redacted_keys': dump.redacted,
-      });
+      try {
+        final dump = await _dumpBox(name);
+        add('boxes/$name.json', dump.json);
+        files.add({
+          'path': 'boxes/$name.json',
+          'type': 'hive_box',
+          'source': 'hive',
+          'rows': dump.rows,
+          'present_on_device': dump.present,
+          'unserializable_values': dump.unserializable,
+          'redacted_keys': dump.redacted,
+        });
+      } catch (err) {
+        // Örn. defterde kayıtlı ama şifre yok (StateError): kutu atlanır.
+        errors.add({
+          'name': name,
+          'type': 'hive_box',
+          'error_type': err.runtimeType.toString(),
+        });
+      }
     }
 
     final manifest = <String, Object?>{
@@ -166,6 +196,8 @@ class FullExportService {
       'exported_at': _clock().toUtc().toIso8601String(),
       'encrypted': false,
       'restorable': false,
+      'complete': errors.isEmpty,
+      'errors': errors,
       'files': files,
       'out_of_scope': [
         for (final e in excludedTables.entries)
@@ -175,12 +207,15 @@ class FullExportService {
       ],
     };
     add('manifest.json', const JsonEncoder.withIndent('  ').convert(manifest));
-    add('README.txt', readme);
+    add('README.txt', errors.isEmpty ? readme : '$incompleteNote$readme');
 
     return Uint8List.fromList(ZipEncoder().encode(archive));
   }
 
-  Future<({String json, int rows})> _dumpTable(
+  /// Tek Drift tablosunu sayfalı döker; sır adlı sütunlar süzülür
+  /// (Hive ile aynı [ExportValueCodec] süzgeci). Test için açıktır.
+  @visibleForTesting
+  Future<({String json, int rows, int unserializable, int redacted})> dumpTable(
     GeneratedDatabase db,
     String table,
   ) async {
@@ -202,13 +237,21 @@ class FullExportService {
       if (page.length < pageSize) break;
     }
     buf.write(']');
-    return (json: buf.toString(), rows: rows);
+    return (
+      json: buf.toString(),
+      rows: rows,
+      unserializable: codec.unserializable,
+      redacted: codec.redacted,
+    );
   }
 
   Future<
     ({String json, int rows, bool present, int unserializable, int redacted})
   >
   _dumpBox(String name) async {
+    // Yalnız KENDİ açtığımız kutuyu kapatırız: kapalı kalmalı ki repolar
+    // aynı kutuyu `open<Map>` ile açabilsin (Box<dynamic> ≠ Box<Map> çakışması).
+    final wasOpen = Hive.isBoxOpen(name);
     final box = await _boxOpener(name);
     if (box == null) {
       return (
@@ -219,26 +262,37 @@ class FullExportService {
         redacted: 0,
       );
     }
-    final codec = ExportValueCodec();
-    final items = <Object?>[];
-    for (final key in box.keys) {
-      if (codec.isSensitiveKey(key)) {
-        codec.redacted++;
-        continue;
+    try {
+      final codec = ExportValueCodec();
+      final items = <Object?>[];
+      for (final key in box.keys) {
+        if (codec.isSensitiveKey(key)) {
+          codec.redacted++;
+          continue;
+        }
+        items.add({
+          'key': codec.encode(key),
+          'value': codec.encode(box.get(key)),
+        });
       }
-      items.add({
-        'key': codec.encode(key),
-        'value': codec.encode(box.get(key)),
-      });
+      return (
+        json: jsonEncode(items),
+        rows: items.length,
+        present: true,
+        unserializable: codec.unserializable,
+        redacted: codec.redacted,
+      );
+    } finally {
+      if (!wasOpen) await box.close();
     }
-    return (
-      json: jsonEncode(items),
-      rows: items.length,
-      present: true,
-      unserializable: codec.unserializable,
-      redacted: codec.redacted,
-    );
   }
+
+  static const String incompleteNote = '''
+WARNING / UYARI: THIS EXPORT IS INCOMPLETE. Some data could not be read and is
+missing; see "errors" in manifest.json. / BU DÖKÜM EKSİK: bazı veriler
+okunamadı ve ZIP'te yok; manifest.json içindeki "errors" listesine bak.
+
+''';
 
   static const String readme = '''
 LifeOS - readable export of all your data

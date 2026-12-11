@@ -21,11 +21,32 @@ class ExportValueCodec {
     caseSensitive: false,
   );
 
+  /// Ek sır adları: `token`, `secret`, `credential`, `bearer`, `jwt`,
+  /// `auth_token`, `private_key`. Düz alt dizge eşleşmesi masum adları da
+  /// yakalar (ör. `pinned` içindeki "pin", `bearing` içindeki "bear");
+  /// bu yüzden ad camelCase → snake_case'e çevrilip SÖZCÜK olarak aranır:
+  /// ad bu sözcüklerden biriyse ya da `_` ile ayrılmış parçası ise (`authToken`,
+  /// `id_token`, `tokens`) eşleşir; `pinned`, `bearing`, `jwtx` eşleşmez.
+  /// `*_token_count` gibi sayaçlar da süzülür: fazla süzmek sızdırmaktan ucuzdur.
+  static final RegExp sensitiveWord = RegExp(
+    r'(^|[^a-z0-9])(token|secret|credential|bearer|jwt|auth_token|private_key)s?'
+    r'($|[^a-z0-9])',
+  );
+
+  static final RegExp _camelBoundary = RegExp(r'([a-z0-9])([A-Z])');
+
   int unserializable = 0;
   int redacted = 0;
 
-  bool isSensitiveKey(Object? key) =>
-      key != null && sensitiveKey.hasMatch(key.toString());
+  bool isSensitiveKey(Object? key) {
+    if (key == null) return false;
+    final raw = key.toString();
+    if (sensitiveKey.hasMatch(raw)) return true;
+    final snake = raw
+        .replaceAllMapped(_camelBoundary, (m) => '${m[1]}_${m[2]}')
+        .toLowerCase();
+    return sensitiveKey.hasMatch(snake) || sensitiveWord.hasMatch(snake);
+  }
 
   Object? encode(Object? value, {int depth = 0}) {
     if (depth > 64) {
@@ -53,12 +74,22 @@ class ExportValueCodec {
     if (value is Iterable) {
       return [for (final v in value) encode(v, depth: depth + 1)];
     }
+    final Object? json;
     try {
       // Hive tipleri (üretilmiş ya da elle yazılmış) `toJson` sunar.
-      return encode((value as dynamic).toJson(), depth: depth + 1);
+      json = (value as dynamic).toJson();
     } on NoSuchMethodError {
       unserializable++;
       return {r'$unserializable': value.runtimeType.toString()};
+    } catch (e) {
+      // `toJson` içinde başka bir hata: tüm döküm çökmez, değer işaretlenir.
+      // Yalnız hata TİPİ yazılır (mesaj veri sızdırabilir).
+      unserializable++;
+      return {
+        r'$unserializable': value.runtimeType.toString(),
+        'error': e.runtimeType.toString(),
+      };
     }
+    return encode(json, depth: depth + 1);
   }
 }

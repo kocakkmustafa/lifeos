@@ -8,6 +8,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:hive_ce/hive.dart';
 import 'package:lifeos/core/export/export_value_codec.dart';
 import 'package:lifeos/core/export/full_export_service.dart';
+import 'package:lifeos/core/security/encrypted_box_opener.dart';
+import 'package:lifeos/features/today/domain/models/daily_models.dart';
 import 'package:lifeos/data/database/app_database.dart';
 import 'package:lifeos/features/brain/data/brain_database.dart';
 
@@ -211,4 +213,198 @@ void main() {
       expect(jsonEncode(out), isNotEmpty);
     },
   );
+
+  test('kodlayıcı: toJson içinde herhangi bir hata değeri işaretler', () {
+    final codec = ExportValueCodec();
+    final out = codec.encode({'a': _ThrowingJson(), 'ok': 1});
+    expect(out, {
+      'a': {r'$unserializable': '_ThrowingJson', 'error': 'FormatException'},
+      'ok': 1,
+    });
+    expect(codec.unserializable, 1);
+    expect(jsonEncode(out), isNot(contains('MESAJ-SIZMAMALI')));
+  });
+
+  test('sır adı süzgeci: yeni adlar yakalanır, masum adlar geçer', () {
+    final codec = ExportValueCodec();
+    for (final k in [
+      'token',
+      'authToken',
+      'auth_token',
+      'id_token',
+      'secret',
+      'clientSecret',
+      'credentials',
+      'bearer',
+      'jwt',
+      'private_key',
+    ]) {
+      expect(codec.isSensitiveKey(k), isTrue, reason: k);
+    }
+    for (final k in ['pinned', 'bearing', 'title', 'jwtx', 'tokenless']) {
+      expect(codec.isSensitiveKey(k), isFalse, reason: k);
+    }
+  });
+
+  test('Drift satırında sır adlı sütun süzülür; manifestte sayılır', () async {
+    await main_.customStatement(
+      'CREATE TABLE probe_secrets (id INTEGER, name TEXT, auth_token TEXT, '
+      'refreshToken TEXT)',
+    );
+    await main_.customStatement(
+      "INSERT INTO probe_secrets VALUES (1, 'ad1', '$_secretSentinel', 'x1')",
+    );
+    await main_.customStatement(
+      "INSERT INTO probe_secrets VALUES (2, 'ad2', '$_secretSentinel', 'x2')",
+    );
+    final dump = await service().dumpTable(main_, 'probe_secrets');
+    expect(dump.rows, 2);
+    expect(dump.redacted, 4);
+    expect(dump.json, isNot(contains(_secretSentinel)));
+    expect(dump.json, isNot(contains('auth_token')));
+    expect(dump.json, contains('ad1'));
+    // Gerçek tablolar da manifestte `redacted_keys` taşır (sütun yoksa 0).
+    final zip = _unzip(await service().buildZip());
+    final files = (jsonDecode(zip['manifest.json']!) as Map)['files'] as List;
+    final t = files.firstWhere((f) => f['type'] == 'drift_table');
+    expect(t['redacted_keys'], 0);
+    expect(t['unserializable_values'], 0);
+  });
+
+  test(
+    r'DailySummary gerçek nesnesi serileşir, $unserializable DEĞİL',
+    () async {
+      final summary = DailySummary(
+        health: const DailyHealthData(
+          fitnessProgramName: 'PPL',
+          fitnessProgress: 0.5,
+          isFitnessCompleted: false,
+          caloriesConsumed: TrackedValue(manual: 1800),
+          caloriesGoal: 2200,
+          waterIntakeMl: TrackedValue(auto: 900),
+          nextMeal: 'akşam',
+          dietProgress: 0.7,
+          sleepDuration: TrackedValue(),
+          sleepEfficiency: TrackedValue(),
+          sleepTargetMet: true,
+          stress: ComputedStress(score: 40, label: 'orta', breakdown: []),
+          meds: [],
+        ),
+        education: const DailyEducationData(
+          focusedMinutes: 30,
+          goalMinutes: 60,
+          activeTasks: [
+            DailyTask(
+              title: 'okuma-benzersiz',
+              progress: 0.2,
+              isCompleted: false,
+            ),
+          ],
+          completedTasks: [],
+        ),
+        finance: const DailyFinanceData(
+          todayNetChange: 1,
+          todayIncome: 2,
+          todayExpense: 1,
+          todaySavings: 1,
+          intradayTrend: [1.0, 2.0],
+        ),
+        life: const DailyLifeData(alignmentScore: 77, aiComment: 'yorum'),
+        date: DateTime.utc(2026, 12, 10),
+      );
+      final svc = FullExportService(
+        databases: const {},
+        appVersion: '9.9.9',
+        boxOpener: (name) async => name == 'daily_summaries'
+            ? _FakeBox({'2026-12-10': summary})
+            : null,
+      );
+      final zip = _unzip(await svc.buildZip());
+      final json = zip['boxes/daily_summaries.json']!;
+      expect(json, isNot(contains('unserializable')));
+      final item = (jsonDecode(json) as List).single as Map;
+      final v = item['value'] as Map;
+      expect(v['date'], '2026-12-10T00:00:00.000Z');
+      expect((v['life'] as Map)['alignmentScore'], 77);
+      expect((v['finance'] as Map)['todayIncome'], 2);
+      expect(json, contains('okuma-benzersiz'));
+      expect((v['health'] as Map)['fitnessProgramName'], 'PPL');
+      final files = (jsonDecode(zip['manifest.json']!) as Map)['files'] as List;
+      final f = files.firstWhere(
+        (f) => f['path'] == 'boxes/daily_summaries.json',
+      );
+      expect(f['unserializable_values'], 0);
+    },
+  );
+
+  test(
+    'dışa aktarım kendi açtığı kutuyu kapatır; açık olana dokunmaz',
+    () async {
+      EncryptedBoxOpener.debugCipherProvider = () async => null;
+      addTearDown(() => EncryptedBoxOpener.debugCipherProvider = null);
+      final pre = await Hive.openBox<dynamic>('lifeos_lifestyle');
+      await pre.put('k', 'v');
+      await pre.close();
+      expect(Hive.isBoxOpen('lifeos_lifestyle'), isFalse);
+
+      final zip = _unzip(await service().buildZip());
+      expect(zip['boxes/lifeos_lifestyle.json'], contains('"v"'));
+      // Kendi açtığı kapandı; zaten açık olan (app_meta) açık kaldı.
+      expect(Hive.isBoxOpen('lifeos_lifestyle'), isFalse);
+      expect(Hive.isBoxOpen('app_meta'), isTrue);
+      // Repolar aynı kutuyu Map tipiyle açabilir (tip çakışması yok).
+      final again = await EncryptedBoxOpener.open<Map>('lifeos_lifestyle');
+      expect(again.isOpen, isTrue);
+      await again.close();
+      await Hive.deleteBoxFromDisk('lifeos_lifestyle');
+    },
+  );
+
+  test('kutu açılışı hata verirse döküm tamamlanır: complete=false', () async {
+    final svc = FullExportService(
+      databases: {'app_database': main_},
+      appVersion: '9.9.9',
+      boxOpener: (name) async {
+        if (name == 'lifeos_daily') {
+          throw StateError('MESAJ-SIZMAMALI $_secretSentinel');
+        }
+        return null;
+      },
+    );
+    final zip = _unzip(await svc.buildZip());
+    final manifest = jsonDecode(zip['manifest.json']!) as Map;
+    expect(manifest['complete'], false);
+    expect(manifest['errors'], [
+      {'name': 'lifeos_daily', 'type': 'hive_box', 'error_type': 'StateError'},
+    ]);
+    expect(zip.containsKey('boxes/lifeos_daily.json'), isFalse);
+    expect(zip.values.join(), isNot(contains('MESAJ-SIZMAMALI')));
+    expect(zip['README.txt'], contains('INCOMPLETE'));
+    // Hatasız dökümde complete=true ve errors boş.
+    final ok = jsonDecode(_unzip(await service().buildZip())['manifest.json']!);
+    expect(ok['complete'], true);
+    expect(ok['errors'], isEmpty);
+  });
+}
+
+class _ThrowingJson {
+  Object toJson() => throw const FormatException('MESAJ-SIZMAMALI');
+}
+
+/// Yalnız `keys`/`get`/`close` uygulanan sahte kutu.
+class _FakeBox implements Box<dynamic> {
+  _FakeBox(this._m);
+  final Map<dynamic, dynamic> _m;
+
+  @override
+  Iterable<dynamic> get keys => _m.keys;
+
+  @override
+  dynamic get(dynamic key, {dynamic defaultValue}) => _m[key] ?? defaultValue;
+
+  @override
+  Future<void> close() async {}
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
