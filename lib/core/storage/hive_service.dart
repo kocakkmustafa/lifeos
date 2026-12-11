@@ -16,6 +16,7 @@ import 'package:lifeos/core/services/scope_service.dart';
 import 'package:lifeos/features/today/domain/models/daily_models.dart';
 import 'package:lifeos/core/storage/backup_models.dart';
 import 'package:lifeos/core/storage/backup_lifecycle.dart';
+import 'package:lifeos/core/storage/user_profile_store.dart';
 
 final class HiveWipeIncomplete implements Exception {
   const HiveWipeIncomplete(this.failedSteps);
@@ -282,6 +283,11 @@ class HiveService {
     }
     await _migrateUnscopedToGuest();
     _initialized = true;
+    try {
+      await _migrateUserProfile();
+    } catch (e) {
+      debugPrint('HiveService: profile migration deferred: $e');
+    }
     // LO-T3-D07: a restore interrupted by a crash/kill is rolled back to its
     // exact pre-restore content before anything reads these boxes.
     try {
@@ -380,6 +386,7 @@ class HiveService {
     }
     await _migrateUnscopedToGuest();
     _initialized = true;
+    if (_cipher != null) await _migrateUserProfile();
   }
 
   /// Directory passed to `Hive.init`. Recorded so a full wipe can enumerate
@@ -1490,15 +1497,24 @@ class HiveService {
   /// Drift'teki `userProfiles` tablosu KULLANILMADI: onu besleyen tek yol
   /// ulaşılamaz eski modül-onboarding'i ve okuyucusu yok (L-022) — canlı
   /// ayarlar zaten app_meta'da yaşıyor (reduceMotion, hydrationGoalMl…).
-  static Map<String, dynamic>? readUserProfile() {
-    final raw = readAppMeta()?['userProfile'];
-    return raw == null ? null : Map<String, dynamic>.from(raw as Map);
-  }
+  static Map<String, dynamic>? readUserProfile() => UserProfileStore.read();
 
-  static Future<void> writeUserProfile(Map<String, dynamic> profile) async {
-    final meta = readAppMeta() ?? {};
-    await writeAppMeta({...meta, 'userProfile': profile});
-  }
+  static Future<void> writeUserProfile(Map<String, dynamic> profile) =>
+      UserProfileStore.write(profile);
+
+  /// YENİ-10a: eski `app_meta.userProfile` → şifreli `user_profile` kutusu.
+  static Future<void> _migrateUserProfile() => UserProfileStore.migrateFrom(
+    readLegacy: () {
+      final raw = readAppMeta()?['userProfile'];
+      return raw is Map ? Map<String, dynamic>.from(raw) : null;
+    },
+    deleteLegacy: () async {
+      final cur = readAppMeta() ?? {};
+      final rest = Map<String, dynamic>.of(cur)..remove('userProfile');
+      await writeAppMeta(rest);
+      await _metaBox.compact(); // düz baytlar dosyadan da gitsin
+    },
+  );
 
   /// Günlük su hedefi (ml). Varsayılan **2500** — onboarding ekran 5'teki
   /// "hedef 2.5 L" ifadesiyle aynı sayı (DEFTER L-019: uygulama 3000 ml

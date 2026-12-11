@@ -1,0 +1,135 @@
+// YENİ-10 dilim 1: profil `app_meta`dan şifreli `user_profile` kutusuna göçer.
+// Kanıt ham disk baytlarıyla: düz metin dizgisi dosyada aranır.
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:hive_ce/hive.dart';
+
+import 'package:lifeos/core/security/encrypted_box_opener.dart';
+import 'package:lifeos/core/storage/hive_service.dart';
+import 'package:lifeos/core/storage/user_profile_store.dart';
+
+void main() {
+  late Directory tempDir;
+  final testKey = List<int>.generate(32, (i) => (i * 11 + 3) % 256);
+  const blood = 'KAN_GRUBU_PROBE_YENI10A';
+  const allergy = 'ALERJI_PROBE_YENI10A';
+  final profile = <String, dynamic>{
+    'bloodType': blood,
+    'chronicConditions': [allergy],
+    'heightCm': 181,
+  };
+
+  Future<void> boot() =>
+      HiveService.initForTesting(tempDir.path, cipher: HiveAesCipher(testKey));
+
+  bool rawContains(String box, String needle) {
+    final f = File('${tempDir.path}/$box.hive');
+    if (!f.existsSync()) return false;
+    final bytes = f.readAsBytesSync();
+    final p = utf8.encode(needle);
+    for (var i = 0; i + p.length <= bytes.length; i++) {
+      var ok = true;
+      for (var j = 0; j < p.length; j++) {
+        if (bytes[i + j] != p[j]) {
+          ok = false;
+          break;
+        }
+      }
+      if (ok) return true;
+    }
+    return false;
+  }
+
+  Future<void> seedLegacy() async {
+    await boot();
+    await HiveService.writeAppMeta({'userProfile': profile, 'keep': 1});
+  }
+
+  setUp(() async {
+    tempDir = await Directory.systemTemp.createTemp('lifeos_yeni10a_');
+    EncryptedBoxOpener.debugCipherProvider = () async => HiveAesCipher(testKey);
+  });
+
+  tearDown(() async {
+    EncryptedBoxOpener.debugCipherProvider = null;
+    await Hive.close();
+    if (tempDir.existsSync()) await tempDir.delete(recursive: true);
+  });
+
+  test(
+    '1 göç sonrası ham baytlarda düz profil yok (app_meta + yeni kutu)',
+    () async {
+      await seedLegacy();
+      expect(rawContains('app_meta', blood), isTrue, reason: 'ön koşul');
+      await boot(); // yeniden başlatma → göç
+      expect(HiveService.readUserProfile(), profile);
+      expect(HiveService.readAppMeta()!.containsKey('userProfile'), isFalse);
+      expect(HiveService.readAppMeta()!['keep'], 1);
+      await Hive.close();
+      expect(rawContains('app_meta', blood), isFalse);
+      expect(rawContains('app_meta', allergy), isFalse);
+      expect(File('${tempDir.path}/user_profile.hive').existsSync(), isTrue);
+      expect(rawContains('user_profile', blood), isFalse);
+      expect(rawContains('user_profile', allergy), isFalse);
+    },
+  );
+
+  test(
+    '2 yazma sonrası silme öncesi kesinti → yeniden başlatma: kayıp 0',
+    () async {
+      await seedLegacy();
+      await expectLater(
+        UserProfileStore.migrateFrom(
+          readLegacy: () => HiveService.readAppMeta()!['userProfile'] == null
+              ? null
+              : Map<String, dynamic>.from(
+                  HiveService.readAppMeta()!['userProfile'] as Map,
+                ),
+          deleteLegacy: () async => throw StateError('kesinti'),
+        ),
+        throwsStateError,
+      );
+      expect(HiveService.readAppMeta()!.containsKey('userProfile'), isTrue);
+      await boot(); // yeniden başlatma
+      await boot(); // ve bir kez daha (idempotent)
+      expect(HiveService.readUserProfile(), profile);
+      expect(HiveService.readAppMeta()!.containsKey('userProfile'), isFalse);
+      await Hive.close();
+      expect(rawContains('app_meta', blood), isFalse);
+    },
+  );
+
+  test('3 doğrulama başarısızsa eski kopya SİLİNMEZ', () async {
+    await seedLegacy();
+    var deleted = false;
+    await UserProfileStore.migrateFrom(
+      readLegacy: () => Map<String, dynamic>.from(
+        HiveService.readAppMeta()!['userProfile'] as Map,
+      ),
+      deleteLegacy: () async => deleted = true,
+      readBack: () => {'bloodType': 'FARKLI'},
+    );
+    expect(deleted, isFalse);
+    expect(HiveService.readAppMeta()!.containsKey('userProfile'), isTrue);
+    expect(rawContains('app_meta', blood), isTrue);
+  });
+
+  test('4 profil yokken göç hiçbir şey yazmaz', () async {
+    await boot();
+    await boot();
+    expect(HiveService.readUserProfile(), isNull);
+    expect(Hive.box<dynamic>(UserProfileStore.boxName).isEmpty, isTrue);
+  });
+
+  test('5 hesap silmede yeni kutu temizlenir', () async {
+    await boot();
+    await HiveService.writeUserProfile(profile);
+    expect(HiveService.readUserProfile(), profile);
+    await HiveService.clearAllUserData();
+    expect(HiveService.readUserProfile(), isNull);
+    expect(File('${tempDir.path}/user_profile.hive').existsSync(), isFalse);
+    expect(rawContains('user_profile', blood), isFalse);
+  });
+}
