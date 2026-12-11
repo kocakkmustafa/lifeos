@@ -8,6 +8,8 @@ import 'package:lifeos/features/legal/legal_screen.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/shared/design/app_theme.dart';
 
+import '../../support/stable_text_contrast_guideline.dart';
+
 class _NoAuth extends Fake implements AuthService {
   @override
   AuthUser? get currentUser => null;
@@ -55,7 +57,10 @@ void main() {
       await mount(tester, const AuthScreen(popOnSuccess: false), b);
       await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
       await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
-      await expectLater(tester, meetsGuideline(textContrastGuideline));
+      // LIFE-240: Aurora degradesinde Flutter'ın tam renk histogramı yazı
+      // tipi kenar pikselini zemin sanabiliyor (Linux); aynı eşikle kovalı
+      // histogram kullanılır, gerekçe yardımcı dosyada.
+      await expectLater(tester, meetsGuideline(stableTextContrastGuideline));
       h.dispose();
     });
 
@@ -77,7 +82,7 @@ void main() {
         scale: 2,
       );
       expect(tester.takeException(), isNull);
-      await expectLater(tester, meetsGuideline(textContrastGuideline));
+      await expectLater(tester, meetsGuideline(stableTextContrastGuideline));
       h.dispose();
     });
   }
