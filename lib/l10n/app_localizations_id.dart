@@ -14476,7 +14476,7 @@ class AppLocalizationsId extends AppLocalizations {
       'Terlalu banyak permintaan dalam waktu singkat.';
 
   @override
-  String get appFailureRateLimitedSafe => 'Datamu aman.';
+  String get appFailureRateLimitedSafe => 'Datamu aman di perangkat ini.';
 
   @override
   String get appFailureRateLimitedAction => 'Tunggu sebentar, lalu coba lagi.';
@@ -14486,7 +14486,8 @@ class AppLocalizationsId extends AppLocalizations {
       'Ini berubah di tempat lain pada saat yang sama.';
 
   @override
-  String get appFailureConflictSafe => 'Datamu aman; tidak ada yang tertimpa.';
+  String get appFailureConflictSafe =>
+      'Kedua versi bentrok; versi di perangkat ini masih ada.';
 
   @override
   String get appFailureConflictAction =>
@@ -14497,7 +14498,8 @@ class AppLocalizationsId extends AppLocalizations {
       'Kami tidak bisa memastikan apakah ini berhasil.';
 
   @override
-  String get appFailureOutcomeUnknownSafe => 'Catatanmu aman di perangkat ini.';
+  String get appFailureOutcomeUnknownSafe =>
+      'Entrimu masih ada di perangkat ini.';
 
   @override
   String get appFailureOutcomeUnknownAction =>
@@ -14528,7 +14530,8 @@ class AppLocalizationsId extends AppLocalizations {
   String get appFailureUnknownWhat => 'Terjadi masalah yang tidak terduga.';
 
   @override
-  String get appFailureUnknownSafe => 'Datamu aman.';
+  String get appFailureUnknownSafe =>
+      'Tidak ada yang dihapus; perubahan terakhirmu mungkin belum tersimpan.';
 
   @override
   String get appFailureUnknownAction =>

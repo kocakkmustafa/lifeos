@@ -14564,7 +14564,8 @@ class AppLocalizationsIt extends AppLocalizations {
   String get appFailureRateLimitedWhat => 'Troppe richieste in poco tempo.';
 
   @override
-  String get appFailureRateLimitedSafe => 'I tuoi dati sono al sicuro.';
+  String get appFailureRateLimitedSafe =>
+      'I tuoi dati sono al sicuro su questo dispositivo.';
 
   @override
   String get appFailureRateLimitedAction => 'Aspetta un momento, poi riprova.';
@@ -14575,7 +14576,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get appFailureConflictSafe =>
-      'I tuoi dati sono al sicuro; nulla è stato sovrascritto.';
+      'Le due versioni sono in conflitto; la versione su questo dispositivo è ancora lì.';
 
   @override
   String get appFailureConflictAction =>
@@ -14587,7 +14588,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get appFailureOutcomeUnknownSafe =>
-      'La tua nota è al sicuro su questo dispositivo.';
+      'La tua voce è ancora su questo dispositivo.';
 
   @override
   String get appFailureOutcomeUnknownAction =>
@@ -14618,7 +14619,8 @@ class AppLocalizationsIt extends AppLocalizations {
   String get appFailureUnknownWhat => 'Si è verificato un problema imprevisto.';
 
   @override
-  String get appFailureUnknownSafe => 'I tuoi dati sono al sicuro.';
+  String get appFailureUnknownSafe =>
+      'Nulla è stato eliminato; l\'ultima modifica potrebbe non essere stata salvata.';
 
   @override
   String get appFailureUnknownAction =>

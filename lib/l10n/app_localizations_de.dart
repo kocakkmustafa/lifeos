@@ -14544,7 +14544,8 @@ class AppLocalizationsDe extends AppLocalizations {
   String get appFailureRateLimitedWhat => 'Zu viele Anfragen in kurzer Zeit.';
 
   @override
-  String get appFailureRateLimitedSafe => 'Deine Daten sind sicher.';
+  String get appFailureRateLimitedSafe =>
+      'Deine Daten sind auf diesem Gerät sicher.';
 
   @override
   String get appFailureRateLimitedAction =>
@@ -14556,7 +14557,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get appFailureConflictSafe =>
-      'Deine Daten sind sicher; nichts wurde überschrieben.';
+      'Die beiden Versionen widersprechen sich; die Version auf diesem Gerät ist noch da.';
 
   @override
   String get appFailureConflictAction =>
@@ -14568,7 +14569,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get appFailureOutcomeUnknownSafe =>
-      'Deine Notiz ist auf diesem Gerät sicher.';
+      'Dein Eintrag ist noch auf diesem Gerät.';
 
   @override
   String get appFailureOutcomeUnknownAction =>
@@ -14600,7 +14601,8 @@ class AppLocalizationsDe extends AppLocalizations {
   String get appFailureUnknownWhat => 'Etwas Unerwartetes ist schiefgelaufen.';
 
   @override
-  String get appFailureUnknownSafe => 'Deine Daten sind sicher.';
+  String get appFailureUnknownSafe =>
+      'Nichts wurde gelöscht; deine letzte Änderung wurde vielleicht nicht gespeichert.';
 
   @override
   String get appFailureUnknownAction =>

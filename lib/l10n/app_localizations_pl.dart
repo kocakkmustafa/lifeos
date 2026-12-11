@@ -14538,7 +14538,8 @@ class AppLocalizationsPl extends AppLocalizations {
   String get appFailureRateLimitedWhat => 'Zbyt wiele żądań w krótkim czasie.';
 
   @override
-  String get appFailureRateLimitedSafe => 'Twoje dane są bezpieczne.';
+  String get appFailureRateLimitedSafe =>
+      'Twoje dane są bezpieczne na tym urządzeniu.';
 
   @override
   String get appFailureRateLimitedAction =>
@@ -14550,7 +14551,7 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get appFailureConflictSafe =>
-      'Twoje dane są bezpieczne; nic nie zostało nadpisane.';
+      'Obie wersje się zderzyły; wersja na tym urządzeniu nadal tu jest.';
 
   @override
   String get appFailureConflictAction =>
@@ -14562,7 +14563,7 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get appFailureOutcomeUnknownSafe =>
-      'Twoja notatka jest bezpieczna na tym urządzeniu.';
+      'Twój wpis nadal jest na tym urządzeniu.';
 
   @override
   String get appFailureOutcomeUnknownAction =>
@@ -14593,7 +14594,8 @@ class AppLocalizationsPl extends AppLocalizations {
   String get appFailureUnknownWhat => 'Wystąpił nieoczekiwany problem.';
 
   @override
-  String get appFailureUnknownSafe => 'Twoje dane są bezpieczne.';
+  String get appFailureUnknownSafe =>
+      'Nic nie zostało usunięte; ostatnia zmiana mogła nie zostać zapisana.';
 
   @override
   String get appFailureUnknownAction =>

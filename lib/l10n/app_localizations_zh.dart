@@ -13858,7 +13858,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get appFailureRateLimitedWhat => '短时间内请求过多。';
 
   @override
-  String get appFailureRateLimitedSafe => '你的数据是安全的。';
+  String get appFailureRateLimitedSafe => '你的数据在此设备上是安全的。';
 
   @override
   String get appFailureRateLimitedAction => '请稍等片刻再试。';
@@ -13867,7 +13867,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get appFailureConflictWhat => '这项内容同时在别处被修改了。';
 
   @override
-  String get appFailureConflictSafe => '你的数据是安全的，没有任何内容被覆盖。';
+  String get appFailureConflictSafe => '两个版本发生了冲突；此设备上的版本仍然保留。';
 
   @override
   String get appFailureConflictAction => '请刷新查看最新版本，如有需要再重新修改。';
@@ -13876,7 +13876,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get appFailureOutcomeUnknownWhat => '我们无法确认操作是否已完成。';
 
   @override
-  String get appFailureOutcomeUnknownSafe => '你的笔记在此设备上是安全的。';
+  String get appFailureOutcomeUnknownSafe => '你的记录仍保留在此设备上。';
 
   @override
   String get appFailureOutcomeUnknownAction => '重试前请先查看列表，它可能已经保存。';
@@ -13903,7 +13903,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get appFailureUnknownWhat => '出现了意外问题。';
 
   @override
-  String get appFailureUnknownSafe => '你的数据是安全的。';
+  String get appFailureUnknownSafe => '没有任何内容被删除；但你最近的修改可能没有保存。';
 
   @override
   String get appFailureUnknownAction => '请重启应用。如果问题持续，请联系支持。';
@@ -27763,7 +27763,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get appFailureRateLimitedWhat => '短时间内请求过多。';
 
   @override
-  String get appFailureRateLimitedSafe => '你的数据是安全的。';
+  String get appFailureRateLimitedSafe => '你的数据在此设备上是安全的。';
 
   @override
   String get appFailureRateLimitedAction => '请稍等片刻再试。';
@@ -27772,7 +27772,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get appFailureConflictWhat => '这项内容同时在别处被修改了。';
 
   @override
-  String get appFailureConflictSafe => '你的数据是安全的，没有任何内容被覆盖。';
+  String get appFailureConflictSafe => '两个版本发生了冲突；此设备上的版本仍然保留。';
 
   @override
   String get appFailureConflictAction => '请刷新查看最新版本，如有需要再重新修改。';
@@ -27781,7 +27781,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get appFailureOutcomeUnknownWhat => '我们无法确认操作是否已完成。';
 
   @override
-  String get appFailureOutcomeUnknownSafe => '你的笔记在此设备上是安全的。';
+  String get appFailureOutcomeUnknownSafe => '你的记录仍保留在此设备上。';
 
   @override
   String get appFailureOutcomeUnknownAction => '重试前请先查看列表，它可能已经保存。';
@@ -27808,7 +27808,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get appFailureUnknownWhat => '出现了意外问题。';
 
   @override
-  String get appFailureUnknownSafe => '你的数据是安全的。';
+  String get appFailureUnknownSafe => '没有任何内容被删除；但你最近的修改可能没有保存。';
 
   @override
   String get appFailureUnknownAction => '请重启应用。如果问题持续，请联系支持。';

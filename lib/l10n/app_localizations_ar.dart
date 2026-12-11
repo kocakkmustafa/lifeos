@@ -14437,7 +14437,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get appFailureRateLimitedWhat => 'طلبات كثيرة جدًا في وقت قصير.';
 
   @override
-  String get appFailureRateLimitedSafe => 'بياناتك آمنة.';
+  String get appFailureRateLimitedSafe => 'بياناتك آمنة على هذا الجهاز.';
 
   @override
   String get appFailureRateLimitedAction => 'انتظر قليلًا ثم حاول مرة أخرى.';
@@ -14447,7 +14447,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get appFailureConflictSafe =>
-      'بياناتك آمنة؛ لم يتم الكتابة فوق أي شيء.';
+      'تعارضت النسختان؛ والنسخة الموجودة على هذا الجهاز ما زالت موجودة.';
 
   @override
   String get appFailureConflictAction =>
@@ -14458,7 +14458,7 @@ class AppLocalizationsAr extends AppLocalizations {
       'لم نتمكن من تأكيد اكتمال العملية.';
 
   @override
-  String get appFailureOutcomeUnknownSafe => 'ملاحظتك آمنة على هذا الجهاز.';
+  String get appFailureOutcomeUnknownSafe => 'سجلّك ما زال على هذا الجهاز.';
 
   @override
   String get appFailureOutcomeUnknownAction =>
@@ -14488,7 +14488,8 @@ class AppLocalizationsAr extends AppLocalizations {
   String get appFailureUnknownWhat => 'حدث خطأ غير متوقع.';
 
   @override
-  String get appFailureUnknownSafe => 'بياناتك آمنة.';
+  String get appFailureUnknownSafe =>
+      'لم يُحذف شيء؛ وقد لا يكون آخر تغيير قد حُفظ.';
 
   @override
   String get appFailureUnknownAction =>

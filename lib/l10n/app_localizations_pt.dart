@@ -14524,7 +14524,8 @@ class AppLocalizationsPt extends AppLocalizations {
   String get appFailureRateLimitedWhat => 'Muitas solicitações em pouco tempo.';
 
   @override
-  String get appFailureRateLimitedSafe => 'Seus dados estão seguros.';
+  String get appFailureRateLimitedSafe =>
+      'Seus dados estão seguros neste dispositivo.';
 
   @override
   String get appFailureRateLimitedAction =>
@@ -14536,7 +14537,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get appFailureConflictSafe =>
-      'Seus dados estão seguros; nada foi sobrescrito.';
+      'As duas versões entraram em conflito; a versão deste dispositivo continua aqui.';
 
   @override
   String get appFailureConflictAction =>
@@ -14548,7 +14549,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get appFailureOutcomeUnknownSafe =>
-      'Sua nota está segura neste dispositivo.';
+      'Seu registro continua neste dispositivo.';
 
   @override
   String get appFailureOutcomeUnknownAction =>
@@ -14579,7 +14580,8 @@ class AppLocalizationsPt extends AppLocalizations {
   String get appFailureUnknownWhat => 'Algo inesperado deu errado.';
 
   @override
-  String get appFailureUnknownSafe => 'Seus dados estão seguros.';
+  String get appFailureUnknownSafe =>
+      'Nada foi apagado; sua última alteração pode não ter sido salva.';
 
   @override
   String get appFailureUnknownAction =>
@@ -29106,7 +29108,8 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   String get appFailureRateLimitedWhat => 'Muitas solicitações em pouco tempo.';
 
   @override
-  String get appFailureRateLimitedSafe => 'Seus dados estão seguros.';
+  String get appFailureRateLimitedSafe =>
+      'Seus dados estão seguros neste dispositivo.';
 
   @override
   String get appFailureRateLimitedAction =>
@@ -29118,7 +29121,7 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String get appFailureConflictSafe =>
-      'Seus dados estão seguros; nada foi sobrescrito.';
+      'As duas versões entraram em conflito; a versão deste dispositivo continua aqui.';
 
   @override
   String get appFailureConflictAction =>
@@ -29130,7 +29133,7 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String get appFailureOutcomeUnknownSafe =>
-      'Sua nota está segura neste dispositivo.';
+      'Seu registro continua neste dispositivo.';
 
   @override
   String get appFailureOutcomeUnknownAction =>
@@ -29161,7 +29164,8 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   String get appFailureUnknownWhat => 'Algo inesperado deu errado.';
 
   @override
-  String get appFailureUnknownSafe => 'Seus dados estão seguros.';
+  String get appFailureUnknownSafe =>
+      'Nada foi apagado; sua última alteração pode não ter sido salva.';
 
   @override
   String get appFailureUnknownAction =>

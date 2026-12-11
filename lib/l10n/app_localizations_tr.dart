@@ -14360,7 +14360,7 @@ class AppLocalizationsTr extends AppLocalizations {
       'Kısa sürede çok fazla istek gönderildi.';
 
   @override
-  String get appFailureRateLimitedSafe => 'Verin güvende.';
+  String get appFailureRateLimitedSafe => 'Verin bu cihazda güvende.';
 
   @override
   String get appFailureRateLimitedAction => 'Biraz bekleyip tekrar dene.';
@@ -14371,7 +14371,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get appFailureConflictSafe =>
-      'Verin güvende; hiçbir şeyin üzerine yazılmadı.';
+      'İki sürüm çakıştı; cihazındaki sürüm duruyor.';
 
   @override
   String get appFailureConflictAction =>
@@ -14382,7 +14382,7 @@ class AppLocalizationsTr extends AppLocalizations {
       'İşlemin tamamlanıp tamamlanmadığını doğrulayamadık.';
 
   @override
-  String get appFailureOutcomeUnknownSafe => 'Notun bu cihazda güvende.';
+  String get appFailureOutcomeUnknownSafe => 'Kaydın bu cihazda duruyor.';
 
   @override
   String get appFailureOutcomeUnknownAction =>
@@ -14413,7 +14413,8 @@ class AppLocalizationsTr extends AppLocalizations {
   String get appFailureUnknownWhat => 'Beklenmedik bir sorun oldu.';
 
   @override
-  String get appFailureUnknownSafe => 'Verin güvende.';
+  String get appFailureUnknownSafe =>
+      'Bir şey silinmedi; son değişikliğin kaydedilmemiş olabilir.';
 
   @override
   String get appFailureUnknownAction =>

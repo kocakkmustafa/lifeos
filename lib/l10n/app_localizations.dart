@@ -25354,7 +25354,7 @@ abstract class AppLocalizations {
   /// No description provided for @appFailureRateLimitedSafe.
   ///
   /// In en, this message translates to:
-  /// **'Your data is safe.'**
+  /// **'Your data is safe on this device.'**
   String get appFailureRateLimitedSafe;
 
   /// No description provided for @appFailureRateLimitedAction.
@@ -25372,7 +25372,7 @@ abstract class AppLocalizations {
   /// No description provided for @appFailureConflictSafe.
   ///
   /// In en, this message translates to:
-  /// **'Your data is safe; nothing was overwritten.'**
+  /// **'The two versions clashed; the version on this device is still there.'**
   String get appFailureConflictSafe;
 
   /// No description provided for @appFailureConflictAction.
@@ -25390,7 +25390,7 @@ abstract class AppLocalizations {
   /// No description provided for @appFailureOutcomeUnknownSafe.
   ///
   /// In en, this message translates to:
-  /// **'Your note is safe on this device.'**
+  /// **'Your entry is still on this device.'**
   String get appFailureOutcomeUnknownSafe;
 
   /// No description provided for @appFailureOutcomeUnknownAction.
@@ -25444,7 +25444,7 @@ abstract class AppLocalizations {
   /// No description provided for @appFailureUnknownSafe.
   ///
   /// In en, this message translates to:
-  /// **'Your data is safe.'**
+  /// **'Nothing was deleted; your last change may not have been saved.'**
   String get appFailureUnknownSafe;
 
   /// No description provided for @appFailureUnknownAction.

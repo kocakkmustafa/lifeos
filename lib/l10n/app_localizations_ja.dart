@@ -14003,7 +14003,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get appFailureRateLimitedWhat => '短時間にリクエストが多すぎます。';
 
   @override
-  String get appFailureRateLimitedSafe => 'データは安全です。';
+  String get appFailureRateLimitedSafe => 'データはこの端末で安全です。';
 
   @override
   String get appFailureRateLimitedAction => '少し待ってから、もう一度お試しください。';
@@ -14012,7 +14012,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get appFailureConflictWhat => '同じ時間に別の場所でも変更されました。';
 
   @override
-  String get appFailureConflictSafe => 'データは安全です。上書きされたものはありません。';
+  String get appFailureConflictSafe => '2つのバージョンが競合しました。この端末のバージョンは残っています。';
 
   @override
   String get appFailureConflictAction => '再読み込みして最新版を確認し、必要なら編集をやり直してください。';
@@ -14021,7 +14021,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get appFailureOutcomeUnknownWhat => '処理が完了したかどうか確認できませんでした。';
 
   @override
-  String get appFailureOutcomeUnknownSafe => 'ノートはこの端末で安全です。';
+  String get appFailureOutcomeUnknownSafe => '記録はこの端末に残っています。';
 
   @override
   String get appFailureOutcomeUnknownAction =>
@@ -14049,7 +14049,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get appFailureUnknownWhat => '予期しない問題が発生しました。';
 
   @override
-  String get appFailureUnknownSafe => 'データは安全です。';
+  String get appFailureUnknownSafe => '削除されたものはありませんが、直前の変更は保存されていない可能性があります。';
 
   @override
   String get appFailureUnknownAction => 'アプリを再起動してください。続く場合はサポートにお問い合わせください。';

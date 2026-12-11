@@ -55,7 +55,26 @@ void main() {
       final en = lookupAppLocalizations(const Locale('en'));
       expect(
         appFailureMessage(en, const OutcomeUnknownFailure()).safe,
-        contains('safe'),
+        contains('still on this device'),
+      );
+      // No unproven reassurance: unknown cause and conflicts never claim
+      // "your data is safe" / "nothing was overwritten".
+      expect(
+        appFailureMessage(en, const UnknownFailure()).safe,
+        'Nothing was deleted; your last change may not have been saved.',
+      );
+      expect(
+        appFailureMessage(en, const ConflictFailure()).safe,
+        isNot(contains('overwritten')),
+      );
+      final tr = lookupAppLocalizations(const Locale('tr'));
+      expect(
+        appFailureMessage(tr, const UnknownFailure()).safe,
+        'Bir şey silinmedi; son değişikliğin kaydedilmemiş olabilir.',
+      );
+      expect(
+        appFailureMessage(tr, const ConflictFailure()).safe,
+        'İki sürüm çakıştı; cihazındaki sürüm duruyor.',
       );
       expect(
         appFailureMessage(en, const NetworkUnavailableFailure()).canRetry,

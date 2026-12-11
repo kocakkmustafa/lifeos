@@ -14053,7 +14053,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get appFailureRateLimitedWhat => '짧은 시간에 요청이 너무 많았어요.';
 
   @override
-  String get appFailureRateLimitedSafe => '데이터는 안전해요.';
+  String get appFailureRateLimitedSafe => '데이터는 이 기기에 안전하게 있어요.';
 
   @override
   String get appFailureRateLimitedAction => '잠시 기다린 뒤 다시 시도해 주세요.';
@@ -14062,7 +14062,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get appFailureConflictWhat => '같은 시간에 다른 곳에서도 변경되었어요.';
 
   @override
-  String get appFailureConflictSafe => '데이터는 안전해요. 덮어쓴 것은 없어요.';
+  String get appFailureConflictSafe => '두 버전이 충돌했어요. 이 기기의 버전은 그대로 있어요.';
 
   @override
   String get appFailureConflictAction =>
@@ -14072,7 +14072,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get appFailureOutcomeUnknownWhat => '작업이 완료되었는지 확인하지 못했어요.';
 
   @override
-  String get appFailureOutcomeUnknownSafe => '노트는 이 기기에 안전하게 있어요.';
+  String get appFailureOutcomeUnknownSafe => '기록은 이 기기에 그대로 있어요.';
 
   @override
   String get appFailureOutcomeUnknownAction =>
@@ -14100,7 +14100,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get appFailureUnknownWhat => '예상하지 못한 문제가 생겼어요.';
 
   @override
-  String get appFailureUnknownSafe => '데이터는 안전해요.';
+  String get appFailureUnknownSafe => '삭제된 것은 없지만, 마지막 변경은 저장되지 않았을 수 있어요.';
 
   @override
   String get appFailureUnknownAction => '앱을 다시 시작해 주세요. 계속되면 지원팀에 문의해 주세요.';

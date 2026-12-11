@@ -14450,7 +14450,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get appFailureRateLimitedWhat => 'कम समय में बहुत अधिक अनुरोध हुए।';
 
   @override
-  String get appFailureRateLimitedSafe => 'आपका डेटा सुरक्षित है।';
+  String get appFailureRateLimitedSafe => 'आपका डेटा इस डिवाइस पर सुरक्षित है।';
 
   @override
   String get appFailureRateLimitedAction => 'थोड़ी देर रुकें, फिर कोशिश करें।';
@@ -14460,7 +14460,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get appFailureConflictSafe =>
-      'आपका डेटा सुरक्षित है; कुछ भी ओवरराइट नहीं हुआ।';
+      'दोनों संस्करण टकरा गए; इस डिवाइस का संस्करण अब भी मौजूद है।';
 
   @override
   String get appFailureConflictAction =>
@@ -14472,7 +14472,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get appFailureOutcomeUnknownSafe =>
-      'आपका नोट इस डिवाइस पर सुरक्षित है।';
+      'आपकी प्रविष्टि अब भी इस डिवाइस पर है।';
 
   @override
   String get appFailureOutcomeUnknownAction =>
@@ -14504,7 +14504,8 @@ class AppLocalizationsHi extends AppLocalizations {
   String get appFailureUnknownWhat => 'कुछ अनपेक्षित गड़बड़ हो गई।';
 
   @override
-  String get appFailureUnknownSafe => 'आपका डेटा सुरक्षित है।';
+  String get appFailureUnknownSafe =>
+      'कुछ भी हटाया नहीं गया; हो सकता है आपका आखिरी बदलाव सहेजा न गया हो।';
 
   @override
   String get appFailureUnknownAction =>

@@ -14594,7 +14594,8 @@ class AppLocalizationsFr extends AppLocalizations {
   String get appFailureRateLimitedWhat => 'Trop de requêtes en peu de temps.';
 
   @override
-  String get appFailureRateLimitedSafe => 'Vos données sont en sécurité.';
+  String get appFailureRateLimitedSafe =>
+      'Vos données sont en sécurité sur cet appareil.';
 
   @override
   String get appFailureRateLimitedAction =>
@@ -14606,7 +14607,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get appFailureConflictSafe =>
-      'Vos données sont en sécurité ; rien n\'a été écrasé.';
+      'Les deux versions sont en conflit ; la version de cet appareil est toujours là.';
 
   @override
   String get appFailureConflictAction =>
@@ -14618,7 +14619,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get appFailureOutcomeUnknownSafe =>
-      'Votre note est en sécurité sur cet appareil.';
+      'Votre entrée est toujours sur cet appareil.';
 
   @override
   String get appFailureOutcomeUnknownAction =>
@@ -14651,7 +14652,8 @@ class AppLocalizationsFr extends AppLocalizations {
   String get appFailureUnknownWhat => 'Un problème inattendu est survenu.';
 
   @override
-  String get appFailureUnknownSafe => 'Vos données sont en sécurité.';
+  String get appFailureUnknownSafe =>
+      'Rien n\'a été supprimé ; votre dernière modification n\'a peut-être pas été enregistrée.';
 
   @override
   String get appFailureUnknownAction =>
