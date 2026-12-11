@@ -14411,6 +14411,150 @@ class AppLocalizationsAr extends AppLocalizations {
   String get chatEditKindLifestyle => 'سجل نمط الحياة';
 
   @override
+  String get consentTitle => 'الأذونات';
+
+  @override
+  String get consentAiTitle => 'الإرسال إلى الذكاء الاصطناعي';
+
+  @override
+  String get consentAiBody =>
+      'يُرسل النص الذي تكتبه عبر خادم LifeOS إلى مزوّد الذكاء الاصطناعي ليردّ عليك أو يحوّله إلى سجلات. قد يتضمن بيانات صحية أو معلومات حساسة أخرى كتبتها، ويُعالَج في الولايات المتحدة. بعد الإرسال لا يمكن استرجاعه.';
+
+  @override
+  String get consentAiGrant => 'السماح بالإرسال إلى الذكاء الاصطناعي';
+
+  @override
+  String get consentAiWithdraw => 'سحب إذن الذكاء الاصطناعي';
+
+  @override
+  String get consentAiReconsent => 'تأكيد إذن الذكاء الاصطناعي مجددًا';
+
+  @override
+  String get consentHealthTitle => 'البيانات الصحية';
+
+  @override
+  String get consentHealthBody =>
+      'تسمح بمعالجة بيانات منصتك الصحية داخل التطبيق.';
+
+  @override
+  String get consentHealthGrant => 'السماح بالبيانات الصحية';
+
+  @override
+  String get consentHealthWithdraw => 'سحب الإذن الصحي';
+
+  @override
+  String get consentHealthReconsent => 'تأكيد الإذن الصحي مجددًا';
+
+  @override
+  String get consentCrashTitle => 'تقارير الأعطال';
+
+  @override
+  String get consentCrashBody =>
+      'عند تعطّل التطبيق يُرسل تقرير تقني لا يحتوي على محتوى شخصي.';
+
+  @override
+  String get consentCrashGrant => 'السماح بتقارير الأعطال';
+
+  @override
+  String get consentCrashWithdraw => 'سحب إذن تقارير الأعطال';
+
+  @override
+  String get consentCrashReconsent => 'تأكيد إذن تقارير الأعطال مجددًا';
+
+  @override
+  String get consentExternalTitle => 'وصول خارجي للذكاء الاصطناعي';
+
+  @override
+  String get consentExternalBody =>
+      'تسمح لأداة ذكاء اصطناعي خارجية بالوصول إلى الملخصات التي تختارها.';
+
+  @override
+  String get consentExternalGrant => 'السماح بالوصول الخارجي';
+
+  @override
+  String get consentExternalWithdraw => 'سحب إذن الوصول الخارجي';
+
+  @override
+  String get consentExternalReconsent => 'تأكيد إذن الوصول الخارجي مجددًا';
+
+  @override
+  String get consentNotNow => 'ليس الآن';
+
+  @override
+  String get consentStatusNotAsked => 'متوقف';
+
+  @override
+  String get consentStatusGranted => 'مفعّل';
+
+  @override
+  String get consentStatusWithdrawn => 'مسحوب';
+
+  @override
+  String get consentStatusNeedsReconsent => 'تغيّر النص، أكّد من جديد';
+
+  @override
+  String get consentStatusOtherAccount => 'متوقف لهذا الحساب';
+
+  @override
+  String get consentScopeFinance => 'نصوص المال';
+
+  @override
+  String get consentScopeRelationships => 'ملاحظات العلاقات';
+
+  @override
+  String get consentAiTasksTitle => 'ميزات الذكاء الاصطناعي';
+
+  @override
+  String get consentTaskAsk => 'المحادثة';
+
+  @override
+  String get consentTaskJournalExtract => 'سجلات من اليوميات';
+
+  @override
+  String get consentTaskMetricsExtract => 'سجلات من القياسات';
+
+  @override
+  String get consentTaskOpen => 'مفعّل';
+
+  @override
+  String get consentTaskClosed => 'متوقف';
+
+  @override
+  String get consentExtractionNeedsBoth =>
+      'تحتاج هذه الميزة إلى الإذن الصحي وإذن المال معًا؛ وإن نقص أحدهما تبقى متوقفة.';
+
+  @override
+  String get consentGrantFinance => 'السماح بنصوص المال';
+
+  @override
+  String get consentGrantRelationships => 'السماح بملاحظات العلاقات';
+
+  @override
+  String get consentOutcomeSignedOut => 'سجّل الدخول أولًا لاستخدام هذا الإذن.';
+
+  @override
+  String get consentOutcomeStorageFailed =>
+      'تعذّر حفظ القرار؛ لم يُفعَّل الإذن.';
+
+  @override
+  String get consentOutcomeServerPending =>
+      'تم الحفظ لكنه لم يصل إلى الخادم؛ ستُعاد المحاولة عند إعادة فتح التطبيق أو تسجيل الدخول من جديد أو فتح هذه الشاشة.';
+
+  @override
+  String get consentOutcomeWithdrawnUnsaved =>
+      'أُوقف الإذن لكن تعذّر حفظ السجل؛ تحقّق مجددًا عند إعادة فتح التطبيق.';
+
+  @override
+  String get privacyConsentCardTitle => 'الأذونات';
+
+  @override
+  String get privacyConsentCardBody =>
+      'اطّلع على ما يمكن لـ LifeOS فعله مع الذكاء الاصطناعي والبيانات الصحية وتقارير الأعطال والوصول الخارجي وغيّره. كل إذن مستقل ويبقى متوقفًا حتى تفعّله.';
+
+  @override
+  String get privacyConsentCardButton => 'إدارة الأذونات';
+
+  @override
   String get chatEditFixLifestyleUnsupported =>
       'لا أستطيع تعديل سجل نمط الحياة من المحادثة. احذفه وأضفه مجددًا بالبيانات الصحيحة. لم أغيّر شيئًا.';
 }

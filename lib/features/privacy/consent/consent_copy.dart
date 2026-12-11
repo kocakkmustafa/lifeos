@@ -1,6 +1,7 @@
 import 'package:lifeos/core/privacy/consent_service.dart';
 import 'package:lifeos/domain/consent/ai_task_consent.dart';
 import 'package:lifeos/domain/consent/consent.dart';
+import 'package:lifeos/l10n/app_localizations.dart';
 
 /// Bir iznin ekran metni. Her izin AYRI satırdır (KVKK notu, LIFE-080).
 class ConsentPurposeCopy {
@@ -85,6 +86,73 @@ class ConsentCopy {
     ConsentOutcome.serverPending => outcomeServerPending,
     ConsentOutcome.withdrawnUnsaved => outcomeWithdrawnUnsaved,
   };
+
+  /// Ekran metinleri ARB'den (14 dil). R1 gövdesi onaylı `aiShare*` diyalog
+  /// metninden türetilir; rıza metni sürümü (`ai-text-v2`) DEĞİŞMEZ. Metinler
+  /// hukuk onaylı değildir (doğrulanmadı).
+  factory ConsentCopy.fromL10n(AppLocalizations l) => ConsentCopy(
+    title: l.consentTitle,
+    purposes: {
+      ConsentPurpose.aiTransfer: ConsentPurposeCopy(
+        title: l.consentAiTitle,
+        body: l.consentAiBody,
+        grant: l.consentAiGrant,
+        withdraw: l.consentAiWithdraw,
+        reconsent: l.consentAiReconsent,
+        notNow: l.consentNotNow,
+      ),
+      ConsentPurpose.health: ConsentPurposeCopy(
+        title: l.consentHealthTitle,
+        body: l.consentHealthBody,
+        grant: l.consentHealthGrant,
+        withdraw: l.consentHealthWithdraw,
+        reconsent: l.consentHealthReconsent,
+        notNow: l.consentNotNow,
+      ),
+      ConsentPurpose.crashReport: ConsentPurposeCopy(
+        title: l.consentCrashTitle,
+        body: l.consentCrashBody,
+        grant: l.consentCrashGrant,
+        withdraw: l.consentCrashWithdraw,
+        reconsent: l.consentCrashReconsent,
+        notNow: l.consentNotNow,
+      ),
+      ConsentPurpose.externalAccess: ConsentPurposeCopy(
+        title: l.consentExternalTitle,
+        body: l.consentExternalBody,
+        grant: l.consentExternalGrant,
+        withdraw: l.consentExternalWithdraw,
+        reconsent: l.consentExternalReconsent,
+        notNow: l.consentNotNow,
+      ),
+    },
+    statusNotAsked: l.consentStatusNotAsked,
+    statusGranted: l.consentStatusGranted,
+    statusWithdrawn: l.consentStatusWithdrawn,
+    statusNeedsReconsent: l.consentStatusNeedsReconsent,
+    statusOtherAccount: l.consentStatusOtherAccount,
+    scopeFinance: l.consentScopeFinance,
+    scopeRelationships: l.consentScopeRelationships,
+    aiTasksTitle: l.consentAiTasksTitle,
+    taskNames: {
+      'ask': l.consentTaskAsk,
+      'journal_extract': l.consentTaskJournalExtract,
+      'metrics_extract': l.consentTaskMetricsExtract,
+    },
+    taskOpen: l.consentTaskOpen,
+    taskClosed: l.consentTaskClosed,
+    extractionNeedsBoth: l.consentExtractionNeedsBoth,
+    requirementLabels: {
+      ConsentRequirement.aiTransfer: l.consentAiGrant,
+      ConsentRequirement.health: l.consentHealthGrant,
+      ConsentRequirement.finance: l.consentGrantFinance,
+      ConsentRequirement.relationships: l.consentGrantRelationships,
+    },
+    outcomeSignedOut: l.consentOutcomeSignedOut,
+    outcomeStorageFailed: l.consentOutcomeStorageFailed,
+    outcomeServerPending: l.consentOutcomeServerPending,
+    outcomeWithdrawnUnsaved: l.consentOutcomeWithdrawnUnsaved,
+  );
 
   /// Test / önizleme için GEÇİCİ Türkçe metin (hukuk metni değildir).
   factory ConsentCopy.provisionalTr() => const ConsentCopy(

@@ -14508,6 +14508,155 @@ class AppLocalizationsPl extends AppLocalizations {
   String get chatEditKindLifestyle => 'wpis stylu życia';
 
   @override
+  String get consentTitle => 'Uprawnienia';
+
+  @override
+  String get consentAiTitle => 'Wysyłanie do AI';
+
+  @override
+  String get consentAiBody =>
+      'Tekst, który piszesz, jest wysyłany przez serwer LifeOS do dostawcy AI, aby ci odpowiedzieć lub zamienić go na wpisy. Może zawierać dane o zdrowiu lub inne wrażliwe informacje, które napisałeś, i jest przetwarzany w Stanach Zjednoczonych. Po wysłaniu nie można go cofnąć.';
+
+  @override
+  String get consentAiGrant => 'Zezwól na wysyłanie do AI';
+
+  @override
+  String get consentAiWithdraw => 'Cofnij zgodę na AI';
+
+  @override
+  String get consentAiReconsent => 'Potwierdź ponownie zgodę na AI';
+
+  @override
+  String get consentHealthTitle => 'Dane o zdrowiu';
+
+  @override
+  String get consentHealthBody =>
+      'Zezwalasz na przetwarzanie w aplikacji danych z twojej platformy zdrowotnej.';
+
+  @override
+  String get consentHealthGrant => 'Zezwól na dane o zdrowiu';
+
+  @override
+  String get consentHealthWithdraw => 'Cofnij zgodę na dane o zdrowiu';
+
+  @override
+  String get consentHealthReconsent =>
+      'Potwierdź ponownie zgodę na dane o zdrowiu';
+
+  @override
+  String get consentCrashTitle => 'Raporty o awariach';
+
+  @override
+  String get consentCrashBody =>
+      'Gdy aplikacja ulegnie awarii, wysyłany jest raport techniczny bez treści osobistych.';
+
+  @override
+  String get consentCrashGrant => 'Zezwól na raporty o awariach';
+
+  @override
+  String get consentCrashWithdraw => 'Cofnij zgodę na raporty o awariach';
+
+  @override
+  String get consentCrashReconsent =>
+      'Potwierdź ponownie zgodę na raporty o awariach';
+
+  @override
+  String get consentExternalTitle => 'Zewnętrzny dostęp AI';
+
+  @override
+  String get consentExternalBody =>
+      'Zezwalasz zewnętrznemu narzędziu AI na dostęp do wybranych przez ciebie podsumowań.';
+
+  @override
+  String get consentExternalGrant => 'Zezwól na dostęp zewnętrzny';
+
+  @override
+  String get consentExternalWithdraw => 'Cofnij zgodę na dostęp zewnętrzny';
+
+  @override
+  String get consentExternalReconsent =>
+      'Potwierdź ponownie zgodę na dostęp zewnętrzny';
+
+  @override
+  String get consentNotNow => 'Nie teraz';
+
+  @override
+  String get consentStatusNotAsked => 'Wyłączone';
+
+  @override
+  String get consentStatusGranted => 'Włączone';
+
+  @override
+  String get consentStatusWithdrawn => 'Cofnięte';
+
+  @override
+  String get consentStatusNeedsReconsent =>
+      'Tekst się zmienił, potwierdź ponownie';
+
+  @override
+  String get consentStatusOtherAccount => 'Wyłączone dla tego konta';
+
+  @override
+  String get consentScopeFinance => 'Teksty o finansach';
+
+  @override
+  String get consentScopeRelationships => 'Notatki o relacjach';
+
+  @override
+  String get consentAiTasksTitle => 'Funkcje AI';
+
+  @override
+  String get consentTaskAsk => 'Czat';
+
+  @override
+  String get consentTaskJournalExtract => 'Wpisy z dziennika';
+
+  @override
+  String get consentTaskMetricsExtract => 'Wpisy z pomiarów';
+
+  @override
+  String get consentTaskOpen => 'Włączone';
+
+  @override
+  String get consentTaskClosed => 'Wyłączone';
+
+  @override
+  String get consentExtractionNeedsBoth =>
+      'Ta funkcja wymaga zgody na zdrowie i na finanse jednocześnie; jeśli brakuje jednej, pozostaje wyłączona.';
+
+  @override
+  String get consentGrantFinance => 'Zezwól na teksty o finansach';
+
+  @override
+  String get consentGrantRelationships => 'Zezwól na notatki o relacjach';
+
+  @override
+  String get consentOutcomeSignedOut =>
+      'Najpierw zaloguj się, aby użyć tej zgody.';
+
+  @override
+  String get consentOutcomeStorageFailed =>
+      'Nie udało się zapisać decyzji; zgoda nie została włączona.';
+
+  @override
+  String get consentOutcomeServerPending =>
+      'Zapisano, ale nie dotarło do serwera; ponowna próba nastąpi po ponownym otwarciu aplikacji, ponownym zalogowaniu lub otwarciu tego ekranu.';
+
+  @override
+  String get consentOutcomeWithdrawnUnsaved =>
+      'Zgoda została wyłączona, ale zapisu nie udało się zachować; sprawdź ponownie po ponownym otwarciu aplikacji.';
+
+  @override
+  String get privacyConsentCardTitle => 'Uprawnienia';
+
+  @override
+  String get privacyConsentCardBody =>
+      'Zobacz i zmień, co LifeOS może robić z AI, danymi o zdrowiu, raportami o awariach i dostępem zewnętrznym. Każda zgoda jest osobna i pozostaje wyłączona, dopóki jej nie włączysz.';
+
+  @override
+  String get privacyConsentCardButton => 'Zarządzaj uprawnieniami';
+
+  @override
   String get chatEditFixLifestyleUnsupported =>
       'Nie mogę edytować wpisu stylu życia z czatu. Usuń go i dodaj ponownie z właściwymi danymi. Niczego nie zmieniłem.';
 }

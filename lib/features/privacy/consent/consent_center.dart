@@ -20,9 +20,15 @@ class ConsentCenter extends ConsumerStatefulWidget {
     required this.copy,
     this.source = 'consent.center',
     this.onNotNow,
+    this.highlight = const {},
   });
 
   final ConsentCopy copy;
+
+  /// Eksik olduğu söylenen veri sınıfları (`?missing=`): R1'de `finance` /
+  /// `relationships` ön seçili gelir; `health` (R2'dir) ile birlikte ilgili
+  /// kartlar vurgulanır. Hiçbir şey kaydedilmez; karar yine kullanıcıdadır.
+  final Set<AiDataClass> highlight;
 
   /// Kayda yazılan ekran adı.
   final String source;
@@ -97,6 +103,11 @@ class _ConsentCenterState extends ConsumerState<ConsentCenter> {
       _chosen.addAll(
         snapshot.entry(ConsentPurpose.aiTransfer)?.aiScope ?? const {},
       );
+      _chosen.addAll(
+        widget.highlight.where(
+          (c) => c == AiDataClass.finance || c == AiDataClass.relationships,
+        ),
+      );
     }
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -125,8 +136,24 @@ class _ConsentCenterState extends ConsumerState<ConsentCenter> {
     final note = _last[p] == null ? null : copy.outcome(_last[p]!);
     final isR1 = p == ConsentPurpose.aiTransfer;
     final on = status == ConsentStatus.granted;
+    final emphasized = switch (p) {
+      ConsentPurpose.aiTransfer => widget.highlight.any(
+        (c) => c != AiDataClass.normal,
+      ),
+      ConsentPurpose.health => widget.highlight.contains(AiDataClass.health),
+      _ => false,
+    };
     return Card(
       key: ValueKey('consent-card-${p.code}'),
+      shape: emphasized
+          ? RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(12),
+              side: BorderSide(
+                color: Theme.of(context).colorScheme.primary,
+                width: 2,
+              ),
+            )
+          : null,
       child: Padding(
         padding: const EdgeInsets.all(12),
         child: Column(

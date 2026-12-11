@@ -14423,6 +14423,153 @@ class AppLocalizationsHi extends AppLocalizations {
   String get chatEditKindLifestyle => 'जीवनशैली प्रविष्टि';
 
   @override
+  String get consentTitle => 'अनुमतियाँ';
+
+  @override
+  String get consentAiTitle => 'AI को भेजना';
+
+  @override
+  String get consentAiBody =>
+      'तुम जो टेक्स्ट लिखते हो, वह LifeOS सर्वर के ज़रिए AI प्रदाता को भेजा जाता है, ताकि वह जवाब दे सके या उसे प्रविष्टियों में बदल सके। उसमें तुम्हारी लिखी सेहत या दूसरी संवेदनशील जानकारी हो सकती है, और उसे अमेरिका में प्रोसेस किया जाता है। भेजने के बाद उसे वापस नहीं लिया जा सकता।';
+
+  @override
+  String get consentAiGrant => 'AI को भेजने की अनुमति दो';
+
+  @override
+  String get consentAiWithdraw => 'AI अनुमति वापस लो';
+
+  @override
+  String get consentAiReconsent => 'AI अनुमति दोबारा पक्की करो';
+
+  @override
+  String get consentHealthTitle => 'सेहत का डेटा';
+
+  @override
+  String get consentHealthBody =>
+      'तुम अपने हेल्थ प्लेटफ़ॉर्म के डेटा को ऐप में प्रोसेस करने की अनुमति देते हो।';
+
+  @override
+  String get consentHealthGrant => 'सेहत के डेटा की अनुमति दो';
+
+  @override
+  String get consentHealthWithdraw => 'सेहत की अनुमति वापस लो';
+
+  @override
+  String get consentHealthReconsent => 'सेहत की अनुमति दोबारा पक्की करो';
+
+  @override
+  String get consentCrashTitle => 'क्रैश रिपोर्ट';
+
+  @override
+  String get consentCrashBody =>
+      'ऐप क्रैश होने पर निजी सामग्री के बिना एक तकनीकी रिपोर्ट भेजी जाती है।';
+
+  @override
+  String get consentCrashGrant => 'क्रैश रिपोर्ट की अनुमति दो';
+
+  @override
+  String get consentCrashWithdraw => 'क्रैश रिपोर्ट की अनुमति वापस लो';
+
+  @override
+  String get consentCrashReconsent =>
+      'क्रैश रिपोर्ट की अनुमति दोबारा पक्की करो';
+
+  @override
+  String get consentExternalTitle => 'बाहरी AI पहुँच';
+
+  @override
+  String get consentExternalBody =>
+      'तुम किसी बाहरी AI टूल को अपने चुने हुए सारांशों तक पहुँचने की अनुमति देते हो।';
+
+  @override
+  String get consentExternalGrant => 'बाहरी पहुँच की अनुमति दो';
+
+  @override
+  String get consentExternalWithdraw => 'बाहरी पहुँच की अनुमति वापस लो';
+
+  @override
+  String get consentExternalReconsent =>
+      'बाहरी पहुँच की अनुमति दोबारा पक्की करो';
+
+  @override
+  String get consentNotNow => 'अभी नहीं';
+
+  @override
+  String get consentStatusNotAsked => 'बंद';
+
+  @override
+  String get consentStatusGranted => 'चालू';
+
+  @override
+  String get consentStatusWithdrawn => 'वापस ली गई';
+
+  @override
+  String get consentStatusNeedsReconsent =>
+      'टेक्स्ट बदल गया है, दोबारा पक्का करो';
+
+  @override
+  String get consentStatusOtherAccount => 'इस खाते के लिए बंद';
+
+  @override
+  String get consentScopeFinance => 'पैसों से जुड़े टेक्स्ट';
+
+  @override
+  String get consentScopeRelationships => 'रिश्तों के नोट';
+
+  @override
+  String get consentAiTasksTitle => 'AI सुविधाएँ';
+
+  @override
+  String get consentTaskAsk => 'चैट';
+
+  @override
+  String get consentTaskJournalExtract => 'डायरी से प्रविष्टियाँ';
+
+  @override
+  String get consentTaskMetricsExtract => 'माप से प्रविष्टियाँ';
+
+  @override
+  String get consentTaskOpen => 'चालू';
+
+  @override
+  String get consentTaskClosed => 'बंद';
+
+  @override
+  String get consentExtractionNeedsBoth =>
+      'इस सुविधा को सेहत और पैसों की दोनों अनुमतियाँ एक साथ चाहिए; एक भी कम हो तो यह बंद रहती है।';
+
+  @override
+  String get consentGrantFinance => 'पैसों से जुड़े टेक्स्ट की अनुमति दो';
+
+  @override
+  String get consentGrantRelationships => 'रिश्तों के नोट की अनुमति दो';
+
+  @override
+  String get consentOutcomeSignedOut => 'इस अनुमति के लिए पहले साइन इन करो।';
+
+  @override
+  String get consentOutcomeStorageFailed =>
+      'फ़ैसला सहेजा नहीं जा सका; अनुमति चालू नहीं हुई।';
+
+  @override
+  String get consentOutcomeServerPending =>
+      'सहेज लिया गया, पर सर्वर तक नहीं पहुँचा; ऐप दोबारा खुलने, फिर से साइन इन करने या यह स्क्रीन खुलने पर दोबारा कोशिश होगी।';
+
+  @override
+  String get consentOutcomeWithdrawnUnsaved =>
+      'अनुमति बंद कर दी गई, पर रिकॉर्ड सहेजा नहीं जा सका; ऐप दोबारा खुलने पर फिर जाँचो।';
+
+  @override
+  String get privacyConsentCardTitle => 'अनुमतियाँ';
+
+  @override
+  String get privacyConsentCardBody =>
+      'देखो और बदलो कि LifeOS AI, सेहत के डेटा, क्रैश रिपोर्ट और बाहरी पहुँच के साथ क्या कर सकता है। हर अनुमति अलग है और तुम्हारे चालू करने तक बंद रहती है।';
+
+  @override
+  String get privacyConsentCardButton => 'अनुमतियाँ सँभालो';
+
+  @override
   String get chatEditFixLifestyleUnsupported =>
       'मैं चैट से जीवनशैली प्रविष्टि नहीं बदल सकता। उसे हटाओ और सही जानकारी के साथ दोबारा जोड़ो। मैंने कुछ नहीं बदला।';
 }
