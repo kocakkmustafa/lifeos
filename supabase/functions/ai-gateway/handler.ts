@@ -1,5 +1,6 @@
 // No provider SDK, prompt logging, retry, tool execution or background work.
 // Production and synthetic HTTP tests share this exact request boundary.
+import { detectClasses } from "./data_class.ts";
 export type Task =
   | "journal_extract"
   | "metrics_extract"
@@ -35,8 +36,18 @@ export const TASK_FLOOR: Readonly<Record<Task, readonly Sensitivity[]>> = {
 export function requiredClasses(
   task: Task,
   declared: Sensitivity,
+  detected: readonly Sensitivity[] = [],
 ): Sensitivity[] {
-  return [...new Set<Sensitivity>(["normal", ...TASK_FLOOR[task], declared])];
+  // `detected` is the server's own reading of the text (data_class.ts, YENI-12):
+  // like the declaration it can only add classes, never remove any.
+  return [
+    ...new Set<Sensitivity>([
+      "normal",
+      ...TASK_FLOOR[task],
+      declared,
+      ...detected,
+    ]),
+  ];
 }
 export type ConsentState = { granted: boolean; scope: string[] };
 // Multi-turn mentor chat (owner decision 2026-11-04). The conversation lives
@@ -667,9 +678,11 @@ export function createAiGateway(deps: Dependencies) {
       // them must be in the record (the declaration can only add to the set).
       if (
         !consent.granted ||
-        !requiredClasses(task, sensitivity).every((c) =>
-          consent.scope.includes(c)
-        )
+        !requiredClasses(
+          task,
+          sensitivity,
+          detectClasses([text, ...(history ?? []).map((t) => t.text)]),
+        ).every((c) => consent.scope.includes(c))
       ) return json(403, "consent_required");
     } catch {
       return json(503, "consent_unavailable");
