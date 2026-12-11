@@ -1,7 +1,11 @@
 import 'dart:io';
 
+import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lifeos/core/database/database_file_wipe.dart';
+import 'package:lifeos/core/export/full_export_service.dart';
+import 'package:lifeos/data/database/app_database.dart';
+import 'package:lifeos/features/brain/data/brain_database.dart';
 
 // YENİ-31 · yedek / taşıma / dışa aktarma KAPSAM SÖZLEŞMESİ.
 //
@@ -263,12 +267,9 @@ const Map<String, Decision> _gaps = {
     'tamamı ve diğer kullanıcı kutuları JSON yedekte YOK. Tam kopya yalnız '
     'taşıma paketinde. (EKSİK · büyük · YENİ-58)',
   ),
-  'disa_aktarim': Decision(
-    Scope.missing,
-    'Kullanıcı dışa aktarımı (CSV/JSON) yalnız izleyici girdilerini verir; '
-    'sağlık, finans, eğitim vb. Drift/Hive verisi okunabilir biçimde '
-    'dışa aktarılamaz. (EKSİK · büyük · YENİ-59)',
-  ),
+  // 'disa_aktarim' KAPANDI (YENİ-59 dilim 1): FullExportService tüm Drift +
+  // Brain tablolarını ve kullanıcı kutularını okunabilir ZIP'e döker;
+  // kapsam dışılar gerekçelidir. Bkz. 'tam dışa aktarım' testi.
 };
 
 /// Önbellek kutularının gerekçesi. "Kişisel veri taşımaz" DEĞİL: türetilmiş
@@ -306,6 +307,12 @@ const Map<String, ({int count, String reason})> _dynamicBoxExceptions = {
   'lib/core/security/encrypted_box_opener.dart::stagingName': (
     count: 1,
     reason: 'hazırlık kutusu adı (`<ad>__enc`); asıl ad sınıflı',
+  ),
+  'lib/core/export/full_export_service.dart::name': (
+    count: 2,
+    reason:
+        'YENİ-59 okunabilir dışa aktarım: ad FullExportService.userBoxes '
+        'listesinden gelir (tümü _boxes\'ta, testte eşleşir)',
   ),
   'lib/core/storage/hive_service.dart::boxName': (
     count: 11,
@@ -566,7 +573,7 @@ void main() {
         );
       }
     }
-    expect(_gaps.keys.toSet(), {'json_yedek', 'disa_aktarim'});
+    expect(_gaps.keys.toSet(), {'json_yedek'});
     for (final e in _gaps.entries) {
       expect(e.value.scope, Scope.missing, reason: e.key);
       expect(e.value.note.trim(), isNotEmpty);
@@ -629,6 +636,59 @@ void main() {
     expect(_exportBoxes.every(_jsonBackupBoxes.contains), isTrue);
   });
 
+  test('tam dışa aktarım (YENİ-59): kutu ve tablo kapsamı = kaynak', () async {
+    final covered = FullExportService.userBoxes.toSet();
+    final excluded = FullExportService.excludedBoxes.keys.toSet();
+    expect(
+      covered.length,
+      FullExportService.userBoxes.length,
+      reason: 'tekrar',
+    );
+    expect(covered.intersection(excluded), isEmpty);
+    expect(
+      {...covered, ...excluded},
+      _boxes.keys.toSet(),
+      reason: 'Yeni kutu: dışa aktarıma ekle ya da gerekçeyle dışla.',
+    );
+    // Dışlanan: yalnız önbellek/sistem sınıfı ya da sır kutusu.
+    for (final name in excluded) {
+      expect(
+        _boxes[name] != BoxClass.user || name == 'secure_settings',
+        isTrue,
+        reason: '$name: kullanıcı kutusu gerekçesiz dışlanamaz',
+      );
+      expect(FullExportService.excludedBoxes[name]!.trim(), isNotEmpty);
+    }
+    expect(
+      covered,
+      _boxes.entries
+          .where((e) => e.value == BoxClass.user && e.key != 'secure_settings')
+          .map((e) => e.key)
+          .toSet(),
+    );
+
+    String snake(String s) => s
+        .replaceAllMapped(RegExp(r'(?<=[a-z0-9])([A-Z])'), (m) => '_${m[1]}')
+        .toLowerCase();
+    final main = AppDatabase.forTesting(NativeDatabase.memory());
+    final brain = BrainDatabase(NativeDatabase.memory());
+    addTearDown(() async {
+      await main.close();
+      await brain.close();
+    });
+    final planned = FullExportService(
+      databases: {'app_database': main, 'brain_database': brain},
+      appVersion: 'test',
+    ).plannedTables().map((t) => t.table).toSet();
+    final contract = {
+      for (final n in [..._mainTables.keys, ..._brainTables.keys]) snake(n),
+    }..removeAll(FullExportService.excludedTables.keys);
+    expect(planned, contract);
+    for (final r in FullExportService.excludedTables.values) {
+      expect(r.trim(), isNotEmpty);
+    }
+  });
+
   test(
     'kalıcı dizin kullanan dosyalar sözleşmede (ek dizini sızıntısı yok)',
     () {
@@ -659,12 +719,11 @@ void main() {
           .map((e) => e.key)
           .toSet();
       final jsonMissing = user.difference(_jsonBackupBoxes);
-      final exportMissing = user.difference(_exportBoxes);
       // Boşluk gerçek ve kayıtlı: kapanınca bu test düşer, _gaps güncellenir.
       expect(jsonMissing, isNotEmpty);
-      expect(exportMissing, isNotEmpty);
       expect(_gaps['json_yedek']!.scope, Scope.missing);
-      expect(_gaps['disa_aktarim']!.scope, Scope.missing);
+      // Tam dışa aktarım (YENİ-59) kapsadığı için 'disa_aktarim' boşluğu yok.
+      expect(_gaps.containsKey('disa_aktarim'), isFalse);
       // Sınıflı kutu sayısı sabit değil, ama her sınıf dolu olmalı.
       expect(_boxes.values.toSet(), BoxClass.values.toSet());
     },
