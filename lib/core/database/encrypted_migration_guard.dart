@@ -1,7 +1,8 @@
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:meta/meta.dart';
+import 'package:drift/drift.dart';
+import 'package:flutter/foundation.dart';
 // ignore: depend_on_referenced_packages
 import 'package:sqlite3/sqlite3.dart';
 
@@ -44,17 +45,33 @@ abstract final class EncryptedMigrationGuard {
   static const _sqliteMagic = 'SQLite format 3\u0000';
 
   /// Backup of the upgrade currently in flight in this process (set by the
-  /// database factory, finished from Drift's `beforeOpen` after an upgrade).
+  /// database factory, finished by [GuardedLazyDatabase] once the database has
+  /// fully opened, i.e. after Drift wrote the new user_version).
   static EncryptedMigrationBackup? pending;
 
   static File backupFor(File mainDb) =>
       File('${mainDb.parent.path}${Platform.pathSeparator}$fileName');
 
-  /// Hook for Drift's `beforeOpen` when `details.hadUpgrade` is true.
+  /// Called after a fully successful open. Keeps the backup unless the main
+  /// file demonstrably reached the target version.
   static void completePending() {
     final backup = pending;
     pending = null;
     backup?.complete();
+  }
+
+  /// Called when opening (and so the upgrade) failed and the executor has been
+  /// closed: put the exact pre-upgrade file back. A failed restore is
+  /// reported, never thrown over the original error; the leftover backup is
+  /// then handled by [prepare] on the next start.
+  static void rollbackPending() {
+    final backup = pending;
+    pending = null;
+    try {
+      backup?.rollback();
+    } catch (e) {
+      onWarning('migration rollback deferred: ${e.runtimeType}');
+    }
   }
 
   /// Runs [action] (the upgrade) between [prepare] and [complete]; on any
@@ -105,8 +122,36 @@ abstract final class EncryptedMigrationGuard {
       _resolveLeftover(mainDb, key, backup, version);
     }
     _preflight(mainDb, key);
-    _copyAndVerify(mainDb, key, backup, version);
-    return EncryptedMigrationBackup._(mainDb, key, backup, version);
+    // A missing backup must never block opening: the Drift upgrade is atomic
+    // (as before this guard), so without a backup we are no worse than today.
+    try {
+      _copyAndVerify(mainDb, key, backup, version);
+    } on EncryptedMigrationPreflightFailed catch (e) {
+      _cleanupPartial(backup);
+      onWarning('migration backup skipped: ${e.reason}');
+      return null;
+    }
+    return EncryptedMigrationBackup._(
+      mainDb,
+      key,
+      backup,
+      version,
+      targetVersion,
+    );
+  }
+
+  /// Warning sink (no row content ever); replaced in tests.
+  static void Function(String message) onWarning = _defaultWarn;
+  static void _defaultWarn(String message) => debugPrint('[DB] $message');
+
+  /// Test seam for the file copy (fault injection); production = copySync.
+  @visibleForTesting
+  static void Function(File from, File to) copyFile = _defaultCopy;
+  static void _defaultCopy(File from, File to) => from.copySync(to.path);
+
+  static void _cleanupPartial(File backup) {
+    final temp = File('${backup.path}.tmp');
+    if (temp.existsSync()) temp.deleteSync();
   }
 
   static void _keyed(Database db, String key) {
@@ -201,13 +246,25 @@ abstract final class EncryptedMigrationGuard {
     final db = sqlite3.open(mainDb.path);
     try {
       _keyed(db, key);
-      final quick = db.select('PRAGMA quick_check');
-      if (quick.length != 1 || quick.single.values.single != 'ok') {
+      try {
+        final quick = db.select('PRAGMA quick_check');
+        if (quick.length != 1 || quick.single.values.single != 'ok') {
+          throw const EncryptedMigrationPreflightFailed('quick_check');
+        }
+      } on SqliteException {
+        // Damaged pages usually surface as an error, not as a result row.
         throw const EncryptedMigrationPreflightFailed('quick_check');
       }
-      if (db.select('PRAGMA foreign_key_check').isNotEmpty) {
-        throw const EncryptedMigrationPreflightFailed('foreign_key_check');
+      // Orphaned rows are not corruption and have always been tolerated; a
+      // block here would lock the user out of their own data. Log only the
+      // count and table names, never content.
+      final fk = db.select('PRAGMA foreign_key_check');
+      if (fk.isNotEmpty) {
+        final tables = {for (final row in fk) row['table']}.join(',');
+        onWarning('foreign_key_check: ${fk.length} row(s) in $tables');
       }
+      // A pinned reader can keep the WAL non-empty; retry the checkpoint once.
+      db.execute('PRAGMA wal_checkpoint(TRUNCATE)');
       db.execute('PRAGMA wal_checkpoint(TRUNCATE)');
     } on EncryptedMigrationPreflightFailed {
       rethrow;
@@ -230,7 +287,7 @@ abstract final class EncryptedMigrationGuard {
     }
     final temp = File('${backup.path}.tmp');
     try {
-      mainDb.copySync(temp.path);
+      copyFile(mainDb, temp);
       if (_verifiedVersion(temp, key) != version) {
         throw const EncryptedMigrationPreflightFailed('backup verification');
       }
@@ -251,25 +308,60 @@ abstract final class EncryptedMigrationGuard {
     backup.copySync(temp.path);
     temp.renameSync(mainDb.path);
   }
+}
 
-  @visibleForTesting
-  static void restoreForTesting(File mainDb) =>
-      _restoreFile(mainDb, backupFor(mainDb));
+/// A [LazyDatabase] that finishes the migration guard around Drift's open:
+/// the backup is dropped only after the database fully opened (Drift writes
+/// the new user_version AFTER `beforeOpen`, drift-2.35.4
+/// engines.dart:561-565 vs db_base.dart:140), and on a failed open the
+/// executor is closed and the exact pre-upgrade file is put back at once.
+class GuardedLazyDatabase extends LazyDatabase {
+  GuardedLazyDatabase(super.opener);
+
+  @override
+  Future<bool> ensureOpen(QueryExecutorUser user) async {
+    try {
+      final opened = await super.ensureOpen(user);
+      EncryptedMigrationGuard.completePending();
+      return opened;
+    } catch (_) {
+      if (EncryptedMigrationGuard.pending != null) {
+        try {
+          await close();
+        } catch (_) {
+          // The original error is the one to report.
+        }
+        EncryptedMigrationGuard.rollbackPending();
+      }
+      rethrow;
+    }
+  }
 }
 
 /// A verified, encrypted copy of the main database taken before an upgrade.
 final class EncryptedMigrationBackup {
-  EncryptedMigrationBackup._(this.mainDb, this._key, this.file, this.version);
+  EncryptedMigrationBackup._(
+    this.mainDb,
+    this._key,
+    this.file,
+    this.version,
+    this.targetVersion,
+  );
 
   final File mainDb;
+  final int targetVersion;
   final String _key;
   final File file;
 
   /// user_version of the backed-up (pre-upgrade) database.
   final int version;
 
-  /// Upgrade succeeded: the backup is no longer needed.
+  /// Upgrade succeeded: the backup is no longer needed. Kept (and so handled
+  /// by the next [EncryptedMigrationGuard.prepare]) unless the main file
+  /// verifiably reached the target version.
   void complete() {
+    final now = EncryptedMigrationGuard._verifiedVersion(mainDb, _key);
+    if (now == null || now < targetVersion) return;
     if (file.existsSync()) file.deleteSync();
   }
 

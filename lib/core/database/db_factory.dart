@@ -24,7 +24,7 @@ const appSchemaVersion = 24;
 /// Single point of DB construction for the entire app.
 /// Returns a [LazyDatabase] that opens the encrypted SQLCipher DB.
 LazyDatabase createAppDatabase({required DbInstanceRegistration registration}) {
-  return LazyDatabase(() async {
+  return GuardedLazyDatabase(() async {
     return _openDatabaseWithRetry(registration);
   });
 }
@@ -68,7 +68,7 @@ Future<QueryExecutor> _openDatabaseWithRetry(
       );
 
       // 2c. YENI-11: generic encrypted backup + quick_check/foreign_key_check
-      // before ANY schema upgrade; finished from AppDatabase.beforeOpen.
+      // before ANY schema upgrade; finished by GuardedLazyDatabase.ensureOpen.
       EncryptedMigrationGuard.pending = EncryptedMigrationGuard.prepare(
         mainDb: encryptedFile,
         key: key,

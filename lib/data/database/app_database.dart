@@ -4,7 +4,6 @@ import 'package:flutter/foundation.dart';
 
 import 'package:lifeos/core/database/db_factory.dart';
 import 'package:lifeos/core/database/db_instance_guard.dart';
-import 'package:lifeos/core/database/encrypted_migration_guard.dart';
 import 'package:lifeos/core/database/finance_rollback_point.dart';
 
 import 'package:lifeos/data/database/tables/core_tables.dart';
@@ -502,7 +501,6 @@ class AppDatabase extends _$AppDatabase {
 
       // On upgrade, verify no orphaned FK data exists.
       if (details.hadUpgrade) {
-        EncryptedMigrationGuard.completePending(); // YENI-11: drop backup
         try {
           await customStatement('PRAGMA foreign_key_check');
         } catch (e) {
