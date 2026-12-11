@@ -4,7 +4,9 @@ import 'package:lifeos/features/brain/domain/crisis_signal.dart';
 import 'package:lifeos/shared/widgets/ai_safety.dart';
 import 'package:lifeos/app/di/ai_gateway_providers.dart';
 import 'package:lifeos/core/config/legal_urls.dart';
+import 'package:lifeos/core/error/app_failure_message.dart';
 import 'package:lifeos/core/services/ai_gateway.dart';
+import 'package:lifeos/core/services/ai_gateway_failure.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -115,6 +117,11 @@ Future<AiTextGrant?> requestAiTextSharing(
     rethrow;
   }
 }
+
+/// Chat copy: three parts (what happened / is it safe / what to do) from the
+/// single LIFE-177 mapper. Raw error text never reaches the user.
+String aiGatewayFailureText(AppLocalizations l10n, AiGatewayException e) =>
+    appFailureMessage(l10n, e.toAppFailure()).toString();
 
 /// Shared, fixed copy for all AI entry points. Text and manual CRUD are kept.
 String aiGatewayMessage(AppLocalizations l10n, String code) => switch (code) {

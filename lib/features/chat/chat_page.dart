@@ -31,6 +31,7 @@ import 'package:lifeos/features/today/domain/capture_record_eraser.dart';
 import 'package:lifeos/domain/capture/capture_candidate_store.dart'
     show CandidateWriteOutcome;
 import 'package:lifeos/features/chat/local_edit_intent.dart';
+import 'package:lifeos/features/chat/chat_best_effort.dart';
 import 'package:lifeos/features/chat/chat_strings.dart';
 import 'package:lifeos/features/chat/local_chat_intent.dart';
 import 'package:lifeos/features/chat/local_health_intent.dart';
@@ -495,7 +496,7 @@ class _ChatPageState extends ConsumerState<ChatPage> {
       if (e.code == 'entitlement_required') {
         await showPaywall(context, contextLabel: l10n.paywallLabelAiJournal);
       } else {
-        _add(_Msg.text(_Who.assistant, aiGatewayMessage(l10n, e.code)));
+        _add(_Msg.text(_Who.assistant, aiGatewayFailureText(l10n, e)));
       }
     } on AiParseException catch (e) {
       _add(
@@ -725,10 +726,8 @@ class _ChatPageState extends ConsumerState<ChatPage> {
     final habitRepo = ref.read(habitRepositoryProvider);
     var habits = <Habit>[];
     if (mayNeedHabitList(text)) {
-      try {
-        await habitRepo.ensureBoxOpen();
-        habits = await habitRepo.getHabits();
-      } catch (_) {}
+      await readOr<void>(habitRepo.ensureBoxOpen, null);
+      habits = await readOr(habitRepo.getHabits, habits);
     }
     if (!mounted) return false;
     final parsed = parseLocalLife(
@@ -878,10 +877,7 @@ class _ChatPageState extends ConsumerState<ChatPage> {
 
     for (final g in parsed.goals) {
       final repo = ref.read(quarterlyPlanRepositoryProvider);
-      QuarterlyPlan? plan;
-      try {
-        plan = await repo.getActivePlan();
-      } catch (_) {}
+      final plan = await readOr<QuarterlyPlan?>(repo.getActivePlan, null);
       if (!mounted) return false;
       if (plan == null) {
         _add(_Msg.text(_Who.assistant, s.goalNoPlan));
@@ -954,10 +950,7 @@ class _ChatPageState extends ConsumerState<ChatPage> {
             e.title == p.title ||
             (!e.startDate.isAfter(end) && !e.endDate.isBefore(start)),
       );
-      var all = <QuarterlyPlan>[];
-      try {
-        all = await repo.getAllPlans();
-      } catch (_) {}
+      final all = await readOr(repo.getAllPlans, <QuarterlyPlan>[]);
       if (!mounted) return false;
       if (clash(all)) {
         _add(_Msg.text(_Who.assistant, s.planExists(p.title)));

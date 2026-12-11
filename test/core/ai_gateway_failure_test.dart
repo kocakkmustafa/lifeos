@@ -1,0 +1,238 @@
+import 'dart:async';
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:flutter/widgets.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
+import 'package:lifeos/core/error/app_failure.dart';
+import 'package:lifeos/core/error/app_failure_message.dart';
+import 'package:lifeos/core/services/ai_gateway.dart';
+import 'package:lifeos/core/services/ai_gateway_failure.dart';
+import 'package:lifeos/l10n/app_localizations.dart';
+import 'package:lifeos/shared/widgets/ai_text_sharing.dart';
+
+const _text = 'Synthetic text, not user data';
+const _metadata = {
+  'policyVersion': '30000000-0000-4000-8000-000000000001',
+  'provider': 'synthetic',
+  'model': 'fixture',
+  'consentVersion': 'ai-text-v2',
+  'dailyRequests': 2,
+  'maxInputBytes': 1000,
+};
+
+class _Rig {
+  _Rig({this.onGet, this.onPost}) {
+    transport = MockClient((request) async {
+      requests.add(request);
+      if (request.method == 'GET') {
+        if (onGet != null) return onGet!(request);
+        return http.Response(jsonEncode(_metadata), 200);
+      }
+      return onPost!(request);
+    });
+    gateway = AiGatewayClient(
+      enabled: true,
+      endpoint: Uri.https('fixture.invalid', '/ai-gateway'),
+      publishableKey: 'public-fixture',
+      client: transport,
+      session: () => const AiGatewaySession(
+        '10000000-0000-4000-8000-000000000001',
+        '20000000-0000-4000-8000-000000000001',
+        'synthetic-access-token',
+      ),
+      epoch: () => _epoch,
+      isWiping: () => false,
+      consentAllows: (_, _) => true,
+    );
+  }
+  static final Object _epoch = Object();
+  final Future<http.Response> Function(http.Request)? onGet;
+  final Future<http.Response> Function(http.Request)? onPost;
+  final requests = <http.Request>[];
+  late final MockClient transport;
+  late final AiGatewayClient gateway;
+  int get posts => requests.where((r) => r.method == 'POST').length;
+
+  Future<AiTextGrant> grant() =>
+      gateway.prepare(AiTextTask.ask, _text, approve: (_) async => true);
+
+  Future<AiGatewayException> postError() async {
+    final g = await grant();
+    try {
+      await gateway.execute(g, AiTextTask.ask, _text);
+    } on AiGatewayException catch (e) {
+      return e;
+    }
+    fail('expected AiGatewayException');
+  }
+}
+
+void main() {
+  group('status codes map to AppFailure subtypes', () {
+    final cases = <(int, String?, Type)>[
+      (429, null, RateLimitedFailure),
+      (409, null, ConflictFailure),
+      (409, jsonEncode({'error': 'review_required'}), OutcomeUnknownFailure),
+      (
+        409,
+        jsonEncode({'error': 'request_not_retryable'}),
+        OutcomeUnknownFailure,
+      ),
+      (401, null, SessionFailure),
+      (403, jsonEncode({'error': 'consent_required'}), SessionFailure),
+      (403, jsonEncode({'error': 'entitlement_required'}), SessionFailure),
+      (503, null, UnknownFailure),
+    ];
+    for (final (status, body, type) in cases) {
+      test('POST $status ${body ?? ''} -> $type, one request', () async {
+        final rig = _Rig(
+          onPost: (_) async => http.Response(body ?? 'SECRET upstream', status),
+        );
+        addTearDown(rig.transport.close);
+        final e = await rig.postError();
+        expect(e.toAppFailure().runtimeType, type);
+        expect(rig.posts, 1);
+      });
+    }
+
+    test('403 consent_required keeps its code (LIFE-218 contract)', () async {
+      final rig = _Rig(
+        onPost: (_) async =>
+            http.Response(jsonEncode({'error': 'consent_required'}), 403),
+      );
+      addTearDown(rig.transport.close);
+      final e = await rig.postError();
+      expect(e.code, 'consent_required');
+    });
+  });
+
+  group('transport failures', () {
+    test('GET offline -> NetworkUnavailableFailure', () async {
+      final rig = _Rig(
+        onGet: (_) async => throw http.ClientException('host lookup failed'),
+      );
+      addTearDown(rig.transport.close);
+      try {
+        await rig.grant();
+        fail('expected throw');
+      } on AiGatewayException catch (e) {
+        expect(e.code, 'unavailable');
+        expect(e.toAppFailure(), isA<NetworkUnavailableFailure>());
+      }
+    });
+
+    test('GET socket error -> NetworkUnavailableFailure', () async {
+      final rig = _Rig(
+        onGet: (_) async => throw const SocketException('no route'),
+      );
+      addTearDown(rig.transport.close);
+      try {
+        await rig.grant();
+        fail('expected throw');
+      } on AiGatewayException catch (e) {
+        expect(e.toAppFailure(), isA<NetworkUnavailableFailure>());
+      }
+    });
+
+    test('POST transport error -> OutcomeUnknown, request count 1', () async {
+      final rig = _Rig(
+        onPost: (_) async => throw http.ClientException('connection reset'),
+      );
+      addTearDown(rig.transport.close);
+      final g = await rig.grant();
+      for (var i = 0; i < 2; i++) {
+        try {
+          await rig.gateway.execute(g, AiTextTask.ask, _text);
+          fail('expected throw');
+        } on AiGatewayException catch (e) {
+          expect(e.toAppFailure(), isA<OutcomeUnknownFailure>());
+          expect(e.toAppFailure().safeToRetry, isFalse);
+        }
+      }
+      expect(rig.posts, 1);
+    });
+
+    test('POST timeout -> OutcomeUnknown, request count 1', () async {
+      final rig = _Rig(onPost: (_) async => throw TimeoutException('slow'));
+      addTearDown(rig.transport.close);
+      final e = await rig.postError();
+      expect(e.toAppFailure(), isA<OutcomeUnknownFailure>());
+      expect(rig.posts, 1);
+    });
+
+    test('POST 200 with unreadable body -> OutcomeUnknown, count 1', () async {
+      final rig = _Rig(onPost: (_) async => http.Response('not json', 200));
+      addTearDown(rig.transport.close);
+      final e = await rig.postError();
+      expect(e.toAppFailure(), isA<OutcomeUnknownFailure>());
+      expect(rig.posts, 1);
+    });
+
+    test('POST 200 with wrong id -> OutcomeUnknown, count 1', () async {
+      final rig = _Rig(
+        onPost: (_) async =>
+            http.Response(jsonEncode({'id': 'other', 'result': 'x'}), 200),
+      );
+      addTearDown(rig.transport.close);
+      final e = await rig.postError();
+      expect(e.code, 'unavailable');
+      expect(e.toAppFailure(), isA<OutcomeUnknownFailure>());
+      expect(rig.posts, 1);
+    });
+  });
+
+  group('messages (TR/EN) come from the dilim 1 mapper', () {
+    for (final lang in ['tr', 'en']) {
+      test('every code gives a three-part message, no raw text ($lang)', () {
+        final loc = lookupAppLocalizations(Locale(lang));
+        const raw = 'RAW_UPSTREAM_9137';
+        final errors = [
+          const AiGatewayException('limit', cause: raw),
+          const AiGatewayException('request_conflict', cause: raw),
+          const AiGatewayException('review_required', cause: raw),
+          const AiGatewayException('signed_out', cause: raw),
+          AiGatewayException('unavailable', cause: http.ClientException(raw)),
+          const AiGatewayException('unavailable', outcomeUnknown: true),
+        ];
+        for (final e in errors) {
+          final text = aiGatewayFailureText(loc, e);
+          final m = appFailureMessage(loc, e.toAppFailure());
+          expect(text, m.toString());
+          for (final p in [m.what, m.safe, m.action]) {
+            expect(p.trim(), isNotEmpty);
+          }
+          expect(text, isNot(contains('RAW_UPSTREAM')));
+        }
+        expect(
+          aiGatewayFailureText(loc, const AiGatewayException('limit')),
+          appFailureMessage(loc, const RateLimitedFailure()).toString(),
+        );
+      });
+    }
+
+    test('unknown outcome offers no retry', () {
+      expect(
+        const AiGatewayException('review_required').toAppFailure().safeToRetry,
+        isFalse,
+      );
+    });
+  });
+
+  test('touched files have no empty catch (slice 1 rule)', () {
+    final re = RegExp(r'\bcatch\s*\([^)]*\)\s*\{\s*\}');
+    final comments = RegExp(r'//[^\n]*|/\*.*?\*/', dotAll: true);
+    for (final path in [
+      'lib/core/services/ai_gateway.dart',
+      'lib/core/services/ai_gateway_failure.dart',
+      'lib/features/chat/chat_page.dart',
+      'lib/features/chat/chat_best_effort.dart',
+      'lib/shared/widgets/ai_text_sharing.dart',
+    ]) {
+      final src = File(path).readAsStringSync().replaceAll(comments, '');
+      expect(re.hasMatch(src), isFalse, reason: path);
+    }
+  });
+}
