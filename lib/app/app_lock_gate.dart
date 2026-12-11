@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show defaultTargetPlatform;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -12,6 +13,11 @@ import 'package:lifeos/shared/design/tokens.dart';
 /// İçerik ağaçta KALIR (durum kaybolmaz) ama kilitliyken boyanmaz, dokunuş
 /// almaz ve erişilebilirlik ağacına girmez. Cihazda doğrulama yöntemi
 /// kalmadıysa kilit kullanıcıyı kendi verisinden dışarıda bırakmaz.
+///
+/// Arka plana geçişte (`hidden/paused`; iOS'ta kilit açıksa `inactive` de)
+/// uygulama değiştirici önizlemesini gizleyen boş bir örtü çizilir; kilit
+/// ayarından bağımsızdır, `resumed`'da kalkar. Örtü anlamsal düğüm taşımaz;
+/// içerik semantiği yalnız kilitliyken sökülür. `FLAG_SECURE` kapsam dışıdır.
 class AppLockGate extends ConsumerStatefulWidget {
   const AppLockGate({super.key, required this.child, this.clock});
 
@@ -81,9 +87,20 @@ class _AppLockGateState extends ConsumerState<AppLockGate>
           _covered = false;
           if (relock) _locked = true;
         });
-        if (_locked) _tryUnlock();
+        // Yeni istem yalnız süre aşıldığında; Face ID iptali (inactive →
+        // resumed) istem döngüsü açmaz. Elle "Kilidi aç" düğmesi durur.
+        if (relock) _tryUnlock();
       case AppLifecycleState.inactive:
-        if (!_covered) setState(() => _covered = true);
+        // iOS: önizleme anlık görüntüsü `inactive`te alınır; ama izin
+        // diyaloğu, gelen arama ve Kontrol Merkezi de `inactive` yapar. Bu
+        // yüzden yalnız kilit açıkken örtülür (kilit kapalıysa en iyi çaba:
+        // `hidden/paused`). Android'de `inactive` (çoklu pencere, PiP)
+        // örtü tetiklemez.
+        if (defaultTargetPlatform == TargetPlatform.iOS &&
+            _enabled &&
+            !_covered) {
+          setState(() => _covered = true);
+        }
       case AppLifecycleState.detached:
         break;
     }
@@ -118,10 +135,7 @@ class _AppLockGateState extends ConsumerState<AppLockGate>
           offstage: _locked,
           child: TickerMode(
             enabled: !_locked,
-            child: ExcludeSemantics(
-              excluding: _locked || _covered,
-              child: widget.child,
-            ),
+            child: ExcludeSemantics(excluding: _locked, child: widget.child),
           ),
         ),
         if (_locked) _LockScreen(onUnlock: _tryUnlock),
