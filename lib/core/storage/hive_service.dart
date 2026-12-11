@@ -57,7 +57,7 @@ class HiveService {
   static Future<void> closeForTransfer() async {
     await Hive.close();
     _initialized = false;
-    _appHealthLogsBox = null;
+    _appHealthLogsBox = _conflictAuditsBox = null;
     _cipher = null;
   }
 
@@ -446,7 +446,7 @@ class HiveService {
     // the inventory below retries them and the wipe reports incomplete.
     await progress.attempt(Hive.close);
     _initialized = false;
-    _appHealthLogsBox = null;
+    _appHealthLogsBox = _conflictAuditsBox = null;
     _cipher = null;
     if (type == FileSystemEntityType.notFound) {
       if (progress.failures != 0) throw HiveWipeIncomplete(progress.failures);

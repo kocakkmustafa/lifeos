@@ -3,6 +3,7 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hive_ce/hive.dart';
 
@@ -252,4 +253,87 @@ void main() {
       expect(await plainOpenSucceeds('conflict_audits'), isFalse);
     },
   );
+
+  test(
+    'f anahtar yokken şifreli günlük dosyası AÇILMAZ, baytlar aynı',
+    () async {
+      await HiveService.initForTesting(
+        tempDir.path,
+        cipher: HiveAesCipher(testKey),
+      );
+      await HiveService.appendLog({
+        'level': 'error',
+        'message': 'm',
+        'data': {'title': 'PROBE_F_YENI10C'},
+      });
+      await Hive.close();
+      final file = File('${tempDir.path}/app_health_logs.hive');
+      final before = file.readAsBytesSync();
+      expect(before, isNotEmpty);
+
+      // Defterde kayıtlı: açılmaz.
+      Hive.init(tempDir.path);
+      expect(
+        await LegacyPlainMigration.openLog(
+          'app_health_logs',
+          keyAvailable: false,
+        ),
+        isNull,
+      );
+      await Hive.close();
+      expect(file.readAsBytesSync(), before);
+
+      // Defter kaydı yok ama dosya şifreli: düz açış denemesi bozmaz, açılmaz.
+      File('${tempDir.path}/box_cipher_registry.hive').deleteSync();
+      Hive.init(tempDir.path);
+      expect(
+        await LegacyPlainMigration.openLog(
+          'app_health_logs',
+          keyAvailable: false,
+        ),
+        isNull,
+      );
+      await Hive.close();
+      expect(file.readAsBytesSync(), before);
+
+      // Anahtar dönünce içerik aynı (defter kaydı yeniden işlenir).
+      Hive.init(tempDir.path);
+      await EncryptedBoxOpener.registerExternallyEncrypted(['app_health_logs']);
+      await Hive.close();
+      await HiveService.initForTesting(
+        tempDir.path,
+        cipher: HiveAesCipher(testKey),
+      );
+      expect(
+        HiveService.getRecentLogs(5).single['data']['title'],
+        'PROBE_F_YENI10C',
+      );
+    },
+  );
+
+  test('g kapatma sonrası denetim yazımı kapalı kutuya gitmez', () async {
+    await HiveService.initForTesting(
+      tempDir.path,
+      cipher: HiveAesCipher(testKey),
+    );
+    await HiveService.closeForTransfer();
+    // Kapalı kutuya yazma denemesi yakalanıp günlüğe düşer; hiç denenmemeli.
+    final printed = <String>[];
+    final oldPrint = debugPrint;
+    debugPrint = (String? m, {int? wrapWidth}) => printed.add(m ?? '');
+    try {
+      await HiveService.appendConflictAudit({'id': 'kapali'});
+      HiveService.readConflictAudits();
+    } finally {
+      debugPrint = oldPrint;
+    }
+    expect(printed.where((m) => m.contains('conflict audit')), isEmpty);
+    expect(HiveService.readConflictAudits(), isEmpty);
+    await HiveService.initForTesting(
+      tempDir.path,
+      cipher: HiveAesCipher(testKey),
+    );
+    await HiveService.appendConflictAudit({'id': 'acik'});
+    expect(HiveService.readConflictAudits().map((a) => a['id']), ['acik']);
+  });
 }

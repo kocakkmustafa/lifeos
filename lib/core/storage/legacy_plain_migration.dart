@@ -61,11 +61,21 @@ class LegacyPlainMigration {
   }
 
   /// Günlük kutuları: anahtar hazırsa şifreli (gerekirse doğrulamalı göçle),
-  /// değilse eski düz açılış (anahtarsız hiçbir şey taşınmaz).
-  static Future<Box<dynamic>> openLog(
+  /// değilse AÇILMAZ (null): dosya şifreliyse anahtarsız açış Hive CE'nin
+  /// sessiz sıfırlamasına yol açar. Yalnız dosya hiç yoksa (silinecek şey yok)
+  /// ya da deftersiz düz dosya `crashRecovery: false` ile okunabiliyorsa düz
+  /// açılır; anahtarsız hiçbir şey taşınmaz.
+  static Future<Box<dynamic>?> openLog(
     String name, {
     required bool keyAvailable,
-  }) => keyAvailable
-      ? EncryptedBoxOpener.open<dynamic>(name)
-      : Hive.openBox(name);
+  }) async {
+    if (keyAvailable) return EncryptedBoxOpener.open<dynamic>(name);
+    if (!await Hive.boxExists(name)) return Hive.openBox(name);
+    if (await EncryptedBoxOpener.isCommitted(name)) return null;
+    try {
+      return await Hive.openBox(name, crashRecovery: false);
+    } catch (_) {
+      return null;
+    }
+  }
 }
