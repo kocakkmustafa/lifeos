@@ -6207,6 +6207,7 @@
   "chatAskLifestyleTitle": "Adı anlayamadım, hiçbir şey kaydetmedim. Örnek: Severance izledim · Dune'u okumaya başladım · hobi: satranç",
   "chatEditKindLifestyle": "yaşam tarzı kaydı",
   "consentTitle": "İzinler",
+  "consentRequiredBadge": "Bu istek için gerekli",
   "consentAiTitle": "Yapay zekâya gönderme",
   "consentAiBody": "Yazdığın metin, sana yanıt vermek ya da kayıtlara dönüştürmek için LifeOS sunucusu üzerinden yapay zekâ sağlayıcısına gönderilir. Metin, yazdığın sağlık veya başka hassas bilgiler içerebilir ve Amerika Birleşik Devletleri'nde işlenir. Gönderildikten sonra geri alınamaz.",
   "consentAiGrant": "Yapay zekâya göndermeye izin ver",

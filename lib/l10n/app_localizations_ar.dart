@@ -14414,6 +14414,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get consentTitle => 'الأذونات';
 
   @override
+  String get consentRequiredBadge => 'مطلوب لهذا الطلب';
+
+  @override
   String get consentAiTitle => 'الإرسال إلى الذكاء الاصطناعي';
 
   @override

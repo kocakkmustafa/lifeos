@@ -159,6 +159,21 @@ class _ConsentCenterState extends ConsumerState<ConsentCenter> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
+            if (emphasized)
+              Semantics(
+                container: true,
+                label: copy.requiredBadge,
+                child: ExcludeSemantics(
+                  child: Text(
+                    copy.requiredBadge,
+                    key: ValueKey('consent-required-${p.code}'),
+                    style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                      color: Theme.of(context).colorScheme.primary,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ),
+              ),
             Text(c.title, style: Theme.of(context).textTheme.titleSmall),
             Text(c.body),
             Text(

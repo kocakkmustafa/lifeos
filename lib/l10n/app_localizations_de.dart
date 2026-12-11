@@ -14517,6 +14517,9 @@ class AppLocalizationsDe extends AppLocalizations {
   String get consentTitle => 'Berechtigungen';
 
   @override
+  String get consentRequiredBadge => 'Für diese Anfrage nötig';
+
+  @override
   String get consentAiTitle => 'Senden an die KI';
 
   @override

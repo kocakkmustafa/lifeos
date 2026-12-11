@@ -14511,6 +14511,9 @@ class AppLocalizationsPl extends AppLocalizations {
   String get consentTitle => 'Uprawnienia';
 
   @override
+  String get consentRequiredBadge => 'Potrzebne do tego żądania';
+
+  @override
   String get consentAiTitle => 'Wysyłanie do AI';
 
   @override

@@ -6339,6 +6339,7 @@
   "chatAskLifestyleTitle": "Aku tidak menangkap judulnya, jadi tidak ada yang disimpan. Contoh: aku menonton Severance · aku mulai membaca Dune · hobi: catur",
   "chatEditKindLifestyle": "catatan gaya hidup",
   "consentTitle": "Izin",
+  "consentRequiredBadge": "Diperlukan untuk permintaan ini",
   "consentAiTitle": "Mengirim ke AI",
   "consentAiBody": "Teks yang kamu tulis dikirim melalui server LifeOS ke penyedia AI untuk menjawabmu atau mengubahnya menjadi catatan. Teks itu bisa berisi data kesehatan atau informasi sensitif lain yang kamu tulis, dan diproses di Amerika Serikat. Setelah terkirim, teks tidak dapat ditarik kembali.",
   "consentAiGrant": "Izinkan pengiriman ke AI",

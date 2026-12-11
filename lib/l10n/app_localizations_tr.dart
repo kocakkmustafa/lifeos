@@ -14335,6 +14335,9 @@ class AppLocalizationsTr extends AppLocalizations {
   String get consentTitle => 'İzinler';
 
   @override
+  String get consentRequiredBadge => 'Bu istek için gerekli';
+
+  @override
   String get consentAiTitle => 'Yapay zekâya gönderme';
 
   @override

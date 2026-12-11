@@ -34,7 +34,11 @@ class _Remote implements ConsentRemote {
   Future<void> delete({required String account}) async => calls.add('DELETE');
 }
 
-Future<_Remote> _pumpApp(WidgetTester tester, String initial) async {
+Future<_Remote> _pumpApp(
+  WidgetTester tester,
+  String initial, {
+  InMemoryConsentStore? store,
+}) async {
   ConsentService.debugResetQueues();
   tester.view.physicalSize = const Size(900, 6000);
   tester.view.devicePixelRatio = 1.0;
@@ -52,7 +56,7 @@ Future<_Remote> _pumpApp(WidgetTester tester, String initial) async {
   await tester.pumpWidget(
     ProviderScope(
       overrides: [
-        consentStoreProvider.overrideWithValue(InMemoryConsentStore()),
+        consentStoreProvider.overrideWithValue(store ?? InMemoryConsentStore()),
         consentAccountIdProvider.overrideWithValue('user-a'),
         consentRemoteProvider.overrideWithValue(remote),
         consentEffectsProvider.overrideWithValue(const NoConsentEffects()),
@@ -136,12 +140,63 @@ void main() {
       },
     );
 
-    testWidgets('?missing=finance: R1 finans ön seçili', (tester) async {
-      await _pumpApp(tester, '$consentCenterPath?missing=finance');
-      expect(_checked(tester, 'consent-R1-finance'), isTrue);
-      expect(_checked(tester, 'consent-R1-relationships'), isFalse);
-      expect(_emphasized(tester, 'R1'), isTrue);
+    testWidgets(
+      '?missing=finance: R1 finans ön seçili, rozet + semantik, kayıt yok',
+      (tester) async {
+        final store = InMemoryConsentStore();
+        final remote = await _pumpApp(
+          tester,
+          '$consentCenterPath?missing=finance',
+          store: store,
+        );
+        expect(_checked(tester, 'consent-R1-finance'), isTrue);
+        expect(_checked(tester, 'consent-R1-relationships'), isFalse);
+        expect(_emphasized(tester, 'R1'), isTrue);
+        final badge = AppLocalizationsTr().consentRequiredBadge;
+        expect(find.text(badge), findsOneWidget);
+        expect(find.bySemanticsLabel(badge), findsOneWidget);
+        expect(
+          find.byKey(const ValueKey('consent-required-R1')),
+          findsOneWidget,
+        );
+        expect(find.byKey(const ValueKey('consent-required-R3')), findsNothing);
+        // Ön seçim kaydetmez, ağa çıkmaz.
+        expect(store.read().entry(ConsentPurpose.aiTransfer), isNull);
+        expect(remote.calls, isEmpty);
+      },
+    );
+
+    testWidgets('?missing yokken rozet yok, kayıt ve ağ isteği yok', (
+      tester,
+    ) async {
+      final store = InMemoryConsentStore();
+      final remote = await _pumpApp(tester, consentCenterPath, store: store);
+      expect(
+        find.text(AppLocalizationsTr().consentRequiredBadge),
+        findsNothing,
+      );
+      expect(store.read().entry(ConsentPurpose.aiTransfer), isNull);
+      expect(remote.calls, isEmpty);
     });
+
+    testWidgets(
+      'yığınsız açılışta "Şimdi değil" Gizlilik ekranına gider, ağ 0',
+      (tester) async {
+        final remote = await _pumpApp(tester, consentCenterPath);
+        expect(find.byKey(const ValueKey('consent-card-R1')), findsOneWidget);
+        await tester.ensureVisible(
+          find.byKey(const ValueKey('consent-R1-notnow')),
+        );
+        await tester.tap(find.byKey(const ValueKey('consent-R1-notnow')));
+        await tester.pumpAndSettle();
+        expect(find.byKey(const ValueKey('consent-card-R1')), findsNothing);
+        expect(
+          find.byKey(const ValueKey('privacy-consent-open')),
+          findsOneWidget,
+        );
+        expect(remote.calls, isEmpty);
+      },
+    );
 
     testWidgets('?missing=xyz yok sayılır', (tester) async {
       await _pumpApp(tester, '$consentCenterPath?missing=xyz');

@@ -14515,6 +14515,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get consentTitle => 'Permisos';
 
   @override
+  String get consentRequiredBadge => 'Necesario para esta solicitud';
+
+  @override
   String get consentAiTitle => 'Envío a la IA';
 
   @override
@@ -29173,6 +29176,9 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
 
   @override
   String get consentTitle => 'Permisos';
+
+  @override
+  String get consentRequiredBadge => 'Necesario para esta solicitud';
 
   @override
   String get consentAiTitle => 'Envío a la IA';

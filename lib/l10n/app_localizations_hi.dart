@@ -14426,6 +14426,9 @@ class AppLocalizationsHi extends AppLocalizations {
   String get consentTitle => 'अनुमतियाँ';
 
   @override
+  String get consentRequiredBadge => 'इस अनुरोध के लिए ज़रूरी';
+
+  @override
   String get consentAiTitle => 'AI को भेजना';
 
   @override

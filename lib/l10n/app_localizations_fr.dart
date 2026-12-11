@@ -14568,6 +14568,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String get consentTitle => 'Autorisations';
 
   @override
+  String get consentRequiredBadge => 'Nécessaire pour cette demande';
+
+  @override
   String get consentAiTitle => 'Envoi à l\'IA';
 
   @override

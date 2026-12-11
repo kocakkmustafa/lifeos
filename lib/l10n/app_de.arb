@@ -6339,6 +6339,7 @@
   "chatAskLifestyleTitle": "Den Titel habe ich nicht erkannt, deshalb wurde nichts gespeichert. Beispiel: Ich habe Severance gesehen · Ich habe angefangen, Dune zu lesen · Hobby: Schach",
   "chatEditKindLifestyle": "Lebensstil-Eintrag",
   "consentTitle": "Berechtigungen",
+  "consentRequiredBadge": "Für diese Anfrage nötig",
   "consentAiTitle": "Senden an die KI",
   "consentAiBody": "Text, den du schreibst, wird über den LifeOS-Server an den KI-Anbieter gesendet, um dir zu antworten oder ihn in Einträge umzuwandeln. Er kann Gesundheitsangaben oder andere sensible Angaben enthalten, die du geschrieben hast, und wird in den USA verarbeitet. Nach dem Senden lässt er sich nicht zurückholen.",
   "consentAiGrant": "Senden an die KI erlauben",

@@ -6339,6 +6339,7 @@
   "chatAskLifestyleTitle": "No entendí el título, así que no guardé nada. Ejemplo: vi Severance · empecé a leer Dune · pasatiempo: ajedrez",
   "chatEditKindLifestyle": "registro de estilo de vida",
   "consentTitle": "Permisos",
+  "consentRequiredBadge": "Necesario para esta solicitud",
   "consentAiTitle": "Envío a la IA",
   "consentAiBody": "El texto que escribes se envía a través del servidor de LifeOS al proveedor de IA para responderte o convertirlo en registros. Puede incluir datos de salud u otra información sensible que escribiste, y se procesa en Estados Unidos. Una vez enviado, no se puede recuperar.",
   "consentAiGrant": "Permitir el envío a la IA",

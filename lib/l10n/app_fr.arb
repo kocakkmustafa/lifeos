@@ -6339,6 +6339,7 @@
   "chatAskLifestyleTitle": "Je n'ai pas compris le titre, rien n'a été enregistré. Exemple : j'ai regardé Severance · j'ai commencé à lire Dune · loisir : échecs",
   "chatEditKindLifestyle": "entrée mode de vie",
   "consentTitle": "Autorisations",
+  "consentRequiredBadge": "Nécessaire pour cette demande",
   "consentAiTitle": "Envoi à l'IA",
   "consentAiBody": "Le texte que tu écris est envoyé via le serveur LifeOS au fournisseur d'IA pour te répondre ou le transformer en entrées. Il peut contenir des informations de santé ou d'autres informations sensibles que tu as écrites, et il est traité aux États-Unis. Une fois envoyé, il ne peut pas être rappelé.",
   "consentAiGrant": "Autoriser l'envoi à l'IA",

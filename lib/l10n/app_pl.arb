@@ -6339,6 +6339,7 @@
   "chatAskLifestyleTitle": "Nie zrozumiałem tytułu, więc nic nie zapisałem. Przykład: obejrzałem Severance · zacząłem czytać Dune · hobby: szachy",
   "chatEditKindLifestyle": "wpis stylu życia",
   "consentTitle": "Uprawnienia",
+  "consentRequiredBadge": "Potrzebne do tego żądania",
   "consentAiTitle": "Wysyłanie do AI",
   "consentAiBody": "Tekst, który piszesz, jest wysyłany przez serwer LifeOS do dostawcy AI, aby ci odpowiedzieć lub zamienić go na wpisy. Może zawierać dane o zdrowiu lub inne wrażliwe informacje, które napisałeś, i jest przetwarzany w Stanach Zjednoczonych. Po wysłaniu nie można go cofnąć.",
   "consentAiGrant": "Zezwól na wysyłanie do AI",

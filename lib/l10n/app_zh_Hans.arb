@@ -6339,6 +6339,7 @@
   "chatAskLifestyleTitle": "我没听清名称，所以什么都没保存。例如：我看了 Severance · 我开始读 Dune · 爱好：国际象棋",
   "chatEditKindLifestyle": "生活方式记录",
   "consentTitle": "权限",
+  "consentRequiredBadge": "此请求需要",
   "consentAiTitle": "发送给 AI",
   "consentAiBody": "你写下的文字会通过 LifeOS 服务器发送给 AI 服务商，用来回答你或转成记录。其中可能包含你写下的健康信息或其他敏感信息，并会在美国处理。发送后无法撤回。",
   "consentAiGrant": "允许发送给 AI",

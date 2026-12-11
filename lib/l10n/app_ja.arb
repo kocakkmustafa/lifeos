@@ -6339,6 +6339,7 @@
   "chatAskLifestyleTitle": "タイトルを読み取れなかったので、何も保存していません。例：Severanceを観た · Duneを読み始めた · 趣味：チェス",
   "chatEditKindLifestyle": "ライフスタイルの記録",
   "consentTitle": "許可",
+  "consentRequiredBadge": "このリクエストに必要",
   "consentAiTitle": "AIへの送信",
   "consentAiBody": "あなたが書いたテキストは、返答の作成や記録への変換のために、LifeOSのサーバー経由でAI事業者へ送信されます。書いた健康情報などの機微な情報が含まれることがあり、米国で処理されます。送信後は取り消せません。",
   "consentAiGrant": "AIへの送信を許可",

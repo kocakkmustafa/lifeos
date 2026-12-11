@@ -14031,6 +14031,9 @@ class AppLocalizationsKo extends AppLocalizations {
   String get consentTitle => '권한';
 
   @override
+  String get consentRequiredBadge => '이 요청에 필요해요';
+
+  @override
   String get consentAiTitle => 'AI로 보내기';
 
   @override

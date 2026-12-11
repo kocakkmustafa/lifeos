@@ -12,10 +12,7 @@ import 'package:lifeos/shared/design/life_kit.dart';
 Set<AiDataClass> parseMissingClasses(String? raw) {
   if (raw == null || raw.isEmpty) return const {};
   final known = {for (final c in AiDataClass.values) c.name: c};
-  return {
-    for (final part in raw.split(','))
-      ?known[part.trim()],
-  };
+  return {for (final part in raw.split(',')) ?known[part.trim()]};
 }
 
 /// Rıza merkezinin ince kabuğu: başlık, geri, kaydırma. Metinler ARB'den.
@@ -36,7 +33,12 @@ class ConsentCenterScreen extends StatelessWidget {
           copy: ConsentCopy.fromL10n(l10n),
           highlight: missing,
           onNotNow: () {
-            if (context.canPop()) context.pop();
+            if (context.canPop()) {
+              context.pop();
+            } else {
+              // Derin bağlantıyla yığınsız açıldıysa Gizlilik ekranına.
+              context.go('/settings/privacy');
+            }
           },
         ),
       ),

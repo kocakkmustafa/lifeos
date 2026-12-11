@@ -14451,6 +14451,9 @@ class AppLocalizationsId extends AppLocalizations {
   String get consentTitle => 'Izin';
 
   @override
+  String get consentRequiredBadge => 'Diperlukan untuk permintaan ini';
+
+  @override
   String get consentAiTitle => 'Mengirim ke AI';
 
   @override

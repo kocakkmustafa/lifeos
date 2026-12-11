@@ -13836,6 +13836,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get consentTitle => '权限';
 
   @override
+  String get consentRequiredBadge => '此请求需要';
+
+  @override
   String get consentAiTitle => '发送给 AI';
 
   @override
@@ -27805,6 +27808,9 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get consentTitle => '权限';
+
+  @override
+  String get consentRequiredBadge => '此请求需要';
 
   @override
   String get consentAiTitle => '发送给 AI';

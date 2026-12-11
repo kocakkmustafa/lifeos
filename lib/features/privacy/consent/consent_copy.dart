@@ -24,6 +24,7 @@ class ConsentPurposeCopy {
 class ConsentCopy {
   const ConsentCopy({
     required this.title,
+    required this.requiredBadge,
     required this.purposes,
     required this.statusNotAsked,
     required this.statusGranted,
@@ -45,6 +46,10 @@ class ConsentCopy {
   });
 
   final String title;
+
+  /// `?missing=` ile vurgulanan kartın görünür rozeti (renge tek başına
+  /// güvenilmez, WCAG 1.4.1).
+  final String requiredBadge;
   final Map<ConsentPurpose, ConsentPurposeCopy> purposes;
   final String statusNotAsked,
       statusGranted,
@@ -92,6 +97,7 @@ class ConsentCopy {
   /// hukuk onaylı değildir (doğrulanmadı).
   factory ConsentCopy.fromL10n(AppLocalizations l) => ConsentCopy(
     title: l.consentTitle,
+    requiredBadge: l.consentRequiredBadge,
     purposes: {
       ConsentPurpose.aiTransfer: ConsentPurposeCopy(
         title: l.consentAiTitle,
@@ -157,6 +163,7 @@ class ConsentCopy {
   /// Test / önizleme için GEÇİCİ Türkçe metin (hukuk metni değildir).
   factory ConsentCopy.provisionalTr() => const ConsentCopy(
     title: 'İzinler',
+    requiredBadge: 'Bu istek için gerekli',
     purposes: {
       ConsentPurpose.aiTransfer: ConsentPurposeCopy(
         title: 'Yapay zekâya gönderme',

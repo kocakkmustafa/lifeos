@@ -6339,6 +6339,7 @@
   "chatAskLifestyleTitle": "제목을 알아듣지 못해 아무것도 저장하지 않았어요. 예: Severance 봤어 · Dune 읽기 시작했어 · 취미: 체스",
   "chatEditKindLifestyle": "라이프스타일 기록",
   "consentTitle": "권한",
+  "consentRequiredBadge": "이 요청에 필요해요",
   "consentAiTitle": "AI로 보내기",
   "consentAiBody": "내가 쓴 텍스트는 답변을 만들거나 기록으로 바꾸기 위해 LifeOS 서버를 거쳐 AI 제공업체로 전송돼요. 내가 쓴 건강 정보나 다른 민감한 정보가 들어 있을 수 있고, 미국에서 처리돼요. 보낸 뒤에는 되돌릴 수 없어요.",
   "consentAiGrant": "AI로 보내기 허용",

@@ -25309,6 +25309,12 @@ abstract class AppLocalizations {
   /// **'Permissions'**
   String get consentTitle;
 
+  /// No description provided for @consentRequiredBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'Needed for this request'**
+  String get consentRequiredBadge;
+
   /// No description provided for @consentAiTitle.
   ///
   /// In en, this message translates to:

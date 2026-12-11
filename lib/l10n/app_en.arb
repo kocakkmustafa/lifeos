@@ -7259,6 +7259,7 @@
   "chatAskLifestyleTitle": "I couldn't tell the title, so nothing was saved. Example: I watched Severance · I started reading Dune · hobby: chess",
   "chatEditKindLifestyle": "lifestyle entry",
   "consentTitle": "Permissions",
+  "consentRequiredBadge": "Needed for this request",
   "consentAiTitle": "Sending to AI",
   "consentAiBody": "Text you write is sent through the LifeOS server to the AI provider to answer you or turn it into entries. It may include health or other sensitive details you wrote, and it is processed in the United States. Once sent, it cannot be recalled.",
   "consentAiGrant": "Allow sending to AI",
