@@ -91,7 +91,7 @@ case "$step" in
     need python3
     rc=0
     PYTHONDONTWRITEBYTECODE=1 python3 -I tool/license_check.py --lock pubspec.lock || rc=$?
-    [ "$rc" -eq 77 ] && unrun "pub önbelleği yok"
+    [ "$rc" -eq 77 ] && unrun "lisans denetlenemedi: lisanssiz/onbellekte-yok paket var (ayrıntı license.log)"
     if [ -f rust/crate/deny.toml ] && command -v cargo-deny >/dev/null 2>&1; then
       (cd rust/crate && cargo deny --locked check licenses) || rc=1
     fi

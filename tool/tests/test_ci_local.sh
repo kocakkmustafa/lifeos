@@ -10,7 +10,7 @@ bad() { echo "FAIL - $1"; fail=1; }
 # 1) dry-run: çıkış 0, son satır biçimi (LIFE-025 makbuzu: tam sha + kirli), 14 adım (pr profili), ağır adımlar kilit etiketi taşır.
 out="$("$ROOT/tool/ci_local.sh" --dry-run --out "$TMP/pr" 2>&1)"; rc=$?
 [ "$rc" -eq 0 ] && ok "dry-run çıkış 0" || bad "dry-run çıkış $rc"
-echo "$out" | grep -qE '^CI-LOCAL PLAN · profil=pr · analyze=- · test=- · kapsama=- · unrun=0 · süre=[0-9]+s · kilit=(evet|hayır|yok) · out=.* · sha=[0-9a-f]{40} · kirli=(evet|hayır)$' \
+echo "$out" | grep -qE '^CI-LOCAL PLAN · profil=pr · analyze=- · test=- · kapsama=- · unrun=0 · skip=0 · süre=[0-9]+s · kilit=(evet|hayır|yok) · out=.* · taban=([0-9a-f]{8}|yok) · sha=[0-9a-f]{40} · kirli=(evet|hayır)$' \
   && ok "son satır biçimi (sha=<40> · kirli=)" || bad "son satır biçimi"
 [ "$(tail -n 1 "$TMP/pr/result.txt" | grep -cE ' · sha=[0-9a-f]{40} · kirli=(evet|hayır)$')" = 1 ] \
   && ok "result.txt SON satırı makbuz" || bad "result.txt son satır makbuz değil"
@@ -76,15 +76,15 @@ R="$TMP/repo"; mkdir -p "$R/tool" "$R/bin"
 cp "$ROOT/tool/ci_local.sh" "$ROOT/tool/ci_local_extra.sh" "$R/tool/"
 printf '#!/bin/sh\nexit 0\n' > "$R/tool/edge_functions_check.sh"
 printf '#!/bin/sh\nexit 0\n' > "$R/bin/deno"; chmod +x "$R/bin/deno"
-git -C "$R" init -q 2>/dev/null
+git -C "$R" init -q -b main 2>/dev/null
 git -C "$R" add -- tool bin
 git -C "$R" -c user.email=t@t -c user.name=t -c commit.gpgsign=false commit -q -m fixture 2>/dev/null
 HEADSHA="$(git -C "$R" rev-parse HEAD)"
 RUNPATH="$R/bin:/usr/bin:/bin"
 PATH="$RUNPATH" "$R/tool/ci_local.sh" --only deno --no-lock --out "$TMP/e1" >/dev/null 2>&1; rc=$?
 last="$(tail -n 1 "$TMP/e1/result.txt")"
-{ [ "$rc" -eq 0 ] && echo "$last" | grep -q "^CI-LOCAL PASS · profil=kismi(deno) · .* · sha=$HEADSHA · kirli=hayır$"; } \
-  && ok "makbuz: temiz ağaç PASS, sha=<40> kirli=hayır" || bad "makbuz temiz ağaç: rc=$rc son='$last'"
+{ [ "$rc" -eq 0 ] && echo "$last" | grep -q "^CI-LOCAL KISMI · profil=kismi(deno) · .* · skip=0 · .* · taban=[0-9a-f]\{8\} · sha=$HEADSHA · kirli=hayır$"; } \
+  && ok "makbuz: kısmi koşu PASS DEĞİL KISMI; taban=<8> sha=<40> kirli=hayır" || bad "makbuz kısmi: rc=$rc son='$last'"
 PATH="/usr/bin:/bin" "$R/tool/ci_local.sh" --only deno --no-lock --out "$TMP/e3" >/dev/null 2>&1; rc=$?
 last="$(tail -n 1 "$TMP/e3/result.txt")"
 { [ "$rc" -eq 0 ] && echo "$last" | grep -q ' · unrun=1(deno) · ' && grep -q $'\tUNRUN\t' "$TMP/e3/steps.tsv" && grep -q 'UNRUN(deno yok)' "$TMP/e3/steps.tsv"; } \

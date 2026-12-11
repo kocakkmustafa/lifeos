@@ -1,0 +1,84 @@
+#!/usr/bin/env bash
+# LIFE-025 — ci_local.sh makbuz sözleşmesi, SAHTE araçlarla uçtan uca (flutter/ağ/cargo gerekmez):
+# PASS yalnız pr/main + unrun=0 + temiz ağaç + sabit HEAD; EKSİK (çıkış 2) · HIZLI · KISMI · FAIL · 64 ve skip sayımı.
+set -u
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
+TMP="$(mktemp -d "${TMPDIR:-/tmp}/ci_local_receipt.XXXXXX")" || exit 70
+fail=0
+ok()  { echo "ok   - $1"; }
+bad() { echo "FAIL - $1"; fail=1; }
+
+# mk <ad> → temiz sahte depo (tüm araçlar sahte; her adım PASS verir). Yol: $TMP/<ad>
+mk() {
+  local R="$TMP/$1"
+  mkdir -p "$R/tool/tests" "$R/bin" "$R/lib" "$R/test" "$R/supabase/tests" "$R/rust/crate"
+  cp "$ROOT/tool/ci_local.sh" "$ROOT/tool/ci_local_extra.sh" "$ROOT/tool/ci_local_test.sh" \
+     "$ROOT/tool/ci_local_rust_pubget.sh" "$ROOT/tool/ci_local_diffcov.py" "$R/tool/"
+  for s in architecture_check.sh honesty_check.sh edge_functions_check.sh; do printf '#!/bin/sh\nexit 0\n' > "$R/tool/$s"; done
+  for s in tool/license_check.py tool/generate_catalog_locales.py tool/tests/test_generate_catalog_locales.py tool/legal_site_parity.test.mjs tool/startup_measurement_contract.test.mjs; do
+    printf 'import sys\nsys.exit(0)\n' > "$R/$s"
+  done
+  : > "$R/test/architecture_test.dart"; : > "$R/supabase/tests/a.sql"; : > "$R/rust/crate/Cargo.toml"; : > "$R/lib/a.dart"
+  for b in rg node deno gitleaks osv-scanner curl psql cargo; do printf '#!/bin/sh\nexit 0\n' > "$R/bin/$b"; done
+  cat > "$R/bin/flutter" <<'EOF'
+#!/bin/sh
+case "$1" in
+  --version) echo "Flutter fake"; exit 0 ;;
+  analyze) [ -n "${FAKE_MOVE_HEAD:-}" ] && git -c user.email=t@t -c user.name=t -c commit.gpgsign=false commit -q --allow-empty -m kayma; echo "No issues found!"; exit 0 ;;
+  test)
+    while [ $# -gt 0 ]; do [ "$1" = "--coverage-path" ] && { shift; mkdir -p "$(dirname "$1")"; printf 'SF:lib/a.dart\nDA:1,1\nend_of_record\n' > "$1"; }; shift; done
+    echo "00:01 +5: All tests passed!"; exit 0 ;;
+esac
+exit 0
+EOF
+  chmod +x "$R"/bin/*
+  git -C "$R" init -q -b main 2>/dev/null
+  git -C "$R" add -- . 2>/dev/null
+  git -C "$R" -c user.email=t@t -c user.name=t -c commit.gpgsign=false commit -q -m fixture 2>/dev/null
+  echo "$R"
+}
+run() { # run <repo> <out> <args...> → çıkış kodu; stdout/stderr atılır
+  local R="$1" O="$2"; shift 2
+  PATH="$R/bin:/usr/bin:/bin" "$R/tool/ci_local.sh" --no-lock --out "$TMP/$O" "$@" >/dev/null 2>"$TMP/$O.err"
+}
+last() { tail -n 1 "$TMP/$1/result.txt"; }
+
+# A) her şey koştu → PASS, çıkış 0, unrun=0, skip=0, taban/sha/kirli.
+R="$(mk a)"; run "$R" oa; rc=$?
+L="$(last oa)"; SHA="$(git -C "$R" rev-parse HEAD)"
+{ [ "$rc" -eq 0 ] && echo "$L" | grep -q "^CI-LOCAL PASS · profil=pr · .* · unrun=0 · skip=0 · .* · taban=[0-9a-f]\{8\} · sha=$SHA · kirli=hayır$"; } \
+  && ok "pr profili, hepsi koştu: PASS, çıkış 0" || bad "A PASS: rc=$rc son='$L' hata='$(cat "$TMP/oa.err")'"
+[ "$(grep -c . "$TMP/oa/steps.tsv")" = 14 ] && ! grep -qP '\t(FAIL|UNRUN)\t' "$TMP/oa/steps.tsv" 2>/dev/null \
+  && ok "A: 14 adım, FAIL/UNRUN yok" || { grep -E $'\t(FAIL|UNRUN)\t' "$TMP/oa/steps.tsv" | grep -q . && bad "A: FAIL/UNRUN adım var" || ok "A: 14 adım, FAIL/UNRUN yok"; }
+
+# B) unrun>0 (psql + cargo yok) → EKSİK, çıkış 2, PASS değil. Araçlar bin'den çıkarılıp yeniden commit'lenmez; PATH'ten gizlenir.
+R="$(mk b)"; mkdir -p "$TMP/b-bin"; for b in rg node deno gitleaks osv-scanner curl flutter; do cp "$R/bin/$b" "$TMP/b-bin/"; done
+PATH="$TMP/b-bin:/usr/bin:/bin" "$R/tool/ci_local.sh" --no-lock --out "$TMP/ob" >/dev/null 2>&1; rc=$?
+L="$(last ob)"
+{ [ "$rc" -eq 2 ] && echo "$L" | grep -q '^CI-LOCAL EKSİK · profil=pr · .* · unrun=2(sql,rust) · '; } \
+  && ok "unrun>0: EKSİK, çıkış 2, unrun=2(sql,rust)" || bad "B EKSİK: rc=$rc son='$L'"
+
+# C) --quick → HIZLI (PASS değil), çıkış 0.
+R="$(mk c)"; run "$R" oc --quick; rc=$?; L="$(last oc)"
+{ [ "$rc" -eq 0 ] && echo "$L" | grep -q '^CI-LOCAL HIZLI · profil=quick · '; } && ok "--quick: HIZLI, çıkış 0" || bad "C HIZLI: rc=$rc son='$L'"
+
+# D) --only: KISMI; bilinmeyen ad 64; profilde koşmayan ad 64 (adım koşmadan PASS yok).
+R="$(mk d)"; run "$R" od --only deno; rc=$?; L="$(last od)"
+{ [ "$rc" -eq 0 ] && echo "$L" | grep -q '^CI-LOCAL KISMI · profil=kismi(deno) · '; } && ok "--only: KISMI" || bad "D KISMI: rc=$rc son='$L'"
+run "$R" od2 --only yok_adi; [ "$?" -eq 64 ] && ok "--only bilinmeyen ad: 64" || bad "D bilinmeyen ad kodu"
+run "$R" od3 --quick --only license; [ "$?" -eq 64 ] && ok "--only profilde koşmayan ad: 64" || bad "D profil dışı ad kodu"
+
+# E) HEAD koşu sırasında kayarsa FAIL (makbuz geçersiz), çıkış 1.
+R="$(mk e)"; FAKE_MOVE_HEAD=1 run "$R" oe; rc=$?; L="$(last oe)"
+{ [ "$rc" -eq 1 ] && echo "$L" | grep -q '^CI-LOCAL FAIL · ' && grep -q 'HEAD koşu sırasında değişti' "$TMP/oe.err"; } \
+  && ok "HEAD kaydı: FAIL, çıkış 1" || bad "E HEAD kayması: rc=$rc son='$L'"
+
+# F) kirli ağaç: PASS yok; skip sayımı: rust/ yok → skip=1(rust) ve PASS.
+R="$(mk f)"; : > "$R/iz.txt"; run "$R" of; rc=$?; L="$(last of)"
+{ [ "$rc" -eq 1 ] && echo "$L" | grep -q '^CI-LOCAL FAIL · .* · kirli=evet$'; } && ok "kirli ağaç: FAIL" || bad "F kirli: rc=$rc son='$L'"
+R="$(mk g)"; git -C "$R" rm -q -r rust >/dev/null 2>&1; git -C "$R" -c user.email=t@t -c user.name=t -c commit.gpgsign=false commit -q -m rustsiz 2>/dev/null
+run "$R" og; rc=$?; L="$(last og)"
+{ [ "$rc" -eq 0 ] && echo "$L" | grep -q '^CI-LOCAL PASS · .* · unrun=0 · skip=1(rust) · '; } && ok "rust/ yok: skip=1(rust), PASS" || bad "G skip: rc=$rc son='$L'"
+
+[ "$fail" -eq 0 ] && echo "ci_local makbuz testi: TEMİZ" || echo "ci_local makbuz testi: DÜŞTÜ"
+exit "$fail"

@@ -21,15 +21,17 @@
 # Kayıt (OUT dizini): <adım>.log · steps.tsv (adım, durum, sn, kilit, ayrıntı) · summary.md · result.txt (ilk satır CI-LOCAL sonucu;
 # --compare-ci bir CI-KARŞILAŞTIRMA satırı ekler, ama MAKBUZ HER ZAMAN result.txt'in SON satırıdır).
 # MAKBUZ (son satır; PR gövdesine konur):
-#   CI-LOCAL PASS|FAIL|PLAN · profil=<p> · analyze=<n sorun> · test=<geçen>/<atlanan>/<düşen> · kapsama=<%|-> · unrun=<n>[(<adım,..>)] ·
-#   süre=<sn>s · kilit=<evet|hayır|yok> · out=<dizin> · sha=<tam 40> · kirli=<evet|hayır>
-# Kirli ağaçta (izlenen/izlenmeyen değişiklik) PASS yazılamaz: sonuç FAIL, kirli=evet. Araç kurulu değilse adım FAIL değil
-# `UNRUN(<araç> yok)` olur ve unrun=<n> ile sonuç satırında sayılır (sessiz geçmez; yeni araç kurulmaz).
+#   CI-LOCAL <sonuç> · profil=<p> · analyze=<n sorun> · test=<geçen>/<atlanan>/<düşen> · kapsama=<%|-> · unrun=<n>[(<adım,..>)] ·
+#   skip=<n>[(..)] · süre=<sn>s · kilit=<evet|hayır|yok> · out=<dizin> · taban=<8> · sha=<tam 40> · kirli=<evet|hayır>
+# Sonuç sözcüğü: PASS yalnız profil pr/main, tüm adımlar koştu (unrun=0), ağaç temiz, HEAD koşu boyunca sabit. Öncelik:
+#   FAIL (adım düştü · kirli ağaç · HEAD değişti/okunamadı; çıkış 1) > KISMI (--only) / HIZLI (--quick; çıkış 0, kabul DEĞİL)
+#   > EKSİK (unrun>0; çıkış 2, kabul DEĞİL) > PASS (çıkış 0). PLAN = --dry-run.
+# Araç kurulu değilse adım FAIL değil `UNRUN(<araç> yok)` olur ve unrun=<n> ile sonuç satırında sayılır (sessiz geçmez; araç kurulmaz).
 # Adım durumları: PASS · FAIL · UNRUN · SKIP (koşul yok, örn. rust/ dizini yok) · PLAN (--dry-run).
 #
 # KANCA NOKTASI (LIFE-090a — Y4/Y5/Y11 otomatik denetimi): tool/ci_local.d/*.sh sırayla koşar (kapılardan sonra, ağır
 # adımlardan önce). Kanca CI_LOCAL_ROOT (depo kökü) ve CI_LOCAL_OUT (kayıt dizini) alır; sıfır dışı çıkış = adım düşer.
-# Çıkış kodu: 0 hepsi geçti · 1 en az bir adım düştü · 64 kullanım hatası · 70 depo kökü bulunamadı.
+# Çıkış kodu: 0 PASS/KISMI/HIZLI · 1 FAIL · 2 EKSİK (unrun>0) · 64 kullanım hatası · 70 depo kökü bulunamadı.
 #
 # Not: bu betik vault'a ve depo dışına yazmaz; yalnız OUT (varsayılan build/ci_local/, .gitignore'da) altına kayıt koyar.
 
@@ -58,13 +60,22 @@ while [ $# -gt 0 ]; do
     --no-lock) USE_LOCK=0 ;;
     --only) shift; ONLY="${1:-}"; [ -n "$ONLY" ] || { echo "--only adım listesi ister (örn. deno,secrets)" >&2; exit 64; } ;;
     --out) shift; OUT="${1:-}"; [ -n "$OUT" ] || { echo "--out bir dizin ister" >&2; exit 64; } ;;
-    -h|--help) sed -n '2,34p' "$0"; exit 0 ;;
+    -h|--help) sed -n '2,37p' "$0"; exit 0 ;;
     *) echo "bilinmeyen seçenek: $1 (tool/ci_local.sh --help)" >&2; exit 64 ;;
   esac
   shift
 done
 
-case "$OUT" in ""|/*) ;; *) OUT="$CALL_DIR/$OUT" ;; esac   # göreli --out çağıranın dizinine göre çözülür
+# --only: bilinmeyen adı baştan 64 ile reddet (eşleşmeyen ad adım koşmadan PASS vermesin).
+KNOWN_STEPS=" pubget analyze gates hooks deno secrets license osv arch_test sql rust test diff_cov apk_smoke aab_release elf_16kib "
+if [ -n "$ONLY" ]; then
+  IFS=, read -r -a _only_names <<< "$ONLY"
+  for _n in "${_only_names[@]}"; do
+    case "$KNOWN_STEPS" in *" $_n "*) ;; *) echo "bilinmeyen adım: '$_n' (geçerli:$KNOWN_STEPS)" >&2; exit 64 ;; esac
+  done
+fi
+
+case "$OUT" in ""|/*) ;; *) OUT="$CALL_DIR/$OUT" ;; esac  # göreli --out çağıranın dizinine göre çözülür
 STAMP="$(date -u +%Y%m%dT%H%M%SZ)"
 [ -n "$OUT" ] || OUT="$ROOT/build/ci_local/$STAMP"
 mkdir -p "$OUT" || { echo "kayıt dizini açılamadı: $OUT" >&2; exit 70; }
@@ -143,6 +154,8 @@ TOTAL=0
 FAILED=0
 UNRUN_N=0
 UNRUN_NAMES=""
+SKIP_N=0
+SKIP_NAMES=""
 COVERAGE_PCT="-"
 T0=$SECONDS
 
@@ -190,9 +203,14 @@ run_step() {
     0) ;;
     77) status=UNRUN; UNRUN_N=$((UNRUN_N + 1)); UNRUN_NAMES="${UNRUN_NAMES:+$UNRUN_NAMES,}$name"
         detail="$(grep -E '^UNRUN\(' "$log" | tail -n 1)"; detail="${detail:-UNRUN(neden yok)}" ;;
-    78) status=SKIP; detail="$(grep -E '^SKIP\(' "$log" | tail -n 1)" ;;
+    78) status=SKIP; SKIP_N=$((SKIP_N + 1)); SKIP_NAMES="${SKIP_NAMES:+$SKIP_NAMES,}$name"; detail="$(grep -E '^SKIP\(' "$log" | tail -n 1)" ;;
     *) status=FAIL; FAILED=$((FAILED + 1)) ;;
   esac
+  # Lisans adımı: sayımlar (okunan/lisanssiz/onbellekte-yok/yasakli) adım ayrıntısına taşınır.
+  if [ "$name" = license ]; then
+    detail="$(grep -E '^lisans denetimi: ' "$log" | tail -n 1 | sed 's/^lisans denetimi: //')"
+    [ "$status" = UNRUN ] && detail="UNRUN(lisans denetlenemedi) ${detail}"
+  fi
   printf '%s\t%s\t%s\t%s\t%s\n' "$name" "$status" "$secs" "$lock" "${detail:--}" >> "$STEPS_TSV"
   echo "  [$status] $name (${secs}s${detail:+, $detail}) → ${log#"$ROOT"/}"
 }
@@ -233,14 +251,33 @@ fi
 
 # ── Kayıt ───────────────────────────────────────────────────────────────────
 DUR=$((SECONDS - T0))
+# --only ile istenen adım bu profilde hiç koşmadıysa (örn. --quick --only license) adım koşmadan sonuç verilmez.
+if [ -n "$ONLY" ] && [ "$DRY" = 0 ]; then
+  for _n in "${_only_names[@]}"; do
+    awk -F'\t' -v n="$_n" '$1==n{f=1} END{exit !f}' "$STEPS_TSV" || { echo "--only adımı bu profilde koşmadı: '$_n'" >&2; exit 64; }
+  done
+fi
+# Sonuç sözcüğü: yalnız profil pr/main + tam koşu + hiç UNRUN yok → PASS. Öncelik: FAIL > KISMI/HIZLI > EKSİK > PASS.
 RESULT=PASS
+if [ -n "$ONLY" ]; then RESULT=KISMI
+elif [ "$PROFILE" = quick ]; then RESULT=HIZLI
+elif [ "$UNRUN_N" -gt 0 ]; then RESULT=EKSİK
+fi
 [ "$FAILED" -eq 0 ] || RESULT=FAIL
-# Makbuz kirliliği KOŞU SONUNDA da ölçülür (adımlar ağaçta iz bıraktıysa makbuz kirli sayılır); kirli ağaçta PASS yazılamaz.
+# Makbuz kirliliği ve HEAD KOŞU SONUNDA yeniden okunur: adımlar ağaçta iz bıraktıysa ya da HEAD koşu sırasında kaydıysa
+# makbuz geçersizdir; sha okunamadıysa (bilinmiyor) da FAIL.
 [ -n "$(git status --porcelain 2>/dev/null)" ] && DIRTY="+kirli"
 KIRLI=hayır
 [ -n "$DIRTY" ] && KIRLI=evet
-[ "$RESULT" = PASS ] && [ "$KIRLI" = evet ] && RESULT=FAIL
+END_FULLSHA="$(git rev-parse HEAD 2>/dev/null || echo bilinmiyor)"
+SHA_NEDEN=""
+[ "$KIRLI" = evet ] && SHA_NEDEN="kirli ağaç: makbuzda PASS yazılamaz (değişiklikleri commit'le, yeniden koş)"
+[ "$FULLSHA" = bilinmiyor ] || [ "$END_FULLSHA" = bilinmiyor ] && SHA_NEDEN="sha okunamadı (bilinmiyor): makbuz geçersiz"
+[ "$FULLSHA" != "$END_FULLSHA" ] && SHA_NEDEN="HEAD koşu sırasında değişti ($FULLSHA → $END_FULLSHA): makbuz geçersiz"
+[ -n "$SHA_NEDEN" ] && RESULT=FAIL
 [ "$DRY" = 1 ] && RESULT=PLAN
+BASE_SHA="$(git merge-base "$BASE_REF" HEAD 2>/dev/null | cut -c1-8)"
+BASE_SHA="${BASE_SHA:-yok}"
 
 val() { awk -F'\t' -v n="$1" -v c="$2" '$1==n{print $c}' "$STEPS_TSV"; }
 ANALYZE_DETAIL="$(val analyze 5)"; ANALYZE_N="${ANALYZE_DETAIL#sorun=}"; ANALYZE_N="${ANALYZE_N:--}"
@@ -267,9 +304,11 @@ fi
 UNRUN_LABEL="$UNRUN_N"
 [ "$UNRUN_N" -gt 0 ] && UNRUN_LABEL="$UNRUN_N($UNRUN_NAMES)"
 
+SKIP_LABEL="$SKIP_N"
+[ "$SKIP_N" -gt 0 ] && SKIP_LABEL="$SKIP_N($SKIP_NAMES)"
 PROFILE_LABEL="$PROFILE"
-[ -n "$ONLY" ] && PROFILE_LABEL="kismi($ONLY)"   # parçalı koşu kabul makbuzu sayılmaz
-LINE="CI-LOCAL $RESULT · profil=$PROFILE_LABEL · analyze=$ANALYZE_N · test=$TEST_LABEL · kapsama=$COVERAGE_PCT · unrun=$UNRUN_LABEL · süre=${DUR}s · kilit=$LOCK_USED · out=$OUT · sha=$FULLSHA · kirli=$KIRLI"
+[ -n "$ONLY" ] && PROFILE_LABEL="kismi($ONLY)"   # parçalı koşu kabul makbuzu sayılmaz (sonuç KISMI)
+LINE="CI-LOCAL $RESULT · profil=$PROFILE_LABEL · analyze=$ANALYZE_N · test=$TEST_LABEL · kapsama=$COVERAGE_PCT · unrun=$UNRUN_LABEL · skip=$SKIP_LABEL · süre=${DUR}s · kilit=$LOCK_USED · out=$OUT · taban=$BASE_SHA · sha=$END_FULLSHA · kirli=$KIRLI"
 
 {
   echo "# CI-LOCAL özeti"
@@ -310,6 +349,9 @@ echo "$LINE" >> "$OUT/result.txt"
 echo "$LINE"
 
 [ "$DRY" = 1 ] && exit 0
-[ "$RESULT" = PASS ] && exit 0
-[ "$KIRLI" = evet ] && [ "$FAILED" -eq 0 ] && echo "kirli ağaç: makbuzda PASS yazılamaz (değişiklikleri commit'le, yeniden koş)" >&2
+[ -n "$SHA_NEDEN" ] && echo "$SHA_NEDEN" >&2
+case "$RESULT" in
+  PASS|KISMI|HIZLI) exit 0 ;;
+  EKSİK) echo "EKSİK: $UNRUN_N adım koşmadı ($UNRUN_NAMES) — kabul makbuzu değil; araç/ortam tamamlanınca yeniden koş" >&2; exit 2 ;;
+esac
 exit 1

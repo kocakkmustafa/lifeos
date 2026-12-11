@@ -16,6 +16,8 @@ from pathlib import Path
 DENY = [
     (re.compile(r"GNU\s+AFFERO\s+GENERAL\s+PUBLIC\s+LICENSE", re.I), "AGPL"),
     (re.compile(r"GNU\s+LESSER\s+GENERAL\s+PUBLIC\s+LICENSE", re.I), "LGPL"),
+    (re.compile(r"GNU\s+LIBRARY\s+GENERAL\s+PUBLIC\s+LICENSE", re.I), "LGPL-2.0"),
+    (re.compile(r"Attribution[-\s]+Non-?Commercial|Creative\s+Commons[^\n]{0,80}Non-?Commercial", re.I), "CC-NC"),
     (re.compile(r"GNU\s+GENERAL\s+PUBLIC\s+LICENSE", re.I), "GPL"),
     (re.compile(r"Server\s+Side\s+Public\s+License", re.I), "SSPL"),
     (re.compile(r"Commons\s+Clause", re.I), "Commons-Clause"),
@@ -88,11 +90,17 @@ def main():
 
     for n, v, lab in bad:
         print(f"YASAK lisans: {n} {v} → {lab}")
-    print(f"lisans denetimi: {checked} paket okundu · lisans dosyası yok={len(nolic)} · önbellekte yok={missing} · yasaklı={len(bad)}")
-    if checked == 0 and missing:
-        print("pub önbelleği bu kilide uymuyor (flutter pub get koşmadı mı)", file=sys.stderr)
+    for n in nolic:
+        print(f"lisans dosyası yok: {n}")
+    # Son satır adım ayrıntısı olarak steps.tsv'ye taşınır (sessiz PASS yok: eksik sayılar görünür).
+    print(f"lisans denetimi: okunan={checked} lisanssiz={len(nolic)} onbellekte-yok={missing} yasakli={len(bad)}")
+    if bad:
+        return 1
+    if nolic or missing:
+        # Denetlenemeyen paket varsa PASS değil UNRUN (allow listesiyle gerekçeli istisna verilebilir).
+        print("denetlenemeyen paket var: pub get koşmadı ya da LICENSE dosyası yok (tool/license_allow.txt ile gerekçeli istisna)", file=sys.stderr)
         return 77
-    return 1 if bad else 0
+    return 0
 
 
 if __name__ == "__main__":

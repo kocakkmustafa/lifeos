@@ -37,8 +37,8 @@ def parse_lcov(paths):
 
 
 def parse_diff(text):
-    """git diff -U0 çıktısından {dosya: {eklenen satır no}} (yalnız lib/*.dart)."""
-    out, cur = {}, None
+    """git diff -U0 çıktısından {dosya: {eklenen satır no: satır metni}} (yalnız lib/*.dart)."""
+    out, cur, nl = {}, None, 0
     for line in text.splitlines():
         if line.startswith("+++ "):
             f = line[4:].strip()
@@ -48,13 +48,20 @@ def parse_diff(text):
             if cur is not None and EXCLUDE.search(cur):
                 cur = None
             if cur is not None:
-                out.setdefault(cur, set())
+                out.setdefault(cur, {})
         elif line.startswith("@@") and cur is not None:
-            m = re.search(r"\+(\d+)(?:,(\d+))?", line)
-            if m:
-                start, cnt = int(m.group(1)), int(m.group(2) if m.group(2) is not None else 1)
-                out[cur].update(range(start, start + cnt))
+            m = re.search(r"\+(\d+)", line)
+            nl = int(m.group(1)) if m else 0
+        elif cur is not None and line.startswith("+") and not line.startswith("+++"):
+            out[cur][nl] = line[1:]
+            nl += 1
     return out
+
+
+def _countable(text):
+    """lcov'da hiç yer almayan dosyada hangi satırlar kapsanmamış sayılır: boş/yorum/yönerge olmayanlar."""
+    s = text.strip()
+    return bool(s) and not s.startswith(("//", "import ", "export ", "part ", "library ")) and s not in ("{", "}", "};", ");")
 
 
 def normalize(path, repo):
@@ -71,6 +78,11 @@ def evaluate(cov, changed, repo=".", minimum=80.0):
     for f, lines in sorted(changed.items()):
         c = cov.get(f)
         if c is None:
+            # lcov'da hiç yok = hiçbir test yüklemedi: değişen kod satırları KAPSANMAMIŞ sayılır (sessiz atlanmaz).
+            for ln in sorted(lines):
+                if _countable(lines[ln]):
+                    measured += 1
+                    missing.setdefault(f, []).append(ln)
             continue
         for ln in sorted(lines):
             if ln in c:

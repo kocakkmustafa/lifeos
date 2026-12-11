@@ -48,7 +48,8 @@ class DiffCov(unittest.TestCase):
     def test_diff_only_lib_non_generated(self):
         ch = diffcov.parse_diff(DIFF)
         self.assertEqual(list(ch), ["lib/a.dart"])
-        self.assertEqual(ch["lib/a.dart"], {2, 3, 4, 20})
+        self.assertEqual(set(ch["lib/a.dart"]), {2, 3, 4, 20})
+        self.assertEqual(ch["lib/a.dart"][20], "new")
 
     def test_evaluate_counts_only_measured_lines(self):
         ch = diffcov.parse_diff(DIFF)
@@ -59,7 +60,17 @@ class DiffCov(unittest.TestCase):
         self.assertEqual(missing, {"lib/a.dart": [3]})
 
     def test_no_measured_lines_is_none(self):
-        self.assertIsNone(diffcov.evaluate({}, diffcov.parse_diff(DIFF))[2])
+        self.assertIsNone(diffcov.evaluate({}, {})[2])
+
+    def test_file_absent_from_lcov_counts_as_uncovered(self):
+        # YÜKSEK bulgu: lcov'da hiç yer almayan değişen dosya sessizce atlanmaz; kod satırları kapsanmamış sayılır.
+        ch = diffcov.parse_diff(DIFF)  # a.dart: 4 kod satırı
+        measured, hit, pct, missing = diffcov.evaluate({}, ch)
+        self.assertEqual((measured, hit, pct), (4, 0, 0.0))
+        self.assertEqual(missing, {"lib/a.dart": [2, 3, 4, 20]})
+        # yorum/import/boş satırlar sayılmaz
+        only_comments = diffcov.parse_diff("+++ b/lib/c.dart\n@@ -0,0 +1,3 @@\n+// yorum\n+import 'x.dart';\n+\n")
+        self.assertIsNone(diffcov.evaluate({}, only_comments)[2])
 
     def test_lcov_merge_takes_max_and_abs_paths(self):
         with tempfile.TemporaryDirectory() as d:
@@ -100,6 +111,12 @@ class CliWithRepo(unittest.TestCase):
             self.assertIn("kapsanmayan: lib/a.dart:3,4,5", r.stdout)
             r = self.run_cli(repo, Path(d, "yok.info")); self.assertEqual(r.returncode, 77)
             r = self.run_cli(repo, ok, ("--base", "olmayan-dal")); self.assertEqual(r.returncode, 77)
+            # lcov'da hiç olmayan yeni dosya: kapı düşer (eskiden sessiz geçerdi)
+            (repo / "lib" / "b.dart").write_text("void f() {\n  g();\n}\n")
+            self.git(repo, "add", "--", "lib/b.dart")
+            self.git(repo, "commit", "-q", "-m", "yeni dosya")
+            r = self.run_cli(repo, ok); self.assertEqual(r.returncode, 1, r.stdout + r.stderr)
+            self.assertIn("lib/b.dart", r.stdout)
 
 
 class License(unittest.TestCase):
@@ -152,6 +169,40 @@ class License(unittest.TestCase):
             self.assertNotIn("devonly", r.stdout)
             allow = Path(d, "allow.txt"); allow.write_text("# gerekçe\nbad\n")
             self.assertEqual(self.run_cli(Path(d), lock, allow).returncode, 0)
+
+    def test_unchecked_packages_make_step_unrun_and_counts_printed(self):
+        with tempfile.TemporaryDirectory() as d:
+            cache = Path(d, "hosted", "pub.dev")
+            (cache / "good-1.0.0").mkdir(parents=True)
+            (cache / "good-1.0.0" / "LICENSE").write_text("MIT License")
+            (cache / "bad-2.0.0").mkdir(parents=True)          # lisans dosyası yok
+            (cache / "mpl-1.0.0").mkdir(parents=True)
+            (cache / "mpl-1.0.0" / "LICENSE").write_text("Mozilla Public License Version 2.0")
+            lock = Path(d, "pubspec.lock"); lock.write_text(self.LOCK)   # devonly önbellekte yok ama dev → atlanır
+            r = self.run_cli(Path(d), lock)
+            self.assertEqual(r.returncode, 77, r.stdout + r.stderr)
+            self.assertIn("okunan=2 lisanssiz=1 onbellekte-yok=0 yasakli=0", r.stdout)
+            (cache / "bad-2.0.0" / "LICENSE").write_text("MIT")
+            self.assertEqual(self.run_cli(Path(d), lock).returncode, 0)
+            import shutil
+            shutil.rmtree(cache / "mpl-1.0.0")                  # önbellekte olmayan paket
+            r = self.run_cli(Path(d), lock)
+            self.assertEqual(r.returncode, 77)
+            self.assertIn("onbellekte-yok=1", r.stdout)
+
+    def test_library_gpl_and_cc_nc_denied(self):
+        with tempfile.TemporaryDirectory() as d:
+            cache = Path(d, "hosted", "pub.dev")
+            for name, ver, text in (("good", "1.0.0", "GNU Library General Public License\nVersion 2"),
+                                    ("bad", "2.0.0", "Creative Commons Attribution-NonCommercial 4.0"),
+                                    ("mpl", "1.0.0", "MIT")):
+                (cache / f"{name}-{ver}").mkdir(parents=True)
+                (cache / f"{name}-{ver}" / "LICENSE").write_text(text)
+            lock = Path(d, "pubspec.lock"); lock.write_text(self.LOCK)
+            r = self.run_cli(Path(d), lock)
+            self.assertEqual(r.returncode, 1, r.stdout)
+            self.assertIn("good 1.0.0 → LGPL", r.stdout)
+            self.assertIn("bad 2.0.0 → CC-NC", r.stdout)
 
     def test_missing_cache_is_unrun(self):
         with tempfile.TemporaryDirectory() as d:
