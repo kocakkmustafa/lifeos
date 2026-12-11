@@ -353,4 +353,31 @@ void main() {
       }
     });
   });
+
+  group('Turnstile page hardening', () {
+    test('site key cannot close the script element', () {
+      final html = turnstileHtml('k</script><img src=x>');
+      expect(html.contains('</script><img'), isFalse);
+      expect(html.contains(r'\x3c/script>\x3cimg src=x>'), isTrue);
+    });
+
+    test('navigation stays on the page or Cloudflare challenge frames', () {
+      const base = 'https://yulalab.com/';
+      bool allowed(String url) =>
+          turnstileNavigationAllowed(url, baseUrl: base);
+      expect(allowed(base), isTrue);
+      expect(allowed('about:blank'), isTrue);
+      expect(
+        allowed('https://challenges.cloudflare.com/cdn-cgi/challenge'),
+        isTrue,
+      );
+      expect(allowed('https://yulalab.com/other'), isFalse);
+      expect(allowed('https://evil.example/'), isFalse);
+      expect(allowed('http://challenges.cloudflare.com/'), isFalse);
+      expect(
+        allowed('https://challenges.cloudflare.com.evil.example/'),
+        isFalse,
+      );
+    });
+  });
 }

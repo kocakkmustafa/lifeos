@@ -44,10 +44,10 @@ class TurnstileController {
   Future<void> reset() async => _reset?.call();
 }
 
-/// Builds the page. The site key is embedded as a JSON string literal with
-/// `<` escaped so it cannot close the script element.
+/// Builds the page. The site key is embedded as a JS string literal with
+/// `<` written as the `\x3c` escape so it cannot close the script element.
 String turnstileHtml(String siteKey) {
-  final key = jsonEncode(siteKey).replaceAll('<', r'<');
+  final key = jsonEncode(siteKey).replaceAll('<', r'\x3c');
   return '''
 <!DOCTYPE html>
 <html><head>
@@ -70,6 +70,19 @@ function lifeosTurnstileReset(){ if (wid !== null) turnstile.reset(wid); }
 </script></body></html>''';
 }
 
+/// The challenge page may only stay on its own document or load Cloudflare's
+/// challenge frames; any other navigation (a link, a redirect) is blocked so
+/// no other page can run inside the WebView or post to the bridge.
+bool turnstileNavigationAllowed(String url, {required String baseUrl}) {
+  if (url == baseUrl || url == 'about:blank' || url == 'about:srcdoc') {
+    return true;
+  }
+  final uri = Uri.tryParse(url);
+  return uri != null &&
+      uri.scheme == 'https' &&
+      uri.host == 'challenges.cloudflare.com';
+}
+
 class _WebViewTurnstileHost implements TurnstileHost {
   _WebViewTurnstileHost({
     required String html,
@@ -78,6 +91,14 @@ class _WebViewTurnstileHost implements TurnstileHost {
   }) : _controller = WebViewController()
          ..setJavaScriptMode(JavaScriptMode.unrestricted)
          ..setBackgroundColor(Colors.transparent)
+         ..setNavigationDelegate(
+           NavigationDelegate(
+             onNavigationRequest: (request) =>
+                 turnstileNavigationAllowed(request.url, baseUrl: baseUrl)
+                 ? NavigationDecision.navigate
+                 : NavigationDecision.prevent,
+           ),
+         )
          ..addJavaScriptChannel(
            'TurnstileBridge',
            onMessageReceived: (m) => onMessage(m.message),

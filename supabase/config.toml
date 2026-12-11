@@ -212,8 +212,12 @@ web3 = 30
 # Configure one of the supported captcha providers: `hcaptcha`, `turnstile`.
 # LIFE-238: the app sends a Turnstile token when built with TURNSTILE_SITE_KEY.
 # The secret is read from the environment, never stored in this file.
+# Kept disabled for the local stack: tool/api_contract_check.sh,
+# tool/synthetic_monitor.sh and supabase/functions/_shared/local_stack.ts use
+# password grants without a token and would be rejected. Enable locally only
+# with SUPABASE_AUTH_CAPTCHA_SECRET set (Cloudflare's public test secret).
 [auth.captcha]
-enabled = true
+enabled = false
 provider = "turnstile"
 secret = "env(SUPABASE_AUTH_CAPTCHA_SECRET)"
 
