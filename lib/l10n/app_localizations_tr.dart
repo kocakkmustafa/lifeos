@@ -833,11 +833,6 @@ class AppLocalizationsTr extends AppLocalizations {
   String get brainSettingsAiModelSection => '🧩 AI MODEL DURUMU';
 
   @override
-  String brainSettingsModelReadError(Object error) {
-    return 'Model durumu okunamadı: $error';
-  }
-
-  @override
   String get brainSettingsPreparing => 'Hazırlanıyor…';
 
   @override
@@ -1835,11 +1830,6 @@ class AppLocalizationsTr extends AppLocalizations {
   String get educationWeeklyReviewExporting => 'Rapor dışa aktarılıyor...';
 
   @override
-  String educationWeeklyReviewError(Object error) {
-    return 'Hata: $error';
-  }
-
-  @override
   String get educationWeeklyReviewThisWeek => 'BU HAFTA';
 
   @override
@@ -2287,11 +2277,6 @@ class AppLocalizationsTr extends AppLocalizations {
   String get financeNewsEmptyState => 'Haber yok.';
 
   @override
-  String financeNewsErrorPrefix(Object error) {
-    return 'Hata: $error';
-  }
-
-  @override
   String get financeNewsSentimentPositive => 'Yükseliş';
 
   @override
@@ -2562,11 +2547,6 @@ class AppLocalizationsTr extends AppLocalizations {
   String get healthMetricMovement => 'Hareket';
 
   @override
-  String healthErrorWithDetail(Object error) {
-    return 'Hata: $error';
-  }
-
-  @override
   String get healthBiologyVitalsHeader => 'BİYOLOJİ & VİTALLER';
 
   @override
@@ -2815,11 +2795,6 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get healthSupplementStackHeader => 'SUPPLEMENT STACK';
-
-  @override
-  String healthMedSaveFailedSnack(Object error) {
-    return 'İlaç kaydedilemedi: $error';
-  }
 
   @override
   String get healthVitalsTopBarLabel => 'Sağlık · Vitals';
@@ -3935,11 +3910,6 @@ class AppLocalizationsTr extends AppLocalizations {
   }
 
   @override
-  String miscLoadFailed(Object error) {
-    return 'Yüklenemedi: $error';
-  }
-
-  @override
   String get miscProgramDetailTopBarLabel => 'Program';
 
   @override
@@ -4155,11 +4125,6 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String miscPaywallRestoreFailed(Object error) {
     return 'Geri yükleme başarısız: $error';
-  }
-
-  @override
-  String miscPaywallPurchaseFailed(Object error) {
-    return 'Satın alma başarısız: $error';
   }
 
   @override
@@ -5258,11 +5223,6 @@ class AppLocalizationsTr extends AppLocalizations {
       'Sağlayıcı bilgileri kaldırılamadı. Oturumu kapatmayı yeniden dene.';
 
   @override
-  String settingsSignOutFailedSnack(Object error) {
-    return 'Oturum kapatılamadı: $error';
-  }
-
-  @override
   String get settingsRowPlansTitle => 'Planlar / Yükselt';
 
   @override
@@ -5302,11 +5262,6 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get settingsSyncDoneSnack => 'Senkron tamamlandı — verilerin güncel.';
-
-  @override
-  String settingsSyncFailedSnack(Object error) {
-    return 'Senkron başarısız: $error';
-  }
 
   @override
   String get settingsSyncHeldSub =>
@@ -6436,11 +6391,6 @@ class AppLocalizationsTr extends AppLocalizations {
   }
 
   @override
-  String authResetFailed(Object error) {
-    return 'Sıfırlama gönderilemedi: $error';
-  }
-
-  @override
   String categoriesValueWithUnit(Object unit) {
     return 'Değer ($unit)';
   }
@@ -6538,16 +6488,6 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String onboardingItemsCount(Object count) {
     return '$count öğe';
-  }
-
-  @override
-  String onboardingSetupFailedRetry(Object error) {
-    return 'Kurulum başarısız: $error. Tekrar dene.';
-  }
-
-  @override
-  String onboardingSetupFailed(Object error) {
-    return 'Kurulum başarısız: $error';
   }
 
   @override
@@ -10672,11 +10612,6 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String get aiJournalCloudDisabled =>
       'AI etkin değil. Metniniz korundu; manuel giriş yapabilirsiniz.';
-
-  @override
-  String routinesBuilderSaveFailedSnack(String error) {
-    return 'Kaydedilemedi: $error';
-  }
 
   @override
   String get healthNoTrainingYet =>

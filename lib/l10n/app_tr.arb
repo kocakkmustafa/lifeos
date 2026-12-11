@@ -363,12 +363,6 @@
   "brainSettingsSubtitle": "Beynin kullanılabilirliğini, yerel depolamayı ve gizlilik seçimlerini yönet.",
   "brainSettingsPrivacySection": "🔒 GİZLİLİK",
   "brainSettingsAiModelSection": "🧩 AI MODEL DURUMU",
-  "brainSettingsModelReadError": "Model durumu okunamadı: {error}",
-  "@brainSettingsModelReadError": {
-    "placeholders": {
-      "error": {}
-    }
-  },
   "brainSettingsPreparing": "Hazırlanıyor…",
   "brainSettingsDownloadAi": "Beyin AI'sını indir",
   "brainModelDownloadConfirmTitle": "AI modeli indirilsin mi?",
@@ -781,12 +775,6 @@
   "educationTrackerDetailAddToWeeklyPackage": "Haftalık pakete ekle",
   "educationWeeklyReviewAppBar": "Eğitim · Haftalık Değerlendirme",
   "educationWeeklyReviewExporting": "Rapor dışa aktarılıyor...",
-  "educationWeeklyReviewError": "Hata: {error}",
-  "@educationWeeklyReviewError": {
-    "placeholders": {
-      "error": {}
-    }
-  },
   "educationWeeklyReviewThisWeek": "BU HAFTA",
   "educationWeeklyReviewSubtitle": "Haftalık performansın.",
   "educationWeeklyReviewWeeklyPerformance": "HAFTALIK PERFORMANS",
@@ -962,12 +950,6 @@
   "financeNewsSectionMarketSummary": "PİYASA ÖZETİ",
   "financeNewsHeroTitle": "Bugünün başlıkları.",
   "financeNewsEmptyState": "Haber yok.",
-  "financeNewsErrorPrefix": "Hata: {error}",
-  "@financeNewsErrorPrefix": {
-    "placeholders": {
-      "error": {}
-    }
-  },
   "financeNewsSentimentPositive": "Yükseliş",
   "financeNewsSentimentNegative": "Düşüş",
   "financeNewsSentimentNeutral": "Nötr",
@@ -1066,12 +1048,6 @@
   "healthWellnessScoreMenuSub": "Günlük hazır olma & alan dağılımı",
   "healthReadinessLabel": "HAZIRLIK",
   "healthMetricMovement": "Hareket",
-  "healthErrorWithDetail": "Hata: {error}",
-  "@healthErrorWithDetail": {
-    "placeholders": {
-      "error": {}
-    }
-  },
   "healthBiologyVitalsHeader": "BİYOLOJİ & VİTALLER",
   "healthVitalTrendsTitle": "Vital trendler ve panel.",
   "healthVitalTrendsHeader": "VITAL TRENDLER",
@@ -1197,12 +1173,6 @@
   "healthInteractionWarning": "Etkileşim uyarısı",
   "healthInteractionWarningBody": "Magnezyum ve antibiyotikler 2 saat içinde alınırsa etkileşim olası.",
   "healthSupplementStackHeader": "SUPPLEMENT STACK",
-  "healthMedSaveFailedSnack": "İlaç kaydedilemedi: {error}",
-  "@healthMedSaveFailedSnack": {
-    "placeholders": {
-      "error": {}
-    }
-  },
   "healthVitalsTopBarLabel": "Sağlık · Vitals",
   "healthVitalSignalsTitle": "Yaşamsal sinyaller.",
   "healthBloodworkTopBarLabel": "Sağlık · Biyoloji · Kan tahlili",
@@ -1640,12 +1610,6 @@
       "name": {}
     }
   },
-  "miscLoadFailed": "Yüklenemedi: {error}",
-  "@miscLoadFailed": {
-    "placeholders": {
-      "error": {}
-    }
-  },
   "miscProgramDetailTopBarLabel": "Program",
   "miscProgramDayProgressPill": "Gün {currentDay} · {completed}/{total}",
   "@miscProgramDayProgressPill": {
@@ -1788,12 +1752,6 @@
   "miscPaywallPurchasePending": "Satın alma onay bekliyor. Onaylandığında bilgilendirileceksin.",
   "miscPaywallRestoreFailed": "Geri yükleme başarısız: {error}",
   "@miscPaywallRestoreFailed": {
-    "placeholders": {
-      "error": {}
-    }
-  },
-  "miscPaywallPurchaseFailed": "Satın alma başarısız: {error}",
-  "@miscPaywallPurchaseFailed": {
     "placeholders": {
       "error": {}
     }
@@ -2147,12 +2105,6 @@
   "settingsSignedOutSnack": "Oturum kapatıldı.",
   "settingsSignedOutRemoteUnconfirmedSnack": "Bu cihazda oturum kapatıldı. Sunucudaki oturum iptali doğrulanamadı.",
   "settingsSignOutProviderBlockedSnack": "Sağlayıcı bilgileri kaldırılamadı. Oturumu kapatmayı yeniden dene.",
-  "settingsSignOutFailedSnack": "Oturum kapatılamadı: {error}",
-  "@settingsSignOutFailedSnack": {
-    "placeholders": {
-      "error": {}
-    }
-  },
   "settingsRowPlansTitle": "Planlar / Yükselt",
   "settingsRowPlansSub": "Free / Premium — mağaza seçenekleri",
   "settingsSectionData": "VERİ",
@@ -2166,7 +2118,6 @@
   "settingsRowSyncNowSub": "Bulutla elle senkronizasyon",
   "settingsSyncStartedSnack": "Senkronizasyon başlatıldı.",
   "settingsSyncDoneSnack": "Senkron tamamlandı — verilerin güncel.",
-  "settingsSyncFailedSnack": "Senkron başarısız: {error}",
   "settingsSyncHeldSub": "Bazı kayıtlar bekletiliyor — incelemek için dokun",
   "settingsSyncHeldDialogTitle": "Bekletilen kayıtlar",
   "settingsSyncHeldDialogBody": "Bu cihaz 30 günden uzun süre çevrimdışı kaldı; sunucuda artık olmayan bazı kayıtlar yüklenmedi — başka bir cihaz bunları silmiş olabilir. Yeniden eşitleme önce bu cihaza yedek alır, sonra sunucudaki tam durumu yükler (sunucu geçerlidir, silinmiş kayıtlar silinmiş kalır) ve gönderilmemiş değişikliklerini yeniden yollar. Başka yerde silinmiş kayıtlara ait değişiklikler atılır.",
@@ -2617,12 +2568,6 @@
       "email": {}
     }
   },
-  "authResetFailed": "Sıfırlama gönderilemedi: {error}",
-  "@authResetFailed": {
-    "placeholders": {
-      "error": {}
-    }
-  },
   "categoriesValueWithUnit": "Değer ({unit})",
   "@categoriesValueWithUnit": {
     "placeholders": {
@@ -2751,18 +2696,6 @@
   "@onboardingItemsCount": {
     "placeholders": {
       "count": {}
-    }
-  },
-  "onboardingSetupFailedRetry": "Kurulum başarısız: {error}. Tekrar dene.",
-  "@onboardingSetupFailedRetry": {
-    "placeholders": {
-      "error": {}
-    }
-  },
-  "onboardingSetupFailed": "Kurulum başarısız: {error}",
-  "@onboardingSetupFailed": {
-    "placeholders": {
-      "error": {}
     }
   },
   "programsDurationDays": "{days} gün",
@@ -4734,14 +4667,6 @@
   },
   "aiJournalCloudDisabled": "AI etkin değil. Metniniz korundu; manuel giriş yapabilirsiniz.",
   "@aiJournalStatusError": {
-    "placeholders": {
-      "error": {
-        "type": "String"
-      }
-    }
-  },
-  "routinesBuilderSaveFailedSnack": "Kaydedilemedi: {error}",
-  "@routinesBuilderSaveFailedSnack": {
     "placeholders": {
       "error": {
         "type": "String"

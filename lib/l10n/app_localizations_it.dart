@@ -838,11 +838,6 @@ class AppLocalizationsIt extends AppLocalizations {
   String get brainSettingsAiModelSection => '🧩 STATO DEL MODELLO IA';
 
   @override
-  String brainSettingsModelReadError(Object error) {
-    return 'Impossibile leggere lo stato del modello: $error';
-  }
-
-  @override
   String get brainSettingsPreparing => 'Preparazione…';
 
   @override
@@ -1859,11 +1854,6 @@ class AppLocalizationsIt extends AppLocalizations {
   String get educationWeeklyReviewExporting => 'Esportazione del resoconto...';
 
   @override
-  String educationWeeklyReviewError(Object error) {
-    return 'Errore: $error';
-  }
-
-  @override
   String get educationWeeklyReviewThisWeek => 'QUESTA SETTIMANA';
 
   @override
@@ -2317,11 +2307,6 @@ class AppLocalizationsIt extends AppLocalizations {
   String get financeNewsEmptyState => 'Nessuna notizia.';
 
   @override
-  String financeNewsErrorPrefix(Object error) {
-    return 'Errore: $error';
-  }
-
-  @override
   String get financeNewsSentimentPositive => 'Rialzista';
 
   @override
@@ -2598,11 +2583,6 @@ class AppLocalizationsIt extends AppLocalizations {
   String get healthMetricMovement => 'Movimento';
 
   @override
-  String healthErrorWithDetail(Object error) {
-    return 'Errore: $error';
-  }
-
-  @override
   String get healthBiologyVitalsHeader => 'BIOLOGIA E PARAMETRI VITALI';
 
   @override
@@ -2853,11 +2833,6 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get healthSupplementStackHeader => 'COMBINAZIONE DI INTEGRATORI';
-
-  @override
-  String healthMedSaveFailedSnack(Object error) {
-    return 'Impossibile salvare il farmaco: $error';
-  }
 
   @override
   String get healthVitalsTopBarLabel => 'Salute · Parametri vitali';
@@ -3990,11 +3965,6 @@ class AppLocalizationsIt extends AppLocalizations {
   }
 
   @override
-  String miscLoadFailed(Object error) {
-    return 'Caricamento non riuscito: $error';
-  }
-
-  @override
   String get miscProgramDetailTopBarLabel => 'Programma';
 
   @override
@@ -4209,11 +4179,6 @@ class AppLocalizationsIt extends AppLocalizations {
   @override
   String miscPaywallRestoreFailed(Object error) {
     return 'Ripristino non riuscito: $error';
-  }
-
-  @override
-  String miscPaywallPurchaseFailed(Object error) {
-    return 'Acquisto non riuscito: $error';
   }
 
   @override
@@ -5329,11 +5294,6 @@ class AppLocalizationsIt extends AppLocalizations {
       'Impossibile rimuovere le credenziali del fornitore. Prova a uscire di nuovo.';
 
   @override
-  String settingsSignOutFailedSnack(Object error) {
-    return 'Disconnessione non riuscita: $error';
-  }
-
-  @override
   String get settingsRowPlansTitle => 'Piani / Passa a Premium';
 
   @override
@@ -5375,11 +5335,6 @@ class AppLocalizationsIt extends AppLocalizations {
   @override
   String get settingsSyncDoneSnack =>
       'Sincronizzazione completata: i tuoi dati sono aggiornati.';
-
-  @override
-  String settingsSyncFailedSnack(Object error) {
-    return 'Sincronizzazione non riuscita: $error';
-  }
 
   @override
   String get settingsSyncHeldSub =>
@@ -6525,11 +6480,6 @@ class AppLocalizationsIt extends AppLocalizations {
   }
 
   @override
-  String authResetFailed(Object error) {
-    return 'Impossibile inviare il link: $error';
-  }
-
-  @override
   String categoriesValueWithUnit(Object unit) {
     return 'Valore ($unit)';
   }
@@ -6633,16 +6583,6 @@ class AppLocalizationsIt extends AppLocalizations {
   @override
   String onboardingItemsCount(Object count) {
     return '$count elementi';
-  }
-
-  @override
-  String onboardingSetupFailedRetry(Object error) {
-    return 'Configurazione non riuscita: $error. Riprova.';
-  }
-
-  @override
-  String onboardingSetupFailed(Object error) {
-    return 'Configurazione non riuscita: $error';
   }
 
   @override
@@ -10815,11 +10755,6 @@ class AppLocalizationsIt extends AppLocalizations {
   @override
   String get aiJournalCloudDisabled =>
       'L\'IA non è attiva. Il testo viene conservato; l\'inserimento manuale resta disponibile.';
-
-  @override
-  String routinesBuilderSaveFailedSnack(String error) {
-    return 'Impossibile salvare: $error';
-  }
 
   @override
   String get healthNoTrainingYet =>

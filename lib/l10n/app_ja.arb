@@ -366,12 +366,6 @@
   "brainSettingsSubtitle": "Brainの利用状況、端末内保存、プライバシー設定を管理します。",
   "brainSettingsPrivacySection": "🔒 プライバシー",
   "brainSettingsAiModelSection": "🧩 AIモデルの状態",
-  "brainSettingsModelReadError": "モデルの状態を読み取れませんでした：{error}",
-  "@brainSettingsModelReadError": {
-    "placeholders": {
-      "error": {}
-    }
-  },
   "brainSettingsPreparing": "準備中…",
   "brainSettingsDownloadAi": "Brain AIをダウンロード",
   "brainModelDownloadConfirmTitle": "AIモデルをダウンロードしますか？",
@@ -787,12 +781,6 @@
   "educationTrackerDetailAddToWeeklyPackage": "週間パッケージに追加",
   "educationWeeklyReviewAppBar": "学習 · 一週間の振り返り",
   "educationWeeklyReviewExporting": "レポートを書き出し中…",
-  "educationWeeklyReviewError": "エラー：{error}",
-  "@educationWeeklyReviewError": {
-    "placeholders": {
-      "error": {}
-    }
-  },
   "educationWeeklyReviewThisWeek": "今週",
   "educationWeeklyReviewSubtitle": "今週の取り組み。",
   "educationWeeklyReviewWeeklyPerformance": "週間の達成状況",
@@ -968,12 +956,6 @@
   "financeNewsSectionMarketSummary": "市場の概要",
   "financeNewsHeroTitle": "今日の見出し。",
   "financeNewsEmptyState": "ニュースはありません。",
-  "financeNewsErrorPrefix": "エラー：{error}",
-  "@financeNewsErrorPrefix": {
-    "placeholders": {
-      "error": {}
-    }
-  },
   "financeNewsSentimentPositive": "強気",
   "financeNewsSentimentNegative": "弱気",
   "financeNewsSentimentNeutral": "中立",
@@ -1072,12 +1054,6 @@
   "healthWellnessScoreMenuSub": "一日のコンディションと分野別内訳",
   "healthReadinessLabel": "コンディション",
   "healthMetricMovement": "活動",
-  "healthErrorWithDetail": "エラー：{error}",
-  "@healthErrorWithDetail": {
-    "placeholders": {
-      "error": {}
-    }
-  },
   "healthBiologyVitalsHeader": "身体とバイタル",
   "healthVitalTrendsTitle": "バイタルの推移と検査。",
   "healthVitalTrendsHeader": "バイタルの推移",
@@ -1204,12 +1180,6 @@
   "healthInteractionWarning": "相互作用の注意",
   "healthInteractionWarningBody": "マグネシウムと抗菌薬は、服用間隔が2時間以内だと相互作用が起こる場合があります。",
   "healthSupplementStackHeader": "サプリメントの組み合わせ",
-  "healthMedSaveFailedSnack": "薬を保存できませんでした：{error}",
-  "@healthMedSaveFailedSnack": {
-    "placeholders": {
-      "error": {}
-    }
-  },
   "healthVitalsTopBarLabel": "健康 · バイタル",
   "healthVitalSignalsTitle": "バイタルの記録。",
   "healthBloodworkTopBarLabel": "健康 · 身体 · 血液検査",
@@ -1645,12 +1615,6 @@
       "name": {}
     }
   },
-  "miscLoadFailed": "読み込めませんでした：{error}",
-  "@miscLoadFailed": {
-    "placeholders": {
-      "error": {}
-    }
-  },
   "miscProgramDetailTopBarLabel": "プログラム",
   "miscProgramDayProgressPill": "{currentDay}日目 · {completed}/{total}",
   "@miscProgramDayProgressPill": {
@@ -1793,12 +1757,6 @@
   "miscPaywallPurchasePending": "購入は承認待ちです。確定するとお知らせします。",
   "miscPaywallRestoreFailed": "復元に失敗しました：{error}",
   "@miscPaywallRestoreFailed": {
-    "placeholders": {
-      "error": {}
-    }
-  },
-  "miscPaywallPurchaseFailed": "購入に失敗しました：{error}",
-  "@miscPaywallPurchaseFailed": {
     "placeholders": {
       "error": {}
     }
@@ -2152,12 +2110,6 @@
   "settingsSignedOutSnack": "ログアウトしました。",
   "settingsSignedOutRemoteUnconfirmedSnack": "この端末からログアウトしました。サーバー上のセッションの無効化は確認できませんでした。",
   "settingsSignOutProviderBlockedSnack": "提供元の認証情報を削除できませんでした。もう一度ログアウトしてください。",
-  "settingsSignOutFailedSnack": "ログアウトに失敗しました：{error}",
-  "@settingsSignOutFailedSnack": {
-    "placeholders": {
-      "error": {}
-    }
-  },
   "settingsRowPlansTitle": "プラン・アップグレード",
   "settingsRowPlansSub": "無料／Premium — ストアの選択肢",
   "settingsSectionData": "データ",
@@ -2171,7 +2123,6 @@
   "settingsRowSyncNowSub": "クラウドと手動で同期",
   "settingsSyncStartedSnack": "同期を開始しました。",
   "settingsSyncDoneSnack": "同期が完了しました。データは最新の状態です。",
-  "settingsSyncFailedSnack": "同期に失敗しました：{error}",
   "settingsSyncHeldSub": "保留中のレコードがあります — タップして確認",
   "settingsSyncHeldDialogTitle": "保留中のレコード",
   "settingsSyncHeldDialogBody": "この端末は30日以上オフラインだったため、サーバーに存在しないレコードはアップロードしていません。別の端末で削除された可能性があります。再同期では、まずこの端末にバックアップを保存し、サーバーの全状態を読み込み（サーバーが優先され、削除済みは削除のまま）、未送信の変更を再送します。他で削除されたレコードへの変更は破棄されます。",
@@ -2620,12 +2571,6 @@
       "email": {}
     }
   },
-  "authResetFailed": "リセット用リンクを送信できませんでした：{error}",
-  "@authResetFailed": {
-    "placeholders": {
-      "error": {}
-    }
-  },
   "categoriesValueWithUnit": "値（{unit}）",
   "@categoriesValueWithUnit": {
     "placeholders": {
@@ -2752,18 +2697,6 @@
   "@onboardingItemsCount": {
     "placeholders": {
       "count": {}
-    }
-  },
-  "onboardingSetupFailedRetry": "設定に失敗しました：{error}。再試行してください。",
-  "@onboardingSetupFailedRetry": {
-    "placeholders": {
-      "error": {}
-    }
-  },
-  "onboardingSetupFailed": "設定に失敗しました：{error}",
-  "@onboardingSetupFailed": {
-    "placeholders": {
-      "error": {}
     }
   },
   "programsDurationDays": "{days}日間",
@@ -4819,14 +4752,6 @@
   },
   "aiJournalCloudDisabled": "AIは無効です。テキストは保持され、手動入力は引き続き利用できます。",
   "@aiJournalStatusError": {
-    "placeholders": {
-      "error": {
-        "type": "String"
-      }
-    }
-  },
-  "routinesBuilderSaveFailedSnack": "保存できませんでした：{error}",
-  "@routinesBuilderSaveFailedSnack": {
     "placeholders": {
       "error": {
         "type": "String"

@@ -834,11 +834,6 @@ class AppLocalizationsId extends AppLocalizations {
   String get brainSettingsAiModelSection => '🧩 STATUS MODEL AI';
 
   @override
-  String brainSettingsModelReadError(Object error) {
-    return 'Tidak dapat membaca status model: $error';
-  }
-
-  @override
   String get brainSettingsPreparing => 'Menyiapkan…';
 
   @override
@@ -1844,11 +1839,6 @@ class AppLocalizationsId extends AppLocalizations {
   String get educationWeeklyReviewExporting => 'Mengekspor laporan...';
 
   @override
-  String educationWeeklyReviewError(Object error) {
-    return 'Kesalahan: $error';
-  }
-
-  @override
   String get educationWeeklyReviewThisWeek => 'MINGGU INI';
 
   @override
@@ -2299,11 +2289,6 @@ class AppLocalizationsId extends AppLocalizations {
   String get financeNewsEmptyState => 'Tidak ada berita.';
 
   @override
-  String financeNewsErrorPrefix(Object error) {
-    return 'Kesalahan: $error';
-  }
-
-  @override
   String get financeNewsSentimentPositive => 'Bullish';
 
   @override
@@ -2577,11 +2562,6 @@ class AppLocalizationsId extends AppLocalizations {
   String get healthMetricMovement => 'Gerak';
 
   @override
-  String healthErrorWithDetail(Object error) {
-    return 'Kesalahan: $error';
-  }
-
-  @override
   String get healthBiologyVitalsHeader => 'BIOLOGI & TANDA VITAL';
 
   @override
@@ -2830,11 +2810,6 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get healthSupplementStackHeader => 'KOMBINASI SUPLEMEN';
-
-  @override
-  String healthMedSaveFailedSnack(Object error) {
-    return 'Tidak dapat menyimpan obat: $error';
-  }
 
   @override
   String get healthVitalsTopBarLabel => 'Kesehatan · Tanda Vital';
@@ -3961,11 +3936,6 @@ class AppLocalizationsId extends AppLocalizations {
   }
 
   @override
-  String miscLoadFailed(Object error) {
-    return 'Gagal memuat: $error';
-  }
-
-  @override
   String get miscProgramDetailTopBarLabel => 'Program';
 
   @override
@@ -4180,11 +4150,6 @@ class AppLocalizationsId extends AppLocalizations {
   @override
   String miscPaywallRestoreFailed(Object error) {
     return 'Pemulihan gagal: $error';
-  }
-
-  @override
-  String miscPaywallPurchaseFailed(Object error) {
-    return 'Pembelian gagal: $error';
   }
 
   @override
@@ -5288,11 +5253,6 @@ class AppLocalizationsId extends AppLocalizations {
       'Kredensial penyedia tidak dapat dihapus. Coba keluar lagi.';
 
   @override
-  String settingsSignOutFailedSnack(Object error) {
-    return 'Gagal keluar: $error';
-  }
-
-  @override
   String get settingsRowPlansTitle => 'Paket / Tingkatkan';
 
   @override
@@ -5334,11 +5294,6 @@ class AppLocalizationsId extends AppLocalizations {
   @override
   String get settingsSyncDoneSnack =>
       'Sinkronisasi selesai — data Anda sudah terbaru.';
-
-  @override
-  String settingsSyncFailedSnack(Object error) {
-    return 'Sinkronisasi gagal: $error';
-  }
 
   @override
   String get settingsSyncHeldSub =>
@@ -6479,11 +6434,6 @@ class AppLocalizationsId extends AppLocalizations {
   }
 
   @override
-  String authResetFailed(Object error) {
-    return 'Tidak dapat mengirim reset: $error';
-  }
-
-  @override
   String categoriesValueWithUnit(Object unit) {
     return 'Nilai ($unit)';
   }
@@ -6587,16 +6537,6 @@ class AppLocalizationsId extends AppLocalizations {
   @override
   String onboardingItemsCount(Object count) {
     return '$count item';
-  }
-
-  @override
-  String onboardingSetupFailedRetry(Object error) {
-    return 'Pengaturan gagal: $error. Coba lagi.';
-  }
-
-  @override
-  String onboardingSetupFailed(Object error) {
-    return 'Pengaturan gagal: $error';
   }
 
   @override
@@ -10745,11 +10685,6 @@ class AppLocalizationsId extends AppLocalizations {
   @override
   String get aiJournalCloudDisabled =>
       'AI belum diaktifkan. Teks Anda dipertahankan; entri manual tetap tersedia.';
-
-  @override
-  String routinesBuilderSaveFailedSnack(String error) {
-    return 'Tidak dapat menyimpan: $error';
-  }
 
   @override
   String get healthNoTrainingYet =>

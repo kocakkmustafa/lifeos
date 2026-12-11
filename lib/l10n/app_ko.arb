@@ -366,12 +366,6 @@
   "brainSettingsSubtitle": "브레인 이용 가능 여부, 기기 내 저장 공간 및 개인정보 설정을 관리합니다.",
   "brainSettingsPrivacySection": "🔒 개인정보 보호",
   "brainSettingsAiModelSection": "🧩 AI 모델 상태",
-  "brainSettingsModelReadError": "모델 상태를 읽지 못했습니다: {error}",
-  "@brainSettingsModelReadError": {
-    "placeholders": {
-      "error": {}
-    }
-  },
   "brainSettingsPreparing": "준비 중…",
   "brainSettingsDownloadAi": "브레인 AI 다운로드",
   "brainModelDownloadConfirmTitle": "AI 모델을 다운로드할까요?",
@@ -787,12 +781,6 @@
   "educationTrackerDetailAddToWeeklyPackage": "주간 묶음에 추가",
   "educationWeeklyReviewAppBar": "학습 · 주간 돌아보기",
   "educationWeeklyReviewExporting": "보고서 내보내는 중...",
-  "educationWeeklyReviewError": "오류: {error}",
-  "@educationWeeklyReviewError": {
-    "placeholders": {
-      "error": {}
-    }
-  },
   "educationWeeklyReviewThisWeek": "이번 주",
   "educationWeeklyReviewSubtitle": "한 주의 성과입니다.",
   "educationWeeklyReviewWeeklyPerformance": "주간 성과",
@@ -968,12 +956,6 @@
   "financeNewsSectionMarketSummary": "시장 요약",
   "financeNewsHeroTitle": "오늘의 주요 소식.",
   "financeNewsEmptyState": "뉴스가 없습니다.",
-  "financeNewsErrorPrefix": "오류: {error}",
-  "@financeNewsErrorPrefix": {
-    "placeholders": {
-      "error": {}
-    }
-  },
   "financeNewsSentimentPositive": "강세",
   "financeNewsSentimentNegative": "약세",
   "financeNewsSentimentNeutral": "중립",
@@ -1072,12 +1054,6 @@
   "healthWellnessScoreMenuSub": "일일 준비도 및 영역별 분석",
   "healthReadinessLabel": "준비도",
   "healthMetricMovement": "움직임",
-  "healthErrorWithDetail": "오류: {error}",
-  "@healthErrorWithDetail": {
-    "placeholders": {
-      "error": {}
-    }
-  },
   "healthBiologyVitalsHeader": "생물학 및 활력 징후",
   "healthVitalTrendsTitle": "활력 징후 추이와 검사.",
   "healthVitalTrendsHeader": "활력 징후 추이",
@@ -1204,12 +1180,6 @@
   "healthInteractionWarning": "상호작용 경고",
   "healthInteractionWarningBody": "마그네슘과 항생제를 2시간 이내의 간격으로 복용하면 상호작용이 생길 수 있습니다.",
   "healthSupplementStackHeader": "보충제 조합",
-  "healthMedSaveFailedSnack": "복약 정보를 저장하지 못했습니다: {error}",
-  "@healthMedSaveFailedSnack": {
-    "placeholders": {
-      "error": {}
-    }
-  },
   "healthVitalsTopBarLabel": "건강 · 활력 징후",
   "healthVitalSignalsTitle": "활력 징후.",
   "healthBloodworkTopBarLabel": "건강 · 생물학 · 혈액 검사",
@@ -1645,12 +1615,6 @@
       "name": {}
     }
   },
-  "miscLoadFailed": "불러오지 못했습니다: {error}",
-  "@miscLoadFailed": {
-    "placeholders": {
-      "error": {}
-    }
-  },
   "miscProgramDetailTopBarLabel": "프로그램",
   "miscProgramDayProgressPill": "{currentDay}일 차 · {completed}/{total}",
   "@miscProgramDayProgressPill": {
@@ -1793,12 +1757,6 @@
   "miscPaywallPurchasePending": "구매 승인을 기다리는 중입니다. 확인되면 알림을 받게 됩니다.",
   "miscPaywallRestoreFailed": "복원 실패: {error}",
   "@miscPaywallRestoreFailed": {
-    "placeholders": {
-      "error": {}
-    }
-  },
-  "miscPaywallPurchaseFailed": "구매 실패: {error}",
-  "@miscPaywallPurchaseFailed": {
     "placeholders": {
       "error": {}
     }
@@ -2152,12 +2110,6 @@
   "settingsSignedOutSnack": "로그아웃했습니다.",
   "settingsSignedOutRemoteUnconfirmedSnack": "이 기기에서 로그아웃했습니다. 서버 세션 해제는 확인하지 못했습니다.",
   "settingsSignOutProviderBlockedSnack": "제공업체 인증 정보를 삭제하지 못했습니다. 다시 로그아웃해 보세요.",
-  "settingsSignOutFailedSnack": "로그아웃 실패: {error}",
-  "@settingsSignOutFailedSnack": {
-    "placeholders": {
-      "error": {}
-    }
-  },
   "settingsRowPlansTitle": "요금제 / 업그레이드",
   "settingsRowPlansSub": "무료 / 프리미엄 — 스토어 옵션",
   "settingsSectionData": "데이터",
@@ -2171,7 +2123,6 @@
   "settingsRowSyncNowSub": "클라우드와 수동 동기화",
   "settingsSyncStartedSnack": "동기화를 시작했습니다.",
   "settingsSyncDoneSnack": "동기화 완료 — 데이터가 최신 상태입니다.",
-  "settingsSyncFailedSnack": "동기화 실패: {error}",
   "settingsSyncHeldSub": "보류된 기록이 있어요 — 탭해서 확인",
   "settingsSyncHeldDialogTitle": "보류된 기록",
   "settingsSyncHeldDialogBody": "이 기기가 30일 넘게 오프라인이어서 서버에 더 이상 없는 일부 기록은 업로드하지 않았어요 — 다른 기기에서 삭제했을 수 있어요. 다시 동기화하면 먼저 이 기기에 백업을 저장하고, 서버의 전체 상태를 불러온 뒤(서버가 우선하며 삭제된 기록은 삭제된 채로 유지) 아직 보내지 않은 변경을 다시 보내요. 다른 곳에서 삭제된 기록의 변경은 버려져요.",
@@ -2620,12 +2571,6 @@
       "email": {}
     }
   },
-  "authResetFailed": "재설정 링크를 보내지 못했습니다: {error}",
-  "@authResetFailed": {
-    "placeholders": {
-      "error": {}
-    }
-  },
   "categoriesValueWithUnit": "값({unit})",
   "@categoriesValueWithUnit": {
     "placeholders": {
@@ -2752,18 +2697,6 @@
   "@onboardingItemsCount": {
     "placeholders": {
       "count": {}
-    }
-  },
-  "onboardingSetupFailedRetry": "설정 실패: {error}. 다시 시도하세요.",
-  "@onboardingSetupFailedRetry": {
-    "placeholders": {
-      "error": {}
-    }
-  },
-  "onboardingSetupFailed": "설정 실패: {error}",
-  "@onboardingSetupFailed": {
-    "placeholders": {
-      "error": {}
     }
   },
   "programsDurationDays": "{days}일",
@@ -4819,14 +4752,6 @@
   },
   "aiJournalCloudDisabled": "AI가 켜져 있지 않습니다. 텍스트는 유지되며 수동 입력을 계속 사용할 수 있습니다.",
   "@aiJournalStatusError": {
-    "placeholders": {
-      "error": {
-        "type": "String"
-      }
-    }
-  },
-  "routinesBuilderSaveFailedSnack": "저장하지 못했습니다: {error}",
-  "@routinesBuilderSaveFailedSnack": {
     "placeholders": {
       "error": {
         "type": "String"

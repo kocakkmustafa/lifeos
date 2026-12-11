@@ -366,12 +366,6 @@
   "brainSettingsSubtitle": "Verfügbarkeit von Brain, lokalen Speicher und Datenschutzoptionen verwalten.",
   "brainSettingsPrivacySection": "🔒 DATENSCHUTZ",
   "brainSettingsAiModelSection": "🧩 STATUS DES KI-MODELLS",
-  "brainSettingsModelReadError": "Modellstatus konnte nicht gelesen werden: {error}",
-  "@brainSettingsModelReadError": {
-    "placeholders": {
-      "error": {}
-    }
-  },
   "brainSettingsPreparing": "Wird vorbereitet…",
   "brainSettingsDownloadAi": "Brain-KI herunterladen",
   "brainModelDownloadConfirmTitle": "KI-Modell herunterladen?",
@@ -787,12 +781,6 @@
   "educationTrackerDetailAddToWeeklyPackage": "Zum Wochenpaket hinzufügen",
   "educationWeeklyReviewAppBar": "Bildung · Wochenrückblick",
   "educationWeeklyReviewExporting": "Bericht wird exportiert...",
-  "educationWeeklyReviewError": "Fehler: {error}",
-  "@educationWeeklyReviewError": {
-    "placeholders": {
-      "error": {}
-    }
-  },
   "educationWeeklyReviewThisWeek": "DIESE WOCHE",
   "educationWeeklyReviewSubtitle": "Deine wöchentliche Leistung.",
   "educationWeeklyReviewWeeklyPerformance": "WOCHENLEISTUNG",
@@ -968,12 +956,6 @@
   "financeNewsSectionMarketSummary": "MARKTÜBERBLICK",
   "financeNewsHeroTitle": "Heutige Schlagzeilen.",
   "financeNewsEmptyState": "Keine Nachrichten.",
-  "financeNewsErrorPrefix": "Fehler: {error}",
-  "@financeNewsErrorPrefix": {
-    "placeholders": {
-      "error": {}
-    }
-  },
   "financeNewsSentimentPositive": "Steigend",
   "financeNewsSentimentNegative": "Fallend",
   "financeNewsSentimentNeutral": "Neutral",
@@ -1072,12 +1054,6 @@
   "healthWellnessScoreMenuSub": "Tägliche Bereitschaft und Aufschlüsselung nach Bereichen",
   "healthReadinessLabel": "BEREITSCHAFT",
   "healthMetricMovement": "Bewegung",
-  "healthErrorWithDetail": "Fehler: {error}",
-  "@healthErrorWithDetail": {
-    "placeholders": {
-      "error": {}
-    }
-  },
   "healthBiologyVitalsHeader": "BIOLOGIE UND VITALWERTE",
   "healthVitalTrendsTitle": "Vitalwerttrends und Profil.",
   "healthVitalTrendsHeader": "VITALWERTTRENDS",
@@ -1204,12 +1180,6 @@
   "healthInteractionWarning": "Wechselwirkungswarnung",
   "healthInteractionWarningBody": "Magnesium und Antibiotika können sich bei Einnahme innerhalb von 2 Stunden gegenseitig beeinflussen.",
   "healthSupplementStackHeader": "SUPPLEMENT-KOMBINATION",
-  "healthMedSaveFailedSnack": "Medikament konnte nicht gespeichert werden: {error}",
-  "@healthMedSaveFailedSnack": {
-    "placeholders": {
-      "error": {}
-    }
-  },
   "healthVitalsTopBarLabel": "Gesundheit · Vitalwerte",
   "healthVitalSignalsTitle": "Vitalsignale.",
   "healthBloodworkTopBarLabel": "Gesundheit · Biologie · Blutwerte",
@@ -1645,12 +1615,6 @@
       "name": {}
     }
   },
-  "miscLoadFailed": "Laden fehlgeschlagen: {error}",
-  "@miscLoadFailed": {
-    "placeholders": {
-      "error": {}
-    }
-  },
   "miscProgramDetailTopBarLabel": "Programm",
   "miscProgramDayProgressPill": "Tag {currentDay} · {completed}/{total}",
   "@miscProgramDayProgressPill": {
@@ -1793,12 +1757,6 @@
   "miscPaywallPurchasePending": "Dein Kauf wartet auf Freigabe. Du wirst nach der Bestätigung benachrichtigt.",
   "miscPaywallRestoreFailed": "Wiederherstellung fehlgeschlagen: {error}",
   "@miscPaywallRestoreFailed": {
-    "placeholders": {
-      "error": {}
-    }
-  },
-  "miscPaywallPurchaseFailed": "Kauf fehlgeschlagen: {error}",
-  "@miscPaywallPurchaseFailed": {
     "placeholders": {
       "error": {}
     }
@@ -2152,12 +2110,6 @@
   "settingsSignedOutSnack": "Abgemeldet.",
   "settingsSignedOutRemoteUnconfirmedSnack": "Auf diesem Gerät abgemeldet. Der Widerruf der Serversitzung konnte nicht bestätigt werden.",
   "settingsSignOutProviderBlockedSnack": "Anbieter-Zugangsdaten konnten nicht entfernt werden. Versuche erneut, dich abzumelden.",
-  "settingsSignOutFailedSnack": "Abmelden fehlgeschlagen: {error}",
-  "@settingsSignOutFailedSnack": {
-    "placeholders": {
-      "error": {}
-    }
-  },
   "settingsRowPlansTitle": "Tarife / Upgrade",
   "settingsRowPlansSub": "Kostenlos / Premium — Store-Optionen",
   "settingsSectionData": "DATEN",
@@ -2171,7 +2123,6 @@
   "settingsRowSyncNowSub": "Manuell mit der Cloud synchronisieren",
   "settingsSyncStartedSnack": "Synchronisierung gestartet.",
   "settingsSyncDoneSnack": "Synchronisierung abgeschlossen — deine Daten sind aktuell.",
-  "settingsSyncFailedSnack": "Synchronisierung fehlgeschlagen: {error}",
   "settingsSyncHeldSub": "Einige Einträge sind zurückgehalten — zum Prüfen tippen",
   "settingsSyncHeldDialogTitle": "Zurückgehaltene Einträge",
   "settingsSyncHeldDialogBody": "Dieses Gerät war über 30 Tage offline, daher wurden einige Einträge, die auf dem Server nicht mehr vorhanden sind, nicht hochgeladen — ein anderes Gerät hat sie vielleicht gelöscht. Beim erneuten Abgleich wird zuerst ein Backup auf diesem Gerät gespeichert, dann der vollständige Stand vom Server geladen (der Server gilt, gelöschte Einträge bleiben gelöscht) und deine ungesendeten Änderungen werden erneut gesendet. Änderungen an anderswo gelöschten Einträgen werden verworfen.",
@@ -2620,12 +2571,6 @@
       "email": {}
     }
   },
-  "authResetFailed": "Zurücksetzen konnte nicht angefordert werden: {error}",
-  "@authResetFailed": {
-    "placeholders": {
-      "error": {}
-    }
-  },
   "categoriesValueWithUnit": "Wert ({unit})",
   "@categoriesValueWithUnit": {
     "placeholders": {
@@ -2752,18 +2697,6 @@
   "@onboardingItemsCount": {
     "placeholders": {
       "count": {}
-    }
-  },
-  "onboardingSetupFailedRetry": "Einrichtung fehlgeschlagen: {error}. Versuche es erneut.",
-  "@onboardingSetupFailedRetry": {
-    "placeholders": {
-      "error": {}
-    }
-  },
-  "onboardingSetupFailed": "Einrichtung fehlgeschlagen: {error}",
-  "@onboardingSetupFailed": {
-    "placeholders": {
-      "error": {}
     }
   },
   "programsDurationDays": "{days} Tage",
@@ -4819,14 +4752,6 @@
   },
   "aiJournalCloudDisabled": "KI ist nicht aktiviert. Dein Text bleibt erhalten; manuelle Eingabe ist weiterhin möglich.",
   "@aiJournalStatusError": {
-    "placeholders": {
-      "error": {
-        "type": "String"
-      }
-    }
-  },
-  "routinesBuilderSaveFailedSnack": "Speichern fehlgeschlagen: {error}",
-  "@routinesBuilderSaveFailedSnack": {
     "placeholders": {
       "error": {
         "type": "String"

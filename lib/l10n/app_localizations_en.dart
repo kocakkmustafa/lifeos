@@ -832,11 +832,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get brainSettingsAiModelSection => '🧩 AI MODEL STATUS';
 
   @override
-  String brainSettingsModelReadError(Object error) {
-    return 'Couldn\'t read model status: $error';
-  }
-
-  @override
   String get brainSettingsPreparing => 'Preparing…';
 
   @override
@@ -1836,11 +1831,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get educationWeeklyReviewExporting => 'Exporting report...';
 
   @override
-  String educationWeeklyReviewError(Object error) {
-    return 'Error: $error';
-  }
-
-  @override
   String get educationWeeklyReviewThisWeek => 'THIS WEEK';
 
   @override
@@ -2288,11 +2278,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get financeNewsEmptyState => 'No news.';
 
   @override
-  String financeNewsErrorPrefix(Object error) {
-    return 'Error: $error';
-  }
-
-  @override
   String get financeNewsSentimentPositive => 'Bullish';
 
   @override
@@ -2564,11 +2549,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get healthMetricMovement => 'Movement';
 
   @override
-  String healthErrorWithDetail(Object error) {
-    return 'Error: $error';
-  }
-
-  @override
   String get healthBiologyVitalsHeader => 'BIOLOGY & VITALS';
 
   @override
@@ -2817,11 +2797,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get healthSupplementStackHeader => 'SUPPLEMENT STACK';
-
-  @override
-  String healthMedSaveFailedSnack(Object error) {
-    return 'Could not save medication: $error';
-  }
 
   @override
   String get healthVitalsTopBarLabel => 'Health · Vitals';
@@ -3943,11 +3918,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String miscLoadFailed(Object error) {
-    return 'Failed to load: $error';
-  }
-
-  @override
   String get miscProgramDetailTopBarLabel => 'Program';
 
   @override
@@ -4162,11 +4132,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String miscPaywallRestoreFailed(Object error) {
     return 'Restore failed: $error';
-  }
-
-  @override
-  String miscPaywallPurchaseFailed(Object error) {
-    return 'Purchase failed: $error';
   }
 
   @override
@@ -5262,11 +5227,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'Provider credentials could not be removed. Try signing out again.';
 
   @override
-  String settingsSignOutFailedSnack(Object error) {
-    return 'Sign out failed: $error';
-  }
-
-  @override
   String get settingsRowPlansTitle => 'Plans / Upgrade';
 
   @override
@@ -5308,11 +5268,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get settingsSyncDoneSnack =>
       'Sync complete — your data is up to date.';
-
-  @override
-  String settingsSyncFailedSnack(Object error) {
-    return 'Sync failed: $error';
-  }
 
   @override
   String get settingsSyncHeldSub => 'Some records are on hold — tap to review';
@@ -6452,11 +6407,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String authResetFailed(Object error) {
-    return 'Could not send reset: $error';
-  }
-
-  @override
   String categoriesValueWithUnit(Object unit) {
     return 'Value ($unit)';
   }
@@ -6560,16 +6510,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String onboardingItemsCount(Object count) {
     return '$count items';
-  }
-
-  @override
-  String onboardingSetupFailedRetry(Object error) {
-    return 'Setup failed: $error. Try again.';
-  }
-
-  @override
-  String onboardingSetupFailed(Object error) {
-    return 'Setup failed: $error';
   }
 
   @override
@@ -10697,11 +10637,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get aiJournalCloudDisabled =>
       'AI is not enabled. Your text is kept; manual entry remains available.';
-
-  @override
-  String routinesBuilderSaveFailedSnack(String error) {
-    return 'Couldn\'t save: $error';
-  }
 
   @override
   String get healthNoTrainingYet =>

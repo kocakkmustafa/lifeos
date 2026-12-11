@@ -366,12 +366,6 @@
   "brainSettingsSubtitle": "Administra la disponibilidad del Cerebro, el almacenamiento local y las opciones de privacidad.",
   "brainSettingsPrivacySection": "🔒 PRIVACIDAD",
   "brainSettingsAiModelSection": "🧩 ESTADO DEL MODELO DE IA",
-  "brainSettingsModelReadError": "No se pudo leer el estado del modelo: {error}",
-  "@brainSettingsModelReadError": {
-    "placeholders": {
-      "error": {}
-    }
-  },
   "brainSettingsPreparing": "Preparando…",
   "brainSettingsDownloadAi": "Descargar IA del Cerebro",
   "brainModelDownloadConfirmTitle": "¿Descargar el modelo de IA?",
@@ -787,12 +781,6 @@
   "educationTrackerDetailAddToWeeklyPackage": "Agregar al paquete semanal",
   "educationWeeklyReviewAppBar": "Educación · Revisión semanal",
   "educationWeeklyReviewExporting": "Exportando reporte...",
-  "educationWeeklyReviewError": "Error: {error}",
-  "@educationWeeklyReviewError": {
-    "placeholders": {
-      "error": {}
-    }
-  },
   "educationWeeklyReviewThisWeek": "ESTA SEMANA",
   "educationWeeklyReviewSubtitle": "Tu rendimiento semanal.",
   "educationWeeklyReviewWeeklyPerformance": "RENDIMIENTO SEMANAL",
@@ -968,12 +956,6 @@
   "financeNewsSectionMarketSummary": "RESUMEN DEL MERCADO",
   "financeNewsHeroTitle": "Titulares de hoy.",
   "financeNewsEmptyState": "No hay noticias.",
-  "financeNewsErrorPrefix": "Error: {error}",
-  "@financeNewsErrorPrefix": {
-    "placeholders": {
-      "error": {}
-    }
-  },
   "financeNewsSentimentPositive": "Alcista",
   "financeNewsSentimentNegative": "Bajista",
   "financeNewsSentimentNeutral": "Neutral",
@@ -1072,12 +1054,6 @@
   "healthWellnessScoreMenuSub": "Preparación diaria y desglose por área",
   "healthReadinessLabel": "PREPARACIÓN",
   "healthMetricMovement": "Movimiento",
-  "healthErrorWithDetail": "Error: {error}",
-  "@healthErrorWithDetail": {
-    "placeholders": {
-      "error": {}
-    }
-  },
   "healthBiologyVitalsHeader": "BIOLOGÍA Y SIGNOS VITALES",
   "healthVitalTrendsTitle": "Tendencias y panel de signos vitales.",
   "healthVitalTrendsHeader": "TENDENCIAS DE SIGNOS VITALES",
@@ -1204,12 +1180,6 @@
   "healthInteractionWarning": "Advertencia de interacción",
   "healthInteractionWarningBody": "El magnesio y los antibióticos pueden interactuar si se toman con menos de 2 horas de diferencia.",
   "healthSupplementStackHeader": "COMBINACIÓN DE SUPLEMENTOS",
-  "healthMedSaveFailedSnack": "No se pudo guardar el medicamento: {error}",
-  "@healthMedSaveFailedSnack": {
-    "placeholders": {
-      "error": {}
-    }
-  },
   "healthVitalsTopBarLabel": "Salud · Signos vitales",
   "healthVitalSignalsTitle": "Señales vitales.",
   "healthBloodworkTopBarLabel": "Salud · Biología · Análisis de sangre",
@@ -1645,12 +1615,6 @@
       "name": {}
     }
   },
-  "miscLoadFailed": "No se pudo cargar: {error}",
-  "@miscLoadFailed": {
-    "placeholders": {
-      "error": {}
-    }
-  },
   "miscProgramDetailTopBarLabel": "Programa",
   "miscProgramDayProgressPill": "Día {currentDay} · {completed}/{total}",
   "@miscProgramDayProgressPill": {
@@ -1793,12 +1757,6 @@
   "miscPaywallPurchasePending": "Tu compra está pendiente de aprobación. Te avisaremos cuando se confirme.",
   "miscPaywallRestoreFailed": "Falló la restauración: {error}",
   "@miscPaywallRestoreFailed": {
-    "placeholders": {
-      "error": {}
-    }
-  },
-  "miscPaywallPurchaseFailed": "Falló la compra: {error}",
-  "@miscPaywallPurchaseFailed": {
     "placeholders": {
       "error": {}
     }
@@ -2152,12 +2110,6 @@
   "settingsSignedOutSnack": "Sesión cerrada.",
   "settingsSignedOutRemoteUnconfirmedSnack": "Sesión cerrada en este dispositivo. No pudimos confirmar la revocación de la sesión en el servidor.",
   "settingsSignOutProviderBlockedSnack": "No se pudieron eliminar las credenciales del proveedor. Intenta cerrar sesión de nuevo.",
-  "settingsSignOutFailedSnack": "No se pudo cerrar sesión: {error}",
-  "@settingsSignOutFailedSnack": {
-    "placeholders": {
-      "error": {}
-    }
-  },
   "settingsRowPlansTitle": "Planes / Mejorar plan",
   "settingsRowPlansSub": "Gratis / Premium: opciones de la tienda",
   "settingsSectionData": "DATOS",
@@ -2171,7 +2123,6 @@
   "settingsRowSyncNowSub": "Sincronización manual con la nube",
   "settingsSyncStartedSnack": "Sincronización iniciada.",
   "settingsSyncDoneSnack": "Sincronización completada: tus datos están actualizados.",
-  "settingsSyncFailedSnack": "Falló la sincronización: {error}",
   "settingsSyncHeldSub": "Algunos registros están retenidos — toca para revisar",
   "settingsSyncHeldDialogTitle": "Registros retenidos",
   "settingsSyncHeldDialogBody": "Este dispositivo estuvo sin conexión más de 30 días, así que algunos registros que ya no están en el servidor no se subieron — otro dispositivo pudo haberlos eliminado. Al volver a sincronizar se guarda primero una copia de seguridad en este dispositivo, luego se carga el estado completo del servidor (el servidor manda y lo eliminado sigue eliminado) y se reenvían tus cambios sin enviar. Los cambios en registros eliminados en otro lugar se descartan.",
@@ -2620,12 +2571,6 @@
       "email": {}
     }
   },
-  "authResetFailed": "No se pudo enviar el enlace: {error}",
-  "@authResetFailed": {
-    "placeholders": {
-      "error": {}
-    }
-  },
   "categoriesValueWithUnit": "Valor ({unit})",
   "@categoriesValueWithUnit": {
     "placeholders": {
@@ -2752,18 +2697,6 @@
   "@onboardingItemsCount": {
     "placeholders": {
       "count": {}
-    }
-  },
-  "onboardingSetupFailedRetry": "Falló la configuración: {error}. Inténtalo de nuevo.",
-  "@onboardingSetupFailedRetry": {
-    "placeholders": {
-      "error": {}
-    }
-  },
-  "onboardingSetupFailed": "Falló la configuración: {error}",
-  "@onboardingSetupFailed": {
-    "placeholders": {
-      "error": {}
     }
   },
   "programsDurationDays": "{days} días",
@@ -4819,14 +4752,6 @@
   },
   "aiJournalCloudDisabled": "La IA no está activada. Tu texto se conserva; el registro manual sigue disponible.",
   "@aiJournalStatusError": {
-    "placeholders": {
-      "error": {
-        "type": "String"
-      }
-    }
-  },
-  "routinesBuilderSaveFailedSnack": "No se pudo guardar: {error}",
-  "@routinesBuilderSaveFailedSnack": {
     "placeholders": {
       "error": {
         "type": "String"

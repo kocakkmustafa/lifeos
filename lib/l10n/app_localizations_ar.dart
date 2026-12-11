@@ -823,11 +823,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get brainSettingsAiModelSection => '🧩 حالة نموذج الذكاء الاصطناعي';
 
   @override
-  String brainSettingsModelReadError(Object error) {
-    return 'تعذّرت قراءة حالة النموذج: $error';
-  }
-
-  @override
   String get brainSettingsPreparing => 'جارٍ التحضير…';
 
   @override
@@ -1825,11 +1820,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get educationWeeklyReviewExporting => 'جارٍ تصدير التقرير...';
 
   @override
-  String educationWeeklyReviewError(Object error) {
-    return 'خطأ: $error';
-  }
-
-  @override
   String get educationWeeklyReviewThisWeek => 'هذا الأسبوع';
 
   @override
@@ -2277,11 +2267,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get financeNewsEmptyState => 'لا توجد أخبار.';
 
   @override
-  String financeNewsErrorPrefix(Object error) {
-    return 'خطأ: $error';
-  }
-
-  @override
   String get financeNewsSentimentPositive => 'صعودي';
 
   @override
@@ -2554,11 +2539,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get healthMetricMovement => 'الحركة';
 
   @override
-  String healthErrorWithDetail(Object error) {
-    return 'خطأ: $error';
-  }
-
-  @override
   String get healthBiologyVitalsHeader => 'الأحياء والمؤشرات الحيوية';
 
   @override
@@ -2806,11 +2786,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get healthSupplementStackHeader => 'مجموعة المكمّلات';
-
-  @override
-  String healthMedSaveFailedSnack(Object error) {
-    return 'تعذّر حفظ الدواء: $error';
-  }
 
   @override
   String get healthVitalsTopBarLabel => 'الصحة · المؤشرات الحيوية';
@@ -3940,11 +3915,6 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String miscLoadFailed(Object error) {
-    return 'تعذّر التحميل: $error';
-  }
-
-  @override
   String get miscProgramDetailTopBarLabel => 'البرنامج';
 
   @override
@@ -4159,11 +4129,6 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String miscPaywallRestoreFailed(Object error) {
     return 'فشلت الاستعادة: $error';
-  }
-
-  @override
-  String miscPaywallPurchaseFailed(Object error) {
-    return 'فشل الشراء: $error';
   }
 
   @override
@@ -5255,11 +5220,6 @@ class AppLocalizationsAr extends AppLocalizations {
       'تعذّر حذف بيانات اعتماد المزوّد. حاول تسجيل الخروج مجددًا.';
 
   @override
-  String settingsSignOutFailedSnack(Object error) {
-    return 'فشل تسجيل الخروج: $error';
-  }
-
-  @override
   String get settingsRowPlansTitle => 'الخطط / الترقية';
 
   @override
@@ -5298,11 +5258,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get settingsSyncDoneSnack => 'اكتملت المزامنة — بياناتك محدّثة.';
-
-  @override
-  String settingsSyncFailedSnack(Object error) {
-    return 'فشلت المزامنة: $error';
-  }
 
   @override
   String get settingsSyncHeldSub => 'بعض السجلات معلّقة — اضغط للمراجعة';
@@ -6438,11 +6393,6 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String authResetFailed(Object error) {
-    return 'تعذّر إرسال رابط إعادة الضبط: $error';
-  }
-
-  @override
   String categoriesValueWithUnit(Object unit) {
     return 'القيمة ($unit)';
   }
@@ -6550,16 +6500,6 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String onboardingItemsCount(Object count) {
     return 'عدد العناصر: $count';
-  }
-
-  @override
-  String onboardingSetupFailedRetry(Object error) {
-    return 'فشل الإعداد: $error. حاول مجددًا.';
-  }
-
-  @override
-  String onboardingSetupFailed(Object error) {
-    return 'فشل الإعداد: $error';
   }
 
   @override
@@ -10683,11 +10623,6 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get aiJournalCloudDisabled =>
       'الذكاء الاصطناعي غير مفعّل. يُحتفَظ بنصك؛ ويظل الإدخال اليدوي متاحًا.';
-
-  @override
-  String routinesBuilderSaveFailedSnack(String error) {
-    return 'تعذّر الحفظ: $error';
-  }
 
   @override
   String get healthNoTrainingYet =>

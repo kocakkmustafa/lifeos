@@ -132,11 +132,6 @@
       "count": {}
     }
   },
-  "@brainSettingsModelReadError": {
-    "placeholders": {
-      "error": {}
-    }
-  },
   "@brainSettingsCellCountReadError": {
     "placeholders": {
       "error": {}
@@ -251,11 +246,6 @@
       "percent": {}
     }
   },
-  "@educationWeeklyReviewError": {
-    "placeholders": {
-      "error": {}
-    }
-  },
   "@educationWeeklyReviewStudyTotal": {
     "placeholders": {
       "hours": {}
@@ -291,11 +281,6 @@
       "priority": {}
     }
   },
-  "@financeNewsErrorPrefix": {
-    "placeholders": {
-      "error": {}
-    }
-  },
   "@healthStressSavedSnack": {
     "placeholders": {
       "level": {}
@@ -305,11 +290,6 @@
     "placeholders": {
       "type": {},
       "value": {}
-    }
-  },
-  "@healthErrorWithDetail": {
-    "placeholders": {
-      "error": {}
     }
   },
   "@healthActiveMinutes": {
@@ -360,11 +340,6 @@
       "active": {},
       "total": {},
       "percent": {}
-    }
-  },
-  "@healthMedSaveFailedSnack": {
-    "placeholders": {
-      "error": {}
     }
   },
   "@healthMarkersOutOfRangeMeta": {
@@ -450,11 +425,6 @@
   "@miscProgramStartedSnack": {
     "placeholders": {
       "name": {}
-    }
-  },
-  "@miscLoadFailed": {
-    "placeholders": {
-      "error": {}
     }
   },
   "@miscProgramDayProgressPill": {
@@ -545,19 +515,9 @@
       "error": {}
     }
   },
-  "@miscPaywallPurchaseFailed": {
-    "placeholders": {
-      "error": {}
-    }
-  },
   "@miscPaywallLockedTitle": {
     "placeholders": {
       "domain": {}
-    }
-  },
-  "@settingsSignOutFailedSnack": {
-    "placeholders": {
-      "error": {}
     }
   },
   "@settingsAccountDeleteFailedSnack": {
@@ -677,11 +637,6 @@
       "email": {}
     }
   },
-  "@authResetFailed": {
-    "placeholders": {
-      "error": {}
-    }
-  },
   "@categoriesValueWithUnit": {
     "placeholders": {
       "unit": {}
@@ -788,16 +743,6 @@
   "@onboardingItemsCount": {
     "placeholders": {
       "count": {}
-    }
-  },
-  "@onboardingSetupFailedRetry": {
-    "placeholders": {
-      "error": {}
-    }
-  },
-  "@onboardingSetupFailed": {
-    "placeholders": {
-      "error": {}
     }
   },
   "@programsDurationDays": {
@@ -1650,13 +1595,6 @@
       }
     }
   },
-  "@routinesBuilderSaveFailedSnack": {
-    "placeholders": {
-      "error": {
-        "type": "String"
-      }
-    }
-  },
   "@archivedCatsUnitLabel": {
     "placeholders": {
       "unit": {
@@ -2291,7 +2229,6 @@
   "brainSettingsSubtitle": "管理大脑可用性、本地存储及隐私选项。",
   "brainSettingsPrivacySection": "🔒 隐私",
   "brainSettingsAiModelSection": "🧩 AI 模型状态",
-  "brainSettingsModelReadError": "无法读取模型状态：{error}",
   "brainSettingsPreparing": "准备中…",
   "brainSettingsDownloadAi": "下载大脑 AI",
   "brainModelDownloadConfirmTitle": "下载 AI 模型？",
@@ -2593,7 +2530,6 @@
   "educationTrackerDetailAddToWeeklyPackage": "加入每周计划包",
   "educationWeeklyReviewAppBar": "学习 · 每周回顾",
   "educationWeeklyReviewExporting": "正在导出报告…",
-  "educationWeeklyReviewError": "错误：{error}",
   "educationWeeklyReviewThisWeek": "本周",
   "educationWeeklyReviewSubtitle": "查看你的每周表现。",
   "educationWeeklyReviewWeeklyPerformance": "每周表现",
@@ -2734,7 +2670,6 @@
   "financeNewsSectionMarketSummary": "市场摘要",
   "financeNewsHeroTitle": "今日要闻。",
   "financeNewsEmptyState": "暂无新闻。",
-  "financeNewsErrorPrefix": "错误：{error}",
   "financeNewsSentimentPositive": "看涨",
   "financeNewsSentimentNegative": "看跌",
   "financeNewsSentimentNeutral": "中性",
@@ -2822,7 +2757,6 @@
   "healthWellnessScoreMenuSub": "每日准备状态与各领域分项",
   "healthReadinessLabel": "准备状态",
   "healthMetricMovement": "活动",
-  "healthErrorWithDetail": "错误：{error}",
   "healthBiologyVitalsHeader": "生理与生命体征",
   "healthVitalTrendsTitle": "生命体征趋势与指标组。",
   "healthVitalTrendsHeader": "生命体征趋势",
@@ -2899,7 +2833,6 @@
   "healthInteractionWarning": "相互作用警告",
   "healthInteractionWarningBody": "镁与抗生素若在 2 小时内服用，可能发生相互作用。",
   "healthSupplementStackHeader": "补充剂组合",
-  "healthMedSaveFailedSnack": "无法保存药物：{error}",
   "healthVitalsTopBarLabel": "健康 · 生命体征",
   "healthVitalSignalsTitle": "生命体征。",
   "healthBloodworkTopBarLabel": "健康 · 生理 · 血液检查",
@@ -3249,7 +3182,6 @@
   "miscProgramCtaActive": "进行中",
   "miscProgramStart": "开始计划",
   "miscProgramStartedSnack": "✓ 你已开始“{name}”计划",
-  "miscLoadFailed": "加载失败：{error}",
   "miscProgramDetailTopBarLabel": "计划",
   "miscProgramDayProgressPill": "第 {currentDay} 天 · {completed}/{total}",
   "miscProgramResumedSnack": "已继续“{name}”",
@@ -3308,7 +3240,6 @@
   "miscPaywallProductUnavailable": "暂时无法从商店获取所选产品，请几秒后重试。",
   "miscPaywallPurchasePending": "你的购买正在等待批准，确认后会通知你。",
   "miscPaywallRestoreFailed": "恢复失败：{error}",
-  "miscPaywallPurchaseFailed": "购买失败：{error}",
   "miscPaywallLockedTitle": "{domain} 是 Premium 功能",
   "miscPaywallLockedBody": "开始订阅，解锁全部领域并使用高级分析功能。",
   "miscPaywallUpgrade": "升级",
@@ -3653,7 +3584,6 @@
   "settingsSignedOutSnack": "已退出登录。",
   "settingsSignedOutRemoteUnconfirmedSnack": "已在此设备上退出登录，但无法确认服务器会话已撤销。",
   "settingsSignOutProviderBlockedSnack": "无法移除提供方凭证。请再次尝试退出登录。",
-  "settingsSignOutFailedSnack": "退出登录失败：{error}",
   "settingsRowPlansTitle": "方案 / 升级",
   "settingsRowPlansSub": "免费版 / Premium · 商店选项",
   "settingsSectionData": "数据",
@@ -3667,7 +3597,6 @@
   "settingsRowSyncNowSub": "手动与云端同步",
   "settingsSyncStartedSnack": "同步已开始。",
   "settingsSyncDoneSnack": "同步完成，数据已更新。",
-  "settingsSyncFailedSnack": "同步失败：{error}",
   "settingsSyncHeldSub": "有些记录被暂缓——点按查看",
   "settingsSyncHeldDialogTitle": "暂缓的记录",
   "settingsSyncHeldDialogBody": "此设备离线超过 30 天，因此服务器上已不存在的部分记录没有上传——可能已在其他设备上被删除。重新同步会先在此设备保存备份，再从服务器加载完整状态（以服务器为准，已删除的记录保持删除），并重新发送你尚未发送的更改。对在别处已删除记录的更改会被丢弃。",
@@ -3999,7 +3928,6 @@
   "todayLifestyleSave": "保存日记",
   "todayLifestyleSavedSnack": "生活方式日记已保存",
   "authResetLinkSent": "重置链接已发送至 {email}",
-  "authResetFailed": "无法发送重置链接：{error}",
   "categoriesValueWithUnit": "数值（{unit}）",
   "educationTrackerTitle": "教育 · {title}",
   "financeBudgetOverLimit": "{percent}% · 已超出限额",
@@ -4020,8 +3948,6 @@
   "logEditRecordsCount": "{count} 条记录",
   "logEditValueLabel": "数值：{value} {unit}",
   "onboardingItemsCount": "{count} 项",
-  "onboardingSetupFailedRetry": "设置失败：{error}。请重试。",
-  "onboardingSetupFailed": "设置失败：{error}",
   "programsDurationDays": "{days} 天",
   "programsGraduationSummary": "你的“{programName}”旅程已完成。你完成了 {completed}/{total} 天（坚持程度 {consistency}%）{missedSuffix}。",
   "programsGraduationMissedSuffix": " · 你漏了 {missedDays} 天",
@@ -5229,7 +5155,6 @@
   "aiJournalNothingApplied": "未能保存任何内容，你的文本仍在。请重试或手动记录。",
   "aiJournalStatusApplied": "已应用 {count} 项操作",
   "aiJournalCloudDisabled": "AI 未启用。文本已保留，仍可手动记录。",
-  "routinesBuilderSaveFailedSnack": "无法保存：{error}",
   "healthNoTrainingYet": "尚未记录训练。使用添加按钮记录首次训练。",
   "healthNoBodyDataYet": "暂无身体成分数据。",
   "healthNoNutritionYet": "尚未记录饮食。使用添加按钮记录第一餐。",

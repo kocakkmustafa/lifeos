@@ -782,11 +782,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get brainSettingsAiModelSection => '🧩 AI 模型状态';
 
   @override
-  String brainSettingsModelReadError(Object error) {
-    return '无法读取模型状态：$error';
-  }
-
-  @override
   String get brainSettingsPreparing => '准备中…';
 
   @override
@@ -1754,11 +1749,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get educationWeeklyReviewExporting => '正在导出报告…';
 
   @override
-  String educationWeeklyReviewError(Object error) {
-    return '错误：$error';
-  }
-
-  @override
   String get educationWeeklyReviewThisWeek => '本周';
 
   @override
@@ -2196,11 +2186,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get financeNewsEmptyState => '暂无新闻。';
 
   @override
-  String financeNewsErrorPrefix(Object error) {
-    return '错误：$error';
-  }
-
-  @override
   String get financeNewsSentimentPositive => '看涨';
 
   @override
@@ -2466,11 +2451,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get healthMetricMovement => '活动';
 
   @override
-  String healthErrorWithDetail(Object error) {
-    return '错误：$error';
-  }
-
-  @override
   String get healthBiologyVitalsHeader => '生理与生命体征';
 
   @override
@@ -2716,11 +2696,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get healthSupplementStackHeader => '补充剂组合';
-
-  @override
-  String healthMedSaveFailedSnack(Object error) {
-    return '无法保存药物：$error';
-  }
 
   @override
   String get healthVitalsTopBarLabel => '健康 · 生命体征';
@@ -3819,11 +3794,6 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String miscLoadFailed(Object error) {
-    return '加载失败：$error';
-  }
-
-  @override
   String get miscProgramDetailTopBarLabel => '计划';
 
   @override
@@ -4034,11 +4004,6 @@ class AppLocalizationsZh extends AppLocalizations {
   @override
   String miscPaywallRestoreFailed(Object error) {
     return '恢复失败：$error';
-  }
-
-  @override
-  String miscPaywallPurchaseFailed(Object error) {
-    return '购买失败：$error';
   }
 
   @override
@@ -5084,11 +5049,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settingsSignOutProviderBlockedSnack => '无法移除提供方凭证。请再次尝试退出登录。';
 
   @override
-  String settingsSignOutFailedSnack(Object error) {
-    return '退出登录失败：$error';
-  }
-
-  @override
   String get settingsRowPlansTitle => '方案 / 升级';
 
   @override
@@ -5126,11 +5086,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get settingsSyncDoneSnack => '同步完成，数据已更新。';
-
-  @override
-  String settingsSyncFailedSnack(Object error) {
-    return '同步失败：$error';
-  }
 
   @override
   String get settingsSyncHeldSub => '有些记录被暂缓——点按查看';
@@ -6235,11 +6190,6 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String authResetFailed(Object error) {
-    return '无法发送重置链接：$error';
-  }
-
-  @override
   String categoriesValueWithUnit(Object unit) {
     return '数值（$unit）';
   }
@@ -6343,16 +6293,6 @@ class AppLocalizationsZh extends AppLocalizations {
   @override
   String onboardingItemsCount(Object count) {
     return '$count 项';
-  }
-
-  @override
-  String onboardingSetupFailedRetry(Object error) {
-    return '设置失败：$error。请重试。';
-  }
-
-  @override
-  String onboardingSetupFailed(Object error) {
-    return '设置失败：$error';
   }
 
   @override
@@ -10316,11 +10256,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get aiJournalCloudDisabled => 'AI 未启用。文本已保留，仍可手动记录。';
-
-  @override
-  String routinesBuilderSaveFailedSnack(String error) {
-    return '无法保存：$error';
-  }
 
   @override
   String get healthNoTrainingYet => '尚未记录训练。使用添加按钮记录首次训练。';
@@ -14650,11 +14585,6 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get brainSettingsAiModelSection => '🧩 AI 模型状态';
 
   @override
-  String brainSettingsModelReadError(Object error) {
-    return '无法读取模型状态：$error';
-  }
-
-  @override
   String get brainSettingsPreparing => '准备中…';
 
   @override
@@ -15622,11 +15552,6 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get educationWeeklyReviewExporting => '正在导出报告…';
 
   @override
-  String educationWeeklyReviewError(Object error) {
-    return '错误：$error';
-  }
-
-  @override
   String get educationWeeklyReviewThisWeek => '本周';
 
   @override
@@ -16064,11 +15989,6 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get financeNewsEmptyState => '暂无新闻。';
 
   @override
-  String financeNewsErrorPrefix(Object error) {
-    return '错误：$error';
-  }
-
-  @override
   String get financeNewsSentimentPositive => '看涨';
 
   @override
@@ -16334,11 +16254,6 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get healthMetricMovement => '活动';
 
   @override
-  String healthErrorWithDetail(Object error) {
-    return '错误：$error';
-  }
-
-  @override
   String get healthBiologyVitalsHeader => '生理与生命体征';
 
   @override
@@ -16584,11 +16499,6 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get healthSupplementStackHeader => '补充剂组合';
-
-  @override
-  String healthMedSaveFailedSnack(Object error) {
-    return '无法保存药物：$error';
-  }
 
   @override
   String get healthVitalsTopBarLabel => '健康 · 生命体征';
@@ -17687,11 +17597,6 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   }
 
   @override
-  String miscLoadFailed(Object error) {
-    return '加载失败：$error';
-  }
-
-  @override
   String get miscProgramDetailTopBarLabel => '计划';
 
   @override
@@ -17902,11 +17807,6 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   @override
   String miscPaywallRestoreFailed(Object error) {
     return '恢复失败：$error';
-  }
-
-  @override
-  String miscPaywallPurchaseFailed(Object error) {
-    return '购买失败：$error';
   }
 
   @override
@@ -18952,11 +18852,6 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get settingsSignOutProviderBlockedSnack => '无法移除提供方凭证。请再次尝试退出登录。';
 
   @override
-  String settingsSignOutFailedSnack(Object error) {
-    return '退出登录失败：$error';
-  }
-
-  @override
   String get settingsRowPlansTitle => '方案 / 升级';
 
   @override
@@ -18994,11 +18889,6 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get settingsSyncDoneSnack => '同步完成，数据已更新。';
-
-  @override
-  String settingsSyncFailedSnack(Object error) {
-    return '同步失败：$error';
-  }
 
   @override
   String get settingsSyncHeldSub => '有些记录被暂缓——点按查看';
@@ -20103,11 +19993,6 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   }
 
   @override
-  String authResetFailed(Object error) {
-    return '无法发送重置链接：$error';
-  }
-
-  @override
   String categoriesValueWithUnit(Object unit) {
     return '数值（$unit）';
   }
@@ -20211,16 +20096,6 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   @override
   String onboardingItemsCount(Object count) {
     return '$count 项';
-  }
-
-  @override
-  String onboardingSetupFailedRetry(Object error) {
-    return '设置失败：$error。请重试。';
-  }
-
-  @override
-  String onboardingSetupFailed(Object error) {
-    return '设置失败：$error';
   }
 
   @override
@@ -24184,11 +24059,6 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get aiJournalCloudDisabled => 'AI 未启用。文本已保留，仍可手动记录。';
-
-  @override
-  String routinesBuilderSaveFailedSnack(String error) {
-    return '无法保存：$error';
-  }
 
   @override
   String get healthNoTrainingYet => '尚未记录训练。使用添加按钮记录首次训练。';
