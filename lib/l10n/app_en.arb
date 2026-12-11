@@ -7387,5 +7387,12 @@
   "chatAskLifestyleTitle": "I couldn't tell the title, so nothing was saved. Example: I watched Severance · I started reading Dune · hobby: chess",
   "chatEditKindLifestyle": "lifestyle entry",
   "chatEditFixLifestyleUnsupported": "I can't edit a lifestyle entry from chat. Delete it and add it again with the right details. I changed nothing.",
-  "backupFileUnusable": "This backup file could not be used. Check the file and try again."
+  "backupFileUnusable": "This backup file could not be used. Check the file and try again.",
+  "fullExportRowTitle": "Download all my data (readable)",
+  "fullExportIntro": "Get one ZIP file with all your data in plain, readable files. It is for reading your data and taking it elsewhere; it cannot be restored into the app.",
+  "fullExportWarning": "This file is not encrypted. It contains your health and finance data. Be careful where you save it and who you send it to.",
+  "fullExportButton": "Create and share file",
+  "fullExportWorking": "Preparing your file…",
+  "fullExportError": "The file could not be created. Nothing was changed. Try again.",
+  "fullExportReadme": "LifeOS - readable export of all your data\n=========================================\nThis ZIP is a plain, UNENCRYPTED copy of your data, made so you can read it and take it elsewhere. It contains health and finance information: store it carefully.\n- manifest.json lists every file, its row count and what was left out and why.\n- db/<table>.json: one JSON array per database table.\n- boxes/<box>.json: one JSON array of key and value pairs per app storage box.\n- Secrets, keys, caches and system records are NOT included (see manifest).\n- This file cannot be restored into the app. Use the encrypted transfer file for that.\n"
 }

@@ -6390,5 +6390,12 @@
   "xferLegacyConfirmBody": "Ils seront supprimés de ce téléphone et ne pourront pas être récupérés.",
   "xferLegacyDeleted": "Anciens fichiers de sauvegarde supprimés.",
   "xferBackupNotice": "Les nouvelles sauvegardes en texte brut ne sont plus créées. Pour sauvegarder ou transférer vos données, utilisez « {feature} » dans les Réglages.",
-  "backupFileUnusable": "Ce fichier de sauvegarde n'a pas pu être utilisé. Veuillez vérifier le fichier et réessayer."
+  "backupFileUnusable": "Ce fichier de sauvegarde n'a pas pu être utilisé. Veuillez vérifier le fichier et réessayer.",
+  "fullExportRowTitle": "Télécharger toutes mes données (lisibles)",
+  "fullExportIntro": "Obtenez un fichier ZIP contenant toutes vos données dans des fichiers simples et lisibles. Il sert à lire vos données et à les emporter ailleurs ; il ne peut pas être restauré dans l'application.",
+  "fullExportWarning": "Ce fichier n'est pas chiffré. Il contient vos données de santé et de finances. Faites attention à l'endroit où vous l'enregistrez et à qui vous l'envoyez.",
+  "fullExportButton": "Créer et partager le fichier",
+  "fullExportWorking": "Préparation de votre fichier…",
+  "fullExportError": "Le fichier n'a pas pu être créé. Rien n'a été modifié. Veuillez réessayer.",
+  "fullExportReadme": "LifeOS - export lisible de toutes vos données\n=============================================\nCe ZIP est une copie simple et NON CHIFFRÉE de vos données, faite pour que vous puissiez les lire et les emporter ailleurs. Il contient des informations de santé et de finances : conservez-le avec soin.\n- manifest.json liste chaque fichier, son nombre de lignes et ce qui a été exclu, avec la raison.\n- db/<table>.json : un tableau JSON par table de base de données.\n- boxes/<boîte>.json : un tableau JSON de paires clé et valeur par boîte de stockage de l'application.\n- Les secrets, clés, caches et enregistrements système ne sont PAS inclus (voir le manifeste).\n- Ce fichier ne peut pas être restauré dans l'application. Utilisez pour cela le fichier de transfert chiffré.\n"
 }

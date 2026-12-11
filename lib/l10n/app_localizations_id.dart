@@ -14650,4 +14650,29 @@ class AppLocalizationsId extends AppLocalizations {
   @override
   String get backupFileUnusable =>
       'File cadangan ini tidak dapat digunakan. Silakan periksa file tersebut dan coba lagi.';
+
+  @override
+  String get fullExportRowTitle => 'Unduh semua data saya (dapat dibaca)';
+
+  @override
+  String get fullExportIntro =>
+      'Dapatkan satu file ZIP berisi semua data Anda dalam file yang sederhana dan dapat dibaca. File ini untuk membaca data Anda dan membawanya ke tempat lain; tidak dapat dipulihkan ke dalam aplikasi.';
+
+  @override
+  String get fullExportWarning =>
+      'File ini tidak terenkripsi. Isinya mencakup data kesehatan dan keuangan Anda. Berhati-hatilah di mana Anda menyimpannya dan kepada siapa Anda mengirimkannya.';
+
+  @override
+  String get fullExportButton => 'Buat dan bagikan file';
+
+  @override
+  String get fullExportWorking => 'Menyiapkan file Anda…';
+
+  @override
+  String get fullExportError =>
+      'File tidak dapat dibuat. Tidak ada yang diubah. Silakan coba lagi.';
+
+  @override
+  String get fullExportReadme =>
+      'LifeOS - ekspor semua data Anda yang dapat dibaca\n=================================================\nZIP ini adalah salinan data Anda yang sederhana dan TIDAK TERENKRIPSI, dibuat agar Anda dapat membacanya dan membawanya ke tempat lain. Isinya mencakup informasi kesehatan dan keuangan: simpan dengan hati-hati.\n- manifest.json mencantumkan setiap file, jumlah barisnya, serta apa yang dikecualikan dan alasannya.\n- db/<tabel>.json: satu array JSON untuk setiap tabel basis data.\n- boxes/<kotak>.json: satu array JSON berisi pasangan kunci dan nilai untuk setiap kotak penyimpanan aplikasi.\n- Rahasia, kunci, cache, dan catatan sistem TIDAK disertakan (lihat manifest).\n- File ini tidak dapat dipulihkan ke dalam aplikasi. Untuk itu, gunakan file transfer terenkripsi.\n';
 }

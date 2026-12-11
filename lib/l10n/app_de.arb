@@ -6390,5 +6390,12 @@
   "xferLegacyConfirmBody": "Sie werden von diesem Telefon gelöscht und können nicht wiederhergestellt werden.",
   "xferLegacyDeleted": "Alte Sicherungsdateien gelöscht.",
   "xferBackupNotice": "Neue Klartext-Sicherungen werden nicht mehr erstellt. Um Ihre Daten zu sichern oder zu übertragen, nutzen Sie „{feature}“ in den Einstellungen.",
-  "backupFileUnusable": "Diese Sicherungsdatei konnte nicht verwendet werden. Bitte prüfen Sie die Datei und versuchen Sie es erneut."
+  "backupFileUnusable": "Diese Sicherungsdatei konnte nicht verwendet werden. Bitte prüfen Sie die Datei und versuchen Sie es erneut.",
+  "fullExportRowTitle": "Alle meine Daten herunterladen (lesbar)",
+  "fullExportIntro": "Erhalten Sie eine ZIP-Datei mit allen Ihren Daten in einfachen, lesbaren Dateien. Sie dient dazu, Ihre Daten zu lesen und woanders zu verwenden; sie lässt sich nicht in die App zurückspielen.",
+  "fullExportWarning": "Diese Datei ist nicht verschlüsselt. Sie enthält Ihre Gesundheits- und Finanzdaten. Achten Sie darauf, wo Sie sie speichern und an wen Sie sie senden.",
+  "fullExportButton": "Datei erstellen und teilen",
+  "fullExportWorking": "Ihre Datei wird vorbereitet …",
+  "fullExportError": "Die Datei konnte nicht erstellt werden. Es wurde nichts geändert. Bitte versuchen Sie es erneut.",
+  "fullExportReadme": "LifeOS - lesbarer Export aller Ihrer Daten\n=========================================\nDiese ZIP-Datei ist eine einfache, UNVERSCHLÜSSELTE Kopie Ihrer Daten, damit Sie sie lesen und woanders verwenden können. Sie enthält Gesundheits- und Finanzdaten: Bewahren Sie sie sorgfältig auf.\n- manifest.json listet jede Datei, ihre Zeilenzahl und auf, was weggelassen wurde und warum.\n- db/<Tabelle>.json: ein JSON-Array pro Datenbanktabelle.\n- boxes/<Box>.json: ein JSON-Array aus Schlüssel-Wert-Paaren pro App-Speicherbox.\n- Geheimnisse, Schlüssel, Caches und Systemeinträge sind NICHT enthalten (siehe Manifest).\n- Diese Datei lässt sich nicht in die App zurückspielen. Verwenden Sie dafür die verschlüsselte Übertragungsdatei.\n"
 }

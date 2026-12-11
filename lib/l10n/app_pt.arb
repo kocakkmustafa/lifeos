@@ -6390,5 +6390,12 @@
   "xferLegacyConfirmBody": "Eles serão excluídos deste celular e não poderão ser recuperados.",
   "xferLegacyDeleted": "Arquivos de backup antigos excluídos.",
   "xferBackupNotice": "Novos backups em texto simples não são mais criados. Para fazer backup ou levar seus dados, use “{feature}” em Configurações.",
-  "backupFileUnusable": "Não foi possível usar este arquivo de backup. Verifique o arquivo e tente novamente."
+  "backupFileUnusable": "Não foi possível usar este arquivo de backup. Verifique o arquivo e tente novamente.",
+  "fullExportRowTitle": "Baixar todos os meus dados (legíveis)",
+  "fullExportIntro": "Receba um arquivo ZIP com todos os seus dados em arquivos simples e legíveis. Serve para ler seus dados e levá-los para outro lugar; ele não pode ser restaurado no app.",
+  "fullExportWarning": "Este arquivo não é criptografado. Ele contém seus dados de saúde e finanças. Tenha cuidado com onde o salva e para quem o envia.",
+  "fullExportButton": "Criar e compartilhar o arquivo",
+  "fullExportWorking": "Preparando seu arquivo…",
+  "fullExportError": "Não foi possível criar o arquivo. Nada foi alterado. Tente novamente.",
+  "fullExportReadme": "LifeOS - exportação legível de todos os seus dados\n==================================================\nEste ZIP é uma cópia simples e SEM CRIPTOGRAFIA dos seus dados, feita para você poder lê-los e levá-los para outro lugar. Ele contém informações de saúde e finanças: guarde-o com cuidado.\n- manifest.json lista cada arquivo, o número de linhas e o que ficou de fora e por quê.\n- db/<tabela>.json: um array JSON por tabela do banco de dados.\n- boxes/<caixa>.json: um array JSON de pares de chave e valor por caixa de armazenamento do app.\n- Segredos, chaves, caches e registros do sistema NÃO estão incluídos (veja o manifesto).\n- Este arquivo não pode ser restaurado no app. Para isso, use o arquivo de transferência criptografado.\n"
 }

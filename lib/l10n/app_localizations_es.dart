@@ -14718,6 +14718,31 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get backupFileUnusable =>
       'No se pudo usar este archivo de copia de seguridad. Revise el archivo e inténtelo de nuevo.';
+
+  @override
+  String get fullExportRowTitle => 'Descargar todos mis datos (legibles)';
+
+  @override
+  String get fullExportIntro =>
+      'Obtenga un archivo ZIP con todos sus datos en archivos simples y legibles. Sirve para leer sus datos y llevarlos a otro lugar; no se puede restaurar en la app.';
+
+  @override
+  String get fullExportWarning =>
+      'Este archivo no está cifrado. Contiene sus datos de salud y finanzas. Tenga cuidado con dónde lo guarda y a quién se lo envía.';
+
+  @override
+  String get fullExportButton => 'Crear y compartir el archivo';
+
+  @override
+  String get fullExportWorking => 'Preparando su archivo…';
+
+  @override
+  String get fullExportError =>
+      'No se pudo crear el archivo. No se cambió nada. Inténtelo de nuevo.';
+
+  @override
+  String get fullExportReadme =>
+      'LifeOS - exportación legible de todos sus datos\n===============================================\nEste ZIP es una copia simple y SIN CIFRAR de sus datos, hecha para que pueda leerlos y llevarlos a otro lugar. Contiene información de salud y finanzas: guárdelo con cuidado.\n- manifest.json enumera cada archivo, su cantidad de filas y lo que se dejó fuera y por qué.\n- db/<tabla>.json: un arreglo JSON por cada tabla de la base de datos.\n- boxes/<caja>.json: un arreglo JSON de pares de clave y valor por cada caja de almacenamiento de la app.\n- Los secretos, las claves, las cachés y los registros del sistema NO están incluidos (vea el manifiesto).\n- Este archivo no se puede restaurar en la app. Para eso use el archivo de traslado cifrado.\n';
 }
 
 /// The translations for Spanish Castilian, as used in Latin America and the Caribbean (`es_419`).
@@ -29434,4 +29459,29 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
   @override
   String get backupFileUnusable =>
       'No se pudo usar este archivo de copia de seguridad. Revise el archivo e inténtelo de nuevo.';
+
+  @override
+  String get fullExportRowTitle => 'Descargar todos mis datos (legibles)';
+
+  @override
+  String get fullExportIntro =>
+      'Obtenga un archivo ZIP con todos sus datos en archivos simples y legibles. Sirve para leer sus datos y llevarlos a otro lugar; no se puede restaurar en la app.';
+
+  @override
+  String get fullExportWarning =>
+      'Este archivo no está cifrado. Contiene sus datos de salud y finanzas. Tenga cuidado con dónde lo guarda y a quién se lo envía.';
+
+  @override
+  String get fullExportButton => 'Crear y compartir el archivo';
+
+  @override
+  String get fullExportWorking => 'Preparando su archivo…';
+
+  @override
+  String get fullExportError =>
+      'No se pudo crear el archivo. No se cambió nada. Inténtelo de nuevo.';
+
+  @override
+  String get fullExportReadme =>
+      'LifeOS - exportación legible de todos sus datos\n===============================================\nEste ZIP es una copia simple y SIN CIFRAR de sus datos, hecha para que pueda leerlos y llevarlos a otro lugar. Contiene información de salud y finanzas: guárdelo con cuidado.\n- manifest.json enumera cada archivo, su cantidad de filas y lo que se dejó fuera y por qué.\n- db/<tabla>.json: un arreglo JSON por cada tabla de la base de datos.\n- boxes/<caja>.json: un arreglo JSON de pares de clave y valor por cada caja de almacenamiento de la app.\n- Los secretos, las claves, las cachés y los registros del sistema NO están incluidos (vea el manifiesto).\n- Este archivo no se puede restaurar en la app. Para eso use el archivo de traslado cifrado.\n';
 }

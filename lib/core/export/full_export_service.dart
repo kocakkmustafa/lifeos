@@ -1,6 +1,8 @@
+import 'dart:async';
 import 'dart:convert';
 import 'package:archive/archive.dart';
 import 'package:drift/drift.dart';
+import 'package:flutter/foundation.dart' show debugPrint;
 import 'package:hive_ce/hive.dart';
 import 'package:meta/meta.dart';
 
@@ -30,9 +32,10 @@ class FullExportService {
     required this.databases,
     required this.appVersion,
     this.pageSize = 500,
+    this.readmeText,
     Future<Box<dynamic>?> Function(String name)? boxOpener,
     DateTime Function()? clock,
-  }) : _boxOpener = boxOpener ?? _defaultBoxOpener,
+  }) : _injectedOpener = boxOpener,
        _clock = clock ?? DateTime.now;
 
   static const int formatVersion = 1;
@@ -42,8 +45,18 @@ class FullExportService {
   final Map<String, GeneratedDatabase> databases;
   final String appVersion;
   final int pageSize;
-  final Future<Box<dynamic>?> Function(String name) _boxOpener;
+
+  /// Kullanıcı dilinde README metni; verilmezse sabit EN+TR [readme].
+  final String? readmeText;
+  final Future<Box<dynamic>?> Function(String name)? _injectedOpener;
   final DateTime Function() _clock;
+
+  /// Kutu başına koruma (a): aynı kutuyu dökmek isteyen iki dışa aktarım
+  /// sıraya girer (ikinci açış/erken kapanış yok). Süreç geneli.
+  static final Map<String, Future<void>> _boxLocks = {};
+
+  /// Varsayılan açıcının GERÇEKTEN kendisinin açtığı kutular (bu örnek).
+  final Set<String> _openedByUs = {};
 
   /// Dökümü alınan kullanıcı Hive kutuları (sözleşme: `BoxClass.user` eksi
   /// [excludedBoxes]).
@@ -114,10 +127,30 @@ class FullExportService {
     'vectors': 'derived: embedding vectors, regenerated from the notes',
   };
 
-  static Future<Box<dynamic>?> _defaultBoxOpener(String name) async {
+  /// Zaten açıksa açık olanı döner (ikinci kez AÇMAZ). `boxExists` beklerken
+  /// başka akış kutuyu açmış olabilir: açmadan hemen önce yeniden bakılır;
+  /// kapatma sorumluluğu yalnız gerçekten kendi açtığımız kutuda ([_openedByUs]).
+  Future<Box<dynamic>?> _defaultBoxOpener(String name) async {
     if (Hive.isBoxOpen(name)) return Hive.box<dynamic>(name);
     if (!await Hive.boxExists(name)) return null;
-    return EncryptedBoxOpener.open<dynamic>(name);
+    if (Hive.isBoxOpen(name)) return Hive.box<dynamic>(name);
+    final box = await EncryptedBoxOpener.open<dynamic>(name);
+    _openedByUs.add(name);
+    return box;
+  }
+
+  Future<T> _withBoxLock<T>(String name, Future<T> Function() body) async {
+    final previous = _boxLocks[name] ?? Future<void>.value();
+    final done = Completer<void>();
+    final tail = previous.then((_) => done.future);
+    _boxLocks[name] = tail;
+    await previous;
+    try {
+      return await body();
+    } finally {
+      done.complete();
+      if (identical(_boxLocks[name], tail)) _boxLocks.remove(name);
+    }
   }
 
   /// SQL adı → döküm; manifest ve test için tablo adları.
@@ -207,7 +240,8 @@ class FullExportService {
       ],
     };
     add('manifest.json', const JsonEncoder.withIndent('  ').convert(manifest));
-    add('README.txt', errors.isEmpty ? readme : '$incompleteNote$readme');
+    final body = readmeText ?? readme;
+    add('README.txt', errors.isEmpty ? body : '$incompleteNote$body');
 
     return Uint8List.fromList(ZipEncoder().encode(archive));
   }
@@ -248,11 +282,20 @@ class FullExportService {
   Future<
     ({String json, int rows, bool present, int unserializable, int redacted})
   >
-  _dumpBox(String name) async {
+  _dumpBox(String name) => _withBoxLock(name, () => _dumpBoxLocked(name));
+
+  Future<
+    ({String json, int rows, bool present, int unserializable, int redacted})
+  >
+  _dumpBoxLocked(String name) async {
     // Yalnız KENDİ açtığımız kutuyu kapatırız: kapalı kalmalı ki repolar
     // aynı kutuyu `open<Map>` ile açabilsin (Box<dynamic> ≠ Box<Map> çakışması).
+    // Zaten açıksa açık olanı okur, kapatmayız (a).
     final wasOpen = Hive.isBoxOpen(name);
-    final box = await _boxOpener(name);
+    final injected = _injectedOpener;
+    _openedByUs.remove(name);
+    final box = await (injected ?? _defaultBoxOpener)(name);
+    final owned = injected == null ? _openedByUs.remove(name) : !wasOpen;
     if (box == null) {
       return (
         json: '[]',
@@ -262,6 +305,7 @@ class FullExportService {
         redacted: 0,
       );
     }
+    final ({String json, int rows, int unserializable, int redacted}) result;
     try {
       final codec = ExportValueCodec();
       final items = <Object?>[];
@@ -275,15 +319,33 @@ class FullExportService {
           'value': codec.encode(box.get(key)),
         });
       }
-      return (
+      result = (
         json: jsonEncode(items),
         rows: items.length,
-        present: true,
         unserializable: codec.unserializable,
         redacted: codec.redacted,
       );
-    } finally {
-      if (!wasOpen) await box.close();
+    } catch (error, stack) {
+      // (b) Kapanış hatası asıl hatayı ezmez: asıl hata yeniden fırlatılır.
+      if (owned) await _closeQuietly(box, name);
+      Error.throwWithStackTrace(error, stack);
+    }
+    if (owned) await _closeQuietly(box, name);
+    return (
+      json: result.json,
+      rows: result.rows,
+      present: true,
+      unserializable: result.unserializable,
+      redacted: result.redacted,
+    );
+  }
+
+  /// `close()` hatası günlüğe (yalnız tür adı) düşer; fırlatılmaz.
+  Future<void> _closeQuietly(Box<dynamic> box, String name) async {
+    try {
+      await box.close();
+    } catch (e) {
+      debugPrint('FullExportService: "$name" kapatılamadı (${e.runtimeType})');
     }
   }
 

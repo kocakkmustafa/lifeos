@@ -6390,5 +6390,12 @@
   "xferLegacyConfirmBody": "它们将从这部手机上删除，且无法恢复。",
   "xferLegacyDeleted": "旧的备份文件已删除。",
   "xferBackupNotice": "不再创建新的纯文本备份。如需备份或迁移您的数据，请使用设置中的“{feature}”。",
-  "backupFileUnusable": "无法使用此备份文件。请检查文件后重试。"
+  "backupFileUnusable": "无法使用此备份文件。请检查文件后重试。",
+  "fullExportRowTitle": "下载我的全部数据（可读）",
+  "fullExportIntro": "获取一个 ZIP 文件，其中以简单、可读的文件保存您的全部数据。它用于阅读您的数据并带到其他地方；无法恢复到应用中。",
+  "fullExportWarning": "此文件未加密，其中包含您的健康和财务数据。请注意保存位置以及发送给谁。",
+  "fullExportButton": "创建并分享文件",
+  "fullExportWorking": "正在准备您的文件…",
+  "fullExportError": "无法创建文件。未做任何更改。请重试。",
+  "fullExportReadme": "LifeOS - 您全部数据的可读导出\n=============================\n此 ZIP 是您数据的普通、未加密副本，方便您阅读并带到其他地方。其中包含健康和财务信息，请妥善保管。\n- manifest.json 列出每个文件、其行数，以及哪些内容被排除及原因。\n- db/<表>.json：每个数据库表对应一个 JSON 数组。\n- boxes/<盒>.json：每个应用存储盒对应一个由键和值组成的 JSON 数组。\n- 机密、密钥、缓存和系统记录不包含在内（见 manifest）。\n- 此文件无法恢复到应用中。如需恢复，请使用加密的迁移文件。\n"
 }

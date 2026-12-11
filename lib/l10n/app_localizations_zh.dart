@@ -14020,6 +14020,29 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get backupFileUnusable => '无法使用此备份文件。请检查文件后重试。';
+
+  @override
+  String get fullExportRowTitle => '下载我的全部数据（可读）';
+
+  @override
+  String get fullExportIntro =>
+      '获取一个 ZIP 文件，其中以简单、可读的文件保存您的全部数据。它用于阅读您的数据并带到其他地方；无法恢复到应用中。';
+
+  @override
+  String get fullExportWarning => '此文件未加密，其中包含您的健康和财务数据。请注意保存位置以及发送给谁。';
+
+  @override
+  String get fullExportButton => '创建并分享文件';
+
+  @override
+  String get fullExportWorking => '正在准备您的文件…';
+
+  @override
+  String get fullExportError => '无法创建文件。未做任何更改。请重试。';
+
+  @override
+  String get fullExportReadme =>
+      'LifeOS - 您全部数据的可读导出\n=============================\n此 ZIP 是您数据的普通、未加密副本，方便您阅读并带到其他地方。其中包含健康和财务信息，请妥善保管。\n- manifest.json 列出每个文件、其行数，以及哪些内容被排除及原因。\n- db/<表>.json：每个数据库表对应一个 JSON 数组。\n- boxes/<盒>.json：每个应用存储盒对应一个由键和值组成的 JSON 数组。\n- 机密、密钥、缓存和系统记录不包含在内（见 manifest）。\n- 此文件无法恢复到应用中。如需恢复，请使用加密的迁移文件。\n';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hans`).
@@ -28038,4 +28061,27 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get backupFileUnusable => '无法使用此备份文件。请检查文件后重试。';
+
+  @override
+  String get fullExportRowTitle => '下载我的全部数据（可读）';
+
+  @override
+  String get fullExportIntro =>
+      '获取一个 ZIP 文件，其中以简单、可读的文件保存您的全部数据。它用于阅读您的数据并带到其他地方；无法恢复到应用中。';
+
+  @override
+  String get fullExportWarning => '此文件未加密，其中包含您的健康和财务数据。请注意保存位置以及发送给谁。';
+
+  @override
+  String get fullExportButton => '创建并分享文件';
+
+  @override
+  String get fullExportWorking => '正在准备您的文件…';
+
+  @override
+  String get fullExportError => '无法创建文件。未做任何更改。请重试。';
+
+  @override
+  String get fullExportReadme =>
+      'LifeOS - 您全部数据的可读导出\n=============================\n此 ZIP 是您数据的普通、未加密副本，方便您阅读并带到其他地方。其中包含健康和财务信息，请妥善保管。\n- manifest.json 列出每个文件、其行数，以及哪些内容被排除及原因。\n- db/<表>.json：每个数据库表对应一个 JSON 数组。\n- boxes/<盒>.json：每个应用存储盒对应一个由键和值组成的 JSON 数组。\n- 机密、密钥、缓存和系统记录不包含在内（见 manifest）。\n- 此文件无法恢复到应用中。如需恢复，请使用加密的迁移文件。\n';
 }

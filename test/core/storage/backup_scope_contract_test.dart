@@ -309,7 +309,7 @@ const Map<String, ({int count, String reason})> _dynamicBoxExceptions = {
     reason: 'hazırlık kutusu adı (`<ad>__enc`); asıl ad sınıflı',
   ),
   'lib/core/export/full_export_service.dart::name': (
-    count: 2,
+    count: 3,
     reason:
         'YENİ-59 okunabilir dışa aktarım: ad FullExportService.userBoxes '
         'listesinden gelir (tümü _boxes\'ta, testte eşleşir)',
