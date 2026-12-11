@@ -282,6 +282,98 @@ void main() {
       },
     );
 
+    bool wroteNullSummary() => dataWrites().any(
+      (c) => c.arguments['id'] == 'summary' && c.arguments['data'] == null,
+    );
+    bool wroteSummaryValue() => dataWrites().any(
+      (c) => c.arguments['id'] == 'summary' && c.arguments['data'] != null,
+    );
+
+    test(
+      '(a) A→B değişiminde clear çağrılır ve B için güncelleme tetiklenir',
+      () async {
+        final sync = WidgetAccountSync(
+          HomeWidgetService(repo),
+          initialUserId: 'A',
+        );
+        await sync.onUserChanged('B');
+        expect(wroteNullSummary(), isTrue);
+        expect(wroteSummaryValue(), isTrue);
+        // temizlik güncellemeden ÖNCE
+        final firstSummary = dataWrites().firstWhere(
+          (c) => c.arguments['id'] == 'summary',
+        );
+        expect(firstSummary.arguments['data'], isNull);
+      },
+    );
+
+    test('(b) A→null çıkışta clear çağrılır, güncelleme yazılmaz', () async {
+      final sync = WidgetAccountSync(
+        HomeWidgetService(repo),
+        initialUserId: 'A',
+      );
+      await sync.onUserChanged(null);
+      expect(wroteNullSummary(), isTrue);
+      expect(wroteSummaryValue(), isFalse);
+    });
+
+    test(
+      '(c) aynı kimlik tekrarında (token yenileme) hiçbir şey yapılmaz',
+      () async {
+        final sync = WidgetAccountSync(
+          HomeWidgetService(repo),
+          initialUserId: 'A',
+        );
+        await sync.onUserChanged('A');
+        expect(recorded, isEmpty);
+      },
+    );
+
+    test('(d) summary yazıldıktan sonra sahip değişirse clear widget\'ı '
+        'tamamen temizler (yarım veri kalmaz)', () async {
+      ScopeService.setCurrentUserId('A');
+      await repo.createCustom(
+        name: 'Meditasyon',
+        moduleType: 'life',
+        frequency: 'Her gün',
+      );
+      final gate = Completer<void>();
+      final reached = Completer<void>();
+      var blocked = false;
+      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+          .setMockMethodCallHandler(channel, (call) async {
+            recorded.add(call);
+            if (call.method == 'saveWidgetData' &&
+                call.arguments['id'] == 'summary' &&
+                call.arguments['data'] != null &&
+                !blocked) {
+              blocked = true;
+              reached.complete();
+              await gate.future;
+            }
+            return true;
+          });
+      final service = HomeWidgetService(repo);
+      final pending = service.updateToday();
+      await reached.future; // summary yazımı uçuşta
+      ScopeService.setCurrentUserId('B');
+      await WidgetAccountSync(service, initialUserId: 'A').onUserChanged(null);
+      gate.complete();
+      await pending;
+
+      // date'e hiç değer yazılmadı; son summary yazımı temizliğin null'ı.
+      expect(
+        dataWrites().where(
+          (c) => c.arguments['id'] == 'date' && c.arguments['data'] != null,
+        ),
+        isEmpty,
+      );
+      final summaries = dataWrites()
+          .where((c) => c.arguments['id'] == 'summary')
+          .toList();
+      expect(summaries.last.arguments['data'], isNull);
+    });
+
     test('REGRESYON: yarış yokken güncelleme yazar', () async {
       ScopeService.setCurrentUserId('A');
       await repo.createCustom(

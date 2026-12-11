@@ -134,6 +134,27 @@ class HomeWidgetService {
   }
 }
 
+/// YENİ-32: kimlik değişimini widget'a bağlar. Kullanıcı kimliği DEĞİŞİRSE
+/// (A→B, A→null çıkış, null→A) önce [HomeWidgetService.clear] (nesli artırır,
+/// önceki hesabın özetini siler), sonra yeni hesap için güncelleme tetikler.
+/// Çıkışta (null) yalnız temizlenir: oturumsuz kapsamda gösterilecek hesap
+/// verisi yok, widget boş kalır. Aynı kimlik tekrar bildirilirse (token
+/// yenileme) hiçbir şey yapılmaz.
+class WidgetAccountSync {
+  WidgetAccountSync(this._service, {String? initialUserId})
+    : _lastUserId = initialUserId;
+
+  final HomeWidgetService _service;
+  String? _lastUserId;
+
+  Future<void> onUserChanged(String? userId) async {
+    if (userId == _lastUserId) return;
+    _lastUserId = userId;
+    await _service.clear();
+    if (userId != null) await _service.updateToday();
+  }
+}
+
 final homeWidgetServiceProvider = Provider<HomeWidgetService>((ref) {
   final repo = ref.watch(routineRepositoryProvider);
   return HomeWidgetService(repo);
