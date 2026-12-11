@@ -243,12 +243,22 @@ export function createAppleHandler(deps: AppleDependencies) {
 
     // LIFE-170: an unknown/unsupported type must not move subscription state.
     const status = mapAppleStatus(payload.notificationType, payload.subtype);
+    // A signed renewal info from another environment or another transaction
+    // (or, if it names one, another bundle) can never supply the owner token.
+    const renewalTokenTrusted = !renewalInfo || (
+      renewalInfo.environment === data.environment &&
+      renewalInfo.originalTransactionId ===
+        transactionInfo.originalTransactionId &&
+      ((renewalInfo as { bundleId?: string }).bundleId === undefined ||
+        (renewalInfo as { bundleId?: string }).bundleId === deps.bundleId)
+    );
     const row = buildSubscriptionRow(
       payload,
       data.environment,
       transactionInfo,
       renewalInfo,
       status ?? "active",
+      renewalTokenTrusted,
     );
 
     const seen = await deps.recordEvent(payload.notificationUUID, {
@@ -340,6 +350,20 @@ export function createAppleHandler(deps: AppleDependencies) {
       };
     }
 
+    if (result.kind === "owner_conflict" && RESTRICTIVE.includes(row.status)) {
+      // A concurrent bind (A) beat our unowned read. A refund/revoke/expiry
+      // must still land on the (now known) owner: retry WITHOUT an owner
+      // claim, so the conditional write matches whoever owns the row.
+      try {
+        result = await deps.writeSubscription({ ...row, user_id: null });
+      } catch (err) {
+        result = {
+          kind: "error",
+          message: err instanceof Error ? err.message : String(err),
+        };
+      }
+    }
+
     if (result.kind === "owner_conflict") {
       // Lost a race to a different first owner between the read and the write.
       await deps.settleEvent(payload.notificationUUID, "owner_conflict");
@@ -393,11 +417,12 @@ export function buildSubscriptionRow(
   transactionInfo: AppleJWSTransactionDecodedPayload,
   renewalInfo: AppleJWSRenewalInfoDecodedPayload | null,
   status: SubscriptionStatus,
+  renewalTokenTrusted = true,
 ): SubscriptionRow {
   const productId = transactionInfo.productId;
   // Only a UUID can be an owner (it is interpolated into a filter in index.ts).
   const token = transactionInfo.appAccountToken ??
-    renewalInfo?.appAccountToken ?? null;
+    (renewalTokenTrusted ? renewalInfo?.appAccountToken : undefined) ?? null;
   const userId = typeof token === "string" && UUID_RE.test(token)
     ? token.toLowerCase()
     : null;
