@@ -132,16 +132,18 @@ Rules the code and tests hold:
 - `health`, `finance`, `relationships` are extra, explicit grants: a record with
   only `normal` refuses a request that says `sensitivity: "health"`. The same
   class names are the record `sensitivity` of LIFE-108; the gateway reads no other
-  source of scope. The server never infers the class from the text. What it does
-  derive itself is a **floor per task type** (LIFE-194, below): the request needs
-  `normal`, every class of its task's floor, and the declared class. The client's
-  `sensitivity` can only **raise** that set; declaring `normal` (or nothing) on an
-  extraction task does not lower it. For a task with no floor (`ask`,
-  `ask`) `sensitivity` is still only the client's declaration: the
-  server enforces that the declared class is covered by the user's grant, not that
-  the declaration is true. A client that sends health/finance text in an `ask`
-  unlabeled passes under `normal`; the client contract (LIFE-155/108) must label by
-  the record's class.
+  source of scope. The server derives two things itself: a **floor per task type**
+  (LIFE-194, below) and a conservative **reading of the text** (YENI-12,
+  `ai-gateway/data_class.ts`: Turkish and English health/finance terms in the
+  message and the history turns). The request needs `normal`, every class of its
+  task's floor, every class found in the text, and the declared class. The
+  client's `sensitivity` and the text reading can only **raise** that set;
+  declaring `normal` (or nothing) does not lower it. A health/finance `ask` sent
+  unlabeled is now refused (`403 consent_required`) unless the record covers the
+  class found; mixed health+finance text needs both. `relationships` and other
+  languages are not read from the text: there the declaration and the floor still
+  decide, and the client contract (LIFE-155/108) must label by the record's
+  class. The term list is a heuristic; a false positive refuses (safe direction).
 - Withdrawal stops the next request, not one already in flight: consent is read
   before `reserve`, and a provider call may run up to 20 s afterwards.
 - A client must send `PUT` and `DELETE` one after the other (await the first); the
