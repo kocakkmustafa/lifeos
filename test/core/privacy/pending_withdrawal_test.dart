@@ -784,6 +784,33 @@ void main() {
       expect(await flagPersisted(), isFalse);
     });
 
+    test('geri çekme ZATEN diskte, bayrak kalmış: persistBootClosure bayrağı '
+        'temizler, bildirim çıkmaz', () async {
+      tick = 0;
+      await failedWithdrawal(ConsentPurpose.crashReport);
+      restoreDisk();
+      // Geri çekme (tüm izinler) diske işlendi ama bayrak silinememiş.
+      var closed = store.read();
+      for (final p in ConsentPurpose.values) {
+        closed = closed.withWithdrawal(
+          p,
+          at: t0,
+          source: PendingWithdrawalFlag.recoverySource,
+        );
+      }
+      await HiveService.writeSecureSetting(
+        SecureSettingsConsentStore.recordsKey,
+        ConsentCodec.encode(closed),
+      );
+      final real = await SharedPreferences.getInstance();
+      expect(real.containsKey(PendingWithdrawalFlag.key), isTrue);
+      await boot();
+      store.read(); // karar + bildirim üretimi
+      expect(await SecureSettingsConsentStore.persistBootClosure(), isTrue);
+      expect(await flagPersisted(), isFalse);
+      expect(PendingWithdrawalFlag.notice, PendingWithdrawalNotice.none);
+    });
+
     test(
       'raise() yazamazsa eski "uygulandı" bayrağı silinmeye çalışılır; '
       'silinemese de bu süreçte yeni geri çekme KAPATIR (done a takılmaz)',
