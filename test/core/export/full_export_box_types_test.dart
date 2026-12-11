@@ -59,7 +59,9 @@ void main() {
 
   test('(b) istisna tipli kutular: DailySummary, dynamic, String', () async {
     final zip = _unzip(await service().buildZip());
-    expect(zip['boxes/finance_prefs.json'], contains('TRY'));
+    // Finans kutusu sahip süzgecinden geçer: süzgeç yok → boş; kutu tipi
+    // (dynamic) yine de doğru açılır (aşağıdaki Hive.box<dynamic> denetimi).
+    expect(zip['boxes/finance_prefs.json'], '[]');
     expect(zip['boxes/lifeos_events.json'], contains('olay-metni'));
     final manifest = jsonDecode(zip['manifest.json']!) as Map;
     expect(manifest['errors'], isEmpty);

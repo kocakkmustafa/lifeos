@@ -6,6 +6,8 @@ import 'package:hive_ce/hive.dart';
 import 'package:meta/meta.dart';
 
 import 'package:lifeos/core/export/export_value_codec.dart';
+import 'package:lifeos/core/database/finance_rollback_point.dart';
+import 'package:lifeos/core/export/export_finance_scope.dart';
 import 'package:lifeos/core/security/encrypted_box_opener.dart';
 import 'package:lifeos/core/storage/hive_service.dart';
 
@@ -35,8 +37,10 @@ class FullExportService {
     this.readmeText,
     Future<Box<dynamic>?> Function(String name)? boxOpener,
     DateTime Function()? clock,
+    ExportFinanceOwnerScope Function()? financeScope,
   }) : _injectedOpener = boxOpener,
-       _clock = clock ?? DateTime.now;
+       _clock = clock ?? DateTime.now,
+       _financeScope = financeScope ?? (() => const NoFinanceOwnerScope());
 
   static const int formatVersion = 1;
 
@@ -50,6 +54,9 @@ class FullExportService {
   final String? readmeText;
   final Future<Box<dynamic>?> Function(String name)? _injectedOpener;
   final DateTime Function() _clock;
+
+  /// Finans sahibi süzgeci; verilmezse sahip yok sayılır (finans boş çıkar).
+  final ExportFinanceOwnerScope Function() _financeScope;
 
   /// Kutu başına koruma (a): aynı kutuyu dökmek isteyen iki dışa aktarım
   /// sıraya girer (ikinci açış yok). Süreç geneli.
@@ -200,13 +207,30 @@ class FullExportService {
     }
 
     final errors = <Map<String, Object?>>[];
+    // Finans kayıtları yalnız o anki finans sahibinindir (KVKK/GDPR). Sahip
+    // yoksa finans türleri boş çıkar; sahip değişirse dışa aktarım iptal olur.
+    final scope = _financeScope();
+    final ownerRef = scope.ownerRef;
+
+    Map<String, Object?> ownerNote(int excluded) => {
+      'owner_filtered': true,
+      'owner_excluded_rows': excluded,
+      if (ownerRef == null) 'owner_reason': 'no_active_finance_owner',
+    };
 
     for (final e in databases.entries) {
       for (final t in e.value.allTables) {
         final name = t.actualTableName;
         if (excludedTables.containsKey(name)) continue;
+        final scoped =
+            e.key == 'app_database' && financeRollbackTables.contains(name);
         try {
-          final dump = await dumpTable(e.value, name);
+          final dump = await dumpTable(
+            e.value,
+            name,
+            ownerScoped: scoped,
+            ownerRef: ownerRef,
+          );
           add('db/$name.json', dump.json);
           files.add({
             'path': 'db/$name.json',
@@ -215,6 +239,7 @@ class FullExportService {
             'rows': dump.rows,
             'unserializable_values': dump.unserializable,
             'redacted_keys': dump.redacted,
+            if (scoped) ...ownerNote(dump.excluded),
           });
         } catch (err) {
           // Tablo ZIP'e girmez; yalnız hata TİPİ kaydedilir (mesaj/veri yok).
@@ -229,7 +254,8 @@ class FullExportService {
 
     for (final name in userBoxes) {
       try {
-        final dump = await _dumpBox(name);
+        final scoped = _financeBoxes.contains(name);
+        final dump = await _dumpBox(name, scoped ? scope : null);
         add('boxes/$name.json', dump.json);
         files.add({
           'path': 'boxes/$name.json',
@@ -239,6 +265,7 @@ class FullExportService {
           'present_on_device': dump.present,
           'unserializable_values': dump.unserializable,
           'redacted_keys': dump.redacted,
+          if (scoped) ...ownerNote(dump.excluded),
         });
       } catch (err) {
         // Örn. defterde kayıtlı ama şifre yok (StateError): kutu atlanır.
@@ -267,6 +294,7 @@ class FullExportService {
           {'name': e.key, 'type': 'hive_box', 'reason': e.value},
       ],
     };
+    scope.check();
     add('manifest.json', const JsonEncoder.withIndent('  ').convert(manifest));
     final body = readmeText ?? readme;
     add('README.txt', errors.isEmpty ? body : '$incompleteNote$body');
@@ -276,19 +304,43 @@ class FullExportService {
 
   /// Tek Drift tablosunu sayfalı döker; sır adlı sütunlar süzülür
   /// (Hive ile aynı [ExportValueCodec] süzgeci). Test için açıktır.
+  ///
+  /// [ownerScoped] (finans tabloları): yalnız `owner_ref = [ownerRef]` satırları
+  /// okunur; sahip yoksa ya da başka sahibin/sahipsiz arşivin satırıysa dışarıda
+  /// kalır ve yalnız SAYISI (`excluded`) döner.
   @visibleForTesting
-  Future<({String json, int rows, int unserializable, int redacted})> dumpTable(
+  Future<
+    ({String json, int rows, int unserializable, int redacted, int excluded})
+  >
+  dumpTable(
     GeneratedDatabase db,
-    String table,
-  ) async {
+    String table, {
+    bool ownerScoped = false,
+    String? ownerRef,
+  }) async {
     final codec = ExportValueCodec();
     final buf = StringBuffer('[');
     var rows = 0;
-    while (true) {
+    var excluded = 0;
+    if (ownerScoped) {
+      final total = await db
+          .customSelect('SELECT COUNT(*) AS n FROM "$table"')
+          .getSingle();
+      excluded = total.read<int>('n');
+    }
+    final noOwner = ownerScoped && (ownerRef == null || ownerRef.isEmpty);
+    while (!noOwner) {
       final page = await db
           .customSelect(
-            'SELECT * FROM "$table" ORDER BY rowid LIMIT ? OFFSET ?',
-            variables: [Variable.withInt(pageSize), Variable.withInt(rows)],
+            ownerScoped
+                ? 'SELECT * FROM "$table" WHERE owner_ref = ? '
+                      'ORDER BY rowid LIMIT ? OFFSET ?'
+                : 'SELECT * FROM "$table" ORDER BY rowid LIMIT ? OFFSET ?',
+            variables: [
+              if (ownerScoped) Variable.withString(ownerRef!),
+              Variable.withInt(pageSize),
+              Variable.withInt(rows),
+            ],
           )
           .get();
       for (final r in page) {
@@ -304,18 +356,58 @@ class FullExportService {
       rows: rows,
       unserializable: codec.unserializable,
       redacted: codec.redacted,
+      excluded: excluded - rows,
     );
   }
 
-  Future<
-    ({String json, int rows, bool present, int unserializable, int redacted})
-  >
-  _dumpBox(String name) => _withBoxLock(name, () => _dumpBoxLocked(name));
+  /// Finans Hive kutuları: satır kutularında sahip zarfı, anahtarlı kutularda
+  /// sahip önekli anahtar aranır (finance_owner_purge ile aynı kurallar).
+  static const _financeBoxes = {
+    'finance_daily_entries',
+    'finance_portfolio_assets',
+    'finance_rules',
+    'finance_bridge_journal',
+    'finance_portfolio_snapshots',
+    'finance_prefs',
+  };
+  static const _financeKeyedBoxes = {
+    'finance_portfolio_snapshots',
+    'finance_prefs',
+  };
+
+  static bool _ownedBy(
+    ExportFinanceOwnerScope scope,
+    String box,
+    Object? key,
+    Object? value,
+  ) => _financeKeyedBoxes.contains(box)
+      ? scope.ownsKey(key)
+      : scope.ownsRow(value);
 
   Future<
-    ({String json, int rows, bool present, int unserializable, int redacted})
+    ({
+      String json,
+      int rows,
+      bool present,
+      int unserializable,
+      int redacted,
+      int excluded,
+    })
   >
-  _dumpBoxLocked(String name) async {
+  _dumpBox(String name, ExportFinanceOwnerScope? scope) =>
+      _withBoxLock(name, () => _dumpBoxLocked(name, scope));
+
+  Future<
+    ({
+      String json,
+      int rows,
+      bool present,
+      int unserializable,
+      int redacted,
+      int excluded,
+    })
+  >
+  _dumpBoxLocked(String name, ExportFinanceOwnerScope? scope) async {
     // (a) Dışa aktarım HİÇBİR kutuyu kapatmaz: sahiplik güvenle bilinemez
     // (`EncryptedBoxOpener.open` başkasının bekleyen açılışına katılabilir;
     // kapatma aralığında başka akış aynı örneği alabilir). Açtığı kutu açık
@@ -328,11 +420,17 @@ class FullExportService {
         present: false,
         unserializable: 0,
         redacted: 0,
+        excluded: 0,
       );
     }
     final codec = ExportValueCodec();
     final items = <Object?>[];
+    var excluded = 0;
     for (final key in box.keys) {
+      if (scope != null && !_ownedBy(scope, name, key, box.get(key))) {
+        excluded++;
+        continue;
+      }
       if (codec.isSensitiveKey(key)) {
         codec.redacted++;
         continue;
@@ -348,6 +446,7 @@ class FullExportService {
       present: true,
       unserializable: codec.unserializable,
       redacted: codec.redacted,
+      excluded: excluded,
     );
   }
 
