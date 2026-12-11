@@ -263,14 +263,14 @@ void main() {
         final failed = container
             .read(backupRestoreControllerProvider)
             .requireValue;
-        expect(failed.error, contains('Export not supported'));
+        expect(failed.error!.detail, contains('Export not supported'));
         expect(failed.lastExportPath, successful.lastExportPath);
         expect(failed.lastExportAtEpochMs, successful.lastExportAtEpochMs);
         expect(
           snackbar(l10n.backupExportedTo(successful.lastExportPath!)),
           findsNothing,
         );
-        expect(snackbar(failed.error!), findsOneWidget);
+        expect(find.byType(SnackBar), findsOneWidget);
         expect(
           HiveService.readScopedMeta()['lastBackupPath'],
           successful.lastExportPath,
@@ -290,12 +290,12 @@ void main() {
         final failed = container
             .read(backupRestoreControllerProvider)
             .requireValue;
-        expect(failed.error, contains('Export not supported'));
+        expect(failed.error!.detail, contains('Export not supported'));
         expect(failed.lastExportPath, isNull);
         expect(failed.lastExportAtEpochMs, isNull);
         expect(HiveService.readScopedMeta()['lastBackupPath'], isNull);
         expect(HiveService.readScopedMeta()['lastBackupAtEpochMs'], isNull);
-        expect(snackbar(failed.error!), findsOneWidget);
+        expect(find.byType(SnackBar), findsOneWidget);
         expect(tester.takeException(), isNull);
       },
     );
@@ -328,14 +328,14 @@ void main() {
           final failed = container
               .read(backupRestoreControllerProvider)
               .requireValue;
-          expect(failed.error, contains('fixture-path-failed'));
+          expect(failed.error!.detail, contains('fixture-path-failed'));
           expect(failed.lastExportPath, successful.lastExportPath);
           expect(failed.lastExportAtEpochMs, successful.lastExportAtEpochMs);
           expect(
             snackbar(l10n.backupExportedTo(successful.lastExportPath!)),
             findsNothing,
           );
-          expect(snackbar(failed.error!), findsOneWidget);
+          expect(find.byType(SnackBar), findsOneWidget);
           expect(paths.documentCalls, 2);
           expect(
             await tester.runAsync(

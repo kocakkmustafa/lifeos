@@ -3,6 +3,8 @@ import 'dart:io';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'package:lifeos/core/error/app_failure.dart';
+import 'package:lifeos/core/error/app_failure_from.dart';
 import 'package:lifeos/core/migrations/migration_runner.dart';
 import 'package:lifeos/core/storage/backup_models.dart';
 import 'package:lifeos/core/storage/backup_lifecycle.dart';
@@ -16,7 +18,10 @@ class BackupRestoreState {
   final String? importJson;
   final String? lastExportPath;
   final int? lastExportAtEpochMs;
-  final String? error;
+
+  /// LIFE-177d: failure model, not text. The raw cause lives in `cause` and is
+  /// only shown behind the "Details" action.
+  final AppFailure? error;
 
   const BackupRestoreState({
     required this.isBusy,
@@ -37,7 +42,7 @@ class BackupRestoreState {
     String? importJson,
     String? lastExportPath,
     int? lastExportAtEpochMs,
-    String? error,
+    AppFailure? error,
   }) {
     return BackupRestoreState(
       isBusy: isBusy ?? this.isBusy,
@@ -157,7 +162,7 @@ class BackupRestoreController extends AsyncNotifier<BackupRestoreState> {
     } catch (error) {
       if (!operation.isCurrent) return;
       state = AsyncValue.data(
-        current.copyWith(isBusy: false, error: error.toString()),
+        current.copyWith(isBusy: false, error: appFailureFrom(error)),
       );
       await HiveService.appendLog({
         'level': 'error',
@@ -223,7 +228,10 @@ class BackupRestoreController extends AsyncNotifier<BackupRestoreState> {
   ) async {
     if (current.importJson == null) {
       state = AsyncValue.data(
-        current.copyWith(isBusy: false, error: 'No backup loaded'),
+        current.copyWith(
+          isBusy: false,
+          error: const ValidationFailure(cause: 'No backup loaded'),
+        ),
       );
       await HiveService.appendLog({
         'level': 'warn',

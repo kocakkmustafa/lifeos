@@ -2,6 +2,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'package:lifeos/core/error/app_failure.dart';
 import 'package:lifeos/core/error/app_failure_from.dart';
 import 'package:lifeos/core/storage/backup_models.dart';
 import 'package:lifeos/shared/widgets/failure_detail.dart';
@@ -140,7 +141,7 @@ class _BackupRestoreScreenState extends ConsumerState<BackupRestoreScreen> {
                         }
                         if (updated?.error != null) {
                           ScaffoldMessenger.of(context).showSnackBar(
-                            SnackBar(content: Text(updated!.error!)),
+                            failureSnackBar(context, updated!.error!),
                           );
                         }
                       },
@@ -210,7 +211,7 @@ class _BackupRestoreScreenState extends ConsumerState<BackupRestoreScreen> {
                             .maybeWhen(data: (v) => v, orElse: () => null);
                         if (updated?.error != null) {
                           ScaffoldMessenger.of(context).showSnackBar(
-                            SnackBar(content: Text(updated!.error!)),
+                            failureSnackBar(context, updated!.error!),
                           );
                         }
                       },
@@ -295,7 +296,7 @@ class _BackupRestoreScreenState extends ConsumerState<BackupRestoreScreen> {
     );
   }
 
-  Widget _errorBanner(String message) {
+  Widget _errorBanner(AppFailure failure) {
     final p = LifePalette.of(context);
     return Container(
       padding: const EdgeInsets.all(12),
@@ -309,7 +310,12 @@ class _BackupRestoreScreenState extends ConsumerState<BackupRestoreScreen> {
         children: [
           Icon(Icons.warning_amber_rounded, color: p.danger),
           const SizedBox(width: 8),
-          Expanded(child: Text(message, style: LifeType.body(context))),
+          Expanded(
+            child: FailureDetailBlock(
+              failure: failure,
+              style: LifeType.body(context),
+            ),
+          ),
         ],
       ),
     );
@@ -349,7 +355,7 @@ class _BackupRestoreScreenState extends ConsumerState<BackupRestoreScreen> {
     } else {
       ScaffoldMessenger.of(
         context,
-      ).showSnackBar(SnackBar(content: Text(updated!.error!)));
+      ).showSnackBar(failureSnackBar(context, updated!.error!));
     }
   }
 

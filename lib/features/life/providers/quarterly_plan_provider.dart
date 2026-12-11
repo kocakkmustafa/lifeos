@@ -1,12 +1,15 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:uuid/uuid.dart';
+import 'package:lifeos/core/error/app_failure.dart';
+import 'package:lifeos/core/error/app_failure_from.dart';
 import 'package:lifeos/features/life/domain/models/quarterly_plan_models.dart';
 import 'package:lifeos/features/life/data/repositories/quarterly_plan_repository.dart';
 
 const _uuid = Uuid();
 
-final quarterlyPlanRepositoryProvider =
-    Provider<QuarterlyPlanRepository>((ref) => QuarterlyPlanRepository());
+final quarterlyPlanRepositoryProvider = Provider<QuarterlyPlanRepository>(
+  (ref) => QuarterlyPlanRepository(),
+);
 
 /// State for the quarterly plan feature.
 class QuarterlyPlanState {
@@ -15,7 +18,7 @@ class QuarterlyPlanState {
   final bool isLoading;
   final QuarterlyPlan? activePlan;
   final List<QuarterlyPlan> allPlans;
-  final String? error;
+  final AppFailure? error;
 
   const QuarterlyPlanState({
     this.isLoading = true,
@@ -28,7 +31,7 @@ class QuarterlyPlanState {
     bool? isLoading,
     Object? activePlan = _unchangedPlan,
     List<QuarterlyPlan>? allPlans,
-    String? error,
+    AppFailure? error,
   }) {
     return QuarterlyPlanState(
       isLoading: isLoading ?? this.isLoading,
@@ -73,9 +76,9 @@ class QuarterlyPlanNotifier extends Notifier<QuarterlyPlanState> {
         activePlan: active,
         allPlans: all,
       );
-    } catch (e) {
+    } catch (e, st) {
       if (revision != _loadRevision) return;
-      state = state.copyWith(isLoading: false, error: e.toString());
+      state = state.copyWith(isLoading: false, error: appFailureFrom(e, st));
     }
   }
 
@@ -141,14 +144,20 @@ class QuarterlyPlanNotifier extends Notifier<QuarterlyPlanState> {
 
   /// Update progress value for a goal.
   Future<void> updateGoalProgress(
-      String planId, String goalId, double value) async {
+    String planId,
+    String goalId,
+    double value,
+  ) async {
     await _repo.updateGoalProgress(planId, goalId, value);
     await _loadData();
   }
 
   /// Toggle milestone completion.
   Future<void> toggleMilestone(
-      String planId, String goalId, int weekNumber) async {
+    String planId,
+    String goalId,
+    int weekNumber,
+  ) async {
     await _repo.toggleMilestone(planId, goalId, weekNumber);
     await _loadData();
   }
@@ -169,5 +178,5 @@ class QuarterlyPlanNotifier extends Notifier<QuarterlyPlanState> {
 
 final quarterlyPlanProvider =
     NotifierProvider<QuarterlyPlanNotifier, QuarterlyPlanState>(() {
-  return QuarterlyPlanNotifier();
-});
+      return QuarterlyPlanNotifier();
+    });
