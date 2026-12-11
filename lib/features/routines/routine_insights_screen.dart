@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'package:lifeos/core/error/app_failure_from.dart';
 import 'package:lifeos/core/services/routine_repository.dart';
 import 'package:lifeos/features/health/integrations/routine_health_sync.dart';
 import 'package:lifeos/features/routines/domain/routine_frequency_label.dart';
@@ -10,6 +11,7 @@ import 'package:lifeos/shared/design/life_kit.dart';
 import 'package:lifeos/shared/design/life_strings.dart';
 import 'package:lifeos/shared/design/life_strings_rutin.dart';
 import 'package:lifeos/shared/design/tokens.dart';
+import 'package:lifeos/shared/widgets/failure_detail.dart';
 
 /// Loads every active routine + its completion logs and folds them into the
 /// pure [computeRoutineAnalytics] aggregate.
@@ -63,13 +65,12 @@ class RoutineInsightsScreen extends ConsumerWidget {
       showBack: true,
       child: async.when(
         loading: () => const Center(child: CircularProgressIndicator()),
-        error: (e, _) => Center(
+        error: (e, st) => Center(
           child: Padding(
             padding: const EdgeInsets.all(32),
-            child: Text(
-              l10n.miscLoadFailed(e),
+            child: FailureDetailBlock(
+              failure: appFailureFrom(e, st),
               style: LifeType.body(context),
-              textAlign: TextAlign.center,
             ),
           ),
         ),

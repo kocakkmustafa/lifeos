@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import 'package:lifeos/core/error/app_failure_from.dart';
 import 'package:lifeos/core/services/routine_repository.dart';
 import 'package:lifeos/domain/models/cross_module/routine.dart';
 import 'package:lifeos/features/today/domain/providers/health_entry_providers.dart';
@@ -13,6 +14,7 @@ import 'package:lifeos/shared/design/life_kit.dart';
 import 'package:lifeos/shared/design/life_strings.dart';
 import 'package:lifeos/shared/design/life_strings_rutin.dart';
 import 'package:lifeos/shared/design/tokens.dart';
+import 'package:lifeos/shared/widgets/failure_detail.dart';
 
 /// Provides the user's active routines from the canonical `Routines`
 /// table. Async because Drift reads are awaited.
@@ -122,15 +124,14 @@ class _RoutinesListScreenState extends ConsumerState<RoutinesListScreen> {
       showBack: true,
       child: async.when(
         loading: () => const Center(child: CircularProgressIndicator()),
-        error: (e, _) => Center(
+        error: (e, st) => Center(
           child: Padding(
             padding: const EdgeInsets.all(32),
-            child: Text(
-              l10n.miscLoadFailed(e),
+            child: FailureDetailBlock(
+              failure: appFailureFrom(e, st),
               style: LifeType.body(
                 context,
               ).copyWith(color: LifePalette.of(context).danger),
-              textAlign: TextAlign.center,
             ),
           ),
         ),

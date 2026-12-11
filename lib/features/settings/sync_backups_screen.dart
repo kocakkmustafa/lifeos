@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
+import 'package:lifeos/core/error/app_failure_from.dart';
 import 'package:lifeos/core/sync/resync_backup_restore.dart';
+import 'package:lifeos/shared/widgets/failure_detail.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/shared/design/life_kit.dart';
 import 'package:lifeos/shared/design/tokens.dart';
@@ -10,7 +12,13 @@ import 'package:lifeos/shared/design/tokens.dart';
 /// son yedekler. Kullanıcı bir çalıştırmanın kayıtlarını geri yükleyebilir;
 /// yedek silinmez.
 class SyncBackupsScreen extends StatefulWidget {
-  const SyncBackupsScreen({super.key});
+  const SyncBackupsScreen({super.key, this.restore = _defaultRestore});
+
+  /// Test seam: the restore call (defaults to [restoreResyncBackup]).
+  final Future<ResyncRestoreResult> Function(ResyncBackupRun run) restore;
+
+  static Future<ResyncRestoreResult> _defaultRestore(ResyncBackupRun run) =>
+      restoreResyncBackup(run);
 
   @override
   State<SyncBackupsScreen> createState() => _SyncBackupsScreenState();
@@ -44,7 +52,7 @@ class _SyncBackupsScreenState extends State<SyncBackupsScreen> {
     if (ok != true || !mounted) return;
     setState(() => _busy = true);
     try {
-      final result = await restoreResyncBackup(run);
+      final result = await widget.restore(run);
       messenger.showSnackBar(
         SnackBar(
           content: Text(
@@ -52,17 +60,10 @@ class _SyncBackupsScreenState extends State<SyncBackupsScreen> {
           ),
         ),
       );
-    } catch (e) {
-      final err = e.toString();
-      messenger.showSnackBar(
-        SnackBar(
-          content: Text(
-            l10n.settingsSyncFailedSnack(
-              err.length > 80 ? '${err.substring(0, 80)}…' : err,
-            ),
-          ),
-        ),
-      );
+    } catch (e, st) {
+      if (mounted) {
+        messenger.showSnackBar(failureSnackBar(context, appFailureFrom(e, st)));
+      }
     } finally {
       if (mounted) {
         setState(() {
