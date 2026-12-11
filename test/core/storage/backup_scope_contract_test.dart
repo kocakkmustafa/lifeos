@@ -35,7 +35,7 @@ const Decision _viaTransfer = Decision(
 );
 
 /// AppDatabase (lifeos_encrypted.sqlite) tabloları. Hepsi taşıma paketinde,
-/// dosya düzeyinde; JSON yedekte ve dışa aktarımda YOK (bkz. [_eksik]).
+/// dosya düzeyinde; JSON yedekte ve dışa aktarımda YOK (bkz. [_gaps]).
 const Map<String, Decision> _mainTables = {
   'UserProfiles': _viaTransfer,
   'AppSettings': _viaTransfer,
@@ -173,7 +173,8 @@ const Map<String, BoxClass> _boxes = {
   'ai_feedback': BoxClass.user,
   'brain_hidden_insights': BoxClass.user,
   'l3_capture_events': BoxClass.user,
-  // Önbellek: yeniden üretilebilir; yedek ya da dışa aktarım gerekmez.
+  // Önbellek: yeniden üretilebilir ama TÜRETİLMİŞ KİŞİSEL VERİ tutabilir
+  // (bkz. [_cacheNote]); taşımada dosya olarak gider.
   'ai_summary_cache': BoxClass.cache,
   'health_v2_cache': BoxClass.cache,
   // Sistem/işletim kayıtları: kullanıcı verisi değil (taşıma doğrulayıcısı da
@@ -255,16 +256,87 @@ const Map<String, Decision> _persistentDirUsers = {
 /// EKSİK ve KAPSAM DARLIĞI kayıtları. Büyük düzeltmeler ayrı bilettir; bu
 /// liste bilerek bırakılan boşlukların tek kaynağıdır. Kapsam değişirse
 /// (ör. JSON yedek Drift'i de taşırsa) ilgili test düşer ve liste güncellenir.
-const Map<String, String> _eksik = {
-  'json_yedek':
-      'JSON yedek yalnız 4 izleyici kutusu + günlük taşır; Drift tablolarının '
-      'tamamı ve diğer kullanıcı kutuları JSON yedekte YOK. Tam kopya yalnız '
-      'taşıma paketinde. (EKSİK · büyük · Yönetim ayrı bilet)',
-  'disa_aktarim':
-      'Kullanıcı dışa aktarımı (CSV/JSON) yalnız izleyici girdilerini verir; '
-      'sağlık, finans, eğitim vb. Drift/Hive verisi okunabilir biçimde '
-      'dışa aktarılamaz. (EKSİK · büyük · Yönetim ayrı bilet)',
+const Map<String, Decision> _gaps = {
+  'json_yedek': Decision(
+    Scope.missing,
+    'JSON yedek yalnız 4 izleyici kutusu + günlük taşır; Drift tablolarının '
+    'tamamı ve diğer kullanıcı kutuları JSON yedekte YOK. Tam kopya yalnız '
+    'taşıma paketinde. (EKSİK · büyük · YENİ-58)',
+  ),
+  'disa_aktarim': Decision(
+    Scope.missing,
+    'Kullanıcı dışa aktarımı (CSV/JSON) yalnız izleyici girdilerini verir; '
+    'sağlık, finans, eğitim vb. Drift/Hive verisi okunabilir biçimde '
+    'dışa aktarılamaz. (EKSİK · büyük · YENİ-59)',
+  ),
 };
+
+/// Önbellek kutularının gerekçesi. "Kişisel veri taşımaz" DEĞİL: türetilmiş
+/// kişisel veri tutabilirler.
+const String _cacheNote =
+    'türetilmiş kişisel veri; taşımada dosya olarak gider; silme ve dışa '
+    'aktarım sınıflamasında kişisel sayılır';
+
+/// Hive kutu açma çağrılarında adı sabit dizge olmayan (değişken, enterpolasyon,
+/// parametre) bilinen yerler: `dosya::argüman` → gerekçe. Burada olmayan yeni
+/// bir dinamik ad testi düşürür (adın hangi kutuya çıkacağı bilinemez).
+const Map<String, String> _dynamicBoxExceptions = {
+  "lib/core/security/encrypted_box_opener.dart::'\${name}__enc'":
+      'hazırlık kutusu: asıl adın şifreli kopyası; asıl ad kendi çağrısında '
+      'sınıflı (taşıma tüm .hive dosyalarını alır)',
+  'lib/core/security/encrypted_box_opener.dart::name':
+      'genel açıcı: ad çağıran sabitlerden gelir (her sabit _boxes\'ta)',
+  'lib/core/security/encrypted_box_opener.dart::stagingName':
+      'hazırlık kutusu adı (`<ad>__enc`); asıl ad sınıflı',
+  'lib/core/storage/hive_service.dart::boxName':
+      '_backupSectionBoxes değerleri: JSON yedek bölümleri, testte eşleşir',
+  'lib/core/storage/hive_service.dart::entry.value':
+      '_backupSectionBoxes değerleri: JSON yedek bölümleri, testte eşleşir',
+  'lib/core/storage/hive_service.dart::name':
+      '_openMapBox/_openDynamicBox parametresi ve _sensitiveBoxNames '
+      'döngüsü: adlar hive_service sabitleridir (tümü _boxes\'ta)',
+  'lib/features/finance/data/finance_owner_purge.dart::name':
+      'silme yardımcısı: ad çağıran sabitlerden gelir (finans kutuları)',
+};
+
+/// Kaynak metinde Hive kutu açma çağrılarını tarar. Adı sabit dizge ya da aynı
+/// dosyadaki `const <ad> = '…'` olan çağrılar `names`e, geri kalanı
+/// (`'x_$id'`, `Hive.box(değişken)`) `dynamicArgs`e (`dosya::argüman`) girer.
+({Set<String> names, Set<String> dynamicArgs}) scanBoxCalls(
+  String file,
+  String source,
+) {
+  final text = source.replaceAll(RegExp(r'^\s*//.*$', multiLine: true), '');
+  final consts = <String, String>{
+    for (final m in RegExp(
+      r"""const\s+(?:String\s+)?(\w+)\s*=\s*'([^'$]*)'""",
+    ).allMatches(text))
+      m.group(1)!: m.group(2)!,
+  };
+  final call = RegExp(
+    r'(?:Hive\.(?:openBox|openLazyBox|box)|EncryptedBoxOpener\.open|'
+    r'openEncryptedBox)\s*(?:<[^>]*>)?\(\s*([^,)]+)',
+  );
+  final names = <String>{};
+  final dynamicArgs = <String>{};
+  for (final m in call.allMatches(text)) {
+    final arg = m.group(1)!.trim();
+    final literal = RegExp(r"""^(['"])(.*)\1$""").firstMatch(arg);
+    if (literal != null) {
+      final value = literal.group(2)!;
+      if (value.contains(r'$')) {
+        dynamicArgs.add('$file::$arg');
+      } else {
+        names.add(value);
+      }
+    } else if (consts.containsKey(arg)) {
+      names.add(consts[arg]!);
+    } else {
+      dynamicArgs.add('$file::$arg');
+    }
+  }
+  return (names: names, dynamicArgs: dynamicArgs);
+}
 
 String _read(String path) => File(path).readAsStringSync();
 
@@ -357,24 +429,102 @@ void main() {
     );
   });
 
+  final dynamicBoxArgs = <String>{};
+
   Set<String> collectBoxNames() {
     final declared = RegExp(
       r"(?:Box|BoxName|boxName|BoxNames)\s*=\s*'([^'$]+)'",
     );
-    final opened = RegExp(r"openBox(?:<[^>]*>)?\(\s*'([^'$]+)'");
     final names = <String>{};
+    dynamicBoxArgs.clear();
     for (final f in _dartFiles('lib')) {
       if (f.path.contains('lib/core/transfer/')) continue;
       final text = f.readAsStringSync();
-      for (final m in [
-        ...declared.allMatches(text),
-        ...opened.allMatches(text),
-      ]) {
+      for (final m in declared.allMatches(text)) {
         names.add(m.group(1)!);
       }
+      final scan = scanBoxCalls(f.path, text);
+      names.addAll(scan.names);
+      dynamicBoxArgs.addAll(scan.dynamicArgs);
     }
     return names;
   }
+
+  test('Hive kutu açma çağrılarında dinamik ad yalnız bilinen istisnalarda', () {
+    collectBoxNames();
+    expect(
+      dynamicBoxArgs.toList()..sort(),
+      (_dynamicBoxExceptions.keys.toList()..sort()),
+      reason:
+          'Adı sabit dizge olmayan yeni Hive çağrısı: kutu hangi türe çıkıyor '
+          'bilinemez. Sabit ad kullan ya da gerekçeyle _dynamicBoxExceptions\'a '
+          'ekle.',
+    );
+    for (final reason in _dynamicBoxExceptions.values) {
+      expect(reason.trim(), isNotEmpty);
+    }
+  });
+
+  test(
+    'dinamik ad tarayıcısı: örnek kaynakta enterpolasyon/değişken yakalanır',
+    () {
+      const fixture = r'''
+      // Hive.box(yorumdaki_degisken);
+      const sabit = 'ek_siz_ad';
+      Future<void> f(String id, String degisken) async {
+        await Hive.openBox('hesap_$id');
+        await Hive.openBox<Map>("hesap2_${id}x");
+        Hive.box<Map>(degisken);
+        await Hive.openLazyBox(degisken2);
+        await EncryptedBoxOpener.open<Map>(sabit);
+        await Hive.openBox<Map>('duz_ad');
+      }
+    ''';
+      final scan = scanBoxCalls('fixture.dart', fixture);
+      expect(scan.names, {'ek_siz_ad', 'duz_ad'});
+      expect(scan.dynamicArgs, {
+        "fixture.dart::'hesap_\$id'",
+        'fixture.dart::"hesap2_\${id}x"',
+        'fixture.dart::degisken',
+        'fixture.dart::degisken2',
+      });
+    },
+  );
+
+  test('Decision kayıtları: gerekçeler dolu, EKSİK yalnız _gaps\'te', () {
+    final all = <String, Map<String, Decision>>{
+      'tablo': _mainTables,
+      'brain': _brainTables,
+      'dbDosya': _dbFiles,
+      'dizin': _persistentDirUsers,
+    };
+    for (final group in all.entries) {
+      for (final e in group.value.entries) {
+        expect(
+          e.value.note.trim(),
+          isNotEmpty,
+          reason: '${group.key}/${e.key}: gerekçe boş',
+        );
+        expect(
+          e.value.scope,
+          isNot(Scope.missing),
+          reason: '${group.key}/${e.key}: EKSİK yalnız _gaps\'te tutulur',
+        );
+      }
+    }
+    expect(_gaps.keys.toSet(), {'json_yedek', 'disa_aktarim'});
+    for (final e in _gaps.entries) {
+      expect(e.value.scope, Scope.missing, reason: e.key);
+      expect(e.value.note.trim(), isNotEmpty);
+    }
+    // Önbellek gerekçesi "kişisel veri taşımaz" DEMEZ.
+    expect(_cacheNote, contains('türetilmiş kişisel veri'));
+    expect(_cacheNote, isNot(contains('taşımaz')));
+    expect(
+      _boxes.entries.where((e) => e.value == BoxClass.cache).map((e) => e.key),
+      {'ai_summary_cache', 'health_v2_cache'},
+    );
+  });
 
   test('Hive kutuları: kaynakta bulunan her kutu sözleşmede sınıflı', () {
     final found = collectBoxNames()..removeAll(_notBoxKeys.keys);
@@ -451,10 +601,11 @@ void main() {
           .toSet();
       final jsonMissing = user.difference(_jsonBackupBoxes);
       final exportMissing = user.difference(_exportBoxes);
-      // Boşluk gerçek ve kayıtlı: kapanınca bu test düşer, _eksik güncellenir.
+      // Boşluk gerçek ve kayıtlı: kapanınca bu test düşer, _gaps güncellenir.
       expect(jsonMissing, isNotEmpty);
       expect(exportMissing, isNotEmpty);
-      expect(_eksik.keys, containsAll(['json_yedek', 'disa_aktarim']));
+      expect(_gaps['json_yedek']!.scope, Scope.missing);
+      expect(_gaps['disa_aktarim']!.scope, Scope.missing);
       // Sınıflı kutu sayısı sabit değil, ama her sınıf dolu olmalı.
       expect(_boxes.values.toSet(), BoxClass.values.toSet());
     },
