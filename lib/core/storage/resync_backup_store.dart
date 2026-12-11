@@ -45,6 +45,11 @@ class ResyncBackupStore {
     if (!HiveService.hasDataKey) {
       throw StateError('Resync backup needs the data key; nothing written.');
     }
+    // Diskte ama kayıtsız kutu açıcıya verilmez (anahtarsız düz açış siler).
+    if (!await EncryptedBoxOpener.isCommitted(boxName) &&
+        await Hive.boxExists(boxName)) {
+      throw StateError('Resync backup box is unregistered; nothing written.');
+    }
     final box = await _open();
     // Defterde şifreli kayıtlı değilse (açıcı anahtarı alamadı) yazılmaz.
     if (!await EncryptedBoxOpener.isCommitted(boxName)) {
@@ -74,10 +79,16 @@ class ResyncBackupStore {
             (e.value as Map)[legacyMetaKey] as Map,
           ),
     };
-    // Taşınacak şey de kutu da yoksa kutu yaratılmaz; kutu diskteyse (önceki
-    // açılışta yazılmış yedek) eşzamanlı [read] için HER açılışta açılır.
-    if (legacy.isEmpty && !await Hive.boxExists(boxName)) return;
+    // Kutu yalnız (a) defterde şifreli kayıtlıysa (önceki açılışta yazılmış
+    // yedek; eşzamanlı [read] için HER açılışta açılır) ya da (b) taşınacak
+    // eski kopya varsa açılır. Diskte ama kayıtsız ve eski kopya yoksa AÇILMAZ:
+    // açıcı anahtarı geçici alamazsa kutuyu düz açar, Hive de şifreli dosyayı
+    // sessizce siler.
+    final registered = await EncryptedBoxOpener.isCommitted(boxName);
+    if (!registered && legacy.isEmpty) return;
     final box = await _open();
+    // Açıcı anahtarı alamadıysa kutuyu düz açmıştır: hiçbir şey yazılmaz.
+    if (!await EncryptedBoxOpener.isCommitted(boxName)) return;
     for (final e in legacy.entries) {
       if (box.get(e.key) is Map) continue;
       await box.put(e.key, e.value);

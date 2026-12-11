@@ -15,6 +15,8 @@ import 'package:hive_ce/hive.dart';
 
 import 'package:lifeos/core/security/encrypted_box_opener.dart';
 import 'package:lifeos/core/storage/hive_service.dart';
+import 'package:lifeos/core/storage/legacy_plain_migration.dart';
+import 'package:lifeos/core/storage/personal_boxes.dart';
 import 'package:lifeos/core/storage/resync_backup_store.dart';
 
 /// Şifreli kutular (`HiveService._sensitiveBoxNames` ya da
@@ -75,10 +77,14 @@ const Set<String> _encryptedBoxes = {
 /// Şifresiz kalan kutular ve gerekçeleri (kişisel alan taşımayanlar).
 const Map<String, String> _plainExceptions = {
   'app_meta':
-      'Sistem anahtarları (şema/göç sürümü, eşitleme imleci, bayraklar); '
-      'profil dilim 1\'de, yeniden eşitleme yedeği dilim 4\'te şifreli '
-      'kutulara taşındı (bkz. test 3a). Açılışta anahtar hazır olmadan '
-      'eşzamanlı okunur (rıza, Sentry; LIFE-224).',
+      'Ham sağlık/tıbbi/finans değeri YOK: profil dilim 1\'de, yeniden '
+      'eşitleme yedeği dilim 4\'te şifreli kutulara taşındı (test 3a). '
+      'Kalanlar tercih ve sistem durumu (şema/göç sürümü, eşitleme imleci, '
+      '`syncLogs`, `todayFocusAreas`, yetki kaydı). `syncLogs` iletisi '
+      'eşitleme hatasının `error.toString()` metnidir (sync_service.dart '
+      ':647 ve çevresi): kişisel veri taşıyabilir, gövdede açık risk. '
+      'Açılışta anahtar hazır olmadan eşzamanlı okunur (rıza, Sentry; '
+      'LIFE-224).',
   'box_cipher_registry':
       'Defter: yalnız kutu adı → biçim/göç durumu; kullanıcı verisi yok.',
   'hive_encryption_migration':
@@ -102,21 +108,42 @@ void main() {
   final declared = RegExp(
     r"(?:Box|BoxName|boxName|BoxNames)\s*=\s*'([a-z0-9_]+)'",
   );
-  final opened = RegExp(r"openBox(?:<[^>]*>)?\(\s*'([a-z0-9_]+)'");
+  // Açan çağrılar: sabit adla ya da bir tanımlayıcıyla.
+  final opened = RegExp(
+    r"(?:openBox|openLazyBox|EncryptedBoxOpener\.open|PersonalBoxes\.open)"
+    r"(?:<[^>]*>)?\(\s*(?:'([a-z0-9_]+)'|([A-Za-z_]\w*))",
+  );
+  final constString = RegExp(r"const\s+String\s+(\w+)\s*=\s*'([a-z0-9_]+)'");
+
+  Iterable<File> libFiles() => Directory('lib')
+      .listSync(recursive: true)
+      .whereType<File>()
+      .where((f) => f.path.endsWith('.dart'));
 
   Set<String> scanLib() {
     final names = <String>{};
-    for (final f in Directory('lib').listSync(recursive: true)) {
-      if (f is! File || !f.path.endsWith('.dart')) continue;
+    for (final f in libFiles()) {
       final text = f.readAsStringSync();
-      for (final m in [
-        ...declared.allMatches(text),
-        ...opened.allMatches(text),
-      ]) {
+      for (final m in declared.allMatches(text)) {
         names.add(m.group(1)!);
+      }
+      for (final m in opened.allMatches(text)) {
+        if (m.group(1) != null) names.add(m.group(1)!);
       }
     }
     return names;
+  }
+
+  /// `HiveService._sensitiveBoxNames` bloğunun çözülmüş adları (özel; kaynaktan).
+  Set<String> sensitiveFromSource(Map<String, Set<String>> consts) {
+    final text = File('lib/core/storage/hive_service.dart').readAsStringSync();
+    final start = text.indexOf('_sensitiveBoxNames = {');
+    final block = text.substring(start, text.indexOf('};', start));
+    final out = <String>{};
+    for (final id in RegExp(r'(_\w+),').allMatches(block)) {
+      out.addAll(consts[id.group(1)!] ?? {id.group(1)!});
+    }
+    return out;
   }
 
   test(
@@ -145,6 +172,71 @@ void main() {
       );
     },
   );
+
+  // Değişkenle açılan yerler ve besleyen sabit listeler (kaynak taramasıyla
+  // çözülemeyen tanımlayıcı → burada belgeli):
+  //  - lib/core/transfer/transfer_restore_service.dart:291 `_openAndRead`: adı
+  //    dışa aktarma paketinden gelir; yalnız OKUR ve kapatır (anahtarlı, sonra
+  //    düz deneme `crashRecovery:false`); kalıcı kutu yaratmaz.
+  //  - lib/core/storage/legacy_plain_migration.dart:73,76 `openLog`: adlar
+  //    `LegacyPlainMigration.logBoxNames` (app_health_logs, conflict_audits).
+  //  - lib/core/storage/hive_service.dart `_openMapBox`/`_openDynamicBox`/
+  //    `_openAllBoxes`/`_migrateUnencryptedBoxes`: adlar `_sensitiveBoxNames`
+  //    (şifreli), `PersonalBoxes.names` (defter) ya da sabit tanımlayıcılar.
+  //  - lib/core/security/encrypted_box_opener.dart: açıcının kendisi (adı
+  //    çağırandan alır; çağıranlar bu taramada).
+  //  - lib/features/finance/data/finance_owner_purge.dart `_openMap`/
+  //    `_openDynamic`: finans kutu sabitleri (finance_* , 1. test envanteri).
+  //  - lib/core/storage/personal_boxes.dart `open(name)`: `PersonalBoxes.names`.
+  test('1b açıcı kümeleri ve sabitle açılan adlar şifreli envanterde', () {
+    final consts = <String, Set<String>>{};
+    for (final f in libFiles()) {
+      for (final m in constString.allMatches(f.readAsStringSync())) {
+        (consts[m.group(1)!] ??= {}).add(m.group(2)!);
+      }
+    }
+    final sensitive = sensitiveFromSource(consts);
+    expect(sensitive.length, greaterThan(20), reason: 'ayrıştırma bozulmasın');
+    expect(sensitive.difference(_encryptedBoxes), isEmpty);
+    final personal = {
+      ...PersonalBoxes.names,
+      PersonalBoxes.legacyDaily,
+      ...LegacyPlainMigration.logBoxNames,
+    };
+    expect(personal.difference(_encryptedBoxes), isEmpty);
+    // Tanımlayıcıyla açılanlar: çözülenler şifreli ya da gerekçeli istisna.
+    final inventory = {..._encryptedBoxes, ..._plainExceptions.keys};
+    final unresolved = <String>{};
+    for (final f in libFiles()) {
+      for (final m in opened.allMatches(f.readAsStringSync())) {
+        final id = m.group(2);
+        if (id == null) continue;
+        final names = consts[id];
+        if (names == null) {
+          unresolved.add('${f.path}:$id');
+        } else {
+          expect(names.difference(inventory), isEmpty, reason: '${f.path}:$id');
+        }
+      }
+    }
+    // ignore: avoid_print
+    print('değişkenle açılan (belgeli): ${unresolved.toList()..sort()}');
+    for (final u in unresolved) {
+      final file = u.split(':').first;
+      expect(
+        const {
+          'lib/core/security/encrypted_box_opener.dart',
+          'lib/core/storage/hive_service.dart',
+          'lib/core/storage/legacy_plain_migration.dart',
+          'lib/core/storage/personal_boxes.dart',
+          'lib/core/transfer/transfer_restore_service.dart',
+          'lib/features/finance/data/finance_owner_purge.dart',
+        }.contains(file),
+        isTrue,
+        reason: 'belgesiz değişkenli açılış: $u',
+      );
+    }
+  });
 
   group('diskte', () {
     late Directory tempDir;
