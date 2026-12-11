@@ -129,7 +129,7 @@ void main() {
 
     await expectLater(
       EncryptedBoxOpener.open<Map>('l088_p01'),
-      throwsA(isA<StateError>()),
+      throwsA(isA<EncryptedBoxKeyUnavailableException>()),
       reason: 'düz açma denenirse Hive kutuyu sessizce boşaltır',
     );
 
@@ -184,6 +184,45 @@ void main() {
         expect(await Hive.boxExists('l234_nokey'), isFalse);
       });
     }
+
+    test('kayıtsız MEVCUT düz kutu + anahtar yok: açılmaz, dosya aynen kalır, '
+        'göç/silme yok', () async {
+      final plain = await Hive.openBox<Map>('l234_legacy');
+      await plain.put('a', {'v': 'EskiDuzMetinKayit555'});
+      await plain.close();
+      final file = File('${tempDir.path}/l234_legacy.hive');
+      final before = await file.readAsBytes();
+
+      for (final p in <Future<HiveAesCipher?> Function()>[
+        () async => null,
+        () async => throw Exception('keychain arızası'),
+        () async => throw const LocalDataKeyMissingException('hive'),
+      ]) {
+        EncryptedBoxOpener.debugCipherProvider = p;
+        await expectLater(
+          EncryptedBoxOpener.open<Map>('l234_legacy'),
+          throwsA(isA<EncryptedBoxKeyUnavailableException>()),
+        );
+        expect(Hive.isBoxOpen('l234_legacy'), isFalse);
+        expect(file.existsSync(), isTrue, reason: 'dosya silinmemeli');
+        expect(await file.readAsBytes(), before, reason: 'bayt değişmemeli');
+        expect(
+          File('${tempDir.path}/l234_legacy__enc.hive').existsSync(),
+          isFalse,
+          reason: 'göç başlamamalı',
+        );
+        expect(
+          await EncryptedBoxOpener.registeredBoxNames(),
+          isNot(contains('l234_legacy')),
+        );
+      }
+
+      // Anahtar dönünce göç normal çalışır, veri korunur.
+      EncryptedBoxOpener.debugCipherProvider = () async =>
+          HiveAesCipher(testKey);
+      final box = await EncryptedBoxOpener.open<Map>('l234_legacy');
+      expect(box.get('a')?['v'], 'EskiDuzMetinKayit555');
+    });
 
     test('hata nedeni (cause) taşınır', () async {
       EncryptedBoxOpener.debugCipherProvider = () async =>
