@@ -320,9 +320,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get brainCrossPatternsHero => 'Cross patterns.';
 
   @override
-  String brainInsightsLoadError(Object error) {
-    return 'Couldn\'t load insights: $error';
-  }
+  String get appFailureDetailsLabel => 'Details';
 
   @override
   String get brainAskSectionLabel => 'ASK THE BRAIN';
@@ -902,11 +900,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get aiReportSaved => 'Thanks — your report is saved on this device.';
-
-  @override
-  String brainSettingsCellCountReadError(Object error) {
-    return 'Couldn\'t read cell count: $error';
-  }
 
   @override
   String get brainSettingsResetSection => '🗑 RESET BRAIN';
@@ -5418,11 +5411,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get doctorReportGenerate => 'Generate & share';
 
   @override
-  String doctorReportFailed(Object error) {
-    return 'Couldn\'t generate the report: $error';
-  }
-
-  @override
   String get settingsRowBackupTitle => 'Backup';
 
   @override
@@ -7215,11 +7203,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get templatesStartStepByStep => 'Start step by step';
 
   @override
-  String templatesSaveFailed(Object error) {
-    return 'Could not save routine: $error';
-  }
-
-  @override
   String templatesAddedToList(Object title) {
     return '✓ \"$title\" added to your routine list';
   }
@@ -7248,11 +7231,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get templatesNextStep => 'Next step';
-
-  @override
-  String templatesAddFailed(Object error) {
-    return 'Could not add: $error';
-  }
 
   @override
   String get templatesUniversalTitle => 'Library';
@@ -10721,11 +10699,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'AI is not enabled. Your text is kept; manual entry remains available.';
 
   @override
-  String aiJournalStatusError(String error) {
-    return 'Error: $error';
-  }
-
-  @override
   String routinesBuilderSaveFailedSnack(String error) {
     return 'Couldn\'t save: $error';
   }
@@ -10844,11 +10817,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get sysRecoveryConfirm => 'Confirm';
-
-  @override
-  String sysRecoveryResetFailed(String error) {
-    return 'Failed to reset: $error';
-  }
 
   @override
   String get safeRecoveryCriticalError => 'CRITICAL ERROR';
@@ -12509,11 +12477,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get importWarnMultiMood =>
       'Some days had more than one mood entry — only the last one in the file was kept.';
-
-  @override
-  String importErrorRead(String error) {
-    return 'Could not read the file: $error';
-  }
 
   @override
   String get coursesTitle => 'Courses';

@@ -85,7 +85,8 @@ void main() {
       // Consent / entitlement are not session failures: no AppFailure (null).
       (403, jsonEncode({'error': 'consent_required'}), null),
       (403, jsonEncode({'error': 'entitlement_required'}), null),
-      (503, null, UnknownFailure),
+      // Non-transport 5xx: no AppFailure; old "text kept" copy (LIFE-177c).
+      (503, null, null),
     ];
     for (final (status, body, type) in cases) {
       test('POST $status ${body ?? ''} -> $type, one request', () async {

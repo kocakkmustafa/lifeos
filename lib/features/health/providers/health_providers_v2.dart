@@ -1,3 +1,5 @@
+import 'package:lifeos/core/error/app_failure_from.dart';
+import 'package:lifeos/core/error/app_failure_message.dart';
 import 'package:lifeos/core/localization/app_locale.dart';
 import 'package:lifeos/core/localization/locale_preferences.dart';
 import 'package:lifeos/core/localization/stored_locale.dart';
@@ -60,7 +62,13 @@ final healthDashboardProvider =
         next.whenOrNull(
           data: (r) => notifier.setFromUhi(r),
           loading: () => notifier.setLoading(true),
-          error: (e, _) => notifier.setError(e.toString()),
+          // LIFE-177c: state carries the mapper text, never the raw error.
+          error: (e, st) => notifier.setError(
+            appFailureMessage(
+              _l10nForCurrentLocale(ref),
+              appFailureFrom(e, st),
+            ).toString(),
+          ),
         );
       });
       ref.read(uhiV2Provider);

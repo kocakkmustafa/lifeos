@@ -6,7 +6,9 @@ import 'package:lifeos/core/services/routine_repository.dart';
 import 'package:lifeos/features/templates/data/template_registry.dart';
 import 'package:lifeos/features/templates/data/template_l10n.dart';
 import 'package:lifeos/features/templates/models/preset_template.dart';
+import 'package:lifeos/core/error/app_failure_from.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
+import 'package:lifeos/shared/widgets/failure_detail.dart';
 import 'package:lifeos/shared/design/atoms.dart';
 import 'package:lifeos/shared/design/tokens.dart';
 
@@ -205,14 +207,14 @@ class _TemplatePlayerScreenState extends ConsumerState<TemplatePlayerScreen> {
     final localizedTitle = TemplateL10n.title(context, t);
     try {
       await ref.read(routineRepositoryProvider).createFromTemplate(t);
-    } catch (e) {
+    } catch (e, st) {
       if (!mounted) return;
       setState(() => _adding = false);
       messenger.showSnackBar(
-        SnackBar(
-          behavior: SnackBarBehavior.floating,
+        failureSnackBar(
+          context,
+          appFailureFrom(e, st),
           backgroundColor: LifePalette.of(context).danger,
-          content: Text(l10n.templatesAddFailed('$e')),
         ),
       );
       return;

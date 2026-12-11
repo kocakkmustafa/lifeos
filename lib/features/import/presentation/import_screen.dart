@@ -19,7 +19,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import 'package:lifeos/core/error/app_failure.dart';
+import 'package:lifeos/core/error/app_failure_from.dart';
 import 'package:lifeos/core/services/routine_repository.dart';
+import 'package:lifeos/shared/widgets/failure_detail.dart';
 import 'package:lifeos/data/database/app_database.dart';
 import 'package:lifeos/domain/compute/import_model.dart';
 import 'package:lifeos/domain/compute/import_parsers/import_parsers.dart';
@@ -61,6 +64,7 @@ class _ImportScreenState extends ConsumerState<ImportScreen> {
   _ImportStage _stage = _ImportStage.pickFile;
   bool _loading = false;
   String? _error;
+  AppFailure? _failure;
 
   // Aşama B — generic CSV kolon eşleme.
   String? _genericContent;
@@ -108,8 +112,8 @@ class _ImportScreenState extends ConsumerState<ImportScreen> {
           : ListView(
               padding: const EdgeInsets.fromLTRB(20, 16, 20, 32),
               children: [
-                if (_error != null) ...[
-                  _errorBanner(context, _error!),
+                if (_error != null || _failure != null) ...[
+                  _errorBanner(context, _error ?? '', failure: _failure),
                   const SizedBox(height: LifeTokens.space4),
                 ],
                 ..._stageContent(context, l10n),
@@ -152,7 +156,11 @@ class _ImportScreenState extends ConsumerState<ImportScreen> {
     }
   }
 
-  Widget _errorBanner(BuildContext context, String message) {
+  Widget _errorBanner(
+    BuildContext context,
+    String message, {
+    AppFailure? failure,
+  }) {
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
@@ -170,12 +178,19 @@ class _ImportScreenState extends ConsumerState<ImportScreen> {
           ),
           const SizedBox(width: 8),
           Expanded(
-            child: Text(
-              message,
-              style: LifeType.caption(
-                context,
-              ).copyWith(color: LifePalette.of(context).danger),
-            ),
+            child: failure != null
+                ? FailureDetailBlock(
+                    failure: failure,
+                    style: LifeType.caption(
+                      context,
+                    ).copyWith(color: LifePalette.of(context).danger),
+                  )
+                : Text(
+                    message,
+                    style: LifeType.caption(
+                      context,
+                    ).copyWith(color: LifePalette.of(context).danger),
+                  ),
           ),
         ],
       ),
@@ -210,7 +225,10 @@ class _ImportScreenState extends ConsumerState<ImportScreen> {
   }
 
   Future<void> _pickFile() async {
-    setState(() => _error = null);
+    setState(() {
+      _error = null;
+      _failure = null;
+    });
     const typeGroup = XTypeGroup(
       label: 'import',
       extensions: ['csv', 'zip', 'txt', 'pdf'],
@@ -218,8 +236,8 @@ class _ImportScreenState extends ConsumerState<ImportScreen> {
     XFile? file;
     try {
       file = await ref.read(importFilePickerProvider)(typeGroup);
-    } catch (e) {
-      if (mounted) setState(() => _error = '$e');
+    } catch (e, st) {
+      if (mounted) setState(() => _failure = appFailureFrom(e, st));
       return;
     }
     if (file == null) return;
@@ -258,13 +276,10 @@ class _ImportScreenState extends ConsumerState<ImportScreen> {
       if (mounted) {
         setState(() => _error = _pdfFailureMessage(e.reason));
       }
-    } catch (e) {
-      // mühür P2-2 — ham istisna kullanıcıya GÖSTERİLMEZ; l10n'lu dürüst
-      // mesaj (teknik ayrıntı yine de {error} yer tutucusunda görünür).
-      if (mounted) {
-        final l10n = AppLocalizations.of(context)!;
-        setState(() => _error = l10n.importErrorRead('$e'));
-      }
+    } catch (e, st) {
+      // mühür P2-2 / LIFE-177c — ham istisna ana iletide GÖSTERİLMEZ; eşleyici
+      // iletisi görünür, ham metin yalnız katlanır "Ayrıntı" alanındadır.
+      if (mounted) setState(() => _failure = appFailureFrom(e, st));
     } finally {
       if (mounted) setState(() => _loading = false);
     }
@@ -752,8 +767,8 @@ class _ImportScreenState extends ConsumerState<ImportScreen> {
         _result = result;
         _stage = _ImportStage.result;
       });
-    } catch (e) {
-      if (mounted) setState(() => _error = '$e');
+    } catch (e, st) {
+      if (mounted) setState(() => _failure = appFailureFrom(e, st));
       // mühür P1-1 — apply yarıda kalırsa plan bayatlar; tazelemeden retry
       // sessiz ikizleme üretir (önceden yazılmış önek satırlar plan'da hâlâ
       // "apply" görünür ve kullanıcı tekrar dener → aynı satırlar İKİNCİ kez
@@ -822,6 +837,7 @@ class _ImportScreenState extends ConsumerState<ImportScreen> {
     setState(() {
       _stage = _ImportStage.pickFile;
       _error = null;
+      _failure = null;
       _report = null;
       _plan = null;
       _result = null;

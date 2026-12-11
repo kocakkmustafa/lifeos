@@ -1,7 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'package:lifeos/core/error/app_failure.dart';
+import 'package:lifeos/core/error/app_failure_from.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
+import 'package:lifeos/shared/widgets/failure_detail.dart';
 import 'package:lifeos/app/di/ai_gateway_providers.dart';
 import 'package:lifeos/core/storage/backup_lifecycle.dart';
 import 'package:lifeos/features/brain/brain_persistence.dart';
@@ -126,8 +129,9 @@ class _BrainSettingsScreenState extends ConsumerState<BrainSettingsScreen> {
             onPressed: () => Navigator.pop(ctx, false),
             child: Text(
               AppLocalizations.of(ctx)!.brainSettingsCancel,
-              style: LifeType.body(ctx)
-                  .copyWith(color: LifePalette.of(context).inkTertiary),
+              style: LifeType.body(
+                ctx,
+              ).copyWith(color: LifePalette.of(context).inkTertiary),
             ),
           ),
           ElevatedButton(
@@ -209,16 +213,18 @@ class _BrainSettingsScreenState extends ConsumerState<BrainSettingsScreen> {
           SizedBox(
             width: double.infinity,
             child: LifeButton.ghost(
-              label: AppLocalizations.of(context)!
-                  .brainSettingsOpenCycleTracking,
+              label: AppLocalizations.of(
+                context,
+              )!.brainSettingsOpenCycleTracking,
               icon: Icons.favorite_border,
               onPressed: () {
                 ref.read(cycleGateOpenController.notifier).state = true;
                 ScaffoldMessenger.of(context).showSnackBar(
                   SnackBar(
                     content: Text(
-                      AppLocalizations.of(context)!
-                          .brainSettingsCycleCardOpened,
+                      AppLocalizations.of(
+                        context,
+                      )!.brainSettingsCycleCardOpened,
                     ),
                   ),
                 );
@@ -237,10 +243,9 @@ class _BrainSettingsScreenState extends ConsumerState<BrainSettingsScreen> {
               padding: EdgeInsets.symmetric(vertical: 12),
               child: Center(child: CircularProgressIndicator()),
             ),
-            error: (e, _) => _InfoCard(
+            error: (e, st) => _InfoCard(
               icon: Icons.error_outline,
-              message: AppLocalizations.of(context)!
-                  .brainSettingsCellCountReadError('$e'),
+              failure: appFailureFrom(e, st),
             ),
             data: (count) => _CellCountView(count: count),
           ),
@@ -426,10 +431,11 @@ class _CellCountView extends StatelessWidget {
 /// Bilgilendirici kart (model yok / boş beyin / hata) — bgInset, tertiary ikon.
 /// [ZReportScreen]'deki _InfoCard ile aynı dil.
 class _InfoCard extends StatelessWidget {
-  const _InfoCard({required this.icon, required this.message});
+  const _InfoCard({required this.icon, this.message = '', this.failure});
 
   final IconData icon;
   final String message;
+  final AppFailure? failure;
 
   @override
   Widget build(BuildContext context) {
@@ -447,13 +453,21 @@ class _InfoCard extends StatelessWidget {
           Icon(icon, size: 18, color: LifePalette.of(context).inkTertiary),
           const SizedBox(width: 10),
           Expanded(
-            child: Text(
-              message,
-              style: LifeType.body(context).copyWith(
-                fontSize: 14,
-                color: LifePalette.of(context).inkSecondary,
-              ),
-            ),
+            child: failure != null
+                ? FailureDetailBlock(
+                    failure: failure!,
+                    style: LifeType.body(context).copyWith(
+                      fontSize: 14,
+                      color: LifePalette.of(context).inkSecondary,
+                    ),
+                  )
+                : Text(
+                    message,
+                    style: LifeType.body(context).copyWith(
+                      fontSize: 14,
+                      color: LifePalette.of(context).inkSecondary,
+                    ),
+                  ),
           ),
         ],
       ),

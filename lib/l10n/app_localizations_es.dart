@@ -323,9 +323,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get brainCrossPatternsHero => 'Patrones cruzados.';
 
   @override
-  String brainInsightsLoadError(Object error) {
-    return 'No se pudieron cargar los análisis: $error';
-  }
+  String get appFailureDetailsLabel => 'Detalles';
 
   @override
   String get brainAskSectionLabel => 'PREGÚNTALE AL CEREBRO';
@@ -910,11 +908,6 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get aiReportSaved =>
       'Gracias: tu reporte se guardó en este dispositivo.';
-
-  @override
-  String brainSettingsCellCountReadError(Object error) {
-    return 'No se pudo leer el número de celdas: $error';
-  }
 
   @override
   String get brainSettingsResetSection => '🗑 REINICIAR CEREBRO';
@@ -5474,11 +5467,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get doctorReportGenerate => 'Generar y compartir';
 
   @override
-  String doctorReportFailed(Object error) {
-    return 'No se pudo generar el reporte: $error';
-  }
-
-  @override
   String get settingsRowBackupTitle => 'Copia de seguridad';
 
   @override
@@ -7285,11 +7273,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get templatesStartStepByStep => 'Empezar paso a paso';
 
   @override
-  String templatesSaveFailed(Object error) {
-    return 'No se pudo guardar la rutina: $error';
-  }
-
-  @override
   String templatesAddedToList(Object title) {
     return '✓ “$title” se agregó a tu lista de rutinas';
   }
@@ -7318,11 +7301,6 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get templatesNextStep => 'Siguiente paso';
-
-  @override
-  String templatesAddFailed(Object error) {
-    return 'No se pudo agregar: $error';
-  }
 
   @override
   String get templatesUniversalTitle => 'Biblioteca';
@@ -10826,11 +10804,6 @@ class AppLocalizationsEs extends AppLocalizations {
       'La IA no está activada. Tu texto se conserva; el registro manual sigue disponible.';
 
   @override
-  String aiJournalStatusError(String error) {
-    return 'Error: $error';
-  }
-
-  @override
   String routinesBuilderSaveFailedSnack(String error) {
     return 'No se pudo guardar: $error';
   }
@@ -10954,11 +10927,6 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get sysRecoveryConfirm => 'Confirmar';
-
-  @override
-  String sysRecoveryResetFailed(String error) {
-    return 'No se pudo restablecer: $error';
-  }
 
   @override
   String get safeRecoveryCriticalError => 'ERROR CRÍTICO';
@@ -12638,11 +12606,6 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get importWarnMultiMood =>
       'Algunos días tenían más de un registro de ánimo: solo se conservó el último del archivo.';
-
-  @override
-  String importErrorRead(String error) {
-    return 'No se pudo leer el archivo: $error';
-  }
 
   @override
   String get coursesTitle => 'Cursos';
@@ -14927,9 +14890,7 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
   String get brainCrossPatternsHero => 'Patrones cruzados.';
 
   @override
-  String brainInsightsLoadError(Object error) {
-    return 'No se pudieron cargar los análisis: $error';
-  }
+  String get appFailureDetailsLabel => 'Detalles';
 
   @override
   String get brainAskSectionLabel => 'PREGÚNTALE AL CEREBRO';
@@ -15514,11 +15475,6 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
   @override
   String get aiReportSaved =>
       'Gracias: tu reporte se guardó en este dispositivo.';
-
-  @override
-  String brainSettingsCellCountReadError(Object error) {
-    return 'No se pudo leer el número de celdas: $error';
-  }
 
   @override
   String get brainSettingsResetSection => '🗑 REINICIAR CEREBRO';
@@ -20078,11 +20034,6 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
   String get doctorReportGenerate => 'Generar y compartir';
 
   @override
-  String doctorReportFailed(Object error) {
-    return 'No se pudo generar el reporte: $error';
-  }
-
-  @override
   String get settingsRowBackupTitle => 'Copia de seguridad';
 
   @override
@@ -21889,11 +21840,6 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
   String get templatesStartStepByStep => 'Empezar paso a paso';
 
   @override
-  String templatesSaveFailed(Object error) {
-    return 'No se pudo guardar la rutina: $error';
-  }
-
-  @override
   String templatesAddedToList(Object title) {
     return '✓ “$title” se agregó a tu lista de rutinas';
   }
@@ -21922,11 +21868,6 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
 
   @override
   String get templatesNextStep => 'Siguiente paso';
-
-  @override
-  String templatesAddFailed(Object error) {
-    return 'No se pudo agregar: $error';
-  }
 
   @override
   String get templatesUniversalTitle => 'Biblioteca';
@@ -25430,11 +25371,6 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
       'La IA no está activada. Tu texto se conserva; el registro manual sigue disponible.';
 
   @override
-  String aiJournalStatusError(String error) {
-    return 'Error: $error';
-  }
-
-  @override
   String routinesBuilderSaveFailedSnack(String error) {
     return 'No se pudo guardar: $error';
   }
@@ -25558,11 +25494,6 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
 
   @override
   String get sysRecoveryConfirm => 'Confirmar';
-
-  @override
-  String sysRecoveryResetFailed(String error) {
-    return 'No se pudo restablecer: $error';
-  }
 
   @override
   String get safeRecoveryCriticalError => 'ERROR CRÍTICO';
@@ -27242,11 +27173,6 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
   @override
   String get importWarnMultiMood =>
       'Algunos días tenían más de un registro de ánimo: solo se conservó el último del archivo.';
-
-  @override
-  String importErrorRead(String error) {
-    return 'No se pudo leer el archivo: $error';
-  }
 
   @override
   String get coursesTitle => 'Cursos';

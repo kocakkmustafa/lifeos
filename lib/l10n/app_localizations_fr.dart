@@ -324,9 +324,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get brainCrossPatternsHero => 'Tendances croisées.';
 
   @override
-  String brainInsightsLoadError(Object error) {
-    return 'Impossible de charger les observations : $error';
-  }
+  String get appFailureDetailsLabel => 'Détails';
 
   @override
   String get brainAskSectionLabel => 'INTERROGER LE CERVEAU';
@@ -910,11 +908,6 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get aiReportSaved =>
       'Merci : votre signalement est enregistré sur cet appareil.';
-
-  @override
-  String brainSettingsCellCountReadError(Object error) {
-    return 'Impossible de lire le nombre de cellules : $error';
-  }
 
   @override
   String get brainSettingsResetSection => '🗑 RÉINITIALISER LE CERVEAU';
@@ -5489,11 +5482,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String get doctorReportGenerate => 'Générer et partager';
 
   @override
-  String doctorReportFailed(Object error) {
-    return 'Impossible de générer le rapport : $error';
-  }
-
-  @override
   String get settingsRowBackupTitle => 'Sauvegarde';
 
   @override
@@ -7308,11 +7296,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String get templatesStartStepByStep => 'Commencer étape par étape';
 
   @override
-  String templatesSaveFailed(Object error) {
-    return 'Impossible d’enregistrer la routine : $error';
-  }
-
-  @override
   String templatesAddedToList(Object title) {
     return '✓ « $title » ajouté à votre liste de routines';
   }
@@ -7341,11 +7324,6 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get templatesNextStep => 'Étape suivante';
-
-  @override
-  String templatesAddFailed(Object error) {
-    return 'Impossible d’ajouter : $error';
-  }
 
   @override
   String get templatesUniversalTitle => 'Bibliothèque';
@@ -10862,11 +10840,6 @@ class AppLocalizationsFr extends AppLocalizations {
       'L’IA n’est pas activée. Votre texte est conservé ; la saisie manuelle reste disponible.';
 
   @override
-  String aiJournalStatusError(String error) {
-    return 'Erreur : $error';
-  }
-
-  @override
   String routinesBuilderSaveFailedSnack(String error) {
     return 'Impossible d’enregistrer : $error';
   }
@@ -10988,11 +10961,6 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get sysRecoveryConfirm => 'Confirmer';
-
-  @override
-  String sysRecoveryResetFailed(String error) {
-    return 'Échec de la réinitialisation : $error';
-  }
 
   @override
   String get safeRecoveryCriticalError => 'ERREUR CRITIQUE';
@@ -12680,11 +12648,6 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get importWarnMultiMood =>
       'Certains jours comportaient plusieurs humeurs : seule la dernière du fichier a été conservée.';
-
-  @override
-  String importErrorRead(String error) {
-    return 'Impossible de lire le fichier : $error';
-  }
 
   @override
   String get coursesTitle => 'Cours';

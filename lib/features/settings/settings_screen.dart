@@ -22,7 +22,9 @@ import 'package:lifeos/core/sync/resync_backup_restore.dart';
 import 'package:lifeos/core/sync/sync_quota.dart';
 import 'package:lifeos/core/storage/hive_service.dart';
 import 'package:lifeos/features/paywall/entitlement_repair_banner.dart';
+import 'package:lifeos/core/error/app_failure_from.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
+import 'package:lifeos/shared/widgets/failure_detail.dart';
 import 'package:lifeos/shared/design/life_kit.dart';
 import 'package:lifeos/shared/design/life_strings.dart';
 import 'package:lifeos/shared/design/life_strings_ben_a.dart';
@@ -1020,13 +1022,11 @@ Future<void> _showDoctorReportSheet(BuildContext context, WidgetRef ref) async {
                             filename: 'lifeos-health-report.pdf',
                           );
                           if (ctx.mounted) Navigator.of(ctx).pop();
-                        } catch (e) {
+                        } catch (e, st) {
                           if (!ctx.mounted) return;
                           setSheet(() => generating = false);
                           ScaffoldMessenger.of(ctx).showSnackBar(
-                            SnackBar(
-                              content: Text(l10n.doctorReportFailed('$e')),
-                            ),
+                            failureSnackBar(ctx, appFailureFrom(e, st)),
                           );
                         }
                       },

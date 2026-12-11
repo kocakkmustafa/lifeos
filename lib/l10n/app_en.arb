@@ -128,7 +128,7 @@
   "biologicalAge": "Biological Age",
   "brainTopBarLabel": "Brain",
   "brainCrossPatternsHero": "Cross patterns.",
-  "brainInsightsLoadError": "Couldn't load insights: {error}",
+  "appFailureDetailsLabel": "Details",
   "@brainInsightsLoadError": {
     "placeholders": {
       "error": {}
@@ -446,7 +446,6 @@
   "aiReportNoteHint": "Add details (optional)",
   "aiReportSubmit": "Submit report",
   "aiReportSaved": "Thanks — your report is saved on this device.",
-  "brainSettingsCellCountReadError": "Couldn't read cell count: {error}",
   "@brainSettingsCellCountReadError": {
     "placeholders": {
       "error": {}
@@ -2254,7 +2253,6 @@
   "doctorReportPeriod90": "Last 90 days",
   "doctorReportNote": "The PDF is generated in English for easy sharing with clinicians. Nothing leaves your device unless you choose to share it.",
   "doctorReportGenerate": "Generate & share",
-  "doctorReportFailed": "Couldn't generate the report: {error}",
   "settingsRowBackupTitle": "Backup",
   "settingsRowBackupSub": "Local partial backup",
   "settingsRowArchiveTitle": "Archive",
@@ -3280,7 +3278,6 @@
   "templatesUseCta": "Use This Template",
   "templatesCustomizeFirst": "Customize first",
   "templatesStartStepByStep": "Start step by step",
-  "templatesSaveFailed": "Could not save routine: {error}",
   "@templatesSaveFailed": {
     "placeholders": {
       "error": {}
@@ -3311,7 +3308,6 @@
   "templatesBack": "Back",
   "templatesFinishAddRoutine": "Finish and add to routine",
   "templatesNextStep": "Next step",
-  "templatesAddFailed": "Could not add: {error}",
   "@templatesAddFailed": {
     "placeholders": {
       "error": {}
@@ -5006,7 +5002,6 @@
     }
   },
   "aiJournalCloudDisabled": "AI is not enabled. Your text is kept; manual entry remains available.",
-  "aiJournalStatusError": "Error: {error}",
   "@aiJournalStatusError": {
     "placeholders": {
       "error": {
@@ -5071,7 +5066,6 @@
     }
   },
   "sysRecoveryConfirm": "Confirm",
-  "sysRecoveryResetFailed": "Failed to reset: {error}",
   "@sysRecoveryResetFailed": {
     "placeholders": {
       "error": {
@@ -5854,7 +5848,6 @@
   "importDecimalSepComma": "Comma (1234,56)",
   "importReasonAmbiguousNumber": "Ambiguous number — choose a decimal separator",
   "importWarnMultiMood": "Some days had more than one mood entry — only the last one in the file was kept.",
-  "importErrorRead": "Could not read the file: {error}",
   "@importErrorRead": {
     "placeholders": {
       "error": {

@@ -127,7 +127,7 @@
   "biologicalAge": "Biyolojik Yaş",
   "brainTopBarLabel": "Beyin",
   "brainCrossPatternsHero": "Çapraz örüntüler.",
-  "brainInsightsLoadError": "İçgörüler yüklenemedi: {error}",
+  "appFailureDetailsLabel": "Ayrıntı",
   "@brainInsightsLoadError": {
     "placeholders": {
       "error": {}
@@ -389,7 +389,6 @@
   "aiReportNoteHint": "Detay ekle (isteğe bağlı)",
   "aiReportSubmit": "Raporu gönder",
   "aiReportSaved": "Teşekkürler — raporun bu cihazda saklandı.",
-  "brainSettingsCellCountReadError": "Hücre sayısı okunamadı: {error}",
   "@brainSettingsCellCountReadError": {
     "placeholders": {
       "error": {}
@@ -2195,7 +2194,6 @@
   "doctorReportPeriod90": "Son 90 gün",
   "doctorReportNote": "PDF, klinisyenlerle kolay paylaşım için İngilizce oluşturulur. Sen paylaşmadıkça hiçbir şey cihazından çıkmaz.",
   "doctorReportGenerate": "Oluştur ve paylaş",
-  "doctorReportFailed": "Rapor oluşturulamadı: {error}",
   "settingsRowBackupTitle": "Yedek",
   "settingsRowBackupSub": "Kısmi yerel yedek",
   "settingsRowArchiveTitle": "Arşiv",
@@ -3116,7 +3114,6 @@
   "templatesUseCta": "Bu Şablonu Kullan",
   "templatesCustomizeFirst": "Önce özelleştir",
   "templatesStartStepByStep": "Adım adım başlat",
-  "templatesSaveFailed": "Rutin kaydedilemedi: {error}",
   "@templatesSaveFailed": {
     "placeholders": {
       "error": {}
@@ -3147,7 +3144,6 @@
   "templatesBack": "Geri",
   "templatesFinishAddRoutine": "Bitir ve rutine ekle",
   "templatesNextStep": "Sonraki adım",
-  "templatesAddFailed": "Eklenemedi: {error}",
   "@templatesAddFailed": {
     "placeholders": {
       "error": {}
@@ -4737,7 +4733,6 @@
     }
   },
   "aiJournalCloudDisabled": "AI etkin değil. Metniniz korundu; manuel giriş yapabilirsiniz.",
-  "aiJournalStatusError": "Hata: {error}",
   "@aiJournalStatusError": {
     "placeholders": {
       "error": {
@@ -4802,7 +4797,6 @@
     }
   },
   "sysRecoveryConfirm": "Onayla",
-  "sysRecoveryResetFailed": "Sıfırlama başarısız: {error}",
   "@sysRecoveryResetFailed": {
     "placeholders": {
       "error": {
@@ -5578,7 +5572,6 @@
   "importDecimalSepComma": "Virgül (1234,56)",
   "importReasonAmbiguousNumber": "Belirsiz sayı — ondalık ayracı seçin",
   "importWarnMultiMood": "Bazı günlerde birden fazla ruh hâli kaydı vardı — yalnız dosyada en son görünen tutuldu.",
-  "importErrorRead": "Dosya okunamadı: {error}",
   "@importErrorRead": {
     "placeholders": {
       "error": {

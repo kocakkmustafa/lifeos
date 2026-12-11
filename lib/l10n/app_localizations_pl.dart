@@ -319,9 +319,7 @@ class AppLocalizationsPl extends AppLocalizations {
   String get brainCrossPatternsHero => 'Powiązania między obszarami.';
 
   @override
-  String brainInsightsLoadError(Object error) {
-    return 'Nie udało się wczytać spostrzeżeń: $error';
-  }
+  String get appFailureDetailsLabel => 'Szczegóły';
 
   @override
   String get brainAskSectionLabel => 'ZAPYTAJ BRAIN';
@@ -902,11 +900,6 @@ class AppLocalizationsPl extends AppLocalizations {
   @override
   String get aiReportSaved =>
       'Dziękujemy — zgłoszenie zapisano na tym urządzeniu.';
-
-  @override
-  String brainSettingsCellCountReadError(Object error) {
-    return 'Nie udało się odczytać liczby komórek: $error';
-  }
 
   @override
   String get brainSettingsResetSection => '🗑 RESETOWANIE BRAIN';
@@ -5453,11 +5446,6 @@ class AppLocalizationsPl extends AppLocalizations {
   String get doctorReportGenerate => 'Wygeneruj i udostępnij';
 
   @override
-  String doctorReportFailed(Object error) {
-    return 'Nie udało się wygenerować raportu: $error';
-  }
-
-  @override
   String get settingsRowBackupTitle => 'Kopia zapasowa';
 
   @override
@@ -7257,11 +7245,6 @@ class AppLocalizationsPl extends AppLocalizations {
   String get templatesStartStepByStep => 'Zacznij krok po kroku';
 
   @override
-  String templatesSaveFailed(Object error) {
-    return 'Nie udało się zapisać rutyny: $error';
-  }
-
-  @override
   String templatesAddedToList(Object title) {
     return '✓ Dodano „$title” do Twojej listy rutyn';
   }
@@ -7290,11 +7273,6 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get templatesNextStep => 'Następny krok';
-
-  @override
-  String templatesAddFailed(Object error) {
-    return 'Nie udało się dodać: $error';
-  }
 
   @override
   String get templatesUniversalTitle => 'Biblioteka';
@@ -10791,11 +10769,6 @@ class AppLocalizationsPl extends AppLocalizations {
       'AI nie jest włączone. Twój tekst pozostaje; nadal możesz dodać wpis ręcznie.';
 
   @override
-  String aiJournalStatusError(String error) {
-    return 'Błąd: $error';
-  }
-
-  @override
   String routinesBuilderSaveFailedSnack(String error) {
     return 'Nie udało się zapisać: $error';
   }
@@ -10918,11 +10891,6 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get sysRecoveryConfirm => 'Potwierdź';
-
-  @override
-  String sysRecoveryResetFailed(String error) {
-    return 'Reset nie powiódł się: $error';
-  }
 
   @override
   String get safeRecoveryCriticalError => 'BŁĄD KRYTYCZNY';
@@ -12614,11 +12582,6 @@ class AppLocalizationsPl extends AppLocalizations {
   @override
   String get importWarnMultiMood =>
       'W niektóre dni było więcej niż jeden wpis nastroju — zachowano tylko ostatni w pliku.';
-
-  @override
-  String importErrorRead(String error) {
-    return 'Nie udało się odczytać pliku: $error';
-  }
 
   @override
   String get coursesTitle => 'Kursy';
