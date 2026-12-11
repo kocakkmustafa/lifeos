@@ -14605,7 +14605,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get appFailureUnknownAction =>
-      'Reinicia la app. Si sigue pasando, contacta con soporte.';
+      'Reinicia la app. Si sigue pasando, contacta a soporte.';
 }
 
 /// The translations for Spanish Castilian, as used in Latin America and the Caribbean (`es_419`).

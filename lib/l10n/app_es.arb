@@ -6362,5 +6362,5 @@
   "appFailureValidationAction": "Corrige los datos e inténtalo de nuevo.",
   "appFailureUnknownWhat": "Algo inesperado salió mal.",
   "appFailureUnknownSafe": "No se borró nada; puede que tu último cambio no se haya guardado.",
-  "appFailureUnknownAction": "Reinicia la app. Si sigue pasando, contacta con soporte."
+  "appFailureUnknownAction": "Reinicia la app. Si sigue pasando, contacta a soporte."
 }
