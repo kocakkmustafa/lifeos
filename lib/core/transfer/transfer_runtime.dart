@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:flutter/foundation.dart';
+import 'package:package_info_plus/package_info_plus.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 
@@ -73,11 +74,27 @@ final class AppTransferLiveData implements TransferLiveData {
 /// Taşıma servislerini gerçek dizinlerle kurar. Yeni dosya ya da dizin
 /// düzeni icat etmez: belgeler/destek dizini uygulamanın kendi yerleridir.
 abstract final class TransferRuntime {
-  /// Başlıkta yer alan bilgi amaçlı sürüm (zorlanan alan veri tabanı şemasıdır).
-  static const String appVersion = String.fromEnvironment(
-    'LIFEOS_TRANSFER_APP_VERSION',
-    defaultValue: '1.6.2',
-  );
+  /// Sürüm okunamazsa başlığa yazılan değer. Başlıktaki sürüm bilgi amaçlıdır
+  /// (zorlanan alan veri tabanı şemasıdır); okuyucu herhangi bir metni kabul
+  /// eder, bu yüzden bu değer paketi bozmaz ve geri yüklemeyi engellemez.
+  static const String unknownAppVersion = 'unknown';
+
+  /// Başlıkta yer alan bilgi amaçlı sürüm: çalışan derlemenin gerçek sürümü
+  /// (`pubspec` `version:` → `1.7.0+34`), `package_info_plus` ile çalışma
+  /// anında okunur. Okunamaz ya da boş gelirse [unknownAppVersion] döner;
+  /// sabit bir sürüm metnine ASLA geri dönülmez.
+  static Future<String> resolveAppVersion({
+    Future<PackageInfo> Function() loader = PackageInfo.fromPlatform,
+  }) async {
+    try {
+      final info = await loader();      final version = info.version.trim();
+      if (version.isEmpty) return unknownAppVersion;
+      final build = info.buildNumber.trim();
+      return build.isEmpty ? version : '$version+$build';
+    } catch (_) {
+      return unknownAppVersion;
+    }
+  }
 
   /// Paketin paylaşım için yazıldığı GEÇİCİ dizin (cihaz yedeğine girmeyen
   /// önbellek). Uygulama klasörüne düz dosya yazılmaz.
@@ -85,13 +102,14 @@ abstract final class TransferRuntime {
 
   static Future<TransferExportService> exportService({
     void Function()? afterReopen,
+    Future<PackageInfo> Function() packageInfoLoader = PackageInfo.fromPlatform,
   }) async {
     return TransferExportService(
       documentsDir: await getApplicationDocumentsDirectory(),
       supportDir: await getApplicationSupportDirectory(),
       keyStore: const SecureTransferKeyStore(),
       live: AppTransferLiveData(afterReopen: afterReopen),
-      appVersion: appVersion,
+      appVersion: await resolveAppVersion(loader: packageInfoLoader),
       workDir: await getTemporaryDirectory(),
     );
   }
