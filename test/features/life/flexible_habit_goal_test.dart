@@ -10,6 +10,8 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hive_ce/hive.dart';
 
+import '../../helpers/test_box_cipher.dart';
+
 import 'package:lifeos/features/life/data/repositories/habit_repository.dart';
 import 'package:lifeos/features/life/domain/models/habit_models.dart';
 
@@ -22,21 +24,29 @@ void main() {
   // aritmetiğini kullanmalı (DST dersi: Duration yerine DateTime(y,m,d±n)).
   final now = DateTime.now();
   final today = DateTime(now.year, now.month, now.day);
-  final weekStart =
-      DateTime(today.year, today.month, today.day - (today.weekday - 1));
+  final weekStart = DateTime(
+    today.year,
+    today.month,
+    today.day - (today.weekday - 1),
+  );
   DateTime dayOfWeek(int index) =>
       DateTime(weekStart.year, weekStart.month, weekStart.day + index);
   DateTime weeksAgo(int n, int index) => DateTime(
-      weekStart.year, weekStart.month, weekStart.day - (7 * n) + index);
+    weekStart.year,
+    weekStart.month,
+    weekStart.day - (7 * n) + index,
+  );
 
   setUp(() async {
     tempDir = await Directory.systemTemp.createTemp('lifeos_flex_');
     Hive.init(tempDir.path);
+    useTestBoxCipher();
     repo = HabitRepository();
     await repo.ensureBoxOpen();
   });
 
   tearDown(() async {
+    clearTestBoxCipher();
     await Hive.deleteFromDisk();
     await tempDir.delete(recursive: true);
   });
@@ -58,8 +68,7 @@ void main() {
     expect(loaded.weeklyTarget, 5);
   });
 
-  test('eski kayıtta weeklyTarget yoksa varsayılana düşer (geriye uyum)',
-      () {
+  test('eski kayıtta weeklyTarget yoksa varsayılana düşer (geriye uyum)', () {
     final legacy = Habit.fromJson({
       'id': 'x',
       'name': 'Eski alışkanlık',
@@ -72,8 +81,7 @@ void main() {
     expect(legacy.frequency, HabitFrequency.daily);
   });
 
-  test('bu haftanın tamamlamaları sayılır; aynı gün iki kez = 1 gün',
-      () async {
+  test('bu haftanın tamamlamaları sayılır; aynı gün iki kez = 1 gün', () async {
     final habit = await addFlexible(target: 3);
     await repo.toggleHabit(habit.id, dayOfWeek(0));
     await repo.toggleHabit(habit.id, dayOfWeek(1));
@@ -101,11 +109,18 @@ void main() {
     await repo.toggleHabit(habit.id, dayOfWeek(4));
 
     final stats = repo.getStats((await repo.getHabits()).single);
-    expect(stats.weeklyStreak, 4,
-        reason: 'bu hafta + kesintisiz hedef tutan 3 hafta');
-    expect(stats.currentStreak, lessThan(4),
-        reason: 'günlük seri kırık olsa BİLE haftalık seri sağlam kalmalı '
-            '— af mekanizmasının tam noktası bu');
+    expect(
+      stats.weeklyStreak,
+      4,
+      reason: 'bu hafta + kesintisiz hedef tutan 3 hafta',
+    );
+    expect(
+      stats.currentStreak,
+      lessThan(4),
+      reason:
+          'günlük seri kırık olsa BİLE haftalık seri sağlam kalmalı '
+          '— af mekanizmasının tam noktası bu',
+    );
   });
 
   test('hedefi TUTMAYAN kapanmış hafta seriyi keser', () async {
@@ -123,38 +138,52 @@ void main() {
     }
 
     final stats = repo.getStats((await repo.getHabits()).single);
-    expect(stats.weeklyStreak, 2,
-        reason: 'bu hafta + geçen hafta; ondan öncesi hedefi tutmadı');
+    expect(
+      stats.weeklyStreak,
+      2,
+      reason: 'bu hafta + geçen hafta; ondan öncesi hedefi tutmadı',
+    );
   });
 
-  test('SÜREN hafta hedefi tutturmamışsa seri BOZULMAZ (henüz bitmedi)',
-      () async {
-    final habit = await addFlexible(target: 5);
-    // Geçen iki hafta hedef tuttu.
-    for (final w in [1, 2]) {
-      for (final i in [0, 1, 2, 3, 4]) {
-        await repo.toggleHabit(habit.id, weeksAgo(w, i));
+  test(
+    'SÜREN hafta hedefi tutturmamışsa seri BOZULMAZ (henüz bitmedi)',
+    () async {
+      final habit = await addFlexible(target: 5);
+      // Geçen iki hafta hedef tuttu.
+      for (final w in [1, 2]) {
+        for (final i in [0, 1, 2, 3, 4]) {
+          await repo.toggleHabit(habit.id, weeksAgo(w, i));
+        }
       }
-    }
-    // Bu hafta henüz 1 gün — hafta SÜRÜYOR, ceza olmamalı.
-    await repo.toggleHabit(habit.id, dayOfWeek(0));
+      // Bu hafta henüz 1 gün — hafta SÜRÜYOR, ceza olmamalı.
+      await repo.toggleHabit(habit.id, dayOfWeek(0));
 
-    final stats = repo.getStats((await repo.getHabits()).single);
-    expect(stats.weeklyStreak, 2,
-        reason: 'süren hafta seriyi ne uzatır ne KESER — kullanıcı hafta '
-            'ortasında cezalandırılmaz');
-    expect(stats.weekCompletions, 1);
-  });
+      final stats = repo.getStats((await repo.getHabits()).single);
+      expect(
+        stats.weeklyStreak,
+        2,
+        reason:
+            'süren hafta seriyi ne uzatır ne KESER — kullanıcı hafta '
+            'ortasında cezalandırılmaz',
+      );
+      expect(stats.weekCompletions, 1);
+    },
+  );
 
   test('esnek OLMAYAN alışkanlıkta haftalık seri hesaplanmaz', () async {
-    final habit = await repo.addHabit(Habit(
-      name: 'Günlük',
-      frequency: HabitFrequency.daily,
-      createdAt: weeksAgo(4, 0),
-    ));
+    final habit = await repo.addHabit(
+      Habit(
+        name: 'Günlük',
+        frequency: HabitFrequency.daily,
+        createdAt: weeksAgo(4, 0),
+      ),
+    );
     await repo.toggleHabit(habit.id, dayOfWeek(0));
     final stats = repo.getStats((await repo.getHabits()).single);
-    expect(stats.weeklyStreak, 0,
-        reason: 'haftalık seri yalnız flexible frekansta anlamlı');
+    expect(
+      stats.weeklyStreak,
+      0,
+      reason: 'haftalık seri yalnız flexible frekansta anlamlı',
+    );
   });
 }
