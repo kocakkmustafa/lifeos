@@ -6,6 +6,15 @@
     <array>
         <string>$(AppIdentifierPrefix)$(PRODUCT_BUNDLE_IDENTIFIER)</string>
     </array>
+    <!-- LIFE-239: Universal Link. UYARI: Associated Domains yeteneği App ID'ye
+         atanmadan imzalanan derleme profili eksik üretip HealthKit'i de
+         düşürebilir (bkz. aşağıdaki App Group dersi). Derlemeden önce Apple
+         Developer'da App ID'ye yetenek + profil yenileme şart. Alan adı
+         `lib/core/auth/auth_link.dart` `kAuthLinkHost` ile aynı olmalı. -->
+    <key>com.apple.developer.associated-domains</key>
+    <array>
+        <string>applinks:links.yulalab.com</string>
+    </array>
     <key>com.apple.developer.healthkit</key>
     <true/>
     <key>com.apple.developer.healthkit.access</key>
