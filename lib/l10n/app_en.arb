@@ -420,12 +420,6 @@
   "brainSettingsSubtitle": "Manage Brain availability, local storage and privacy choices.",
   "brainSettingsPrivacySection": "🔒 PRIVACY",
   "brainSettingsAiModelSection": "🧩 AI MODEL STATUS",
-  "brainSettingsModelReadError": "Couldn't read model status: {error}",
-  "@brainSettingsModelReadError": {
-    "placeholders": {
-      "error": {}
-    }
-  },
   "brainSettingsPreparing": "Preparing…",
   "brainSettingsDownloadAi": "Download Brain AI",
   "brainModelDownloadConfirmTitle": "Download the AI model?",
@@ -841,12 +835,6 @@
   "educationTrackerDetailAddToWeeklyPackage": "Add to weekly package",
   "educationWeeklyReviewAppBar": "Education · Weekly Review",
   "educationWeeklyReviewExporting": "Exporting report...",
-  "educationWeeklyReviewError": "Error: {error}",
-  "@educationWeeklyReviewError": {
-    "placeholders": {
-      "error": {}
-    }
-  },
   "educationWeeklyReviewThisWeek": "THIS WEEK",
   "educationWeeklyReviewSubtitle": "Your weekly performance.",
   "educationWeeklyReviewWeeklyPerformance": "WEEKLY PERFORMANCE",
@@ -1022,12 +1010,6 @@
   "financeNewsSectionMarketSummary": "MARKET SUMMARY",
   "financeNewsHeroTitle": "Today's headlines.",
   "financeNewsEmptyState": "No news.",
-  "financeNewsErrorPrefix": "Error: {error}",
-  "@financeNewsErrorPrefix": {
-    "placeholders": {
-      "error": {}
-    }
-  },
   "financeNewsSentimentPositive": "Bullish",
   "financeNewsSentimentNegative": "Bearish",
   "financeNewsSentimentNeutral": "Neutral",
@@ -1126,12 +1108,6 @@
   "healthWellnessScoreMenuSub": "Daily readiness & domain breakdown",
   "healthReadinessLabel": "READINESS",
   "healthMetricMovement": "Movement",
-  "healthErrorWithDetail": "Error: {error}",
-  "@healthErrorWithDetail": {
-    "placeholders": {
-      "error": {}
-    }
-  },
   "healthBiologyVitalsHeader": "BIOLOGY & VITALS",
   "healthVitalTrendsTitle": "Vital trends and panel.",
   "healthVitalTrendsHeader": "VITAL TRENDS",
@@ -1258,12 +1234,6 @@
   "healthInteractionWarning": "Interaction warning",
   "healthInteractionWarningBody": "Magnesium and antibiotics may interact if taken within 2 hours.",
   "healthSupplementStackHeader": "SUPPLEMENT STACK",
-  "healthMedSaveFailedSnack": "Could not save medication: {error}",
-  "@healthMedSaveFailedSnack": {
-    "placeholders": {
-      "error": {}
-    }
-  },
   "healthVitalsTopBarLabel": "Health · Vitals",
   "healthVitalSignalsTitle": "Vital signals.",
   "healthBloodworkTopBarLabel": "Health · Biology · Bloodwork",
@@ -1699,12 +1669,6 @@
       "name": {}
     }
   },
-  "miscLoadFailed": "Failed to load: {error}",
-  "@miscLoadFailed": {
-    "placeholders": {
-      "error": {}
-    }
-  },
   "miscProgramDetailTopBarLabel": "Program",
   "miscProgramDayProgressPill": "Day {currentDay} · {completed}/{total}",
   "@miscProgramDayProgressPill": {
@@ -1847,12 +1811,6 @@
   "miscPaywallPurchasePending": "Your purchase is awaiting approval. You'll be notified once it's confirmed.",
   "miscPaywallRestoreFailed": "Restore failed: {error}",
   "@miscPaywallRestoreFailed": {
-    "placeholders": {
-      "error": {}
-    }
-  },
-  "miscPaywallPurchaseFailed": "Purchase failed: {error}",
-  "@miscPaywallPurchaseFailed": {
     "placeholders": {
       "error": {}
     }
@@ -2206,12 +2164,6 @@
   "settingsSignedOutSnack": "Signed out.",
   "settingsSignedOutRemoteUnconfirmedSnack": "Signed out on this device. We couldn't confirm server session revocation.",
   "settingsSignOutProviderBlockedSnack": "Provider credentials could not be removed. Try signing out again.",
-  "settingsSignOutFailedSnack": "Sign out failed: {error}",
-  "@settingsSignOutFailedSnack": {
-    "placeholders": {
-      "error": {}
-    }
-  },
   "settingsRowPlansTitle": "Plans / Upgrade",
   "settingsRowPlansSub": "Free / Premium — store options",
   "settingsSectionData": "DATA",
@@ -2225,7 +2177,6 @@
   "settingsRowSyncNowSub": "Manual sync with the cloud",
   "settingsSyncStartedSnack": "Sync started.",
   "settingsSyncDoneSnack": "Sync complete — your data is up to date.",
-  "settingsSyncFailedSnack": "Sync failed: {error}",
   "settingsSyncHeldSub": "Some records are on hold — tap to review",
   "settingsSyncHeldDialogTitle": "Records on hold",
   "settingsSyncHeldDialogBody": "This device was offline for over 30 days, so some records that are no longer on the server were not uploaded — another device may have deleted them. Re-sync saves a backup on this device first, then loads the full state from the server (the server wins and deleted records stay deleted), and sends your unsent changes again. Changes to records deleted elsewhere are discarded.",
@@ -2783,12 +2734,6 @@
       "email": {}
     }
   },
-  "authResetFailed": "Could not send reset: {error}",
-  "@authResetFailed": {
-    "placeholders": {
-      "error": {}
-    }
-  },
   "categoriesValueWithUnit": "Value ({unit})",
   "@categoriesValueWithUnit": {
     "placeholders": {
@@ -2915,18 +2860,6 @@
   "@onboardingItemsCount": {
     "placeholders": {
       "count": {}
-    }
-  },
-  "onboardingSetupFailedRetry": "Setup failed: {error}. Try again.",
-  "@onboardingSetupFailedRetry": {
-    "placeholders": {
-      "error": {}
-    }
-  },
-  "onboardingSetupFailed": "Setup failed: {error}",
-  "@onboardingSetupFailed": {
-    "placeholders": {
-      "error": {}
     }
   },
   "programsDurationDays": "{days} days",
@@ -5003,14 +4936,6 @@
   },
   "aiJournalCloudDisabled": "AI is not enabled. Your text is kept; manual entry remains available.",
   "@aiJournalStatusError": {
-    "placeholders": {
-      "error": {
-        "type": "String"
-      }
-    }
-  },
-  "routinesBuilderSaveFailedSnack": "Couldn't save: {error}",
-  "@routinesBuilderSaveFailedSnack": {
     "placeholders": {
       "error": {
         "type": "String"

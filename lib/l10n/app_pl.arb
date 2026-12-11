@@ -132,11 +132,6 @@
       "count": {}
     }
   },
-  "@brainSettingsModelReadError": {
-    "placeholders": {
-      "error": {}
-    }
-  },
   "@brainSettingsCellCountReadError": {
     "placeholders": {
       "error": {}
@@ -251,11 +246,6 @@
       "percent": {}
     }
   },
-  "@educationWeeklyReviewError": {
-    "placeholders": {
-      "error": {}
-    }
-  },
   "@educationWeeklyReviewStudyTotal": {
     "placeholders": {
       "hours": {}
@@ -291,11 +281,6 @@
       "priority": {}
     }
   },
-  "@financeNewsErrorPrefix": {
-    "placeholders": {
-      "error": {}
-    }
-  },
   "@healthStressSavedSnack": {
     "placeholders": {
       "level": {}
@@ -305,11 +290,6 @@
     "placeholders": {
       "type": {},
       "value": {}
-    }
-  },
-  "@healthErrorWithDetail": {
-    "placeholders": {
-      "error": {}
     }
   },
   "@healthActiveMinutes": {
@@ -360,11 +340,6 @@
       "active": {},
       "total": {},
       "percent": {}
-    }
-  },
-  "@healthMedSaveFailedSnack": {
-    "placeholders": {
-      "error": {}
     }
   },
   "@healthMarkersOutOfRangeMeta": {
@@ -450,11 +425,6 @@
   "@miscProgramStartedSnack": {
     "placeholders": {
       "name": {}
-    }
-  },
-  "@miscLoadFailed": {
-    "placeholders": {
-      "error": {}
     }
   },
   "@miscProgramDayProgressPill": {
@@ -545,19 +515,9 @@
       "error": {}
     }
   },
-  "@miscPaywallPurchaseFailed": {
-    "placeholders": {
-      "error": {}
-    }
-  },
   "@miscPaywallLockedTitle": {
     "placeholders": {
       "domain": {}
-    }
-  },
-  "@settingsSignOutFailedSnack": {
-    "placeholders": {
-      "error": {}
     }
   },
   "@settingsAccountDeleteFailedSnack": {
@@ -677,11 +637,6 @@
       "email": {}
     }
   },
-  "@authResetFailed": {
-    "placeholders": {
-      "error": {}
-    }
-  },
   "@categoriesValueWithUnit": {
     "placeholders": {
       "unit": {}
@@ -788,16 +743,6 @@
   "@onboardingItemsCount": {
     "placeholders": {
       "count": {}
-    }
-  },
-  "@onboardingSetupFailedRetry": {
-    "placeholders": {
-      "error": {}
-    }
-  },
-  "@onboardingSetupFailed": {
-    "placeholders": {
-      "error": {}
     }
   },
   "@programsDurationDays": {
@@ -1650,13 +1595,6 @@
       }
     }
   },
-  "@routinesBuilderSaveFailedSnack": {
-    "placeholders": {
-      "error": {
-        "type": "String"
-      }
-    }
-  },
   "@archivedCatsUnitLabel": {
     "placeholders": {
       "unit": {
@@ -2291,7 +2229,6 @@
   "brainSettingsSubtitle": "Zarządzaj dostępnością Brain, pamięcią lokalną i opcjami prywatności.",
   "brainSettingsPrivacySection": "🔒 PRYWATNOŚĆ",
   "brainSettingsAiModelSection": "🧩 STAN MODELU AI",
-  "brainSettingsModelReadError": "Nie udało się odczytać stanu modelu: {error}",
   "brainSettingsPreparing": "Przygotowywanie…",
   "brainSettingsDownloadAi": "Pobierz AI Brain",
   "brainModelDownloadConfirmTitle": "Pobrać model AI?",
@@ -2593,7 +2530,6 @@
   "educationTrackerDetailAddToWeeklyPackage": "Dodaj do pakietu tygodniowego",
   "educationWeeklyReviewAppBar": "Edukacja · Podsumowanie tygodnia",
   "educationWeeklyReviewExporting": "Eksportowanie raportu…",
-  "educationWeeklyReviewError": "Błąd: {error}",
   "educationWeeklyReviewThisWeek": "W TYM TYGODNIU",
   "educationWeeklyReviewSubtitle": "Twoje tygodniowe wyniki.",
   "educationWeeklyReviewWeeklyPerformance": "WYNIKI TYGODNIA",
@@ -2734,7 +2670,6 @@
   "financeNewsSectionMarketSummary": "PODSUMOWANIE RYNKU",
   "financeNewsHeroTitle": "Dzisiejsze nagłówki.",
   "financeNewsEmptyState": "Brak wiadomości.",
-  "financeNewsErrorPrefix": "Błąd: {error}",
   "financeNewsSentimentPositive": "Wzrostowy",
   "financeNewsSentimentNegative": "Spadkowy",
   "financeNewsSentimentNeutral": "Neutralny",
@@ -2822,7 +2757,6 @@
   "healthWellnessScoreMenuSub": "Dzisiejsza gotowość i podział według obszarów",
   "healthReadinessLabel": "GOTOWOŚĆ",
   "healthMetricMovement": "Ruch",
-  "healthErrorWithDetail": "Błąd: {error}",
   "healthBiologyVitalsHeader": "BIOLOGIA I PARAMETRY ŻYCIOWE",
   "healthVitalTrendsTitle": "Trendy parametrów i panel.",
   "healthVitalTrendsHeader": "TRENDY PARAMETRÓW ŻYCIOWYCH",
@@ -2899,7 +2833,6 @@
   "healthInteractionWarning": "Ostrzeżenie o interakcji",
   "healthInteractionWarningBody": "Magnez i antybiotyki mogą wchodzić w interakcję, jeśli są przyjmowane w odstępie do 2 godzin.",
   "healthSupplementStackHeader": "ZESTAW SUPLEMENTÓW",
-  "healthMedSaveFailedSnack": "Nie udało się zapisać leku: {error}",
   "healthVitalsTopBarLabel": "Zdrowie · Parametry życiowe",
   "healthVitalSignalsTitle": "Sygnały życiowe.",
   "healthBloodworkTopBarLabel": "Zdrowie · Biologia · Badania krwi",
@@ -3250,7 +3183,6 @@
   "miscProgramCtaActive": "Aktywny",
   "miscProgramStart": "Rozpocznij program",
   "miscProgramStartedSnack": "✓ Rozpoczęto program „{name}”",
-  "miscLoadFailed": "Nie udało się wczytać: {error}",
   "miscProgramDetailTopBarLabel": "Program",
   "miscProgramDayProgressPill": "Dzień {currentDay} · {completed}/{total}",
   "miscProgramResumedSnack": "Wznowiono „{name}”",
@@ -3309,7 +3241,6 @@
   "miscPaywallProductUnavailable": "Nie można teraz pobrać wybranego produktu ze sklepu. Spróbuj ponownie za kilka sekund.",
   "miscPaywallPurchasePending": "Twój zakup oczekuje na zatwierdzenie. Otrzymasz informację po potwierdzeniu.",
   "miscPaywallRestoreFailed": "Przywracanie nie powiodło się: {error}",
-  "miscPaywallPurchaseFailed": "Zakup nie powiódł się: {error}",
   "miscPaywallLockedTitle": "{domain} to funkcja Premium",
   "miscPaywallLockedBody": "Rozpocznij subskrypcję, aby odblokować wszystkie obszary i uzyskać dostęp do zaawansowanych analiz.",
   "miscPaywallUpgrade": "Zmień plan",
@@ -3654,7 +3585,6 @@
   "settingsSignedOutSnack": "Wylogowano.",
   "settingsSignedOutRemoteUnconfirmedSnack": "Wylogowano na tym urządzeniu. Nie udało się potwierdzić unieważnienia sesji na serwerze.",
   "settingsSignOutProviderBlockedSnack": "Nie udało się usunąć danych uwierzytelniających dostawcy. Spróbuj wylogować się ponownie.",
-  "settingsSignOutFailedSnack": "Wylogowanie nie powiodło się: {error}",
   "settingsRowPlansTitle": "Plany / Zmiana planu",
   "settingsRowPlansSub": "Bezpłatny / Premium — opcje sklepu",
   "settingsSectionData": "DANE",
@@ -3668,7 +3598,6 @@
   "settingsRowSyncNowSub": "Ręczna synchronizacja z chmurą",
   "settingsSyncStartedSnack": "Synchronizacja rozpoczęta.",
   "settingsSyncDoneSnack": "Synchronizacja zakończona — dane są aktualne.",
-  "settingsSyncFailedSnack": "Synchronizacja nie powiodła się: {error}",
   "settingsSyncHeldSub": "Niektóre wpisy są wstrzymane — dotknij, aby sprawdzić",
   "settingsSyncHeldDialogTitle": "Wstrzymane wpisy",
   "settingsSyncHeldDialogBody": "To urządzenie było offline ponad 30 dni, więc część wpisów, których nie ma już na serwerze, nie została wysłana — inne urządzenie mogło je usunąć. Ponowna synchronizacja najpierw zapisuje kopię zapasową na tym urządzeniu, potem wczytuje pełny stan z serwera (serwer ma pierwszeństwo, usunięte wpisy pozostają usunięte) i ponownie wysyła niewysłane zmiany. Zmiany wpisów usuniętych gdzie indziej są odrzucane.",
@@ -4000,7 +3929,6 @@
   "todayLifestyleSave": "Zapisz dziennik",
   "todayLifestyleSavedSnack": "Dziennik stylu życia zapisany",
   "authResetLinkSent": "Link resetujący wysłano na {email}",
-  "authResetFailed": "Nie udało się wysłać linku resetującego: {error}",
   "categoriesValueWithUnit": "Wartość ({unit})",
   "educationTrackerTitle": "Edukacja · {title}",
   "financeBudgetOverLimit": "{percent}% · przekroczony limit",
@@ -4021,8 +3949,6 @@
   "logEditRecordsCount": "Liczba zapisów: {count}",
   "logEditValueLabel": "Wartość: {value} {unit}",
   "onboardingItemsCount": "Liczba elementów: {count}",
-  "onboardingSetupFailedRetry": "Konfiguracja nie powiodła się: {error}. Spróbuj ponownie.",
-  "onboardingSetupFailed": "Konfiguracja nie powiodła się: {error}",
   "programsDurationDays": "Liczba dni: {days}",
   "programsGraduationSummary": "Twoja ścieżka „{programName}” została ukończona. Oznaczone dni: {completed}/{total} (regularność {consistency}%){missedSuffix}.",
   "programsGraduationMissedSuffix": " · pominięte dni: {missedDays}",
@@ -5232,7 +5158,6 @@
   "aiJournalNothingApplied": "Nie udało się nic zapisać — Twój tekst nadal tu jest. Spróbuj ponownie lub zapisz dane ręcznie.",
   "aiJournalStatusApplied": "Zastosowane działania: {count}",
   "aiJournalCloudDisabled": "AI nie jest włączone. Twój tekst pozostaje; nadal możesz dodać wpis ręcznie.",
-  "routinesBuilderSaveFailedSnack": "Nie udało się zapisać: {error}",
   "healthNoTrainingYet": "Nie zapisano jeszcze treningu. Użyj przycisku dodawania, aby zapisać pierwszą sesję.",
   "healthNoBodyDataYet": "Nie ma jeszcze danych składu ciała.",
   "healthNoNutritionYet": "Nie zapisano jeszcze odżywiania. Użyj przycisku dodawania, aby zapisać pierwszy posiłek.",

@@ -833,11 +833,6 @@ class AppLocalizationsHi extends AppLocalizations {
   String get brainSettingsAiModelSection => '🧩 AI मॉडल की स्थिति';
 
   @override
-  String brainSettingsModelReadError(Object error) {
-    return 'मॉडल की स्थिति नहीं पढ़ी जा सकी: $error';
-  }
-
-  @override
   String get brainSettingsPreparing => 'तैयार हो रहा है…';
 
   @override
@@ -1843,11 +1838,6 @@ class AppLocalizationsHi extends AppLocalizations {
   String get educationWeeklyReviewExporting => 'रिपोर्ट एक्सपोर्ट हो रही है...';
 
   @override
-  String educationWeeklyReviewError(Object error) {
-    return 'त्रुटि: $error';
-  }
-
-  @override
   String get educationWeeklyReviewThisWeek => 'इस सप्ताह';
 
   @override
@@ -2300,11 +2290,6 @@ class AppLocalizationsHi extends AppLocalizations {
   String get financeNewsEmptyState => 'कोई समाचार नहीं है।';
 
   @override
-  String financeNewsErrorPrefix(Object error) {
-    return 'त्रुटि: $error';
-  }
-
-  @override
   String get financeNewsSentimentPositive => 'तेज़ी का रुख';
 
   @override
@@ -2578,11 +2563,6 @@ class AppLocalizationsHi extends AppLocalizations {
   String get healthMetricMovement => 'गतिविधि';
 
   @override
-  String healthErrorWithDetail(Object error) {
-    return 'त्रुटि: $error';
-  }
-
-  @override
   String get healthBiologyVitalsHeader => 'जैविक और महत्वपूर्ण शारीरिक माप';
 
   @override
@@ -2831,11 +2811,6 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get healthSupplementStackHeader => 'पूरक आहार का समूह';
-
-  @override
-  String healthMedSaveFailedSnack(Object error) {
-    return 'दवा सहेजी नहीं जा सकी: $error';
-  }
 
   @override
   String get healthVitalsTopBarLabel => 'स्वास्थ्य · महत्वपूर्ण शारीरिक माप';
@@ -3961,11 +3936,6 @@ class AppLocalizationsHi extends AppLocalizations {
   }
 
   @override
-  String miscLoadFailed(Object error) {
-    return 'लोड नहीं हो सका: $error';
-  }
-
-  @override
   String get miscProgramDetailTopBarLabel => 'कार्यक्रम';
 
   @override
@@ -4181,11 +4151,6 @@ class AppLocalizationsHi extends AppLocalizations {
   @override
   String miscPaywallRestoreFailed(Object error) {
     return 'बहाली विफल रही: $error';
-  }
-
-  @override
-  String miscPaywallPurchaseFailed(Object error) {
-    return 'खरीद विफल रही: $error';
   }
 
   @override
@@ -5282,11 +5247,6 @@ class AppLocalizationsHi extends AppLocalizations {
       'प्रदाता के क्रेडेंशियल हटाए नहीं जा सके। फिर साइन आउट करने की कोशिश करें।';
 
   @override
-  String settingsSignOutFailedSnack(Object error) {
-    return 'साइन आउट विफल रहा: $error';
-  }
-
-  @override
   String get settingsRowPlansTitle => 'योजनाएँ / अपग्रेड';
 
   @override
@@ -5327,11 +5287,6 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get settingsSyncDoneSnack => 'सिंक पूरा हुआ — आपका डेटा अद्यतित है।';
-
-  @override
-  String settingsSyncFailedSnack(Object error) {
-    return 'सिंक विफल रहा: $error';
-  }
 
   @override
   String get settingsSyncHeldSub =>
@@ -6472,11 +6427,6 @@ class AppLocalizationsHi extends AppLocalizations {
   }
 
   @override
-  String authResetFailed(Object error) {
-    return 'रीसेट लिंक नहीं भेजा जा सका: $error';
-  }
-
-  @override
   String categoriesValueWithUnit(Object unit) {
     return 'मान ($unit)';
   }
@@ -6580,16 +6530,6 @@ class AppLocalizationsHi extends AppLocalizations {
   @override
   String onboardingItemsCount(Object count) {
     return '$count मदें';
-  }
-
-  @override
-  String onboardingSetupFailedRetry(Object error) {
-    return 'सेटअप विफल रहा: $error। फिर कोशिश करें।';
-  }
-
-  @override
-  String onboardingSetupFailed(Object error) {
-    return 'सेटअप विफल रहा: $error';
   }
 
   @override
@@ -10733,11 +10673,6 @@ class AppLocalizationsHi extends AppLocalizations {
   @override
   String get aiJournalCloudDisabled =>
       'AI चालू नहीं है। आपका लिखा हुआ सुरक्षित है; खुद प्रविष्टि करना उपलब्ध है।';
-
-  @override
-  String routinesBuilderSaveFailedSnack(String error) {
-    return 'सहेजा नहीं जा सका: $error';
-  }
 
   @override
   String get healthNoTrainingYet =>

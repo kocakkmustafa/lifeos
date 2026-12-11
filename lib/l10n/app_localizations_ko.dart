@@ -799,11 +799,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get brainSettingsAiModelSection => '🧩 AI 모델 상태';
 
   @override
-  String brainSettingsModelReadError(Object error) {
-    return '모델 상태를 읽지 못했습니다: $error';
-  }
-
-  @override
   String get brainSettingsPreparing => '준비 중…';
 
   @override
@@ -1784,11 +1779,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get educationWeeklyReviewExporting => '보고서 내보내는 중...';
 
   @override
-  String educationWeeklyReviewError(Object error) {
-    return '오류: $error';
-  }
-
-  @override
   String get educationWeeklyReviewThisWeek => '이번 주';
 
   @override
@@ -2230,11 +2220,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get financeNewsEmptyState => '뉴스가 없습니다.';
 
   @override
-  String financeNewsErrorPrefix(Object error) {
-    return '오류: $error';
-  }
-
-  @override
   String get financeNewsSentimentPositive => '강세';
 
   @override
@@ -2502,11 +2487,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get healthMetricMovement => '움직임';
 
   @override
-  String healthErrorWithDetail(Object error) {
-    return '오류: $error';
-  }
-
-  @override
   String get healthBiologyVitalsHeader => '생물학 및 활력 징후';
 
   @override
@@ -2753,11 +2733,6 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get healthSupplementStackHeader => '보충제 조합';
-
-  @override
-  String healthMedSaveFailedSnack(Object error) {
-    return '복약 정보를 저장하지 못했습니다: $error';
-  }
 
   @override
   String get healthVitalsTopBarLabel => '건강 · 활력 징후';
@@ -3865,11 +3840,6 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
-  String miscLoadFailed(Object error) {
-    return '불러오지 못했습니다: $error';
-  }
-
-  @override
   String get miscProgramDetailTopBarLabel => '프로그램';
 
   @override
@@ -4082,11 +4052,6 @@ class AppLocalizationsKo extends AppLocalizations {
   @override
   String miscPaywallRestoreFailed(Object error) {
     return '복원 실패: $error';
-  }
-
-  @override
-  String miscPaywallPurchaseFailed(Object error) {
-    return '구매 실패: $error';
   }
 
   @override
@@ -5143,11 +5108,6 @@ class AppLocalizationsKo extends AppLocalizations {
       '제공업체 인증 정보를 삭제하지 못했습니다. 다시 로그아웃해 보세요.';
 
   @override
-  String settingsSignOutFailedSnack(Object error) {
-    return '로그아웃 실패: $error';
-  }
-
-  @override
   String get settingsRowPlansTitle => '요금제 / 업그레이드';
 
   @override
@@ -5185,11 +5145,6 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get settingsSyncDoneSnack => '동기화 완료 — 데이터가 최신 상태입니다.';
-
-  @override
-  String settingsSyncFailedSnack(Object error) {
-    return '동기화 실패: $error';
-  }
 
   @override
   String get settingsSyncHeldSub => '보류된 기록이 있어요 — 탭해서 확인';
@@ -6306,11 +6261,6 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
-  String authResetFailed(Object error) {
-    return '재설정 링크를 보내지 못했습니다: $error';
-  }
-
-  @override
   String categoriesValueWithUnit(Object unit) {
     return '값($unit)';
   }
@@ -6414,16 +6364,6 @@ class AppLocalizationsKo extends AppLocalizations {
   @override
   String onboardingItemsCount(Object count) {
     return '항목 $count개';
-  }
-
-  @override
-  String onboardingSetupFailedRetry(Object error) {
-    return '설정 실패: $error. 다시 시도하세요.';
-  }
-
-  @override
-  String onboardingSetupFailed(Object error) {
-    return '설정 실패: $error';
   }
 
   @override
@@ -10451,11 +10391,6 @@ class AppLocalizationsKo extends AppLocalizations {
   @override
   String get aiJournalCloudDisabled =>
       'AI가 켜져 있지 않습니다. 텍스트는 유지되며 수동 입력을 계속 사용할 수 있습니다.';
-
-  @override
-  String routinesBuilderSaveFailedSnack(String error) {
-    return '저장하지 못했습니다: $error';
-  }
 
   @override
   String get healthNoTrainingYet => '아직 훈련 기록이 없습니다. 추가 버튼으로 첫 세션을 기록하세요.';

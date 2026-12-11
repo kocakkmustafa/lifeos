@@ -1523,12 +1523,6 @@ abstract class AppLocalizations {
   /// **'🧩 AI MODEL STATUS'**
   String get brainSettingsAiModelSection;
 
-  /// No description provided for @brainSettingsModelReadError.
-  ///
-  /// In en, this message translates to:
-  /// **'Couldn\'t read model status: {error}'**
-  String brainSettingsModelReadError(Object error);
-
   /// No description provided for @brainSettingsPreparing.
   ///
   /// In en, this message translates to:
@@ -3335,12 +3329,6 @@ abstract class AppLocalizations {
   /// **'Exporting report...'**
   String get educationWeeklyReviewExporting;
 
-  /// No description provided for @educationWeeklyReviewError.
-  ///
-  /// In en, this message translates to:
-  /// **'Error: {error}'**
-  String educationWeeklyReviewError(Object error);
-
   /// No description provided for @educationWeeklyReviewThisWeek.
   ///
   /// In en, this message translates to:
@@ -4181,12 +4169,6 @@ abstract class AppLocalizations {
   /// **'No news.'**
   String get financeNewsEmptyState;
 
-  /// No description provided for @financeNewsErrorPrefix.
-  ///
-  /// In en, this message translates to:
-  /// **'Error: {error}'**
-  String financeNewsErrorPrefix(Object error);
-
   /// No description provided for @financeNewsSentimentPositive.
   ///
   /// In en, this message translates to:
@@ -4709,12 +4691,6 @@ abstract class AppLocalizations {
   /// **'Movement'**
   String get healthMetricMovement;
 
-  /// No description provided for @healthErrorWithDetail.
-  ///
-  /// In en, this message translates to:
-  /// **'Error: {error}'**
-  String healthErrorWithDetail(Object error);
-
   /// No description provided for @healthBiologyVitalsHeader.
   ///
   /// In en, this message translates to:
@@ -5170,12 +5146,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'SUPPLEMENT STACK'**
   String get healthSupplementStackHeader;
-
-  /// No description provided for @healthMedSaveFailedSnack.
-  ///
-  /// In en, this message translates to:
-  /// **'Could not save medication: {error}'**
-  String healthMedSaveFailedSnack(Object error);
 
   /// No description provided for @healthVitalsTopBarLabel.
   ///
@@ -7277,12 +7247,6 @@ abstract class AppLocalizations {
   /// **'✓ You started the \"{name}\" program'**
   String miscProgramStartedSnack(Object name);
 
-  /// No description provided for @miscLoadFailed.
-  ///
-  /// In en, this message translates to:
-  /// **'Failed to load: {error}'**
-  String miscLoadFailed(Object error);
-
   /// No description provided for @miscProgramDetailTopBarLabel.
   ///
   /// In en, this message translates to:
@@ -7634,12 +7598,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Restore failed: {error}'**
   String miscPaywallRestoreFailed(Object error);
-
-  /// No description provided for @miscPaywallPurchaseFailed.
-  ///
-  /// In en, this message translates to:
-  /// **'Purchase failed: {error}'**
-  String miscPaywallPurchaseFailed(Object error);
 
   /// No description provided for @miscPaywallLockedTitle.
   ///
@@ -9705,12 +9663,6 @@ abstract class AppLocalizations {
   /// **'Provider credentials could not be removed. Try signing out again.'**
   String get settingsSignOutProviderBlockedSnack;
 
-  /// No description provided for @settingsSignOutFailedSnack.
-  ///
-  /// In en, this message translates to:
-  /// **'Sign out failed: {error}'**
-  String settingsSignOutFailedSnack(Object error);
-
   /// No description provided for @settingsRowPlansTitle.
   ///
   /// In en, this message translates to:
@@ -9788,12 +9740,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Sync complete — your data is up to date.'**
   String get settingsSyncDoneSnack;
-
-  /// No description provided for @settingsSyncFailedSnack.
-  ///
-  /// In en, this message translates to:
-  /// **'Sync failed: {error}'**
-  String settingsSyncFailedSnack(Object error);
 
   /// No description provided for @settingsSyncHeldSub.
   ///
@@ -11795,12 +11741,6 @@ abstract class AppLocalizations {
   /// **'Reset link sent to {email}'**
   String authResetLinkSent(Object email);
 
-  /// No description provided for @authResetFailed.
-  ///
-  /// In en, this message translates to:
-  /// **'Could not send reset: {error}'**
-  String authResetFailed(Object error);
-
   /// No description provided for @categoriesValueWithUnit.
   ///
   /// In en, this message translates to:
@@ -11920,18 +11860,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{count} items'**
   String onboardingItemsCount(Object count);
-
-  /// No description provided for @onboardingSetupFailedRetry.
-  ///
-  /// In en, this message translates to:
-  /// **'Setup failed: {error}. Try again.'**
-  String onboardingSetupFailedRetry(Object error);
-
-  /// No description provided for @onboardingSetupFailed.
-  ///
-  /// In en, this message translates to:
-  /// **'Setup failed: {error}'**
-  String onboardingSetupFailed(Object error);
 
   /// No description provided for @programsDurationDays.
   ///
@@ -19282,12 +19210,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'AI is not enabled. Your text is kept; manual entry remains available.'**
   String get aiJournalCloudDisabled;
-
-  /// No description provided for @routinesBuilderSaveFailedSnack.
-  ///
-  /// In en, this message translates to:
-  /// **'Couldn\'t save: {error}'**
-  String routinesBuilderSaveFailedSnack(String error);
 
   /// No description provided for @healthNoTrainingYet.
   ///

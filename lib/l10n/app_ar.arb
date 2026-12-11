@@ -366,12 +366,6 @@
   "brainSettingsSubtitle": "أدِر إتاحة العقل والتخزين المحلي وخيارات الخصوصية.",
   "brainSettingsPrivacySection": "🔒 الخصوصية",
   "brainSettingsAiModelSection": "🧩 حالة نموذج الذكاء الاصطناعي",
-  "brainSettingsModelReadError": "تعذّرت قراءة حالة النموذج: {error}",
-  "@brainSettingsModelReadError": {
-    "placeholders": {
-      "error": {}
-    }
-  },
   "brainSettingsPreparing": "جارٍ التحضير…",
   "brainSettingsDownloadAi": "تنزيل ذكاء العقل الاصطناعي",
   "brainModelDownloadConfirmTitle": "هل تريد تنزيل نموذج الذكاء الاصطناعي؟",
@@ -787,12 +781,6 @@
   "educationTrackerDetailAddToWeeklyPackage": "إضافة إلى الحزمة الأسبوعية",
   "educationWeeklyReviewAppBar": "التعليم · المراجعة الأسبوعية",
   "educationWeeklyReviewExporting": "جارٍ تصدير التقرير...",
-  "educationWeeklyReviewError": "خطأ: {error}",
-  "@educationWeeklyReviewError": {
-    "placeholders": {
-      "error": {}
-    }
-  },
   "educationWeeklyReviewThisWeek": "هذا الأسبوع",
   "educationWeeklyReviewSubtitle": "أداؤك الأسبوعي.",
   "educationWeeklyReviewWeeklyPerformance": "الأداء الأسبوعي",
@@ -968,12 +956,6 @@
   "financeNewsSectionMarketSummary": "ملخّص السوق",
   "financeNewsHeroTitle": "عناوين اليوم.",
   "financeNewsEmptyState": "لا توجد أخبار.",
-  "financeNewsErrorPrefix": "خطأ: {error}",
-  "@financeNewsErrorPrefix": {
-    "placeholders": {
-      "error": {}
-    }
-  },
   "financeNewsSentimentPositive": "صعودي",
   "financeNewsSentimentNegative": "هبوطي",
   "financeNewsSentimentNeutral": "محايد",
@@ -1072,12 +1054,6 @@
   "healthWellnessScoreMenuSub": "الاستعداد اليومي وتفصيل المجالات",
   "healthReadinessLabel": "الاستعداد",
   "healthMetricMovement": "الحركة",
-  "healthErrorWithDetail": "خطأ: {error}",
-  "@healthErrorWithDetail": {
-    "placeholders": {
-      "error": {}
-    }
-  },
   "healthBiologyVitalsHeader": "الأحياء والمؤشرات الحيوية",
   "healthVitalTrendsTitle": "اتجاهات المؤشرات الحيوية والتحليل.",
   "healthVitalTrendsHeader": "اتجاهات المؤشرات الحيوية",
@@ -1204,12 +1180,6 @@
   "healthInteractionWarning": "تحذير من تداخل دوائي",
   "healthInteractionWarningBody": "قد يتداخل المغنيسيوم مع المضادات الحيوية إذا أُخذا بفاصل أقل من ساعتين.",
   "healthSupplementStackHeader": "مجموعة المكمّلات",
-  "healthMedSaveFailedSnack": "تعذّر حفظ الدواء: {error}",
-  "@healthMedSaveFailedSnack": {
-    "placeholders": {
-      "error": {}
-    }
-  },
   "healthVitalsTopBarLabel": "الصحة · المؤشرات الحيوية",
   "healthVitalSignalsTitle": "الإشارات الحيوية.",
   "healthBloodworkTopBarLabel": "الصحة · الأحياء · التحاليل المخبرية",
@@ -1645,12 +1615,6 @@
       "name": {}
     }
   },
-  "miscLoadFailed": "تعذّر التحميل: {error}",
-  "@miscLoadFailed": {
-    "placeholders": {
-      "error": {}
-    }
-  },
   "miscProgramDetailTopBarLabel": "البرنامج",
   "miscProgramDayProgressPill": "اليوم {currentDay} · {completed}/{total}",
   "@miscProgramDayProgressPill": {
@@ -1793,12 +1757,6 @@
   "miscPaywallPurchasePending": "عملية شرائك تنتظر الموافقة. سنُخطرك بعد تأكيدها.",
   "miscPaywallRestoreFailed": "فشلت الاستعادة: {error}",
   "@miscPaywallRestoreFailed": {
-    "placeholders": {
-      "error": {}
-    }
-  },
-  "miscPaywallPurchaseFailed": "فشل الشراء: {error}",
-  "@miscPaywallPurchaseFailed": {
     "placeholders": {
       "error": {}
     }
@@ -2152,12 +2110,6 @@
   "settingsSignedOutSnack": "تم تسجيل الخروج.",
   "settingsSignedOutRemoteUnconfirmedSnack": "تم تسجيل الخروج على هذا الجهاز. تعذّر تأكيد إبطال جلسة الخادم.",
   "settingsSignOutProviderBlockedSnack": "تعذّر حذف بيانات اعتماد المزوّد. حاول تسجيل الخروج مجددًا.",
-  "settingsSignOutFailedSnack": "فشل تسجيل الخروج: {error}",
-  "@settingsSignOutFailedSnack": {
-    "placeholders": {
-      "error": {}
-    }
-  },
   "settingsRowPlansTitle": "الخطط / الترقية",
   "settingsRowPlansSub": "مجاني / Premium — خيارات المتجر",
   "settingsSectionData": "البيانات",
@@ -2171,7 +2123,6 @@
   "settingsRowSyncNowSub": "مزامنة يدوية مع السحابة",
   "settingsSyncStartedSnack": "بدأت المزامنة.",
   "settingsSyncDoneSnack": "اكتملت المزامنة — بياناتك محدّثة.",
-  "settingsSyncFailedSnack": "فشلت المزامنة: {error}",
   "settingsSyncHeldSub": "بعض السجلات معلّقة — اضغط للمراجعة",
   "settingsSyncHeldDialogTitle": "سجلات معلّقة",
   "settingsSyncHeldDialogBody": "ظل هذا الجهاز دون اتصال لأكثر من 30 يومًا، لذلك لم يتم رفع بعض السجلات التي لم تعد موجودة على الخادم — ربما حذفها جهاز آخر. تحفظ إعادة المزامنة نسخة احتياطية على هذا الجهاز أولًا، ثم تحمّل الحالة الكاملة من الخادم (الخادم هو المرجع وتبقى السجلات المحذوفة محذوفة)، وتعيد إرسال تغييراتك غير المرسلة. تُهمل التغييرات على السجلات المحذوفة في مكان آخر.",
@@ -2620,12 +2571,6 @@
       "email": {}
     }
   },
-  "authResetFailed": "تعذّر إرسال رابط إعادة الضبط: {error}",
-  "@authResetFailed": {
-    "placeholders": {
-      "error": {}
-    }
-  },
   "categoriesValueWithUnit": "القيمة ({unit})",
   "@categoriesValueWithUnit": {
     "placeholders": {
@@ -2752,18 +2697,6 @@
   "@onboardingItemsCount": {
     "placeholders": {
       "count": {}
-    }
-  },
-  "onboardingSetupFailedRetry": "فشل الإعداد: {error}. حاول مجددًا.",
-  "@onboardingSetupFailedRetry": {
-    "placeholders": {
-      "error": {}
-    }
-  },
-  "onboardingSetupFailed": "فشل الإعداد: {error}",
-  "@onboardingSetupFailed": {
-    "placeholders": {
-      "error": {}
     }
   },
   "programsDurationDays": "{days} يومًا",
@@ -4819,14 +4752,6 @@
   },
   "aiJournalCloudDisabled": "الذكاء الاصطناعي غير مفعّل. يُحتفَظ بنصك؛ ويظل الإدخال اليدوي متاحًا.",
   "@aiJournalStatusError": {
-    "placeholders": {
-      "error": {
-        "type": "String"
-      }
-    }
-  },
-  "routinesBuilderSaveFailedSnack": "تعذّر الحفظ: {error}",
-  "@routinesBuilderSaveFailedSnack": {
     "placeholders": {
       "error": {
         "type": "String"
