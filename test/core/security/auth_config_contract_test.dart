@@ -1,0 +1,40 @@
+import 'dart:io';
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:lifeos/core/security/password_policy.dart';
+
+/// Returns the value of [key] inside TOML [section] (uncommented lines only).
+String? _tomlValue(String toml, String section, String key) {
+  var current = '';
+  for (final raw in toml.split('\n')) {
+    final line = raw.trim();
+    if (line.startsWith('#') || line.isEmpty) continue;
+    final header = RegExp(r'^\[([^\]]+)\]$').firstMatch(line);
+    if (header != null) {
+      current = header.group(1)!;
+      continue;
+    }
+    if (current != section) continue;
+    final kv = RegExp(r'^(\w+)\s*=\s*(.*)$').firstMatch(line);
+    if (kv != null && kv.group(1) == key) return kv.group(2)!.trim();
+  }
+  return null;
+}
+
+void main() {
+  final toml = File('supabase/config.toml').readAsStringSync();
+
+  test('server Auth policy: min 8, character classes, secure change', () {
+    expect(_tomlValue(toml, 'auth', 'minimum_password_length'), '8');
+    expect(
+      _tomlValue(toml, 'auth', 'password_requirements'),
+      '"lower_upper_letters_digits"',
+    );
+    expect(_tomlValue(toml, 'auth.email', 'secure_password_change'), 'true');
+  });
+
+  test('client policy is at least as strict as the server policy', () {
+    final min = int.parse(_tomlValue(toml, 'auth', 'minimum_password_length')!);
+    expect(PasswordPolicy.minLength, greaterThanOrEqualTo(min));
+  });
+}
