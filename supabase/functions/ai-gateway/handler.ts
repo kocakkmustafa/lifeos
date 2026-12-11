@@ -105,6 +105,10 @@ export type Provider = {
 };
 export type Reservation = { outcome: string; lease?: string };
 export type Dependencies = {
+  // YENI-12: true = the server also reads health/finance classes from the text.
+  // Optional; absent or false = today's behaviour exactly (task floor and the
+  // client's declaration only).
+  classDetect?(): boolean;
   providerDeadlineMs?: number; // Test port may shorten; production maximum is 20s.
   authenticate(req: Request): Promise<Caller | null>;
   policy(): Promise<Policy>;
@@ -676,14 +680,28 @@ export function createAiGateway(deps: Dependencies) {
       );
       // The base class, the task's floor and the declared class: every one of
       // them must be in the record (the declaration can only add to the set).
-      if (
-        !consent.granted ||
-        !requiredClasses(
-          task,
-          sensitivity,
-          detectClasses([text, ...(history ?? []).map((t) => t.text)]),
-        ).every((c) => consent.scope.includes(c))
-      ) return json(403, "consent_required");
+      // The text reading (YENI-12) is operator-switched, default off: reading
+      // the switch can never fail a request (an error counts as off).
+      let readText = false;
+      try {
+        readText = deps.classDetect?.() === true;
+      } catch { /* off */ }
+      const needed = requiredClasses(
+        task,
+        sensitivity,
+        readText
+          ? detectClasses([text, ...(history ?? []).map((t) => t.text)])
+          : [],
+      );
+      const held = consent.granted ? consent.scope : [];
+      const missing = needed.filter((c) => !held.includes(c));
+      if (missing.length > 0) {
+        // Class names only: never the text or the term that matched.
+        return Response.json({ error: "consent_required", missing }, {
+          status: 403,
+          headers: { "Cache-Control": "no-store" },
+        });
+      }
     } catch {
       return json(503, "consent_unavailable");
     }

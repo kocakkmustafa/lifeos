@@ -135,12 +135,19 @@ Rules the code and tests hold:
   source of scope. The server derives two things itself: a **floor per task type**
   (LIFE-194, below) and a conservative **reading of the text** (YENI-12,
   `ai-gateway/data_class.ts`: Turkish and English health/finance terms in the
-  message and the history turns). The request needs `normal`, every class of its
+  message and the history turns; text and terms are folded to ASCII first, so
+  "maas ve borc" is read, and short terms match from a word start only).
+  The text reading is **off by default**: it runs only when the operator sets the
+  Edge secret `AI_TEXT_CLASS_DETECT` to `1` or `true` (off = the task floor and the
+  declaration only, as before; an error reading the switch counts as off).
+  When on, the request needs `normal`, every class of its
   task's floor, every class found in the text, and the declared class. The
   client's `sensitivity` and the text reading can only **raise** that set;
   declaring `normal` (or nothing) does not lower it. A health/finance `ask` sent
-  unlabeled is now refused (`403 consent_required`) unless the record covers the
-  class found; mixed health+finance text needs both. `relationships` and other
+  unlabeled is then refused (`403 consent_required`) unless the record covers the
+  class found; mixed health+finance text needs both. The `403` body is
+  `{"error":"consent_required","missing":["health", ...]}`: class names only,
+  never the text or the matched term. `relationships` and other
   languages are not read from the text: there the declaration and the floor still
   decide, and the client contract (LIFE-155/108) must label by the record's
   class. The term list is a heuristic; a false positive refuses (safe direction).
@@ -219,7 +226,10 @@ for 1.6.1 users in between (LIFE-142 decides). The live step is the main account
 one extra class, gets `403 consent_required` on the journal entry screen, the
 Z-Report and the narrative path (the current client does not call `PUT`, sends no
 `sensitivity` and, until LIFE-193, turns every 403 into the paywall). `ask` is not
-affected. `GET` reports the granted scope but not the floor, so the 2.0 client has
+affected by the task floor; with the text reading switched on (`AI_TEXT_CLASS_DETECT`,
+default off, YENI-12) an `ask` that carries health/finance terms needs the same
+class, and the current client shows that 403 as a generic "unavailable" message
+(client mapping and consent card: LIFE-218), so the switch stays off until then. `GET` reports the granted scope but not the floor, so the 2.0 client has
 to hard-code "extraction = normal + health + finance" in its consent screen (contract
 line to LIFE-155/193). An optional, backward-compatible `taskFloor` field in the `GET`
 answer would remove that duplication; it is not part of this change.

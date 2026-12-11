@@ -42,9 +42,14 @@ const policy: Policy = {
   total_budget_nano_usd: 10000,
 };
 
-function fixture(scope: string[]) {
+// `detect` is the AI_TEXT_CLASS_DETECT switch as the port reports it.
+function fixture(scope: string[], detect: boolean | "throws" = true) {
   const state = { calls: 0, reserves: 0, consentReads: 0 };
   const deps: Dependencies = {
+    classDetect: () => {
+      if (detect === "throws") throw new Error("env");
+      return detect;
+    },
     authenticate: () => Promise.resolve({ userId: user, sessionId: session }),
     policy: () => Promise.resolve({ ...policy }),
     provider: () => ({
@@ -85,11 +90,15 @@ function fixture(scope: string[]) {
   return { deps, state, request };
 }
 
-async function post(scope: string[], patch: Record<string, unknown>) {
-  const f = fixture(scope);
+async function post(
+  scope: string[],
+  patch: Record<string, unknown>,
+  detect: boolean | "throws" = true,
+) {
+  const f = fixture(scope, detect);
   const res = await createAiGateway(f.deps)(f.request(patch));
-  await res.body?.cancel();
-  return { status: res.status, state: f.state };
+  const body = await res.json().catch(() => null);
+  return { status: res.status, state: f.state, body };
 }
 
 Deno.test("detectClasses reads health and finance, and only those", () => {
@@ -165,4 +174,82 @@ Deno.test("an out-of-contract task is refused before consent, quota or provider"
 Deno.test("a narrow in-contract task with plain text passes under the base grant", async () => {
   const r = await post(["normal"], { text: "what should I cook tonight?" });
   assert(r.status !== 403 && r.state.reserves === 1, `status ${r.status}`);
+});
+
+Deno.test("switch off (default): today's behaviour exactly, health text passes under normal", async () => {
+  for (const detect of [false, "throws"] as const) {
+    const r = await post(["normal"], {
+      text: "maaşım düştü, uyku düzenim bozuldu",
+    }, detect);
+    assert(r.status !== 403 && r.state.reserves === 1, `detect ${detect}`);
+  }
+  // No port at all (a deployment that never sets it) is off as well.
+  const f = fixture(["normal"]);
+  delete f.deps.classDetect;
+  const res = await createAiGateway(f.deps)(
+    f.request({ text: "uyku düzenim neden kötü?" }),
+  );
+  await res.body?.cancel();
+  assert(res.status !== 403 && f.state.reserves === 1, "no port");
+  // The declaration and the task floor still hold with the switch off.
+  const declared = await post(["normal"], { sensitivity: "health" }, false);
+  assert(declared.status === 403, "declaration");
+  const floor = await post(["normal"], { task: "journal_extract" }, false);
+  assert(floor.status === 403, "floor");
+});
+
+Deno.test("the 403 body names the missing classes only, never the text", async () => {
+  const text = "maaşım düştü, uyku düzenim bozuldu";
+  const r = await post(["normal", "health"], { text });
+  assert(r.status === 403 && r.body.error === "consent_required", "shape");
+  assert(JSON.stringify(r.body.missing) === '["finance"]', "missing");
+  assert(Object.keys(r.body).sort().join() === "error,missing", "keys");
+  assert(!JSON.stringify(r.body).includes("maaş"), "text leaked");
+  const none = await post([], { text: "hello" });
+  // An empty record: even the base class is missing.
+  assert(JSON.stringify(none.body.missing) === '["normal"]', "base class");
+});
+
+Deno.test("ASCII spelling and double spaces are read", () => {
+  assert(detectClasses(["maas ve borc"]).join() === "finance");
+  assert(detectClasses(["ILAC aldim, uykusuzum"]).join() === "health");
+  assert(detectClasses(["İLAÇ"]).join() === "health");
+  assert(detectClasses(["kan   şekeri yüksek"]).join() === "health");
+  assert(detectClasses(["kan  sekeri"]).join() === "health");
+});
+
+Deno.test("word start and ending: suffixes match, look-alikes do not", () => {
+  for (const ok of ["uykusuzum", "ilaçlarım", "doktoruma gittim", "my loans"]) {
+    assert(detectClasses([ok]).length === 1, ok);
+  }
+  for (
+    const no of [
+      "doktora tezi yazıyorum",
+      "Sloane called",
+      "the sleeper train",
+    ]
+  ) {
+    assert(detectClasses([no]).length === 0, no);
+  }
+});
+
+Deno.test("a term only in a history turn raises the need", async () => {
+  const r = await post(["normal"], {
+    text: "peki ne yapmalıyım?",
+    history: [
+      { role: "user", text: "tansiyon ilacımı unuttum" },
+      { role: "assistant", text: "anladım" },
+    ],
+  });
+  assert(JSON.stringify(r.body.missing) === '["health"]', "history");
+});
+
+Deno.test("with the switch on, an unreadable consent record still fails closed with 503", async () => {
+  const f = fixture(["normal"]);
+  const res = await createAiGateway({
+    ...f.deps,
+    consentStatus: () => Promise.reject(new Error("db")),
+  })(f.request({ text: "uyku düzenim" }));
+  await res.body?.cancel();
+  assert(res.status === 503 && f.state.reserves === 0, `${res.status}`);
 });
