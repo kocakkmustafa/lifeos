@@ -23,6 +23,9 @@ class AppLocalizationsId extends AppLocalizations {
   String get pendingWithdrawalBannerOk => 'Oke';
 
   @override
+  String get pendingWithdrawalBannerReopen => 'Aktifkan izin kembali';
+
+  @override
   String get bloodCatalogRangeTitle => 'Tentang rentang ini';
 
   @override

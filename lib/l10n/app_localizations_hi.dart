@@ -23,6 +23,9 @@ class AppLocalizationsHi extends AppLocalizations {
   String get pendingWithdrawalBannerOk => 'ठीक है';
 
   @override
+  String get pendingWithdrawalBannerReopen => 'अनुमतियाँ फिर से चालू करें';
+
+  @override
   String get bloodCatalogRangeTitle => 'इन सीमाओं के बारे में';
 
   @override

@@ -23,6 +23,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get pendingWithdrawalBannerOk => 'Entendido';
 
   @override
+  String get pendingWithdrawalBannerReopen => 'Volver a activar los permisos';
+
+  @override
   String get bloodCatalogRangeTitle => 'Acerca de estos rangos';
 
   @override
@@ -14547,6 +14550,9 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
 
   @override
   String get pendingWithdrawalBannerOk => 'Entendido';
+
+  @override
+  String get pendingWithdrawalBannerReopen => 'Volver a activar los permisos';
 
   @override
   String get bloodCatalogRangeTitle => 'Acerca de estos rangos';

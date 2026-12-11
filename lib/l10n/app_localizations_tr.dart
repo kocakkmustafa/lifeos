@@ -23,6 +23,9 @@ class AppLocalizationsTr extends AppLocalizations {
   String get pendingWithdrawalBannerOk => 'Tamam';
 
   @override
+  String get pendingWithdrawalBannerReopen => 'İzinleri yeniden aç';
+
+  @override
   String get bloodCatalogRangeTitle => 'Bu aralıklar hakkında';
 
   @override
