@@ -72,12 +72,13 @@ void main() {
   setUpAll(() async {
     tmp = await Directory.systemTemp.createTemp('full_export_test');
     Hive.init(tmp.path);
-    final entries = await Hive.openBox<dynamic>('lifeos_category_entries');
+    // Uygulama bu kutuları `Box<Map>` açar; dışa aktarım da Map tipiyle açar.
+    final entries = await Hive.openBox<Map>('lifeos_category_entries');
     await entries.put('e1', {'title': 'koşu', 'at': DateTime.utc(2026, 1, 2)});
     await entries.put('e2', {'title': 'okuma'});
-    final meta = await Hive.openBox<dynamic>('app_meta');
-    await meta.put('bloodType', 'AB-negatif-benzersiz');
-    await meta.put('api_key', _secretSentinel);
+    final meta = await Hive.openBox<Map>('app_meta');
+    await meta.put('bloodType', {'v': 'AB-negatif-benzersiz'});
+    await meta.put('api_key', {'v': _secretSentinel});
     final secure = await Hive.openBox<dynamic>('secure_settings');
     await secure.put('anything', _secretSentinel);
     final reg = await Hive.openBox<dynamic>('box_cipher_registry');
@@ -342,8 +343,8 @@ void main() {
     () async {
       EncryptedBoxOpener.debugCipherProvider = () async => null;
       addTearDown(() => EncryptedBoxOpener.debugCipherProvider = null);
-      final pre = await Hive.openBox<dynamic>('lifeos_lifestyle');
-      await pre.put('k', 'v');
+      final pre = await Hive.openBox<Map>('lifeos_lifestyle');
+      await pre.put('k', {'x': 'v'});
       await pre.close();
       expect(Hive.isBoxOpen('lifeos_lifestyle'), isFalse);
 
@@ -352,8 +353,8 @@ void main() {
       // Kendi açtığı da, zaten açık olan (app_meta) da açık kaldı.
       expect(Hive.isBoxOpen('lifeos_lifestyle'), isTrue);
       expect(Hive.isBoxOpen('app_meta'), isTrue);
-      expect(Hive.box<dynamic>('lifeos_lifestyle').get('k'), 'v');
-      await Hive.box<dynamic>('lifeos_lifestyle').close();
+      expect(Hive.box<Map>('lifeos_lifestyle').get('k'), {'x': 'v'});
+      await Hive.box<Map>('lifeos_lifestyle').close();
       await Hive.deleteBoxFromDisk('lifeos_lifestyle');
     },
   );

@@ -39,11 +39,12 @@ void main() {
     tmp = await Directory.systemTemp.createTemp('full_export_guards');
     Hive.init(tmp.path);
     EncryptedBoxOpener.debugCipherProvider = () async => null;
-    final pre = await Hive.openBox<dynamic>('lifeos_lifestyle');
-    await pre.put('k', 'degerA');
+    // Uygulama bu kutuları `Box<Map>` olarak açar; veri de Map'tir.
+    final pre = await Hive.openBox<Map>('lifeos_lifestyle');
+    await pre.put('k', {'v': 'degerA'});
     await pre.close();
-    final open = await Hive.openBox<dynamic>('app_meta');
-    await open.put('bloodType', 'AB-negatif');
+    final open = await Hive.openBox<Map>('app_meta');
+    await open.put('bloodType', {'v': 'AB-negatif'});
   });
 
   tearDownAll(() async {
@@ -57,7 +58,7 @@ void main() {
 
   setUp(() async {
     if (Hive.isBoxOpen('lifeos_lifestyle')) {
-      await Hive.box<dynamic>('lifeos_lifestyle').close();
+      await Hive.box<Map>('lifeos_lifestyle').close();
     }
   });
 
@@ -71,8 +72,8 @@ void main() {
       expect(zip['boxes/lifeos_lifestyle.json'], contains('degerA'));
       expect(Hive.isBoxOpen('app_meta'), isTrue);
       expect(Hive.isBoxOpen('lifeos_lifestyle'), isTrue);
-      expect(Hive.box<dynamic>('lifeos_lifestyle').get('k'), 'degerA');
-      expect(Hive.box<dynamic>('app_meta').get('bloodType'), 'AB-negatif');
+      expect(Hive.box<Map>('lifeos_lifestyle').get('k'), {'v': 'degerA'});
+      expect(Hive.box<Map>('app_meta').get('bloodType'), {'v': 'AB-negatif'});
     },
   );
 
@@ -82,7 +83,7 @@ void main() {
       final results = await Future.wait<Object>([
         service().buildZip(),
         service().buildZip(),
-        EncryptedBoxOpener.open<dynamic>('lifeos_lifestyle'),
+        EncryptedBoxOpener.open<Map>('lifeos_lifestyle'),
       ]);
       for (final r in results.whereType<Uint8List>()) {
         final zip = _unzip(r);
@@ -91,12 +92,12 @@ void main() {
         expect(zip['boxes/lifeos_lifestyle.json'], contains('degerA'));
       }
       expect(Hive.isBoxOpen('lifeos_lifestyle'), isTrue);
-      expect(Hive.box<dynamic>('lifeos_lifestyle').get('k'), 'degerA');
+      expect(Hive.box<Map>('lifeos_lifestyle').get('k'), {'v': 'degerA'});
     },
   );
 
   test('(a) kutuyu başka akış açmış: açık olan okunur, açık kalır', () async {
-    final other = await Hive.openBox<dynamic>('lifeos_lifestyle');
+    final other = await Hive.openBox<Map>('lifeos_lifestyle');
     final zip = _unzip(await service().buildZip());
     expect(zip['boxes/lifeos_lifestyle.json'], contains('degerA'));
     expect(other.isOpen, isTrue);

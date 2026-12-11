@@ -7,6 +7,7 @@ import 'package:meta/meta.dart';
 
 import 'package:lifeos/core/export/export_value_codec.dart';
 import 'package:lifeos/core/security/encrypted_box_opener.dart';
+import 'package:lifeos/core/storage/hive_service.dart';
 
 /// YENİ-59 dilim 1 · Okunabilir TAM dışa aktarım (çekirdek, ekran yok).
 ///
@@ -127,11 +128,44 @@ class FullExportService {
   /// başka akış kutuyu açmış olabilir: açmadan hemen önce yeniden bakılır;
   /// Açılan kutu KAPATILMAZ (bkz. [_dumpBoxLocked]).
   Future<Box<dynamic>?> _defaultBoxOpener(String name) async {
-    if (Hive.isBoxOpen(name)) return Hive.box<dynamic>(name);
+    // Hive CE `box<E>` tipi KATI eşler (`Box<Map>` açıkken `box<dynamic>`
+    // HiveError verir): açık kutu da uygulamanın tipiyle alınır.
+    if (Hive.isBoxOpen(name)) return _openTyped(name);
     if (!await Hive.boxExists(name)) return null;
-    if (Hive.isBoxOpen(name)) return Hive.box<dynamic>(name);
-    return EncryptedBoxOpener.open<dynamic>(name);
+    return _openTyped(name);
   }
+
+  /// Uygulamanın bir kutuyu açtığı değer tipi. Dışa aktarım açık bıraktığı
+  /// kutuyu aynı tiple açmalıdır: sonraki `Hive.box<Map>(ad)` ya da
+  /// `EncryptedBoxOpener.open<Map>(ad)` farklı tipte HiveError verir.
+  /// Varsayılan `Map`; istisnalar uygulamadaki açılışlarla eşleşir
+  /// (`HiveService._openAllBoxes`, `Hive.box(ad)`/`open(ad)` tipsiz çağrılar).
+  @visibleForTesting
+  static String boxValueType(String name) => switch (name) {
+    'daily_summaries' => 'DailySummary',
+    'lifeos_events' || 'lifeos_snapshots' => 'String',
+    'lifeos' ||
+    'health_baselines_rolling' ||
+    'finance_prefs' ||
+    'ai_feedback' ||
+    'brain_hidden_insights' ||
+    'l3_capture_events' => 'dynamic',
+    _ => 'Map',
+  };
+
+  /// Kutuyu [boxValueType] tipiyle, yalnız şifreli açıcı yoluyla açar.
+  static Future<Box<dynamic>> _openTyped(String name) => switch (name) {
+    'daily_summaries' => HiveService.openDailySummariesTyped(),
+    'lifeos_events' ||
+    'lifeos_snapshots' => EncryptedBoxOpener.open<String>(name),
+    'lifeos' ||
+    'health_baselines_rolling' ||
+    'finance_prefs' ||
+    'ai_feedback' ||
+    'brain_hidden_insights' ||
+    'l3_capture_events' => EncryptedBoxOpener.open<dynamic>(name),
+    _ => EncryptedBoxOpener.open<Map>(name),
+  };
 
   Future<T> _withBoxLock<T>(String name, Future<T> Function() body) async {
     final previous = _boxLocks[name] ?? Future<void>.value();

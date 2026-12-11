@@ -857,6 +857,10 @@ class HiveService {
   static Box<DailySummary> get dailySummariesBox =>
       Hive.box<DailySummary>(_dailySummariesBoxName);
 
+  /// Dışa aktarım için: kutuyu uygulamanın tipiyle (şifreli yoldan) açar.
+  static Future<Box<DailySummary>> openDailySummariesTyped() =>
+      EncryptedBoxOpener.open<DailySummary>(_dailySummariesBoxName);
+
   // ── Health Inventory ──────────────────────────────────────────────
 
   static List<Map<String, dynamic>> readSupplementInventory() {
