@@ -189,7 +189,9 @@ void main() {
       final second = production();
       await expectLater(query(second), throwsAssertionError);
       expect(DbInstanceGuard.openCount, 1);
-      await expectLater(second.close(), throwsAssertionError);
+      // LIFE-229A: açılamamış örneğin kapanışı artık düşmez (aksi halde anahtarı
+      // yitik telefonda sıfırlama düşerdi); kayıt yine tüketilmez.
+      await expectLater(second.close(), completes);
       expect(DbInstanceGuard.openCount, 1);
       await query(first);
       await first.close();
