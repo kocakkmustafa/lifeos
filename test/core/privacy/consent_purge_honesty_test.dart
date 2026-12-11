@@ -51,11 +51,15 @@ void main() {
   /// Sonraki açılış: Hive yeniden başlar (kutu dosyaları kalır).
   Future<void> relaunch() => HiveService.initForTesting(tempDir.path);
 
-  Future<List<String>> queued() async =>
-      (await SharedPreferences.getInstance()).getStringList(
-        PendingPurgeQueue.key,
-      ) ??
-      const [];
+  /// Kuyruktaki ÖZETLER (damga `@ms` soyulur; damga ayrı testte denetlenir).
+  Future<List<String>> queued() async => [
+    for (final e
+        in (await SharedPreferences.getInstance()).getStringList(
+              PendingPurgeQueue.key,
+            ) ??
+            const <String>[])
+      e.split('@').first,
+  ];
 
   setUp(() async {
     SharedPreferences.setMockInitialValues({});
@@ -258,6 +262,88 @@ void main() {
       expect(await s.purgeAccount(a), isFalse);
       expect(await queued(), [PendingPurgeQueue.digest(a)]);
     });
+  });
+
+  group('kuyruk damgası: yeniden girişten sonraki rıza silinmez', () {
+    final tNew = t0.add(const Duration(hours: 5));
+
+    /// Silme kutu kapalıyken kuyruğa girer (damga t0), sonra aynı hesap
+    /// yeniden giriş yapıp rıza verir, uygulama yeniden açılır.
+    Future<void> queueThenRegrant() async {
+      await closeBox();
+      expect(await service().purgeAccount(a), isFalse);
+      await relaunch();
+      expect(
+        await store.write(
+          store.read().withGrant(
+            ConsentPurpose.aiTransfer,
+            at: tNew,
+            source: 'relogin',
+            accountId: a,
+          ),
+        ),
+        isTrue,
+      );
+      expect(await store.writeSyncedScope(a, 'normal'), isTrue);
+    }
+
+    test('(a) yeniden giriş + yeni rıza sonrası yeniden deneme yeni rızayı '
+        'SİLMEZ', () async {
+      await queueThenRegrant();
+      expect(await service().retryPendingPurges(), 0);
+      final h = store.read().history(ConsentPurpose.aiTransfer, accountId: a);
+      expect(h.length, 1, reason: 'yalnız yeni olay kalır');
+      expect(h.single.decidedAt, tNew);
+      expect(
+        store.read().isGranted(ConsentPurpose.aiTransfer, accountId: a),
+        isTrue,
+      );
+      expect(store.readSyncedScope(a), 'normal', reason: 'yeni karara ait');
+      expect(await queued(), isEmpty);
+    });
+
+    test('(b) damgadan ESKİ olaylar yine silinir (diğer amaçlar dahil); '
+        'başka hesap kalır', () async {
+      await queueThenRegrant();
+      await service().retryPendingPurges();
+      expect(
+        store.read().history(ConsentPurpose.crashReport, accountId: a),
+        isEmpty,
+      );
+      expect(
+        store.read().isGranted(ConsentPurpose.crashReport, accountId: b),
+        isTrue,
+      );
+    });
+
+    test('eski biçimli (damgasız) girdi: önceki davranış, hesabın TÜM olayları '
+        'silinir', () async {
+      await closeBox();
+      final p = await SharedPreferences.getInstance();
+      await p.setStringList(PendingPurgeQueue.key, [
+        PendingPurgeQueue.digest(a),
+      ]);
+      await relaunch();
+      expect(await service().retryPendingPurges(), 0);
+      expect(
+        store.read().history(ConsentPurpose.aiTransfer, accountId: a),
+        isEmpty,
+      );
+    });
+
+    test(
+      'kuyruğa girdi damgalı yazılır ve yeniden add ilk damgayı korur',
+      () async {
+        await PendingPurgeQueue.add(a, at: t0);
+        await PendingPurgeQueue.add(a, at: tNew);
+        final raw = (await SharedPreferences.getInstance()).getStringList(
+          PendingPurgeQueue.key,
+        );
+        expect(raw, [
+          '${PendingPurgeQueue.digest(a)}@${t0.millisecondsSinceEpoch}',
+        ]);
+      },
+    );
   });
 
   test('açılış bağı (kaynak tripwire): BootScreen bekleyen silmeleri yeniden '

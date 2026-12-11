@@ -970,8 +970,11 @@ void main() {
     final queued = (await SharedPreferences.getInstance()).getStringList(
       PendingPurgeQueue.key,
     );
-    expect(queued, [PendingPurgeQueue.digest('user-a')]);
-    expect(queued!.any((e) => e.contains('user-a')), isFalse);
+    expect(
+      [for (final e in queued!) e.split('@').first],
+      [PendingPurgeQueue.digest('user-a')],
+    );
+    expect(queued.any((e) => e.contains('user-a')), isFalse);
 
     // Kutu sonraki açılışta açılır: kayıt yerinde (silme yapılmamıştı).
     await Hive.openBox<dynamic>('secure_settings');

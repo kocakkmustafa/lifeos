@@ -403,7 +403,7 @@ class ConsentService {
     if (ok) {
       await PendingPurgeQueue.remove(PendingPurgeQueue.digest(account));
     } else {
-      await PendingPurgeQueue.add(account);
+      await PendingPurgeQueue.add(account, at: _clock());
     }
     // Yazılamamış bir geri çekme (bellekte kapalı) başka hesapta durabilir:
     // silinen hesabın olaylarını ondan çıkar ama kapıyı yeniden AÇMA.
@@ -417,7 +417,8 @@ class ConsentService {
   /// silinmiş sayılmaz; kayıtta izi olmayan hesap (zaten silinmiş) kuyruktan
   /// düşer, ama okunamayan ham kayıt varsa düşmez (hesabı taşıyor olabilir).
   Future<int> retryPendingPurges() => _local<int>(() async {
-    final pending = await PendingPurgeQueue.pending();
+    final stamps = await PendingPurgeQueue.pendingStamps();
+    final pending = stamps.keys;
     if (pending.isEmpty) return 0;
     final known = store.knownAccounts();
     if (known == null) return pending.length;
@@ -436,9 +437,29 @@ class ConsentService {
         continue;
       }
       var ok = true;
+      final queuedAt = stamps[d];
       for (final a in matches) {
         try {
-          ok = await store.purgeAccount(a) && ok;
+          // Kuyruğa alındıktan SONRA aynı hesap yeniden rıza verdiyse o yeni
+          // olaylar silinmez (sessiz rıza kaybı + sunucuyla ayrışma olurdu);
+          // yalnız damgadan ESKİ olaylar gider. Damgasız (eski biçim) girdi ya
+          // da yeni olayı olmayan hesap: tam silme (önceki davranış).
+          final fresh = queuedAt == null
+              ? const <ConsentEntry>[]
+              : [
+                  for (final e in store.read().log)
+                    if (e.accountId == a && e.decidedAt.isAfter(queuedAt)) e,
+                ];
+          if (fresh.isEmpty) {
+            ok = await store.purgeAccount(a) && ok;
+          } else {
+            // Eşitleme kaydı da kalır: yeni karara aittir.
+            final keep = [
+              for (final e in store.read().log)
+                if (e.accountId != a || e.decidedAt.isAfter(queuedAt!)) e,
+            ];
+            ok = await store.write(ConsentSnapshot(keep)) && ok;
+          }
         } catch (_) {
           ok = false;
         }
