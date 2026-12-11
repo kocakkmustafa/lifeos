@@ -26,8 +26,18 @@ abstract interface class ConsentStore {
 
   /// Hesap silinince o hesabın TÜM rıza olaylarını ve eşitleme kaydını siler
   /// (başka hesapların ve hesapsız kanıtların olayları kalır). `false`: silme
-  /// doğrulanamadı (kayıt tutarlı kalır, çağıran yeniden dener).
+  /// doğrulanamadı (kayıt tutarlı kalır, çağıran yeniden dener). Depo kapalı ve
+  /// diskte veri varsa silme YAPILAMAZ: `false` (LIFE-232; "silindi" denmez).
   Future<bool> purgeAccount(String account);
+
+  /// Kayıtta (olaylar + eşitleme) izi olan hesaplar. `null`: depo şu an
+  /// okunamıyor ama diskte veri olabilir; hesaplar BİLİNMİYOR (yeniden deneme
+  /// kuyruğu bekler, kuyruktan hiçbir şey düşmez).
+  Set<String>? knownAccounts();
+
+  /// Okunamayan (bozuk) ham kayıt ya da yedeği var mı: hesap kimliği taşıyor
+  /// olabilir, bu yüzden eşleşmeyen bekleyen silme kuyruktan düşürülmez.
+  bool get hasUnreadableRecords;
 }
 
 /// `secure_settings` (AES şifreli Hive kutusu). Kayıt TEK JSON metni olarak
@@ -89,6 +99,12 @@ class SecureSettingsConsentStore implements ConsentStore {
 
   @override
   Future<bool> purgeAccount(String account) async {
+    // LIFE-232: kutu kapalıyken `readSecureSetting` null döner; "silinecek bir
+    // şey yok" gibi görünüp `true` dönmek hesabın kayıtlarını diskte bırakırdı.
+    // Diskte kutu dosyası varsa silme doğrulanamaz: `false`.
+    if (!HiveService.isSecureSettingsOpen) {
+      return !HiveService.secureSettingsOnDisk;
+    }
     final unreadableOk = await _purgeUnreadable(account);
     final current = read();
     final next = current.purgeAccount(account);
@@ -102,6 +118,33 @@ class SecureSettingsConsentStore implements ConsentStore {
     return unreadableOk &&
         recordsOk &&
         HiveService.readSecureSetting(syncedKey) == json;
+  }
+
+  @override
+  Set<String>? knownAccounts() {
+    if (!HiveService.isSecureSettingsOpen) {
+      return HiveService.secureSettingsOnDisk ? null : <String>{};
+    }
+    return {
+      ...read().accountIds(ConsentPurpose.values.toSet()),
+      ..._synced().keys,
+    };
+  }
+
+  @override
+  bool get hasUnreadableRecords {
+    // Bilinmeyen (yeni) şemalı geçerli kayıt okunamaz sayılmaz: `_purgeUnreadable`
+    // onu da silmez (LIFE-224 kararı), kuyrukta sonsuza dek bekletilmez.
+    final backup = HiveService.readSecureSetting(unreadableKey);
+    if (backup is String && backup.isNotEmpty && !_isUnknownSchema(backup)) {
+      return true;
+    }
+    final raw = HiveService.readSecureSetting(recordsKey);
+    return raw is String &&
+        raw.isNotEmpty &&
+        raw != ConsentCodec.encode(ConsentSnapshot.empty) &&
+        !_isUnknownSchema(raw) &&
+        ConsentCodec.decode(raw) == ConsentSnapshot.empty;
   }
 
   /// Okunamayan (bozuk) ham kayıt ve yedeği, hesabın olaylarını taşıyor
@@ -178,6 +221,15 @@ class InMemoryConsentStore implements ConsentStore {
     synced.remove(account);
     return true;
   }
+
+  @override
+  Set<String>? knownAccounts() => {
+    ..._snapshot.accountIds(ConsentPurpose.values.toSet()),
+    ...synced.keys,
+  };
+
+  @override
+  bool get hasUnreadableRecords => false;
 }
 
 /// Sensörsüz, eşzamanlı sorgular için: Sentry kancaları, açılış.
