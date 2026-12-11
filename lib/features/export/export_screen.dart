@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter/services.dart';
 
+import 'package:lifeos/core/error/app_failure_message.dart';
 import 'package:lifeos/features/common/state_view.dart';
 import 'package:lifeos/features/export/presentation/export_providers.dart';
 import 'package:lifeos/core/services/category_providers.dart';
@@ -187,7 +188,7 @@ class _ExportScreenState extends ConsumerState<ExportScreen> {
             const SizedBox(height: 8),
             StateView.error(
               title: l10n.exportErrorTitle,
-              message: exportState.error!,
+              message: appFailureMessage(l10n, exportState.error!).toString(),
             ),
           ],
         ],
