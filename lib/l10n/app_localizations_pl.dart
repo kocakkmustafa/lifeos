@@ -7828,6 +7828,13 @@ class AppLocalizationsPl extends AppLocalizations {
       'Nie udało się zrealizować żądania. Spróbuj ponownie.';
 
   @override
+  String get authErrorCaptchaFailed =>
+      'Weryfikacja bezpieczeństwa nie powiodła się. Spróbuj ponownie.';
+
+  @override
+  String get authCaptchaLabel => 'Weryfikacja bezpieczeństwa';
+
+  @override
   String get onb2HeroTitle => 'AI, które widzi całe Twoje życie.';
 
   @override

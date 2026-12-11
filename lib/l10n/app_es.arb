@@ -3346,6 +3346,8 @@
   "authErrorSessionExpired": "Tu sesión venció. Inicia sesión de nuevo.",
   "authErrorSessionChanged": "Tu sesión cambió. Abre un nuevo enlace de restablecimiento para continuar.",
   "authErrorUnavailable": "No pudimos completar esta solicitud. Inténtalo de nuevo.",
+  "authErrorCaptchaFailed": "No se superó la verificación de seguridad. Inténtalo de nuevo.",
+  "authCaptchaLabel": "Verificación de seguridad",
   "onb2HeroTitle": "Una IA que ve toda tu vida.",
   "onb2HeroTitleNoAi": "Toda tu vida, en un solo lugar.",
   "onb2HeroQuote": "Registro local. Las entradas manuales funcionan sin conexión.",

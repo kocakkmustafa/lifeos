@@ -7870,6 +7870,13 @@ class AppLocalizationsIt extends AppLocalizations {
       'Impossibile completare la richiesta. Riprova.';
 
   @override
+  String get authErrorCaptchaFailed =>
+      'Il controllo di sicurezza non è andato a buon fine. Riprova.';
+
+  @override
+  String get authCaptchaLabel => 'Controllo di sicurezza';
+
+  @override
   String get onb2HeroTitle => 'Un\'IA che vede tutta la tua vita.';
 
   @override

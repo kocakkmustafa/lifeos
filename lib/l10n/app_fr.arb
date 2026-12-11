@@ -3346,6 +3346,8 @@
   "authErrorSessionExpired": "Votre session a expiré. Reconnectez-vous.",
   "authErrorSessionChanged": "Votre session a changé. Ouvrez un nouveau lien de réinitialisation pour continuer.",
   "authErrorUnavailable": "Nous n’avons pas pu terminer cette demande. Réessayez.",
+  "authErrorCaptchaFailed": "La vérification de sécurité a échoué. Réessayez.",
+  "authCaptchaLabel": "Vérification de sécurité",
   "onb2HeroTitle": "Une IA qui voit l’ensemble de votre vie.",
   "onb2HeroTitleNoAi": "Toute votre vie, en un seul endroit.",
   "onb2HeroQuote": "Saisie locale. Les saisies manuelles fonctionnent hors ligne.",

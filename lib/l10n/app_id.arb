@@ -3346,6 +3346,8 @@
   "authErrorSessionExpired": "Sesi Anda kedaluwarsa. Masuk lagi.",
   "authErrorSessionChanged": "Sesi Anda berubah. Buka tautan reset baru untuk melanjutkan.",
   "authErrorUnavailable": "Kami tidak dapat menyelesaikan permintaan ini. Coba lagi.",
+  "authErrorCaptchaFailed": "Pemeriksaan keamanan gagal. Coba lagi.",
+  "authCaptchaLabel": "Pemeriksaan keamanan",
   "onb2HeroTitle": "AI yang melihat seluruh kehidupan Anda.",
   "onb2HeroTitleNoAi": "Seluruh hidup Anda, di satu tempat.",
   "onb2HeroQuote": "Pencatatan lokal. Entri manual berfungsi secara offline.",

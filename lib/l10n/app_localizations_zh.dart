@@ -7518,6 +7518,12 @@ class AppLocalizationsZh extends AppLocalizations {
   String get authErrorUnavailable => '无法完成此请求，请重试。';
 
   @override
+  String get authErrorCaptchaFailed => '安全验证未通过，请重试。';
+
+  @override
+  String get authCaptchaLabel => '安全验证';
+
+  @override
   String get onb2HeroTitle => '洞察你整个生活的 AI。';
 
   @override
@@ -21349,6 +21355,12 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get authErrorUnavailable => '无法完成此请求，请重试。';
+
+  @override
+  String get authErrorCaptchaFailed => '安全验证未通过，请重试。';
+
+  @override
+  String get authCaptchaLabel => '安全验证';
 
   @override
   String get onb2HeroTitle => '洞察你整个生活的 AI。';

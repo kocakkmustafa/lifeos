@@ -7814,6 +7814,12 @@ class AppLocalizationsId extends AppLocalizations {
       'Kami tidak dapat menyelesaikan permintaan ini. Coba lagi.';
 
   @override
+  String get authErrorCaptchaFailed => 'Pemeriksaan keamanan gagal. Coba lagi.';
+
+  @override
+  String get authCaptchaLabel => 'Pemeriksaan keamanan';
+
+  @override
   String get onb2HeroTitle => 'AI yang melihat seluruh kehidupan Anda.';
 
   @override

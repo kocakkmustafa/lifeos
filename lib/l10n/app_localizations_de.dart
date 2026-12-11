@@ -7850,6 +7850,13 @@ class AppLocalizationsDe extends AppLocalizations {
       'Diese Anfrage konnte nicht abgeschlossen werden. Versuche es erneut.';
 
   @override
+  String get authErrorCaptchaFailed =>
+      'Die Sicherheitsprüfung ist fehlgeschlagen. Versuche es erneut.';
+
+  @override
+  String get authCaptchaLabel => 'Sicherheitsprüfung';
+
+  @override
   String get onb2HeroTitle => 'Eine KI, die dein ganzes Leben sieht.';
 
   @override

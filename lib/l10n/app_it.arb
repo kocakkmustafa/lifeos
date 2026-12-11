@@ -3346,6 +3346,8 @@
   "authErrorSessionExpired": "La sessione è scaduta. Accedi di nuovo.",
   "authErrorSessionChanged": "La sessione è cambiata. Apri un nuovo link di reimpostazione per continuare.",
   "authErrorUnavailable": "Impossibile completare la richiesta. Riprova.",
+  "authErrorCaptchaFailed": "Il controllo di sicurezza non è andato a buon fine. Riprova.",
+  "authCaptchaLabel": "Controllo di sicurezza",
   "onb2HeroTitle": "Un'IA che vede tutta la tua vita.",
   "onb2HeroTitleNoAi": "Tutta la tua vita, in un unico posto.",
   "onb2HeroQuote": "Registrazione locale. Le voci manuali funzionano offline.",

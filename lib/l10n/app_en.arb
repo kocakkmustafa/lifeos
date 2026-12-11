@@ -3509,6 +3509,8 @@
   "authErrorSessionExpired": "Your session has expired. Sign in again.",
   "authErrorSessionChanged": "Your session changed. Open a new reset link to continue.",
   "authErrorUnavailable": "We couldn't complete this request. Try again.",
+  "authErrorCaptchaFailed": "The security check didn't pass. Try again.",
+  "authCaptchaLabel": "Security check",
   "onb2HeroTitle": "An AI that sees your whole life.",
   "onb2HeroTitleNoAi": "Your whole life, in one place.",
   "@onb2HeroTitleNoAi": {

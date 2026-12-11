@@ -4378,6 +4378,8 @@
   "authErrorSessionExpired": "Twoja sesja wygasła. Zaloguj się ponownie.",
   "authErrorSessionChanged": "Twoja sesja się zmieniła. Aby kontynuować, otwórz nowy link resetujący.",
   "authErrorUnavailable": "Nie udało się zrealizować żądania. Spróbuj ponownie.",
+  "authErrorCaptchaFailed": "Weryfikacja bezpieczeństwa nie powiodła się. Spróbuj ponownie.",
+  "authCaptchaLabel": "Weryfikacja bezpieczeństwa",
   "onb2HeroTitle": "AI, które widzi całe Twoje życie.",
   "onb2HeroTitleNoAi": "Całe Twoje życie w jednym miejscu.",
   "onb2HeroQuote": "Zapisy lokalne. Ręczne wpisy działają offline.",

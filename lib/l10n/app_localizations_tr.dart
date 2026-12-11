@@ -7755,6 +7755,13 @@ class AppLocalizationsTr extends AppLocalizations {
   String get authErrorUnavailable => 'İşlem tamamlanamadı. Yeniden dene.';
 
   @override
+  String get authErrorCaptchaFailed =>
+      'Güvenlik doğrulaması geçilemedi. Yeniden dene.';
+
+  @override
+  String get authCaptchaLabel => 'Güvenlik doğrulaması';
+
+  @override
   String get onb2HeroTitle => 'Hayatının tamamını gören bir AI.';
 
   @override

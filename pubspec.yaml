@@ -133,6 +133,7 @@ dependencies:
   pdf_graphics: ^16.1.0
   pdf_document: ^16.1.0
   pdf_cos: ^16.1.0
+  webview_flutter: ^4.14.1
 
 dev_dependencies:
   # Test-only storage seam; pin the already resolved transitive version.
