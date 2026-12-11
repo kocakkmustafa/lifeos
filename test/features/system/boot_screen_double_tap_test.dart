@@ -61,14 +61,25 @@ void main() {
 
   testWidgets('Çift dokunuş tek tam açılış koşturur', (tester) async {
     var gateRuns = 0;
-    Future<void> settle() async {
-      for (var i = 0; i < 100; i++) {
+    var opens = 0;
+    // Koşul tabanlı bekleme: sabit süreye değil, gözlenen duruma bağlıdır.
+    // Üst sınır yalnız takılma güvenliğidir (yavaş makinede de yeter).
+    Future<void> pumpUntil(bool Function() done) async {
+      for (var i = 0; i < 2000 && !done(); i++) {
         await tester.runAsync(
-          () => Future<void>.delayed(const Duration(milliseconds: 10)),
+          () => Future<void>.delayed(const Duration(milliseconds: 2)),
         );
         await tester.pump(const Duration(milliseconds: 16));
       }
+      expect(done(), isTrue, reason: 'beklenen duruma ulaşılmadı');
+      // Sessizlik: fazladan bir açılış başlamışsa görünmesi için birkaç kare.
+      for (var i = 0; i < 25; i++) {
+        await tester.runAsync(() => Future<void>.delayed(Duration.zero));
+        await tester.pump(const Duration(milliseconds: 16));
+      }
     }
+
+    bool recoveryShown() => find.byType(RecoveryScreen).evaluate().isNotEmpty;
 
     await tester.runAsync(
       () => tester.pumpWidget(
@@ -81,6 +92,7 @@ void main() {
             appDatabaseProvider.overrideWith((ref) {
               final db = AppDatabase.forTesting(
                 OpenFailureTolerantLazyDatabase(() async {
+                  opens++;
                   throw StateError('fixture: açılış hatası');
                 }),
               );
@@ -97,7 +109,7 @@ void main() {
         ),
       ),
     );
-    await settle();
+    await pumpUntil(() => opens >= 1 && recoveryShown());
     expect(find.byType(RecoveryScreen), findsOneWidget);
     expect(gateRuns, 1);
 
@@ -105,13 +117,14 @@ void main() {
     final retry = find.text('Try again');
     await tester.tap(retry);
     await tester.tap(retry, warnIfMissed: false);
-    await settle();
+    await pumpUntil(() => opens >= 2 && recoveryShown());
 
     expect(
       gateRuns,
       2,
       reason: 'çift dokunuş iki tam açılış başlatmamalı (1 ilk + 1 yeniden)',
     );
+    expect(opens, 2, reason: 'veri tabanı da yalnız bir kez daha açılır');
     await tester.pumpWidget(const SizedBox.shrink());
   });
 }
