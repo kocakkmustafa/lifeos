@@ -292,9 +292,14 @@ class HiveService {
       // Şifre anahtarı yokken göç yok (düz kutu açılmaz, eski kopya kalır).
       if (_cipher != null) await _migrateUserProfile();
       if (_cipher != null) await _migrateResyncBackups();
-      await _migrateAppMetaRest();
     } catch (e) {
       debugPrint('HiveService: profile migration deferred: $e');
+    }
+    try {
+      // Ayrı blok: profil/yedek göçü düşse de ham hata metni temizliği koşar.
+      await _migrateAppMetaRest();
+    } catch (e) {
+      debugPrint('HiveService: app_meta migration deferred: $e');
     }
     // LO-T3-D07: a restore interrupted by a crash/kill is rolled back to its
     // exact pre-restore content before anything reads these boxes.
