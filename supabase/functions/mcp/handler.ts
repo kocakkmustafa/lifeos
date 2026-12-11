@@ -233,7 +233,32 @@ async function readLimitedBody(
   return new TextDecoder().decode(all);
 }
 
-export function createMcpHandler(deps: Dependencies) {
+const WINDOW_MS = 60_000;
+
+export function createMcpHandler(
+  deps: Dependencies,
+  now: () => number = Date.now,
+) {
+  // YENI-8: per-token in-process window. The database counter (recentCalls)
+  // only moves after a log write, so parallel requests that resolved together
+  // would all see the same value; this window is reserved synchronously.
+  const windows = new Map<string, number[]>();
+  const reserve = (tokenId: string, dbCount: number): boolean => {
+    const t = now();
+    const live = (windows.get(tokenId) ?? []).filter((x) => t - x < WINDOW_MS);
+    if (Math.max(dbCount, live.length) >= RATE_LIMIT_PER_MINUTE) {
+      windows.set(tokenId, live);
+      return false;
+    }
+    live.push(t);
+    windows.set(tokenId, live);
+    if (windows.size > 1000) {
+      for (const [k, v] of windows) {
+        if (v.every((x) => t - x >= WINDOW_MS)) windows.delete(k);
+      }
+    }
+    return true;
+  };
   return async (req: Request): Promise<Response> => {
     if (req.method !== "POST") return new Response(null, { status: 405 });
     const token = parseToken(req.headers.get("authorization"));
@@ -261,6 +286,15 @@ export function createMcpHandler(deps: Dependencies) {
       return json({ error: "unauthorized" }, 401);
     }
 
+    // Rate limit applies to every method, before the body is read.
+    if (!reserve(token.tokenId, resolved.recentCalls)) {
+      await req.body?.cancel();
+      try {
+        await deps.log(token.tokenId, "(any)", null, 0, "rate_limited");
+      } catch { /* logging must not mask the 429 */ }
+      return rpcError(null, -32000, "rate limited", 429);
+    }
+
     const raw = await readLimitedBody(req, MAX_BODY_BYTES);
     if (raw === null) return rpcError(null, -32600, "request too large", 413);
     let msg: {
@@ -274,6 +308,15 @@ export function createMcpHandler(deps: Dependencies) {
       return rpcError(null, -32700, "parse error");
     }
     const id = msg.id;
+    // Non-tool methods are logged too so the database counter sees them.
+    if (
+      ["initialize", "notifications/initialized", "ping", "tools/list"]
+        .includes(String(msg.method))
+    ) {
+      try {
+        await deps.log(token.tokenId, String(msg.method), null, 0, "ok");
+      } catch { /* best effort */ }
+    }
     switch (msg.method) {
       case "initialize":
         return json({
@@ -296,16 +339,6 @@ export function createMcpHandler(deps: Dependencies) {
       case "tools/call": {
         const name = String(msg.params?.name ?? "");
         const args = (msg.params?.arguments ?? {}) as Record<string, unknown>;
-        if (resolved.recentCalls >= RATE_LIMIT_PER_MINUTE) {
-          await deps.log(
-            token.tokenId,
-            name.slice(0, 40),
-            null,
-            0,
-            "rate_limited",
-          );
-          return rpcError(id, -32000, "rate limited", 429);
-        }
         let snap: Snapshot;
         try {
           snap = await openSnapshot(resolved, token.key, token.tokenId);
