@@ -6,7 +6,9 @@ import 'package:flutter/material.dart';
 import 'package:lifeos/core/database/database_boot_manager.dart';
 import 'package:lifeos/core/integrity/secure_wipe_service.dart';
 import 'package:lifeos/core/integrity/recovery_orchestrator.dart';
+import 'package:lifeos/core/error/app_failure_from.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
+import 'package:lifeos/shared/widgets/failure_detail.dart';
 import 'package:lifeos/shared/design/tokens.dart';
 
 /// Production recovery screen when DB boot fails. Retry or reset local data.
@@ -112,13 +114,11 @@ class _RecoveryScreenState extends State<RecoveryScreen> {
           if (mounted) {
             widget.onRetry();
           }
-        } catch (e) {
+        } catch (e, st) {
           if (mounted) {
-            ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(
-                content: Text(l10n.sysRecoveryResetFailed(e.toString())),
-              ),
-            );
+            ScaffoldMessenger.of(
+              context,
+            ).showSnackBar(failureSnackBar(context, appFailureFrom(e, st)));
           }
         } finally {
           if (mounted) setState(() => _isWiping = false);

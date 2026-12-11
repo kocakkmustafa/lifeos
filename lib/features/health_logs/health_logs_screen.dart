@@ -8,7 +8,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:lifeos/features/common/state_view.dart';
 import 'package:lifeos/features/health_logs/presentation/health_logs_provider.dart';
+import 'package:lifeos/core/error/app_failure_from.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
+import 'package:lifeos/shared/widgets/failure_detail.dart';
 import 'package:lifeos/shared/design/life_kit.dart';
 import 'package:lifeos/shared/design/life_strings.dart';
 import 'package:lifeos/shared/design/life_strings_ben_d.dart';
@@ -48,8 +50,8 @@ class HealthLogsScreen extends ConsumerWidget {
             const SizedBox(height: 8),
             Text(l10n.healthLogsErrorTitle, style: LifeType.cardTitle(context)),
             const SizedBox(height: 6),
-            Text(
-              error.toString(),
+            FailureDetailBlock(
+              failure: appFailureFrom(error),
               textAlign: TextAlign.center,
               style: LifeType.caption(context),
             ),

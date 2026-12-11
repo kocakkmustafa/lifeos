@@ -9,7 +9,9 @@ import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 
 import 'package:lifeos/domain/ai/amount_like_text.dart';
+import 'package:lifeos/core/error/app_failure_from.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
+import 'package:lifeos/shared/widgets/failure_detail.dart';
 import 'package:lifeos/features/brain/brain_providers.dart';
 import 'package:lifeos/features/brain/brain_service.dart';
 import 'package:lifeos/features/brain/data/hidden_insights_store.dart';
@@ -430,10 +432,10 @@ class _BrainInsightsScreenState extends ConsumerState<_BrainInsightsBody>
               padding: EdgeInsets.symmetric(vertical: 28),
               child: Center(child: CircularProgressIndicator()),
             ),
-            error: (e, _) => Padding(
+            error: (e, st) => Padding(
               padding: const EdgeInsets.symmetric(vertical: 8),
-              child: Text(
-                l10n.brainInsightsLoadError('$e'),
+              child: FailureDetailBlock(
+                failure: appFailureFrom(e, st),
                 style: LifeType.caption(context),
               ),
             ),

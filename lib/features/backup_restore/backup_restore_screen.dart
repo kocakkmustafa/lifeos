@@ -2,7 +2,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'package:lifeos/core/error/app_failure_from.dart';
 import 'package:lifeos/core/storage/backup_models.dart';
+import 'package:lifeos/shared/widgets/failure_detail.dart';
 import 'package:lifeos/core/storage/backup_lifecycle.dart';
 import 'package:lifeos/features/common/state_view.dart';
 import 'package:lifeos/features/backup_restore/presentation/backup_restore_provider.dart';
@@ -71,8 +73,8 @@ class _BackupRestoreScreenState extends ConsumerState<BackupRestoreScreen> {
               style: LifeType.cardTitle(context),
             ),
             const SizedBox(height: 6),
-            Text(
-              error.toString(),
+            FailureDetailBlock(
+              failure: appFailureFrom(error),
               textAlign: TextAlign.center,
               style: LifeType.caption(context),
             ),

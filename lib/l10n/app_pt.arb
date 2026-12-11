@@ -128,7 +128,7 @@
   "biologicalAge": "Idade biológica",
   "brainTopBarLabel": "Brain",
   "brainCrossPatternsHero": "Cruze padrões.",
-  "brainInsightsLoadError": "Não foi possível carregar as análises: {error}",
+  "appFailureDetailsLabel": "Detalhes",
   "@brainInsightsLoadError": {
     "placeholders": {
       "error": {}
@@ -392,7 +392,6 @@
   "aiReportNoteHint": "Adicione detalhes (opcional)",
   "aiReportSubmit": "Enviar relato",
   "aiReportSaved": "Obrigado — seu relato foi salvo neste dispositivo.",
-  "brainSettingsCellCountReadError": "Não foi possível ler a contagem de células: {error}",
   "@brainSettingsCellCountReadError": {
     "placeholders": {
       "error": {}
@@ -2200,7 +2199,6 @@
   "doctorReportPeriod90": "Últimos 90 dias",
   "doctorReportNote": "O PDF é gerado em inglês para facilitar o compartilhamento com profissionais de saúde. Nada sai do seu dispositivo, a menos que você escolha compartilhar.",
   "doctorReportGenerate": "Gerar e compartilhar",
-  "doctorReportFailed": "Não foi possível gerar o relatório: {error}",
   "settingsRowBackupTitle": "Backup",
   "settingsRowBackupSub": "Backup local parcial",
   "settingsRowArchiveTitle": "Arquivo",
@@ -3117,7 +3115,6 @@
   "templatesUseCta": "Usar este modelo",
   "templatesCustomizeFirst": "Personalizar primeiro",
   "templatesStartStepByStep": "Começar passo a passo",
-  "templatesSaveFailed": "Não foi possível salvar a rotina: {error}",
   "@templatesSaveFailed": {
     "placeholders": {
       "error": {}
@@ -3148,7 +3145,6 @@
   "templatesBack": "Voltar",
   "templatesFinishAddRoutine": "Finalizar e adicionar à rotina",
   "templatesNextStep": "Próximo passo",
-  "templatesAddFailed": "Não foi possível adicionar: {error}",
   "@templatesAddFailed": {
     "placeholders": {
       "error": {}
@@ -4822,7 +4818,6 @@
     }
   },
   "aiJournalCloudDisabled": "A IA não está ativada. Seu texto foi mantido; o registro manual continua disponível.",
-  "aiJournalStatusError": "Erro: {error}",
   "@aiJournalStatusError": {
     "placeholders": {
       "error": {
@@ -4887,7 +4882,6 @@
     }
   },
   "sysRecoveryConfirm": "Confirmar",
-  "sysRecoveryResetFailed": "Falha ao redefinir: {error}",
   "@sysRecoveryResetFailed": {
     "placeholders": {
       "error": {
@@ -5670,7 +5664,6 @@
   "importDecimalSepComma": "Vírgula (1234,56)",
   "importReasonAmbiguousNumber": "Número ambíguo — escolha um separador decimal",
   "importWarnMultiMood": "Alguns dias tinham mais de um registro de humor — apenas o último do arquivo foi mantido.",
-  "importErrorRead": "Não foi possível ler o arquivo: {error}",
   "@importErrorRead": {
     "placeholders": {
       "error": {

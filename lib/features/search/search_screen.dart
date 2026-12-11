@@ -5,6 +5,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import 'package:lifeos/core/domain/category_models.dart';
+import 'package:lifeos/core/error/app_failure_from.dart';
+import 'package:lifeos/shared/widgets/failure_detail.dart';
 import 'package:lifeos/core/storage/hive_service.dart';
 import 'package:lifeos/features/search/presentation/search_providers.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
@@ -319,7 +321,10 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
       children: [
         LifeCard(
           title: l10n.searchErrorTitle,
-          child: Text(error.toString(), style: LifeType.body(context)),
+          child: FailureDetailBlock(
+            failure: appFailureFrom(error),
+            style: LifeType.body(context),
+          ),
         ),
       ],
     );

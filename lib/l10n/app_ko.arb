@@ -128,7 +128,7 @@
   "biologicalAge": "생물학적 나이",
   "brainTopBarLabel": "브레인",
   "brainCrossPatternsHero": "서로 연결된 패턴.",
-  "brainInsightsLoadError": "분석을 불러오지 못했습니다: {error}",
+  "appFailureDetailsLabel": "세부 정보",
   "@brainInsightsLoadError": {
     "placeholders": {
       "error": {}
@@ -392,7 +392,6 @@
   "aiReportNoteHint": "자세한 내용 추가(선택 사항)",
   "aiReportSubmit": "신고 제출",
   "aiReportSaved": "감사합니다. 신고 내용을 이 기기에 저장했습니다.",
-  "brainSettingsCellCountReadError": "셀 수를 읽지 못했습니다: {error}",
   "@brainSettingsCellCountReadError": {
     "placeholders": {
       "error": {}
@@ -2200,7 +2199,6 @@
   "doctorReportPeriod90": "최근 90일",
   "doctorReportNote": "의료진과 쉽게 공유할 수 있도록 PDF는 영어로 생성됩니다. 직접 공유하기 전에는 어떤 내용도 기기 밖으로 나가지 않습니다.",
   "doctorReportGenerate": "생성 및 공유",
-  "doctorReportFailed": "보고서를 생성하지 못했습니다: {error}",
   "settingsRowBackupTitle": "백업",
   "settingsRowBackupSub": "기기 내 부분 백업",
   "settingsRowArchiveTitle": "보관함",
@@ -3117,7 +3115,6 @@
   "templatesUseCta": "이 템플릿 사용",
   "templatesCustomizeFirst": "먼저 맞춤 설정",
   "templatesStartStepByStep": "단계별로 시작",
-  "templatesSaveFailed": "루틴을 저장하지 못했습니다: {error}",
   "@templatesSaveFailed": {
     "placeholders": {
       "error": {}
@@ -3148,7 +3145,6 @@
   "templatesBack": "뒤로",
   "templatesFinishAddRoutine": "완료하고 루틴에 추가",
   "templatesNextStep": "다음 단계",
-  "templatesAddFailed": "추가하지 못했습니다: {error}",
   "@templatesAddFailed": {
     "placeholders": {
       "error": {}
@@ -4822,7 +4818,6 @@
     }
   },
   "aiJournalCloudDisabled": "AI가 켜져 있지 않습니다. 텍스트는 유지되며 수동 입력을 계속 사용할 수 있습니다.",
-  "aiJournalStatusError": "오류: {error}",
   "@aiJournalStatusError": {
     "placeholders": {
       "error": {
@@ -4887,7 +4882,6 @@
     }
   },
   "sysRecoveryConfirm": "확인",
-  "sysRecoveryResetFailed": "초기화하지 못했습니다: {error}",
   "@sysRecoveryResetFailed": {
     "placeholders": {
       "error": {
@@ -5670,7 +5664,6 @@
   "importDecimalSepComma": "쉼표(1234,56)",
   "importReasonAmbiguousNumber": "숫자가 모호합니다. 소수점 구분 기호를 선택하세요",
   "importWarnMultiMood": "일부 날짜에 기분 기록이 여러 개 있어 파일의 마지막 기록만 유지했습니다.",
-  "importErrorRead": "파일을 읽지 못했습니다: {error}",
   "@importErrorRead": {
     "placeholders": {
       "error": {

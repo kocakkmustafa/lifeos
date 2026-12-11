@@ -128,7 +128,7 @@
   "biologicalAge": "जैविक आयु",
   "brainTopBarLabel": "ब्रेन",
   "brainCrossPatternsHero": "अलग-अलग क्षेत्रों के पैटर्न।",
-  "brainInsightsLoadError": "विश्लेषण लोड नहीं हो सका: {error}",
+  "appFailureDetailsLabel": "विवरण",
   "@brainInsightsLoadError": {
     "placeholders": {
       "error": {}
@@ -392,7 +392,6 @@
   "aiReportNoteHint": "जानकारी जोड़ें (वैकल्पिक)",
   "aiReportSubmit": "रिपोर्ट जमा करें",
   "aiReportSaved": "धन्यवाद — आपकी रिपोर्ट इस डिवाइस पर सहेज दी गई है।",
-  "brainSettingsCellCountReadError": "सेल की संख्या नहीं पढ़ी जा सकी: {error}",
   "@brainSettingsCellCountReadError": {
     "placeholders": {
       "error": {}
@@ -2199,7 +2198,6 @@
   "doctorReportPeriod90": "पिछले 90 दिन",
   "doctorReportNote": "चिकित्सकों के साथ आसानी से साझा करने के लिए PDF अंग्रेज़ी में बनती है। आपके साझा करने का चुनाव करने तक कुछ भी डिवाइस से बाहर नहीं जाता।",
   "doctorReportGenerate": "बनाएँ और साझा करें",
-  "doctorReportFailed": "रिपोर्ट नहीं बनाई जा सकी: {error}",
   "settingsRowBackupTitle": "बैकअप",
   "settingsRowBackupSub": "स्थानीय आंशिक बैकअप",
   "settingsRowArchiveTitle": "संग्रह",
@@ -3116,7 +3114,6 @@
   "templatesUseCta": "यह टेम्पलेट इस्तेमाल करें",
   "templatesCustomizeFirst": "पहले अपने अनुसार बदलें",
   "templatesStartStepByStep": "कदम-दर-कदम शुरू करें",
-  "templatesSaveFailed": "दिनचर्या सहेजी नहीं जा सकी: {error}",
   "@templatesSaveFailed": {
     "placeholders": {
       "error": {}
@@ -3147,7 +3144,6 @@
   "templatesBack": "पीछे",
   "templatesFinishAddRoutine": "पूरा करें और दिनचर्या में जोड़ें",
   "templatesNextStep": "अगला चरण",
-  "templatesAddFailed": "जोड़ा नहीं जा सका: {error}",
   "@templatesAddFailed": {
     "placeholders": {
       "error": {}
@@ -4819,7 +4815,6 @@
     }
   },
   "aiJournalCloudDisabled": "AI चालू नहीं है। आपका लिखा हुआ सुरक्षित है; खुद प्रविष्टि करना उपलब्ध है।",
-  "aiJournalStatusError": "त्रुटि: {error}",
   "@aiJournalStatusError": {
     "placeholders": {
       "error": {
@@ -4884,7 +4879,6 @@
     }
   },
   "sysRecoveryConfirm": "पुष्टि करें",
-  "sysRecoveryResetFailed": "रीसेट नहीं हो सका: {error}",
   "@sysRecoveryResetFailed": {
     "placeholders": {
       "error": {
@@ -5666,7 +5660,6 @@
   "importDecimalSepComma": "अल्पविराम (1234,56)",
   "importReasonAmbiguousNumber": "संख्या अस्पष्ट है — दशमलव विभाजक चुनें",
   "importWarnMultiMood": "कुछ दिनों में मनोदशा की एक से अधिक प्रविष्टियाँ थीं — फ़ाइल की केवल अंतिम प्रविष्टि रखी गई।",
-  "importErrorRead": "फ़ाइल पढ़ी नहीं जा सकी: {error}",
   "@importErrorRead": {
     "placeholders": {
       "error": {

@@ -128,7 +128,7 @@
   "biologicalAge": "生物学的年齢",
   "brainTopBarLabel": "Brain",
   "brainCrossPatternsHero": "分野をまたぐパターン。",
-  "brainInsightsLoadError": "分析を読み込めませんでした：{error}",
+  "appFailureDetailsLabel": "詳細",
   "@brainInsightsLoadError": {
     "placeholders": {
       "error": {}
@@ -392,7 +392,6 @@
   "aiReportNoteHint": "詳細を追加（任意）",
   "aiReportSubmit": "報告を送信",
   "aiReportSaved": "ありがとうございます。報告をこの端末に保存しました。",
-  "brainSettingsCellCountReadError": "セル数を読み取れませんでした：{error}",
   "@brainSettingsCellCountReadError": {
     "placeholders": {
       "error": {}
@@ -2200,7 +2199,6 @@
   "doctorReportPeriod90": "過去90日間",
   "doctorReportNote": "医療専門家と共有しやすいよう、PDFは英語で作成されます。自分で共有を選ばない限り、データが端末の外に出ることはありません。",
   "doctorReportGenerate": "作成して共有",
-  "doctorReportFailed": "レポートを作成できませんでした：{error}",
   "settingsRowBackupTitle": "バックアップ",
   "settingsRowBackupSub": "端末内の一部データのバックアップ",
   "settingsRowArchiveTitle": "アーカイブ",
@@ -3117,7 +3115,6 @@
   "templatesUseCta": "このテンプレートを使う",
   "templatesCustomizeFirst": "先にカスタマイズ",
   "templatesStartStepByStep": "ステップごとに開始",
-  "templatesSaveFailed": "ルーティンを保存できませんでした：{error}",
   "@templatesSaveFailed": {
     "placeholders": {
       "error": {}
@@ -3148,7 +3145,6 @@
   "templatesBack": "戻る",
   "templatesFinishAddRoutine": "終了してルーティンに追加",
   "templatesNextStep": "次のステップ",
-  "templatesAddFailed": "追加できませんでした：{error}",
   "@templatesAddFailed": {
     "placeholders": {
       "error": {}
@@ -4822,7 +4818,6 @@
     }
   },
   "aiJournalCloudDisabled": "AIは無効です。テキストは保持され、手動入力は引き続き利用できます。",
-  "aiJournalStatusError": "エラー：{error}",
   "@aiJournalStatusError": {
     "placeholders": {
       "error": {
@@ -4887,7 +4882,6 @@
     }
   },
   "sysRecoveryConfirm": "確認",
-  "sysRecoveryResetFailed": "リセットに失敗しました：{error}",
   "@sysRecoveryResetFailed": {
     "placeholders": {
       "error": {
@@ -5670,7 +5664,6 @@
   "importDecimalSepComma": "カンマ（1234,56）",
   "importReasonAmbiguousNumber": "数値があいまいです。小数点の区切りを選んでください",
   "importWarnMultiMood": "同じ日に複数の気分の記録がある場合、ファイル内の最後の記録だけを保持しました。",
-  "importErrorRead": "ファイルを読み取れませんでした：{error}",
   "@importErrorRead": {
     "placeholders": {
       "error": {

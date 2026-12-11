@@ -128,7 +128,7 @@
   "biologicalAge": "Biologisches Alter",
   "brainTopBarLabel": "Brain",
   "brainCrossPatternsHero": "Bereichsübergreifende Muster.",
-  "brainInsightsLoadError": "Erkenntnisse konnten nicht geladen werden: {error}",
+  "appFailureDetailsLabel": "Details",
   "@brainInsightsLoadError": {
     "placeholders": {
       "error": {}
@@ -392,7 +392,6 @@
   "aiReportNoteHint": "Details hinzufügen (optional)",
   "aiReportSubmit": "Meldung abgeben",
   "aiReportSaved": "Danke — deine Meldung wurde auf diesem Gerät gespeichert.",
-  "brainSettingsCellCountReadError": "Anzahl der Zellen konnte nicht gelesen werden: {error}",
   "@brainSettingsCellCountReadError": {
     "placeholders": {
       "error": {}
@@ -2200,7 +2199,6 @@
   "doctorReportPeriod90": "Letzte 90 Tage",
   "doctorReportNote": "Das PDF wird auf Englisch erstellt, damit es sich leicht mit medizinischen Fachpersonen teilen lässt. Nichts verlässt dein Gerät, solange du dich nicht zum Teilen entscheidest.",
   "doctorReportGenerate": "Erstellen und teilen",
-  "doctorReportFailed": "Bericht konnte nicht erstellt werden: {error}",
   "settingsRowBackupTitle": "Datensicherung",
   "settingsRowBackupSub": "Lokale Teilsicherung",
   "settingsRowArchiveTitle": "Archiv",
@@ -3117,7 +3115,6 @@
   "templatesUseCta": "Diese Vorlage nutzen",
   "templatesCustomizeFirst": "Zuerst anpassen",
   "templatesStartStepByStep": "Schritt für Schritt starten",
-  "templatesSaveFailed": "Routine konnte nicht gespeichert werden: {error}",
   "@templatesSaveFailed": {
     "placeholders": {
       "error": {}
@@ -3148,7 +3145,6 @@
   "templatesBack": "Zurück",
   "templatesFinishAddRoutine": "Abschließen und zur Routine hinzufügen",
   "templatesNextStep": "Nächster Schritt",
-  "templatesAddFailed": "Konnte nicht hinzugefügt werden: {error}",
   "@templatesAddFailed": {
     "placeholders": {
       "error": {}
@@ -4822,7 +4818,6 @@
     }
   },
   "aiJournalCloudDisabled": "KI ist nicht aktiviert. Dein Text bleibt erhalten; manuelle Eingabe ist weiterhin möglich.",
-  "aiJournalStatusError": "Fehler: {error}",
   "@aiJournalStatusError": {
     "placeholders": {
       "error": {
@@ -4887,7 +4882,6 @@
     }
   },
   "sysRecoveryConfirm": "Bestätigen",
-  "sysRecoveryResetFailed": "Zurücksetzen fehlgeschlagen: {error}",
   "@sysRecoveryResetFailed": {
     "placeholders": {
       "error": {
@@ -5670,7 +5664,6 @@
   "importDecimalSepComma": "Komma (1234,56)",
   "importReasonAmbiguousNumber": "Mehrdeutige Zahl — wähle ein Dezimaltrennzeichen",
   "importWarnMultiMood": "Einige Tage enthielten mehrere Stimmungseinträge — nur der letzte Eintrag in der Datei wurde behalten.",
-  "importErrorRead": "Datei konnte nicht gelesen werden: {error}",
   "@importErrorRead": {
     "placeholders": {
       "error": {

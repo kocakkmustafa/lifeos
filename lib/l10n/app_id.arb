@@ -128,7 +128,7 @@
   "biologicalAge": "Usia Biologis",
   "brainTopBarLabel": "Otak",
   "brainCrossPatternsHero": "Pola lintas data.",
-  "brainInsightsLoadError": "Tidak dapat memuat wawasan: {error}",
+  "appFailureDetailsLabel": "Detail",
   "@brainInsightsLoadError": {
     "placeholders": {
       "error": {}
@@ -392,7 +392,6 @@
   "aiReportNoteHint": "Tambahkan detail (opsional)",
   "aiReportSubmit": "Kirim laporan",
   "aiReportSaved": "Terima kasih — laporan Anda disimpan di perangkat ini.",
-  "brainSettingsCellCountReadError": "Tidak dapat membaca jumlah sel: {error}",
   "@brainSettingsCellCountReadError": {
     "placeholders": {
       "error": {}
@@ -2200,7 +2199,6 @@
   "doctorReportPeriod90": "90 hari terakhir",
   "doctorReportNote": "PDF dibuat dalam bahasa Inggris agar mudah dibagikan dengan tenaga medis. Tidak ada yang meninggalkan perangkat kecuali Anda memilih untuk membagikannya.",
   "doctorReportGenerate": "Buat & bagikan",
-  "doctorReportFailed": "Tidak dapat membuat laporan: {error}",
   "settingsRowBackupTitle": "Cadangan",
   "settingsRowBackupSub": "Cadangan lokal sebagian",
   "settingsRowArchiveTitle": "Arsip",
@@ -3117,7 +3115,6 @@
   "templatesUseCta": "Gunakan Templat Ini",
   "templatesCustomizeFirst": "Sesuaikan dahulu",
   "templatesStartStepByStep": "Mulai langkah demi langkah",
-  "templatesSaveFailed": "Tidak dapat menyimpan rutinitas: {error}",
   "@templatesSaveFailed": {
     "placeholders": {
       "error": {}
@@ -3148,7 +3145,6 @@
   "templatesBack": "Kembali",
   "templatesFinishAddRoutine": "Selesaikan dan tambah ke rutinitas",
   "templatesNextStep": "Langkah berikutnya",
-  "templatesAddFailed": "Tidak dapat menambahkan: {error}",
   "@templatesAddFailed": {
     "placeholders": {
       "error": {}
@@ -4822,7 +4818,6 @@
     }
   },
   "aiJournalCloudDisabled": "AI belum diaktifkan. Teks Anda dipertahankan; entri manual tetap tersedia.",
-  "aiJournalStatusError": "Kesalahan: {error}",
   "@aiJournalStatusError": {
     "placeholders": {
       "error": {
@@ -4887,7 +4882,6 @@
     }
   },
   "sysRecoveryConfirm": "Konfirmasi",
-  "sysRecoveryResetFailed": "Gagal mereset: {error}",
   "@sysRecoveryResetFailed": {
     "placeholders": {
       "error": {
@@ -5670,7 +5664,6 @@
   "importDecimalSepComma": "Koma (1234,56)",
   "importReasonAmbiguousNumber": "Angka ambigu — pilih pemisah desimal",
   "importWarnMultiMood": "Beberapa hari memiliki lebih dari satu entri suasana hati — hanya yang terakhir dalam file yang dipertahankan.",
-  "importErrorRead": "Tidak dapat membaca file: {error}",
   "@importErrorRead": {
     "placeholders": {
       "error": {

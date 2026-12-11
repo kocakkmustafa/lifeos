@@ -128,7 +128,7 @@
   "biologicalAge": "Età biologica",
   "brainTopBarLabel": "Brain",
   "brainCrossPatternsHero": "Schemi incrociati.",
-  "brainInsightsLoadError": "Impossibile caricare le analisi: {error}",
+  "appFailureDetailsLabel": "Dettagli",
   "@brainInsightsLoadError": {
     "placeholders": {
       "error": {}
@@ -392,7 +392,6 @@
   "aiReportNoteHint": "Aggiungi dettagli (facoltativo)",
   "aiReportSubmit": "Invia segnalazione",
   "aiReportSaved": "Grazie: la segnalazione è salvata su questo dispositivo.",
-  "brainSettingsCellCountReadError": "Impossibile leggere il numero di celle: {error}",
   "@brainSettingsCellCountReadError": {
     "placeholders": {
       "error": {}
@@ -2200,7 +2199,6 @@
   "doctorReportPeriod90": "Ultimi 90 giorni",
   "doctorReportNote": "Il PDF viene generato in inglese per facilitarne la condivisione con i professionisti sanitari. Nulla lascia il dispositivo se non scegli di condividerlo.",
   "doctorReportGenerate": "Genera e condividi",
-  "doctorReportFailed": "Impossibile generare il resoconto: {error}",
   "settingsRowBackupTitle": "Backup",
   "settingsRowBackupSub": "Backup locale parziale",
   "settingsRowArchiveTitle": "Archivio",
@@ -3117,7 +3115,6 @@
   "templatesUseCta": "Usa questo modello",
   "templatesCustomizeFirst": "Personalizza prima",
   "templatesStartStepByStep": "Inizia passo dopo passo",
-  "templatesSaveFailed": "Impossibile salvare la routine: {error}",
   "@templatesSaveFailed": {
     "placeholders": {
       "error": {}
@@ -3148,7 +3145,6 @@
   "templatesBack": "Indietro",
   "templatesFinishAddRoutine": "Termina e aggiungi alla routine",
   "templatesNextStep": "Prossimo passaggio",
-  "templatesAddFailed": "Impossibile aggiungere: {error}",
   "@templatesAddFailed": {
     "placeholders": {
       "error": {}
@@ -4822,7 +4818,6 @@
     }
   },
   "aiJournalCloudDisabled": "L'IA non è attiva. Il testo viene conservato; l'inserimento manuale resta disponibile.",
-  "aiJournalStatusError": "Errore: {error}",
   "@aiJournalStatusError": {
     "placeholders": {
       "error": {
@@ -4887,7 +4882,6 @@
     }
   },
   "sysRecoveryConfirm": "Conferma",
-  "sysRecoveryResetFailed": "Reimpostazione non riuscita: {error}",
   "@sysRecoveryResetFailed": {
     "placeholders": {
       "error": {
@@ -5670,7 +5664,6 @@
   "importDecimalSepComma": "Virgola (1234,56)",
   "importReasonAmbiguousNumber": "Numero ambiguo: scegli un separatore decimale",
   "importWarnMultiMood": "Alcuni giorni contenevano più registrazioni dell'umore: è stata conservata solo l'ultima nel file.",
-  "importErrorRead": "Impossibile leggere il file: {error}",
   "@importErrorRead": {
     "placeholders": {
       "error": {
