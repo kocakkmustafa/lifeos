@@ -123,6 +123,52 @@ void main() {
     expect(Hive.box<dynamic>(UserProfileStore.boxName).isEmpty, isTrue);
   });
 
+  test(
+    '6a göç başarısızken okuma eski kopyayı döndürür, app_meta değişmez',
+    () async {
+      await seedLegacy();
+      final before = File('${tempDir.path}/app_meta.hive').readAsBytesSync();
+      final metaBefore = Map<String, dynamic>.from(HiveService.readAppMeta()!);
+      // Göç hiç çalışmadı: yeni kutu açık değil.
+      await Hive.box<dynamic>(UserProfileStore.boxName).close();
+      expect(Hive.isBoxOpen(UserProfileStore.boxName), isFalse);
+      expect(HiveService.readUserProfile(), profile);
+      // Kutu açık ama boş (göç ertelendi): yine eski kopya.
+      await Hive.openBox<dynamic>(
+        UserProfileStore.boxName,
+        encryptionCipher: HiveAesCipher(testKey),
+      );
+      expect(HiveService.readUserProfile(), profile);
+      expect(HiveService.readAppMeta(), metaBefore);
+      expect(Hive.box<dynamic>(UserProfileStore.boxName).isEmpty, isTrue);
+      expect(File('${tempDir.path}/app_meta.hive').readAsBytesSync(), before);
+    },
+  );
+
+  test(
+    '6b yeni kutuda profil varken bayat eski kopya değil yeni döner',
+    () async {
+      await boot();
+      await HiveService.writeUserProfile(profile);
+      await HiveService.writeAppMeta({
+        'userProfile': {'bloodType': 'BAYAT_ESKI'},
+      });
+      expect(HiveService.readUserProfile(), profile);
+    },
+  );
+
+  test('6c anahtar yokken göç hiçbir şey yazmaz/silmez', () async {
+    // Anahtarsız test yolu (hive_service :389 koruması); üretim yolundaki
+    // aynı koruma (:~287) bu ortamda ayrıca sürülemez.
+    EncryptedBoxOpener.debugCipherProvider = null;
+    await HiveService.initForTesting(tempDir.path);
+    await HiveService.writeAppMeta({'userProfile': profile});
+    await HiveService.initForTesting(tempDir.path);
+    expect(HiveService.readAppMeta()!.containsKey('userProfile'), isTrue);
+    expect(File('${tempDir.path}/user_profile.hive').existsSync(), isFalse);
+    expect(HiveService.readUserProfile(), profile); // salt okuma geri düşme
+  });
+
   test('5 hesap silmede yeni kutu temizlenir', () async {
     await boot();
     await HiveService.writeUserProfile(profile);

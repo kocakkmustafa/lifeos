@@ -22,11 +22,17 @@ class UserProfileStore {
   static Future<Box<dynamic>> _open() =>
       EncryptedBoxOpener.open<dynamic>(boxName);
 
-  /// Eşzamanlı okuma; kutu açık değilse (silinmiş/açılmamış) null.
-  static Map<String, dynamic>? read() {
-    if (!Hive.isBoxOpen(boxName)) return null;
-    final raw = Hive.box<dynamic>(boxName).get(_key);
-    return raw is Map ? Map<String, dynamic>.from(raw) : null;
+  /// Eşzamanlı okuma. Yeni kutuda profil varsa HER ZAMAN o döner. Kutu açık
+  /// değilse ya da profil yoksa ve [legacy] eski kopyayı veriyorsa (göç
+  /// başarısız/ertelendi) eski kopya SALT OKUMA döner: yazma, silme, göç yok.
+  static Map<String, dynamic>? read({
+    Map<String, dynamic>? Function()? legacy,
+  }) {
+    if (Hive.isBoxOpen(boxName)) {
+      final raw = Hive.box<dynamic>(boxName).get(_key);
+      if (raw is Map) return Map<String, dynamic>.from(raw);
+    }
+    return legacy?.call();
   }
 
   static Future<void> write(Map<String, dynamic> profile) async {

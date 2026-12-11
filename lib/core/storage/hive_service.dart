@@ -284,7 +284,8 @@ class HiveService {
     await _migrateUnscopedToGuest();
     _initialized = true;
     try {
-      await _migrateUserProfile();
+      // Şifre anahtarı yokken göç yok (düz kutu açılmaz, eski kopya kalır).
+      if (_cipher != null) await _migrateUserProfile();
     } catch (e) {
       debugPrint('HiveService: profile migration deferred: $e');
     }
@@ -1497,17 +1498,20 @@ class HiveService {
   /// Drift'teki `userProfiles` tablosu KULLANILMADI: onu besleyen tek yol
   /// ulaşılamaz eski modül-onboarding'i ve okuyucusu yok (L-022) — canlı
   /// ayarlar zaten app_meta'da yaşıyor (reduceMotion, hydrationGoalMl…).
-  static Map<String, dynamic>? readUserProfile() => UserProfileStore.read();
+  static Map<String, dynamic>? readUserProfile() =>
+      UserProfileStore.read(legacy: _legacyUserProfile);
+
+  static Map<String, dynamic>? _legacyUserProfile() {
+    final raw = readAppMeta()?['userProfile'];
+    return raw is Map ? Map<String, dynamic>.from(raw) : null;
+  }
 
   static Future<void> writeUserProfile(Map<String, dynamic> profile) =>
       UserProfileStore.write(profile);
 
   /// YENİ-10a: eski `app_meta.userProfile` → şifreli `user_profile` kutusu.
   static Future<void> _migrateUserProfile() => UserProfileStore.migrateFrom(
-    readLegacy: () {
-      final raw = readAppMeta()?['userProfile'];
-      return raw is Map ? Map<String, dynamic>.from(raw) : null;
-    },
+    readLegacy: _legacyUserProfile,
     deleteLegacy: () async {
       final cur = readAppMeta() ?? {};
       final rest = Map<String, dynamic>.of(cur)..remove('userProfile');
