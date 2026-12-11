@@ -14514,6 +14514,96 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get chatEditFixLifestyleUnsupported =>
       'No puedo editar un registro de estilo de vida desde el chat. Elimínalo y vuelve a añadirlo con los datos correctos. No cambié nada.';
+
+  @override
+  String get appFailureNetworkWhat =>
+      'No tienes conexión, así que no se pudo llegar a internet.';
+
+  @override
+  String get appFailureNetworkSafe =>
+      'Tus datos están seguros en este dispositivo.';
+
+  @override
+  String get appFailureNetworkAction =>
+      'Revisa tu conexión e inténtalo de nuevo.';
+
+  @override
+  String get appFailureSessionWhat => 'Tu sesión ha terminado.';
+
+  @override
+  String get appFailureSessionSafe =>
+      'No se perdió nada de lo que guardaste aquí.';
+
+  @override
+  String get appFailureSessionAction =>
+      'Inicia sesión de nuevo para continuar.';
+
+  @override
+  String get appFailureRateLimitedWhat =>
+      'Demasiadas solicitudes en poco tiempo.';
+
+  @override
+  String get appFailureRateLimitedSafe => 'Tus datos están seguros.';
+
+  @override
+  String get appFailureRateLimitedAction =>
+      'Espera un momento e inténtalo de nuevo.';
+
+  @override
+  String get appFailureConflictWhat =>
+      'Esto cambió en otro lugar al mismo tiempo.';
+
+  @override
+  String get appFailureConflictSafe =>
+      'Tus datos están seguros; no se sobrescribió nada.';
+
+  @override
+  String get appFailureConflictAction =>
+      'Recarga para ver la última versión y vuelve a hacer tu cambio si hace falta.';
+
+  @override
+  String get appFailureOutcomeUnknownWhat =>
+      'No pudimos confirmar si la operación se completó.';
+
+  @override
+  String get appFailureOutcomeUnknownSafe =>
+      'Tu nota está segura en este dispositivo.';
+
+  @override
+  String get appFailureOutcomeUnknownAction =>
+      'Revisa tu lista antes de repetirlo; puede que ya esté guardado.';
+
+  @override
+  String get appFailureStorageWhat =>
+      'Este dispositivo no pudo leer ni escribir su almacenamiento protegido.';
+
+  @override
+  String get appFailureStorageSafe => 'No borramos nada.';
+
+  @override
+  String get appFailureStorageAction =>
+      'Libera espacio o reinicia la app e inténtalo de nuevo.';
+
+  @override
+  String get appFailureValidationWhat => 'Algunos datos no son válidos.';
+
+  @override
+  String get appFailureValidationSafe =>
+      'Todavía no se guardó nada y no se perdió nada.';
+
+  @override
+  String get appFailureValidationAction =>
+      'Corrige los datos e inténtalo de nuevo.';
+
+  @override
+  String get appFailureUnknownWhat => 'Algo inesperado salió mal.';
+
+  @override
+  String get appFailureUnknownSafe => 'Tus datos están seguros.';
+
+  @override
+  String get appFailureUnknownAction =>
+      'Reinicia la app. Si sigue pasando, contacta con soporte.';
 }
 
 /// The translations for Spanish Castilian, as used in Latin America and the Caribbean (`es_419`).
@@ -29026,4 +29116,94 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
   @override
   String get chatEditFixLifestyleUnsupported =>
       'No puedo editar un registro de estilo de vida desde el chat. Elimínalo y vuelve a añadirlo con los datos correctos. No cambié nada.';
+
+  @override
+  String get appFailureNetworkWhat =>
+      'No tienes conexión, así que no se pudo llegar a internet.';
+
+  @override
+  String get appFailureNetworkSafe =>
+      'Tus datos están seguros en este dispositivo.';
+
+  @override
+  String get appFailureNetworkAction =>
+      'Revisa tu conexión e inténtalo de nuevo.';
+
+  @override
+  String get appFailureSessionWhat => 'Tu sesión ha terminado.';
+
+  @override
+  String get appFailureSessionSafe =>
+      'No se perdió nada de lo que guardaste aquí.';
+
+  @override
+  String get appFailureSessionAction =>
+      'Inicia sesión de nuevo para continuar.';
+
+  @override
+  String get appFailureRateLimitedWhat =>
+      'Demasiadas solicitudes en poco tiempo.';
+
+  @override
+  String get appFailureRateLimitedSafe => 'Tus datos están seguros.';
+
+  @override
+  String get appFailureRateLimitedAction =>
+      'Espera un momento e inténtalo de nuevo.';
+
+  @override
+  String get appFailureConflictWhat =>
+      'Esto cambió en otro lugar al mismo tiempo.';
+
+  @override
+  String get appFailureConflictSafe =>
+      'Tus datos están seguros; no se sobrescribió nada.';
+
+  @override
+  String get appFailureConflictAction =>
+      'Recarga para ver la última versión y vuelve a hacer tu cambio si hace falta.';
+
+  @override
+  String get appFailureOutcomeUnknownWhat =>
+      'No pudimos confirmar si la operación se completó.';
+
+  @override
+  String get appFailureOutcomeUnknownSafe =>
+      'Tu nota está segura en este dispositivo.';
+
+  @override
+  String get appFailureOutcomeUnknownAction =>
+      'Revisa tu lista antes de repetirlo; puede que ya esté guardado.';
+
+  @override
+  String get appFailureStorageWhat =>
+      'Este dispositivo no pudo leer ni escribir su almacenamiento protegido.';
+
+  @override
+  String get appFailureStorageSafe => 'No borramos nada.';
+
+  @override
+  String get appFailureStorageAction =>
+      'Libera espacio o reinicia la app e inténtalo de nuevo.';
+
+  @override
+  String get appFailureValidationWhat => 'Algunos datos no son válidos.';
+
+  @override
+  String get appFailureValidationSafe =>
+      'Todavía no se guardó nada y no se perdió nada.';
+
+  @override
+  String get appFailureValidationAction =>
+      'Corrige los datos e inténtalo de nuevo.';
+
+  @override
+  String get appFailureUnknownWhat => 'Algo inesperado salió mal.';
+
+  @override
+  String get appFailureUnknownSafe => 'Tus datos están seguros.';
+
+  @override
+  String get appFailureUnknownAction =>
+      'Reinicia la app. Si sigue pasando, contacta a soporte.';
 }

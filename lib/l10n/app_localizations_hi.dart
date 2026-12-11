@@ -14425,4 +14425,88 @@ class AppLocalizationsHi extends AppLocalizations {
   @override
   String get chatEditFixLifestyleUnsupported =>
       'मैं चैट से जीवनशैली प्रविष्टि नहीं बदल सकता। उसे हटाओ और सही जानकारी के साथ दोबारा जोड़ो। मैंने कुछ नहीं बदला।';
+
+  @override
+  String get appFailureNetworkWhat =>
+      'आप ऑफ़लाइन हैं, इसलिए इंटरनेट तक नहीं पहुँचा जा सका।';
+
+  @override
+  String get appFailureNetworkSafe => 'आपका डेटा इस डिवाइस पर सुरक्षित है।';
+
+  @override
+  String get appFailureNetworkAction =>
+      'अपना कनेक्शन जाँचें और फिर कोशिश करें।';
+
+  @override
+  String get appFailureSessionWhat => 'आपका सत्र समाप्त हो गया है।';
+
+  @override
+  String get appFailureSessionSafe => 'यहाँ सहेजा गया कुछ भी खोया नहीं है।';
+
+  @override
+  String get appFailureSessionAction => 'जारी रखने के लिए फिर से साइन इन करें।';
+
+  @override
+  String get appFailureRateLimitedWhat => 'कम समय में बहुत अधिक अनुरोध हुए।';
+
+  @override
+  String get appFailureRateLimitedSafe => 'आपका डेटा सुरक्षित है।';
+
+  @override
+  String get appFailureRateLimitedAction => 'थोड़ी देर रुकें, फिर कोशिश करें।';
+
+  @override
+  String get appFailureConflictWhat => 'यह उसी समय कहीं और बदल गया।';
+
+  @override
+  String get appFailureConflictSafe =>
+      'आपका डेटा सुरक्षित है; कुछ भी ओवरराइट नहीं हुआ।';
+
+  @override
+  String get appFailureConflictAction =>
+      'नवीनतम संस्करण देखने के लिए रीलोड करें, ज़रूरत हो तो बदलाव दोबारा करें।';
+
+  @override
+  String get appFailureOutcomeUnknownWhat =>
+      'हम पुष्टि नहीं कर पाए कि यह पूरा हुआ या नहीं।';
+
+  @override
+  String get appFailureOutcomeUnknownSafe =>
+      'आपका नोट इस डिवाइस पर सुरक्षित है।';
+
+  @override
+  String get appFailureOutcomeUnknownAction =>
+      'दोबारा करने से पहले अपनी सूची देखें; हो सकता है यह पहले ही सहेजा जा चुका हो।';
+
+  @override
+  String get appFailureStorageWhat =>
+      'यह डिवाइस अपना सुरक्षित स्टोरेज पढ़ या लिख नहीं सका।';
+
+  @override
+  String get appFailureStorageSafe => 'हमने कुछ भी नहीं हटाया।';
+
+  @override
+  String get appFailureStorageAction =>
+      'जगह खाली करें या ऐप फिर से शुरू करें, फिर कोशिश करें।';
+
+  @override
+  String get appFailureValidationWhat => 'कुछ जानकारी मान्य नहीं है।';
+
+  @override
+  String get appFailureValidationSafe =>
+      'अभी कुछ भी सहेजा नहीं गया और कुछ खोया भी नहीं।';
+
+  @override
+  String get appFailureValidationAction =>
+      'जानकारी ठीक करें और फिर कोशिश करें।';
+
+  @override
+  String get appFailureUnknownWhat => 'कुछ अनपेक्षित गड़बड़ हो गई।';
+
+  @override
+  String get appFailureUnknownSafe => 'आपका डेटा सुरक्षित है।';
+
+  @override
+  String get appFailureUnknownAction =>
+      'ऐप फिर से शुरू करें। समस्या बनी रहे तो सहायता से संपर्क करें।';
 }

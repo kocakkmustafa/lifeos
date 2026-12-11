@@ -14516,4 +14516,93 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get chatEditFixLifestyleUnsupported =>
       'Einen Lebensstil-Eintrag kann ich im Chat nicht ändern. Lösche ihn und füge ihn mit den richtigen Angaben neu hinzu. Ich habe nichts geändert.';
+
+  @override
+  String get appFailureNetworkWhat =>
+      'Du bist offline, deshalb gab es keine Verbindung zum Internet.';
+
+  @override
+  String get appFailureNetworkSafe =>
+      'Deine Daten sind auf diesem Gerät sicher.';
+
+  @override
+  String get appFailureNetworkAction =>
+      'Prüfe deine Verbindung und versuche es erneut.';
+
+  @override
+  String get appFailureSessionWhat => 'Deine Sitzung ist abgelaufen.';
+
+  @override
+  String get appFailureSessionSafe =>
+      'Nichts, was du hier gespeichert hast, ging verloren.';
+
+  @override
+  String get appFailureSessionAction =>
+      'Melde dich erneut an, um fortzufahren.';
+
+  @override
+  String get appFailureRateLimitedWhat => 'Zu viele Anfragen in kurzer Zeit.';
+
+  @override
+  String get appFailureRateLimitedSafe => 'Deine Daten sind sicher.';
+
+  @override
+  String get appFailureRateLimitedAction =>
+      'Warte einen Moment und versuche es dann erneut.';
+
+  @override
+  String get appFailureConflictWhat =>
+      'Das wurde gleichzeitig an anderer Stelle geändert.';
+
+  @override
+  String get appFailureConflictSafe =>
+      'Deine Daten sind sicher; nichts wurde überschrieben.';
+
+  @override
+  String get appFailureConflictAction =>
+      'Lade neu, um die neueste Version zu sehen, und wiederhole deine Änderung bei Bedarf.';
+
+  @override
+  String get appFailureOutcomeUnknownWhat =>
+      'Wir konnten nicht bestätigen, ob es geklappt hat.';
+
+  @override
+  String get appFailureOutcomeUnknownSafe =>
+      'Deine Notiz ist auf diesem Gerät sicher.';
+
+  @override
+  String get appFailureOutcomeUnknownAction =>
+      'Sieh in deiner Liste nach, bevor du es wiederholst; es ist vielleicht schon gespeichert.';
+
+  @override
+  String get appFailureStorageWhat =>
+      'Dieses Gerät konnte den geschützten Speicher nicht lesen oder beschreiben.';
+
+  @override
+  String get appFailureStorageSafe => 'Wir haben nichts gelöscht.';
+
+  @override
+  String get appFailureStorageAction =>
+      'Gib Speicherplatz frei oder starte die App neu und versuche es erneut.';
+
+  @override
+  String get appFailureValidationWhat => 'Einige Angaben sind ungültig.';
+
+  @override
+  String get appFailureValidationSafe =>
+      'Noch nichts wurde gespeichert, und nichts ging verloren.';
+
+  @override
+  String get appFailureValidationAction =>
+      'Korrigiere die Angaben und versuche es erneut.';
+
+  @override
+  String get appFailureUnknownWhat => 'Etwas Unerwartetes ist schiefgelaufen.';
+
+  @override
+  String get appFailureUnknownSafe => 'Deine Daten sind sicher.';
+
+  @override
+  String get appFailureUnknownAction =>
+      'Starte die App neu. Wenn es weiter auftritt, wende dich an den Support.';
 }

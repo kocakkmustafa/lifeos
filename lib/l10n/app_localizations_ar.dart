@@ -14413,4 +14413,84 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get chatEditFixLifestyleUnsupported =>
       'لا أستطيع تعديل سجل نمط الحياة من المحادثة. احذفه وأضفه مجددًا بالبيانات الصحيحة. لم أغيّر شيئًا.';
+
+  @override
+  String get appFailureNetworkWhat =>
+      'أنت غير متصل، لذلك تعذّر الوصول إلى الإنترنت.';
+
+  @override
+  String get appFailureNetworkSafe => 'بياناتك آمنة على هذا الجهاز.';
+
+  @override
+  String get appFailureNetworkAction => 'تحقق من اتصالك وحاول مرة أخرى.';
+
+  @override
+  String get appFailureSessionWhat => 'انتهت جلستك.';
+
+  @override
+  String get appFailureSessionSafe => 'لم يضع أي شيء حفظته هنا.';
+
+  @override
+  String get appFailureSessionAction => 'سجّل الدخول مرة أخرى للمتابعة.';
+
+  @override
+  String get appFailureRateLimitedWhat => 'طلبات كثيرة جدًا في وقت قصير.';
+
+  @override
+  String get appFailureRateLimitedSafe => 'بياناتك آمنة.';
+
+  @override
+  String get appFailureRateLimitedAction => 'انتظر قليلًا ثم حاول مرة أخرى.';
+
+  @override
+  String get appFailureConflictWhat => 'تغيّر هذا في مكان آخر في الوقت نفسه.';
+
+  @override
+  String get appFailureConflictSafe =>
+      'بياناتك آمنة؛ لم يتم الكتابة فوق أي شيء.';
+
+  @override
+  String get appFailureConflictAction =>
+      'أعد التحميل لرؤية أحدث نسخة، ثم أعد تعديلك إن لزم.';
+
+  @override
+  String get appFailureOutcomeUnknownWhat =>
+      'لم نتمكن من تأكيد اكتمال العملية.';
+
+  @override
+  String get appFailureOutcomeUnknownSafe => 'ملاحظتك آمنة على هذا الجهاز.';
+
+  @override
+  String get appFailureOutcomeUnknownAction =>
+      'راجع قائمتك قبل التكرار؛ قد تكون محفوظة بالفعل.';
+
+  @override
+  String get appFailureStorageWhat =>
+      'تعذّر على هذا الجهاز قراءة التخزين المحمي أو الكتابة فيه.';
+
+  @override
+  String get appFailureStorageSafe => 'لم نحذف أي شيء.';
+
+  @override
+  String get appFailureStorageAction =>
+      'حرّر مساحة أو أعد تشغيل التطبيق ثم حاول مرة أخرى.';
+
+  @override
+  String get appFailureValidationWhat => 'بعض البيانات غير صالحة.';
+
+  @override
+  String get appFailureValidationSafe => 'لم يُحفظ شيء بعد ولم يضع شيء.';
+
+  @override
+  String get appFailureValidationAction => 'صحّح البيانات وحاول مرة أخرى.';
+
+  @override
+  String get appFailureUnknownWhat => 'حدث خطأ غير متوقع.';
+
+  @override
+  String get appFailureUnknownSafe => 'بياناتك آمنة.';
+
+  @override
+  String get appFailureUnknownAction =>
+      'أعد تشغيل التطبيق. إذا استمر ذلك، تواصل مع الدعم.';
 }

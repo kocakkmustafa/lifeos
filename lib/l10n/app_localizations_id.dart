@@ -14450,4 +14450,87 @@ class AppLocalizationsId extends AppLocalizations {
   @override
   String get chatEditFixLifestyleUnsupported =>
       'Aku tidak bisa mengubah catatan gaya hidup dari chat. Hapus lalu tambahkan lagi dengan data yang benar. Aku tidak mengubah apa pun.';
+
+  @override
+  String get appFailureNetworkWhat =>
+      'Kamu sedang offline, jadi internet tidak terjangkau.';
+
+  @override
+  String get appFailureNetworkSafe => 'Datamu aman di perangkat ini.';
+
+  @override
+  String get appFailureNetworkAction => 'Periksa koneksimu lalu coba lagi.';
+
+  @override
+  String get appFailureSessionWhat => 'Sesimu sudah berakhir.';
+
+  @override
+  String get appFailureSessionSafe =>
+      'Tidak ada yang kamu simpan di sini yang hilang.';
+
+  @override
+  String get appFailureSessionAction => 'Masuk lagi untuk melanjutkan.';
+
+  @override
+  String get appFailureRateLimitedWhat =>
+      'Terlalu banyak permintaan dalam waktu singkat.';
+
+  @override
+  String get appFailureRateLimitedSafe => 'Datamu aman.';
+
+  @override
+  String get appFailureRateLimitedAction => 'Tunggu sebentar, lalu coba lagi.';
+
+  @override
+  String get appFailureConflictWhat =>
+      'Ini berubah di tempat lain pada saat yang sama.';
+
+  @override
+  String get appFailureConflictSafe => 'Datamu aman; tidak ada yang tertimpa.';
+
+  @override
+  String get appFailureConflictAction =>
+      'Muat ulang untuk melihat versi terbaru, lalu ulangi perubahanmu jika perlu.';
+
+  @override
+  String get appFailureOutcomeUnknownWhat =>
+      'Kami tidak bisa memastikan apakah ini berhasil.';
+
+  @override
+  String get appFailureOutcomeUnknownSafe => 'Catatanmu aman di perangkat ini.';
+
+  @override
+  String get appFailureOutcomeUnknownAction =>
+      'Periksa daftarmu sebelum mengulang; mungkin sudah tersimpan.';
+
+  @override
+  String get appFailureStorageWhat =>
+      'Perangkat ini tidak bisa membaca atau menulis penyimpanan terlindungnya.';
+
+  @override
+  String get appFailureStorageSafe => 'Kami tidak menghapus apa pun.';
+
+  @override
+  String get appFailureStorageAction =>
+      'Kosongkan ruang atau mulai ulang aplikasi, lalu coba lagi.';
+
+  @override
+  String get appFailureValidationWhat => 'Beberapa data tidak valid.';
+
+  @override
+  String get appFailureValidationSafe =>
+      'Belum ada yang tersimpan, dan tidak ada yang hilang.';
+
+  @override
+  String get appFailureValidationAction => 'Perbaiki datanya lalu coba lagi.';
+
+  @override
+  String get appFailureUnknownWhat => 'Terjadi masalah yang tidak terduga.';
+
+  @override
+  String get appFailureUnknownSafe => 'Datamu aman.';
+
+  @override
+  String get appFailureUnknownAction =>
+      'Mulai ulang aplikasi. Jika berlanjut, hubungi dukungan.';
 }
