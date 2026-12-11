@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:lifeos/core/services/scope_service.dart';
 import 'package:lifeos/core/services/sync_service.dart';
 import 'package:lifeos/core/storage/hive_service.dart';
+import 'package:lifeos/core/storage/resync_backup_store.dart';
 import 'package:lifeos/core/sync/sync_resync.dart';
 
 /// "Yeniden eşitle" öncesi alınan yedeklere kullanıcı erişimi (LIFE-P1-05k-D).
@@ -101,13 +102,13 @@ ResyncBackupRun? _parseRun(
 
 /// Ayarlar satırı için ucuz kontrol (kayıt çözümlemez).
 bool hasResyncBackups() {
-  final m = HiveService.readScopedMeta()[kResyncBackupMetaKey];
+  final m = ResyncBackupStore.read();
   return m is Map && m.isNotEmpty;
 }
 
 /// Geçerli hesabın yedekleri (en yeni önde).
 List<ResyncBackupRun> readResyncBackups() => parseResyncBackups(
-  HiveService.readScopedMeta()[kResyncBackupMetaKey],
+  ResyncBackupStore.read(),
   trackerTitle: (id) => HiveService.readTracker(id)?['title'] as String?,
 );
 

@@ -20,10 +20,11 @@ import 'package:lifeos/core/services/scope_service.dart';
 import 'package:lifeos/core/services/supabase_dtos.dart';
 import 'package:lifeos/core/services/sync_service.dart';
 import 'package:lifeos/core/storage/backup_models.dart';
+import 'package:lifeos/core/security/encrypted_box_opener.dart';
 import 'package:lifeos/core/storage/hive_service.dart';
+import 'package:lifeos/core/storage/resync_backup_store.dart';
 import 'package:lifeos/core/sync/encrypted_sync_repository.dart';
 import 'package:lifeos/core/sync/sync_offline_guard.dart';
-import 'package:lifeos/core/sync/sync_resync.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 const _host = 'lifeos-history-continuity.invalid';
@@ -503,6 +504,7 @@ void main() {
     SyncKeyService.setStorage(const FlutterSecureStorage());
     DeviceIdService.debugResetCacheForTesting();
     DeviceIdService.debugBeforeHivePersist = null;
+    EncryptedBoxOpener.debugCipherProvider = () async => cipher;
     await HiveService.initForTesting(directory.path, cipher: cipher);
     for (final id in [_a, _b, null]) {
       ScopeService.setCurrentUserId(id);
@@ -550,6 +552,7 @@ void main() {
     DeviceIdService.debugResetCacheForTesting();
     DeviceIdService.debugBeforeHivePersist = null;
     HiveService.debugBackupExportDirectory = null;
+    EncryptedBoxOpener.debugCipherProvider = null;
     await Hive.close();
     if (await directory.exists()) await directory.delete(recursive: true);
   });
@@ -1740,7 +1743,7 @@ void main() {
     }
 
     Map latestBackup() {
-      final runs = HiveService.readScopedMeta()[kResyncBackupMetaKey] as Map;
+      final runs = ResyncBackupStore.read() as Map;
       final keys = runs.keys.map((k) => k.toString()).toList()..sort();
       return (runs[keys.last] as Map)['records'] as Map;
     }
