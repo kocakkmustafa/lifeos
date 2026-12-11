@@ -122,7 +122,9 @@ void main() {
         // (owner_ref '') arşivdir, dışa aktarıma girmez (bkz. owner testi).
         final financeTable =
             t.source == 'app_database' &&
-            financeRollbackTables.contains(t.table);
+            (financeRollbackTables.contains(t.table) ||
+                t.table == 'capture_candidates' ||
+                t.table == 'pending_capture_drafts');
         expect(arr.length, financeTable ? 0 : counts[t.table], reason: t.table);
       }
       expect(zip.containsKey('db/vectors.json'), isFalse);

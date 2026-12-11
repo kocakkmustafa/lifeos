@@ -222,8 +222,13 @@ class FullExportService {
       for (final t in e.value.allTables) {
         final name = t.actualTableName;
         if (excludedTables.containsKey(name)) continue;
+        // Sahip sütunu (`owner_ref`) taşıyan her ana veri tabanı tablosu
+        // süzülür (7 finans tablosu + yakalama aday/taslakları); yeni sahipli
+        // tablo kendiliğinden kapsanır.
         final scoped =
-            e.key == 'app_database' && financeRollbackTables.contains(name);
+            e.key == 'app_database' &&
+            (financeRollbackTables.contains(name) ||
+                await _hasOwnerRef(e.value, name));
         try {
           final dump = await dumpTable(
             e.value,
@@ -362,6 +367,11 @@ class FullExportService {
 
   /// Finans Hive kutuları: satır kutularında sahip zarfı, anahtarlı kutularda
   /// sahip önekli anahtar aranır (finance_owner_purge ile aynı kurallar).
+  static Future<bool> _hasOwnerRef(GeneratedDatabase db, String table) async {
+    final cols = await db.customSelect('PRAGMA table_info("$table")').get();
+    return cols.any((c) => c.read<String>('name') == 'owner_ref');
+  }
+
   static const _financeBoxes = {
     'finance_daily_entries',
     'finance_portfolio_assets',
