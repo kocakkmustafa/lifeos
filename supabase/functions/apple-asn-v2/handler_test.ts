@@ -59,7 +59,12 @@ function body(o: Over = {}) {
 
 function fixture(
   existing: ExistingSubscription = null,
-  opts: { lookupFails?: boolean; releaseFails?: boolean } = {},
+  opts: {
+    lookupFails?: boolean;
+    releaseFails?: boolean;
+    /** The read sees an UNOWNED row, but this account binds it before the write. */
+    boundBeforeWrite?: string;
+  } = {},
 ) {
   const rows: SubscriptionRow[] = [];
   const gates = new Map<string, string>();
@@ -68,6 +73,10 @@ function fixture(
   // the WHERE semantics index.ts relies on (unowned or same owner only).
   const db = new Map<string, { user_id: string | null }>();
   if (existing) db.set("otid-1", { user_id: existing.user_id });
+  let staleRead = opts.boundBeforeWrite !== undefined;
+  if (opts.boundBeforeWrite) {
+    db.set("otid-1", { user_id: opts.boundBeforeWrite });
+  }
   let lookupFails = opts.lookupFails ?? false;
   let releaseFails = opts.releaseFails ?? false;
   const deps: AppleDependencies = {
@@ -81,6 +90,10 @@ function fixture(
     },
     findExisting: () => {
       if (lookupFails) return Promise.reject(new Error("db down"));
+      if (staleRead) {
+        staleRead = false;
+        return Promise.resolve({ user_id: null, store_event_at: null });
+      }
       return Promise.resolve(
         existing ? { ...existing, user_id: db.get("otid-1")!.user_id } : null,
       );
@@ -306,6 +319,60 @@ Deno.test("a different token cannot restore access (SUBSCRIBED/REFUND_REVERSED)"
     assert((await res.json()).reason === "owner_conflict", `${type} refused`);
     assert(f.upserts() === 0, `${type}: no write`);
   }
+});
+
+Deno.test("restrictive notification (token B) that loses the bind race to A still lands on A", async () => {
+  for (const type of ["REFUND", "REVOKE", "EXPIRED"]) {
+    const f = fixture(null, { boundBeforeWrite: OWNER });
+    const res = await f.send(body({ type, tx: { appAccountToken: OTHER } }));
+    assert(res.status === 200, `${type}: status ${res.status}`);
+    const j = await res.json();
+    assert(j.reason !== "owner_conflict", `${type}: not dropped as conflict`);
+    assert(f.upserts() === 1, `${type}: applied once`);
+    assert(f.rows[0].user_id === null, `${type}: written without an owner claim`);
+    assert(f.rows[0].status !== "active", `${type}: entitlement removed`);
+    assert(f.db.get("otid-1")!.user_id === OWNER, `${type}: owner stays A`);
+    assert(f.gates.get("uuid-1") === "applied", `${type}: ledger applied`);
+  }
+});
+
+Deno.test("non-restrictive notification (token B) that loses the bind race stays an owner_conflict", async () => {
+  const f = fixture(null, { boundBeforeWrite: OWNER });
+  const res = await f.send(body({ type: "DID_RENEW", tx: { appAccountToken: OTHER } }));
+  assert((await res.json()).reason === "owner_conflict", "conflict");
+  assert(f.upserts() === 0, "no write");
+  assert(f.gates.get("uuid-1") === "owner_conflict", "ledger");
+});
+
+Deno.test("a signed renewal info from another environment or transaction cannot supply the owner token", async () => {
+  const renewal = (o: Record<string, unknown>) =>
+    jws({
+      originalTransactionId: "otid-1",
+      productId: "lifeos.premium.monthly",
+      autoRenewStatus: 1,
+      environment: "Production",
+      signedDate: 2000,
+      appAccountToken: OTHER,
+      ...o,
+    });
+  const run = async (r: string) => {
+    const f = fixture();
+    const res = await f.send(
+      body({
+        tx: { appAccountToken: undefined },
+        data: { signedRenewalInfo: r },
+      }),
+    );
+    assert(res.status === 200, `status ${res.status}`);
+    return f.rows[0].user_id;
+  };
+  assert((await run(renewal({}))) === OTHER, "matching renewal is a source");
+  assert((await run(renewal({ environment: "Sandbox" }))) === null, "env");
+  assert(
+    (await run(renewal({ originalTransactionId: "otid-x" }))) === null,
+    "transaction",
+  );
+  assert((await run(renewal({ bundleId: "com.evil" }))) === null, "bundle");
 });
 
 Deno.test("concurrent first deliveries with different tokens: exactly one owner, the other is a conflict", async () => {
