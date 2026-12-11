@@ -20,6 +20,7 @@ import 'package:lifeos/core/crypto/sync_key_service.dart';
 import 'package:lifeos/core/sync/encrypted_sync_flags.dart';
 import 'package:lifeos/core/sync/encrypted_sync_repository.dart';
 import 'package:lifeos/core/sync/sync_offline_guard.dart';
+import 'package:lifeos/core/sync/sync_error_code.dart';
 import 'package:lifeos/core/sync/sync_quota.dart';
 import 'package:lifeos/core/sync/sync_resync.dart';
 
@@ -642,12 +643,16 @@ class SyncService {
     _SyncLifetime lifetime,
     Object error,
   ) async {
-    await lifetime.local(() => _setStatus('error', error.toString()));
+    // YENİ-10e: düz `app_meta`ya ham metin yazılmaz; yalnız sabit kod.
+    final code = error is _PlainPathClosed
+        ? kSyncErrPlainPathClosed
+        : classifySyncError(error);
+    await lifetime.local(() => _setStatus('error', code));
     await lifetime.local(
       () => HiveService.appendSyncLog({
         'at': DateTime.now().millisecondsSinceEpoch,
         'status': 'error',
-        'message': error.toString(),
+        'code': code,
       }),
     );
   }
@@ -667,7 +672,7 @@ class SyncService {
       () => HiveService.appendSyncLog({
         'at': DateTime.now().millisecondsSinceEpoch,
         'status': kSyncStatusQuotaExceeded,
-        'message': kSyncQuotaMessage,
+        'code': kSyncQuotaMessage,
       }),
     );
   }

@@ -19,6 +19,8 @@ import 'package:lifeos/core/storage/backup_lifecycle.dart';
 import 'package:lifeos/core/storage/legacy_plain_migration.dart';
 import 'package:lifeos/core/storage/personal_boxes.dart';
 import 'package:lifeos/core/storage/resync_backup_store.dart';
+import 'package:lifeos/core/storage/sync_meta_sanitizer.dart';
+import 'package:lifeos/core/storage/today_focus_box.dart';
 import 'package:lifeos/core/storage/user_profile_store.dart';
 
 final class HiveWipeIncomplete implements Exception {
@@ -290,6 +292,7 @@ class HiveService {
       // Şifre anahtarı yokken göç yok (düz kutu açılmaz, eski kopya kalır).
       if (_cipher != null) await _migrateUserProfile();
       if (_cipher != null) await _migrateResyncBackups();
+      await _migrateAppMetaRest();
     } catch (e) {
       debugPrint('HiveService: profile migration deferred: $e');
     }
@@ -393,6 +396,7 @@ class HiveService {
     _initialized = true;
     if (_cipher != null) await _migrateUserProfile();
     if (_cipher != null) await _migrateResyncBackups();
+    await _migrateAppMetaRest();
   }
 
   /// Directory passed to `Hive.init`. Recorded so a full wipe can enumerate
@@ -1449,6 +1453,14 @@ class HiveService {
         compactMeta: () => _metaBox.compact(),
       );
 
+  /// YENİ-10e: ham eşitleme hata metni → kod; odak alanları → şifreli kutu.
+  static Future<void> _migrateAppMetaRest() => SyncMetaSanitizer.migrateAll(
+    readMeta: readAppMeta,
+    writeMeta: writeAppMeta,
+    compactMeta: () => _metaBox.compact(),
+    hasKey: _cipher != null,
+  );
+
   /// Günlük su hedefi (ml). Varsayılan **2500** — onboarding ekran 5'teki
   /// "hedef 2.5 L" ifadesiyle aynı sayı (DEFTER L-019: uygulama 3000 ml
   /// gösterirken onboarding 2.5 L diyordu; ayrıca değer hiçbir ekrandan
@@ -2367,6 +2379,9 @@ class HiveService {
         if (keys.isNotEmpty) await _compactSafely(box, progress);
       });
     }
+    await progress.attempt(
+      () async => deleted += await TodayFocusBox.clearScope(scope),
+    );
     await progress.attempt(() async {
       final meta = readAppMeta() ?? {};
       final rawScopes = meta['scopes'];
