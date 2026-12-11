@@ -87,7 +87,8 @@ abstract final class TransferRuntime {
     Future<PackageInfo> Function() loader = PackageInfo.fromPlatform,
   }) async {
     try {
-      final info = await loader();      final version = info.version.trim();
+      final info = await loader();
+      final version = info.version.trim();
       if (version.isEmpty) return unknownAppVersion;
       final build = info.buildNumber.trim();
       return build.isEmpty ? version : '$version+$build';
