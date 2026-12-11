@@ -6,6 +6,7 @@ import 'package:drift/drift.dart';
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hive_ce/hive.dart';
+import 'package:lifeos/core/database/finance_rollback_point.dart';
 import 'package:lifeos/core/export/export_value_codec.dart';
 import 'package:lifeos/core/export/full_export_service.dart';
 import 'package:lifeos/core/security/encrypted_box_opener.dart';
@@ -116,7 +117,12 @@ void main() {
       expect(planned.length, greaterThan(40));
       for (final t in planned) {
         final arr = jsonDecode(zip['db/${t.table}.json']!) as List;
-        expect(arr.length, counts[t.table], reason: t.table);
+        // Finans tabloları sahip süzgecinden geçer: _fill satırları sahipsiz
+        // (owner_ref '') arşivdir, dışa aktarıma girmez (bkz. owner testi).
+        final financeTable =
+            t.source == 'app_database' &&
+            financeRollbackTables.contains(t.table);
+        expect(arr.length, financeTable ? 0 : counts[t.table], reason: t.table);
       }
       expect(zip.containsKey('db/vectors.json'), isFalse);
       // Satır içeriği gerçekten yazılmış (yalnız sayı değil).
