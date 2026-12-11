@@ -3,6 +3,7 @@
   "pendingWithdrawalBannerClosed": "Some permissions were turned off for your safety.",
   "pendingWithdrawalBannerLoopStopped": "We couldn't finish turning off some permissions, so we stopped retrying.",
   "pendingWithdrawalBannerOk": "OK",
+  "pendingWithdrawalBannerReopen": "Turn permissions back on",
   "bloodCatalogRangeTitle": "About these ranges",
   "bloodCatalogRangeBody": "These are catalog ranges, not ranges from your laboratory report. Check the units and reference interval on your own report.",
   "bloodCatalogReviewTitle": "Review your results",

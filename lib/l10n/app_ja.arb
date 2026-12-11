@@ -3,6 +3,7 @@
   "pendingWithdrawalBannerClosed": "安全のため、一部の許可をオフにしました。",
   "pendingWithdrawalBannerLoopStopped": "一部の許可のオフ処理を完了できなかったため、再試行を停止しました。",
   "pendingWithdrawalBannerOk": "OK",
+  "pendingWithdrawalBannerReopen": "権限を再度オンにする",
   "bloodCatalogRangeTitle": "この範囲について",
   "bloodCatalogRangeBody": "ここに示すのはカタログの範囲であり、ご自身の検査報告書の基準範囲ではありません。報告書に記載された単位と基準範囲を確認してください。",
   "bloodCatalogReviewTitle": "検査結果を確認",

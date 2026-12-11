@@ -4,6 +4,7 @@
   "pendingWithdrawalBannerClosed": "تم إيقاف بعض الأذونات لأجل أمانك.",
   "pendingWithdrawalBannerLoopStopped": "تعذّر إكمال إيقاف بعض الأذونات، فتوقفنا عن إعادة المحاولة.",
   "pendingWithdrawalBannerOk": "حسنًا",
+  "pendingWithdrawalBannerReopen": "إعادة تفعيل الأذونات",
   "bloodCatalogRangeTitle": "حول هذه النطاقات",
   "bloodCatalogRangeBody": "هذه نطاقات مرجعية من الكتالوج، وليست من تقرير مختبرك. تحقّق من الوحدات والنطاق المرجعي في تقريرك نفسه.",
   "bloodCatalogReviewTitle": "راجع نتائجك",

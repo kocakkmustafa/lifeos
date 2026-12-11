@@ -3,6 +3,7 @@
   "pendingWithdrawalBannerClosed": "为了你的安全，部分权限已关闭。",
   "pendingWithdrawalBannerLoopStopped": "我们未能完成部分权限的关闭，已停止重试。",
   "pendingWithdrawalBannerOk": "好的",
+  "pendingWithdrawalBannerReopen": "重新开启权限",
   "@settingsMemoryAddedOn": {
     "placeholders": {
       "date": {

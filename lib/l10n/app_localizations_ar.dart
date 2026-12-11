@@ -23,6 +23,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get pendingWithdrawalBannerOk => 'حسنًا';
 
   @override
+  String get pendingWithdrawalBannerReopen => 'إعادة تفعيل الأذونات';
+
+  @override
   String get bloodCatalogRangeTitle => 'حول هذه النطاقات';
 
   @override

@@ -22,6 +22,9 @@ class AppLocalizationsKo extends AppLocalizations {
   String get pendingWithdrawalBannerOk => '확인';
 
   @override
+  String get pendingWithdrawalBannerReopen => '권한 다시 켜기';
+
+  @override
   String get bloodCatalogRangeTitle => '이 범위에 관하여';
 
   @override

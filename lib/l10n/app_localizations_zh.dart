@@ -21,6 +21,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get pendingWithdrawalBannerOk => '好的';
 
   @override
+  String get pendingWithdrawalBannerReopen => '重新开启权限';
+
+  @override
   String get bloodCatalogRangeTitle => '关于这些参考范围';
 
   @override
@@ -13864,6 +13867,9 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get pendingWithdrawalBannerOk => '好的';
+
+  @override
+  String get pendingWithdrawalBannerReopen => '重新开启权限';
 
   @override
   String get bloodCatalogRangeTitle => '关于这些参考范围';

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+import 'package:lifeos/app/routes/consent_route_path.dart';
 import 'package:lifeos/app/shell/app_shell.dart';
 import 'package:lifeos/core/privacy/consent_providers.dart';
 import 'package:lifeos/core/services/connectivity_service.dart';
@@ -42,6 +43,10 @@ Widget _app(PendingWithdrawalNotice? initial, {bool offline = false}) =>
                 GoRoute(
                   path: '/today',
                   builder: (_, _) => const Scaffold(body: Text('BUGUN')),
+                ),
+                GoRoute(
+                  path: consentCenterPath,
+                  builder: (_, _) => const Scaffold(body: Text('RIZA')),
                 ),
               ],
             ),
@@ -151,10 +156,61 @@ void main() {
     expect(find.text('BUGUN'), findsOneWidget);
   });
 
-  testWidgets('afiş yeniden açma sözü vermez: tek düğme "Tamam"', (t) async {
+  testWidgets('afiş metni yeniden açma sözü vermez; iki düğme var', (t) async {
     await t.pumpWidget(_app(PendingWithdrawalNotice.permissionsClosed));
     await t.pumpAndSettle();
-    expect(find.byType(TextButton), findsOneWidget);
+    expect(find.byType(TextButton), findsNWidgets(2));
     expect(find.textContaining('yeniden açabilirsin'), findsNothing);
+    expect(find.text('İzinleri yeniden aç'), findsOneWidget);
+  });
+
+  testWidgets('"İzinleri yeniden aç": rıza merkezine gider, afiş kaybolur, '
+      'yeniden açılışta görünmez, izin durumu değişmez', (t) async {
+    SharedPreferences.setMockInitialValues({
+      PendingWithdrawalFlag.key: 'v2:1:0',
+    });
+    await PendingWithdrawalFlag.load();
+    PendingWithdrawalFlag.closeCarriedOver(
+      consentFixture(granted: {ConsentPurpose.aiTransfer}),
+    );
+    await t.pumpWidget(_app(null));
+    await t.pumpAndSettle();
+    expect(find.byKey(_banner), findsOneWidget);
+    await t.tap(find.byKey(const ValueKey('pending-withdrawal-reopen')));
+    await t.pumpAndSettle();
+    expect(find.text('RIZA'), findsOneWidget);
+    expect(find.text('BUGUN'), findsNothing);
+    expect(find.byKey(_banner), findsNothing);
+    expect(
+      _container(t).read(pendingWithdrawalNoticeProvider),
+      PendingWithdrawalNotice.none,
+    );
+    expect(PendingWithdrawalFlag.notice, PendingWithdrawalNotice.none);
+    // Yeniden kurulumda geri gelmez.
+    await t.pumpWidget(const SizedBox());
+    await t.pumpWidget(_app(null));
+    await t.pumpAndSettle();
+    expect(find.byKey(_banner), findsNothing);
+  });
+
+  testWidgets('"İzinleri yeniden aç" izin durumunu değiştirmez', (t) async {
+    await t.pumpWidget(_app(PendingWithdrawalNotice.permissionsClosed));
+    await t.pumpAndSettle();
+    final c = _container(t);
+    final before = c.read(consentSnapshotProvider);
+    await t.tap(find.byKey(const ValueKey('pending-withdrawal-reopen')));
+    await t.pumpAndSettle();
+    expect(identical(c.read(consentSnapshotProvider), before), isTrue);
+  });
+
+  test('14 dilde "İzinleri yeniden aç" anahtarı boş değil', () async {
+    for (final locale in AppLocalizations.supportedLocales) {
+      final l10n = await AppLocalizations.delegate.load(locale);
+      expect(
+        l10n.pendingWithdrawalBannerReopen.trim(),
+        isNotEmpty,
+        reason: locale.toString(),
+      );
+    }
   });
 }

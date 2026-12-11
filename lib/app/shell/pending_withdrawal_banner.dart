@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
+import 'package:lifeos/app/routes/consent_route_path.dart';
 import 'package:lifeos/core/privacy/consent_providers.dart';
 import 'package:lifeos/core/privacy/pending_withdrawal.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
@@ -52,6 +54,21 @@ class PendingWithdrawalBanner extends ConsumerWidget {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.end,
                   children: [
+                    TextButton(
+                      key: const ValueKey('pending-withdrawal-reopen'),
+                      style: TextButton.styleFrom(
+                        foregroundColor: palette.onAccent,
+                      ),
+                      // İzin AÇMAZ: yalnız bildirimi temizler ve rıza
+                      // merkezine götürür (LIFE-218).
+                      onPressed: () {
+                        ref
+                            .read(pendingWithdrawalNoticeProvider.notifier)
+                            .acknowledge();
+                        context.push(consentCenterPath);
+                      },
+                      child: Text(l10n.pendingWithdrawalBannerReopen),
+                    ),
                     TextButton(
                       key: const ValueKey('pending-withdrawal-ok'),
                       style: TextButton.styleFrom(

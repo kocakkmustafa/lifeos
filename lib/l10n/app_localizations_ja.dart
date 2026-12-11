@@ -22,6 +22,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get pendingWithdrawalBannerOk => 'OK';
 
   @override
+  String get pendingWithdrawalBannerReopen => '権限を再度オンにする';
+
+  @override
   String get bloodCatalogRangeTitle => 'この範囲について';
 
   @override

@@ -3,6 +3,7 @@
   "pendingWithdrawalBannerClosed": "Niektóre zgody zostały wyłączone dla Twojego bezpieczeństwa.",
   "pendingWithdrawalBannerLoopStopped": "Nie udało się dokończyć wyłączania niektórych zgód, więc przerwaliśmy ponawianie.",
   "pendingWithdrawalBannerOk": "OK",
+  "pendingWithdrawalBannerReopen": "Włącz uprawnienia ponownie",
   "@settingsMemoryAddedOn": {
     "placeholders": {
       "date": {
