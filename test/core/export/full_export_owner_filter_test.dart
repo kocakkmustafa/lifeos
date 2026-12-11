@@ -18,6 +18,19 @@ const _b = 'owner-B';
 final _refA = FinanceOwnerRefs.forScope(_a);
 final _refB = FinanceOwnerRefs.forScope(_b);
 
+/// Sahip sütunlu tablolar: 7 finans + yakalama aday/taslakları (ham metin).
+final _ownedTables = [
+  ...financeRollbackTables,
+  'capture_candidates',
+  'pending_capture_drafts',
+];
+const _rowBoxes = [
+  'finance_daily_entries',
+  'finance_portfolio_assets',
+  'finance_rules',
+  'finance_bridge_journal',
+];
+
 Map<String, String> _unzip(List<int> bytes) => {
   for (final f in ZipDecoder().decodeBytes(bytes).files)
     if (f.isFile) f.name: utf8.decode(f.content as List<int>),
@@ -26,7 +39,7 @@ Map<String, String> _unzip(List<int> bytes) => {
 /// Her finans tablosuna sahip başına bir satır; metin sütunları sahibe özgü.
 Future<void> _seedFinance(AppDatabase db, String ref, int n) async {
   await db.customStatement('PRAGMA foreign_keys = OFF');
-  for (final name in financeRollbackTables) {
+  for (final name in _ownedTables) {
     final cols = await db.customSelect('PRAGMA table_info("$name")').get();
     final names = <String>[];
     final vals = <String>[];
@@ -64,16 +77,20 @@ void main() {
   setUpAll(() async {
     tmp = await Directory.systemTemp.createTemp('export_owner_test');
     Hive.init(tmp.path);
-    final entries = await Hive.openBox<dynamic>('finance_daily_entries');
-    await entries.put(
-      'e1',
-      FinanceOwnerEnvelope.stamp({'note': 'HIVE-A-ROW'}, _refA),
-    );
-    await entries.put(
-      'e2',
-      FinanceOwnerEnvelope.stamp({'note': 'HIVE-B-ROW'}, _refB),
-    );
-    await entries.put('e3', {'note': 'HIVE-LEGACY-ROW'});
+    for (final box in _rowBoxes) {
+      final b = await Hive.openBox<dynamic>(box);
+      await b.put('e1', FinanceOwnerEnvelope.stamp({'n': 'A-$box'}, _refA));
+      await b.put('e2', FinanceOwnerEnvelope.stamp({'n': 'B-$box'}, _refB));
+      await b.put('e3', {'n': 'LEGACY-$box'});
+    }
+    final snaps = await Hive.openBox<dynamic>('finance_portfolio_snapshots');
+    await snaps.put(FinanceOwnerEnvelope.qualifiedKey(_refA, 'd'), {
+      'n': 'A-snap',
+    });
+    await snaps.put(FinanceOwnerEnvelope.qualifiedKey(_refB, 'd'), {
+      'n': 'B-snap',
+    });
+    await snaps.put('2026-01-01', {'n': 'LEGACY-snap'});
     final prefs = await Hive.openBox<dynamic>('finance_prefs');
     await prefs.put(FinanceOwnerEnvelope.qualifiedKey(_refA, 'k'), 'PREF-A');
     await prefs.put(FinanceOwnerEnvelope.qualifiedKey(_refB, 'k'), 'PREF-B');
@@ -108,11 +125,17 @@ void main() {
     () async {
       ScopeService.setCurrentUserId(_a);
       final zip = _unzip(await service().buildZip());
-      for (final name in financeRollbackTables) {
+      for (final name in _ownedTables) {
         final rows = jsonDecode(zip['db/$name.json']!) as List;
         expect(rows.length, 1, reason: name);
         expect(zip['db/$name.json'], contains('SECRET-$_refA-$name'));
       }
+      for (final box in _rowBoxes) {
+        final z = zip['boxes/$box.json']!;
+        expect(jsonDecode(z) as List, hasLength(1), reason: box);
+        expect(z, contains('A-$box'));
+      }
+      expect(zip['boxes/finance_portfolio_snapshots.json'], contains('A-snap'));
       final manifest = jsonDecode(zip['manifest.json']!) as Map;
       final files = {
         for (final f in manifest['files'] as List)
@@ -126,14 +149,14 @@ void main() {
       );
       expect(files['boxes/finance_prefs.json']!['owner_excluded_rows'], 2);
       expect(files['boxes/lifeos.json']!.containsKey('owner_filtered'), false);
-      expect(zip['boxes/finance_daily_entries.json'], contains('HIVE-A-ROW'));
       expect(zip['boxes/finance_prefs.json'], contains('PREF-A'));
       // Öbür sahibin ve sahipsiz arşivin benzersiz dizgeleri ZIP'te 0.
       for (final e in zip.entries) {
         for (final other in [
           'SECRET-$_refB',
-          'HIVE-B-ROW',
-          'HIVE-LEGACY-ROW',
+          'B-finance_',
+          'B-snap',
+          'LEGACY-',
           'PREF-B',
           'PREF-LEGACY',
           'legacy_key',

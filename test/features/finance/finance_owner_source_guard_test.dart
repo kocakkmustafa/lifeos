@@ -18,7 +18,7 @@ final _storeAccess = RegExp(
 const _ownerAware = {
   // Çekirdek features'a bağlanamaz: süzgeç ExportFinanceOwnerScope ile enjekte
   // edilir (gerçeklemesi FinanceOwnerEnvelope kullanır; varsayılan: sahip yok).
-  'lib/core/export/full_export_service.dart': 'ExportFinanceOwnerScope',
+  'lib/core/export/full_export_service.dart': 'scope.ownsRow(',
   'lib/core/services/finance_rules_service.dart': 'FinanceOwnerEnvelope',
   'lib/core/services/routine_notification_service.dart': 'ownerRef',
   'lib/core/storage/hive_service.dart': 'FinanceOwnerEnvelope',
