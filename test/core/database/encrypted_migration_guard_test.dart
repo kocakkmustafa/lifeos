@@ -1,0 +1,297 @@
+// YENI-11: generic encrypted backup + preflight + rollback around any Drift
+// schema upgrade (generalises finance_owner_migration_rollback_test.dart).
+// Real upgrade under test: v21 -> v24 (AppDatabase.schemaVersion == 24).
+// Synthetic data only; SQLCipher (sqlite3mc) files in a temp dir.
+import 'dart:io';
+
+import 'package:drift/native.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:lifeos/core/database/db_factory.dart';
+import 'package:lifeos/core/database/encrypted_migration_guard.dart';
+import 'package:lifeos/core/database/sqlcipher_key_escape.dart';
+import 'package:lifeos/data/database/app_database.dart';
+// ignore: depend_on_referenced_packages
+import 'package:sqlite3/sqlite3.dart';
+
+const _key = 'c3ludGhldGljLXRlc3Qta2V5LWJhc2U2NHVybA_-';
+
+void _cipher(Database db) {
+  db.execute("PRAGMA cipher = 'sqlcipher'");
+  db.execute('PRAGMA legacy = 4');
+  db.execute("PRAGMA key = '${escapeSqlCipherKey(_key)}'");
+}
+
+void _seedEncryptedV21(File file) {
+  final db = sqlite3.open(file.path);
+  try {
+    _cipher(db);
+    db.execute('PRAGMA journal_mode = WAL');
+    final sql = File('test/fixtures/app_schema_v21.sql').readAsStringSync();
+    for (final statement in sql.split(';\n')) {
+      if (statement.trim().isNotEmpty) db.execute(statement);
+    }
+    db.execute('PRAGMA user_version = 21');
+    const t = 1760000000;
+    db.execute(
+      "INSERT INTO user_profiles (id, created_at, updated_at, name, age, "
+      "gender, height_cm, weight_kg) VALUES ('local_user', $t, $t, "
+      "'Synthetic', 30, 'other', 170, 70)",
+    );
+    for (var i = 0; i < 60; i++) {
+      db.execute(
+        "INSERT INTO finance_transactions (id, date, type, amount, category, "
+        "note, created_at, updated_at) VALUES ('tx-$i', '2026-10-01', "
+        "'expense', ${i * 1.25}, 'c$i', '${'n' * 200}', ${t + i}, ${t + i})",
+      );
+    }
+  } finally {
+    db.close();
+  }
+}
+
+/// Runs [body] against the keyed file with a raw connection.
+T _raw<T>(File file, T Function(Database db) body) {
+  final db = sqlite3.open(file.path);
+  try {
+    _cipher(db);
+    return body(db);
+  } finally {
+    db.close();
+  }
+}
+
+int _version(File f) =>
+    _raw(f, (db) => db.select('PRAGMA user_version').single.values.single)
+        as int;
+
+int _count(File f) =>
+    _raw(
+          f,
+          (db) => db
+              .select('SELECT COUNT(*) FROM finance_transactions')
+              .single
+              .values
+              .single,
+        )
+        as int;
+
+AppDatabase _open(File file) =>
+    AppDatabase.forTesting(NativeDatabase(file, setup: _cipher));
+
+Future<void> _upgrade(File file) async {
+  final db = _open(file);
+  try {
+    await db.customSelect('SELECT 1').get();
+  } finally {
+    await db.close();
+  }
+}
+
+Future<T> _guarded<T>(File file, Future<T> Function() action) =>
+    EncryptedMigrationGuard.protect(
+      mainDb: file,
+      key: _key,
+      targetVersion: appSchemaVersion,
+      action: action,
+    );
+
+void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+  late Directory root;
+  late File main;
+  late File backup;
+
+  setUp(() async {
+    root = await Directory.systemTemp.createTemp('lifeos_enc_guard_');
+    main = File('${root.path}/lifeos_encrypted.sqlite');
+    backup = EncryptedMigrationGuard.backupFor(main);
+    _seedEncryptedV21(main);
+  });
+
+  tearDown(() async {
+    AppDatabase.debugOwnerMigrationFault = null;
+    EncryptedMigrationGuard.pending = null;
+    await root.delete(recursive: true);
+  });
+
+  test(
+    '(1) fault in the middle of the upgrade restores the exact bytes',
+    () async {
+      final before = main.readAsBytesSync();
+      AppDatabase.debugOwnerMigrationFault = 'profiles';
+      await expectLater(
+        _guarded(main, () => _upgrade(main)),
+        throwsA(anything),
+      );
+      expect(
+        main.readAsBytesSync(),
+        before,
+        reason: 'byte for byte pre-upgrade',
+      );
+      expect(_version(main), 21);
+      expect(
+        backup.existsSync(),
+        isFalse,
+        reason: 'backup consumed by restore',
+      );
+      expect(File('${main.path}-wal').existsSync(), isFalse);
+    },
+  );
+
+  test(
+    '(2a) foreign_key_check violation: upgrade never starts, typed error',
+    () async {
+      _raw(main, (db) {
+        db.execute(
+          "INSERT INTO routine_logs (id, routine_id, date, completed, "
+          "created_at, updated_at) VALUES ('l1', 'no-such-routine', "
+          "'2026-10-01', 1, 1, 1)",
+        );
+      });
+      var started = false;
+      await expectLater(
+        _guarded(main, () async {
+          started = true;
+        }),
+        throwsA(
+          isA<EncryptedMigrationPreflightFailed>().having(
+            (e) => e.reason,
+            'reason',
+            'foreign_key_check',
+          ),
+        ),
+      );
+      expect(started, isFalse);
+      expect(_version(main), 21);
+      expect(backup.existsSync(), isFalse);
+    },
+  );
+
+  test(
+    '(2b) damaged pages (quick_check): upgrade never starts, typed error',
+    () async {
+      final bytes = main.readAsBytesSync();
+      expect(bytes.length, greaterThan(4096 * 6));
+      final damaged = [...bytes];
+      for (var i = 4096 * 4; i < 4096 * 4 + 64; i++) {
+        damaged[i] = damaged[i] ^ 0xff;
+      }
+      main.writeAsBytesSync(damaged);
+      var started = false;
+      await expectLater(
+        _guarded(main, () async {
+          started = true;
+        }),
+        throwsA(isA<EncryptedMigrationPreflightFailed>()),
+      );
+      expect(started, isFalse);
+      expect(main.readAsBytesSync(), damaged, reason: 'file untouched');
+      expect(backup.existsSync(), isFalse);
+    },
+  );
+
+  test('(3) a clean upgrade keeps data and cleans the backup', () async {
+    var backupSeenDuringUpgrade = false;
+    await _guarded(main, () async {
+      backupSeenDuringUpgrade = backup.existsSync();
+      await _upgrade(main);
+    });
+    expect(backupSeenDuringUpgrade, isTrue);
+    expect(backup.existsSync(), isFalse);
+    expect(File('${backup.path}.tmp').existsSync(), isFalse);
+    expect(_version(main), appSchemaVersion);
+    expect(_count(main), 60);
+  });
+
+  test('backup is an encrypted copy of the pre-upgrade file', () {
+    final before = main.readAsBytesSync();
+    final b = EncryptedMigrationGuard.prepare(
+      mainDb: main,
+      key: _key,
+      targetVersion: appSchemaVersion,
+    )!;
+    expect(b.version, 21);
+    expect(backup.readAsBytesSync(), before);
+    expect(
+      String.fromCharCodes(backup.readAsBytesSync().take(15)),
+      isNot('SQLite format 3'),
+    );
+    b.complete();
+  });
+
+  test('no backup for a fresh file or an already current database', () async {
+    expect(
+      EncryptedMigrationGuard.prepare(
+        mainDb: File('${root.path}/missing.sqlite'),
+        key: _key,
+        targetVersion: appSchemaVersion,
+      ),
+      isNull,
+    );
+    await _upgrade(main);
+    // Leftover from an upgrade that finished but was not cleaned up.
+    main.copySync(backup.path);
+    expect(
+      EncryptedMigrationGuard.prepare(
+        mainDb: main,
+        key: _key,
+        targetVersion: appSchemaVersion,
+      ),
+      isNull,
+    );
+    expect(backup.existsSync(), isFalse);
+  });
+
+  test(
+    '(4) leftover backup of an interrupted upgrade is restored at start',
+    () async {
+      // Why restore (not a typed error): same version means the upgrade never
+      // completed, nothing could have been written since, and the backup is the
+      // verified exact pre-upgrade state; a half-applied main must not be
+      // trusted. A typed error would leave the user locked out of own data.
+      final before = main.readAsBytesSync();
+      EncryptedMigrationGuard.prepare(
+        mainDb: main,
+        key: _key,
+        targetVersion: appSchemaVersion,
+      ); // process "killed" here: backup stays
+      _raw(main, (db) => db.execute('DELETE FROM finance_transactions'));
+      expect(_count(main), 0);
+
+      final b = EncryptedMigrationGuard.prepare(
+        mainDb: main,
+        key: _key,
+        targetVersion: appSchemaVersion,
+      )!;
+      expect(_count(main), 60);
+      expect(_version(main), 21);
+      expect(main.readAsBytesSync(), before);
+      b.complete();
+      expect(backup.existsSync(), isFalse);
+    },
+  );
+
+  test('(4b) unverifiable leftover backup is dropped when main is intact', () {
+    backup.writeAsBytesSync(List.filled(8192, 7));
+    final b = EncryptedMigrationGuard.prepare(
+      mainDb: main,
+      key: _key,
+      targetVersion: appSchemaVersion,
+    )!;
+    expect(b.version, 21);
+    expect(_count(main), 60);
+    b.complete();
+  });
+
+  test('wrong key is not swallowed or retyped', () {
+    expect(
+      () => EncryptedMigrationGuard.prepare(
+        mainDb: main,
+        key: 'a-different-key',
+        targetVersion: appSchemaVersion,
+      ),
+      throwsA(isA<SqliteException>()),
+    );
+    expect(backup.existsSync(), isFalse);
+  });
+}

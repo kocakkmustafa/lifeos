@@ -10,11 +10,16 @@ import 'package:sqlite3/sqlite3.dart';
 import 'package:lifeos/core/database/encryption_key_manager.dart';
 import 'package:lifeos/core/database/encrypted_db_migrator.dart';
 import 'package:lifeos/core/database/db_instance_guard.dart';
+import 'package:lifeos/core/database/encrypted_migration_guard.dart';
 import 'package:lifeos/core/database/finance_rollback_point.dart';
 import 'package:lifeos/core/database/sqlcipher_key_escape.dart';
 import 'package:lifeos/core/security/local_data_key_missing.dart';
 
 import 'package:lifeos/core/error/error_handler.dart';
+
+/// Current Drift schema version (AppDatabase.schemaVersion); lives here so the
+/// pre-open migration guard can know the target without importing Drift.
+const appSchemaVersion = 24;
 
 /// Single point of DB construction for the entire app.
 /// Returns a [LazyDatabase] that opens the encrypted SQLCipher DB.
@@ -60,6 +65,14 @@ Future<QueryExecutor> _openDatabaseWithRetry(
       FinanceRollbackPoint.ensureBeforeOwnerMigration(
         mainDb: encryptedFile,
         key: key,
+      );
+
+      // 2c. YENI-11: generic encrypted backup + quick_check/foreign_key_check
+      // before ANY schema upgrade; finished from AppDatabase.beforeOpen.
+      EncryptedMigrationGuard.pending = EncryptedMigrationGuard.prepare(
+        mainDb: encryptedFile,
+        key: key,
+        targetVersion: appSchemaVersion,
       );
 
       // 3. Set temp directory for SQLite
