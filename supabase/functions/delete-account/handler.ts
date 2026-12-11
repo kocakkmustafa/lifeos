@@ -38,7 +38,10 @@ export function corsHeadersFor(
   allowedOrigins: string[],
 ): Record<string, string> {
   const origin = req.headers.get("origin");
-  if (!origin || !allowedOrigins.includes(origin)) return {};
+  // A literal "*" entry is never honoured: the origin is always echoed back
+  // exactly, and a wildcard is never emitted (even for `Origin: *`).
+  if (!origin || origin === "*") return {};
+  if (!allowedOrigins.some((o) => o !== "*" && o === origin)) return {};
   return {
     "Access-Control-Allow-Origin": origin,
     "Access-Control-Allow-Headers":
@@ -83,15 +86,26 @@ export function createDeleteAccountHandler(deps: DeleteAccountDependencies) {
     // 2. Optional idempotency key — backward compatible (an absent, non-JSON
     // or invalid body means the old no-key behaviour). Only an OVERSIZE body
     // is refused, and only after the caller is authenticated.
+    // A body that cannot be READ (stream error, invalid UTF-8) is a failed
+    // request: 400, no deletion. Only a JSON parse failure of a body that was
+    // read in full falls back to the old no-key behaviour.
     let idempotencyKey: string | null = null;
+    let text: string;
     try {
-      const body = JSON.parse(await readLimitedText(req, MAX_BODY_BYTES));
+      text = await readLimitedText(req, MAX_BODY_BYTES);
+    } catch (err) {
+      if (err instanceof BodyTooLargeError) return tooLargeResponse(cors);
+      console.warn("[delete-account] request body unreadable; no deletion");
+      return reply({ error: "invalid_request" }, 400);
+    }
+    try {
+      const body = JSON.parse(text);
       const raw = body?.idempotencyKey;
       if (typeof raw === "string" && raw.length >= 8 && raw.length <= 128) {
         idempotencyKey = raw;
       }
-    } catch (err) {
-      if (err instanceof BodyTooLargeError) return tooLargeResponse(cors);
+    } catch (_err) {
+      // Not JSON → old behaviour: proceed without an idempotency key.
     }
 
     if (idempotencyKey) {

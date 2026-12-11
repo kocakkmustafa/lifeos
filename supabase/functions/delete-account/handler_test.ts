@@ -41,9 +41,13 @@ function setup(allowedOrigins: string[] = []) {
 
 Deno.test("oversize body (Content-Length) → 413 and nothing is deleted", async () => {
   const f = setup();
-  const res = await f.post(
-    JSON.stringify({ idempotencyKey: "k".repeat(16), pad: "x".repeat(5000) }),
-  );
+  const payload = JSON.stringify({
+    idempotencyKey: "k".repeat(16),
+    pad: "x".repeat(5000),
+  });
+  const res = await f.post(payload, {
+    "content-length": String(payload.length),
+  });
   assert(res.status === 413, `status ${res.status}`);
   assert((await res.json()).error === "payload_too_large", "error code");
   assert(f.calls.cleanup === 0 && f.calls.intent === 0, "no deletion");
@@ -146,5 +150,49 @@ Deno.test("CORS: the 413 response carries the same CORS policy", async () => {
   assert(
     res.headers.get("access-control-allow-origin") === "https://app.example",
     "413 echoes origin",
+  );
+});
+
+Deno.test("a body stream that errors while being read → 400, nothing deleted", async () => {
+  const f = setup();
+  const stream = new ReadableStream<Uint8Array>({
+    start(controller) {
+      controller.enqueue(new TextEncoder().encode('{"idempotencyKey":'));
+      controller.error(new Error("connection reset"));
+    },
+  });
+  const res = await f.handler(
+    new Request("https://x.test/", {
+      method: "POST",
+      headers: { authorization: "Bearer good" },
+      body: stream,
+      // deno-lint-ignore no-explicit-any
+      duplex: "half",
+    } as any),
+  );
+  assert(res.status === 400, `status ${res.status}`);
+  assert(f.calls.cleanup === 0 && f.calls.intent === 0, "no deletion");
+});
+
+Deno.test("an unparseable (non-JSON) body still falls back to keyless deletion", async () => {
+  const f = setup();
+  const res = await f.post("not json");
+  assert(res.status === 200, `status ${res.status}`);
+  assert(f.calls.cleanup === 1 && f.calls.intent === 0, "keyless delete");
+});
+
+Deno.test("CORS: a '*' allowlist entry is never honoured, even for Origin: *", async () => {
+  const f = setup(["*", "https://app.example"]);
+  for (const origin of ["*", "https://evil.example"]) {
+    const res = await f.post(null, { origin });
+    assert(
+      res.headers.get("access-control-allow-origin") === null,
+      `no ACAO for ${origin}`,
+    );
+  }
+  const ok = await f.post(null, { origin: "https://app.example" });
+  assert(
+    ok.headers.get("access-control-allow-origin") === "https://app.example",
+    "exact origin still echoed",
   );
 });

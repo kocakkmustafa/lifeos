@@ -34,6 +34,7 @@ Deno.test("oversize body with honest Content-Length → 413, nothing written", a
   const res = await f.handler(
     new Request("http://localhost/google-rtdn", {
       method: "POST",
+      headers: { "content-length": String(70 * 1024) },
       body: "x".repeat(70 * 1024),
     }),
   );

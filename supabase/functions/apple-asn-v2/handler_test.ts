@@ -133,10 +133,11 @@ function fixture(
     },
   };
   const handler = createAppleHandler(deps);
-  const send = (b: unknown) =>
+  const send = (b: unknown, headers: Record<string, string> = {}) =>
     handler(
       new Request("https://x.test/", {
         method: "POST",
+        headers,
         body: JSON.stringify(b),
       }),
     );
@@ -165,7 +166,10 @@ Deno.test("baseline: a valid verified renewal writes the row", async () => {
 
 Deno.test("oversize body (Content-Length) → 413, no write", async () => {
   const f = fixture();
-  const res = await f.send({ signedPayload: "x".repeat(70 * 1024) });
+  const payload = { signedPayload: "x".repeat(70 * 1024) };
+  const res = await f.send(payload, {
+    "content-length": String(JSON.stringify(payload).length),
+  });
   assert(res.status === 413, `status ${res.status}`);
   assert((await res.json()).error === "payload_too_large", "error code");
   assert(f.upserts() === 0, "no write");
