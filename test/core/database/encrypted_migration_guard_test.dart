@@ -114,6 +114,7 @@ void main() {
 
   tearDown(() async {
     EncryptedMigrationGuard.copyFile = (from, to) => from.copySync(to.path);
+    EncryptedMigrationGuard.deleteFile = (f) => f.deleteSync();
     EncryptedMigrationGuard.onWarning = (_) {};
     AppDatabase.debugOwnerMigrationFault = null;
     EncryptedMigrationGuard.pending = null;
@@ -405,4 +406,81 @@ void main() {
     );
     expect(backup.existsSync(), isFalse);
   });
+
+  test(
+    '(9) backup cleanup failure after a good upgrade never fails the open',
+    () async {
+      EncryptedMigrationGuard.pending = EncryptedMigrationGuard.prepare(
+        mainDb: main,
+        key: _key,
+        targetVersion: appSchemaVersion,
+      );
+      EncryptedMigrationGuard.deleteFile = (f) =>
+          throw const FileSystemException('cannot delete');
+      final db = openGuarded();
+      await db.customSelect('SELECT 1').get(); // must not throw
+      await db.close();
+      expect(_version(main), appSchemaVersion);
+      expect(backup.existsSync(), isTrue, reason: 'kept for the next prepare');
+      expect(warnings.any((w) => w.contains('cleanup deferred')), isTrue);
+      // Next start: version >= target drops the stale backup.
+      EncryptedMigrationGuard.deleteFile = (f) => f.deleteSync();
+      expect(
+        EncryptedMigrationGuard.prepare(
+          mainDb: main,
+          key: _key,
+          targetVersion: appSchemaVersion,
+        ),
+        isNull,
+      );
+      expect(backup.existsSync(), isFalse);
+    },
+  );
+
+  test('(10) close failure after a failed open: no restore under a live '
+      'handle, backup stays for the next start', () async {
+    EncryptedMigrationGuard.pending = EncryptedMigrationGuard.prepare(
+      mainDb: main,
+      key: _key,
+      targetVersion: appSchemaVersion,
+    );
+    AppDatabase.debugOwnerMigrationFault = 'profiles';
+    final db = AppDatabase.forTesting(
+      _CloseFails(() async => NativeDatabase(main, setup: _cipher)),
+    );
+    await expectLater(db.customSelect('SELECT 1').get(), throwsA(anything));
+    expect(backup.existsSync(), isTrue, reason: 'no rollback happened');
+    expect(File('${main.path}.restore.tmp').existsSync(), isFalse);
+  });
+
+  test('(11) transient open error is not a defect: no backup, no block', () {
+    Process.runSync('chmod', ['000', main.path]);
+    try {
+      final b = EncryptedMigrationGuard.prepare(
+        mainDb: main,
+        key: _key,
+        targetVersion: appSchemaVersion,
+      );
+      expect(b, isNull);
+      expect(backup.existsSync(), isFalse);
+      expect(warnings.any((w) => w.contains('backup skipped: open')), isTrue);
+    } finally {
+      Process.runSync('chmod', ['644', main.path]);
+    }
+  });
+
+  test('(12) discardBackups removes the backup and its .tmp only', () {
+    backup.writeAsBytesSync([1]);
+    File('${backup.path}.tmp').writeAsBytesSync([1]);
+    EncryptedMigrationGuard.discardBackups(root);
+    expect(backup.existsSync(), isFalse);
+    expect(File('${backup.path}.tmp').existsSync(), isFalse);
+    expect(main.existsSync(), isTrue);
+  });
+}
+
+class _CloseFails extends GuardedLazyDatabase {
+  _CloseFails(super.opener);
+  @override
+  Future<void> close() async => throw StateError('close failed');
 }

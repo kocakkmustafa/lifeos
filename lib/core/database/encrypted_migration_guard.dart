@@ -6,6 +6,7 @@ import 'package:flutter/foundation.dart';
 // ignore: depend_on_referenced_packages
 import 'package:sqlite3/sqlite3.dart';
 
+import 'package:lifeos/core/database/database_file_wipe.dart';
 import 'package:lifeos/core/database/sqlcipher_key_escape.dart';
 
 /// The pre-upgrade check found damage (quick_check or foreign_key_check) or a
@@ -16,6 +17,13 @@ final class EncryptedMigrationPreflightFailed implements Exception {
   final String reason;
   @override
   String toString() => 'EncryptedMigrationPreflightFailed($reason)';
+}
+
+/// Internal: no backup could be made for a non-defect reason; the upgrade goes
+/// on without one (see [EncryptedMigrationGuard.prepare]).
+final class _SkipBackup implements Exception {
+  const _SkipBackup(this.reason);
+  final String reason;
 }
 
 /// A leftover backup from an interrupted upgrade could not be put back and the
@@ -57,7 +65,13 @@ abstract final class EncryptedMigrationGuard {
   static void completePending() {
     final backup = pending;
     pending = null;
-    backup?.complete();
+    try {
+      backup?.complete();
+    } catch (e) {
+      // The upgraded database is fine; the stale backup is dropped by the
+      // next prepare (main version >= target). Never fail the open for it.
+      onWarning('migration backup cleanup deferred: ${e.runtimeType}');
+    }
   }
 
   /// Called when opening (and so the upgrade) failed and the executor has been
@@ -111,34 +125,57 @@ abstract final class EncryptedMigrationGuard {
     if (temp.existsSync()) temp.deleteSync(); // never a usable backup
     if (!mainDb.existsSync() || mainDb.lengthSync() == 0) return null;
 
-    final version = _inspectMain(mainDb, key);
-    if (version == 0) return null; // empty database: onCreate, nothing to lose
-    if (version >= targetVersion) {
-      // A previous upgrade finished but the cleanup was interrupted.
-      if (backup.existsSync()) backup.deleteSync();
-      return null;
-    }
-    if (backup.existsSync()) {
-      _resolveLeftover(mainDb, key, backup, version);
-    }
-    _preflight(mainDb, key);
-    // A missing backup must never block opening: the Drift upgrade is atomic
-    // (as before this guard), so without a backup we are no worse than today.
+    // Only a real quick_check defect blocks. Anything transient (IO, lock,
+    // permissions) or a failed backup logs a warning and the upgrade goes on
+    // without a backup: the Drift upgrade is atomic, so that is no worse than
+    // before this guard existed.
     try {
+      final version = _inspectMain(mainDb, key);
+      if (version == 0) return null; // empty: onCreate, nothing to lose
+      if (version >= targetVersion) {
+        // A previous upgrade finished but the cleanup was interrupted.
+        if (backup.existsSync()) deleteFile(backup);
+        return null;
+      }
+      if (backup.existsSync()) {
+        _resolveLeftover(mainDb, key, backup, version);
+      }
+      _preflight(mainDb, key);
       _copyAndVerify(mainDb, key, backup, version);
-    } on EncryptedMigrationPreflightFailed catch (e) {
+      return EncryptedMigrationBackup._(
+        mainDb,
+        key,
+        backup,
+        version,
+        targetVersion,
+      );
+    } on _SkipBackup catch (e) {
       _cleanupPartial(backup);
       onWarning('migration backup skipped: ${e.reason}');
       return null;
     }
-    return EncryptedMigrationBackup._(
-      mainDb,
-      key,
-      backup,
-      version,
-      targetVersion,
-    );
   }
+
+  /// Deletes every pre-upgrade backup file next to the main database. Used
+  /// before a transfer restore replaces the main file, so an older backup can
+  /// never be put back over restored data. Names come from
+  /// [DatabaseFileWipe.fileNames].
+  static void discardBackups(Directory dir) {
+    for (final name in DatabaseFileWipe.fileNames) {
+      if (!name.contains('pre-upgrade')) continue;
+      final file = File('${dir.path}${Platform.pathSeparator}$name');
+      try {
+        if (file.existsSync()) deleteFile(file);
+      } catch (e) {
+        onWarning('migration backup not discarded: ${e.runtimeType}');
+      }
+    }
+  }
+
+  /// Test seam for file deletion; production = deleteSync.
+  @visibleForTesting
+  static void Function(File file) deleteFile = _defaultDelete;
+  static void _defaultDelete(File file) => file.deleteSync();
 
   /// Warning sink (no row content ever); replaced in tests.
   static void Function(String message) onWarning = _defaultWarn;
@@ -192,9 +229,9 @@ abstract final class EncryptedMigrationGuard {
         }
         rethrow;
       }
-      throw EncryptedMigrationPreflightFailed('open: ${e.runtimeType}');
+      throw _SkipBackup('open: ${e.runtimeType}');
     } catch (e) {
-      throw EncryptedMigrationPreflightFailed('open: ${e.runtimeType}');
+      throw _SkipBackup('open: ${e.runtimeType}');
     } finally {
       db?.close();
     }
@@ -251,8 +288,12 @@ abstract final class EncryptedMigrationGuard {
         if (quick.length != 1 || quick.single.values.single != 'ok') {
           throw const EncryptedMigrationPreflightFailed('quick_check');
         }
-      } on SqliteException {
-        // Damaged pages usually surface as an error, not as a result row.
+      } on SqliteException catch (e) {
+        // Busy/locked is transient, not damage; anything else while reading
+        // pages (they are normally reported as an error) is a defect.
+        if (e.resultCode == 5 || e.resultCode == 6) {
+          throw const _SkipBackup('check: busy');
+        }
         throw const EncryptedMigrationPreflightFailed('quick_check');
       }
       // Orphaned rows are not corruption and have always been tolerated; a
@@ -268,8 +309,10 @@ abstract final class EncryptedMigrationGuard {
       db.execute('PRAGMA wal_checkpoint(TRUNCATE)');
     } on EncryptedMigrationPreflightFailed {
       rethrow;
+    } on _SkipBackup {
+      rethrow;
     } catch (e) {
-      throw EncryptedMigrationPreflightFailed('check: ${e.runtimeType}');
+      throw _SkipBackup('check: ${e.runtimeType}');
     } finally {
       db.close();
     }
@@ -283,19 +326,19 @@ abstract final class EncryptedMigrationGuard {
   ) {
     final wal = File('${mainDb.path}-wal');
     if (wal.existsSync() && wal.lengthSync() > 0) {
-      throw const EncryptedMigrationPreflightFailed('wal not empty');
+      throw const _SkipBackup('wal not empty');
     }
     final temp = File('${backup.path}.tmp');
     try {
       copyFile(mainDb, temp);
       if (_verifiedVersion(temp, key) != version) {
-        throw const EncryptedMigrationPreflightFailed('backup verification');
+        throw const _SkipBackup('backup verification');
       }
       temp.renameSync(backup.path);
     } catch (e) {
       if (temp.existsSync()) temp.deleteSync();
-      if (e is EncryptedMigrationPreflightFailed) rethrow;
-      throw EncryptedMigrationPreflightFailed('copy: ${e.runtimeType}');
+      if (e is _SkipBackup) rethrow;
+      throw _SkipBackup('copy: ${e.runtimeType}');
     }
   }
 
@@ -326,12 +369,15 @@ class GuardedLazyDatabase extends LazyDatabase {
       return opened;
     } catch (_) {
       if (EncryptedMigrationGuard.pending != null) {
+        var closed = true;
         try {
           await close();
         } catch (_) {
-          // The original error is the one to report.
+          closed = false; // original error is the one to report
         }
-        EncryptedMigrationGuard.rollbackPending();
+        // A handle that did not close may still be live: never write the file
+        // under it. The backup stays; the next start's prepare restores it.
+        if (closed) EncryptedMigrationGuard.rollbackPending();
       }
       rethrow;
     }
@@ -362,7 +408,7 @@ final class EncryptedMigrationBackup {
   void complete() {
     final now = EncryptedMigrationGuard._verifiedVersion(mainDb, _key);
     if (now == null || now < targetVersion) return;
-    if (file.existsSync()) file.deleteSync();
+    if (file.existsSync()) EncryptedMigrationGuard.deleteFile(file);
   }
 
   /// Upgrade failed or was interrupted: put the exact pre-upgrade file back.
