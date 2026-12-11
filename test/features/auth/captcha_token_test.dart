@@ -11,6 +11,7 @@ import 'package:lifeos/core/services/auth_failure.dart';
 import 'package:lifeos/core/services/auth_service.dart';
 import 'package:lifeos/features/auth/auth_failure_message.dart';
 import 'package:lifeos/features/auth/auth_screen.dart';
+import 'package:lifeos/features/auth/check_email_screen.dart';
 import 'package:lifeos/features/auth/turnstile_widget.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
 
@@ -26,6 +27,14 @@ class _Call {
 
 class _RecordingAuth extends Fake implements AuthService {
   final calls = <_Call>[];
+
+  @override
+  Future<void> resendSignupConfirmation({
+    required String email,
+    String? captchaToken,
+  }) async {
+    calls.add(_Call('resend', captchaToken));
+  }
 
   @override
   AuthUser? get currentUser => null;
@@ -231,6 +240,11 @@ void main() {
       await tester.tap(find.text(loc.authSignUpTab));
       await tester.pumpAndSettle();
       await tester.tap(find.byKey(const Key('auth_submit')));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 400));
+      // Unconfirmed sign-up opens CheckEmailScreen; go back to the form.
+      expect(find.byType(CheckEmailScreen), findsOneWidget);
+      await tester.tap(find.byKey(const Key('check_email_change')));
       await tester.pumpAndSettle();
 
       await tester.tap(find.text(loc.authSignInTab));

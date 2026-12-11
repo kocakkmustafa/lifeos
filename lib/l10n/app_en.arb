@@ -3511,6 +3511,24 @@
   "authErrorUnavailable": "We couldn't complete this request. Try again.",
   "authErrorCaptchaFailed": "The security check didn't pass. Try again.",
   "authCaptchaLabel": "Security check",
+  "authCheckEmailTitle": "Check your email",
+  "authCheckEmailBody": "We sent a confirmation link to {email}. Open it to finish setting up your account.",
+  "@authCheckEmailBody": {
+    "placeholders": {
+      "email": {}
+    }
+  },
+  "authCheckEmailResend": "Resend email",
+  "authCheckEmailResendIn": "Resend in {seconds} s",
+  "@authCheckEmailResendIn": {
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "authCheckEmailResent": "Email sent again.",
+  "authCheckEmailChange": "Use a different address",
   "onb2HeroTitle": "An AI that sees your whole life.",
   "onb2HeroTitleNoAi": "Your whole life, in one place.",
   "@onb2HeroTitleNoAi": {

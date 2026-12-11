@@ -6,6 +6,7 @@ import 'package:supabase_flutter/supabase_flutter.dart' hide AuthUser;
 
 import 'package:lifeos/core/services/auth_service.dart';
 import 'package:lifeos/features/auth/auth_screen.dart';
+import 'package:lifeos/features/auth/check_email_screen.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
 
 class _FailingAuth extends Fake implements AuthService {
@@ -95,16 +96,8 @@ void main() {
       'Too many attempts. Wait a moment and try again.',
       'Çok fazla deneme yapıldı. Biraz bekleyip yeniden dene.',
     ),
-    (
-      'email-unconfirmed',
-      const AuthException(
-        sensitive,
-        statusCode: '400',
-        code: 'email_not_confirmed',
-      ),
-      'Confirm your email before signing in.',
-      'Oturum açmadan önce e-postanı onayla.',
-    ),
+    // email_not_confirmed no longer shows an inline message: it opens
+    // CheckEmailScreen (covered by check_email_screen_test.dart).
   ];
   for (final language in ['en', 'tr']) {
     for (final (name, failure, english, turkish) in failures) {
@@ -170,7 +163,7 @@ void main() {
       await tester.tap(find.byKey(const Key('auth_submit')));
       await tester.pumpAndSettle();
 
-      expect(find.text(loc.authConfirmEmailNotice), findsOneWidget);
+      expect(find.byType(CheckEmailScreen), findsOneWidget);
       expect(find.text(loc.authErrorCredentialsMismatch), findsNothing);
     });
   }

@@ -7605,6 +7605,28 @@ class AppLocalizationsKo extends AppLocalizations {
   String get authCaptchaLabel => '보안 확인';
 
   @override
+  String get authCheckEmailTitle => '이메일을 확인하세요';
+
+  @override
+  String authCheckEmailBody(Object email) {
+    return '$email(으)로 확인 링크를 보냈어요. 링크를 열어 계정 설정을 마치세요.';
+  }
+
+  @override
+  String get authCheckEmailResend => '이메일 다시 보내기';
+
+  @override
+  String authCheckEmailResendIn(int seconds) {
+    return '$seconds초 후 다시 보내기';
+  }
+
+  @override
+  String get authCheckEmailResent => '이메일을 다시 보냈어요.';
+
+  @override
+  String get authCheckEmailChange => '다른 주소 사용';
+
+  @override
   String get onb2HeroTitle => '삶 전체를 살펴보는 AI.';
 
   @override

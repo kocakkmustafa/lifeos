@@ -56,6 +56,12 @@ abstract class AuthService {
     String? captchaToken,
   });
 
+  /// Re-sends the sign-up confirmation e-mail (LIFE-238). Throws on failure.
+  Future<void> resendSignupConfirmation({
+    required String email,
+    String? captchaToken,
+  });
+
   Future<void> signOut();
 
   /// Send password reset email. Throws on failure.
@@ -154,6 +160,12 @@ final class UnavailableAuthService
   Future<AuthUser?> signUp({
     required String email,
     required String password,
+    String? captchaToken,
+  }) async => throw const AuthFailure(AuthFailureKind.unavailable);
+
+  @override
+  Future<void> resendSignupConfirmation({
+    required String email,
     String? captchaToken,
   }) async => throw const AuthFailure(AuthFailureKind.unavailable);
 
@@ -305,6 +317,19 @@ class SupabaseAuthService
       throw const AuthFailure(AuthFailureKind.emailAlreadyRegistered);
     }
     return _fromUser(response.user ?? response.session?.user);
+  }
+
+  @override
+  Future<void> resendSignupConfirmation({
+    required String email,
+    String? captchaToken,
+  }) async {
+    await _client.auth.resend(
+      type: OtpType.signup,
+      email: email,
+      emailRedirectTo: 'io.supabase.lifeos://login-callback',
+      captchaToken: captchaToken,
+    );
   }
 
   @override
@@ -510,6 +535,14 @@ class FakeAuthService implements AuthService {
     await _persist();
     _controller.add(_current);
     return _current;
+  }
+
+  @override
+  Future<void> resendSignupConfirmation({
+    required String email,
+    String? captchaToken,
+  }) async {
+    // Fake mode — no mail is sent.
   }
 
   @override

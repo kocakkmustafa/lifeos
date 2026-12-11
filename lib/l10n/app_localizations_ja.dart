@@ -7596,6 +7596,28 @@ class AppLocalizationsJa extends AppLocalizations {
   String get authCaptchaLabel => 'セキュリティ確認';
 
   @override
+  String get authCheckEmailTitle => 'メールを確認してください';
+
+  @override
+  String authCheckEmailBody(Object email) {
+    return '$email に確認リンクを送りました。リンクを開いてアカウントの設定を完了してください。';
+  }
+
+  @override
+  String get authCheckEmailResend => 'メールを再送する';
+
+  @override
+  String authCheckEmailResendIn(int seconds) {
+    return '$seconds秒後に再送できます';
+  }
+
+  @override
+  String get authCheckEmailResent => 'メールを再送しました。';
+
+  @override
+  String get authCheckEmailChange => '別のアドレスを使う';
+
+  @override
   String get onb2HeroTitle => '暮らし全体を見渡すAI。';
 
   @override

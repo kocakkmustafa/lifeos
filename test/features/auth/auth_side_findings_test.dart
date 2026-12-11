@@ -7,6 +7,7 @@ import 'package:lifeos/core/services/auth_failure.dart';
 import 'package:lifeos/core/services/auth_service.dart';
 import 'package:lifeos/features/auth/auth_failure_message.dart';
 import 'package:lifeos/features/auth/auth_screen.dart';
+import 'package:lifeos/features/auth/check_email_screen.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
 
 class _SignUpAuth extends Fake implements AuthService {
@@ -134,7 +135,7 @@ void main() {
       testWidgets(
         '$language: existing-account failure is shown, not the confirm note',
         (tester) async {
-          final loc = await _mountSignUp(
+          await _mountSignUp(
             tester,
             _SignUpAuth(
               failure: const AuthFailure(
@@ -147,7 +148,7 @@ void main() {
           await tester.tap(find.byKey(const Key('auth_submit')));
           await tester.pumpAndSettle();
           expect(find.text(expected), findsOneWidget);
-          expect(find.text(loc.authConfirmEmailNotice), findsNothing);
+          expect(find.byType(CheckEmailScreen), findsNothing);
         },
       );
     }
@@ -163,7 +164,8 @@ void main() {
         );
         await tester.tap(find.byKey(const Key('auth_submit')));
         await tester.pumpAndSettle();
-        expect(find.text(loc.authConfirmEmailNotice), findsOneWidget);
+        expect(find.byType(CheckEmailScreen), findsOneWidget);
+        expect(find.text(loc.authCheckEmailTitle), findsOneWidget);
       },
     );
 
