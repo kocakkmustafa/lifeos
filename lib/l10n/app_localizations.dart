@@ -25410,6 +25410,48 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Restart the app. If it keeps happening, contact support.'**
   String get appFailureUnknownAction;
+
+  /// No description provided for @consentCardTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Permission needed'**
+  String get consentCardTitle;
+
+  /// No description provided for @consentCardBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This request includes {classes} data. You need to allow it before it can be sent.'**
+  String consentCardBody(String classes);
+
+  /// No description provided for @consentCardOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Open permissions'**
+  String get consentCardOpen;
+
+  /// No description provided for @consentCardClassNormal.
+  ///
+  /// In en, this message translates to:
+  /// **'everyday'**
+  String get consentCardClassNormal;
+
+  /// No description provided for @consentCardClassHealth.
+  ///
+  /// In en, this message translates to:
+  /// **'health'**
+  String get consentCardClassHealth;
+
+  /// No description provided for @consentCardClassFinance.
+  ///
+  /// In en, this message translates to:
+  /// **'finance'**
+  String get consentCardClassFinance;
+
+  /// No description provided for @consentCardClassRelationships.
+  ///
+  /// In en, this message translates to:
+  /// **'relationship'**
+  String get consentCardClassRelationships;
 }
 
 class _AppLocalizationsDelegate

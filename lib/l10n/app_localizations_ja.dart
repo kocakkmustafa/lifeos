@@ -14016,4 +14016,27 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get appFailureUnknownAction => 'アプリを再起動してください。続く場合はサポートにお問い合わせください。';
+
+  @override
+  String get consentCardTitle => '許可が必要です';
+
+  @override
+  String consentCardBody(String classes) {
+    return 'このリクエストには次の分野のデータが含まれます：$classes。送信する前に許可してください。';
+  }
+
+  @override
+  String get consentCardOpen => '許可を開く';
+
+  @override
+  String get consentCardClassNormal => '一般';
+
+  @override
+  String get consentCardClassHealth => '健康';
+
+  @override
+  String get consentCardClassFinance => 'お金';
+
+  @override
+  String get consentCardClassRelationships => '人間関係';
 }

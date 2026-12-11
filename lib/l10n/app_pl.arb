@@ -6355,5 +6355,19 @@
   "appFailureValidationAction": "Popraw dane i spróbuj ponownie.",
   "appFailureUnknownWhat": "Wystąpił nieoczekiwany problem.",
   "appFailureUnknownSafe": "Nic nie zostało usunięte; ostatnia zmiana mogła nie zostać zapisana.",
-  "appFailureUnknownAction": "Uruchom aplikację ponownie. Jeśli problem wraca, skontaktuj się z pomocą."
+  "appFailureUnknownAction": "Uruchom aplikację ponownie. Jeśli problem wraca, skontaktuj się z pomocą.",
+  "consentCardTitle": "Potrzebna zgoda",
+  "consentCardBody": "To żądanie zawiera dane z tych obszarów: {classes}. Aby je wysłać, najpierw musisz wyrazić zgodę.",
+  "consentCardOpen": "Otwórz zgody",
+  "consentCardClassNormal": "ogólne",
+  "consentCardClassHealth": "zdrowie",
+  "consentCardClassFinance": "finanse",
+  "consentCardClassRelationships": "relacje",
+  "@consentCardBody": {
+    "placeholders": {
+      "classes": {
+        "type": "String"
+      }
+    }
+  }
 }

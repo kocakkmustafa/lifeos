@@ -6355,5 +6355,19 @@
   "appFailureValidationAction": "صحّح البيانات وحاول مرة أخرى.",
   "appFailureUnknownWhat": "حدث خطأ غير متوقع.",
   "appFailureUnknownSafe": "لم يُحذف شيء؛ وقد لا يكون آخر تغيير قد حُفظ.",
-  "appFailureUnknownAction": "أعد تشغيل التطبيق. إذا استمر ذلك، تواصل مع الدعم."
+  "appFailureUnknownAction": "أعد تشغيل التطبيق. إذا استمر ذلك، تواصل مع الدعم.",
+  "consentCardTitle": "الإذن مطلوب",
+  "consentCardBody": "يتضمن هذا الطلب بيانات من هذه المجالات: {classes}. يلزم السماح بها قبل الإرسال.",
+  "consentCardOpen": "فتح الأذونات",
+  "consentCardClassNormal": "عامة",
+  "consentCardClassHealth": "الصحة",
+  "consentCardClassFinance": "المالية",
+  "consentCardClassRelationships": "العلاقات",
+  "@consentCardBody": {
+    "placeholders": {
+      "classes": {
+        "type": "String"
+      }
+    }
+  }
 }

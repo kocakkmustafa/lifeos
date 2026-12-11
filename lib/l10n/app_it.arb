@@ -6355,5 +6355,19 @@
   "appFailureValidationAction": "Correggi i dati e riprova.",
   "appFailureUnknownWhat": "Si è verificato un problema imprevisto.",
   "appFailureUnknownSafe": "Nulla è stato eliminato; l'ultima modifica potrebbe non essere stata salvata.",
-  "appFailureUnknownAction": "Riavvia l'app. Se continua, contatta l'assistenza."
+  "appFailureUnknownAction": "Riavvia l'app. Se continua, contatta l'assistenza.",
+  "consentCardTitle": "Serve un'autorizzazione",
+  "consentCardBody": "Questa richiesta include dati di queste aree: {classes}. Per inviarla serve prima la tua autorizzazione.",
+  "consentCardOpen": "Apri autorizzazioni",
+  "consentCardClassNormal": "generale",
+  "consentCardClassHealth": "salute",
+  "consentCardClassFinance": "finanze",
+  "consentCardClassRelationships": "relazioni",
+  "@consentCardBody": {
+    "placeholders": {
+      "classes": {
+        "type": "String"
+      }
+    }
+  }
 }

@@ -6355,5 +6355,19 @@
   "appFailureValidationAction": "Corrija os dados e tente de novo.",
   "appFailureUnknownWhat": "Algo inesperado deu errado.",
   "appFailureUnknownSafe": "Nada foi apagado; sua última alteração pode não ter sido salva.",
-  "appFailureUnknownAction": "Reinicie o app. Se continuar, fale com o suporte."
+  "appFailureUnknownAction": "Reinicie o app. Se continuar, fale com o suporte.",
+  "consentCardTitle": "Permissão necessária",
+  "consentCardBody": "Este pedido inclui dados destas áreas: {classes}. Para enviar, é preciso permitir antes.",
+  "consentCardOpen": "Abrir permissões",
+  "consentCardClassNormal": "geral",
+  "consentCardClassHealth": "saúde",
+  "consentCardClassFinance": "finanças",
+  "consentCardClassRelationships": "relacionamentos",
+  "@consentCardBody": {
+    "placeholders": {
+      "classes": {
+        "type": "String"
+      }
+    }
+  }
 }

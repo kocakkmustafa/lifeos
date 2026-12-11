@@ -14563,4 +14563,27 @@ class AppLocalizationsPl extends AppLocalizations {
   @override
   String get appFailureUnknownAction =>
       'Uruchom aplikację ponownie. Jeśli problem wraca, skontaktuj się z pomocą.';
+
+  @override
+  String get consentCardTitle => 'Potrzebna zgoda';
+
+  @override
+  String consentCardBody(String classes) {
+    return 'To żądanie zawiera dane z tych obszarów: $classes. Aby je wysłać, najpierw musisz wyrazić zgodę.';
+  }
+
+  @override
+  String get consentCardOpen => 'Otwórz zgody';
+
+  @override
+  String get consentCardClassNormal => 'ogólne';
+
+  @override
+  String get consentCardClassHealth => 'zdrowie';
+
+  @override
+  String get consentCardClassFinance => 'finanse';
+
+  @override
+  String get consentCardClassRelationships => 'relacje';
 }

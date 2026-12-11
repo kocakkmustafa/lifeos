@@ -6355,5 +6355,19 @@
   "appFailureValidationAction": "Corrige los datos e inténtalo de nuevo.",
   "appFailureUnknownWhat": "Algo inesperado salió mal.",
   "appFailureUnknownSafe": "No se borró nada; puede que tu último cambio no se haya guardado.",
-  "appFailureUnknownAction": "Reinicia la app. Si sigue pasando, contacta a soporte."
+  "appFailureUnknownAction": "Reinicia la app. Si sigue pasando, contacta a soporte.",
+  "consentCardTitle": "Se necesita permiso",
+  "consentCardBody": "Esta solicitud incluye datos de estas áreas: {classes}. Para enviarla hace falta tu permiso.",
+  "consentCardOpen": "Abrir permisos",
+  "consentCardClassNormal": "general",
+  "consentCardClassHealth": "salud",
+  "consentCardClassFinance": "finanzas",
+  "consentCardClassRelationships": "relaciones",
+  "@consentCardBody": {
+    "placeholders": {
+      "classes": {
+        "type": "String"
+      }
+    }
+  }
 }

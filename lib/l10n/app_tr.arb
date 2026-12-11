@@ -6223,5 +6223,19 @@
   "appFailureValidationAction": "Bilgileri düzeltip tekrar dene.",
   "appFailureUnknownWhat": "Beklenmedik bir sorun oldu.",
   "appFailureUnknownSafe": "Bir şey silinmedi; son değişikliğin kaydedilmemiş olabilir.",
-  "appFailureUnknownAction": "Uygulamayı yeniden başlat. Sürerse destekle iletişime geç."
+  "appFailureUnknownAction": "Uygulamayı yeniden başlat. Sürerse destekle iletişime geç.",
+  "consentCardTitle": "İzin gerekiyor",
+  "consentCardBody": "Bu istek {classes} verisi içeriyor; göndermek için izin gerekiyor.",
+  "consentCardOpen": "İzinleri aç",
+  "consentCardClassNormal": "genel",
+  "consentCardClassHealth": "sağlık",
+  "consentCardClassFinance": "finans",
+  "consentCardClassRelationships": "ilişki",
+  "@consentCardBody": {
+    "placeholders": {
+      "classes": {
+        "type": "String"
+      }
+    }
+  }
 }

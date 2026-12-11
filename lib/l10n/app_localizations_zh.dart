@@ -13870,6 +13870,29 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get appFailureUnknownAction => '请重启应用。如果问题持续，请联系支持。';
+
+  @override
+  String get consentCardTitle => '需要授权';
+
+  @override
+  String consentCardBody(String classes) {
+    return '此请求包含以下类别的数据：$classes。发送前需要你先允许。';
+  }
+
+  @override
+  String get consentCardOpen => '打开权限';
+
+  @override
+  String get consentCardClassNormal => '一般';
+
+  @override
+  String get consentCardClassHealth => '健康';
+
+  @override
+  String get consentCardClassFinance => '财务';
+
+  @override
+  String get consentCardClassRelationships => '人际关系';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hans`).
@@ -27738,4 +27761,27 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get appFailureUnknownAction => '请重启应用。如果问题持续，请联系支持。';
+
+  @override
+  String get consentCardTitle => '需要授权';
+
+  @override
+  String consentCardBody(String classes) {
+    return '此请求包含以下类别的数据：$classes。发送前需要你先允许。';
+  }
+
+  @override
+  String get consentCardOpen => '打开权限';
+
+  @override
+  String get consentCardClassNormal => '一般';
+
+  @override
+  String get consentCardClassHealth => '健康';
+
+  @override
+  String get consentCardClassFinance => '财务';
+
+  @override
+  String get consentCardClassRelationships => '人际关系';
 }

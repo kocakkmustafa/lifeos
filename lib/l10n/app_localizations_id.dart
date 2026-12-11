@@ -14499,4 +14499,27 @@ class AppLocalizationsId extends AppLocalizations {
   @override
   String get appFailureUnknownAction =>
       'Mulai ulang aplikasi. Jika berlanjut, hubungi dukungan.';
+
+  @override
+  String get consentCardTitle => 'Izin diperlukan';
+
+  @override
+  String consentCardBody(String classes) {
+    return 'Permintaan ini memuat data dari bidang berikut: $classes. Izinkan dulu sebelum dikirim.';
+  }
+
+  @override
+  String get consentCardOpen => 'Buka izin';
+
+  @override
+  String get consentCardClassNormal => 'umum';
+
+  @override
+  String get consentCardClassHealth => 'kesehatan';
+
+  @override
+  String get consentCardClassFinance => 'keuangan';
+
+  @override
+  String get consentCardClassRelationships => 'hubungan';
 }
