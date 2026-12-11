@@ -72,7 +72,7 @@ class _Rig {
 
 void main() {
   group('status codes map to AppFailure subtypes', () {
-    final cases = <(int, String?, Type)>[
+    final cases = <(int, String?, Type?)>[
       (429, null, RateLimitedFailure),
       (409, null, ConflictFailure),
       (409, jsonEncode({'error': 'review_required'}), OutcomeUnknownFailure),
@@ -82,8 +82,9 @@ void main() {
         OutcomeUnknownFailure,
       ),
       (401, null, SessionFailure),
-      (403, jsonEncode({'error': 'consent_required'}), SessionFailure),
-      (403, jsonEncode({'error': 'entitlement_required'}), SessionFailure),
+      // Consent / entitlement are not session failures: no AppFailure (null).
+      (403, jsonEncode({'error': 'consent_required'}), null),
+      (403, jsonEncode({'error': 'entitlement_required'}), null),
       (503, null, UnknownFailure),
     ];
     for (final (status, body, type) in cases) {
@@ -93,7 +94,7 @@ void main() {
         );
         addTearDown(rig.transport.close);
         final e = await rig.postError();
-        expect(e.toAppFailure().runtimeType, type);
+        expect(e.toAppFailure()?.runtimeType, type);
         expect(rig.posts, 1);
       });
     }
@@ -149,7 +150,7 @@ void main() {
           fail('expected throw');
         } on AiGatewayException catch (e) {
           expect(e.toAppFailure(), isA<OutcomeUnknownFailure>());
-          expect(e.toAppFailure().safeToRetry, isFalse);
+          expect(e.toAppFailure()!.safeToRetry, isFalse);
         }
       }
       expect(rig.posts, 1);
@@ -199,7 +200,7 @@ void main() {
         ];
         for (final e in errors) {
           final text = aiGatewayFailureText(loc, e);
-          final m = appFailureMessage(loc, e.toAppFailure());
+          final m = appFailureMessage(loc, e.toAppFailure()!);
           expect(text, m.toString());
           for (final p in [m.what, m.safe, m.action]) {
             expect(p.trim(), isNotEmpty);
@@ -215,10 +216,38 @@ void main() {
 
     test('unknown outcome offers no retry', () {
       expect(
-        const AiGatewayException('review_required').toAppFailure().safeToRetry,
+        const AiGatewayException('review_required').toAppFailure()!.safeToRetry,
         isFalse,
       );
     });
+
+    for (final lang in ['tr', 'en']) {
+      test(
+        'consent/account codes keep the old copy, never "session" ($lang)',
+        () {
+          final loc = lookupAppLocalizations(Locale(lang));
+          final session = appFailureMessage(loc, const SessionFailure());
+          for (final code in [
+            'consent_required',
+            'consent_off',
+            'consent_changed',
+            'owner_changed',
+            'entitlement_required',
+          ]) {
+            final e = AiGatewayException(code);
+            expect(e.toAppFailure(), isNull, reason: code);
+            final text = aiGatewayFailureText(loc, e);
+            expect(text, aiGatewayMessage(loc, code), reason: code);
+            expect(text, isNot(contains(session.what)), reason: code);
+          }
+          // A real session error (401) still gets the session message.
+          expect(
+            aiGatewayFailureText(loc, const AiGatewayException('signed_out')),
+            session.toString(),
+          );
+        },
+      );
+    }
   });
 
   test('touched files have no empty catch (slice 1 rule)', () {

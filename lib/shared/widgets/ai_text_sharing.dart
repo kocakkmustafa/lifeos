@@ -120,8 +120,13 @@ Future<AiTextGrant?> requestAiTextSharing(
 
 /// Chat copy: three parts (what happened / is it safe / what to do) from the
 /// single LIFE-177 mapper. Raw error text never reaches the user.
-String aiGatewayFailureText(AppLocalizations l10n, AiGatewayException e) =>
-    appFailureMessage(l10n, e.toAppFailure()).toString();
+String aiGatewayFailureText(AppLocalizations l10n, AiGatewayException e) {
+  final failure = e.toAppFailure();
+  // Consent/account codes have no AppFailure: keep the previous fixed copy.
+  return failure == null
+      ? aiGatewayMessage(l10n, e.code)
+      : appFailureMessage(l10n, failure).toString();
+}
 
 /// Shared, fixed copy for all AI entry points. Text and manual CRUD are kept.
 String aiGatewayMessage(AppLocalizations l10n, String code) => switch (code) {
