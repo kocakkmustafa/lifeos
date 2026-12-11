@@ -51,8 +51,10 @@ class PendingWithdrawalBanner extends ConsumerWidget {
                     style: TextStyle(color: palette.onAccent, fontSize: 13),
                   ),
                 ),
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.end,
+                // Wrap: uzun çevirilerde dar ekranda iki düğme alt satıra
+                // iner, taşmaz.
+                Wrap(
+                  alignment: WrapAlignment.end,
                   children: [
                     TextButton(
                       key: const ValueKey('pending-withdrawal-reopen'),
