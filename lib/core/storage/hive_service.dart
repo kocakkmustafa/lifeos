@@ -11,6 +11,7 @@ import 'package:lifeos/features/finance/domain/finance_owner_scope.dart';
 import 'package:lifeos/core/health/logging_policy.dart';
 import 'package:lifeos/core/security/encrypted_box_opener.dart';
 import 'package:lifeos/core/security/hive_encryption_service.dart';
+import 'package:lifeos/core/security/hive_key_cross_guard.dart';
 import 'package:lifeos/core/services/device_id_service.dart';
 import 'package:lifeos/core/services/scope_service.dart';
 import 'package:lifeos/features/today/domain/models/daily_models.dart';
@@ -257,7 +258,13 @@ class HiveService {
       _cipher = debugCipherProvider != null
           ? await debugCipherProvider!()
           : await HiveEncryptionService.getEncryptionCipher(
-              encryptedDataPresent: encryptedBoxDataPresent(dir.path),
+              // LIFE-228: Hive kutuları boş olsa da DB dosyası dolu + DB
+              // anahtarı yoksa anahtar kaybıdır; bkz. [HiveKeyCrossGuard].
+              encryptedDataPresent:
+                  encryptedBoxDataPresent(dir.path) ||
+                  await HiveKeyCrossGuard.dbDataPresentWithoutKey(
+                    (await getApplicationDocumentsDirectory()).path,
+                  ),
             );
 
       await _openV2Boxes();
