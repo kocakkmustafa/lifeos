@@ -89,6 +89,11 @@ class _SignedInAuth implements AuthService {
     String? captchaToken,
   }) async => null;
   @override
+  Future<void> resendSignupConfirmation({
+    required String email,
+    String? captchaToken,
+  }) async {}
+  @override
   Future<void> sendPasswordReset({
     required String email,
     String? captchaToken,

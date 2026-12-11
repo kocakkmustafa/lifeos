@@ -14081,6 +14081,42 @@ abstract class AppLocalizations {
   /// **'Security check'**
   String get authCaptchaLabel;
 
+  /// No description provided for @authCheckEmailTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Check your email'**
+  String get authCheckEmailTitle;
+
+  /// No description provided for @authCheckEmailBody.
+  ///
+  /// In en, this message translates to:
+  /// **'We sent a confirmation link to {email}. Open it to finish setting up your account.'**
+  String authCheckEmailBody(Object email);
+
+  /// No description provided for @authCheckEmailResend.
+  ///
+  /// In en, this message translates to:
+  /// **'Resend email'**
+  String get authCheckEmailResend;
+
+  /// No description provided for @authCheckEmailResendIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Resend in {seconds} s'**
+  String authCheckEmailResendIn(int seconds);
+
+  /// No description provided for @authCheckEmailResent.
+  ///
+  /// In en, this message translates to:
+  /// **'Email sent again.'**
+  String get authCheckEmailResent;
+
+  /// No description provided for @authCheckEmailChange.
+  ///
+  /// In en, this message translates to:
+  /// **'Use a different address'**
+  String get authCheckEmailChange;
+
   /// No description provided for @onb2HeroTitle.
   ///
   /// In en, this message translates to:

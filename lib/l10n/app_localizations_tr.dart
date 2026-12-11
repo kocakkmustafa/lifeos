@@ -7762,6 +7762,28 @@ class AppLocalizationsTr extends AppLocalizations {
   String get authCaptchaLabel => 'Güvenlik doğrulaması';
 
   @override
+  String get authCheckEmailTitle => 'E-postanı kontrol et';
+
+  @override
+  String authCheckEmailBody(Object email) {
+    return '$email adresine bir onay bağlantısı gönderdik. Hesabını tamamlamak için bağlantıyı aç.';
+  }
+
+  @override
+  String get authCheckEmailResend => 'E-postayı yeniden gönder';
+
+  @override
+  String authCheckEmailResendIn(int seconds) {
+    return '$seconds sn sonra yeniden gönder';
+  }
+
+  @override
+  String get authCheckEmailResent => 'E-posta yeniden gönderildi.';
+
+  @override
+  String get authCheckEmailChange => 'Adresi değiştir';
+
+  @override
   String get onb2HeroTitle => 'Hayatının tamamını gören bir AI.';
 
   @override

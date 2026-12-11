@@ -7835,6 +7835,28 @@ class AppLocalizationsPl extends AppLocalizations {
   String get authCaptchaLabel => 'Weryfikacja bezpieczeństwa';
 
   @override
+  String get authCheckEmailTitle => 'Sprawdź e-mail';
+
+  @override
+  String authCheckEmailBody(Object email) {
+    return 'Wysłaliśmy link potwierdzający na adres $email. Otwórz go, aby dokończyć zakładanie konta.';
+  }
+
+  @override
+  String get authCheckEmailResend => 'Wyślij e-mail ponownie';
+
+  @override
+  String authCheckEmailResendIn(int seconds) {
+    return 'Wyślij ponownie za $seconds s';
+  }
+
+  @override
+  String get authCheckEmailResent => 'E-mail wysłano ponownie.';
+
+  @override
+  String get authCheckEmailChange => 'Użyj innego adresu';
+
+  @override
   String get onb2HeroTitle => 'AI, które widzi całe Twoje życie.';
 
   @override

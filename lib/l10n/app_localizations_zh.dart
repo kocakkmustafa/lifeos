@@ -7524,6 +7524,28 @@ class AppLocalizationsZh extends AppLocalizations {
   String get authCaptchaLabel => '安全验证';
 
   @override
+  String get authCheckEmailTitle => '请查收邮件';
+
+  @override
+  String authCheckEmailBody(Object email) {
+    return '我们已向 $email 发送确认链接。打开链接即可完成账户设置。';
+  }
+
+  @override
+  String get authCheckEmailResend => '重新发送邮件';
+
+  @override
+  String authCheckEmailResendIn(int seconds) {
+    return '$seconds 秒后可重新发送';
+  }
+
+  @override
+  String get authCheckEmailResent => '邮件已重新发送。';
+
+  @override
+  String get authCheckEmailChange => '使用其他地址';
+
+  @override
   String get onb2HeroTitle => '洞察你整个生活的 AI。';
 
   @override
@@ -21361,6 +21383,28 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get authCaptchaLabel => '安全验证';
+
+  @override
+  String get authCheckEmailTitle => '请查收邮件';
+
+  @override
+  String authCheckEmailBody(Object email) {
+    return '我们已向 $email 发送确认链接。打开链接即可完成账户设置。';
+  }
+
+  @override
+  String get authCheckEmailResend => '重新发送邮件';
+
+  @override
+  String authCheckEmailResendIn(int seconds) {
+    return '$seconds 秒后可重新发送';
+  }
+
+  @override
+  String get authCheckEmailResent => '邮件已重新发送。';
+
+  @override
+  String get authCheckEmailChange => '使用其他地址';
 
   @override
   String get onb2HeroTitle => '洞察你整个生活的 AI。';

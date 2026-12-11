@@ -7773,6 +7773,28 @@ class AppLocalizationsAr extends AppLocalizations {
   String get authCaptchaLabel => 'التحقق الأمني';
 
   @override
+  String get authCheckEmailTitle => 'تحقّق من بريدك الإلكتروني';
+
+  @override
+  String authCheckEmailBody(Object email) {
+    return 'أرسلنا رابط التأكيد إلى $email. افتحه لإكمال إعداد حسابك.';
+  }
+
+  @override
+  String get authCheckEmailResend => 'إعادة إرسال البريد';
+
+  @override
+  String authCheckEmailResendIn(int seconds) {
+    return 'إعادة الإرسال بعد $seconds ث';
+  }
+
+  @override
+  String get authCheckEmailResent => 'تمت إعادة إرسال البريد.';
+
+  @override
+  String get authCheckEmailChange => 'استخدام عنوان آخر';
+
+  @override
   String get onb2HeroTitle => 'ذكاء اصطناعي يرى حياتك كاملة.';
 
   @override

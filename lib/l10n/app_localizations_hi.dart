@@ -7811,6 +7811,28 @@ class AppLocalizationsHi extends AppLocalizations {
   String get authCaptchaLabel => 'सुरक्षा जाँच';
 
   @override
+  String get authCheckEmailTitle => 'अपना ईमेल देखें';
+
+  @override
+  String authCheckEmailBody(Object email) {
+    return 'हमने $email पर पुष्टि लिंक भेजा है। खाता सेट करना पूरा करने के लिए उसे खोलें।';
+  }
+
+  @override
+  String get authCheckEmailResend => 'ईमेल दोबारा भेजें';
+
+  @override
+  String authCheckEmailResendIn(int seconds) {
+    return '$seconds सेकंड में दोबारा भेजें';
+  }
+
+  @override
+  String get authCheckEmailResent => 'ईमेल दोबारा भेजा गया।';
+
+  @override
+  String get authCheckEmailChange => 'दूसरा पता इस्तेमाल करें';
+
+  @override
   String get onb2HeroTitle => 'ऐसा AI जो आपका पूरा जीवन देखता है।';
 
   @override

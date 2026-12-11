@@ -7820,6 +7820,28 @@ class AppLocalizationsId extends AppLocalizations {
   String get authCaptchaLabel => 'Pemeriksaan keamanan';
 
   @override
+  String get authCheckEmailTitle => 'Periksa email Anda';
+
+  @override
+  String authCheckEmailBody(Object email) {
+    return 'Kami mengirim tautan konfirmasi ke $email. Buka tautan itu untuk menyelesaikan pembuatan akun Anda.';
+  }
+
+  @override
+  String get authCheckEmailResend => 'Kirim ulang email';
+
+  @override
+  String authCheckEmailResendIn(int seconds) {
+    return 'Kirim ulang dalam $seconds dtk';
+  }
+
+  @override
+  String get authCheckEmailResent => 'Email dikirim ulang.';
+
+  @override
+  String get authCheckEmailChange => 'Gunakan alamat lain';
+
+  @override
   String get onb2HeroTitle => 'AI yang melihat seluruh kehidupan Anda.';
 
   @override

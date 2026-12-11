@@ -7866,6 +7866,28 @@ class AppLocalizationsEs extends AppLocalizations {
   String get authCaptchaLabel => 'Verificación de seguridad';
 
   @override
+  String get authCheckEmailTitle => 'Revisa tu correo';
+
+  @override
+  String authCheckEmailBody(Object email) {
+    return 'Enviamos un enlace de confirmación a $email. Ábrelo para terminar de configurar tu cuenta.';
+  }
+
+  @override
+  String get authCheckEmailResend => 'Reenviar correo';
+
+  @override
+  String authCheckEmailResendIn(int seconds) {
+    return 'Reenviar en $seconds s';
+  }
+
+  @override
+  String get authCheckEmailResent => 'Correo reenviado.';
+
+  @override
+  String get authCheckEmailChange => 'Usar otra dirección';
+
+  @override
   String get onb2HeroTitle => 'Una IA que ve toda tu vida.';
 
   @override
@@ -22383,6 +22405,28 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
 
   @override
   String get authCaptchaLabel => 'Verificación de seguridad';
+
+  @override
+  String get authCheckEmailTitle => 'Revisa tu correo';
+
+  @override
+  String authCheckEmailBody(Object email) {
+    return 'Enviamos un enlace de confirmación a $email. Ábrelo para terminar de configurar tu cuenta.';
+  }
+
+  @override
+  String get authCheckEmailResend => 'Reenviar correo';
+
+  @override
+  String authCheckEmailResendIn(int seconds) {
+    return 'Reenviar en $seconds s';
+  }
+
+  @override
+  String get authCheckEmailResent => 'Correo reenviado.';
+
+  @override
+  String get authCheckEmailChange => 'Usar otra dirección';
 
   @override
   String get onb2HeroTitle => 'Una IA que ve toda tu vida.';
