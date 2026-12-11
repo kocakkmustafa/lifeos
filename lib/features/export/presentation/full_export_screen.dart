@@ -38,6 +38,7 @@ class _FullExportScreenState extends ConsumerState<FullExportScreen> {
   }
 
   Future<void> _run(BuildContext buttonContext, String readme) async {
+    if (_working) return;
     final box = buttonContext.findRenderObject() as RenderBox?;
     final origin = box == null
         ? null
@@ -78,6 +79,8 @@ class _FullExportScreenState extends ConsumerState<FullExportScreen> {
           const SizedBox(height: LifeTokens.space4),
           Semantics(
             container: true,
+            label: l10n.fullExportWarning,
+            excludeSemantics: true,
             child: LifeCard(
               key: const ValueKey('full-export-warning'),
               child: Row(
@@ -100,7 +103,7 @@ class _FullExportScreenState extends ConsumerState<FullExportScreen> {
           ),
           const SizedBox(height: LifeTokens.space4),
           if (_working) ...[
-            const LinearProgressIndicator(),
+            LinearProgressIndicator(semanticsLabel: l10n.fullExportWorking),
             const SizedBox(height: 8),
             Text(
               l10n.fullExportWorking,
@@ -108,10 +111,13 @@ class _FullExportScreenState extends ConsumerState<FullExportScreen> {
             ),
           ] else ...[
             if (_failed) ...[
-              Text(
-                l10n.fullExportError,
-                key: const ValueKey('full-export-error'),
-                style: TextStyle(color: palette.inkSecondary),
+              Semantics(
+                liveRegion: true,
+                child: Text(
+                  l10n.fullExportError,
+                  key: const ValueKey('full-export-error'),
+                  style: TextStyle(color: palette.inkSecondary),
+                ),
               ),
               const SizedBox(height: 12),
             ],

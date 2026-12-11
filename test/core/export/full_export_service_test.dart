@@ -338,7 +338,7 @@ void main() {
   );
 
   test(
-    'dışa aktarım kendi açtığı kutuyu kapatır; açık olana dokunmaz',
+    'dışa aktarım hiçbir kutuyu kapatmaz: açtığı da açık ve okunabilir kalır',
     () async {
       EncryptedBoxOpener.debugCipherProvider = () async => null;
       addTearDown(() => EncryptedBoxOpener.debugCipherProvider = null);
@@ -349,13 +349,11 @@ void main() {
 
       final zip = _unzip(await service().buildZip());
       expect(zip['boxes/lifeos_lifestyle.json'], contains('"v"'));
-      // Kendi açtığı kapandı; zaten açık olan (app_meta) açık kaldı.
-      expect(Hive.isBoxOpen('lifeos_lifestyle'), isFalse);
+      // Kendi açtığı da, zaten açık olan (app_meta) da açık kaldı.
+      expect(Hive.isBoxOpen('lifeos_lifestyle'), isTrue);
       expect(Hive.isBoxOpen('app_meta'), isTrue);
-      // Repolar aynı kutuyu Map tipiyle açabilir (tip çakışması yok).
-      final again = await EncryptedBoxOpener.open<Map>('lifeos_lifestyle');
-      expect(again.isOpen, isTrue);
-      await again.close();
+      expect(Hive.box<dynamic>('lifeos_lifestyle').get('k'), 'v');
+      await Hive.box<dynamic>('lifeos_lifestyle').close();
       await Hive.deleteBoxFromDisk('lifeos_lifestyle');
     },
   );

@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 import 'dart:typed_data';
 
@@ -16,10 +17,13 @@ class _FakeActions implements FullExportActions {
   int shared = 0;
   String? readme;
 
+  Completer<void>? gate;
+
   @override
-  Future<File> create({required String readme}) {
+  Future<File> create({required String readme}) async {
     created++;
     this.readme = readme;
+    await gate?.future;
     return inner.create(readme: readme);
   }
 
@@ -117,6 +121,27 @@ void main() {
     expect(sharedOrigin, isNotNull);
     expect(fake.readme, l10n.fullExportReadme);
     expect(await tester.runAsync(outputExists), isFalse);
+  });
+
+  testWidgets('iki hızlı dokunma tek dışa aktarım başlatır', (tester) async {
+    final fake = _FakeActions(real(share: (_, _) async {}))
+      ..gate = Completer<void>();
+    await tester.pumpWidget(host(fake));
+    final button = find.byKey(const ValueKey('full-export-button'));
+    await tester.runAsync(() async {
+      await tester.tap(button);
+      await tester.tap(button);
+    });
+    await tester.pump();
+    expect(fake.created, 1);
+    expect(find.byType(LinearProgressIndicator), findsOneWidget);
+    await tester.runAsync(() async {
+      fake.gate!.complete();
+      await Future<void>.delayed(const Duration(milliseconds: 300));
+    });
+    await tester.pump();
+    expect(fake.created, 1);
+    expect(fake.shared, 1);
   });
 
   test('paylaşım iptal/hata: geçici dosya yine silinir', () async {

@@ -2,7 +2,6 @@ import 'dart:async';
 import 'dart:convert';
 import 'package:archive/archive.dart';
 import 'package:drift/drift.dart';
-import 'package:flutter/foundation.dart' show debugPrint;
 import 'package:hive_ce/hive.dart';
 import 'package:meta/meta.dart';
 
@@ -52,11 +51,8 @@ class FullExportService {
   final DateTime Function() _clock;
 
   /// Kutu başına koruma (a): aynı kutuyu dökmek isteyen iki dışa aktarım
-  /// sıraya girer (ikinci açış/erken kapanış yok). Süreç geneli.
+  /// sıraya girer (ikinci açış yok). Süreç geneli.
   static final Map<String, Future<void>> _boxLocks = {};
-
-  /// Varsayılan açıcının GERÇEKTEN kendisinin açtığı kutular (bu örnek).
-  final Set<String> _openedByUs = {};
 
   /// Dökümü alınan kullanıcı Hive kutuları (sözleşme: `BoxClass.user` eksi
   /// [excludedBoxes]).
@@ -129,14 +125,12 @@ class FullExportService {
 
   /// Zaten açıksa açık olanı döner (ikinci kez AÇMAZ). `boxExists` beklerken
   /// başka akış kutuyu açmış olabilir: açmadan hemen önce yeniden bakılır;
-  /// kapatma sorumluluğu yalnız gerçekten kendi açtığımız kutuda ([_openedByUs]).
+  /// Açılan kutu KAPATILMAZ (bkz. [_dumpBoxLocked]).
   Future<Box<dynamic>?> _defaultBoxOpener(String name) async {
     if (Hive.isBoxOpen(name)) return Hive.box<dynamic>(name);
     if (!await Hive.boxExists(name)) return null;
     if (Hive.isBoxOpen(name)) return Hive.box<dynamic>(name);
-    final box = await EncryptedBoxOpener.open<dynamic>(name);
-    _openedByUs.add(name);
-    return box;
+    return EncryptedBoxOpener.open<dynamic>(name);
   }
 
   Future<T> _withBoxLock<T>(String name, Future<T> Function() body) async {
@@ -288,14 +282,11 @@ class FullExportService {
     ({String json, int rows, bool present, int unserializable, int redacted})
   >
   _dumpBoxLocked(String name) async {
-    // Yalnız KENDİ açtığımız kutuyu kapatırız: kapalı kalmalı ki repolar
-    // aynı kutuyu `open<Map>` ile açabilsin (Box<dynamic> ≠ Box<Map> çakışması).
-    // Zaten açıksa açık olanı okur, kapatmayız (a).
-    final wasOpen = Hive.isBoxOpen(name);
-    final injected = _injectedOpener;
-    _openedByUs.remove(name);
-    final box = await (injected ?? _defaultBoxOpener)(name);
-    final owned = injected == null ? _openedByUs.remove(name) : !wasOpen;
+    // (a) Dışa aktarım HİÇBİR kutuyu kapatmaz: sahiplik güvenle bilinemez
+    // (`EncryptedBoxOpener.open` başkasının bekleyen açılışına katılabilir;
+    // kapatma aralığında başka akış aynı örneği alabilir). Açtığı kutu açık
+    // kalır; zaten açıksa açık olan okunur.
+    final box = await (_injectedOpener ?? _defaultBoxOpener)(name);
     if (box == null) {
       return (
         json: '[]',
@@ -305,48 +296,25 @@ class FullExportService {
         redacted: 0,
       );
     }
-    final ({String json, int rows, int unserializable, int redacted}) result;
-    try {
-      final codec = ExportValueCodec();
-      final items = <Object?>[];
-      for (final key in box.keys) {
-        if (codec.isSensitiveKey(key)) {
-          codec.redacted++;
-          continue;
-        }
-        items.add({
-          'key': codec.encode(key),
-          'value': codec.encode(box.get(key)),
-        });
+    final codec = ExportValueCodec();
+    final items = <Object?>[];
+    for (final key in box.keys) {
+      if (codec.isSensitiveKey(key)) {
+        codec.redacted++;
+        continue;
       }
-      result = (
-        json: jsonEncode(items),
-        rows: items.length,
-        unserializable: codec.unserializable,
-        redacted: codec.redacted,
-      );
-    } catch (error, stack) {
-      // (b) Kapanış hatası asıl hatayı ezmez: asıl hata yeniden fırlatılır.
-      if (owned) await _closeQuietly(box, name);
-      Error.throwWithStackTrace(error, stack);
+      items.add({
+        'key': codec.encode(key),
+        'value': codec.encode(box.get(key)),
+      });
     }
-    if (owned) await _closeQuietly(box, name);
     return (
-      json: result.json,
-      rows: result.rows,
+      json: jsonEncode(items),
+      rows: items.length,
       present: true,
-      unserializable: result.unserializable,
-      redacted: result.redacted,
+      unserializable: codec.unserializable,
+      redacted: codec.redacted,
     );
-  }
-
-  /// `close()` hatası günlüğe (yalnız tür adı) düşer; fırlatılmaz.
-  Future<void> _closeQuietly(Box<dynamic> box, String name) async {
-    try {
-      await box.close();
-    } catch (e) {
-      debugPrint('FullExportService: "$name" kapatılamadı (${e.runtimeType})');
-    }
   }
 
   static const String incompleteNote = '''

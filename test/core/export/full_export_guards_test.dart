@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:archive/archive.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -13,11 +14,10 @@ Map<String, String> _unzip(List<int> bytes) => {
     if (f.isFile) f.name: utf8.decode(f.content as List<int>),
 };
 
-/// `keys` ve `close` hata verebilen sahte kutu.
+/// `keys` hata verebilen, `close` çağrısını sayan sahte kutu.
 class _FakeBox implements Box<dynamic> {
-  _FakeBox({this.readError, this.closeError});
+  _FakeBox({this.readError});
   final Object? readError;
-  final Object? closeError;
   int closed = 0;
 
   @override
@@ -26,7 +26,6 @@ class _FakeBox implements Box<dynamic> {
   @override
   Future<void> close() async {
     closed++;
-    if (closeError != null) throw closeError!;
   }
 
   @override
@@ -56,8 +55,14 @@ void main() {
   FullExportService service() =>
       FullExportService(databases: const {}, appVersion: '9.9.9');
 
+  setUp(() async {
+    if (Hive.isBoxOpen('lifeos_lifestyle')) {
+      await Hive.box<dynamic>('lifeos_lifestyle').close();
+    }
+  });
+
   test(
-    '(a) açık kutu dışa aktarımdan sonra hâlâ açık; kendi açtığı kapalı',
+    '(a) dışa aktarım öncesi açık olan ve kendi açtığı kutu: ikisi de açık ve okunabilir',
     () async {
       expect(Hive.isBoxOpen('app_meta'), isTrue);
       expect(Hive.isBoxOpen('lifeos_lifestyle'), isFalse);
@@ -65,42 +70,42 @@ void main() {
       expect(zip['boxes/app_meta.json'], contains('AB-negatif'));
       expect(zip['boxes/lifeos_lifestyle.json'], contains('degerA'));
       expect(Hive.isBoxOpen('app_meta'), isTrue);
-      expect(Hive.isBoxOpen('lifeos_lifestyle'), isFalse);
+      expect(Hive.isBoxOpen('lifeos_lifestyle'), isTrue);
+      expect(Hive.box<dynamic>('lifeos_lifestyle').get('k'), 'degerA');
+      expect(Hive.box<dynamic>('app_meta').get('bloodType'), 'AB-negatif');
     },
   );
 
   test(
-    '(a) aynı kutuya eşzamanlı iki dışa aktarım: ikisi de eksiksiz, kutu kapalı',
+    '(a) eşzamanlı iki dışa aktarım + başka akışın open çağrısı: hata yok, kutu açık',
     () async {
-      final results = await Future.wait([
+      final results = await Future.wait<Object>([
         service().buildZip(),
         service().buildZip(),
+        EncryptedBoxOpener.open<dynamic>('lifeos_lifestyle'),
       ]);
-      for (final r in results) {
+      for (final r in results.whereType<Uint8List>()) {
         final zip = _unzip(r);
         final manifest = jsonDecode(zip['manifest.json']!) as Map;
         expect(manifest['errors'], isEmpty);
         expect(zip['boxes/lifeos_lifestyle.json'], contains('degerA'));
       }
-      expect(Hive.isBoxOpen('lifeos_lifestyle'), isFalse);
+      expect(Hive.isBoxOpen('lifeos_lifestyle'), isTrue);
+      expect(Hive.box<dynamic>('lifeos_lifestyle').get('k'), 'degerA');
     },
   );
 
-  test('(a) kutuyu başka akış açmış: açık olan okunur, kapatılmaz', () async {
+  test('(a) kutuyu başka akış açmış: açık olan okunur, açık kalır', () async {
     final other = await Hive.openBox<dynamic>('lifeos_lifestyle');
     final zip = _unzip(await service().buildZip());
     expect(zip['boxes/lifeos_lifestyle.json'], contains('degerA'));
     expect(other.isOpen, isTrue);
-    await other.close();
   });
 
   test(
-    '(b) okuma hatası + kapanış hatası: fırlatılan asıl hata (manifestte)',
+    'dışa aktarım kutu kapatmaz; okuma hatası manifestte asıl hata',
     () async {
-      final box = _FakeBox(
-        readError: const FormatException('ASIL'),
-        closeError: StateError('KAPANIS'),
-      );
+      final box = _FakeBox(readError: const FormatException('ASIL'));
       final svc = FullExportService(
         databases: const {},
         appVersion: '9.9.9',
@@ -115,24 +120,7 @@ void main() {
           'error_type': 'FormatException',
         },
       ]);
-      expect(box.closed, 1);
-    },
-  );
-
-  test(
-    '(b) yalnız kapanış hatası: döküm yine tamam, hata yutulmaz ama fırlamaz',
-    () async {
-      final svc = FullExportService(
-        databases: const {},
-        appVersion: '9.9.9',
-        boxOpener: (name) async => name == 'lifeos_daily'
-            ? _EmptyBox(closeError: StateError('KAPANIS'))
-            : null,
-      );
-      final zip = _unzip(await svc.buildZip());
-      final manifest = jsonDecode(zip['manifest.json']!) as Map;
-      expect(manifest['complete'], isTrue);
-      expect(zip['boxes/lifeos_daily.json'], '[]');
+      expect(box.closed, 0);
     },
   );
 
@@ -151,12 +139,29 @@ void main() {
       'userJWTToken',
       'APIKey',
       'OTPCode',
+      'passcode',
+      'passwd',
+      'pwd',
+      'cookie',
+      'credential',
+      'userPasscode',
+      'sessionCookie',
     ];
     final codec = ExportValueCodec();
     for (final n in names) {
       expect(codec.isSensitiveKey(n), isTrue, reason: n);
     }
-    for (final n in ['pinned', 'spinner', 'optional', 'title', 'cvvx']) {
+    for (final n in [
+      'pinned',
+      'spinner',
+      'optional',
+      'title',
+      'cvvx',
+      'session',
+      'sessionId',
+      'workoutSession',
+      'cookbook',
+    ]) {
       expect(codec.isSensitiveKey(n), isFalse, reason: n);
     }
     final value = {for (final n in names) n: 'SIR-$n', 'title': 'gorunur'};
@@ -174,12 +179,6 @@ void main() {
     final f = files.firstWhere((f) => f['path'] == 'boxes/lifeos_daily.json');
     expect(f['redacted_keys'], names.length);
   });
-}
-
-class _EmptyBox extends _FakeBox {
-  _EmptyBox({super.closeError});
-  @override
-  Iterable<dynamic> get keys => const [];
 }
 
 class _MapBox extends _FakeBox {

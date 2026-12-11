@@ -16,7 +16,7 @@ class ExportValueCodec {
   ExportValueCodec();
 
   static final RegExp sensitiveKey = RegExp(
-    r'(secret|password|passphrase|private_?key|api_?key|access_?token|'
+    r'(secret|password|passwd|passcode|passphrase|private_?key|api_?key|access_?token|'
     r'refresh_?token|encryption_?key|cipher_?key)',
     caseSensitive: false,
   );
@@ -30,7 +30,7 @@ class ExportValueCodec {
   /// `*_token_count` gibi sayaçlar da süzülür: fazla süzmek sızdırmaktan ucuzdur.
   static final RegExp sensitiveWord = RegExp(
     r'(^|[^a-z0-9])(token|secret|credential|bearer|jwt|auth_token|private_key|'
-    r'authorization|pin|otp|cvv)s?'
+    r'authorization|pin|otp|cvv|pwd|cookie)s?'
     r'($|[^a-z0-9])',
   );
 
