@@ -128,3 +128,57 @@ Deno.test("veritabanı sayacı da sınırı uygular (başka örnekte yapılan ç
   const res = await createMcpHandler(deps)(post("initialize"));
   assert(res.status === 429);
 });
+
+Deno.test("gövde null/sayı/dize/dizi: 500 değil, -32600", async () => {
+  const { handler } = await fixture();
+  for (const body of ["null", "5", '"x"', "[]", "true"]) {
+    const res = await handler(
+      new Request("https://x/functions/v1/mcp", {
+        method: "POST",
+        headers: { authorization: bearer },
+        body,
+      }),
+    );
+    const j = await res.json();
+    assert(res.status === 200, `${body}: ${res.status}`);
+    assert(j.error?.code === -32600, `${body}: ${JSON.stringify(j)}`);
+  }
+});
+
+Deno.test("log RPC düşse de yanıt korunur (tools/call ve diğer yöntemler)", async () => {
+  const deps: Dependencies = {
+    resolve: async () => ({
+      keySha256: await sha(key),
+      categories: ["health"],
+      nonce: "AAAA",
+      ciphertext: "AAAA",
+      recentCalls: 0,
+    }),
+    log: () => Promise.reject(new Error("timeout")),
+  };
+  const handler = createMcpHandler(deps);
+  const call = await handler(
+    new Request("https://x", {
+      method: "POST",
+      headers: { authorization: bearer },
+      body: JSON.stringify({
+        jsonrpc: "2.0",
+        id: 7,
+        method: "tools/call",
+        params: { name: "list_categories" },
+      }),
+    }),
+  );
+  assert(call.status === 200, `tools/call ${call.status}`);
+  assert((await call.json()).error?.code === -32603);
+  assert((await handler(post("ping"))).status === 200);
+});
+
+Deno.test("429 günlüğü pencere başına bir kez yazılır", async () => {
+  const { handler, state } = await fixture(() => 9_000);
+  for (let i = 0; i < RATE_LIMIT_PER_MINUTE + 10; i++) {
+    await handler(post("ping"));
+  }
+  const limited = state.logs.filter((l) => l[4] === "rate_limited").length;
+  assert(limited === 1, `rate_limited rows=${limited}`);
+});

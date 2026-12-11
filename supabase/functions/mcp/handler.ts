@@ -259,6 +259,15 @@ export function createMcpHandler(
     }
     return true;
   };
+  const limitLogged = new Map<string, number>();
+  // A failing log RPC (timeout included) never drops the request.
+  const safeLog = async (...a: Parameters<Dependencies["log"]>) => {
+    try {
+      await deps.log(...a);
+    } catch {
+      console.error("mcp: log write failed");
+    }
+  };
   return async (req: Request): Promise<Response> => {
     if (req.method !== "POST") return new Response(null, { status: 405 });
     const token = parseToken(req.headers.get("authorization"));
@@ -289,33 +298,41 @@ export function createMcpHandler(
     // Rate limit applies to every method, before the body is read.
     if (!reserve(token.tokenId, resolved.recentCalls)) {
       await req.body?.cancel();
-      try {
-        await deps.log(token.tokenId, "(any)", null, 0, "rate_limited");
-      } catch { /* logging must not mask the 429 */ }
+      // One rate_limited row per token per window: a flood must not turn into
+      // a flood of database writes.
+      const t = now();
+      if (t - (limitLogged.get(token.tokenId) ?? -Infinity) >= WINDOW_MS) {
+        limitLogged.set(token.tokenId, t);
+        await safeLog(token.tokenId, "(any)", null, 0, "rate_limited");
+      }
       return rpcError(null, -32000, "rate limited", 429);
     }
 
     const raw = await readLimitedBody(req, MAX_BODY_BYTES);
     if (raw === null) return rpcError(null, -32600, "request too large", 413);
-    let msg: {
+    let parsed: unknown;
+    try {
+      parsed = JSON.parse(raw);
+    } catch {
+      return rpcError(null, -32700, "parse error");
+    }
+    if (
+      parsed === null || typeof parsed !== "object" || Array.isArray(parsed)
+    ) {
+      return rpcError(null, -32600, "invalid request");
+    }
+    const msg = parsed as {
       id?: unknown;
       method?: string;
       params?: Record<string, unknown>;
     };
-    try {
-      msg = JSON.parse(raw);
-    } catch {
-      return rpcError(null, -32700, "parse error");
-    }
     const id = msg.id;
     // Non-tool methods are logged too so the database counter sees them.
     if (
       ["initialize", "notifications/initialized", "ping", "tools/list"]
         .includes(String(msg.method))
     ) {
-      try {
-        await deps.log(token.tokenId, String(msg.method), null, 0, "ok");
-      } catch { /* best effort */ }
+      await safeLog(token.tokenId, String(msg.method), null, 0, "ok");
     }
     switch (msg.method) {
       case "initialize":
@@ -343,15 +360,15 @@ export function createMcpHandler(
         try {
           snap = await openSnapshot(resolved, token.key, token.tokenId);
         } catch {
-          await deps.log(token.tokenId, name.slice(0, 40), null, 0, "error");
+          await safeLog(token.tokenId, name.slice(0, 40), null, 0, "error");
           return rpcError(id, -32603, "snapshot unavailable");
         }
         const out = runTool(name, args, snap, resolved.categories);
         if (!out) {
-          await deps.log(token.tokenId, name.slice(0, 40), null, 0, "denied");
+          await safeLog(token.tokenId, name.slice(0, 40), null, 0, "denied");
           return rpcError(id, -32602, "unknown tool or category out of scope");
         }
-        await deps.log(token.tokenId, name, out.category, out.count, "ok");
+        await safeLog(token.tokenId, name, out.category, out.count, "ok");
         return json({
           jsonrpc: "2.0",
           id,
