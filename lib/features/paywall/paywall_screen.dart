@@ -4,6 +4,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import 'package:lifeos/core/config/legal_urls.dart';
+import 'package:lifeos/core/error/app_failure_from.dart';
+import 'package:lifeos/core/error/app_failure_message.dart';
 import 'package:lifeos/core/services/subscription_service.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/shared/design/life_strings.dart';
@@ -519,14 +521,15 @@ class _PaywallScreenState extends ConsumerState<PaywallScreen> {
         case PurchaseError():
           setState(() => _errorMessage = result.message);
       }
-    } catch (e) {
+    } catch (e, st) {
       // purchase() içindeki beklenmedik istisnalar butonu sonsuz spinner'da
-      // BIRAKMAMALI — kullanıcıya mesaj göster.
+      // BIRAKMAMALI — kullanıcıya mesaj göster (ham metin yok, LIFE-177e).
       if (!mounted) return;
       setState(() {
-        _errorMessage = AppLocalizations.of(
-          context,
-        )!.miscPaywallPurchaseFailed(e);
+        _errorMessage = appFailureMessage(
+          AppLocalizations.of(context)!,
+          appFailureFrom(e, st),
+        ).toString();
       });
     } finally {
       if (mounted) setState(() => _isPurchasing = false);
