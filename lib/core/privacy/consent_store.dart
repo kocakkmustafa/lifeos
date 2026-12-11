@@ -111,6 +111,17 @@ class SecureSettingsConsentStore implements ConsentStore {
     return saved;
   }
 
+  /// Açılışta bayrak kapatma uyguluyorsa kapatma görüntüsünü bir kez diske
+  /// yazar (YENİ-55); başarılı yazım bayrağı da temizler. Yazılamazsa kapatma
+  /// bellekte her açılışta sürer (güvenli yön). `true`: yazıldı ya da gerek yok.
+  static Future<bool> persistBootClosure() async {
+    if (!PendingWithdrawalFlag.carriedOver) return true;
+    const store = SecureSettingsConsentStore();
+    final closed = store.read();
+    if (closed == _disk()) return true;
+    return store.write(closed);
+  }
+
   @override
   Future<bool> holdPendingWithdrawal(ConsentSnapshot next) {
     _pending.hold(next);

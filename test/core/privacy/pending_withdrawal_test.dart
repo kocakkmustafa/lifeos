@@ -732,6 +732,97 @@ void main() {
     });
 
     test(
+      'GERİ ÇEKME DİSKE HİÇ YAZILAMIYOR: sayaç dolsa da (4., 5. açılış) izinler '
+      'KAPALI kalır; yalnız bildirim/sayaç durur',
+      () async {
+        tick = 0;
+        PendingWithdrawalFlag.clock = fakeClock;
+        await failedWithdrawal(ConsentPurpose.crashReport);
+        for (var i = 1; i <= 5; i++) {
+          await boot();
+          SecureSettingsConsentStore.secureWriter = swallowWrites;
+          for (final p in ConsentPurpose.values) {
+            expect(
+              store.read().isGranted(p, accountId: 'a'),
+              isFalse,
+              reason: 'açılış $i: ${p.name} kapalı (disk eski "verildi")',
+            );
+          }
+          expect(
+            disk().isGranted(ConsentPurpose.crashReport, accountId: 'a'),
+            isTrue,
+            reason: 'disk gerçekten yazılamadı',
+          );
+          expect(
+            await SecureSettingsConsentStore.persistBootClosure(),
+            isFalse,
+            reason: 'yazım denemesi başarısız; kapatma bellekte sürer',
+          );
+          expect(
+            PendingWithdrawalFlag.notice,
+            i == 4
+                ? PendingWithdrawalNotice.loopStopped
+                : i == 1
+                ? PendingWithdrawalNotice.permissionsClosed
+                : PendingWithdrawalNotice.none,
+            reason: 'bildirim açılış $i',
+          );
+          await settle();
+        }
+      },
+    );
+
+    test('yazım çalışıyorsa kapatma görüntüsü açılışta BİR KEZ diske işlenir '
+        've bayrak temizlenir', () async {
+      await failedWithdrawal(ConsentPurpose.crashReport);
+      await boot();
+      expect(await SecureSettingsConsentStore.persistBootClosure(), isTrue);
+      expect(
+        disk().isGranted(ConsentPurpose.crashReport, accountId: 'a'),
+        isFalse,
+      );
+      expect(await flagPersisted(), isFalse);
+    });
+
+    test(
+      'raise() yazamazsa eski "uygulandı" bayrağı silinmeye çalışılır; '
+      'silinemese de bu süreçte yeni geri çekme KAPATIR (done a takılmaz)',
+      () async {
+        for (final removeWorks in [true, false]) {
+          tick = 0;
+          SharedPreferences.setMockInitialValues({
+            PendingWithdrawalFlag.key: 'v2:1:3:done',
+          });
+          final real = await SharedPreferences.getInstance();
+          await boot();
+          PendingWithdrawalFlag.prefs = () async => _StuckPrefs(
+            real,
+            setStringWorks: false,
+            removeWorks: removeWorks,
+          );
+          SecureSettingsConsentStore.secureWriter = swallowWrites;
+          final next = store.read().withWithdrawal(
+            ConsentPurpose.health,
+            at: t0,
+            source: 'test',
+            accountId: 'a',
+          );
+          expect(await store.holdPendingWithdrawal(next), isFalse);
+          expect(
+            real.containsKey(PendingWithdrawalFlag.key),
+            !removeWorks,
+            reason: 'removeWorks=$removeWorks: eski done bayrağı',
+          );
+          expect(
+            store.read().isGranted(ConsentPurpose.health, accountId: 'a'),
+            isFalse,
+            reason: 'yeni gerçek geri çekme bu süreçte kapalı',
+          );
+        }
+      },
+    );
+
+    test(
       'bilgi durumu sağlayıcıdan okunur ve "gördüm" ile sıfırlanır',
       () async {
         tick = 0;
@@ -800,21 +891,31 @@ void main() {
 /// Bayrağı SİLEMEYEN (remove/setBool başarısız), ama okuyan ve `setString`
 /// yazabilen tercih deposu (silinemeyen bayrak senaryosu).
 class _StuckPrefs implements SharedPreferences {
-  _StuckPrefs(this._inner);
+  _StuckPrefs(
+    this._inner, {
+    this.setStringWorks = true,
+    this.removeWorks = false,
+  });
   final SharedPreferences _inner;
+  final bool setStringWorks;
+  final bool removeWorks;
 
   @override
   Object? get(String key) => _inner.get(key);
 
   @override
-  Future<bool> remove(String key) async => false;
+  bool containsKey(String key) => _inner.containsKey(key);
+
+  @override
+  Future<bool> remove(String key) async =>
+      removeWorks ? _inner.remove(key) : false;
 
   @override
   Future<bool> setBool(String key, bool value) async => false;
 
   @override
-  Future<bool> setString(String key, String value) =>
-      _inner.setString(key, value);
+  Future<bool> setString(String key, String value) async =>
+      setStringWorks ? _inner.setString(key, value) : false;
 
   @override
   dynamic noSuchMethod(Invocation invocation) =>

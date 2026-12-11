@@ -142,17 +142,34 @@ abstract final class PendingWithdrawalFlag {
     }.length;
   }
 
+  /// [p] için açılış kapatması (bu bayrağın döneminde) diskte kayıtlı mı?
+  static bool _closurePersisted(ConsentSnapshot disk, ConsentPurpose p) {
+    final window = clock().toUtc().subtract(_logWindow);
+    return disk.log.any(
+      (e) =>
+          e.purpose == p &&
+          !e.granted &&
+          e.source == recoverySource &&
+          !e.decidedAt.isBefore(window) &&
+          e.decidedAt.millisecondsSinceEpoch >= _raisedAtMs,
+    );
+  }
+
   /// Bayrak açılışta ilk kez okunurken, sayaca göre bir kez karar verir.
   static void _decide(ConsentSnapshot disk) {
     _decided = true;
+    // Önceki açılışta zaten "uygulandı" işaretlenmiş: sayaç/bildirim yok.
+    if (_done) return;
     var n = _applied;
     // Sayaç güvenilmezse (bozuk/eski değer, okunamayan prefs) izden sayılır.
     if (!_counterKnown) {
       final logged = _loggedApplications(disk);
       if (logged > n) n = logged;
     }
+    // `done` YALNIZ tekrarlanan sayaç yazımını, bildirimi ve diske işlenmiş
+    // kapatmanın yeniden uygulanmasını durdurur; diske işlenMEMİŞ kapatma
+    // her açılışta bellekte uygulanır (güvenli yön, bkz. closeCarriedOver).
     if (n >= maxApplications) {
-      _carriedOver = false;
       _applied = n;
       _done = true;
       _notice = PendingWithdrawalNotice.loopStopped;
@@ -201,8 +218,9 @@ abstract final class PendingWithdrawalFlag {
     } catch (_) {
       _persisted = true;
     }
-    // "uygulandı" işaretli bayrak yeniden kapatma yapmaz.
-    _carriedOver = _persisted && !_done;
+    // "uygulandı" işaretli bayrak da kapatır, yeter ki kapatma diske işlenmemiş
+    // olsun (closeCarriedOver); döngüyü kesen şey budur, kapıyı açmak değil.
+    _carriedOver = _persisted;
     if (_carriedOver) _recoveryAt = clock().toUtc();
   }
 
@@ -214,13 +232,23 @@ abstract final class PendingWithdrawalFlag {
     _applied = 0;
     _done = false;
     _counterKnown = true;
+    SharedPreferences? p;
     try {
-      final p = await prefs();
-      return await p.setString(key, _encode());
-    } catch (_) {
-      return false;
-    }
+      p = await prefs();
+      if (await p.setString(key, _encode())) return true;
+    } catch (_) {}
+    // Yazılamadı: eski (ör. "uygulandı") bayrak bu yeni geri çekmeyi
+    // örtmesin diye geçersiz kılınmaya çalışılır; olmazsa bellekte `_done`
+    // false kalır (bu süreçte yeni geri çekme kapatır, done'a takılmaz).
+    try {
+      await p?.remove(key);
+    } catch (_) {}
+    return false;
   }
+
+  /// Açılışta bayrak kapatma uyguluyorsa (bellekte), kapatma görüntüsünü
+  /// bir kez diske yazmak için çağıran bunu sorar.
+  static bool get carriedOver => _carriedOver;
 
   /// Başarılı kayıt yazımından sonra: kapatma artık diskte. Bellekte hemen
   /// bırakılır. Kalıcı silme başarısızsa değer `false` yazılmaya çalışılır
@@ -260,13 +288,14 @@ abstract final class PendingWithdrawalFlag {
     // Hive açılmadan önceki boş okuma karar vermez (sayılacak iz de yok).
     if (!_decided && disk.log.isEmpty) return disk;
     if (!_decided) _decide(disk);
-    if (!_carriedOver) return disk;
     var s = disk;
     for (final p in ConsentPurpose.values) {
       final open = s.entries.any(
         (e) => e.purpose == p && e.granted && e.accountId != null,
       );
-      if (open) {
+      // Uygulandı + bu izin için kapatma ZATEN diskte: kullanıcının sonraki
+      // verme kararı geçerlidir (döngü biter). Diskte yoksa kapatma sürer.
+      if (open && !(_done && _closurePersisted(disk, p))) {
         s = s.withWithdrawal(p, at: _recoveryAt, source: recoverySource);
       }
     }

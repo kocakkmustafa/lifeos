@@ -19,6 +19,7 @@ import 'package:lifeos/features/system/recovery/recovery_screen.dart';
 import 'package:lifeos/features/settings/appearance_preferences.dart';
 import 'package:lifeos/core/services/crash_reporting_runtime.dart';
 import 'package:lifeos/core/privacy/consent_providers.dart';
+import 'package:lifeos/core/privacy/consent_store.dart';
 import 'package:lifeos/core/privacy/crash_reporting_gate.dart';
 import 'package:lifeos/core/privacy/pending_withdrawal.dart';
 
@@ -80,6 +81,9 @@ class _BootScreenState extends ConsumerState<BootScreen> {
       // Bayrak kararı ilk okumada verilir (yukarıdaki tazeleme); bilgi durumu
       // ondan sonra okunsun.
       ref.invalidate(pendingWithdrawalNoticeProvider);
+      // Bayrak kapatma uyguluyorsa görüntü bir kez diske işlenir (başarılıysa
+      // bayrak da temizlenir); yazılamazsa kapatma bellekte sürer.
+      unawaited(SecureSettingsConsentStore.persistBootClosure());
       unawaited(ref.read(consentServiceProvider).retryPending());
       if (!ref
           .read(appearancePreferencesProvider.notifier)
