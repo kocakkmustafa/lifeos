@@ -30,6 +30,20 @@ class HiveKeyCrossGuard {
   @visibleForTesting
   static int Function(File file)? debugLengthSync;
 
+  /// LIFE-228: önyükleme hazırlığı, Hive açılışındaki anahtar kaybını yalnız
+  /// BU durumda veri tabanı açılışına (kurtarma/«Yedeğim var» yolu) bırakabilir:
+  /// ana DB dosyası dolu (length > 0), yani anahtarsız açılışı kesin
+  /// [LocalDataKeyMissingException] ile biter ve uygulama Hive'sız çalışamaz.
+  /// Denetlenemezse false (kapalı kapı: hata yukarı taşınır).
+  static bool mainDbFilled(String documentsPath) {
+    try {
+      final f = File(p.join(documentsPath, dbFileNames.first));
+      return f.existsSync() && (debugLengthSync?.call(f) ?? f.lengthSync()) > 0;
+    } on FileSystemException {
+      return false;
+    }
+  }
+
   /// true ⇒ DB tarafı anahtar kaybı kanıtı var; Hive anahtarı üretilmemeli.
   static Future<bool> dbDataPresentWithoutKey(String documentsPath) async {
     try {
