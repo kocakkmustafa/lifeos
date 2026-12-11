@@ -7804,6 +7804,13 @@ class AppLocalizationsHi extends AppLocalizations {
       'यह अनुरोध पूरा नहीं हो सका। फिर कोशिश करें।';
 
   @override
+  String get authErrorCaptchaFailed =>
+      'सुरक्षा जाँच पूरी नहीं हुई। फिर कोशिश करें।';
+
+  @override
+  String get authCaptchaLabel => 'सुरक्षा जाँच';
+
+  @override
   String get onb2HeroTitle => 'ऐसा AI जो आपका पूरा जीवन देखता है।';
 
   @override

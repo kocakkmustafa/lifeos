@@ -7859,6 +7859,13 @@ class AppLocalizationsEs extends AppLocalizations {
       'No pudimos completar esta solicitud. Inténtalo de nuevo.';
 
   @override
+  String get authErrorCaptchaFailed =>
+      'No se superó la verificación de seguridad. Inténtalo de nuevo.';
+
+  @override
+  String get authCaptchaLabel => 'Verificación de seguridad';
+
+  @override
   String get onb2HeroTitle => 'Una IA que ve toda tu vida.';
 
   @override
@@ -22369,6 +22376,13 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
   @override
   String get authErrorUnavailable =>
       'No pudimos completar esta solicitud. Inténtalo de nuevo.';
+
+  @override
+  String get authErrorCaptchaFailed =>
+      'No se superó la verificación de seguridad. Inténtalo de nuevo.';
+
+  @override
+  String get authCaptchaLabel => 'Verificación de seguridad';
 
   @override
   String get onb2HeroTitle => 'Una IA que ve toda tu vida.';

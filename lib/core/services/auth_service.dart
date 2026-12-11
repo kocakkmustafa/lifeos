@@ -41,17 +41,25 @@ abstract class AuthService {
   /// deep link). UI should navigate to the set-new-password screen.
   Stream<void> get onPasswordRecovery;
 
+  /// [captchaToken] is the single-use Turnstile token (LIFE-238); null keeps
+  /// the pre-CAPTCHA request unchanged. Same for [signUp] and
+  /// [sendPasswordReset].
   Future<AuthUser?> signInWithPassword({
     required String email,
     required String password,
+    String? captchaToken,
   });
 
-  Future<AuthUser?> signUp({required String email, required String password});
+  Future<AuthUser?> signUp({
+    required String email,
+    required String password,
+    String? captchaToken,
+  });
 
   Future<void> signOut();
 
   /// Send password reset email. Throws on failure.
-  Future<void> sendPasswordReset({required String email});
+  Future<void> sendPasswordReset({required String email, String? captchaToken});
 
   /// Set a new password for the currently signed-in user (used by the
   /// password-recovery deep-link flow). Throws on failure.
@@ -139,17 +147,21 @@ final class UnavailableAuthService
   Future<AuthUser?> signInWithPassword({
     required String email,
     required String password,
+    String? captchaToken,
   }) async => throw const AuthFailure(AuthFailureKind.unavailable);
 
   @override
   Future<AuthUser?> signUp({
     required String email,
     required String password,
+    String? captchaToken,
   }) async => throw const AuthFailure(AuthFailureKind.unavailable);
 
   @override
-  Future<void> sendPasswordReset({required String email}) async =>
-      throw const AuthFailure(AuthFailureKind.unavailable);
+  Future<void> sendPasswordReset({
+    required String email,
+    String? captchaToken,
+  }) async => throw const AuthFailure(AuthFailureKind.unavailable);
 
   @override
   Future<void> updatePassword({required String newPassword}) async =>
@@ -267,10 +279,12 @@ class SupabaseAuthService
   Future<AuthUser?> signInWithPassword({
     required String email,
     required String password,
+    String? captchaToken,
   }) async {
     final response = await _client.auth.signInWithPassword(
       email: email,
       password: password,
+      captchaToken: captchaToken,
     );
     return _fromUser(response.user ?? response.session?.user);
   }
@@ -279,11 +293,13 @@ class SupabaseAuthService
   Future<AuthUser?> signUp({
     required String email,
     required String password,
+    String? captchaToken,
   }) async {
     final response = await _client.auth.signUp(
       email: email,
       password: password,
       emailRedirectTo: 'io.supabase.lifeos://login-callback',
+      captchaToken: captchaToken,
     );
     if (isObfuscatedExistingAccount(response)) {
       throw const AuthFailure(AuthFailureKind.emailAlreadyRegistered);
@@ -330,10 +346,14 @@ class SupabaseAuthService
   }
 
   @override
-  Future<void> sendPasswordReset({required String email}) async {
+  Future<void> sendPasswordReset({
+    required String email,
+    String? captchaToken,
+  }) async {
     await _client.auth.resetPasswordForEmail(
       email,
       redirectTo: 'io.supabase.lifeos://reset-password',
+      captchaToken: captchaToken,
     );
   }
 
@@ -472,6 +492,7 @@ class FakeAuthService implements AuthService {
   Future<AuthUser?> signInWithPassword({
     required String email,
     required String password,
+    String? captchaToken,
   }) async {
     _current = AuthUser(id: _idForEmail(email), email: email);
     await _persist();
@@ -483,6 +504,7 @@ class FakeAuthService implements AuthService {
   Future<AuthUser?> signUp({
     required String email,
     required String password,
+    String? captchaToken,
   }) async {
     _current = AuthUser(id: _idForEmail(email), email: email);
     await _persist();
@@ -501,7 +523,10 @@ class FakeAuthService implements AuthService {
   Stream<void> get onPasswordRecovery => const Stream.empty();
 
   @override
-  Future<void> sendPasswordReset({required String email}) async {
+  Future<void> sendPasswordReset({
+    required String email,
+    String? captchaToken,
+  }) async {
     // Fake mode — no-op, sadece UI flow için.
   }
 

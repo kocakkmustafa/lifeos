@@ -7767,6 +7767,12 @@ class AppLocalizationsAr extends AppLocalizations {
   String get authErrorUnavailable => 'تعذّر إكمال هذا الطلب. حاول مجددًا.';
 
   @override
+  String get authErrorCaptchaFailed => 'لم ينجح التحقق الأمني. حاول مجددًا.';
+
+  @override
+  String get authCaptchaLabel => 'التحقق الأمني';
+
+  @override
   String get onb2HeroTitle => 'ذكاء اصطناعي يرى حياتك كاملة.';
 
   @override

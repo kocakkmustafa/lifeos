@@ -7599,6 +7599,12 @@ class AppLocalizationsKo extends AppLocalizations {
   String get authErrorUnavailable => '요청을 완료하지 못했습니다. 다시 시도하세요.';
 
   @override
+  String get authErrorCaptchaFailed => '보안 확인을 통과하지 못했습니다. 다시 시도하세요.';
+
+  @override
+  String get authCaptchaLabel => '보안 확인';
+
+  @override
   String get onb2HeroTitle => '삶 전체를 살펴보는 AI.';
 
   @override

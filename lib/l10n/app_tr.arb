@@ -3345,6 +3345,8 @@
   "authErrorSessionExpired": "Oturumunun süresi dolmuş. Yeniden giriş yap.",
   "authErrorSessionChanged": "Oturumun değişti. Devam etmek için yeni bir sıfırlama bağlantısı aç.",
   "authErrorUnavailable": "İşlem tamamlanamadı. Yeniden dene.",
+  "authErrorCaptchaFailed": "Güvenlik doğrulaması geçilemedi. Yeniden dene.",
+  "authCaptchaLabel": "Güvenlik doğrulaması",
   "onb2HeroTitle": "Hayatının tamamını gören bir AI.",
   "onb2HeroTitleNoAi": "Hayatının tamamı, tek bir yerde.",
   "onb2HeroQuote": "Yerel kayıt. Elle girişler çevrimdışı çalışır.",

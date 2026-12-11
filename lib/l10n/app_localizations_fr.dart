@@ -7883,6 +7883,13 @@ class AppLocalizationsFr extends AppLocalizations {
       'Nous n’avons pas pu terminer cette demande. Réessayez.';
 
   @override
+  String get authErrorCaptchaFailed =>
+      'La vérification de sécurité a échoué. Réessayez.';
+
+  @override
+  String get authCaptchaLabel => 'Vérification de sécurité';
+
+  @override
   String get onb2HeroTitle => 'Une IA qui voit l’ensemble de votre vie.';
 
   @override

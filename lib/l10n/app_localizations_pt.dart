@@ -7844,6 +7844,13 @@ class AppLocalizationsPt extends AppLocalizations {
       'Não foi possível concluir esta solicitação. Tente novamente.';
 
   @override
+  String get authErrorCaptchaFailed =>
+      'A verificação de segurança falhou. Tente novamente.';
+
+  @override
+  String get authCaptchaLabel => 'Verificação de segurança';
+
+  @override
   String get onb2HeroTitle => 'Uma IA que enxerga sua vida inteira.';
 
   @override
@@ -22337,6 +22344,13 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   @override
   String get authErrorUnavailable =>
       'Não foi possível concluir esta solicitação. Tente novamente.';
+
+  @override
+  String get authErrorCaptchaFailed =>
+      'A verificação de segurança falhou. Tente novamente.';
+
+  @override
+  String get authCaptchaLabel => 'Verificação de segurança';
 
   @override
   String get onb2HeroTitle => 'Uma IA que enxerga sua vida inteira.';
