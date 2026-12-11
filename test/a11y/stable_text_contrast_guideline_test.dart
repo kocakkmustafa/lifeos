@@ -111,6 +111,20 @@ void main() {
     });
   });
 
+  test('kova içi eğik dağılımda oran en sık gerçek renge göre gevşemez', () {
+    // Kova 0xA0–0xAF: en sık renk 0xA0 (koyu uç), çoğu piksel daha açık.
+    // Ortalama tek başına modun üstüne çıkar; temsilci modda kalmalı.
+    final pixels = <int>[
+      ...List<int>.filled(200, 0xA0A0A0FF),
+      for (var v = 0xA1; v <= 0xAF; v++)
+        ...List<int>.filled(60, (v << 24) | (v << 16) | (v << 8) | 0xFF),
+      ...List<int>.filled(900, _text),
+    ];
+    final report = bucketedContrast(pixels)!;
+    expect(report.light, const Color(0xFFA0A0A0));
+    expect(report.ratio, lessThanOrEqualTo(_exactModeRatio(pixels) + 1e-9));
+  });
+
   group('StableTextContrastGuideline (widget)', () {
     Future<Evaluation> evaluate(WidgetTester tester, Color fg, Color bg) async {
       final h = tester.ensureSemantics();

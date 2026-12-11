@@ -21,9 +21,10 @@ import 'package:flutter_test/flutter_test.dart';
 /// Bu denetim aynı gezinmeyi, aynı ölçümü ve AYNI eşikleri (4.5 normal,
 /// 3.0 büyük/kalın) kullanır; tek fark histogramın kanal başına 16'lık
 /// kovalarla toplanmasıdır. Titreşimle dağılmış zemin tek kovada toplanır,
-/// kenar pikselleri zemini geçemez. Kovanın temsilcisi kovadaki piksellerin
-/// ortalamasıdır; kovaya düşen yumuşatılmış kenarlar temsilciyi karşı renge
-/// yaklaştırır, yani sonuç gevşemez, yalnız tutucu yönde kayar.
+/// kenar pikselleri zemini geçemez. Kovanın temsilcisi, kovadaki piksellerin
+/// ortalaması ile kovanın en sık tam rengi arasından tutucu olanıdır (açık
+/// tarafta daha koyusu, koyu tarafta daha açığı); böylece kova içi dağılım
+/// eğik olsa da oran ne ortalamaya ne de gerçek en sık renge göre gevşer.
 class StableTextContrastGuideline extends MinimumTextContrastGuideline {
   const StableTextContrastGuideline();
 
@@ -184,6 +185,7 @@ class _Bucket {
   int g = 0;
   int b = 0;
   double lightnessSum = 0;
+  final Map<int, int> exact = <int, int>{};
 
   Color get mean => Color.fromARGB(
     255,
@@ -191,6 +193,29 @@ class _Bucket {
     (g / count).round(),
     (b / count).round(),
   );
+
+  /// Kovadaki en sık TAM renk (Flutter'ın seçeceği gerçek zemin/metin rengi).
+  Color get mode {
+    final int rgb = exact.entries
+        .reduce((a, b) => b.value > a.value ? b : a)
+        .key;
+    return Color.fromARGB(
+      255,
+      (rgb >> 16) & 0xFF,
+      (rgb >> 8) & 0xFF,
+      rgb & 0xFF,
+    );
+  }
+
+  /// Tutucu temsilci: açık tarafta ortalama ile kova modunun DAHA KOYUSU,
+  /// koyu tarafta DAHA AÇIĞI. Böylece oran, kova içindeki dağılım ne olursa
+  /// olsun ne ortalamaya ne de kovanın gerçek en sık rengine göre gevşer.
+  Color representative({required bool lightSide}) {
+    final Color a = mean;
+    final Color b = mode;
+    final bool aDarker = a.computeLuminance() <= b.computeLuminance();
+    return lightSide ? (aDarker ? a : b) : (aDarker ? b : a);
+  }
 }
 
 class _BucketReport {
@@ -247,6 +272,8 @@ BucketedContrast? bucketedContrast(Iterable<int> rgbaPixels) {
       ..g += pg
       ..b += pb
       ..lightnessSum += l;
+    final int rgb = (pr << 16) | (pg << 8) | pb;
+    bucket.exact[rgb] = (bucket.exact[rgb] ?? 0) + 1;
     total += 1;
     lightnessTotal += l;
   }
@@ -262,7 +289,10 @@ BucketedContrast? bucketedContrast(Iterable<int> rgbaPixels) {
       light = bucket;
     }
   }
-  return BucketedContrast((light ?? dark)!.mean, (dark ?? light)!.mean);
+  return BucketedContrast(
+    (light ?? dark)!.representative(lightSide: true),
+    (dark ?? light)!.representative(lightSide: false),
+  );
 }
 
 /// Paylaşılan örnek; [textContrastGuideline] yerine kullanılır.
