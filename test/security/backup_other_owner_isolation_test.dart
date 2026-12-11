@@ -134,7 +134,8 @@ void main() {
       'untouched, even when the file carries meta of its own', () async {
     ScopeService.setCurrentUserId(b);
     final bMetaBefore = jsonEncode(HiveService.readScopedMeta());
-    expect(bMetaBefore, contains('todayFocusAreas'));
+    // Dilim 5: odak artık şifreli kutuda (meta diliminde değil).
+    expect(bMetaBefore, isNot(contains('todayFocusAreas')));
     expect(bMetaBefore, contains('b-private-tier'));
     final bFocusBefore = await focus.read();
     ScopeService.setCurrentUserId(a);

@@ -36,8 +36,12 @@ import '../../helpers/meta_write_scanner.dart';
 ///
 /// YENİ-10a: `_migrateUserProfile` eski `userProfile` anahtarını bir kopyadan
 /// ÇIKARIR (yeni anahtar üretmez; yalnız mevcut anahtarlar korunur).
+///
+/// YENİ-10e: `TodayFocusBox.write` kapsam diliminden eski `todayFocusAreas`
+/// anahtarını ÇIKARIP aynı dilimi geri yazar (yeni anahtar üretmez).
 const Map<String, Set<String>> _reviewedIndirect = {
   'lib/core/storage/hive_service.dart::writeAppMeta(rest)': {},
+  'lib/core/storage/today_focus_box.dart::writeScopedMeta(meta)': {},
 };
 
 /// İncelenmiş dolaylı `secure_settings` çağrıları.

@@ -1,0 +1,87 @@
+import 'dart:async';
+import 'dart:io';
+
+import 'package:hive_ce/hive.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
+
+import 'package:lifeos/core/crypto/sync_envelope.dart';
+import 'package:lifeos/core/crypto/sync_key_service.dart';
+import 'package:lifeos/core/sync/encrypted_sync_repository.dart';
+
+/// YENİ-10 dilim 5: eşitleme hatası düz `app_meta`ya (`syncLogs`,
+/// `lastSyncError`) ham `error.toString()` olarak yazılıyordu; istisna/sunucu
+/// metni kişisel veri taşıyabilir. Artık yalnız bu SABİT, kısa kodlar yazılır.
+///
+/// Sınıflandırma TÜR (ve SQLSTATE/durum kodu gibi yapısal alan) üzerindendir;
+/// hata metninden hiçbir değer kopyalanmaz.
+const String kSyncErrNetwork = 'network';
+const String kSyncErrTimeout = 'timeout';
+const String kSyncErrAuth = 'auth';
+const String kSyncErrForbidden = 'forbidden';
+const String kSyncErrServer = 'server';
+const String kSyncErrConflict = 'conflict';
+const String kSyncErrStorage = 'storage';
+const String kSyncErrContention = 'contention';
+const String kSyncErrCrypto = 'crypto';
+const String kSyncErrPlainPathClosed = 'plain_path_closed';
+const String kSyncErrLegacy = 'legacy';
+const String kSyncErrUnknown = 'unknown';
+
+/// Diskte kabul edilen kod kümesi (göç: bunun dışındaki ham metin `unknown`).
+const Set<String> kSyncErrorCodes = {
+  kSyncErrNetwork,
+  kSyncErrTimeout,
+  kSyncErrAuth,
+  kSyncErrForbidden,
+  kSyncErrServer,
+  kSyncErrConflict,
+  kSyncErrStorage,
+  kSyncErrContention,
+  kSyncErrCrypto,
+  kSyncErrPlainPathClosed,
+  kSyncErrLegacy,
+  kSyncErrUnknown,
+  // Kota yolu zaten sabit sözleşme kodu yazar (sync_quota.dart).
+  'sync_quota_exceeded',
+};
+
+/// [error] → sabit kod. Metne bakmaz; bilinmeyen tür → `unknown`.
+String classifySyncError(Object error) {
+  if (error is TimeoutException) return kSyncErrTimeout;
+  if (error is SocketException ||
+      error is HandshakeException ||
+      error is AuthRetryableFetchException) {
+    return kSyncErrNetwork;
+  }
+  if (error is AuthException) {
+    return error.statusCode == '403' ? kSyncErrForbidden : kSyncErrAuth;
+  }
+  if (error is PostgrestException) return _postgrest(error.code);
+  if (error is EncryptedSyncContentionException) return kSyncErrContention;
+  if (error is EncryptedSyncRowException ||
+      error is EncryptedSyncPageException ||
+      error is SyncEnvelopeException ||
+      error is SyncKeyUnavailableException) {
+    return kSyncErrCrypto;
+  }
+  if (error is FileSystemException || error is HiveError) {
+    return kSyncErrStorage;
+  }
+  return kSyncErrUnknown;
+}
+
+String _postgrest(String? code) {
+  if (code == null || code.isEmpty) return kSyncErrServer;
+  if (code == '401' || code == 'PGRST301' || code == 'PGRST302') {
+    return kSyncErrAuth;
+  }
+  if (code == '403' || code == '42501') return kSyncErrForbidden;
+  if (code == '408' || code == '57014') return kSyncErrTimeout;
+  if (code == '409' ||
+      code == '40001' ||
+      code == '40P01' ||
+      code.startsWith('23')) {
+    return kSyncErrConflict;
+  }
+  return kSyncErrServer;
+}

@@ -18,6 +18,8 @@ import 'package:lifeos/core/storage/hive_service.dart';
 import 'package:lifeos/core/storage/legacy_plain_migration.dart';
 import 'package:lifeos/core/storage/personal_boxes.dart';
 import 'package:lifeos/core/storage/resync_backup_store.dart';
+import 'package:lifeos/core/storage/today_focus_box.dart';
+import 'package:lifeos/core/sync/sync_error_code.dart';
 
 /// Şifreli kutular (`HiveService._sensitiveBoxNames` ya da
 /// `EncryptedBoxOpener` defteri).
@@ -68,6 +70,7 @@ const Set<String> _encryptedBoxes = {
   'secure_settings',
   'streak_day_statuses',
   'streak_user_status',
+  'today_focus',
   'user_identity',
   'user_profile',
   'vehicles_data',
@@ -78,13 +81,13 @@ const Set<String> _encryptedBoxes = {
 const Map<String, String> _plainExceptions = {
   'app_meta':
       'Ham sağlık/tıbbi/finans değeri YOK: profil dilim 1\'de, yeniden '
-      'eşitleme yedeği dilim 4\'te şifreli kutulara taşındı (test 3a). '
-      'Kalanlar tercih ve sistem durumu (şema/göç sürümü, eşitleme imleci, '
-      '`syncLogs`, `todayFocusAreas`, yetki kaydı). `syncLogs` iletisi '
-      'eşitleme hatasının `error.toString()` metnidir (sync_service.dart '
-      ':647 ve çevresi): kişisel veri taşıyabilir, gövdede açık risk. '
-      'Açılışta anahtar hazır olmadan eşzamanlı okunur (rıza, Sentry; '
-      'LIFE-224).',
+      'eşitleme yedeği dilim 4\'te, `todayFocusAreas` dilim 5\'te şifreli '
+      'kutulara taşındı (test 3a). Kalanlar tercih ve sistem durumu '
+      '(şema/göç sürümü, eşitleme imleci, yetki kaydı). `syncLogs` ve '
+      '`lastSyncError` dilim 5\'ten beri yalnız sabit hata KODU taşır '
+      '(sync_error_code.dart; ham `error.toString()` yazılmaz, eski kayıtlar '
+      'açılışta temizlenir). Açılışta anahtar hazır olmadan eşzamanlı okunur '
+      '(rıza, Sentry; LIFE-224).',
   'box_cipher_registry':
       'Defter: yalnız kutu adı → biçim/göç durumu; kullanıcı verisi yok.',
   'hive_encryption_migration':
@@ -338,7 +341,25 @@ void main() {
           ...?HiveService.readAppMeta(),
           'hydrationGoalMl': 2500,
         });
+        // Dilim 5: hata iletisine işaret konur; yalnız kod yazılır. Odak
+        // alanı değeri şifreli kutuya gider.
+        const errProbe = 'SYNC_ERR_PROBE_YENI10E';
+        const focusProbe = 'FOCUS_PROBE_YENI10E';
+        await HiveService.appendSyncLog({
+          'at': 1,
+          'status': 'error',
+          'code': classifySyncError(StateError(errProbe)),
+        });
+        await HiveService.updateScopedMeta({
+          'syncStatus': 'error',
+          'lastSyncError': classifySyncError(StateError(errProbe)),
+        });
+        await TodayFocusBox.write([focusProbe]);
         await Hive.close();
+        expect(rawContains('app_meta', errProbe), isFalse);
+        expect(rawContains('app_meta', focusProbe), isFalse);
+        expect(rawContains('app_meta', 'todayFocusAreas'), isFalse);
+        expect(rawContains('today_focus', focusProbe), isFalse);
         expect(rawContains('app_meta', profileProbe), isFalse);
         expect(rawContains('app_meta', probe), isFalse);
         expect(rawContains('app_meta', 'bloodType'), isFalse);
