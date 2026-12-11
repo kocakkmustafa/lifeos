@@ -77,6 +77,9 @@ class _BootScreenState extends ConsumerState<BootScreen> {
       // yenilenir (erken okuma boş görmüş olabilir) ve sunucudaki rıza kaydı
       // yerel karardan geride kaldıysa eşitlenir (eşitse ağ çağrısı yok).
       ref.invalidate(consentSnapshotProvider);
+      // Bayrak kararı ilk okumada verilir (yukarıdaki tazeleme); bilgi durumu
+      // ondan sonra okunsun.
+      ref.invalidate(pendingWithdrawalNoticeProvider);
       unawaited(ref.read(consentServiceProvider).retryPending());
       if (!ref
           .read(appearancePreferencesProvider.notifier)
