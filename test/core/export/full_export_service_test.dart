@@ -405,6 +405,45 @@ void main() {
     },
   );
 
+  test(
+    'dışa aktarım deftersiz düz kutuyu şifreli göce SOKMAZ (yazma yok)',
+    () async {
+      // Anahtar var: eski varsayılan açıcı düz kutuyu göçe sokardı.
+      EncryptedBoxOpener.debugCipherProvider = () async =>
+          HiveAesCipher(List<int>.generate(32, (i) => i + 1));
+      addTearDown(() => EncryptedBoxOpener.debugCipherProvider = null);
+      for (final name in ['lifeos_daily', 'lifeos_events']) {
+        final pre = await Hive.openBox<dynamic>(name);
+        await pre.put('k1', {'v': '$name-benzersiz'});
+        await pre.close();
+      }
+
+      final zip = _unzip(await service().buildZip());
+      expect(
+        zip['boxes/lifeos_daily.json'],
+        contains('lifeos_daily-benzersiz'),
+      );
+      expect(
+        zip['boxes/lifeos_events.json'],
+        contains('lifeos_events-benzersiz'),
+      );
+
+      for (final name in ['lifeos_daily', 'lifeos_events']) {
+        // Göç izi yok: hazırlık kopyası yok, deftere işlenmedi.
+        expect(await Hive.boxExists('${name}__enc'), isFalse);
+        expect(
+          await EncryptedBoxOpener.registeredBoxNames(),
+          isNot(contains(name)),
+        );
+        // Uygulamanın açtığı biçimde (düz) yeniden aç: veri aynı.
+        final again = await Hive.openBox<dynamic>(name, crashRecovery: false);
+        expect(again.get('k1'), {'v': '$name-benzersiz'});
+        await again.close();
+        await Hive.deleteBoxFromDisk(name);
+      }
+    },
+  );
+
   test('kutu açılışı hata verirse döküm tamamlanır: complete=false', () async {
     final svc = FullExportService(
       databases: {'app_database': main_},

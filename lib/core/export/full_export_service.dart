@@ -125,8 +125,28 @@ class FullExportService {
   static Future<Box<dynamic>?> _defaultBoxOpener(String name) async {
     if (Hive.isBoxOpen(name)) return Hive.box<dynamic>(name);
     if (!await Hive.boxExists(name)) return null;
-    return EncryptedBoxOpener.open<dynamic>(name);
+    // SALT-OKUR: dışa aktarım hiçbir kutuyu göçe sokmaz, biçimini değiştirmez.
+    // `EncryptedBoxOpener.open` defterde olmayan düz kutuyu şifreli göce sokar
+    // (yazma) ve uygulamanın bilerek düz açtığı kutuyu (lifeos_daily, ...)
+    // sonradan "Recovering corrupted box" silmesine açar.
+    final regOpen = Hive.isBoxOpen(_registryBoxName);
+    final reg = regOpen
+        ? Hive.box<dynamic>(_registryBoxName)
+        : await Hive.openBox<dynamic>(_registryBoxName, crashRecovery: false);
+    try {
+      final state = reg.get(name.toLowerCase());
+      // Defterde şifreli kayıtlı: uygulamanın kendi açıcısı (göç yok).
+      if (state == true) return await EncryptedBoxOpener.open<dynamic>(name);
+      // Göç yarıda (copying/promoting): dokunma; hata olarak raporlanır.
+      if (state != null) throw StateError('Box "$name" is mid-migration.');
+    } finally {
+      if (!regOpen) await reg.close();
+    }
+    // Kayıtsız: uygulama onu düz açar; biz de düz ve kurtarmasız açarız.
+    return Hive.openBox<dynamic>(name, crashRecovery: false);
   }
+
+  static const String _registryBoxName = 'box_cipher_registry';
 
   /// SQL adı → döküm; manifest ve test için tablo adları.
   List<({String source, String table})> plannedTables() => [
