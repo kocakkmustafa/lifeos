@@ -87,6 +87,8 @@ void main() {
       'l3_capture_events': 'dynamic',
       // UserProfileStore `EncryptedBoxOpener.open<dynamic>` ile açar.
       'user_profile': 'dynamic',
+      // ResyncBackupStore `EncryptedBoxOpener.open<dynamic>` ile açar.
+      'resync_backups': 'dynamic',
       // Örnek Map adları (HiveService._openMapBox / repo `open<Map>`).
       'life_habits': 'Map',
       'education_plans': 'Map',

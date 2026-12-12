@@ -10,6 +10,7 @@ import 'package:lifeos/core/database/finance_rollback_point.dart';
 import 'package:lifeos/core/export/export_value_codec.dart';
 import 'package:lifeos/core/export/full_export_service.dart';
 import 'package:lifeos/core/security/encrypted_box_opener.dart';
+import 'package:lifeos/core/services/scope_service.dart';
 import 'package:lifeos/features/today/domain/models/daily_models.dart';
 import 'package:lifeos/data/database/app_database.dart';
 import 'package:lifeos/features/brain/data/brain_database.dart';
@@ -200,7 +201,7 @@ void main() {
       );
       expect(absent['present_on_device'], false);
       expect(zip['boxes/lifeos_tombstones.json'], '[]');
-      expect(FullExportService.userBoxes.length, 48);
+      expect(FullExportService.userBoxes.length, 49);
     },
   );
 
@@ -412,6 +413,34 @@ void main() {
       expect((jsonDecode(zip2['manifest.json']!) as Map)['errors'], isEmpty);
       expect(zip2['boxes/user_profile.json'], contains('canli-benzersiz'));
       await Hive.deleteBoxFromDisk('user_profile');
+    },
+  );
+
+  test(
+    'yeniden eşitleme yedeği: yalnız geçerli hesabın kaydı dökülür',
+    () async {
+      EncryptedBoxOpener.debugCipherProvider = () async =>
+          HiveAesCipher(List<int>.generate(32, (i) => i + 1));
+      addTearDown(() => EncryptedBoxOpener.debugCipherProvider = null);
+      ScopeService.setCurrentUserId('hesap-a');
+      addTearDown(() => ScopeService.setCurrentUserId(null));
+      final box = await EncryptedBoxOpener.open<dynamic>('resync_backups');
+      await box.put('hesap-a', {'r1': 'a-yedek-benzersiz'});
+      await box.put('hesap-b', {'r1': 'b-yedek-benzersiz'});
+      await box.put(ScopeService.guestScope, {'r1': 'misafir-benzersiz'});
+
+      final zip = _unzip(await service().buildZip());
+      final json = zip['boxes/resync_backups.json']!;
+      expect(json, contains('a-yedek-benzersiz'));
+      expect(json, isNot(contains('b-yedek-benzersiz')));
+      expect(json, isNot(contains('misafir-benzersiz')));
+      final files = (jsonDecode(zip['manifest.json']!) as Map)['files'] as List;
+      final f = files.firstWhere(
+        (f) => f['path'] == 'boxes/resync_backups.json',
+      );
+      expect(f['rows'], 1);
+      expect(Hive.box<dynamic>('resync_backups') is Box<Map>, isFalse);
+      await Hive.deleteBoxFromDisk('resync_backups');
     },
   );
 

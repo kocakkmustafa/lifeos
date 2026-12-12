@@ -149,6 +149,9 @@ const Map<String, BoxClass> _boxes = {
   'onboarding_flags': BoxClass.user,
   'user_identity': BoxClass.user,
   'user_profile': BoxClass.user, // YENİ-10: profil, şifreli kutu
+  // YENİ-10d: "yeniden eşitle" öncesi ham tracker/kayıt kopyaları (kişisel
+  // veri), `ResyncBackupStore` şifreli kutusu; eskiden app_meta içindeydi.
+  'resync_backups': BoxClass.user,
   'weekly_insights': BoxClass.user,
   'daily_log_entries': BoxClass.user,
   'daily_summaries': BoxClass.user,

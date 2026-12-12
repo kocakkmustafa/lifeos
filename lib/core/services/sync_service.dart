@@ -7,6 +7,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:lifeos/core/domain/category_models.dart' as models;
 import 'package:lifeos/core/storage/hive_service.dart';
 import 'package:lifeos/core/storage/backup_lifecycle.dart';
+import 'package:lifeos/core/storage/resync_backup_store.dart';
 import 'package:lifeos/core/services/scope_service.dart';
 import 'package:lifeos/core/services/device_id_service.dart';
 import 'package:lifeos/core/sync/conflict_resolver.dart';
@@ -292,7 +293,7 @@ class SyncService {
     Map<String, Map<String, dynamic>> raws,
     Map<String, ResyncLocal> byId,
   ) async {
-    final existing = HiveService.readScopedMeta()[kResyncBackupMetaKey];
+    final existing = ResyncBackupStore.read();
     final runs = <String, dynamic>{
       if (existing is Map)
         for (final e in existing.entries) e.key.toString(): e.value,
@@ -307,9 +308,7 @@ class SyncService {
     while (keep.length > 3) {
       runs.remove(keep.removeAt(0));
     }
-    await lifetime.local(
-      () => HiveService.updateScopedMeta({kResyncBackupMetaKey: runs}),
-    );
+    await lifetime.local(() => ResyncBackupStore.write(runs));
   }
 
   static Map<String, dynamic>? _rawFor(ResyncLocal r) => switch (r.kind) {
