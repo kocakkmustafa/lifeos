@@ -13833,6 +13833,147 @@ class AppLocalizationsZh extends AppLocalizations {
   String get chatEditKindLifestyle => '生活方式记录';
 
   @override
+  String get consentTitle => '权限';
+
+  @override
+  String get consentRequiredBadge => '此请求需要';
+
+  @override
+  String get consentAiTitle => '发送给 AI';
+
+  @override
+  String get consentAiBody =>
+      '你写下的文字会通过 LifeOS 服务器发送给 AI 服务商，用来回答你或转成记录。其中可能包含你写下的健康信息或其他敏感信息，并会在美国处理。发送后无法撤回。';
+
+  @override
+  String get consentAiGrant => '允许发送给 AI';
+
+  @override
+  String get consentAiWithdraw => '撤回 AI 权限';
+
+  @override
+  String get consentAiReconsent => '重新确认 AI 权限';
+
+  @override
+  String get consentHealthTitle => '健康数据';
+
+  @override
+  String get consentHealthBody => '你允许在应用中处理健康平台里的数据。';
+
+  @override
+  String get consentHealthGrant => '允许健康数据';
+
+  @override
+  String get consentHealthWithdraw => '撤回健康权限';
+
+  @override
+  String get consentHealthReconsent => '重新确认健康权限';
+
+  @override
+  String get consentCrashTitle => '崩溃报告';
+
+  @override
+  String get consentCrashBody => '应用崩溃时，会发送不含个人内容的技术报告。';
+
+  @override
+  String get consentCrashGrant => '允许崩溃报告';
+
+  @override
+  String get consentCrashWithdraw => '撤回崩溃报告权限';
+
+  @override
+  String get consentCrashReconsent => '重新确认崩溃报告权限';
+
+  @override
+  String get consentExternalTitle => '外部 AI 访问';
+
+  @override
+  String get consentExternalBody => '你允许外部 AI 工具访问你选定的摘要。';
+
+  @override
+  String get consentExternalGrant => '允许外部访问';
+
+  @override
+  String get consentExternalWithdraw => '撤回外部访问权限';
+
+  @override
+  String get consentExternalReconsent => '重新确认外部访问权限';
+
+  @override
+  String get consentNotNow => '暂不';
+
+  @override
+  String get consentStatusNotAsked => '已关闭';
+
+  @override
+  String get consentStatusGranted => '已开启';
+
+  @override
+  String get consentStatusWithdrawn => '已撤回';
+
+  @override
+  String get consentStatusNeedsReconsent => '文字已更改，请重新确认';
+
+  @override
+  String get consentStatusOtherAccount => '此账号已关闭';
+
+  @override
+  String get consentScopeFinance => '财务文字';
+
+  @override
+  String get consentScopeRelationships => '关系笔记';
+
+  @override
+  String get consentAiTasksTitle => 'AI 功能';
+
+  @override
+  String get consentTaskAsk => '聊天';
+
+  @override
+  String get consentTaskJournalExtract => '从日记生成记录';
+
+  @override
+  String get consentTaskMetricsExtract => '从测量值生成记录';
+
+  @override
+  String get consentTaskOpen => '已开启';
+
+  @override
+  String get consentTaskClosed => '已关闭';
+
+  @override
+  String get consentExtractionNeedsBoth => '此功能需要同时拥有健康和财务权限；缺少任何一项都会保持关闭。';
+
+  @override
+  String get consentGrantFinance => '允许财务文字';
+
+  @override
+  String get consentGrantRelationships => '允许关系笔记';
+
+  @override
+  String get consentOutcomeSignedOut => '请先登录再使用此权限。';
+
+  @override
+  String get consentOutcomeStorageFailed => '无法保存你的选择；权限未开启。';
+
+  @override
+  String get consentOutcomeServerPending =>
+      '已保存，但未能送达服务器；会在重新打开应用、重新登录或打开此页面时再试。';
+
+  @override
+  String get consentOutcomeWithdrawnUnsaved => '权限已关闭，但记录未能保存；重新打开应用时请再检查一次。';
+
+  @override
+  String get privacyConsentCardTitle => '权限';
+
+  @override
+  String get privacyConsentCardBody =>
+      '查看并更改 LifeOS 可以如何使用 AI、健康数据、崩溃报告和外部访问。每项权限相互独立，在你开启之前保持关闭。';
+
+  @override
+  String get privacyConsentCardButton => '管理权限';
+
+  @override
   String get chatEditFixLifestyleUnsupported =>
       '我无法在聊天中修改生活方式记录。请删除后用正确的信息重新添加。我没有改动任何内容。';
 
@@ -27736,6 +27877,147 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get chatEditKindLifestyle => '生活方式记录';
+
+  @override
+  String get consentTitle => '权限';
+
+  @override
+  String get consentRequiredBadge => '此请求需要';
+
+  @override
+  String get consentAiTitle => '发送给 AI';
+
+  @override
+  String get consentAiBody =>
+      '你写下的文字会通过 LifeOS 服务器发送给 AI 服务商，用来回答你或转成记录。其中可能包含你写下的健康信息或其他敏感信息，并会在美国处理。发送后无法撤回。';
+
+  @override
+  String get consentAiGrant => '允许发送给 AI';
+
+  @override
+  String get consentAiWithdraw => '撤回 AI 权限';
+
+  @override
+  String get consentAiReconsent => '重新确认 AI 权限';
+
+  @override
+  String get consentHealthTitle => '健康数据';
+
+  @override
+  String get consentHealthBody => '你允许在应用中处理健康平台里的数据。';
+
+  @override
+  String get consentHealthGrant => '允许健康数据';
+
+  @override
+  String get consentHealthWithdraw => '撤回健康权限';
+
+  @override
+  String get consentHealthReconsent => '重新确认健康权限';
+
+  @override
+  String get consentCrashTitle => '崩溃报告';
+
+  @override
+  String get consentCrashBody => '应用崩溃时，会发送不含个人内容的技术报告。';
+
+  @override
+  String get consentCrashGrant => '允许崩溃报告';
+
+  @override
+  String get consentCrashWithdraw => '撤回崩溃报告权限';
+
+  @override
+  String get consentCrashReconsent => '重新确认崩溃报告权限';
+
+  @override
+  String get consentExternalTitle => '外部 AI 访问';
+
+  @override
+  String get consentExternalBody => '你允许外部 AI 工具访问你选定的摘要。';
+
+  @override
+  String get consentExternalGrant => '允许外部访问';
+
+  @override
+  String get consentExternalWithdraw => '撤回外部访问权限';
+
+  @override
+  String get consentExternalReconsent => '重新确认外部访问权限';
+
+  @override
+  String get consentNotNow => '暂不';
+
+  @override
+  String get consentStatusNotAsked => '已关闭';
+
+  @override
+  String get consentStatusGranted => '已开启';
+
+  @override
+  String get consentStatusWithdrawn => '已撤回';
+
+  @override
+  String get consentStatusNeedsReconsent => '文字已更改，请重新确认';
+
+  @override
+  String get consentStatusOtherAccount => '此账号已关闭';
+
+  @override
+  String get consentScopeFinance => '财务文字';
+
+  @override
+  String get consentScopeRelationships => '关系笔记';
+
+  @override
+  String get consentAiTasksTitle => 'AI 功能';
+
+  @override
+  String get consentTaskAsk => '聊天';
+
+  @override
+  String get consentTaskJournalExtract => '从日记生成记录';
+
+  @override
+  String get consentTaskMetricsExtract => '从测量值生成记录';
+
+  @override
+  String get consentTaskOpen => '已开启';
+
+  @override
+  String get consentTaskClosed => '已关闭';
+
+  @override
+  String get consentExtractionNeedsBoth => '此功能需要同时拥有健康和财务权限；缺少任何一项都会保持关闭。';
+
+  @override
+  String get consentGrantFinance => '允许财务文字';
+
+  @override
+  String get consentGrantRelationships => '允许关系笔记';
+
+  @override
+  String get consentOutcomeSignedOut => '请先登录再使用此权限。';
+
+  @override
+  String get consentOutcomeStorageFailed => '无法保存你的选择；权限未开启。';
+
+  @override
+  String get consentOutcomeServerPending =>
+      '已保存，但未能送达服务器；会在重新打开应用、重新登录或打开此页面时再试。';
+
+  @override
+  String get consentOutcomeWithdrawnUnsaved => '权限已关闭，但记录未能保存；重新打开应用时请再检查一次。';
+
+  @override
+  String get privacyConsentCardTitle => '权限';
+
+  @override
+  String get privacyConsentCardBody =>
+      '查看并更改 LifeOS 可以如何使用 AI、健康数据、崩溃报告和外部访问。每项权限相互独立，在你开启之前保持关闭。';
+
+  @override
+  String get privacyConsentCardButton => '管理权限';
 
   @override
   String get chatEditFixLifestyleUnsupported =>

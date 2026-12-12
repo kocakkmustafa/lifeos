@@ -14514,6 +14514,158 @@ class AppLocalizationsDe extends AppLocalizations {
   String get chatEditKindLifestyle => 'Lebensstil-Eintrag';
 
   @override
+  String get consentTitle => 'Berechtigungen';
+
+  @override
+  String get consentRequiredBadge => 'Für diese Anfrage nötig';
+
+  @override
+  String get consentAiTitle => 'Senden an die KI';
+
+  @override
+  String get consentAiBody =>
+      'Text, den du schreibst, wird über den LifeOS-Server an den KI-Anbieter gesendet, um dir zu antworten oder ihn in Einträge umzuwandeln. Er kann Gesundheitsangaben oder andere sensible Angaben enthalten, die du geschrieben hast, und wird in den USA verarbeitet. Nach dem Senden lässt er sich nicht zurückholen.';
+
+  @override
+  String get consentAiGrant => 'Senden an die KI erlauben';
+
+  @override
+  String get consentAiWithdraw => 'KI-Erlaubnis widerrufen';
+
+  @override
+  String get consentAiReconsent => 'KI-Erlaubnis erneut bestätigen';
+
+  @override
+  String get consentHealthTitle => 'Gesundheitsdaten';
+
+  @override
+  String get consentHealthBody =>
+      'Du erlaubst, dass die Daten deiner Gesundheitsplattform in der App verarbeitet werden.';
+
+  @override
+  String get consentHealthGrant => 'Gesundheitsdaten erlauben';
+
+  @override
+  String get consentHealthWithdraw => 'Gesundheitserlaubnis widerrufen';
+
+  @override
+  String get consentHealthReconsent => 'Gesundheitserlaubnis erneut bestätigen';
+
+  @override
+  String get consentCrashTitle => 'Absturzberichte';
+
+  @override
+  String get consentCrashBody =>
+      'Wenn die App abstürzt, wird ein technischer Bericht ohne persönliche Inhalte gesendet.';
+
+  @override
+  String get consentCrashGrant => 'Absturzberichte erlauben';
+
+  @override
+  String get consentCrashWithdraw => 'Erlaubnis für Absturzberichte widerrufen';
+
+  @override
+  String get consentCrashReconsent =>
+      'Erlaubnis für Absturzberichte erneut bestätigen';
+
+  @override
+  String get consentExternalTitle => 'Externer KI-Zugriff';
+
+  @override
+  String get consentExternalBody =>
+      'Du erlaubst einem externen KI-Tool den Zugriff auf die Zusammenfassungen, die du auswählst.';
+
+  @override
+  String get consentExternalGrant => 'Externen Zugriff erlauben';
+
+  @override
+  String get consentExternalWithdraw =>
+      'Erlaubnis für externen Zugriff widerrufen';
+
+  @override
+  String get consentExternalReconsent =>
+      'Erlaubnis für externen Zugriff erneut bestätigen';
+
+  @override
+  String get consentNotNow => 'Jetzt nicht';
+
+  @override
+  String get consentStatusNotAsked => 'Aus';
+
+  @override
+  String get consentStatusGranted => 'An';
+
+  @override
+  String get consentStatusWithdrawn => 'Widerrufen';
+
+  @override
+  String get consentStatusNeedsReconsent =>
+      'Der Text hat sich geändert, bitte erneut bestätigen';
+
+  @override
+  String get consentStatusOtherAccount => 'Für dieses Konto aus';
+
+  @override
+  String get consentScopeFinance => 'Finanztexte';
+
+  @override
+  String get consentScopeRelationships => 'Beziehungsnotizen';
+
+  @override
+  String get consentAiTasksTitle => 'KI-Funktionen';
+
+  @override
+  String get consentTaskAsk => 'Chat';
+
+  @override
+  String get consentTaskJournalExtract => 'Einträge aus dem Tagebuch';
+
+  @override
+  String get consentTaskMetricsExtract => 'Einträge aus Messwerten';
+
+  @override
+  String get consentTaskOpen => 'An';
+
+  @override
+  String get consentTaskClosed => 'Aus';
+
+  @override
+  String get consentExtractionNeedsBoth =>
+      'Diese Funktion braucht die Gesundheits- und die Finanzerlaubnis zusammen; fehlt eine, bleibt sie aus.';
+
+  @override
+  String get consentGrantFinance => 'Finanztexte erlauben';
+
+  @override
+  String get consentGrantRelationships => 'Beziehungsnotizen erlauben';
+
+  @override
+  String get consentOutcomeSignedOut =>
+      'Melde dich zuerst an, um diese Erlaubnis zu nutzen.';
+
+  @override
+  String get consentOutcomeStorageFailed =>
+      'Die Entscheidung konnte nicht gespeichert werden; die Erlaubnis wurde nicht aktiviert.';
+
+  @override
+  String get consentOutcomeServerPending =>
+      'Gespeichert, aber der Server war nicht erreichbar; es wird erneut versucht, wenn die App neu startet, du dich wieder anmeldest oder dieser Bildschirm geöffnet wird.';
+
+  @override
+  String get consentOutcomeWithdrawnUnsaved =>
+      'Die Erlaubnis wurde ausgeschaltet, aber der Eintrag konnte nicht gespeichert werden; prüfe es nach dem nächsten App-Start erneut.';
+
+  @override
+  String get privacyConsentCardTitle => 'Berechtigungen';
+
+  @override
+  String get privacyConsentCardBody =>
+      'Sieh und ändere, was LifeOS mit KI, Gesundheitsdaten, Absturzberichten und externem Zugriff tun darf. Jede Erlaubnis ist getrennt und bleibt aus, bis du sie einschaltest.';
+
+  @override
+  String get privacyConsentCardButton => 'Berechtigungen verwalten';
+
+  @override
   String get chatEditFixLifestyleUnsupported =>
       'Einen Lebensstil-Eintrag kann ich im Chat nicht ändern. Lösche ihn und füge ihn mit den richtigen Angaben neu hinzu. Ich habe nichts geändert.';
 
