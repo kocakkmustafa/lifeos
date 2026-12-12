@@ -108,6 +108,11 @@ void main() {
   late ProviderContainer container;
   late int gateCalls;
   late bool denyDbKeyRead;
+  // DB anahtar kimliği okuma sayacı: açılış yolunun gerçekten koştuğunun
+  // gözlemi (çapraz koruma ve DB açılışı bu anahtarı okur).
+  late int activeIdReads;
+  // [keyLostColdStart]ın anahtarsız soğuk açılışında ölçülen okuma sayısı.
+  late int coldLaunchIdReads;
   late AppLocalizations l10n;
   var appLive = false;
   late Future<void> Function(WidgetTester) kill; // = killProcess (aşağıda)
@@ -148,6 +153,7 @@ void main() {
     secure = {};
     gateCalls = 0;
     denyDbKeyRead = false;
+    activeIdReads = 0;
     messenger.setMockMethodCallHandler(channel, (call) async {
       final args = Map<Object?, Object?>.from(
         (call.arguments as Map?) ?? const {},
@@ -155,6 +161,7 @@ void main() {
       final key = args['key'] as String?;
       switch (call.method) {
         case 'read':
+          if (key == TransferKeys.activeIdName) activeIdReads++;
           if (denyDbKeyRead && key == TransferKeys.activeIdName) {
             throw PlatformException(code: '-25308', message: 'denied');
           }
@@ -321,8 +328,10 @@ void main() {
         reason: 'önkoşul: Hive anahtarı korunur',
       );
     }
+    activeIdReads = 0;
     await launch(tester);
     await settleUntil(tester, recovery);
+    coldLaunchIdReads = activeIdReads;
     expect(ready, findsNothing);
     if (fullLoss) {
       expect(
@@ -478,10 +487,30 @@ void main() {
     await keyLostColdStart(tester, fullLoss: true);
     final before = _bytes(documents)..addAll(_bytes(support));
     final secureBefore = Map.of(secure);
+    expect(
+      coldLaunchIdReads,
+      greaterThan(0),
+      reason: 'önkoşul: anahtarsız soğuk açılış DB anahtar kimliğini okur',
+    );
+    activeIdReads = 0;
 
     await tester.tap(find.widgetWithText(FilledButton, l10n.sysRecoveryRetry));
     await tester.pump(const Duration(milliseconds: 100));
+    // Kurtarma ekranı zaten görünür: `settleUntil` tek başına yeniden
+    // denemenin koştuğunu kanıtlamaz. Yeniden deneme, soğuk açılışla aynı
+    // anahtar okumalarını yapana dek pompalanır.
+    for (var i = 0; i < 800 && activeIdReads < coldLaunchIdReads; i++) {
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 10)),
+      );
+      await tester.pump(const Duration(milliseconds: 16));
+    }
     await settleUntil(tester, recovery);
+    expect(
+      activeIdReads,
+      coldLaunchIdReads,
+      reason: 'yeniden deneme soğuk açılışın yolunu baştan sona koştu',
+    );
 
     expect(HiveService.isInitialized, isFalse);
     expect(ready, findsNothing);
