@@ -4,12 +4,14 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:lifeos/core/diagnostics/diagnostics_bundle.dart';
+import 'package:lifeos/core/error/app_failure.dart';
+import 'package:lifeos/core/error/app_failure_from.dart';
 import 'package:lifeos/core/storage/hive_service.dart';
 
 class DiagnosticsState {
   final bool isBusy;
   final String? lastPath;
-  final String? error;
+  final AppFailure? error;
 
   const DiagnosticsState({
     required this.isBusy,
@@ -20,7 +22,7 @@ class DiagnosticsState {
   DiagnosticsState copyWith({
     bool? isBusy,
     String? lastPath,
-    String? error,
+    AppFailure? error,
   }) {
     return DiagnosticsState(
       isBusy: isBusy ?? this.isBusy,
@@ -32,8 +34,8 @@ class DiagnosticsState {
 
 final diagnosticsProvider =
     NotifierProvider<DiagnosticsController, DiagnosticsState>(
-  DiagnosticsController.new,
-);
+      DiagnosticsController.new,
+    );
 
 class DiagnosticsController extends Notifier<DiagnosticsState> {
   @override
@@ -57,7 +59,9 @@ class DiagnosticsController extends Notifier<DiagnosticsState> {
         });
         state = state.copyWith(
           isBusy: false,
-          error: 'Export supported on macOS for now.',
+          error: const ValidationFailure(
+            cause: 'Export supported on macOS for now.',
+          ),
         );
         return null;
       }
@@ -88,7 +92,10 @@ class DiagnosticsController extends Notifier<DiagnosticsState> {
         debugPrint('Diagnostics export failed: $error');
         debugPrint(stackTrace.toString());
       }
-      state = state.copyWith(isBusy: false, error: error.toString());
+      state = state.copyWith(
+        isBusy: false,
+        error: appFailureFrom(error, stackTrace),
+      );
       return null;
     }
   }
