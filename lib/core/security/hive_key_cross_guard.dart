@@ -47,14 +47,22 @@ class HiveKeyCrossGuard {
 
   /// LIFE-243: Hive anahtarı kaybı kanıtının TEK bileşik kararı. `HiveService.init`
   /// ve `EncryptedBoxOpener` aynı yardımcıyı kullanır; Hive kutu kanıtı
-  /// [boxDataPresent] (kısa devre: önce o) ya da DB tarafı kanıtı.
+  /// [boxDataPresent] (kısa devre: önce o) ya da DB tarafı kanıtı. Belge
+  /// dizini bulunamazsa true (kapalı kapı, [dbDataPresentWithoutKey] gibi):
+  /// anahtar varken karar etkisizdir; anahtar yokken yeni anahtar üretilmez.
   static Future<bool> hiveKeyLossEvidence({
     required bool boxDataPresent,
-  }) async =>
-      boxDataPresent ||
-      await dbDataPresentWithoutKey(
-        (await getApplicationDocumentsDirectory()).path,
-      );
+  }) async {
+    if (boxDataPresent) return true;
+    final String documentsPath;
+    try {
+      documentsPath = (await getApplicationDocumentsDirectory()).path;
+    } catch (e) {
+      debugPrint('HiveKeyCrossGuard: documents dir failed → fail-closed: $e');
+      return true;
+    }
+    return dbDataPresentWithoutKey(documentsPath);
+  }
 
   /// true ⇒ DB tarafı anahtar kaybı kanıtı var; Hive anahtarı üretilmemeli.
   static Future<bool> dbDataPresentWithoutKey(String documentsPath) async {

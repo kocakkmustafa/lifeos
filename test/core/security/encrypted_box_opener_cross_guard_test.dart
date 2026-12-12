@@ -21,8 +21,10 @@ class _Paths extends PathProviderPlatform {
   final Directory documents;
   final Directory cache;
   final Directory support;
+  bool documentsUnavailable = false;
   @override
-  Future<String?> getApplicationDocumentsPath() async => documents.path;
+  Future<String?> getApplicationDocumentsPath() async =>
+      documentsUnavailable ? null : documents.path;
   @override
   Future<String?> getTemporaryPath() async => cache.path;
   @override
@@ -38,6 +40,7 @@ void main() {
   late Directory documents;
   late Directory support;
   late PathProviderPlatform previous;
+  late _Paths paths;
   late Map<String, String> secure;
 
   setUp(() {
@@ -50,7 +53,8 @@ void main() {
     support = Directory('${root.path}/support')..createSync();
     final cache = Directory('${root.path}/cache')..createSync();
     previous = PathProviderPlatform.instance;
-    PathProviderPlatform.instance = _Paths(documents, cache, support);
+    paths = _Paths(documents, cache, support);
+    PathProviderPlatform.instance = paths;
     secure = {};
     messenger.setMockMethodCallHandler(channel, (call) async {
       final args = Map<Object?, Object?>.from(
@@ -104,5 +108,18 @@ void main() {
     await EncryptedBoxOpener.open<dynamic>('life243_clean');
 
     expect(secure.containsKey('lifeos_hive_encryption_key'), isTrue);
+  });
+
+  test('belge dizini bulunamazsa kanıt kapalı kapıdır: anahtar deposu boşken '
+      'açıcı Hive anahtarı ÜRETMEZ', () async {
+    paths.documentsUnavailable = true;
+
+    expect(
+      await HiveKeyCrossGuard.hiveKeyLossEvidence(boxDataPresent: false),
+      isTrue,
+    );
+    await EncryptedBoxOpener.open<dynamic>('life243_nodocs');
+
+    expect(secure.containsKey('lifeos_hive_encryption_key'), isFalse);
   });
 }
