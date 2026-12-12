@@ -40,6 +40,10 @@ class GuestDataClaim {
   static const String streakUnit = 'streak';
   static const String healthUnit = 'health';
 
+  /// Ana kutudaki tek anahtarlı birim (`journal_entries`); [claim]
+  /// `onlyBaseKey` ile çağrılır, ana kutu `decideWith`e girmez.
+  static const String journalUnit = 'journal';
+
   /// Eski sahiplenme işaretleri: gerçek hesap yazdıysa o, cihazın ilk hesabıdır.
   static const List<String> legacyOwnerKeys = [
     ProfileStreakAdoption.adoptedByKey,
@@ -101,7 +105,8 @@ class GuestDataClaim {
   /// yakalanmış olmalıdır (bekleme sırasında hesap değişse de hedef değişmez).
   /// [decideWith]: hesap düzeyi karar henüz yoksa ona bakılacak BÜTÜN birim
   /// kutuları; null ise karar yokken bu çağrı hiçbir şey yazmadan döner
-  /// (sonraki çağrıda karar verilmiş olur).
+  /// (sonraki çağrıda karar verilmiş olur). [onlyBaseKey]: verilirse yalnız
+  /// `guest::<anahtar>` → `<scope>::<anahtar>` denetlenir ve taşınır.
   static Future<void> claim({
     required String scope,
     required String unit,
@@ -109,6 +114,7 @@ class GuestDataClaim {
     required Map<String, dynamic>? Function() readMeta,
     required Future<void> Function(Map<String, dynamic>) writeMeta,
     List<Box<dynamic>>? decideWith,
+    String? onlyBaseKey,
   }) async {
     final meta = readMeta() ?? <String, dynamic>{};
     if (!mayClaim(meta, scope, [unit])) return;
@@ -142,20 +148,35 @@ class GuestDataClaim {
       await mark({unit: true}); // kaydı olan hesap: misafir misafirde kalır
       return;
     }
+    // [onlyBaseKey] verilmişse birim yalnız o tek anahtardır; kutudaki öteki
+    // misafir anahtarlarına dokunulmaz.
+    final single = onlyBaseKey;
+    final guestKey = single == null ? null : '$guest::$single';
+    final scopeKey = single == null ? null : '$scope::$single';
     if (state[unit] != _moving) {
-      if (!boxes.any((b) => _has(b, guest))) {
+      final hasGuest = guestKey != null
+          ? boxes.any((b) => b.containsKey(guestKey))
+          : boxes.any((b) => _has(b, guest));
+      if (!hasGuest) {
         await mark({unit: true}); // devralınacak bir şey yok
         return;
       }
       await mark({unit: _moving});
     }
     for (final box in boxes) {
-      await ScopeKeyMove.moveAllInto(box, scope: scope, fromScope: guest);
+      if (guestKey != null && scopeKey != null) {
+        await ScopeKeyMove.moveKey(box, guestKey, scopeKey);
+      } else {
+        await ScopeKeyMove.moveAllInto(box, scope: scope, fromScope: guest);
+      }
     }
     // Hedefte karşılığı OLMAYAN misafir anahtarı kaldıysa taşıma yarıda:
     // sonra yeniden. Karşılığı olan (hesap bu arada aynı anahtara kendi
     // kaydını yazdı) misafirde kalır; ezilmez, silinmez, birimi bekletmez.
-    if (boxes.any((b) => _pending(b, scope))) return;
+    final pending = guestKey != null && scopeKey != null
+        ? boxes.any((b) => b.containsKey(guestKey) && !b.containsKey(scopeKey))
+        : boxes.any((b) => _pending(b, scope));
+    if (pending) return;
     await mark({unit: true});
   }
 }

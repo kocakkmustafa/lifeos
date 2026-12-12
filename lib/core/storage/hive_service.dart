@@ -1983,8 +1983,9 @@ class HiveService {
         for (final key in _scopedKeys(Hive.box<Map>(boxName), scope))
           key.toString(): Hive.box<Map>(boxName).get(key),
       },
-    _journalEntriesKey: Hive.box<dynamic>(_mainBoxName)
-        .get(JournalStore.key(scope)),
+    _journalEntriesKey: Hive.box<dynamic>(
+      _mainBoxName,
+    ).get(JournalStore.key(scope)),
   };
 
   /// Puts [snapshot] back byte-for-byte with explicit keys, so it never
@@ -2412,6 +2413,7 @@ class HiveService {
       notify: _notifyDataChanged,
     );
     await JournalStore.adopt(
+      scope: scope,
       ready: _initialized,
       readMeta: readAppMeta,
       writeMeta: writeAppMeta,
@@ -2911,8 +2913,9 @@ class HiveService {
         parts.where((part) => part == 'lifeos_backups').length != 1 ||
         parts[parts.length - 3] != 'lifeos_backups' ||
         !RegExp(r'^export_[A-Za-z0-9_-]+$').hasMatch(parts[parts.length - 2]) ||
-        !RegExp(r'^lifeos_backup_[0-9]{8}_[0-9]{6}\.json$')
-            .hasMatch(parts.last)) {
+        !RegExp(
+          r'^lifeos_backup_[0-9]{8}_[0-9]{6}\.json$',
+        ).hasMatch(parts.last)) {
       return null;
     }
     return p.posix.joinAll(parts.sublist(parts.length - 3));

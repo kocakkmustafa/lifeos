@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:hive_ce/hive.dart';
 
 import 'package:lifeos/core/services/scope_service.dart';
+import 'package:lifeos/core/storage/guest_data_claim.dart';
 import 'package:lifeos/core/storage/scope_key_move.dart';
 
 /// LIFE-249: günlük listesi (ana kutudaki `journal_entries`) HESABA bağlıdır.
@@ -76,19 +77,37 @@ class JournalStore {
   /// korunur, eski anahtar silinmez ([ScopeKeyMove.moveKey]). Kapsam, zincirde
   /// kendi sırası gelince (her `await`ten önce) yakalanır.
   static Future<void> adopt({
+    String? scope,
     required bool ready,
     required Map<String, dynamic>? Function() readMeta,
     required Future<void> Function(Map<String, dynamic>) writeMeta,
     required Box<dynamic> Function() box,
     required void Function() notify,
   }) {
+    // [scope] verilmezse ÇAĞRI ANINDAKİ kapsam yakalanır (LIFE-247).
+    final target = scope ?? ScopeService.currentScope();
     final next = _tail.then((_) async {
       if (!ready) return;
       try {
-        if ((readMeta() ?? const {})[flagKey] == true) return;
-        final scope = ScopeService.currentScope();
-        await ScopeKeyMove.moveKey(box(), baseKey, key(scope));
-        await writeMeta({...?readMeta(), flagKey: true, adoptedByKey: scope});
+        final meta = readMeta() ?? <String, dynamic>{};
+        final scope = target;
+        final legacyDone = meta[flagKey] == true;
+        const units = [GuestDataClaim.journalUnit];
+        if (legacyDone && !GuestDataClaim.mayClaim(meta, scope, units)) return;
+        if (!legacyDone) {
+          await ScopeKeyMove.moveKey(box(), baseKey, key(scope));
+          await writeMeta({...?readMeta(), flagKey: true, adoptedByKey: scope});
+        }
+        // Misafir günlüğü: karar profil adımında verilir; ana kutu karara
+        // girmez (kutuda günlük dışı kapsamlı anahtarlar da var).
+        await GuestDataClaim.claim(
+          scope: scope,
+          unit: GuestDataClaim.journalUnit,
+          boxes: [box()],
+          onlyBaseKey: baseKey,
+          readMeta: readMeta,
+          writeMeta: writeMeta,
+        );
         notify();
       } catch (e) {
         debugPrint('JournalStore: adoption deferred: $e');

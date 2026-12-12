@@ -124,6 +124,83 @@ void main() {
     },
   );
 
+  test('(3c) LIFE-249: misafirin günlüğü o cihazda ilk ELLE giriş yapan '
+      'hesaba geçer; ikinci hesap almaz', () async {
+    await HiveService.adoptLegacyProfileAndStreakForCurrentScope(); // misafir
+    await HiveService.writeJournalEntries([entry('m1', 'misafir-gunluk')]);
+    expect(main0().containsKey(JournalStore.key('guest')), isTrue);
+
+    ScopeService.setCurrentUserId('hesap-a');
+    await HiveService.adoptLegacyProfileAndStreakForCurrentScope();
+    expect(HiveService.readJournalEntriesRaw().single['id'], 'm1');
+    expect(main0().containsKey(JournalStore.key('guest')), isFalse);
+
+    // A çıktı, misafir yeni günlük yazdı, B girdi: B almaz, kayıt silinmez.
+    ScopeService.setCurrentUserId(null);
+    await HiveService.writeJournalEntries([entry('m2', 'misafir-2')]);
+    ScopeService.setCurrentUserId('hesap-b');
+    await HiveService.adoptLegacyProfileAndStreakForCurrentScope();
+    expect(HiveService.readJournalEntriesRaw(), isEmpty);
+    expect(main0().containsKey(JournalStore.key('guest')), isTrue);
+  });
+
+  test('(3d) LIFE-249: hesabın kendi sağlık kaydı varsa misafir günlüğü '
+      'taşınmaz, misafirde kalır, silinmez', () async {
+    ScopeService.setCurrentUserId('hesap-a');
+    await HiveService.writeHealthEntry('2026-02-01', {'tag': 'a-kendi'});
+    ScopeService.setCurrentUserId(null);
+    await HiveService.writeJournalEntries([entry('m1', 'misafir-gunluk')]);
+    ScopeService.setCurrentUserId('hesap-a');
+    await HiveService.adoptLegacyProfileAndStreakForCurrentScope();
+    expect(HiveService.readJournalEntriesRaw(), isEmpty);
+    expect(main0().containsKey(JournalStore.key('hesap-a')), isFalse);
+    expect((main0().get(JournalStore.key('guest')) as List).single['id'], 'm1');
+  });
+
+  test('(3e) LIFE-249: ana kutudaki günlük dışı `guest::` anahtarı '
+      'taşınmaz', () async {
+    await main0().put('guest::baska_anahtar', 'x');
+    await HiveService.adoptLegacyProfileAndStreakForCurrentScope(); // misafir
+    await HiveService.writeJournalEntries([entry('m1', 'misafir-gunluk')]);
+    ScopeService.setCurrentUserId('hesap-a');
+    await HiveService.adoptLegacyProfileAndStreakForCurrentScope();
+    expect(HiveService.readJournalEntriesRaw().single['id'], 'm1');
+    expect(main0().get('guest::baska_anahtar'), 'x');
+    expect(main0().containsKey('hesap-a::baska_anahtar'), isFalse);
+  });
+
+  test('(3f) LIFE-249: taşıma yalnız bir kez; ikinci çağrı ve ikinci hesap '
+      'etkisiz', () async {
+    await HiveService.adoptLegacyProfileAndStreakForCurrentScope(); // misafir
+    await HiveService.writeJournalEntries([entry('m1', 'misafir-gunluk')]);
+    ScopeService.setCurrentUserId('hesap-a');
+    await HiveService.adoptLegacyProfileAndStreakForCurrentScope();
+    // Misafir yeniden yazar; A'ya ikinci çağrı bir şey taşımaz.
+    ScopeService.setCurrentUserId(null);
+    await HiveService.writeJournalEntries([entry('m2', 'misafir-2')]);
+    ScopeService.setCurrentUserId('hesap-a');
+    await HiveService.adoptLegacyProfileAndStreakForCurrentScope();
+    expect(HiveService.readJournalEntriesRaw().single['id'], 'm1');
+    expect(main0().containsKey(JournalStore.key('guest')), isTrue);
+
+    ScopeService.setCurrentUserId('hesap-b');
+    await HiveService.adoptLegacyProfileAndStreakForCurrentScope();
+    expect(HiveService.readJournalEntriesRaw(), isEmpty);
+    expect(main0().containsKey(JournalStore.key('guest')), isTrue);
+  });
+
+  test('(3g) LIFE-249: hedefte farklı günlük varsa hedef ezilmez, misafir '
+      'silinmez', () async {
+    ScopeService.setCurrentUserId('hesap-a');
+    await HiveService.writeJournalEntries([entry('a-kendi', 'kendi')]);
+    ScopeService.setCurrentUserId(null);
+    await HiveService.writeJournalEntries([entry('m1', 'misafir-gunluk')]);
+    ScopeService.setCurrentUserId('hesap-a');
+    await HiveService.adoptLegacyProfileAndStreakForCurrentScope();
+    expect(HiveService.readJournalEntriesRaw().single['id'], 'a-kendi');
+    expect((main0().get(JournalStore.key('guest')) as List).single['id'], 'm1');
+  });
+
   test(
     '(4) yazma sürerken hesap değişse de veri çağıranın hesabına gider',
     () async {
