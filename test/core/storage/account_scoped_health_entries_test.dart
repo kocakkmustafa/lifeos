@@ -17,6 +17,7 @@ import 'package:lifeos/core/storage/health_entry_store.dart';
 import 'package:lifeos/core/storage/hive_service.dart';
 import 'package:lifeos/features/today/data/models/daily_entry.dart';
 import 'package:lifeos/features/today/data/repositories/daily_entry_repository.dart';
+import 'package:lifeos/features/health/providers/health_detail_providers.dart';
 import 'package:lifeos/features/today/domain/providers/health_entry_providers.dart';
 
 String _today() => DateTime.now().toIso8601String().split('T')[0];
@@ -119,14 +120,41 @@ void main() {
         createdAt: day,
       ),
     );
+    final now = DateTime.now();
+    await repo.addEntry(
+      DailyEntry(
+        id: 'a-uyku',
+        date: now,
+        module: 'health',
+        trackerType: TrackerTypes.sleepTstMin,
+        value: 420,
+        unit: 'min',
+        source: 'manual',
+        createdAt: now,
+      ),
+    );
     final sub = container.listen(healthEntriesProvider(day), (_, _) {});
     addTearDown(sub.close);
+    final sleep = container.listen(sleepEntriesProvider, (_, _) {});
+    addTearDown(sleep.close);
     expect(sub.read(), hasLength(1));
+    expect(sleep.read(), hasLength(1));
     // Hesap değişimi: app.dart kapsamı değiştirir ve appRefreshProvider'ı
     // artırır.
     ScopeService.setCurrentUserId('hesap-b');
     container.read(appRefreshProvider.notifier).bump();
     expect(container.read(healthEntriesProvider(day)), isEmpty);
+    expect(container.read(sleepEntriesProvider), isEmpty);
+  });
+
+  test('(2e) silmede korunan işaret anahtarları HealthEntryStore ile aynı', () {
+    expect(
+      HealthEntryStore.metaFlagKeys,
+      {'healthEntriesScopeAdopted', 'healthEntriesAdoptedBy'},
+      reason:
+          'hive_service `_appMetaKeysSurvivingWipe` bu iki dizgiyi açık '
+          'yazar; anahtar değişirse orada da değişmeli',
+    );
   });
 
   test(
