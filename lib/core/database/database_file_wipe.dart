@@ -27,6 +27,9 @@ class DatabaseFileWipe {
     // lifeos-03 encrypted pre-v22 rollback point (FinanceRollbackPoint).
     'lifeos_encrypted.pre-v22.sqlite',
     'lifeos_encrypted.pre-v22.sqlite.tmp',
+    // YENI-11 generic pre-upgrade backup (EncryptedMigrationGuard).
+    'lifeos_encrypted.pre-upgrade.sqlite',
+    'lifeos_encrypted.pre-upgrade.sqlite.tmp',
     // Interrupted plaintext->encrypted migration scratch (MigrationOrchestrator).
     'lifeos_migration_temp.sqlite',
     'lifeos_migration_temp.sqlite-wal',

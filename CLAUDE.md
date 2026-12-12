@@ -19,6 +19,6 @@ Offline-first kişisel yaşam işletim sistemi. Vizyon/karar bağlamı: `../VENT
 **State:** Riverpod.
 
 ## Proje kuralları
-- Ana geliştirme dalı **develop** (main değil). Commit/push öncesi kurucuya sor.
+- Ana dal **main**; iş dalı `<tür>/<BİLET>-<ad>` açılır, PR main'e gider. Kendi dalına commit/push serbesttir; birleştirme, dağıtım ve mağaza işi yalnız yetkili akıştadır.
 - v2 program geçmişi `../workspace/PROGRESS.md` + `DEFTER.md`; güncel kabul/aday ayrımı ortak PROJECTS üzerinden bulunur.
 - Tarihsel iCloud build sorunu için `~/lifeos_buildout` symlink çözümü kayıtlıdır (Vault `30 Deneyimler`); mevcut yolu incelemeden symlink oluşturma/taşıma yapılmaz.
