@@ -16,6 +16,9 @@ import 'package:lifeos/core/services/scope_service.dart';
 import 'package:lifeos/features/today/domain/models/daily_models.dart';
 import 'package:lifeos/core/storage/backup_models.dart';
 import 'package:lifeos/core/storage/backup_lifecycle.dart';
+import 'package:lifeos/core/storage/health_entry_store.dart';
+import 'package:lifeos/core/storage/profile_streak_adoption.dart';
+import 'package:lifeos/core/storage/scope_key_move.dart';
 
 final class HiveWipeIncomplete implements Exception {
   const HiveWipeIncomplete(this.failedSteps);
@@ -196,6 +199,8 @@ class HiveService {
 
   static Future<void> init() async {
     if (_initialized) return;
+    ProfileStreakAdoption.resetQueue();
+    HealthEntryStore.resetQueue();
     try {
       WidgetsFlutterBinding.ensureInitialized();
       final dir = await getApplicationSupportDirectory();
@@ -353,6 +358,8 @@ class HiveService {
       await Hive.close();
       _initialized = false;
     }
+    ProfileStreakAdoption.resetQueue();
+    HealthEntryStore.resetQueue();
     Hive.init(path);
     _hiveDirPath = path;
     _cipher = cipher;
@@ -1481,14 +1488,26 @@ class HiveService {
   /// Drift'teki `userProfiles` tablosu KULLANILMADI: onu besleyen tek yol
   /// ulaşılamaz eski modül-onboarding'i ve okuyucusu yok (L-022) — canlı
   /// ayarlar zaten app_meta'da yaşıyor (reduceMotion, hydrationGoalMl…).
+  ///
+  /// LIFE-245: profil HESABA bağlıdır, `scopes.<kapsam>.userProfile` altında
+  /// durur; başka hesap okuyamaz. Kapsamsız eski kopya (üst düzey
+  /// `userProfile`) okunmaz, ilk giren hesaba
+  /// [adoptLegacyProfileAndStreakForCurrentScope] taşır.
   static Map<String, dynamic>? readUserProfile() {
-    final raw = readAppMeta()?['userProfile'];
-    return raw == null ? null : Map<String, dynamic>.from(raw as Map);
+    final raw = readScopedMeta()[ProfileStreakAdoption.profileKey];
+    return raw is Map ? Map<String, dynamic>.from(raw) : null;
   }
 
   static Future<void> writeUserProfile(Map<String, dynamic> profile) async {
+    // Kapsam her yazmada await'ten ÖNCE yakalanır (yazma sırasında hesap
+    // değişirse kayıt yeni hesaba düşmesin).
+    final scope = _scope();
     final meta = readAppMeta() ?? {};
-    await writeAppMeta({...meta, 'userProfile': profile});
+    final scopes = Map<String, dynamic>.from((meta['scopes'] as Map?) ?? {});
+    final slice = Map<String, dynamic>.from((scopes[scope] as Map?) ?? {});
+    slice[ProfileStreakAdoption.profileKey] = profile;
+    scopes[scope] = slice;
+    await writeAppMeta({...meta, 'scopes': scopes});
   }
 
   /// Günlük su hedefi (ml). Varsayılan **2500** — onboarding ekran 5'teki
@@ -2375,7 +2394,38 @@ class HiveService {
     // destroyed the guest scope's and every other user's identity along with
     // this one. R2 finding F7, 2026-08-19.
     _userIdentityBoxName,
+    _healthDailyEntriesBoxName, // LIFE-246: '<scope>::<dateKey|id>'
   };
+
+  /// LIFE-245: hesaba bağlı (`<scope>::...`) ama [_scopedBoxNames]'e
+  /// KATILMAYAN seri kutuları: hesap silme yalnız kendi anahtarlarını siler,
+  /// [clearAllUserData] eskisi gibi kutuyu TOPLUCA siler.
+  static const Set<String> accountScopedPersonalBoxNames = {
+    _streakDayStatusesBoxName,
+    _streakUserStatusBoxName,
+  };
+
+  /// Kapsamsız profil/seri/sağlık günlüğü → etkin hesap; kurallar
+  /// [ProfileStreakAdoption] ve [HealthEntryStore]'da.
+  static Future<void> adoptLegacyProfileAndStreakForCurrentScope() async {
+    await ProfileStreakAdoption.run(
+      ready: _initialized,
+      readMeta: readAppMeta,
+      writeMeta: writeAppMeta,
+      streakBoxes: () => [
+        Hive.box<Map>(_streakDayStatusesBoxName),
+        Hive.box<Map>(_streakUserStatusBoxName),
+      ],
+      notify: _notifyDataChanged,
+    );
+    await HealthEntryStore.adopt(
+      ready: _initialized,
+      readMeta: readAppMeta,
+      writeMeta: writeAppMeta,
+      box: () => Hive.box<Map>(_healthDailyEntriesBoxName),
+      notify: _notifyDataChanged,
+    );
+  }
 
   /// lifeos-02 account-only purge: deletes ONLY [scope]'s keys from the
   /// per-scope boxes and its app-meta scope slice, then compacts every box it
@@ -2400,6 +2450,16 @@ class HiveService {
           throw const HiveWipeIncomplete(1);
         }
         if (keys.isNotEmpty) await _compactSafely(box, progress);
+      });
+    }
+    // LIFE-245: seri kutuları hesaba bağlı; yalnız bu hesabın anahtarları
+    // (kapsamsız/başka hesap kalır). Profil `scopes.<kapsam>` diliminde
+    // yaşar ve aşağıda dilimle birlikte silinir.
+    for (final name in accountScopedPersonalBoxNames) {
+      await progress.attempt(() async {
+        if (!Hive.isBoxOpen(name) && !await Hive.boxExists(name)) return;
+        final b = await _openMapBox(name, compactionStrategy: (_, _) => false);
+        deleted += await ScopeKeyMove.deleteScope(b, scope);
       });
     }
     await progress.attempt(() async {
@@ -2564,6 +2624,10 @@ class HiveService {
     // account signs in next adopts them.
     'entitlementScopeAdopted',
     'entitlementAdoptedBy',
+    // LIFE-245: profil/seri sahiplenme işareti, aynı gerekçeyle kuruluma ait.
+    'profileStreakScopeAdopted',
+    'profileStreakAdoptedBy',
+    ...HealthEntryStore.metaFlagKeys, // LIFE-246: sağlık günlüğü işareti
   };
 
   /// Clears this scope's app_meta slice AND every unscoped key that is not in
@@ -2947,14 +3011,8 @@ class HiveService {
   static List<Map<String, dynamic>> readRecentHealthEntries(int days) {
     try {
       final box = Hive.box<Map>(_healthDailyEntriesBoxName);
-      final cutoff = DateTime.now().subtract(Duration(days: days));
-      final cutoffStr = cutoff.toIso8601String().split('T')[0];
-      return box.values
-          .map((v) => Map<String, dynamic>.from(v))
-          .where(
-            (e) => (e['dateKey'] as String? ?? '').compareTo(cutoffStr) >= 0,
-          )
-          .toList();
+      // LIFE-246: yalnız geçerli hesabın `<scope>::` kayıtları.
+      return HealthEntryStore.recent(box, _scope(), days);
     } catch (_) {
       return [];
     }
@@ -3002,8 +3060,7 @@ class HiveService {
   static Map<String, dynamic>? readHealthEntry(String dateKey) {
     try {
       final box = Hive.box<Map>(_healthDailyEntriesBoxName);
-      final value = box.get(dateKey);
-      return value == null ? null : Map<String, dynamic>.from(value);
+      return HealthEntryStore.get(box, _scope(), dateKey);
     } catch (_) {
       return null;
     }
@@ -3015,7 +3072,7 @@ class HiveService {
   ) async {
     try {
       final box = Hive.box<Map>(_healthDailyEntriesBoxName);
-      await box.put(dateKey, data);
+      await box.put(_scopedKey(_scope(), dateKey), data);
       _notifyDataChanged();
     } catch (_) {}
   }
@@ -3028,10 +3085,12 @@ class HiveService {
     try {
       final box = Hive.box<Map>(_streakDayStatusesBoxName);
       final result = <String, dynamic>{};
-      for (final key in box.keys) {
+      // LIFE-245: yalnız geçerli hesabın `<scope>::<dateKey>` kayıtları.
+      for (final key in _scopedKeys(box, _scope())) {
         final value = box.get(key);
         if (value != null) {
-          result[key.toString()] = value['status'] as String? ?? 'active';
+          result[_stripScope(key.toString())] =
+              value['status'] as String? ?? 'active';
         }
       }
       return result;
@@ -3047,7 +3106,9 @@ class HiveService {
   ) async {
     try {
       final box = Hive.box<Map>(_streakDayStatusesBoxName);
-      await box.put(dateKey, {'status': status.toString().split('.').last});
+      await box.put(_scopedKey(_scope(), dateKey), {
+        'status': status.toString().split('.').last,
+      });
       _notifyDataChanged();
     } catch (_) {}
   }
@@ -3056,7 +3117,7 @@ class HiveService {
   static Future<void> removeStreakDayStatus(String dateKey) async {
     try {
       final box = Hive.box<Map>(_streakDayStatusesBoxName);
-      await box.delete(dateKey);
+      await box.delete(_scopedKey(_scope(), dateKey));
       _notifyDataChanged();
     } catch (_) {}
   }
@@ -3065,7 +3126,7 @@ class HiveService {
   static dynamic readCurrentUserStatus() {
     try {
       final box = Hive.box<Map>(_streakUserStatusBoxName);
-      final value = box.get('current');
+      final value = box.get(_scopedKey(_scope(), 'current'));
       if (value == null) return null;
       final statusStr = value['status'] as String? ?? 'active';
       return statusStr;
@@ -3078,7 +3139,9 @@ class HiveService {
   static Future<void> writeCurrentUserStatus(dynamic status) async {
     try {
       final box = Hive.box<Map>(_streakUserStatusBoxName);
-      await box.put('current', {'status': status.toString().split('.').last});
+      await box.put(_scopedKey(_scope(), 'current'), {
+        'status': status.toString().split('.').last,
+      });
       _notifyDataChanged();
     } catch (_) {}
   }

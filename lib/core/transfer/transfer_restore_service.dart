@@ -144,6 +144,13 @@ class HiveBoxTransferValidator implements TransferHiveValidator {
     // korunur (hive_service.dart `_appMetaKeysSurvivingWipe`).
     'entitlementScopeAdopted',
     'entitlementAdoptedBy',
+    // LIFE-245/246: profil/seri ve sağlık günlüğü sahiplenme işaretleri;
+    // açılışta, devralınacak bir şey yokken bile yazılır. KURULUMU anlatır,
+    // kişiyi değil (aynı gerekçe, `_appMetaKeysSurvivingWipe`).
+    'profileStreakScopeAdopted',
+    'profileStreakAdoptedBy',
+    'healthEntriesScopeAdopted',
+    'healthEntriesAdoptedBy',
     'medicalDisclaimerAccepted',
     'uiLocaleTag',
     'appearanceTheme',
@@ -213,6 +220,7 @@ class HiveBoxTransferValidator implements TransferHiveValidator {
     'lastBackupAtEpochMs',
     'trackerErasurePending',
     'uncategorizedCategoryId',
+    'userProfile', // LIFE-245: hesabın profili (boy, kilo, kan grubu...)
   };
 
   static const String secureSettingsBox = 'secure_settings';
