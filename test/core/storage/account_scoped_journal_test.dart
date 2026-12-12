@@ -199,6 +199,19 @@ void main() {
       await HiveService.adoptLegacyProfileAndStreakForCurrentScope();
       expect(HiveService.readJournalEntriesRaw().single['id'], 'eski');
       expect(main0().containsKey(JournalStore.key('guest')), isFalse);
+
+      // Taşıma bir kez: A için yeniden çalışmak bir şey değiştirmez.
+      await HiveService.adoptLegacyProfileAndStreakForCurrentScope();
+      expect(HiveService.readJournalEntriesRaw().single['id'], 'eski');
+
+      // İkinci hesap (B) eski günlüğü alamaz; A'nınki yerinde kalır.
+      ScopeService.setCurrentUserId('hesap-b');
+      await HiveService.adoptLegacyProfileAndStreakForCurrentScope();
+      expect(HiveService.readJournalEntriesRaw(), isEmpty);
+      expect(
+        (main0().get(JournalStore.key('hesap-a')) as List).single['id'],
+        'eski',
+      );
     },
   );
 
