@@ -84,6 +84,7 @@ class FullExportService {
     'user_profile',
     'resync_backups',
     'today_focus',
+    'app_meta_personal',
     'weekly_insights',
     'daily_log_entries',
     'daily_summaries',
@@ -199,7 +200,8 @@ class FullExportService {
     'l3_capture_events' ||
     'user_profile' ||
     'resync_backups' ||
-    'today_focus' => 'dynamic',
+    'today_focus' ||
+    'app_meta_personal' => 'dynamic',
     _ => 'Map',
   };
 
@@ -215,7 +217,8 @@ class FullExportService {
     'l3_capture_events' ||
     'user_profile' ||
     'resync_backups' ||
-    'today_focus' => _encrypted<dynamic>(name),
+    'today_focus' ||
+    'app_meta_personal' => _encrypted<dynamic>(name),
     _ => _encrypted<Map>(name),
   };
 

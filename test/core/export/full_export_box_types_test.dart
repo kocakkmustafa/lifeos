@@ -91,6 +91,8 @@ void main() {
       'resync_backups': 'dynamic',
       // TodayFocusBox `EncryptedBoxOpener.open<dynamic>` ile açar.
       'today_focus': 'dynamic',
+      // PersonalMetaBox `EncryptedBoxOpener.open<dynamic>` ile açar.
+      'app_meta_personal': 'dynamic',
       // Örnek Map adları (HiveService._openMapBox / repo `open<Map>`).
       'life_habits': 'Map',
       'education_plans': 'Map',

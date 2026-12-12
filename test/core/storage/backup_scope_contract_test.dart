@@ -155,6 +155,10 @@ const Map<String, BoxClass> _boxes = {
   // YENİ-10e: "Bugün odak alanları" tercihi (kullanıcının seçtiği alan
   // kimlikleri, hesap kapsamlı), `TodayFocusBox` şifreli kutusu.
   'today_focus': BoxClass.user,
+  // YENİ-10f: eski `app_meta.meta` üst düzey KİŞİSEL anahtarları
+  // (hatırlatıcılar, PERMA/SWLS/OKR/alışkanlık kayıtları), `PersonalMetaBox`
+  // şifreli kutusu; anahtarlar hesap kapsamlı değil (eskiden de değildi).
+  'app_meta_personal': BoxClass.user,
   'weekly_insights': BoxClass.user,
   'daily_log_entries': BoxClass.user,
   'daily_summaries': BoxClass.user,
