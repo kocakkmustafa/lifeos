@@ -177,7 +177,10 @@ class HiveBoxTransferValidator implements TransferHiveValidator {
   /// ya da kullanım geçmişini taşır (profil, hedefler, hatırlatıcılar, PERMA/
   /// SWLS/OKR/alışkanlık kayıtları, sağlık eşitleme zamanı, inceleme istemi
   /// sayacı, sağlayıcı/yerel yapay zekâ rızası) ya da yalnız geliştirici/E2E
-  /// kancasıdır (`debugPremiumOverride`, `e2eAuthUser`); belirsizde "kişiyi
+  /// kancasıdır (`debugPremiumOverride`, `e2eAuthUser`: yalnız `kE2E`
+  /// derlemesinde yazılır, üretimde yazılamaz; sağlayıcı kimlik bilgisi
+  /// defteri YENİ-10g'den beri şifreli `app_meta_personal` kutusunda, eski
+  /// 1.6.x verisi için burada kalır); belirsizde "kişiyi
   /// anlatır" seçilir çünkü yanlış yön veriyi ezmek olur.
   static const Set<String> appMetaUserKeys = {
     'userProfile',

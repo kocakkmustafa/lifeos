@@ -1583,47 +1583,6 @@ class HiveService {
     await _metaBox.put('meta', data);
   }
 
-  static bool readProviderCredentialDenied(String provider) {
-    try {
-      final denied = readAppMeta()?['providerCredentialDenied'];
-      return denied is Map && denied[provider] == true;
-    } catch (_) {
-      return true;
-    }
-  }
-
-  static Future<void> writeProviderCredentialDenied(
-    String provider,
-    bool denied,
-  ) async {
-    final meta = readAppMeta() ?? <String, dynamic>{};
-    final current = Map<String, dynamic>.from(
-      (meta['providerCredentialDenied'] as Map?) ?? const {},
-    );
-    current[provider] = denied;
-    await writeAppMeta({...meta, 'providerCredentialDenied': current});
-  }
-
-  static String? readProviderAccountBinding() {
-    try {
-      final value = readAppMeta()?['providerCredentialAccountBinding'];
-      return value is String && value.isNotEmpty ? value : null;
-    } catch (_) {
-      return null;
-    }
-  }
-
-  static Future<void> writeProviderAccountBinding(String? binding) async {
-    final meta = readAppMeta() ?? <String, dynamic>{};
-    final next = Map<String, dynamic>.from(meta);
-    if (binding == null) {
-      next.remove('providerCredentialAccountBinding');
-    } else {
-      next['providerCredentialAccountBinding'] = binding;
-    }
-    await writeAppMeta(next);
-  }
-
   static int readSchemaVersion() {
     final meta = readAppMeta();
     final raw = meta?['schemaVersion'] ?? meta?['migrationVersion'];
