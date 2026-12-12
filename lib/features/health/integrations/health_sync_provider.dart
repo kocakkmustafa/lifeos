@@ -90,6 +90,11 @@ class HealthSyncNotifier extends StateNotifier<HealthSyncState> {
   /// [HealthSyncState.error] değeri: izin kapalı. Ekran bunu rıza ekranına
   /// yönlendirir; İngilizce hata metni olarak gösterilmez.
   static const String consentRequiredError = 'consent_required';
+
+  /// LIFE-177e: stable codes instead of English sentences (never shown raw).
+  static const String platformUnavailableError = 'platform_unavailable';
+  static const String permissionsDeniedError = 'permissions_denied';
+  static const String notConnectedError = 'not_connected';
   final _lifetime = PrivateDataLifetime();
   bool get _current => mounted && _lifetime.isCurrent;
 
@@ -162,7 +167,7 @@ class HealthSyncNotifier extends StateNotifier<HealthSyncState> {
       final available = await _healthService.isAvailable();
       if (!_current) return false;
       if (!available) {
-        state = state.copyWith(error: 'Health platform unavailable');
+        state = state.copyWith(error: platformUnavailableError);
         return false;
       }
 
@@ -181,7 +186,7 @@ class HealthSyncNotifier extends StateNotifier<HealthSyncState> {
           .length;
 
       if (connectedTypes == 0) {
-        state = state.copyWith(error: 'Permissions denied');
+        state = state.copyWith(error: permissionsDeniedError);
         return false;
       }
 
@@ -229,7 +234,7 @@ class HealthSyncNotifier extends StateNotifier<HealthSyncState> {
       return;
     }
     if (!state.connected) {
-      state = state.copyWith(error: 'Not connected to the health platform');
+      state = state.copyWith(error: notConnectedError);
       return;
     }
 
@@ -252,8 +257,8 @@ class HealthSyncNotifier extends StateNotifier<HealthSyncState> {
           connected: false,
           syncInProgress: false,
           error: permissions.values.contains(HealthPermissionStatus.denied)
-              ? 'Permissions denied'
-              : 'Health platform unavailable',
+              ? permissionsDeniedError
+              : platformUnavailableError,
         );
         return;
       }

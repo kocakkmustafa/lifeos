@@ -3001,7 +3001,6 @@ class HiveService {
   }
 
   // ── Module-specific entry accessors (for cross-domain analytics) ──
-
   static List<Map<String, dynamic>> readRecentHealthEntries(int days) {
     try {
       return HealthEntryStore.recent(_healthBox, _scope(), days);
@@ -3059,10 +3058,11 @@ class HiveService {
 
   static Future<void> writeHealthEntry(
     String dateKey,
-    Map<String, dynamic> data,
-  ) async {
+    Map<String, dynamic> data, {
+    String? scope,
+  }) async {
     try {
-      await _healthBox.put(_scopedKey(_scope(), dateKey), data);
+      await _healthBox.put(_scopedKey(scope ?? _scope(), dateKey), data);
       _notifyDataChanged();
     } catch (_) {}
   }
