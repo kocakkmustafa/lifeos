@@ -477,6 +477,56 @@ void main() {
     expect(File('${backup.path}.tmp').existsSync(), isFalse);
     expect(main.existsSync(), isTrue);
   });
+
+  // Production executor (db_factory): OpenFailureTolerantLazyDatabase extends
+  // GuardedLazyDatabase, so both the guard and the LIFE-229A close rule hold.
+  test('(13) production executor: failing real upgrade restores the exact '
+      'bytes and leaves no backup', () async {
+    final before = main.readAsBytesSync();
+    EncryptedMigrationGuard.pending = EncryptedMigrationGuard.prepare(
+      mainDb: main,
+      key: _key,
+      targetVersion: appSchemaVersion,
+    );
+    AppDatabase.debugOwnerMigrationFault = 'profiles';
+    final db = AppDatabase.forTesting(
+      OpenFailureTolerantLazyDatabase(
+        () async => NativeDatabase(main, setup: _cipher),
+      ),
+    );
+    await expectLater(db.customSelect('SELECT 1').get(), throwsA(anything));
+    expect(main.readAsBytesSync(), before);
+    expect(backup.existsSync(), isFalse);
+    expect(EncryptedMigrationGuard.pending, isNull);
+  });
+
+  test(
+    '(14) production executor: opener fails before any executor exists; '
+    'the error surfaces, close is quiet, the untouched file is kept',
+    () async {
+      final before = main.readAsBytesSync();
+      EncryptedMigrationGuard.pending = EncryptedMigrationGuard.prepare(
+        mainDb: main,
+        key: _key,
+        targetVersion: appSchemaVersion,
+      );
+      expect(backup.existsSync(), isTrue);
+      final db = AppDatabase.forTesting(
+        OpenFailureTolerantLazyDatabase(
+          () async => throw StateError('opener failed'),
+        ),
+      );
+      await expectLater(
+        db.customSelect('SELECT 1').get(),
+        throwsA(isA<StateError>()),
+      );
+      expect(EncryptedMigrationGuard.pending, isNull);
+      expect(main.readAsBytesSync(), before);
+      expect(backup.existsSync(), isFalse, reason: 'rolled back at once');
+      expect(File('${main.path}.restore.tmp').existsSync(), isFalse);
+      await expectLater(db.close(), completes);
+    },
+  );
 }
 
 class _CloseFails extends GuardedLazyDatabase {
