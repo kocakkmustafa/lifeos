@@ -1,0 +1,161 @@
+import 'package:hive_ce/hive.dart';
+
+import 'package:lifeos/core/services/scope_service.dart';
+import 'package:lifeos/core/storage/health_entry_store.dart';
+import 'package:lifeos/core/storage/profile_streak_adoption.dart';
+import 'package:lifeos/core/storage/scope_key_move.dart';
+
+/// LIFE-247: misafirken (`guest::`) oluşan kayıtlar, o cihazda İLK giriş
+/// yapan hesaba bir kez taşınır.
+///
+/// Kurallar:
+///  * Cihazın ilk hesabı [ownerOf]: kayıtlı sahip; yoksa eski (kapsamsız)
+///    kayıtları sahiplenen gerçek hesap (LIFE-245/246 işaretleri). İkisi de
+///    yoksa giriş yapan ilk hesap sahip olur; sahiplik taşımadan ÖNCE yazılır
+///    ki yarıda kalan taşımayı başka bir hesap devralamasın.
+///  * Karar HESAP düzeyinde bir kez verilir (Master koşulu): hesabın kendi
+///    profil, seri ya da sağlık kaydından HERHANGİ biri varsa hiçbir birim
+///    taşınmaz (kaydı olan hesaba misafir verisi karıştırılmaz), misafir
+///    kayıtları misafirde kalır (silme yok). Karar profil adımında, bütün
+///    birim kutularına bakılarak verilir ([claim] `decideWith`); öteki
+///    birimler karar yazılmadan taşımaz.
+///  * Taşıma [ScopeKeyMove] ile kayıpsızdır. Birim "sürüyor" diye işaretlenir;
+///    misafir anahtarı kalmadıkça "bitti" yazılmaz, sonraki çağrı aynı hesapla
+///    kaldığı yerden sürer.
+///  * İkinci ve sonraki hesaplar misafir verisi almaz.
+class GuestDataClaim {
+  GuestDataClaim._();
+
+  /// `app_meta` üst düzey anahtarı: `{owner: <kapsam>, decision: 'move'|'keep',
+  /// <birim>: 'moving'|true}`. Kurulumu anlatır (hangi hesap cihazın ilk
+  /// hesabı); silmede korunur.
+  static const String metaKey = 'guestDataClaim';
+  static const String ownerField = 'owner';
+  static const String decisionField = 'decision';
+  static const String move = 'move';
+  static const String keep = 'keep';
+  static const String _moving = 'moving';
+
+  static const String profileUnit = 'profile';
+  static const String streakUnit = 'streak';
+  static const String healthUnit = 'health';
+
+  /// Eski sahiplenme işaretleri: gerçek hesap yazdıysa o, cihazın ilk hesabıdır.
+  static const List<String> legacyOwnerKeys = [
+    ProfileStreakAdoption.adoptedByKey,
+    HealthEntryStore.adoptedByKey,
+  ];
+
+  /// Kuruluma ait, silmede korunan bütün sahiplenme işaretleri
+  /// (`HiveService._appMetaKeysSurvivingWipe`).
+  static const Set<String> installMetaKeys = {
+    ...ProfileStreakAdoption.metaFlagKeys,
+    ...HealthEntryStore.metaFlagKeys,
+    metaKey,
+  };
+
+  static Map<String, dynamic> _state(Map<String, dynamic> meta) {
+    final raw = meta[metaKey];
+    return raw is Map ? Map<String, dynamic>.from(raw) : <String, dynamic>{};
+  }
+
+  /// Cihazın ilk hesabı; henüz yoksa null.
+  static String? ownerOf(Map<String, dynamic> meta) {
+    final stored = _state(meta)[ownerField];
+    if (stored is String) return stored;
+    for (final k in legacyOwnerKeys) {
+      final v = meta[k];
+      if (v is String && v != ScopeService.guestScope) return v;
+    }
+    return null;
+  }
+
+  /// [scope] bu birimlerden en az birini sahiplenebilir mi (G/Ç yok).
+  static bool mayClaim(
+    Map<String, dynamic> meta,
+    String scope,
+    List<String> units,
+  ) {
+    if (scope == ScopeService.guestScope) return false;
+    final owner = ownerOf(meta);
+    if (owner != null && owner != scope) return false;
+    final state = _state(meta);
+    return units.any((u) => state[u] != true);
+  }
+
+  static bool _has(Box<dynamic> box, String scope) =>
+      box.keys.any((k) => k.toString().startsWith('$scope::'));
+
+  static bool _pending(Box<dynamic> box, String scope) {
+    final prefix = '${ScopeService.guestScope}::';
+    return box.keys
+        .map((k) => k.toString())
+        .any(
+          (k) =>
+              k.startsWith(prefix) &&
+              !box.containsKey('$scope::${k.substring(prefix.length)}'),
+        );
+  }
+
+  /// Birimi [scope] için sahiplenir. [scope] çağıran tarafından BİR KEZ
+  /// yakalanmış olmalıdır (bekleme sırasında hesap değişse de hedef değişmez).
+  /// [decideWith]: hesap düzeyi karar henüz yoksa ona bakılacak BÜTÜN birim
+  /// kutuları; null ise karar yokken bu çağrı hiçbir şey yazmadan döner
+  /// (sonraki çağrıda karar verilmiş olur).
+  static Future<void> claim({
+    required String scope,
+    required String unit,
+    required List<Box<dynamic>> boxes,
+    required Map<String, dynamic>? Function() readMeta,
+    required Future<void> Function(Map<String, dynamic>) writeMeta,
+    List<Box<dynamic>>? decideWith,
+  }) async {
+    final meta = readMeta() ?? <String, dynamic>{};
+    if (!mayClaim(meta, scope, [unit])) return;
+    final state = _state(meta);
+    final guest = ScopeService.guestScope;
+
+    // Oku → yaz arasında bekleme yok: Hive bellek kaydını yazımın ilk
+    // beklemesinden önce günceller, eşzamanlı çağrılar birbirini ezmez.
+    Future<void> mark(Map<String, Object> fields) async {
+      final fresh = readMeta() ?? <String, dynamic>{};
+      final s = _state(fresh);
+      await writeMeta({
+        ...fresh,
+        metaKey: {...s, ownerField: scope, ...fields},
+      });
+    }
+
+    var decision = state[decisionField];
+    if (decision == null) {
+      if (decideWith == null) {
+        // Karar henüz yok (ör. profil kutusu açılamadı): yalnız sahiplik
+        // yazılır ki sonra giren başka hesap ilk hesap sayılmasın.
+        if (state[ownerField] == null) await mark(const {});
+        return;
+      }
+      // Sahiplik ve karar taşımadan ÖNCE, birlikte kalıcı.
+      decision = decideWith.any((b) => _has(b, scope)) ? keep : move;
+      await mark({decisionField: decision});
+    }
+    if (decision != move) {
+      await mark({unit: true}); // kaydı olan hesap: misafir misafirde kalır
+      return;
+    }
+    if (state[unit] != _moving) {
+      if (!boxes.any((b) => _has(b, guest))) {
+        await mark({unit: true}); // devralınacak bir şey yok
+        return;
+      }
+      await mark({unit: _moving});
+    }
+    for (final box in boxes) {
+      await ScopeKeyMove.moveAllInto(box, scope: scope, fromScope: guest);
+    }
+    // Hedefte karşılığı OLMAYAN misafir anahtarı kaldıysa taşıma yarıda:
+    // sonra yeniden. Karşılığı olan (hesap bu arada aynı anahtara kendi
+    // kaydını yazdı) misafirde kalır; ezilmez, silinmez, birimi bekletmez.
+    if (boxes.any((b) => _pending(b, scope))) return;
+    await mark({unit: true});
+  }
+}

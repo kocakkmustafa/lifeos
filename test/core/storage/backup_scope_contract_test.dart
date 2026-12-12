@@ -366,6 +366,14 @@ const Map<String, ({int count, String reason})> _dynamicBoxExceptions = {
         '`_migrateUnencryptedBoxes` openTyped (3 çağrı; adlar '
         '_sensitiveBoxNames sabitleri): tümü _boxes\'ta',
   ),
+  'lib/core/storage/profile_streak_adoption.dart::HealthEntryStore.boxName': (
+    count: 1,
+    reason:
+        'LIFE-247 misafir verisi sahiplenme: sağlık kutusunu yalnız OKUR '
+        '(hesabın kendi kaydı var mı kararı); ad `HealthEntryStore.boxName` '
+        'derleme zamanı sabiti = health_daily_entries, _boxes\'ta kullanıcı '
+        'sınıfı, yedeğe girer (taşıma paketi); yeni kutu yaratmaz',
+  ),
   'lib/core/storage/legacy_plain_migration.dart::name': (
     count: 3,
     reason:

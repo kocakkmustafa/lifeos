@@ -22,6 +22,7 @@ import 'package:lifeos/core/storage/personal_boxes.dart';
 import 'package:lifeos/core/storage/resync_backup_store.dart';
 import 'package:lifeos/core/storage/sync_meta_sanitizer.dart';
 import 'package:lifeos/core/storage/today_focus_box.dart';
+import 'package:lifeos/core/storage/guest_data_claim.dart';
 import 'package:lifeos/core/storage/health_entry_store.dart';
 import 'package:lifeos/core/storage/profile_streak_adoption.dart';
 import 'package:lifeos/core/storage/scope_key_move.dart';
@@ -2362,10 +2363,11 @@ class HiveService {
     ...accountScopedPersonalBoxNames,
   };
 
-  /// Kapsamsız profil/seri → etkin hesap; kurallar [ProfileStreakAdoption]'da.
-  /// LIFE-246: sağlık günlüğü eski kayıtları da aynı çağrıda, ayrı işaretle.
+  /// Eski/misafir profil, seri, sağlık → çağrı anındaki hesap (LIFE-245/6/7).
   static Future<void> adoptLegacyProfileAndStreakForCurrentScope() async {
+    final scope = _scope();
     await ProfileStreakAdoption.run(
+      scope: scope,
       ready: _initialized,
       readMeta: readAppMeta,
       writeMeta: writeAppMeta,
@@ -2376,6 +2378,7 @@ class HiveService {
       notify: _notifyDataChanged,
     );
     await HealthEntryStore.adopt(
+      scope: scope,
       ready: _initialized,
       readMeta: readAppMeta,
       writeMeta: writeAppMeta,
@@ -2618,11 +2621,8 @@ class HiveService {
     // account signs in next adopts them.
     'entitlementScopeAdopted',
     'entitlementAdoptedBy',
-    // LIFE-245/246: profil/seri/sağlık sahiplenme işaretleri, kuruluma ait.
-    'profileStreakScopeAdopted',
-    'profileStreakAdoptedBy',
-    'healthEntriesScopeAdopted',
-    'healthEntriesAdoptedBy',
+    // LIFE-245/246/247: profil/seri/sağlık sahiplenme işaretleri, kuruluma ait.
+    ...GuestDataClaim.installMetaKeys,
   };
 
   /// Clears this scope's app_meta slice AND every unscoped key that is not in
@@ -2870,9 +2870,8 @@ class HiveService {
         parts.where((part) => part == 'lifeos_backups').length != 1 ||
         parts[parts.length - 3] != 'lifeos_backups' ||
         !RegExp(r'^export_[A-Za-z0-9_-]+$').hasMatch(parts[parts.length - 2]) ||
-        !RegExp(
-          r'^lifeos_backup_[0-9]{8}_[0-9]{6}\.json$',
-        ).hasMatch(parts.last)) {
+        !RegExp(r'^lifeos_backup_[0-9]{8}_[0-9]{6}\.json$')
+            .hasMatch(parts.last)) {
       return null;
     }
     return p.posix.joinAll(parts.sublist(parts.length - 3));
