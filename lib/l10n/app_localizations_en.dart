@@ -14379,6 +14379,155 @@ class AppLocalizationsEn extends AppLocalizations {
   String get chatEditKindLifestyle => 'lifestyle entry';
 
   @override
+  String get consentTitle => 'Permissions';
+
+  @override
+  String get consentRequiredBadge => 'Needed for this request';
+
+  @override
+  String get consentAiTitle => 'Sending to AI';
+
+  @override
+  String get consentAiBody =>
+      'Text you write is sent through the LifeOS server to the AI provider to answer you or turn it into entries. It may include health or other sensitive details you wrote, and it is processed in the United States. Once sent, it cannot be recalled.';
+
+  @override
+  String get consentAiGrant => 'Allow sending to AI';
+
+  @override
+  String get consentAiWithdraw => 'Withdraw AI permission';
+
+  @override
+  String get consentAiReconsent => 'Confirm AI permission again';
+
+  @override
+  String get consentHealthTitle => 'Health data';
+
+  @override
+  String get consentHealthBody =>
+      'You allow the data in your health platform to be processed in the app.';
+
+  @override
+  String get consentHealthGrant => 'Allow health data';
+
+  @override
+  String get consentHealthWithdraw => 'Withdraw health permission';
+
+  @override
+  String get consentHealthReconsent => 'Confirm health permission again';
+
+  @override
+  String get consentCrashTitle => 'Crash reports';
+
+  @override
+  String get consentCrashBody =>
+      'When the app crashes, a technical report with no personal content is sent.';
+
+  @override
+  String get consentCrashGrant => 'Allow crash reports';
+
+  @override
+  String get consentCrashWithdraw => 'Withdraw crash report permission';
+
+  @override
+  String get consentCrashReconsent => 'Confirm crash report permission again';
+
+  @override
+  String get consentExternalTitle => 'External AI access';
+
+  @override
+  String get consentExternalBody =>
+      'You allow an external AI tool to access the summaries you choose.';
+
+  @override
+  String get consentExternalGrant => 'Allow external access';
+
+  @override
+  String get consentExternalWithdraw => 'Withdraw external access permission';
+
+  @override
+  String get consentExternalReconsent =>
+      'Confirm external access permission again';
+
+  @override
+  String get consentNotNow => 'Not now';
+
+  @override
+  String get consentStatusNotAsked => 'Off';
+
+  @override
+  String get consentStatusGranted => 'On';
+
+  @override
+  String get consentStatusWithdrawn => 'Withdrawn';
+
+  @override
+  String get consentStatusNeedsReconsent =>
+      'The text changed, please confirm again';
+
+  @override
+  String get consentStatusOtherAccount => 'Off for this account';
+
+  @override
+  String get consentScopeFinance => 'Finance text';
+
+  @override
+  String get consentScopeRelationships => 'Relationship notes';
+
+  @override
+  String get consentAiTasksTitle => 'AI features';
+
+  @override
+  String get consentTaskAsk => 'Chat';
+
+  @override
+  String get consentTaskJournalExtract => 'Entries from journal';
+
+  @override
+  String get consentTaskMetricsExtract => 'Entries from measurements';
+
+  @override
+  String get consentTaskOpen => 'On';
+
+  @override
+  String get consentTaskClosed => 'Off';
+
+  @override
+  String get consentExtractionNeedsBoth =>
+      'This feature needs both health and finance permissions; if either is missing it stays off.';
+
+  @override
+  String get consentGrantFinance => 'Allow finance text';
+
+  @override
+  String get consentGrantRelationships => 'Allow relationship notes';
+
+  @override
+  String get consentOutcomeSignedOut => 'Sign in first to use this permission.';
+
+  @override
+  String get consentOutcomeStorageFailed =>
+      'The choice could not be saved; the permission was not turned on.';
+
+  @override
+  String get consentOutcomeServerPending =>
+      'Saved, but it could not reach the server; it will be retried when the app reopens, when you sign in again or when this screen opens.';
+
+  @override
+  String get consentOutcomeWithdrawnUnsaved =>
+      'The permission was turned off but the record could not be stored; check again when the app reopens.';
+
+  @override
+  String get privacyConsentCardTitle => 'Permissions';
+
+  @override
+  String get privacyConsentCardBody =>
+      'See and change what LifeOS may do with AI, health data, crash reports and external access. Each permission is separate and stays off until you turn it on.';
+
+  @override
+  String get privacyConsentCardButton => 'Manage permissions';
+
+  @override
   String get chatEditFixLifestyleUnsupported =>
       'I can\'t edit a lifestyle entry from chat. Delete it and add it again with the right details. I changed nothing.';
 

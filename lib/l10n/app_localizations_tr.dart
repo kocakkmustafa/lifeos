@@ -14332,6 +14332,154 @@ class AppLocalizationsTr extends AppLocalizations {
   String get chatEditKindLifestyle => 'yaşam tarzı kaydı';
 
   @override
+  String get consentTitle => 'İzinler';
+
+  @override
+  String get consentRequiredBadge => 'Bu istek için gerekli';
+
+  @override
+  String get consentAiTitle => 'Yapay zekâya gönderme';
+
+  @override
+  String get consentAiBody =>
+      'Yazdığın metin, sana yanıt vermek ya da kayıtlara dönüştürmek için LifeOS sunucusu üzerinden yapay zekâ sağlayıcısına gönderilir. Metin, yazdığın sağlık veya başka hassas bilgiler içerebilir ve Amerika Birleşik Devletleri\'nde işlenir. Gönderildikten sonra geri alınamaz.';
+
+  @override
+  String get consentAiGrant => 'Yapay zekâya göndermeye izin ver';
+
+  @override
+  String get consentAiWithdraw => 'Yapay zekâ iznini geri çek';
+
+  @override
+  String get consentAiReconsent => 'Yapay zekâ iznini yeniden onayla';
+
+  @override
+  String get consentHealthTitle => 'Sağlık verisi';
+
+  @override
+  String get consentHealthBody =>
+      'Sağlık platformundaki verilerin uygulamada işlenmesine izin verirsin.';
+
+  @override
+  String get consentHealthGrant => 'Sağlık verisine izin ver';
+
+  @override
+  String get consentHealthWithdraw => 'Sağlık iznini geri çek';
+
+  @override
+  String get consentHealthReconsent => 'Sağlık iznini yeniden onayla';
+
+  @override
+  String get consentCrashTitle => 'Çökme raporu';
+
+  @override
+  String get consentCrashBody =>
+      'Uygulama çöktüğünde içerik taşımayan teknik rapor gönderilir.';
+
+  @override
+  String get consentCrashGrant => 'Çökme raporuna izin ver';
+
+  @override
+  String get consentCrashWithdraw => 'Çökme raporu iznini geri çek';
+
+  @override
+  String get consentCrashReconsent => 'Çökme raporu iznini yeniden onayla';
+
+  @override
+  String get consentExternalTitle => 'Dış yapay zekâ erişimi';
+
+  @override
+  String get consentExternalBody =>
+      'Seçtiğin özetlere dış bir yapay zekâ aracının erişmesine izin verirsin.';
+
+  @override
+  String get consentExternalGrant => 'Dış erişime izin ver';
+
+  @override
+  String get consentExternalWithdraw => 'Dış erişim iznini geri çek';
+
+  @override
+  String get consentExternalReconsent => 'Dış erişim iznini yeniden onayla';
+
+  @override
+  String get consentNotNow => 'Şimdi değil';
+
+  @override
+  String get consentStatusNotAsked => 'Kapalı';
+
+  @override
+  String get consentStatusGranted => 'Açık';
+
+  @override
+  String get consentStatusWithdrawn => 'Geri çekildi';
+
+  @override
+  String get consentStatusNeedsReconsent =>
+      'Metin değişti, yeniden onay gerekiyor';
+
+  @override
+  String get consentStatusOtherAccount => 'Bu hesap için kapalı';
+
+  @override
+  String get consentScopeFinance => 'Finans metinleri';
+
+  @override
+  String get consentScopeRelationships => 'İlişki notları';
+
+  @override
+  String get consentAiTasksTitle => 'Yapay zekâ özellikleri';
+
+  @override
+  String get consentTaskAsk => 'Sohbet';
+
+  @override
+  String get consentTaskJournalExtract => 'Günlükten kayıt çıkarma';
+
+  @override
+  String get consentTaskMetricsExtract => 'Ölçülerden kayıt çıkarma';
+
+  @override
+  String get consentTaskOpen => 'Açık';
+
+  @override
+  String get consentTaskClosed => 'Kapalı';
+
+  @override
+  String get consentExtractionNeedsBoth =>
+      'Bu özellik sağlık ve finans izinlerinin ikisini birlikte ister; biri eksikse kapalı kalır.';
+
+  @override
+  String get consentGrantFinance => 'Finans metinlerine izin ver';
+
+  @override
+  String get consentGrantRelationships => 'İlişki notlarına izin ver';
+
+  @override
+  String get consentOutcomeSignedOut => 'Bu izin için önce giriş yapmalısın.';
+
+  @override
+  String get consentOutcomeStorageFailed =>
+      'Karar kaydedilemedi; izin açılmadı.';
+
+  @override
+  String get consentOutcomeServerPending =>
+      'Kaydedildi, ama sunucuya iletilemedi; uygulama yeniden açılınca, yeniden oturum açılınca ya da bu ekran açılınca yeniden denenecek.';
+
+  @override
+  String get consentOutcomeWithdrawnUnsaved =>
+      'İzin kapatıldı ama kayıt saklanamadı; uygulama yeniden açılınca tekrar kontrol et.';
+
+  @override
+  String get privacyConsentCardTitle => 'İzinler';
+
+  @override
+  String get privacyConsentCardBody =>
+      'LifeOS\'un yapay zekâ, sağlık verisi, çökme raporu ve dış erişimle neler yapabileceğini gör ve değiştir. Her izin ayrıdır ve sen açana kadar kapalı kalır.';
+
+  @override
+  String get privacyConsentCardButton => 'İzinleri yönet';
+
+  @override
   String get chatEditFixLifestyleUnsupported =>
       'Yaşam tarzı kaydını sohbetten düzeltemiyorum. Sil ve doğru bilgiyle yeniden ekle. Hiçbir şeyi değiştirmedim.';
 
