@@ -14173,4 +14173,78 @@ class AppLocalizationsKo extends AppLocalizations {
   @override
   String get chatEditFixLifestyleUnsupported =>
       '라이프스타일 기록은 채팅에서 고칠 수 없어요. 삭제한 뒤 올바른 내용으로 다시 추가해 주세요. 아무것도 바꾸지 않았어요.';
+
+  @override
+  String get appFailureNetworkWhat => '오프라인 상태라 인터넷에 연결하지 못했어요.';
+
+  @override
+  String get appFailureNetworkSafe => '데이터는 이 기기에 안전하게 있어요.';
+
+  @override
+  String get appFailureNetworkAction => '연결을 확인하고 다시 시도해 주세요.';
+
+  @override
+  String get appFailureSessionWhat => '세션이 종료되었어요.';
+
+  @override
+  String get appFailureSessionSafe => '여기에 저장한 내용은 사라지지 않았어요.';
+
+  @override
+  String get appFailureSessionAction => '계속하려면 다시 로그인해 주세요.';
+
+  @override
+  String get appFailureRateLimitedWhat => '짧은 시간에 요청이 너무 많았어요.';
+
+  @override
+  String get appFailureRateLimitedSafe => '데이터는 이 기기에 안전하게 있어요.';
+
+  @override
+  String get appFailureRateLimitedAction => '잠시 기다린 뒤 다시 시도해 주세요.';
+
+  @override
+  String get appFailureConflictWhat => '같은 시간에 다른 곳에서도 변경되었어요.';
+
+  @override
+  String get appFailureConflictSafe => '두 버전이 충돌했어요. 이 기기의 버전은 그대로 있어요.';
+
+  @override
+  String get appFailureConflictAction =>
+      '새로고침해서 최신 버전을 확인하고, 필요하면 수정을 다시 해 주세요.';
+
+  @override
+  String get appFailureOutcomeUnknownWhat => '작업이 완료되었는지 확인하지 못했어요.';
+
+  @override
+  String get appFailureOutcomeUnknownSafe => '기록은 이 기기에 그대로 있어요.';
+
+  @override
+  String get appFailureOutcomeUnknownAction =>
+      '다시 하기 전에 목록을 확인해 주세요. 이미 저장되었을 수 있어요.';
+
+  @override
+  String get appFailureStorageWhat => '이 기기의 보호된 저장소를 읽거나 쓰지 못했어요.';
+
+  @override
+  String get appFailureStorageSafe => '삭제한 것은 없어요.';
+
+  @override
+  String get appFailureStorageAction => '저장 공간을 확보하거나 앱을 다시 시작한 뒤 다시 시도해 주세요.';
+
+  @override
+  String get appFailureValidationWhat => '올바르지 않은 정보가 있어요.';
+
+  @override
+  String get appFailureValidationSafe => '아직 저장된 것도, 사라진 것도 없어요.';
+
+  @override
+  String get appFailureValidationAction => '정보를 고치고 다시 시도해 주세요.';
+
+  @override
+  String get appFailureUnknownWhat => '예상하지 못한 문제가 생겼어요.';
+
+  @override
+  String get appFailureUnknownSafe => '삭제된 것은 없지만, 마지막 변경은 저장되지 않았을 수 있어요.';
+
+  @override
+  String get appFailureUnknownAction => '앱을 다시 시작해 주세요. 계속되면 지원팀에 문의해 주세요.';
 }

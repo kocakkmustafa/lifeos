@@ -14123,4 +14123,77 @@ class AppLocalizationsJa extends AppLocalizations {
   @override
   String get chatEditFixLifestyleUnsupported =>
       'ライフスタイルの記録はチャットから修正できません。削除して、正しい内容で追加し直してください。何も変更していません。';
+
+  @override
+  String get appFailureNetworkWhat => 'オフラインのため、インターネットに接続できませんでした。';
+
+  @override
+  String get appFailureNetworkSafe => 'データはこの端末で安全です。';
+
+  @override
+  String get appFailureNetworkAction => '接続を確認して、もう一度お試しください。';
+
+  @override
+  String get appFailureSessionWhat => 'セッションが終了しました。';
+
+  @override
+  String get appFailureSessionSafe => 'ここに保存した内容は失われていません。';
+
+  @override
+  String get appFailureSessionAction => '続けるには、もう一度サインインしてください。';
+
+  @override
+  String get appFailureRateLimitedWhat => '短時間にリクエストが多すぎます。';
+
+  @override
+  String get appFailureRateLimitedSafe => 'データはこの端末で安全です。';
+
+  @override
+  String get appFailureRateLimitedAction => '少し待ってから、もう一度お試しください。';
+
+  @override
+  String get appFailureConflictWhat => '同じ時間に別の場所でも変更されました。';
+
+  @override
+  String get appFailureConflictSafe => '2つのバージョンが競合しました。この端末のバージョンは残っています。';
+
+  @override
+  String get appFailureConflictAction => '再読み込みして最新版を確認し、必要なら編集をやり直してください。';
+
+  @override
+  String get appFailureOutcomeUnknownWhat => '処理が完了したかどうか確認できませんでした。';
+
+  @override
+  String get appFailureOutcomeUnknownSafe => '記録はこの端末に残っています。';
+
+  @override
+  String get appFailureOutcomeUnknownAction =>
+      'やり直す前に一覧を確認してください。すでに保存されているかもしれません。';
+
+  @override
+  String get appFailureStorageWhat => 'この端末の保護されたストレージを読み書きできませんでした。';
+
+  @override
+  String get appFailureStorageSafe => '何も削除していません。';
+
+  @override
+  String get appFailureStorageAction => '空き容量を確保するかアプリを再起動して、もう一度お試しください。';
+
+  @override
+  String get appFailureValidationWhat => '入力内容に正しくないものがあります。';
+
+  @override
+  String get appFailureValidationSafe => 'まだ何も保存されておらず、失われたものもありません。';
+
+  @override
+  String get appFailureValidationAction => '内容を直して、もう一度お試しください。';
+
+  @override
+  String get appFailureUnknownWhat => '予期しない問題が発生しました。';
+
+  @override
+  String get appFailureUnknownSafe => '削除されたものはありませんが、直前の変更は保存されていない可能性があります。';
+
+  @override
+  String get appFailureUnknownAction => 'アプリを再起動してください。続く場合はサポートにお問い合わせください。';
 }

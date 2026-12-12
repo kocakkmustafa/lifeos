@@ -25584,6 +25584,150 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'I can\'t edit a lifestyle entry from chat. Delete it and add it again with the right details. I changed nothing.'**
   String get chatEditFixLifestyleUnsupported;
+
+  /// No description provided for @appFailureNetworkWhat.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'re offline, so this couldn\'t reach the internet.'**
+  String get appFailureNetworkWhat;
+
+  /// No description provided for @appFailureNetworkSafe.
+  ///
+  /// In en, this message translates to:
+  /// **'Your data is safe on this device.'**
+  String get appFailureNetworkSafe;
+
+  /// No description provided for @appFailureNetworkAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Check your connection and try again.'**
+  String get appFailureNetworkAction;
+
+  /// No description provided for @appFailureSessionWhat.
+  ///
+  /// In en, this message translates to:
+  /// **'Your session has ended.'**
+  String get appFailureSessionWhat;
+
+  /// No description provided for @appFailureSessionSafe.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing you saved here was lost.'**
+  String get appFailureSessionSafe;
+
+  /// No description provided for @appFailureSessionAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in again to continue.'**
+  String get appFailureSessionAction;
+
+  /// No description provided for @appFailureRateLimitedWhat.
+  ///
+  /// In en, this message translates to:
+  /// **'Too many requests in a short time.'**
+  String get appFailureRateLimitedWhat;
+
+  /// No description provided for @appFailureRateLimitedSafe.
+  ///
+  /// In en, this message translates to:
+  /// **'Your data is safe on this device.'**
+  String get appFailureRateLimitedSafe;
+
+  /// No description provided for @appFailureRateLimitedAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Wait a moment, then try again.'**
+  String get appFailureRateLimitedAction;
+
+  /// No description provided for @appFailureConflictWhat.
+  ///
+  /// In en, this message translates to:
+  /// **'This changed somewhere else at the same time.'**
+  String get appFailureConflictWhat;
+
+  /// No description provided for @appFailureConflictSafe.
+  ///
+  /// In en, this message translates to:
+  /// **'The two versions clashed; the version on this device is still there.'**
+  String get appFailureConflictSafe;
+
+  /// No description provided for @appFailureConflictAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Reload to see the latest version, then redo your edit if needed.'**
+  String get appFailureConflictAction;
+
+  /// No description provided for @appFailureOutcomeUnknownWhat.
+  ///
+  /// In en, this message translates to:
+  /// **'We couldn\'t confirm whether this went through.'**
+  String get appFailureOutcomeUnknownWhat;
+
+  /// No description provided for @appFailureOutcomeUnknownSafe.
+  ///
+  /// In en, this message translates to:
+  /// **'Your entry is still on this device.'**
+  String get appFailureOutcomeUnknownSafe;
+
+  /// No description provided for @appFailureOutcomeUnknownAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Check your list before doing it again; it may already be saved.'**
+  String get appFailureOutcomeUnknownAction;
+
+  /// No description provided for @appFailureStorageWhat.
+  ///
+  /// In en, this message translates to:
+  /// **'This device couldn\'t read or write its protected storage.'**
+  String get appFailureStorageWhat;
+
+  /// No description provided for @appFailureStorageSafe.
+  ///
+  /// In en, this message translates to:
+  /// **'We didn\'t delete anything.'**
+  String get appFailureStorageSafe;
+
+  /// No description provided for @appFailureStorageAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Free up space or restart the app, then try again.'**
+  String get appFailureStorageAction;
+
+  /// No description provided for @appFailureValidationWhat.
+  ///
+  /// In en, this message translates to:
+  /// **'Some of the details aren\'t valid.'**
+  String get appFailureValidationWhat;
+
+  /// No description provided for @appFailureValidationSafe.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing was saved yet, and nothing was lost.'**
+  String get appFailureValidationSafe;
+
+  /// No description provided for @appFailureValidationAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Fix the details and try again.'**
+  String get appFailureValidationAction;
+
+  /// No description provided for @appFailureUnknownWhat.
+  ///
+  /// In en, this message translates to:
+  /// **'Something unexpected went wrong.'**
+  String get appFailureUnknownWhat;
+
+  /// No description provided for @appFailureUnknownSafe.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing was deleted; your last change may not have been saved.'**
+  String get appFailureUnknownSafe;
+
+  /// No description provided for @appFailureUnknownAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Restart the app. If it keeps happening, contact support.'**
+  String get appFailureUnknownAction;
 }
 
 class _AppLocalizationsDelegate

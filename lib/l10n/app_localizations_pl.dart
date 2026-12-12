@@ -14662,4 +14662,94 @@ class AppLocalizationsPl extends AppLocalizations {
   @override
   String get chatEditFixLifestyleUnsupported =>
       'Nie mogę edytować wpisu stylu życia z czatu. Usuń go i dodaj ponownie z właściwymi danymi. Niczego nie zmieniłem.';
+
+  @override
+  String get appFailureNetworkWhat =>
+      'Jesteś offline, więc nie udało się połączyć z internetem.';
+
+  @override
+  String get appFailureNetworkSafe =>
+      'Twoje dane są bezpieczne na tym urządzeniu.';
+
+  @override
+  String get appFailureNetworkAction =>
+      'Sprawdź połączenie i spróbuj ponownie.';
+
+  @override
+  String get appFailureSessionWhat => 'Twoja sesja wygasła.';
+
+  @override
+  String get appFailureSessionSafe =>
+      'Nic, co tu zapisano, nie zostało utracone.';
+
+  @override
+  String get appFailureSessionAction =>
+      'Zaloguj się ponownie, aby kontynuować.';
+
+  @override
+  String get appFailureRateLimitedWhat => 'Zbyt wiele żądań w krótkim czasie.';
+
+  @override
+  String get appFailureRateLimitedSafe =>
+      'Twoje dane są bezpieczne na tym urządzeniu.';
+
+  @override
+  String get appFailureRateLimitedAction =>
+      'Poczekaj chwilę i spróbuj ponownie.';
+
+  @override
+  String get appFailureConflictWhat =>
+      'To zmieniło się w innym miejscu w tym samym czasie.';
+
+  @override
+  String get appFailureConflictSafe =>
+      'Obie wersje się zderzyły; wersja na tym urządzeniu nadal tu jest.';
+
+  @override
+  String get appFailureConflictAction =>
+      'Odśwież, aby zobaczyć najnowszą wersję, i w razie potrzeby powtórz zmianę.';
+
+  @override
+  String get appFailureOutcomeUnknownWhat =>
+      'Nie udało się potwierdzić, czy operacja się powiodła.';
+
+  @override
+  String get appFailureOutcomeUnknownSafe =>
+      'Twój wpis nadal jest na tym urządzeniu.';
+
+  @override
+  String get appFailureOutcomeUnknownAction =>
+      'Sprawdź listę, zanim zrobisz to ponownie; może być już zapisane.';
+
+  @override
+  String get appFailureStorageWhat =>
+      'To urządzenie nie mogło odczytać ani zapisać chronionej pamięci.';
+
+  @override
+  String get appFailureStorageSafe => 'Niczego nie usunęliśmy.';
+
+  @override
+  String get appFailureStorageAction =>
+      'Zwolnij miejsce lub uruchom aplikację ponownie i spróbuj jeszcze raz.';
+
+  @override
+  String get appFailureValidationWhat => 'Niektóre dane są nieprawidłowe.';
+
+  @override
+  String get appFailureValidationSafe =>
+      'Nic jeszcze nie zapisano i nic nie zginęło.';
+
+  @override
+  String get appFailureValidationAction => 'Popraw dane i spróbuj ponownie.';
+
+  @override
+  String get appFailureUnknownWhat => 'Wystąpił nieoczekiwany problem.';
+
+  @override
+  String get appFailureUnknownSafe =>
+      'Nic nie zostało usunięte; ostatnia zmiana mogła nie zostać zapisana.';
+
+  @override
+  String get appFailureUnknownAction =>
+      'Uruchom aplikację ponownie. Jeśli problem wraca, skontaktuj się z pomocą.';
 }

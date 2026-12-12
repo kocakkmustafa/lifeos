@@ -13976,6 +13976,78 @@ class AppLocalizationsZh extends AppLocalizations {
   @override
   String get chatEditFixLifestyleUnsupported =>
       '我无法在聊天中修改生活方式记录。请删除后用正确的信息重新添加。我没有改动任何内容。';
+
+  @override
+  String get appFailureNetworkWhat => '你当前离线，无法连接互联网。';
+
+  @override
+  String get appFailureNetworkSafe => '你的数据在此设备上是安全的。';
+
+  @override
+  String get appFailureNetworkAction => '请检查网络连接后重试。';
+
+  @override
+  String get appFailureSessionWhat => '你的登录已过期。';
+
+  @override
+  String get appFailureSessionSafe => '你在这里保存的内容都没有丢失。';
+
+  @override
+  String get appFailureSessionAction => '请重新登录后继续。';
+
+  @override
+  String get appFailureRateLimitedWhat => '短时间内请求过多。';
+
+  @override
+  String get appFailureRateLimitedSafe => '你的数据在此设备上是安全的。';
+
+  @override
+  String get appFailureRateLimitedAction => '请稍等片刻再试。';
+
+  @override
+  String get appFailureConflictWhat => '这项内容同时在别处被修改了。';
+
+  @override
+  String get appFailureConflictSafe => '两个版本发生了冲突；此设备上的版本仍然保留。';
+
+  @override
+  String get appFailureConflictAction => '请刷新查看最新版本，如有需要再重新修改。';
+
+  @override
+  String get appFailureOutcomeUnknownWhat => '我们无法确认操作是否已完成。';
+
+  @override
+  String get appFailureOutcomeUnknownSafe => '你的记录仍保留在此设备上。';
+
+  @override
+  String get appFailureOutcomeUnknownAction => '重试前请先查看列表，它可能已经保存。';
+
+  @override
+  String get appFailureStorageWhat => '此设备无法读取或写入受保护的存储。';
+
+  @override
+  String get appFailureStorageSafe => '我们没有删除任何内容。';
+
+  @override
+  String get appFailureStorageAction => '请释放空间或重启应用后重试。';
+
+  @override
+  String get appFailureValidationWhat => '部分信息无效。';
+
+  @override
+  String get appFailureValidationSafe => '目前还没有保存任何内容，也没有丢失任何内容。';
+
+  @override
+  String get appFailureValidationAction => '请修正信息后重试。';
+
+  @override
+  String get appFailureUnknownWhat => '出现了意外问题。';
+
+  @override
+  String get appFailureUnknownSafe => '没有任何内容被删除；但你最近的修改可能没有保存。';
+
+  @override
+  String get appFailureUnknownAction => '请重启应用。如果问题持续，请联系支持。';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hans`).
@@ -27950,4 +28022,76 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   @override
   String get chatEditFixLifestyleUnsupported =>
       '我无法在聊天中修改生活方式记录。请删除后用正确的信息重新添加。我没有改动任何内容。';
+
+  @override
+  String get appFailureNetworkWhat => '你当前离线，无法连接互联网。';
+
+  @override
+  String get appFailureNetworkSafe => '你的数据在此设备上是安全的。';
+
+  @override
+  String get appFailureNetworkAction => '请检查网络连接后重试。';
+
+  @override
+  String get appFailureSessionWhat => '你的登录已过期。';
+
+  @override
+  String get appFailureSessionSafe => '你在这里保存的内容都没有丢失。';
+
+  @override
+  String get appFailureSessionAction => '请重新登录后继续。';
+
+  @override
+  String get appFailureRateLimitedWhat => '短时间内请求过多。';
+
+  @override
+  String get appFailureRateLimitedSafe => '你的数据在此设备上是安全的。';
+
+  @override
+  String get appFailureRateLimitedAction => '请稍等片刻再试。';
+
+  @override
+  String get appFailureConflictWhat => '这项内容同时在别处被修改了。';
+
+  @override
+  String get appFailureConflictSafe => '两个版本发生了冲突；此设备上的版本仍然保留。';
+
+  @override
+  String get appFailureConflictAction => '请刷新查看最新版本，如有需要再重新修改。';
+
+  @override
+  String get appFailureOutcomeUnknownWhat => '我们无法确认操作是否已完成。';
+
+  @override
+  String get appFailureOutcomeUnknownSafe => '你的记录仍保留在此设备上。';
+
+  @override
+  String get appFailureOutcomeUnknownAction => '重试前请先查看列表，它可能已经保存。';
+
+  @override
+  String get appFailureStorageWhat => '此设备无法读取或写入受保护的存储。';
+
+  @override
+  String get appFailureStorageSafe => '我们没有删除任何内容。';
+
+  @override
+  String get appFailureStorageAction => '请释放空间或重启应用后重试。';
+
+  @override
+  String get appFailureValidationWhat => '部分信息无效。';
+
+  @override
+  String get appFailureValidationSafe => '目前还没有保存任何内容，也没有丢失任何内容。';
+
+  @override
+  String get appFailureValidationAction => '请修正信息后重试。';
+
+  @override
+  String get appFailureUnknownWhat => '出现了意外问题。';
+
+  @override
+  String get appFailureUnknownSafe => '没有任何内容被删除；但你最近的修改可能没有保存。';
+
+  @override
+  String get appFailureUnknownAction => '请重启应用。如果问题持续，请联系支持。';
 }
