@@ -199,7 +199,7 @@ void main() {
       );
       expect(absent['present_on_device'], false);
       expect(zip['boxes/lifeos_tombstones.json'], '[]');
-      expect(FullExportService.userBoxes.length, 47);
+      expect(FullExportService.userBoxes.length, 48);
     },
   );
 
@@ -365,6 +365,43 @@ void main() {
       expect(again.isOpen, isTrue);
       await again.close();
       await Hive.deleteBoxFromDisk('lifeos_lifestyle');
+    },
+  );
+
+  test(
+    'şifreli user_profile kutusu (kan grubu, kronik hastalık) ZIP dökümünde',
+    () async {
+      EncryptedBoxOpener.debugCipherProvider = () async =>
+          HiveAesCipher(List<int>.generate(32, (i) => i + 1));
+      addTearDown(() => EncryptedBoxOpener.debugCipherProvider = null);
+      final pre = await EncryptedBoxOpener.open<dynamic>('user_profile');
+      await pre.put('profile', {
+        'name': 'Ada',
+        'bloodType': '0-profil-benzersiz',
+        'chronicDiseases': ['astim-benzersiz'],
+        'allergies': 'fistik',
+        'heightCm': 170.5,
+      });
+      await pre.close();
+      expect(
+        await EncryptedBoxOpener.registeredBoxNames(),
+        contains('user_profile'),
+      );
+
+      final zip = _unzip(await service().buildZip());
+      final json = zip['boxes/user_profile.json']!;
+      final item = (jsonDecode(json) as List).single as Map;
+      expect(item['key'], 'profile');
+      final v = item['value'] as Map;
+      expect(v['bloodType'], '0-profil-benzersiz');
+      expect(v['chronicDiseases'], ['astim-benzersiz']);
+      expect(v['heightCm'], 170.5);
+      final files = (jsonDecode(zip['manifest.json']!) as Map)['files'] as List;
+      final f = files.firstWhere((f) => f['path'] == 'boxes/user_profile.json');
+      expect(f['rows'], 1);
+      expect(f['redacted_keys'], 0);
+      expect(Hive.isBoxOpen('user_profile'), isFalse);
+      await Hive.deleteBoxFromDisk('user_profile');
     },
   );
 

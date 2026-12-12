@@ -67,6 +67,7 @@ class FullExportService {
     'app_meta',
     'onboarding_flags',
     'user_identity',
+    'user_profile',
     'weekly_insights',
     'daily_log_entries',
     'daily_summaries',
