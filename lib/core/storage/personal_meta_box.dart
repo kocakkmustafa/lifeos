@@ -93,10 +93,11 @@ class PersonalMetaBox {
   /// Doğrula-sonra-sil göçü (idempotent, anahtar bazında): eski düz değeri
   /// olan her anahtar için şifreli kutuya yaz → geri oku → eşitse VE kutu
   /// defterde şifreli kayıtlıysa eski anahtarı `app_meta`dan sil. Kutuda
-  /// anahtar zaten varsa o kazanır (yazmalar yalnız oraya gider; ya önceki
-  /// yarım göçün doğrulanmış kopyasıdır ya da daha yeni veridir). Eşitlik
-  /// doğrulanamayan anahtarın eski kopyası KALIR (sonraki açılışta yeniden
-  /// denenir). Silmeden sonra `app_meta` sıkıştırılır (düz baytlar dosyadan
+  /// anahtar zaten varsa kopyalanmaz ve kutudaki okumada kazanır (yazmalar
+  /// yalnız oraya gider); eski düz değer yine de YALNIZ kutudakiyle birebir
+  /// eşitse silinir. Eşit olmayan (bayat/farklı) ya da doğrulanamayan
+  /// anahtarın eski kopyası KALIR: veri kaybı olmasın diye silinmez, her
+  /// açılışta yeniden denenir ve iz bırakılır. Silmeden sonra `app_meta` sıkıştırılır (düz baytlar dosyadan
   /// da gitsin). Taşınacak kopya yoksa ve kutu defterde kayıtlı değilse hiçbir
   /// şey yapılmaz. [readBack] yalnız testte doğrulama başarısızlığını
   /// benzetmek içindir.
@@ -122,8 +123,10 @@ class PersonalMetaBox {
         await box.flush();
       }
       final back = readBack != null ? readBack(e.key) : box.get(e.key);
-      if (back == null) {
-        debugPrint('PersonalMetaBox: doğrulama başarısız; eski kopya kaldı.');
+      if (!_deepEq(back, e.value)) {
+        debugPrint(
+          'PersonalMetaBox: ${e.key} eşit doğrulanamadı; eski kopya kaldı.',
+        );
         continue;
       }
       verified.add(e.key);

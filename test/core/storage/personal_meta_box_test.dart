@@ -140,6 +140,57 @@ void main() {
     expect(metaHasPersonal(), isFalse);
   });
 
+  test(
+    '3a geri okuma boş olmayan ama FARKLI değer verirse eski silinmez',
+    () async {
+      await seedLegacy();
+      await migrateWith(readBack: (_) => {'x': 'FARKLI'});
+      for (final k in personal.keys) {
+        expect(HiveService.readAppMeta()!.containsKey(k), isTrue, reason: k);
+      }
+      expect(rawContains('app_meta', probe), isTrue);
+    },
+  );
+
+  test(
+    '3b kutuda farklı değerli bayat kopya varsa eski düz değer silinmez',
+    () async {
+      await seedLegacy();
+      final box = await EncryptedBoxOpener.open<dynamic>(
+        PersonalMetaBox.boxName,
+      );
+      await box.put('okrCycles', {'c9': 'KUTUDAKI_FARKLI'});
+      await box.flush();
+      await boot(); // göç
+      final meta = HiveService.readAppMeta()!;
+      expect(meta.containsKey('okrCycles'), isTrue, reason: 'farklı → kalır');
+      expect(jsonEncode(meta['okrCycles']), jsonEncode(personal['okrCycles']));
+      // Eşit olanlar taşındı ve silindi.
+      expect(meta.containsKey('permaScores'), isFalse);
+      expect(meta.containsKey('habitLogs'), isFalse);
+      // Kutudaki kazanır.
+      expect(
+        jsonEncode(PersonalMetaBox.read()['okrCycles']),
+        contains('KUTUDAKI_FARKLI'),
+      );
+    },
+  );
+
+  test('3c anahtarsız açılış sonra anahtar hazır: göç tamamlanır', () async {
+    EncryptedBoxOpener.debugCipherProvider = null;
+    await HiveService.initForTesting(tempDir.path);
+    await HiveService.writeAppMeta({...personal});
+    await HiveService.initForTesting(tempDir.path); // anahtarsız: göç yok
+    expect(metaHasPersonal(), isTrue);
+    EncryptedBoxOpener.debugCipherProvider = () async => HiveAesCipher(testKey);
+    await boot(); // anahtar hazır
+    expect(metaHasPersonal(), isFalse);
+    expect(
+      jsonEncode(PersonalMetaBox.read()['okrCycles']),
+      jsonEncode(personal['okrCycles']),
+    );
+  });
+
   test('4 anahtarsız: göç yok, veri yerinde, yazma fırlatır', () async {
     EncryptedBoxOpener.debugCipherProvider = null;
     await HiveService.initForTesting(tempDir.path);
@@ -191,6 +242,30 @@ void main() {
       await Hive.close();
       expect(rawContains('app_meta', probe), isFalse);
       expect(rawContains(PersonalMetaBox.boxName, probe), isFalse);
+    },
+  );
+
+  test(
+    '5a anahtarsızken hatırlatıcı eklenirse bellek değişikliği geri alınır',
+    () async {
+      EncryptedBoxOpener.debugCipherProvider = null;
+      await HiveService.initForTesting(tempDir.path);
+      final before = NotificationService.reminders.length;
+      NotificationService.addReminder(
+        const ScheduledReminder(
+          id: 'r-anahtarsiz',
+          title: 'T',
+          category: 'custom',
+          hour: 9,
+          minute: 0,
+        ),
+      );
+      await Future<void>.delayed(const Duration(milliseconds: 300));
+      expect(NotificationService.reminders.length, before);
+      expect(
+        NotificationService.reminders.any((r) => r.id == 'r-anahtarsiz'),
+        isFalse,
+      );
     },
   );
 

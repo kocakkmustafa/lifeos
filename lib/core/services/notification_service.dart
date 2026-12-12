@@ -35,34 +35,45 @@ class NotificationService {
   }
 
   static Future<void> saveReminders() async {
+    await PersonalMetaBox.write({
+      'reminders': _reminders.map((r) => r.toMap()).toList(),
+    });
+  }
+
+  /// Bellekteki listeyi yazar; yazma başarısızsa (ör. veri anahtarı yok)
+  /// bellek değişikliğini [previous]'a geri alır: kullanıcıya kaydedilmemiş
+  /// bir hatırlatıcı gösterilmez (yeniden açılışta kaybolurdu).
+  static Future<void> _persist(List<ScheduledReminder> previous) async {
     try {
-      await PersonalMetaBox.write({
-        'reminders': _reminders.map((r) => r.toMap()).toList(),
-      });
-    } on StateError catch (e) {
-      // Anahtar yokken yazılmaz; çağıranların çoğu sonucu beklemez.
-      debugPrint('[Notification] reminders not saved: $e');
+      await saveReminders();
+    } catch (e) {
+      _reminders
+        ..clear()
+        ..addAll(previous);
+      debugPrint('[Notification] reminders not saved, change reverted: $e');
     }
   }
 
-  static List<ScheduledReminder> get reminders =>
-      List.unmodifiable(_reminders);
+  static List<ScheduledReminder> get reminders => List.unmodifiable(_reminders);
 
   static void addReminder(ScheduledReminder reminder) {
+    final previous = List<ScheduledReminder>.of(_reminders);
     _reminders.add(reminder);
-    saveReminders();
+    _persist(previous);
   }
 
   static void removeReminder(String id) {
+    final previous = List<ScheduledReminder>.of(_reminders);
     _reminders.removeWhere((r) => r.id == id);
-    saveReminders();
+    _persist(previous);
   }
 
   static void toggleReminder(String id, bool enabled) {
     final idx = _reminders.indexWhere((r) => r.id == id);
     if (idx >= 0) {
+      final previous = List<ScheduledReminder>.of(_reminders);
       _reminders[idx] = _reminders[idx].copyWith(enabled: enabled);
-      saveReminders();
+      _persist(previous);
     }
   }
 
@@ -104,10 +115,7 @@ class NotificationService {
   /// Set hydration reminder interval (0 = off).
   static Future<void> setHydrationInterval(int minutes) async {
     final meta = HiveService.readAppMeta() ?? {};
-    await HiveService.writeAppMeta({
-      ...meta,
-      'hydrationReminderMin': minutes,
-    });
+    await HiveService.writeAppMeta({...meta, 'hydrationReminderMin': minutes});
     _startHydrationReminder();
   }
 
@@ -137,24 +145,24 @@ class ScheduledReminder {
   });
 
   ScheduledReminder copyWith({bool? enabled}) => ScheduledReminder(
-        id: id,
-        title: title,
-        category: category,
-        hour: hour,
-        minute: minute,
-        weekdays: weekdays,
-        enabled: enabled ?? this.enabled,
-      );
+    id: id,
+    title: title,
+    category: category,
+    hour: hour,
+    minute: minute,
+    weekdays: weekdays,
+    enabled: enabled ?? this.enabled,
+  );
 
   Map<String, dynamic> toMap() => {
-        'id': id,
-        'title': title,
-        'category': category,
-        'hour': hour,
-        'minute': minute,
-        'weekdays': weekdays,
-        'enabled': enabled,
-      };
+    'id': id,
+    'title': title,
+    'category': category,
+    'hour': hour,
+    'minute': minute,
+    'weekdays': weekdays,
+    'enabled': enabled,
+  };
 
   factory ScheduledReminder.fromMap(Map<String, dynamic> map) =>
       ScheduledReminder(
