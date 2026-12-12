@@ -287,7 +287,17 @@ void main() {
 
   /// Gerçek ilk açılış; ardından anahtar deposu BOŞALTILIR (dosya silindi) ve
   /// uygulama soğuk başlar → veri tabanı açılamaz → kurtarma ekranı.
-  Future<void> keyLostColdStart(WidgetTester tester) async {
+  ///
+  /// [fullLoss] false (varsayılan): yalnız veri tabanı anahtarları yitik, Hive
+  /// anahtarı korunur → «Hive açık, veri tabanı açılamadı» kolu.
+  /// [fullLoss] true: anahtar deposu tümden boş. LIFE-228 çapraz koruması
+  /// bu durumda (Hive kutularında şifreli veri yok + ana veri tabanı dolu)
+  /// YENİ Hive anahtarı ÜRETMEZ; Hive açılmaz, açılış veri tabanı koluna
+  /// bırakılır ve kurtarma ekranı çıkar.
+  Future<void> keyLostColdStart(
+    WidgetTester tester, {
+    bool fullLoss = false,
+  }) async {
     await launch(tester);
     await settleUntil(tester, ready);
     expect(HiveService.isInitialized, isTrue, reason: 'önkoşul: ilk açılış');
@@ -297,17 +307,44 @@ void main() {
       reason: 'önkoşul: dolu şifreli veri tabanı dosyası var',
     );
     await killProcess(tester);
-    secure.clear(); // Android'de silinen anahtar dosyası (H1 P5-9).
+    if (fullLoss) {
+      secure.clear(); // Android'de silinen anahtar dosyası (H1 P5-9).
+    } else {
+      secure.removeWhere(
+        (k, _) =>
+            k == TransferKeys.activeIdName ||
+            k.startsWith(TransferKeys.dbKeyPrefix),
+      );
+      expect(
+        secure.containsKey(TransferKeys.hiveKeyName),
+        isTrue,
+        reason: 'önkoşul: Hive anahtarı korunur',
+      );
+    }
     await launch(tester);
     await settleUntil(tester, recovery);
     expect(ready, findsNothing);
-    // Hive açıldı, veri tabanı açılamadı: tam bu kolda sıfırlama sonrası
-    // yeniden deneme eskiden yalnız `_tryBootstrap`ı koşardı.
-    expect(
-      HiveService.isInitialized,
-      isTrue,
-      reason: 'hata veri tabanı kolunda',
-    );
+    if (fullLoss) {
+      expect(
+        HiveService.isInitialized,
+        isFalse,
+        reason:
+            'LIFE-228: tam anahtar kaybında Hive açılmaz (yeni anahtar yok)',
+      );
+      expect(
+        secure.containsKey(TransferKeys.hiveKeyName),
+        isFalse,
+        reason: 'LIFE-228: çapraz koruma yeni Hive anahtarı üretmedi',
+      );
+    } else {
+      // Hive açıldı, veri tabanı açılamadı: tam bu kolda sıfırlama sonrası
+      // yeniden deneme eskiden yalnız `_tryBootstrap`ı koşardı.
+      expect(
+        HiveService.isInitialized,
+        isTrue,
+        reason: 'hata veri tabanı kolunda',
+      );
+    }
     gateCalls = 0;
   }
 
@@ -362,7 +399,8 @@ void main() {
       DbInstanceGuard.reset();
     });
 
-    await keyLostColdStart(tester);
+    // Tam anahtar kaybı: sıfırlama öncesi Hive KAPALI (LIFE-228), sonrası açık.
+    await keyLostColdStart(tester, fullLoss: true);
 
     await resetViaScreen(tester);
     await settleUntil(tester, ready);
@@ -432,6 +470,31 @@ void main() {
         .toList();
     expect(userDataChanged, isEmpty, reason: 'kullanıcı verisi değişmez');
     expect(ready, findsNothing);
+  });
+
+  appTest('A8 tam anahtar kaybı (LIFE-228) + sıfırlamasız «Tekrar dene»: Hive '
+      'açılmaz, anahtar üretilmez, hiçbir dosya değişmez, kurtarma ekranı '
+      'kalır', (tester) async {
+    await keyLostColdStart(tester, fullLoss: true);
+    final before = _bytes(documents)..addAll(_bytes(support));
+    final secureBefore = Map.of(secure);
+
+    await tester.tap(find.widgetWithText(FilledButton, l10n.sysRecoveryRetry));
+    await tester.pump(const Duration(milliseconds: 100));
+    await settleUntil(tester, recovery);
+
+    expect(HiveService.isInitialized, isFalse);
+    expect(ready, findsNothing);
+    expect(secure, secureBefore, reason: 'yeni anahtar üretilmedi');
+    final after = _bytes(documents)..addAll(_bytes(support));
+    expect(
+      {
+        ...before.keys,
+        ...after.keys,
+      }.where((k) => !listEquals(before[k], after[k])).toList(),
+      isEmpty,
+      reason: 'Hive kapalıyken diskteki hiçbir dosya değişmez',
+    );
   });
 
   appTest('A3 yarıda kalmış silme + yeniden dene: silme sürdürülür, ardından '
