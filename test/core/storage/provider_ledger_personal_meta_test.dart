@@ -10,6 +10,8 @@ import 'package:lifeos/core/security/encrypted_box_opener.dart';
 import 'package:lifeos/core/services/provider_credential_service.dart';
 import 'package:lifeos/core/services/provider_credential_store.dart';
 import 'package:lifeos/core/storage/hive_service.dart';
+
+import '../../helpers/provider_credential_test_fakes.dart';
 import 'package:lifeos/core/storage/personal_meta_box.dart';
 
 void main() {
@@ -119,11 +121,56 @@ void main() {
     expect(await ledger.readDenied(ProviderId.finnhub), isFalse);
   });
 
+  group('veri anahtarı yokken', () {
+    Future<void> bootNoKey() async {
+      EncryptedBoxOpener.debugCipherProvider = null;
+      await HiveService.initForTesting(tempDir.path);
+    }
+
+    test('7 writeCurrentBinding ve writeDenied StateError fırlatır', () async {
+      await bootNoKey();
+      expect(ledger.writeCurrentBinding(probe), throwsStateError);
+      expect(ledger.writeDenied(ProviderId.finnhub, true), throwsStateError);
+      expect(await ledger.readCurrentBinding(), isNull);
+      expect(await ledger.readDenied(ProviderId.finnhub), isFalse);
+      expect(
+        File('${tempDir.path}/${PersonalMetaBox.boxName}.hive').existsSync(),
+        isFalse,
+      );
+    });
+
+    ProviderCredentialService serviceWithMemoryStore(
+      MemoryProviderSecureStorageDriver driver,
+    ) => ProviderCredentialService(
+      store: SecureProviderCredentialStore(
+        storage: NamespacedProviderSecureStorage(driver),
+      ),
+      ledger: ledger,
+      verifier: FakeProviderCredentialVerifier(),
+    );
+
+    test('8 replaceAndVerify anahtarsızken hiçbir kimlik bilgisi kaydetmez; '
+        'delete localDeny fişi döner', () async {
+      await bootNoKey();
+      final driver = MemoryProviderSecureStorageDriver(events: <String>[]);
+      final service = serviceWithMemoryStore(driver);
+      await expectLater(
+        service.replaceAndVerify(ProviderId.finnhub, 'fh_user_value_123456'),
+        throwsStateError,
+      );
+      expect(driver.values, isEmpty);
+      final receipt = await service.delete(ProviderId.finnhub);
+      expect(receipt.localDenyDurable, isFalse);
+      expect(receipt.retryFrom, ProviderDeletionPhase.localDeny);
+      expect(receipt.complete, isFalse);
+    });
+  });
+
   test('6 e2eAuthUser: sahte oturum yalnız kE2E dalında kurulur', () {
     final src = File('lib/core/services/auth_service.dart').readAsStringSync();
     expect(
       RegExp(
-        r'if \(kE2E\) \{\s*return FakeAuthService\.instance;',
+        r'if\s*\(\s*kE2E\s*\)\s*\{\s*return\s+FakeAuthService\.instance\s*;',
       ).hasMatch(src),
       isTrue,
     );
