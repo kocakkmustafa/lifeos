@@ -15,6 +15,7 @@ class _FakeActions implements FullExportActions {
   final RealFullExportActions inner;
   int created = 0;
   int shared = 0;
+  int cleanedUp = 0;
   String? readme;
 
   Completer<void>? gate;
@@ -28,9 +29,10 @@ class _FakeActions implements FullExportActions {
   }
 
   @override
-  Future<void> shareAndCleanup(File file, {Rect? origin}) {
+  Future<void> shareAndCleanup(File file, {Rect? origin}) async {
     shared++;
-    return inner.shareAndCleanup(file, origin: origin);
+    await inner.shareAndCleanup(file, origin: origin);
+    cleanedUp++;
   }
 
   @override
@@ -109,7 +111,10 @@ void main() {
     await tester.pumpWidget(host(fake));
     await tester.runAsync(() async {
       await tester.tap(find.byKey(const ValueKey('full-export-button')));
-      await Future<void>.delayed(const Duration(milliseconds: 200));
+      // Sabit bekleme yerine gerçek G/Ç bitene dek (yavaş CI koşucusu).
+      for (var i = 0; i < 400 && fake.cleanedUp == 0; i++) {
+        await Future<void>.delayed(const Duration(milliseconds: 25));
+      }
     });
     await tester.pumpAndSettle();
     final l10n = AppLocalizations.of(
@@ -137,7 +142,9 @@ void main() {
     expect(find.byType(LinearProgressIndicator), findsOneWidget);
     await tester.runAsync(() async {
       fake.gate!.complete();
-      await Future<void>.delayed(const Duration(milliseconds: 300));
+      for (var i = 0; i < 400 && fake.cleanedUp == 0; i++) {
+        await Future<void>.delayed(const Duration(milliseconds: 25));
+      }
     });
     await tester.pump();
     expect(fake.created, 1);
@@ -179,11 +186,12 @@ void main() {
     expect(await tester.runAsync(outputExists), isTrue);
     await tester.pumpWidget(host(_FakeActions(actions)));
     await tester.pumpWidget(const SizedBox());
-    for (var i = 0; i < 5; i++) {
+    for (var i = 0; i < 100; i++) {
       await tester.runAsync(
         () => Future<void>.delayed(const Duration(milliseconds: 100)),
       );
       await tester.pump();
+      if (await tester.runAsync(outputExists) == false) break;
     }
     expect(await tester.runAsync(outputExists), isFalse);
   });
