@@ -56,10 +56,8 @@ void main() {
 
   // Boxes HiveService opens itself AND that no code path registers, so the
   // registry can never see them. Only the disk scan reaches these.
-  const unregisterableBoxNames = <String>[
-    'streak_day_statuses',
-    'streak_user_status',
-  ];
+  // YENİ-10b: streak_* artık EncryptedBoxOpener defterinde (registeredBoxNames).
+  const unregisterableBoxNames = <String>[];
 
   // Opened by _openV2Boxes as Box<String>, so they need their own typing.
   const v2BoxNames = <String>['lifeos_events', 'lifeos_snapshots'];
@@ -72,6 +70,8 @@ void main() {
     'vehicles_data',
     'ai_memory_facts',
     'lifecenter_entries',
+    'streak_day_statuses',
+    'streak_user_status',
   ];
 
   Future<Box<Map>> boxOf(String name) async =>

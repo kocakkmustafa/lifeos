@@ -168,9 +168,15 @@ void main() {
     'remote account deletion': (auth) =>
         auth.deleteAccount(idempotencyKey: 'missing-config-fixture'),
   };
+  // Account deletion keeps the generic kind on purpose; every other account
+  // operation reports the dedicated "not in this version" kind.
+  const keepsGenericKind = {'remote account deletion'};
   for (final operation in operations.entries) {
+    final expectedKind = keepsGenericKind.contains(operation.key)
+        ? AuthFailureKind.unavailable
+        : AuthFailureKind.notInThisVersion;
     test(
-      'normal missing-config ${operation.key} reports typed unavailable',
+      'normal missing-config ${operation.key} reports typed $expectedKind',
       () async {
         final container = ProviderContainer();
         addTearDown(container.dispose);
@@ -181,7 +187,7 @@ void main() {
             isA<AuthFailure>().having(
               (failure) => failure.kind,
               'kind',
-              AuthFailureKind.unavailable,
+              expectedKind,
             ),
           ),
         );

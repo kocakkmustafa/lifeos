@@ -103,6 +103,31 @@ class RuleTests(unittest.TestCase):
         self.assertEqual(cycles, [["a", "b", "c"]])
 
 
+class EmptyCatchTests(unittest.TestCase):
+    def test_empty_catch_in_new_core_error_file_fires(self):
+        for body in ("try { f(); } catch (_) {}", "try { f(); } catch (e) { /* ignore */ }",
+                     "try { f(); } on Object catch (e, s) {\n  // nothing\n}"):
+            with make_repo({"core/error/new_thing.dart": body}) as root:
+                found, _s, _c, _n = AR.collect(root)
+                self.assertIn(("EMPTY-CATCH", "core/error/new_thing.dart", "catch"), found, body)
+                open(os.path.join(root, "tool", "architecture_baseline.tsv"), "w").close()
+                rc, out = run(root)
+                self.assertEqual(rc, 1, out)
+                self.assertIn("YENİ mimari ihlal: EMPTY-CATCH  core/error/new_thing.dart", out)
+
+    def test_filled_catch_passes(self):
+        body = "try { f(); } catch (e) { report(e); }"
+        with make_repo({"core/error/new_thing.dart": body}) as root:
+            found, _s, _c, _n = AR.collect(root)
+            self.assertNotIn("EMPTY-CATCH", {r for r, _a, _b in found})
+
+    def test_scope_is_limited_to_core_error(self):
+        with make_repo({"features/x/a.dart": "try { f(); } catch (_) {}",
+                        "core/error/error_handler.dart": "try { f(); } catch (_) {}"}) as root:
+            found, _s, _c, _n = AR.collect(root)
+            self.assertNotIn("EMPTY-CATCH", {r for r, _a, _b in found})
+
+
 class BaselineTests(unittest.TestCase):
     def test_clean_then_new_violation_fails(self):
         with make_repo({"core/a.dart": imp("features/f/domain/d.dart")}) as root:

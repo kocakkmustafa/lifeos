@@ -35,4 +35,5 @@ String authFailureMessage(AppLocalizations loc, AuthFailureKind failure) =>
         loc.authErrorEmailAlreadyRegistered,
       AuthFailureKind.captchaFailed => loc.authErrorCaptchaFailed,
       AuthFailureKind.unavailable => loc.authErrorUnavailable,
+      AuthFailureKind.notInThisVersion => loc.authErrorNotInThisVersion,
     };

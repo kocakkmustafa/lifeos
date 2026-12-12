@@ -1,5 +1,6 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
+
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -323,9 +324,7 @@ class AppLocalizationsIt extends AppLocalizations {
   String get brainCrossPatternsHero => 'Schemi incrociati.';
 
   @override
-  String brainInsightsLoadError(Object error) {
-    return 'Impossibile caricare le analisi: $error';
-  }
+  String get appFailureDetailsLabel => 'Dettagli';
 
   @override
   String get brainAskSectionLabel => 'CHIEDI A BRAIN';
@@ -910,11 +909,6 @@ class AppLocalizationsIt extends AppLocalizations {
   @override
   String get aiReportSaved =>
       'Grazie: la segnalazione è salvata su questo dispositivo.';
-
-  @override
-  String brainSettingsCellCountReadError(Object error) {
-    return 'Impossibile leggere il numero di celle: $error';
-  }
 
   @override
   String get brainSettingsResetSection => '🗑 REIMPOSTA BRAIN';
@@ -5488,11 +5482,6 @@ class AppLocalizationsIt extends AppLocalizations {
   String get doctorReportGenerate => 'Genera e condividi';
 
   @override
-  String doctorReportFailed(Object error) {
-    return 'Impossibile generare il resoconto: $error';
-  }
-
-  @override
   String get settingsRowBackupTitle => 'Backup';
 
   @override
@@ -7296,11 +7285,6 @@ class AppLocalizationsIt extends AppLocalizations {
   String get templatesStartStepByStep => 'Inizia passo dopo passo';
 
   @override
-  String templatesSaveFailed(Object error) {
-    return 'Impossibile salvare la routine: $error';
-  }
-
-  @override
   String templatesAddedToList(Object title) {
     return '✓ «$title» aggiunto alla lista delle routine';
   }
@@ -7329,11 +7313,6 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get templatesNextStep => 'Prossimo passaggio';
-
-  @override
-  String templatesAddFailed(Object error) {
-    return 'Impossibile aggiungere: $error';
-  }
 
   @override
   String get templatesUniversalTitle => 'Libreria';
@@ -7875,6 +7854,10 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get authCaptchaLabel => 'Controllo di sicurezza';
+
+  @override
+  String get authErrorNotInThisVersion =>
+      'L’accesso con account non è disponibile in questa versione. I tuoi dati restano su questo telefono.';
 
   @override
   String get onb2HeroTitle => 'Un\'IA che vede tutta la tua vita.';
@@ -10846,11 +10829,6 @@ class AppLocalizationsIt extends AppLocalizations {
       'L\'IA non è attiva. Il testo viene conservato; l\'inserimento manuale resta disponibile.';
 
   @override
-  String aiJournalStatusError(String error) {
-    return 'Errore: $error';
-  }
-
-  @override
   String routinesBuilderSaveFailedSnack(String error) {
     return 'Impossibile salvare: $error';
   }
@@ -10942,6 +10920,20 @@ class AppLocalizationsIt extends AppLocalizations {
       'Al momento l\'app non può accedere alla chiave di sicurezza dei dati. Riprova quando l\'archivio sicuro è disponibile oppure contatta l\'assistenza. Reimpostare i dati locali non ripristinerà l\'accesso alla chiave.';
 
   @override
+  String sysRecoveryKeyMissingBody(String feature) {
+    return 'I suoi dati sono ancora su questo telefono, ma la relativa chiave di sicurezza non è stata trasferita insieme a essi quando il telefono è stato sottoposto a backup o sostituito.\n\nSul vecchio telefono aggiorni l\'app e crei un file di trasferimento con “$feature” nelle Impostazioni. Oppure configuri di nuovo questo telefono da un backup crittografato del computer.\n\nSe non ha più il vecchio telefono, questi dati non possono essere aperti. Può reimpostare e ricominciare da zero.';
+  }
+
+  @override
+  String sysRecoveryKeyMissingBodyAndroid(String feature) {
+    return 'I suoi dati sono ancora su questo telefono, ma la relativa chiave di sicurezza non è stata trasferita insieme a essi quando il telefono è stato sottoposto a backup o sostituito.\n\nSul vecchio telefono aggiorni l\'app e crei un file di trasferimento con “$feature” nelle Impostazioni.\n\nSe non ha più il vecchio telefono, questi dati non possono essere aperti. Può reimpostare e ricominciare da zero.';
+  }
+
+  @override
+  String get sysRecoveryKeyMissingResetNote =>
+      'La reimpostazione cancella in modo permanente i dati di questo telefono. L\'operazione non può essere annullata.';
+
+  @override
   String get sysRecoveryRetry => 'Riprova';
 
   @override
@@ -10975,11 +10967,6 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get sysRecoveryConfirm => 'Conferma';
-
-  @override
-  String sysRecoveryResetFailed(String error) {
-    return 'Reimpostazione non riuscita: $error';
-  }
 
   @override
   String get safeRecoveryCriticalError => 'ERRORE CRITICO';
@@ -12667,11 +12654,6 @@ class AppLocalizationsIt extends AppLocalizations {
       'Alcuni giorni contenevano più registrazioni dell\'umore: è stata conservata solo l\'ultima nel file.';
 
   @override
-  String importErrorRead(String error) {
-    return 'Impossibile leggere il file: $error';
-  }
-
-  @override
   String get coursesTitle => 'Corsi';
 
   @override
@@ -13365,6 +13347,159 @@ class AppLocalizationsIt extends AppLocalizations {
       'Questa chat resta solo nella memoria di questo dispositivo. Non viene salvata né sincronizzata.';
 
   @override
+  String get xferFeatureName => 'Cambio telefono';
+
+  @override
+  String get xferNewPhoneEntry => 'Ho un backup del mio vecchio telefono';
+
+  @override
+  String get xferSettingsSub =>
+      'Trasferisca i suoi dati su un nuovo telefono con un file crittografato';
+
+  @override
+  String get xferExportIntro =>
+      'Verrà creato un file crittografato con i suoi dati e un codice. Metta il file sul nuovo telefono e inserisca lì il codice. Nulla lascia questo telefono, a meno che non condivida il file.';
+
+  @override
+  String get xferExportCreate => 'Crea file di trasferimento';
+
+  @override
+  String get xferExportWorking => 'Preparazione del file in corso…';
+
+  @override
+  String get xferExportCodeTitle => 'Il suo codice di trasferimento';
+
+  @override
+  String get xferExportCodeNote =>
+      'Annoti questo codice o lo conservi in un luogo sicuro. Senza di esso il file non può essere aperto e l\'app non lo conserva. Non invii il codice insieme al file.';
+
+  @override
+  String get xferExportShare => 'Condividi il file';
+
+  @override
+  String xferExportErrKeys(String contact) {
+    return 'Non è stato possibile leggere la chiave di sicurezza di questo telefono, quindi non è stato impacchettato nulla. Non è stato modificato nulla. Riprovi; se il problema persiste, contatti $contact.';
+  }
+
+  @override
+  String xferExportErrDatabase(String contact) {
+    return 'Non è stato possibile aprire i suoi dati per impacchettarli. Non è stato modificato nulla. Riprovi; se il problema persiste, contatti $contact.';
+  }
+
+  @override
+  String get xferExportErrConsistency =>
+      'Al momento non è stato possibile creare una copia coerente dei suoi dati. Non è stato modificato nulla. Chiuda le altre app e riprovi.';
+
+  @override
+  String get xferExportErrVerify =>
+      'Non è stato possibile verificare la copia, quindi non è stato creato alcun file. Non è stato modificato nulla. Riprovi.';
+
+  @override
+  String xferExportErrUnsupported(String contact) {
+    return 'Questo telefono contiene un file di dati che questa versione non può impacchettare in modo sicuro, quindi il file di trasferimento non è stato creato: un file con dati mancanti sarebbe peggio di nessun file. I suoi dati su questo telefono non sono stati toccati. Contatti $contact e la aiuteremo a trasferirli.';
+  }
+
+  @override
+  String xferExportErrOther(String contact) {
+    return 'Non è stato possibile creare il file di trasferimento. Non è stato modificato nulla. Riprovi; se il problema persiste, contatti $contact.';
+  }
+
+  @override
+  String get xferContactSupport => 'Contatta l\'assistenza';
+
+  @override
+  String get xferRestoreIntro =>
+      'Scelga il file di trasferimento creato sul suo vecchio telefono e inserisca il relativo codice. Funziona solo su un telefono che non contiene ancora dati di LifeOS.';
+
+  @override
+  String get xferRestorePickFile => 'Scegli il file di trasferimento';
+
+  @override
+  String xferRestoreFileChosen(String name) {
+    return 'File: $name';
+  }
+
+  @override
+  String get xferRestoreCodeLabel => 'Codice di trasferimento';
+
+  @override
+  String get xferRestoreStart => 'Trasferisci i miei dati su questo telefono';
+
+  @override
+  String get xferRestoreWorking =>
+      'Controllo del file e trasferimento dei suoi dati in corso…';
+
+  @override
+  String get xferRestoreErrCodeFormat =>
+      'Questo non sembra un codice di trasferimento. Lo controlli e riprovi.';
+
+  @override
+  String get xferRestoreErrWrong =>
+      'Il codice è errato o il file è danneggiato. Su questo telefono non è stato modificato nulla. Controlli il codice e il file.';
+
+  @override
+  String get xferRestoreErrNotPackage =>
+      'Questo non è un file di trasferimento di LifeOS. Non è stato modificato nulla.';
+
+  @override
+  String get xferRestoreErrNewer =>
+      'Questo file è stato creato da una versione più recente di LifeOS. Aggiorni l\'app su questo telefono e riprovi. Non è stato modificato nulla.';
+
+  @override
+  String get xferRestoreErrDamaged =>
+      'Il file è incompleto o danneggiato. Lo copi di nuovo dal vecchio telefono. Non è stato modificato nulla.';
+
+  @override
+  String get xferRestoreErrHasData =>
+      'Questo telefono contiene già dati di LifeOS, quindi non è stato sostituito nulla. Il trasferimento dei dati funziona solo su un telefono senza dati.';
+
+  @override
+  String get xferRestoreErrStorage =>
+      'Al momento non è stato possibile leggere l\'archivio sicuro del telefono. Non è stato modificato nulla. Riprovi tra un momento.';
+
+  @override
+  String get xferRestoreErrPlacement =>
+      'Il trasferimento dei suoi dati è stato interrotto. I suoi file sono al sicuro. Chiuda completamente LifeOS e lo riapra: il trasferimento proseguirà.';
+
+  @override
+  String get xferRestoreErrPending =>
+      'Un trasferimento è già in corso. Chiuda completamente LifeOS e lo riapra per proseguirlo.';
+
+  @override
+  String xferRestoreErrOther(String contact) {
+    return 'Non è stato possibile trasferire i suoi dati. Non è stato eliminato nulla. Riprovi; se il problema persiste, contatti $contact.';
+  }
+
+  @override
+  String get xferRestoreDoneTitle => 'I suoi dati sono su questo telefono';
+
+  @override
+  String get xferRestoreDoneBody =>
+      'Chiuda completamente LifeOS e lo riapra per continuare.';
+
+  @override
+  String get xferRestoreAsideNote =>
+      'I file di questo telefono che non è stato possibile leggere sono stati messi da parte, non eliminati.';
+
+  @override
+  String get xferResumeFailedTitle => 'Il trasferimento è stato interrotto';
+
+  @override
+  String get xferResumeFailedBody =>
+      'LifeOS non è riuscito a completare il trasferimento dei suoi dati. Non è stato eliminato nulla. Può riprovare oppure rinunciare a questo trasferimento e aprire l\'app normalmente.';
+
+  @override
+  String get xferResumeAbandon => 'Rinuncia a questo trasferimento';
+
+  @override
+  String get xferLegacyTitle => 'Vecchi backup non crittografati';
+
+  @override
+  String xferLegacyBody(int count) {
+    return 'Vecchi file di backup delle versioni precedenti: $count. Sono salvati su questo telefono senza crittografia e contengono le sue voci come testo normale.';
+  }
+
+  @override
   String get todayPriorityTitle => 'Da non dimenticare';
 
   @override
@@ -13451,6 +13586,32 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get todayPrioritySourceParsedAi => 'Letto dal tuo testo';
+
+  @override
+  String xferLegacyHint(String feature) {
+    return 'Desidera conservare una copia? Prima crei un file crittografato con “$feature”.';
+  }
+
+  @override
+  String get xferLegacyDelete => 'Elimina';
+
+  @override
+  String get xferLegacyKeep => 'Mantieni per ora';
+
+  @override
+  String get xferLegacyConfirmTitle => 'Eliminare i vecchi file di backup?';
+
+  @override
+  String get xferLegacyConfirmBody =>
+      'Verranno eliminati da questo telefono e non potranno essere recuperati.';
+
+  @override
+  String get xferLegacyDeleted => 'Vecchi file di backup eliminati.';
+
+  @override
+  String xferBackupNotice(String feature) {
+    return 'Non vengono più creati nuovi backup in testo normale. Per eseguire il backup o trasferire i suoi dati, usi “$feature” nelle Impostazioni.';
+  }
 
   @override
   String get memoryAskEntry => 'Chiedi ai miei registri';
@@ -14545,4 +14706,274 @@ class AppLocalizationsIt extends AppLocalizations {
   @override
   String get chatEditFixLifestyleUnsupported =>
       'Non posso modificare una voce stile di vita dalla chat. Eliminala e aggiungila di nuovo con i dati giusti. Non ho cambiato nulla.';
+
+  @override
+  String get backupFileUnusable =>
+      'Non è stato possibile usare questo file di backup. Controlli il file e riprovi.';
+
+  @override
+  String get fullExportRowTitle => 'Scarica tutti i miei dati (leggibili)';
+
+  @override
+  String get fullExportIntro =>
+      'Ottenga un unico file ZIP con tutti i suoi dati in file semplici e leggibili. Serve per leggere i suoi dati e portarli altrove; non può essere ripristinato nell\'app.';
+
+  @override
+  String get fullExportWarning =>
+      'Questo file non è cifrato. Contiene i suoi dati di salute e finanziari. Faccia attenzione a dove lo salva e a chi lo invia.';
+
+  @override
+  String get fullExportButton => 'Crea e condividi il file';
+
+  @override
+  String get fullExportWorking => 'Preparazione del file in corso…';
+
+  @override
+  String get fullExportError =>
+      'Non è stato possibile creare il file. Non è stato modificato nulla. Riprovi.';
+
+  @override
+  String get fullExportReadme =>
+      'LifeOS - esportazione leggibile di tutti i suoi dati\n====================================================\nQuesto ZIP è una copia semplice e NON CIFRATA dei suoi dati, creata perché li possa leggere e portare altrove. Contiene informazioni di salute e finanziarie: lo conservi con cura.\n- manifest.json elenca ogni file, il numero di righe e ciò che è stato escluso, con il motivo.\n- db/<tabella>.json: un array JSON per ogni tabella del database.\n- boxes/<box>.json: un array JSON di coppie chiave e valore per ogni box di archiviazione dell\'app.\n- Segreti, chiavi, cache e registri di sistema NON sono inclusi (vedi il manifesto).\n- Questo file non può essere ripristinato nell\'app. Per questo usi il file di trasferimento cifrato.\n';
+
+  @override
+  String get consentTitle => 'Autorizzazioni';
+
+  @override
+  String get consentRequiredBadge => 'Necessario per questa richiesta';
+
+  @override
+  String get consentAiTitle => 'Invio all\'IA';
+
+  @override
+  String get consentAiBody =>
+      'Il testo che scrivi viene inviato tramite il server di LifeOS al fornitore di IA per risponderti o trasformarlo in voci. Può includere dati sulla salute o altre informazioni sensibili che hai scritto e viene elaborato negli Stati Uniti. Una volta inviato, non può essere richiamato.';
+
+  @override
+  String get consentAiGrant => 'Consenti l\'invio all\'IA';
+
+  @override
+  String get consentAiWithdraw => 'Revoca l\'autorizzazione IA';
+
+  @override
+  String get consentAiReconsent => 'Conferma di nuovo l\'autorizzazione IA';
+
+  @override
+  String get consentHealthTitle => 'Dati sulla salute';
+
+  @override
+  String get consentHealthBody =>
+      'Consenti che i dati della tua piattaforma salute siano elaborati nell\'app.';
+
+  @override
+  String get consentHealthGrant => 'Consenti i dati sulla salute';
+
+  @override
+  String get consentHealthWithdraw => 'Revoca l\'autorizzazione salute';
+
+  @override
+  String get consentHealthReconsent =>
+      'Conferma di nuovo l\'autorizzazione salute';
+
+  @override
+  String get consentCrashTitle => 'Report di arresto anomalo';
+
+  @override
+  String get consentCrashBody =>
+      'Quando l\'app si arresta, viene inviato un report tecnico senza contenuti personali.';
+
+  @override
+  String get consentCrashGrant => 'Consenti i report di arresto anomalo';
+
+  @override
+  String get consentCrashWithdraw =>
+      'Revoca l\'autorizzazione ai report di arresto anomalo';
+
+  @override
+  String get consentCrashReconsent =>
+      'Conferma di nuovo l\'autorizzazione ai report di arresto anomalo';
+
+  @override
+  String get consentExternalTitle => 'Accesso IA esterno';
+
+  @override
+  String get consentExternalBody =>
+      'Consenti a uno strumento di IA esterno di accedere ai riepiloghi che scegli.';
+
+  @override
+  String get consentExternalGrant => 'Consenti l\'accesso esterno';
+
+  @override
+  String get consentExternalWithdraw =>
+      'Revoca l\'autorizzazione all\'accesso esterno';
+
+  @override
+  String get consentExternalReconsent =>
+      'Conferma di nuovo l\'autorizzazione all\'accesso esterno';
+
+  @override
+  String get consentNotNow => 'Non ora';
+
+  @override
+  String get consentStatusNotAsked => 'Disattivato';
+
+  @override
+  String get consentStatusGranted => 'Attivo';
+
+  @override
+  String get consentStatusWithdrawn => 'Revocato';
+
+  @override
+  String get consentStatusNeedsReconsent =>
+      'Il testo è cambiato, conferma di nuovo';
+
+  @override
+  String get consentStatusOtherAccount => 'Disattivato per questo account';
+
+  @override
+  String get consentScopeFinance => 'Testi di finanza';
+
+  @override
+  String get consentScopeRelationships => 'Note sulle relazioni';
+
+  @override
+  String get consentAiTasksTitle => 'Funzioni IA';
+
+  @override
+  String get consentTaskAsk => 'Chat';
+
+  @override
+  String get consentTaskJournalExtract => 'Voci dal diario';
+
+  @override
+  String get consentTaskMetricsExtract => 'Voci dalle misurazioni';
+
+  @override
+  String get consentTaskOpen => 'Attivo';
+
+  @override
+  String get consentTaskClosed => 'Disattivato';
+
+  @override
+  String get consentExtractionNeedsBoth =>
+      'Questa funzione richiede insieme l\'autorizzazione salute e quella finanza; se ne manca una, resta disattivata.';
+
+  @override
+  String get consentGrantFinance => 'Consenti i testi di finanza';
+
+  @override
+  String get consentGrantRelationships => 'Consenti le note sulle relazioni';
+
+  @override
+  String get consentOutcomeSignedOut =>
+      'Accedi prima per usare questa autorizzazione.';
+
+  @override
+  String get consentOutcomeStorageFailed =>
+      'Non è stato possibile salvare la scelta; l\'autorizzazione non è stata attivata.';
+
+  @override
+  String get consentOutcomeServerPending =>
+      'Salvato, ma non ha raggiunto il server; si riproverà alla riapertura dell\'app, al nuovo accesso o all\'apertura di questa schermata.';
+
+  @override
+  String get consentOutcomeWithdrawnUnsaved =>
+      'L\'autorizzazione è stata disattivata ma il registro non è stato salvato; ricontrolla alla riapertura dell\'app.';
+
+  @override
+  String get privacyConsentCardTitle => 'Autorizzazioni';
+
+  @override
+  String get privacyConsentCardBody =>
+      'Vedi e modifica cosa può fare LifeOS con IA, dati sulla salute, report di arresto anomalo e accesso esterno. Ogni autorizzazione è separata e resta disattivata finché non la attivi.';
+
+  @override
+  String get privacyConsentCardButton => 'Gestisci le autorizzazioni';
+
+  @override
+  String get appFailureNetworkWhat =>
+      'Sei offline, quindi non è stato possibile raggiungere internet.';
+
+  @override
+  String get appFailureNetworkSafe =>
+      'I tuoi dati sono al sicuro su questo dispositivo.';
+
+  @override
+  String get appFailureNetworkAction => 'Controlla la connessione e riprova.';
+
+  @override
+  String get appFailureSessionWhat => 'La tua sessione è terminata.';
+
+  @override
+  String get appFailureSessionSafe =>
+      'Nulla di ciò che hai salvato qui è andato perso.';
+
+  @override
+  String get appFailureSessionAction => 'Accedi di nuovo per continuare.';
+
+  @override
+  String get appFailureRateLimitedWhat => 'Troppe richieste in poco tempo.';
+
+  @override
+  String get appFailureRateLimitedSafe =>
+      'I tuoi dati sono al sicuro su questo dispositivo.';
+
+  @override
+  String get appFailureRateLimitedAction => 'Aspetta un momento, poi riprova.';
+
+  @override
+  String get appFailureConflictWhat =>
+      'Questo elemento è stato modificato altrove nello stesso momento.';
+
+  @override
+  String get appFailureConflictSafe =>
+      'Le due versioni sono in conflitto; la versione su questo dispositivo è ancora lì.';
+
+  @override
+  String get appFailureConflictAction =>
+      'Ricarica per vedere l\'ultima versione, poi rifai la modifica se serve.';
+
+  @override
+  String get appFailureOutcomeUnknownWhat =>
+      'Non siamo riusciti a confermare se l\'operazione è andata a buon fine.';
+
+  @override
+  String get appFailureOutcomeUnknownSafe =>
+      'La tua voce è ancora su questo dispositivo.';
+
+  @override
+  String get appFailureOutcomeUnknownAction =>
+      'Controlla l\'elenco prima di rifarlo; potrebbe essere già salvato.';
+
+  @override
+  String get appFailureStorageWhat =>
+      'Questo dispositivo non è riuscito a leggere o scrivere l\'archivio protetto.';
+
+  @override
+  String get appFailureStorageSafe => 'Non abbiamo eliminato nulla.';
+
+  @override
+  String get appFailureStorageAction =>
+      'Libera spazio o riavvia l\'app, poi riprova.';
+
+  @override
+  String get appFailureValidationWhat => 'Alcuni dati non sono validi.';
+
+  @override
+  String get appFailureValidationSafe =>
+      'Non è stato ancora salvato nulla e nulla è andato perso.';
+
+  @override
+  String get appFailureValidationAction => 'Correggi i dati e riprova.';
+
+  @override
+  String get appFailureUnknownWhat => 'Si è verificato un problema imprevisto.';
+
+  @override
+  String get appFailureUnknownSafe =>
+      'Nulla è stato eliminato; l\'ultima modifica potrebbe non essere stata salvata.';
+
+  @override
+  String get appFailureUnknownAction =>
+      'Riavvia l\'app. Se continua, contatta l\'assistenza.';
 }

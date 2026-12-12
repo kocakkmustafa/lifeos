@@ -28,6 +28,7 @@ import 'package:lifeos/core/services/supabase_dtos.dart';
 import 'package:lifeos/core/services/sync_service.dart';
 import 'package:lifeos/core/storage/hive_service.dart';
 import 'package:lifeos/core/sync/encrypted_sync_repository.dart';
+import 'package:lifeos/core/sync/sync_error_code.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 const _host = 'lifeos-write-path-audit.invalid';
@@ -65,7 +66,11 @@ class _RecordingRest {
     request: request,
   );
 
+  /// Doluysa her istek bu iletiyle `SocketException` fırlatır (hata yolu).
+  String? failWith;
+
   Future<http.Response> send(http.Request request) async {
+    if (failWith != null) throw SocketException(failWith!);
     // SyncService'in genel catch'i istisnaları yuttuğu için burada expect atmak
     // sızıntıyı gizler: yabancı ana makine istekleri toplanır, tearDown'da denetlenir.
     if (request.url.host != _host) foreign.add(request);
@@ -248,13 +253,39 @@ void main() {
       // Sessiz başarı yok: durum hata, ileti sabit ve içerik taşımaz.
       final meta = HiveService.readScopedMeta();
       expect(meta['syncStatus'], 'error');
-      expect(
-        meta['lastSyncError'],
-        contains(SyncService.kPlainPathClosedMessage),
-      );
+      expect(meta['lastSyncError'], kSyncErrPlainPathClosed);
       expect(meta['lastSyncError'], isNot(contains(_trackerTitle)));
     },
   );
+
+  // YENİ-10 dilim 5 (a): hata iletisi düz `app_meta`ya ham yazılmaz; yalnız kod.
+  test('D · eşitleme hatası: syncLogs ve lastSyncError yalnız kod taşır, ham '
+      'ileti app_meta baytlarında yok', () async {
+    const probe = 'SYNC_ERR_PROBE_YENI10E';
+    SyncService.debugCloudSyncAvailableOverride = true;
+    await seedLocalAndEnable(encryptedPath: true);
+    rest.failWith = probe;
+    await SyncService.syncNow();
+
+    final meta = HiveService.readScopedMeta();
+    expect(meta['syncStatus'], 'error');
+    // Tür sahte istemciden geçerken değişebilir; sözleşme: sabit kümeden kod.
+    final code = meta['lastSyncError'] as String;
+    expect(kSyncErrorCodes, contains(code));
+    final errors = HiveService.readSyncLogs().where(
+      (l) => l['status'] == 'error',
+    );
+    expect(errors, isNotEmpty);
+    for (final log in errors) {
+      expect(log['code'], code);
+      expect(log.containsKey('message'), isFalse);
+    }
+    await Hive.close();
+    final raw = File('${directory.path}/app_meta.hive').readAsBytesSync();
+    expect(utf8.decode(raw, allowMalformed: true), isNot(contains(probe)));
+    // Okuma yanlış pozitif vermesin: kod gerçekten diskte.
+    expect(utf8.decode(raw, allowMalformed: true), contains(code));
+  });
 
   test('C · bayrak açık + şifreli yol açık → düz tablolara yazım 0; şifreli '
       'gövdede düz metin yok', () async {
