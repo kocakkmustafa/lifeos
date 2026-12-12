@@ -75,6 +75,7 @@ void main() {
   });
 
   tearDown(() async {
+    NotificationService.debugWriter = null;
     EncryptedBoxOpener.debugCipherProvider = null;
     await Hive.close();
     if (tempDir.existsSync()) await tempDir.delete(recursive: true);
@@ -234,9 +235,8 @@ void main() {
           minute: 0,
         ),
       );
-      await NotificationService.saveReminders();
-      // addReminder kendi kaydını beklemeden başlatır; bitsin (kutu kapanmadan).
-      await Future<void>.delayed(const Duration(milliseconds: 300));
+      // addReminder kaydı zincirde yapar; bitsin (kutu kapanmadan).
+      await NotificationService.settled;
       expect(metaHasPersonal(), isFalse);
       expect(jsonEncode(PersonalMetaBox.read()['reminders']), contains('r9'));
       await Hive.close();
@@ -320,6 +320,48 @@ void main() {
       expect(NotificationService.reminders.map((r) => r.id), ['k1']);
     },
   );
+
+  test('5d geçici hatayla başarısız A, ardından başarılı B: B kalıcı ve '
+      'bellekte; zincir çalışmaya devam eder', () async {
+    EncryptedBoxOpener.debugCipherProvider = null;
+    await HiveService.initForTesting(tempDir.path);
+    resyncFromStore();
+    expect(NotificationService.reminders, isEmpty);
+    var calls = 0;
+    List<Object?>? persisted;
+    NotificationService.debugWriter = (data) async {
+      if (++calls == 1) throw StateError('geçici hata');
+      persisted = data['reminders'] as List<Object?>;
+    };
+    NotificationService.addReminder(rem('a')); // başarısız olacak
+    NotificationService.addReminder(rem('b')); // sırada bekliyor
+    await NotificationService.settled;
+    expect(NotificationService.reminders.map((r) => r.id), ['b']);
+    expect(persisted!.map((e) => (e as Map)['id']), ['b']);
+    NotificationService.addReminder(rem('c')); // zincir hâlâ canlı
+    await NotificationService.settled;
+    expect(NotificationService.reminders.map((r) => r.id), ['b', 'c']);
+    expect(persisted!.map((e) => (e as Map)['id']), ['b', 'c']);
+  });
+
+  test('5e bozuk hatırlatıcı öğesi atlanır, açılış çökmez', () async {
+    EncryptedBoxOpener.debugCipherProvider = null;
+    await HiveService.initForTesting(tempDir.path);
+    await HiveService.writeAppMeta({
+      'reminders': [
+        rem('ok').toMap(),
+        {'id': 1},
+        'x',
+        {'id': 'z', 'title': 't', 'hour': 'bozuk', 'minute': 0},
+      ],
+    });
+    await HiveService.initForTesting(tempDir.path);
+    expect(resyncFromStore, returnsNormally);
+    expect(NotificationService.reminders.map((r) => r.id), ['ok']);
+    await HiveService.writeAppMeta({'reminders': 5});
+    expect(resyncFromStore, returnsNormally);
+    expect(NotificationService.reminders, isEmpty);
+  });
 
   test('6 kutuda anahtar varken bayat eski kopya değil yeni döner', () async {
     await boot();
