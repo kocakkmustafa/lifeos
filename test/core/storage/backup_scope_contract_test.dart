@@ -336,9 +336,12 @@ const Map<String, ({int count, String reason})> _dynamicBoxExceptions = {
         'listesinden gelir (tümü _boxes\'ta, testte eşleşir)',
   ),
   'lib/core/storage/hive_service.dart::boxName': (
-    count: 11,
+    count: 5,
     reason:
-        '_backupSectionBoxes değerleri: JSON yedek bölümleri, testte eşleşir',
+        '_backupSectionBoxes değerleri (JSON yedek bölümleri, testte eşleşir; '
+        '3 çağrı) ve _scopedBoxNames döngüleri (hesap kapsamlı sabitler, '
+        'tümü _boxes\'ta; 2 çağrı). YENİ-10c: eski göç döngüsünün `boxName` '
+        'çağrıları LegacyPlainMigration\'a taşındı',
   ),
   'lib/core/storage/hive_service.dart::entry.value': (
     count: 1,
@@ -346,10 +349,19 @@ const Map<String, ({int count, String reason})> _dynamicBoxExceptions = {
         '_backupSectionBoxes değerleri: JSON yedek bölümleri, testte eşleşir',
   ),
   'lib/core/storage/hive_service.dart::name': (
-    count: 2,
+    count: 5,
     reason:
-        '_sensitiveBoxNames döngüsü: adlar hive_service sabitleridir '
-        '(tümü _boxes\'ta)',
+        '`_openMapBox` ve `_openDynamicBox` gövdeleri (ad çağıran '
+        'hive_service `_…BoxName` sabitlerinden) ve YENİ-10c '
+        '`_migrateUnencryptedBoxes` openTyped (3 çağrı; adlar '
+        '_sensitiveBoxNames sabitleri): tümü _boxes\'ta',
+  ),
+  'lib/core/storage/legacy_plain_migration.dart::name': (
+    count: 3,
+    reason:
+        'YENİ-10c `LegacyPlainMigration.openLog`: ad yalnız hive_service '
+        'günlük kutu sabitlerinden (app_health_logs, conflict_audits = '
+        'logBoxNames); ikisi de _boxes\'ta',
   ),
   'lib/features/finance/data/finance_owner_purge.dart::name': (
     count: 7,

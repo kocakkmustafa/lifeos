@@ -80,6 +80,11 @@ class EncryptedBoxOpener {
     }
   }
 
+  /// YENİ-10c: kutu defterde "şifreli ve tamam" (`true`) olarak kayıtlı mı?
+  /// Göç aşamaları (`copying`/`promoting`) ve kayıtsız kutu `false` döner.
+  static Future<bool> isCommitted(String name) async =>
+      (await _registry()).get(name.toLowerCase()) == true;
+
   /// Every box name this opener has ever registered — either pre-declared
   /// via [registerExternallyEncrypted] or discovered by [open] itself
   /// (including ones migrated from legacy plaintext). LIFEOS-P0-03: this
