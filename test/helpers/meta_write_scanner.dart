@@ -135,12 +135,18 @@ class ConstTable {
   /// `...Sınıf.ad` yayılımı: [file]ın kendi ya da DOĞRUDAN içe aldığı
   /// dosyalardaki `const Set<String> ad = {…}` kümesi; ögeleri dizge/sabit ya
   /// da (iç içe) başka `...Sınıf.ad` yayılımı olabilir ve tanımlandığı dosyada
-  /// çözülür. Bulunamayan, sınıfsız ya da çözülemeyen her öge → null.
+  /// çözülür. Bulunamayan, sınıfsız ya da çözülemeyen her öge → null. Aynı
+  /// `Sınıf.ad` birden çok adaya (kendi + içe alınan dosyalar) çıkarsa hangisi
+  /// olduğu bilinemez → null (birini seçip yanlış yeşil vermez).
   Set<String>? resolveSpread(String file, String expr, {int depth = 0}) {
     if (depth > 8 || !RegExp(r'^\w+\.\w+$').hasMatch(expr)) return null;
-    for (final f in [file, ...?_imports[file]]) {
-      final items = _sets[f]?[expr];
-      if (items == null) continue;
+    final candidates = [
+      for (final f in {file, ...?_imports[file]})
+        if (_sets[f]?[expr] != null) f,
+    ];
+    if (candidates.length != 1) return null;
+    for (final f in candidates) {
+      final items = _sets[f]![expr]!;
       final out = <String>{};
       for (final item in items) {
         final Set<String>? v;
