@@ -1,5 +1,5 @@
 import 'dart:math' as math;
-import 'package:lifeos/core/storage/hive_service.dart';
+import 'package:lifeos/core/storage/personal_meta_box.dart';
 
 // ─── Enums ──────────────────────────────────────────────────────────────────
 
@@ -114,7 +114,7 @@ class HabitScienceService {
 
   /// Record habit completion for a day
   Future<void> logCompletion(String habitId) async {
-    final meta = HiveService.readAppMeta() ?? {};
+    final meta = PersonalMetaBox.read();
     final logs = _readLogs(meta);
 
     final dateKey = _getDateKey(DateTime.now());
@@ -126,7 +126,7 @@ class HabitScienceService {
       'completedAt': DateTime.now().toIso8601String(),
     };
 
-    await HiveService.writeAppMeta({
+    await PersonalMetaBox.write({
       ...meta,
       'habitLogs': logs,
     });
@@ -134,7 +134,7 @@ class HabitScienceService {
 
   /// Check if habit was completed on a specific date
   bool isCompletedOnDate(String habitId, DateTime date) {
-    final meta = HiveService.readAppMeta() ?? {};
+    final meta = PersonalMetaBox.read();
     final logs = _readLogs(meta);
 
     final dateKey = _getDateKey(date);
@@ -145,7 +145,7 @@ class HabitScienceService {
 
   /// Get streak data with grace period (1 missed day = streak safe)
   StreakData getStreakData(String habitId) {
-    final meta = HiveService.readAppMeta() ?? {};
+    final meta = PersonalMetaBox.read();
     final logs = _readLogs(meta);
 
     int currentStreak = 0;
@@ -211,7 +211,7 @@ class HabitScienceService {
 
   /// Calculate consistency rate (completed / target days)
   double getConsistencyRate(String habitId, int targetFrequencyPerWeek) {
-    final meta = HiveService.readAppMeta() ?? {};
+    final meta = PersonalMetaBox.read();
     final logs = _readLogs(meta);
 
     final now = DateTime.now();
@@ -244,7 +244,7 @@ class HabitScienceService {
     int targetFrequencyPerWeek, {
     int days = 30,
   }) {
-    final meta = HiveService.readAppMeta() ?? {};
+    final meta = PersonalMetaBox.read();
     final logs = _readLogs(meta);
 
     final now = DateTime.now();
@@ -289,7 +289,7 @@ class HabitScienceService {
     required String parentHabitId,
     required String childHabitId,
   }) async {
-    final meta = HiveService.readAppMeta() ?? {};
+    final meta = PersonalMetaBox.read();
     final stacks = _readStacks(meta);
 
     final stackKey = '${parentHabitId}_$childHabitId';
@@ -299,7 +299,7 @@ class HabitScienceService {
       'createdAt': DateTime.now().toIso8601String(),
     };
 
-    await HiveService.writeAppMeta({
+    await PersonalMetaBox.write({
       ...meta,
       'habitStacks': stacks,
     });
@@ -307,7 +307,7 @@ class HabitScienceService {
 
   /// Get child habits in stack
   List<String> getChildHabits(String parentHabitId) {
-    final meta = HiveService.readAppMeta() ?? {};
+    final meta = PersonalMetaBox.read();
     final stacks = _readStacks(meta);
 
     final children = <String>[];
@@ -322,7 +322,7 @@ class HabitScienceService {
 
   /// Get parent habit in stack
   String? getParentHabit(String childHabitId) {
-    final meta = HiveService.readAppMeta() ?? {};
+    final meta = PersonalMetaBox.read();
     final stacks = _readStacks(meta);
 
     for (final data in stacks.values) {

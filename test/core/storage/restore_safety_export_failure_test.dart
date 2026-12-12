@@ -12,7 +12,11 @@ import 'package:lifeos/core/storage/hive_service.dart';
 import 'package:path_provider_platform_interface/path_provider_platform_interface.dart';
 
 // Only the platform directory lookup is adapted. The production restore,
-// export, scope lifetime, cipher, Hive boxes and filesystem writes are real.
+// scope lifetime, cipher, Hive boxes and filesystem are real.
+//
+// LIFE-142 PR3: restore no longer writes a plain-JSON "safety export" before
+// it clears data. These tests lock the new truth: restore succeeds without
+// creating any file, and a broken backup leaves the data untouched.
 final class _FixturePaths extends PathProviderPlatform {
   _FixturePaths(this.documents);
   final Directory documents;
@@ -24,6 +28,7 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   late Directory root;
   late Directory documents;
+  late Directory exportDir;
   late PathProviderPlatform previousPaths;
   final cipher = HiveAesCipher(List<int>.generate(32, (i) => i + 1));
   const owner = 'synthetic-restore-owner';
@@ -54,6 +59,7 @@ void main() {
   setUp(() async {
     root = await Directory.systemTemp.createTemp('lifeos_restore_preflight_');
     documents = await Directory('${root.path}/documents').create();
+    exportDir = await Directory('${root.path}/export-dir').create();
     previousPaths = PathProviderPlatform.instance;
     PathProviderPlatform.instance = _FixturePaths(documents);
     FlutterSecureStorage.setMockInitialValues({
@@ -97,83 +103,113 @@ void main() {
     await root.delete(recursive: true);
   });
 
-  test(
-    'real safety-export directory failure preserves data after reopen',
-    () async {
-      final before = await snapshotData();
-      final obstacle = File('${documents.path}/lifeos_backups');
-      await obstacle.writeAsString('synthetic obstacle bytes', flush: true);
-      Object? error;
-      try {
-        await HiveService.restoreBackupFromJson(
-          jsonEncode(replacement),
-          mode: RestoreMode.replace,
-        );
-      } catch (caught) {
-        error = caught;
+  // Every place the removed safety export could have written to.
+  Future<List<String>> strayFiles() async {
+    final found = <String>[];
+    for (final dir in [documents, exportDir, Directory(root.path)]) {
+      if (!await dir.exists()) continue;
+      await for (final entity in dir.list(recursive: true)) {
+        final path = entity.path;
+        if (path.startsWith('${root.path}/hive')) continue;
+        if (entity is File) found.add(path.substring(root.path.length));
       }
-      // Inspect persistence even when the vulnerable implementation returned
-      // success. This checks the original data after a fresh Hive reopen.
-      await reopen();
-      final after = await snapshotData();
-      expect(await obstacle.readAsString(), 'synthetic obstacle bytes');
-      expect(
-        {
-          'errorIsFileSystemException': error is FileSystemException,
-          'data': after,
-        },
-        {'errorIsFileSystemException': true, 'data': before},
-      );
-    },
-  );
+    }
+    return (found.toSet().toList())..sort();
+  }
 
-  test(
-    'no supported safety-export destination preserves data after reopen',
-    () async {
-      final before = await snapshotData();
-      HiveService.debugBackupOperatingSystem = 'linux';
-      Object? error;
-      try {
-        await HiveService.restoreBackupFromJson(
-          jsonEncode(replacement),
-          mode: RestoreMode.replace,
-        );
-      } catch (caught) {
-        error = caught;
-      }
-      await reopen();
-      final after = await snapshotData();
-      expect(
-        {'errorIsStateError': error is StateError, 'data': after},
-        {'errorIsStateError': true, 'data': before},
-      );
-    },
-  );
+  Future<void> expectReplaced() async {
+    await reopen();
+    expect(HiveService.readTrackers().map((row) => row['id']), [
+      'imported-tracker',
+    ]);
+    expect(HiveService.readTrackerEntries().map((row) => row['id']), [
+      'imported-entry',
+    ]);
+    expect(HiveService.readJournalEntriesRaw(), isEmpty);
+  }
 
-  test(
-    'successful safety export permits replacement and keeps recovery data',
-    () async {
-      final before = await snapshotData();
+  for (final os in ['ios', 'android', 'macos', 'linux', 'windows']) {
+    test('$os: restore succeeds and writes no plain copy anywhere', () async {
+      HiveService.debugBackupOperatingSystem = os;
+      expect(await strayFiles(), isEmpty);
       await HiveService.restoreBackupFromJson(
         jsonEncode(replacement),
         mode: RestoreMode.replace,
       );
-      final exports = await Directory('${documents.path}/lifeos_backups')
-          .list(recursive: true, followLinks: false)
-          .where((entry) => entry is File && entry.path.endsWith('.json'))
-          .cast<File>()
-          .toList();
-      expect(exports, hasLength(1));
-      final recovery = jsonDecode(await exports.single.readAsString()) as Map;
-      expect(recovery['data'], before);
-      await reopen();
-      expect(HiveService.readTrackers().map((row) => row['id']), [
-        'imported-tracker',
-      ]);
-      expect(HiveService.readTrackerEntries().map((row) => row['id']), [
-        'imported-entry',
-      ]);
-      expect(HiveService.readJournalEntriesRaw(), isEmpty);
+      expect(
+        await strayFiles(),
+        isEmpty,
+        reason: 'no plain-JSON recovery copy may be written on restore',
+      );
+      expect(
+        await Directory('${documents.path}/lifeos_backups').exists(),
+        isFalse,
+      );
+      await expectReplaced();
+    });
+  }
+
+  test('debug export directory receives nothing during restore', () async {
+    HiveService.debugBackupExportDirectory = exportDir.path;
+    await HiveService.restoreBackupFromJson(
+      jsonEncode(replacement),
+      mode: RestoreMode.replace,
+    );
+    expect(await exportDir.list().toList(), isEmpty);
+    expect(await strayFiles(), isEmpty);
+    await expectReplaced();
+  });
+
+  test(
+    'a file blocking the managed folder no longer blocks restore and stays',
+    () async {
+      final obstacle = File('${documents.path}/lifeos_backups');
+      await obstacle.writeAsString('synthetic obstacle bytes', flush: true);
+      await HiveService.restoreBackupFromJson(
+        jsonEncode(replacement),
+        mode: RestoreMode.replace,
+      );
+      expect(await obstacle.readAsString(), 'synthetic obstacle bytes');
+      await expectReplaced();
     },
   );
+
+  test('restore with no supported export destination succeeds', () async {
+    HiveService.debugBackupOperatingSystem = 'linux';
+    HiveService.debugBackupHomeDirectory = '';
+    await HiveService.restoreBackupFromJson(
+      jsonEncode(replacement),
+      mode: RestoreMode.replace,
+    );
+    expect(await strayFiles(), isEmpty);
+    await expectReplaced();
+  });
+
+  for (final broken in [
+    'not json at all',
+    '[]',
+    '"just a string"',
+    '{"meta":{"schemaVersion":1}}', // data bölümü yok: veriyi silerdi
+    '{"meta":{},"data":"x"}',
+  ]) {
+    test('broken backup "$broken" fails and leaves data unchanged', () async {
+      final before = await snapshotData();
+      Object? error;
+      try {
+        await HiveService.restoreBackupFromJson(
+          broken,
+          mode: RestoreMode.replace,
+        );
+      } catch (caught) {
+        error = caught;
+      }
+      expect(error, isNotNull);
+      await reopen();
+      expect(await snapshotData(), before);
+      expect(HiveService.readTrackers().map((row) => row['id']), [
+        'original-tracker',
+      ]);
+      expect(await strayFiles(), isEmpty);
+    });
+  }
 }

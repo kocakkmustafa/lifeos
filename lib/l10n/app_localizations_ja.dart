@@ -1,5 +1,6 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
+
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -7568,6 +7569,10 @@ class AppLocalizationsJa extends AppLocalizations {
   String get authErrorUnavailable => 'リクエストを完了できませんでした。もう一度お試しください。';
 
   @override
+  String get authErrorNotInThisVersion =>
+      'このバージョンではアカウントへのログインは利用できません。データはこの端末に保存されたままです。';
+
+  @override
   String get onb2HeroTitle => '暮らし全体を見渡すAI。';
 
   @override
@@ -10510,6 +10515,20 @@ class AppLocalizationsJa extends AppLocalizations {
       '現在、データのセキュリティキーにアクセスできません。安全な保存領域が利用できる状態で再試行するか、サポートにお問い合わせください。端末内データをリセットしても、キーへのアクセスは復旧しません。';
 
   @override
+  String sysRecoveryKeyMissingBody(String feature) {
+    return 'データはまだこの端末にありますが、端末のバックアップや機種の切り替えの際に、セキュリティキーが一緒に引き継がれませんでした。\n\n古い端末でアプリを更新し、設定の“$feature”で移行ファイルを作成してください。または、暗号化されたコンピューターのバックアップからこの端末を設定し直してください。\n\n古い端末をお持ちでない場合、このデータは開けません。リセットして最初からやり直せます。';
+  }
+
+  @override
+  String sysRecoveryKeyMissingBodyAndroid(String feature) {
+    return 'データはまだこの端末にありますが、端末のバックアップや機種の切り替えの際に、セキュリティキーが一緒に引き継がれませんでした。\n\n古い端末でアプリを更新し、設定の“$feature”で移行ファイルを作成してください。\n\n古い端末をお持ちでない場合、このデータは開けません。リセットして最初からやり直せます。';
+  }
+
+  @override
+  String get sysRecoveryKeyMissingResetNote =>
+      'リセットすると、このスマートフォン内のデータは完全に削除され、元に戻せません。';
+
+  @override
   String get sysRecoveryRetry => '再試行';
 
   @override
@@ -12787,6 +12806,153 @@ class AppLocalizationsJa extends AppLocalizations {
   String get brainChatDeviceOnly => 'このチャットはこの端末のメモリ上にのみ存在し、保存も同期もされません。';
 
   @override
+  String get xferFeatureName => '機種変更します';
+
+  @override
+  String get xferNewPhoneEntry => '古い端末のバックアップがあります';
+
+  @override
+  String get xferSettingsSub => '暗号化したファイルで、データを新しい端末に移せます';
+
+  @override
+  String get xferExportIntro =>
+      'データとコードを含む暗号化ファイルを作成します。ファイルを新しい端末に入れ、そこでコードを入力してください。ファイルを共有しない限り、この端末から外に出るものはありません。';
+
+  @override
+  String get xferExportCreate => '移行ファイルを作成';
+
+  @override
+  String get xferExportWorking => 'ファイルを準備しています…';
+
+  @override
+  String get xferExportCodeTitle => '移行コード';
+
+  @override
+  String get xferExportCodeNote =>
+      'このコードを書き留めるか、安全な場所に保管してください。コードがないとファイルは開けず、アプリもコードを保存しません。コードをファイルと一緒に送らないでください。';
+
+  @override
+  String get xferExportShare => 'ファイルを共有';
+
+  @override
+  String xferExportErrKeys(String contact) {
+    return 'この端末のセキュリティキーを読み取れなかったため、何もまとめられませんでした。何も変更されていません。もう一度お試しください。繰り返し起こる場合は、$contactまでご連絡ください。';
+  }
+
+  @override
+  String xferExportErrDatabase(String contact) {
+    return 'データをまとめるために開くことができませんでした。何も変更されていません。もう一度お試しください。繰り返し起こる場合は、$contactまでご連絡ください。';
+  }
+
+  @override
+  String get xferExportErrConsistency =>
+      '現在、データの整合性のあるコピーを作成できませんでした。何も変更されていません。ほかのアプリを閉じて、もう一度お試しください。';
+
+  @override
+  String get xferExportErrVerify =>
+      'コピーを確認できなかったため、ファイルは作成されていません。何も変更されていません。もう一度お試しください。';
+
+  @override
+  String xferExportErrUnsupported(String contact) {
+    return 'この端末には、このバージョンでは安全にまとめられないデータファイルがあるため、移行ファイルは作成されませんでした。データが欠けたファイルは、ファイルがないよりも悪いからです。この端末のデータはそのままです。$contactまでご連絡ください。移行をお手伝いします。';
+  }
+
+  @override
+  String xferExportErrOther(String contact) {
+    return '移行ファイルを作成できませんでした。何も変更されていません。もう一度お試しください。繰り返し起こる場合は、$contactまでご連絡ください。';
+  }
+
+  @override
+  String get xferContactSupport => 'サポートに連絡';
+
+  @override
+  String get xferRestoreIntro =>
+      '古い端末で作成した移行ファイルを選び、そのコードを入力してください。LifeOSのデータがまだない端末でのみ利用できます。';
+
+  @override
+  String get xferRestorePickFile => '移行ファイルを選択';
+
+  @override
+  String xferRestoreFileChosen(String name) {
+    return 'ファイル：$name';
+  }
+
+  @override
+  String get xferRestoreCodeLabel => '移行コード';
+
+  @override
+  String get xferRestoreStart => 'データをこの端末に移す';
+
+  @override
+  String get xferRestoreWorking => 'ファイルを確認し、データを移しています…';
+
+  @override
+  String get xferRestoreErrCodeFormat => '移行コードではないようです。確認して、もう一度お試しください。';
+
+  @override
+  String get xferRestoreErrWrong =>
+      'コードが正しくないか、ファイルが破損しています。この端末では何も変更されていません。コードとファイルを確認してください。';
+
+  @override
+  String get xferRestoreErrNotPackage => 'LifeOSの移行ファイルではありません。何も変更されていません。';
+
+  @override
+  String get xferRestoreErrNewer =>
+      'このファイルは、より新しいバージョンのLifeOSで作成されました。この端末のアプリを更新して、もう一度お試しください。何も変更されていません。';
+
+  @override
+  String get xferRestoreErrDamaged =>
+      'ファイルが不完全か、破損しています。古い端末からもう一度コピーしてください。何も変更されていません。';
+
+  @override
+  String get xferRestoreErrHasData =>
+      'この端末にはすでにLifeOSのデータがあるため、何も置き換えられていません。データの移行は、データのない端末にのみ行えます。';
+
+  @override
+  String get xferRestoreErrStorage =>
+      '端末の安全な保存領域を今は読み取れませんでした。何も変更されていません。しばらくしてから、もう一度お試しください。';
+
+  @override
+  String get xferRestoreErrPlacement =>
+      'データの移行が中断されました。ファイルは安全に保たれています。LifeOSを完全に終了してから開き直してください。移行は続行されます。';
+
+  @override
+  String get xferRestoreErrPending =>
+      '移行がすでに進行中です。続けるには、LifeOSを完全に終了してから開き直してください。';
+
+  @override
+  String xferRestoreErrOther(String contact) {
+    return 'データを移せませんでした。何も削除されていません。もう一度お試しください。繰り返し起こる場合は、$contactまでご連絡ください。';
+  }
+
+  @override
+  String get xferRestoreDoneTitle => 'データがこの端末にあります';
+
+  @override
+  String get xferRestoreDoneBody => '続けるには、LifeOSを完全に終了してから開き直してください。';
+
+  @override
+  String get xferRestoreAsideNote => 'この端末で読み取れなかったファイルは、削除されず、別に保管されています。';
+
+  @override
+  String get xferResumeFailedTitle => '移行が中断されました';
+
+  @override
+  String get xferResumeFailedBody =>
+      'LifeOSはデータの移行を完了できませんでした。何も削除されていません。もう一度試すか、この移行をあきらめて、アプリを通常どおり開くことができます。';
+
+  @override
+  String get xferResumeAbandon => 'この移行をあきらめる';
+
+  @override
+  String get xferLegacyTitle => '暗号化されていない古いバックアップ';
+
+  @override
+  String xferLegacyBody(int count) {
+    return '以前のバージョンから残っているバックアップファイル：$count件。この端末に暗号化されずに保存されており、記録がプレーンテキストで含まれています。';
+  }
+
+  @override
   String get todayPriorityTitle => '先に確認したいこと';
 
   @override
@@ -12873,6 +13039,31 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get todayPrioritySourceParsedAi => '入力文から解析';
+
+  @override
+  String xferLegacyHint(String feature) {
+    return 'コピーを残しますか？まず“$feature”で暗号化ファイルを作成してください。';
+  }
+
+  @override
+  String get xferLegacyDelete => '削除する';
+
+  @override
+  String get xferLegacyKeep => '今は残す';
+
+  @override
+  String get xferLegacyConfirmTitle => '古いバックアップファイルを削除しますか？';
+
+  @override
+  String get xferLegacyConfirmBody => 'この端末から削除され、元に戻せません。';
+
+  @override
+  String get xferLegacyDeleted => '古いバックアップファイルを削除しました。';
+
+  @override
+  String xferBackupNotice(String feature) {
+    return '新しいプレーンテキストのバックアップは作成されなくなりました。データのバックアップや移行には、設定の“$feature”をお使いください。';
+  }
 
   @override
   String get memoryAskEntry => '記録に質問';
@@ -13943,6 +14134,177 @@ class AppLocalizationsJa extends AppLocalizations {
   @override
   String get chatEditFixLifestyleUnsupported =>
       'ライフスタイルの記録はチャットから修正できません。削除して、正しい内容で追加し直してください。何も変更していません。';
+
+  @override
+  String get backupFileUnusable =>
+      'このバックアップファイルは使用できませんでした。ファイルをご確認のうえ、もう一度お試しください。';
+
+  @override
+  String get fullExportRowTitle => '自分のデータをすべてダウンロード（読める形式）';
+
+  @override
+  String get fullExportIntro =>
+      'すべてのデータを、シンプルで読めるファイルにまとめた ZIP ファイルを1つ受け取れます。データを読んだり、ほかの場所へ持ち出したりするためのもので、アプリに復元することはできません。';
+
+  @override
+  String get fullExportWarning =>
+      'このファイルは暗号化されていません。健康や家計のデータが含まれています。保存先や送信先にご注意ください。';
+
+  @override
+  String get fullExportButton => 'ファイルを作成して共有';
+
+  @override
+  String get fullExportWorking => 'ファイルを準備しています…';
+
+  @override
+  String get fullExportError => 'ファイルを作成できませんでした。何も変更されていません。もう一度お試しください。';
+
+  @override
+  String get fullExportReadme =>
+      'LifeOS - すべてのデータの読める形式のエクスポート\n=============================\nこの ZIP は、データを読んでほかの場所へ持ち出せるように作られた、暗号化されていないシンプルなコピーです。健康と家計の情報が含まれているため、大切に保管してください。\n- manifest.json には、各ファイル、その行数、除外した内容とその理由が記載されています。\n- db/<テーブル>.json：データベースのテーブルごとに1つの JSON 配列。\n- boxes/<ボックス>.json：アプリの保存ボックスごとに、キーと値のペアからなる1つの JSON 配列。\n- 機密情報、鍵、キャッシュ、システム記録は含まれません（manifest を参照）。\n- このファイルはアプリに復元できません。復元には暗号化された移行ファイルをお使いください。\n';
+
+  @override
+  String get consentTitle => '許可';
+
+  @override
+  String get consentRequiredBadge => 'このリクエストに必要';
+
+  @override
+  String get consentAiTitle => 'AIへの送信';
+
+  @override
+  String get consentAiBody =>
+      'あなたが書いたテキストは、返答の作成や記録への変換のために、LifeOSのサーバー経由でAI事業者へ送信されます。書いた健康情報などの機微な情報が含まれることがあり、米国で処理されます。送信後は取り消せません。';
+
+  @override
+  String get consentAiGrant => 'AIへの送信を許可';
+
+  @override
+  String get consentAiWithdraw => 'AIの許可を取り消す';
+
+  @override
+  String get consentAiReconsent => 'AIの許可をもう一度確認';
+
+  @override
+  String get consentHealthTitle => '健康データ';
+
+  @override
+  String get consentHealthBody => 'ヘルスプラットフォームのデータをアプリで処理することを許可します。';
+
+  @override
+  String get consentHealthGrant => '健康データを許可';
+
+  @override
+  String get consentHealthWithdraw => '健康の許可を取り消す';
+
+  @override
+  String get consentHealthReconsent => '健康の許可をもう一度確認';
+
+  @override
+  String get consentCrashTitle => 'クラッシュレポート';
+
+  @override
+  String get consentCrashBody => 'アプリがクラッシュしたとき、個人の内容を含まない技術レポートを送信します。';
+
+  @override
+  String get consentCrashGrant => 'クラッシュレポートを許可';
+
+  @override
+  String get consentCrashWithdraw => 'クラッシュレポートの許可を取り消す';
+
+  @override
+  String get consentCrashReconsent => 'クラッシュレポートの許可をもう一度確認';
+
+  @override
+  String get consentExternalTitle => '外部AIのアクセス';
+
+  @override
+  String get consentExternalBody => '外部のAIツールが、あなたが選んだ要約にアクセスすることを許可します。';
+
+  @override
+  String get consentExternalGrant => '外部アクセスを許可';
+
+  @override
+  String get consentExternalWithdraw => '外部アクセスの許可を取り消す';
+
+  @override
+  String get consentExternalReconsent => '外部アクセスの許可をもう一度確認';
+
+  @override
+  String get consentNotNow => '今はしない';
+
+  @override
+  String get consentStatusNotAsked => 'オフ';
+
+  @override
+  String get consentStatusGranted => 'オン';
+
+  @override
+  String get consentStatusWithdrawn => '取り消し済み';
+
+  @override
+  String get consentStatusNeedsReconsent => '文面が変わりました。もう一度確認してください';
+
+  @override
+  String get consentStatusOtherAccount => 'このアカウントではオフ';
+
+  @override
+  String get consentScopeFinance => 'お金に関するテキスト';
+
+  @override
+  String get consentScopeRelationships => '人間関係のメモ';
+
+  @override
+  String get consentAiTasksTitle => 'AI機能';
+
+  @override
+  String get consentTaskAsk => 'チャット';
+
+  @override
+  String get consentTaskJournalExtract => '日記から記録を作成';
+
+  @override
+  String get consentTaskMetricsExtract => '測定値から記録を作成';
+
+  @override
+  String get consentTaskOpen => 'オン';
+
+  @override
+  String get consentTaskClosed => 'オフ';
+
+  @override
+  String get consentExtractionNeedsBoth =>
+      'この機能には健康とお金の両方の許可が必要です。どちらかが欠けるとオフのままです。';
+
+  @override
+  String get consentGrantFinance => 'お金に関するテキストを許可';
+
+  @override
+  String get consentGrantRelationships => '人間関係のメモを許可';
+
+  @override
+  String get consentOutcomeSignedOut => 'この許可を使うには、先にログインしてください。';
+
+  @override
+  String get consentOutcomeStorageFailed => '選択を保存できませんでした。許可はオンになっていません。';
+
+  @override
+  String get consentOutcomeServerPending =>
+      '保存しましたが、サーバーに届きませんでした。アプリの再起動、再ログイン、またはこの画面を開いたときに再試行します。';
+
+  @override
+  String get consentOutcomeWithdrawnUnsaved =>
+      '許可はオフにしましたが、記録を保存できませんでした。アプリを再起動したときにもう一度確認してください。';
+
+  @override
+  String get privacyConsentCardTitle => '許可';
+
+  @override
+  String get privacyConsentCardBody =>
+      'LifeOSがAI、健康データ、クラッシュレポート、外部アクセスで何をしてよいかを確認・変更できます。許可は一つずつ別々で、あなたがオンにするまでオフのままです。';
+
+  @override
+  String get privacyConsentCardButton => '許可を管理';
 
   @override
   String get appFailureNetworkWhat => 'オフラインのため、インターネットに接続できませんでした。';

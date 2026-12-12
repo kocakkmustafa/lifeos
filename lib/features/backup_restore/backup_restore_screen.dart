@@ -1,6 +1,7 @@
 // ignore_for_file: use_build_context_synchronously
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import 'package:lifeos/core/error/app_failure_from.dart';
 import 'package:lifeos/core/storage/backup_models.dart';
@@ -8,9 +9,9 @@ import 'package:lifeos/shared/widgets/failure_detail.dart';
 import 'package:lifeos/core/storage/backup_lifecycle.dart';
 import 'package:lifeos/features/common/state_view.dart';
 import 'package:lifeos/features/backup_restore/presentation/backup_restore_provider.dart';
+import 'package:lifeos/features/transfer/presentation/legacy_backup_card.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/shared/design/life_kit.dart';
-import 'package:lifeos/shared/design/life_strings.dart';
 import 'package:lifeos/shared/design/life_strings_ben_d.dart';
 import 'package:lifeos/shared/design/tokens.dart';
 
@@ -85,78 +86,33 @@ class _BackupRestoreScreenState extends ConsumerState<BackupRestoreScreen> {
   }
 
   Widget _content(BuildContext context, BackupRestoreState state) {
-    final s = LifeStrings.of(context);
-    final lastAt = state.lastExportAtEpochMs;
     return ListView(
       padding: const EdgeInsets.fromLTRB(16, 12, 16, 32),
       children: [
-        LifeHeroCard(
-          label: s.dLastBackup,
-          value: lastAt == null ? s.dNoBackupYet : _formatDateTime(lastAt),
-          caption: s.dOnThisDevice,
-        ),
-        const SizedBox(height: 16),
+        // LIFE-142 PR3 (LIFE-230 KARAR 1): düz (şifresiz) yedek yazımı kalktı;
+        // yedek almak ve telefon değiştirmek için şifreli taşıma dosyası
+        // kullanılır. main'in "Son yedek" kartı yalnız düz yedeğin tarihini
+        // gösterirdi; yeni düz yedek yazılmadığından kaldırıldı.
+        const LegacyBackupCard(),
         BenDSectionLabel(AppLocalizations.of(context)!.backupSectionBackup),
         LifeCard(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                AppLocalizations.of(context)!.backupPartialScopeNotice,
+                AppLocalizations.of(context)!.xferBackupNotice(
+                  AppLocalizations.of(context)!.xferFeatureName,
+                ),
                 style: LifeType.body(context),
-              ),
-              const SizedBox(height: 8),
-              Text(
-                AppLocalizations.of(context)!.backupLocalFileNotice,
-                style: LifeType.caption(context),
+                key: const ValueKey('backup-no-plain-notice'),
               ),
               const SizedBox(height: 12),
-              FilledButton.icon(
+              FilledButton(
+                key: const ValueKey('backup-open-transfer'),
                 style: benDPrimaryStyle(context),
-                onPressed: state.isBusy
-                    ? null
-                    : () async {
-                        final revision = BackupLifecycle.revision;
-                        await ref
-                            .read(backupRestoreControllerProvider.notifier)
-                            .exportBackup();
-                        if (!mounted || revision != BackupLifecycle.revision) {
-                          return;
-                        }
-                        final updated = ref
-                            .read(backupRestoreControllerProvider)
-                            .maybeWhen(data: (v) => v, orElse: () => null);
-                        if (updated?.error == null &&
-                            updated?.lastExportPath != null) {
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            SnackBar(
-                              content: Text(
-                                AppLocalizations.of(
-                                  context,
-                                )!.backupExportedTo(updated!.lastExportPath!),
-                              ),
-                            ),
-                          );
-                        }
-                        if (updated?.error != null) {
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            SnackBar(content: Text(updated!.error!)),
-                          );
-                        }
-                      },
-                icon: const Icon(Icons.file_download_outlined),
-                label: Text(AppLocalizations.of(context)!.backupExportToFile),
+                onPressed: () => context.push('/settings/transfer'),
+                child: Text(AppLocalizations.of(context)!.xferFeatureName),
               ),
-              const SizedBox(height: 8),
-              if (state.lastExportPath != null)
-                Text(
-                  AppLocalizations.of(
-                    context,
-                  )!.backupLastExport(state.lastExportPath!),
-                  style: TextStyle(
-                    color: Theme.of(context).colorScheme.onSurfaceVariant,
-                  ),
-                ),
             ],
           ),
         ),
@@ -166,6 +122,14 @@ class _BackupRestoreScreenState extends ConsumerState<BackupRestoreScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
+              // YENİ-58: JSON yedek şifresiz ve kısmidir; tam kopya yukarıdaki
+              // taşıma dosyasındadır.
+              Text(
+                AppLocalizations.of(context)!.backupPartialScopeNotice,
+                style: LifeType.body(context),
+                key: const ValueKey('backup-partial-notice'),
+              ),
+              const SizedBox(height: 12),
               Text(
                 AppLocalizations.of(context)!.backupRestoreMode,
                 style: LifeType.body(context),
@@ -209,8 +173,15 @@ class _BackupRestoreScreenState extends ConsumerState<BackupRestoreScreen> {
                             .read(backupRestoreControllerProvider)
                             .maybeWhen(data: (v) => v, orElse: () => null);
                         if (updated?.error != null) {
+                          // LIFE-142 PR3: ham hata metni ekrana çıkmaz.
                           ScaffoldMessenger.of(context).showSnackBar(
-                            SnackBar(content: Text(updated!.error!)),
+                            SnackBar(
+                              content: Text(
+                                AppLocalizations.of(
+                                  context,
+                                )!.backupFileUnusable,
+                              ),
+                            ),
                           );
                         }
                       },
@@ -242,7 +213,7 @@ class _BackupRestoreScreenState extends ConsumerState<BackupRestoreScreen> {
         ),
         if (state.error != null) ...[
           const SizedBox(height: 12),
-          _errorBanner(state.error!),
+          _errorBanner(AppLocalizations.of(context)!.backupFileUnusable),
         ],
         if (state.isBusy) ...[
           const SizedBox(height: 12),
@@ -347,16 +318,11 @@ class _BackupRestoreScreenState extends ConsumerState<BackupRestoreScreen> {
         ),
       );
     } else {
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text(updated!.error!)));
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(AppLocalizations.of(context)!.backupFileUnusable),
+        ),
+      );
     }
-  }
-
-  String _formatDateTime(int epochMs) {
-    final dt = DateTime.fromMillisecondsSinceEpoch(epochMs);
-    String two(int v) => v.toString().padLeft(2, '0');
-    return '${dt.year}-${two(dt.month)}-${two(dt.day)} '
-        '${two(dt.hour)}:${two(dt.minute)}';
   }
 }
