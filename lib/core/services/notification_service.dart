@@ -28,8 +28,9 @@ class NotificationService {
     final raw = PersonalMetaBox.read()['reminders'] as List<dynamic>? ?? [];
     _reminders.clear();
     for (final r in raw) {
-      if (r is Map<String, dynamic>) {
-        _reminders.add(ScheduledReminder.fromMap(r));
+      // Hive diskten Map<dynamic, dynamic> okur; anahtarlar dizgedir.
+      if (r is Map) {
+        _reminders.add(ScheduledReminder.fromMap(Map<String, dynamic>.from(r)));
       }
     }
   }
@@ -40,40 +41,38 @@ class NotificationService {
     });
   }
 
-  /// Bellekteki listeyi yazar; yazma başarısızsa (ör. veri anahtarı yok)
-  /// bellek değişikliğini [previous]'a geri alır: kullanıcıya kaydedilmemiş
-  /// bir hatırlatıcı gösterilmez (yeniden açılışta kaybolurdu).
-  static Future<void> _persist(List<ScheduledReminder> previous) async {
+  static Future<void> _chain = Future<void>.value();
+
+  /// Yazmaları tek zincirde sıralar. Yazma başarısızsa (ör. veri anahtarı
+  /// yok) belleği anlık kopyaya değil depodaki KALICI duruma yeniden kurar:
+  /// eşzamanlı değişiklikler birbirinin geri almasını ezmez ve kullanıcıya
+  /// kaydedilmemiş bir hatırlatıcı gösterilmez (yeniden açılışta kaybolurdu).
+  static Future<void> _persist() => _chain = _chain.then((_) async {
     try {
       await saveReminders();
     } catch (e) {
-      _reminders
-        ..clear()
-        ..addAll(previous);
-      debugPrint('[Notification] reminders not saved, change reverted: $e');
+      _loadReminders();
+      debugPrint('[Notification] reminders not saved, reloaded store: $e');
     }
-  }
+  });
 
   static List<ScheduledReminder> get reminders => List.unmodifiable(_reminders);
 
   static void addReminder(ScheduledReminder reminder) {
-    final previous = List<ScheduledReminder>.of(_reminders);
     _reminders.add(reminder);
-    _persist(previous);
+    _persist();
   }
 
   static void removeReminder(String id) {
-    final previous = List<ScheduledReminder>.of(_reminders);
     _reminders.removeWhere((r) => r.id == id);
-    _persist(previous);
+    _persist();
   }
 
   static void toggleReminder(String id, bool enabled) {
     final idx = _reminders.indexWhere((r) => r.id == id);
     if (idx >= 0) {
-      final previous = List<ScheduledReminder>.of(_reminders);
       _reminders[idx] = _reminders[idx].copyWith(enabled: enabled);
-      _persist(previous);
+      _persist();
     }
   }
 

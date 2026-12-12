@@ -250,6 +250,8 @@ void main() {
     () async {
       EncryptedBoxOpener.debugCipherProvider = null;
       await HiveService.initForTesting(tempDir.path);
+      NotificationService.initialize(); // statik belleği depodan kur
+      NotificationService.dispose();
       final before = NotificationService.reminders.length;
       NotificationService.addReminder(
         const ScheduledReminder(
@@ -266,6 +268,56 @@ void main() {
         NotificationService.reminders.any((r) => r.id == 'r-anahtarsiz'),
         isFalse,
       );
+    },
+  );
+
+  ScheduledReminder rem(String id) => ScheduledReminder(
+    id: id,
+    title: 'T$id',
+    category: 'custom',
+    hour: 9,
+    minute: 0,
+  );
+
+  // Belleği depodaki kalıcı durumdan yeniden kurar (statik durumu sıfırlar).
+  void resyncFromStore() {
+    NotificationService.initialize();
+    NotificationService.dispose();
+  }
+
+  test(
+    '5b anahtarsızken eşzamanlı iki ekleme: bellek kalıcı durumla aynı',
+    () async {
+      EncryptedBoxOpener.debugCipherProvider = null;
+      await HiveService.initForTesting(tempDir.path);
+      resyncFromStore();
+      expect(NotificationService.reminders, isEmpty);
+      NotificationService.addReminder(rem('a'));
+      NotificationService.addReminder(rem('b'));
+      await Future<void>.delayed(const Duration(milliseconds: 500));
+      expect(NotificationService.reminders.map((r) => r.id), isEmpty);
+    },
+  );
+
+  test(
+    '5c anahtarsızken silme ve açma-kapama başarısızsa kalıcı durum döner',
+    () async {
+      EncryptedBoxOpener.debugCipherProvider = null;
+      await HiveService.initForTesting(tempDir.path);
+      await HiveService.writeAppMeta({
+        'reminders': [rem('k1').toMap()],
+      });
+      await HiveService.initForTesting(
+        tempDir.path,
+      ); // diskten (dynamic harita)
+      resyncFromStore();
+      expect(NotificationService.reminders.map((r) => r.id), ['k1']);
+      NotificationService.toggleReminder('k1', false);
+      await Future<void>.delayed(const Duration(milliseconds: 500));
+      expect(NotificationService.reminders.single.enabled, isTrue);
+      NotificationService.removeReminder('k1');
+      await Future<void>.delayed(const Duration(milliseconds: 500));
+      expect(NotificationService.reminders.map((r) => r.id), ['k1']);
     },
   );
 
