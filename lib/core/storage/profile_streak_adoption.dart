@@ -3,6 +3,7 @@ import 'package:hive_ce/hive.dart';
 
 import 'package:lifeos/core/services/scope_service.dart';
 import 'package:lifeos/core/storage/guest_data_claim.dart';
+import 'package:lifeos/core/storage/health_entry_store.dart';
 import 'package:lifeos/core/storage/scope_key_move.dart';
 import 'package:lifeos/core/storage/user_profile_store.dart';
 
@@ -92,12 +93,21 @@ class ProfileStreakAdoption {
         }
         await writeMeta({...?readMeta(), flagKey: true, adoptedByKey: scope});
       }
+      // Hesap düzeyi karar (LIFE-247): profil, seri ve sağlık kutularının
+      // HERHANGİ birinde hesabın kendi kaydı varsa hiçbir şey taşınmaz.
+      final decideWith = <Box<dynamic>>[
+        profileBox,
+        ...streak,
+        if (Hive.isBoxOpen(HealthEntryStore.boxName))
+          Hive.box<Map>(HealthEntryStore.boxName),
+      ];
       await GuestDataClaim.claim(
         scope: scope,
         unit: GuestDataClaim.profileUnit,
         boxes: [profileBox],
         readMeta: readMeta,
         writeMeta: writeMeta,
+        decideWith: decideWith,
       );
       await GuestDataClaim.claim(
         scope: scope,
@@ -105,6 +115,7 @@ class ProfileStreakAdoption {
         boxes: streak,
         readMeta: readMeta,
         writeMeta: writeMeta,
+        decideWith: decideWith,
       );
       notify();
     } catch (e) {

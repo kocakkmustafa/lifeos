@@ -326,6 +326,7 @@ void main() {
     }
     expect(claimState(), {
       'owner': 'hesap-a',
+      'decision': 'move',
       'profile': true,
       'streak': true,
       'health': true,
@@ -350,35 +351,54 @@ void main() {
     expect(HiveService.readStreakDayStatuses(), isEmpty);
   });
 
-  test('LIFE-247 (c) hesabın kendi profili varsa ezilmez; misafir profili '
-      'silinmez, misafirde kalır; kaydı olmayan seri yine taşınır', () async {
+  test('LIFE-247 (c) hesabın kendi profili varsa hiçbir şey taşınmaz: '
+      'profili ezilmez, misafir serisi de karışmaz; misafir verisi silinmez, '
+      'misafirde kalır', () async {
     ScopeService.setCurrentUserId('hesap-a');
     await HiveService.writeUserProfile(profileB); // A'nın kendi profili
     await writeGuestData();
     ScopeService.setCurrentUserId('hesap-a');
     await HiveService.adoptLegacyProfileAndStreakForCurrentScope();
     expect(HiveService.readUserProfile(), profileB);
-    expect(HiveService.readStreakDayStatuses(), {'2026-04-04': 'sick'});
+    expect(HiveService.readStreakDayStatuses(), isEmpty);
+    expect(HiveService.readCurrentUserStatus(), isNull);
+    expect(claimState()!['decision'], 'keep');
     ScopeService.setCurrentUserId(null);
     expect(HiveService.readUserProfile(), profileA); // silinmedi
-    // Karar verildi: A sonra da misafir profilini almaz.
+    expect(HiveService.readStreakDayStatuses(), {'2026-04-04': 'sick'});
+    // Karar verildi: A sonra da misafir verisini almaz.
     ScopeService.setCurrentUserId('hesap-a');
     await HiveService.adoptLegacyProfileAndStreakForCurrentScope();
     expect(HiveService.readUserProfile(), profileB);
+    expect(HiveService.readStreakDayStatuses(), isEmpty);
     expect(keysOf('user_profile', 'guest'), ['guest::profile']);
   });
 
-  test('LIFE-247 (c2) hesabın kendi serisi varsa misafirin günleri '
-      'karışmaz, misafirde kalır', () async {
+  test('LIFE-247 (c2) hesabın kendi serisi varsa misafirin günleri ve '
+      'profili karışmaz, misafirde kalır', () async {
     ScopeService.setCurrentUserId('hesap-a');
     await HiveService.writeStreakDayStatus('2026-04-01', 'UserStatus.injured');
     await writeGuestData();
     ScopeService.setCurrentUserId('hesap-a');
     await HiveService.adoptLegacyProfileAndStreakForCurrentScope();
     expect(HiveService.readStreakDayStatuses(), {'2026-04-01': 'injured'});
-    expect(HiveService.readUserProfile(), profileA); // profil yine taşındı
+    expect(HiveService.readUserProfile(), isNull);
     ScopeService.setCurrentUserId(null);
     expect(HiveService.readStreakDayStatuses(), {'2026-04-04': 'sick'});
+    expect(HiveService.readUserProfile(), profileA);
+  });
+
+  test('LIFE-247 (c3) hesabın yalnız sağlık kaydı olsa da misafir '
+      'profili/serisi karışmaz', () async {
+    ScopeService.setCurrentUserId('hesap-a');
+    await HiveService.writeHealthEntry('2026-04-02', {'dateKey': '2026-04-02'});
+    await writeGuestData();
+    ScopeService.setCurrentUserId('hesap-a');
+    await HiveService.adoptLegacyProfileAndStreakForCurrentScope();
+    expect(HiveService.readUserProfile(), isNull);
+    expect(HiveService.readStreakDayStatuses(), isEmpty);
+    ScopeService.setCurrentUserId(null);
+    expect(HiveService.readUserProfile(), profileA);
   });
 
   test('LIFE-247 (d) A çıkıp B girerse B misafir verisi almaz; A da sonraki '
@@ -427,6 +447,7 @@ void main() {
       'profileStreakAdoptedBy': 'guest',
       GuestDataClaim.metaKey: {
         'owner': 'hesap-a',
+        'decision': 'move', // karar taşımadan önce yazılmıştı
         'profile': true,
         'streak': 'moving',
       },
@@ -456,6 +477,7 @@ void main() {
       'profileStreakAdoptedBy': 'guest',
       GuestDataClaim.metaKey: {
         'owner': 'hesap-a',
+        'decision': 'move',
         'profile': true,
         'streak': 'moving',
       },
@@ -476,16 +498,27 @@ void main() {
     final profileBox = await UserProfileStore.open();
     final health = Hive.box<Map>('health_daily_entries');
     await health.put('guest::2026-07-01', {'dateKey': '2026-07-01'});
-    Future<void> claim(String scope, String unit, List<Box<dynamic>> boxes) =>
-        GuestDataClaim.claim(
-          scope: scope,
-          unit: unit,
-          boxes: boxes,
-          readMeta: HiveService.readAppMeta,
-          writeMeta: HiveService.writeAppMeta,
-        );
+    final all = <Box<dynamic>>[
+      profileBox,
+      Hive.box<Map>('streak_day_statuses'),
+      Hive.box<Map>('streak_user_status'),
+      health,
+    ];
+    Future<void> claim(
+      String scope,
+      String unit,
+      List<Box<dynamic>> boxes, {
+      bool decide = false,
+    }) => GuestDataClaim.claim(
+      scope: scope,
+      unit: unit,
+      boxes: boxes,
+      readMeta: HiveService.readAppMeta,
+      writeMeta: HiveService.writeAppMeta,
+      decideWith: decide ? all : null,
+    );
     await Future.wait([
-      claim('hesap-a', GuestDataClaim.profileUnit, [profileBox]),
+      claim('hesap-a', GuestDataClaim.profileUnit, [profileBox], decide: true),
       claim('hesap-a', GuestDataClaim.healthUnit, [health]),
       claim('hesap-b', GuestDataClaim.streakUnit, [
         Hive.box<Map>('streak_day_statuses'),
@@ -497,6 +530,7 @@ void main() {
     ]);
     expect(claimState(), {
       'owner': 'hesap-a',
+      'decision': 'move',
       'profile': true,
       'health': true,
       'streak': true,
