@@ -14644,10 +14644,244 @@ class AppLocalizationsId extends AppLocalizations {
   String get chatEditKindLifestyle => 'catatan gaya hidup';
 
   @override
+  String get consentTitle => 'Izin';
+
+  @override
+  String get consentRequiredBadge => 'Diperlukan untuk permintaan ini';
+
+  @override
+  String get consentAiTitle => 'Mengirim ke AI';
+
+  @override
+  String get consentAiBody =>
+      'Teks yang kamu tulis dikirim melalui server LifeOS ke penyedia AI untuk menjawabmu atau mengubahnya menjadi catatan. Teks itu bisa berisi data kesehatan atau informasi sensitif lain yang kamu tulis, dan diproses di Amerika Serikat. Setelah terkirim, teks tidak dapat ditarik kembali.';
+
+  @override
+  String get consentAiGrant => 'Izinkan pengiriman ke AI';
+
+  @override
+  String get consentAiWithdraw => 'Cabut izin AI';
+
+  @override
+  String get consentAiReconsent => 'Konfirmasi ulang izin AI';
+
+  @override
+  String get consentHealthTitle => 'Data kesehatan';
+
+  @override
+  String get consentHealthBody =>
+      'Kamu mengizinkan data di platform kesehatanmu diproses di aplikasi.';
+
+  @override
+  String get consentHealthGrant => 'Izinkan data kesehatan';
+
+  @override
+  String get consentHealthWithdraw => 'Cabut izin kesehatan';
+
+  @override
+  String get consentHealthReconsent => 'Konfirmasi ulang izin kesehatan';
+
+  @override
+  String get consentCrashTitle => 'Laporan kerusakan';
+
+  @override
+  String get consentCrashBody =>
+      'Saat aplikasi mogok, laporan teknis tanpa isi pribadi dikirim.';
+
+  @override
+  String get consentCrashGrant => 'Izinkan laporan kerusakan';
+
+  @override
+  String get consentCrashWithdraw => 'Cabut izin laporan kerusakan';
+
+  @override
+  String get consentCrashReconsent => 'Konfirmasi ulang izin laporan kerusakan';
+
+  @override
+  String get consentExternalTitle => 'Akses AI eksternal';
+
+  @override
+  String get consentExternalBody =>
+      'Kamu mengizinkan alat AI eksternal mengakses ringkasan yang kamu pilih.';
+
+  @override
+  String get consentExternalGrant => 'Izinkan akses eksternal';
+
+  @override
+  String get consentExternalWithdraw => 'Cabut izin akses eksternal';
+
+  @override
+  String get consentExternalReconsent =>
+      'Konfirmasi ulang izin akses eksternal';
+
+  @override
+  String get consentNotNow => 'Nanti saja';
+
+  @override
+  String get consentStatusNotAsked => 'Mati';
+
+  @override
+  String get consentStatusGranted => 'Aktif';
+
+  @override
+  String get consentStatusWithdrawn => 'Dicabut';
+
+  @override
+  String get consentStatusNeedsReconsent => 'Teks berubah, konfirmasi ulang';
+
+  @override
+  String get consentStatusOtherAccount => 'Mati untuk akun ini';
+
+  @override
+  String get consentScopeFinance => 'Teks keuangan';
+
+  @override
+  String get consentScopeRelationships => 'Catatan hubungan';
+
+  @override
+  String get consentAiTasksTitle => 'Fitur AI';
+
+  @override
+  String get consentTaskAsk => 'Chat';
+
+  @override
+  String get consentTaskJournalExtract => 'Catatan dari jurnal';
+
+  @override
+  String get consentTaskMetricsExtract => 'Catatan dari pengukuran';
+
+  @override
+  String get consentTaskOpen => 'Aktif';
+
+  @override
+  String get consentTaskClosed => 'Mati';
+
+  @override
+  String get consentExtractionNeedsBoth =>
+      'Fitur ini membutuhkan izin kesehatan dan keuangan sekaligus; jika salah satu kurang, fitur tetap mati.';
+
+  @override
+  String get consentGrantFinance => 'Izinkan teks keuangan';
+
+  @override
+  String get consentGrantRelationships => 'Izinkan catatan hubungan';
+
+  @override
+  String get consentOutcomeSignedOut => 'Masuk dulu untuk memakai izin ini.';
+
+  @override
+  String get consentOutcomeStorageFailed =>
+      'Keputusan tidak bisa disimpan; izin tidak diaktifkan.';
+
+  @override
+  String get consentOutcomeServerPending =>
+      'Tersimpan, tetapi belum sampai ke server; akan dicoba lagi saat aplikasi dibuka ulang, saat kamu masuk lagi, atau saat layar ini dibuka.';
+
+  @override
+  String get consentOutcomeWithdrawnUnsaved =>
+      'Izin dimatikan tetapi catatannya tidak bisa disimpan; periksa lagi saat aplikasi dibuka ulang.';
+
+  @override
+  String get privacyConsentCardTitle => 'Izin';
+
+  @override
+  String get privacyConsentCardBody =>
+      'Lihat dan ubah apa yang boleh dilakukan LifeOS dengan AI, data kesehatan, laporan kerusakan, dan akses eksternal. Setiap izin terpisah dan tetap mati sampai kamu menyalakannya.';
+
+  @override
+  String get privacyConsentCardButton => 'Kelola izin';
+
+  @override
   String get chatEditFixLifestyleUnsupported =>
       'Aku tidak bisa mengubah catatan gaya hidup dari chat. Hapus lalu tambahkan lagi dengan data yang benar. Aku tidak mengubah apa pun.';
 
   @override
   String get backupFileUnusable =>
       'File cadangan ini tidak dapat digunakan. Silakan periksa file tersebut dan coba lagi.';
+
+  @override
+  String get appFailureNetworkWhat =>
+      'Kamu sedang offline, jadi internet tidak terjangkau.';
+
+  @override
+  String get appFailureNetworkSafe => 'Datamu aman di perangkat ini.';
+
+  @override
+  String get appFailureNetworkAction => 'Periksa koneksimu lalu coba lagi.';
+
+  @override
+  String get appFailureSessionWhat => 'Sesimu sudah berakhir.';
+
+  @override
+  String get appFailureSessionSafe =>
+      'Tidak ada yang kamu simpan di sini yang hilang.';
+
+  @override
+  String get appFailureSessionAction => 'Masuk lagi untuk melanjutkan.';
+
+  @override
+  String get appFailureRateLimitedWhat =>
+      'Terlalu banyak permintaan dalam waktu singkat.';
+
+  @override
+  String get appFailureRateLimitedSafe => 'Datamu aman di perangkat ini.';
+
+  @override
+  String get appFailureRateLimitedAction => 'Tunggu sebentar, lalu coba lagi.';
+
+  @override
+  String get appFailureConflictWhat =>
+      'Ini berubah di tempat lain pada saat yang sama.';
+
+  @override
+  String get appFailureConflictSafe =>
+      'Kedua versi bentrok; versi di perangkat ini masih ada.';
+
+  @override
+  String get appFailureConflictAction =>
+      'Muat ulang untuk melihat versi terbaru, lalu ulangi perubahanmu jika perlu.';
+
+  @override
+  String get appFailureOutcomeUnknownWhat =>
+      'Kami tidak bisa memastikan apakah ini berhasil.';
+
+  @override
+  String get appFailureOutcomeUnknownSafe =>
+      'Entrimu masih ada di perangkat ini.';
+
+  @override
+  String get appFailureOutcomeUnknownAction =>
+      'Periksa daftarmu sebelum mengulang; mungkin sudah tersimpan.';
+
+  @override
+  String get appFailureStorageWhat =>
+      'Perangkat ini tidak bisa membaca atau menulis penyimpanan terlindungnya.';
+
+  @override
+  String get appFailureStorageSafe => 'Kami tidak menghapus apa pun.';
+
+  @override
+  String get appFailureStorageAction =>
+      'Kosongkan ruang atau mulai ulang aplikasi, lalu coba lagi.';
+
+  @override
+  String get appFailureValidationWhat => 'Beberapa data tidak valid.';
+
+  @override
+  String get appFailureValidationSafe =>
+      'Belum ada yang tersimpan, dan tidak ada yang hilang.';
+
+  @override
+  String get appFailureValidationAction => 'Perbaiki datanya lalu coba lagi.';
+
+  @override
+  String get appFailureUnknownWhat => 'Terjadi masalah yang tidak terduga.';
+
+  @override
+  String get appFailureUnknownSafe =>
+      'Tidak ada yang dihapus; perubahan terakhirmu mungkin belum tersimpan.';
+
+  @override
+  String get appFailureUnknownAction =>
+      'Mulai ulang aplikasi. Jika berlanjut, hubungi dukungan.';
 }

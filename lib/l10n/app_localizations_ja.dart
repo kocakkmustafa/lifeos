@@ -14168,10 +14168,226 @@ class AppLocalizationsJa extends AppLocalizations {
   String get chatEditKindLifestyle => 'ライフスタイルの記録';
 
   @override
+  String get consentTitle => '許可';
+
+  @override
+  String get consentRequiredBadge => 'このリクエストに必要';
+
+  @override
+  String get consentAiTitle => 'AIへの送信';
+
+  @override
+  String get consentAiBody =>
+      'あなたが書いたテキストは、返答の作成や記録への変換のために、LifeOSのサーバー経由でAI事業者へ送信されます。書いた健康情報などの機微な情報が含まれることがあり、米国で処理されます。送信後は取り消せません。';
+
+  @override
+  String get consentAiGrant => 'AIへの送信を許可';
+
+  @override
+  String get consentAiWithdraw => 'AIの許可を取り消す';
+
+  @override
+  String get consentAiReconsent => 'AIの許可をもう一度確認';
+
+  @override
+  String get consentHealthTitle => '健康データ';
+
+  @override
+  String get consentHealthBody => 'ヘルスプラットフォームのデータをアプリで処理することを許可します。';
+
+  @override
+  String get consentHealthGrant => '健康データを許可';
+
+  @override
+  String get consentHealthWithdraw => '健康の許可を取り消す';
+
+  @override
+  String get consentHealthReconsent => '健康の許可をもう一度確認';
+
+  @override
+  String get consentCrashTitle => 'クラッシュレポート';
+
+  @override
+  String get consentCrashBody => 'アプリがクラッシュしたとき、個人の内容を含まない技術レポートを送信します。';
+
+  @override
+  String get consentCrashGrant => 'クラッシュレポートを許可';
+
+  @override
+  String get consentCrashWithdraw => 'クラッシュレポートの許可を取り消す';
+
+  @override
+  String get consentCrashReconsent => 'クラッシュレポートの許可をもう一度確認';
+
+  @override
+  String get consentExternalTitle => '外部AIのアクセス';
+
+  @override
+  String get consentExternalBody => '外部のAIツールが、あなたが選んだ要約にアクセスすることを許可します。';
+
+  @override
+  String get consentExternalGrant => '外部アクセスを許可';
+
+  @override
+  String get consentExternalWithdraw => '外部アクセスの許可を取り消す';
+
+  @override
+  String get consentExternalReconsent => '外部アクセスの許可をもう一度確認';
+
+  @override
+  String get consentNotNow => '今はしない';
+
+  @override
+  String get consentStatusNotAsked => 'オフ';
+
+  @override
+  String get consentStatusGranted => 'オン';
+
+  @override
+  String get consentStatusWithdrawn => '取り消し済み';
+
+  @override
+  String get consentStatusNeedsReconsent => '文面が変わりました。もう一度確認してください';
+
+  @override
+  String get consentStatusOtherAccount => 'このアカウントではオフ';
+
+  @override
+  String get consentScopeFinance => 'お金に関するテキスト';
+
+  @override
+  String get consentScopeRelationships => '人間関係のメモ';
+
+  @override
+  String get consentAiTasksTitle => 'AI機能';
+
+  @override
+  String get consentTaskAsk => 'チャット';
+
+  @override
+  String get consentTaskJournalExtract => '日記から記録を作成';
+
+  @override
+  String get consentTaskMetricsExtract => '測定値から記録を作成';
+
+  @override
+  String get consentTaskOpen => 'オン';
+
+  @override
+  String get consentTaskClosed => 'オフ';
+
+  @override
+  String get consentExtractionNeedsBoth =>
+      'この機能には健康とお金の両方の許可が必要です。どちらかが欠けるとオフのままです。';
+
+  @override
+  String get consentGrantFinance => 'お金に関するテキストを許可';
+
+  @override
+  String get consentGrantRelationships => '人間関係のメモを許可';
+
+  @override
+  String get consentOutcomeSignedOut => 'この許可を使うには、先にログインしてください。';
+
+  @override
+  String get consentOutcomeStorageFailed => '選択を保存できませんでした。許可はオンになっていません。';
+
+  @override
+  String get consentOutcomeServerPending =>
+      '保存しましたが、サーバーに届きませんでした。アプリの再起動、再ログイン、またはこの画面を開いたときに再試行します。';
+
+  @override
+  String get consentOutcomeWithdrawnUnsaved =>
+      '許可はオフにしましたが、記録を保存できませんでした。アプリを再起動したときにもう一度確認してください。';
+
+  @override
+  String get privacyConsentCardTitle => '許可';
+
+  @override
+  String get privacyConsentCardBody =>
+      'LifeOSがAI、健康データ、クラッシュレポート、外部アクセスで何をしてよいかを確認・変更できます。許可は一つずつ別々で、あなたがオンにするまでオフのままです。';
+
+  @override
+  String get privacyConsentCardButton => '許可を管理';
+
+  @override
   String get chatEditFixLifestyleUnsupported =>
       'ライフスタイルの記録はチャットから修正できません。削除して、正しい内容で追加し直してください。何も変更していません。';
 
   @override
   String get backupFileUnusable =>
       'このバックアップファイルは使用できませんでした。ファイルをご確認のうえ、もう一度お試しください。';
+
+  @override
+  String get appFailureNetworkWhat => 'オフラインのため、インターネットに接続できませんでした。';
+
+  @override
+  String get appFailureNetworkSafe => 'データはこの端末で安全です。';
+
+  @override
+  String get appFailureNetworkAction => '接続を確認して、もう一度お試しください。';
+
+  @override
+  String get appFailureSessionWhat => 'セッションが終了しました。';
+
+  @override
+  String get appFailureSessionSafe => 'ここに保存した内容は失われていません。';
+
+  @override
+  String get appFailureSessionAction => '続けるには、もう一度サインインしてください。';
+
+  @override
+  String get appFailureRateLimitedWhat => '短時間にリクエストが多すぎます。';
+
+  @override
+  String get appFailureRateLimitedSafe => 'データはこの端末で安全です。';
+
+  @override
+  String get appFailureRateLimitedAction => '少し待ってから、もう一度お試しください。';
+
+  @override
+  String get appFailureConflictWhat => '同じ時間に別の場所でも変更されました。';
+
+  @override
+  String get appFailureConflictSafe => '2つのバージョンが競合しました。この端末のバージョンは残っています。';
+
+  @override
+  String get appFailureConflictAction => '再読み込みして最新版を確認し、必要なら編集をやり直してください。';
+
+  @override
+  String get appFailureOutcomeUnknownWhat => '処理が完了したかどうか確認できませんでした。';
+
+  @override
+  String get appFailureOutcomeUnknownSafe => '記録はこの端末に残っています。';
+
+  @override
+  String get appFailureOutcomeUnknownAction =>
+      'やり直す前に一覧を確認してください。すでに保存されているかもしれません。';
+
+  @override
+  String get appFailureStorageWhat => 'この端末の保護されたストレージを読み書きできませんでした。';
+
+  @override
+  String get appFailureStorageSafe => '何も削除していません。';
+
+  @override
+  String get appFailureStorageAction => '空き容量を確保するかアプリを再起動して、もう一度お試しください。';
+
+  @override
+  String get appFailureValidationWhat => '入力内容に正しくないものがあります。';
+
+  @override
+  String get appFailureValidationSafe => 'まだ何も保存されておらず、失われたものもありません。';
+
+  @override
+  String get appFailureValidationAction => '内容を直して、もう一度お試しください。';
+
+  @override
+  String get appFailureUnknownWhat => '予期しない問題が発生しました。';
+
+  @override
+  String get appFailureUnknownSafe => '削除されたものはありませんが、直前の変更は保存されていない可能性があります。';
+
+  @override
+  String get appFailureUnknownAction => 'アプリを再起動してください。続く場合はサポートにお問い合わせください。';
 }

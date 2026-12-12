@@ -88,6 +88,8 @@ __pycache__/
 # Cursor / AI tools
 .cursor/
 .ai/
+# MCP istemci ayarı: yerel ve gizli kalabilir, izlenmez (YENİ-54, SEC-12)
+.mcp.json
 
 # Git worktree artifacts
 .claude/worktrees/

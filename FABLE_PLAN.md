@@ -1,5 +1,7 @@
 # LifeOS — Production-Ready Yol Haritası (FABLE_PLAN)
 
+> Tarihsel; güncel değil (2026-07 planı; Gemma, Plus/Pro ve develop dalı artık geçerli değil).
+
 > Üreten: Fable (claude-fable-5) · Tarih: 2026-07-08 · **Rev.2: 2026-07-09** (4 yeni araştırma akışı — sondaki "REV.2 EKİ" bölümüne bak)
 > Yöntem: Obsidian hedef/durum notları + geçmiş denetim arşivi + salt-okunur kod keşfi (6 paralel denetim ajanı: route envanteri, mock avcısı, tasarım tutarlılığı, i18n, sağlık/mağaza uyumu, test kapsamı; ~945k token inceleme).
 > Kapsam: Bu belge PLAN'dır — bu oturumda hiçbir kod değiştirilmedi. Uygulama ayrı oturum(lar)da, faz faz.

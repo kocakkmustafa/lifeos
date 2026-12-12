@@ -14575,10 +14575,243 @@ class AppLocalizationsEn extends AppLocalizations {
   String get chatEditKindLifestyle => 'lifestyle entry';
 
   @override
+  String get consentTitle => 'Permissions';
+
+  @override
+  String get consentRequiredBadge => 'Needed for this request';
+
+  @override
+  String get consentAiTitle => 'Sending to AI';
+
+  @override
+  String get consentAiBody =>
+      'Text you write is sent through the LifeOS server to the AI provider to answer you or turn it into entries. It may include health or other sensitive details you wrote, and it is processed in the United States. Once sent, it cannot be recalled.';
+
+  @override
+  String get consentAiGrant => 'Allow sending to AI';
+
+  @override
+  String get consentAiWithdraw => 'Withdraw AI permission';
+
+  @override
+  String get consentAiReconsent => 'Confirm AI permission again';
+
+  @override
+  String get consentHealthTitle => 'Health data';
+
+  @override
+  String get consentHealthBody =>
+      'You allow the data in your health platform to be processed in the app.';
+
+  @override
+  String get consentHealthGrant => 'Allow health data';
+
+  @override
+  String get consentHealthWithdraw => 'Withdraw health permission';
+
+  @override
+  String get consentHealthReconsent => 'Confirm health permission again';
+
+  @override
+  String get consentCrashTitle => 'Crash reports';
+
+  @override
+  String get consentCrashBody =>
+      'When the app crashes, a technical report with no personal content is sent.';
+
+  @override
+  String get consentCrashGrant => 'Allow crash reports';
+
+  @override
+  String get consentCrashWithdraw => 'Withdraw crash report permission';
+
+  @override
+  String get consentCrashReconsent => 'Confirm crash report permission again';
+
+  @override
+  String get consentExternalTitle => 'External AI access';
+
+  @override
+  String get consentExternalBody =>
+      'You allow an external AI tool to access the summaries you choose.';
+
+  @override
+  String get consentExternalGrant => 'Allow external access';
+
+  @override
+  String get consentExternalWithdraw => 'Withdraw external access permission';
+
+  @override
+  String get consentExternalReconsent =>
+      'Confirm external access permission again';
+
+  @override
+  String get consentNotNow => 'Not now';
+
+  @override
+  String get consentStatusNotAsked => 'Off';
+
+  @override
+  String get consentStatusGranted => 'On';
+
+  @override
+  String get consentStatusWithdrawn => 'Withdrawn';
+
+  @override
+  String get consentStatusNeedsReconsent =>
+      'The text changed, please confirm again';
+
+  @override
+  String get consentStatusOtherAccount => 'Off for this account';
+
+  @override
+  String get consentScopeFinance => 'Finance text';
+
+  @override
+  String get consentScopeRelationships => 'Relationship notes';
+
+  @override
+  String get consentAiTasksTitle => 'AI features';
+
+  @override
+  String get consentTaskAsk => 'Chat';
+
+  @override
+  String get consentTaskJournalExtract => 'Entries from journal';
+
+  @override
+  String get consentTaskMetricsExtract => 'Entries from measurements';
+
+  @override
+  String get consentTaskOpen => 'On';
+
+  @override
+  String get consentTaskClosed => 'Off';
+
+  @override
+  String get consentExtractionNeedsBoth =>
+      'This feature needs both health and finance permissions; if either is missing it stays off.';
+
+  @override
+  String get consentGrantFinance => 'Allow finance text';
+
+  @override
+  String get consentGrantRelationships => 'Allow relationship notes';
+
+  @override
+  String get consentOutcomeSignedOut => 'Sign in first to use this permission.';
+
+  @override
+  String get consentOutcomeStorageFailed =>
+      'The choice could not be saved; the permission was not turned on.';
+
+  @override
+  String get consentOutcomeServerPending =>
+      'Saved, but it could not reach the server; it will be retried when the app reopens, when you sign in again or when this screen opens.';
+
+  @override
+  String get consentOutcomeWithdrawnUnsaved =>
+      'The permission was turned off but the record could not be stored; check again when the app reopens.';
+
+  @override
+  String get privacyConsentCardTitle => 'Permissions';
+
+  @override
+  String get privacyConsentCardBody =>
+      'See and change what LifeOS may do with AI, health data, crash reports and external access. Each permission is separate and stays off until you turn it on.';
+
+  @override
+  String get privacyConsentCardButton => 'Manage permissions';
+
+  @override
   String get chatEditFixLifestyleUnsupported =>
       'I can\'t edit a lifestyle entry from chat. Delete it and add it again with the right details. I changed nothing.';
 
   @override
   String get backupFileUnusable =>
       'This backup file could not be used. Check the file and try again.';
+
+  @override
+  String get appFailureNetworkWhat =>
+      'You\'re offline, so this couldn\'t reach the internet.';
+
+  @override
+  String get appFailureNetworkSafe => 'Your data is safe on this device.';
+
+  @override
+  String get appFailureNetworkAction => 'Check your connection and try again.';
+
+  @override
+  String get appFailureSessionWhat => 'Your session has ended.';
+
+  @override
+  String get appFailureSessionSafe => 'Nothing you saved here was lost.';
+
+  @override
+  String get appFailureSessionAction => 'Sign in again to continue.';
+
+  @override
+  String get appFailureRateLimitedWhat => 'Too many requests in a short time.';
+
+  @override
+  String get appFailureRateLimitedSafe => 'Your data is safe on this device.';
+
+  @override
+  String get appFailureRateLimitedAction => 'Wait a moment, then try again.';
+
+  @override
+  String get appFailureConflictWhat =>
+      'This changed somewhere else at the same time.';
+
+  @override
+  String get appFailureConflictSafe =>
+      'The two versions clashed; the version on this device is still there.';
+
+  @override
+  String get appFailureConflictAction =>
+      'Reload to see the latest version, then redo your edit if needed.';
+
+  @override
+  String get appFailureOutcomeUnknownWhat =>
+      'We couldn\'t confirm whether this went through.';
+
+  @override
+  String get appFailureOutcomeUnknownSafe =>
+      'Your entry is still on this device.';
+
+  @override
+  String get appFailureOutcomeUnknownAction =>
+      'Check your list before doing it again; it may already be saved.';
+
+  @override
+  String get appFailureStorageWhat =>
+      'This device couldn\'t read or write its protected storage.';
+
+  @override
+  String get appFailureStorageSafe => 'We didn\'t delete anything.';
+
+  @override
+  String get appFailureStorageAction =>
+      'Free up space or restart the app, then try again.';
+
+  @override
+  String get appFailureValidationWhat => 'Some of the details aren\'t valid.';
+
+  @override
+  String get appFailureValidationSafe =>
+      'Nothing was saved yet, and nothing was lost.';
+
+  @override
+  String get appFailureValidationAction => 'Fix the details and try again.';
+
+  @override
+  String get appFailureUnknownWhat => 'Something unexpected went wrong.';
+
+  @override
+  String get appFailureUnknownSafe =>
+      'Nothing was deleted; your last change may not have been saved.';
+
+  @override
+  String get appFailureUnknownAction =>
+      'Restart the app. If it keeps happening, contact support.';
 }
