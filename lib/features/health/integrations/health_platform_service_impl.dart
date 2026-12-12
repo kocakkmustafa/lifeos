@@ -3,6 +3,7 @@ import 'package:flutter/foundation.dart';
 import 'package:health/health.dart' as health_pkg;
 import 'package:lifeos/features/health/integrations/health_platform_service.dart';
 import 'package:lifeos/features/health/data/models/health_timeseries_models.dart';
+import 'package:lifeos/core/services/scope_service.dart';
 import 'package:lifeos/core/storage/hive_service.dart';
 
 // ─── Reading Models ──────────────────────────────────────────────────────────
@@ -144,7 +145,11 @@ class DailyHealthSync {
   final double activeCalories;
   final double basalCalories;
 
+  /// LIFE-248: toplama başlarken yakalanan hesap kapsamı; yazım buna gider.
+  final String? accountScope;
+
   DailyHealthSync({
+    this.accountScope,
     required this.date,
     required this.steps,
     required this.heartRates,
@@ -706,6 +711,7 @@ class HealthPlatformServiceImpl implements HealthPlatformService {
 
   /// Fetch all daily health data and aggregate it.
   Future<DailyHealthSync> fetchAllDailyData(DateTime date) async {
+    final accountScope = ScopeService.currentScope();
     final startOfDay = DateTime(date.year, date.month, date.day);
     final endOfDay = startOfDay.add(const Duration(days: 1));
 
@@ -723,6 +729,7 @@ class HealthPlatformServiceImpl implements HealthPlatformService {
     }
 
     return DailyHealthSync(
+      accountScope: accountScope,
       date: date,
       steps: steps,
       heartRates: heartRates,
@@ -743,7 +750,11 @@ class HealthPlatformServiceImpl implements HealthPlatformService {
       final dateKey = data.date.toIso8601String().split('T')[0];
       final jsonData = data.toJson();
 
-      await HiveService.writeHealthEntry(dateKey, jsonData);
+      await HiveService.writeHealthEntry(
+        dateKey,
+        jsonData,
+        scope: data.accountScope,
+      );
 
       final meta = HiveService.readAppMeta() ?? {};
       await HiveService.writeAppMeta({
