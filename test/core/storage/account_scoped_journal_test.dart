@@ -182,6 +182,58 @@ void main() {
     expect((main0().get(JournalStore.key('guest')) as List).single['id'], 'm1');
   });
 
+  test(
+    '(3i) LIFE-249: A\'nın kapsamlı kaydı varken önyükleme göçü misafir '
+    'kapsamında koşsa da eski kapsamsız günlük A\'ya gelir (kaybolmaz)',
+    () async {
+      ScopeService.setCurrentUserId('hesap-a');
+      await HiveService.writeHealthEntry('2026-02-01', {'tag': 'a-kendi'});
+      ScopeService.setCurrentUserId(null);
+      await main0().put('journal_entries', [entry('eski', 'eski-kayit')]);
+
+      // Oturum geri yüklenmeden önce önyükleme göçü: misafir kapsamı.
+      await HiveService.adoptLegacyProfileAndStreakForCurrentScope();
+      expect(main0().containsKey(JournalStore.key('guest')), isTrue);
+
+      ScopeService.setCurrentUserId('hesap-a');
+      await HiveService.adoptLegacyProfileAndStreakForCurrentScope();
+      expect(HiveService.readJournalEntriesRaw().single['id'], 'eski');
+      expect(main0().containsKey(JournalStore.key('guest')), isFalse);
+    },
+  );
+
+  test('(3j) LIFE-249: gerçekten misafirken yazılan günlük, kaydı olan '
+      'hesaba karışmaz (eski günlük yokken)', () async {
+    ScopeService.setCurrentUserId('hesap-a');
+    await HiveService.writeHealthEntry('2026-02-01', {'tag': 'a-kendi'});
+    ScopeService.setCurrentUserId(null);
+    await HiveService.adoptLegacyProfileAndStreakForCurrentScope(); // misafir
+    await HiveService.writeJournalEntries([entry('m1', 'misafir-gunluk')]);
+
+    ScopeService.setCurrentUserId('hesap-a');
+    await HiveService.adoptLegacyProfileAndStreakForCurrentScope();
+    expect(HiveService.readJournalEntriesRaw(), isEmpty);
+    expect((main0().get(JournalStore.key('guest')) as List).single['id'], 'm1');
+  });
+
+  test('(3k) LIFE-249: eski günlük geçici misafirde, A\'nın kendi günlüğü '
+      'varsa A\'nınki korunur, hiçbiri silinmez', () async {
+    ScopeService.setCurrentUserId('hesap-a');
+    await HiveService.writeHealthEntry('2026-02-01', {'tag': 'a-kendi'});
+    await HiveService.writeJournalEntries([entry('a-kendi', 'kendi')]);
+    ScopeService.setCurrentUserId(null);
+    await main0().put('journal_entries', [entry('eski', 'eski-kayit')]);
+    await HiveService.adoptLegacyProfileAndStreakForCurrentScope();
+
+    ScopeService.setCurrentUserId('hesap-a');
+    await HiveService.adoptLegacyProfileAndStreakForCurrentScope();
+    expect(HiveService.readJournalEntriesRaw().single['id'], 'a-kendi');
+    expect(
+      (main0().get(JournalStore.key('guest')) as List).single['id'],
+      'eski',
+    );
+  });
+
   test('(3e) LIFE-249: ana kutudaki günlük dışı `guest::` anahtarı '
       'taşınmaz', () async {
     await main0().put('guest::baska_anahtar', 'x');

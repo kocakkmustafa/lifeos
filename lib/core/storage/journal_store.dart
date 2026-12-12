@@ -95,8 +95,22 @@ class JournalStore {
         const units = [GuestDataClaim.journalUnit];
         if (legacyDone && !GuestDataClaim.mayClaim(meta, scope, units)) return;
         if (!legacyDone) {
-          await ScopeKeyMove.moveKey(box(), baseKey, key(scope));
-          await writeMeta({...?readMeta(), flagKey: true, adoptedByKey: scope});
+          final moved = await ScopeKeyMove.moveKey(box(), baseKey, key(scope));
+          final fresh = readMeta() ?? <String, dynamic>{};
+          final claimState = fresh[GuestDataClaim.metaKey];
+          await writeMeta({
+            ...fresh,
+            flagKey: true,
+            adoptedByKey: scope,
+            // Önyükleme göçü oturum geri yüklenmeden, misafir kapsamında
+            // koşabilir: yükseltme öncesi günlük misafir verisi DEĞİLDİR;
+            // geçici alındığı işaretlenir, ilk gerçek hesap onu alır.
+            if (moved && scope == ScopeService.guestScope)
+              GuestDataClaim.metaKey: {
+                if (claimState is Map) ...Map<String, dynamic>.from(claimState),
+                GuestDataClaim.journalLegacyField: true,
+              },
+          });
         }
         // Misafir günlüğü: karar profil adımında verilir; ana kutu karara
         // girmez (kutuda günlük dışı kapsamlı anahtarlar da var).
@@ -105,6 +119,9 @@ class JournalStore {
           unit: GuestDataClaim.journalUnit,
           boxes: [box()],
           onlyBaseKey: baseKey,
+          forceMove: GuestDataClaim.journalLegacyInGuest(
+            readMeta() ?? <String, dynamic>{},
+          ),
           readMeta: readMeta,
           writeMeta: writeMeta,
         );

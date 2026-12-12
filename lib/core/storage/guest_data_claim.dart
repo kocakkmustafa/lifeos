@@ -44,6 +44,14 @@ class GuestDataClaim {
   /// `onlyBaseKey` ile çağrılır, ana kutu `decideWith`e girmez.
   static const String journalUnit = 'journal';
 
+  /// `guestDataClaim` durumunda: eski (kapsamsız) günlük geçici olarak
+  /// `guest::` anahtarına alındı; ilk gerçek hesap karara bakmadan alır.
+  static const String journalLegacyField = 'journalLegacy';
+
+  /// [meta] bu işareti taşıyor mu (G/Ç yok).
+  static bool journalLegacyInGuest(Map<String, dynamic> meta) =>
+      _state(meta)[journalLegacyField] == true;
+
   /// Eski sahiplenme işaretleri: gerçek hesap yazdıysa o, cihazın ilk hesabıdır.
   static const List<String> legacyOwnerKeys = [
     ProfileStreakAdoption.adoptedByKey,
@@ -115,6 +123,7 @@ class GuestDataClaim {
     required Future<void> Function(Map<String, dynamic>) writeMeta,
     List<Box<dynamic>>? decideWith,
     String? onlyBaseKey,
+    bool forceMove = false,
   }) async {
     final meta = readMeta() ?? <String, dynamic>{};
     if (!mayClaim(meta, scope, [unit])) return;
@@ -134,17 +143,22 @@ class GuestDataClaim {
 
     var decision = state[decisionField];
     if (decision == null) {
-      if (decideWith == null) {
+      if (decideWith == null && !forceMove) {
         // Karar henüz yok (ör. profil kutusu açılamadı): yalnız sahiplik
         // yazılır ki sonra giren başka hesap ilk hesap sayılmasın.
         if (state[ownerField] == null) await mark(const {});
         return;
       }
       // Sahiplik ve karar taşımadan ÖNCE, birlikte kalıcı.
-      decision = decideWith.any((b) => _has(b, scope)) ? keep : move;
-      await mark({decisionField: decision});
+      if (decideWith != null) {
+        decision = decideWith.any((b) => _has(b, scope)) ? keep : move;
+        await mark({decisionField: decision});
+      }
     }
-    if (decision != move) {
+    // [forceMove]: birim misafir değil, yükseltme öncesi kapsamsız kayıttır
+    // (geçici olarak misafir anahtarına alınmıştı); hesap düzeyi karar onu
+    // engellemez. Hedefte kayıt varsa [ScopeKeyMove.moveKey] hedefi korur.
+    if (decision != move && !forceMove) {
       await mark({unit: true}); // kaydı olan hesap: misafir misafirde kalır
       return;
     }
