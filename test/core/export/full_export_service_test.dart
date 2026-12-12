@@ -201,7 +201,8 @@ void main() {
       );
       expect(absent['present_on_device'], false);
       expect(zip['boxes/lifeos_tombstones.json'], '[]');
-      expect(FullExportService.userBoxes.length, 50);
+      // 51: YENİ-10f `app_meta_personal` (app_meta'dan taşınan kişisel veri).
+      expect(FullExportService.userBoxes.length, 51);
     },
   );
 
@@ -415,6 +416,34 @@ void main() {
       await Hive.deleteBoxFromDisk('user_profile');
     },
   );
+
+  test('şifreli app_meta_personal (hatırlatıcı, OKR) ZIP dökümünde; '
+      'app_meta\'dan taşınan kişisel veri dışa aktarımdan düşmez', () async {
+    EncryptedBoxOpener.debugCipherProvider = () async =>
+        HiveAesCipher(List<int>.generate(32, (i) => i + 1));
+    addTearDown(() => EncryptedBoxOpener.debugCipherProvider = null);
+    addTearDown(() => Hive.deleteBoxFromDisk('app_meta_personal'));
+    final box = await EncryptedBoxOpener.open<dynamic>('app_meta_personal');
+    await box.put('reminders', [
+      {'title': 'hatirlatici-benzersiz'},
+    ]);
+    await box.put('okrObjectives', [
+      {'title': 'okr-benzersiz'},
+    ]);
+
+    final zip = _unzip(await service().buildZip());
+    final json = zip['boxes/app_meta_personal.json']!;
+    expect(json, contains('hatirlatici-benzersiz'));
+    expect(json, contains('okr-benzersiz'));
+    final files = (jsonDecode(zip['manifest.json']!) as Map)['files'] as List;
+    final f = files.firstWhere(
+      (f) => f['path'] == 'boxes/app_meta_personal.json',
+    );
+    expect(f['rows'], 2);
+    expect((jsonDecode(zip['manifest.json']!) as Map)['errors'], isEmpty);
+    // Uygulamanın tipiyle (PersonalMetaBox: dynamic) açık kaldı, Map değil.
+    expect(Hive.box<dynamic>('app_meta_personal') is Box<Map>, isFalse);
+  });
 
   test('hesap kapsamı anahtarlı kutular (yeniden eşitleme yedeği, bugün odak '
       'alanları): yalnız geçerli hesabın kaydı dökülür', () async {

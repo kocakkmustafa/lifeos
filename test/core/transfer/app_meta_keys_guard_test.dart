@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:lifeos/core/storage/personal_meta_box.dart';
 import 'package:lifeos/core/transfer/transfer_restore_service.dart';
 
 import '../../helpers/meta_write_scanner.dart';
@@ -135,6 +136,32 @@ void main() {
     // Listeler kodda gerçekten yazılan anahtarlarla örtüşmeli: ölü giriş yok.
     // (Sistem anahtarlarından bazıları yalnız dolaylı yazılır; o yüzden yalnız
     // bilinen doğrudan yazımların listede olduğu doğrulanır, tersi aranmaz.)
+  });
+
+  test('YENİ-10f: kişisel anahtarlar app_meta\'ya bir daha yazılmaz '
+      '(şifreli kutuya gider)', () {
+    final scan = scanMapWriters(sources, consts);
+    final written = {...scan.found.keys, ...scan.foundScoped.keys};
+    final personal = {
+      'reminders',
+      'permaScores',
+      'swlsAssessments',
+      'okrCycles',
+      'okrObjectives',
+      'okrKeyResults',
+      'okrHealthChecks',
+      'okrMetricLinks',
+      'habitLogs',
+      'habitStacks',
+    };
+    expect(written.intersection(personal), isEmpty);
+    // Şifreli kutunun anahtar kümesi bu listeyle birebir aynı.
+    expect(PersonalMetaBox.keys, personal);
+    // Eski (1.6.x) veri yine "dolu" sayılır: sınıflandırma listesi korunur.
+    expect(
+      HiveBoxTransferValidator.appMetaUserKeys.containsAll(personal),
+      isTrue,
+    );
   });
 
   test('app_meta kutusuna yazan TEK çıkış HiveService\'tir (başka bir yoldan '
