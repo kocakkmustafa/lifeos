@@ -174,9 +174,14 @@ class _BackupRestoreScreenState extends ConsumerState<BackupRestoreScreen> {
                             .read(backupRestoreControllerProvider)
                             .maybeWhen(data: (v) => v, orElse: () => null);
                         if (updated?.error != null) {
-                          // LIFE-142 PR3: ham hata metni ekrana çıkmaz.
+                          // LIFE-177d: ana ileti yedeğe özel; ham neden yalnız
+                          // "Ayrıntılar" altında kalır.
                           ScaffoldMessenger.of(context).showSnackBar(
-                            failureSnackBar(context, updated!.error!),
+                            failureSnackBar(
+                              context,
+                              updated!.error!,
+                              message: _fileMessage(context, updated.error!),
+                            ),
                           );
                         }
                       },
@@ -261,6 +266,15 @@ class _BackupRestoreScreenState extends ConsumerState<BackupRestoreScreen> {
     );
   }
 
+  /// Bozuk/okunamayan yedek dosyası (FormatException, FileSystemException,
+  /// doğrulama istisnaları) eşleyicide [UnknownFailure] olur; bu durumda
+  /// yedeğe özel ileti gösterilir. Ağ, doğrulama ("yedek yüklenmedi") gibi
+  /// dosyayla ilgisiz türlerde eşleyici metni kalır (null).
+  String? _fileMessage(BuildContext context, AppFailure failure) =>
+      failure is UnknownFailure
+      ? AppLocalizations.of(context)!.backupFileUnusable
+      : null;
+
   Widget _errorBanner(AppFailure failure) {
     final p = LifePalette.of(context);
     return Container(
@@ -278,6 +292,7 @@ class _BackupRestoreScreenState extends ConsumerState<BackupRestoreScreen> {
           Expanded(
             child: FailureDetailBlock(
               failure: failure,
+              message: _fileMessage(context, failure),
               style: LifeType.body(context),
             ),
           ),
@@ -318,9 +333,13 @@ class _BackupRestoreScreenState extends ConsumerState<BackupRestoreScreen> {
         ),
       );
     } else {
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(failureSnackBar(context, updated!.error!));
+      ScaffoldMessenger.of(context).showSnackBar(
+        failureSnackBar(
+          context,
+          updated!.error!,
+          message: _fileMessage(context, updated.error!),
+        ),
+      );
     }
   }
 }
