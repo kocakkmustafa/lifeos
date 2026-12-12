@@ -49,6 +49,13 @@ class EncryptionKeyManager {
     _storage = storage;
   }
 
+  /// LIFE-228: true when secure storage records an active DB key id. Read-only
+  /// (never mints). A read FAILURE propagates; callers decide fail-closed.
+  static Future<bool> activeKeyIdRecorded() async {
+    final id = await _storage.read(key: _activeKeyIdName);
+    return id != null;
+  }
+
   /// Gets the encryption key from secure storage, generating one if it doesn't exist.
   ///
   /// LIFE-142: [encryptedDataPresent] — the caller saw a non-empty encrypted

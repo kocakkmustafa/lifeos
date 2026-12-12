@@ -57,8 +57,7 @@ body:
       label: Hangi tier için planlanmalı?
       options:
         - Free
-        - Plus
-        - Pro
+        - Premium
         - Henüz belirsiz
     validations:
       required: false

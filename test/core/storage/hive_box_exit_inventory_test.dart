@@ -195,6 +195,11 @@ void main() {
   //  - lib/features/finance/data/finance_owner_purge.dart `_openMap`/
   //    `_openDynamic`: finans kutu sabitleri (finance_* , 1. test envanteri).
   //  - lib/core/storage/personal_boxes.dart `open(name)`: `PersonalBoxes.names`.
+  //  - lib/core/export/full_export_service.dart `_defaultBoxOpener` ve
+  //    yardımcıları (YENİ-59): adlar `FullExportService.userBoxes` (sözleşme
+  //    testinde `_boxes` ile eşleşir); yalnız diskte VAR OLAN kutuyu açar
+  //    (`boxExists`), yaratmaz; defterde şifreli olan şifreli, deftersiz düz
+  //    olan düz ve göçsüz okunur (şifreli kutuyu düzleştirmez).
   test('1b açıcı kümeleri ve sabitle açılan adlar şifreli envanterde', () {
     final consts = <String, Set<String>>{};
     for (final f in libFiles()) {
@@ -232,6 +237,7 @@ void main() {
       final file = u.split(':').first;
       expect(
         const {
+          'lib/core/export/full_export_service.dart',
           'lib/core/security/encrypted_box_opener.dart',
           'lib/core/storage/hive_service.dart',
           'lib/core/storage/legacy_plain_migration.dart',

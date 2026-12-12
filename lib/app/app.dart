@@ -11,6 +11,7 @@ import 'package:lifeos/core/services/auth_service.dart';
 import 'package:lifeos/core/services/auth_failure.dart';
 import 'package:lifeos/features/auth/auth_failure_message.dart';
 import 'package:lifeos/core/services/app_refresh.dart';
+import 'package:lifeos/core/services/home_widget_service.dart';
 import 'package:lifeos/core/services/premium_service.dart';
 import 'package:lifeos/core/services/subscription_service.dart';
 import 'package:lifeos/core/services/sync_service.dart';
@@ -94,9 +95,15 @@ class _LifeOSAppState extends ConsumerState<LifeOSApp>
     // silently lost the premium they had paid for. It runs in BootScreen now,
     // immediately after init(); this listener re-runs it on auth changes,
     // by which point storage is open.
+    // YENİ-32: hesap değişiminde widget temizliği + yeni hesap güncellemesi.
+    final widgetSync = WidgetAccountSync(
+      ref.read(homeWidgetServiceProvider),
+      initialUserId: authService.currentUser?.id,
+    );
     _authSub = authService.onAuthStateChange.listen((user) {
       if (!mounted || BackupLifecycle.isWiping) return;
       ScopeService.setCurrentUserId(user?.id);
+      unawaited(widgetSync.onUserChanged(user?.id));
       unawaited(PremiumService.adoptLegacyEntitlementForCurrentScope());
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (!mounted || BackupLifecycle.isWiping) return;
