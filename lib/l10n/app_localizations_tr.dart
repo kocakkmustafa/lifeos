@@ -1,5 +1,6 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
+
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -14560,4 +14561,237 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String get fullExportReadme =>
       'LifeOS - tüm verilerinin okunabilir dökümü\n==========================================\nBu ZIP, verilerinin ŞİFRESİZ düz bir kopyasıdır; okuyabilmen ve başka yere götürebilmen içindir. Sağlık ve finans bilgisi içerir: dikkatle sakla.\n- manifest.json her dosyayı, satır sayısını ve neyin neden dışarıda kaldığını listeler.\n- db/<tablo>.json: her veri tabanı tablosu için bir JSON dizisi.\n- boxes/<kutu>.json: her uygulama kutusu için anahtar ve değer çiftlerinden oluşan bir JSON dizisi.\n- Sırlar, anahtarlar, önbellekler ve sistem kayıtları DAHİL DEĞİLDİR (manifeste bak).\n- Bu dosya uygulamaya geri yüklenemez; bunun için şifreli taşıma dosyasını kullan.\n';
+
+  @override
+  String get consentTitle => 'İzinler';
+
+  @override
+  String get consentRequiredBadge => 'Bu istek için gerekli';
+
+  @override
+  String get consentAiTitle => 'Yapay zekâya gönderme';
+
+  @override
+  String get consentAiBody =>
+      'Yazdığın metin, sana yanıt vermek ya da kayıtlara dönüştürmek için LifeOS sunucusu üzerinden yapay zekâ sağlayıcısına gönderilir. Metin, yazdığın sağlık veya başka hassas bilgiler içerebilir ve Amerika Birleşik Devletleri\'nde işlenir. Gönderildikten sonra geri alınamaz.';
+
+  @override
+  String get consentAiGrant => 'Yapay zekâya göndermeye izin ver';
+
+  @override
+  String get consentAiWithdraw => 'Yapay zekâ iznini geri çek';
+
+  @override
+  String get consentAiReconsent => 'Yapay zekâ iznini yeniden onayla';
+
+  @override
+  String get consentHealthTitle => 'Sağlık verisi';
+
+  @override
+  String get consentHealthBody =>
+      'Sağlık platformundaki verilerin uygulamada işlenmesine izin verirsin.';
+
+  @override
+  String get consentHealthGrant => 'Sağlık verisine izin ver';
+
+  @override
+  String get consentHealthWithdraw => 'Sağlık iznini geri çek';
+
+  @override
+  String get consentHealthReconsent => 'Sağlık iznini yeniden onayla';
+
+  @override
+  String get consentCrashTitle => 'Çökme raporu';
+
+  @override
+  String get consentCrashBody =>
+      'Uygulama çöktüğünde içerik taşımayan teknik rapor gönderilir.';
+
+  @override
+  String get consentCrashGrant => 'Çökme raporuna izin ver';
+
+  @override
+  String get consentCrashWithdraw => 'Çökme raporu iznini geri çek';
+
+  @override
+  String get consentCrashReconsent => 'Çökme raporu iznini yeniden onayla';
+
+  @override
+  String get consentExternalTitle => 'Dış yapay zekâ erişimi';
+
+  @override
+  String get consentExternalBody =>
+      'Seçtiğin özetlere dış bir yapay zekâ aracının erişmesine izin verirsin.';
+
+  @override
+  String get consentExternalGrant => 'Dış erişime izin ver';
+
+  @override
+  String get consentExternalWithdraw => 'Dış erişim iznini geri çek';
+
+  @override
+  String get consentExternalReconsent => 'Dış erişim iznini yeniden onayla';
+
+  @override
+  String get consentNotNow => 'Şimdi değil';
+
+  @override
+  String get consentStatusNotAsked => 'Kapalı';
+
+  @override
+  String get consentStatusGranted => 'Açık';
+
+  @override
+  String get consentStatusWithdrawn => 'Geri çekildi';
+
+  @override
+  String get consentStatusNeedsReconsent =>
+      'Metin değişti, yeniden onay gerekiyor';
+
+  @override
+  String get consentStatusOtherAccount => 'Bu hesap için kapalı';
+
+  @override
+  String get consentScopeFinance => 'Finans metinleri';
+
+  @override
+  String get consentScopeRelationships => 'İlişki notları';
+
+  @override
+  String get consentAiTasksTitle => 'Yapay zekâ özellikleri';
+
+  @override
+  String get consentTaskAsk => 'Sohbet';
+
+  @override
+  String get consentTaskJournalExtract => 'Günlükten kayıt çıkarma';
+
+  @override
+  String get consentTaskMetricsExtract => 'Ölçülerden kayıt çıkarma';
+
+  @override
+  String get consentTaskOpen => 'Açık';
+
+  @override
+  String get consentTaskClosed => 'Kapalı';
+
+  @override
+  String get consentExtractionNeedsBoth =>
+      'Bu özellik sağlık ve finans izinlerinin ikisini birlikte ister; biri eksikse kapalı kalır.';
+
+  @override
+  String get consentGrantFinance => 'Finans metinlerine izin ver';
+
+  @override
+  String get consentGrantRelationships => 'İlişki notlarına izin ver';
+
+  @override
+  String get consentOutcomeSignedOut => 'Bu izin için önce giriş yapmalısın.';
+
+  @override
+  String get consentOutcomeStorageFailed =>
+      'Karar kaydedilemedi; izin açılmadı.';
+
+  @override
+  String get consentOutcomeServerPending =>
+      'Kaydedildi, ama sunucuya iletilemedi; uygulama yeniden açılınca, yeniden oturum açılınca ya da bu ekran açılınca yeniden denenecek.';
+
+  @override
+  String get consentOutcomeWithdrawnUnsaved =>
+      'İzin kapatıldı ama kayıt saklanamadı; uygulama yeniden açılınca tekrar kontrol et.';
+
+  @override
+  String get privacyConsentCardTitle => 'İzinler';
+
+  @override
+  String get privacyConsentCardBody =>
+      'LifeOS\'un yapay zekâ, sağlık verisi, çökme raporu ve dış erişimle neler yapabileceğini gör ve değiştir. Her izin ayrıdır ve sen açana kadar kapalı kalır.';
+
+  @override
+  String get privacyConsentCardButton => 'İzinleri yönet';
+
+  @override
+  String get appFailureNetworkWhat =>
+      'Çevrimdışısın, bu yüzden internete ulaşılamadı.';
+
+  @override
+  String get appFailureNetworkSafe => 'Verin bu cihazda güvende.';
+
+  @override
+  String get appFailureNetworkAction => 'Bağlantını kontrol edip tekrar dene.';
+
+  @override
+  String get appFailureSessionWhat => 'Oturumun sona erdi.';
+
+  @override
+  String get appFailureSessionSafe =>
+      'Burada kaydettiğin hiçbir şey kaybolmadı.';
+
+  @override
+  String get appFailureSessionAction => 'Devam etmek için yeniden giriş yap.';
+
+  @override
+  String get appFailureRateLimitedWhat =>
+      'Kısa sürede çok fazla istek gönderildi.';
+
+  @override
+  String get appFailureRateLimitedSafe => 'Verin bu cihazda güvende.';
+
+  @override
+  String get appFailureRateLimitedAction => 'Biraz bekleyip tekrar dene.';
+
+  @override
+  String get appFailureConflictWhat =>
+      'Bu kayıt aynı anda başka bir yerde değişti.';
+
+  @override
+  String get appFailureConflictSafe =>
+      'İki sürüm çakıştı; cihazındaki sürüm duruyor.';
+
+  @override
+  String get appFailureConflictAction =>
+      'Son sürümü görmek için yenile, gerekirse düzenlemeni tekrar yap.';
+
+  @override
+  String get appFailureOutcomeUnknownWhat =>
+      'İşlemin tamamlanıp tamamlanmadığını doğrulayamadık.';
+
+  @override
+  String get appFailureOutcomeUnknownSafe => 'Kaydın bu cihazda duruyor.';
+
+  @override
+  String get appFailureOutcomeUnknownAction =>
+      'Tekrar yapmadan önce listeni kontrol et; zaten kaydedilmiş olabilir.';
+
+  @override
+  String get appFailureStorageWhat =>
+      'Bu cihaz korumalı depolamasını okuyamadı ya da yazamadı.';
+
+  @override
+  String get appFailureStorageSafe => 'Hiçbir şey silmedik.';
+
+  @override
+  String get appFailureStorageAction =>
+      'Yer aç ya da uygulamayı yeniden başlat, sonra tekrar dene.';
+
+  @override
+  String get appFailureValidationWhat => 'Bazı bilgiler geçerli değil.';
+
+  @override
+  String get appFailureValidationSafe =>
+      'Henüz hiçbir şey kaydedilmedi, hiçbir şey de kaybolmadı.';
+
+  @override
+  String get appFailureValidationAction => 'Bilgileri düzeltip tekrar dene.';
+
+  @override
+  String get appFailureUnknownWhat => 'Beklenmedik bir sorun oldu.';
+
+  @override
+  String get appFailureUnknownSafe =>
+      'Bir şey silinmedi; son değişikliğin kaydedilmemiş olabilir.';
+
+  @override
+  String get appFailureUnknownAction =>
+      'Uygulamayı yeniden başlat. Sürerse destekle iletişime geç.';
 }

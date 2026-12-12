@@ -200,7 +200,7 @@ void main() {
       );
       expect(absent['present_on_device'], false);
       expect(zip['boxes/lifeos_tombstones.json'], '[]');
-      expect(FullExportService.userBoxes.length, 47);
+      expect(FullExportService.userBoxes.length, 48);
     },
   );
 
@@ -364,6 +364,101 @@ void main() {
       expect(Hive.box<Map>('lifeos_lifestyle').get('k'), {'x': 'v'});
       await Hive.box<Map>('lifeos_lifestyle').close();
       await Hive.deleteBoxFromDisk('lifeos_lifestyle');
+    },
+  );
+
+  test(
+    'şifreli user_profile kutusu (kan grubu, kronik hastalık) ZIP dökümünde',
+    () async {
+      EncryptedBoxOpener.debugCipherProvider = () async =>
+          HiveAesCipher(List<int>.generate(32, (i) => i + 1));
+      addTearDown(() => EncryptedBoxOpener.debugCipherProvider = null);
+      final pre = await EncryptedBoxOpener.open<dynamic>('user_profile');
+      await pre.put('profile', {
+        'name': 'Ada',
+        'bloodType': '0-profil-benzersiz',
+        'chronicDiseases': ['astim-benzersiz'],
+        'allergies': 'fistik',
+        'heightCm': 170.5,
+      });
+      await pre.close();
+      expect(
+        await EncryptedBoxOpener.registeredBoxNames(),
+        contains('user_profile'),
+      );
+
+      final zip = _unzip(await service().buildZip());
+      final json = zip['boxes/user_profile.json']!;
+      final item = (jsonDecode(json) as List).single as Map;
+      expect(item['key'], 'profile');
+      final v = item['value'] as Map;
+      expect(v['bloodType'], '0-profil-benzersiz');
+      expect(v['chronicDiseases'], ['astim-benzersiz']);
+      expect(v['heightCm'], 170.5);
+      final files = (jsonDecode(zip['manifest.json']!) as Map)['files'] as List;
+      final f = files.firstWhere((f) => f['path'] == 'boxes/user_profile.json');
+      expect(f['rows'], 1);
+      expect(f['redacted_keys'], 0);
+      // Dışa aktarım kutuyu kapatmaz (#432 kuralı); deleteBoxFromDisk kapatır.
+      expect(Hive.isBoxOpen('user_profile'), isTrue);
+      await Hive.deleteBoxFromDisk('user_profile');
+    },
+  );
+
+  test(
+    'dışa aktarım deftersiz düz kutuyu şifreli göce SOKMAZ (yazma yok)',
+    () async {
+      // Anahtar var: eski varsayılan açıcı düz kutuyu göçe sokardı.
+      EncryptedBoxOpener.debugCipherProvider = () async =>
+          HiveAesCipher(List<int>.generate(32, (i) => i + 1));
+      addTearDown(() => EncryptedBoxOpener.debugCipherProvider = null);
+      for (final name in ['lifeos_daily', 'lifeos_events']) {
+        final pre = await Hive.openBox<dynamic>(name);
+        // lifeos_events uygulamada String değerli açılır (boxValueType).
+        await pre.put(
+          'k1',
+          name == 'lifeos_events'
+              ? '$name-benzersiz'
+              : {'v': '$name-benzersiz'},
+        );
+        await pre.close();
+      }
+
+      final zip = _unzip(await service().buildZip());
+      expect(
+        zip['boxes/lifeos_daily.json'],
+        contains('lifeos_daily-benzersiz'),
+      );
+      expect(
+        zip['boxes/lifeos_events.json'],
+        contains('lifeos_events-benzersiz'),
+      );
+
+      for (final name in ['lifeos_daily', 'lifeos_events']) {
+        // Göç izi yok: hazırlık kopyası yok, deftere işlenmedi.
+        expect(await Hive.boxExists('${name}__enc'), isFalse);
+        expect(
+          await EncryptedBoxOpener.registeredBoxNames(),
+          isNot(contains(name)),
+        );
+        // Dışa aktarım kutuyu kapatmaz (uygulamanın tipiyle açık kalır):
+        // kapat, sonra uygulamanın açtığı biçimde (düz) yeniden aç: veri aynı.
+        expect(Hive.isBoxOpen(name), isTrue);
+        if (name == 'lifeos_events') {
+          await Hive.box<String>(name).close();
+        } else {
+          await Hive.box<Map>(name).close();
+        }
+        final again = await Hive.openBox<dynamic>(name, crashRecovery: false);
+        expect(
+          again.get('k1'),
+          name == 'lifeos_events'
+              ? '$name-benzersiz'
+              : {'v': '$name-benzersiz'},
+        );
+        await again.close();
+        await Hive.deleteBoxFromDisk(name);
+      }
     },
   );
 

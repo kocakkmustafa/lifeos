@@ -1,5 +1,6 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
+
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -14248,4 +14249,221 @@ class AppLocalizationsKo extends AppLocalizations {
   @override
   String get fullExportReadme =>
       'LifeOS - 내 모든 데이터의 읽을 수 있는 내보내기\n=============================\n이 ZIP은 데이터를 읽고 다른 곳으로 가져갈 수 있도록 만든, 암호화되지 않은 단순 사본입니다. 건강 및 금융 정보가 들어 있으니 신중하게 보관하세요.\n- manifest.json에는 모든 파일, 행 수, 제외된 항목과 그 이유가 나와 있습니다.\n- db/<테이블>.json: 데이터베이스 테이블마다 JSON 배열 하나.\n- boxes/<박스>.json: 앱 저장 박스마다 키와 값 쌍으로 이루어진 JSON 배열 하나.\n- 비밀 정보, 키, 캐시, 시스템 기록은 포함되지 않습니다(manifest 참조).\n- 이 파일은 앱으로 복원할 수 없습니다. 복원에는 암호화된 이전 파일을 사용하세요.\n';
+
+  @override
+  String get consentTitle => '권한';
+
+  @override
+  String get consentRequiredBadge => '이 요청에 필요해요';
+
+  @override
+  String get consentAiTitle => 'AI로 보내기';
+
+  @override
+  String get consentAiBody =>
+      '내가 쓴 텍스트는 답변을 만들거나 기록으로 바꾸기 위해 LifeOS 서버를 거쳐 AI 제공업체로 전송돼요. 내가 쓴 건강 정보나 다른 민감한 정보가 들어 있을 수 있고, 미국에서 처리돼요. 보낸 뒤에는 되돌릴 수 없어요.';
+
+  @override
+  String get consentAiGrant => 'AI로 보내기 허용';
+
+  @override
+  String get consentAiWithdraw => 'AI 권한 철회';
+
+  @override
+  String get consentAiReconsent => 'AI 권한 다시 확인';
+
+  @override
+  String get consentHealthTitle => '건강 데이터';
+
+  @override
+  String get consentHealthBody => '건강 플랫폼의 데이터를 앱에서 처리하는 것을 허용해요.';
+
+  @override
+  String get consentHealthGrant => '건강 데이터 허용';
+
+  @override
+  String get consentHealthWithdraw => '건강 권한 철회';
+
+  @override
+  String get consentHealthReconsent => '건강 권한 다시 확인';
+
+  @override
+  String get consentCrashTitle => '충돌 보고서';
+
+  @override
+  String get consentCrashBody => '앱이 충돌하면 개인 내용이 없는 기술 보고서를 보내요.';
+
+  @override
+  String get consentCrashGrant => '충돌 보고서 허용';
+
+  @override
+  String get consentCrashWithdraw => '충돌 보고서 권한 철회';
+
+  @override
+  String get consentCrashReconsent => '충돌 보고서 권한 다시 확인';
+
+  @override
+  String get consentExternalTitle => '외부 AI 접근';
+
+  @override
+  String get consentExternalBody => '외부 AI 도구가 내가 고른 요약에 접근하는 것을 허용해요.';
+
+  @override
+  String get consentExternalGrant => '외부 접근 허용';
+
+  @override
+  String get consentExternalWithdraw => '외부 접근 권한 철회';
+
+  @override
+  String get consentExternalReconsent => '외부 접근 권한 다시 확인';
+
+  @override
+  String get consentNotNow => '지금은 아니요';
+
+  @override
+  String get consentStatusNotAsked => '꺼짐';
+
+  @override
+  String get consentStatusGranted => '켜짐';
+
+  @override
+  String get consentStatusWithdrawn => '철회됨';
+
+  @override
+  String get consentStatusNeedsReconsent => '문구가 바뀌었어요. 다시 확인해 주세요';
+
+  @override
+  String get consentStatusOtherAccount => '이 계정에서는 꺼짐';
+
+  @override
+  String get consentScopeFinance => '금융 텍스트';
+
+  @override
+  String get consentScopeRelationships => '관계 메모';
+
+  @override
+  String get consentAiTasksTitle => 'AI 기능';
+
+  @override
+  String get consentTaskAsk => '채팅';
+
+  @override
+  String get consentTaskJournalExtract => '일기에서 기록 만들기';
+
+  @override
+  String get consentTaskMetricsExtract => '측정값에서 기록 만들기';
+
+  @override
+  String get consentTaskOpen => '켜짐';
+
+  @override
+  String get consentTaskClosed => '꺼짐';
+
+  @override
+  String get consentExtractionNeedsBoth =>
+      '이 기능은 건강과 금융 권한이 모두 필요해요. 하나라도 없으면 꺼진 채로 있어요.';
+
+  @override
+  String get consentGrantFinance => '금융 텍스트 허용';
+
+  @override
+  String get consentGrantRelationships => '관계 메모 허용';
+
+  @override
+  String get consentOutcomeSignedOut => '이 권한을 쓰려면 먼저 로그인해 주세요.';
+
+  @override
+  String get consentOutcomeStorageFailed => '선택을 저장하지 못했어요. 권한은 켜지지 않았어요.';
+
+  @override
+  String get consentOutcomeServerPending =>
+      '저장했지만 서버에 닿지 못했어요. 앱을 다시 열 때, 다시 로그인할 때, 이 화면을 열 때 다시 시도해요.';
+
+  @override
+  String get consentOutcomeWithdrawnUnsaved =>
+      '권한은 껐지만 기록을 저장하지 못했어요. 앱을 다시 열 때 한 번 더 확인해 주세요.';
+
+  @override
+  String get privacyConsentCardTitle => '권한';
+
+  @override
+  String get privacyConsentCardBody =>
+      'LifeOS가 AI, 건강 데이터, 충돌 보고서, 외부 접근으로 무엇을 할 수 있는지 보고 바꿀 수 있어요. 권한은 각각 따로이며 내가 켜기 전까지 꺼져 있어요.';
+
+  @override
+  String get privacyConsentCardButton => '권한 관리';
+
+  @override
+  String get appFailureNetworkWhat => '오프라인 상태라 인터넷에 연결하지 못했어요.';
+
+  @override
+  String get appFailureNetworkSafe => '데이터는 이 기기에 안전하게 있어요.';
+
+  @override
+  String get appFailureNetworkAction => '연결을 확인하고 다시 시도해 주세요.';
+
+  @override
+  String get appFailureSessionWhat => '세션이 종료되었어요.';
+
+  @override
+  String get appFailureSessionSafe => '여기에 저장한 내용은 사라지지 않았어요.';
+
+  @override
+  String get appFailureSessionAction => '계속하려면 다시 로그인해 주세요.';
+
+  @override
+  String get appFailureRateLimitedWhat => '짧은 시간에 요청이 너무 많았어요.';
+
+  @override
+  String get appFailureRateLimitedSafe => '데이터는 이 기기에 안전하게 있어요.';
+
+  @override
+  String get appFailureRateLimitedAction => '잠시 기다린 뒤 다시 시도해 주세요.';
+
+  @override
+  String get appFailureConflictWhat => '같은 시간에 다른 곳에서도 변경되었어요.';
+
+  @override
+  String get appFailureConflictSafe => '두 버전이 충돌했어요. 이 기기의 버전은 그대로 있어요.';
+
+  @override
+  String get appFailureConflictAction =>
+      '새로고침해서 최신 버전을 확인하고, 필요하면 수정을 다시 해 주세요.';
+
+  @override
+  String get appFailureOutcomeUnknownWhat => '작업이 완료되었는지 확인하지 못했어요.';
+
+  @override
+  String get appFailureOutcomeUnknownSafe => '기록은 이 기기에 그대로 있어요.';
+
+  @override
+  String get appFailureOutcomeUnknownAction =>
+      '다시 하기 전에 목록을 확인해 주세요. 이미 저장되었을 수 있어요.';
+
+  @override
+  String get appFailureStorageWhat => '이 기기의 보호된 저장소를 읽거나 쓰지 못했어요.';
+
+  @override
+  String get appFailureStorageSafe => '삭제한 것은 없어요.';
+
+  @override
+  String get appFailureStorageAction => '저장 공간을 확보하거나 앱을 다시 시작한 뒤 다시 시도해 주세요.';
+
+  @override
+  String get appFailureValidationWhat => '올바르지 않은 정보가 있어요.';
+
+  @override
+  String get appFailureValidationSafe => '아직 저장된 것도, 사라진 것도 없어요.';
+
+  @override
+  String get appFailureValidationAction => '정보를 고치고 다시 시도해 주세요.';
+
+  @override
+  String get appFailureUnknownWhat => '예상하지 못한 문제가 생겼어요.';
+
+  @override
+  String get appFailureUnknownSafe => '삭제된 것은 없지만, 마지막 변경은 저장되지 않았을 수 있어요.';
+
+  @override
+  String get appFailureUnknownAction => '앱을 다시 시작해 주세요. 계속되면 지원팀에 문의해 주세요.';
 }

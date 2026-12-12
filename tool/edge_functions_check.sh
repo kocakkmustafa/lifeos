@@ -21,6 +21,7 @@ run() {
 
 F=supabase/functions
 run deno check --frozen --config "$F/apple-asn-v2/deno.json" "$F/apple-asn-v2/index.ts"
+run deno test --frozen --no-prompt --config "$F/apple-asn-v2/deno.json" "$F/apple-asn-v2/"
 run deno test --frozen --no-prompt --config "$F/ai-gateway/deno.json" "$F/ai-gateway/"
 run deno test --frozen --no-prompt --config "$F/google-rtdn/deno.json" "$F/google-rtdn/"
 run deno test --frozen --no-prompt --config "$F/delete-account/deno.json" "$F/delete-account/"

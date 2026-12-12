@@ -1,5 +1,6 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
+
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -14651,4 +14652,239 @@ class AppLocalizationsHi extends AppLocalizations {
   @override
   String get fullExportReadme =>
       'LifeOS - आपके सारे डेटा का पढ़ने योग्य एक्सपोर्ट\n=============================================\nयह ZIP आपके डेटा की सादी, बिना एन्क्रिप्शन वाली कॉपी है, ताकि आप इसे पढ़ सकें और कहीं और ले जा सकें। इसमें स्वास्थ्य और वित्त की जानकारी है: इसे सावधानी से रखें।\n- manifest.json हर फ़ाइल, उसकी पंक्तियों की संख्या और क्या छोड़ा गया व क्यों, सूचीबद्ध करती है।\n- db/<table>.json: हर डेटाबेस टेबल के लिए एक JSON ऐरे।\n- boxes/<box>.json: ऐप के हर स्टोरेज बॉक्स के लिए कुंजी और मान के जोड़ों का एक JSON ऐरे।\n- गोपनीय जानकारी, कुंजियाँ, कैश और सिस्टम रिकॉर्ड शामिल नहीं हैं (manifest देखें)।\n- इस फ़ाइल को ऐप में रिस्टोर नहीं किया जा सकता। इसके लिए एन्क्रिप्टेड ट्रांसफ़र फ़ाइल का उपयोग करें।\n';
+
+  @override
+  String get consentTitle => 'अनुमतियाँ';
+
+  @override
+  String get consentRequiredBadge => 'इस अनुरोध के लिए ज़रूरी';
+
+  @override
+  String get consentAiTitle => 'AI को भेजना';
+
+  @override
+  String get consentAiBody =>
+      'तुम जो टेक्स्ट लिखते हो, वह LifeOS सर्वर के ज़रिए AI प्रदाता को भेजा जाता है, ताकि वह जवाब दे सके या उसे प्रविष्टियों में बदल सके। उसमें तुम्हारी लिखी सेहत या दूसरी संवेदनशील जानकारी हो सकती है, और उसे अमेरिका में प्रोसेस किया जाता है। भेजने के बाद उसे वापस नहीं लिया जा सकता।';
+
+  @override
+  String get consentAiGrant => 'AI को भेजने की अनुमति दो';
+
+  @override
+  String get consentAiWithdraw => 'AI अनुमति वापस लो';
+
+  @override
+  String get consentAiReconsent => 'AI अनुमति दोबारा पक्की करो';
+
+  @override
+  String get consentHealthTitle => 'सेहत का डेटा';
+
+  @override
+  String get consentHealthBody =>
+      'तुम अपने हेल्थ प्लेटफ़ॉर्म के डेटा को ऐप में प्रोसेस करने की अनुमति देते हो।';
+
+  @override
+  String get consentHealthGrant => 'सेहत के डेटा की अनुमति दो';
+
+  @override
+  String get consentHealthWithdraw => 'सेहत की अनुमति वापस लो';
+
+  @override
+  String get consentHealthReconsent => 'सेहत की अनुमति दोबारा पक्की करो';
+
+  @override
+  String get consentCrashTitle => 'क्रैश रिपोर्ट';
+
+  @override
+  String get consentCrashBody =>
+      'ऐप क्रैश होने पर निजी सामग्री के बिना एक तकनीकी रिपोर्ट भेजी जाती है।';
+
+  @override
+  String get consentCrashGrant => 'क्रैश रिपोर्ट की अनुमति दो';
+
+  @override
+  String get consentCrashWithdraw => 'क्रैश रिपोर्ट की अनुमति वापस लो';
+
+  @override
+  String get consentCrashReconsent =>
+      'क्रैश रिपोर्ट की अनुमति दोबारा पक्की करो';
+
+  @override
+  String get consentExternalTitle => 'बाहरी AI पहुँच';
+
+  @override
+  String get consentExternalBody =>
+      'तुम किसी बाहरी AI टूल को अपने चुने हुए सारांशों तक पहुँचने की अनुमति देते हो।';
+
+  @override
+  String get consentExternalGrant => 'बाहरी पहुँच की अनुमति दो';
+
+  @override
+  String get consentExternalWithdraw => 'बाहरी पहुँच की अनुमति वापस लो';
+
+  @override
+  String get consentExternalReconsent =>
+      'बाहरी पहुँच की अनुमति दोबारा पक्की करो';
+
+  @override
+  String get consentNotNow => 'अभी नहीं';
+
+  @override
+  String get consentStatusNotAsked => 'बंद';
+
+  @override
+  String get consentStatusGranted => 'चालू';
+
+  @override
+  String get consentStatusWithdrawn => 'वापस ली गई';
+
+  @override
+  String get consentStatusNeedsReconsent =>
+      'टेक्स्ट बदल गया है, दोबारा पक्का करो';
+
+  @override
+  String get consentStatusOtherAccount => 'इस खाते के लिए बंद';
+
+  @override
+  String get consentScopeFinance => 'पैसों से जुड़े टेक्स्ट';
+
+  @override
+  String get consentScopeRelationships => 'रिश्तों के नोट';
+
+  @override
+  String get consentAiTasksTitle => 'AI सुविधाएँ';
+
+  @override
+  String get consentTaskAsk => 'चैट';
+
+  @override
+  String get consentTaskJournalExtract => 'डायरी से प्रविष्टियाँ';
+
+  @override
+  String get consentTaskMetricsExtract => 'माप से प्रविष्टियाँ';
+
+  @override
+  String get consentTaskOpen => 'चालू';
+
+  @override
+  String get consentTaskClosed => 'बंद';
+
+  @override
+  String get consentExtractionNeedsBoth =>
+      'इस सुविधा को सेहत और पैसों की दोनों अनुमतियाँ एक साथ चाहिए; एक भी कम हो तो यह बंद रहती है।';
+
+  @override
+  String get consentGrantFinance => 'पैसों से जुड़े टेक्स्ट की अनुमति दो';
+
+  @override
+  String get consentGrantRelationships => 'रिश्तों के नोट की अनुमति दो';
+
+  @override
+  String get consentOutcomeSignedOut => 'इस अनुमति के लिए पहले साइन इन करो।';
+
+  @override
+  String get consentOutcomeStorageFailed =>
+      'फ़ैसला सहेजा नहीं जा सका; अनुमति चालू नहीं हुई।';
+
+  @override
+  String get consentOutcomeServerPending =>
+      'सहेज लिया गया, पर सर्वर तक नहीं पहुँचा; ऐप दोबारा खुलने, फिर से साइन इन करने या यह स्क्रीन खुलने पर दोबारा कोशिश होगी।';
+
+  @override
+  String get consentOutcomeWithdrawnUnsaved =>
+      'अनुमति बंद कर दी गई, पर रिकॉर्ड सहेजा नहीं जा सका; ऐप दोबारा खुलने पर फिर जाँचो।';
+
+  @override
+  String get privacyConsentCardTitle => 'अनुमतियाँ';
+
+  @override
+  String get privacyConsentCardBody =>
+      'देखो और बदलो कि LifeOS AI, सेहत के डेटा, क्रैश रिपोर्ट और बाहरी पहुँच के साथ क्या कर सकता है। हर अनुमति अलग है और तुम्हारे चालू करने तक बंद रहती है।';
+
+  @override
+  String get privacyConsentCardButton => 'अनुमतियाँ सँभालो';
+
+  @override
+  String get appFailureNetworkWhat =>
+      'आप ऑफ़लाइन हैं, इसलिए इंटरनेट तक नहीं पहुँचा जा सका।';
+
+  @override
+  String get appFailureNetworkSafe => 'आपका डेटा इस डिवाइस पर सुरक्षित है।';
+
+  @override
+  String get appFailureNetworkAction =>
+      'अपना कनेक्शन जाँचें और फिर कोशिश करें।';
+
+  @override
+  String get appFailureSessionWhat => 'आपका सत्र समाप्त हो गया है।';
+
+  @override
+  String get appFailureSessionSafe => 'यहाँ सहेजा गया कुछ भी खोया नहीं है।';
+
+  @override
+  String get appFailureSessionAction => 'जारी रखने के लिए फिर से साइन इन करें।';
+
+  @override
+  String get appFailureRateLimitedWhat => 'कम समय में बहुत अधिक अनुरोध हुए।';
+
+  @override
+  String get appFailureRateLimitedSafe => 'आपका डेटा इस डिवाइस पर सुरक्षित है।';
+
+  @override
+  String get appFailureRateLimitedAction => 'थोड़ी देर रुकें, फिर कोशिश करें।';
+
+  @override
+  String get appFailureConflictWhat => 'यह उसी समय कहीं और बदल गया।';
+
+  @override
+  String get appFailureConflictSafe =>
+      'दोनों संस्करण टकरा गए; इस डिवाइस का संस्करण अब भी मौजूद है।';
+
+  @override
+  String get appFailureConflictAction =>
+      'नवीनतम संस्करण देखने के लिए रीलोड करें, ज़रूरत हो तो बदलाव दोबारा करें।';
+
+  @override
+  String get appFailureOutcomeUnknownWhat =>
+      'हम पुष्टि नहीं कर पाए कि यह पूरा हुआ या नहीं।';
+
+  @override
+  String get appFailureOutcomeUnknownSafe =>
+      'आपकी प्रविष्टि अब भी इस डिवाइस पर है।';
+
+  @override
+  String get appFailureOutcomeUnknownAction =>
+      'दोबारा करने से पहले अपनी सूची देखें; हो सकता है यह पहले ही सहेजा जा चुका हो।';
+
+  @override
+  String get appFailureStorageWhat =>
+      'यह डिवाइस अपना सुरक्षित स्टोरेज पढ़ या लिख नहीं सका।';
+
+  @override
+  String get appFailureStorageSafe => 'हमने कुछ भी नहीं हटाया।';
+
+  @override
+  String get appFailureStorageAction =>
+      'जगह खाली करें या ऐप फिर से शुरू करें, फिर कोशिश करें।';
+
+  @override
+  String get appFailureValidationWhat => 'कुछ जानकारी मान्य नहीं है।';
+
+  @override
+  String get appFailureValidationSafe =>
+      'अभी कुछ भी सहेजा नहीं गया और कुछ खोया भी नहीं।';
+
+  @override
+  String get appFailureValidationAction =>
+      'जानकारी ठीक करें और फिर कोशिश करें।';
+
+  @override
+  String get appFailureUnknownWhat => 'कुछ अनपेक्षित गड़बड़ हो गई।';
+
+  @override
+  String get appFailureUnknownSafe =>
+      'कुछ भी हटाया नहीं गया; हो सकता है आपका आखिरी बदलाव सहेजा न गया हो।';
+
+  @override
+  String get appFailureUnknownAction =>
+      'ऐप फिर से शुरू करें। समस्या बनी रहे तो सहायता से संपर्क करें।';
 }

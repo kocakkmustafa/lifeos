@@ -1,5 +1,6 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
+
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -14736,4 +14737,246 @@ class AppLocalizationsPl extends AppLocalizations {
   @override
   String get fullExportReadme =>
       'LifeOS - czytelny eksport wszystkich Twoich danych\n=================================================\nTen ZIP to zwykła, NIEZASZYFROWANA kopia Twoich danych, przygotowana, żebyś mógł je przeczytać i zabrać w inne miejsce. Zawiera informacje zdrowotne i finansowe: przechowuj go ostrożnie.\n- manifest.json wymienia każdy plik, liczbę jego wierszy oraz to, co pominięto, i dlaczego.\n- db/<tabela>.json: jedna tablica JSON na każdą tabelę bazy danych.\n- boxes/<skrzynka>.json: jedna tablica JSON z parami klucza i wartości na każdą skrzynkę danych aplikacji.\n- Sekrety, klucze, pamięci podręczne i rekordy systemowe NIE są uwzględnione (zobacz manifest).\n- Tego pliku nie można przywrócić w aplikacji. Użyj do tego zaszyfrowanego pliku przenoszenia.\n';
+
+  @override
+  String get consentTitle => 'Uprawnienia';
+
+  @override
+  String get consentRequiredBadge => 'Potrzebne do tego żądania';
+
+  @override
+  String get consentAiTitle => 'Wysyłanie do AI';
+
+  @override
+  String get consentAiBody =>
+      'Tekst, który piszesz, jest wysyłany przez serwer LifeOS do dostawcy AI, aby ci odpowiedzieć lub zamienić go na wpisy. Może zawierać dane o zdrowiu lub inne wrażliwe informacje, które napisałeś, i jest przetwarzany w Stanach Zjednoczonych. Po wysłaniu nie można go cofnąć.';
+
+  @override
+  String get consentAiGrant => 'Zezwól na wysyłanie do AI';
+
+  @override
+  String get consentAiWithdraw => 'Cofnij zgodę na AI';
+
+  @override
+  String get consentAiReconsent => 'Potwierdź ponownie zgodę na AI';
+
+  @override
+  String get consentHealthTitle => 'Dane o zdrowiu';
+
+  @override
+  String get consentHealthBody =>
+      'Zezwalasz na przetwarzanie w aplikacji danych z twojej platformy zdrowotnej.';
+
+  @override
+  String get consentHealthGrant => 'Zezwól na dane o zdrowiu';
+
+  @override
+  String get consentHealthWithdraw => 'Cofnij zgodę na dane o zdrowiu';
+
+  @override
+  String get consentHealthReconsent =>
+      'Potwierdź ponownie zgodę na dane o zdrowiu';
+
+  @override
+  String get consentCrashTitle => 'Raporty o awariach';
+
+  @override
+  String get consentCrashBody =>
+      'Gdy aplikacja ulegnie awarii, wysyłany jest raport techniczny bez treści osobistych.';
+
+  @override
+  String get consentCrashGrant => 'Zezwól na raporty o awariach';
+
+  @override
+  String get consentCrashWithdraw => 'Cofnij zgodę na raporty o awariach';
+
+  @override
+  String get consentCrashReconsent =>
+      'Potwierdź ponownie zgodę na raporty o awariach';
+
+  @override
+  String get consentExternalTitle => 'Zewnętrzny dostęp AI';
+
+  @override
+  String get consentExternalBody =>
+      'Zezwalasz zewnętrznemu narzędziu AI na dostęp do wybranych przez ciebie podsumowań.';
+
+  @override
+  String get consentExternalGrant => 'Zezwól na dostęp zewnętrzny';
+
+  @override
+  String get consentExternalWithdraw => 'Cofnij zgodę na dostęp zewnętrzny';
+
+  @override
+  String get consentExternalReconsent =>
+      'Potwierdź ponownie zgodę na dostęp zewnętrzny';
+
+  @override
+  String get consentNotNow => 'Nie teraz';
+
+  @override
+  String get consentStatusNotAsked => 'Wyłączone';
+
+  @override
+  String get consentStatusGranted => 'Włączone';
+
+  @override
+  String get consentStatusWithdrawn => 'Cofnięte';
+
+  @override
+  String get consentStatusNeedsReconsent =>
+      'Tekst się zmienił, potwierdź ponownie';
+
+  @override
+  String get consentStatusOtherAccount => 'Wyłączone dla tego konta';
+
+  @override
+  String get consentScopeFinance => 'Teksty o finansach';
+
+  @override
+  String get consentScopeRelationships => 'Notatki o relacjach';
+
+  @override
+  String get consentAiTasksTitle => 'Funkcje AI';
+
+  @override
+  String get consentTaskAsk => 'Czat';
+
+  @override
+  String get consentTaskJournalExtract => 'Wpisy z dziennika';
+
+  @override
+  String get consentTaskMetricsExtract => 'Wpisy z pomiarów';
+
+  @override
+  String get consentTaskOpen => 'Włączone';
+
+  @override
+  String get consentTaskClosed => 'Wyłączone';
+
+  @override
+  String get consentExtractionNeedsBoth =>
+      'Ta funkcja wymaga zgody na zdrowie i na finanse jednocześnie; jeśli brakuje jednej, pozostaje wyłączona.';
+
+  @override
+  String get consentGrantFinance => 'Zezwól na teksty o finansach';
+
+  @override
+  String get consentGrantRelationships => 'Zezwól na notatki o relacjach';
+
+  @override
+  String get consentOutcomeSignedOut =>
+      'Najpierw zaloguj się, aby użyć tej zgody.';
+
+  @override
+  String get consentOutcomeStorageFailed =>
+      'Nie udało się zapisać decyzji; zgoda nie została włączona.';
+
+  @override
+  String get consentOutcomeServerPending =>
+      'Zapisano, ale nie dotarło do serwera; ponowna próba nastąpi po ponownym otwarciu aplikacji, ponownym zalogowaniu lub otwarciu tego ekranu.';
+
+  @override
+  String get consentOutcomeWithdrawnUnsaved =>
+      'Zgoda została wyłączona, ale zapisu nie udało się zachować; sprawdź ponownie po ponownym otwarciu aplikacji.';
+
+  @override
+  String get privacyConsentCardTitle => 'Uprawnienia';
+
+  @override
+  String get privacyConsentCardBody =>
+      'Zobacz i zmień, co LifeOS może robić z AI, danymi o zdrowiu, raportami o awariach i dostępem zewnętrznym. Każda zgoda jest osobna i pozostaje wyłączona, dopóki jej nie włączysz.';
+
+  @override
+  String get privacyConsentCardButton => 'Zarządzaj uprawnieniami';
+
+  @override
+  String get appFailureNetworkWhat =>
+      'Jesteś offline, więc nie udało się połączyć z internetem.';
+
+  @override
+  String get appFailureNetworkSafe =>
+      'Twoje dane są bezpieczne na tym urządzeniu.';
+
+  @override
+  String get appFailureNetworkAction =>
+      'Sprawdź połączenie i spróbuj ponownie.';
+
+  @override
+  String get appFailureSessionWhat => 'Twoja sesja wygasła.';
+
+  @override
+  String get appFailureSessionSafe =>
+      'Nic, co tu zapisano, nie zostało utracone.';
+
+  @override
+  String get appFailureSessionAction =>
+      'Zaloguj się ponownie, aby kontynuować.';
+
+  @override
+  String get appFailureRateLimitedWhat => 'Zbyt wiele żądań w krótkim czasie.';
+
+  @override
+  String get appFailureRateLimitedSafe =>
+      'Twoje dane są bezpieczne na tym urządzeniu.';
+
+  @override
+  String get appFailureRateLimitedAction =>
+      'Poczekaj chwilę i spróbuj ponownie.';
+
+  @override
+  String get appFailureConflictWhat =>
+      'To zmieniło się w innym miejscu w tym samym czasie.';
+
+  @override
+  String get appFailureConflictSafe =>
+      'Obie wersje się zderzyły; wersja na tym urządzeniu nadal tu jest.';
+
+  @override
+  String get appFailureConflictAction =>
+      'Odśwież, aby zobaczyć najnowszą wersję, i w razie potrzeby powtórz zmianę.';
+
+  @override
+  String get appFailureOutcomeUnknownWhat =>
+      'Nie udało się potwierdzić, czy operacja się powiodła.';
+
+  @override
+  String get appFailureOutcomeUnknownSafe =>
+      'Twój wpis nadal jest na tym urządzeniu.';
+
+  @override
+  String get appFailureOutcomeUnknownAction =>
+      'Sprawdź listę, zanim zrobisz to ponownie; może być już zapisane.';
+
+  @override
+  String get appFailureStorageWhat =>
+      'To urządzenie nie mogło odczytać ani zapisać chronionej pamięci.';
+
+  @override
+  String get appFailureStorageSafe => 'Niczego nie usunęliśmy.';
+
+  @override
+  String get appFailureStorageAction =>
+      'Zwolnij miejsce lub uruchom aplikację ponownie i spróbuj jeszcze raz.';
+
+  @override
+  String get appFailureValidationWhat => 'Niektóre dane są nieprawidłowe.';
+
+  @override
+  String get appFailureValidationSafe =>
+      'Nic jeszcze nie zapisano i nic nie zginęło.';
+
+  @override
+  String get appFailureValidationAction => 'Popraw dane i spróbuj ponownie.';
+
+  @override
+  String get appFailureUnknownWhat => 'Wystąpił nieoczekiwany problem.';
+
+  @override
+  String get appFailureUnknownSafe =>
+      'Nic nie zostało usunięte; ostatnia zmiana mogła nie zostać zapisana.';
+
+  @override
+  String get appFailureUnknownAction =>
+      'Uruchom aplikację ponownie. Jeśli problem wraca, skontaktuj się z pomocą.';
 }

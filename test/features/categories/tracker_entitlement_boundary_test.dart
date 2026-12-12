@@ -25,6 +25,8 @@ import 'package:lifeos/shared/design/life_strings_varlik_b.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/shared/design/app_theme.dart';
 
+import '../../helpers/pump_until.dart';
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   late Directory directory;
@@ -403,7 +405,6 @@ void main() {
                 await tester.pumpAndSettle();
                 await tester.tap(find.text(l10n.trackersMenuUnarchive));
                 await tester.pumpAndSettle();
-                await Future<void>.delayed(const Duration(milliseconds: 100));
               } else if (path == 'legacy-archive') {
                 await tester.tap(find.text(LifeStrings(language == 'tr').undo));
               } else if (path == 'legacy-switch') {
@@ -444,11 +445,28 @@ void main() {
                   ),
                 );
                 await tester.pumpAndSettle();
-                await Future<void>.delayed(const Duration(milliseconds: 100));
               }
               await tester.pumpAndSettle();
-              await Future<void>.delayed(const Duration(milliseconds: 100));
             });
+            // The restore is real storage I/O followed by more real I/O (the
+            // archive controller appends its log entry before it shows the
+            // snackbar), so wait for the observable outcome instead of fixed
+            // delays: the paywall at the limit, otherwise the restored tracker
+            // and, on the archive screens, the confirmation snackbar.
+            await pumpUntil(
+              tester,
+              () => atLimit
+                  ? find.byType(PaywallScreen).evaluate().isNotEmpty
+                  : activeCount() == 5 &&
+                        (!path.startsWith('archive-') ||
+                            find
+                                .text(l10n.archiveSnackRestored)
+                                .evaluate()
+                                .isNotEmpty),
+              description: atLimit
+                  ? 'paywall at the tracker limit ($language $path)'
+                  : 'restored tracker and confirmation ($language $path)',
+            );
             await tester.pumpAndSettle();
             expect(
               find.byType(PaywallScreen),

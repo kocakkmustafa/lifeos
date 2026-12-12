@@ -1,4 +1,6 @@
 import 'package:go_router/go_router.dart';
+import 'package:lifeos/app/routes/consent_route_path.dart';
+import 'package:lifeos/features/privacy/consent/consent_center_screen.dart';
 import 'package:lifeos/features/brain/presentation/people_screen.dart';
 import 'package:lifeos/features/settings/mcp_connect_screen.dart';
 import 'package:lifeos/features/settings/settings_screen.dart';
@@ -86,6 +88,12 @@ final List<RouteBase> settingsRoutes = [
   GoRoute(
     path: '/settings/privacy',
     builder: (_, _) => const PrivacyDataScreen(),
+  ),
+  GoRoute(
+    path: consentCenterPath,
+    builder: (_, state) => ConsentCenterScreen(
+      missing: parseMissingClasses(state.uri.queryParameters['missing']),
+    ),
   ),
   GoRoute(
     path: '/settings/your-data',

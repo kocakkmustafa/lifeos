@@ -99,14 +99,15 @@ class RealFullExportActions implements FullExportActions {
 final fullExportActionsProvider = Provider<FullExportActions>((ref) {
   final container = ref.container;
   return RealFullExportActions(
-    buildZip: (readme) {
+    buildZip: (readme) async {
       final brain = container.read(brainPersistenceOwnerProvider)?.database;
+      final appVersion = await TransferRuntime.resolveAppVersion();
       return FullExportService(
         databases: {
           'app_database': container.read(appDatabaseProvider),
           'brain_database': ?brain,
         },
-        appVersion: TransferRuntime.appVersion,
+        appVersion: appVersion,
         readmeText: readme,
         financeScope: FinanceExportOwnerScope.capture,
       ).buildZip();

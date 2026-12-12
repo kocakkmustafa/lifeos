@@ -1,5 +1,6 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
+
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -14743,6 +14744,249 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get fullExportReadme =>
       'LifeOS - exportación legible de todos sus datos\n===============================================\nEste ZIP es una copia simple y SIN CIFRAR de sus datos, hecha para que pueda leerlos y llevarlos a otro lugar. Contiene información de salud y finanzas: guárdelo con cuidado.\n- manifest.json enumera cada archivo, su cantidad de filas y lo que se dejó fuera y por qué.\n- db/<tabla>.json: un arreglo JSON por cada tabla de la base de datos.\n- boxes/<caja>.json: un arreglo JSON de pares de clave y valor por cada caja de almacenamiento de la app.\n- Los secretos, las claves, las cachés y los registros del sistema NO están incluidos (vea el manifiesto).\n- Este archivo no se puede restaurar en la app. Para eso use el archivo de traslado cifrado.\n';
+
+  @override
+  String get consentTitle => 'Permisos';
+
+  @override
+  String get consentRequiredBadge => 'Necesario para esta solicitud';
+
+  @override
+  String get consentAiTitle => 'Envío a la IA';
+
+  @override
+  String get consentAiBody =>
+      'El texto que escribes se envía a través del servidor de LifeOS al proveedor de IA para responderte o convertirlo en registros. Puede incluir datos de salud u otra información sensible que escribiste, y se procesa en Estados Unidos. Una vez enviado, no se puede recuperar.';
+
+  @override
+  String get consentAiGrant => 'Permitir el envío a la IA';
+
+  @override
+  String get consentAiWithdraw => 'Retirar el permiso de IA';
+
+  @override
+  String get consentAiReconsent => 'Confirmar de nuevo el permiso de IA';
+
+  @override
+  String get consentHealthTitle => 'Datos de salud';
+
+  @override
+  String get consentHealthBody =>
+      'Permites que los datos de tu plataforma de salud se procesen en la app.';
+
+  @override
+  String get consentHealthGrant => 'Permitir datos de salud';
+
+  @override
+  String get consentHealthWithdraw => 'Retirar el permiso de salud';
+
+  @override
+  String get consentHealthReconsent => 'Confirmar de nuevo el permiso de salud';
+
+  @override
+  String get consentCrashTitle => 'Informes de fallos';
+
+  @override
+  String get consentCrashBody =>
+      'Cuando la app falla, se envía un informe técnico sin contenido personal.';
+
+  @override
+  String get consentCrashGrant => 'Permitir informes de fallos';
+
+  @override
+  String get consentCrashWithdraw => 'Retirar el permiso de informes de fallos';
+
+  @override
+  String get consentCrashReconsent =>
+      'Confirmar de nuevo el permiso de informes de fallos';
+
+  @override
+  String get consentExternalTitle => 'Acceso externo de IA';
+
+  @override
+  String get consentExternalBody =>
+      'Permites que una herramienta de IA externa acceda a los resúmenes que elijas.';
+
+  @override
+  String get consentExternalGrant => 'Permitir el acceso externo';
+
+  @override
+  String get consentExternalWithdraw => 'Retirar el permiso de acceso externo';
+
+  @override
+  String get consentExternalReconsent =>
+      'Confirmar de nuevo el permiso de acceso externo';
+
+  @override
+  String get consentNotNow => 'Ahora no';
+
+  @override
+  String get consentStatusNotAsked => 'Desactivado';
+
+  @override
+  String get consentStatusGranted => 'Activado';
+
+  @override
+  String get consentStatusWithdrawn => 'Retirado';
+
+  @override
+  String get consentStatusNeedsReconsent =>
+      'El texto cambió, confirma de nuevo';
+
+  @override
+  String get consentStatusOtherAccount => 'Desactivado para esta cuenta';
+
+  @override
+  String get consentScopeFinance => 'Textos de finanzas';
+
+  @override
+  String get consentScopeRelationships => 'Notas de relaciones';
+
+  @override
+  String get consentAiTasksTitle => 'Funciones de IA';
+
+  @override
+  String get consentTaskAsk => 'Chat';
+
+  @override
+  String get consentTaskJournalExtract => 'Registros desde el diario';
+
+  @override
+  String get consentTaskMetricsExtract => 'Registros desde las mediciones';
+
+  @override
+  String get consentTaskOpen => 'Activado';
+
+  @override
+  String get consentTaskClosed => 'Desactivado';
+
+  @override
+  String get consentExtractionNeedsBoth =>
+      'Esta función necesita juntos el permiso de salud y el de finanzas; si falta uno, queda desactivada.';
+
+  @override
+  String get consentGrantFinance => 'Permitir textos de finanzas';
+
+  @override
+  String get consentGrantRelationships => 'Permitir notas de relaciones';
+
+  @override
+  String get consentOutcomeSignedOut =>
+      'Primero inicia sesión para usar este permiso.';
+
+  @override
+  String get consentOutcomeStorageFailed =>
+      'No se pudo guardar la decisión; el permiso no se activó.';
+
+  @override
+  String get consentOutcomeServerPending =>
+      'Guardado, pero no llegó al servidor; se reintentará al reabrir la app, al volver a iniciar sesión o al abrir esta pantalla.';
+
+  @override
+  String get consentOutcomeWithdrawnUnsaved =>
+      'El permiso se desactivó pero no se pudo guardar el registro; vuelve a comprobarlo al reabrir la app.';
+
+  @override
+  String get privacyConsentCardTitle => 'Permisos';
+
+  @override
+  String get privacyConsentCardBody =>
+      'Mira y cambia lo que LifeOS puede hacer con la IA, los datos de salud, los informes de fallos y el acceso externo. Cada permiso es independiente y sigue desactivado hasta que lo actives.';
+
+  @override
+  String get privacyConsentCardButton => 'Administrar permisos';
+
+  @override
+  String get appFailureNetworkWhat =>
+      'No tienes conexión, así que no se pudo llegar a internet.';
+
+  @override
+  String get appFailureNetworkSafe =>
+      'Tus datos están seguros en este dispositivo.';
+
+  @override
+  String get appFailureNetworkAction =>
+      'Revisa tu conexión e inténtalo de nuevo.';
+
+  @override
+  String get appFailureSessionWhat => 'Tu sesión ha terminado.';
+
+  @override
+  String get appFailureSessionSafe =>
+      'No se perdió nada de lo que guardaste aquí.';
+
+  @override
+  String get appFailureSessionAction =>
+      'Inicia sesión de nuevo para continuar.';
+
+  @override
+  String get appFailureRateLimitedWhat =>
+      'Demasiadas solicitudes en poco tiempo.';
+
+  @override
+  String get appFailureRateLimitedSafe =>
+      'Tus datos están seguros en este dispositivo.';
+
+  @override
+  String get appFailureRateLimitedAction =>
+      'Espera un momento e inténtalo de nuevo.';
+
+  @override
+  String get appFailureConflictWhat =>
+      'Esto cambió en otro lugar al mismo tiempo.';
+
+  @override
+  String get appFailureConflictSafe =>
+      'Las dos versiones chocaron; la versión de este dispositivo sigue ahí.';
+
+  @override
+  String get appFailureConflictAction =>
+      'Recarga para ver la última versión y vuelve a hacer tu cambio si hace falta.';
+
+  @override
+  String get appFailureOutcomeUnknownWhat =>
+      'No pudimos confirmar si la operación se completó.';
+
+  @override
+  String get appFailureOutcomeUnknownSafe =>
+      'Tu registro sigue en este dispositivo.';
+
+  @override
+  String get appFailureOutcomeUnknownAction =>
+      'Revisa tu lista antes de repetirlo; puede que ya esté guardado.';
+
+  @override
+  String get appFailureStorageWhat =>
+      'Este dispositivo no pudo leer ni escribir su almacenamiento protegido.';
+
+  @override
+  String get appFailureStorageSafe => 'No borramos nada.';
+
+  @override
+  String get appFailureStorageAction =>
+      'Libera espacio o reinicia la app e inténtalo de nuevo.';
+
+  @override
+  String get appFailureValidationWhat => 'Algunos datos no son válidos.';
+
+  @override
+  String get appFailureValidationSafe =>
+      'Todavía no se guardó nada y no se perdió nada.';
+
+  @override
+  String get appFailureValidationAction =>
+      'Corrige los datos e inténtalo de nuevo.';
+
+  @override
+  String get appFailureUnknownWhat => 'Algo inesperado salió mal.';
+
+  @override
+  String get appFailureUnknownSafe =>
+      'No se borró nada; puede que tu último cambio no se haya guardado.';
+
+  @override
+  String get appFailureUnknownAction =>
+      'Reinicia la app. Si sigue pasando, contacta a soporte.';
 }
 
 /// The translations for Spanish Castilian, as used in Latin America and the Caribbean (`es_419`).
@@ -29484,4 +29728,247 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
   @override
   String get fullExportReadme =>
       'LifeOS - exportación legible de todos sus datos\n===============================================\nEste ZIP es una copia simple y SIN CIFRAR de sus datos, hecha para que pueda leerlos y llevarlos a otro lugar. Contiene información de salud y finanzas: guárdelo con cuidado.\n- manifest.json enumera cada archivo, su cantidad de filas y lo que se dejó fuera y por qué.\n- db/<tabla>.json: un arreglo JSON por cada tabla de la base de datos.\n- boxes/<caja>.json: un arreglo JSON de pares de clave y valor por cada caja de almacenamiento de la app.\n- Los secretos, las claves, las cachés y los registros del sistema NO están incluidos (vea el manifiesto).\n- Este archivo no se puede restaurar en la app. Para eso use el archivo de traslado cifrado.\n';
+
+  @override
+  String get consentTitle => 'Permisos';
+
+  @override
+  String get consentRequiredBadge => 'Necesario para esta solicitud';
+
+  @override
+  String get consentAiTitle => 'Envío a la IA';
+
+  @override
+  String get consentAiBody =>
+      'El texto que escribes se envía a través del servidor de LifeOS al proveedor de IA para responderte o convertirlo en registros. Puede incluir datos de salud u otra información sensible que escribiste, y se procesa en Estados Unidos. Una vez enviado, no se puede recuperar.';
+
+  @override
+  String get consentAiGrant => 'Permitir el envío a la IA';
+
+  @override
+  String get consentAiWithdraw => 'Retirar el permiso de IA';
+
+  @override
+  String get consentAiReconsent => 'Confirmar de nuevo el permiso de IA';
+
+  @override
+  String get consentHealthTitle => 'Datos de salud';
+
+  @override
+  String get consentHealthBody =>
+      'Permites que los datos de tu plataforma de salud se procesen en la app.';
+
+  @override
+  String get consentHealthGrant => 'Permitir datos de salud';
+
+  @override
+  String get consentHealthWithdraw => 'Retirar el permiso de salud';
+
+  @override
+  String get consentHealthReconsent => 'Confirmar de nuevo el permiso de salud';
+
+  @override
+  String get consentCrashTitle => 'Informes de fallos';
+
+  @override
+  String get consentCrashBody =>
+      'Cuando la app falla, se envía un informe técnico sin contenido personal.';
+
+  @override
+  String get consentCrashGrant => 'Permitir informes de fallos';
+
+  @override
+  String get consentCrashWithdraw => 'Retirar el permiso de informes de fallos';
+
+  @override
+  String get consentCrashReconsent =>
+      'Confirmar de nuevo el permiso de informes de fallos';
+
+  @override
+  String get consentExternalTitle => 'Acceso externo de IA';
+
+  @override
+  String get consentExternalBody =>
+      'Permites que una herramienta de IA externa acceda a los resúmenes que elijas.';
+
+  @override
+  String get consentExternalGrant => 'Permitir el acceso externo';
+
+  @override
+  String get consentExternalWithdraw => 'Retirar el permiso de acceso externo';
+
+  @override
+  String get consentExternalReconsent =>
+      'Confirmar de nuevo el permiso de acceso externo';
+
+  @override
+  String get consentNotNow => 'Ahora no';
+
+  @override
+  String get consentStatusNotAsked => 'Desactivado';
+
+  @override
+  String get consentStatusGranted => 'Activado';
+
+  @override
+  String get consentStatusWithdrawn => 'Retirado';
+
+  @override
+  String get consentStatusNeedsReconsent =>
+      'El texto cambió, confirma de nuevo';
+
+  @override
+  String get consentStatusOtherAccount => 'Desactivado para esta cuenta';
+
+  @override
+  String get consentScopeFinance => 'Textos de finanzas';
+
+  @override
+  String get consentScopeRelationships => 'Notas de relaciones';
+
+  @override
+  String get consentAiTasksTitle => 'Funciones de IA';
+
+  @override
+  String get consentTaskAsk => 'Chat';
+
+  @override
+  String get consentTaskJournalExtract => 'Registros desde el diario';
+
+  @override
+  String get consentTaskMetricsExtract => 'Registros desde las mediciones';
+
+  @override
+  String get consentTaskOpen => 'Activado';
+
+  @override
+  String get consentTaskClosed => 'Desactivado';
+
+  @override
+  String get consentExtractionNeedsBoth =>
+      'Esta función necesita juntos el permiso de salud y el de finanzas; si falta uno, queda desactivada.';
+
+  @override
+  String get consentGrantFinance => 'Permitir textos de finanzas';
+
+  @override
+  String get consentGrantRelationships => 'Permitir notas de relaciones';
+
+  @override
+  String get consentOutcomeSignedOut =>
+      'Primero inicia sesión para usar este permiso.';
+
+  @override
+  String get consentOutcomeStorageFailed =>
+      'No se pudo guardar la decisión; el permiso no se activó.';
+
+  @override
+  String get consentOutcomeServerPending =>
+      'Guardado, pero no llegó al servidor; se reintentará al reabrir la app, al volver a iniciar sesión o al abrir esta pantalla.';
+
+  @override
+  String get consentOutcomeWithdrawnUnsaved =>
+      'El permiso se desactivó pero no se pudo guardar el registro; vuelve a comprobarlo al reabrir la app.';
+
+  @override
+  String get privacyConsentCardTitle => 'Permisos';
+
+  @override
+  String get privacyConsentCardBody =>
+      'Mira y cambia lo que LifeOS puede hacer con la IA, los datos de salud, los informes de fallos y el acceso externo. Cada permiso es independiente y sigue desactivado hasta que lo actives.';
+
+  @override
+  String get privacyConsentCardButton => 'Administrar permisos';
+
+  @override
+  String get appFailureNetworkWhat =>
+      'No tienes conexión, así que no se pudo llegar a internet.';
+
+  @override
+  String get appFailureNetworkSafe =>
+      'Tus datos están seguros en este dispositivo.';
+
+  @override
+  String get appFailureNetworkAction =>
+      'Revisa tu conexión e inténtalo de nuevo.';
+
+  @override
+  String get appFailureSessionWhat => 'Tu sesión ha terminado.';
+
+  @override
+  String get appFailureSessionSafe =>
+      'No se perdió nada de lo que guardaste aquí.';
+
+  @override
+  String get appFailureSessionAction =>
+      'Inicia sesión de nuevo para continuar.';
+
+  @override
+  String get appFailureRateLimitedWhat =>
+      'Demasiadas solicitudes en poco tiempo.';
+
+  @override
+  String get appFailureRateLimitedSafe =>
+      'Tus datos están seguros en este dispositivo.';
+
+  @override
+  String get appFailureRateLimitedAction =>
+      'Espera un momento e inténtalo de nuevo.';
+
+  @override
+  String get appFailureConflictWhat =>
+      'Esto cambió en otro lugar al mismo tiempo.';
+
+  @override
+  String get appFailureConflictSafe =>
+      'Las dos versiones chocaron; la versión de este dispositivo sigue ahí.';
+
+  @override
+  String get appFailureConflictAction =>
+      'Recarga para ver la última versión y vuelve a hacer tu cambio si hace falta.';
+
+  @override
+  String get appFailureOutcomeUnknownWhat =>
+      'No pudimos confirmar si la operación se completó.';
+
+  @override
+  String get appFailureOutcomeUnknownSafe =>
+      'Tu registro sigue en este dispositivo.';
+
+  @override
+  String get appFailureOutcomeUnknownAction =>
+      'Revisa tu lista antes de repetirlo; puede que ya esté guardado.';
+
+  @override
+  String get appFailureStorageWhat =>
+      'Este dispositivo no pudo leer ni escribir su almacenamiento protegido.';
+
+  @override
+  String get appFailureStorageSafe => 'No borramos nada.';
+
+  @override
+  String get appFailureStorageAction =>
+      'Libera espacio o reinicia la app e inténtalo de nuevo.';
+
+  @override
+  String get appFailureValidationWhat => 'Algunos datos no son válidos.';
+
+  @override
+  String get appFailureValidationSafe =>
+      'Todavía no se guardó nada y no se perdió nada.';
+
+  @override
+  String get appFailureValidationAction =>
+      'Corrige los datos e inténtalo de nuevo.';
+
+  @override
+  String get appFailureUnknownWhat => 'Algo inesperado salió mal.';
+
+  @override
+  String get appFailureUnknownSafe =>
+      'No se borró nada; puede que tu último cambio no se haya guardado.';
+
+  @override
+  String get appFailureUnknownAction =>
+      'Reinicia la app. Si sigue pasando, contacta a soporte.';
 }

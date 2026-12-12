@@ -115,6 +115,11 @@ const Map<String, Decision> _dbFiles = {
     Scope.outOfScope,
     'yerel geri dönüş noktası (FinanceRollbackPoint); geçici, taşınmaz',
   ),
+  'lifeos_encrypted.pre-upgrade.sqlite': Decision(
+    Scope.outOfScope,
+    'şema yükseltmesi öncesi şifreli yedek (EncryptedMigrationGuard, YENİ-11); '
+    'geçici, taşınmaz',
+  ),
   'lifeos_migration_temp.sqlite': Decision(
     Scope.outOfScope,
     'yarım kalmış göçün geçici dosyası',
@@ -142,6 +147,7 @@ const Map<String, BoxClass> _boxes = {
   'secure_settings': BoxClass.user,
   'onboarding_flags': BoxClass.user,
   'user_identity': BoxClass.user,
+  'user_profile': BoxClass.user, // YENİ-10: profil, şifreli kutu
   'weekly_insights': BoxClass.user,
   'daily_log_entries': BoxClass.user,
   'daily_summaries': BoxClass.user,
@@ -215,6 +221,11 @@ const Set<String> _exportBoxes = {'lifeos_category_entries'};
 /// (Kaynakta kullanıcı eki / fotoğraf / ses için kalıcı dizin YOKTUR: ses ve
 /// fotoğraf geçici dizinde işlenir, kalıcı kaydı yalnız Drift/Hive'dadır.)
 const Map<String, Decision> _persistentDirUsers = {
+  'lib/features/system/recovery/boot_preparation.dart': Decision(
+    Scope.outOfScope,
+    'yalnız okur: Hive anahtarı yokken ana veri tabanı dolu mu (LIFE-228); '
+    'dosya yazmaz',
+  ),
   'lib/main.dart': Decision(
     Scope.outOfScope,
     'BackupExclusion.applyTo: yedek klasörünü cihaz yedeğinden çıkarır',
@@ -262,10 +273,10 @@ const Map<String, Decision> _persistentDirUsers = {
 /// (ör. JSON yedek Drift'i de taşırsa) ilgili test düşer ve liste güncellenir.
 const Map<String, Decision> _gaps = {
   'json_yedek': Decision(
-    Scope.missing,
-    'JSON yedek yalnız 4 izleyici kutusu + günlük taşır; Drift tablolarının '
-    'tamamı ve diğer kullanıcı kutuları JSON yedekte YOK. Tam kopya yalnız '
-    'taşıma paketinde. (EKSİK · büyük · YENİ-58)',
+    Scope.outOfScope,
+    'şifresiz düz JSON; tam kopya şifreli taşıma paketinde; ekran kısmi '
+    'diyor ve taşıma dosyasına yönlendiriyor (YENİ-58 kararı: kapsam '
+    'genişletilmez)',
   ),
   // 'disa_aktarim' KAPANDI (YENİ-59 dilim 1): FullExportService tüm Drift +
   // Brain tablolarını ve kullanıcı kutularını okunabilir ZIP'e döker;
@@ -309,7 +320,7 @@ const Map<String, ({int count, String reason})> _dynamicBoxExceptions = {
     reason: 'hazırlık kutusu adı (`<ad>__enc`); asıl ad sınıflı',
   ),
   'lib/core/export/full_export_service.dart::name': (
-    count: 3,
+    count: 2,
     reason:
         'YENİ-59 okunabilir dışa aktarım: ad FullExportService.userBoxes '
         'listesinden gelir (tümü _boxes\'ta, testte eşleşir)',
@@ -573,9 +584,11 @@ void main() {
         );
       }
     }
+    // YENİ-59 dışa aktarım boşluğunu kapattı; YENİ-58 JSON yedeği gerekçeli
+    // kapsam dışına aldı.
     expect(_gaps.keys.toSet(), {'json_yedek'});
+    expect(_gaps['json_yedek']!.scope, Scope.outOfScope);
     for (final e in _gaps.entries) {
-      expect(e.value.scope, Scope.missing, reason: e.key);
       expect(e.value.note.trim(), isNotEmpty);
     }
     // Önbellek gerekçesi "kişisel veri taşımaz" DEMEZ.
@@ -721,7 +734,7 @@ void main() {
       final jsonMissing = user.difference(_jsonBackupBoxes);
       // Boşluk gerçek ve kayıtlı: kapanınca bu test düşer, _gaps güncellenir.
       expect(jsonMissing, isNotEmpty);
-      expect(_gaps['json_yedek']!.scope, Scope.missing);
+      expect(_gaps['json_yedek']!.scope, Scope.outOfScope);
       // Tam dışa aktarım (YENİ-59) kapsadığı için 'disa_aktarim' boşluğu yok.
       expect(_gaps.containsKey('disa_aktarim'), isFalse);
       // Sınıflı kutu sayısı sabit değil, ama her sınıf dolu olmalı.

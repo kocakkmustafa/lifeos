@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
+
 import 'package:archive/archive.dart';
 import 'package:drift/drift.dart';
 import 'package:hive_ce/hive.dart';
@@ -10,6 +11,7 @@ import 'package:lifeos/core/database/finance_rollback_point.dart';
 import 'package:lifeos/core/export/export_finance_scope.dart';
 import 'package:lifeos/core/security/encrypted_box_opener.dart';
 import 'package:lifeos/core/storage/hive_service.dart';
+import 'package:lifeos/features/today/domain/models/daily_models.dart';
 
 /// YENİ-59 dilim 1 · Okunabilir TAM dışa aktarım (çekirdek, ekran yok).
 ///
@@ -77,6 +79,7 @@ class FullExportService {
     'app_meta',
     'onboarding_flags',
     'user_identity',
+    'user_profile',
     'weekly_insights',
     'daily_log_entries',
     'daily_summaries',
@@ -139,8 +142,41 @@ class FullExportService {
     // HiveError verir): açık kutu da uygulamanın tipiyle alınır.
     if (Hive.isBoxOpen(name)) return _openTyped(name);
     if (!await Hive.boxExists(name)) return null;
-    return _openTyped(name);
+    // SALT-OKUR: dışa aktarım hiçbir kutuyu göçe sokmaz, biçimini değiştirmez.
+    // `EncryptedBoxOpener.open` defterde olmayan düz kutuyu şifreli göce sokar
+    // (yazma) ve uygulamanın bilerek düz açtığı kutuyu (lifeos_daily, ...)
+    // sonradan "Recovering corrupted box" silmesine açar.
+    final regOpen = Hive.isBoxOpen(_registryBoxName);
+    final reg = regOpen
+        ? Hive.box<dynamic>(_registryBoxName)
+        : await Hive.openBox<dynamic>(_registryBoxName, crashRecovery: false);
+    try {
+      final state = reg.get(name.toLowerCase());
+      // Defterde şifreli kayıtlı: uygulamanın kendi açıcısı, uygulamanın tipiyle.
+      if (state == true) return await _openTyped(name);
+      // Göç yarıda (copying/promoting): dokunma; hata olarak raporlanır.
+      if (state != null) throw StateError('Box "$name" is mid-migration.');
+    } finally {
+      if (!regOpen) await reg.close();
+    }
+    // Kayıtsız: uygulama onu düz açar; biz de düz, kurtarmasız, aynı tiple açarız.
+    return _openPlainTyped(name);
   }
+
+  /// Kayıtsız (düz) kutuyu [boxValueType] tipiyle, göçsüz ve kurtarmasız açar.
+  static Future<Box<dynamic>> _openPlainTyped(String name) =>
+      switch (boxValueType(name)) {
+        'DailySummary' => _plain<DailySummary>(name),
+        'String' => _plain<String>(name),
+        'dynamic' => _plain<dynamic>(name),
+        _ => _plain<Map>(name),
+      };
+
+  static Future<Box<E>> _plain<E>(String name) =>
+      Hive.openBox<E>(name, crashRecovery: false);
+
+  static Future<Box<E>> _encrypted<E>(String name) =>
+      EncryptedBoxOpener.open<E>(name);
 
   /// Uygulamanın bir kutuyu açtığı değer tipi. Dışa aktarım açık bıraktığı
   /// kutuyu aynı tiple açmalıdır: sonraki `Hive.box<Map>(ad)` ya da
@@ -163,15 +199,14 @@ class FullExportService {
   /// Kutuyu [boxValueType] tipiyle, yalnız şifreli açıcı yoluyla açar.
   static Future<Box<dynamic>> _openTyped(String name) => switch (name) {
     'daily_summaries' => HiveService.openDailySummariesTyped(),
-    'lifeos_events' ||
-    'lifeos_snapshots' => EncryptedBoxOpener.open<String>(name),
+    'lifeos_events' || 'lifeos_snapshots' => _encrypted<String>(name),
     'lifeos' ||
     'health_baselines_rolling' ||
     'finance_prefs' ||
     'ai_feedback' ||
     'brain_hidden_insights' ||
-    'l3_capture_events' => EncryptedBoxOpener.open<dynamic>(name),
-    _ => EncryptedBoxOpener.open<Map>(name),
+    'l3_capture_events' => _encrypted<dynamic>(name),
+    _ => _encrypted<Map>(name),
   };
 
   Future<T> _withBoxLock<T>(String name, Future<T> Function() body) async {
@@ -187,6 +222,8 @@ class FullExportService {
       if (identical(_boxLocks[name], tail)) _boxLocks.remove(name);
     }
   }
+
+  static const String _registryBoxName = 'box_cipher_registry';
 
   /// SQL adı → döküm; manifest ve test için tablo adları.
   List<({String source, String table})> plannedTables() => [
