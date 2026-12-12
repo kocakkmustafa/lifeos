@@ -1,5 +1,5 @@
 import 'dart:math' as math;
-import 'package:lifeos/core/storage/hive_service.dart';
+import 'package:lifeos/core/storage/personal_meta_box.dart';
 
 /// Satisfaction With Life Scale (SWLS) service.
 ///
@@ -138,13 +138,13 @@ class SWLSService {
 
   /// Save a weekly SWLS assessment
   Future<void> saveWeeklyAssessment(SWLSAssessment assessment) async {
-    final meta = HiveService.readAppMeta() ?? {};
+    final meta = PersonalMetaBox.read();
     final assessments = _readAssessments(meta);
 
     final weekKey = _getWeekKey(assessment.week);
     assessments[weekKey] = assessment.toMap();
 
-    await HiveService.writeAppMeta({
+    await PersonalMetaBox.write({
       ...meta,
       'swlsAssessments': assessments,
     });
@@ -152,7 +152,7 @@ class SWLSService {
 
   /// Get assessment for a specific week
   SWLSAssessment? getWeeklyAssessment(DateTime week) {
-    final meta = HiveService.readAppMeta() ?? {};
+    final meta = PersonalMetaBox.read();
     final assessments = _readAssessments(meta);
 
     final weekKey = _getWeekKey(week);
@@ -163,7 +163,7 @@ class SWLSService {
 
   /// Get last N weeks of assessments
   List<SWLSAssessment> getAssessments(int weeks) {
-    final meta = HiveService.readAppMeta() ?? {};
+    final meta = PersonalMetaBox.read();
     final assessments = _readAssessments(meta);
 
     final result = <SWLSAssessment>[];

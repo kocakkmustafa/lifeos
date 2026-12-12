@@ -48,8 +48,10 @@ void main() {
 
   setUp(() async {
     tempDir = await Directory.systemTemp.createTemp('lifeos_p0_05_');
-    await HiveService.initForTesting(tempDir.path,
-        cipher: HiveAesCipher(testKey));
+    await HiveService.initForTesting(
+      tempDir.path,
+      cipher: HiveAesCipher(testKey),
+    );
     ScopeService.setCurrentUserId('user-iap-1');
   });
 
@@ -71,27 +73,37 @@ void main() {
         verified: false,
       );
 
-      expect(premium.isPremium, isTrue,
-          reason: 'the paying user keeps immediate access — that is the whole '
-              'reason the optimistic grant exists');
-      expect(premium.isEntitlementVerified, isFalse,
-          reason: 'an entitlement nothing has verified must not be '
-              'indistinguishable from one the server confirmed');
-    });
-
-    test('a server-confirmed grant is marked VERIFIED (positive control)',
-        () async {
-      // Without this the test above passes on a build where nothing is ever
-      // verified — "always false" would satisfy it.
-      await premium.activatePremium(
-        transactionId: 'tx-server-1',
-        expiresAt: DateTime.now().add(const Duration(days: 31)),
-        verified: true,
+      expect(
+        premium.isPremium,
+        isTrue,
+        reason:
+            'the paying user keeps immediate access — that is the whole '
+            'reason the optimistic grant exists',
       );
-
-      expect(premium.isPremium, isTrue);
-      expect(premium.isEntitlementVerified, isTrue);
+      expect(
+        premium.isEntitlementVerified,
+        isFalse,
+        reason:
+            'an entitlement nothing has verified must not be '
+            'indistinguishable from one the server confirmed',
+      );
     });
+
+    test(
+      'a server-confirmed grant is marked VERIFIED (positive control)',
+      () async {
+        // Without this the test above passes on a build where nothing is ever
+        // verified — "always false" would satisfy it.
+        await premium.activatePremium(
+          transactionId: 'tx-server-1',
+          expiresAt: DateTime.now().add(const Duration(days: 31)),
+          verified: true,
+        );
+
+        expect(premium.isPremium, isTrue);
+        expect(premium.isEntitlementVerified, isTrue);
+      },
+    );
 
     test('server confirmation upgrades an existing optimistic grant', () async {
       await premium.activatePremium(
@@ -107,8 +119,11 @@ void main() {
         verified: true,
       );
 
-      expect(premium.isEntitlementVerified, isTrue,
-          reason: 'the webhook arriving must promote the local state');
+      expect(
+        premium.isEntitlementVerified,
+        isTrue,
+        reason: 'the webhook arriving must promote the local state',
+      );
     });
 
     test('an optimistic grant cannot DOWNGRADE a verified one', () async {
@@ -127,45 +142,55 @@ void main() {
         verified: false,
       );
 
-      expect(premium.isEntitlementVerified, isTrue,
-          reason: 'a replayed local event must not un-verify a confirmed '
-              'entitlement');
+      expect(
+        premium.isEntitlementVerified,
+        isTrue,
+        reason:
+            'a replayed local event must not un-verify a confirmed '
+            'entitlement',
+      );
     });
   });
 
   group('deactivation', () {
-    test('a re-grant after deactivation does not inherit the old verification',
-        () async {
-      // Asserting isEntitlementVerified directly here would prove nothing: the
-      // getter short-circuits on `if (!isPremium) return false`, so it reads
-      // false once deactivated whether or not the stored flag was cleared.
-      // Removing the clear from deactivatePremium left this file fully green
-      // in its first version.
-      //
-      // The reachable consequence is inheritance. activatePremium ratchets
-      // verification up when the transaction id matches, so a stale flag plus
-      // a replayed purchase for the SAME transaction produces an entitlement
-      // marked verified that nothing ever verified.
-      await premium.activatePremium(
-        transactionId: 'tx-1',
-        expiresAt: DateTime.now().add(const Duration(days: 31)),
-        verified: true,
-      );
-      await premium.deactivatePremium();
-      expect(premium.isPremium, isFalse);
+    test(
+      'a re-grant after deactivation does not inherit the old verification',
+      () async {
+        // Asserting isEntitlementVerified directly here would prove nothing: the
+        // getter short-circuits on `if (!isPremium) return false`, so it reads
+        // false once deactivated whether or not the stored flag was cleared.
+        // Removing the clear from deactivatePremium left this file fully green
+        // in its first version.
+        //
+        // The reachable consequence is inheritance. activatePremium ratchets
+        // verification up when the transaction id matches, so a stale flag plus
+        // a replayed purchase for the SAME transaction produces an entitlement
+        // marked verified that nothing ever verified.
+        await premium.activatePremium(
+          transactionId: 'tx-1',
+          expiresAt: DateTime.now().add(const Duration(days: 31)),
+          verified: true,
+        );
+        await premium.deactivatePremium();
+        expect(premium.isPremium, isFalse);
 
-      // The device re-emits the same restored purchase — no server involved.
-      await premium.activatePremium(
-        transactionId: 'tx-1',
-        expiresAt: DateTime.now().add(const Duration(days: 31)),
-        verified: false,
-      );
+        // The device re-emits the same restored purchase — no server involved.
+        await premium.activatePremium(
+          transactionId: 'tx-1',
+          expiresAt: DateTime.now().add(const Duration(days: 31)),
+          verified: false,
+        );
 
-      expect(premium.isPremium, isTrue);
-      expect(premium.isEntitlementVerified, isFalse,
-          reason: 'a cancelled entitlement left its verified flag behind and '
-              'an unverified re-grant inherited it');
-    });
+        expect(premium.isPremium, isTrue);
+        expect(
+          premium.isEntitlementVerified,
+          isFalse,
+          reason:
+              'a cancelled entitlement left its verified flag behind and '
+              'an unverified re-grant inherited it',
+        );
+      },
+    );
   });
 
   group('idempotency', () {
@@ -199,61 +224,82 @@ void main() {
       );
 
       final stored = DateTime.parse(
-          HiveService.readEntitlement()!['premiumExpiresAt'] as String);
-      expect(stored.difference(renewed).inSeconds.abs(), lessThan(2),
-          reason: 'the server said the subscription now runs to $renewed and '
-              'the stored expiry stayed at $original — a paying subscriber '
-              'whose renewal was confirmed is locked out');
+        HiveService.readEntitlement()!['premiumExpiresAt'] as String,
+      );
+      expect(
+        stored.difference(renewed).inSeconds.abs(),
+        lessThan(2),
+        reason:
+            'the server said the subscription now runs to $renewed and '
+            'the stored expiry stayed at $original — a paying subscriber '
+            'whose renewal was confirmed is locked out',
+      );
       expect(premium.isPremium, isTrue);
     });
 
-    test('replaying the same CLIENT purchase does not extend the expiry',
-        () async {
-      // The client path computes the expiry itself as DateTime.now() +
-      // duration, so a re-emitted purchase event for the same transaction
-      // would walk the expiry forward every time the stream fired.
-      final expiry = DateTime.now().add(const Duration(days: 31));
-      await premium.activatePremium(
-        transactionId: 'tx-dup',
-        expiresAt: expiry,
-        verified: false,
-      );
-      final first = HiveService.readEntitlement()?['premiumExpiresAt'] as String?;
+    test(
+      'replaying the same CLIENT purchase does not extend the expiry',
+      () async {
+        // The client path computes the expiry itself as DateTime.now() +
+        // duration, so a re-emitted purchase event for the same transaction
+        // would walk the expiry forward every time the stream fired.
+        final expiry = DateTime.now().add(const Duration(days: 31));
+        await premium.activatePremium(
+          transactionId: 'tx-dup',
+          expiresAt: expiry,
+          verified: false,
+        );
+        final first =
+            HiveService.readEntitlement()?['premiumExpiresAt'] as String?;
 
-      await premium.activatePremium(
-        transactionId: 'tx-dup',
-        expiresAt: expiry.add(const Duration(days: 31)),
-        verified: false,
-      );
-      final second = HiveService.readEntitlement()?['premiumExpiresAt'] as String?;
+        await premium.activatePremium(
+          transactionId: 'tx-dup',
+          expiresAt: expiry.add(const Duration(days: 31)),
+          verified: false,
+        );
+        final second =
+            HiveService.readEntitlement()?['premiumExpiresAt'] as String?;
 
-      expect(second, first,
-          reason: 'a re-emitted local purchase for the SAME transaction '
+        expect(
+          second,
+          first,
+          reason:
+              'a re-emitted local purchase for the SAME transaction '
               'extended the subscription — free premium for anyone who can '
-              'make the purchase stream fire twice');
-    });
+              'make the purchase stream fire twice',
+        );
+      },
+    );
 
-    test('a genuinely new transaction DOES move the expiry (positive control)',
-        () async {
-      final expiry = DateTime.now().add(const Duration(days: 31));
-      await premium.activatePremium(
-        transactionId: 'tx-a',
-        expiresAt: expiry,
-        verified: false,
-      );
-      final first = HiveService.readEntitlement()?['premiumExpiresAt'] as String?;
+    test(
+      'a genuinely new transaction DOES move the expiry (positive control)',
+      () async {
+        final expiry = DateTime.now().add(const Duration(days: 31));
+        await premium.activatePremium(
+          transactionId: 'tx-a',
+          expiresAt: expiry,
+          verified: false,
+        );
+        final first =
+            HiveService.readEntitlement()?['premiumExpiresAt'] as String?;
 
-      await premium.activatePremium(
-        transactionId: 'tx-b-renewal',
-        expiresAt: expiry.add(const Duration(days: 31)),
-        verified: false,
-      );
-      final second = HiveService.readEntitlement()?['premiumExpiresAt'] as String?;
+        await premium.activatePremium(
+          transactionId: 'tx-b-renewal',
+          expiresAt: expiry.add(const Duration(days: 31)),
+          verified: false,
+        );
+        final second =
+            HiveService.readEntitlement()?['premiumExpiresAt'] as String?;
 
-      expect(second, isNot(first),
-          reason: 'without this, the idempotency test above would pass on a '
-              'build that never updates the expiry at all');
-    });
+        expect(
+          second,
+          isNot(first),
+          reason:
+              'without this, the idempotency test above would pass on a '
+              'build that never updates the expiry at all',
+        );
+      },
+    );
   });
 
   // LIFEOS-P0-05, the review's finding (a): before this, isEntitlementVerified
@@ -261,18 +307,21 @@ void main() {
   // measured to grant byte-identical access (5/9 features each), so the field
   // asserted an invariant the app did not keep — the worst of the three
   // possible states, because it reads as kept.
-  group('an unconfirmed grant asks to be repaired, and never revokes access',
-      () {
+  group('an unconfirmed grant asks to be repaired, and never revokes access', () {
     test('an unverified grant starts a repair clock', () async {
       await premium.activatePremium(
         transactionId: 'tx-pending',
         expiresAt: DateTime.now().add(const Duration(days: 31)),
         verified: false,
       );
-      expect(premium.unverifiedSince, isNotNull,
-          reason: 'nothing records WHEN the grant went unconfirmed, so no '
-              'consumer can ever tell a webhook in flight from one that is '
-              'never coming');
+      expect(
+        premium.unverifiedSince,
+        isNotNull,
+        reason:
+            'nothing records WHEN the grant went unconfirmed, so no '
+            'consumer can ever tell a webhook in flight from one that is '
+            'never coming',
+      );
     });
 
     test('a grant the server confirmed has no repair clock', () async {
@@ -292,7 +341,8 @@ void main() {
         verified: false,
       );
       await premium.debugSetUnverifiedSince(
-          DateTime.now().subtract(const Duration(days: 3)));
+        DateTime.now().subtract(const Duration(days: 3)),
+      );
       expect(premium.needsEntitlementRepair, isTrue);
 
       // What reconcileFromServer does on an authoritative row.
@@ -302,9 +352,13 @@ void main() {
         verified: true,
       );
 
-      expect(premium.needsEntitlementRepair, isFalse,
-          reason: 'the prompt keeps nagging a user whose subscription the '
-              'server has since confirmed');
+      expect(
+        premium.needsEntitlementRepair,
+        isFalse,
+        reason:
+            'the prompt keeps nagging a user whose subscription the '
+            'server has since confirmed',
+      );
       expect(premium.unverifiedSince, isNull);
     });
 
@@ -316,15 +370,24 @@ void main() {
         expiresAt: DateTime.now().add(const Duration(days: 31)),
         verified: false,
       );
-      expect(premium.needsEntitlementRepair, isFalse,
-          reason: 'a grant seconds old is being called broken');
+      expect(
+        premium.needsEntitlementRepair,
+        isFalse,
+        reason: 'a grant seconds old is being called broken',
+      );
 
-      await premium.debugSetUnverifiedSince(DateTime.now()
-          .subtract(PremiumService.entitlementRepairGrace)
-          .subtract(const Duration(minutes: 1)));
-      expect(premium.needsEntitlementRepair, isTrue,
-          reason: 'a grant older than the grace window is still silent — the '
-              'unattributed buyer is never told anything is wrong');
+      await premium.debugSetUnverifiedSince(
+        DateTime.now()
+            .subtract(PremiumService.entitlementRepairGrace)
+            .subtract(const Duration(minutes: 1)),
+      );
+      expect(
+        premium.needsEntitlementRepair,
+        isTrue,
+        reason:
+            'a grant older than the grace window is still silent — the '
+            'unattributed buyer is never told anything is wrong',
+      );
     });
 
     test('the repair prompt NEVER costs the user access', () async {
@@ -336,25 +399,38 @@ void main() {
         verified: false,
       );
       await premium.debugSetUnverifiedSince(
-          DateTime.now().subtract(const Duration(days: 3650)));
+        DateTime.now().subtract(const Duration(days: 3650)),
+      );
 
       expect(premium.needsEntitlementRepair, isTrue);
-      expect(premium.isPremium, isTrue,
-          reason: 'an unconfirmed grant was revoked — the founder decision was '
-              'explicitly a prompt, not a downgrade');
+      expect(
+        premium.isPremium,
+        isTrue,
+        reason:
+            'an unconfirmed grant was revoked — the founder decision was '
+            'explicitly a prompt, not a downgrade',
+      );
       expect(premium.currentTier, isNot(PremiumTier.free));
       // Named gates, not a tautology: these are what the paying user came for.
-      expect(premium.hasAccess(PremiumFeature.crossDomainInsights), isTrue,
-          reason: 'a decade-unconfirmed grant lost a Plus feature — access '
-              'must be decided by tier alone, never by verification');
+      expect(
+        premium.hasAccess(PremiumFeature.crossDomainInsights),
+        isTrue,
+        reason:
+            'a decade-unconfirmed grant lost a Plus feature — access '
+            'must be decided by tier alone, never by verification',
+      );
       expect(premium.hasAccess(PremiumFeature.unlimitedTrackers), isTrue);
     });
 
     test('a free user is never asked to repair anything', () async {
       expect(premium.isPremium, isFalse);
-      expect(premium.needsEntitlementRepair, isFalse,
-          reason: 'someone who never bought anything is being shown a '
-              '"we could not confirm your subscription" prompt');
+      expect(
+        premium.needsEntitlementRepair,
+        isFalse,
+        reason:
+            'someone who never bought anything is being shown a '
+            '"we could not confirm your subscription" prompt',
+      );
     });
 
     test('the repair clock is per-account, like the entitlement', () async {
@@ -364,12 +440,16 @@ void main() {
         verified: false,
       );
       await premium.debugSetUnverifiedSince(
-          DateTime.now().subtract(const Duration(days: 3)));
+        DateTime.now().subtract(const Duration(days: 3)),
+      );
       expect(premium.needsEntitlementRepair, isTrue);
 
       ScopeService.setCurrentUserId('user-iap-2');
-      expect(premium.needsEntitlementRepair, isFalse,
-          reason: 'the second account inherits the first one\'s repair state');
+      expect(
+        premium.needsEntitlementRepair,
+        isFalse,
+        reason: 'the second account inherits the first one\'s repair state',
+      );
     });
 
     test('a cancelled account does not bequeath its repair clock to the next '
@@ -390,7 +470,8 @@ void main() {
         verified: false,
       );
       await premium.debugSetUnverifiedSince(
-          DateTime.now().subtract(const Duration(days: 90)));
+        DateTime.now().subtract(const Duration(days: 90)),
+      );
       await premium.deactivatePremium();
 
       await premium.activatePremium(
@@ -399,13 +480,20 @@ void main() {
         verified: false,
       );
 
-      expect(premium.needsEntitlementRepair, isFalse,
-          reason: 'a purchase made seconds ago is already being called '
-              'unconfirmed — it inherited the cancelled subscription\'s clock');
+      expect(
+        premium.needsEntitlementRepair,
+        isFalse,
+        reason:
+            'a purchase made seconds ago is already being called '
+            'unconfirmed — it inherited the cancelled subscription\'s clock',
+      );
       final since = premium.unverifiedSince;
       expect(since, isNotNull);
-      expect(DateTime.now().difference(since!).inMinutes, lessThan(5),
-          reason: 'the new grant is carrying a 90-day-old timestamp');
+      expect(
+        DateTime.now().difference(since!).inMinutes,
+        lessThan(5),
+        reason: 'the new grant is carrying a 90-day-old timestamp',
+      );
     });
   });
 
@@ -428,57 +516,90 @@ void main() {
         'isPremium': true,
         'subscriptionTier': 'pro',
         'premiumVerified': true,
-        'premiumExpiresAt':
-            DateTime.now().add(const Duration(days: 300)).toIso8601String(),
+        'premiumExpiresAt': DateTime.now()
+            .add(const Duration(days: 300))
+            .toIso8601String(),
       });
 
       HiveService.debugResetInitializedForTesting();
       await expectLater(
-          PremiumService.adoptLegacyEntitlementForCurrentScope(), completes,
-          reason: 'adoption threw when storage was not ready; in production '
-              'that exception goes to unawaited and is never seen');
+        PremiumService.adoptLegacyEntitlementForCurrentScope(),
+        completes,
+        reason:
+            'adoption threw when storage was not ready; in production '
+            'that exception goes to unawaited and is never seen',
+      );
 
       // The load-bearing half: it must not have consumed the one-shot flag,
       // or the correctly-timed call finds nothing left to adopt and the
       // subscriber's 300 remaining days are gone for good.
-      await HiveService.initForTesting(tempDir.path,
-          cipher: HiveAesCipher(testKey));
+      await HiveService.initForTesting(
+        tempDir.path,
+        cipher: HiveAesCipher(testKey),
+      );
       ScopeService.setCurrentUserId('user-iap-1');
       await PremiumService.adoptLegacyEntitlementForCurrentScope();
 
-      expect(premium.isPremium, isTrue,
-          reason: 'a paying subscriber lost 300 days of premium because the '
-              'first adoption attempt ran before storage was open');
+      expect(
+        premium.isPremium,
+        isTrue,
+        reason:
+            'a paying subscriber lost 300 days of premium because the '
+            'first adoption attempt ran before storage was open',
+      );
       expect(premium.currentTier, PremiumTier.pro);
     });
 
-    test('the adoption call lives where storage is open, not in initState',
-        () {
+    test('the adoption call lives where storage is open, not in initState', () {
       // The behavioural test above pins the GUARD. This pins the CALL SITE,
       // which is the thing that actually broke: correct code wired to run at a
       // moment when it cannot work. Neither analyze nor the type checker can
       // see the difference, and no runtime error surfaces because the throw
       // goes to unawaited.
       final app = File('lib/app/app.dart').readAsStringSync();
-      final boot =
-          File('lib/features/system/recovery/boot_screen.dart').readAsStringSync();
-
-      expect(boot.contains('adoptLegacyEntitlementForCurrentScope'), isTrue,
-          reason: 'nothing adopts the legacy entitlement after HiveService '
-              'init() — every existing subscriber loses their premium');
+      // LIFE-226: açılış adımları `BootPreparation.run`a taşındı (davranış
+      // aynı); BootScreen onu çağırır. Sıra denetimi adımların bulunduğu
+      // dosyada yapılır, çağrı bağı ayrıca sabitlenir.
+      final boot = File(
+        'lib/features/system/recovery/boot_preparation.dart',
+      ).readAsStringSync();
       expect(
-          RegExp(r'HiveService\.init\(\)[\s\S]*adoptLegacyEntitlementForCurrentScope')
-              .hasMatch(boot),
-          isTrue,
-          reason: 'adoption is in boot_screen but BEFORE HiveService.init(), '
-              'which is the same failure with a different address');
+        File(
+          'lib/features/system/recovery/boot_screen.dart',
+        ).readAsStringSync().contains('BootPreparation.run('),
+        isTrue,
+        reason:
+            'BootScreen açılış adımlarını BootPreparation üzerinden koşmalı',
+      );
+
+      expect(
+        boot.contains('adoptLegacyEntitlementForCurrentScope'),
+        isTrue,
+        reason:
+            'nothing adopts the legacy entitlement after HiveService '
+            'init() — every existing subscriber loses their premium',
+      );
+      expect(
+        RegExp(
+          r'HiveService\.init\(\)[\s\S]*adoptLegacyEntitlementForCurrentScope',
+        ).hasMatch(boot),
+        isTrue,
+        reason:
+            'adoption is in boot_screen but BEFORE HiveService.init(), '
+            'which is the same failure with a different address',
+      );
 
       final initState = app.substring(
-          app.indexOf('void initState()'), app.indexOf('_authSub ='));
-      expect(initState.contains('adoptLegacyEntitlementForCurrentScope'),
-          isFalse,
-          reason: 'adoption is back in initState, where the Hive boxes it '
-              'writes are not open yet (BootScreen is built afterwards)');
+        app.indexOf('void initState()'),
+        app.indexOf('_authSub ='),
+      );
+      expect(
+        initState.contains('adoptLegacyEntitlementForCurrentScope'),
+        isFalse,
+        reason:
+            'adoption is back in initState, where the Hive boxes it '
+            'writes are not open yet (BootScreen is built afterwards)',
+      );
     });
   });
 
@@ -501,7 +622,8 @@ void main() {
           expiresAt: DateTime.now().add(const Duration(days: 21)),
         ),
         ServerEntitlementDecision.activate,
-        reason: 'a subscriber who turned off auto-renew lost three weeks they '
+        reason:
+            'a subscriber who turned off auto-renew lost three weeks they '
             'had already paid for',
       );
     });
@@ -514,7 +636,8 @@ void main() {
           expiresAt: DateTime.now().subtract(const Duration(days: 1)),
         ),
         ServerEntitlementDecision.deactivate,
-        reason: 'positive control: an expired cancellation must still end the '
+        reason:
+            'positive control: an expired cancellation must still end the '
             'entitlement, or nothing ever does',
       );
     });
@@ -527,7 +650,8 @@ void main() {
           expiresAt: null,
         ),
         ServerEntitlementDecision.leave,
-        reason: 'an inconclusive row must never cost someone access — the '
+        reason:
+            'an inconclusive row must never cost someone access — the '
             'fail-safe rule the rest of reconcileFromServer already follows',
       );
     });
@@ -541,7 +665,8 @@ void main() {
             expiresAt: DateTime.now().add(const Duration(days: 21)),
           ),
           ServerEntitlementDecision.deactivate,
-          reason: '"$status" is terminal regardless of the date on the row — '
+          reason:
+              '"$status" is terminal regardless of the date on the row — '
               'a refund with time left on the clock is still a refund',
         );
       }
@@ -556,7 +681,8 @@ void main() {
             expiresAt: DateTime.now().add(const Duration(days: 5)),
           ),
           ServerEntitlementDecision.activate,
-          reason: '"$status" stopped granting access');
+          reason: '"$status" stopped granting access',
+        );
       }
     });
 
@@ -576,8 +702,10 @@ void main() {
             expiresAt: DateTime.now().add(const Duration(days: 5)),
           ),
           ServerEntitlementDecision.deactivate,
-          reason: '"$status" is still granting access — Play says the user '
-              'does not have it');
+          reason:
+              '"$status" is still granting access — Play says the user '
+              'does not have it',
+        );
       }
     });
 

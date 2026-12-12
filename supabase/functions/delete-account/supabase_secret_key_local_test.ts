@@ -7,7 +7,7 @@
 //     --config supabase/functions/delete-account/deno.json supabase/functions/delete-account/supabase_secret_key_local_test.ts
 // What it proves is the LOCAL gateway's behaviour; the hosted platform is not
 // exercised here (never connected to).
-import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.4";
+import { createClient } from "npm:@supabase/supabase-js@2.45.4";
 import {
   createProbeUser,
   deleteProbeUser,

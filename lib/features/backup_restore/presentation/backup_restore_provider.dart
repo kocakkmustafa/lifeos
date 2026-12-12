@@ -23,6 +23,11 @@ class BackupRestoreState {
   /// only shown behind the "Details" action.
   final AppFailure? error;
 
+  /// LIFE-177d: [error] came from reading/parsing the chosen backup FILE
+  /// (preview). Only then may the screen blame the file; restore and other
+  /// failures keep the mapper text.
+  final bool errorFromPreview;
+
   const BackupRestoreState({
     required this.isBusy,
     required this.mode,
@@ -32,6 +37,7 @@ class BackupRestoreState {
     required this.lastExportPath,
     required this.lastExportAtEpochMs,
     required this.error,
+    this.errorFromPreview = false,
   });
 
   BackupRestoreState copyWith({
@@ -43,6 +49,7 @@ class BackupRestoreState {
     String? lastExportPath,
     int? lastExportAtEpochMs,
     AppFailure? error,
+    bool errorFromPreview = false,
   }) {
     return BackupRestoreState(
       isBusy: isBusy ?? this.isBusy,
@@ -53,6 +60,8 @@ class BackupRestoreState {
       lastExportPath: lastExportPath ?? this.lastExportPath,
       lastExportAtEpochMs: lastExportAtEpochMs ?? this.lastExportAtEpochMs,
       error: error,
+      // Like [error], replaced on every copy (never carried over).
+      errorFromPreview: error != null && errorFromPreview,
     );
   }
 }
@@ -148,8 +157,9 @@ class BackupRestoreController extends AsyncNotifier<BackupRestoreState> {
   Future<void> _operate(
     String failureMessage,
     Future<void> Function(BackupOperation operation, BackupRestoreState current)
-    action,
-  ) async {
+    action, {
+    bool previewFailure = false,
+  }) async {
     final current = state.asData?.value;
     if (current == null || current.isBusy || BackupLifecycle.isWiping) return;
     final operation = BackupLifecycle.begin();
@@ -162,7 +172,11 @@ class BackupRestoreController extends AsyncNotifier<BackupRestoreState> {
     } catch (error) {
       if (!operation.isCurrent) return;
       state = AsyncValue.data(
-        current.copyWith(isBusy: false, error: appFailureFrom(error)),
+        current.copyWith(
+          isBusy: false,
+          error: appFailureFrom(error),
+          errorFromPreview: previewFailure,
+        ),
       );
       await HiveService.appendLog({
         'level': 'error',
@@ -176,26 +190,6 @@ class BackupRestoreController extends AsyncNotifier<BackupRestoreState> {
       if (identical(_operation, operation)) _operation = null;
     }
   }
-
-  Future<void> exportBackup() =>
-      _operate('backup_export_failed', (operation, current) async {
-        final path = await HiveService.exportBackupToFile(operation: operation);
-        operation.checkCurrent();
-        final now = DateTime.now().millisecondsSinceEpoch;
-        await HiveService.updateScopedMeta({
-          'lastBackupPath': path,
-          'lastBackupAtEpochMs': now,
-        });
-        operation.checkCurrent();
-        state = AsyncValue.data(
-          current.copyWith(
-            isBusy: false,
-            lastExportPath: path,
-            lastExportAtEpochMs: now,
-            error: null,
-          ),
-        );
-      });
 
   Future<void> loadPreviewFromPath(
     String path,
@@ -220,7 +214,7 @@ class BackupRestoreController extends AsyncNotifier<BackupRestoreState> {
         error: null,
       ),
     );
-  });
+  }, previewFailure: true);
 
   Future<void> restore() => _operate('backup_restore_failed', (
     operation,

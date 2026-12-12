@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/legacy.dart';
+import 'package:lifeos/core/services/app_refresh.dart';
 import 'package:lifeos/features/today/data/models/daily_entry.dart';
 import 'package:lifeos/features/today/data/models/plan_models.dart';
 import 'package:lifeos/features/today/data/repositories/daily_entry_repository.dart';
@@ -80,6 +81,10 @@ final healthEntriesProvider =
       List<DailyEntry>,
       DateTime
     >((ref, date) {
+      // LIFE-246: kayıtlar hesaba bağlı; hesap değişiminde (app.dart
+      // `appRefreshProvider` artırır) liste yeni hesabın kapsamından yeniden
+      // okunur, önceki hesabın önbelleği ekranda kalmaz.
+      ref.watch(appRefreshProvider);
       final repo = ref.watch(dailyEntryRepositoryProvider);
       return HealthEntriesNotifier(repo, date);
     });
