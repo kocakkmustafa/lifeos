@@ -1,5 +1,5 @@
 import * as jose from "https://deno.land/x/jose@v5.9.6/index.ts";
-import * as x509 from "https://esm.sh/@peculiar/x509@1.12.3";
+import * as x509 from "npm:@peculiar/x509@1.12.3";
 import {
   APPLE_INTERMEDIATE_OID,
   APPLE_LEAF_OID,
