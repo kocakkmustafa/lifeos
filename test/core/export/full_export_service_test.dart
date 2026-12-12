@@ -201,7 +201,7 @@ void main() {
       );
       expect(absent['present_on_device'], false);
       expect(zip['boxes/lifeos_tombstones.json'], '[]');
-      expect(FullExportService.userBoxes.length, 49);
+      expect(FullExportService.userBoxes.length, 50);
     },
   );
 
@@ -416,33 +416,34 @@ void main() {
     },
   );
 
-  test(
-    'yeniden eşitleme yedeği: yalnız geçerli hesabın kaydı dökülür',
-    () async {
-      EncryptedBoxOpener.debugCipherProvider = () async =>
-          HiveAesCipher(List<int>.generate(32, (i) => i + 1));
-      addTearDown(() => EncryptedBoxOpener.debugCipherProvider = null);
-      ScopeService.setCurrentUserId('hesap-a');
-      addTearDown(() => ScopeService.setCurrentUserId(null));
-      final box = await EncryptedBoxOpener.open<dynamic>('resync_backups');
-      await box.put('hesap-a', {'r1': 'a-yedek-benzersiz'});
-      await box.put('hesap-b', {'r1': 'b-yedek-benzersiz'});
+  test('hesap kapsamı anahtarlı kutular (yeniden eşitleme yedeği, bugün odak '
+      'alanları): yalnız geçerli hesabın kaydı dökülür', () async {
+    EncryptedBoxOpener.debugCipherProvider = () async =>
+        HiveAesCipher(List<int>.generate(32, (i) => i + 1));
+    addTearDown(() => EncryptedBoxOpener.debugCipherProvider = null);
+    ScopeService.setCurrentUserId('hesap-a');
+    addTearDown(() => ScopeService.setCurrentUserId(null));
+    const names = ['resync_backups', 'today_focus'];
+    for (final name in names) {
+      addTearDown(() => Hive.deleteBoxFromDisk(name));
+      final box = await EncryptedBoxOpener.open<dynamic>(name);
+      await box.put('hesap-a', {'r1': 'a-$name-benzersiz'});
+      await box.put('hesap-b', {'r1': 'b-$name-benzersiz'});
       await box.put(ScopeService.guestScope, {'r1': 'misafir-benzersiz'});
+    }
 
-      final zip = _unzip(await service().buildZip());
-      final json = zip['boxes/resync_backups.json']!;
-      expect(json, contains('a-yedek-benzersiz'));
-      expect(json, isNot(contains('b-yedek-benzersiz')));
-      expect(json, isNot(contains('misafir-benzersiz')));
-      final files = (jsonDecode(zip['manifest.json']!) as Map)['files'] as List;
-      final f = files.firstWhere(
-        (f) => f['path'] == 'boxes/resync_backups.json',
-      );
-      expect(f['rows'], 1);
-      expect(Hive.box<dynamic>('resync_backups') is Box<Map>, isFalse);
-      await Hive.deleteBoxFromDisk('resync_backups');
-    },
-  );
+    final zip = _unzip(await service().buildZip());
+    final files = (jsonDecode(zip['manifest.json']!) as Map)['files'] as List;
+    for (final name in names) {
+      final json = zip['boxes/$name.json']!;
+      expect(json, contains('a-$name-benzersiz'), reason: name);
+      expect(json, isNot(contains('b-$name-benzersiz')), reason: name);
+      expect(json, isNot(contains('misafir-benzersiz')), reason: name);
+      final f = files.firstWhere((f) => f['path'] == 'boxes/$name.json');
+      expect(f['rows'], 1, reason: name);
+      expect(Hive.box<dynamic>(name) is Box<Map>, isFalse, reason: name);
+    }
+  });
 
   test(
     'dışa aktarım deftersiz düz kutuyu şifreli göce SOKMAZ (yazma yok)',

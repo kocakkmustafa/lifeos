@@ -13,6 +13,7 @@ import 'package:lifeos/core/security/encrypted_box_opener.dart';
 import 'package:lifeos/core/services/scope_service.dart';
 import 'package:lifeos/core/storage/hive_service.dart';
 import 'package:lifeos/core/storage/resync_backup_store.dart';
+import 'package:lifeos/core/storage/today_focus_box.dart';
 
 /// YENİ-59 dilim 1 · Okunabilir TAM dışa aktarım (çekirdek, ekran yok).
 ///
@@ -82,6 +83,7 @@ class FullExportService {
     'user_identity',
     'user_profile',
     'resync_backups',
+    'today_focus',
     'weekly_insights',
     'daily_log_entries',
     'daily_summaries',
@@ -196,7 +198,8 @@ class FullExportService {
     'brain_hidden_insights' ||
     'l3_capture_events' ||
     'user_profile' ||
-    'resync_backups' => 'dynamic',
+    'resync_backups' ||
+    'today_focus' => 'dynamic',
     _ => 'Map',
   };
 
@@ -211,7 +214,8 @@ class FullExportService {
     'brain_hidden_insights' ||
     'l3_capture_events' ||
     'user_profile' ||
-    'resync_backups' => _encrypted<dynamic>(name),
+    'resync_backups' ||
+    'today_focus' => _encrypted<dynamic>(name),
     _ => _encrypted<Map>(name),
   };
 
@@ -415,6 +419,12 @@ class FullExportService {
     return cols.any((c) => c.read<String>('name') == 'owner_ref');
   }
 
+  /// Anahtarı doğrudan hesap kapsamı olan kutular (`ScopeService.currentScope`).
+  static const _scopeKeyedBoxes = {
+    ResyncBackupStore.boxName,
+    TodayFocusBox.boxName,
+  };
+
   static const _financeBoxes = {
     'finance_daily_entries',
     'finance_portfolio_assets',
@@ -484,9 +494,10 @@ class FullExportService {
         excluded++;
         continue;
       }
-      // Yeniden eşitleme yedeği: anahtar = hesap kapsamı; yalnız geçerli
-      // hesabın kaydı dökülür (başka hesap/misafir yedeği sızmaz).
-      if (name == ResyncBackupStore.boxName &&
+      // Yeniden eşitleme yedeği ve bugün odak alanları: anahtar = hesap
+      // kapsamı; yalnız geçerli hesabın kaydı dökülür (başka hesap/misafir
+      // kaydı sızmaz).
+      if (_scopeKeyedBoxes.contains(name) &&
           key != ScopeService.currentScope()) {
         excluded++;
         continue;

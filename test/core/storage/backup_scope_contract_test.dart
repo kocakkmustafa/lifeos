@@ -152,6 +152,9 @@ const Map<String, BoxClass> _boxes = {
   // YENİ-10d: "yeniden eşitle" öncesi ham tracker/kayıt kopyaları (kişisel
   // veri), `ResyncBackupStore` şifreli kutusu; eskiden app_meta içindeydi.
   'resync_backups': BoxClass.user,
+  // YENİ-10e: "Bugün odak alanları" tercihi (kullanıcının seçtiği alan
+  // kimlikleri, hesap kapsamlı), `TodayFocusBox` şifreli kutusu.
+  'today_focus': BoxClass.user,
   'weekly_insights': BoxClass.user,
   'daily_log_entries': BoxClass.user,
   'daily_summaries': BoxClass.user,
