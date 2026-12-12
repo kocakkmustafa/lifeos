@@ -1,0 +1,536 @@
+import 'dart:async';
+import 'dart:convert';
+
+import 'package:archive/archive.dart';
+import 'package:drift/drift.dart';
+import 'package:hive_ce/hive.dart';
+import 'package:meta/meta.dart';
+
+import 'package:lifeos/core/export/export_value_codec.dart';
+import 'package:lifeos/core/database/finance_rollback_point.dart';
+import 'package:lifeos/core/export/export_finance_scope.dart';
+import 'package:lifeos/core/security/encrypted_box_opener.dart';
+import 'package:lifeos/core/storage/hive_service.dart';
+
+/// YENİ-59 dilim 1 · Okunabilir TAM dışa aktarım (çekirdek, ekran yok).
+///
+/// Tek ZIP: `manifest.json` · `README.txt` · `db/<tablo>.json` (Drift + Brain)
+/// · `boxes/<kutu>.json` (kullanıcı Hive kutuları). Şifresizdir ve geri
+/// yüklenemez: "okumak ve başka yere götürmek" içindir (geri yükleme taşıma
+/// paketi / LIFE-109). Kapsam listesi YENİ-31 sözleşme testiyle aynı
+/// kaynaktan doğrulanır (`backup_scope_contract_test.dart`).
+///
+/// Bellek: Drift tabloları [pageSize] satırlık sayfalarla okunur; bu yalnız
+/// SORGU sonucunu sınırlar. Çıktı ise tümüyle RAM'dedir: her tablonun JSON
+/// metni bir dizge olarak üretilir, tüm dosyalar `Archive` içinde tutulur ve
+/// ZIP tek `Uint8List` olarak kodlanır (tepe bellek ~ JSON toplamı + ZIP).
+/// Büyük veride gerçek bellek kullanımı ÖLÇÜLMEDİ; H1'de (gerçek cihaz)
+/// ölçülecek, gerekirse dosyaya akıtan yazıma geçilir.
+///
+/// Hata yalıtımı: bir tablo/kutu açılamaz ya da okunamazsa dışa aktarım
+/// çökmez; o tür ZIP'e girmez, manifestte `errors` altına tür adı + hata TİPİ
+/// (mesaj/veri yok) yazılır ve `complete` false olur.
+class FullExportService {
+  FullExportService({
+    required this.databases,
+    required this.appVersion,
+    this.pageSize = 500,
+    this.readmeText,
+    Future<Box<dynamic>?> Function(String name)? boxOpener,
+    DateTime Function()? clock,
+    ExportFinanceOwnerScope Function()? financeScope,
+  }) : _injectedOpener = boxOpener,
+       _clock = clock ?? DateTime.now,
+       _financeScope = financeScope ?? (() => const NoFinanceOwnerScope());
+
+  static const int formatVersion = 1;
+
+  /// Dökülecek veri tabanları: ad (manifestte `source`) → veri tabanı.
+  /// Üretimde `{'app_database': appDb, 'brain_database': brainDb}`.
+  final Map<String, GeneratedDatabase> databases;
+  final String appVersion;
+  final int pageSize;
+
+  /// Kullanıcı dilinde README metni; verilmezse sabit EN+TR [readme].
+  final String? readmeText;
+  final Future<Box<dynamic>?> Function(String name)? _injectedOpener;
+  final DateTime Function() _clock;
+
+  /// Finans sahibi süzgeci; verilmezse sahip yok sayılır (finans boş çıkar).
+  final ExportFinanceOwnerScope Function() _financeScope;
+
+  /// Kutu başına koruma (a): aynı kutuyu dökmek isteyen iki dışa aktarım
+  /// sıraya girer (ikinci açış yok). Süreç geneli.
+  static final Map<String, Future<void>> _boxLocks = {};
+
+  /// Dökümü alınan kullanıcı Hive kutuları (sözleşme: `BoxClass.user` eksi
+  /// [excludedBoxes]).
+  static const List<String> userBoxes = [
+    'lifeos',
+    'lifeos_categories',
+    'lifeos_category_entries',
+    'lifeos_category_plans',
+    'lifeos_tombstones',
+    'lifeos_daily',
+    'lifeos_lifestyle',
+    'lifeos_events',
+    'lifeos_snapshots',
+    'app_meta',
+    'onboarding_flags',
+    'user_identity',
+    'user_profile',
+    'resync_backups',
+    'weekly_insights',
+    'daily_log_entries',
+    'daily_summaries',
+    'health_daily_entries',
+    'health_inventory',
+    'health_baselines_rolling',
+    'bloodwork_entries',
+    'education_tasks',
+    'education_daily_progress',
+    'education_daily_completion',
+    'education_plans',
+    'education_routine_templates',
+    'education_settings',
+    'education_task_entities',
+    'education_trackers',
+    'finance_daily_entries',
+    'finance_portfolio_assets',
+    'finance_portfolio_snapshots',
+    'finance_rules',
+    'finance_prefs',
+    'finance_bridge_journal',
+    'lifecenter_entries',
+    'lifecenter_alignment_snapshots',
+    'life_habits',
+    'life_habit_logs',
+    'quarterly_plans',
+    'nutrition_meal_entries',
+    'nutrition_daily_goals',
+    'streak_day_statuses',
+    'streak_user_status',
+    'vehicles_data',
+    'ai_memory_facts',
+    'ai_feedback',
+    'brain_hidden_insights',
+    'l3_capture_events',
+  ];
+
+  /// Kapsam dışı Hive kutuları ve gerekçeleri (manifeste yazılır).
+  static const Map<String, String> excludedBoxes = {
+    'secure_settings': 'secret: holds keys and credentials, never exported',
+    'box_cipher_registry': 'system: encryption bookkeeping, no user data',
+    'hive_encryption_migration': 'system: migration marker, no user data',
+    'restore_intent_v1': 'system: restore bookkeeping, no user data',
+    'app_health_logs': 'system: operational logs, not user data',
+    'conflict_audits': 'system: sync audit records, not user data',
+    'ai_summary_cache': 'cache: derived, regenerated by the app',
+    'health_v2_cache': 'cache: derived, regenerated by the app',
+  };
+
+  /// Kapsam dışı Drift tabloları (SQL adı) ve gerekçeleri.
+  static const Map<String, String> excludedTables = {
+    'vectors': 'derived: embedding vectors, regenerated from the notes',
+  };
+
+  /// Zaten açıksa açık olanı döner (ikinci kez AÇMAZ). `boxExists` beklerken
+  /// başka akış kutuyu açmış olabilir: açmadan hemen önce yeniden bakılır;
+  /// Açılan kutu KAPATILMAZ (bkz. [_dumpBoxLocked]).
+  Future<Box<dynamic>?> _defaultBoxOpener(String name) async {
+    // Hive CE `box<E>` tipi KATI eşler (`Box<Map>` açıkken `box<dynamic>`
+    // HiveError verir): açık kutu da uygulamanın tipiyle alınır.
+    if (Hive.isBoxOpen(name)) return _openTyped(name);
+    if (!await Hive.boxExists(name)) return null;
+    // SALT-OKUR: dışa aktarım hiçbir kutuyu göçe sokmaz, biçimini değiştirmez.
+    // `EncryptedBoxOpener.open` defterde olmayan düz kutuyu şifreli göce sokar
+    // (yazma) ve uygulamanın bilerek düz açtığı kutuyu (lifeos_daily, ...)
+    // sonradan "Recovering corrupted box" silmesine açar.
+    final regOpen = Hive.isBoxOpen(_registryBoxName);
+    final reg = regOpen
+        ? Hive.box<dynamic>(_registryBoxName)
+        : await Hive.openBox<dynamic>(_registryBoxName, crashRecovery: false);
+    try {
+      final state = reg.get(name.toLowerCase());
+      // Defterde şifreli kayıtlı: uygulamanın kendi açıcısı, uygulamanın tipiyle.
+      if (state == true) return await _openTyped(name);
+      // Göç yarıda (copying/promoting): dokunma; hata olarak raporlanır.
+      if (state != null) throw StateError('Box "$name" is mid-migration.');
+    } finally {
+      if (!regOpen) await reg.close();
+    }
+    // Kayıtsız: uygulama onu düz açar; biz de düz, kurtarmasız, aynı tiple açarız.
+    return _openPlainTyped(name);
+  }
+
+  /// Kayıtsız (düz) kutuyu [boxValueType] tipiyle, göçsüz ve kurtarmasız açar.
+  static Future<Box<dynamic>> _openPlainTyped(String name) =>
+      switch (boxValueType(name)) {
+        'DailySummary' => HiveService.openDailySummariesPlainTyped(),
+        'String' => _plain<String>(name),
+        'dynamic' => _plain<dynamic>(name),
+        _ => _plain<Map>(name),
+      };
+
+  static Future<Box<E>> _plain<E>(String name) =>
+      Hive.openBox<E>(name, crashRecovery: false);
+
+  static Future<Box<E>> _encrypted<E>(String name) =>
+      EncryptedBoxOpener.open<E>(name);
+
+  /// Uygulamanın bir kutuyu açtığı değer tipi. Dışa aktarım açık bıraktığı
+  /// kutuyu aynı tiple açmalıdır: sonraki `Hive.box<Map>(ad)` ya da
+  /// `EncryptedBoxOpener.open<Map>(ad)` farklı tipte HiveError verir.
+  /// Varsayılan `Map`; istisnalar uygulamadaki açılışlarla eşleşir
+  /// (`HiveService._openAllBoxes`, `Hive.box(ad)`/`open(ad)` tipsiz çağrılar).
+  @visibleForTesting
+  static String boxValueType(String name) => switch (name) {
+    'daily_summaries' => 'DailySummary',
+    'lifeos_events' || 'lifeos_snapshots' => 'String',
+    'lifeos' ||
+    'health_baselines_rolling' ||
+    'finance_prefs' ||
+    'ai_feedback' ||
+    'brain_hidden_insights' ||
+    'l3_capture_events' ||
+    'user_profile' ||
+    'resync_backups' => 'dynamic',
+    _ => 'Map',
+  };
+
+  /// Kutuyu [boxValueType] tipiyle, yalnız şifreli açıcı yoluyla açar.
+  static Future<Box<dynamic>> _openTyped(String name) => switch (name) {
+    'daily_summaries' => HiveService.openDailySummariesTyped(),
+    'lifeos_events' || 'lifeos_snapshots' => _encrypted<String>(name),
+    'lifeos' ||
+    'health_baselines_rolling' ||
+    'finance_prefs' ||
+    'ai_feedback' ||
+    'brain_hidden_insights' ||
+    'l3_capture_events' ||
+    'user_profile' ||
+    'resync_backups' => _encrypted<dynamic>(name),
+    _ => _encrypted<Map>(name),
+  };
+
+  Future<T> _withBoxLock<T>(String name, Future<T> Function() body) async {
+    final previous = _boxLocks[name] ?? Future<void>.value();
+    final done = Completer<void>();
+    final tail = previous.then((_) => done.future);
+    _boxLocks[name] = tail;
+    await previous;
+    try {
+      return await body();
+    } finally {
+      done.complete();
+      if (identical(_boxLocks[name], tail)) _boxLocks.remove(name);
+    }
+  }
+
+  static const String _registryBoxName = 'box_cipher_registry';
+
+  /// SQL adı → döküm; manifest ve test için tablo adları.
+  List<({String source, String table})> plannedTables() => [
+    for (final e in databases.entries)
+      for (final t in e.value.allTables)
+        if (!excludedTables.containsKey(t.actualTableName))
+          (source: e.key, table: t.actualTableName),
+  ];
+
+  /// Tüm dökümü tek ZIP olarak üretir.
+  Future<Uint8List> buildZip() async {
+    final archive = Archive();
+    final files = <Map<String, Object?>>[];
+
+    void add(String path, String text) {
+      final bytes = utf8.encode(text);
+      archive.addFile(ArchiveFile(path, bytes.length, bytes));
+    }
+
+    final errors = <Map<String, Object?>>[];
+    // Finans kayıtları yalnız o anki finans sahibinindir (KVKK/GDPR). Sahip
+    // yoksa finans türleri boş çıkar; sahip değişirse dışa aktarım iptal olur.
+    final scope = _financeScope();
+    final ownerRef = scope.ownerRef;
+
+    Map<String, Object?> ownerNote(int excluded) => {
+      'owner_filtered': true,
+      'owner_excluded_rows': excluded,
+      if (ownerRef == null) 'owner_reason': 'no_active_finance_owner',
+    };
+
+    for (final e in databases.entries) {
+      for (final t in e.value.allTables) {
+        final name = t.actualTableName;
+        if (excludedTables.containsKey(name)) continue;
+        // Sahip sütunu (`owner_ref`) taşıyan her ana veri tabanı tablosu
+        // süzülür (7 finans tablosu + yakalama aday/taslakları); yeni sahipli
+        // tablo kendiliğinden kapsanır.
+        final scoped =
+            e.key == 'app_database' &&
+            (financeRollbackTables.contains(name) ||
+                await _hasOwnerRef(e.value, name));
+        try {
+          final dump = await dumpTable(
+            e.value,
+            name,
+            ownerScoped: scoped,
+            ownerRef: ownerRef,
+          );
+          add('db/$name.json', dump.json);
+          files.add({
+            'path': 'db/$name.json',
+            'type': 'drift_table',
+            'source': e.key,
+            'rows': dump.rows,
+            'unserializable_values': dump.unserializable,
+            'redacted_keys': dump.redacted,
+            if (scoped) ...ownerNote(dump.excluded),
+          });
+        } catch (err) {
+          // Tablo ZIP'e girmez; yalnız hata TİPİ kaydedilir (mesaj/veri yok).
+          errors.add({
+            'name': name,
+            'type': 'drift_table',
+            'error_type': err.runtimeType.toString(),
+          });
+        }
+      }
+    }
+
+    for (final name in userBoxes) {
+      try {
+        final scoped = _financeBoxes.contains(name);
+        final dump = await _dumpBox(name, scoped ? scope : null);
+        add('boxes/$name.json', dump.json);
+        files.add({
+          'path': 'boxes/$name.json',
+          'type': 'hive_box',
+          'source': 'hive',
+          'rows': dump.rows,
+          'present_on_device': dump.present,
+          'unserializable_values': dump.unserializable,
+          'redacted_keys': dump.redacted,
+          if (scoped) ...ownerNote(dump.excluded),
+        });
+      } catch (err) {
+        // Örn. defterde kayıtlı ama şifre yok (StateError): kutu atlanır.
+        errors.add({
+          'name': name,
+          'type': 'hive_box',
+          'error_type': err.runtimeType.toString(),
+        });
+      }
+    }
+
+    final manifest = <String, Object?>{
+      'format': 'lifeos_readable_export',
+      'format_version': formatVersion,
+      'app_version': appVersion,
+      'exported_at': _clock().toUtc().toIso8601String(),
+      'encrypted': false,
+      'restorable': false,
+      'complete': errors.isEmpty,
+      'errors': errors,
+      'files': files,
+      'out_of_scope': [
+        for (final e in excludedTables.entries)
+          {'name': e.key, 'type': 'drift_table', 'reason': e.value},
+        for (final e in excludedBoxes.entries)
+          {'name': e.key, 'type': 'hive_box', 'reason': e.value},
+      ],
+    };
+    scope.check();
+    add('manifest.json', const JsonEncoder.withIndent('  ').convert(manifest));
+    final body = readmeText ?? readme;
+    add('README.txt', errors.isEmpty ? body : '$incompleteNote$body');
+
+    return Uint8List.fromList(ZipEncoder().encode(archive));
+  }
+
+  /// Tek Drift tablosunu sayfalı döker; sır adlı sütunlar süzülür
+  /// (Hive ile aynı [ExportValueCodec] süzgeci). Test için açıktır.
+  ///
+  /// [ownerScoped] (finans tabloları): yalnız `owner_ref = [ownerRef]` satırları
+  /// okunur; sahip yoksa ya da başka sahibin/sahipsiz arşivin satırıysa dışarıda
+  /// kalır ve yalnız SAYISI (`excluded`) döner.
+  @visibleForTesting
+  Future<
+    ({String json, int rows, int unserializable, int redacted, int excluded})
+  >
+  dumpTable(
+    GeneratedDatabase db,
+    String table, {
+    bool ownerScoped = false,
+    String? ownerRef,
+  }) async {
+    final codec = ExportValueCodec();
+    final buf = StringBuffer('[');
+    var rows = 0;
+    var excluded = 0;
+    if (ownerScoped) {
+      final total = await db
+          .customSelect('SELECT COUNT(*) AS n FROM "$table"')
+          .getSingle();
+      excluded = total.read<int>('n');
+    }
+    final noOwner = ownerScoped && (ownerRef == null || ownerRef.isEmpty);
+    while (!noOwner) {
+      final page = await db
+          .customSelect(
+            ownerScoped
+                ? 'SELECT * FROM "$table" WHERE owner_ref = ? '
+                      'ORDER BY rowid LIMIT ? OFFSET ?'
+                : 'SELECT * FROM "$table" ORDER BY rowid LIMIT ? OFFSET ?',
+            variables: [
+              if (ownerScoped) Variable.withString(ownerRef!),
+              Variable.withInt(pageSize),
+              Variable.withInt(rows),
+            ],
+          )
+          .get();
+      for (final r in page) {
+        if (rows > 0 && buf.length > 1) buf.write(',');
+        buf.write(jsonEncode(codec.encode(r.data)));
+        rows++;
+      }
+      if (page.length < pageSize) break;
+    }
+    buf.write(']');
+    return (
+      json: buf.toString(),
+      rows: rows,
+      unserializable: codec.unserializable,
+      redacted: codec.redacted,
+      excluded: excluded - rows,
+    );
+  }
+
+  /// Finans Hive kutuları: satır kutularında sahip zarfı, anahtarlı kutularda
+  /// sahip önekli anahtar aranır (finance_owner_purge ile aynı kurallar).
+  static Future<bool> _hasOwnerRef(GeneratedDatabase db, String table) async {
+    final cols = await db.customSelect('PRAGMA table_info("$table")').get();
+    return cols.any((c) => c.read<String>('name') == 'owner_ref');
+  }
+
+  static const _financeBoxes = {
+    'finance_daily_entries',
+    'finance_portfolio_assets',
+    'finance_rules',
+    'finance_bridge_journal',
+    'finance_portfolio_snapshots',
+    'finance_prefs',
+  };
+  static const _financeKeyedBoxes = {
+    'finance_portfolio_snapshots',
+    'finance_prefs',
+  };
+
+  static bool _ownedBy(
+    ExportFinanceOwnerScope scope,
+    String box,
+    Object? key,
+    Object? value,
+  ) => _financeKeyedBoxes.contains(box)
+      ? scope.ownsKey(key)
+      : scope.ownsRow(value);
+
+  Future<
+    ({
+      String json,
+      int rows,
+      bool present,
+      int unserializable,
+      int redacted,
+      int excluded,
+    })
+  >
+  _dumpBox(String name, ExportFinanceOwnerScope? scope) =>
+      _withBoxLock(name, () => _dumpBoxLocked(name, scope));
+
+  Future<
+    ({
+      String json,
+      int rows,
+      bool present,
+      int unserializable,
+      int redacted,
+      int excluded,
+    })
+  >
+  _dumpBoxLocked(String name, ExportFinanceOwnerScope? scope) async {
+    // (a) Dışa aktarım HİÇBİR kutuyu kapatmaz: sahiplik güvenle bilinemez
+    // (`EncryptedBoxOpener.open` başkasının bekleyen açılışına katılabilir;
+    // kapatma aralığında başka akış aynı örneği alabilir). Açtığı kutu açık
+    // kalır; zaten açıksa açık olan okunur.
+    final box = await (_injectedOpener ?? _defaultBoxOpener)(name);
+    if (box == null) {
+      return (
+        json: '[]',
+        rows: 0,
+        present: false,
+        unserializable: 0,
+        redacted: 0,
+        excluded: 0,
+      );
+    }
+    final codec = ExportValueCodec();
+    final items = <Object?>[];
+    var excluded = 0;
+    for (final key in box.keys) {
+      if (scope != null && !_ownedBy(scope, name, key, box.get(key))) {
+        excluded++;
+        continue;
+      }
+      if (codec.isSensitiveKey(key)) {
+        codec.redacted++;
+        continue;
+      }
+      items.add({
+        'key': codec.encode(key),
+        'value': codec.encode(box.get(key)),
+      });
+    }
+    return (
+      json: jsonEncode(items),
+      rows: items.length,
+      present: true,
+      unserializable: codec.unserializable,
+      redacted: codec.redacted,
+      excluded: excluded,
+    );
+  }
+
+  static const String incompleteNote = '''
+WARNING / UYARI: THIS EXPORT IS INCOMPLETE. Some data could not be read and is
+missing; see "errors" in manifest.json. / BU DÖKÜM EKSİK: bazı veriler
+okunamadı ve ZIP'te yok; manifest.json içindeki "errors" listesine bak.
+
+''';
+
+  static const String readme = '''
+LifeOS - readable export of all your data
+=========================================
+This ZIP is a plain, UNENCRYPTED copy of your data, made so you can read it and
+take it elsewhere. It contains health and finance information: store it
+carefully.
+- manifest.json lists every file, its row count and what was left out and why.
+- db/<table>.json: one JSON array per database table.
+- boxes/<box>.json: one JSON array of {"key", "value"} per app storage box.
+- Secrets, keys, caches and system records are NOT included (see manifest).
+- This file cannot be restored into the app. Use the encrypted transfer
+  package for that.
+
+LifeOS - tüm verilerinin okunabilir dökümü
+==========================================
+Bu ZIP, verilerinin ŞİFRESİZ düz bir kopyasıdır; okuyabilmen ve başka yere
+götürebilmen içindir. Sağlık ve finans bilgisi içerir: dikkatle sakla.
+- manifest.json her dosyayı, satır sayısını ve neyin neden dışarıda kaldığını
+  listeler.
+- db/<tablo>.json: her veri tabanı tablosu için bir JSON dizisi.
+- boxes/<kutu>.json: her uygulama kutusu için {"key", "value"} dizisi.
+- Sırlar, anahtarlar, önbellekler ve sistem kayıtları DAHİL DEĞİLDİR
+  (manifeste bak).
+- Bu dosya uygulamaya geri yüklenemez; bunun için şifreli taşıma paketini kullan.
+''';
+}
