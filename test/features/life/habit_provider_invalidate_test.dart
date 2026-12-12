@@ -5,6 +5,8 @@ import 'dart:io';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hive_ce/hive.dart';
+
+import '../../helpers/test_box_cipher.dart';
 import 'package:lifeos/features/life/data/repositories/habit_repository.dart';
 import 'package:lifeos/features/life/domain/models/habit_models.dart';
 import 'package:lifeos/features/life/providers/habit_provider.dart';
@@ -17,6 +19,7 @@ void main() {
   setUp(() async {
     tempDir = await Directory.systemTemp.createTemp('lifeos_habit_inv_');
     Hive.init(tempDir.path);
+    useTestBoxCipher();
     repo = HabitRepository();
     await repo.ensureBoxOpen();
     container = ProviderContainer(
@@ -26,6 +29,7 @@ void main() {
 
   tearDown(() async {
     container.dispose();
+    clearTestBoxCipher();
     await Hive.deleteFromDisk();
     await tempDir.delete(recursive: true);
   });

@@ -16,6 +16,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:hive_ce/hive.dart';
 
 import 'package:lifeos/core/security/encrypted_box_opener.dart';
+import 'package:lifeos/core/security/local_data_key_missing.dart';
 
 void main() {
   late Directory tempDir;
@@ -128,7 +129,7 @@ void main() {
 
     await expectLater(
       EncryptedBoxOpener.open<Map>('l088_p01'),
-      throwsA(isA<StateError>()),
+      throwsA(isA<EncryptedBoxKeyUnavailableException>()),
       reason: 'düz açma denenirse Hive kutuyu sessizce boşaltır',
     );
 
@@ -164,26 +165,99 @@ void main() {
     expect(await rawFileContains('l088_p03', 'AtomikGocKanitiAAA'), isFalse);
   });
 
-  test(
-    'cipher üretilemiyorsa eski davranış korunur (düz metin, kilitlenme yok)',
-    () async {
-      EncryptedBoxOpener.debugCipherProvider = () async => null;
-      final box = await EncryptedBoxOpener.open<Map>('l088_nocipher');
-      await box.put('k', {'v': 1});
-      expect(box.get('k')?['v'], 1);
+  group('LIFE-234: anahtarsız kutu şifresiz AÇILMAZ', () {
+    final providers = <String, Future<HiveAesCipher?> Function()>{
+      'sağlayıcı null': () async => null,
+      'sağlayıcı fırlatır': () async => throw Exception('keychain arızası'),
+      'LocalDataKeyMissingException': () async =>
+          throw const LocalDataKeyMissingException('hive'),
+    };
+    for (final e in providers.entries) {
+      test('${e.key}: tipli hata, diskte düz .hive YOK', () async {
+        EncryptedBoxOpener.debugCipherProvider = e.value;
+        await expectLater(
+          EncryptedBoxOpener.open<Map>('l234_nokey'),
+          throwsA(isA<EncryptedBoxKeyUnavailableException>()),
+        );
+        expect(Hive.isBoxOpen('l234_nokey'), isFalse);
+        expect(File('${tempDir.path}/l234_nokey.hive').existsSync(), isFalse);
+        expect(await Hive.boxExists('l234_nokey'), isFalse);
+      });
+    }
 
-      // Defter kaydı DÜŞÜLMEDİ — cipher geri gelince göç hâlâ çalışmalı.
-      await box.close();
+    test('kayıtsız MEVCUT düz kutu + anahtar yok: açılmaz, dosya aynen kalır, '
+        'göç/silme yok', () async {
+      final plain = await Hive.openBox<Map>('l234_legacy');
+      await plain.put('a', {'v': 'EskiDuzMetinKayit555'});
+      await plain.close();
+      final file = File('${tempDir.path}/l234_legacy.hive');
+      final before = await file.readAsBytes();
+
+      for (final p in <Future<HiveAesCipher?> Function()>[
+        () async => null,
+        () async => throw Exception('keychain arızası'),
+        () async => throw const LocalDataKeyMissingException('hive'),
+      ]) {
+        EncryptedBoxOpener.debugCipherProvider = p;
+        await expectLater(
+          EncryptedBoxOpener.open<Map>('l234_legacy'),
+          throwsA(isA<EncryptedBoxKeyUnavailableException>()),
+        );
+        expect(Hive.isBoxOpen('l234_legacy'), isFalse);
+        expect(file.existsSync(), isTrue, reason: 'dosya silinmemeli');
+        expect(await file.readAsBytes(), before, reason: 'bayt değişmemeli');
+        expect(
+          File('${tempDir.path}/l234_legacy__enc.hive').existsSync(),
+          isFalse,
+          reason: 'göç başlamamalı',
+        );
+        expect(
+          await EncryptedBoxOpener.registeredBoxNames(),
+          isNot(contains('l234_legacy')),
+        );
+      }
+
+      // Anahtar dönünce göç normal çalışır, veri korunur.
       EncryptedBoxOpener.debugCipherProvider = () async =>
           HiveAesCipher(testKey);
-      final migrated = await EncryptedBoxOpener.open<Map>('l088_nocipher');
-      expect(
-        migrated.get('k')?['v'],
-        1,
-        reason: 'cipher\'sız dönemde yazılan veri, cipher gelince göçmeli',
+      final box = await EncryptedBoxOpener.open<Map>('l234_legacy');
+      expect(box.get('a')?['v'], 'EskiDuzMetinKayit555');
+    });
+
+    test('hata nedeni (cause) taşınır', () async {
+      EncryptedBoxOpener.debugCipherProvider = () async =>
+          throw const LocalDataKeyMissingException('hive');
+      await expectLater(
+        EncryptedBoxOpener.open<Map>('l234_cause'),
+        throwsA(
+          isA<EncryptedBoxKeyUnavailableException>().having(
+            (x) => x.cause,
+            'cause',
+            isA<LocalDataKeyMissingException>(),
+          ),
+        ),
       );
-    },
-  );
+    });
+
+    test('regresyon: cipher varken yeni kutu şifreli açılır, anahtar '
+        'dönünce sonradan da açılır', () async {
+      EncryptedBoxOpener.debugCipherProvider = () async => null;
+      await expectLater(
+        EncryptedBoxOpener.open<Map>('l234_ok'),
+        throwsA(isA<EncryptedBoxKeyUnavailableException>()),
+      );
+      EncryptedBoxOpener.debugCipherProvider = () async =>
+          HiveAesCipher(testKey);
+      final box = await EncryptedBoxOpener.open<Map>('l234_ok');
+      await box.put('k', {'v': 'RegresyonGizliDeger777'});
+      await box.flush();
+      expect(box.get('k')?['v'], 'RegresyonGizliDeger777');
+      expect(
+        await rawFileContains('l234_ok', 'RegresyonGizliDeger777'),
+        isFalse,
+      );
+    });
+  });
 
   test('kutu zaten açıksa aynı örnek döner (çift açılış yarışı yok)', () async {
     final first = await EncryptedBoxOpener.open<Map>('l088_race');
