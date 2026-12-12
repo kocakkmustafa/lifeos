@@ -7,19 +7,25 @@ fail=0
 ok()  { echo "ok   - $1"; }
 bad() { echo "FAIL - $1"; fail=1; }
 
-# 1) dry-run: çıkış 0, son satır biçimi, 6 adım (pr profili), ağır adımlar kilit etiketi taşır.
+# 1) dry-run: çıkış 0, son satır biçimi (LIFE-025 makbuzu: tam sha + kirli), 14 adım (pr profili), ağır adımlar kilit etiketi taşır.
 out="$("$ROOT/tool/ci_local.sh" --dry-run --out "$TMP/pr" 2>&1)"; rc=$?
 [ "$rc" -eq 0 ] && ok "dry-run çıkış 0" || bad "dry-run çıkış $rc"
-echo "$out" | grep -qE '^CI-LOCAL PLAN · profil=pr · sha=[0-9a-f]{8}(\+kirli)? · analyze=- · test=- · süre=[0-9]+s · kilit=(evet|hayır|yok) · out=' \
-  && ok "son satır biçimi" || bad "son satır biçimi"
-[ "$(wc -l < "$TMP/pr/steps.tsv" | tr -d ' ')" = 6 ] && ok "pr profili 6 adım" || bad "pr profili adım sayısı"
+echo "$out" | grep -qE '^CI-LOCAL PLAN · profil=pr · analyze=- · test=- · kapsama=- · unrun=0 · skip=0 · süre=[0-9]+s · kilit=(evet|dış|hayır|yok) · out=.* · taban=([0-9a-f]{8}|yok) · sha=[0-9a-f]{40} · kirli=(evet|hayır)$' \
+  && ok "son satır biçimi (sha=<40> · kirli=)" || bad "son satır biçimi"
+[ "$(tail -n 1 "$TMP/pr/result.txt" | grep -cE ' · sha=[0-9a-f]{40} · kirli=(evet|hayır)$')" = 1 ] \
+  && ok "result.txt SON satırı makbuz" || bad "result.txt son satır makbuz değil"
+[ "$(wc -l < "$TMP/pr/steps.tsv" | tr -d ' ')" = 14 ] && ok "pr profili 14 adım" || bad "pr profili adım sayısı"
 [ -f "$TMP/pr/summary.md" ] && [ -f "$TMP/pr/result.txt" ] && ok "summary.md + result.txt" || bad "kayıt dosyaları"
+# LIFE-025 (d): --dry-run yeni adımları listeler.
+for s in deno secrets license osv arch_test sql rust diff_cov; do
+  echo "$out" | grep -q "\[PLAN\] $s " && ok "dry-run adım listesinde: $s" || bad "dry-run adım listesinde yok: $s"
+done
 
-# 2) quick profili 4 adım, main profili 8 adım.
+# 2) quick profili 6 adım, main profili 16 adım.
 "$ROOT/tool/ci_local.sh" --dry-run --quick --out "$TMP/q" >/dev/null 2>&1
-[ "$(wc -l < "$TMP/q/steps.tsv" | tr -d ' ')" = 4 ] && ok "quick 4 adım" || bad "quick adım sayısı"
+[ "$(wc -l < "$TMP/q/steps.tsv" | tr -d ' ')" = 6 ] && ok "quick 6 adım" || bad "quick adım sayısı"
 "$ROOT/tool/ci_local.sh" --dry-run --main --out "$TMP/m" >/dev/null 2>&1
-[ "$(wc -l < "$TMP/m/steps.tsv" | tr -d ' ')" = 8 ] && ok "main 8 adım" || bad "main adım sayısı"
+[ "$(wc -l < "$TMP/m/steps.tsv" | tr -d ' ')" = 16 ] && ok "main 16 adım" || bad "main adım sayısı"
 
 # 3) --no-lock kaydı: kilit=hayır.
 "$ROOT/tool/ci_local.sh" --dry-run --no-lock --out "$TMP/nl" 2>&1 | grep -q 'kilit=hayır' && ok "--no-lock kilit=hayır" || bad "--no-lock"
@@ -63,6 +69,52 @@ out="$(FAKE_RC2=1 FAKE_F2=1 FLUTTER="$TMP/iki/bin/flutter" bash "$ROOT/tool/ci_l
 out="$(FAKE_RC1=1 FLUTTER="$TMP/iki/bin/flutter" bash "$ROOT/tool/ci_local_test.sh" 2>&1)"; rc=$?
 [ "$rc" -eq 1 ] && [ "$(grep -c -e '--concurrency=1 --tags' "$TMP/iki.calls")" -ge 3 ] \
   && ok "test adımı: 1. aşama düşse de 2. aşama koşar, çıkış 1" || bad "test adımı 1. aşama düşüşü: rc=$rc"
+
+# 9) LIFE-025 makbuz: temiz ağaçta PASS + sha=<40> · kirli=hayır; kirli ağaçta PASS YAZILAMAZ (FAIL · kirli=evet);
+#    araç yoksa adım FAIL değil UNRUN(<araç> yok) olur ve sonuç satırında sayılır. Sahte depo + sahte deno ile (flutter gerekmez).
+R="$TMP/repo"; mkdir -p "$R/tool" "$R/bin"
+cp "$ROOT/tool/ci_local.sh" "$ROOT/tool/ci_local_extra.sh" "$R/tool/"
+printf '#!/bin/sh\nexit 0\n' > "$R/tool/edge_functions_check.sh"
+printf '#!/bin/sh\nexit 0\n' > "$R/bin/deno"; chmod +x "$R/bin/deno"
+git -C "$R" init -q -b main 2>/dev/null
+git -C "$R" add -- tool bin
+git -C "$R" -c user.email=t@t -c user.name=t -c commit.gpgsign=false commit -q -m fixture 2>/dev/null
+HEADSHA="$(git -C "$R" rev-parse HEAD)"
+RUNPATH="$R/bin:/usr/bin:/bin"
+PATH="$RUNPATH" "$R/tool/ci_local.sh" --only deno --no-lock --out "$TMP/e1" >/dev/null 2>&1; rc=$?
+last="$(tail -n 1 "$TMP/e1/result.txt")"
+{ [ "$rc" -eq 0 ] && echo "$last" | grep -q "^CI-LOCAL KISMI · profil=kismi(deno) · .* · skip=0 · .* · taban=[0-9a-f]\{8\} · sha=$HEADSHA · kirli=hayır$"; } \
+  && ok "makbuz: kısmi koşu PASS DEĞİL KISMI; taban=<8> sha=<40> kirli=hayır" || bad "makbuz kısmi: rc=$rc son='$last'"
+PATH="/usr/bin:/bin" "$R/tool/ci_local.sh" --only deno --no-lock --out "$TMP/e3" >/dev/null 2>&1; rc=$?
+last="$(tail -n 1 "$TMP/e3/result.txt")"
+{ [ "$rc" -eq 0 ] && echo "$last" | grep -q ' · unrun=1(deno) · ' && grep -q $'\tUNRUN\t' "$TMP/e3/steps.tsv" && grep -q 'UNRUN(deno yok)' "$TMP/e3/steps.tsv"; } \
+  && ok "deno yok: FAIL değil UNRUN(deno yok), sonuç satırında unrun=1(deno)" || bad "UNRUN sayımı: rc=$rc son='$last'"
+: > "$R/iz.txt"   # izlenmeyen dosya = kirli ağaç
+PATH="$RUNPATH" "$R/tool/ci_local.sh" --only deno --no-lock --out "$TMP/e2" >/dev/null 2>&1; rc=$?
+last="$(tail -n 1 "$TMP/e2/result.txt")"
+{ [ "$rc" -eq 1 ] && echo "$last" | grep -q "^CI-LOCAL FAIL · .* · kirli=evet$"; } \
+  && ok "makbuz: kirli ağaçta PASS yazılmaz (FAIL, kirli=evet, çıkış 1)" || bad "makbuz kirli ağaç: rc=$rc son='$last'"
+
+# 10) ek adım betiği: bilinmeyen adım 64; araç yokken secrets/sql UNRUN (77); sql'de stack yoksa UNRUN(stack yok).
+bash "$ROOT/tool/ci_local_extra.sh" yok >/dev/null 2>&1; [ "$?" -eq 64 ] && ok "extra: bilinmeyen adım 64" || bad "extra: kullanım kodu"
+out="$(PATH=/usr/bin:/bin bash "$ROOT/tool/ci_local_extra.sh" secrets 2>&1)"; rc=$?
+{ [ "$rc" -eq 77 ] && echo "$out" | tail -n 1 | grep -qx 'UNRUN(gitleaks yok)'; } && ok "extra secrets: gitleaks yok → UNRUN(gitleaks yok)" || bad "extra secrets: rc=$rc"
+out="$(PATH=/usr/bin:/bin bash "$ROOT/tool/ci_local_extra.sh" osv 2>&1)"; rc=$?
+{ [ "$rc" -eq 77 ] && echo "$out" | tail -n 1 | grep -qx 'UNRUN(osv-scanner yok)'; } && ok "extra osv: araç yok → UNRUN" || bad "extra osv: rc=$rc"
+mkdir -p "$TMP/psqlbin"; printf '#!/bin/sh\nexit 2\n' > "$TMP/psqlbin/psql"; chmod +x "$TMP/psqlbin/psql"
+out="$(PATH="$TMP/psqlbin:/usr/bin:/bin" bash "$ROOT/tool/ci_local_extra.sh" sql 2>&1)"; rc=$?
+{ [ "$rc" -eq 77 ] && echo "$out" | tail -n 1 | grep -qx 'UNRUN(stack yok)'; } && ok "extra sql: stack yok → UNRUN(stack yok)" || bad "extra sql: rc=$rc"
+
+# 11) değişen satır kapsaması + lisans denetimi (python birim testleri).
+python3 -I "$ROOT/tool/tests/test_ci_local_python.py" >/dev/null 2>&1 && ok "diffcov + lisans python testleri" || bad "diffcov/lisans python testleri düştü"
+
+# 12) kapsama bayrakları yalnız CI_LOCAL_COVERAGE_DIR varken eklenir (a1.info / a2.info).
+mkdir -p "$TMP/cov/bin"
+printf '#!/bin/sh\necho "$*" >> "%s/cov.calls"\necho "00:01 +1: ok"\nexit 0\n' "$TMP" > "$TMP/cov/bin/flutter"; chmod +x "$TMP/cov/bin/flutter"
+CI_LOCAL_COVERAGE_DIR="$TMP/cov/out" FLUTTER="$TMP/cov/bin/flutter" bash "$ROOT/tool/ci_local_test.sh" >/dev/null 2>&1
+[ "$(sed -n 1p "$TMP/cov.calls")" = "test --reporter compact --coverage --coverage-path $TMP/cov/out/a1.info --exclude-tags nested-flutter" ] \
+  && [ "$(sed -n 2p "$TMP/cov.calls")" = "test --reporter compact --concurrency=1 --coverage --coverage-path $TMP/cov/out/a2.info --tags nested-flutter" ] \
+  && ok "kapsama: iki aşama da --coverage-path alır" || bad "kapsama bayrakları"
 
 # Geçici dizin ($TMP) küçüktür ve işletim sistemi temizler; silme bilerek yapılmaz (rm -r yasağı).
 [ "$fail" -eq 0 ] && echo "ci_local sözleşme testi: TEMİZ" || echo "ci_local sözleşme testi: DÜŞTÜ"
