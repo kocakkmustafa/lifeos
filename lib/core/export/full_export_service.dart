@@ -321,6 +321,11 @@ class FullExportService {
           'unserializable_values': dump.unserializable,
           'redacted_keys': dump.redacted,
           if (scoped) ...ownerNote(dump.excluded),
+          // LIFE-245: hesap kapsamı süzgeci uygulanan kutularda başka
+          // hesabın/misafirin/kapsamsız kaç kaydın dökülmediği.
+          if (HiveService.allAccountScopedBoxNames.contains(name) ||
+              _scopeKeyedBoxes.contains(name))
+            'scope_excluded_rows': dump.excluded,
         });
       } catch (err) {
         // Örn. defterde kayıtlı ama şifre yok (StateError): kutu atlanır.
@@ -502,6 +507,14 @@ class FullExportService {
       // kaydı sızmaz).
       if (_scopeKeyedBoxes.contains(name) &&
           key != ScopeService.currentScope()) {
+        excluded++;
+        continue;
+      }
+      // LIFE-245: `<scope>::` anahtarlı hesap kapsamlı kutular (kategoriler,
+      // kayıtlar, planlar, profil, seri...): yalnız geçerli hesabın kaydı;
+      // kapsamsız, misafir ve başka hesap kaydı dökülmez.
+      if (HiveService.allAccountScopedBoxNames.contains(name) &&
+          !key.toString().startsWith('${ScopeService.currentScope()}::')) {
         excluded++;
         continue;
       }

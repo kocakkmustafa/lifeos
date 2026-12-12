@@ -145,6 +145,11 @@ class HiveBoxTransferValidator implements TransferHiveValidator {
     // korunur (hive_service.dart `_appMetaKeysSurvivingWipe`).
     'entitlementScopeAdopted',
     'entitlementAdoptedBy',
+    // LIFE-245: profil/seri sahiplenme işareti; açılışta, devralınacak bir
+    // şey yokken bile yazılır. KURULUMU anlatır, kişiyi değil (aynı gerekçe,
+    // `_appMetaKeysSurvivingWipe`).
+    'profileStreakScopeAdopted',
+    'profileStreakAdoptedBy',
     'medicalDisclaimerAccepted',
     'uiLocaleTag',
     'appearanceTheme',

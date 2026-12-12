@@ -1,6 +1,5 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
-
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -11366,7 +11365,8 @@ class AppLocalizationsId extends AppLocalizations {
       locale: localeName,
       other:
           'Anda memiliki $count skrining pencegahan yang mungkin sudah perlu dijadwalkan.',
-      one: 'Anda memiliki 1 skrining pencegahan yang mungkin sudah perlu dijadwalkan.',
+      one:
+          'Anda memiliki 1 skrining pencegahan yang mungkin sudah perlu dijadwalkan.',
     );
     return '$_temp0';
   }
@@ -14872,4 +14872,27 @@ class AppLocalizationsId extends AppLocalizations {
   @override
   String get appFailureUnknownAction =>
       'Mulai ulang aplikasi. Jika berlanjut, hubungi dukungan.';
+
+  @override
+  String get consentCardTitle => 'Izin diperlukan';
+
+  @override
+  String consentCardBody(String classes) {
+    return 'Permintaan ini memuat data dari bidang berikut: $classes. Izinkan dulu sebelum dikirim.';
+  }
+
+  @override
+  String get consentCardOpen => 'Buka izin';
+
+  @override
+  String get consentCardClassNormal => 'umum';
+
+  @override
+  String get consentCardClassHealth => 'kesehatan';
+
+  @override
+  String get consentCardClassFinance => 'keuangan';
+
+  @override
+  String get consentCardClassRelationships => 'hubungan';
 }

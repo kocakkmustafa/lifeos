@@ -1,6 +1,5 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
-
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -14950,6 +14949,29 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get appFailureUnknownAction =>
       'Reinicia la app. Si sigue pasando, contacta a soporte.';
+
+  @override
+  String get consentCardTitle => 'Se necesita permiso';
+
+  @override
+  String consentCardBody(String classes) {
+    return 'Esta solicitud incluye datos de estas áreas: $classes. Para enviarla hace falta tu permiso.';
+  }
+
+  @override
+  String get consentCardOpen => 'Abrir permisos';
+
+  @override
+  String get consentCardClassNormal => 'general';
+
+  @override
+  String get consentCardClassHealth => 'salud';
+
+  @override
+  String get consentCardClassFinance => 'finanzas';
+
+  @override
+  String get consentCardClassRelationships => 'relaciones';
 }
 
 /// The translations for Spanish Castilian, as used in Latin America and the Caribbean (`es_419`).
@@ -29897,4 +29919,27 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
   @override
   String get appFailureUnknownAction =>
       'Reinicia la app. Si sigue pasando, contacta a soporte.';
+
+  @override
+  String get consentCardTitle => 'Se necesita permiso';
+
+  @override
+  String consentCardBody(String classes) {
+    return 'Esta solicitud incluye datos de estas áreas: $classes. Para enviarla hace falta tu permiso.';
+  }
+
+  @override
+  String get consentCardOpen => 'Abrir permisos';
+
+  @override
+  String get consentCardClassNormal => 'general';
+
+  @override
+  String get consentCardClassHealth => 'salud';
+
+  @override
+  String get consentCardClassFinance => 'finanzas';
+
+  @override
+  String get consentCardClassRelationships => 'relaciones';
 }

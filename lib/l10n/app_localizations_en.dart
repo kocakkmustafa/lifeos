@@ -1,6 +1,5 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
-
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -14803,4 +14802,27 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get appFailureUnknownAction =>
       'Restart the app. If it keeps happening, contact support.';
+
+  @override
+  String get consentCardTitle => 'Permission needed';
+
+  @override
+  String consentCardBody(String classes) {
+    return 'This request includes $classes data. You need to allow it before it can be sent.';
+  }
+
+  @override
+  String get consentCardOpen => 'Open permissions';
+
+  @override
+  String get consentCardClassNormal => 'everyday';
+
+  @override
+  String get consentCardClassHealth => 'health';
+
+  @override
+  String get consentCardClassFinance => 'finance';
+
+  @override
+  String get consentCardClassRelationships => 'relationship';
 }
