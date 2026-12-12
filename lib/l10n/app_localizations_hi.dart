@@ -14620,6 +14620,14 @@ class AppLocalizationsHi extends AppLocalizations {
   String get chatEditKindLifestyle => 'जीवनशैली प्रविष्टि';
 
   @override
+  String get chatEditFixLifestyleUnsupported =>
+      'मैं चैट से जीवनशैली प्रविष्टि नहीं बदल सकता। उसे हटाओ और सही जानकारी के साथ दोबारा जोड़ो। मैंने कुछ नहीं बदला।';
+
+  @override
+  String get backupFileUnusable =>
+      'इस बैकअप फ़ाइल का उपयोग नहीं किया जा सका। कृपया फ़ाइल की जाँच करें और दोबारा प्रयास करें।';
+
+  @override
   String get consentTitle => 'अनुमतियाँ';
 
   @override
@@ -14768,14 +14776,6 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get privacyConsentCardButton => 'अनुमतियाँ सँभालो';
-
-  @override
-  String get chatEditFixLifestyleUnsupported =>
-      'मैं चैट से जीवनशैली प्रविष्टि नहीं बदल सकता। उसे हटाओ और सही जानकारी के साथ दोबारा जोड़ो। मैंने कुछ नहीं बदला।';
-
-  @override
-  String get backupFileUnusable =>
-      'इस बैकअप फ़ाइल का उपयोग नहीं किया जा सका। कृपया फ़ाइल की जाँच करें और दोबारा प्रयास करें।';
 
   @override
   String get appFailureNetworkWhat =>

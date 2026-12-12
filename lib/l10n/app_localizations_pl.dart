@@ -14705,6 +14705,14 @@ class AppLocalizationsPl extends AppLocalizations {
   String get chatEditKindLifestyle => 'wpis stylu życia';
 
   @override
+  String get chatEditFixLifestyleUnsupported =>
+      'Nie mogę edytować wpisu stylu życia z czatu. Usuń go i dodaj ponownie z właściwymi danymi. Niczego nie zmieniłem.';
+
+  @override
+  String get backupFileUnusable =>
+      'Nie udało się użyć tego pliku kopii zapasowej. Proszę sprawdzić plik i spróbować ponownie.';
+
+  @override
   String get consentTitle => 'Uprawnienia';
 
   @override
@@ -14855,14 +14863,6 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get privacyConsentCardButton => 'Zarządzaj uprawnieniami';
-
-  @override
-  String get chatEditFixLifestyleUnsupported =>
-      'Nie mogę edytować wpisu stylu życia z czatu. Usuń go i dodaj ponownie z właściwymi danymi. Niczego nie zmieniłem.';
-
-  @override
-  String get backupFileUnusable =>
-      'Nie udało się użyć tego pliku kopii zapasowej. Proszę sprawdzić plik i spróbować ponownie.';
 
   @override
   String get appFailureNetworkWhat =>

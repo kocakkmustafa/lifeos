@@ -14712,6 +14712,14 @@ class AppLocalizationsDe extends AppLocalizations {
   String get chatEditKindLifestyle => 'Lebensstil-Eintrag';
 
   @override
+  String get chatEditFixLifestyleUnsupported =>
+      'Einen Lebensstil-Eintrag kann ich im Chat nicht ändern. Lösche ihn und füge ihn mit den richtigen Angaben neu hinzu. Ich habe nichts geändert.';
+
+  @override
+  String get backupFileUnusable =>
+      'Diese Sicherungsdatei konnte nicht verwendet werden. Bitte prüfen Sie die Datei und versuchen Sie es erneut.';
+
+  @override
   String get consentTitle => 'Berechtigungen';
 
   @override
@@ -14862,14 +14870,6 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get privacyConsentCardButton => 'Berechtigungen verwalten';
-
-  @override
-  String get chatEditFixLifestyleUnsupported =>
-      'Einen Lebensstil-Eintrag kann ich im Chat nicht ändern. Lösche ihn und füge ihn mit den richtigen Angaben neu hinzu. Ich habe nichts geändert.';
-
-  @override
-  String get backupFileUnusable =>
-      'Diese Sicherungsdatei konnte nicht verwendet werden. Bitte prüfen Sie die Datei und versuchen Sie es erneut.';
 
   @override
   String get appFailureNetworkWhat =>

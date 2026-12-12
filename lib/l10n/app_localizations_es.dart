@@ -14712,6 +14712,14 @@ class AppLocalizationsEs extends AppLocalizations {
   String get chatEditKindLifestyle => 'registro de estilo de vida';
 
   @override
+  String get chatEditFixLifestyleUnsupported =>
+      'No puedo editar un registro de estilo de vida desde el chat. Elimínalo y vuelve a añadirlo con los datos correctos. No cambié nada.';
+
+  @override
+  String get backupFileUnusable =>
+      'No se pudo usar este archivo de copia de seguridad. Revise el archivo e inténtelo de nuevo.';
+
+  @override
   String get consentTitle => 'Permisos';
 
   @override
@@ -14861,14 +14869,6 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get privacyConsentCardButton => 'Administrar permisos';
-
-  @override
-  String get chatEditFixLifestyleUnsupported =>
-      'No puedo editar un registro de estilo de vida desde el chat. Elimínalo y vuelve a añadirlo con los datos correctos. No cambié nada.';
-
-  @override
-  String get backupFileUnusable =>
-      'No se pudo usar este archivo de copia de seguridad. Revise el archivo e inténtelo de nuevo.';
 
   @override
   String get appFailureNetworkWhat =>
@@ -29671,6 +29671,14 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
   String get chatEditKindLifestyle => 'registro de estilo de vida';
 
   @override
+  String get chatEditFixLifestyleUnsupported =>
+      'No puedo editar un registro de estilo de vida desde el chat. Elimínalo y vuelve a añadirlo con los datos correctos. No cambié nada.';
+
+  @override
+  String get backupFileUnusable =>
+      'No se pudo usar este archivo de copia de seguridad. Revise el archivo e inténtelo de nuevo.';
+
+  @override
   String get consentTitle => 'Permisos';
 
   @override
@@ -29820,14 +29828,6 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
 
   @override
   String get privacyConsentCardButton => 'Administrar permisos';
-
-  @override
-  String get chatEditFixLifestyleUnsupported =>
-      'No puedo editar un registro de estilo de vida desde el chat. Elimínalo y vuelve a añadirlo con los datos correctos. No cambié nada.';
-
-  @override
-  String get backupFileUnusable =>
-      'No se pudo usar este archivo de copia de seguridad. Revise el archivo e inténtelo de nuevo.';
 
   @override
   String get appFailureNetworkWhat =>

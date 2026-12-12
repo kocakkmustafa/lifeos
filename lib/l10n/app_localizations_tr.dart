@@ -14529,6 +14529,14 @@ class AppLocalizationsTr extends AppLocalizations {
   String get chatEditKindLifestyle => 'yaşam tarzı kaydı';
 
   @override
+  String get chatEditFixLifestyleUnsupported =>
+      'Yaşam tarzı kaydını sohbetten düzeltemiyorum. Sil ve doğru bilgiyle yeniden ekle. Hiçbir şeyi değiştirmedim.';
+
+  @override
+  String get backupFileUnusable =>
+      'Bu yedek dosyası kullanılamadı. Dosyayı kontrol edip yeniden deneyin.';
+
+  @override
   String get consentTitle => 'İzinler';
 
   @override
@@ -14675,14 +14683,6 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get privacyConsentCardButton => 'İzinleri yönet';
-
-  @override
-  String get chatEditFixLifestyleUnsupported =>
-      'Yaşam tarzı kaydını sohbetten düzeltemiyorum. Sil ve doğru bilgiyle yeniden ekle. Hiçbir şeyi değiştirmedim.';
-
-  @override
-  String get backupFileUnusable =>
-      'Bu yedek dosyası kullanılamadı. Dosyayı kontrol edip yeniden deneyin.';
 
   @override
   String get appFailureNetworkWhat =>

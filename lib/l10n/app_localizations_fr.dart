@@ -14763,6 +14763,14 @@ class AppLocalizationsFr extends AppLocalizations {
   String get chatEditKindLifestyle => 'entrée mode de vie';
 
   @override
+  String get chatEditFixLifestyleUnsupported =>
+      'Je ne peux pas modifier une entrée mode de vie depuis le chat. Supprime-la et ajoute-la de nouveau avec les bonnes informations. Je n\'ai rien changé.';
+
+  @override
+  String get backupFileUnusable =>
+      'Ce fichier de sauvegarde n\'a pas pu être utilisé. Veuillez vérifier le fichier et réessayer.';
+
+  @override
   String get consentTitle => 'Autorisations';
 
   @override
@@ -14915,14 +14923,6 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get privacyConsentCardButton => 'Gérer les autorisations';
-
-  @override
-  String get chatEditFixLifestyleUnsupported =>
-      'Je ne peux pas modifier une entrée mode de vie depuis le chat. Supprime-la et ajoute-la de nouveau avec les bonnes informations. Je n\'ai rien changé.';
-
-  @override
-  String get backupFileUnusable =>
-      'Ce fichier de sauvegarde n\'a pas pu être utilisé. Veuillez vérifier le fichier et réessayer.';
 
   @override
   String get appFailureNetworkWhat =>

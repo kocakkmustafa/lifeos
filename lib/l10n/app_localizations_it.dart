@@ -14733,6 +14733,14 @@ class AppLocalizationsIt extends AppLocalizations {
   String get chatEditKindLifestyle => 'voce stile di vita';
 
   @override
+  String get chatEditFixLifestyleUnsupported =>
+      'Non posso modificare una voce stile di vita dalla chat. Eliminala e aggiungila di nuovo con i dati giusti. Non ho cambiato nulla.';
+
+  @override
+  String get backupFileUnusable =>
+      'Non è stato possibile usare questo file di backup. Controlli il file e riprovi.';
+
+  @override
   String get consentTitle => 'Autorizzazioni';
 
   @override
@@ -14885,14 +14893,6 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get privacyConsentCardButton => 'Gestisci le autorizzazioni';
-
-  @override
-  String get chatEditFixLifestyleUnsupported =>
-      'Non posso modificare una voce stile di vita dalla chat. Eliminala e aggiungila di nuovo con i dati giusti. Non ho cambiato nulla.';
-
-  @override
-  String get backupFileUnusable =>
-      'Non è stato possibile usare questo file di backup. Controlli il file e riprovi.';
 
   @override
   String get appFailureNetworkWhat =>

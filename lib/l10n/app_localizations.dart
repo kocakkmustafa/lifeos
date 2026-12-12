@@ -25609,6 +25609,18 @@ abstract class AppLocalizations {
   /// **'lifestyle entry'**
   String get chatEditKindLifestyle;
 
+  /// No description provided for @chatEditFixLifestyleUnsupported.
+  ///
+  /// In en, this message translates to:
+  /// **'I can\'t edit a lifestyle entry from chat. Delete it and add it again with the right details. I changed nothing.'**
+  String get chatEditFixLifestyleUnsupported;
+
+  /// No description provided for @backupFileUnusable.
+  ///
+  /// In en, this message translates to:
+  /// **'This backup file could not be used. Check the file and try again.'**
+  String get backupFileUnusable;
+
   /// No description provided for @consentTitle.
   ///
   /// In en, this message translates to:
@@ -25884,18 +25896,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Manage permissions'**
   String get privacyConsentCardButton;
-
-  /// No description provided for @chatEditFixLifestyleUnsupported.
-  ///
-  /// In en, this message translates to:
-  /// **'I can\'t edit a lifestyle entry from chat. Delete it and add it again with the right details. I changed nothing.'**
-  String get chatEditFixLifestyleUnsupported;
-
-  /// No description provided for @backupFileUnusable.
-  ///
-  /// In en, this message translates to:
-  /// **'This backup file could not be used. Check the file and try again.'**
-  String get backupFileUnusable;
 
   /// No description provided for @appFailureNetworkWhat.
   ///

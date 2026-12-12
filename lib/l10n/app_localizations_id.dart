@@ -14644,6 +14644,14 @@ class AppLocalizationsId extends AppLocalizations {
   String get chatEditKindLifestyle => 'catatan gaya hidup';
 
   @override
+  String get chatEditFixLifestyleUnsupported =>
+      'Aku tidak bisa mengubah catatan gaya hidup dari chat. Hapus lalu tambahkan lagi dengan data yang benar. Aku tidak mengubah apa pun.';
+
+  @override
+  String get backupFileUnusable =>
+      'File cadangan ini tidak dapat digunakan. Silakan periksa file tersebut dan coba lagi.';
+
+  @override
   String get consentTitle => 'Izin';
 
   @override
@@ -14790,14 +14798,6 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get privacyConsentCardButton => 'Kelola izin';
-
-  @override
-  String get chatEditFixLifestyleUnsupported =>
-      'Aku tidak bisa mengubah catatan gaya hidup dari chat. Hapus lalu tambahkan lagi dengan data yang benar. Aku tidak mengubah apa pun.';
-
-  @override
-  String get backupFileUnusable =>
-      'File cadangan ini tidak dapat digunakan. Silakan periksa file tersebut dan coba lagi.';
 
   @override
   String get appFailureNetworkWhat =>

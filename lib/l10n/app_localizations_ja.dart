@@ -14168,6 +14168,14 @@ class AppLocalizationsJa extends AppLocalizations {
   String get chatEditKindLifestyle => 'ライフスタイルの記録';
 
   @override
+  String get chatEditFixLifestyleUnsupported =>
+      'ライフスタイルの記録はチャットから修正できません。削除して、正しい内容で追加し直してください。何も変更していません。';
+
+  @override
+  String get backupFileUnusable =>
+      'このバックアップファイルは使用できませんでした。ファイルをご確認のうえ、もう一度お試しください。';
+
+  @override
   String get consentTitle => '許可';
 
   @override
@@ -14309,14 +14317,6 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get privacyConsentCardButton => '許可を管理';
-
-  @override
-  String get chatEditFixLifestyleUnsupported =>
-      'ライフスタイルの記録はチャットから修正できません。削除して、正しい内容で追加し直してください。何も変更していません。';
-
-  @override
-  String get backupFileUnusable =>
-      'このバックアップファイルは使用できませんでした。ファイルをご確認のうえ、もう一度お試しください。';
 
   @override
   String get appFailureNetworkWhat => 'オフラインのため、インターネットに接続できませんでした。';

@@ -14015,6 +14015,13 @@ class AppLocalizationsZh extends AppLocalizations {
   String get chatEditKindLifestyle => '生活方式记录';
 
   @override
+  String get chatEditFixLifestyleUnsupported =>
+      '我无法在聊天中修改生活方式记录。请删除后用正确的信息重新添加。我没有改动任何内容。';
+
+  @override
+  String get backupFileUnusable => '无法使用此备份文件。请检查文件后重试。';
+
+  @override
   String get consentTitle => '权限';
 
   @override
@@ -14154,13 +14161,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get privacyConsentCardButton => '管理权限';
-
-  @override
-  String get chatEditFixLifestyleUnsupported =>
-      '我无法在聊天中修改生活方式记录。请删除后用正确的信息重新添加。我没有改动任何内容。';
-
-  @override
-  String get backupFileUnusable => '无法使用此备份文件。请检查文件后重试。';
 
   @override
   String get appFailureNetworkWhat => '你当前离线，无法连接互联网。';
@@ -28246,6 +28246,13 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get chatEditKindLifestyle => '生活方式记录';
 
   @override
+  String get chatEditFixLifestyleUnsupported =>
+      '我无法在聊天中修改生活方式记录。请删除后用正确的信息重新添加。我没有改动任何内容。';
+
+  @override
+  String get backupFileUnusable => '无法使用此备份文件。请检查文件后重试。';
+
+  @override
   String get consentTitle => '权限';
 
   @override
@@ -28385,13 +28392,6 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get privacyConsentCardButton => '管理权限';
-
-  @override
-  String get chatEditFixLifestyleUnsupported =>
-      '我无法在聊天中修改生活方式记录。请删除后用正确的信息重新添加。我没有改动任何内容。';
-
-  @override
-  String get backupFileUnusable => '无法使用此备份文件。请检查文件后重试。';
 
   @override
   String get appFailureNetworkWhat => '你当前离线，无法连接互联网。';

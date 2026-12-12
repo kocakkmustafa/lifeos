@@ -14218,6 +14218,14 @@ class AppLocalizationsKo extends AppLocalizations {
   String get chatEditKindLifestyle => '라이프스타일 기록';
 
   @override
+  String get chatEditFixLifestyleUnsupported =>
+      '라이프스타일 기록은 채팅에서 고칠 수 없어요. 삭제한 뒤 올바른 내용으로 다시 추가해 주세요. 아무것도 바꾸지 않았어요.';
+
+  @override
+  String get backupFileUnusable =>
+      '이 백업 파일을 사용할 수 없습니다. 파일을 확인하신 후 다시 시도해 주세요.';
+
+  @override
   String get consentTitle => '권한';
 
   @override
@@ -14359,14 +14367,6 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get privacyConsentCardButton => '권한 관리';
-
-  @override
-  String get chatEditFixLifestyleUnsupported =>
-      '라이프스타일 기록은 채팅에서 고칠 수 없어요. 삭제한 뒤 올바른 내용으로 다시 추가해 주세요. 아무것도 바꾸지 않았어요.';
-
-  @override
-  String get backupFileUnusable =>
-      '이 백업 파일을 사용할 수 없습니다. 파일을 확인하신 후 다시 시도해 주세요.';
 
   @override
   String get appFailureNetworkWhat => '오프라인 상태라 인터넷에 연결하지 못했어요.';

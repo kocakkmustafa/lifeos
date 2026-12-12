@@ -14607,6 +14607,14 @@ class AppLocalizationsAr extends AppLocalizations {
   String get chatEditKindLifestyle => 'سجل نمط الحياة';
 
   @override
+  String get chatEditFixLifestyleUnsupported =>
+      'لا أستطيع تعديل سجل نمط الحياة من المحادثة. احذفه وأضفه مجددًا بالبيانات الصحيحة. لم أغيّر شيئًا.';
+
+  @override
+  String get backupFileUnusable =>
+      'تعذّر استخدام ملف النسخة الاحتياطية هذا. يُرجى التحقق من الملف والمحاولة مرة أخرى.';
+
+  @override
   String get consentTitle => 'الأذونات';
 
   @override
@@ -14752,14 +14760,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get privacyConsentCardButton => 'إدارة الأذونات';
-
-  @override
-  String get chatEditFixLifestyleUnsupported =>
-      'لا أستطيع تعديل سجل نمط الحياة من المحادثة. احذفه وأضفه مجددًا بالبيانات الصحيحة. لم أغيّر شيئًا.';
-
-  @override
-  String get backupFileUnusable =>
-      'تعذّر استخدام ملف النسخة الاحتياطية هذا. يُرجى التحقق من الملف والمحاولة مرة أخرى.';
 
   @override
   String get appFailureNetworkWhat =>

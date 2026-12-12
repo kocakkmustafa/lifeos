@@ -14575,6 +14575,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get chatEditKindLifestyle => 'lifestyle entry';
 
   @override
+  String get chatEditFixLifestyleUnsupported =>
+      'I can\'t edit a lifestyle entry from chat. Delete it and add it again with the right details. I changed nothing.';
+
+  @override
+  String get backupFileUnusable =>
+      'This backup file could not be used. Check the file and try again.';
+
+  @override
   String get consentTitle => 'Permissions';
 
   @override
@@ -14722,14 +14730,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get privacyConsentCardButton => 'Manage permissions';
-
-  @override
-  String get chatEditFixLifestyleUnsupported =>
-      'I can\'t edit a lifestyle entry from chat. Delete it and add it again with the right details. I changed nothing.';
-
-  @override
-  String get backupFileUnusable =>
-      'This backup file could not be used. Check the file and try again.';
 
   @override
   String get appFailureNetworkWhat =>
