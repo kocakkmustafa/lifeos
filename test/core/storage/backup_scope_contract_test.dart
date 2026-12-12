@@ -351,8 +351,8 @@ const Map<String, ({int count, String reason})> _dynamicBoxExceptions = {
   'lib/core/storage/hive_service.dart::name': (
     count: 5,
     reason:
-        '`_openMapBox` (ad çağıran hive_service sabitlerinden), '
-        '`_deleteBoxFromDiskSafely` (silme listeleri, sabitler) ve YENİ-10c '
+        '`_openMapBox` ve `_openDynamicBox` gövdeleri (ad çağıran '
+        'hive_service `_…BoxName` sabitlerinden) ve YENİ-10c '
         '`_migrateUnencryptedBoxes` openTyped (3 çağrı; adlar '
         '_sensitiveBoxNames sabitleri): tümü _boxes\'ta',
   ),
