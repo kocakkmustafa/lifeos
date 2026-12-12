@@ -111,6 +111,11 @@ const Map<String, Decision> _dbFiles = {
     Scope.outOfScope,
     'yerel geri dönüş noktası (FinanceRollbackPoint); geçici, taşınmaz',
   ),
+  'lifeos_encrypted.pre-upgrade.sqlite': Decision(
+    Scope.outOfScope,
+    'şema yükseltmesi öncesi şifreli yedek (EncryptedMigrationGuard, YENİ-11); '
+    'geçici, taşınmaz',
+  ),
   'lifeos_migration_temp.sqlite': Decision(
     Scope.outOfScope,
     'yarım kalmış göçün geçici dosyası',
