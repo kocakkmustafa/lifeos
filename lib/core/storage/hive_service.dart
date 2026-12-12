@@ -17,6 +17,7 @@ import 'package:lifeos/core/services/scope_service.dart';
 import 'package:lifeos/features/today/domain/models/daily_models.dart';
 import 'package:lifeos/core/storage/backup_models.dart';
 import 'package:lifeos/core/storage/backup_lifecycle.dart';
+import 'package:lifeos/core/storage/personal_boxes.dart';
 import 'package:lifeos/core/storage/user_profile_store.dart';
 
 final class HiveWipeIncomplete implements Exception {
@@ -496,6 +497,10 @@ class HiveService {
     String name, {
     required bool Function(int, int) compactionStrategy,
   }) {
+    // YENİ-10b: kişisel kutular defter göçüyle şifreli açılır (anahtar hazırsa).
+    if (_cipher != null && PersonalBoxes.covers(name)) {
+      return PersonalBoxes.open(name);
+    }
     final cipher = _sensitiveBoxNames.contains(name) ? _cipher : null;
     return Hive.openBox<Map>(
       name,
@@ -590,6 +595,7 @@ class HiveService {
       _openSecureSettingsBox(),
       _openAppHealthLogsBox(),
       _openConflictAuditsBox(),
+      if (_cipher != null) PersonalBoxes.migrateLegacyDaily(),
     ]);
   }
 
@@ -976,20 +982,8 @@ class HiveService {
     if (Hive.isBoxOpen(_legacyBoxName)) {
       return Hive.box<Map>(_legacyBoxName);
     }
-    return Hive.openBox<Map>(_legacyBoxName);
-  }
-
-  @Deprecated('Legacy daily box read, use category entries instead.')
-  static Map<String, dynamic>? readDay(String dayKey) {
-    final box = Hive.box<Map>(_legacyBoxName);
-    final value = box.get(dayKey);
-    return value == null ? null : Map<String, dynamic>.from(value);
-  }
-
-  @Deprecated('Legacy daily box write, use category entries instead.')
-  static Future<void> writeDay(String dayKey, Map<String, dynamic> data) async {
-    final box = Hive.box<Map>(_legacyBoxName);
-    await box.put(dayKey, data);
+    if (_cipher == null) throw StateError('lifeos_daily needs the key.');
+    return PersonalBoxes.open(_legacyBoxName);
   }
 
   static List<String> trackerIds() {
