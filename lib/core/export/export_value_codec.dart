@@ -16,7 +16,7 @@ class ExportValueCodec {
   ExportValueCodec();
 
   static final RegExp sensitiveKey = RegExp(
-    r'(secret|password|passphrase|private_?key|api_?key|access_?token|'
+    r'(secret|password|passwd|passcode|passphrase|private_?key|api_?key|access_?token|'
     r'refresh_?token|encryption_?key|cipher_?key)',
     caseSensitive: false,
   );
@@ -29,11 +29,15 @@ class ExportValueCodec {
   /// `id_token`, `tokens`) eşleşir; `pinned`, `bearing`, `jwtx` eşleşmez.
   /// `*_token_count` gibi sayaçlar da süzülür: fazla süzmek sızdırmaktan ucuzdur.
   static final RegExp sensitiveWord = RegExp(
-    r'(^|[^a-z0-9])(token|secret|credential|bearer|jwt|auth_token|private_key)s?'
+    r'(^|[^a-z0-9])(token|secret|credential|bearer|jwt|auth_token|private_key|'
+    r'authorization|pin|otp|cvv|pwd|cookie)s?'
     r'($|[^a-z0-9])',
   );
 
   static final RegExp _camelBoundary = RegExp(r'([a-z0-9])([A-Z])');
+
+  /// Bitişik büyük harf öbeği: `userJWTToken` → `user_JWT_Token`.
+  static final RegExp _acronymBoundary = RegExp(r'([A-Z]+)([A-Z][a-z])');
 
   int unserializable = 0;
   int redacted = 0;
@@ -44,6 +48,7 @@ class ExportValueCodec {
     if (sensitiveKey.hasMatch(raw)) return true;
     final snake = raw
         .replaceAllMapped(_camelBoundary, (m) => '${m[1]}_${m[2]}')
+        .replaceAllMapped(_acronymBoundary, (m) => '${m[1]}_${m[2]}')
         .toLowerCase();
     return sensitiveKey.hasMatch(snake) || sensitiveWord.hasMatch(snake);
   }

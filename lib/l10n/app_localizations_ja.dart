@@ -14176,6 +14176,30 @@ class AppLocalizationsJa extends AppLocalizations {
       'このバックアップファイルは使用できませんでした。ファイルをご確認のうえ、もう一度お試しください。';
 
   @override
+  String get fullExportRowTitle => '自分のデータをすべてダウンロード（読める形式）';
+
+  @override
+  String get fullExportIntro =>
+      'すべてのデータを、シンプルで読めるファイルにまとめた ZIP ファイルを1つ受け取れます。データを読んだり、ほかの場所へ持ち出したりするためのもので、アプリに復元することはできません。';
+
+  @override
+  String get fullExportWarning =>
+      'このファイルは暗号化されていません。健康や家計のデータが含まれています。保存先や送信先にご注意ください。';
+
+  @override
+  String get fullExportButton => 'ファイルを作成して共有';
+
+  @override
+  String get fullExportWorking => 'ファイルを準備しています…';
+
+  @override
+  String get fullExportError => 'ファイルを作成できませんでした。何も変更されていません。もう一度お試しください。';
+
+  @override
+  String get fullExportReadme =>
+      'LifeOS - すべてのデータの読める形式のエクスポート\n=============================\nこの ZIP は、データを読んでほかの場所へ持ち出せるように作られた、暗号化されていないシンプルなコピーです。健康と家計の情報が含まれているため、大切に保管してください。\n- manifest.json には、各ファイル、その行数、除外した内容とその理由が記載されています。\n- db/<テーブル>.json：データベースのテーブルごとに1つの JSON 配列。\n- boxes/<ボックス>.json：アプリの保存ボックスごとに、キーと値のペアからなる1つの JSON 配列。\n- 機密情報、鍵、キャッシュ、システム記録は含まれません（manifest を参照）。\n- このファイルはアプリに復元できません。復元には暗号化された移行ファイルをお使いください。\n';
+
+  @override
   String get consentTitle => '許可';
 
   @override

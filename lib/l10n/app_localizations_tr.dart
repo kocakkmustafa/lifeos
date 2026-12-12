@@ -14537,6 +14537,31 @@ class AppLocalizationsTr extends AppLocalizations {
       'Bu yedek dosyası kullanılamadı. Dosyayı kontrol edip yeniden deneyin.';
 
   @override
+  String get fullExportRowTitle => 'Tüm verilerimi indir (okunabilir)';
+
+  @override
+  String get fullExportIntro =>
+      'Tüm verilerini düz, okunabilir dosyalar hâlinde tek bir ZIP olarak al. Verilerini okumak ve başka yere götürmek içindir; uygulamaya geri yüklenemez.';
+
+  @override
+  String get fullExportWarning =>
+      'Bu dosya şifresiz; içinde sağlık ve finans verin var. Nereye kaydettiğine ve kime gönderdiğine dikkat et.';
+
+  @override
+  String get fullExportButton => 'Dosyayı oluştur ve paylaş';
+
+  @override
+  String get fullExportWorking => 'Dosyan hazırlanıyor…';
+
+  @override
+  String get fullExportError =>
+      'Dosya oluşturulamadı. Hiçbir şey değişmedi. Yeniden dene.';
+
+  @override
+  String get fullExportReadme =>
+      'LifeOS - tüm verilerinin okunabilir dökümü\n==========================================\nBu ZIP, verilerinin ŞİFRESİZ düz bir kopyasıdır; okuyabilmen ve başka yere götürebilmen içindir. Sağlık ve finans bilgisi içerir: dikkatle sakla.\n- manifest.json her dosyayı, satır sayısını ve neyin neden dışarıda kaldığını listeler.\n- db/<tablo>.json: her veri tabanı tablosu için bir JSON dizisi.\n- boxes/<kutu>.json: her uygulama kutusu için anahtar ve değer çiftlerinden oluşan bir JSON dizisi.\n- Sırlar, anahtarlar, önbellekler ve sistem kayıtları DAHİL DEĞİLDİR (manifeste bak).\n- Bu dosya uygulamaya geri yüklenemez; bunun için şifreli taşıma dosyasını kullan.\n';
+
+  @override
   String get consentTitle => 'İzinler';
 
   @override

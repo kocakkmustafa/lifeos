@@ -51,6 +51,7 @@ const Map<String, String> kDockSectionByPath = {
   '/settings/health-logs': 'me',
   '/settings/backup': 'me',
   '/settings/export': 'me',
+  '/settings/export-all': 'me',
   '/settings/import': 'me',
   '/settings/archive-center': 'me',
   '/settings/privacy': 'me',

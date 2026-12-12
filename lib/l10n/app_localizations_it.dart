@@ -14741,6 +14741,31 @@ class AppLocalizationsIt extends AppLocalizations {
       'Non è stato possibile usare questo file di backup. Controlli il file e riprovi.';
 
   @override
+  String get fullExportRowTitle => 'Scarica tutti i miei dati (leggibili)';
+
+  @override
+  String get fullExportIntro =>
+      'Ottenga un unico file ZIP con tutti i suoi dati in file semplici e leggibili. Serve per leggere i suoi dati e portarli altrove; non può essere ripristinato nell\'app.';
+
+  @override
+  String get fullExportWarning =>
+      'Questo file non è cifrato. Contiene i suoi dati di salute e finanziari. Faccia attenzione a dove lo salva e a chi lo invia.';
+
+  @override
+  String get fullExportButton => 'Crea e condividi il file';
+
+  @override
+  String get fullExportWorking => 'Preparazione del file in corso…';
+
+  @override
+  String get fullExportError =>
+      'Non è stato possibile creare il file. Non è stato modificato nulla. Riprovi.';
+
+  @override
+  String get fullExportReadme =>
+      'LifeOS - esportazione leggibile di tutti i suoi dati\n====================================================\nQuesto ZIP è una copia semplice e NON CIFRATA dei suoi dati, creata perché li possa leggere e portare altrove. Contiene informazioni di salute e finanziarie: lo conservi con cura.\n- manifest.json elenca ogni file, il numero di righe e ciò che è stato escluso, con il motivo.\n- db/<tabella>.json: un array JSON per ogni tabella del database.\n- boxes/<box>.json: un array JSON di coppie chiave e valore per ogni box di archiviazione dell\'app.\n- Segreti, chiavi, cache e registri di sistema NON sono inclusi (vedi il manifesto).\n- Questo file non può essere ripristinato nell\'app. Per questo usi il file di trasferimento cifrato.\n';
+
+  @override
   String get consentTitle => 'Autorizzazioni';
 
   @override

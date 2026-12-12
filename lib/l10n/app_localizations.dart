@@ -25621,6 +25621,48 @@ abstract class AppLocalizations {
   /// **'This backup file could not be used. Check the file and try again.'**
   String get backupFileUnusable;
 
+  /// No description provided for @fullExportRowTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Download all my data (readable)'**
+  String get fullExportRowTitle;
+
+  /// No description provided for @fullExportIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Get one ZIP file with all your data in plain, readable files. It is for reading your data and taking it elsewhere; it cannot be restored into the app.'**
+  String get fullExportIntro;
+
+  /// No description provided for @fullExportWarning.
+  ///
+  /// In en, this message translates to:
+  /// **'This file is not encrypted. It contains your health and finance data. Be careful where you save it and who you send it to.'**
+  String get fullExportWarning;
+
+  /// No description provided for @fullExportButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Create and share file'**
+  String get fullExportButton;
+
+  /// No description provided for @fullExportWorking.
+  ///
+  /// In en, this message translates to:
+  /// **'Preparing your file…'**
+  String get fullExportWorking;
+
+  /// No description provided for @fullExportError.
+  ///
+  /// In en, this message translates to:
+  /// **'The file could not be created. Nothing was changed. Try again.'**
+  String get fullExportError;
+
+  /// No description provided for @fullExportReadme.
+  ///
+  /// In en, this message translates to:
+  /// **'LifeOS - readable export of all your data\n=========================================\nThis ZIP is a plain, UNENCRYPTED copy of your data, made so you can read it and take it elsewhere. It contains health and finance information: store it carefully.\n- manifest.json lists every file, its row count and what was left out and why.\n- db/<table>.json: one JSON array per database table.\n- boxes/<box>.json: one JSON array of key and value pairs per app storage box.\n- Secrets, keys, caches and system records are NOT included (see manifest).\n- This file cannot be restored into the app. Use the encrypted transfer file for that.\n'**
+  String get fullExportReadme;
+
   /// No description provided for @consentTitle.
   ///
   /// In en, this message translates to:

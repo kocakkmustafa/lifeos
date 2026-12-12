@@ -1,4 +1,6 @@
+import 'dart:async';
 import 'dart:convert';
+
 import 'package:archive/archive.dart';
 import 'package:drift/drift.dart';
 import 'package:hive_ce/hive.dart';
@@ -8,6 +10,7 @@ import 'package:lifeos/core/export/export_value_codec.dart';
 import 'package:lifeos/core/database/finance_rollback_point.dart';
 import 'package:lifeos/core/export/export_finance_scope.dart';
 import 'package:lifeos/core/security/encrypted_box_opener.dart';
+import 'package:lifeos/core/storage/hive_service.dart';
 
 /// YENİ-59 dilim 1 · Okunabilir TAM dışa aktarım (çekirdek, ekran yok).
 ///
@@ -32,10 +35,11 @@ class FullExportService {
     required this.databases,
     required this.appVersion,
     this.pageSize = 500,
+    this.readmeText,
     Future<Box<dynamic>?> Function(String name)? boxOpener,
     DateTime Function()? clock,
     ExportFinanceOwnerScope Function()? financeScope,
-  }) : _boxOpener = boxOpener ?? _defaultBoxOpener,
+  }) : _injectedOpener = boxOpener,
        _clock = clock ?? DateTime.now,
        _financeScope = financeScope ?? (() => const NoFinanceOwnerScope());
 
@@ -46,11 +50,18 @@ class FullExportService {
   final Map<String, GeneratedDatabase> databases;
   final String appVersion;
   final int pageSize;
-  final Future<Box<dynamic>?> Function(String name) _boxOpener;
+
+  /// Kullanıcı dilinde README metni; verilmezse sabit EN+TR [readme].
+  final String? readmeText;
+  final Future<Box<dynamic>?> Function(String name)? _injectedOpener;
   final DateTime Function() _clock;
 
   /// Finans sahibi süzgeci; verilmezse sahip yok sayılır (finans boş çıkar).
   final ExportFinanceOwnerScope Function() _financeScope;
+
+  /// Kutu başına koruma (a): aynı kutuyu dökmek isteyen iki dışa aktarım
+  /// sıraya girer (ikinci açış yok). Süreç geneli.
+  static final Map<String, Future<void>> _boxLocks = {};
 
   /// Dökümü alınan kullanıcı Hive kutuları (sözleşme: `BoxClass.user` eksi
   /// [excludedBoxes]).
@@ -122,8 +133,13 @@ class FullExportService {
     'vectors': 'derived: embedding vectors, regenerated from the notes',
   };
 
-  static Future<Box<dynamic>?> _defaultBoxOpener(String name) async {
-    if (Hive.isBoxOpen(name)) return Hive.box<dynamic>(name);
+  /// Zaten açıksa açık olanı döner (ikinci kez AÇMAZ). `boxExists` beklerken
+  /// başka akış kutuyu açmış olabilir: açmadan hemen önce yeniden bakılır;
+  /// Açılan kutu KAPATILMAZ (bkz. [_dumpBoxLocked]).
+  Future<Box<dynamic>?> _defaultBoxOpener(String name) async {
+    // Hive CE `box<E>` tipi KATI eşler (`Box<Map>` açıkken `box<dynamic>`
+    // HiveError verir): açık kutu da uygulamanın tipiyle alınır.
+    if (Hive.isBoxOpen(name)) return _openTyped(name);
     if (!await Hive.boxExists(name)) return null;
     // SALT-OKUR: dışa aktarım hiçbir kutuyu göçe sokmaz, biçimini değiştirmez.
     // `EncryptedBoxOpener.open` defterde olmayan düz kutuyu şifreli göce sokar
@@ -135,15 +151,77 @@ class FullExportService {
         : await Hive.openBox<dynamic>(_registryBoxName, crashRecovery: false);
     try {
       final state = reg.get(name.toLowerCase());
-      // Defterde şifreli kayıtlı: uygulamanın kendi açıcısı (göç yok).
-      if (state == true) return await EncryptedBoxOpener.open<dynamic>(name);
+      // Defterde şifreli kayıtlı: uygulamanın kendi açıcısı, uygulamanın tipiyle.
+      if (state == true) return await _openTyped(name);
       // Göç yarıda (copying/promoting): dokunma; hata olarak raporlanır.
       if (state != null) throw StateError('Box "$name" is mid-migration.');
     } finally {
       if (!regOpen) await reg.close();
     }
-    // Kayıtsız: uygulama onu düz açar; biz de düz ve kurtarmasız açarız.
-    return Hive.openBox<dynamic>(name, crashRecovery: false);
+    // Kayıtsız: uygulama onu düz açar; biz de düz, kurtarmasız, aynı tiple açarız.
+    return _openPlainTyped(name);
+  }
+
+  /// Kayıtsız (düz) kutuyu [boxValueType] tipiyle, göçsüz ve kurtarmasız açar.
+  static Future<Box<dynamic>> _openPlainTyped(String name) =>
+      switch (boxValueType(name)) {
+        'DailySummary' => HiveService.openDailySummariesPlainTyped(),
+        'String' => _plain<String>(name),
+        'dynamic' => _plain<dynamic>(name),
+        _ => _plain<Map>(name),
+      };
+
+  static Future<Box<E>> _plain<E>(String name) =>
+      Hive.openBox<E>(name, crashRecovery: false);
+
+  static Future<Box<E>> _encrypted<E>(String name) =>
+      EncryptedBoxOpener.open<E>(name);
+
+  /// Uygulamanın bir kutuyu açtığı değer tipi. Dışa aktarım açık bıraktığı
+  /// kutuyu aynı tiple açmalıdır: sonraki `Hive.box<Map>(ad)` ya da
+  /// `EncryptedBoxOpener.open<Map>(ad)` farklı tipte HiveError verir.
+  /// Varsayılan `Map`; istisnalar uygulamadaki açılışlarla eşleşir
+  /// (`HiveService._openAllBoxes`, `Hive.box(ad)`/`open(ad)` tipsiz çağrılar).
+  @visibleForTesting
+  static String boxValueType(String name) => switch (name) {
+    'daily_summaries' => 'DailySummary',
+    'lifeos_events' || 'lifeos_snapshots' => 'String',
+    'lifeos' ||
+    'health_baselines_rolling' ||
+    'finance_prefs' ||
+    'ai_feedback' ||
+    'brain_hidden_insights' ||
+    'l3_capture_events' ||
+    'user_profile' => 'dynamic',
+    _ => 'Map',
+  };
+
+  /// Kutuyu [boxValueType] tipiyle, yalnız şifreli açıcı yoluyla açar.
+  static Future<Box<dynamic>> _openTyped(String name) => switch (name) {
+    'daily_summaries' => HiveService.openDailySummariesTyped(),
+    'lifeos_events' || 'lifeos_snapshots' => _encrypted<String>(name),
+    'lifeos' ||
+    'health_baselines_rolling' ||
+    'finance_prefs' ||
+    'ai_feedback' ||
+    'brain_hidden_insights' ||
+    'l3_capture_events' ||
+    'user_profile' => _encrypted<dynamic>(name),
+    _ => _encrypted<Map>(name),
+  };
+
+  Future<T> _withBoxLock<T>(String name, Future<T> Function() body) async {
+    final previous = _boxLocks[name] ?? Future<void>.value();
+    final done = Completer<void>();
+    final tail = previous.then((_) => done.future);
+    _boxLocks[name] = tail;
+    await previous;
+    try {
+      return await body();
+    } finally {
+      done.complete();
+      if (identical(_boxLocks[name], tail)) _boxLocks.remove(name);
+    }
   }
 
   static const String _registryBoxName = 'box_cipher_registry';
@@ -261,7 +339,8 @@ class FullExportService {
     };
     scope.check();
     add('manifest.json', const JsonEncoder.withIndent('  ').convert(manifest));
-    add('README.txt', errors.isEmpty ? readme : '$incompleteNote$readme');
+    final body = readmeText ?? readme;
+    add('README.txt', errors.isEmpty ? body : '$incompleteNote$body');
 
     return Uint8List.fromList(ZipEncoder().encode(archive));
   }
@@ -363,11 +442,25 @@ class FullExportService {
       int excluded,
     })
   >
-  _dumpBox(String name, ExportFinanceOwnerScope? scope) async {
-    // Yalnız KENDİ açtığımız kutuyu kapatırız: kapalı kalmalı ki repolar
-    // aynı kutuyu `open<Map>` ile açabilsin (Box<dynamic> ≠ Box<Map> çakışması).
-    final wasOpen = Hive.isBoxOpen(name);
-    final box = await _boxOpener(name);
+  _dumpBox(String name, ExportFinanceOwnerScope? scope) =>
+      _withBoxLock(name, () => _dumpBoxLocked(name, scope));
+
+  Future<
+    ({
+      String json,
+      int rows,
+      bool present,
+      int unserializable,
+      int redacted,
+      int excluded,
+    })
+  >
+  _dumpBoxLocked(String name, ExportFinanceOwnerScope? scope) async {
+    // (a) Dışa aktarım HİÇBİR kutuyu kapatmaz: sahiplik güvenle bilinemez
+    // (`EncryptedBoxOpener.open` başkasının bekleyen açılışına katılabilir;
+    // kapatma aralığında başka akış aynı örneği alabilir). Açtığı kutu açık
+    // kalır; zaten açıksa açık olan okunur.
+    final box = await (_injectedOpener ?? _defaultBoxOpener)(name);
     if (box == null) {
       return (
         json: '[]',
@@ -378,35 +471,31 @@ class FullExportService {
         excluded: 0,
       );
     }
-    try {
-      final codec = ExportValueCodec();
-      final items = <Object?>[];
-      var excluded = 0;
-      for (final key in box.keys) {
-        if (scope != null && !_ownedBy(scope, name, key, box.get(key))) {
-          excluded++;
-          continue;
-        }
-        if (codec.isSensitiveKey(key)) {
-          codec.redacted++;
-          continue;
-        }
-        items.add({
-          'key': codec.encode(key),
-          'value': codec.encode(box.get(key)),
-        });
+    final codec = ExportValueCodec();
+    final items = <Object?>[];
+    var excluded = 0;
+    for (final key in box.keys) {
+      if (scope != null && !_ownedBy(scope, name, key, box.get(key))) {
+        excluded++;
+        continue;
       }
-      return (
-        json: jsonEncode(items),
-        rows: items.length,
-        present: true,
-        unserializable: codec.unserializable,
-        redacted: codec.redacted,
-        excluded: excluded,
-      );
-    } finally {
-      if (!wasOpen) await box.close();
+      if (codec.isSensitiveKey(key)) {
+        codec.redacted++;
+        continue;
+      }
+      items.add({
+        'key': codec.encode(key),
+        'value': codec.encode(box.get(key)),
+      });
     }
+    return (
+      json: jsonEncode(items),
+      rows: items.length,
+      present: true,
+      unserializable: codec.unserializable,
+      redacted: codec.redacted,
+      excluded: excluded,
+    );
   }
 
   static const String incompleteNote = '''
