@@ -1,5 +1,6 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
+
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -320,9 +321,7 @@ class AppLocalizationsId extends AppLocalizations {
   String get brainCrossPatternsHero => 'Pola lintas data.';
 
   @override
-  String brainInsightsLoadError(Object error) {
-    return 'Tidak dapat memuat wawasan: $error';
-  }
+  String get appFailureDetailsLabel => 'Detail';
 
   @override
   String get brainAskSectionLabel => 'TANYA OTAK';
@@ -905,11 +904,6 @@ class AppLocalizationsId extends AppLocalizations {
   @override
   String get aiReportSaved =>
       'Terima kasih — laporan Anda disimpan di perangkat ini.';
-
-  @override
-  String brainSettingsCellCountReadError(Object error) {
-    return 'Tidak dapat membaca jumlah sel: $error';
-  }
 
   @override
   String get brainSettingsResetSection => '🗑 RESET OTAK';
@@ -5447,11 +5441,6 @@ class AppLocalizationsId extends AppLocalizations {
   String get doctorReportGenerate => 'Buat & bagikan';
 
   @override
-  String doctorReportFailed(Object error) {
-    return 'Tidak dapat membuat laporan: $error';
-  }
-
-  @override
   String get settingsRowBackupTitle => 'Cadangan';
 
   @override
@@ -7247,11 +7236,6 @@ class AppLocalizationsId extends AppLocalizations {
   String get templatesStartStepByStep => 'Mulai langkah demi langkah';
 
   @override
-  String templatesSaveFailed(Object error) {
-    return 'Tidak dapat menyimpan rutinitas: $error';
-  }
-
-  @override
   String templatesAddedToList(Object title) {
     return '✓ \"$title\" ditambahkan ke daftar rutinitas Anda';
   }
@@ -7280,11 +7264,6 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get templatesNextStep => 'Langkah berikutnya';
-
-  @override
-  String templatesAddFailed(Object error) {
-    return 'Tidak dapat menambahkan: $error';
-  }
 
   @override
   String get templatesUniversalTitle => 'Pustaka';
@@ -10773,11 +10752,6 @@ class AppLocalizationsId extends AppLocalizations {
       'AI belum diaktifkan. Teks Anda dipertahankan; entri manual tetap tersedia.';
 
   @override
-  String aiJournalStatusError(String error) {
-    return 'Kesalahan: $error';
-  }
-
-  @override
   String routinesBuilderSaveFailedSnack(String error) {
     return 'Tidak dapat menyimpan: $error';
   }
@@ -10912,11 +10886,6 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get sysRecoveryConfirm => 'Konfirmasi';
-
-  @override
-  String sysRecoveryResetFailed(String error) {
-    return 'Gagal mereset: $error';
-  }
 
   @override
   String get safeRecoveryCriticalError => 'KESALAHAN KRITIS';
@@ -11397,8 +11366,7 @@ class AppLocalizationsId extends AppLocalizations {
       locale: localeName,
       other:
           'Anda memiliki $count skrining pencegahan yang mungkin sudah perlu dijadwalkan.',
-      one:
-          'Anda memiliki 1 skrining pencegahan yang mungkin sudah perlu dijadwalkan.',
+      one: 'Anda memiliki 1 skrining pencegahan yang mungkin sudah perlu dijadwalkan.',
     );
     return '$_temp0';
   }
@@ -12588,11 +12556,6 @@ class AppLocalizationsId extends AppLocalizations {
   @override
   String get importWarnMultiMood =>
       'Beberapa hari memiliki lebih dari satu entri suasana hati — hanya yang terakhir dalam file yang dipertahankan.';
-
-  @override
-  String importErrorRead(String error) {
-    return 'Tidak dapat membaca file: $error';
-  }
 
   @override
   String get coursesTitle => 'Mata Pelajaran';

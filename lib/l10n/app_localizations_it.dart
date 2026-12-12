@@ -1,5 +1,6 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
+
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -323,9 +324,7 @@ class AppLocalizationsIt extends AppLocalizations {
   String get brainCrossPatternsHero => 'Schemi incrociati.';
 
   @override
-  String brainInsightsLoadError(Object error) {
-    return 'Impossibile caricare le analisi: $error';
-  }
+  String get appFailureDetailsLabel => 'Dettagli';
 
   @override
   String get brainAskSectionLabel => 'CHIEDI A BRAIN';
@@ -910,11 +909,6 @@ class AppLocalizationsIt extends AppLocalizations {
   @override
   String get aiReportSaved =>
       'Grazie: la segnalazione è salvata su questo dispositivo.';
-
-  @override
-  String brainSettingsCellCountReadError(Object error) {
-    return 'Impossibile leggere il numero di celle: $error';
-  }
 
   @override
   String get brainSettingsResetSection => '🗑 REIMPOSTA BRAIN';
@@ -5488,11 +5482,6 @@ class AppLocalizationsIt extends AppLocalizations {
   String get doctorReportGenerate => 'Genera e condividi';
 
   @override
-  String doctorReportFailed(Object error) {
-    return 'Impossibile generare il resoconto: $error';
-  }
-
-  @override
   String get settingsRowBackupTitle => 'Backup';
 
   @override
@@ -7296,11 +7285,6 @@ class AppLocalizationsIt extends AppLocalizations {
   String get templatesStartStepByStep => 'Inizia passo dopo passo';
 
   @override
-  String templatesSaveFailed(Object error) {
-    return 'Impossibile salvare la routine: $error';
-  }
-
-  @override
   String templatesAddedToList(Object title) {
     return '✓ «$title» aggiunto alla lista delle routine';
   }
@@ -7329,11 +7313,6 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get templatesNextStep => 'Prossimo passaggio';
-
-  @override
-  String templatesAddFailed(Object error) {
-    return 'Impossibile aggiungere: $error';
-  }
 
   @override
   String get templatesUniversalTitle => 'Libreria';
@@ -10843,11 +10822,6 @@ class AppLocalizationsIt extends AppLocalizations {
       'L\'IA non è attiva. Il testo viene conservato; l\'inserimento manuale resta disponibile.';
 
   @override
-  String aiJournalStatusError(String error) {
-    return 'Errore: $error';
-  }
-
-  @override
   String routinesBuilderSaveFailedSnack(String error) {
     return 'Impossibile salvare: $error';
   }
@@ -10986,11 +10960,6 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get sysRecoveryConfirm => 'Conferma';
-
-  @override
-  String sysRecoveryResetFailed(String error) {
-    return 'Reimpostazione non riuscita: $error';
-  }
 
   @override
   String get safeRecoveryCriticalError => 'ERRORE CRITICO';
@@ -12676,11 +12645,6 @@ class AppLocalizationsIt extends AppLocalizations {
   @override
   String get importWarnMultiMood =>
       'Alcuni giorni contenevano più registrazioni dell\'umore: è stata conservata solo l\'ultima nel file.';
-
-  @override
-  String importErrorRead(String error) {
-    return 'Impossibile leggere il file: $error';
-  }
 
   @override
   String get coursesTitle => 'Corsi';

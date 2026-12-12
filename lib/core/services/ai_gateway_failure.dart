@@ -34,7 +34,12 @@ extension AiGatewayExceptionFailure on AiGatewayException {
       'entitlement_required' ||
       'consent_off' ||
       'consent_changed' ||
-      'owner_changed' => null,
+      'owner_changed' ||
+      // AI switched off on this device, or a non-transport 5xx: the text is
+      // kept; the old "AI unavailable, your text was kept" copy is the right
+      // one (not "unexpected problem, restart the app").
+      'disabled' => null,
+      'unavailable' when !_isTransport(c) => null,
       'signed_out' => SessionFailure(cause: this, stackTrace: st),
       'input_limit' => ValidationFailure(cause: this, stackTrace: st),
       'unavailable' when _isTransport(c) => NetworkUnavailableFailure(

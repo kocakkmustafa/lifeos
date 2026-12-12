@@ -1,5 +1,6 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
+
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -315,9 +316,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get brainCrossPatternsHero => 'أنماط مترابطة.';
 
   @override
-  String brainInsightsLoadError(Object error) {
-    return 'تعذّر تحميل الرؤى: $error';
-  }
+  String get appFailureDetailsLabel => 'التفاصيل';
 
   @override
   String get brainAskSectionLabel => 'اسأل العقل';
@@ -894,11 +893,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get aiReportSaved => 'شكرًا — حُفظ بلاغك على هذا الجهاز.';
-
-  @override
-  String brainSettingsCellCountReadError(Object error) {
-    return 'تعذّرت قراءة عدد الخلايا: $error';
-  }
 
   @override
   String get brainSettingsResetSection => '🗑 إعادة ضبط العقل';
@@ -5409,11 +5403,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get doctorReportGenerate => 'إنشاء ومشاركة';
 
   @override
-  String doctorReportFailed(Object error) {
-    return 'تعذّر إنشاء التقرير: $error';
-  }
-
-  @override
   String get settingsRowBackupTitle => 'نسخة احتياطية';
 
   @override
@@ -7203,11 +7192,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get templatesStartStepByStep => 'البدء خطوة بخطوة';
 
   @override
-  String templatesSaveFailed(Object error) {
-    return 'تعذّر حفظ الروتين: $error';
-  }
-
-  @override
   String templatesAddedToList(Object title) {
     return '✓ أُضيف «$title» إلى قائمة روتيناتك';
   }
@@ -7236,11 +7220,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get templatesNextStep => 'الخطوة التالية';
-
-  @override
-  String templatesAddFailed(Object error) {
-    return 'تعذّرت الإضافة: $error';
-  }
 
   @override
   String get templatesUniversalTitle => 'المكتبة';
@@ -10711,11 +10690,6 @@ class AppLocalizationsAr extends AppLocalizations {
       'الذكاء الاصطناعي غير مفعّل. يُحتفَظ بنصك؛ ويظل الإدخال اليدوي متاحًا.';
 
   @override
-  String aiJournalStatusError(String error) {
-    return 'خطأ: $error';
-  }
-
-  @override
   String routinesBuilderSaveFailedSnack(String error) {
     return 'تعذّر الحفظ: $error';
   }
@@ -10849,11 +10823,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get sysRecoveryConfirm => 'تأكيد';
-
-  @override
-  String sysRecoveryResetFailed(String error) {
-    return 'فشلت إعادة الضبط: $error';
-  }
 
   @override
   String get safeRecoveryCriticalError => 'خطأ حرج';
@@ -12532,11 +12501,6 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get importWarnMultiMood =>
       'احتوت بعض الأيام على أكثر من سجل مزاج؛ فاحتُفظ بآخر سجل منها في الملف فقط.';
-
-  @override
-  String importErrorRead(String error) {
-    return 'تعذّرت قراءة الملف: $error';
-  }
 
   @override
   String get coursesTitle => 'الدورات';

@@ -97,7 +97,7 @@ void main() {
     final reference = keysOf(
       files.firstWhere((f) => f.path.endsWith('app_en.arb')),
     );
-    expect(reference.length, 24);
+    expect(reference.length, 25); // 24 + appFailureDetailsLabel (LIFE-177c)
     for (final f in files) {
       expect(keysOf(f), reference, reason: f.path);
       final map = jsonDecode(f.readAsStringSync()) as Map<String, dynamic>;
