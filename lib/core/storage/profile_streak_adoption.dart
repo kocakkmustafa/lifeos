@@ -2,6 +2,8 @@ import 'package:flutter/foundation.dart';
 import 'package:hive_ce/hive.dart';
 
 import 'package:lifeos/core/services/scope_service.dart';
+import 'package:lifeos/core/storage/guest_data_claim.dart';
+import 'package:lifeos/core/storage/health_entry_store.dart';
 import 'package:lifeos/core/storage/scope_key_move.dart';
 
 /// LIFE-245 (1.6.x): güncelleme öncesi KAPSAMSIZ profil + seri kayıtlarını,
@@ -15,11 +17,9 @@ import 'package:lifeos/core/storage/scope_key_move.dart';
 ///    ([ScopeKeyMove]). Profilde: hesabın dilimine yaz, yalnız eşitse üst
 ///    düzeyi kaldır; hesabın kendi profili farklıysa o kazanır ve eski kopya
 ///    SİLİNMEDEN kalır. İşaret ancak seri taşıması hatasız bitince yazılır.
-///  * Etkin kapsam misafirse kayıtlar `guest` altına alınır ve sahiplenme
-///    GEÇİCİDİR: yalnız aynı oturumda, oturum geri yüklemesiyle
-///    (`ScopeService.isRestoredSession`) gelen gerçek hesap `guest`
-///    kayıtlarını devralır; sonraki açılışta ya da elle giriş yapan başkası
-///    devralamaz.
+///  * Etkin kapsam misafirse kayıtlar `guest` altına alınır; misafir kayıtları
+///    o cihazda İLK giriş yapan hesaba bir kez geçer (LIFE-247,
+///    [GuestDataClaim]).
 /// Her auth değişiminde çağrılması güvenlidir (idempotent).
 class ProfileStreakAdoption {
   ProfileStreakAdoption._();
@@ -31,10 +31,11 @@ class ProfileStreakAdoption {
   /// diliminde hesabın).
   static const String profileKey = 'userProfile';
 
-  static bool _guestAdoptedThisSession = false;
+  /// Silmede korunan, kuruluma ait işaretler (`_appMetaKeysSurvivingWipe`).
+  static const Set<String> metaFlagKeys = {flagKey, adoptedByKey};
 
   @visibleForTesting
-  static void debugReset() => _guestAdoptedThisSession = false;
+  static void debugReset() => resetQueue();
 
   static Future<void> _tail = Future<void>.value();
 
@@ -42,15 +43,20 @@ class ProfileStreakAdoption {
   /// sonsuza dek bekletmesin.
   static void resetQueue() => _tail = Future<void>.value();
 
+  /// [scope] verilmezse ÇAĞRI ANINDAKİ kapsam yakalanır: sırayı beklerken
+  /// hesap değişse de bu çağrının hedefi değişmez (LIFE-247).
   static Future<void> run({
+    String? scope,
     required bool ready,
     required Map<String, dynamic>? Function() readMeta,
     required Future<void> Function(Map<String, dynamic>) writeMeta,
     required List<Box<Map>> Function() streakBoxes,
     required void Function() notify,
   }) {
+    final target = scope ?? ScopeService.currentScope();
     final next = _tail.then(
       (_) => _run(
+        scope: target,
         ready: ready,
         readMeta: readMeta,
         writeMeta: writeMeta,
@@ -64,7 +70,6 @@ class ProfileStreakAdoption {
 
   /// [meta]'daki profili [from] kaynağından [scope] dilimine taşır; yeni
   /// haritayı döner (değişiklik yoksa aynı harita).
-  @visibleForTesting
   static Map<String, dynamic> moveProfile(
     Map<String, dynamic> meta, {
     required String scope,
@@ -98,6 +103,7 @@ class ProfileStreakAdoption {
   }
 
   static Future<void> _run({
+    required String scope,
     required bool ready,
     required Map<String, dynamic>? Function() readMeta,
     required Future<void> Function(Map<String, dynamic>) writeMeta,
@@ -106,29 +112,58 @@ class ProfileStreakAdoption {
   }) async {
     if (!ready) return;
     try {
+      // İşaretler zincirin İÇİNDE okunur; hedef kapsam çağrı anında yakalandı.
       final meta = readMeta() ?? <String, dynamic>{};
-      final scope = ScopeService.currentScope();
-      final canClaim =
-          meta[adoptedByKey] == ScopeService.guestScope &&
-          _guestAdoptedThisSession &&
-          ScopeService.isRestoredSession &&
-          scope != ScopeService.guestScope;
-      if (meta[flagKey] == true && !canClaim) return;
+      final legacyDone = meta[flagKey] == true;
+      const units = [GuestDataClaim.profileUnit, GuestDataClaim.streakUnit];
+      if (legacyDone && !GuestDataClaim.mayClaim(meta, scope, units)) return;
 
-      final from = canClaim ? ScopeService.guestScope : null;
-      for (final box in streakBoxes()) {
-        await ScopeKeyMove.moveAllInto(box, scope: scope, fromScope: from);
+      final streak = streakBoxes();
+      if (!legacyDone) {
+        for (final box in streak) {
+          await ScopeKeyMove.moveAllInto(box, scope: scope);
+        }
+        // Meta okuma ile yazma arasında await yok: eşzamanlı yazımı ezmez.
+        final moved = moveProfile(
+          readMeta() ?? <String, dynamic>{},
+          scope: scope,
+        );
+        await writeMeta({...moved, flagKey: true, adoptedByKey: scope});
       }
-      // Meta okuma ile yazma arasında await yok: eşzamanlı yazımı ezmez.
-      final moved = moveProfile(
-        readMeta() ?? <String, dynamic>{},
+      // Hesap düzeyi karar (LIFE-247): profil, seri ve sağlık biriminin
+      // HERHANGİ birinde hesabın kendi kaydı varsa hiçbir şey taşınmaz.
+      // Sağlık kutusu kapalıysa burada fırlar: karar eksik bilgiyle
+      // verilmez, ertelenir (catch).
+      final List<Box<dynamic>> decideWith;
+      try {
+        decideWith = <Box<dynamic>>[
+          ...streak,
+          Hive.box<Map>(HealthEntryStore.boxName),
+        ];
+      } catch (_) {
+        // Karar ertelenir ama sahiplik yazılır: sonra giren başka hesap
+        // cihazın ilk hesabı sayılmasın.
+        await GuestDataClaim.claimProfile(
+          scope: scope,
+          readMeta: readMeta,
+          writeMeta: writeMeta,
+        );
+        rethrow;
+      }
+      await GuestDataClaim.claimProfile(
         scope: scope,
-        fromScope: from,
+        readMeta: readMeta,
+        writeMeta: writeMeta,
+        decideWith: decideWith,
       );
-      await writeMeta({...moved, flagKey: true, adoptedByKey: scope});
-      if (!canClaim && scope == ScopeService.guestScope) {
-        _guestAdoptedThisSession = true;
-      }
+      await GuestDataClaim.claim(
+        scope: scope,
+        unit: GuestDataClaim.streakUnit,
+        boxes: streak,
+        readMeta: readMeta,
+        writeMeta: writeMeta,
+        decideWith: decideWith,
+      );
       notify();
     } catch (e) {
       debugPrint('ProfileStreakAdoption: deferred: $e');

@@ -16,6 +16,7 @@ import 'package:lifeos/core/services/scope_service.dart';
 import 'package:lifeos/features/today/domain/models/daily_models.dart';
 import 'package:lifeos/core/storage/backup_models.dart';
 import 'package:lifeos/core/storage/backup_lifecycle.dart';
+import 'package:lifeos/core/storage/guest_data_claim.dart';
 import 'package:lifeos/core/storage/health_entry_store.dart';
 import 'package:lifeos/core/storage/profile_streak_adoption.dart';
 import 'package:lifeos/core/storage/scope_key_move.dart';
@@ -2407,8 +2408,11 @@ class HiveService {
 
   /// Kapsamsız profil/seri/sağlık günlüğü → etkin hesap; kurallar
   /// [ProfileStreakAdoption] ve [HealthEntryStore]'da.
+  /// LIFE-247: kapsam ÇAĞRI ANINDA bir kez yakalanır (await sonrası okunmaz).
   static Future<void> adoptLegacyProfileAndStreakForCurrentScope() async {
+    final scope = _scope();
     await ProfileStreakAdoption.run(
+      scope: scope,
       ready: _initialized,
       readMeta: readAppMeta,
       writeMeta: writeAppMeta,
@@ -2419,6 +2423,7 @@ class HiveService {
       notify: _notifyDataChanged,
     );
     await HealthEntryStore.adopt(
+      scope: scope,
       ready: _initialized,
       readMeta: readAppMeta,
       writeMeta: writeAppMeta,
@@ -2624,12 +2629,9 @@ class HiveService {
     // account signs in next adopts them.
     'entitlementScopeAdopted',
     'entitlementAdoptedBy',
-    // LIFE-245: profil/seri sahiplenme işareti, aynı gerekçeyle kuruluma ait.
-    'profileStreakScopeAdopted',
-    'profileStreakAdoptedBy',
-    // LIFE-246: sağlık günlüğü işareti (HealthEntryStore.metaFlagKeys).
-    'healthEntriesScopeAdopted',
-    'healthEntriesAdoptedBy',
+    // LIFE-245/246/247: profil/seri/sağlık sahiplenme işaretleri ve misafir
+    // verisi kararı, aynı gerekçeyle kuruluma ait.
+    ...GuestDataClaim.installMetaKeys,
   };
 
   /// Clears this scope's app_meta slice AND every unscoped key that is not in

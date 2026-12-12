@@ -151,6 +151,9 @@ class HiveBoxTransferValidator implements TransferHiveValidator {
     'profileStreakAdoptedBy',
     'healthEntriesScopeAdopted',
     'healthEntriesAdoptedBy',
+    // LIFE-247: misafir verisinin cihazın İLK hesabına bir kez geçtiğinin
+    // kaydı; kurulumu anlatır, kişiyi değil (`_appMetaKeysSurvivingWipe`).
+    'guestDataClaim',
     'medicalDisclaimerAccepted',
     'uiLocaleTag',
     'appearanceTheme',
