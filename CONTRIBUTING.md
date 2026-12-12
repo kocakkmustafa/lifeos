@@ -39,7 +39,7 @@ flutter run --dart-define=GEMINI_API_KEY=$GEMINI_API_KEY \
 ## Geliştirme akışı
 
 1. Bir issue seç (veya yeni issue aç).
-2. `develop` branch'inden yeni branch oluştur:
+2. `main` branch'inden yeni branch oluştur:
    - `feat/<short-desc>` — yeni özellik
    - `fix/<short-desc>` — bug fix
    - `chore/<short-desc>` — build/CI/deps
@@ -152,9 +152,9 @@ flutter test integration_test/ --dart-define=E2E=true # E2E
 Örnekler:
 
 ```
-feat(paywall): add Plus and Pro subscription tiers
+feat(paywall): add Premium subscription products
 
-- 3 tier hierarchy (Free, Plus, Pro)
+- Free + Premium (monthly / yearly)
 - StoreKit 2 + Play Billing wrapper
 - Restore Purchases support
 

@@ -17,6 +17,7 @@ import 'package:lifeos/core/services/scope_service.dart';
 import 'package:lifeos/features/today/domain/models/daily_models.dart';
 import 'package:lifeos/core/storage/backup_models.dart';
 import 'package:lifeos/core/storage/backup_lifecycle.dart';
+import 'package:lifeos/core/storage/user_profile_store.dart';
 
 final class HiveWipeIncomplete implements Exception {
   const HiveWipeIncomplete(this.failedSteps);
@@ -289,6 +290,12 @@ class HiveService {
     }
     await _migrateUnscopedToGuest();
     _initialized = true;
+    try {
+      // Şifre anahtarı yokken göç yok (düz kutu açılmaz, eski kopya kalır).
+      if (_cipher != null) await _migrateUserProfile();
+    } catch (e) {
+      debugPrint('HiveService: profile migration deferred: $e');
+    }
     // LO-T3-D07: a restore interrupted by a crash/kill is rolled back to its
     // exact pre-restore content before anything reads these boxes.
     try {
@@ -387,6 +394,7 @@ class HiveService {
     }
     await _migrateUnscopedToGuest();
     _initialized = true;
+    if (_cipher != null) await _migrateUserProfile();
   }
 
   /// Directory passed to `Hive.init`. Recorded so a full wipe can enumerate
@@ -1497,15 +1505,27 @@ class HiveService {
   /// Drift'teki `userProfiles` tablosu KULLANILMADI: onu besleyen tek yol
   /// ulaşılamaz eski modül-onboarding'i ve okuyucusu yok (L-022) — canlı
   /// ayarlar zaten app_meta'da yaşıyor (reduceMotion, hydrationGoalMl…).
-  static Map<String, dynamic>? readUserProfile() {
+  static Map<String, dynamic>? readUserProfile() =>
+      UserProfileStore.read(legacy: _legacyUserProfile);
+
+  static Map<String, dynamic>? _legacyUserProfile() {
     final raw = readAppMeta()?['userProfile'];
-    return raw == null ? null : Map<String, dynamic>.from(raw as Map);
+    return raw is Map ? Map<String, dynamic>.from(raw) : null;
   }
 
-  static Future<void> writeUserProfile(Map<String, dynamic> profile) async {
-    final meta = readAppMeta() ?? {};
-    await writeAppMeta({...meta, 'userProfile': profile});
-  }
+  static Future<void> writeUserProfile(Map<String, dynamic> profile) =>
+      UserProfileStore.write(profile);
+
+  /// YENİ-10a: eski `app_meta.userProfile` → şifreli `user_profile` kutusu.
+  static Future<void> _migrateUserProfile() => UserProfileStore.migrateFrom(
+    readLegacy: _legacyUserProfile,
+    deleteLegacy: () async {
+      final cur = readAppMeta() ?? {};
+      final rest = Map<String, dynamic>.of(cur)..remove('userProfile');
+      await writeAppMeta(rest);
+      await _metaBox.compact(); // düz baytlar dosyadan da gitsin
+    },
+  );
 
   /// Günlük su hedefi (ml). Varsayılan **2500** — onboarding ekran 5'teki
   /// "hedef 2.5 L" ifadesiyle aynı sayı (DEFTER L-019: uygulama 3000 ml
@@ -2238,10 +2258,20 @@ class HiveService {
       }, lease);
       await _restoreStep('cleared');
 
+      // YENI-30: ids the backup marks permanently erased (bool true only)
+      // are not written back. The marker itself stays an ordinary tombstone;
+      // a backup never grants permanent-erasure authority.
+      final backupErased = <String>{
+        for (final t in tombstones)
+          if (t is Map && t['permanent'] == true && t['id'] is String)
+            t['id'] as String,
+      };
+
       for (final item in categories) {
         lease.checkCurrent();
         if (item is Map && item['id'] is String) {
-          if (isPermanentlyErased(item['id'] as String)) {
+          if (isPermanentlyErased(item['id'] as String) ||
+              backupErased.contains(item['id'])) {
             skipped++;
             continue;
           }
@@ -2261,10 +2291,12 @@ class HiveService {
         if (item is Map && item['id'] is String) {
           final trackerId = item['trackerId'] ?? item['categoryId'];
           if (trackerId is String) {
-            if (isPermanentlyErased(
-              item['id'] as String,
-              trackerId: trackerId,
-            )) {
+            if (backupErased.contains(item['id']) ||
+                backupErased.contains(trackerId) ||
+                isPermanentlyErased(
+                  item['id'] as String,
+                  trackerId: trackerId,
+                )) {
               skipped++;
               continue;
             }
@@ -2287,10 +2319,12 @@ class HiveService {
         if (item is Map && item['id'] is String) {
           final trackerId = item['trackerId'] ?? item['categoryId'];
           if (trackerId is String) {
-            if (isPermanentlyErased(
-              item['id'] as String,
-              trackerId: trackerId,
-            )) {
+            if (backupErased.contains(item['id']) ||
+                backupErased.contains(trackerId) ||
+                isPermanentlyErased(
+                  item['id'] as String,
+                  trackerId: trackerId,
+                )) {
               skipped++;
               continue;
             }

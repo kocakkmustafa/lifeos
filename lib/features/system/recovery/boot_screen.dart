@@ -105,6 +105,24 @@ class _BootScreenState extends ConsumerState<BootScreen> {
       _error = null;
     });
 
+    // `appDatabaseProvider` önceki (başarısız) açılışı ÖNBELLEKTE tutar: eski
+    // örnek yeniden denemede aynı hatayı verir. Taze örnek için sağlayıcı
+    // yenilenir, eski örnek beklenerek kapatılır (LIFE-229A).
+    if (ref.read(appDatabaseProvider.exists)) {
+      final stale = ref.read(appDatabaseProvider);
+      ref.invalidate(appDatabaseProvider);
+      try {
+        await stale.close();
+      } catch (e) {
+        if (!mounted) return;
+        setState(() {
+          _status = DbBootStatus.failedUnknown;
+          _error = e;
+        });
+        return;
+      }
+    }
+
     final db = ref.read(appDatabaseProvider);
     final status = await DbOpenGuard.open(db);
 
@@ -119,6 +137,35 @@ class _BootScreenState extends ConsumerState<BootScreen> {
           _error = DatabaseBootManager.lastError;
         }
       });
+    }
+  }
+
+  bool _retryBusy = false;
+
+  /// Kurtarma ekranındaki «Tekrar dene» ve «Yerel veriyi sıfırla»dan sonraki
+  /// yeniden deneme (LIFE-229 A). Her durumda TAM açılışı (`BootPreparation.run`
+  /// → veri tabanı açılışı) koşar. Eskiden veri tabanı hatalarında yalnız
+  /// `_tryBootstrap` koşuyordu: sıfırlamadan sonra Hive yeniden başlamaz,
+  /// taşıma kapısı değerlendirilmez, kullanıcı «Yedeğim var»a kapat-aç yapmadan
+  /// ulaşamazdı. Tam açılış her adımda tekrarlanabilir (`HiveService.init`
+  /// zaten açıksa döner; göç, çökme raporu kapısı ve ayar adımları idempotent).
+  /// Çift dokunuş iki açılış koşturmaz.
+  Future<void> _retryFullBoot() async {
+    if (_retryBusy) return;
+    _retryBusy = true;
+    try {
+      if (!mounted) return;
+      // Kurtarma ekranı yerine yükleme ekranı: hazırlık sürerken ikinci bir
+      // dokunuş mümkün olmaz; hata olursa `_initializeApp` hata durumunu yazar.
+      setState(() {
+        _status = DbBootStatus.loading;
+        _error = null;
+      });
+      // Taze `appDatabaseProvider` örneği `_tryBootstrap` içinde kurulur (#400
+      // ile aynı yerleşim; `_initializeApp` sonunda oraya varır).
+      await _initializeApp();
+    } finally {
+      _retryBusy = false;
     }
   }
 
@@ -289,9 +336,9 @@ class _BootScreenState extends ConsumerState<BootScreen> {
     return RecoveryScreen(
       status: _status,
       error: _error,
-      onRetry: _status == DbBootStatus.failedStorageInit
-          ? _initializeApp
-          : _tryBootstrap,
+      // LIFE-229 A: her kolda tam açılış (sıfırlamadan sonra Hive + taşıma
+      // kapısı yeniden); yalnız veri tabanını yeniden açmak yetmezdi.
+      onRetry: _retryFullBoot,
     );
   }
 }
