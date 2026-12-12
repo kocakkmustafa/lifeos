@@ -10,7 +10,9 @@ import 'package:lifeos/core/export/export_value_codec.dart';
 import 'package:lifeos/core/database/finance_rollback_point.dart';
 import 'package:lifeos/core/export/export_finance_scope.dart';
 import 'package:lifeos/core/security/encrypted_box_opener.dart';
+import 'package:lifeos/core/services/scope_service.dart';
 import 'package:lifeos/core/storage/hive_service.dart';
+import 'package:lifeos/core/storage/resync_backup_store.dart';
 
 /// YENİ-59 dilim 1 · Okunabilir TAM dışa aktarım (çekirdek, ekran yok).
 ///
@@ -479,6 +481,13 @@ class FullExportService {
     var excluded = 0;
     for (final key in box.keys) {
       if (scope != null && !_ownedBy(scope, name, key, box.get(key))) {
+        excluded++;
+        continue;
+      }
+      // Yeniden eşitleme yedeği: anahtar = hesap kapsamı; yalnız geçerli
+      // hesabın kaydı dökülür (başka hesap/misafir yedeği sızmaz).
+      if (name == ResyncBackupStore.boxName &&
+          key != ScopeService.currentScope()) {
         excluded++;
         continue;
       }
