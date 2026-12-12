@@ -2,6 +2,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/legacy.dart';
 import 'package:uuid/uuid.dart';
 
+import 'package:lifeos/core/error/app_failure.dart';
+import 'package:lifeos/core/error/app_failure_from.dart';
+
 import 'package:lifeos/domain/compute/health/health_compute_service.dart';
 import 'package:lifeos/application/services/onboarding_service.dart';
 import 'package:lifeos/application/providers/onboarding_providers.dart';
@@ -56,7 +59,9 @@ class HealthOnboardingState {
   final int? targetCarbsG;
 
   final bool isSubmitting;
-  final String? error;
+
+  /// LIFE-177e: the raw cause stays in `cause` (diagnostics only).
+  final AppFailure? error;
 
   const HealthOnboardingState({
     this.age,
@@ -111,7 +116,7 @@ class HealthOnboardingState {
     int? targetFatsG,
     int? targetCarbsG,
     bool? isSubmitting,
-    String? error,
+    AppFailure? error,
   }) {
     return HealthOnboardingState(
       age: age ?? this.age,
@@ -405,8 +410,8 @@ class HealthOnboardingNotifier extends StateNotifier<HealthOnboardingState> {
       );
 
       state = state.copyWith(isSubmitting: false);
-    } catch (e) {
-      state = state.copyWith(isSubmitting: false, error: e.toString());
+    } catch (e, st) {
+      state = state.copyWith(isSubmitting: false, error: appFailureFrom(e, st));
     }
   }
 }
