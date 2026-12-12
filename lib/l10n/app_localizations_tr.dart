@@ -1,5 +1,6 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
+
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -322,9 +323,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get brainCrossPatternsHero => 'Çapraz örüntüler.';
 
   @override
-  String brainInsightsLoadError(Object error) {
-    return 'İçgörüler yüklenemedi: $error';
-  }
+  String get appFailureDetailsLabel => 'Ayrıntı';
 
   @override
   String get brainAskSectionLabel => 'BEYNE SOR';
@@ -903,11 +902,6 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get aiReportSaved => 'Teşekkürler — raporun bu cihazda saklandı.';
-
-  @override
-  String brainSettingsCellCountReadError(Object error) {
-    return 'Hücre sayısı okunamadı: $error';
-  }
 
   @override
   String get brainSettingsResetSection => '🗑 BEYNİ SIFIRLA';
@@ -5414,11 +5408,6 @@ class AppLocalizationsTr extends AppLocalizations {
   String get doctorReportGenerate => 'Oluştur ve paylaş';
 
   @override
-  String doctorReportFailed(Object error) {
-    return 'Rapor oluşturulamadı: $error';
-  }
-
-  @override
   String get settingsRowBackupTitle => 'Yedek';
 
   @override
@@ -7191,11 +7180,6 @@ class AppLocalizationsTr extends AppLocalizations {
   String get templatesStartStepByStep => 'Adım adım başlat';
 
   @override
-  String templatesSaveFailed(Object error) {
-    return 'Rutin kaydedilemedi: $error';
-  }
-
-  @override
   String templatesAddedToList(Object title) {
     return '✓ \"$title\" rutin listenize eklendi';
   }
@@ -7224,11 +7208,6 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get templatesNextStep => 'Sonraki adım';
-
-  @override
-  String templatesAddFailed(Object error) {
-    return 'Eklenemedi: $error';
-  }
 
   @override
   String get templatesUniversalTitle => 'Kütüphane';
@@ -7753,6 +7732,10 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get authErrorUnavailable => 'İşlem tamamlanamadı. Yeniden dene.';
+
+  @override
+  String get authErrorNotInThisVersion =>
+      'Bu sürümde hesap girişi kullanılamıyor. Verilerin bu telefonda durur.';
 
   @override
   String get onb2HeroTitle => 'Hayatının tamamını gören bir AI.';
@@ -10696,11 +10679,6 @@ class AppLocalizationsTr extends AppLocalizations {
       'AI etkin değil. Metniniz korundu; manuel giriş yapabilirsiniz.';
 
   @override
-  String aiJournalStatusError(String error) {
-    return 'Hata: $error';
-  }
-
-  @override
   String routinesBuilderSaveFailedSnack(String error) {
     return 'Kaydedilemedi: $error';
   }
@@ -10788,6 +10766,20 @@ class AppLocalizationsTr extends AppLocalizations {
       'Uygulama şu anda verilerinizin güvenlik anahtarına erişemiyor. Güvenli depolama erişimi geri geldiğinde yeniden deneyin veya destek alın. Yerel verileri sıfırlamak anahtar erişimini geri getirmez.';
 
   @override
+  String sysRecoveryKeyMissingBody(String feature) {
+    return 'Verileriniz hâlâ bu telefonda, ancak güvenlik anahtarı telefon yedeklenirken ya da değiştirilirken birlikte aktarılmadı.\n\nEski telefonunuzda uygulamayı güncelleyin ve Ayarlar\'daki “$feature” ile taşıma dosyası oluşturun. Ya da bu telefonu şifreli bir bilgisayar yedeğinden yeniden kurun.\n\nEski telefonunuz artık elinizde değilse bu veriler açılamaz. Sıfırlayıp yeniden başlayabilirsiniz.';
+  }
+
+  @override
+  String sysRecoveryKeyMissingBodyAndroid(String feature) {
+    return 'Verileriniz hâlâ bu telefonda, ancak güvenlik anahtarı telefon yedeklenirken ya da değiştirilirken birlikte aktarılmadı.\n\nEski telefonunuzda uygulamayı güncelleyin ve Ayarlar\'daki “$feature” ile taşıma dosyası oluşturun.\n\nEski telefonunuz artık elinizde değilse bu veriler açılamaz. Sıfırlayıp yeniden başlayabilirsiniz.';
+  }
+
+  @override
+  String get sysRecoveryKeyMissingResetNote =>
+      'Sıfırlamak, bu telefondaki verileri kalıcı olarak siler ve geri alınamaz.';
+
+  @override
   String get sysRecoveryRetry => 'Tekrar dene';
 
   @override
@@ -10820,11 +10812,6 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get sysRecoveryConfirm => 'Onayla';
-
-  @override
-  String sysRecoveryResetFailed(String error) {
-    return 'Sıfırlama başarısız: $error';
-  }
 
   @override
   String get safeRecoveryCriticalError => 'KRİTİK HATA';
@@ -12471,11 +12458,6 @@ class AppLocalizationsTr extends AppLocalizations {
       'Bazı günlerde birden fazla ruh hâli kaydı vardı — yalnız dosyada en son görünen tutuldu.';
 
   @override
-  String importErrorRead(String error) {
-    return 'Dosya okunamadı: $error';
-  }
-
-  @override
   String get coursesTitle => 'Kurslar';
 
   @override
@@ -13159,6 +13141,159 @@ class AppLocalizationsTr extends AppLocalizations {
       'Bu sohbet yalnız bu cihazın belleğinde durur; kaydedilmez, senkronlanmaz.';
 
   @override
+  String get xferFeatureName => 'Telefon değiştiriyorum';
+
+  @override
+  String get xferNewPhoneEntry => 'Eski telefonumdan yedeğim var';
+
+  @override
+  String get xferSettingsSub =>
+      'Verilerinizi şifreli bir dosyayla yeni telefona taşıyın';
+
+  @override
+  String get xferExportIntro =>
+      'Verilerinizle şifreli bir dosya ve bir kod oluşturulur. Dosyayı yeni telefonunuza alın, orada kodu girin. Dosyayı siz paylaşmadıkça hiçbir şey bu telefondan çıkmaz.';
+
+  @override
+  String get xferExportCreate => 'Taşıma dosyası oluştur';
+
+  @override
+  String get xferExportWorking => 'Dosyanız hazırlanıyor…';
+
+  @override
+  String get xferExportCodeTitle => 'Taşıma kodunuz';
+
+  @override
+  String get xferExportCodeNote =>
+      'Bu kodu bir yere yazın ya da güvenli bir yerde saklayın. Dosya kodsuz açılamaz ve uygulama kodu saklamaz. Kodu dosyayla birlikte göndermeyin.';
+
+  @override
+  String get xferExportShare => 'Dosyayı paylaş';
+
+  @override
+  String xferExportErrKeys(String contact) {
+    return 'Bu telefondaki güvenlik anahtarı okunamadı, bu yüzden hiçbir şey paketlenmedi. Hiçbir şey değişmedi. Yeniden deneyin; sürerse $contact adresine yazın.';
+  }
+
+  @override
+  String xferExportErrDatabase(String contact) {
+    return 'Verileriniz paketlemek için açılamadı. Hiçbir şey değişmedi. Yeniden deneyin; sürerse $contact adresine yazın.';
+  }
+
+  @override
+  String get xferExportErrConsistency =>
+      'Verilerinizin tutarlı bir kopyası şu an alınamadı. Hiçbir şey değişmedi. Diğer uygulamaları kapatıp yeniden deneyin.';
+
+  @override
+  String get xferExportErrVerify =>
+      'Kopya doğrulanamadı, bu yüzden dosya oluşturulmadı. Hiçbir şey değişmedi. Yeniden deneyin.';
+
+  @override
+  String xferExportErrUnsupported(String contact) {
+    return 'Bu telefonda bu sürümün güvenle paketleyemediği bir veri dosyası var; bu yüzden taşıma dosyası oluşturulmadı: eksik veri içeren bir dosya, hiç dosya olmamasından daha kötüdür. Bu telefondaki verileriniz olduğu gibi duruyor. Taşımanız için $contact adresine yazın, size yardım edelim.';
+  }
+
+  @override
+  String xferExportErrOther(String contact) {
+    return 'Taşıma dosyası oluşturulamadı. Hiçbir şey değişmedi. Yeniden deneyin; sürerse $contact adresine yazın.';
+  }
+
+  @override
+  String get xferContactSupport => 'Destekle iletişime geç';
+
+  @override
+  String get xferRestoreIntro =>
+      'Eski telefonunuzda oluşturduğunuz taşıma dosyasını seçin ve kodunu girin. Bu yalnızca henüz LifeOS verisi olmayan bir telefonda çalışır.';
+
+  @override
+  String get xferRestorePickFile => 'Taşıma dosyasını seç';
+
+  @override
+  String xferRestoreFileChosen(String name) {
+    return 'Dosya: $name';
+  }
+
+  @override
+  String get xferRestoreCodeLabel => 'Taşıma kodu';
+
+  @override
+  String get xferRestoreStart => 'Verilerimi bu telefona taşı';
+
+  @override
+  String get xferRestoreWorking =>
+      'Dosya denetleniyor ve verileriniz taşınıyor…';
+
+  @override
+  String get xferRestoreErrCodeFormat =>
+      'Bu bir taşıma koduna benzemiyor. Kontrol edip yeniden deneyin.';
+
+  @override
+  String get xferRestoreErrWrong =>
+      'Kod yanlış ya da dosya bozuk. Bu telefonda hiçbir şey değişmedi. Kodu ve dosyayı kontrol edin.';
+
+  @override
+  String get xferRestoreErrNotPackage =>
+      'Bu bir LifeOS taşıma dosyası değil. Hiçbir şey değişmedi.';
+
+  @override
+  String get xferRestoreErrNewer =>
+      'Bu dosya LifeOS\'un daha yeni bir sürümüyle oluşturulmuş. Bu telefondaki uygulamayı güncelleyip yeniden deneyin. Hiçbir şey değişmedi.';
+
+  @override
+  String get xferRestoreErrDamaged =>
+      'Dosya eksik ya da bozuk. Eski telefondan yeniden kopyalayın. Hiçbir şey değişmedi.';
+
+  @override
+  String get xferRestoreErrHasData =>
+      'Bu telefonda zaten LifeOS verisi var, bu yüzden hiçbir şey değiştirilmedi. Taşıma yalnızca verisi olmayan bir telefona yapılır.';
+
+  @override
+  String get xferRestoreErrStorage =>
+      'Telefonun güvenli deposu şu an okunamadı. Hiçbir şey değişmedi. Biraz sonra yeniden deneyin.';
+
+  @override
+  String get xferRestoreErrPlacement =>
+      'Verilerinizin taşınması yarıda kesildi. Dosyalarınız güvende. LifeOS\'u tamamen kapatıp yeniden açın; kaldığı yerden sürecek.';
+
+  @override
+  String get xferRestoreErrPending =>
+      'Yarım kalmış bir taşıma var. Sürdürmek için LifeOS\'u tamamen kapatıp yeniden açın.';
+
+  @override
+  String xferRestoreErrOther(String contact) {
+    return 'Verileriniz taşınamadı. Hiçbir şey silinmedi. Yeniden deneyin; sürerse $contact adresine yazın.';
+  }
+
+  @override
+  String get xferRestoreDoneTitle => 'Verileriniz bu telefonda';
+
+  @override
+  String get xferRestoreDoneBody =>
+      'Devam etmek için LifeOS\'u tamamen kapatıp yeniden açın.';
+
+  @override
+  String get xferRestoreAsideNote =>
+      'Bu telefonda okunamayan dosyalar silinmedi, ayrı bir yere alındı.';
+
+  @override
+  String get xferResumeFailedTitle => 'Taşıma yarıda kaldı';
+
+  @override
+  String get xferResumeFailedBody =>
+      'LifeOS verilerinizin taşınmasını bitiremedi. Hiçbir şey silinmedi. Yeniden deneyebilir ya da bu taşımayı bırakıp uygulamayı normal açabilirsiniz.';
+
+  @override
+  String get xferResumeAbandon => 'Bu taşımayı bırak';
+
+  @override
+  String get xferLegacyTitle => 'Eski şifresiz yedekler';
+
+  @override
+  String xferLegacyBody(int count) {
+    return 'Önceki sürümlerden kalan yedek dosyaları: $count. Bu telefonda şifresiz duruyor ve kayıtlarınızı düz metin olarak içeriyor.';
+  }
+
+  @override
   String get todayPriorityTitle => 'Önce bunlar';
 
   @override
@@ -13245,6 +13380,32 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get todayPrioritySourceParsedAi => 'Yazından okundu';
+
+  @override
+  String xferLegacyHint(String feature) {
+    return 'Bir kopya saklamak ister misiniz? Önce “$feature” ile şifreli bir dosya oluşturun.';
+  }
+
+  @override
+  String get xferLegacyDelete => 'Sil';
+
+  @override
+  String get xferLegacyKeep => 'Şimdilik kalsın';
+
+  @override
+  String get xferLegacyConfirmTitle => 'Eski yedek dosyaları silinsin mi?';
+
+  @override
+  String get xferLegacyConfirmBody =>
+      'Bu telefondan silinecek ve geri getirilemez.';
+
+  @override
+  String get xferLegacyDeleted => 'Eski yedek dosyaları silindi.';
+
+  @override
+  String xferBackupNotice(String feature) {
+    return 'Artık yeni düz metin yedek oluşturulmuyor. Verilerinizi yedeklemek ya da taşımak için Ayarlar\'daki “$feature” bölümünü kullanın.';
+  }
 
   @override
   String get memoryAskEntry => 'Kayıtlarımdan sor';
@@ -14334,4 +14495,266 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String get chatEditFixLifestyleUnsupported =>
       'Yaşam tarzı kaydını sohbetten düzeltemiyorum. Sil ve doğru bilgiyle yeniden ekle. Hiçbir şeyi değiştirmedim.';
+
+  @override
+  String get backupFileUnusable =>
+      'Bu yedek dosyası kullanılamadı. Dosyayı kontrol edip yeniden deneyin.';
+
+  @override
+  String get fullExportRowTitle => 'Tüm verilerimi indir (okunabilir)';
+
+  @override
+  String get fullExportIntro =>
+      'Tüm verilerini düz, okunabilir dosyalar hâlinde tek bir ZIP olarak al. Verilerini okumak ve başka yere götürmek içindir; uygulamaya geri yüklenemez.';
+
+  @override
+  String get fullExportWarning =>
+      'Bu dosya şifresiz; içinde sağlık ve finans verin var. Nereye kaydettiğine ve kime gönderdiğine dikkat et.';
+
+  @override
+  String get fullExportButton => 'Dosyayı oluştur ve paylaş';
+
+  @override
+  String get fullExportWorking => 'Dosyan hazırlanıyor…';
+
+  @override
+  String get fullExportError =>
+      'Dosya oluşturulamadı. Hiçbir şey değişmedi. Yeniden dene.';
+
+  @override
+  String get fullExportReadme =>
+      'LifeOS - tüm verilerinin okunabilir dökümü\n==========================================\nBu ZIP, verilerinin ŞİFRESİZ düz bir kopyasıdır; okuyabilmen ve başka yere götürebilmen içindir. Sağlık ve finans bilgisi içerir: dikkatle sakla.\n- manifest.json her dosyayı, satır sayısını ve neyin neden dışarıda kaldığını listeler.\n- db/<tablo>.json: her veri tabanı tablosu için bir JSON dizisi.\n- boxes/<kutu>.json: her uygulama kutusu için anahtar ve değer çiftlerinden oluşan bir JSON dizisi.\n- Sırlar, anahtarlar, önbellekler ve sistem kayıtları DAHİL DEĞİLDİR (manifeste bak).\n- Bu dosya uygulamaya geri yüklenemez; bunun için şifreli taşıma dosyasını kullan.\n';
+
+  @override
+  String get consentTitle => 'İzinler';
+
+  @override
+  String get consentRequiredBadge => 'Bu istek için gerekli';
+
+  @override
+  String get consentAiTitle => 'Yapay zekâya gönderme';
+
+  @override
+  String get consentAiBody =>
+      'Yazdığın metin, sana yanıt vermek ya da kayıtlara dönüştürmek için LifeOS sunucusu üzerinden yapay zekâ sağlayıcısına gönderilir. Metin, yazdığın sağlık veya başka hassas bilgiler içerebilir ve Amerika Birleşik Devletleri\'nde işlenir. Gönderildikten sonra geri alınamaz.';
+
+  @override
+  String get consentAiGrant => 'Yapay zekâya göndermeye izin ver';
+
+  @override
+  String get consentAiWithdraw => 'Yapay zekâ iznini geri çek';
+
+  @override
+  String get consentAiReconsent => 'Yapay zekâ iznini yeniden onayla';
+
+  @override
+  String get consentHealthTitle => 'Sağlık verisi';
+
+  @override
+  String get consentHealthBody =>
+      'Sağlık platformundaki verilerin uygulamada işlenmesine izin verirsin.';
+
+  @override
+  String get consentHealthGrant => 'Sağlık verisine izin ver';
+
+  @override
+  String get consentHealthWithdraw => 'Sağlık iznini geri çek';
+
+  @override
+  String get consentHealthReconsent => 'Sağlık iznini yeniden onayla';
+
+  @override
+  String get consentCrashTitle => 'Çökme raporu';
+
+  @override
+  String get consentCrashBody =>
+      'Uygulama çöktüğünde içerik taşımayan teknik rapor gönderilir.';
+
+  @override
+  String get consentCrashGrant => 'Çökme raporuna izin ver';
+
+  @override
+  String get consentCrashWithdraw => 'Çökme raporu iznini geri çek';
+
+  @override
+  String get consentCrashReconsent => 'Çökme raporu iznini yeniden onayla';
+
+  @override
+  String get consentExternalTitle => 'Dış yapay zekâ erişimi';
+
+  @override
+  String get consentExternalBody =>
+      'Seçtiğin özetlere dış bir yapay zekâ aracının erişmesine izin verirsin.';
+
+  @override
+  String get consentExternalGrant => 'Dış erişime izin ver';
+
+  @override
+  String get consentExternalWithdraw => 'Dış erişim iznini geri çek';
+
+  @override
+  String get consentExternalReconsent => 'Dış erişim iznini yeniden onayla';
+
+  @override
+  String get consentNotNow => 'Şimdi değil';
+
+  @override
+  String get consentStatusNotAsked => 'Kapalı';
+
+  @override
+  String get consentStatusGranted => 'Açık';
+
+  @override
+  String get consentStatusWithdrawn => 'Geri çekildi';
+
+  @override
+  String get consentStatusNeedsReconsent =>
+      'Metin değişti, yeniden onay gerekiyor';
+
+  @override
+  String get consentStatusOtherAccount => 'Bu hesap için kapalı';
+
+  @override
+  String get consentScopeFinance => 'Finans metinleri';
+
+  @override
+  String get consentScopeRelationships => 'İlişki notları';
+
+  @override
+  String get consentAiTasksTitle => 'Yapay zekâ özellikleri';
+
+  @override
+  String get consentTaskAsk => 'Sohbet';
+
+  @override
+  String get consentTaskJournalExtract => 'Günlükten kayıt çıkarma';
+
+  @override
+  String get consentTaskMetricsExtract => 'Ölçülerden kayıt çıkarma';
+
+  @override
+  String get consentTaskOpen => 'Açık';
+
+  @override
+  String get consentTaskClosed => 'Kapalı';
+
+  @override
+  String get consentExtractionNeedsBoth =>
+      'Bu özellik sağlık ve finans izinlerinin ikisini birlikte ister; biri eksikse kapalı kalır.';
+
+  @override
+  String get consentGrantFinance => 'Finans metinlerine izin ver';
+
+  @override
+  String get consentGrantRelationships => 'İlişki notlarına izin ver';
+
+  @override
+  String get consentOutcomeSignedOut => 'Bu izin için önce giriş yapmalısın.';
+
+  @override
+  String get consentOutcomeStorageFailed =>
+      'Karar kaydedilemedi; izin açılmadı.';
+
+  @override
+  String get consentOutcomeServerPending =>
+      'Kaydedildi, ama sunucuya iletilemedi; uygulama yeniden açılınca, yeniden oturum açılınca ya da bu ekran açılınca yeniden denenecek.';
+
+  @override
+  String get consentOutcomeWithdrawnUnsaved =>
+      'İzin kapatıldı ama kayıt saklanamadı; uygulama yeniden açılınca tekrar kontrol et.';
+
+  @override
+  String get privacyConsentCardTitle => 'İzinler';
+
+  @override
+  String get privacyConsentCardBody =>
+      'LifeOS\'un yapay zekâ, sağlık verisi, çökme raporu ve dış erişimle neler yapabileceğini gör ve değiştir. Her izin ayrıdır ve sen açana kadar kapalı kalır.';
+
+  @override
+  String get privacyConsentCardButton => 'İzinleri yönet';
+
+  @override
+  String get appFailureNetworkWhat =>
+      'Çevrimdışısın, bu yüzden internete ulaşılamadı.';
+
+  @override
+  String get appFailureNetworkSafe => 'Verin bu cihazda güvende.';
+
+  @override
+  String get appFailureNetworkAction => 'Bağlantını kontrol edip tekrar dene.';
+
+  @override
+  String get appFailureSessionWhat => 'Oturumun sona erdi.';
+
+  @override
+  String get appFailureSessionSafe =>
+      'Burada kaydettiğin hiçbir şey kaybolmadı.';
+
+  @override
+  String get appFailureSessionAction => 'Devam etmek için yeniden giriş yap.';
+
+  @override
+  String get appFailureRateLimitedWhat =>
+      'Kısa sürede çok fazla istek gönderildi.';
+
+  @override
+  String get appFailureRateLimitedSafe => 'Verin bu cihazda güvende.';
+
+  @override
+  String get appFailureRateLimitedAction => 'Biraz bekleyip tekrar dene.';
+
+  @override
+  String get appFailureConflictWhat =>
+      'Bu kayıt aynı anda başka bir yerde değişti.';
+
+  @override
+  String get appFailureConflictSafe =>
+      'İki sürüm çakıştı; cihazındaki sürüm duruyor.';
+
+  @override
+  String get appFailureConflictAction =>
+      'Son sürümü görmek için yenile, gerekirse düzenlemeni tekrar yap.';
+
+  @override
+  String get appFailureOutcomeUnknownWhat =>
+      'İşlemin tamamlanıp tamamlanmadığını doğrulayamadık.';
+
+  @override
+  String get appFailureOutcomeUnknownSafe => 'Kaydın bu cihazda duruyor.';
+
+  @override
+  String get appFailureOutcomeUnknownAction =>
+      'Tekrar yapmadan önce listeni kontrol et; zaten kaydedilmiş olabilir.';
+
+  @override
+  String get appFailureStorageWhat =>
+      'Bu cihaz korumalı depolamasını okuyamadı ya da yazamadı.';
+
+  @override
+  String get appFailureStorageSafe => 'Hiçbir şey silmedik.';
+
+  @override
+  String get appFailureStorageAction =>
+      'Yer aç ya da uygulamayı yeniden başlat, sonra tekrar dene.';
+
+  @override
+  String get appFailureValidationWhat => 'Bazı bilgiler geçerli değil.';
+
+  @override
+  String get appFailureValidationSafe =>
+      'Henüz hiçbir şey kaydedilmedi, hiçbir şey de kaybolmadı.';
+
+  @override
+  String get appFailureValidationAction => 'Bilgileri düzeltip tekrar dene.';
+
+  @override
+  String get appFailureUnknownWhat => 'Beklenmedik bir sorun oldu.';
+
+  @override
+  String get appFailureUnknownSafe =>
+      'Bir şey silinmedi; son değişikliğin kaydedilmemiş olabilir.';
+
+  @override
+  String get appFailureUnknownAction =>
+      'Uygulamayı yeniden başlat. Sürerse destekle iletişime geç.';
 }

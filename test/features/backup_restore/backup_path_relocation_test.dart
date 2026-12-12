@@ -157,11 +157,42 @@ void main() {
     await fixture.delete(recursive: true);
   });
 
+  // LIFE-142 PR3: the plain-file writer is gone from production. Old files
+  // from earlier releases still exist on devices, so the fixture writes the
+  // exact managed layout itself and records it as history, as the old export
+  // did. `file` overrides the destination (macOS / explicit-user layouts).
+  var exportCounter = 0;
+  Future<String> writeBackupFixture({File? file}) async {
+    exportCounter++;
+    final target =
+        file ??
+        File(
+          p.join(
+            documents.path,
+            'lifeos_backups',
+            'export_r70fixture$exportCounter',
+            'lifeos_backup_20260908_101112.json',
+          ),
+        );
+    await target.parent.create(recursive: true);
+    await target.writeAsString(await HiveService.exportBackupJson());
+    await HiveService.updateScopedMeta({
+      'lastBackupPath': target.path,
+      'lastBackupAtEpochMs': DateTime.utc(
+        2026,
+        9,
+        8,
+        10,
+        11,
+        12,
+      ).millisecondsSinceEpoch,
+    });
+    return target.path;
+  }
+
   Future<_RelocatedExport> relocateExport({String os = 'ios'}) async {
     HiveService.debugBackupOperatingSystem = os;
-    await controller().exportBackup();
-    expect(state().error, isNull);
-    final oldPath = state().lastExportPath!;
+    final oldPath = await writeBackupFixture();
     final metadata = HiveService.readScopedMeta();
     expect(metadata['lastBackupPath'], oldPath);
     expect(metadata['lastBackupAtEpochMs'], isA<int>());
@@ -276,9 +307,14 @@ void main() {
 
   test('macOS history and preview keep their external absolute path', () async {
     HiveService.debugBackupOperatingSystem = 'macos';
-    await controller().exportBackup();
-    expect(state().error, isNull);
-    final path = state().lastExportPath!;
+    final path = await writeBackupFixture(
+      file: File(
+        p.join(
+          HiveService.debugBackupHomeDirectory!,
+          'lifeos_backup_20260908_101112.json',
+        ),
+      ),
+    );
     final json = await File(path).readAsString();
     final metadata = HiveService.readScopedMeta();
     expect(p.isWithin(HiveService.debugBackupHomeDirectory!, path), isTrue);
@@ -457,8 +493,7 @@ void main() {
   );
 
   test('an unchanged container never previews a linked managed file', () async {
-    await controller().exportBackup();
-    final path = state().lastExportPath!;
+    final path = await writeBackupFixture();
     final json = await File(path).readAsString();
     final external = await File(
       path,

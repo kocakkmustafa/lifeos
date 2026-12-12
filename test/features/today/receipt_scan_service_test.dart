@@ -141,7 +141,31 @@ void main() {
 
   test('native OCR bridges only read the image', () {
     final swift = File('ios/Runner/AppDelegate.swift').readAsStringSync();
-    final bridge = swift.substring(swift.indexOf('class ReceiptOcrBridge'));
+    // Yalnız OCR sınıfının gövdesi (eşleşen kapanış parantezine kadar):
+    // dosyanın geri kalanı başka köprüleri (örn. yedek dışlama) içerir ve
+    // onlar FileManager'ı meşru kullanır.
+    final start = swift.indexOf('class ReceiptOcrBridge');
+    expect(start, greaterThanOrEqualTo(0));
+    final open = swift.indexOf('{', start);
+    var depth = 0;
+    var end = -1;
+    for (var i = open; i < swift.length; i++) {
+      final c = swift[i];
+      if (c == '{') depth++;
+      if (c == '}') {
+        depth--;
+        if (depth == 0) {
+          end = i + 1;
+          break;
+        }
+      }
+    }
+    expect(
+      end,
+      greaterThan(open),
+      reason: 'ReceiptOcrBridge gövdesi bulunamadı',
+    );
+    final bridge = swift.substring(start, end);
     expect(bridge, contains('VNRecognizeTextRequest'));
     expect(
       RegExp(
@@ -167,7 +191,10 @@ void main() {
     expect(gradle, isNot(contains('play-services-mlkit-text-recognition')));
     // 16 KiB kapısı: yalnız 32 bit OCR kopyası çıkarılır, 64 bit kalır;
     // köprü eksik kütüphaneyi (Error) yakalayıp "kullanılamıyor" döner.
-    expect(gradle, contains('"lib/armeabi-v7a/libmlkit_google_ocr_pipeline.so"'));
+    expect(
+      gradle,
+      contains('"lib/armeabi-v7a/libmlkit_google_ocr_pipeline.so"'),
+    );
     expect(gradle, isNot(contains('arm64-v8a/libmlkit_google_ocr_pipeline')));
     expect(kotlin, contains('catch (e: Throwable)'));
   });

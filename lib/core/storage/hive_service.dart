@@ -11,11 +11,18 @@ import 'package:lifeos/features/finance/domain/finance_owner_scope.dart';
 import 'package:lifeos/core/health/logging_policy.dart';
 import 'package:lifeos/core/security/encrypted_box_opener.dart';
 import 'package:lifeos/core/security/hive_encryption_service.dart';
+import 'package:lifeos/core/security/hive_key_cross_guard.dart';
 import 'package:lifeos/core/services/device_id_service.dart';
 import 'package:lifeos/core/services/scope_service.dart';
 import 'package:lifeos/features/today/domain/models/daily_models.dart';
 import 'package:lifeos/core/storage/backup_models.dart';
 import 'package:lifeos/core/storage/backup_lifecycle.dart';
+import 'package:lifeos/core/storage/legacy_plain_migration.dart';
+import 'package:lifeos/core/storage/personal_boxes.dart';
+import 'package:lifeos/core/storage/resync_backup_store.dart';
+import 'package:lifeos/core/storage/sync_meta_sanitizer.dart';
+import 'package:lifeos/core/storage/today_focus_box.dart';
+import 'package:lifeos/core/storage/user_profile_store.dart';
 
 final class HiveWipeIncomplete implements Exception {
   const HiveWipeIncomplete(this.failedSteps);
@@ -45,6 +52,17 @@ class HiveService {
   @visibleForTesting
   static void debugResetInitializedForTesting() {
     _initialized = false;
+  }
+
+  /// LIFE-142: closes every Hive box and marks storage "not open" so a
+  /// phone-transfer export (consistent copy) or restore can touch the files.
+  /// [init] opens everything again; the cached cipher is dropped so a key
+  /// replaced by a restore is read fresh.
+  static Future<void> closeForTransfer() async {
+    await Hive.close();
+    _initialized = false;
+    _appHealthLogsBox = _conflictAuditsBox = null;
+    _cipher = null;
   }
 
   static void Function()? _onDataChanged;
@@ -240,12 +258,23 @@ class HiveService {
       // Doğrusu: anahtar alınamıyorsa şifreli depoya HİÇ dokunma; hatayı
       // yukarı taşı — BootScreen bunu yakalayıp kurtarma ekranı gösterir
       // (kullanıcı verisi diskte, şifreli ve BOZULMAMIŞ hâlde kalır).
-      _cipher =
-          await (debugCipherProvider ??
-              HiveEncryptionService.getEncryptionCipher)();
+      //
+      // LIFE-142: diskte ŞİFRELİ veri varken anahtar HİÇ yoksa (telefon
+      // değişimi) yeni anahtar üretilmez; bkz. [LocalDataKeyMissingException].
+      _cipher = debugCipherProvider != null
+          ? await debugCipherProvider!()
+          : await HiveEncryptionService.getEncryptionCipher(
+              // LIFE-228: Hive kutuları boş olsa da DB dosyası dolu + DB
+              // anahtarı yoksa anahtar kaybıdır; bkz. [HiveKeyCrossGuard].
+              encryptedDataPresent:
+                  encryptedBoxDataPresent(dir.path) ||
+                  await HiveKeyCrossGuard.dbDataPresentWithoutKey(
+                    (await getApplicationDocumentsDirectory()).path,
+                  ),
+            );
 
       await _openV2Boxes();
-      await _migrateUnencryptedBoxes(dir.path);
+      await _migrateUnencryptedBoxes();
       await _openAllBoxes();
     } catch (e) {
       if (e is FileSystemException && e.message.contains('lock failed')) {
@@ -266,6 +295,19 @@ class HiveService {
     }
     await _migrateUnscopedToGuest();
     _initialized = true;
+    try {
+      // Şifre anahtarı yokken göç yok (düz kutu açılmaz, eski kopya kalır).
+      if (_cipher != null) await _migrateUserProfile();
+      if (_cipher != null) await _migrateResyncBackups();
+    } catch (e) {
+      debugPrint('HiveService: profile migration deferred: $e');
+    }
+    try {
+      // Ayrı blok: profil/yedek göçü düşse de ham hata metni temizliği koşar.
+      await _migrateAppMetaRest();
+    } catch (e) {
+      debugPrint('HiveService: app_meta migration deferred: $e');
+    }
     // LO-T3-D07: a restore interrupted by a crash/kill is rolled back to its
     // exact pre-restore content before anything reads these boxes.
     try {
@@ -273,6 +315,37 @@ class HiveService {
     } catch (e) {
       debugPrint('HiveService: interrupted restore recovery deferred: $e');
     }
+  }
+
+  /// LIFE-142: true only when this install provably ran the encryption setup
+  /// before (the plain `hive_encryption_migration` marker box file exists —
+  /// it is created AFTER the key is minted) AND at least one sensitive box
+  /// file is non-empty. A clean first install, a pre-encryption upgrade (no
+  /// marker yet) and the state after a full reset (every `.hive` file is
+  /// deleted by [wipeAllDeviceBoxes]) are all false, so they still mint.
+  @visibleForTesting
+  static bool encryptedBoxDataPresent(String hivePath) {
+    try {
+      final marker = File('$hivePath/hive_encryption_migration.hive');
+      if (!marker.existsSync()) return false;
+      for (final name in _sensitiveBoxNames) {
+        final file = File('$hivePath/$name.hive');
+        if (file.existsSync() && file.lengthSync() > 0) return true;
+      }
+    } on FileSystemException {
+      // Unknown ⇒ fail CLOSED: an I/O error must not be the reason a key is
+      // minted over data we could not inspect. (Only matters when the key is
+      // also absent; with a key present this flag is never consulted.)
+      return true;
+    }
+    return false;
+  }
+
+  /// Same check for callers that run without [init] having recorded the path
+  /// (e.g. [EncryptedBoxOpener] on a cold cipher cache).
+  static Future<bool> encryptedBoxDataPresentOnDisk() async {
+    final path = _hiveDirPath ?? (await getApplicationSupportDirectory()).path;
+    return encryptedBoxDataPresent(path);
   }
 
   static Future<void> _releaseLocks() async {
@@ -333,6 +406,9 @@ class HiveService {
     }
     await _migrateUnscopedToGuest();
     _initialized = true;
+    if (_cipher != null) await _migrateUserProfile();
+    if (_cipher != null) await _migrateResyncBackups();
+    await _migrateAppMetaRest();
   }
 
   /// Directory passed to `Hive.init`. Recorded so a full wipe can enumerate
@@ -389,7 +465,7 @@ class HiveService {
     // the inventory below retries them and the wipe reports incomplete.
     await progress.attempt(Hive.close);
     _initialized = false;
-    _appHealthLogsBox = null;
+    _appHealthLogsBox = _conflictAuditsBox = null;
     _cipher = null;
     if (type == FileSystemEntityType.notFound) {
       if (progress.failures != 0) throw HiveWipeIncomplete(progress.failures);
@@ -434,6 +510,10 @@ class HiveService {
     String name, {
     required bool Function(int, int) compactionStrategy,
   }) {
+    // YENİ-10b: kişisel kutular defter göçüyle şifreli açılır (anahtar hazırsa).
+    if (_cipher != null && PersonalBoxes.covers(name)) {
+      return PersonalBoxes.open(name);
+    }
     final cipher = _sensitiveBoxNames.contains(name) ? _cipher : null;
     return Hive.openBox<Map>(
       name,
@@ -528,6 +608,7 @@ class HiveService {
       _openSecureSettingsBox(),
       _openAppHealthLogsBox(),
       _openConflictAuditsBox(),
+      if (_cipher != null) PersonalBoxes.migrateLegacyDaily(),
     ]);
   }
 
@@ -590,7 +671,10 @@ class HiveService {
 
   static Future<void> _openAppHealthLogsBox() async {
     try {
-      _appHealthLogsBox = await Hive.openBox(_appHealthLogsBoxName);
+      _appHealthLogsBox = await LegacyPlainMigration.openLog(
+        _appHealthLogsBoxName,
+        keyAvailable: _cipher != null,
+      );
     } catch (error, stackTrace) {
       debugPrint('Failed to open app health logs box: $error');
       debugPrint(stackTrace.toString());
@@ -600,7 +684,10 @@ class HiveService {
 
   static Future<void> _openConflictAuditsBox() async {
     try {
-      _conflictAuditsBox = await Hive.openBox(_conflictAuditsBoxName);
+      _conflictAuditsBox = await LegacyPlainMigration.openLog(
+        _conflictAuditsBoxName,
+        keyAvailable: _cipher != null,
+      );
     } catch (error, stackTrace) {
       debugPrint('Failed to open conflict audits box: $error');
       debugPrint(stackTrace.toString());
@@ -620,117 +707,18 @@ class HiveService {
   /// this method opens it unencrypted, copies all data, deletes the
   /// unencrypted box, and then the box will be re-opened with encryption
   /// in [_openAllBoxes].
-  static Future<void> _migrateUnencryptedBoxes(String hivePath) async {
-    if (_cipher == null) return; // No cipher, nothing to migrate to.
-
-    // Check for a migration marker so we only run this once.
-    const migrationMarkerBox = 'hive_encryption_migration';
-    final markerBox = await Hive.openBox<String>(migrationMarkerBox);
-    if (markerBox.get('migrated') == 'v1') {
-      await markerBox.close();
-      return;
-    }
-
-    debugPrint(
-      'HiveService: starting encryption migration for sensitive boxes',
-    );
-
-    for (final boxName in _sensitiveBoxNames) {
-      try {
-        // Check if the box file exists on disk — skip if it does not.
-        final boxFile = File('$hivePath/$boxName.hive');
-        if (!boxFile.existsSync()) continue;
-
-        // Attempt to open the box WITHOUT encryption (legacy format).
-        // If the box was never created, this creates a new empty one that
-        // we can safely delete.
-        // crashRecovery: false is load-bearing, not tidiness. Opening an
-        // ALREADY-ENCRYPTED box without a cipher does not throw by default —
-        // Hive decides the file is corrupt, prints "Recovering corrupted box"
-        // and TRUNCATES it to zero bytes, silently. The catch below was
-        // written expecting an exception that never arrived. With recovery
-        // off Hive throws instead, the catch fires, and the box is skipped
-        // with its data intact. (R2 finding F2, 2026-08-19: measured as
-        // 75 bytes -> 0, no exception.)
-        Box<dynamic> unencrypted;
-        try {
-          if (boxName == _dailySummariesBoxName) {
-            unencrypted = await Hive.openBox<DailySummary>(
-              boxName,
-              crashRecovery: false,
-            );
-          } else if (_sensitiveDynamicBoxNames.contains(boxName)) {
-            // Non-Map value boxes (e.g. List<dynamic>) — open untyped so the
-            // legacy read does not trip Hive's value-type guard.
-            unencrypted = await Hive.openBox<dynamic>(
-              boxName,
-              crashRecovery: false,
-            );
-          } else {
-            unencrypted = await Hive.openBox<Map>(
-              boxName,
-              crashRecovery: false,
-            );
-          }
-        } catch (e) {
-          // Box may already be encrypted from a partial migration — skip.
-          debugPrint(
-            'HiveService: skipping migration for $boxName (already encrypted or corrupt): $e',
-          );
-          continue;
-        }
-
-        if (unencrypted.isEmpty) {
-          await unencrypted.close();
-          continue;
-        }
-
-        // Read all key-value pairs.
-        final entries = <dynamic, dynamic>{};
-        for (final key in unencrypted.keys) {
-          entries[key] = unencrypted.get(key);
-        }
-
-        // Close and delete the unencrypted box.
-        await unencrypted.close();
-        await Hive.deleteBoxFromDisk(boxName);
-
-        // Re-open with encryption and write the data back.
-        Box<dynamic> encrypted;
-        if (boxName == _dailySummariesBoxName) {
-          encrypted = await Hive.openBox<DailySummary>(
-            boxName,
-            encryptionCipher: _cipher,
-          );
-        } else if (_sensitiveDynamicBoxNames.contains(boxName)) {
-          encrypted = await Hive.openBox<dynamic>(
-            boxName,
-            encryptionCipher: _cipher,
-          );
-        } else {
-          encrypted = await Hive.openBox<Map>(
-            boxName,
-            encryptionCipher: _cipher,
-          );
-        }
-        for (final entry in entries.entries) {
-          await encrypted.put(entry.key, entry.value);
-        }
-        await encrypted.close();
-
-        debugPrint(
-          'HiveService: migrated $boxName (${entries.length} entries)',
-        );
-      } catch (e) {
-        debugPrint('HiveService: failed to migrate $boxName: $e');
-        // Non-fatal — the box will be opened unencrypted as fallback.
-      }
-    }
-
-    await markerBox.put('migrated', 'v1');
-    await markerBox.close();
-    debugPrint('HiveService: encryption migration complete');
-  }
+  ///
+  /// YENİ-10c: göç [LegacyPlainMigration] ile defterden yürür; şifreli kopya
+  /// doğrulanmadan düz kaynak silinmez, `v1` işareti tek başına atlatmaz.
+  static Future<void> _migrateUnencryptedBoxes() => LegacyPlainMigration.run(
+    names: _sensitiveBoxNames,
+    keyAvailable: _cipher != null,
+    openTyped: (name) => name == _dailySummariesBoxName
+        ? EncryptedBoxOpener.open<DailySummary>(name)
+        : _sensitiveDynamicBoxNames.contains(name)
+        ? EncryptedBoxOpener.open<dynamic>(name)
+        : EncryptedBoxOpener.open<Map>(name),
+  );
 
   static Future<void> _migrateUnscopedToGuest() async {
     await _migrateBoxToGuest(_categoriesBox);
@@ -809,6 +797,14 @@ class HiveService {
   static Box<Map> get healthV2CacheBox => Hive.box<Map>(_healthV2CacheBoxName);
   static Box<DailySummary> get dailySummariesBox =>
       Hive.box<DailySummary>(_dailySummariesBoxName);
+
+  /// Dışa aktarım için: kutuyu uygulamanın tipiyle (şifreli yoldan) açar.
+  static Future<Box<DailySummary>> openDailySummariesTyped() =>
+      EncryptedBoxOpener.open<DailySummary>(_dailySummariesBoxName);
+
+  /// Dışa aktarım için: deftersiz düz kutuyu aynı tiple, göçsüz açar.
+  static Future<Box<DailySummary>> openDailySummariesPlainTyped() =>
+      Hive.openBox<DailySummary>(_dailySummariesBoxName, crashRecovery: false);
 
   // ── Health Inventory ──────────────────────────────────────────────
 
@@ -906,20 +902,8 @@ class HiveService {
     if (Hive.isBoxOpen(_legacyBoxName)) {
       return Hive.box<Map>(_legacyBoxName);
     }
-    return Hive.openBox<Map>(_legacyBoxName);
-  }
-
-  @Deprecated('Legacy daily box read, use category entries instead.')
-  static Map<String, dynamic>? readDay(String dayKey) {
-    final box = Hive.box<Map>(_legacyBoxName);
-    final value = box.get(dayKey);
-    return value == null ? null : Map<String, dynamic>.from(value);
-  }
-
-  @Deprecated('Legacy daily box write, use category entries instead.')
-  static Future<void> writeDay(String dayKey, Map<String, dynamic> data) async {
-    final box = Hive.box<Map>(_legacyBoxName);
-    await box.put(dayKey, data);
+    if (_cipher == null) throw StateError('lifeos_daily needs the key.');
+    return PersonalBoxes.open(_legacyBoxName);
   }
 
   static List<String> trackerIds() {
@@ -1443,15 +1427,46 @@ class HiveService {
   /// Drift'teki `userProfiles` tablosu KULLANILMADI: onu besleyen tek yol
   /// ulaşılamaz eski modül-onboarding'i ve okuyucusu yok (L-022) — canlı
   /// ayarlar zaten app_meta'da yaşıyor (reduceMotion, hydrationGoalMl…).
-  static Map<String, dynamic>? readUserProfile() {
+  static Map<String, dynamic>? readUserProfile() =>
+      UserProfileStore.read(legacy: _legacyUserProfile);
+
+  static Map<String, dynamic>? _legacyUserProfile() {
     final raw = readAppMeta()?['userProfile'];
-    return raw == null ? null : Map<String, dynamic>.from(raw as Map);
+    return raw is Map ? Map<String, dynamic>.from(raw) : null;
   }
 
-  static Future<void> writeUserProfile(Map<String, dynamic> profile) async {
-    final meta = readAppMeta() ?? {};
-    await writeAppMeta({...meta, 'userProfile': profile});
-  }
+  static Future<void> writeUserProfile(Map<String, dynamic> profile) =>
+      UserProfileStore.write(profile);
+
+  /// YENİ-10a: eski `app_meta.userProfile` → şifreli `user_profile` kutusu.
+  static Future<void> _migrateUserProfile() => UserProfileStore.migrateFrom(
+    readLegacy: _legacyUserProfile,
+    deleteLegacy: () async {
+      final cur = readAppMeta() ?? {};
+      final rest = Map<String, dynamic>.of(cur)..remove('userProfile');
+      await writeAppMeta(rest);
+      await _metaBox.compact(); // düz baytlar dosyadan da gitsin
+    },
+  );
+
+  /// Veri anahtarı hazır mı (anahtarsızken şifreli kutuya yazılmaz).
+  static bool get hasDataKey => _cipher != null;
+
+  /// YENİ-10d: eski `app_meta` yeniden eşitleme yedeği → şifreli kutu.
+  static Future<void> _migrateResyncBackups() =>
+      ResyncBackupStore.migrateLegacy(
+        readMeta: readAppMeta,
+        writeMeta: writeAppMeta,
+        compactMeta: () => _metaBox.compact(),
+      );
+
+  /// YENİ-10e: ham eşitleme hata metni → kod; odak alanları → şifreli kutu.
+  static Future<void> _migrateAppMetaRest() => SyncMetaSanitizer.migrateAll(
+    readMeta: readAppMeta,
+    writeMeta: writeAppMeta,
+    compactMeta: () => _metaBox.compact(),
+    hasKey: _cipher != null,
+  );
 
   /// Günlük su hedefi (ml). Varsayılan **2500** — onboarding ekran 5'teki
   /// "hedef 2.5 L" ifadesiyle aynı sayı (DEFTER L-019: uygulama 3000 ml
@@ -1824,49 +1839,6 @@ class HiveService {
         return jsonEncode(map);
       }, operation: operation);
 
-  static Future<String> exportBackupToFile({
-    BackupOperation? operation,
-  }) => BackupLifecycle.run((lease) async {
-    final json = await exportBackupJson(operation: lease);
-    lease.checkCurrent();
-    final mobile = _usesMobileBackupPath;
-    final path = await _backupExportPath(lease);
-    try {
-      lease.checkCurrent();
-      if (path == null) {
-        await _logHealth(
-          'error',
-          'backup_export_failed',
-          data: {'reason': 'no_export_path'},
-        );
-        throw StateError('Export not supported');
-      }
-      final file = File(path);
-      if (mobile) {
-        final partial = File('$path.partial');
-        await partial.writeAsString(json, flush: true);
-        lease.checkCurrent();
-        await partial.rename(path);
-      } else {
-        await file.writeAsString(json);
-      }
-      lease.checkCurrent();
-      await _logHealth('info', 'backup_exported', data: {'path': path});
-      lease.checkCurrent();
-      return path;
-    } catch (_) {
-      // Only this operation's unique app-owned child. Never delete macOS or
-      // test-directory exports, which may be an existing user-selected file.
-      if (mobile && path != null) {
-        final destination = File(path).parent;
-        if (await destination.exists()) {
-          await destination.delete(recursive: true);
-        }
-      }
-      rethrow;
-    }
-  }, operation: operation);
-
   static Future<BackupPreview> previewBackupFromJson(String json) async {
     try {
       final decoded = jsonDecode(json);
@@ -2104,9 +2076,18 @@ class HiveService {
     final meta = map['meta'] is Map
         ? Map<String, dynamic>.from(map['meta'])
         : {};
-    final data = map['data'] is Map
-        ? Map<String, dynamic>.from(map['data'])
-        : {};
+    // LIFE-142 PR3: geri yüklemeden önceki düz güvenlik kopyası kalktı; bu
+    // yüzden `data` bölümü hiç olmayan bir dosya (boş bir "replace" gibi
+    // davranıp veriyi silerdi) yıkıcı adımdan ÖNCE reddedilir.
+    if (map['data'] is! Map) {
+      await _logHealth(
+        'error',
+        'backup_restore_failed',
+        data: {'reason': 'missing_data_section'},
+      );
+      throw const FormatException('Backup has no data section');
+    }
+    final data = Map<String, dynamic>.from(map['data'] as Map);
     final categories = _readList(data['categories']);
     final entries = _readList(data['entries']);
     final plans = _readList(data['plans']);
@@ -2115,20 +2096,12 @@ class HiveService {
     final legacyNotes = _readList(data['notes']);
     final tombstones = _readList(data['tombstones']);
 
-    try {
-      await exportBackupToFile(operation: lease);
-    } on BackupOperationCancelled {
-      rethrow;
-    } catch (_) {
-      lease.checkCurrent();
-      await _logHealth('warn', 'backup_restore_safety_export_failed');
-      // Preserve the current data when its recovery copy could not be written.
-      rethrow;
-    }
     lease.checkCurrent();
 
-    // Keep the safety-export/error priority above, then complete the existing
-    // pure journal/legacy conversions before destructive replace. A legacy
+    // LIFE-142 PR3: no plain safety export is written any more (a plain JSON
+    // copy of the user's data in app storage was the exposure PR3 removes);
+    // the restore's own rollback intent covers a failed replace. Complete the
+    // existing pure journal/legacy conversions before destructive replace. A legacy
     // epoch can be outside DateTime's range even when preview accepts its
     // dateKey/note. Keep the same valid/skipped rules; conversion errors must
     // leave current backup-owned content untouched rather than fail mid-apply.
@@ -2188,8 +2161,8 @@ class HiveService {
     // method touched five boxes. When L-145 (commit 05e0de4) correctly widened
     // it to every box for account deletion, restore silently became: delete
     // finance, education, habits, bloodwork, vehicles, brain memory and the
-    // rest, then put back four sections. The pre-restore safety export above
-    // is no safety net — it holds those same four sections.
+    // rest, then put back four sections. (Restore now writes no plain safety
+    // export at all; the rollback intent below is the safety net.)
     // Keyed on RESTORABLE sections, not merely present ones. Presence is not
     // validity: `{"entries": {...}}` or `{"journal": "bozuk"}` satisfies
     // containsKey, so a malformed file used to clear the box and then restore
@@ -2226,10 +2199,20 @@ class HiveService {
       }, lease);
       await _restoreStep('cleared');
 
+      // YENI-30: ids the backup marks permanently erased (bool true only)
+      // are not written back. The marker itself stays an ordinary tombstone;
+      // a backup never grants permanent-erasure authority.
+      final backupErased = <String>{
+        for (final t in tombstones)
+          if (t is Map && t['permanent'] == true && t['id'] is String)
+            t['id'] as String,
+      };
+
       for (final item in categories) {
         lease.checkCurrent();
         if (item is Map && item['id'] is String) {
-          if (isPermanentlyErased(item['id'] as String)) {
+          if (isPermanentlyErased(item['id'] as String) ||
+              backupErased.contains(item['id'])) {
             skipped++;
             continue;
           }
@@ -2249,10 +2232,12 @@ class HiveService {
         if (item is Map && item['id'] is String) {
           final trackerId = item['trackerId'] ?? item['categoryId'];
           if (trackerId is String) {
-            if (isPermanentlyErased(
-              item['id'] as String,
-              trackerId: trackerId,
-            )) {
+            if (backupErased.contains(item['id']) ||
+                backupErased.contains(trackerId) ||
+                isPermanentlyErased(
+                  item['id'] as String,
+                  trackerId: trackerId,
+                )) {
               skipped++;
               continue;
             }
@@ -2275,10 +2260,12 @@ class HiveService {
         if (item is Map && item['id'] is String) {
           final trackerId = item['trackerId'] ?? item['categoryId'];
           if (trackerId is String) {
-            if (isPermanentlyErased(
-              item['id'] as String,
-              trackerId: trackerId,
-            )) {
+            if (backupErased.contains(item['id']) ||
+                backupErased.contains(trackerId) ||
+                isPermanentlyErased(
+                  item['id'] as String,
+                  trackerId: trackerId,
+                )) {
               skipped++;
               continue;
             }
@@ -2413,6 +2400,9 @@ class HiveService {
         if (keys.isNotEmpty) await _compactSafely(box, progress);
       });
     }
+    await progress.attempt(
+      () async => deleted += await TodayFocusBox.clearScope(scope),
+    );
     await progress.attempt(() async {
       final meta = readAppMeta() ?? {};
       final rawScopes = meta['scopes'];
@@ -2821,11 +2811,10 @@ class HiveService {
   }
 
   /// Test seam: redirects backup file writes away from the developer's real
-  /// `~/Documents`. `restoreBackupFromJson` takes a pre-restore safety export
-  /// before it clears anything, so without this seam every restore test
-  /// writes fixture data into the home directory of whoever runs
-  /// `flutter test` — exactly the "user data must not reach test artifacts"
-  /// boundary roadmap §8 draws for this zone.
+  /// `~/Documents`. Plain backup files are no longer written (LIFE-142 PR3);
+  /// the seam stays so legacy-file tests keep pointing at a temp folder
+  /// instead of the home directory ("user data must not reach test
+  /// artifacts", roadmap §8).
   @visibleForTesting
   static String? debugBackupExportDirectory;
 
@@ -2901,60 +2890,6 @@ class HiveService {
       if (type != expected) return path;
     }
     return candidate;
-  }
-
-  static Future<String?> _backupExportPath(BackupOperation operation) async {
-    operation.checkCurrent();
-    final override = debugBackupExportDirectory;
-    if (override != null) return '$override/${_backupFileName()}';
-    if (_usesMobileBackupPath) {
-      final documents = await getApplicationDocumentsDirectory();
-      operation.checkCurrent();
-      final backups = BackupLifecycle.managedDirectory(documents);
-      if (await FileSystemEntity.type(backups.path, followLinks: false) ==
-          FileSystemEntityType.link) {
-        throw FileSystemException(
-          'Managed backup directory is a link',
-          backups.path,
-        );
-      }
-      operation.checkCurrent();
-      await backups.create(recursive: true);
-      operation.checkCurrent();
-      // A unique child of persistent Documents, not the system cache/temp.
-      final destination = await backups.createTemp('export_');
-      try {
-        operation.checkCurrent();
-        return '${destination.path}/${_backupFileName()}';
-      } catch (_) {
-        await destination.delete(recursive: true);
-        rethrow;
-      }
-    }
-    final operatingSystem =
-        debugBackupOperatingSystem ?? Platform.operatingSystem;
-    if (operatingSystem != 'macos') return null;
-    final home = debugBackupHomeDirectory ?? Platform.environment['HOME'];
-    if (home == null || home.isEmpty) return null;
-    final docs = Directory('$home/Documents');
-    final downloads = Directory('$home/Downloads');
-    Directory target;
-    if (docs.existsSync()) {
-      target = docs;
-    } else if (downloads.existsSync()) {
-      target = downloads;
-    } else {
-      target = Directory(home);
-    }
-    return '${target.path}/${_backupFileName()}';
-  }
-
-  static String _backupFileName() {
-    final ts = DateTime.now();
-    String two(int v) => v.toString().padLeft(2, '0');
-    return 'lifeos_backup_'
-        '${ts.year}${two(ts.month)}${two(ts.day)}_'
-        '${two(ts.hour)}${two(ts.minute)}${two(ts.second)}.json';
   }
 
   static Future<void> _logHealth(
