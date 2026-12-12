@@ -2662,9 +2662,8 @@ class HiveService {
     // account signs in next adopts them.
     'entitlementScopeAdopted',
     'entitlementAdoptedBy',
-    // LIFE-245/246/247: profil/seri/sağlık sahiplenme işaretleri, kuruluma ait.
+    // LIFE-245/246/247/249: profil/seri/sağlık/günlük sahiplenme işaretleri.
     ...GuestDataClaim.installMetaKeys,
-    // LIFE-249: günlük sahiplenme işaretleri; kuruluma ait (sahiplenme bitti).
     ...JournalStore.metaFlagKeys,
   };
 
@@ -2913,9 +2912,8 @@ class HiveService {
         parts.where((part) => part == 'lifeos_backups').length != 1 ||
         parts[parts.length - 3] != 'lifeos_backups' ||
         !RegExp(r'^export_[A-Za-z0-9_-]+$').hasMatch(parts[parts.length - 2]) ||
-        !RegExp(
-          r'^lifeos_backup_[0-9]{8}_[0-9]{6}\.json$',
-        ).hasMatch(parts.last)) {
+        !RegExp(r'^lifeos_backup_[0-9]{8}_[0-9]{6}\.json$')
+            .hasMatch(parts.last)) {
       return null;
     }
     return p.posix.joinAll(parts.sublist(parts.length - 3));
