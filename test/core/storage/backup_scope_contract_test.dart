@@ -115,6 +115,11 @@ const Map<String, Decision> _dbFiles = {
     Scope.outOfScope,
     'yerel geri dönüş noktası (FinanceRollbackPoint); geçici, taşınmaz',
   ),
+  'lifeos_encrypted.pre-upgrade.sqlite': Decision(
+    Scope.outOfScope,
+    'şema yükseltmesi öncesi şifreli yedek (EncryptedMigrationGuard, YENİ-11); '
+    'geçici, taşınmaz',
+  ),
   'lifeos_migration_temp.sqlite': Decision(
     Scope.outOfScope,
     'yarım kalmış göçün geçici dosyası',
@@ -142,6 +147,7 @@ const Map<String, BoxClass> _boxes = {
   'secure_settings': BoxClass.user,
   'onboarding_flags': BoxClass.user,
   'user_identity': BoxClass.user,
+  'user_profile': BoxClass.user, // YENİ-10: profil, şifreli kutu
   'weekly_insights': BoxClass.user,
   'daily_log_entries': BoxClass.user,
   'daily_summaries': BoxClass.user,
