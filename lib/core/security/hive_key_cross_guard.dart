@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:flutter/foundation.dart';
 import 'package:path/path.dart' as p;
+import 'package:path_provider/path_provider.dart';
 
 import 'package:lifeos/core/database/encryption_key_manager.dart';
 
@@ -43,6 +44,17 @@ class HiveKeyCrossGuard {
       return false;
     }
   }
+
+  /// LIFE-243: Hive anahtarı kaybı kanıtının TEK bileşik kararı. `HiveService.init`
+  /// ve `EncryptedBoxOpener` aynı yardımcıyı kullanır; Hive kutu kanıtı
+  /// [boxDataPresent] (kısa devre: önce o) ya da DB tarafı kanıtı.
+  static Future<bool> hiveKeyLossEvidence({
+    required bool boxDataPresent,
+  }) async =>
+      boxDataPresent ||
+      await dbDataPresentWithoutKey(
+        (await getApplicationDocumentsDirectory()).path,
+      );
 
   /// true ⇒ DB tarafı anahtar kaybı kanıtı var; Hive anahtarı üretilmemeli.
   static Future<bool> dbDataPresentWithoutKey(String documentsPath) async {
