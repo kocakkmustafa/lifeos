@@ -2,6 +2,11 @@
 // (JWS chain verification, Supabase) so negative cases run offline in tests.
 // Ports are injected by index.ts; this file imports nothing remote.
 import {
+  BodyTooLargeError,
+  readLimitedText,
+  tooLargeResponse,
+} from "../_shared/body_limit.ts";
+import {
   AppleJWSRenewalInfoDecodedPayload,
   AppleJWSTransactionDecodedPayload,
   AppleNotificationSubtype,
@@ -98,6 +103,9 @@ const RESTRICTIVE: SubscriptionStatus[] = ["expired", "refunded", "revoked"];
 const UUID_RE =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
+// A notification is one JWS with a 3-certificate x5c chain (a few KiB).
+const MAX_BODY_BYTES = 64 * 1024;
+
 export function createAppleHandler(deps: AppleDependencies) {
   const checkEnvelope = (
     data: { bundleId?: string; environment?: string } | undefined,
@@ -129,12 +137,15 @@ export function createAppleHandler(deps: AppleDependencies) {
 
     let signedPayload: string;
     try {
-      const body = await req.json() as { signedPayload?: string };
+      const body = JSON.parse(
+        await readLimitedText(req, MAX_BODY_BYTES),
+      ) as { signedPayload?: string };
       if (!body.signedPayload || typeof body.signedPayload !== "string") {
         return jsonResponse({ error: "missing_signed_payload" }, 400);
       }
       signedPayload = body.signedPayload;
-    } catch (_err) {
+    } catch (err) {
+      if (err instanceof BodyTooLargeError) return tooLargeResponse();
       return jsonResponse({ error: "invalid_json" }, 400);
     }
 
