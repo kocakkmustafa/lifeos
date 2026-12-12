@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 import 'package:hive_ce/hive.dart';
 import 'package:lifeos/core/security/encrypted_box_opener.dart';
 import 'package:lifeos/core/services/scope_service.dart';
@@ -154,6 +155,39 @@ void main() {
     )!;
   }
 
+  testWidgets('YENİ-58: tam kopya düğmesi taşıma rotasına gider', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(390, 900);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final router = GoRouter(
+      routes: [
+        GoRoute(path: '/', builder: (_, _) => const BackupRestoreScreen()),
+        GoRoute(
+          path: '/settings/transfer',
+          builder: (_, _) => const Text('transfer-route-reached'),
+        ),
+      ],
+    );
+    await tester.pumpWidget(
+      UncontrolledProviderScope(
+        container: container,
+        child: MaterialApp.router(
+          theme: buildAppTheme(),
+          locale: const Locale('tr'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          routerConfig: router,
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('backup-open-transfer')));
+    await tester.pumpAndSettle();
+    expect(find.text('transfer-route-reached'), findsOneWidget);
+  });
+
   for (final language in ['en', 'tr']) {
     for (final width in [320.0, 390.0]) {
       for (final scale in [1.0, 2.0]) {
@@ -191,6 +225,12 @@ void main() {
             );
             await tester.pumpAndSettle();
             _textFits(tester, previewButton);
+            // YENİ-58: kısmi kapsam uyarısı geri yükleme kartında görünür.
+            expect(find.text(l10n.backupPartialScopeNotice), findsOneWidget);
+            _textFits(
+              tester,
+              find.byKey(const ValueKey('backup-partial-notice')),
+            );
             _textFits(tester, find.text(l10n.backupModeReplace));
             expect(tester.takeException(), isNull);
             expect(paths.documentCalls, 0);
