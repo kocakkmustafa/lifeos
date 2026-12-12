@@ -2,7 +2,11 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 
+import 'package:path_provider/path_provider.dart';
+
 import 'package:lifeos/core/integrity/secure_wipe_service.dart';
+import 'package:lifeos/core/security/hive_key_cross_guard.dart';
+import 'package:lifeos/core/security/local_data_key_missing.dart';
 import 'package:lifeos/core/migrations/migration_runner.dart';
 import 'package:lifeos/core/privacy/crash_reporting_gate.dart';
 import 'package:lifeos/core/services/crash_reporting_runtime.dart';
@@ -73,7 +77,22 @@ abstract final class BootPreparation {
     await SecureWipeService.checkAndResumeWipe();
 
     // Move Hive Init and Migration here to not block main()
-    await HiveService.init();
+    try {
+      await HiveService.init();
+    } on LocalDataKeyMissingException {
+      // LIFE-228: Hive kutularında şifreli kullanıcı verisi YOK, ama ana DB
+      // dosyası dolu ve anahtar deposu boş (taze kurulum + anahtar deposu
+      // silindi, ya da gerçek anahtar kaybı). Hive anahtarı ÜRETİLMEDİ
+      // (çapraz koruma); burada ekranı «depolama açılamadı»ya düşürmek yerine
+      // veri tabanı açılışına geçilir: o, aynı anahtar kaybıyla kesin başarısız
+      // olur ve kurtarma ekranı «Yedeğim var» yolunu sunar. Hive kutularında
+      // şifreli veri varsa ya da ana DB dolu değilse hata eskisi gibi yükselir.
+      if (await HiveService.encryptedBoxDataPresentOnDisk()) rethrow;
+      final docs = await getApplicationDocumentsDirectory();
+      if (!HiveKeyCrossGuard.mainDbFilled(docs.path)) rethrow;
+      debugPrint('BootPreparation: Hive anahtarı yok, DB açılışına bırakıldı.');
+      return const BootPreparationResult(BootPreparationStatus.completed);
+    }
     // Older releases kept the resume marker only in encrypted Hive. It was
     // invisible to the cold check above; adopt it before migrations/UI read
     // private data, then reopen the stores removed by the recovery.
