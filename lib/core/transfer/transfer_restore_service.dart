@@ -6,6 +6,7 @@ import 'package:crypto/crypto.dart' as digest;
 import 'package:hive_ce/hive.dart';
 import 'package:path/path.dart' as p;
 
+import 'package:lifeos/core/database/encrypted_migration_guard.dart';
 import 'package:lifeos/core/security/hive_encryption_service.dart';
 import 'package:lifeos/core/transfer/transfer_database.dart';
 import 'package:lifeos/core/transfer/transfer_export_service.dart'
@@ -851,6 +852,10 @@ class TransferRestoreService {
     final moved = <String>[];
 
     try {
+      // YENI-11: eski şema-yükseltme yedeği, geri yüklenen ana dosyanın
+      // üzerine sonradan geri konmasın.
+      EncryptedMigrationGuard.discardBackups(documentsDir);
+
       // a. Mevcut dosyaları yana al (paketle aynı olanlar zaten yerleşmiş).
       final expected = {for (final e in staged.entries) e.name: e.sha256};
       for (final name in [mainDbName, brainDbName]) {
