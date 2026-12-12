@@ -59,10 +59,15 @@ void main() {
   });
 
   test('açılış eski tercihi sıfırlar; arayüz senkronu açmaz', () {
+    // Açılış adımları `BootPreparation.run`da (LIFE-226); BootScreen onu çağırır.
     final boot = File(
-      'lib/features/system/recovery/boot_screen.dart',
+      'lib/features/system/recovery/boot_preparation.dart',
     ).readAsStringSync();
     expect(boot, contains('SyncService.dropUnavailableSyncPreference()'));
+    expect(
+      File('lib/features/system/recovery/boot_screen.dart').readAsStringSync(),
+      contains('BootPreparation.run('),
+    );
     // Uygulama kodunda senkronu açan tek çağrı yok (giriş rıza değildir).
     final offenders = <String>[];
     for (final f in Directory('lib').listSync(recursive: true)) {

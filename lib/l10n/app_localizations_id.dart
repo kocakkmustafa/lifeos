@@ -1,5 +1,6 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
+
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -7792,6 +7793,10 @@ class AppLocalizationsId extends AppLocalizations {
       'Kami tidak dapat menyelesaikan permintaan ini. Coba lagi.';
 
   @override
+  String get authErrorNotInThisVersion =>
+      'Masuk dengan akun tidak tersedia di versi ini. Data Anda tetap berada di ponsel ini.';
+
+  @override
   String get onb2HeroTitle => 'AI yang melihat seluruh kehidupan Anda.';
 
   @override
@@ -10834,6 +10839,20 @@ class AppLocalizationsId extends AppLocalizations {
       'Aplikasi tidak dapat mengakses kunci keamanan data Anda saat ini. Coba lagi saat penyimpanan aman tersedia, atau hubungi dukungan. Mereset data lokal tidak akan memulihkan akses kunci.';
 
   @override
+  String sysRecoveryKeyMissingBody(String feature) {
+    return 'Data Anda masih ada di ponsel ini, tetapi kunci keamanannya tidak ikut terbawa saat ponsel dicadangkan atau diganti.\n\nDi ponsel lama Anda, perbarui aplikasi lalu buat file pemindahan dengan “$feature” di Pengaturan. Atau siapkan ulang ponsel ini dari cadangan komputer yang terenkripsi.\n\nJika Anda tidak lagi memiliki ponsel lama, data ini tidak dapat dibuka. Anda dapat mengatur ulang dan memulai dari awal.';
+  }
+
+  @override
+  String sysRecoveryKeyMissingBodyAndroid(String feature) {
+    return 'Data Anda masih ada di ponsel ini, tetapi kunci keamanannya tidak ikut terbawa saat ponsel dicadangkan atau diganti.\n\nDi ponsel lama Anda, perbarui aplikasi lalu buat file pemindahan dengan “$feature” di Pengaturan.\n\nJika Anda tidak lagi memiliki ponsel lama, data ini tidak dapat dibuka. Anda dapat mengatur ulang dan memulai dari awal.';
+  }
+
+  @override
+  String get sysRecoveryKeyMissingResetNote =>
+      'Mereset akan menghapus permanen data di ponsel ini. Tindakan ini tidak dapat dibatalkan.';
+
+  @override
   String get sysRecoveryRetry => 'Coba lagi';
 
   @override
@@ -11347,8 +11366,7 @@ class AppLocalizationsId extends AppLocalizations {
       locale: localeName,
       other:
           'Anda memiliki $count skrining pencegahan yang mungkin sudah perlu dijadwalkan.',
-      one:
-          'Anda memiliki 1 skrining pencegahan yang mungkin sudah perlu dijadwalkan.',
+      one: 'Anda memiliki 1 skrining pencegahan yang mungkin sudah perlu dijadwalkan.',
     );
     return '$_temp0';
   }
@@ -13229,6 +13247,158 @@ class AppLocalizationsId extends AppLocalizations {
       'Obrolan ini hanya ada di memori perangkat ini. Tidak disimpan atau disinkronkan.';
 
   @override
+  String get xferFeatureName => 'Saya ganti ponsel';
+
+  @override
+  String get xferNewPhoneEntry => 'Saya punya cadangan dari ponsel lama';
+
+  @override
+  String get xferSettingsSub =>
+      'Pindahkan data Anda ke ponsel baru dengan file terenkripsi';
+
+  @override
+  String get xferExportIntro =>
+      'Ini membuat file terenkripsi berisi data Anda dan sebuah kode. Letakkan file di ponsel baru Anda, lalu masukkan kodenya di sana. Tidak ada yang keluar dari ponsel ini kecuali Anda membagikan filenya.';
+
+  @override
+  String get xferExportCreate => 'Buat file pemindahan';
+
+  @override
+  String get xferExportWorking => 'Menyiapkan file Anda…';
+
+  @override
+  String get xferExportCodeTitle => 'Kode pemindahan Anda';
+
+  @override
+  String get xferExportCodeNote =>
+      'Tulis kode ini atau simpan di tempat yang aman. File tidak dapat dibuka tanpa kode ini, dan aplikasi tidak menyimpannya. Jangan kirim kode bersama file.';
+
+  @override
+  String get xferExportShare => 'Bagikan file';
+
+  @override
+  String xferExportErrKeys(String contact) {
+    return 'Kunci keamanan di ponsel ini tidak dapat dibaca, sehingga tidak ada yang dikemas. Tidak ada yang diubah. Coba lagi; jika terus terjadi, hubungi $contact.';
+  }
+
+  @override
+  String xferExportErrDatabase(String contact) {
+    return 'Data Anda tidak dapat dibuka untuk dikemas. Tidak ada yang diubah. Coba lagi; jika terus terjadi, hubungi $contact.';
+  }
+
+  @override
+  String get xferExportErrConsistency =>
+      'Salinan data Anda yang konsisten tidak dapat dibuat saat ini. Tidak ada yang diubah. Tutup aplikasi lain lalu coba lagi.';
+
+  @override
+  String get xferExportErrVerify =>
+      'Salinan tidak dapat diverifikasi, sehingga tidak ada file yang dibuat. Tidak ada yang diubah. Coba lagi.';
+
+  @override
+  String xferExportErrUnsupported(String contact) {
+    return 'Ponsel ini menyimpan file data yang tidak dapat dikemas dengan aman oleh versi ini, sehingga file pemindahan tidak dibuat: file yang datanya tidak lengkap akan lebih buruk daripada tidak ada file sama sekali. Data Anda di ponsel ini tidak tersentuh. Silakan hubungi $contact dan kami akan membantu Anda memindahkannya.';
+  }
+
+  @override
+  String xferExportErrOther(String contact) {
+    return 'File pemindahan tidak dapat dibuat. Tidak ada yang diubah. Coba lagi; jika terus terjadi, hubungi $contact.';
+  }
+
+  @override
+  String get xferContactSupport => 'Hubungi dukungan';
+
+  @override
+  String get xferRestoreIntro =>
+      'Pilih file pemindahan yang Anda buat di ponsel lama, lalu masukkan kodenya. Ini hanya berfungsi di ponsel yang belum memiliki data LifeOS.';
+
+  @override
+  String get xferRestorePickFile => 'Pilih file pemindahan';
+
+  @override
+  String xferRestoreFileChosen(String name) {
+    return 'File: $name';
+  }
+
+  @override
+  String get xferRestoreCodeLabel => 'Kode pemindahan';
+
+  @override
+  String get xferRestoreStart => 'Pindahkan data saya ke ponsel ini';
+
+  @override
+  String get xferRestoreWorking => 'Memeriksa file dan memindahkan data Anda…';
+
+  @override
+  String get xferRestoreErrCodeFormat =>
+      'Itu tidak terlihat seperti kode pemindahan. Periksa lalu coba lagi.';
+
+  @override
+  String get xferRestoreErrWrong =>
+      'Kode salah atau file rusak. Tidak ada yang diubah di ponsel ini. Periksa kode dan file.';
+
+  @override
+  String get xferRestoreErrNotPackage =>
+      'Ini bukan file pemindahan LifeOS. Tidak ada yang diubah.';
+
+  @override
+  String get xferRestoreErrNewer =>
+      'File ini dibuat oleh versi LifeOS yang lebih baru. Perbarui aplikasi di ponsel ini lalu coba lagi. Tidak ada yang diubah.';
+
+  @override
+  String get xferRestoreErrDamaged =>
+      'File tidak lengkap atau rusak. Salin ulang dari ponsel lama. Tidak ada yang diubah.';
+
+  @override
+  String get xferRestoreErrHasData =>
+      'Ponsel ini sudah memiliki data LifeOS, sehingga tidak ada yang diganti. Pemindahan data hanya berfungsi ke ponsel tanpa data.';
+
+  @override
+  String get xferRestoreErrStorage =>
+      'Penyimpanan aman di ponsel tidak dapat dibaca saat ini. Tidak ada yang diubah. Coba lagi sebentar lagi.';
+
+  @override
+  String get xferRestoreErrPlacement =>
+      'Pemindahan data Anda terhenti. File Anda tetap aman. Tutup LifeOS sepenuhnya lalu buka lagi; proses akan dilanjutkan.';
+
+  @override
+  String get xferRestoreErrPending =>
+      'Pemindahan sedang berlangsung. Tutup LifeOS sepenuhnya lalu buka lagi untuk melanjutkannya.';
+
+  @override
+  String xferRestoreErrOther(String contact) {
+    return 'Data Anda tidak dapat dipindahkan. Tidak ada yang dihapus. Coba lagi; jika terus terjadi, hubungi $contact.';
+  }
+
+  @override
+  String get xferRestoreDoneTitle => 'Data Anda sudah ada di ponsel ini';
+
+  @override
+  String get xferRestoreDoneBody =>
+      'Tutup LifeOS sepenuhnya lalu buka lagi untuk melanjutkan.';
+
+  @override
+  String get xferRestoreAsideNote =>
+      'File di ponsel ini yang tidak dapat dibaca disisihkan, tidak dihapus.';
+
+  @override
+  String get xferResumeFailedTitle => 'Pemindahan terhenti';
+
+  @override
+  String get xferResumeFailedBody =>
+      'LifeOS tidak dapat menyelesaikan pemindahan data Anda. Tidak ada yang dihapus. Anda dapat mencoba lagi, atau membatalkan pemindahan ini dan membuka aplikasi seperti biasa.';
+
+  @override
+  String get xferResumeAbandon => 'Batalkan pemindahan ini';
+
+  @override
+  String get xferLegacyTitle => 'Cadangan lama yang tidak terenkripsi';
+
+  @override
+  String xferLegacyBody(int count) {
+    return 'File cadangan lama dari versi sebelumnya: $count. File ini disimpan di ponsel ini tanpa enkripsi dan berisi entri Anda sebagai teks biasa.';
+  }
+
+  @override
   String get todayPriorityTitle => 'Perlu perhatian';
 
   @override
@@ -13315,6 +13485,32 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get todayPrioritySourceParsedAi => 'Dibaca dari teksmu';
+
+  @override
+  String xferLegacyHint(String feature) {
+    return 'Ingin menyimpan salinan? Buat dulu file terenkripsi dengan “$feature”.';
+  }
+
+  @override
+  String get xferLegacyDelete => 'Hapus';
+
+  @override
+  String get xferLegacyKeep => 'Simpan dulu';
+
+  @override
+  String get xferLegacyConfirmTitle => 'Hapus file cadangan lama?';
+
+  @override
+  String get xferLegacyConfirmBody =>
+      'File akan dihapus dari ponsel ini dan tidak dapat dikembalikan.';
+
+  @override
+  String get xferLegacyDeleted => 'File cadangan lama dihapus.';
+
+  @override
+  String xferBackupNotice(String feature) {
+    return 'Cadangan teks biasa yang baru tidak lagi dibuat. Untuk mencadangkan atau memindahkan data Anda, gunakan “$feature” di Pengaturan.';
+  }
 
   @override
   String get memoryAskEntry => 'Tanya catatanku';
@@ -14413,6 +14609,183 @@ class AppLocalizationsId extends AppLocalizations {
   @override
   String get chatEditFixLifestyleUnsupported =>
       'Aku tidak bisa mengubah catatan gaya hidup dari chat. Hapus lalu tambahkan lagi dengan data yang benar. Aku tidak mengubah apa pun.';
+
+  @override
+  String get backupFileUnusable =>
+      'File cadangan ini tidak dapat digunakan. Silakan periksa file tersebut dan coba lagi.';
+
+  @override
+  String get fullExportRowTitle => 'Unduh semua data saya (dapat dibaca)';
+
+  @override
+  String get fullExportIntro =>
+      'Dapatkan satu file ZIP berisi semua data Anda dalam file yang sederhana dan dapat dibaca. File ini untuk membaca data Anda dan membawanya ke tempat lain; tidak dapat dipulihkan ke dalam aplikasi.';
+
+  @override
+  String get fullExportWarning =>
+      'File ini tidak terenkripsi. Isinya mencakup data kesehatan dan keuangan Anda. Berhati-hatilah di mana Anda menyimpannya dan kepada siapa Anda mengirimkannya.';
+
+  @override
+  String get fullExportButton => 'Buat dan bagikan file';
+
+  @override
+  String get fullExportWorking => 'Menyiapkan file Anda…';
+
+  @override
+  String get fullExportError =>
+      'File tidak dapat dibuat. Tidak ada yang diubah. Silakan coba lagi.';
+
+  @override
+  String get fullExportReadme =>
+      'LifeOS - ekspor semua data Anda yang dapat dibaca\n=================================================\nZIP ini adalah salinan data Anda yang sederhana dan TIDAK TERENKRIPSI, dibuat agar Anda dapat membacanya dan membawanya ke tempat lain. Isinya mencakup informasi kesehatan dan keuangan: simpan dengan hati-hati.\n- manifest.json mencantumkan setiap file, jumlah barisnya, serta apa yang dikecualikan dan alasannya.\n- db/<tabel>.json: satu array JSON untuk setiap tabel basis data.\n- boxes/<kotak>.json: satu array JSON berisi pasangan kunci dan nilai untuk setiap kotak penyimpanan aplikasi.\n- Rahasia, kunci, cache, dan catatan sistem TIDAK disertakan (lihat manifest).\n- File ini tidak dapat dipulihkan ke dalam aplikasi. Untuk itu, gunakan file transfer terenkripsi.\n';
+
+  @override
+  String get consentTitle => 'Izin';
+
+  @override
+  String get consentRequiredBadge => 'Diperlukan untuk permintaan ini';
+
+  @override
+  String get consentAiTitle => 'Mengirim ke AI';
+
+  @override
+  String get consentAiBody =>
+      'Teks yang kamu tulis dikirim melalui server LifeOS ke penyedia AI untuk menjawabmu atau mengubahnya menjadi catatan. Teks itu bisa berisi data kesehatan atau informasi sensitif lain yang kamu tulis, dan diproses di Amerika Serikat. Setelah terkirim, teks tidak dapat ditarik kembali.';
+
+  @override
+  String get consentAiGrant => 'Izinkan pengiriman ke AI';
+
+  @override
+  String get consentAiWithdraw => 'Cabut izin AI';
+
+  @override
+  String get consentAiReconsent => 'Konfirmasi ulang izin AI';
+
+  @override
+  String get consentHealthTitle => 'Data kesehatan';
+
+  @override
+  String get consentHealthBody =>
+      'Kamu mengizinkan data di platform kesehatanmu diproses di aplikasi.';
+
+  @override
+  String get consentHealthGrant => 'Izinkan data kesehatan';
+
+  @override
+  String get consentHealthWithdraw => 'Cabut izin kesehatan';
+
+  @override
+  String get consentHealthReconsent => 'Konfirmasi ulang izin kesehatan';
+
+  @override
+  String get consentCrashTitle => 'Laporan kerusakan';
+
+  @override
+  String get consentCrashBody =>
+      'Saat aplikasi mogok, laporan teknis tanpa isi pribadi dikirim.';
+
+  @override
+  String get consentCrashGrant => 'Izinkan laporan kerusakan';
+
+  @override
+  String get consentCrashWithdraw => 'Cabut izin laporan kerusakan';
+
+  @override
+  String get consentCrashReconsent => 'Konfirmasi ulang izin laporan kerusakan';
+
+  @override
+  String get consentExternalTitle => 'Akses AI eksternal';
+
+  @override
+  String get consentExternalBody =>
+      'Kamu mengizinkan alat AI eksternal mengakses ringkasan yang kamu pilih.';
+
+  @override
+  String get consentExternalGrant => 'Izinkan akses eksternal';
+
+  @override
+  String get consentExternalWithdraw => 'Cabut izin akses eksternal';
+
+  @override
+  String get consentExternalReconsent =>
+      'Konfirmasi ulang izin akses eksternal';
+
+  @override
+  String get consentNotNow => 'Nanti saja';
+
+  @override
+  String get consentStatusNotAsked => 'Mati';
+
+  @override
+  String get consentStatusGranted => 'Aktif';
+
+  @override
+  String get consentStatusWithdrawn => 'Dicabut';
+
+  @override
+  String get consentStatusNeedsReconsent => 'Teks berubah, konfirmasi ulang';
+
+  @override
+  String get consentStatusOtherAccount => 'Mati untuk akun ini';
+
+  @override
+  String get consentScopeFinance => 'Teks keuangan';
+
+  @override
+  String get consentScopeRelationships => 'Catatan hubungan';
+
+  @override
+  String get consentAiTasksTitle => 'Fitur AI';
+
+  @override
+  String get consentTaskAsk => 'Chat';
+
+  @override
+  String get consentTaskJournalExtract => 'Catatan dari jurnal';
+
+  @override
+  String get consentTaskMetricsExtract => 'Catatan dari pengukuran';
+
+  @override
+  String get consentTaskOpen => 'Aktif';
+
+  @override
+  String get consentTaskClosed => 'Mati';
+
+  @override
+  String get consentExtractionNeedsBoth =>
+      'Fitur ini membutuhkan izin kesehatan dan keuangan sekaligus; jika salah satu kurang, fitur tetap mati.';
+
+  @override
+  String get consentGrantFinance => 'Izinkan teks keuangan';
+
+  @override
+  String get consentGrantRelationships => 'Izinkan catatan hubungan';
+
+  @override
+  String get consentOutcomeSignedOut => 'Masuk dulu untuk memakai izin ini.';
+
+  @override
+  String get consentOutcomeStorageFailed =>
+      'Keputusan tidak bisa disimpan; izin tidak diaktifkan.';
+
+  @override
+  String get consentOutcomeServerPending =>
+      'Tersimpan, tetapi belum sampai ke server; akan dicoba lagi saat aplikasi dibuka ulang, saat kamu masuk lagi, atau saat layar ini dibuka.';
+
+  @override
+  String get consentOutcomeWithdrawnUnsaved =>
+      'Izin dimatikan tetapi catatannya tidak bisa disimpan; periksa lagi saat aplikasi dibuka ulang.';
+
+  @override
+  String get privacyConsentCardTitle => 'Izin';
+
+  @override
+  String get privacyConsentCardBody =>
+      'Lihat dan ubah apa yang boleh dilakukan LifeOS dengan AI, data kesehatan, laporan kerusakan, dan akses eksternal. Setiap izin terpisah dan tetap mati sampai kamu menyalakannya.';
+
+  @override
+  String get privacyConsentCardButton => 'Kelola izin';
 
   @override
   String get appFailureNetworkWhat =>

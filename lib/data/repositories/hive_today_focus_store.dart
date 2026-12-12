@@ -1,20 +1,23 @@
-import 'package:lifeos/core/storage/hive_service.dart';
+import 'package:lifeos/core/storage/today_focus_box.dart';
 import 'package:lifeos/domain/today/priority/today_focus.dart';
 
-/// [TodayFocusStore]: sahip kapsamlı Hive `app_meta` dilimi (`scopes[<sahip>]`).
+/// [TodayFocusStore]: sahip kapsamlı ŞİFRELİ Hive kutusu (`today_focus`,
+/// anahtar = sahip kapsamı; YENİ-10 dilim 5, eskiden düz `app_meta` dilimi).
 ///
-/// Bu dilim `HiveService.clearScopeData` ile sahip için tamamen silinir
-/// (hesap silme akışı); hesap değişince başka sahibin
-/// tercihi okunmaz. Yeni Drift şeması yok; ağ yok.
+/// Kayıt `HiveService.clearScopeData` ile sahip için silinir (hesap silme
+/// akışı); hesap değişince başka sahibin tercihi okunmaz. Veri anahtarı
+/// yokken yazma fırlatır (hiçbir şey yazılmaz/silinmez), okuma boş küme
+/// döner. Yeni Drift şeması yok; ağ yok.
 class HiveTodayFocusStore implements TodayFocusStore {
   const HiveTodayFocusStore();
 
-  static const metaKey = 'todayFocusAreas';
+  /// Eski `app_meta` anahtarı (göç ve sözleşme testleri için).
+  static const metaKey = TodayFocusBox.legacyMetaKey;
 
   @override
   Future<Set<TodayFocusArea>> read() async {
     try {
-      return decodeTodayFocusAreas(HiveService.readScopedMeta()[metaKey]);
+      return decodeTodayFocusAreas(TodayFocusBox.read());
     } on Object {
       return const {};
     }
@@ -22,15 +25,8 @@ class HiveTodayFocusStore implements TodayFocusStore {
 
   @override
   Future<void> write(Set<TodayFocusArea> areas) async {
-    final meta = HiveService.readScopedMeta();
-    if (areas.isEmpty) {
-      meta.remove(metaKey);
-    } else {
-      meta[metaKey] = encodeTodayFocusAreas(areas);
-    }
-    await HiveService.writeScopedMeta(meta);
-    if (decodeTodayFocusAreas(HiveService.readScopedMeta()[metaKey]).length !=
-        areas.length) {
+    await TodayFocusBox.write(encodeTodayFocusAreas(areas));
+    if (decodeTodayFocusAreas(TodayFocusBox.read()).length != areas.length) {
       throw StateError('Today focus areas were not saved');
     }
   }

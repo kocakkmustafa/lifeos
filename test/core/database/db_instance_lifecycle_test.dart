@@ -182,14 +182,16 @@ void main() {
   );
 
   test(
-    'actual rejected second production opener and its failed close do not consume the first registration',
+    'actual rejected second production opener and its close do not consume the first registration',
     () async {
       final first = production();
       await query(first);
       final second = production();
       await expectLater(query(second), throwsAssertionError);
       expect(DbInstanceGuard.openCount, 1);
-      await expectLater(second.close(), throwsAssertionError);
+      // LIFE-229A: açılamamış örneğin kapanışı artık düşmez (aksi halde anahtarı
+      // yitik telefonda sıfırlama düşerdi); kayıt yine tüketilmez.
+      await expectLater(second.close(), completes);
       expect(DbInstanceGuard.openCount, 1);
       await query(first);
       await first.close();
