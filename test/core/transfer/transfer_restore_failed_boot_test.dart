@@ -610,7 +610,10 @@ void main() {
       // ±64 bayttan çok kaydırır. Zaman damgası uzunluğu için küçük pay bırakıldı.
       expect(filled['hive_encryption_migration.hive'], 25);
       expect(filled['box_cipher_registry.hive'], 728);
-      expect(filled['app_meta.hive'], closeTo(2199, 64));
+      // LIFE-245/246 (1.6.x): açılış, profil/seri ve sağlık günlüğü sahiplenme
+      // işaretlerini ayrı iki app_meta çerçevesi olarak yazar (ölçüm 3630, bu
+      // koşuda); kurulum durumudur, her kurulumda bir kez.
+      expect(filled['app_meta.hive'], closeTo(3630, 64));
       expect(filled['app_health_logs.hive'], closeTo(5729, 64));
       expect(all.length, 38);
     }, timeout: slow);
