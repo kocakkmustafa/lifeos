@@ -839,6 +839,7 @@ class HiveService {
   }
 
   static String _scope() => ScopeService.currentScope();
+  static Box<Map> get _healthBox => Hive.box<Map>(_healthDailyEntriesBoxName);
   static String _scopedKey(String scope, String id) => '$scope::$id';
   static bool _isScopedKey(Object? key, String scope) =>
       key.toString().startsWith('$scope::');
@@ -2419,7 +2420,7 @@ class HiveService {
       ready: _initialized,
       readMeta: readAppMeta,
       writeMeta: writeAppMeta,
-      box: () => Hive.box<Map>(_healthDailyEntriesBoxName),
+      box: () => _healthBox,
       notify: _notifyDataChanged,
     );
   }
@@ -2658,10 +2659,11 @@ class HiveService {
     // account signs in next adopts them.
     'entitlementScopeAdopted',
     'entitlementAdoptedBy',
-    // LIFE-245: profil/seri sahiplenme işareti, aynı gerekçeyle kuruluma ait.
+    // LIFE-245/246: profil/seri/sağlık sahiplenme işaretleri, kuruluma ait.
     'profileStreakScopeAdopted',
     'profileStreakAdoptedBy',
-    ...HealthEntryStore.metaFlagKeys, // LIFE-246: sağlık günlüğü işareti
+    'healthEntriesScopeAdopted',
+    'healthEntriesAdoptedBy',
   };
 
   /// Clears this scope's app_meta slice AND every unscoped key that is not in
@@ -3044,9 +3046,7 @@ class HiveService {
 
   static List<Map<String, dynamic>> readRecentHealthEntries(int days) {
     try {
-      // LIFE-246: yalnız geçerli hesabın `<scope>::` kayıtları.
-      final box = Hive.box<Map>(_healthDailyEntriesBoxName);
-      return HealthEntryStore.recent(box, _scope(), days);
+      return HealthEntryStore.recent(_healthBox, _scope(), days);
     } catch (_) {
       return [];
     }
@@ -3093,8 +3093,7 @@ class HiveService {
 
   static Map<String, dynamic>? readHealthEntry(String dateKey) {
     try {
-      final box = Hive.box<Map>(_healthDailyEntriesBoxName);
-      return HealthEntryStore.get(box, _scope(), dateKey);
+      return HealthEntryStore.get(_healthBox, _scope(), dateKey);
     } catch (_) {
       return null;
     }
@@ -3105,8 +3104,7 @@ class HiveService {
     Map<String, dynamic> data,
   ) async {
     try {
-      final box = Hive.box<Map>(_healthDailyEntriesBoxName);
-      await box.put(_scopedKey(_scope(), dateKey), data);
+      await _healthBox.put(_scopedKey(_scope(), dateKey), data);
       _notifyDataChanged();
     } catch (_) {}
   }
