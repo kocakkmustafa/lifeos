@@ -265,10 +265,10 @@ const Map<String, Decision> _persistentDirUsers = {
 /// (ör. JSON yedek Drift'i de taşırsa) ilgili test düşer ve liste güncellenir.
 const Map<String, Decision> _gaps = {
   'json_yedek': Decision(
-    Scope.missing,
-    'JSON yedek yalnız 4 izleyici kutusu + günlük taşır; Drift tablolarının '
-    'tamamı ve diğer kullanıcı kutuları JSON yedekte YOK. Tam kopya yalnız '
-    'taşıma paketinde. (EKSİK · büyük · YENİ-58)',
+    Scope.outOfScope,
+    'şifresiz düz JSON; tam kopya şifreli taşıma paketinde; ekran kısmi '
+    'diyor ve taşıma dosyasına yönlendiriyor (YENİ-58 kararı: kapsam '
+    'genişletilmez)',
   ),
   'disa_aktarim': Decision(
     Scope.missing,
@@ -587,8 +587,9 @@ void main() {
       }
     }
     expect(_gaps.keys.toSet(), {'json_yedek', 'disa_aktarim'});
+    expect(_gaps['json_yedek']!.scope, Scope.outOfScope);
+    expect(_gaps['disa_aktarim']!.scope, Scope.missing);
     for (final e in _gaps.entries) {
-      expect(e.value.scope, Scope.missing, reason: e.key);
       expect(e.value.note.trim(), isNotEmpty);
     }
     // Önbellek gerekçesi "kişisel veri taşımaz" DEMEZ.
@@ -683,7 +684,7 @@ void main() {
       // Boşluk gerçek ve kayıtlı: kapanınca bu test düşer, _gaps güncellenir.
       expect(jsonMissing, isNotEmpty);
       expect(exportMissing, isNotEmpty);
-      expect(_gaps['json_yedek']!.scope, Scope.missing);
+      expect(_gaps['json_yedek']!.scope, Scope.outOfScope);
       expect(_gaps['disa_aktarim']!.scope, Scope.missing);
       // Sınıflı kutu sayısı sabit değil, ama her sınıf dolu olmalı.
       expect(_boxes.values.toSet(), BoxClass.values.toSet());
