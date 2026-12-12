@@ -294,9 +294,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get brainCrossPatternsHero => '跨领域关联。';
 
   @override
-  String brainInsightsLoadError(Object error) {
-    return '无法加载洞察：$error';
-  }
+  String get appFailureDetailsLabel => '详情';
 
   @override
   String get brainAskSectionLabel => '询问大脑';
@@ -851,11 +849,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get aiReportSaved => '谢谢，报告已保存在此设备上。';
-
-  @override
-  String brainSettingsCellCountReadError(Object error) {
-    return '无法读取知识单元数量：$error';
-  }
 
   @override
   String get brainSettingsResetSection => '🗑 重置大脑';
@@ -5232,11 +5225,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get doctorReportGenerate => '生成并分享';
 
   @override
-  String doctorReportFailed(Object error) {
-    return '无法生成报告：$error';
-  }
-
-  @override
   String get settingsRowBackupTitle => '备份';
 
   @override
@@ -6969,11 +6957,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get templatesStartStepByStep => '逐步开始';
 
   @override
-  String templatesSaveFailed(Object error) {
-    return '无法保存例行事项：$error';
-  }
-
-  @override
   String templatesAddedToList(Object title) {
     return '✓ “$title”已添加到例行事项列表';
   }
@@ -7002,11 +6985,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get templatesNextStep => '下一步';
-
-  @override
-  String templatesAddFailed(Object error) {
-    return '无法添加：$error';
-  }
 
   @override
   String get templatesUniversalTitle => '书库';
@@ -10343,11 +10321,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get aiJournalCloudDisabled => 'AI 未启用。文本已保留，仍可手动记录。';
 
   @override
-  String aiJournalStatusError(String error) {
-    return '错误：$error';
-  }
-
-  @override
   String routinesBuilderSaveFailedSnack(String error) {
     return '无法保存：$error';
   }
@@ -10474,11 +10447,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get sysRecoveryConfirm => '确认';
-
-  @override
-  String sysRecoveryResetFailed(String error) {
-    return '重置失败：$error';
-  }
 
   @override
   String get safeRecoveryCriticalError => '严重错误';
@@ -12036,11 +12004,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get importWarnMultiMood => '部分日期有多条心情记录，仅保留了文件中最后一条。';
-
-  @override
-  String importErrorRead(String error) {
-    return '无法读取文件：$error';
-  }
 
   @override
   String get coursesTitle => '课程';
@@ -14256,6 +14219,29 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get appFailureUnknownAction => '请重启应用。如果问题持续，请联系支持。';
+
+  @override
+  String get consentCardTitle => '需要授权';
+
+  @override
+  String consentCardBody(String classes) {
+    return '此请求包含以下类别的数据：$classes。发送前需要你先允许。';
+  }
+
+  @override
+  String get consentCardOpen => '打开权限';
+
+  @override
+  String get consentCardClassNormal => '一般';
+
+  @override
+  String get consentCardClassHealth => '健康';
+
+  @override
+  String get consentCardClassFinance => '财务';
+
+  @override
+  String get consentCardClassRelationships => '人际关系';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hans`).
@@ -14548,9 +14534,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get brainCrossPatternsHero => '跨领域关联。';
 
   @override
-  String brainInsightsLoadError(Object error) {
-    return '无法加载洞察：$error';
-  }
+  String get appFailureDetailsLabel => '详情';
 
   @override
   String get brainAskSectionLabel => '询问大脑';
@@ -15105,11 +15089,6 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get aiReportSaved => '谢谢，报告已保存在此设备上。';
-
-  @override
-  String brainSettingsCellCountReadError(Object error) {
-    return '无法读取知识单元数量：$error';
-  }
 
   @override
   String get brainSettingsResetSection => '🗑 重置大脑';
@@ -19486,11 +19465,6 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get doctorReportGenerate => '生成并分享';
 
   @override
-  String doctorReportFailed(Object error) {
-    return '无法生成报告：$error';
-  }
-
-  @override
   String get settingsRowBackupTitle => '备份';
 
   @override
@@ -21223,11 +21197,6 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get templatesStartStepByStep => '逐步开始';
 
   @override
-  String templatesSaveFailed(Object error) {
-    return '无法保存例行事项：$error';
-  }
-
-  @override
   String templatesAddedToList(Object title) {
     return '✓ “$title”已添加到例行事项列表';
   }
@@ -21256,11 +21225,6 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get templatesNextStep => '下一步';
-
-  @override
-  String templatesAddFailed(Object error) {
-    return '无法添加：$error';
-  }
 
   @override
   String get templatesUniversalTitle => '书库';
@@ -24597,11 +24561,6 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get aiJournalCloudDisabled => 'AI 未启用。文本已保留，仍可手动记录。';
 
   @override
-  String aiJournalStatusError(String error) {
-    return '错误：$error';
-  }
-
-  @override
   String routinesBuilderSaveFailedSnack(String error) {
     return '无法保存：$error';
   }
@@ -24728,11 +24687,6 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get sysRecoveryConfirm => '确认';
-
-  @override
-  String sysRecoveryResetFailed(String error) {
-    return '重置失败：$error';
-  }
 
   @override
   String get safeRecoveryCriticalError => '严重错误';
@@ -26290,11 +26244,6 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get importWarnMultiMood => '部分日期有多条心情记录，仅保留了文件中最后一条。';
-
-  @override
-  String importErrorRead(String error) {
-    return '无法读取文件：$error';
-  }
 
   @override
   String get coursesTitle => '课程';
@@ -28510,4 +28459,27 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get appFailureUnknownAction => '请重启应用。如果问题持续，请联系支持。';
+
+  @override
+  String get consentCardTitle => '需要授权';
+
+  @override
+  String consentCardBody(String classes) {
+    return '此请求包含以下类别的数据：$classes。发送前需要你先允许。';
+  }
+
+  @override
+  String get consentCardOpen => '打开权限';
+
+  @override
+  String get consentCardClassNormal => '一般';
+
+  @override
+  String get consentCardClassHealth => '健康';
+
+  @override
+  String get consentCardClassFinance => '财务';
+
+  @override
+  String get consentCardClassRelationships => '人际关系';
 }

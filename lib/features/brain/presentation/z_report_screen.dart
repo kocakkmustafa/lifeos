@@ -1,6 +1,7 @@
 import 'package:lifeos/app/di/ai_gateway_providers.dart';
 import 'package:lifeos/core/services/ai_gateway.dart';
 import 'package:lifeos/shared/widgets/ai_text_sharing.dart';
+import 'package:lifeos/shared/widgets/consent_required_card.dart';
 
 import 'dart:async';
 import 'dart:io';
@@ -480,6 +481,8 @@ class _ZReportScreenState extends ConsumerState<_ZReportBody>
         );
         return; // Transcript kept; nothing was sent to a model or saved.
       }
+      if (await showConsentCardIfNeeded(context, e)) return;
+      if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(

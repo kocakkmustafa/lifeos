@@ -669,11 +669,11 @@ abstract class AppLocalizations {
   /// **'Cross patterns.'**
   String get brainCrossPatternsHero;
 
-  /// No description provided for @brainInsightsLoadError.
+  /// No description provided for @appFailureDetailsLabel.
   ///
   /// In en, this message translates to:
-  /// **'Couldn\'t load insights: {error}'**
-  String brainInsightsLoadError(Object error);
+  /// **'Details'**
+  String get appFailureDetailsLabel;
 
   /// No description provided for @brainAskSectionLabel.
   ///
@@ -1648,12 +1648,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Thanks — your report is saved on this device.'**
   String get aiReportSaved;
-
-  /// No description provided for @brainSettingsCellCountReadError.
-  ///
-  /// In en, this message translates to:
-  /// **'Couldn\'t read cell count: {error}'**
-  String brainSettingsCellCountReadError(Object error);
 
   /// No description provided for @brainSettingsResetSection.
   ///
@@ -9963,12 +9957,6 @@ abstract class AppLocalizations {
   /// **'Generate & share'**
   String get doctorReportGenerate;
 
-  /// No description provided for @doctorReportFailed.
-  ///
-  /// In en, this message translates to:
-  /// **'Couldn\'t generate the report: {error}'**
-  String doctorReportFailed(Object error);
-
   /// No description provided for @settingsRowBackupTitle.
   ///
   /// In en, this message translates to:
@@ -13013,12 +13001,6 @@ abstract class AppLocalizations {
   /// **'Start step by step'**
   String get templatesStartStepByStep;
 
-  /// No description provided for @templatesSaveFailed.
-  ///
-  /// In en, this message translates to:
-  /// **'Could not save routine: {error}'**
-  String templatesSaveFailed(Object error);
-
   /// No description provided for @templatesAddedToList.
   ///
   /// In en, this message translates to:
@@ -13066,12 +13048,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Next step'**
   String get templatesNextStep;
-
-  /// No description provided for @templatesAddFailed.
-  ///
-  /// In en, this message translates to:
-  /// **'Could not add: {error}'**
-  String templatesAddFailed(Object error);
 
   /// No description provided for @templatesUniversalTitle.
   ///
@@ -19313,12 +19289,6 @@ abstract class AppLocalizations {
   /// **'AI is not enabled. Your text is kept; manual entry remains available.'**
   String get aiJournalCloudDisabled;
 
-  /// No description provided for @aiJournalStatusError.
-  ///
-  /// In en, this message translates to:
-  /// **'Error: {error}'**
-  String aiJournalStatusError(String error);
-
   /// No description provided for @routinesBuilderSaveFailedSnack.
   ///
   /// In en, this message translates to:
@@ -19552,12 +19522,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Confirm'**
   String get sysRecoveryConfirm;
-
-  /// No description provided for @sysRecoveryResetFailed.
-  ///
-  /// In en, this message translates to:
-  /// **'Failed to reset: {error}'**
-  String sysRecoveryResetFailed(String error);
 
   /// No description provided for @safeRecoveryCriticalError.
   ///
@@ -22378,12 +22342,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Some days had more than one mood entry — only the last one in the file was kept.'**
   String get importWarnMultiMood;
-
-  /// No description provided for @importErrorRead.
-  ///
-  /// In en, this message translates to:
-  /// **'Could not read the file: {error}'**
-  String importErrorRead(String error);
 
   /// No description provided for @coursesTitle.
   ///
@@ -26082,6 +26040,48 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Restart the app. If it keeps happening, contact support.'**
   String get appFailureUnknownAction;
+
+  /// No description provided for @consentCardTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Permission needed'**
+  String get consentCardTitle;
+
+  /// No description provided for @consentCardBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This request includes {classes} data. You need to allow it before it can be sent.'**
+  String consentCardBody(String classes);
+
+  /// No description provided for @consentCardOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Open permissions'**
+  String get consentCardOpen;
+
+  /// No description provided for @consentCardClassNormal.
+  ///
+  /// In en, this message translates to:
+  /// **'everyday'**
+  String get consentCardClassNormal;
+
+  /// No description provided for @consentCardClassHealth.
+  ///
+  /// In en, this message translates to:
+  /// **'health'**
+  String get consentCardClassHealth;
+
+  /// No description provided for @consentCardClassFinance.
+  ///
+  /// In en, this message translates to:
+  /// **'finance'**
+  String get consentCardClassFinance;
+
+  /// No description provided for @consentCardClassRelationships.
+  ///
+  /// In en, this message translates to:
+  /// **'relationship'**
+  String get consentCardClassRelationships;
 }
 
 class _AppLocalizationsDelegate

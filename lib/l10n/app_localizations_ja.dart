@@ -299,9 +299,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get brainCrossPatternsHero => '分野をまたぐパターン。';
 
   @override
-  String brainInsightsLoadError(Object error) {
-    return '分析を読み込めませんでした：$error';
-  }
+  String get appFailureDetailsLabel => '詳細';
 
   @override
   String get brainAskSectionLabel => 'BRAINに質問';
@@ -866,11 +864,6 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get aiReportSaved => 'ありがとうございます。報告をこの端末に保存しました。';
-
-  @override
-  String brainSettingsCellCountReadError(Object error) {
-    return 'セル数を読み取れませんでした：$error';
-  }
 
   @override
   String get brainSettingsResetSection => '🗑 BRAINをリセット';
@@ -5286,11 +5279,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get doctorReportGenerate => '作成して共有';
 
   @override
-  String doctorReportFailed(Object error) {
-    return 'レポートを作成できませんでした：$error';
-  }
-
-  @override
   String get settingsRowBackupTitle => 'バックアップ';
 
   @override
@@ -7039,11 +7027,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get templatesStartStepByStep => 'ステップごとに開始';
 
   @override
-  String templatesSaveFailed(Object error) {
-    return 'ルーティンを保存できませんでした：$error';
-  }
-
-  @override
   String templatesAddedToList(Object title) {
     return '✓「$title」をルーティン一覧に追加しました';
   }
@@ -7072,11 +7055,6 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get templatesNextStep => '次のステップ';
-
-  @override
-  String templatesAddFailed(Object error) {
-    return '追加できませんでした：$error';
-  }
 
   @override
   String get templatesUniversalTitle => 'ライブラリ';
@@ -10452,11 +10430,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get aiJournalCloudDisabled => 'AIは無効です。テキストは保持され、手動入力は引き続き利用できます。';
 
   @override
-  String aiJournalStatusError(String error) {
-    return 'エラー：$error';
-  }
-
-  @override
   String routinesBuilderSaveFailedSnack(String error) {
     return '保存できませんでした：$error';
   }
@@ -10585,11 +10558,6 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get sysRecoveryConfirm => '確認';
-
-  @override
-  String sysRecoveryResetFailed(String error) {
-    return 'リセットに失敗しました：$error';
-  }
 
   @override
   String get safeRecoveryCriticalError => '重大なエラー';
@@ -12162,11 +12130,6 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get importWarnMultiMood => '同じ日に複数の気分の記録がある場合、ファイル内の最後の記録だけを保持しました。';
-
-  @override
-  String importErrorRead(String error) {
-    return 'ファイルを読み取れませんでした：$error';
-  }
 
   @override
   String get coursesTitle => '講座';
@@ -14414,4 +14377,27 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get appFailureUnknownAction => 'アプリを再起動してください。続く場合はサポートにお問い合わせください。';
+
+  @override
+  String get consentCardTitle => '許可が必要です';
+
+  @override
+  String consentCardBody(String classes) {
+    return 'このリクエストには次の分野のデータが含まれます：$classes。送信する前に許可してください。';
+  }
+
+  @override
+  String get consentCardOpen => '許可を開く';
+
+  @override
+  String get consentCardClassNormal => '一般';
+
+  @override
+  String get consentCardClassHealth => '健康';
+
+  @override
+  String get consentCardClassFinance => 'お金';
+
+  @override
+  String get consentCardClassRelationships => '人間関係';
 }

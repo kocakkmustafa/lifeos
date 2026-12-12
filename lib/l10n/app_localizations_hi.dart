@@ -320,9 +320,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get brainCrossPatternsHero => 'अलग-अलग क्षेत्रों के पैटर्न।';
 
   @override
-  String brainInsightsLoadError(Object error) {
-    return 'विश्लेषण लोड नहीं हो सका: $error';
-  }
+  String get appFailureDetailsLabel => 'विवरण';
 
   @override
   String get brainAskSectionLabel => 'ब्रेन से पूछें';
@@ -904,11 +902,6 @@ class AppLocalizationsHi extends AppLocalizations {
   @override
   String get aiReportSaved =>
       'धन्यवाद — आपकी रिपोर्ट इस डिवाइस पर सहेज दी गई है।';
-
-  @override
-  String brainSettingsCellCountReadError(Object error) {
-    return 'सेल की संख्या नहीं पढ़ी जा सकी: $error';
-  }
 
   @override
   String get brainSettingsResetSection => '🗑 ब्रेन रीसेट करें';
@@ -5440,11 +5433,6 @@ class AppLocalizationsHi extends AppLocalizations {
   String get doctorReportGenerate => 'बनाएँ और साझा करें';
 
   @override
-  String doctorReportFailed(Object error) {
-    return 'रिपोर्ट नहीं बनाई जा सकी: $error';
-  }
-
-  @override
   String get settingsRowBackupTitle => 'बैकअप';
 
   @override
@@ -7236,11 +7224,6 @@ class AppLocalizationsHi extends AppLocalizations {
   String get templatesStartStepByStep => 'कदम-दर-कदम शुरू करें';
 
   @override
-  String templatesSaveFailed(Object error) {
-    return 'दिनचर्या सहेजी नहीं जा सकी: $error';
-  }
-
-  @override
   String templatesAddedToList(Object title) {
     return '✓ “$title” आपकी दिनचर्या सूची में जोड़ा गया';
   }
@@ -7269,11 +7252,6 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get templatesNextStep => 'अगला चरण';
-
-  @override
-  String templatesAddFailed(Object error) {
-    return 'जोड़ा नहीं जा सका: $error';
-  }
 
   @override
   String get templatesUniversalTitle => 'लाइब्रेरी';
@@ -10761,11 +10739,6 @@ class AppLocalizationsHi extends AppLocalizations {
       'AI चालू नहीं है। आपका लिखा हुआ सुरक्षित है; खुद प्रविष्टि करना उपलब्ध है।';
 
   @override
-  String aiJournalStatusError(String error) {
-    return 'त्रुटि: $error';
-  }
-
-  @override
   String routinesBuilderSaveFailedSnack(String error) {
     return 'सहेजा नहीं जा सका: $error';
   }
@@ -10901,11 +10874,6 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get sysRecoveryConfirm => 'पुष्टि करें';
-
-  @override
-  String sysRecoveryResetFailed(String error) {
-    return 'रीसेट नहीं हो सका: $error';
-  }
 
   @override
   String get safeRecoveryCriticalError => 'गंभीर त्रुटि';
@@ -12569,11 +12537,6 @@ class AppLocalizationsHi extends AppLocalizations {
   @override
   String get importWarnMultiMood =>
       'कुछ दिनों में मनोदशा की एक से अधिक प्रविष्टियाँ थीं — फ़ाइल की केवल अंतिम प्रविष्टि रखी गई।';
-
-  @override
-  String importErrorRead(String error) {
-    return 'फ़ाइल पढ़ी नहीं जा सकी: $error';
-  }
 
   @override
   String get coursesTitle => 'पाठ्यक्रम';
@@ -14886,4 +14849,27 @@ class AppLocalizationsHi extends AppLocalizations {
   @override
   String get appFailureUnknownAction =>
       'ऐप फिर से शुरू करें। समस्या बनी रहे तो सहायता से संपर्क करें।';
+
+  @override
+  String get consentCardTitle => 'अनुमति ज़रूरी है';
+
+  @override
+  String consentCardBody(String classes) {
+    return 'इस अनुरोध में इन क्षेत्रों का डेटा है: $classes। भेजने से पहले अनुमति देनी होगी।';
+  }
+
+  @override
+  String get consentCardOpen => 'अनुमतियाँ खोलें';
+
+  @override
+  String get consentCardClassNormal => 'सामान्य';
+
+  @override
+  String get consentCardClassHealth => 'स्वास्थ्य';
+
+  @override
+  String get consentCardClassFinance => 'वित्त';
+
+  @override
+  String get consentCardClassRelationships => 'रिश्ते';
 }

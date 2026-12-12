@@ -323,9 +323,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get brainCrossPatternsHero => 'Cruze padrões.';
 
   @override
-  String brainInsightsLoadError(Object error) {
-    return 'Não foi possível carregar as análises: $error';
-  }
+  String get appFailureDetailsLabel => 'Detalhes';
 
   @override
   String get brainAskSectionLabel => 'PERGUNTE AO BRAIN';
@@ -908,11 +906,6 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get aiReportSaved =>
       'Obrigado — seu relato foi salvo neste dispositivo.';
-
-  @override
-  String brainSettingsCellCountReadError(Object error) {
-    return 'Não foi possível ler a contagem de células: $error';
-  }
 
   @override
   String get brainSettingsResetSection => '🗑 REDEFINIR BRAIN';
@@ -5464,11 +5457,6 @@ class AppLocalizationsPt extends AppLocalizations {
   String get doctorReportGenerate => 'Gerar e compartilhar';
 
   @override
-  String doctorReportFailed(Object error) {
-    return 'Não foi possível gerar o relatório: $error';
-  }
-
-  @override
   String get settingsRowBackupTitle => 'Backup';
 
   @override
@@ -7273,11 +7261,6 @@ class AppLocalizationsPt extends AppLocalizations {
   String get templatesStartStepByStep => 'Começar passo a passo';
 
   @override
-  String templatesSaveFailed(Object error) {
-    return 'Não foi possível salvar a rotina: $error';
-  }
-
-  @override
   String templatesAddedToList(Object title) {
     return '✓ \"$title\" adicionado à sua lista de rotinas';
   }
@@ -7306,11 +7289,6 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get templatesNextStep => 'Próximo passo';
-
-  @override
-  String templatesAddFailed(Object error) {
-    return 'Não foi possível adicionar: $error';
-  }
 
   @override
   String get templatesUniversalTitle => 'Biblioteca';
@@ -10816,11 +10794,6 @@ class AppLocalizationsPt extends AppLocalizations {
       'A IA não está ativada. Seu texto foi mantido; o registro manual continua disponível.';
 
   @override
-  String aiJournalStatusError(String error) {
-    return 'Erro: $error';
-  }
-
-  @override
   String routinesBuilderSaveFailedSnack(String error) {
     return 'Não foi possível salvar: $error';
   }
@@ -10958,11 +10931,6 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get sysRecoveryConfirm => 'Confirmar';
-
-  @override
-  String sysRecoveryResetFailed(String error) {
-    return 'Falha ao redefinir: $error';
-  }
 
   @override
   String get safeRecoveryCriticalError => 'ERRO CRÍTICO';
@@ -12638,11 +12606,6 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get importWarnMultiMood =>
       'Alguns dias tinham mais de um registro de humor — apenas o último do arquivo foi mantido.';
-
-  @override
-  String importErrorRead(String error) {
-    return 'Não foi possível ler o arquivo: $error';
-  }
 
   @override
   String get coursesTitle => 'Cursos';
@@ -14964,6 +14927,29 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get appFailureUnknownAction =>
       'Reinicie o app. Se continuar, fale com o suporte.';
+
+  @override
+  String get consentCardTitle => 'Permissão necessária';
+
+  @override
+  String consentCardBody(String classes) {
+    return 'Este pedido inclui dados destas áreas: $classes. Para enviar, é preciso permitir antes.';
+  }
+
+  @override
+  String get consentCardOpen => 'Abrir permissões';
+
+  @override
+  String get consentCardClassNormal => 'geral';
+
+  @override
+  String get consentCardClassHealth => 'saúde';
+
+  @override
+  String get consentCardClassFinance => 'finanças';
+
+  @override
+  String get consentCardClassRelationships => 'relacionamentos';
 }
 
 /// The translations for Portuguese, as used in Brazil (`pt_BR`).
@@ -15285,9 +15271,7 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   String get brainCrossPatternsHero => 'Cruze padrões.';
 
   @override
-  String brainInsightsLoadError(Object error) {
-    return 'Não foi possível carregar as análises: $error';
-  }
+  String get appFailureDetailsLabel => 'Detalhes';
 
   @override
   String get brainAskSectionLabel => 'PERGUNTE AO BRAIN';
@@ -15870,11 +15854,6 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   @override
   String get aiReportSaved =>
       'Obrigado — seu relato foi salvo neste dispositivo.';
-
-  @override
-  String brainSettingsCellCountReadError(Object error) {
-    return 'Não foi possível ler a contagem de células: $error';
-  }
 
   @override
   String get brainSettingsResetSection => '🗑 REDEFINIR BRAIN';
@@ -20426,11 +20405,6 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   String get doctorReportGenerate => 'Gerar e compartilhar';
 
   @override
-  String doctorReportFailed(Object error) {
-    return 'Não foi possível gerar o relatório: $error';
-  }
-
-  @override
   String get settingsRowBackupTitle => 'Backup';
 
   @override
@@ -22235,11 +22209,6 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   String get templatesStartStepByStep => 'Começar passo a passo';
 
   @override
-  String templatesSaveFailed(Object error) {
-    return 'Não foi possível salvar a rotina: $error';
-  }
-
-  @override
   String templatesAddedToList(Object title) {
     return '✓ \"$title\" adicionado à sua lista de rotinas';
   }
@@ -22268,11 +22237,6 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String get templatesNextStep => 'Próximo passo';
-
-  @override
-  String templatesAddFailed(Object error) {
-    return 'Não foi possível adicionar: $error';
-  }
 
   @override
   String get templatesUniversalTitle => 'Biblioteca';
@@ -25778,11 +25742,6 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
       'A IA não está ativada. Seu texto foi mantido; o registro manual continua disponível.';
 
   @override
-  String aiJournalStatusError(String error) {
-    return 'Erro: $error';
-  }
-
-  @override
   String routinesBuilderSaveFailedSnack(String error) {
     return 'Não foi possível salvar: $error';
   }
@@ -25920,11 +25879,6 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String get sysRecoveryConfirm => 'Confirmar';
-
-  @override
-  String sysRecoveryResetFailed(String error) {
-    return 'Falha ao redefinir: $error';
-  }
 
   @override
   String get safeRecoveryCriticalError => 'ERRO CRÍTICO';
@@ -27600,11 +27554,6 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   @override
   String get importWarnMultiMood =>
       'Alguns dias tinham mais de um registro de humor — apenas o último do arquivo foi mantido.';
-
-  @override
-  String importErrorRead(String error) {
-    return 'Não foi possível ler o arquivo: $error';
-  }
 
   @override
   String get coursesTitle => 'Cursos';
@@ -29926,4 +29875,27 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   @override
   String get appFailureUnknownAction =>
       'Reinicie o app. Se continuar, fale com o suporte.';
+
+  @override
+  String get consentCardTitle => 'Permissão necessária';
+
+  @override
+  String consentCardBody(String classes) {
+    return 'Este pedido inclui dados destas áreas: $classes. Para enviar, é preciso permitir antes.';
+  }
+
+  @override
+  String get consentCardOpen => 'Abrir permissões';
+
+  @override
+  String get consentCardClassNormal => 'geral';
+
+  @override
+  String get consentCardClassHealth => 'saúde';
+
+  @override
+  String get consentCardClassFinance => 'finanças';
+
+  @override
+  String get consentCardClassRelationships => 'relacionamentos';
 }
