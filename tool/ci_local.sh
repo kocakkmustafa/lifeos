@@ -18,6 +18,7 @@
 # Yeniden giriş (iç içe istek yok): AGIR_IS_KILIDI_TUTULUYOR=1 ise çağıran kilidi ZATEN tutuyordur (örn.
 #   `AGIR_IS_KILIDI_TUTULUYOR=1 agir-is-kilidi calistir -- tool/ci_local.sh`); ağır adımlar kilidi yeniden istemez, kayıtta "kilit=dış".
 #   Betik kilidi kendisi aldığında adımın çocuklarına da bu değişkeni verir: adım içindeki iç içe istek ikinci yuvayı beklemez.
+#   UYARI: değişkeni kabukta kalıcı `export` ETME ve kilidi tutmayan bir çağrıya verme; etkisi --no-lock gibidir (kilitsiz koşu).
 #
 # Denetlenen depo: bu betiğin bulunduğu worktree (kökü betik konumundan alınır; her worktree kendi tool/ci_local.sh'ini koşar).
 #
@@ -63,7 +64,7 @@ while [ $# -gt 0 ]; do
     --no-lock) USE_LOCK=0 ;;
     --only) shift; ONLY="${1:-}"; [ -n "$ONLY" ] || { echo "--only adım listesi ister (örn. deno,secrets)" >&2; exit 64; } ;;
     --out) shift; OUT="${1:-}"; [ -n "$OUT" ] || { echo "--out bir dizin ister" >&2; exit 64; } ;;
-    -h|--help) sed -n '2,40p' "$0"; exit 0 ;;
+    -h|--help) sed -n '2,41p' "$0"; exit 0 ;;
     *) echo "bilinmeyen seçenek: $1 (tool/ci_local.sh --help)" >&2; exit 64 ;;
   esac
   shift
@@ -187,7 +188,8 @@ run_step() {
     "$@" > "$log" 2>&1 || rc=$?
   elif [ "$heavy" = 1 ] && [ -n "$LOCK" ]; then
     lock=evet
-    AGIR_IS_KILIDI_TUTULUYOR=1 "$LOCK" calistir -- "$@" > "$log" 2>&1 || rc=$?
+    # Değişken yalnız kilit ALINDIKTAN sonra koşan çocuğa verilir (kilit aracının kendi ortamına değil).
+    "$LOCK" calistir -- env AGIR_IS_KILIDI_TUTULUYOR=1 "$@" > "$log" 2>&1 || rc=$?
   else
     [ "$heavy" = 1 ] && lock="$LOCK_LABEL"
     "$@" > "$log" 2>&1 || rc=$?
