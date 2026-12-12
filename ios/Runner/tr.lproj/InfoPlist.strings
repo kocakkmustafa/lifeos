@@ -3,7 +3,7 @@
 "NSMicrophoneUsageDescription" = "LifeOS, sesli günlük ve akşam Z-Raporu için mikrofonu kullanır. Konuşma tanıma, cihazınızın ve işletim sisteminizin sağladığı hizmetleri kullanabilir. Bu izin isteğe bağlıdır.";
 "NSPhotoLibraryUsageDescription" = "LifeOS, günlük kayıtlarınız ve sağlık takibiniz için yemek fotoğrafları seçmenizi sağlar. Bu izin isteğe bağlıdır.";
 "NSSpeechRecognitionUsageDescription" = "LifeOS, sesli günlük ve Z-Raporu kayıtlarınızı metne dönüştürmek için sistemin konuşma tanıma özelliğini kullanır. Kullanılabilirlik ve işleme, cihazınıza ve işletim sistemi ayarlarınıza bağlıdır. Bu izin isteğe bağlıdır.";
-"NSHealthShareUsageDescription" = "LifeOS, sağlık özetlerinizi oluşturmak için adım, kalp atış hızı ve kalp atış hızı değişkenliği, uyku, antrenman, kilo ve kandaki oksijen verilerini okur. Verileriniz cihazınızda şifreli olarak kalır.";
+"NSHealthShareUsageDescription" = "LifeOS, sağlık özetlerinizi oluşturmak için adım, kalp atış hızı, uyku, antrenman, kilo ve kandaki oksijen verilerini okur. Döngü bilginizi sağlık verilerinizden güncellerseniz adet günü verilerini de okur. Verileriniz cihazınızda şifreli olarak kalır.";
 "NSHealthUpdateUsageDescription" = "LifeOS, özetlerinizi oluşturmak için Apple Sağlık'tan yalnızca veri okur; geri veri yazmaz. Uygulamanın kullandığı sağlık çerçevesi yazma API'leri de içerdiği için bu açıklama gereklidir.";
 "NSFaceIDUsageDescription" = "LifeOS, Face ID'yi yalnız Uygulama kilidi açıkken uygulamanın kilidini açmak için kullanır. Yüz verin Apple'ın güvenli donanımından çıkmaz.";
 "TellIntentTitle" = "LifeOS'a anlat";
