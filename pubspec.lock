@@ -1168,26 +1168,26 @@ packages:
     dependency: "direct main"
     description:
       name: pdf_cos
-      sha256: "56a56ebdb912312d183ffb1c9b34e905d42b1b57fa5be28511f4bd6a65b8f828"
+      sha256: "9014cef777a7149992c18255a8fef978c2d052b903556bf2f59b910f166bed96"
       url: "https://pub.dev"
     source: hosted
-    version: "16.1.0"
+    version: "16.2.0"
   pdf_document:
     dependency: "direct main"
     description:
       name: pdf_document
-      sha256: "3d96647b91a686d22102cbe2edf51b6c2bf38f3ab354c4b2d9eb821bea8697a9"
+      sha256: fb9d10c99e593e144c6d5ff52ebfd843419e77d869820c19795b4af17b4c1bf7
       url: "https://pub.dev"
     source: hosted
-    version: "16.1.0"
+    version: "16.2.0"
   pdf_graphics:
     dependency: "direct main"
     description:
       name: pdf_graphics
-      sha256: "5ca3bb7d34db79c7dfb86646e724079bd237c19d8b73018784e2fb061be7b641"
+      sha256: "531d7f3e43ea3b36258567a013006ff5277630d38d178b86f0b4614718d9950b"
       url: "https://pub.dev"
     source: hosted
-    version: "16.1.0"
+    version: "16.2.0"
   pdf_widget_wrapper:
     dependency: transitive
     description:
@@ -1717,10 +1717,10 @@ packages:
     dependency: transitive
     description:
       name: test_api
-      sha256: "2a122cbe059f8b610d3a5415f42e255b6c17b1f21eee1d960f31080237fb4f11"
+      sha256: "0a10344e901e5b2e63819567951cb6a06673ed6b84f40462188ff5a0c41f371f"
       url: "https://pub.dev"
     source: hosted
-    version: "0.7.12"
+    version: "0.7.14"
   timeago:
     dependency: "direct main"
     description:

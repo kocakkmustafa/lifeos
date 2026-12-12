@@ -133,7 +133,7 @@ dependencies:
   local_auth: ^3.0.2
   # LIFE-P1-01e — PDF metin çıkarma (import hattı): saf Dart, Apache-2.0,
   # ağ/yerel ikili yok, OCR yok. Gerekçe: DECISIONS.md ADR-0010.
-  pdf_graphics: ^16.1.0
+  pdf_graphics: ^16.2.0
   pdf_document: ^16.1.0
   pdf_cos: ^16.1.0
 
