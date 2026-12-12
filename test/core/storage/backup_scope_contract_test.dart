@@ -221,6 +221,11 @@ const Set<String> _exportBoxes = {'lifeos_category_entries'};
 /// (Kaynakta kullanıcı eki / fotoğraf / ses için kalıcı dizin YOKTUR: ses ve
 /// fotoğraf geçici dizinde işlenir, kalıcı kaydı yalnız Drift/Hive'dadır.)
 const Map<String, Decision> _persistentDirUsers = {
+  'lib/features/system/recovery/boot_preparation.dart': Decision(
+    Scope.outOfScope,
+    'yalnız okur: Hive anahtarı yokken ana veri tabanı dolu mu (LIFE-228); '
+    'dosya yazmaz',
+  ),
   'lib/main.dart': Decision(
     Scope.outOfScope,
     'BackupExclusion.applyTo: yedek klasörünü cihaz yedeğinden çıkarır',

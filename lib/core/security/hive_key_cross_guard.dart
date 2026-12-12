@@ -1,0 +1,66 @@
+import 'dart:io';
+
+import 'package:flutter/foundation.dart';
+import 'package:path/path.dart' as p;
+
+import 'package:lifeos/core/database/encryption_key_manager.dart';
+
+/// LIFE-228: Hive anahtarı için çapraz koruma.
+///
+/// Hive anahtarı yok ve Hive kutuları boşken `HiveEncryptionService` yeni
+/// anahtar üretir. Anahtar deposu tümden silindiyse (Android anahtar dosyası,
+/// telefon değişimi) ama şifreli DB dosyaları dolu kaldıysa bu üretim, aynı
+/// anahtar kaybının Hive tarafında sessizce "temiz kurulum" sayılması demektir.
+///
+/// Koşul İKİLİDİR: (a) `lifeos_encrypted.sqlite` ya da `brain.sqlite` dolu
+/// (length > 0) VE (b) DB'nin etkin anahtar kimliği güvenli depoda yok.
+/// Yalnız (a) yetmez: temiz kurulumda `main()` brain açıcısı DB anahtarını ve
+/// `brain.sqlite`'ı Hive'dan ÖNCE üretir; o durumda (b) sağlanmaz. Dosya
+/// denetimi ya da anahtar okuması hata verirse kapalı kapıya (fail-closed)
+/// düşülür: true döner.
+class HiveKeyCrossGuard {
+  HiveKeyCrossGuard._();
+
+  static const List<String> dbFileNames = [
+    'lifeos_encrypted.sqlite',
+    'brain.sqlite',
+  ];
+
+  /// Test seam: dosya denetimini hata verdirmek için (C5).
+  @visibleForTesting
+  static int Function(File file)? debugLengthSync;
+
+  /// LIFE-228: önyükleme hazırlığı, Hive açılışındaki anahtar kaybını yalnız
+  /// BU durumda veri tabanı açılışına (kurtarma/«Yedeğim var» yolu) bırakabilir:
+  /// ana DB dosyası dolu (length > 0), yani anahtarsız açılışı kesin
+  /// [LocalDataKeyMissingException] ile biter ve uygulama Hive'sız çalışamaz.
+  /// Denetlenemezse false (kapalı kapı: hata yukarı taşınır).
+  static bool mainDbFilled(String documentsPath) {
+    try {
+      final f = File(p.join(documentsPath, dbFileNames.first));
+      return f.existsSync() && (debugLengthSync?.call(f) ?? f.lengthSync()) > 0;
+    } on FileSystemException {
+      return false;
+    }
+  }
+
+  /// true ⇒ DB tarafı anahtar kaybı kanıtı var; Hive anahtarı üretilmemeli.
+  static Future<bool> dbDataPresentWithoutKey(String documentsPath) async {
+    try {
+      final filled = dbFileNames.any((name) {
+        final f = File(p.join(documentsPath, name));
+        return f.existsSync() &&
+            (debugLengthSync?.call(f) ?? f.lengthSync()) > 0;
+      });
+      if (!filled) return false;
+    } on FileSystemException {
+      return true;
+    }
+    try {
+      return !await EncryptionKeyManager.activeKeyIdRecorded();
+    } catch (e) {
+      debugPrint('HiveKeyCrossGuard: key id read failed → fail-closed: $e');
+      return true;
+    }
+  }
+}
