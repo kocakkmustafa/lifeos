@@ -114,6 +114,14 @@ class _BackupRestoreScreenState extends ConsumerState<BackupRestoreScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
+              // YENİ-58: JSON yedek şifresiz ve kısmidir; tam kopya yukarıdaki
+              // taşıma dosyasındadır.
+              Text(
+                AppLocalizations.of(context)!.backupPartialScopeNotice,
+                style: LifeType.body(context),
+                key: const ValueKey('backup-partial-notice'),
+              ),
+              const SizedBox(height: 12),
               Text(
                 AppLocalizations.of(context)!.backupRestoreMode,
                 style: LifeType.body(context),
@@ -161,7 +169,9 @@ class _BackupRestoreScreenState extends ConsumerState<BackupRestoreScreen> {
                           ScaffoldMessenger.of(context).showSnackBar(
                             SnackBar(
                               content: Text(
-                                AppLocalizations.of(context)!.backupFileUnusable,
+                                AppLocalizations.of(
+                                  context,
+                                )!.backupFileUnusable,
                               ),
                             ),
                           );

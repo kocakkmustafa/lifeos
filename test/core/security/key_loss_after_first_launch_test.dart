@@ -170,21 +170,24 @@ void main() {
     );
   });
 
-  test('KARAKTERİZASYON: aynı durumda Hive açılışı, diskte DOLU şifreli kutu '
-      'yoksa YENİ Hive anahtarı üretir ve yazar (LIFE-227 bulgusu)', () async {
+  // LIFE-228: LIFE-227 karakterizasyonu BİLEREK güncellendi. Eskiden bu durum
+  // (Hive kutuları boş, DB dolu, anahtar deposu boş) yeni Hive anahtarı üretirdi;
+  // artık çapraz koruma (HiveKeyCrossGuard) üretimi engeller.
+  test('LIFE-228: aynı durumda (Hive kutuları boş, DB dolu, anahtar deposu '
+      'boş) Hive açılışı YENİ anahtar üretmez', () async {
     await firstLaunch();
-    final oldHiveKey = secure['lifeos_hive_encryption_key']!;
     // Önkoşul: taze çalışma alanında bütün hassas kutular 0 bayt.
     expect(HiveService.encryptedBoxDataPresent(support.path), isFalse);
 
     secure.clear();
     writes.clear();
-    await HiveService.init();
+    await expectLater(
+      HiveService.init(),
+      throwsA(isA<LocalDataKeyMissingException>()),
+    );
 
-    expect(writes, ['lifeos_hive_encryption_key']);
-    expect(secure['lifeos_hive_encryption_key'], isNotNull);
-    expect(secure['lifeos_hive_encryption_key'], isNot(oldHiveKey));
-    await HiveService.closeForTransfer();
+    expect(writes, isEmpty);
+    expect(secure, isEmpty);
   });
 
   test('Hive kutusunda kullanıcı verisi VARKEN anahtar yoksa Hive anahtarı '

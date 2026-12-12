@@ -1,0 +1,107 @@
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:archive/archive.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:hive_ce/hive.dart';
+import 'package:lifeos/core/export/full_export_service.dart';
+import 'package:lifeos/core/security/encrypted_box_opener.dart';
+import 'package:lifeos/features/today/domain/models/daily_models.dart';
+
+/// Dışa aktarım açık bıraktığı kutuyu UYGULAMANIN değer tipiyle açar; aksi
+/// hâlde sonraki `Hive.box<Map>(ad)` tip uyuşmazlığıyla HiveError verir.
+Map<String, String> _unzip(List<int> bytes) => {
+  for (final f in ZipDecoder().decodeBytes(bytes).files)
+    if (f.isFile) f.name: utf8.decode(f.content as List<int>),
+};
+
+void main() {
+  late Directory tmp;
+
+  setUpAll(() async {
+    tmp = await Directory.systemTemp.createTemp('full_export_box_types');
+    Hive.init(tmp.path);
+    EncryptedBoxOpener.debugCipherProvider = () async => null;
+    final habits = await Hive.openBox<Map>('life_habits');
+    await habits.put('h1', {'name': 'su-ic'});
+    await habits.close();
+    final summaries = await Hive.openBox<DailySummary>('daily_summaries');
+    await summaries.close();
+    final prefs = await Hive.openBox<dynamic>('finance_prefs');
+    await prefs.put('currency', 'TRY');
+    await prefs.close();
+    final events = await Hive.openBox<String>('lifeos_events');
+    await events.put('e1', 'olay-metni');
+    await events.close();
+  });
+
+  tearDownAll(() async {
+    EncryptedBoxOpener.debugCipherProvider = null;
+    await Hive.close();
+    await tmp.delete(recursive: true);
+  });
+
+  FullExportService service() =>
+      FullExportService(databases: const {}, appVersion: '9.9.9');
+
+  test(
+    '(a) kapalı Map kutusu: dışa aktarımdan sonra tipli erişim çalışır',
+    () async {
+      expect(Hive.isBoxOpen('life_habits'), isFalse);
+      final zip = _unzip(await service().buildZip());
+      expect(zip['boxes/life_habits.json'], contains('su-ic'));
+      expect(Hive.isBoxOpen('life_habits'), isTrue);
+      expect(Hive.box<Map>('life_habits').get('h1'), {'name': 'su-ic'});
+      final again = await EncryptedBoxOpener.open<Map>('life_habits');
+      expect(again.get('h1'), {'name': 'su-ic'});
+    },
+  );
+
+  test('(b) istisna tipli kutular: DailySummary, dynamic, String', () async {
+    final zip = _unzip(await service().buildZip());
+    // Finans kutusu sahip süzgecinden geçer: süzgeç yok → boş; kutu tipi
+    // (dynamic) yine de doğru açılır (aşağıdaki Hive.box<dynamic> denetimi).
+    expect(zip['boxes/finance_prefs.json'], '[]');
+    expect(zip['boxes/lifeos_events.json'], contains('olay-metni'));
+    final manifest = jsonDecode(zip['manifest.json']!) as Map;
+    expect(manifest['errors'], isEmpty);
+    expect(Hive.box<DailySummary>('daily_summaries').isOpen, isTrue);
+    expect(Hive.box<dynamic>('finance_prefs').get('currency'), 'TRY');
+    expect(Hive.box<String>('lifeos_events').get('e1'), 'olay-metni');
+    expect(
+      (await EncryptedBoxOpener.open<DailySummary>('daily_summaries')).isOpen,
+      isTrue,
+    );
+  });
+
+  test('(c) sözleşme: istisna tablosu ve örnek Map adları', () {
+    const expected = <String, String>{
+      'daily_summaries': 'DailySummary',
+      'lifeos_events': 'String',
+      'lifeos_snapshots': 'String',
+      'lifeos': 'dynamic',
+      'health_baselines_rolling': 'dynamic',
+      'finance_prefs': 'dynamic',
+      'ai_feedback': 'dynamic',
+      'brain_hidden_insights': 'dynamic',
+      'l3_capture_events': 'dynamic',
+      // UserProfileStore `EncryptedBoxOpener.open<dynamic>` ile açar.
+      'user_profile': 'dynamic',
+      // Örnek Map adları (HiveService._openMapBox / repo `open<Map>`).
+      'life_habits': 'Map',
+      'education_plans': 'Map',
+      'bloodwork_entries': 'Map',
+      'finance_bridge_journal': 'Map',
+    };
+    for (final e in expected.entries) {
+      expect(FullExportService.boxValueType(e.key), e.value, reason: e.key);
+      expect(FullExportService.userBoxes, contains(e.key));
+    }
+    // Tabloda olmayan her kullanıcı kutusu varsayılan olarak Map'tir.
+    for (final n in FullExportService.userBoxes) {
+      if (!expected.containsKey(n)) {
+        expect(FullExportService.boxValueType(n), 'Map', reason: n);
+      }
+    }
+  });
+}

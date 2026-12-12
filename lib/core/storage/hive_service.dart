@@ -11,6 +11,7 @@ import 'package:lifeos/features/finance/domain/finance_owner_scope.dart';
 import 'package:lifeos/core/health/logging_policy.dart';
 import 'package:lifeos/core/security/encrypted_box_opener.dart';
 import 'package:lifeos/core/security/hive_encryption_service.dart';
+import 'package:lifeos/core/security/hive_key_cross_guard.dart';
 import 'package:lifeos/core/services/device_id_service.dart';
 import 'package:lifeos/core/services/scope_service.dart';
 import 'package:lifeos/features/today/domain/models/daily_models.dart';
@@ -260,7 +261,13 @@ class HiveService {
       _cipher = debugCipherProvider != null
           ? await debugCipherProvider!()
           : await HiveEncryptionService.getEncryptionCipher(
-              encryptedDataPresent: encryptedBoxDataPresent(dir.path),
+              // LIFE-228: Hive kutuları boş olsa da DB dosyası dolu + DB
+              // anahtarı yoksa anahtar kaybıdır; bkz. [HiveKeyCrossGuard].
+              encryptedDataPresent:
+                  encryptedBoxDataPresent(dir.path) ||
+                  await HiveKeyCrossGuard.dbDataPresentWithoutKey(
+                    (await getApplicationDocumentsDirectory()).path,
+                  ),
             );
 
       await _openV2Boxes();
@@ -779,6 +786,14 @@ class HiveService {
   static Box<DailySummary> get dailySummariesBox =>
       Hive.box<DailySummary>(_dailySummariesBoxName);
 
+  /// Dışa aktarım için: kutuyu uygulamanın tipiyle (şifreli yoldan) açar.
+  static Future<Box<DailySummary>> openDailySummariesTyped() =>
+      EncryptedBoxOpener.open<DailySummary>(_dailySummariesBoxName);
+
+  /// Dışa aktarım için: deftersiz düz kutuyu aynı tiple, göçsüz açar.
+  static Future<Box<DailySummary>> openDailySummariesPlainTyped() =>
+      Hive.openBox<DailySummary>(_dailySummariesBoxName, crashRecovery: false);
+
   // ── Health Inventory ──────────────────────────────────────────────
 
   static List<Map<String, dynamic>> readSupplementInventory() {
@@ -877,19 +892,6 @@ class HiveService {
     }
     if (_cipher == null) throw StateError('lifeos_daily needs the key.');
     return PersonalBoxes.open(_legacyBoxName);
-  }
-
-  @Deprecated('Legacy daily box read, use category entries instead.')
-  static Map<String, dynamic>? readDay(String dayKey) {
-    final box = Hive.box<Map>(_legacyBoxName);
-    final value = box.get(dayKey);
-    return value == null ? null : Map<String, dynamic>.from(value);
-  }
-
-  @Deprecated('Legacy daily box write, use category entries instead.')
-  static Future<void> writeDay(String dayKey, Map<String, dynamic> data) async {
-    final box = Hive.box<Map>(_legacyBoxName);
-    await box.put(dayKey, data);
   }
 
   static List<String> trackerIds() {
@@ -2166,10 +2168,20 @@ class HiveService {
       }, lease);
       await _restoreStep('cleared');
 
+      // YENI-30: ids the backup marks permanently erased (bool true only)
+      // are not written back. The marker itself stays an ordinary tombstone;
+      // a backup never grants permanent-erasure authority.
+      final backupErased = <String>{
+        for (final t in tombstones)
+          if (t is Map && t['permanent'] == true && t['id'] is String)
+            t['id'] as String,
+      };
+
       for (final item in categories) {
         lease.checkCurrent();
         if (item is Map && item['id'] is String) {
-          if (isPermanentlyErased(item['id'] as String)) {
+          if (isPermanentlyErased(item['id'] as String) ||
+              backupErased.contains(item['id'])) {
             skipped++;
             continue;
           }
@@ -2189,10 +2201,12 @@ class HiveService {
         if (item is Map && item['id'] is String) {
           final trackerId = item['trackerId'] ?? item['categoryId'];
           if (trackerId is String) {
-            if (isPermanentlyErased(
-              item['id'] as String,
-              trackerId: trackerId,
-            )) {
+            if (backupErased.contains(item['id']) ||
+                backupErased.contains(trackerId) ||
+                isPermanentlyErased(
+                  item['id'] as String,
+                  trackerId: trackerId,
+                )) {
               skipped++;
               continue;
             }
@@ -2215,10 +2229,12 @@ class HiveService {
         if (item is Map && item['id'] is String) {
           final trackerId = item['trackerId'] ?? item['categoryId'];
           if (trackerId is String) {
-            if (isPermanentlyErased(
-              item['id'] as String,
-              trackerId: trackerId,
-            )) {
+            if (backupErased.contains(item['id']) ||
+                backupErased.contains(trackerId) ||
+                isPermanentlyErased(
+                  item['id'] as String,
+                  trackerId: trackerId,
+                )) {
               skipped++;
               continue;
             }
