@@ -20,6 +20,9 @@ class HealthEntryStore {
   static const String flagKey = 'healthEntriesScopeAdopted';
   static const String adoptedByKey = 'healthEntriesAdoptedBy';
 
+  /// Silmeden korunan (kuruluma ait) sahiplenme işaretleri.
+  static const Set<String> metaFlagKeys = {flagKey, adoptedByKey};
+
   static String key(String scope, String id) => '$scope::$id';
 
   /// [box] içinde yalnız [scope]'a ait anahtarlar.

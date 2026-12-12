@@ -1,10 +1,13 @@
 // LIFE-246: sağlık günlüğü (`health_daily_entries`) HESABA bağlıdır
 // (`<scope>::<dateKey>`); kapsamsız eski kayıt ilk giren hesaba bir kez taşınır.
+import 'dart:convert';
 import 'dart:io';
 
+import 'package:archive/archive.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hive_ce/hive.dart';
 
+import 'package:lifeos/core/export/full_export_service.dart';
 import 'package:lifeos/core/security/encrypted_box_opener.dart';
 import 'package:lifeos/core/services/scope_service.dart';
 import 'package:lifeos/core/storage/health_entry_store.dart';
@@ -112,9 +115,58 @@ void main() {
     await HiveService.adoptLegacyProfileAndStreakForCurrentScope();
     expect(HiveService.readHealthEntry('2026-01-01'), isNull);
     expect(box().get(_today())!['tag'], 'eski-bugun');
+    // B hiçbir kayıt sahiplenmedi: kutuda `hesap-b::` anahtarı yok.
+    expect(
+      box().keys.where((k) => k.toString().startsWith('hesap-b::')),
+      isEmpty,
+    );
+  });
+
+  test(
+    '(2b) misafir sahiplenmesi aynı oturumda geri yüklenen hesaba geçer',
+    () async {
+      await box().put('2026-01-01', entry('eski-1'));
+      await HiveService.adoptLegacyProfileAndStreakForCurrentScope(); // misafir
+      expect(box().containsKey('guest::2026-01-01'), isTrue);
+      // Aynı oturumda elle giriş yapan yabancı devralamaz.
+      ScopeService.setCurrentUserId('yabanci');
+      await HiveService.adoptLegacyProfileAndStreakForCurrentScope();
+      expect(HiveService.readHealthEntry('2026-01-01'), isNull);
+      // Geri yüklenen oturum devralır (canClaim).
+      ScopeService.setSessionRestoredOnly(true);
+      ScopeService.setCurrentUserId('hesap-a');
+      await HiveService.adoptLegacyProfileAndStreakForCurrentScope();
+      expect(HiveService.readHealthEntry('2026-01-01')!['tag'], 'eski-1');
+      expect(box().containsKey('guest::2026-01-01'), isFalse);
+    },
+  );
+
+  test('(2c) Hive hazır değilken çağrı işaret koymaz, sonra çalışır', () async {
+    await box().put('2026-01-01', entry('eski-1'));
+    ScopeService.setCurrentUserId('hesap-a');
+    HiveService.debugResetInitializedForTesting();
+    await HiveService.adoptLegacyProfileAndStreakForCurrentScope();
+    expect(HiveService.readAppMeta()?[HealthEntryStore.flagKey], isNull);
+    expect(box().containsKey('2026-01-01'), isTrue);
+    await boot();
+    await HiveService.adoptLegacyProfileAndStreakForCurrentScope();
+    expect(HiveService.readAppMeta()?[HealthEntryStore.flagKey], isTrue);
+    expect(HiveService.readHealthEntry('2026-01-01')!['tag'], 'eski-1');
+  });
+
+  test('(2d) gizlilik silmesi sağlık sahiplenme işaretlerini app_meta\'da '
+      'korur', () async {
+    ScopeService.setCurrentUserId('hesap-a');
+    await HiveService.adoptLegacyProfileAndStreakForCurrentScope();
+    expect(HiveService.readAppMeta()?[HealthEntryStore.flagKey], isTrue);
+    await HiveService.clearAllUserData();
+    final meta = HiveService.readAppMeta();
+    expect(meta?[HealthEntryStore.flagKey], isTrue);
+    expect(meta?[HealthEntryStore.adoptedByKey], 'hesap-a');
   });
 
   test('(3) hesap silinince yalnız o hesabın sağlık kayıtları gider', () async {
+    await box().put('2026-02-02', entry('sahipsiz')); // kapsamsız eski kayıt
     ScopeService.setCurrentUserId('hesap-a');
     await HiveService.writeHealthEntry(_today(), entry('a'));
     ScopeService.setCurrentUserId('hesap-b');
@@ -124,6 +176,10 @@ void main() {
     expect(HiveService.readHealthEntry(_today()), isNull);
     ScopeService.setCurrentUserId('hesap-b');
     expect(HiveService.readHealthEntry(_today())!['tag'], 'b');
+    // Sahipsiz kapsamsız kayıt da, B'nin kaydı da kutuda durur.
+    expect(box().get('2026-02-02')!['tag'], 'sahipsiz');
+    expect(box().containsKey('hesap-b::${_today()}'), isTrue);
+    expect(box().containsKey('hesap-a::${_today()}'), isFalse);
   });
 
   test('(4) tam dışa aktarım süzgeci bu kutuyu hesap kapsamlı sayar', () {
@@ -131,5 +187,27 @@ void main() {
       HiveService.allAccountScopedBoxNames,
       contains('health_daily_entries'),
     );
+  });
+
+  test('(4b) gerçek dışa aktarım dökümü: A\'nın sağlık kaydı B\'nin '
+      'dökümünde yok, B\'ninki var', () async {
+    ScopeService.setCurrentUserId('hesap-a');
+    await HiveService.writeHealthEntry(_today(), entry('a-benzersiz-kayit'));
+    ScopeService.setCurrentUserId('hesap-b');
+    await HiveService.writeHealthEntry(_today(), entry('b-benzersiz-kayit'));
+
+    final svc = FullExportService(
+      databases: const {},
+      appVersion: '9.9.9',
+      clock: () => DateTime.utc(2026, 12, 11),
+    );
+    final zip = {
+      for (final f in ZipDecoder().decodeBytes(await svc.buildZip()).files)
+        if (f.isFile) f.name: utf8.decode(f.content as List<int>),
+    };
+    final json = zip['boxes/health_daily_entries.json'];
+    expect(json, isNotNull);
+    expect(json, contains('b-benzersiz-kayit'));
+    expect(json, isNot(contains('a-benzersiz-kayit')));
   });
 }

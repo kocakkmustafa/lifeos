@@ -2660,6 +2660,7 @@ class HiveService {
     // LIFE-245: profil/seri sahiplenme işareti, aynı gerekçeyle kuruluma ait.
     'profileStreakScopeAdopted',
     'profileStreakAdoptedBy',
+    ...HealthEntryStore.metaFlagKeys, // LIFE-246: sağlık günlüğü işareti
   };
 
   /// Clears this scope's app_meta slice AND every unscoped key that is not in
