@@ -14334,4 +14334,89 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String get chatEditFixLifestyleUnsupported =>
       'Yaşam tarzı kaydını sohbetten düzeltemiyorum. Sil ve doğru bilgiyle yeniden ekle. Hiçbir şeyi değiştirmedim.';
+
+  @override
+  String get appFailureNetworkWhat =>
+      'Çevrimdışısın, bu yüzden internete ulaşılamadı.';
+
+  @override
+  String get appFailureNetworkSafe => 'Verin bu cihazda güvende.';
+
+  @override
+  String get appFailureNetworkAction => 'Bağlantını kontrol edip tekrar dene.';
+
+  @override
+  String get appFailureSessionWhat => 'Oturumun sona erdi.';
+
+  @override
+  String get appFailureSessionSafe =>
+      'Burada kaydettiğin hiçbir şey kaybolmadı.';
+
+  @override
+  String get appFailureSessionAction => 'Devam etmek için yeniden giriş yap.';
+
+  @override
+  String get appFailureRateLimitedWhat =>
+      'Kısa sürede çok fazla istek gönderildi.';
+
+  @override
+  String get appFailureRateLimitedSafe => 'Verin bu cihazda güvende.';
+
+  @override
+  String get appFailureRateLimitedAction => 'Biraz bekleyip tekrar dene.';
+
+  @override
+  String get appFailureConflictWhat =>
+      'Bu kayıt aynı anda başka bir yerde değişti.';
+
+  @override
+  String get appFailureConflictSafe =>
+      'İki sürüm çakıştı; cihazındaki sürüm duruyor.';
+
+  @override
+  String get appFailureConflictAction =>
+      'Son sürümü görmek için yenile, gerekirse düzenlemeni tekrar yap.';
+
+  @override
+  String get appFailureOutcomeUnknownWhat =>
+      'İşlemin tamamlanıp tamamlanmadığını doğrulayamadık.';
+
+  @override
+  String get appFailureOutcomeUnknownSafe => 'Kaydın bu cihazda duruyor.';
+
+  @override
+  String get appFailureOutcomeUnknownAction =>
+      'Tekrar yapmadan önce listeni kontrol et; zaten kaydedilmiş olabilir.';
+
+  @override
+  String get appFailureStorageWhat =>
+      'Bu cihaz korumalı depolamasını okuyamadı ya da yazamadı.';
+
+  @override
+  String get appFailureStorageSafe => 'Hiçbir şey silmedik.';
+
+  @override
+  String get appFailureStorageAction =>
+      'Yer aç ya da uygulamayı yeniden başlat, sonra tekrar dene.';
+
+  @override
+  String get appFailureValidationWhat => 'Bazı bilgiler geçerli değil.';
+
+  @override
+  String get appFailureValidationSafe =>
+      'Henüz hiçbir şey kaydedilmedi, hiçbir şey de kaybolmadı.';
+
+  @override
+  String get appFailureValidationAction => 'Bilgileri düzeltip tekrar dene.';
+
+  @override
+  String get appFailureUnknownWhat => 'Beklenmedik bir sorun oldu.';
+
+  @override
+  String get appFailureUnknownSafe =>
+      'Bir şey silinmedi; son değişikliğin kaydedilmemiş olabilir.';
+
+  @override
+  String get appFailureUnknownAction =>
+      'Uygulamayı yeniden başlat. Sürerse destekle iletişime geç.';
 }

@@ -14538,4 +14538,91 @@ class AppLocalizationsIt extends AppLocalizations {
   @override
   String get chatEditFixLifestyleUnsupported =>
       'Non posso modificare una voce stile di vita dalla chat. Eliminala e aggiungila di nuovo con i dati giusti. Non ho cambiato nulla.';
+
+  @override
+  String get appFailureNetworkWhat =>
+      'Sei offline, quindi non è stato possibile raggiungere internet.';
+
+  @override
+  String get appFailureNetworkSafe =>
+      'I tuoi dati sono al sicuro su questo dispositivo.';
+
+  @override
+  String get appFailureNetworkAction => 'Controlla la connessione e riprova.';
+
+  @override
+  String get appFailureSessionWhat => 'La tua sessione è terminata.';
+
+  @override
+  String get appFailureSessionSafe =>
+      'Nulla di ciò che hai salvato qui è andato perso.';
+
+  @override
+  String get appFailureSessionAction => 'Accedi di nuovo per continuare.';
+
+  @override
+  String get appFailureRateLimitedWhat => 'Troppe richieste in poco tempo.';
+
+  @override
+  String get appFailureRateLimitedSafe =>
+      'I tuoi dati sono al sicuro su questo dispositivo.';
+
+  @override
+  String get appFailureRateLimitedAction => 'Aspetta un momento, poi riprova.';
+
+  @override
+  String get appFailureConflictWhat =>
+      'Questo elemento è stato modificato altrove nello stesso momento.';
+
+  @override
+  String get appFailureConflictSafe =>
+      'Le due versioni sono in conflitto; la versione su questo dispositivo è ancora lì.';
+
+  @override
+  String get appFailureConflictAction =>
+      'Ricarica per vedere l\'ultima versione, poi rifai la modifica se serve.';
+
+  @override
+  String get appFailureOutcomeUnknownWhat =>
+      'Non siamo riusciti a confermare se l\'operazione è andata a buon fine.';
+
+  @override
+  String get appFailureOutcomeUnknownSafe =>
+      'La tua voce è ancora su questo dispositivo.';
+
+  @override
+  String get appFailureOutcomeUnknownAction =>
+      'Controlla l\'elenco prima di rifarlo; potrebbe essere già salvato.';
+
+  @override
+  String get appFailureStorageWhat =>
+      'Questo dispositivo non è riuscito a leggere o scrivere l\'archivio protetto.';
+
+  @override
+  String get appFailureStorageSafe => 'Non abbiamo eliminato nulla.';
+
+  @override
+  String get appFailureStorageAction =>
+      'Libera spazio o riavvia l\'app, poi riprova.';
+
+  @override
+  String get appFailureValidationWhat => 'Alcuni dati non sono validi.';
+
+  @override
+  String get appFailureValidationSafe =>
+      'Non è stato ancora salvato nulla e nulla è andato perso.';
+
+  @override
+  String get appFailureValidationAction => 'Correggi i dati e riprova.';
+
+  @override
+  String get appFailureUnknownWhat => 'Si è verificato un problema imprevisto.';
+
+  @override
+  String get appFailureUnknownSafe =>
+      'Nulla è stato eliminato; l\'ultima modifica potrebbe non essere stata salvata.';
+
+  @override
+  String get appFailureUnknownAction =>
+      'Riavvia l\'app. Se continua, contatta l\'assistenza.';
 }

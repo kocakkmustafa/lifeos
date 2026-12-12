@@ -14567,4 +14567,95 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get chatEditFixLifestyleUnsupported =>
       'Je ne peux pas modifier une entrée mode de vie depuis le chat. Supprime-la et ajoute-la de nouveau avec les bonnes informations. Je n\'ai rien changé.';
+
+  @override
+  String get appFailureNetworkWhat =>
+      'Vous êtes hors ligne, la connexion à Internet a échoué.';
+
+  @override
+  String get appFailureNetworkSafe =>
+      'Vos données sont en sécurité sur cet appareil.';
+
+  @override
+  String get appFailureNetworkAction =>
+      'Vérifiez votre connexion et réessayez.';
+
+  @override
+  String get appFailureSessionWhat => 'Votre session a expiré.';
+
+  @override
+  String get appFailureSessionSafe =>
+      'Rien de ce que vous avez enregistré ici n\'a été perdu.';
+
+  @override
+  String get appFailureSessionAction => 'Reconnectez-vous pour continuer.';
+
+  @override
+  String get appFailureRateLimitedWhat => 'Trop de requêtes en peu de temps.';
+
+  @override
+  String get appFailureRateLimitedSafe =>
+      'Vos données sont en sécurité sur cet appareil.';
+
+  @override
+  String get appFailureRateLimitedAction =>
+      'Patientez un instant, puis réessayez.';
+
+  @override
+  String get appFailureConflictWhat =>
+      'Ceci a été modifié ailleurs en même temps.';
+
+  @override
+  String get appFailureConflictSafe =>
+      'Les deux versions sont en conflit ; la version de cet appareil est toujours là.';
+
+  @override
+  String get appFailureConflictAction =>
+      'Rechargez pour voir la dernière version, puis refaites votre modification si besoin.';
+
+  @override
+  String get appFailureOutcomeUnknownWhat =>
+      'Nous n\'avons pas pu confirmer si l\'opération a abouti.';
+
+  @override
+  String get appFailureOutcomeUnknownSafe =>
+      'Votre entrée est toujours sur cet appareil.';
+
+  @override
+  String get appFailureOutcomeUnknownAction =>
+      'Vérifiez votre liste avant de recommencer ; elle est peut-être déjà enregistrée.';
+
+  @override
+  String get appFailureStorageWhat =>
+      'Cet appareil n\'a pas pu lire ou écrire son stockage protégé.';
+
+  @override
+  String get appFailureStorageSafe => 'Nous n\'avons rien supprimé.';
+
+  @override
+  String get appFailureStorageAction =>
+      'Libérez de l\'espace ou redémarrez l\'app, puis réessayez.';
+
+  @override
+  String get appFailureValidationWhat =>
+      'Certaines informations ne sont pas valides.';
+
+  @override
+  String get appFailureValidationSafe =>
+      'Rien n\'a encore été enregistré, et rien n\'a été perdu.';
+
+  @override
+  String get appFailureValidationAction =>
+      'Corrigez les informations et réessayez.';
+
+  @override
+  String get appFailureUnknownWhat => 'Un problème inattendu est survenu.';
+
+  @override
+  String get appFailureUnknownSafe =>
+      'Rien n\'a été supprimé ; votre dernière modification n\'a peut-être pas été enregistrée.';
+
+  @override
+  String get appFailureUnknownAction =>
+      'Redémarrez l\'app. Si cela continue, contactez l\'assistance.';
 }

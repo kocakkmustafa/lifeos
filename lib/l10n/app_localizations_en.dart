@@ -14381,4 +14381,88 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get chatEditFixLifestyleUnsupported =>
       'I can\'t edit a lifestyle entry from chat. Delete it and add it again with the right details. I changed nothing.';
+
+  @override
+  String get appFailureNetworkWhat =>
+      'You\'re offline, so this couldn\'t reach the internet.';
+
+  @override
+  String get appFailureNetworkSafe => 'Your data is safe on this device.';
+
+  @override
+  String get appFailureNetworkAction => 'Check your connection and try again.';
+
+  @override
+  String get appFailureSessionWhat => 'Your session has ended.';
+
+  @override
+  String get appFailureSessionSafe => 'Nothing you saved here was lost.';
+
+  @override
+  String get appFailureSessionAction => 'Sign in again to continue.';
+
+  @override
+  String get appFailureRateLimitedWhat => 'Too many requests in a short time.';
+
+  @override
+  String get appFailureRateLimitedSafe => 'Your data is safe on this device.';
+
+  @override
+  String get appFailureRateLimitedAction => 'Wait a moment, then try again.';
+
+  @override
+  String get appFailureConflictWhat =>
+      'This changed somewhere else at the same time.';
+
+  @override
+  String get appFailureConflictSafe =>
+      'The two versions clashed; the version on this device is still there.';
+
+  @override
+  String get appFailureConflictAction =>
+      'Reload to see the latest version, then redo your edit if needed.';
+
+  @override
+  String get appFailureOutcomeUnknownWhat =>
+      'We couldn\'t confirm whether this went through.';
+
+  @override
+  String get appFailureOutcomeUnknownSafe =>
+      'Your entry is still on this device.';
+
+  @override
+  String get appFailureOutcomeUnknownAction =>
+      'Check your list before doing it again; it may already be saved.';
+
+  @override
+  String get appFailureStorageWhat =>
+      'This device couldn\'t read or write its protected storage.';
+
+  @override
+  String get appFailureStorageSafe => 'We didn\'t delete anything.';
+
+  @override
+  String get appFailureStorageAction =>
+      'Free up space or restart the app, then try again.';
+
+  @override
+  String get appFailureValidationWhat => 'Some of the details aren\'t valid.';
+
+  @override
+  String get appFailureValidationSafe =>
+      'Nothing was saved yet, and nothing was lost.';
+
+  @override
+  String get appFailureValidationAction => 'Fix the details and try again.';
+
+  @override
+  String get appFailureUnknownWhat => 'Something unexpected went wrong.';
+
+  @override
+  String get appFailureUnknownSafe =>
+      'Nothing was deleted; your last change may not have been saved.';
+
+  @override
+  String get appFailureUnknownAction =>
+      'Restart the app. If it keeps happening, contact support.';
 }
