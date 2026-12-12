@@ -978,19 +978,6 @@ class HiveService {
     return PersonalBoxes.open(_legacyBoxName);
   }
 
-  @Deprecated('Legacy daily box read, use category entries instead.')
-  static Map<String, dynamic>? readDay(String dayKey) {
-    final box = Hive.box<Map>(_legacyBoxName);
-    final value = box.get(dayKey);
-    return value == null ? null : Map<String, dynamic>.from(value);
-  }
-
-  @Deprecated('Legacy daily box write, use category entries instead.')
-  static Future<void> writeDay(String dayKey, Map<String, dynamic> data) async {
-    final box = Hive.box<Map>(_legacyBoxName);
-    await box.put(dayKey, data);
-  }
-
   static List<String> trackerIds() {
     final scope = _scope();
     return _scopedKeys(
