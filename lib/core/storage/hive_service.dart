@@ -22,6 +22,7 @@ import 'package:lifeos/core/storage/personal_boxes.dart';
 import 'package:lifeos/core/storage/resync_backup_store.dart';
 import 'package:lifeos/core/storage/sync_meta_sanitizer.dart';
 import 'package:lifeos/core/storage/today_focus_box.dart';
+import 'package:lifeos/core/storage/health_entry_store.dart';
 import 'package:lifeos/core/storage/profile_streak_adoption.dart';
 import 'package:lifeos/core/storage/scope_key_move.dart';
 import 'package:lifeos/core/storage/user_profile_store.dart';
@@ -215,6 +216,7 @@ class HiveService {
   static Future<void> init() async {
     if (_initialized) return;
     ProfileStreakAdoption.resetQueue();
+    HealthEntryStore.resetQueue();
     try {
       WidgetsFlutterBinding.ensureInitialized();
       final dir = await getApplicationSupportDirectory();
@@ -392,6 +394,7 @@ class HiveService {
       _initialized = false;
     }
     ProfileStreakAdoption.resetQueue();
+    HealthEntryStore.resetQueue();
     Hive.init(path);
     _hiveDirPath = path;
     _cipher = cipher;
@@ -2374,6 +2377,7 @@ class HiveService {
     _weeklyInsightsBoxName,
     _dailyLogEntriesBoxName,
     _healthInventoryBoxName,
+    _healthDailyEntriesBoxName, // LIFE-246: '<scope>::<dateKey|id>'
     // Keyed '<scope>::current' (see readUserIdentity), so wholesale deletion
     // destroyed the guest scope's and every other user's identity along with
     // this one. R2 finding F7, 2026-08-19.
@@ -2399,17 +2403,26 @@ class HiveService {
   };
 
   /// Kapsamsız profil/seri → etkin hesap; kurallar [ProfileStreakAdoption]'da.
-  static Future<void> adoptLegacyProfileAndStreakForCurrentScope() =>
-      ProfileStreakAdoption.run(
-        ready: _initialized,
-        readMeta: readAppMeta,
-        writeMeta: writeAppMeta,
-        streakBoxes: () => [
-          Hive.box<Map>(_streakDayStatusesBoxName),
-          Hive.box<Map>(_streakUserStatusBoxName),
-        ],
-        notify: _notifyDataChanged,
-      );
+  /// LIFE-246: sağlık günlüğü eski kayıtları da aynı çağrıda, ayrı işaretle.
+  static Future<void> adoptLegacyProfileAndStreakForCurrentScope() async {
+    await ProfileStreakAdoption.run(
+      ready: _initialized,
+      readMeta: readAppMeta,
+      writeMeta: writeAppMeta,
+      streakBoxes: () => [
+        Hive.box<Map>(_streakDayStatusesBoxName),
+        Hive.box<Map>(_streakUserStatusBoxName),
+      ],
+      notify: _notifyDataChanged,
+    );
+    await HealthEntryStore.adopt(
+      ready: _initialized,
+      readMeta: readAppMeta,
+      writeMeta: writeAppMeta,
+      box: () => Hive.box<Map>(_healthDailyEntriesBoxName),
+      notify: _notifyDataChanged,
+    );
+  }
 
   /// lifeos-02 account-only purge: deletes ONLY [scope]'s keys from the
   /// per-scope boxes and its app-meta scope slice, then compacts every box it
@@ -3029,15 +3042,9 @@ class HiveService {
 
   static List<Map<String, dynamic>> readRecentHealthEntries(int days) {
     try {
+      // LIFE-246: yalnız geçerli hesabın `<scope>::` kayıtları.
       final box = Hive.box<Map>(_healthDailyEntriesBoxName);
-      final cutoff = DateTime.now().subtract(Duration(days: days));
-      final cutoffStr = cutoff.toIso8601String().split('T')[0];
-      return box.values
-          .map((v) => Map<String, dynamic>.from(v))
-          .where(
-            (e) => (e['dateKey'] as String? ?? '').compareTo(cutoffStr) >= 0,
-          )
-          .toList();
+      return HealthEntryStore.recent(box, _scope(), days);
     } catch (_) {
       return [];
     }
@@ -3085,8 +3092,7 @@ class HiveService {
   static Map<String, dynamic>? readHealthEntry(String dateKey) {
     try {
       final box = Hive.box<Map>(_healthDailyEntriesBoxName);
-      final value = box.get(dateKey);
-      return value == null ? null : Map<String, dynamic>.from(value);
+      return HealthEntryStore.get(box, _scope(), dateKey);
     } catch (_) {
       return null;
     }
@@ -3098,7 +3104,7 @@ class HiveService {
   ) async {
     try {
       final box = Hive.box<Map>(_healthDailyEntriesBoxName);
-      await box.put(dateKey, data);
+      await box.put(_scopedKey(_scope(), dateKey), data);
       _notifyDataChanged();
     } catch (_) {}
   }

@@ -150,6 +150,10 @@ class HiveBoxTransferValidator implements TransferHiveValidator {
     // `_appMetaKeysSurvivingWipe`).
     'profileStreakScopeAdopted',
     'profileStreakAdoptedBy',
+    // LIFE-246: sağlık günlüğü sahiplenme işareti; aynı gerekçe (kurulumu
+    // anlatır, kişiyi değil; açılışta devralınacak bir şey yokken de yazılır).
+    'healthEntriesScopeAdopted',
+    'healthEntriesAdoptedBy',
     'medicalDisclaimerAccepted',
     'uiLocaleTag',
     'appearanceTheme',
