@@ -1,0 +1,543 @@
+import 'dart:convert';
+import 'dart:io';
+import 'dart:math';
+
+import 'package:flutter/foundation.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:hive_ce/hive.dart';
+import 'package:path_provider_platform_interface/path_provider_platform_interface.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:sqlite3/sqlite3.dart';
+
+import 'package:lifeos/app/di/private_data_erasure.dart';
+import 'package:lifeos/core/database/db_instance_guard.dart';
+import 'package:lifeos/core/database/encryption_key_manager.dart';
+import 'package:lifeos/core/database/sqlcipher_key_escape.dart';
+import 'package:lifeos/core/integrity/failure_journal.dart';
+import 'package:lifeos/core/security/hive_encryption_service.dart';
+import 'package:lifeos/core/storage/hive_service.dart';
+import 'package:lifeos/core/storage/backup_lifecycle.dart';
+import 'package:lifeos/core/storage/private_data_lifetime.dart';
+import 'package:lifeos/core/transfer/transfer_code.dart';
+import 'package:lifeos/core/transfer/transfer_export_service.dart';
+import 'package:lifeos/core/transfer/transfer_keys.dart';
+import 'package:lifeos/core/transfer/transfer_restore_service.dart';
+import 'package:lifeos/features/system/recovery/boot_screen.dart';
+import 'package:lifeos/features/system/recovery/recovery_screen.dart';
+import 'package:lifeos/features/transfer/transfer_boot_gate.dart';
+import 'package:lifeos/l10n/app_localizations.dart';
+
+// LIFE-229 A · "sıfırlamadan sonra «Tekrar dene» her kolda TAM açılışı koşar".
+//
+// Hata: anahtarı yitik telefonda veri tabanı açılamayınca kurtarma ekranı çıkar;
+// «Yerel veriyi sıfırla»dan sonra yeniden deneme yalnız veri tabanını yeniden
+// açıyordu (`_tryBootstrap`). Hive yeniden başlamaz, taşıma kapısı değerlendirilmez,
+// kullanıcı «Yedeğim var»a kapat-aç yapmadan ulaşamazdı. Bu dosya GERÇEK ekranı
+// (`BootScreen` + `RecoveryScreen` + `SecureWipeService` + `BootPreparation` +
+// `DbOpenGuard`) gerçek dizinlerde ve güvenli depo kanal taklidiyle koşar;
+// elle kurulmuş boş durum YOKTUR (LIFE-226 dersi): durum gerçek ilk açılışla,
+// anahtar kaybı da anahtar deposunu boşaltarak üretilir.
+class _Paths extends PathProviderPlatform {
+  _Paths(this.documents, this.cache, this.support);
+  final Directory documents;
+  final Directory cache;
+  final Directory support;
+  @override
+  Future<String?> getApplicationDocumentsPath() async => documents.path;
+  @override
+  Future<String?> getTemporaryPath() async => cache.path;
+  @override
+  Future<String?> getApplicationSupportPath() async => support.path;
+}
+
+class _Live implements TransferLiveData {
+  @override
+  Future<void> close() async {}
+  @override
+  Future<void> reopen() async {}
+}
+
+class _Keys implements TransferKeyStore {
+  _Keys(this.map);
+  final Map<String, String> map;
+  @override
+  Future<Map<String, String>> readTransferKeys() async => Map.of(map);
+  @override
+  Future<String?> read(String name) async => map[name];
+  @override
+  Future<void> write(String name, String value) async => map[name] = value;
+  @override
+  Future<void> delete(String name) async => map.remove(name);
+}
+
+const _packageDbKey = 'AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8=';
+final _packageHiveKey = Uint8List.fromList(
+  List<int>.generate(32, (i) => 200 - i),
+);
+
+void _makeOldDb(File file, {required int version}) {
+  final db = sqlite3.open(file.path);
+  db.execute("PRAGMA cipher = 'sqlcipher'");
+  db.execute('PRAGMA legacy = 4');
+  db.execute("PRAGMA key = '${escapeSqlCipherKey(_packageDbKey)}'");
+  db.execute('CREATE TABLE notes (id INTEGER PRIMARY KEY, body TEXT)');
+  db.execute('PRAGMA user_version = $version');
+  db.close();
+}
+
+Map<String, Uint8List> _bytes(Directory dir) => {
+  for (final f in dir.listSync(recursive: true).whereType<File>())
+    f.path.substring(dir.path.length): f.readAsBytesSync(),
+};
+
+void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+  const channel = MethodChannel('plugins.it_nomads.com/flutter_secure_storage');
+  final messenger =
+      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+
+  late Directory root;
+  late Directory documents;
+  late Directory support;
+  late Directory cache;
+  late PathProviderPlatform previousPaths;
+  late Map<String, String> secure;
+  late ProviderContainer container;
+  late int gateCalls;
+  late bool denyDbKeyRead;
+  late AppLocalizations l10n;
+  var appLive = false;
+  late Future<void> Function(WidgetTester) kill; // = killProcess (aşağıda)
+
+  /// Android davranışı bu testlerin önkoşuludur (anahtar deposu dosyası).
+  /// Bayrak test gövdesinin SONUNDA sıfırlanır: flutter_test değişmezleri
+  /// `tearDown`dan ÖNCE denetler ve bayrak açık kalırsa testi düşürür.
+  /// Ekran ve veri tabanı da gövdenin `finally`sinde kapatılır (test başarısız
+  /// olsa bile): `addTearDown` içinde, başarısız testten sonra kapatma takılıyor
+  /// ve koşuyu zaman aşımına kadar kilitliyordu.
+  void appTest(String name, Future<void> Function(WidgetTester) body) {
+    testWidgets(name, (tester) async {
+      debugDefaultTargetPlatformOverride = TargetPlatform.android;
+      try {
+        await body(tester);
+      } finally {
+        if (appLive) await kill(tester);
+        debugDefaultTargetPlatformOverride = null;
+      }
+    });
+  }
+
+  setUp(() async {
+    appLive = false;
+    SharedPreferences.setMockInitialValues({});
+    EncryptionKeyManager.disableDevFallbackForTesting = true;
+    HiveEncryptionService.disableDevFallbackForTesting = true;
+    HiveEncryptionService.forgetCachedCipherAfterErasure();
+    HiveService.debugResetInitializedForTesting();
+    BackupLifecycle.debugResetForTesting();
+    DbInstanceGuard.reset();
+    root = Directory.systemTemp.createTempSync('lifeos_retry_boot_');
+    documents = Directory('${root.path}/documents')..createSync();
+    support = Directory('${root.path}/support')..createSync();
+    cache = Directory('${root.path}/cache')..createSync();
+    previousPaths = PathProviderPlatform.instance;
+    PathProviderPlatform.instance = _Paths(documents, cache, support);
+    secure = {};
+    gateCalls = 0;
+    denyDbKeyRead = false;
+    messenger.setMockMethodCallHandler(channel, (call) async {
+      final args = Map<Object?, Object?>.from(
+        (call.arguments as Map?) ?? const {},
+      );
+      final key = args['key'] as String?;
+      switch (call.method) {
+        case 'read':
+          if (denyDbKeyRead && key == TransferKeys.activeIdName) {
+            throw PlatformException(code: '-25308', message: 'denied');
+          }
+          return secure[key];
+        case 'write':
+          secure[key!] = args['value'] as String;
+          return null;
+        case 'delete':
+          secure.remove(key);
+          return null;
+        case 'deleteAll':
+          // Sıfırlama (`SecureWipeService`) `deleteAll` + `readAll` boş mu
+          // doğrulaması yapar; taklit gerçek depo gibi hepsini siler.
+          secure.clear();
+          return null;
+        case 'readAll':
+          return Map.of(secure);
+        default:
+          return null;
+      }
+    });
+    l10n = await AppLocalizations.delegate.load(const Locale('en'));
+  });
+
+  tearDown(() async {
+    await Hive.close();
+    messenger.setMockMethodCallHandler(channel, null);
+    PathProviderPlatform.instance = previousPaths;
+    EncryptionKeyManager.disableDevFallbackForTesting = false;
+    HiveEncryptionService.disableDevFallbackForTesting = false;
+    HiveEncryptionService.forgetCachedCipherAfterErasure();
+    HiveService.debugResetInitializedForTesting();
+    DbInstanceGuard.reset();
+    try {
+      root.deleteSync(recursive: true);
+    } catch (_) {}
+  });
+
+  /// Uygulamayı (yeniden) açar: gerçek `BootScreen`, gerçek veri tabanı
+  /// sağlayıcısı; taşıma kapısı yalnız SAYILIR (gerçek kapı boş durumda
+  /// `proceed` verir, burada aynısını döndürür).
+  Future<void> launch(WidgetTester tester) async {
+    appLive = true;
+    // Varsayılan 800×600 yüzeyde kurtarma ekranının alt düğmeleri ekran dışında
+    // kalır (ilk koşuda «Yerel veriyi sıfırla» y=620 vuruş testinden düştü).
+    tester.view.physicalSize = const Size(900, 2400);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    container = ProviderContainer(
+      overrides: [
+        transferBootGateProvider.overrideWithValue(() async {
+          gateCalls++;
+          return TransferGateOutcome.proceed;
+        }),
+      ],
+    );
+    // Gerçek kök (`main.dart`) silme köprüsünü açılışta okuyup kaydeder:
+    // sıfırlama sonunda `SecureWipeService` onu tüm sağlayıcıları (başarısız
+    // açılmış `appDatabaseProvider` dahil) yenilemek için kullanır. Kaydı
+    // olmayan bir test, yeniden denemede eski DB örneğini görürdü.
+    container.read(privateDataErasureProvider);
+    await tester.runAsync(
+      () => tester.pumpWidget(
+        UncontrolledProviderScope(
+          container: container,
+          child: const MaterialApp(
+            locale: Locale('en'),
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            home: BootScreen(child: Scaffold(body: Text('ready-fixture'))),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Future<void> settleUntil(WidgetTester tester, Finder finder) async {
+    for (var i = 0; i < 800 && finder.evaluate().isEmpty; i++) {
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 10)),
+      );
+      await tester.pump(const Duration(milliseconds: 16));
+    }
+    expect(tester.takeException(), isNull);
+    expect(finder, findsWidgets);
+  }
+
+  /// Test gövdesinde (sahte zaman) BAŞLAMIŞ Hive yazıları ekran pompalanmadan
+  /// bitmez: `Hive.close()` ve sıfırlama bu yüzden `runAsync`te sonsuza dek
+  /// asılı kalıyordu (LIFE-229A: düzenek nedeni, ürün değil). [future] bitene
+  /// dek ekran pompalanır; süre aşımında ya da hatada test düşer.
+  Future<void> pumpUntilDone(
+    WidgetTester tester,
+    Future<Object?> future,
+  ) async {
+    var done = false;
+    Object? failure;
+    final guarded = future.then<void>((_) => done = true).catchError((
+      Object e,
+    ) {
+      failure = e;
+    });
+    for (var i = 0; i < 300 && !done && failure == null; i++) {
+      await tester.pump(const Duration(milliseconds: 50));
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 10)),
+      );
+    }
+    expect(failure, isNull, reason: 'işlem hata vermeden biter');
+    expect(done, isTrue, reason: 'işlem zamanında biter');
+    await guarded;
+  }
+
+  /// Süreç ölür: ekran kalkar, Hive kapanır, bellekteki her durum sıfırlanır.
+  /// Diskteki dosyalar ve (taklit) anahtar deposu kalır.
+  Future<void> killProcess(WidgetTester tester) async {
+    appLive = false;
+    await tester.pumpWidget(const SizedBox.shrink());
+    container.dispose();
+    await pumpUntilDone(tester, Hive.close());
+    HiveService.debugResetInitializedForTesting();
+    HiveEncryptionService.forgetCachedCipherAfterErasure();
+    DbInstanceGuard.reset();
+  }
+
+  kill = killProcess;
+
+  final ready = find.text('ready-fixture');
+  final recovery = find.byType(RecoveryScreen);
+
+  /// Gerçek ilk açılış; ardından anahtar deposu BOŞALTILIR (dosya silindi) ve
+  /// uygulama soğuk başlar → veri tabanı açılamaz → kurtarma ekranı.
+  Future<void> keyLostColdStart(WidgetTester tester) async {
+    await launch(tester);
+    await settleUntil(tester, ready);
+    expect(HiveService.isInitialized, isTrue, reason: 'önkoşul: ilk açılış');
+    expect(
+      File('${documents.path}/lifeos_encrypted.sqlite').lengthSync(),
+      greaterThan(0),
+      reason: 'önkoşul: dolu şifreli veri tabanı dosyası var',
+    );
+    await killProcess(tester);
+    secure.clear(); // Android'de silinen anahtar dosyası (H1 P5-9).
+    await launch(tester);
+    await settleUntil(tester, recovery);
+    expect(ready, findsNothing);
+    // Hive açıldı, veri tabanı açılamadı: tam bu kolda sıfırlama sonrası
+    // yeniden deneme eskiden yalnız `_tryBootstrap`ı koşardı.
+    expect(
+      HiveService.isInitialized,
+      isTrue,
+      reason: 'hata veri tabanı kolunda',
+    );
+    gateCalls = 0;
+  }
+
+  /// Kurtarma ekranındaki yıkıcı sıfırlama akışı: iki onay, yazarak onay.
+  Future<void> resetViaScreen(WidgetTester tester) async {
+    await tester.tap(
+      find.widgetWithText(TextButton, l10n.sysRecoveryResetLocalDestructive),
+    );
+    await tester.pump(const Duration(milliseconds: 300));
+    await tester.tap(find.text(l10n.sysRecoveryResetEverything));
+    await tester.pump(const Duration(milliseconds: 300));
+    await tester.enterText(find.byType(TextField), 'RESET');
+    await tester.pump();
+    await tester.tap(find.text(l10n.sysRecoveryConfirm));
+    await tester.pump(const Duration(milliseconds: 300));
+  }
+
+  appTest('A1 uçtan uca: anahtar kaybı → kurtarma ekranı → sıfırla → '
+      'otomatik tam açılış (Hive + taşıma kapısı) → gerçek taşıma dosyası '
+      'geri yüklenir', (tester) async {
+    // ESKİ telefonun gerçek dışa aktarım paketi, uygulama HİÇ açılmadan önce
+    // hazırlanır: uygulama açıkken `Hive.close()` (başlatma sırasında sahte
+    // zamanda başlamış yazılar yüzünden) dönmüyordu (LIFE-229A Bulgu, «Açık»).
+    late final File package;
+    final code = TransferCode.generate(Random(9));
+    await tester.runAsync(() async {
+      final oldDocs = Directory('${root.path}/old_docs')..createSync();
+      final oldSupport = Directory('${root.path}/old_support')..createSync();
+      final share = Directory('${root.path}/share')..createSync();
+      _makeOldDb(File('${oldDocs.path}/lifeos_encrypted.sqlite'), version: 22);
+      _makeOldDb(File('${oldDocs.path}/brain.sqlite'), version: 1);
+      Hive.init(oldSupport.path);
+      final box = await Hive.openBox<dynamic>('app_meta');
+      await box.put('meta', {'userProfile': 'old-phone-profile'});
+      await box.close();
+      await Hive.close();
+      package = await TransferExportService(
+        documentsDir: oldDocs,
+        supportDir: oldSupport,
+        keyStore: _Keys({
+          TransferKeys.activeIdName: 'v1',
+          '${TransferKeys.dbKeyPrefix}v1': _packageDbKey,
+          TransferKeys.hiveKeyName: base64Url.encode(_packageHiveKey),
+        }),
+        live: _Live(),
+        appVersion: '1.7.0+34',
+        workDir: Directory('${root.path}/old_work')..createSync(),
+        now: () => DateTime.utc(2026, 12, 3, 8),
+      ).export(code: code, outputDir: share);
+      HiveService.debugResetInitializedForTesting();
+      HiveEncryptionService.forgetCachedCipherAfterErasure();
+      DbInstanceGuard.reset();
+    });
+
+    await keyLostColdStart(tester);
+
+    await resetViaScreen(tester);
+    await settleUntil(tester, ready);
+
+    // Tam açılış koştu: Hive yeniden başladı, taşıma kapısı yeniden değerlendirildi.
+    expect(HiveService.isInitialized, isTrue);
+    expect(gateCalls, 1, reason: 'taşıma kapısı sıfırlamadan sonra da koşar');
+    expect(recovery, findsNothing);
+    await tester.runAsync(() async {
+      expect(await FailureJournal.getWipeState(), 'completed');
+    });
+
+    // Karşılama durumu: yerel veri yok → taşıma «verisiz telefon» sayar. Gerçek
+    // paket (ESKİ telefon, gerçek dışa aktarım) bu telefona geri yüklenir.
+    // Gerçek `TransferLiveData.close`: uygulamanın Hive kutuları önce kapanır.
+    // Sahte zamanda başlamış yazıların devamı ancak pompalanınca koşar; bu
+    // yüzden kapatma sürerken ekran pompalanır.
+    await pumpUntilDone(tester, HiveService.closeForTransfer());
+    await tester.runAsync(() async {
+      final outcome = await TransferRestoreService(
+        documentsDir: documents,
+        supportDir: support,
+        keyStore: _Keys(secure),
+        live: _Live(),
+        now: () => DateTime.utc(2026, 12, 4, 9),
+        afterKeysWritten: () {},
+        refusalLog: (_) async {},
+      ).restore(package: package, code: code);
+      expect(outcome, isNotNull, reason: 'geri yükleme reddedilmedi');
+    });
+  });
+
+  appTest('A2sıfırlamasız «Tekrar dene»: tam açılış koşar, Hive yeniden '
+      'başlatılmaz, hiçbir dosya değişmez, ekran yine kurtarma ekranı', (
+    tester,
+  ) async {
+    await keyLostColdStart(tester);
+    final before = _bytes(documents)..addAll(_bytes(support));
+    final box = Hive.box<Map>('app_meta');
+
+    await tester.tap(find.widgetWithText(FilledButton, l10n.sysRecoveryRetry));
+    await tester.pump(const Duration(milliseconds: 100));
+    await settleUntil(tester, recovery);
+
+    expect(gateCalls, 1, reason: 'her yeniden denemede tam açılış koşar');
+    expect(
+      identical(Hive.box<Map>('app_meta'), box),
+      isTrue,
+      reason: 'Hive iki kez init edilmez: kutu aynı örnek',
+    );
+    final after = _bytes(documents)..addAll(_bytes(support));
+    final changed = <String>[
+      for (final k in {...before.keys, ...after.keys})
+        if (!listEquals(before[k], after[k]))
+          '$k (${before[k]?.length} → ${after[k]?.length} bayt)',
+    ];
+    // Tam açılış SİSTEM kayıtlarını yazar (ilk koşuda ölçüldü: `app_meta`
+    // 2731→3263 bayt, `app_health_logs` 9189→13385 bayt: açılış günlüğü ve
+    // sistem anahtarları). Kullanıcı verisi (veri tabanı, şifreli kutular,
+    // anahtar deposu) DEĞİŞMEZ.
+    final userDataChanged = changed
+        .where(
+          (c) =>
+              !c.startsWith('/app_meta.hive') &&
+              !c.startsWith('/app_health_logs.hive'),
+        )
+        .toList();
+    expect(userDataChanged, isEmpty, reason: 'kullanıcı verisi değişmez');
+    expect(ready, findsNothing);
+  });
+
+  appTest('A3 yarıda kalmış silme + yeniden dene: silme sürdürülür, ardından '
+      'tam açılış', (tester) async {
+    await keyLostColdStart(tester);
+    // Silme başlamış ama bitmemiş (süreç ölmüş): içerik taşımayan işaret.
+    await tester.runAsync(() => FailureJournal.setWipeState('started'));
+
+    await tester.tap(find.widgetWithText(FilledButton, l10n.sysRecoveryRetry));
+    await tester.pump(const Duration(milliseconds: 100));
+    await settleUntil(tester, ready);
+
+    expect(HiveService.isInitialized, isTrue);
+    expect(gateCalls, 1);
+    await tester.runAsync(() async {
+      expect(await FailureJournal.getWipeState(), 'completed');
+    });
+  });
+
+  appTest('A5 geçici hata (güvenli depo okunamadı) + sıfırlamasız yeniden '
+      'dene: veri ve taşıma kapısı durumu değişmez, açılış tamamlanır', (
+    tester,
+  ) async {
+    await launch(tester);
+    await settleUntil(tester, ready);
+    await tester.runAsync(
+      () => HiveService.writeSecureSetting('user.persona', 'x'),
+    );
+    await killProcess(tester);
+    final before = _bytes(documents)..addAll(_bytes(support));
+
+    denyDbKeyRead = true; // anahtar kimliği okunamıyor: geçici erişim hatası
+    await launch(tester);
+    await settleUntil(tester, recovery);
+    expect(ready, findsNothing);
+    expect(
+      find.widgetWithText(TextButton, l10n.sysRecoveryResetLocalDestructive),
+      findsNothing,
+      reason: 'geçici erişim hatasında sıfırlama sunulmaz',
+    );
+    gateCalls = 0;
+
+    denyDbKeyRead = false; // depo geri geldi
+    await tester.tap(find.widgetWithText(FilledButton, l10n.sysRecoveryRetry));
+    await tester.pump(const Duration(milliseconds: 100));
+    await settleUntil(tester, ready);
+
+    expect(gateCalls, 1);
+    expect(HiveService.isInitialized, isTrue);
+    expect(HiveService.readSecureSetting('user.persona'), 'x');
+    await tester.runAsync(() async {
+      expect(await FailureJournal.getWipeState(), isNull);
+    });
+    // Yalnız açılışın kendi yazımları (hata sayacı sıfırlama vb.) olabilir;
+    // kullanıcı verisi dosyaları aynen durur.
+    final after = _bytes(documents)..addAll(_bytes(support));
+    expect(
+      before.keys.every(after.containsKey),
+      isTrue,
+      reason: 'hiçbir dosya silinmedi',
+    );
+  });
+
+  // A6 · sıfırlamanın ilk adımı: silme köprüsü açık kaynakları kapatır
+  // (`SecureWipeService.wipeAllData` → `PrivateDataResources.closeAll`). Anahtarı
+  // yitik telefonda `appDatabaseProvider` AÇILAMAMIŞ bir veri tabanı tutar;
+  // kapatma bunu açmaya kalkıp aynı `LocalDataKeyMissingException`ı yeniden
+  // fırlatırsa sıfırlama daha ilk adımda düşer ve kullanıcı kurtarma ekranından
+  // çıkamaz (A1'in bulduğu hata).
+  appTest('A6 anahtarı yitik telefonda silme köprüsü açılamamış veri '
+      'tabanını kapatırken düşmez', (tester) async {
+    await keyLostColdStart(tester);
+    await tester.runAsync(() async {
+      await PrivateDataResources.closeAll();
+    });
+  });
+
+  // A7 · sıfırlama bittiğinde: veri tabanı dosyası SİLİNMİŞ, güvenli depo BOŞ,
+  // silme durumu `completed` (LIFE-229A kabul (c)). Silme, açılamamış veri
+  // tabanını kapatırken düşerse hiçbiri sağlanmaz.
+  appTest('A7 anahtarı yitik telefonda sıfırlama: dosya silinir, güvenli depo '
+      'boşalır, silme durumu tamamlanır', (tester) async {
+    await keyLostColdStart(tester);
+    secure['leftover-key'] = 'x'; // boşalıp boşalmadığı görülsün
+    final dbFile = File('${documents.path}/lifeos_encrypted.sqlite');
+    expect(dbFile.existsSync(), isTrue, reason: 'önkoşul: dosya var');
+    final before = dbFile.readAsBytesSync();
+
+    await resetViaScreen(tester);
+    await settleUntil(tester, ready);
+
+    // Sıfırlamanın ardından otomatik tam açılış taze bir dosya ve anahtar
+    // üretir; bu yüzden «silindi» eski içeriğin gitmesiyle, «boşaldı» eski
+    // anahtarın yokluğuyla kanıtlanır.
+    expect(
+      dbFile.existsSync() && listEquals(dbFile.readAsBytesSync(), before),
+      isFalse,
+      reason: 'eski veri tabanı dosyası silindi',
+    );
+    expect(
+      secure.containsKey('leftover-key'),
+      isFalse,
+      reason: 'güvenli depo boşaldı',
+    );
+    await tester.runAsync(() async {
+      expect(await FailureJournal.getWipeState(), 'completed');
+    });
+  });
+}

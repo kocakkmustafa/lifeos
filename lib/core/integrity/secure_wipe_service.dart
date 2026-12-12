@@ -32,9 +32,19 @@ class SecureWipeService {
     debugPrint('[Wipe] Starting secure wipe protocol...');
     await FailureJournal.setWipeState('started');
     var databaseFilesDeleted = 0;
+    // LIFE-229A: anahtar silindikten sonra silme başarısız olursa `reopenAll`
+    // denenmez (anahtarsız yeniden açma asıl hatayı örter).
+    var keysDeleteAttempted = false;
+    var completed = false;
 
     try {
-      await PrivateDataResources.closeAll();
+      try {
+        await PrivateDataResources.closeAll();
+      } catch (e) {
+        // Kapatma hatası silmeyi durdurmaz: kaynaklar tek tek denendi, dosyalar
+        // yine silinir (kullanıcı kurtarma ekranında takılmaz).
+        debugPrint('[Wipe] Close failure isolated: ${e.runtimeType}');
+      }
       final client = authClient ?? SupabaseService.clientOrNull;
       if (client != null) {
         try {
@@ -69,6 +79,7 @@ class SecureWipeService {
       const storage = FlutterSecureStorage(
         aOptions: AndroidOptions(resetOnError: false),
       );
+      keysDeleteAttempted = true;
       await storage.deleteAll();
       if ((await storage.readAll()).isNotEmpty) {
         throw StateError('Recovery secure-storage erasure was not confirmed');
@@ -92,6 +103,7 @@ class SecureWipeService {
       // 4. Mark as completed
       await FailureJournal.setWipeState('completed');
       await FailureJournal.reset();
+      completed = true;
       debugPrint('[Wipe] Secure wipe protocol completed successfully.');
       return databaseFilesDeleted;
     } catch (e) {
@@ -102,7 +114,9 @@ class SecureWipeService {
       try {
         // Interrupted recovery can resume in the same process at boot, without
         // an exit. The boot-owned Brain connection must be usable afterward.
-        await PrivateDataResources.reopenAll();
+        if (completed || !keysDeleteAttempted) {
+          await PrivateDataResources.reopenAll();
+        }
       } finally {
         PrivateDataResources.invalidateAll();
       }
