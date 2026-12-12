@@ -390,6 +390,72 @@ Future<void> f() async {
       expect(scan.unresolved, isNotEmpty);
     });
 
+    // LIFE-247: `for (final k in KÜME) k: …` kümesi başka sınıfın const kümesini
+    // yayabilir (`...Sınıf.ad`, iç içe de).
+    const claim = r'''
+import 'package:lifeos/core/storage/flags.dart';
+class Claim {
+  static const String metaKey = 'claimKey';
+  static const Set<String> installKeys = {...Flags.flagKeys, metaKey};
+}
+''';
+    const flags = r'''
+class Flags {
+  static const String flagKey = 'flagA';
+  static const Set<String> flagKeys = {flagKey, 'flagB'};
+}
+''';
+    String svc(String imports) =>
+        '''
+$imports
+class S {
+  static const Set<String> _kept = {'plain', ...Claim.installKeys};
+  static Future<void> f() async {
+    final kept = <String, dynamic>{for (final key in _kept) key: 1};
+    await writeAppMeta(kept);
+  }
+}
+''';
+
+    test('içe alınan sınıfın const küme yayılımı (iç içe dahil) çözülür', () {
+      final scan = appMulti({
+        'lib/core/storage/flags.dart': flags,
+        'lib/core/storage/claim.dart': claim,
+        'lib/core/svc.dart': svc(
+          "import 'package:lifeos/core/storage/claim.dart';",
+        ),
+      });
+      expect(scan.unresolved, isEmpty);
+      expect(
+        scan.found.keys,
+        unorderedEquals(['plain', 'claimKey', 'flagA', 'flagB']),
+      );
+    });
+
+    test('İÇE ALINMAYAN dosyadaki aynı ad çözülmez (unresolved)', () {
+      final scan = appMulti({
+        'lib/core/storage/flags.dart': flags,
+        'lib/core/storage/claim.dart': claim,
+        'lib/core/svc.dart': svc(''),
+      });
+      expect(scan.unresolved, isNotEmpty);
+      expect(scan.found.keys, isNot(contains('claimKey')));
+    });
+
+    test('iç içe yayılımın halkası içe alınmamışsa çözülemez', () {
+      final scan = appMulti({
+        'lib/core/storage/flags.dart': flags,
+        'lib/core/storage/claim.dart': claim.replaceFirst(
+          "import 'package:lifeos/core/storage/flags.dart';",
+          '',
+        ),
+        'lib/core/svc.dart': svc(
+          "import 'package:lifeos/core/storage/claim.dart';",
+        ),
+      });
+      expect(scan.unresolved, isNotEmpty);
+    });
+
     test('tipli literal değer (<String, int>{}) ögeyi bölmez; anahtar '
         'yakalanır, çözülemeyen kalmaz', () {
       final scan = app(r'''
