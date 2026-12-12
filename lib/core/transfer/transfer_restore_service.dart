@@ -154,6 +154,10 @@ class HiveBoxTransferValidator implements TransferHiveValidator {
     // anlatır, kişiyi değil; açılışta devralınacak bir şey yokken de yazılır).
     'healthEntriesScopeAdopted',
     'healthEntriesAdoptedBy',
+    // LIFE-249: günlük (`journal_entries`) sahiplenme işareti; aynı gerekçe
+    // (kurulumu anlatır; `JournalStore.adopt` yazar, silmede korunur).
+    'journalScopeAdopted',
+    'journalAdoptedBy',
     'medicalDisclaimerAccepted',
     'uiLocaleTag',
     'appearanceTheme',
