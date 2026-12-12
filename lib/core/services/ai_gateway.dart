@@ -20,8 +20,20 @@ enum AiTextTask {
 }
 
 class AiGatewayException implements Exception {
-  const AiGatewayException(this.code);
+  const AiGatewayException(
+    this.code, {
+    this.cause,
+    this.stackTrace,
+    this.outcomeUnknown = false,
+  });
   final String code;
+
+  /// Raw transport error (diagnostics only; never shown to the user).
+  final Object? cause;
+  final StackTrace? stackTrace;
+
+  /// True when a POST was sent but its result could not be read (LIFE-177).
+  final bool outcomeUnknown;
   @override
   String toString() => 'AiGatewayException($code)';
 }
@@ -323,7 +335,7 @@ class AiGatewayClient {
     if (raw is! Map<String, dynamic> ||
         raw['id'] != grant.id ||
         !raw.containsKey('result')) {
-      throw const AiGatewayException('unavailable');
+      throw const AiGatewayException('unavailable', outcomeUnknown: true);
     }
     return raw['result'];
   }
@@ -341,12 +353,23 @@ class AiGatewayClient {
       ).timeout(const Duration(seconds: 35));
     } on AiGatewayException {
       rethrow;
-    } catch (_) {
-      throw AiGatewayException(
-        method == 'POST' ? 'review_required' : 'unavailable',
-      );
+    } catch (e, st) {
+      throw _transportFailure(method, e, st);
     }
   }
+
+  /// A transport error. A POST that failed this way may or may not have been
+  /// processed, so it is "outcome unknown" and is never retried (LIFE-177).
+  static AiGatewayException _transportFailure(
+    String method,
+    Object cause,
+    StackTrace st,
+  ) => AiGatewayException(
+    method == 'POST' ? 'review_required' : 'unavailable',
+    cause: cause,
+    stackTrace: st,
+    outcomeUnknown: method == 'POST',
+  );
 
   Future<Object?> _httpOnce(
     String method,
@@ -393,20 +416,22 @@ class AiGatewayClient {
             errorBytes.addAll(stream.current);
           }
         } catch (_) {
-          /* Keep the fixed public fallback. */
+          // Unreadable error body: keep the fixed public fallback code.
+          complete = false;
         } finally {
           await stream.cancel();
         }
         final allowed = _bodyCodes[response.statusCode];
         if (allowed != null && complete) {
+          Object? detail;
           try {
-            final detail = jsonDecode(utf8.decode(errorBytes));
-            if (detail is Map<String, dynamic> &&
-                allowed.contains(detail['error'])) {
-              code = detail['error'] as String;
-            }
-          } catch (_) {
-            /* Never expose upstream details. */
+            detail = jsonDecode(utf8.decode(errorBytes));
+          } on FormatException {
+            detail = null; // Never expose upstream details.
+          }
+          if (detail is Map<String, dynamic> &&
+              allowed.contains(detail['error'])) {
+            code = detail['error'] as String;
           }
         }
         throw AiGatewayException(code);
@@ -416,17 +441,18 @@ class AiGatewayClient {
         const Duration(seconds: 5),
       )) {
         if (bytes.length + chunk.length > 65536) {
-          throw const AiGatewayException('unavailable');
+          throw AiGatewayException(
+            'unavailable',
+            outcomeUnknown: method == 'POST',
+          );
         }
         bytes.addAll(chunk);
       }
       return jsonDecode(utf8.decode(bytes));
     } on AiGatewayException {
       rethrow;
-    } catch (_) {
-      throw AiGatewayException(
-        method == 'POST' ? 'review_required' : 'unavailable',
-      );
+    } catch (e, st) {
+      throw _transportFailure(method, e, st);
     }
   }
 }
