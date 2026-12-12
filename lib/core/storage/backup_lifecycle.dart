@@ -83,6 +83,15 @@ abstract final class BackupLifecycle {
   static int get erasureRevision => _erasureChanges.value;
   static ValueListenable<int> get erasureChanges => _erasureChanges;
 
+  /// Testler arası sızıntıyı keser: önceki testin (ölü) sağlayıcı kapsamından
+  /// kalan açık işlemler sonraki testin silmesini sonsuza dek bekletir.
+  @visibleForTesting
+  static void debugResetForTesting() {
+    _active.clear();
+    _pendingWipes = 0;
+    _wipeTail = Future<void>.value();
+  }
+
   static BackupOperation begin() {
     _listenToScope();
     if (isWiping) throw const BackupOperationCancelled();

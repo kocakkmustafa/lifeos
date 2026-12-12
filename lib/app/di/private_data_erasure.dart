@@ -15,12 +15,32 @@ final class PrivateDataErasure implements PrivateDataResource {
 
   @override
   Future<void> closeForErasure() async {
-    if (_container.read(brainStoreProvider.exists)) {
-      await _container.read(brainStoreProvider).close();
+    // LIFE-229A: her kapatma ayrı yalıtılır; biri fırlatsa da öbürleri kapanır.
+    // İlk hata en sonda yeniden fırlatılır (kapanış tam değildi).
+    Object? firstError;
+    StackTrace? firstStack;
+    Future<void> isolated(Future<void> Function() close) async {
+      try {
+        await close();
+      } catch (error, stack) {
+        if (firstError == null) {
+          firstError = error;
+          firstStack = stack;
+        }
+      }
     }
-    await _container.read(brainPersistenceOwnerProvider)?.close();
+
+    if (_container.read(brainStoreProvider.exists)) {
+      await isolated(() => _container.read(brainStoreProvider).close());
+    }
+    await isolated(
+      () async => _container.read(brainPersistenceOwnerProvider)?.close(),
+    );
     if (_container.read(appDatabaseProvider.exists)) {
-      await _container.read(appDatabaseProvider).close();
+      await isolated(() => _container.read(appDatabaseProvider).close());
+    }
+    if (firstError != null) {
+      Error.throwWithStackTrace(firstError!, firstStack!);
     }
   }
 
