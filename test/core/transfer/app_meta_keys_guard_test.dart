@@ -33,7 +33,12 @@ import '../../helpers/meta_write_scanner.dart';
 /// "yeni anahtar üretmez" diye incelenmiş sayılıyordu; tarayıcı artık haritayı ve
 /// `for (… in SABİT_KÜME)` ögesini kendisi açar ve anahtarlar listelerle
 /// sınanır (`migrationVersion` bu yolla yakalandı ve bilerek sınıflandırıldı).
-const Map<String, Set<String>> _reviewedIndirect = {};
+///
+/// YENİ-10a: `_migrateUserProfile` eski `userProfile` anahtarını bir kopyadan
+/// ÇIKARIR (yeni anahtar üretmez; yalnız mevcut anahtarlar korunur).
+const Map<String, Set<String>> _reviewedIndirect = {
+  'lib/core/storage/hive_service.dart::writeAppMeta(rest)': {},
+};
 
 /// İncelenmiş dolaylı `secure_settings` çağrıları.
 const Map<String, Set<String>> _reviewedIndirectSecure = {
