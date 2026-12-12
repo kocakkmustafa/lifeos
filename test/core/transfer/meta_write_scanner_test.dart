@@ -390,6 +390,127 @@ Future<void> f() async {
       expect(scan.unresolved, isNotEmpty);
     });
 
+    // LIFE-247: `for (final k in KÜME) k: …` kümesi başka sınıfın const kümesini
+    // yayabilir (`...Sınıf.ad`, iç içe de).
+    const claim = r'''
+import 'package:lifeos/core/storage/flags.dart';
+class Claim {
+  static const String metaKey = 'claimKey';
+  static const Set<String> installKeys = {...Flags.flagKeys, metaKey};
+}
+''';
+    const flags = r'''
+class Flags {
+  static const String flagKey = 'flagA';
+  static const Set<String> flagKeys = {flagKey, 'flagB'};
+}
+''';
+    String svc(String imports) =>
+        '''
+$imports
+class S {
+  static const Set<String> _kept = {'plain', ...Claim.installKeys};
+  static Future<void> f() async {
+    final kept = <String, dynamic>{for (final key in _kept) key: 1};
+    await writeAppMeta(kept);
+  }
+}
+''';
+
+    test('içe alınan sınıfın const küme yayılımı (iç içe dahil) çözülür', () {
+      final scan = appMulti({
+        'lib/core/storage/flags.dart': flags,
+        'lib/core/storage/claim.dart': claim,
+        'lib/core/svc.dart': svc(
+          "import 'package:lifeos/core/storage/claim.dart';",
+        ),
+      });
+      expect(scan.unresolved, isEmpty);
+      expect(
+        scan.found.keys,
+        unorderedEquals(['plain', 'claimKey', 'flagA', 'flagB']),
+      );
+    });
+
+    test('İÇE ALINMAYAN dosyadaki aynı ad çözülmez (unresolved)', () {
+      final scan = appMulti({
+        'lib/core/storage/flags.dart': flags,
+        'lib/core/storage/claim.dart': claim,
+        'lib/core/svc.dart': svc(''),
+      });
+      expect(scan.unresolved, isNotEmpty);
+      expect(scan.found.keys, isNot(contains('claimKey')));
+    });
+
+    test('aynı Sınıf.ad iki içe alınan dosyada tanımlıysa çözülmez '
+        '(birini seçmez)', () {
+      final scan = appMulti({
+        'lib/core/storage/flags.dart': flags,
+        'lib/core/storage/claim.dart': claim,
+        'lib/core/storage/claim2.dart': claim.replaceFirst(
+          "'claimKey'",
+          "'baskaKey'",
+        ),
+        'lib/core/svc.dart': svc(
+          "import 'package:lifeos/core/storage/claim.dart';\n"
+          "import 'package:lifeos/core/storage/claim2.dart';",
+        ),
+      });
+      expect(scan.unresolved, isNotEmpty);
+      expect(scan.found.keys, isNot(contains('baskaKey')));
+    });
+
+    test('sınıfsız, literal olmayan ögeli ya da const olmayan küme yayılımı '
+        'çözülmez', () {
+      String withKept(String kept, String extra) =>
+          '''
+import 'package:lifeos/core/storage/claim.dart';
+$extra
+class S {
+  static const Set<String> _kept = {$kept};
+  static Future<void> f() async {
+    final kept = <String, dynamic>{for (final key in _kept) key: 1};
+    await writeAppMeta(kept);
+  }
+}
+''';
+      for (final c in [
+        // Sınıfsız ad.
+        (kept: '...installKeys', extra: ''),
+        // Literal olmayan öge (çağrı).
+        (
+          kept: '...Other.keys',
+          extra: 'class Other { static const Set<String> keys = {f()}; }',
+        ),
+        // const olmayan küme.
+        (
+          kept: '...Other.keys',
+          extra: "class Other { static final Set<String> keys = {'x'}; }",
+        ),
+      ]) {
+        final scan = appMulti({
+          'lib/core/storage/flags.dart': flags,
+          'lib/core/storage/claim.dart': claim,
+          'lib/core/svc.dart': withKept(c.kept, c.extra),
+        });
+        expect(scan.unresolved, isNotEmpty, reason: c.kept + c.extra);
+      }
+    });
+
+    test('iç içe yayılımın halkası içe alınmamışsa çözülemez', () {
+      final scan = appMulti({
+        'lib/core/storage/flags.dart': flags,
+        'lib/core/storage/claim.dart': claim.replaceFirst(
+          "import 'package:lifeos/core/storage/flags.dart';",
+          '',
+        ),
+        'lib/core/svc.dart': svc(
+          "import 'package:lifeos/core/storage/claim.dart';",
+        ),
+      });
+      expect(scan.unresolved, isNotEmpty);
+    });
+
     test('tipli literal değer (<String, int>{}) ögeyi bölmez; anahtar '
         'yakalanır, çözülemeyen kalmaz', () {
       final scan = app(r'''
