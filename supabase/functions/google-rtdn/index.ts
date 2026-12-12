@@ -240,6 +240,7 @@ async function recordWebhookEvent(
     originalTransactionId?: string | null;
     notificationType?: string | null;
     outcome?: string | null;
+    environment?: "Sandbox" | "Production" | "Unknown" | null;
     detail?: Record<string, unknown> | null;
     /**
      * The subscriptions row this event was trying to write. Saved ONLY on a
@@ -261,6 +262,7 @@ async function recordWebhookEvent(
       original_transaction_id: fields?.originalTransactionId ?? null,
       notification_type: fields?.notificationType ?? null,
       outcome: fields?.outcome ?? "processing",
+      environment: fields?.environment ?? null,
       detail: fields?.detail ?? null,
       redrive_payload: fields?.redrivePayload ?? null,
     });

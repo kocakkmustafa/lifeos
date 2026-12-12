@@ -26,9 +26,17 @@ export type WebhookFields = {
   originalTransactionId?: string | null;
   notificationType?: string | null;
   outcome?: string | null;
+  /**
+   * Store environment of the event, written to the audit ledger so test and
+   * production traffic can be counted apart (YENI-7). `Unknown` = the store
+   * did not say (one-time product notifications carry no test flag); it is
+   * never counted as Production.
+   */
+  environment?: LedgerEnvironment | null;
   detail?: Record<string, unknown> | null;
   redrivePayload?: Record<string, unknown> | null;
 };
+export type LedgerEnvironment = "Sandbox" | "Production" | "Unknown";
 export type RtdnDependencies = {
   packageName: string;
   verifyPushOidc(req: Request): Promise<string | null>;
@@ -109,6 +117,18 @@ export function createRtdnHandler(deps: RtdnDependencies) {
       // logged and acknowledged.
       if (notification.testNotification) {
         console.log("google-rtdn: TEST notification received");
+        // A Play Console test ping is test traffic by definition: it is
+        // written to the ledger as Sandbox so it can never be read as a
+        // production event. No subscription row is created.
+        await deps.recordEvent(
+          "google",
+          `${messageId ?? "no-message-id"}:test`,
+          {
+            notificationType: "TEST",
+            outcome: "test_notification",
+            environment: "Sandbox",
+          },
+        );
         return jsonResponse({ ok: true, kind: "test" }, 200);
       }
 
@@ -227,6 +247,7 @@ async function handleSubscription(
       originalTransactionId: row.original_transaction_id,
       notificationType: String(n.notificationType),
       outcome: "error",
+      environment: row.environment ?? "Unknown",
       // Google's own retry covers the next few minutes; this covers what
       // happens after its window closes.
       redrivePayload: row as unknown as Record<string, unknown>,
@@ -245,6 +266,7 @@ async function handleSubscription(
       originalTransactionId: row.original_transaction_id,
       notificationType: String(n.notificationType),
       outcome: row.user_id ? "applied" : "unattributed",
+      environment: row.environment ?? "Unknown",
       detail: { status: row.status, productId: row.product_id },
     },
   );
@@ -294,6 +316,11 @@ async function handleOneTimeProduct(
     status,
     original_transaction_id: n.purchaseToken,
     latest_transaction_id: n.purchaseToken,
+    // A one-time product notification has no test flag and this path does not
+    // call the Play API, so the environment is genuinely unknown. The row
+    // stays NULL (the subscriptions CHECK only allows Sandbox|Production and
+    // NULL is never counted as Production, so this cannot grant production
+    // AI access); the ledger below records the explicit value "Unknown".
     environment: null,
     expires_at: null, // lifetime — no expiry
     auto_renew: false,
@@ -314,11 +341,23 @@ async function handleOneTimeProduct(
       originalTransactionId: row.original_transaction_id,
       notificationType: `ONE_TIME_${n.notificationType}`,
       outcome: "error",
+      environment: "Unknown",
       redrivePayload: row as unknown as Record<string, unknown>,
       detail: { message: error.message },
     });
     return jsonResponse({ error: "db_upsert_failed" }, 500);
   }
+  await deps.recordEvent(
+    "google",
+    `${n.purchaseToken}:applied:${storeEventAt ?? "na"}`,
+    {
+      originalTransactionId: row.original_transaction_id,
+      notificationType: `ONE_TIME_${n.notificationType}`,
+      outcome: "unattributed",
+      environment: "Unknown",
+      detail: { status: row.status, productId: row.product_id },
+    },
+  );
   return jsonResponse({ ok: true, kind: "one_time", sku: n.sku }, 200);
 }
 
