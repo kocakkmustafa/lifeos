@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lifeos/core/database/database_file_wipe.dart';
+import 'package:lifeos/core/storage/personal_boxes.dart';
 
 // YENİ-31 · yedek / taşıma / dışa aktarma KAPSAM SÖZLEŞMESİ.
 //
@@ -292,10 +293,12 @@ const String _cacheNote =
 /// bilinçle gözden geçirilir.
 const Map<String, ({int count, String reason})> _dynamicBoxExceptions = {
   "lib/core/security/encrypted_box_opener.dart::'\${name}__enc'": (
-    count: 1,
+    count: 2,
     reason:
         'hazırlık kutusu: asıl adın şifreli kopyası; asıl ad kendi '
-        'çağrısında sınıflı (taşıma tüm .hive dosyalarını alır)',
+        'çağrısında sınıflı (taşıma tüm .hive dosyalarını alır); ikinci '
+        'çağrı YENİ-10 dilim 2 `_verifyStaging`: aynı hazırlık kutusunu '
+        'aynı anahtarla geri okuyup doğrular, yeni kutu yaratmaz',
   ),
   'lib/core/security/encrypted_box_opener.dart::name': (
     count: 7,
@@ -312,6 +315,13 @@ const Map<String, ({int count, String reason})> _dynamicBoxExceptions = {
   'lib/core/security/encrypted_box_opener.dart::stagingName': (
     count: 1,
     reason: 'hazırlık kutusu adı (`<ad>__enc`); asıl ad sınıflı',
+  ),
+  'lib/core/storage/personal_boxes.dart::name': (
+    count: 1,
+    reason:
+        'YENİ-10 dilim 2 `PersonalBoxes.open`: ad PersonalBoxes.names ya da '
+        'legacyDaily sabitinden gelir; hepsi _boxes\'ta kullanıcı sınıfı '
+        '(testte eşleşir)',
   ),
   'lib/core/storage/hive_service.dart::boxName': (
     count: 11,
@@ -510,6 +520,10 @@ void main() {
     );
     for (final e in _dynamicBoxExceptions.values) {
       expect(e.reason.trim(), isNotEmpty);
+    }
+    // PersonalBoxes'un dinamik adları yalnız sınıflı kullanıcı kutuları.
+    for (final n in {...PersonalBoxes.names, PersonalBoxes.legacyDaily}) {
+      expect(_boxes[n], BoxClass.user, reason: n);
     }
   });
 
