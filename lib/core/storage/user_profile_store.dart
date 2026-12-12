@@ -55,12 +55,16 @@ class UserProfileStore {
     return legacy?.call();
   }
 
+  /// Kapsam, kutu açılışı BEKLENMEDEN yakalanır: açılış sürerken hesap
+  /// değişirse profil başlatan hesabın anahtarına yazılır, yeni hesabınkine
+  /// değil.
   static Future<void> write(
     Map<String, dynamic> profile, {
     String? scope,
   }) async {
+    final key = scopedKey(scope ?? ScopeService.currentScope());
     final box = await _open();
-    await box.put(scopedKey(scope ?? ScopeService.currentScope()), profile);
+    await box.put(key, profile);
     await box.flush();
   }
 

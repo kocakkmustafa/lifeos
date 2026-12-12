@@ -208,6 +208,27 @@ void main() {
     expect(box.get('hesap-a::profile'), profileA);
   });
 
+  test('LIFE-245 #5 kutu açılırken hesap değişirse profil başlatan hesaba '
+      'yazılır, yeni hesaba yazılmaz', () async {
+    ScopeService.setCurrentUserId('hesap-a');
+    await Hive.box<dynamic>('user_profile').close();
+    final gate = Completer<void>();
+    EncryptedBoxOpener.debugCipherProvider = () async {
+      await gate.future;
+      return HiveAesCipher(key);
+    };
+    final pending = HiveService.writeUserProfile(profileA);
+    // Kutu açılışı beklerken hesap değişir (çıkış + başka hesapla giriş).
+    ScopeService.setCurrentUserId('hesap-b');
+    gate.complete();
+    await pending;
+    EncryptedBoxOpener.debugCipherProvider = () async => HiveAesCipher(key);
+    expect(HiveService.readUserProfile(), isNull, reason: 'B görmemeli');
+    final box = await UserProfileStore.open();
+    expect(box.get('hesap-b::profile'), isNull);
+    expect(box.get('hesap-a::profile'), profileA);
+  });
+
   test('LIFE-245 yarıda kalıp hiç dönmeyen çağrı, depo yeniden açılınca '
       'yeni çağrıları bekletmez', () async {
     await seedLegacy();
