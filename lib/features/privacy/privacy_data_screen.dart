@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import 'package:lifeos/app/routes/consent_route_path.dart';
 import 'package:lifeos/core/services/diagnostics_settings_provider.dart';
 import 'package:lifeos/core/health/logging_policy.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
@@ -50,6 +51,31 @@ class PrivacyDataScreen extends ConsumerWidget {
               l10n.privacyBackupBody2,
               l10n.privacyBackupBody3,
             ],
+          ),
+          _gap(
+            LifeCard(
+              title: l10n.privacyConsentCardTitle,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    l10n.privacyConsentCardBody,
+                    style: LifeType.body(context),
+                  ),
+                  const SizedBox(height: 12),
+                  FilledButton(
+                    key: const ValueKey('privacy-consent-open'),
+                    onPressed: () => context.push(consentCenterPath),
+                    style: FilledButton.styleFrom(
+                      minimumSize: const Size(double.infinity, 56),
+                      backgroundColor: p.accent,
+                      foregroundColor: p.onAccent,
+                    ),
+                    child: Text(l10n.privacyConsentCardButton),
+                  ),
+                ],
+              ),
+            ),
           ),
           _gap(
             LifeCard(
@@ -151,8 +177,9 @@ class PrivacyDataScreen extends ConsumerWidget {
                 minimumSize: const Size(double.infinity, 56),
                 backgroundColor: p.accent,
                 foregroundColor: p.onAccent,
-                textStyle: LifeType.body(context)
-                    .copyWith(fontWeight: FontWeight.w600),
+                textStyle: LifeType.body(
+                  context,
+                ).copyWith(fontWeight: FontWeight.w600),
               ),
               child: Text(l10n.privacyPolicyButton),
             ),

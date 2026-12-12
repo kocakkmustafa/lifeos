@@ -1,4 +1,5 @@
 import 'dart:io';
+
 import 'package:drift/drift.dart';
 import 'package:drift/native.dart';
 import 'package:flutter/foundation.dart';
@@ -24,9 +25,59 @@ const appSchemaVersion = 24;
 /// Single point of DB construction for the entire app.
 /// Returns a [LazyDatabase] that opens the encrypted SQLCipher DB.
 LazyDatabase createAppDatabase({required DbInstanceRegistration registration}) {
-  return GuardedLazyDatabase(() async {
+  return OpenFailureTolerantLazyDatabase(() async {
     return _openDatabaseWithRetry(registration);
   });
+}
+
+/// Açılış sonucu: `opened` yalnız açıcı bir yürütücü döndürdüyse true; `error`
+/// açıcının fırlattığı hatanın KENDİSİdir.
+class _OpenOutcome {
+  bool opened = false;
+  Object? error;
+}
+
+/// LIFE-229 A bulgusu: drift `LazyDatabase.close()` açılışı başarısız olmuş
+/// örneği kapatırken önbellekli açılış hatasını yeniden fırlatır (anahtarı
+/// yitik telefonda `LocalDataKeyMissingException`, geçici depo hatasında
+/// `PlatformException`). Sıfırlama (`PrivateDataResources.closeAll`) ve sağlayıcı
+/// yok edilirken kapatma bu yüzden düşüyordu.
+///
+/// Burada YALNIZ şu durum yutulur: hiç yürütücü açılmadı (`opened == false`) VE
+/// fırlayan, açıcının kendi hatasıyla AYNI nesne. Kapatılacak açık kaynak yoktur.
+/// Açılmış bir veri tabanının kapatma hatası ve başka her hata yine fırlar.
+///
+/// YENİ-11: [GuardedLazyDatabase]i genişletir; göç koruması (`ensureOpen`
+/// sonrası yedeği bitirme ya da başarısız açılışta geri alma) korunur. Açıcı
+/// hiç yürütücü açmadan düştüyse kapatma yutulur, kapatılacak tutamak yoktur;
+/// koruma bu durumda yedeği hemen geri koyar.
+class OpenFailureTolerantLazyDatabase extends GuardedLazyDatabase {
+  OpenFailureTolerantLazyDatabase(DatabaseOpener opener)
+    : this._(opener, _OpenOutcome());
+
+  OpenFailureTolerantLazyDatabase._(DatabaseOpener opener, this._outcome)
+    : super(() async {
+        try {
+          final executor = await opener();
+          _outcome.opened = true;
+          return executor;
+        } catch (error) {
+          _outcome.error = error;
+          rethrow;
+        }
+      });
+
+  final _OpenOutcome _outcome;
+
+  @override
+  Future<void> close() async {
+    try {
+      await super.close();
+    } catch (error) {
+      if (!_outcome.opened && identical(error, _outcome.error)) return;
+      rethrow;
+    }
+  }
 }
 
 Future<QueryExecutor> _openDatabaseWithRetry(
