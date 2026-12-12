@@ -11,7 +11,6 @@ import 'package:lifeos/core/database/finance_rollback_point.dart';
 import 'package:lifeos/core/export/export_finance_scope.dart';
 import 'package:lifeos/core/security/encrypted_box_opener.dart';
 import 'package:lifeos/core/storage/hive_service.dart';
-import 'package:lifeos/features/today/domain/models/daily_models.dart';
 
 /// YENİ-59 dilim 1 · Okunabilir TAM dışa aktarım (çekirdek, ekran yok).
 ///
@@ -166,7 +165,7 @@ class FullExportService {
   /// Kayıtsız (düz) kutuyu [boxValueType] tipiyle, göçsüz ve kurtarmasız açar.
   static Future<Box<dynamic>> _openPlainTyped(String name) =>
       switch (boxValueType(name)) {
-        'DailySummary' => _plain<DailySummary>(name),
+        'DailySummary' => HiveService.openDailySummariesPlainTyped(),
         'String' => _plain<String>(name),
         'dynamic' => _plain<dynamic>(name),
         _ => _plain<Map>(name),
