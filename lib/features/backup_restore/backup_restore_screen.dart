@@ -180,7 +180,7 @@ class _BackupRestoreScreenState extends ConsumerState<BackupRestoreScreen> {
                             failureSnackBar(
                               context,
                               updated!.error!,
-                              message: _fileMessage(context, updated.error!),
+                              message: _fileMessage(context, updated),
                             ),
                           );
                         }
@@ -213,7 +213,7 @@ class _BackupRestoreScreenState extends ConsumerState<BackupRestoreScreen> {
         ),
         if (state.error != null) ...[
           const SizedBox(height: 12),
-          _errorBanner(state.error!),
+          _errorBanner(state),
         ],
         if (state.isBusy) ...[
           const SizedBox(height: 12),
@@ -267,15 +267,17 @@ class _BackupRestoreScreenState extends ConsumerState<BackupRestoreScreen> {
   }
 
   /// Bozuk/okunamayan yedek dosyası (FormatException, FileSystemException,
-  /// doğrulama istisnaları) eşleyicide [UnknownFailure] olur; bu durumda
-  /// yedeğe özel ileti gösterilir. Ağ, doğrulama ("yedek yüklenmedi") gibi
-  /// dosyayla ilgisiz türlerde eşleyici metni kalır (null).
-  String? _fileMessage(BuildContext context, AppFailure failure) =>
-      failure is UnknownFailure
+  /// doğrulama istisnaları) eşleyicide [UnknownFailure] olur; hata YALNIZ
+  /// dosya okuma/önizleme adımından geldiyse yedeğe özel ileti gösterilir.
+  /// Geri yükleme/dışa aktarma hataları (dosya sağlam, yazım başarısız) ve
+  /// ağ, doğrulama gibi türlerde eşleyici metni kalır (null).
+  String? _fileMessage(BuildContext context, BackupRestoreState state) =>
+      state.errorFromPreview && state.error is UnknownFailure
       ? AppLocalizations.of(context)!.backupFileUnusable
       : null;
 
-  Widget _errorBanner(AppFailure failure) {
+  Widget _errorBanner(BackupRestoreState state) {
+    final failure = state.error!;
     final p = LifePalette.of(context);
     return Container(
       padding: const EdgeInsets.all(12),
@@ -292,7 +294,7 @@ class _BackupRestoreScreenState extends ConsumerState<BackupRestoreScreen> {
           Expanded(
             child: FailureDetailBlock(
               failure: failure,
-              message: _fileMessage(context, failure),
+              message: _fileMessage(context, state),
               style: LifeType.body(context),
             ),
           ),
@@ -333,13 +335,9 @@ class _BackupRestoreScreenState extends ConsumerState<BackupRestoreScreen> {
         ),
       );
     } else {
-      ScaffoldMessenger.of(context).showSnackBar(
-        failureSnackBar(
-          context,
-          updated!.error!,
-          message: _fileMessage(context, updated.error!),
-        ),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(failureSnackBar(context, updated!.error!));
     }
   }
 }
