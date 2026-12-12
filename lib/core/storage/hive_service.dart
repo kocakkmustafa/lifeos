@@ -2441,10 +2441,11 @@ class HiveService {
     await progress.attempt(
       () async => deleted += await UserProfileStore.deleteScope(scope),
     );
-    // Kutu ne açık ne diskte ise atlanır; diskte varsa açılıp silinir.
+    // Kutu ne açık ne diskte ise atlanır; diskte varsa ŞİFRELİ açıcıyla
+    // açılıp silinir (anahtarsız/kurtarmalı düz açma kutuyu kırpabilir).
     Future<void> purgeStreak(String box) async {
       if (!Hive.isBoxOpen(box) && !await Hive.boxExists(box)) return;
-      final b = await _openMapBox(box, compactionStrategy: (_, _) => false);
+      final b = await PersonalBoxes.open(box);
       deleted += await ScopeKeyMove.deleteScope(b, scope);
     }
 
