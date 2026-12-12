@@ -21,8 +21,9 @@ final journalProvider = StateNotifierProvider<JournalProvider, JournalState>((
   // hasLifeEntry bayrağı kaldırılır (upsert; diğer modül bayrakları korunur,
   // yazım LogChangedEvent yayar → özet arka planda tazelenir).
   late final JournalProvider notifier;
-  // LIFE-249: hesap değişince (appRefresh) liste yeni hesaba göre yüklenir.
-  ref.listen(appRefreshProvider, (_, _) => notifier.reloadIfScopeChanged());
+  // LIFE-249: hesap değişince ya da kayıt dışarıdan değişince (appRefresh;
+  // ör. misafir günlüğünün taşınması) liste yeniden yüklenir.
+  ref.listen(appRefreshProvider, (_, _) => notifier.reloadIfStale());
   return notifier = JournalProvider(
     onEntryPersisted: (date) async {
       final dateStr =
@@ -96,9 +97,19 @@ class JournalProvider extends StateNotifier<JournalState> {
   /// Listenin yüklendiği hesap kapsamı.
   String _loadedScope = ScopeService.currentScope();
 
-  /// Hesap değiştiyse listeyi yeni hesabın kaydından yeniden yükler.
-  void reloadIfScopeChanged() {
-    if (_loadedScope != ScopeService.currentScope()) _loadEntries();
+  /// Hesap değiştiyse ya da diskteki liste ekrandakinden farklıysa (ör.
+  /// misafir günlüğü hesap değişiminden SONRA bu hesaba taşındı) listeyi
+  /// yeniden yükler. Değişiklik yoksa yüklemez (arama/süzgeç korunur).
+  void reloadIfStale() {
+    if (_loadedScope != ScopeService.currentScope() || _storedIdsChanged()) {
+      _loadEntries();
+    }
+  }
+
+  bool _storedIdsChanged() {
+    final stored = {for (final e in _readJournalEntries()) e.id};
+    final loaded = {for (final e in state.entries) e.id};
+    return stored.length != loaded.length || !stored.containsAll(loaded);
   }
 
   JournalProvider({this.onEntryPersisted}) : super(const JournalState()) {

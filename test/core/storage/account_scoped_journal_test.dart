@@ -92,7 +92,7 @@ void main() {
     );
     expect(p.state.entries, hasLength(1));
     ScopeService.setCurrentUserId('hesap-b');
-    p.reloadIfScopeChanged();
+    p.reloadIfStale();
     expect(p.state.entries, isEmpty);
   });
 
@@ -142,6 +142,31 @@ void main() {
     await HiveService.adoptLegacyProfileAndStreakForCurrentScope();
     expect(HiveService.readJournalEntriesRaw(), isEmpty);
     expect(main0().containsKey(JournalStore.key('guest')), isTrue);
+  });
+
+  test('(3h) LIFE-249: liste hesap değişiminde yüklendikten SONRA biten '
+      'misafir taşıması ekrana gelir (appRefresh); değişiklik yokken '
+      'yeniden yükleme süzgeci bozmaz', () async {
+    await HiveService.adoptLegacyProfileAndStreakForCurrentScope(); // misafir
+    await HiveService.writeJournalEntries([entry('m1', 'misafir-gunluk')]);
+    final p = JournalProvider();
+    expect(p.state.entries.single.id, 'm1');
+
+    // Hesap değişir, liste A'nın (henüz boş) kaydından yüklenir.
+    ScopeService.setCurrentUserId('hesap-a');
+    p.reloadIfStale();
+    expect(p.state.entries, isEmpty);
+
+    // Taşıma sonra biter; aynı kapsamda appRefresh listeyi tazeler.
+    await HiveService.adoptLegacyProfileAndStreakForCurrentScope();
+    p.reloadIfStale();
+    expect(p.state.entries.single.id, 'm1');
+
+    // Değişiklik yokken yükleme yapılmaz: süzgeçli görünüm korunur.
+    p.searchEntries('bulunmayan-metin');
+    expect(p.state.filteredEntries, isEmpty);
+    p.reloadIfStale();
+    expect(p.state.filteredEntries, isEmpty);
   });
 
   test('(3d) LIFE-249: hesabın kendi sağlık kaydı varsa misafir günlüğü '
