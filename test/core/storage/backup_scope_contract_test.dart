@@ -143,6 +143,7 @@ const Map<String, BoxClass> _boxes = {
   'secure_settings': BoxClass.user,
   'onboarding_flags': BoxClass.user,
   'user_identity': BoxClass.user,
+  'user_profile': BoxClass.user, // YENİ-10: profil, şifreli kutu
   'weekly_insights': BoxClass.user,
   'daily_log_entries': BoxClass.user,
   'daily_summaries': BoxClass.user,
