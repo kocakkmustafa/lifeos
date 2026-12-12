@@ -1,4 +1,4 @@
-import 'package:lifeos/core/storage/hive_service.dart';
+import 'package:lifeos/core/storage/personal_meta_box.dart';
 import 'package:uuid/uuid.dart';
 
 const _uuid = Uuid();
@@ -21,12 +21,12 @@ class OKRService {
 
   /// Create a new OKR cycle (quarterly)
   Future<void> createOKRCycle(OKRCycle cycle) async {
-    final meta = HiveService.readAppMeta() ?? {};
+    final meta = PersonalMetaBox.read();
     final cycles = _readCycles(meta);
 
     cycles[cycle.id] = cycle.toMap();
 
-    await HiveService.writeAppMeta({
+    await PersonalMetaBox.write({
       ...meta,
       'okrCycles': cycles,
     });
@@ -34,7 +34,7 @@ class OKRService {
 
   /// Get current (active) OKR cycle
   OKRCycle? getCurrentCycle() {
-    final meta = HiveService.readAppMeta() ?? {};
+    final meta = PersonalMetaBox.read();
     final cycles = _readCycles(meta);
 
     final now = DateTime.now();
@@ -53,7 +53,7 @@ class OKRService {
 
   /// Get OKR cycle by ID
   OKRCycle? getCycleById(String cycleId) {
-    final meta = HiveService.readAppMeta() ?? {};
+    final meta = PersonalMetaBox.read();
     final cycles = _readCycles(meta);
 
     final data = cycles[cycleId];
@@ -62,7 +62,7 @@ class OKRService {
 
   /// Get all OKR cycles
   List<OKRCycle> getAllCycles() {
-    final meta = HiveService.readAppMeta() ?? {};
+    final meta = PersonalMetaBox.read();
     final cycles = _readCycles(meta);
 
     return cycles.values
@@ -75,12 +75,12 @@ class OKRService {
 
   /// Add objective to current cycle
   Future<void> addObjective(Objective objective) async {
-    final meta = HiveService.readAppMeta() ?? {};
+    final meta = PersonalMetaBox.read();
     final objectives = _readObjectives(meta);
 
     objectives[objective.id] = objective.toMap();
 
-    await HiveService.writeAppMeta({
+    await PersonalMetaBox.write({
       ...meta,
       'okrObjectives': objectives,
     });
@@ -88,7 +88,7 @@ class OKRService {
 
   /// Get objectives for a specific cycle
   List<Objective> getObjectivesForCycle(String cycleId) {
-    final meta = HiveService.readAppMeta() ?? {};
+    final meta = PersonalMetaBox.read();
     final objectives = _readObjectives(meta);
 
     final result = <Objective>[];
@@ -104,12 +104,12 @@ class OKRService {
 
   /// Update objective
   Future<void> updateObjective(Objective objective) async {
-    final meta = HiveService.readAppMeta() ?? {};
+    final meta = PersonalMetaBox.read();
     final objectives = _readObjectives(meta);
 
     objectives[objective.id] = objective.toMap();
 
-    await HiveService.writeAppMeta({
+    await PersonalMetaBox.write({
       ...meta,
       'okrObjectives': objectives,
     });
@@ -119,12 +119,12 @@ class OKRService {
 
   /// Add key result to objective
   Future<void> addKeyResult(KeyResult kr) async {
-    final meta = HiveService.readAppMeta() ?? {};
+    final meta = PersonalMetaBox.read();
     final keyResults = _readKeyResults(meta);
 
     keyResults[kr.id] = kr.toMap();
 
-    await HiveService.writeAppMeta({
+    await PersonalMetaBox.write({
       ...meta,
       'okrKeyResults': keyResults,
     });
@@ -132,7 +132,7 @@ class OKRService {
 
   /// Get key results for an objective
   List<KeyResult> getKeyResultsForObjective(String objectiveId) {
-    final meta = HiveService.readAppMeta() ?? {};
+    final meta = PersonalMetaBox.read();
     final keyResults = _readKeyResults(meta);
 
     final result = <KeyResult>[];
@@ -148,12 +148,12 @@ class OKRService {
 
   /// Update key result
   Future<void> updateKeyResult(KeyResult kr) async {
-    final meta = HiveService.readAppMeta() ?? {};
+    final meta = PersonalMetaBox.read();
     final keyResults = _readKeyResults(meta);
 
     keyResults[kr.id] = kr.toMap();
 
-    await HiveService.writeAppMeta({
+    await PersonalMetaBox.write({
       ...meta,
       'okrKeyResults': keyResults,
     });
@@ -164,7 +164,7 @@ class OKRService {
   /// Score a key result (0.0 - 1.0)
   /// 0.0 = No progress, 0.7 = Target met, 1.0 = Exceeded
   Future<void> scoreKeyResult(String krId, double score) async {
-    final meta = HiveService.readAppMeta() ?? {};
+    final meta = PersonalMetaBox.read();
     final keyResults = _readKeyResults(meta);
 
     final data = keyResults[krId];
@@ -173,7 +173,7 @@ class OKRService {
       final updated = kr.copyWith(score: score);
       keyResults[krId] = updated.toMap();
 
-      await HiveService.writeAppMeta({
+      await PersonalMetaBox.write({
         ...meta,
         'okrKeyResults': keyResults,
       });
@@ -203,7 +203,7 @@ class OKRService {
 
   /// OKR Health check: confidence level, status
   OKRHealthCheck getHealthCheck(String krId) {
-    final meta = HiveService.readAppMeta() ?? {};
+    final meta = PersonalMetaBox.read();
     final healthChecks = _readHealthChecks(meta);
 
     final data = healthChecks[krId];
@@ -222,12 +222,12 @@ class OKRService {
 
   /// Update health check
   Future<void> updateHealthCheck(OKRHealthCheck check) async {
-    final meta = HiveService.readAppMeta() ?? {};
+    final meta = PersonalMetaBox.read();
     final healthChecks = _readHealthChecks(meta);
 
     healthChecks[check.keyResultId] = check.toMap();
 
-    await HiveService.writeAppMeta({
+    await PersonalMetaBox.write({
       ...meta,
       'okrHealthChecks': healthChecks,
     });
@@ -277,7 +277,7 @@ class OKRService {
     required String metricType, // health, finance, education, habit
     required String metricName,
   }) async {
-    final meta = HiveService.readAppMeta() ?? {};
+    final meta = PersonalMetaBox.read();
     final links = _readMetricLinks(meta);
 
     final linkId = _uuid.v4();
@@ -288,7 +288,7 @@ class OKRService {
       'linkedAt': DateTime.now().toIso8601String(),
     };
 
-    await HiveService.writeAppMeta({
+    await PersonalMetaBox.write({
       ...meta,
       'okrMetricLinks': links,
     });
@@ -296,7 +296,7 @@ class OKRService {
 
   /// Get linked metrics for a key result
   List<MetricLink> getLinkedMetrics(String keyResultId) {
-    final meta = HiveService.readAppMeta() ?? {};
+    final meta = PersonalMetaBox.read();
     final links = _readMetricLinks(meta);
 
     final result = <MetricLink>[];

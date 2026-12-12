@@ -17,6 +17,7 @@ import 'package:lifeos/core/security/encrypted_box_opener.dart';
 import 'package:lifeos/core/storage/hive_service.dart';
 import 'package:lifeos/core/storage/legacy_plain_migration.dart';
 import 'package:lifeos/core/storage/personal_boxes.dart';
+import 'package:lifeos/core/storage/personal_meta_box.dart';
 import 'package:lifeos/core/storage/resync_backup_store.dart';
 import 'package:lifeos/core/storage/today_focus_box.dart';
 import 'package:lifeos/core/sync/sync_error_code.dart';
@@ -25,6 +26,7 @@ import 'package:lifeos/core/sync/sync_error_code.dart';
 /// `EncryptedBoxOpener` defteri).
 const Set<String> _encryptedBoxes = {
   'ai_feedback',
+  'app_meta_personal',
   'ai_memory_facts',
   'ai_summary_cache',
   'app_health_logs',
@@ -82,7 +84,9 @@ const Map<String, String> _plainExceptions = {
   'app_meta':
       'Ham sağlık/tıbbi/finans değeri YOK: profil dilim 1\'de, yeniden '
       'eşitleme yedeği dilim 4\'te, `todayFocusAreas` dilim 5\'te şifreli '
-      'kutulara taşındı (test 3a). Kalanlar tercih ve sistem durumu '
+      'kutulara, hatırlatıcı/PERMA/SWLS/OKR/alışkanlık anahtarları dilim '
+      '6\'da `app_meta_personal` kutusuna taşındı (test 3a). Kalanlar tercih '
+      've sistem durumu '
       '(şema/göç sürümü, eşitleme imleci, yetki kaydı). `syncLogs` ve '
       '`lastSyncError` dilim 5\'ten beri yalnız sabit hata KODU taşır '
       '(sync_error_code.dart; ham `error.toString()` yazılmaz, eski kayıtlar '
@@ -355,7 +359,17 @@ void main() {
           'lastSyncError': classifySyncError(StateError(errProbe)),
         });
         await TodayFocusBox.write([focusProbe]);
+        // Dilim 6: kişisel meta anahtarları şifreli kutuya gider.
+        const personalProbe = 'PERSONAL_PROBE_YENI10F';
+        await PersonalMetaBox.write({
+          'permaScores': {
+            'd': {'n': personalProbe},
+          },
+        });
         await Hive.close();
+        expect(rawContains('app_meta', personalProbe), isFalse);
+        expect(rawContains('app_meta', 'permaScores'), isFalse);
+        expect(rawContains('app_meta_personal', personalProbe), isFalse);
         expect(rawContains('app_meta', errProbe), isFalse);
         expect(rawContains('app_meta', focusProbe), isFalse);
         expect(rawContains('app_meta', 'todayFocusAreas'), isFalse);

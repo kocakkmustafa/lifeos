@@ -1,5 +1,5 @@
 import 'dart:math' as math;
-import 'package:lifeos/core/storage/hive_service.dart';
+import 'package:lifeos/core/storage/personal_meta_box.dart';
 
 /// PERMA Wellbeing Model service.
 ///
@@ -63,13 +63,13 @@ class PERMAService {
 
   /// Save daily PERMA scores for all dimensions
   Future<void> saveDailyScores(PERMADailyEntry entry) async {
-    final meta = HiveService.readAppMeta() ?? {};
+    final meta = PersonalMetaBox.read();
     final entries = _readEntries(meta);
 
     final dateKey = _getDateKey(entry.date);
     entries[dateKey] = entry.toMap();
 
-    await HiveService.writeAppMeta({
+    await PersonalMetaBox.write({
       ...meta,
       'permaScores': entries,
     });
@@ -77,7 +77,7 @@ class PERMAService {
 
   /// Get today's PERMA entry
   PERMADailyEntry? getTodayEntry() {
-    final meta = HiveService.readAppMeta() ?? {};
+    final meta = PersonalMetaBox.read();
     final entries = _readEntries(meta);
 
     final dateKey = _getDateKey(DateTime.now());
@@ -88,7 +88,7 @@ class PERMAService {
 
   /// Get entries for last N days
   List<PERMADailyEntry> getRecentEntries(int days) {
-    final meta = HiveService.readAppMeta() ?? {};
+    final meta = PersonalMetaBox.read();
     final entries = _readEntries(meta);
 
     final result = <PERMADailyEntry>[];
