@@ -8,6 +8,7 @@ import 'package:hive_ce/hive.dart';
 
 import 'package:lifeos/core/security/encrypted_box_opener.dart';
 import 'package:lifeos/core/services/scope_service.dart';
+import 'package:lifeos/core/storage/guest_data_claim.dart';
 import 'package:lifeos/core/storage/hive_service.dart';
 import 'package:lifeos/core/storage/profile_streak_adoption.dart';
 import 'package:lifeos/core/storage/user_profile_store.dart';
@@ -124,9 +125,10 @@ void main() {
     expect(keys, hasLength(1), reason: '$keys');
     final dayKeys = Hive.box<Map>('streak_day_statuses').keys.toList();
     expect(dayKeys, hasLength(1), reason: '$dayKeys');
-    final owner = HiveService.readAppMeta()!['profileStreakAdoptedBy'];
-    expect(keys.single, '$owner::profile');
-    expect(dayKeys.single, '$owner::2026-01-01');
+    // LIFE-247: misafirin sahiplendiği kayıt cihazın ilk hesabına geçer.
+    expect(HiveService.readAppMeta()!['profileStreakAdoptedBy'], 'guest');
+    expect(keys.single, 'hesap-x::profile');
+    expect(dayKeys.single, 'hesap-x::2026-01-01');
   });
 
   test('LIFE-245 #2 app_meta eski kopyası yalnız sahiplenen kapsama '
@@ -285,39 +287,211 @@ void main() {
     },
   );
 
-  test('(c) misafir sahiplenmesi yalnız aynı oturumda geçici; geri yüklenen '
-      'oturum devralır, sonraki açılışta başkası devralamaz', () async {
+  // LIFE-247 (Üst kararı 2026-12-12): misafir verisi o cihazda İLK giriş
+  // yapan hesaba bir kez geçer; eski "yalnız aynı oturumda geri yüklenen
+  // hesap" kuralının yerine.
+  Map<String, dynamic>? claimState() {
+    final raw = HiveService.readAppMeta()?[GuestDataClaim.metaKey];
+    return raw is Map ? Map<String, dynamic>.from(raw) : null;
+  }
+
+  Iterable<String> keysOf(String box, String scope) =>
+      (box == 'user_profile' ? Hive.box<dynamic>(box) : Hive.box<Map>(box)).keys
+          .map((k) => k.toString())
+          .where((k) => k.startsWith('$scope::'));
+
+  Future<void> writeGuestData() async {
+    ScopeService.setCurrentUserId(null);
+    await HiveService.writeUserProfile(profileA);
+    await HiveService.writeStreakDayStatus('2026-04-04', 'UserStatus.sick');
+    await HiveService.writeCurrentUserStatus('UserStatus.resting');
+  }
+
+  test('LIFE-247 (a) güncellemeden sonra misafir açılış: eski profil/seri '
+      'sonradan ELLE giriş yapan ilk hesaba geçer, sonraki açılışta da '
+      'durur', () async {
     await seedLegacy();
     await HiveService.adoptLegacyProfileAndStreakForCurrentScope(); // misafir
-    expect(HiveService.readUserProfile(), profileA);
-    // Aynı oturumda elle giriş yapan yabancı devralamaz.
-    ScopeService.setCurrentUserId('yabanci');
+    ScopeService.setCurrentUserId('hesap-a'); // elle giriş, geri yükleme yok
     await HiveService.adoptLegacyProfileAndStreakForCurrentScope();
-    expect(HiveService.readUserProfile(), isNull);
-    // Geri yüklenen oturum (aynı kişi) devralır.
-    ScopeService.setSessionRestoredOnly(true);
+    expect(HiveService.readUserProfile(), profileA);
+    expect(HiveService.readStreakDayStatuses(), {'2026-01-01': 'sick'});
+    expect(HiveService.readCurrentUserStatus(), 'resting');
+    for (final b in [
+      'user_profile',
+      'streak_day_statuses',
+      'streak_user_status',
+    ]) {
+      expect(keysOf(b, 'guest'), isEmpty, reason: b);
+    }
+    expect(claimState(), {
+      'owner': 'hesap-a',
+      'profile': true,
+      'streak': true,
+      'health': true,
+    });
+    await boot(); // sonraki açılış
     ScopeService.setCurrentUserId('hesap-a');
     await HiveService.adoptLegacyProfileAndStreakForCurrentScope();
     expect(HiveService.readUserProfile(), profileA);
+  });
+
+  test('LIFE-247 (b) misafirken yazılan profil/seri ilk girişte hesaba '
+      'taşınır, guest:: boşalır', () async {
+    await writeGuestData();
+    await HiveService.adoptLegacyProfileAndStreakForCurrentScope();
+    ScopeService.setCurrentUserId('hesap-a');
+    await HiveService.adoptLegacyProfileAndStreakForCurrentScope();
+    expect(HiveService.readUserProfile(), profileA);
+    expect(HiveService.readStreakDayStatuses(), {'2026-04-04': 'sick'});
     expect(HiveService.readCurrentUserStatus(), 'resting');
     ScopeService.setCurrentUserId(null);
     expect(HiveService.readUserProfile(), isNull);
+    expect(HiveService.readStreakDayStatuses(), isEmpty);
   });
 
-  test(
-    '(c) misafir sahiplenmesi sonraki açılışta (yeni oturum) devralınmaz',
-    () async {
-      await seedLegacy();
-      await HiveService.adoptLegacyProfileAndStreakForCurrentScope(); // misafir
-      ProfileStreakAdoption.debugReset(); // yeni açılış
-      ScopeService.setSessionRestoredOnly(true);
-      ScopeService.setCurrentUserId('hesap-b');
-      await HiveService.adoptLegacyProfileAndStreakForCurrentScope();
-      expect(HiveService.readUserProfile(), isNull);
-      ScopeService.setCurrentUserId(null);
-      expect(HiveService.readUserProfile(), profileA); // silinmedi, misafirde
-    },
-  );
+  test('LIFE-247 (c) hesabın kendi profili varsa ezilmez; misafir profili '
+      'silinmez, misafirde kalır; kaydı olmayan seri yine taşınır', () async {
+    ScopeService.setCurrentUserId('hesap-a');
+    await HiveService.writeUserProfile(profileB); // A'nın kendi profili
+    await writeGuestData();
+    ScopeService.setCurrentUserId('hesap-a');
+    await HiveService.adoptLegacyProfileAndStreakForCurrentScope();
+    expect(HiveService.readUserProfile(), profileB);
+    expect(HiveService.readStreakDayStatuses(), {'2026-04-04': 'sick'});
+    ScopeService.setCurrentUserId(null);
+    expect(HiveService.readUserProfile(), profileA); // silinmedi
+    // Karar verildi: A sonra da misafir profilini almaz.
+    ScopeService.setCurrentUserId('hesap-a');
+    await HiveService.adoptLegacyProfileAndStreakForCurrentScope();
+    expect(HiveService.readUserProfile(), profileB);
+    expect(keysOf('user_profile', 'guest'), ['guest::profile']);
+  });
+
+  test('LIFE-247 (c2) hesabın kendi serisi varsa misafirin günleri '
+      'karışmaz, misafirde kalır', () async {
+    ScopeService.setCurrentUserId('hesap-a');
+    await HiveService.writeStreakDayStatus('2026-04-01', 'UserStatus.injured');
+    await writeGuestData();
+    ScopeService.setCurrentUserId('hesap-a');
+    await HiveService.adoptLegacyProfileAndStreakForCurrentScope();
+    expect(HiveService.readStreakDayStatuses(), {'2026-04-01': 'injured'});
+    expect(HiveService.readUserProfile(), profileA); // profil yine taşındı
+    ScopeService.setCurrentUserId(null);
+    expect(HiveService.readStreakDayStatuses(), {'2026-04-04': 'sick'});
+  });
+
+  test('LIFE-247 (d) A çıkıp B girerse B misafir verisi almaz; A da sonraki '
+      'misafir verisini almaz (tek seferlik)', () async {
+    await writeGuestData();
+    ScopeService.setCurrentUserId('hesap-a');
+    await HiveService.adoptLegacyProfileAndStreakForCurrentScope();
+    expect(HiveService.readUserProfile(), profileA);
+    // A çıktı; cihazı misafir kullanıyor.
+    ScopeService.setCurrentUserId(null);
+    await HiveService.writeUserProfile(profileB);
+    await HiveService.writeStreakDayStatus('2026-05-05', 'UserStatus.injured');
+    ScopeService.setCurrentUserId('hesap-b');
+    await HiveService.adoptLegacyProfileAndStreakForCurrentScope();
+    expect(HiveService.readUserProfile(), isNull);
+    expect(HiveService.readStreakDayStatuses(), isEmpty);
+    expect(keysOf('user_profile', 'hesap-b'), isEmpty);
+    ScopeService.setCurrentUserId('hesap-a');
+    await HiveService.adoptLegacyProfileAndStreakForCurrentScope();
+    expect(HiveService.readUserProfile(), profileA);
+    expect(HiveService.readStreakDayStatuses(), {'2026-04-04': 'sick'});
+    ScopeService.setCurrentUserId(null);
+    expect(HiveService.readUserProfile(), profileB); // silinmedi
+  });
+
+  test('LIFE-247 (e) eski kayıtları gerçek bir hesap sahiplendiyse o cihazın '
+      'ilk hesabıdır; misafir verisi başka hesaba geçmez', () async {
+    await HiveService.writeAppMeta({
+      'profileStreakScopeAdopted': true,
+      'profileStreakAdoptedBy': 'hesap-a',
+    });
+    await writeGuestData();
+    ScopeService.setCurrentUserId('hesap-b');
+    await HiveService.adoptLegacyProfileAndStreakForCurrentScope();
+    expect(HiveService.readUserProfile(), isNull);
+    expect(keysOf('user_profile', 'guest'), ['guest::profile']);
+  });
+
+  test('LIFE-247 (f) yarıda kalan taşıma: başka hesap devralamaz; aynı hesap '
+      'kaldığı yerden tamamlar, kendi kaydı varmış gibi durmaz', () async {
+    final days = Hive.box<Map>('streak_day_statuses');
+    await days.put('hesap-a::2026-06-01', {'status': 'sick'}); // taşınmıştı
+    await days.put('guest::2026-06-02', {'status': 'resting'}); // kalan
+    await HiveService.writeAppMeta({
+      'profileStreakScopeAdopted': true,
+      'profileStreakAdoptedBy': 'guest',
+      GuestDataClaim.metaKey: {
+        'owner': 'hesap-a',
+        'profile': true,
+        'streak': 'moving',
+      },
+    });
+    ScopeService.setCurrentUserId('hesap-b');
+    await HiveService.adoptLegacyProfileAndStreakForCurrentScope();
+    expect(keysOf('streak_day_statuses', 'hesap-b'), isEmpty);
+    expect(days.containsKey('guest::2026-06-02'), isTrue);
+    ScopeService.setCurrentUserId('hesap-a');
+    await HiveService.adoptLegacyProfileAndStreakForCurrentScope();
+    expect(HiveService.readStreakDayStatuses(), {
+      '2026-06-01': 'sick',
+      '2026-06-02': 'resting',
+    });
+    expect(keysOf('streak_day_statuses', 'guest'), isEmpty);
+    expect(claimState()!['streak'], isTrue);
+  });
+
+  test('LIFE-247 (g) şifreli kutu açılamazsa profil/seri taşınmaz, işaret '
+      'konmaz; kutu açılınca ilk hesap alır', () async {
+    await writeGuestData();
+    await HiveService.adoptLegacyProfileAndStreakForCurrentScope();
+    await Hive.box<dynamic>('user_profile').close();
+    EncryptedBoxOpener.debugCipherProvider = () async => null;
+    ScopeService.setCurrentUserId('hesap-a');
+    await HiveService.adoptLegacyProfileAndStreakForCurrentScope();
+    expect(claimState()?['profile'], isNull);
+    expect(keysOf('streak_day_statuses', 'guest'), isNotEmpty);
+    EncryptedBoxOpener.debugCipherProvider = () async => HiveAesCipher(key);
+    await HiveService.adoptLegacyProfileAndStreakForCurrentScope();
+    expect(HiveService.readUserProfile(), profileA);
+    expect(HiveService.readStreakDayStatuses(), {'2026-04-04': 'sick'});
+  });
+
+  test('LIFE-247 (h) eşzamanlı giriş: A\'nın taşıması kutu açılışını '
+      'beklerken hesap B\'ye geçer; her şey A\'ya gider, B\'ye hiçbir şey, '
+      'kopya yok', () async {
+    await writeGuestData();
+    await HiveService.adoptLegacyProfileAndStreakForCurrentScope();
+    await Hive.box<dynamic>('user_profile').close();
+    final gate = Completer<void>();
+    EncryptedBoxOpener.debugCipherProvider = () async {
+      await gate.future;
+      return HiveAesCipher(key);
+    };
+    ScopeService.setCurrentUserId('hesap-a');
+    final first = HiveService.adoptLegacyProfileAndStreakForCurrentScope();
+    ScopeService.setCurrentUserId('hesap-b'); // çıkış + başka hesapla giriş
+    final second = HiveService.adoptLegacyProfileAndStreakForCurrentScope();
+    gate.complete();
+    await Future.wait([first, second]);
+    EncryptedBoxOpener.debugCipherProvider = () async => HiveAesCipher(key);
+    for (final b in [
+      'user_profile',
+      'streak_day_statuses',
+      'streak_user_status',
+    ]) {
+      expect(keysOf(b, 'hesap-b'), isEmpty, reason: b);
+      expect(keysOf(b, 'guest'), isEmpty, reason: b);
+      expect(keysOf(b, 'hesap-a'), hasLength(1), reason: b);
+    }
+    expect(claimState()!['owner'], 'hesap-a');
+    ScopeService.setCurrentUserId('hesap-a');
+    expect(HiveService.readUserProfile(), profileA);
+  });
 
   test('(e) hesap silme yalnız o hesabın profil/serisini siler', () async {
     for (final s in ['hesap-a', 'hesap-b']) {

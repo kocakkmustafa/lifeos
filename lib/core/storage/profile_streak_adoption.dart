@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:hive_ce/hive.dart';
 
 import 'package:lifeos/core/services/scope_service.dart';
+import 'package:lifeos/core/storage/guest_data_claim.dart';
 import 'package:lifeos/core/storage/scope_key_move.dart';
 import 'package:lifeos/core/storage/user_profile_store.dart';
 
@@ -12,11 +13,9 @@ import 'package:lifeos/core/storage/user_profile_store.dart';
 ///    yok) HİÇBİR ŞEY yapılmaz ve işaret KONMAZ; sonraki çağrı yeniden dener.
 ///  * Taşıma: önce yeni anahtara yaz, geri oku, eşitse eski anahtarı sil
 ///    ([ScopeKeyMove]). İşaret ancak taşıma hatasız bitince yazılır.
-///  * Etkin kapsam misafirse kayıtlar `guest::` altına alınır ve sahiplenme
-///    GEÇİCİDİR: yalnız aynı oturumda, oturum geri yüklemesiyle
-///    (`ScopeService.isRestoredSession`) gelen gerçek hesap `guest::`
-///    kayıtlarını devralır. Sonraki açılışta ya da elle giriş yapan başka
-///    biri devralamaz (paylaşılan cihazda yabancıya profil geçmesin).
+///  * Etkin kapsam misafirse kayıtlar `guest::` altına alınır; misafir
+///    kayıtları (eski ya da misafirken yazılmış) o cihazda İLK giriş yapan
+///    hesaba bir kez geçer (LIFE-247, [GuestDataClaim]).
 ///  * Hesabın kendi kaydı varsa üzerine yazılmaz.
 /// Her auth değişiminde çağrılması güvenlidir (idempotent).
 class ProfileStreakAdoption {
@@ -25,10 +24,11 @@ class ProfileStreakAdoption {
   static const String flagKey = 'profileStreakScopeAdopted';
   static const String adoptedByKey = 'profileStreakAdoptedBy';
 
-  static bool _guestAdoptedThisSession = false;
+  /// Silmede korunan, kuruluma ait işaretler (`_appMetaKeysSurvivingWipe`).
+  static const Set<String> metaFlagKeys = {flagKey, adoptedByKey};
 
   @visibleForTesting
-  static void debugReset() => _guestAdoptedThisSession = false;
+  static void debugReset() => resetQueue();
 
   /// Çağrılar sıraya girer (açılış çağrısı ile auth dinleyicisininki üst üste
   /// binip veriyi iki kapsama kopyalayamaz); her çağrı işareti ve kapsamı
@@ -40,15 +40,20 @@ class ProfileStreakAdoption {
   /// çağrılarını sonsuza dek bekletmesin.
   static void resetQueue() => _tail = Future<void>.value();
 
+  /// [scope] verilmezse ÇAĞRI ANINDAKİ kapsam yakalanır: çağrı sırasını
+  /// beklerken hesap değişse de bu çağrının hedefi değişmez (LIFE-247).
   static Future<void> run({
+    String? scope,
     required bool ready,
     required Map<String, dynamic>? Function() readMeta,
     required Future<void> Function(Map<String, dynamic>) writeMeta,
     required List<Box<Map>> Function() streakBoxes,
     required void Function() notify,
   }) {
+    final target = scope ?? ScopeService.currentScope();
     final next = _tail.then(
       (_) => _run(
+        scope: target,
         ready: ready,
         readMeta: readMeta,
         writeMeta: writeMeta,
@@ -61,6 +66,7 @@ class ProfileStreakAdoption {
   }
 
   static Future<void> _run({
+    required String scope,
     required bool ready,
     required Map<String, dynamic>? Function() readMeta,
     required Future<void> Function(Map<String, dynamic>) writeMeta,
@@ -69,26 +75,37 @@ class ProfileStreakAdoption {
   }) async {
     if (!ready) return;
     try {
+      // İşaretler zincirin İÇİNDE, sırası gelince okunur (iki çağrı veriyi
+      // iki kapsama kopyalayamaz); hedef kapsam çağrı anında yakalandı.
       final meta = readMeta() ?? <String, dynamic>{};
-      final scope = ScopeService.currentScope();
-      final canClaim =
-          meta[adoptedByKey] == ScopeService.guestScope &&
-          _guestAdoptedThisSession &&
-          ScopeService.isRestoredSession &&
-          scope != ScopeService.guestScope;
-      if (meta[flagKey] == true && !canClaim) return;
+      final legacyDone = meta[flagKey] == true;
+      const units = [GuestDataClaim.profileUnit, GuestDataClaim.streakUnit];
+      if (legacyDone && !GuestDataClaim.mayClaim(meta, scope, units)) return;
 
       // Şifreli kutu açılamazsa burada fırlar: hiçbir şey taşınmaz/silinmez.
       final profileBox = await UserProfileStore.open();
-      final from = canClaim ? ScopeService.guestScope : null;
-      await ScopeKeyMove.moveAllInto(profileBox, scope: scope, fromScope: from);
-      for (final box in streakBoxes()) {
-        await ScopeKeyMove.moveAllInto(box, scope: scope, fromScope: from);
+      final streak = streakBoxes();
+      if (!legacyDone) {
+        await ScopeKeyMove.moveAllInto(profileBox, scope: scope);
+        for (final box in streak) {
+          await ScopeKeyMove.moveAllInto(box, scope: scope);
+        }
+        await writeMeta({...?readMeta(), flagKey: true, adoptedByKey: scope});
       }
-      await writeMeta({...?readMeta(), flagKey: true, adoptedByKey: scope});
-      if (!canClaim && scope == ScopeService.guestScope) {
-        _guestAdoptedThisSession = true;
-      }
+      await GuestDataClaim.claim(
+        scope: scope,
+        unit: GuestDataClaim.profileUnit,
+        boxes: [profileBox],
+        readMeta: readMeta,
+        writeMeta: writeMeta,
+      );
+      await GuestDataClaim.claim(
+        scope: scope,
+        unit: GuestDataClaim.streakUnit,
+        boxes: streak,
+        readMeta: readMeta,
+        writeMeta: writeMeta,
+      );
       notify();
     } catch (e) {
       debugPrint('ProfileStreakAdoption: deferred: $e');
