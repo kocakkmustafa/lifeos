@@ -3509,6 +3509,7 @@
   "authErrorSessionExpired": "Your session has expired. Sign in again.",
   "authErrorSessionChanged": "Your session changed. Open a new reset link to continue.",
   "authErrorUnavailable": "We couldn't complete this request. Try again.",
+  "authErrorNotInThisVersion": "Account sign-in isn't available in this version. Your data stays on this phone.",
   "onb2HeroTitle": "An AI that sees your whole life.",
   "onb2HeroTitleNoAi": "Your whole life, in one place.",
   "@onb2HeroTitleNoAi": {
@@ -5054,6 +5055,23 @@
   "sysRecoverySecurityWarning": "SECURITY WARNING",
   "sysRecoveryDbFailed": "The database could not be opened.",
   "sysRecoveryKeyAccessUnavailable": "The app cannot access the security key for your data right now. Retry when secure storage is available, or contact support. Resetting local data will not restore key access.",
+  "sysRecoveryKeyMissingBody": "Your data is still on this phone, but its security key did not come over with it when the phone was backed up or switched.\n\nOn your old phone, update the app and create a transfer file with “{feature}” in Settings. Or set this phone up again from an encrypted computer backup.\n\nIf you no longer have the old phone, this data cannot be opened. You can reset and start fresh.",
+  "@sysRecoveryKeyMissingBody": {
+    "placeholders": {
+      "feature": {
+        "type": "String"
+      }
+    }
+  },
+  "sysRecoveryKeyMissingBodyAndroid": "Your data is still on this phone, but its security key did not come over with it when the phone was backed up or switched.\n\nOn your old phone, update the app and create a transfer file with “{feature}” in Settings.\n\nIf you no longer have the old phone, this data cannot be opened. You can reset and start fresh.",
+  "@sysRecoveryKeyMissingBodyAndroid": {
+    "placeholders": {
+      "feature": {
+        "type": "String"
+      }
+    }
+  },
+  "sysRecoveryKeyMissingResetNote": "Resetting permanently deletes the data stored on this phone. It cannot be undone.",
   "sysRecoveryRetry": "Try again",
   "sysRecoveryResetLocalDestructive": "Reset local data (destructive)",
   "sysRecoveryResetTitle": "Reset All Local Data?",
@@ -6387,6 +6405,95 @@
       }
     }
   },
+  "xferFeatureName": "I'm changing phones",
+  "xferNewPhoneEntry": "I have a backup from my old phone",
+  "xferSettingsSub": "Move your data to a new phone with an encrypted file",
+  "xferExportIntro": "This creates an encrypted file with your data and a code. Put the file on your new phone and enter the code there. Nothing leaves this phone unless you share the file.",
+  "xferExportCreate": "Create transfer file",
+  "xferExportWorking": "Preparing your file…",
+  "xferExportCodeTitle": "Your transfer code",
+  "xferExportCodeNote": "Write this code down or keep it somewhere safe. The file cannot be opened without it, and the app does not keep it. Do not send the code together with the file.",
+  "xferExportShare": "Share the file",
+  "xferExportErrKeys": "The security key on this phone could not be read, so nothing was packed. Nothing was changed. Try again; if it keeps happening, contact {contact}.",
+  "@xferExportErrKeys": {
+    "placeholders": {
+      "contact": {
+        "type": "String"
+      }
+    }
+  },
+  "xferExportErrDatabase": "Your data could not be opened for packing. Nothing was changed. Try again; if it keeps happening, contact {contact}.",
+  "@xferExportErrDatabase": {
+    "placeholders": {
+      "contact": {
+        "type": "String"
+      }
+    }
+  },
+  "xferExportErrConsistency": "A consistent copy of your data could not be made right now. Nothing was changed. Close other apps and try again.",
+  "xferExportErrVerify": "The copy could not be verified, so no file was made. Nothing was changed. Try again.",
+  "xferExportErrUnsupported": "This phone holds a data file that this version cannot pack safely, so the transfer file was not created: a file with missing data would be worse than none. Your data on this phone is untouched. Please contact {contact} and we will help you move it.",
+  "@xferExportErrUnsupported": {
+    "placeholders": {
+      "contact": {
+        "type": "String"
+      }
+    }
+  },
+  "xferExportErrOther": "The transfer file could not be created. Nothing was changed. Try again; if it keeps happening, contact {contact}.",
+  "@xferExportErrOther": {
+    "placeholders": {
+      "contact": {
+        "type": "String"
+      }
+    }
+  },
+  "xferContactSupport": "Contact support",
+  "xferRestoreIntro": "Choose the transfer file you made on your old phone and enter its code. This only works on a phone that has no LifeOS data yet.",
+  "xferRestorePickFile": "Choose transfer file",
+  "xferRestoreFileChosen": "File: {name}",
+  "@xferRestoreFileChosen": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "xferRestoreCodeLabel": "Transfer code",
+  "xferRestoreStart": "Move my data to this phone",
+  "xferRestoreWorking": "Checking the file and moving your data…",
+  "xferRestoreErrCodeFormat": "That does not look like a transfer code. Check it and try again.",
+  "xferRestoreErrWrong": "The code is wrong or the file is damaged. Nothing was changed on this phone. Check the code and the file.",
+  "xferRestoreErrNotPackage": "This is not a LifeOS transfer file. Nothing was changed.",
+  "xferRestoreErrNewer": "This file was made by a newer version of LifeOS. Update the app on this phone and try again. Nothing was changed.",
+  "xferRestoreErrDamaged": "The file is incomplete or damaged. Copy it again from the old phone. Nothing was changed.",
+  "xferRestoreErrHasData": "This phone already holds LifeOS data, so nothing was replaced. Moving data only works onto a phone without data.",
+  "xferRestoreErrStorage": "The phone's secure storage could not be read just now. Nothing was changed. Try again in a moment.",
+  "xferRestoreErrPlacement": "Moving your data was interrupted. Your files are kept safe. Close LifeOS completely and open it again; it will continue.",
+  "xferRestoreErrPending": "A move is already in progress. Close LifeOS completely and open it again to continue it.",
+  "xferRestoreErrOther": "Your data could not be moved. Nothing was deleted. Try again; if it keeps happening, contact {contact}.",
+  "@xferRestoreErrOther": {
+    "placeholders": {
+      "contact": {
+        "type": "String"
+      }
+    }
+  },
+  "xferRestoreDoneTitle": "Your data is on this phone",
+  "xferRestoreDoneBody": "Close LifeOS completely and open it again to continue.",
+  "xferRestoreAsideNote": "Files on this phone that could not be read were kept aside, not deleted.",
+  "xferResumeFailedTitle": "The move was interrupted",
+  "xferResumeFailedBody": "LifeOS could not finish moving your data. Nothing was deleted. You can try again, or give up this move and open the app normally.",
+  "xferResumeAbandon": "Give up this move",
+  "xferLegacyTitle": "Old unencrypted backups",
+  "xferLegacyBody": "Old backup files from earlier versions: {count}. They are stored on this phone without encryption and hold your entries as plain text.",
+  "@xferLegacyBody": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "todayPriorityTitle": "Needs attention",
   "todayPriorityWhyNow": "Why now",
   "todayPriorityReasonOverdue": "{kind}: overdue by {days, plural, one{1 day} other{{days} days}}",
@@ -6424,9 +6531,30 @@
       }
     }
   },
+  "xferLegacyHint": "Want to keep a copy? First create an encrypted file with “{feature}”.",
+  "@xferLegacyHint": {
+    "placeholders": {
+      "feature": {
+        "type": "String"
+      }
+    }
+  },
   "@todayPriorityReasonTomorrow": {
     "placeholders": {
       "kind": {
+        "type": "String"
+      }
+    }
+  },
+  "xferLegacyDelete": "Delete them",
+  "xferLegacyKeep": "Keep for now",
+  "xferLegacyConfirmTitle": "Delete the old backup files?",
+  "xferLegacyConfirmBody": "They will be deleted from this phone and cannot be brought back.",
+  "xferLegacyDeleted": "Old backup files deleted.",
+  "xferBackupNotice": "New plain-text backups are no longer created. To back up or move your data, use “{feature}” in Settings.",
+  "@xferBackupNotice": {
+    "placeholders": {
+      "feature": {
         "type": "String"
       }
     }
@@ -7258,6 +7386,8 @@
   },
   "chatAskLifestyleTitle": "I couldn't tell the title, so nothing was saved. Example: I watched Severance · I started reading Dune · hobby: chess",
   "chatEditKindLifestyle": "lifestyle entry",
+  "chatEditFixLifestyleUnsupported": "I can't edit a lifestyle entry from chat. Delete it and add it again with the right details. I changed nothing.",
+  "backupFileUnusable": "This backup file could not be used. Check the file and try again.",
   "consentTitle": "Permissions",
   "consentRequiredBadge": "Needed for this request",
   "consentAiTitle": "Sending to AI",

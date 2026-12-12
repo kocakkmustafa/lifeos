@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:hive_ce/hive.dart';
 
+import 'package:lifeos/core/storage/hive_service.dart';
 import 'package:lifeos/core/security/hive_encryption_service.dart';
 
 /// v2 L-088 + Hive güvenlik dalgası (2026-07-29).
@@ -47,7 +48,9 @@ class EncryptedBoxOpener {
   static Future<HiveAesCipher?> _cipher() async {
     try {
       if (debugCipherProvider != null) return await debugCipherProvider!();
-      return await HiveEncryptionService.getEncryptionCipher();
+      return await HiveEncryptionService.getEncryptionCipher(
+        encryptedDataPresent: await HiveService.encryptedBoxDataPresentOnDisk(),
+      );
     } catch (e) {
       // Fırlatmak, kutuyu kullanan ÖZELLİĞİ tamamen öldürürdü; düz metin
       // açılış mevcut (eski) davranıştır ve ayrıca merkezî uyarıya düşer.

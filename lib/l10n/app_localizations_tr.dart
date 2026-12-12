@@ -7755,6 +7755,10 @@ class AppLocalizationsTr extends AppLocalizations {
   String get authErrorUnavailable => 'İşlem tamamlanamadı. Yeniden dene.';
 
   @override
+  String get authErrorNotInThisVersion =>
+      'Bu sürümde hesap girişi kullanılamıyor. Verilerin bu telefonda durur.';
+
+  @override
   String get onb2HeroTitle => 'Hayatının tamamını gören bir AI.';
 
   @override
@@ -10788,6 +10792,20 @@ class AppLocalizationsTr extends AppLocalizations {
       'Uygulama şu anda verilerinizin güvenlik anahtarına erişemiyor. Güvenli depolama erişimi geri geldiğinde yeniden deneyin veya destek alın. Yerel verileri sıfırlamak anahtar erişimini geri getirmez.';
 
   @override
+  String sysRecoveryKeyMissingBody(String feature) {
+    return 'Verileriniz hâlâ bu telefonda, ancak güvenlik anahtarı telefon yedeklenirken ya da değiştirilirken birlikte aktarılmadı.\n\nEski telefonunuzda uygulamayı güncelleyin ve Ayarlar\'daki “$feature” ile taşıma dosyası oluşturun. Ya da bu telefonu şifreli bir bilgisayar yedeğinden yeniden kurun.\n\nEski telefonunuz artık elinizde değilse bu veriler açılamaz. Sıfırlayıp yeniden başlayabilirsiniz.';
+  }
+
+  @override
+  String sysRecoveryKeyMissingBodyAndroid(String feature) {
+    return 'Verileriniz hâlâ bu telefonda, ancak güvenlik anahtarı telefon yedeklenirken ya da değiştirilirken birlikte aktarılmadı.\n\nEski telefonunuzda uygulamayı güncelleyin ve Ayarlar\'daki “$feature” ile taşıma dosyası oluşturun.\n\nEski telefonunuz artık elinizde değilse bu veriler açılamaz. Sıfırlayıp yeniden başlayabilirsiniz.';
+  }
+
+  @override
+  String get sysRecoveryKeyMissingResetNote =>
+      'Sıfırlamak, bu telefondaki verileri kalıcı olarak siler ve geri alınamaz.';
+
+  @override
   String get sysRecoveryRetry => 'Tekrar dene';
 
   @override
@@ -13159,6 +13177,159 @@ class AppLocalizationsTr extends AppLocalizations {
       'Bu sohbet yalnız bu cihazın belleğinde durur; kaydedilmez, senkronlanmaz.';
 
   @override
+  String get xferFeatureName => 'Telefon değiştiriyorum';
+
+  @override
+  String get xferNewPhoneEntry => 'Eski telefonumdan yedeğim var';
+
+  @override
+  String get xferSettingsSub =>
+      'Verilerinizi şifreli bir dosyayla yeni telefona taşıyın';
+
+  @override
+  String get xferExportIntro =>
+      'Verilerinizle şifreli bir dosya ve bir kod oluşturulur. Dosyayı yeni telefonunuza alın, orada kodu girin. Dosyayı siz paylaşmadıkça hiçbir şey bu telefondan çıkmaz.';
+
+  @override
+  String get xferExportCreate => 'Taşıma dosyası oluştur';
+
+  @override
+  String get xferExportWorking => 'Dosyanız hazırlanıyor…';
+
+  @override
+  String get xferExportCodeTitle => 'Taşıma kodunuz';
+
+  @override
+  String get xferExportCodeNote =>
+      'Bu kodu bir yere yazın ya da güvenli bir yerde saklayın. Dosya kodsuz açılamaz ve uygulama kodu saklamaz. Kodu dosyayla birlikte göndermeyin.';
+
+  @override
+  String get xferExportShare => 'Dosyayı paylaş';
+
+  @override
+  String xferExportErrKeys(String contact) {
+    return 'Bu telefondaki güvenlik anahtarı okunamadı, bu yüzden hiçbir şey paketlenmedi. Hiçbir şey değişmedi. Yeniden deneyin; sürerse $contact adresine yazın.';
+  }
+
+  @override
+  String xferExportErrDatabase(String contact) {
+    return 'Verileriniz paketlemek için açılamadı. Hiçbir şey değişmedi. Yeniden deneyin; sürerse $contact adresine yazın.';
+  }
+
+  @override
+  String get xferExportErrConsistency =>
+      'Verilerinizin tutarlı bir kopyası şu an alınamadı. Hiçbir şey değişmedi. Diğer uygulamaları kapatıp yeniden deneyin.';
+
+  @override
+  String get xferExportErrVerify =>
+      'Kopya doğrulanamadı, bu yüzden dosya oluşturulmadı. Hiçbir şey değişmedi. Yeniden deneyin.';
+
+  @override
+  String xferExportErrUnsupported(String contact) {
+    return 'Bu telefonda bu sürümün güvenle paketleyemediği bir veri dosyası var; bu yüzden taşıma dosyası oluşturulmadı: eksik veri içeren bir dosya, hiç dosya olmamasından daha kötüdür. Bu telefondaki verileriniz olduğu gibi duruyor. Taşımanız için $contact adresine yazın, size yardım edelim.';
+  }
+
+  @override
+  String xferExportErrOther(String contact) {
+    return 'Taşıma dosyası oluşturulamadı. Hiçbir şey değişmedi. Yeniden deneyin; sürerse $contact adresine yazın.';
+  }
+
+  @override
+  String get xferContactSupport => 'Destekle iletişime geç';
+
+  @override
+  String get xferRestoreIntro =>
+      'Eski telefonunuzda oluşturduğunuz taşıma dosyasını seçin ve kodunu girin. Bu yalnızca henüz LifeOS verisi olmayan bir telefonda çalışır.';
+
+  @override
+  String get xferRestorePickFile => 'Taşıma dosyasını seç';
+
+  @override
+  String xferRestoreFileChosen(String name) {
+    return 'Dosya: $name';
+  }
+
+  @override
+  String get xferRestoreCodeLabel => 'Taşıma kodu';
+
+  @override
+  String get xferRestoreStart => 'Verilerimi bu telefona taşı';
+
+  @override
+  String get xferRestoreWorking =>
+      'Dosya denetleniyor ve verileriniz taşınıyor…';
+
+  @override
+  String get xferRestoreErrCodeFormat =>
+      'Bu bir taşıma koduna benzemiyor. Kontrol edip yeniden deneyin.';
+
+  @override
+  String get xferRestoreErrWrong =>
+      'Kod yanlış ya da dosya bozuk. Bu telefonda hiçbir şey değişmedi. Kodu ve dosyayı kontrol edin.';
+
+  @override
+  String get xferRestoreErrNotPackage =>
+      'Bu bir LifeOS taşıma dosyası değil. Hiçbir şey değişmedi.';
+
+  @override
+  String get xferRestoreErrNewer =>
+      'Bu dosya LifeOS\'un daha yeni bir sürümüyle oluşturulmuş. Bu telefondaki uygulamayı güncelleyip yeniden deneyin. Hiçbir şey değişmedi.';
+
+  @override
+  String get xferRestoreErrDamaged =>
+      'Dosya eksik ya da bozuk. Eski telefondan yeniden kopyalayın. Hiçbir şey değişmedi.';
+
+  @override
+  String get xferRestoreErrHasData =>
+      'Bu telefonda zaten LifeOS verisi var, bu yüzden hiçbir şey değiştirilmedi. Taşıma yalnızca verisi olmayan bir telefona yapılır.';
+
+  @override
+  String get xferRestoreErrStorage =>
+      'Telefonun güvenli deposu şu an okunamadı. Hiçbir şey değişmedi. Biraz sonra yeniden deneyin.';
+
+  @override
+  String get xferRestoreErrPlacement =>
+      'Verilerinizin taşınması yarıda kesildi. Dosyalarınız güvende. LifeOS\'u tamamen kapatıp yeniden açın; kaldığı yerden sürecek.';
+
+  @override
+  String get xferRestoreErrPending =>
+      'Yarım kalmış bir taşıma var. Sürdürmek için LifeOS\'u tamamen kapatıp yeniden açın.';
+
+  @override
+  String xferRestoreErrOther(String contact) {
+    return 'Verileriniz taşınamadı. Hiçbir şey silinmedi. Yeniden deneyin; sürerse $contact adresine yazın.';
+  }
+
+  @override
+  String get xferRestoreDoneTitle => 'Verileriniz bu telefonda';
+
+  @override
+  String get xferRestoreDoneBody =>
+      'Devam etmek için LifeOS\'u tamamen kapatıp yeniden açın.';
+
+  @override
+  String get xferRestoreAsideNote =>
+      'Bu telefonda okunamayan dosyalar silinmedi, ayrı bir yere alındı.';
+
+  @override
+  String get xferResumeFailedTitle => 'Taşıma yarıda kaldı';
+
+  @override
+  String get xferResumeFailedBody =>
+      'LifeOS verilerinizin taşınmasını bitiremedi. Hiçbir şey silinmedi. Yeniden deneyebilir ya da bu taşımayı bırakıp uygulamayı normal açabilirsiniz.';
+
+  @override
+  String get xferResumeAbandon => 'Bu taşımayı bırak';
+
+  @override
+  String get xferLegacyTitle => 'Eski şifresiz yedekler';
+
+  @override
+  String xferLegacyBody(int count) {
+    return 'Önceki sürümlerden kalan yedek dosyaları: $count. Bu telefonda şifresiz duruyor ve kayıtlarınızı düz metin olarak içeriyor.';
+  }
+
+  @override
   String get todayPriorityTitle => 'Önce bunlar';
 
   @override
@@ -13245,6 +13416,32 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get todayPrioritySourceParsedAi => 'Yazından okundu';
+
+  @override
+  String xferLegacyHint(String feature) {
+    return 'Bir kopya saklamak ister misiniz? Önce “$feature” ile şifreli bir dosya oluşturun.';
+  }
+
+  @override
+  String get xferLegacyDelete => 'Sil';
+
+  @override
+  String get xferLegacyKeep => 'Şimdilik kalsın';
+
+  @override
+  String get xferLegacyConfirmTitle => 'Eski yedek dosyaları silinsin mi?';
+
+  @override
+  String get xferLegacyConfirmBody =>
+      'Bu telefondan silinecek ve geri getirilemez.';
+
+  @override
+  String get xferLegacyDeleted => 'Eski yedek dosyaları silindi.';
+
+  @override
+  String xferBackupNotice(String feature) {
+    return 'Artık yeni düz metin yedek oluşturulmuyor. Verilerinizi yedeklemek ya da taşımak için Ayarlar\'daki “$feature” bölümünü kullanın.';
+  }
 
   @override
   String get memoryAskEntry => 'Kayıtlarımdan sor';
@@ -14332,6 +14529,14 @@ class AppLocalizationsTr extends AppLocalizations {
   String get chatEditKindLifestyle => 'yaşam tarzı kaydı';
 
   @override
+  String get chatEditFixLifestyleUnsupported =>
+      'Yaşam tarzı kaydını sohbetten düzeltemiyorum. Sil ve doğru bilgiyle yeniden ekle. Hiçbir şeyi değiştirmedim.';
+
+  @override
+  String get backupFileUnusable =>
+      'Bu yedek dosyası kullanılamadı. Dosyayı kontrol edip yeniden deneyin.';
+
+  @override
   String get consentTitle => 'İzinler';
 
   @override
@@ -14478,10 +14683,6 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get privacyConsentCardButton => 'İzinleri yönet';
-
-  @override
-  String get chatEditFixLifestyleUnsupported =>
-      'Yaşam tarzı kaydını sohbetten düzeltemiyorum. Sil ve doğru bilgiyle yeniden ekle. Hiçbir şeyi değiştirmedim.';
 
   @override
   String get appFailureNetworkWhat =>

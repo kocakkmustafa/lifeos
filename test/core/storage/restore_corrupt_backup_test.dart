@@ -148,34 +148,47 @@ void main() {
     }
   });
 
-  test(
-    'data anahtarı yok ya da null: mevcut davranış korunur (güvenlik '
-    'yedeği yazılır, kutular dokunulmaz, meta.schemaVersion yazılır)',
-    () async {
-      for (final doc in <Map<String, Object?>>[
-        {
+  // LIFE-230 birleşmesi (sınıflama: YENİDEN YAZILDI, silinmedi). Eski davranış
+  // (`data` yoksa boş "replace" gibi koş, düz güvenlik yedeği yaz, yalnız
+  // schemaVersion'ı yaz) 1.6.x'te kalktı: düz yedek yazıcısı gitti (LIFE-142
+  // PR3; geri yükleme öncesi koruma şifreli `restore_intent_v1` anlık görüntüsü
+  // ve `recoverInterruptedRestore` geri almasıdır) ve `data` bölümü olmayan
+  // dosya yıkıcı adımdan ÖNCE reddedilir. Koruma niyeti aynı: veriye dokunulmaz.
+  test('data anahtarı yok ya da null: yıkıcı adımdan ÖNCE reddedilir '
+      '(FormatException); veri ve schemaVersion dokunulmaz, düz güvenlik '
+      'yedeği YAZILMAZ', () async {
+    for (final doc in <Map<String, Object?>>[
+      {
+        'meta': {'schemaVersion': 9},
+      },
+      {
+        'meta': {'schemaVersion': 9},
+        'data': null,
+      },
+    ]) {
+      await expectRejectedUntouched(jsonEncode(doc));
+      expect(HiveService.readSchemaVersion(), 4);
+    }
+    Object? error;
+    try {
+      await HiveService.restoreBackupFromJson(
+        jsonEncode({
           'meta': {'schemaVersion': 9},
-        },
-        {
-          'meta': {'schemaVersion': 9},
-          'data': null,
-        },
-      ]) {
-        final before = await snapshot();
-        final exportsBefore = await safetyExports();
-        await HiveService.restoreBackupFromJson(
-          jsonEncode(doc),
-          mode: RestoreMode.replace,
-        );
-        await reopen();
-        final after = await snapshot();
-        expect(after['data'], before['data']);
-        expect(after['schemaVersion'], 9);
-        expect(await safetyExports(), exportsBefore + 1);
-        await HiveService.writeSchemaVersion(4);
-      }
-    },
-  );
+        }),
+        mode: RestoreMode.replace,
+      );
+    } catch (caught) {
+      error = caught;
+    }
+    expect(
+      error,
+      isA<FormatException>().having(
+        (e) => e.message,
+        'message',
+        'Backup has no data section',
+      ),
+    );
+  });
 
   test('bir bölümde yanlış tip (entries: String) yalnız o bölümü atlar; '
       'geçerli kardeş bölüm uygulanır, atlanan bölüm korunur', () async {

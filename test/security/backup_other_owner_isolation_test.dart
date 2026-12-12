@@ -97,7 +97,10 @@ void main() {
     }
   }
 
-  test('A export (map, JSON and file) carries none of B tracker, focus, '
+  // LIFE-230: "dosya" kolu kalktı. Düz yedek dosyası yazımı 1.6.x'te kalktı
+  // (LIFE-142 PR3); dosya yalnız exportBackupJson çıktısının kopyasıydı, o
+  // yüzden aynı yalıtım denetimi harita ve JSON üzerinde sürüyor.
+  test('A export (map and JSON) carries none of B tracker, focus, '
       'entitlement or meta', () async {
     // Ön koşul: B'nin verisi gerçekten var; A'nın verisi dışa aktarılıyor.
     ScopeService.setCurrentUserId(b);
@@ -108,13 +111,10 @@ void main() {
 
     final map = await HiveService.exportBackupMap();
     final json = await HiveService.exportBackupJson();
-    final path = await HiveService.exportBackupToFile();
-    final fileText = await File(path).readAsString();
 
     expect(jsonEncode(map['data']), contains('A-OWN-TRACKER'));
     expect(json, contains('A-OWN-TRACKER'));
-    expect(fileText, contains('A-OWN-TRACKER'));
-    for (final text in [jsonEncode(map), json, fileText]) {
+    for (final text in [jsonEncode(map), json]) {
       expectNoOtherOwnerTrace(text);
     }
     // Yapısal: yedek Drift içermez (ADR-0002 sınırı); yalnız 5 Hive bölümü.

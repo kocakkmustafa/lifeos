@@ -16,7 +16,7 @@ publish_to: 'none' # Remove this line if you wish to publish to pub.dev
 # https://developer.apple.com/library/archive/documentation/General/Reference/InfoPlistKeyReference/Articles/CoreFoundationKeys.html
 # In Windows, build-name is used as the major, minor, and patch parts
 # of the product and file versions while build-number is used as the build suffix.
-version: 1.7.0+32
+version: 1.7.0+34
 
 environment:
   # The 3.12 floor was set for flutter_gemma 1.x (removed, LIFE-093). It is kept
@@ -122,6 +122,9 @@ dependencies:
   # Loop'un ZIP export'unu saf-Dart açmak için.
   file_selector: ^1.0.3
   archive: ^4.0.2
+  # LIFE-142 PR3 (1.6.x çizgisi; dar izin, Yönetim): taşıma dosyasını yerel
+  # paylaşım sayfasıyla dışarı vermek için. Sabit sürüm; yeni izin eklemez.
+  share_plus: 13.3.1
   # v2 L9.2 — Android ana ekran widget'ı (bugün X/Y rutin özeti). Flutter ↔
   # native köprüsü: SharedPreferences (Android) / UserDefaults+App Group
   # (iOS, L9.1 Xcode ortak oturumunda bağlanacak).

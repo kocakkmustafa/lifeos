@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:lifeos/data/database/app_database.dart';
 import 'package:lifeos/core/database/database_boot_manager.dart';
 import 'package:lifeos/core/integrity/failure_journal.dart';
+import 'package:lifeos/core/integrity/recovery_orchestrator.dart';
 
 class DbOpenGuard {
   static const int maxRetries = 3;
@@ -19,7 +20,12 @@ class DbOpenGuard {
       
       if (status == DbBootStatus.success) {
         await FailureJournal.reset();
-      } else {
+      } else if (!RecoveryOrchestrator.isLocalDataKeyMissing(
+        DatabaseBootManager.lastError,
+      )) {
+        // LIFE-142: "data present, key never recorded" is a known state, not a
+        // flaky open. Counting it would lock the screen into the generic
+        // forced-recovery text after three launches and hide the real cause.
         await FailureJournal.recordFailure(status.toString());
       }
       

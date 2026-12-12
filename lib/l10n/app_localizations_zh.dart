@@ -7518,6 +7518,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get authErrorUnavailable => '无法完成此请求，请重试。';
 
   @override
+  String get authErrorNotInThisVersion => '此版本暂不支持账号登录。你的数据仍保存在这部手机上。';
+
+  @override
   String get onb2HeroTitle => '洞察你整个生活的 AI。';
 
   @override
@@ -10428,6 +10431,19 @@ class AppLocalizationsZh extends AppLocalizations {
       '应用目前无法访问数据安全密钥。请在安全存储可用时重试，或联系支持。重置本地数据无法恢复密钥访问。';
 
   @override
+  String sysRecoveryKeyMissingBody(String feature) {
+    return '您的数据仍在这部手机上，但在手机备份或更换时，其安全密钥没有一并转移过来。\n\n请在旧手机上更新应用，并通过设置中的“$feature”创建迁移文件。或者，从加密的电脑备份中重新设置这部手机。\n\n如果您已不再拥有旧手机，这些数据将无法打开。您可以重置并重新开始。';
+  }
+
+  @override
+  String sysRecoveryKeyMissingBodyAndroid(String feature) {
+    return '您的数据仍在这部手机上，但在手机备份或更换时，其安全密钥没有一并转移过来。\n\n请在旧手机上更新应用，并通过设置中的“$feature”创建迁移文件。\n\n如果您已不再拥有旧手机，这些数据将无法打开。您可以重置并重新开始。';
+  }
+
+  @override
+  String get sysRecoveryKeyMissingResetNote => '重置会永久删除这部手机上的数据，且无法撤销。';
+
+  @override
   String get sysRecoveryRetry => '再试一次';
 
   @override
@@ -12691,6 +12707,147 @@ class AppLocalizationsZh extends AppLocalizations {
   String get brainChatDeviceOnly => '本次对话仅保存在此设备的内存中，不会被存储或同步。';
 
   @override
+  String get xferFeatureName => '我要换手机';
+
+  @override
+  String get xferNewPhoneEntry => '我有旧手机的备份';
+
+  @override
+  String get xferSettingsSub => '通过加密文件，将您的数据迁移到新手机';
+
+  @override
+  String get xferExportIntro =>
+      '这会生成一个包含您数据的加密文件和一个代码。请将文件放到新手机上，并在新手机上输入该代码。除非您分享该文件，否则任何内容都不会离开这部手机。';
+
+  @override
+  String get xferExportCreate => '创建迁移文件';
+
+  @override
+  String get xferExportWorking => '正在准备您的文件…';
+
+  @override
+  String get xferExportCodeTitle => '您的迁移代码';
+
+  @override
+  String get xferExportCodeNote =>
+      '请记下此代码，或将其保存在安全的地方。没有它就无法打开文件，且应用不会保存该代码。请不要将代码与文件一起发送。';
+
+  @override
+  String get xferExportShare => '分享文件';
+
+  @override
+  String xferExportErrKeys(String contact) {
+    return '无法读取这部手机上的安全密钥，因此没有打包任何内容。未做任何更改。请重试；如果问题持续出现，请联系 $contact。';
+  }
+
+  @override
+  String xferExportErrDatabase(String contact) {
+    return '无法打开您的数据进行打包。未做任何更改。请重试；如果问题持续出现，请联系 $contact。';
+  }
+
+  @override
+  String get xferExportErrConsistency => '目前无法生成您数据的一致副本。未做任何更改。请关闭其他应用后重试。';
+
+  @override
+  String get xferExportErrVerify => '无法验证副本，因此未生成文件。未做任何更改。请重试。';
+
+  @override
+  String xferExportErrUnsupported(String contact) {
+    return '这部手机上有一个此版本无法安全打包的数据文件，因此未创建迁移文件：数据不全的文件比没有文件更糟。这部手机上的数据完好无损。请联系 $contact，我们会帮助您迁移。';
+  }
+
+  @override
+  String xferExportErrOther(String contact) {
+    return '无法创建迁移文件。未做任何更改。请重试；如果问题持续出现，请联系 $contact。';
+  }
+
+  @override
+  String get xferContactSupport => '联系支持';
+
+  @override
+  String get xferRestoreIntro =>
+      '请选择您在旧手机上创建的迁移文件，并输入其代码。此操作仅适用于尚无 LifeOS 数据的手机。';
+
+  @override
+  String get xferRestorePickFile => '选择迁移文件';
+
+  @override
+  String xferRestoreFileChosen(String name) {
+    return '文件：$name';
+  }
+
+  @override
+  String get xferRestoreCodeLabel => '迁移代码';
+
+  @override
+  String get xferRestoreStart => '将我的数据迁移到这部手机';
+
+  @override
+  String get xferRestoreWorking => '正在检查文件并迁移您的数据…';
+
+  @override
+  String get xferRestoreErrCodeFormat => '这看起来不是迁移代码。请检查后重试。';
+
+  @override
+  String get xferRestoreErrWrong => '代码错误或文件已损坏。这部手机上未做任何更改。请检查代码和文件。';
+
+  @override
+  String get xferRestoreErrNotPackage => '这不是 LifeOS 迁移文件。未做任何更改。';
+
+  @override
+  String get xferRestoreErrNewer =>
+      '此文件由更新版本的 LifeOS 创建。请更新这部手机上的应用后重试。未做任何更改。';
+
+  @override
+  String get xferRestoreErrDamaged => '文件不完整或已损坏。请从旧手机重新复制。未做任何更改。';
+
+  @override
+  String get xferRestoreErrHasData =>
+      '这部手机上已有 LifeOS 数据，因此未替换任何内容。迁移数据仅适用于没有数据的手机。';
+
+  @override
+  String get xferRestoreErrStorage => '目前无法读取手机的安全存储。未做任何更改。请稍后重试。';
+
+  @override
+  String get xferRestoreErrPlacement =>
+      '数据迁移被中断。您的文件是安全的。请完全关闭 LifeOS 后重新打开，迁移将继续。';
+
+  @override
+  String get xferRestoreErrPending => '已有一项迁移正在进行。请完全关闭 LifeOS 后重新打开以继续。';
+
+  @override
+  String xferRestoreErrOther(String contact) {
+    return '无法迁移您的数据。未删除任何内容。请重试；如果问题持续出现，请联系 $contact。';
+  }
+
+  @override
+  String get xferRestoreDoneTitle => '您的数据已在这部手机上';
+
+  @override
+  String get xferRestoreDoneBody => '请完全关闭 LifeOS 后重新打开，以继续。';
+
+  @override
+  String get xferRestoreAsideNote => '这部手机上无法读取的文件已被单独存放，并未删除。';
+
+  @override
+  String get xferResumeFailedTitle => '迁移已中断';
+
+  @override
+  String get xferResumeFailedBody =>
+      'LifeOS 未能完成数据迁移。未删除任何内容。您可以重试，也可以放弃本次迁移并正常打开应用。';
+
+  @override
+  String get xferResumeAbandon => '放弃本次迁移';
+
+  @override
+  String get xferLegacyTitle => '旧的未加密备份';
+
+  @override
+  String xferLegacyBody(int count) {
+    return '早期版本留下的旧备份文件：$count 个。它们未经加密存放在这部手机上，并以纯文本形式包含您的记录。';
+  }
+
+  @override
   String get todayPriorityTitle => '需要优先处理';
 
   @override
@@ -12777,6 +12934,31 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get todayPrioritySourceParsedAi => '从你的文字中识别';
+
+  @override
+  String xferLegacyHint(String feature) {
+    return '想保留一份副本吗？请先用“$feature”创建一个加密文件。';
+  }
+
+  @override
+  String get xferLegacyDelete => '删除';
+
+  @override
+  String get xferLegacyKeep => '暂时保留';
+
+  @override
+  String get xferLegacyConfirmTitle => '要删除旧的备份文件吗？';
+
+  @override
+  String get xferLegacyConfirmBody => '它们将从这部手机上删除，且无法恢复。';
+
+  @override
+  String get xferLegacyDeleted => '旧的备份文件已删除。';
+
+  @override
+  String xferBackupNotice(String feature) {
+    return '不再创建新的纯文本备份。如需备份或迁移您的数据，请使用设置中的“$feature”。';
+  }
 
   @override
   String get memoryAskEntry => '向我的记录提问';
@@ -13833,6 +14015,13 @@ class AppLocalizationsZh extends AppLocalizations {
   String get chatEditKindLifestyle => '生活方式记录';
 
   @override
+  String get chatEditFixLifestyleUnsupported =>
+      '我无法在聊天中修改生活方式记录。请删除后用正确的信息重新添加。我没有改动任何内容。';
+
+  @override
+  String get backupFileUnusable => '无法使用此备份文件。请检查文件后重试。';
+
+  @override
   String get consentTitle => '权限';
 
   @override
@@ -13972,10 +14161,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get privacyConsentCardButton => '管理权限';
-
-  @override
-  String get chatEditFixLifestyleUnsupported =>
-      '我无法在聊天中修改生活方式记录。请删除后用正确的信息重新添加。我没有改动任何内容。';
 
   @override
   String get appFailureNetworkWhat => '你当前离线，无法连接互联网。';
@@ -21564,6 +21749,9 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get authErrorUnavailable => '无法完成此请求，请重试。';
 
   @override
+  String get authErrorNotInThisVersion => '此版本暂不支持账号登录。你的数据仍保存在这部手机上。';
+
+  @override
   String get onb2HeroTitle => '洞察你整个生活的 AI。';
 
   @override
@@ -24474,6 +24662,19 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
       '应用目前无法访问数据安全密钥。请在安全存储可用时重试，或联系支持。重置本地数据无法恢复密钥访问。';
 
   @override
+  String sysRecoveryKeyMissingBody(String feature) {
+    return '您的数据仍在这部手机上，但在手机备份或更换时，其安全密钥没有一并转移过来。\n\n请在旧手机上更新应用，并通过设置中的“$feature”创建迁移文件。或者，从加密的电脑备份中重新设置这部手机。\n\n如果您已不再拥有旧手机，这些数据将无法打开。您可以重置并重新开始。';
+  }
+
+  @override
+  String sysRecoveryKeyMissingBodyAndroid(String feature) {
+    return '您的数据仍在这部手机上，但在手机备份或更换时，其安全密钥没有一并转移过来。\n\n请在旧手机上更新应用，并通过设置中的“$feature”创建迁移文件。\n\n如果您已不再拥有旧手机，这些数据将无法打开。您可以重置并重新开始。';
+  }
+
+  @override
+  String get sysRecoveryKeyMissingResetNote => '重置会永久删除这部手机上的数据，且无法撤销。';
+
+  @override
   String get sysRecoveryRetry => '再试一次';
 
   @override
@@ -26737,6 +26938,147 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get brainChatDeviceOnly => '本次对话仅保存在此设备的内存中，不会被存储或同步。';
 
   @override
+  String get xferFeatureName => '我要换手机';
+
+  @override
+  String get xferNewPhoneEntry => '我有旧手机的备份';
+
+  @override
+  String get xferSettingsSub => '通过加密文件，将您的数据迁移到新手机';
+
+  @override
+  String get xferExportIntro =>
+      '这会生成一个包含您数据的加密文件和一个代码。请将文件放到新手机上，并在新手机上输入该代码。除非您分享该文件，否则任何内容都不会离开这部手机。';
+
+  @override
+  String get xferExportCreate => '创建迁移文件';
+
+  @override
+  String get xferExportWorking => '正在准备您的文件…';
+
+  @override
+  String get xferExportCodeTitle => '您的迁移代码';
+
+  @override
+  String get xferExportCodeNote =>
+      '请记下此代码，或将其保存在安全的地方。没有它就无法打开文件，且应用不会保存该代码。请不要将代码与文件一起发送。';
+
+  @override
+  String get xferExportShare => '分享文件';
+
+  @override
+  String xferExportErrKeys(String contact) {
+    return '无法读取这部手机上的安全密钥，因此没有打包任何内容。未做任何更改。请重试；如果问题持续出现，请联系 $contact。';
+  }
+
+  @override
+  String xferExportErrDatabase(String contact) {
+    return '无法打开您的数据进行打包。未做任何更改。请重试；如果问题持续出现，请联系 $contact。';
+  }
+
+  @override
+  String get xferExportErrConsistency => '目前无法生成您数据的一致副本。未做任何更改。请关闭其他应用后重试。';
+
+  @override
+  String get xferExportErrVerify => '无法验证副本，因此未生成文件。未做任何更改。请重试。';
+
+  @override
+  String xferExportErrUnsupported(String contact) {
+    return '这部手机上有一个此版本无法安全打包的数据文件，因此未创建迁移文件：数据不全的文件比没有文件更糟。这部手机上的数据完好无损。请联系 $contact，我们会帮助您迁移。';
+  }
+
+  @override
+  String xferExportErrOther(String contact) {
+    return '无法创建迁移文件。未做任何更改。请重试；如果问题持续出现，请联系 $contact。';
+  }
+
+  @override
+  String get xferContactSupport => '联系支持';
+
+  @override
+  String get xferRestoreIntro =>
+      '请选择您在旧手机上创建的迁移文件，并输入其代码。此操作仅适用于尚无 LifeOS 数据的手机。';
+
+  @override
+  String get xferRestorePickFile => '选择迁移文件';
+
+  @override
+  String xferRestoreFileChosen(String name) {
+    return '文件：$name';
+  }
+
+  @override
+  String get xferRestoreCodeLabel => '迁移代码';
+
+  @override
+  String get xferRestoreStart => '将我的数据迁移到这部手机';
+
+  @override
+  String get xferRestoreWorking => '正在检查文件并迁移您的数据…';
+
+  @override
+  String get xferRestoreErrCodeFormat => '这看起来不是迁移代码。请检查后重试。';
+
+  @override
+  String get xferRestoreErrWrong => '代码错误或文件已损坏。这部手机上未做任何更改。请检查代码和文件。';
+
+  @override
+  String get xferRestoreErrNotPackage => '这不是 LifeOS 迁移文件。未做任何更改。';
+
+  @override
+  String get xferRestoreErrNewer =>
+      '此文件由更新版本的 LifeOS 创建。请更新这部手机上的应用后重试。未做任何更改。';
+
+  @override
+  String get xferRestoreErrDamaged => '文件不完整或已损坏。请从旧手机重新复制。未做任何更改。';
+
+  @override
+  String get xferRestoreErrHasData =>
+      '这部手机上已有 LifeOS 数据，因此未替换任何内容。迁移数据仅适用于没有数据的手机。';
+
+  @override
+  String get xferRestoreErrStorage => '目前无法读取手机的安全存储。未做任何更改。请稍后重试。';
+
+  @override
+  String get xferRestoreErrPlacement =>
+      '数据迁移被中断。您的文件是安全的。请完全关闭 LifeOS 后重新打开，迁移将继续。';
+
+  @override
+  String get xferRestoreErrPending => '已有一项迁移正在进行。请完全关闭 LifeOS 后重新打开以继续。';
+
+  @override
+  String xferRestoreErrOther(String contact) {
+    return '无法迁移您的数据。未删除任何内容。请重试；如果问题持续出现，请联系 $contact。';
+  }
+
+  @override
+  String get xferRestoreDoneTitle => '您的数据已在这部手机上';
+
+  @override
+  String get xferRestoreDoneBody => '请完全关闭 LifeOS 后重新打开，以继续。';
+
+  @override
+  String get xferRestoreAsideNote => '这部手机上无法读取的文件已被单独存放，并未删除。';
+
+  @override
+  String get xferResumeFailedTitle => '迁移已中断';
+
+  @override
+  String get xferResumeFailedBody =>
+      'LifeOS 未能完成数据迁移。未删除任何内容。您可以重试，也可以放弃本次迁移并正常打开应用。';
+
+  @override
+  String get xferResumeAbandon => '放弃本次迁移';
+
+  @override
+  String get xferLegacyTitle => '旧的未加密备份';
+
+  @override
+  String xferLegacyBody(int count) {
+    return '早期版本留下的旧备份文件：$count 个。它们未经加密存放在这部手机上，并以纯文本形式包含您的记录。';
+  }
+
+  @override
   String get todayPriorityTitle => '需要优先处理';
 
   @override
@@ -26823,6 +27165,31 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get todayPrioritySourceParsedAi => '从你的文字中识别';
+
+  @override
+  String xferLegacyHint(String feature) {
+    return '想保留一份副本吗？请先用“$feature”创建一个加密文件。';
+  }
+
+  @override
+  String get xferLegacyDelete => '删除';
+
+  @override
+  String get xferLegacyKeep => '暂时保留';
+
+  @override
+  String get xferLegacyConfirmTitle => '要删除旧的备份文件吗？';
+
+  @override
+  String get xferLegacyConfirmBody => '它们将从这部手机上删除，且无法恢复。';
+
+  @override
+  String get xferLegacyDeleted => '旧的备份文件已删除。';
+
+  @override
+  String xferBackupNotice(String feature) {
+    return '不再创建新的纯文本备份。如需备份或迁移您的数据，请使用设置中的“$feature”。';
+  }
 
   @override
   String get memoryAskEntry => '向我的记录提问';
@@ -27879,6 +28246,13 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get chatEditKindLifestyle => '生活方式记录';
 
   @override
+  String get chatEditFixLifestyleUnsupported =>
+      '我无法在聊天中修改生活方式记录。请删除后用正确的信息重新添加。我没有改动任何内容。';
+
+  @override
+  String get backupFileUnusable => '无法使用此备份文件。请检查文件后重试。';
+
+  @override
   String get consentTitle => '权限';
 
   @override
@@ -28018,10 +28392,6 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get privacyConsentCardButton => '管理权限';
-
-  @override
-  String get chatEditFixLifestyleUnsupported =>
-      '我无法在聊天中修改生活方式记录。请删除后用正确的信息重新添加。我没有改动任何内容。';
 
   @override
   String get appFailureNetworkWhat => '你当前离线，无法连接互联网。';

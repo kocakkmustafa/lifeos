@@ -5,8 +5,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:hive_ce/hive.dart';
 import 'package:lifeos/core/security/encrypted_box_opener.dart';
 import 'package:lifeos/core/services/scope_service.dart';
+import 'package:lifeos/core/storage/backup_lifecycle.dart';
 import 'package:lifeos/core/storage/hive_service.dart';
-import 'package:path_provider/path_provider.dart';
 import 'package:path_provider_platform_interface/path_provider_platform_interface.dart';
 
 class _BackupPaths extends PathProviderPlatform {
@@ -82,23 +82,19 @@ void main() {
     await fixture.delete(recursive: true);
   });
 
+  // LIFE-142 PR3: the plain-JSON file writer (mobile documents folder, macOS
+  // folder selection, unsupported-platform errors, concurrent writes, blocked
+  // destination, device-backup exclusion flag on iOS) was removed from
+  // production; those tests were removed with it. What remains testable is the
+  // in-memory export and the managed-layout path rules used to find old files.
+
   for (final os in ['ios', 'android']) {
     test(
-      '$os resolves mobile documents and writes the real partial JSON',
+      '$os in-memory export carries every section and writes no file',
       () async {
         HiveService.debugBackupOperatingSystem = os;
         final before = (await HiveService.exportBackupMap())['data'];
-        final path = await HiveService.exportBackupToFile();
-        expect(paths.documentCalls, 1);
-        expect(
-          HiveService.debugBackupExportDirectory,
-          isNull,
-          reason: 'an output-directory override would bypass the mobile branch',
-        );
-        expect(path, startsWith('${documents.path}/lifeos_backups/'));
-        final file = File(path);
-        expect(await file.exists(), isTrue);
-        final decoded = jsonDecode(await file.readAsString()) as Map;
+        final decoded = jsonDecode(await HiveService.exportBackupJson()) as Map;
         final data = decoded['data'] as Map;
         expect(data.keys.toSet(), {
           'categories',
@@ -121,109 +117,100 @@ void main() {
           before,
           reason: 'export must not change the source records',
         );
-        expect(await File('$path.partial').exists(), isFalse);
-        expect((await file.parent.list().toList()).length, 1);
-        // A fresh File handle checks actual disk readback, not a writer return.
-        expect(jsonDecode(await File(path).readAsString()), decoded);
+        expect(paths.documentCalls, 0, reason: 'no destination is resolved');
+        expect(await documents.list().toList(), isEmpty);
+        expect(
+          await Directory(
+            HiveService.debugBackupHomeDirectory!,
+          ).list().toList(),
+          isEmpty,
+        );
       },
     );
 
-    test('$os concurrent exports retain separate readable files', () async {
+    test('$os concurrent in-memory exports agree and write nothing', () async {
       HiveService.debugBackupOperatingSystem = os;
       final exported = await Future.wait([
-        HiveService.exportBackupToFile(),
-        HiveService.exportBackupToFile(),
+        HiveService.exportBackupJson(),
+        HiveService.exportBackupJson(),
       ]);
-      expect(exported.toSet().length, 2);
-      expect(
-        File(exported[0]).parent.path,
-        isNot(File(exported[1]).parent.path),
-      );
-      final firstBytes = await File(exported[0]).readAsBytes();
-      for (final path in exported) {
-        final data =
-            (jsonDecode(await File(path).readAsString()) as Map)['data'];
-        expect((data as Map)['entries'], hasLength(1));
+      for (final json in exported) {
+        final data = (jsonDecode(json) as Map)['data'] as Map;
+        expect(data['entries'], hasLength(1));
       }
-      await HiveService.exportBackupToFile();
-      expect(await File(exported[0]).readAsBytes(), firstBytes);
-    });
-
-    test('$os missing directory fails without creating a final file', () async {
-      HiveService.debugBackupOperatingSystem = os;
-      paths.documents = null;
-      await expectLater(
-        HiveService.exportBackupToFile(),
-        throwsA(isA<MissingPlatformDirectoryException>()),
-      );
-      expect(paths.documentCalls, 1);
-      expect(await documents.list().toList(), isEmpty);
-    });
-
-    test('$os path-provider failure propagates without an export', () async {
-      HiveService.debugBackupOperatingSystem = os;
-      final failure = StateError('fixture-path-failed');
-      paths.failure = failure;
-      await expectLater(
-        HiveService.exportBackupToFile(),
-        throwsA(same(failure)),
-      );
-      expect(paths.documentCalls, 1);
-      expect(await documents.list().toList(), isEmpty);
-    });
-
-    test('$os blocked destination is preserved and error propagates', () async {
-      HiveService.debugBackupOperatingSystem = os;
-      final blocker = File('${documents.path}/lifeos_backups');
-      await blocker.writeAsString('do-not-replace');
-      await expectLater(
-        HiveService.exportBackupToFile(),
-        throwsA(isA<FileSystemException>()),
-      );
-      expect(await blocker.readAsString(), 'do-not-replace');
-    });
-  }
-
-  test(
-    'debug directory keeps precedence and direct filename behavior',
-    () async {
-      HiveService.debugBackupOperatingSystem = 'ios';
-      HiveService.debugBackupExportDirectory = documents.path;
-      final path = await HiveService.exportBackupToFile();
-      expect(File(path).parent.path, documents.path);
       expect(
-        path.split('/').last,
-        matches(r'^lifeos_backup_\d{8}_\d{6}\.json$'),
+        (jsonDecode(exported[0]) as Map)['data'],
+        (jsonDecode(exported[1]) as Map)['data'],
       );
-      expect(paths.documentCalls, 0);
-    },
-  );
+      expect(await documents.list().toList(), isEmpty);
+    });
 
-  for (final target in ['Documents', 'Downloads', 'home']) {
-    test('macOS still selects $target inside an isolated home', () async {
-      HiveService.debugBackupOperatingSystem = 'macos';
-      final home = HiveService.debugBackupHomeDirectory!;
-      if (target != 'home') await Directory('$home/$target').create();
-      if (target == 'Documents') await Directory('$home/Downloads').create();
-      final path = await HiveService.exportBackupToFile();
-      expect(File(path).parent.path, target == 'home' ? home : '$home/$target');
-      expect(paths.documentCalls, 0);
+    test('$os recognizes only the exact managed layout as relocatable', () {
+      HiveService.debugBackupOperatingSystem = os;
+      const managed =
+          '/old/Documents/lifeos_backups/export_abc-1/lifeos_backup_20260908_101112.json';
+      expect(HiveService.canResolveBackupHistoryPath(managed), isTrue);
+      for (final other in [
+        '/old/Documents/lifeos_backup_20260908_101112.json',
+        '/old/Documents/lifeos_backups/lifeos_backup_20260908_101112.json',
+        '/old/Documents/lifeos_backups/export_abc/nested/lifeos_backup_20260908_101112.json',
+        '/old/Documents/lifeos_backups/export_abc/other.json',
+        '/old/Documents/lifeos_backups/../lifeos_backups/export_abc/lifeos_backup_20260908_101112.json',
+        'lifeos_backups/export_abc/lifeos_backup_20260908_101112.json',
+      ]) {
+        expect(
+          HiveService.canResolveBackupHistoryPath(other),
+          isFalse,
+          reason: other,
+        );
+      }
+    });
+
+    test('$os resolves a managed path to the current documents folder', () async {
+      HiveService.debugBackupOperatingSystem = os;
+      final file = File(
+        '${documents.path}/lifeos_backups/export_abc/lifeos_backup_20260908_101112.json',
+      );
+      await file.parent.create(recursive: true);
+      await file.writeAsString(await HiveService.exportBackupJson());
+      final resolved = await BackupLifecycle.run(
+        (operation) => HiveService.resolveBackupHistoryPath(
+          '/old/container/Documents/lifeos_backups/export_abc/lifeos_backup_20260908_101112.json',
+          operation: operation,
+        ),
+      );
+      expect(resolved, file.path);
+      expect(paths.documentCalls, 1);
     });
   }
 
-  test('macOS empty home remains unsupported without mobile lookup', () async {
-    HiveService.debugBackupOperatingSystem = 'macos';
-    HiveService.debugBackupHomeDirectory = '';
-    await expectLater(HiveService.exportBackupToFile(), throwsStateError);
+  test('debug output directory disables relocation', () async {
+    HiveService.debugBackupOperatingSystem = 'ios';
+    HiveService.debugBackupExportDirectory = documents.path;
+    expect(
+      HiveService.canResolveBackupHistoryPath(
+        '/old/Documents/lifeos_backups/export_abc/lifeos_backup_20260908_101112.json',
+      ),
+      isFalse,
+    );
     expect(paths.documentCalls, 0);
   });
 
-  for (final os in ['linux', 'windows']) {
-    test('$os remains unsupported without mobile path lookup', () async {
-      HiveService.debugBackupOperatingSystem = os;
-      await expectLater(HiveService.exportBackupToFile(), throwsStateError);
-      expect(paths.documentCalls, 0);
-      expect(await documents.list().toList(), isEmpty);
-    });
+  for (final os in ['macos', 'linux', 'windows']) {
+    test(
+      '$os never relocates history and never looks up mobile documents',
+      () async {
+        HiveService.debugBackupOperatingSystem = os;
+        const path =
+            '/Users/x/Documents/lifeos_backups/export_abc/lifeos_backup_20260908_101112.json';
+        expect(HiveService.canResolveBackupHistoryPath(path), isFalse);
+        final resolved = await BackupLifecycle.run(
+          (operation) =>
+              HiveService.resolveBackupHistoryPath(path, operation: operation),
+        );
+        expect(resolved, path);
+        expect(paths.documentCalls, 0);
+      },
+    );
   }
 }
