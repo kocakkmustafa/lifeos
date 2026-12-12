@@ -152,6 +152,15 @@ void main() {
           'hive_service `_appMetaKeysSurvivingWipe` bu iki dizgiyi açık '
           'yazar; anahtar değişirse orada da değişmeli',
     );
+    // LIFE-247: hive_service silmede korunan kümeyi açık yazar; kuruluma ait
+    // bütün işaretler (sahiplenme + misafir verisi kararı) bu kümeyle aynı.
+    expect(GuestDataClaim.installMetaKeys, {
+      'profileStreakScopeAdopted',
+      'profileStreakAdoptedBy',
+      'healthEntriesScopeAdopted',
+      'healthEntriesAdoptedBy',
+      'guestDataClaim',
+    });
   });
 
   test(

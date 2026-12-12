@@ -16,7 +16,6 @@ import 'package:lifeos/core/services/scope_service.dart';
 import 'package:lifeos/features/today/domain/models/daily_models.dart';
 import 'package:lifeos/core/storage/backup_models.dart';
 import 'package:lifeos/core/storage/backup_lifecycle.dart';
-import 'package:lifeos/core/storage/guest_data_claim.dart';
 import 'package:lifeos/core/storage/health_entry_store.dart';
 import 'package:lifeos/core/storage/profile_streak_adoption.dart';
 import 'package:lifeos/core/storage/scope_key_move.dart';
@@ -2630,8 +2629,14 @@ class HiveService {
     'entitlementScopeAdopted',
     'entitlementAdoptedBy',
     // LIFE-245/246/247: profil/seri/sağlık sahiplenme işaretleri ve misafir
-    // verisi kararı, aynı gerekçeyle kuruluma ait.
-    ...GuestDataClaim.installMetaKeys,
+    // verisi kararı, aynı gerekçeyle kuruluma ait. Açık yazılır (anahtar
+    // bekçisi testi literal okur); `GuestDataClaim.installMetaKeys` ile
+    // eşitliği testte sınanır.
+    'profileStreakScopeAdopted',
+    'profileStreakAdoptedBy',
+    'healthEntriesScopeAdopted',
+    'healthEntriesAdoptedBy',
+    'guestDataClaim',
   };
 
   /// Clears this scope's app_meta slice AND every unscoped key that is not in
