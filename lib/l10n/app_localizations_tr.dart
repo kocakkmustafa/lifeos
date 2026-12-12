@@ -1,5 +1,6 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
+
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -322,9 +323,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get brainCrossPatternsHero => 'Çapraz örüntüler.';
 
   @override
-  String brainInsightsLoadError(Object error) {
-    return 'İçgörüler yüklenemedi: $error';
-  }
+  String get appFailureDetailsLabel => 'Ayrıntı';
 
   @override
   String get brainAskSectionLabel => 'BEYNE SOR';
@@ -903,11 +902,6 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get aiReportSaved => 'Teşekkürler — raporun bu cihazda saklandı.';
-
-  @override
-  String brainSettingsCellCountReadError(Object error) {
-    return 'Hücre sayısı okunamadı: $error';
-  }
 
   @override
   String get brainSettingsResetSection => '🗑 BEYNİ SIFIRLA';
@@ -5414,11 +5408,6 @@ class AppLocalizationsTr extends AppLocalizations {
   String get doctorReportGenerate => 'Oluştur ve paylaş';
 
   @override
-  String doctorReportFailed(Object error) {
-    return 'Rapor oluşturulamadı: $error';
-  }
-
-  @override
   String get settingsRowBackupTitle => 'Yedek';
 
   @override
@@ -7191,11 +7180,6 @@ class AppLocalizationsTr extends AppLocalizations {
   String get templatesStartStepByStep => 'Adım adım başlat';
 
   @override
-  String templatesSaveFailed(Object error) {
-    return 'Rutin kaydedilemedi: $error';
-  }
-
-  @override
   String templatesAddedToList(Object title) {
     return '✓ \"$title\" rutin listenize eklendi';
   }
@@ -7224,11 +7208,6 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get templatesNextStep => 'Sonraki adım';
-
-  @override
-  String templatesAddFailed(Object error) {
-    return 'Eklenemedi: $error';
-  }
 
   @override
   String get templatesUniversalTitle => 'Kütüphane';
@@ -10700,11 +10679,6 @@ class AppLocalizationsTr extends AppLocalizations {
       'AI etkin değil. Metniniz korundu; manuel giriş yapabilirsiniz.';
 
   @override
-  String aiJournalStatusError(String error) {
-    return 'Hata: $error';
-  }
-
-  @override
   String routinesBuilderSaveFailedSnack(String error) {
     return 'Kaydedilemedi: $error';
   }
@@ -10838,11 +10812,6 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get sysRecoveryConfirm => 'Onayla';
-
-  @override
-  String sysRecoveryResetFailed(String error) {
-    return 'Sıfırlama başarısız: $error';
-  }
 
   @override
   String get safeRecoveryCriticalError => 'KRİTİK HATA';
@@ -12487,11 +12456,6 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String get importWarnMultiMood =>
       'Bazı günlerde birden fazla ruh hâli kaydı vardı — yalnız dosyada en son görünen tutuldu.';
-
-  @override
-  String importErrorRead(String error) {
-    return 'Dosya okunamadı: $error';
-  }
 
   @override
   String get coursesTitle => 'Kurslar';

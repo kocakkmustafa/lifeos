@@ -1,5 +1,6 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
+
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -298,9 +299,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get brainCrossPatternsHero => '서로 연결된 패턴.';
 
   @override
-  String brainInsightsLoadError(Object error) {
-    return '분석을 불러오지 못했습니다: $error';
-  }
+  String get appFailureDetailsLabel => '세부 정보';
 
   @override
   String get brainAskSectionLabel => '브레인에 질문하기';
@@ -868,11 +867,6 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get aiReportSaved => '감사합니다. 신고 내용을 이 기기에 저장했습니다.';
-
-  @override
-  String brainSettingsCellCountReadError(Object error) {
-    return '셀 수를 읽지 못했습니다: $error';
-  }
 
   @override
   String get brainSettingsResetSection => '🗑 브레인 초기화';
@@ -5293,11 +5287,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get doctorReportGenerate => '생성 및 공유';
 
   @override
-  String doctorReportFailed(Object error) {
-    return '보고서를 생성하지 못했습니다: $error';
-  }
-
-  @override
   String get settingsRowBackupTitle => '백업';
 
   @override
@@ -7048,11 +7037,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get templatesStartStepByStep => '단계별로 시작';
 
   @override
-  String templatesSaveFailed(Object error) {
-    return '루틴을 저장하지 못했습니다: $error';
-  }
-
-  @override
   String templatesAddedToList(Object title) {
     return '✓ ‘$title’을(를) 루틴 목록에 추가했습니다';
   }
@@ -7081,11 +7065,6 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get templatesNextStep => '다음 단계';
-
-  @override
-  String templatesAddFailed(Object error) {
-    return '추가하지 못했습니다: $error';
-  }
 
   @override
   String get templatesUniversalTitle => '라이브러리';
@@ -10479,11 +10458,6 @@ class AppLocalizationsKo extends AppLocalizations {
       'AI가 켜져 있지 않습니다. 텍스트는 유지되며 수동 입력을 계속 사용할 수 있습니다.';
 
   @override
-  String aiJournalStatusError(String error) {
-    return '오류: $error';
-  }
-
-  @override
   String routinesBuilderSaveFailedSnack(String error) {
     return '저장하지 못했습니다: $error';
   }
@@ -10611,11 +10585,6 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get sysRecoveryConfirm => '확인';
-
-  @override
-  String sysRecoveryResetFailed(String error) {
-    return '초기화하지 못했습니다: $error';
-  }
 
   @override
   String get safeRecoveryCriticalError => '심각한 오류';
@@ -12202,11 +12171,6 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get importWarnMultiMood => '일부 날짜에 기분 기록이 여러 개 있어 파일의 마지막 기록만 유지했습니다.';
-
-  @override
-  String importErrorRead(String error) {
-    return '파일을 읽지 못했습니다: $error';
-  }
 
   @override
   String get coursesTitle => '강의';
