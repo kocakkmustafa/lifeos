@@ -256,27 +256,36 @@ void main() {
     });
   }
 
-  testWidgets('owner change after real health commit stops bridge and late UI', (
-    tester,
-  ) async {
-    health.gate.enabled = true;
-    await mount(tester);
-    await submit(tester, 'water 500 ml');
-    await approve(tester);
-    await entered(tester, health.gate);
-    ScopeService.setCurrentUserId('capture-user-b');
-    health.gate.finish();
-    await drain(tester);
-    // Already committed device-local data is intentionally retained on sign-out.
-    expect(health.listEntriesByDate(day).single.value, 500);
-    expect(await brain.cellCount(), 0);
-    noLateFeedback(tester);
-    await submit(tester, 'caffeine 2');
-    await approve(tester);
-    await drain(tester);
-    expect((await brain.cellById('caffeine:2026-07-19'))!.data['value'], 2);
-    expect(Hive.box(captureEventsBoxName).length, 1);
-  });
+  testWidgets(
+    'owner change after real health commit stops bridge and late UI',
+    (tester) async {
+      health.gate.enabled = true;
+      await mount(tester);
+      await submit(tester, 'water 500 ml');
+      await approve(tester);
+      await entered(tester, health.gate);
+      ScopeService.setCurrentUserId('capture-user-b');
+      health.gate.finish();
+      await drain(tester);
+      // Already committed device-local data is intentionally retained on
+      // sign-out, under the OLD owner's key (LIFE-246: health journal is
+      // account-scoped, so the new owner cannot read it).
+      expect(health.listEntriesByDate(day), isEmpty);
+      expect(
+        Hive.box<Map>(
+          'health_daily_entries',
+        ).keys.where((k) => k.toString().startsWith('capture-user-a::')).single,
+        isNotNull,
+      );
+      expect(await brain.cellCount(), 0);
+      noLateFeedback(tester);
+      await submit(tester, 'caffeine 2');
+      await approve(tester);
+      await drain(tester);
+      expect((await brain.cellById('caffeine:2026-07-19'))!.data['value'], 2);
+      expect(Hive.box(captureEventsBoxName).length, 1);
+    },
+  );
 
   testWidgets('owner change during real Brain read stops subsequent upsert', (
     tester,
@@ -305,7 +314,16 @@ void main() {
       ScopeService.setCurrentUserId('capture-user-b');
       model.gate.finish();
       await drain(tester);
-      expect(health.listEntriesByDate(day).single.value, 500);
+      expect(
+        health.listEntriesByDate(day),
+        isEmpty,
+      ); // LIFE-246: yeni hesap göremez
+      expect(
+        Hive.box<Map>(
+          'health_daily_entries',
+        ).keys.where((k) => k.toString().startsWith('capture-user-a::')),
+        hasLength(1),
+      );
       expect((await brain.cellById('water:2026-07-19'))!.data['value'], 500);
       expect(await brain.cellById('mood:2026-07-19'), isNull);
       noLateFeedback(tester);
