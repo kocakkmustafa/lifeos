@@ -73,12 +73,13 @@ void main() {
   setUpAll(() async {
     tmp = await Directory.systemTemp.createTemp('full_export_test');
     Hive.init(tmp.path);
-    final entries = await Hive.openBox<dynamic>('lifeos_category_entries');
+    // Uygulama bu kutuları `Box<Map>` açar; dışa aktarım da Map tipiyle açar.
+    final entries = await Hive.openBox<Map>('lifeos_category_entries');
     await entries.put('e1', {'title': 'koşu', 'at': DateTime.utc(2026, 1, 2)});
     await entries.put('e2', {'title': 'okuma'});
-    final meta = await Hive.openBox<dynamic>('app_meta');
-    await meta.put('bloodType', 'AB-negatif-benzersiz');
-    await meta.put('api_key', _secretSentinel);
+    final meta = await Hive.openBox<Map>('app_meta');
+    await meta.put('bloodType', {'v': 'AB-negatif-benzersiz'});
+    await meta.put('api_key', {'v': _secretSentinel});
     final secure = await Hive.openBox<dynamic>('secure_settings');
     await secure.put('anything', _secretSentinel);
     final reg = await Hive.openBox<dynamic>('box_cipher_registry');
@@ -346,24 +347,22 @@ void main() {
   );
 
   test(
-    'dışa aktarım kendi açtığı kutuyu kapatır; açık olana dokunmaz',
+    'dışa aktarım hiçbir kutuyu kapatmaz: açtığı da açık ve okunabilir kalır',
     () async {
       EncryptedBoxOpener.debugCipherProvider = () async => null;
       addTearDown(() => EncryptedBoxOpener.debugCipherProvider = null);
-      final pre = await Hive.openBox<dynamic>('lifeos_lifestyle');
-      await pre.put('k', 'v');
+      final pre = await Hive.openBox<Map>('lifeos_lifestyle');
+      await pre.put('k', {'x': 'v'});
       await pre.close();
       expect(Hive.isBoxOpen('lifeos_lifestyle'), isFalse);
 
       final zip = _unzip(await service().buildZip());
       expect(zip['boxes/lifeos_lifestyle.json'], contains('"v"'));
-      // Kendi açtığı kapandı; zaten açık olan (app_meta) açık kaldı.
-      expect(Hive.isBoxOpen('lifeos_lifestyle'), isFalse);
+      // Kendi açtığı da, zaten açık olan (app_meta) da açık kaldı.
+      expect(Hive.isBoxOpen('lifeos_lifestyle'), isTrue);
       expect(Hive.isBoxOpen('app_meta'), isTrue);
-      // Repolar aynı kutuyu Map tipiyle açabilir (tip çakışması yok).
-      final again = await EncryptedBoxOpener.open<Map>('lifeos_lifestyle');
-      expect(again.isOpen, isTrue);
-      await again.close();
+      expect(Hive.box<Map>('lifeos_lifestyle').get('k'), {'x': 'v'});
+      await Hive.box<Map>('lifeos_lifestyle').close();
       await Hive.deleteBoxFromDisk('lifeos_lifestyle');
     },
   );
@@ -400,7 +399,18 @@ void main() {
       final f = files.firstWhere((f) => f['path'] == 'boxes/user_profile.json');
       expect(f['rows'], 1);
       expect(f['redacted_keys'], 0);
-      expect(Hive.isBoxOpen('user_profile'), isFalse);
+      // Dışa aktarım kutuyu kapatmaz (#432 kuralı); deleteBoxFromDisk kapatır.
+      expect(Hive.isBoxOpen('user_profile'), isTrue);
+      // Uygulamanın tipiyle (UserProfileStore: dynamic) açık kaldı, Map değil.
+      expect(Hive.box<dynamic>('user_profile') is Box<Map>, isFalse);
+      await Hive.deleteBoxFromDisk('user_profile');
+
+      // Uygulama kutuyu dynamic açık tutarken dışa aktarım hata vermez.
+      final live = await EncryptedBoxOpener.open<dynamic>('user_profile');
+      await live.put('profile', {'bloodType': 'canli-benzersiz'});
+      final zip2 = _unzip(await service().buildZip());
+      expect((jsonDecode(zip2['manifest.json']!) as Map)['errors'], isEmpty);
+      expect(zip2['boxes/user_profile.json'], contains('canli-benzersiz'));
       await Hive.deleteBoxFromDisk('user_profile');
     },
   );
@@ -414,7 +424,13 @@ void main() {
       addTearDown(() => EncryptedBoxOpener.debugCipherProvider = null);
       for (final name in ['lifeos_daily', 'lifeos_events']) {
         final pre = await Hive.openBox<dynamic>(name);
-        await pre.put('k1', {'v': '$name-benzersiz'});
+        // lifeos_events uygulamada String değerli açılır (boxValueType).
+        await pre.put(
+          'k1',
+          name == 'lifeos_events'
+              ? '$name-benzersiz'
+              : {'v': '$name-benzersiz'},
+        );
         await pre.close();
       }
 
@@ -435,9 +451,21 @@ void main() {
           await EncryptedBoxOpener.registeredBoxNames(),
           isNot(contains(name)),
         );
-        // Uygulamanın açtığı biçimde (düz) yeniden aç: veri aynı.
+        // Dışa aktarım kutuyu kapatmaz (uygulamanın tipiyle açık kalır):
+        // kapat, sonra uygulamanın açtığı biçimde (düz) yeniden aç: veri aynı.
+        expect(Hive.isBoxOpen(name), isTrue);
+        if (name == 'lifeos_events') {
+          await Hive.box<String>(name).close();
+        } else {
+          await Hive.box<Map>(name).close();
+        }
         final again = await Hive.openBox<dynamic>(name, crashRecovery: false);
-        expect(again.get('k1'), {'v': '$name-benzersiz'});
+        expect(
+          again.get('k1'),
+          name == 'lifeos_events'
+              ? '$name-benzersiz'
+              : {'v': '$name-benzersiz'},
+        );
         await again.close();
         await Hive.deleteBoxFromDisk(name);
       }

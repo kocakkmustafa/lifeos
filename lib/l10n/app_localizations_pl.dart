@@ -14713,6 +14713,31 @@ class AppLocalizationsPl extends AppLocalizations {
       'Nie udało się użyć tego pliku kopii zapasowej. Proszę sprawdzić plik i spróbować ponownie.';
 
   @override
+  String get fullExportRowTitle => 'Pobierz wszystkie moje dane (czytelne)';
+
+  @override
+  String get fullExportIntro =>
+      'Otrzymaj jeden plik ZIP ze wszystkimi swoimi danymi w prostych, czytelnych plikach. Służy do przeczytania danych i zabrania ich w inne miejsce; nie można go przywrócić w aplikacji.';
+
+  @override
+  String get fullExportWarning =>
+      'Ten plik nie jest zaszyfrowany. Zawiera Twoje dane zdrowotne i finansowe. Uważaj, gdzie go zapisujesz i komu go wysyłasz.';
+
+  @override
+  String get fullExportButton => 'Utwórz i udostępnij plik';
+
+  @override
+  String get fullExportWorking => 'Przygotowywanie pliku…';
+
+  @override
+  String get fullExportError =>
+      'Nie udało się utworzyć pliku. Nic nie zostało zmienione. Spróbuj ponownie.';
+
+  @override
+  String get fullExportReadme =>
+      'LifeOS - czytelny eksport wszystkich Twoich danych\n=================================================\nTen ZIP to zwykła, NIEZASZYFROWANA kopia Twoich danych, przygotowana, żebyś mógł je przeczytać i zabrać w inne miejsce. Zawiera informacje zdrowotne i finansowe: przechowuj go ostrożnie.\n- manifest.json wymienia każdy plik, liczbę jego wierszy oraz to, co pominięto, i dlaczego.\n- db/<tabela>.json: jedna tablica JSON na każdą tabelę bazy danych.\n- boxes/<skrzynka>.json: jedna tablica JSON z parami klucza i wartości na każdą skrzynkę danych aplikacji.\n- Sekrety, klucze, pamięci podręczne i rekordy systemowe NIE są uwzględnione (zobacz manifest).\n- Tego pliku nie można przywrócić w aplikacji. Użyj do tego zaszyfrowanego pliku przenoszenia.\n';
+
+  @override
   String get consentTitle => 'Uprawnienia';
 
   @override

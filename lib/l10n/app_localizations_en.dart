@@ -14583,6 +14583,31 @@ class AppLocalizationsEn extends AppLocalizations {
       'This backup file could not be used. Check the file and try again.';
 
   @override
+  String get fullExportRowTitle => 'Download all my data (readable)';
+
+  @override
+  String get fullExportIntro =>
+      'Get one ZIP file with all your data in plain, readable files. It is for reading your data and taking it elsewhere; it cannot be restored into the app.';
+
+  @override
+  String get fullExportWarning =>
+      'This file is not encrypted. It contains your health and finance data. Be careful where you save it and who you send it to.';
+
+  @override
+  String get fullExportButton => 'Create and share file';
+
+  @override
+  String get fullExportWorking => 'Preparing your file…';
+
+  @override
+  String get fullExportError =>
+      'The file could not be created. Nothing was changed. Try again.';
+
+  @override
+  String get fullExportReadme =>
+      'LifeOS - readable export of all your data\n=========================================\nThis ZIP is a plain, UNENCRYPTED copy of your data, made so you can read it and take it elsewhere. It contains health and finance information: store it carefully.\n- manifest.json lists every file, its row count and what was left out and why.\n- db/<table>.json: one JSON array per database table.\n- boxes/<box>.json: one JSON array of key and value pairs per app storage box.\n- Secrets, keys, caches and system records are NOT included (see manifest).\n- This file cannot be restored into the app. Use the encrypted transfer file for that.\n';
+
+  @override
   String get consentTitle => 'Permissions';
 
   @override

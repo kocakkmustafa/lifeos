@@ -77,13 +77,14 @@ void main() {
   setUpAll(() async {
     tmp = await Directory.systemTemp.createTemp('export_owner_test');
     Hive.init(tmp.path);
+    // 59b: kutular uygulamanın tipiyle (Map) açılır (Hive CE katı tip).
     for (final box in _rowBoxes) {
-      final b = await Hive.openBox<dynamic>(box);
+      final b = await Hive.openBox<Map>(box);
       await b.put('e1', FinanceOwnerEnvelope.stamp({'n': 'A-$box'}, _refA));
       await b.put('e2', FinanceOwnerEnvelope.stamp({'n': 'B-$box'}, _refB));
       await b.put('e3', {'n': 'LEGACY-$box'});
     }
-    final snaps = await Hive.openBox<dynamic>('finance_portfolio_snapshots');
+    final snaps = await Hive.openBox<Map>('finance_portfolio_snapshots');
     await snaps.put(FinanceOwnerEnvelope.qualifiedKey(_refA, 'd'), {
       'n': 'A-snap',
     });

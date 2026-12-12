@@ -330,7 +330,7 @@ const Map<String, ({int count, String reason})> _dynamicBoxExceptions = {
         '(testte eşleşir)',
   ),
   'lib/core/export/full_export_service.dart::name': (
-    count: 3,
+    count: 2,
     reason:
         'YENİ-59 okunabilir dışa aktarım: ad FullExportService.userBoxes '
         'listesinden gelir (tümü _boxes\'ta, testte eşleşir)',

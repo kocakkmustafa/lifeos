@@ -14771,6 +14771,31 @@ class AppLocalizationsFr extends AppLocalizations {
       'Ce fichier de sauvegarde n\'a pas pu être utilisé. Veuillez vérifier le fichier et réessayer.';
 
   @override
+  String get fullExportRowTitle => 'Télécharger toutes mes données (lisibles)';
+
+  @override
+  String get fullExportIntro =>
+      'Obtenez un fichier ZIP contenant toutes vos données dans des fichiers simples et lisibles. Il sert à lire vos données et à les emporter ailleurs ; il ne peut pas être restauré dans l\'application.';
+
+  @override
+  String get fullExportWarning =>
+      'Ce fichier n\'est pas chiffré. Il contient vos données de santé et de finances. Faites attention à l\'endroit où vous l\'enregistrez et à qui vous l\'envoyez.';
+
+  @override
+  String get fullExportButton => 'Créer et partager le fichier';
+
+  @override
+  String get fullExportWorking => 'Préparation de votre fichier…';
+
+  @override
+  String get fullExportError =>
+      'Le fichier n\'a pas pu être créé. Rien n\'a été modifié. Veuillez réessayer.';
+
+  @override
+  String get fullExportReadme =>
+      'LifeOS - export lisible de toutes vos données\n=============================================\nCe ZIP est une copie simple et NON CHIFFRÉE de vos données, faite pour que vous puissiez les lire et les emporter ailleurs. Il contient des informations de santé et de finances : conservez-le avec soin.\n- manifest.json liste chaque fichier, son nombre de lignes et ce qui a été exclu, avec la raison.\n- db/<table>.json : un tableau JSON par table de base de données.\n- boxes/<boîte>.json : un tableau JSON de paires clé et valeur par boîte de stockage de l\'application.\n- Les secrets, clés, caches et enregistrements système ne sont PAS inclus (voir le manifeste).\n- Ce fichier ne peut pas être restauré dans l\'application. Utilisez pour cela le fichier de transfert chiffré.\n';
+
+  @override
   String get consentTitle => 'Autorisations';
 
   @override

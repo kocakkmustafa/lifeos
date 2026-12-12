@@ -14720,6 +14720,31 @@ class AppLocalizationsDe extends AppLocalizations {
       'Diese Sicherungsdatei konnte nicht verwendet werden. Bitte prüfen Sie die Datei und versuchen Sie es erneut.';
 
   @override
+  String get fullExportRowTitle => 'Alle meine Daten herunterladen (lesbar)';
+
+  @override
+  String get fullExportIntro =>
+      'Erhalten Sie eine ZIP-Datei mit allen Ihren Daten in einfachen, lesbaren Dateien. Sie dient dazu, Ihre Daten zu lesen und woanders zu verwenden; sie lässt sich nicht in die App zurückspielen.';
+
+  @override
+  String get fullExportWarning =>
+      'Diese Datei ist nicht verschlüsselt. Sie enthält Ihre Gesundheits- und Finanzdaten. Achten Sie darauf, wo Sie sie speichern und an wen Sie sie senden.';
+
+  @override
+  String get fullExportButton => 'Datei erstellen und teilen';
+
+  @override
+  String get fullExportWorking => 'Ihre Datei wird vorbereitet …';
+
+  @override
+  String get fullExportError =>
+      'Die Datei konnte nicht erstellt werden. Es wurde nichts geändert. Bitte versuchen Sie es erneut.';
+
+  @override
+  String get fullExportReadme =>
+      'LifeOS - lesbarer Export aller Ihrer Daten\n=========================================\nDiese ZIP-Datei ist eine einfache, UNVERSCHLÜSSELTE Kopie Ihrer Daten, damit Sie sie lesen und woanders verwenden können. Sie enthält Gesundheits- und Finanzdaten: Bewahren Sie sie sorgfältig auf.\n- manifest.json listet jede Datei, ihre Zeilenzahl und auf, was weggelassen wurde und warum.\n- db/<Tabelle>.json: ein JSON-Array pro Datenbanktabelle.\n- boxes/<Box>.json: ein JSON-Array aus Schlüssel-Wert-Paaren pro App-Speicherbox.\n- Geheimnisse, Schlüssel, Caches und Systemeinträge sind NICHT enthalten (siehe Manifest).\n- Diese Datei lässt sich nicht in die App zurückspielen. Verwenden Sie dafür die verschlüsselte Übertragungsdatei.\n';
+
+  @override
   String get consentTitle => 'Berechtigungen';
 
   @override
