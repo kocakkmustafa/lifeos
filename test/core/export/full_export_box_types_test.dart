@@ -85,6 +85,8 @@ void main() {
       'ai_feedback': 'dynamic',
       'brain_hidden_insights': 'dynamic',
       'l3_capture_events': 'dynamic',
+      // UserProfileStore `EncryptedBoxOpener.open<dynamic>` ile açar.
+      'user_profile': 'dynamic',
       // Örnek Map adları (HiveService._openMapBox / repo `open<Map>`).
       'life_habits': 'Map',
       'education_plans': 'Map',

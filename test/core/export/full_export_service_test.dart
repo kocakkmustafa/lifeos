@@ -401,6 +401,16 @@ void main() {
       expect(f['redacted_keys'], 0);
       // Dışa aktarım kutuyu kapatmaz (#432 kuralı); deleteBoxFromDisk kapatır.
       expect(Hive.isBoxOpen('user_profile'), isTrue);
+      // Uygulamanın tipiyle (UserProfileStore: dynamic) açık kaldı, Map değil.
+      expect(Hive.box<dynamic>('user_profile') is Box<Map>, isFalse);
+      await Hive.deleteBoxFromDisk('user_profile');
+
+      // Uygulama kutuyu dynamic açık tutarken dışa aktarım hata vermez.
+      final live = await EncryptedBoxOpener.open<dynamic>('user_profile');
+      await live.put('profile', {'bloodType': 'canli-benzersiz'});
+      final zip2 = _unzip(await service().buildZip());
+      expect((jsonDecode(zip2['manifest.json']!) as Map)['errors'], isEmpty);
+      expect(zip2['boxes/user_profile.json'], contains('canli-benzersiz'));
       await Hive.deleteBoxFromDisk('user_profile');
     },
   );

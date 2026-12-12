@@ -192,7 +192,8 @@ class FullExportService {
     'finance_prefs' ||
     'ai_feedback' ||
     'brain_hidden_insights' ||
-    'l3_capture_events' => 'dynamic',
+    'l3_capture_events' ||
+    'user_profile' => 'dynamic',
     _ => 'Map',
   };
 
@@ -205,7 +206,8 @@ class FullExportService {
     'finance_prefs' ||
     'ai_feedback' ||
     'brain_hidden_insights' ||
-    'l3_capture_events' => _encrypted<dynamic>(name),
+    'l3_capture_events' ||
+    'user_profile' => _encrypted<dynamic>(name),
     _ => _encrypted<Map>(name),
   };
 
