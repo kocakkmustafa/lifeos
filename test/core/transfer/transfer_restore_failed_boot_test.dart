@@ -610,7 +610,9 @@ void main() {
       // ±64 bayttan çok kaydırır. Zaman damgası uzunluğu için küçük pay bırakıldı.
       expect(filled['hive_encryption_migration.hive'], 25);
       // YENİ-10a: açılışta `user_profile` kutusu da deftere işlenir (+24 bayt).
-      expect(filled['box_cipher_registry.hive'], 752);
+      // YENİ-10b: yedi kişisel kutu (`PersonalBoxes.names`) da deftere işlenir;
+      // kayıt başına 12 + ad uzunluğu bayt: 7 × 12 + 122 = +206 bayt.
+      expect(filled['box_cipher_registry.hive'], 958);
       expect(filled['app_meta.hive'], closeTo(2199, 64));
       expect(filled['app_health_logs.hive'], closeTo(5729, 64));
       expect(all.length, 39); // YENİ-10a: +boş `user_profile.hive`
