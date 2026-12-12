@@ -69,10 +69,16 @@ String stripComments(String text) {
 
 /// `const` dizge sabitleri: önce çağıran DOSYADAKİ, yoksa bütün `lib/`dekiler.
 class ConstTable {
-  ConstTable._(this._byFile, this._global, this._imports);
+  ConstTable._(this._byFile, this._global, this._imports, this._sets);
 
   factory ConstTable.from(Map<String, String> sources) {
     final byFile = <String, Map<String, Set<String>>>{};
+    // `const Set<String> ad = {…}` kümeleri: dosya → `Sınıf.ad` → ham ögeler.
+    final sets = <String, Map<String, List<String>>>{};
+    final setRe = RegExp(
+      r'const\s+(?:Set<[^>]*>\s+)?(\w+)\s*=\s*(?:<[^{};=]*>)?\s*\{',
+    );
+    final classRe = RegExp(r'\bclass\s+(\w+)');
     final global = <String, Set<String>>{};
     final imports = <String, Set<String>>{};
     final re = RegExp(
@@ -93,6 +99,22 @@ class ConstTable {
       }
     }
     for (final e in sources.entries) {
+      final clean = stripComments(e.value);
+      final classes = classRe.allMatches(clean).toList();
+      for (final m in setRe.allMatches(clean)) {
+        final body = _balanced(clean, m.end - 1);
+        if (body == null) continue;
+        final owner = classes.where((c) => c.start < m.start).lastOrNull;
+        sets.putIfAbsent(
+          e.key,
+          () => <String, List<String>>{},
+        )['${owner?.group(1) ?? ''}.${m.group(1)!}'] = [
+          for (final item in _topLevel(body))
+            if (item.trim().isNotEmpty) item.trim(),
+        ];
+      }
+    }
+    for (final e in sources.entries) {
       for (final m in re.allMatches(stripComments(e.value))) {
         final value = m.group(2) ?? m.group(3)!;
         byFile
@@ -102,12 +124,47 @@ class ConstTable {
         global.putIfAbsent(m.group(1)!, () => <String>{}).add(value);
       }
     }
-    return ConstTable._(byFile, global, imports);
+    return ConstTable._(byFile, global, imports, sets);
   }
 
   final Map<String, Map<String, Set<String>>> _byFile;
   final Map<String, Set<String>> _global;
   final Map<String, Set<String>> _imports;
+  final Map<String, Map<String, List<String>>> _sets;
+
+  /// `...Sınıf.ad` yayılımı: [file]ın kendi ya da DOĞRUDAN içe aldığı
+  /// dosyalardaki `const Set<String> ad = {…}` kümesi; ögeleri dizge/sabit ya
+  /// da (iç içe) başka `...Sınıf.ad` yayılımı olabilir ve tanımlandığı dosyada
+  /// çözülür. Bulunamayan, sınıfsız ya da çözülemeyen her öge → null. Aynı
+  /// `Sınıf.ad` birden çok adaya (kendi + içe alınan dosyalar) çıkarsa hangisi
+  /// olduğu bilinemez → null (birini seçip yanlış yeşil vermez).
+  Set<String>? resolveSpread(String file, String expr, {int depth = 0}) {
+    if (depth > 8 || !RegExp(r'^\w+\.\w+$').hasMatch(expr)) return null;
+    final candidates = [
+      for (final f in {file, ...?_imports[file]})
+        if (_sets[f]?[expr] != null) f,
+    ];
+    if (candidates.length != 1) return null;
+    for (final f in candidates) {
+      final items = _sets[f]![expr]!;
+      final out = <String>{};
+      for (final item in items) {
+        final Set<String>? v;
+        if (item.startsWith('...')) {
+          v = resolveSpread(f, item.substring(3).trim(), depth: depth + 1);
+        } else if (RegExp(r'^\w+$').hasMatch(item) ||
+            RegExp(r'''^(?:'[^'$]*'|"[^"$]*")$''').hasMatch(item)) {
+          v = resolveKey(f, item, this, fileOnly: true);
+        } else {
+          v = null;
+        }
+        if (v == null) return null;
+        out.addAll(v);
+      }
+      return out;
+    }
+    return null;
+  }
 
   /// `package:lifeos/a/b.dart` → `lib/a/b.dart`; göreli yol çağıran dosyaya
   /// göre çözülür. Başka paket / `dart:` → null.
@@ -414,7 +471,9 @@ void _record(
   ConstTable consts,
 ) {
   for (final raw in keys) {
-    final resolved = resolveKey(file, raw, consts, fileOnly: true);
+    final resolved = raw.startsWith('...')
+        ? consts.resolveSpread(file, raw.substring(3).trim())
+        : resolveKey(file, raw, consts, fileOnly: true);
     if (resolved == null) {
       scan.unresolved.add('$file::$site [anahtar: $raw]');
     } else {
