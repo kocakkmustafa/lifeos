@@ -5,7 +5,6 @@ import 'package:lifeos/core/localization/locale_preferences.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
-
 import 'dart:async';
 
 import 'package:lifeos/core/services/auth_service.dart';
@@ -208,8 +207,9 @@ class _LifeOSAppState extends ConsumerState<LifeOSApp>
                 localizationsDelegates: AppLocalizations.localizationsDelegates,
                 supportedLocales: AppLocale.supported,
                 builder: (context, child) {
-                  Intl.defaultLocale = Localizations.localeOf(context)
-                      .toLanguageTag();
+                  Intl.defaultLocale = Localizations.localeOf(
+                    context,
+                  ).toLanguageTag();
                   return BootScreen(
                     child: AppLockGate(child: child ?? const SizedBox.shrink()),
                   );
