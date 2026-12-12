@@ -609,10 +609,11 @@ void main() {
       // yazım tam bir çerçeve ekler (yüzlerce bayt), yani bir fazla/eksik yazım
       // ±64 bayttan çok kaydırır. Zaman damgası uzunluğu için küçük pay bırakıldı.
       expect(filled['hive_encryption_migration.hive'], 25);
-      expect(filled['box_cipher_registry.hive'], 728);
+      // YENİ-10a: açılışta `user_profile` kutusu da deftere işlenir (+24 bayt).
+      expect(filled['box_cipher_registry.hive'], 752);
       expect(filled['app_meta.hive'], closeTo(2199, 64));
       expect(filled['app_health_logs.hive'], closeTo(5729, 64));
-      expect(all.length, 38);
+      expect(all.length, 39); // YENİ-10a: +boş `user_profile.hive`
     }, timeout: slow);
 
     test('(ii-d) kullanıcının KENDİ ayarı secure_settings\'te + hata sayacı '
@@ -675,7 +676,8 @@ void main() {
       );
       expect(
         refusalLogged.single,
-        containsAll(['secure_settings:user.persona', 'app_meta:userProfile']),
+        // YENİ-10a: profil açılışta şifreli `user_profile` kutusuna göçer.
+        containsAll(['secure_settings:user.persona', 'box:user_profile']),
       );
     }, timeout: slow);
   });

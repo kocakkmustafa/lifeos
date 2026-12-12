@@ -77,7 +77,8 @@ class HiveEncryptionService {
     }
     // iOS Simulator DEBUG only (LIFE-QA-08): unsigned sim builds have no
     // keychain-access-groups entitlement (-34018). Never device/release.
-    if (await iosSimulatorKeychainUnavailable(_secureStorage)) {
+    if (!disableDevFallbackForTesting &&
+        await iosSimulatorKeychainUnavailable(_secureStorage)) {
       return _cipher = HiveAesCipher(_deterministicDevKey());
     }
     // LIFE-142: dolu şifreli veri varken anahtar yoksa yeni anahtar üretilmez.
