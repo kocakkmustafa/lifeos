@@ -79,6 +79,17 @@ class GuestDataClaim {
   static bool _has(Box<dynamic> box, String scope) =>
       box.keys.any((k) => k.toString().startsWith('$scope::'));
 
+  static bool _pending(Box<dynamic> box, String scope) {
+    final prefix = '${ScopeService.guestScope}::';
+    return box.keys
+        .map((k) => k.toString())
+        .any(
+          (k) =>
+              k.startsWith(prefix) &&
+              !box.containsKey('$scope::${k.substring(prefix.length)}'),
+        );
+  }
+
   /// Birimi [scope] için sahiplenir. [scope] çağıran tarafından BİR KEZ
   /// yakalanmış olmalıdır (bekleme sırasında hesap değişse de hedef değişmez).
   static Future<void> claim({
@@ -116,7 +127,10 @@ class GuestDataClaim {
     for (final box in boxes) {
       await ScopeKeyMove.moveAllInto(box, scope: scope, fromScope: guest);
     }
-    if (boxes.any((b) => _has(b, guest))) return; // yarıda: sonra yeniden
+    // Hedefte karşılığı OLMAYAN misafir anahtarı kaldıysa taşıma yarıda:
+    // sonra yeniden. Karşılığı olan (hesap bu arada aynı anahtara kendi
+    // kaydını yazdı) misafirde kalır; ezilmez, silinmez, birimi bekletmez.
+    if (boxes.any((b) => _pending(b, scope))) return;
     await mark(true);
   }
 }
