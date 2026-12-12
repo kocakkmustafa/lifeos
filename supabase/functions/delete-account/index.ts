@@ -34,6 +34,10 @@
 //   satırı silindikten sonra audit için kalır; aynı JWT ile replay
 //   yapılabileceği anlamına gelmez.
 //
+// GÖVDE SINIRI + CORS (YENI-6): istek gövdesi 4 KiB'ı aşarsa 413 (handler.ts).
+// CORS yalnız DELETE_ACCOUNT_ALLOWED_ORIGINS listesindeki kökenlere açılır
+// (varsayılan: hiçbiri; yerel uygulama Origin göndermez).
+//
 // DEPLOY:
 //   supabase functions deploy delete-account
 //   (verify_jwt = true supabase/config.toml'dan gelir; bayrak elle verilmez.
@@ -45,83 +49,28 @@ import {
   deleteDataThenAuth,
   prepareOwnedDeletionIntent,
 } from "./deletion_contract.ts";
+import { createDeleteAccountHandler } from "./handler.ts";
 
-const corsHeaders = {
-  "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers":
-    "authorization, x-client-info, apikey, content-type",
-  "Access-Control-Allow-Methods": "POST, OPTIONS",
-};
+const allowedOrigins = (Deno.env.get("DELETE_ACCOUNT_ALLOWED_ORIGINS") ?? "")
+  .split(",").map((s) => s.trim()).filter((s) => s.length > 0);
 
-Deno.serve(async (req) => {
-  // CORS preflight
-  if (req.method === "OPTIONS") {
-    return new Response("ok", { headers: corsHeaders });
-  }
-
-  if (req.method !== "POST") {
-    return new Response(
-      JSON.stringify({ error: "Method not allowed" }),
-      {
-        status: 405,
-        headers: { ...corsHeaders, "Content-Type": "application/json" },
-      },
-    );
-  }
-
-  const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
-  const supabaseServiceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
-  const supabaseAnonKey = Deno.env.get("SUPABASE_ANON_KEY")!;
-
-  // 1. JWT doğrulama — anon client + caller'ın session token'ı
-  const authHeader = req.headers.get("Authorization");
-  if (!authHeader || !authHeader.startsWith("Bearer ")) {
-    return new Response(
-      JSON.stringify({ error: "Missing authorization header" }),
-      {
-        status: 401,
-        headers: { ...corsHeaders, "Content-Type": "application/json" },
-      },
-    );
-  }
-
-  const userClient = createClient(supabaseUrl, supabaseAnonKey, {
-    global: { headers: { Authorization: authHeader } },
-  });
-
-  const { data: { user }, error: userError } = await userClient.auth.getUser();
-  if (userError || !user) {
-    return new Response(
-      JSON.stringify({ error: "Invalid token", details: userError?.message }),
-      {
-        status: 401,
-        headers: { ...corsHeaders, "Content-Type": "application/json" },
-      },
-    );
-  }
-
-  const userId = user.id;
-
-  // 2. İdempotency key — opsiyonel, geriye uyumlu (üstteki not).
-  let idempotencyKey: string | null = null;
-  try {
-    const body = await req.json();
-    const raw = body?.idempotencyKey;
-    if (
-      typeof raw === "string" && raw.length >= 8 && raw.length <= 128
-    ) {
-      idempotencyKey = raw;
-    }
-  } catch {
-    // Body yok / JSON değil — eski istemci sürümü. idempotencyKey null
-    // kalır, akış aşağıda hiç dokunulmamış eski davranışa düşer.
-  }
-
-  // 3. Service role ile veri silme + auth silme
-  const adminClient = createClient(supabaseUrl, supabaseServiceKey);
-
-  if (idempotencyKey) {
-    const intent = await prepareOwnedDeletionIntent(
+Deno.serve(createDeleteAccountHandler({
+  allowedOrigins,
+  authenticate: async (authHeader) => {
+    const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
+    const supabaseAnonKey = Deno.env.get("SUPABASE_ANON_KEY")!;
+    // JWT doğrulama — anon client + caller'ın session token'ı
+    const userClient = createClient(supabaseUrl, supabaseAnonKey, {
+      global: { headers: { Authorization: authHeader } },
+    });
+    const { data: { user }, error: userError } = await userClient.auth
+      .getUser();
+    if (userError || !user) return { error: userError?.message ?? null };
+    return { userId: user.id };
+  },
+  prepareIntent: (userId, idempotencyKey) => {
+    const adminClient = admin();
+    return prepareOwnedDeletionIntent(
       userId,
       async () => {
         const { data, error } = await adminClient
@@ -138,106 +87,54 @@ Deno.serve(async (req) => {
         return { error };
       },
     );
-    if (intent.kind === "conflict") {
-      return new Response(
-        JSON.stringify({ error: "Deletion request conflict" }),
-        {
-          status: 409,
-          headers: { ...corsHeaders, "Content-Type": "application/json" },
-        },
-      );
-    }
-    if (intent.kind === "error") {
-      return new Response(
-        JSON.stringify({ error: "Failed to record deletion intent" }),
-        {
-          status: 500,
-          headers: { ...corsHeaders, "Content-Type": "application/json" },
-        },
-      );
-    }
-    // getUser above proved this account currently exists. Even an owned
-    // completed receipt cannot prove its CURRENT data/Auth are erased after
-    // a restore/backfill. Repeat idempotent cleanup before publishing success.
-  }
-
+  },
   // 3a. Veri tablolarını sil (CASCADE FK'lar varsa otomatik tetiklenir,
   // yine de explicit cleanup ekleyelim).
   // 3b. Stop before auth deletion when any existing table failed to clean.
   // Keeping the auth user preserves an authenticated retry path. Every
   // cleanup table is required by this source's migrations; no error is safe
   // to reinterpret as completed erasure.
-  const outcome = await deleteDataThenAuth(
-    cleanupSteps.map((step) => step.label),
-    async (label) => {
-      const step = cleanupSteps.find((candidate) => candidate.label === label)!;
-      const { error } = "nullify" in step
-        ? await adminClient.from(step.table).update({ consumed_by: null }).eq(
-          step.column,
-          userId,
-        )
-        : await adminClient.from(step.table).delete().eq(step.column, userId);
-      return { error };
-    },
-    () => adminClient.auth.admin.deleteUser(userId),
-  );
-  if (!outcome.completed) {
-    console.error(
-      `[delete-account] Incomplete deletion for ${userId}: ${outcome.stage}`,
-      outcome.stage === "data" ? outcome.failedTables : [],
-    );
-    return new Response(
-      JSON.stringify({ error: "Remote account deletion incomplete" }),
-      {
-        status: 500,
-        headers: { ...corsHeaders, "Content-Type": "application/json" },
+  deleteDataThenAuth: (userId) => {
+    const adminClient = admin();
+    return deleteDataThenAuth(
+      cleanupSteps.map((step) => step.label),
+      async (label) => {
+        const step = cleanupSteps.find((candidate) =>
+          candidate.label === label
+        )!;
+        const { error } = "nullify" in step
+          ? await adminClient.from(step.table).update({ consumed_by: null })
+            .eq(step.column, userId)
+          : await adminClient.from(step.table).delete().eq(
+            step.column,
+            userId,
+          );
+        return { error };
       },
+      () => adminClient.auth.admin.deleteUser(userId),
     );
-  }
-
-  // 4. İdempotency kaydını tamamlandı işaretle (varsa).
-  if (idempotencyKey) {
-    const { data: completed, error: receiptError } = await adminClient
+  },
+  // 4. İdempotency kaydını tamamlandı işaretle.
+  completeReceipt: async (idempotencyKey, userId, tablesProcessed) => {
+    const { data: completed, error: receiptError } = await admin()
       .from("account_deletion_receipts")
       .update({
         completed_at: new Date().toISOString(),
-        tables_processed: outcome.tablesProcessed,
+        tables_processed: tablesProcessed,
         warnings: [],
       })
       .eq("idempotency_key", idempotencyKey)
       .eq("user_id", userId)
       .select("idempotency_key")
       .maybeSingle();
-    if (receiptError || !completed) {
-      return new Response(
-        JSON.stringify({ error: "Deletion receipt unconfirmed" }),
-        {
-          status: 500,
-          headers: { ...corsHeaders, "Content-Type": "application/json" },
-        },
-      );
-    }
-  }
+    return !receiptError && !!completed;
+  },
+}));
 
-  // 5. Başarılı — audit log için console (Supabase logs).
-  // PII minimizasyonu (KVKK/GDPR): yalnız userId loglanır, e-posta ASLA.
-  console.log(
-    `[delete-account] User deleted: ${userId} — ` +
-      "0 table cleanup warnings",
+function admin() {
+  // Service role ile veri silme + auth silme
+  return createClient(
+    Deno.env.get("SUPABASE_URL")!,
+    Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,
   );
-
-  return new Response(
-    JSON.stringify({
-      success: true,
-      userId,
-      tablesProcessed: outcome.tablesProcessed,
-      warnings: [],
-      idempotencyKey,
-      replay: false,
-    }),
-    {
-      status: 200,
-      headers: { ...corsHeaders, "Content-Type": "application/json" },
-    },
-  );
-});
+}
