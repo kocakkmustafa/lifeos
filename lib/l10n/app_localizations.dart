@@ -13973,6 +13973,12 @@ abstract class AppLocalizations {
   /// **'We couldn\'t complete this request. Try again.'**
   String get authErrorUnavailable;
 
+  /// No description provided for @authErrorNotInThisVersion.
+  ///
+  /// In en, this message translates to:
+  /// **'Account sign-in isn\'t available in this version. Your data stays on this phone.'**
+  String get authErrorNotInThisVersion;
+
   /// No description provided for @onb2HeroTitle.
   ///
   /// In en, this message translates to:
@@ -19361,6 +19367,24 @@ abstract class AppLocalizations {
   /// **'The app cannot access the security key for your data right now. Retry when secure storage is available, or contact support. Resetting local data will not restore key access.'**
   String get sysRecoveryKeyAccessUnavailable;
 
+  /// No description provided for @sysRecoveryKeyMissingBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Your data is still on this phone, but its security key did not come over with it when the phone was backed up or switched.\n\nOn your old phone, update the app and create a transfer file with “{feature}” in Settings. Or set this phone up again from an encrypted computer backup.\n\nIf you no longer have the old phone, this data cannot be opened. You can reset and start fresh.'**
+  String sysRecoveryKeyMissingBody(String feature);
+
+  /// No description provided for @sysRecoveryKeyMissingBodyAndroid.
+  ///
+  /// In en, this message translates to:
+  /// **'Your data is still on this phone, but its security key did not come over with it when the phone was backed up or switched.\n\nOn your old phone, update the app and create a transfer file with “{feature}” in Settings.\n\nIf you no longer have the old phone, this data cannot be opened. You can reset and start fresh.'**
+  String sysRecoveryKeyMissingBodyAndroid(String feature);
+
+  /// No description provided for @sysRecoveryKeyMissingResetNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Resetting permanently deletes the data stored on this phone. It cannot be undone.'**
+  String get sysRecoveryKeyMissingResetNote;
+
   /// No description provided for @sysRecoveryRetry.
   ///
   /// In en, this message translates to:
@@ -23365,6 +23389,246 @@ abstract class AppLocalizations {
   /// **'This chat stays only in this device\'s memory. It is not saved or synced.'**
   String get brainChatDeviceOnly;
 
+  /// No description provided for @xferFeatureName.
+  ///
+  /// In en, this message translates to:
+  /// **'I\'m changing phones'**
+  String get xferFeatureName;
+
+  /// No description provided for @xferNewPhoneEntry.
+  ///
+  /// In en, this message translates to:
+  /// **'I have a backup from my old phone'**
+  String get xferNewPhoneEntry;
+
+  /// No description provided for @xferSettingsSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Move your data to a new phone with an encrypted file'**
+  String get xferSettingsSub;
+
+  /// No description provided for @xferExportIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'This creates an encrypted file with your data and a code. Put the file on your new phone and enter the code there. Nothing leaves this phone unless you share the file.'**
+  String get xferExportIntro;
+
+  /// No description provided for @xferExportCreate.
+  ///
+  /// In en, this message translates to:
+  /// **'Create transfer file'**
+  String get xferExportCreate;
+
+  /// No description provided for @xferExportWorking.
+  ///
+  /// In en, this message translates to:
+  /// **'Preparing your file…'**
+  String get xferExportWorking;
+
+  /// No description provided for @xferExportCodeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your transfer code'**
+  String get xferExportCodeTitle;
+
+  /// No description provided for @xferExportCodeNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Write this code down or keep it somewhere safe. The file cannot be opened without it, and the app does not keep it. Do not send the code together with the file.'**
+  String get xferExportCodeNote;
+
+  /// No description provided for @xferExportShare.
+  ///
+  /// In en, this message translates to:
+  /// **'Share the file'**
+  String get xferExportShare;
+
+  /// No description provided for @xferExportErrKeys.
+  ///
+  /// In en, this message translates to:
+  /// **'The security key on this phone could not be read, so nothing was packed. Nothing was changed. Try again; if it keeps happening, contact {contact}.'**
+  String xferExportErrKeys(String contact);
+
+  /// No description provided for @xferExportErrDatabase.
+  ///
+  /// In en, this message translates to:
+  /// **'Your data could not be opened for packing. Nothing was changed. Try again; if it keeps happening, contact {contact}.'**
+  String xferExportErrDatabase(String contact);
+
+  /// No description provided for @xferExportErrConsistency.
+  ///
+  /// In en, this message translates to:
+  /// **'A consistent copy of your data could not be made right now. Nothing was changed. Close other apps and try again.'**
+  String get xferExportErrConsistency;
+
+  /// No description provided for @xferExportErrVerify.
+  ///
+  /// In en, this message translates to:
+  /// **'The copy could not be verified, so no file was made. Nothing was changed. Try again.'**
+  String get xferExportErrVerify;
+
+  /// No description provided for @xferExportErrUnsupported.
+  ///
+  /// In en, this message translates to:
+  /// **'This phone holds a data file that this version cannot pack safely, so the transfer file was not created: a file with missing data would be worse than none. Your data on this phone is untouched. Please contact {contact} and we will help you move it.'**
+  String xferExportErrUnsupported(String contact);
+
+  /// No description provided for @xferExportErrOther.
+  ///
+  /// In en, this message translates to:
+  /// **'The transfer file could not be created. Nothing was changed. Try again; if it keeps happening, contact {contact}.'**
+  String xferExportErrOther(String contact);
+
+  /// No description provided for @xferContactSupport.
+  ///
+  /// In en, this message translates to:
+  /// **'Contact support'**
+  String get xferContactSupport;
+
+  /// No description provided for @xferRestoreIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose the transfer file you made on your old phone and enter its code. This only works on a phone that has no LifeOS data yet.'**
+  String get xferRestoreIntro;
+
+  /// No description provided for @xferRestorePickFile.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose transfer file'**
+  String get xferRestorePickFile;
+
+  /// No description provided for @xferRestoreFileChosen.
+  ///
+  /// In en, this message translates to:
+  /// **'File: {name}'**
+  String xferRestoreFileChosen(String name);
+
+  /// No description provided for @xferRestoreCodeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Transfer code'**
+  String get xferRestoreCodeLabel;
+
+  /// No description provided for @xferRestoreStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Move my data to this phone'**
+  String get xferRestoreStart;
+
+  /// No description provided for @xferRestoreWorking.
+  ///
+  /// In en, this message translates to:
+  /// **'Checking the file and moving your data…'**
+  String get xferRestoreWorking;
+
+  /// No description provided for @xferRestoreErrCodeFormat.
+  ///
+  /// In en, this message translates to:
+  /// **'That does not look like a transfer code. Check it and try again.'**
+  String get xferRestoreErrCodeFormat;
+
+  /// No description provided for @xferRestoreErrWrong.
+  ///
+  /// In en, this message translates to:
+  /// **'The code is wrong or the file is damaged. Nothing was changed on this phone. Check the code and the file.'**
+  String get xferRestoreErrWrong;
+
+  /// No description provided for @xferRestoreErrNotPackage.
+  ///
+  /// In en, this message translates to:
+  /// **'This is not a LifeOS transfer file. Nothing was changed.'**
+  String get xferRestoreErrNotPackage;
+
+  /// No description provided for @xferRestoreErrNewer.
+  ///
+  /// In en, this message translates to:
+  /// **'This file was made by a newer version of LifeOS. Update the app on this phone and try again. Nothing was changed.'**
+  String get xferRestoreErrNewer;
+
+  /// No description provided for @xferRestoreErrDamaged.
+  ///
+  /// In en, this message translates to:
+  /// **'The file is incomplete or damaged. Copy it again from the old phone. Nothing was changed.'**
+  String get xferRestoreErrDamaged;
+
+  /// No description provided for @xferRestoreErrHasData.
+  ///
+  /// In en, this message translates to:
+  /// **'This phone already holds LifeOS data, so nothing was replaced. Moving data only works onto a phone without data.'**
+  String get xferRestoreErrHasData;
+
+  /// No description provided for @xferRestoreErrStorage.
+  ///
+  /// In en, this message translates to:
+  /// **'The phone\'s secure storage could not be read just now. Nothing was changed. Try again in a moment.'**
+  String get xferRestoreErrStorage;
+
+  /// No description provided for @xferRestoreErrPlacement.
+  ///
+  /// In en, this message translates to:
+  /// **'Moving your data was interrupted. Your files are kept safe. Close LifeOS completely and open it again; it will continue.'**
+  String get xferRestoreErrPlacement;
+
+  /// No description provided for @xferRestoreErrPending.
+  ///
+  /// In en, this message translates to:
+  /// **'A move is already in progress. Close LifeOS completely and open it again to continue it.'**
+  String get xferRestoreErrPending;
+
+  /// No description provided for @xferRestoreErrOther.
+  ///
+  /// In en, this message translates to:
+  /// **'Your data could not be moved. Nothing was deleted. Try again; if it keeps happening, contact {contact}.'**
+  String xferRestoreErrOther(String contact);
+
+  /// No description provided for @xferRestoreDoneTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your data is on this phone'**
+  String get xferRestoreDoneTitle;
+
+  /// No description provided for @xferRestoreDoneBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Close LifeOS completely and open it again to continue.'**
+  String get xferRestoreDoneBody;
+
+  /// No description provided for @xferRestoreAsideNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Files on this phone that could not be read were kept aside, not deleted.'**
+  String get xferRestoreAsideNote;
+
+  /// No description provided for @xferResumeFailedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'The move was interrupted'**
+  String get xferResumeFailedTitle;
+
+  /// No description provided for @xferResumeFailedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'LifeOS could not finish moving your data. Nothing was deleted. You can try again, or give up this move and open the app normally.'**
+  String get xferResumeFailedBody;
+
+  /// No description provided for @xferResumeAbandon.
+  ///
+  /// In en, this message translates to:
+  /// **'Give up this move'**
+  String get xferResumeAbandon;
+
+  /// No description provided for @xferLegacyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Old unencrypted backups'**
+  String get xferLegacyTitle;
+
+  /// No description provided for @xferLegacyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Old backup files from earlier versions: {count}. They are stored on this phone without encryption and hold your entries as plain text.'**
+  String xferLegacyBody(int count);
+
   /// No description provided for @todayPriorityTitle.
   ///
   /// In en, this message translates to:
@@ -23484,6 +23748,48 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Read from your text'**
   String get todayPrioritySourceParsedAi;
+
+  /// No description provided for @xferLegacyHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Want to keep a copy? First create an encrypted file with “{feature}”.'**
+  String xferLegacyHint(String feature);
+
+  /// No description provided for @xferLegacyDelete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete them'**
+  String get xferLegacyDelete;
+
+  /// No description provided for @xferLegacyKeep.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep for now'**
+  String get xferLegacyKeep;
+
+  /// No description provided for @xferLegacyConfirmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete the old backup files?'**
+  String get xferLegacyConfirmTitle;
+
+  /// No description provided for @xferLegacyConfirmBody.
+  ///
+  /// In en, this message translates to:
+  /// **'They will be deleted from this phone and cannot be brought back.'**
+  String get xferLegacyConfirmBody;
+
+  /// No description provided for @xferLegacyDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Old backup files deleted.'**
+  String get xferLegacyDeleted;
+
+  /// No description provided for @xferBackupNotice.
+  ///
+  /// In en, this message translates to:
+  /// **'New plain-text backups are no longer created. To back up or move your data, use “{feature}” in Settings.'**
+  String xferBackupNotice(String feature);
 
   /// No description provided for @memoryAskEntry.
   ///
@@ -25189,6 +25495,330 @@ abstract class AppLocalizations {
   /// **'I can\'t edit a lifestyle entry from chat. Delete it and add it again with the right details. I changed nothing.'**
   String get chatEditFixLifestyleUnsupported;
 
+  /// No description provided for @backupFileUnusable.
+  ///
+  /// In en, this message translates to:
+  /// **'This backup file could not be used. Check the file and try again.'**
+  String get backupFileUnusable;
+
+  /// No description provided for @fullExportRowTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Download all my data (readable)'**
+  String get fullExportRowTitle;
+
+  /// No description provided for @fullExportIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Get one ZIP file with all your data in plain, readable files. It is for reading your data and taking it elsewhere; it cannot be restored into the app.'**
+  String get fullExportIntro;
+
+  /// No description provided for @fullExportWarning.
+  ///
+  /// In en, this message translates to:
+  /// **'This file is not encrypted. It contains your health and finance data. Be careful where you save it and who you send it to.'**
+  String get fullExportWarning;
+
+  /// No description provided for @fullExportButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Create and share file'**
+  String get fullExportButton;
+
+  /// No description provided for @fullExportWorking.
+  ///
+  /// In en, this message translates to:
+  /// **'Preparing your file…'**
+  String get fullExportWorking;
+
+  /// No description provided for @fullExportError.
+  ///
+  /// In en, this message translates to:
+  /// **'The file could not be created. Nothing was changed. Try again.'**
+  String get fullExportError;
+
+  /// No description provided for @fullExportReadme.
+  ///
+  /// In en, this message translates to:
+  /// **'LifeOS - readable export of all your data\n=========================================\nThis ZIP is a plain, UNENCRYPTED copy of your data, made so you can read it and take it elsewhere. It contains health and finance information: store it carefully.\n- manifest.json lists every file, its row count and what was left out and why.\n- db/<table>.json: one JSON array per database table.\n- boxes/<box>.json: one JSON array of key and value pairs per app storage box.\n- Secrets, keys, caches and system records are NOT included (see manifest).\n- This file cannot be restored into the app. Use the encrypted transfer file for that.\n'**
+  String get fullExportReadme;
+
+  /// No description provided for @consentTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Permissions'**
+  String get consentTitle;
+
+  /// No description provided for @consentRequiredBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'Needed for this request'**
+  String get consentRequiredBadge;
+
+  /// No description provided for @consentAiTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sending to AI'**
+  String get consentAiTitle;
+
+  /// No description provided for @consentAiBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Text you write is sent through the LifeOS server to the AI provider to answer you or turn it into entries. It may include health or other sensitive details you wrote, and it is processed in the United States. Once sent, it cannot be recalled.'**
+  String get consentAiBody;
+
+  /// No description provided for @consentAiGrant.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow sending to AI'**
+  String get consentAiGrant;
+
+  /// No description provided for @consentAiWithdraw.
+  ///
+  /// In en, this message translates to:
+  /// **'Withdraw AI permission'**
+  String get consentAiWithdraw;
+
+  /// No description provided for @consentAiReconsent.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm AI permission again'**
+  String get consentAiReconsent;
+
+  /// No description provided for @consentHealthTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Health data'**
+  String get consentHealthTitle;
+
+  /// No description provided for @consentHealthBody.
+  ///
+  /// In en, this message translates to:
+  /// **'You allow the data in your health platform to be processed in the app.'**
+  String get consentHealthBody;
+
+  /// No description provided for @consentHealthGrant.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow health data'**
+  String get consentHealthGrant;
+
+  /// No description provided for @consentHealthWithdraw.
+  ///
+  /// In en, this message translates to:
+  /// **'Withdraw health permission'**
+  String get consentHealthWithdraw;
+
+  /// No description provided for @consentHealthReconsent.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm health permission again'**
+  String get consentHealthReconsent;
+
+  /// No description provided for @consentCrashTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Crash reports'**
+  String get consentCrashTitle;
+
+  /// No description provided for @consentCrashBody.
+  ///
+  /// In en, this message translates to:
+  /// **'When the app crashes, a technical report with no personal content is sent.'**
+  String get consentCrashBody;
+
+  /// No description provided for @consentCrashGrant.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow crash reports'**
+  String get consentCrashGrant;
+
+  /// No description provided for @consentCrashWithdraw.
+  ///
+  /// In en, this message translates to:
+  /// **'Withdraw crash report permission'**
+  String get consentCrashWithdraw;
+
+  /// No description provided for @consentCrashReconsent.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm crash report permission again'**
+  String get consentCrashReconsent;
+
+  /// No description provided for @consentExternalTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'External AI access'**
+  String get consentExternalTitle;
+
+  /// No description provided for @consentExternalBody.
+  ///
+  /// In en, this message translates to:
+  /// **'You allow an external AI tool to access the summaries you choose.'**
+  String get consentExternalBody;
+
+  /// No description provided for @consentExternalGrant.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow external access'**
+  String get consentExternalGrant;
+
+  /// No description provided for @consentExternalWithdraw.
+  ///
+  /// In en, this message translates to:
+  /// **'Withdraw external access permission'**
+  String get consentExternalWithdraw;
+
+  /// No description provided for @consentExternalReconsent.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm external access permission again'**
+  String get consentExternalReconsent;
+
+  /// No description provided for @consentNotNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Not now'**
+  String get consentNotNow;
+
+  /// No description provided for @consentStatusNotAsked.
+  ///
+  /// In en, this message translates to:
+  /// **'Off'**
+  String get consentStatusNotAsked;
+
+  /// No description provided for @consentStatusGranted.
+  ///
+  /// In en, this message translates to:
+  /// **'On'**
+  String get consentStatusGranted;
+
+  /// No description provided for @consentStatusWithdrawn.
+  ///
+  /// In en, this message translates to:
+  /// **'Withdrawn'**
+  String get consentStatusWithdrawn;
+
+  /// No description provided for @consentStatusNeedsReconsent.
+  ///
+  /// In en, this message translates to:
+  /// **'The text changed, please confirm again'**
+  String get consentStatusNeedsReconsent;
+
+  /// No description provided for @consentStatusOtherAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Off for this account'**
+  String get consentStatusOtherAccount;
+
+  /// No description provided for @consentScopeFinance.
+  ///
+  /// In en, this message translates to:
+  /// **'Finance text'**
+  String get consentScopeFinance;
+
+  /// No description provided for @consentScopeRelationships.
+  ///
+  /// In en, this message translates to:
+  /// **'Relationship notes'**
+  String get consentScopeRelationships;
+
+  /// No description provided for @consentAiTasksTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'AI features'**
+  String get consentAiTasksTitle;
+
+  /// No description provided for @consentTaskAsk.
+  ///
+  /// In en, this message translates to:
+  /// **'Chat'**
+  String get consentTaskAsk;
+
+  /// No description provided for @consentTaskJournalExtract.
+  ///
+  /// In en, this message translates to:
+  /// **'Entries from journal'**
+  String get consentTaskJournalExtract;
+
+  /// No description provided for @consentTaskMetricsExtract.
+  ///
+  /// In en, this message translates to:
+  /// **'Entries from measurements'**
+  String get consentTaskMetricsExtract;
+
+  /// No description provided for @consentTaskOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'On'**
+  String get consentTaskOpen;
+
+  /// No description provided for @consentTaskClosed.
+  ///
+  /// In en, this message translates to:
+  /// **'Off'**
+  String get consentTaskClosed;
+
+  /// No description provided for @consentExtractionNeedsBoth.
+  ///
+  /// In en, this message translates to:
+  /// **'This feature needs both health and finance permissions; if either is missing it stays off.'**
+  String get consentExtractionNeedsBoth;
+
+  /// No description provided for @consentGrantFinance.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow finance text'**
+  String get consentGrantFinance;
+
+  /// No description provided for @consentGrantRelationships.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow relationship notes'**
+  String get consentGrantRelationships;
+
+  /// No description provided for @consentOutcomeSignedOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in first to use this permission.'**
+  String get consentOutcomeSignedOut;
+
+  /// No description provided for @consentOutcomeStorageFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The choice could not be saved; the permission was not turned on.'**
+  String get consentOutcomeStorageFailed;
+
+  /// No description provided for @consentOutcomeServerPending.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved, but it could not reach the server; it will be retried when the app reopens, when you sign in again or when this screen opens.'**
+  String get consentOutcomeServerPending;
+
+  /// No description provided for @consentOutcomeWithdrawnUnsaved.
+  ///
+  /// In en, this message translates to:
+  /// **'The permission was turned off but the record could not be stored; check again when the app reopens.'**
+  String get consentOutcomeWithdrawnUnsaved;
+
+  /// No description provided for @privacyConsentCardTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Permissions'**
+  String get privacyConsentCardTitle;
+
+  /// No description provided for @privacyConsentCardBody.
+  ///
+  /// In en, this message translates to:
+  /// **'See and change what LifeOS may do with AI, health data, crash reports and external access. Each permission is separate and stays off until you turn it on.'**
+  String get privacyConsentCardBody;
+
+  /// No description provided for @privacyConsentCardButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Manage permissions'**
+  String get privacyConsentCardButton;
+
   /// No description provided for @appFailureNetworkWhat.
   ///
   /// In en, this message translates to:
@@ -25332,6 +25962,48 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Restart the app. If it keeps happening, contact support.'**
   String get appFailureUnknownAction;
+
+  /// No description provided for @consentCardTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Permission needed'**
+  String get consentCardTitle;
+
+  /// No description provided for @consentCardBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This request includes {classes} data. You need to allow it before it can be sent.'**
+  String consentCardBody(String classes);
+
+  /// No description provided for @consentCardOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Open permissions'**
+  String get consentCardOpen;
+
+  /// No description provided for @consentCardClassNormal.
+  ///
+  /// In en, this message translates to:
+  /// **'everyday'**
+  String get consentCardClassNormal;
+
+  /// No description provided for @consentCardClassHealth.
+  ///
+  /// In en, this message translates to:
+  /// **'health'**
+  String get consentCardClassHealth;
+
+  /// No description provided for @consentCardClassFinance.
+  ///
+  /// In en, this message translates to:
+  /// **'finance'**
+  String get consentCardClassFinance;
+
+  /// No description provided for @consentCardClassRelationships.
+  ///
+  /// In en, this message translates to:
+  /// **'relationship'**
+  String get consentCardClassRelationships;
 }
 
 class _AppLocalizationsDelegate

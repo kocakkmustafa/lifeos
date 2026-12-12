@@ -88,6 +88,7 @@ import 'package:lifeos/shared/design/life_kit.dart';
 import 'package:lifeos/shared/design/motion.dart';
 import 'package:lifeos/shared/design/tokens.dart';
 import 'package:lifeos/shared/widgets/ai_text_sharing.dart';
+import 'package:lifeos/shared/widgets/consent_required_card.dart';
 
 enum _Who { user, assistant }
 
@@ -495,7 +496,8 @@ class _ChatPageState extends ConsumerState<ChatPage> {
       if (!mounted) return;
       if (e.code == 'entitlement_required') {
         await showPaywall(context, contextLabel: l10n.paywallLabelAiJournal);
-      } else {
+      } else if (!await showConsentCardIfNeeded(context, e)) {
+        if (!mounted) return;
         _add(_Msg.text(_Who.assistant, aiGatewayFailureText(l10n, e)));
       }
     } on AiParseException catch (e) {

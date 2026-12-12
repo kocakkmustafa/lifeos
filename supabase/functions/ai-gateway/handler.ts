@@ -1,5 +1,7 @@
 // No provider SDK, prompt logging, retry, tool execution or background work.
 // Production and synthetic HTTP tests share this exact request boundary.
+import { readLimitedText } from "../_shared/body_limit.ts";
+
 export type Task =
   | "journal_extract"
   | "metrics_extract"
@@ -233,30 +235,10 @@ export function usageCost(p: Policy, inputs: number, outputs: number): number {
     outputs *
       (long ? p.long_output_nano_usd_per_token! : p.output_nano_usd_per_token!);
 }
-async function limitedBody(req: Request): Promise<string> {
-  // Stream cap also covers chunked requests and a dishonest Content-Length.
-  const reader = req.body?.getReader();
-  if (!reader) throw new Error("body");
-  const chunks: Uint8Array[] = [];
-  let bytes = 0;
-  try {
-    while (true) {
-      const part = await reader.read();
-      if (part.done) break;
-      bytes += part.value.byteLength;
-      if (bytes > 24576) throw new Error("body");
-      chunks.push(part.value);
-    }
-  } finally {
-    await reader.cancel();
-  }
-  const all = new Uint8Array(bytes);
-  let at = 0;
-  for (const c of chunks) {
-    all.set(c, at);
-    at += c.length;
-  }
-  return new TextDecoder("utf-8", { fatal: true }).decode(all);
+function limitedBody(req: Request): Promise<string> {
+  // Stream cap also covers chunked requests and a dishonest Content-Length
+  // (shared helper, YENI-6). Callers treat any throw as an invalid request.
+  return readLimitedText(req, 24576);
 }
 
 function validResult(task: Task, value: unknown): boolean {

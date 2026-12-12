@@ -7722,6 +7722,10 @@ class AppLocalizationsHi extends AppLocalizations {
       'यह अनुरोध पूरा नहीं हो सका। फिर कोशिश करें।';
 
   @override
+  String get authErrorNotInThisVersion =>
+      'इस संस्करण में खाते से साइन इन करना उपलब्ध नहीं है। आपका डेटा इसी फ़ोन में रहता है।';
+
+  @override
   String get onb2HeroTitle => 'ऐसा AI जो आपका पूरा जीवन देखता है।';
 
   @override
@@ -10758,6 +10762,20 @@ class AppLocalizationsHi extends AppLocalizations {
       'ऐप अभी आपके डेटा की सुरक्षा कुंजी तक नहीं पहुँच पा रहा है। सुरक्षित स्टोरेज उपलब्ध होने पर फिर कोशिश करें या सहायता से संपर्क करें। स्थानीय डेटा रीसेट करने से कुंजी का एक्सेस वापस नहीं आएगा।';
 
   @override
+  String sysRecoveryKeyMissingBody(String feature) {
+    return 'आपका डेटा अब भी इस फ़ोन पर है, लेकिन फ़ोन का बैकअप लेते या उसे बदलते समय उसकी सुरक्षा कुंजी उसके साथ नहीं आई।\n\nअपने पुराने फ़ोन पर ऐप अपडेट करें और सेटिंग्स में “$feature” से एक ट्रांसफ़र फ़ाइल बनाएँ। या इस फ़ोन को किसी एन्क्रिप्टेड कंप्यूटर बैकअप से फिर से सेट करें।\n\nअगर आपके पास पुराना फ़ोन अब नहीं है, तो यह डेटा खोला नहीं जा सकता। आप रीसेट करके नए सिरे से शुरू कर सकते हैं।';
+  }
+
+  @override
+  String sysRecoveryKeyMissingBodyAndroid(String feature) {
+    return 'आपका डेटा अब भी इस फ़ोन पर है, लेकिन फ़ोन का बैकअप लेते या उसे बदलते समय उसकी सुरक्षा कुंजी उसके साथ नहीं आई।\n\nअपने पुराने फ़ोन पर ऐप अपडेट करें और सेटिंग्स में “$feature” से एक ट्रांसफ़र फ़ाइल बनाएँ।\n\nअगर आपके पास पुराना फ़ोन अब नहीं है, तो यह डेटा खोला नहीं जा सकता। आप रीसेट करके नए सिरे से शुरू कर सकते हैं।';
+  }
+
+  @override
+  String get sysRecoveryKeyMissingResetNote =>
+      'रीसेट करने से इस फ़ोन का डेटा हमेशा के लिए मिट जाता है। इसे वापस नहीं किया जा सकता।';
+
+  @override
   String get sysRecoveryRetry => 'फिर कोशिश करें';
 
   @override
@@ -13144,6 +13162,159 @@ class AppLocalizationsHi extends AppLocalizations {
       'यह चैट केवल इस डिवाइस की मेमोरी में रहती है। इसे न सहेजा जाता है, न सिंक किया जाता है।';
 
   @override
+  String get xferFeatureName => 'फ़ोन बदलना';
+
+  @override
+  String get xferNewPhoneEntry => 'मेरे पास पुराने फ़ोन का बैकअप है';
+
+  @override
+  String get xferSettingsSub =>
+      'एन्क्रिप्टेड फ़ाइल से अपना डेटा नए फ़ोन में ले जाएँ';
+
+  @override
+  String get xferExportIntro =>
+      'इससे आपके डेटा और एक कोड के साथ एक एन्क्रिप्टेड फ़ाइल बनती है। फ़ाइल को अपने नए फ़ोन में रखें और वहाँ कोड दर्ज करें। जब तक आप फ़ाइल साझा नहीं करते, इस फ़ोन से कुछ भी बाहर नहीं जाता।';
+
+  @override
+  String get xferExportCreate => 'ट्रांसफ़र फ़ाइल बनाएँ';
+
+  @override
+  String get xferExportWorking => 'आपकी फ़ाइल तैयार हो रही है…';
+
+  @override
+  String get xferExportCodeTitle => 'आपका ट्रांसफ़र कोड';
+
+  @override
+  String get xferExportCodeNote =>
+      'इस कोड को लिख लें या किसी सुरक्षित जगह पर रखें। इसके बिना फ़ाइल खोली नहीं जा सकती, और ऐप इसे सहेजकर नहीं रखता। कोड को फ़ाइल के साथ न भेजें।';
+
+  @override
+  String get xferExportShare => 'फ़ाइल साझा करें';
+
+  @override
+  String xferExportErrKeys(String contact) {
+    return 'इस फ़ोन की सुरक्षा कुंजी पढ़ी नहीं जा सकी, इसलिए कुछ भी पैक नहीं किया गया। कुछ भी नहीं बदला गया। फिर से कोशिश करें; अगर बार-बार हो, तो $contact से संपर्क करें।';
+  }
+
+  @override
+  String xferExportErrDatabase(String contact) {
+    return 'आपका डेटा पैक करने के लिए खोला नहीं जा सका। कुछ भी नहीं बदला गया। फिर से कोशिश करें; अगर बार-बार हो, तो $contact से संपर्क करें।';
+  }
+
+  @override
+  String get xferExportErrConsistency =>
+      'आपके डेटा की एक सुसंगत कॉपी अभी नहीं बन सकी। कुछ भी नहीं बदला गया। दूसरे ऐप बंद करके फिर से कोशिश करें।';
+
+  @override
+  String get xferExportErrVerify =>
+      'कॉपी की पुष्टि नहीं हो सकी, इसलिए कोई फ़ाइल नहीं बनाई गई। कुछ भी नहीं बदला गया। फिर से कोशिश करें।';
+
+  @override
+  String xferExportErrUnsupported(String contact) {
+    return 'इस फ़ोन में एक डेटा फ़ाइल है जिसे यह संस्करण सुरक्षित रूप से पैक नहीं कर सकता, इसलिए ट्रांसफ़र फ़ाइल नहीं बनाई गई: अधूरे डेटा वाली फ़ाइल, फ़ाइल न होने से भी बुरी है। इस फ़ोन पर आपका डेटा जैसा था वैसा ही है। कृपया $contact से संपर्क करें, हम उसे ले जाने में आपकी मदद करेंगे।';
+  }
+
+  @override
+  String xferExportErrOther(String contact) {
+    return 'ट्रांसफ़र फ़ाइल नहीं बनाई जा सकी। कुछ भी नहीं बदला गया। फिर से कोशिश करें; अगर बार-बार हो, तो $contact से संपर्क करें।';
+  }
+
+  @override
+  String get xferContactSupport => 'सहायता से संपर्क करें';
+
+  @override
+  String get xferRestoreIntro =>
+      'अपने पुराने फ़ोन पर बनाई गई ट्रांसफ़र फ़ाइल चुनें और उसका कोड दर्ज करें। यह केवल ऐसे फ़ोन पर काम करता है जिसमें अभी तक LifeOS का कोई डेटा नहीं है।';
+
+  @override
+  String get xferRestorePickFile => 'ट्रांसफ़र फ़ाइल चुनें';
+
+  @override
+  String xferRestoreFileChosen(String name) {
+    return 'फ़ाइल: $name';
+  }
+
+  @override
+  String get xferRestoreCodeLabel => 'ट्रांसफ़र कोड';
+
+  @override
+  String get xferRestoreStart => 'मेरा डेटा इस फ़ोन में ले जाएँ';
+
+  @override
+  String get xferRestoreWorking =>
+      'फ़ाइल जाँची जा रही है और आपका डेटा ले जाया जा रहा है…';
+
+  @override
+  String get xferRestoreErrCodeFormat =>
+      'यह ट्रांसफ़र कोड जैसा नहीं लगता। इसे जाँचें और फिर से कोशिश करें।';
+
+  @override
+  String get xferRestoreErrWrong =>
+      'कोड गलत है या फ़ाइल खराब है। इस फ़ोन पर कुछ भी नहीं बदला गया। कोड और फ़ाइल जाँचें।';
+
+  @override
+  String get xferRestoreErrNotPackage =>
+      'यह LifeOS की ट्रांसफ़र फ़ाइल नहीं है। कुछ भी नहीं बदला गया।';
+
+  @override
+  String get xferRestoreErrNewer =>
+      'यह फ़ाइल LifeOS के नए संस्करण से बनाई गई थी। इस फ़ोन पर ऐप अपडेट करें और फिर से कोशिश करें। कुछ भी नहीं बदला गया।';
+
+  @override
+  String get xferRestoreErrDamaged =>
+      'फ़ाइल अधूरी या खराब है। इसे पुराने फ़ोन से दोबारा कॉपी करें। कुछ भी नहीं बदला गया।';
+
+  @override
+  String get xferRestoreErrHasData =>
+      'इस फ़ोन में पहले से LifeOS का डेटा है, इसलिए कुछ भी बदला नहीं गया। डेटा केवल बिना डेटा वाले फ़ोन में ही ले जाया जा सकता है।';
+
+  @override
+  String get xferRestoreErrStorage =>
+      'फ़ोन का सुरक्षित स्टोरेज अभी पढ़ा नहीं जा सका। कुछ भी नहीं बदला गया। थोड़ी देर बाद फिर से कोशिश करें।';
+
+  @override
+  String get xferRestoreErrPlacement =>
+      'आपके डेटा का ले जाया जाना बीच में रुक गया। आपकी फ़ाइलें सुरक्षित रखी गई हैं। LifeOS को पूरी तरह बंद करके फिर से खोलें; यह जारी रहेगा।';
+
+  @override
+  String get xferRestoreErrPending =>
+      'एक ट्रांसफ़र पहले से जारी है। उसे जारी रखने के लिए LifeOS को पूरी तरह बंद करके फिर से खोलें।';
+
+  @override
+  String xferRestoreErrOther(String contact) {
+    return 'आपका डेटा ले जाया नहीं जा सका। कुछ भी नहीं मिटाया गया। फिर से कोशिश करें; अगर बार-बार हो, तो $contact से संपर्क करें।';
+  }
+
+  @override
+  String get xferRestoreDoneTitle => 'आपका डेटा इस फ़ोन पर है';
+
+  @override
+  String get xferRestoreDoneBody =>
+      'जारी रखने के लिए LifeOS को पूरी तरह बंद करके फिर से खोलें।';
+
+  @override
+  String get xferRestoreAsideNote =>
+      'इस फ़ोन की जो फ़ाइलें पढ़ी नहीं जा सकीं, उन्हें अलग रखा गया है, मिटाया नहीं गया।';
+
+  @override
+  String get xferResumeFailedTitle => 'ट्रांसफ़र बीच में रुक गया';
+
+  @override
+  String get xferResumeFailedBody =>
+      'LifeOS आपका डेटा ले जाना पूरा नहीं कर सका। कुछ भी नहीं मिटाया गया। आप फिर से कोशिश कर सकते हैं, या इस ट्रांसफ़र को छोड़कर ऐप को सामान्य रूप से खोल सकते हैं।';
+
+  @override
+  String get xferResumeAbandon => 'इस ट्रांसफ़र को छोड़ें';
+
+  @override
+  String get xferLegacyTitle => 'पुराने बिना एन्क्रिप्शन वाले बैकअप';
+
+  @override
+  String xferLegacyBody(int count) {
+    return 'पिछले संस्करणों की पुरानी बैकअप फ़ाइलें: $count। ये इस फ़ोन पर बिना एन्क्रिप्शन के रखी हैं और इनमें आपकी प्रविष्टियाँ सादे टेक्स्ट के रूप में हैं।';
+  }
+
+  @override
   String get todayPriorityTitle => 'पहले इन पर ध्यान दें';
 
   @override
@@ -13230,6 +13401,32 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get todayPrioritySourceParsedAi => 'आपके टेक्स्ट से समझा गया';
+
+  @override
+  String xferLegacyHint(String feature) {
+    return 'क्या आप एक कॉपी रखना चाहते हैं? पहले “$feature” से एक एन्क्रिप्टेड फ़ाइल बनाएँ।';
+  }
+
+  @override
+  String get xferLegacyDelete => 'इन्हें मिटाएँ';
+
+  @override
+  String get xferLegacyKeep => 'अभी रहने दें';
+
+  @override
+  String get xferLegacyConfirmTitle => 'पुरानी बैकअप फ़ाइलें मिटाएँ?';
+
+  @override
+  String get xferLegacyConfirmBody =>
+      'ये इस फ़ोन से मिटा दी जाएँगी और वापस नहीं लाई जा सकेंगी।';
+
+  @override
+  String get xferLegacyDeleted => 'पुरानी बैकअप फ़ाइलें मिटा दी गईं।';
+
+  @override
+  String xferBackupNotice(String feature) {
+    return 'अब नए सादे टेक्स्ट बैकअप नहीं बनाए जाते। अपना डेटा बैकअप करने या ले जाने के लिए सेटिंग्स में “$feature” का उपयोग करें।';
+  }
 
   @override
   String get memoryAskEntry => 'अपने रिकॉर्ड से पूछें';
@@ -14325,6 +14522,185 @@ class AppLocalizationsHi extends AppLocalizations {
       'मैं चैट से जीवनशैली प्रविष्टि नहीं बदल सकता। उसे हटाओ और सही जानकारी के साथ दोबारा जोड़ो। मैंने कुछ नहीं बदला।';
 
   @override
+  String get backupFileUnusable =>
+      'इस बैकअप फ़ाइल का उपयोग नहीं किया जा सका। कृपया फ़ाइल की जाँच करें और दोबारा प्रयास करें।';
+
+  @override
+  String get fullExportRowTitle => 'मेरा सारा डेटा डाउनलोड करें (पढ़ने योग्य)';
+
+  @override
+  String get fullExportIntro =>
+      'अपना सारा डेटा सादी, पढ़ने योग्य फ़ाइलों में एक ZIP फ़ाइल के रूप में पाएँ। यह आपका डेटा पढ़ने और कहीं और ले जाने के लिए है; इसे ऐप में वापस रिस्टोर नहीं किया जा सकता।';
+
+  @override
+  String get fullExportWarning =>
+      'यह फ़ाइल एन्क्रिप्टेड नहीं है। इसमें आपका स्वास्थ्य और वित्त डेटा है। ध्यान रखें कि इसे कहाँ सहेजते हैं और किसे भेजते हैं।';
+
+  @override
+  String get fullExportButton => 'फ़ाइल बनाएँ और साझा करें';
+
+  @override
+  String get fullExportWorking => 'आपकी फ़ाइल तैयार हो रही है…';
+
+  @override
+  String get fullExportError =>
+      'फ़ाइल नहीं बन सकी। कुछ भी नहीं बदला। फिर से कोशिश करें।';
+
+  @override
+  String get fullExportReadme =>
+      'LifeOS - आपके सारे डेटा का पढ़ने योग्य एक्सपोर्ट\n=============================================\nयह ZIP आपके डेटा की सादी, बिना एन्क्रिप्शन वाली कॉपी है, ताकि आप इसे पढ़ सकें और कहीं और ले जा सकें। इसमें स्वास्थ्य और वित्त की जानकारी है: इसे सावधानी से रखें।\n- manifest.json हर फ़ाइल, उसकी पंक्तियों की संख्या और क्या छोड़ा गया व क्यों, सूचीबद्ध करती है।\n- db/<table>.json: हर डेटाबेस टेबल के लिए एक JSON ऐरे।\n- boxes/<box>.json: ऐप के हर स्टोरेज बॉक्स के लिए कुंजी और मान के जोड़ों का एक JSON ऐरे।\n- गोपनीय जानकारी, कुंजियाँ, कैश और सिस्टम रिकॉर्ड शामिल नहीं हैं (manifest देखें)।\n- इस फ़ाइल को ऐप में रिस्टोर नहीं किया जा सकता। इसके लिए एन्क्रिप्टेड ट्रांसफ़र फ़ाइल का उपयोग करें।\n';
+
+  @override
+  String get consentTitle => 'अनुमतियाँ';
+
+  @override
+  String get consentRequiredBadge => 'इस अनुरोध के लिए ज़रूरी';
+
+  @override
+  String get consentAiTitle => 'AI को भेजना';
+
+  @override
+  String get consentAiBody =>
+      'तुम जो टेक्स्ट लिखते हो, वह LifeOS सर्वर के ज़रिए AI प्रदाता को भेजा जाता है, ताकि वह जवाब दे सके या उसे प्रविष्टियों में बदल सके। उसमें तुम्हारी लिखी सेहत या दूसरी संवेदनशील जानकारी हो सकती है, और उसे अमेरिका में प्रोसेस किया जाता है। भेजने के बाद उसे वापस नहीं लिया जा सकता।';
+
+  @override
+  String get consentAiGrant => 'AI को भेजने की अनुमति दो';
+
+  @override
+  String get consentAiWithdraw => 'AI अनुमति वापस लो';
+
+  @override
+  String get consentAiReconsent => 'AI अनुमति दोबारा पक्की करो';
+
+  @override
+  String get consentHealthTitle => 'सेहत का डेटा';
+
+  @override
+  String get consentHealthBody =>
+      'तुम अपने हेल्थ प्लेटफ़ॉर्म के डेटा को ऐप में प्रोसेस करने की अनुमति देते हो।';
+
+  @override
+  String get consentHealthGrant => 'सेहत के डेटा की अनुमति दो';
+
+  @override
+  String get consentHealthWithdraw => 'सेहत की अनुमति वापस लो';
+
+  @override
+  String get consentHealthReconsent => 'सेहत की अनुमति दोबारा पक्की करो';
+
+  @override
+  String get consentCrashTitle => 'क्रैश रिपोर्ट';
+
+  @override
+  String get consentCrashBody =>
+      'ऐप क्रैश होने पर निजी सामग्री के बिना एक तकनीकी रिपोर्ट भेजी जाती है।';
+
+  @override
+  String get consentCrashGrant => 'क्रैश रिपोर्ट की अनुमति दो';
+
+  @override
+  String get consentCrashWithdraw => 'क्रैश रिपोर्ट की अनुमति वापस लो';
+
+  @override
+  String get consentCrashReconsent =>
+      'क्रैश रिपोर्ट की अनुमति दोबारा पक्की करो';
+
+  @override
+  String get consentExternalTitle => 'बाहरी AI पहुँच';
+
+  @override
+  String get consentExternalBody =>
+      'तुम किसी बाहरी AI टूल को अपने चुने हुए सारांशों तक पहुँचने की अनुमति देते हो।';
+
+  @override
+  String get consentExternalGrant => 'बाहरी पहुँच की अनुमति दो';
+
+  @override
+  String get consentExternalWithdraw => 'बाहरी पहुँच की अनुमति वापस लो';
+
+  @override
+  String get consentExternalReconsent =>
+      'बाहरी पहुँच की अनुमति दोबारा पक्की करो';
+
+  @override
+  String get consentNotNow => 'अभी नहीं';
+
+  @override
+  String get consentStatusNotAsked => 'बंद';
+
+  @override
+  String get consentStatusGranted => 'चालू';
+
+  @override
+  String get consentStatusWithdrawn => 'वापस ली गई';
+
+  @override
+  String get consentStatusNeedsReconsent =>
+      'टेक्स्ट बदल गया है, दोबारा पक्का करो';
+
+  @override
+  String get consentStatusOtherAccount => 'इस खाते के लिए बंद';
+
+  @override
+  String get consentScopeFinance => 'पैसों से जुड़े टेक्स्ट';
+
+  @override
+  String get consentScopeRelationships => 'रिश्तों के नोट';
+
+  @override
+  String get consentAiTasksTitle => 'AI सुविधाएँ';
+
+  @override
+  String get consentTaskAsk => 'चैट';
+
+  @override
+  String get consentTaskJournalExtract => 'डायरी से प्रविष्टियाँ';
+
+  @override
+  String get consentTaskMetricsExtract => 'माप से प्रविष्टियाँ';
+
+  @override
+  String get consentTaskOpen => 'चालू';
+
+  @override
+  String get consentTaskClosed => 'बंद';
+
+  @override
+  String get consentExtractionNeedsBoth =>
+      'इस सुविधा को सेहत और पैसों की दोनों अनुमतियाँ एक साथ चाहिए; एक भी कम हो तो यह बंद रहती है।';
+
+  @override
+  String get consentGrantFinance => 'पैसों से जुड़े टेक्स्ट की अनुमति दो';
+
+  @override
+  String get consentGrantRelationships => 'रिश्तों के नोट की अनुमति दो';
+
+  @override
+  String get consentOutcomeSignedOut => 'इस अनुमति के लिए पहले साइन इन करो।';
+
+  @override
+  String get consentOutcomeStorageFailed =>
+      'फ़ैसला सहेजा नहीं जा सका; अनुमति चालू नहीं हुई।';
+
+  @override
+  String get consentOutcomeServerPending =>
+      'सहेज लिया गया, पर सर्वर तक नहीं पहुँचा; ऐप दोबारा खुलने, फिर से साइन इन करने या यह स्क्रीन खुलने पर दोबारा कोशिश होगी।';
+
+  @override
+  String get consentOutcomeWithdrawnUnsaved =>
+      'अनुमति बंद कर दी गई, पर रिकॉर्ड सहेजा नहीं जा सका; ऐप दोबारा खुलने पर फिर जाँचो।';
+
+  @override
+  String get privacyConsentCardTitle => 'अनुमतियाँ';
+
+  @override
+  String get privacyConsentCardBody =>
+      'देखो और बदलो कि LifeOS AI, सेहत के डेटा, क्रैश रिपोर्ट और बाहरी पहुँच के साथ क्या कर सकता है। हर अनुमति अलग है और तुम्हारे चालू करने तक बंद रहती है।';
+
+  @override
+  String get privacyConsentCardButton => 'अनुमतियाँ सँभालो';
+
+  @override
   String get appFailureNetworkWhat =>
       'आप ऑफ़लाइन हैं, इसलिए इंटरनेट तक नहीं पहुँचा जा सका।';
 
@@ -14408,4 +14784,27 @@ class AppLocalizationsHi extends AppLocalizations {
   @override
   String get appFailureUnknownAction =>
       'ऐप फिर से शुरू करें। समस्या बनी रहे तो सहायता से संपर्क करें।';
+
+  @override
+  String get consentCardTitle => 'अनुमति ज़रूरी है';
+
+  @override
+  String consentCardBody(String classes) {
+    return 'इस अनुरोध में इन क्षेत्रों का डेटा है: $classes। भेजने से पहले अनुमति देनी होगी।';
+  }
+
+  @override
+  String get consentCardOpen => 'अनुमतियाँ खोलें';
+
+  @override
+  String get consentCardClassNormal => 'सामान्य';
+
+  @override
+  String get consentCardClassHealth => 'स्वास्थ्य';
+
+  @override
+  String get consentCardClassFinance => 'वित्त';
+
+  @override
+  String get consentCardClassRelationships => 'रिश्ते';
 }

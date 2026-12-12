@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:hive_ce/hive.dart';
 
+import 'package:lifeos/core/storage/hive_service.dart';
 import 'package:lifeos/core/security/hive_encryption_service.dart';
 
 /// v2 L-088 + Hive güvenlik dalgası (2026-07-29).
@@ -47,7 +48,9 @@ class EncryptedBoxOpener {
   static Future<HiveAesCipher?> _cipher() async {
     try {
       if (debugCipherProvider != null) return await debugCipherProvider!();
-      return await HiveEncryptionService.getEncryptionCipher();
+      return await HiveEncryptionService.getEncryptionCipher(
+        encryptedDataPresent: await HiveService.encryptedBoxDataPresentOnDisk(),
+      );
     } catch (e) {
       // Fırlatmak, kutuyu kullanan ÖZELLİĞİ tamamen öldürürdü; düz metin
       // açılış mevcut (eski) davranıştır ve ayrıca merkezî uyarıya düşer.
@@ -76,6 +79,11 @@ class EncryptedBoxOpener {
       }
     }
   }
+
+  /// YENİ-10c: kutu defterde "şifreli ve tamam" (`true`) olarak kayıtlı mı?
+  /// Göç aşamaları (`copying`/`promoting`) ve kayıtsız kutu `false` döner.
+  static Future<bool> isCommitted(String name) async =>
+      (await _registry()).get(name.toLowerCase()) == true;
 
   /// Every box name this opener has ever registered — either pre-declared
   /// via [registerExternallyEncrypted] or discovered by [open] itself
@@ -200,6 +208,10 @@ class EncryptedBoxOpener {
       await staging.flush();
       await staging.close();
       staging = null;
+      // YENİ-10b: düz kaynak silinmeden önce şifreli kopya diskten yeniden
+      // okunup içerik eşitliği doğrulanır (yalnız anahtar sayısı değil).
+      await debugAfterStagingClosed?.call(name);
+      await _verifyStaging<T>(name, cipher, copy);
       await plain.close();
       plain = null;
       return await _promote<T>(name, cipher, reg);
@@ -209,6 +221,65 @@ class EncryptedBoxOpener {
       rethrow;
     }
   }
+
+  /// Test dikişi: hazırlık kutusu kapandıktan sonra, doğrulamadan önce çağrılır.
+  @visibleForTesting
+  static Future<void> Function(String name)? debugAfterStagingClosed;
+
+  static Future<void> _verifyStaging<T>(
+    String name,
+    HiveAesCipher cipher,
+    Map<dynamic, T> expected,
+  ) async {
+    final check = await Hive.openBox<T>(
+      '${name}__enc',
+      encryptionCipher: cipher,
+      crashRecovery: false,
+    );
+    try {
+      if (!_deepEq(check.toMap(), expected)) {
+        throw StateError('Migration "$name" staging readback mismatch.');
+      }
+    } finally {
+      await check.close();
+    }
+  }
+
+  static bool _deepEq(Object? a, Object? b) {
+    if (a is Map && b is Map) {
+      if (a.length != b.length) return false;
+      for (final k in a.keys) {
+        if (!b.containsKey(k) || !_deepEq(a[k], b[k])) return false;
+      }
+      return true;
+    }
+    if (a is List && b is List) {
+      if (a.length != b.length) return false;
+      for (var i = 0; i < a.length; i++) {
+        if (!_deepEq(a[i], b[i])) return false;
+      }
+      return true;
+    }
+    if (a is double && b is double && a.isNaN && b.isNaN) return true;
+    if (a == b) return true;
+    // `==` tanımlamayan nesneler (TypeAdapter tipleri): ilkel değilse ve aynı
+    // tür + aynı toString ise eşit say; ilkellerde katı `==` kalır.
+    final primitive =
+        a == null ||
+        a is num ||
+        a is String ||
+        a is bool ||
+        a is DateTime ||
+        a is Map ||
+        a is List;
+    return !primitive &&
+        b != null &&
+        a.runtimeType == b.runtimeType &&
+        a.toString() == b.toString();
+  }
+
+  @visibleForTesting
+  static bool deepEqForTest(Object? a, Object? b) => _deepEq(a, b);
 
   static Future<Box<T>> _promote<T>(
     String name,

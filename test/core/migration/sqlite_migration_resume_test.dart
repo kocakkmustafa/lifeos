@@ -6,6 +6,7 @@ import 'package:lifeos/core/database/encryption_key_manager.dart';
 import 'package:lifeos/core/database/sqlcipher_key_escape.dart';
 import 'package:lifeos/core/migration/migration_journal.dart';
 import 'package:lifeos/core/migration/migration_orchestrator.dart';
+import 'package:lifeos/core/security/local_data_key_missing.dart';
 import 'package:lifeos/data/database/app_database.dart';
 import 'package:path_provider_platform_interface/path_provider_platform_interface.dart';
 // ignore: depend_on_referenced_packages
@@ -221,6 +222,48 @@ void main() {
     }
     await expectedFinal();
   });
+  for (final resumeState in [
+    MigrationState.verifying,
+    MigrationState.swapping,
+    MigrationState.cleanup,
+  ]) {
+    // LIFE-142: a resumed run whose key was lost (phone change) must not mint
+    // a replacement key for an existing encrypted database.
+    test('resume at ${resumeState.name} with encrypted file but lost key: '
+        'no new key, files untouched', () async {
+      await source();
+      await schema('lifeos_encrypted.sqlite', encrypted: true);
+      final finalFile = File('${root.path}/lifeos_encrypted.sqlite');
+      final before = finalFile.readAsBytesSync();
+      final journal = await MigrationJournal.load();
+      await journal.writeState(resumeState);
+      // The key did not come over with the data. (The macOS-host debug dev
+      // key shortcut would hide the storage path, so switch it off.)
+      EncryptionKeyManager.disableDevFallbackForTesting = true;
+      addTearDown(
+        () => EncryptionKeyManager.disableDevFallbackForTesting = false,
+      );
+      FlutterSecureStorage.setMockInitialValues({});
+      final runner = MigrationOrchestrator();
+      try {
+        await expectLater(
+          runner.run(),
+          throwsA(
+            isA<MigrationFailedException>().having(
+              (e) => e.originalError,
+              'originalError',
+              isA<LocalDataKeyMissingException>(),
+            ),
+          ),
+        );
+      } finally {
+        runner.dispose();
+      }
+      expect(await const FlutterSecureStorage().readAll(), isEmpty);
+      expect(finalFile.readAsBytesSync(), before);
+      expect(File('${root.path}/lifeos_drift.sqlite').existsSync(), isTrue);
+    });
+  }
   test(
     'stale cleanup journal without target preserves plaintext source',
     () async {
