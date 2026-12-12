@@ -7,6 +7,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:lifeos/core/domain/category_models.dart' as models;
 import 'package:lifeos/core/storage/hive_service.dart';
 import 'package:lifeos/core/storage/backup_lifecycle.dart';
+import 'package:lifeos/core/storage/resync_backup_store.dart';
 import 'package:lifeos/core/services/scope_service.dart';
 import 'package:lifeos/core/services/device_id_service.dart';
 import 'package:lifeos/core/sync/conflict_resolver.dart';
@@ -19,6 +20,7 @@ import 'package:lifeos/core/crypto/sync_key_service.dart';
 import 'package:lifeos/core/sync/encrypted_sync_flags.dart';
 import 'package:lifeos/core/sync/encrypted_sync_repository.dart';
 import 'package:lifeos/core/sync/sync_offline_guard.dart';
+import 'package:lifeos/core/sync/sync_error_code.dart';
 import 'package:lifeos/core/sync/sync_quota.dart';
 import 'package:lifeos/core/sync/sync_resync.dart';
 
@@ -292,7 +294,7 @@ class SyncService {
     Map<String, Map<String, dynamic>> raws,
     Map<String, ResyncLocal> byId,
   ) async {
-    final existing = HiveService.readScopedMeta()[kResyncBackupMetaKey];
+    final existing = ResyncBackupStore.read();
     final runs = <String, dynamic>{
       if (existing is Map)
         for (final e in existing.entries) e.key.toString(): e.value,
@@ -307,9 +309,7 @@ class SyncService {
     while (keep.length > 3) {
       runs.remove(keep.removeAt(0));
     }
-    await lifetime.local(
-      () => HiveService.updateScopedMeta({kResyncBackupMetaKey: runs}),
-    );
+    await lifetime.local(() => ResyncBackupStore.write(runs));
   }
 
   static Map<String, dynamic>? _rawFor(ResyncLocal r) => switch (r.kind) {
@@ -643,12 +643,16 @@ class SyncService {
     _SyncLifetime lifetime,
     Object error,
   ) async {
-    await lifetime.local(() => _setStatus('error', error.toString()));
+    // YENİ-10e: düz `app_meta`ya ham metin yazılmaz; yalnız sabit kod.
+    final code = error is _PlainPathClosed
+        ? kSyncErrPlainPathClosed
+        : classifySyncError(error);
+    await lifetime.local(() => _setStatus('error', code));
     await lifetime.local(
       () => HiveService.appendSyncLog({
         'at': DateTime.now().millisecondsSinceEpoch,
         'status': 'error',
-        'message': error.toString(),
+        'code': code,
       }),
     );
   }
@@ -668,7 +672,7 @@ class SyncService {
       () => HiveService.appendSyncLog({
         'at': DateTime.now().millisecondsSinceEpoch,
         'status': kSyncStatusQuotaExceeded,
-        'message': kSyncQuotaMessage,
+        'code': kSyncQuotaMessage,
       }),
     );
   }
