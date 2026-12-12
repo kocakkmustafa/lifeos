@@ -1,4 +1,5 @@
 import 'dart:io';
+
 import 'package:drift/drift.dart';
 import 'package:drift/native.dart';
 import 'package:flutter/foundation.dart';
@@ -10,11 +11,16 @@ import 'package:sqlite3/sqlite3.dart';
 import 'package:lifeos/core/database/encryption_key_manager.dart';
 import 'package:lifeos/core/database/encrypted_db_migrator.dart';
 import 'package:lifeos/core/database/db_instance_guard.dart';
+import 'package:lifeos/core/database/encrypted_migration_guard.dart';
 import 'package:lifeos/core/database/finance_rollback_point.dart';
 import 'package:lifeos/core/database/sqlcipher_key_escape.dart';
 import 'package:lifeos/core/security/local_data_key_missing.dart';
 
 import 'package:lifeos/core/error/error_handler.dart';
+
+/// Current Drift schema version (AppDatabase.schemaVersion); lives here so the
+/// pre-open migration guard can know the target without importing Drift.
+const appSchemaVersion = 24;
 
 /// Single point of DB construction for the entire app.
 /// Returns a [LazyDatabase] that opens the encrypted SQLCipher DB.
@@ -40,7 +46,12 @@ class _OpenOutcome {
 /// Burada YALNIZ şu durum yutulur: hiç yürütücü açılmadı (`opened == false`) VE
 /// fırlayan, açıcının kendi hatasıyla AYNI nesne. Kapatılacak açık kaynak yoktur.
 /// Açılmış bir veri tabanının kapatma hatası ve başka her hata yine fırlar.
-class OpenFailureTolerantLazyDatabase extends LazyDatabase {
+///
+/// YENİ-11: [GuardedLazyDatabase]i genişletir; göç koruması (`ensureOpen`
+/// sonrası yedeği bitirme ya da başarısız açılışta geri alma) korunur. Açıcı
+/// hiç yürütücü açmadan düştüyse kapatma yutulur, kapatılacak tutamak yoktur;
+/// koruma bu durumda yedeği hemen geri koyar.
+class OpenFailureTolerantLazyDatabase extends GuardedLazyDatabase {
   OpenFailureTolerantLazyDatabase(DatabaseOpener opener)
     : this._(opener, _OpenOutcome());
 
@@ -105,6 +116,14 @@ Future<QueryExecutor> _openDatabaseWithRetry(
       FinanceRollbackPoint.ensureBeforeOwnerMigration(
         mainDb: encryptedFile,
         key: key,
+      );
+
+      // 2c. YENI-11: generic encrypted backup + quick_check/foreign_key_check
+      // before ANY schema upgrade; finished by GuardedLazyDatabase.ensureOpen.
+      EncryptedMigrationGuard.pending = EncryptedMigrationGuard.prepare(
+        mainDb: encryptedFile,
+        key: key,
+        targetVersion: appSchemaVersion,
       );
 
       // 3. Set temp directory for SQLite
