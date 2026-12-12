@@ -1,7 +1,6 @@
 // LIFE-245 (1.6.x): profil ve seri verisi HESABA bağlıdır. Profil
 // `app_meta.scopes.<kapsam>.userProfile`, seri kutuları `<scope>::` anahtarlı;
 // güncelleme öncesi kapsamsız kayıt ilk giren hesaba bir kez taşınır, silinmez.
-import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
