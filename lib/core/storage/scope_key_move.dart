@@ -53,6 +53,21 @@ class ScopeKeyMove {
     return moved;
   }
 
+  /// Yalnız `<scope>::` önekli anahtarları siler ve sıkıştırır; silinen sayıyı
+  /// döner. Hâlâ kalan varsa [StateError] fırlatır (silme eksik sayılır).
+  static Future<int> deleteScope(Box<dynamic> box, String scope) async {
+    final keys = box.keys.where((k) => k.toString().startsWith('$scope::'));
+    final doomed = keys.toList();
+    for (final key in doomed) {
+      await box.delete(key);
+    }
+    if (box.keys.any((k) => k.toString().startsWith('$scope::'))) {
+      throw StateError('scope keys survived');
+    }
+    if (doomed.isNotEmpty) await box.compact();
+    return doomed.length;
+  }
+
   static bool deepEq(Object? a, Object? b) {
     if (a is Map && b is Map) {
       if (a.length != b.length) return false;

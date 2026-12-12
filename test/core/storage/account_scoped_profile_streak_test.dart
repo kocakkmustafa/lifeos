@@ -1,5 +1,6 @@
 // LIFE-245: profil ve seri verisi HESABA bağlıdır (`<scope>::` anahtar);
 // güncelleme öncesi kapsamsız kayıt ilk giren hesaba bir kez taşınır.
+import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
@@ -205,6 +206,30 @@ void main() {
     await HiveService.clearScopeData('hesap-b'); // başka hesap: dokunmaz
     final box = await UserProfileStore.open();
     expect(box.get('hesap-a::profile'), profileA);
+  });
+
+  test('LIFE-245 yarıda kalıp hiç dönmeyen çağrı, depo yeniden açılınca '
+      'yeni çağrıları bekletmez', () async {
+    await seedLegacy();
+    // Hiç tamamlanmayacak bir çağrı (kutular kapanırken yarıda kalan).
+    unawaited(
+      ProfileStreakAdoption.run(
+        ready: true,
+        readMeta: () => HiveService.readAppMeta(),
+        writeMeta: (_) => Completer<void>().future,
+        streakBoxes: () => const [],
+        notify: () {},
+      ),
+    );
+    await Future<void>.delayed(const Duration(milliseconds: 300));
+    await boot(); // yeniden açılış kuyruğu sıfırlar
+    ScopeService.setCurrentUserId('hesap-a');
+    await HiveService.adoptLegacyProfileAndStreakForCurrentScope().timeout(
+      const Duration(seconds: 10),
+    );
+    // Yarım kalan çağrı kayıtları misafire taşımıştı (işaret yazılamadan);
+    // yeni çağrı beklemeden tamamlanır ve işareti koyar.
+    expect(HiveService.readAppMeta()!['profileStreakScopeAdopted'], isTrue);
   });
 
   test('(c) Hive hazır değilken çağrı işaret koymaz, sonra çalışır', () async {

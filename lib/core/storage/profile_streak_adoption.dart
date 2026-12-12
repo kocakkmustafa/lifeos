@@ -35,6 +35,11 @@ class ProfileStreakAdoption {
   /// zincirin İÇİNDE, kendi sırası gelince okur.
   static Future<void> _tail = Future<void>.value();
 
+  /// Depo yeniden başlatılırken (`HiveService.init`) çağrılır: kutular
+  /// kapanırken yarıda kalmış (hiç dönmeyecek) bir çağrı yeni açılışın
+  /// çağrılarını sonsuza dek bekletmesin.
+  static void resetQueue() => _tail = Future<void>.value();
+
   static Future<void> run({
     required bool ready,
     required Map<String, dynamic>? Function() readMeta,

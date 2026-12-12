@@ -23,6 +23,7 @@ import 'package:lifeos/core/storage/resync_backup_store.dart';
 import 'package:lifeos/core/storage/sync_meta_sanitizer.dart';
 import 'package:lifeos/core/storage/today_focus_box.dart';
 import 'package:lifeos/core/storage/profile_streak_adoption.dart';
+import 'package:lifeos/core/storage/scope_key_move.dart';
 import 'package:lifeos/core/storage/user_profile_store.dart';
 
 final class HiveWipeIncomplete implements Exception {
@@ -213,6 +214,7 @@ class HiveService {
 
   static Future<void> init() async {
     if (_initialized) return;
+    ProfileStreakAdoption.resetQueue();
     try {
       WidgetsFlutterBinding.ensureInitialized();
       final dir = await getApplicationSupportDirectory();
@@ -389,6 +391,7 @@ class HiveService {
       await Hive.close();
       _initialized = false;
     }
+    ProfileStreakAdoption.resetQueue();
     Hive.init(path);
     _hiveDirPath = path;
     _cipher = cipher;
@@ -2438,24 +2441,15 @@ class HiveService {
     await progress.attempt(
       () async => deleted += await UserProfileStore.deleteScope(scope),
     );
-    Future<void> purgeScopeKeys(Box<Map> box) async {
-      final keys = _scopedKeys(box, scope).toList();
-      for (final key in keys) {
-        await box.delete(key);
-        deleted++;
-      }
-      if (_scopedKeys(box, scope).isNotEmpty) {
-        throw const HiveWipeIncomplete(1);
-      }
-      if (keys.isNotEmpty) await _compactSafely(box, progress);
+    // Kutu ne açık ne diskte ise atlanır; diskte varsa açılıp silinir.
+    Future<void> purgeStreak(String box) async {
+      if (!Hive.isBoxOpen(box) && !await Hive.boxExists(box)) return;
+      final b = await _openMapBox(box, compactionStrategy: (_, _) => false);
+      deleted += await ScopeKeyMove.deleteScope(b, scope);
     }
 
-    await progress.attempt(
-      () => purgeScopeKeys(Hive.box<Map>(_streakDayStatusesBoxName)),
-    );
-    await progress.attempt(
-      () => purgeScopeKeys(Hive.box<Map>(_streakUserStatusBoxName)),
-    );
+    await progress.attempt(() => purgeStreak(_streakDayStatusesBoxName));
+    await progress.attempt(() => purgeStreak(_streakUserStatusBoxName));
     await progress.attempt(
       () async => deleted += await TodayFocusBox.clearScope(scope),
     );

@@ -358,6 +358,13 @@ const Map<String, ({int count, String reason})> _dynamicBoxExceptions = {
     reason:
         '_backupSectionBoxes değerleri: JSON yedek bölümleri, testte eşleşir',
   ),
+  'lib/core/storage/hive_service.dart::box': (
+    count: 1,
+    reason:
+        'LIFE-245 `clearScopeData` purgeStreak: kutu açık değilse diskte var '
+        'mı bakar (boxExists); adlar yalnız `_streak…BoxName` sabitleri. '
+        'Hesap silme kapalı/yarım açılmış cihazda seri kutusunu atlamasın.',
+  ),
   'lib/core/storage/hive_service.dart::name': (
     count: 5,
     reason:
