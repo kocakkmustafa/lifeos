@@ -73,6 +73,7 @@ Set these via `supabase secrets set <NAME>=<VALUE>` before deploying.
 | Name                              | Source           | Used by      | Notes |
 |-----------------------------------|------------------|--------------|-------|
 | `APPLE_BUNDLE_ID`                 | manual           | apple-asn-v2 | `com.mustafakaankocak.lifeos` |
+| `APPLE_ALLOWED_ENVIRONMENTS`      | manual           | apple-asn-v2 | default `Production` only; comma list, e.g. `Production,Sandbox` for TestFlight/App Review (LIFE-170) |
 | `GOOGLE_PLAY_PACKAGE_NAME`        | manual           | google-rtdn  | `com.mustafakaankocak.lifeos` |
 | `GOOGLE_PLAY_SERVICE_ACCOUNT_KEY` | GCP / Play Cons. | google-rtdn  | JSON key or base64-encoded JSON for a service account with the `androidpublisher` scope |
 | `RTDN_PUSH_AUDIENCE`              | authorized deploy | google-rtdn | Required exact OIDC audience configured on the Pub/Sub push subscription |

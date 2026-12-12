@@ -1,0 +1,522 @@
+import {
+  type AppleDependencies,
+  createAppleHandler,
+  type ExistingSubscription,
+  isTerminalOutcome,
+  parseAllowedEnvironments,
+} from "./handler.ts";
+import type { SubscriptionRow } from "../_shared/types.ts";
+
+function assert(condition: unknown, message: string): asserts condition {
+  if (!condition) throw new Error(message);
+}
+
+const BUNDLE = "com.mustafakaankocak.lifeos";
+const OWNER = "11111111-1111-1111-1111-111111111111";
+const OTHER = "22222222-2222-2222-2222-222222222222";
+
+// The fake verifier treats a JWS as `ok:<json>`; anything else is a forged
+// chain. Real chain verification is covered in verify_test.ts.
+const jws = (o: unknown) => `ok:${JSON.stringify(o)}`;
+
+type Over = {
+  type?: string;
+  subtype?: string;
+  uuid?: string | null;
+  signedDate?: number;
+  data?: Record<string, unknown> | null;
+  tx?: Record<string, unknown> | null;
+  outer?: string;
+};
+
+function body(o: Over = {}) {
+  const tx = o.tx === null ? undefined : {
+    transactionId: "t-1",
+    originalTransactionId: "otid-1",
+    bundleId: BUNDLE,
+    productId: "lifeos.premium.monthly",
+    environment: "Production",
+    appAccountToken: OWNER,
+    expiresDate: 4102444800000,
+    signedDate: o.signedDate ?? 2000,
+    ...(o.tx ?? {}),
+  };
+  const data = o.data === null ? undefined : {
+    bundleId: BUNDLE,
+    environment: "Production",
+    ...(tx ? { signedTransactionInfo: jws(tx) } : {}),
+    ...(o.data ?? {}),
+  };
+  const payload: Record<string, unknown> = {
+    notificationType: o.type ?? "DID_RENEW",
+    notificationUUID: o.uuid === null ? undefined : o.uuid ?? "uuid-1",
+    signedDate: o.signedDate ?? 2000,
+    data,
+  };
+  if (o.subtype) payload.subtype = o.subtype;
+  return { signedPayload: o.outer ?? jws(payload) };
+}
+
+function fixture(
+  existing: ExistingSubscription = null,
+  opts: {
+    lookupFails?: boolean;
+    releaseFails?: boolean;
+    /** The read sees an UNOWNED row, but this account binds it before the write. */
+    boundBeforeWrite?: string;
+  } = {},
+) {
+  const rows: SubscriptionRow[] = [];
+  const gates = new Map<string, string>();
+  let upserts = 0;
+  // In-memory model of the subscriptions row; the conditional write mirrors
+  // the WHERE semantics index.ts relies on (unowned or same owner only).
+  const db = new Map<string, { user_id: string | null }>();
+  if (existing) db.set("otid-1", { user_id: existing.user_id });
+  let staleRead = opts.boundBeforeWrite !== undefined;
+  if (opts.boundBeforeWrite) {
+    db.set("otid-1", { user_id: opts.boundBeforeWrite });
+  }
+  let lookupFails = opts.lookupFails ?? false;
+  let releaseFails = opts.releaseFails ?? false;
+  const deps: AppleDependencies = {
+    bundleId: BUNDLE,
+    allowedEnvironments: ["Production"],
+    verifyJws: <T>(s: string) => {
+      if (!s.startsWith("ok:")) {
+        return Promise.reject(new Error("jws_root_mismatch"));
+      }
+      return Promise.resolve(JSON.parse(s.slice(3)) as T);
+    },
+    findExisting: () => {
+      if (lookupFails) return Promise.reject(new Error("db down"));
+      if (staleRead) {
+        staleRead = false;
+        return Promise.resolve({ user_id: null, store_event_at: null });
+      }
+      return Promise.resolve(
+        existing ? { ...existing, user_id: db.get("otid-1")!.user_id } : null,
+      );
+    },
+    writeSubscription: (row) => {
+      const cur = db.get(row.original_transaction_id);
+      if (!cur) {
+        db.set(row.original_transaction_id, { user_id: row.user_id });
+      } else if (row.user_id) {
+        if (cur.user_id && cur.user_id !== row.user_id) {
+          return Promise.resolve({ kind: "owner_conflict" as const });
+        }
+        cur.user_id = row.user_id;
+      } // no owner in the row: the owner column is left alone
+      upserts++;
+      rows.push(row);
+      return Promise.resolve({ kind: "written" as const });
+    },
+    recordEvent: (id, fields) => {
+      if (gates.has(id)) {
+        return Promise.resolve(
+          isTerminalOutcome(gates.get(id))
+            ? "duplicate" as const
+            : "unknown" as const,
+        );
+      }
+      gates.set(id, fields.outcome);
+      return Promise.resolve("new" as const);
+    },
+    releaseEvent: (id) => {
+      if (!releaseFails) gates.delete(id);
+      return Promise.resolve();
+    },
+    settleEvent: (id, outcome) => {
+      gates.set(id, outcome);
+      return Promise.resolve();
+    },
+  };
+  const handler = createAppleHandler(deps);
+  const send = (b: unknown) =>
+    handler(
+      new Request("https://x.test/", {
+        method: "POST",
+        body: JSON.stringify(b),
+      }),
+    );
+  return {
+    send,
+    rows,
+    gates,
+    db,
+    upserts: () => upserts,
+    heal: () => {
+      lookupFails = false;
+      releaseFails = false;
+    },
+  };
+}
+
+Deno.test("baseline: a valid verified renewal writes the row", async () => {
+  const f = fixture();
+  const res = await f.send(body());
+  assert(res.status === 200, `status ${res.status}`);
+  assert(f.rows.length === 1, "one write");
+  assert(f.rows[0].status === "active", "active");
+  assert(f.rows[0].user_id === OWNER, "owner");
+});
+
+Deno.test("forged chain: no write", async () => {
+  const f = fixture();
+  const res = await f.send(body({ outer: "forged.jws.value" }));
+  assert(res.status === 400, `status ${res.status}`);
+  assert(f.upserts() === 0, "no write");
+});
+
+Deno.test("forged inner transaction JWS: rejected, no write", async () => {
+  const f = fixture();
+  const res = await f.send(body({ data: { signedTransactionInfo: "forged" } }));
+  assert(res.status === 400, `status ${res.status}`);
+  assert(f.upserts() === 0, "no write");
+});
+
+Deno.test("wrong bundle id: no write", async () => {
+  const f = fixture();
+  const res = await f.send(body({ data: { bundleId: "com.evil.app" } }));
+  assert(res.status === 400, `status ${res.status}`);
+  assert(f.upserts() === 0, "no write");
+});
+
+Deno.test("missing bundle id: rejected (was skipped before)", async () => {
+  const f = fixture();
+  const res = await f.send(body({ data: { bundleId: undefined } }));
+  assert(res.status === 400, `status ${res.status}`);
+  assert(f.upserts() === 0, "no write");
+});
+
+Deno.test("wrong environment: no write", async () => {
+  const f = fixture();
+  const res = await f.send(
+    body({ data: { environment: "Sandbox" }, tx: { environment: "Sandbox" } }),
+  );
+  assert(res.status === 400, `status ${res.status}`);
+  assert(f.upserts() === 0, "no write");
+});
+
+Deno.test("environment differs between envelope and transaction", async () => {
+  const f = fixture();
+  const res = await f.send(body({ tx: { environment: "Sandbox" } }));
+  assert(res.status === 400, `status ${res.status}`);
+  assert(f.upserts() === 0, "no write");
+});
+
+Deno.test("missing environment: rejected", async () => {
+  const f = fixture();
+  const res = await f.send(body({ data: { environment: undefined } }));
+  assert(res.status === 400, `status ${res.status}`);
+  assert(f.upserts() === 0, "no write");
+});
+
+Deno.test("replay: second delivery acknowledged without a second write", async () => {
+  const f = fixture();
+  await f.send(body());
+  const res = await f.send(body());
+  assert(res.status === 200, `status ${res.status}`);
+  assert((await res.json()).duplicate === true, "flagged duplicate");
+  assert(f.upserts() === 1, "exactly one write");
+});
+
+Deno.test("out-of-order: older notification cannot overwrite newer state", async () => {
+  const f = fixture({
+    user_id: OWNER,
+    store_event_at: new Date(5000).toISOString(),
+  });
+  const res = await f.send(body({ type: "EXPIRED", signedDate: 3000 }));
+  assert(res.status === 200, `status ${res.status}`);
+  assert((await res.json()).reason === "stale_notification", "stale");
+  assert(f.upserts() === 0, "no write");
+});
+
+Deno.test("missing identity: no write", async () => {
+  const f = fixture();
+  const res = await f.send(body({ tx: { originalTransactionId: "" } }));
+  assert(res.status === 400, `status ${res.status}`);
+  assert(f.upserts() === 0, "no write");
+});
+
+Deno.test("missing notificationUUID: no write", async () => {
+  const f = fixture();
+  const res = await f.send(body({ uuid: null }));
+  assert(res.status === 400, `status ${res.status}`);
+  assert(f.upserts() === 0, "no write");
+});
+
+Deno.test("account switch: another appAccountToken cannot take over the purchase", async () => {
+  const f = fixture({ user_id: OWNER, store_event_at: null });
+  const res = await f.send(body({ tx: { appAccountToken: OTHER } }));
+  assert(res.status === 200, `status ${res.status}`);
+  assert((await res.json()).reason === "owner_conflict", "owner_conflict");
+  assert(f.upserts() === 0, "no write");
+  assert(f.gates.get("uuid-1") === "owner_conflict", "recorded");
+});
+
+Deno.test("token-less notification is applied and cannot orphan an owned purchase", async () => {
+  const f = fixture({ user_id: OWNER, store_event_at: null });
+  const res = await f.send(
+    body({ type: "REFUND", tx: { appAccountToken: undefined } }),
+  );
+  assert(res.status === 200, `status ${res.status}`);
+  assert(f.upserts() === 1, "the refund is written");
+  assert(f.rows[0].status === "refunded", "refunded");
+  assert(f.db.get("otid-1")!.user_id === OWNER, "owner kept");
+  assert(f.gates.get("uuid-1") === "applied", "recorded as applied");
+});
+
+Deno.test("a different token cannot stop a REFUND or REVOKE, and still cannot take the row", async () => {
+  for (const type of ["REFUND", "REVOKE", "EXPIRED"]) {
+    const f = fixture({ user_id: OWNER, store_event_at: null });
+    const res = await f.send(
+      body({ type, tx: { appAccountToken: OTHER } }),
+    );
+    assert(res.status === 200, `status ${res.status}`);
+    assert(f.upserts() === 1, `${type} applied`);
+    assert(f.db.get("otid-1")!.user_id === OWNER, `${type}: owner kept`);
+    assert(f.rows[0].user_id === null, `${type}: no owner claim in the write`);
+  }
+});
+
+Deno.test("a different token cannot restore access (SUBSCRIBED/REFUND_REVERSED)", async () => {
+  for (const type of ["SUBSCRIBED", "REFUND_REVERSED", "DID_RENEW"]) {
+    const f = fixture({ user_id: OWNER, store_event_at: null });
+    const res = await f.send(body({ type, tx: { appAccountToken: OTHER } }));
+    assert((await res.json()).reason === "owner_conflict", `${type} refused`);
+    assert(f.upserts() === 0, `${type}: no write`);
+  }
+});
+
+Deno.test("restrictive notification (token B) that loses the bind race to A still lands on A", async () => {
+  for (const type of ["REFUND", "REVOKE", "EXPIRED"]) {
+    const f = fixture(null, { boundBeforeWrite: OWNER });
+    const res = await f.send(body({ type, tx: { appAccountToken: OTHER } }));
+    assert(res.status === 200, `${type}: status ${res.status}`);
+    const j = await res.json();
+    assert(j.reason !== "owner_conflict", `${type}: not dropped as conflict`);
+    assert(f.upserts() === 1, `${type}: applied once`);
+    assert(f.rows[0].user_id === null, `${type}: written without an owner claim`);
+    assert(f.rows[0].status !== "active", `${type}: entitlement removed`);
+    assert(f.db.get("otid-1")!.user_id === OWNER, `${type}: owner stays A`);
+    assert(f.gates.get("uuid-1") === "applied", `${type}: ledger applied`);
+  }
+});
+
+Deno.test("non-restrictive notification (token B) that loses the bind race stays an owner_conflict", async () => {
+  const f = fixture(null, { boundBeforeWrite: OWNER });
+  const res = await f.send(body({ type: "DID_RENEW", tx: { appAccountToken: OTHER } }));
+  assert((await res.json()).reason === "owner_conflict", "conflict");
+  assert(f.upserts() === 0, "no write");
+  assert(f.gates.get("uuid-1") === "owner_conflict", "ledger");
+});
+
+Deno.test("a signed renewal info from another environment or transaction cannot supply the owner token", async () => {
+  const renewal = (o: Record<string, unknown>) =>
+    jws({
+      originalTransactionId: "otid-1",
+      productId: "lifeos.premium.monthly",
+      autoRenewStatus: 1,
+      environment: "Production",
+      signedDate: 2000,
+      appAccountToken: OTHER,
+      ...o,
+    });
+  const run = async (r: string) => {
+    const f = fixture();
+    const res = await f.send(
+      body({
+        tx: { appAccountToken: undefined },
+        data: { signedRenewalInfo: r },
+      }),
+    );
+    assert(res.status === 200, `status ${res.status}`);
+    return f.rows[0].user_id;
+  };
+  assert((await run(renewal({}))) === OTHER, "matching renewal is a source");
+  assert((await run(renewal({ environment: "Sandbox" }))) === null, "env");
+  assert(
+    (await run(renewal({ originalTransactionId: "otid-x" }))) === null,
+    "transaction",
+  );
+  assert((await run(renewal({ bundleId: "com.evil" }))) === null, "bundle");
+});
+
+Deno.test("concurrent first deliveries with different tokens: exactly one owner, the other is a conflict", async () => {
+  const f = fixture();
+  const [a, b] = await Promise.all([
+    f.send(body({ uuid: "uuid-a", tx: { appAccountToken: OWNER } })),
+    f.send(body({ uuid: "uuid-b", tx: { appAccountToken: OTHER } })),
+  ]);
+  const reasons = [(await a.json()).reason, (await b.json()).reason];
+  assert(
+    reasons.filter((r) => r === "owner_conflict").length === 1,
+    "one conflict",
+  );
+  assert(f.upserts() === 1, "one write");
+  const owner = f.db.get("otid-1")!.user_id;
+  assert(owner === OWNER || owner === OTHER, "one owner");
+  assert(
+    f.gates.get("uuid-a") === "owner_conflict" ||
+      f.gates.get("uuid-b") === "owner_conflict",
+    "conflict recorded",
+  );
+});
+
+Deno.test("an unbound row is claimed by the first verified token", async () => {
+  const f = fixture({ user_id: null, store_event_at: null });
+  const res = await f.send(body());
+  assert(res.status === 200 && f.upserts() === 1, "claimed");
+  assert(f.db.get("otid-1")!.user_id === OWNER, "owner bound");
+});
+
+Deno.test("a non-UUID appAccountToken is treated as absent, never as an owner", async () => {
+  const f = fixture();
+  await f.send(body({ tx: { appAccountToken: "x,user_id.neq.0" } }));
+  assert(f.rows[0].user_id === null, "no owner from a malformed token");
+});
+
+Deno.test("allowed environments default to Production only", () => {
+  const eq = (a: string[], b: string[]) => a.join() === b.join();
+  assert(eq(parseAllowedEnvironments(undefined), ["Production"]), "unset");
+  assert(eq(parseAllowedEnvironments(""), ["Production"]), "empty");
+  assert(eq(parseAllowedEnvironments(" , bogus"), ["Production"]), "garbage");
+  assert(eq(parseAllowedEnvironments("Sandbox"), ["Sandbox"]), "explicit");
+  assert(
+    eq(parseAllowedEnvironments("Production, Sandbox"), [
+      "Production",
+      "Sandbox",
+    ]),
+    "both",
+  );
+});
+
+Deno.test("TEST notification naming another bundle or environment is refused", async () => {
+  const f = fixture();
+  const t = (data: Record<string, unknown> | undefined) =>
+    f.send({
+      signedPayload: jws({
+        notificationType: "TEST",
+        notificationUUID: "t-1",
+        data,
+      }),
+    });
+  assert(
+    (await t({ bundleId: "com.evil", environment: "Production" })).status ===
+      400,
+    "bundle",
+  );
+  assert(
+    (await t({ bundleId: BUNDLE, environment: "Sandbox" })).status === 400,
+    "env",
+  );
+  assert(
+    (await t({ bundleId: BUNDLE, environment: "Production" })).status === 200,
+    "ours",
+  );
+  assert((await t(undefined)).status === 200, "no data is acked");
+});
+
+Deno.test("inner transaction without an environment is refused", async () => {
+  const f = fixture();
+  const res = await f.send(body({ tx: { environment: undefined } }));
+  assert(res.status === 400, `status ${res.status}`);
+  assert(f.upserts() === 0, "no write");
+});
+
+Deno.test("types without `data` (RESCIND_CONSENT etc.) are acked, logged in the ledger, state unchanged", async () => {
+  const f = fixture();
+  const res = await f.send({
+    signedPayload: jws({
+      notificationType: "RESCIND_CONSENT",
+      notificationUUID: "uuid-r",
+      appData: { bundleId: BUNDLE },
+    }),
+  });
+  assert(res.status === 200, `status ${res.status}`);
+  assert(f.upserts() === 0, "no write");
+  assert(f.gates.get("uuid-r") === "ignored_no_data", "ledger row");
+});
+
+Deno.test("a data envelope without a transaction is ledgered, state unchanged", async () => {
+  const f = fixture();
+  const res = await f.send(body({ tx: null, type: "CONSUMPTION_REQUEST" }));
+  assert(res.status === 200, `status ${res.status}`);
+  assert(f.upserts() === 0, "no write");
+  assert(f.gates.get("uuid-1") === "ignored_no_transaction", "ledger row");
+});
+
+Deno.test("same owner renews normally", async () => {
+  const f = fixture({
+    user_id: OWNER,
+    store_event_at: new Date(1000).toISOString(),
+  });
+  const res = await f.send(body());
+  assert(res.status === 200, `status ${res.status}`);
+  assert(f.upserts() === 1, "write allowed for the owner");
+});
+
+Deno.test("unknown notification type: state unchanged and recorded", async () => {
+  const f = fixture();
+  const res = await f.send(body({ type: "SOMETHING_NEW" }));
+  assert(res.status === 200, `status ${res.status}`);
+  assert((await res.json()).reason === "unknown_notification_type", "reason");
+  assert(f.upserts() === 0, "no write");
+  assert(f.gates.get("uuid-1") === "ignored_unknown_type", "recorded");
+});
+
+Deno.test("ownership lookup failure: no write and retry stays possible", async () => {
+  const f = fixture({ user_id: OWNER, store_event_at: null }, {
+    lookupFails: true,
+  });
+  const res = await f.send(body());
+  assert(res.status === 500, `status ${res.status}`);
+  assert(f.upserts() === 0, "no write");
+  assert(!f.gates.has("uuid-1"), "gate released");
+});
+
+Deno.test("lookup failure AND failed gate cleanup: Apple's retry is processed, not swallowed as a duplicate", async () => {
+  const f = fixture({ user_id: OWNER, store_event_at: null }, {
+    lookupFails: true,
+    releaseFails: true,
+  });
+  const first = await f.send(body());
+  assert(first.status === 500, `status ${first.status}`);
+  assert(f.gates.get("uuid-1") === "received", "stale gate row remains");
+  f.heal();
+  const retry = await f.send(body());
+  assert(retry.status === 200, `status ${retry.status}`);
+  assert((await retry.json()).duplicate !== true, "not a duplicate");
+  assert(f.upserts() === 1, "the retry applied the notification");
+  assert(f.gates.get("uuid-1") === "applied", "now final");
+});
+
+Deno.test("a write that throws releases the gate and answers 500", async () => {
+  const f = fixture();
+  const handler = createAppleHandler({
+    bundleId: BUNDLE,
+    allowedEnvironments: ["Production"],
+    verifyJws: <T>(s: string) => Promise.resolve(JSON.parse(s.slice(3)) as T),
+    findExisting: () => Promise.resolve(null),
+    writeSubscription: () => Promise.reject(new Error("socket reset")),
+    recordEvent: (id) => {
+      f.gates.set(id, "received");
+      return Promise.resolve("new" as const);
+    },
+    releaseEvent: (id) => {
+      f.gates.delete(id);
+      return Promise.resolve();
+    },
+    settleEvent: () => Promise.resolve(),
+  });
+  const res = await handler(
+    new Request("https://x.test/", {
+      method: "POST",
+      body: JSON.stringify(body()),
+    }),
+  );
+  assert(res.status === 500, `status ${res.status}`);
+  assert(!f.gates.has("uuid-1"), "gate released");
+});
