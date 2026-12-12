@@ -64,6 +64,8 @@ void main() {
       await seedLegacy();
       expect(rawContains('app_meta', blood), isTrue, reason: 'ön koşul');
       await boot(); // yeniden başlatma → göç
+      // LIFE-245: göç kapsamsız anahtara yazar; sahibi sahiplenmeyle belli olur.
+      await HiveService.adoptLegacyProfileAndStreakForCurrentScope();
       expect(HiveService.readUserProfile(), profile);
       expect(HiveService.readAppMeta()!.containsKey('userProfile'), isFalse);
       expect(HiveService.readAppMeta()!['keep'], 1);
@@ -94,6 +96,7 @@ void main() {
       expect(HiveService.readAppMeta()!.containsKey('userProfile'), isTrue);
       await boot(); // yeniden başlatma
       await boot(); // ve bir kez daha (idempotent)
+      await HiveService.adoptLegacyProfileAndStreakForCurrentScope();
       expect(HiveService.readUserProfile(), profile);
       expect(HiveService.readAppMeta()!.containsKey('userProfile'), isFalse);
       await Hive.close();

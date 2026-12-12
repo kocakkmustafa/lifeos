@@ -5,6 +5,7 @@ import 'package:lifeos/core/localization/locale_preferences.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
+
 import 'dart:async';
 
 import 'package:lifeos/core/services/auth_service.dart';
@@ -105,6 +106,7 @@ class _LifeOSAppState extends ConsumerState<LifeOSApp>
       ScopeService.setCurrentUserId(user?.id);
       unawaited(widgetSync.onUserChanged(user?.id));
       unawaited(PremiumService.adoptLegacyEntitlementForCurrentScope());
+      unawaited(HiveService.adoptLegacyProfileAndStreakForCurrentScope());
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (!mounted || BackupLifecycle.isWiping) return;
         ref.read(appRefreshProvider.notifier).bump();
@@ -206,9 +208,8 @@ class _LifeOSAppState extends ConsumerState<LifeOSApp>
                 localizationsDelegates: AppLocalizations.localizationsDelegates,
                 supportedLocales: AppLocale.supported,
                 builder: (context, child) {
-                  Intl.defaultLocale = Localizations.localeOf(
-                    context,
-                  ).toLanguageTag();
+                  Intl.defaultLocale = Localizations.localeOf(context)
+                      .toLanguageTag();
                   return BootScreen(
                     child: AppLockGate(child: child ?? const SizedBox.shrink()),
                   );

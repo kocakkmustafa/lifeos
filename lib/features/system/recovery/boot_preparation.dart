@@ -135,6 +135,9 @@ abstract final class BootPreparation {
     } catch (e) {
       debugPrint('BootScreen: legacy entitlement adoption failed: $e');
     }
+    // LIFE-245: kapsamsız profil/seri kayıtları etkin hesaba taşınır (kendi
+    // hata yutması var; açılışı asla bloklamaz).
+    await HiveService.adoptLegacyProfileAndStreakForCurrentScope();
     // Bulut eşzamanlama bu sürümde yok: eski sürümlerden kalan açık
     // tercih sıfırlanır (gizlilik politikasıyla uyum, kCloudSyncAvailable).
     try {
