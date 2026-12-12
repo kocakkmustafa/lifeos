@@ -128,7 +128,12 @@ class GuestDataClaim {
 
     var decision = state[decisionField];
     if (decision == null) {
-      if (decideWith == null) return;
+      if (decideWith == null) {
+        // Karar henüz yok (ör. profil kutusu açılamadı): yalnız sahiplik
+        // yazılır ki sonra giren başka hesap ilk hesap sayılmasın.
+        if (state[ownerField] == null) await mark(const {});
+        return;
+      }
       // Sahiplik ve karar taşımadan ÖNCE, birlikte kalıcı.
       decision = decideWith.any((b) => _has(b, scope)) ? keep : move;
       await mark({decisionField: decision});

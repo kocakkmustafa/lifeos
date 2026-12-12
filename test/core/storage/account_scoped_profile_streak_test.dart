@@ -566,8 +566,15 @@ void main() {
     ScopeService.setCurrentUserId('hesap-a');
     await HiveService.adoptLegacyProfileAndStreakForCurrentScope();
     expect(claimState()?['profile'], isNull);
+    expect(claimState()?['owner'], 'hesap-a'); // sahiplik yine A'da
     expect(keysOf('streak_day_statuses', 'guest'), isNotEmpty);
     EncryptedBoxOpener.debugCipherProvider = () async => HiveAesCipher(key);
+    // A çıktı, B girdi, kutu artık açılıyor: B ilk hesap sayılmaz.
+    ScopeService.setCurrentUserId('hesap-b');
+    await HiveService.adoptLegacyProfileAndStreakForCurrentScope();
+    expect(HiveService.readUserProfile(), isNull);
+    expect(HiveService.readStreakDayStatuses(), isEmpty);
+    ScopeService.setCurrentUserId('hesap-a');
     await HiveService.adoptLegacyProfileAndStreakForCurrentScope();
     expect(HiveService.readUserProfile(), profileA);
     expect(HiveService.readStreakDayStatuses(), {'2026-04-04': 'sick'});

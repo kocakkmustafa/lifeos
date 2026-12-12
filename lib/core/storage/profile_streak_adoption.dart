@@ -95,11 +95,12 @@ class ProfileStreakAdoption {
       }
       // Hesap düzeyi karar (LIFE-247): profil, seri ve sağlık kutularının
       // HERHANGİ birinde hesabın kendi kaydı varsa hiçbir şey taşınmaz.
+      // Sağlık kutusu kapalıysa burada fırlar: karar eksik bilgiyle verilmez,
+      // ertelenir (catch).
       final decideWith = <Box<dynamic>>[
         profileBox,
         ...streak,
-        if (Hive.isBoxOpen(HealthEntryStore.boxName))
-          Hive.box<Map>(HealthEntryStore.boxName),
+        Hive.box<Map>(HealthEntryStore.boxName),
       ];
       await GuestDataClaim.claim(
         scope: scope,
