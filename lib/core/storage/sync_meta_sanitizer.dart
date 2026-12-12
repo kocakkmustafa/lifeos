@@ -1,3 +1,4 @@
+import 'package:lifeos/core/storage/personal_meta_box.dart';
 import 'package:lifeos/core/storage/today_focus_box.dart';
 import 'package:lifeos/core/sync/sync_error_code.dart';
 
@@ -71,6 +72,12 @@ class SyncMetaSanitizer {
     );
     if (!hasKey) return;
     await TodayFocusBox.migrateLegacy(
+      readMeta: readMeta,
+      writeMeta: writeMeta,
+      compactMeta: compactMeta,
+    );
+    // YENİ-10f: kişisel anahtarlar (hatırlatıcı, PERMA/SWLS/OKR, alışkanlık).
+    await PersonalMetaBox.migrateLegacy(
       readMeta: readMeta,
       writeMeta: writeMeta,
       compactMeta: compactMeta,

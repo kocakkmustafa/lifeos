@@ -2,6 +2,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lifeos/core/storage/hive_service.dart';
+import 'package:lifeos/core/storage/personal_meta_box.dart';
 
 /// Manages scheduled reminders for routines, medication, hydration, and goals.
 /// Uses a lightweight in-app approach (no native notification dependency).
@@ -24,8 +25,7 @@ class NotificationService {
   }
 
   static void _loadReminders() {
-    final meta = HiveService.readAppMeta() ?? {};
-    final raw = meta['reminders'] as List<dynamic>? ?? [];
+    final raw = PersonalMetaBox.read()['reminders'] as List<dynamic>? ?? [];
     _reminders.clear();
     for (final r in raw) {
       if (r is Map<String, dynamic>) {
@@ -35,11 +35,14 @@ class NotificationService {
   }
 
   static Future<void> saveReminders() async {
-    final meta = HiveService.readAppMeta() ?? {};
-    await HiveService.writeAppMeta({
-      ...meta,
-      'reminders': _reminders.map((r) => r.toMap()).toList(),
-    });
+    try {
+      await PersonalMetaBox.write({
+        'reminders': _reminders.map((r) => r.toMap()).toList(),
+      });
+    } on StateError catch (e) {
+      // Anahtar yokken yazılmaz; çağıranların çoğu sonucu beklemez.
+      debugPrint('[Notification] reminders not saved: $e');
+    }
   }
 
   static List<ScheduledReminder> get reminders =>

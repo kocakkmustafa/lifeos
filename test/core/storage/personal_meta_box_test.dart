@@ -1,0 +1,220 @@
+// YENİ-10 dilim 6: `app_meta` kişisel anahtarları şifreli kutuya göçer.
+// Kanıt ham disk baytlarıyla: düz metin dizgisi dosyada aranır.
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:hive_ce/hive.dart';
+
+import 'package:lifeos/core/security/encrypted_box_opener.dart';
+import 'package:lifeos/core/services/notification_service.dart';
+import 'package:lifeos/core/storage/hive_service.dart';
+import 'package:lifeos/core/storage/personal_meta_box.dart';
+
+void main() {
+  late Directory tempDir;
+  final testKey = List<int>.generate(32, (i) => (i * 13 + 5) % 256);
+  const probe = 'KISISEL_PROBE_YENI10F';
+  final personal = <String, dynamic>{
+    'permaScores': {
+      '2026-12-01': {'note': '${probe}_perma'},
+    },
+    'okrCycles': {
+      'c1': {'title': '${probe}_okr'},
+    },
+    'habitLogs': {
+      'h1': ['${probe}_habit'],
+    },
+    'reminders': [
+      {'id': 'r1', 'title': '${probe}_rem'},
+    ],
+  };
+
+  Future<void> boot() =>
+      HiveService.initForTesting(tempDir.path, cipher: HiveAesCipher(testKey));
+
+  bool rawContains(String box, String needle) {
+    final f = File('${tempDir.path}/$box.hive');
+    if (!f.existsSync()) return false;
+    final bytes = f.readAsBytesSync();
+    final p = utf8.encode(needle);
+    for (var i = 0; i + p.length <= bytes.length; i++) {
+      var ok = true;
+      for (var j = 0; j < p.length; j++) {
+        if (bytes[i + j] != p[j]) {
+          ok = false;
+          break;
+        }
+      }
+      if (ok) return true;
+    }
+    return false;
+  }
+
+  Future<void> seedLegacy() async {
+    await boot();
+    await HiveService.writeAppMeta({...personal, 'hydrationGoalMl': 2500});
+  }
+
+  bool metaHasPersonal() {
+    final meta = HiveService.readAppMeta() ?? const {};
+    return PersonalMetaBox.keys.any(meta.containsKey);
+  }
+
+  Future<void> migrateWith({Object? Function(String key)? readBack}) =>
+      PersonalMetaBox.migrateLegacy(
+        readMeta: HiveService.readAppMeta,
+        writeMeta: HiveService.writeAppMeta,
+        compactMeta: () async {},
+        readBack: readBack,
+      );
+
+  setUp(() async {
+    tempDir = await Directory.systemTemp.createTemp('lifeos_yeni10f_');
+    EncryptedBoxOpener.debugCipherProvider = () async => HiveAesCipher(testKey);
+  });
+
+  tearDown(() async {
+    EncryptedBoxOpener.debugCipherProvider = null;
+    await Hive.close();
+    if (tempDir.existsSync()) await tempDir.delete(recursive: true);
+  });
+
+  test(
+    '1 göç: eski düz değer yeni kutuda eşit, eski silindi, baytlar gitti',
+    () async {
+      await seedLegacy();
+      expect(rawContains('app_meta', probe), isTrue, reason: 'ön koşul');
+      await boot(); // yeniden başlatma → göç
+      final read = PersonalMetaBox.read();
+      for (final e in personal.entries) {
+        expect(jsonEncode(read[e.key]), jsonEncode(e.value), reason: e.key);
+      }
+      expect(metaHasPersonal(), isFalse);
+      expect(HiveService.readAppMeta()!['hydrationGoalMl'], 2500); // düz kalan
+      expect(
+        Hive.box<dynamic>(PersonalMetaBox.boxName).length,
+        personal.length,
+      );
+      await Hive.close();
+      expect(rawContains('app_meta', probe), isFalse);
+      expect(rawContains(PersonalMetaBox.boxName, probe), isFalse);
+      expect(
+        File('${tempDir.path}/${PersonalMetaBox.boxName}.hive').existsSync(),
+        isTrue,
+      );
+    },
+  );
+
+  test(
+    '2 yarıda kesilme: kopya var, eski duruyor → yeniden göç tamamlar',
+    () async {
+      await seedLegacy();
+      final box = await EncryptedBoxOpener.open<dynamic>(
+        PersonalMetaBox.boxName,
+      );
+      await box.put(
+        'permaScores',
+        personal['permaScores'],
+      ); // yalnız biri kopyalı
+      await box.flush();
+      expect(metaHasPersonal(), isTrue);
+      await boot();
+      await boot(); // idempotent
+      expect(metaHasPersonal(), isFalse);
+      final read = PersonalMetaBox.read();
+      for (final e in personal.entries) {
+        expect(jsonEncode(read[e.key]), jsonEncode(e.value), reason: e.key);
+      }
+    },
+  );
+
+  test('3 doğrulama başarısızsa eski kopya SİLİNMEZ', () async {
+    await seedLegacy();
+    await migrateWith(readBack: (_) => null);
+    for (final k in personal.keys) {
+      expect(HiveService.readAppMeta()!.containsKey(k), isTrue, reason: k);
+    }
+    expect(rawContains('app_meta', probe), isTrue);
+    await migrateWith(); // sonraki açılış: doğrulanır, silinir
+    expect(metaHasPersonal(), isFalse);
+  });
+
+  test('4 anahtarsız: göç yok, veri yerinde, yazma fırlatır', () async {
+    EncryptedBoxOpener.debugCipherProvider = null;
+    await HiveService.initForTesting(tempDir.path);
+    await HiveService.writeAppMeta({...personal});
+    await HiveService.initForTesting(tempDir.path);
+    for (final k in personal.keys) {
+      expect(HiveService.readAppMeta()!.containsKey(k), isTrue, reason: k);
+    }
+    expect(
+      File('${tempDir.path}/${PersonalMetaBox.boxName}.hive').existsSync(),
+      isFalse,
+    );
+    expect(
+      jsonEncode(PersonalMetaBox.read()['okrCycles']),
+      jsonEncode(personal['okrCycles']),
+    ); // salt okuma geri düşme
+    await expectLater(
+      PersonalMetaBox.write({'okrCycles': <String, dynamic>{}}),
+      throwsStateError,
+    );
+    expect(rawContains('app_meta', probe), isTrue);
+  });
+
+  test(
+    '5 yazma/okuma yolu yeni kutuda; app_meta kişisel anahtar almaz',
+    () async {
+      await boot();
+      await PersonalMetaBox.write({...personal, 'hydrationGoalMl': 1});
+      expect(metaHasPersonal(), isFalse);
+      expect(
+        HiveService.readAppMeta()?.containsKey('hydrationGoalMl'),
+        isNot(true),
+        reason: 'kişisel olmayan anahtar kutuya da yazılmaz',
+      );
+      NotificationService.addReminder(
+        const ScheduledReminder(
+          id: 'r9',
+          title: '${probe}_svc',
+          category: 'custom',
+          hour: 8,
+          minute: 0,
+        ),
+      );
+      await NotificationService.saveReminders();
+      // addReminder kendi kaydını beklemeden başlatır; bitsin (kutu kapanmadan).
+      await Future<void>.delayed(const Duration(milliseconds: 300));
+      expect(metaHasPersonal(), isFalse);
+      expect(jsonEncode(PersonalMetaBox.read()['reminders']), contains('r9'));
+      await Hive.close();
+      expect(rawContains('app_meta', probe), isFalse);
+      expect(rawContains(PersonalMetaBox.boxName, probe), isFalse);
+    },
+  );
+
+  test('6 kutuda anahtar varken bayat eski kopya değil yeni döner', () async {
+    await boot();
+    await PersonalMetaBox.write({'okrCycles': personal['okrCycles']});
+    await HiveService.writeAppMeta({
+      'okrCycles': {'x': 'BAYAT'},
+    });
+    expect(
+      jsonEncode(PersonalMetaBox.read()['okrCycles']),
+      jsonEncode(personal['okrCycles']),
+    );
+  });
+
+  test('7 hesap silmede yeni kutu dosyası ve baytlar gider', () async {
+    await boot();
+    await PersonalMetaBox.write(personal);
+    await HiveService.clearAllUserData();
+    expect(
+      File('${tempDir.path}/${PersonalMetaBox.boxName}.hive').existsSync(),
+      isFalse,
+    );
+    expect(PersonalMetaBox.read(), isEmpty);
+    expect(rawContains(PersonalMetaBox.boxName, probe), isFalse);
+  });
+}
