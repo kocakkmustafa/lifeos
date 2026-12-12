@@ -55,7 +55,9 @@ void main() {
                   for (final key in Hive.box<Map>(name).keys)
                     key.toString(): Hive.box<Map>(name).get(key),
                 },
-              'journal': Hive.box<dynamic>('lifeos').get('journal_entries'),
+              'journal': Hive.box<dynamic>(
+                'lifeos',
+              ).get('${ScopeService.currentScope()}::journal_entries'),
             }),
           )
           as Map<String, Object?>;
@@ -146,7 +148,7 @@ void main() {
       entityType: 'entry',
       deviceId: 'synthetic-d07-device',
     );
-    await HiveService.writeBox('journal_entries', [
+    await HiveService.writeJournalEntries([
       {
         'id': 'original-journal',
         'date': '2026-09-01T00:00:00.000',

@@ -5,6 +5,8 @@ import 'package:meta/meta.dart';
 import 'package:flutter_riverpod/legacy.dart';
 import 'package:uuid/uuid.dart';
 import 'package:lifeos/app/di/repository_providers.dart';
+import 'package:lifeos/core/services/app_refresh.dart';
+import 'package:lifeos/core/services/scope_service.dart';
 import 'package:lifeos/core/storage/hive_service.dart';
 import 'package:lifeos/domain/models/cross_module/daily_entry.dart';
 import 'package:lifeos/features/journal/domain/models/journal_entry.dart';
@@ -18,7 +20,10 @@ final journalProvider = StateNotifierProvider<JournalProvider, JournalState>((
   // kullanıcı eylemi = günlük kaydı; başarılı her kayıtta gün satırının
   // hasLifeEntry bayrağı kaldırılır (upsert; diğer modül bayrakları korunur,
   // yazım LogChangedEvent yayar → özet arka planda tazelenir).
-  return JournalProvider(
+  late final JournalProvider notifier;
+  // LIFE-249: hesap değişince (appRefresh) liste yeni hesaba göre yüklenir.
+  ref.listen(appRefreshProvider, (_, _) => notifier.reloadIfScopeChanged());
+  return notifier = JournalProvider(
     onEntryPersisted: (date) async {
       final dateStr =
           '${date.year.toString().padLeft(4, '0')}-'
@@ -88,7 +93,13 @@ class JournalState {
 }
 
 class JournalProvider extends StateNotifier<JournalState> {
-  static const String _journalBox = 'journal_entries';
+  /// Listenin yüklendiği hesap kapsamı.
+  String _loadedScope = ScopeService.currentScope();
+
+  /// Hesap değiştiyse listeyi yeni hesabın kaydından yeniden yükler.
+  void reloadIfScopeChanged() {
+    if (_loadedScope != ScopeService.currentScope()) _loadEntries();
+  }
 
   JournalProvider({this.onEntryPersisted}) : super(const JournalState()) {
     _initialize();
@@ -106,6 +117,7 @@ class JournalProvider extends StateNotifier<JournalState> {
   /// Load all entries from Hive and sort by date descending
   void _loadEntries() {
     try {
+      _loadedScope = ScopeService.currentScope();
       final entries = _readJournalEntries();
       entries.sort((a, b) => b.date.compareTo(a.date));
       state = state.copyWith(entries: entries, filteredEntries: entries);
@@ -174,20 +186,16 @@ class JournalProvider extends StateNotifier<JournalState> {
   /// başka giriş kalmadıysa bayrağı düşürür.
   Future<void> deleteEntry(String id) async {
     final removedDate = getEntryById(id)?.date;
+    final scope = ScopeService.currentScope(); // await'ten önce
     try {
-      final rawData = HiveService.readBox(_journalBox) as List?;
-      if (rawData != null) {
-        final entries = rawData
-            .whereType<Map<dynamic, dynamic>>()
-            .map((item) {
-              final map = Map<String, dynamic>.from(item);
-              return JournalEntry.fromMap(map);
-            })
-            .where((e) => e.id != id)
-            .toList();
-
-        final data = entries.map((e) => e.toMap()).toList();
-        await HiveService.writeBox(_journalBox, data);
+      final raw = HiveService.readJournalEntriesRaw();
+      if (raw.isNotEmpty) {
+        final data = [
+          for (final m in raw)
+            if (JournalEntry.fromMap(m).id != id)
+              JournalEntry.fromMap(m).toMap(),
+        ];
+        await HiveService.writeJournalEntries(data, scope: scope);
       }
       _loadEntries();
       final hook = onEntryPersisted;
@@ -312,27 +320,15 @@ class JournalProvider extends StateNotifier<JournalState> {
 
   /// Save an entry to Hive
   Future<void> _saveEntry(JournalEntry entry) async {
+    final scope = ScopeService.currentScope(); // await'ten önce
     try {
-      final rawData = HiveService.readBox(_journalBox) as List?;
-      final List<Map<String, dynamic>> entries = [];
-
-      if (rawData != null) {
-        for (final item in rawData) {
-          if (item is Map<dynamic, dynamic>) {
-            final map = Map<String, dynamic>.from(item);
-            final e = JournalEntry.fromMap(map);
-            if (e.id != entry.id) {
-              entries.add(e.toMap());
-            }
-          }
-        }
+      final entries = <Map<String, dynamic>>[];
+      for (final map in HiveService.readJournalEntriesRaw()) {
+        final e = JournalEntry.fromMap(map);
+        if (e.id != entry.id) entries.add(e.toMap());
       }
-
-      // Add the new/updated entry
       entries.add(entry.toMap());
-
-      // Save back to Hive
-      await HiveService.writeBox(_journalBox, entries);
+      await HiveService.writeJournalEntries(entries, scope: scope);
     } catch (e) {
       debugPrint('Failed to save entry: $e');
       rethrow;
@@ -342,17 +338,9 @@ class JournalProvider extends StateNotifier<JournalState> {
   /// Read all journal entries from Hive
   List<JournalEntry> _readJournalEntries() {
     try {
-      final rawData = HiveService.readBox(_journalBox) as List?;
-      if (rawData == null || rawData.isEmpty) return [];
-
-      return rawData
-          .whereType<Map<dynamic, dynamic>>()
-          .map((item) {
-            final map = Map<String, dynamic>.from(item);
-            return JournalEntry.fromMap(map);
-          })
-          .toList()
-          .cast<JournalEntry>();
+      return HiveService.readJournalEntriesRaw()
+          .map(JournalEntry.fromMap)
+          .toList();
     } catch (e) {
       debugPrint('Failed to read journal entries: $e');
       return [];
