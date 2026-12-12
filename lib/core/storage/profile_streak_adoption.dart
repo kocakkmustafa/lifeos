@@ -30,7 +30,32 @@ class ProfileStreakAdoption {
   @visibleForTesting
   static void debugReset() => _guestAdoptedThisSession = false;
 
+  /// Çağrılar sıraya girer (açılış çağrısı ile auth dinleyicisininki üst üste
+  /// binip veriyi iki kapsama kopyalayamaz); her çağrı işareti ve kapsamı
+  /// zincirin İÇİNDE, kendi sırası gelince okur.
+  static Future<void> _tail = Future<void>.value();
+
   static Future<void> run({
+    required bool ready,
+    required Map<String, dynamic>? Function() readMeta,
+    required Future<void> Function(Map<String, dynamic>) writeMeta,
+    required List<Box<Map>> Function() streakBoxes,
+    required void Function() notify,
+  }) {
+    final next = _tail.then(
+      (_) => _run(
+        ready: ready,
+        readMeta: readMeta,
+        writeMeta: writeMeta,
+        streakBoxes: streakBoxes,
+        notify: notify,
+      ),
+    );
+    _tail = next.catchError((Object _) {});
+    return next;
+  }
+
+  static Future<void> _run({
     required bool ready,
     required Map<String, dynamic>? Function() readMeta,
     required Future<void> Function(Map<String, dynamic>) writeMeta,

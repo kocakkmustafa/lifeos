@@ -130,6 +130,12 @@ void main() {
     '6a göç başarısızken okuma eski kopyayı döndürür, app_meta değişmez',
     () async {
       await seedLegacy();
+      // LIFE-245: eski kopya yalnız sahiplenen kapsama (misafir) görünür.
+      await HiveService.writeAppMeta({
+        'userProfile': profile,
+        'keep': 1,
+        'profileStreakAdoptedBy': 'guest',
+      });
       final before = File('${tempDir.path}/app_meta.hive').readAsBytesSync();
       final metaBefore = Map<String, dynamic>.from(HiveService.readAppMeta()!);
       // Göç hiç çalışmadı: yeni kutu açık değil.
@@ -165,7 +171,10 @@ void main() {
     // aynı koruma (:~287) bu ortamda ayrıca sürülemez.
     EncryptedBoxOpener.debugCipherProvider = null;
     await HiveService.initForTesting(tempDir.path);
-    await HiveService.writeAppMeta({'userProfile': profile});
+    await HiveService.writeAppMeta({
+      'userProfile': profile,
+      'profileStreakAdoptedBy': 'guest',
+    });
     await HiveService.initForTesting(tempDir.path);
     expect(HiveService.readAppMeta()!.containsKey('userProfile'), isTrue);
     expect(File('${tempDir.path}/user_profile.hive').existsSync(), isFalse);

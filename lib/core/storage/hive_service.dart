@@ -1418,20 +1418,20 @@ class HiveService {
     _notifyDataChanged();
   }
 
-  /// Kullanıcı profili (Ben → Kimliğin). `app_meta` içinde tek harita.
-  ///
-  /// NEDEN BURADA (DEFTER L-023, 2026-07-25): profil ekranı mock değerlerle
-  /// açılıyor ve "Kaydet" HİÇBİR ŞEY yazmıyordu — 600 ms sahte gecikme +
-  /// "Profil güncellendi" mesajı (`// Simulate save`). Kullanıcı gerçek
-  /// boy/kilo/kan grubu/kronik hastalık girip onay alıyor, veri kayboluyordu.
-  ///
-  /// Drift'teki `userProfiles` tablosu KULLANILMADI: onu besleyen tek yol
-  /// ulaşılamaz eski modül-onboarding'i ve okuyucusu yok (L-022) — canlı
-  /// ayarlar zaten app_meta'da yaşıyor (reduceMotion, hydrationGoalMl…).
+  /// Kullanıcı profili (Ben → Kimliğin), hesaba bağlı şifreli kutuda
+  /// (DEFTER L-023: ekran eskiden hiçbir şey yazmıyordu; Drift `userProfiles`
+  /// kullanılmadı, L-022).
   static Map<String, dynamic>? readUserProfile() =>
       UserProfileStore.read(legacy: _legacyUserProfile);
 
-  static Map<String, dynamic>? _legacyUserProfile() {
+  static String? _profileOwner() =>
+      readAppMeta()?[ProfileStreakAdoption.adoptedByKey] as String?;
+
+  /// Eski kopya yalnız sahiplenen kapsama salt-okur görünür (LIFE-245).
+  static Map<String, dynamic>? _legacyUserProfile() =>
+      _profileOwner() == _scope() ? _legacyUserProfileRaw() : null;
+
+  static Map<String, dynamic>? _legacyUserProfileRaw() {
     final raw = readAppMeta()?['userProfile'];
     return raw is Map ? Map<String, dynamic>.from(raw) : null;
   }
@@ -1441,7 +1441,8 @@ class HiveService {
 
   /// YENİ-10a: eski `app_meta.userProfile` → şifreli `user_profile` kutusu.
   static Future<void> _migrateUserProfile() => UserProfileStore.migrateFrom(
-    readLegacy: _legacyUserProfile,
+    readLegacy: _legacyUserProfileRaw,
+    adoptedBy: _profileOwner,
     deleteLegacy: () async {
       final cur = readAppMeta() ?? {};
       final rest = Map<String, dynamic>.of(cur)..remove('userProfile');
@@ -2394,8 +2395,7 @@ class HiveService {
     ...accountScopedPersonalBoxNames,
   };
 
-  /// Kapsamsız profil/seri kayıtlarını etkin hesaba taşır; kurallar
-  /// [ProfileStreakAdoption] belgesinde.
+  /// Kapsamsız profil/seri → etkin hesap; kurallar [ProfileStreakAdoption]'da.
   static Future<void> adoptLegacyProfileAndStreakForCurrentScope() =>
       ProfileStreakAdoption.run(
         ready: _initialized,

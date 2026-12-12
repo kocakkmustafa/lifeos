@@ -19,6 +19,10 @@ import 'package:lifeos/core/storage/scope_key_move.dart';
 /// `HiveService.adoptLegacyProfileAndStreakForCurrentScope` ile taşınır.
 /// Hesap silme yalnız o hesabın anahtarını siler; yerel sıfırlama kutuyu
 /// defter + disk taramasıyla topluca siler.
+///
+/// Bilinen sınır: taşıma sırasında hedefte FARKLI bir kayıt varsa (hesabın
+/// kendi verisi kazanır) kapsamsız/eski kopya silinmeden kalır; okunmaz ve
+/// dışa aktarıma girmez, yalnız yerel sıfırlamayla gider.
 class UserProfileStore {
   UserProfileStore._();
 
@@ -43,8 +47,9 @@ class UserProfileStore {
     String? scope,
   }) {
     if (Hive.isBoxOpen(boxName)) {
-      final raw = Hive.box<dynamic>(boxName)
-          .get(scopedKey(scope ?? ScopeService.currentScope()));
+      final raw = Hive.box<dynamic>(
+        boxName,
+      ).get(scopedKey(scope ?? ScopeService.currentScope()));
       if (raw is Map) return Map<String, dynamic>.from(raw);
     }
     return legacy?.call();
@@ -60,9 +65,11 @@ class UserProfileStore {
   }
 
   /// Yalnız [scope]'un profilini siler (hesap silme). Silinen sayısını döner.
+  /// Kutu kapalıysa ama diskte varsa şifreli açıcıyla açılır; açılamazsa hata
+  /// fırlar (hesap silme "eksik" raporlar, veri silinmiş sayılmaz).
   static Future<int> deleteScope(String scope) async {
-    if (!Hive.isBoxOpen(boxName)) return 0;
-    final box = Hive.box<dynamic>(boxName);
+    if (!Hive.isBoxOpen(boxName) && !await Hive.boxExists(boxName)) return 0;
+    final box = await _open();
     final key = scopedKey(scope);
     if (!box.containsKey(key)) return 0;
     await box.delete(key);
@@ -85,17 +92,23 @@ class UserProfileStore {
     required Map<String, dynamic>? Function() readLegacy,
     required Future<void> Function() deleteLegacy,
     @visibleForTesting Map<String, dynamic>? Function()? readBack,
+    String? Function()? adoptedBy,
   }) async {
     final box = await _open();
     final legacyRaw = readLegacy();
     if (legacyRaw == null) return;
     final legacy = Map<String, dynamic>.from(legacyRaw);
-    // Hedef KAPSAMSIZ `profile` anahtarıdır; sahibi (ilk giren hesap)
-    // `adoptLegacyProfileAndStreakForCurrentScope` ile belirlenir.
-    if (box.get(legacyKey) is! Map) {
-      await box.put(legacyKey, legacy);
+    // Hedef: sahiplenme işareti konmuşsa sahibinin `<kapsam>::profile`ı
+    // (farklı kayıt varsa ÜZERİNE YAZILMAZ, eski kopya app_meta'da kalır);
+    // yoksa KAPSAMSIZ `profile` (sahibi ilk girişte belirlenir).
+    final owner = adoptedBy?.call();
+    final target = owner == null ? legacyKey : scopedKey(owner);
+    final existing = box.get(target);
+    if (owner != null && existing is Map && !_deepEq(existing, legacy)) return;
+    if (existing is! Map) {
+      await box.put(target, legacy);
       await box.flush();
-      final raw = box.get(legacyKey);
+      final raw = box.get(target);
       final back = readBack != null
           ? readBack()
           : (raw is Map ? Map<String, dynamic>.from(raw) : null);

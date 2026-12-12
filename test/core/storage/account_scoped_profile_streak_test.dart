@@ -108,6 +108,105 @@ void main() {
     expect(HiveService.readUserProfile(), profileA);
   });
 
+  test('LIFE-245 #1 üst üste binen iki sahiplenme çağrısı: kayıt tek yerde, '
+      'kopya yok', () async {
+    await seedLegacy();
+    final first = HiveService.adoptLegacyProfileAndStreakForCurrentScope();
+    await Future<void>.delayed(Duration.zero); // ilk çağrı yarıda
+    ScopeService.setCurrentUserId('hesap-x');
+    final second = HiveService.adoptLegacyProfileAndStreakForCurrentScope();
+    await Future.wait([first, second]);
+    final keys = Hive.box<dynamic>('user_profile').keys
+        .map((k) => k.toString())
+        .where((k) => k.endsWith('profile'))
+        .toList();
+    expect(keys, hasLength(1), reason: '$keys');
+    final dayKeys = Hive.box<Map>('streak_day_statuses').keys.toList();
+    expect(dayKeys, hasLength(1), reason: '$dayKeys');
+    final owner = HiveService.readAppMeta()!['profileStreakAdoptedBy'];
+    expect(keys.single, '$owner::profile');
+    expect(dayKeys.single, '$owner::2026-01-01');
+  });
+
+  test('LIFE-245 #2 app_meta eski kopyası yalnız sahiplenen kapsama '
+      'salt-okur döner', () async {
+    await HiveService.writeAppMeta({
+      'userProfile': profileA,
+      'profileStreakScopeAdopted': true,
+      'profileStreakAdoptedBy': 'hesap-a',
+    });
+    ScopeService.setCurrentUserId('hesap-b');
+    expect(HiveService.readUserProfile(), isNull);
+    ScopeService.setCurrentUserId(null);
+    expect(HiveService.readUserProfile(), isNull);
+    ScopeService.setCurrentUserId('hesap-a');
+    expect(HiveService.readUserProfile(), profileA);
+    // Veri silinmedi, yalnız gizli.
+    expect(HiveService.readAppMeta()!['userProfile'], profileA);
+  });
+
+  test('LIFE-245 #3 işaret konduktan sonra çalışan ertelenmiş göç profili '
+      'sahibinin kapsamına yazar', () async {
+    await HiveService.writeAppMeta({
+      'userProfile': profileA,
+      'profileStreakScopeAdopted': true,
+      'profileStreakAdoptedBy': 'hesap-a',
+    });
+    await boot(); // göç
+    expect(HiveService.readAppMeta()!.containsKey('userProfile'), isFalse);
+    final box = Hive.box<dynamic>('user_profile');
+    expect(box.containsKey('profile'), isFalse);
+    ScopeService.setCurrentUserId('hesap-a');
+    expect(HiveService.readUserProfile(), profileA);
+    ScopeService.setCurrentUserId('hesap-b');
+    expect(HiveService.readUserProfile(), isNull);
+  });
+
+  test('LIFE-245 #3b sahibin kapsamında farklı kayıt varsa göç üzerine '
+      'yazmaz, app_meta kopyası kalır', () async {
+    ScopeService.setCurrentUserId('hesap-a');
+    await HiveService.writeUserProfile(profileB);
+    await HiveService.writeAppMeta({
+      'userProfile': profileA,
+      'profileStreakScopeAdopted': true,
+      'profileStreakAdoptedBy': 'hesap-a',
+    });
+    await boot();
+    expect(HiveService.readUserProfile(), profileB);
+    expect(HiveService.readAppMeta()!['userProfile'], profileA);
+  });
+
+  test('LIFE-245 #4 kutu kapalıyken hesap silme yine o hesabın profilini '
+      'siler', () async {
+    for (final s in ['hesap-a', 'hesap-b']) {
+      ScopeService.setCurrentUserId(s);
+      await HiveService.writeUserProfile(s == 'hesap-a' ? profileA : profileB);
+    }
+    await Hive.box<dynamic>('user_profile').close();
+    await HiveService.clearScopeData('hesap-a');
+    ScopeService.setCurrentUserId('hesap-a');
+    expect(HiveService.readUserProfile(), isNull);
+    ScopeService.setCurrentUserId('hesap-b');
+    expect(HiveService.readUserProfile(), profileB);
+  });
+
+  test('LIFE-245 #4b kutu kapalı ve açılamıyorsa hesap silme eksik raporlar, '
+      'veri silinmez', () async {
+    ScopeService.setCurrentUserId('hesap-a');
+    await HiveService.writeUserProfile(profileA);
+    await Hive.box<dynamic>('user_profile').close();
+    EncryptedBoxOpener.debugCipherProvider = () async => null;
+    await expectLater(
+      HiveService.clearScopeData('hesap-a'),
+      throwsA(isA<HiveWipeIncomplete>()),
+    );
+    EncryptedBoxOpener.debugCipherProvider = () async => HiveAesCipher(key);
+    expect(HiveService.readUserProfile(), isNull); // kutu kapalı: okunmaz
+    await HiveService.clearScopeData('hesap-b'); // başka hesap: dokunmaz
+    final box = await UserProfileStore.open();
+    expect(box.get('hesap-a::profile'), profileA);
+  });
+
   test('(c) Hive hazır değilken çağrı işaret koymaz, sonra çalışır', () async {
     await seedLegacy();
     ScopeService.setCurrentUserId('hesap-a');
