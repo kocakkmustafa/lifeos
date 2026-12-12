@@ -80,5 +80,39 @@ R="$(mk g)"; git -C "$R" rm -q -r rust >/dev/null 2>&1; git -C "$R" -c user.emai
 run "$R" og; rc=$?; L="$(last og)"
 { [ "$rc" -eq 0 ] && echo "$L" | grep -q '^CI-LOCAL PASS · .* · unrun=0 · skip=1(rust) · '; } && ok "rust/ yok: skip=1(rust), PASS" || bad "G skip: rc=$rc son='$L'"
 
+# H) Yeniden giriş koruması (iç içe kilit isteği yok). Sahte kilit aracı her çağrıyı ve çocuğa geçen
+#    AGIR_IS_KILIDI_TUTULUYOR değerini kaydeder, sonra komutu koşar. Dış ortamdaki değer sızmasın diye env -u.
+cat > "$TMP/fakelock" <<'EOF'
+#!/bin/sh
+echo "calistir tutuluyor=${AGIR_IS_KILIDI_TUTULUYOR:-bos}" >> "$FAKE_LOCK_LOG"
+[ "$1" = calistir ] && [ "$2" = -- ] || exit 64
+shift 2
+exec "$@"
+EOF
+chmod +x "$TMP/fakelock"
+R="$(mk h)"
+# H1) kilit tutulmuyor: üç ağır adım (rust, test, apk_smoke) kilidi ister, çocuğa tutuluyor=1 geçer, makbuz kilit=evet.
+: > "$TMP/h1.lock"
+env -u AGIR_IS_KILIDI_TUTULUYOR FAKE_LOCK_LOG="$TMP/h1.lock" AGIR_IS_KILIDI="$TMP/fakelock" PATH="$R/bin:/usr/bin:/bin" \
+  "$R/tool/ci_local.sh" --out "$TMP/oh1" >/dev/null 2>&1; rc=$?; L="$(last oh1)"
+{ [ "$rc" -eq 0 ] && echo "$L" | grep -q '^CI-LOCAL PASS · .* · kilit=evet · ' \
+  && [ "$(grep -c . "$TMP/h1.lock")" = 3 ] && [ "$(grep -c 'tutuluyor=1$' "$TMP/h1.lock")" = 3 ]; } \
+  && ok "kilit tutulmuyor: 3 ağır adım kilit ister, çocuğa tutuluyor=1, kilit=evet" \
+  || bad "H1: rc=$rc son='$L' kilit-kaydı='$(tr '\n' ';' < "$TMP/h1.lock")'"
+# H2) çağıran kilidi tutuyor: hiçbir adım kilidi yeniden istemez (iç içe bekleme yok), makbuz kilit=dış, PASS.
+: > "$TMP/h2.lock"
+AGIR_IS_KILIDI_TUTULUYOR=1 FAKE_LOCK_LOG="$TMP/h2.lock" AGIR_IS_KILIDI="$TMP/fakelock" PATH="$R/bin:/usr/bin:/bin" \
+  "$R/tool/ci_local.sh" --out "$TMP/oh2" >/dev/null 2>&1; rc=$?; L="$(last oh2)"
+{ [ "$rc" -eq 0 ] && echo "$L" | grep -q '^CI-LOCAL PASS · .* · kilit=dış · ' && [ ! -s "$TMP/h2.lock" ] \
+  && [ "$(awk -F'\t' '$4=="dış"' "$TMP/oh2/steps.tsv" | wc -l | tr -d ' ')" = 3 ]; } \
+  && ok "kilit tutuluyor: yeniden istek 0, 3 ağır adım kilit=dış, PASS" \
+  || bad "H2: rc=$rc son='$L' kilit-kaydı='$(tr '\n' ';' < "$TMP/h2.lock")'"
+# H3) --no-lock baskındır: değişken olsa da kilit=hayır, istek 0.
+: > "$TMP/h3.lock"
+AGIR_IS_KILIDI_TUTULUYOR=1 FAKE_LOCK_LOG="$TMP/h3.lock" AGIR_IS_KILIDI="$TMP/fakelock" PATH="$R/bin:/usr/bin:/bin" \
+  "$R/tool/ci_local.sh" --no-lock --out "$TMP/oh3" >/dev/null 2>&1; rc=$?; L="$(last oh3)"
+{ [ "$rc" -eq 0 ] && echo "$L" | grep -q ' · kilit=hayır · ' && [ ! -s "$TMP/h3.lock" ]; } \
+  && ok "--no-lock + değişken: kilit=hayır, istek 0" || bad "H3: rc=$rc son='$L'"
+
 [ "$fail" -eq 0 ] && echo "ci_local makbuz testi: TEMİZ" || echo "ci_local makbuz testi: DÜŞTÜ"
 exit "$fail"

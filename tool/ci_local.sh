@@ -15,6 +15,9 @@
 # Ağır adımlar (tam test, debug APK, release AAB) `holding/bin/agir-is-kilidi calistir --` ile koşar (ortak makine kuralı,
 # Düzen §10); kilit AGIR_IS_KILIDI ortam değişkeninden ya da depo yolundan yukarı doğru `holding/bin/agir-is-kilidi` aranarak
 # bulunur. Bulunamazsa ağır adım ATLANMAZ, kilitsiz koşar ve kayıtta "kilit=yok" yazar (CI'da kilit zaten yoktur).
+# Yeniden giriş (iç içe istek yok): AGIR_IS_KILIDI_TUTULUYOR=1 ise çağıran kilidi ZATEN tutuyordur (örn.
+#   `AGIR_IS_KILIDI_TUTULUYOR=1 agir-is-kilidi calistir -- tool/ci_local.sh`); ağır adımlar kilidi yeniden istemez, kayıtta "kilit=dış".
+#   Betik kilidi kendisi aldığında adımın çocuklarına da bu değişkeni verir: adım içindeki iç içe istek ikinci yuvayı beklemez.
 #
 # Denetlenen depo: bu betiğin bulunduğu worktree (kökü betik konumundan alınır; her worktree kendi tool/ci_local.sh'ini koşar).
 #
@@ -22,7 +25,7 @@
 # --compare-ci bir CI-KARŞILAŞTIRMA satırı ekler, ama MAKBUZ HER ZAMAN result.txt'in SON satırıdır).
 # MAKBUZ (son satır; PR gövdesine konur):
 #   CI-LOCAL <sonuç> · profil=<p> · analyze=<n sorun> · test=<geçen>/<atlanan>/<düşen> · kapsama=<%|-> · unrun=<n>[(<adım,..>)] ·
-#   skip=<n>[(..)] · süre=<sn>s · kilit=<evet|hayır|yok> · out=<dizin> · taban=<8> · sha=<tam 40> · kirli=<evet|hayır>
+#   skip=<n>[(..)] · süre=<sn>s · kilit=<evet|dış|hayır|yok> · out=<dizin> · taban=<8> · sha=<tam 40> · kirli=<evet|hayır>
 # Sonuç sözcüğü: PASS yalnız profil pr/main, tüm adımlar koştu (unrun=0), ağaç temiz, HEAD koşu boyunca sabit. Öncelik:
 #   FAIL (adım düştü · kirli ağaç · HEAD değişti/okunamadı; çıkış 1) > KISMI (--only) / HIZLI (--quick; çıkış 0, kabul DEĞİL)
 #   > EKSİK (unrun>0; çıkış 2, kabul DEĞİL) > PASS (çıkış 0). PLAN = --dry-run.
@@ -60,7 +63,7 @@ while [ $# -gt 0 ]; do
     --no-lock) USE_LOCK=0 ;;
     --only) shift; ONLY="${1:-}"; [ -n "$ONLY" ] || { echo "--only adım listesi ister (örn. deno,secrets)" >&2; exit 64; } ;;
     --out) shift; OUT="${1:-}"; [ -n "$OUT" ] || { echo "--out bir dizin ister" >&2; exit 64; } ;;
-    -h|--help) sed -n '2,37p' "$0"; exit 0 ;;
+    -h|--help) sed -n '2,40p' "$0"; exit 0 ;;
     *) echo "bilinmeyen seçenek: $1 (tool/ci_local.sh --help)" >&2; exit 64 ;;
   esac
   shift
@@ -95,8 +98,13 @@ if [ "$USE_LOCK" = 1 ]; then
     done
   fi
 fi
+# Yeniden giriş koruması: çağıran kilidi zaten tutuyorsa ağır adım kilidi yeniden İSTEMEZ (iç içe istek, dış sarmalayıcı
+# bir yuvayı, başka iş öbür yuvayı tutarken sonsuz bekler). Kilit aracına dokunulmaz; yalnız bu betiğin isteği atlanır.
+LOCK_HELD=0
+[ "$USE_LOCK" = 1 ] && [ "${AGIR_IS_KILIDI_TUTULUYOR:-}" = 1 ] && LOCK_HELD=1
 LOCK_LABEL="yok"
 [ -n "$LOCK" ] && LOCK_LABEL="evet"
+[ "$LOCK_HELD" = 1 ] && LOCK_LABEL="dış"
 [ "$USE_LOCK" = 0 ] && LOCK_LABEL="hayır"
 
 # ── Adımlar ─────────────────────────────────────────────────────────────────
@@ -174,9 +182,12 @@ run_step() {
   fi
   echo "  [..] $name"
   start=$SECONDS
-  if [ "$heavy" = 1 ] && [ -n "$LOCK" ]; then
+  if [ "$heavy" = 1 ] && [ "$LOCK_HELD" = 1 ]; then
+    lock=dış
+    "$@" > "$log" 2>&1 || rc=$?
+  elif [ "$heavy" = 1 ] && [ -n "$LOCK" ]; then
     lock=evet
-    "$LOCK" calistir -- "$@" > "$log" 2>&1 || rc=$?
+    AGIR_IS_KILIDI_TUTULUYOR=1 "$LOCK" calistir -- "$@" > "$log" 2>&1 || rc=$?
   else
     [ "$heavy" = 1 ] && lock="$LOCK_LABEL"
     "$@" > "$log" 2>&1 || rc=$?
