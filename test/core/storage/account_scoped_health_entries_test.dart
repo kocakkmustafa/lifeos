@@ -1,9 +1,12 @@
 // LIFE-246: sağlık günlüğü (`health_daily_entries`) HESABA bağlıdır
 // (`<scope>::<dateKey>`); kapsamsız eski kayıt ilk giren hesaba bir kez taşınır.
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
 import 'package:archive/archive.dart';
+import 'package:health/health.dart' as sdk;
+import 'package:lifeos/features/health/integrations/health_platform_service_impl.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hive_ce/hive.dart';
@@ -342,4 +345,144 @@ void main() {
     expect(json, contains('b-benzersiz-kayit'));
     expect(json, isNot(contains('a-benzersiz-kayit')));
   });
+
+  test(
+    'LIFE-248 (a) dışa aktarım sürerken A→B: kapsam başta yakalanır, '
+    'B\'nin verisi A\'nın dökümüne girmez ve dışa aktarım iptal olur',
+    () async {
+      ScopeService.setCurrentUserId('hesap-a');
+      await HiveService.writeHealthEntry(_today(), entry('a-benzersiz-kayit'));
+      ScopeService.setCurrentUserId('hesap-b');
+      await HiveService.writeHealthEntry(_today(), entry('b-benzersiz-kayit'));
+      ScopeService.setCurrentUserId('hesap-a');
+      // Kutular kapalı: dışa aktarım açılış kapısında bekler.
+      await Hive.close();
+      final gate = Completer<void>();
+      EncryptedBoxOpener.debugCipherProvider = () async {
+        await gate.future;
+        return HiveAesCipher(key);
+      };
+      final svc = FullExportService(
+        databases: const {},
+        appVersion: '9.9.9',
+        clock: () => DateTime.utc(2026, 12, 11),
+      );
+      final pending = svc.buildZip();
+      // Beklerken hesap değişir; sonra kapı açılır.
+      ScopeService.setCurrentUserId('hesap-b');
+      gate.complete();
+      // Dosya verilmez: B'ye göre süzülmüş (A'nın adıyla sunulan) döküm yok.
+      await expectLater(pending, throwsA(isA<BackupOperationCancelled>()));
+    },
+  );
+
+  test('LIFE-248 (c) döküm süzgeci başta yakalanan kapsamı kullanır: kutu '
+      'açılırken hesap B\'ye geçip A\'ya dönse de A\'nın verisi dökülür, '
+      'B\'ninki dökülmez', () async {
+    ScopeService.setCurrentUserId('hesap-a');
+    await HiveService.writeHealthEntry(_today(), entry('a-benzersiz-kayit'));
+    ScopeService.setCurrentUserId('hesap-b');
+    await HiveService.writeHealthEntry(_today(), entry('b-benzersiz-kayit'));
+    ScopeService.setCurrentUserId('hesap-a');
+    FullExportService newSvc() => FullExportService(
+      databases: const {},
+      appVersion: '9.9.9',
+      clock: () => DateTime.utc(2026, 12, 11),
+    );
+    // Kuru koşu: kutu açılış sayısı.
+    await Hive.close();
+    var calls = 0;
+    EncryptedBoxOpener.debugCipherProvider = () async {
+      calls++;
+      return HiveAesCipher(key);
+    };
+    await newSvc().buildZip();
+    final total = calls;
+    expect(total, greaterThan(1));
+    // Asıl koşu: son açılışa dek hesap B; sonuncuda A'ya dönülür (bitiş
+    // denetimi geçer), böylece kutular B etkinken dökülür.
+    await Hive.close();
+    calls = 0;
+    EncryptedBoxOpener.debugCipherProvider = () async {
+      calls++;
+      ScopeService.setCurrentUserId(calls < total ? 'hesap-b' : 'hesap-a');
+      return HiveAesCipher(key);
+    };
+    final zip = {
+      for (final f in ZipDecoder().decodeBytes(await newSvc().buildZip()).files)
+        if (f.isFile) f.name: utf8.decode(f.content as List<int>),
+    };
+    final json = zip['boxes/health_daily_entries.json'];
+    expect(json, isNotNull);
+    expect(json, contains('a-benzersiz-kayit'));
+    expect(json, isNot(contains('b-benzersiz-kayit')));
+  });
+
+  test('LIFE-248 (b2) kapsamı yakalanmamış özet (accountScope null) hiçbir '
+      'hesaba yazılmaz', () async {
+    ScopeService.setCurrentUserId('hesap-b');
+    final svc = HealthPlatformServiceImpl(health: _GatedHealth(Future.value()));
+    final day = DateTime.now();
+    await svc.syncToHive(
+      DailyHealthSync(
+        date: day,
+        steps: 1,
+        heartRates: const [],
+        hrvReadings: const [],
+        workouts: const [],
+        activeCalories: 0,
+        basalCalories: 0,
+      ),
+    );
+    final dateKey = day.toIso8601String().split('T')[0];
+    expect(box().containsKey('hesap-b::$dateKey'), isFalse);
+    expect(box().containsKey('hesap-a::$dateKey'), isFalse);
+  });
+
+  test('LIFE-248 (b) sağlık özeti toplanırken A→B: kayıt başlatan A\'ya '
+      'yazılır, B\'ye asla yazılmaz', () async {
+    ScopeService.setCurrentUserId('hesap-a');
+    final gate = Completer<void>();
+    final fake = _GatedHealth(gate.future);
+    final svc = HealthPlatformServiceImpl(health: fake);
+    final day = DateTime.now();
+    final collecting = svc.fetchAllDailyData(day);
+    await Future<void>.delayed(Duration.zero);
+    expect(fake.reads, isNotEmpty, reason: 'toplama kapıda beklemeli');
+    ScopeService.setCurrentUserId('hesap-b');
+    gate.complete();
+    final data = await collecting;
+    await svc.syncToHive(data);
+    final dateKey = day.toIso8601String().split('T')[0];
+    expect(box().containsKey('hesap-b::$dateKey'), isFalse);
+    expect(box().containsKey('hesap-a::$dateKey'), isTrue);
+  });
+}
+
+class _GatedHealth extends sdk.Health {
+  _GatedHealth(this.gate);
+
+  final Future<void> gate;
+  final reads = <List<sdk.HealthDataType>>[];
+
+  @override
+  sdk.HealthPlatformType get platformType =>
+      sdk.HealthPlatformType.googleHealthConnect;
+
+  @override
+  bool isDataTypeAvailable(sdk.HealthDataType type) =>
+      sdk.dataTypeKeysAndroid.contains(type);
+
+  @override
+  Future<List<sdk.HealthDataPoint>> getHealthDataFromTypes({
+    required List<sdk.HealthDataType> types,
+    Map<sdk.HealthDataType, sdk.HealthDataUnit>? preferredUnits,
+    required DateTime startTime,
+    required DateTime endTime,
+    List<sdk.RecordingMethod> recordingMethodsToFilter = const [],
+  }) async {
+    reads.add(List.of(types));
+    await gate;
+    return [];
+  }
 }

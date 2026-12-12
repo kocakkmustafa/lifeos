@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lifeos/core/services/premium_service.dart';
+import 'package:lifeos/core/storage/backup_lifecycle.dart';
 import 'package:lifeos/features/export/full_export_actions.dart';
 import 'package:lifeos/features/export/presentation/full_export_screen.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
@@ -179,6 +180,29 @@ void main() {
     );
     expect(await outputExists(), isFalse);
   });
+
+  testWidgets(
+    'LIFE-248: hesap değişimiyle iptal genel hata iletisi göstermez',
+    (tester) async {
+      final cancelled = RealFullExportActions(
+        buildZip: (_) async => throw const BackupOperationCancelled(),
+        tempDir: () async => tmp,
+        shareFile: (_, _) async {},
+      );
+      await tester.pumpWidget(host(_FakeActions(cancelled)));
+      final l10n = AppLocalizations.of(
+        tester.element(find.byType(FullExportScreen)),
+      )!;
+      await tester.runAsync(() async {
+        await tester.tap(find.byKey(const ValueKey('full-export-button')));
+        await Future<void>.delayed(const Duration(milliseconds: 300));
+      });
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('full-export-error')), findsNothing);
+      expect(find.text(l10n.fullExportError), findsNothing);
+      expect(find.byKey(const ValueKey('full-export-button')), findsOneWidget);
+    },
+  );
 
   testWidgets('ekrandan çıkınca geçici dosya silinir', (tester) async {
     final actions = real(share: (_, _) async {});
