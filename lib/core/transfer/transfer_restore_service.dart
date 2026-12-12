@@ -445,6 +445,8 @@ class HiveBoxTransferValidator implements TransferHiveValidator {
           }
           return box.length > 0 && !systemBoxes.contains(name);
         });
+        // YENİ-10c: günlük kutusu şifreli; okunamaması kullanıcı verisi değil.
+        if (hasData == null && systemBoxes.contains(name)) continue;
         if (hasData == null) return TransferHiveContent.unreadable;
         if (hasData) result = TransferHiveContent.hasData;
       }

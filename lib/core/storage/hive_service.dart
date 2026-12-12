@@ -17,6 +17,7 @@ import 'package:lifeos/core/services/scope_service.dart';
 import 'package:lifeos/features/today/domain/models/daily_models.dart';
 import 'package:lifeos/core/storage/backup_models.dart';
 import 'package:lifeos/core/storage/backup_lifecycle.dart';
+import 'package:lifeos/core/storage/legacy_plain_migration.dart';
 import 'package:lifeos/core/storage/personal_boxes.dart';
 import 'package:lifeos/core/storage/user_profile_store.dart';
 
@@ -57,7 +58,7 @@ class HiveService {
   static Future<void> closeForTransfer() async {
     await Hive.close();
     _initialized = false;
-    _appHealthLogsBox = null;
+    _appHealthLogsBox = _conflictAuditsBox = null;
     _cipher = null;
   }
 
@@ -270,7 +271,7 @@ class HiveService {
             );
 
       await _openV2Boxes();
-      await _migrateUnencryptedBoxes(dir.path);
+      await _migrateUnencryptedBoxes();
       await _openAllBoxes();
     } catch (e) {
       if (e is FileSystemException && e.message.contains('lock failed')) {
@@ -452,7 +453,7 @@ class HiveService {
     // the inventory below retries them and the wipe reports incomplete.
     await progress.attempt(Hive.close);
     _initialized = false;
-    _appHealthLogsBox = null;
+    _appHealthLogsBox = _conflictAuditsBox = null;
     _cipher = null;
     if (type == FileSystemEntityType.notFound) {
       if (progress.failures != 0) throw HiveWipeIncomplete(progress.failures);
@@ -658,7 +659,10 @@ class HiveService {
 
   static Future<void> _openAppHealthLogsBox() async {
     try {
-      _appHealthLogsBox = await Hive.openBox(_appHealthLogsBoxName);
+      _appHealthLogsBox = await LegacyPlainMigration.openLog(
+        _appHealthLogsBoxName,
+        keyAvailable: _cipher != null,
+      );
     } catch (error, stackTrace) {
       debugPrint('Failed to open app health logs box: $error');
       debugPrint(stackTrace.toString());
@@ -668,7 +672,10 @@ class HiveService {
 
   static Future<void> _openConflictAuditsBox() async {
     try {
-      _conflictAuditsBox = await Hive.openBox(_conflictAuditsBoxName);
+      _conflictAuditsBox = await LegacyPlainMigration.openLog(
+        _conflictAuditsBoxName,
+        keyAvailable: _cipher != null,
+      );
     } catch (error, stackTrace) {
       debugPrint('Failed to open conflict audits box: $error');
       debugPrint(stackTrace.toString());
@@ -688,117 +695,18 @@ class HiveService {
   /// this method opens it unencrypted, copies all data, deletes the
   /// unencrypted box, and then the box will be re-opened with encryption
   /// in [_openAllBoxes].
-  static Future<void> _migrateUnencryptedBoxes(String hivePath) async {
-    if (_cipher == null) return; // No cipher, nothing to migrate to.
-
-    // Check for a migration marker so we only run this once.
-    const migrationMarkerBox = 'hive_encryption_migration';
-    final markerBox = await Hive.openBox<String>(migrationMarkerBox);
-    if (markerBox.get('migrated') == 'v1') {
-      await markerBox.close();
-      return;
-    }
-
-    debugPrint(
-      'HiveService: starting encryption migration for sensitive boxes',
-    );
-
-    for (final boxName in _sensitiveBoxNames) {
-      try {
-        // Check if the box file exists on disk — skip if it does not.
-        final boxFile = File('$hivePath/$boxName.hive');
-        if (!boxFile.existsSync()) continue;
-
-        // Attempt to open the box WITHOUT encryption (legacy format).
-        // If the box was never created, this creates a new empty one that
-        // we can safely delete.
-        // crashRecovery: false is load-bearing, not tidiness. Opening an
-        // ALREADY-ENCRYPTED box without a cipher does not throw by default —
-        // Hive decides the file is corrupt, prints "Recovering corrupted box"
-        // and TRUNCATES it to zero bytes, silently. The catch below was
-        // written expecting an exception that never arrived. With recovery
-        // off Hive throws instead, the catch fires, and the box is skipped
-        // with its data intact. (R2 finding F2, 2026-08-19: measured as
-        // 75 bytes -> 0, no exception.)
-        Box<dynamic> unencrypted;
-        try {
-          if (boxName == _dailySummariesBoxName) {
-            unencrypted = await Hive.openBox<DailySummary>(
-              boxName,
-              crashRecovery: false,
-            );
-          } else if (_sensitiveDynamicBoxNames.contains(boxName)) {
-            // Non-Map value boxes (e.g. List<dynamic>) — open untyped so the
-            // legacy read does not trip Hive's value-type guard.
-            unencrypted = await Hive.openBox<dynamic>(
-              boxName,
-              crashRecovery: false,
-            );
-          } else {
-            unencrypted = await Hive.openBox<Map>(
-              boxName,
-              crashRecovery: false,
-            );
-          }
-        } catch (e) {
-          // Box may already be encrypted from a partial migration — skip.
-          debugPrint(
-            'HiveService: skipping migration for $boxName (already encrypted or corrupt): $e',
-          );
-          continue;
-        }
-
-        if (unencrypted.isEmpty) {
-          await unencrypted.close();
-          continue;
-        }
-
-        // Read all key-value pairs.
-        final entries = <dynamic, dynamic>{};
-        for (final key in unencrypted.keys) {
-          entries[key] = unencrypted.get(key);
-        }
-
-        // Close and delete the unencrypted box.
-        await unencrypted.close();
-        await Hive.deleteBoxFromDisk(boxName);
-
-        // Re-open with encryption and write the data back.
-        Box<dynamic> encrypted;
-        if (boxName == _dailySummariesBoxName) {
-          encrypted = await Hive.openBox<DailySummary>(
-            boxName,
-            encryptionCipher: _cipher,
-          );
-        } else if (_sensitiveDynamicBoxNames.contains(boxName)) {
-          encrypted = await Hive.openBox<dynamic>(
-            boxName,
-            encryptionCipher: _cipher,
-          );
-        } else {
-          encrypted = await Hive.openBox<Map>(
-            boxName,
-            encryptionCipher: _cipher,
-          );
-        }
-        for (final entry in entries.entries) {
-          await encrypted.put(entry.key, entry.value);
-        }
-        await encrypted.close();
-
-        debugPrint(
-          'HiveService: migrated $boxName (${entries.length} entries)',
-        );
-      } catch (e) {
-        debugPrint('HiveService: failed to migrate $boxName: $e');
-        // Non-fatal — the box will be opened unencrypted as fallback.
-      }
-    }
-
-    await markerBox.put('migrated', 'v1');
-    await markerBox.close();
-    debugPrint('HiveService: encryption migration complete');
-  }
+  ///
+  /// YENİ-10c: göç [LegacyPlainMigration] ile defterden yürür; şifreli kopya
+  /// doğrulanmadan düz kaynak silinmez, `v1` işareti tek başına atlatmaz.
+  static Future<void> _migrateUnencryptedBoxes() => LegacyPlainMigration.run(
+    names: _sensitiveBoxNames,
+    keyAvailable: _cipher != null,
+    openTyped: (name) => name == _dailySummariesBoxName
+        ? EncryptedBoxOpener.open<DailySummary>(name)
+        : _sensitiveDynamicBoxNames.contains(name)
+        ? EncryptedBoxOpener.open<dynamic>(name)
+        : EncryptedBoxOpener.open<Map>(name),
+  );
 
   static Future<void> _migrateUnscopedToGuest() async {
     await _migrateBoxToGuest(_categoriesBox);
