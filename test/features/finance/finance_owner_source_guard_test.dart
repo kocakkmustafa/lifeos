@@ -16,6 +16,9 @@ final _storeAccess = RegExp(
 /// Every file allowed to touch a finance store, and the owner marker it must
 /// use. hive_service only opens/wipes the boxes plus one owner-filtered helper.
 const _ownerAware = {
+  // Çekirdek features'a bağlanamaz: süzgeç ExportFinanceOwnerScope ile enjekte
+  // edilir (gerçeklemesi FinanceOwnerEnvelope kullanır; varsayılan: sahip yok).
+  'lib/core/export/full_export_service.dart': 'scope.ownsRow(',
   'lib/core/services/finance_rules_service.dart': 'FinanceOwnerEnvelope',
   'lib/core/services/routine_notification_service.dart': 'ownerRef',
   'lib/core/storage/hive_service.dart': 'FinanceOwnerEnvelope',
