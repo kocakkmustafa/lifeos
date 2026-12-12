@@ -10,6 +10,7 @@ import 'package:hive_ce/hive.dart';
 import 'package:lifeos/core/export/full_export_service.dart';
 import 'package:lifeos/core/security/encrypted_box_opener.dart';
 import 'package:lifeos/core/services/scope_service.dart';
+import 'package:lifeos/core/storage/backup_lifecycle.dart';
 import 'package:lifeos/core/storage/health_entry_store.dart';
 import 'package:lifeos/core/storage/hive_service.dart';
 import 'package:lifeos/features/today/data/models/daily_entry.dart';
@@ -94,6 +95,50 @@ void main() {
     ScopeService.setCurrentUserId('hesap-a');
     expect(repo.listEntriesByDate(day), hasLength(1)); // B silemedi
   });
+
+  test(
+    '(1c) kutu açılışı beklenirken hesap değişirse kayıt/güncelleme/'
+    'silme başlatan hesaba gider, yeni hesabın anahtarına dokunmaz',
+    () async {
+      final repo = DailyEntryRepository();
+      await repo.ensureBoxOpen();
+      final day = DateTime.now();
+      DailyEntry mk(String id) => DailyEntry(
+        id: id,
+        date: day,
+        module: 'health',
+        trackerType: 'water',
+        value: 250,
+        unit: 'ml',
+        source: 'manual',
+        createdAt: day,
+      );
+      // Kapsam değişimi süren işlemi SONUNDA iptal sayar (BackupLifecycle);
+      // yazma o ana dek yapılmış olur: başlatan hesabın anahtarına gitmeli.
+      final cancelled = throwsA(isA<BackupOperationCancelled>());
+      ScopeService.setCurrentUserId('hesap-a');
+      final add = repo.addEntry(mk('e1'));
+      ScopeService.setCurrentUserId('hesap-b');
+      await expectLater(add, cancelled);
+      expect(box().containsKey('hesap-b::e1'), isFalse);
+      expect(box().containsKey('hesap-a::e1'), isTrue);
+      // B'de aynı kimlikli kendi kaydı var; A'nın yarıda kalan güncellemesi ve
+      // silmesi ona dokunmaz.
+      await repo.addEntry(mk('e1'));
+      ScopeService.setCurrentUserId('hesap-a');
+      final upd = repo.updateEntry('e1', value: 999);
+      ScopeService.setCurrentUserId('hesap-b');
+      await expectLater(upd, cancelled);
+      expect(box().get('hesap-a::e1')!['value'], 999);
+      expect(box().get('hesap-b::e1')!['value'], 250);
+      ScopeService.setCurrentUserId('hesap-a');
+      final del = repo.deleteEntry('e1');
+      ScopeService.setCurrentUserId('hesap-b');
+      await expectLater(del, cancelled);
+      expect(box().containsKey('hesap-a::e1'), isFalse);
+      expect(box().containsKey('hesap-b::e1'), isTrue);
+    },
+  );
 
   test('(2) kapsamsız eski kayıt ilk giren hesaba taşınır, silinmez; '
       'hedefte aynı tarih varsa hedef ezilmez', () async {
