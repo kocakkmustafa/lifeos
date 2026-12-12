@@ -493,7 +493,14 @@ void main() {
           .intersection(FullExportService.userBoxes.toSet())
           .toList();
       expect(names, isNotEmpty);
-      expect(names, containsAll(['user_profile', 'streak_day_statuses']));
+      expect(
+        names,
+        containsAll([
+          'user_profile',
+          'streak_day_statuses',
+          'health_daily_entries', // LIFE-246
+        ]),
+      );
       final expectedExcluded = <String, int>{};
       for (final name in names) {
         final Box<dynamic> box;
