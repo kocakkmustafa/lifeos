@@ -746,6 +746,10 @@ class HealthPlatformServiceImpl implements HealthPlatformService {
 
   /// Persist daily health sync data to Hive.
   Future<void> syncToHive(DailyHealthSync data) async {
+    // LIFE-248: kapsam yakalanmadıysa yazılmaz; yoksa o anki (yeni) hesaba
+    // yazılırdı.
+    final accountScope = data.accountScope;
+    if (accountScope == null) return;
     try {
       final dateKey = data.date.toIso8601String().split('T')[0];
       final jsonData = data.toJson();
@@ -753,7 +757,7 @@ class HealthPlatformServiceImpl implements HealthPlatformService {
       await HiveService.writeHealthEntry(
         dateKey,
         jsonData,
-        scope: data.accountScope,
+        scope: accountScope,
       );
 
       final meta = HiveService.readAppMeta() ?? {};

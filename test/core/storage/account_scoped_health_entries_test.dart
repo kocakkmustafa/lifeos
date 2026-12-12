@@ -350,6 +350,69 @@ void main() {
     },
   );
 
+  test('LIFE-248 (c) döküm süzgeci başta yakalanan kapsamı kullanır: kutu '
+      'açılırken hesap B\'ye geçip A\'ya dönse de A\'nın verisi dökülür, '
+      'B\'ninki dökülmez', () async {
+    ScopeService.setCurrentUserId('hesap-a');
+    await HiveService.writeHealthEntry(_today(), entry('a-benzersiz-kayit'));
+    ScopeService.setCurrentUserId('hesap-b');
+    await HiveService.writeHealthEntry(_today(), entry('b-benzersiz-kayit'));
+    ScopeService.setCurrentUserId('hesap-a');
+    FullExportService newSvc() => FullExportService(
+      databases: const {},
+      appVersion: '9.9.9',
+      clock: () => DateTime.utc(2026, 12, 11),
+    );
+    // Kuru koşu: kutu açılış sayısı.
+    await Hive.close();
+    var calls = 0;
+    EncryptedBoxOpener.debugCipherProvider = () async {
+      calls++;
+      return HiveAesCipher(key);
+    };
+    await newSvc().buildZip();
+    final total = calls;
+    expect(total, greaterThan(1));
+    // Asıl koşu: son açılışa dek hesap B; sonuncuda A'ya dönülür (bitiş
+    // denetimi geçer), böylece kutular B etkinken dökülür.
+    await Hive.close();
+    calls = 0;
+    EncryptedBoxOpener.debugCipherProvider = () async {
+      calls++;
+      ScopeService.setCurrentUserId(calls < total ? 'hesap-b' : 'hesap-a');
+      return HiveAesCipher(key);
+    };
+    final zip = {
+      for (final f in ZipDecoder().decodeBytes(await newSvc().buildZip()).files)
+        if (f.isFile) f.name: utf8.decode(f.content as List<int>),
+    };
+    final json = zip['boxes/health_daily_entries.json'];
+    expect(json, isNotNull);
+    expect(json, contains('a-benzersiz-kayit'));
+    expect(json, isNot(contains('b-benzersiz-kayit')));
+  });
+
+  test('LIFE-248 (b2) kapsamı yakalanmamış özet (accountScope null) hiçbir '
+      'hesaba yazılmaz', () async {
+    ScopeService.setCurrentUserId('hesap-b');
+    final svc = HealthPlatformServiceImpl(health: _GatedHealth(Future.value()));
+    final day = DateTime.now();
+    await svc.syncToHive(
+      DailyHealthSync(
+        date: day,
+        steps: 1,
+        heartRates: const [],
+        hrvReadings: const [],
+        workouts: const [],
+        activeCalories: 0,
+        basalCalories: 0,
+      ),
+    );
+    final dateKey = day.toIso8601String().split('T')[0];
+    expect(box().containsKey('hesap-b::$dateKey'), isFalse);
+    expect(box().containsKey('hesap-a::$dateKey'), isFalse);
+  });
+
   test('LIFE-248 (b) sağlık özeti toplanırken A→B: kayıt başlatan A\'ya '
       'yazılır, B\'ye asla yazılmaz', () async {
     ScopeService.setCurrentUserId('hesap-a');
