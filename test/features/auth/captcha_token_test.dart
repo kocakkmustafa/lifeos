@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -243,6 +244,48 @@ void main() {
       expect(auth.calls.map((c) => c.name), ['signIn', 'signUp', 'reset']);
       expect(auth.calls.map((c) => c.captchaToken), everyElement(isNull));
     });
+  });
+
+  group('platform support', () {
+    for (final platform in [TargetPlatform.linux, TargetPlatform.windows]) {
+      testWidgets('$platform: no host built, sign-in works without token', (
+        tester,
+      ) async {
+        debugDefaultTargetPlatformOverride = platform;
+        try {
+          final auth = _RecordingAuth();
+          final host = await _mount(tester, auth, siteKey: 'site-key');
+          expect(host, isNull);
+          expect(find.byType(TurnstileWidget), findsNothing);
+          expect(_submitEnabled(tester), isTrue);
+
+          await _fill(tester);
+          await tester.tap(find.byKey(const Key('auth_submit')));
+          await tester.pumpAndSettle();
+          expect(auth.calls.map((c) => c.name), ['signIn']);
+          expect(auth.calls.single.captchaToken, isNull);
+        } finally {
+          debugDefaultTargetPlatformOverride = null;
+        }
+      });
+    }
+
+    for (final platform in [
+      TargetPlatform.android,
+      TargetPlatform.iOS,
+      TargetPlatform.macOS,
+    ]) {
+      testWidgets('$platform: widget shown', (tester) async {
+        debugDefaultTargetPlatformOverride = platform;
+        try {
+          final host = await _mount(tester, _RecordingAuth(), siteKey: 'k');
+          expect(host, isNotNull);
+          expect(find.byType(TurnstileWidget), findsOneWidget);
+        } finally {
+          debugDefaultTargetPlatformOverride = null;
+        }
+      });
+    }
   });
 
   group('with site key', () {

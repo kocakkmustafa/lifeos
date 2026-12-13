@@ -116,7 +116,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
     });
     final revision = ++_operationRevision;
     bool canPublish() => mounted && revision == _operationRevision;
-    final captchaOn = ref.read(turnstileSiteKeyProvider).isNotEmpty;
+    final captchaOn = ref.read(turnstileActiveSiteKeyProvider).isNotEmpty;
     final captchaToken = captchaOn ? _captchaToken : null;
     try {
       final authService = ref.read(authServiceProvider);
@@ -295,7 +295,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
       _error = null;
       _notice = null;
     });
-    final captchaOn = ref.read(turnstileSiteKeyProvider).isNotEmpty;
+    final captchaOn = ref.read(turnstileActiveSiteKeyProvider).isNotEmpty;
     try {
       await ref
           .read(authServiceProvider)
@@ -330,7 +330,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
     final showValidation =
         _mode == AuthMode.signUp && _passwordController.text.isNotEmpty;
 
-    final siteKey = ref.watch(turnstileSiteKeyProvider);
+    final siteKey = ref.watch(turnstileActiveSiteKeyProvider);
     final captchaOn = siteKey.isNotEmpty;
     final captchaPending = captchaOn && _captchaToken == null;
     final signUpBlocked =

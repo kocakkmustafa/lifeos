@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:webview_flutter/webview_flutter.dart';
@@ -12,6 +13,27 @@ import 'package:lifeos/l10n/app_localizations.dart';
 final turnstileSiteKeyProvider = Provider<String>(
   (ref) => const String.fromEnvironment('TURNSTILE_SITE_KEY'),
 );
+
+/// `webview_flutter` ships implementations only for Android, iOS and macOS
+/// (not web, Linux or Windows). Elsewhere the WebViewController must never be
+/// built, so the challenge is treated as not configured: no widget, requests
+/// go without a token, and a server-side `captcha_failed` takes the existing
+/// error path.
+bool turnstileSupportedOnPlatform() {
+  if (kIsWeb) return false;
+  return switch (defaultTargetPlatform) {
+    TargetPlatform.android ||
+    TargetPlatform.iOS ||
+    TargetPlatform.macOS => true,
+    _ => false,
+  };
+}
+
+/// Whether the CAPTCHA is active: a site key is set and the platform can host it.
+final turnstileActiveSiteKeyProvider = Provider<String>((ref) {
+  final key = ref.watch(turnstileSiteKeyProvider);
+  return turnstileSupportedOnPlatform() ? key : '';
+});
 
 /// Origin Turnstile validates against its widget's hostname list (the
 /// hostname must be listed in the Cloudflare widget; unverified on device).
