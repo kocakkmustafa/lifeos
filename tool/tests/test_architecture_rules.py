@@ -219,6 +219,42 @@ class WriteGateTests(unittest.TestCase):
             "await _db.update(_db.todayCardConfigs).write(c);\n")})
         self.assertEqual({r for r, _a, _b in got} & {"GATE-HIVE", "GATE-DRIFT"}, set())
 
+    def count(self, text, key):
+        got = self.found({"features/f/a.dart": text})
+        return sum(int(t) for r, _a, t in got if r == key)
+
+    def test_drift_forms_are_caught(self):
+        cases = {
+            "multiline trailing comma delete": "await (_db.delete(\n  _db.edges,\n)..where((e) => e.id.equals(1))).go();\n",
+            "update(variable)": "await (_db.update(table)..where((_) => x)).write(b);\n",
+            "customUpdate": "await _db.customUpdate(\n  'DELETE FROM t',\n);\n",
+            "customStatement": "await db.customStatement('x');\n",
+            "batch": "await _db.batch((b) {});\n",
+            "batch insertAll": "b.insertAll(_db.courses, rows);\n",
+            "insertOnConflictUpdate": "await _db\n    .into(_db.cells)\n    .insertOnConflictUpdate(c);\n",
+            "alıcısız Drift sınıfı": "class B extends _$B {\n  f() => delete(edges).go();\n}\n",
+        }
+        for name, text in cases.items():
+            self.assertGreaterEqual(self.count(text, "GATE-DRIFT"), 1, name)
+
+    def test_drift_lookalikes_are_not_caught(self):
+        text = "await box.delete(key);\nawait file.delete();\nawait _storage.delete(key: k);\nmap.update(k, f);\n"
+        self.assertEqual(self.count(text, "GATE-DRIFT"), 0)
+
+    def test_hive_instance_cascade_and_alias_forms(self):
+        for text in ("HiveService.instance.writeTrackerEntry(a, b);", "HiveService\n  .deleteLifestyleActivity(id);",
+                     "HiveService..writeCategory(a, b);", "await HiveService.deleteTrackerByStorageKey(k);",
+                     "await HiveService.writeBox(k, d);", "final f = HiveService.writeTracker;"):
+            self.assertEqual(self.count(text, "GATE-HIVE"), 1, text)
+        self.assertEqual(self.count("HiveService.writeTrackers(x);", "GATE-HIVE"), 1)
+        self.assertEqual(self.count("HiveService.writeAppMeta(x); HiveService.writeTombstoneRaw(x);", "GATE-HIVE"), 0)
+
+    def test_url_in_string_does_not_hide_call(self):
+        text = "final u = 'https://x.y/z'; await HiveService.writeTrackerEntry(a, b);\n"
+        self.assertEqual(self.count(text, "GATE-HIVE"), 1)
+        # dize içindeki çağrı metni sayılmaz
+        self.assertEqual(self.count("final s = 'HiveService.writeTrackerEntry(x)';\n", "GATE-HIVE"), 0)
+
     def test_feature_layer_hive_call_is_new_violation(self):
         with make_repo({"features/f/a.dart": HIVE_CALL}) as root:
             open(os.path.join(root, "tool", "architecture_baseline.tsv"), "w").close()
