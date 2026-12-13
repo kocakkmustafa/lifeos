@@ -7794,6 +7794,35 @@ class AppLocalizationsEs extends AppLocalizations {
       'No pudimos completar esta solicitud. Inténtalo de nuevo.';
 
   @override
+  String get authErrorCaptchaFailed =>
+      'No se superó la verificación de seguridad. Inténtalo de nuevo.';
+
+  @override
+  String get authCaptchaLabel => 'Verificación de seguridad';
+
+  @override
+  String get authCheckEmailTitle => 'Revisa tu correo';
+
+  @override
+  String authCheckEmailBody(Object email) {
+    return 'Enviamos un enlace de confirmación a $email. Ábrelo para terminar de configurar tu cuenta.';
+  }
+
+  @override
+  String get authCheckEmailResend => 'Reenviar correo';
+
+  @override
+  String authCheckEmailResendIn(int seconds) {
+    return 'Reenviar en $seconds s';
+  }
+
+  @override
+  String get authCheckEmailResent => 'Correo reenviado.';
+
+  @override
+  String get authCheckEmailChange => 'Usar otra dirección';
+
+  @override
   String get authErrorNotInThisVersion =>
       'El inicio de sesión con cuenta no está disponible en esta versión. Tus datos permanecen en este teléfono.';
 
@@ -22714,6 +22743,35 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
   @override
   String get authErrorUnavailable =>
       'No pudimos completar esta solicitud. Inténtalo de nuevo.';
+
+  @override
+  String get authErrorCaptchaFailed =>
+      'No se superó la verificación de seguridad. Inténtalo de nuevo.';
+
+  @override
+  String get authCaptchaLabel => 'Verificación de seguridad';
+
+  @override
+  String get authCheckEmailTitle => 'Revisa tu correo';
+
+  @override
+  String authCheckEmailBody(Object email) {
+    return 'Enviamos un enlace de confirmación a $email. Ábrelo para terminar de configurar tu cuenta.';
+  }
+
+  @override
+  String get authCheckEmailResend => 'Reenviar correo';
+
+  @override
+  String authCheckEmailResendIn(int seconds) {
+    return 'Reenviar en $seconds s';
+  }
+
+  @override
+  String get authCheckEmailResent => 'Correo reenviado.';
+
+  @override
+  String get authCheckEmailChange => 'Usar otra dirección';
 
   @override
   String get authErrorNotInThisVersion =>

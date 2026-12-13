@@ -7690,6 +7690,35 @@ class AppLocalizationsTr extends AppLocalizations {
   String get authErrorUnavailable => 'İşlem tamamlanamadı. Yeniden dene.';
 
   @override
+  String get authErrorCaptchaFailed =>
+      'Güvenlik doğrulaması geçilemedi. Yeniden dene.';
+
+  @override
+  String get authCaptchaLabel => 'Güvenlik doğrulaması';
+
+  @override
+  String get authCheckEmailTitle => 'E-postanı kontrol et';
+
+  @override
+  String authCheckEmailBody(Object email) {
+    return '$email adresine bir onay bağlantısı gönderdik. Hesabını tamamlamak için bağlantıyı aç.';
+  }
+
+  @override
+  String get authCheckEmailResend => 'E-postayı yeniden gönder';
+
+  @override
+  String authCheckEmailResendIn(int seconds) {
+    return '$seconds sn sonra yeniden gönder';
+  }
+
+  @override
+  String get authCheckEmailResent => 'E-posta yeniden gönderildi.';
+
+  @override
+  String get authCheckEmailChange => 'Adresi değiştir';
+
+  @override
   String get authErrorNotInThisVersion =>
       'Bu sürümde hesap girişi kullanılamıyor. Verilerin bu telefonda durur.';
 

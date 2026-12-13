@@ -7451,6 +7451,34 @@ class AppLocalizationsZh extends AppLocalizations {
   String get authErrorUnavailable => '无法完成此请求，请重试。';
 
   @override
+  String get authErrorCaptchaFailed => '安全验证未通过，请重试。';
+
+  @override
+  String get authCaptchaLabel => '安全验证';
+
+  @override
+  String get authCheckEmailTitle => '请查收邮件';
+
+  @override
+  String authCheckEmailBody(Object email) {
+    return '我们已向 $email 发送确认链接。打开链接即可完成账户设置。';
+  }
+
+  @override
+  String get authCheckEmailResend => '重新发送邮件';
+
+  @override
+  String authCheckEmailResendIn(int seconds) {
+    return '$seconds 秒后可重新发送';
+  }
+
+  @override
+  String get authCheckEmailResent => '邮件已重新发送。';
+
+  @override
+  String get authCheckEmailChange => '使用其他地址';
+
+  @override
   String get authErrorNotInThisVersion => '此版本暂不支持账号登录。你的数据仍保存在这部手机上。';
 
   @override
@@ -21639,6 +21667,34 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get authErrorUnavailable => '无法完成此请求，请重试。';
+
+  @override
+  String get authErrorCaptchaFailed => '安全验证未通过，请重试。';
+
+  @override
+  String get authCaptchaLabel => '安全验证';
+
+  @override
+  String get authCheckEmailTitle => '请查收邮件';
+
+  @override
+  String authCheckEmailBody(Object email) {
+    return '我们已向 $email 发送确认链接。打开链接即可完成账户设置。';
+  }
+
+  @override
+  String get authCheckEmailResend => '重新发送邮件';
+
+  @override
+  String authCheckEmailResendIn(int seconds) {
+    return '$seconds 秒后可重新发送';
+  }
+
+  @override
+  String get authCheckEmailResent => '邮件已重新发送。';
+
+  @override
+  String get authCheckEmailChange => '使用其他地址';
 
   @override
   String get authErrorNotInThisVersion => '此版本暂不支持账号登录。你的数据仍保存在这部手机上。';

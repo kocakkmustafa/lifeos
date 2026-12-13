@@ -26,7 +26,9 @@ insert into public.subscriptions(user_id, store, product_id, tier, period, statu
   ('71700000-0000-4000-8000-000000000003', 'google', 'lifeos.premium.yearly', 'pro', 'yearly', 'active', 'yeni7-prod-3', 'Production', now() + interval '300 days'),
   ('71700000-0000-4000-8000-000000000004', 'google', 'com.mustafakaankocak.lifeos.pro.lifetime', 'pro', 'lifetime', 'active', 'yeni7-null-4', null, null);
 
-update ai_gateway_private.policy set enabled = true where singleton;
+-- Varsayılan global_concurrent_requests = 1: bekleyen sandbox isteği (a) üretim
+-- isteğini (b) global tavanla reddederdi; sözleşme tavanı değil plan etiketini sınar.
+update ai_gateway_private.policy set enabled = true, global_concurrent_requests = 4 where singleton;
 
 do $$
 declare

@@ -7533,6 +7533,34 @@ class AppLocalizationsKo extends AppLocalizations {
   String get authErrorUnavailable => '요청을 완료하지 못했습니다. 다시 시도하세요.';
 
   @override
+  String get authErrorCaptchaFailed => '보안 확인을 통과하지 못했습니다. 다시 시도하세요.';
+
+  @override
+  String get authCaptchaLabel => '보안 확인';
+
+  @override
+  String get authCheckEmailTitle => '이메일을 확인하세요';
+
+  @override
+  String authCheckEmailBody(Object email) {
+    return '$email(으)로 확인 링크를 보냈어요. 링크를 열어 계정 설정을 마치세요.';
+  }
+
+  @override
+  String get authCheckEmailResend => '이메일 다시 보내기';
+
+  @override
+  String authCheckEmailResendIn(int seconds) {
+    return '$seconds초 후 다시 보내기';
+  }
+
+  @override
+  String get authCheckEmailResent => '이메일을 다시 보냈어요.';
+
+  @override
+  String get authCheckEmailChange => '다른 주소 사용';
+
+  @override
   String get authErrorNotInThisVersion =>
       '이 버전에서는 계정 로그인을 사용할 수 없습니다. 데이터는 이 휴대전화에 그대로 남아 있습니다.';
 

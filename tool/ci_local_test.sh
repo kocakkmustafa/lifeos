@@ -29,13 +29,22 @@ sayim() {
   echo "$p $s $f"
 }
 
+# LIFE-025: CI_LOCAL_COVERAGE_DIR doluysa iki aşama da kapsama yazar (a1.info, a2.info); değişen-satır kapısı bunları okur.
+# Boşsa komut satırı ESKİSİYLE birebir aynıdır.
+COV1=(); COV2=()
+if [ -n "${CI_LOCAL_COVERAGE_DIR:-}" ]; then
+  mkdir -p "$CI_LOCAL_COVERAGE_DIR" || exit 70
+  COV1=(--coverage --coverage-path "$CI_LOCAL_COVERAGE_DIR/a1.info")
+  COV2=(--coverage --coverage-path "$CI_LOCAL_COVERAGE_DIR/a2.info")
+fi
+
 rc=0
 echo "== aşama 1/2: ana paket (--exclude-tags $TAG)"
-"$FLUTTER" test --reporter compact --exclude-tags "$TAG" 2>&1 | tee "$TMPD/a1.log"
+"$FLUTTER" test --reporter compact ${COV1[@]+"${COV1[@]}"} --exclude-tags "$TAG" 2>&1 | tee "$TMPD/a1.log"
 r1=${PIPESTATUS[0]}
 echo
 echo "== aşama 2/2: iç içe flutter test (--tags $TAG, --concurrency=1)"
-"$FLUTTER" test --reporter compact --concurrency=1 --tags "$TAG" 2>&1 | tee "$TMPD/a2.log"
+"$FLUTTER" test --reporter compact --concurrency=1 ${COV2[@]+"${COV2[@]}"} --tags "$TAG" 2>&1 | tee "$TMPD/a2.log"
 r2=${PIPESTATUS[0]}
 echo
 

@@ -7805,6 +7805,35 @@ class AppLocalizationsIt extends AppLocalizations {
       'Impossibile completare la richiesta. Riprova.';
 
   @override
+  String get authErrorCaptchaFailed =>
+      'Il controllo di sicurezza non è andato a buon fine. Riprova.';
+
+  @override
+  String get authCaptchaLabel => 'Controllo di sicurezza';
+
+  @override
+  String get authCheckEmailTitle => 'Controlla la tua email';
+
+  @override
+  String authCheckEmailBody(Object email) {
+    return 'Abbiamo inviato un link di conferma a $email. Aprilo per completare la creazione del tuo account.';
+  }
+
+  @override
+  String get authCheckEmailResend => 'Invia di nuovo l’email';
+
+  @override
+  String authCheckEmailResendIn(int seconds) {
+    return 'Reinvia tra $seconds s';
+  }
+
+  @override
+  String get authCheckEmailResent => 'Email inviata di nuovo.';
+
+  @override
+  String get authCheckEmailChange => 'Usa un altro indirizzo';
+
+  @override
   String get authErrorNotInThisVersion =>
       'L’accesso con account non è disponibile in questa versione. I tuoi dati restano su questo telefono.';
 
