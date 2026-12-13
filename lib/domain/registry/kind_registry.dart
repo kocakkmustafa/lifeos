@@ -1,12 +1,15 @@
 /// Sürümlü tür sözlüğü: 8 çekirdek tip (LIFE-101a; Referans Kaydı §7).
 ///
-/// `const` ve saf Dart. Şema JSON dosyası (JSON Schema 2020-12) ve Rust
-/// doğrulayıcı bu dilimde YOK; sonraki dilimdir (LIFE-203/204). Bu dosya o
-/// şemanın Dart karşılığıdır ve aynı test vektörlerini üretmelidir.
+/// `const` ve saf Dart. Kaynak şema `assets/registry/kinds.schema.json`
+/// (JSON Schema 2020-12); bu dosya onun Dart karşılığıdır, uyum testi ikisini
+/// eşler. Rust doğrulayıcı sonraki dilimdir (LIFE-203/204) ve
+/// `test/fixtures/registry/vectors.json` aynı vektörleri okur.
 library;
 
-/// Yük alanı değer türü.
-enum PayloadFieldType { string, integer, number, boolean, stringList }
+/// Yük alanı değer türü. `string` boşluktan ibaret olamaz; `stringList`
+/// elemanları boşluktan ibaret olamaz; `uuidList` elemanları UUID biçimindedir.
+/// Şema dosyası: `assets/registry/kinds.schema.json` (uyum testi var).
+enum PayloadFieldType { string, integer, number, boolean, stringList, uuidList }
 
 class PayloadField {
   final String name;
@@ -117,11 +120,7 @@ const Map<String, Map<int, KindSpec>> kKindRegistry = {
       version: 1,
       fields: [
         PayloadField('text', PayloadFieldType.string),
-        PayloadField(
-          'relatedIds',
-          PayloadFieldType.stringList,
-          required: false,
-        ),
+        PayloadField('relatedIds', PayloadFieldType.uuidList, required: false),
       ],
     ),
   },
@@ -142,7 +141,7 @@ const Map<String, Map<int, KindSpec>> kKindRegistry = {
       fields: [
         PayloadField('statement', PayloadFieldType.string),
         PayloadField('confidence', PayloadFieldType.number),
-        PayloadField('basisIds', PayloadFieldType.stringList),
+        PayloadField('basisIds', PayloadFieldType.uuidList),
       ],
     ),
   },

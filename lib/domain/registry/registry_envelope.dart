@@ -24,6 +24,16 @@ enum RegistrySource {
   }
 }
 
+/// Zarf JSON'u okunamadı. [code]: `unknownEnvelopeField` | `malformedEnvelope`.
+class EnvelopeFormatException implements Exception {
+  final String code;
+  final String message;
+  const EnvelopeFormatException(this.code, this.message);
+
+  @override
+  String toString() => 'EnvelopeFormatException($code): $message';
+}
+
 class RegistryEnvelope {
   final String id;
   final String ownerRef;
@@ -104,6 +114,78 @@ class RegistryEnvelope {
       group: clearGroup ? null : (group ?? this.group),
     );
   }
+
+  /// JSON'dan zarf. TEK null kuralı: açık `null` = alan yok. `deletedAt`,
+  /// `group`, `visible` (varsayılan true) yoksa/null ise varsayılana düşer;
+  /// diğer zarf alanları yoksa/null ise [EnvelopeFormatException]. Zarf
+  /// düzeyinde bilinmeyen alan ve yanlış tür de reddedilir. Değer doğrulaması
+  /// (UUID, aralık, tür sözlüğü) `RegistryValidator`dadır.
+  factory RegistryEnvelope.fromJson(Map<String, Object?> json) {
+    for (final k in json.keys) {
+      if (!_envelopeKeys.contains(k)) {
+        throw EnvelopeFormatException(
+          'unknownEnvelopeField',
+          'bilinmeyen zarf alanı: $k',
+        );
+      }
+    }
+    T req<T>(String key) {
+      final v = json[key];
+      if (v is T) return v;
+      throw EnvelopeFormatException(
+        'malformedEnvelope',
+        '$key eksik ya da yanlış tür',
+      );
+    }
+
+    T? opt<T>(String key) {
+      final v = json[key];
+      if (v == null) return null;
+      if (v is T) return v as T;
+      throw EnvelopeFormatException('malformedEnvelope', '$key yanlış tür');
+    }
+
+    final source = RegistrySource.tryParse(req<String>('source'));
+    if (source == null) {
+      throw const EnvelopeFormatException(
+        'malformedEnvelope',
+        'source bilinmeyen değer',
+      );
+    }
+    return RegistryEnvelope(
+      id: req<String>('id'),
+      ownerRef: req<String>('ownerRef'),
+      kind: req<String>('kind'),
+      kindVersion: req<int>('kindVersion'),
+      occurredAt: req<int>('occurredAt'),
+      recordedAt: req<int>('recordedAt'),
+      localDay: req<String>('localDay'),
+      utcOffsetMinutes: req<int>('utcOffsetMinutes'),
+      source: source,
+      revision: req<int>('revision'),
+      deletedAt: opt<int>('deletedAt'),
+      visible: opt<bool>('visible') ?? true,
+      group: opt<String>('group'),
+      payload: Map<String, Object?>.of(req<Map<String, Object?>>('payload')),
+    );
+  }
+
+  static const Set<String> _envelopeKeys = {
+    'id',
+    'ownerRef',
+    'kind',
+    'kindVersion',
+    'occurredAt',
+    'recordedAt',
+    'localDay',
+    'utcOffsetMinutes',
+    'source',
+    'revision',
+    'deletedAt',
+    'visible',
+    'group',
+    'payload',
+  };
 
   Map<String, Object?> toJson() => {
     'id': id,
