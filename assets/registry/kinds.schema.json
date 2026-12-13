@@ -31,7 +31,7 @@
         "revision": { "type": "integer", "minimum": 1 },
         "deletedAt": { "type": "integer", "minimum": 0, "maximum": 253402300799999 },
         "visible": { "type": "boolean" },
-        "group": { "type": "string" },
+        "group": { "enum": ["daily", "money", "system"] },
         "payload": { "type": "object" }
       },
       "required": [

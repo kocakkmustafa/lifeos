@@ -18,8 +18,8 @@ use super::*;
 const VECTORS_JSON: &str = include_str!("../../../../test/fixtures/registry/vectors.json");
 const SCHEMA_JSON: &str = include_str!("../../../../assets/registry/kinds.schema.json");
 
-const EXPECTED_VALID: usize = 32;
-const EXPECTED_INVALID: usize = 91;
+const EXPECTED_VALID: usize = 33;
+const EXPECTED_INVALID: usize = 93;
 const EXPECTED_TRANSITIONS: usize = 11;
 
 fn vectors() -> &'static Value {
@@ -244,6 +244,49 @@ fn schema_matches_kind_table() {
     }
 }
 
+/// LIFE-133b (D10): etkin görünürlük/grup ortak vektörleri (Dart ile aynı sonuç).
+#[test]
+fn effective_visibility_matches_shared_vectors() {
+    let items = list("effective");
+    assert_eq!(items.len(), 9);
+    let base = list("valid")
+        .iter()
+        .find(|v| v["name"] == "valid_event")
+        .unwrap()["envelope"]
+        .as_object()
+        .unwrap()
+        .clone();
+    for item in items {
+        let mut env = base.clone();
+        env.insert("kind".into(), item["kind"].clone());
+        env.insert("visible".into(), item["visible"].clone());
+        env.insert("group".into(), item["group"].clone());
+        let e = Envelope::from_json(&env).unwrap();
+        let got = effective_visibility(&e).unwrap();
+        assert_eq!(
+            got.visible,
+            item["expectedVisible"].as_bool().unwrap(),
+            "{}",
+            item["name"]
+        );
+        assert_eq!(
+            got.group,
+            item["expectedGroup"].as_str().unwrap(),
+            "{}",
+            item["name"]
+        );
+    }
+}
+
+/// Bilinmeyen tür için karar yok; küme dışı grup tür grubuna düşer.
+#[test]
+fn effective_visibility_unknown_kind_is_none() {
+    let mut env = list("valid")[0]["envelope"].as_object().unwrap().clone();
+    env.insert("kind".into(), json!("nope"));
+    let e = Envelope::from_json(&env).unwrap();
+    assert!(effective_visibility(&e).is_none());
+}
+
 /// LIFE-133a (D10): tür başına `user_visible` + `visible_group` Rust tablosu,
 /// ortak vektör (`kindUi`) ve şema (`x-userVisible`/`x-visibleGroup`) ile aynı.
 #[test]
@@ -309,6 +352,14 @@ fn schema_matches_envelope_and_sources() {
         .iter()
         .map(|r| r.as_str().unwrap())
         .collect();
+    // LIFE-133b: kayıt group enum'u VISIBLE_GROUPS ile aynı.
+    let group_enum: Vec<&str> = env["properties"]["group"]["enum"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|g| g.as_str().unwrap())
+        .collect();
+    assert_eq!(group_enum, VISIBLE_GROUPS);
     let optional = ["deletedAt", "visible", "group"];
     for k in ENVELOPE_KEYS {
         assert_eq!(required.contains(k), !optional.contains(k), "{k}");
@@ -372,7 +423,7 @@ const REQUIRED_KEYS: [&str; 11] = [
 /// Geçerli zarfa TEK alan bozulması uygular; beklenen tek ihlali döner.
 fn mutate(env: &mut Map<String, Value>, which: u8, n: i64, s: &str, ws: &str) -> Violation {
     let small = n.rem_euclid(1000);
-    match which % 12 {
+    match which % 13 {
         0 => {
             env.insert("id".into(), json!(s));
             Violation::InvalidId
@@ -426,6 +477,10 @@ fn mutate(env: &mut Map<String, Value>, which: u8, n: i64, s: &str, ws: &str) ->
         10 => {
             env.insert("kindVersion".into(), json!(2 + small));
             Violation::UnknownKindVersion
+        }
+        11 => {
+            env.insert("group".into(), json!(format!("x_{s}")));
+            Violation::InvalidGroup
         }
         _ => {
             env.insert("kind".into(), json!(format!("x_{s}")));
