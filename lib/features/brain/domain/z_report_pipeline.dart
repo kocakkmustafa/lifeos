@@ -17,7 +17,16 @@ class ExtractedMetric {
     required this.value,
     required this.kind,
     this.unit = '',
-  });
+  }) : absent = false;
+
+  /// Açık "olmadı" bildirimi (E18): değersiz; hücrede `absent: true` olur.
+  const ExtractedMetric.absent({required this.metricKind, required this.domain})
+    : value = 0,
+      kind = ObservationKind.total,
+      unit = '',
+      absent = true;
+
+  final bool absent;
 }
 
 /// Read-only, normalized proposals. No cell, edge or vector has been written.
@@ -66,6 +75,37 @@ class ZReportPipeline {
     final confirmation = <String>[];
     final rejected = <String>[];
     for (final group in groups.entries) {
+      final absents = group.value.where((m) => m.absent).length;
+      if (absents > 0) {
+        // Çelişki (hem sayı hem "olmadı"): sessizce birini seçme; hücre
+        // üretme, kullanıcıya reddedilen olarak göster (en az riskli).
+        final canonical = absents == group.value.length
+            ? _absentUnit(group.value.first)
+            : null;
+        if (canonical == null) {
+          rejected.add(group.key);
+          continue;
+        }
+        cells.add(
+          Cell(
+            id: 'zr:${date.toIso8601String()}:${group.key}',
+            family: CellFamily.measurement,
+            domain: LifeDomain.health,
+            kind: group.key,
+            label: group.key,
+            occurredAt: date,
+            recordedAt: date,
+            provenance: Provenance.aiInferred,
+            confidence: 0.5,
+            data: Map.unmodifiable({
+              'absent': true,
+              'unit': canonical,
+              'reasoning': 'Preview: explicit "did not happen"; no data saved.',
+            }),
+          ),
+        );
+        continue;
+      }
       final members = <(double, String, ObservationKind)>[];
       for (final metric in group.value) {
         final normalized = _normalize(metric);
@@ -135,6 +175,20 @@ class ZReportPipeline {
       (kind != 'sleep' || value <= 24) &&
       (kind != 'workout' || value <= 1440) &&
       (kind != 'steps' || value == value.truncateToDouble());
+
+  static const _canonicalUnits = {
+    'water': 'ml',
+    'sleep': 'saat',
+    'workout': 'dk',
+    'steps': 'adım',
+    'caffeine': 'adet',
+    'calories': 'kcal',
+  };
+
+  static String? _absentUnit(ExtractedMetric metric) =>
+      metric.domain == LifeDomain.health
+      ? _canonicalUnits[metric.metricKind]
+      : null;
 
   static (double, String)? _normalize(ExtractedMetric metric) {
     if (metric.domain != LifeDomain.health ||
