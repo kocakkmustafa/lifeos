@@ -8,6 +8,7 @@ import 'package:drift/drift.dart' hide isNull, isNotNull;
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hive_ce/hive.dart';
+import 'package:lifeos/core/database/db_factory.dart' show appSchemaVersion;
 import 'package:lifeos/core/services/scope_service.dart';
 import 'package:lifeos/core/validation/data_validator.dart';
 import 'package:lifeos/core/services/finance_rules_service.dart';
@@ -562,7 +563,7 @@ void main() {
             .customSelect('PRAGMA user_version')
             .getSingle()
             .then((r) => r.data.values.single),
-        24,
+        appSchemaVersion,
       );
       for (final table in _tables) {
         final columns = await device.db
