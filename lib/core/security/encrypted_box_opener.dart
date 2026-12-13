@@ -208,26 +208,6 @@ class EncryptedBoxOpener {
   static bool _holdsLock(String key) =>
       (Zone.current[_heldKey] as Set<String>?)?.contains(key) ?? false;
 
-  /// Tam dışa aktarımın düz (kayıtsız) açıp açık bıraktığı kutular. Açıcı bu
-  /// örneği düz oturum olarak geri vermez: kapatıp göçe sokar.
-  static final _exportPlain = <String, Box<dynamic>>{};
-
-  /// Dışa aktarımın düz açıp açık bıraktığı kutu mu?
-  /// Salt-okur DEĞİL: kayıtlı örnek kapanmışsa kaydı siler ve `false` döner.
-  static bool isExportPlain(String name) {
-    final key = name.toLowerCase();
-    final box = _exportPlain[key];
-    if (box == null) return false;
-    if (box.isOpen) return true;
-    _exportPlain.remove(key);
-    return false;
-  }
-
-  /// Yalnız tam dışa aktarım çağırır ([runExclusive] içinde); uygulama kodu
-  /// kullanmaz.
-  static void markExportPlain(String name, Box<dynamic> box) =>
-      _exportPlain[name.toLowerCase()] = box;
-
   static Future<Box<T>> open<T>(String name) {
     // Hive names are case-insensitive. One migration owns a physical box.
     final key = name.toLowerCase();
@@ -246,18 +226,7 @@ class EncryptedBoxOpener {
   }
 
   static Future<Box<T>> _open<T>(String name) async {
-    if (Hive.isBoxOpen(name)) {
-      final leftover = _exportPlain.remove(name);
-      // Kayıtlı örnek başka yerden kapanmışsa bayat: kapalı Box nesnesi bir
-      // daha açılmaz, şimdiki açık örnek ondan farklıdır (örn. HiveService
-      // şifreli açtı) ve dokunulmaz.
-      if (leftover == null || !leftover.isOpen) return Hive.box<T>(name);
-      // Dışa aktarımın açık bıraktığı düz örnek: düz oturum olmasın; kapat,
-      // aşağıda göç/şifreli açılış normal yoldan sürsün.
-      await leftover.close();
-    } else {
-      _exportPlain.remove(name);
-    }
+    if (Hive.isBoxOpen(name)) return Hive.box<T>(name);
     final reg = await _registry();
     final state = reg.get(name);
     final registered = state == true;

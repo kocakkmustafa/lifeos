@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lifeos/domain/narrative/narrative_item.dart';
 import 'package:lifeos/domain/registry/kind_registry.dart';
 import 'package:lifeos/domain/registry/registry_envelope.dart';
 import 'package:lifeos/domain/registry/registry_validator.dart';
@@ -42,9 +43,29 @@ void main() {
   });
 
   test('vektör sayıları sabit (PR gövdesi ile eşleşir)', () {
-    expect(valid.length, 14);
-    expect(invalid.length, 45);
+    expect(valid.length, 32);
+    expect(invalid.length, 91);
     expect(transitions.length, 11);
+  });
+
+  test('metrics[]: ortak liste kNarrativeKinds sayısal metrikleriyle aynı', () {
+    final metrics = {
+      for (final m in (doc['metrics']! as List).map(_m))
+        m['metric']! as String: m,
+    };
+    final numeric = kNarrativeKinds.entries.where(
+      (e) => !e.value.textOnly && e.value.unit != 'money',
+    );
+    expect(metrics.keys.toSet(), numeric.map((e) => e.key).toSet());
+    for (final e in numeric) {
+      final m = metrics[e.key]!;
+      final s = e.value;
+      expect(m['unit'], s.unit, reason: e.key);
+      expect(m['min'], s.min, reason: e.key);
+      expect(m['max'], s.max, reason: e.key);
+      expect(m['integer'], s.integer, reason: e.key);
+      expect(s.minExclusive, isFalse, reason: e.key);
+    }
   });
 
   test('her tür için en az bir geçerli vektör var', () {
