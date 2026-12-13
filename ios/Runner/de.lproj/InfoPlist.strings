@@ -3,7 +3,7 @@
 "NSMicrophoneUsageDescription" = "LifeOS verwendet das Mikrofon für dein Sprachtagebuch und den abendlichen Z-Bericht. Die Spracherkennung kann Dienste deines Geräts und Betriebssystems nutzen. Diese Berechtigung ist optional.";
 "NSPhotoLibraryUsageDescription" = "LifeOS ermöglicht dir, Mahlzeitenfotos für deine Tagebucheinträge und Gesundheitserfassung auszuwählen. Diese Berechtigung ist optional.";
 "NSSpeechRecognitionUsageDescription" = "LifeOS verwendet die Systemspracherkennung, um Aufnahmen deines Sprachtagebuchs und Z-Berichts in Text umzuwandeln. Verfügbarkeit und Verarbeitung hängen von deinem Gerät und den Betriebssystemeinstellungen ab. Diese Berechtigung ist optional.";
-"NSHealthShareUsageDescription" = "LifeOS liest Schritte, Herzfrequenz und Herzfrequenzvariabilität, Schlaf, Trainings, Gewicht und Blutsauerstoffdaten, um deine Gesundheitsübersichten zu erstellen. Deine Daten bleiben verschlüsselt auf deinem Gerät.";
+"NSHealthShareUsageDescription" = "LifeOS liest Schritte, Herzfrequenz, Schlaf, Trainings, Gewicht und Blutsauerstoffdaten, um deine Gesundheitsübersichten zu erstellen. Wenn du deinen Zyklus aus deinen Gesundheitsdaten aktualisierst, liest es zusätzlich die Tage der Periode. Deine Daten bleiben verschlüsselt auf deinem Gerät.";
 "NSHealthUpdateUsageDescription" = "LifeOS liest nur aus Apple Health, um deine Übersichten zu erstellen — es schreibt keine Daten zurück. Diese Beschreibung ist erforderlich, weil das von der App verwendete Gesundheitsframework auch Schreib-APIs enthält.";
 "NSFaceIDUsageDescription" = "LifeOS verwendet Face ID nur zum Entsperren der App, wenn die App-Sperre aktiv ist. Deine Gesichtsdaten verlassen nie Apples sichere Hardware.";
 "TellIntentTitle" = "LifeOS erzählen";

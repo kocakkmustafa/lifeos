@@ -15,15 +15,13 @@ if [ ! -d "$HOME/lifeos_buildout" ]; then
   ln -sfn "$HOME/lifeos_buildout" build
 fi
 
-# .env -> dart-defines (same set as build_store.sh, GEMINI/E2E excluded)
+# .env -> dart-defines (no AI provider keys or model tokens: AI goes through the server gateway)
 set -a; source .env 2>/dev/null; set +a
-PROFILE="${GEMMA_PROFILE:-standard}"; TRIAL="${PAYWALL_TRIAL_DAYS:-14}"
+TRIAL="${PAYWALL_TRIAL_DAYS:-14}"
 DEFINES=(
   --dart-define=SUPABASE_URL="${SUPABASE_URL}"
   --dart-define=SUPABASE_ANON_KEY="${SUPABASE_ANON_KEY}"
   --dart-define=SENTRY_DSN="${SENTRY_DSN:-}"
-  --dart-define=HUGGINGFACE_TOKEN="${HUGGINGFACE_TOKEN:-}"
-  --dart-define=GEMMA_PROFILE="${PROFILE}"
   --dart-define=COINGECKO_API_KEY="${COINGECKO_API_KEY:-}"
   --dart-define=FINNHUB_API_KEY="${FINNHUB_API_KEY:-}"
   --dart-define=PAYWALL_TRIAL_DAYS="${TRIAL}"
