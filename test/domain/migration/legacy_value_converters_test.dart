@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lifeos/domain/migration/legacy_value_converters.dart';
 import 'package:lifeos/domain/registry/kind_registry.dart';
+import 'package:lifeos/domain/registry/local_day.dart';
 import 'package:lifeos/domain/registry/money.dart';
 import 'package:lifeos/domain/registry/registry_envelope.dart';
 import 'package:lifeos/domain/registry/registry_validator.dart';
@@ -37,6 +38,31 @@ void main() {
       });
     });
 
+    test('üssü 2 olmayan TÜM kodlar (bağımsız liste)', () {
+      const expected = <String, int>{
+        'BIF': 0, 'CLP': 0, 'DJF': 0, 'GNF': 0, 'ISK': 0, 'JPY': 0, //
+        'KMF': 0, 'KRW': 0, 'PYG': 0, 'RWF': 0, 'UGX': 0, 'UYI': 0,
+        'VND': 0, 'VUV': 0, 'XAF': 0, 'XOF': 0, 'XPF': 0,
+        'BHD': 3, 'IQD': 3, 'JOD': 3, 'KWD': 3, 'LYD': 3, 'OMR': 3, 'TND': 3,
+        'CLF': 4, 'UYW': 4,
+      };
+      expected.forEach((code, exp) {
+        expect(currencyMinorUnitExponent(code), exp, reason: code);
+        expect(_ok(_money(1, c: code)).amountMinor, _pow10(exp), reason: code);
+      });
+    });
+
+    test('üs 2 kümesi: hepsi 2, 132 kod, üssü başka olanlarla kesişmez', () {
+      expect(kExponent2CurrencyCodes.length, 132);
+      for (final code in kExponent2CurrencyCodes) {
+        expect(currencyMinorUnitExponent(code), 2, reason: code);
+        expect(_ok(_money(1, c: code)).amountMinor, 100, reason: code);
+      }
+      for (final code in ['VND', 'KWD', 'CLF', 'JPY']) {
+        expect(kExponent2CurrencyCodes.contains(code), isFalse, reason: code);
+      }
+    });
+
     test('bilinmeyen ama biçimi geçerli kod -> hata, uydurma yok', () {
       final r = _money(1, c: 'ZZZ');
       expect(r, isA<ConversionFailed<Money>>());
@@ -52,7 +78,6 @@ void main() {
       0.005: 1,
       0.004: 0,
       0.0: 0,
-      -0.0: 0,
       1234.56: 123456,
       -2.675: -268,
       -12.34: -1234,
@@ -64,6 +89,18 @@ void main() {
       test('$v -> $want', () => expect(_ok(_money(v)).amountMinor, want));
     });
 
+    test(
+      '-0.0 -> 0 (eksi sıfır, map anahtarında 0.0 ile çakıştığı için ayrı)',
+      () {
+        final m = _ok(_money(-0.0));
+        expect(m.amountMinor, 0);
+        expect(m.amountMinor.isNegative, isFalse);
+      },
+    );
+    test('sıfırdan farklı tutar 0e yuvarlanırsa sessiz Ok(0)', () {
+      expect(_ok(_money(0.004)).amountMinor, 0);
+      expect(_ok(_money(-0.004)).amountMinor, 0);
+    });
     test('JPY 0.5 yarım-uzağa 1, -0.5 -> -1, 0.4 -> 0', () {
       expect(_ok(_money(0.5, c: 'JPY')).amountMinor, 1);
       expect(_ok(_money(-0.5, c: 'JPY')).amountMinor, -1);
@@ -94,6 +131,17 @@ void main() {
         (_money(1e21, c: 'JPY') as ConversionFailed).reason,
         ConversionFailure.overflow,
       );
+    });
+    test('int64 sınırı: -2^63 kabul, +2^63 red, 2^63-1 kabul', () {
+      final p63 = BigInt.one << 63;
+      expect(int64FromMagnitude(p63, negative: true), -9223372036854775808);
+      expect(int64FromMagnitude(p63, negative: false), isNull);
+      expect(
+        int64FromMagnitude(p63 - BigInt.one, negative: false),
+        9223372036854775807,
+      );
+      expect(int64FromMagnitude(p63 + BigInt.one, negative: true), isNull);
+      expect(int64FromMagnitude(BigInt.zero, negative: true), 0);
     });
     test('int64 içindeki büyük değer geçer', () {
       expect(_ok(_money(9e16)).amountMinor, 9000000000000000000);
@@ -159,6 +207,17 @@ void main() {
       final v = ok(t('2026-03-05', off: 180));
       expect(v.occurredAt, DateTime.utc(2026, 3, 4, 21).millisecondsSinceEpoch);
       expect(v.localDay, '2026-03-05');
+    });
+    test('ofset taraması -720..840 dk, 15 dk adım: localDay gidiş-dönüş', () {
+      for (var off = -720; off <= 840; off += 15) {
+        final v = ok(t('2026-03-05', off: off));
+        expect(LocalDay.fromUtc(v.occurredAt, off).toString(), '2026-03-05');
+        expect(
+          v.occurredAt,
+          DateTime.utc(2026, 3, 5).millisecondsSinceEpoch - off * 60000,
+          reason: '$off',
+        );
+      }
     });
     test('ofset -05:00 ve +14:00 / -12:00 uçları gün kaydırmaz', () {
       for (final off in [-720, -300, 0, 330, 545, 840]) {
@@ -239,12 +298,15 @@ void main() {
 
     test('dönüştürülen değerlerle kurulan zarf geçerli (eksi tutar dahil)', () {
       for (final off in [-720, 0, 180, 840]) {
-        final time = (convertLegacyTime(
-          date: '2026-11-30',
-          createdAt: DateTime.utc(2026, 12, 1, 8),
-          utcOffsetMinutes: off,
-          nowMs: _now,
-        ) as ConversionOk<LegacyTime>).value;
+        final time =
+            (convertLegacyTime(
+                      date: '2026-11-30',
+                      createdAt: DateTime.utc(2026, 12, 1, 8),
+                      utcOffsetMinutes: off,
+                      nowMs: _now,
+                    )
+                    as ConversionOk<LegacyTime>)
+                .value;
         for (final amount in [-12.34, 0.1 + 0.2, 2.675]) {
           final money = _ok(_money(amount));
           final env = RegistryEnvelope(
@@ -270,12 +332,15 @@ void main() {
     });
 
     test('movement: pozitif tutar geçer', () {
-      final time = (convertLegacyTime(
-        date: '2026-11-30',
-        createdAt: DateTime.utc(2026, 12, 1),
-        utcOffsetMinutes: 180,
-        nowMs: _now,
-      ) as ConversionOk<LegacyTime>).value;
+      final time =
+          (convertLegacyTime(
+                    date: '2026-11-30',
+                    createdAt: DateTime.utc(2026, 12, 1),
+                    utcOffsetMinutes: 180,
+                    nowMs: _now,
+                  )
+                  as ConversionOk<LegacyTime>)
+              .value;
       final env = RegistryEnvelope(
         id: _uuid,
         ownerRef: 'guest',

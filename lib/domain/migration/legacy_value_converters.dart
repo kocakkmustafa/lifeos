@@ -62,7 +62,7 @@ class ConversionNeedsDecision<T> extends ConversionResult<T> {
 // (a) Para
 // --------------------------------------------------------------------------
 
-/// ISO 4217 küçük birim üssü olan kodlar. Üs 2 olanlar [_exp2]; listede
+/// ISO 4217 küçük birim üssü olan kodlar. Üs 2 olanlar [kExponent2CurrencyCodes]; listede
 /// olmayan (ama `AAA` biçimli) kod UYDURULMAZ: [ConversionFailure.unknownCurrency].
 const Map<String, int> _expNon2 = {
   // 0
@@ -75,7 +75,7 @@ const Map<String, int> _expNon2 = {
   'CLF': 4, 'UYW': 4,
 };
 
-const Set<String> _exp2 = {
+const Set<String> kExponent2CurrencyCodes = {
   'AED', 'AFN', 'ALL', 'AMD', 'ANG', 'AOA', 'ARS', 'AUD', 'AWG', 'AZN', //
   'BAM', 'BBD', 'BDT', 'BGN', 'BMD', 'BND', 'BOB', 'BRL', 'BSD', 'BTN',
   'BWP', 'BYN', 'BZD', 'CAD', 'CDF', 'CHF', 'CNY', 'COP', 'CRC', 'CUP',
@@ -96,7 +96,7 @@ const Set<String> _exp2 = {
 int? currencyMinorUnitExponent(String code) {
   final e = _expNon2[code];
   if (e != null) return e;
-  return _exp2.contains(code) ? 2 : null;
+  return kExponent2CurrencyCodes.contains(code) ? 2 : null;
 }
 
 final BigInt _int64Max = BigInt.parse('9223372036854775807');
@@ -139,11 +139,21 @@ ConversionResult<Money> convertLegacyMoney(
 
   final negative = amount < 0; // -0.0 < 0 yanlış: sıfır eksi sayılmaz
   final minor = _roundHalfAwayScaled(amount.abs().toString(), exp);
-  if (minor > (negative ? _int64MinAbs : _int64Max)) {
+  final signed = int64FromMagnitude(minor, negative: negative);
+  if (signed == null) {
     return const ConversionFailed(ConversionFailure.overflow);
   }
-  final signed = negative ? -minor : minor;
-  return ConversionOk(Money(amountMinor: signed.toInt(), currency: code));
+  // Sıfırdan farklı tutarın 0'a yuvarlanması (0.004 -> 0) sessiz Ok(0)'dır;
+  // movement doğrulayıcısı amountMinor > 0 istediği için üst katman reddeder.
+  return ConversionOk(Money(amountMinor: signed, currency: code));
+}
+
+/// Büyüklük + işaret → int64; sınır dışıysa null. Eksi sınır -2^63 kabul,
+/// artı sınır 2^63 red. (double'ın en kısa metninden bu sınır noktaları
+/// üretilemediği için ayrı sınanır.)
+int? int64FromMagnitude(BigInt magnitude, {required bool negative}) {
+  if (magnitude > (negative ? _int64MinAbs : _int64Max)) return null;
+  return (negative ? -magnitude : magnitude).toInt();
 }
 
 /// `text`: negatif olmayan double.toString() çıktısı (`1.5`, `1e-7`,
@@ -214,8 +224,9 @@ class LegacyTime {
       'LegacyTime($occurredAt, $recordedAt, $localDay, $utcOffsetMinutes)';
 }
 
-/// Eski `date` metni (`YYYY-MM-DD`, finance_tables.dart:62; uygulama
-/// `padLeft` ile bu biçimi yazar) + `createdAt` → zaman alanları.
+/// Eski `date` metni (`YYYY-MM-DD`; biçimi yazan yer
+/// finance_entry_service.dart:116 `_dayStr`, finance_tables.dart:62 yalnız
+/// `text()` sütunudur) + `createdAt` → zaman alanları.
 ///
 /// KARAR (yalnız tarih var): `occurredAt` = o yerel günün 00:00:00.000'ı
 /// ([utcOffsetMinutes] ofsetiyle UTC ms'e çevrilmiş). Gerekçe: (1) gün
