@@ -33,7 +33,8 @@ class Recovery {
           plan = null;
         }
         if (plan != null) {
-          await runSteps(ex, plan, j);
+          // resume: araya giren yazım varsa hiçbir şey yazılmaz, satır failed.
+          await runSteps(ex, plan, j, resume: true);
         } else {
           await compensate(ex, j);
         }
