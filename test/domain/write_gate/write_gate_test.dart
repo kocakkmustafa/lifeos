@@ -686,6 +686,192 @@ void main() {
     });
   });
 
+  group('hep-ya-hiç ve ileri ön denetim (tur 2)', () {
+    // 'a' create: n. mutasyondan önce çöker (5: ikisi yazıldı, applied yok;
+    // 2: yalnız drift yazıldı, işaret yok). Sonra 'b' update araya girer.
+    Future<FakeExecutor> crashedCreateThenInterleave(int crashAt) async {
+      final ex = FakeExecutor()..crashAtMutation = crashAt;
+      try {
+        await WriteGate.commit(planOf(makeReq(key: 'a')), ex);
+      } on SimulatedCrash {
+        // beklenen
+      }
+      ex.crashAtMutation = null;
+      expect(ex.journals['j-a']!.status, JournalStatus.intent);
+      final r = await WriteGate.commit(
+        planOf(
+          makeReq(
+            op: WriteOp.update,
+            key: 'b',
+            amount: 888,
+            previousRevision: 1,
+          ),
+        ),
+        ex,
+      );
+      expect(r.ok, isTrue);
+      return ex;
+    }
+
+    test('kısmi araya girme: drift araya girildi, brain written: hiçbiri '
+        'değişmez, satır failed; ikinci Recovery idempotent', () async {
+      final ex = await crashedCreateThenInterleave(5);
+      final before = ex.snapshot();
+      final writes = ex.writeLog.length;
+      final mut = ex.mutations;
+      expect(await Recovery.run(ex, (id) async => null), 1);
+      expect(ex.journals['j-a']!.status, JournalStatus.failed);
+      expect(ex.snapshot(), before);
+      expect(ex.data.containsKey('brain/$kRecId'), isTrue);
+      expect(ex.writeLog.length, writes);
+      // 4: ikinci Recovery: işlenecek satır yok, ek yazım yok.
+      final m2 = ex.mutations;
+      expect(await Recovery.run(ex, (id) async => null), 0);
+      expect(ex.snapshot(), before);
+      expect(ex.mutations, m2);
+      expect(ex.journals['j-a']!.status, JournalStatus.failed);
+      expect(m2, greaterThan(mut)); // yalnız failed işareti yazılmıştı
+    });
+
+    test('planlı Recovery ileri tamamlama: araya girme, hiçbir şey yazılmaz, '
+        'failed', () async {
+      final ex = await crashedCreateThenInterleave(2);
+      final before = ex.snapshot();
+      final writes = ex.writeLog.length;
+      final plan = planOf(makeReq(key: 'a'));
+      expect(await Recovery.run(ex, (id) async => plan), 1);
+      expect(ex.journals['j-a']!.status, JournalStatus.failed);
+      expect(ex.snapshot(), before);
+      expect(ex.writeLog.length, writes);
+    });
+
+    test(
+      'commit sürdürme yolu: araya girme, hiçbir şey yazılmaz, failed',
+      () async {
+        final ex = await crashedCreateThenInterleave(2);
+        final before = ex.snapshot();
+        final writes = ex.writeLog.length;
+        final r = await WriteGate.commit(planOf(makeReq(key: 'a')), ex);
+        expect(r.status, WriteStatus.failed);
+        expect(ex.journals['j-a']!.status, JournalStatus.failed);
+        expect(ex.snapshot(), before);
+        expect(ex.writeLog.length, writes);
+      },
+    );
+
+    test(
+      'araya girme yoksa planlı Recovery ve commit sürdürme tamamlar',
+      () async {
+        for (final viaCommit in [false, true]) {
+          final ex = FakeExecutor()..crashAtMutation = 2;
+          final plan = planOf(makeReq(key: 'a'));
+          try {
+            await WriteGate.commit(plan, ex);
+          } on SimulatedCrash {
+            // beklenen
+          }
+          ex.crashAtMutation = null;
+          if (viaCommit) {
+            expect((await WriteGate.commit(plan, ex)).ok, isTrue);
+          } else {
+            await Recovery.run(ex, (id) async => plan);
+          }
+          expect(ex.journals['j-a']!.status, JournalStatus.applied);
+          expect(ex.data.keys, {'drift/$kRecId', 'brain/$kRecId'});
+        }
+      },
+    );
+
+    test('delete (written=null) ve create (prior=null) written ile geri '
+        'alınır', () async {
+      final del = await seeded();
+      final initial = del.snapshot();
+      del.crashAtMutation = del.mutations + 3; // drift silindi, brain değil
+      try {
+        await WriteGate.commit(
+          planOf(makeReq(op: WriteOp.delete, key: 'a')),
+          del,
+        );
+      } on SimulatedCrash {
+        // beklenen
+      }
+      del.crashAtMutation = null;
+      expect(del.data.containsKey('drift/$kRecId'), isFalse);
+      await Recovery.run(del, (id) async => null);
+      expect(del.journals['j-a']!.status, JournalStatus.rolledBack);
+      expect(del.snapshot(), initial);
+
+      final cr = FakeExecutor()..crashAtMutation = 5; // ikisi de yazıldı
+      try {
+        await WriteGate.commit(planOf(makeReq(key: 'a')), cr);
+      } on SimulatedCrash {
+        // beklenen
+      }
+      cr.crashAtMutation = null;
+      expect(cr.data.keys, hasLength(2));
+      await Recovery.run(cr, (id) async => null);
+      expect(cr.journals['j-a']!.status, JournalStatus.rolledBack);
+      expect(cr.data, isEmpty);
+    });
+  });
+
+  group('ön denetimde geçici okuma hatası (tur 3)', () {
+    Future<FakeExecutor> crashed() async {
+      final ex = FakeExecutor()..crashAtMutation = 2; // drift yazıldı
+      try {
+        await WriteGate.commit(planOf(makeReq(key: 'a')), ex);
+      } on SimulatedCrash {
+        // beklenen
+      }
+      ex.crashAtMutation = null;
+      return ex;
+    }
+
+    test(
+      'planlı Recovery: okuma hatası satıra dokunmaz, sonra tamamlar',
+      () async {
+        final ex = await crashed();
+        final before = ex.snapshot();
+        final writes = ex.writeLog.length;
+        final plan = planOf(makeReq(key: 'a'));
+        ex.breakReads = true;
+        expect(await Recovery.run(ex, (id) async => plan), 1);
+        expect(ex.journals['j-a']!.status, JournalStatus.intent);
+        expect(ex.snapshot(), before);
+        expect(ex.writeLog.length, writes);
+        ex.breakReads = false;
+        expect(await Recovery.run(ex, (id) async => plan), 1);
+        expect(ex.journals['j-a']!.status, JournalStatus.applied);
+        expect(ex.data.keys, {'drift/$kRecId', 'brain/$kRecId'});
+      },
+    );
+
+    test('commit sürdürme: okuma hatası failed, satır intent kalır', () async {
+      final ex = await crashed();
+      final before = ex.snapshot();
+      ex.breakReads = true;
+      final r = await WriteGate.commit(planOf(makeReq(key: 'a')), ex);
+      expect(r.status, WriteStatus.failed);
+      expect(r.error, 'okuma hatası');
+      expect(ex.journals['j-a']!.status, JournalStatus.intent);
+      expect(ex.snapshot(), before);
+    });
+
+    test('plansız Recovery geri alma: okuma hatası, satır compensating '
+        'kalır, sonra geri alır', () async {
+      final ex = await crashed();
+      final before = ex.snapshot();
+      ex.breakReads = true;
+      expect(await Recovery.run(ex, (id) async => null), 1);
+      expect(ex.journals['j-a']!.status, JournalStatus.compensating);
+      expect(ex.snapshot(), before);
+      ex.breakReads = false;
+      expect(await Recovery.run(ex, (id) async => null), 1);
+      expect(ex.journals['j-a']!.status, JournalStatus.rolledBack);
+      expect(ex.data, isEmpty);
+    });
+  });
+
   group('eksik testler (inceleme koşulları)', () {
     test('recordedAt eşit olan update kabul edilir', () async {
       final ex = await seeded();

@@ -34,13 +34,18 @@ class Recovery {
           plan = null;
         }
         if (plan != null) {
-          await runSteps(ex, plan, j);
+          // resume: araya giren yazım varsa hiçbir şey yazılmaz, satır failed.
+          await runSteps(ex, plan, j, resume: true);
         } else {
           await compensate(ex, j);
         }
       } on InverseKeyUnavailableException {
         // Geçici anahtar hatası: satır intent/compensating kalır, sonraki
         // açılışta yeniden denenir; döngü sürer.
+        continue;
+      } on StoreReadFailure {
+        // geçici okuma hatası: satır intent/compensating kalır, sonraki
+        // açılışta yeniden denenir.
         continue;
       } on Exception {
         try {

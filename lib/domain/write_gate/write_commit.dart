@@ -53,6 +53,14 @@ List<Map<String, Object?>> decodeInverse(Uint8List bytes) {
 
 /// Geri alma, hedefin şimdiki durumu ne `prior` ne de planın yazdığı durum
 /// olduğunda atılır: araya başka bir yazım girmiştir, o hedefe dokunulmaz.
+/// Ön denetimde depo okunamadı (geçici hata). Araya girme DEĞİLDİR: çağıranlar
+/// günlük satırına dokunmaz (intent/compensating kalır, yeniden denenir).
+class StoreReadFailure implements Exception {
+  const StoreReadFailure();
+  @override
+  String toString() => 'StoreReadFailure';
+}
+
 class RollbackInterference implements Exception {
   final List<String> targets;
   const RollbackInterference(this.targets);
@@ -94,19 +102,17 @@ bool _sameState(Map<String, Object?>? a, Map<String, Object?>? b) {
   return _deepEq(a, b);
 }
 
-/// Günlükteki opak ters-bilgiden geri alır (plan gerekmez). Son adım önce.
-/// Bir hedefe yalnız şimdiki durumu (i) `prior` ile aynıysa (adım uygulanmamış
-/// ya da zaten geri alınmış: dokunmadan geç) ya da (ii) tam olarak planın
-/// yazdığı durumsa (`written`) geri yazılır. Başka durumda (araya yeni yazım
-/// girmiş; kilitsiz Recovery bunu görebilir) o hedefe DOKUNULMAZ, diğer
-/// hedefler işlenir ve sonda [RollbackInterference] atılır (satır `failed`).
-/// `written` alanı olmayan eski satırda koşulsuz eski davranış. Bozuk bilgi
-/// FormatException atar.
-Future<void> rollbackFromInverse(StoreExecutor ex, JournalEntry j) async {
+/// Günlükteki ters bilgiyi açar ve çözer (LIFE-099c1): yürütücü bir
+/// [InverseCipher] taşıyorsa mühür açılır (anahtar yoksa
+/// [InverseKeyUnavailableException], geçici). Boş bayt + adımlı plan =
+/// saklama süresi dolmuş/silinmiş: sessizce geri alınmış sayılmaz (intent
+/// satırında ters bilgi hep dolu; Recovery etkilenmez) → FormatException.
+Future<List<Map<String, Object?>>> _openInverse(
+  StoreExecutor ex,
+  JournalEntry j,
+) async {
   var bytes = j.inverseEnc;
   final cipher = inverseCipherOf(ex);
-  // Boş bayt + adımlı plan = saklama süresi dolmuş/silinmiş: sessizce geri
-  // alınmış sayılmaz (intent satırında ters bilgi hep dolu; Recovery etkilenmez).
   if (bytes.isEmpty && j.stepCount > 0) {
     throw const FormatException('geri alınamaz: ters bilgi yok');
   }
@@ -117,26 +123,81 @@ Future<void> rollbackFromInverse(StoreExecutor ex, JournalEntry j) async {
       schemaVersion: j.schemaVersion,
     );
   }
-  final skipped = <String>[];
-  for (final e in decodeInverse(bytes).reversed) {
-    final store = StoreKind.values.byName(e['store']! as String);
-    final target = e['target']! as String;
-    final prior = e['prior'] as Map<String, Object?>?;
-    if (e.containsKey('written')) {
-      final current = await ex.read(store, target);
-      if (_sameState(current, prior)) continue;
-      if (!_sameState(current, e['written'] as Map<String, Object?>?)) {
-        skipped.add('${store.name}/$target');
-        continue;
-      }
+  return decodeInverse(bytes);
+}
+
+enum _TargetState { prior, written, interfered }
+
+/// Girdiyi sınıflar (yalnız `written` alanı olan girdiler; yoksa eski satır:
+/// koşulsuz `written` sayılır). `prior` önce denenir (adım uygulanmamış ya da
+/// zaten geri alınmış).
+Future<_TargetState> _classify(StoreExecutor ex, Map<String, Object?> e) async {
+  if (!e.containsKey('written')) return _TargetState.written;
+  final store = StoreKind.values.byName(e['store']! as String);
+  final Map<String, Object?>? current;
+  try {
+    current = await ex.read(store, e['target']! as String);
+  } on Exception {
+    throw const StoreReadFailure();
+  }
+  if (_sameState(current, e['prior'] as Map<String, Object?>?)) {
+    return _TargetState.prior;
+  }
+  if (_sameState(current, e['written'] as Map<String, Object?>?)) {
+    return _TargetState.written;
+  }
+  return _TargetState.interfered;
+}
+
+/// Ortak ön denetim (geri alma ve satırı sürdüren ileri tamamlama): TÜM
+/// hedefleri okuyup sınıflar; araya girilmiş hedeflerin listesini döner
+/// (boş = temiz). Hep-ya-hiç: tek hedef bile araya girilmişse çağıranlar
+/// HİÇBİR hedefe yazmaz.
+/// Sınırlar (belgeli): (1) Recovery kilitsizdir, okuma ile yazma arasında
+/// başka yazım girebilir (TOCTOU); açılışta commit'lerden önce tek başına
+/// çalıştığı varsayılır. (2) Drift parmak izi revision+recordedAt+id'dir:
+/// aynı ms'de sil+yeniden oluştur (revision 1) ayırt edilemez. (3) brain yükü
+/// yalnız {kind, localDay}'dir; aynı değeri yazan araya giren yazım ayırt
+/// edilemez, bu yüzden denetim hedefler arası hep-ya-hiçtir.
+Future<List<String>> inverseConflicts(StoreExecutor ex, JournalEntry j) async {
+  final bad = <String>[];
+  // Ters bilgisi boş satırda parmak izi yok: ileri tamamlama için eski
+  // davranış (denetimsiz). Boş ters bilgi yalnız GERİ ALMAYI engeller.
+  if (j.inverseEnc.isEmpty) return bad;
+  for (final e in await _openInverse(ex, j)) {
+    if (await _classify(ex, e) == _TargetState.interfered) {
+      bad.add('${e['store']}/${e['target']}');
     }
+  }
+  return bad;
+}
+
+/// Günlükteki opak ters-bilgiden geri alır (plan gerekmez). Önce TÜM hedefler
+/// okunup sınıflanır; biri bile araya girilmişse (şimdiki durum ne `prior` ne
+/// `written`) HİÇBİR hedefe yazılmaz, [RollbackInterference] atılır (satır
+/// `failed`). Hepsi temizse `prior` durumundakiler atlanır, `written`
+/// durumundakiler son adım önce geri yazılır. `written` alanı olmayan eski
+/// satırda koşulsuz eski davranış. Bozuk bilgi FormatException atar.
+Future<void> rollbackFromInverse(StoreExecutor ex, JournalEntry j) async {
+  final entries = (await _openInverse(ex, j)).reversed.toList();
+  final states = [for (final e in entries) await _classify(ex, e)];
+  final bad = [
+    for (var i = 0; i < entries.length; i++)
+      if (states[i] == _TargetState.interfered)
+        '${entries[i]['store']}/${entries[i]['target']}',
+  ];
+  if (bad.isNotEmpty) throw RollbackInterference(bad);
+  for (var i = 0; i < entries.length; i++) {
+    if (states[i] == _TargetState.prior) continue;
+    final store = StoreKind.values.byName(entries[i]['store']! as String);
+    final target = entries[i]['target']! as String;
+    final prior = entries[i]['prior'] as Map<String, Object?>?;
     if (prior == null) {
       await ex.delete(store, target);
     } else {
       await ex.write(store, target, prior);
     }
   }
-  if (skipped.isNotEmpty) throw RollbackInterference(skipped);
 }
 
 Future<void> _applyStep(StoreExecutor ex, WritePlan plan, WriteStep s) async {
@@ -177,6 +238,14 @@ Future<WriteResult> _rollback(
       journalId: intent.journalId,
       error: 'anahtar yok',
     );
+  } on StoreReadFailure {
+    // Geri alma ön denetiminde okuma hatası: satır (compensating) kalır,
+    // Recovery sonra geri alır.
+    return WriteResult(
+      status: WriteStatus.failed,
+      journalId: intent.journalId,
+      error: 'okuma hatası',
+    );
   } on Exception {
     try {
       await ex.putJournal(intent.copyWith(status: JournalStatus.failed));
@@ -193,12 +262,59 @@ Future<WriteResult> _rollback(
   }
 }
 
-/// Planı ileri doğru tamamlar (commit ve Recovery ortak yolu).
+/// Planı ileri doğru tamamlar (commit ve Recovery ortak yolu). `resume` true
+/// ise (mevcut `intent` satırı sürdürülüyor: Recovery planlı yol ve commit
+/// sürdürme) adımlardan ÖNCE [inverseConflicts] denetimi yapılır; araya girilmiş
+/// hedef varsa (ya da denetim okunamazsa/bozuksa) hiçbir şey yazılmadan satır
+/// `failed` olur. Yeni intent'te (resume=false) denetim yok: ön koşul zaten
+/// kilit içinde denetlenmiştir.
 Future<WriteResult> runSteps(
   StoreExecutor ex,
   WritePlan plan,
-  JournalEntry intent,
-) async {
+  JournalEntry intent, {
+  bool resume = false,
+}) async {
+  if (resume) {
+    String? why; // null = temiz
+    try {
+      if ((await inverseConflicts(ex, intent)).isNotEmpty) {
+        why = 'araya yazım girdi';
+      }
+    } on StoreReadFailure {
+      // Geçici depo hatası: satıra DOKUNULMAZ (intent kalır, sonraki açılışta
+      // Recovery yeniden dener); hiçbir şey yazılmadı.
+      return WriteResult(
+        status: WriteStatus.failed,
+        journalId: intent.journalId,
+        error: 'okuma hatası',
+      );
+    } on InverseKeyUnavailableException {
+      // Geçici anahtar hatası (LIFE-099c1): satıra DOKUNULMAZ, intent kalır.
+      return WriteResult(
+        status: WriteStatus.failed,
+        journalId: intent.journalId,
+        error: 'anahtar yok',
+      );
+    } on Exception {
+      // Bozuk ters bilgi (FormatException) kalıcıdır: yeniden denemek işe
+      // yaramaz, satır failed (önceki davranış korunur).
+      why = 'bozuk ters bilgi';
+    }
+    if (why != null) {
+      // Araya girmede A'nın daha önce yazdığı kısmi adımlar BİLİNÇLİ olarak
+      // korunur (telafi yok): geri almak araya giren yazımı ezebilir.
+      try {
+        await ex.putJournal(intent.copyWith(status: JournalStatus.failed));
+      } on Exception {
+        // satır intent kalır; dürüst failed yine döner
+      }
+      return WriteResult(
+        status: WriteStatus.failed,
+        journalId: intent.journalId,
+        error: why,
+      );
+    }
+  }
   try {
     for (final s in plan.steps) {
       await _applyStep(ex, plan, s);
@@ -295,7 +411,12 @@ Future<WriteResult> _commitLocked(WritePlan plan, StoreExecutor ex) async {
       case JournalStatus.compensating:
         return _rollback(ex, plan, existing, 'telafi sürüyordu');
       case JournalStatus.intent:
-        return runSteps(ex, plan, existing); // yarım kalanı sürdür
+        return runSteps(
+          ex,
+          plan,
+          existing,
+          resume: true,
+        ); // yarım kalanı sürdür
     }
   }
   // Intent yazılmadan önceki okuma hatası: hiçbir şey yazılmamıştır.
