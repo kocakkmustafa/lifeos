@@ -711,7 +711,20 @@ class _UserProfileScreenState extends ConsumerState<UserProfileScreen> {
     // Ayrıştırılamayan girdi SESSİZCE 0 yapılmaz: geçersizse hedef DEĞİŞMEZ.
     final waterGoal = int.tryParse(_waterGoalController.text.trim());
     if (waterGoal != null && waterGoal > 0) {
-      await setHydrationGoalMl(ref, waterGoal);
+      try {
+        await setHydrationGoalMl(ref, waterGoal);
+      } catch (_) {
+        // Su hedefi şifreli kutuya yazılır; veri anahtarı yokken fırlar.
+        if (mounted) {
+          setState(() => _saving = false);
+          _waterGoalController.text = HiveService.readHydrationGoalMl()
+              .toString();
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text(l10n.providerStateStorageUnavailable)),
+          );
+        }
+        return;
+      }
     } else {
       _waterGoalController.text = HiveService.readHydrationGoalMl().toString();
     }
