@@ -74,6 +74,11 @@ class _Keys implements TransferKeyStore {
 }
 
 const _packageDbKey = 'AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8=';
+
+/// LIFE-250: koşullu beklemelerin GERÇEK zaman sınırı. Koşul sağlanınca
+/// bekleme hemen biter; sınır yalnız gerçekten takılan açılışı yakalar.
+const _realTimeBudget = Duration(seconds: 60);
+
 final _packageHiveKey = Uint8List.fromList(
   List<int>.generate(32, (i) => 200 - i),
 );
@@ -238,15 +243,28 @@ void main() {
     );
   }
 
+  /// Açılış GERÇEK IO yapar (SQLCipher anahtar türetme, Hive açılışı, silme).
+  /// Eski sınır 800 tur × 10 ms (~8 sn gerçek zaman) idi; tam test koşusu
+  /// makineyi yüklerken bu IO 8 sn'yi aşınca ekran gelmeden `findsWidgets`
+  /// düşüyordu (LIFE-250; tek başına 7/7 yeşil). Bekleme artık tur sayısına
+  /// değil gerçek saate bağlı: koşul sağlanınca hemen çıkar, en çok
+  /// [_realTimeBudget] bekler, aşımda nedeni açık yazar. Ürün kodu değişmez.
   Future<void> settleUntil(WidgetTester tester, Finder finder) async {
-    for (var i = 0; i < 800 && finder.evaluate().isEmpty; i++) {
+    final clock = Stopwatch()..start();
+    while (finder.evaluate().isEmpty && clock.elapsed < _realTimeBudget) {
       await tester.runAsync(
         () => Future<void>.delayed(const Duration(milliseconds: 10)),
       );
       await tester.pump(const Duration(milliseconds: 16));
     }
     expect(tester.takeException(), isNull);
-    expect(finder, findsWidgets);
+    expect(
+      finder,
+      findsWidgets,
+      reason:
+          'ekran ${clock.elapsed.inMilliseconds} ms gerçek zamanda gelmedi '
+          '(sınır ${_realTimeBudget.inSeconds} sn)',
+    );
   }
 
   /// Test gövdesinde (sahte zaman) BAŞLAMIŞ Hive yazıları ekran pompalanmadan
@@ -264,7 +282,9 @@ void main() {
     ) {
       failure = e;
     });
-    for (var i = 0; i < 300 && !done && failure == null; i++) {
+    // LIFE-250: tur sayısı yerine gerçek saat (bkz. [settleUntil]).
+    final clock = Stopwatch()..start();
+    while (!done && failure == null && clock.elapsed < _realTimeBudget) {
       await tester.pump(const Duration(milliseconds: 50));
       await tester.runAsync(
         () => Future<void>.delayed(const Duration(milliseconds: 10)),
@@ -499,7 +519,9 @@ void main() {
     // Kurtarma ekranı zaten görünür: `settleUntil` tek başına yeniden
     // denemenin koştuğunu kanıtlamaz. Yeniden deneme, soğuk açılışla aynı
     // anahtar okumalarını yapana dek pompalanır.
-    for (var i = 0; i < 800 && activeIdReads < coldLaunchIdReads; i++) {
+    final clock = Stopwatch()..start(); // LIFE-250: gerçek saat sınırı
+    while (activeIdReads < coldLaunchIdReads &&
+        clock.elapsed < _realTimeBudget) {
       await tester.runAsync(
         () => Future<void>.delayed(const Duration(milliseconds: 10)),
       );
