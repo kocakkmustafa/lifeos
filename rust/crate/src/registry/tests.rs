@@ -1,0 +1,427 @@
+//! Ortak vektör, şema uyumu ve özellik tabanlı testler.
+// Test kodunda unwrap/expect/indexing/panic bilinçli: başarısızlık = test düşmesi.
+#![allow(
+    clippy::unwrap_used,
+    clippy::expect_used,
+    clippy::indexing_slicing,
+    clippy::panic
+)]
+
+use std::collections::BTreeSet;
+use std::sync::OnceLock;
+
+use proptest::prelude::*;
+use serde_json::{json, Map, Value};
+
+use super::*;
+
+const VECTORS_JSON: &str = include_str!("../../../../test/fixtures/registry/vectors.json");
+const SCHEMA_JSON: &str = include_str!("../../../../assets/registry/kinds.schema.json");
+
+const EXPECTED_VALID: usize = 14;
+const EXPECTED_INVALID: usize = 45;
+const EXPECTED_TRANSITIONS: usize = 11;
+
+fn vectors() -> &'static Value {
+    static V: OnceLock<Value> = OnceLock::new();
+    V.get_or_init(|| serde_json::from_str(VECTORS_JSON).unwrap())
+}
+
+fn now_ms() -> i64 {
+    vectors()["nowMs"].as_i64().unwrap()
+}
+
+fn list(key: &str) -> &'static Vec<Value> {
+    vectors()[key].as_array().unwrap()
+}
+
+fn code_set(vs: &[Violation]) -> BTreeSet<&'static str> {
+    vs.iter().map(|v| v.as_str()).collect()
+}
+
+fn expected_set(v: &Value) -> BTreeSet<&str> {
+    v["expected"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|c| c.as_str().unwrap())
+        .collect()
+}
+
+fn parse(v: &Value) -> Envelope {
+    Envelope::from_json(v.as_object().unwrap()).unwrap()
+}
+
+#[test]
+fn vector_counts() {
+    eprintln!(
+        "vektör sayıları: valid={} invalid={} transitions={}",
+        list("valid").len(),
+        list("invalid").len(),
+        list("transitions").len()
+    );
+    assert_eq!(list("valid").len(), EXPECTED_VALID);
+    assert_eq!(list("invalid").len(), EXPECTED_INVALID);
+    assert_eq!(list("transitions").len(), EXPECTED_TRANSITIONS);
+}
+
+#[test]
+fn valid_vectors_have_no_violations() {
+    for item in list("valid") {
+        let got = validate_json(&item["envelope"], now_ms());
+        assert!(got.is_empty(), "{}: {:?}", item["name"], got);
+    }
+}
+
+#[test]
+fn invalid_vectors_match_expected_set_exactly() {
+    for item in list("invalid") {
+        let got = validate_json(&item["envelope"], now_ms());
+        let got = code_set(&got);
+        let want = expected_set(item);
+        assert_eq!(
+            got.iter().copied().collect::<BTreeSet<_>>(),
+            want,
+            "{}",
+            item["name"]
+        );
+    }
+}
+
+#[test]
+fn transition_vectors_match_expected_set_exactly() {
+    for item in list("transitions") {
+        let prev_name = item["previous"].as_str().unwrap();
+        let base = list("valid")
+            .iter()
+            .find(|v| v["name"] == prev_name)
+            .unwrap_or_else(|| panic!("previous yok: {prev_name}"));
+        let mut next = base["envelope"].as_object().unwrap().clone();
+        for (k, v) in item["next"].as_object().unwrap() {
+            next.insert(k.clone(), v.clone());
+        }
+        let prev = parse(&base["envelope"]);
+        let next = Envelope::from_json(&next).unwrap();
+        let got = validate_transition(&prev, &next);
+        assert_eq!(
+            code_set(&got).into_iter().collect::<BTreeSet<_>>(),
+            expected_set(item),
+            "{}",
+            item["name"]
+        );
+    }
+}
+
+#[test]
+fn vectors_cover_every_violation_code() {
+    let mut seen: BTreeSet<&str> = BTreeSet::new();
+    for key in ["invalid", "transitions"] {
+        for item in list(key) {
+            seen.extend(expected_set(item));
+        }
+    }
+    let format = vectors()["format"].as_str().unwrap();
+    for v in Violation::ALL {
+        assert!(seen.contains(v.as_str()), "vektörsüz kod: {}", v.as_str());
+        assert!(
+            format.contains(v.as_str()),
+            "format açıklamasında yok: {}",
+            v.as_str()
+        );
+    }
+}
+
+// ---- şema uyumu ----
+
+fn schema() -> Value {
+    serde_json::from_str(SCHEMA_JSON).unwrap()
+}
+
+const UUID_PATTERN: &str =
+    "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$";
+
+/// Şema özelliğini Rust alan türüne çevirir.
+fn schema_field_type(prop: &Value) -> FieldType {
+    match prop["type"].as_str().unwrap() {
+        "string" => FieldType::Str,
+        "integer" => FieldType::Integer,
+        "number" => FieldType::Number,
+        "boolean" => FieldType::Boolean,
+        "array" => {
+            assert_eq!(prop["items"]["type"], "string");
+            if prop["items"]["pattern"] == UUID_PATTERN {
+                FieldType::UuidList
+            } else {
+                FieldType::StringList
+            }
+        }
+        other => panic!("bilinmeyen şema türü {other}"),
+    }
+}
+
+#[test]
+fn schema_matches_kind_table() {
+    let s = schema();
+    let defs = s["$defs"].as_object().unwrap();
+    let one_of = s["oneOf"].as_array().unwrap();
+    assert_eq!(one_of.len(), KINDS.len());
+    let kind_defs: Vec<&str> = defs
+        .keys()
+        .map(String::as_str)
+        .filter(|k| *k != "envelope")
+        .collect();
+    assert_eq!(kind_defs.len(), KINDS.len());
+
+    for spec in KINDS {
+        let def = &defs[&format!("{}_v{}", spec.kind, spec.version)];
+        assert_eq!(def["properties"]["kind"]["const"], spec.kind);
+        assert_eq!(def["properties"]["kindVersion"]["const"], spec.version);
+        let payload = &def["properties"]["payload"];
+        assert_eq!(payload["additionalProperties"], false, "{}", spec.kind);
+        let props = payload["properties"].as_object().unwrap();
+        assert_eq!(props.len(), spec.fields.len(), "{}", spec.kind);
+        let required: BTreeSet<&str> = payload["required"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|r| r.as_str().unwrap())
+            .collect();
+        for f in spec.fields {
+            let prop = props
+                .get(f.name)
+                .unwrap_or_else(|| panic!("{}.{} şemada yok", spec.kind, f.name));
+            assert_eq!(schema_field_type(prop), f.ty, "{}.{}", spec.kind, f.name);
+            assert_eq!(
+                required.contains(f.name),
+                f.required,
+                "{}.{}",
+                spec.kind,
+                f.name
+            );
+            if f.ty == FieldType::Str {
+                assert_eq!(prop["pattern"], "\\S", "{}.{}", spec.kind, f.name);
+            }
+        }
+    }
+}
+
+#[test]
+fn schema_matches_envelope_and_sources() {
+    let s = schema();
+    let env = &s["$defs"]["envelope"];
+    let props: BTreeSet<&str> = env["properties"]
+        .as_object()
+        .unwrap()
+        .keys()
+        .map(String::as_str)
+        .collect();
+    assert_eq!(
+        props,
+        ENVELOPE_KEYS.iter().copied().collect::<BTreeSet<_>>()
+    );
+    let required: BTreeSet<&str> = env["required"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|r| r.as_str().unwrap())
+        .collect();
+    let optional = ["deletedAt", "visible", "group"];
+    for k in ENVELOPE_KEYS {
+        assert_eq!(required.contains(k), !optional.contains(k), "{k}");
+    }
+    assert_eq!(env["properties"]["id"]["pattern"], UUID_PATTERN);
+    assert_eq!(env["properties"]["occurredAt"]["maximum"], MAX_TIMESTAMP_MS);
+    assert_eq!(env["properties"]["utcOffsetMinutes"]["minimum"], -720);
+    assert_eq!(env["properties"]["utcOffsetMinutes"]["maximum"], 840);
+    for name in env["properties"]["source"]["enum"].as_array().unwrap() {
+        assert!(Source::parse(name.as_str().unwrap()).is_some(), "{name}");
+    }
+    assert_eq!(
+        env["properties"]["source"]["enum"]
+            .as_array()
+            .unwrap()
+            .len(),
+        5
+    );
+    // inference.confidence aralığı kodla şemada aynı.
+    let conf = &s["$defs"]["inference_v1"]["properties"]["payload"]["properties"]["confidence"];
+    assert_eq!(
+        (conf["minimum"].as_f64(), conf["maximum"].as_f64()),
+        (Some(0.0), Some(1.0))
+    );
+}
+
+#[test]
+fn metric_table_sanity() {
+    assert_eq!(METRICS.len(), 9);
+    assert!(lookup_metric("expense").is_none());
+    assert!(lookup_metric("free_note").is_none());
+    assert_eq!(lookup_metric("steps").map(|m| m.integer), Some(true));
+}
+
+// ---- özellik tabanlı ----
+
+fn valid_envelopes() -> &'static Vec<Map<String, Value>> {
+    static V: OnceLock<Vec<Map<String, Value>>> = OnceLock::new();
+    V.get_or_init(|| {
+        list("valid")
+            .iter()
+            .map(|v| v["envelope"].as_object().unwrap().clone())
+            .collect()
+    })
+}
+
+const REQUIRED_KEYS: [&str; 11] = [
+    "id",
+    "ownerRef",
+    "kind",
+    "kindVersion",
+    "occurredAt",
+    "recordedAt",
+    "localDay",
+    "utcOffsetMinutes",
+    "source",
+    "revision",
+    "payload",
+];
+
+/// Geçerli zarfa TEK alan bozulması uygular; beklenen tek ihlali döner.
+fn mutate(env: &mut Map<String, Value>, which: u8, n: i64, s: &str, ws: &str) -> Violation {
+    let small = n.rem_euclid(1000);
+    match which % 12 {
+        0 => {
+            env.insert("id".into(), json!(s));
+            Violation::InvalidId
+        }
+        1 => {
+            env.insert("ownerRef".into(), json!(ws));
+            Violation::EmptyOwnerRef
+        }
+        2 => {
+            env.insert("revision".into(), json!(-small));
+            Violation::InvalidRevision
+        }
+        3 => {
+            env.insert("occurredAt".into(), json!(-1 - small));
+            Violation::InvalidTimestamp
+        }
+        4 => {
+            env.insert("recordedAt".into(), json!(now_ms() + 1 + small));
+            Violation::RecordedInFuture
+        }
+        5 => {
+            let off = if n % 2 == 0 {
+                841 + small
+            } else {
+                -721 - small
+            };
+            env.insert("utcOffsetMinutes".into(), json!(off));
+            Violation::InvalidUtcOffset
+        }
+        6 => {
+            env.insert("localDay".into(), json!(s));
+            Violation::InvalidLocalDay
+        }
+        7 => {
+            env.insert(format!("x_{s}"), json!(n));
+            Violation::UnknownEnvelopeField
+        }
+        8 => {
+            let key = REQUIRED_KEYS[(small as usize) % REQUIRED_KEYS.len()];
+            env.remove(key);
+            Violation::MalformedEnvelope
+        }
+        9 => {
+            let p = env
+                .get_mut("payload")
+                .and_then(Value::as_object_mut)
+                .unwrap();
+            p.insert(format!("x_{s}"), json!(n));
+            Violation::InvalidPayload
+        }
+        10 => {
+            env.insert("kindVersion".into(), json!(2 + small));
+            Violation::UnknownKindVersion
+        }
+        _ => {
+            env.insert("kind".into(), json!(format!("x_{s}")));
+            Violation::UnknownKind
+        }
+    }
+}
+
+fn arb_json() -> impl Strategy<Value = Value> {
+    let leaf = prop_oneof![
+        Just(Value::Null),
+        any::<bool>().prop_map(Value::from),
+        any::<i64>().prop_map(Value::from),
+        any::<f64>().prop_filter_map("sonlu", |f| serde_json::Number::from_f64(f)
+            .map(Value::Number)),
+        ".{0,12}".prop_map(Value::from),
+    ];
+    leaf.prop_recursive(3, 24, 4, |inner| {
+        prop_oneof![
+            prop::collection::vec(inner.clone(), 0..4).prop_map(Value::Array),
+            prop::collection::vec(("[a-zA-Z]{1,12}", inner), 0..4)
+                .prop_map(|kv| Value::Object(kv.into_iter().collect())),
+        ]
+    })
+}
+
+proptest! {
+    #![proptest_config(ProptestConfig::with_cases(512))]
+
+    #[test]
+    fn single_field_corruption_yields_that_violation(
+        idx in 0usize..EXPECTED_VALID,
+        which in any::<u8>(),
+        n in any::<i64>(),
+        s in "[a-z]{1,10}",
+        ws in "[ \t\n]{0,5}",
+    ) {
+        let mut env = valid_envelopes()[idx].clone();
+        let want = mutate(&mut env, which, n, &s, &ws);
+        let got = validate_json(&Value::Object(env), now_ms());
+        prop_assert_eq!(code_set(&got), BTreeSet::from([want.as_str()]));
+    }
+
+    #[test]
+    fn valid_envelope_is_stable_and_valid(idx in 0usize..EXPECTED_VALID) {
+        let v = Value::Object(valid_envelopes()[idx].clone());
+        let a = validate_json(&v, now_ms());
+        prop_assert!(a.is_empty());
+        prop_assert_eq!(a, validate_json(&v, now_ms()));
+    }
+
+    #[test]
+    fn arbitrary_field_replacement_never_panics_and_is_deterministic(
+        idx in 0usize..EXPECTED_VALID,
+        key in prop::sample::select(REQUIRED_KEYS.to_vec()),
+        junk in arb_json(),
+    ) {
+        let mut env = valid_envelopes()[idx].clone();
+        env.insert(key.to_owned(), junk);
+        let v = Value::Object(env);
+        let a = validate_json(&v, now_ms());
+        prop_assert_eq!(a, validate_json(&v, now_ms()));
+    }
+
+    #[test]
+    fn arbitrary_json_never_panics(junk in arb_json()) {
+        let a = validate_json(&junk, now_ms());
+        prop_assert_eq!(a, validate_json(&junk, now_ms()));
+    }
+
+    #[test]
+    fn arbitrary_transition_never_panics(
+        i in 0usize..EXPECTED_VALID,
+        j in 0usize..EXPECTED_VALID,
+        rev in any::<i64>(),
+    ) {
+        let a = parse(&Value::Object(valid_envelopes()[i].clone()));
+        let mut bm = valid_envelopes()[j].clone();
+        bm.insert("revision".into(), json!(rev));
+        let b = Envelope::from_json(&bm).unwrap();
+        prop_assert_eq!(validate_transition(&a, &b), validate_transition(&a, &b));
+    }
+}
