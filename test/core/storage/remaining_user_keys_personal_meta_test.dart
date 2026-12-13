@@ -1,11 +1,13 @@
 // YENİ-10 dilim 7b: düz `app_meta`da kalan kullanıcı sınıfı anahtarlar
 // (su hedefi/hatırlatma, sağlık eşitleme zamanı, inceleme istemi sayaçları,
 // yerel yapay zekâ rızası, geliştirici kancası) şifreli kutuya göçer.
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hive_ce/hive.dart';
+import 'package:in_app_review/in_app_review.dart';
 
 import 'package:lifeos/core/security/encrypted_box_opener.dart';
 import 'package:lifeos/core/services/notification_service.dart';
@@ -121,6 +123,28 @@ void main() {
     );
   });
 
+  test(
+    '6 inceleme istemi beklerken yapılan başka kişisel yazım ezilmez',
+    () async {
+      await boot();
+      await HiveService.writeHydrationGoalMl(3000);
+      final gate = Completer<bool>();
+      final review = _GatedReview(gate.future);
+      final pending = ReviewPromptService(
+        review: review,
+      ).recordPositiveMoment(milestone: true);
+      // İstem sistemden yanıt beklerken başka bir akış su hedefini yazar.
+      await HiveService.writeHydrationGoalMl(4444);
+      gate.complete(true);
+      await pending;
+      expect(review.requested, 1);
+      expect(HiveService.readHydrationGoalMl(), 4444);
+      final read = PersonalMetaBox.read();
+      expect(read['hydrationGoalMl'], 4444);
+      expect(read['reviewPromptCount'], 1);
+    },
+  );
+
   group('veri anahtarı yokken', () {
     setUp(() async {
       EncryptedBoxOpener.debugCipherProvider = null;
@@ -150,4 +174,17 @@ void main() {
       expect(metaHasMoved(), isFalse);
     });
   });
+}
+
+/// `isAvailable` testin açtığı kapı tamamlanana dek bekler.
+class _GatedReview extends Fake implements InAppReview {
+  _GatedReview(this._gate);
+  final Future<bool> _gate;
+  int requested = 0;
+
+  @override
+  Future<bool> isAvailable() => _gate;
+
+  @override
+  Future<void> requestReview() async => requested++;
 }

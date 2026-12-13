@@ -43,8 +43,11 @@ class ReviewPromptService {
           ((meta[_kDaysKey] as List?)?.cast<String>() ?? const <String>[])
               .toSet();
       days.add(DateTime.now().toIso8601String().substring(0, 10));
-      final updated = {...meta, _kDaysKey: (days.toList()..sort())};
-      await PersonalMetaBox.write(updated);
+      final sortedDays = days.toList()..sort();
+      final updated = {...meta, _kDaysKey: sortedDays};
+      // Yalnız bu servisin anahtarı yazılır: kutudaki başka kişisel
+      // anahtarlar (hatırlatma, su hedefi…) eski anlık görüntüyle ezilmez.
+      await PersonalMetaBox.write({_kDaysKey: sortedDays});
 
       if (milestone || days.length >= _minActiveDays) {
         await _maybeRequest(updated);
@@ -69,8 +72,8 @@ class ReviewPromptService {
 
     if (!await _review.isAvailable()) return;
     await _review.requestReview();
+    // İstek beklerken başka yazımlar olmuş olabilir: anlık görüntü yayılmaz.
     await PersonalMetaBox.write({
-      ...meta,
       _kLastAtKey: DateTime.now().toIso8601String(),
       _kCountKey: count + 1,
     });
