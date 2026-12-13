@@ -172,10 +172,18 @@ class EncryptedBoxOpener {
   static final _exportPlain = <String, Box<dynamic>>{};
 
   /// Dışa aktarımın düz açıp açık bıraktığı kutu mu?
-  static bool isExportPlain(String name) =>
-      _exportPlain.containsKey(name.toLowerCase());
+  /// Kayıtlı örnek kapanmışsa kaydı düşer ve `false` döner.
+  static bool isExportPlain(String name) {
+    final key = name.toLowerCase();
+    final box = _exportPlain[key];
+    if (box == null) return false;
+    if (box.isOpen) return true;
+    _exportPlain.remove(key);
+    return false;
+  }
 
-  /// Yalnız dışa aktarım çağırır ([runExclusive] içinde).
+  /// Yalnız tam dışa aktarım çağırır ([runExclusive] içinde); uygulama kodu
+  /// kullanmaz.
   static void markExportPlain(String name, Box<dynamic> box) =>
       _exportPlain[name.toLowerCase()] = box;
 
@@ -196,10 +204,13 @@ class EncryptedBoxOpener {
   static Future<Box<T>> _open<T>(String name) async {
     if (Hive.isBoxOpen(name)) {
       final leftover = _exportPlain.remove(name);
-      if (leftover == null) return Hive.box<T>(name);
+      // Kayıtlı örnek başka yerden kapanmışsa bayat: kapalı Box nesnesi bir
+      // daha açılmaz, şimdiki açık örnek ondan farklıdır (örn. HiveService
+      // şifreli açtı) ve dokunulmaz.
+      if (leftover == null || !leftover.isOpen) return Hive.box<T>(name);
       // Dışa aktarımın açık bıraktığı düz örnek: düz oturum olmasın; kapat,
       // aşağıda göç/şifreli açılış normal yoldan sürsün.
-      if (leftover.isOpen) await leftover.close();
+      await leftover.close();
     } else {
       _exportPlain.remove(name);
     }

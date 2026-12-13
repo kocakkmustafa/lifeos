@@ -63,8 +63,18 @@ void main() {
       };
       final opening = EncryptedBoxOpener.open<Map>(box);
       await entered.future; // açıcı kilidi tuttu, göç kapıda
+      var exportTouched = false;
+      FullExportService.debugAfterBoxOpened = (name) async {
+        if (name == box) exportTouched = true;
+      };
       final export = service().buildZip();
-      await Future<void>.delayed(const Duration(milliseconds: 50));
+      // Olay döngüsünü bolca döndür (süre değil tur sayısı): kilit yoksa
+      // dışa aktarım bu sürede kutuyu açıp okur.
+      for (var i = 0; i < 200 && !exportTouched; i++) {
+        await Future<void>.delayed(Duration.zero);
+      }
+      expect(exportTouched, isFalse, reason: 'dışa aktarım kilidi aşmamalı');
+      expect(Hive.isBoxOpen(box), isFalse);
       gate.complete();
       final opened = await opening;
       expect(opened.get('h1'), {'name': 'su-ic'});
@@ -92,8 +102,12 @@ void main() {
       await read.future; // dışa aktarım kutuyu düz açtı, kilitte
       expect(Hive.isBoxOpen(box), isTrue);
       final opening = EncryptedBoxOpener.open<Map>(box);
-      await Future<void>.delayed(const Duration(milliseconds: 50));
+      // Açıcı kilitte beklemeli: göç başlayamaz, kutu düz açık kalır.
+      for (var i = 0; i < 200; i++) {
+        await Future<void>.delayed(Duration.zero);
+      }
       expect(await EncryptedBoxOpener.isCommitted(box), isFalse);
+      expect(Hive.box<Map>(box).isOpen, isTrue);
       gate.complete();
       final zip = _unzip(await export);
       final manifest = jsonDecode(zip['manifest.json']!) as Map;
@@ -105,4 +119,23 @@ void main() {
       await expectEncryptedAndIntact();
     },
   );
+
+  test('bayat işaret: düz örnek başka yerden kapanıp şifreli açılırsa, '
+      'açıcı canlı şifreli örneği kapatmaz', () async {
+    await service().buildZip(); // kutu düz açık kalır, işaretlenir
+    expect(EncryptedBoxOpener.isExportPlain(box), isTrue);
+    await Hive.box<Map>(box).close();
+    await Hive.deleteBoxFromDisk(box);
+    await EncryptedBoxOpener.registerExternallyEncrypted([box]);
+    final live = await Hive.openBox<Map>(
+      box,
+      encryptionCipher: HiveAesCipher(key),
+      crashRecovery: false,
+    );
+    await live.put('h1', {'name': 'su-ic'});
+    final got = await EncryptedBoxOpener.open<Map>(box);
+    expect(identical(got, live), isTrue);
+    expect(live.isOpen, isTrue);
+    expect(EncryptedBoxOpener.isExportPlain(box), isFalse);
+  });
 }
