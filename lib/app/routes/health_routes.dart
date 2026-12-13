@@ -112,6 +112,7 @@ final List<RouteBase> healthRoutes = [
     path: '/health/stress-analytics',
     builder: (_, _) => const StressMindScreen(),
   ),
+  // LIFE-212: bilinçli bağlantısız (PSS-10 duraklatıldı); /quick-add gibi istisna.
   GoRoute(path: '/health/pss10', builder: (_, _) => const PSS10Screen()),
 
   // ── Today > Health front screens ───────────────────────

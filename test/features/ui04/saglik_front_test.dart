@@ -1,5 +1,5 @@
-// LIFE-UI-04: Bugün > Sağlık ön ekranları (Stres, İlaç, Beslenme, Su,
-// Antrenman, Kardiyo, Esneme) — yalnız gösterir, "Sohbette ekle" satırı var,
+// LIFE-UI-04: Bugün > Sağlık ön ekranları (Beslenme, Su, Antrenman,
+// Kardiyo; Stres/İlaç/Esneme ekranları LIFE-212 ile kaldırıldı) — yalnız gösterir, "Sohbette ekle" satırı var,
 // metin girişi ve kayıt düğmesi yok, yazı >= 12, 320 px / 2x ölçek taşmaz.
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';

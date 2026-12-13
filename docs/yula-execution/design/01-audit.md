@@ -16,13 +16,13 @@ Kaynak: `lib/app/router.dart`, `lib/app/routes/*.dart`. Yaklaşık 134 rota sat�
 | Beyin | `/brain/insights`, `/brain/z-report` (`brain/presentation/z_report_screen.dart:46`), `/brain/setup`, `/brain/settings`, `/insights/cross-domain` | İçgörü, Z-raporu |
 | Zaman | `/weekly` (`weekly/weekly_screen.dart:33`, chevron gezinme :183,204), `/monthly` (PremiumFeatureGate) | Haftalık/aylık özet; **takvim ekranı yok** (§3) |
 | Finans | `/finance` (`finance/finance_screen.dart:25`); `/finance/portfolio`, `/budget`, `/goals`, `/quick-entry` (`finance_quick_entry_screen.dart:30`), `/subscriptions` | Gelir-gider, bütçe, hedef, abonelik, portföy |
-| Sağlık | `/health` (`health/health_screen.dart:26`); `/health/workout`, `/nutrition`, `/biology`, `/medications`, `/chronic`, `/bloodwork`, `/body-measurements`, `/recovery`, `/stress-analytics`, `/pss10`, `/timeline`; `/today/health/*` (diyet, su, uyku, stres, ilaç, program) | Sağlık verisi, günlük kayıtlar |
-| Eğitim / iş | `/education` (`education/education_screen.dart:22`); `/education/courses`, `/pomodoro`, `/weekly-plan`, `/weekly-review`, `/history`, `/analytics` (Premium); `/today/education/task/:id` (`routes/education_routes.dart:95`) | Çalışma planı, ders, görev |
+| Sağlık | `/health` (`health/health_screen.dart:26`); `/health/workout`, `/nutrition`, `/biology`, `/medications`, `/chronic`, `/bloodwork`, `/body-measurements`, `/recovery` (LIFE-212 ile kaldırıldı, 2026-12-13), `/stress-analytics`, `/pss10`, `/timeline`; `/today/health/*` (diyet, su, uyku, program; stres, ilaç, esneme LIFE-212 ile kaldırıldı, 2026-12-13) | Sağlık verisi, günlük kayıtlar |
+| Eğitim / iş | `/education` (`education/education_screen.dart:22`); `/education/courses`, `/pomodoro`, `/weekly-plan`, `/weekly-review`, `/history`, `/analytics` (Premium); `/today/education/task/:id` (LIFE-212 ile kaldırıldı, 2026-12-13) | Çalışma planı, ders, görev |
 | Yaşam | `/life-dashboard` (`life/life_dashboard_screen.dart:25`); `/life/habits`, `/lifestyle`, `/gratitude`, `/meditation`, `/breathing`, `/quarterly-plan`, `/vision`, `/freedom`, `/character`, `/project`; `/life/goals/new` (`life/screens/goal_setting_screen.dart:15`) | Alışkanlık, hedef, rutin |
-| Varlıklar | `/assets` (`assets/screens/assets_list_screen.dart:16`); `/assets/new`, `/:id`, `/:id/edit` | Araç, cihaz, garanti, bakım |
+| Varlıklar | `/assets` (`assets/screens/assets_list_screen.dart:16`); `/assets/new` (LIFE-212 ile kaldırıldı, 2026-12-13), `/:id`, `/:id/edit` | Araç, cihaz, garanti, bakım |
 | Rutin / şablon | `/routines`, `/programs`, `/templates/library`, `/trackers`, `/categories` | Rutin ve program yönetimi |
 | Arama | `/search` (`search/search_screen.dart:13`) | Genel arama |
-| Hafıza / izin / ayar | `/settings` (`settings/settings_screen.dart:37`); `/settings/ai-memory` (`memory_facts_screen.dart:24`), `/your-data`, `/privacy`, `/backup`, `/export`, `/import`, `/diagnostics`, `/profile`; `/paywall`, `/persona`, `/legal/*` | Hafıza, veri, yedek, gizlilik |
+| Hafıza / izin / ayar | `/settings` (`settings/settings_screen.dart:37`); `/settings/ai-memory` (`memory_facts_screen.dart:24`), `/your-data`, `/privacy`, `/backup`, `/export`, `/import`, `/diagnostics`, `/profile`; `/paywall`, `/persona` (LIFE-212 ile kaldırıldı, 2026-12-13), `/legal/*` | Hafıza, veri, yedek, gizlilik |
 
 ## 2. Navigasyon haritası
 
