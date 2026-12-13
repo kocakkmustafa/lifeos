@@ -61,6 +61,8 @@ class WritePlan {
     'idempotencyKey': idempotencyKey,
   };
 
+  /// Not: `expectedRevision` içermeyen eski serileştirilmiş update planı null
+  /// okunur ve commit'te çakışma (`rejected`) alır.
   factory WritePlan.fromJson(Map<String, Object?> j) => WritePlan(
     steps: [
       for (final s in j['steps']! as List)

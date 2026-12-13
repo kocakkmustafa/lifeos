@@ -14,6 +14,9 @@ class KeyedFifoLock {
   /// Her anahtarın kuyruk sonu.
   final Map<String, Future<void>> _tails = {};
 
+  /// Kuyruğu olan anahtar sayısı (iş bitince 0 olmalı; test gözlemi).
+  int get pendingKeyCount => _tails.length;
+
   /// Tek anahtar: sıra gelince döner; dönen işlev kilidi bırakır.
   Future<void Function()> _acquire(String key) async {
     final previous = _tails[key];

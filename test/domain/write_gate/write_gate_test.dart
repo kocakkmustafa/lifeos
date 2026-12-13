@@ -234,6 +234,26 @@ void main() {
       expect(ex.data.length, 2);
     });
 
+    test(
+      'adım k\'da çökme sonrası aynı planla commit: sürdürülür, çift kayıt yok',
+      () async {
+        final ex = FakeExecutor()
+          ..crashAtMutation = 3; // 1. adım yazıldı, 2. yok
+        final p = planOf(makeReq(key: 'cr'));
+        await expectLater(
+          WriteGate.commit(p, ex),
+          throwsA(isA<SimulatedCrash>()),
+        );
+        expect(ex.journals['j-cr']!.status, JournalStatus.intent);
+        ex.crashAtMutation = null;
+        final r = await WriteGate.commit(p, ex);
+        expect(r.status, WriteStatus.applied);
+        expect(ex.journals.length, 1);
+        expect(ex.data.length, 2);
+        expect(ex.writeLog.length, 2); // her adım tam bir kez yazıldı
+      },
+    );
+
     test('adım hatasında telafi: depo başlangıca eşit (create)', () async {
       final ex = FakeExecutor()..failWriteNo = 1;
       final r = await WriteGate.commit(planOf(makeReq()), ex);

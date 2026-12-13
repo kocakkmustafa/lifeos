@@ -123,6 +123,9 @@ Set<String> _lockKeys(WritePlan plan) => {
   for (final s in plan.steps) 'rec:${s.store.name}/${s.target}',
 };
 
+/// Kilitli commit. Notlar: (a) `Recovery.run` kilit ALMAZ; açılışta,
+/// commit'lerden önce tek başına çalıştığı varsayılır. (b) delete'te
+/// revizyon/varlık denetimi YOKTUR (bilinçli: silme idempotenttir).
 Future<WriteResult> commitPlan(WritePlan plan, StoreExecutor ex) =>
     writeGateLock.synchronized(_lockKeys(plan), () => _commitLocked(plan, ex));
 
