@@ -24,19 +24,12 @@ void main() {
     );
   });
 
-  test('changing the Android host retains release screenshot protection', () {
+  // YENİ-57 (kurucu kararı 2026-12-11): Android'de ekran görüntüsü engellenmez.
+  test('Android host does not block screenshots (no FLAG_SECURE)', () {
     expect(activity, contains('super.onCreate(savedInstanceState)'));
-    expect(
-      activity,
-      contains('applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE'),
-    );
-    expect(
-      RegExp(
-        r'if\s*\(!isDebuggable\)\s*\{\s*window\.setFlags\(\s*'
-        r'WindowManager\.LayoutParams\.FLAG_SECURE,\s*'
-        r'WindowManager\.LayoutParams\.FLAG_SECURE\s*\)',
-      ).hasMatch(activity),
-      isTrue,
-    );
+    expect(activity, contains('pendingSharedText = sharedTextFrom(intent)'));
+    expect(activity, isNot(contains('FLAG_SECURE')));
+    expect(activity, isNot(contains('setFlags(')));
+    expect(activity, isNot(contains('addFlags(')));
   });
 }

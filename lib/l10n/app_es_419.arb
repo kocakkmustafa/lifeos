@@ -1,4 +1,9 @@
 {
+  "pendingWithdrawalBannerLabel": "Aviso de privacidad",
+  "pendingWithdrawalBannerClosed": "Algunos permisos se desactivaron por tu seguridad.",
+  "pendingWithdrawalBannerLoopStopped": "No pudimos terminar de desactivar algunos permisos, así que dejamos de reintentar.",
+  "pendingWithdrawalBannerOk": "Entendido",
+  "pendingWithdrawalBannerReopen": "Volver a activar los permisos",
   "bloodCatalogRangeTitle": "Acerca de estos rangos",
   "bloodCatalogRangeBody": "Estos son rangos del catálogo, no los de tu informe de laboratorio. Verifica las unidades y el intervalo de referencia de tu propio informe.",
   "bloodCatalogReviewTitle": "Revisa tus resultados",
@@ -128,7 +133,7 @@
   "biologicalAge": "Edad biológica",
   "brainTopBarLabel": "Cerebro",
   "brainCrossPatternsHero": "Patrones cruzados.",
-  "brainInsightsLoadError": "No se pudieron cargar los análisis: {error}",
+  "appFailureDetailsLabel": "Detalles",
   "@brainInsightsLoadError": {
     "placeholders": {
       "error": {}
@@ -366,12 +371,6 @@
   "brainSettingsSubtitle": "Administra la disponibilidad del Cerebro, el almacenamiento local y las opciones de privacidad.",
   "brainSettingsPrivacySection": "🔒 PRIVACIDAD",
   "brainSettingsAiModelSection": "🧩 ESTADO DEL MODELO DE IA",
-  "brainSettingsModelReadError": "No se pudo leer el estado del modelo: {error}",
-  "@brainSettingsModelReadError": {
-    "placeholders": {
-      "error": {}
-    }
-  },
   "brainSettingsPreparing": "Preparando…",
   "brainSettingsDownloadAi": "Descargar IA del Cerebro",
   "brainModelDownloadConfirmTitle": "¿Descargar el modelo de IA?",
@@ -392,7 +391,6 @@
   "aiReportNoteHint": "Agrega detalles (opcional)",
   "aiReportSubmit": "Enviar reporte",
   "aiReportSaved": "Gracias: tu reporte se guardó en este dispositivo.",
-  "brainSettingsCellCountReadError": "No se pudo leer el número de celdas: {error}",
   "@brainSettingsCellCountReadError": {
     "placeholders": {
       "error": {}
@@ -788,12 +786,6 @@
   "educationTrackerDetailAddToWeeklyPackage": "Agregar al paquete semanal",
   "educationWeeklyReviewAppBar": "Educación · Revisión semanal",
   "educationWeeklyReviewExporting": "Exportando reporte...",
-  "educationWeeklyReviewError": "Error: {error}",
-  "@educationWeeklyReviewError": {
-    "placeholders": {
-      "error": {}
-    }
-  },
   "educationWeeklyReviewThisWeek": "ESTA SEMANA",
   "educationWeeklyReviewSubtitle": "Tu rendimiento semanal.",
   "educationWeeklyReviewWeeklyPerformance": "RENDIMIENTO SEMANAL",
@@ -969,12 +961,6 @@
   "financeNewsSectionMarketSummary": "RESUMEN DEL MERCADO",
   "financeNewsHeroTitle": "Titulares de hoy.",
   "financeNewsEmptyState": "No hay noticias.",
-  "financeNewsErrorPrefix": "Error: {error}",
-  "@financeNewsErrorPrefix": {
-    "placeholders": {
-      "error": {}
-    }
-  },
   "financeNewsSentimentPositive": "Alcista",
   "financeNewsSentimentNegative": "Bajista",
   "financeNewsSentimentNeutral": "Neutral",
@@ -1073,12 +1059,6 @@
   "healthWellnessScoreMenuSub": "Preparación diaria y desglose por área",
   "healthReadinessLabel": "PREPARACIÓN",
   "healthMetricMovement": "Movimiento",
-  "healthErrorWithDetail": "Error: {error}",
-  "@healthErrorWithDetail": {
-    "placeholders": {
-      "error": {}
-    }
-  },
   "healthBiologyVitalsHeader": "BIOLOGÍA Y SIGNOS VITALES",
   "healthVitalTrendsTitle": "Tendencias y panel de signos vitales.",
   "healthVitalTrendsHeader": "TENDENCIAS DE SIGNOS VITALES",
@@ -1205,12 +1185,6 @@
   "healthInteractionWarning": "Advertencia de interacción",
   "healthInteractionWarningBody": "El magnesio y los antibióticos pueden interactuar si se toman con menos de 2 horas de diferencia.",
   "healthSupplementStackHeader": "COMBINACIÓN DE SUPLEMENTOS",
-  "healthMedSaveFailedSnack": "No se pudo guardar el medicamento: {error}",
-  "@healthMedSaveFailedSnack": {
-    "placeholders": {
-      "error": {}
-    }
-  },
   "healthVitalsTopBarLabel": "Salud · Signos vitales",
   "healthVitalSignalsTitle": "Señales vitales.",
   "healthBloodworkTopBarLabel": "Salud · Biología · Análisis de sangre",
@@ -1646,12 +1620,6 @@
       "name": {}
     }
   },
-  "miscLoadFailed": "No se pudo cargar: {error}",
-  "@miscLoadFailed": {
-    "placeholders": {
-      "error": {}
-    }
-  },
   "miscProgramDetailTopBarLabel": "Programa",
   "miscProgramDayProgressPill": "Día {currentDay} · {completed}/{total}",
   "@miscProgramDayProgressPill": {
@@ -1794,12 +1762,6 @@
   "miscPaywallPurchasePending": "Tu compra está pendiente de aprobación. Te avisaremos cuando se confirme.",
   "miscPaywallRestoreFailed": "Falló la restauración: {error}",
   "@miscPaywallRestoreFailed": {
-    "placeholders": {
-      "error": {}
-    }
-  },
-  "miscPaywallPurchaseFailed": "Falló la compra: {error}",
-  "@miscPaywallPurchaseFailed": {
     "placeholders": {
       "error": {}
     }
@@ -2153,12 +2115,6 @@
   "settingsSignedOutSnack": "Sesión cerrada.",
   "settingsSignedOutRemoteUnconfirmedSnack": "Sesión cerrada en este dispositivo. No pudimos confirmar la revocación de la sesión en el servidor.",
   "settingsSignOutProviderBlockedSnack": "No se pudieron eliminar las credenciales del proveedor. Intenta cerrar sesión de nuevo.",
-  "settingsSignOutFailedSnack": "No se pudo cerrar sesión: {error}",
-  "@settingsSignOutFailedSnack": {
-    "placeholders": {
-      "error": {}
-    }
-  },
   "settingsRowPlansTitle": "Planes / Mejorar plan",
   "settingsRowPlansSub": "Gratis / Premium: opciones de la tienda",
   "settingsSectionData": "DATOS",
@@ -2172,7 +2128,6 @@
   "settingsRowSyncNowSub": "Sincronización manual con la nube",
   "settingsSyncStartedSnack": "Sincronización iniciada.",
   "settingsSyncDoneSnack": "Sincronización completada: tus datos están actualizados.",
-  "settingsSyncFailedSnack": "Falló la sincronización: {error}",
   "settingsSyncHeldSub": "Algunos registros están retenidos — toca para revisar",
   "settingsSyncHeldDialogTitle": "Registros retenidos",
   "settingsSyncHeldDialogBody": "Este dispositivo estuvo sin conexión más de 30 días, así que algunos registros que ya no están en el servidor no se subieron — otro dispositivo pudo haberlos eliminado. Al volver a sincronizar se guarda primero una copia de seguridad en este dispositivo, luego se carga el estado completo del servidor (el servidor manda y lo eliminado sigue eliminado) y se reenvían tus cambios sin enviar. Los cambios en registros eliminados en otro lugar se descartan.",
@@ -2200,7 +2155,6 @@
   "doctorReportPeriod90": "Últimos 90 días",
   "doctorReportNote": "El PDF se genera en inglés para facilitar que lo compartas con profesionales de la salud. Nada sale de tu dispositivo a menos que decidas compartirlo.",
   "doctorReportGenerate": "Generar y compartir",
-  "doctorReportFailed": "No se pudo generar el reporte: {error}",
   "settingsRowBackupTitle": "Copia de seguridad",
   "settingsRowBackupSub": "Copia de seguridad local parcial",
   "settingsRowArchiveTitle": "Archivo",
@@ -2622,12 +2576,6 @@
       "email": {}
     }
   },
-  "authResetFailed": "No se pudo enviar el enlace: {error}",
-  "@authResetFailed": {
-    "placeholders": {
-      "error": {}
-    }
-  },
   "categoriesValueWithUnit": "Valor ({unit})",
   "@categoriesValueWithUnit": {
     "placeholders": {
@@ -2754,18 +2702,6 @@
   "@onboardingItemsCount": {
     "placeholders": {
       "count": {}
-    }
-  },
-  "onboardingSetupFailedRetry": "Falló la configuración: {error}. Inténtalo de nuevo.",
-  "@onboardingSetupFailedRetry": {
-    "placeholders": {
-      "error": {}
-    }
-  },
-  "onboardingSetupFailed": "Falló la configuración: {error}",
-  "@onboardingSetupFailed": {
-    "placeholders": {
-      "error": {}
     }
   },
   "programsDurationDays": "{days} días",
@@ -3117,7 +3053,6 @@
   "templatesUseCta": "Usar esta plantilla",
   "templatesCustomizeFirst": "Personalizar primero",
   "templatesStartStepByStep": "Empezar paso a paso",
-  "templatesSaveFailed": "No se pudo guardar la rutina: {error}",
   "@templatesSaveFailed": {
     "placeholders": {
       "error": {}
@@ -3148,7 +3083,6 @@
   "templatesBack": "Atrás",
   "templatesFinishAddRoutine": "Finalizar y agregar a rutina",
   "templatesNextStep": "Siguiente paso",
-  "templatesAddFailed": "No se pudo agregar: {error}",
   "@templatesAddFailed": {
     "placeholders": {
       "error": {}
@@ -4823,16 +4757,7 @@
     }
   },
   "aiJournalCloudDisabled": "La IA no está activada. Tu texto se conserva; el registro manual sigue disponible.",
-  "aiJournalStatusError": "Error: {error}",
   "@aiJournalStatusError": {
-    "placeholders": {
-      "error": {
-        "type": "String"
-      }
-    }
-  },
-  "routinesBuilderSaveFailedSnack": "No se pudo guardar: {error}",
-  "@routinesBuilderSaveFailedSnack": {
     "placeholders": {
       "error": {
         "type": "String"
@@ -4891,7 +4816,6 @@
     }
   },
   "sysRecoveryConfirm": "Confirmar",
-  "sysRecoveryResetFailed": "No se pudo restablecer: {error}",
   "@sysRecoveryResetFailed": {
     "placeholders": {
       "error": {
@@ -5674,7 +5598,6 @@
   "importDecimalSepComma": "Coma (1234,56)",
   "importReasonAmbiguousNumber": "Número ambiguo: elige un separador decimal",
   "importWarnMultiMood": "Algunos días tenían más de un registro de ánimo: solo se conservó el último del archivo.",
-  "importErrorRead": "No se pudo leer el archivo: {error}",
   "@importErrorRead": {
     "placeholders": {
       "error": {
@@ -6390,5 +6313,96 @@
   "xferLegacyConfirmBody": "Se eliminarán de este teléfono y no se podrán recuperar.",
   "xferLegacyDeleted": "Archivos de copia de seguridad antiguos eliminados.",
   "xferBackupNotice": "Ya no se crean copias de seguridad nuevas en texto sin formato. Para respaldar o trasladar sus datos, use “{feature}” en Configuración.",
-  "backupFileUnusable": "No se pudo usar este archivo de copia de seguridad. Revise el archivo e inténtelo de nuevo."
+  "backupFileUnusable": "No se pudo usar este archivo de copia de seguridad. Revise el archivo e inténtelo de nuevo.",
+  "fullExportRowTitle": "Descargar todos mis datos (legibles)",
+  "fullExportIntro": "Obtenga un archivo ZIP con todos sus datos en archivos simples y legibles. Sirve para leer sus datos y llevarlos a otro lugar; no se puede restaurar en la app.",
+  "fullExportWarning": "Este archivo no está cifrado. Contiene sus datos de salud y finanzas. Tenga cuidado con dónde lo guarda y a quién se lo envía.",
+  "fullExportButton": "Crear y compartir el archivo",
+  "fullExportWorking": "Preparando su archivo…",
+  "fullExportError": "No se pudo crear el archivo. No se cambió nada. Inténtelo de nuevo.",
+  "fullExportReadme": "LifeOS - exportación legible de todos sus datos\n===============================================\nEste ZIP es una copia simple y SIN CIFRAR de sus datos, hecha para que pueda leerlos y llevarlos a otro lugar. Contiene información de salud y finanzas: guárdelo con cuidado.\n- manifest.json enumera cada archivo, su cantidad de filas y lo que se dejó fuera y por qué.\n- db/<tabla>.json: un arreglo JSON por cada tabla de la base de datos.\n- boxes/<caja>.json: un arreglo JSON de pares de clave y valor por cada caja de almacenamiento de la app.\n- Los secretos, las claves, las cachés y los registros del sistema NO están incluidos (vea el manifiesto).\n- Este archivo no se puede restaurar en la app. Para eso use el archivo de traslado cifrado.\n",
+  "consentTitle": "Permisos",
+  "consentRequiredBadge": "Necesario para esta solicitud",
+  "consentAiTitle": "Envío a la IA",
+  "consentAiBody": "El texto que escribes se envía a través del servidor de LifeOS al proveedor de IA para responderte o convertirlo en registros. Puede incluir datos de salud u otra información sensible que escribiste, y se procesa en Estados Unidos. Una vez enviado, no se puede recuperar.",
+  "consentAiGrant": "Permitir el envío a la IA",
+  "consentAiWithdraw": "Retirar el permiso de IA",
+  "consentAiReconsent": "Confirmar de nuevo el permiso de IA",
+  "consentHealthTitle": "Datos de salud",
+  "consentHealthBody": "Permites que los datos de tu plataforma de salud se procesen en la app.",
+  "consentHealthGrant": "Permitir datos de salud",
+  "consentHealthWithdraw": "Retirar el permiso de salud",
+  "consentHealthReconsent": "Confirmar de nuevo el permiso de salud",
+  "consentCrashTitle": "Informes de fallos",
+  "consentCrashBody": "Cuando la app falla, se envía un informe técnico sin contenido personal.",
+  "consentCrashGrant": "Permitir informes de fallos",
+  "consentCrashWithdraw": "Retirar el permiso de informes de fallos",
+  "consentCrashReconsent": "Confirmar de nuevo el permiso de informes de fallos",
+  "consentExternalTitle": "Acceso externo de IA",
+  "consentExternalBody": "Permites que una herramienta de IA externa acceda a los resúmenes que elijas.",
+  "consentExternalGrant": "Permitir el acceso externo",
+  "consentExternalWithdraw": "Retirar el permiso de acceso externo",
+  "consentExternalReconsent": "Confirmar de nuevo el permiso de acceso externo",
+  "consentNotNow": "Ahora no",
+  "consentStatusNotAsked": "Desactivado",
+  "consentStatusGranted": "Activado",
+  "consentStatusWithdrawn": "Retirado",
+  "consentStatusNeedsReconsent": "El texto cambió, confirma de nuevo",
+  "consentStatusOtherAccount": "Desactivado para esta cuenta",
+  "consentScopeFinance": "Textos de finanzas",
+  "consentScopeRelationships": "Notas de relaciones",
+  "consentAiTasksTitle": "Funciones de IA",
+  "consentTaskAsk": "Chat",
+  "consentTaskJournalExtract": "Registros desde el diario",
+  "consentTaskMetricsExtract": "Registros desde las mediciones",
+  "consentTaskOpen": "Activado",
+  "consentTaskClosed": "Desactivado",
+  "consentExtractionNeedsBoth": "Esta función necesita juntos el permiso de salud y el de finanzas; si falta uno, queda desactivada.",
+  "consentGrantFinance": "Permitir textos de finanzas",
+  "consentGrantRelationships": "Permitir notas de relaciones",
+  "consentOutcomeSignedOut": "Primero inicia sesión para usar este permiso.",
+  "consentOutcomeStorageFailed": "No se pudo guardar la decisión; el permiso no se activó.",
+  "consentOutcomeServerPending": "Guardado, pero no llegó al servidor; se reintentará al reabrir la app, al volver a iniciar sesión o al abrir esta pantalla.",
+  "consentOutcomeWithdrawnUnsaved": "El permiso se desactivó pero no se pudo guardar el registro; vuelve a comprobarlo al reabrir la app.",
+  "privacyConsentCardTitle": "Permisos",
+  "privacyConsentCardBody": "Mira y cambia lo que LifeOS puede hacer con la IA, los datos de salud, los informes de fallos y el acceso externo. Cada permiso es independiente y sigue desactivado hasta que lo actives.",
+  "privacyConsentCardButton": "Administrar permisos",
+  "appFailureNetworkWhat": "No tienes conexión, así que no se pudo llegar a internet.",
+  "appFailureNetworkSafe": "Tus datos están seguros en este dispositivo.",
+  "appFailureNetworkAction": "Revisa tu conexión e inténtalo de nuevo.",
+  "appFailureSessionWhat": "Tu sesión ha terminado.",
+  "appFailureSessionSafe": "No se perdió nada de lo que guardaste aquí.",
+  "appFailureSessionAction": "Inicia sesión de nuevo para continuar.",
+  "appFailureRateLimitedWhat": "Demasiadas solicitudes en poco tiempo.",
+  "appFailureRateLimitedSafe": "Tus datos están seguros en este dispositivo.",
+  "appFailureRateLimitedAction": "Espera un momento e inténtalo de nuevo.",
+  "appFailureConflictWhat": "Esto cambió en otro lugar al mismo tiempo.",
+  "appFailureConflictSafe": "Las dos versiones chocaron; la versión de este dispositivo sigue ahí.",
+  "appFailureConflictAction": "Recarga para ver la última versión y vuelve a hacer tu cambio si hace falta.",
+  "appFailureOutcomeUnknownWhat": "No pudimos confirmar si la operación se completó.",
+  "appFailureOutcomeUnknownSafe": "Tu registro sigue en este dispositivo.",
+  "appFailureOutcomeUnknownAction": "Revisa tu lista antes de repetirlo; puede que ya esté guardado.",
+  "appFailureStorageWhat": "Este dispositivo no pudo leer ni escribir su almacenamiento protegido.",
+  "appFailureStorageSafe": "No borramos nada.",
+  "appFailureStorageAction": "Libera espacio o reinicia la app e inténtalo de nuevo.",
+  "appFailureValidationWhat": "Algunos datos no son válidos.",
+  "appFailureValidationSafe": "Todavía no se guardó nada y no se perdió nada.",
+  "appFailureValidationAction": "Corrige los datos e inténtalo de nuevo.",
+  "appFailureUnknownWhat": "Algo inesperado salió mal.",
+  "appFailureUnknownSafe": "No se borró nada; puede que tu último cambio no se haya guardado.",
+  "appFailureUnknownAction": "Reinicia la app. Si sigue pasando, contacta a soporte.",
+  "consentCardTitle": "Se necesita permiso",
+  "consentCardBody": "Esta solicitud incluye datos de estas áreas: {classes}. Para enviarla hace falta tu permiso.",
+  "consentCardOpen": "Abrir permisos",
+  "consentCardClassNormal": "general",
+  "consentCardClassHealth": "salud",
+  "consentCardClassFinance": "finanzas",
+  "consentCardClassRelationships": "relaciones",
+  "@consentCardBody": {
+    "placeholders": {
+      "classes": {
+        "type": "String"
+      }
+    }
+  }
 }

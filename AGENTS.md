@@ -15,7 +15,7 @@ Bu bölümler Codex ve diğer kod ajanları içindir; kısa tutulur. Çelişkide
 - Yerelleştirme: metinler `lib/l10n/app_*.arb` (şablon `app_en.arb`, ayarlar `l10n.yaml`); anahtar adı camelCase ve özellik önekli (`brainSetupSkipButton`). Ürün dili 14'tür (`AppLocale.supported`); `es_419`, `pt_BR`, `zh_Hans` türetilmiş takma adlardır, ayrı dil seçeneği değildir. Ekledikten sonra `flutter gen-l10n`; yeni anahtarı tüm dillere ekle, çeviri yoksa İngilizce bırak. Katalog üretimi kapısı: `python3 tool/generate_catalog_locales.py --app-root . --check`.
 - Testler: `test/` altında (`test/domain`, `test/features`, `test/core` …); yeni davranışa test ekle; mevcut testi silme ya da atlatma.
 - Bitirmeden: analiz ve test temiz olmalı; çıktının son 5 satırını rapora koy.
-- Dal akışı: develop → release PR → main. Merge, deploy ve mağaza işi kurucu onayıyla yapılır.
+- Dal akışı: iş dalı → PR → main (sürüm dalları `release/*`). Merge, deploy ve mağaza işi yalnız yetkili akıştadır; ajan birleştirmez.
 
 ## Dokunulmaz (yalnız açık talimatla)
 - Sır dosyaları (`.env*`, anahtarlar, `~/.secrets`, `~/.appstoreconnect`), imzalama ve fastlane yapılandırması.

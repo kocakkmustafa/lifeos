@@ -93,7 +93,20 @@ RULES = [
      lambda s, k, t: is_presentation(s)
      and ((k == "pkg" and t in STORE_PACKAGES) or (_lib(k) and t.startswith(STORE_PATH_PREFIXES)))),
 ]
-RULE_IDS = [r[0] for r in RULES] + ["CYCLE", "SIZE"]
+RULE_IDS = [r[0] for r in RULES] + ["EMPTY-CATCH", "CYCLE", "SIZE"]
+
+# LIFE-177: boş catch yasağı YALNIZ yeni lib/core/error/ dosyalarında. Var olan 69 boş catch tabana yazılmaz;
+# kapsam dilim 5'te bütün lib/'e açılır. Var olan core/error dosyaları kapsam dışıdır (içlerinde boş catch yok,
+# ama "yeni dosya" tanımı: bu listede olmayan her core/error dosyası kapsamdadır).
+EMPTY_CATCH_SCOPE = ("core/error/",)
+EMPTY_CATCH_LEGACY = {"core/error/error_handler.dart", "core/error/global_error_notifier.dart"}
+COMMENT_RE = re.compile(r"//[^\n]*|/\*.*?\*/", re.S)
+EMPTY_CATCH_RE = re.compile(r"\bcatch\s*\([^)]*\)\s*\{\s*\}")
+
+
+def has_empty_catch(text):
+    """Yorum satırları atılır: yalnız yorum içeren catch gövdesi de boş sayılır."""
+    return bool(EMPTY_CATCH_RE.search(COMMENT_RE.sub("", text)))
 
 
 def is_generated(rel):
@@ -183,6 +196,12 @@ def collect(root):
             for rule_id, _desc, cond in RULES:
                 if cond(src, kind, tgt):
                     found.add((rule_id, src, tgt if kind == "lib" else "pkg:" + tgt))
+    for src in files:
+        if is_generated(src) or src in EMPTY_CATCH_LEGACY or not src.startswith(EMPTY_CATCH_SCOPE):
+            continue
+        with open(os.path.join(lib_dir, src), encoding="utf-8", errors="replace") as fh:
+            if has_empty_catch(fh.read()):
+                found.add(("EMPTY-CATCH", src, "catch"))
     sizes = {src: n for src, (n, _e) in files.items() if not is_generated(src) and n > SIZE_CEILING}
     cycles = find_cycles(files)
     return found, sizes, cycles, len(files)

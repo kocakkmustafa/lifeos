@@ -6,6 +6,7 @@ import 'package:lifeos/core/privacy/consent_service.dart';
 import 'package:lifeos/core/privacy/crash_reporting_gate.dart';
 import 'package:lifeos/core/services/crash_reporting_runtime.dart';
 import 'package:lifeos/core/privacy/consent_store.dart';
+import 'package:lifeos/core/privacy/pending_withdrawal.dart';
 import 'package:lifeos/core/services/auth_service.dart';
 import 'package:lifeos/domain/consent/ai_task_consent.dart';
 import 'package:lifeos/domain/consent/consent.dart';
@@ -26,6 +27,24 @@ class ConsentSnapshotNotifier extends Notifier<ConsentSnapshot> {
   ConsentSnapshot build() => ref.read(consentStoreProvider).read();
 
   void replace(ConsentSnapshot next) => state = next;
+}
+
+/// Açılışta bekleyen geri çekme bayrağı izinleri kapattıysa tek seferlik bilgi
+/// durumu (YENİ-55). Arayüz okur, gösterince `acknowledge()` çağırır.
+final pendingWithdrawalNoticeProvider =
+    NotifierProvider<PendingWithdrawalNoticeNotifier, PendingWithdrawalNotice>(
+      PendingWithdrawalNoticeNotifier.new,
+    );
+
+class PendingWithdrawalNoticeNotifier
+    extends Notifier<PendingWithdrawalNotice> {
+  @override
+  PendingWithdrawalNotice build() => PendingWithdrawalFlag.notice;
+
+  void acknowledge() {
+    PendingWithdrawalFlag.acknowledgeNotice();
+    state = PendingWithdrawalNotice.none;
+  }
 }
 
 /// Şu an oturum açmış hesabın kimliği (yoksa null).

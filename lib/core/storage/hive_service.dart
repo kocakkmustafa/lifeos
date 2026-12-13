@@ -11,11 +11,24 @@ import 'package:lifeos/features/finance/domain/finance_owner_scope.dart';
 import 'package:lifeos/core/health/logging_policy.dart';
 import 'package:lifeos/core/security/encrypted_box_opener.dart';
 import 'package:lifeos/core/security/hive_encryption_service.dart';
+import 'package:lifeos/core/security/hive_key_cross_guard.dart';
 import 'package:lifeos/core/services/device_id_service.dart';
 import 'package:lifeos/core/services/scope_service.dart';
 import 'package:lifeos/features/today/domain/models/daily_models.dart';
 import 'package:lifeos/core/storage/backup_models.dart';
 import 'package:lifeos/core/storage/backup_lifecycle.dart';
+import 'package:lifeos/core/storage/legacy_plain_migration.dart';
+import 'package:lifeos/core/storage/personal_boxes.dart';
+import 'package:lifeos/core/storage/personal_meta_box.dart';
+import 'package:lifeos/core/storage/resync_backup_store.dart';
+import 'package:lifeos/core/storage/sync_meta_sanitizer.dart';
+import 'package:lifeos/core/storage/today_focus_box.dart';
+import 'package:lifeos/core/storage/guest_data_claim.dart';
+import 'package:lifeos/core/storage/health_entry_store.dart';
+import 'package:lifeos/core/storage/journal_store.dart';
+import 'package:lifeos/core/storage/profile_streak_adoption.dart';
+import 'package:lifeos/core/storage/scope_key_move.dart';
+import 'package:lifeos/core/storage/user_profile_store.dart';
 
 final class HiveWipeIncomplete implements Exception {
   const HiveWipeIncomplete(this.failedSteps);
@@ -54,7 +67,7 @@ class HiveService {
   static Future<void> closeForTransfer() async {
     await Hive.close();
     _initialized = false;
-    _appHealthLogsBox = null;
+    _appHealthLogsBox = _conflictAuditsBox = null;
     _cipher = null;
   }
 
@@ -205,6 +218,9 @@ class HiveService {
 
   static Future<void> init() async {
     if (_initialized) return;
+    ProfileStreakAdoption.resetQueue();
+    HealthEntryStore.resetQueue();
+    JournalStore.resetQueue();
     try {
       WidgetsFlutterBinding.ensureInitialized();
       final dir = await getApplicationSupportDirectory();
@@ -257,11 +273,15 @@ class HiveService {
       _cipher = debugCipherProvider != null
           ? await debugCipherProvider!()
           : await HiveEncryptionService.getEncryptionCipher(
-              encryptedDataPresent: encryptedBoxDataPresent(dir.path),
+              // LIFE-228: Hive kutuları boş olsa da DB dosyası dolu + DB
+              // anahtarı yoksa anahtar kaybıdır; bkz. [HiveKeyCrossGuard].
+              encryptedDataPresent: await HiveKeyCrossGuard.hiveKeyLossEvidence(
+                boxDataPresent: encryptedBoxDataPresent(dir.path),
+              ),
             );
 
       await _openV2Boxes();
-      await _migrateUnencryptedBoxes(dir.path);
+      await _migrateUnencryptedBoxes();
       await _openAllBoxes();
     } catch (e) {
       if (e is FileSystemException && e.message.contains('lock failed')) {
@@ -282,6 +302,19 @@ class HiveService {
     }
     await _migrateUnscopedToGuest();
     _initialized = true;
+    try {
+      // Şifre anahtarı yokken göç yok (düz kutu açılmaz, eski kopya kalır).
+      if (_cipher != null) await _migrateUserProfile();
+      if (_cipher != null) await _migrateResyncBackups();
+    } catch (e) {
+      debugPrint('HiveService: profile migration deferred: $e');
+    }
+    try {
+      // Ayrı blok: profil/yedek göçü düşse de ham hata metni temizliği koşar.
+      await _migrateAppMetaRest();
+    } catch (e) {
+      debugPrint('HiveService: app_meta migration deferred: $e');
+    }
     // LO-T3-D07: a restore interrupted by a crash/kill is rolled back to its
     // exact pre-restore content before anything reads these boxes.
     try {
@@ -362,6 +395,9 @@ class HiveService {
       await Hive.close();
       _initialized = false;
     }
+    ProfileStreakAdoption.resetQueue();
+    HealthEntryStore.resetQueue();
+    JournalStore.resetQueue();
     Hive.init(path);
     _hiveDirPath = path;
     _cipher = cipher;
@@ -380,6 +416,9 @@ class HiveService {
     }
     await _migrateUnscopedToGuest();
     _initialized = true;
+    if (_cipher != null) await _migrateUserProfile();
+    if (_cipher != null) await _migrateResyncBackups();
+    await _migrateAppMetaRest();
   }
 
   /// Directory passed to `Hive.init`. Recorded so a full wipe can enumerate
@@ -436,7 +475,7 @@ class HiveService {
     // the inventory below retries them and the wipe reports incomplete.
     await progress.attempt(Hive.close);
     _initialized = false;
-    _appHealthLogsBox = null;
+    _appHealthLogsBox = _conflictAuditsBox = null;
     _cipher = null;
     if (type == FileSystemEntityType.notFound) {
       if (progress.failures != 0) throw HiveWipeIncomplete(progress.failures);
@@ -481,6 +520,10 @@ class HiveService {
     String name, {
     required bool Function(int, int) compactionStrategy,
   }) {
+    // YENİ-10b: kişisel kutular defter göçüyle şifreli açılır (anahtar hazırsa).
+    if (_cipher != null && PersonalBoxes.covers(name)) {
+      return PersonalBoxes.open(name);
+    }
     final cipher = _sensitiveBoxNames.contains(name) ? _cipher : null;
     return Hive.openBox<Map>(
       name,
@@ -575,6 +618,7 @@ class HiveService {
       _openSecureSettingsBox(),
       _openAppHealthLogsBox(),
       _openConflictAuditsBox(),
+      if (_cipher != null) PersonalBoxes.migrateLegacyDaily(),
     ]);
   }
 
@@ -611,6 +655,25 @@ class HiveService {
   // integrity/failure-journal state. They are scope-agnostic: the box is
   // shared across users because it stores device-level flags.
 
+  /// LIFE-232: `secure_settings` şu an açık mı. Kapalıyken
+  /// [readSecureSetting] her anahtar için `null` döner: "anahtar yok" ile
+  /// "kutu okunamıyor" ayırt edilemez, bu yüzden silme doğrulaması önce buna
+  /// bakar.
+  static bool get isSecureSettingsOpen =>
+      Hive.isBoxOpen(_secureSettingsBoxName);
+
+  /// LIFE-232: kutu kapalıyken diskte dosyası var mı (okunamayan kutu veri
+  /// tutuyor olabilir). Hive dizini bilinmiyorsa ya da dizin yoksa (doğrulanamaz)
+  /// "var" sayılır (kapalı-başarısız).
+  static bool get secureSettingsOnDisk {
+    final dir = _hiveDirPath;
+    if (dir == null || !Directory(dir).existsSync()) return true;
+    // `.hivec`: yarım kalmış sıkıştırmadan sonra Hive kutuyu yalnız ondan
+    // geri yükleyebilir; o da veri taşır.
+    return File('$dir/$_secureSettingsBoxName.hive').existsSync() ||
+        File('$dir/$_secureSettingsBoxName.hivec').existsSync();
+  }
+
   /// Reads a raw value by [key], or `null` if missing.
   static Object? readSecureSetting(String key) {
     try {
@@ -637,7 +700,10 @@ class HiveService {
 
   static Future<void> _openAppHealthLogsBox() async {
     try {
-      _appHealthLogsBox = await Hive.openBox(_appHealthLogsBoxName);
+      _appHealthLogsBox = await LegacyPlainMigration.openLog(
+        _appHealthLogsBoxName,
+        keyAvailable: _cipher != null,
+      );
     } catch (error, stackTrace) {
       debugPrint('Failed to open app health logs box: $error');
       debugPrint(stackTrace.toString());
@@ -647,7 +713,10 @@ class HiveService {
 
   static Future<void> _openConflictAuditsBox() async {
     try {
-      _conflictAuditsBox = await Hive.openBox(_conflictAuditsBoxName);
+      _conflictAuditsBox = await LegacyPlainMigration.openLog(
+        _conflictAuditsBoxName,
+        keyAvailable: _cipher != null,
+      );
     } catch (error, stackTrace) {
       debugPrint('Failed to open conflict audits box: $error');
       debugPrint(stackTrace.toString());
@@ -667,117 +736,18 @@ class HiveService {
   /// this method opens it unencrypted, copies all data, deletes the
   /// unencrypted box, and then the box will be re-opened with encryption
   /// in [_openAllBoxes].
-  static Future<void> _migrateUnencryptedBoxes(String hivePath) async {
-    if (_cipher == null) return; // No cipher, nothing to migrate to.
-
-    // Check for a migration marker so we only run this once.
-    const migrationMarkerBox = 'hive_encryption_migration';
-    final markerBox = await Hive.openBox<String>(migrationMarkerBox);
-    if (markerBox.get('migrated') == 'v1') {
-      await markerBox.close();
-      return;
-    }
-
-    debugPrint(
-      'HiveService: starting encryption migration for sensitive boxes',
-    );
-
-    for (final boxName in _sensitiveBoxNames) {
-      try {
-        // Check if the box file exists on disk — skip if it does not.
-        final boxFile = File('$hivePath/$boxName.hive');
-        if (!boxFile.existsSync()) continue;
-
-        // Attempt to open the box WITHOUT encryption (legacy format).
-        // If the box was never created, this creates a new empty one that
-        // we can safely delete.
-        // crashRecovery: false is load-bearing, not tidiness. Opening an
-        // ALREADY-ENCRYPTED box without a cipher does not throw by default —
-        // Hive decides the file is corrupt, prints "Recovering corrupted box"
-        // and TRUNCATES it to zero bytes, silently. The catch below was
-        // written expecting an exception that never arrived. With recovery
-        // off Hive throws instead, the catch fires, and the box is skipped
-        // with its data intact. (R2 finding F2, 2026-08-19: measured as
-        // 75 bytes -> 0, no exception.)
-        Box<dynamic> unencrypted;
-        try {
-          if (boxName == _dailySummariesBoxName) {
-            unencrypted = await Hive.openBox<DailySummary>(
-              boxName,
-              crashRecovery: false,
-            );
-          } else if (_sensitiveDynamicBoxNames.contains(boxName)) {
-            // Non-Map value boxes (e.g. List<dynamic>) — open untyped so the
-            // legacy read does not trip Hive's value-type guard.
-            unencrypted = await Hive.openBox<dynamic>(
-              boxName,
-              crashRecovery: false,
-            );
-          } else {
-            unencrypted = await Hive.openBox<Map>(
-              boxName,
-              crashRecovery: false,
-            );
-          }
-        } catch (e) {
-          // Box may already be encrypted from a partial migration — skip.
-          debugPrint(
-            'HiveService: skipping migration for $boxName (already encrypted or corrupt): $e',
-          );
-          continue;
-        }
-
-        if (unencrypted.isEmpty) {
-          await unencrypted.close();
-          continue;
-        }
-
-        // Read all key-value pairs.
-        final entries = <dynamic, dynamic>{};
-        for (final key in unencrypted.keys) {
-          entries[key] = unencrypted.get(key);
-        }
-
-        // Close and delete the unencrypted box.
-        await unencrypted.close();
-        await Hive.deleteBoxFromDisk(boxName);
-
-        // Re-open with encryption and write the data back.
-        Box<dynamic> encrypted;
-        if (boxName == _dailySummariesBoxName) {
-          encrypted = await Hive.openBox<DailySummary>(
-            boxName,
-            encryptionCipher: _cipher,
-          );
-        } else if (_sensitiveDynamicBoxNames.contains(boxName)) {
-          encrypted = await Hive.openBox<dynamic>(
-            boxName,
-            encryptionCipher: _cipher,
-          );
-        } else {
-          encrypted = await Hive.openBox<Map>(
-            boxName,
-            encryptionCipher: _cipher,
-          );
-        }
-        for (final entry in entries.entries) {
-          await encrypted.put(entry.key, entry.value);
-        }
-        await encrypted.close();
-
-        debugPrint(
-          'HiveService: migrated $boxName (${entries.length} entries)',
-        );
-      } catch (e) {
-        debugPrint('HiveService: failed to migrate $boxName: $e');
-        // Non-fatal — the box will be opened unencrypted as fallback.
-      }
-    }
-
-    await markerBox.put('migrated', 'v1');
-    await markerBox.close();
-    debugPrint('HiveService: encryption migration complete');
-  }
+  ///
+  /// YENİ-10c: göç [LegacyPlainMigration] ile defterden yürür; şifreli kopya
+  /// doğrulanmadan düz kaynak silinmez, `v1` işareti tek başına atlatmaz.
+  static Future<void> _migrateUnencryptedBoxes() => LegacyPlainMigration.run(
+    names: _sensitiveBoxNames,
+    keyAvailable: _cipher != null,
+    openTyped: (name) => name == _dailySummariesBoxName
+        ? EncryptedBoxOpener.open<DailySummary>(name)
+        : _sensitiveDynamicBoxNames.contains(name)
+        ? EncryptedBoxOpener.open<dynamic>(name)
+        : EncryptedBoxOpener.open<Map>(name),
+  );
 
   static Future<void> _migrateUnscopedToGuest() async {
     await _migrateBoxToGuest(_categoriesBox);
@@ -857,6 +827,14 @@ class HiveService {
   static Box<DailySummary> get dailySummariesBox =>
       Hive.box<DailySummary>(_dailySummariesBoxName);
 
+  /// Dışa aktarım için: kutuyu uygulamanın tipiyle (şifreli yoldan) açar.
+  static Future<Box<DailySummary>> openDailySummariesTyped() =>
+      EncryptedBoxOpener.open<DailySummary>(_dailySummariesBoxName);
+
+  /// Dışa aktarım için: deftersiz düz kutuyu aynı tiple, göçsüz açar.
+  static Future<Box<DailySummary>> openDailySummariesPlainTyped() =>
+      Hive.openBox<DailySummary>(_dailySummariesBoxName, crashRecovery: false);
+
   // ── Health Inventory ──────────────────────────────────────────────
 
   static List<Map<String, dynamic>> readSupplementInventory() {
@@ -883,6 +861,7 @@ class HiveService {
   }
 
   static String _scope() => ScopeService.currentScope();
+  static Box<Map> get _healthBox => Hive.box<Map>(_healthDailyEntriesBoxName);
   static String _scopedKey(String scope, String id) => '$scope::$id';
   static bool _isScopedKey(Object? key, String scope) =>
       key.toString().startsWith('$scope::');
@@ -953,20 +932,8 @@ class HiveService {
     if (Hive.isBoxOpen(_legacyBoxName)) {
       return Hive.box<Map>(_legacyBoxName);
     }
-    return Hive.openBox<Map>(_legacyBoxName);
-  }
-
-  @Deprecated('Legacy daily box read, use category entries instead.')
-  static Map<String, dynamic>? readDay(String dayKey) {
-    final box = Hive.box<Map>(_legacyBoxName);
-    final value = box.get(dayKey);
-    return value == null ? null : Map<String, dynamic>.from(value);
-  }
-
-  @Deprecated('Legacy daily box write, use category entries instead.')
-  static Future<void> writeDay(String dayKey, Map<String, dynamic> data) async {
-    final box = Hive.box<Map>(_legacyBoxName);
-    await box.put(dayKey, data);
+    if (_cipher == null) throw StateError('lifeos_daily needs the key.');
+    return PersonalBoxes.open(_legacyBoxName);
   }
 
   static List<String> trackerIds() {
@@ -1174,47 +1141,28 @@ class HiveService {
   static Future<void> deletePlansByCategoryId(String categoryId) =>
       deletePlansByTrackerId(categoryId);
 
-  // ── Günlük (journal) okuma yardımcıları ────────────────────────────
-  //
-  // v2 L-089 (2026-07-29): legacy `lifeos_daily_notes` hattı SÖKÜLDÜ.
-  // Kanıt zinciri: kutuya yeni kayıt yazan tek UI v3.3'te (2026-02) kalktı,
-  // ilk mağaza build'i Haziran 2026 → hiçbir gerçek kullanıcıda legacy not
-  // yok; `migrateLegacyNotes()` 0 çağıranlıydı ve idempotent değildi.
-  // Günlüğün tek doğruluk kaynağı ana kutudaki `journal_entries` listesi
-  // (JournalProvider yazar). Eski bir yedeğin 'notes' bölümü restore
-  // sınırında journal girdisine ÇEVRİLİR — veri kaybı yolu yok.
+  // Günlük: tek kaynak ana kutudaki liste (L-089; eski yedeğin 'notes'
+  // bölümü restore sınırında çevrilir), `<scope>::journal_entries` ([JournalStore]).
+  static const String _journalEntriesKey = JournalStore.baseKey;
 
-  static const String _journalEntriesKey = 'journal_entries';
+  /// Geçerli hesabın günlük listesinin ham kopyası.
+  static List<Map<String, dynamic>> readJournalEntriesRaw() =>
+      readBox(JournalStore.key(_scope())) is List
+      ? JournalStore.read(Hive.box<dynamic>(_mainBoxName), _scope())
+      : const [];
 
-  /// Ana kutudaki `journal_entries` listesinin ham kopyası.
-  static List<Map<String, dynamic>> readJournalEntriesRaw() {
-    final raw = readBox(_journalEntriesKey);
-    if (raw is! List) return const [];
-    return [
-      for (final item in raw)
-        if (item is Map) Map<String, dynamic>.from(item),
-    ];
-  }
+  /// Günlüğü yazar; kapsam `await`ten ÖNCE yakalanır.
+  static Future<void> writeJournalEntries(
+    List<Map<String, dynamic>> d, {
+    String? scope,
+  }) => writeBox(JournalStore.key(scope ?? _scope()), d);
 
   /// Günlük girişi olan günlerin `YYYY-MM-DD` anahtarları (streak kaynağı).
   ///
   /// L-089'dan önce streak'in 'journal' kategorisi legacy kutuyu okuyordu —
   /// kutu hiç dolmadığı için günlük streak'i YAPISAL olarak hep 0'dı.
-  static List<String> readJournalEntryDateKeys() {
-    final out = <String>{};
-    for (final map in readJournalEntriesRaw()) {
-      final content = (map['content'] as String? ?? '').trim();
-      if (content.isEmpty) continue;
-      final parsed = DateTime.tryParse(map['date'] as String? ?? '');
-      if (parsed == null) continue;
-      out.add(
-        '${parsed.year.toString().padLeft(4, '0')}-'
-        '${parsed.month.toString().padLeft(2, '0')}-'
-        '${parsed.day.toString().padLeft(2, '0')}',
-      );
-    }
-    return out.toList();
-  }
+  static List<String> readJournalEntryDateKeys() =>
+      JournalStore.dateKeys(readJournalEntriesRaw());
 
   static List<({String storageKey, Map<String, dynamic> value})>
   readTrackerRecords() {
@@ -1480,42 +1428,73 @@ class HiveService {
     _notifyDataChanged();
   }
 
-  /// Kullanıcı profili (Ben → Kimliğin). `app_meta` içinde tek harita.
-  ///
-  /// NEDEN BURADA (DEFTER L-023, 2026-07-25): profil ekranı mock değerlerle
-  /// açılıyor ve "Kaydet" HİÇBİR ŞEY yazmıyordu — 600 ms sahte gecikme +
-  /// "Profil güncellendi" mesajı (`// Simulate save`). Kullanıcı gerçek
-  /// boy/kilo/kan grubu/kronik hastalık girip onay alıyor, veri kayboluyordu.
-  ///
-  /// Drift'teki `userProfiles` tablosu KULLANILMADI: onu besleyen tek yol
-  /// ulaşılamaz eski modül-onboarding'i ve okuyucusu yok (L-022) — canlı
-  /// ayarlar zaten app_meta'da yaşıyor (reduceMotion, hydrationGoalMl…).
-  static Map<String, dynamic>? readUserProfile() {
+  /// Kullanıcı profili (Ben → Kimliğin), hesaba bağlı şifreli kutuda
+  /// (DEFTER L-023: ekran eskiden hiçbir şey yazmıyordu; Drift `userProfiles`
+  /// kullanılmadı, L-022).
+  static Map<String, dynamic>? readUserProfile() =>
+      UserProfileStore.read(legacy: _legacyUserProfile);
+
+  static String? _profileOwner() =>
+      readAppMeta()?[ProfileStreakAdoption.adoptedByKey] as String?;
+
+  /// Eski kopya yalnız sahiplenen kapsama salt-okur görünür (LIFE-245).
+  static Map<String, dynamic>? _legacyUserProfile() =>
+      _profileOwner() == _scope() ? _legacyUserProfileRaw() : null;
+
+  static Map<String, dynamic>? _legacyUserProfileRaw() {
     final raw = readAppMeta()?['userProfile'];
-    return raw == null ? null : Map<String, dynamic>.from(raw as Map);
+    return raw is Map ? Map<String, dynamic>.from(raw) : null;
   }
 
-  static Future<void> writeUserProfile(Map<String, dynamic> profile) async {
-    final meta = readAppMeta() ?? {};
-    await writeAppMeta({...meta, 'userProfile': profile});
-  }
+  static Future<void> writeUserProfile(Map<String, dynamic> profile) =>
+      UserProfileStore.write(profile);
+
+  /// YENİ-10a: eski `app_meta.userProfile` → şifreli `user_profile` kutusu.
+  static Future<void> _migrateUserProfile() => UserProfileStore.migrateFrom(
+    readLegacy: _legacyUserProfileRaw,
+    adoptedBy: _profileOwner,
+    deleteLegacy: () async {
+      final cur = readAppMeta() ?? {};
+      final rest = Map<String, dynamic>.of(cur)..remove('userProfile');
+      await writeAppMeta(rest);
+      await _metaBox.compact(); // düz baytlar dosyadan da gitsin
+    },
+  );
+
+  /// Veri anahtarı hazır mı (anahtarsızken şifreli kutuya yazılmaz).
+  static bool get hasDataKey => _cipher != null;
+
+  /// YENİ-10d: eski `app_meta` yeniden eşitleme yedeği → şifreli kutu.
+  static Future<void> _migrateResyncBackups() =>
+      ResyncBackupStore.migrateLegacy(
+        readMeta: readAppMeta,
+        writeMeta: writeAppMeta,
+        compactMeta: () => _metaBox.compact(),
+      );
+
+  /// YENİ-10e: ham eşitleme hata metni → kod; odak alanları → şifreli kutu.
+  static Future<void> _migrateAppMetaRest() => SyncMetaSanitizer.migrateAll(
+    readMeta: readAppMeta,
+    writeMeta: writeAppMeta,
+    compactMeta: () => _metaBox.compact(),
+    hasKey: _cipher != null,
+  );
 
   /// Günlük su hedefi (ml). Varsayılan **2500** — onboarding ekran 5'teki
   /// "hedef 2.5 L" ifadesiyle aynı sayı (DEFTER L-019: uygulama 3000 ml
   /// gösterirken onboarding 2.5 L diyordu; ayrıca değer hiçbir ekrandan
   /// değiştirilemiyordu).
   static int readHydrationGoalMl() {
-    final meta = readAppMeta();
-    final raw = meta?['hydrationGoalMl'];
+    final raw = PersonalMetaBox.read()['hydrationGoalMl'];
     if (raw is int && raw > 0) return raw;
     if (raw is num && raw > 0) return raw.toInt();
     return 2500;
   }
 
-  static Future<void> writeHydrationGoalMl(int value) async {
-    final meta = readAppMeta() ?? {};
-    await writeAppMeta({...meta, 'hydrationGoalMl': value});
-  }
+  /// YENİ-10h: şifreli `app_meta_personal` kutusuna yazar; anahtar yokken
+  /// fırlatır (düz kutuya yazılmaz).
+  static Future<void> writeHydrationGoalMl(int value) =>
+      PersonalMetaBox.write({'hydrationGoalMl': value});
 
   static bool readReduceMotion() {
     final meta = readAppMeta();
@@ -1606,47 +1585,6 @@ class HiveService {
     await _metaBox.put('meta', data);
   }
 
-  static bool readProviderCredentialDenied(String provider) {
-    try {
-      final denied = readAppMeta()?['providerCredentialDenied'];
-      return denied is Map && denied[provider] == true;
-    } catch (_) {
-      return true;
-    }
-  }
-
-  static Future<void> writeProviderCredentialDenied(
-    String provider,
-    bool denied,
-  ) async {
-    final meta = readAppMeta() ?? <String, dynamic>{};
-    final current = Map<String, dynamic>.from(
-      (meta['providerCredentialDenied'] as Map?) ?? const {},
-    );
-    current[provider] = denied;
-    await writeAppMeta({...meta, 'providerCredentialDenied': current});
-  }
-
-  static String? readProviderAccountBinding() {
-    try {
-      final value = readAppMeta()?['providerCredentialAccountBinding'];
-      return value is String && value.isNotEmpty ? value : null;
-    } catch (_) {
-      return null;
-    }
-  }
-
-  static Future<void> writeProviderAccountBinding(String? binding) async {
-    final meta = readAppMeta() ?? <String, dynamic>{};
-    final next = Map<String, dynamic>.from(meta);
-    if (binding == null) {
-      next.remove('providerCredentialAccountBinding');
-    } else {
-      next['providerCredentialAccountBinding'] = binding;
-    }
-    await writeAppMeta(next);
-  }
-
   static int readSchemaVersion() {
     final meta = readAppMeta();
     final raw = meta?['schemaVersion'] ?? meta?['migrationVersion'];
@@ -1661,14 +1599,11 @@ class HiveService {
   }
 
   static bool readDebugPremiumOverride() {
-    final meta = readAppMeta();
-    return meta?['debugPremiumOverride'] == true;
+    return PersonalMetaBox.read()['debugPremiumOverride'] == true;
   }
 
-  static Future<void> writeDebugPremiumOverride(bool value) async {
-    final meta = readAppMeta() ?? {};
-    await writeAppMeta({...meta, 'debugPremiumOverride': value});
-  }
+  static Future<void> writeDebugPremiumOverride(bool value) =>
+      PersonalMetaBox.write({'debugPremiumOverride': value});
 
   // ── AI Context (Smart Memory) ─────────────────────────────────────
 
@@ -2021,7 +1956,9 @@ class HiveService {
         for (final key in _scopedKeys(Hive.box<Map>(boxName), scope))
           key.toString(): Hive.box<Map>(boxName).get(key),
       },
-    _journalEntriesKey: Hive.box<dynamic>(_mainBoxName).get(_journalEntriesKey),
+    _journalEntriesKey: Hive.box<dynamic>(
+      _mainBoxName,
+    ).get(JournalStore.key(scope)),
   };
 
   /// Puts [snapshot] back byte-for-byte with explicit keys, so it never
@@ -2050,9 +1987,9 @@ class HiveService {
     final main = Hive.box<dynamic>(_mainBoxName);
     final journal = snapshot[_journalEntriesKey];
     if (journal == null) {
-      await main.delete(_journalEntriesKey);
+      await main.delete(JournalStore.key(scope));
     } else {
-      await main.put(_journalEntriesKey, journal);
+      await main.put(JournalStore.key(scope), journal);
     }
     await main.flush();
     _notifyDataChanged();
@@ -2231,10 +2168,20 @@ class HiveService {
       }, lease);
       await _restoreStep('cleared');
 
+      // YENI-30: ids the backup marks permanently erased (bool true only)
+      // are not written back. The marker itself stays an ordinary tombstone;
+      // a backup never grants permanent-erasure authority.
+      final backupErased = <String>{
+        for (final t in tombstones)
+          if (t is Map && t['permanent'] == true && t['id'] is String)
+            t['id'] as String,
+      };
+
       for (final item in categories) {
         lease.checkCurrent();
         if (item is Map && item['id'] is String) {
-          if (isPermanentlyErased(item['id'] as String)) {
+          if (isPermanentlyErased(item['id'] as String) ||
+              backupErased.contains(item['id'])) {
             skipped++;
             continue;
           }
@@ -2254,10 +2201,12 @@ class HiveService {
         if (item is Map && item['id'] is String) {
           final trackerId = item['trackerId'] ?? item['categoryId'];
           if (trackerId is String) {
-            if (isPermanentlyErased(
-              item['id'] as String,
-              trackerId: trackerId,
-            )) {
+            if (backupErased.contains(item['id']) ||
+                backupErased.contains(trackerId) ||
+                isPermanentlyErased(
+                  item['id'] as String,
+                  trackerId: trackerId,
+                )) {
               skipped++;
               continue;
             }
@@ -2280,10 +2229,12 @@ class HiveService {
         if (item is Map && item['id'] is String) {
           final trackerId = item['trackerId'] ?? item['categoryId'];
           if (trackerId is String) {
-            if (isPermanentlyErased(
-              item['id'] as String,
-              trackerId: trackerId,
-            )) {
+            if (backupErased.contains(item['id']) ||
+                backupErased.contains(trackerId) ||
+                isPermanentlyErased(
+                  item['id'] as String,
+                  trackerId: trackerId,
+                )) {
               skipped++;
               continue;
             }
@@ -2320,7 +2271,7 @@ class HiveService {
       await _restoreStep('tombstones');
       if (data['journal'] is List || restoredJournal.isNotEmpty) {
         lease.checkCurrent();
-        await writeBox(_journalEntriesKey, restoredJournal);
+        await writeJournalEntries(restoredJournal, scope: scope);
       }
       await _restoreStep('journal');
 
@@ -2387,11 +2338,62 @@ class HiveService {
     _weeklyInsightsBoxName,
     _dailyLogEntriesBoxName,
     _healthInventoryBoxName,
+    _healthDailyEntriesBoxName, // LIFE-246: '<scope>::<dateKey|id>'
     // Keyed '<scope>::current' (see readUserIdentity), so wholesale deletion
     // destroyed the guest scope's and every other user's identity along with
     // this one. R2 finding F7, 2026-08-19.
     _userIdentityBoxName,
   };
+
+  /// [_scopedBoxNames] için herkese açık görünüm (tam dışa aktarım süzgeci).
+  static const Set<String> scopeKeyedBoxNames = _scopedBoxNames;
+
+  /// LIFE-245: hesaba bağlı (`<scope>::...`) ama [_scopedBoxNames]'e
+  /// KATILMAYAN kutular: hesap silme yalnız kendi anahtarlarını siler,
+  /// [clearAllUserData] eskisi gibi kutuyu TOPLUCA siler.
+  static const Set<String> accountScopedPersonalBoxNames = {
+    UserProfileStore.boxName,
+    _streakDayStatusesBoxName,
+    _streakUserStatusBoxName,
+  };
+
+  /// Dışa aktarımın `<scope>::` anahtarıyla süzdüğü tüm hesap kapsamlı kutular.
+  static const Set<String> allAccountScopedBoxNames = {
+    ..._scopedBoxNames,
+    ...accountScopedPersonalBoxNames,
+  };
+
+  /// Eski/misafir profil, seri, sağlık → çağrı anındaki hesap (LIFE-245/6/7).
+  static Future<void> adoptLegacyProfileAndStreakForCurrentScope() async {
+    final scope = _scope();
+    await ProfileStreakAdoption.run(
+      scope: scope,
+      ready: _initialized,
+      readMeta: readAppMeta,
+      writeMeta: writeAppMeta,
+      streakBoxes: () => [
+        Hive.box<Map>(_streakDayStatusesBoxName),
+        Hive.box<Map>(_streakUserStatusBoxName),
+      ],
+      notify: _notifyDataChanged,
+    );
+    await HealthEntryStore.adopt(
+      scope: scope,
+      ready: _initialized,
+      readMeta: readAppMeta,
+      writeMeta: writeAppMeta,
+      box: () => _healthBox,
+      notify: _notifyDataChanged,
+    );
+    await JournalStore.adopt(
+      scope: scope,
+      ready: _initialized,
+      readMeta: readAppMeta,
+      writeMeta: writeAppMeta,
+      box: () => Hive.box<dynamic>(_mainBoxName),
+      notify: _notifyDataChanged,
+    );
+  }
 
   /// lifeos-02 account-only purge: deletes ONLY [scope]'s keys from the
   /// per-scope boxes and its app-meta scope slice, then compacts every box it
@@ -2418,6 +2420,30 @@ class HiveService {
         if (keys.isNotEmpty) await _compactSafely(box, progress);
       });
     }
+    // LIFE-245: profil ve seri kutuları hesaba bağlı; yalnız bu hesabın
+    // anahtarları (kapsamsız/başka hesap kalır).
+    await progress.attempt(
+      () async => deleted += await UserProfileStore.deleteScope(scope),
+    );
+    // Kutu ne açık ne diskte ise atlanır; diskte varsa ŞİFRELİ açıcıyla
+    // açılıp silinir (anahtarsız/kurtarmalı düz açma kutuyu kırpabilir).
+    Future<void> purgeStreak(String box) async {
+      if (!Hive.isBoxOpen(box) && !await Hive.boxExists(box)) return;
+      final b = await PersonalBoxes.open(box);
+      deleted += await ScopeKeyMove.deleteScope(b, scope);
+    }
+
+    await progress.attempt(() => purgeStreak(_streakDayStatusesBoxName));
+    await progress.attempt(() => purgeStreak(_streakUserStatusBoxName));
+    await progress.attempt(
+      () async => deleted += await TodayFocusBox.clearScope(scope),
+    );
+    await progress.attempt(
+      () async => deleted += await JournalStore.deleteScope(
+        Hive.box<dynamic>(_mainBoxName),
+        scope,
+      ),
+    );
     await progress.attempt(() async {
       final meta = readAppMeta() ?? {};
       final rawScopes = meta['scopes'];
@@ -2609,6 +2635,9 @@ class HiveService {
     // account signs in next adopts them.
     'entitlementScopeAdopted',
     'entitlementAdoptedBy',
+    // LIFE-245/246/247/249: profil/seri/sağlık/günlük sahiplenme işaretleri.
+    ...GuestDataClaim.installMetaKeys,
+    ...JournalStore.metaFlagKeys,
   };
 
   /// Clears this scope's app_meta slice AND every unscoped key that is not in
@@ -2988,18 +3017,9 @@ class HiveService {
   }
 
   // ── Module-specific entry accessors (for cross-domain analytics) ──
-
   static List<Map<String, dynamic>> readRecentHealthEntries(int days) {
     try {
-      final box = Hive.box<Map>(_healthDailyEntriesBoxName);
-      final cutoff = DateTime.now().subtract(Duration(days: days));
-      final cutoffStr = cutoff.toIso8601String().split('T')[0];
-      return box.values
-          .map((v) => Map<String, dynamic>.from(v))
-          .where(
-            (e) => (e['dateKey'] as String? ?? '').compareTo(cutoffStr) >= 0,
-          )
-          .toList();
+      return HealthEntryStore.recent(_healthBox, _scope(), days);
     } catch (_) {
       return [];
     }
@@ -3046,9 +3066,7 @@ class HiveService {
 
   static Map<String, dynamic>? readHealthEntry(String dateKey) {
     try {
-      final box = Hive.box<Map>(_healthDailyEntriesBoxName);
-      final value = box.get(dateKey);
-      return value == null ? null : Map<String, dynamic>.from(value);
+      return HealthEntryStore.get(_healthBox, _scope(), dateKey);
     } catch (_) {
       return null;
     }
@@ -3056,11 +3074,11 @@ class HiveService {
 
   static Future<void> writeHealthEntry(
     String dateKey,
-    Map<String, dynamic> data,
-  ) async {
+    Map<String, dynamic> data, {
+    String? scope,
+  }) async {
     try {
-      final box = Hive.box<Map>(_healthDailyEntriesBoxName);
-      await box.put(dateKey, data);
+      await _healthBox.put(_scopedKey(scope ?? _scope(), dateKey), data);
       _notifyDataChanged();
     } catch (_) {}
   }
@@ -3073,10 +3091,12 @@ class HiveService {
     try {
       final box = Hive.box<Map>(_streakDayStatusesBoxName);
       final result = <String, dynamic>{};
-      for (final key in box.keys) {
+      // LIFE-245: yalnız geçerli hesabın `<scope>::<dateKey>` kayıtları.
+      for (final key in _scopedKeys(box, _scope())) {
         final value = box.get(key);
         if (value != null) {
-          result[key.toString()] = value['status'] as String? ?? 'active';
+          result[_stripScope(key.toString())] =
+              value['status'] as String? ?? 'active';
         }
       }
       return result;
@@ -3092,7 +3112,9 @@ class HiveService {
   ) async {
     try {
       final box = Hive.box<Map>(_streakDayStatusesBoxName);
-      await box.put(dateKey, {'status': status.toString().split('.').last});
+      await box.put(_scopedKey(_scope(), dateKey), {
+        'status': status.toString().split('.').last,
+      });
       _notifyDataChanged();
     } catch (_) {}
   }
@@ -3101,7 +3123,7 @@ class HiveService {
   static Future<void> removeStreakDayStatus(String dateKey) async {
     try {
       final box = Hive.box<Map>(_streakDayStatusesBoxName);
-      await box.delete(dateKey);
+      await box.delete(_scopedKey(_scope(), dateKey));
       _notifyDataChanged();
     } catch (_) {}
   }
@@ -3110,7 +3132,7 @@ class HiveService {
   static dynamic readCurrentUserStatus() {
     try {
       final box = Hive.box<Map>(_streakUserStatusBoxName);
-      final value = box.get('current');
+      final value = box.get(_scopedKey(_scope(), 'current'));
       if (value == null) return null;
       final statusStr = value['status'] as String? ?? 'active';
       return statusStr;
@@ -3123,7 +3145,9 @@ class HiveService {
   static Future<void> writeCurrentUserStatus(dynamic status) async {
     try {
       final box = Hive.box<Map>(_streakUserStatusBoxName);
-      await box.put('current', {'status': status.toString().split('.').last});
+      await box.put(_scopedKey(_scope(), 'current'), {
+        'status': status.toString().split('.').last,
+      });
       _notifyDataChanged();
     } catch (_) {}
   }

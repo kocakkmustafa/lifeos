@@ -1,5 +1,10 @@
 {
   "@@locale": "ar",
+  "pendingWithdrawalBannerLabel": "إشعار الخصوصية",
+  "pendingWithdrawalBannerClosed": "تم إيقاف بعض الأذونات لأجل أمانك.",
+  "pendingWithdrawalBannerLoopStopped": "تعذّر إكمال إيقاف بعض الأذونات، فتوقفنا عن إعادة المحاولة.",
+  "pendingWithdrawalBannerOk": "حسنًا",
+  "pendingWithdrawalBannerReopen": "إعادة تفعيل الأذونات",
   "bloodCatalogRangeTitle": "حول هذه النطاقات",
   "bloodCatalogRangeBody": "هذه نطاقات مرجعية من الكتالوج، وليست من تقرير مختبرك. تحقّق من الوحدات والنطاق المرجعي في تقريرك نفسه.",
   "bloodCatalogReviewTitle": "راجع نتائجك",
@@ -128,7 +133,7 @@
   "biologicalAge": "العمر البيولوجي",
   "brainTopBarLabel": "العقل",
   "brainCrossPatternsHero": "أنماط مترابطة.",
-  "brainInsightsLoadError": "تعذّر تحميل الرؤى: {error}",
+  "appFailureDetailsLabel": "التفاصيل",
   "@brainInsightsLoadError": {
     "placeholders": {
       "error": {}
@@ -366,12 +371,6 @@
   "brainSettingsSubtitle": "أدِر إتاحة العقل والتخزين المحلي وخيارات الخصوصية.",
   "brainSettingsPrivacySection": "🔒 الخصوصية",
   "brainSettingsAiModelSection": "🧩 حالة نموذج الذكاء الاصطناعي",
-  "brainSettingsModelReadError": "تعذّرت قراءة حالة النموذج: {error}",
-  "@brainSettingsModelReadError": {
-    "placeholders": {
-      "error": {}
-    }
-  },
   "brainSettingsPreparing": "جارٍ التحضير…",
   "brainSettingsDownloadAi": "تنزيل ذكاء العقل الاصطناعي",
   "brainModelDownloadConfirmTitle": "هل تريد تنزيل نموذج الذكاء الاصطناعي؟",
@@ -392,7 +391,6 @@
   "aiReportNoteHint": "إضافة تفاصيل (اختياري)",
   "aiReportSubmit": "إرسال البلاغ",
   "aiReportSaved": "شكرًا — حُفظ بلاغك على هذا الجهاز.",
-  "brainSettingsCellCountReadError": "تعذّرت قراءة عدد الخلايا: {error}",
   "@brainSettingsCellCountReadError": {
     "placeholders": {
       "error": {}
@@ -788,12 +786,6 @@
   "educationTrackerDetailAddToWeeklyPackage": "إضافة إلى الحزمة الأسبوعية",
   "educationWeeklyReviewAppBar": "التعليم · المراجعة الأسبوعية",
   "educationWeeklyReviewExporting": "جارٍ تصدير التقرير...",
-  "educationWeeklyReviewError": "خطأ: {error}",
-  "@educationWeeklyReviewError": {
-    "placeholders": {
-      "error": {}
-    }
-  },
   "educationWeeklyReviewThisWeek": "هذا الأسبوع",
   "educationWeeklyReviewSubtitle": "أداؤك الأسبوعي.",
   "educationWeeklyReviewWeeklyPerformance": "الأداء الأسبوعي",
@@ -969,12 +961,6 @@
   "financeNewsSectionMarketSummary": "ملخّص السوق",
   "financeNewsHeroTitle": "عناوين اليوم.",
   "financeNewsEmptyState": "لا توجد أخبار.",
-  "financeNewsErrorPrefix": "خطأ: {error}",
-  "@financeNewsErrorPrefix": {
-    "placeholders": {
-      "error": {}
-    }
-  },
   "financeNewsSentimentPositive": "صعودي",
   "financeNewsSentimentNegative": "هبوطي",
   "financeNewsSentimentNeutral": "محايد",
@@ -1073,12 +1059,6 @@
   "healthWellnessScoreMenuSub": "الاستعداد اليومي وتفصيل المجالات",
   "healthReadinessLabel": "الاستعداد",
   "healthMetricMovement": "الحركة",
-  "healthErrorWithDetail": "خطأ: {error}",
-  "@healthErrorWithDetail": {
-    "placeholders": {
-      "error": {}
-    }
-  },
   "healthBiologyVitalsHeader": "الأحياء والمؤشرات الحيوية",
   "healthVitalTrendsTitle": "اتجاهات المؤشرات الحيوية والتحليل.",
   "healthVitalTrendsHeader": "اتجاهات المؤشرات الحيوية",
@@ -1205,12 +1185,6 @@
   "healthInteractionWarning": "تحذير من تداخل دوائي",
   "healthInteractionWarningBody": "قد يتداخل المغنيسيوم مع المضادات الحيوية إذا أُخذا بفاصل أقل من ساعتين.",
   "healthSupplementStackHeader": "مجموعة المكمّلات",
-  "healthMedSaveFailedSnack": "تعذّر حفظ الدواء: {error}",
-  "@healthMedSaveFailedSnack": {
-    "placeholders": {
-      "error": {}
-    }
-  },
   "healthVitalsTopBarLabel": "الصحة · المؤشرات الحيوية",
   "healthVitalSignalsTitle": "الإشارات الحيوية.",
   "healthBloodworkTopBarLabel": "الصحة · الأحياء · التحاليل المخبرية",
@@ -1646,12 +1620,6 @@
       "name": {}
     }
   },
-  "miscLoadFailed": "تعذّر التحميل: {error}",
-  "@miscLoadFailed": {
-    "placeholders": {
-      "error": {}
-    }
-  },
   "miscProgramDetailTopBarLabel": "البرنامج",
   "miscProgramDayProgressPill": "اليوم {currentDay} · {completed}/{total}",
   "@miscProgramDayProgressPill": {
@@ -1794,12 +1762,6 @@
   "miscPaywallPurchasePending": "عملية شرائك تنتظر الموافقة. سنُخطرك بعد تأكيدها.",
   "miscPaywallRestoreFailed": "فشلت الاستعادة: {error}",
   "@miscPaywallRestoreFailed": {
-    "placeholders": {
-      "error": {}
-    }
-  },
-  "miscPaywallPurchaseFailed": "فشل الشراء: {error}",
-  "@miscPaywallPurchaseFailed": {
     "placeholders": {
       "error": {}
     }
@@ -2153,12 +2115,6 @@
   "settingsSignedOutSnack": "تم تسجيل الخروج.",
   "settingsSignedOutRemoteUnconfirmedSnack": "تم تسجيل الخروج على هذا الجهاز. تعذّر تأكيد إبطال جلسة الخادم.",
   "settingsSignOutProviderBlockedSnack": "تعذّر حذف بيانات اعتماد المزوّد. حاول تسجيل الخروج مجددًا.",
-  "settingsSignOutFailedSnack": "فشل تسجيل الخروج: {error}",
-  "@settingsSignOutFailedSnack": {
-    "placeholders": {
-      "error": {}
-    }
-  },
   "settingsRowPlansTitle": "الخطط / الترقية",
   "settingsRowPlansSub": "مجاني / Premium — خيارات المتجر",
   "settingsSectionData": "البيانات",
@@ -2172,7 +2128,6 @@
   "settingsRowSyncNowSub": "مزامنة يدوية مع السحابة",
   "settingsSyncStartedSnack": "بدأت المزامنة.",
   "settingsSyncDoneSnack": "اكتملت المزامنة — بياناتك محدّثة.",
-  "settingsSyncFailedSnack": "فشلت المزامنة: {error}",
   "settingsSyncHeldSub": "بعض السجلات معلّقة — اضغط للمراجعة",
   "settingsSyncHeldDialogTitle": "سجلات معلّقة",
   "settingsSyncHeldDialogBody": "ظل هذا الجهاز دون اتصال لأكثر من 30 يومًا، لذلك لم يتم رفع بعض السجلات التي لم تعد موجودة على الخادم — ربما حذفها جهاز آخر. تحفظ إعادة المزامنة نسخة احتياطية على هذا الجهاز أولًا، ثم تحمّل الحالة الكاملة من الخادم (الخادم هو المرجع وتبقى السجلات المحذوفة محذوفة)، وتعيد إرسال تغييراتك غير المرسلة. تُهمل التغييرات على السجلات المحذوفة في مكان آخر.",
@@ -2200,7 +2155,6 @@
   "doctorReportPeriod90": "آخر 90 يومًا",
   "doctorReportNote": "يُنشأ ملف PDF باللغة الإنجليزية لتسهيل مشاركته مع المختصين الصحيين. لا تغادر بياناتك جهازك إلا إذا اخترت مشاركتها.",
   "doctorReportGenerate": "إنشاء ومشاركة",
-  "doctorReportFailed": "تعذّر إنشاء التقرير: {error}",
   "settingsRowBackupTitle": "نسخة احتياطية",
   "settingsRowBackupSub": "نسخة احتياطية محلية جزئية",
   "settingsRowArchiveTitle": "الأرشيف",
@@ -2622,12 +2576,6 @@
       "email": {}
     }
   },
-  "authResetFailed": "تعذّر إرسال رابط إعادة الضبط: {error}",
-  "@authResetFailed": {
-    "placeholders": {
-      "error": {}
-    }
-  },
   "categoriesValueWithUnit": "القيمة ({unit})",
   "@categoriesValueWithUnit": {
     "placeholders": {
@@ -2754,18 +2702,6 @@
   "@onboardingItemsCount": {
     "placeholders": {
       "count": {}
-    }
-  },
-  "onboardingSetupFailedRetry": "فشل الإعداد: {error}. حاول مجددًا.",
-  "@onboardingSetupFailedRetry": {
-    "placeholders": {
-      "error": {}
-    }
-  },
-  "onboardingSetupFailed": "فشل الإعداد: {error}",
-  "@onboardingSetupFailed": {
-    "placeholders": {
-      "error": {}
     }
   },
   "programsDurationDays": "{days} يومًا",
@@ -3117,7 +3053,6 @@
   "templatesUseCta": "استخدام هذا القالب",
   "templatesCustomizeFirst": "التخصيص أولًا",
   "templatesStartStepByStep": "البدء خطوة بخطوة",
-  "templatesSaveFailed": "تعذّر حفظ الروتين: {error}",
   "@templatesSaveFailed": {
     "placeholders": {
       "error": {}
@@ -3148,7 +3083,6 @@
   "templatesBack": "رجوع",
   "templatesFinishAddRoutine": "إنهاء وإضافة إلى الروتين",
   "templatesNextStep": "الخطوة التالية",
-  "templatesAddFailed": "تعذّرت الإضافة: {error}",
   "@templatesAddFailed": {
     "placeholders": {
       "error": {}
@@ -4823,16 +4757,7 @@
     }
   },
   "aiJournalCloudDisabled": "الذكاء الاصطناعي غير مفعّل. يُحتفَظ بنصك؛ ويظل الإدخال اليدوي متاحًا.",
-  "aiJournalStatusError": "خطأ: {error}",
   "@aiJournalStatusError": {
-    "placeholders": {
-      "error": {
-        "type": "String"
-      }
-    }
-  },
-  "routinesBuilderSaveFailedSnack": "تعذّر الحفظ: {error}",
-  "@routinesBuilderSaveFailedSnack": {
     "placeholders": {
       "error": {
         "type": "String"
@@ -4891,7 +4816,6 @@
     }
   },
   "sysRecoveryConfirm": "تأكيد",
-  "sysRecoveryResetFailed": "فشلت إعادة الضبط: {error}",
   "@sysRecoveryResetFailed": {
     "placeholders": {
       "error": {
@@ -5674,7 +5598,6 @@
   "importDecimalSepComma": "فاصلة (1234,56)",
   "importReasonAmbiguousNumber": "رقم ملتبس — اختر فاصلًا عشريًا",
   "importWarnMultiMood": "احتوت بعض الأيام على أكثر من سجل مزاج؛ فاحتُفظ بآخر سجل منها في الملف فقط.",
-  "importErrorRead": "تعذّرت قراءة الملف: {error}",
   "@importErrorRead": {
     "placeholders": {
       "error": {
@@ -6390,5 +6313,96 @@
   "xferLegacyConfirmBody": "ستُحذف من هذا الهاتف ولا يمكن استعادتها.",
   "xferLegacyDeleted": "حُذفت ملفات النسخ الاحتياطي القديمة.",
   "xferBackupNotice": "لم تعد تُنشأ نسخ احتياطية جديدة بنص عادي. لنسخ بياناتك احتياطيًا أو نقلها، استخدم “{feature}” في الإعدادات.",
-  "backupFileUnusable": "تعذّر استخدام ملف النسخة الاحتياطية هذا. يُرجى التحقق من الملف والمحاولة مرة أخرى."
+  "backupFileUnusable": "تعذّر استخدام ملف النسخة الاحتياطية هذا. يُرجى التحقق من الملف والمحاولة مرة أخرى.",
+  "fullExportRowTitle": "تنزيل كل بياناتي (بصيغة مقروءة)",
+  "fullExportIntro": "احصل على ملف ZIP واحد يضم كل بياناتك في ملفات بسيطة ومقروءة. هو مخصص لقراءة بياناتك ونقلها إلى مكان آخر، ولا يمكن استعادته داخل التطبيق.",
+  "fullExportWarning": "هذا الملف غير مشفّر ويحتوي على بياناتك الصحية والمالية. انتبه إلى المكان الذي تحفظه فيه والجهة التي ترسله إليها.",
+  "fullExportButton": "إنشاء الملف ومشاركته",
+  "fullExportWorking": "جارٍ تجهيز ملفك…",
+  "fullExportError": "تعذّر إنشاء الملف. لم يتغيّر أي شيء. حاول مرة أخرى.",
+  "fullExportReadme": "LifeOS - تصدير مقروء لكل بياناتك\n=============================\nهذا الملف المضغوط نسخة عادية وغير مشفّرة من بياناتك، أُعدّت لتتمكن من قراءتها ونقلها إلى مكان آخر. يحتوي على معلومات صحية ومالية، فاحفظه بعناية.\n- يسرد manifest.json كل ملف وعدد صفوفه وما استُبعد وسبب ذلك.\n- db/<table>.json: مصفوفة JSON واحدة لكل جدول في قاعدة البيانات.\n- boxes/<box>.json: مصفوفة JSON من أزواج المفتاح والقيمة لكل صندوق تخزين في التطبيق.\n- الأسرار والمفاتيح والذاكرة المؤقتة وسجلات النظام غير مشمولة (راجع manifest).\n- لا يمكن استعادة هذا الملف داخل التطبيق. لذلك استخدم ملف النقل المشفّر.\n",
+  "consentTitle": "الأذونات",
+  "consentRequiredBadge": "مطلوب لهذا الطلب",
+  "consentAiTitle": "الإرسال إلى الذكاء الاصطناعي",
+  "consentAiBody": "يُرسل النص الذي تكتبه عبر خادم LifeOS إلى مزوّد الذكاء الاصطناعي ليردّ عليك أو يحوّله إلى سجلات. قد يتضمن بيانات صحية أو معلومات حساسة أخرى كتبتها، ويُعالَج في الولايات المتحدة. بعد الإرسال لا يمكن استرجاعه.",
+  "consentAiGrant": "السماح بالإرسال إلى الذكاء الاصطناعي",
+  "consentAiWithdraw": "سحب إذن الذكاء الاصطناعي",
+  "consentAiReconsent": "تأكيد إذن الذكاء الاصطناعي مجددًا",
+  "consentHealthTitle": "البيانات الصحية",
+  "consentHealthBody": "تسمح بمعالجة بيانات منصتك الصحية داخل التطبيق.",
+  "consentHealthGrant": "السماح بالبيانات الصحية",
+  "consentHealthWithdraw": "سحب الإذن الصحي",
+  "consentHealthReconsent": "تأكيد الإذن الصحي مجددًا",
+  "consentCrashTitle": "تقارير الأعطال",
+  "consentCrashBody": "عند تعطّل التطبيق يُرسل تقرير تقني لا يحتوي على محتوى شخصي.",
+  "consentCrashGrant": "السماح بتقارير الأعطال",
+  "consentCrashWithdraw": "سحب إذن تقارير الأعطال",
+  "consentCrashReconsent": "تأكيد إذن تقارير الأعطال مجددًا",
+  "consentExternalTitle": "وصول خارجي للذكاء الاصطناعي",
+  "consentExternalBody": "تسمح لأداة ذكاء اصطناعي خارجية بالوصول إلى الملخصات التي تختارها.",
+  "consentExternalGrant": "السماح بالوصول الخارجي",
+  "consentExternalWithdraw": "سحب إذن الوصول الخارجي",
+  "consentExternalReconsent": "تأكيد إذن الوصول الخارجي مجددًا",
+  "consentNotNow": "ليس الآن",
+  "consentStatusNotAsked": "متوقف",
+  "consentStatusGranted": "مفعّل",
+  "consentStatusWithdrawn": "مسحوب",
+  "consentStatusNeedsReconsent": "تغيّر النص، أكّد من جديد",
+  "consentStatusOtherAccount": "متوقف لهذا الحساب",
+  "consentScopeFinance": "نصوص المال",
+  "consentScopeRelationships": "ملاحظات العلاقات",
+  "consentAiTasksTitle": "ميزات الذكاء الاصطناعي",
+  "consentTaskAsk": "المحادثة",
+  "consentTaskJournalExtract": "سجلات من اليوميات",
+  "consentTaskMetricsExtract": "سجلات من القياسات",
+  "consentTaskOpen": "مفعّل",
+  "consentTaskClosed": "متوقف",
+  "consentExtractionNeedsBoth": "تحتاج هذه الميزة إلى الإذن الصحي وإذن المال معًا؛ وإن نقص أحدهما تبقى متوقفة.",
+  "consentGrantFinance": "السماح بنصوص المال",
+  "consentGrantRelationships": "السماح بملاحظات العلاقات",
+  "consentOutcomeSignedOut": "سجّل الدخول أولًا لاستخدام هذا الإذن.",
+  "consentOutcomeStorageFailed": "تعذّر حفظ القرار؛ لم يُفعَّل الإذن.",
+  "consentOutcomeServerPending": "تم الحفظ لكنه لم يصل إلى الخادم؛ ستُعاد المحاولة عند إعادة فتح التطبيق أو تسجيل الدخول من جديد أو فتح هذه الشاشة.",
+  "consentOutcomeWithdrawnUnsaved": "أُوقف الإذن لكن تعذّر حفظ السجل؛ تحقّق مجددًا عند إعادة فتح التطبيق.",
+  "privacyConsentCardTitle": "الأذونات",
+  "privacyConsentCardBody": "اطّلع على ما يمكن لـ LifeOS فعله مع الذكاء الاصطناعي والبيانات الصحية وتقارير الأعطال والوصول الخارجي وغيّره. كل إذن مستقل ويبقى متوقفًا حتى تفعّله.",
+  "privacyConsentCardButton": "إدارة الأذونات",
+  "appFailureNetworkWhat": "أنت غير متصل، لذلك تعذّر الوصول إلى الإنترنت.",
+  "appFailureNetworkSafe": "بياناتك آمنة على هذا الجهاز.",
+  "appFailureNetworkAction": "تحقق من اتصالك وحاول مرة أخرى.",
+  "appFailureSessionWhat": "انتهت جلستك.",
+  "appFailureSessionSafe": "لم يضع أي شيء حفظته هنا.",
+  "appFailureSessionAction": "سجّل الدخول مرة أخرى للمتابعة.",
+  "appFailureRateLimitedWhat": "طلبات كثيرة جدًا في وقت قصير.",
+  "appFailureRateLimitedSafe": "بياناتك آمنة على هذا الجهاز.",
+  "appFailureRateLimitedAction": "انتظر قليلًا ثم حاول مرة أخرى.",
+  "appFailureConflictWhat": "تغيّر هذا في مكان آخر في الوقت نفسه.",
+  "appFailureConflictSafe": "تعارضت النسختان؛ والنسخة الموجودة على هذا الجهاز ما زالت موجودة.",
+  "appFailureConflictAction": "أعد التحميل لرؤية أحدث نسخة، ثم أعد تعديلك إن لزم.",
+  "appFailureOutcomeUnknownWhat": "لم نتمكن من تأكيد اكتمال العملية.",
+  "appFailureOutcomeUnknownSafe": "سجلّك ما زال على هذا الجهاز.",
+  "appFailureOutcomeUnknownAction": "راجع قائمتك قبل التكرار؛ قد تكون محفوظة بالفعل.",
+  "appFailureStorageWhat": "تعذّر على هذا الجهاز قراءة التخزين المحمي أو الكتابة فيه.",
+  "appFailureStorageSafe": "لم نحذف أي شيء.",
+  "appFailureStorageAction": "حرّر مساحة أو أعد تشغيل التطبيق ثم حاول مرة أخرى.",
+  "appFailureValidationWhat": "بعض البيانات غير صالحة.",
+  "appFailureValidationSafe": "لم يُحفظ شيء بعد ولم يضع شيء.",
+  "appFailureValidationAction": "صحّح البيانات وحاول مرة أخرى.",
+  "appFailureUnknownWhat": "حدث خطأ غير متوقع.",
+  "appFailureUnknownSafe": "لم يُحذف شيء؛ وقد لا يكون آخر تغيير قد حُفظ.",
+  "appFailureUnknownAction": "أعد تشغيل التطبيق. إذا استمر ذلك، تواصل مع الدعم.",
+  "consentCardTitle": "الإذن مطلوب",
+  "consentCardBody": "يتضمن هذا الطلب بيانات من هذه المجالات: {classes}. يلزم السماح بها قبل الإرسال.",
+  "consentCardOpen": "فتح الأذونات",
+  "consentCardClassNormal": "عامة",
+  "consentCardClassHealth": "الصحة",
+  "consentCardClassFinance": "المالية",
+  "consentCardClassRelationships": "العلاقات",
+  "@consentCardBody": {
+    "placeholders": {
+      "classes": {
+        "type": "String"
+      }
+    }
+  }
 }

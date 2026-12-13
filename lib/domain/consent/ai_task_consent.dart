@@ -89,7 +89,7 @@ AiTaskAvailability aiTaskAvailability(
     accountId: accountId,
   );
   final extras = r1
-      ? snapshot.entry(ConsentPurpose.aiTransfer)!.aiScope
+      ? snapshot.entry(ConsentPurpose.aiTransfer, accountId: accountId)!.aiScope
       : const <AiDataClass>{};
   final missing = <ConsentRequirement>{
     if (!r1) ConsentRequirement.aiTransfer,

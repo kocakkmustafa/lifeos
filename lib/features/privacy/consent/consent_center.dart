@@ -20,9 +20,15 @@ class ConsentCenter extends ConsumerStatefulWidget {
     required this.copy,
     this.source = 'consent.center',
     this.onNotNow,
+    this.highlight = const {},
   });
 
   final ConsentCopy copy;
+
+  /// Eksik olduğu söylenen veri sınıfları (`?missing=`): R1'de `finance` /
+  /// `relationships` ön seçili gelir; `health` (R2'dir) ile birlikte ilgili
+  /// kartlar vurgulanır. Hiçbir şey kaydedilmez; karar yine kullanıcıdadır.
+  final Set<AiDataClass> highlight;
 
   /// Kayda yazılan ekran adı.
   final String source;
@@ -68,7 +74,9 @@ class _ConsentCenterState extends ConsumerState<ConsentCenter> {
   /// R1 seçimleri: kayıtlıysa kayıttaki, değilse ekranda seçilen.
   Set<AiDataClass> _aiScopeNow(ConsentSnapshot s, String? account) {
     if (s.isGranted(ConsentPurpose.aiTransfer, accountId: account)) {
-      return {...s.entry(ConsentPurpose.aiTransfer)!.aiScope};
+      return {
+        ...s.entry(ConsentPurpose.aiTransfer, accountId: account)!.aiScope,
+      };
     }
     return {..._chosen};
   }
@@ -95,7 +103,15 @@ class _ConsentCenterState extends ConsumerState<ConsentCenter> {
     if (!_chosenInit) {
       _chosenInit = true;
       _chosen.addAll(
-        snapshot.entry(ConsentPurpose.aiTransfer)?.aiScope ?? const {},
+        snapshot
+                .entry(ConsentPurpose.aiTransfer, accountId: account)
+                ?.aiScope ??
+            const {},
+      );
+      _chosen.addAll(
+        widget.highlight.where(
+          (c) => c == AiDataClass.finance || c == AiDataClass.relationships,
+        ),
       );
     }
     return Column(
@@ -125,13 +141,44 @@ class _ConsentCenterState extends ConsumerState<ConsentCenter> {
     final note = _last[p] == null ? null : copy.outcome(_last[p]!);
     final isR1 = p == ConsentPurpose.aiTransfer;
     final on = status == ConsentStatus.granted;
+    final emphasized = switch (p) {
+      ConsentPurpose.aiTransfer => widget.highlight.any(
+        (c) => c != AiDataClass.normal,
+      ),
+      ConsentPurpose.health => widget.highlight.contains(AiDataClass.health),
+      _ => false,
+    };
     return Card(
       key: ValueKey('consent-card-${p.code}'),
+      shape: emphasized
+          ? RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(12),
+              side: BorderSide(
+                color: Theme.of(context).colorScheme.primary,
+                width: 2,
+              ),
+            )
+          : null,
       child: Padding(
         padding: const EdgeInsets.all(12),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
+            if (emphasized)
+              Semantics(
+                container: true,
+                label: copy.requiredBadge,
+                child: ExcludeSemantics(
+                  child: Text(
+                    copy.requiredBadge,
+                    key: ValueKey('consent-required-${p.code}'),
+                    style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                      color: Theme.of(context).colorScheme.primary,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ),
+              ),
             Text(c.title, style: Theme.of(context).textTheme.titleSmall),
             Text(c.body),
             Text(
@@ -209,7 +256,10 @@ class _ConsentCenterState extends ConsumerState<ConsentCenter> {
 
   bool _scopeChecked(ConsentSnapshot s, String? account, AiDataClass c) =>
       s.isGranted(ConsentPurpose.aiTransfer, accountId: account)
-      ? s.entry(ConsentPurpose.aiTransfer)!.aiScope.contains(c)
+      ? s
+            .entry(ConsentPurpose.aiTransfer, accountId: account)!
+            .aiScope
+            .contains(c)
       : _chosen.contains(c);
 
   /// R1 açıkken seçim değişince kayıt (ve sunucu kapsamı) güncellenir; kapalıyken
@@ -226,7 +276,9 @@ class _ConsentCenterState extends ConsumerState<ConsentCenter> {
       // Bayat görüntüyle değil, o anki kayıtla: hızlı art arda seçim bir
       // öncekini ezmesin.
       final fresh = ref.read(consentSnapshotProvider);
-      final scope = {...?fresh.entry(ConsentPurpose.aiTransfer)?.aiScope};
+      final scope = {
+        ...?fresh.entry(ConsentPurpose.aiTransfer, accountId: account)?.aiScope,
+      };
       value ? scope.add(c) : scope.remove(c);
       _grant(ConsentPurpose.aiTransfer, aiScope: scope);
     }

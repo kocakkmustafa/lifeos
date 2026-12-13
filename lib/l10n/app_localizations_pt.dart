@@ -9,6 +9,23 @@ class AppLocalizationsPt extends AppLocalizations {
   AppLocalizationsPt([String locale = 'pt']) : super(locale);
 
   @override
+  String get pendingWithdrawalBannerLabel => 'Aviso de privacidade';
+
+  @override
+  String get pendingWithdrawalBannerClosed =>
+      'Algumas permissões foram desativadas por segurança.';
+
+  @override
+  String get pendingWithdrawalBannerLoopStopped =>
+      'Não conseguimos concluir a desativação de algumas permissões e paramos de tentar.';
+
+  @override
+  String get pendingWithdrawalBannerOk => 'Entendi';
+
+  @override
+  String get pendingWithdrawalBannerReopen => 'Reativar as permissões';
+
+  @override
   String get bloodCatalogRangeTitle => 'Sobre estas faixas';
 
   @override
@@ -323,9 +340,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get brainCrossPatternsHero => 'Cruze padrões.';
 
   @override
-  String brainInsightsLoadError(Object error) {
-    return 'Não foi possível carregar as análises: $error';
-  }
+  String get appFailureDetailsLabel => 'Detalhes';
 
   @override
   String get brainAskSectionLabel => 'PERGUNTE AO BRAIN';
@@ -838,11 +853,6 @@ class AppLocalizationsPt extends AppLocalizations {
   String get brainSettingsAiModelSection => '🧩 STATUS DO MODELO DE IA';
 
   @override
-  String brainSettingsModelReadError(Object error) {
-    return 'Não foi possível ler o status do modelo: $error';
-  }
-
-  @override
   String get brainSettingsPreparing => 'Preparando…';
 
   @override
@@ -908,11 +918,6 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get aiReportSaved =>
       'Obrigado — seu relato foi salvo neste dispositivo.';
-
-  @override
-  String brainSettingsCellCountReadError(Object error) {
-    return 'Não foi possível ler a contagem de células: $error';
-  }
 
   @override
   String get brainSettingsResetSection => '🗑 REDEFINIR BRAIN';
@@ -1858,11 +1863,6 @@ class AppLocalizationsPt extends AppLocalizations {
   String get educationWeeklyReviewExporting => 'Exportando relatório...';
 
   @override
-  String educationWeeklyReviewError(Object error) {
-    return 'Erro: $error';
-  }
-
-  @override
   String get educationWeeklyReviewThisWeek => 'NESTA SEMANA';
 
   @override
@@ -2315,11 +2315,6 @@ class AppLocalizationsPt extends AppLocalizations {
   String get financeNewsEmptyState => 'Nenhuma notícia.';
 
   @override
-  String financeNewsErrorPrefix(Object error) {
-    return 'Erro: $error';
-  }
-
-  @override
   String get financeNewsSentimentPositive => 'Em alta';
 
   @override
@@ -2596,11 +2591,6 @@ class AppLocalizationsPt extends AppLocalizations {
   String get healthMetricMovement => 'Movimento';
 
   @override
-  String healthErrorWithDetail(Object error) {
-    return 'Erro: $error';
-  }
-
-  @override
   String get healthBiologyVitalsHeader => 'BIOLOGIA E SINAIS VITAIS';
 
   @override
@@ -2850,11 +2840,6 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get healthSupplementStackHeader => 'COMBINAÇÃO DE SUPLEMENTOS';
-
-  @override
-  String healthMedSaveFailedSnack(Object error) {
-    return 'Não foi possível salvar o medicamento: $error';
-  }
 
   @override
   String get healthVitalsTopBarLabel => 'Saúde · Sinais vitais';
@@ -3982,11 +3967,6 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
-  String miscLoadFailed(Object error) {
-    return 'Falha ao carregar: $error';
-  }
-
-  @override
   String get miscProgramDetailTopBarLabel => 'Programa';
 
   @override
@@ -4201,11 +4181,6 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String miscPaywallRestoreFailed(Object error) {
     return 'Falha na restauração: $error';
-  }
-
-  @override
-  String miscPaywallPurchaseFailed(Object error) {
-    return 'Falha na compra: $error';
   }
 
   @override
@@ -5313,11 +5288,6 @@ class AppLocalizationsPt extends AppLocalizations {
       'Não foi possível remover as credenciais do provedor. Tente sair da conta novamente.';
 
   @override
-  String settingsSignOutFailedSnack(Object error) {
-    return 'Falha ao sair da conta: $error';
-  }
-
-  @override
   String get settingsRowPlansTitle => 'Planos / Upgrade';
 
   @override
@@ -5359,11 +5329,6 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get settingsSyncDoneSnack =>
       'Sincronização concluída — seus dados estão atualizados.';
-
-  @override
-  String settingsSyncFailedSnack(Object error) {
-    return 'Falha na sincronização: $error';
-  }
 
   @override
   String get settingsSyncHeldSub =>
@@ -5462,11 +5427,6 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get doctorReportGenerate => 'Gerar e compartilhar';
-
-  @override
-  String doctorReportFailed(Object error) {
-    return 'Não foi possível gerar o relatório: $error';
-  }
 
   @override
   String get settingsRowBackupTitle => 'Backup';
@@ -6512,11 +6472,6 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
-  String authResetFailed(Object error) {
-    return 'Não foi possível enviar a redefinição: $error';
-  }
-
-  @override
   String categoriesValueWithUnit(Object unit) {
     return 'Valor ($unit)';
   }
@@ -6621,16 +6576,6 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String onboardingItemsCount(Object count) {
     return '$count itens';
-  }
-
-  @override
-  String onboardingSetupFailedRetry(Object error) {
-    return 'Falha na configuração: $error. Tente novamente.';
-  }
-
-  @override
-  String onboardingSetupFailed(Object error) {
-    return 'Falha na configuração: $error';
   }
 
   @override
@@ -7273,11 +7218,6 @@ class AppLocalizationsPt extends AppLocalizations {
   String get templatesStartStepByStep => 'Começar passo a passo';
 
   @override
-  String templatesSaveFailed(Object error) {
-    return 'Não foi possível salvar a rotina: $error';
-  }
-
-  @override
   String templatesAddedToList(Object title) {
     return '✓ \"$title\" adicionado à sua lista de rotinas';
   }
@@ -7306,11 +7246,6 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get templatesNextStep => 'Próximo passo';
-
-  @override
-  String templatesAddFailed(Object error) {
-    return 'Não foi possível adicionar: $error';
-  }
 
   @override
   String get templatesUniversalTitle => 'Biblioteca';
@@ -10816,16 +10751,6 @@ class AppLocalizationsPt extends AppLocalizations {
       'A IA não está ativada. Seu texto foi mantido; o registro manual continua disponível.';
 
   @override
-  String aiJournalStatusError(String error) {
-    return 'Erro: $error';
-  }
-
-  @override
-  String routinesBuilderSaveFailedSnack(String error) {
-    return 'Não foi possível salvar: $error';
-  }
-
-  @override
   String get healthNoTrainingYet =>
       'Ainda não há treinos registrados. Use o botão de adicionar para registrar sua primeira sessão.';
 
@@ -10958,11 +10883,6 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get sysRecoveryConfirm => 'Confirmar';
-
-  @override
-  String sysRecoveryResetFailed(String error) {
-    return 'Falha ao redefinir: $error';
-  }
 
   @override
   String get safeRecoveryCriticalError => 'ERRO CRÍTICO';
@@ -12638,11 +12558,6 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get importWarnMultiMood =>
       'Alguns dias tinham mais de um registro de humor — apenas o último do arquivo foi mantido.';
-
-  @override
-  String importErrorRead(String error) {
-    return 'Não foi possível ler o arquivo: $error';
-  }
 
   @override
   String get coursesTitle => 'Cursos';
@@ -14698,6 +14613,295 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get backupFileUnusable =>
       'Não foi possível usar este arquivo de backup. Verifique o arquivo e tente novamente.';
+
+  @override
+  String get fullExportRowTitle => 'Baixar todos os meus dados (legíveis)';
+
+  @override
+  String get fullExportIntro =>
+      'Receba um arquivo ZIP com todos os seus dados em arquivos simples e legíveis. Serve para ler seus dados e levá-los para outro lugar; ele não pode ser restaurado no app.';
+
+  @override
+  String get fullExportWarning =>
+      'Este arquivo não é criptografado. Ele contém seus dados de saúde e finanças. Tenha cuidado com onde o salva e para quem o envia.';
+
+  @override
+  String get fullExportButton => 'Criar e compartilhar o arquivo';
+
+  @override
+  String get fullExportWorking => 'Preparando seu arquivo…';
+
+  @override
+  String get fullExportError =>
+      'Não foi possível criar o arquivo. Nada foi alterado. Tente novamente.';
+
+  @override
+  String get fullExportReadme =>
+      'LifeOS - exportação legível de todos os seus dados\n==================================================\nEste ZIP é uma cópia simples e SEM CRIPTOGRAFIA dos seus dados, feita para você poder lê-los e levá-los para outro lugar. Ele contém informações de saúde e finanças: guarde-o com cuidado.\n- manifest.json lista cada arquivo, o número de linhas e o que ficou de fora e por quê.\n- db/<tabela>.json: um array JSON por tabela do banco de dados.\n- boxes/<caixa>.json: um array JSON de pares de chave e valor por caixa de armazenamento do app.\n- Segredos, chaves, caches e registros do sistema NÃO estão incluídos (veja o manifesto).\n- Este arquivo não pode ser restaurado no app. Para isso, use o arquivo de transferência criptografado.\n';
+
+  @override
+  String get consentTitle => 'Permissões';
+
+  @override
+  String get consentRequiredBadge => 'Necessário para esta solicitação';
+
+  @override
+  String get consentAiTitle => 'Envio para a IA';
+
+  @override
+  String get consentAiBody =>
+      'O texto que você escreve é enviado pelo servidor do LifeOS ao provedor de IA para responder a você ou transformá-lo em registros. Ele pode incluir dados de saúde ou outras informações sensíveis que você escreveu e é processado nos Estados Unidos. Depois de enviado, não pode ser recuperado.';
+
+  @override
+  String get consentAiGrant => 'Permitir o envio para a IA';
+
+  @override
+  String get consentAiWithdraw => 'Retirar a permissão de IA';
+
+  @override
+  String get consentAiReconsent => 'Confirmar a permissão de IA novamente';
+
+  @override
+  String get consentHealthTitle => 'Dados de saúde';
+
+  @override
+  String get consentHealthBody =>
+      'Você permite que os dados da sua plataforma de saúde sejam processados no app.';
+
+  @override
+  String get consentHealthGrant => 'Permitir dados de saúde';
+
+  @override
+  String get consentHealthWithdraw => 'Retirar a permissão de saúde';
+
+  @override
+  String get consentHealthReconsent =>
+      'Confirmar a permissão de saúde novamente';
+
+  @override
+  String get consentCrashTitle => 'Relatórios de falhas';
+
+  @override
+  String get consentCrashBody =>
+      'Quando o app falha, um relatório técnico sem conteúdo pessoal é enviado.';
+
+  @override
+  String get consentCrashGrant => 'Permitir relatórios de falhas';
+
+  @override
+  String get consentCrashWithdraw =>
+      'Retirar a permissão de relatórios de falhas';
+
+  @override
+  String get consentCrashReconsent =>
+      'Confirmar a permissão de relatórios de falhas novamente';
+
+  @override
+  String get consentExternalTitle => 'Acesso externo de IA';
+
+  @override
+  String get consentExternalBody =>
+      'Você permite que uma ferramenta de IA externa acesse os resumos que escolher.';
+
+  @override
+  String get consentExternalGrant => 'Permitir acesso externo';
+
+  @override
+  String get consentExternalWithdraw => 'Retirar a permissão de acesso externo';
+
+  @override
+  String get consentExternalReconsent =>
+      'Confirmar a permissão de acesso externo novamente';
+
+  @override
+  String get consentNotNow => 'Agora não';
+
+  @override
+  String get consentStatusNotAsked => 'Desativado';
+
+  @override
+  String get consentStatusGranted => 'Ativado';
+
+  @override
+  String get consentStatusWithdrawn => 'Retirado';
+
+  @override
+  String get consentStatusNeedsReconsent => 'O texto mudou, confirme novamente';
+
+  @override
+  String get consentStatusOtherAccount => 'Desativado para esta conta';
+
+  @override
+  String get consentScopeFinance => 'Textos de finanças';
+
+  @override
+  String get consentScopeRelationships => 'Notas de relacionamentos';
+
+  @override
+  String get consentAiTasksTitle => 'Recursos de IA';
+
+  @override
+  String get consentTaskAsk => 'Chat';
+
+  @override
+  String get consentTaskJournalExtract => 'Registros a partir do diário';
+
+  @override
+  String get consentTaskMetricsExtract => 'Registros a partir das medições';
+
+  @override
+  String get consentTaskOpen => 'Ativado';
+
+  @override
+  String get consentTaskClosed => 'Desativado';
+
+  @override
+  String get consentExtractionNeedsBoth =>
+      'Este recurso precisa das permissões de saúde e de finanças juntas; se faltar uma, ele fica desativado.';
+
+  @override
+  String get consentGrantFinance => 'Permitir textos de finanças';
+
+  @override
+  String get consentGrantRelationships => 'Permitir notas de relacionamentos';
+
+  @override
+  String get consentOutcomeSignedOut =>
+      'Entre primeiro para usar esta permissão.';
+
+  @override
+  String get consentOutcomeStorageFailed =>
+      'Não foi possível salvar a decisão; a permissão não foi ativada.';
+
+  @override
+  String get consentOutcomeServerPending =>
+      'Salvo, mas não chegou ao servidor; haverá nova tentativa quando o app for reaberto, quando você entrar de novo ou quando esta tela for aberta.';
+
+  @override
+  String get consentOutcomeWithdrawnUnsaved =>
+      'A permissão foi desativada, mas o registro não pôde ser guardado; confira de novo quando o app for reaberto.';
+
+  @override
+  String get privacyConsentCardTitle => 'Permissões';
+
+  @override
+  String get privacyConsentCardBody =>
+      'Veja e altere o que o LifeOS pode fazer com IA, dados de saúde, relatórios de falhas e acesso externo. Cada permissão é separada e fica desativada até você ativá-la.';
+
+  @override
+  String get privacyConsentCardButton => 'Gerenciar permissões';
+
+  @override
+  String get appFailureNetworkWhat =>
+      'Você está offline, então não foi possível acessar a internet.';
+
+  @override
+  String get appFailureNetworkSafe =>
+      'Seus dados estão seguros neste dispositivo.';
+
+  @override
+  String get appFailureNetworkAction =>
+      'Verifique sua conexão e tente de novo.';
+
+  @override
+  String get appFailureSessionWhat => 'Sua sessão terminou.';
+
+  @override
+  String get appFailureSessionSafe =>
+      'Nada do que você salvou aqui foi perdido.';
+
+  @override
+  String get appFailureSessionAction => 'Entre de novo para continuar.';
+
+  @override
+  String get appFailureRateLimitedWhat => 'Muitas solicitações em pouco tempo.';
+
+  @override
+  String get appFailureRateLimitedSafe =>
+      'Seus dados estão seguros neste dispositivo.';
+
+  @override
+  String get appFailureRateLimitedAction =>
+      'Aguarde um instante e tente de novo.';
+
+  @override
+  String get appFailureConflictWhat =>
+      'Isto foi alterado em outro lugar ao mesmo tempo.';
+
+  @override
+  String get appFailureConflictSafe =>
+      'As duas versões entraram em conflito; a versão deste dispositivo continua aqui.';
+
+  @override
+  String get appFailureConflictAction =>
+      'Recarregue para ver a versão mais recente e refaça a alteração, se precisar.';
+
+  @override
+  String get appFailureOutcomeUnknownWhat =>
+      'Não conseguimos confirmar se a operação foi concluída.';
+
+  @override
+  String get appFailureOutcomeUnknownSafe =>
+      'Seu registro continua neste dispositivo.';
+
+  @override
+  String get appFailureOutcomeUnknownAction =>
+      'Confira sua lista antes de repetir; ela pode já estar salva.';
+
+  @override
+  String get appFailureStorageWhat =>
+      'Este dispositivo não conseguiu ler nem gravar o armazenamento protegido.';
+
+  @override
+  String get appFailureStorageSafe => 'Não apagamos nada.';
+
+  @override
+  String get appFailureStorageAction =>
+      'Libere espaço ou reinicie o app e tente de novo.';
+
+  @override
+  String get appFailureValidationWhat => 'Alguns dados não são válidos.';
+
+  @override
+  String get appFailureValidationSafe =>
+      'Nada foi salvo ainda e nada foi perdido.';
+
+  @override
+  String get appFailureValidationAction => 'Corrija os dados e tente de novo.';
+
+  @override
+  String get appFailureUnknownWhat => 'Algo inesperado deu errado.';
+
+  @override
+  String get appFailureUnknownSafe =>
+      'Nada foi apagado; sua última alteração pode não ter sido salva.';
+
+  @override
+  String get appFailureUnknownAction =>
+      'Reinicie o app. Se continuar, fale com o suporte.';
+
+  @override
+  String get consentCardTitle => 'Permissão necessária';
+
+  @override
+  String consentCardBody(String classes) {
+    return 'Este pedido inclui dados destas áreas: $classes. Para enviar, é preciso permitir antes.';
+  }
+
+  @override
+  String get consentCardOpen => 'Abrir permissões';
+
+  @override
+  String get consentCardClassNormal => 'geral';
+
+  @override
+  String get consentCardClassHealth => 'saúde';
+
+  @override
+  String get consentCardClassFinance => 'finanças';
+
+  @override
+  String get consentCardClassRelationships => 'relacionamentos';
 }
 
 /// The translations for Portuguese, as used in Brazil (`pt_BR`).
@@ -14705,6 +14909,23 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   AppLocalizationsPtBr() : super('pt_BR');
 
   @override
+  String get pendingWithdrawalBannerLabel => 'Aviso de privacidade';
+
+  @override
+  String get pendingWithdrawalBannerClosed =>
+      'Algumas permissões foram desativadas por segurança.';
+
+  @override
+  String get pendingWithdrawalBannerLoopStopped =>
+      'Não conseguimos concluir a desativação de algumas permissões e paramos de tentar.';
+
+  @override
+  String get pendingWithdrawalBannerOk => 'Entendi';
+
+  @override
+  String get pendingWithdrawalBannerReopen => 'Reativar as permissões';
+
+  @override
   String get bloodCatalogRangeTitle => 'Sobre estas faixas';
 
   @override
@@ -15019,9 +15240,7 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   String get brainCrossPatternsHero => 'Cruze padrões.';
 
   @override
-  String brainInsightsLoadError(Object error) {
-    return 'Não foi possível carregar as análises: $error';
-  }
+  String get appFailureDetailsLabel => 'Detalhes';
 
   @override
   String get brainAskSectionLabel => 'PERGUNTE AO BRAIN';
@@ -15534,11 +15753,6 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   String get brainSettingsAiModelSection => '🧩 STATUS DO MODELO DE IA';
 
   @override
-  String brainSettingsModelReadError(Object error) {
-    return 'Não foi possível ler o status do modelo: $error';
-  }
-
-  @override
   String get brainSettingsPreparing => 'Preparando…';
 
   @override
@@ -15604,11 +15818,6 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   @override
   String get aiReportSaved =>
       'Obrigado — seu relato foi salvo neste dispositivo.';
-
-  @override
-  String brainSettingsCellCountReadError(Object error) {
-    return 'Não foi possível ler a contagem de células: $error';
-  }
 
   @override
   String get brainSettingsResetSection => '🗑 REDEFINIR BRAIN';
@@ -16554,11 +16763,6 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   String get educationWeeklyReviewExporting => 'Exportando relatório...';
 
   @override
-  String educationWeeklyReviewError(Object error) {
-    return 'Erro: $error';
-  }
-
-  @override
   String get educationWeeklyReviewThisWeek => 'NESTA SEMANA';
 
   @override
@@ -17011,11 +17215,6 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   String get financeNewsEmptyState => 'Nenhuma notícia.';
 
   @override
-  String financeNewsErrorPrefix(Object error) {
-    return 'Erro: $error';
-  }
-
-  @override
   String get financeNewsSentimentPositive => 'Em alta';
 
   @override
@@ -17292,11 +17491,6 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   String get healthMetricMovement => 'Movimento';
 
   @override
-  String healthErrorWithDetail(Object error) {
-    return 'Erro: $error';
-  }
-
-  @override
   String get healthBiologyVitalsHeader => 'BIOLOGIA E SINAIS VITAIS';
 
   @override
@@ -17546,11 +17740,6 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String get healthSupplementStackHeader => 'COMBINAÇÃO DE SUPLEMENTOS';
-
-  @override
-  String healthMedSaveFailedSnack(Object error) {
-    return 'Não foi possível salvar o medicamento: $error';
-  }
 
   @override
   String get healthVitalsTopBarLabel => 'Saúde · Sinais vitais';
@@ -18678,11 +18867,6 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   }
 
   @override
-  String miscLoadFailed(Object error) {
-    return 'Falha ao carregar: $error';
-  }
-
-  @override
   String get miscProgramDetailTopBarLabel => 'Programa';
 
   @override
@@ -18897,11 +19081,6 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   @override
   String miscPaywallRestoreFailed(Object error) {
     return 'Falha na restauração: $error';
-  }
-
-  @override
-  String miscPaywallPurchaseFailed(Object error) {
-    return 'Falha na compra: $error';
   }
 
   @override
@@ -20009,11 +20188,6 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
       'Não foi possível remover as credenciais do provedor. Tente sair da conta novamente.';
 
   @override
-  String settingsSignOutFailedSnack(Object error) {
-    return 'Falha ao sair da conta: $error';
-  }
-
-  @override
   String get settingsRowPlansTitle => 'Planos / Upgrade';
 
   @override
@@ -20055,11 +20229,6 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   @override
   String get settingsSyncDoneSnack =>
       'Sincronização concluída — seus dados estão atualizados.';
-
-  @override
-  String settingsSyncFailedSnack(Object error) {
-    return 'Falha na sincronização: $error';
-  }
 
   @override
   String get settingsSyncHeldSub =>
@@ -20158,11 +20327,6 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String get doctorReportGenerate => 'Gerar e compartilhar';
-
-  @override
-  String doctorReportFailed(Object error) {
-    return 'Não foi possível gerar o relatório: $error';
-  }
 
   @override
   String get settingsRowBackupTitle => 'Backup';
@@ -21208,11 +21372,6 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   }
 
   @override
-  String authResetFailed(Object error) {
-    return 'Não foi possível enviar a redefinição: $error';
-  }
-
-  @override
   String categoriesValueWithUnit(Object unit) {
     return 'Valor ($unit)';
   }
@@ -21317,16 +21476,6 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   @override
   String onboardingItemsCount(Object count) {
     return '$count itens';
-  }
-
-  @override
-  String onboardingSetupFailedRetry(Object error) {
-    return 'Falha na configuração: $error. Tente novamente.';
-  }
-
-  @override
-  String onboardingSetupFailed(Object error) {
-    return 'Falha na configuração: $error';
   }
 
   @override
@@ -21969,11 +22118,6 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   String get templatesStartStepByStep => 'Começar passo a passo';
 
   @override
-  String templatesSaveFailed(Object error) {
-    return 'Não foi possível salvar a rotina: $error';
-  }
-
-  @override
   String templatesAddedToList(Object title) {
     return '✓ \"$title\" adicionado à sua lista de rotinas';
   }
@@ -22002,11 +22146,6 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String get templatesNextStep => 'Próximo passo';
-
-  @override
-  String templatesAddFailed(Object error) {
-    return 'Não foi possível adicionar: $error';
-  }
 
   @override
   String get templatesUniversalTitle => 'Biblioteca';
@@ -25512,16 +25651,6 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
       'A IA não está ativada. Seu texto foi mantido; o registro manual continua disponível.';
 
   @override
-  String aiJournalStatusError(String error) {
-    return 'Erro: $error';
-  }
-
-  @override
-  String routinesBuilderSaveFailedSnack(String error) {
-    return 'Não foi possível salvar: $error';
-  }
-
-  @override
   String get healthNoTrainingYet =>
       'Ainda não há treinos registrados. Use o botão de adicionar para registrar sua primeira sessão.';
 
@@ -25654,11 +25783,6 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String get sysRecoveryConfirm => 'Confirmar';
-
-  @override
-  String sysRecoveryResetFailed(String error) {
-    return 'Falha ao redefinir: $error';
-  }
 
   @override
   String get safeRecoveryCriticalError => 'ERRO CRÍTICO';
@@ -27334,11 +27458,6 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   @override
   String get importWarnMultiMood =>
       'Alguns dias tinham mais de um registro de humor — apenas o último do arquivo foi mantido.';
-
-  @override
-  String importErrorRead(String error) {
-    return 'Não foi possível ler o arquivo: $error';
-  }
 
   @override
   String get coursesTitle => 'Cursos';
@@ -29394,4 +29513,293 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   @override
   String get backupFileUnusable =>
       'Não foi possível usar este arquivo de backup. Verifique o arquivo e tente novamente.';
+
+  @override
+  String get fullExportRowTitle => 'Baixar todos os meus dados (legíveis)';
+
+  @override
+  String get fullExportIntro =>
+      'Receba um arquivo ZIP com todos os seus dados em arquivos simples e legíveis. Serve para ler seus dados e levá-los para outro lugar; ele não pode ser restaurado no app.';
+
+  @override
+  String get fullExportWarning =>
+      'Este arquivo não é criptografado. Ele contém seus dados de saúde e finanças. Tenha cuidado com onde o salva e para quem o envia.';
+
+  @override
+  String get fullExportButton => 'Criar e compartilhar o arquivo';
+
+  @override
+  String get fullExportWorking => 'Preparando seu arquivo…';
+
+  @override
+  String get fullExportError =>
+      'Não foi possível criar o arquivo. Nada foi alterado. Tente novamente.';
+
+  @override
+  String get fullExportReadme =>
+      'LifeOS - exportação legível de todos os seus dados\n==================================================\nEste ZIP é uma cópia simples e SEM CRIPTOGRAFIA dos seus dados, feita para você poder lê-los e levá-los para outro lugar. Ele contém informações de saúde e finanças: guarde-o com cuidado.\n- manifest.json lista cada arquivo, o número de linhas e o que ficou de fora e por quê.\n- db/<tabela>.json: um array JSON por tabela do banco de dados.\n- boxes/<caixa>.json: um array JSON de pares de chave e valor por caixa de armazenamento do app.\n- Segredos, chaves, caches e registros do sistema NÃO estão incluídos (veja o manifesto).\n- Este arquivo não pode ser restaurado no app. Para isso, use o arquivo de transferência criptografado.\n';
+
+  @override
+  String get consentTitle => 'Permissões';
+
+  @override
+  String get consentRequiredBadge => 'Necessário para esta solicitação';
+
+  @override
+  String get consentAiTitle => 'Envio para a IA';
+
+  @override
+  String get consentAiBody =>
+      'O texto que você escreve é enviado pelo servidor do LifeOS ao provedor de IA para responder a você ou transformá-lo em registros. Ele pode incluir dados de saúde ou outras informações sensíveis que você escreveu e é processado nos Estados Unidos. Depois de enviado, não pode ser recuperado.';
+
+  @override
+  String get consentAiGrant => 'Permitir o envio para a IA';
+
+  @override
+  String get consentAiWithdraw => 'Retirar a permissão de IA';
+
+  @override
+  String get consentAiReconsent => 'Confirmar a permissão de IA novamente';
+
+  @override
+  String get consentHealthTitle => 'Dados de saúde';
+
+  @override
+  String get consentHealthBody =>
+      'Você permite que os dados da sua plataforma de saúde sejam processados no app.';
+
+  @override
+  String get consentHealthGrant => 'Permitir dados de saúde';
+
+  @override
+  String get consentHealthWithdraw => 'Retirar a permissão de saúde';
+
+  @override
+  String get consentHealthReconsent =>
+      'Confirmar a permissão de saúde novamente';
+
+  @override
+  String get consentCrashTitle => 'Relatórios de falhas';
+
+  @override
+  String get consentCrashBody =>
+      'Quando o app falha, um relatório técnico sem conteúdo pessoal é enviado.';
+
+  @override
+  String get consentCrashGrant => 'Permitir relatórios de falhas';
+
+  @override
+  String get consentCrashWithdraw =>
+      'Retirar a permissão de relatórios de falhas';
+
+  @override
+  String get consentCrashReconsent =>
+      'Confirmar a permissão de relatórios de falhas novamente';
+
+  @override
+  String get consentExternalTitle => 'Acesso externo de IA';
+
+  @override
+  String get consentExternalBody =>
+      'Você permite que uma ferramenta de IA externa acesse os resumos que escolher.';
+
+  @override
+  String get consentExternalGrant => 'Permitir acesso externo';
+
+  @override
+  String get consentExternalWithdraw => 'Retirar a permissão de acesso externo';
+
+  @override
+  String get consentExternalReconsent =>
+      'Confirmar a permissão de acesso externo novamente';
+
+  @override
+  String get consentNotNow => 'Agora não';
+
+  @override
+  String get consentStatusNotAsked => 'Desativado';
+
+  @override
+  String get consentStatusGranted => 'Ativado';
+
+  @override
+  String get consentStatusWithdrawn => 'Retirado';
+
+  @override
+  String get consentStatusNeedsReconsent => 'O texto mudou, confirme novamente';
+
+  @override
+  String get consentStatusOtherAccount => 'Desativado para esta conta';
+
+  @override
+  String get consentScopeFinance => 'Textos de finanças';
+
+  @override
+  String get consentScopeRelationships => 'Notas de relacionamentos';
+
+  @override
+  String get consentAiTasksTitle => 'Recursos de IA';
+
+  @override
+  String get consentTaskAsk => 'Chat';
+
+  @override
+  String get consentTaskJournalExtract => 'Registros a partir do diário';
+
+  @override
+  String get consentTaskMetricsExtract => 'Registros a partir das medições';
+
+  @override
+  String get consentTaskOpen => 'Ativado';
+
+  @override
+  String get consentTaskClosed => 'Desativado';
+
+  @override
+  String get consentExtractionNeedsBoth =>
+      'Este recurso precisa das permissões de saúde e de finanças juntas; se faltar uma, ele fica desativado.';
+
+  @override
+  String get consentGrantFinance => 'Permitir textos de finanças';
+
+  @override
+  String get consentGrantRelationships => 'Permitir notas de relacionamentos';
+
+  @override
+  String get consentOutcomeSignedOut =>
+      'Entre primeiro para usar esta permissão.';
+
+  @override
+  String get consentOutcomeStorageFailed =>
+      'Não foi possível salvar a decisão; a permissão não foi ativada.';
+
+  @override
+  String get consentOutcomeServerPending =>
+      'Salvo, mas não chegou ao servidor; haverá nova tentativa quando o app for reaberto, quando você entrar de novo ou quando esta tela for aberta.';
+
+  @override
+  String get consentOutcomeWithdrawnUnsaved =>
+      'A permissão foi desativada, mas o registro não pôde ser guardado; confira de novo quando o app for reaberto.';
+
+  @override
+  String get privacyConsentCardTitle => 'Permissões';
+
+  @override
+  String get privacyConsentCardBody =>
+      'Veja e altere o que o LifeOS pode fazer com IA, dados de saúde, relatórios de falhas e acesso externo. Cada permissão é separada e fica desativada até você ativá-la.';
+
+  @override
+  String get privacyConsentCardButton => 'Gerenciar permissões';
+
+  @override
+  String get appFailureNetworkWhat =>
+      'Você está offline, então não foi possível acessar a internet.';
+
+  @override
+  String get appFailureNetworkSafe =>
+      'Seus dados estão seguros neste dispositivo.';
+
+  @override
+  String get appFailureNetworkAction =>
+      'Verifique sua conexão e tente de novo.';
+
+  @override
+  String get appFailureSessionWhat => 'Sua sessão terminou.';
+
+  @override
+  String get appFailureSessionSafe =>
+      'Nada do que você salvou aqui foi perdido.';
+
+  @override
+  String get appFailureSessionAction => 'Entre de novo para continuar.';
+
+  @override
+  String get appFailureRateLimitedWhat => 'Muitas solicitações em pouco tempo.';
+
+  @override
+  String get appFailureRateLimitedSafe =>
+      'Seus dados estão seguros neste dispositivo.';
+
+  @override
+  String get appFailureRateLimitedAction =>
+      'Aguarde um instante e tente de novo.';
+
+  @override
+  String get appFailureConflictWhat =>
+      'Isto foi alterado em outro lugar ao mesmo tempo.';
+
+  @override
+  String get appFailureConflictSafe =>
+      'As duas versões entraram em conflito; a versão deste dispositivo continua aqui.';
+
+  @override
+  String get appFailureConflictAction =>
+      'Recarregue para ver a versão mais recente e refaça a alteração, se precisar.';
+
+  @override
+  String get appFailureOutcomeUnknownWhat =>
+      'Não conseguimos confirmar se a operação foi concluída.';
+
+  @override
+  String get appFailureOutcomeUnknownSafe =>
+      'Seu registro continua neste dispositivo.';
+
+  @override
+  String get appFailureOutcomeUnknownAction =>
+      'Confira sua lista antes de repetir; ela pode já estar salva.';
+
+  @override
+  String get appFailureStorageWhat =>
+      'Este dispositivo não conseguiu ler nem gravar o armazenamento protegido.';
+
+  @override
+  String get appFailureStorageSafe => 'Não apagamos nada.';
+
+  @override
+  String get appFailureStorageAction =>
+      'Libere espaço ou reinicie o app e tente de novo.';
+
+  @override
+  String get appFailureValidationWhat => 'Alguns dados não são válidos.';
+
+  @override
+  String get appFailureValidationSafe =>
+      'Nada foi salvo ainda e nada foi perdido.';
+
+  @override
+  String get appFailureValidationAction => 'Corrija os dados e tente de novo.';
+
+  @override
+  String get appFailureUnknownWhat => 'Algo inesperado deu errado.';
+
+  @override
+  String get appFailureUnknownSafe =>
+      'Nada foi apagado; sua última alteração pode não ter sido salva.';
+
+  @override
+  String get appFailureUnknownAction =>
+      'Reinicie o app. Se continuar, fale com o suporte.';
+
+  @override
+  String get consentCardTitle => 'Permissão necessária';
+
+  @override
+  String consentCardBody(String classes) {
+    return 'Este pedido inclui dados destas áreas: $classes. Para enviar, é preciso permitir antes.';
+  }
+
+  @override
+  String get consentCardOpen => 'Abrir permissões';
+
+  @override
+  String get consentCardClassNormal => 'geral';
+
+  @override
+  String get consentCardClassHealth => 'saúde';
+
+  @override
+  String get consentCardClassFinance => 'finanças';
+
+  @override
+  String get consentCardClassRelationships => 'relacionamentos';
 }

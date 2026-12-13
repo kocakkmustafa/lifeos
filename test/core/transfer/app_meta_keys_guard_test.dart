@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:lifeos/core/storage/personal_meta_box.dart';
 import 'package:lifeos/core/transfer/transfer_restore_service.dart';
 
 import '../../helpers/meta_write_scanner.dart';
@@ -33,7 +34,19 @@ import '../../helpers/meta_write_scanner.dart';
 /// "yeni anahtar üretmez" diye incelenmiş sayılıyordu; tarayıcı artık haritayı ve
 /// `for (… in SABİT_KÜME)` ögesini kendisi açar ve anahtarlar listelerle
 /// sınanır (`migrationVersion` bu yolla yakalandı ve bilerek sınıflandırıldı).
-const Map<String, Set<String>> _reviewedIndirect = {};
+///
+/// YENİ-10a: `_migrateUserProfile` eski `userProfile` anahtarını bir kopyadan
+/// ÇIKARIR (yeni anahtar üretmez; yalnız mevcut anahtarlar korunur).
+///
+/// YENİ-10e: `TodayFocusBox.write` kapsam diliminden eski `todayFocusAreas`
+/// anahtarını ÇIKARIP aynı dilimi geri yazar (yeni anahtar üretmez).
+const Map<String, Set<String>> _reviewedIndirect = {
+  'lib/core/storage/hive_service.dart::writeAppMeta(rest)': {},
+  'lib/core/storage/today_focus_box.dart::writeScopedMeta(meta)': {},
+  // YENİ-10g: `PersonalMetaBox.remove` eski düz kalıntıyı bir kopyadan ÇIKARIR
+  // (yeni anahtar üretmez).
+  'lib/core/storage/personal_meta_box.dart::writeAppMeta(next)': {},
+};
 
 /// İncelenmiş dolaylı `secure_settings` çağrıları.
 const Map<String, Set<String>> _reviewedIndirectSecure = {
@@ -126,6 +139,44 @@ void main() {
     // Listeler kodda gerçekten yazılan anahtarlarla örtüşmeli: ölü giriş yok.
     // (Sistem anahtarlarından bazıları yalnız dolaylı yazılır; o yüzden yalnız
     // bilinen doğrudan yazımların listede olduğu doğrulanır, tersi aranmaz.)
+  });
+
+  test('YENİ-10f: kişisel anahtarlar app_meta\'ya bir daha yazılmaz '
+      '(şifreli kutuya gider)', () {
+    final scan = scanMapWriters(sources, consts);
+    final written = {...scan.found.keys, ...scan.foundScoped.keys};
+    final personal = {
+      'reminders',
+      'permaScores',
+      'swlsAssessments',
+      'okrCycles',
+      'okrObjectives',
+      'okrKeyResults',
+      'okrHealthChecks',
+      'okrMetricLinks',
+      'habitLogs',
+      'habitStacks',
+      // YENİ-10g: sağlayıcı kimlik bilgisi defteri.
+      'providerCredentialDenied',
+      'providerCredentialAccountBinding',
+      // YENİ-10h: kalan kullanıcı sınıfı anahtarlar.
+      'hydrationGoalMl',
+      'hydrationReminderMin',
+      'lastHealthSyncTime',
+      'reviewActiveDays',
+      'reviewLastPromptAt',
+      'reviewPromptCount',
+      'gemmaDownloadConsentV1',
+      'debugPremiumOverride',
+    };
+    expect(written.intersection(personal), isEmpty);
+    // Şifreli kutunun anahtar kümesi bu listeyle birebir aynı.
+    expect(PersonalMetaBox.keys, personal);
+    // Eski (1.6.x) veri yine "dolu" sayılır: sınıflandırma listesi korunur.
+    expect(
+      HiveBoxTransferValidator.appMetaUserKeys.containsAll(personal),
+      isTrue,
+    );
   });
 
   test('app_meta kutusuna yazan TEK çıkış HiveService\'tir (başka bir yoldan '
