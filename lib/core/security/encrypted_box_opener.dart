@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 import 'package:hive_ce/hive.dart';
 
@@ -131,12 +133,60 @@ class EncryptedBoxOpener {
   static const _promoting = 'promoting';
   static final _opening = <String, Future<dynamic>>{};
 
+  static final _locks = <String, Future<void>>{};
+  static const _heldKey = #lifeosEncryptedBoxLocksHeld;
+
+  /// LIFE-252: kutu adı başına tek uçuşlu kilit. Açılış/göç ile tam dışa
+  /// aktarımın düz okuması aynı kutuda iç içe geçemez. Aynı zincir (Zone)
+  /// içinde yeniden girilebilir; sıra FIFO'dur.
+  static Future<T> runExclusive<T>(
+    String name,
+    Future<T> Function() body,
+  ) async {
+    final key = name.toLowerCase();
+    final held = Zone.current[_heldKey] as Set<String>?;
+    if (held != null && held.contains(key)) return body();
+    final previous = _locks[key] ?? Future<void>.value();
+    final done = Completer<void>();
+    final tail = previous.then((_) => done.future);
+    _locks[key] = tail;
+    await previous;
+    try {
+      return await runZoned(
+        body,
+        zoneValues: {
+          _heldKey: <String>{...?held, key},
+        },
+      );
+    } finally {
+      done.complete();
+      if (identical(_locks[key], tail)) _locks.remove(key);
+    }
+  }
+
+  static bool _holdsLock(String key) =>
+      (Zone.current[_heldKey] as Set<String>?)?.contains(key) ?? false;
+
+  /// Tam dışa aktarımın düz (kayıtsız) açıp açık bıraktığı kutular. Açıcı bu
+  /// örneği düz oturum olarak geri vermez: kapatıp göçe sokar.
+  static final _exportPlain = <String, Box<dynamic>>{};
+
+  /// Dışa aktarımın düz açıp açık bıraktığı kutu mu?
+  static bool isExportPlain(String name) =>
+      _exportPlain.containsKey(name.toLowerCase());
+
+  /// Yalnız dışa aktarım çağırır ([runExclusive] içinde).
+  static void markExportPlain(String name, Box<dynamic> box) =>
+      _exportPlain[name.toLowerCase()] = box;
+
   static Future<Box<T>> open<T>(String name) {
     // Hive names are case-insensitive. One migration owns a physical box.
     final key = name.toLowerCase();
+    // Kilit zaten bu zincirde tutuluyorsa (dışa aktarım) kuyruğa girilmez.
+    if (_holdsLock(key)) return _open<T>(key);
     final pending = _opening[key];
     if (pending != null) return pending.then((box) => box as Box<T>);
-    final result = _open<T>(key).whenComplete(() {
+    final result = runExclusive(key, () => _open<T>(key)).whenComplete(() {
       _opening.remove(key);
     });
     _opening[key] = result;
@@ -144,7 +194,15 @@ class EncryptedBoxOpener {
   }
 
   static Future<Box<T>> _open<T>(String name) async {
-    if (Hive.isBoxOpen(name)) return Hive.box<T>(name);
+    if (Hive.isBoxOpen(name)) {
+      final leftover = _exportPlain.remove(name);
+      if (leftover == null) return Hive.box<T>(name);
+      // Dışa aktarımın açık bıraktığı düz örnek: düz oturum olmasın; kapat,
+      // aşağıda göç/şifreli açılış normal yoldan sürsün.
+      if (leftover.isOpen) await leftover.close();
+    } else {
+      _exportPlain.remove(name);
+    }
     final reg = await _registry();
     final state = reg.get(name);
     final registered = state == true;
