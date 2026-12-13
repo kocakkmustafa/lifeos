@@ -147,6 +147,62 @@ void main() {
     expect(data.data, isEmpty);
   });
 
+  test(
+    'geçici anahtar hatası satırı failed yapmaz; sonra yeniden denenir',
+    () async {
+      await WriteGate.commit(planOf(makeReq(key: 'a')), exec());
+      await WriteGate.commit(
+        planOf(makeReq(key: 'b', recordId: kRecId2)),
+        exec(),
+      );
+      for (final j in await store.journalByStatus(JournalStatus.applied)) {
+        await store.putJournal(j.copyWith(status: JournalStatus.intent));
+      }
+      var up = false;
+      final flaky = AesGcmInverseCipher(() async {
+        if (!up) throw StateError('anahtarlık kilitli');
+        return _k(1);
+      });
+      final n = await Recovery.run(exec(flaky), (id) async => null);
+      expect(n, 2);
+      expect(await store.journalByStatus(JournalStatus.failed), isEmpty);
+      expect(
+        (await store.journalByStatus(JournalStatus.compensating)).length,
+        2,
+      );
+      up = true;
+      await Recovery.run(exec(flaky), (id) async => null);
+      expect((await store.journalByStatus(JournalStatus.rolledBack)).length, 2);
+    },
+  );
+
+  test('boş inverseEnc ile geri alma açık hata verir, veri değişmez', () async {
+    await WriteGate.commit(planOf(makeReq(key: 'a')), exec());
+    await store.purgeInverseOlderThan(
+      const Duration(days: 30),
+      now: DateTime.fromMillisecondsSinceEpoch(
+        kNow + 31 * 24 * 3600 * 1000,
+        isUtc: true,
+      ),
+    );
+    final j = (await store.journalByStatus(JournalStatus.applied)).single;
+    expect(j.inverseEnc, isEmpty);
+    final before = jsonEncode(data.data);
+    await expectLater(rollbackFromInverse(exec(), j), throwsFormatException);
+    expect(jsonEncode(data.data), before);
+  });
+
+  test('şifre yalnız testte kapatılabilir: genel kurucu şifre taşır', () {
+    expect(exec().inverseCipher, isNotNull);
+    expect(
+      DriftJournalExecutor.unsealedForTest(
+        journal: store,
+        data: data,
+      ).inverseCipher,
+      isNull,
+    );
+  });
+
   group('saklama', () {
     const day = 24 * 3600 * 1000;
     final now = DateTime.fromMillisecondsSinceEpoch(kNow, isUtc: true);

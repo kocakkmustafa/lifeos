@@ -50,7 +50,11 @@ List<Map<String, Object?>> decodeInverse(Uint8List bytes) {
 Future<void> rollbackFromInverse(StoreExecutor ex, JournalEntry j) async {
   var bytes = j.inverseEnc;
   final cipher = inverseCipherOf(ex);
-  // Boş bayt = saklama süresi dolmuş/silinmiş: geri alınacak bilgi yok.
+  // Boş bayt + adımlı plan = saklama süresi dolmuş/silinmiş: sessizce geri
+  // alınmış sayılmaz (intent satırında ters bilgi hep dolu; Recovery etkilenmez).
+  if (bytes.isEmpty && j.stepCount > 0) {
+    throw const FormatException('geri alınamaz: ters bilgi yok');
+  }
   if (cipher != null && bytes.isNotEmpty) {
     bytes = await cipher.open(
       bytes,
@@ -100,6 +104,13 @@ Future<WriteResult> _rollback(
       status: WriteStatus.rolledBack,
       journalId: intent.journalId,
       error: 'adım hatası',
+    );
+  } on InverseKeyUnavailableException {
+    // Geçici anahtar hatası: satır compensating kalır, sonra yeniden denenir.
+    return WriteResult(
+      status: WriteStatus.failed,
+      journalId: intent.journalId,
+      error: 'anahtar yok',
     );
   } on Exception {
     await ex.putJournal(intent.copyWith(status: JournalStatus.failed));
@@ -216,7 +227,7 @@ Future<WriteResult> _commitLocked(WritePlan plan, StoreExecutor ex) async {
         journalId: id,
         schemaVersion: plan.journal.schemaVersion,
       );
-    } on Exception {
+    } on InverseKeyUnavailableException {
       // Anahtar yok: intent yazılmadan çıkılır, hiçbir şey yazılmaz.
       return WriteResult(
         status: WriteStatus.rejected,

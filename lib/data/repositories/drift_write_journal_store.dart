@@ -4,6 +4,7 @@
 library;
 
 import 'package:drift/drift.dart';
+import 'package:flutter/foundation.dart' show visibleForTesting;
 
 import 'package:lifeos/data/database/app_database.dart';
 import 'package:lifeos/domain/write_gate/inverse_cipher.dart';
@@ -137,22 +138,21 @@ class DriftWriteJournalStore {
 /// Günlük yöntemleri [journal] deposuna, veri yöntemleri [data] yürütücüsüne
 /// giden bileşik yürütücü. Gerçek veri yürütücüleri sonraki dilimdedir.
 class DriftJournalExecutor implements StoreExecutor, InverseCipherHolder {
-  /// [inverseCipher] null = şifresiz eski yol, YALNIZ testte. Üretim
-  /// [DriftJournalExecutor.sealed] kullanır.
+  /// Üretim kurucusu: şifre ZORUNLU (null verilemez).
   DriftJournalExecutor({
     required this.journal,
     required this.data,
+    required InverseCipher this.inverseCipher,
     this.onJournalMutation,
-    this.inverseCipher,
   });
 
-  /// Üretim kurucusu: şifre ZORUNLU.
-  DriftJournalExecutor.sealed({
+  /// Şifresiz eski yol: YALNIZ testte.
+  @visibleForTesting
+  DriftJournalExecutor.unsealedForTest({
     required this.journal,
     required this.data,
-    required InverseCipher cipher,
     this.onJournalMutation,
-  }) : inverseCipher = cipher;
+  }) : inverseCipher = null;
 
   @override
   final InverseCipher? inverseCipher;
