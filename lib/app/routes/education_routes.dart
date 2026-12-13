@@ -1,11 +1,9 @@
-import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/core/services/premium_service.dart';
 import 'package:lifeos/features/paywall/premium_feature_gate.dart';
 import 'package:lifeos/features/education/education_screen.dart';
 import 'package:lifeos/features/education/screens/courses_screen.dart';
-import 'package:lifeos/features/education/presentation/screens/task_detail_screen.dart';
 import 'package:lifeos/features/education/presentation/screens/pomodoro_screen.dart';
 import 'package:lifeos/features/education/screens/education_analytics_screen.dart';
 import 'package:lifeos/features/education/screens/weekly_planning_screen.dart';
@@ -88,21 +86,5 @@ final List<RouteBase> educationRoutes = [
   GoRoute(
     path: '/education/quarterly-plan',
     redirect: (_, _) => '/life/quarterly-plan',
-  ),
-
-  // ── Today > Education front screens ────────────────────
-  GoRoute(
-    path: '/today/education/task/:id',
-    builder: (context, state) {
-      final id = state.pathParameters['id'];
-      if (id == null || id.isEmpty) {
-        return Scaffold(
-          body: Center(
-            child: Text(AppLocalizations.of(context)!.routerMissingTaskId),
-          ),
-        );
-      }
-      return TaskDetailScreen(taskId: id);
-    },
   ),
 ];

@@ -1,5 +1,5 @@
-// LIFE-UI-04: Bugün > Sağlık ön ekranları (Stres, İlaç, Beslenme, Su,
-// Antrenman, Kardiyo, Esneme) — yalnız gösterir, "Sohbette ekle" satırı var,
+// LIFE-UI-04: Bugün > Sağlık ön ekranları (Beslenme, Su, Antrenman,
+// Kardiyo; Stres/İlaç/Esneme ekranları LIFE-212 ile kaldırıldı) — yalnız gösterir, "Sohbette ekle" satırı var,
 // metin girişi ve kayıt düğmesi yok, yazı >= 12, 320 px / 2x ölçek taşmaz.
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -7,21 +7,15 @@ import 'package:lifeos/features/today/data/models/daily_entry.dart';
 import 'package:lifeos/features/today/presentation/screens/cardio_program_screen.dart';
 import 'package:lifeos/features/today/presentation/screens/diet_front_screen.dart';
 import 'package:lifeos/features/today/presentation/screens/hydration_front_screen.dart';
-import 'package:lifeos/features/today/presentation/screens/meds_front_screen.dart';
-import 'package:lifeos/features/today/presentation/screens/stress_front_screen.dart';
-import 'package:lifeos/features/today/presentation/screens/stretch_program_screen.dart';
 import 'package:lifeos/features/today/presentation/screens/workout_program_screen.dart';
 
 import 'ui04_harness.dart';
 
 final _screens = <String, Widget>{
-  'stres': const StressFrontScreen(),
-  'ilaç': const MedsFrontScreen(),
   'beslenme': const DietFrontScreen(),
   'su': const HydrationFrontScreen(),
   'antrenman': const WorkoutProgramScreen(),
   'kardiyo': const CardioProgramScreen(),
-  'esneme': const StretchProgramScreen(),
 };
 
 void main() {

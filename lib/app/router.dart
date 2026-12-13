@@ -38,7 +38,6 @@ import 'package:lifeos/features/templates/screens/template_preview_screen.dart';
 import 'package:lifeos/features/templates/models/preset_template.dart';
 import 'package:lifeos/features/legal/legal_screen.dart';
 // Legacy analytics_screen.dart removed; /analytics now redirects to /weekly.
-import 'package:lifeos/features/onboarding/screens/persona_selection_screen.dart';
 
 // Import route groups
 import 'package:lifeos/app/routes/health_routes.dart';
@@ -388,12 +387,6 @@ GoRouter buildAppRouter({
 
         // ── Analytics (legacy) → redirects to Weekly Summary
         GoRoute(path: '/analytics', redirect: (_, _) => '/weekly'),
-
-        // ── Persona Selection (7-archetype onboarding extension) ──
-        GoRoute(
-          path: '/persona',
-          builder: (_, _) => const PersonaSelectionScreen(),
-        ),
       ],
     ),
   ],
