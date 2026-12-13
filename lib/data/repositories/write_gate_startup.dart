@@ -15,6 +15,8 @@ class WriteGateStartupResult {
   const WriteGateStartupResult({
     required this.purgedRows,
     required this.processedRows,
+    this.skippedRows = 0,
+    this.skipTypes = const [],
     this.purgeFailed = false,
   });
 
@@ -28,6 +30,12 @@ class WriteGateStartupResult {
   /// Recovery'nin işlediği (denediği) satır sayısı; tamamlanan/geri alınan
   /// sayısı DEĞİL (bir satır failed ya da geçici hatayla intent kalabilir).
   final int processedRows;
+
+  /// Beklenmeyen Error ile atlanan satırlar (işlenmiş SAYILMAZ; dokunulmadı).
+  final int skippedRows;
+
+  /// Atlama nedenlerinin yalnız tür adları (değer/kimlik yok).
+  final List<String> skipTypes;
 }
 
 /// `purgeInverseOlderThan(30 gün)` sonra `Recovery.run`. Purge hatası
@@ -48,10 +56,13 @@ Future<WriteGateStartupResult> runWriteGateStartup({
     // hata bayrakla bildirilir.
     purgeFailed = true;
   }
-  final processed = await Recovery.run(executor, planFor);
+  final report = await Recovery.runDetailed(executor, planFor);
+  final processed = report.processed;
   return WriteGateStartupResult(
     purgedRows: purged,
     processedRows: processed,
+    skippedRows: report.skipped,
+    skipTypes: report.skipTypes,
     purgeFailed: purgeFailed,
   );
 }

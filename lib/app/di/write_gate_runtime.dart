@@ -77,6 +77,11 @@ Future<WriteGateStartupResult?> startWriteGateRuntime(
     return null;
   }
   final log = diag ?? (String l) => debugPrint(l);
+  // Yeni örnek: eski (kapanmış olabilecek) DB'ye bağlı tutucu ve kanca düşer;
+  // kurulum fırlatırsa kanca kapalı DB'ye gitmez.
+  WriteGateRuntime.current = null;
+  WriteGateRuntime._db = null;
+  RecordErasureHook.handler = null;
   try {
     // Bağlama başarıdan ÖNCE kalıcı olmaz: forDatabase fırlatırsa sonraki
     // çağrı yeniden dener.
@@ -94,7 +99,9 @@ Future<WriteGateStartupResult?> startWriteGateRuntime(
     );
     log(
       'write_gate_startup: ok purged=${r.purgedRows} '
-      'processed=${r.processedRows} purgeFailed=${r.purgeFailed}',
+      'processed=${r.processedRows} skipped=${r.skippedRows}'
+      '${r.skipTypes.isEmpty ? '' : ' (${r.skipTypes.join(',')})'} '
+      'purgeFailed=${r.purgeFailed}',
     );
     return r;
   } catch (e) {

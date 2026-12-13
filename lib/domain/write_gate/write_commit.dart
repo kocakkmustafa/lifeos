@@ -214,7 +214,16 @@ Future<void> _applyStep(StoreExecutor ex, WritePlan plan, WriteStep s) async {
 
 /// Telafi: önce `compensating` yazılır (Recovery bu durumdaki satırı HER
 /// ZAMAN geri alır, ileri tamamlamaz), sonra geri alınır, sonra `rolledBack`.
-Future<void> compensate(StoreExecutor ex, JournalEntry j) async {
+Future<void> compensate(StoreExecutor ex, JournalEntry stale) async {
+  // Recovery satırı listelemeyle başta okur; araya kalıcı silme girmiş olabilir.
+  // Geri almadan önce satır yeniden okunur: ters bilgi silinmişse (boş +
+  // adımlı) depoya HİÇBİR ŞEY yazılmaz, satır kalıcı failed olur (silinmiş
+  // veri `prior` ile dirilmez).
+  final j = await ex.getJournal(stale.journalId) ?? stale;
+  if (j.inverseEnc.isEmpty && j.stepCount > 0) {
+    await ex.putJournal(j.copyWith(status: JournalStatus.failed));
+    throw const FormatException('geri alınamaz: ters bilgi silinmiş');
+  }
   await ex.putJournal(j.copyWith(status: JournalStatus.compensating));
   await rollbackFromInverse(ex, j);
   await ex.putJournal(j.copyWith(status: JournalStatus.rolledBack));

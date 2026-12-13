@@ -11,6 +11,7 @@ import 'package:lifeos/data/repositories/write_gate_startup.dart';
 import 'package:lifeos/domain/write_gate/journal_entry.dart';
 import 'package:lifeos/domain/write_gate/recovery.dart';
 import 'package:lifeos/domain/write_gate/write_gate.dart';
+import 'package:lifeos/domain/write_gate/write_types.dart';
 
 import '../../domain/write_gate/write_gate_test_support.dart';
 
@@ -245,7 +246,7 @@ void main() {
         if (id == a.journal.journalId) throw UnsupportedError('yürütücü yok');
         return null;
       });
-      expect(n, 2);
+      expect(n, 1, reason: 'atlanan satır işlenmiş sayılmaz');
       expect(
         (await store.getJournal(a.journal.journalId))!.status,
         JournalStatus.intent,
@@ -254,6 +255,52 @@ void main() {
         (await store.getJournal(b.journal.journalId))!.status,
         JournalStatus.rolledBack,
       );
+    },
+  );
+
+  test('listelemeden SONRA erase, silme satırı: geri alma silinmiş veriyi '
+      'diriltmez, satır failed', () async {
+    await WriteGate.commit(planOf(makeReq(key: 'seed', amount: 100)), exec());
+    final del = planOf(makeReq(op: WriteOp.delete, key: 'd'));
+    await WriteGate.commit(del, exec());
+    expect(data.data, isEmpty);
+    await toIntent(store, del);
+    final inner = exec();
+    final racing = _ListRaceExec(inner, () async {
+      await store.eraseInverseForRecord(del.journal.recordId);
+    });
+    final rep = await Recovery.runDetailed(racing, (_) async => null);
+    expect(rep.processed, 1);
+    expect(
+      (await store.getJournal(del.journal.journalId))!.status,
+      JournalStatus.failed,
+    );
+    expect(data.data, isEmpty, reason: 'silinmiş kayıt geri yazılmamalı');
+  });
+
+  test(
+    'yeni DB için kurulum hatası: eski DB\'ye bağlı kanca/tutucu düşer',
+    () async {
+      await startWriteGateRuntime(
+        db,
+        runtimeOverride: WriteGateRuntime(
+          journal: store,
+          executor: exec(),
+          planFor: (_) async => null,
+        ),
+        clock: () => now,
+        diag: (_) {},
+      );
+      expect(RecordErasureHook.handler, isNotNull);
+      final db2 = AppDatabase.forTesting(NativeDatabase.memory());
+      addTearDown(db2.close);
+      await startWriteGateRuntime(
+        db2,
+        build: (_) => throw StateError('x'),
+        diag: (_) {},
+      );
+      expect(WriteGateRuntime.current, isNull);
+      expect(RecordErasureHook.handler, isNull);
     },
   );
 
@@ -279,6 +326,23 @@ void main() {
     expect(after.status, JournalStatus.compensating);
     expect(after.inverseEnc, before.inverseEnc);
   });
+}
+
+/// `journalByStatus` listeledikten SONRA [afterList] çalışır (araya erase).
+class _ListRaceExec extends DriftJournalExecutor {
+  _ListRaceExec(DriftJournalExecutor inner, this.afterList)
+    : super.unsealedForTest(journal: inner.journal, data: inner.data);
+  final Future<void> Function() afterList;
+  bool _done = false;
+  @override
+  Future<List<JournalEntry>> journalByStatus(JournalStatus status) async {
+    final r = await super.journalByStatus(status);
+    if (status == JournalStatus.compensating && !_done) {
+      _done = true;
+      await afterList();
+    }
+    return r;
+  }
 }
 
 /// İlk günlük yazımından ÖNCE [onFirstPut] çalıştırır (araya giren erase).
