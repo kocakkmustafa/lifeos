@@ -2,7 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:in_app_review/in_app_review.dart';
 import 'package:logging/logging.dart';
 
-import 'package:lifeos/core/storage/hive_service.dart';
+import 'package:lifeos/core/storage/personal_meta_box.dart';
 
 /// Pozitif-an store review istemi (Faz 1.7).
 ///
@@ -20,7 +20,7 @@ import 'package:lifeos/core/storage/hive_service.dart';
 /// beklemez — guard'lar yine geçerli).
 class ReviewPromptService {
   ReviewPromptService({InAppReview? review})
-      : _review = review ?? InAppReview.instance;
+    : _review = review ?? InAppReview.instance;
 
   final InAppReview _review;
   final _log = Logger('ReviewPromptService');
@@ -38,13 +38,13 @@ class ReviewPromptService {
   /// akışını bloklamak bu özelliğin amacını bozar.
   Future<void> recordPositiveMoment({bool milestone = false}) async {
     try {
-      final meta = HiveService.readAppMeta() ?? {};
+      final meta = PersonalMetaBox.read();
       final days =
           ((meta[_kDaysKey] as List?)?.cast<String>() ?? const <String>[])
               .toSet();
       days.add(DateTime.now().toIso8601String().substring(0, 10));
       final updated = {...meta, _kDaysKey: (days.toList()..sort())};
-      await HiveService.writeAppMeta(updated);
+      await PersonalMetaBox.write(updated);
 
       if (milestone || days.length >= _minActiveDays) {
         await _maybeRequest(updated);
@@ -69,7 +69,7 @@ class ReviewPromptService {
 
     if (!await _review.isAvailable()) return;
     await _review.requestReview();
-    await HiveService.writeAppMeta({
+    await PersonalMetaBox.write({
       ...meta,
       _kLastAtKey: DateTime.now().toIso8601String(),
       _kCountKey: count + 1,

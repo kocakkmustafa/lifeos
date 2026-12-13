@@ -86,8 +86,11 @@ const Map<String, String> _plainExceptions = {
       'eşitleme yedeği dilim 4\'te, `todayFocusAreas` dilim 5\'te şifreli '
       'kutulara, hatırlatıcı/PERMA/SWLS/OKR/alışkanlık anahtarları dilim '
       '6\'da, sağlayıcı kimlik bilgisi defteri (`providerCredentialDenied`, '
-      '`providerCredentialAccountBinding`) dilim 7a\'da `app_meta_personal` '
-      'kutusuna taşındı (test 3a). `e2eAuthUser` yalnız `kE2E` derlemesinde '
+      '`providerCredentialAccountBinding`) dilim 7a\'da, su hedefi/hatırlatma, '
+      'sağlık eşitleme zamanı, inceleme istemi sayaçları, yerel yapay zekâ '
+      'rızası ve geliştirici kancası (`debugPremiumOverride`) dilim 7b\'de '
+      '`app_meta_personal` kutusuna taşındı (test 3a; yazıcıların hepsi '
+      '`PersonalMetaBox`). `e2eAuthUser` yalnız `kE2E` derlemesinde '
       'çalışan sahte oturum kancasıdır (üretimde yazılamaz; '
       'auth_e2e_user_exception_test.dart sabitler) ve gerçek kimlik '
       'taşımaz: gerekçeli sistem istisnası. Kalanlar tercih '
@@ -353,7 +356,7 @@ void main() {
         });
         await HiveService.writeAppMeta({
           ...?HiveService.readAppMeta(),
-          'hydrationGoalMl': 2500,
+          'reduceMotion': true,
         });
         // Dilim 5: hata iletisine işaret konur; yalnız kod yazılır. Odak
         // alanı değeri şifreli kutuya gider.

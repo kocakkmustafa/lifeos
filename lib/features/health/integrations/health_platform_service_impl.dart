@@ -1,10 +1,12 @@
 import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 import 'package:health/health.dart' as health_pkg;
 import 'package:lifeos/features/health/integrations/health_platform_service.dart';
 import 'package:lifeos/features/health/data/models/health_timeseries_models.dart';
 import 'package:lifeos/core/services/scope_service.dart';
 import 'package:lifeos/core/storage/hive_service.dart';
+import 'package:lifeos/core/storage/personal_meta_box.dart';
 
 // ─── Reading Models ──────────────────────────────────────────────────────────
 
@@ -15,9 +17,9 @@ class HeartRateReading {
   HeartRateReading({required this.timestamp, required this.bpm});
 
   Map<String, dynamic> toJson() => {
-        'timestamp': timestamp.toIso8601String(),
-        'bpm': bpm,
-      };
+    'timestamp': timestamp.toIso8601String(),
+    'bpm': bpm,
+  };
 
   factory HeartRateReading.fromJson(Map<String, dynamic> json) =>
       HeartRateReading(
@@ -33,14 +35,14 @@ class HRVReading {
   HRVReading({required this.timestamp, required this.sdnn});
 
   Map<String, dynamic> toJson() => {
-        'timestamp': timestamp.toIso8601String(),
-        'sdnn': sdnn,
-      };
+    'timestamp': timestamp.toIso8601String(),
+    'sdnn': sdnn,
+  };
 
   factory HRVReading.fromJson(Map<String, dynamic> json) => HRVReading(
-        timestamp: DateTime.parse(json['timestamp'] as String),
-        sdnn: (json['sdnn'] as num).toDouble(),
-      );
+    timestamp: DateTime.parse(json['timestamp'] as String),
+    sdnn: (json['sdnn'] as num).toDouble(),
+  );
 }
 
 class SleepSummary {
@@ -61,22 +63,22 @@ class SleepSummary {
   });
 
   Map<String, dynamic> toJson() => {
-        'totalHours': totalHours,
-        'deepSleepHours': deepSleepHours,
-        'remSleepHours': remSleepHours,
-        'lightSleepHours': lightSleepHours,
-        'awakeMinutes': awakeMinutes,
-        'efficiency': efficiency,
-      };
+    'totalHours': totalHours,
+    'deepSleepHours': deepSleepHours,
+    'remSleepHours': remSleepHours,
+    'lightSleepHours': lightSleepHours,
+    'awakeMinutes': awakeMinutes,
+    'efficiency': efficiency,
+  };
 
   factory SleepSummary.fromJson(Map<String, dynamic> json) => SleepSummary(
-        totalHours: (json['totalHours'] as num).toDouble(),
-        deepSleepHours: (json['deepSleepHours'] as num).toDouble(),
-        remSleepHours: (json['remSleepHours'] as num).toDouble(),
-        lightSleepHours: (json['lightSleepHours'] as num).toDouble(),
-        awakeMinutes: (json['awakeMinutes'] as num).toDouble(),
-        efficiency: (json['efficiency'] as num).toDouble(),
-      );
+    totalHours: (json['totalHours'] as num).toDouble(),
+    deepSleepHours: (json['deepSleepHours'] as num).toDouble(),
+    remSleepHours: (json['remSleepHours'] as num).toDouble(),
+    lightSleepHours: (json['lightSleepHours'] as num).toDouble(),
+    awakeMinutes: (json['awakeMinutes'] as num).toDouble(),
+    efficiency: (json['efficiency'] as num).toDouble(),
+  );
 }
 
 class WorkoutReading {
@@ -97,22 +99,22 @@ class WorkoutReading {
   });
 
   Map<String, dynamic> toJson() => {
-        'start': start.toIso8601String(),
-        'end': end.toIso8601String(),
-        'type': type,
-        'calories': calories,
-        'distance': distance,
-        'avgHeartRate': avgHeartRate,
-      };
+    'start': start.toIso8601String(),
+    'end': end.toIso8601String(),
+    'type': type,
+    'calories': calories,
+    'distance': distance,
+    'avgHeartRate': avgHeartRate,
+  };
 
   factory WorkoutReading.fromJson(Map<String, dynamic> json) => WorkoutReading(
-        start: DateTime.parse(json['start'] as String),
-        end: DateTime.parse(json['end'] as String),
-        type: json['type'] as String,
-        calories: (json['calories'] as num).toDouble(),
-        distance: (json['distance'] as num?)?.toDouble(),
-        avgHeartRate: (json['avgHeartRate'] as num?)?.toDouble(),
-      );
+    start: DateTime.parse(json['start'] as String),
+    end: DateTime.parse(json['end'] as String),
+    type: json['type'] as String,
+    calories: (json['calories'] as num).toDouble(),
+    distance: (json['distance'] as num?)?.toDouble(),
+    avgHeartRate: (json['avgHeartRate'] as num?)?.toDouble(),
+  );
 }
 
 class WeightReading {
@@ -122,14 +124,14 @@ class WeightReading {
   WeightReading({required this.timestamp, required this.kg});
 
   Map<String, dynamic> toJson() => {
-        'timestamp': timestamp.toIso8601String(),
-        'kg': kg,
-      };
+    'timestamp': timestamp.toIso8601String(),
+    'kg': kg,
+  };
 
   factory WeightReading.fromJson(Map<String, dynamic> json) => WeightReading(
-        timestamp: DateTime.parse(json['timestamp'] as String),
-        kg: (json['kg'] as num).toDouble(),
-      );
+    timestamp: DateTime.parse(json['timestamp'] as String),
+    kg: (json['kg'] as num).toDouble(),
+  );
 }
 
 class DailyHealthSync {
@@ -164,48 +166,57 @@ class DailyHealthSync {
   });
 
   Map<String, dynamic> toJson() => {
-        'date': date.toIso8601String(),
-        'steps': steps,
-        'heartRates': heartRates.map((h) => h.toJson()).toList(),
-        'hrvReadings': hrvReadings.map((h) => h.toJson()).toList(),
-        'sleep': sleep?.toJson(),
-        'workouts': workouts.map((w) => w.toJson()).toList(),
-        'weight': weight,
-        'bodyFat': bodyFat,
-        'bloodOxygen': bloodOxygen,
-        'activeCalories': activeCalories,
-        'basalCalories': basalCalories,
-      };
+    'date': date.toIso8601String(),
+    'steps': steps,
+    'heartRates': heartRates.map((h) => h.toJson()).toList(),
+    'hrvReadings': hrvReadings.map((h) => h.toJson()).toList(),
+    'sleep': sleep?.toJson(),
+    'workouts': workouts.map((w) => w.toJson()).toList(),
+    'weight': weight,
+    'bodyFat': bodyFat,
+    'bloodOxygen': bloodOxygen,
+    'activeCalories': activeCalories,
+    'basalCalories': basalCalories,
+  };
 
-  factory DailyHealthSync.fromJson(Map<String, dynamic> json) =>
-      DailyHealthSync(
-        date: DateTime.parse(json['date'] as String),
-        steps: (json['steps'] as num).toInt(),
-        heartRates: (json['heartRates'] as List?)
-                ?.map((h) => HeartRateReading.fromJson(
-                    Map<String, dynamic>.from(h as Map)))
-                .toList() ??
-            [],
-        hrvReadings: (json['hrvReadings'] as List?)
-                ?.map((h) =>
-                    HRVReading.fromJson(Map<String, dynamic>.from(h as Map)))
-                .toList() ??
-            [],
-        sleep: json['sleep'] != null
-            ? SleepSummary.fromJson(
-                Map<String, dynamic>.from(json['sleep'] as Map))
-            : null,
-        workouts: (json['workouts'] as List?)
-                ?.map((w) =>
-                    WorkoutReading.fromJson(Map<String, dynamic>.from(w as Map)))
-                .toList() ??
-            [],
-        weight: (json['weight'] as num?)?.toDouble(),
-        bodyFat: (json['bodyFat'] as num?)?.toDouble(),
-        bloodOxygen: (json['bloodOxygen'] as num?)?.toDouble(),
-        activeCalories: (json['activeCalories'] as num).toDouble(),
-        basalCalories: (json['basalCalories'] as num).toDouble(),
-      );
+  factory DailyHealthSync.fromJson(
+    Map<String, dynamic> json,
+  ) => DailyHealthSync(
+    date: DateTime.parse(json['date'] as String),
+    steps: (json['steps'] as num).toInt(),
+    heartRates:
+        (json['heartRates'] as List?)
+            ?.map(
+              (h) => HeartRateReading.fromJson(
+                Map<String, dynamic>.from(h as Map),
+              ),
+            )
+            .toList() ??
+        [],
+    hrvReadings:
+        (json['hrvReadings'] as List?)
+            ?.map(
+              (h) => HRVReading.fromJson(Map<String, dynamic>.from(h as Map)),
+            )
+            .toList() ??
+        [],
+    sleep: json['sleep'] != null
+        ? SleepSummary.fromJson(Map<String, dynamic>.from(json['sleep'] as Map))
+        : null,
+    workouts:
+        (json['workouts'] as List?)
+            ?.map(
+              (w) =>
+                  WorkoutReading.fromJson(Map<String, dynamic>.from(w as Map)),
+            )
+            .toList() ??
+        [],
+    weight: (json['weight'] as num?)?.toDouble(),
+    bodyFat: (json['bodyFat'] as num?)?.toDouble(),
+    bloodOxygen: (json['bloodOxygen'] as num?)?.toDouble(),
+    activeCalories: (json['activeCalories'] as num).toDouble(),
+    basalCalories: (json['basalCalories'] as num).toDouble(),
+  );
 }
 
 // ─── Helper: Safe HealthDataType Lookup ──────────────────────────────────────
@@ -214,11 +225,11 @@ class DailyHealthSync {
 /// Returns null if the constant doesn't exist in the current health package version.
 health_pkg.HealthDataType? _safeHealthType(String name) {
   try {
-    return health_pkg.HealthDataType.values.firstWhere(
-      (v) => v.name == name,
-    );
+    return health_pkg.HealthDataType.values.firstWhere((v) => v.name == name);
   } catch (_) {
-    debugPrint('[HealthPlatformService] HealthDataType.$name not available in this version');
+    debugPrint(
+      '[HealthPlatformService] HealthDataType.$name not available in this version',
+    );
     return null;
   }
 }
@@ -260,11 +271,13 @@ class HealthPlatformServiceImpl implements HealthPlatformService {
   @override
   Future<bool> isAvailable() async {
     try {
-      final available = await _health.getHealthDataFromTypes(
-        types: const [],
-        startTime: DateTime.now(),
-        endTime: DateTime.now(),
-      ).then((_) => true);
+      final available = await _health
+          .getHealthDataFromTypes(
+            types: const [],
+            startTime: DateTime.now(),
+            endTime: DateTime.now(),
+          )
+          .then((_) => true);
       debugPrint('[HealthPlatformService] Health data available: $available');
       return available;
     } catch (e) {
@@ -337,7 +350,8 @@ class HealthPlatformServiceImpl implements HealthPlatformService {
           if (hasPermission == true) {
             result[type] = HealthPermissionStatus.authorized;
           } else if (hasPermission == null &&
-              _health.platformType == health_pkg.HealthPlatformType.appleHealth) {
+              _health.platformType ==
+                  health_pkg.HealthPlatformType.appleHealth) {
             result[type] = HealthPermissionStatus.notDetermined;
           } else {
             result[type] = HealthPermissionStatus.denied;
@@ -371,12 +385,14 @@ class HealthPlatformServiceImpl implements HealthPlatformService {
       );
 
       return readings
-          .map((r) => BiometricReading(
-                timestamp: r.dateFrom,
-                metricKey: type.toString(),
-                value: _extractNumericValue(r),
-                unit: r.unit.toString(),
-              ))
+          .map(
+            (r) => BiometricReading(
+              timestamp: r.dateFrom,
+              metricKey: type.toString(),
+              value: _extractNumericValue(r),
+              unit: r.unit.toString(),
+            ),
+          )
           .toList();
     } catch (e) {
       debugPrint('[HealthPlatformService] fetchBiometrics error: $e');
@@ -417,8 +433,13 @@ class HealthPlatformServiceImpl implements HealthPlatformService {
 
       // Try multiple possible sleep type names across health package versions
       final sleepTypes = _resolveTypes([
-        'SLEEP_SESSION', 'SLEEP_ASLEEP', 'SLEEP_IN_BED',
-        'SLEEP_AWAKE', 'SLEEP_DEEP', 'SLEEP_LIGHT', 'SLEEP_REM',
+        'SLEEP_SESSION',
+        'SLEEP_ASLEEP',
+        'SLEEP_IN_BED',
+        'SLEEP_AWAKE',
+        'SLEEP_DEEP',
+        'SLEEP_LIGHT',
+        'SLEEP_REM',
         'SLEEP_AWAKE_IN_BED',
       ]);
 
@@ -436,13 +457,17 @@ class HealthPlatformServiceImpl implements HealthPlatformService {
 
           int totalMinutes = 0;
           for (final reading in readings) {
-            final duration = reading.dateTo.difference(reading.dateFrom).inMinutes;
+            final duration = reading.dateTo
+                .difference(reading.dateFrom)
+                .inMinutes;
             totalMinutes += duration;
           }
 
           result[type.name] = totalMinutes;
         } catch (e) {
-          debugPrint('[HealthPlatformService] Error fetching sleep type $type: $e');
+          debugPrint(
+            '[HealthPlatformService] Error fetching sleep type $type: $e',
+          );
         }
       }
 
@@ -466,12 +491,14 @@ class HealthPlatformServiceImpl implements HealthPlatformService {
       );
 
       return readings
-          .map((r) => WorkoutRecord(
-                date: r.dateFrom,
-                type: WorkoutType.other,
-                durationMinutes: r.dateTo.difference(r.dateFrom).inMinutes,
-                caloriesBurned: _extractNumericValue(r).toInt(),
-              ))
+          .map(
+            (r) => WorkoutRecord(
+              date: r.dateFrom,
+              type: WorkoutType.other,
+              durationMinutes: r.dateTo.difference(r.dateFrom).inMinutes,
+              caloriesBurned: _extractNumericValue(r).toInt(),
+            ),
+          )
           .toList();
     } catch (e) {
       debugPrint('[HealthPlatformService] fetchWorkouts error: $e');
@@ -495,10 +522,12 @@ class HealthPlatformServiceImpl implements HealthPlatformService {
       );
 
       return readings
-          .map((r) => HeartRateReading(
-                timestamp: r.dateFrom,
-                bpm: _extractNumericValue(r),
-              ))
+          .map(
+            (r) => HeartRateReading(
+              timestamp: r.dateFrom,
+              bpm: _extractNumericValue(r),
+            ),
+          )
           .toList();
     } catch (e) {
       debugPrint('[HealthPlatformService] fetchHeartRate error: $e');
@@ -510,9 +539,7 @@ class HealthPlatformServiceImpl implements HealthPlatformService {
   /// field: these are distinct measurements, even though both use milliseconds.
   Future<List<HRVReading>> fetchHRV(DateTime from, DateTime to) async {
     try {
-      final hrvType = _resolveFirst([
-        'HEART_RATE_VARIABILITY_SDNN',
-      ]);
+      final hrvType = _resolveFirst(['HEART_RATE_VARIABILITY_SDNN']);
       if (hrvType == null) return [];
 
       final readings = await _health.getHealthDataFromTypes(
@@ -522,10 +549,12 @@ class HealthPlatformServiceImpl implements HealthPlatformService {
       );
 
       return readings
-          .map((r) => HRVReading(
-                timestamp: r.dateFrom,
-                sdnn: _extractNumericValue(r),
-              ))
+          .map(
+            (r) => HRVReading(
+              timestamp: r.dateFrom,
+              sdnn: _extractNumericValue(r),
+            ),
+          )
           .toList();
     } catch (e) {
       debugPrint('[HealthPlatformService] fetchHRV error: $e');
@@ -537,8 +566,13 @@ class HealthPlatformServiceImpl implements HealthPlatformService {
   Future<SleepSummary?> fetchSleepData(DateTime from, DateTime to) async {
     try {
       final sleepTypes = _resolveTypes([
-        'SLEEP_SESSION', 'SLEEP_ASLEEP', 'SLEEP_IN_BED', 'SLEEP_AWAKE',
-        'SLEEP_DEEP', 'SLEEP_LIGHT', 'SLEEP_REM',
+        'SLEEP_SESSION',
+        'SLEEP_ASLEEP',
+        'SLEEP_IN_BED',
+        'SLEEP_AWAKE',
+        'SLEEP_DEEP',
+        'SLEEP_LIGHT',
+        'SLEEP_REM',
       ]);
 
       if (sleepTypes.isEmpty) return null;
@@ -555,7 +589,10 @@ class HealthPlatformServiceImpl implements HealthPlatformService {
       double awakeMinutes = 0;
 
       for (final reading in sleepReadings) {
-        final duration = reading.dateTo.difference(reading.dateFrom).inMinutes.toDouble();
+        final duration = reading.dateTo
+            .difference(reading.dateFrom)
+            .inMinutes
+            .toDouble();
         final typeName = reading.type.name.toUpperCase();
 
         if (typeName.contains('AWAKE')) {
@@ -602,12 +639,14 @@ class HealthPlatformServiceImpl implements HealthPlatformService {
       );
 
       return workoutReadings
-          .map((r) => WorkoutReading(
-                start: r.dateFrom,
-                end: r.dateTo,
-                type: r.type.name,
-                calories: _extractNumericValue(r),
-              ))
+          .map(
+            (r) => WorkoutReading(
+              start: r.dateFrom,
+              end: r.dateTo,
+              type: r.type.name,
+              calories: _extractNumericValue(r),
+            ),
+          )
           .toList();
     } catch (e) {
       debugPrint('[HealthPlatformService] fetchWorkoutsSessions error: $e');
@@ -637,8 +676,7 @@ class HealthPlatformServiceImpl implements HealthPlatformService {
       final days = <DateTime>{
         for (final r in readings)
           DateTime(r.dateFrom.year, r.dateFrom.month, r.dateFrom.day),
-      }.toList()
-        ..sort();
+      }.toList()..sort();
 
       return days;
     } catch (e) {
@@ -661,7 +699,8 @@ class HealthPlatformServiceImpl implements HealthPlatformService {
       );
     } catch (e) {
       debugPrint(
-          '[HealthPlatformService] requestMenstruationPermission error: $e');
+        '[HealthPlatformService] requestMenstruationPermission error: $e',
+      );
       return false;
     }
   }
@@ -679,10 +718,12 @@ class HealthPlatformServiceImpl implements HealthPlatformService {
       );
 
       return readings
-          .map((r) => WeightReading(
-                timestamp: r.dateFrom,
-                kg: _extractNumericValue(r),
-              ))
+          .map(
+            (r) => WeightReading(
+              timestamp: r.dateFrom,
+              kg: _extractNumericValue(r),
+            ),
+          )
           .toList();
     } catch (e) {
       debugPrint('[HealthPlatformService] fetchWeight error: $e');
@@ -760,9 +801,7 @@ class HealthPlatformServiceImpl implements HealthPlatformService {
         scope: accountScope,
       );
 
-      final meta = HiveService.readAppMeta() ?? {};
-      await HiveService.writeAppMeta({
-        ...meta,
+      await PersonalMetaBox.write({
         'lastHealthSyncTime': DateTime.now().toIso8601String(),
       });
 
@@ -806,7 +845,10 @@ class HealthPlatformServiceImpl implements HealthPlatformService {
       case HealthDataType.heartRate:
         return _resolveFirst(['HEART_RATE']);
       case HealthDataType.heartRateVariability:
-        return _resolveFirst(['HEART_RATE_VARIABILITY_SDNN', 'HEART_RATE_VARIABILITY_RMSSD']);
+        return _resolveFirst([
+          'HEART_RATE_VARIABILITY_SDNN',
+          'HEART_RATE_VARIABILITY_RMSSD',
+        ]);
       case HealthDataType.restingHeartRate:
         return _resolveFirst(['RESTING_HEART_RATE']);
       case HealthDataType.sleepAnalysis:
