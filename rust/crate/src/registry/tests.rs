@@ -244,6 +244,51 @@ fn schema_matches_kind_table() {
     }
 }
 
+/// LIFE-133a (D10): tür başına `user_visible` + `visible_group` Rust tablosu,
+/// ortak vektör (`kindUi`) ve şema (`x-userVisible`/`x-visibleGroup`) ile aynı.
+#[test]
+fn visible_group_matches_fixture_and_schema() {
+    let groups: Vec<&str> = list("visibleGroups")
+        .iter()
+        .map(|g| g.as_str().unwrap())
+        .collect();
+    assert_eq!(groups, VISIBLE_GROUPS);
+    let s = schema();
+    let schema_groups: Vec<&str> = s["x-visibleGroups"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|g| g.as_str().unwrap())
+        .collect();
+    assert_eq!(schema_groups, VISIBLE_GROUPS);
+
+    let ui = list("kindUi");
+    assert_eq!(ui.len(), KINDS.len());
+    for spec in KINDS {
+        let row = ui
+            .iter()
+            .find(|r| r["kind"] == spec.kind)
+            .unwrap_or_else(|| panic!("{} kindUi'de yok", spec.kind));
+        assert_eq!(row["userVisible"], spec.user_visible, "{}", spec.kind);
+        assert_eq!(row["visibleGroup"], spec.visible_group, "{}", spec.kind);
+        let def = &s["$defs"][format!("{}_v{}", spec.kind, spec.version)];
+        assert_eq!(def["x-userVisible"], spec.user_visible, "{}", spec.kind);
+        assert_eq!(def["x-visibleGroup"], spec.visible_group, "{}", spec.kind);
+        assert!(
+            VISIBLE_GROUPS.contains(&spec.visible_group),
+            "{}",
+            spec.kind
+        );
+        // `system` grubu yalnız görünmeyen türlerindir (ve tersi).
+        assert_eq!(
+            spec.visible_group == "system",
+            !spec.user_visible,
+            "{}",
+            spec.kind
+        );
+    }
+}
+
 #[test]
 fn schema_matches_envelope_and_sources() {
     let s = schema();
