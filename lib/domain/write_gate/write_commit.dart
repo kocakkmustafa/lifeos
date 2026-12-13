@@ -218,8 +218,15 @@ Future<void> compensate(StoreExecutor ex, JournalEntry stale) async {
   // Recovery satırı listelemeyle başta okur; araya kalıcı silme girmiş olabilir.
   // Geri almadan önce satır yeniden okunur: ters bilgi silinmişse (boş +
   // adımlı) depoya HİÇBİR ŞEY yazılmaz, satır kalıcı failed olur (silinmiş
-  // veri `prior` ile dirilmez).
-  final j = await ex.getJournal(stale.journalId) ?? stale;
+  // veri `prior` ile dirilmez). Satır yoksa (günlük satırı silinmez; yalnız
+  // bayt boşaltılır) dokunulmaz: bayat satırla yeniden oluşturup geri almayız.
+  // BİLİNEN SINIR (DÜŞÜK): yeniden okuma ile `rollbackFromInverse` arasına
+  // giren kalıcı silmeyi bu denetim yakalamaz (Recovery kilitsiz); kapatılması
+  // erase ile Recovery'nin ortak kilidi ister (LIFE-099c2b2 kararı).
+  final j = await ex.getJournal(stale.journalId);
+  if (j == null) {
+    throw const FormatException('geri alınamaz: günlük satırı yok');
+  }
   if (j.inverseEnc.isEmpty && j.stepCount > 0) {
     await ex.putJournal(j.copyWith(status: JournalStatus.failed));
     throw const FormatException('geri alınamaz: ters bilgi silinmiş');

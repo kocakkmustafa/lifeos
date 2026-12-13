@@ -258,6 +258,28 @@ void main() {
     },
   );
 
+  test('açılış sonucu: Error ile atlanan satır skippedRows/skipTypes ile '
+      'görünür, işlenmiş sayılmaz', () async {
+    final a = await committedPlan('a');
+    final b = planOf(makeReq(key: 'b', recordId: kRecId2));
+    await WriteGate.commit(b, exec());
+    await toIntent(store, a);
+    await toIntent(store, b);
+    final r = await runWriteGateStartup(
+      journal: store,
+      executor: exec(),
+      planFor: (id) async {
+        if (id == a.journal.journalId) throw UnsupportedError('yok');
+        return null;
+      },
+      now: DateTime.now(),
+    );
+    expect(r.processedRows, 1);
+    expect(r.skippedRows, 1);
+    expect(r.skipTypes, ['UnsupportedError']);
+    expect(r.purgeFailed, isFalse);
+  });
+
   test('listelemeden SONRA erase, silme satırı: geri alma silinmiş veriyi '
       'diriltmez, satır failed', () async {
     await WriteGate.commit(planOf(makeReq(key: 'seed', amount: 100)), exec());
