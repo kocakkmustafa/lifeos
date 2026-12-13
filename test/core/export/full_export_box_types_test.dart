@@ -21,7 +21,6 @@ void main() {
   setUpAll(() async {
     tmp = await Directory.systemTemp.createTemp('full_export_box_types');
     Hive.init(tmp.path);
-    EncryptedBoxOpener.debugCipherProvider = () async => null;
     final habits = await Hive.openBox<Map>('life_habits');
     await habits.put('h1', {'name': 'su-ic'});
     await habits.close();
@@ -33,6 +32,15 @@ void main() {
     final events = await Hive.openBox<String>('lifeos_events');
     await events.put('e1', 'olay-metni');
     await events.close();
+    final plans = await Hive.openBox<Map>('education_plans');
+    await plans.put('p1', {'ders': 'mat'});
+    await plans.close();
+  });
+
+  // Anahtar VAR: dışa aktarım düz okur; açıcı sonradan kutuyu şifreliye göçürür.
+  final testKey = List<int>.generate(32, (i) => i + 11);
+  setUp(() {
+    EncryptedBoxOpener.debugCipherProvider = () async => HiveAesCipher(testKey);
   });
 
   tearDownAll(() async {
@@ -73,6 +81,27 @@ void main() {
       isTrue,
     );
   });
+
+  test(
+    '(d) anahtar YOK: dışa aktarım yine düz okur (errors boş); açıcı düz '
+    'metne düşmez, EncryptedBoxKeyUnavailableException atar, veri korunur',
+    () async {
+      EncryptedBoxOpener.debugCipherProvider = () async => null;
+      final zip = _unzip(await service().buildZip());
+      expect(zip['boxes/education_plans.json'], contains('mat'));
+      final manifest = jsonDecode(zip['manifest.json']!) as Map;
+      expect(manifest['errors'], isEmpty);
+      await expectLater(
+        EncryptedBoxOpener.open<Map>('education_plans'),
+        throwsA(isA<EncryptedBoxKeyUnavailableException>()),
+      );
+      // Anahtar dönünce kutu göçer ve veri korunur.
+      EncryptedBoxOpener.debugCipherProvider = () async =>
+          HiveAesCipher(testKey);
+      final back = await EncryptedBoxOpener.open<Map>('education_plans');
+      expect(back.get('p1'), {'ders': 'mat'});
+    },
+  );
 
   test('(c) sözleşme: istisna tablosu ve örnek Map adları', () {
     const expected = <String, String>{
