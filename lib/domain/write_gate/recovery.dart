@@ -14,28 +14,37 @@ typedef PendingPlanLookup = Future<WritePlan?> Function(String journalId);
 class Recovery {
   const Recovery._();
 
-  /// `intent` satırlarını işler; işlenen satır sayısını döner.
+  /// `intent` ve `compensating` satırlarını işler; işlenen satır sayısını
+  /// döner. Bir satırdaki hata o satırı `failed` yapar, döngü sürer.
+  /// `compensating` satırı plan olsa da HER ZAMAN geri alınır. Planın
+  /// idempotencyKey'i günlük kimliğiyle eşleşmezse plan kullanılmaz.
   static Future<int> run(StoreExecutor ex, PendingPlanLookup planFor) async {
-    final pending = await ex.journalByStatus(JournalStatus.intent);
+    final pending = [
+      ...await ex.journalByStatus(JournalStatus.intent),
+      ...await ex.journalByStatus(JournalStatus.compensating),
+    ];
     for (final j in pending) {
-      final plan = await planFor(j.journalId);
-      if (plan != null) {
-        await runSteps(ex, plan, j);
-      } else {
-        // Plan yok: adım hedefleri günlükteki önceki değerlerden geri alınır.
-        await _rollbackWithoutPlan(ex, j);
+      try {
+        var plan = j.status == JournalStatus.intent
+            ? await planFor(j.journalId)
+            : null;
+        if (plan != null &&
+            WriteGate.journalIdFor(plan.idempotencyKey) != j.journalId) {
+          plan = null;
+        }
+        if (plan != null) {
+          await runSteps(ex, plan, j);
+        } else {
+          await compensate(ex, j);
+        }
+      } on Exception {
+        try {
+          await ex.putJournal(j.copyWith(status: JournalStatus.failed));
+        } on Exception {
+          // satır intent/compensating kalır; sonraki açılışta yeniden denenir
+        }
       }
     }
     return pending.length;
-  }
-
-  static Future<void> _rollbackWithoutPlan(
-    StoreExecutor ex,
-    JournalEntry j,
-  ) async {
-    // Önceki değerlerin hedefi (store, target) planla gelir; plan yoksa
-    // hedef bilgisi günlükte tutulur: inverseEnc hedefleri de taşır.
-    await rollbackFromInverse(ex, j);
-    await ex.putJournal(j.copyWith(status: JournalStatus.rolledBack));
   }
 }

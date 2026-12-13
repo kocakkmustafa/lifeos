@@ -53,6 +53,14 @@ Future<void> _applyStep(StoreExecutor ex, WritePlan plan, WriteStep s) async {
   await ex.markStepDone(plan.idempotencyKey, s.stepNo);
 }
 
+/// Telafi: önce `compensating` yazılır (Recovery bu durumdaki satırı HER
+/// ZAMAN geri alır, ileri tamamlamaz), sonra geri alınır, sonra `rolledBack`.
+Future<void> compensate(StoreExecutor ex, JournalEntry j) async {
+  await ex.putJournal(j.copyWith(status: JournalStatus.compensating));
+  await rollbackFromInverse(ex, j);
+  await ex.putJournal(j.copyWith(status: JournalStatus.rolledBack));
+}
+
 Future<WriteResult> _rollback(
   StoreExecutor ex,
   WritePlan plan,
@@ -60,8 +68,7 @@ Future<WriteResult> _rollback(
   Object cause,
 ) async {
   try {
-    await rollbackFromInverse(ex, intent);
-    await ex.putJournal(intent.copyWith(status: JournalStatus.rolledBack));
+    await compensate(ex, intent);
     return WriteResult(
       status: WriteStatus.rolledBack,
       journalId: intent.journalId,
@@ -117,6 +124,8 @@ Future<WriteResult> commitPlan(WritePlan plan, StoreExecutor ex) async {
           journalId: id,
           duplicate: true,
         );
+      case JournalStatus.compensating:
+        return _rollback(ex, plan, existing, 'telafi sürüyordu');
       case JournalStatus.intent:
         return runSteps(ex, plan, existing); // yarım kalanı sürdür
     }

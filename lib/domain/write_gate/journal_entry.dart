@@ -10,7 +10,8 @@ import 'dart:typed_data';
 
 import 'package:lifeos/domain/write_gate/write_types.dart';
 
-enum JournalStatus { intent, applied, rolledBack, failed }
+/// `compensating`: telafi başladı, bitmedi; Recovery her zaman geri alır.
+enum JournalStatus { intent, compensating, applied, rolledBack, failed }
 
 class JournalEntry {
   final String journalId;
@@ -82,8 +83,10 @@ class JournalEntry {
   };
 
   factory JournalEntry.fromJson(Map<String, Object?> j) {
-    T by<T extends Enum>(List<T> values, Object? n) =>
-        values.firstWhere((v) => v.name == n);
+    T by<T extends Enum>(List<T> values, Object? n) => values.firstWhere(
+      (v) => v.name == n,
+      orElse: () => throw FormatException('bilinmeyen değer: $n'),
+    );
     return JournalEntry(
       journalId: j['journalId']! as String,
       ts: j['ts']! as int,

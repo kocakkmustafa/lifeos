@@ -4,6 +4,7 @@
 /// doğrulayıcısıyladır. `commit` sırası §2: günlük intent, adımlar, applied.
 library;
 
+import 'package:lifeos/domain/registry/kind_registry.dart';
 import 'package:lifeos/domain/registry/local_day.dart';
 import 'package:lifeos/domain/registry/registry_envelope.dart';
 import 'package:lifeos/domain/registry/registry_validator.dart';
@@ -120,6 +121,14 @@ class WriteGate {
 
     final steps = <WriteStep>[];
     if (r.op == WriteOp.delete) {
+      // Silmede de tür sözlükte olmalı ve sahip boş olmamalı.
+      final dv = <RegistryViolation>[
+        if (!kKindRegistry.containsKey(r.kind)) RegistryViolation.unknownKind,
+        if (r.ownerRef.trim().isEmpty) RegistryViolation.emptyOwnerRef,
+      ];
+      if (dv.isNotEmpty) {
+        return PlanResult.rejected([WriteViolation.invalidRecord], dv);
+      }
       steps.addAll([
         WriteStep(
           stepNo: 0,

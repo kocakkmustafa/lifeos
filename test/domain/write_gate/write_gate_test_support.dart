@@ -9,6 +9,7 @@ const int kNow = 1800000000000;
 const WriteContext kCtx = WriteContext(nowMs: kNow, utcOffsetMinutes: 180);
 const String kSentinel = 'SENTINEL-4242';
 const String kRecId = '11111111-1111-4111-8111-111111111111';
+const String kRecId2 = '22222222-2222-4222-8222-222222222222';
 
 WriteRequest makeReq({
   WriteOp op = WriteOp.create,
@@ -56,6 +57,16 @@ class FakeExecutor implements StoreExecutor {
   /// n. (0 tabanlı) `write` çağrısı Exception atar (bir kez).
   int? failWriteNo;
 
+  /// n. (0 tabanlı) `delete` çağrısı Exception atar (bir kez).
+  int? failDeleteNo;
+  int deletes = 0;
+
+  /// true iken her write/delete Exception atar (telafi hatası benzetimi).
+  bool breakStores = false;
+
+  /// Her write çağrısı: '<depo>/<hedef>|<json yük>'.
+  final List<String> writeLog = [];
+
   String _k(StoreKind s, String t) => '${s.name}/$t';
 
   void _tick() {
@@ -74,6 +85,8 @@ class FakeExecutor implements StoreExecutor {
   @override
   Future<void> write(StoreKind s, String t, Map<String, Object?> p) async {
     _tick();
+    if (breakStores) throw Exception('depo bozuk');
+    writeLog.add('${_k(s, t)}|${jsonEncode(p)}');
     if (failWriteNo == writes++) {
       failWriteNo = null;
       throw Exception('yazma hatası');
@@ -84,6 +97,11 @@ class FakeExecutor implements StoreExecutor {
   @override
   Future<void> delete(StoreKind s, String t) async {
     _tick();
+    if (breakStores) throw Exception('depo bozuk');
+    if (failDeleteNo == deletes++) {
+      failDeleteNo = null;
+      throw Exception('silme hatası');
+    }
     data.remove(_k(s, t));
   }
 
