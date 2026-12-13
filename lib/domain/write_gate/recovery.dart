@@ -47,6 +47,10 @@ class Recovery {
         // geçici okuma hatası: satır intent/compensating kalır, sonraki
         // açılışta yeniden denenir.
         continue;
+      } on Error {
+        // Beklenmeyen Error (ör. yürütücü yok: UnsupportedError): satır
+        // geçici sayılır, DOKUNULMAZ; döngü sürer, kuyruk başı tıkanmaz.
+        continue;
       } on Exception {
         try {
           await ex.putJournal(j.copyWith(status: JournalStatus.failed));

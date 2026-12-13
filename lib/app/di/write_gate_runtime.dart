@@ -33,12 +33,14 @@ class WriteGateRuntime {
   /// Açılışta bağlanır; null = henüz açılmadı (test/erken açılış).
   static WriteGateRuntime? current;
 
-  static bool _started = false;
+  /// Tutucunun bağlı olduğu veritabanı örneği. Hesap silme/yerel sıfırlama/
+  /// taşıma geri yüklemesi örneği kapatıp yenisini açar; başlatma örneğe bağlıdır.
+  static AppDatabase? _db;
 
   @visibleForTesting
   static void resetForTest() {
     current = null;
-    _started = false;
+    _db = null;
     RecordErasureHook.handler = null;
   }
 
@@ -66,14 +68,20 @@ class WriteGateRuntime {
 Future<WriteGateStartupResult?> startWriteGateRuntime(
   AppDatabase db, {
   WriteGateRuntime? runtimeOverride,
+  @visibleForTesting WriteGateRuntime Function(AppDatabase db)? build,
   DateTime Function()? clock,
   void Function(String line)? diag,
 }) async {
-  if (WriteGateRuntime._started) return null;
-  WriteGateRuntime._started = true;
+  // Aynı örnek için bir kez; yeni örnekte yeniden kurulur ve Recovery koşar.
+  if (identical(db, WriteGateRuntime._db) && WriteGateRuntime.current != null) {
+    return null;
+  }
   final log = diag ?? (String l) => debugPrint(l);
   try {
-    final rt = runtimeOverride ?? WriteGateRuntime.forDatabase(db);
+    // Bağlama başarıdan ÖNCE kalıcı olmaz: forDatabase fırlatırsa sonraki
+    // çağrı yeniden dener.
+    final rt = runtimeOverride ?? (build ?? WriteGateRuntime.forDatabase)(db);
+    WriteGateRuntime._db = db;
     WriteGateRuntime.current = rt;
     RecordErasureHook.handler = (id) async {
       await rt.journal.eraseInverseForRecord(id);

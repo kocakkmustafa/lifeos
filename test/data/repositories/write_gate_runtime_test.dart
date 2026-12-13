@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:lifeos/app/di/write_gate_runtime.dart';
 import 'package:lifeos/core/storage/record_erasure_hook.dart';
 import 'package:lifeos/data/database/app_database.dart';
+import 'package:lifeos/data/repositories/aes_gcm_inverse_cipher.dart';
 import 'package:lifeos/data/repositories/drift_write_journal_store.dart';
 import 'package:lifeos/data/repositories/write_gate_startup.dart';
 import 'package:lifeos/domain/write_gate/journal_entry.dart';
@@ -140,6 +141,160 @@ void main() {
     expect((await store.getJournal(id))!.status, JournalStatus.failed);
     expect(data.data, isEmpty, reason: 'silinmiş kayıt yeniden yazılmamalı');
   });
+
+  Future<void> toIntent(DriftWriteJournalStore s, WritePlan plan) async {
+    final j = (await s.getJournal(plan.journal.journalId))!;
+    await s.putJournal(j.copyWith(status: JournalStatus.intent));
+  }
+
+  test('iki farklı DB örneği: ikincisinde tutucu, kanca ve Recovery yeni '
+      'DB\'ye gider', () async {
+    final db2 = AppDatabase.forTesting(NativeDatabase.memory());
+    addTearDown(db2.close);
+    final store2 = DriftWriteJournalStore(db2);
+    final data2 = FakeExecutor();
+    final ex2 = DriftJournalExecutor.unsealedForTest(
+      journal: store2,
+      data: data2,
+    );
+    final plan = planOf(makeReq(key: 'n2'));
+    await WriteGate.commit(plan, ex2);
+    await toIntent(store2, plan); // yarım satır yalnız yeni DB'de
+
+    await startWriteGateRuntime(
+      db,
+      runtimeOverride: WriteGateRuntime(
+        journal: store,
+        executor: exec(),
+        planFor: (_) async => null,
+      ),
+      clock: () => now,
+      diag: (_) {},
+    );
+    final rt2 = WriteGateRuntime(
+      journal: store2,
+      executor: ex2,
+      planFor: (_) async => null,
+    );
+    final r = await startWriteGateRuntime(
+      db2,
+      runtimeOverride: rt2,
+      clock: () => now,
+      diag: (_) {},
+    );
+    expect(r, isNotNull);
+    expect(r!.processedRows, 1);
+    expect(WriteGateRuntime.current, same(rt2));
+    expect(
+      (await store2.getJournal(plan.journal.journalId))!.status,
+      JournalStatus.rolledBack,
+    );
+    await RecordErasureHook.erased(plan.journal.recordId);
+    expect(
+      (await store2.getJournal(plan.journal.journalId))!.inverseEnc,
+      isEmpty,
+    );
+  });
+
+  test('forDatabase hatasından sonra sonraki çağrı yeniden dener', () async {
+    final lines = <String>[];
+    final first = await startWriteGateRuntime(
+      db,
+      build: (_) => throw StateError('kurulamadı'),
+      diag: lines.add,
+    );
+    expect(first, isNull);
+    expect(WriteGateRuntime.current, isNull);
+    expect(lines.single, startsWith('write_gate_startup: hata '));
+    final second = await startWriteGateRuntime(
+      db,
+      build: (_) => WriteGateRuntime(
+        journal: store,
+        executor: exec(),
+        planFor: (_) async => null,
+      ),
+      clock: () => now,
+      diag: lines.add,
+    );
+    expect(second, isNotNull);
+    expect(WriteGateRuntime.current, isNotNull);
+  });
+
+  test('erase, Recovery okuması ile yazması arasına girer: ters bilgi geri '
+      'gelmez', () async {
+    final plan = await committedPlan('race');
+    await toIntent(store, plan);
+    final racing = _RacingExec(exec(), () async {
+      await store.eraseInverseForRecord(plan.journal.recordId);
+    });
+    await Recovery.run(racing, (_) async => null);
+    final row = (await store.getJournal(plan.journal.journalId))!;
+    expect(row.status, JournalStatus.rolledBack);
+    expect(row.inverseEnc, isEmpty);
+  });
+
+  test(
+    'Recovery: ilk satır Error atarsa kuyruk tıkanmaz, ikincisi işlenir',
+    () async {
+      final a = await committedPlan('a');
+      final b = planOf(makeReq(key: 'b', recordId: kRecId2));
+      await WriteGate.commit(b, exec());
+      await toIntent(store, a);
+      await toIntent(store, b);
+      final n = await Recovery.run(exec(), (id) async {
+        if (id == a.journal.journalId) throw UnsupportedError('yürütücü yok');
+        return null;
+      });
+      expect(n, 2);
+      expect(
+        (await store.getJournal(a.journal.journalId))!.status,
+        JournalStatus.intent,
+      );
+      expect(
+        (await store.getJournal(b.journal.journalId))!.status,
+        JournalStatus.rolledBack,
+      );
+    },
+  );
+
+  test('anahtar yokken (InverseKeyUnavailable) satır bozulmaz', () async {
+    final good = AesGcmInverseCipher(() async => List.filled(32, 7));
+    final sealed = DriftJournalExecutor(
+      journal: store,
+      data: data,
+      inverseCipher: good,
+    );
+    final plan = planOf(makeReq(key: 'k'));
+    await WriteGate.commit(plan, sealed);
+    await toIntent(store, plan);
+    final before = (await store.getJournal(plan.journal.journalId))!;
+    final noKey = DriftJournalExecutor(
+      journal: store,
+      data: data,
+      inverseCipher: AesGcmInverseCipher(() async => throw StateError('yok')),
+    );
+    await Recovery.run(noKey, (_) async => null);
+    final after = (await store.getJournal(plan.journal.journalId))!;
+    // compensating = sonraki açılışta yeniden denenir; failed/rolledBack DEĞİL.
+    expect(after.status, JournalStatus.compensating);
+    expect(after.inverseEnc, before.inverseEnc);
+  });
+}
+
+/// İlk günlük yazımından ÖNCE [onFirstPut] çalıştırır (araya giren erase).
+class _RacingExec extends DriftJournalExecutor {
+  _RacingExec(DriftJournalExecutor inner, this.onFirstPut)
+    : super.unsealedForTest(journal: inner.journal, data: inner.data);
+  final Future<void> Function() onFirstPut;
+  bool _done = false;
+  @override
+  Future<void> putJournal(JournalEntry entry) async {
+    if (!_done) {
+      _done = true;
+      await onFirstPut();
+    }
+    return super.putJournal(entry);
+  }
 }
 
 class _ThrowingExec extends DriftJournalExecutor {

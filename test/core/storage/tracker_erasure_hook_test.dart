@@ -1,0 +1,70 @@
+// LIFE-099c2b1 — kalıcı izci silmesi ters bilgi kancasını çağırır; silme
+// gerçekleşmezse çağırmaz.
+import 'dart:io';
+
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:hive_ce/hive.dart';
+import 'package:lifeos/core/domain/category_models.dart';
+import 'package:lifeos/core/services/device_id_service.dart';
+import 'package:lifeos/core/services/scope_service.dart';
+import 'package:lifeos/core/services/tracker_erasure_service.dart';
+import 'package:lifeos/core/storage/hive_service.dart';
+import 'package:lifeos/core/storage/record_erasure_hook.dart';
+
+void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+  late Directory fixture;
+  final erased = <String>[];
+
+  Future<void> seed(String id, {required bool archived}) async {
+    final t = Tracker(
+      id: id,
+      title: 'T $id',
+      icon: 'category',
+      colorHex: '#5B8DEF',
+      sortOrder: 0,
+      isArchived: archived,
+      valueType: TrackerValueType.numeric,
+      unit: 'count',
+      createdAtEpochMs: 100,
+      updatedAtEpochMs: 200,
+    );
+    await HiveService.writeTracker(id, t.toMap());
+  }
+
+  setUp(() async {
+    fixture = await Directory.systemTemp.createTemp('lifeos_erase_hook_');
+    ScopeService.setCurrentUserId('hook-owner');
+    FlutterSecureStorage.setMockInitialValues({
+      'lifeos_device_id': 'fixture-device',
+    });
+    DeviceIdService.debugResetCacheForTesting();
+    await HiveService.initForTesting(
+      fixture.path,
+      cipher: HiveAesCipher(List.generate(32, (i) => (i * 19 + 3) % 256)),
+    );
+    erased.clear();
+    RecordErasureHook.handler = (id) async => erased.add(id);
+  });
+  tearDown(() async {
+    RecordErasureHook.handler = null;
+    HiveService.debugClearOnDataChangedForTesting();
+    await Hive.close();
+    ScopeService.setCurrentUserId(null);
+    await fixture.delete(recursive: true);
+  });
+
+  test('arşivli izci silinince kanca silinen kimlikle çağrılır', () async {
+    await seed('tracker-a', archived: true);
+    await TrackerErasureService.deleteArchived(['tracker-a']);
+    expect(erased, contains('tracker-a'));
+  });
+
+  test('arşivde olmayan izci silinmez: kanca çağrılmaz', () async {
+    await seed('tracker-live', archived: false);
+    final r = await TrackerErasureService.deleteArchived(['tracker-live']);
+    expect(r.deletedCount, 0);
+    expect(erased, isEmpty);
+  });
+}
