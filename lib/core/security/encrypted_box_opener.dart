@@ -77,10 +77,18 @@ class EncryptedBoxOpener {
       }
     } on LocalDataKeyMissingException catch (e) {
       // LIFE-244: çapraz korumanın kapalı kapısı düz metne dönmez.
-      throw StateError('Encrypted box key is missing; refusing plaintext: $e');
+      // LIFE-234: tipli hata (StateError alt tipi), neden taşınır.
+      throw EncryptedBoxKeyUnavailableException(
+        'Encrypted box key is missing; refusing plaintext: $e',
+        cause: e,
+      );
     } on HiveKeyUnavailableException catch (e) {
       // LIFE-244: anahtar OKUNAMADI; hassas kutu şifresiz açılmaz.
-      throw StateError('Encrypted box key unreadable; refusing plaintext: $e');
+      // LIFE-234: tipli hata (StateError alt tipi), neden taşınır.
+      throw EncryptedBoxKeyUnavailableException(
+        'Encrypted box key unreadable; refusing plaintext: $e',
+        cause: e,
+      );
     } catch (e) {
       // LIFE-234: diğer her anahtar hatasında da kutu düz metin açılmaz.
       debugPrint('EncryptedBoxOpener: cipher alınamadı → kutu açılmaz: $e');
