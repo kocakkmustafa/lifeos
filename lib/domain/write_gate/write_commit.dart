@@ -51,6 +51,14 @@ List<Map<String, Object?>> decodeInverse(Uint8List bytes) {
 
 /// Geri alma, hedefin şimdiki durumu ne `prior` ne de planın yazdığı durum
 /// olduğunda atılır: araya başka bir yazım girmiştir, o hedefe dokunulmaz.
+/// Ön denetimde depo okunamadı (geçici hata). Araya girme DEĞİLDİR: çağıranlar
+/// günlük satırına dokunmaz (intent/compensating kalır, yeniden denenir).
+class StoreReadFailure implements Exception {
+  const StoreReadFailure();
+  @override
+  String toString() => 'StoreReadFailure';
+}
+
 class RollbackInterference implements Exception {
   final List<String> targets;
   const RollbackInterference(this.targets);
@@ -100,7 +108,12 @@ enum _TargetState { prior, written, interfered }
 Future<_TargetState> _classify(StoreExecutor ex, Map<String, Object?> e) async {
   if (!e.containsKey('written')) return _TargetState.written;
   final store = StoreKind.values.byName(e['store']! as String);
-  final current = await ex.read(store, e['target']! as String);
+  final Map<String, Object?>? current;
+  try {
+    current = await ex.read(store, e['target']! as String);
+  } on Exception {
+    throw const StoreReadFailure();
+  }
   if (_sameState(current, e['prior'] as Map<String, Object?>?)) {
     return _TargetState.prior;
   }
@@ -189,6 +202,14 @@ Future<WriteResult> _rollback(
       journalId: intent.journalId,
       error: 'adım hatası',
     );
+  } on StoreReadFailure {
+    // Geri alma ön denetiminde okuma hatası: satır (compensating) kalır,
+    // Recovery sonra geri alır.
+    return WriteResult(
+      status: WriteStatus.failed,
+      journalId: intent.journalId,
+      error: 'okuma hatası',
+    );
   } on Exception {
     try {
       await ex.putJournal(intent.copyWith(status: JournalStatus.failed));
@@ -218,13 +239,27 @@ Future<WriteResult> runSteps(
   bool resume = false,
 }) async {
   if (resume) {
-    bool clean;
+    String? why; // null = temiz
     try {
-      clean = (await inverseConflicts(ex, intent)).isEmpty;
+      if ((await inverseConflicts(ex, intent)).isNotEmpty) {
+        why = 'araya yazım girdi';
+      }
+    } on StoreReadFailure {
+      // Geçici depo hatası: satıra DOKUNULMAZ (intent kalır, sonraki açılışta
+      // Recovery yeniden dener); hiçbir şey yazılmadı.
+      return WriteResult(
+        status: WriteStatus.failed,
+        journalId: intent.journalId,
+        error: 'okuma hatası',
+      );
     } on Exception {
-      clean = false;
+      // Bozuk ters bilgi (FormatException) kalıcıdır: yeniden denemek işe
+      // yaramaz, satır failed (önceki davranış korunur).
+      why = 'bozuk ters bilgi';
     }
-    if (!clean) {
+    if (why != null) {
+      // Araya girmede A'nın daha önce yazdığı kısmi adımlar BİLİNÇLİ olarak
+      // korunur (telafi yok): geri almak araya giren yazımı ezebilir.
       try {
         await ex.putJournal(intent.copyWith(status: JournalStatus.failed));
       } on Exception {
@@ -233,7 +268,7 @@ Future<WriteResult> runSteps(
       return WriteResult(
         status: WriteStatus.failed,
         journalId: intent.journalId,
-        error: 'araya yazım girdi',
+        error: why,
       );
     }
   }

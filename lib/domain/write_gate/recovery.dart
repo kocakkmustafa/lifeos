@@ -38,6 +38,9 @@ class Recovery {
         } else {
           await compensate(ex, j);
         }
+      } on StoreReadFailure {
+        // geçici okuma hatası: satır intent/compensating kalır, sonraki
+        // açılışta yeniden denenir.
       } on Exception {
         try {
           await ex.putJournal(j.copyWith(status: JournalStatus.failed));

@@ -815,6 +815,63 @@ void main() {
     });
   });
 
+  group('ön denetimde geçici okuma hatası (tur 3)', () {
+    Future<FakeExecutor> crashed() async {
+      final ex = FakeExecutor()..crashAtMutation = 2; // drift yazıldı
+      try {
+        await WriteGate.commit(planOf(makeReq(key: 'a')), ex);
+      } on SimulatedCrash {
+        // beklenen
+      }
+      ex.crashAtMutation = null;
+      return ex;
+    }
+
+    test(
+      'planlı Recovery: okuma hatası satıra dokunmaz, sonra tamamlar',
+      () async {
+        final ex = await crashed();
+        final before = ex.snapshot();
+        final writes = ex.writeLog.length;
+        final plan = planOf(makeReq(key: 'a'));
+        ex.breakReads = true;
+        expect(await Recovery.run(ex, (id) async => plan), 1);
+        expect(ex.journals['j-a']!.status, JournalStatus.intent);
+        expect(ex.snapshot(), before);
+        expect(ex.writeLog.length, writes);
+        ex.breakReads = false;
+        expect(await Recovery.run(ex, (id) async => plan), 1);
+        expect(ex.journals['j-a']!.status, JournalStatus.applied);
+        expect(ex.data.keys, {'drift/$kRecId', 'brain/$kRecId'});
+      },
+    );
+
+    test('commit sürdürme: okuma hatası failed, satır intent kalır', () async {
+      final ex = await crashed();
+      final before = ex.snapshot();
+      ex.breakReads = true;
+      final r = await WriteGate.commit(planOf(makeReq(key: 'a')), ex);
+      expect(r.status, WriteStatus.failed);
+      expect(r.error, 'okuma hatası');
+      expect(ex.journals['j-a']!.status, JournalStatus.intent);
+      expect(ex.snapshot(), before);
+    });
+
+    test('plansız Recovery geri alma: okuma hatası, satır compensating '
+        'kalır, sonra geri alır', () async {
+      final ex = await crashed();
+      final before = ex.snapshot();
+      ex.breakReads = true;
+      expect(await Recovery.run(ex, (id) async => null), 1);
+      expect(ex.journals['j-a']!.status, JournalStatus.compensating);
+      expect(ex.snapshot(), before);
+      ex.breakReads = false;
+      expect(await Recovery.run(ex, (id) async => null), 1);
+      expect(ex.journals['j-a']!.status, JournalStatus.rolledBack);
+      expect(ex.data, isEmpty);
+    });
+  });
+
   group('eksik testler (inceleme koşulları)', () {
     test('recordedAt eşit olan update kabul edilir', () async {
       final ex = await seeded();
