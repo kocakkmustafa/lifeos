@@ -123,6 +123,22 @@ void main() {
   var appLive = false;
   late Future<void> Function(WidgetTester) kill; // = killProcess (aşağıda)
 
+  // LIFE-254: test başına TEK ortak gerçek-zaman bütçesi (60 sn); tüm
+  // beklemeler ([awaitWork], [settleUntil], [pumpUntilDone], A8 döngüsü) aynı
+  // saati paylaşır, süre toplamda uzamaz.
+  var budget = Stopwatch();
+  // Kullanıcı eyleminden sonra işin BAŞLADIĞI görülene dek bekleme boş sayılmaz.
+  var awaitingStart = false;
+  var startedAtAction = 0;
+  int workStarted() =>
+      BootScreen.debugBootsStarted + SecureWipeService.debugWipesStarted;
+
+  /// Açılış/silme işi başlatacak eylemden ÖNCE çağrılır.
+  void expectWork() {
+    startedAtAction = workStarted();
+    awaitingStart = true;
+  }
+
   /// Android davranışı bu testlerin önkoşuludur (anahtar deposu dosyası).
   /// Bayrak test gövdesinin SONUNDA sıfırlanır: flutter_test değişmezleri
   /// `tearDown`dan ÖNCE denetler ve bayrak açık kalırsa testi düşürür.
@@ -132,9 +148,14 @@ void main() {
   void appTest(String name, Future<void> Function(WidgetTester) body) {
     testWidgets(name, (tester) async {
       debugDefaultTargetPlatformOverride = TargetPlatform.android;
+      budget = Stopwatch()..start();
+      awaitingStart = false;
       try {
         await body(tester);
       } finally {
+        // Kapatma ayrı bir temizlik evresidir: kendi 60 sn'si (gövde bütçesi
+        // aşılmış olsa da kapanış denenir; gövdeye ek süre VERMEZ).
+        budget = Stopwatch()..start();
         if (appLive) await kill(tester);
         debugDefaultTargetPlatformOverride = null;
       }
@@ -229,6 +250,7 @@ void main() {
     // açılmış `appDatabaseProvider` dahil) yenilemek için kullanır. Kaydı
     // olmayan bir test, yeniden denemede eski DB örneğini görürdü.
     container.read(privateDataErasureProvider);
+    expectWork(); // BootScreen.initState açılış işini başlatır
     await tester.runAsync(
       () => tester.pumpWidget(
         UncontrolledProviderScope(
@@ -252,11 +274,17 @@ void main() {
   /// gereksiz tur ve ekran/saat yarışı yok. İş ile sürdürme arasındaki boşluk
   /// (silme bitti → «yeniden dene» henüz çağrılmadı) için iki ardışık boş tur
   /// aranır. En çok [_realTimeBudget] beklenir.
+  ///
+  /// Bütçe test başına TEK ve ortaktır ([budget]): ardışık beklemeler toplamda
+  /// 60 sn'yi aşamaz. Kullanıcı eylemi sonrası ([expectWork]) iş BAŞLAYANA dek
+  /// bekleme boş sayılmaz (silme henüz başlamadıysa `busy` yanlışlıkla false
+  /// olabilir). İşin yakalanmamış hatası `takeException` ile görünür kalır.
   Future<void> awaitWork(WidgetTester tester) async {
     bool busy() => BootScreen.debugBootBusy || SecureWipeService.debugWipeBusy;
-    final clock = Stopwatch()..start();
+    bool started() => workStarted() > startedAtAction;
     var idleRounds = 0;
-    while (idleRounds < 2 && clock.elapsed < _realTimeBudget) {
+    while ((idleRounds < 2 || (awaitingStart && !started())) &&
+        budget.elapsed < _realTimeBudget) {
       await tester.pump(const Duration(milliseconds: 16));
       await tester.runAsync(
         () => Future.any<void>([
@@ -270,11 +298,18 @@ void main() {
       idleRounds = busy() ? 0 : idleRounds + 1;
     }
     expect(
+      !awaitingStart || started(),
+      isTrue,
+      reason: 'eylemden sonra açılış/silme işi başlamadı',
+    );
+    awaitingStart = false;
+    expect(
       busy(),
       isFalse,
       reason: 'açılış/silme işi ${_realTimeBudget.inSeconds} sn içinde bitmedi',
     );
     await tester.pump();
+    expect(tester.takeException(), isNull);
   }
 
   /// Açılış GERÇEK IO yapar (SQLCipher anahtar türetme, Hive açılışı, silme).
@@ -288,8 +323,8 @@ void main() {
   /// yoklaması yalnız yedektir. Sınır (60 sn) yerinde durur.
   Future<void> settleUntil(WidgetTester tester, Finder finder) async {
     await awaitWork(tester);
-    final clock = Stopwatch()..start();
-    while (finder.evaluate().isEmpty && clock.elapsed < _realTimeBudget) {
+    final clock = Stopwatch()..start(); // yalnız rapor için; sınır [budget]
+    while (finder.evaluate().isEmpty && budget.elapsed < _realTimeBudget) {
       await tester.runAsync(
         () => Future<void>.delayed(const Duration(milliseconds: 10)),
       );
@@ -320,9 +355,9 @@ void main() {
     ) {
       failure = e;
     });
-    // LIFE-250: tur sayısı yerine gerçek saat (bkz. [settleUntil]).
-    final clock = Stopwatch()..start();
-    while (!done && failure == null && clock.elapsed < _realTimeBudget) {
+    // LIFE-250: tur sayısı yerine gerçek saat (bkz. [settleUntil]); LIFE-254:
+    // sınır test başına ortak [budget].
+    while (!done && failure == null && budget.elapsed < _realTimeBudget) {
       await tester.pump(const Duration(milliseconds: 50));
       await tester.runAsync(
         () => Future<void>.delayed(const Duration(milliseconds: 10)),
@@ -417,6 +452,7 @@ void main() {
 
   /// Kurtarma ekranındaki yıkıcı sıfırlama akışı: iki onay, yazarak onay.
   Future<void> resetViaScreen(WidgetTester tester) async {
+    expectWork(); // silme (ve ardından tam açılış) başlayacak
     await tester.tap(
       find.widgetWithText(TextButton, l10n.sysRecoveryResetLocalDestructive),
     );
@@ -508,6 +544,7 @@ void main() {
     final before = _bytes(documents)..addAll(_bytes(support));
     final box = Hive.box<Map>('app_meta');
 
+    expectWork();
     await tester.tap(find.widgetWithText(FilledButton, l10n.sysRecoveryRetry));
     await tester.pump(const Duration(milliseconds: 100));
     await settleUntil(tester, recovery);
@@ -555,15 +592,16 @@ void main() {
     );
     activeIdReads = 0;
 
+    expectWork();
     await tester.tap(find.widgetWithText(FilledButton, l10n.sysRecoveryRetry));
     await tester.pump(const Duration(milliseconds: 100));
     // Kurtarma ekranı zaten görünür: `settleUntil` tek başına yeniden
     // denemenin koştuğunu kanıtlamaz. Yeniden deneme, soğuk açılışla aynı
     // anahtar okumalarını yapana dek pompalanır.
     await awaitWork(tester); // LIFE-254: işin kendisi (yoklama yedek)
-    final clock = Stopwatch()..start(); // LIFE-250: gerçek saat sınırı
+    // LIFE-250: gerçek saat sınırı; LIFE-254: test başına ortak [budget].
     while (activeIdReads < coldLaunchIdReads &&
-        clock.elapsed < _realTimeBudget) {
+        budget.elapsed < _realTimeBudget) {
       await tester.runAsync(
         () => Future<void>.delayed(const Duration(milliseconds: 10)),
       );
@@ -596,6 +634,7 @@ void main() {
     // Silme başlamış ama bitmemiş (süreç ölmüş): içerik taşımayan işaret.
     await tester.runAsync(() => FailureJournal.setWipeState('started'));
 
+    expectWork();
     await tester.tap(find.widgetWithText(FilledButton, l10n.sysRecoveryRetry));
     await tester.pump(const Duration(milliseconds: 100));
     await settleUntil(tester, ready);
@@ -631,6 +670,7 @@ void main() {
     gateCalls = 0;
 
     denyDbKeyRead = false; // depo geri geldi
+    expectWork();
     await tester.tap(find.widgetWithText(FilledButton, l10n.sysRecoveryRetry));
     await tester.pump(const Duration(milliseconds: 100));
     await settleUntil(tester, ready);

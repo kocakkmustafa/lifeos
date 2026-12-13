@@ -37,6 +37,10 @@ class BootScreen extends ConsumerStatefulWidget {
   @visibleForTesting
   static bool get debugBootBusy => _boots.isBusy;
 
+  /// Şimdiye dek başlayan açılış işi sayısı (işin başladığını görmek için).
+  @visibleForTesting
+  static int get debugBootsStarted => _boots.startedCount;
+
   @override
   ConsumerState<BootScreen> createState() => _BootScreenState();
 }

@@ -30,6 +30,10 @@ class SecureWipeService {
   @visibleForTesting
   static bool get debugWipeBusy => _wipes.isBusy;
 
+  /// Şimdiye dek başlayan silme işi sayısı (işin başladığını görmek için).
+  @visibleForTesting
+  static int get debugWipesStarted => _wipes.startedCount;
+
   /// [documentsDir]/[tempDir]/[supportDir] are injection points for tests and
   /// for AccountDeletionService's test seam — production callers never pass
   /// them and get the real platform directories.

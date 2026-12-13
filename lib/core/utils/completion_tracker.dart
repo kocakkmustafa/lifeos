@@ -1,23 +1,32 @@
-/// LIFE-254: sürmekte olan işlerin Future'larını tutar; testler "iş bitti mi"
+import 'dart:async';
+
+/// LIFE-254: sürmekte olan işlerin tamamlanmasını izler; testler "iş bitti mi"
 /// sorusunu ekran/saat yoklamasıyla değil işin kendisine bağlayarak bekler.
 ///
-/// Üretim davranışı değişmez: [track] verilen Future'ı AYNEN döndürür (hata
-/// ve değer aynı kalır); izlenen kopyanın hatası yutulur ki yakalanmamış hata
-/// üretmesin (asıl hata çağırana akmaya devam eder).
+/// Hata YUTULMAZ: [track] işin sonucunu (değer ya da hata) `whenComplete` ile
+/// aynen taşıyan Future'ı döndürür. Çağıran beklemiyorsa hata eskisi gibi
+/// yakalanmamış hata olarak bölgeye ulaşır; bekliyorsa ona fırlar. İzleme
+/// kendi (asla hata vermeyen) işareti üzerinden yapılır.
 class CompletionTracker {
   final Set<Future<void>> _pending = {};
+  int _started = 0;
 
   /// İşin hâlâ sürüp sürmediği.
   bool get isBusy => _pending.isNotEmpty;
 
-  /// [work]'ü izlemeye alır ve aynısını döndürür.
+  /// Şimdiye dek izlenmeye alınan iş sayısı (işin BAŞLADIĞINI görmek için).
+  int get startedCount => _started;
+
+  /// [work]'ü izlemeye alır; sonucu aynen taşıyan Future'ı döndürür.
   Future<T> track<T>(Future<T> work) {
-    late final Future<void> mark;
-    mark = work.then<void>((_) {}, onError: (Object _) {}).whenComplete(() {
-      _pending.remove(mark);
-    });
+    _started++;
+    final done = Completer<void>();
+    final mark = done.future;
     _pending.add(mark);
-    return work;
+    return work.whenComplete(() {
+      _pending.remove(mark);
+      done.complete();
+    });
   }
 
   /// İzlenen bütün işler (sırada sonradan eklenenler dahil) bitince tamamlanır.
