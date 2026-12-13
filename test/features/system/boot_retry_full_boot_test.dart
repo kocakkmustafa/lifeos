@@ -75,9 +75,23 @@ class _Keys implements TransferKeyStore {
 
 const _packageDbKey = 'AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8=';
 
-/// LIFE-250: koşullu beklemelerin GERÇEK zaman sınırı. Koşul sağlanınca
-/// bekleme hemen biter; sınır yalnız gerçekten takılan açılışı yakalar.
-const _realTimeBudget = Duration(seconds: 60);
+/// LIFE-254: koşullu beklemelerde duvar saatine bağlı SINIR YOKTUR. Eski 60 sn
+/// sınırı, makine yüklüyken (SQLCipher anahtar türetme + sahte zamanda
+/// ilerleyen Hive/silme adımları) ürün doğru çalışırken de aşılıyor ve sınır
+/// aşımı "ekran gelmedi" diye raporlanıyordu: sonuç, iddiadan değil saatten
+/// çıkıyordu. Bekleme artık yalnız KOŞULA bağlıdır; gerçekten takılan açılışı
+/// testin kendi (flutter_test) zaman aşımı yakalar, pompalama sırasında bir
+/// çerçeve hatası oluşursa bekleme hemen o hatayla biter.
+Future<void> _pumpUntil(WidgetTester tester, bool Function() done) async {
+  while (!done()) {
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 10)),
+    );
+    await tester.pump(const Duration(milliseconds: 16));
+    final error = tester.takeException();
+    if (error != null) throw error;
+  }
+}
 
 final _packageHiveKey = Uint8List.fromList(
   List<int>.generate(32, (i) => 200 - i),
@@ -246,25 +260,13 @@ void main() {
   /// Açılış GERÇEK IO yapar (SQLCipher anahtar türetme, Hive açılışı, silme).
   /// Eski sınır 800 tur × 10 ms (~8 sn gerçek zaman) idi; tam test koşusu
   /// makineyi yüklerken bu IO 8 sn'yi aşınca ekran gelmeden `findsWidgets`
-  /// düşüyordu (LIFE-250; tek başına 7/7 yeşil). Bekleme artık tur sayısına
-  /// değil gerçek saate bağlı: koşul sağlanınca hemen çıkar, en çok
-  /// [_realTimeBudget] bekler, aşımda nedeni açık yazar. Ürün kodu değişmez.
+  /// düşüyordu (LIFE-250; tek başına 7/7 yeşil). LIFE-254: sonradan eklenen
+  /// 60 sn'lik duvar saati sınırı da yük altında aşıldı; bekleme artık yalnız
+  /// koşula bağlıdır (bkz. [_pumpUntil]). Ürün kodu değişmez.
   Future<void> settleUntil(WidgetTester tester, Finder finder) async {
-    final clock = Stopwatch()..start();
-    while (finder.evaluate().isEmpty && clock.elapsed < _realTimeBudget) {
-      await tester.runAsync(
-        () => Future<void>.delayed(const Duration(milliseconds: 10)),
-      );
-      await tester.pump(const Duration(milliseconds: 16));
-    }
+    await _pumpUntil(tester, () => finder.evaluate().isNotEmpty);
     expect(tester.takeException(), isNull);
-    expect(
-      finder,
-      findsWidgets,
-      reason:
-          'ekran ${clock.elapsed.inMilliseconds} ms gerçek zamanda gelmedi '
-          '(sınır ${_realTimeBudget.inSeconds} sn)',
-    );
+    expect(finder, findsWidgets);
   }
 
   /// Test gövdesinde (sahte zaman) BAŞLAMIŞ Hive yazıları ekran pompalanmadan
@@ -282,14 +284,8 @@ void main() {
     ) {
       failure = e;
     });
-    // LIFE-250: tur sayısı yerine gerçek saat (bkz. [settleUntil]).
-    final clock = Stopwatch()..start();
-    while (!done && failure == null && clock.elapsed < _realTimeBudget) {
-      await tester.pump(const Duration(milliseconds: 50));
-      await tester.runAsync(
-        () => Future<void>.delayed(const Duration(milliseconds: 10)),
-      );
-    }
+    // LIFE-254: duvar saati sınırı yok; yalnız koşul (bkz. [_pumpUntil]).
+    await _pumpUntil(tester, () => done || failure != null);
     expect(failure, isNull, reason: 'işlem hata vermeden biter');
     expect(done, isTrue, reason: 'işlem zamanında biter');
     await guarded;
@@ -519,14 +515,7 @@ void main() {
     // Kurtarma ekranı zaten görünür: `settleUntil` tek başına yeniden
     // denemenin koştuğunu kanıtlamaz. Yeniden deneme, soğuk açılışla aynı
     // anahtar okumalarını yapana dek pompalanır.
-    final clock = Stopwatch()..start(); // LIFE-250: gerçek saat sınırı
-    while (activeIdReads < coldLaunchIdReads &&
-        clock.elapsed < _realTimeBudget) {
-      await tester.runAsync(
-        () => Future<void>.delayed(const Duration(milliseconds: 10)),
-      );
-      await tester.pump(const Duration(milliseconds: 16));
-    }
+    await _pumpUntil(tester, () => activeIdReads >= coldLaunchIdReads);
     await settleUntil(tester, recovery);
     expect(
       activeIdReads,
