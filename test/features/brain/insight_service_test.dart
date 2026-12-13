@@ -158,8 +158,9 @@ void main() {
       await putData('coffee', d, 21, {});
       await putData('mood', d, 21, {});
     }
-    expect(await svc.scan(['coffee', 'mood'], minN: 2), isEmpty);
-    final v2 = await svc.scanV2(['coffee', 'mood'], minN: 2);
+    expect(await svc.scan(['coffee', 'mood'], minN: 10), isEmpty);
+    // minN: 10 → bahsedilmemiş günler 0 sayılsaydı n=6 pending'e düşerdi.
+    final v2 = await svc.scanV2(['coffee', 'mood'], minN: 10);
     expect(v2.insights, isEmpty);
     expect(v2.pending, isEmpty);
   });
