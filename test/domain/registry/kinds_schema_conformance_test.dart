@@ -92,6 +92,14 @@ void main() {
       (vectors['visibleGroups']! as List).cast<String>(),
       kVisibleGroups.toList(),
     );
+    // LIFE-133b: kayıt group enum'u kapalı kümeyle aynı.
+    final groupProp = _m(
+      _m(_m(_m(schema['\$defs'])['envelope'])['properties'])['group'],
+    );
+    expect(
+      (groupProp['enum']! as List).cast<String>(),
+      kVisibleGroups.toList(),
+    );
     final ui = {
       for (final r in (vectors['kindUi']! as List).map(_m))
         r['kind']! as String: r,

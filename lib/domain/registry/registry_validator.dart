@@ -200,7 +200,7 @@ class RegistryValidator {
   /// Ölçüm: `metric` `kNarrativeKinds` içindeki sayısal bir tür olmalı (geçici
   /// bağ; ölçüm türleri çoğalınca ayrı sözlüğe taşınır). Birim eşleşir, değer
   /// min/max/tamsayı/açık-alt-sınır kısıtlarına uyar. `value` ile `absent`
-  /// (bahsedilmedi) birlikte olamaz; ikisi de yoksa geçersiz.
+  /// (açık 'olmadı'; kayıt yoksa bahsedilmedi) birlikte olamaz; ikisi de yoksa geçersiz.
   void _checkMeasurement(Map<String, Object?> p, List<RegistryViolation> v) {
     final hasValue = p['value'] != null;
     final absent = p['absent'] == true;

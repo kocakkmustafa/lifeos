@@ -352,6 +352,14 @@ fn schema_matches_envelope_and_sources() {
         .iter()
         .map(|r| r.as_str().unwrap())
         .collect();
+    // LIFE-133b: kayıt group enum'u VISIBLE_GROUPS ile aynı.
+    let group_enum: Vec<&str> = env["properties"]["group"]["enum"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|g| g.as_str().unwrap())
+        .collect();
+    assert_eq!(group_enum, VISIBLE_GROUPS);
     let optional = ["deletedAt", "visible", "group"];
     for k in ENVELOPE_KEYS {
         assert_eq!(required.contains(k), !optional.contains(k), "{k}");
@@ -415,7 +423,7 @@ const REQUIRED_KEYS: [&str; 11] = [
 /// Geçerli zarfa TEK alan bozulması uygular; beklenen tek ihlali döner.
 fn mutate(env: &mut Map<String, Value>, which: u8, n: i64, s: &str, ws: &str) -> Violation {
     let small = n.rem_euclid(1000);
-    match which % 12 {
+    match which % 13 {
         0 => {
             env.insert("id".into(), json!(s));
             Violation::InvalidId
@@ -469,6 +477,10 @@ fn mutate(env: &mut Map<String, Value>, which: u8, n: i64, s: &str, ws: &str) ->
         10 => {
             env.insert("kindVersion".into(), json!(2 + small));
             Violation::UnknownKindVersion
+        }
+        11 => {
+            env.insert("group".into(), json!(format!("x_{s}")));
+            Violation::InvalidGroup
         }
         _ => {
             env.insert("kind".into(), json!(format!("x_{s}")));
