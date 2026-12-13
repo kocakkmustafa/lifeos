@@ -12,6 +12,17 @@
     {"metric": "mood_score", "unit": "score5", "min": 1, "max": 5, "integer": true},
     {"metric": "energy_score", "unit": "score5", "min": 1, "max": 5, "integer": true}
   ],
+  "visibleGroups": ["daily", "money", "system"],
+  "kindUi": [
+    {"kind": "capture_input", "userVisible": false, "visibleGroup": "system"},
+    {"kind": "event", "userVisible": true, "visibleGroup": "daily"},
+    {"kind": "measurement", "userVisible": true, "visibleGroup": "daily"},
+    {"kind": "movement", "userVisible": true, "visibleGroup": "money"},
+    {"kind": "asset", "userVisible": true, "visibleGroup": "money"},
+    {"kind": "memory", "userVisible": true, "visibleGroup": "daily"},
+    {"kind": "intent", "userVisible": true, "visibleGroup": "daily"},
+    {"kind": "inference", "userVisible": false, "visibleGroup": "system"}
+  ],
   "valid": [
     {"name": "valid_capture_input", "envelope": {"id": "11111111-1111-4111-8111-111111111111", "ownerRef": "guest", "kind": "capture_input", "kindVersion": 1, "occurredAt": 1700000000000, "recordedAt": 1700000001000, "localDay": "2023-11-15", "utcOffsetMinutes": 180, "source": "userStated", "revision": 1, "deletedAt": null, "visible": true, "group": null, "payload": {"rawText": "bugün 3 bardak su içtim", "channel": "text"}}},
     {"name": "valid_event", "envelope": {"id": "11111111-1111-4111-8111-111111111111", "ownerRef": "guest", "kind": "event", "kindVersion": 1, "occurredAt": 1700000000000, "recordedAt": 1700000001000, "localDay": "2023-11-15", "utcOffsetMinutes": 180, "source": "userStated", "revision": 1, "deletedAt": null, "visible": true, "group": null, "payload": {"title": "Toplantı", "durationMs": 3600000}}},

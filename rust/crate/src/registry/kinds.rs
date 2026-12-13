@@ -24,11 +24,19 @@ pub struct PayloadField {
     pub required: bool,
 }
 
+/// Görünür grup kapalı kümesi (LIFE-133a, D10; Dart `kVisibleGroups`).
+/// `system` yalnız görünmeyen türlerindir.
+pub const VISIBLE_GROUPS: &[&str] = &["daily", "money", "system"];
+
+/// Tür başına hazır alanlar `user_visible` + `visible_group` (D10); kayıt başına
+/// zarf alanı `visible`/`group`tan ayrıdır.
 #[derive(Debug, Clone, Copy)]
 pub struct KindSpec {
     pub kind: &'static str,
     pub version: i64,
     pub fields: &'static [PayloadField],
+    pub user_visible: bool,
+    pub visible_group: &'static str,
 }
 
 impl KindSpec {
@@ -63,6 +71,8 @@ pub static KINDS: &[KindSpec] = &[
     KindSpec {
         kind: "capture_input",
         version: 1,
+        user_visible: false,
+        visible_group: "system",
         fields: &[
             req("rawText", FieldType::Str),
             req("channel", FieldType::Str),
@@ -71,6 +81,8 @@ pub static KINDS: &[KindSpec] = &[
     KindSpec {
         kind: "event",
         version: 1,
+        user_visible: true,
+        visible_group: "daily",
         fields: &[
             req("title", FieldType::Str),
             opt("durationMs", FieldType::Integer),
@@ -79,6 +91,8 @@ pub static KINDS: &[KindSpec] = &[
     KindSpec {
         kind: KIND_MEASUREMENT,
         version: 1,
+        user_visible: true,
+        visible_group: "daily",
         fields: &[
             req("metric", FieldType::Str),
             req("unit", FieldType::Str),
@@ -89,6 +103,8 @@ pub static KINDS: &[KindSpec] = &[
     KindSpec {
         kind: KIND_MOVEMENT,
         version: 1,
+        user_visible: true,
+        visible_group: "money",
         fields: &[
             req("amountMinor", FieldType::Integer),
             req("currency", FieldType::Str),
@@ -99,6 +115,8 @@ pub static KINDS: &[KindSpec] = &[
     KindSpec {
         kind: KIND_ASSET,
         version: 1,
+        user_visible: true,
+        visible_group: "money",
         fields: &[
             req("name", FieldType::Str),
             req("assetType", FieldType::Str),
@@ -109,6 +127,8 @@ pub static KINDS: &[KindSpec] = &[
     KindSpec {
         kind: "memory",
         version: 1,
+        user_visible: true,
+        visible_group: "daily",
         fields: &[
             req("text", FieldType::Str),
             opt("relatedIds", FieldType::UuidList),
@@ -117,11 +137,15 @@ pub static KINDS: &[KindSpec] = &[
     KindSpec {
         kind: "intent",
         version: 1,
+        user_visible: true,
+        visible_group: "daily",
         fields: &[req("title", FieldType::Str), req("status", FieldType::Str)],
     },
     KindSpec {
         kind: KIND_INFERENCE,
         version: 1,
+        user_visible: false,
+        visible_group: "system",
         fields: &[
             req("statement", FieldType::Str),
             req("confidence", FieldType::Number),

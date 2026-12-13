@@ -78,6 +78,38 @@ void main() {
     expect(dart.length, 8);
   });
 
+  test('LIFE-133a: görünür alan/grup Dart tablosu = şema = ortak vektör', () {
+    final vectors = _m(
+      jsonDecode(
+        File('test/fixtures/registry/vectors.json').readAsStringSync(),
+      ),
+    );
+    expect(
+      (schema['x-visibleGroups']! as List).cast<String>(),
+      kVisibleGroups.toList(),
+    );
+    expect(
+      (vectors['visibleGroups']! as List).cast<String>(),
+      kVisibleGroups.toList(),
+    );
+    final ui = {
+      for (final r in (vectors['kindUi']! as List).map(_m))
+        r['kind']! as String: r,
+    };
+    expect(ui.keys.toSet(), kKindRegistry.keys.toSet());
+    for (final entry in kKindRegistry.entries) {
+      for (final spec in entry.value.values) {
+        final def = kinds[(spec.kind, spec.version)]!;
+        expect(def['x-userVisible'], spec.userVisible, reason: spec.kind);
+        expect(def['x-visibleGroup'], spec.visibleGroup, reason: spec.kind);
+        expect(ui[spec.kind]!['userVisible'], spec.userVisible);
+        expect(ui[spec.kind]!['visibleGroup'], spec.visibleGroup);
+        expect(kVisibleGroups.contains(spec.visibleGroup), isTrue);
+        expect(spec.visibleGroup == kVisibleGroupSystem, !spec.userVisible);
+      }
+    }
+  });
+
   for (final entry in kKindRegistry.entries) {
     for (final spec in entry.value.values) {
       test('${spec.kind} v${spec.version}: yük alanları şemayla eşleşir', () {
