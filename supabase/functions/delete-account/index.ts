@@ -43,7 +43,7 @@
 //   (verify_jwt = true supabase/config.toml'dan gelir; bayrak elle verilmez.
 //   JWT doğrulaması zorunlu — anon access yasak)
 
-import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.4";
+import { createClient } from "npm:@supabase/supabase-js@2.45.4";
 import {
   cleanupSteps,
   deleteDataThenAuth,

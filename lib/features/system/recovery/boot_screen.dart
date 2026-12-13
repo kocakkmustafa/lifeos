@@ -1,25 +1,22 @@
 import 'dart:async';
 
-import 'package:lifeos/core/services/sync_service.dart';
 import 'package:lifeos/core/localization/locale_preferences.dart';
 import 'package:lifeos/shared/design/tokens.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:lifeos/core/services/premium_service.dart';
 import 'package:lifeos/core/database/database_boot_manager.dart';
 import 'package:lifeos/core/database/database_provider.dart';
 import 'package:lifeos/core/integrity/db_open_guard.dart';
-import 'package:lifeos/core/integrity/secure_wipe_service.dart';
-import 'package:lifeos/core/storage/hive_service.dart';
-import 'package:lifeos/core/migrations/migration_runner.dart';
 import 'package:lifeos/core/utils/startup_tracker.dart';
 import 'package:lifeos/app/router.dart' as app_router;
+import 'package:lifeos/features/system/recovery/boot_preparation.dart';
 import 'package:lifeos/features/system/recovery/recovery_screen.dart';
 import 'package:lifeos/features/settings/appearance_preferences.dart';
-import 'package:lifeos/core/services/crash_reporting_runtime.dart';
 import 'package:lifeos/core/privacy/consent_providers.dart';
-import 'package:lifeos/core/privacy/crash_reporting_gate.dart';
+import 'package:lifeos/core/privacy/consent_store.dart';
+import 'package:lifeos/features/transfer/presentation/transfer_boot_screens.dart';
+import 'package:lifeos/features/transfer/transfer_boot_gate.dart';
 
 /// Wraps the app and runs DB bootstrap. Shows loading/migration or RecoveryScreen on failure.
 class BootScreen extends ConsumerStatefulWidget {
@@ -36,6 +33,10 @@ class _BootScreenState extends ConsumerState<BootScreen> {
   Object? _error;
   bool _didRefreshRouter = false;
 
+  /// LIFE-142 PR3: yarım kalmış taşıma geri yüklemesi kapısı. `proceed` dışında
+  /// normal açılış YOKTUR.
+  TransferGateOutcome _transferGate = TransferGateOutcome.proceed;
+
   @override
   void initState() {
     super.initState();
@@ -50,62 +51,52 @@ class _BootScreenState extends ConsumerState<BootScreen> {
     // kalıyor ve ekran SONSUZA DEK yükleme spinner'ında donuyordu — Drift
     // tarafında aynı senaryo için RecoveryScreen varken Hive tarafında yoktu.
     try {
-      await SecureWipeService.checkAndResumeWipe();
-
-      // Move Hive Init and Migration here to not block main()
-      await HiveService.init();
-      // Older releases kept the resume marker only in encrypted Hive. It was
-      // invisible to the cold check above; adopt it before migrations/UI read
-      // private data, then reopen the stores removed by the recovery.
-      if (await SecureWipeService.checkAndResumeWipe()) {
-        await HiveService.init();
+      // Adım dizisi `BootPreparation.run` içindedir (LIFE-226: açılış testi de
+      // aynı işlevi çağırır). Burada yalnız ekran durumu kalır.
+      final result = await BootPreparation.run(
+        transferGate: ref.read(transferBootGateProvider),
+        onTransferGateProceed: () {
+          if (_transferGate != TransferGateOutcome.proceed && mounted) {
+            setState(() => _transferGate = TransferGateOutcome.proceed);
+          }
+        },
+        isMounted: () => mounted,
+        hydrateAppearance: () => ref
+            .read(appearancePreferencesProvider.notifier)
+            .hydrateFromStorage(),
+        hydrateLocale: () =>
+            ref.read(localePreferencesProvider.notifier).hydrateFromStorage(),
+        // LIFE-155: izin kayıtları Hive açıldıktan sonra okunur. Önbellek
+        // yenilenir (erken okuma boş görmüş olabilir) ve sunucudaki rıza kaydı
+        // yerel karardan geride kaldıysa eşitlenir (eşitse ağ çağrısı yok).
+        // `ref` gerektirdiğinden BootPreparation içinde değil, geri çağrıdadır;
+        // çağrıldığı yer eski sıradakiyle aynı (çökme raporu kapısından sonra,
+        // görünüm/dil okumasından önce).
+        onConsentReadable: () {
+          ref.invalidate(consentSnapshotProvider);
+          // YENİ-55: bayrak kararı ilk okumada verilir (yukarıdaki tazeleme);
+          // bilgi durumu ondan sonra okunsun.
+          ref.invalidate(pendingWithdrawalNoticeProvider);
+          // Bayrak kapatma uyguluyorsa görüntü bir kez diske işlenir
+          // (başarılıysa bayrak da temizlenir); yazılamazsa kapatma bellekte
+          // sürer.
+          unawaited(SecureSettingsConsentStore.persistBootClosure());
+          unawaited(ref.read(consentServiceProvider).retryPending());
+          // LIFE-232: önceki oturumda tamamlanamayan hesap rıza silmeleri
+          // yeniden denenir (depo artık açık; kuyruk yalnız hesap özeti taşır).
+          unawaited(ref.read(consentServiceProvider).retryPendingPurges());
+        },
+      );
+      switch (result.status) {
+        case BootPreparationStatus.transferGateStopped:
+          if (!mounted) return;
+          setState(() => _transferGate = result.gate);
+          return;
+        case BootPreparationStatus.unmounted:
+          return;
+        case BootPreparationStatus.completed:
+          break;
       }
-      await MigrationRunner.run();
-      // Owner rule 2026-10-23: crash reporting (incl. native handlers)
-      // starts only now, when the stored consent can be read.
-      unawaited(CrashReportingRuntime.apply(crashReportingAllowed()));
-      if (!mounted) return;
-      // LIFE-155: izin kayıtları Hive açıldıktan sonra okunur. Önbellek
-      // yenilenir (erken okuma boş görmüş olabilir) ve sunucudaki rıza kaydı
-      // yerel karardan geride kaldıysa eşitlenir (eşitse ağ çağrısı yok).
-      ref.invalidate(consentSnapshotProvider);
-      unawaited(ref.read(consentServiceProvider).retryPending());
-      if (!ref
-          .read(appearancePreferencesProvider.notifier)
-          .hydrateFromStorage()) {
-        throw StateError('Appearance preferences could not be loaded.');
-      }
-      if (!ref.read(localePreferencesProvider.notifier).hydrateFromStorage()) {
-        throw StateError('Locale preferences could not be loaded.');
-      }
-      // LIFEOS-P0-05: move a pre-scoping entitlement into the account scope.
-      // HERE, not in LifeOSApp.initState, because this is the first point at
-      // which the Hive boxes it reads and writes are actually open. The scope
-      // was already set from the restored session in initState, so an
-      // upgrading subscriber adopts their own entitlement; if Supabase was not
-      // ready yet the record lands on 'guest' provisionally and the first real
-      // account to sign in claims it.
-      // Guarded on its own. This is the boot critical path: an exception here
-      // lands in the outer catch, flips the screen to failedStorageInit and
-      // the app never starts. _wipeAppMetaForCurrentScope type-guards this
-      // exact hazard with a comment saying why ("nothing writes one today,
-      // which is exactly why an unguarded cast here is the kind of thing that
-      // only fails in the field") — a corrupt app_meta scopes slice must cost
-      // an unadopted entitlement, recoverable on the next auth change, not a
-      // bricked launch.
-      try {
-        await PremiumService.adoptLegacyEntitlementForCurrentScope();
-      } catch (e) {
-        debugPrint('BootScreen: legacy entitlement adoption failed: $e');
-      }
-      // Bulut eşzamanlama bu sürümde yok: eski sürümlerden kalan açık
-      // tercih sıfırlanır (gizlilik politikasıyla uyum, kCloudSyncAvailable).
-      try {
-        await SyncService.dropUnavailableSyncPreference();
-      } catch (e) {
-        debugPrint('BootScreen: sync preference reset failed: $e');
-      }
-      StartupTracker.mark('T2.5: Hive & Migration done');
     } catch (e) {
       if (!mounted) return;
       setState(() {
@@ -125,6 +116,24 @@ class _BootScreenState extends ConsumerState<BootScreen> {
       _error = null;
     });
 
+    // `appDatabaseProvider` önceki (başarısız) açılışı ÖNBELLEKTE tutar: eski
+    // örnek yeniden denemede aynı hatayı verir. Taze örnek için sağlayıcı
+    // yenilenir, eski örnek beklenerek kapatılır (LIFE-229A).
+    if (ref.read(appDatabaseProvider.exists)) {
+      final stale = ref.read(appDatabaseProvider);
+      ref.invalidate(appDatabaseProvider);
+      try {
+        await stale.close();
+      } catch (e) {
+        if (!mounted) return;
+        setState(() {
+          _status = DbBootStatus.failedUnknown;
+          _error = e;
+        });
+        return;
+      }
+    }
+
     final db = ref.read(appDatabaseProvider);
     final status = await DbOpenGuard.open(db);
 
@@ -142,9 +151,77 @@ class _BootScreenState extends ConsumerState<BootScreen> {
     }
   }
 
+  bool _retryBusy = false;
+
+  /// Kurtarma ekranındaki «Tekrar dene» ve «Yerel veriyi sıfırla»dan sonraki
+  /// yeniden deneme (LIFE-229 A). Her durumda TAM açılışı (`BootPreparation.run`
+  /// → veri tabanı açılışı) koşar. Eskiden veri tabanı hatalarında yalnız
+  /// `_tryBootstrap` koşuyordu: sıfırlamadan sonra Hive yeniden başlamaz,
+  /// taşıma kapısı değerlendirilmez, kullanıcı «Yedeğim var»a kapat-aç yapmadan
+  /// ulaşamazdı. Tam açılış her adımda tekrarlanabilir (`HiveService.init`
+  /// zaten açıksa döner; göç, çökme raporu kapısı ve ayar adımları idempotent).
+  /// Çift dokunuş iki açılış koşturmaz.
+  Future<void> _retryFullBoot() async {
+    if (_retryBusy) return;
+    _retryBusy = true;
+    try {
+      if (!mounted) return;
+      // Kurtarma ekranı yerine yükleme ekranı: hazırlık sürerken ikinci bir
+      // dokunuş mümkün olmaz; hata olursa `_initializeApp` hata durumunu yazar.
+      setState(() {
+        _status = DbBootStatus.loading;
+        _error = null;
+      });
+      // Taze `appDatabaseProvider` örneği `_tryBootstrap` içinde kurulur (#400
+      // ile aynı yerleşim; `_initializeApp` sonunda oraya varır).
+      await _initializeApp();
+    } finally {
+      _retryBusy = false;
+    }
+  }
+
+  bool _transferBusy = false;
+
+  /// Çift dokunuş aynı anda iki sürdürme koşturmasın.
+  Future<void> _retryTransferGate() async {
+    if (_transferBusy) return;
+    _transferBusy = true;
+    try {
+      await _initializeApp();
+    } finally {
+      _transferBusy = false;
+    }
+  }
+
+  Future<void> _abandonTransferAndContinue() async {
+    if (_transferBusy) return;
+    _transferBusy = true;
+    try {
+      try {
+        await TransferBootGate.abandon();
+      } catch (_) {
+        // Bırakılamadıysa kapı yeniden denemede yine durur; veri silinmez.
+      }
+      if (!mounted) return;
+      // Bayrak, sürdürme (kapı + açılış) bitene kadar tutulur.
+      await _initializeApp();
+    } finally {
+      _transferBusy = false;
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
+    if (_transferGate == TransferGateOutcome.restartRequired) {
+      return const TransferRestartScreen();
+    }
+    if (_transferGate == TransferGateOutcome.failed) {
+      return TransferResumeFailedScreen(
+        onRetry: _retryTransferGate,
+        onAbandon: _abandonTransferAndContinue,
+      );
+    }
     if (_status == DbBootStatus.success) {
       if (!_didRefreshRouter) {
         _didRefreshRouter = true;
@@ -270,9 +347,9 @@ class _BootScreenState extends ConsumerState<BootScreen> {
     return RecoveryScreen(
       status: _status,
       error: _error,
-      onRetry: _status == DbBootStatus.failedStorageInit
-          ? _initializeApp
-          : _tryBootstrap,
+      // LIFE-229 A: her kolda tam açılış (sıfırlamadan sonra Hive + taşıma
+      // kapısı yeniden); yalnız veri tabanını yeniden açmak yetmezdi.
+      onRetry: _retryFullBoot,
     );
   }
 }

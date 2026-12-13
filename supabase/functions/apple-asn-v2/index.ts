@@ -9,7 +9,7 @@
 //   - Notification body:  https://developer.apple.com/documentation/appstoreservernotifications/responsebodyv2
 //   - Verifying the JWS:  https://developer.apple.com/documentation/appstoreservernotifications/verifying-the-signature-of-a-store-server-notification
 
-import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.4";
+import { createClient } from "npm:@supabase/supabase-js@2.45.4";
 
 import {
   createAppleHandler,

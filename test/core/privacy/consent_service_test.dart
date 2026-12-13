@@ -73,6 +73,125 @@ void main() {
     now = DateTime.utc(2026, 12, 3, 9);
   });
 
+  group('LIFE-224 hesap başına kayıt (servis)', () {
+    test('A→B→A: B verince A\'nın kaydı ve sunucu eşlemesi korunur; A dönünce '
+        'sunucuya yeniden gitmez', () async {
+      final s = make();
+      await s.grant(ConsentPurpose.aiTransfer, source: 'a');
+      expect(remote.calls, ['PUT user-a ai-text-v2 normal']);
+      account = 'user-b';
+      await s.grant(ConsentPurpose.aiTransfer, source: 'b');
+      expect(remote.calls.last, 'PUT user-b ai-text-v2 normal');
+      expect(store.synced['user-a'], 'normal', reason: 'A eşlemesi bozulmadı');
+      account = 'user-a';
+      remote.calls.clear();
+      expect(await s.retryPending(), isTrue);
+      expect(remote.calls, isEmpty, reason: 'A zaten eşit: ağ çağrısı yok');
+      expect(
+        s.snapshot.isGranted(ConsentPurpose.aiTransfer, accountId: 'user-a'),
+        isTrue,
+      );
+      expect(
+        s.snapshot.history(ConsentPurpose.aiTransfer, accountId: 'user-a'),
+        hasLength(1),
+      );
+    });
+
+    test('oturumsuz geri çekme: A ve B\'nin kaydını kapatır; sunucuya hesap '
+        'oturum açınca DELETE gider', () async {
+      final s = make();
+      await s.grant(ConsentPurpose.aiTransfer, source: 'a');
+      account = 'user-b';
+      await s.grant(ConsentPurpose.aiTransfer, source: 'b');
+      remote.calls.clear();
+      account = null;
+      final r = await s.withdraw(ConsentPurpose.aiTransfer, source: 'cikis');
+      expect(r.outcome, ConsentOutcome.serverPending);
+      for (final a in ['user-a', 'user-b']) {
+        expect(
+          s.snapshot.status(ConsentPurpose.aiTransfer, accountId: a),
+          ConsentStatus.withdrawn,
+          reason: a,
+        );
+      }
+      expect(remote.calls, isEmpty, reason: 'oturum yok: ağ yok');
+      account = 'user-a';
+      expect(await s.retryPending(), isTrue);
+      expect(remote.calls, ['DELETE user-a']);
+      account = 'user-b';
+      expect(await s.retryPending(), isTrue);
+      expect(remote.calls, ['DELETE user-a', 'DELETE user-b']);
+    });
+
+    test(
+      'purgeAccount: yalnız o hesabın olayları ve eşleme kaydı gider',
+      () async {
+        final s = make();
+        await s.grant(ConsentPurpose.aiTransfer, source: 'a');
+        account = 'user-b';
+        await s.grant(ConsentPurpose.aiTransfer, source: 'b');
+        expect(await s.purgeAccount('user-a'), isTrue);
+        expect(
+          store.read().history(ConsentPurpose.aiTransfer, accountId: 'user-a'),
+          isEmpty,
+        );
+        expect(store.synced.containsKey('user-a'), isFalse);
+        expect(store.synced['user-b'], 'normal');
+        expect(
+          ui.isGranted(ConsentPurpose.aiTransfer, accountId: 'user-b'),
+          isTrue,
+          reason: 'arayüz durumu tazelendi',
+        );
+      },
+    );
+
+    test(
+      'yazılamayan geri çekme + başka hesabın purge\'ü: kapı yeniden AÇILMAZ',
+      () async {
+        final s = make();
+        await s.grant(ConsentPurpose.crashReport, source: 'a');
+        account = 'user-b';
+        await s.grant(ConsentPurpose.crashReport, source: 'b');
+        store.failWrites = true;
+        final r = await s.withdraw(ConsentPurpose.crashReport, source: 'b-cek');
+        expect(r.outcome, ConsentOutcome.withdrawnUnsaved);
+        expect(
+          s.snapshot.isGranted(ConsentPurpose.crashReport, accountId: 'user-b'),
+          isFalse,
+        );
+        store.failWrites = false;
+        expect(await s.purgeAccount('user-a'), isTrue);
+        expect(
+          s.snapshot.isGranted(ConsentPurpose.crashReport, accountId: 'user-b'),
+          isFalse,
+          reason: 'B\'nin yazılamayan geri çekmesi purge ile kaybolmadı',
+        );
+        expect(
+          s.snapshot.history(ConsentPurpose.crashReport, accountId: 'user-a'),
+          isEmpty,
+        );
+      },
+    );
+
+    test(
+      'purgeAccount yazım hatasında false döner ve kayıt bozulmaz',
+      () async {
+        final s = make();
+        await s.grant(ConsentPurpose.aiTransfer, source: 'a');
+        store.failWrites = true;
+        expect(await s.purgeAccount('user-a'), isFalse);
+        store.failWrites = false;
+        expect(
+          store.read().isGranted(
+            ConsentPurpose.aiTransfer,
+            accountId: 'user-a',
+          ),
+          isTrue,
+        );
+      },
+    );
+  });
+
   group('R1 yapay zekâ aktarımı', () {
     test(
       'ver: yerel kayıt + sunucuya PUT {normal}; kayıt metin/zaman/ekran taşır',
@@ -83,7 +202,10 @@ void main() {
         );
         expect(r.outcome, ConsentOutcome.done);
         expect(remote.calls, ['PUT user-a ai-text-v2 normal']);
-        final e = store.read().entry(ConsentPurpose.aiTransfer)!;
+        final e = store.read().entry(
+          ConsentPurpose.aiTransfer,
+          accountId: 'user-a',
+        )!;
         expect(e.granted, isTrue);
         expect(e.textVersion, 'ai-text-v2');
         expect(e.source, 'chat.disclosure');
@@ -115,7 +237,13 @@ void main() {
         store.read().status(ConsentPurpose.aiTransfer, accountId: 'user-a'),
         ConsentStatus.withdrawn,
       );
-      expect(store.read().entry(ConsentPurpose.aiTransfer)!.decidedAt, now);
+      expect(
+        store
+            .read()
+            .entry(ConsentPurpose.aiTransfer, accountId: 'user-a')!
+            .decidedAt,
+        now,
+      );
       expect(store.synced['user-a'], '');
     });
 
@@ -214,7 +342,7 @@ void main() {
         // Uygulama güncellendi: R2 kaydı eski metin sürümünde kaldı.
         store = InMemoryConsentStore(
           initial: ConsentSnapshot([
-            store.read().entry(ConsentPurpose.aiTransfer)!,
+            store.read().entry(ConsentPurpose.aiTransfer, accountId: 'user-a')!,
             ConsentEntry(
               purpose: ConsentPurpose.health,
               granted: true,
@@ -314,7 +442,10 @@ void main() {
         await s.grant(ConsentPurpose.aiTransfer, source: 'again');
         expect(remote.calls, ['PUT user-a ai-text-v2 normal']);
         expect(
-          store.read().entry(ConsentPurpose.aiTransfer)!.textVersion,
+          store
+              .read()
+              .entry(ConsentPurpose.aiTransfer, accountId: 'user-a')!
+              .textVersion,
           'ai-text-v2',
         );
       },
@@ -555,10 +686,14 @@ void main() {
         for (final p in [ConsentPurpose.health, ConsentPurpose.crashReport]) {
           expect(
             s.snapshot.status(p, accountId: 'user-b'),
-            ConsentStatus.otherAccount,
+            ConsentStatus.notAsked,
           );
           expect(s.snapshot.isGranted(p, accountId: 'user-b'), isFalse);
-          expect(s.snapshot.entry(p)!.granted, isTrue, reason: 'silinmedi');
+          expect(
+            s.snapshot.entry(p, accountId: 'user-a')!.granted,
+            isTrue,
+            reason: 'silinmedi',
+          );
         }
         account = null;
         expect(
@@ -578,22 +713,35 @@ void main() {
       },
     );
 
-    test('yeni sahip yeniden rıza verir: kayıt onun adına geçer', () async {
-      final s = make();
-      await s.grant(ConsentPurpose.health, source: 'a');
-      account = 'user-b';
-      final r = await s.grant(ConsentPurpose.health, source: 'b');
-      expect(r.outcome, ConsentOutcome.done);
-      expect(s.snapshot.entry(ConsentPurpose.health)!.accountId, 'user-b');
-      expect(
-        s.snapshot.isGranted(ConsentPurpose.health, accountId: 'user-b'),
-        isTrue,
-      );
-      expect(
-        s.snapshot.isGranted(ConsentPurpose.health, accountId: 'user-a'),
-        isFalse,
-      );
-    });
+    test(
+      'yeni sahip rıza verir: kendi kaydı; A\'nınki EZİLMEZ (A→B→A)',
+      () async {
+        final s = make();
+        await s.grant(ConsentPurpose.health, source: 'a');
+        account = 'user-b';
+        final r = await s.grant(ConsentPurpose.health, source: 'b');
+        expect(r.outcome, ConsentOutcome.done);
+        expect(
+          s.snapshot
+              .entry(ConsentPurpose.health, accountId: 'user-b')!
+              .accountId,
+          'user-b',
+        );
+        expect(
+          s.snapshot.isGranted(ConsentPurpose.health, accountId: 'user-b'),
+          isTrue,
+        );
+        expect(
+          s.snapshot.isGranted(ConsentPurpose.health, accountId: 'user-a'),
+          isTrue,
+          reason: 'A dönünce kendi kaydı geçerli',
+        );
+        expect(
+          store.read().log.where((e) => e.purpose == ConsentPurpose.health),
+          hasLength(2),
+        );
+      },
+    );
 
     test('hesapsız geri çekme (kapatma) yine çalışır: kapı kapanır', () async {
       final s = make();
@@ -710,7 +858,7 @@ void main() {
       await s.grant(ConsentPurpose.externalAccess, source: 's');
       expect(
         s.snapshot.status(ConsentPurpose.externalAccess, accountId: 'user-b'),
-        ConsentStatus.otherAccount,
+        ConsentStatus.notAsked,
       );
     });
 
@@ -758,6 +906,130 @@ void main() {
     );
   });
 
+  group('LIFE-225 yazılamayan geri çekme (servis + depo örtüsü)', () {
+    test('depo geri çekmeyi tutar ve bayrağı yazar; servis, depo ve arayüz '
+        'aynı kapalı kararı görür', () async {
+      final s = make();
+      await s.grant(ConsentPurpose.crashReport, source: 'a');
+      expect(store.pendingFlagRaised, isFalse);
+      store.failWrites = true;
+      final r = await s.withdraw(ConsentPurpose.crashReport, source: 'x');
+      expect(r.outcome, ConsentOutcome.withdrawnUnsaved);
+      expect(store.pendingFlagRaised, isTrue);
+      for (final snap in [s.snapshot, store.read(), ui]) {
+        expect(
+          snap.isGranted(ConsentPurpose.crashReport, accountId: 'user-a'),
+          isFalse,
+        );
+      }
+    });
+
+    test('sonraki başarılı karar örtüyü ve bayrağı temizler; sonraki verme '
+        'normal açar', () async {
+      final s = make();
+      await s.grant(ConsentPurpose.crashReport, source: 'a');
+      store.failWrites = true;
+      await s.withdraw(ConsentPurpose.crashReport, source: 'x');
+      store.failWrites = false;
+      expect(
+        (await s.grant(ConsentPurpose.health, source: 'h')).outcome,
+        ConsentOutcome.done,
+      );
+      expect(store.pendingFlagRaised, isFalse, reason: 'bayrak silindi');
+      expect(
+        store.read().isGranted(ConsentPurpose.crashReport, accountId: 'user-a'),
+        isFalse,
+        reason: 'geri çekme artık diskte',
+      );
+      expect(
+        (await s.grant(ConsentPurpose.crashReport, source: 'again')).outcome,
+        ConsentOutcome.done,
+      );
+      expect(
+        s.snapshot.isGranted(ConsentPurpose.crashReport, accountId: 'user-a'),
+        isTrue,
+        reason: 'bayat örtü yeniden verilen izni kapatmaz',
+      );
+    });
+
+    test('bayrak da yazılamazsa (çift hata) sonuç yine withdrawnUnsaved ve '
+        'bu süreçte kapalı', () async {
+      final s = make();
+      await s.grant(ConsentPurpose.crashReport, source: 'a');
+      store
+        ..failWrites = true
+        ..failFlag = true;
+      final r = await s.withdraw(ConsentPurpose.crashReport, source: 'x');
+      expect(r.outcome, ConsentOutcome.withdrawnUnsaved);
+      expect(store.pendingFlagRaised, isFalse);
+      expect(
+        s.snapshot.isGranted(ConsentPurpose.crashReport, accountId: 'user-a'),
+        isFalse,
+      );
+    });
+
+    test('niyet önce: geri çekmede bayrak yazımdan ÖNCE kurulur ve başarılı '
+        'yazım siler; vermede bayrak hiç kurulmaz', () async {
+      final probe = _ProbeStore();
+      store = probe;
+      final s = make();
+      await s.grant(ConsentPurpose.crashReport, source: 'a');
+      expect(probe.flagAtWrite, [false], reason: 'verme: bayrak yok');
+      await s.withdraw(ConsentPurpose.crashReport, source: 'b');
+      expect(probe.flagAtWrite, [
+        false,
+        true,
+      ], reason: 'geri çekme: önce bayrak');
+      expect(probe.pendingFlagRaised, isFalse, reason: 'başarılı yazım sildi');
+    });
+
+    test('yazım ATARSA: geri çekme örtüde kalır (kapalı, bayrak var); verme '
+        'storageFailed ve izin açılmaz', () async {
+      final probe = _ProbeStore();
+      store = probe;
+      final s = make();
+      await s.grant(ConsentPurpose.crashReport, source: 'a');
+      probe.throwOnWrite = true;
+      final w = await s.withdraw(ConsentPurpose.crashReport, source: 'x');
+      expect(w.outcome, ConsentOutcome.withdrawnUnsaved);
+      expect(
+        s.snapshot.isGranted(ConsentPurpose.crashReport, accountId: 'user-a'),
+        isFalse,
+      );
+      expect(probe.pendingFlagRaised, isTrue);
+      final g = await s.grant(ConsentPurpose.health, source: 'h');
+      expect(g.outcome, ConsentOutcome.storageFailed);
+      expect(
+        s.snapshot.isGranted(ConsentPurpose.health, accountId: 'user-a'),
+        isFalse,
+      );
+    });
+
+    test('yazılamayan VERME örtü ve bayrak üretmez', () async {
+      store.failWrites = true;
+      final r = await make().grant(ConsentPurpose.crashReport, source: 'a');
+      expect(r.outcome, ConsentOutcome.storageFailed);
+      expect(store.pendingFlagRaised, isFalse);
+      expect(store.read(), ConsentSnapshot.empty);
+    });
+
+    test(
+      'R2: yazılamayan geri çekmeden sonra başka karar kapıyı açmaz',
+      () async {
+        final s = make();
+        await s.grant(ConsentPurpose.health, source: 'a');
+        store.failWrites = true;
+        await s.withdraw(ConsentPurpose.health, source: 'x');
+        store.failWrites = false;
+        await s.grant(ConsentPurpose.crashReport, source: 'c');
+        expect(
+          s.snapshot.isGranted(ConsentPurpose.health, accountId: 'user-a'),
+          isFalse,
+        );
+      },
+    );
+  });
+
   test(
     '"Şimdi değil": hiçbir şey yazılmaz, hiçbir ağ/etki yok (izin kapalı kalır)',
     () {
@@ -770,6 +1042,19 @@ void main() {
       expect(effects.calls, isEmpty);
     },
   );
+}
+
+/// Yazım anında bayrağın durumunu kaydeder; isteğe bağlı yazımı atar.
+class _ProbeStore extends InMemoryConsentStore {
+  final flagAtWrite = <bool>[];
+  bool throwOnWrite = false;
+
+  @override
+  Future<bool> write(ConsentSnapshot snapshot) async {
+    flagAtWrite.add(pendingFlagRaised);
+    if (throwOnWrite) throw StateError('yazım attı');
+    return super.write(snapshot);
+  }
 }
 
 class _ThrowingEffects implements ConsentEffects {

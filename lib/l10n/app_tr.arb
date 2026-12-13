@@ -1,4 +1,9 @@
 {
+  "pendingWithdrawalBannerLabel": "Gizlilik bildirimi",
+  "pendingWithdrawalBannerClosed": "Bazı izinler güvenliğin için kapatıldı.",
+  "pendingWithdrawalBannerLoopStopped": "Bazı izinleri kapatma işlemini tamamlayamadık, bu yüzden yeniden denemeyi durdurduk.",
+  "pendingWithdrawalBannerOk": "Tamam",
+  "pendingWithdrawalBannerReopen": "İzinleri yeniden aç",
   "bloodCatalogRangeTitle": "Bu aralıklar hakkında",
   "bloodCatalogRangeBody": "Bunlar katalog aralıklarıdır; laboratuvar raporundaki aralıklar değildir. Kendi raporundaki birimleri ve referans aralığını kontrol et.",
   "bloodCatalogReviewTitle": "Sonuçlarını değerlendir",
@@ -127,7 +132,7 @@
   "biologicalAge": "Biyolojik Yaş",
   "brainTopBarLabel": "Beyin",
   "brainCrossPatternsHero": "Çapraz örüntüler.",
-  "brainInsightsLoadError": "İçgörüler yüklenemedi: {error}",
+  "appFailureDetailsLabel": "Ayrıntı",
   "@brainInsightsLoadError": {
     "placeholders": {
       "error": {}
@@ -363,12 +368,6 @@
   "brainSettingsSubtitle": "Beynin kullanılabilirliğini, yerel depolamayı ve gizlilik seçimlerini yönet.",
   "brainSettingsPrivacySection": "🔒 GİZLİLİK",
   "brainSettingsAiModelSection": "🧩 AI MODEL DURUMU",
-  "brainSettingsModelReadError": "Model durumu okunamadı: {error}",
-  "@brainSettingsModelReadError": {
-    "placeholders": {
-      "error": {}
-    }
-  },
   "brainSettingsPreparing": "Hazırlanıyor…",
   "brainSettingsDownloadAi": "Beyin AI'sını indir",
   "brainModelDownloadConfirmTitle": "AI modeli indirilsin mi?",
@@ -389,7 +388,6 @@
   "aiReportNoteHint": "Detay ekle (isteğe bağlı)",
   "aiReportSubmit": "Raporu gönder",
   "aiReportSaved": "Teşekkürler — raporun bu cihazda saklandı.",
-  "brainSettingsCellCountReadError": "Hücre sayısı okunamadı: {error}",
   "@brainSettingsCellCountReadError": {
     "placeholders": {
       "error": {}
@@ -782,12 +780,6 @@
   "educationTrackerDetailAddToWeeklyPackage": "Haftalık pakete ekle",
   "educationWeeklyReviewAppBar": "Eğitim · Haftalık Değerlendirme",
   "educationWeeklyReviewExporting": "Rapor dışa aktarılıyor...",
-  "educationWeeklyReviewError": "Hata: {error}",
-  "@educationWeeklyReviewError": {
-    "placeholders": {
-      "error": {}
-    }
-  },
   "educationWeeklyReviewThisWeek": "BU HAFTA",
   "educationWeeklyReviewSubtitle": "Haftalık performansın.",
   "educationWeeklyReviewWeeklyPerformance": "HAFTALIK PERFORMANS",
@@ -963,12 +955,6 @@
   "financeNewsSectionMarketSummary": "PİYASA ÖZETİ",
   "financeNewsHeroTitle": "Bugünün başlıkları.",
   "financeNewsEmptyState": "Haber yok.",
-  "financeNewsErrorPrefix": "Hata: {error}",
-  "@financeNewsErrorPrefix": {
-    "placeholders": {
-      "error": {}
-    }
-  },
   "financeNewsSentimentPositive": "Yükseliş",
   "financeNewsSentimentNegative": "Düşüş",
   "financeNewsSentimentNeutral": "Nötr",
@@ -1067,12 +1053,6 @@
   "healthWellnessScoreMenuSub": "Günlük hazır olma & alan dağılımı",
   "healthReadinessLabel": "HAZIRLIK",
   "healthMetricMovement": "Hareket",
-  "healthErrorWithDetail": "Hata: {error}",
-  "@healthErrorWithDetail": {
-    "placeholders": {
-      "error": {}
-    }
-  },
   "healthBiologyVitalsHeader": "BİYOLOJİ & VİTALLER",
   "healthVitalTrendsTitle": "Vital trendler ve panel.",
   "healthVitalTrendsHeader": "VITAL TRENDLER",
@@ -1198,12 +1178,6 @@
   "healthInteractionWarning": "Etkileşim uyarısı",
   "healthInteractionWarningBody": "Magnezyum ve antibiyotikler 2 saat içinde alınırsa etkileşim olası.",
   "healthSupplementStackHeader": "SUPPLEMENT STACK",
-  "healthMedSaveFailedSnack": "İlaç kaydedilemedi: {error}",
-  "@healthMedSaveFailedSnack": {
-    "placeholders": {
-      "error": {}
-    }
-  },
   "healthVitalsTopBarLabel": "Sağlık · Vitals",
   "healthVitalSignalsTitle": "Yaşamsal sinyaller.",
   "healthBloodworkTopBarLabel": "Sağlık · Biyoloji · Kan tahlili",
@@ -1641,12 +1615,6 @@
       "name": {}
     }
   },
-  "miscLoadFailed": "Yüklenemedi: {error}",
-  "@miscLoadFailed": {
-    "placeholders": {
-      "error": {}
-    }
-  },
   "miscProgramDetailTopBarLabel": "Program",
   "miscProgramDayProgressPill": "Gün {currentDay} · {completed}/{total}",
   "@miscProgramDayProgressPill": {
@@ -1789,12 +1757,6 @@
   "miscPaywallPurchasePending": "Satın alma onay bekliyor. Onaylandığında bilgilendirileceksin.",
   "miscPaywallRestoreFailed": "Geri yükleme başarısız: {error}",
   "@miscPaywallRestoreFailed": {
-    "placeholders": {
-      "error": {}
-    }
-  },
-  "miscPaywallPurchaseFailed": "Satın alma başarısız: {error}",
-  "@miscPaywallPurchaseFailed": {
     "placeholders": {
       "error": {}
     }
@@ -2148,12 +2110,6 @@
   "settingsSignedOutSnack": "Oturum kapatıldı.",
   "settingsSignedOutRemoteUnconfirmedSnack": "Bu cihazda oturum kapatıldı. Sunucudaki oturum iptali doğrulanamadı.",
   "settingsSignOutProviderBlockedSnack": "Sağlayıcı bilgileri kaldırılamadı. Oturumu kapatmayı yeniden dene.",
-  "settingsSignOutFailedSnack": "Oturum kapatılamadı: {error}",
-  "@settingsSignOutFailedSnack": {
-    "placeholders": {
-      "error": {}
-    }
-  },
   "settingsRowPlansTitle": "Planlar / Yükselt",
   "settingsRowPlansSub": "Free / Premium — mağaza seçenekleri",
   "settingsSectionData": "VERİ",
@@ -2167,7 +2123,6 @@
   "settingsRowSyncNowSub": "Bulutla elle senkronizasyon",
   "settingsSyncStartedSnack": "Senkronizasyon başlatıldı.",
   "settingsSyncDoneSnack": "Senkron tamamlandı — verilerin güncel.",
-  "settingsSyncFailedSnack": "Senkron başarısız: {error}",
   "settingsSyncHeldSub": "Bazı kayıtlar bekletiliyor — incelemek için dokun",
   "settingsSyncHeldDialogTitle": "Bekletilen kayıtlar",
   "settingsSyncHeldDialogBody": "Bu cihaz 30 günden uzun süre çevrimdışı kaldı; sunucuda artık olmayan bazı kayıtlar yüklenmedi — başka bir cihaz bunları silmiş olabilir. Yeniden eşitleme önce bu cihaza yedek alır, sonra sunucudaki tam durumu yükler (sunucu geçerlidir, silinmiş kayıtlar silinmiş kalır) ve gönderilmemiş değişikliklerini yeniden yollar. Başka yerde silinmiş kayıtlara ait değişiklikler atılır.",
@@ -2195,7 +2150,6 @@
   "doctorReportPeriod90": "Son 90 gün",
   "doctorReportNote": "PDF, klinisyenlerle kolay paylaşım için İngilizce oluşturulur. Sen paylaşmadıkça hiçbir şey cihazından çıkmaz.",
   "doctorReportGenerate": "Oluştur ve paylaş",
-  "doctorReportFailed": "Rapor oluşturulamadı: {error}",
   "settingsRowBackupTitle": "Yedek",
   "settingsRowBackupSub": "Kısmi yerel yedek",
   "settingsRowArchiveTitle": "Arşiv",
@@ -2619,12 +2573,6 @@
       "email": {}
     }
   },
-  "authResetFailed": "Sıfırlama gönderilemedi: {error}",
-  "@authResetFailed": {
-    "placeholders": {
-      "error": {}
-    }
-  },
   "categoriesValueWithUnit": "Değer ({unit})",
   "@categoriesValueWithUnit": {
     "placeholders": {
@@ -2753,18 +2701,6 @@
   "@onboardingItemsCount": {
     "placeholders": {
       "count": {}
-    }
-  },
-  "onboardingSetupFailedRetry": "Kurulum başarısız: {error}. Tekrar dene.",
-  "@onboardingSetupFailedRetry": {
-    "placeholders": {
-      "error": {}
-    }
-  },
-  "onboardingSetupFailed": "Kurulum başarısız: {error}",
-  "@onboardingSetupFailed": {
-    "placeholders": {
-      "error": {}
     }
   },
   "programsDurationDays": "{days} gün",
@@ -3116,7 +3052,6 @@
   "templatesUseCta": "Bu Şablonu Kullan",
   "templatesCustomizeFirst": "Önce özelleştir",
   "templatesStartStepByStep": "Adım adım başlat",
-  "templatesSaveFailed": "Rutin kaydedilemedi: {error}",
   "@templatesSaveFailed": {
     "placeholders": {
       "error": {}
@@ -3147,7 +3082,6 @@
   "templatesBack": "Geri",
   "templatesFinishAddRoutine": "Bitir ve rutine ekle",
   "templatesNextStep": "Sonraki adım",
-  "templatesAddFailed": "Eklenemedi: {error}",
   "@templatesAddFailed": {
     "placeholders": {
       "error": {}
@@ -3345,6 +3279,7 @@
   "authErrorSessionExpired": "Oturumunun süresi dolmuş. Yeniden giriş yap.",
   "authErrorSessionChanged": "Oturumun değişti. Devam etmek için yeni bir sıfırlama bağlantısı aç.",
   "authErrorUnavailable": "İşlem tamamlanamadı. Yeniden dene.",
+  "authErrorNotInThisVersion": "Bu sürümde hesap girişi kullanılamıyor. Verilerin bu telefonda durur.",
   "onb2HeroTitle": "Hayatının tamamını gören bir AI.",
   "onb2HeroTitleNoAi": "Hayatının tamamı, tek bir yerde.",
   "onb2HeroQuote": "Yerel kayıt. Elle girişler çevrimdışı çalışır.",
@@ -4737,16 +4672,7 @@
     }
   },
   "aiJournalCloudDisabled": "AI etkin değil. Metniniz korundu; manuel giriş yapabilirsiniz.",
-  "aiJournalStatusError": "Hata: {error}",
   "@aiJournalStatusError": {
-    "placeholders": {
-      "error": {
-        "type": "String"
-      }
-    }
-  },
-  "routinesBuilderSaveFailedSnack": "Kaydedilemedi: {error}",
-  "@routinesBuilderSaveFailedSnack": {
     "placeholders": {
       "error": {
         "type": "String"
@@ -4785,6 +4711,9 @@
   "sysRecoverySecurityWarning": "GÜVENLİK UYARISI",
   "sysRecoveryDbFailed": "Veritabanı açılamadı.",
   "sysRecoveryKeyAccessUnavailable": "Uygulama şu anda verilerinizin güvenlik anahtarına erişemiyor. Güvenli depolama erişimi geri geldiğinde yeniden deneyin veya destek alın. Yerel verileri sıfırlamak anahtar erişimini geri getirmez.",
+  "sysRecoveryKeyMissingBody": "Verileriniz hâlâ bu telefonda, ancak güvenlik anahtarı telefon yedeklenirken ya da değiştirilirken birlikte aktarılmadı.\n\nEski telefonunuzda uygulamayı güncelleyin ve Ayarlar'daki “{feature}” ile taşıma dosyası oluşturun. Ya da bu telefonu şifreli bir bilgisayar yedeğinden yeniden kurun.\n\nEski telefonunuz artık elinizde değilse bu veriler açılamaz. Sıfırlayıp yeniden başlayabilirsiniz.",
+  "sysRecoveryKeyMissingBodyAndroid": "Verileriniz hâlâ bu telefonda, ancak güvenlik anahtarı telefon yedeklenirken ya da değiştirilirken birlikte aktarılmadı.\n\nEski telefonunuzda uygulamayı güncelleyin ve Ayarlar'daki “{feature}” ile taşıma dosyası oluşturun.\n\nEski telefonunuz artık elinizde değilse bu veriler açılamaz. Sıfırlayıp yeniden başlayabilirsiniz.",
+  "sysRecoveryKeyMissingResetNote": "Sıfırlamak, bu telefondaki verileri kalıcı olarak siler ve geri alınamaz.",
   "sysRecoveryRetry": "Tekrar dene",
   "sysRecoveryResetLocalDestructive": "Yerel veriyi sıfırla (yıkıcı)",
   "sysRecoveryResetTitle": "Tüm Yerel Veriler Sıfırlansın mı?",
@@ -4802,7 +4731,6 @@
     }
   },
   "sysRecoveryConfirm": "Onayla",
-  "sysRecoveryResetFailed": "Sıfırlama başarısız: {error}",
   "@sysRecoveryResetFailed": {
     "placeholders": {
       "error": {
@@ -5578,7 +5506,6 @@
   "importDecimalSepComma": "Virgül (1234,56)",
   "importReasonAmbiguousNumber": "Belirsiz sayı — ondalık ayracı seçin",
   "importWarnMultiMood": "Bazı günlerde birden fazla ruh hâli kaydı vardı — yalnız dosyada en son görünen tutuldu.",
-  "importErrorRead": "Dosya okunamadı: {error}",
   "@importErrorRead": {
     "placeholders": {
       "error": {
@@ -6207,6 +6134,107 @@
   "chatAskLifestyleTitle": "Adı anlayamadım, hiçbir şey kaydetmedim. Örnek: Severance izledim · Dune'u okumaya başladım · hobi: satranç",
   "chatEditKindLifestyle": "yaşam tarzı kaydı",
   "chatEditFixLifestyleUnsupported": "Yaşam tarzı kaydını sohbetten düzeltemiyorum. Sil ve doğru bilgiyle yeniden ekle. Hiçbir şeyi değiştirmedim.",
+  "xferFeatureName": "Telefon değiştiriyorum",
+  "xferNewPhoneEntry": "Eski telefonumdan yedeğim var",
+  "xferSettingsSub": "Verilerinizi şifreli bir dosyayla yeni telefona taşıyın",
+  "xferExportIntro": "Verilerinizle şifreli bir dosya ve bir kod oluşturulur. Dosyayı yeni telefonunuza alın, orada kodu girin. Dosyayı siz paylaşmadıkça hiçbir şey bu telefondan çıkmaz.",
+  "xferExportCreate": "Taşıma dosyası oluştur",
+  "xferExportWorking": "Dosyanız hazırlanıyor…",
+  "xferExportCodeTitle": "Taşıma kodunuz",
+  "xferExportCodeNote": "Bu kodu bir yere yazın ya da güvenli bir yerde saklayın. Dosya kodsuz açılamaz ve uygulama kodu saklamaz. Kodu dosyayla birlikte göndermeyin.",
+  "xferExportShare": "Dosyayı paylaş",
+  "xferExportErrKeys": "Bu telefondaki güvenlik anahtarı okunamadı, bu yüzden hiçbir şey paketlenmedi. Hiçbir şey değişmedi. Yeniden deneyin; sürerse {contact} adresine yazın.",
+  "xferExportErrDatabase": "Verileriniz paketlemek için açılamadı. Hiçbir şey değişmedi. Yeniden deneyin; sürerse {contact} adresine yazın.",
+  "xferExportErrConsistency": "Verilerinizin tutarlı bir kopyası şu an alınamadı. Hiçbir şey değişmedi. Diğer uygulamaları kapatıp yeniden deneyin.",
+  "xferExportErrVerify": "Kopya doğrulanamadı, bu yüzden dosya oluşturulmadı. Hiçbir şey değişmedi. Yeniden deneyin.",
+  "xferExportErrUnsupported": "Bu telefonda bu sürümün güvenle paketleyemediği bir veri dosyası var; bu yüzden taşıma dosyası oluşturulmadı: eksik veri içeren bir dosya, hiç dosya olmamasından daha kötüdür. Bu telefondaki verileriniz olduğu gibi duruyor. Taşımanız için {contact} adresine yazın, size yardım edelim.",
+  "xferExportErrOther": "Taşıma dosyası oluşturulamadı. Hiçbir şey değişmedi. Yeniden deneyin; sürerse {contact} adresine yazın.",
+  "xferContactSupport": "Destekle iletişime geç",
+  "xferRestoreIntro": "Eski telefonunuzda oluşturduğunuz taşıma dosyasını seçin ve kodunu girin. Bu yalnızca henüz LifeOS verisi olmayan bir telefonda çalışır.",
+  "xferRestorePickFile": "Taşıma dosyasını seç",
+  "xferRestoreFileChosen": "Dosya: {name}",
+  "xferRestoreCodeLabel": "Taşıma kodu",
+  "xferRestoreStart": "Verilerimi bu telefona taşı",
+  "xferRestoreWorking": "Dosya denetleniyor ve verileriniz taşınıyor…",
+  "xferRestoreErrCodeFormat": "Bu bir taşıma koduna benzemiyor. Kontrol edip yeniden deneyin.",
+  "xferRestoreErrWrong": "Kod yanlış ya da dosya bozuk. Bu telefonda hiçbir şey değişmedi. Kodu ve dosyayı kontrol edin.",
+  "xferRestoreErrNotPackage": "Bu bir LifeOS taşıma dosyası değil. Hiçbir şey değişmedi.",
+  "xferRestoreErrNewer": "Bu dosya LifeOS'un daha yeni bir sürümüyle oluşturulmuş. Bu telefondaki uygulamayı güncelleyip yeniden deneyin. Hiçbir şey değişmedi.",
+  "xferRestoreErrDamaged": "Dosya eksik ya da bozuk. Eski telefondan yeniden kopyalayın. Hiçbir şey değişmedi.",
+  "xferRestoreErrHasData": "Bu telefonda zaten LifeOS verisi var, bu yüzden hiçbir şey değiştirilmedi. Taşıma yalnızca verisi olmayan bir telefona yapılır.",
+  "xferRestoreErrStorage": "Telefonun güvenli deposu şu an okunamadı. Hiçbir şey değişmedi. Biraz sonra yeniden deneyin.",
+  "xferRestoreErrPlacement": "Verilerinizin taşınması yarıda kesildi. Dosyalarınız güvende. LifeOS'u tamamen kapatıp yeniden açın; kaldığı yerden sürecek.",
+  "xferRestoreErrPending": "Yarım kalmış bir taşıma var. Sürdürmek için LifeOS'u tamamen kapatıp yeniden açın.",
+  "xferRestoreErrOther": "Verileriniz taşınamadı. Hiçbir şey silinmedi. Yeniden deneyin; sürerse {contact} adresine yazın.",
+  "xferRestoreDoneTitle": "Verileriniz bu telefonda",
+  "xferRestoreDoneBody": "Devam etmek için LifeOS'u tamamen kapatıp yeniden açın.",
+  "xferRestoreAsideNote": "Bu telefonda okunamayan dosyalar silinmedi, ayrı bir yere alındı.",
+  "xferResumeFailedTitle": "Taşıma yarıda kaldı",
+  "xferResumeFailedBody": "LifeOS verilerinizin taşınmasını bitiremedi. Hiçbir şey silinmedi. Yeniden deneyebilir ya da bu taşımayı bırakıp uygulamayı normal açabilirsiniz.",
+  "xferResumeAbandon": "Bu taşımayı bırak",
+  "xferLegacyTitle": "Eski şifresiz yedekler",
+  "xferLegacyBody": "Önceki sürümlerden kalan yedek dosyaları: {count}. Bu telefonda şifresiz duruyor ve kayıtlarınızı düz metin olarak içeriyor.",
+  "xferLegacyHint": "Bir kopya saklamak ister misiniz? Önce “{feature}” ile şifreli bir dosya oluşturun.",
+  "xferLegacyDelete": "Sil",
+  "xferLegacyKeep": "Şimdilik kalsın",
+  "xferLegacyConfirmTitle": "Eski yedek dosyaları silinsin mi?",
+  "xferLegacyConfirmBody": "Bu telefondan silinecek ve geri getirilemez.",
+  "xferLegacyDeleted": "Eski yedek dosyaları silindi.",
+  "xferBackupNotice": "Artık yeni düz metin yedek oluşturulmuyor. Verilerinizi yedeklemek ya da taşımak için Ayarlar'daki “{feature}” bölümünü kullanın.",
+  "backupFileUnusable": "Bu yedek dosyası kullanılamadı. Dosyayı kontrol edip yeniden deneyin.",
+  "fullExportRowTitle": "Tüm verilerimi indir (okunabilir)",
+  "fullExportIntro": "Tüm verilerini düz, okunabilir dosyalar hâlinde tek bir ZIP olarak al. Verilerini okumak ve başka yere götürmek içindir; uygulamaya geri yüklenemez.",
+  "fullExportWarning": "Bu dosya şifresiz; içinde sağlık ve finans verin var. Nereye kaydettiğine ve kime gönderdiğine dikkat et.",
+  "fullExportButton": "Dosyayı oluştur ve paylaş",
+  "fullExportWorking": "Dosyan hazırlanıyor…",
+  "fullExportError": "Dosya oluşturulamadı. Hiçbir şey değişmedi. Yeniden dene.",
+  "fullExportReadme": "LifeOS - tüm verilerinin okunabilir dökümü\n==========================================\nBu ZIP, verilerinin ŞİFRESİZ düz bir kopyasıdır; okuyabilmen ve başka yere götürebilmen içindir. Sağlık ve finans bilgisi içerir: dikkatle sakla.\n- manifest.json her dosyayı, satır sayısını ve neyin neden dışarıda kaldığını listeler.\n- db/<tablo>.json: her veri tabanı tablosu için bir JSON dizisi.\n- boxes/<kutu>.json: her uygulama kutusu için anahtar ve değer çiftlerinden oluşan bir JSON dizisi.\n- Sırlar, anahtarlar, önbellekler ve sistem kayıtları DAHİL DEĞİLDİR (manifeste bak).\n- Bu dosya uygulamaya geri yüklenemez; bunun için şifreli taşıma dosyasını kullan.\n",
+  "consentTitle": "İzinler",
+  "consentRequiredBadge": "Bu istek için gerekli",
+  "consentAiTitle": "Yapay zekâya gönderme",
+  "consentAiBody": "Yazdığın metin, sana yanıt vermek ya da kayıtlara dönüştürmek için LifeOS sunucusu üzerinden yapay zekâ sağlayıcısına gönderilir. Metin, yazdığın sağlık veya başka hassas bilgiler içerebilir ve Amerika Birleşik Devletleri'nde işlenir. Gönderildikten sonra geri alınamaz.",
+  "consentAiGrant": "Yapay zekâya göndermeye izin ver",
+  "consentAiWithdraw": "Yapay zekâ iznini geri çek",
+  "consentAiReconsent": "Yapay zekâ iznini yeniden onayla",
+  "consentHealthTitle": "Sağlık verisi",
+  "consentHealthBody": "Sağlık platformundaki verilerin uygulamada işlenmesine izin verirsin.",
+  "consentHealthGrant": "Sağlık verisine izin ver",
+  "consentHealthWithdraw": "Sağlık iznini geri çek",
+  "consentHealthReconsent": "Sağlık iznini yeniden onayla",
+  "consentCrashTitle": "Çökme raporu",
+  "consentCrashBody": "Uygulama çöktüğünde içerik taşımayan teknik rapor gönderilir.",
+  "consentCrashGrant": "Çökme raporuna izin ver",
+  "consentCrashWithdraw": "Çökme raporu iznini geri çek",
+  "consentCrashReconsent": "Çökme raporu iznini yeniden onayla",
+  "consentExternalTitle": "Dış yapay zekâ erişimi",
+  "consentExternalBody": "Seçtiğin özetlere dış bir yapay zekâ aracının erişmesine izin verirsin.",
+  "consentExternalGrant": "Dış erişime izin ver",
+  "consentExternalWithdraw": "Dış erişim iznini geri çek",
+  "consentExternalReconsent": "Dış erişim iznini yeniden onayla",
+  "consentNotNow": "Şimdi değil",
+  "consentStatusNotAsked": "Kapalı",
+  "consentStatusGranted": "Açık",
+  "consentStatusWithdrawn": "Geri çekildi",
+  "consentStatusNeedsReconsent": "Metin değişti, yeniden onay gerekiyor",
+  "consentStatusOtherAccount": "Bu hesap için kapalı",
+  "consentScopeFinance": "Finans metinleri",
+  "consentScopeRelationships": "İlişki notları",
+  "consentAiTasksTitle": "Yapay zekâ özellikleri",
+  "consentTaskAsk": "Sohbet",
+  "consentTaskJournalExtract": "Günlükten kayıt çıkarma",
+  "consentTaskMetricsExtract": "Ölçülerden kayıt çıkarma",
+  "consentTaskOpen": "Açık",
+  "consentTaskClosed": "Kapalı",
+  "consentExtractionNeedsBoth": "Bu özellik sağlık ve finans izinlerinin ikisini birlikte ister; biri eksikse kapalı kalır.",
+  "consentGrantFinance": "Finans metinlerine izin ver",
+  "consentGrantRelationships": "İlişki notlarına izin ver",
+  "consentOutcomeSignedOut": "Bu izin için önce giriş yapmalısın.",
+  "consentOutcomeStorageFailed": "Karar kaydedilemedi; izin açılmadı.",
+  "consentOutcomeServerPending": "Kaydedildi, ama sunucuya iletilemedi; uygulama yeniden açılınca, yeniden oturum açılınca ya da bu ekran açılınca yeniden denenecek.",
+  "consentOutcomeWithdrawnUnsaved": "İzin kapatıldı ama kayıt saklanamadı; uygulama yeniden açılınca tekrar kontrol et.",
+  "privacyConsentCardTitle": "İzinler",
+  "privacyConsentCardBody": "LifeOS'un yapay zekâ, sağlık verisi, çökme raporu ve dış erişimle neler yapabileceğini gör ve değiştir. Her izin ayrıdır ve sen açana kadar kapalı kalır.",
+  "privacyConsentCardButton": "İzinleri yönet",
   "appFailureNetworkWhat": "Çevrimdışısın, bu yüzden internete ulaşılamadı.",
   "appFailureNetworkSafe": "Verin bu cihazda güvende.",
   "appFailureNetworkAction": "Bağlantını kontrol edip tekrar dene.",
@@ -6230,5 +6258,19 @@
   "appFailureValidationAction": "Bilgileri düzeltip tekrar dene.",
   "appFailureUnknownWhat": "Beklenmedik bir sorun oldu.",
   "appFailureUnknownSafe": "Bir şey silinmedi; son değişikliğin kaydedilmemiş olabilir.",
-  "appFailureUnknownAction": "Uygulamayı yeniden başlat. Sürerse destekle iletişime geç."
+  "appFailureUnknownAction": "Uygulamayı yeniden başlat. Sürerse destekle iletişime geç.",
+  "consentCardTitle": "İzin gerekiyor",
+  "consentCardBody": "Bu istek {classes} verisi içeriyor; göndermek için izin gerekiyor.",
+  "consentCardOpen": "İzinleri aç",
+  "consentCardClassNormal": "genel",
+  "consentCardClassHealth": "sağlık",
+  "consentCardClassFinance": "finans",
+  "consentCardClassRelationships": "ilişki",
+  "@consentCardBody": {
+    "placeholders": {
+      "classes": {
+        "type": "String"
+      }
+    }
+  }
 }

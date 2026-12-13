@@ -172,34 +172,78 @@ class ConsentEntry {
   );
 }
 
-/// Cihazdaki tüm izin kayıtları (izin başına en son karar). Değişmez.
-class ConsentSnapshot {
-  ConsentSnapshot(Iterable<ConsentEntry> entries)
-    : _entries = {for (final e in entries) e.purpose: e};
+/// (izin, hesap) çifti; hesapsız (oturumsuz) kayıtlar `null` hesaba düşer.
+typedef _PairKey = (ConsentPurpose, String?);
 
-  const ConsentSnapshot._empty() : _entries = const {};
+/// Cihazdaki tüm izin kararlarının OLAY GÜNLÜĞÜ (LIFE-224). Değişmez.
+///
+/// Her ver / geri çek kararı günlüğe EKLENİR; hiçbir hesabın kaydı bir
+/// başkasınınkini ezmez (A→B→A'da A'nın kaydı geçerlidir). "Güncel durum", bir
+/// (izin, hesap) çiftinin günlükteki SON olayıdır (sıra, ekleme sırasıdır).
+///
+/// Boyut: çift başına son [maxPerPair] olay + toplam [maxTotal]; ama her
+/// çiftin İLK verme, SON verme ve SON geri çekme olayı ASLA düşmez (kanıt).
+class ConsentSnapshot {
+  ConsentSnapshot(Iterable<ConsentEntry> events)
+    : this._(List.unmodifiable(events));
+
+  ConsentSnapshot._(List<ConsentEntry> log) : _log = log, _latest = _index(log);
+
+  const ConsentSnapshot._empty() : _log = const [], _latest = const {};
 
   static const ConsentSnapshot empty = ConsentSnapshot._empty();
 
-  final Map<ConsentPurpose, ConsentEntry> _entries;
+  /// Çift başına budanabilir olay üst sınırı (korunan üç olay buna SAYILMAZ).
+  static const maxPerPair = 20;
 
+  /// Toplam olay üst sınırı. Korunan olaylar yüzünden aşılabilir.
+  static const maxTotal = 400;
+
+  final List<ConsentEntry> _log;
+  final Map<_PairKey, ConsentEntry> _latest;
+
+  static Map<_PairKey, ConsentEntry> _index(List<ConsentEntry> log) => {
+    for (final e in log) (e.purpose, e.accountId): e,
+  };
+
+  /// Tüm olaylar, ekleme sırasıyla (eskiden yeniye). Depolama ve kanıt için.
+  List<ConsentEntry> get log => _log;
+
+  /// Her (izin, hesap) çiftinin son kararı.
   List<ConsentEntry> get entries => [
     for (final p in ConsentPurpose.values)
-      if (_entries[p] != null) _entries[p]!,
+      for (final e in _latest.values)
+        if (e.purpose == p) e,
   ];
 
-  ConsentEntry? entry(ConsentPurpose purpose) => _entries[purpose];
+  /// Bir çiftin tüm olayları, eskiden yeniye.
+  List<ConsentEntry> history(ConsentPurpose purpose, {String? accountId}) => [
+    for (final e in _log)
+      if (e.purpose == purpose && e.accountId == accountId) e,
+  ];
+
+  /// [accountId] hesabının [purpose] için son kararı (yoksa null).
+  ConsentEntry? entry(ConsentPurpose purpose, {String? accountId}) =>
+      _latest[(purpose, accountId)];
+
+  /// Verilen izinlerden herhangi biri için kaydı olan hesaplar.
+  Set<String> accountIds(Set<ConsentPurpose> purposes) => {
+    for (final e in _log)
+      if (purposes.contains(e.purpose)) ?e.accountId,
+  };
 
   ConsentStatus status(ConsentPurpose purpose, {String? accountId}) {
-    final e = _entries[purpose];
-    if (e == null) return ConsentStatus.notAsked;
-    // Hesaba bağlı izin: hesap yoksa (oturum kapalı) ya da kayıt başka hesabın
-    // ise KAPALI. null == null eşleşmesi izin SAYILMAZ (bozuk/elle yazılmış
-    // kayıt fail-open olmasın).
-    if (purpose.accountBound &&
-        (accountId == null || e.accountId != accountId)) {
-      return ConsentStatus.otherAccount;
+    // Hesaba bağlı izin: oturum yoksa KAPALI (null hesap izin SAYILMAZ; bozuk
+    // ya da elle yazılmış kayıt fail-open olmasın). Başka hesabın kaydı bu
+    // hesabı etkilemez: bu hesap için kayıt yoksa "hiç sorulmadı".
+    if (purpose.accountBound && accountId == null) {
+      // Hiç kaydı olmayan izin oturumsuzken de "hiç sorulmadı"dır.
+      return _log.any((e) => e.purpose == purpose)
+          ? ConsentStatus.otherAccount
+          : ConsentStatus.notAsked;
     }
+    final e = _latest[(purpose, accountId)];
+    if (e == null) return ConsentStatus.notAsked;
     if (!e.granted) return ConsentStatus.withdrawn;
     if (!e.isCurrentText) return ConsentStatus.needsReconsent;
     return ConsentStatus.granted;
@@ -216,7 +260,7 @@ class ConsentSnapshot {
     if (!isGranted(ConsentPurpose.aiTransfer, accountId: accountId)) {
       return const {};
     }
-    final r1 = _entries[ConsentPurpose.aiTransfer]!;
+    final r1 = _latest[(ConsentPurpose.aiTransfer, accountId)]!;
     return {
       AiDataClass.normal,
       if (r1.aiScope.contains(AiDataClass.finance)) AiDataClass.finance,
@@ -244,7 +288,7 @@ class ConsentSnapshot {
     required String source,
     String? accountId,
     Set<AiDataClass> aiScope = const {},
-  }) => _with(
+  }) => _append([
     ConsentEntry(
       purpose: purpose,
       granted: true,
@@ -261,33 +305,98 @@ class ConsentSnapshot {
             }
           : const {},
     ),
-  );
+  ]);
 
   /// İzni geri çek. Kayıt silinmez: geri çekme kanıt olarak durur.
+  ///
+  /// [accountId] verilmişse yalnız o hesabın kaydı kapanır. Oturum yokken
+  /// (`accountId == null`) bu izni verili OLAN HER hesap için bir geri çekme
+  /// olayı eklenir (yerel kapı hesap yokken de kapanır; güvenli yön); verili
+  /// hesap yoksa hesapsız tek bir geri çekme kanıtı yazılır.
   ConsentSnapshot withWithdrawal(
     ConsentPurpose purpose, {
     required DateTime at,
     required String source,
     String? accountId,
-  }) => _with(
-    ConsentEntry(
+  }) {
+    ConsentEntry withdrawal(String? account) => ConsentEntry(
       purpose: purpose,
       granted: false,
       textVersion: purpose.textVersion,
       scopeVersion: purpose.scopeVersion,
       decidedAt: at,
       source: source,
-      accountId: accountId,
-    ),
-  );
+      accountId: account,
+    );
+    if (accountId != null) return _append([withdrawal(accountId)]);
+    final open = <String>[
+      for (final e in _latest.values)
+        if (e.purpose == purpose && e.granted && e.accountId != null)
+          e.accountId!,
+    ];
+    return _append([
+      if (open.isEmpty)
+        withdrawal(null)
+      else
+        for (final a in open) withdrawal(a),
+    ]);
+  }
 
-  ConsentSnapshot _with(ConsentEntry e) =>
-      ConsentSnapshot([...entries.where((x) => x.purpose != e.purpose), e]);
+  /// [accountId] hesabının TÜM olaylarını siler (hesap silinince; budama
+  /// değildir, korunan olaylar da gider). Başka hesapların ve hesapsız
+  /// kanıtların olayları kalır.
+  ConsentSnapshot purgeAccount(String accountId) => ConsentSnapshot([
+    for (final e in _log)
+      if (e.accountId != accountId) e,
+  ]);
+
+  ConsentSnapshot _append(List<ConsentEntry> events) =>
+      ConsentSnapshot._(List.unmodifiable(_prune([..._log, ...events])));
+
+  /// Budama: çift başına son [maxPerPair] KORUNMAYAN olay kalır; toplam
+  /// [maxTotal]'ı aşarsa en eski KORUNMAYANLAR düşer. Korunanlar (her çiftin
+  /// ilk verme, son verme ve son geri çekme olayı) hiçbir koşulda düşmez.
+  static List<ConsentEntry> _prune(List<ConsentEntry> log) {
+    final byPair = <_PairKey, List<int>>{};
+    for (var i = 0; i < log.length; i++) {
+      byPair.putIfAbsent((log[i].purpose, log[i].accountId), () => []).add(i);
+    }
+    final keep = <int>{};
+    final drop = <int>{};
+    for (final idx in byPair.values) {
+      int? firstGrant, lastGrant, lastWithdrawal;
+      for (final i in idx) {
+        if (log[i].granted) {
+          firstGrant ??= i;
+          lastGrant = i;
+        } else {
+          lastWithdrawal = i;
+        }
+      }
+      final protected = <int>{?firstGrant, ?lastGrant, ?lastWithdrawal};
+      keep.addAll(protected);
+      final rest = [
+        for (final i in idx)
+          if (!protected.contains(i)) i,
+      ];
+      if (rest.length > maxPerPair) {
+        drop.addAll(rest.sublist(0, rest.length - maxPerPair));
+      }
+    }
+    var remaining = log.length - drop.length;
+    for (var i = 0; i < log.length && remaining > maxTotal; i++) {
+      if (!keep.contains(i) && drop.add(i)) remaining--;
+    }
+    return [
+      for (var i = 0; i < log.length; i++)
+        if (!drop.contains(i)) log[i],
+    ];
+  }
 
   @override
   bool operator ==(Object other) {
     if (other is! ConsentSnapshot) return false;
-    final a = entries, b = other.entries;
+    final a = _log, b = other._log;
     if (a.length != b.length) return false;
     for (var i = 0; i < a.length; i++) {
       if (a[i] != b[i]) return false;
@@ -296,5 +405,5 @@ class ConsentSnapshot {
   }
 
   @override
-  int get hashCode => Object.hashAll(entries);
+  int get hashCode => Object.hashAll(_log);
 }

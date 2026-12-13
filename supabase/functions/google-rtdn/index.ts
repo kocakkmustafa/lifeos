@@ -21,7 +21,7 @@
 //   - Subscriptions:   https://developers.google.com/android-publisher/api-ref/rest/v3/purchases.subscriptionsv2/get
 //   - Service auth:    https://developers.google.com/identity/protocols/oauth2/service-account
 
-import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.4";
+import { createClient } from "npm:@supabase/supabase-js@2.45.4";
 import * as jose from "https://deno.land/x/jose@v5.9.6/index.ts";
 
 import type { GoogleServiceAccountKey } from "../_shared/types.ts";
