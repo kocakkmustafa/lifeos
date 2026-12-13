@@ -14,6 +14,7 @@ mk() {
   mkdir -p "$R/tool/tests" "$R/bin" "$R/lib" "$R/test" "$R/supabase/tests" "$R/rust/crate"
   cp "$ROOT/tool/ci_local.sh" "$ROOT/tool/ci_local_extra.sh" "$ROOT/tool/ci_local_test.sh" \
      "$ROOT/tool/ci_local_rust_pubget.sh" "$ROOT/tool/ci_local_diffcov.py" "$R/tool/"
+  cp "$ROOT/rust/gates.sh" "$R/rust/"
   for s in architecture_check.sh honesty_check.sh edge_functions_check.sh; do printf '#!/bin/sh\nexit 0\n' > "$R/tool/$s"; done
   for s in tool/license_check.py tool/generate_catalog_locales.py tool/tests/test_generate_catalog_locales.py tool/legal_site_parity.test.mjs tool/startup_measurement_contract.test.mjs; do
     printf 'import sys\nsys.exit(0)\n' > "$R/$s"
@@ -48,8 +49,9 @@ R="$(mk a)"; run "$R" oa; rc=$?
 L="$(last oa)"; SHA="$(git -C "$R" rev-parse HEAD)"
 { [ "$rc" -eq 0 ] && echo "$L" | grep -q "^CI-LOCAL PASS · profil=pr · .* · unrun=0 · skip=0 · .* · taban=[0-9a-f]\{8\} · sha=$SHA · kirli=hayır$"; } \
   && ok "pr profili, hepsi koştu: PASS, çıkış 0" || bad "A PASS: rc=$rc son='$L' hata='$(cat "$TMP/oa.err")'"
-[ "$(grep -c . "$TMP/oa/steps.tsv")" = 14 ] && ! grep -qP '\t(FAIL|UNRUN)\t' "$TMP/oa/steps.tsv" 2>/dev/null \
-  && ok "A: 14 adım, FAIL/UNRUN yok" || { grep -E $'\t(FAIL|UNRUN)\t' "$TMP/oa/steps.tsv" | grep -q . && bad "A: FAIL/UNRUN adım var" || ok "A: 14 adım, FAIL/UNRUN yok"; }
+N="$(grep -c . "$TMP/oa/steps.tsv")"
+{ [ "$N" = 14 ] && ! grep -qE $'\t(FAIL|UNRUN)\t' "$TMP/oa/steps.tsv"; } \
+  && ok "A: 14 adım, FAIL/UNRUN yok" || bad "A: adım sayısı $N (beklenen 14) ya da FAIL/UNRUN adım var"
 
 # B) unrun>0 (psql + cargo yok) → EKSİK, çıkış 2, PASS değil. Araçlar bin'den çıkarılıp yeniden commit'lenmez; PATH'ten gizlenir.
 R="$(mk b)"; mkdir -p "$TMP/b-bin"; for b in rg node deno gitleaks osv-scanner curl flutter; do cp "$R/bin/$b" "$TMP/b-bin/"; done
@@ -94,13 +96,13 @@ mkdir -p "$TMP/hbin"
 printf '#!/bin/sh\necho "cocuk tutuluyor=${AGIR_IS_KILIDI_TUTULUYOR:-bos}" >> "$FAKE_LOCK_LOG"\nexit 0\n' > "$TMP/hbin/cargo"
 chmod +x "$TMP/fakelock" "$TMP/hbin/cargo"
 R="$(mk h)"
-# H1) kilit tutulmuyor: üç ağır adım (rust, test, apk_smoke) kilidi ister; araç değişkeni görmez, çocuk (cargo ×2) görür; kilit=evet.
+# H1) kilit tutulmuyor: üç ağır adım (rust, test, apk_smoke) kilidi ister; araç değişkeni görmez, çocuk (rust/gates.sh'in 7 cargo çağrısı: fmt --version, clippy --version, fmt --check, clippy, test, deny --version, deny check) görür; kilit=evet.
 : > "$TMP/h1.lock"
 env -u AGIR_IS_KILIDI_TUTULUYOR FAKE_LOCK_LOG="$TMP/h1.lock" AGIR_IS_KILIDI="$TMP/fakelock" PATH="$TMP/hbin:$R/bin:/usr/bin:/bin" \
   "$R/tool/ci_local.sh" --out "$TMP/oh1" >/dev/null 2>&1; rc=$?; L="$(last oh1)"
 { [ "$rc" -eq 0 ] && echo "$L" | grep -q '^CI-LOCAL PASS · .* · kilit=evet · ' \
   && [ "$(grep -c '^arac tutuluyor=bos$' "$TMP/h1.lock")" = 3 ] && [ "$(grep -c '^arac ' "$TMP/h1.lock")" = 3 ] \
-  && [ "$(grep -c '^cocuk tutuluyor=1$' "$TMP/h1.lock")" = 2 ] && [ "$(grep -c '^cocuk ' "$TMP/h1.lock")" = 2 ]; } \
+  && [ "$(grep -c '^cocuk tutuluyor=1$' "$TMP/h1.lock")" = 7 ] && [ "$(grep -c '^cocuk ' "$TMP/h1.lock")" = 7 ]; } \
   && ok "kilit tutulmuyor: 3 ağır adım kilit ister, araç değişkeni görmez, çocuk tutuluyor=1, kilit=evet" \
   || bad "H1: rc=$rc son='$L' kilit-kaydı='$(tr '\n' ';' < "$TMP/h1.lock")'"
 # H2) çağıran kilidi tutuyor: hiçbir adım kilidi yeniden istemez (iç içe bekleme yok), makbuz kilit=dış, PASS.
