@@ -32,6 +32,18 @@ class DiagnosticsState {
   }
 }
 
+/// Test seam: bundle üretici. Varsayılan davranış [buildDiagnosticsBundle].
+final diagnosticsBundleBuilderProvider =
+    Provider<Future<DiagnosticsBundle> Function()>(
+      (ref) =>
+          () => buildDiagnosticsBundle(),
+    );
+
+/// Test seam: dışa aktarma yolu. Varsayılan davranış [diagnosticsExportPath].
+final diagnosticsExportPathProvider = Provider<String? Function()>(
+  (ref) => diagnosticsExportPath,
+);
+
 final diagnosticsProvider =
     NotifierProvider<DiagnosticsController, DiagnosticsState>(
       DiagnosticsController.new,
@@ -47,8 +59,8 @@ class DiagnosticsController extends Notifier<DiagnosticsState> {
     if (state.isBusy) return null;
     state = state.copyWith(isBusy: true, error: null);
     try {
-      final bundle = await buildDiagnosticsBundle();
-      final path = diagnosticsExportPath();
+      final bundle = await ref.read(diagnosticsBundleBuilderProvider)();
+      final path = ref.read(diagnosticsExportPathProvider)();
       if (path == null) {
         await HiveService.appendLog({
           'level': 'error',

@@ -13,6 +13,7 @@ import 'package:lifeos/core/security/encrypted_box_opener.dart';
 import 'package:lifeos/core/services/scope_service.dart';
 import 'package:lifeos/core/storage/backup_lifecycle.dart';
 import 'package:lifeos/core/storage/hive_service.dart';
+import 'package:lifeos/core/storage/journal_store.dart';
 import 'package:lifeos/core/storage/resync_backup_store.dart';
 import 'package:lifeos/core/storage/today_focus_box.dart';
 
@@ -328,7 +329,8 @@ class FullExportService {
           // LIFE-245: hesap kapsamı süzgeci uygulanan kutularda başka
           // hesabın/misafirin/kapsamsız kaç kaydın dökülmediği.
           if (HiveService.allAccountScopedBoxNames.contains(name) ||
-              _scopeKeyedBoxes.contains(name))
+              _scopeKeyedBoxes.contains(name) ||
+              name == 'lifeos')
             'scope_excluded_rows': dump.excluded,
         });
       } catch (err) {
@@ -525,6 +527,13 @@ class FullExportService {
       // kapsamsız, misafir ve başka hesap kaydı dökülmez.
       if (HiveService.allAccountScopedBoxNames.contains(name) &&
           !key.toString().startsWith('$accountScope::')) {
+        excluded++;
+        continue;
+      }
+      // LIFE-249: ana kutuda günlük anahtarı yalnız geçerli hesabın; başka
+      // hesabın ve kapsamsız eski liste dökülmez.
+      if (name == 'lifeos' &&
+          !JournalStore.ownedBy(ScopeService.currentScope(), key)) {
         excluded++;
         continue;
       }
