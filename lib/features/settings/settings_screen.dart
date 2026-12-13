@@ -643,14 +643,34 @@ class SettingsScreen extends ConsumerWidget {
           ),
           TextButton(
             onPressed: () async {
-              await service.importUnverified(provider, controller.text);
+              try {
+                await service.importUnverified(provider, controller.text);
+              } catch (_) {
+                if (context.mounted) {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(
+                      content: Text(l10n.providerStateStorageUnavailable),
+                    ),
+                  );
+                }
+              }
               if (dialogContext.mounted) Navigator.pop(dialogContext);
             },
             child: Text(l10n.providerSaveUnverified),
           ),
           ElevatedButton(
             onPressed: () async {
-              await service.replaceAndVerify(provider, controller.text);
+              try {
+                await service.replaceAndVerify(provider, controller.text);
+              } catch (_) {
+                if (context.mounted) {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(
+                      content: Text(l10n.providerStateStorageUnavailable),
+                    ),
+                  );
+                }
+              }
               if (dialogContext.mounted) Navigator.pop(dialogContext);
             },
             child: Text(l10n.providerVerify),
