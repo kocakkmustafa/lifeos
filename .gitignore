@@ -84,6 +84,9 @@ __pycache__/
 !tool/tests/test_android_16kb_elf_check.py
 !tool/architecture_rules.py
 !tool/tests/test_architecture_rules.py
+!tool/ci_local_diffcov.py
+!tool/license_check.py
+!tool/tests/test_ci_local_python.py
 
 # Cursor / AI tools
 .cursor/
