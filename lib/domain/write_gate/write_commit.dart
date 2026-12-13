@@ -4,7 +4,8 @@
 /// (2) adımlar idempotencyKey+adımNo ile idempotent, (3) `applied`. Adım
 /// hatasında ters plan uygulanır, günlük `rolledBack` (telafi de patlarsa
 /// `failed`). `Error` (ör. süreç çökmesi benzetimi) yakalanmaz: yarım kalan
-/// `intent` satırını `Recovery.run` kapatır.
+/// `intent` satırını `Recovery.run` kapatır. Recovery kilit almaz; araya yeni
+/// yazım girmişse geri alma o hedefe dokunmaz (koşullu geri alma, aşağıda).
 library;
 
 import 'dart:convert';
@@ -16,8 +17,11 @@ import 'package:lifeos/domain/write_gate/write_gate.dart';
 import 'package:lifeos/domain/write_gate/write_lock.dart';
 import 'package:lifeos/domain/write_gate/write_types.dart';
 
-/// Opak ters-bilgi: adım başına {stepNo, store, target, prior}. Önceki değer
-/// yalnız burada durur (bu dilimde şifresiz kodlama; şifreleme sonraki dilim).
+/// Opak ters-bilgi: adım başına {stepNo, store, target, prior, written}.
+/// Önceki değer yalnız burada durur (bu dilimde şifresiz kodlama; şifreleme
+/// sonraki dilim). `written` = planın bu hedefe yazdığı durumun parmak izi
+/// (write için yük, delete için null). `written` alanı YOKSA (eski satır)
+/// geri alma eski davranışı sürdürür: koşulsuz `prior` geri yazılır.
 Uint8List encodeInverse(List<Map<String, Object?>> entries) =>
     Uint8List.fromList(utf8.encode(jsonEncode(entries)));
 
@@ -33,6 +37,8 @@ List<Map<String, Object?>> decodeInverse(Uint8List bytes) {
       m['target']! as String;
       final p = m['prior'];
       if (p != null) m['prior'] = Map<String, Object?>.from(p as Map);
+      final w = m['written'];
+      if (w != null) m['written'] = Map<String, Object?>.from(w as Map);
       out.add(m);
     }
     return out;
@@ -43,19 +49,78 @@ List<Map<String, Object?>> decodeInverse(Uint8List bytes) {
   }
 }
 
+/// Geri alma, hedefin şimdiki durumu ne `prior` ne de planın yazdığı durum
+/// olduğunda atılır: araya başka bir yazım girmiştir, o hedefe dokunulmaz.
+class RollbackInterference implements Exception {
+  final List<String> targets;
+  const RollbackInterference(this.targets);
+  @override
+  String toString() => 'RollbackInterference: ${targets.join(', ')}';
+}
+
+bool _deepEq(Object? a, Object? b) {
+  if (a is Map && b is Map) {
+    if (a.length != b.length) return false;
+    for (final k in a.keys) {
+      if (!b.containsKey(k) || !_deepEq(a[k], b[k])) return false;
+    }
+    return true;
+  }
+  if (a is List && b is List) {
+    if (a.length != b.length) return false;
+    for (var i = 0; i < a.length; i++) {
+      if (!_deepEq(a[i], b[i])) return false;
+    }
+    return true;
+  }
+  return a == b;
+}
+
+/// Durum karşılaştırması: iki zarfta da int `revision` ve `recordedAt` varsa
+/// (id ile birlikte) bunlar yeter: depo yükü normalize etse bile (ör. alan
+/// sırası/ek alan) parmak izi sağlam kalır. Yoksa (ör. brain yükü) tam eşitlik.
+bool _sameState(Map<String, Object?>? a, Map<String, Object?>? b) {
+  if (a == null || b == null) return a == null && b == null;
+  if (a['revision'] is int &&
+      a['recordedAt'] is int &&
+      b['revision'] is int &&
+      b['recordedAt'] is int) {
+    return a['revision'] == b['revision'] &&
+        a['recordedAt'] == b['recordedAt'] &&
+        a['id'] == b['id'];
+  }
+  return _deepEq(a, b);
+}
+
 /// Günlükteki opak ters-bilgiden geri alır (plan gerekmez). Son adım önce.
-/// Uygulanmamış adımda zararsızdır. Bozuk bilgi FormatException atar.
+/// Bir hedefe yalnız şimdiki durumu (i) `prior` ile aynıysa (adım uygulanmamış
+/// ya da zaten geri alınmış: dokunmadan geç) ya da (ii) tam olarak planın
+/// yazdığı durumsa (`written`) geri yazılır. Başka durumda (araya yeni yazım
+/// girmiş; kilitsiz Recovery bunu görebilir) o hedefe DOKUNULMAZ, diğer
+/// hedefler işlenir ve sonda [RollbackInterference] atılır (satır `failed`).
+/// `written` alanı olmayan eski satırda koşulsuz eski davranış. Bozuk bilgi
+/// FormatException atar.
 Future<void> rollbackFromInverse(StoreExecutor ex, JournalEntry j) async {
+  final skipped = <String>[];
   for (final e in decodeInverse(j.inverseEnc).reversed) {
     final store = StoreKind.values.byName(e['store']! as String);
     final target = e['target']! as String;
-    final prior = e['prior'];
+    final prior = e['prior'] as Map<String, Object?>?;
+    if (e.containsKey('written')) {
+      final current = await ex.read(store, target);
+      if (_sameState(current, prior)) continue;
+      if (!_sameState(current, e['written'] as Map<String, Object?>?)) {
+        skipped.add('${store.name}/$target');
+        continue;
+      }
+    }
     if (prior == null) {
       await ex.delete(store, target);
     } else {
-      await ex.write(store, target, prior as Map<String, Object?>);
+      await ex.write(store, target, prior);
     }
   }
+  if (skipped.isNotEmpty) throw RollbackInterference(skipped);
 }
 
 Future<void> _applyStep(StoreExecutor ex, WritePlan plan, WriteStep s) async {
@@ -131,9 +196,15 @@ Set<String> _lockKeys(WritePlan plan) => {
   for (final s in plan.steps) 'rec:${s.store.name}/${s.target}',
 };
 
-/// Kilitli commit. Notlar: (a) `Recovery.run` kilit ALMAZ; açılışta,
-/// commit'lerden önce tek başına çalıştığı varsayılır. (b) delete'te
-/// revizyon/varlık denetimi YOKTUR (bilinçli: silme idempotenttir).
+/// Kilitli commit. Notlar: (a) `Recovery.run` kilit ALMAZ; telafi/işaret
+/// yazılamayıp satırı intent/compensating kalmış bir commit'in ardından aynı
+/// hedefe başka bir commit başarılı olabilir. Bu yüzden geri alma koşulludur
+/// (bkz. [rollbackFromInverse]): hedef `prior` ya da planın yazdığı durumda
+/// değilse Recovery ona dokunmaz, satır `failed` olur; yeni yazım ezilmez.
+/// (b) delete'te revizyon/varlık, ownerRef/kind denetimi YOKTUR (bilinçli:
+/// silme idempotenttir; plan yalnız türün sözlükte ve sahibin boş olmadığını
+/// denetler). (c) Saat geri alınırsa (yeni recordedAt < saklı) update
+/// reddedilir; eşitlik kabul edilir.
 Future<WriteResult> commitPlan(WritePlan plan, StoreExecutor ex) =>
     writeGateLock.synchronized(_lockKeys(plan), () => _commitLocked(plan, ex));
 
@@ -204,16 +275,26 @@ Future<WriteResult> _commitLocked(WritePlan plan, StoreExecutor ex) async {
         return runSteps(ex, plan, existing); // yarım kalanı sürdür
     }
   }
-  final conflict = await _preconditionConflict(plan, ex);
-  if (conflict != null) return conflict;
+  // Intent yazılmadan önceki okuma hatası: hiçbir şey yazılmamıştır.
   final prior = <Map<String, Object?>>[];
-  for (final s in plan.steps) {
-    prior.add({
-      'stepNo': s.stepNo,
-      'store': s.store.name,
-      'target': s.target,
-      'prior': await ex.read(s.store, s.target),
-    });
+  try {
+    final conflict = await _preconditionConflict(plan, ex);
+    if (conflict != null) return conflict;
+    for (final s in plan.steps) {
+      prior.add({
+        'stepNo': s.stepNo,
+        'store': s.store.name,
+        'target': s.target,
+        'prior': await ex.read(s.store, s.target),
+        'written': s.op == WriteOp.delete ? null : s.payload,
+      });
+    }
+  } on Exception {
+    return WriteResult(
+      status: WriteStatus.failed,
+      journalId: id,
+      error: 'okuma hatası',
+    );
   }
   final intent = plan.journal.copyWith(
     status: JournalStatus.intent,
