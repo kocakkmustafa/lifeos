@@ -347,11 +347,6 @@
       "percent": {}
     }
   },
-  "@healthMarkersOutOfRangeMeta": {
-    "placeholders": {
-      "count": {}
-    }
-  },
   "@healthMarkerSavedSnack": {
     "placeholders": {
       "marker": {}
@@ -528,26 +523,6 @@
   "@settingsAccountDeleteFailedSnack": {
     "placeholders": {
       "error": {}
-    }
-  },
-  "@settingsHouseholdDetailHero": {
-    "placeholders": {
-      "name": {}
-    }
-  },
-  "@settingsHouseholdMembersShares": {
-    "placeholders": {
-      "count": {}
-    }
-  },
-  "@settingsHouseholdMemberSince": {
-    "placeholders": {
-      "date": {}
-    }
-  },
-  "@settingsHouseholdRoleQuoted": {
-    "placeholders": {
-      "role": {}
     }
   },
   "@settingsMemoryFactsCount": {
@@ -2767,9 +2742,7 @@
   "healthVitalTrendsHeader": "TRENDY PARAMETRÓW ŻYCIOWYCH",
   "healthBloodPanelHeader": "PANEL BADAŃ KRWI",
   "healthLastBloodPanel": "Ostatni panel badań krwi",
-  "healthStatusNormal": "W normie",
   "healthNutrientPanelHeader": "PANEL SKŁADNIKÓW ODŻYWCZYCH",
-  "healthStatusLow": "Niski",
   "healthRecordsHeader": "DOKUMENTACJA ZDROWOTNA",
   "healthAllergies": "Alergie",
   "healthNotRecorded": "Nie zapisano",
@@ -2842,7 +2815,6 @@
   "healthVitalSignalsTitle": "Sygnały życiowe.",
   "healthBloodworkTopBarLabel": "Zdrowie · Biologia · Badania krwi",
   "healthAllMarkersTitle": "Wszystkie wskaźniki.",
-  "healthMarkersOutOfRangeMeta": "WSKAŹNIKI: {count} · 3 POZA ZAKRESEM",
   "healthAddPanelButton": "+ Dodaj panel",
   "healthDownloadPdf": "Pobierz jako PDF",
   "healthShareWithDoctor": "Udostępnij lekarzowi",
@@ -2851,16 +2823,9 @@
   "healthNoteOptionalHint": "Notatka (opcjonalnie)",
   "healthMarkerSavedSnack": "Zapisano {marker}",
   "healthMarkerSearchHint": "Szukaj wskaźnika…",
-  "healthStatusOutOfOptimal": "Poza zakresem optymalnym",
   "healthMarkerNotFound": "Nie znaleziono wskaźnika",
   "healthEnterNewValue": "Wpisz nową wartość",
   "healthReferenceRange": "Zakres referencyjny",
-  "healthStatusOptimal": "Optymalny",
-  "healthStatusBorderlineLong": "Graniczny",
-  "healthStatusHigh": "Wysoki",
-  "healthWhenLow": "Przy niskim poziomie",
-  "healthWhenHigh": "Przy wysokim poziomie",
-  "healthImpactDisclaimer": "Możliwe powiązania, nie diagnoza — omów każdy wynik ze specjalistą medycznym.",
   "bloodTrendTitle": "Trend",
   "bloodTrendSingle": "Aby zobaczyć trend, potrzebujesz co najmniej dwóch badań — wykres pojawi się tutaj po następnym badaniu.",
   "bloodTrendLatest": "Ostatni",
@@ -3573,8 +3538,6 @@
   "settingsRowBrainSettingsSub": "Stan modelu, pobieranie, prywatność i reset Brain",
   "settingsRowProgramsTitle": "Programy",
   "settingsRowProgramsSub": "Programy wielodniowe — np. poranny reset w 21 dni",
-  "settingsRowHouseholdTitle": "Gospodarstwo domowe",
-  "settingsRowHouseholdSub": "Udostępniaj dane rodzinie / partnerowi",
   "settingsSectionFinance": "FINANSE",
   "settingsRowCategoryRulesTitle": "Automatyczne reguły kategorii",
   "settingsRowCategoryRulesSub": "Sprzedawca → przypisanie kategorii",
@@ -3662,46 +3625,14 @@
   "settingsRemoteDeletionUnconfirmedBody": "Dane na tym urządzeniu zostały wyczyszczone. Nie udało się potwierdzić usunięcia konta online i danych w chmurze; mogą nadal istnieć. Zaloguj się ponownie, aby zlecić usunięcie, lub skontaktuj się z pomocą, korzystając z danych w polityce prywatności.",
   "settingsAccountDeletedSnack": "Twoje konto zostało usunięte. Wylogowywanie…",
   "settingsAccountDeleteFailedSnack": "Nie udało się usunąć konta: {error}",
-  "settingsHouseholdCreateDialogTitle": "Utwórz gospodarstwo domowe",
-  "settingsHouseholdCreateDialogHint": "Dom",
-  "settingsHouseholdJoinDialogTitle": "Dołącz kodem",
-  "settingsHouseholdJoinedSnack": "Dołączono do gospodarstwa domowego.",
-  "settingsHouseholdOfflineSnack": "Aby udostępniać gospodarstwo domowe, najpierw utwórz konto — Ustawienia → Konto.",
   "settingsDialogDismissButton": "Zamknij",
   "settingsDialogConfirmButton": "OK",
-  "settingsHouseholdEmptyHero": "Gospodarstwo domowe.",
-  "settingsHouseholdEmptyLabel": "NIE MA JESZCZE GOSPODARSTWA DOMOWEGO",
-  "settingsHouseholdEmptyQuote": "„Utwórz gospodarstwo domowe — partner, dziecko lub gość może współdzielić z Tobą wybrane obszary”.",
-  "settingsHouseholdCreateButton": "Utwórz gospodarstwo domowe",
-  "settingsHouseholdJoinButton": "Dołącz kodem",
-  "settingsHouseholdDetailHero": "Gospodarstwo domowe: {name}.",
-  "settingsHouseholdMembersShares": "LICZBA CZŁONKÓW: {count} · 5 UDOSTĘPNIEŃ",
-  "settingsHouseholdFooterPreview": "Twoje wybory są zapisane, ale nic nie jest jeszcze udostępniane: współdzielenie między członkami nie jest włączone. Przed jego uruchomieniem dowiesz się dokładnie, co stanie się widoczne, zanim cokolwiek opuści urządzenie.",
-  "settingsHouseholdUnavailable": "Wspólne gospodarstwo domowe jest teraz niedostępne: urządzenie nie może połączyć się z usługą. Nic nie zostało zapisane ani udostępnione. Twoje własne dane pozostały bez zmian.",
-  "settingsHouseholdFooter": "Udostępnianie działa w czasie rzeczywistym; zapis jednego członka od razu pojawia się u wszystkich. Właściciel ma zawsze dostęp do wszystkich danych.",
-  "settingsHouseholdSelf": "Ty",
-  "settingsHouseholdRoleOwnerQuoted": "„Właściciel”",
-  "settingsHouseholdMemberSince": "Członek\n{date}",
-  "settingsHouseholdRoleQuoted": "„{role}”",
-  "settingsHouseholdRoleOwner": "Właściciel",
-  "settingsHouseholdRolePartner": "Partner",
-  "settingsHouseholdRoleGuest": "Gość",
-  "settingsHouseholdShareLevelFull": "Pełny dostęp",
-  "settingsHouseholdShareLevelReadOnly": "Tylko odczyt",
-  "settingsHouseholdShareNotShared": "Nieudostępnione",
   "settingsDomainFinance": "Finanse",
   "settingsDomainLife": "Życie",
   "settingsDomainHealth": "Zdrowie",
   "settingsDomainVehicle": "Pojazd",
   "settingsDomainCalendar": "Kalendarz",
   "settingsDomainEducation": "Edukacja",
-  "settingsHouseholdGenerateInviteLoading": "Generowanie kodu zaproszenia…",
-  "settingsHouseholdGenerateInvite": "Wygeneruj kod zaproszenia",
-  "settingsHouseholdInviteHintQuote": "„Kod jest ważny przez 72 godziny. Nowy członek widzi tylko dane, do których przyznasz uprawnienia”.",
-  "settingsHouseholdShareCodeQuote": "„Udostępnij ten kod — jest ważny do dołączenia jednej osoby”.",
-  "settingsHouseholdCodeValid72h": "Ważny przez 72 godziny",
-  "settingsHouseholdCopyButton": "Kopiuj",
-  "settingsHouseholdShareButton": "Udostępnij",
   "settingsMemoryHero": "Co pamięta AI.",
   "settingsMemoryFactsCount": "ZAPISANE INFORMACJE: {count}",
   "settingsMemoryComposerHint": "Dodaj nową informację…",
@@ -5160,8 +5091,6 @@
   "diagnosticsLastGenerated": "Ostatnio wygenerowano",
   "diagnosticsCopyPath": "Kopiuj ścieżkę",
   "diagnosticsPathCopied": "Ścieżka skopiowana",
-  "settingsHouseholdBackToSettings": "Ustawienia",
-  "settingsHouseholdCodeCopiedSnack": "Kod skopiowany do schowka",
   "aiJournalTitle": "Szybki wpis",
   "aiJournalInstruction": "Opowiedz, co dzisiaj robiono, a zapiszę to za Ciebie.",
   "aiJournalHint": "Np. „Trening 45 min, sałatka z kurczakiem ~500 kcal, 2 L wypitej wody, 30 min nauki matematyki”",

@@ -2514,13 +2514,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get healthLastBloodPanel => '最新の血液検査';
 
   @override
-  String get healthStatusNormal => '正常';
-
-  @override
   String get healthNutrientPanelHeader => '栄養素の検査';
-
-  @override
-  String get healthStatusLow => '低値';
 
   @override
   String get healthRecordsHeader => '健康記録';
@@ -2759,11 +2753,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get healthAllMarkersTitle => 'すべての検査項目。';
 
   @override
-  String healthMarkersOutOfRangeMeta(Object count) {
-    return '$count項目 · 基準範囲外3項目';
-  }
-
-  @override
   String get healthAddPanelButton => '＋検査を追加';
 
   @override
@@ -2791,9 +2780,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get healthMarkerSearchHint => '検査項目を検索…';
 
   @override
-  String get healthStatusOutOfOptimal => '最適範囲外';
-
-  @override
   String get healthMarkerNotFound => '検査項目が見つかりません';
 
   @override
@@ -2801,25 +2787,6 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get healthReferenceRange => '基準範囲';
-
-  @override
-  String get healthStatusOptimal => '最適';
-
-  @override
-  String get healthStatusBorderlineLong => '境界域';
-
-  @override
-  String get healthStatusHigh => '高値';
-
-  @override
-  String get healthWhenLow => '低い場合';
-
-  @override
-  String get healthWhenHigh => '高い場合';
-
-  @override
-  String get healthImpactDisclaimer =>
-      '関連の可能性を示すもので、診断ではありません。結果について医療専門家にご相談ください。';
 
   @override
   String get bloodTrendTitle => '推移';
@@ -5063,12 +5030,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get settingsRowProgramsSub => '複数日にわたるプログラム — 21日間の朝のリセットなど';
 
   @override
-  String get settingsRowHouseholdTitle => '世帯';
-
-  @override
-  String get settingsRowHouseholdSub => '家族やパートナーとデータを共有';
-
-  @override
   String get settingsSectionFinance => '家計';
 
   @override
@@ -5352,98 +5313,10 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String get settingsHouseholdCreateDialogTitle => '世帯を作成';
-
-  @override
-  String get settingsHouseholdCreateDialogHint => '自宅';
-
-  @override
-  String get settingsHouseholdJoinDialogTitle => 'コードで参加';
-
-  @override
-  String get settingsHouseholdJoinedSnack => '世帯に参加しました。';
-
-  @override
-  String get settingsHouseholdOfflineSnack =>
-      '世帯で共有するには、まず「設定」→「アカウント」でアカウントを作成してください。';
-
-  @override
   String get settingsDialogDismissButton => '閉じる';
 
   @override
   String get settingsDialogConfirmButton => 'OK';
-
-  @override
-  String get settingsHouseholdEmptyHero => '世帯。';
-
-  @override
-  String get settingsHouseholdEmptyLabel => '世帯はまだありません';
-
-  @override
-  String get settingsHouseholdEmptyQuote =>
-      '「世帯を作成すると、パートナー、お子さま、ゲストと、選んだ分野を共有できます。」';
-
-  @override
-  String get settingsHouseholdCreateButton => '世帯を作成';
-
-  @override
-  String get settingsHouseholdJoinButton => 'コードで参加';
-
-  @override
-  String settingsHouseholdDetailHero(Object name) {
-    return '世帯：$name。';
-  }
-
-  @override
-  String settingsHouseholdMembersShares(Object count) {
-    return 'メンバー$count人 · 共有5件';
-  }
-
-  @override
-  String get settingsHouseholdFooterPreview =>
-      '設定は保存されていますが、まだ何も共有されていません。メンバー間の共有は無効です。有効になる際は、端末から情報が送信される前に、何が見えるようになるかをお知らせします。';
-
-  @override
-  String get settingsHouseholdUnavailable =>
-      '現在、この端末から世帯サービスに接続できないため、世帯共有は利用できません。保存・共有は行われていません。ご自身のデータは変更されていません。';
-
-  @override
-  String get settingsHouseholdFooter =>
-      '共有はリアルタイムです。一人が記録すると、すぐに全員に表示されます。所有者はいつでもすべてのデータにアクセスできます。';
-
-  @override
-  String get settingsHouseholdSelf => '自分';
-
-  @override
-  String get settingsHouseholdRoleOwnerQuoted => '「所有者」';
-
-  @override
-  String settingsHouseholdMemberSince(Object date) {
-    return 'メンバー\n$date';
-  }
-
-  @override
-  String settingsHouseholdRoleQuoted(Object role) {
-    return '「$role」';
-  }
-
-  @override
-  String get settingsHouseholdRoleOwner => '所有者';
-
-  @override
-  String get settingsHouseholdRolePartner => 'パートナー';
-
-  @override
-  String get settingsHouseholdRoleGuest => 'ゲスト';
-
-  @override
-  String get settingsHouseholdShareLevelFull => 'フルアクセス';
-
-  @override
-  String get settingsHouseholdShareLevelReadOnly => '読み取り専用';
-
-  @override
-  String get settingsHouseholdShareNotShared => '非共有';
 
   @override
   String get settingsDomainFinance => '家計';
@@ -5462,29 +5335,6 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get settingsDomainEducation => '学習';
-
-  @override
-  String get settingsHouseholdGenerateInviteLoading => '招待コードを生成中…';
-
-  @override
-  String get settingsHouseholdGenerateInvite => '招待コードを生成';
-
-  @override
-  String get settingsHouseholdInviteHintQuote =>
-      '「コードの有効期間は72時間です。新しいメンバーには、許可した範囲だけが表示されます。」';
-
-  @override
-  String get settingsHouseholdShareCodeQuote =>
-      '「このコードを共有してください。一人が参加すると無効になります。」';
-
-  @override
-  String get settingsHouseholdCodeValid72h => '72時間有効';
-
-  @override
-  String get settingsHouseholdCopyButton => 'コピー';
-
-  @override
-  String get settingsHouseholdShareButton => '共有';
 
   @override
   String get settingsMemoryHero => 'AIが覚えていること。';
@@ -10373,12 +10223,6 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get diagnosticsPathCopied => 'パスをコピーしました';
-
-  @override
-  String get settingsHouseholdBackToSettings => '設定';
-
-  @override
-  String get settingsHouseholdCodeCopiedSnack => 'コードをクリップボードにコピーしました';
 
   @override
   String get aiJournalTitle => 'クイック入力';

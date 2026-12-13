@@ -1118,9 +1118,7 @@
   "healthVitalTrendsHeader": "VITAL TRENDS",
   "healthBloodPanelHeader": "BLOOD PANEL",
   "healthLastBloodPanel": "Latest blood panel",
-  "healthStatusNormal": "Normal",
   "healthNutrientPanelHeader": "NUTRIENT PANEL",
-  "healthStatusLow": "Low",
   "healthRecordsHeader": "HEALTH RECORDS",
   "healthAllergies": "Allergies",
   "healthNotRecorded": "Not recorded",
@@ -1243,12 +1241,6 @@
   "healthVitalSignalsTitle": "Vital signals.",
   "healthBloodworkTopBarLabel": "Health · Biology · Bloodwork",
   "healthAllMarkersTitle": "All markers.",
-  "healthMarkersOutOfRangeMeta": "{count} MARKERS · 3 OUT OF RANGE",
-  "@healthMarkersOutOfRangeMeta": {
-    "placeholders": {
-      "count": {}
-    }
-  },
   "healthAddPanelButton": "+ Add panel",
   "healthDownloadPdf": "Download as PDF",
   "healthShareWithDoctor": "Share with doctor",
@@ -1262,16 +1254,9 @@
     }
   },
   "healthMarkerSearchHint": "Search marker…",
-  "healthStatusOutOfOptimal": "Outside optimal",
   "healthMarkerNotFound": "Marker not found",
   "healthEnterNewValue": "Enter new value",
   "healthReferenceRange": "Reference range",
-  "healthStatusOptimal": "Optimal",
-  "healthStatusBorderlineLong": "Borderline",
-  "healthStatusHigh": "High",
-  "healthWhenLow": "When low",
-  "healthWhenHigh": "When high",
-  "healthImpactDisclaimer": "Possible associations, not a diagnosis — discuss any result with a clinician.",
   "bloodTrendTitle": "Trend",
   "bloodTrendSingle": "You need at least two tests to see a trend — your curve will appear here after your next test.",
   "bloodTrendLatest": "Latest",
@@ -2152,8 +2137,6 @@
   "settingsRowBrainSettingsSub": "Model status + download + privacy + reset the brain",
   "settingsRowProgramsTitle": "Programs",
   "settingsRowProgramsSub": "Multi-day programs — 21-day morning reset, etc.",
-  "settingsRowHouseholdTitle": "Household",
-  "settingsRowHouseholdSub": "Share data with family / partner",
   "settingsSectionFinance": "FINANCE",
   "settingsRowCategoryRulesTitle": "Automatic category rules",
   "settingsRowCategoryRulesSub": "Merchant → category assignment",
@@ -2246,66 +2229,14 @@
       "error": {}
     }
   },
-  "settingsHouseholdCreateDialogTitle": "Create household",
-  "settingsHouseholdCreateDialogHint": "Home",
-  "settingsHouseholdJoinDialogTitle": "Join by code",
-  "settingsHouseholdJoinedSnack": "You joined the household.",
-  "settingsHouseholdOfflineSnack": "To share a household, first create an account — Settings → Account.",
   "settingsDialogDismissButton": "Dismiss",
   "settingsDialogConfirmButton": "OK",
-  "settingsHouseholdEmptyHero": "Household.",
-  "settingsHouseholdEmptyLabel": "NO HOUSEHOLD YET",
-  "settingsHouseholdEmptyQuote": "\"Create a household — your partner, child or guest can share the areas you choose with you.\"",
-  "settingsHouseholdCreateButton": "Create household",
-  "settingsHouseholdJoinButton": "Join by code",
-  "settingsHouseholdDetailHero": "Household: {name}.",
-  "@settingsHouseholdDetailHero": {
-    "placeholders": {
-      "name": {}
-    }
-  },
-  "settingsHouseholdMembersShares": "{count} MEMBERS · 5 SHARES",
-  "@settingsHouseholdMembersShares": {
-    "placeholders": {
-      "count": {}
-    }
-  },
-  "settingsHouseholdFooterPreview": "Your choices are saved, but nothing is shared yet: cross-member sharing isn't switched on. When it goes live you'll be told exactly what becomes visible before anything leaves your device.",
-  "settingsHouseholdUnavailable": "Shared household isn't available right now: this device can't reach the household service. Nothing has been saved or shared. Your own data is untouched.",
-  "settingsHouseholdFooter": "Sharing is real-time; a record made by one member appears instantly for everyone. The owner can always access all data.",
-  "settingsHouseholdSelf": "You",
-  "settingsHouseholdRoleOwnerQuoted": "\"owner\"",
-  "settingsHouseholdMemberSince": "member\n{date}",
-  "@settingsHouseholdMemberSince": {
-    "placeholders": {
-      "date": {}
-    }
-  },
-  "settingsHouseholdRoleQuoted": "\"{role}\"",
-  "@settingsHouseholdRoleQuoted": {
-    "placeholders": {
-      "role": {}
-    }
-  },
-  "settingsHouseholdRoleOwner": "owner",
-  "settingsHouseholdRolePartner": "partner",
-  "settingsHouseholdRoleGuest": "guest",
-  "settingsHouseholdShareLevelFull": "full access",
-  "settingsHouseholdShareLevelReadOnly": "read-only",
-  "settingsHouseholdShareNotShared": "not shared",
   "settingsDomainFinance": "Finance",
   "settingsDomainLife": "Life",
   "settingsDomainHealth": "Health",
   "settingsDomainVehicle": "Vehicle",
   "settingsDomainCalendar": "Calendar",
   "settingsDomainEducation": "Education",
-  "settingsHouseholdGenerateInviteLoading": "Generating invite code…",
-  "settingsHouseholdGenerateInvite": "Generate invite code",
-  "settingsHouseholdInviteHintQuote": "\"The code is valid for 72 hours. A new member only sees the permissions you grant.\"",
-  "settingsHouseholdShareCodeQuote": "\"Share this code — valid until one person joins.\"",
-  "settingsHouseholdCodeValid72h": "Valid for 72 hours",
-  "settingsHouseholdCopyButton": "Copy",
-  "settingsHouseholdShareButton": "Share",
   "settingsMemoryHero": "What the AI remembers.",
   "settingsMemoryFactsCount": "{count} FACTS SAVED",
   "@settingsMemoryFactsCount": {
@@ -4942,8 +4873,6 @@
   "diagnosticsLastGenerated": "Last generated",
   "diagnosticsCopyPath": "Copy path",
   "diagnosticsPathCopied": "Path copied",
-  "settingsHouseholdBackToSettings": "Settings",
-  "settingsHouseholdCodeCopiedSnack": "Code copied to clipboard",
   "aiJournalTitle": "Quick Entry",
   "aiJournalInstruction": "Tell me what you did today and I'll log it for you.",
   "aiJournalHint": "e.g. \"Worked out for 45min, ate chicken salad ~500cal, drank 2L water, studied math for 30min\"",

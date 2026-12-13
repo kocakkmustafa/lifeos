@@ -2518,13 +2518,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get healthLastBloodPanel => '최근 혈액 검사';
 
   @override
-  String get healthStatusNormal => '정상';
-
-  @override
   String get healthNutrientPanelHeader => '영양소 검사';
-
-  @override
-  String get healthStatusLow => '낮음';
 
   @override
   String get healthRecordsHeader => '건강 기록';
@@ -2763,11 +2757,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get healthAllMarkersTitle => '모든 지표.';
 
   @override
-  String healthMarkersOutOfRangeMeta(Object count) {
-    return '지표 $count개 · 범위 밖 3개';
-  }
-
-  @override
   String get healthAddPanelButton => '+ 검사 묶음 추가';
 
   @override
@@ -2795,9 +2784,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get healthMarkerSearchHint => '지표 검색…';
 
   @override
-  String get healthStatusOutOfOptimal => '적정 범위 밖';
-
-  @override
   String get healthMarkerNotFound => '지표를 찾지 못했습니다';
 
   @override
@@ -2805,25 +2791,6 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get healthReferenceRange => '참고 범위';
-
-  @override
-  String get healthStatusOptimal => '적정';
-
-  @override
-  String get healthStatusBorderlineLong => '경계';
-
-  @override
-  String get healthStatusHigh => '높음';
-
-  @override
-  String get healthWhenLow => '낮을 때';
-
-  @override
-  String get healthWhenHigh => '높을 때';
-
-  @override
-  String get healthImpactDisclaimer =>
-      '관련 가능성을 나타낼 뿐 진단이 아닙니다. 모든 결과는 의료진과 상의하세요.';
 
   @override
   String get bloodTrendTitle => '추이';
@@ -5070,12 +5037,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get settingsRowProgramsSub => '여러 날에 걸친 프로그램 — 21일 아침 재정비 등';
 
   @override
-  String get settingsRowHouseholdTitle => '가구';
-
-  @override
-  String get settingsRowHouseholdSub => '가족 / 파트너와 데이터 공유';
-
-  @override
   String get settingsSectionFinance => '재정';
 
   @override
@@ -5358,98 +5319,10 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
-  String get settingsHouseholdCreateDialogTitle => '가구 만들기';
-
-  @override
-  String get settingsHouseholdCreateDialogHint => '우리 집';
-
-  @override
-  String get settingsHouseholdJoinDialogTitle => '코드로 참여';
-
-  @override
-  String get settingsHouseholdJoinedSnack => '가구에 참여했습니다.';
-
-  @override
-  String get settingsHouseholdOfflineSnack =>
-      '가구를 공유하려면 먼저 설정 → 계정에서 계정을 만드세요.';
-
-  @override
   String get settingsDialogDismissButton => '닫기';
 
   @override
   String get settingsDialogConfirmButton => '확인';
-
-  @override
-  String get settingsHouseholdEmptyHero => '가구.';
-
-  @override
-  String get settingsHouseholdEmptyLabel => '아직 가구가 없습니다';
-
-  @override
-  String get settingsHouseholdEmptyQuote =>
-      '‘가구를 만드세요. 파트너, 자녀 또는 게스트와 선택한 영역을 공유할 수 있습니다.’';
-
-  @override
-  String get settingsHouseholdCreateButton => '가구 만들기';
-
-  @override
-  String get settingsHouseholdJoinButton => '코드로 참여';
-
-  @override
-  String settingsHouseholdDetailHero(Object name) {
-    return '가구: $name.';
-  }
-
-  @override
-  String settingsHouseholdMembersShares(Object count) {
-    return '구성원 $count명 · 공유 5개';
-  }
-
-  @override
-  String get settingsHouseholdFooterPreview =>
-      '선택 사항은 저장되지만 아직 공유되지는 않습니다. 구성원 간 공유가 켜져 있지 않습니다. 기능이 활성화되면 기기에서 데이터가 전송되기 전에 어떤 내용이 공개되는지 정확히 알려드립니다.';
-
-  @override
-  String get settingsHouseholdUnavailable =>
-      '현재 가구 공유를 사용할 수 없습니다. 이 기기에서 가구 서비스에 연결할 수 없습니다. 저장되거나 공유된 내용은 없으며, 본인의 데이터는 변경되지 않았습니다.';
-
-  @override
-  String get settingsHouseholdFooter =>
-      '실시간으로 공유되므로 한 구성원이 작성한 기록은 모두에게 즉시 표시됩니다. 소유자는 언제든 모든 데이터에 접근할 수 있습니다.';
-
-  @override
-  String get settingsHouseholdSelf => '나';
-
-  @override
-  String get settingsHouseholdRoleOwnerQuoted => '‘소유자’';
-
-  @override
-  String settingsHouseholdMemberSince(Object date) {
-    return '가입일\n$date';
-  }
-
-  @override
-  String settingsHouseholdRoleQuoted(Object role) {
-    return '‘$role’';
-  }
-
-  @override
-  String get settingsHouseholdRoleOwner => '소유자';
-
-  @override
-  String get settingsHouseholdRolePartner => '파트너';
-
-  @override
-  String get settingsHouseholdRoleGuest => '게스트';
-
-  @override
-  String get settingsHouseholdShareLevelFull => '전체 접근';
-
-  @override
-  String get settingsHouseholdShareLevelReadOnly => '읽기 전용';
-
-  @override
-  String get settingsHouseholdShareNotShared => '공유하지 않음';
 
   @override
   String get settingsDomainFinance => '재정';
@@ -5468,29 +5341,6 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get settingsDomainEducation => '학습';
-
-  @override
-  String get settingsHouseholdGenerateInviteLoading => '초대 코드 생성 중…';
-
-  @override
-  String get settingsHouseholdGenerateInvite => '초대 코드 생성';
-
-  @override
-  String get settingsHouseholdInviteHintQuote =>
-      '‘코드는 72시간 동안 유효합니다. 새 구성원에게는 허용한 범위만 표시됩니다.’';
-
-  @override
-  String get settingsHouseholdShareCodeQuote =>
-      '‘이 코드를 공유하세요. 한 명이 참여할 때까지 유효합니다.’';
-
-  @override
-  String get settingsHouseholdCodeValid72h => '72시간 동안 유효';
-
-  @override
-  String get settingsHouseholdCopyButton => '복사';
-
-  @override
-  String get settingsHouseholdShareButton => '공유';
 
   @override
   String get settingsMemoryHero => 'AI가 기억하는 내용.';
@@ -10399,12 +10249,6 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get diagnosticsPathCopied => '경로를 복사했습니다';
-
-  @override
-  String get settingsHouseholdBackToSettings => '설정';
-
-  @override
-  String get settingsHouseholdCodeCopiedSnack => '코드를 클립보드에 복사했습니다';
 
   @override
   String get aiJournalTitle => '빠른 입력';
