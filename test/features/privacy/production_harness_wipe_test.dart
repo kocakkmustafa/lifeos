@@ -136,7 +136,7 @@ void main() {
 
       await HiveService.clearAllUserData();
 
-      await HiveService.writeBox('journal_entries', <Map<String, dynamic>>[]);
+      await HiveService.writeJournalEntries(<Map<String, dynamic>>[]);
       await HiveService.writeTracker('t-after-wipe', {
         'id': 't-after-wipe',
         'title': 'Yeni başlangıç',

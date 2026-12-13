@@ -24,6 +24,7 @@ import 'package:lifeos/core/storage/sync_meta_sanitizer.dart';
 import 'package:lifeos/core/storage/today_focus_box.dart';
 import 'package:lifeos/core/storage/guest_data_claim.dart';
 import 'package:lifeos/core/storage/health_entry_store.dart';
+import 'package:lifeos/core/storage/journal_store.dart';
 import 'package:lifeos/core/storage/profile_streak_adoption.dart';
 import 'package:lifeos/core/storage/scope_key_move.dart';
 import 'package:lifeos/core/storage/user_profile_store.dart';
@@ -218,6 +219,7 @@ class HiveService {
     if (_initialized) return;
     ProfileStreakAdoption.resetQueue();
     HealthEntryStore.resetQueue();
+    JournalStore.resetQueue();
     try {
       WidgetsFlutterBinding.ensureInitialized();
       final dir = await getApplicationSupportDirectory();
@@ -396,6 +398,7 @@ class HiveService {
     }
     ProfileStreakAdoption.resetQueue();
     HealthEntryStore.resetQueue();
+    JournalStore.resetQueue();
     Hive.init(path);
     _hiveDirPath = path;
     _cipher = cipher;
@@ -1120,47 +1123,28 @@ class HiveService {
   static Future<void> deletePlansByCategoryId(String categoryId) =>
       deletePlansByTrackerId(categoryId);
 
-  // ── Günlük (journal) okuma yardımcıları ────────────────────────────
-  //
-  // v2 L-089 (2026-07-29): legacy `lifeos_daily_notes` hattı SÖKÜLDÜ.
-  // Kanıt zinciri: kutuya yeni kayıt yazan tek UI v3.3'te (2026-02) kalktı,
-  // ilk mağaza build'i Haziran 2026 → hiçbir gerçek kullanıcıda legacy not
-  // yok; `migrateLegacyNotes()` 0 çağıranlıydı ve idempotent değildi.
-  // Günlüğün tek doğruluk kaynağı ana kutudaki `journal_entries` listesi
-  // (JournalProvider yazar). Eski bir yedeğin 'notes' bölümü restore
-  // sınırında journal girdisine ÇEVRİLİR — veri kaybı yolu yok.
+  // Günlük: tek kaynak ana kutudaki liste (L-089; eski yedeğin 'notes'
+  // bölümü restore sınırında çevrilir), `<scope>::journal_entries` ([JournalStore]).
+  static const String _journalEntriesKey = JournalStore.baseKey;
 
-  static const String _journalEntriesKey = 'journal_entries';
+  /// Geçerli hesabın günlük listesinin ham kopyası.
+  static List<Map<String, dynamic>> readJournalEntriesRaw() =>
+      readBox(JournalStore.key(_scope())) is List
+      ? JournalStore.read(Hive.box<dynamic>(_mainBoxName), _scope())
+      : const [];
 
-  /// Ana kutudaki `journal_entries` listesinin ham kopyası.
-  static List<Map<String, dynamic>> readJournalEntriesRaw() {
-    final raw = readBox(_journalEntriesKey);
-    if (raw is! List) return const [];
-    return [
-      for (final item in raw)
-        if (item is Map) Map<String, dynamic>.from(item),
-    ];
-  }
+  /// Günlüğü yazar; kapsam `await`ten ÖNCE yakalanır.
+  static Future<void> writeJournalEntries(
+    List<Map<String, dynamic>> d, {
+    String? scope,
+  }) => writeBox(JournalStore.key(scope ?? _scope()), d);
 
   /// Günlük girişi olan günlerin `YYYY-MM-DD` anahtarları (streak kaynağı).
   ///
   /// L-089'dan önce streak'in 'journal' kategorisi legacy kutuyu okuyordu —
   /// kutu hiç dolmadığı için günlük streak'i YAPISAL olarak hep 0'dı.
-  static List<String> readJournalEntryDateKeys() {
-    final out = <String>{};
-    for (final map in readJournalEntriesRaw()) {
-      final content = (map['content'] as String? ?? '').trim();
-      if (content.isEmpty) continue;
-      final parsed = DateTime.tryParse(map['date'] as String? ?? '');
-      if (parsed == null) continue;
-      out.add(
-        '${parsed.year.toString().padLeft(4, '0')}-'
-        '${parsed.month.toString().padLeft(2, '0')}-'
-        '${parsed.day.toString().padLeft(2, '0')}',
-      );
-    }
-    return out.toList();
-  }
+  static List<String> readJournalEntryDateKeys() =>
+      JournalStore.dateKeys(readJournalEntriesRaw());
 
   static List<({String storageKey, Map<String, dynamic> value})>
   readTrackerRecords() {
@@ -1999,7 +1983,9 @@ class HiveService {
         for (final key in _scopedKeys(Hive.box<Map>(boxName), scope))
           key.toString(): Hive.box<Map>(boxName).get(key),
       },
-    _journalEntriesKey: Hive.box<dynamic>(_mainBoxName).get(_journalEntriesKey),
+    _journalEntriesKey: Hive.box<dynamic>(
+      _mainBoxName,
+    ).get(JournalStore.key(scope)),
   };
 
   /// Puts [snapshot] back byte-for-byte with explicit keys, so it never
@@ -2028,9 +2014,9 @@ class HiveService {
     final main = Hive.box<dynamic>(_mainBoxName);
     final journal = snapshot[_journalEntriesKey];
     if (journal == null) {
-      await main.delete(_journalEntriesKey);
+      await main.delete(JournalStore.key(scope));
     } else {
-      await main.put(_journalEntriesKey, journal);
+      await main.put(JournalStore.key(scope), journal);
     }
     await main.flush();
     _notifyDataChanged();
@@ -2312,7 +2298,7 @@ class HiveService {
       await _restoreStep('tombstones');
       if (data['journal'] is List || restoredJournal.isNotEmpty) {
         lease.checkCurrent();
-        await writeBox(_journalEntriesKey, restoredJournal);
+        await writeJournalEntries(restoredJournal, scope: scope);
       }
       await _restoreStep('journal');
 
@@ -2426,6 +2412,14 @@ class HiveService {
       box: () => _healthBox,
       notify: _notifyDataChanged,
     );
+    await JournalStore.adopt(
+      scope: scope,
+      ready: _initialized,
+      readMeta: readAppMeta,
+      writeMeta: writeAppMeta,
+      box: () => Hive.box<dynamic>(_mainBoxName),
+      notify: _notifyDataChanged,
+    );
   }
 
   /// lifeos-02 account-only purge: deletes ONLY [scope]'s keys from the
@@ -2470,6 +2464,12 @@ class HiveService {
     await progress.attempt(() => purgeStreak(_streakUserStatusBoxName));
     await progress.attempt(
       () async => deleted += await TodayFocusBox.clearScope(scope),
+    );
+    await progress.attempt(
+      () async => deleted += await JournalStore.deleteScope(
+        Hive.box<dynamic>(_mainBoxName),
+        scope,
+      ),
     );
     await progress.attempt(() async {
       final meta = readAppMeta() ?? {};
@@ -2662,8 +2662,9 @@ class HiveService {
     // account signs in next adopts them.
     'entitlementScopeAdopted',
     'entitlementAdoptedBy',
-    // LIFE-245/246/247: profil/seri/sağlık sahiplenme işaretleri, kuruluma ait.
+    // LIFE-245/246/247/249: profil/seri/sağlık/günlük sahiplenme işaretleri.
     ...GuestDataClaim.installMetaKeys,
+    ...JournalStore.metaFlagKeys,
   };
 
   /// Clears this scope's app_meta slice AND every unscoped key that is not in
