@@ -53,6 +53,8 @@ jobs:
           tar -xzf "$d/cd.tgz" -C "$d" --strip-components=1
           chmod +x "$d/cargo-deny"
           echo "$d" >> "$GITHUB_PATH"
+      - name: rust kapısı sözleşme testi (sahte cargo; UNRUN/FAIL çıkış kodları)
+        run: bash tool/tests/test_rust_gates.sh
       - name: rust kapısı (fmt, clippy, test, cargo-deny)
         run: bash tool/ci_local_extra.sh rust
 

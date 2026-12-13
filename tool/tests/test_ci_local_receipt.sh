@@ -49,8 +49,9 @@ R="$(mk a)"; run "$R" oa; rc=$?
 L="$(last oa)"; SHA="$(git -C "$R" rev-parse HEAD)"
 { [ "$rc" -eq 0 ] && echo "$L" | grep -q "^CI-LOCAL PASS · profil=pr · .* · unrun=0 · skip=0 · .* · taban=[0-9a-f]\{8\} · sha=$SHA · kirli=hayır$"; } \
   && ok "pr profili, hepsi koştu: PASS, çıkış 0" || bad "A PASS: rc=$rc son='$L' hata='$(cat "$TMP/oa.err")'"
-[ "$(grep -c . "$TMP/oa/steps.tsv")" = 14 ] && ! grep -qP '\t(FAIL|UNRUN)\t' "$TMP/oa/steps.tsv" 2>/dev/null \
-  && ok "A: 14 adım, FAIL/UNRUN yok" || { grep -E $'\t(FAIL|UNRUN)\t' "$TMP/oa/steps.tsv" | grep -q . && bad "A: FAIL/UNRUN adım var" || ok "A: 14 adım, FAIL/UNRUN yok"; }
+N="$(grep -c . "$TMP/oa/steps.tsv")"
+{ [ "$N" = 14 ] && ! grep -qE $'\t(FAIL|UNRUN)\t' "$TMP/oa/steps.tsv"; } \
+  && ok "A: 14 adım, FAIL/UNRUN yok" || bad "A: adım sayısı $N (beklenen 14) ya da FAIL/UNRUN adım var"
 
 # B) unrun>0 (psql + cargo yok) → EKSİK, çıkış 2, PASS değil. Araçlar bin'den çıkarılıp yeniden commit'lenmez; PATH'ten gizlenir.
 R="$(mk b)"; mkdir -p "$TMP/b-bin"; for b in rg node deno gitleaks osv-scanner curl flutter; do cp "$R/bin/$b" "$TMP/b-bin/"; done
