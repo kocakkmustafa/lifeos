@@ -2,6 +2,7 @@ import 'dart:async' show unawaited;
 
 import 'package:flutter_riverpod/misc.dart';
 
+import 'package:lifeos/app/di/account_scope_provider.dart';
 import 'package:lifeos/core/database/database_provider.dart';
 import 'package:lifeos/core/services/home_widget_service.dart';
 import 'package:lifeos/core/services/routine_repository.dart';
@@ -18,6 +19,9 @@ import 'package:lifeos/core/services/routine_repository.dart';
 final homeWidgetWiringOverrides = <Override>[
   routineRepositoryProvider.overrideWith((ref) {
     final db = ref.watch(appDatabaseProvider);
+    // YENİ-15: hesap değişince repository (ve ona bağlı widget servisi)
+    // yeniden kurulur; eski hesabın örneği yeni hesapta yaşamaz.
+    ref.watch(accountScopeProvider);
     return RoutineRepository(
       db,
       onMutated: () {
