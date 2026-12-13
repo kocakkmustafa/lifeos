@@ -43,6 +43,16 @@ class PersonalMetaBox {
     // kimlik bilgisinin bağlı olduğu hesap bağı).
     'providerCredentialDenied',
     'providerCredentialAccountBinding',
+    // YENİ-10h: kalan kullanıcı sınıfı anahtarlar (sağlık tercihi/eşitleme
+    // zamanı, inceleme istemi kullanım geçmişi, rıza ve geliştirici kancası).
+    'hydrationGoalMl',
+    'hydrationReminderMin',
+    'lastHealthSyncTime',
+    'reviewActiveDays',
+    'reviewLastPromptAt',
+    'reviewPromptCount',
+    'gemmaDownloadConsentV1',
+    'debugPremiumOverride',
   };
 
   static Future<Box<dynamic>> _open() =>

@@ -159,6 +159,15 @@ void main() {
       // YENİ-10g: sağlayıcı kimlik bilgisi defteri.
       'providerCredentialDenied',
       'providerCredentialAccountBinding',
+      // YENİ-10h: kalan kullanıcı sınıfı anahtarlar.
+      'hydrationGoalMl',
+      'hydrationReminderMin',
+      'lastHealthSyncTime',
+      'reviewActiveDays',
+      'reviewLastPromptAt',
+      'reviewPromptCount',
+      'gemmaDownloadConsentV1',
+      'debugPremiumOverride',
     };
     expect(written.intersection(personal), isEmpty);
     // Şifreli kutunun anahtar kümesi bu listeyle birebir aynı.
