@@ -113,6 +113,9 @@ jobs:
     needs: test
     steps:
       - uses: actions/checkout@v7
+        with:
+          # LIFE-025: değişen satır kapısı tabanla merge-base ister (taban dalı + push öncesi uç).
+          fetch-depth: 0
       - uses: actions/download-artifact@v8
         with:
           pattern: lcov-shard-*
@@ -126,7 +129,29 @@ jobs:
           mkdir -p coverage
           lcov "${args[@]}" -o coverage/lcov.info | tail -n 5
           bash tool/ci_test_summary.sh /dev/null coverage/lcov.info
+      # LIFE-025: yerel kapının (tool/ci_local.sh `diff_cov`) aynısı: lib/ altında değişen
+      # ölçülebilir satırlarda kapsama ≥ %80; aynı betik, aynı eşik. Taban: PR'da hedef dal,
+      # main push'unda push öncesi uç; tabanı olmayan olay (etiket, elle koşu) koşmadı diye yazar.
+      # Not: test/goldens yalnız macOS işinde koşar ve buraya kapsama vermez (uzak kapı yerelden sıkı olabilir, gevşek olamaz).
+      - name: Değişen satır kapsaması (≥ %80)
+        env:
+          EVENT: ${{ github.event_name }}
+          BASE_REF: ${{ github.base_ref }}
+          PUSH_BEFORE: ${{ github.event.before }}
+        run: |
+          case "$EVENT" in
+            pull_request) base="origin/${BASE_REF}" ;;
+            push) base="${PUSH_BEFORE}" ;;
+            *) base="" ;;
+          esac
+          if [ -z "$base" ] || [ "$base" = 0000000000000000000000000000000000000000 ]; then
+            echo "değişen satır kapısı KOŞMADI: '$EVENT' olayında taban yok"
+            exit 0
+          fi
+          echo "taban: $base"
+          python3 -I tool/ci_local_diffcov.py --lcov coverage/lcov.info --base "$base" --min 80
       - uses: actions/upload-artifact@v7
+        if: always()
         with:
           name: lifeos-lcov
           path: coverage/lcov.info
