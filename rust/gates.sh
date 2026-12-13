@@ -19,16 +19,25 @@ run() {
   "$@" || { echo "FAIL: $*" >&2; rc=1; }
 }
 
-run cargo fmt --check
-run cargo clippy --locked --all-targets -- -D warnings
+unrun=""
+# Bileşen/araç yoksa o adım UNRUN sayılır; başka adım düştüyse FAIL baskın kalır.
+if cargo fmt --version >/dev/null 2>&1; then
+  run cargo fmt --check
+else
+  echo "UNRUN(rustfmt yok)"; unrun=1
+fi
+if cargo clippy --version >/dev/null 2>&1; then
+  run cargo clippy --locked --all-targets -- -D warnings
+else
+  echo "UNRUN(clippy yok)"; unrun=1
+fi
 run cargo test --locked
-
 if cargo deny --version >/dev/null 2>&1; then
   run cargo deny --locked check
 else
-  echo "UNRUN(cargo-deny yok)"
-  # Önceki üç adım düştüyse FAIL baskındır; yoksa UNRUN.
-  [ "$rc" -eq 0 ] && exit 77
+  echo "UNRUN(cargo-deny yok)"; unrun=1
 fi
 
-exit $rc
+[ "$rc" -ne 0 ] && exit 1
+[ -n "$unrun" ] && exit 77
+exit 0
