@@ -1,3 +1,4 @@
+import 'package:lifeos/domain/insights/daily_observation.dart';
 import 'package:lifeos/features/brain/domain/brain_repository.dart';
 import 'package:lifeos/features/brain/domain/cell.dart';
 import 'package:lifeos/features/brain/domain/correlation_candidate.dart';
@@ -106,15 +107,7 @@ class BrainInsightService {
     // metricKind → (günAnahtarı → değer)
     final seriesByKind = <String, Map<String, double>>{};
     for (final kind in metricKinds) {
-      final cells = await _repo.queryCells(kind: kind); // occurredAt ASC sıralı
-      final byDay = <String, double>{};
-      for (final c in cells) {
-        final v = c.data['value'];
-        if (v is num) {
-          byDay[_dayKey(c.occurredAt)] = v.toDouble(); // son kazanır
-        }
-      }
-      seriesByKind[kind] = byDay;
+      seriesByKind[kind] = await _dailySeries(kind);
     }
 
     final insights = <CrossMetricInsight>[];
@@ -177,15 +170,7 @@ class BrainInsightService {
   }) async {
     final seriesByKind = <String, Map<String, double>>{};
     for (final kind in metricKinds) {
-      final cells = await _repo.queryCells(kind: kind); // occurredAt ASC sıralı
-      final byDay = <String, double>{};
-      for (final c in cells) {
-        final v = c.data['value'];
-        if (v is num) {
-          byDay[_dayKey(c.occurredAt)] = v.toDouble(); // son kazanır
-        }
-      }
-      seriesByKind[kind] = byDay;
+      seriesByKind[kind] = await _dailySeries(kind);
     }
 
     final insights = <CrossMetricInsight>[];
@@ -273,6 +258,19 @@ class BrainInsightService {
       insights: insights,
       pending: pending.take(maxPending).toList(),
     );
+  }
+
+  /// Günlük seri (E18): kayıt olmayan gün (bahsedilmedi) DIŞLANIR; açık
+  /// "olmadı" (`absent: true`) 0 olarak girer. Gün içinde SON kayıt kazanır.
+  Future<Map<String, double>> _dailySeries(String kind) async {
+    final cells = await _repo.queryCells(kind: kind); // occurredAt ASC sıralı
+    final byDay = <String, DailyObservation>{};
+    for (final c in cells) {
+      final o = DailyObservation.fromData(c.data);
+      if (o is NotMentionedDay) continue;
+      byDay[_dayKey(c.occurredAt)] = o;
+    }
+    return observedSeries(byDay);
   }
 
   /// A'nın medyanına göre böl: A ≥ medyan "yüksek", A < medyan "düşük".
