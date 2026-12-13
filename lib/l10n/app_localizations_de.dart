@@ -7786,6 +7786,35 @@ class AppLocalizationsDe extends AppLocalizations {
       'Diese Anfrage konnte nicht abgeschlossen werden. Versuche es erneut.';
 
   @override
+  String get authErrorCaptchaFailed =>
+      'Die Sicherheitsprüfung ist fehlgeschlagen. Versuche es erneut.';
+
+  @override
+  String get authCaptchaLabel => 'Sicherheitsprüfung';
+
+  @override
+  String get authCheckEmailTitle => 'Prüfe deine E-Mails';
+
+  @override
+  String authCheckEmailBody(Object email) {
+    return 'Wir haben einen Bestätigungslink an $email gesendet. Öffne ihn, um dein Konto fertig einzurichten.';
+  }
+
+  @override
+  String get authCheckEmailResend => 'E-Mail erneut senden';
+
+  @override
+  String authCheckEmailResendIn(int seconds) {
+    return 'Erneut senden in $seconds s';
+  }
+
+  @override
+  String get authCheckEmailResent => 'E-Mail erneut gesendet.';
+
+  @override
+  String get authCheckEmailChange => 'Andere Adresse verwenden';
+
+  @override
   String get authErrorNotInThisVersion =>
       'In dieser Version ist die Anmeldung mit einem Konto nicht verfügbar. Deine Daten bleiben auf diesem Telefon.';
 

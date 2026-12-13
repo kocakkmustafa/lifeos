@@ -7702,6 +7702,34 @@ class AppLocalizationsAr extends AppLocalizations {
   String get authErrorUnavailable => 'تعذّر إكمال هذا الطلب. حاول مجددًا.';
 
   @override
+  String get authErrorCaptchaFailed => 'لم ينجح التحقق الأمني. حاول مجددًا.';
+
+  @override
+  String get authCaptchaLabel => 'التحقق الأمني';
+
+  @override
+  String get authCheckEmailTitle => 'تحقّق من بريدك الإلكتروني';
+
+  @override
+  String authCheckEmailBody(Object email) {
+    return 'أرسلنا رابط التأكيد إلى $email. افتحه لإكمال إعداد حسابك.';
+  }
+
+  @override
+  String get authCheckEmailResend => 'إعادة إرسال البريد';
+
+  @override
+  String authCheckEmailResendIn(int seconds) {
+    return 'إعادة الإرسال بعد $seconds ث';
+  }
+
+  @override
+  String get authCheckEmailResent => 'تمت إعادة إرسال البريد.';
+
+  @override
+  String get authCheckEmailChange => 'استخدام عنوان آخر';
+
+  @override
   String get authErrorNotInThisVersion =>
       'تسجيل الدخول إلى الحساب غير متاح في هذا الإصدار. تبقى بياناتك على هذا الهاتف.';
 

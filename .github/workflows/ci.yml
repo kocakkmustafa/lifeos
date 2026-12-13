@@ -4,6 +4,8 @@ name: CI
 # macOS runners are billed 10× Linux on GitHub Actions. Running them on every
 # PR/push burns 80-100 minutes per build. We restrict macOS+iOS to release tags
 # and manual dispatch only. Day-to-day PRs run analyze+test+Android on Linux (1×).
+# LIFE-253: the repo is public, so standard GitHub-hosted macOS runners are free;
+# the only per-PR macOS job is `goldens` (test/goldens only, small).
 #
 # Manual trigger: GitHub Actions tab → CI → "Run workflow" (workflow_dispatch).
 # Full build: tag a release like `v1.5.1` → all platforms build.
@@ -130,6 +132,35 @@ jobs:
           path: coverage/lcov.info
           retention-days: 7
 
+  # LIFE-253: golden testler macOS'ta üretildi; Linux `test` parçalarında
+  # `Platform.isMacOS` ile atlanır. Yerel tam koşuyla (tool/ci_local.sh) eşlik için
+  # yalnız `test/goldens` ücretsiz macOS koşucuda koşar; atlanan vaka 0 olmalı.
+  # Yeni golden testi `test/goldens/` altına koy (yoksa uzakta koşmaz).
+  goldens:
+    name: Goldens (macOS)
+    runs-on: macos-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.47.5'
+          cache: true
+      - name: Flutter pub get
+        run: flutter pub get --enforce-lockfile
+      - name: Golden tests (skip yasak)
+        env:
+          LIFEOS_GOLDEN: '1'
+        run: |
+          set -o pipefail
+          flutter test --reporter compact test/goldens 2>&1 | tee goldens.log
+          last="$(tr '\r' '\n' < goldens.log | grep -E '\+[0-9]+[^:]*:' | tail -n 1)"
+          echo "son satır: $last"
+          if printf '%s' "$last" | grep -qE '~[0-9]+'; then
+            echo "golden vakası atlandı: macOS işinde atlanan 0 olmalı" >&2
+            exit 1
+          fi
+
   apk_smoke:
     name: Debug APK smoke
     runs-on: ubuntu-latest
@@ -169,14 +200,15 @@ jobs:
     name: Analyze + Test
     runs-on: ubuntu-latest
     timeout-minutes: 5
-    needs: [analyze, test, apk_smoke, coverage]
+    needs: [analyze, test, apk_smoke, coverage, goldens]
     if: always()
     steps:
       - name: Gate
         run: |
-          echo "analyze=${{ needs.analyze.result }} test=${{ needs.test.result }} apk_smoke=${{ needs.apk_smoke.result }} coverage=${{ needs.coverage.result }}"
+          echo "analyze=${{ needs.analyze.result }} test=${{ needs.test.result }} apk_smoke=${{ needs.apk_smoke.result }} coverage=${{ needs.coverage.result }} goldens=${{ needs.goldens.result }}"
           [ "${{ needs.analyze.result }}" = success ] && [ "${{ needs.test.result }}" = success ] \
-            && [ "${{ needs.apk_smoke.result }}" = success ] && [ "${{ needs.coverage.result }}" = success ]
+            && [ "${{ needs.apk_smoke.result }}" = success ] && [ "${{ needs.coverage.result }}" = success ] \
+            && [ "${{ needs.goldens.result }}" = success ]
 
   android_release_smoke:
     name: Android release smoke (no signing)

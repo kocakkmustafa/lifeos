@@ -1,0 +1,108 @@
+name: Gate extras
+
+# LIFE-025: yerelde UNRUN kalabilen kabul adımlarının (sql/rust/secrets/osv/license)
+# uzak kanıtı. Komut listesi tek yerde: tool/ci_local_extra.sh (yerel kapıyla aynı betik).
+# Ücretsiz Linux koşucu, yeni sır yok; gitleaks/osv ikilileri sabit sürüm + sha256 ile.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main, develop]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  sql:
+    name: Gate extras · sql
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v7
+      - uses: supabase/setup-cli@v1
+        with:
+          version: 3.6.0
+      - name: Yerel Postgres (migrations + seed)
+        run: supabase db start
+      - name: supabase/tests/*.sql
+        run: bash tool/ci_local_extra.sh sql
+
+  rust:
+    name: Gate extras · rust
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - name: cargo test + clippy
+        run: bash tool/ci_local_extra.sh rust
+
+  secrets:
+    name: Gate extras · secrets
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      GITLEAKS_VERSION: 8.30.1
+      GITLEAKS_SHA256: 551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - name: gitleaks ikilisi (sabit sürüm + sha256)
+        run: |
+          set -euo pipefail
+          d="$RUNNER_TEMP/gitleaks"; mkdir -p "$d"
+          curl -sSfL -o "$d/g.tgz" "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz"
+          echo "${GITLEAKS_SHA256}  $d/g.tgz" | sha256sum -c -
+          tar -xzf "$d/g.tgz" -C "$d" gitleaks
+          echo "$d" >> "$GITHUB_PATH"
+      - name: gitleaks (değişen aralık)
+        env:
+          BASE_REF: ${{ github.base_ref }}
+          PUSH_BEFORE: ${{ github.event.before }}
+        run: |
+          if [ "${{ github.event_name }}" = "pull_request" ]; then
+            export CI_LOCAL_BASE="origin/${BASE_REF}"
+          else
+            export CI_LOCAL_BASE="${PUSH_BEFORE}"
+          fi
+          bash tool/ci_local_extra.sh secrets
+
+  osv:
+    name: Gate extras · osv
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      OSV_VERSION: 2.7.1
+      OSV_SHA256: fb7dab19a8bd9bbe5c3189f09d4b7ee1820c9553a23bac202648a56efd2f6ee8
+    steps:
+      - uses: actions/checkout@v7
+      - name: osv-scanner ikilisi (sabit sürüm + sha256)
+        run: |
+          set -euo pipefail
+          d="$RUNNER_TEMP/osv"; mkdir -p "$d"
+          curl -sSfL -o "$d/osv-scanner" "https://github.com/google/osv-scanner/releases/download/v${OSV_VERSION}/osv-scanner_linux_amd64"
+          echo "${OSV_SHA256}  $d/osv-scanner" | sha256sum -c -
+          chmod +x "$d/osv-scanner"
+          echo "$d" >> "$GITHUB_PATH"
+      - name: osv-scanner
+        run: bash tool/ci_local_extra.sh osv
+
+  license:
+    name: Gate extras · license
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.47.5'
+          cache: true
+      - name: Flutter pub get
+        run: flutter pub get --enforce-lockfile
+      - name: lisans denetimi
+        run: bash tool/ci_local_extra.sh license
