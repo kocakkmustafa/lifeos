@@ -12,6 +12,11 @@ void main() {
           isA<DidNotHappenDay>(),
         );
         expect(DailyObservation.fromData({}), isA<NotMentionedDay>());
+        // value öncelikli
+        expect(
+          DailyObservation.fromData({'value': 3, 'absent': true}),
+          isA<ValueDay>(),
+        );
         expect(
           DailyObservation.fromData({'absent': false}),
           isA<NotMentionedDay>(),

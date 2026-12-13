@@ -106,6 +106,64 @@ void main() {
     },
   );
 
+  Future<void> putData(
+    String kind,
+    int day,
+    int hour,
+    Map<String, Object?> data,
+  ) async {
+    final at = DateTime(2026, 5, day, hour);
+    await repo.upsertCell(
+      Cell(
+        id: '$kind-$day-$hour',
+        family: CellFamily.measurement,
+        domain: LifeDomain.health,
+        kind: kind,
+        label: kind,
+        occurredAt: at,
+        recordedAt: at,
+        provenance: Provenance.userStated,
+        data: data,
+      ),
+    );
+  }
+
+  test('E18: aynı gün değerden sonra boş kayıt değeri silmez', () async {
+    await _addMetric(repo, 'coffee', {1: 3, 2: 2, 3: 3, 4: 1, 5: 2, 6: 4});
+    await putData('coffee', 6, 22, {}); // ne value ne absent → bahsedilmedi
+    await _addMetric(repo, 'mood', {1: 5, 2: 4, 3: 6, 4: 2, 5: 4, 6: 7});
+    final out = await svc.scan(['coffee', 'mood'], minN: 6);
+    expect(out, hasLength(1));
+    expect(out.first.n, 6);
+  });
+
+  test(
+    'E18: aynı gün değerden sonra absent:true → son kayıt kazanır (0)',
+    () async {
+      await _addMetric(repo, 'coffee', {1: 3, 2: 2, 3: 3, 4: 1, 5: 2, 6: 4});
+      await putData('coffee', 6, 22, {'absent': true});
+      await _addMetric(repo, 'mood', {1: 5, 2: 4, 3: 6, 4: 2, 5: 4, 6: 1});
+      final out = await svc.scan(['coffee', 'mood'], minN: 6);
+      expect(out, hasLength(1));
+      expect(out.first.n, 6);
+      expect(
+        out.first.r,
+        greaterThan(0.85),
+      ); // 6. gün x=0 ile (4 olsaydı düşerdi)
+    },
+  );
+
+  test('E18: hepsi bahsedilmemiş → içgörü yok', () async {
+    for (var d = 1; d <= 6; d++) {
+      await putData('coffee', d, 21, {});
+      await putData('mood', d, 21, {});
+    }
+    expect(await svc.scan(['coffee', 'mood'], minN: 2), isEmpty);
+    final v2 = await svc.scanV2(['coffee', 'mood'], minN: 2);
+    expect(v2.insights, isEmpty);
+    expect(v2.pending, isEmpty);
+  });
+
   test('zayıf korelasyon içgörü üretmez', () async {
     await _addMetric(repo, 'a', {1: 1, 2: 9, 3: 2, 4: 8, 5: 3, 6: 7});
     await _addMetric(repo, 'b', {1: 5, 2: 5, 3: 6, 4: 4, 5: 5, 6: 5});

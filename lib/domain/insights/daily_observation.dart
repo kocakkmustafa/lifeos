@@ -3,6 +3,9 @@
 /// - [DailyObservation.notMentioned]: o gün kayıt yok → hesaplardan DIŞLANIR.
 /// - [DailyObservation.didNotHappen]: açık "olmadı" beyanı (ölçümde
 ///   `absent: true`) → hesaba 0 olarak GİRER.
+///
+/// `absent: true` = kullanıcı yapılmadığını açıkça söyledi ("olmadı"); kayıt
+/// hiç yoksa "bahsedilmedi" (notMentioned).
 /// - [DailyObservation.value]: sayısal ölçüm.
 sealed class DailyObservation {
   const DailyObservation();
