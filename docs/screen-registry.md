@@ -118,7 +118,7 @@ so `/vehicle` reachability is by design lower.
 | `/health/nutrition` | reachable | — |
 | `/health/nutrition/manage` | reachable | — |
 | `/health/pss10` | reachable | — |
-| `/health/recovery` | reachable | — |
+| `/health/recovery` | reachable (LIFE-212 ile kaldırıldı, 2026-12-13) | — |
 | `/health/routines/manage` | reachable | — |
 | `/health/score-detail` | reachable (health hub, FAZ3) | — |
 | `/health/stress-analytics` | reachable | — |
@@ -152,7 +152,7 @@ so `/vehicle` reachability is by design lower.
 | `/mood` | orphan · deep-link (triaged FAZ3) | — |
 | `/onboarding` | reachable | — |
 | `/paywall` | reachable | — |
-| `/persona` | orphan · deep-link (triaged FAZ3) | — |
+| `/persona` | orphan · deep-link (triaged FAZ3) (LIFE-212 ile kaldırıldı, 2026-12-13) | — |
 | `/programs` | reachable | — |
 | `/programs/:id` | dynamic (:id via interpolation) | — |
 | `/quick-add` | reachable | — |
@@ -184,18 +184,18 @@ so `/vehicle` reachability is by design lower.
 | `/templates/play/:id` | dynamic (:id via interpolation) | — |
 | `/templates/preview/:id` | dynamic (:id via interpolation) | — |
 | `/today` | redirect/alias | — |
-| `/today/education/task/:id` | dynamic (:id via interpolation) | — |
+| `/today/education/task/:id` | dynamic (:id via interpolation) (LIFE-212 ile kaldırıldı, 2026-12-13) | — |
 | `/today/finance/expense` | orphan · deep-link (triaged FAZ3) | — |
 | `/today/finance/income` | orphan · deep-link (triaged FAZ3) | — |
 | `/today/finance/savings` | orphan · deep-link (triaged FAZ3) | — |
 | `/today/health/diet` | reachable | — |
 | `/today/health/hydration` | reachable (Sağlık ana ekranı, LIFE-148) | — |
-| `/today/health/meds` | orphan · deep-link (triaged FAZ3) | — |
+| `/today/health/meds` | orphan · deep-link (triaged FAZ3) (LIFE-212 ile kaldırıldı, 2026-12-13) | — |
 | `/today/health/program/cardio` | reachable | — |
-| `/today/health/program/stretch` | orphan · deep-link (triaged FAZ3) | — |
+| `/today/health/program/stretch` | orphan · deep-link (triaged FAZ3) (LIFE-212 ile kaldırıldı, 2026-12-13) | — |
 | `/today/health/program/workout` | reachable | — |
 | `/today/health/sleep` | reachable | — |
-| `/today/health/stress` | reachable | — |
+| `/today/health/stress` | reachable (LIFE-212 ile kaldırıldı, 2026-12-13) | — |
 | `/today/lifecenter` | orphan · deep-link (triaged FAZ3) | — |
 | `/today/mood` | orphan · deep-link (triaged FAZ3) | — |
 | `/trackers` | reachable (Settings, FAZ3) | — |

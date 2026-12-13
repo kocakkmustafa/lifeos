@@ -23,14 +23,6 @@ final bloodworkEntriesProvider = FutureProvider<List<Map<String, dynamic>>>((
   return repo.getBloodworkEntries();
 });
 
-/// Status tone from the palette (marker detail uses the same mapping).
-Color bloodStatusTone(LifePalette p, BloodMarkerStatus s) => switch (s) {
-  BloodMarkerStatus.low => p.domainEducation,
-  BloodMarkerStatus.optimal => p.success,
-  BloodMarkerStatus.borderline => p.warning,
-  BloodMarkerStatus.high => p.danger,
-};
-
 String bloodFmt(double v) => v.toStringAsFixed(v < 10 ? 1 : 0);
 
 /// `/health/bloodwork` (LIFE-UI-04) — every marker the user has logged,
@@ -91,15 +83,6 @@ class BloodworkScreen extends ConsumerWidget {
                 );
               }
               entries.sort((a, b) => b.date.compareTo(a.date));
-              final out = entries
-                  .where(
-                    (e) => switch (e.marker.statusFor(e.value)) {
-                      BloodMarkerStatus.low || BloodMarkerStatus.high => true,
-                      _ => false,
-                    },
-                  )
-                  .toList();
-              final rest = entries.where((e) => !out.contains(e)).toList();
               return Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -108,18 +91,9 @@ class BloodworkScreen extends ConsumerWidget {
                       healthShortDate(context, entries.first.date),
                     ),
                     value: '${entries.length} ${s.bloodValuesWord}',
-                    caption: s.bloodOutOfRangeCaption(out.length),
                   ),
                   const SizedBox(height: 16),
-                  if (out.isNotEmpty) ...[
-                    HealthSectionLabel(s.bloodOutOfRangeSection),
-                    _EntryList(entries: out),
-                    const SizedBox(height: 16),
-                  ],
-                  if (rest.isNotEmpty) ...[
-                    if (out.isNotEmpty) HealthSectionLabel(s.bloodOtherSection),
-                    _EntryList(entries: rest),
-                  ],
+                  _EntryList(entries: entries),
                 ],
               );
             },
@@ -152,7 +126,6 @@ class _EntryList extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final s = LifeStrings.of(context);
-    final p = LifePalette.of(context);
     return LifeCard(
       padding: const EdgeInsets.symmetric(horizontal: 16),
       child: Column(
@@ -162,13 +135,6 @@ class _EntryList extends StatelessWidget {
               builder: (context) {
                 final e = entries[i];
                 final m = e.marker;
-                final status = m.statusFor(e.value);
-                final tone = bloodStatusTone(p, status);
-                final arrow = switch (status) {
-                  BloodMarkerStatus.high => '↑ ',
-                  BloodMarkerStatus.low => '↓ ',
-                  _ => '',
-                };
                 return LifeRow(
                   title: m.nameOf(l10n),
                   subtitle:
@@ -176,23 +142,11 @@ class _EntryList extends StatelessWidget {
                       ' · ${healthShortDate(context, e.date)}',
                   onTap: () => context.push('/health/bloodwork/marker/${m.id}'),
                   divider: i < entries.length - 1,
-                  trailing: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    crossAxisAlignment: CrossAxisAlignment.end,
-                    children: [
-                      Text(
-                        '${bloodFmt(e.value)} ${m.unit}',
-                        style: LifeType.numInline(
-                          context,
-                        ).copyWith(fontWeight: FontWeight.w600),
-                      ),
-                      Text(
-                        '$arrow${status.labelOf(l10n)}',
-                        style: LifeType.numCaption(
-                          context,
-                        ).copyWith(color: tone, fontWeight: FontWeight.w600),
-                      ),
-                    ],
+                  trailing: Text(
+                    '${bloodFmt(e.value)} ${m.unit}',
+                    style: LifeType.numInline(
+                      context,
+                    ).copyWith(fontWeight: FontWeight.w600),
                   ),
                 );
               },

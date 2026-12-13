@@ -347,11 +347,6 @@
       "percent": {}
     }
   },
-  "@healthMarkersOutOfRangeMeta": {
-    "placeholders": {
-      "count": {}
-    }
-  },
   "@healthMarkerSavedSnack": {
     "placeholders": {
       "marker": {}
@@ -528,26 +523,6 @@
   "@settingsAccountDeleteFailedSnack": {
     "placeholders": {
       "error": {}
-    }
-  },
-  "@settingsHouseholdDetailHero": {
-    "placeholders": {
-      "name": {}
-    }
-  },
-  "@settingsHouseholdMembersShares": {
-    "placeholders": {
-      "count": {}
-    }
-  },
-  "@settingsHouseholdMemberSince": {
-    "placeholders": {
-      "date": {}
-    }
-  },
-  "@settingsHouseholdRoleQuoted": {
-    "placeholders": {
-      "role": {}
     }
   },
   "@settingsMemoryFactsCount": {
@@ -2767,9 +2742,7 @@
   "healthVitalTrendsHeader": "生命体征趋势",
   "healthBloodPanelHeader": "血液指标组",
   "healthLastBloodPanel": "最近一次血液检查",
-  "healthStatusNormal": "正常",
   "healthNutrientPanelHeader": "营养指标组",
-  "healthStatusLow": "低",
   "healthRecordsHeader": "健康记录",
   "healthAllergies": "过敏",
   "healthNotRecorded": "未记录",
@@ -2842,7 +2815,6 @@
   "healthVitalSignalsTitle": "生命体征。",
   "healthBloodworkTopBarLabel": "健康 · 生理 · 血液检查",
   "healthAllMarkersTitle": "全部指标。",
-  "healthMarkersOutOfRangeMeta": "{count} 项指标 · 3 项超出范围",
   "healthAddPanelButton": "+ 添加指标组",
   "healthDownloadPdf": "下载为 PDF",
   "healthShareWithDoctor": "与医生分享",
@@ -2851,16 +2823,9 @@
   "healthNoteOptionalHint": "备注（可选）",
   "healthMarkerSavedSnack": "已保存 {marker}",
   "healthMarkerSearchHint": "搜索指标…",
-  "healthStatusOutOfOptimal": "未处于最佳范围",
   "healthMarkerNotFound": "未找到指标",
   "healthEnterNewValue": "输入新数值",
   "healthReferenceRange": "参考范围",
-  "healthStatusOptimal": "最佳",
-  "healthStatusBorderlineLong": "临界",
-  "healthStatusHigh": "高",
-  "healthWhenLow": "偏低时",
-  "healthWhenHigh": "偏高时",
-  "healthImpactDisclaimer": "仅为可能的关联，并非诊断。请与临床医务人员讨论任何结果。",
   "bloodTrendTitle": "趋势",
   "bloodTrendSingle": "至少需要两次检查才能查看趋势，下次检查后将在此显示曲线。",
   "bloodTrendLatest": "最新",
@@ -3572,8 +3537,6 @@
   "settingsRowBrainSettingsSub": "模型状态、下载、隐私及重置大脑",
   "settingsRowProgramsTitle": "计划",
   "settingsRowProgramsSub": "多日计划，例如 21 天晨间重启",
-  "settingsRowHouseholdTitle": "家庭",
-  "settingsRowHouseholdSub": "与家人 / 伴侣共享数据",
   "settingsSectionFinance": "财务",
   "settingsRowCategoryRulesTitle": "自动分类规则",
   "settingsRowCategoryRulesSub": "商家 → 分类分配",
@@ -3661,46 +3624,14 @@
   "settingsRemoteDeletionUnconfirmedBody": "此设备上的数据已清除。我们无法确认在线账户及云端数据已删除，它们可能仍然存在。请重新登录以请求删除，或通过隐私政策中的联系方式联系支持。",
   "settingsAccountDeletedSnack": "你的账户已删除。正在退出登录…",
   "settingsAccountDeleteFailedSnack": "无法删除账户：{error}",
-  "settingsHouseholdCreateDialogTitle": "创建家庭",
-  "settingsHouseholdCreateDialogHint": "家",
-  "settingsHouseholdJoinDialogTitle": "通过代码加入",
-  "settingsHouseholdJoinedSnack": "你已加入家庭。",
-  "settingsHouseholdOfflineSnack": "如需共享家庭，请先创建账户：设置 → 账户。",
   "settingsDialogDismissButton": "关闭",
   "settingsDialogConfirmButton": "确定",
-  "settingsHouseholdEmptyHero": "家庭。",
-  "settingsHouseholdEmptyLabel": "尚未加入家庭",
-  "settingsHouseholdEmptyQuote": "“创建家庭，让伴侣、孩子或访客与你共享你所选的领域。”",
-  "settingsHouseholdCreateButton": "创建家庭",
-  "settingsHouseholdJoinButton": "通过代码加入",
-  "settingsHouseholdDetailHero": "家庭：{name}。",
-  "settingsHouseholdMembersShares": "{count} 位成员 · 5 项共享",
-  "settingsHouseholdFooterPreview": "你的选择已保存，但尚未共享任何内容：跨成员共享尚未启用。功能上线时，在任何内容离开设备前，会明确告知你哪些内容将变得可见。",
-  "settingsHouseholdUnavailable": "家庭共享目前不可用：此设备无法连接家庭服务。未保存或共享任何内容，你的个人数据未受影响。",
-  "settingsHouseholdFooter": "共享是实时的；一位成员创建的记录会立即向所有人显示。所有者始终可以访问全部数据。",
-  "settingsHouseholdSelf": "你",
-  "settingsHouseholdRoleOwnerQuoted": "“所有者”",
-  "settingsHouseholdMemberSince": "成员\n{date}",
-  "settingsHouseholdRoleQuoted": "“{role}”",
-  "settingsHouseholdRoleOwner": "所有者",
-  "settingsHouseholdRolePartner": "伴侣",
-  "settingsHouseholdRoleGuest": "访客",
-  "settingsHouseholdShareLevelFull": "完全访问",
-  "settingsHouseholdShareLevelReadOnly": "只读",
-  "settingsHouseholdShareNotShared": "不共享",
   "settingsDomainFinance": "财务",
   "settingsDomainLife": "生活",
   "settingsDomainHealth": "健康",
   "settingsDomainVehicle": "车辆",
   "settingsDomainCalendar": "日历",
   "settingsDomainEducation": "学习",
-  "settingsHouseholdGenerateInviteLoading": "正在生成邀请码…",
-  "settingsHouseholdGenerateInvite": "生成邀请码",
-  "settingsHouseholdInviteHintQuote": "“代码在 72 小时内有效。新成员只能看到你授权的内容。”",
-  "settingsHouseholdShareCodeQuote": "“分享此代码，有一人加入后即失效。”",
-  "settingsHouseholdCodeValid72h": "72 小时内有效",
-  "settingsHouseholdCopyButton": "复制",
-  "settingsHouseholdShareButton": "分享",
   "settingsMemoryHero": "AI 记住的信息。",
   "settingsMemoryFactsCount": "已保存 {count} 条信息",
   "settingsMemoryComposerHint": "添加新信息…",
@@ -4304,6 +4235,14 @@
   "authErrorSessionExpired": "会话已过期，请重新登录。",
   "authErrorSessionChanged": "会话已更改，请打开新的重置链接以继续。",
   "authErrorUnavailable": "无法完成此请求，请重试。",
+  "authErrorCaptchaFailed": "安全验证未通过，请重试。",
+  "authCaptchaLabel": "安全验证",
+  "authCheckEmailTitle": "请查收邮件",
+  "authCheckEmailBody": "我们已向 {email} 发送确认链接。打开链接即可完成账户设置。",
+  "authCheckEmailResend": "重新发送邮件",
+  "authCheckEmailResendIn": "{seconds} 秒后可重新发送",
+  "authCheckEmailResent": "邮件已重新发送。",
+  "authCheckEmailChange": "使用其他地址",
   "authErrorNotInThisVersion": "此版本暂不支持账号登录。你的数据仍保存在这部手机上。",
   "onb2HeroTitle": "洞察你整个生活的 AI。",
   "onb2HeroTitleNoAi": "你的整个生活，尽在一处。",
@@ -5149,8 +5088,6 @@
   "diagnosticsLastGenerated": "上次生成",
   "diagnosticsCopyPath": "复制路径",
   "diagnosticsPathCopied": "路径已复制",
-  "settingsHouseholdBackToSettings": "设置",
-  "settingsHouseholdCodeCopiedSnack": "代码已复制到剪贴板",
   "aiJournalTitle": "快速记录",
   "aiJournalInstruction": "告诉我你今天做了什么，我来帮你记录。",
   "aiJournalHint": "例如：“训练了 45 分钟，吃了鸡肉沙拉约 500 卡，喝了 2L 水，学了 30 分钟数学”",

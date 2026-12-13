@@ -1,4 +1,5 @@
 import 'package:lifeos/core/database/encryption_key_manager.dart';
+import 'package:lifeos/core/security/encrypted_box_opener.dart';
 import 'package:lifeos/core/security/hive_encryption_service.dart';
 import 'package:lifeos/core/security/local_data_key_missing.dart';
 
@@ -17,6 +18,11 @@ class RecoveryOrchestrator {
   /// ([EncryptionKeyUnavailableException]): the user's situation and the right
   /// guidance are the same, and the screen must not offer reset as the way out.
   static bool isLocalDataKeyMissing(Object? failure) {
+    // LIFE-234: the box opener wraps key failures in a typed error; the
+    // user's situation is decided by its cause.
+    if (failure is EncryptedBoxKeyUnavailableException) {
+      return isLocalDataKeyMissing(failure.cause);
+    }
     if (failure is LocalDataKeyMissingException ||
         failure is EncryptionKeyUnavailableException) {
       return true;
@@ -30,6 +36,18 @@ class RecoveryOrchestrator {
   /// Keep the typed failure at the UI boundary; recognize serialized older errors
   /// as well, without treating any unrelated mention of "key" as corruption.
   static bool isKeyAccessUnavailable(Object? failure) {
+    // LIFE-234: a box that refused to open without its key is a key-access
+    // problem (retry; reset would not bring the key back), unless the cause
+    // says the key was never recorded (handled by [isLocalDataKeyMissing]).
+    if (failure is EncryptedBoxKeyUnavailableException) {
+      final cause = failure.cause;
+      if (cause == null) return true;
+      if (isLocalDataKeyMissing(cause)) return false;
+      if (cause is HiveKeyUnavailableException) {
+        return isKeyAccessUnavailable(cause);
+      }
+      return true;
+    }
     if (failure is HiveKeyUnavailableException) {
       return !_isStoredKeyInvalidLength(failure.reason.toLowerCase());
     }

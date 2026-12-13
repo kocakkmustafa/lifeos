@@ -479,6 +479,7 @@ class _GatedHealth extends sdk.Health {
     Map<sdk.HealthDataType, sdk.HealthDataUnit>? preferredUnits,
     required DateTime startTime,
     required DateTime endTime,
+    int? limit,
     List<sdk.RecordingMethod> recordingMethodsToFilter = const [],
   }) async {
     reads.add(List.of(types));

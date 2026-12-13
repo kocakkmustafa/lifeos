@@ -16,6 +16,8 @@ import 'package:lifeos/core/services/sync_enabled_provider.dart';
 import 'package:lifeos/core/storage/backup_lifecycle.dart';
 import 'package:lifeos/features/auth/auth_failure_message.dart';
 import 'package:lifeos/features/auth/auth_widgets.dart';
+import 'package:lifeos/features/auth/check_email_screen.dart';
+import 'package:lifeos/features/auth/turnstile_widget.dart';
 import 'package:lifeos/shared/design/aurora_glass.dart';
 import 'package:lifeos/shared/design/life_kit.dart';
 import 'package:lifeos/shared/design/motion.dart';
@@ -42,9 +44,10 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
   int _operationRevision = 0;
   String? _error;
 
-  /// Hata olmayan kalıcı bilgi notu (ör. "e-postanı onayla"). Yeni bir
-  /// gönderim veya sekme değişimine kadar ekranda kalır.
-  String? _notice;
+  /// Single-use Turnstile token; only set while a site key is configured.
+  String? _captchaToken;
+  final TurnstileController _turnstile = TurnstileController();
+
   AuthMode _mode = AuthMode.signIn;
 
   List<PasswordRule> _passwordFailures = [];
@@ -106,33 +109,36 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
 
     setState(() {
       _loading = true;
-      _notice = null;
       _error = null;
     });
     final revision = ++_operationRevision;
     bool canPublish() => mounted && revision == _operationRevision;
+    final captchaOn = ref.read(turnstileActiveSiteKeyProvider).isNotEmpty;
+    final captchaToken = captchaOn ? _captchaToken : null;
     try {
       final authService = ref.read(authServiceProvider);
       AuthUser? result;
       if (_mode == AuthMode.signUp) {
-        result = await authService.signUp(email: email, password: password);
+        result = await authService.signUp(
+          email: email,
+          password: password,
+          captchaToken: captchaToken,
+        );
         if (!mounted || !canPublish()) return;
         // Supabase e-posta onayı AÇIK: signUp user döndürür ama session
         // null kalır → kullanıcı maili onaylayana dek oturum açılmaz. Bu
-        // durumda KALICI "e-postanı onayla" notu göster ve burada dur —
-        // aşağıdaki temizleme/pop akışına düşersen not anında silinir.
+        // durumda "postanı kontrol et" ekranına git ve burada dur.
         if (authService.currentUser == null ||
             result?.id != authService.currentUser?.id) {
-          setState(() {
-            _error = null;
-            _notice = AppLocalizations.of(context)!.authConfirmEmailNotice;
-          });
+          setState(() => _error = null);
+          await _openCheckEmail(email);
           return;
         }
       } else {
         result = await authService.signInWithPassword(
           email: email,
           password: password,
+          captchaToken: captchaToken,
         );
       }
       if (mounted && canPublish()) {
@@ -172,6 +178,12 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
     } catch (e, stackTrace) {
       if (!mounted || !canPublish()) return;
       final failure = AuthFailure(classifyAuthFailure(e));
+      if (_mode == AuthMode.signIn &&
+          failure.kind == AuthFailureKind.emailUnconfirmed) {
+        setState(() => _error = null);
+        await _openCheckEmail(email);
+        return;
+      }
       try {
         ref
             .read(appHealthLoggerProvider)
@@ -190,7 +202,19 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
       );
     } finally {
       if (canPublish()) setState(() => _loading = false);
+      // Tokens are single-use: every submission needs a fresh challenge.
+      if (captchaOn && mounted) _turnstile.reset();
     }
+  }
+
+  Future<void> _openCheckEmail(String email) async {
+    if (!mounted) return;
+    // The password must not linger in the form behind (or after) the
+    // check-email screen, e.g. when the user goes back to change the address.
+    _passwordController.clear();
+    await Navigator.of(context).push<void>(
+      MaterialPageRoute(builder: (_) => CheckEmailScreen(email: email)),
+    );
   }
 
   void _showError(String text) {
@@ -279,10 +303,15 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
     setState(() {
       _loading = true;
       _error = null;
-      _notice = null;
     });
+    final captchaOn = ref.read(turnstileActiveSiteKeyProvider).isNotEmpty;
     try {
-      await ref.read(authServiceProvider).sendPasswordReset(email: email);
+      await ref
+          .read(authServiceProvider)
+          .sendPasswordReset(
+            email: email,
+            captchaToken: captchaOn ? _captchaToken : null,
+          );
       if (!context.mounted || !canPublish()) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
@@ -299,6 +328,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
       );
     } finally {
       if (canPublish()) setState(() => _loading = false);
+      if (captchaOn && mounted) _turnstile.reset();
     }
   }
 
@@ -309,6 +339,9 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
     final showValidation =
         _mode == AuthMode.signUp && _passwordController.text.isNotEmpty;
 
+    final siteKey = ref.watch(turnstileActiveSiteKeyProvider);
+    final captchaOn = siteKey.isNotEmpty;
+    final captchaPending = captchaOn && _captchaToken == null;
     final signUpBlocked =
         _mode == AuthMode.signUp &&
         !PasswordPolicy.isValid(_passwordController.text);
@@ -361,7 +394,6 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                                 onChanged: (m) => setState(() {
                                   _mode = m;
                                   _error = null;
-                                  _notice = null;
                                 }),
                               ),
                             ),
@@ -389,7 +421,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                                 trailing: _mode == AuthMode.signIn
                                     ? _LinkButton(
                                         label: l10n.authForgotPasswordLink,
-                                        onTap: _loading
+                                        onTap: _loading || captchaPending
                                             ? null
                                             : () => _showForgotPasswordDialog(
                                                 context,
@@ -443,14 +475,6 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                                 );
                               }),
                             ],
-                            if (_notice != null) ...[
-                              const SizedBox(height: 16),
-                              AuthBanner(
-                                icon: Icons.mark_email_unread_outlined,
-                                color: p.accentText,
-                                text: _notice!,
-                              ),
-                            ],
                             if (_error != null) ...[
                               const SizedBox(height: 16),
                               AuthBanner(
@@ -461,6 +485,19 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                                 tinted: true,
                               ),
                             ],
+                            if (captchaOn) ...[
+                              const SizedBox(height: 16),
+                              TurnstileWidget(
+                                key: const Key('auth_turnstile'),
+                                siteKey: siteKey,
+                                controller: _turnstile,
+                                onToken: (token) {
+                                  if (mounted) {
+                                    setState(() => _captchaToken = token);
+                                  }
+                                },
+                              ),
+                            ],
                             const SizedBox(height: 20),
                             SizedBox(
                               width: double.infinity,
@@ -468,7 +505,10 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                               child: LifePress(
                                 child: FilledButton(
                                   key: const Key('auth_submit'),
-                                  onPressed: _loading || signUpBlocked
+                                  onPressed:
+                                      _loading ||
+                                          signUpBlocked ||
+                                          captchaPending
                                       ? null
                                       : _handleAuth,
                                   style: FilledButton.styleFrom(

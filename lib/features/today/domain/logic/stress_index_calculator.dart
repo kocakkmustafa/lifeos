@@ -195,7 +195,8 @@ class StressIndexCalculator {
   }
 
   // The user-facing "how computed" text is assembled from localized
-  // templates at the render site (stress_front_screen), never here.
+  // templates at the render site (the stress front screen was removed in
+  // LIFE-212), never here.
 }
 
 // ─── Value Objects ───────────────────────────────────────────────

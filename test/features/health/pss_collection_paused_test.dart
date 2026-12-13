@@ -17,12 +17,7 @@ import 'package:lifeos/features/health/presentation/screens/pss10_screen.dart';
 import 'package:lifeos/features/health/presentation/screens/stress_mind_screen.dart';
 import 'package:lifeos/features/health/providers/health_providers_v2.dart';
 import 'package:lifeos/features/health/providers/health_viewmodels_provider.dart';
-import 'package:lifeos/features/today/data/models/daily_entry.dart';
-import 'package:lifeos/features/today/data/repositories/daily_entry_repository.dart';
-import 'package:lifeos/features/today/domain/providers/health_entry_providers.dart';
-import 'package:lifeos/features/today/presentation/screens/stress_front_screen.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
-import 'package:lifeos/shared/design/life_kit.dart';
 import 'package:lifeos/shared/design/tokens.dart';
 
 const _targetLocales = <(Locale, String)>[
@@ -119,7 +114,6 @@ GoRouter _router({String initialLocation = '/'}) => GoRouter(
     ),
     _actualRoute('/health/pss10'),
     _actualRoute('/health/stress-analytics'),
-    _actualRoute('/today/health/stress'),
   ],
 );
 
@@ -133,49 +127,6 @@ Widget _routerHarness(ProviderContainer container, GoRouter router) =>
         routerConfig: router,
       ),
     );
-
-// Real HealthEntriesNotifier drives the real StressFrontScreen; only its storage
-// boundary is synthetic. No durable write/reopen/restore acceptance is inferred.
-class _MemoryDailyEntries extends DailyEntryRepository {
-  final records = <DailyEntry>[];
-
-  @override
-  bool get isReady => true;
-
-  @override
-  List<DailyEntry> listEntriesByDate(
-    DateTime date, {
-    String module = 'health',
-  }) => records
-      .where(
-        (entry) =>
-            entry.dateBucket == DateTime(date.year, date.month, date.day) &&
-            entry.module == module,
-      )
-      .toList();
-
-  @override
-  List<DailyEntry> listEntriesByDateRange(
-    DateTime start,
-    DateTime end,
-    String trackerType,
-  ) => records
-      .where(
-        (entry) =>
-            entry.trackerType == trackerType &&
-            !entry.dateBucket.isBefore(
-              DateTime(start.year, start.month, start.day),
-            ) &&
-            !entry.dateBucket.isAfter(DateTime(end.year, end.month, end.day)),
-      )
-      .toList();
-
-  @override
-  Future<DailyEntry> addEntry(DailyEntry entry) async {
-    records.add(entry);
-    return entry;
-  }
-}
 
 // LIFE-UI-08d: PSS-10 artık kalıcı depodan okunur (tek kaynak). Test deposu
 // bellek içi sahte; Hive/hesap yok. Gerçek Hive turu: pss10_persistence_test.
@@ -390,47 +341,6 @@ void main() {
       expect(container.read(dailyStressValuesProvider), [2.0, 4.0]);
       expect(container.read(breathworkSessionsWeekProvider), 0);
       expect(container.read(latestPSS10Provider), same(previous));
-      expect(tester.takeException(), isNull);
-    },
-  );
-
-  testWidgets(
-    'actual today route and daily check-in remain usable with memory storage',
-    (tester) async {
-      final previous = _previous(13);
-      final jsonBefore = _jsonSnapshot(previous);
-      final day = DateTime(2026, 10, 19);
-      final repo = _MemoryDailyEntries();
-      final container = ProviderContainer(
-        overrides: [
-          _memOverride,
-          moodRecordsProvider.overrideWith((ref) async => []),
-          dailyEntryRepositoryProvider.overrideWithValue(repo),
-          todayDateProvider.overrideWith((ref) => day),
-        ],
-      );
-      final router = _router(initialLocation: '/today/health/stress');
-      addTearDown(container.dispose);
-      addTearDown(router.dispose);
-      _mem.items = [previous];
-      await tester.pumpWidget(_routerHarness(container, router));
-      await tester.pumpAndSettle();
-      expect(find.byType(StressFrontScreen), findsOneWidget);
-      final l10n = _l10n(tester, StressFrontScreen);
-      // LIFE-UI-04: ön ekran yalnız gösterir; "Kaydet" ve elle girişler kalktı,
-      // yerine "Sohbette ekle" satırı geldi. Ekran hiçbir kayıt yazmaz.
-      await tester.scrollUntilVisible(find.byType(LifeChatLink), 300);
-      expect(find.byType(LifeChatLink), findsOneWidget);
-      expect(find.text(l10n.todayStressSave), findsNothing);
-      expect(find.byType(TextField), findsNothing);
-      expect(find.byType(ElevatedButton), findsNothing);
-      expect(
-        repo.records.where((e) => e.trackerType == TrackerTypes.stressScore),
-        isEmpty,
-      );
-      await container.read(pss10ResultsProvider.future);
-      expect(container.read(latestPSS10Provider), same(previous));
-      expect(previous.toJson(), jsonBefore);
       expect(tester.takeException(), isNull);
     },
   );

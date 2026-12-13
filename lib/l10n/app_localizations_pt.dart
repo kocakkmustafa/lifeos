@@ -2606,13 +2606,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get healthLastBloodPanel => 'Painel sanguíneo mais recente';
 
   @override
-  String get healthStatusNormal => 'Normal';
-
-  @override
   String get healthNutrientPanelHeader => 'PAINEL DE NUTRIENTES';
-
-  @override
-  String get healthStatusLow => 'Baixo';
 
   @override
   String get healthRecordsHeader => 'REGISTROS DE SAÚDE';
@@ -2855,11 +2849,6 @@ class AppLocalizationsPt extends AppLocalizations {
   String get healthAllMarkersTitle => 'Todos os marcadores.';
 
   @override
-  String healthMarkersOutOfRangeMeta(Object count) {
-    return '$count MARCADORES · 3 FORA DA FAIXA';
-  }
-
-  @override
   String get healthAddPanelButton => '+ Adicionar painel';
 
   @override
@@ -2887,9 +2876,6 @@ class AppLocalizationsPt extends AppLocalizations {
   String get healthMarkerSearchHint => 'Buscar marcador…';
 
   @override
-  String get healthStatusOutOfOptimal => 'Fora do ideal';
-
-  @override
   String get healthMarkerNotFound => 'Marcador não encontrado';
 
   @override
@@ -2897,25 +2883,6 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get healthReferenceRange => 'Intervalo de referência';
-
-  @override
-  String get healthStatusOptimal => 'Ideal';
-
-  @override
-  String get healthStatusBorderlineLong => 'Limítrofe';
-
-  @override
-  String get healthStatusHigh => 'Alto';
-
-  @override
-  String get healthWhenLow => 'Quando baixo';
-
-  @override
-  String get healthWhenHigh => 'Quando alto';
-
-  @override
-  String get healthImpactDisclaimer =>
-      'Possíveis associações, não um diagnóstico — converse sobre qualquer resultado com um profissional de saúde.';
 
   @override
   String get bloodTrendTitle => 'Tendência';
@@ -5230,13 +5197,6 @@ class AppLocalizationsPt extends AppLocalizations {
       'Programas de vários dias — reinício matinal de 21 dias etc.';
 
   @override
-  String get settingsRowHouseholdTitle => 'Família';
-
-  @override
-  String get settingsRowHouseholdSub =>
-      'Compartilhe dados com a família / parceiro';
-
-  @override
   String get settingsSectionFinance => 'FINANÇAS';
 
   @override
@@ -5540,98 +5500,10 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
-  String get settingsHouseholdCreateDialogTitle => 'Criar família';
-
-  @override
-  String get settingsHouseholdCreateDialogHint => 'Início';
-
-  @override
-  String get settingsHouseholdJoinDialogTitle => 'Entrar com código';
-
-  @override
-  String get settingsHouseholdJoinedSnack => 'Você entrou na família.';
-
-  @override
-  String get settingsHouseholdOfflineSnack =>
-      'Para compartilhar uma família, primeiro crie uma conta — Configurações → Conta.';
-
-  @override
   String get settingsDialogDismissButton => 'Dispensar';
 
   @override
   String get settingsDialogConfirmButton => 'OK';
-
-  @override
-  String get settingsHouseholdEmptyHero => 'Família.';
-
-  @override
-  String get settingsHouseholdEmptyLabel => 'AINDA NÃO HÁ FAMÍLIA';
-
-  @override
-  String get settingsHouseholdEmptyQuote =>
-      '\"Crie uma família — seu parceiro, filho ou convidado poderá compartilhar com você as áreas que escolher.\"';
-
-  @override
-  String get settingsHouseholdCreateButton => 'Criar família';
-
-  @override
-  String get settingsHouseholdJoinButton => 'Entrar com código';
-
-  @override
-  String settingsHouseholdDetailHero(Object name) {
-    return 'Família: $name.';
-  }
-
-  @override
-  String settingsHouseholdMembersShares(Object count) {
-    return '$count MEMBROS · 5 COMPARTILHAMENTOS';
-  }
-
-  @override
-  String get settingsHouseholdFooterPreview =>
-      'Suas escolhas foram salvas, mas nada é compartilhado ainda: o compartilhamento entre membros não está ativado. Quando estiver disponível, você será informado exatamente do que ficará visível antes de qualquer dado sair do dispositivo.';
-
-  @override
-  String get settingsHouseholdUnavailable =>
-      'O compartilhamento familiar está indisponível agora: este dispositivo não consegue acessar o serviço de família. Nada foi salvo nem compartilhado. Seus próprios dados não foram alterados.';
-
-  @override
-  String get settingsHouseholdFooter =>
-      'O compartilhamento é em tempo real; um registro feito por um membro aparece instantaneamente para todos. O proprietário sempre pode acessar todos os dados.';
-
-  @override
-  String get settingsHouseholdSelf => 'Você';
-
-  @override
-  String get settingsHouseholdRoleOwnerQuoted => '\"proprietário\"';
-
-  @override
-  String settingsHouseholdMemberSince(Object date) {
-    return 'membro\n$date';
-  }
-
-  @override
-  String settingsHouseholdRoleQuoted(Object role) {
-    return '\"$role\"';
-  }
-
-  @override
-  String get settingsHouseholdRoleOwner => 'proprietário';
-
-  @override
-  String get settingsHouseholdRolePartner => 'parceiro';
-
-  @override
-  String get settingsHouseholdRoleGuest => 'convidado';
-
-  @override
-  String get settingsHouseholdShareLevelFull => 'acesso completo';
-
-  @override
-  String get settingsHouseholdShareLevelReadOnly => 'somente leitura';
-
-  @override
-  String get settingsHouseholdShareNotShared => 'não compartilhado';
 
   @override
   String get settingsDomainFinance => 'Finanças';
@@ -5650,30 +5522,6 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get settingsDomainEducation => 'Educação';
-
-  @override
-  String get settingsHouseholdGenerateInviteLoading =>
-      'Gerando código de convite…';
-
-  @override
-  String get settingsHouseholdGenerateInvite => 'Gerar código de convite';
-
-  @override
-  String get settingsHouseholdInviteHintQuote =>
-      '\"O código é válido por 72 horas. Um novo membro só vê as permissões que você conceder.\"';
-
-  @override
-  String get settingsHouseholdShareCodeQuote =>
-      '\"Compartilhe este código — válido até uma pessoa entrar.\"';
-
-  @override
-  String get settingsHouseholdCodeValid72h => 'Válido por 72 horas';
-
-  @override
-  String get settingsHouseholdCopyButton => 'Copiar';
-
-  @override
-  String get settingsHouseholdShareButton => 'Compartilhar';
 
   @override
   String get settingsMemoryHero => 'O que a IA lembra.';
@@ -7777,6 +7625,35 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get authErrorUnavailable =>
       'Não foi possível concluir esta solicitação. Tente novamente.';
+
+  @override
+  String get authErrorCaptchaFailed =>
+      'A verificação de segurança falhou. Tente novamente.';
+
+  @override
+  String get authCaptchaLabel => 'Verificação de segurança';
+
+  @override
+  String get authCheckEmailTitle => 'Confira seu e-mail';
+
+  @override
+  String authCheckEmailBody(Object email) {
+    return 'Enviamos um link de confirmação para $email. Abra-o para concluir a criação da sua conta.';
+  }
+
+  @override
+  String get authCheckEmailResend => 'Reenviar e-mail';
+
+  @override
+  String authCheckEmailResendIn(int seconds) {
+    return 'Reenviar em $seconds s';
+  }
+
+  @override
+  String get authCheckEmailResent => 'E-mail reenviado.';
+
+  @override
+  String get authCheckEmailChange => 'Usar outro endereço';
 
   @override
   String get authErrorNotInThisVersion =>
@@ -10706,13 +10583,6 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get diagnosticsPathCopied => 'Caminho copiado';
-
-  @override
-  String get settingsHouseholdBackToSettings => 'Configurações';
-
-  @override
-  String get settingsHouseholdCodeCopiedSnack =>
-      'Código copiado para a área de transferência';
 
   @override
   String get aiJournalTitle => 'Registro rápido';
@@ -17506,13 +17376,7 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   String get healthLastBloodPanel => 'Painel sanguíneo mais recente';
 
   @override
-  String get healthStatusNormal => 'Normal';
-
-  @override
   String get healthNutrientPanelHeader => 'PAINEL DE NUTRIENTES';
-
-  @override
-  String get healthStatusLow => 'Baixo';
 
   @override
   String get healthRecordsHeader => 'REGISTROS DE SAÚDE';
@@ -17755,11 +17619,6 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   String get healthAllMarkersTitle => 'Todos os marcadores.';
 
   @override
-  String healthMarkersOutOfRangeMeta(Object count) {
-    return '$count MARCADORES · 3 FORA DA FAIXA';
-  }
-
-  @override
   String get healthAddPanelButton => '+ Adicionar painel';
 
   @override
@@ -17787,9 +17646,6 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   String get healthMarkerSearchHint => 'Buscar marcador…';
 
   @override
-  String get healthStatusOutOfOptimal => 'Fora do ideal';
-
-  @override
   String get healthMarkerNotFound => 'Marcador não encontrado';
 
   @override
@@ -17797,25 +17653,6 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String get healthReferenceRange => 'Intervalo de referência';
-
-  @override
-  String get healthStatusOptimal => 'Ideal';
-
-  @override
-  String get healthStatusBorderlineLong => 'Limítrofe';
-
-  @override
-  String get healthStatusHigh => 'Alto';
-
-  @override
-  String get healthWhenLow => 'Quando baixo';
-
-  @override
-  String get healthWhenHigh => 'Quando alto';
-
-  @override
-  String get healthImpactDisclaimer =>
-      'Possíveis associações, não um diagnóstico — converse sobre qualquer resultado com um profissional de saúde.';
 
   @override
   String get bloodTrendTitle => 'Tendência';
@@ -20130,13 +19967,6 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
       'Programas de vários dias — reinício matinal de 21 dias etc.';
 
   @override
-  String get settingsRowHouseholdTitle => 'Família';
-
-  @override
-  String get settingsRowHouseholdSub =>
-      'Compartilhe dados com a família / parceiro';
-
-  @override
   String get settingsSectionFinance => 'FINANÇAS';
 
   @override
@@ -20440,98 +20270,10 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   }
 
   @override
-  String get settingsHouseholdCreateDialogTitle => 'Criar família';
-
-  @override
-  String get settingsHouseholdCreateDialogHint => 'Início';
-
-  @override
-  String get settingsHouseholdJoinDialogTitle => 'Entrar com código';
-
-  @override
-  String get settingsHouseholdJoinedSnack => 'Você entrou na família.';
-
-  @override
-  String get settingsHouseholdOfflineSnack =>
-      'Para compartilhar uma família, primeiro crie uma conta — Configurações → Conta.';
-
-  @override
   String get settingsDialogDismissButton => 'Dispensar';
 
   @override
   String get settingsDialogConfirmButton => 'OK';
-
-  @override
-  String get settingsHouseholdEmptyHero => 'Família.';
-
-  @override
-  String get settingsHouseholdEmptyLabel => 'AINDA NÃO HÁ FAMÍLIA';
-
-  @override
-  String get settingsHouseholdEmptyQuote =>
-      '\"Crie uma família — seu parceiro, filho ou convidado poderá compartilhar com você as áreas que escolher.\"';
-
-  @override
-  String get settingsHouseholdCreateButton => 'Criar família';
-
-  @override
-  String get settingsHouseholdJoinButton => 'Entrar com código';
-
-  @override
-  String settingsHouseholdDetailHero(Object name) {
-    return 'Família: $name.';
-  }
-
-  @override
-  String settingsHouseholdMembersShares(Object count) {
-    return '$count MEMBROS · 5 COMPARTILHAMENTOS';
-  }
-
-  @override
-  String get settingsHouseholdFooterPreview =>
-      'Suas escolhas foram salvas, mas nada é compartilhado ainda: o compartilhamento entre membros não está ativado. Quando estiver disponível, você será informado exatamente do que ficará visível antes de qualquer dado sair do dispositivo.';
-
-  @override
-  String get settingsHouseholdUnavailable =>
-      'O compartilhamento familiar está indisponível agora: este dispositivo não consegue acessar o serviço de família. Nada foi salvo nem compartilhado. Seus próprios dados não foram alterados.';
-
-  @override
-  String get settingsHouseholdFooter =>
-      'O compartilhamento é em tempo real; um registro feito por um membro aparece instantaneamente para todos. O proprietário sempre pode acessar todos os dados.';
-
-  @override
-  String get settingsHouseholdSelf => 'Você';
-
-  @override
-  String get settingsHouseholdRoleOwnerQuoted => '\"proprietário\"';
-
-  @override
-  String settingsHouseholdMemberSince(Object date) {
-    return 'membro\n$date';
-  }
-
-  @override
-  String settingsHouseholdRoleQuoted(Object role) {
-    return '\"$role\"';
-  }
-
-  @override
-  String get settingsHouseholdRoleOwner => 'proprietário';
-
-  @override
-  String get settingsHouseholdRolePartner => 'parceiro';
-
-  @override
-  String get settingsHouseholdRoleGuest => 'convidado';
-
-  @override
-  String get settingsHouseholdShareLevelFull => 'acesso completo';
-
-  @override
-  String get settingsHouseholdShareLevelReadOnly => 'somente leitura';
-
-  @override
-  String get settingsHouseholdShareNotShared => 'não compartilhado';
 
   @override
   String get settingsDomainFinance => 'Finanças';
@@ -20550,30 +20292,6 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String get settingsDomainEducation => 'Educação';
-
-  @override
-  String get settingsHouseholdGenerateInviteLoading =>
-      'Gerando código de convite…';
-
-  @override
-  String get settingsHouseholdGenerateInvite => 'Gerar código de convite';
-
-  @override
-  String get settingsHouseholdInviteHintQuote =>
-      '\"O código é válido por 72 horas. Um novo membro só vê as permissões que você conceder.\"';
-
-  @override
-  String get settingsHouseholdShareCodeQuote =>
-      '\"Compartilhe este código — válido até uma pessoa entrar.\"';
-
-  @override
-  String get settingsHouseholdCodeValid72h => 'Válido por 72 horas';
-
-  @override
-  String get settingsHouseholdCopyButton => 'Copiar';
-
-  @override
-  String get settingsHouseholdShareButton => 'Compartilhar';
 
   @override
   String get settingsMemoryHero => 'O que a IA lembra.';
@@ -22677,6 +22395,35 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   @override
   String get authErrorUnavailable =>
       'Não foi possível concluir esta solicitação. Tente novamente.';
+
+  @override
+  String get authErrorCaptchaFailed =>
+      'A verificação de segurança falhou. Tente novamente.';
+
+  @override
+  String get authCaptchaLabel => 'Verificação de segurança';
+
+  @override
+  String get authCheckEmailTitle => 'Confira seu e-mail';
+
+  @override
+  String authCheckEmailBody(Object email) {
+    return 'Enviamos um link de confirmação para $email. Abra-o para concluir a criação da sua conta.';
+  }
+
+  @override
+  String get authCheckEmailResend => 'Reenviar e-mail';
+
+  @override
+  String authCheckEmailResendIn(int seconds) {
+    return 'Reenviar em $seconds s';
+  }
+
+  @override
+  String get authCheckEmailResent => 'E-mail reenviado.';
+
+  @override
+  String get authCheckEmailChange => 'Usar outro endereço';
 
   @override
   String get authErrorNotInThisVersion =>
@@ -25606,13 +25353,6 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String get diagnosticsPathCopied => 'Caminho copiado';
-
-  @override
-  String get settingsHouseholdBackToSettings => 'Configurações';
-
-  @override
-  String get settingsHouseholdCodeCopiedSnack =>
-      'Código copiado para a área de transferência';
 
   @override
   String get aiJournalTitle => 'Registro rápido';

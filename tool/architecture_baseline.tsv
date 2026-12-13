@@ -36,4 +36,3 @@ PRES-STORE	features/system/recovery/recovery_screen.dart	core/database/database_
 SHARED-FEAT	shared/widgets/ai_text_sharing.dart	features/brain/domain/crisis_signal.dart
 SIZE	core/services/sync_service.dart	2055
 SIZE	core/storage/hive_service.dart	3212
-SIZE	features/chat/chat_page.dart	2354

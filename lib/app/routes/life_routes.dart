@@ -36,7 +36,6 @@ final List<RouteBase> lifeRoutes = [
   GoRoute(path: '/life/journal', redirect: (_, _) => '/today'),
   // ── Assets (v2 L5 — vehicle_screen'in yerini alır) ──
   GoRoute(path: '/assets', builder: (_, _) => const AssetsListScreen()),
-  GoRoute(path: '/assets/new', builder: (_, _) => const AssetFormScreen()),
   GoRoute(
     path: '/assets/:id',
     builder: (context, state) =>

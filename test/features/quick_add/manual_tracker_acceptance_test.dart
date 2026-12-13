@@ -8,6 +8,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hive_ce/hive.dart';
 import 'package:lifeos/core/domain/category_models.dart';
+import 'package:lifeos/core/security/encrypted_box_opener.dart';
 import 'package:lifeos/core/services/category_providers.dart';
 import 'package:lifeos/core/services/app_refresh.dart';
 import 'package:lifeos/core/services/sync_service.dart';
@@ -40,12 +41,17 @@ void registerManualTrackerAcceptanceTests({
           },
         );
     directory = await Directory.systemTemp.createTemp('lifeos_manual_qa_');
+    // LIFE-234: açıcı anahtarsız kutuyu düz açmaz; bu testin güvenli depo
+    // taklidi geçerli anahtar vermez (Linux CI'da kısayol yok), aynı anahtar.
+    // initForTesting kutuları açtığı için sağlayıcı ONDAN ÖNCE bağlanır.
+    EncryptedBoxOpener.debugCipherProvider = () async => cipher;
     await HiveService.initForTesting(directory.path, cipher: cipher);
     expect(SyncService.isEnabled, isFalse);
   });
   tearDown(() async {
     await Hive.close();
     HiveService.debugResetInitializedForTesting();
+    EncryptedBoxOpener.debugCipherProvider = null;
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
         .setMockMethodCallHandler(
           const MethodChannel('plugins.it_nomads.com/flutter_secure_storage'),
