@@ -41,7 +41,7 @@ jobs:
       CARGO_DENY_SHA256: f035cdae94653ba549241b4ef9e442b35649e9f7f5c1ee462381571763a9ff8c
     steps:
       - uses: actions/checkout@v7
-      - name: Rust araç zinciri (rust-toolchain.toml: sürüm + clippy + rustfmt)
+      - name: Rust araç zinciri (rust-toolchain.toml sürümü + clippy + rustfmt)
         working-directory: rust/crate
         run: rustup show active-toolchain || rustup toolchain install
       - name: cargo-deny ikilisi (sabit sürüm + sha256)
