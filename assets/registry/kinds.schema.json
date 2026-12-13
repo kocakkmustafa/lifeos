@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://yulalab.com/lifeos/registry/kinds.schema.json",
   "title": "LifeOS tek kayıt defteri: 8 çekirdek tür",
-  "description": "Kaynak şema (LIFE-101b). Dart kind_registry.dart ile birebir uyumu test/domain/registry/kinds_schema_conformance_test.dart sınar. Null kuralı: zarfta ve yükte açık null = alan yok; doğrulamadan önce null alanlar kaldırılmış gibi okunur. Zarf-dışı kurallar (UUID/ofset/localDay tutarlılığı, recordedAt gelecekte olamaz, tür bazlı kısıtlar, geçiş kuralları) şemada değil doğrulayıcıdadır; ortak vektörler test/fixtures/registry/vectors.json.",
+  "description": "Kaynak şema (LIFE-101b). Dart kind_registry.dart ile birebir uyumu test/domain/registry/kinds_schema_conformance_test.dart sınar. Null kuralı (tek): açık null, TANIMLI bir alan için = alan yok (doğrulamadan önce kaldırılmış gibi okunur); BİLİNMEYEN bir anahtar değeri null olsa da reddedilir (zarfta unknownEnvelopeField, yükte invalidPayload). `format: uuid` 2020-12'de yalnız açıklamadır; bu yüzden UUID alanlarında `pattern` da vardır ve bağlayıcı olan odur. Zarf-dışı kurallar (UUID/ofset/localDay tutarlılığı, recordedAt gelecekte olamaz, tür bazlı kısıtlar, geçiş kuralları) şemada değil doğrulayıcıdadır; ortak vektörler test/fixtures/registry/vectors.json.",
   "x-registryVersion": 1,
   "oneOf": [
     { "$ref": "#/$defs/capture_input_v1" },
@@ -18,7 +18,7 @@
     "envelope": {
       "type": "object",
       "properties": {
-        "id": { "type": "string", "format": "uuid" },
+        "id": { "type": "string", "format": "uuid", "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$" },
         "ownerRef": { "type": "string", "pattern": "\\S" },
         "kind": { "type": "string" },
         "kindVersion": { "type": "integer", "minimum": 1 },
@@ -140,7 +140,7 @@
             "text": { "type": "string", "pattern": "\\S" },
             "relatedIds": {
               "type": "array",
-              "items": { "type": "string", "format": "uuid" }
+              "items": { "type": "string", "format": "uuid", "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$" }
             }
           },
           "required": ["text"],
@@ -178,7 +178,7 @@
             "confidence": { "type": "number", "minimum": 0, "maximum": 1 },
             "basisIds": {
               "type": "array",
-              "items": { "type": "string", "format": "uuid" }
+              "items": { "type": "string", "format": "uuid", "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$" }
             }
           },
           "required": ["statement", "confidence", "basisIds"],

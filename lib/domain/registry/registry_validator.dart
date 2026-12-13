@@ -1,5 +1,6 @@
 /// Saf kayıt defteri doğrulayıcısı (LIFE-101a). Rust doğrulayıcının (LIFE-203/204)
-/// sözleşme eşidir; şema JSON dosyası sonraki dilimdedir.
+/// sözleşme eşidir; kaynak şema `assets/registry/kinds.schema.json`, ortak
+/// vektörler `test/fixtures/registry/vectors.json`.
 ///
 /// Saat enjekte edilir ([now]); I/O, Flutter, Drift, Hive yok.
 library;

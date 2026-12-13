@@ -41,6 +41,12 @@ void main() {
     expect(names.toSet().length, names.length);
   });
 
+  test('vektör sayıları sabit (PR gövdesi ile eşleşir)', () {
+    expect(valid.length, 14);
+    expect(invalid.length, 45);
+    expect(transitions.length, 11);
+  });
+
   test('her tür için en az bir geçerli vektör var', () {
     final kinds = valid.map((v) => _m(v['envelope'])['kind']).toSet();
     expect(kinds.containsAll(kKindRegistry.keys), isTrue);

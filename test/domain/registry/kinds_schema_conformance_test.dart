@@ -3,7 +3,9 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lifeos/domain/registry/kind_registry.dart';
+import 'package:lifeos/domain/registry/local_day.dart';
 import 'package:lifeos/domain/registry/registry_envelope.dart';
+import 'package:lifeos/domain/registry/registry_validator.dart';
 
 /// `assets/registry/kinds.schema.json` ile `kKindRegistry` birebir uyum testi.
 /// JSON Schema kütüphanesi yok; şema yapısı elle okunur. Tür, sürüm, zorunlu
@@ -129,5 +131,69 @@ void main() {
       (_m(_m(env['properties'])['source'])['enum']! as List).toSet(),
       RegistrySource.values.map((s) => s.name).toSet(),
     );
+  });
+
+  test('şema sınırları doğrulayıcı sabitleriyle eşleşir', () {
+    final defs = _m(schema['\$defs']);
+    final props = _m(_m(defs['envelope'])['properties']);
+    for (final k in ['occurredAt', 'recordedAt', 'deletedAt']) {
+      expect(_m(props[k])['minimum'], 0, reason: k);
+      expect(_m(props[k])['maximum'], kMaxTimestampMs, reason: k);
+    }
+    final off = _m(props['utcOffsetMinutes']);
+    expect(off['minimum'], kMinUtcOffsetMinutes);
+    expect(off['maximum'], kMaxUtcOffsetMinutes);
+    expect(_m(props['revision'])['minimum'], 1);
+    final conf = _m(
+      _m(_m(_m(defs['inference_v1'])['properties'])['payload'])['properties'],
+    )['confidence'];
+    expect(_m(conf)['minimum'], 0);
+    expect(_m(conf)['maximum'], 1);
+  });
+
+  test('UUID pattern şemada var ve doğrulayıcıyla aynı kümeyi kabul eder', () {
+    final defs = _m(schema['\$defs']);
+    final idSchema = _m(_m(_m(defs['envelope'])['properties'])['id']);
+    final re = RegExp(idSchema['pattern']! as String);
+    final r = RegistryValidator(nowMs: () => 1800000000000);
+    const samples = [
+      '11111111-1111-4111-8111-111111111111',
+      'ABCDEF01-2345-6789-abcd-ef0123456789',
+      'not-a-uuid',
+      '',
+      '1111111-1111-4111-8111-111111111111',
+      '11111111-1111-4111-8111-11111111111g',
+    ];
+    for (final s in samples) {
+      final base = RegistryEnvelope(
+        id: s,
+        ownerRef: 'guest',
+        kind: kKindIntent,
+        kindVersion: 1,
+        occurredAt: 1700000000000,
+        recordedAt: 1700000001000,
+        localDay: '2023-11-15',
+        utcOffsetMinutes: 180,
+        source: RegistrySource.userStated,
+        revision: 1,
+        payload: {'title': 't', 'status': 's'},
+      );
+      expect(
+        re.hasMatch(s),
+        !r.validate(base).contains(RegistryViolation.invalidId),
+        reason: s,
+      );
+    }
+    for (final path in [
+      ['memory_v1', 'relatedIds'],
+      ['inference_v1', 'basisIds'],
+    ]) {
+      final items = _m(
+        _m(
+          _m(_m(_m(defs[path[0]])['properties'])['payload'])['properties'],
+        )[path[1]],
+      )['items'];
+      expect(_m(items)['pattern'], idSchema['pattern'], reason: path[1]);
+    }
   });
 }
