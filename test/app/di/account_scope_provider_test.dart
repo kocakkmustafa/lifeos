@@ -4,51 +4,47 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:lifeos/app/di/account_scope_provider.dart';
-import 'package:lifeos/core/services/auth_service.dart';
+import 'package:lifeos/core/diagnostics/support_summary.dart';
+import 'package:lifeos/core/services/scope_service.dart';
+import 'package:lifeos/features/diagnostics/presentation/support_summary_controller.dart';
 
-class _FakeAuth implements AuthService {
-  _FakeAuth(this._current);
-  AuthUser? _current;
-  final _ctrl = StreamController<AuthUser?>.broadcast();
+SupportSummaryFields _fields() => SupportSummaryFields.fromMetadata(
+  appMeta: {'appVersion': '1.6.1', 'buildNumber': '27', 'schemaVersion': 9},
+  scopedMeta: {'syncEnabled': true, 'syncStatus': 'success'},
+);
 
-  @override
-  AuthUser? get currentUser => _current;
-
-  @override
-  Stream<AuthUser?> get onAuthStateChange => _ctrl.stream;
-
-  void switchTo(String? id) {
-    _current = id == null ? null : AuthUser(id: id, email: '$id@x.test');
-    _ctrl.add(_current);
-  }
-
-  @override
-  dynamic noSuchMethod(Invocation invocation) =>
-      throw UnimplementedError(invocation.memberName.toString());
-}
+/// Gerçek denetleyici; kopyalama [gate] ile bekletilir.
+SupportSummaryController _controller(Completer<void> gate, List<String> out) =>
+    SupportSummaryController(
+      read: _fields,
+      osFamily: () => SupportOsFamily.ios,
+      now: () => DateTime.utc(2026, 12, 13),
+      copy: (text) async {
+        await gate.future;
+        out.add(text);
+      },
+    );
 
 void main() {
-  late _FakeAuth auth;
-  late ProviderContainer container;
+  setUp(() => ScopeService.setCurrentUserId('A'));
+  tearDown(() => ScopeService.setCurrentUserId(null));
 
-  setUp(() {
-    auth = _FakeAuth(const AuthUser(id: 'A', email: 'a@x.test'));
-    container = ProviderContainer(
-      overrides: [authServiceProvider.overrideWithValue(auth)],
-    );
+  test('kapsam kimlik + nesil taşır; oturum yoksa guest', () {
+    ScopeService.setCurrentUserId(null);
+    expect(AccountScope.current().isGuest, isTrue);
+    ScopeService.setCurrentUserId('A');
+    final a1 = AccountScope.current();
+    expect(a1.id, 'A');
+    ScopeService.setCurrentUserId('B');
+    ScopeService.setCurrentUserId('A');
+    final a2 = AccountScope.current();
+    expect(a2.id, a1.id);
+    expect(a2, isNot(a1)); // A->B->A: kimlik eşit, nesil farklı
+  });
+
+  test('oturum değişince kapsama bağlı sağlayıcı yeniden kurulur', () {
+    final container = ProviderContainer();
     addTearDown(container.dispose);
-  });
-
-  test('ilk değer servisin o anki kullanıcısıdır; çıkış guest verir', () async {
-    final sub = container.listen(accountScopeProvider, (_, _) {});
-    addTearDown(sub.close);
-    expect(container.read(accountScopeProvider), AccountScope.forUser('A'));
-    auth.switchTo(null);
-    await Future<void>.delayed(Duration.zero);
-    expect(container.read(accountScopeProvider).isGuest, isTrue);
-  });
-
-  test('oturum değişince kapsama bağlı sağlayıcı yeniden kurulur', () async {
     var builds = 0;
     final dependent = Provider<String>((ref) {
       builds++;
@@ -57,8 +53,7 @@ void main() {
     final sub = container.listen(dependent, (_, _) {});
     addTearDown(sub.close);
     expect(container.read(dependent), 'A');
-    auth.switchTo('B');
-    await Future<void>.delayed(Duration.zero);
+    ScopeService.setCurrentUserId('B');
     expect(container.read(dependent), 'B');
     expect(builds, 2);
   });
@@ -70,63 +65,75 @@ void main() {
     final future = runAccountScoped<int>(
       readScope: () {
         reads++;
-        return container.read(accountScopeProvider);
+        return AccountScope.current();
       },
       fetch: (scope) async {
         seenByFetch = scope.id;
         await gate.future;
         return 1;
       },
-      write: (_, _) async {},
+      write: (_, _) {},
     );
-    // fetch henüz bitmedi; kapsam bir kez okunmuş olmalı (await'ten önce).
-    expect(reads, 1);
+    expect(reads, 1); // fetch bitmeden, await'ten önce okundu
     expect(seenByFetch, 'A');
+    ScopeService.setCurrentUserId('B'); // sonradan okunsaydı 'B' görünürdü
     gate.complete();
-    await future;
+    expect(await future, isFalse);
     expect(reads, 2);
   });
-
-  test(
-    'gecikmiş yanıt: A isteği, oturum B, A yanıtı B durumuna/depoya yazılmaz',
-    () async {
-      final gate = Completer<List<String>>();
-      final store = <String, List<String>>{};
-      final state = <String>[];
-
-      final sub = container.listen(accountScopeProvider, (_, _) {});
-      addTearDown(sub.close);
-
-      final pending = runAccountScoped<List<String>>(
-        readScope: () => container.read(accountScopeProvider),
-        fetch: (_) => gate.future,
-        write: (scope, data) async {
-          store[scope.id] = data;
-          state
-            ..clear()
-            ..addAll(data);
-        },
-      );
-
-      auth.switchTo('B');
-      await Future<void>.delayed(Duration.zero);
-      expect(container.read(accountScopeProvider).id, 'B');
-
-      gate.complete(['A-verisi']);
-      expect(await pending, isFalse);
-      expect(state, isEmpty);
-      expect(store, isEmpty);
-    },
-  );
 
   test('kapsam değişmediyse sonuç yazılır', () async {
     var written = '';
     final ok = await runAccountScoped<String>(
-      readScope: () => container.read(accountScopeProvider),
       fetch: (_) async => 'x',
-      write: (scope, r) async => written = '${scope.id}:$r',
+      write: (scope, r) => written = '${scope.id}:$r',
     );
     expect(ok, isTrue);
     expect(written, 'A:x');
+  });
+
+  group('GERÇEK YOL: SupportSummaryController.copyPreview gecikmiş yanıt', () {
+    Future<void> run(void Function() switchAccount) async {
+      final gate = Completer<void>();
+      final copied = <String>[];
+      final c = _controller(gate, copied);
+      addTearDown(c.dispose);
+      expect(c.generatePreview(), isTrue);
+      final pending = c.copyPreview(); // A başlatır, kopyalama bekler
+      expect(c.state.isCopying, isTrue);
+      switchAccount();
+      gate.complete();
+      expect(await pending, isNull); // eski sonuç atıldı
+      // Yeni hesabın durumu A'nın önizlemesini İÇERMEZ ve meşgul değildir.
+      expect(c.state.preview, isNull);
+      expect(c.state.isCopying, isFalse);
+    }
+
+    test('A -> B', () => run(() => ScopeService.setCurrentUserId('B')));
+
+    test('A -> B -> A (kimlik eşit, nesil farklı)', () {
+      return run(() {
+        ScopeService.setCurrentUserId('B');
+        ScopeService.setCurrentUserId('A');
+      });
+    });
+
+    test(
+      'A -> çıkış (guest)',
+      () => run(() => ScopeService.setCurrentUserId(null)),
+    );
+
+    test('hesap değişmediyse durum korunur ve kopya başarılı', () async {
+      final gate = Completer<void>();
+      final copied = <String>[];
+      final c = _controller(gate, copied);
+      addTearDown(c.dispose);
+      c.generatePreview();
+      final pending = c.copyPreview();
+      gate.complete();
+      expect(await pending, isTrue);
+      expect(c.state.preview, isNotNull);
+      expect(copied, hasLength(1));
+    });
   });
 }

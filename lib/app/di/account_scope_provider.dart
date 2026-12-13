@@ -1,66 +1,68 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import 'package:lifeos/core/services/auth_service.dart';
 import 'package:lifeos/core/services/scope_service.dart';
 
 /// YENİ-15 — oturumdaki hesabın değişmez kapsam değeri.
 ///
-/// [id] depo/ortak yüzey kapsam anahtarıdır ([ScopeService.currentScope]
-/// ile aynı sözleşme: oturum yoksa `guest`). Eşitlik değerle yapılır; aynı
-/// hesabın yeniden yayımı bağımlıları yeniden kurmaz.
+/// TEK KAYNAK: [ScopeService] (kimlik + senkron `changes` nesil sayacı). Ayrı
+/// bir auth akışından türetilmez; böylece wipe/çıkış yolları ve app.dart
+/// dinleyicisi aynı sayaçta toplanır.
+///
+/// [id] depo/ortak yüzey kapsam anahtarıdır (oturum yoksa `guest`).
+/// [generation] her hesap geçişinde artar; A -> B -> A sonunda kimlik eşit
+/// olsa da nesil farklıdır, yani eski isteğin kapsamı ESKİ sayılır.
 @immutable
 class AccountScope {
-  const AccountScope._(this.id);
+  const AccountScope(this.id, this.generation);
 
-  const AccountScope.guest() : id = ScopeService.guestScope;
-
-  factory AccountScope.forUser(String? userId) =>
-      (userId == null || userId.isEmpty)
-      ? const AccountScope.guest()
-      : AccountScope._(userId);
+  /// Şu anki kapsam (senkron okuma).
+  factory AccountScope.current() =>
+      AccountScope(ScopeService.currentScope(), ScopeService.generation);
 
   final String id;
+  final int generation;
 
   bool get isGuest => id == ScopeService.guestScope;
 
   @override
-  bool operator ==(Object other) => other is AccountScope && other.id == id;
+  bool operator ==(Object other) =>
+      other is AccountScope && other.id == id && other.generation == generation;
 
   @override
-  int get hashCode => id.hashCode;
+  int get hashCode => Object.hash(id, generation);
 
   @override
-  String toString() => 'AccountScope($id)';
+  String toString() => 'AccountScope($id#$generation)';
 }
 
-/// Kök sağlayıcı: oturum (kullanıcı kimliği) değişince yeni değer üretir.
-/// Kullanıcıya bağlı sağlayıcılar `ref.watch(accountScopeProvider)` ile
-/// bağlanır; böylece hesap değişince yeniden kurulur.
-///
-/// Oturum akışı henüz ilk değeri vermediyse (yükleniyor) servisin o anki
-/// kullanıcısı okunur; akış `null` verdiyse hesap yoktur (guest).
+/// Kök sağlayıcı: hesap geçişinde yeni değer üretir. Kullanıcıya bağlı
+/// sağlayıcılar `ref.watch(accountScopeProvider)` ile bağlanır.
 final accountScopeProvider = Provider<AccountScope>((ref) {
-  final auth = ref.watch(authServiceProvider);
-  final user = ref.watch(authUserProvider);
-  final id = user.hasValue ? user.value?.id : auth.currentUser?.id;
-  return AccountScope.forUser(id);
+  void onChange() => ref.invalidateSelf();
+  ScopeService.changes.addListener(onChange);
+  ref.onDispose(() => ScopeService.changes.removeListener(onChange));
+  return AccountScope.current();
 });
 
-/// Gecikmiş yanıt koruması. Kapsam `await`ten ÖNCE okunur (LIFE-248 dersi);
-/// sonuç yazılmadan önce kapsam hâlâ aynı mı denetlenir, değilse sonuç
-/// atılır ve [write] çağrılmaz.
+/// Gecikmiş yanıt koruması. Kapsam (kimlik + nesil) `await`ten ÖNCE okunur
+/// (LIFE-248 dersi); sonuç yazılmadan önce kapsam hâlâ aynı mı denetlenir,
+/// değilse sonuç atılır ve [write] çağrılmaz.
 ///
-/// [readScope] hem başlangıçta hem dönüşte çağrılır (örn.
-/// `() => ref.read(accountScopeProvider)`). Dönüş değeri: yazıldı mı.
+/// Not: denetim ile [write] arasında boşluk yoktur yalnız [write] senkron
+/// yerel yazım ise; [write] kendi içinde `await` ediyorsa o ara yazım
+/// sahibinin ([write]'ın) sorumluluğundadır ve kapsamı [AccountScope] olarak
+/// aldığı için doğru hesaba (başlatana) yazmalıdır.
+///
+/// Dönüş: sonuç yazıldı mı.
 Future<bool> runAccountScoped<T>({
-  required AccountScope Function() readScope,
   required Future<T> Function(AccountScope scope) fetch,
-  required Future<void> Function(AccountScope scope, T result) write,
+  required void Function(AccountScope scope, T result) write,
+  AccountScope Function() readScope = AccountScope.current,
 }) async {
   final scope = readScope();
   final result = await fetch(scope);
   if (readScope() != scope) return false;
-  await write(scope, result);
+  write(scope, result);
   return true;
 }
