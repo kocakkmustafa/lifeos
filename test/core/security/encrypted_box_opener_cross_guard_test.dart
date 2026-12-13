@@ -120,9 +120,17 @@ void main() {
     () async {
       readError = PlatformException(code: 'locked');
 
+      // LIFE-234: LIFE-244 dalı da tipli hata (StateError alt tipi) fırlatır
+      // ve okuma hatasını neden olarak taşır.
       await expectLater(
         EncryptedBoxOpener.open<dynamic>('life244_read'),
-        throwsStateError,
+        throwsA(
+          isA<EncryptedBoxKeyUnavailableException>().having(
+            (e) => e.cause,
+            'cause',
+            isA<HiveKeyUnavailableException>(),
+          ),
+        ),
       );
 
       expect(boxFileExists('life244_read'), isFalse);
