@@ -153,6 +153,68 @@ void main() {
       expect(ex.mutations, mut);
     });
 
+    test(
+      'farklı ownerRef ya da kind ile update reddedilir, yazım yok',
+      () async {
+        for (final owner in [true, false]) {
+          final ex = await seeded();
+          final before = ex.snapshot();
+          final mut = ex.mutations;
+          final base = makeReq(
+            op: WriteOp.update,
+            key: 'x${owner ? 'o' : 'k'}',
+            previousRevision: 1,
+          );
+          final req = WriteRequest(
+            kind: owner ? base.kind : 'event',
+            op: base.op,
+            recordId: base.recordId,
+            fields: owner ? base.fields : const {'title': 'x'},
+            source: base.source,
+            origin: base.origin,
+            occurredAt: base.occurredAt,
+            ownerRef: owner ? 'baska-sahip' : base.ownerRef,
+            idempotencyKey: base.idempotencyKey,
+            previousRevision: 1,
+          );
+          final pr = WriteGate.plan(req, kCtx);
+          expect(pr.ok, isTrue, reason: 'plan geçerli olmalı: owner=$owner');
+          final r = await WriteGate.commit(pr.plan!, ex);
+          expect(r.status, WriteStatus.rejected, reason: 'owner=$owner');
+          expect(ex.snapshot(), before);
+          expect(ex.mutations, mut);
+        }
+      },
+    );
+
+    test('saklı zarftan eski recordedAt ile update reddedilir', () async {
+      final ex = await seeded();
+      final before = ex.snapshot();
+      final old = WriteGate.plan(
+        makeReq(op: WriteOp.update, key: 'old', previousRevision: 1),
+        const WriteContext(nowMs: kNow - 1000, utcOffsetMinutes: 180),
+      );
+      final r = await WriteGate.commit(old.plan!, ex);
+      expect(r.status, WriteStatus.rejected);
+      expect(ex.snapshot(), before);
+    });
+
+    test('applied işaretleme hatası: telafi, veri geri, rolledBack', () async {
+      final ex = FakeExecutor()..failJournalStatus = JournalStatus.applied;
+      final r = await WriteGate.commit(planOf(makeReq(key: 'ap')), ex);
+      expect(r.status, WriteStatus.rolledBack);
+      expect(ex.data, isEmpty);
+      expect(ex.journals['j-ap']!.status, JournalStatus.rolledBack);
+    });
+
+    test('applied ve telafi işaretleri de yazılamazsa dürüst failed', () async {
+      // putJournal 0: intent; 1: applied (hata) ve sonrası hepsi hata.
+      final ex = FakeExecutor()..breakJournalFrom = 1;
+      final r = await WriteGate.commit(planOf(makeReq(key: 'ap2')), ex);
+      expect(r.status, WriteStatus.failed);
+      expect(ex.journals['j-ap2']!.status, JournalStatus.intent);
+    });
+
     test('update başarılı: depoda revizyon 2', () async {
       final ex = await seeded();
       final r = await WriteGate.commit(
