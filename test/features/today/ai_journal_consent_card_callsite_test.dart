@@ -124,7 +124,10 @@ Future<AppLocalizations> _submit(
   }
   await tester.pumpAndSettle();
   await tester.tap(find.text(l10n.aiShareSend));
-  for (var i = 0; i < 20 && rig.posts == 0; i++) {
+  // As in ai_gateway_journal_test: a fixed 20 real-async rounds, so the
+  // 403 body is drained and the screen's error branch runs (stopping as
+  // soon as the POST is counted left the response unprocessed).
+  for (var i = 0; i < 20; i++) {
     await tester.pump();
     await tester.runAsync(() async {});
   }
