@@ -7,6 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hive_ce/hive.dart';
 import 'package:lifeos/core/domain/category_models.dart';
+import 'package:lifeos/core/security/encrypted_box_opener.dart';
 import 'package:lifeos/core/services/app_refresh.dart';
 import 'package:lifeos/core/services/category_providers.dart';
 import 'package:lifeos/core/services/scope_service.dart';
@@ -46,6 +47,9 @@ void registerTrackerEntryRestoreTests({
     ScopeService.setCurrentUserId(null);
     fixture = await Directory.systemTemp.createTemp('lifeos_restore_qa_');
     await HiveService.initForTesting(fixture.path, cipher: cipher);
+    // LIFE-234: açıcı anahtarsız kutuyu düz açmaz; bu testin güvenli depo
+    // taklidi geçerli anahtar vermez (Linux CI'da kısayol yok), aynı anahtar.
+    EncryptedBoxOpener.debugCipherProvider = () async => cipher;
     trackerId = await TrackerWriter.createTracker(
       title: 'Synthetic restore tracker',
       unit: 'unit',
@@ -61,6 +65,7 @@ void registerTrackerEntryRestoreTests({
     ScopeService.setCurrentUserId(null);
     await Hive.close();
     HiveService.debugResetInitializedForTesting();
+    EncryptedBoxOpener.debugCipherProvider = null;
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
         .setMockMethodCallHandler(
           const MethodChannel('plugins.it_nomads.com/flutter_secure_storage'),
