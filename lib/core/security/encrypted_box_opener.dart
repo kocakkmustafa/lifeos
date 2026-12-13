@@ -4,6 +4,7 @@ import 'package:hive_ce/hive.dart';
 import 'package:lifeos/core/storage/hive_service.dart';
 import 'package:lifeos/core/security/hive_encryption_service.dart';
 import 'package:lifeos/core/security/hive_key_cross_guard.dart';
+import 'package:lifeos/core/security/local_data_key_missing.dart';
 
 /// v2 L-088 + Hive güvenlik dalgası (2026-07-29).
 ///
@@ -55,6 +56,12 @@ class EncryptedBoxOpener {
           boxDataPresent: await HiveService.encryptedBoxDataPresentOnDisk(),
         ),
       );
+    } on LocalDataKeyMissingException catch (e) {
+      // LIFE-244: çapraz korumanın kapalı kapısı düz metne dönmez.
+      throw StateError('Encrypted box key is missing; refusing plaintext: $e');
+    } on HiveKeyUnavailableException catch (e) {
+      // LIFE-244: anahtar OKUNAMADI; hassas kutu şifresiz açılmaz.
+      throw StateError('Encrypted box key unreadable; refusing plaintext: $e');
     } catch (e) {
       // Fırlatmak, kutuyu kullanan ÖZELLİĞİ tamamen öldürürdü; düz metin
       // açılış mevcut (eski) davranıştır ve ayrıca merkezî uyarıya düşer.

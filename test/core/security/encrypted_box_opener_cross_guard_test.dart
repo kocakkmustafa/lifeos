@@ -42,8 +42,13 @@ void main() {
   late PathProviderPlatform previous;
   late _Paths paths;
   late Map<String, String> secure;
+  Object? readError;
+
+  bool boxFileExists(String name) =>
+      File(p.join(support.path, '$name.hive')).existsSync();
 
   setUp(() {
+    readError = null;
     debugDefaultTargetPlatformOverride = TargetPlatform.android;
     EncryptionKeyManager.disableDevFallbackForTesting = true;
     HiveEncryptionService.disableDevFallbackForTesting = true;
@@ -63,6 +68,7 @@ void main() {
       final key = args['key'] as String?;
       switch (call.method) {
         case 'read':
+          if (readError != null) throw readError!;
           return secure[key];
         case 'write':
           secure[key!] = args['value'] as String;
@@ -98,11 +104,68 @@ void main() {
       ).writeAsBytesSync([1, 2, 3]);
       expect(await HiveService.encryptedBoxDataPresentOnDisk(), isFalse);
 
-      await EncryptedBoxOpener.open<dynamic>('life243_box');
+      await expectLater(
+        EncryptedBoxOpener.open<dynamic>('life243_box'),
+        throwsStateError,
+      );
 
+      expect(secure.containsKey('lifeos_hive_encryption_key'), isFalse);
+      // LIFE-244: kapalı kapı düz metne dönmez.
+      expect(boxFileExists('life243_box'), isFalse);
+    },
+  );
+
+  test(
+    'LIFE-244: anahtar okuma hatası → hassas kutu şifresiz AÇILMAZ',
+    () async {
+      readError = PlatformException(code: 'locked');
+
+      await expectLater(
+        EncryptedBoxOpener.open<dynamic>('life244_read'),
+        throwsStateError,
+      );
+
+      expect(boxFileExists('life244_read'), isFalse);
+      expect(Hive.isBoxOpen('life244_read'), isFalse);
       expect(secure.containsKey('lifeos_hive_encryption_key'), isFalse);
     },
   );
+
+  test('LIFE-244: başka tür hata (genel Exception) bugünkü davranışı korur '
+      '(düz açılış)', () async {
+    EncryptedBoxOpener.debugCipherProvider = () async =>
+        throw Exception('beklenmedik');
+    addTearDown(() => EncryptedBoxOpener.debugCipherProvider = null);
+
+    final box = await EncryptedBoxOpener.open<dynamic>('life244_generic');
+
+    expect(box.isOpen, isTrue);
+    expect(boxFileExists('life244_generic'), isTrue);
+  });
+
+  test('LIFE-244: anahtar geri gelince aynı kutu şifreli açılır, defter '
+      'bozulmaz', () async {
+    File(
+      p.join(documents.path, HiveKeyCrossGuard.dbFileNames.first),
+    ).writeAsBytesSync([1, 2, 3]);
+    await expectLater(
+      EncryptedBoxOpener.open<dynamic>('life244_back'),
+      throwsStateError,
+    );
+    expect(await EncryptedBoxOpener.isCommitted('life244_back'), isFalse);
+
+    // Anahtar/kanıt döndü: DB kanıtı kalktı, okuma sağlam.
+    File(
+      p.join(documents.path, HiveKeyCrossGuard.dbFileNames.first),
+    ).deleteSync();
+    final box = await EncryptedBoxOpener.open<dynamic>('life244_back');
+    await box.put('k', 'v');
+
+    expect(box.isOpen, isTrue);
+    expect(secure.containsKey('lifeos_hive_encryption_key'), isTrue);
+    expect(await EncryptedBoxOpener.isCommitted('life244_back'), isTrue);
+    expect(box.get('k'), 'v');
+  });
 
   test('temiz kurulum (DB yok): açıcı anahtarı üretir', () async {
     await EncryptedBoxOpener.open<dynamic>('life243_clean');
@@ -118,8 +181,12 @@ void main() {
       await HiveKeyCrossGuard.hiveKeyLossEvidence(boxDataPresent: false),
       isTrue,
     );
-    await EncryptedBoxOpener.open<dynamic>('life243_nodocs');
+    await expectLater(
+      EncryptedBoxOpener.open<dynamic>('life243_nodocs'),
+      throwsStateError,
+    );
 
     expect(secure.containsKey('lifeos_hive_encryption_key'), isFalse);
+    expect(boxFileExists('life243_nodocs'), isFalse);
   });
 }
