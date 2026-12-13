@@ -1,6 +1,7 @@
 // LIFE-217: uzakta şifreli veri varken (yeni/geri yüklenmiş cihaz) yeni anahtar
 // üretilmez. Gerçek SyncService/Hive; sahte bellek içi REST aktarımı, sentetik
 // hesap. Canlı Supabase kanıtı değildir.
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
@@ -32,6 +33,11 @@ void main() {
   late SupabaseClient client;
   late List<http.Request> requests;
   late List<Map<String, dynamic>> remoteRows;
+  // Şifreli tabloya giden koleksiyon (sayfa) okumalarının sayacı; `failOnPage`
+  // (1 tabanlı) sayfasında 503 ya da zaman aşımı döner.
+  late int pageReads;
+  int? failOnPage;
+  late bool failWithTimeout;
   late DateTime timestamp;
 
   Future<void> authAs(String id) async {
@@ -153,6 +159,9 @@ void main() {
     timestamp = DateTime.now().subtract(const Duration(minutes: 1));
     requests = [];
     remoteRows = [];
+    pageReads = 0;
+    failOnPage = null;
+    failWithTimeout = false;
     client = SupabaseClient(
       'https://lifeos-sync-fixture.invalid',
       'fixture-publishable-key',
@@ -170,11 +179,24 @@ void main() {
           final after = id != null && id.startsWith('gt.')
               ? id.substring(3)
               : null;
-          return reply(request, [
+          pageReads++;
+          // Hata kalıcıdır (yeniden deneme de aynı sayfada düşer).
+          if (failOnPage != null && pageReads >= failOnPage!) {
+            if (failWithTimeout) throw TimeoutException('fixture timeout');
+            return http.Response(
+              '{"message":"fixture server error"}',
+              503,
+              headers: {'content-type': 'application/json'},
+              request: request,
+            );
+          }
+          final limit = int.tryParse(q['limit'] ?? '') ?? remoteRows.length;
+          final sorted = [
             for (final row in remoteRows)
               if (after == null || (row['id'] as String).compareTo(after) > 0)
                 row,
-          ]);
+          ]..sort((a, b) => (a['id'] as String).compareTo(b['id'] as String));
+          return reply(request, sorted.take(limit).toList());
         }
         return reply(request, []);
       }),
@@ -193,13 +215,17 @@ void main() {
     await fixture.delete(recursive: true);
   });
 
-  void expectProtected(Map<String, String> before, Map<String, String> after) {
+  void expectProtected(
+    Map<String, String> before,
+    Map<String, String> after, {
+    String code = kSyncErrCrypto,
+  }) {
     expect(after, before, reason: 'anahtar deposu değişmemeli');
     expect(keyMarkersPresent(after), isFalse);
     expect(remoteWrites(), isEmpty, reason: 'uzağa yazım olmamalı');
     final meta = HiveService.readScopedMeta();
     expect(meta['syncStatus'], 'error');
-    expect(meta['lastSyncError'], kSyncErrCrypto);
+    expect(meta['lastSyncError'], code);
     expect(meta['lastSyncAtEpochMs'], 0, reason: 'imleç ilerlememeli');
   }
 
@@ -301,6 +327,40 @@ void main() {
     final before = await storeSnapshot();
     await SyncService.syncNow();
     expectProtected(before, await storeSnapshot());
+  });
+
+  // Pull hata yolu: sayfalama sırasında hata olursa pull fırlar, push'a hiç
+  // gelinmez; anahtar üretimi zaten oraya ulaşmaz. Bu testler "pull hatası
+  // sessizce boş liste sayılmaz" sözleşmesini sabitler. Pull hatasını yutan
+  // bir mutasyon (boş liste döndürme) bilerek denenmedi; o durumda
+  // remoteIds boş kalır ve T7 düşerdi (yorum, ölçülmedi).
+  Map<String, dynamic> brokenRow(int n) => {
+    'id': '30000000-0000-4000-8000-${n.toString().padLeft(12, '0')}',
+    'user_id': _user,
+    'record_type': 'tracker',
+  };
+
+  test(
+    'T7 uzakta sayfa boyundan fazla satır, 2. sayfa 503: anahtar yok',
+    () async {
+      await seedLocalTracker();
+      remoteRows = [for (var n = 1; n <= 201; n++) brokenRow(n)];
+      failOnPage = 2;
+      final before = await storeSnapshot();
+      await SyncService.syncNow();
+      expectProtected(before, await storeSnapshot(), code: kSyncErrServer);
+      expect(pageReads, greaterThanOrEqualTo(2), reason: 'sayfalama koştu');
+    },
+  );
+
+  test('T8 ilk sayfa isteği zaman aşımı: anahtar üretilmez', () async {
+    await seedLocalTracker();
+    remoteRows = [await remoteTrackerRow()];
+    failOnPage = 1;
+    failWithTimeout = true;
+    final before = await storeSnapshot();
+    await SyncService.syncNow();
+    expectProtected(before, await storeSnapshot(), code: kSyncErrTimeout);
   });
 
   test('T6 idempotent: ardışık iki deneme aynı sonuç, depo değişmez', () async {
