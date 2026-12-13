@@ -6,7 +6,8 @@ import 'package:lifeos/shared/design/life_strings.dart';
 import 'package:lifeos/shared/design/life_strings_varlik_a.dart';
 import 'package:lifeos/shared/design/tokens.dart';
 
-/// `/assets/new` ve `/assets/:id/edit` — Gümüş Erik (LIFE-UI-05, tuval Varlik1).
+/// `/assets/:id/edit` — Gümüş Erik (LIFE-UI-05, tuval Varlik1). `/assets/new`
+/// rotası LIFE-212 ile kaldırıldı.
 ///
 /// Varlık ekleme/düzenleme formu kalktı: ekranlar gösterir, sohbet yazar. Ama
 /// sohbet bugün varlık yazmaz; bu yüzden rotalar bir geçit ekranına açılır
