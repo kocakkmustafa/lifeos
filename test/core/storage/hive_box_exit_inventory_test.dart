@@ -111,7 +111,6 @@ const Map<String, String> _plainExceptions = {
 /// pozitifi): hepsi şifreli `lifeos` kutusundaki anahtar ya da kalıcı olmayan
 /// bellek içi ad.
 const Map<String, String> _notBoxes = {
-  'journal_entries': '`lifeos` (şifreli) kutusundaki anahtar',
   'nutrition_meal_entries': 'bellek içi; Hive\'a yazılmıyor',
   'nutrition_daily_goals': 'bellek içi; Hive\'a yazılmıyor',
 };

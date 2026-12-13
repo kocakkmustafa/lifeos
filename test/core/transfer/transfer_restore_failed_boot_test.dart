@@ -621,7 +621,11 @@ void main() {
       // LIFE-246: sağlık günlüğü sahiplenme işareti de açılışta ayrı bir
       // app_meta çerçevesi olarak yazılır (+750 bayt, ölçüm 3630); aynı
       // gerekçe: kurulum durumudur, her kurulumda bir kez.
-      expect(filled['app_meta.hive'], closeTo(3630, 64));
+      // LIFE-249: günlük (`journal_entries`) sahiplenme işareti
+      // (`journalScopeAdopted` + `journalAdoptedBy`) açılışta bir app_meta
+      // çerçevesi daha yazar (+783 bayt, ölçüm 4413); aynı gerekçe: kurulum
+      // durumudur, her kurulumda bir kez (silmede korunur).
+      expect(filled['app_meta.hive'], closeTo(4413, 64));
       // YENİ-10c: günlük kutusu artık şifreli (çerçeve başına dolgu): 5729 → ~5906.
       expect(filled['app_health_logs.hive'], closeTo(5906, 64));
       expect(all.length, 39); // YENİ-10a: +boş `user_profile.hive`

@@ -330,6 +330,7 @@ void main() {
       'profile': true,
       'streak': true,
       'health': true,
+      'journal': true,
     });
     await boot(); // sonraki açılış
     ScopeService.setCurrentUserId('hesap-a');
