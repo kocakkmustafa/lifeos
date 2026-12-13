@@ -18,8 +18,8 @@ use super::*;
 const VECTORS_JSON: &str = include_str!("../../../../test/fixtures/registry/vectors.json");
 const SCHEMA_JSON: &str = include_str!("../../../../assets/registry/kinds.schema.json");
 
-const EXPECTED_VALID: usize = 14;
-const EXPECTED_INVALID: usize = 45;
+const EXPECTED_VALID: usize = 32;
+const EXPECTED_INVALID: usize = 91;
 const EXPECTED_TRANSITIONS: usize = 11;
 
 fn vectors() -> &'static Value {
@@ -63,6 +63,45 @@ fn vector_counts() {
     assert_eq!(list("valid").len(), EXPECTED_VALID);
     assert_eq!(list("invalid").len(), EXPECTED_INVALID);
     assert_eq!(list("transitions").len(), EXPECTED_TRANSITIONS);
+}
+
+#[test]
+fn vector_names_are_unique_and_invalid_have_single_code() {
+    let mut names = BTreeSet::new();
+    let mut total = 0;
+    for key in ["valid", "invalid", "transitions"] {
+        for item in list(key) {
+            total += 1;
+            assert!(
+                names.insert(item["name"].as_str().unwrap()),
+                "yinelenen ad: {}",
+                item["name"]
+            );
+        }
+    }
+    assert_eq!(names.len(), total);
+    for item in list("invalid") {
+        assert_eq!(
+            item["expected"].as_array().unwrap().len(),
+            1,
+            "{}",
+            item["name"]
+        );
+    }
+}
+
+#[test]
+fn metrics_match_shared_fixture() {
+    let shared = list("metrics");
+    assert_eq!(shared.len(), METRICS.len());
+    for m in shared {
+        let name = m["metric"].as_str().unwrap();
+        let got = lookup_metric(name).unwrap_or_else(|| panic!("Rust'ta metrik yok: {name}"));
+        assert_eq!(m["unit"], got.unit, "{name}");
+        assert_eq!(m["min"].as_f64(), Some(got.min), "{name}");
+        assert_eq!(m["max"].as_f64(), Some(got.max), "{name}");
+        assert_eq!(m["integer"], got.integer, "{name}");
+    }
 }
 
 #[test]
