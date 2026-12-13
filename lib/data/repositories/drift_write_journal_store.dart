@@ -6,6 +6,7 @@ library;
 import 'package:drift/drift.dart';
 
 import 'package:lifeos/data/database/app_database.dart';
+import 'package:lifeos/domain/write_gate/inverse_cipher.dart';
 import 'package:lifeos/domain/write_gate/journal_entry.dart';
 import 'package:lifeos/domain/write_gate/store_executor.dart';
 import 'package:lifeos/domain/write_gate/write_types.dart';
@@ -87,6 +88,31 @@ class DriftWriteJournalStore {
         );
   }
 
+  /// Saklama (LIFE-099 yol satırı): süresi dolan uygulanmış/geri alınmış/
+  /// başarısız satırların `inverseEnc` baytı boşaltılır. Satır meta (kimlik,
+  /// durum, zaman) KALIR: denetim izi sürer, yalnız önceki değer gider.
+  /// `intent`/`compensating` satırlarına dokunulmaz. Boşaltılan satır sayısı.
+  Future<int> purgeInverseOlderThan(Duration maxAge, {required DateTime now}) {
+    final cutoff = now.millisecondsSinceEpoch - maxAge.inMilliseconds;
+    return (_db.update(_db.writeJournals)..where(
+          (t) =>
+              t.ts.isSmallerThanValue(cutoff) &
+              t.status.isIn([
+                JournalStatus.applied.name,
+                JournalStatus.rolledBack.name,
+                JournalStatus.failed.name,
+              ]) &
+              t.inverseEnc.equals(Uint8List(0)).not(),
+        ))
+        .write(WriteJournalsCompanion(inverseEnc: Value(Uint8List(0))));
+  }
+
+  /// Kayıt kalıcı silinince o kaydın bütün günlük satırlarının `inverseEnc`
+  /// baytı (her durumda) aynı işlemde boşaltılır.
+  Future<int> eraseInverseForRecord(String recordId) =>
+      (_db.update(_db.writeJournals)..where((t) => t.recordId.equals(recordId)))
+          .write(WriteJournalsCompanion(inverseEnc: Value(Uint8List(0))));
+
   static T _by<T extends Enum>(List<T> values, String n) => values.firstWhere(
     (v) => v.name == n,
     orElse: () => throw FormatException('bilinmeyen değer: $n'),
@@ -110,12 +136,26 @@ class DriftWriteJournalStore {
 
 /// Günlük yöntemleri [journal] deposuna, veri yöntemleri [data] yürütücüsüne
 /// giden bileşik yürütücü. Gerçek veri yürütücüleri sonraki dilimdedir.
-class DriftJournalExecutor implements StoreExecutor {
+class DriftJournalExecutor implements StoreExecutor, InverseCipherHolder {
+  /// [inverseCipher] null = şifresiz eski yol, YALNIZ testte. Üretim
+  /// [DriftJournalExecutor.sealed] kullanır.
   DriftJournalExecutor({
     required this.journal,
     required this.data,
     this.onJournalMutation,
+    this.inverseCipher,
   });
+
+  /// Üretim kurucusu: şifre ZORUNLU.
+  DriftJournalExecutor.sealed({
+    required this.journal,
+    required this.data,
+    required InverseCipher cipher,
+    this.onJournalMutation,
+  }) : inverseCipher = cipher;
+
+  @override
+  final InverseCipher? inverseCipher;
 
   final DriftWriteJournalStore journal;
   final StoreExecutor data;

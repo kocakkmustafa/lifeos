@@ -10,6 +10,7 @@ library;
 import 'dart:convert';
 import 'dart:typed_data';
 
+import 'package:lifeos/domain/write_gate/inverse_cipher.dart';
 import 'package:lifeos/domain/write_gate/journal_entry.dart';
 import 'package:lifeos/domain/write_gate/store_executor.dart';
 import 'package:lifeos/domain/write_gate/write_gate.dart';
@@ -17,7 +18,8 @@ import 'package:lifeos/domain/write_gate/write_lock.dart';
 import 'package:lifeos/domain/write_gate/write_types.dart';
 
 /// Opak ters-bilgi: adım başına {stepNo, store, target, prior}. Önceki değer
-/// yalnız burada durur (bu dilimde şifresiz kodlama; şifreleme sonraki dilim).
+/// yalnız burada durur. Bu işlev düz kodlamadır; yürütücü bir [InverseCipher]
+/// taşıyorsa commit bu baytı yazmadan önce mühürler (AES-GCM, LIFE-099c1).
 Uint8List encodeInverse(List<Map<String, Object?>> entries) =>
     Uint8List.fromList(utf8.encode(jsonEncode(entries)));
 
@@ -46,7 +48,17 @@ List<Map<String, Object?>> decodeInverse(Uint8List bytes) {
 /// Günlükteki opak ters-bilgiden geri alır (plan gerekmez). Son adım önce.
 /// Uygulanmamış adımda zararsızdır. Bozuk bilgi FormatException atar.
 Future<void> rollbackFromInverse(StoreExecutor ex, JournalEntry j) async {
-  for (final e in decodeInverse(j.inverseEnc).reversed) {
+  var bytes = j.inverseEnc;
+  final cipher = inverseCipherOf(ex);
+  // Boş bayt = saklama süresi dolmuş/silinmiş: geri alınacak bilgi yok.
+  if (cipher != null && bytes.isNotEmpty) {
+    bytes = await cipher.open(
+      bytes,
+      journalId: j.journalId,
+      schemaVersion: j.schemaVersion,
+    );
+  }
+  for (final e in decodeInverse(bytes).reversed) {
     final store = StoreKind.values.byName(e['store']! as String);
     final target = e['target']! as String;
     final prior = e['prior'];
@@ -195,9 +207,27 @@ Future<WriteResult> _commitLocked(WritePlan plan, StoreExecutor ex) async {
       'prior': await ex.read(s.store, s.target),
     });
   }
+  var inverse = encodeInverse(prior);
+  final cipher = inverseCipherOf(ex);
+  if (cipher != null) {
+    try {
+      inverse = await cipher.seal(
+        inverse,
+        journalId: id,
+        schemaVersion: plan.journal.schemaVersion,
+      );
+    } on Exception {
+      // Anahtar yok: intent yazılmadan çıkılır, hiçbir şey yazılmaz.
+      return WriteResult(
+        status: WriteStatus.rejected,
+        journalId: id,
+        error: 'anahtar yok',
+      );
+    }
+  }
   final intent = plan.journal.copyWith(
     status: JournalStatus.intent,
-    inverseEnc: encodeInverse(prior),
+    inverseEnc: inverse,
   );
   await ex.putJournal(intent);
   return runSteps(ex, plan, intent);
