@@ -10,6 +10,7 @@ import 'package:lifeos/core/security/encrypted_box_opener.dart';
 import 'package:lifeos/core/services/app_refresh.dart';
 import 'package:lifeos/core/services/scope_service.dart';
 import 'package:lifeos/core/storage/backup_lifecycle.dart';
+import 'package:lifeos/core/storage/guest_data_claim.dart';
 import 'package:lifeos/core/storage/health_entry_store.dart';
 import 'package:lifeos/core/storage/hive_service.dart';
 import 'package:lifeos/features/today/data/models/daily_entry.dart';
@@ -151,6 +152,15 @@ void main() {
           'hive_service `_appMetaKeysSurvivingWipe` bu iki dizgiyi açık '
           'yazar; anahtar değişirse orada da değişmeli',
     );
+    // LIFE-247: hive_service silmede korunan kümeyi açık yazar; kuruluma ait
+    // bütün işaretler (sahiplenme + misafir verisi kararı) bu kümeyle aynı.
+    expect(GuestDataClaim.installMetaKeys, {
+      'profileStreakScopeAdopted',
+      'profileStreakAdoptedBy',
+      'healthEntriesScopeAdopted',
+      'healthEntriesAdoptedBy',
+      'guestDataClaim',
+    });
   });
 
   test(
@@ -207,22 +217,44 @@ void main() {
     );
   });
 
-  test(
-    '(2b) misafir sahiplenmesi aynı oturumda geri yüklenen hesaba geçer',
-    () async {
-      await box().put('2026-01-01', entry('eski-1'));
-      await HiveService.adoptLegacyProfileAndStreakForCurrentScope(); // misafir
-      expect(box().containsKey('guest::2026-01-01'), isTrue);
-      ScopeService.setCurrentUserId('yabanci');
-      await HiveService.adoptLegacyProfileAndStreakForCurrentScope();
-      expect(HiveService.readHealthEntry('2026-01-01'), isNull);
-      ScopeService.setSessionRestoredOnly(true);
-      ScopeService.setCurrentUserId('hesap-a');
-      await HiveService.adoptLegacyProfileAndStreakForCurrentScope();
-      expect(HiveService.readHealthEntry('2026-01-01')!['tag'], 'eski-1');
-      expect(box().containsKey('guest::2026-01-01'), isFalse);
-    },
-  );
+  test('(2b) LIFE-247: misafirin sağlık kayıtları (eski ve misafirken '
+      'yazılan) o cihazda ilk ELLE giriş yapan hesaba geçer; ikinci hesap '
+      'almaz', () async {
+    await box().put('2026-01-01', entry('eski-1'));
+    await HiveService.adoptLegacyProfileAndStreakForCurrentScope(); // misafir
+    expect(box().containsKey('guest::2026-01-01'), isTrue);
+    await HiveService.writeHealthEntry('2026-01-02', entry('misafir'));
+    ScopeService.setCurrentUserId('hesap-a'); // geri yükleme yok
+    await HiveService.adoptLegacyProfileAndStreakForCurrentScope();
+    expect(HiveService.readHealthEntry('2026-01-01')!['tag'], 'eski-1');
+    expect(HiveService.readHealthEntry('2026-01-02')!['tag'], 'misafir');
+    expect(
+      box().keys.where((k) => k.toString().startsWith('guest::')),
+      isEmpty,
+    );
+    // A çıktı, misafir yeni kayıt yazdı, B girdi: B almaz, kayıt silinmez.
+    ScopeService.setCurrentUserId(null);
+    await HiveService.writeHealthEntry('2026-01-03', entry('misafir-2'));
+    ScopeService.setCurrentUserId('hesap-b');
+    await HiveService.adoptLegacyProfileAndStreakForCurrentScope();
+    expect(HiveService.readHealthEntry('2026-01-03'), isNull);
+    expect(box().get('guest::2026-01-03')!['tag'], 'misafir-2');
+  });
+
+  test('(2b2) LIFE-247: hesabın kendi sağlık kaydı varsa misafir kayıtları '
+      'taşınmaz, misafirde kalır', () async {
+    ScopeService.setCurrentUserId('hesap-a');
+    await HiveService.writeHealthEntry('2026-02-01', entry('a-kendi'));
+    ScopeService.setCurrentUserId(null);
+    await HiveService.writeHealthEntry('2026-02-01', entry('misafir'));
+    await HiveService.writeHealthEntry('2026-02-02', entry('misafir-2'));
+    ScopeService.setCurrentUserId('hesap-a');
+    await HiveService.adoptLegacyProfileAndStreakForCurrentScope();
+    expect(HiveService.readHealthEntry('2026-02-01')!['tag'], 'a-kendi');
+    expect(HiveService.readHealthEntry('2026-02-02'), isNull);
+    expect(box().get('guest::2026-02-01')!['tag'], 'misafir');
+    expect(box().get('guest::2026-02-02')!['tag'], 'misafir-2');
+  });
 
   test('(2c) Hive hazır değilken çağrı işaret koymaz, sonra çalışır', () async {
     await box().put('2026-01-01', entry('eski-1'));
@@ -246,6 +278,11 @@ void main() {
     final meta = HiveService.readAppMeta();
     expect(meta?[HealthEntryStore.flagKey], isTrue);
     expect(meta?[HealthEntryStore.adoptedByKey], 'hesap-a');
+    // LIFE-247: cihazın ilk hesabı kaydı da kuruluma ait, korunur.
+    expect(
+      (meta?[GuestDataClaim.metaKey] as Map?)?[GuestDataClaim.ownerField],
+      'hesap-a',
+    );
   });
 
   test('(3) hesap silinince yalnız o hesabın sağlık kayıtları gider', () async {

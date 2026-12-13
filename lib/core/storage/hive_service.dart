@@ -2407,8 +2407,11 @@ class HiveService {
 
   /// Kapsamsız profil/seri/sağlık günlüğü → etkin hesap; kurallar
   /// [ProfileStreakAdoption] ve [HealthEntryStore]'da.
+  /// LIFE-247: kapsam ÇAĞRI ANINDA bir kez yakalanır (await sonrası okunmaz).
   static Future<void> adoptLegacyProfileAndStreakForCurrentScope() async {
+    final scope = _scope();
     await ProfileStreakAdoption.run(
+      scope: scope,
       ready: _initialized,
       readMeta: readAppMeta,
       writeMeta: writeAppMeta,
@@ -2419,6 +2422,7 @@ class HiveService {
       notify: _notifyDataChanged,
     );
     await HealthEntryStore.adopt(
+      scope: scope,
       ready: _initialized,
       readMeta: readAppMeta,
       writeMeta: writeAppMeta,
@@ -2624,12 +2628,15 @@ class HiveService {
     // account signs in next adopts them.
     'entitlementScopeAdopted',
     'entitlementAdoptedBy',
-    // LIFE-245: profil/seri sahiplenme işareti, aynı gerekçeyle kuruluma ait.
+    // LIFE-245/246/247: profil/seri/sağlık sahiplenme işaretleri ve misafir
+    // verisi kararı, aynı gerekçeyle kuruluma ait. Açık yazılır (anahtar
+    // bekçisi testi literal okur); `GuestDataClaim.installMetaKeys` ile
+    // eşitliği testte sınanır.
     'profileStreakScopeAdopted',
     'profileStreakAdoptedBy',
-    // LIFE-246: sağlık günlüğü işareti (HealthEntryStore.metaFlagKeys).
     'healthEntriesScopeAdopted',
     'healthEntriesAdoptedBy',
+    'guestDataClaim',
   };
 
   /// Clears this scope's app_meta slice AND every unscoped key that is not in
