@@ -7,6 +7,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'package:lifeos/core/database/database_file_wipe.dart';
 import 'package:lifeos/core/integrity/failure_journal.dart';
+import 'package:lifeos/core/privacy/consent_store.dart';
 import 'package:lifeos/core/storage/backup_lifecycle.dart';
 import 'package:lifeos/core/storage/gratitude_journal_store.dart';
 import 'package:lifeos/core/storage/private_data_lifetime.dart';
@@ -32,9 +33,19 @@ class SecureWipeService {
     debugPrint('[Wipe] Starting secure wipe protocol...');
     await FailureJournal.setWipeState('started');
     var databaseFilesDeleted = 0;
+    // LIFE-229A: anahtar silindikten sonra silme başarısız olursa `reopenAll`
+    // denenmez (anahtarsız yeniden açma asıl hatayı örter).
+    var keysDeleteAttempted = false;
+    var completed = false;
 
     try {
-      await PrivateDataResources.closeAll();
+      try {
+        await PrivateDataResources.closeAll();
+      } catch (e) {
+        // Kapatma hatası silmeyi durdurmaz: kaynaklar tek tek denendi, dosyalar
+        // yine silinir (kullanıcı kurtarma ekranında takılmaz).
+        debugPrint('[Wipe] Close failure isolated: ${e.runtimeType}');
+      }
       final client = authClient ?? SupabaseService.clientOrNull;
       if (client != null) {
         try {
@@ -69,6 +80,7 @@ class SecureWipeService {
       const storage = FlutterSecureStorage(
         aOptions: AndroidOptions(resetOnError: false),
       );
+      keysDeleteAttempted = true;
       await storage.deleteAll();
       if ((await storage.readAll()).isNotEmpty) {
         throw StateError('Recovery secure-storage erasure was not confirmed');
@@ -78,6 +90,10 @@ class SecureWipeService {
       // Old plaintext journal entries must not migrate back after recovery.
       await const GratitudeJournalStore().deleteAll();
       await PrivatePreferencesErasure.wipe(fullDevice: true);
+      // LIFE-225: bellekteki bekleyen rıza geri çekmeleri (silinen hesabın
+      // kimliğini taşıyabilir) ve bayrak önbelleği de bırakılır; yoksa sonraki
+      // izin yazımı onları temiz depoya geri yazardı.
+      SecureSettingsConsentStore.forgetPendingAfterErasure();
 
       // 3. Clear Caches
       final cacheDir = tempDir ?? await getTemporaryDirectory();
@@ -92,6 +108,7 @@ class SecureWipeService {
       // 4. Mark as completed
       await FailureJournal.setWipeState('completed');
       await FailureJournal.reset();
+      completed = true;
       debugPrint('[Wipe] Secure wipe protocol completed successfully.');
       return databaseFilesDeleted;
     } catch (e) {
@@ -102,7 +119,9 @@ class SecureWipeService {
       try {
         // Interrupted recovery can resume in the same process at boot, without
         // an exit. The boot-owned Brain connection must be usable afterward.
-        await PrivateDataResources.reopenAll();
+        if (completed || !keysDeleteAttempted) {
+          await PrivateDataResources.reopenAll();
+        }
       } finally {
         PrivateDataResources.invalidateAll();
       }

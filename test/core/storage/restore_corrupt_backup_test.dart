@@ -64,7 +64,7 @@ void main() {
       'trackerId': 'original-tracker',
       'value': 17,
     });
-    await HiveService.writeBox('journal_entries', [
+    await HiveService.writeJournalEntries([
       {
         'id': 'original-journal',
         'date': '2026-10-19T00:00:00.000Z',

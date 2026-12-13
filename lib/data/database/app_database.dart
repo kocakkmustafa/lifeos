@@ -83,7 +83,7 @@ class AppDatabase extends _$AppDatabase {
   Future<void>? _closeFuture;
 
   @override
-  int get schemaVersion => 24;
+  int get schemaVersion => appSchemaVersion;
 
   @override
   Future<void> close() => _closeFuture ??= _closeOnce();

@@ -9,6 +9,23 @@ class AppLocalizationsHi extends AppLocalizations {
   AppLocalizationsHi([String locale = 'hi']) : super(locale);
 
   @override
+  String get pendingWithdrawalBannerLabel => 'गोपनीयता सूचना';
+
+  @override
+  String get pendingWithdrawalBannerClosed =>
+      'आपकी सुरक्षा के लिए कुछ अनुमतियाँ बंद कर दी गईं।';
+
+  @override
+  String get pendingWithdrawalBannerLoopStopped =>
+      'हम कुछ अनुमतियाँ बंद करने की प्रक्रिया पूरी नहीं कर सके, इसलिए दोबारा कोशिश रोक दी गई।';
+
+  @override
+  String get pendingWithdrawalBannerOk => 'ठीक है';
+
+  @override
+  String get pendingWithdrawalBannerReopen => 'अनुमतियाँ फिर से चालू करें';
+
+  @override
   String get bloodCatalogRangeTitle => 'इन सीमाओं के बारे में';
 
   @override
@@ -320,9 +337,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get brainCrossPatternsHero => 'अलग-अलग क्षेत्रों के पैटर्न।';
 
   @override
-  String brainInsightsLoadError(Object error) {
-    return 'विश्लेषण लोड नहीं हो सका: $error';
-  }
+  String get appFailureDetailsLabel => 'विवरण';
 
   @override
   String get brainAskSectionLabel => 'ब्रेन से पूछें';
@@ -835,11 +850,6 @@ class AppLocalizationsHi extends AppLocalizations {
   String get brainSettingsAiModelSection => '🧩 AI मॉडल की स्थिति';
 
   @override
-  String brainSettingsModelReadError(Object error) {
-    return 'मॉडल की स्थिति नहीं पढ़ी जा सकी: $error';
-  }
-
-  @override
   String get brainSettingsPreparing => 'तैयार हो रहा है…';
 
   @override
@@ -904,11 +914,6 @@ class AppLocalizationsHi extends AppLocalizations {
   @override
   String get aiReportSaved =>
       'धन्यवाद — आपकी रिपोर्ट इस डिवाइस पर सहेज दी गई है।';
-
-  @override
-  String brainSettingsCellCountReadError(Object error) {
-    return 'सेल की संख्या नहीं पढ़ी जा सकी: $error';
-  }
 
   @override
   String get brainSettingsResetSection => '🗑 ब्रेन रीसेट करें';
@@ -1850,11 +1855,6 @@ class AppLocalizationsHi extends AppLocalizations {
   String get educationWeeklyReviewExporting => 'रिपोर्ट एक्सपोर्ट हो रही है...';
 
   @override
-  String educationWeeklyReviewError(Object error) {
-    return 'त्रुटि: $error';
-  }
-
-  @override
   String get educationWeeklyReviewThisWeek => 'इस सप्ताह';
 
   @override
@@ -2307,11 +2307,6 @@ class AppLocalizationsHi extends AppLocalizations {
   String get financeNewsEmptyState => 'कोई समाचार नहीं है।';
 
   @override
-  String financeNewsErrorPrefix(Object error) {
-    return 'त्रुटि: $error';
-  }
-
-  @override
   String get financeNewsSentimentPositive => 'तेज़ी का रुख';
 
   @override
@@ -2585,11 +2580,6 @@ class AppLocalizationsHi extends AppLocalizations {
   String get healthMetricMovement => 'गतिविधि';
 
   @override
-  String healthErrorWithDetail(Object error) {
-    return 'त्रुटि: $error';
-  }
-
-  @override
   String get healthBiologyVitalsHeader => 'जैविक और महत्वपूर्ण शारीरिक माप';
 
   @override
@@ -2838,11 +2828,6 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get healthSupplementStackHeader => 'पूरक आहार का समूह';
-
-  @override
-  String healthMedSaveFailedSnack(Object error) {
-    return 'दवा सहेजी नहीं जा सकी: $error';
-  }
 
   @override
   String get healthVitalsTopBarLabel => 'स्वास्थ्य · महत्वपूर्ण शारीरिक माप';
@@ -3968,11 +3953,6 @@ class AppLocalizationsHi extends AppLocalizations {
   }
 
   @override
-  String miscLoadFailed(Object error) {
-    return 'लोड नहीं हो सका: $error';
-  }
-
-  @override
   String get miscProgramDetailTopBarLabel => 'कार्यक्रम';
 
   @override
@@ -4188,11 +4168,6 @@ class AppLocalizationsHi extends AppLocalizations {
   @override
   String miscPaywallRestoreFailed(Object error) {
     return 'बहाली विफल रही: $error';
-  }
-
-  @override
-  String miscPaywallPurchaseFailed(Object error) {
-    return 'खरीद विफल रही: $error';
   }
 
   @override
@@ -5289,11 +5264,6 @@ class AppLocalizationsHi extends AppLocalizations {
       'प्रदाता के क्रेडेंशियल हटाए नहीं जा सके। फिर साइन आउट करने की कोशिश करें।';
 
   @override
-  String settingsSignOutFailedSnack(Object error) {
-    return 'साइन आउट विफल रहा: $error';
-  }
-
-  @override
   String get settingsRowPlansTitle => 'योजनाएँ / अपग्रेड';
 
   @override
@@ -5334,11 +5304,6 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get settingsSyncDoneSnack => 'सिंक पूरा हुआ — आपका डेटा अद्यतित है।';
-
-  @override
-  String settingsSyncFailedSnack(Object error) {
-    return 'सिंक विफल रहा: $error';
-  }
 
   @override
   String get settingsSyncHeldSub =>
@@ -5438,11 +5403,6 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get doctorReportGenerate => 'बनाएँ और साझा करें';
-
-  @override
-  String doctorReportFailed(Object error) {
-    return 'रिपोर्ट नहीं बनाई जा सकी: $error';
-  }
 
   @override
   String get settingsRowBackupTitle => 'बैकअप';
@@ -6484,11 +6444,6 @@ class AppLocalizationsHi extends AppLocalizations {
   }
 
   @override
-  String authResetFailed(Object error) {
-    return 'रीसेट लिंक नहीं भेजा जा सका: $error';
-  }
-
-  @override
   String categoriesValueWithUnit(Object unit) {
     return 'मान ($unit)';
   }
@@ -6592,16 +6547,6 @@ class AppLocalizationsHi extends AppLocalizations {
   @override
   String onboardingItemsCount(Object count) {
     return '$count मदें';
-  }
-
-  @override
-  String onboardingSetupFailedRetry(Object error) {
-    return 'सेटअप विफल रहा: $error। फिर कोशिश करें।';
-  }
-
-  @override
-  String onboardingSetupFailed(Object error) {
-    return 'सेटअप विफल रहा: $error';
   }
 
   @override
@@ -7236,11 +7181,6 @@ class AppLocalizationsHi extends AppLocalizations {
   String get templatesStartStepByStep => 'कदम-दर-कदम शुरू करें';
 
   @override
-  String templatesSaveFailed(Object error) {
-    return 'दिनचर्या सहेजी नहीं जा सकी: $error';
-  }
-
-  @override
   String templatesAddedToList(Object title) {
     return '✓ “$title” आपकी दिनचर्या सूची में जोड़ा गया';
   }
@@ -7269,11 +7209,6 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get templatesNextStep => 'अगला चरण';
-
-  @override
-  String templatesAddFailed(Object error) {
-    return 'जोड़ा नहीं जा सका: $error';
-  }
 
   @override
   String get templatesUniversalTitle => 'लाइब्रेरी';
@@ -10761,16 +10696,6 @@ class AppLocalizationsHi extends AppLocalizations {
       'AI चालू नहीं है। आपका लिखा हुआ सुरक्षित है; खुद प्रविष्टि करना उपलब्ध है।';
 
   @override
-  String aiJournalStatusError(String error) {
-    return 'त्रुटि: $error';
-  }
-
-  @override
-  String routinesBuilderSaveFailedSnack(String error) {
-    return 'सहेजा नहीं जा सका: $error';
-  }
-
-  @override
   String get healthNoTrainingYet =>
       'अभी कोई प्रशिक्षण दर्ज नहीं है। पहला सत्र दर्ज करने के लिए जोड़ें बटन इस्तेमाल करें।';
 
@@ -10901,11 +10826,6 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get sysRecoveryConfirm => 'पुष्टि करें';
-
-  @override
-  String sysRecoveryResetFailed(String error) {
-    return 'रीसेट नहीं हो सका: $error';
-  }
 
   @override
   String get safeRecoveryCriticalError => 'गंभीर त्रुटि';
@@ -12569,11 +12489,6 @@ class AppLocalizationsHi extends AppLocalizations {
   @override
   String get importWarnMultiMood =>
       'कुछ दिनों में मनोदशा की एक से अधिक प्रविष्टियाँ थीं — फ़ाइल की केवल अंतिम प्रविष्टि रखी गई।';
-
-  @override
-  String importErrorRead(String error) {
-    return 'फ़ाइल पढ़ी नहीं जा सकी: $error';
-  }
 
   @override
   String get coursesTitle => 'पाठ्यक्रम';
@@ -14626,4 +14541,287 @@ class AppLocalizationsHi extends AppLocalizations {
   @override
   String get backupFileUnusable =>
       'इस बैकअप फ़ाइल का उपयोग नहीं किया जा सका। कृपया फ़ाइल की जाँच करें और दोबारा प्रयास करें।';
+
+  @override
+  String get fullExportRowTitle => 'मेरा सारा डेटा डाउनलोड करें (पढ़ने योग्य)';
+
+  @override
+  String get fullExportIntro =>
+      'अपना सारा डेटा सादी, पढ़ने योग्य फ़ाइलों में एक ZIP फ़ाइल के रूप में पाएँ। यह आपका डेटा पढ़ने और कहीं और ले जाने के लिए है; इसे ऐप में वापस रिस्टोर नहीं किया जा सकता।';
+
+  @override
+  String get fullExportWarning =>
+      'यह फ़ाइल एन्क्रिप्टेड नहीं है। इसमें आपका स्वास्थ्य और वित्त डेटा है। ध्यान रखें कि इसे कहाँ सहेजते हैं और किसे भेजते हैं।';
+
+  @override
+  String get fullExportButton => 'फ़ाइल बनाएँ और साझा करें';
+
+  @override
+  String get fullExportWorking => 'आपकी फ़ाइल तैयार हो रही है…';
+
+  @override
+  String get fullExportError =>
+      'फ़ाइल नहीं बन सकी। कुछ भी नहीं बदला। फिर से कोशिश करें।';
+
+  @override
+  String get fullExportReadme =>
+      'LifeOS - आपके सारे डेटा का पढ़ने योग्य एक्सपोर्ट\n=============================================\nयह ZIP आपके डेटा की सादी, बिना एन्क्रिप्शन वाली कॉपी है, ताकि आप इसे पढ़ सकें और कहीं और ले जा सकें। इसमें स्वास्थ्य और वित्त की जानकारी है: इसे सावधानी से रखें।\n- manifest.json हर फ़ाइल, उसकी पंक्तियों की संख्या और क्या छोड़ा गया व क्यों, सूचीबद्ध करती है।\n- db/<table>.json: हर डेटाबेस टेबल के लिए एक JSON ऐरे।\n- boxes/<box>.json: ऐप के हर स्टोरेज बॉक्स के लिए कुंजी और मान के जोड़ों का एक JSON ऐरे।\n- गोपनीय जानकारी, कुंजियाँ, कैश और सिस्टम रिकॉर्ड शामिल नहीं हैं (manifest देखें)।\n- इस फ़ाइल को ऐप में रिस्टोर नहीं किया जा सकता। इसके लिए एन्क्रिप्टेड ट्रांसफ़र फ़ाइल का उपयोग करें।\n';
+
+  @override
+  String get consentTitle => 'अनुमतियाँ';
+
+  @override
+  String get consentRequiredBadge => 'इस अनुरोध के लिए ज़रूरी';
+
+  @override
+  String get consentAiTitle => 'AI को भेजना';
+
+  @override
+  String get consentAiBody =>
+      'तुम जो टेक्स्ट लिखते हो, वह LifeOS सर्वर के ज़रिए AI प्रदाता को भेजा जाता है, ताकि वह जवाब दे सके या उसे प्रविष्टियों में बदल सके। उसमें तुम्हारी लिखी सेहत या दूसरी संवेदनशील जानकारी हो सकती है, और उसे अमेरिका में प्रोसेस किया जाता है। भेजने के बाद उसे वापस नहीं लिया जा सकता।';
+
+  @override
+  String get consentAiGrant => 'AI को भेजने की अनुमति दो';
+
+  @override
+  String get consentAiWithdraw => 'AI अनुमति वापस लो';
+
+  @override
+  String get consentAiReconsent => 'AI अनुमति दोबारा पक्की करो';
+
+  @override
+  String get consentHealthTitle => 'सेहत का डेटा';
+
+  @override
+  String get consentHealthBody =>
+      'तुम अपने हेल्थ प्लेटफ़ॉर्म के डेटा को ऐप में प्रोसेस करने की अनुमति देते हो।';
+
+  @override
+  String get consentHealthGrant => 'सेहत के डेटा की अनुमति दो';
+
+  @override
+  String get consentHealthWithdraw => 'सेहत की अनुमति वापस लो';
+
+  @override
+  String get consentHealthReconsent => 'सेहत की अनुमति दोबारा पक्की करो';
+
+  @override
+  String get consentCrashTitle => 'क्रैश रिपोर्ट';
+
+  @override
+  String get consentCrashBody =>
+      'ऐप क्रैश होने पर निजी सामग्री के बिना एक तकनीकी रिपोर्ट भेजी जाती है।';
+
+  @override
+  String get consentCrashGrant => 'क्रैश रिपोर्ट की अनुमति दो';
+
+  @override
+  String get consentCrashWithdraw => 'क्रैश रिपोर्ट की अनुमति वापस लो';
+
+  @override
+  String get consentCrashReconsent =>
+      'क्रैश रिपोर्ट की अनुमति दोबारा पक्की करो';
+
+  @override
+  String get consentExternalTitle => 'बाहरी AI पहुँच';
+
+  @override
+  String get consentExternalBody =>
+      'तुम किसी बाहरी AI टूल को अपने चुने हुए सारांशों तक पहुँचने की अनुमति देते हो।';
+
+  @override
+  String get consentExternalGrant => 'बाहरी पहुँच की अनुमति दो';
+
+  @override
+  String get consentExternalWithdraw => 'बाहरी पहुँच की अनुमति वापस लो';
+
+  @override
+  String get consentExternalReconsent =>
+      'बाहरी पहुँच की अनुमति दोबारा पक्की करो';
+
+  @override
+  String get consentNotNow => 'अभी नहीं';
+
+  @override
+  String get consentStatusNotAsked => 'बंद';
+
+  @override
+  String get consentStatusGranted => 'चालू';
+
+  @override
+  String get consentStatusWithdrawn => 'वापस ली गई';
+
+  @override
+  String get consentStatusNeedsReconsent =>
+      'टेक्स्ट बदल गया है, दोबारा पक्का करो';
+
+  @override
+  String get consentStatusOtherAccount => 'इस खाते के लिए बंद';
+
+  @override
+  String get consentScopeFinance => 'पैसों से जुड़े टेक्स्ट';
+
+  @override
+  String get consentScopeRelationships => 'रिश्तों के नोट';
+
+  @override
+  String get consentAiTasksTitle => 'AI सुविधाएँ';
+
+  @override
+  String get consentTaskAsk => 'चैट';
+
+  @override
+  String get consentTaskJournalExtract => 'डायरी से प्रविष्टियाँ';
+
+  @override
+  String get consentTaskMetricsExtract => 'माप से प्रविष्टियाँ';
+
+  @override
+  String get consentTaskOpen => 'चालू';
+
+  @override
+  String get consentTaskClosed => 'बंद';
+
+  @override
+  String get consentExtractionNeedsBoth =>
+      'इस सुविधा को सेहत और पैसों की दोनों अनुमतियाँ एक साथ चाहिए; एक भी कम हो तो यह बंद रहती है।';
+
+  @override
+  String get consentGrantFinance => 'पैसों से जुड़े टेक्स्ट की अनुमति दो';
+
+  @override
+  String get consentGrantRelationships => 'रिश्तों के नोट की अनुमति दो';
+
+  @override
+  String get consentOutcomeSignedOut => 'इस अनुमति के लिए पहले साइन इन करो।';
+
+  @override
+  String get consentOutcomeStorageFailed =>
+      'फ़ैसला सहेजा नहीं जा सका; अनुमति चालू नहीं हुई।';
+
+  @override
+  String get consentOutcomeServerPending =>
+      'सहेज लिया गया, पर सर्वर तक नहीं पहुँचा; ऐप दोबारा खुलने, फिर से साइन इन करने या यह स्क्रीन खुलने पर दोबारा कोशिश होगी।';
+
+  @override
+  String get consentOutcomeWithdrawnUnsaved =>
+      'अनुमति बंद कर दी गई, पर रिकॉर्ड सहेजा नहीं जा सका; ऐप दोबारा खुलने पर फिर जाँचो।';
+
+  @override
+  String get privacyConsentCardTitle => 'अनुमतियाँ';
+
+  @override
+  String get privacyConsentCardBody =>
+      'देखो और बदलो कि LifeOS AI, सेहत के डेटा, क्रैश रिपोर्ट और बाहरी पहुँच के साथ क्या कर सकता है। हर अनुमति अलग है और तुम्हारे चालू करने तक बंद रहती है।';
+
+  @override
+  String get privacyConsentCardButton => 'अनुमतियाँ सँभालो';
+
+  @override
+  String get appFailureNetworkWhat =>
+      'आप ऑफ़लाइन हैं, इसलिए इंटरनेट तक नहीं पहुँचा जा सका।';
+
+  @override
+  String get appFailureNetworkSafe => 'आपका डेटा इस डिवाइस पर सुरक्षित है।';
+
+  @override
+  String get appFailureNetworkAction =>
+      'अपना कनेक्शन जाँचें और फिर कोशिश करें।';
+
+  @override
+  String get appFailureSessionWhat => 'आपका सत्र समाप्त हो गया है।';
+
+  @override
+  String get appFailureSessionSafe => 'यहाँ सहेजा गया कुछ भी खोया नहीं है।';
+
+  @override
+  String get appFailureSessionAction => 'जारी रखने के लिए फिर से साइन इन करें।';
+
+  @override
+  String get appFailureRateLimitedWhat => 'कम समय में बहुत अधिक अनुरोध हुए।';
+
+  @override
+  String get appFailureRateLimitedSafe => 'आपका डेटा इस डिवाइस पर सुरक्षित है।';
+
+  @override
+  String get appFailureRateLimitedAction => 'थोड़ी देर रुकें, फिर कोशिश करें।';
+
+  @override
+  String get appFailureConflictWhat => 'यह उसी समय कहीं और बदल गया।';
+
+  @override
+  String get appFailureConflictSafe =>
+      'दोनों संस्करण टकरा गए; इस डिवाइस का संस्करण अब भी मौजूद है।';
+
+  @override
+  String get appFailureConflictAction =>
+      'नवीनतम संस्करण देखने के लिए रीलोड करें, ज़रूरत हो तो बदलाव दोबारा करें।';
+
+  @override
+  String get appFailureOutcomeUnknownWhat =>
+      'हम पुष्टि नहीं कर पाए कि यह पूरा हुआ या नहीं।';
+
+  @override
+  String get appFailureOutcomeUnknownSafe =>
+      'आपकी प्रविष्टि अब भी इस डिवाइस पर है।';
+
+  @override
+  String get appFailureOutcomeUnknownAction =>
+      'दोबारा करने से पहले अपनी सूची देखें; हो सकता है यह पहले ही सहेजा जा चुका हो।';
+
+  @override
+  String get appFailureStorageWhat =>
+      'यह डिवाइस अपना सुरक्षित स्टोरेज पढ़ या लिख नहीं सका।';
+
+  @override
+  String get appFailureStorageSafe => 'हमने कुछ भी नहीं हटाया।';
+
+  @override
+  String get appFailureStorageAction =>
+      'जगह खाली करें या ऐप फिर से शुरू करें, फिर कोशिश करें।';
+
+  @override
+  String get appFailureValidationWhat => 'कुछ जानकारी मान्य नहीं है।';
+
+  @override
+  String get appFailureValidationSafe =>
+      'अभी कुछ भी सहेजा नहीं गया और कुछ खोया भी नहीं।';
+
+  @override
+  String get appFailureValidationAction =>
+      'जानकारी ठीक करें और फिर कोशिश करें।';
+
+  @override
+  String get appFailureUnknownWhat => 'कुछ अनपेक्षित गड़बड़ हो गई।';
+
+  @override
+  String get appFailureUnknownSafe =>
+      'कुछ भी हटाया नहीं गया; हो सकता है आपका आखिरी बदलाव सहेजा न गया हो।';
+
+  @override
+  String get appFailureUnknownAction =>
+      'ऐप फिर से शुरू करें। समस्या बनी रहे तो सहायता से संपर्क करें।';
+
+  @override
+  String get consentCardTitle => 'अनुमति ज़रूरी है';
+
+  @override
+  String consentCardBody(String classes) {
+    return 'इस अनुरोध में इन क्षेत्रों का डेटा है: $classes। भेजने से पहले अनुमति देनी होगी।';
+  }
+
+  @override
+  String get consentCardOpen => 'अनुमतियाँ खोलें';
+
+  @override
+  String get consentCardClassNormal => 'सामान्य';
+
+  @override
+  String get consentCardClassHealth => 'स्वास्थ्य';
+
+  @override
+  String get consentCardClassFinance => 'वित्त';
+
+  @override
+  String get consentCardClassRelationships => 'रिश्ते';
 }

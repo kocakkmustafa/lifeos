@@ -4,6 +4,8 @@ import 'package:lifeos/core/privacy/consent_providers.dart';
 import 'package:lifeos/core/storage/hive_service.dart';
 import 'package:lifeos/core/storage/private_data_lifetime.dart';
 import 'package:lifeos/domain/consent/consent.dart';
+import 'package:lifeos/core/error/app_failure.dart';
+import 'package:lifeos/core/error/app_failure_from.dart';
 import 'package:lifeos/core/storage/backup_lifecycle.dart';
 import 'package:lifeos/features/health/integrations/health_platform_service.dart';
 import 'package:lifeos/features/health/data/models/health_timeseries_models.dart';
@@ -36,6 +38,10 @@ class HealthSyncState {
   final DateTime? lastSyncTime;
   final bool syncInProgress;
   final String? error;
+
+  /// LIFE-177d: set only for caught exceptions; the raw cause stays in
+  /// `cause` (shown behind "Details"), never in [error].
+  final AppFailure? failure;
   final DailyHealthSync? dailyData;
 
   HealthSyncState({
@@ -43,6 +49,7 @@ class HealthSyncState {
     this.lastSyncTime,
     required this.syncInProgress,
     this.error,
+    this.failure,
     this.dailyData,
   });
 
@@ -51,6 +58,7 @@ class HealthSyncState {
     DateTime? lastSyncTime,
     bool? syncInProgress,
     String? error,
+    AppFailure? failure,
     DailyHealthSync? dailyData,
   }) {
     return HealthSyncState(
@@ -58,6 +66,7 @@ class HealthSyncState {
       lastSyncTime: lastSyncTime ?? this.lastSyncTime,
       syncInProgress: syncInProgress ?? this.syncInProgress,
       error: error,
+      failure: failure,
       dailyData: dailyData ?? this.dailyData,
     );
   }
@@ -81,6 +90,11 @@ class HealthSyncNotifier extends StateNotifier<HealthSyncState> {
   /// [HealthSyncState.error] değeri: izin kapalı. Ekran bunu rıza ekranına
   /// yönlendirir; İngilizce hata metni olarak gösterilmez.
   static const String consentRequiredError = 'consent_required';
+
+  /// LIFE-177e: stable codes instead of English sentences (never shown raw).
+  static const String platformUnavailableError = 'platform_unavailable';
+  static const String permissionsDeniedError = 'permissions_denied';
+  static const String notConnectedError = 'not_connected';
   final _lifetime = PrivateDataLifetime();
   bool get _current => mounted && _lifetime.isCurrent;
 
@@ -131,9 +145,12 @@ class HealthSyncNotifier extends StateNotifier<HealthSyncState> {
         // Previously connected — refresh today's data.
         await syncNow();
       }
-    } catch (e) {
+    } catch (e, st) {
       if (!_current) return;
-      state = state.copyWith(error: 'Health init failed: $e');
+      state = state.copyWith(
+        error: 'health_init_failed',
+        failure: appFailureFrom(e, st),
+      );
     }
   }
 
@@ -150,7 +167,7 @@ class HealthSyncNotifier extends StateNotifier<HealthSyncState> {
       final available = await _healthService.isAvailable();
       if (!_current) return false;
       if (!available) {
-        state = state.copyWith(error: 'Health platform unavailable');
+        state = state.copyWith(error: platformUnavailableError);
         return false;
       }
 
@@ -169,7 +186,7 @@ class HealthSyncNotifier extends StateNotifier<HealthSyncState> {
           .length;
 
       if (connectedTypes == 0) {
-        state = state.copyWith(error: 'Permissions denied');
+        state = state.copyWith(error: permissionsDeniedError);
         return false;
       }
 
@@ -185,9 +202,12 @@ class HealthSyncNotifier extends StateNotifier<HealthSyncState> {
       await syncNow();
 
       return _current;
-    } catch (e) {
+    } catch (e, st) {
       if (!_current) return false;
-      state = state.copyWith(error: 'Connection failed: $e');
+      state = state.copyWith(
+        error: 'connection_failed',
+        failure: appFailureFrom(e, st),
+      );
       return false;
     }
   }
@@ -214,7 +234,7 @@ class HealthSyncNotifier extends StateNotifier<HealthSyncState> {
       return;
     }
     if (!state.connected) {
-      state = state.copyWith(error: 'Not connected to the health platform');
+      state = state.copyWith(error: notConnectedError);
       return;
     }
 
@@ -237,8 +257,8 @@ class HealthSyncNotifier extends StateNotifier<HealthSyncState> {
           connected: false,
           syncInProgress: false,
           error: permissions.values.contains(HealthPermissionStatus.denied)
-              ? 'Permissions denied'
-              : 'Health platform unavailable',
+              ? permissionsDeniedError
+              : platformUnavailableError,
         );
         return;
       }
@@ -289,9 +309,13 @@ class HealthSyncNotifier extends StateNotifier<HealthSyncState> {
         dailyData: dailyData,
         error: null,
       );
-    } catch (e) {
+    } catch (e, st) {
       if (!_current) return;
-      state = state.copyWith(syncInProgress: false, error: 'Sync failed: $e');
+      state = state.copyWith(
+        syncInProgress: false,
+        error: 'sync_failed',
+        failure: appFailureFrom(e, st),
+      );
     }
   }
 

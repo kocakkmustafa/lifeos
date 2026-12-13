@@ -609,10 +609,26 @@ void main() {
       // yazım tam bir çerçeve ekler (yüzlerce bayt), yani bir fazla/eksik yazım
       // ±64 bayttan çok kaydırır. Zaman damgası uzunluğu için küçük pay bırakıldı.
       expect(filled['hive_encryption_migration.hive'], 25);
-      expect(filled['box_cipher_registry.hive'], 728);
-      expect(filled['app_meta.hive'], closeTo(2199, 64));
-      expect(filled['app_health_logs.hive'], closeTo(5729, 64));
-      expect(all.length, 38);
+      // YENİ-10a: açılışta `user_profile` kutusu da deftere işlenir (+24 bayt).
+      // YENİ-10b: yedi kişisel kutu (`PersonalBoxes.names`) da deftere işlenir;
+      // kayıt başına 12 + ad uzunluğu bayt: 7 × 12 + 122 = +206 bayt.
+      // YENİ-10c: `app_health_logs` ve `conflict_audits` de deftere işlenir
+      // (2 × 27 bayt: 12 + ad uzunluğu 15): 958 + 54 = 1012.
+      expect(filled['box_cipher_registry.hive'], 1012);
+      // LIFE-245: açılış, profil/seri sahiplenme işaretini tek bir app_meta
+      // çerçevesi olarak yazar (+681 bayt, ölçüm 2880); bu ARTIK beklenen tek
+      // fazladan yazımdır (işaret her kurulumda bir kez, kurulum durumudur).
+      // LIFE-246: sağlık günlüğü sahiplenme işareti de açılışta ayrı bir
+      // app_meta çerçevesi olarak yazılır (+750 bayt, ölçüm 3630); aynı
+      // gerekçe: kurulum durumudur, her kurulumda bir kez.
+      // LIFE-249: günlük (`journal_entries`) sahiplenme işareti
+      // (`journalScopeAdopted` + `journalAdoptedBy`) açılışta bir app_meta
+      // çerçevesi daha yazar (+783 bayt, ölçüm 4413); aynı gerekçe: kurulum
+      // durumudur, her kurulumda bir kez (silmede korunur).
+      expect(filled['app_meta.hive'], closeTo(4413, 64));
+      // YENİ-10c: günlük kutusu artık şifreli (çerçeve başına dolgu): 5729 → ~5906.
+      expect(filled['app_health_logs.hive'], closeTo(5906, 64));
+      expect(all.length, 39); // YENİ-10a: +boş `user_profile.hive`
     }, timeout: slow);
 
     test('(ii-d) kullanıcının KENDİ ayarı secure_settings\'te + hata sayacı '
@@ -675,7 +691,8 @@ void main() {
       );
       expect(
         refusalLogged.single,
-        containsAll(['secure_settings:user.persona', 'app_meta:userProfile']),
+        // YENİ-10a: profil açılışta şifreli `user_profile` kutusuna göçer.
+        containsAll(['secure_settings:user.persona', 'box:user_profile']),
       );
     }, timeout: slow);
   });

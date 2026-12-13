@@ -22,7 +22,10 @@ import 'package:lifeos/core/sync/resync_backup_restore.dart';
 import 'package:lifeos/core/sync/sync_quota.dart';
 import 'package:lifeos/core/storage/hive_service.dart';
 import 'package:lifeos/features/paywall/entitlement_repair_banner.dart';
+import 'package:lifeos/core/error/app_failure.dart';
+import 'package:lifeos/core/error/app_failure_from.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
+import 'package:lifeos/shared/widgets/failure_detail.dart';
 import 'package:lifeos/shared/design/life_kit.dart';
 import 'package:lifeos/shared/design/life_strings.dart';
 import 'package:lifeos/shared/design/life_strings_ben_a.dart';
@@ -266,20 +269,19 @@ class SettingsScreen extends ConsumerWidget {
                   final err = (meta['lastSyncError'] as String?) ?? '';
                   if (context.mounted) {
                     messenger.showSnackBar(
-                      SnackBar(
-                        content: Text(
-                          quotaFull
-                              ? l10n.settingsSyncQuotaSnack
-                              : failed
-                              ? l10n.settingsSyncFailedSnack(
-                                  err.length > 80
-                                      ? '${err.substring(0, 80)}…'
-                                      : err,
-                                )
-                              : l10n.settingsSyncDoneSnack,
-                        ),
-                        duration: const Duration(seconds: 4),
-                      ),
+                      failed && !quotaFull
+                          ? failureSnackBar(
+                              context,
+                              UnknownFailure(cause: err.isEmpty ? null : err),
+                            )
+                          : SnackBar(
+                              content: Text(
+                                quotaFull
+                                    ? l10n.settingsSyncQuotaSnack
+                                    : l10n.settingsSyncDoneSnack,
+                              ),
+                              duration: const Duration(seconds: 4),
+                            ),
                     );
                   }
                 },
@@ -441,12 +443,9 @@ class SettingsScreen extends ConsumerWidget {
       if (meta['syncStatus'] == 'error') {
         final err = (meta['lastSyncError'] as String?) ?? '';
         messenger.showSnackBar(
-          SnackBar(
-            content: Text(
-              l10n.settingsSyncFailedSnack(
-                err.length > 80 ? '${err.substring(0, 80)}…' : err,
-              ),
-            ),
+          failureSnackBar(
+            context,
+            UnknownFailure(cause: err.isEmpty ? null : err),
           ),
         );
       }
@@ -644,14 +643,34 @@ class SettingsScreen extends ConsumerWidget {
           ),
           TextButton(
             onPressed: () async {
-              await service.importUnverified(provider, controller.text);
+              try {
+                await service.importUnverified(provider, controller.text);
+              } catch (_) {
+                if (context.mounted) {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(
+                      content: Text(l10n.providerStateStorageUnavailable),
+                    ),
+                  );
+                }
+              }
               if (dialogContext.mounted) Navigator.pop(dialogContext);
             },
             child: Text(l10n.providerSaveUnverified),
           ),
           ElevatedButton(
             onPressed: () async {
-              await service.replaceAndVerify(provider, controller.text);
+              try {
+                await service.replaceAndVerify(provider, controller.text);
+              } catch (_) {
+                if (context.mounted) {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(
+                      content: Text(l10n.providerStateStorageUnavailable),
+                    ),
+                  );
+                }
+              }
               if (dialogContext.mounted) Navigator.pop(dialogContext);
             },
             child: Text(l10n.providerVerify),
@@ -1026,13 +1045,11 @@ Future<void> _showDoctorReportSheet(BuildContext context, WidgetRef ref) async {
                             filename: 'lifeos-health-report.pdf',
                           );
                           if (ctx.mounted) Navigator.of(ctx).pop();
-                        } catch (e) {
+                        } catch (e, st) {
                           if (!ctx.mounted) return;
                           setSheet(() => generating = false);
                           ScaffoldMessenger.of(ctx).showSnackBar(
-                            SnackBar(
-                              content: Text(l10n.doctorReportFailed('$e')),
-                            ),
+                            failureSnackBar(ctx, appFailureFrom(e, st)),
                           );
                         }
                       },

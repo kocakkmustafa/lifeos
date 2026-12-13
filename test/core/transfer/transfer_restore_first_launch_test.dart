@@ -562,7 +562,7 @@ void main() {
       final line = logs.where((l) => l['tag'] == 'transfer').toList();
       expect(line, hasLength(1), reason: 'ret günlüğe tam bir satır yazar');
       final text = jsonEncode(line.single);
-      expect(text, contains('app_meta:userProfile'));
+      expect(text, contains('box:user_profile'));
       expect(text, isNot(contains(_secretValue)));
       // Günlük kutusu sistem kutusu: aynı kurulum yine "dolu" yalnız
       // userProfile yüzünden sayılır, başka bir şey yüzünden değil.

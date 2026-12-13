@@ -3,6 +3,8 @@ import 'dart:io';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'package:lifeos/core/error/app_failure.dart';
+import 'package:lifeos/core/error/app_failure_from.dart';
 import 'package:lifeos/core/migrations/migration_runner.dart';
 import 'package:lifeos/core/storage/backup_models.dart';
 import 'package:lifeos/core/storage/backup_lifecycle.dart';
@@ -16,7 +18,15 @@ class BackupRestoreState {
   final String? importJson;
   final String? lastExportPath;
   final int? lastExportAtEpochMs;
-  final String? error;
+
+  /// LIFE-177d: failure model, not text. The raw cause lives in `cause` and is
+  /// only shown behind the "Details" action.
+  final AppFailure? error;
+
+  /// LIFE-177d: [error] came from reading/parsing the chosen backup FILE
+  /// (preview). Only then may the screen blame the file; restore and other
+  /// failures keep the mapper text.
+  final bool errorFromPreview;
 
   const BackupRestoreState({
     required this.isBusy,
@@ -27,6 +37,7 @@ class BackupRestoreState {
     required this.lastExportPath,
     required this.lastExportAtEpochMs,
     required this.error,
+    this.errorFromPreview = false,
   });
 
   BackupRestoreState copyWith({
@@ -37,7 +48,8 @@ class BackupRestoreState {
     String? importJson,
     String? lastExportPath,
     int? lastExportAtEpochMs,
-    String? error,
+    AppFailure? error,
+    bool errorFromPreview = false,
   }) {
     return BackupRestoreState(
       isBusy: isBusy ?? this.isBusy,
@@ -48,6 +60,8 @@ class BackupRestoreState {
       lastExportPath: lastExportPath ?? this.lastExportPath,
       lastExportAtEpochMs: lastExportAtEpochMs ?? this.lastExportAtEpochMs,
       error: error,
+      // Like [error], replaced on every copy (never carried over).
+      errorFromPreview: error != null && errorFromPreview,
     );
   }
 }
@@ -58,10 +72,6 @@ final backupRestoreControllerProvider =
     );
 
 class BackupRestoreController extends AsyncNotifier<BackupRestoreState> {
-  /// Hata işareti (LIFE-142 PR3): ham istisna metni ekrana ÇIKMAZ; ayrıntı
-  /// yalnız sağlık günlüğüne gider, ekran yerelleştirilmiş genel iletiyi gösterir.
-  static const String failed = 'backup_failed';
-
   BackupOperation? _operation;
 
   @override
@@ -147,8 +157,9 @@ class BackupRestoreController extends AsyncNotifier<BackupRestoreState> {
   Future<void> _operate(
     String failureMessage,
     Future<void> Function(BackupOperation operation, BackupRestoreState current)
-    action,
-  ) async {
+    action, {
+    bool previewFailure = false,
+  }) async {
     final current = state.asData?.value;
     if (current == null || current.isBusy || BackupLifecycle.isWiping) return;
     final operation = BackupLifecycle.begin();
@@ -161,7 +172,11 @@ class BackupRestoreController extends AsyncNotifier<BackupRestoreState> {
     } catch (error) {
       if (!operation.isCurrent) return;
       state = AsyncValue.data(
-        current.copyWith(isBusy: false, error: BackupRestoreController.failed),
+        current.copyWith(
+          isBusy: false,
+          error: appFailureFrom(error),
+          errorFromPreview: previewFailure,
+        ),
       );
       await HiveService.appendLog({
         'level': 'error',
@@ -199,7 +214,7 @@ class BackupRestoreController extends AsyncNotifier<BackupRestoreState> {
         error: null,
       ),
     );
-  });
+  }, previewFailure: true);
 
   Future<void> restore() => _operate('backup_restore_failed', (
     operation,
@@ -207,7 +222,10 @@ class BackupRestoreController extends AsyncNotifier<BackupRestoreState> {
   ) async {
     if (current.importJson == null) {
       state = AsyncValue.data(
-        current.copyWith(isBusy: false, error: BackupRestoreController.failed),
+        current.copyWith(
+          isBusy: false,
+          error: const ValidationFailure(cause: 'No backup loaded'),
+        ),
       );
       await HiveService.appendLog({
         'level': 'warn',

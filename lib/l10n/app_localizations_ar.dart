@@ -9,6 +9,23 @@ class AppLocalizationsAr extends AppLocalizations {
   AppLocalizationsAr([String locale = 'ar']) : super(locale);
 
   @override
+  String get pendingWithdrawalBannerLabel => 'إشعار الخصوصية';
+
+  @override
+  String get pendingWithdrawalBannerClosed =>
+      'تم إيقاف بعض الأذونات لأجل أمانك.';
+
+  @override
+  String get pendingWithdrawalBannerLoopStopped =>
+      'تعذّر إكمال إيقاف بعض الأذونات، فتوقفنا عن إعادة المحاولة.';
+
+  @override
+  String get pendingWithdrawalBannerOk => 'حسنًا';
+
+  @override
+  String get pendingWithdrawalBannerReopen => 'إعادة تفعيل الأذونات';
+
+  @override
   String get bloodCatalogRangeTitle => 'حول هذه النطاقات';
 
   @override
@@ -315,9 +332,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get brainCrossPatternsHero => 'أنماط مترابطة.';
 
   @override
-  String brainInsightsLoadError(Object error) {
-    return 'تعذّر تحميل الرؤى: $error';
-  }
+  String get appFailureDetailsLabel => 'التفاصيل';
 
   @override
   String get brainAskSectionLabel => 'اسأل العقل';
@@ -825,11 +840,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get brainSettingsAiModelSection => '🧩 حالة نموذج الذكاء الاصطناعي';
 
   @override
-  String brainSettingsModelReadError(Object error) {
-    return 'تعذّرت قراءة حالة النموذج: $error';
-  }
-
-  @override
   String get brainSettingsPreparing => 'جارٍ التحضير…';
 
   @override
@@ -894,11 +904,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get aiReportSaved => 'شكرًا — حُفظ بلاغك على هذا الجهاز.';
-
-  @override
-  String brainSettingsCellCountReadError(Object error) {
-    return 'تعذّرت قراءة عدد الخلايا: $error';
-  }
 
   @override
   String get brainSettingsResetSection => '🗑 إعادة ضبط العقل';
@@ -1832,11 +1837,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get educationWeeklyReviewExporting => 'جارٍ تصدير التقرير...';
 
   @override
-  String educationWeeklyReviewError(Object error) {
-    return 'خطأ: $error';
-  }
-
-  @override
   String get educationWeeklyReviewThisWeek => 'هذا الأسبوع';
 
   @override
@@ -2284,11 +2284,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get financeNewsEmptyState => 'لا توجد أخبار.';
 
   @override
-  String financeNewsErrorPrefix(Object error) {
-    return 'خطأ: $error';
-  }
-
-  @override
   String get financeNewsSentimentPositive => 'صعودي';
 
   @override
@@ -2561,11 +2556,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get healthMetricMovement => 'الحركة';
 
   @override
-  String healthErrorWithDetail(Object error) {
-    return 'خطأ: $error';
-  }
-
-  @override
   String get healthBiologyVitalsHeader => 'الأحياء والمؤشرات الحيوية';
 
   @override
@@ -2813,11 +2803,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get healthSupplementStackHeader => 'مجموعة المكمّلات';
-
-  @override
-  String healthMedSaveFailedSnack(Object error) {
-    return 'تعذّر حفظ الدواء: $error';
-  }
 
   @override
   String get healthVitalsTopBarLabel => 'الصحة · المؤشرات الحيوية';
@@ -3947,11 +3932,6 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String miscLoadFailed(Object error) {
-    return 'تعذّر التحميل: $error';
-  }
-
-  @override
   String get miscProgramDetailTopBarLabel => 'البرنامج';
 
   @override
@@ -4166,11 +4146,6 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String miscPaywallRestoreFailed(Object error) {
     return 'فشلت الاستعادة: $error';
-  }
-
-  @override
-  String miscPaywallPurchaseFailed(Object error) {
-    return 'فشل الشراء: $error';
   }
 
   @override
@@ -5262,11 +5237,6 @@ class AppLocalizationsAr extends AppLocalizations {
       'تعذّر حذف بيانات اعتماد المزوّد. حاول تسجيل الخروج مجددًا.';
 
   @override
-  String settingsSignOutFailedSnack(Object error) {
-    return 'فشل تسجيل الخروج: $error';
-  }
-
-  @override
   String get settingsRowPlansTitle => 'الخطط / الترقية';
 
   @override
@@ -5305,11 +5275,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get settingsSyncDoneSnack => 'اكتملت المزامنة — بياناتك محدّثة.';
-
-  @override
-  String settingsSyncFailedSnack(Object error) {
-    return 'فشلت المزامنة: $error';
-  }
 
   @override
   String get settingsSyncHeldSub => 'بعض السجلات معلّقة — اضغط للمراجعة';
@@ -5407,11 +5372,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get doctorReportGenerate => 'إنشاء ومشاركة';
-
-  @override
-  String doctorReportFailed(Object error) {
-    return 'تعذّر إنشاء التقرير: $error';
-  }
 
   @override
   String get settingsRowBackupTitle => 'نسخة احتياطية';
@@ -6450,11 +6410,6 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String authResetFailed(Object error) {
-    return 'تعذّر إرسال رابط إعادة الضبط: $error';
-  }
-
-  @override
   String categoriesValueWithUnit(Object unit) {
     return 'القيمة ($unit)';
   }
@@ -6562,16 +6517,6 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String onboardingItemsCount(Object count) {
     return 'عدد العناصر: $count';
-  }
-
-  @override
-  String onboardingSetupFailedRetry(Object error) {
-    return 'فشل الإعداد: $error. حاول مجددًا.';
-  }
-
-  @override
-  String onboardingSetupFailed(Object error) {
-    return 'فشل الإعداد: $error';
   }
 
   @override
@@ -7203,11 +7148,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get templatesStartStepByStep => 'البدء خطوة بخطوة';
 
   @override
-  String templatesSaveFailed(Object error) {
-    return 'تعذّر حفظ الروتين: $error';
-  }
-
-  @override
   String templatesAddedToList(Object title) {
     return '✓ أُضيف «$title» إلى قائمة روتيناتك';
   }
@@ -7236,11 +7176,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get templatesNextStep => 'الخطوة التالية';
-
-  @override
-  String templatesAddFailed(Object error) {
-    return 'تعذّرت الإضافة: $error';
-  }
 
   @override
   String get templatesUniversalTitle => 'المكتبة';
@@ -10711,16 +10646,6 @@ class AppLocalizationsAr extends AppLocalizations {
       'الذكاء الاصطناعي غير مفعّل. يُحتفَظ بنصك؛ ويظل الإدخال اليدوي متاحًا.';
 
   @override
-  String aiJournalStatusError(String error) {
-    return 'خطأ: $error';
-  }
-
-  @override
-  String routinesBuilderSaveFailedSnack(String error) {
-    return 'تعذّر الحفظ: $error';
-  }
-
-  @override
   String get healthNoTrainingYet =>
       'لم يُسجَّل تدريب بعد. استخدم زر الإضافة لتسجيل جلستك الأولى.';
 
@@ -10849,11 +10774,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get sysRecoveryConfirm => 'تأكيد';
-
-  @override
-  String sysRecoveryResetFailed(String error) {
-    return 'فشلت إعادة الضبط: $error';
-  }
 
   @override
   String get safeRecoveryCriticalError => 'خطأ حرج';
@@ -12532,11 +12452,6 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get importWarnMultiMood =>
       'احتوت بعض الأيام على أكثر من سجل مزاج؛ فاحتُفظ بآخر سجل منها في الملف فقط.';
-
-  @override
-  String importErrorRead(String error) {
-    return 'تعذّرت قراءة الملف: $error';
-  }
 
   @override
   String get coursesTitle => 'الدورات';
@@ -14613,4 +14528,280 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get backupFileUnusable =>
       'تعذّر استخدام ملف النسخة الاحتياطية هذا. يُرجى التحقق من الملف والمحاولة مرة أخرى.';
+
+  @override
+  String get fullExportRowTitle => 'تنزيل كل بياناتي (بصيغة مقروءة)';
+
+  @override
+  String get fullExportIntro =>
+      'احصل على ملف ZIP واحد يضم كل بياناتك في ملفات بسيطة ومقروءة. هو مخصص لقراءة بياناتك ونقلها إلى مكان آخر، ولا يمكن استعادته داخل التطبيق.';
+
+  @override
+  String get fullExportWarning =>
+      'هذا الملف غير مشفّر ويحتوي على بياناتك الصحية والمالية. انتبه إلى المكان الذي تحفظه فيه والجهة التي ترسله إليها.';
+
+  @override
+  String get fullExportButton => 'إنشاء الملف ومشاركته';
+
+  @override
+  String get fullExportWorking => 'جارٍ تجهيز ملفك…';
+
+  @override
+  String get fullExportError =>
+      'تعذّر إنشاء الملف. لم يتغيّر أي شيء. حاول مرة أخرى.';
+
+  @override
+  String get fullExportReadme =>
+      'LifeOS - تصدير مقروء لكل بياناتك\n=============================\nهذا الملف المضغوط نسخة عادية وغير مشفّرة من بياناتك، أُعدّت لتتمكن من قراءتها ونقلها إلى مكان آخر. يحتوي على معلومات صحية ومالية، فاحفظه بعناية.\n- يسرد manifest.json كل ملف وعدد صفوفه وما استُبعد وسبب ذلك.\n- db/<table>.json: مصفوفة JSON واحدة لكل جدول في قاعدة البيانات.\n- boxes/<box>.json: مصفوفة JSON من أزواج المفتاح والقيمة لكل صندوق تخزين في التطبيق.\n- الأسرار والمفاتيح والذاكرة المؤقتة وسجلات النظام غير مشمولة (راجع manifest).\n- لا يمكن استعادة هذا الملف داخل التطبيق. لذلك استخدم ملف النقل المشفّر.\n';
+
+  @override
+  String get consentTitle => 'الأذونات';
+
+  @override
+  String get consentRequiredBadge => 'مطلوب لهذا الطلب';
+
+  @override
+  String get consentAiTitle => 'الإرسال إلى الذكاء الاصطناعي';
+
+  @override
+  String get consentAiBody =>
+      'يُرسل النص الذي تكتبه عبر خادم LifeOS إلى مزوّد الذكاء الاصطناعي ليردّ عليك أو يحوّله إلى سجلات. قد يتضمن بيانات صحية أو معلومات حساسة أخرى كتبتها، ويُعالَج في الولايات المتحدة. بعد الإرسال لا يمكن استرجاعه.';
+
+  @override
+  String get consentAiGrant => 'السماح بالإرسال إلى الذكاء الاصطناعي';
+
+  @override
+  String get consentAiWithdraw => 'سحب إذن الذكاء الاصطناعي';
+
+  @override
+  String get consentAiReconsent => 'تأكيد إذن الذكاء الاصطناعي مجددًا';
+
+  @override
+  String get consentHealthTitle => 'البيانات الصحية';
+
+  @override
+  String get consentHealthBody =>
+      'تسمح بمعالجة بيانات منصتك الصحية داخل التطبيق.';
+
+  @override
+  String get consentHealthGrant => 'السماح بالبيانات الصحية';
+
+  @override
+  String get consentHealthWithdraw => 'سحب الإذن الصحي';
+
+  @override
+  String get consentHealthReconsent => 'تأكيد الإذن الصحي مجددًا';
+
+  @override
+  String get consentCrashTitle => 'تقارير الأعطال';
+
+  @override
+  String get consentCrashBody =>
+      'عند تعطّل التطبيق يُرسل تقرير تقني لا يحتوي على محتوى شخصي.';
+
+  @override
+  String get consentCrashGrant => 'السماح بتقارير الأعطال';
+
+  @override
+  String get consentCrashWithdraw => 'سحب إذن تقارير الأعطال';
+
+  @override
+  String get consentCrashReconsent => 'تأكيد إذن تقارير الأعطال مجددًا';
+
+  @override
+  String get consentExternalTitle => 'وصول خارجي للذكاء الاصطناعي';
+
+  @override
+  String get consentExternalBody =>
+      'تسمح لأداة ذكاء اصطناعي خارجية بالوصول إلى الملخصات التي تختارها.';
+
+  @override
+  String get consentExternalGrant => 'السماح بالوصول الخارجي';
+
+  @override
+  String get consentExternalWithdraw => 'سحب إذن الوصول الخارجي';
+
+  @override
+  String get consentExternalReconsent => 'تأكيد إذن الوصول الخارجي مجددًا';
+
+  @override
+  String get consentNotNow => 'ليس الآن';
+
+  @override
+  String get consentStatusNotAsked => 'متوقف';
+
+  @override
+  String get consentStatusGranted => 'مفعّل';
+
+  @override
+  String get consentStatusWithdrawn => 'مسحوب';
+
+  @override
+  String get consentStatusNeedsReconsent => 'تغيّر النص، أكّد من جديد';
+
+  @override
+  String get consentStatusOtherAccount => 'متوقف لهذا الحساب';
+
+  @override
+  String get consentScopeFinance => 'نصوص المال';
+
+  @override
+  String get consentScopeRelationships => 'ملاحظات العلاقات';
+
+  @override
+  String get consentAiTasksTitle => 'ميزات الذكاء الاصطناعي';
+
+  @override
+  String get consentTaskAsk => 'المحادثة';
+
+  @override
+  String get consentTaskJournalExtract => 'سجلات من اليوميات';
+
+  @override
+  String get consentTaskMetricsExtract => 'سجلات من القياسات';
+
+  @override
+  String get consentTaskOpen => 'مفعّل';
+
+  @override
+  String get consentTaskClosed => 'متوقف';
+
+  @override
+  String get consentExtractionNeedsBoth =>
+      'تحتاج هذه الميزة إلى الإذن الصحي وإذن المال معًا؛ وإن نقص أحدهما تبقى متوقفة.';
+
+  @override
+  String get consentGrantFinance => 'السماح بنصوص المال';
+
+  @override
+  String get consentGrantRelationships => 'السماح بملاحظات العلاقات';
+
+  @override
+  String get consentOutcomeSignedOut => 'سجّل الدخول أولًا لاستخدام هذا الإذن.';
+
+  @override
+  String get consentOutcomeStorageFailed =>
+      'تعذّر حفظ القرار؛ لم يُفعَّل الإذن.';
+
+  @override
+  String get consentOutcomeServerPending =>
+      'تم الحفظ لكنه لم يصل إلى الخادم؛ ستُعاد المحاولة عند إعادة فتح التطبيق أو تسجيل الدخول من جديد أو فتح هذه الشاشة.';
+
+  @override
+  String get consentOutcomeWithdrawnUnsaved =>
+      'أُوقف الإذن لكن تعذّر حفظ السجل؛ تحقّق مجددًا عند إعادة فتح التطبيق.';
+
+  @override
+  String get privacyConsentCardTitle => 'الأذونات';
+
+  @override
+  String get privacyConsentCardBody =>
+      'اطّلع على ما يمكن لـ LifeOS فعله مع الذكاء الاصطناعي والبيانات الصحية وتقارير الأعطال والوصول الخارجي وغيّره. كل إذن مستقل ويبقى متوقفًا حتى تفعّله.';
+
+  @override
+  String get privacyConsentCardButton => 'إدارة الأذونات';
+
+  @override
+  String get appFailureNetworkWhat =>
+      'أنت غير متصل، لذلك تعذّر الوصول إلى الإنترنت.';
+
+  @override
+  String get appFailureNetworkSafe => 'بياناتك آمنة على هذا الجهاز.';
+
+  @override
+  String get appFailureNetworkAction => 'تحقق من اتصالك وحاول مرة أخرى.';
+
+  @override
+  String get appFailureSessionWhat => 'انتهت جلستك.';
+
+  @override
+  String get appFailureSessionSafe => 'لم يضع أي شيء حفظته هنا.';
+
+  @override
+  String get appFailureSessionAction => 'سجّل الدخول مرة أخرى للمتابعة.';
+
+  @override
+  String get appFailureRateLimitedWhat => 'طلبات كثيرة جدًا في وقت قصير.';
+
+  @override
+  String get appFailureRateLimitedSafe => 'بياناتك آمنة على هذا الجهاز.';
+
+  @override
+  String get appFailureRateLimitedAction => 'انتظر قليلًا ثم حاول مرة أخرى.';
+
+  @override
+  String get appFailureConflictWhat => 'تغيّر هذا في مكان آخر في الوقت نفسه.';
+
+  @override
+  String get appFailureConflictSafe =>
+      'تعارضت النسختان؛ والنسخة الموجودة على هذا الجهاز ما زالت موجودة.';
+
+  @override
+  String get appFailureConflictAction =>
+      'أعد التحميل لرؤية أحدث نسخة، ثم أعد تعديلك إن لزم.';
+
+  @override
+  String get appFailureOutcomeUnknownWhat =>
+      'لم نتمكن من تأكيد اكتمال العملية.';
+
+  @override
+  String get appFailureOutcomeUnknownSafe => 'سجلّك ما زال على هذا الجهاز.';
+
+  @override
+  String get appFailureOutcomeUnknownAction =>
+      'راجع قائمتك قبل التكرار؛ قد تكون محفوظة بالفعل.';
+
+  @override
+  String get appFailureStorageWhat =>
+      'تعذّر على هذا الجهاز قراءة التخزين المحمي أو الكتابة فيه.';
+
+  @override
+  String get appFailureStorageSafe => 'لم نحذف أي شيء.';
+
+  @override
+  String get appFailureStorageAction =>
+      'حرّر مساحة أو أعد تشغيل التطبيق ثم حاول مرة أخرى.';
+
+  @override
+  String get appFailureValidationWhat => 'بعض البيانات غير صالحة.';
+
+  @override
+  String get appFailureValidationSafe => 'لم يُحفظ شيء بعد ولم يضع شيء.';
+
+  @override
+  String get appFailureValidationAction => 'صحّح البيانات وحاول مرة أخرى.';
+
+  @override
+  String get appFailureUnknownWhat => 'حدث خطأ غير متوقع.';
+
+  @override
+  String get appFailureUnknownSafe =>
+      'لم يُحذف شيء؛ وقد لا يكون آخر تغيير قد حُفظ.';
+
+  @override
+  String get appFailureUnknownAction =>
+      'أعد تشغيل التطبيق. إذا استمر ذلك، تواصل مع الدعم.';
+
+  @override
+  String get consentCardTitle => 'الإذن مطلوب';
+
+  @override
+  String consentCardBody(String classes) {
+    return 'يتضمن هذا الطلب بيانات من هذه المجالات: $classes. يلزم السماح بها قبل الإرسال.';
+  }
+
+  @override
+  String get consentCardOpen => 'فتح الأذونات';
+
+  @override
+  String get consentCardClassNormal => 'عامة';
+
+  @override
+  String get consentCardClassHealth => 'الصحة';
+
+  @override
+  String get consentCardClassFinance => 'المالية';
+
+  @override
+  String get consentCardClassRelationships => 'العلاقات';
 }
