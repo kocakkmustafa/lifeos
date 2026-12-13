@@ -74,6 +74,9 @@ class _BootScreenState extends ConsumerState<BootScreen> {
         onConsentReadable: () {
           ref.invalidate(consentSnapshotProvider);
           unawaited(ref.read(consentServiceProvider).retryPending());
+          // LIFE-232: önceki oturumda tamamlanamayan hesap rıza silmeleri
+          // yeniden denenir (depo artık açık; kuyruk yalnız hesap özeti taşır).
+          unawaited(ref.read(consentServiceProvider).retryPendingPurges());
         },
       );
       switch (result.status) {

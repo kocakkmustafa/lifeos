@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart' show visibleForTesting;
 
 import 'package:lifeos/core/privacy/consent_store.dart';
 import 'package:lifeos/core/privacy/crash_reporting_gate.dart';
+import 'package:lifeos/core/privacy/pending_purge.dart';
 import 'package:lifeos/core/services/crash_reporting_runtime.dart';
 import 'package:lifeos/core/storage/hive_service.dart';
 import 'package:lifeos/domain/consent/consent.dart';
@@ -389,14 +390,93 @@ class ConsentService {
 
   /// Hesap silinince o hesabın rıza geçmişini (tüm olaylar + eşitleme kaydı)
   /// siler; başka hesapların ve hesapsız kanıtların olayları kalır (LIFE-224).
-  /// Yerel kuyrukta, kararlarla sıralı. `false`: silme doğrulanamadı.
+  /// Yerel kuyrukta, kararlarla sıralı. `false`: silme doğrulanamadı; hesap
+  /// (yalnız SHA-256 özetiyle) kalıcı yeniden deneme kuyruğuna girer ve sonraki
+  /// açılışta [retryPendingPurges] yeniden dener (LIFE-232).
   Future<bool> purgeAccount(String account) => _local<bool>(() async {
-    final ok = await store.purgeAccount(account);
+    var ok = false;
+    try {
+      ok = await store.purgeAccount(account);
+    } catch (_) {
+      ok = false;
+    }
+    if (ok) {
+      await PendingPurgeQueue.remove(PendingPurgeQueue.digest(account));
+    } else {
+      await PendingPurgeQueue.add(account, at: _clock());
+    }
     // Yazılamamış bir geri çekme (bellekte kapalı) başka hesapta durabilir:
     // silinen hesabın olaylarını ondan çıkar ama kapıyı yeniden AÇMA.
     _unsaved = _unsaved?.purgeAccount(account);
     onSnapshot(_current());
     return ok;
+  });
+
+  /// Tamamlanamayan hesap silmelerini yeniden dener (açılışta, depo açıldıktan
+  /// sonra). Döner: hâlâ bekleyen silme sayısı. Depo okunamıyorsa hiçbir şey
+  /// silinmiş sayılmaz; kayıtta izi olmayan hesap (zaten silinmiş) kuyruktan
+  /// düşer, ama okunamayan ham kayıt varsa düşmez (hesabı taşıyor olabilir).
+  Future<int> retryPendingPurges() => _local<int>(() async {
+    final stamps = await PendingPurgeQueue.pendingStamps();
+    final pending = stamps.keys;
+    if (pending.isEmpty) return 0;
+    final known = store.knownAccounts();
+    if (known == null) return pending.length;
+    var left = 0;
+    for (final d in pending) {
+      final matches = [
+        for (final a in known)
+          if (PendingPurgeQueue.digest(a) == d) a,
+      ];
+      if (matches.isEmpty) {
+        if (store.hasUnreadableRecords) {
+          left++;
+        } else {
+          await PendingPurgeQueue.remove(d);
+        }
+        continue;
+      }
+      var ok = true;
+      final queuedAt = stamps[d];
+      for (final a in matches) {
+        try {
+          // Kuyruğa alındıktan SONRA aynı hesap yeniden rıza verdiyse o yeni
+          // olaylar silinmez (sessiz rıza kaybı + sunucuyla ayrışma olurdu);
+          // yalnız damgadan ESKİ olaylar gider. Damgasız (eski biçim) girdi ya
+          // da yeni olayı olmayan hesap: tam silme (önceki davranış).
+          final fresh = queuedAt == null
+              ? const <ConsentEntry>[]
+              : [
+                  for (final e in store.read().log)
+                    if (e.accountId == a && e.decidedAt.isAfter(queuedAt)) e,
+                ];
+          if (fresh.isEmpty) {
+            ok = await store.purgeAccount(a) && ok;
+          } else {
+            // Eşitleme kaydı da kalır: yeni karara aittir.
+            final keep = [
+              for (final e in store.read().log)
+                if (e.accountId != a || e.decidedAt.isAfter(queuedAt!)) e,
+            ];
+            ok = await store.write(ConsentSnapshot(keep)) && ok;
+          }
+        } catch (_) {
+          ok = false;
+        }
+      }
+      // `purgeAccount` ile aynı: yazılamamış bellekteki geri çekme silinen
+      // hesabın olaylarını taşımasın, ama kapı yeniden AÇILMAZ.
+      for (final a in matches) {
+        _unsaved = _unsaved?.purgeAccount(a);
+      }
+      if (ok) {
+        await PendingPurgeQueue.remove(d);
+      } else {
+        left++;
+      }
+    }
+    onSnapshot(_current());
+    return left;
   });
 
   /// Sunucu kaydını oturumdaki hesap için yerel karara eşitler (açılışta, oturum
