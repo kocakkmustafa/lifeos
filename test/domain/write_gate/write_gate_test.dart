@@ -6,6 +6,7 @@ import 'package:lifeos/domain/registry/registry_envelope.dart';
 import 'package:lifeos/domain/registry/registry_validator.dart';
 import 'package:lifeos/domain/write_gate/journal_entry.dart';
 import 'package:lifeos/domain/write_gate/recovery.dart';
+import 'package:lifeos/domain/write_gate/write_commit.dart';
 import 'package:lifeos/domain/write_gate/write_gate.dart';
 import 'package:lifeos/domain/write_gate/write_types.dart';
 
@@ -599,6 +600,193 @@ void main() {
       await Recovery.run(ex, (id) async => other);
       expect(ex.journals['j-c']!.status, JournalStatus.rolledBack);
       expect(ex.data, isEmpty);
+    });
+  });
+
+  group('koşullu geri alma (araya giren yazım)', () {
+    // Seed rev 1; 'a' güncellemesi (rev 2) brain adımında çöker: j-a intent.
+    Future<FakeExecutor> crashedUpdate() async {
+      final ex = await seeded();
+      ex.crashAtMutation = ex.mutations + 3;
+      try {
+        await WriteGate.commit(
+          planOf(
+            makeReq(
+              op: WriteOp.update,
+              key: 'a',
+              amount: 777,
+              previousRevision: 1,
+            ),
+          ),
+          ex,
+        );
+      } on SimulatedCrash {
+        // beklenen
+      }
+      ex.crashAtMutation = null;
+      expect(ex.journals['j-a']!.status, JournalStatus.intent);
+      return ex;
+    }
+
+    Future<void> interleave(FakeExecutor ex) async {
+      final r = await WriteGate.commit(
+        planOf(
+          makeReq(
+            op: WriteOp.update,
+            key: 'b',
+            amount: 888,
+            previousRevision: 2,
+          ),
+        ),
+        ex,
+      );
+      expect(r.ok, isTrue);
+      expect(ex.data['drift/$kRecId']!['revision'], 3);
+    }
+
+    for (final st in [JournalStatus.intent, JournalStatus.compensating]) {
+      test(
+        'araya yeni yazım girdi (${st.name}): ezilmez, satır failed',
+        () async {
+          final ex = await crashedUpdate();
+          await interleave(ex);
+          ex.journals['j-a'] = ex.journals['j-a']!.copyWith(status: st);
+          final drift = jsonEncode(ex.data['drift/$kRecId']);
+          await Recovery.run(ex, (id) async => null);
+          expect(ex.journals['j-a']!.status, JournalStatus.failed);
+          expect(jsonEncode(ex.data['drift/$kRecId']), drift);
+          expect(ex.data['drift/$kRecId']!['revision'], 3);
+          expect(
+            ex.writeLog.where((e) => e.contains('"revision":1')),
+            hasLength(1),
+          );
+        },
+      );
+    }
+
+    test('araya yazım girmedi: eski davranış, geri alınır', () async {
+      final ex = await crashedUpdate();
+      final initial = (await seeded()).snapshot();
+      await Recovery.run(ex, (id) async => null);
+      expect(ex.journals['j-a']!.status, JournalStatus.rolledBack);
+      expect(ex.snapshot(), initial);
+    });
+
+    test('written alanı olmayan eski satır: koşulsuz geri alınır', () async {
+      final ex = await crashedUpdate();
+      await interleave(ex);
+      final j = ex.journals['j-a']!;
+      final legacy = [
+        for (final e in decodeInverse(j.inverseEnc)) {...e}..remove('written'),
+      ];
+      ex.journals['j-a'] = j.copyWith(inverseEnc: encodeInverse(legacy));
+      await Recovery.run(ex, (id) async => null);
+      expect(ex.journals['j-a']!.status, JournalStatus.rolledBack);
+      expect(ex.data['drift/$kRecId']!['revision'], 1);
+    });
+  });
+
+  group('eksik testler (inceleme koşulları)', () {
+    test('recordedAt eşit olan update kabul edilir', () async {
+      final ex = await seeded();
+      expect(ex.data['drift/$kRecId']!['recordedAt'], kNow);
+      final r = await WriteGate.commit(
+        planOf(makeReq(op: WriteOp.update, key: 'eq', previousRevision: 1)),
+        ex,
+      );
+      expect(r.status, WriteStatus.applied);
+      expect(ex.data['drift/$kRecId']!['revision'], 2);
+      expect(ex.data['drift/$kRecId']!['recordedAt'], kNow);
+    });
+
+    test('saklı zarf yok ya da bozuk: rejected, hiçbir şey yazılmaz', () async {
+      final empty = FakeExecutor();
+      final r0 = await WriteGate.commit(
+        planOf(makeReq(op: WriteOp.update, key: 'u0', previousRevision: 1)),
+        empty,
+      );
+      expect(r0.status, WriteStatus.rejected);
+      expect(empty.mutations, 0);
+      expect(empty.journals, isEmpty);
+
+      final bads = <String, void Function(Map<String, Object?>)>{
+        'id': (m) => m['id'] = kRecId2,
+        'ownerRef': (m) => m['ownerRef'] = 'baska',
+        'kind': (m) => m['kind'] = 'event',
+        'revision string': (m) => m['revision'] = '1',
+        'revision yok': (m) => m.remove('revision'),
+      };
+      for (final e in bads.entries) {
+        final ex = await seeded();
+        e.value(ex.data['drift/$kRecId']!);
+        final before = ex.snapshot();
+        final mut = ex.mutations;
+        final r = await WriteGate.commit(
+          planOf(makeReq(op: WriteOp.update, key: 'u', previousRevision: 1)),
+          ex,
+        );
+        expect(r.status, WriteStatus.rejected, reason: e.key);
+        expect(ex.snapshot(), before, reason: e.key);
+        expect(ex.mutations, mut, reason: e.key);
+        expect(ex.journals.containsKey('j-u'), isFalse, reason: e.key);
+      }
+    });
+
+    test('breakJournalFrom=1: veri yarım kalır, Recovery sonra çözer', () async {
+      final ex = FakeExecutor()..breakJournalFrom = 1;
+      final plan = planOf(makeReq(key: 'bj'));
+      final r = await WriteGate.commit(plan, ex);
+      // applied, ardından compensating işareti yazılamaz: telafi hiç başlamaz.
+      expect(r.status, WriteStatus.failed);
+      expect(r.error, 'telafi hatası');
+      expect(ex.journals['j-bj']!.status, JournalStatus.intent);
+      expect(ex.data.keys, {'drift/$kRecId', 'brain/$kRecId'});
+      expect(ex.done, {'bj/0', 'bj/1'});
+
+      // Plansız Recovery: geri alır (hedefler planın yazdığı durumda).
+      final a = FakeExecutor()
+        ..data.addAll({
+          for (final e in ex.data.entries) e.key: {...e.value},
+        })
+        ..journals.addAll(ex.journals);
+      expect(await Recovery.run(a, (id) async => null), 1);
+      expect(a.journals['j-bj']!.status, JournalStatus.rolledBack);
+      expect(a.data, isEmpty);
+      // Planlı Recovery: ileri tamamlar, veri kalır.
+      final b = FakeExecutor()
+        ..data.addAll({
+          for (final e in ex.data.entries) e.key: {...e.value},
+        })
+        ..journals.addAll(ex.journals);
+      expect(await Recovery.run(b, (id) async => plan), 1);
+      expect(b.journals['j-bj']!.status, JournalStatus.applied);
+      expect(b.data.keys, {'drift/$kRecId', 'brain/$kRecId'});
+    });
+
+    test('intent öncesi okuma hatası: failed, hiçbir şey yazılmaz', () async {
+      for (final op in WriteOp.values) {
+        final ex = await seeded();
+        final before = ex.snapshot();
+        final mut = ex.mutations;
+        ex.breakReads = true;
+        final r = await WriteGate.commit(
+          planOf(
+            makeReq(
+              op: op,
+              key: 'rd${op.name}',
+              recordId: op == WriteOp.create ? kRecId2 : kRecId,
+              previousRevision: op == WriteOp.update ? 1 : null,
+            ),
+          ),
+          ex,
+        );
+        expect(r.status, WriteStatus.failed, reason: op.name);
+        expect(r.error, 'okuma hatası');
+        ex.breakReads = false;
+        expect(ex.snapshot(), before, reason: op.name);
+        expect(ex.mutations, mut, reason: op.name);
+        expect(ex.journals.keys, ['j-seed']);
+      }
     });
   });
 }

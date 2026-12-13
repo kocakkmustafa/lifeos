@@ -87,9 +87,14 @@ class FakeExecutor implements StoreExecutor {
     for (final e in data.entries) e.key: jsonEncode(e.value),
   };
 
+  /// true iken her read Exception atar (intent öncesi okuma hatası benzetimi).
+  bool breakReads = false;
+
   @override
-  Future<Map<String, Object?>?> read(StoreKind s, String t) async =>
-      data[_k(s, t)];
+  Future<Map<String, Object?>?> read(StoreKind s, String t) async {
+    if (breakReads) throw Exception('okuma hatası');
+    return data[_k(s, t)];
+  }
 
   @override
   Future<void> write(StoreKind s, String t, Map<String, Object?> p) async {
