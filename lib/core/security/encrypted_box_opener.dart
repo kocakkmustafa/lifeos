@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 import 'package:hive_ce/hive.dart';
 
@@ -166,12 +168,77 @@ class EncryptedBoxOpener {
   static const _promoting = 'promoting';
   static final _opening = <String, Future<dynamic>>{};
 
+  static final _locks = <String, Future<void>>{};
+  static const _heldKey = #lifeosEncryptedBoxLocksHeld;
+
+  /// LIFE-252: kutu adı başına tek uçuşlu kilit. Açılış/göç ile tam dışa
+  /// aktarımın düz okuması aynı kutuda iç içe geçemez. Aynı zincir (Zone)
+  /// içinde yeniden girilebilir; sıra FIFO'dur.
+  /// Test dikişi (LIFE-252): kilit doluyken biri kuyruğa girince çağrılır.
+  @visibleForTesting
+  static void Function(String name)? debugLockWaiting;
+
+  static Future<T> runExclusive<T>(
+    String name,
+    Future<T> Function() body,
+  ) async {
+    final key = name.toLowerCase();
+    final held = Zone.current[_heldKey] as Set<String>?;
+    if (held != null && held.contains(key)) return body();
+    final busy = _locks[key];
+    if (busy != null) debugLockWaiting?.call(key);
+    final previous = busy ?? Future<void>.value();
+    final done = Completer<void>();
+    final tail = previous.then((_) => done.future);
+    _locks[key] = tail;
+    await previous;
+    try {
+      return await runZoned(
+        body,
+        zoneValues: {
+          _heldKey: <String>{...?held, key},
+        },
+      );
+    } finally {
+      done.complete();
+      if (identical(_locks[key], tail)) _locks.remove(key);
+    }
+  }
+
+  static bool _holdsLock(String key) =>
+      (Zone.current[_heldKey] as Set<String>?)?.contains(key) ?? false;
+
+  /// Tam dışa aktarımın düz (kayıtsız) açıp açık bıraktığı kutular. Açıcı bu
+  /// örneği düz oturum olarak geri vermez: kapatıp göçe sokar.
+  static final _exportPlain = <String, Box<dynamic>>{};
+
+  /// Dışa aktarımın düz açıp açık bıraktığı kutu mu?
+  /// Salt-okur DEĞİL: kayıtlı örnek kapanmışsa kaydı siler ve `false` döner.
+  static bool isExportPlain(String name) {
+    final key = name.toLowerCase();
+    final box = _exportPlain[key];
+    if (box == null) return false;
+    if (box.isOpen) return true;
+    _exportPlain.remove(key);
+    return false;
+  }
+
+  /// Yalnız tam dışa aktarım çağırır ([runExclusive] içinde); uygulama kodu
+  /// kullanmaz.
+  static void markExportPlain(String name, Box<dynamic> box) =>
+      _exportPlain[name.toLowerCase()] = box;
+
   static Future<Box<T>> open<T>(String name) {
     // Hive names are case-insensitive. One migration owns a physical box.
     final key = name.toLowerCase();
-    final pending = _opening[key];
+    // Kilit zaten bu zincirde tutuluyorsa (dışa aktarım) kuyruğa girilmez.
+    // (Tutuluyorsa ortak uçuşa da katılmaz: bekleyen açılış kilidi bekler.)
+    final held = _holdsLock(key);
+    final pending = held ? null : _opening[key];
     if (pending != null) return pending.then((box) => box as Box<T>);
-    final result = _open<T>(key).whenComplete(() {
+    final started = runExclusive(key, () => _open<T>(key));
+    if (held) return started;
+    final result = started.whenComplete(() {
       _opening.remove(key);
     });
     _opening[key] = result;
@@ -179,7 +246,18 @@ class EncryptedBoxOpener {
   }
 
   static Future<Box<T>> _open<T>(String name) async {
-    if (Hive.isBoxOpen(name)) return Hive.box<T>(name);
+    if (Hive.isBoxOpen(name)) {
+      final leftover = _exportPlain.remove(name);
+      // Kayıtlı örnek başka yerden kapanmışsa bayat: kapalı Box nesnesi bir
+      // daha açılmaz, şimdiki açık örnek ondan farklıdır (örn. HiveService
+      // şifreli açtı) ve dokunulmaz.
+      if (leftover == null || !leftover.isOpen) return Hive.box<T>(name);
+      // Dışa aktarımın açık bıraktığı düz örnek: düz oturum olmasın; kapat,
+      // aşağıda göç/şifreli açılış normal yoldan sürsün.
+      await leftover.close();
+    } else {
+      _exportPlain.remove(name);
+    }
     final reg = await _registry();
     final state = reg.get(name);
     final registered = state == true;
