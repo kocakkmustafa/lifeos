@@ -6,7 +6,7 @@ use serde_json::{Map, Value};
 use super::envelope::{Envelope, EnvelopeFormatError, Violation};
 use super::kinds::{
     kind_known, lookup_kind, lookup_metric, FieldType, KindSpec, KIND_ASSET, KIND_INFERENCE,
-    KIND_MEASUREMENT, KIND_MOVEMENT, MOVEMENT_DIRECTIONS,
+    KIND_MEASUREMENT, KIND_MOVEMENT, MOVEMENT_DIRECTIONS, VISIBLE_GROUPS,
 };
 
 /// Zaman damgası üst sınırı: 9999-12-31T23:59:59.999Z.
@@ -43,6 +43,13 @@ pub fn validate(e: &Envelope, now_ms: i64) -> Vec<Violation> {
     }
     if e.revision < 1 {
         v.push(Violation::InvalidRevision);
+    }
+    // Kayıt grubu kapalı kümede olmalı (D10); yoksa tür grubu geçerlidir.
+    if e.group
+        .as_deref()
+        .is_some_and(|g| !VISIBLE_GROUPS.contains(&g))
+    {
+        v.push(Violation::InvalidGroup);
     }
     if !valid_timestamp(e.occurred_at)
         || !valid_timestamp(e.recorded_at)
