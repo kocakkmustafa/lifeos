@@ -265,8 +265,9 @@ class _BootScreenState extends ConsumerState<BootScreen> {
         _status == DbBootStatus.migrating) {
       final isMigrating = _status == DbBootStatus.migrating;
       return Scaffold(
-        backgroundColor: LifePalette.of(context)
-            .bgPrimary, // LifeTokens.bgPrimary
+        backgroundColor: LifePalette.of(
+          context,
+        ).bgPrimary, // LifeTokens.bgPrimary
         body: SafeArea(
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 32),
@@ -301,8 +302,9 @@ class _BootScreenState extends ConsumerState<BootScreen> {
                     style: TextStyle(
                       fontStyle: FontStyle.italic,
                       fontSize: 16,
-                      color: LifePalette.of(context)
-                          .inkSecondary, // inkSecondary
+                      color: LifePalette.of(
+                        context,
+                      ).inkSecondary, // inkSecondary
                       height: 1.5,
                     ),
                   ),
@@ -328,8 +330,9 @@ class _BootScreenState extends ConsumerState<BootScreen> {
                             : l10n.nightBootSecurity,
                         style: TextStyle(
                           fontSize: 13,
-                          color: LifePalette.of(context)
-                              .inkTertiary, // inkTertiary
+                          color: LifePalette.of(
+                            context,
+                          ).inkTertiary, // inkTertiary
                         ),
                       ),
                     ),
