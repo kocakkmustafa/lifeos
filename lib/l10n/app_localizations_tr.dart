@@ -7690,6 +7690,13 @@ class AppLocalizationsTr extends AppLocalizations {
   String get authErrorUnavailable => 'İşlem tamamlanamadı. Yeniden dene.';
 
   @override
+  String get authErrorCaptchaFailed =>
+      'Güvenlik doğrulaması geçilemedi. Yeniden dene.';
+
+  @override
+  String get authCaptchaLabel => 'Güvenlik doğrulaması';
+
+  @override
   String get authErrorNotInThisVersion =>
       'Bu sürümde hesap girişi kullanılamıyor. Verilerin bu telefonda durur.';
 

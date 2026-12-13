@@ -7717,6 +7717,13 @@ class AppLocalizationsEn extends AppLocalizations {
       'We couldn\'t complete this request. Try again.';
 
   @override
+  String get authErrorCaptchaFailed =>
+      'The security check didn\'t pass. Try again.';
+
+  @override
+  String get authCaptchaLabel => 'Security check';
+
+  @override
   String get authErrorNotInThisVersion =>
       'Account sign-in isn\'t available in this version. Your data stays on this phone.';
 

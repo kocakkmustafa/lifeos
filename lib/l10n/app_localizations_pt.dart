@@ -7779,6 +7779,13 @@ class AppLocalizationsPt extends AppLocalizations {
       'Não foi possível concluir esta solicitação. Tente novamente.';
 
   @override
+  String get authErrorCaptchaFailed =>
+      'A verificação de segurança falhou. Tente novamente.';
+
+  @override
+  String get authCaptchaLabel => 'Verificação de segurança';
+
+  @override
   String get authErrorNotInThisVersion =>
       'O login com conta não está disponível nesta versão. Seus dados ficam neste celular.';
 
@@ -22677,6 +22684,13 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   @override
   String get authErrorUnavailable =>
       'Não foi possível concluir esta solicitação. Tente novamente.';
+
+  @override
+  String get authErrorCaptchaFailed =>
+      'A verificação de segurança falhou. Tente novamente.';
+
+  @override
+  String get authCaptchaLabel => 'Verificação de segurança';
 
   @override
   String get authErrorNotInThisVersion =>

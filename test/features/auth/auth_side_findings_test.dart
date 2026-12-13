@@ -24,6 +24,7 @@ class _SignUpAuth extends Fake implements AuthService {
   Future<AuthUser?> signUp({
     required String email,
     required String password,
+    String? captchaToken,
   }) async {
     if (failure != null) throw failure!;
     return AuthUser(id: 'unconfirmed-user', email: email);

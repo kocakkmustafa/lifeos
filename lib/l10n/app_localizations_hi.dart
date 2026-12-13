@@ -7739,6 +7739,13 @@ class AppLocalizationsHi extends AppLocalizations {
       'यह अनुरोध पूरा नहीं हो सका। फिर कोशिश करें।';
 
   @override
+  String get authErrorCaptchaFailed =>
+      'सुरक्षा जाँच पूरी नहीं हुई। फिर कोशिश करें।';
+
+  @override
+  String get authCaptchaLabel => 'सुरक्षा जाँच';
+
+  @override
   String get authErrorNotInThisVersion =>
       'इस संस्करण में खाते से साइन इन करना उपलब्ध नहीं है। आपका डेटा इसी फ़ोन में रहता है।';
 

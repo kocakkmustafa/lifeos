@@ -24,19 +24,23 @@ class _FailingAuth extends Fake implements AuthService {
   Future<AuthUser?> signInWithPassword({
     required String email,
     required String password,
+    String? captchaToken,
   }) async => throw failure;
   @override
   Future<AuthUser?> signUp({
     required String email,
     required String password,
+    String? captchaToken,
   }) async {
     if (!unconfirmedSignup) throw failure;
     return AuthUser(id: 'unconfirmed-user', email: email);
   }
 
   @override
-  Future<void> sendPasswordReset({required String email}) async =>
-      throw failure;
+  Future<void> sendPasswordReset({
+    required String email,
+    String? captchaToken,
+  }) async => throw failure;
 }
 
 void main() {

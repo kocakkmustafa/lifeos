@@ -7786,6 +7786,13 @@ class AppLocalizationsDe extends AppLocalizations {
       'Diese Anfrage konnte nicht abgeschlossen werden. Versuche es erneut.';
 
   @override
+  String get authErrorCaptchaFailed =>
+      'Die Sicherheitsprüfung ist fehlgeschlagen. Versuche es erneut.';
+
+  @override
+  String get authCaptchaLabel => 'Sicherheitsprüfung';
+
+  @override
   String get authErrorNotInThisVersion =>
       'In dieser Version ist die Anmeldung mit einem Konto nicht verfügbar. Deine Daten bleiben auf diesem Telefon.';
 

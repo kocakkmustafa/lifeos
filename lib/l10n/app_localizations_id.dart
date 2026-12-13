@@ -7749,6 +7749,12 @@ class AppLocalizationsId extends AppLocalizations {
       'Kami tidak dapat menyelesaikan permintaan ini. Coba lagi.';
 
   @override
+  String get authErrorCaptchaFailed => 'Pemeriksaan keamanan gagal. Coba lagi.';
+
+  @override
+  String get authCaptchaLabel => 'Pemeriksaan keamanan';
+
+  @override
   String get authErrorNotInThisVersion =>
       'Masuk dengan akun tidak tersedia di versi ini. Data Anda tetap berada di ponsel ini.';
 

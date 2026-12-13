@@ -14003,6 +14003,18 @@ abstract class AppLocalizations {
   /// **'We couldn\'t complete this request. Try again.'**
   String get authErrorUnavailable;
 
+  /// No description provided for @authErrorCaptchaFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The security check didn\'t pass. Try again.'**
+  String get authErrorCaptchaFailed;
+
+  /// No description provided for @authCaptchaLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Security check'**
+  String get authCaptchaLabel;
+
   /// No description provided for @authErrorNotInThisVersion.
   ///
   /// In en, this message translates to:

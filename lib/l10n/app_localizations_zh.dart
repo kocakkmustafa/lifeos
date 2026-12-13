@@ -7451,6 +7451,12 @@ class AppLocalizationsZh extends AppLocalizations {
   String get authErrorUnavailable => '无法完成此请求，请重试。';
 
   @override
+  String get authErrorCaptchaFailed => '安全验证未通过，请重试。';
+
+  @override
+  String get authCaptchaLabel => '安全验证';
+
+  @override
   String get authErrorNotInThisVersion => '此版本暂不支持账号登录。你的数据仍保存在这部手机上。';
 
   @override
@@ -21639,6 +21645,12 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get authErrorUnavailable => '无法完成此请求，请重试。';
+
+  @override
+  String get authErrorCaptchaFailed => '安全验证未通过，请重试。';
+
+  @override
+  String get authCaptchaLabel => '安全验证';
 
   @override
   String get authErrorNotInThisVersion => '此版本暂不支持账号登录。你的数据仍保存在这部手机上。';

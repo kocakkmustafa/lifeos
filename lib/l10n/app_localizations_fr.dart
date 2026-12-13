@@ -7818,6 +7818,13 @@ class AppLocalizationsFr extends AppLocalizations {
       'Nous n’avons pas pu terminer cette demande. Réessayez.';
 
   @override
+  String get authErrorCaptchaFailed =>
+      'La vérification de sécurité a échoué. Réessayez.';
+
+  @override
+  String get authCaptchaLabel => 'Vérification de sécurité';
+
+  @override
   String get authErrorNotInThisVersion =>
       'La connexion à un compte n’est pas disponible dans cette version. Vos données restent sur ce téléphone.';
 

@@ -7524,6 +7524,12 @@ class AppLocalizationsJa extends AppLocalizations {
   String get authErrorUnavailable => 'リクエストを完了できませんでした。もう一度お試しください。';
 
   @override
+  String get authErrorCaptchaFailed => 'セキュリティ確認に失敗しました。もう一度お試しください。';
+
+  @override
+  String get authCaptchaLabel => 'セキュリティ確認';
+
+  @override
   String get authErrorNotInThisVersion =>
       'このバージョンではアカウントへのログインは利用できません。データはこの端末に保存されたままです。';
 

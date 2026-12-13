@@ -7763,6 +7763,13 @@ class AppLocalizationsPl extends AppLocalizations {
       'Nie udało się zrealizować żądania. Spróbuj ponownie.';
 
   @override
+  String get authErrorCaptchaFailed =>
+      'Weryfikacja bezpieczeństwa nie powiodła się. Spróbuj ponownie.';
+
+  @override
+  String get authCaptchaLabel => 'Weryfikacja bezpieczeństwa';
+
+  @override
   String get authErrorNotInThisVersion =>
       'Logowanie na konto jest niedostępne w tej wersji. Twoje dane zostają na tym telefonie.';
 
