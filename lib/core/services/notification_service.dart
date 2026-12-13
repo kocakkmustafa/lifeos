@@ -42,8 +42,7 @@ class NotificationService {
     });
   }
 
-  static List<ScheduledReminder> get reminders =>
-      List.unmodifiable(_reminders);
+  static List<ScheduledReminder> get reminders => List.unmodifiable(_reminders);
 
   static void addReminder(ScheduledReminder reminder) {
     _reminders.add(reminder);
@@ -101,10 +100,7 @@ class NotificationService {
   /// Set hydration reminder interval (0 = off).
   static Future<void> setHydrationInterval(int minutes) async {
     final meta = HiveService.readAppMeta() ?? {};
-    await HiveService.writeAppMeta({
-      ...meta,
-      'hydrationReminderMin': minutes,
-    });
+    await HiveService.writeAppMeta({...meta, 'hydrationReminderMin': minutes});
     _startHydrationReminder();
   }
 
@@ -134,24 +130,24 @@ class ScheduledReminder {
   });
 
   ScheduledReminder copyWith({bool? enabled}) => ScheduledReminder(
-        id: id,
-        title: title,
-        category: category,
-        hour: hour,
-        minute: minute,
-        weekdays: weekdays,
-        enabled: enabled ?? this.enabled,
-      );
+    id: id,
+    title: title,
+    category: category,
+    hour: hour,
+    minute: minute,
+    weekdays: weekdays,
+    enabled: enabled ?? this.enabled,
+  );
 
   Map<String, dynamic> toMap() => {
-        'id': id,
-        'title': title,
-        'category': category,
-        'hour': hour,
-        'minute': minute,
-        'weekdays': weekdays,
-        'enabled': enabled,
-      };
+    'id': id,
+    'title': title,
+    'category': category,
+    'hour': hour,
+    'minute': minute,
+    'weekdays': weekdays,
+    'enabled': enabled,
+  };
 
   factory ScheduledReminder.fromMap(Map<String, dynamic> map) =>
       ScheduledReminder(

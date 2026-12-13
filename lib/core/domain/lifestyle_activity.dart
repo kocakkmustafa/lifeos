@@ -58,8 +58,8 @@ class LifestyleActivity {
     final rating = ratingRaw is num
         ? ratingRaw.toDouble()
         : ratingRaw is String
-            ? double.tryParse(ratingRaw)
-            : null;
+        ? double.tryParse(ratingRaw)
+        : null;
     final createdAtMs = map['createdAtEpochMs'] as int? ?? 0;
     final completedAtMs = map['completedAtEpochMs'] as int?;
     return LifestyleActivity(

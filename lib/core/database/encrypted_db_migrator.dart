@@ -22,7 +22,8 @@ class EncryptedDbMigrator {
     if (!await plaintextFile.exists()) {
       if (kDebugMode) {
         debugPrint(
-            '[Migration] No plaintext database found. Skipping migration.');
+          '[Migration] No plaintext database found. Skipping migration.',
+        );
       }
       return;
     }
@@ -30,7 +31,8 @@ class EncryptedDbMigrator {
     if (await encryptedFile.exists()) {
       if (kDebugMode) {
         debugPrint(
-            '[Migration] Encrypted database already exists. Migration already performed or fresh install.');
+          '[Migration] Encrypted database already exists. Migration already performed or fresh install.',
+        );
       }
       return;
     }
@@ -45,24 +47,27 @@ class EncryptedDbMigrator {
 
     // The encrypted DB instance will be created via the standard app path but we need it here
     // to perform the copy. We'll use NativeDatabase with the key directly for the migration step.
-    final encryptedDb = AppDatabase.forTesting(NativeDatabase(
-      encryptedFile,
-      setup: (db) {
-        // sqlite3mc: select SQLCipher v4 scheme before the key (no-op on a
-        // plain SQLite build).
-        db.execute("PRAGMA cipher = 'sqlcipher'");
-        db.execute('PRAGMA legacy = 4');
-        // Escape key content to prevent SQL injection in PRAGMA.
-        db.execute("PRAGMA key = '${escapeSqlCipherKey(encryptionKey)}'");
-      },
-    ));
+    final encryptedDb = AppDatabase.forTesting(
+      NativeDatabase(
+        encryptedFile,
+        setup: (db) {
+          // sqlite3mc: select SQLCipher v4 scheme before the key (no-op on a
+          // plain SQLite build).
+          db.execute("PRAGMA cipher = 'sqlcipher'");
+          db.execute('PRAGMA legacy = 4');
+          // Escape key content to prevent SQL injection in PRAGMA.
+          db.execute("PRAGMA key = '${escapeSqlCipherKey(encryptionKey)}'");
+        },
+      ),
+    );
 
     try {
       await _copyData(plaintextDb, encryptedDb);
 
       if (kDebugMode) {
         debugPrint(
-            '[Migration] Migration successful. Backing up plaintext database.');
+          '[Migration] Migration successful. Backing up plaintext database.',
+        );
       }
 
       // 2. Backup/Rename plaintext file
@@ -116,7 +121,8 @@ class EncryptedDbMigrator {
           final targetCount = result.read(countAll()) ?? 0;
           if (targetCount != rows.length) {
             throw Exception(
-                'Row count mismatch for table $tableName: source=${rows.length}, target=$targetCount');
+              'Row count mismatch for table $tableName: source=${rows.length}, target=$targetCount',
+            );
           }
         }
       });

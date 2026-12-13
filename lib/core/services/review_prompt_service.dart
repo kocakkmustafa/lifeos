@@ -20,7 +20,7 @@ import 'package:lifeos/core/storage/hive_service.dart';
 /// beklemez — guard'lar yine geçerli).
 class ReviewPromptService {
   ReviewPromptService({InAppReview? review})
-      : _review = review ?? InAppReview.instance;
+    : _review = review ?? InAppReview.instance;
 
   final InAppReview _review;
   final _log = Logger('ReviewPromptService');
