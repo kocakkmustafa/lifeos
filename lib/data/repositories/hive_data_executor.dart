@@ -1,0 +1,97 @@
+/// LIFE-099c2a — tek yazma kapısının Hive veri yürütücüsü (`StoreKind.hive`).
+///
+/// Hedef adresleme: `target = '<kutuAdı>/<anahtar>'`; ilk `/` kutuyu anahtardan
+/// ayırır (anahtar `/` içerebilir, kutu adı içeremez). Her iki parça boş
+/// olamaz; biçim bozuksa [FormatException] atılır (yazım olmaz).
+///
+/// Değer saklama: yük `jsonEncode` ile düz `String` olarak yazılır
+/// (`Box<String>`). Böylece Hive'ın tür/adaptör denetimine takılmadan
+/// `Map<String, Object?>` yükü bire bir gidip gelir; okuma `jsonDecode`dur.
+///
+/// Kapsam: yalnız `StoreKind.hive` veri yöntemleri. Diğer depolar [others]
+/// yürütücüsüne yönlenir (yoksa [UnsupportedError]); günlük/adım yöntemleri
+/// BU sınıfın işi değildir ([UnsupportedError]) — günlük
+/// `DriftJournalExecutor`dadır, bu sınıf onun `data` bileşenidir.
+///
+/// Kutu açıcı enjekte edilir (varsayılan `Hive.openBox<String>`); Hive'ın
+/// `init` çağrısı çağıranındır. Bu dilimde uygulamaya BAĞLI DEĞİLDİR.
+library;
+
+import 'dart:convert';
+
+import 'package:hive_ce/hive.dart';
+import 'package:lifeos/domain/write_gate/journal_entry.dart';
+import 'package:lifeos/domain/write_gate/store_executor.dart';
+import 'package:lifeos/domain/write_gate/write_types.dart';
+
+typedef HiveBoxOpener = Future<Box<String>> Function(String boxName);
+
+class HiveDataExecutor implements StoreExecutor {
+  HiveDataExecutor({HiveBoxOpener? openBox, this.others})
+    : _openBox = openBox ?? ((name) => Hive.openBox<String>(name));
+
+  final HiveBoxOpener _openBox;
+
+  /// `hive` dışındaki depoların yürütücüsü (ör. drift/brain veri bileşeni).
+  final StoreExecutor? others;
+
+  /// `'kutu/anahtar'` → (kutu, anahtar). Biçim bozuksa FormatException.
+  static (String box, String key) parseTarget(String target) {
+    final i = target.indexOf('/');
+    if (i <= 0 || i == target.length - 1) {
+      throw FormatException('hive hedefi "kutu/anahtar" olmalı: $target');
+    }
+    return (target.substring(0, i), target.substring(i + 1));
+  }
+
+  Future<Box<String>> _box(String name) => _openBox(name);
+
+  StoreExecutor _other(StoreKind store) =>
+      others ?? (throw UnsupportedError('yürütücü yok: ${store.name}'));
+
+  @override
+  Future<Map<String, Object?>?> read(StoreKind store, String target) async {
+    if (store != StoreKind.hive) return _other(store).read(store, target);
+    final (boxName, key) = parseTarget(target);
+    final raw = (await _box(boxName)).get(key);
+    if (raw == null) return null;
+    return Map<String, Object?>.from(jsonDecode(raw) as Map);
+  }
+
+  @override
+  Future<void> write(
+    StoreKind store,
+    String target,
+    Map<String, Object?> payload,
+  ) async {
+    if (store != StoreKind.hive) {
+      return _other(store).write(store, target, payload);
+    }
+    final (boxName, key) = parseTarget(target);
+    await (await _box(boxName)).put(key, jsonEncode(payload));
+  }
+
+  @override
+  Future<void> delete(StoreKind store, String target) async {
+    if (store != StoreKind.hive) return _other(store).delete(store, target);
+    final (boxName, key) = parseTarget(target);
+    await (await _box(boxName)).delete(key);
+  }
+
+  static UnsupportedError _noJournal() =>
+      UnsupportedError('günlük yöntemi DriftJournalExecutor\'dadır');
+
+  @override
+  Future<void> putJournal(JournalEntry entry) => throw _noJournal();
+  @override
+  Future<JournalEntry?> getJournal(String journalId) => throw _noJournal();
+  @override
+  Future<List<JournalEntry>> journalByStatus(JournalStatus status) =>
+      throw _noJournal();
+  @override
+  Future<bool> isStepDone(String idempotencyKey, int stepNo) =>
+      throw _noJournal();
+  @override
+  Future<void> markStepDone(String idempotencyKey, int stepNo) =>
+      throw _noJournal();
+}
