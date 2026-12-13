@@ -61,6 +61,35 @@ void main() {
     expect(got!.visible, isFalse);
   });
 
+  test('sonuç değer eşitliği: eşit sonuç eşit, farklı alan farklı', () {
+    const a = EffectiveVisibility(visible: true, group: 'daily');
+    const same = EffectiveVisibility(visible: true, group: 'daily');
+    expect(a == same, isTrue);
+    expect(a.hashCode, same.hashCode);
+    expect(
+      a == const EffectiveVisibility(visible: false, group: 'daily'),
+      isFalse,
+    );
+    expect(
+      a == const EffectiveVisibility(visible: true, group: 'money'),
+      isFalse,
+    );
+    // ignore: unrelated_type_equality_checks
+    expect(a == 'daily', isFalse);
+    expect(
+      <EffectiveVisibility>{}
+        ..add(a)
+        ..add(same),
+      hasLength(1),
+    );
+  });
+
+  test('toString alanları gösterir', () {
+    const a = EffectiveVisibility(visible: false, group: 'system');
+    expect(a.toString(), contains('visible: false'));
+    expect(a.toString(), contains('group: system'));
+  });
+
   test('bilinmeyen tür için karar yok', () {
     expect(effectiveVisibility(_env('nope')), isNull);
   });
