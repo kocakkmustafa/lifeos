@@ -357,6 +357,58 @@ void main() {
       expect(validator.validate(env), isEmpty);
     });
   });
+
+  group('sonuç ve değer türleri', () {
+    test('toString teşhis metni sonucu ve nedeni taşır', () {
+      expect(_money(1), isA<ConversionOk<Money>>());
+      expect(_money(1).toString(), contains('ConversionOk'));
+      expect(_money(1).toString(), contains('TRY'));
+      expect(
+        _money(double.nan).toString(),
+        'ConversionFailed(ConversionFailure.notFinite)',
+      );
+      expect(
+        _money(1, c: '').toString(),
+        'ConversionNeedsDecision(DecisionReason.currencyMissing)',
+      );
+    });
+
+    test('LegacyTime eşitlik, hashCode ve toString', () {
+      LegacyTime mk({int occurred = 1, String day = '2026-01-01'}) =>
+          LegacyTime(
+            occurredAt: occurred,
+            recordedAt: 2,
+            localDay: day,
+            utcOffsetMinutes: 180,
+          );
+      expect(mk(), mk());
+      expect(mk().hashCode, mk().hashCode);
+      expect(mk() == mk(occurred: 9), isFalse);
+      expect(mk() == mk(day: '2026-01-02'), isFalse);
+      expect(
+        mk() ==
+            const LegacyTime(
+              occurredAt: 1,
+              recordedAt: 3,
+              localDay: '2026-01-01',
+              utcOffsetMinutes: 180,
+            ),
+        isFalse,
+      );
+      expect(
+        mk() ==
+            const LegacyTime(
+              occurredAt: 1,
+              recordedAt: 2,
+              localDay: '2026-01-01',
+              utcOffsetMinutes: 0,
+            ),
+        isFalse,
+      );
+      expect(mk() == Object(), isFalse);
+      expect(mk().toString(), 'LegacyTime(1, 2, 2026-01-01, 180)');
+    });
+  });
 }
 
 int _nowFn() => _now;
