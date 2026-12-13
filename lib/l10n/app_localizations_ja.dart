@@ -7524,6 +7524,34 @@ class AppLocalizationsJa extends AppLocalizations {
   String get authErrorUnavailable => 'リクエストを完了できませんでした。もう一度お試しください。';
 
   @override
+  String get authErrorCaptchaFailed => 'セキュリティ確認に失敗しました。もう一度お試しください。';
+
+  @override
+  String get authCaptchaLabel => 'セキュリティ確認';
+
+  @override
+  String get authCheckEmailTitle => 'メールを確認してください';
+
+  @override
+  String authCheckEmailBody(Object email) {
+    return '$email に確認リンクを送りました。リンクを開いてアカウントの設定を完了してください。';
+  }
+
+  @override
+  String get authCheckEmailResend => 'メールを再送する';
+
+  @override
+  String authCheckEmailResendIn(int seconds) {
+    return '$seconds秒後に再送できます';
+  }
+
+  @override
+  String get authCheckEmailResent => 'メールを再送しました。';
+
+  @override
+  String get authCheckEmailChange => '別のアドレスを使う';
+
+  @override
   String get authErrorNotInThisVersion =>
       'このバージョンではアカウントへのログインは利用できません。データはこの端末に保存されたままです。';
 

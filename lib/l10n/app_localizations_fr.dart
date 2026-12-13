@@ -7818,6 +7818,35 @@ class AppLocalizationsFr extends AppLocalizations {
       'Nous n’avons pas pu terminer cette demande. Réessayez.';
 
   @override
+  String get authErrorCaptchaFailed =>
+      'La vérification de sécurité a échoué. Réessayez.';
+
+  @override
+  String get authCaptchaLabel => 'Vérification de sécurité';
+
+  @override
+  String get authCheckEmailTitle => 'Vérifiez vos e-mails';
+
+  @override
+  String authCheckEmailBody(Object email) {
+    return 'Nous avons envoyé un lien de confirmation à $email. Ouvrez-le pour terminer la création de votre compte.';
+  }
+
+  @override
+  String get authCheckEmailResend => 'Renvoyer l’e-mail';
+
+  @override
+  String authCheckEmailResendIn(int seconds) {
+    return 'Renvoyer dans $seconds s';
+  }
+
+  @override
+  String get authCheckEmailResent => 'E-mail renvoyé.';
+
+  @override
+  String get authCheckEmailChange => 'Utiliser une autre adresse';
+
+  @override
   String get authErrorNotInThisVersion =>
       'La connexion à un compte n’est pas disponible dans cette version. Vos données restent sur ce téléphone.';
 

@@ -19,15 +19,19 @@ class _ServerFailingAuth extends Fake implements AuthService {
   Future<AuthUser?> signInWithPassword({
     required String email,
     required String password,
+    String? captchaToken,
   }) async => throw const AuthFailure(AuthFailureKind.unavailable);
   @override
   Future<AuthUser?> signUp({
     required String email,
     required String password,
+    String? captchaToken,
   }) async => throw const AuthFailure(AuthFailureKind.unavailable);
   @override
-  Future<void> sendPasswordReset({required String email}) async =>
-      throw const AuthFailure(AuthFailureKind.unavailable);
+  Future<void> sendPasswordReset({
+    required String email,
+    String? captchaToken,
+  }) async => throw const AuthFailure(AuthFailureKind.unavailable);
 }
 
 void main() {
