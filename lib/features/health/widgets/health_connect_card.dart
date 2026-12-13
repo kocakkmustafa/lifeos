@@ -7,6 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lifeos/features/health/integrations/health_sync_provider.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/shared/design/tokens.dart';
+import 'package:lifeos/shared/widgets/failure_detail.dart';
 
 /// Apple Health / Health Connect primary-feature kartı (Apple 2.5.1).
 ///
@@ -106,16 +107,18 @@ class HealthConnectCard extends ConsumerWidget {
             const SizedBox(height: 8),
             Text(
               l10n.healthConnectAppleReadAccessHint,
-              style: LifeType.caption(context)
-                  .copyWith(fontSize: 13, height: 1.5),
+              style: LifeType.caption(
+                context,
+              ).copyWith(fontSize: 13, height: 1.5),
             ),
             const SizedBox(height: 8),
           ],
           if (!connected)
             Text(
               l10n.healthConnectBody(source),
-              style: LifeType.caption(context)
-                  .copyWith(fontSize: 13, height: 1.5),
+              style: LifeType.caption(
+                context,
+              ).copyWith(fontSize: 13, height: 1.5),
             )
           else if (steps != null && steps > 0)
             Text(
@@ -125,7 +128,15 @@ class HealthConnectCard extends ConsumerWidget {
                 color: LifePalette.of(context).inkSecondary,
               ),
             ),
-          if (state.error != null) ...[
+          if (state.failure != null) ...[
+            const SizedBox(height: 8),
+            FailureDetailBlock(
+              failure: state.failure!,
+              style: LifeType.caption(
+                context,
+              ).copyWith(fontSize: 12, color: LifePalette.of(context).warning),
+            ),
+          ] else if (state.error != null) ...[
             const SizedBox(height: 8),
             Text(
               l10n.healthConnectDenied,
@@ -157,8 +168,9 @@ class HealthConnectCard extends ConsumerWidget {
                     : LifePalette.of(context).bgPrimary,
                 shape: const StadiumBorder(),
                 padding: const EdgeInsets.symmetric(horizontal: 22),
-                textStyle: LifeType.body(context)
-                    .copyWith(fontSize: 14, fontWeight: FontWeight.w600),
+                textStyle: LifeType.body(
+                  context,
+                ).copyWith(fontSize: 14, fontWeight: FontWeight.w600),
               ),
               child: syncing
                   ? Row(

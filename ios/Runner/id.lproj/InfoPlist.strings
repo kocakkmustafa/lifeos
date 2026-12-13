@@ -3,7 +3,7 @@
 "NSMicrophoneUsageDescription" = "LifeOS menggunakan mikrofon untuk jurnal suara dan Z-Report malam. Pengenalan ucapan dapat menggunakan layanan yang disediakan perangkat dan sistem operasi Anda. Izin ini opsional.";
 "NSPhotoLibraryUsageDescription" = "LifeOS memungkinkan Anda memilih foto makanan untuk entri jurnal dan pelacakan kesehatan. Izin ini opsional.";
 "NSSpeechRecognitionUsageDescription" = "LifeOS menggunakan pengenalan ucapan sistem untuk mentranskripsikan jurnal suara dan rekaman Z-Report Anda. Ketersediaan dan pemrosesan bergantung pada perangkat dan pengaturan sistem operasi Anda. Izin ini opsional.";
-"NSHealthShareUsageDescription" = "LifeOS membaca data langkah, detak jantung dan variabilitas detak jantung, tidur, latihan, berat badan, dan oksigen darah untuk menyusun ringkasan kesehatan Anda. Data Anda tetap terenkripsi di perangkat Anda.";
+"NSHealthShareUsageDescription" = "LifeOS membaca data langkah, detak jantung, tidur, latihan, berat badan, dan oksigen darah untuk menyusun ringkasan kesehatan Anda. Jika Anda memperbarui siklus dari data kesehatan, LifeOS juga membaca hari menstruasi. Data Anda tetap terenkripsi di perangkat Anda.";
 "NSHealthUpdateUsageDescription" = "LifeOS hanya membaca dari Apple Health untuk menyusun ringkasan Anda — tidak menulis data apa pun kembali. Deskripsi ini diperlukan karena kerangka kesehatan yang digunakan aplikasi juga memiliki API penulisan.";
 "NSFaceIDUsageDescription" = "LifeOS memakai Face ID hanya untuk membuka kunci aplikasi saat Kunci aplikasi aktif. Data wajahmu tidak pernah keluar dari perangkat keras aman Apple.";
 "TellIntentTitle" = "Cerita ke LifeOS";

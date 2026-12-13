@@ -168,7 +168,7 @@ void main() {
       await notifier.deletePlan('active');
       expect(await repo.getPlanById('active'), isNull);
       final state = container.read(quarterlyPlanProvider);
-      expect(state.error, contains('fixture read failed'));
+      expect(state.error!.detail, contains('fixture read failed'));
       expect(state.activePlan, isNull);
       expect(state.allPlans.map((p) => p.id), ['past']);
     },

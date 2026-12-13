@@ -1,5 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/legacy.dart';
+import 'package:lifeos/core/error/app_failure.dart';
+import 'package:lifeos/core/error/app_failure_from.dart';
 
 import 'package:lifeos/app/di/onboarding_providers.dart';
 import 'package:lifeos/data/repositories/onboarding_repository.dart';
@@ -30,7 +32,7 @@ class OnboardingControllerState {
   final String currentStep;
   final bool isEditMode;
   final bool isLoading;
-  final String? error;
+  final AppFailure? error;
 
   const OnboardingControllerState({
     this.currentStep = 'welcome',
@@ -43,7 +45,7 @@ class OnboardingControllerState {
     String? currentStep,
     bool? isEditMode,
     bool? isLoading,
-    String? error,
+    AppFailure? error,
     bool clearError = false,
   }) {
     return OnboardingControllerState(
@@ -93,8 +95,8 @@ class OnboardingController extends StateNotifier<OnboardingControllerState> {
         // Fresh start
         state = state.copyWith(currentStep: 'welcome', isLoading: false);
       }
-    } catch (e) {
-      state = state.copyWith(isLoading: false, error: e.toString());
+    } catch (e, st) {
+      state = state.copyWith(isLoading: false, error: appFailureFrom(e, st));
     }
   }
 

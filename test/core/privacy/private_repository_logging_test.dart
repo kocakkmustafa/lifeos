@@ -197,7 +197,12 @@ void main() {
         FinanceRepository.entriesBoxName,
         FinanceRepository.assetsBoxName,
       ]) {
-        await Hive.box<Map>(name).put('seeded-private-key', {
+        // LIFE-246: sağlık günlüğü kayıtları `<scope>::<id>` anahtarlıdır;
+        // kapsamsız anahtar artık okunmaz, bozuk kayıt geçerli kapsamda tohumlanır.
+        final seedKey = name == DailyEntryRepository.boxName
+            ? 'guest::seeded-private-key'
+            : 'seeded-private-key';
+        await Hive.box<Map>(name).put(seedKey, {
           'id': 'seeded-private-id',
           'date': 'seeded-invalid-date',
           'createdAt': 'seeded-invalid-date',

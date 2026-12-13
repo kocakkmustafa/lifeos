@@ -1,49 +1,63 @@
 import 'package:flutter/foundation.dart';
+import 'package:lifeos/core/error/app_failure.dart';
+import 'package:lifeos/core/error/app_failure_from.dart';
 import 'package:meta/meta.dart';
 import 'package:flutter_riverpod/legacy.dart';
 import 'package:uuid/uuid.dart';
 import 'package:lifeos/app/di/repository_providers.dart';
+import 'package:lifeos/core/services/app_refresh.dart';
+import 'package:lifeos/core/services/scope_service.dart';
 import 'package:lifeos/core/storage/hive_service.dart';
 import 'package:lifeos/domain/models/cross_module/daily_entry.dart';
 import 'package:lifeos/features/journal/domain/models/journal_entry.dart';
 
-final journalProvider =
-    StateNotifierProvider<JournalProvider, JournalState>((ref) {
+final journalProvider = StateNotifierProvider<JournalProvider, JournalState>((
+  ref,
+) {
   // v2 E3 (denetim 2026-07-29): /weekly "Günlük girişi" metriğinin
   // (kLifeEntryCount ← Drift dailyEntries.hasLifeEntry) onboarding dışında
   // HİÇBİR runtime yazarı yoktu — metrik yapısal olarak donuktu. Gerçek
   // kullanıcı eylemi = günlük kaydı; başarılı her kayıtta gün satırının
   // hasLifeEntry bayrağı kaldırılır (upsert; diğer modül bayrakları korunur,
   // yazım LogChangedEvent yayar → özet arka planda tazelenir).
-  return JournalProvider(onEntryPersisted: (date) async {
-    final dateStr = '${date.year.toString().padLeft(4, '0')}-'
-        '${date.month.toString().padLeft(2, '0')}-'
-        '${date.day.toString().padLeft(2, '0')}';
-    final existing = await ref
-        .read(crossModuleReadRepositoryProvider)
-        .getDailyEntry(dateStr);
-    if (existing?.hasLifeEntry == true) return; // zaten işaretli
-    final now = DateTime.now().toUtc();
-    await ref.read(crossModuleWriteRepositoryProvider).insertDailyEntry(
-          DailyEntry(
-            id: existing?.id ?? const Uuid().v4(),
-            date: dateStr,
-            hasHealthEntry: existing?.hasHealthEntry ?? false,
-            hasEducationEntry: existing?.hasEducationEntry ?? false,
-            hasFinanceEntry: existing?.hasFinanceEntry ?? false,
-            hasLifeEntry: true,
-            createdAt: existing?.createdAt ?? now,
-            updatedAt: now,
-          ),
-        );
-  });
+  late final JournalProvider notifier;
+  // LIFE-249: hesap değişince ya da kayıt dışarıdan değişince (appRefresh;
+  // ör. misafir günlüğünün taşınması) liste yeniden yüklenir.
+  ref.listen(appRefreshProvider, (_, _) => notifier.reloadIfStale());
+  return notifier = JournalProvider(
+    onEntryPersisted: (date) async {
+      final dateStr =
+          '${date.year.toString().padLeft(4, '0')}-'
+          '${date.month.toString().padLeft(2, '0')}-'
+          '${date.day.toString().padLeft(2, '0')}';
+      final existing = await ref
+          .read(crossModuleReadRepositoryProvider)
+          .getDailyEntry(dateStr);
+      if (existing?.hasLifeEntry == true) return; // zaten işaretli
+      final now = DateTime.now().toUtc();
+      await ref
+          .read(crossModuleWriteRepositoryProvider)
+          .insertDailyEntry(
+            DailyEntry(
+              id: existing?.id ?? const Uuid().v4(),
+              date: dateStr,
+              hasHealthEntry: existing?.hasHealthEntry ?? false,
+              hasEducationEntry: existing?.hasEducationEntry ?? false,
+              hasFinanceEntry: existing?.hasFinanceEntry ?? false,
+              hasLifeEntry: true,
+              createdAt: existing?.createdAt ?? now,
+              updatedAt: now,
+            ),
+          );
+    },
+  );
 });
 
 class JournalState {
   final List<JournalEntry> entries;
   final List<JournalEntry> filteredEntries;
   final bool isLoading;
-  final String? error;
+  final AppFailure? error;
   final String? searchQuery;
   final JournalMood? moodFilter;
   final List<String> tagFilter;
@@ -62,7 +76,7 @@ class JournalState {
     List<JournalEntry>? entries,
     List<JournalEntry>? filteredEntries,
     bool? isLoading,
-    String? error,
+    AppFailure? error,
     String? searchQuery,
     JournalMood? moodFilter,
     List<String>? tagFilter,
@@ -80,7 +94,23 @@ class JournalState {
 }
 
 class JournalProvider extends StateNotifier<JournalState> {
-  static const String _journalBox = 'journal_entries';
+  /// Listenin yüklendiği hesap kapsamı.
+  String _loadedScope = ScopeService.currentScope();
+
+  /// Hesap değiştiyse ya da diskteki liste ekrandakinden farklıysa (ör.
+  /// misafir günlüğü hesap değişiminden SONRA bu hesaba taşındı) listeyi
+  /// yeniden yükler. Değişiklik yoksa yüklemez (arama/süzgeç korunur).
+  void reloadIfStale() {
+    if (_loadedScope != ScopeService.currentScope() || _storedIdsChanged()) {
+      _loadEntries();
+    }
+  }
+
+  bool _storedIdsChanged() {
+    final stored = {for (final e in _readJournalEntries()) e.id};
+    final loaded = {for (final e in state.entries) e.id};
+    return stored.length != loaded.length || !stored.containsAll(loaded);
+  }
 
   JournalProvider({this.onEntryPersisted}) : super(const JournalState()) {
     _initialize();
@@ -98,12 +128,15 @@ class JournalProvider extends StateNotifier<JournalState> {
   /// Load all entries from Hive and sort by date descending
   void _loadEntries() {
     try {
+      _loadedScope = ScopeService.currentScope();
       final entries = _readJournalEntries();
       entries.sort((a, b) => b.date.compareTo(a.date));
       state = state.copyWith(entries: entries, filteredEntries: entries);
     } catch (e) {
       debugPrint('Failed to load journal entries: $e');
-      state = state.copyWith(error: 'Failed to load journal entries');
+      state = state.copyWith(
+        error: const StorageFailure(cause: 'Failed to load journal entries'),
+      );
     }
   }
 
@@ -125,8 +158,8 @@ class JournalProvider extends StateNotifier<JournalState> {
   Future<bool> addEntry(JournalEntry entry) async {
     try {
       await _saveEntry(entry);
-    } catch (e) {
-      state = state.copyWith(error: 'Failed to add entry: $e');
+    } catch (e, st) {
+      state = state.copyWith(error: appFailureFrom(e, st));
       return false;
     }
     // Yazma diskte. Metrik köprüsü (E3) ayrı ve yumuşak: hatası günlük
@@ -150,8 +183,8 @@ class JournalProvider extends StateNotifier<JournalState> {
     try {
       await _saveEntry(entry);
       _loadEntries();
-    } catch (e) {
-      state = state.copyWith(error: 'Failed to update entry: $e');
+    } catch (e, st) {
+      state = state.copyWith(error: appFailureFrom(e, st));
     }
   }
 
@@ -164,20 +197,16 @@ class JournalProvider extends StateNotifier<JournalState> {
   /// başka giriş kalmadıysa bayrağı düşürür.
   Future<void> deleteEntry(String id) async {
     final removedDate = getEntryById(id)?.date;
+    final scope = ScopeService.currentScope(); // await'ten önce
     try {
-      final rawData = HiveService.readBox(_journalBox) as List?;
-      if (rawData != null) {
-        final entries = rawData
-            .whereType<Map<dynamic, dynamic>>()
-            .map((item) {
-              final map = Map<String, dynamic>.from(item);
-              return JournalEntry.fromMap(map);
-            })
-            .where((e) => e.id != id)
-            .toList();
-
-        final data = entries.map((e) => e.toMap()).toList();
-        await HiveService.writeBox(_journalBox, data);
+      final raw = HiveService.readJournalEntriesRaw();
+      if (raw.isNotEmpty) {
+        final data = [
+          for (final m in raw)
+            if (JournalEntry.fromMap(m).id != id)
+              JournalEntry.fromMap(m).toMap(),
+        ];
+        await HiveService.writeJournalEntries(data, scope: scope);
       }
       _loadEntries();
       final hook = onEntryPersisted;
@@ -188,8 +217,8 @@ class JournalProvider extends StateNotifier<JournalState> {
           debugPrint('Journal→dailyEntries köprüsü (silme) başarısız: $e');
         }
       }
-    } catch (e) {
-      state = state.copyWith(error: 'Failed to delete entry: $e');
+    } catch (e, st) {
+      state = state.copyWith(error: appFailureFrom(e, st));
     }
   }
 
@@ -204,10 +233,12 @@ class JournalProvider extends StateNotifier<JournalState> {
     }
 
     final filtered = state.entries
-        .where((entry) =>
-            entry.title.toLowerCase().contains(trimmed) ||
-            entry.content.toLowerCase().contains(trimmed) ||
-            entry.tags.any((tag) => tag.toLowerCase().contains(trimmed)))
+        .where(
+          (entry) =>
+              entry.title.toLowerCase().contains(trimmed) ||
+              entry.content.toLowerCase().contains(trimmed) ||
+              entry.tags.any((tag) => tag.toLowerCase().contains(trimmed)),
+        )
         .toList();
 
     state = state.copyWith(filteredEntries: filtered);
@@ -231,8 +262,7 @@ class JournalProvider extends StateNotifier<JournalState> {
 
     // Apply mood filter
     if (state.moodFilter != null) {
-      filtered =
-          filtered.where((e) => e.mood == state.moodFilter).toList();
+      filtered = filtered.where((e) => e.mood == state.moodFilter).toList();
     }
 
     // Apply tag filter
@@ -246,10 +276,12 @@ class JournalProvider extends StateNotifier<JournalState> {
     if ((state.searchQuery ?? '').isNotEmpty) {
       final query = state.searchQuery!.toLowerCase();
       filtered = filtered
-          .where((entry) =>
-              entry.title.toLowerCase().contains(query) ||
-              entry.content.toLowerCase().contains(query) ||
-              entry.tags.any((tag) => tag.toLowerCase().contains(query)))
+          .where(
+            (entry) =>
+                entry.title.toLowerCase().contains(query) ||
+                entry.content.toLowerCase().contains(query) ||
+                entry.tags.any((tag) => tag.toLowerCase().contains(query)),
+          )
           .toList();
     }
 
@@ -269,9 +301,7 @@ class JournalProvider extends StateNotifier<JournalState> {
   /// Get entries for a specific date
   List<JournalEntry> getEntriesForDate(DateTime date) {
     final dateKey = date.toIso8601String().split('T').first;
-    return state.entries
-        .where((e) => e.dateKey == dateKey)
-        .toList();
+    return state.entries.where((e) => e.dateKey == dateKey).toList();
   }
 
   /// Get entries for a date range
@@ -301,27 +331,15 @@ class JournalProvider extends StateNotifier<JournalState> {
 
   /// Save an entry to Hive
   Future<void> _saveEntry(JournalEntry entry) async {
+    final scope = ScopeService.currentScope(); // await'ten önce
     try {
-      final rawData = HiveService.readBox(_journalBox) as List?;
-      final List<Map<String, dynamic>> entries = [];
-
-      if (rawData != null) {
-        for (final item in rawData) {
-          if (item is Map<dynamic, dynamic>) {
-            final map = Map<String, dynamic>.from(item);
-            final e = JournalEntry.fromMap(map);
-            if (e.id != entry.id) {
-              entries.add(e.toMap());
-            }
-          }
-        }
+      final entries = <Map<String, dynamic>>[];
+      for (final map in HiveService.readJournalEntriesRaw()) {
+        final e = JournalEntry.fromMap(map);
+        if (e.id != entry.id) entries.add(e.toMap());
       }
-
-      // Add the new/updated entry
       entries.add(entry.toMap());
-
-      // Save back to Hive
-      await HiveService.writeBox(_journalBox, entries);
+      await HiveService.writeJournalEntries(entries, scope: scope);
     } catch (e) {
       debugPrint('Failed to save entry: $e');
       rethrow;
@@ -331,17 +349,9 @@ class JournalProvider extends StateNotifier<JournalState> {
   /// Read all journal entries from Hive
   List<JournalEntry> _readJournalEntries() {
     try {
-      final rawData = HiveService.readBox(_journalBox) as List?;
-      if (rawData == null || rawData.isEmpty) return [];
-
-      return rawData
-          .whereType<Map<dynamic, dynamic>>()
-          .map((item) {
-            final map = Map<String, dynamic>.from(item);
-            return JournalEntry.fromMap(map);
-          })
-          .toList()
-          .cast<JournalEntry>();
+      return HiveService.readJournalEntriesRaw()
+          .map(JournalEntry.fromMap)
+          .toList();
     } catch (e) {
       debugPrint('Failed to read journal entries: $e');
       return [];
