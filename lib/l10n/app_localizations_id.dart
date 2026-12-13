@@ -9,6 +9,20 @@ class AppLocalizationsId extends AppLocalizations {
   AppLocalizationsId([String locale = 'id']) : super(locale);
 
   @override
+  String get pendingWithdrawalBannerLabel => 'Pemberitahuan privasi';
+
+  @override
+  String get pendingWithdrawalBannerClosed =>
+      'Beberapa izin dimatikan demi keamanan Anda.';
+
+  @override
+  String get pendingWithdrawalBannerLoopStopped =>
+      'Kami tidak dapat menyelesaikan pematian beberapa izin, jadi percobaan ulang dihentikan.';
+
+  @override
+  String get pendingWithdrawalBannerOk => 'Oke';
+
+  @override
   String get bloodCatalogRangeTitle => 'Tentang rentang ini';
 
   @override

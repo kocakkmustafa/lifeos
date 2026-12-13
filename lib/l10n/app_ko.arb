@@ -1,4 +1,8 @@
 {
+  "pendingWithdrawalBannerLabel": "개인정보 알림",
+  "pendingWithdrawalBannerClosed": "안전을 위해 일부 권한이 꺼졌어요.",
+  "pendingWithdrawalBannerLoopStopped": "일부 권한 끄기를 완료하지 못해 재시도를 멈췄어요.",
+  "pendingWithdrawalBannerOk": "확인",
   "bloodCatalogRangeTitle": "이 범위에 관하여",
   "bloodCatalogRangeBody": "이 범위는 카탈로그에 제시된 범위이며, 본인의 검사 결과지에 나온 범위가 아닙니다. 결과지의 단위와 참고 범위를 확인하세요.",
   "bloodCatalogReviewTitle": "검사 결과 확인",

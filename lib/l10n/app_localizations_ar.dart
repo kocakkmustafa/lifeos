@@ -9,6 +9,20 @@ class AppLocalizationsAr extends AppLocalizations {
   AppLocalizationsAr([String locale = 'ar']) : super(locale);
 
   @override
+  String get pendingWithdrawalBannerLabel => 'إشعار الخصوصية';
+
+  @override
+  String get pendingWithdrawalBannerClosed =>
+      'تم إيقاف بعض الأذونات لأجل أمانك.';
+
+  @override
+  String get pendingWithdrawalBannerLoopStopped =>
+      'تعذّر إكمال إيقاف بعض الأذونات، فتوقفنا عن إعادة المحاولة.';
+
+  @override
+  String get pendingWithdrawalBannerOk => 'حسنًا';
+
+  @override
   String get bloodCatalogRangeTitle => 'حول هذه النطاقات';
 
   @override

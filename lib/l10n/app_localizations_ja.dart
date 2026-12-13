@@ -9,6 +9,19 @@ class AppLocalizationsJa extends AppLocalizations {
   AppLocalizationsJa([String locale = 'ja']) : super(locale);
 
   @override
+  String get pendingWithdrawalBannerLabel => 'プライバシーのお知らせ';
+
+  @override
+  String get pendingWithdrawalBannerClosed => '安全のため、一部の許可をオフにしました。';
+
+  @override
+  String get pendingWithdrawalBannerLoopStopped =>
+      '一部の許可のオフ処理を完了できなかったため、再試行を停止しました。';
+
+  @override
+  String get pendingWithdrawalBannerOk => 'OK';
+
+  @override
   String get bloodCatalogRangeTitle => 'この範囲について';
 
   @override
