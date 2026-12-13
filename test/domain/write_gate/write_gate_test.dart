@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lifeos/domain/registry/registry_envelope.dart';
 import 'package:lifeos/domain/registry/registry_validator.dart';
 import 'package:lifeos/domain/write_gate/journal_entry.dart';
 import 'package:lifeos/domain/write_gate/recovery.dart';
@@ -76,13 +77,145 @@ void main() {
       () async {
         final ex = await seeded();
         await WriteGate.commit(
-          planOf(makeReq(op: WriteOp.update, key: 'u', category: 'X-ESKI')),
+          planOf(
+            makeReq(
+              op: WriteOp.update,
+              key: 'u',
+              category: 'X-ESKI',
+              previousRevision: 1,
+            ),
+          ),
           ex,
         );
         for (final j in ex.journals.values) {
           expect(jsonEncode(j.toFlatJson()), isNot(contains(kSentinel)));
           expect(jsonEncode(j.toFlatJson()), isNot(contains('X-ESKI')));
         }
+      },
+    );
+  });
+
+  group('update revizyonu (bulgu 2)', () {
+    test('update revizyon = önceki + 1 ve validateTransition geçer', () {
+      final p = planOf(
+        makeReq(op: WriteOp.update, key: 'u', previousRevision: 4),
+      );
+      final j = p.steps[0].payload;
+      final env = RegistryEnvelope(
+        id: j['id']! as String,
+        ownerRef: j['ownerRef']! as String,
+        kind: j['kind']! as String,
+        kindVersion: j['kindVersion']! as int,
+        occurredAt: j['occurredAt']! as int,
+        recordedAt: j['recordedAt']! as int,
+        localDay: j['localDay']! as String,
+        utcOffsetMinutes: j['utcOffsetMinutes']! as int,
+        source: RegistrySource.userStated,
+        revision: j['revision']! as int,
+        payload: Map<String, Object?>.from(j['payload']! as Map),
+      );
+      expect(env.revision, 5);
+      expect(p.expectedRevision, 4);
+      expect(
+        RegistryValidator(
+          nowMs: () => kNow,
+        ).validateTransition(env.copyWith(revision: 4), env),
+        isEmpty,
+      );
+    });
+
+    test('önceki revizyon bilinmeden update reddedilir', () {
+      final r = WriteGate.plan(makeReq(op: WriteOp.update, key: 'u'), kCtx);
+      expect(r.ok, isFalse);
+      expect(r.violations, [WriteViolation.unknownPreviousRevision]);
+    });
+
+    test('commit anında bayat revizyon: hiçbir şey yazılmaz', () async {
+      final ex = await seeded(); // depoda revizyon 1
+      final before = ex.snapshot();
+      final mut = ex.mutations;
+      final r = await WriteGate.commit(
+        planOf(makeReq(op: WriteOp.update, key: 'u', previousRevision: 3)),
+        ex,
+      );
+      expect(r.status, WriteStatus.rejected);
+      expect(r.error, 'çakışma');
+      expect(ex.snapshot(), before);
+      expect(ex.mutations, mut);
+      expect(ex.journals.containsKey('j-u'), isFalse);
+    });
+
+    test('create: kayıt zaten varsa çakışma, yazım yok', () async {
+      final ex = await seeded();
+      final mut = ex.mutations;
+      final r = await WriteGate.commit(planOf(makeReq(key: 'k2')), ex);
+      expect(r.status, WriteStatus.rejected);
+      expect(ex.mutations, mut);
+    });
+
+    test('update başarılı: depoda revizyon 2', () async {
+      final ex = await seeded();
+      final r = await WriteGate.commit(
+        planOf(makeReq(op: WriteOp.update, key: 'u', previousRevision: 1)),
+        ex,
+      );
+      expect(r.ok, isTrue);
+      expect(ex.data['drift/$kRecId']!['revision'], 2);
+    });
+  });
+
+  group('eşzamanlılık (K4, K5)', () {
+    test(
+      'K5: aynı kayda eşzamanlı iki update sıralı, kayıp güncelleme yok',
+      () async {
+        final ex = await seeded();
+        final a = WriteGate.commit(
+          planOf(
+            makeReq(
+              op: WriteOp.update,
+              key: 'ua',
+              amount: 111,
+              previousRevision: 1,
+            ),
+          ),
+          ex,
+        );
+        final b = WriteGate.commit(
+          planOf(
+            makeReq(
+              op: WriteOp.update,
+              key: 'ub',
+              amount: 222,
+              previousRevision: 1,
+            ),
+          ),
+          ex,
+        );
+        final rs = await Future.wait([a, b]);
+        expect(rs.map((r) => r.status).toList(), [
+          WriteStatus.applied,
+          WriteStatus.rejected,
+        ]);
+        final rec = ex.data['drift/$kRecId']!;
+        expect(rec['revision'], 2);
+        expect((rec['payload']! as Map)['amountMinor'], 111);
+        expect(ex.journals.containsKey('j-ub'), isFalse);
+      },
+    );
+
+    test(
+      'K4: eşzamanlı aynı idempotencyKey tek kayıt, tek günlük satırı',
+      () async {
+        final ex = FakeExecutor();
+        final p = planOf(makeReq(key: 'same'));
+        final rs = await Future.wait([
+          WriteGate.commit(p, ex),
+          WriteGate.commit(p, ex),
+        ]);
+        expect(rs.where((r) => r.duplicate).length, 1);
+        expect(rs.every((r) => r.ok), isTrue);
+        expect(ex.journals.length, 1);
+        expect(ex.writeLog.length, 2); // drift + brain, bir kez
       },
     );
   });
@@ -101,6 +234,26 @@ void main() {
       expect(ex.data.length, 2);
     });
 
+    test(
+      'adım k\'da çökme sonrası aynı planla commit: sürdürülür, çift kayıt yok',
+      () async {
+        final ex = FakeExecutor()
+          ..crashAtMutation = 3; // 1. adım yazıldı, 2. yok
+        final p = planOf(makeReq(key: 'cr'));
+        await expectLater(
+          WriteGate.commit(p, ex),
+          throwsA(isA<SimulatedCrash>()),
+        );
+        expect(ex.journals['j-cr']!.status, JournalStatus.intent);
+        ex.crashAtMutation = null;
+        final r = await WriteGate.commit(p, ex);
+        expect(r.status, WriteStatus.applied);
+        expect(ex.journals.length, 1);
+        expect(ex.data.length, 2);
+        expect(ex.writeLog.length, 2); // her adım tam bir kez yazıldı
+      },
+    );
+
     test('adım hatasında telafi: depo başlangıca eşit (create)', () async {
       final ex = FakeExecutor()..failWriteNo = 1;
       final r = await WriteGate.commit(planOf(makeReq()), ex);
@@ -114,7 +267,14 @@ void main() {
       final before = ex.snapshot();
       ex.failWriteNo = ex.writes + 1; // 2. adımda hata
       final r = await WriteGate.commit(
-        planOf(makeReq(op: WriteOp.update, key: 'u', amount: 999)),
+        planOf(
+          makeReq(
+            op: WriteOp.update,
+            key: 'u',
+            amount: 999,
+            previousRevision: 1,
+          ),
+        ),
         ex,
       );
       expect(r.status, WriteStatus.rolledBack);
@@ -171,7 +331,14 @@ void main() {
   group('recovery', () {
     // Her mutasyon sınırında çökme + Recovery: yarım yazım 0, çift kayıt 0.
     Future<void> sweep(WriteOp op, bool withPlan) async {
-      final plan = planOf(makeReq(op: op, key: 'c', amount: 777));
+      final plan = planOf(
+        makeReq(
+          op: op,
+          key: 'c',
+          amount: 777,
+          previousRevision: op == WriteOp.update ? 1 : null,
+        ),
+      );
       final clean = await seeded();
       final initial = clean.snapshot();
       final base = clean.mutations;
@@ -221,7 +388,14 @@ void main() {
       test(
         'telafi ortasında her noktada çökme (${op.name}): yarım yazım 0',
         () async {
-          final plan = planOf(makeReq(op: op, key: 'c', amount: 777));
+          final plan = planOf(
+            makeReq(
+              op: op,
+              key: 'c',
+              amount: 777,
+              previousRevision: op == WriteOp.update ? 1 : null,
+            ),
+          );
           final clean = await seeded();
           final initial = clean.snapshot();
           await WriteGate.commit(plan, clean);

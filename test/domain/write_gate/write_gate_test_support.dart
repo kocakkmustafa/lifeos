@@ -19,7 +19,9 @@ WriteRequest makeReq({
   String category = kSentinel,
   WriteSource source = WriteSource.chat,
   WriteOrigin origin = WriteOrigin.confirmed,
+  int? previousRevision,
 }) => WriteRequest(
+  previousRevision: previousRevision,
   kind: 'movement',
   op: op,
   recordId: recordId,
