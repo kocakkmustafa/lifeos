@@ -14,6 +14,7 @@ import 'package:lifeos/features/system/recovery/boot_preparation.dart';
 import 'package:lifeos/features/system/recovery/recovery_screen.dart';
 import 'package:lifeos/features/settings/appearance_preferences.dart';
 import 'package:lifeos/core/privacy/consent_providers.dart';
+import 'package:lifeos/core/privacy/consent_store.dart';
 import 'package:lifeos/features/transfer/presentation/transfer_boot_screens.dart';
 import 'package:lifeos/features/transfer/transfer_boot_gate.dart';
 
@@ -73,6 +74,13 @@ class _BootScreenState extends ConsumerState<BootScreen> {
         // görünüm/dil okumasından önce).
         onConsentReadable: () {
           ref.invalidate(consentSnapshotProvider);
+          // YENİ-55: bayrak kararı ilk okumada verilir (yukarıdaki tazeleme);
+          // bilgi durumu ondan sonra okunsun.
+          ref.invalidate(pendingWithdrawalNoticeProvider);
+          // Bayrak kapatma uyguluyorsa görüntü bir kez diske işlenir
+          // (başarılıysa bayrak da temizlenir); yazılamazsa kapatma bellekte
+          // sürer.
+          unawaited(SecureSettingsConsentStore.persistBootClosure());
           unawaited(ref.read(consentServiceProvider).retryPending());
           // LIFE-232: önceki oturumda tamamlanamayan hesap rıza silmeleri
           // yeniden denenir (depo artık açık; kuyruk yalnız hesap özeti taşır).
