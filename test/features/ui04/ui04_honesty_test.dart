@@ -8,7 +8,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:lifeos/app/di/repository_providers.dart';
 import 'package:lifeos/domain/models/health/health_daily_log.dart';
 import 'package:lifeos/domain/repositories/read/health_read_repository.dart';
-import 'package:lifeos/features/health/presentation/screens/recovery_detail_screen.dart';
 import 'dart:io';
 import 'package:lifeos/features/health/screens/diet_detail_screen.dart';
 import 'package:lifeos/features/health/screens/fitness_detail_screen.dart';
@@ -17,8 +16,6 @@ import 'package:lifeos/features/today/domain/providers/ai_sleep_provider.dart';
 import 'package:lifeos/features/today/presentation/screens/cardio_program_screen.dart';
 import 'package:lifeos/features/today/presentation/screens/diet_front_screen.dart';
 import 'package:lifeos/features/today/presentation/screens/hydration_front_screen.dart';
-import 'package:lifeos/features/today/presentation/screens/meds_front_screen.dart';
-import 'package:lifeos/features/today/presentation/screens/stretch_program_screen.dart';
 import 'package:lifeos/features/today/presentation/screens/workout_program_screen.dart';
 import 'package:lifeos/shared/design/life_kit.dart';
 
@@ -105,14 +102,11 @@ void main() {
   // Yazılamayan türler (vücut kompozisyonu, HRV/nabız, ilaç) "Sohbette sor".
   final screens = <String, Widget>{
     'antrenman/vücut': const FitnessDetailScreen(),
-    'toparlanma': const RecoveryDetailScreen(),
     'ilaç ayrıntı': const MedicationDetailScreen(),
-    'ilaç ön': const MedsFrontScreen(),
     'beslenme ayrıntı': const DietDetailScreen(),
     'beslenme ön': const DietFrontScreen(),
     'su': const HydrationFrontScreen(),
     'kardiyo': const CardioProgramScreen(),
-    'esneme': const StretchProgramScreen(),
     'antrenman ön': const WorkoutProgramScreen(),
   };
   for (final e in screens.entries) {

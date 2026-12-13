@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/legacy.dart';
 
+import 'package:lifeos/app/di/account_scope_provider.dart';
 import 'package:lifeos/core/diagnostics/support_summary.dart';
 import 'package:lifeos/core/storage/hive_service.dart';
 import 'package:lifeos/features/diagnostics/presentation/support_summary_controller.dart';
@@ -54,11 +55,13 @@ final supportSummaryClipboardWriterProvider =
     );
 
 final supportSummaryProvider =
-    StateNotifierProvider<SupportSummaryController, SupportSummaryState>(
-      (ref) => SupportSummaryController(
+    StateNotifierProvider<SupportSummaryController, SupportSummaryState>((ref) {
+      // YENİ-15: hesap değişince denetleyici (A'nın önizlemesi) yeniden kurulur.
+      ref.watch(accountScopeProvider);
+      return SupportSummaryController(
         read: () => ref.read(supportSummaryMetadataSourceProvider).read(),
         osFamily: () => ref.read(supportSummaryOsFamilyProvider),
         now: () => ref.read(supportSummaryClockProvider)(),
         copy: (text) => ref.read(supportSummaryClipboardWriterProvider)(text),
-      ),
-    );
+      );
+    });
