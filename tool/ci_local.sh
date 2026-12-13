@@ -20,6 +20,8 @@
 #   Betik kilidi kendisi aldığında adımın çocuklarına da bu değişkeni verir: adım içindeki iç içe istek ikinci yuvayı beklemez.
 #   UYARI: değişkeni kabukta kalıcı `export` ETME ve kilidi tutmayan bir çağrıya verme; etkisi --no-lock gibidir (kilitsiz koşu).
 #
+# NOT: sql/rust yerelde UNRUN ise kabul kanıtı uzak `gate-extras` işidir (.github/workflows/gate-extras.yml).
+#
 # Denetlenen depo: bu betiğin bulunduğu worktree (kökü betik konumundan alınır; her worktree kendi tool/ci_local.sh'ini koşar).
 #
 # Kayıt (OUT dizini): <adım>.log · steps.tsv (adım, durum, sn, kilit, ayrıntı) · summary.md · result.txt (ilk satır CI-LOCAL sonucu;

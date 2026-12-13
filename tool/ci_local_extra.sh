@@ -6,7 +6,7 @@
 # Çıkış sözleşmesi:  0 = PASS · 1 = FAIL · 77 = UNRUN (araç/ortam yok; son satır `UNRUN(<neden>)`) · 78 = SKIP (koşul yok, örn. rust/ yok)
 # UNRUN sessiz geçmez: ci_local.sh sonuç satırında `unrun=<n>` olarak sayar. Araç KURULMAZ; yalnız ücretsiz yerel araç aranır.
 # Ortam: CI_LOCAL_ROOT (varsayılan: betiğin deposu) · CI_LOCAL_OUT (kayıt dizini) · CI_LOCAL_BASE (taban dal, varsayılan main)
-#        SUPABASE_DB_URL (yerel stack; varsayılan postgresql://postgres:postgres@127.0.0.1:54322/postgres)
+#        SUPABASE_DB_URL (yerel stack; varsayılan postgresql://postgres:postgres@127.0.0.1:<supabase/config.toml [db] port>/postgres)
 # Sır değeri HİÇBİR adımda yazdırılmaz (gitleaks --redact).
 set -u
 
@@ -41,13 +41,18 @@ case "$step" in
     # supabase/tests/*.sql — yerel Supabase stack'ine karşı (tool/rls_contract_check.sh ile aynı sözleşme).
     ls supabase/tests/*.sql >/dev/null 2>&1 || skip "supabase/tests/*.sql yok"
     need psql
-    DB_URL="${SUPABASE_DB_URL:-postgresql://postgres:postgres@127.0.0.1:54322/postgres}"
+    # Bağlantı noktası supabase/config.toml [db] port'undan türer (sabit 54322 varsayımı yok).
+    DB_PORT="$(awk '/^\[/{s=($0=="[db]")} s && /^port[[:space:]]*=/{gsub(/[^0-9]/,"",$0); print; exit}' supabase/config.toml 2>/dev/null)"
+    DB_URL="${SUPABASE_DB_URL:-postgresql://postgres:postgres@127.0.0.1:${DB_PORT:-54322}/postgres}"
     psql "$DB_URL" -tAc 'select 1' >/dev/null 2>&1 || unrun "stack yok"
     rc=0
+    n=0
     for f in supabase/tests/*.sql; do
+      n=$((n+1))
       echo "   → $(basename "$f")"
       psql "$DB_URL" -v ON_ERROR_STOP=1 -q -f "$f" || { echo "❌ düştü: $f" >&2; rc=1; }
     done
+    echo "sql: $n dosya koşuldu"
     exit $rc
     ;;
 
