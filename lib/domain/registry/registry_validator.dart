@@ -32,6 +32,9 @@ enum RegistryViolation {
   recordedAtRegressed,
   unknownEnvelopeField,
   malformedEnvelope,
+
+  /// Kayıt `group` değeri kapalı kümede (`kVisibleGroups`) değil (LIFE-133b).
+  invalidGroup,
 }
 
 /// Zaman damgası üst sınırı: 9999-12-31T23:59:59.999Z.
@@ -54,6 +57,10 @@ class RegistryValidator {
     // Boş ownerRef geçersiz; sahipsiz veri açıkça `guest` yazılır.
     if (e.ownerRef.trim().isEmpty) v.add(RegistryViolation.emptyOwnerRef);
     if (e.revision < 1) v.add(RegistryViolation.invalidRevision);
+    // Kayıt grubu kapalı kümede olmalı (D10); yoksa (null) tür grubu geçerlidir.
+    if (e.group != null && !kVisibleGroups.contains(e.group)) {
+      v.add(RegistryViolation.invalidGroup);
+    }
 
     if (!_validTimestamp(e.occurredAt) ||
         !_validTimestamp(e.recordedAt) ||
@@ -193,7 +200,7 @@ class RegistryValidator {
   /// Ölçüm: `metric` `kNarrativeKinds` içindeki sayısal bir tür olmalı (geçici
   /// bağ; ölçüm türleri çoğalınca ayrı sözlüğe taşınır). Birim eşleşir, değer
   /// min/max/tamsayı/açık-alt-sınır kısıtlarına uyar. `value` ile `absent`
-  /// (bahsedilmedi) birlikte olamaz; ikisi de yoksa geçersiz.
+  /// (açık 'olmadı'; kayıt yoksa bahsedilmedi) birlikte olamaz; ikisi de yoksa geçersiz.
   void _checkMeasurement(Map<String, Object?> p, List<RegistryViolation> v) {
     final hasValue = p['value'] != null;
     final absent = p['absent'] == true;

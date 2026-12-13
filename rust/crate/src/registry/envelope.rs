@@ -26,10 +26,11 @@ pub enum Violation {
     RecordedAtRegressed,
     UnknownEnvelopeField,
     MalformedEnvelope,
+    InvalidGroup,
 }
 
 impl Violation {
-    pub const ALL: [Violation; 20] = [
+    pub const ALL: [Violation; 21] = [
         Violation::InvalidId,
         Violation::EmptyOwnerRef,
         Violation::UnknownKind,
@@ -50,6 +51,7 @@ impl Violation {
         Violation::RecordedAtRegressed,
         Violation::UnknownEnvelopeField,
         Violation::MalformedEnvelope,
+        Violation::InvalidGroup,
     ];
 
     /// Dart enum adı (camelCase); ortak vektörlerdeki `expected` değeri.
@@ -75,6 +77,7 @@ impl Violation {
             Violation::RecordedAtRegressed => "recordedAtRegressed",
             Violation::UnknownEnvelopeField => "unknownEnvelopeField",
             Violation::MalformedEnvelope => "malformedEnvelope",
+            Violation::InvalidGroup => "invalidGroup",
         }
     }
 }

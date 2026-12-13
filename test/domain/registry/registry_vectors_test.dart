@@ -43,8 +43,8 @@ void main() {
   });
 
   test('vektör sayıları sabit (PR gövdesi ile eşleşir)', () {
-    expect(valid.length, 32);
-    expect(invalid.length, 91);
+    expect(valid.length, 33);
+    expect(invalid.length, 93);
     expect(transitions.length, 11);
   });
 
