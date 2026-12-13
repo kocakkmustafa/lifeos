@@ -2,6 +2,7 @@
 /// (Dayanak LIFE-099 §2). Çift kayıt 0: adımlar idempotansla yürür.
 library;
 
+import 'package:lifeos/domain/write_gate/inverse_cipher.dart';
 import 'package:lifeos/domain/write_gate/journal_entry.dart';
 import 'package:lifeos/domain/write_gate/store_executor.dart';
 import 'package:lifeos/domain/write_gate/write_commit.dart';
@@ -38,9 +39,14 @@ class Recovery {
         } else {
           await compensate(ex, j);
         }
+      } on InverseKeyUnavailableException {
+        // Geçici anahtar hatası: satır intent/compensating kalır, sonraki
+        // açılışta yeniden denenir; döngü sürer.
+        continue;
       } on StoreReadFailure {
         // geçici okuma hatası: satır intent/compensating kalır, sonraki
         // açılışta yeniden denenir.
+        continue;
       } on Exception {
         try {
           await ex.putJournal(j.copyWith(status: JournalStatus.failed));

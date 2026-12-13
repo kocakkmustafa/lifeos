@@ -11,6 +11,7 @@ library;
 import 'dart:convert';
 import 'dart:typed_data';
 
+import 'package:lifeos/domain/write_gate/inverse_cipher.dart';
 import 'package:lifeos/domain/write_gate/journal_entry.dart';
 import 'package:lifeos/domain/write_gate/store_executor.dart';
 import 'package:lifeos/domain/write_gate/write_gate.dart';
@@ -18,8 +19,9 @@ import 'package:lifeos/domain/write_gate/write_lock.dart';
 import 'package:lifeos/domain/write_gate/write_types.dart';
 
 /// Opak ters-bilgi: adım başına {stepNo, store, target, prior, written}.
-/// Önceki değer yalnız burada durur (bu dilimde şifresiz kodlama; şifreleme
-/// sonraki dilim). `written` = planın bu hedefe yazdığı durumun parmak izi
+/// Önceki değer yalnız burada durur. Bu işlev düz kodlamadır; yürütücü bir
+/// [InverseCipher] taşıyorsa commit bu baytı yazmadan önce mühürler (AES-GCM,
+/// LIFE-099c1). `written` = planın bu hedefe yazdığı durumun parmak izi
 /// (write için yük, delete için null). `written` alanı YOKSA (eski satır)
 /// geri alma eski davranışı sürdürür: koşulsuz `prior` geri yazılır.
 Uint8List encodeInverse(List<Map<String, Object?>> entries) =>
@@ -100,6 +102,30 @@ bool _sameState(Map<String, Object?>? a, Map<String, Object?>? b) {
   return _deepEq(a, b);
 }
 
+/// Günlükteki ters bilgiyi açar ve çözer (LIFE-099c1): yürütücü bir
+/// [InverseCipher] taşıyorsa mühür açılır (anahtar yoksa
+/// [InverseKeyUnavailableException], geçici). Boş bayt + adımlı plan =
+/// saklama süresi dolmuş/silinmiş: sessizce geri alınmış sayılmaz (intent
+/// satırında ters bilgi hep dolu; Recovery etkilenmez) → FormatException.
+Future<List<Map<String, Object?>>> _openInverse(
+  StoreExecutor ex,
+  JournalEntry j,
+) async {
+  var bytes = j.inverseEnc;
+  final cipher = inverseCipherOf(ex);
+  if (bytes.isEmpty && j.stepCount > 0) {
+    throw const FormatException('geri alınamaz: ters bilgi yok');
+  }
+  if (cipher != null && bytes.isNotEmpty) {
+    bytes = await cipher.open(
+      bytes,
+      journalId: j.journalId,
+      schemaVersion: j.schemaVersion,
+    );
+  }
+  return decodeInverse(bytes);
+}
+
 enum _TargetState { prior, written, interfered }
 
 /// Girdiyi sınıflar (yalnız `written` alanı olan girdiler; yoksa eski satır:
@@ -135,7 +161,10 @@ Future<_TargetState> _classify(StoreExecutor ex, Map<String, Object?> e) async {
 /// edilemez, bu yüzden denetim hedefler arası hep-ya-hiçtir.
 Future<List<String>> inverseConflicts(StoreExecutor ex, JournalEntry j) async {
   final bad = <String>[];
-  for (final e in decodeInverse(j.inverseEnc)) {
+  // Ters bilgisi boş satırda parmak izi yok: ileri tamamlama için eski
+  // davranış (denetimsiz). Boş ters bilgi yalnız GERİ ALMAYI engeller.
+  if (j.inverseEnc.isEmpty) return bad;
+  for (final e in await _openInverse(ex, j)) {
     if (await _classify(ex, e) == _TargetState.interfered) {
       bad.add('${e['store']}/${e['target']}');
     }
@@ -150,7 +179,7 @@ Future<List<String>> inverseConflicts(StoreExecutor ex, JournalEntry j) async {
 /// durumundakiler son adım önce geri yazılır. `written` alanı olmayan eski
 /// satırda koşulsuz eski davranış. Bozuk bilgi FormatException atar.
 Future<void> rollbackFromInverse(StoreExecutor ex, JournalEntry j) async {
-  final entries = decodeInverse(j.inverseEnc).reversed.toList();
+  final entries = (await _openInverse(ex, j)).reversed.toList();
   final states = [for (final e in entries) await _classify(ex, e)];
   final bad = [
     for (var i = 0; i < entries.length; i++)
@@ -202,6 +231,13 @@ Future<WriteResult> _rollback(
       journalId: intent.journalId,
       error: 'adım hatası',
     );
+  } on InverseKeyUnavailableException {
+    // Geçici anahtar hatası: satır compensating kalır, sonra yeniden denenir.
+    return WriteResult(
+      status: WriteStatus.failed,
+      journalId: intent.journalId,
+      error: 'anahtar yok',
+    );
   } on StoreReadFailure {
     // Geri alma ön denetiminde okuma hatası: satır (compensating) kalır,
     // Recovery sonra geri alır.
@@ -251,6 +287,13 @@ Future<WriteResult> runSteps(
         status: WriteStatus.failed,
         journalId: intent.journalId,
         error: 'okuma hatası',
+      );
+    } on InverseKeyUnavailableException {
+      // Geçici anahtar hatası (LIFE-099c1): satıra DOKUNULMAZ, intent kalır.
+      return WriteResult(
+        status: WriteStatus.failed,
+        journalId: intent.journalId,
+        error: 'anahtar yok',
       );
     } on Exception {
       // Bozuk ters bilgi (FormatException) kalıcıdır: yeniden denemek işe
@@ -397,9 +440,27 @@ Future<WriteResult> _commitLocked(WritePlan plan, StoreExecutor ex) async {
       error: 'okuma hatası',
     );
   }
+  var inverse = encodeInverse(prior);
+  final cipher = inverseCipherOf(ex);
+  if (cipher != null) {
+    try {
+      inverse = await cipher.seal(
+        inverse,
+        journalId: id,
+        schemaVersion: plan.journal.schemaVersion,
+      );
+    } on InverseKeyUnavailableException {
+      // Anahtar yok: intent yazılmadan çıkılır, hiçbir şey yazılmaz.
+      return WriteResult(
+        status: WriteStatus.rejected,
+        journalId: id,
+        error: 'anahtar yok',
+      );
+    }
+  }
   final intent = plan.journal.copyWith(
     status: JournalStatus.intent,
-    inverseEnc: encodeInverse(prior),
+    inverseEnc: inverse,
   );
   await ex.putJournal(intent);
   return runSteps(ex, plan, intent);
