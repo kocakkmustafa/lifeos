@@ -40,6 +40,10 @@ class WriteRequest {
   final String ownerRef;
   final String idempotencyKey;
 
+  /// Yalnız `update`: çağıranın bildiği önceki kaydın revizyonu. Plan saf
+  /// kalsın diye istekle gelir; yoksa update reddedilir (revizyon uydurulmaz).
+  final int? previousRevision;
+
   const WriteRequest({
     required this.kind,
     this.kindVersion = 1,
@@ -51,9 +55,11 @@ class WriteRequest {
     required this.occurredAt,
     required this.ownerRef,
     required this.idempotencyKey,
+    this.previousRevision,
   });
 
   Map<String, Object?> toJson() => {
+    'previousRevision': previousRevision,
     'kind': kind,
     'kindVersion': kindVersion,
     'op': op.name,
@@ -77,6 +83,7 @@ class WriteRequest {
     occurredAt: j['occurredAt']! as int,
     ownerRef: j['ownerRef']! as String,
     idempotencyKey: j['idempotencyKey']! as String,
+    previousRevision: j['previousRevision'] as int?,
   );
 }
 

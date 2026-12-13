@@ -21,6 +21,9 @@ enum WriteViolation {
   emptyRecordId,
   unconfirmedAiOrigin,
   invalidRecord,
+
+  /// update istendi ama önceki revizyon bilinmiyor (revizyon uydurulmaz).
+  unknownPreviousRevision,
 }
 
 /// `plan` bağlamı: saat ve ofset enjekte edilir (gerçek saat yok).
@@ -38,14 +41,20 @@ class WritePlan {
   final JournalEntry journal;
   final String idempotencyKey;
 
+  /// Yalnız update: commit kilit içinde depodaki revizyonun buna eşit olmasını
+  /// bekler (create'te kayıt yok olmalı; delete'te denetim yok).
+  final int? expectedRevision;
+
   const WritePlan({
     required this.steps,
     required this.undo,
     required this.journal,
     required this.idempotencyKey,
+    this.expectedRevision,
   });
 
   Map<String, Object?> toJson() => {
+    'expectedRevision': expectedRevision,
     'steps': [for (final s in steps) s.toJson()],
     'undo': undo.toJson(),
     'journal': journal.toJson(),
@@ -62,6 +71,7 @@ class WritePlan {
       Map<String, Object?>.from(j['journal']! as Map),
     ),
     idempotencyKey: j['idempotencyKey']! as String,
+    expectedRevision: j['expectedRevision'] as int?,
   );
 }
 
@@ -117,6 +127,10 @@ class WriteGate {
     if (r.source == WriteSource.ai && r.origin == WriteOrigin.unconfirmed) {
       bad.add(WriteViolation.unconfirmedAiOrigin);
     }
+    final prevRev = r.previousRevision;
+    if (r.op == WriteOp.update && (prevRev == null || prevRev < 1)) {
+      bad.add(WriteViolation.unknownPreviousRevision);
+    }
     if (bad.isNotEmpty) return PlanResult.rejected(bad);
 
     final steps = <WriteStep>[];
@@ -163,10 +177,16 @@ class WriteGate {
         localDay: localDay,
         utcOffsetMinutes: ctx.utcOffsetMinutes,
         source: _registrySource(r.source),
-        revision: 1,
+        revision: r.op == WriteOp.update ? prevRev! + 1 : 1,
         payload: r.fields,
       );
-      final v = RegistryValidator(nowMs: () => ctx.nowMs).validate(env);
+      final validator = RegistryValidator(nowMs: () => ctx.nowMs);
+      final v = [
+        ...validator.validate(env),
+        if (r.op == WriteOp.update)
+          // Önceki zarf: kimlik/sahip/tür aynı, revizyon bilinen değer.
+          ...validator.validateTransition(env.copyWith(revision: prevRev), env),
+      ];
       if (v.isNotEmpty) {
         return PlanResult.rejected([WriteViolation.invalidRecord], v);
       }
@@ -212,6 +232,7 @@ class WriteGate {
         undo: undo,
         journal: journal,
         idempotencyKey: r.idempotencyKey,
+        expectedRevision: r.op == WriteOp.update ? prevRev : null,
       ),
     );
   }
