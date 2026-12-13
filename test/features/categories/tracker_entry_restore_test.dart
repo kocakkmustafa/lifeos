@@ -46,10 +46,11 @@ void registerTrackerEntryRestoreTests({
     debugPrint('RESTORE_PHASE setup');
     ScopeService.setCurrentUserId(null);
     fixture = await Directory.systemTemp.createTemp('lifeos_restore_qa_');
-    await HiveService.initForTesting(fixture.path, cipher: cipher);
     // LIFE-234: açıcı anahtarsız kutuyu düz açmaz; bu testin güvenli depo
     // taklidi geçerli anahtar vermez (Linux CI'da kısayol yok), aynı anahtar.
+    // initForTesting kutuları açtığı için sağlayıcı ONDAN ÖNCE bağlanır.
     EncryptedBoxOpener.debugCipherProvider = () async => cipher;
+    await HiveService.initForTesting(fixture.path, cipher: cipher);
     trackerId = await TrackerWriter.createTracker(
       title: 'Synthetic restore tracker',
       unit: 'unit',
