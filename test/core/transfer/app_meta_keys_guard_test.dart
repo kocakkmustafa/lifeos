@@ -43,6 +43,9 @@ import '../../helpers/meta_write_scanner.dart';
 const Map<String, Set<String>> _reviewedIndirect = {
   'lib/core/storage/hive_service.dart::writeAppMeta(rest)': {},
   'lib/core/storage/today_focus_box.dart::writeScopedMeta(meta)': {},
+  // YENİ-10g: `PersonalMetaBox.remove` eski düz kalıntıyı bir kopyadan ÇIKARIR
+  // (yeni anahtar üretmez).
+  'lib/core/storage/personal_meta_box.dart::writeAppMeta(next)': {},
 };
 
 /// İncelenmiş dolaylı `secure_settings` çağrıları.
@@ -153,6 +156,18 @@ void main() {
       'okrMetricLinks',
       'habitLogs',
       'habitStacks',
+      // YENİ-10g: sağlayıcı kimlik bilgisi defteri.
+      'providerCredentialDenied',
+      'providerCredentialAccountBinding',
+      // YENİ-10h: kalan kullanıcı sınıfı anahtarlar.
+      'hydrationGoalMl',
+      'hydrationReminderMin',
+      'lastHealthSyncTime',
+      'reviewActiveDays',
+      'reviewLastPromptAt',
+      'reviewPromptCount',
+      'gemmaDownloadConsentV1',
+      'debugPremiumOverride',
     };
     expect(written.intersection(personal), isEmpty);
     // Şifreli kutunun anahtar kümesi bu listeyle birebir aynı.

@@ -19,6 +19,7 @@ import 'package:lifeos/core/storage/backup_models.dart';
 import 'package:lifeos/core/storage/backup_lifecycle.dart';
 import 'package:lifeos/core/storage/legacy_plain_migration.dart';
 import 'package:lifeos/core/storage/personal_boxes.dart';
+import 'package:lifeos/core/storage/personal_meta_box.dart';
 import 'package:lifeos/core/storage/resync_backup_store.dart';
 import 'package:lifeos/core/storage/sync_meta_sanitizer.dart';
 import 'package:lifeos/core/storage/today_focus_box.dart';
@@ -1465,17 +1466,16 @@ class HiveService {
   /// gösterirken onboarding 2.5 L diyordu; ayrıca değer hiçbir ekrandan
   /// değiştirilemiyordu).
   static int readHydrationGoalMl() {
-    final meta = readAppMeta();
-    final raw = meta?['hydrationGoalMl'];
+    final raw = PersonalMetaBox.read()['hydrationGoalMl'];
     if (raw is int && raw > 0) return raw;
     if (raw is num && raw > 0) return raw.toInt();
     return 2500;
   }
 
-  static Future<void> writeHydrationGoalMl(int value) async {
-    final meta = readAppMeta() ?? {};
-    await writeAppMeta({...meta, 'hydrationGoalMl': value});
-  }
+  /// YENİ-10h: şifreli `app_meta_personal` kutusuna yazar; anahtar yokken
+  /// fırlatır (düz kutuya yazılmaz).
+  static Future<void> writeHydrationGoalMl(int value) =>
+      PersonalMetaBox.write({'hydrationGoalMl': value});
 
   static bool readReduceMotion() {
     final meta = readAppMeta();
@@ -1566,47 +1566,6 @@ class HiveService {
     await _metaBox.put('meta', data);
   }
 
-  static bool readProviderCredentialDenied(String provider) {
-    try {
-      final denied = readAppMeta()?['providerCredentialDenied'];
-      return denied is Map && denied[provider] == true;
-    } catch (_) {
-      return true;
-    }
-  }
-
-  static Future<void> writeProviderCredentialDenied(
-    String provider,
-    bool denied,
-  ) async {
-    final meta = readAppMeta() ?? <String, dynamic>{};
-    final current = Map<String, dynamic>.from(
-      (meta['providerCredentialDenied'] as Map?) ?? const {},
-    );
-    current[provider] = denied;
-    await writeAppMeta({...meta, 'providerCredentialDenied': current});
-  }
-
-  static String? readProviderAccountBinding() {
-    try {
-      final value = readAppMeta()?['providerCredentialAccountBinding'];
-      return value is String && value.isNotEmpty ? value : null;
-    } catch (_) {
-      return null;
-    }
-  }
-
-  static Future<void> writeProviderAccountBinding(String? binding) async {
-    final meta = readAppMeta() ?? <String, dynamic>{};
-    final next = Map<String, dynamic>.from(meta);
-    if (binding == null) {
-      next.remove('providerCredentialAccountBinding');
-    } else {
-      next['providerCredentialAccountBinding'] = binding;
-    }
-    await writeAppMeta(next);
-  }
-
   static int readSchemaVersion() {
     final meta = readAppMeta();
     final raw = meta?['schemaVersion'] ?? meta?['migrationVersion'];
@@ -1621,14 +1580,11 @@ class HiveService {
   }
 
   static bool readDebugPremiumOverride() {
-    final meta = readAppMeta();
-    return meta?['debugPremiumOverride'] == true;
+    return PersonalMetaBox.read()['debugPremiumOverride'] == true;
   }
 
-  static Future<void> writeDebugPremiumOverride(bool value) async {
-    final meta = readAppMeta() ?? {};
-    await writeAppMeta({...meta, 'debugPremiumOverride': value});
-  }
+  static Future<void> writeDebugPremiumOverride(bool value) =>
+      PersonalMetaBox.write({'debugPremiumOverride': value});
 
   // ── AI Context (Smart Memory) ─────────────────────────────────────
 
@@ -2910,8 +2866,9 @@ class HiveService {
         parts.where((part) => part == 'lifeos_backups').length != 1 ||
         parts[parts.length - 3] != 'lifeos_backups' ||
         !RegExp(r'^export_[A-Za-z0-9_-]+$').hasMatch(parts[parts.length - 2]) ||
-        !RegExp(r'^lifeos_backup_[0-9]{8}_[0-9]{6}\.json$')
-            .hasMatch(parts.last)) {
+        !RegExp(
+          r'^lifeos_backup_[0-9]{8}_[0-9]{6}\.json$',
+        ).hasMatch(parts.last)) {
       return null;
     }
     return p.posix.joinAll(parts.sublist(parts.length - 3));

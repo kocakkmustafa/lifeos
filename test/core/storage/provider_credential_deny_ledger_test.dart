@@ -9,12 +9,16 @@ import 'package:lifeos/core/storage/hive_service.dart';
 
 void main() {
   late Directory directory;
+  final testKey = List<int>.generate(32, (index) => index);
 
   setUp(() async {
     directory = await Directory.systemTemp.createTemp('lifeos_byok_ledger_');
-    EncryptedBoxOpener.debugCipherProvider = () async =>
-        HiveAesCipher(List<int>.generate(32, (index) => index));
-    await HiveService.initForTesting(directory.path);
+    EncryptedBoxOpener.debugCipherProvider = () async => HiveAesCipher(testKey);
+    // Defter şifreli kişisel meta kutusuna yazar; veri anahtarı şart.
+    await HiveService.initForTesting(
+      directory.path,
+      cipher: HiveAesCipher(testKey),
+    );
   });
 
   tearDown(() async {

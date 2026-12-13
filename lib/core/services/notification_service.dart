@@ -1,7 +1,7 @@
 import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:lifeos/core/storage/hive_service.dart';
 import 'package:lifeos/core/storage/personal_meta_box.dart';
 
 /// Manages scheduled reminders for routines, medication, hydration, and goals.
@@ -105,8 +105,8 @@ class NotificationService {
 
   /// In-app hydration reminder every N minutes.
   static void _startHydrationReminder() {
-    final meta = HiveService.readAppMeta() ?? {};
-    final intervalMin = meta['hydrationReminderMin'] as int? ?? 0;
+    final intervalMin =
+        PersonalMetaBox.read()['hydrationReminderMin'] as int? ?? 0;
     if (intervalMin <= 0) return;
 
     _hydrationTimer?.cancel();
@@ -140,14 +140,12 @@ class NotificationService {
 
   /// Set hydration reminder interval (0 = off).
   static Future<void> setHydrationInterval(int minutes) async {
-    final meta = HiveService.readAppMeta() ?? {};
-    await HiveService.writeAppMeta({...meta, 'hydrationReminderMin': minutes});
+    await PersonalMetaBox.write({'hydrationReminderMin': minutes});
     _startHydrationReminder();
   }
 
   static int get hydrationInterval {
-    final meta = HiveService.readAppMeta() ?? {};
-    return meta['hydrationReminderMin'] as int? ?? 0;
+    return PersonalMetaBox.read()['hydrationReminderMin'] as int? ?? 0;
   }
 }
 
