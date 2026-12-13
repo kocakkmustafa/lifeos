@@ -154,14 +154,14 @@ final class UnavailableAuthService
     required String email,
     required String password,
     String? captchaToken,
-  }) async => throw const AuthFailure(AuthFailureKind.unavailable);
+  }) async => throw const AuthFailure(AuthFailureKind.notInThisVersion);
 
   @override
   Future<AuthUser?> signUp({
     required String email,
     required String password,
     String? captchaToken,
-  }) async => throw const AuthFailure(AuthFailureKind.unavailable);
+  }) async => throw const AuthFailure(AuthFailureKind.notInThisVersion);
 
   @override
   Future<void> resendSignupConfirmation({
@@ -173,12 +173,13 @@ final class UnavailableAuthService
   Future<void> sendPasswordReset({
     required String email,
     String? captchaToken,
-  }) async => throw const AuthFailure(AuthFailureKind.unavailable);
+  }) async => throw const AuthFailure(AuthFailureKind.notInThisVersion);
 
   @override
   Future<void> updatePassword({required String newPassword}) async =>
-      throw const AuthFailure(AuthFailureKind.unavailable);
+      throw const AuthFailure(AuthFailureKind.notInThisVersion);
 
+  // Account deletion keeps its own failure kind and message path on purpose.
   @override
   Future<void> deleteAccount({String? idempotencyKey}) async =>
       throw const AuthFailure(AuthFailureKind.unavailable);

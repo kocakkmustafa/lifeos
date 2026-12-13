@@ -4,6 +4,8 @@ import 'package:lifeos/features/today/domain/providers/ai_sleep_provider.dart';
 import 'package:lifeos/features/finance/finance_invalidate.dart';
 import 'package:lifeos/features/finance/providers/finance_planning_providers.dart';
 import 'package:lifeos/app/di/ai_gateway_providers.dart';
+import 'package:lifeos/core/error/app_failure_from.dart';
+import 'package:lifeos/core/error/app_failure_message.dart';
 import 'package:lifeos/core/services/ai_gateway.dart';
 import 'package:lifeos/shared/widgets/ai_text_sharing.dart';
 import 'package:flutter/material.dart';
@@ -199,11 +201,12 @@ class _AiJournalEntryScreenState extends ConsumerState<AiJournalEntryScreen> {
             ? '⚠️ ${l10n.aiJournalCloudDisabled}'
             : '⚠️ ${e.message}';
       });
-    } catch (e) {
+    } catch (e, st) {
       if (!mounted) return;
       setState(() {
         _isProcessing = false;
-        _statusMessage = '❌ ${l10n.aiJournalStatusError('$e')}';
+        // LIFE-177c: mapper text only; the raw cause is not shown here.
+        _statusMessage = '❌ ${appFailureMessage(l10n, appFailureFrom(e, st))}';
       });
     } finally {
       _submitting = false;

@@ -58,6 +58,10 @@ final backupRestoreControllerProvider =
     );
 
 class BackupRestoreController extends AsyncNotifier<BackupRestoreState> {
+  /// Hata işareti (LIFE-142 PR3): ham istisna metni ekrana ÇIKMAZ; ayrıntı
+  /// yalnız sağlık günlüğüne gider, ekran yerelleştirilmiş genel iletiyi gösterir.
+  static const String failed = 'backup_failed';
+
   BackupOperation? _operation;
 
   @override
@@ -157,7 +161,7 @@ class BackupRestoreController extends AsyncNotifier<BackupRestoreState> {
     } catch (error) {
       if (!operation.isCurrent) return;
       state = AsyncValue.data(
-        current.copyWith(isBusy: false, error: error.toString()),
+        current.copyWith(isBusy: false, error: BackupRestoreController.failed),
       );
       await HiveService.appendLog({
         'level': 'error',
@@ -171,26 +175,6 @@ class BackupRestoreController extends AsyncNotifier<BackupRestoreState> {
       if (identical(_operation, operation)) _operation = null;
     }
   }
-
-  Future<void> exportBackup() =>
-      _operate('backup_export_failed', (operation, current) async {
-        final path = await HiveService.exportBackupToFile(operation: operation);
-        operation.checkCurrent();
-        final now = DateTime.now().millisecondsSinceEpoch;
-        await HiveService.updateScopedMeta({
-          'lastBackupPath': path,
-          'lastBackupAtEpochMs': now,
-        });
-        operation.checkCurrent();
-        state = AsyncValue.data(
-          current.copyWith(
-            isBusy: false,
-            lastExportPath: path,
-            lastExportAtEpochMs: now,
-            error: null,
-          ),
-        );
-      });
 
   Future<void> loadPreviewFromPath(
     String path,
@@ -223,7 +207,7 @@ class BackupRestoreController extends AsyncNotifier<BackupRestoreState> {
   ) async {
     if (current.importJson == null) {
       state = AsyncValue.data(
-        current.copyWith(isBusy: false, error: 'No backup loaded'),
+        current.copyWith(isBusy: false, error: BackupRestoreController.failed),
       );
       await HiveService.appendLog({
         'level': 'warn',

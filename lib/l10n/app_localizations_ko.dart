@@ -298,9 +298,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get brainCrossPatternsHero => '서로 연결된 패턴.';
 
   @override
-  String brainInsightsLoadError(Object error) {
-    return '분석을 불러오지 못했습니다: $error';
-  }
+  String get appFailureDetailsLabel => '세부 정보';
 
   @override
   String get brainAskSectionLabel => '브레인에 질문하기';
@@ -868,11 +866,6 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get aiReportSaved => '감사합니다. 신고 내용을 이 기기에 저장했습니다.';
-
-  @override
-  String brainSettingsCellCountReadError(Object error) {
-    return '셀 수를 읽지 못했습니다: $error';
-  }
 
   @override
   String get brainSettingsResetSection => '🗑 브레인 초기화';
@@ -5293,11 +5286,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get doctorReportGenerate => '생성 및 공유';
 
   @override
-  String doctorReportFailed(Object error) {
-    return '보고서를 생성하지 못했습니다: $error';
-  }
-
-  @override
   String get settingsRowBackupTitle => '백업';
 
   @override
@@ -7048,11 +7036,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get templatesStartStepByStep => '단계별로 시작';
 
   @override
-  String templatesSaveFailed(Object error) {
-    return '루틴을 저장하지 못했습니다: $error';
-  }
-
-  @override
   String templatesAddedToList(Object title) {
     return '✓ ‘$title’을(를) 루틴 목록에 추가했습니다';
   }
@@ -7081,11 +7064,6 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get templatesNextStep => '다음 단계';
-
-  @override
-  String templatesAddFailed(Object error) {
-    return '추가하지 못했습니다: $error';
-  }
 
   @override
   String get templatesUniversalTitle => '라이브러리';
@@ -7625,6 +7603,10 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get authCheckEmailChange => '다른 주소 사용';
+
+  @override
+  String get authErrorNotInThisVersion =>
+      '이 버전에서는 계정 로그인을 사용할 수 없습니다. 데이터는 이 휴대전화에 그대로 남아 있습니다.';
 
   @override
   String get onb2HeroTitle => '삶 전체를 살펴보는 AI.';
@@ -10503,11 +10485,6 @@ class AppLocalizationsKo extends AppLocalizations {
       'AI가 켜져 있지 않습니다. 텍스트는 유지되며 수동 입력을 계속 사용할 수 있습니다.';
 
   @override
-  String aiJournalStatusError(String error) {
-    return '오류: $error';
-  }
-
-  @override
   String routinesBuilderSaveFailedSnack(String error) {
     return '저장하지 못했습니다: $error';
   }
@@ -10591,6 +10568,20 @@ class AppLocalizationsKo extends AppLocalizations {
       '현재 데이터 보안 키에 접근할 수 없습니다. 보안 저장소를 사용할 수 있을 때 다시 시도하거나 지원팀에 문의하세요. 로컬 데이터를 초기화해도 키 접근은 복구되지 않습니다.';
 
   @override
+  String sysRecoveryKeyMissingBody(String feature) {
+    return '데이터는 아직 이 휴대전화에 있지만, 휴대전화를 백업하거나 바꿀 때 보안 키가 함께 넘어오지 않았어요.\n\n이전 휴대전화에서 앱을 업데이트하고 설정의 “$feature”로 전송 파일을 만드세요. 또는 암호화된 컴퓨터 백업으로 이 휴대전화를 다시 설정하세요.\n\n이전 휴대전화가 더 이상 없다면 이 데이터는 열 수 없어요. 초기화하고 새로 시작할 수 있어요.';
+  }
+
+  @override
+  String sysRecoveryKeyMissingBodyAndroid(String feature) {
+    return '데이터는 아직 이 휴대전화에 있지만, 휴대전화를 백업하거나 바꿀 때 보안 키가 함께 넘어오지 않았어요.\n\n이전 휴대전화에서 앱을 업데이트하고 설정의 “$feature”로 전송 파일을 만드세요.\n\n이전 휴대전화가 더 이상 없다면 이 데이터는 열 수 없어요. 초기화하고 새로 시작할 수 있어요.';
+  }
+
+  @override
+  String get sysRecoveryKeyMissingResetNote =>
+      '초기화하면 이 휴대전화의 데이터가 영구적으로 삭제되며 되돌릴 수 없습니다.';
+
+  @override
   String get sysRecoveryRetry => '다시 시도';
 
   @override
@@ -10621,11 +10612,6 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get sysRecoveryConfirm => '확인';
-
-  @override
-  String sysRecoveryResetFailed(String error) {
-    return '초기화하지 못했습니다: $error';
-  }
 
   @override
   String get safeRecoveryCriticalError => '심각한 오류';
@@ -12214,11 +12200,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get importWarnMultiMood => '일부 날짜에 기분 기록이 여러 개 있어 파일의 마지막 기록만 유지했습니다.';
 
   @override
-  String importErrorRead(String error) {
-    return '파일을 읽지 못했습니다: $error';
-  }
-
-  @override
   String get coursesTitle => '강의';
 
   @override
@@ -12897,6 +12878,153 @@ class AppLocalizationsKo extends AppLocalizations {
   String get brainChatDeviceOnly => '이 대화는 이 기기의 메모리에만 있으며 저장되거나 동기화되지 않습니다.';
 
   @override
+  String get xferFeatureName => '휴대전화를 바꿔요';
+
+  @override
+  String get xferNewPhoneEntry => '이전 휴대전화의 백업이 있어요';
+
+  @override
+  String get xferSettingsSub => '암호화된 파일로 데이터를 새 휴대전화로 옮기세요';
+
+  @override
+  String get xferExportIntro =>
+      '데이터가 담긴 암호화된 파일과 코드가 만들어집니다. 파일을 새 휴대전화로 옮기고, 그곳에서 코드를 입력하세요. 파일을 직접 공유하지 않는 한 이 휴대전화 밖으로 나가는 것은 아무것도 없습니다.';
+
+  @override
+  String get xferExportCreate => '전송 파일 만들기';
+
+  @override
+  String get xferExportWorking => '파일을 준비하고 있어요…';
+
+  @override
+  String get xferExportCodeTitle => '전송 코드';
+
+  @override
+  String get xferExportCodeNote =>
+      '이 코드를 적어 두거나 안전한 곳에 보관하세요. 코드 없이는 파일을 열 수 없으며, 앱은 코드를 저장하지 않아요. 코드를 파일과 함께 보내지 마세요.';
+
+  @override
+  String get xferExportShare => '파일 공유하기';
+
+  @override
+  String xferExportErrKeys(String contact) {
+    return '이 휴대전화의 보안 키를 읽지 못해 아무것도 담지 못했어요. 아무것도 변경되지 않았어요. 다시 시도해 주세요. 계속 발생하면 $contact에 문의해 주세요.';
+  }
+
+  @override
+  String xferExportErrDatabase(String contact) {
+    return '파일에 담기 위해 데이터를 열지 못했어요. 아무것도 변경되지 않았어요. 다시 시도해 주세요. 계속 발생하면 $contact에 문의해 주세요.';
+  }
+
+  @override
+  String get xferExportErrConsistency =>
+      '지금은 데이터의 일관된 사본을 만들 수 없어요. 아무것도 변경되지 않았어요. 다른 앱을 닫고 다시 시도해 주세요.';
+
+  @override
+  String get xferExportErrVerify =>
+      '사본을 확인하지 못해 파일을 만들지 않았어요. 아무것도 변경되지 않았어요. 다시 시도해 주세요.';
+
+  @override
+  String xferExportErrUnsupported(String contact) {
+    return '이 휴대전화에는 이 버전이 안전하게 담을 수 없는 데이터 파일이 있어 전송 파일을 만들지 않았어요. 데이터가 빠진 파일은 파일이 없는 것보다 나쁘기 때문이에요. 이 휴대전화의 데이터는 그대로 있어요. $contact에 문의해 주시면 옮기는 것을 도와 드릴게요.';
+  }
+
+  @override
+  String xferExportErrOther(String contact) {
+    return '전송 파일을 만들지 못했어요. 아무것도 변경되지 않았어요. 다시 시도해 주세요. 계속 발생하면 $contact에 문의해 주세요.';
+  }
+
+  @override
+  String get xferContactSupport => '지원팀에 문의하기';
+
+  @override
+  String get xferRestoreIntro =>
+      '이전 휴대전화에서 만든 전송 파일을 선택하고 코드를 입력하세요. 아직 LifeOS 데이터가 없는 휴대전화에서만 작동합니다.';
+
+  @override
+  String get xferRestorePickFile => '전송 파일 선택';
+
+  @override
+  String xferRestoreFileChosen(String name) {
+    return '파일: $name';
+  }
+
+  @override
+  String get xferRestoreCodeLabel => '전송 코드';
+
+  @override
+  String get xferRestoreStart => '내 데이터를 이 휴대전화로 옮기기';
+
+  @override
+  String get xferRestoreWorking => '파일을 확인하고 데이터를 옮기는 중이에요…';
+
+  @override
+  String get xferRestoreErrCodeFormat => '전송 코드가 아닌 것 같아요. 확인한 뒤 다시 시도해 주세요.';
+
+  @override
+  String get xferRestoreErrWrong =>
+      '코드가 틀렸거나 파일이 손상되었어요. 이 휴대전화에서는 아무것도 변경되지 않았어요. 코드와 파일을 확인해 주세요.';
+
+  @override
+  String get xferRestoreErrNotPackage => 'LifeOS 전송 파일이 아니에요. 아무것도 변경되지 않았어요.';
+
+  @override
+  String get xferRestoreErrNewer =>
+      '이 파일은 더 새로운 버전의 LifeOS로 만들어졌어요. 이 휴대전화의 앱을 업데이트한 뒤 다시 시도해 주세요. 아무것도 변경되지 않았어요.';
+
+  @override
+  String get xferRestoreErrDamaged =>
+      '파일이 불완전하거나 손상되었어요. 이전 휴대전화에서 다시 복사해 주세요. 아무것도 변경되지 않았어요.';
+
+  @override
+  String get xferRestoreErrHasData =>
+      '이 휴대전화에는 이미 LifeOS 데이터가 있어 아무것도 바꾸지 않았어요. 데이터 옮기기는 데이터가 없는 휴대전화에서만 가능해요.';
+
+  @override
+  String get xferRestoreErrStorage =>
+      '휴대전화의 보안 저장소를 지금은 읽을 수 없어요. 아무것도 변경되지 않았어요. 잠시 후 다시 시도해 주세요.';
+
+  @override
+  String get xferRestoreErrPlacement =>
+      '데이터 옮기기가 중간에 멈췄어요. 파일은 안전하게 보관되어 있어요. LifeOS를 완전히 종료한 뒤 다시 열어 주세요. 이어서 진행돼요.';
+
+  @override
+  String get xferRestoreErrPending =>
+      '이미 진행 중인 옮기기가 있어요. 계속하려면 LifeOS를 완전히 종료한 뒤 다시 열어 주세요.';
+
+  @override
+  String xferRestoreErrOther(String contact) {
+    return '데이터를 옮기지 못했어요. 아무것도 삭제되지 않았어요. 다시 시도해 주세요. 계속 발생하면 $contact에 문의해 주세요.';
+  }
+
+  @override
+  String get xferRestoreDoneTitle => '데이터가 이 휴대전화에 있어요';
+
+  @override
+  String get xferRestoreDoneBody => '계속하려면 LifeOS를 완전히 종료한 뒤 다시 열어 주세요.';
+
+  @override
+  String get xferRestoreAsideNote => '이 휴대전화에서 읽을 수 없던 파일은 삭제하지 않고 따로 보관했어요.';
+
+  @override
+  String get xferResumeFailedTitle => '옮기기가 중간에 멈췄어요';
+
+  @override
+  String get xferResumeFailedBody =>
+      'LifeOS가 데이터 옮기기를 마치지 못했어요. 아무것도 삭제되지 않았어요. 다시 시도하거나, 이 옮기기를 포기하고 앱을 평소처럼 열 수 있어요.';
+
+  @override
+  String get xferResumeAbandon => '이 옮기기 포기하기';
+
+  @override
+  String get xferLegacyTitle => '이전의 암호화되지 않은 백업';
+
+  @override
+  String xferLegacyBody(int count) {
+    return '이전 버전에서 만든 백업 파일: $count개. 이 휴대전화에 암호화되지 않은 상태로 저장되어 있으며, 기록이 일반 텍스트로 들어 있어요.';
+  }
+
+  @override
   String get todayPriorityTitle => '먼저 확인할 것';
 
   @override
@@ -12983,6 +13111,31 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get todayPrioritySourceParsedAi => '입력한 글에서 해석';
+
+  @override
+  String xferLegacyHint(String feature) {
+    return '사본을 보관하고 싶으세요? 먼저 “$feature”로 암호화된 파일을 만드세요.';
+  }
+
+  @override
+  String get xferLegacyDelete => '삭제하기';
+
+  @override
+  String get xferLegacyKeep => '일단 그대로 두기';
+
+  @override
+  String get xferLegacyConfirmTitle => '이전 백업 파일을 삭제할까요?';
+
+  @override
+  String get xferLegacyConfirmBody => '이 휴대전화에서 삭제되며 되돌릴 수 없어요.';
+
+  @override
+  String get xferLegacyDeleted => '이전 백업 파일을 삭제했어요.';
+
+  @override
+  String xferBackupNotice(String feature) {
+    return '이제 새 일반 텍스트 백업은 만들어지지 않아요. 데이터를 백업하거나 옮기려면 설정의 “$feature”를 사용하세요.';
+  }
 
   @override
   String get memoryAskEntry => '내 기록에 질문하기';
@@ -14058,4 +14211,249 @@ class AppLocalizationsKo extends AppLocalizations {
   @override
   String get chatEditFixLifestyleUnsupported =>
       '라이프스타일 기록은 채팅에서 고칠 수 없어요. 삭제한 뒤 올바른 내용으로 다시 추가해 주세요. 아무것도 바꾸지 않았어요.';
+
+  @override
+  String get backupFileUnusable =>
+      '이 백업 파일을 사용할 수 없습니다. 파일을 확인하신 후 다시 시도해 주세요.';
+
+  @override
+  String get fullExportRowTitle => '내 모든 데이터 내려받기(읽을 수 있는 형식)';
+
+  @override
+  String get fullExportIntro =>
+      '모든 데이터를 단순하고 읽을 수 있는 파일로 담은 ZIP 파일 하나를 받으세요. 데이터를 읽고 다른 곳으로 가져가기 위한 파일이며, 앱으로 복원할 수는 없어요.';
+
+  @override
+  String get fullExportWarning =>
+      '이 파일은 암호화되어 있지 않아요. 건강 및 금융 데이터가 들어 있으니 저장 위치와 보낼 대상에 주의하세요.';
+
+  @override
+  String get fullExportButton => '파일 만들고 공유하기';
+
+  @override
+  String get fullExportWorking => '파일을 준비하고 있어요…';
+
+  @override
+  String get fullExportError => '파일을 만들지 못했어요. 바뀐 것은 없어요. 다시 시도해 주세요.';
+
+  @override
+  String get fullExportReadme =>
+      'LifeOS - 내 모든 데이터의 읽을 수 있는 내보내기\n=============================\n이 ZIP은 데이터를 읽고 다른 곳으로 가져갈 수 있도록 만든, 암호화되지 않은 단순 사본입니다. 건강 및 금융 정보가 들어 있으니 신중하게 보관하세요.\n- manifest.json에는 모든 파일, 행 수, 제외된 항목과 그 이유가 나와 있습니다.\n- db/<테이블>.json: 데이터베이스 테이블마다 JSON 배열 하나.\n- boxes/<박스>.json: 앱 저장 박스마다 키와 값 쌍으로 이루어진 JSON 배열 하나.\n- 비밀 정보, 키, 캐시, 시스템 기록은 포함되지 않습니다(manifest 참조).\n- 이 파일은 앱으로 복원할 수 없습니다. 복원에는 암호화된 이전 파일을 사용하세요.\n';
+
+  @override
+  String get consentTitle => '권한';
+
+  @override
+  String get consentRequiredBadge => '이 요청에 필요해요';
+
+  @override
+  String get consentAiTitle => 'AI로 보내기';
+
+  @override
+  String get consentAiBody =>
+      '내가 쓴 텍스트는 답변을 만들거나 기록으로 바꾸기 위해 LifeOS 서버를 거쳐 AI 제공업체로 전송돼요. 내가 쓴 건강 정보나 다른 민감한 정보가 들어 있을 수 있고, 미국에서 처리돼요. 보낸 뒤에는 되돌릴 수 없어요.';
+
+  @override
+  String get consentAiGrant => 'AI로 보내기 허용';
+
+  @override
+  String get consentAiWithdraw => 'AI 권한 철회';
+
+  @override
+  String get consentAiReconsent => 'AI 권한 다시 확인';
+
+  @override
+  String get consentHealthTitle => '건강 데이터';
+
+  @override
+  String get consentHealthBody => '건강 플랫폼의 데이터를 앱에서 처리하는 것을 허용해요.';
+
+  @override
+  String get consentHealthGrant => '건강 데이터 허용';
+
+  @override
+  String get consentHealthWithdraw => '건강 권한 철회';
+
+  @override
+  String get consentHealthReconsent => '건강 권한 다시 확인';
+
+  @override
+  String get consentCrashTitle => '충돌 보고서';
+
+  @override
+  String get consentCrashBody => '앱이 충돌하면 개인 내용이 없는 기술 보고서를 보내요.';
+
+  @override
+  String get consentCrashGrant => '충돌 보고서 허용';
+
+  @override
+  String get consentCrashWithdraw => '충돌 보고서 권한 철회';
+
+  @override
+  String get consentCrashReconsent => '충돌 보고서 권한 다시 확인';
+
+  @override
+  String get consentExternalTitle => '외부 AI 접근';
+
+  @override
+  String get consentExternalBody => '외부 AI 도구가 내가 고른 요약에 접근하는 것을 허용해요.';
+
+  @override
+  String get consentExternalGrant => '외부 접근 허용';
+
+  @override
+  String get consentExternalWithdraw => '외부 접근 권한 철회';
+
+  @override
+  String get consentExternalReconsent => '외부 접근 권한 다시 확인';
+
+  @override
+  String get consentNotNow => '지금은 아니요';
+
+  @override
+  String get consentStatusNotAsked => '꺼짐';
+
+  @override
+  String get consentStatusGranted => '켜짐';
+
+  @override
+  String get consentStatusWithdrawn => '철회됨';
+
+  @override
+  String get consentStatusNeedsReconsent => '문구가 바뀌었어요. 다시 확인해 주세요';
+
+  @override
+  String get consentStatusOtherAccount => '이 계정에서는 꺼짐';
+
+  @override
+  String get consentScopeFinance => '금융 텍스트';
+
+  @override
+  String get consentScopeRelationships => '관계 메모';
+
+  @override
+  String get consentAiTasksTitle => 'AI 기능';
+
+  @override
+  String get consentTaskAsk => '채팅';
+
+  @override
+  String get consentTaskJournalExtract => '일기에서 기록 만들기';
+
+  @override
+  String get consentTaskMetricsExtract => '측정값에서 기록 만들기';
+
+  @override
+  String get consentTaskOpen => '켜짐';
+
+  @override
+  String get consentTaskClosed => '꺼짐';
+
+  @override
+  String get consentExtractionNeedsBoth =>
+      '이 기능은 건강과 금융 권한이 모두 필요해요. 하나라도 없으면 꺼진 채로 있어요.';
+
+  @override
+  String get consentGrantFinance => '금융 텍스트 허용';
+
+  @override
+  String get consentGrantRelationships => '관계 메모 허용';
+
+  @override
+  String get consentOutcomeSignedOut => '이 권한을 쓰려면 먼저 로그인해 주세요.';
+
+  @override
+  String get consentOutcomeStorageFailed => '선택을 저장하지 못했어요. 권한은 켜지지 않았어요.';
+
+  @override
+  String get consentOutcomeServerPending =>
+      '저장했지만 서버에 닿지 못했어요. 앱을 다시 열 때, 다시 로그인할 때, 이 화면을 열 때 다시 시도해요.';
+
+  @override
+  String get consentOutcomeWithdrawnUnsaved =>
+      '권한은 껐지만 기록을 저장하지 못했어요. 앱을 다시 열 때 한 번 더 확인해 주세요.';
+
+  @override
+  String get privacyConsentCardTitle => '권한';
+
+  @override
+  String get privacyConsentCardBody =>
+      'LifeOS가 AI, 건강 데이터, 충돌 보고서, 외부 접근으로 무엇을 할 수 있는지 보고 바꿀 수 있어요. 권한은 각각 따로이며 내가 켜기 전까지 꺼져 있어요.';
+
+  @override
+  String get privacyConsentCardButton => '권한 관리';
+
+  @override
+  String get appFailureNetworkWhat => '오프라인 상태라 인터넷에 연결하지 못했어요.';
+
+  @override
+  String get appFailureNetworkSafe => '데이터는 이 기기에 안전하게 있어요.';
+
+  @override
+  String get appFailureNetworkAction => '연결을 확인하고 다시 시도해 주세요.';
+
+  @override
+  String get appFailureSessionWhat => '세션이 종료되었어요.';
+
+  @override
+  String get appFailureSessionSafe => '여기에 저장한 내용은 사라지지 않았어요.';
+
+  @override
+  String get appFailureSessionAction => '계속하려면 다시 로그인해 주세요.';
+
+  @override
+  String get appFailureRateLimitedWhat => '짧은 시간에 요청이 너무 많았어요.';
+
+  @override
+  String get appFailureRateLimitedSafe => '데이터는 이 기기에 안전하게 있어요.';
+
+  @override
+  String get appFailureRateLimitedAction => '잠시 기다린 뒤 다시 시도해 주세요.';
+
+  @override
+  String get appFailureConflictWhat => '같은 시간에 다른 곳에서도 변경되었어요.';
+
+  @override
+  String get appFailureConflictSafe => '두 버전이 충돌했어요. 이 기기의 버전은 그대로 있어요.';
+
+  @override
+  String get appFailureConflictAction =>
+      '새로고침해서 최신 버전을 확인하고, 필요하면 수정을 다시 해 주세요.';
+
+  @override
+  String get appFailureOutcomeUnknownWhat => '작업이 완료되었는지 확인하지 못했어요.';
+
+  @override
+  String get appFailureOutcomeUnknownSafe => '기록은 이 기기에 그대로 있어요.';
+
+  @override
+  String get appFailureOutcomeUnknownAction =>
+      '다시 하기 전에 목록을 확인해 주세요. 이미 저장되었을 수 있어요.';
+
+  @override
+  String get appFailureStorageWhat => '이 기기의 보호된 저장소를 읽거나 쓰지 못했어요.';
+
+  @override
+  String get appFailureStorageSafe => '삭제한 것은 없어요.';
+
+  @override
+  String get appFailureStorageAction => '저장 공간을 확보하거나 앱을 다시 시작한 뒤 다시 시도해 주세요.';
+
+  @override
+  String get appFailureValidationWhat => '올바르지 않은 정보가 있어요.';
+
+  @override
+  String get appFailureValidationSafe => '아직 저장된 것도, 사라진 것도 없어요.';
+
+  @override
+  String get appFailureValidationAction => '정보를 고치고 다시 시도해 주세요.';
+
+  @override
+  String get appFailureUnknownWhat => '예상하지 못한 문제가 생겼어요.';
+
+  @override
+  String get appFailureUnknownSafe => '삭제된 것은 없지만, 마지막 변경은 저장되지 않았을 수 있어요.';
+
+  @override
+  String get appFailureUnknownAction => '앱을 다시 시작해 주세요. 계속되면 지원팀에 문의해 주세요.';
 }

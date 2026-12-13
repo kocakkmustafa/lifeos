@@ -2,6 +2,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lifeos/core/storage/hive_service.dart';
+import 'package:lifeos/core/storage/personal_meta_box.dart';
 
 /// Manages scheduled reminders for routines, medication, hydration, and goals.
 /// Uses a lightweight in-app approach (no native notification dependency).
@@ -24,43 +25,82 @@ class NotificationService {
   }
 
   static void _loadReminders() {
-    final meta = HiveService.readAppMeta() ?? {};
-    final raw = meta['reminders'] as List<dynamic>? ?? [];
+    final stored = PersonalMetaBox.read()['reminders'];
+    final raw = stored is List ? stored : const <dynamic>[];
     _reminders.clear();
     for (final r in raw) {
-      if (r is Map<String, dynamic>) {
-        _reminders.add(ScheduledReminder.fromMap(r));
+      // Hive diskten Map<dynamic, dynamic> okur; anahtarlar dizgedir. Bozuk
+      // öğe açılışı bozmaz: atlanır.
+      if (r is! Map) continue;
+      try {
+        _reminders.add(ScheduledReminder.fromMap(Map<String, dynamic>.from(r)));
+      } catch (e) {
+        debugPrint('[Notification] corrupt reminder skipped: $e');
       }
     }
   }
 
-  static Future<void> saveReminders() async {
-    final meta = HiveService.readAppMeta() ?? {};
-    await HiveService.writeAppMeta({
-      ...meta,
-      'reminders': _reminders.map((r) => r.toMap()).toList(),
-    });
-  }
+  /// Yalnız testte: yazıcıyı değiştirir (geçici yazma hatasını benzetmek için).
+  @visibleForTesting
+  static Future<void> Function(Map<String, dynamic> data)? debugWriter;
 
-  static List<ScheduledReminder> get reminders =>
-      List.unmodifiable(_reminders);
+  static Future<void> _write(List<ScheduledReminder> list) =>
+      (debugWriter ?? PersonalMetaBox.write)({
+        'reminders': list.map((r) => r.toMap()).toList(),
+      });
 
+  static Future<void> saveReminders() => _write(_reminders);
+
+  static Future<void> _chain = Future<void>.value();
+
+  /// Yalnız testte: sıradaki tüm yazmaların bitmesini bekler.
+  @visibleForTesting
+  static Future<void> get settled => _chain;
+
+  /// Yazmaları tek zincirde sıralar. Yazma başarısızsa (ör. veri anahtarı
+  /// yok) belleği anlık kopyaya değil depodaki KALICI duruma yeniden kurar:
+  /// eşzamanlı değişiklikler birbirinin geri almasını ezmez ve kullanıcıya
+  /// kaydedilmemiş bir hatırlatıcı gösterilmez (yeniden açılışta kaybolurdu).
+  ///
+  /// Değişiklik de zincirin İÇİNDE uygulanır: güncel listeden kopya al →
+  /// değiştir → yaz → başarılıysa belleğe al. Böylece sırada bekleyen bir
+  /// işlem, öncekinin başarısızlığıyla silinmez. Zincir hiçbir durumda
+  /// reddedilmez (catch içi de korunur).
+  static Future<void> _apply(void Function(List<ScheduledReminder>) change) =>
+      _chain = _chain.then((_) async {
+        try {
+          final next = List<ScheduledReminder>.of(_reminders);
+          change(next);
+          await _write(next);
+          _reminders
+            ..clear()
+            ..addAll(next);
+        } catch (e) {
+          debugPrint('[Notification] reminders not saved, reloading store: $e');
+          try {
+            _loadReminders();
+          } catch (e2) {
+            debugPrint('[Notification] reminders reload failed: $e2');
+          }
+        }
+      });
+
+  static List<ScheduledReminder> get reminders => List.unmodifiable(_reminders);
+
+  /// Bellek değişikliği yazma başarılı olunca görünür (kayıtsız öğe gösterilmez).
   static void addReminder(ScheduledReminder reminder) {
-    _reminders.add(reminder);
-    saveReminders();
+    _apply((list) => list.add(reminder));
   }
 
   static void removeReminder(String id) {
-    _reminders.removeWhere((r) => r.id == id);
-    saveReminders();
+    _apply((list) => list.removeWhere((r) => r.id == id));
   }
 
   static void toggleReminder(String id, bool enabled) {
-    final idx = _reminders.indexWhere((r) => r.id == id);
-    if (idx >= 0) {
-      _reminders[idx] = _reminders[idx].copyWith(enabled: enabled);
-      saveReminders();
-    }
+    _apply((list) {
+      final idx = list.indexWhere((r) => r.id == id);
+      if (idx >= 0) list[idx] = list[idx].copyWith(enabled: enabled);
+    });
   }
 
   /// In-app hydration reminder every N minutes.
@@ -101,10 +141,7 @@ class NotificationService {
   /// Set hydration reminder interval (0 = off).
   static Future<void> setHydrationInterval(int minutes) async {
     final meta = HiveService.readAppMeta() ?? {};
-    await HiveService.writeAppMeta({
-      ...meta,
-      'hydrationReminderMin': minutes,
-    });
+    await HiveService.writeAppMeta({...meta, 'hydrationReminderMin': minutes});
     _startHydrationReminder();
   }
 
@@ -134,24 +171,24 @@ class ScheduledReminder {
   });
 
   ScheduledReminder copyWith({bool? enabled}) => ScheduledReminder(
-        id: id,
-        title: title,
-        category: category,
-        hour: hour,
-        minute: minute,
-        weekdays: weekdays,
-        enabled: enabled ?? this.enabled,
-      );
+    id: id,
+    title: title,
+    category: category,
+    hour: hour,
+    minute: minute,
+    weekdays: weekdays,
+    enabled: enabled ?? this.enabled,
+  );
 
   Map<String, dynamic> toMap() => {
-        'id': id,
-        'title': title,
-        'category': category,
-        'hour': hour,
-        'minute': minute,
-        'weekdays': weekdays,
-        'enabled': enabled,
-      };
+    'id': id,
+    'title': title,
+    'category': category,
+    'hour': hour,
+    'minute': minute,
+    'weekdays': weekdays,
+    'enabled': enabled,
+  };
 
   factory ScheduledReminder.fromMap(Map<String, dynamic> map) =>
       ScheduledReminder(

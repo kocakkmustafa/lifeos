@@ -46,9 +46,25 @@ abstract final class PrivateDataResources {
   static void unregister(PrivateDataResource resource) =>
       _resources.remove(resource);
 
+  /// LIFE-229A: bir kaynağın kapatma hatası öbürlerinin kapanmasını engellemez.
+  /// Her kaynak denenir; ilk hata EN SONDA yeniden fırlatılır (çağıran, kapanışın
+  /// tam olmadığını bilir: dışa aktarma/geri yükleme eskisi gibi durur, sıfırlama
+  /// hatayı kendisi yalıtır ve dosya silmeye devam eder).
   static Future<void> closeAll() async {
+    Object? firstError;
+    StackTrace? firstStack;
     for (final resource in _resources.toList()) {
-      await resource.closeForErasure();
+      try {
+        await resource.closeForErasure();
+      } catch (error, stack) {
+        if (firstError == null) {
+          firstError = error;
+          firstStack = stack;
+        }
+      }
+    }
+    if (firstError != null) {
+      Error.throwWithStackTrace(firstError, firstStack!);
     }
   }
 
