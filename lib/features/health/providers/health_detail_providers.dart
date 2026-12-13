@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:lifeos/core/services/app_refresh.dart';
 
 import 'package:lifeos/features/health/data/models/health_timeseries_models.dart';
 import 'package:lifeos/features/health/providers/health_providers_v2.dart';
@@ -200,6 +201,8 @@ final latestVitalsProvider =
 ///
 /// Son 14 günün uyku kayıtları, yeniden eskiye.
 final sleepEntriesProvider = Provider<List<DailyEntry>>((ref) {
+  // LIFE-246: kayıtlar hesaba bağlı; hesap değişiminde yeniden okunur.
+  ref.watch(appRefreshProvider);
   final repo = ref.watch(dailyEntryRepositoryProvider);
   final now = DateTime.now();
   final from = DateTime(now.year, now.month, now.day - 13);
