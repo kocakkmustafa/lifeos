@@ -1,0 +1,191 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://yulalab.com/lifeos/registry/kinds.schema.json",
+  "title": "LifeOS tek kayıt defteri: 8 çekirdek tür",
+  "description": "Kaynak şema (LIFE-101b). Dart kind_registry.dart ile birebir uyumu test/domain/registry/kinds_schema_conformance_test.dart sınar. Null kuralı: zarfta ve yükte açık null = alan yok; doğrulamadan önce null alanlar kaldırılmış gibi okunur. Zarf-dışı kurallar (UUID/ofset/localDay tutarlılığı, recordedAt gelecekte olamaz, tür bazlı kısıtlar, geçiş kuralları) şemada değil doğrulayıcıdadır; ortak vektörler test/fixtures/registry/vectors.json.",
+  "x-registryVersion": 1,
+  "oneOf": [
+    { "$ref": "#/$defs/capture_input_v1" },
+    { "$ref": "#/$defs/event_v1" },
+    { "$ref": "#/$defs/measurement_v1" },
+    { "$ref": "#/$defs/movement_v1" },
+    { "$ref": "#/$defs/asset_v1" },
+    { "$ref": "#/$defs/memory_v1" },
+    { "$ref": "#/$defs/intent_v1" },
+    { "$ref": "#/$defs/inference_v1" }
+  ],
+  "$defs": {
+    "envelope": {
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "format": "uuid" },
+        "ownerRef": { "type": "string", "pattern": "\\S" },
+        "kind": { "type": "string" },
+        "kindVersion": { "type": "integer", "minimum": 1 },
+        "occurredAt": { "type": "integer", "minimum": 0, "maximum": 253402300799999 },
+        "recordedAt": { "type": "integer", "minimum": 0, "maximum": 253402300799999 },
+        "localDay": { "type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$" },
+        "utcOffsetMinutes": { "type": "integer", "minimum": -720, "maximum": 840 },
+        "source": { "enum": ["userStated", "apiFetched", "aiInferred", "deterministic", "sync"] },
+        "revision": { "type": "integer", "minimum": 1 },
+        "deletedAt": { "type": "integer", "minimum": 0, "maximum": 253402300799999 },
+        "visible": { "type": "boolean" },
+        "group": { "type": "string" },
+        "payload": { "type": "object" }
+      },
+      "required": [
+        "id", "ownerRef", "kind", "kindVersion", "occurredAt", "recordedAt",
+        "localDay", "utcOffsetMinutes", "source", "revision", "payload"
+      ]
+    },
+    "capture_input_v1": {
+      "allOf": [{ "$ref": "#/$defs/envelope" }],
+      "properties": {
+        "kind": { "const": "capture_input" },
+        "kindVersion": { "const": 1 },
+        "payload": {
+          "type": "object",
+          "properties": {
+            "rawText": { "type": "string", "pattern": "\\S" },
+            "channel": { "type": "string", "pattern": "\\S" }
+          },
+          "required": ["rawText", "channel"],
+          "additionalProperties": false
+        }
+      },
+      "unevaluatedProperties": false
+    },
+    "event_v1": {
+      "allOf": [{ "$ref": "#/$defs/envelope" }],
+      "properties": {
+        "kind": { "const": "event" },
+        "kindVersion": { "const": 1 },
+        "payload": {
+          "type": "object",
+          "properties": {
+            "title": { "type": "string", "pattern": "\\S" },
+            "durationMs": { "type": "integer" }
+          },
+          "required": ["title"],
+          "additionalProperties": false
+        }
+      },
+      "unevaluatedProperties": false
+    },
+    "measurement_v1": {
+      "allOf": [{ "$ref": "#/$defs/envelope" }],
+      "properties": {
+        "kind": { "const": "measurement" },
+        "kindVersion": { "const": 1 },
+        "payload": {
+          "type": "object",
+          "properties": {
+            "metric": { "type": "string", "pattern": "\\S" },
+            "unit": { "type": "string", "pattern": "\\S" },
+            "value": { "type": "number" },
+            "absent": { "type": "boolean" }
+          },
+          "required": ["metric", "unit"],
+          "additionalProperties": false
+        }
+      },
+      "unevaluatedProperties": false
+    },
+    "movement_v1": {
+      "allOf": [{ "$ref": "#/$defs/envelope" }],
+      "properties": {
+        "kind": { "const": "movement" },
+        "kindVersion": { "const": 1 },
+        "payload": {
+          "type": "object",
+          "properties": {
+            "amountMinor": { "type": "integer" },
+            "currency": { "type": "string", "pattern": "\\S" },
+            "direction": { "type": "string", "pattern": "\\S" },
+            "category": { "type": "string", "pattern": "\\S" }
+          },
+          "required": ["amountMinor", "currency", "direction"],
+          "additionalProperties": false
+        }
+      },
+      "unevaluatedProperties": false
+    },
+    "asset_v1": {
+      "allOf": [{ "$ref": "#/$defs/envelope" }],
+      "properties": {
+        "kind": { "const": "asset" },
+        "kindVersion": { "const": 1 },
+        "payload": {
+          "type": "object",
+          "properties": {
+            "name": { "type": "string", "pattern": "\\S" },
+            "assetType": { "type": "string", "pattern": "\\S" },
+            "amountMinor": { "type": "integer" },
+            "currency": { "type": "string", "pattern": "\\S" }
+          },
+          "required": ["name", "assetType"],
+          "additionalProperties": false
+        }
+      },
+      "unevaluatedProperties": false
+    },
+    "memory_v1": {
+      "allOf": [{ "$ref": "#/$defs/envelope" }],
+      "properties": {
+        "kind": { "const": "memory" },
+        "kindVersion": { "const": 1 },
+        "payload": {
+          "type": "object",
+          "properties": {
+            "text": { "type": "string", "pattern": "\\S" },
+            "relatedIds": {
+              "type": "array",
+              "items": { "type": "string", "format": "uuid" }
+            }
+          },
+          "required": ["text"],
+          "additionalProperties": false
+        }
+      },
+      "unevaluatedProperties": false
+    },
+    "intent_v1": {
+      "allOf": [{ "$ref": "#/$defs/envelope" }],
+      "properties": {
+        "kind": { "const": "intent" },
+        "kindVersion": { "const": 1 },
+        "payload": {
+          "type": "object",
+          "properties": {
+            "title": { "type": "string", "pattern": "\\S" },
+            "status": { "type": "string", "pattern": "\\S" }
+          },
+          "required": ["title", "status"],
+          "additionalProperties": false
+        }
+      },
+      "unevaluatedProperties": false
+    },
+    "inference_v1": {
+      "allOf": [{ "$ref": "#/$defs/envelope" }],
+      "properties": {
+        "kind": { "const": "inference" },
+        "kindVersion": { "const": 1 },
+        "payload": {
+          "type": "object",
+          "properties": {
+            "statement": { "type": "string", "pattern": "\\S" },
+            "confidence": { "type": "number", "minimum": 0, "maximum": 1 },
+            "basisIds": {
+              "type": "array",
+              "items": { "type": "string", "format": "uuid" }
+            }
+          },
+          "required": ["statement", "confidence", "basisIds"],
+          "additionalProperties": false
+        }
+      },
+      "unevaluatedProperties": false
+    }
+  }
+}

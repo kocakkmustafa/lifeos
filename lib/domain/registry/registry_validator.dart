@@ -27,6 +27,10 @@ enum RegistryViolation {
   invalidMoney,
   revisionNotIncrement,
   identityChanged,
+  kindVersionChanged,
+  recordedAtRegressed,
+  unknownEnvelopeField,
+  malformedEnvelope,
 }
 
 /// Zaman damgası üst sınırı: 9999-12-31T23:59:59.999Z.
@@ -74,7 +78,22 @@ class RegistryValidator {
 
   bool isValid(RegistryEnvelope e) => validate(e).isEmpty;
 
-  /// Aynı kaydın önceki → sonraki sürümü: kimlik/sahip/tür sabit, revizyon +1.
+  /// Ham JSON zarfı: önce `RegistryEnvelope.fromJson` (bilinmeyen alan, eksik
+  /// ya da yanlış türlü alan), sonra [validate]. Ortak vektörler bunu çağırır.
+  List<RegistryViolation> validateJson(Map<String, Object?> json) {
+    try {
+      return validate(RegistryEnvelope.fromJson(json));
+    } on EnvelopeFormatException catch (ex) {
+      return [
+        ex.code == 'unknownEnvelopeField'
+            ? RegistryViolation.unknownEnvelopeField
+            : RegistryViolation.malformedEnvelope,
+      ];
+    }
+  }
+
+  /// Aynı kaydın önceki → sonraki sürümü: kimlik/sahip/tür ve kindVersion
+  /// sabit, `recordedAt` geri gitmez, revizyon yalnız +1.
   List<RegistryViolation> validateTransition(
     RegistryEnvelope previous,
     RegistryEnvelope next,
@@ -84,6 +103,12 @@ class RegistryValidator {
         previous.ownerRef != next.ownerRef ||
         previous.kind != next.kind) {
       v.add(RegistryViolation.identityChanged);
+    }
+    if (previous.kindVersion != next.kindVersion) {
+      v.add(RegistryViolation.kindVersionChanged);
+    }
+    if (next.recordedAt < previous.recordedAt) {
+      v.add(RegistryViolation.recordedAtRegressed);
     }
     if (next.revision != previous.revision + 1) {
       v.add(RegistryViolation.revisionNotIncrement);
@@ -123,6 +148,7 @@ class RegistryValidator {
     List<RegistryViolation> v,
   ) {
     final p = e.payload;
+    // Null kuralı (zarfla aynı): yükte açık `null` = alan yok.
     for (final f in spec.fields) {
       final value = p[f.name];
       if (value == null) {
@@ -131,6 +157,8 @@ class RegistryValidator {
       }
       if (!_typeMatches(f.type, value)) {
         v.add(RegistryViolation.wrongPayloadType);
+      } else if (!_contentOk(f.type, value)) {
+        v.add(RegistryViolation.invalidPayload);
       }
     }
     // Şemada olmayan alan reddedilir (sıkı yük).
@@ -205,10 +233,27 @@ class RegistryValidator {
     }
   }
 
+  /// Tür doğru olan değerin içerik kuralı: boşluktan ibaret metin, boş liste
+  /// elemanı ve UUID olmayan kimlik reddedilir.
+  bool _contentOk(PayloadFieldType t, Object value) {
+    switch (t) {
+      case PayloadFieldType.string:
+        return (value as String).trim().isNotEmpty;
+      case PayloadFieldType.stringList:
+        return (value as List).every((x) => (x as String).trim().isNotEmpty);
+      case PayloadFieldType.uuidList:
+        return (value as List).every((x) => _uuidPattern.hasMatch(x as String));
+      default:
+        return true;
+    }
+  }
+
   bool _typeMatches(PayloadFieldType t, Object value) {
     switch (t) {
       case PayloadFieldType.string:
-        return value is String && value.isNotEmpty;
+        return value is String;
+      case PayloadFieldType.uuidList:
+        return value is List && value.every((x) => x is String);
       case PayloadFieldType.integer:
         return value is int;
       case PayloadFieldType.number:
