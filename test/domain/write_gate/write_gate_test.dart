@@ -1,0 +1,368 @@
+import 'dart:convert';
+import 'dart:typed_data';
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:lifeos/domain/registry/registry_validator.dart';
+import 'package:lifeos/domain/write_gate/journal_entry.dart';
+import 'package:lifeos/domain/write_gate/recovery.dart';
+import 'package:lifeos/domain/write_gate/write_gate.dart';
+import 'package:lifeos/domain/write_gate/write_types.dart';
+
+import 'write_gate_test_support.dart';
+
+Future<FakeExecutor> seeded() async {
+  final ex = FakeExecutor();
+  await WriteGate.commit(planOf(makeReq(key: 'seed', amount: 100)), ex);
+  return ex;
+}
+
+void main() {
+  group('plan', () {
+    test('saflık: aynı girdi aynı JSON', () {
+      final a = jsonEncode(planOf(makeReq()).toJson());
+      final b = jsonEncode(planOf(makeReq()).toJson());
+      expect(a, b);
+    });
+
+    test('JSON gidiş-dönüş (istek, plan, günlük, sonuç)', () {
+      final r = makeReq();
+      expect(
+        jsonEncode(WriteRequest.fromJson(r.toJson()).toJson()),
+        jsonEncode(r.toJson()),
+      );
+      final p = planOf(r);
+      final back = WritePlan.fromJson(
+        jsonDecode(jsonEncode(p.toJson())) as Map<String, Object?>,
+      );
+      expect(jsonEncode(back.toJson()), jsonEncode(p.toJson()));
+      const res = WriteResult(status: WriteStatus.applied, journalId: 'j');
+      expect(WriteResult.fromJson(res.toJson()).toJson(), res.toJson());
+    });
+
+    test('registry doğrulayıcısı geçersiz isteği reddeder', () {
+      final bad = makeReq(amount: -5);
+      final res = WriteGate.plan(bad, kCtx);
+      expect(res.ok, isFalse);
+      expect(res.violations, contains(WriteViolation.invalidRecord));
+      expect(res.registryViolations, isNotEmpty);
+      expect(WriteGate.plan(makeReq(recordId: 'x'), kCtx).ok, isFalse);
+      expect(WriteGate.plan(makeReq(key: ' '), kCtx).ok, isFalse);
+    });
+
+    test('onaysız AI kökeni reddedilir; onaylı AI geçer', () {
+      final r = WriteGate.plan(
+        makeReq(source: WriteSource.ai, origin: WriteOrigin.unconfirmed),
+        kCtx,
+      );
+      expect(r.violations, [WriteViolation.unconfirmedAiOrigin]);
+      expect(
+        WriteGate.plan(
+          makeReq(source: WriteSource.ai, origin: WriteOrigin.confirmed),
+          kCtx,
+        ).ok,
+        isTrue,
+      );
+    });
+
+    test('günlük düz alanlarında değer yok', () {
+      final j = planOf(makeReq()).journal;
+      expect(jsonEncode(j.toFlatJson()), isNot(contains(kSentinel)));
+      expect(jsonEncode(j.toFlatJson()), isNot(contains('1250')));
+      expect(j.toFlatJson().containsKey('inverseEnc'), isFalse);
+    });
+
+    test(
+      'commit sonrası günlükte düz alanlarda değer yok (güncellemede de)',
+      () async {
+        final ex = await seeded();
+        await WriteGate.commit(
+          planOf(makeReq(op: WriteOp.update, key: 'u', category: 'X-ESKI')),
+          ex,
+        );
+        for (final j in ex.journals.values) {
+          expect(jsonEncode(j.toFlatJson()), isNot(contains(kSentinel)));
+          expect(jsonEncode(j.toFlatJson()), isNot(contains('X-ESKI')));
+        }
+      },
+    );
+  });
+
+  group('commit', () {
+    test('idempotency: aynı anahtar iki kez tek yazım', () async {
+      final ex = FakeExecutor();
+      final p = planOf(makeReq());
+      final a = await WriteGate.commit(p, ex);
+      final mut = ex.mutations;
+      final b = await WriteGate.commit(p, ex);
+      expect(a.ok, isTrue);
+      expect(b.ok && b.duplicate, isTrue);
+      expect(ex.mutations, mut);
+      expect(ex.journals.length, 1);
+      expect(ex.data.length, 2);
+    });
+
+    test('adım hatasında telafi: depo başlangıca eşit (create)', () async {
+      final ex = FakeExecutor()..failWriteNo = 1;
+      final r = await WriteGate.commit(planOf(makeReq()), ex);
+      expect(r.status, WriteStatus.rolledBack);
+      expect(ex.data, isEmpty);
+      expect(ex.journals['j-k1']!.status, JournalStatus.rolledBack);
+    });
+
+    test('adım hatasında telafi: önceki değer geri gelir (update)', () async {
+      final ex = await seeded();
+      final before = ex.snapshot();
+      ex.failWriteNo = ex.writes + 1; // 2. adımda hata
+      final r = await WriteGate.commit(
+        planOf(makeReq(op: WriteOp.update, key: 'u', amount: 999)),
+        ex,
+      );
+      expect(r.status, WriteStatus.rolledBack);
+      expect(ex.snapshot(), before);
+    });
+
+    test('silme: 2. adımda hata enjekte, kayıt geri gelir', () async {
+      final ex = await seeded();
+      final before = ex.snapshot();
+      ex.failDeleteNo = ex.deletes + 1;
+      final r = await WriteGate.commit(
+        planOf(makeReq(op: WriteOp.delete, key: 'd')),
+        ex,
+      );
+      expect(r.status, WriteStatus.rolledBack);
+      expect(ex.snapshot(), before);
+      expect(ex.journals['j-d']!.status, JournalStatus.rolledBack);
+    });
+
+    test('silme başarılı: depo boş', () async {
+      final ex = await seeded();
+      final r = await WriteGate.commit(
+        planOf(makeReq(op: WriteOp.delete, key: 'd')),
+        ex,
+      );
+      expect(r.ok, isTrue);
+      expect(ex.data, isEmpty);
+    });
+
+    test('silme planı: bilinmeyen tür ve boş sahip reddedilir', () {
+      final base = makeReq(op: WriteOp.delete);
+      final unknown = WriteRequest.fromJson({
+        ...base.toJson(),
+        'kind': 'yok_tur',
+      });
+      final r1 = WriteGate.plan(unknown, kCtx);
+      expect(r1.ok, isFalse);
+      expect(r1.registryViolations, contains(RegistryViolation.unknownKind));
+      final noOwner = WriteRequest.fromJson({
+        ...base.toJson(),
+        'ownerRef': ' ',
+      });
+      final r2 = WriteGate.plan(noOwner, kCtx);
+      expect(r2.registryViolations, contains(RegistryViolation.emptyOwnerRef));
+    });
+
+    test('günlük fromJson bilinmeyen enumda FormatException', () {
+      final j = Map<String, Object?>.from(planOf(makeReq()).journal.toJson());
+      j['status'] = 'bilinmeyen';
+      expect(() => JournalEntry.fromJson(j), throwsFormatException);
+    });
+  });
+
+  group('recovery', () {
+    // Her mutasyon sınırında çökme + Recovery: yarım yazım 0, çift kayıt 0.
+    Future<void> sweep(WriteOp op, bool withPlan) async {
+      final plan = planOf(makeReq(op: op, key: 'c', amount: 777));
+      final clean = await seeded();
+      final initial = clean.snapshot();
+      final base = clean.mutations;
+      await WriteGate.commit(plan, clean);
+      final applied = clean.snapshot();
+      final total = clean.mutations - base;
+      for (var n = 0; n <= total; n++) {
+        final ex = await seeded();
+        ex.crashAtMutation = ex.mutations + n;
+        try {
+          await WriteGate.commit(plan, ex);
+        } on SimulatedCrash {
+          // beklenen
+        }
+        ex.crashAtMutation = null;
+        await Recovery.run(ex, (id) async => withPlan ? plan : null);
+        final j = ex.journals['j-c'];
+        final snap = ex.snapshot();
+        if (j == null) {
+          expect(snap, initial, reason: 'n=$n günlüksüz');
+        } else if (j.status == JournalStatus.applied) {
+          expect(snap, applied, reason: 'n=$n applied');
+        } else {
+          expect(j.status, JournalStatus.rolledBack, reason: 'n=$n');
+          expect(snap, initial, reason: 'n=$n rolledBack');
+        }
+        expect(await ex.journalByStatus(JournalStatus.intent), isEmpty);
+        expect(await ex.journalByStatus(JournalStatus.compensating), isEmpty);
+        if (withPlan && j != null) {
+          expect(j.status, JournalStatus.applied);
+        }
+        if (!withPlan && j != null && n < total) {
+          expect(j.status, isNot(JournalStatus.applied));
+        }
+      }
+    }
+
+    for (final op in WriteOp.values) {
+      test('çökme taraması ${op.name}, planla tamamlar', () => sweep(op, true));
+      test(
+        'çökme taraması ${op.name}, plansız geri alır',
+        () => sweep(op, false),
+      );
+    }
+
+    for (final op in WriteOp.values) {
+      test(
+        'telafi ortasında her noktada çökme (${op.name}): yarım yazım 0',
+        () async {
+          final plan = planOf(makeReq(op: op, key: 'c', amount: 777));
+          final clean = await seeded();
+          final initial = clean.snapshot();
+          await WriteGate.commit(plan, clean);
+          final applied = clean.snapshot();
+          for (var k = 0; k <= 9; k++) {
+            final ex = await seeded();
+            // 2. adım hatası, telafi başlar
+            if (op == WriteOp.delete) {
+              ex.failDeleteNo = ex.deletes + 1;
+            } else {
+              ex.failWriteNo = ex.writes + 1;
+            }
+            ex.crashAtMutation = ex.mutations + k;
+            try {
+              await WriteGate.commit(plan, ex);
+            } on SimulatedCrash {
+              // telafi içinde çökme
+            }
+            ex.crashAtMutation = null;
+            await Recovery.run(ex, (id) async => plan);
+            final j = ex.journals['j-c'];
+            expect(await ex.journalByStatus(JournalStatus.intent), isEmpty);
+            expect(
+              await ex.journalByStatus(JournalStatus.compensating),
+              isEmpty,
+            );
+            if (j == null) {
+              expect(ex.snapshot(), initial, reason: 'k=$k günlüksüz');
+              continue;
+            }
+            if (j.status == JournalStatus.applied) {
+              expect(ex.snapshot(), applied, reason: 'k=$k applied');
+            } else {
+              expect(j.status, JournalStatus.rolledBack, reason: 'k=$k');
+              expect(ex.snapshot(), initial, reason: 'k=$k rolledBack');
+            }
+            // 5. mutasyondan sonra (compensating yazıldı) sonuç geri alma olmalı.
+            if (k >= 5) {
+              expect(j.status, JournalStatus.rolledBack, reason: 'k=$k');
+            }
+          }
+        },
+      );
+    }
+
+    test('bozuk inverseEnc: satır failed, sonraki satır işlenir', () async {
+      final ex = FakeExecutor();
+      final good = planOf(makeReq(key: 'g', recordId: kRecId2));
+      ex.crashAtMutation = 3;
+      try {
+        await WriteGate.commit(good, ex);
+      } on SimulatedCrash {
+        // beklenen
+      }
+      ex.crashAtMutation = null;
+      final goodRow = ex.journals['j-g']!;
+      ex.journals.clear();
+      final badBytes = [
+        utf8.encode('{bozuk'),
+        utf8.encode('[1]'),
+        utf8.encode('[{"store":"yok","target":"x","prior":null}]'),
+        utf8.encode('[{"store":"drift","target":5,"prior":null}]'),
+        utf8.encode('[{"store":"drift","target":"x","prior":3}]'),
+      ];
+      for (var i = 0; i < badBytes.length; i++) {
+        ex.journals['j-b$i'] = planOf(
+          makeReq(key: 'b$i'),
+        ).journal.copyWith(inverseEnc: Uint8List.fromList(badBytes[i]));
+      }
+      ex.journals['j-g'] = goodRow;
+      final n = await Recovery.run(ex, (id) async => null);
+      expect(n, badBytes.length + 1);
+      for (var i = 0; i < badBytes.length; i++) {
+        expect(ex.journals['j-b$i']!.status, JournalStatus.failed);
+      }
+      expect(ex.journals['j-g']!.status, JournalStatus.rolledBack);
+      expect(await ex.journalByStatus(JournalStatus.compensating), isEmpty);
+    });
+
+    test('adım düzeyi idempotency: işaretli adım yeniden yazılmaz', () async {
+      final plan = planOf(makeReq(key: 'c', amount: 777));
+      final entry =
+          '${StoreKind.drift.name}/$kRecId|${jsonEncode(plan.steps[0].payload)}';
+      // 0: intent, 1: yaz0, 2: işaret0, 3: yaz1. 3'te çök: adım 0 işaretli.
+      final marked = FakeExecutor()..crashAtMutation = 3;
+      try {
+        await WriteGate.commit(plan, marked);
+      } on SimulatedCrash {
+        // beklenen
+      }
+      marked.crashAtMutation = null;
+      await Recovery.run(marked, (id) async => plan);
+      expect(marked.writeLog.where((e) => e == entry).length, 1);
+      expect(marked.journals['j-c']!.status, JournalStatus.applied);
+      // 2'de çök: işaretlemeden önce; yeniden yazım ayrı sayılır (idempotent put).
+      final unmarked = FakeExecutor()..crashAtMutation = 2;
+      try {
+        await WriteGate.commit(plan, unmarked);
+      } on SimulatedCrash {
+        // beklenen
+      }
+      unmarked.crashAtMutation = null;
+      await Recovery.run(unmarked, (id) async => plan);
+      expect(unmarked.writeLog.where((e) => e == entry).length, 2);
+      expect(unmarked.snapshot(), marked.snapshot());
+    });
+
+    test('telafi hatası: satır failed, döngü sürer', () async {
+      final ex = FakeExecutor();
+      for (final k in ['c1', 'c2']) {
+        final p = planOf(
+          makeReq(key: k, recordId: k == 'c1' ? kRecId : kRecId2),
+        );
+        ex.crashAtMutation = ex.mutations + 3;
+        try {
+          await WriteGate.commit(p, ex);
+        } on SimulatedCrash {
+          // beklenen
+        }
+        ex.crashAtMutation = null;
+      }
+      ex.breakStores = true;
+      final n = await Recovery.run(ex, (id) async => null);
+      expect(n, 2);
+      expect(ex.journals['j-c1']!.status, JournalStatus.failed);
+      expect(ex.journals['j-c2']!.status, JournalStatus.failed);
+    });
+
+    test('eşleşmeyen plan kullanılmaz: geri alınır', () async {
+      final ex = FakeExecutor()..crashAtMutation = 3;
+      final plan = planOf(makeReq(key: 'c'));
+      try {
+        await WriteGate.commit(plan, ex);
+      } on SimulatedCrash {
+        // beklenen
+      }
+      ex.crashAtMutation = null;
+      final other = planOf(makeReq(key: 'baska'));
+      await Recovery.run(ex, (id) async => other);
+      expect(ex.journals['j-c']!.status, JournalStatus.rolledBack);
+      expect(ex.data, isEmpty);
+    });
+  });
+}
