@@ -13,8 +13,11 @@
 /// BU sınıfın işi değildir ([UnsupportedError]) — günlük
 /// `DriftJournalExecutor`dadır, bu sınıf onun `data` bileşenidir.
 ///
-/// Kutu açıcı enjekte edilir (varsayılan `Hive.openBox<String>`); Hive'ın
-/// `init` çağrısı çağıranındır. Bu dilimde uygulamaya BAĞLI DEĞİLDİR.
+/// Kutu açıcı ZORUNLU ve enjekte edilir; varsayılan YOKTUR. Üretimde
+/// `EncryptedBoxOpener.open<String>` verilmelidir: şifreli kutuyu cipher'sız
+/// açmak Hive CE'de içeriği sessizce siler. Hive'ın `init` çağrısı
+/// çağıranındır. `read`, kutu diskte yoksa açıcıyı ÇAĞIRMAZ (boş dosya
+/// yaratılmaz; null döner). Bu dilimde uygulamaya BAĞLI DEĞİLDİR.
 library;
 
 import 'dart:convert';
@@ -25,26 +28,42 @@ import 'package:lifeos/domain/write_gate/store_executor.dart';
 import 'package:lifeos/domain/write_gate/write_types.dart';
 
 typedef HiveBoxOpener = Future<Box<String>> Function(String boxName);
+typedef HiveBoxExists = Future<bool> Function(String boxName);
 
 class HiveDataExecutor implements StoreExecutor {
-  HiveDataExecutor({HiveBoxOpener? openBox, this.others})
-    : _openBox = openBox ?? ((name) => Hive.openBox<String>(name));
+  HiveDataExecutor({
+    required this.openBox,
+    HiveBoxExists? boxExists,
+    this.others,
+  }) : _boxExists =
+           boxExists ??
+           ((n) async => Hive.isBoxOpen(n) || await Hive.boxExists(n));
 
-  final HiveBoxOpener _openBox;
+  final HiveBoxOpener openBox;
+  final HiveBoxExists _boxExists;
 
   /// `hive` dışındaki depoların yürütücüsü (ör. drift/brain veri bileşeni).
   final StoreExecutor? others;
 
-  /// `'kutu/anahtar'` → (kutu, anahtar). Biçim bozuksa FormatException.
+  static bool _ascii(String s) =>
+      s.codeUnits.every((c) => c >= 0x20 && c < 0x7f);
+
+  /// `'kutu/anahtar'` → (kutu, anahtar). Kutu ve anahtar ASCII, anahtar en
+  /// çok 255 karakter (Hive sınırı). Biçim bozuksa FormatException.
   static (String box, String key) parseTarget(String target) {
     final i = target.indexOf('/');
     if (i <= 0 || i == target.length - 1) {
       throw FormatException('hive hedefi "kutu/anahtar" olmalı: $target');
     }
-    return (target.substring(0, i), target.substring(i + 1));
+    final box = target.substring(0, i);
+    final key = target.substring(i + 1);
+    if (!_ascii(box) || !_ascii(key) || key.length > 255) {
+      throw const FormatException('hive hedefi ASCII ve anahtar <=255 olmalı');
+    }
+    return (box, key);
   }
 
-  Future<Box<String>> _box(String name) => _openBox(name);
+  Future<Box<String>> _box(String name) => openBox(name);
 
   StoreExecutor _other(StoreKind store) =>
       others ?? (throw UnsupportedError('yürütücü yok: ${store.name}'));
@@ -53,9 +72,14 @@ class HiveDataExecutor implements StoreExecutor {
   Future<Map<String, Object?>?> read(StoreKind store, String target) async {
     if (store != StoreKind.hive) return _other(store).read(store, target);
     final (boxName, key) = parseTarget(target);
+    if (!await _boxExists(boxName)) return null;
     final raw = (await _box(boxName)).get(key);
     if (raw == null) return null;
-    return Map<String, Object?>.from(jsonDecode(raw) as Map);
+    final decoded = jsonDecode(raw);
+    if (decoded is! Map) {
+      throw const FormatException('hive değeri nesne değil');
+    }
+    return Map<String, Object?>.from(decoded);
   }
 
   @override

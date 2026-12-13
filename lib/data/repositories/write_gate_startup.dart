@@ -14,18 +14,24 @@ const Duration kInverseRetention = Duration(days: 30);
 class WriteGateStartupResult {
   const WriteGateStartupResult({
     required this.purgedRows,
-    required this.recoveredRows,
+    required this.processedRows,
+    this.purgeFailed = false,
   });
+
+  /// Saklama (purge) adımı hata verdi; Recovery yine de çalıştı, ters bilgi
+  /// boşaltılamadı (çağıran yeniden dener/raporlar).
+  final bool purgeFailed;
 
   /// Ters bilgisi boşaltılan satır sayısı.
   final int purgedRows;
 
-  /// Recovery'nin işlediği satır sayısı.
-  final int recoveredRows;
+  /// Recovery'nin işlediği (denediği) satır sayısı; tamamlanan/geri alınan
+  /// sayısı DEĞİL (bir satır failed ya da geçici hatayla intent kalabilir).
+  final int processedRows;
 }
 
 /// `purgeInverseOlderThan(30 gün)` sonra `Recovery.run`. Purge hatası
-/// Recovery'yi engellemez (yutulur, `purgedRows` 0 sayılır).
+/// Recovery'yi engellemez; hata sonuçta `purgeFailed: true` olarak görünür.
 Future<WriteGateStartupResult> runWriteGateStartup({
   required DriftWriteJournalStore journal,
   required StoreExecutor executor,
@@ -34,11 +40,17 @@ Future<WriteGateStartupResult> runWriteGateStartup({
   Duration retention = kInverseRetention,
 }) async {
   var purged = 0;
+  var purgeFailed = false;
   try {
     purged = await journal.purgeInverseOlderThan(retention, now: now);
   } on Exception {
-    // Saklama başarısızsa Recovery yine de çalışır (ters bilgi kalır).
+    // Saklama başarısızsa Recovery yine de çalışır; hata bayrakla bildirilir.
+    purgeFailed = true;
   }
-  final recovered = await Recovery.run(executor, planFor);
-  return WriteGateStartupResult(purgedRows: purged, recoveredRows: recovered);
+  final processed = await Recovery.run(executor, planFor);
+  return WriteGateStartupResult(
+    purgedRows: purged,
+    processedRows: processed,
+    purgeFailed: purgeFailed,
+  );
 }

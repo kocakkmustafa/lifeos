@@ -24,9 +24,14 @@ class _World {
   }
 }
 
+Future<Box<String>> _open(String n) => Hive.openBox<String>(n);
+
+HiveDataExecutor _hx() => HiveDataExecutor(openBox: _open);
+
 /// Çökme sayacı hive yazım/silmesinde de işler.
 class _CrashHive extends HiveDataExecutor {
-  _CrashHive(this.world, FakeExecutor others) : super(others: others);
+  _CrashHive(this.world, FakeExecutor others)
+    : super(openBox: _open, others: others);
   final _World world;
 
   @override
@@ -98,7 +103,7 @@ void main() {
   );
 
   Future<Map<String, Object?>?> hiveGet() =>
-      HiveDataExecutor().read(StoreKind.hive, _hiveTarget);
+      _hx().read(StoreKind.hive, _hiveTarget);
 
   setUp(() {
     dir = Directory.systemTemp.createTempSync('hv_');
@@ -116,7 +121,7 @@ void main() {
 
   group('HiveDataExecutor', () {
     test('gidiş-dönüş: yük bire bir, yeniden açılışta da', () async {
-      final h = HiveDataExecutor();
+      final h = _hx();
       final payload = {
         'n': 7,
         'i': 'ç ğ',
@@ -127,16 +132,13 @@ void main() {
       await h.write(StoreKind.hive, _hiveTarget, payload);
       expect(await h.read(StoreKind.hive, _hiveTarget), payload);
       await restartHive();
-      expect(
-        await HiveDataExecutor().read(StoreKind.hive, _hiveTarget),
-        payload,
-      );
+      expect(await _hx().read(StoreKind.hive, _hiveTarget), payload);
     });
 
     test(
       'yokken null; silme sonrası null; silinmişi silmek zararsız',
       () async {
-        final h = HiveDataExecutor();
+        final h = _hx();
         expect(await h.read(StoreKind.hive, _hiveTarget), isNull);
         await h.write(StoreKind.hive, _hiveTarget, {'a': 1});
         await h.delete(StoreKind.hive, _hiveTarget);
@@ -157,16 +159,54 @@ void main() {
           );
         }
         await expectLater(
-          HiveDataExecutor().write(StoreKind.hive, 'bozuk', {'a': 1}),
+          _hx().write(StoreKind.hive, 'bozuk', {'a': 1}),
           throwsFormatException,
         );
       },
     );
 
     test(
+      'hedef: ASCII dışı kutu/anahtar ve 256 karakter anahtar FormatException '
+      '(Exception); 255 geçer',
+      () async {
+        for (final bad in ['kutu/çay', 'küt/a', 'b/${'k' * 256}']) {
+          expect(
+            () => HiveDataExecutor.parseTarget(bad),
+            throwsA(isA<FormatException>()),
+          );
+        }
+        expect(HiveDataExecutor.parseTarget('b/${'k' * 255}').$2.length, 255);
+        await expectLater(
+          _hx().write(StoreKind.hive, 'b/${'k' * 256}', {'a': 1}),
+          throwsA(isA<FormatException>()),
+        );
+      },
+    );
+
+    test('read olmayan kutuyu açmaz (diskte dosya yaratmaz); '
+        'değer nesne değilse FormatException', () async {
+      var opens = 0;
+      final h = HiveDataExecutor(
+        openBox: (n) {
+          opens++;
+          return _open(n);
+        },
+      );
+      expect(await h.read(StoreKind.hive, 'yokkutu/x'), isNull);
+      expect(opens, 0);
+      expect(dir.listSync(), isEmpty);
+      final box = await Hive.openBox<String>('kb');
+      await box.put('liste', '[1,2]');
+      await expectLater(
+        h.read(StoreKind.hive, 'kb/liste'),
+        throwsA(isA<FormatException>()),
+      );
+    });
+
+    test(
       'kutular ayrı; hive dışı depo others yoksa UnsupportedError',
       () async {
-        final h = HiveDataExecutor();
+        final h = _hx();
         await h.write(StoreKind.hive, 'ka/x', {'a': 1});
         expect(await h.read(StoreKind.hive, 'kb/x'), isNull);
         await expectLater(
@@ -276,10 +316,7 @@ void main() {
 
     test('geri alma önceki hive değerini geri yazar (update)', () async {
       await Hive.openBox<String>('lifeos_box');
-      await HiveDataExecutor().write(StoreKind.hive, _hiveTarget, {
-        'v': 0,
-        'a': 'eski',
-      });
+      await _hx().write(StoreKind.hive, _hiveTarget, {'v': 0, 'a': 'eski'});
       final plan = _plan(key: 'u');
       await WriteGate.commit(plan, exec());
       expect(await hiveGet(), {'v': 1, 'a': 'x'});
@@ -299,10 +336,7 @@ void main() {
       final j = (await store.getJournal(plan.journal.journalId))!;
       await store.putJournal(j.copyWith(status: JournalStatus.intent));
       // başkası hive hedefini değiştirdi
-      await HiveDataExecutor().write(StoreKind.hive, _hiveTarget, {
-        'v': 99,
-        'a': 'baskasi',
-      });
+      await _hx().write(StoreKind.hive, _hiveTarget, {'v': 99, 'a': 'baskasi'});
       final driftBefore = drift.snapshot();
       await Recovery.run(exec(), (id) async => null);
       expect(await hiveGet(), {'v': 99, 'a': 'baskasi'});
@@ -315,7 +349,7 @@ void main() {
 
     test('araya girme (hive hedefi): planlı ileri tamamlama yazmaz', () async {
       final plan = _plan(key: 'r');
-      // adım 0 yazıldı, adım 1 öncesi çökme: intent kalır
+      // Her iki depo yazıldı, adım 1 işaretinde (mark1) çökme: intent kalır.
       world.crashAt = 4; // intent(0) w0(1) mark0(2) hive w1(3) -> 4 = mark1
       try {
         await WriteGate.commit(plan, exec());
@@ -324,7 +358,7 @@ void main() {
       }
       world.crashAt = null;
       // araya girme: hedef ne prior (null) ne written
-      await HiveDataExecutor().write(StoreKind.hive, _hiveTarget, {'v': 99});
+      await _hx().write(StoreKind.hive, _hiveTarget, {'v': 99});
       await Recovery.run(exec(), (id) async => plan);
       expect(await hiveGet(), {'v': 99});
       expect(

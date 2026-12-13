@@ -79,7 +79,8 @@ void main() {
       now: now,
     );
     expect(r.purgedRows, 1);
-    expect(r.recoveredRows, 1);
+    expect(r.processedRows, 1);
+    expect(r.purgeFailed, isFalse);
     expect((await store.getJournal('old'))!.inverseEnc, isEmpty);
     expect((await store.getJournal('new'))!.inverseEnc, isNotEmpty);
     expect(
@@ -106,7 +107,29 @@ void main() {
     );
     expect(r.purgedRows, 1); // intent'e dokunulmadı
     expect(order.first, 'purge-bitti');
-    expect(r.recoveredRows, 1);
+    expect(r.processedRows, 1);
+  });
+
+  test('purge hatası görünür (purgeFailed) ve Recovery yine çalışır', () async {
+    final plan = planOf(makeReq(key: 'p'));
+    await WriteGate.commit(plan, exec());
+    final done = (await store.getJournal(plan.journal.journalId))!;
+    await store.putJournal(done.copyWith(status: JournalStatus.intent));
+    await db.delete(db.writeJournalSteps).go();
+    data.data.clear();
+    final r = await runWriteGateStartup(
+      journal: _BrokenPurgeStore(db),
+      executor: exec(),
+      planFor: (id) async => plan,
+      now: now,
+    );
+    expect(r.purgeFailed, isTrue);
+    expect(r.purgedRows, 0);
+    expect(r.processedRows, 1);
+    expect(
+      (await store.getJournal(plan.journal.journalId))!.status,
+      JournalStatus.applied,
+    );
   });
 
   test('purge sayısı ve Recovery sayısı bağımsız; boş günlükte 0/0', () async {
@@ -116,8 +139,16 @@ void main() {
       planFor: (id) async => null,
       now: now,
     );
-    expect((r.purgedRows, r.recoveredRows), (0, 0));
+    expect((r.purgedRows, r.processedRows), (0, 0));
   });
+}
+
+class _BrokenPurgeStore extends DriftWriteJournalStore {
+  _BrokenPurgeStore(super.db);
+
+  @override
+  Future<int> purgeInverseOlderThan(Duration maxAge, {required DateTime now}) =>
+      Future.error(Exception('saklama hatası'));
 }
 
 class _SpyExec extends DriftJournalExecutor {
