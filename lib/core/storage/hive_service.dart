@@ -274,11 +274,9 @@ class HiveService {
           : await HiveEncryptionService.getEncryptionCipher(
               // LIFE-228: Hive kutuları boş olsa da DB dosyası dolu + DB
               // anahtarı yoksa anahtar kaybıdır; bkz. [HiveKeyCrossGuard].
-              encryptedDataPresent:
-                  encryptedBoxDataPresent(dir.path) ||
-                  await HiveKeyCrossGuard.dbDataPresentWithoutKey(
-                    (await getApplicationDocumentsDirectory()).path,
-                  ),
+              encryptedDataPresent: await HiveKeyCrossGuard.hiveKeyLossEvidence(
+                boxDataPresent: encryptedBoxDataPresent(dir.path),
+              ),
             );
 
       await _openV2Boxes();

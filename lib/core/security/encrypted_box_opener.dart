@@ -3,6 +3,7 @@ import 'package:hive_ce/hive.dart';
 
 import 'package:lifeos/core/storage/hive_service.dart';
 import 'package:lifeos/core/security/hive_encryption_service.dart';
+import 'package:lifeos/core/security/hive_key_cross_guard.dart';
 
 /// v2 L-088 + Hive güvenlik dalgası (2026-07-29).
 ///
@@ -49,7 +50,10 @@ class EncryptedBoxOpener {
     try {
       if (debugCipherProvider != null) return await debugCipherProvider!();
       return await HiveEncryptionService.getEncryptionCipher(
-        encryptedDataPresent: await HiveService.encryptedBoxDataPresentOnDisk(),
+        // LIFE-243: init ile aynı bileşik kanıt (Hive kutuları + DB çapraz koruma).
+        encryptedDataPresent: await HiveKeyCrossGuard.hiveKeyLossEvidence(
+          boxDataPresent: await HiveService.encryptedBoxDataPresentOnDisk(),
+        ),
       );
     } catch (e) {
       // Fırlatmak, kutuyu kullanan ÖZELLİĞİ tamamen öldürürdü; düz metin
