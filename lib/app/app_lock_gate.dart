@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show defaultTargetPlatform;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -12,6 +13,11 @@ import 'package:lifeos/shared/design/tokens.dart';
 /// İçerik ağaçta KALIR (durum kaybolmaz) ama kilitliyken boyanmaz, dokunuş
 /// almaz ve erişilebilirlik ağacına girmez. Cihazda doğrulama yöntemi
 /// kalmadıysa kilit kullanıcıyı kendi verisinden dışarıda bırakmaz.
+///
+/// Arka plana geçişte (`hidden/paused`; iOS'ta kilit açıksa `inactive` de)
+/// uygulama değiştirici önizlemesini gizleyen boş bir örtü çizilir; kilit
+/// ayarından bağımsızdır, `resumed`'da kalkar. Örtü anlamsal düğüm taşımaz;
+/// içerik semantiği yalnız kilitliyken sökülür. `FLAG_SECURE` kapsam dışıdır.
 class AppLockGate extends ConsumerStatefulWidget {
   const AppLockGate({super.key, required this.child, this.clock});
 
@@ -27,6 +33,10 @@ class AppLockGate extends ConsumerStatefulWidget {
 class _AppLockGateState extends ConsumerState<AppLockGate>
     with WidgetsBindingObserver {
   bool _locked = false;
+
+  /// Uygulama ön planda değilken (uygulama değiştirici önizlemesi dahil)
+  /// içeriği örter. Kilit ayarından bağımsızdır.
+  bool _covered = false;
   bool _coldStartApplied = false;
   bool _authInFlight = false;
   DateTime? _backgroundedAt;
@@ -65,16 +75,32 @@ class _AppLockGateState extends ConsumerState<AppLockGate>
       case AppLifecycleState.paused:
       case AppLifecycleState.hidden:
         _backgroundedAt ??= _now();
+        if (!_covered) setState(() => _covered = true);
       case AppLifecycleState.resumed:
         final since = _backgroundedAt;
         _backgroundedAt = null;
-        if (_enabled &&
+        final relock =
+            _enabled &&
             since != null &&
-            _now().difference(since) >= kAppLockGrace) {
-          setState(() => _locked = true);
-        }
-        if (_locked) _tryUnlock();
+            _now().difference(since) >= kAppLockGrace;
+        setState(() {
+          _covered = false;
+          if (relock) _locked = true;
+        });
+        // Yeni istem yalnız süre aşıldığında; Face ID iptali (inactive →
+        // resumed) istem döngüsü açmaz. Elle "Kilidi aç" düğmesi durur.
+        if (relock) _tryUnlock();
       case AppLifecycleState.inactive:
+        // iOS: önizleme anlık görüntüsü `inactive`te alınır; ama izin
+        // diyaloğu, gelen arama ve Kontrol Merkezi de `inactive` yapar. Bu
+        // yüzden yalnız kilit açıkken örtülür (kilit kapalıysa en iyi çaba:
+        // `hidden/paused`). Android'de `inactive` (çoklu pencere, PiP)
+        // örtü tetiklemez.
+        if (defaultTargetPlatform == TargetPlatform.iOS &&
+            _enabled &&
+            !_covered) {
+          setState(() => _covered = true);
+        }
       case AppLifecycleState.detached:
         break;
     }
@@ -113,7 +139,32 @@ class _AppLockGateState extends ConsumerState<AppLockGate>
           ),
         ),
         if (_locked) _LockScreen(onUnlock: _tryUnlock),
+        if (_covered && !_locked) const _PrivacyCover(),
       ],
+    );
+  }
+}
+
+/// Arka plana geçişte uygulama değiştiricide görünen önizlemeyi örter.
+/// Metin ve anlamsal düğüm taşımaz: ekran okuyucuya içerik sızdırmaz.
+class _PrivacyCover extends StatelessWidget {
+  const _PrivacyCover();
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = LifePalette.of(context);
+    return ExcludeSemantics(
+      child: ColoredBox(
+        key: const ValueKey('app-privacy-cover'),
+        color: Theme.of(context).scaffoldBackgroundColor,
+        child: Center(
+          child: Icon(
+            Icons.lock_outline,
+            size: 40,
+            color: palette.inkSecondary,
+          ),
+        ),
+      ),
     );
   }
 }
