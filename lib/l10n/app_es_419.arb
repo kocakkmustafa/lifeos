@@ -1064,9 +1064,7 @@
   "healthVitalTrendsHeader": "TENDENCIAS DE SIGNOS VITALES",
   "healthBloodPanelHeader": "PANEL SANGUÍNEO",
   "healthLastBloodPanel": "Último panel sanguíneo",
-  "healthStatusNormal": "Normal",
   "healthNutrientPanelHeader": "PANEL DE NUTRIENTES",
-  "healthStatusLow": "Bajo",
   "healthRecordsHeader": "REGISTROS DE SALUD",
   "healthAllergies": "Alergias",
   "healthNotRecorded": "Sin registrar",
@@ -1189,12 +1187,6 @@
   "healthVitalSignalsTitle": "Señales vitales.",
   "healthBloodworkTopBarLabel": "Salud · Biología · Análisis de sangre",
   "healthAllMarkersTitle": "Todos los marcadores.",
-  "healthMarkersOutOfRangeMeta": "{count} MARCADORES · 3 FUERA DE RANGO",
-  "@healthMarkersOutOfRangeMeta": {
-    "placeholders": {
-      "count": {}
-    }
-  },
   "healthAddPanelButton": "+ Agregar panel",
   "healthDownloadPdf": "Descargar en PDF",
   "healthShareWithDoctor": "Compartir con tu médico",
@@ -1208,16 +1200,9 @@
     }
   },
   "healthMarkerSearchHint": "Buscar marcador…",
-  "healthStatusOutOfOptimal": "Fuera del rango óptimo",
   "healthMarkerNotFound": "No se encontró el marcador",
   "healthEnterNewValue": "Ingresar nuevo valor",
   "healthReferenceRange": "Rango de referencia",
-  "healthStatusOptimal": "Óptimo",
-  "healthStatusBorderlineLong": "En el límite",
-  "healthStatusHigh": "Alto",
-  "healthWhenLow": "Cuando está bajo",
-  "healthWhenHigh": "Cuando está alto",
-  "healthImpactDisclaimer": "Posibles asociaciones, no un diagnóstico: consulta cualquier resultado con un profesional de la salud.",
   "bloodTrendTitle": "Tendencia",
   "bloodTrendSingle": "Necesitas al menos dos análisis para ver una tendencia: la curva aparecerá aquí después del próximo.",
   "bloodTrendLatest": "Más reciente",
@@ -2098,8 +2083,6 @@
   "settingsRowBrainSettingsSub": "Estado del modelo, descarga, privacidad y reinicio del Cerebro",
   "settingsRowProgramsTitle": "Programas",
   "settingsRowProgramsSub": "Programas de varios días, como reinicio matutino de 21 días",
-  "settingsRowHouseholdTitle": "Hogar",
-  "settingsRowHouseholdSub": "Comparte datos con tu familia o pareja",
   "settingsSectionFinance": "FINANZAS",
   "settingsRowCategoryRulesTitle": "Reglas automáticas de categoría",
   "settingsRowCategoryRulesSub": "Asignación de comercio → categoría",
@@ -2192,66 +2175,14 @@
       "error": {}
     }
   },
-  "settingsHouseholdCreateDialogTitle": "Crear hogar",
-  "settingsHouseholdCreateDialogHint": "Inicio",
-  "settingsHouseholdJoinDialogTitle": "Unirse con código",
-  "settingsHouseholdJoinedSnack": "Te uniste al hogar.",
-  "settingsHouseholdOfflineSnack": "Para compartir un hogar, primero crea una cuenta en Configuración → Cuenta.",
   "settingsDialogDismissButton": "Descartar",
   "settingsDialogConfirmButton": "Aceptar",
-  "settingsHouseholdEmptyHero": "Hogar.",
-  "settingsHouseholdEmptyLabel": "AÚN NO HAY HOGAR",
-  "settingsHouseholdEmptyQuote": "“Crea un hogar: tu pareja, hijo o invitado puede compartir contigo las áreas que elijas”.",
-  "settingsHouseholdCreateButton": "Crear hogar",
-  "settingsHouseholdJoinButton": "Unirse con código",
-  "settingsHouseholdDetailHero": "Hogar: {name}.",
-  "@settingsHouseholdDetailHero": {
-    "placeholders": {
-      "name": {}
-    }
-  },
-  "settingsHouseholdMembersShares": "{count} MIEMBROS · 5 ELEMENTOS COMPARTIDOS",
-  "@settingsHouseholdMembersShares": {
-    "placeholders": {
-      "count": {}
-    }
-  },
-  "settingsHouseholdFooterPreview": "Tus opciones se guardaron, pero aún no se comparte nada: el uso compartido entre miembros no está activado. Cuando esté disponible, sabrás exactamente qué será visible antes de que algo salga de tu dispositivo.",
-  "settingsHouseholdUnavailable": "El hogar compartido no está disponible en este momento: este dispositivo no puede acceder al servicio de hogares. No se guardó ni compartió nada. Tus propios datos no cambiaron.",
-  "settingsHouseholdFooter": "El uso compartido es en tiempo real: un registro de un miembro aparece al instante para todos. La persona propietaria siempre puede acceder a todos los datos.",
-  "settingsHouseholdSelf": "Tú",
-  "settingsHouseholdRoleOwnerQuoted": "“propietario”",
-  "settingsHouseholdMemberSince": "miembro\n{date}",
-  "@settingsHouseholdMemberSince": {
-    "placeholders": {
-      "date": {}
-    }
-  },
-  "settingsHouseholdRoleQuoted": "“{role}”",
-  "@settingsHouseholdRoleQuoted": {
-    "placeholders": {
-      "role": {}
-    }
-  },
-  "settingsHouseholdRoleOwner": "propietario",
-  "settingsHouseholdRolePartner": "pareja",
-  "settingsHouseholdRoleGuest": "invitado",
-  "settingsHouseholdShareLevelFull": "acceso completo",
-  "settingsHouseholdShareLevelReadOnly": "solo lectura",
-  "settingsHouseholdShareNotShared": "sin compartir",
   "settingsDomainFinance": "Finanzas",
   "settingsDomainLife": "Vida",
   "settingsDomainHealth": "Salud",
   "settingsDomainVehicle": "Vehículo",
   "settingsDomainCalendar": "Calendario",
   "settingsDomainEducation": "Educación",
-  "settingsHouseholdGenerateInviteLoading": "Generando código de invitación…",
-  "settingsHouseholdGenerateInvite": "Generar código de invitación",
-  "settingsHouseholdInviteHintQuote": "“El código es válido por 72 horas. Un miembro nuevo solo ve los permisos que le otorgues”.",
-  "settingsHouseholdShareCodeQuote": "“Comparte este código: es válido hasta que se una una persona”.",
-  "settingsHouseholdCodeValid72h": "Válido por 72 horas",
-  "settingsHouseholdCopyButton": "Copiar",
-  "settingsHouseholdShareButton": "Compartir",
   "settingsMemoryHero": "Lo que la IA recuerda.",
   "settingsMemoryFactsCount": "{count} DATOS GUARDADOS",
   "@settingsMemoryFactsCount": {
@@ -3280,6 +3211,14 @@
   "authErrorSessionExpired": "Tu sesión venció. Inicia sesión de nuevo.",
   "authErrorSessionChanged": "Tu sesión cambió. Abre un nuevo enlace de restablecimiento para continuar.",
   "authErrorUnavailable": "No pudimos completar esta solicitud. Inténtalo de nuevo.",
+  "authErrorCaptchaFailed": "No se superó la verificación de seguridad. Inténtalo de nuevo.",
+  "authCaptchaLabel": "Verificación de seguridad",
+  "authCheckEmailTitle": "Revisa tu correo",
+  "authCheckEmailBody": "Enviamos un enlace de confirmación a {email}. Ábrelo para terminar de configurar tu cuenta.",
+  "authCheckEmailResend": "Reenviar correo",
+  "authCheckEmailResendIn": "Reenviar en {seconds} s",
+  "authCheckEmailResent": "Correo reenviado.",
+  "authCheckEmailChange": "Usar otra dirección",
   "authErrorNotInThisVersion": "El inicio de sesión con cuenta no está disponible en esta versión. Tus datos permanecen en este teléfono.",
   "onb2HeroTitle": "Una IA que ve toda tu vida.",
   "onb2HeroTitleNoAi": "Toda tu vida, en un solo lugar.",
@@ -4738,8 +4677,6 @@
   "diagnosticsLastGenerated": "Última generación",
   "diagnosticsCopyPath": "Copiar ruta",
   "diagnosticsPathCopied": "Ruta copiada",
-  "settingsHouseholdBackToSettings": "Configuración",
-  "settingsHouseholdCodeCopiedSnack": "Código copiado al portapapeles",
   "aiJournalTitle": "Registro rápido",
   "aiJournalInstruction": "Cuéntame qué hiciste hoy y lo registraré por ti.",
   "aiJournalHint": "p. ej., “Entrené 45 min, comí ensalada de pollo de unas 500 cal, tomé 2 L de agua y estudié matemáticas 30 min”",

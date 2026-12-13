@@ -24,16 +24,26 @@ final class AuthenticatedAccountFixture implements AuthService {
   Future<AuthUser?> signInWithPassword({
     required String email,
     required String password,
+    String? captchaToken,
   }) async => user;
   @override
   Future<AuthUser?> signUp({
     required String email,
     required String password,
+    String? captchaToken,
   }) async => user;
   @override
   Future<void> signOut() async {}
   @override
-  Future<void> sendPasswordReset({required String email}) async {}
+  Future<void> resendSignupConfirmation({
+    required String email,
+    String? captchaToken,
+  }) async {}
+  @override
+  Future<void> sendPasswordReset({
+    required String email,
+    String? captchaToken,
+  }) async {}
   @override
   Future<void> updatePassword({required String newPassword}) async {}
   @override

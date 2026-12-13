@@ -26,6 +26,55 @@ import Vision
     if let registrar = engineBridge.pluginRegistry.registrar(forPlugin: "BackupExclusionBridge") {
       BackupExclusionBridge.register(with: registrar)
     }
+    PrivacyCover.installOnce()
+  }
+}
+
+/// YENİ-57 (iOS): sahne etkinliğini yitirince (uygulama değiştirici, denetim
+/// merkezi, çağrı) son ekran görüntüsü sistemin önizlemesine girer. Sağlık ve
+/// finans verisi göründüğü için pencerenin üstüne düz renkli bir örtü
+/// konur, sahne etkinleşince kaldırılır. Kilit açık ya da kapalı fark etmez;
+/// Flutter tarafı (AppLockGate örtüsü) değişmez. Renk LaunchScreen zeminidir;
+/// logo ve metin yok.
+private final class PrivacyCover {
+  private static var installed = false
+  private static let tag = 0x4C4F_5333
+  private static var observers: [NSObjectProtocol] = []
+
+  static func installOnce() {
+    guard !installed else { return }
+    installed = true
+    let center = NotificationCenter.default
+    observers.append(
+      center.addObserver(
+        forName: UIScene.willDeactivateNotification, object: nil, queue: .main
+      ) { note in
+        if let scene = note.object as? UIWindowScene { cover(scene) }
+      })
+    observers.append(
+      center.addObserver(
+        forName: UIScene.didActivateNotification, object: nil, queue: .main
+      ) { note in
+        if let scene = note.object as? UIWindowScene { uncover(scene) }
+      })
+  }
+
+  private static func cover(_ scene: UIWindowScene) {
+    for window in scene.windows where window.viewWithTag(tag) == nil {
+      let view = UIView(frame: window.bounds)
+      view.tag = tag
+      view.autoresizingMask = [.flexibleWidth, .flexibleHeight]
+      view.backgroundColor = UIColor(
+        red: 0.05882352941, green: 0.07450980392, blue: 0.12941176471, alpha: 1)
+      view.isUserInteractionEnabled = false
+      window.addSubview(view)
+    }
+  }
+
+  private static func uncover(_ scene: UIWindowScene) {
+    for window in scene.windows {
+      window.viewWithTag(tag)?.removeFromSuperview()
+    }
   }
 }
 

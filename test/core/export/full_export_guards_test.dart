@@ -9,6 +9,8 @@ import 'package:lifeos/core/export/export_value_codec.dart';
 import 'package:lifeos/core/export/full_export_service.dart';
 import 'package:lifeos/core/security/encrypted_box_opener.dart';
 
+import '../../helpers/test_box_cipher.dart';
+
 Map<String, String> _unzip(List<int> bytes) => {
   for (final f in ZipDecoder().decodeBytes(bytes).files)
     if (f.isFile) f.name: utf8.decode(f.content as List<int>),
@@ -38,7 +40,10 @@ void main() {
   setUpAll(() async {
     tmp = await Directory.systemTemp.createTemp('full_export_guards');
     Hive.init(tmp.path);
-    EncryptedBoxOpener.debugCipherProvider = () async => null;
+    // LIFE-234: anahtarsız (null) sağlayıcıyla açıcı artık kutuyu düz AÇMAZ,
+    // fırlatır; "başka akışın open çağrısı" senaryosu anahtarlı uygulamayı
+    // taklit eder (test anahtarı).
+    useTestBoxCipher();
     // Uygulama bu kutuları `Box<Map>` olarak açar; veri de Map'tir.
     final pre = await Hive.openBox<Map>('lifeos_lifestyle');
     await pre.put('guest::k', {'v': 'degerA'});
@@ -48,7 +53,7 @@ void main() {
   });
 
   tearDownAll(() async {
-    EncryptedBoxOpener.debugCipherProvider = null;
+    clearTestBoxCipher();
     await Hive.close();
     await tmp.delete(recursive: true);
   });
@@ -82,6 +87,11 @@ void main() {
   test(
     '(a) eşzamanlı iki dışa aktarım + başka akışın open çağrısı: hata yok, kutu açık',
     () async {
+      // LIFE-234: anahtarlı açıcı kayıtsız düz kutuyu göçürür; göç ile
+      // dışa aktarım yarışı bu testin konusu değil (ayrı bilet). Kutu önce
+      // tek başına göçer ve kapanır; eşzamanlı koşu kayıtlı kutuda yapılır.
+      final migrated = await EncryptedBoxOpener.open<Map>('lifeos_lifestyle');
+      await migrated.close();
       final results = await Future.wait<Object>([
         service().buildZip(),
         service().buildZip(),
@@ -101,7 +111,9 @@ void main() {
   );
 
   test('(a) kutuyu başka akış açmış: açık olan okunur, açık kalır', () async {
-    final other = await Hive.openBox<Map>('lifeos_lifestyle');
+    // LIFE-234: önceki test kutuyu açıcıyla şifreliye göçürmüş olabilir;
+    // "başka akış" uygulamanın kendi açıcısıdır (düz/şifreli iki durumda da).
+    final other = await EncryptedBoxOpener.open<Map>('lifeos_lifestyle');
     final zip = _unzip(await service().buildZip());
     expect(zip['boxes/lifeos_lifestyle.json'], contains('degerA'));
     expect(other.isOpen, isTrue);

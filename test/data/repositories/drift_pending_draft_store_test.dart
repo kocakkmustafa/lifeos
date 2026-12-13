@@ -7,6 +7,8 @@ import 'package:drift/drift.dart' show Variable;
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hive_ce/hive.dart';
+
+import '../../helpers/test_box_cipher.dart';
 import 'package:lifeos/data/database/app_database.dart';
 import 'package:lifeos/data/repositories/drift_capture_candidate_store.dart';
 import 'package:lifeos/data/repositories/drift_pending_draft_store.dart';
@@ -189,8 +191,10 @@ void main() {
     setUp(() {
       dir = Directory.systemTemp.createTempSync('draft_purge_');
       Hive.init(dir.path);
+      useTestBoxCipher();
     });
     tearDown(() async {
+      clearTestBoxCipher();
       await Hive.close();
       dir.deleteSync(recursive: true);
     });

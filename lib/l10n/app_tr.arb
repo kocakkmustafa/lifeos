@@ -1058,9 +1058,7 @@
   "healthVitalTrendsHeader": "VITAL TRENDLER",
   "healthBloodPanelHeader": "KAN PANELİ",
   "healthLastBloodPanel": "Son kan paneli",
-  "healthStatusNormal": "Normal",
   "healthNutrientPanelHeader": "BESİN PANELİ",
-  "healthStatusLow": "Düşük",
   "healthRecordsHeader": "SAĞLIK KAYITLARI",
   "healthAllergies": "Alerjiler",
   "healthNotRecorded": "Kaydedilmemiş",
@@ -1182,12 +1180,6 @@
   "healthVitalSignalsTitle": "Yaşamsal sinyaller.",
   "healthBloodworkTopBarLabel": "Sağlık · Biyoloji · Kan tahlili",
   "healthAllMarkersTitle": "Tüm marker'lar.",
-  "healthMarkersOutOfRangeMeta": "{count} MARKER · 3 SINIR DIŞI",
-  "@healthMarkersOutOfRangeMeta": {
-    "placeholders": {
-      "count": {}
-    }
-  },
   "healthAddPanelButton": "+ Panel ekle",
   "healthDownloadPdf": "PDF olarak indir",
   "healthShareWithDoctor": "Doktora paylaş",
@@ -1201,16 +1193,9 @@
     }
   },
   "healthMarkerSearchHint": "Marker ara…",
-  "healthStatusOutOfOptimal": "Optimal dışı",
   "healthMarkerNotFound": "Marker bulunamadı",
   "healthEnterNewValue": "Yeni değer gir",
   "healthReferenceRange": "Referans aralığı",
-  "healthStatusOptimal": "Optimal",
-  "healthStatusBorderlineLong": "Sınırda",
-  "healthStatusHigh": "Yüksek",
-  "healthWhenLow": "Düşük olduğunda",
-  "healthWhenHigh": "Yüksek olduğunda",
-  "healthImpactDisclaimer": "Olası ilişkiler; tanı değildir — sonuçları bir hekimle değerlendir.",
   "bloodTrendTitle": "Trend",
   "bloodTrendSingle": "Trend için en az iki test gerekli — sonraki tahlilinde burada eğrini göreceksin",
   "bloodTrendLatest": "Son",
@@ -2093,8 +2078,6 @@
   "settingsRowBrainSettingsSub": "Model durumu + indirme + gizlilik + beyni sıfırla",
   "settingsRowProgramsTitle": "Programlar",
   "settingsRowProgramsSub": "Çok günlük programlar — 21 günlük sabah yenilenmesi, vb.",
-  "settingsRowHouseholdTitle": "Hane",
-  "settingsRowHouseholdSub": "Aile / eşle veri paylaşımı",
   "settingsSectionFinance": "FİNANS",
   "settingsRowCategoryRulesTitle": "Otomatik kategori kuralları",
   "settingsRowCategoryRulesSub": "İşletme → kategori atama",
@@ -2187,66 +2170,14 @@
       "error": {}
     }
   },
-  "settingsHouseholdCreateDialogTitle": "Hane oluştur",
-  "settingsHouseholdCreateDialogHint": "Ev",
-  "settingsHouseholdJoinDialogTitle": "Kodla katıl",
-  "settingsHouseholdJoinedSnack": "Haneye katıldın.",
-  "settingsHouseholdOfflineSnack": "Hane paylaşımı için önce bir hesap aç — Ayarlar → Hesap.",
   "settingsDialogDismissButton": "Vazgeç",
   "settingsDialogConfirmButton": "Tamam",
-  "settingsHouseholdEmptyHero": "Hane.",
-  "settingsHouseholdEmptyLabel": "HENÜZ HANE YOK",
-  "settingsHouseholdEmptyQuote": "\"Bir hane oluştur — eşin, çocuğun, konuğun istediğin alanları seninle paylaşabilir.\"",
-  "settingsHouseholdCreateButton": "Hane oluştur",
-  "settingsHouseholdJoinButton": "Kodla katıl",
-  "settingsHouseholdDetailHero": "Hane: {name}.",
-  "@settingsHouseholdDetailHero": {
-    "placeholders": {
-      "name": {}
-    }
-  },
-  "settingsHouseholdMembersShares": "{count} ÜYE · 5 PAYLAŞIM",
-  "@settingsHouseholdMembersShares": {
-    "placeholders": {
-      "count": {}
-    }
-  },
-  "settingsHouseholdFooterPreview": "Tercihlerin kaydediliyor ama henüz hiçbir şey paylaşılmıyor: üyeler arası paylaşım açık değil. Devreye girdiğinde, cihazından hiçbir şey çıkmadan önce neyin görüneceği sana açıkça söylenecek.",
-  "settingsHouseholdUnavailable": "Ortak hane şu an kullanılamıyor: bu cihaz hane servisine ulaşamıyor. Hiçbir şey kaydedilmedi ve paylaşılmadı. Kendi verine dokunulmadı.",
-  "settingsHouseholdFooter": "Paylaşım gerçek zamanlıdır; bir üyenin yaptığı kayıt herkeste anında görünür. Sahip her zaman tüm verilere erişebilir.",
-  "settingsHouseholdSelf": "Sen",
-  "settingsHouseholdRoleOwnerQuoted": "\"sahip\"",
-  "settingsHouseholdMemberSince": "üye\n{date}",
-  "@settingsHouseholdMemberSince": {
-    "placeholders": {
-      "date": {}
-    }
-  },
-  "settingsHouseholdRoleQuoted": "\"{role}\"",
-  "@settingsHouseholdRoleQuoted": {
-    "placeholders": {
-      "role": {}
-    }
-  },
-  "settingsHouseholdRoleOwner": "sahip",
-  "settingsHouseholdRolePartner": "eş",
-  "settingsHouseholdRoleGuest": "konuk",
-  "settingsHouseholdShareLevelFull": "tam erişim",
-  "settingsHouseholdShareLevelReadOnly": "salt-okunur",
-  "settingsHouseholdShareNotShared": "paylaşılmıyor",
   "settingsDomainFinance": "Finans",
   "settingsDomainLife": "Yaşam",
   "settingsDomainHealth": "Sağlık",
   "settingsDomainVehicle": "Araç",
   "settingsDomainCalendar": "Takvim",
   "settingsDomainEducation": "Eğitim",
-  "settingsHouseholdGenerateInviteLoading": "Davet kodu üretiliyor…",
-  "settingsHouseholdGenerateInvite": "Davet kodu üret",
-  "settingsHouseholdInviteHintQuote": "\"Kod 72 saat geçerli. Yeni üye yalnızca senin verdiğin izinleri görür.\"",
-  "settingsHouseholdShareCodeQuote": "\"Bu kodu paylaş — bir kişi katılana kadar geçerli.\"",
-  "settingsHouseholdCodeValid72h": "72 saat geçerli",
-  "settingsHouseholdCopyButton": "Kopyala",
-  "settingsHouseholdShareButton": "Paylaş",
   "settingsMemoryHero": "AI'ın hatırladığı.",
   "settingsMemoryFactsCount": "{count} GERÇEK KAYITLI",
   "@settingsMemoryFactsCount": {
@@ -3279,6 +3210,14 @@
   "authErrorSessionExpired": "Oturumunun süresi dolmuş. Yeniden giriş yap.",
   "authErrorSessionChanged": "Oturumun değişti. Devam etmek için yeni bir sıfırlama bağlantısı aç.",
   "authErrorUnavailable": "İşlem tamamlanamadı. Yeniden dene.",
+  "authErrorCaptchaFailed": "Güvenlik doğrulaması geçilemedi. Yeniden dene.",
+  "authCaptchaLabel": "Güvenlik doğrulaması",
+  "authCheckEmailTitle": "E-postanı kontrol et",
+  "authCheckEmailBody": "{email} adresine bir onay bağlantısı gönderdik. Hesabını tamamlamak için bağlantıyı aç.",
+  "authCheckEmailResend": "E-postayı yeniden gönder",
+  "authCheckEmailResendIn": "{seconds} sn sonra yeniden gönder",
+  "authCheckEmailResent": "E-posta yeniden gönderildi.",
+  "authCheckEmailChange": "Adresi değiştir",
   "authErrorNotInThisVersion": "Bu sürümde hesap girişi kullanılamıyor. Verilerin bu telefonda durur.",
   "onb2HeroTitle": "Hayatının tamamını gören bir AI.",
   "onb2HeroTitleNoAi": "Hayatının tamamı, tek bir yerde.",
@@ -4653,8 +4592,6 @@
   "diagnosticsLastGenerated": "Son üretilen",
   "diagnosticsCopyPath": "Yolu kopyala",
   "diagnosticsPathCopied": "Yol kopyalandı",
-  "settingsHouseholdBackToSettings": "Ayarlar",
-  "settingsHouseholdCodeCopiedSnack": "Kod panoya kopyalandı",
   "aiJournalTitle": "Hızlı Giriş",
   "aiJournalInstruction": "Bugün ne yaptığını anlat, senin için kaydedeyim.",
   "aiJournalHint": "örn. \"45 dk antrenman yaptım, ~500 kalori tavuklu salata yedim, 2 L su içtim, 30 dk matematik çalıştım\"",

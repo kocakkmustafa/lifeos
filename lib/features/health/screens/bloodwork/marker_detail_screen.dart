@@ -6,7 +6,7 @@ import 'package:lifeos/features/health/presentation/widgets/health_detail_parts.
 import 'package:lifeos/features/health/screens/bloodwork/bloodwork_catalog.dart';
 import 'package:lifeos/features/health/screens/bloodwork/bloodwork_catalog_copy.dart';
 import 'package:lifeos/features/health/screens/bloodwork/bloodwork_screen.dart'
-    show bloodworkEntriesProvider, bloodFmt, bloodStatusTone;
+    show bloodworkEntriesProvider, bloodFmt;
 import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/shared/design/life_kit.dart';
 import 'package:lifeos/shared/design/life_strings.dart';
@@ -63,9 +63,11 @@ class MarkerDetailScreen extends ConsumerWidget {
               label:
                   '${marker.shortName} · ${healthShortDate(context, latest.date)}',
               value: '${bloodFmt(latest.value)} ${marker.unit}',
-              caption:
-                  '${marker.statusFor(latest.value).labelOf(l10n)} · '
-                  '${s.bloodReference(bloodFmt(marker.refLow), bloodFmt(marker.refHigh), marker.unit)}',
+              caption: s.bloodReference(
+                bloodFmt(marker.refLow),
+                bloodFmt(marker.refHigh),
+                marker.unit,
+              ),
             )
           else
             LifeCard(
@@ -108,9 +110,6 @@ class _RangeCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final p = LifePalette.of(context);
-    final oLow = marker.optimalLow ?? marker.refLow;
-    final oHigh = marker.optimalHigh ?? marker.refHigh;
     return LifeCard(
       title: l10n.healthReferenceRange,
       child: Column(
@@ -124,26 +123,6 @@ class _RangeCard extends StatelessWidget {
             refHigh: marker.refHigh,
             unit: marker.unit,
           ),
-          const SizedBox(height: 14),
-          Wrap(
-            spacing: 8,
-            runSpacing: 8,
-            children: [
-              for (final st in BloodMarkerStatus.values)
-                HealthPill(
-                  label: st.labelOf(l10n),
-                  tone: bloodStatusTone(p, st),
-                ),
-            ],
-          ),
-          if (marker.optimalLow != null || marker.optimalHigh != null) ...[
-            const SizedBox(height: 14),
-            Text(
-              '${l10n.healthStatusOptimal}: ${bloodFmt(oLow)} – '
-              '${bloodFmt(oHigh)} ${marker.unit}',
-              style: LifeType.caption(context).copyWith(color: p.accentText),
-            ),
-          ],
         ],
       ),
     );
@@ -158,16 +137,10 @@ class _RangeBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final p = LifePalette.of(context);
-    final oLow = marker.optimalLow ?? marker.refLow;
-    final oHigh = marker.optimalHigh ?? marker.refHigh;
-    final span = marker.refHigh - marker.refLow;
-    double pos(double v) =>
-        span > 0 ? ((v - marker.refLow) / span).clamp(0.0, 1.0) : 0.5;
+    double pos(double v) => marker.normalize(v);
     return LayoutBuilder(
       builder: (ctx, c) {
         final w = c.maxWidth;
-        final a = w * pos(oLow);
-        final b = w * pos(oHigh);
         return SizedBox(
           height: 16,
           child: Stack(
@@ -181,18 +154,6 @@ class _RangeBar extends StatelessWidget {
                 child: DecoratedBox(
                   decoration: BoxDecoration(
                     color: p.barTrack,
-                    borderRadius: BorderRadius.circular(LifeTokens.radiusPill),
-                  ),
-                ),
-              ),
-              Positioned(
-                left: a,
-                width: (b - a).clamp(2.0, w),
-                top: 4,
-                height: 8,
-                child: DecoratedBox(
-                  decoration: BoxDecoration(
-                    color: p.accent.withValues(alpha: .45),
                     borderRadius: BorderRadius.circular(LifeTokens.radiusPill),
                   ),
                 ),
