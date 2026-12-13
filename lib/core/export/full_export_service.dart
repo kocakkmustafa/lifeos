@@ -139,6 +139,11 @@ class FullExportService {
   /// Kapsam dışı Drift tabloları (SQL adı) ve gerekçeleri.
   static const Map<String, String> excludedTables = {
     'vectors': 'derived: embedding vectors, regenerated from the notes',
+    // LIFE-099b: yazım günlüğü YALNIZ YEREL (Dayanak §3); önceki değer
+    // baytları içerir, dışa aktarıma ve eşitlemeye girmez.
+    'write_journals': 'local only: write-ahead journal, never exported/synced',
+    'write_journal_steps':
+        'local only: write-ahead journal step marks, never exported/synced',
   };
 
   /// Zaten açıksa açık olanı döner (ikinci kez AÇMAZ). `boxExists` beklerken

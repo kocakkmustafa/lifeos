@@ -25930,6 +25930,939 @@ class PendingCaptureDraftsCompanion
   }
 }
 
+class $WriteJournalsTable extends WriteJournals
+    with TableInfo<$WriteJournalsTable, WriteJournalRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $WriteJournalsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _journalIdMeta = const VerificationMeta(
+    'journalId',
+  );
+  @override
+  late final GeneratedColumn<String> journalId = GeneratedColumn<String>(
+    'journal_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _tsMeta = const VerificationMeta('ts');
+  @override
+  late final GeneratedColumn<int> ts = GeneratedColumn<int>(
+    'ts',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _sourceMeta = const VerificationMeta('source');
+  @override
+  late final GeneratedColumn<String> source = GeneratedColumn<String>(
+    'source',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _originMeta = const VerificationMeta('origin');
+  @override
+  late final GeneratedColumn<String> origin = GeneratedColumn<String>(
+    'origin',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _kindMeta = const VerificationMeta('kind');
+  @override
+  late final GeneratedColumn<String> kind = GeneratedColumn<String>(
+    'kind',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _opMeta = const VerificationMeta('op');
+  @override
+  late final GeneratedColumn<String> op = GeneratedColumn<String>(
+    'op',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _recordIdMeta = const VerificationMeta(
+    'recordId',
+  );
+  @override
+  late final GeneratedColumn<String> recordId = GeneratedColumn<String>(
+    'record_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _occurredAtMeta = const VerificationMeta(
+    'occurredAt',
+  );
+  @override
+  late final GeneratedColumn<int> occurredAt = GeneratedColumn<int>(
+    'occurred_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _statusMeta = const VerificationMeta('status');
+  @override
+  late final GeneratedColumn<String> status = GeneratedColumn<String>(
+    'status',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _stepCountMeta = const VerificationMeta(
+    'stepCount',
+  );
+  @override
+  late final GeneratedColumn<int> stepCount = GeneratedColumn<int>(
+    'step_count',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _schemaVersionMeta = const VerificationMeta(
+    'schemaVersion',
+  );
+  @override
+  late final GeneratedColumn<int> schemaVersion = GeneratedColumn<int>(
+    'schema_version',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _inverseEncMeta = const VerificationMeta(
+    'inverseEnc',
+  );
+  @override
+  late final GeneratedColumn<Uint8List> inverseEnc = GeneratedColumn<Uint8List>(
+    'inverse_enc',
+    aliasedName,
+    false,
+    type: DriftSqlType.blob,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    journalId,
+    ts,
+    source,
+    origin,
+    kind,
+    op,
+    recordId,
+    occurredAt,
+    status,
+    stepCount,
+    schemaVersion,
+    inverseEnc,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'write_journals';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<WriteJournalRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('journal_id')) {
+      context.handle(
+        _journalIdMeta,
+        journalId.isAcceptableOrUnknown(data['journal_id']!, _journalIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_journalIdMeta);
+    }
+    if (data.containsKey('ts')) {
+      context.handle(_tsMeta, ts.isAcceptableOrUnknown(data['ts']!, _tsMeta));
+    } else if (isInserting) {
+      context.missing(_tsMeta);
+    }
+    if (data.containsKey('source')) {
+      context.handle(
+        _sourceMeta,
+        source.isAcceptableOrUnknown(data['source']!, _sourceMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_sourceMeta);
+    }
+    if (data.containsKey('origin')) {
+      context.handle(
+        _originMeta,
+        origin.isAcceptableOrUnknown(data['origin']!, _originMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_originMeta);
+    }
+    if (data.containsKey('kind')) {
+      context.handle(
+        _kindMeta,
+        kind.isAcceptableOrUnknown(data['kind']!, _kindMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_kindMeta);
+    }
+    if (data.containsKey('op')) {
+      context.handle(_opMeta, op.isAcceptableOrUnknown(data['op']!, _opMeta));
+    } else if (isInserting) {
+      context.missing(_opMeta);
+    }
+    if (data.containsKey('record_id')) {
+      context.handle(
+        _recordIdMeta,
+        recordId.isAcceptableOrUnknown(data['record_id']!, _recordIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_recordIdMeta);
+    }
+    if (data.containsKey('occurred_at')) {
+      context.handle(
+        _occurredAtMeta,
+        occurredAt.isAcceptableOrUnknown(data['occurred_at']!, _occurredAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_occurredAtMeta);
+    }
+    if (data.containsKey('status')) {
+      context.handle(
+        _statusMeta,
+        status.isAcceptableOrUnknown(data['status']!, _statusMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_statusMeta);
+    }
+    if (data.containsKey('step_count')) {
+      context.handle(
+        _stepCountMeta,
+        stepCount.isAcceptableOrUnknown(data['step_count']!, _stepCountMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_stepCountMeta);
+    }
+    if (data.containsKey('schema_version')) {
+      context.handle(
+        _schemaVersionMeta,
+        schemaVersion.isAcceptableOrUnknown(
+          data['schema_version']!,
+          _schemaVersionMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_schemaVersionMeta);
+    }
+    if (data.containsKey('inverse_enc')) {
+      context.handle(
+        _inverseEncMeta,
+        inverseEnc.isAcceptableOrUnknown(data['inverse_enc']!, _inverseEncMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_inverseEncMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {journalId};
+  @override
+  WriteJournalRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return WriteJournalRow(
+      journalId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}journal_id'],
+      )!,
+      ts: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}ts'],
+      )!,
+      source: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}source'],
+      )!,
+      origin: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}origin'],
+      )!,
+      kind: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}kind'],
+      )!,
+      op: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}op'],
+      )!,
+      recordId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}record_id'],
+      )!,
+      occurredAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}occurred_at'],
+      )!,
+      status: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}status'],
+      )!,
+      stepCount: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}step_count'],
+      )!,
+      schemaVersion: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}schema_version'],
+      )!,
+      inverseEnc: attachedDatabase.typeMapping.read(
+        DriftSqlType.blob,
+        data['${effectivePrefix}inverse_enc'],
+      )!,
+    );
+  }
+
+  @override
+  $WriteJournalsTable createAlias(String alias) {
+    return $WriteJournalsTable(attachedDatabase, alias);
+  }
+}
+
+class WriteJournalRow extends DataClass implements Insertable<WriteJournalRow> {
+  final String journalId;
+  final int ts;
+
+  /// `WriteSource.name`.
+  final String source;
+
+  /// `WriteOrigin.name`.
+  final String origin;
+  final String kind;
+
+  /// `WriteOp.name`.
+  final String op;
+  final String recordId;
+  final int occurredAt;
+
+  /// `JournalStatus.name`.
+  final String status;
+  final int stepCount;
+  final int schemaVersion;
+  final Uint8List inverseEnc;
+  const WriteJournalRow({
+    required this.journalId,
+    required this.ts,
+    required this.source,
+    required this.origin,
+    required this.kind,
+    required this.op,
+    required this.recordId,
+    required this.occurredAt,
+    required this.status,
+    required this.stepCount,
+    required this.schemaVersion,
+    required this.inverseEnc,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['journal_id'] = Variable<String>(journalId);
+    map['ts'] = Variable<int>(ts);
+    map['source'] = Variable<String>(source);
+    map['origin'] = Variable<String>(origin);
+    map['kind'] = Variable<String>(kind);
+    map['op'] = Variable<String>(op);
+    map['record_id'] = Variable<String>(recordId);
+    map['occurred_at'] = Variable<int>(occurredAt);
+    map['status'] = Variable<String>(status);
+    map['step_count'] = Variable<int>(stepCount);
+    map['schema_version'] = Variable<int>(schemaVersion);
+    map['inverse_enc'] = Variable<Uint8List>(inverseEnc);
+    return map;
+  }
+
+  WriteJournalsCompanion toCompanion(bool nullToAbsent) {
+    return WriteJournalsCompanion(
+      journalId: Value(journalId),
+      ts: Value(ts),
+      source: Value(source),
+      origin: Value(origin),
+      kind: Value(kind),
+      op: Value(op),
+      recordId: Value(recordId),
+      occurredAt: Value(occurredAt),
+      status: Value(status),
+      stepCount: Value(stepCount),
+      schemaVersion: Value(schemaVersion),
+      inverseEnc: Value(inverseEnc),
+    );
+  }
+
+  factory WriteJournalRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return WriteJournalRow(
+      journalId: serializer.fromJson<String>(json['journalId']),
+      ts: serializer.fromJson<int>(json['ts']),
+      source: serializer.fromJson<String>(json['source']),
+      origin: serializer.fromJson<String>(json['origin']),
+      kind: serializer.fromJson<String>(json['kind']),
+      op: serializer.fromJson<String>(json['op']),
+      recordId: serializer.fromJson<String>(json['recordId']),
+      occurredAt: serializer.fromJson<int>(json['occurredAt']),
+      status: serializer.fromJson<String>(json['status']),
+      stepCount: serializer.fromJson<int>(json['stepCount']),
+      schemaVersion: serializer.fromJson<int>(json['schemaVersion']),
+      inverseEnc: serializer.fromJson<Uint8List>(json['inverseEnc']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'journalId': serializer.toJson<String>(journalId),
+      'ts': serializer.toJson<int>(ts),
+      'source': serializer.toJson<String>(source),
+      'origin': serializer.toJson<String>(origin),
+      'kind': serializer.toJson<String>(kind),
+      'op': serializer.toJson<String>(op),
+      'recordId': serializer.toJson<String>(recordId),
+      'occurredAt': serializer.toJson<int>(occurredAt),
+      'status': serializer.toJson<String>(status),
+      'stepCount': serializer.toJson<int>(stepCount),
+      'schemaVersion': serializer.toJson<int>(schemaVersion),
+      'inverseEnc': serializer.toJson<Uint8List>(inverseEnc),
+    };
+  }
+
+  WriteJournalRow copyWith({
+    String? journalId,
+    int? ts,
+    String? source,
+    String? origin,
+    String? kind,
+    String? op,
+    String? recordId,
+    int? occurredAt,
+    String? status,
+    int? stepCount,
+    int? schemaVersion,
+    Uint8List? inverseEnc,
+  }) => WriteJournalRow(
+    journalId: journalId ?? this.journalId,
+    ts: ts ?? this.ts,
+    source: source ?? this.source,
+    origin: origin ?? this.origin,
+    kind: kind ?? this.kind,
+    op: op ?? this.op,
+    recordId: recordId ?? this.recordId,
+    occurredAt: occurredAt ?? this.occurredAt,
+    status: status ?? this.status,
+    stepCount: stepCount ?? this.stepCount,
+    schemaVersion: schemaVersion ?? this.schemaVersion,
+    inverseEnc: inverseEnc ?? this.inverseEnc,
+  );
+  WriteJournalRow copyWithCompanion(WriteJournalsCompanion data) {
+    return WriteJournalRow(
+      journalId: data.journalId.present ? data.journalId.value : this.journalId,
+      ts: data.ts.present ? data.ts.value : this.ts,
+      source: data.source.present ? data.source.value : this.source,
+      origin: data.origin.present ? data.origin.value : this.origin,
+      kind: data.kind.present ? data.kind.value : this.kind,
+      op: data.op.present ? data.op.value : this.op,
+      recordId: data.recordId.present ? data.recordId.value : this.recordId,
+      occurredAt: data.occurredAt.present
+          ? data.occurredAt.value
+          : this.occurredAt,
+      status: data.status.present ? data.status.value : this.status,
+      stepCount: data.stepCount.present ? data.stepCount.value : this.stepCount,
+      schemaVersion: data.schemaVersion.present
+          ? data.schemaVersion.value
+          : this.schemaVersion,
+      inverseEnc: data.inverseEnc.present
+          ? data.inverseEnc.value
+          : this.inverseEnc,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('WriteJournalRow(')
+          ..write('journalId: $journalId, ')
+          ..write('ts: $ts, ')
+          ..write('source: $source, ')
+          ..write('origin: $origin, ')
+          ..write('kind: $kind, ')
+          ..write('op: $op, ')
+          ..write('recordId: $recordId, ')
+          ..write('occurredAt: $occurredAt, ')
+          ..write('status: $status, ')
+          ..write('stepCount: $stepCount, ')
+          ..write('schemaVersion: $schemaVersion, ')
+          ..write('inverseEnc: $inverseEnc')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    journalId,
+    ts,
+    source,
+    origin,
+    kind,
+    op,
+    recordId,
+    occurredAt,
+    status,
+    stepCount,
+    schemaVersion,
+    $driftBlobEquality.hash(inverseEnc),
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is WriteJournalRow &&
+          other.journalId == this.journalId &&
+          other.ts == this.ts &&
+          other.source == this.source &&
+          other.origin == this.origin &&
+          other.kind == this.kind &&
+          other.op == this.op &&
+          other.recordId == this.recordId &&
+          other.occurredAt == this.occurredAt &&
+          other.status == this.status &&
+          other.stepCount == this.stepCount &&
+          other.schemaVersion == this.schemaVersion &&
+          $driftBlobEquality.equals(other.inverseEnc, this.inverseEnc));
+}
+
+class WriteJournalsCompanion extends UpdateCompanion<WriteJournalRow> {
+  final Value<String> journalId;
+  final Value<int> ts;
+  final Value<String> source;
+  final Value<String> origin;
+  final Value<String> kind;
+  final Value<String> op;
+  final Value<String> recordId;
+  final Value<int> occurredAt;
+  final Value<String> status;
+  final Value<int> stepCount;
+  final Value<int> schemaVersion;
+  final Value<Uint8List> inverseEnc;
+  final Value<int> rowid;
+  const WriteJournalsCompanion({
+    this.journalId = const Value.absent(),
+    this.ts = const Value.absent(),
+    this.source = const Value.absent(),
+    this.origin = const Value.absent(),
+    this.kind = const Value.absent(),
+    this.op = const Value.absent(),
+    this.recordId = const Value.absent(),
+    this.occurredAt = const Value.absent(),
+    this.status = const Value.absent(),
+    this.stepCount = const Value.absent(),
+    this.schemaVersion = const Value.absent(),
+    this.inverseEnc = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  WriteJournalsCompanion.insert({
+    required String journalId,
+    required int ts,
+    required String source,
+    required String origin,
+    required String kind,
+    required String op,
+    required String recordId,
+    required int occurredAt,
+    required String status,
+    required int stepCount,
+    required int schemaVersion,
+    required Uint8List inverseEnc,
+    this.rowid = const Value.absent(),
+  }) : journalId = Value(journalId),
+       ts = Value(ts),
+       source = Value(source),
+       origin = Value(origin),
+       kind = Value(kind),
+       op = Value(op),
+       recordId = Value(recordId),
+       occurredAt = Value(occurredAt),
+       status = Value(status),
+       stepCount = Value(stepCount),
+       schemaVersion = Value(schemaVersion),
+       inverseEnc = Value(inverseEnc);
+  static Insertable<WriteJournalRow> custom({
+    Expression<String>? journalId,
+    Expression<int>? ts,
+    Expression<String>? source,
+    Expression<String>? origin,
+    Expression<String>? kind,
+    Expression<String>? op,
+    Expression<String>? recordId,
+    Expression<int>? occurredAt,
+    Expression<String>? status,
+    Expression<int>? stepCount,
+    Expression<int>? schemaVersion,
+    Expression<Uint8List>? inverseEnc,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (journalId != null) 'journal_id': journalId,
+      if (ts != null) 'ts': ts,
+      if (source != null) 'source': source,
+      if (origin != null) 'origin': origin,
+      if (kind != null) 'kind': kind,
+      if (op != null) 'op': op,
+      if (recordId != null) 'record_id': recordId,
+      if (occurredAt != null) 'occurred_at': occurredAt,
+      if (status != null) 'status': status,
+      if (stepCount != null) 'step_count': stepCount,
+      if (schemaVersion != null) 'schema_version': schemaVersion,
+      if (inverseEnc != null) 'inverse_enc': inverseEnc,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  WriteJournalsCompanion copyWith({
+    Value<String>? journalId,
+    Value<int>? ts,
+    Value<String>? source,
+    Value<String>? origin,
+    Value<String>? kind,
+    Value<String>? op,
+    Value<String>? recordId,
+    Value<int>? occurredAt,
+    Value<String>? status,
+    Value<int>? stepCount,
+    Value<int>? schemaVersion,
+    Value<Uint8List>? inverseEnc,
+    Value<int>? rowid,
+  }) {
+    return WriteJournalsCompanion(
+      journalId: journalId ?? this.journalId,
+      ts: ts ?? this.ts,
+      source: source ?? this.source,
+      origin: origin ?? this.origin,
+      kind: kind ?? this.kind,
+      op: op ?? this.op,
+      recordId: recordId ?? this.recordId,
+      occurredAt: occurredAt ?? this.occurredAt,
+      status: status ?? this.status,
+      stepCount: stepCount ?? this.stepCount,
+      schemaVersion: schemaVersion ?? this.schemaVersion,
+      inverseEnc: inverseEnc ?? this.inverseEnc,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (journalId.present) {
+      map['journal_id'] = Variable<String>(journalId.value);
+    }
+    if (ts.present) {
+      map['ts'] = Variable<int>(ts.value);
+    }
+    if (source.present) {
+      map['source'] = Variable<String>(source.value);
+    }
+    if (origin.present) {
+      map['origin'] = Variable<String>(origin.value);
+    }
+    if (kind.present) {
+      map['kind'] = Variable<String>(kind.value);
+    }
+    if (op.present) {
+      map['op'] = Variable<String>(op.value);
+    }
+    if (recordId.present) {
+      map['record_id'] = Variable<String>(recordId.value);
+    }
+    if (occurredAt.present) {
+      map['occurred_at'] = Variable<int>(occurredAt.value);
+    }
+    if (status.present) {
+      map['status'] = Variable<String>(status.value);
+    }
+    if (stepCount.present) {
+      map['step_count'] = Variable<int>(stepCount.value);
+    }
+    if (schemaVersion.present) {
+      map['schema_version'] = Variable<int>(schemaVersion.value);
+    }
+    if (inverseEnc.present) {
+      map['inverse_enc'] = Variable<Uint8List>(inverseEnc.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('WriteJournalsCompanion(')
+          ..write('journalId: $journalId, ')
+          ..write('ts: $ts, ')
+          ..write('source: $source, ')
+          ..write('origin: $origin, ')
+          ..write('kind: $kind, ')
+          ..write('op: $op, ')
+          ..write('recordId: $recordId, ')
+          ..write('occurredAt: $occurredAt, ')
+          ..write('status: $status, ')
+          ..write('stepCount: $stepCount, ')
+          ..write('schemaVersion: $schemaVersion, ')
+          ..write('inverseEnc: $inverseEnc, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $WriteJournalStepsTable extends WriteJournalSteps
+    with TableInfo<$WriteJournalStepsTable, WriteJournalStepRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $WriteJournalStepsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idempotencyKeyMeta = const VerificationMeta(
+    'idempotencyKey',
+  );
+  @override
+  late final GeneratedColumn<String> idempotencyKey = GeneratedColumn<String>(
+    'idempotency_key',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _stepNoMeta = const VerificationMeta('stepNo');
+  @override
+  late final GeneratedColumn<int> stepNo = GeneratedColumn<int>(
+    'step_no',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [idempotencyKey, stepNo];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'write_journal_steps';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<WriteJournalStepRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('idempotency_key')) {
+      context.handle(
+        _idempotencyKeyMeta,
+        idempotencyKey.isAcceptableOrUnknown(
+          data['idempotency_key']!,
+          _idempotencyKeyMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_idempotencyKeyMeta);
+    }
+    if (data.containsKey('step_no')) {
+      context.handle(
+        _stepNoMeta,
+        stepNo.isAcceptableOrUnknown(data['step_no']!, _stepNoMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_stepNoMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {idempotencyKey, stepNo};
+  @override
+  WriteJournalStepRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return WriteJournalStepRow(
+      idempotencyKey: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}idempotency_key'],
+      )!,
+      stepNo: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}step_no'],
+      )!,
+    );
+  }
+
+  @override
+  $WriteJournalStepsTable createAlias(String alias) {
+    return $WriteJournalStepsTable(attachedDatabase, alias);
+  }
+}
+
+class WriteJournalStepRow extends DataClass
+    implements Insertable<WriteJournalStepRow> {
+  final String idempotencyKey;
+  final int stepNo;
+  const WriteJournalStepRow({
+    required this.idempotencyKey,
+    required this.stepNo,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['idempotency_key'] = Variable<String>(idempotencyKey);
+    map['step_no'] = Variable<int>(stepNo);
+    return map;
+  }
+
+  WriteJournalStepsCompanion toCompanion(bool nullToAbsent) {
+    return WriteJournalStepsCompanion(
+      idempotencyKey: Value(idempotencyKey),
+      stepNo: Value(stepNo),
+    );
+  }
+
+  factory WriteJournalStepRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return WriteJournalStepRow(
+      idempotencyKey: serializer.fromJson<String>(json['idempotencyKey']),
+      stepNo: serializer.fromJson<int>(json['stepNo']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'idempotencyKey': serializer.toJson<String>(idempotencyKey),
+      'stepNo': serializer.toJson<int>(stepNo),
+    };
+  }
+
+  WriteJournalStepRow copyWith({String? idempotencyKey, int? stepNo}) =>
+      WriteJournalStepRow(
+        idempotencyKey: idempotencyKey ?? this.idempotencyKey,
+        stepNo: stepNo ?? this.stepNo,
+      );
+  WriteJournalStepRow copyWithCompanion(WriteJournalStepsCompanion data) {
+    return WriteJournalStepRow(
+      idempotencyKey: data.idempotencyKey.present
+          ? data.idempotencyKey.value
+          : this.idempotencyKey,
+      stepNo: data.stepNo.present ? data.stepNo.value : this.stepNo,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('WriteJournalStepRow(')
+          ..write('idempotencyKey: $idempotencyKey, ')
+          ..write('stepNo: $stepNo')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(idempotencyKey, stepNo);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is WriteJournalStepRow &&
+          other.idempotencyKey == this.idempotencyKey &&
+          other.stepNo == this.stepNo);
+}
+
+class WriteJournalStepsCompanion extends UpdateCompanion<WriteJournalStepRow> {
+  final Value<String> idempotencyKey;
+  final Value<int> stepNo;
+  final Value<int> rowid;
+  const WriteJournalStepsCompanion({
+    this.idempotencyKey = const Value.absent(),
+    this.stepNo = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  WriteJournalStepsCompanion.insert({
+    required String idempotencyKey,
+    required int stepNo,
+    this.rowid = const Value.absent(),
+  }) : idempotencyKey = Value(idempotencyKey),
+       stepNo = Value(stepNo);
+  static Insertable<WriteJournalStepRow> custom({
+    Expression<String>? idempotencyKey,
+    Expression<int>? stepNo,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (idempotencyKey != null) 'idempotency_key': idempotencyKey,
+      if (stepNo != null) 'step_no': stepNo,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  WriteJournalStepsCompanion copyWith({
+    Value<String>? idempotencyKey,
+    Value<int>? stepNo,
+    Value<int>? rowid,
+  }) {
+    return WriteJournalStepsCompanion(
+      idempotencyKey: idempotencyKey ?? this.idempotencyKey,
+      stepNo: stepNo ?? this.stepNo,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (idempotencyKey.present) {
+      map['idempotency_key'] = Variable<String>(idempotencyKey.value);
+    }
+    if (stepNo.present) {
+      map['step_no'] = Variable<int>(stepNo.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('WriteJournalStepsCompanion(')
+          ..write('idempotencyKey: $idempotencyKey, ')
+          ..write('stepNo: $stepNo, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
@@ -26009,6 +26942,13 @@ abstract class _$AppDatabase extends GeneratedDatabase {
       $CaptureCandidatesTable(this);
   late final $PendingCaptureDraftsTable pendingCaptureDrafts =
       $PendingCaptureDraftsTable(this);
+  late final $WriteJournalsTable writeJournals = $WriteJournalsTable(this);
+  late final $WriteJournalStepsTable writeJournalSteps =
+      $WriteJournalStepsTable(this);
+  late final Index idxWriteJournalsStatus = Index(
+    'idx_write_journals_status',
+    'CREATE INDEX idx_write_journals_status ON write_journals (status)',
+  );
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -26058,6 +26998,9 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     alignmentDays,
     captureCandidates,
     pendingCaptureDrafts,
+    writeJournals,
+    writeJournalSteps,
+    idxWriteJournalsStatus,
   ];
 }
 
@@ -42279,6 +43222,523 @@ typedef $$PendingCaptureDraftsTableProcessedTableManager =
       PendingCaptureDraftRow,
       PrefetchHooks Function()
     >;
+typedef $$WriteJournalsTableCreateCompanionBuilder =
+    WriteJournalsCompanion Function({
+      required String journalId,
+      required int ts,
+      required String source,
+      required String origin,
+      required String kind,
+      required String op,
+      required String recordId,
+      required int occurredAt,
+      required String status,
+      required int stepCount,
+      required int schemaVersion,
+      required Uint8List inverseEnc,
+      Value<int> rowid,
+    });
+typedef $$WriteJournalsTableUpdateCompanionBuilder =
+    WriteJournalsCompanion Function({
+      Value<String> journalId,
+      Value<int> ts,
+      Value<String> source,
+      Value<String> origin,
+      Value<String> kind,
+      Value<String> op,
+      Value<String> recordId,
+      Value<int> occurredAt,
+      Value<String> status,
+      Value<int> stepCount,
+      Value<int> schemaVersion,
+      Value<Uint8List> inverseEnc,
+      Value<int> rowid,
+    });
+
+class $$WriteJournalsTableFilterComposer
+    extends Composer<_$AppDatabase, $WriteJournalsTable> {
+  $$WriteJournalsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get journalId => $composableBuilder(
+    column: $table.journalId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get ts => $composableBuilder(
+    column: $table.ts,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get source => $composableBuilder(
+    column: $table.source,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get origin => $composableBuilder(
+    column: $table.origin,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get kind => $composableBuilder(
+    column: $table.kind,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get op => $composableBuilder(
+    column: $table.op,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get recordId => $composableBuilder(
+    column: $table.recordId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get occurredAt => $composableBuilder(
+    column: $table.occurredAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get status => $composableBuilder(
+    column: $table.status,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get stepCount => $composableBuilder(
+    column: $table.stepCount,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get schemaVersion => $composableBuilder(
+    column: $table.schemaVersion,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<Uint8List> get inverseEnc => $composableBuilder(
+    column: $table.inverseEnc,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$WriteJournalsTableOrderingComposer
+    extends Composer<_$AppDatabase, $WriteJournalsTable> {
+  $$WriteJournalsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get journalId => $composableBuilder(
+    column: $table.journalId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get ts => $composableBuilder(
+    column: $table.ts,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get source => $composableBuilder(
+    column: $table.source,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get origin => $composableBuilder(
+    column: $table.origin,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get kind => $composableBuilder(
+    column: $table.kind,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get op => $composableBuilder(
+    column: $table.op,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get recordId => $composableBuilder(
+    column: $table.recordId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get occurredAt => $composableBuilder(
+    column: $table.occurredAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get status => $composableBuilder(
+    column: $table.status,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get stepCount => $composableBuilder(
+    column: $table.stepCount,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get schemaVersion => $composableBuilder(
+    column: $table.schemaVersion,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<Uint8List> get inverseEnc => $composableBuilder(
+    column: $table.inverseEnc,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$WriteJournalsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $WriteJournalsTable> {
+  $$WriteJournalsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get journalId =>
+      $composableBuilder(column: $table.journalId, builder: (column) => column);
+
+  GeneratedColumn<int> get ts =>
+      $composableBuilder(column: $table.ts, builder: (column) => column);
+
+  GeneratedColumn<String> get source =>
+      $composableBuilder(column: $table.source, builder: (column) => column);
+
+  GeneratedColumn<String> get origin =>
+      $composableBuilder(column: $table.origin, builder: (column) => column);
+
+  GeneratedColumn<String> get kind =>
+      $composableBuilder(column: $table.kind, builder: (column) => column);
+
+  GeneratedColumn<String> get op =>
+      $composableBuilder(column: $table.op, builder: (column) => column);
+
+  GeneratedColumn<String> get recordId =>
+      $composableBuilder(column: $table.recordId, builder: (column) => column);
+
+  GeneratedColumn<int> get occurredAt => $composableBuilder(
+    column: $table.occurredAt,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get status =>
+      $composableBuilder(column: $table.status, builder: (column) => column);
+
+  GeneratedColumn<int> get stepCount =>
+      $composableBuilder(column: $table.stepCount, builder: (column) => column);
+
+  GeneratedColumn<int> get schemaVersion => $composableBuilder(
+    column: $table.schemaVersion,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<Uint8List> get inverseEnc => $composableBuilder(
+    column: $table.inverseEnc,
+    builder: (column) => column,
+  );
+}
+
+class $$WriteJournalsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $WriteJournalsTable,
+          WriteJournalRow,
+          $$WriteJournalsTableFilterComposer,
+          $$WriteJournalsTableOrderingComposer,
+          $$WriteJournalsTableAnnotationComposer,
+          $$WriteJournalsTableCreateCompanionBuilder,
+          $$WriteJournalsTableUpdateCompanionBuilder,
+          (
+            WriteJournalRow,
+            BaseReferences<_$AppDatabase, $WriteJournalsTable, WriteJournalRow>,
+          ),
+          WriteJournalRow,
+          PrefetchHooks Function()
+        > {
+  $$WriteJournalsTableTableManager(_$AppDatabase db, $WriteJournalsTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$WriteJournalsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$WriteJournalsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$WriteJournalsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> journalId = const Value.absent(),
+                Value<int> ts = const Value.absent(),
+                Value<String> source = const Value.absent(),
+                Value<String> origin = const Value.absent(),
+                Value<String> kind = const Value.absent(),
+                Value<String> op = const Value.absent(),
+                Value<String> recordId = const Value.absent(),
+                Value<int> occurredAt = const Value.absent(),
+                Value<String> status = const Value.absent(),
+                Value<int> stepCount = const Value.absent(),
+                Value<int> schemaVersion = const Value.absent(),
+                Value<Uint8List> inverseEnc = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => WriteJournalsCompanion(
+                journalId: journalId,
+                ts: ts,
+                source: source,
+                origin: origin,
+                kind: kind,
+                op: op,
+                recordId: recordId,
+                occurredAt: occurredAt,
+                status: status,
+                stepCount: stepCount,
+                schemaVersion: schemaVersion,
+                inverseEnc: inverseEnc,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String journalId,
+                required int ts,
+                required String source,
+                required String origin,
+                required String kind,
+                required String op,
+                required String recordId,
+                required int occurredAt,
+                required String status,
+                required int stepCount,
+                required int schemaVersion,
+                required Uint8List inverseEnc,
+                Value<int> rowid = const Value.absent(),
+              }) => WriteJournalsCompanion.insert(
+                journalId: journalId,
+                ts: ts,
+                source: source,
+                origin: origin,
+                kind: kind,
+                op: op,
+                recordId: recordId,
+                occurredAt: occurredAt,
+                status: status,
+                stepCount: stepCount,
+                schemaVersion: schemaVersion,
+                inverseEnc: inverseEnc,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$WriteJournalsTable, WriteJournalRow>(table),
+                  BaseReferences<
+                    _$AppDatabase,
+                    $WriteJournalsTable,
+                    WriteJournalRow
+                  >(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$WriteJournalsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $WriteJournalsTable,
+      WriteJournalRow,
+      $$WriteJournalsTableFilterComposer,
+      $$WriteJournalsTableOrderingComposer,
+      $$WriteJournalsTableAnnotationComposer,
+      $$WriteJournalsTableCreateCompanionBuilder,
+      $$WriteJournalsTableUpdateCompanionBuilder,
+      (
+        WriteJournalRow,
+        BaseReferences<_$AppDatabase, $WriteJournalsTable, WriteJournalRow>,
+      ),
+      WriteJournalRow,
+      PrefetchHooks Function()
+    >;
+typedef $$WriteJournalStepsTableCreateCompanionBuilder =
+    WriteJournalStepsCompanion Function({
+      required String idempotencyKey,
+      required int stepNo,
+      Value<int> rowid,
+    });
+typedef $$WriteJournalStepsTableUpdateCompanionBuilder =
+    WriteJournalStepsCompanion Function({
+      Value<String> idempotencyKey,
+      Value<int> stepNo,
+      Value<int> rowid,
+    });
+
+class $$WriteJournalStepsTableFilterComposer
+    extends Composer<_$AppDatabase, $WriteJournalStepsTable> {
+  $$WriteJournalStepsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get idempotencyKey => $composableBuilder(
+    column: $table.idempotencyKey,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get stepNo => $composableBuilder(
+    column: $table.stepNo,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$WriteJournalStepsTableOrderingComposer
+    extends Composer<_$AppDatabase, $WriteJournalStepsTable> {
+  $$WriteJournalStepsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get idempotencyKey => $composableBuilder(
+    column: $table.idempotencyKey,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get stepNo => $composableBuilder(
+    column: $table.stepNo,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$WriteJournalStepsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $WriteJournalStepsTable> {
+  $$WriteJournalStepsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get idempotencyKey => $composableBuilder(
+    column: $table.idempotencyKey,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get stepNo =>
+      $composableBuilder(column: $table.stepNo, builder: (column) => column);
+}
+
+class $$WriteJournalStepsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $WriteJournalStepsTable,
+          WriteJournalStepRow,
+          $$WriteJournalStepsTableFilterComposer,
+          $$WriteJournalStepsTableOrderingComposer,
+          $$WriteJournalStepsTableAnnotationComposer,
+          $$WriteJournalStepsTableCreateCompanionBuilder,
+          $$WriteJournalStepsTableUpdateCompanionBuilder,
+          (
+            WriteJournalStepRow,
+            BaseReferences<
+              _$AppDatabase,
+              $WriteJournalStepsTable,
+              WriteJournalStepRow
+            >,
+          ),
+          WriteJournalStepRow,
+          PrefetchHooks Function()
+        > {
+  $$WriteJournalStepsTableTableManager(
+    _$AppDatabase db,
+    $WriteJournalStepsTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$WriteJournalStepsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$WriteJournalStepsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$WriteJournalStepsTableAnnotationComposer(
+                $db: db,
+                $table: table,
+              ),
+          updateCompanionCallback:
+              ({
+                Value<String> idempotencyKey = const Value.absent(),
+                Value<int> stepNo = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => WriteJournalStepsCompanion(
+                idempotencyKey: idempotencyKey,
+                stepNo: stepNo,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String idempotencyKey,
+                required int stepNo,
+                Value<int> rowid = const Value.absent(),
+              }) => WriteJournalStepsCompanion.insert(
+                idempotencyKey: idempotencyKey,
+                stepNo: stepNo,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$WriteJournalStepsTable, WriteJournalStepRow>(
+                    table,
+                  ),
+                  BaseReferences<
+                    _$AppDatabase,
+                    $WriteJournalStepsTable,
+                    WriteJournalStepRow
+                  >(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$WriteJournalStepsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $WriteJournalStepsTable,
+      WriteJournalStepRow,
+      $$WriteJournalStepsTableFilterComposer,
+      $$WriteJournalStepsTableOrderingComposer,
+      $$WriteJournalStepsTableAnnotationComposer,
+      $$WriteJournalStepsTableCreateCompanionBuilder,
+      $$WriteJournalStepsTableUpdateCompanionBuilder,
+      (
+        WriteJournalStepRow,
+        BaseReferences<
+          _$AppDatabase,
+          $WriteJournalStepsTable,
+          WriteJournalStepRow
+        >,
+      ),
+      WriteJournalStepRow,
+      PrefetchHooks Function()
+    >;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -42377,4 +43837,8 @@ class $AppDatabaseManager {
       $$CaptureCandidatesTableTableManager(_db, _db.captureCandidates);
   $$PendingCaptureDraftsTableTableManager get pendingCaptureDrafts =>
       $$PendingCaptureDraftsTableTableManager(_db, _db.pendingCaptureDrafts);
+  $$WriteJournalsTableTableManager get writeJournals =>
+      $$WriteJournalsTableTableManager(_db, _db.writeJournals);
+  $$WriteJournalStepsTableTableManager get writeJournalSteps =>
+      $$WriteJournalStepsTableTableManager(_db, _db.writeJournalSteps);
 }
