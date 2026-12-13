@@ -29,32 +29,39 @@ class _TempPaths extends PathProviderPlatform {
 }
 
 Future<void> testExecutable(FutureOr<void> Function() testMain) async {
-  TestWidgetsFlutterBinding.ensureInitialized();
   final store = <String, String>{};
   const channel = MethodChannel('plugins.it_nomads.com/flutter_secure_storage');
-  TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-      .setMockMethodCallHandler(channel, (call) async {
-        final args = (call.arguments as Map?) ?? const {};
-        final key = args['key'] as String?;
-        switch (call.method) {
-          case 'read':
-            return store[key];
-          case 'write':
-            store[key!] = args['value'] as String;
-            return null;
-          case 'delete':
-            store.remove(key);
-            return null;
-          case 'containsKey':
-            return store.containsKey(key);
-          case 'readAll':
-            return Map<String, String>.from(store);
-          case 'deleteAll':
-            store.clear();
-            return null;
-        }
-        return null;
-      });
+  // The binding is NOT created here: some test files install their own
+  // binding subclass in main() (e.g. z_report_unregistered_keyboard_test),
+  // which fails if one already exists. This setUpAll is declared before the
+  // file's own hooks, so it runs first and reuses whatever binding the file
+  // created (or creates the default one).
+  setUpAll(() {
+    TestWidgetsFlutterBinding.ensureInitialized();
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(channel, (call) async {
+          final args = (call.arguments as Map?) ?? const {};
+          final key = args['key'] as String?;
+          switch (call.method) {
+            case 'read':
+              return store[key];
+            case 'write':
+              store[key!] = args['value'] as String;
+              return null;
+            case 'delete':
+              store.remove(key);
+              return null;
+            case 'containsKey':
+              return store.containsKey(key);
+            case 'readAll':
+              return Map<String, String>.from(store);
+            case 'deleteAll':
+              store.clear();
+              return null;
+          }
+          return null;
+        });
+  });
   final docs = Directory.systemTemp.createTempSync('lifeos_test_docs_');
   PathProviderPlatform.instance = _TempPaths(docs);
   await testMain();
