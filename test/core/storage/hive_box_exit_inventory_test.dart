@@ -218,8 +218,9 @@ void main() {
   //    gelir (`parseTarget`: yalnız `[a-z0-9_]+`, büyük harf takma adı yok).
   //    Açıcı ZORUNLU ve enjekte edilir, varsayılanı yoktur; üretimde
   //    `EncryptedBoxOpener.open<String>` (şifreli). `read`, diskte olmayan
-  //    kutuyu açmaz (yaratmaz). Hedef adlar yazan özelliğin kendi kutu
-  //    sabitleridir; o sabitler bu taramada (1b/1) envanterle denetlenir.
+  //    kutuyu açmaz (yaratmaz). Ad çalışma zamanında gelir; bu tarama onu
+  //    DENETLEMEZ: şifreleme güvencesi enjekte açıcıdadır. Bağlama dilimi
+  //    (LIFE-099c2b) hedef kutunun şifreli envanterde olduğunu denetlemeli.
   test('1b açıcı kümeleri ve sabitle açılan adlar şifreli envanterde', () {
     final consts = <String, Set<String>>{};
     for (final f in libFiles()) {
