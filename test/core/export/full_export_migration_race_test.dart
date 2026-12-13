@@ -134,19 +134,13 @@ void main() {
     },
   );
 
-  test('bayat işaret: düz örnek başka yerden kapanıp şifreli açılırsa, '
-      'açıcı canlı şifreli örneği kapatmaz', () async {
-    await service().buildZip(); // kutu düz açık kalır, işaretlenir
-    expect(EncryptedBoxOpener.isExportPlain(box), isTrue);
-    await Hive.box<Map>(box).close();
-    await Hive.deleteBoxFromDisk(box);
-    // Canlı örnek düz, defterde kayıtsız: bayat işaret varken açıcı onu
-    // kapatıp göçe sokmamalı (başka akışın örneği).
+  test('LIFE-257: dışa aktarımdan sonra başkasının açtığı düz örneğe '
+      'açıcı dokunmaz', () async {
+    await service().buildZip();
+    expect(Hive.isBoxOpen(box), isFalse); // dışa aktarım kapattı
     final live = await Hive.openBox<Map>(box);
-    await live.put('h1', {'name': 'su-ic'});
     final got = await EncryptedBoxOpener.open<Map>(box);
     expect(identical(got, live), isTrue);
     expect(live.isOpen, isTrue);
-    expect(EncryptedBoxOpener.isExportPlain(box), isFalse);
   });
 }
