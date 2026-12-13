@@ -23,6 +23,9 @@ class AppLocalizationsPl extends AppLocalizations {
   String get pendingWithdrawalBannerOk => 'OK';
 
   @override
+  String get pendingWithdrawalBannerReopen => 'Włącz uprawnienia ponownie';
+
+  @override
   String get bloodCatalogRangeTitle => 'O tych zakresach';
 
   @override

@@ -149,6 +149,12 @@ abstract class AppLocalizations {
   /// **'OK'**
   String get pendingWithdrawalBannerOk;
 
+  /// No description provided for @pendingWithdrawalBannerReopen.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn permissions back on'**
+  String get pendingWithdrawalBannerReopen;
+
   /// No description provided for @bloodCatalogRangeTitle.
   ///
   /// In en, this message translates to:

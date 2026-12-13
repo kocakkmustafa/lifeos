@@ -3,6 +3,7 @@
   "pendingWithdrawalBannerClosed": "Einige Berechtigungen wurden zu deiner Sicherheit ausgeschaltet.",
   "pendingWithdrawalBannerLoopStopped": "Wir konnten das Ausschalten einiger Berechtigungen nicht abschließen und haben weitere Versuche gestoppt.",
   "pendingWithdrawalBannerOk": "OK",
+  "pendingWithdrawalBannerReopen": "Berechtigungen wieder aktivieren",
   "bloodCatalogRangeTitle": "Über diese Bereiche",
   "bloodCatalogRangeBody": "Dies sind Katalogbereiche, nicht die Referenzbereiche deines Laborbefunds. Prüfe die Einheiten und das Referenzintervall auf deinem eigenen Befund.",
   "bloodCatalogReviewTitle": "Ergebnisse prüfen",

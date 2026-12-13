@@ -23,6 +23,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String get pendingWithdrawalBannerOk => 'OK';
 
   @override
+  String get pendingWithdrawalBannerReopen => 'Réactiver les autorisations';
+
+  @override
   String get bloodCatalogRangeTitle => 'À propos de ces plages';
 
   @override
