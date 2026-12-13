@@ -91,10 +91,18 @@ void main() {
       expect(zip['boxes/education_plans.json'], contains('mat'));
       final manifest = jsonDecode(zip['manifest.json']!) as Map;
       expect(manifest['errors'], isEmpty);
+      // Dışa aktarım kutuyu düz açık bıraktı.
+      expect(Hive.isBoxOpen('education_plans'), isTrue);
+      expect(EncryptedBoxOpener.isExportPlain('education_plans'), isTrue);
       await expectLater(
         EncryptedBoxOpener.open<Map>('education_plans'),
         throwsA(isA<EncryptedBoxKeyUnavailableException>()),
       );
+      // Düz örnek kapandı (düz oturum olarak geri verilmedi) ve kutu şifreli
+      // işlenmedi: defterde kayıtlı değil, düz dosya diskte duruyor.
+      expect(Hive.isBoxOpen('education_plans'), isFalse);
+      expect(await EncryptedBoxOpener.isCommitted('education_plans'), isFalse);
+      expect(await Hive.boxExists('education_plans'), isTrue);
       // Anahtar dönünce kutu göçer ve veri korunur.
       EncryptedBoxOpener.debugCipherProvider = () async =>
           HiveAesCipher(testKey);
