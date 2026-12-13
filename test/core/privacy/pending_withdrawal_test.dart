@@ -521,13 +521,18 @@ void main() {
     test(
       'açılış sırası (kaynak tripwire): bayrak Hive AÇILMADAN önce yüklenir',
       () {
+        // Açılış adımları `BootPreparation.run` içindedir (LIFE-226).
         final src = File(
-          'lib/features/system/recovery/boot_screen.dart',
+          'lib/features/system/recovery/boot_preparation.dart',
         ).readAsStringSync();
-        final load = src.indexOf('PendingWithdrawalFlag.load()');
+        final load = src.indexOf('await PendingWithdrawalFlag.load();');
         // Yorum satırlarındaki anmalar değil, gerçek çağrı ifadesi.
         final init = src.indexOf('await HiveService.init();');
-        expect(load, greaterThan(0), reason: 'BootScreen bayrağı yüklemeli');
+        expect(
+          load,
+          greaterThan(0),
+          reason: 'BootPreparation bayrağı yüklemeli',
+        );
         expect(init, greaterThan(0));
         expect(
           load,

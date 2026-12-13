@@ -4,8 +4,11 @@ import 'package:lifeos/features/today/domain/providers/ai_sleep_provider.dart';
 import 'package:lifeos/features/finance/finance_invalidate.dart';
 import 'package:lifeos/features/finance/providers/finance_planning_providers.dart';
 import 'package:lifeos/app/di/ai_gateway_providers.dart';
+import 'package:lifeos/core/error/app_failure_from.dart';
+import 'package:lifeos/core/error/app_failure_message.dart';
 import 'package:lifeos/core/services/ai_gateway.dart';
 import 'package:lifeos/shared/widgets/ai_text_sharing.dart';
+import 'package:lifeos/shared/widgets/consent_required_card.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:uuid/uuid.dart';
@@ -181,12 +184,15 @@ class _AiJournalEntryScreenState extends ConsumerState<AiJournalEntryScreen> {
       if (!mounted) return;
       setState(() {
         _isProcessing = false;
-        _statusMessage = e.code == 'entitlement_required'
+        _statusMessage =
+            e.code == 'entitlement_required' || isConsentCardCase(e)
             ? null
             : aiGatewayMessage(l10n, e.code);
       });
       if (e.code == 'entitlement_required') {
         await showPaywall(context, contextLabel: l10n.paywallLabelAiJournal);
+      } else {
+        await showConsentCardIfNeeded(context, e);
       }
     } on AiParseException catch (e) {
       if (!mounted) return;
@@ -199,11 +205,12 @@ class _AiJournalEntryScreenState extends ConsumerState<AiJournalEntryScreen> {
             ? '⚠️ ${l10n.aiJournalCloudDisabled}'
             : '⚠️ ${e.message}';
       });
-    } catch (e) {
+    } catch (e, st) {
       if (!mounted) return;
       setState(() {
         _isProcessing = false;
-        _statusMessage = '❌ ${l10n.aiJournalStatusError('$e')}';
+        // LIFE-177c: mapper text only; the raw cause is not shown here.
+        _statusMessage = '❌ ${appFailureMessage(l10n, appFailureFrom(e, st))}';
       });
     } finally {
       _submitting = false;

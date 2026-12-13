@@ -86,12 +86,18 @@ void main() {
     final main = File('lib/main.dart').readAsStringSync();
     expect(main, isNot(contains('SentryFlutter.init')));
     expect(main, contains('CrashReportingRuntime.configure'));
+    // Açılış adımları `BootPreparation.run`da (LIFE-226); BootScreen onu çağırır.
     final boot = File(
-      'lib/features/system/recovery/boot_screen.dart',
+      'lib/features/system/recovery/boot_preparation.dart',
     ).readAsStringSync();
     expect(
       boot,
       contains('CrashReportingRuntime.apply(crashReportingAllowed())'),
+    );
+    expect(
+      File('lib/features/system/recovery/boot_screen.dart').readAsStringSync(),
+      contains('BootPreparation.run('),
+      reason: 'BootScreen açılış adımlarını BootPreparation üzerinden koşmalı',
     );
   });
 }
