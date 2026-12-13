@@ -25,6 +25,7 @@ import 'package:lifeos/core/transfer/transfer_code.dart';
 import 'package:lifeos/core/transfer/transfer_export_service.dart';
 import 'package:lifeos/core/transfer/transfer_keys.dart';
 import 'package:lifeos/core/transfer/transfer_restore_service.dart';
+import 'package:lifeos/core/integrity/secure_wipe_service.dart';
 import 'package:lifeos/features/system/recovery/boot_screen.dart';
 import 'package:lifeos/features/system/recovery/recovery_screen.dart';
 import 'package:lifeos/features/transfer/transfer_boot_gate.dart';
@@ -243,13 +244,50 @@ void main() {
     );
   }
 
+  /// LIFE-254: belirlenimci tamamlanma sinyali. Sürmekte olan açılış
+  /// ([BootScreen.debugBootsSettled]) ve silme
+  /// ([SecureWipeService.debugWipesSettled]) işlerinin Future'ları
+  /// `runAsync` içinde (gerçek zaman) beklenir; sahte zamanda başlamış
+  /// zamanlayıcılar için her turda ekran pompalanır. İş bitince çıkılır:
+  /// gereksiz tur ve ekran/saat yarışı yok. İş ile sürdürme arasındaki boşluk
+  /// (silme bitti → «yeniden dene» henüz çağrılmadı) için iki ardışık boş tur
+  /// aranır. En çok [_realTimeBudget] beklenir.
+  Future<void> awaitWork(WidgetTester tester) async {
+    bool busy() => BootScreen.debugBootBusy || SecureWipeService.debugWipeBusy;
+    final clock = Stopwatch()..start();
+    var idleRounds = 0;
+    while (idleRounds < 2 && clock.elapsed < _realTimeBudget) {
+      await tester.pump(const Duration(milliseconds: 16));
+      await tester.runAsync(
+        () => Future.any<void>([
+          Future.wait<void>([
+            BootScreen.debugBootsSettled,
+            SecureWipeService.debugWipesSettled,
+          ]),
+          Future<void>.delayed(const Duration(milliseconds: 10)),
+        ]),
+      );
+      idleRounds = busy() ? 0 : idleRounds + 1;
+    }
+    expect(
+      busy(),
+      isFalse,
+      reason: 'açılış/silme işi ${_realTimeBudget.inSeconds} sn içinde bitmedi',
+    );
+    await tester.pump();
+  }
+
   /// Açılış GERÇEK IO yapar (SQLCipher anahtar türetme, Hive açılışı, silme).
   /// Eski sınır 800 tur × 10 ms (~8 sn gerçek zaman) idi; tam test koşusu
   /// makineyi yüklerken bu IO 8 sn'yi aşınca ekran gelmeden `findsWidgets`
   /// düşüyordu (LIFE-250; tek başına 7/7 yeşil). Bekleme artık tur sayısına
   /// değil gerçek saate bağlı: koşul sağlanınca hemen çıkar, en çok
   /// [_realTimeBudget] bekler, aşımda nedeni açık yazar. Ürün kodu değişmez.
+  ///
+  /// LIFE-254: bekleme artık önce işin KENDİSİNE bağlanır ([awaitWork]); ekran
+  /// yoklaması yalnız yedektir. Sınır (60 sn) yerinde durur.
   Future<void> settleUntil(WidgetTester tester, Finder finder) async {
+    await awaitWork(tester);
     final clock = Stopwatch()..start();
     while (finder.evaluate().isEmpty && clock.elapsed < _realTimeBudget) {
       await tester.runAsync(
@@ -474,6 +512,9 @@ void main() {
     await tester.pump(const Duration(milliseconds: 100));
     await settleUntil(tester, recovery);
 
+    // LIFE-254: tamamlanma sinyali işin bittiğini söyler (ekran değil iş).
+    expect(BootScreen.debugBootBusy, isFalse, reason: 'açılış işi bitti');
+    expect(SecureWipeService.debugWipeBusy, isFalse);
     expect(gateCalls, 1, reason: 'her yeniden denemede tam açılış koşar');
     expect(
       identical(Hive.box<Map>('app_meta'), box),
@@ -519,6 +560,7 @@ void main() {
     // Kurtarma ekranı zaten görünür: `settleUntil` tek başına yeniden
     // denemenin koştuğunu kanıtlamaz. Yeniden deneme, soğuk açılışla aynı
     // anahtar okumalarını yapana dek pompalanır.
+    await awaitWork(tester); // LIFE-254: işin kendisi (yoklama yedek)
     final clock = Stopwatch()..start(); // LIFE-250: gerçek saat sınırı
     while (activeIdReads < coldLaunchIdReads &&
         clock.elapsed < _realTimeBudget) {
