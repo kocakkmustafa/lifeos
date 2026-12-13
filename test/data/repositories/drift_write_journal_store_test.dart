@@ -282,6 +282,48 @@ void main() {
   );
 
   test(
+    'bozuk/ileri sürüm satırı Recovery\'yi düşürmez: sağlam satır kurtarılır',
+    () async {
+      final plan = planOf(makeReq(key: 'ok', amount: 11));
+      final w = _World();
+      final data = _Data(w);
+      final db = _open();
+      addTearDown(db.close);
+      final ex = _exec(db, data, w);
+      await ex.putJournal(plan.journal.copyWith(status: JournalStatus.intent));
+      Future<void> raw(
+        String id,
+        String source,
+        String status,
+      ) => db.customStatement(
+        'INSERT INTO write_journals (journal_id, ts, source, origin, kind, '
+        'op, record_id, occurred_at, status, step_count, schema_version, '
+        "inverse_enc) VALUES ('$id', 1, '$source', 'confirmed', 'movement', "
+        "'create', 'r', 1, '$status', 1, 1, x'')",
+      );
+      await raw('j-bozuk-kaynak', 'yeni_kaynak', 'intent');
+      await raw('j-bozuk-durum', 'chat', 'gelecek_durum');
+      expect(
+        (await ex.journalByStatus(
+          JournalStatus.intent,
+        )).map((j) => j.journalId),
+        [plan.journal.journalId],
+      );
+      final n = await Recovery.run(ex, (id) async => plan);
+      expect(n, 1);
+      expect(
+        (await ex.getJournal(plan.journal.journalId))!.status,
+        JournalStatus.applied,
+      );
+      // bozuk satırlar silinmedi
+      final c = await db
+          .customSelect('SELECT COUNT(*) AS n FROM write_journals')
+          .getSingle();
+      expect(c.read<int>('n'), 3);
+    },
+  );
+
+  test(
     'K4 idempotans yeniden açılış sonrası: tek kayıt, tek günlük satırı',
     () async {
       final plan = planOf(makeReq(key: 'dup', amount: 321));

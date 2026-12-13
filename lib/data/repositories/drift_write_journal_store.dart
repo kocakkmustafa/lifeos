@@ -52,7 +52,17 @@ class DriftWriteJournalStore {
                 (t) => OrderingTerm.asc(t.journalId),
               ]))
             .get();
-    return [for (final r in rows) _fromRow(r)];
+    // Bozuk/ileri sürüm satırı (bilinmeyen source/origin/op) atlanır; tek
+    // satır tüm Recovery'yi düşürmesin. Satır silinmez, değer yazılmaz.
+    final out = <JournalEntry>[];
+    for (final r in rows) {
+      try {
+        out.add(_fromRow(r));
+      } on FormatException {
+        continue;
+      }
+    }
+    return out;
   }
 
   Future<bool> isStepDone(String idempotencyKey, int stepNo) async {
