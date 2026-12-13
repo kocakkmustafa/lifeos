@@ -76,49 +76,9 @@ extension BloodMarkerCategoryX on BloodMarkerCategory {
   }
 }
 
-/// Status of a measured marker vs its reference range.
-enum BloodMarkerStatus { low, optimal, borderline, high }
-
-extension BloodMarkerStatusX on BloodMarkerStatus {
-  /// Localized status label. Pass the active [AppLocalizations] so a non-TR
-  /// user never sees the Turkish literal (reuses the health status keys).
-  String labelOf(AppLocalizations l10n) {
-    switch (this) {
-      case BloodMarkerStatus.low:
-        return l10n.healthStatusLow;
-      case BloodMarkerStatus.optimal:
-        return l10n.healthStatusOptimal;
-      case BloodMarkerStatus.borderline:
-        return l10n.healthStatusBorderlineLong;
-      case BloodMarkerStatus.high:
-        return l10n.healthStatusHigh;
-    }
-  }
-
-  /// Status identity and medical thresholds do not change with appearance.
-  Color colorOf(LifePalette palette) => !palette.isDark
-      ? color
-      : switch (this) {
-          BloodMarkerStatus.low => palette.domainEducation,
-          BloodMarkerStatus.optimal => palette.accent,
-          BloodMarkerStatus.borderline => palette.warning,
-          BloodMarkerStatus.high => palette.danger,
-        };
-
-  Color get color {
-    switch (this) {
-      case BloodMarkerStatus.low:
-        return const Color(0xFF60A5FA); // cool blue
-      case BloodMarkerStatus.optimal:
-        return LifeTokens.accent;
-      case BloodMarkerStatus.borderline:
-        return const Color(0xFFF59E0B);
-      case BloodMarkerStatus.high:
-        return const Color(0xFFEF4444);
-    }
-  }
-}
-
+/// A tracked blood marker. Only the number, its unit and the laboratory's
+/// reference range are shown; the app never labels a value (no clinical
+/// verdict, no "optimal" band, no cause text).
 class BloodMarker {
   final String id;
   final String name;
@@ -126,12 +86,8 @@ class BloodMarker {
   final String unit;
   final double refLow;
   final double refHigh;
-  final double? optimalLow;
-  final double? optimalHigh;
   final BloodMarkerCategory category;
   final String description;
-  final String lowImpact;
-  final String highImpact;
 
   const BloodMarker({
     required this.id,
@@ -142,20 +98,7 @@ class BloodMarker {
     required this.refHigh,
     required this.category,
     required this.description,
-    required this.lowImpact,
-    required this.highImpact,
-    this.optimalLow,
-    this.optimalHigh,
   });
-
-  BloodMarkerStatus statusFor(double value) {
-    final oLow = optimalLow ?? refLow;
-    final oHigh = optimalHigh ?? refHigh;
-    if (value < refLow) return BloodMarkerStatus.low;
-    if (value > refHigh) return BloodMarkerStatus.high;
-    if (value < oLow || value > oHigh) return BloodMarkerStatus.borderline;
-    return BloodMarkerStatus.optimal;
-  }
 
   /// 0..1 position in the reference range for visualization.
   double normalize(double value) {
@@ -198,13 +141,8 @@ const List<BloodMarker> kBloodMarkers = [
     unit: 'g/dL',
     refLow: 12.0,
     refHigh: 17.5,
-    optimalLow: 13.5,
-    optimalHigh: 16.0,
     category: BloodMarkerCategory.hematology,
     description: 'Kırmızı kan hücrelerinde oksijen taşıyan protein.',
-    lowImpact: 'Anemi işareti. Yorgunluk, nefes darlığı, soğuk eller/ayaklar.',
-    highImpact:
-        'Dehidrasyon veya polisitemi; yüksek irtifada yaşayanlarda normal.',
   ),
   BloodMarker(
     id: 'hct',
@@ -213,12 +151,8 @@ const List<BloodMarker> kBloodMarkers = [
     unit: '%',
     refLow: 36,
     refHigh: 52,
-    optimalLow: 40,
-    optimalHigh: 48,
     category: BloodMarkerCategory.hematology,
     description: 'Kandaki kırmızı hücre hacim oranı.',
-    lowImpact: 'Anemi veya kan kaybı göstergesi olabilir.',
-    highImpact: 'Dehidrasyon veya uyku apnesi.',
   ),
   BloodMarker(
     id: 'rbc',
@@ -229,8 +163,6 @@ const List<BloodMarker> kBloodMarkers = [
     refHigh: 5.9,
     category: BloodMarkerCategory.hematology,
     description: 'Toplam kırmızı kan hücresi sayısı.',
-    lowImpact: 'Kemik iliği sorunu veya B12/folat eksikliği.',
-    highImpact: 'Polisitemi vera veya yüksek rakım adaptasyonu.',
   ),
   BloodMarker(
     id: 'wbc',
@@ -239,12 +171,8 @@ const List<BloodMarker> kBloodMarkers = [
     unit: 'K/µL',
     refLow: 4.0,
     refHigh: 11.0,
-    optimalLow: 5.0,
-    optimalHigh: 8.5,
     category: BloodMarkerCategory.hematology,
     description: 'Beyaz kan hücresi — bağışıklık sistemi göstergesi.',
-    lowImpact: 'Viral enfeksiyon, kemik iliği süpresyonu.',
-    highImpact: 'Enfeksiyon, stres, iltihap.',
   ),
   BloodMarker(
     id: 'plt',
@@ -255,8 +183,6 @@ const List<BloodMarker> kBloodMarkers = [
     refHigh: 400,
     category: BloodMarkerCategory.hematology,
     description: 'Kanın pıhtılaşmasında rol alan hücreler.',
-    lowImpact: 'Kanama riski, kolay morarma.',
-    highImpact: 'Enfeksiyon sonrası yükselebilir; tromboz riski.',
   ),
   BloodMarker(
     id: 'mcv',
@@ -267,8 +193,6 @@ const List<BloodMarker> kBloodMarkers = [
     refHigh: 100,
     category: BloodMarkerCategory.hematology,
     description: 'Ortalama kırmızı hücre boyutu.',
-    lowImpact: 'Demir eksikliği anemisi.',
-    highImpact: 'B12 veya folat eksikliği.',
   ),
 
   // ── Metabolic ───────────────────────────────────────────────────────
@@ -279,12 +203,8 @@ const List<BloodMarker> kBloodMarkers = [
     unit: 'mg/dL',
     refLow: 70,
     refHigh: 99,
-    optimalLow: 80,
-    optimalHigh: 90,
     category: BloodMarkerCategory.metabolic,
     description: 'Açlık kan şekeri; insülin duyarlılığının göstergesi.',
-    lowImpact: 'Hipoglisemi; baş dönmesi, titreme.',
-    highImpact: 'Pre-diabet (100-125) veya diabet (≥126).',
   ),
   BloodMarker(
     id: 'hba1c',
@@ -293,12 +213,8 @@ const List<BloodMarker> kBloodMarkers = [
     unit: '%',
     refLow: 4.0,
     refHigh: 5.6,
-    optimalLow: 4.8,
-    optimalHigh: 5.3,
     category: BloodMarkerCategory.metabolic,
     description: '3 aylık ortalama kan şekeri.',
-    lowImpact: 'Nadiren düşük olur.',
-    highImpact: '5.7-6.4 pre-diabet, ≥6.5 diabet.',
   ),
   BloodMarker(
     id: 'insulin',
@@ -307,12 +223,8 @@ const List<BloodMarker> kBloodMarkers = [
     unit: 'µIU/mL',
     refLow: 2.0,
     refHigh: 25.0,
-    optimalLow: 3.0,
-    optimalHigh: 8.0,
     category: BloodMarkerCategory.metabolic,
     description: 'İnsülin direnci için kritik.',
-    lowImpact: 'Tip 1 diabet göstergesi.',
-    highImpact: 'İnsülin direnci; metabolik sendrom riski.',
   ),
   BloodMarker(
     id: 'homa_ir',
@@ -321,12 +233,8 @@ const List<BloodMarker> kBloodMarkers = [
     unit: '',
     refLow: 0.5,
     refHigh: 2.0,
-    optimalLow: 0.5,
-    optimalHigh: 1.5,
     category: BloodMarkerCategory.metabolic,
     description: 'İnsülin direnci indeksi (glikoz × insülin / 405).',
-    lowImpact: 'Normal; atletlerde 0.5 olabilir.',
-    highImpact: '>2.0 insülin direnci.',
   ),
 
   // ── Lipid ───────────────────────────────────────────────────────────
@@ -337,12 +245,8 @@ const List<BloodMarker> kBloodMarkers = [
     unit: 'mg/dL',
     refLow: 100,
     refHigh: 200,
-    optimalLow: 150,
-    optimalHigh: 180,
     category: BloodMarkerCategory.lipid,
     description: 'Kandaki tüm kolesterol türlerinin toplamı.',
-    lowImpact: 'Çok düşük (<120) hormon sentezi sorunu.',
-    highImpact: '>240 kardiyovasküler risk.',
   ),
   BloodMarker(
     id: 'ldl',
@@ -351,12 +255,8 @@ const List<BloodMarker> kBloodMarkers = [
     unit: 'mg/dL',
     refLow: 40,
     refHigh: 100,
-    optimalLow: 50,
-    optimalHigh: 80,
     category: BloodMarkerCategory.lipid,
     description: 'Düşük yoğunluklu lipoprotein — "kötü" kolesterol.',
-    lowImpact: 'Düşük LDL sağlıklıdır.',
-    highImpact: '>130 kardiyovasküler risk artar.',
   ),
   BloodMarker(
     id: 'hdl',
@@ -365,12 +265,8 @@ const List<BloodMarker> kBloodMarkers = [
     unit: 'mg/dL',
     refLow: 40,
     refHigh: 100,
-    optimalLow: 60,
-    optimalHigh: 90,
     category: BloodMarkerCategory.lipid,
     description: 'Yüksek yoğunluklu lipoprotein — "iyi" kolesterol.',
-    lowImpact: '<40 kardiyovasküler risk artar.',
-    highImpact: 'Yüksek HDL koruyucudur.',
   ),
   BloodMarker(
     id: 'trig',
@@ -379,12 +275,8 @@ const List<BloodMarker> kBloodMarkers = [
     unit: 'mg/dL',
     refLow: 30,
     refHigh: 150,
-    optimalLow: 50,
-    optimalHigh: 100,
     category: BloodMarkerCategory.lipid,
     description: 'Kandaki yağ depoları.',
-    lowImpact: 'Düşük trigliserid genelde iyidir.',
-    highImpact: '>200 metabolik sendrom; karbonhidrat fazlalığı.',
   ),
   BloodMarker(
     id: 'apob',
@@ -393,12 +285,8 @@ const List<BloodMarker> kBloodMarkers = [
     unit: 'mg/dL',
     refLow: 40,
     refHigh: 125,
-    optimalLow: 60,
-    optimalHigh: 80,
     category: BloodMarkerCategory.lipid,
     description: 'Ateroskleroz riski için LDL\'den daha hassas ölçü.',
-    lowImpact: 'Düşük ApoB düşük kalp riski.',
-    highImpact: '>90 yüksek kalp damar riski.',
   ),
 
   // ── Liver ───────────────────────────────────────────────────────────
@@ -409,12 +297,8 @@ const List<BloodMarker> kBloodMarkers = [
     unit: 'U/L',
     refLow: 7,
     refHigh: 40,
-    optimalLow: 10,
-    optimalHigh: 25,
     category: BloodMarkerCategory.liver,
     description: 'Karaciğer hasarının en duyarlı göstergesi.',
-    lowImpact: 'B6 eksikliği olabilir.',
-    highImpact: 'Yağlı karaciğer, alkol, ilaç hasarı.',
   ),
   BloodMarker(
     id: 'ast',
@@ -423,12 +307,8 @@ const List<BloodMarker> kBloodMarkers = [
     unit: 'U/L',
     refLow: 10,
     refHigh: 40,
-    optimalLow: 15,
-    optimalHigh: 25,
     category: BloodMarkerCategory.liver,
     description: 'Karaciğer ve kas hasar göstergesi.',
-    lowImpact: 'Genellikle anlamsız.',
-    highImpact: 'Yoğun egzersiz, karaciğer veya kalp hasarı.',
   ),
   BloodMarker(
     id: 'alp',
@@ -439,8 +319,6 @@ const List<BloodMarker> kBloodMarkers = [
     refHigh: 147,
     category: BloodMarkerCategory.liver,
     description: 'Karaciğer ve kemik hastalıklarında yükselir.',
-    lowImpact: 'Çinko eksikliği.',
-    highImpact: 'Kemik büyümesi (ergenler), safra yolu sorunu.',
   ),
   BloodMarker(
     id: 'ggt',
@@ -449,12 +327,8 @@ const List<BloodMarker> kBloodMarkers = [
     unit: 'U/L',
     refLow: 9,
     refHigh: 48,
-    optimalLow: 10,
-    optimalHigh: 25,
     category: BloodMarkerCategory.liver,
     description: 'Alkol ve oksidatif strese duyarlı.',
-    lowImpact: 'Normal.',
-    highImpact: 'Alkol tüketimi, yağlı karaciğer, ilaç hasarı.',
   ),
   BloodMarker(
     id: 'bilirubin',
@@ -465,8 +339,6 @@ const List<BloodMarker> kBloodMarkers = [
     refHigh: 1.2,
     category: BloodMarkerCategory.liver,
     description: 'Kırmızı hücre yıkım ürünü.',
-    lowImpact: 'Klinik önemi yok.',
-    highImpact: 'Gilbert sendromu, karaciğer veya safra sorunu.',
   ),
 
   // ── Kidney ──────────────────────────────────────────────────────────
@@ -477,12 +349,8 @@ const List<BloodMarker> kBloodMarkers = [
     unit: 'mg/dL',
     refLow: 0.6,
     refHigh: 1.3,
-    optimalLow: 0.7,
-    optimalHigh: 1.0,
     category: BloodMarkerCategory.kidney,
     description: 'Böbrek fonksiyonunun en yaygın göstergesi.',
-    lowImpact: 'Kas kütlesi düşüklüğü.',
-    highImpact: 'Böbrek fonksiyon kaybı, dehidrasyon.',
   ),
   BloodMarker(
     id: 'bun',
@@ -493,8 +361,6 @@ const List<BloodMarker> kBloodMarkers = [
     refHigh: 20,
     category: BloodMarkerCategory.kidney,
     description: 'Protein metabolizmasının son ürünü.',
-    lowImpact: 'Düşük protein alımı, karaciğer hastalığı.',
-    highImpact: 'Dehidrasyon, böbrek sorunu, yüksek protein diyeti.',
   ),
   BloodMarker(
     id: 'egfr',
@@ -503,12 +369,8 @@ const List<BloodMarker> kBloodMarkers = [
     unit: 'mL/min',
     refLow: 60,
     refHigh: 120,
-    optimalLow: 90,
-    optimalHigh: 120,
     category: BloodMarkerCategory.kidney,
     description: 'Tahmini glomerüler filtrasyon hızı.',
-    lowImpact: '<60 kronik böbrek hastalığı.',
-    highImpact: 'Normal.',
   ),
   BloodMarker(
     id: 'uric',
@@ -517,12 +379,8 @@ const List<BloodMarker> kBloodMarkers = [
     unit: 'mg/dL',
     refLow: 3.5,
     refHigh: 7.2,
-    optimalLow: 4.0,
-    optimalHigh: 5.5,
     category: BloodMarkerCategory.kidney,
     description: 'Pürin metabolizması ürünü.',
-    lowImpact: 'Nadiren sorun.',
-    highImpact: 'Gut, böbrek taşı, metabolik sendrom.',
   ),
 
   // ── Thyroid ─────────────────────────────────────────────────────────
@@ -533,12 +391,8 @@ const List<BloodMarker> kBloodMarkers = [
     unit: 'mIU/L',
     refLow: 0.4,
     refHigh: 4.5,
-    optimalLow: 1.0,
-    optimalHigh: 2.0,
     category: BloodMarkerCategory.thyroid,
     description: 'Tiroid-stimülan hormon; tiroidin birincil göstergesi.',
-    lowImpact: 'Hipertiroid; kalp çarpıntısı, kilo kaybı.',
-    highImpact: 'Hipotiroid; yorgunluk, soğuk hissi.',
   ),
   BloodMarker(
     id: 'ft4',
@@ -547,12 +401,8 @@ const List<BloodMarker> kBloodMarkers = [
     unit: 'ng/dL',
     refLow: 0.8,
     refHigh: 1.8,
-    optimalLow: 1.0,
-    optimalHigh: 1.4,
     category: BloodMarkerCategory.thyroid,
     description: 'Serbest tiroksin.',
-    lowImpact: 'Hipotiroid.',
-    highImpact: 'Hipertiroid.',
   ),
   BloodMarker(
     id: 'ft3',
@@ -561,12 +411,8 @@ const List<BloodMarker> kBloodMarkers = [
     unit: 'pg/mL',
     refLow: 2.3,
     refHigh: 4.2,
-    optimalLow: 3.0,
-    optimalHigh: 3.8,
     category: BloodMarkerCategory.thyroid,
     description: 'Aktif tiroid hormonu.',
-    lowImpact: 'Dönüşüm sorunu, düşük selenyum/çinko.',
-    highImpact: 'Hipertiroid.',
   ),
   BloodMarker(
     id: 'tpo_ab',
@@ -577,8 +423,6 @@ const List<BloodMarker> kBloodMarkers = [
     refHigh: 35,
     category: BloodMarkerCategory.thyroid,
     description: 'Tiroid peroksidaz antikoru.',
-    lowImpact: 'Normal.',
-    highImpact: 'Hashimoto otoimmün tiroidit.',
   ),
 
   // ── Hormone ─────────────────────────────────────────────────────────
@@ -589,12 +433,8 @@ const List<BloodMarker> kBloodMarkers = [
     unit: 'ng/dL',
     refLow: 240,
     refHigh: 950,
-    optimalLow: 500,
-    optimalHigh: 800,
     category: BloodMarkerCategory.hormone,
     description: 'Erkeklerde birincil androjen.',
-    lowImpact: 'Düşük libido, yorgunluk, kas kaybı.',
-    highImpact: 'Eksojen hormon kullanımı.',
   ),
   BloodMarker(
     id: 'estradiol',
@@ -605,8 +445,6 @@ const List<BloodMarker> kBloodMarkers = [
     refHigh: 400,
     category: BloodMarkerCategory.hormone,
     description: 'Birincil östrojen.',
-    lowImpact: 'Menopoz, osteoporoz riski.',
-    highImpact: 'Aromataz aktivitesi, erkeklerde jinekomasti.',
   ),
   BloodMarker(
     id: 'cortisol',
@@ -615,12 +453,8 @@ const List<BloodMarker> kBloodMarkers = [
     unit: 'µg/dL',
     refLow: 6,
     refHigh: 23,
-    optimalLow: 10,
-    optimalHigh: 18,
     category: BloodMarkerCategory.hormone,
     description: 'Stres hormonu; sabah ölçülür.',
-    lowImpact: 'Adrenal yetmezlik, yorgunluk.',
-    highImpact: 'Kronik stres, Cushing sendromu.',
   ),
   BloodMarker(
     id: 'dhea_s',
@@ -631,8 +465,6 @@ const List<BloodMarker> kBloodMarkers = [
     refHigh: 430,
     category: BloodMarkerCategory.hormone,
     description: 'Adrenal androjen öncülü.',
-    lowImpact: 'Adrenal yorgunluk; yaşla düşer.',
-    highImpact: 'PCOS (kadınlarda).',
   ),
 
   // ── Vitamin ─────────────────────────────────────────────────────────
@@ -643,12 +475,8 @@ const List<BloodMarker> kBloodMarkers = [
     unit: 'ng/mL',
     refLow: 30,
     refHigh: 100,
-    optimalLow: 50,
-    optimalHigh: 80,
     category: BloodMarkerCategory.vitamin,
     description: 'Güneş vitamini; kemik, bağışıklık, hormon.',
-    lowImpact: '<30 eksiklik; kemik sağlığı, bağışıklık, ruh hali etkilenir.',
-    highImpact: '>100 toksisite.',
   ),
   BloodMarker(
     id: 'vitamin_b12',
@@ -657,12 +485,8 @@ const List<BloodMarker> kBloodMarkers = [
     unit: 'pg/mL',
     refLow: 200,
     refHigh: 900,
-    optimalLow: 500,
-    optimalHigh: 900,
     category: BloodMarkerCategory.vitamin,
     description: 'Sinir sistemi ve kırmızı hücre üretimi.',
-    lowImpact: 'Sinir hasarı, anemi; veganlarda yaygın.',
-    highImpact: 'Nadiren sorun.',
   ),
   BloodMarker(
     id: 'folate',
@@ -671,12 +495,8 @@ const List<BloodMarker> kBloodMarkers = [
     unit: 'ng/mL',
     refLow: 3,
     refHigh: 20,
-    optimalLow: 10,
-    optimalHigh: 18,
     category: BloodMarkerCategory.vitamin,
     description: 'DNA sentezi, hücre bölünmesi.',
-    lowImpact: 'Anemi, gebelikte nöral tüp defekti riski.',
-    highImpact: 'Eklenmiş gıdalardan yüksek.',
   ),
   BloodMarker(
     id: 'vitamin_b6',
@@ -687,8 +507,6 @@ const List<BloodMarker> kBloodMarkers = [
     refHigh: 50,
     category: BloodMarkerCategory.vitamin,
     description: 'Nörotransmitter ve enerji metabolizması.',
-    lowImpact: 'Depresyon, yorgunluk.',
-    highImpact: 'Sinir hasarı riski.',
   ),
 
   // ── Mineral ─────────────────────────────────────────────────────────
@@ -699,12 +517,8 @@ const List<BloodMarker> kBloodMarkers = [
     unit: 'ng/mL',
     refLow: 30,
     refHigh: 400,
-    optimalLow: 50,
-    optimalHigh: 150,
     category: BloodMarkerCategory.mineral,
     description: 'Depolanmış demir; en iyi demir durumu göstergesi.',
-    lowImpact: 'Demir eksikliği; yorgunluk, kıl dökülmesi.',
-    highImpact: 'Hemokromatoz, iltihap.',
   ),
   BloodMarker(
     id: 'iron',
@@ -715,8 +529,6 @@ const List<BloodMarker> kBloodMarkers = [
     refHigh: 170,
     category: BloodMarkerCategory.mineral,
     description: 'Kan serum demir seviyesi.',
-    lowImpact: 'Demir eksikliği anemisi.',
-    highImpact: 'Hemokromatoz.',
   ),
   BloodMarker(
     id: 'magnesium',
@@ -725,12 +537,8 @@ const List<BloodMarker> kBloodMarkers = [
     unit: 'mg/dL',
     refLow: 1.7,
     refHigh: 2.4,
-    optimalLow: 2.0,
-    optimalHigh: 2.3,
     category: BloodMarkerCategory.mineral,
     description: '>300 biyokimyasal tepkime kofaktörü.',
-    lowImpact: 'Kas krampı, uyku sorunu, kalp ritmi bozukluğu.',
-    highImpact: 'Böbrek yetmezliği varsa risk.',
   ),
   BloodMarker(
     id: 'zinc',
@@ -741,8 +549,6 @@ const List<BloodMarker> kBloodMarkers = [
     refHigh: 120,
     category: BloodMarkerCategory.mineral,
     description: 'Bağışıklık, yara iyileşmesi, hormon.',
-    lowImpact: 'Bağışıklık zayıflığı, tat kaybı.',
-    highImpact: 'Bakır emilimini bozar.',
   ),
   BloodMarker(
     id: 'sodium',
@@ -753,8 +559,6 @@ const List<BloodMarker> kBloodMarkers = [
     refHigh: 145,
     category: BloodMarkerCategory.mineral,
     description: 'Sıvı-elektrolit dengesi.',
-    lowImpact: 'Hiponatremi — aşırı su, ilaçlar.',
-    highImpact: 'Dehidrasyon.',
   ),
   BloodMarker(
     id: 'potassium',
@@ -765,8 +569,6 @@ const List<BloodMarker> kBloodMarkers = [
     refHigh: 5.2,
     category: BloodMarkerCategory.mineral,
     description: 'Kalp ritmi ve kas fonksiyonu.',
-    lowImpact: 'Kas krampları, aritmi.',
-    highImpact: 'Böbrek yetmezliği, kalp ritim bozukluğu.',
   ),
   BloodMarker(
     id: 'calcium',
@@ -777,8 +579,6 @@ const List<BloodMarker> kBloodMarkers = [
     refHigh: 10.5,
     category: BloodMarkerCategory.mineral,
     description: 'Kemik, kas, sinir.',
-    lowImpact: 'Hipokalsemi; kas spazmı.',
-    highImpact: 'Paratiroid sorunu, kemik yıkımı.',
   ),
 
   // ── Inflammation ────────────────────────────────────────────────────
@@ -789,12 +589,8 @@ const List<BloodMarker> kBloodMarkers = [
     unit: 'mg/L',
     refLow: 0,
     refHigh: 3.0,
-    optimalLow: 0,
-    optimalHigh: 1.0,
     category: BloodMarkerCategory.inflammation,
     description: 'Yüksek hassasiyetli iltihap göstergesi.',
-    lowImpact: 'Düşük iltihap seviyesi.',
-    highImpact: '>3 kardiyovasküler risk; akut enfeksiyon.',
   ),
   BloodMarker(
     id: 'esr',
@@ -805,8 +601,6 @@ const List<BloodMarker> kBloodMarkers = [
     refHigh: 20,
     category: BloodMarkerCategory.inflammation,
     description: 'Eritrosit sedimantasyon hızı.',
-    lowImpact: 'Normal.',
-    highImpact: 'Kronik iltihap, enfeksiyon.',
   ),
   BloodMarker(
     id: 'homocysteine',
@@ -815,12 +609,8 @@ const List<BloodMarker> kBloodMarkers = [
     unit: 'µmol/L',
     refLow: 0,
     refHigh: 15,
-    optimalLow: 5,
-    optimalHigh: 8,
     category: BloodMarkerCategory.inflammation,
     description: 'B vitamin durumu ve damar sağlığı.',
-    lowImpact: 'Normal.',
-    highImpact: 'Kardiyovasküler risk; B12/folat/B6 eksikliği.',
   ),
 
   // ── Cardiac ─────────────────────────────────────────────────────────
@@ -833,8 +623,6 @@ const List<BloodMarker> kBloodMarkers = [
     refHigh: 125,
     category: BloodMarkerCategory.cardiac,
     description: 'Kalp yetmezliği göstergesi.',
-    lowImpact: 'Normal.',
-    highImpact: 'Kalp yetmezliği şüphesi.',
   ),
   BloodMarker(
     id: 'lpa',
@@ -845,8 +633,6 @@ const List<BloodMarker> kBloodMarkers = [
     refHigh: 75,
     category: BloodMarkerCategory.cardiac,
     description: 'Genetik kalp risk faktörü.',
-    lowImpact: 'Düşük risk.',
-    highImpact: '>125 yüksek kalp damar riski.',
   ),
   BloodMarker(
     id: 'troponin',
@@ -857,8 +643,6 @@ const List<BloodMarker> kBloodMarkers = [
     refHigh: 0.04,
     category: BloodMarkerCategory.cardiac,
     description: 'Kalp kası hasarı göstergesi.',
-    lowImpact: 'Normal.',
-    highImpact: 'Kalp krizi şüphesi — acil.',
   ),
 ];
 

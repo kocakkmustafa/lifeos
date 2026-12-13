@@ -1064,9 +1064,7 @@
   "healthVitalTrendsHeader": "バイタルの推移",
   "healthBloodPanelHeader": "血液検査",
   "healthLastBloodPanel": "最新の血液検査",
-  "healthStatusNormal": "正常",
   "healthNutrientPanelHeader": "栄養素の検査",
-  "healthStatusLow": "低値",
   "healthRecordsHeader": "健康記録",
   "healthAllergies": "アレルギー",
   "healthNotRecorded": "未記録",
@@ -1189,12 +1187,6 @@
   "healthVitalSignalsTitle": "バイタルの記録。",
   "healthBloodworkTopBarLabel": "健康 · 身体 · 血液検査",
   "healthAllMarkersTitle": "すべての検査項目。",
-  "healthMarkersOutOfRangeMeta": "{count}項目 · 基準範囲外3項目",
-  "@healthMarkersOutOfRangeMeta": {
-    "placeholders": {
-      "count": {}
-    }
-  },
   "healthAddPanelButton": "＋検査を追加",
   "healthDownloadPdf": "PDFでダウンロード",
   "healthShareWithDoctor": "医師と共有",
@@ -1208,16 +1200,9 @@
     }
   },
   "healthMarkerSearchHint": "検査項目を検索…",
-  "healthStatusOutOfOptimal": "最適範囲外",
   "healthMarkerNotFound": "検査項目が見つかりません",
   "healthEnterNewValue": "新しい値を入力",
   "healthReferenceRange": "基準範囲",
-  "healthStatusOptimal": "最適",
-  "healthStatusBorderlineLong": "境界域",
-  "healthStatusHigh": "高値",
-  "healthWhenLow": "低い場合",
-  "healthWhenHigh": "高い場合",
-  "healthImpactDisclaimer": "関連の可能性を示すもので、診断ではありません。結果について医療専門家にご相談ください。",
   "bloodTrendTitle": "推移",
   "bloodTrendSingle": "推移を確認するには、少なくとも2回の検査が必要です。次回の検査後、ここに変化が表示されます。",
   "bloodTrendLatest": "最新",
@@ -2098,8 +2083,6 @@
   "settingsRowBrainSettingsSub": "モデルの状態、ダウンロード、プライバシー、Brainのリセット",
   "settingsRowProgramsTitle": "プログラム",
   "settingsRowProgramsSub": "複数日にわたるプログラム — 21日間の朝のリセットなど",
-  "settingsRowHouseholdTitle": "世帯",
-  "settingsRowHouseholdSub": "家族やパートナーとデータを共有",
   "settingsSectionFinance": "家計",
   "settingsRowCategoryRulesTitle": "カテゴリ自動設定ルール",
   "settingsRowCategoryRulesSub": "支払先からカテゴリを設定",
@@ -2192,66 +2175,14 @@
       "error": {}
     }
   },
-  "settingsHouseholdCreateDialogTitle": "世帯を作成",
-  "settingsHouseholdCreateDialogHint": "自宅",
-  "settingsHouseholdJoinDialogTitle": "コードで参加",
-  "settingsHouseholdJoinedSnack": "世帯に参加しました。",
-  "settingsHouseholdOfflineSnack": "世帯で共有するには、まず「設定」→「アカウント」でアカウントを作成してください。",
   "settingsDialogDismissButton": "閉じる",
   "settingsDialogConfirmButton": "OK",
-  "settingsHouseholdEmptyHero": "世帯。",
-  "settingsHouseholdEmptyLabel": "世帯はまだありません",
-  "settingsHouseholdEmptyQuote": "「世帯を作成すると、パートナー、お子さま、ゲストと、選んだ分野を共有できます。」",
-  "settingsHouseholdCreateButton": "世帯を作成",
-  "settingsHouseholdJoinButton": "コードで参加",
-  "settingsHouseholdDetailHero": "世帯：{name}。",
-  "@settingsHouseholdDetailHero": {
-    "placeholders": {
-      "name": {}
-    }
-  },
-  "settingsHouseholdMembersShares": "メンバー{count}人 · 共有5件",
-  "@settingsHouseholdMembersShares": {
-    "placeholders": {
-      "count": {}
-    }
-  },
-  "settingsHouseholdFooterPreview": "設定は保存されていますが、まだ何も共有されていません。メンバー間の共有は無効です。有効になる際は、端末から情報が送信される前に、何が見えるようになるかをお知らせします。",
-  "settingsHouseholdUnavailable": "現在、この端末から世帯サービスに接続できないため、世帯共有は利用できません。保存・共有は行われていません。ご自身のデータは変更されていません。",
-  "settingsHouseholdFooter": "共有はリアルタイムです。一人が記録すると、すぐに全員に表示されます。所有者はいつでもすべてのデータにアクセスできます。",
-  "settingsHouseholdSelf": "自分",
-  "settingsHouseholdRoleOwnerQuoted": "「所有者」",
-  "settingsHouseholdMemberSince": "メンバー\n{date}",
-  "@settingsHouseholdMemberSince": {
-    "placeholders": {
-      "date": {}
-    }
-  },
-  "settingsHouseholdRoleQuoted": "「{role}」",
-  "@settingsHouseholdRoleQuoted": {
-    "placeholders": {
-      "role": {}
-    }
-  },
-  "settingsHouseholdRoleOwner": "所有者",
-  "settingsHouseholdRolePartner": "パートナー",
-  "settingsHouseholdRoleGuest": "ゲスト",
-  "settingsHouseholdShareLevelFull": "フルアクセス",
-  "settingsHouseholdShareLevelReadOnly": "読み取り専用",
-  "settingsHouseholdShareNotShared": "非共有",
   "settingsDomainFinance": "家計",
   "settingsDomainLife": "暮らし",
   "settingsDomainHealth": "健康",
   "settingsDomainVehicle": "車両",
   "settingsDomainCalendar": "カレンダー",
   "settingsDomainEducation": "学習",
-  "settingsHouseholdGenerateInviteLoading": "招待コードを生成中…",
-  "settingsHouseholdGenerateInvite": "招待コードを生成",
-  "settingsHouseholdInviteHintQuote": "「コードの有効期間は72時間です。新しいメンバーには、許可した範囲だけが表示されます。」",
-  "settingsHouseholdShareCodeQuote": "「このコードを共有してください。一人が参加すると無効になります。」",
-  "settingsHouseholdCodeValid72h": "72時間有効",
-  "settingsHouseholdCopyButton": "コピー",
-  "settingsHouseholdShareButton": "共有",
   "settingsMemoryHero": "AIが覚えていること。",
   "settingsMemoryFactsCount": "保存済みの情報{count}件",
   "@settingsMemoryFactsCount": {
@@ -4746,8 +4677,6 @@
   "diagnosticsLastGenerated": "最終生成日時",
   "diagnosticsCopyPath": "パスをコピー",
   "diagnosticsPathCopied": "パスをコピーしました",
-  "settingsHouseholdBackToSettings": "設定",
-  "settingsHouseholdCodeCopiedSnack": "コードをクリップボードにコピーしました",
   "aiJournalTitle": "クイック入力",
   "aiJournalInstruction": "今日したことを教えてください。代わりに記録します。",
   "aiJournalHint": "例：「45分運動し、チキンサラダを約500カロリー食べ、水を2L飲み、数学を30分勉強した」",

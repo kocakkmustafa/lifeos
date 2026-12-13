@@ -64,8 +64,6 @@ void main() {
       expect(marker.nameOf(AppLocalizationsEn('sv')), 'Free T4');
       expect(identical(marker, findMarker('ft4')), isTrue);
       for (final m in kBloodMarkers) {
-        expect(m.statusFor(m.refLow - 1), BloodMarkerStatus.low);
-        expect(m.statusFor(m.refHigh + 1), BloodMarkerStatus.high);
         expect(m.normalize(m.refLow), 0);
         expect(m.normalize(m.refHigh), 1);
       }
@@ -82,8 +80,6 @@ void main() {
       refHigh: 2,
       category: BloodMarkerCategory.hematology,
       description: 'Own description',
-      lowImpact: 'own low',
-      highImpact: 'own high',
     );
     const panel = BloodPanel(
       id: 'custom',
@@ -154,8 +150,6 @@ void main() {
           find.text(tr ? 'Sonuçlarını değerlendir' : 'Review your results'),
           findsOneWidget,
         );
-        expect(find.text(findMarker('hct')!.lowImpact), findsNothing);
-        expect(find.text(findMarker('hct')!.highImpact), findsNothing);
         expect(tester.takeException(), isNull);
       });
 
@@ -198,14 +192,6 @@ void main() {
           expect(
             find.text(l10n.bloodCatalogRangeBody, skipOffstage: false),
             findsOneWidget,
-          );
-          expect(
-            find.text(marker.lowImpact, skipOffstage: false),
-            findsNothing,
-          );
-          expect(
-            find.text(marker.highImpact, skipOffstage: false),
-            findsNothing,
           );
           expect(tester.takeException(), isNull, reason: marker.id);
         }

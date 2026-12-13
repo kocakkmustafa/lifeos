@@ -1064,9 +1064,7 @@
   "healthVitalTrendsHeader": "VITALWERTTRENDS",
   "healthBloodPanelHeader": "BLUTPROFIL",
   "healthLastBloodPanel": "Letztes Blutprofil",
-  "healthStatusNormal": "Normal",
   "healthNutrientPanelHeader": "NÄHRSTOFFPROFIL",
-  "healthStatusLow": "Niedrig",
   "healthRecordsHeader": "GESUNDHEITSAUFZEICHNUNGEN",
   "healthAllergies": "Allergien",
   "healthNotRecorded": "Nicht erfasst",
@@ -1189,12 +1187,6 @@
   "healthVitalSignalsTitle": "Vitalsignale.",
   "healthBloodworkTopBarLabel": "Gesundheit · Biologie · Blutwerte",
   "healthAllMarkersTitle": "Alle Marker.",
-  "healthMarkersOutOfRangeMeta": "{count} MARKER · 3 AUSSERHALB DES BEREICHS",
-  "@healthMarkersOutOfRangeMeta": {
-    "placeholders": {
-      "count": {}
-    }
-  },
   "healthAddPanelButton": "+ Profil hinzufügen",
   "healthDownloadPdf": "Als PDF herunterladen",
   "healthShareWithDoctor": "Mit ärztlicher Fachperson teilen",
@@ -1208,16 +1200,9 @@
     }
   },
   "healthMarkerSearchHint": "Marker suchen…",
-  "healthStatusOutOfOptimal": "Außerhalb des Optimalbereichs",
   "healthMarkerNotFound": "Marker nicht gefunden",
   "healthEnterNewValue": "Neuen Wert eingeben",
   "healthReferenceRange": "Referenzbereich",
-  "healthStatusOptimal": "Optimal",
-  "healthStatusBorderlineLong": "Grenzwertig",
-  "healthStatusHigh": "Hoch",
-  "healthWhenLow": "Bei niedrigem Wert",
-  "healthWhenHigh": "Bei hohem Wert",
-  "healthImpactDisclaimer": "Mögliche Zusammenhänge, keine Diagnose — besprich jedes Ergebnis mit einer medizinischen Fachperson.",
   "bloodTrendTitle": "Trend",
   "bloodTrendSingle": "Für einen Trend brauchst du mindestens zwei Tests — nach deinem nächsten Test erscheint hier deine Kurve.",
   "bloodTrendLatest": "Aktuell",
@@ -2098,8 +2083,6 @@
   "settingsRowBrainSettingsSub": "Modellstatus, Download, Datenschutz und Brain zurücksetzen",
   "settingsRowProgramsTitle": "Programme",
   "settingsRowProgramsSub": "Mehrtägige Programme — 21-Tage-Morgenneustart usw.",
-  "settingsRowHouseholdTitle": "Haushalt",
-  "settingsRowHouseholdSub": "Daten mit Familie oder Partner teilen",
   "settingsSectionFinance": "FINANZEN",
   "settingsRowCategoryRulesTitle": "Automatische Kategorieregeln",
   "settingsRowCategoryRulesSub": "Händler → Kategoriezuweisung",
@@ -2192,66 +2175,14 @@
       "error": {}
     }
   },
-  "settingsHouseholdCreateDialogTitle": "Haushalt erstellen",
-  "settingsHouseholdCreateDialogHint": "Zuhause",
-  "settingsHouseholdJoinDialogTitle": "Mit Code beitreten",
-  "settingsHouseholdJoinedSnack": "Du bist dem Haushalt beigetreten.",
-  "settingsHouseholdOfflineSnack": "Erstelle zuerst ein Konto, um einen Haushalt zu teilen — Einstellungen → Konto.",
   "settingsDialogDismissButton": "Schließen",
   "settingsDialogConfirmButton": "OK",
-  "settingsHouseholdEmptyHero": "Haushalt.",
-  "settingsHouseholdEmptyLabel": "NOCH KEIN HAUSHALT",
-  "settingsHouseholdEmptyQuote": "„Erstelle einen Haushalt — Partner, Kind oder Gast können die von dir gewählten Bereiche mit dir teilen.“",
-  "settingsHouseholdCreateButton": "Haushalt erstellen",
-  "settingsHouseholdJoinButton": "Mit Code beitreten",
-  "settingsHouseholdDetailHero": "Haushalt: {name}.",
-  "@settingsHouseholdDetailHero": {
-    "placeholders": {
-      "name": {}
-    }
-  },
-  "settingsHouseholdMembersShares": "{count} MITGLIEDER · 5 FREIGABEN",
-  "@settingsHouseholdMembersShares": {
-    "placeholders": {
-      "count": {}
-    }
-  },
-  "settingsHouseholdFooterPreview": "Deine Auswahl wird gespeichert, aber noch nichts geteilt: Die Freigabe zwischen Mitgliedern ist nicht aktiviert. Vor der Aktivierung wird dir genau erklärt, was sichtbar wird, bevor etwas dein Gerät verlässt.",
-  "settingsHouseholdUnavailable": "Der gemeinsame Haushalt ist gerade nicht verfügbar: Dieses Gerät erreicht den Haushaltsdienst nicht. Nichts wurde gespeichert oder geteilt. Deine eigenen Daten bleiben unverändert.",
-  "settingsHouseholdFooter": "Die Freigabe erfolgt in Echtzeit; ein Eintrag eines Mitglieds erscheint sofort für alle. Die Eigentümerperson hat jederzeit Zugriff auf alle Daten.",
-  "settingsHouseholdSelf": "Du",
-  "settingsHouseholdRoleOwnerQuoted": "„Eigentümer“",
-  "settingsHouseholdMemberSince": "Mitglied\n{date}",
-  "@settingsHouseholdMemberSince": {
-    "placeholders": {
-      "date": {}
-    }
-  },
-  "settingsHouseholdRoleQuoted": "„{role}“",
-  "@settingsHouseholdRoleQuoted": {
-    "placeholders": {
-      "role": {}
-    }
-  },
-  "settingsHouseholdRoleOwner": "Eigentümer",
-  "settingsHouseholdRolePartner": "Partner",
-  "settingsHouseholdRoleGuest": "Gast",
-  "settingsHouseholdShareLevelFull": "Vollzugriff",
-  "settingsHouseholdShareLevelReadOnly": "nur lesen",
-  "settingsHouseholdShareNotShared": "nicht geteilt",
   "settingsDomainFinance": "Finanzen",
   "settingsDomainLife": "Leben",
   "settingsDomainHealth": "Gesundheit",
   "settingsDomainVehicle": "Fahrzeug",
   "settingsDomainCalendar": "Kalender",
   "settingsDomainEducation": "Bildung",
-  "settingsHouseholdGenerateInviteLoading": "Einladungscode wird erstellt…",
-  "settingsHouseholdGenerateInvite": "Einladungscode erstellen",
-  "settingsHouseholdInviteHintQuote": "„Der Code ist 72 Stunden gültig. Neue Mitglieder sehen nur die von dir freigegebenen Bereiche.“",
-  "settingsHouseholdShareCodeQuote": "„Teile diesen Code — er ist gültig, bis eine Person beitritt.“",
-  "settingsHouseholdCodeValid72h": "72 Stunden gültig",
-  "settingsHouseholdCopyButton": "Kopieren",
-  "settingsHouseholdShareButton": "Teilen",
   "settingsMemoryHero": "Was sich die KI merkt.",
   "settingsMemoryFactsCount": "{count} FAKTEN GESPEICHERT",
   "@settingsMemoryFactsCount": {
@@ -4746,8 +4677,6 @@
   "diagnosticsLastGenerated": "Zuletzt erstellt",
   "diagnosticsCopyPath": "Pfad kopieren",
   "diagnosticsPathCopied": "Pfad kopiert",
-  "settingsHouseholdBackToSettings": "Einstellungen",
-  "settingsHouseholdCodeCopiedSnack": "Code in Zwischenablage kopiert",
   "aiJournalTitle": "Schnelleintrag",
   "aiJournalInstruction": "Erzähle mir, was du heute gemacht hast, und ich erfasse es für dich.",
   "aiJournalHint": "z. B. „45 Min. trainiert, Hähnchensalat mit ~500 kcal gegessen, 2 L Wasser getrunken, 30 Min. Mathe gelernt“",
