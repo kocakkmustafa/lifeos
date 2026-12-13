@@ -346,8 +346,16 @@ final hydrationGoalMlProvider = StateProvider<double>(
 
 /// Hedefi hem ekranda hem diskte günceller.
 Future<void> setHydrationGoalMl(WidgetRef ref, int ml) async {
-  ref.read(hydrationGoalMlProvider.notifier).state = ml.toDouble();
-  await HiveService.writeHydrationGoalMl(ml);
+  final notifier = ref.read(hydrationGoalMlProvider.notifier);
+  final previous = notifier.state;
+  notifier.state = ml.toDouble();
+  try {
+    await HiveService.writeHydrationGoalMl(ml);
+  } catch (_) {
+    // Yazım başarısızsa (ör. veri anahtarı yok) ekran ile disk ayrışmasın.
+    notifier.state = previous;
+    rethrow;
+  }
 }
 
 final stepsGoalProvider = StateProvider<double?>((ref) => 10000);
