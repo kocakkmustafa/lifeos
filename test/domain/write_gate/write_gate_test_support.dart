@@ -63,6 +63,13 @@ class FakeExecutor implements StoreExecutor {
   int? failDeleteNo;
   int deletes = 0;
 
+  /// Bu durumla ilk putJournal Exception atar (bir kez).
+  JournalStatus? failJournalStatus;
+
+  /// n. (0 tabanlı) putJournal'dan itibaren hepsi Exception atar.
+  int? breakJournalFrom;
+  int journalPuts = 0;
+
   /// true iken her write/delete Exception atar (telafi hatası benzetimi).
   bool breakStores = false;
 
@@ -110,6 +117,13 @@ class FakeExecutor implements StoreExecutor {
   @override
   Future<void> putJournal(JournalEntry e) async {
     _tick();
+    if (failJournalStatus == e.status) {
+      failJournalStatus = null;
+      throw Exception('günlük yazma hatası');
+    }
+    if (breakJournalFrom != null && journalPuts++ >= breakJournalFrom!) {
+      throw Exception('günlük deposu bozuk');
+    }
     journals[e.journalId] = e;
   }
 
