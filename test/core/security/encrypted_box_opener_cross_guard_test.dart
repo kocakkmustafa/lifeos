@@ -120,9 +120,17 @@ void main() {
     () async {
       readError = PlatformException(code: 'locked');
 
+      // LIFE-234: LIFE-244 dalı da tipli hata (StateError alt tipi) fırlatır
+      // ve okuma hatasını neden olarak taşır.
       await expectLater(
         EncryptedBoxOpener.open<dynamic>('life244_read'),
-        throwsStateError,
+        throwsA(
+          isA<EncryptedBoxKeyUnavailableException>().having(
+            (e) => e.cause,
+            'cause',
+            isA<HiveKeyUnavailableException>(),
+          ),
+        ),
       );
 
       expect(boxFileExists('life244_read'), isFalse);
@@ -131,16 +139,28 @@ void main() {
     },
   );
 
-  test('LIFE-244: başka tür hata (genel Exception) bugünkü davranışı korur '
-      '(düz açılış)', () async {
-    EncryptedBoxOpener.debugCipherProvider = () async =>
-        throw Exception('beklenmedik');
+  // LIFE-234 sözleşme değişikliği: LIFE-244'te genel hata düz açılışa
+  // dönüyordu; LIFE-234 bunu bilerek kapattı. Genel hata da tipli hata
+  // fırlatır, kutu düz metin açılmaz, diskte dosya oluşmaz.
+  test('LIFE-234: başka tür hata (genel Exception) de kutuyu şifresiz '
+      'AÇMAZ (tipli hata, diskte düz .hive yok)', () async {
+    final failure = Exception('beklenmedik');
+    EncryptedBoxOpener.debugCipherProvider = () async => throw failure;
     addTearDown(() => EncryptedBoxOpener.debugCipherProvider = null);
 
-    final box = await EncryptedBoxOpener.open<dynamic>('life244_generic');
+    await expectLater(
+      EncryptedBoxOpener.open<dynamic>('life244_generic'),
+      throwsA(
+        isA<EncryptedBoxKeyUnavailableException>().having(
+          (e) => e.cause,
+          'cause',
+          same(failure),
+        ),
+      ),
+    );
 
-    expect(box.isOpen, isTrue);
-    expect(boxFileExists('life244_generic'), isTrue);
+    expect(Hive.isBoxOpen('life244_generic'), isFalse);
+    expect(boxFileExists('life244_generic'), isFalse);
   });
 
   test('LIFE-244: anahtar geri gelince aynı kutu şifreli açılır, defter '
