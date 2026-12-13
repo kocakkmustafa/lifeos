@@ -1,6 +1,5 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
-
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -8,6 +7,22 @@ import 'app_localizations.dart';
 /// The translations for Japanese (`ja`).
 class AppLocalizationsJa extends AppLocalizations {
   AppLocalizationsJa([String locale = 'ja']) : super(locale);
+
+  @override
+  String get pendingWithdrawalBannerLabel => 'プライバシーのお知らせ';
+
+  @override
+  String get pendingWithdrawalBannerClosed => '安全のため、一部の許可をオフにしました。';
+
+  @override
+  String get pendingWithdrawalBannerLoopStopped =>
+      '一部の許可のオフ処理を完了できなかったため、再試行を停止しました。';
+
+  @override
+  String get pendingWithdrawalBannerOk => 'OK';
+
+  @override
+  String get pendingWithdrawalBannerReopen => '権限を再度オンにする';
 
   @override
   String get bloodCatalogRangeTitle => 'この範囲について';
@@ -796,11 +811,6 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get brainSettingsAiModelSection => '🧩 AIモデルの状態';
-
-  @override
-  String brainSettingsModelReadError(Object error) {
-    return 'モデルの状態を読み取れませんでした：$error';
-  }
 
   @override
   String get brainSettingsPreparing => '準備中…';
@@ -1783,11 +1793,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get educationWeeklyReviewExporting => 'レポートを書き出し中…';
 
   @override
-  String educationWeeklyReviewError(Object error) {
-    return 'エラー：$error';
-  }
-
-  @override
   String get educationWeeklyReviewThisWeek => '今週';
 
   @override
@@ -2229,11 +2234,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get financeNewsEmptyState => 'ニュースはありません。';
 
   @override
-  String financeNewsErrorPrefix(Object error) {
-    return 'エラー：$error';
-  }
-
-  @override
   String get financeNewsSentimentPositive => '強気';
 
   @override
@@ -2499,11 +2499,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get healthMetricMovement => '活動';
 
   @override
-  String healthErrorWithDetail(Object error) {
-    return 'エラー：$error';
-  }
-
-  @override
   String get healthBiologyVitalsHeader => '身体とバイタル';
 
   @override
@@ -2750,11 +2745,6 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get healthSupplementStackHeader => 'サプリメントの組み合わせ';
-
-  @override
-  String healthMedSaveFailedSnack(Object error) {
-    return '薬を保存できませんでした：$error';
-  }
 
   @override
   String get healthVitalsTopBarLabel => '健康 · バイタル';
@@ -3858,11 +3848,6 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String miscLoadFailed(Object error) {
-    return '読み込めませんでした：$error';
-  }
-
-  @override
   String get miscProgramDetailTopBarLabel => 'プログラム';
 
   @override
@@ -4075,11 +4060,6 @@ class AppLocalizationsJa extends AppLocalizations {
   @override
   String miscPaywallRestoreFailed(Object error) {
     return '復元に失敗しました：$error';
-  }
-
-  @override
-  String miscPaywallPurchaseFailed(Object error) {
-    return '購入に失敗しました：$error';
   }
 
   @override
@@ -5137,11 +5117,6 @@ class AppLocalizationsJa extends AppLocalizations {
       '提供元の認証情報を削除できませんでした。もう一度ログアウトしてください。';
 
   @override
-  String settingsSignOutFailedSnack(Object error) {
-    return 'ログアウトに失敗しました：$error';
-  }
-
-  @override
   String get settingsRowPlansTitle => 'プラン・アップグレード';
 
   @override
@@ -5179,11 +5154,6 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get settingsSyncDoneSnack => '同期が完了しました。データは最新の状態です。';
-
-  @override
-  String settingsSyncFailedSnack(Object error) {
-    return '同期に失敗しました：$error';
-  }
 
   @override
   String get settingsSyncHeldSub => '保留中のレコードがあります — タップして確認';
@@ -6298,11 +6268,6 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String authResetFailed(Object error) {
-    return 'リセット用リンクを送信できませんでした：$error';
-  }
-
-  @override
   String categoriesValueWithUnit(Object unit) {
     return '値（$unit）';
   }
@@ -6406,16 +6371,6 @@ class AppLocalizationsJa extends AppLocalizations {
   @override
   String onboardingItemsCount(Object count) {
     return '$count項目';
-  }
-
-  @override
-  String onboardingSetupFailedRetry(Object error) {
-    return '設定に失敗しました：$error。再試行してください。';
-  }
-
-  @override
-  String onboardingSetupFailed(Object error) {
-    return '設定に失敗しました：$error';
   }
 
   @override
@@ -10437,11 +10392,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get aiJournalCloudDisabled => 'AIは無効です。テキストは保持され、手動入力は引き続き利用できます。';
 
   @override
-  String routinesBuilderSaveFailedSnack(String error) {
-    return '保存できませんでした：$error';
-  }
-
-  @override
   String get healthNoTrainingYet =>
       'トレーニングの記録はまだありません。追加ボタンから最初のセッションを記録しましょう。';
 
@@ -14384,4 +14334,27 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get appFailureUnknownAction => 'アプリを再起動してください。続く場合はサポートにお問い合わせください。';
+
+  @override
+  String get consentCardTitle => '許可が必要です';
+
+  @override
+  String consentCardBody(String classes) {
+    return 'このリクエストには次の分野のデータが含まれます：$classes。送信する前に許可してください。';
+  }
+
+  @override
+  String get consentCardOpen => '許可を開く';
+
+  @override
+  String get consentCardClassNormal => '一般';
+
+  @override
+  String get consentCardClassHealth => '健康';
+
+  @override
+  String get consentCardClassFinance => 'お金';
+
+  @override
+  String get consentCardClassRelationships => '人間関係';
 }

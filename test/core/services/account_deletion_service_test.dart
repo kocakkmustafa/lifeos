@@ -24,6 +24,9 @@ import 'package:lifeos/core/database/encryption_key_manager.dart';
 import 'package:lifeos/core/database/finance_rollback_point.dart';
 import 'package:lifeos/core/integrity/failure_journal.dart';
 import 'package:lifeos/core/integrity/secure_wipe_service.dart';
+import 'package:lifeos/core/privacy/consent_store.dart';
+import 'package:lifeos/core/privacy/pending_purge.dart';
+import 'package:lifeos/domain/consent/consent.dart';
 import 'package:lifeos/core/services/account_deletion_service.dart';
 import 'package:lifeos/core/services/provider_credential_service.dart';
 import 'package:lifeos/core/services/provider_credential_store.dart';
@@ -317,6 +320,9 @@ void main() {
     }
     await Hive.openBox<Map>('onboarding_flags');
     await Hive.openBox<Map>('app_meta');
+    // LIFE-249: günlük listesi ana kutuda (`<scope>::journal_entries`); hesap
+    // silme adımı onu açık bulur (üretimde init() her zaman açar).
+    await Hive.openBox<dynamic>('lifeos');
     // Finance boxes, each holding user-a, user-b, guest and archive rows.
     for (final name in [
       FinanceRepository.entriesBoxName,
@@ -906,6 +912,87 @@ void main() {
     expect(run.auth.deleteCalls, 0);
     expect(run.auth.signOutCalls, 0);
     expectOnlyOwnerErased(run, ownerRef: 'acct:user-a', scope: 'user-a');
+  });
+
+  test(
+    'LIFE-224: owner purge erases only that account\'s consent history',
+    () async {
+      const consentStore = SecureSettingsConsentStore();
+      var records = ConsentSnapshot.empty;
+      for (final account in ['user-a', 'user-b']) {
+        records = records.withGrant(
+          ConsentPurpose.crashReport,
+          at: DateTime.utc(2026, 12, 3),
+          source: 'test',
+          accountId: account,
+        );
+      }
+      expect(await consentStore.write(records), isTrue);
+      expect(await consentStore.writeSyncedScope('user-a', 'normal'), isTrue);
+      expect(await consentStore.writeSyncedScope('user-b', 'normal'), isTrue);
+
+      final run = await runAccountOperation(
+        operation: (service) =>
+            service.wipeLocalDevice(userId: 'user-a', documentsDir: dbDir),
+      );
+      expect(run.outcome, isA<LocalWipeReceipt>());
+
+      final after = consentStore.read();
+      expect(
+        after.history(ConsentPurpose.crashReport, accountId: 'user-a'),
+        isEmpty,
+      );
+      expect(consentStore.readSyncedScope('user-a'), isNull);
+      expect(
+        after.isGranted(ConsentPurpose.crashReport, accountId: 'user-b'),
+        isTrue,
+      );
+      expect(consentStore.readSyncedScope('user-b'), 'normal');
+    },
+  );
+
+  test('LIFE-232: closed consent box is never reported as erased: the purge '
+      'fails, retries are queued (hashed), records stay until a later launch '
+      'confirms the deletion', () async {
+    const consentStore = SecureSettingsConsentStore();
+    final records = ConsentSnapshot.empty.withGrant(
+      ConsentPurpose.crashReport,
+      at: DateTime.utc(2026, 12, 4),
+      source: 'test',
+      accountId: 'user-a',
+    );
+    expect(await consentStore.write(records), isTrue);
+
+    final run = await runAccountOperation(
+      operation: (service) async {
+        // Kutu kapanır (ör. açılış hatası): okuma null döner, ama dosya diskte.
+        await Hive.box<dynamic>('secure_settings').close();
+        return service.wipeLocalDevice(userId: 'user-a', documentsDir: dbDir);
+      },
+    );
+    // "Silindi" makbuzu YOK: işlem hata ile biter.
+    expect(run.outcome, isA<StateError>());
+    expect(run.outcome, isNot(isA<LocalWipeReceipt>()));
+
+    // Yeniden deneme kuyruğu hesap kimliğini düz yazmaz, yalnız özetini tutar.
+    final queued = (await SharedPreferences.getInstance()).getStringList(
+      PendingPurgeQueue.key,
+    );
+    expect(
+      [for (final e in queued!) e.split('@').first],
+      [PendingPurgeQueue.digest('user-a')],
+    );
+    expect(queued.any((e) => e.contains('user-a')), isFalse);
+
+    // Kutu sonraki açılışta açılır: kayıt yerinde (silme yapılmamıştı).
+    await Hive.openBox<dynamic>('secure_settings');
+    expect(
+      consentStore.read().history(
+        ConsentPurpose.crashReport,
+        accountId: 'user-a',
+      ),
+      isNotEmpty,
+    );
   });
 
   test(

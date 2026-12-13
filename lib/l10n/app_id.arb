@@ -1,4 +1,9 @@
 {
+  "pendingWithdrawalBannerLabel": "Pemberitahuan privasi",
+  "pendingWithdrawalBannerClosed": "Beberapa izin dimatikan demi keamanan Anda.",
+  "pendingWithdrawalBannerLoopStopped": "Kami tidak dapat menyelesaikan pematian beberapa izin, jadi percobaan ulang dihentikan.",
+  "pendingWithdrawalBannerOk": "Oke",
+  "pendingWithdrawalBannerReopen": "Aktifkan izin kembali",
   "bloodCatalogRangeTitle": "Tentang rentang ini",
   "bloodCatalogRangeBody": "Ini adalah rentang dari katalog, bukan dari hasil laboratorium Anda. Periksa satuan dan rentang rujukan pada hasil Anda sendiri.",
   "bloodCatalogReviewTitle": "Tinjau hasil Anda",
@@ -366,12 +371,6 @@
   "brainSettingsSubtitle": "Kelola ketersediaan Otak, penyimpanan lokal, dan pilihan privasi.",
   "brainSettingsPrivacySection": "🔒 PRIVASI",
   "brainSettingsAiModelSection": "🧩 STATUS MODEL AI",
-  "brainSettingsModelReadError": "Tidak dapat membaca status model: {error}",
-  "@brainSettingsModelReadError": {
-    "placeholders": {
-      "error": {}
-    }
-  },
   "brainSettingsPreparing": "Menyiapkan…",
   "brainSettingsDownloadAi": "Unduh AI Otak",
   "brainModelDownloadConfirmTitle": "Unduh model AI?",
@@ -787,12 +786,6 @@
   "educationTrackerDetailAddToWeeklyPackage": "Tambah ke paket mingguan",
   "educationWeeklyReviewAppBar": "Pendidikan · Tinjauan Mingguan",
   "educationWeeklyReviewExporting": "Mengekspor laporan...",
-  "educationWeeklyReviewError": "Kesalahan: {error}",
-  "@educationWeeklyReviewError": {
-    "placeholders": {
-      "error": {}
-    }
-  },
   "educationWeeklyReviewThisWeek": "MINGGU INI",
   "educationWeeklyReviewSubtitle": "Kinerja mingguan Anda.",
   "educationWeeklyReviewWeeklyPerformance": "KINERJA MINGGUAN",
@@ -968,12 +961,6 @@
   "financeNewsSectionMarketSummary": "RINGKASAN PASAR",
   "financeNewsHeroTitle": "Berita utama hari ini.",
   "financeNewsEmptyState": "Tidak ada berita.",
-  "financeNewsErrorPrefix": "Kesalahan: {error}",
-  "@financeNewsErrorPrefix": {
-    "placeholders": {
-      "error": {}
-    }
-  },
   "financeNewsSentimentPositive": "Bullish",
   "financeNewsSentimentNegative": "Bearish",
   "financeNewsSentimentNeutral": "Netral",
@@ -1072,12 +1059,6 @@
   "healthWellnessScoreMenuSub": "Kesiapan harian & rincian per bidang",
   "healthReadinessLabel": "KESIAPAN",
   "healthMetricMovement": "Gerak",
-  "healthErrorWithDetail": "Kesalahan: {error}",
-  "@healthErrorWithDetail": {
-    "placeholders": {
-      "error": {}
-    }
-  },
   "healthBiologyVitalsHeader": "BIOLOGI & TANDA VITAL",
   "healthVitalTrendsTitle": "Tren dan panel tanda vital.",
   "healthVitalTrendsHeader": "TREN TANDA VITAL",
@@ -1204,12 +1185,6 @@
   "healthInteractionWarning": "Peringatan interaksi",
   "healthInteractionWarningBody": "Magnesium dan antibiotik dapat berinteraksi jika diminum dalam selang waktu 2 jam.",
   "healthSupplementStackHeader": "KOMBINASI SUPLEMEN",
-  "healthMedSaveFailedSnack": "Tidak dapat menyimpan obat: {error}",
-  "@healthMedSaveFailedSnack": {
-    "placeholders": {
-      "error": {}
-    }
-  },
   "healthVitalsTopBarLabel": "Kesehatan · Tanda Vital",
   "healthVitalSignalsTitle": "Sinyal vital.",
   "healthBloodworkTopBarLabel": "Kesehatan · Biologi · Tes Darah",
@@ -1645,12 +1620,6 @@
       "name": {}
     }
   },
-  "miscLoadFailed": "Gagal memuat: {error}",
-  "@miscLoadFailed": {
-    "placeholders": {
-      "error": {}
-    }
-  },
   "miscProgramDetailTopBarLabel": "Program",
   "miscProgramDayProgressPill": "Hari {currentDay} · {completed}/{total}",
   "@miscProgramDayProgressPill": {
@@ -1793,12 +1762,6 @@
   "miscPaywallPurchasePending": "Pembelian Anda menunggu persetujuan. Anda akan diberi tahu setelah dikonfirmasi.",
   "miscPaywallRestoreFailed": "Pemulihan gagal: {error}",
   "@miscPaywallRestoreFailed": {
-    "placeholders": {
-      "error": {}
-    }
-  },
-  "miscPaywallPurchaseFailed": "Pembelian gagal: {error}",
-  "@miscPaywallPurchaseFailed": {
     "placeholders": {
       "error": {}
     }
@@ -2152,12 +2115,6 @@
   "settingsSignedOutSnack": "Berhasil keluar.",
   "settingsSignedOutRemoteUnconfirmedSnack": "Berhasil keluar di perangkat ini. Kami tidak dapat memastikan pencabutan sesi server.",
   "settingsSignOutProviderBlockedSnack": "Kredensial penyedia tidak dapat dihapus. Coba keluar lagi.",
-  "settingsSignOutFailedSnack": "Gagal keluar: {error}",
-  "@settingsSignOutFailedSnack": {
-    "placeholders": {
-      "error": {}
-    }
-  },
   "settingsRowPlansTitle": "Paket / Tingkatkan",
   "settingsRowPlansSub": "Gratis / Premium — pilihan toko aplikasi",
   "settingsSectionData": "DATA",
@@ -2171,7 +2128,6 @@
   "settingsRowSyncNowSub": "Sinkronisasi manual dengan cloud",
   "settingsSyncStartedSnack": "Sinkronisasi dimulai.",
   "settingsSyncDoneSnack": "Sinkronisasi selesai — data Anda sudah terbaru.",
-  "settingsSyncFailedSnack": "Sinkronisasi gagal: {error}",
   "settingsSyncHeldSub": "Beberapa data ditahan — ketuk untuk meninjau",
   "settingsSyncHeldDialogTitle": "Data yang ditahan",
   "settingsSyncHeldDialogBody": "Perangkat ini offline lebih dari 30 hari, sehingga beberapa data yang sudah tidak ada di server tidak diunggah — mungkin perangkat lain menghapusnya. Sinkron ulang menyimpan cadangan di perangkat ini terlebih dahulu, lalu memuat kondisi lengkap dari server (server yang berlaku, data yang dihapus tetap terhapus), dan mengirim ulang perubahanmu yang belum terkirim. Perubahan pada data yang dihapus di tempat lain dibuang.",
@@ -2620,12 +2576,6 @@
       "email": {}
     }
   },
-  "authResetFailed": "Tidak dapat mengirim reset: {error}",
-  "@authResetFailed": {
-    "placeholders": {
-      "error": {}
-    }
-  },
   "categoriesValueWithUnit": "Nilai ({unit})",
   "@categoriesValueWithUnit": {
     "placeholders": {
@@ -2752,18 +2702,6 @@
   "@onboardingItemsCount": {
     "placeholders": {
       "count": {}
-    }
-  },
-  "onboardingSetupFailedRetry": "Pengaturan gagal: {error}. Coba lagi.",
-  "@onboardingSetupFailedRetry": {
-    "placeholders": {
-      "error": {}
-    }
-  },
-  "onboardingSetupFailed": "Pengaturan gagal: {error}",
-  "@onboardingSetupFailed": {
-    "placeholders": {
-      "error": {}
     }
   },
   "programsDurationDays": "{days} hari",
@@ -4828,14 +4766,6 @@
       }
     }
   },
-  "routinesBuilderSaveFailedSnack": "Tidak dapat menyimpan: {error}",
-  "@routinesBuilderSaveFailedSnack": {
-    "placeholders": {
-      "error": {
-        "type": "String"
-      }
-    }
-  },
   "healthNoTrainingYet": "Belum ada latihan tercatat. Gunakan tombol tambah untuk mencatat sesi pertama Anda.",
   "healthNoBodyDataYet": "Belum ada data komposisi tubuh.",
   "healthNoNutritionYet": "Belum ada nutrisi tercatat. Gunakan tombol tambah untuk mencatat makanan pertama Anda.",
@@ -6462,5 +6392,19 @@
   "appFailureValidationAction": "Perbaiki datanya lalu coba lagi.",
   "appFailureUnknownWhat": "Terjadi masalah yang tidak terduga.",
   "appFailureUnknownSafe": "Tidak ada yang dihapus; perubahan terakhirmu mungkin belum tersimpan.",
-  "appFailureUnknownAction": "Mulai ulang aplikasi. Jika berlanjut, hubungi dukungan."
+  "appFailureUnknownAction": "Mulai ulang aplikasi. Jika berlanjut, hubungi dukungan.",
+  "consentCardTitle": "Izin diperlukan",
+  "consentCardBody": "Permintaan ini memuat data dari bidang berikut: {classes}. Izinkan dulu sebelum dikirim.",
+  "consentCardOpen": "Buka izin",
+  "consentCardClassNormal": "umum",
+  "consentCardClassHealth": "kesehatan",
+  "consentCardClassFinance": "keuangan",
+  "consentCardClassRelationships": "hubungan",
+  "@consentCardBody": {
+    "placeholders": {
+      "classes": {
+        "type": "String"
+      }
+    }
+  }
 }

@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import 'package:lifeos/core/error/app_failure.dart';
 import 'package:lifeos/core/error/app_failure_from.dart';
 import 'package:lifeos/core/storage/backup_models.dart';
 import 'package:lifeos/shared/widgets/failure_detail.dart';
@@ -173,14 +174,13 @@ class _BackupRestoreScreenState extends ConsumerState<BackupRestoreScreen> {
                             .read(backupRestoreControllerProvider)
                             .maybeWhen(data: (v) => v, orElse: () => null);
                         if (updated?.error != null) {
-                          // LIFE-142 PR3: ham hata metni ekrana çıkmaz.
+                          // LIFE-177d: ana ileti yedeğe özel; ham neden yalnız
+                          // "Ayrıntılar" altında kalır.
                           ScaffoldMessenger.of(context).showSnackBar(
-                            SnackBar(
-                              content: Text(
-                                AppLocalizations.of(
-                                  context,
-                                )!.backupFileUnusable,
-                              ),
+                            failureSnackBar(
+                              context,
+                              updated!.error!,
+                              message: _fileMessage(context, updated),
                             ),
                           );
                         }
@@ -213,7 +213,7 @@ class _BackupRestoreScreenState extends ConsumerState<BackupRestoreScreen> {
         ),
         if (state.error != null) ...[
           const SizedBox(height: 12),
-          _errorBanner(AppLocalizations.of(context)!.backupFileUnusable),
+          _errorBanner(state),
         ],
         if (state.isBusy) ...[
           const SizedBox(height: 12),
@@ -266,7 +266,18 @@ class _BackupRestoreScreenState extends ConsumerState<BackupRestoreScreen> {
     );
   }
 
-  Widget _errorBanner(String message) {
+  /// Bozuk/okunamayan yedek dosyası (FormatException, FileSystemException,
+  /// doğrulama istisnaları) eşleyicide [UnknownFailure] olur; hata YALNIZ
+  /// dosya okuma/önizleme adımından geldiyse yedeğe özel ileti gösterilir.
+  /// Geri yükleme/dışa aktarma hataları (dosya sağlam, yazım başarısız) ve
+  /// ağ, doğrulama gibi türlerde eşleyici metni kalır (null).
+  String? _fileMessage(BuildContext context, BackupRestoreState state) =>
+      state.errorFromPreview && state.error is UnknownFailure
+      ? AppLocalizations.of(context)!.backupFileUnusable
+      : null;
+
+  Widget _errorBanner(BackupRestoreState state) {
+    final failure = state.error!;
     final p = LifePalette.of(context);
     return Container(
       padding: const EdgeInsets.all(12),
@@ -280,7 +291,13 @@ class _BackupRestoreScreenState extends ConsumerState<BackupRestoreScreen> {
         children: [
           Icon(Icons.warning_amber_rounded, color: p.danger),
           const SizedBox(width: 8),
-          Expanded(child: Text(message, style: LifeType.body(context))),
+          Expanded(
+            child: FailureDetailBlock(
+              failure: failure,
+              message: _fileMessage(context, state),
+              style: LifeType.body(context),
+            ),
+          ),
         ],
       ),
     );
@@ -318,11 +335,9 @@ class _BackupRestoreScreenState extends ConsumerState<BackupRestoreScreen> {
         ),
       );
     } else {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(AppLocalizations.of(context)!.backupFileUnusable),
-        ),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(failureSnackBar(context, updated!.error!));
     }
   }
 }

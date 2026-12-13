@@ -8,6 +8,9 @@ import 'package:lifeos/core/services/auth_service.dart';
 import 'package:lifeos/core/services/connectivity_service.dart';
 import 'package:lifeos/features/auth/auth_screen.dart';
 import 'package:lifeos/app/shell/dock_sections.dart';
+import 'package:lifeos/app/shell/pending_withdrawal_banner.dart';
+import 'package:lifeos/core/privacy/consent_providers.dart';
+import 'package:lifeos/core/privacy/pending_withdrawal.dart';
 import 'package:lifeos/features/today/widgets/life_main_tabs.dart';
 import 'package:lifeos/shared/design/aurora_glass.dart';
 import 'package:lifeos/shared/design/tokens.dart';
@@ -69,16 +72,73 @@ class _AppShellState extends ConsumerState<AppShell> {
     final media = MediaQuery.of(context);
     final dockExtent = LifeMainTabs.extentOf(context);
 
-    // Global offline banner — sayfa içeriği üstünde ince şerit.
+    final offline = connectivity == ConnectivityState.offline;
+    final bannerShown =
+        ref.watch(pendingWithdrawalNoticeProvider) !=
+        PendingWithdrawalNotice.none;
+    final topBars = offline || bannerShown;
+
+    // Üst şeritler (çevrimdışı, YENİ-56 afişi) içeriği iter: üst üste binmez,
+    // çentik payını yalnız ilk görünen şerit kullanır, içerik payı bırakır.
     return Stack(
       children: [
-        MediaQuery(
-          data: showDock
-              ? media.copyWith(
-                  padding: media.padding.copyWith(bottom: dockExtent),
-                )
-              : media,
-          child: widget.child,
+        Column(
+          children: [
+            if (offline)
+              SafeArea(
+                bottom: false,
+                child: Material(
+                  color: LifePalette.of(
+                    context,
+                  ).warning.withValues(alpha: 0.95),
+                  child: SizedBox(
+                    width: double.infinity,
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 16,
+                        vertical: 6,
+                      ),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Icon(
+                            Icons.cloud_off,
+                            size: 14,
+                            color: LifePalette.of(context).onAccent,
+                          ),
+                          const SizedBox(width: 6),
+                          Text(
+                            AppLocalizations.of(context)!.appShellOfflineBanner,
+                            style: TextStyle(
+                              color: LifePalette.of(context).onAccent,
+                              fontSize: 12,
+                              fontWeight: FontWeight.w500,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            // YENİ-56: izinler açılışta kapatıldıysa tek seferlik bilgi afişi.
+            PendingWithdrawalBanner(avoidTopInset: !offline),
+            Expanded(
+              child: MediaQuery(
+                data: showDock
+                    ? media.copyWith(
+                        padding: media.padding.copyWith(
+                          top: topBars ? 0 : null,
+                          bottom: dockExtent,
+                        ),
+                      )
+                    : topBars
+                    ? media.copyWith(padding: media.padding.copyWith(top: 0))
+                    : media,
+                child: widget.child,
+              ),
+            ),
+          ],
         ),
         if (showDock)
           Positioned(
@@ -86,43 +146,6 @@ class _AppShellState extends ConsumerState<AppShell> {
             right: 0,
             bottom: 0,
             child: LifeGlassGroup(child: LifeMainTabs(activeId: section)),
-          ),
-        if (connectivity == ConnectivityState.offline)
-          Positioned(
-            top: 0,
-            left: 0,
-            right: 0,
-            child: SafeArea(
-              bottom: false,
-              child: Material(
-                color: LifePalette.of(context).warning.withValues(alpha: 0.95),
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 16,
-                    vertical: 6,
-                  ),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Icon(
-                        Icons.cloud_off,
-                        size: 14,
-                        color: LifePalette.of(context).onAccent,
-                      ),
-                      const SizedBox(width: 6),
-                      Text(
-                        AppLocalizations.of(context)!.appShellOfflineBanner,
-                        style: TextStyle(
-                          color: LifePalette.of(context).onAccent,
-                          fontSize: 12,
-                          fontWeight: FontWeight.w500,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-            ),
           ),
       ],
     );

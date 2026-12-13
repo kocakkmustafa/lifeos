@@ -1,6 +1,5 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
-
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -8,6 +7,23 @@ import 'app_localizations.dart';
 /// The translations for French (`fr`).
 class AppLocalizationsFr extends AppLocalizations {
   AppLocalizationsFr([String locale = 'fr']) : super(locale);
+
+  @override
+  String get pendingWithdrawalBannerLabel => 'Avis de confidentialité';
+
+  @override
+  String get pendingWithdrawalBannerClosed =>
+      'Certaines autorisations ont été désactivées pour votre sécurité.';
+
+  @override
+  String get pendingWithdrawalBannerLoopStopped =>
+      'Nous n\'avons pas pu terminer la désactivation de certaines autorisations, nous avons donc arrêté de réessayer.';
+
+  @override
+  String get pendingWithdrawalBannerOk => 'OK';
+
+  @override
+  String get pendingWithdrawalBannerReopen => 'Réactiver les autorisations';
 
   @override
   String get bloodCatalogRangeTitle => 'À propos de ces plages';
@@ -838,11 +854,6 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get brainSettingsAiModelSection => '🧩 ÉTAT DU MODÈLE D’IA';
-
-  @override
-  String brainSettingsModelReadError(Object error) {
-    return 'Impossible de lire l’état du modèle : $error';
-  }
 
   @override
   String get brainSettingsPreparing => 'Préparation…';
@@ -1855,11 +1866,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String get educationWeeklyReviewExporting => 'Exportation du rapport…';
 
   @override
-  String educationWeeklyReviewError(Object error) {
-    return 'Erreur : $error';
-  }
-
-  @override
   String get educationWeeklyReviewThisWeek => 'CETTE SEMAINE';
 
   @override
@@ -2316,11 +2322,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String get financeNewsEmptyState => 'Aucune actualité.';
 
   @override
-  String financeNewsErrorPrefix(Object error) {
-    return 'Erreur : $error';
-  }
-
-  @override
   String get financeNewsSentimentPositive => 'Haussier';
 
   @override
@@ -2597,11 +2598,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String get healthMetricMovement => 'Mouvement';
 
   @override
-  String healthErrorWithDetail(Object error) {
-    return 'Erreur : $error';
-  }
-
-  @override
   String get healthBiologyVitalsHeader => 'BIOLOGIE ET CONSTANTES';
 
   @override
@@ -2851,11 +2847,6 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get healthSupplementStackHeader => 'COMBINAISON DE COMPLÉMENTS';
-
-  @override
-  String healthMedSaveFailedSnack(Object error) {
-    return 'Impossible d’enregistrer le médicament : $error';
-  }
 
   @override
   String get healthVitalsTopBarLabel => 'Santé · Constantes';
@@ -3991,11 +3982,6 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String miscLoadFailed(Object error) {
-    return 'Échec du chargement : $error';
-  }
-
-  @override
   String get miscProgramDetailTopBarLabel => 'Programme';
 
   @override
@@ -4211,11 +4197,6 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String miscPaywallRestoreFailed(Object error) {
     return 'Échec de la restauration : $error';
-  }
-
-  @override
-  String miscPaywallPurchaseFailed(Object error) {
-    return 'Échec de l’achat : $error';
   }
 
   @override
@@ -5330,11 +5311,6 @@ class AppLocalizationsFr extends AppLocalizations {
       'Les identifiants du fournisseur n’ont pas pu être supprimés. Réessayez de vous déconnecter.';
 
   @override
-  String settingsSignOutFailedSnack(Object error) {
-    return 'Échec de la déconnexion : $error';
-  }
-
-  @override
   String get settingsRowPlansTitle => 'Offres / Mise à niveau';
 
   @override
@@ -5377,11 +5353,6 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get settingsSyncDoneSnack =>
       'Synchronisation terminée : vos données sont à jour.';
-
-  @override
-  String settingsSyncFailedSnack(Object error) {
-    return 'Échec de la synchronisation : $error';
-  }
 
   @override
   String get settingsSyncHeldSub =>
@@ -6536,11 +6507,6 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String authResetFailed(Object error) {
-    return 'Impossible d’envoyer le lien : $error';
-  }
-
-  @override
   String categoriesValueWithUnit(Object unit) {
     return 'Valeur ($unit)';
   }
@@ -6645,16 +6611,6 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String onboardingItemsCount(Object count) {
     return '$count éléments';
-  }
-
-  @override
-  String onboardingSetupFailedRetry(Object error) {
-    return 'Échec de la configuration : $error. Réessayez.';
-  }
-
-  @override
-  String onboardingSetupFailed(Object error) {
-    return 'Échec de la configuration : $error';
   }
 
   @override
@@ -10852,11 +10808,6 @@ class AppLocalizationsFr extends AppLocalizations {
       'L’IA n’est pas activée. Votre texte est conservé ; la saisie manuelle reste disponible.';
 
   @override
-  String routinesBuilderSaveFailedSnack(String error) {
-    return 'Impossible d’enregistrer : $error';
-  }
-
-  @override
   String get healthNoTrainingYet =>
       'Aucun entraînement enregistré. Utilisez le bouton d’ajout pour saisir votre première séance.';
 
@@ -15010,4 +14961,27 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get appFailureUnknownAction =>
       'Redémarrez l\'app. Si cela continue, contactez l\'assistance.';
+
+  @override
+  String get consentCardTitle => 'Autorisation requise';
+
+  @override
+  String consentCardBody(String classes) {
+    return 'Cette demande contient des données de ces domaines : $classes. Il faut l\'autoriser avant l\'envoi.';
+  }
+
+  @override
+  String get consentCardOpen => 'Ouvrir les autorisations';
+
+  @override
+  String get consentCardClassNormal => 'général';
+
+  @override
+  String get consentCardClassHealth => 'santé';
+
+  @override
+  String get consentCardClassFinance => 'finances';
+
+  @override
+  String get consentCardClassRelationships => 'relations';
 }

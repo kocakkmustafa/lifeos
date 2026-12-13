@@ -1,6 +1,5 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
-
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -8,6 +7,23 @@ import 'app_localizations.dart';
 /// The translations for Polish (`pl`).
 class AppLocalizationsPl extends AppLocalizations {
   AppLocalizationsPl([String locale = 'pl']) : super(locale);
+
+  @override
+  String get pendingWithdrawalBannerLabel => 'Informacja o prywatności';
+
+  @override
+  String get pendingWithdrawalBannerClosed =>
+      'Niektóre zgody zostały wyłączone dla Twojego bezpieczeństwa.';
+
+  @override
+  String get pendingWithdrawalBannerLoopStopped =>
+      'Nie udało się dokończyć wyłączania niektórych zgód, więc przerwaliśmy ponawianie.';
+
+  @override
+  String get pendingWithdrawalBannerOk => 'OK';
+
+  @override
+  String get pendingWithdrawalBannerReopen => 'Włącz uprawnienia ponownie';
 
   @override
   String get bloodCatalogRangeTitle => 'O tych zakresach';
@@ -830,11 +846,6 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get brainSettingsAiModelSection => '🧩 STAN MODELU AI';
-
-  @override
-  String brainSettingsModelReadError(Object error) {
-    return 'Nie udało się odczytać stanu modelu: $error';
-  }
 
   @override
   String get brainSettingsPreparing => 'Przygotowywanie…';
@@ -1845,11 +1856,6 @@ class AppLocalizationsPl extends AppLocalizations {
   String get educationWeeklyReviewExporting => 'Eksportowanie raportu…';
 
   @override
-  String educationWeeklyReviewError(Object error) {
-    return 'Błąd: $error';
-  }
-
-  @override
   String get educationWeeklyReviewThisWeek => 'W TYM TYGODNIU';
 
   @override
@@ -2302,11 +2308,6 @@ class AppLocalizationsPl extends AppLocalizations {
   String get financeNewsEmptyState => 'Brak wiadomości.';
 
   @override
-  String financeNewsErrorPrefix(Object error) {
-    return 'Błąd: $error';
-  }
-
-  @override
   String get financeNewsSentimentPositive => 'Wzrostowy';
 
   @override
@@ -2582,11 +2583,6 @@ class AppLocalizationsPl extends AppLocalizations {
   String get healthMetricMovement => 'Ruch';
 
   @override
-  String healthErrorWithDetail(Object error) {
-    return 'Błąd: $error';
-  }
-
-  @override
   String get healthBiologyVitalsHeader => 'BIOLOGIA I PARAMETRY ŻYCIOWE';
 
   @override
@@ -2835,11 +2831,6 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get healthSupplementStackHeader => 'ZESTAW SUPLEMENTÓW';
-
-  @override
-  String healthMedSaveFailedSnack(Object error) {
-    return 'Nie udało się zapisać leku: $error';
-  }
 
   @override
   String get healthVitalsTopBarLabel => 'Zdrowie · Parametry życiowe';
@@ -3968,11 +3959,6 @@ class AppLocalizationsPl extends AppLocalizations {
   }
 
   @override
-  String miscLoadFailed(Object error) {
-    return 'Nie udało się wczytać: $error';
-  }
-
-  @override
   String get miscProgramDetailTopBarLabel => 'Program';
 
   @override
@@ -4187,11 +4173,6 @@ class AppLocalizationsPl extends AppLocalizations {
   @override
   String miscPaywallRestoreFailed(Object error) {
     return 'Przywracanie nie powiodło się: $error';
-  }
-
-  @override
-  String miscPaywallPurchaseFailed(Object error) {
-    return 'Zakup nie powiódł się: $error';
   }
 
   @override
@@ -5295,11 +5276,6 @@ class AppLocalizationsPl extends AppLocalizations {
       'Nie udało się usunąć danych uwierzytelniających dostawcy. Spróbuj wylogować się ponownie.';
 
   @override
-  String settingsSignOutFailedSnack(Object error) {
-    return 'Wylogowanie nie powiodło się: $error';
-  }
-
-  @override
   String get settingsRowPlansTitle => 'Plany / Zmiana planu';
 
   @override
@@ -5341,11 +5317,6 @@ class AppLocalizationsPl extends AppLocalizations {
   @override
   String get settingsSyncDoneSnack =>
       'Synchronizacja zakończona — dane są aktualne.';
-
-  @override
-  String settingsSyncFailedSnack(Object error) {
-    return 'Synchronizacja nie powiodła się: $error';
-  }
 
   @override
   String get settingsSyncHeldSub =>
@@ -6489,11 +6460,6 @@ class AppLocalizationsPl extends AppLocalizations {
   }
 
   @override
-  String authResetFailed(Object error) {
-    return 'Nie udało się wysłać linku resetującego: $error';
-  }
-
-  @override
   String categoriesValueWithUnit(Object unit) {
     return 'Wartość ($unit)';
   }
@@ -6599,16 +6565,6 @@ class AppLocalizationsPl extends AppLocalizations {
   @override
   String onboardingItemsCount(Object count) {
     return 'Liczba elementów: $count';
-  }
-
-  @override
-  String onboardingSetupFailedRetry(Object error) {
-    return 'Konfiguracja nie powiodła się: $error. Spróbuj ponownie.';
-  }
-
-  @override
-  String onboardingSetupFailed(Object error) {
-    return 'Konfiguracja nie powiodła się: $error';
   }
 
   @override
@@ -10781,11 +10737,6 @@ class AppLocalizationsPl extends AppLocalizations {
       'AI nie jest włączone. Twój tekst pozostaje; nadal możesz dodać wpis ręcznie.';
 
   @override
-  String routinesBuilderSaveFailedSnack(String error) {
-    return 'Nie udało się zapisać: $error';
-  }
-
-  @override
   String get healthNoTrainingYet =>
       'Nie zapisano jeszcze treningu. Użyj przycisku dodawania, aby zapisać pierwszą sesję.';
 
@@ -14949,4 +14900,27 @@ class AppLocalizationsPl extends AppLocalizations {
   @override
   String get appFailureUnknownAction =>
       'Uruchom aplikację ponownie. Jeśli problem wraca, skontaktuj się z pomocą.';
+
+  @override
+  String get consentCardTitle => 'Potrzebna zgoda';
+
+  @override
+  String consentCardBody(String classes) {
+    return 'To żądanie zawiera dane z tych obszarów: $classes. Aby je wysłać, najpierw musisz wyrazić zgodę.';
+  }
+
+  @override
+  String get consentCardOpen => 'Otwórz zgody';
+
+  @override
+  String get consentCardClassNormal => 'ogólne';
+
+  @override
+  String get consentCardClassHealth => 'zdrowie';
+
+  @override
+  String get consentCardClassFinance => 'finanse';
+
+  @override
+  String get consentCardClassRelationships => 'relacje';
 }

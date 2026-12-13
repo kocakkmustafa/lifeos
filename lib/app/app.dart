@@ -105,6 +105,7 @@ class _LifeOSAppState extends ConsumerState<LifeOSApp>
       ScopeService.setCurrentUserId(user?.id);
       unawaited(widgetSync.onUserChanged(user?.id));
       unawaited(PremiumService.adoptLegacyEntitlementForCurrentScope());
+      unawaited(HiveService.adoptLegacyProfileAndStreakForCurrentScope());
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (!mounted || BackupLifecycle.isWiping) return;
         ref.read(appRefreshProvider.notifier).bump();

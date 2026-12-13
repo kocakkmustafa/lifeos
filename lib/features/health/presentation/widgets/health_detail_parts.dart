@@ -2,7 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 
+import 'package:lifeos/core/error/app_failure.dart';
 import 'package:lifeos/shared/design/life_kit.dart';
+import 'package:lifeos/shared/widgets/failure_detail.dart';
 import 'package:lifeos/shared/design/life_strings.dart';
 import 'package:lifeos/shared/design/life_strings_health_detail.dart';
 import 'package:lifeos/shared/design/tokens.dart';
@@ -83,7 +85,7 @@ class HealthProgramScaffold extends StatelessWidget {
   final String title;
   final String currentRoute;
   final bool isLoading;
-  final String? error;
+  final AppFailure? error;
   final String emptyMessage;
   final List<LifeRow> rows;
   const HealthProgramScaffold({
@@ -127,8 +129,8 @@ class HealthProgramScaffold extends StatelessWidget {
           if (error != null)
             Padding(
               padding: const EdgeInsets.only(bottom: 12),
-              child: Text(
-                error!,
+              child: FailureDetailBlock(
+                failure: error!,
                 style: LifeType.caption(context).copyWith(color: p.danger),
               ),
             ),

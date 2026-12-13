@@ -1,6 +1,5 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
-
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -8,6 +7,23 @@ import 'app_localizations.dart';
 /// The translations for Indonesian (`id`).
 class AppLocalizationsId extends AppLocalizations {
   AppLocalizationsId([String locale = 'id']) : super(locale);
+
+  @override
+  String get pendingWithdrawalBannerLabel => 'Pemberitahuan privasi';
+
+  @override
+  String get pendingWithdrawalBannerClosed =>
+      'Beberapa izin dimatikan demi keamanan Anda.';
+
+  @override
+  String get pendingWithdrawalBannerLoopStopped =>
+      'Kami tidak dapat menyelesaikan pematian beberapa izin, jadi percobaan ulang dihentikan.';
+
+  @override
+  String get pendingWithdrawalBannerOk => 'Oke';
+
+  @override
+  String get pendingWithdrawalBannerReopen => 'Aktifkan izin kembali';
 
   @override
   String get bloodCatalogRangeTitle => 'Tentang rentang ini';
@@ -833,11 +849,6 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get brainSettingsAiModelSection => '🧩 STATUS MODEL AI';
-
-  @override
-  String brainSettingsModelReadError(Object error) {
-    return 'Tidak dapat membaca status model: $error';
-  }
 
   @override
   String get brainSettingsPreparing => 'Menyiapkan…';
@@ -1845,11 +1856,6 @@ class AppLocalizationsId extends AppLocalizations {
   String get educationWeeklyReviewExporting => 'Mengekspor laporan...';
 
   @override
-  String educationWeeklyReviewError(Object error) {
-    return 'Kesalahan: $error';
-  }
-
-  @override
   String get educationWeeklyReviewThisWeek => 'MINGGU INI';
 
   @override
@@ -2300,11 +2306,6 @@ class AppLocalizationsId extends AppLocalizations {
   String get financeNewsEmptyState => 'Tidak ada berita.';
 
   @override
-  String financeNewsErrorPrefix(Object error) {
-    return 'Kesalahan: $error';
-  }
-
-  @override
   String get financeNewsSentimentPositive => 'Bullish';
 
   @override
@@ -2578,11 +2579,6 @@ class AppLocalizationsId extends AppLocalizations {
   String get healthMetricMovement => 'Gerak';
 
   @override
-  String healthErrorWithDetail(Object error) {
-    return 'Kesalahan: $error';
-  }
-
-  @override
   String get healthBiologyVitalsHeader => 'BIOLOGI & TANDA VITAL';
 
   @override
@@ -2831,11 +2827,6 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get healthSupplementStackHeader => 'KOMBINASI SUPLEMEN';
-
-  @override
-  String healthMedSaveFailedSnack(Object error) {
-    return 'Tidak dapat menyimpan obat: $error';
-  }
 
   @override
   String get healthVitalsTopBarLabel => 'Kesehatan · Tanda Vital';
@@ -3962,11 +3953,6 @@ class AppLocalizationsId extends AppLocalizations {
   }
 
   @override
-  String miscLoadFailed(Object error) {
-    return 'Gagal memuat: $error';
-  }
-
-  @override
   String get miscProgramDetailTopBarLabel => 'Program';
 
   @override
@@ -4181,11 +4167,6 @@ class AppLocalizationsId extends AppLocalizations {
   @override
   String miscPaywallRestoreFailed(Object error) {
     return 'Pemulihan gagal: $error';
-  }
-
-  @override
-  String miscPaywallPurchaseFailed(Object error) {
-    return 'Pembelian gagal: $error';
   }
 
   @override
@@ -5289,11 +5270,6 @@ class AppLocalizationsId extends AppLocalizations {
       'Kredensial penyedia tidak dapat dihapus. Coba keluar lagi.';
 
   @override
-  String settingsSignOutFailedSnack(Object error) {
-    return 'Gagal keluar: $error';
-  }
-
-  @override
   String get settingsRowPlansTitle => 'Paket / Tingkatkan';
 
   @override
@@ -5335,11 +5311,6 @@ class AppLocalizationsId extends AppLocalizations {
   @override
   String get settingsSyncDoneSnack =>
       'Sinkronisasi selesai — data Anda sudah terbaru.';
-
-  @override
-  String settingsSyncFailedSnack(Object error) {
-    return 'Sinkronisasi gagal: $error';
-  }
 
   @override
   String get settingsSyncHeldSub =>
@@ -6480,11 +6451,6 @@ class AppLocalizationsId extends AppLocalizations {
   }
 
   @override
-  String authResetFailed(Object error) {
-    return 'Tidak dapat mengirim reset: $error';
-  }
-
-  @override
   String categoriesValueWithUnit(Object unit) {
     return 'Nilai ($unit)';
   }
@@ -6588,16 +6554,6 @@ class AppLocalizationsId extends AppLocalizations {
   @override
   String onboardingItemsCount(Object count) {
     return '$count item';
-  }
-
-  @override
-  String onboardingSetupFailedRetry(Object error) {
-    return 'Pengaturan gagal: $error. Coba lagi.';
-  }
-
-  @override
-  String onboardingSetupFailed(Object error) {
-    return 'Pengaturan gagal: $error';
   }
 
   @override
@@ -10758,11 +10714,6 @@ class AppLocalizationsId extends AppLocalizations {
       'AI belum diaktifkan. Teks Anda dipertahankan; entri manual tetap tersedia.';
 
   @override
-  String routinesBuilderSaveFailedSnack(String error) {
-    return 'Tidak dapat menyimpan: $error';
-  }
-
-  @override
   String get healthNoTrainingYet =>
       'Belum ada latihan tercatat. Gunakan tombol tambah untuk mencatat sesi pertama Anda.';
 
@@ -11372,7 +11323,8 @@ class AppLocalizationsId extends AppLocalizations {
       locale: localeName,
       other:
           'Anda memiliki $count skrining pencegahan yang mungkin sudah perlu dijadwalkan.',
-      one: 'Anda memiliki 1 skrining pencegahan yang mungkin sudah perlu dijadwalkan.',
+      one:
+          'Anda memiliki 1 skrining pencegahan yang mungkin sudah perlu dijadwalkan.',
     );
     return '$_temp0';
   }
@@ -14878,4 +14830,27 @@ class AppLocalizationsId extends AppLocalizations {
   @override
   String get appFailureUnknownAction =>
       'Mulai ulang aplikasi. Jika berlanjut, hubungi dukungan.';
+
+  @override
+  String get consentCardTitle => 'Izin diperlukan';
+
+  @override
+  String consentCardBody(String classes) {
+    return 'Permintaan ini memuat data dari bidang berikut: $classes. Izinkan dulu sebelum dikirim.';
+  }
+
+  @override
+  String get consentCardOpen => 'Buka izin';
+
+  @override
+  String get consentCardClassNormal => 'umum';
+
+  @override
+  String get consentCardClassHealth => 'kesehatan';
+
+  @override
+  String get consentCardClassFinance => 'keuangan';
+
+  @override
+  String get consentCardClassRelationships => 'hubungan';
 }

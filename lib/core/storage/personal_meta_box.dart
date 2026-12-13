@@ -39,6 +39,20 @@ class PersonalMetaBox {
     'okrMetricLinks',
     'habitLogs',
     'habitStacks',
+    // YENİ-10g: sağlayıcı kimlik bilgisi defteri (hangi sağlayıcı reddedildi,
+    // kimlik bilgisinin bağlı olduğu hesap bağı).
+    'providerCredentialDenied',
+    'providerCredentialAccountBinding',
+    // YENİ-10h: kalan kullanıcı sınıfı anahtarlar (sağlık tercihi/eşitleme
+    // zamanı, inceleme istemi kullanım geçmişi, rıza ve geliştirici kancası).
+    'hydrationGoalMl',
+    'hydrationReminderMin',
+    'lastHealthSyncTime',
+    'reviewActiveDays',
+    'reviewLastPromptAt',
+    'reviewPromptCount',
+    'gemmaDownloadConsentV1',
+    'debugPremiumOverride',
   };
 
   static Future<Box<dynamic>> _open() =>
@@ -88,6 +102,33 @@ class PersonalMetaBox {
       wrote = true;
     }
     if (wrote) await box.flush();
+  }
+
+  /// [key]'i yeni kutudan siler; göç ertelenmişse eski düz kopya geri
+  /// dirilmesin diye `app_meta`daki kalıntısı da gider. Anahtar yoksa ya da
+  /// kutu şifreli kayıtlı değilse fırlatır (hiçbir şey silinmez).
+  static Future<void> remove(String key) async {
+    if (!keys.contains(key)) return;
+    if (!HiveService.hasDataKey) {
+      throw StateError('Personal meta needs the data key; nothing removed.');
+    }
+    if (!await EncryptedBoxOpener.isCommitted(boxName) &&
+        await Hive.boxExists(boxName)) {
+      throw StateError('Personal meta box is unregistered; nothing removed.');
+    }
+    final box = await _open();
+    if (!await EncryptedBoxOpener.isCommitted(boxName)) {
+      throw StateError('Personal meta box is not encrypted; nothing removed.');
+    }
+    if (box.containsKey(key)) {
+      await box.delete(key);
+      await box.flush();
+    }
+    final legacy = HiveService.readAppMeta();
+    if (legacy != null && legacy.containsKey(key)) {
+      final next = Map<String, dynamic>.of(legacy)..remove(key);
+      await HiveService.writeAppMeta(next);
+    }
   }
 
   /// Doğrula-sonra-sil göçü (idempotent, anahtar bazında): eski düz değeri
