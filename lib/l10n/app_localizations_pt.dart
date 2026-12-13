@@ -2849,11 +2849,6 @@ class AppLocalizationsPt extends AppLocalizations {
   String get healthAllMarkersTitle => 'Todos os marcadores.';
 
   @override
-  String healthMarkersOutOfRangeMeta(Object count) {
-    return '$count MARCADORES · 3 FORA DA FAIXA';
-  }
-
-  @override
   String get healthAddPanelButton => '+ Adicionar painel';
 
   @override
@@ -2888,16 +2883,6 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get healthReferenceRange => 'Intervalo de referência';
-
-  @override
-  String get healthWhenLow => 'Quando baixo';
-
-  @override
-  String get healthWhenHigh => 'Quando alto';
-
-  @override
-  String get healthImpactDisclaimer =>
-      'Possíveis associações, não um diagnóstico — converse sobre qualquer resultado com um profissional de saúde.';
 
   @override
   String get bloodTrendTitle => 'Tendência';
@@ -17605,11 +17590,6 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   String get healthAllMarkersTitle => 'Todos os marcadores.';
 
   @override
-  String healthMarkersOutOfRangeMeta(Object count) {
-    return '$count MARCADORES · 3 FORA DA FAIXA';
-  }
-
-  @override
   String get healthAddPanelButton => '+ Adicionar painel';
 
   @override
@@ -17644,16 +17624,6 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String get healthReferenceRange => 'Intervalo de referência';
-
-  @override
-  String get healthWhenLow => 'Quando baixo';
-
-  @override
-  String get healthWhenHigh => 'Quando alto';
-
-  @override
-  String get healthImpactDisclaimer =>
-      'Possíveis associações, não um diagnóstico — converse sobre qualquer resultado com um profissional de saúde.';
 
   @override
   String get bloodTrendTitle => 'Tendência';

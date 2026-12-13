@@ -2812,11 +2812,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get healthAllMarkersTitle => 'جميع المؤشرات.';
 
   @override
-  String healthMarkersOutOfRangeMeta(Object count) {
-    return '$count من المؤشرات · ثلاثة خارج النطاق';
-  }
-
-  @override
   String get healthAddPanelButton => '+ إضافة تحليل';
 
   @override
@@ -2851,16 +2846,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get healthReferenceRange => 'النطاق المرجعي';
-
-  @override
-  String get healthWhenLow => 'عند الانخفاض';
-
-  @override
-  String get healthWhenHigh => 'عند الارتفاع';
-
-  @override
-  String get healthImpactDisclaimer =>
-      'ارتباطات محتملة وليست تشخيصًا — ناقش أي نتيجة مع مختص صحي.';
 
   @override
   String get bloodTrendTitle => 'الاتجاه';

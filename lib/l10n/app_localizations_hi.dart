@@ -2836,11 +2836,6 @@ class AppLocalizationsHi extends AppLocalizations {
   String get healthAllMarkersTitle => 'सभी संकेतक।';
 
   @override
-  String healthMarkersOutOfRangeMeta(Object count) {
-    return '$count संकेतक · 3 सीमा से बाहर';
-  }
-
-  @override
   String get healthAddPanelButton => '+ पैनल जोड़ें';
 
   @override
@@ -2875,16 +2870,6 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get healthReferenceRange => 'संदर्भ सीमा';
-
-  @override
-  String get healthWhenLow => 'कम होने पर';
-
-  @override
-  String get healthWhenHigh => 'ज़्यादा होने पर';
-
-  @override
-  String get healthImpactDisclaimer =>
-      'ये संभावित संबंध हैं, निदान नहीं — किसी भी नतीजे पर चिकित्सक से चर्चा करें।';
 
   @override
   String get bloodTrendTitle => 'रुझान';

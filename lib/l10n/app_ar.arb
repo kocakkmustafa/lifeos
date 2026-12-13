@@ -1187,12 +1187,6 @@
   "healthVitalSignalsTitle": "الإشارات الحيوية.",
   "healthBloodworkTopBarLabel": "الصحة · الأحياء · التحاليل المخبرية",
   "healthAllMarkersTitle": "جميع المؤشرات.",
-  "healthMarkersOutOfRangeMeta": "{count} من المؤشرات · ثلاثة خارج النطاق",
-  "@healthMarkersOutOfRangeMeta": {
-    "placeholders": {
-      "count": {}
-    }
-  },
   "healthAddPanelButton": "+ إضافة تحليل",
   "healthDownloadPdf": "تنزيل بصيغة PDF",
   "healthShareWithDoctor": "المشاركة مع الطبيب",
@@ -1209,9 +1203,6 @@
   "healthMarkerNotFound": "لم يُعثَر على المؤشر",
   "healthEnterNewValue": "إدخال قيمة جديدة",
   "healthReferenceRange": "النطاق المرجعي",
-  "healthWhenLow": "عند الانخفاض",
-  "healthWhenHigh": "عند الارتفاع",
-  "healthImpactDisclaimer": "ارتباطات محتملة وليست تشخيصًا — ناقش أي نتيجة مع مختص صحي.",
   "bloodTrendTitle": "الاتجاه",
   "bloodTrendSingle": "تحتاج إلى تحليلين على الأقل لرؤية الاتجاه؛ سيظهر المنحنى هنا بعد تحليلك التالي.",
   "bloodTrendLatest": "الأحدث",

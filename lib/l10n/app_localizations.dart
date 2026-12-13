@@ -5189,12 +5189,6 @@ abstract class AppLocalizations {
   /// **'All markers.'**
   String get healthAllMarkersTitle;
 
-  /// No description provided for @healthMarkersOutOfRangeMeta.
-  ///
-  /// In en, this message translates to:
-  /// **'{count} MARKERS · 3 OUT OF RANGE'**
-  String healthMarkersOutOfRangeMeta(Object count);
-
   /// No description provided for @healthAddPanelButton.
   ///
   /// In en, this message translates to:
@@ -5260,24 +5254,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Reference range'**
   String get healthReferenceRange;
-
-  /// No description provided for @healthWhenLow.
-  ///
-  /// In en, this message translates to:
-  /// **'When low'**
-  String get healthWhenLow;
-
-  /// No description provided for @healthWhenHigh.
-  ///
-  /// In en, this message translates to:
-  /// **'When high'**
-  String get healthWhenHigh;
-
-  /// No description provided for @healthImpactDisclaimer.
-  ///
-  /// In en, this message translates to:
-  /// **'Possible associations, not a diagnosis — discuss any result with a clinician.'**
-  String get healthImpactDisclaimer;
 
   /// No description provided for @bloodTrendTitle.
   ///

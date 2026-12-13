@@ -1180,12 +1180,6 @@
   "healthVitalSignalsTitle": "Yaşamsal sinyaller.",
   "healthBloodworkTopBarLabel": "Sağlık · Biyoloji · Kan tahlili",
   "healthAllMarkersTitle": "Tüm marker'lar.",
-  "healthMarkersOutOfRangeMeta": "{count} MARKER · 3 SINIR DIŞI",
-  "@healthMarkersOutOfRangeMeta": {
-    "placeholders": {
-      "count": {}
-    }
-  },
   "healthAddPanelButton": "+ Panel ekle",
   "healthDownloadPdf": "PDF olarak indir",
   "healthShareWithDoctor": "Doktora paylaş",
@@ -1202,9 +1196,6 @@
   "healthMarkerNotFound": "Marker bulunamadı",
   "healthEnterNewValue": "Yeni değer gir",
   "healthReferenceRange": "Referans aralığı",
-  "healthWhenLow": "Düşük olduğunda",
-  "healthWhenHigh": "Yüksek olduğunda",
-  "healthImpactDisclaimer": "Olası ilişkiler; tanı değildir — sonuçları bir hekimle değerlendir.",
   "bloodTrendTitle": "Trend",
   "bloodTrendSingle": "Trend için en az iki test gerekli — sonraki tahlilinde burada eğrini göreceksin",
   "bloodTrendLatest": "Son",

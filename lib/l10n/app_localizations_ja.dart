@@ -2753,11 +2753,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get healthAllMarkersTitle => 'すべての検査項目。';
 
   @override
-  String healthMarkersOutOfRangeMeta(Object count) {
-    return '$count項目 · 基準範囲外3項目';
-  }
-
-  @override
   String get healthAddPanelButton => '＋検査を追加';
 
   @override
@@ -2792,16 +2787,6 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get healthReferenceRange => '基準範囲';
-
-  @override
-  String get healthWhenLow => '低い場合';
-
-  @override
-  String get healthWhenHigh => '高い場合';
-
-  @override
-  String get healthImpactDisclaimer =>
-      '関連の可能性を示すもので、診断ではありません。結果について医療専門家にご相談ください。';
 
   @override
   String get bloodTrendTitle => '推移';

@@ -1187,12 +1187,6 @@
   "healthVitalSignalsTitle": "Señales vitales.",
   "healthBloodworkTopBarLabel": "Salud · Biología · Análisis de sangre",
   "healthAllMarkersTitle": "Todos los marcadores.",
-  "healthMarkersOutOfRangeMeta": "{count} MARCADORES · 3 FUERA DE RANGO",
-  "@healthMarkersOutOfRangeMeta": {
-    "placeholders": {
-      "count": {}
-    }
-  },
   "healthAddPanelButton": "+ Agregar panel",
   "healthDownloadPdf": "Descargar en PDF",
   "healthShareWithDoctor": "Compartir con tu médico",
@@ -1209,9 +1203,6 @@
   "healthMarkerNotFound": "No se encontró el marcador",
   "healthEnterNewValue": "Ingresar nuevo valor",
   "healthReferenceRange": "Rango de referencia",
-  "healthWhenLow": "Cuando está bajo",
-  "healthWhenHigh": "Cuando está alto",
-  "healthImpactDisclaimer": "Posibles asociaciones, no un diagnóstico: consulta cualquier resultado con un profesional de la salud.",
   "bloodTrendTitle": "Tendencia",
   "bloodTrendSingle": "Necesitas al menos dos análisis para ver una tendencia: la curva aparecerá aquí después del próximo.",
   "bloodTrendLatest": "Más reciente",

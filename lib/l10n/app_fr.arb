@@ -1187,12 +1187,6 @@
   "healthVitalSignalsTitle": "Signaux vitaux.",
   "healthBloodworkTopBarLabel": "Santé · Biologie · Bilan sanguin",
   "healthAllMarkersTitle": "Tous les marqueurs.",
-  "healthMarkersOutOfRangeMeta": "{count} MARQUEURS · 3 HORS INTERVALLE",
-  "@healthMarkersOutOfRangeMeta": {
-    "placeholders": {
-      "count": {}
-    }
-  },
   "healthAddPanelButton": "+ Ajouter un bilan",
   "healthDownloadPdf": "Télécharger en PDF",
   "healthShareWithDoctor": "Partager avec le médecin",
@@ -1209,9 +1203,6 @@
   "healthMarkerNotFound": "Marqueur introuvable",
   "healthEnterNewValue": "Saisir une nouvelle valeur",
   "healthReferenceRange": "Intervalle de référence",
-  "healthWhenLow": "Si faible",
-  "healthWhenHigh": "Si élevé",
-  "healthImpactDisclaimer": "Associations possibles, pas un diagnostic : discutez de tout résultat avec un professionnel de santé.",
   "bloodTrendTitle": "Tendance",
   "bloodTrendSingle": "Il faut au moins deux analyses pour afficher une tendance : votre courbe apparaîtra ici après la prochaine analyse.",
   "bloodTrendLatest": "Dernier",

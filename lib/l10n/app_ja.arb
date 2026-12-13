@@ -1187,12 +1187,6 @@
   "healthVitalSignalsTitle": "バイタルの記録。",
   "healthBloodworkTopBarLabel": "健康 · 身体 · 血液検査",
   "healthAllMarkersTitle": "すべての検査項目。",
-  "healthMarkersOutOfRangeMeta": "{count}項目 · 基準範囲外3項目",
-  "@healthMarkersOutOfRangeMeta": {
-    "placeholders": {
-      "count": {}
-    }
-  },
   "healthAddPanelButton": "＋検査を追加",
   "healthDownloadPdf": "PDFでダウンロード",
   "healthShareWithDoctor": "医師と共有",
@@ -1209,9 +1203,6 @@
   "healthMarkerNotFound": "検査項目が見つかりません",
   "healthEnterNewValue": "新しい値を入力",
   "healthReferenceRange": "基準範囲",
-  "healthWhenLow": "低い場合",
-  "healthWhenHigh": "高い場合",
-  "healthImpactDisclaimer": "関連の可能性を示すもので、診断ではありません。結果について医療専門家にご相談ください。",
   "bloodTrendTitle": "推移",
   "bloodTrendSingle": "推移を確認するには、少なくとも2回の検査が必要です。次回の検査後、ここに変化が表示されます。",
   "bloodTrendLatest": "最新",

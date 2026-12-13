@@ -2820,11 +2820,6 @@ class AppLocalizationsTr extends AppLocalizations {
   String get healthAllMarkersTitle => 'Tüm marker\'lar.';
 
   @override
-  String healthMarkersOutOfRangeMeta(Object count) {
-    return '$count MARKER · 3 SINIR DIŞI';
-  }
-
-  @override
   String get healthAddPanelButton => '+ Panel ekle';
 
   @override
@@ -2859,16 +2854,6 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get healthReferenceRange => 'Referans aralığı';
-
-  @override
-  String get healthWhenLow => 'Düşük olduğunda';
-
-  @override
-  String get healthWhenHigh => 'Yüksek olduğunda';
-
-  @override
-  String get healthImpactDisclaimer =>
-      'Olası ilişkiler; tanı değildir — sonuçları bir hekimle değerlendir.';
 
   @override
   String get bloodTrendTitle => 'Trend';

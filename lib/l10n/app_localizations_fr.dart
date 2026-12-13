@@ -2855,11 +2855,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String get healthAllMarkersTitle => 'Tous les marqueurs.';
 
   @override
-  String healthMarkersOutOfRangeMeta(Object count) {
-    return '$count MARQUEURS · 3 HORS INTERVALLE';
-  }
-
-  @override
   String get healthAddPanelButton => '+ Ajouter un bilan';
 
   @override
@@ -2894,16 +2889,6 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get healthReferenceRange => 'Intervalle de référence';
-
-  @override
-  String get healthWhenLow => 'Si faible';
-
-  @override
-  String get healthWhenHigh => 'Si élevé';
-
-  @override
-  String get healthImpactDisclaimer =>
-      'Associations possibles, pas un diagnostic : discutez de tout résultat avec un professionnel de santé.';
 
   @override
   String get bloodTrendTitle => 'Tendance';

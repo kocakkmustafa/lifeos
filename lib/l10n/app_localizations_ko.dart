@@ -2757,11 +2757,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get healthAllMarkersTitle => '모든 지표.';
 
   @override
-  String healthMarkersOutOfRangeMeta(Object count) {
-    return '지표 $count개 · 범위 밖 3개';
-  }
-
-  @override
   String get healthAddPanelButton => '+ 검사 묶음 추가';
 
   @override
@@ -2796,16 +2791,6 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get healthReferenceRange => '참고 범위';
-
-  @override
-  String get healthWhenLow => '낮을 때';
-
-  @override
-  String get healthWhenHigh => '높을 때';
-
-  @override
-  String get healthImpactDisclaimer =>
-      '관련 가능성을 나타낼 뿐 진단이 아닙니다. 모든 결과는 의료진과 상의하세요.';
 
   @override
   String get bloodTrendTitle => '추이';

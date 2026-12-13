@@ -1187,12 +1187,6 @@
   "healthVitalSignalsTitle": "Segnali vitali.",
   "healthBloodworkTopBarLabel": "Salute · Biologia · Analisi del sangue",
   "healthAllMarkersTitle": "Tutti i parametri.",
-  "healthMarkersOutOfRangeMeta": "{count} PARAMETRI · 3 FUORI INTERVALLO",
-  "@healthMarkersOutOfRangeMeta": {
-    "placeholders": {
-      "count": {}
-    }
-  },
   "healthAddPanelButton": "+ Aggiungi esami",
   "healthDownloadPdf": "Scarica come PDF",
   "healthShareWithDoctor": "Condividi con il medico",
@@ -1209,9 +1203,6 @@
   "healthMarkerNotFound": "Parametro non trovato",
   "healthEnterNewValue": "Inserisci un nuovo valore",
   "healthReferenceRange": "Intervallo di riferimento",
-  "healthWhenLow": "Quando è basso",
-  "healthWhenHigh": "Quando è alto",
-  "healthImpactDisclaimer": "Possibili associazioni, non una diagnosi: discuti ogni risultato con un professionista sanitario.",
   "bloodTrendTitle": "Andamento",
   "bloodTrendSingle": "Servono almeno due esami per vedere un andamento: la curva apparirà qui dopo il prossimo esame.",
   "bloodTrendLatest": "Più recente",

@@ -1187,12 +1187,6 @@
   "healthVitalSignalsTitle": "Vitalsignale.",
   "healthBloodworkTopBarLabel": "Gesundheit · Biologie · Blutwerte",
   "healthAllMarkersTitle": "Alle Marker.",
-  "healthMarkersOutOfRangeMeta": "{count} MARKER · 3 AUSSERHALB DES BEREICHS",
-  "@healthMarkersOutOfRangeMeta": {
-    "placeholders": {
-      "count": {}
-    }
-  },
   "healthAddPanelButton": "+ Profil hinzufügen",
   "healthDownloadPdf": "Als PDF herunterladen",
   "healthShareWithDoctor": "Mit ärztlicher Fachperson teilen",
@@ -1209,9 +1203,6 @@
   "healthMarkerNotFound": "Marker nicht gefunden",
   "healthEnterNewValue": "Neuen Wert eingeben",
   "healthReferenceRange": "Referenzbereich",
-  "healthWhenLow": "Bei niedrigem Wert",
-  "healthWhenHigh": "Bei hohem Wert",
-  "healthImpactDisclaimer": "Mögliche Zusammenhänge, keine Diagnose — besprich jedes Ergebnis mit einer medizinischen Fachperson.",
   "bloodTrendTitle": "Trend",
   "bloodTrendSingle": "Für einen Trend brauchst du mindestens zwei Tests — nach deinem nächsten Test erscheint hier deine Kurve.",
   "bloodTrendLatest": "Aktuell",

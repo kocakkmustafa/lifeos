@@ -1241,12 +1241,6 @@
   "healthVitalSignalsTitle": "Vital signals.",
   "healthBloodworkTopBarLabel": "Health · Biology · Bloodwork",
   "healthAllMarkersTitle": "All markers.",
-  "healthMarkersOutOfRangeMeta": "{count} MARKERS · 3 OUT OF RANGE",
-  "@healthMarkersOutOfRangeMeta": {
-    "placeholders": {
-      "count": {}
-    }
-  },
   "healthAddPanelButton": "+ Add panel",
   "healthDownloadPdf": "Download as PDF",
   "healthShareWithDoctor": "Share with doctor",
@@ -1263,9 +1257,6 @@
   "healthMarkerNotFound": "Marker not found",
   "healthEnterNewValue": "Enter new value",
   "healthReferenceRange": "Reference range",
-  "healthWhenLow": "When low",
-  "healthWhenHigh": "When high",
-  "healthImpactDisclaimer": "Possible associations, not a diagnosis — discuss any result with a clinician.",
   "bloodTrendTitle": "Trend",
   "bloodTrendSingle": "You need at least two tests to see a trend — your curve will appear here after your next test.",
   "bloodTrendLatest": "Latest",

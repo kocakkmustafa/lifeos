@@ -347,11 +347,6 @@
       "percent": {}
     }
   },
-  "@healthMarkersOutOfRangeMeta": {
-    "placeholders": {
-      "count": {}
-    }
-  },
   "@healthMarkerSavedSnack": {
     "placeholders": {
       "marker": {}
@@ -2820,7 +2815,6 @@
   "healthVitalSignalsTitle": "生命体征。",
   "healthBloodworkTopBarLabel": "健康 · 生理 · 血液检查",
   "healthAllMarkersTitle": "全部指标。",
-  "healthMarkersOutOfRangeMeta": "{count} 项指标 · 3 项超出范围",
   "healthAddPanelButton": "+ 添加指标组",
   "healthDownloadPdf": "下载为 PDF",
   "healthShareWithDoctor": "与医生分享",
@@ -2832,9 +2826,6 @@
   "healthMarkerNotFound": "未找到指标",
   "healthEnterNewValue": "输入新数值",
   "healthReferenceRange": "参考范围",
-  "healthWhenLow": "偏低时",
-  "healthWhenHigh": "偏高时",
-  "healthImpactDisclaimer": "仅为可能的关联，并非诊断。请与临床医务人员讨论任何结果。",
   "bloodTrendTitle": "趋势",
   "bloodTrendSingle": "至少需要两次检查才能查看趋势，下次检查后将在此显示曲线。",
   "bloodTrendLatest": "最新",

@@ -1187,12 +1187,6 @@
   "healthVitalSignalsTitle": "활력 징후.",
   "healthBloodworkTopBarLabel": "건강 · 생물학 · 혈액 검사",
   "healthAllMarkersTitle": "모든 지표.",
-  "healthMarkersOutOfRangeMeta": "지표 {count}개 · 범위 밖 3개",
-  "@healthMarkersOutOfRangeMeta": {
-    "placeholders": {
-      "count": {}
-    }
-  },
   "healthAddPanelButton": "+ 검사 묶음 추가",
   "healthDownloadPdf": "PDF로 다운로드",
   "healthShareWithDoctor": "의사와 공유",
@@ -1209,9 +1203,6 @@
   "healthMarkerNotFound": "지표를 찾지 못했습니다",
   "healthEnterNewValue": "새 값 입력",
   "healthReferenceRange": "참고 범위",
-  "healthWhenLow": "낮을 때",
-  "healthWhenHigh": "높을 때",
-  "healthImpactDisclaimer": "관련 가능성을 나타낼 뿐 진단이 아닙니다. 모든 결과는 의료진과 상의하세요.",
   "bloodTrendTitle": "추이",
   "bloodTrendSingle": "추이를 보려면 검사를 두 번 이상 받아야 합니다. 다음 검사 후 여기에 곡선이 표시됩니다.",
   "bloodTrendLatest": "최근",

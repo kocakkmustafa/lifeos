@@ -347,11 +347,6 @@
       "percent": {}
     }
   },
-  "@healthMarkersOutOfRangeMeta": {
-    "placeholders": {
-      "count": {}
-    }
-  },
   "@healthMarkerSavedSnack": {
     "placeholders": {
       "marker": {}
@@ -2820,7 +2815,6 @@
   "healthVitalSignalsTitle": "Sygnały życiowe.",
   "healthBloodworkTopBarLabel": "Zdrowie · Biologia · Badania krwi",
   "healthAllMarkersTitle": "Wszystkie wskaźniki.",
-  "healthMarkersOutOfRangeMeta": "WSKAŹNIKI: {count} · 3 POZA ZAKRESEM",
   "healthAddPanelButton": "+ Dodaj panel",
   "healthDownloadPdf": "Pobierz jako PDF",
   "healthShareWithDoctor": "Udostępnij lekarzowi",
@@ -2832,9 +2826,6 @@
   "healthMarkerNotFound": "Nie znaleziono wskaźnika",
   "healthEnterNewValue": "Wpisz nową wartość",
   "healthReferenceRange": "Zakres referencyjny",
-  "healthWhenLow": "Przy niskim poziomie",
-  "healthWhenHigh": "Przy wysokim poziomie",
-  "healthImpactDisclaimer": "Możliwe powiązania, nie diagnoza — omów każdy wynik ze specjalistą medycznym.",
   "bloodTrendTitle": "Trend",
   "bloodTrendSingle": "Aby zobaczyć trend, potrzebujesz co najmniej dwóch badań — wykres pojawi się tutaj po następnym badaniu.",
   "bloodTrendLatest": "Ostatni",

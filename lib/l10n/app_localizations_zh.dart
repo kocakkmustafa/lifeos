@@ -2719,11 +2719,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get healthAllMarkersTitle => '全部指标。';
 
   @override
-  String healthMarkersOutOfRangeMeta(Object count) {
-    return '$count 项指标 · 3 项超出范围';
-  }
-
-  @override
   String get healthAddPanelButton => '+ 添加指标组';
 
   @override
@@ -2758,15 +2753,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get healthReferenceRange => '参考范围';
-
-  @override
-  String get healthWhenLow => '偏低时';
-
-  @override
-  String get healthWhenHigh => '偏高时';
-
-  @override
-  String get healthImpactDisclaimer => '仅为可能的关联，并非诊断。请与临床医务人员讨论任何结果。';
 
   @override
   String get bloodTrendTitle => '趋势';
@@ -16771,11 +16757,6 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get healthAllMarkersTitle => '全部指标。';
 
   @override
-  String healthMarkersOutOfRangeMeta(Object count) {
-    return '$count 项指标 · 3 项超出范围';
-  }
-
-  @override
   String get healthAddPanelButton => '+ 添加指标组';
 
   @override
@@ -16810,15 +16791,6 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get healthReferenceRange => '参考范围';
-
-  @override
-  String get healthWhenLow => '偏低时';
-
-  @override
-  String get healthWhenHigh => '偏高时';
-
-  @override
-  String get healthImpactDisclaimer => '仅为可能的关联，并非诊断。请与临床医务人员讨论任何结果。';
 
   @override
   String get bloodTrendTitle => '趋势';

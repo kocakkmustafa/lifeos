@@ -2835,11 +2835,6 @@ class AppLocalizationsId extends AppLocalizations {
   String get healthAllMarkersTitle => 'Semua penanda.';
 
   @override
-  String healthMarkersOutOfRangeMeta(Object count) {
-    return '$count PENANDA · 3 DI LUAR RENTANG';
-  }
-
-  @override
   String get healthAddPanelButton => '+ Tambah panel';
 
   @override
@@ -2874,16 +2869,6 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get healthReferenceRange => 'Rentang rujukan';
-
-  @override
-  String get healthWhenLow => 'Saat rendah';
-
-  @override
-  String get healthWhenHigh => 'Saat tinggi';
-
-  @override
-  String get healthImpactDisclaimer =>
-      'Kemungkinan keterkaitan, bukan diagnosis — diskusikan setiap hasil dengan tenaga medis.';
 
   @override
   String get bloodTrendTitle => 'Tren';

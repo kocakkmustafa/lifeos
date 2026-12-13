@@ -1187,12 +1187,6 @@
   "healthVitalSignalsTitle": "Sinyal vital.",
   "healthBloodworkTopBarLabel": "Kesehatan · Biologi · Tes Darah",
   "healthAllMarkersTitle": "Semua penanda.",
-  "healthMarkersOutOfRangeMeta": "{count} PENANDA · 3 DI LUAR RENTANG",
-  "@healthMarkersOutOfRangeMeta": {
-    "placeholders": {
-      "count": {}
-    }
-  },
   "healthAddPanelButton": "+ Tambah panel",
   "healthDownloadPdf": "Unduh sebagai PDF",
   "healthShareWithDoctor": "Bagikan dengan dokter",
@@ -1209,9 +1203,6 @@
   "healthMarkerNotFound": "Penanda tidak ditemukan",
   "healthEnterNewValue": "Masukkan nilai baru",
   "healthReferenceRange": "Rentang rujukan",
-  "healthWhenLow": "Saat rendah",
-  "healthWhenHigh": "Saat tinggi",
-  "healthImpactDisclaimer": "Kemungkinan keterkaitan, bukan diagnosis — diskusikan setiap hasil dengan tenaga medis.",
   "bloodTrendTitle": "Tren",
   "bloodTrendSingle": "Anda memerlukan setidaknya dua tes untuk melihat tren — kurva Anda akan muncul di sini setelah tes berikutnya.",
   "bloodTrendLatest": "Terbaru",

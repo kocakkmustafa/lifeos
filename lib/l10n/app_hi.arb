@@ -1187,12 +1187,6 @@
   "healthVitalSignalsTitle": "महत्वपूर्ण शारीरिक संकेत।",
   "healthBloodworkTopBarLabel": "स्वास्थ्य · जैविक माप · रक्त जाँच",
   "healthAllMarkersTitle": "सभी संकेतक।",
-  "healthMarkersOutOfRangeMeta": "{count} संकेतक · 3 सीमा से बाहर",
-  "@healthMarkersOutOfRangeMeta": {
-    "placeholders": {
-      "count": {}
-    }
-  },
   "healthAddPanelButton": "+ पैनल जोड़ें",
   "healthDownloadPdf": "PDF के रूप में डाउनलोड करें",
   "healthShareWithDoctor": "डॉक्टर के साथ साझा करें",
@@ -1209,9 +1203,6 @@
   "healthMarkerNotFound": "संकेतक नहीं मिला",
   "healthEnterNewValue": "नया मान दर्ज करें",
   "healthReferenceRange": "संदर्भ सीमा",
-  "healthWhenLow": "कम होने पर",
-  "healthWhenHigh": "ज़्यादा होने पर",
-  "healthImpactDisclaimer": "ये संभावित संबंध हैं, निदान नहीं — किसी भी नतीजे पर चिकित्सक से चर्चा करें।",
   "bloodTrendTitle": "रुझान",
   "bloodTrendSingle": "रुझान देखने के लिए कम से कम दो जाँचें चाहिए — आपकी अगली जाँच के बाद यहाँ ग्राफ़ दिखेगा।",
   "bloodTrendLatest": "सबसे हाल का",
