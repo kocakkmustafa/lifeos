@@ -12,12 +12,9 @@ import 'package:lifeos/features/health/screens/health_score_detail_screen.dart';
 import 'package:lifeos/features/health/screens/body_measurements_screen.dart';
 import 'package:lifeos/features/today/presentation/screens/workout_program_screen.dart';
 import 'package:lifeos/features/today/presentation/screens/cardio_program_screen.dart';
-import 'package:lifeos/features/today/presentation/screens/stretch_program_screen.dart';
 import 'package:lifeos/features/today/presentation/screens/diet_front_screen.dart';
 import 'package:lifeos/features/today/presentation/screens/hydration_front_screen.dart';
 import 'package:lifeos/features/today/presentation/screens/sleep_front_screen.dart';
-import 'package:lifeos/features/today/presentation/screens/stress_front_screen.dart';
-import 'package:lifeos/features/today/presentation/screens/meds_front_screen.dart';
 import 'package:lifeos/features/health/screens/bloodwork/bloodwork_screen.dart';
 import 'package:lifeos/features/health/screens/bloodwork/marker_detail_screen.dart';
 import 'package:lifeos/features/health/presentation/screens/health_analytics_screen.dart';
@@ -25,7 +22,6 @@ import 'package:lifeos/features/health/presentation/screens/training_management_
 import 'package:lifeos/features/health/presentation/screens/meds_management_screen.dart';
 import 'package:lifeos/features/health/presentation/screens/nutrition_management_screen.dart';
 import 'package:lifeos/features/health/presentation/screens/health_timeline_screen.dart';
-import 'package:lifeos/features/health/presentation/screens/recovery_detail_screen.dart';
 import 'package:lifeos/features/health/presentation/screens/routine_management_screen.dart';
 import 'package:lifeos/features/health/presentation/screens/stress_mind_screen.dart';
 import 'package:lifeos/features/health/presentation/screens/pss10_screen.dart';
@@ -113,10 +109,6 @@ final List<RouteBase> healthRoutes = [
     builder: (_, _) => const HealthTimelineScreen(),
   ),
   GoRoute(
-    path: '/health/recovery',
-    builder: (_, _) => const RecoveryDetailScreen(),
-  ),
-  GoRoute(
     path: '/health/stress-analytics',
     builder: (_, _) => const StressMindScreen(),
   ),
@@ -132,10 +124,6 @@ final List<RouteBase> healthRoutes = [
     builder: (_, _) => const CardioProgramScreen(),
   ),
   GoRoute(
-    path: '/today/health/program/stretch',
-    builder: (_, _) => const StretchProgramScreen(),
-  ),
-  GoRoute(
     path: '/today/health/diet',
     builder: (_, _) => const DietFrontScreen(),
   ),
@@ -146,13 +134,5 @@ final List<RouteBase> healthRoutes = [
   GoRoute(
     path: '/today/health/sleep',
     builder: (_, _) => const SleepFrontScreen(),
-  ),
-  GoRoute(
-    path: '/today/health/stress',
-    builder: (_, _) => const StressFrontScreen(),
-  ),
-  GoRoute(
-    path: '/today/health/meds',
-    builder: (_, _) => const MedsFrontScreen(),
   ),
 ];
