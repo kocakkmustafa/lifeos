@@ -1,0 +1,124 @@
+part of 'chat_page.dart';
+
+/// YENİ-18: sohbet sayfasının oturum içi veri modelleri ([ChatPage] dosyasından
+/// taşındı; davranış aynı).
+enum _Who { user, assistant }
+
+enum _CardState { idle, busy, done, dismissed }
+
+/// Birden çok aday olduğunda kullanıcıdan seçim beklenen düzelt/sil isteği.
+class _PendingEdit {
+  _PendingEdit(this.intent, this.candidates);
+  final LocalEditIntent intent;
+  final List<ChatWrite> candidates;
+}
+
+class _Msg {
+  _Msg.text(this.who, this.text, {this.deleteId})
+    : image = null,
+      card = null,
+      pendingCount = 0;
+  _Msg.image(this.image)
+    : who = _Who.user,
+      text = null,
+      deleteId = null,
+      card = null,
+      pendingCount = 0;
+  _Msg.card(this.card)
+    : who = _Who.assistant,
+      deleteId = null,
+      text = null,
+      image = null,
+      pendingCount = 0;
+  _Msg.aiOff()
+    : who = _Who.assistant,
+      deleteId = null,
+      text = null,
+      image = null,
+      card = null,
+      pendingCount = -1;
+  _Msg.pendingPrompt(this.pendingCount)
+    : who = _Who.assistant,
+      deleteId = null,
+      text = null,
+      image = null,
+      card = null;
+
+  final _Who who;
+  final String? text;
+  final String? image;
+  final _Card? card;
+  final int pendingCount;
+
+  /// Doluysa mesajda "Notu sil" düğmesi çıkar; kullanıcı seçmedikçe bekleyen
+  /// not silinmez.
+  final String? deleteId;
+}
+
+/// LIFE-UI-08b: sağlık kartı satırı; yazma YALNIZ onayda çağrılır.
+class _HealthItem {
+  _HealthItem({
+    required this.rows,
+    required this.write,
+    this.track,
+    this.edit = false,
+    this.title,
+    this.confirmLabel,
+    this.okText,
+    this.heading,
+  });
+  final List<String> rows;
+
+  /// Doluysa kart başlığı (varsayılan "N kayıt çıkardım" yerine).
+  final String? heading;
+
+  /// Başarılı yazımdan sonra oturum günlüğüne eklenir (düzelt/sil adayı).
+  final ChatWrite? track;
+
+  /// LIFE-UI-08e: silme/düzeltme kartı (başlık, düğme ve sonuç metni özel).
+  final bool edit;
+  final String? title;
+  final String? confirmLabel;
+  final String? okText;
+
+  /// true: yazıldı. Onaydan önce ASLA çağrılmaz.
+  final Future<bool> Function() write;
+}
+
+/// Sohbetteki kayıt adayı kartı: ya AI eylemleri ya da cihazda okunan aday.
+class _Card {
+  _Card({
+    required this.original,
+    this.ai,
+    this.input,
+    this.grant,
+    this.candidates,
+    this.pendingId,
+    this.health,
+    this.note,
+    required this.day,
+  });
+  final String original;
+
+  /// Kartın altında gösterilen açıklama (örn. fiş tarihi, görüntü saklanmadı).
+  final String? note;
+  final AiParseResult? ai;
+  final AiInput? input;
+  final AiTextGrant? grant;
+  final List<CaptureCandidate>? candidates;
+  final _HealthItem? health;
+  final String? pendingId;
+  final DateTime day;
+  _CardState state = _CardState.idle;
+  String? result;
+
+  /// Yazım başladı: sonrasında hata olursa kısmi yazım olabilir; aynı kart
+  /// bir daha onaylanmaz (çift kayıt olmasın).
+  bool applyStarted = false;
+
+  int get count => health != null
+      ? 1
+      : ai != null
+      ? ai!.actions.where((a) => a.type != 'unknown').length
+      : candidates!.length;
+}

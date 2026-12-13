@@ -1,0 +1,385 @@
+part of 'chat_page.dart';
+
+/// YENİ-18: sohbet sayfasının görünüm parçaları ([ChatPage] durumundan
+/// taşındı; davranış, anahtar ve semantics aynı).
+extension _ChatPageView on _ChatPageState {
+  Widget _header(BuildContext context, ChatStrings s, int pending) {
+    final p = LifePalette.of(context);
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(4, 4, 16, 0),
+      child: Row(
+        children: [
+          IconButton(
+            key: const ValueKey('chat-close'),
+            tooltip: s.close,
+            constraints: const BoxConstraints(
+              minWidth: kLifeTouchTarget,
+              minHeight: kLifeTouchTarget,
+            ),
+            onPressed: () => Navigator.of(context).maybePop(),
+            icon: Icon(Icons.keyboard_arrow_down_rounded, color: p.inkPrimary),
+          ),
+          Expanded(child: Text(s.title, style: LifeType.h2(context))),
+          if (pending > 0)
+            LifeChip(label: s.pending(pending), selected: false, onTap: null),
+        ],
+      ),
+    );
+  }
+
+  Widget _guide(BuildContext context, ChatStrings s) {
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 32),
+        child: LifeEnter(
+          index: 4,
+          child: Text(
+            s.guide,
+            key: const ValueKey('chat-guide'),
+            textAlign: TextAlign.center,
+            style: LifeType.body(
+              context,
+            ).copyWith(color: LifePalette.of(context).inkSecondary),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _bubble(BuildContext context, _Who who, Widget child) {
+    final p = LifePalette.of(context);
+    final user = who == _Who.user;
+    return Align(
+      alignment: user ? Alignment.centerRight : Alignment.centerLeft,
+      child: Container(
+        margin: const EdgeInsets.symmetric(vertical: 4),
+        constraints: BoxConstraints(
+          maxWidth: math.min(MediaQuery.sizeOf(context).width * .82, 640),
+        ),
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+        decoration: BoxDecoration(
+          color: user ? p.accent : p.glassCard,
+          borderRadius: BorderRadius.circular(LifeTokens.radiusCard),
+          border: user ? null : Border.all(color: p.line),
+        ),
+        child: child,
+      ),
+    );
+  }
+
+  TextStyle _msgStyle(BuildContext context, {Color? color}) =>
+      LifeType.body(context).copyWith(fontSize: 17, color: color);
+
+  Widget _msgView(BuildContext context, _Msg m, ChatStrings s) {
+    final p = LifePalette.of(context);
+    if (m.image != null) {
+      return _bubble(
+        context,
+        _Who.user,
+        ClipRRect(
+          borderRadius: BorderRadius.circular(12),
+          child: Image.file(
+            File(m.image!),
+            width: 180,
+            fit: BoxFit.cover,
+            errorBuilder: (_, _, _) =>
+                Icon(Icons.image_outlined, color: p.onAccent),
+          ),
+        ),
+      );
+    }
+    if (m.card != null) return _cardView(context, m.card!, s);
+    if (m.pendingCount == -1) {
+      return _bubble(
+        context,
+        _Who.assistant,
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              s.aiOffTitle,
+              style: _msgStyle(context).copyWith(fontWeight: FontWeight.w600),
+            ),
+            const SizedBox(height: 4),
+            Text(s.aiOffBody, style: _msgStyle(context)),
+          ],
+        ),
+      );
+    }
+    if (m.pendingCount > 0) {
+      return _bubble(
+        context,
+        _Who.assistant,
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(s.pendingReady(m.pendingCount), style: _msgStyle(context)),
+            const SizedBox(height: 8),
+            _pill(context, s.processNow, _processPending, filled: true),
+          ],
+        ),
+      );
+    }
+    final user = m.who == _Who.user;
+    return _bubble(
+      context,
+      m.who,
+      m.deleteId == null
+          ? Text(
+              m.text!,
+              style: _msgStyle(context, color: user ? p.onAccent : null),
+            )
+          : Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(m.text!, style: _msgStyle(context)),
+                const SizedBox(height: 8),
+                _pill(context, s.deleteNote, () async {
+                  await ref
+                      .read(chatPendingNotesProvider.notifier)
+                      .remove(m.deleteId!);
+                }, filled: false),
+              ],
+            ),
+    );
+  }
+
+  Widget _pill(
+    BuildContext context,
+    String label,
+    VoidCallback? onTap, {
+    required bool filled,
+  }) {
+    final p = LifePalette.of(context);
+    return ConstrainedBox(
+      constraints: const BoxConstraints(
+        minHeight: kLifeTouchTarget,
+        minWidth: kLifeTouchTarget,
+      ),
+      child: Material(
+        color: filled ? p.accent : p.bgInset,
+        borderRadius: BorderRadius.circular(LifeTokens.radiusPill),
+        child: InkWell(
+          borderRadius: BorderRadius.circular(LifeTokens.radiusPill),
+          onTap: onTap,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 20),
+            child: Center(
+              widthFactor: 1,
+              child: Text(
+                label,
+                style: LifeType.body(context).copyWith(
+                  fontWeight: FontWeight.w600,
+                  color: filled ? p.onAccent : p.inkPrimary,
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  static const _symbols = {'TRY': '₺', 'USD': r'$', 'EUR': '€'};
+
+  /// Kartın para adayları metinde açık ve profilinkinden FARKLI bir para birimi
+  /// taşıyorsa eyleme dönük uyarı (tutar dönüştürülmez, yazılmaz); yoksa null.
+  String? _currencyNote(_Card c, String? profile) {
+    final list = c.candidates;
+    if (list == null || profile == null) return null;
+    for (final x in list) {
+      if (!captureCandidateNeedsCurrencyContext(x)) continue;
+      final code = captureExplicitCurrencyCode(x.raw);
+      if (code == null) return NehirB.of(context).currencyUnclear;
+      if (code != profile.toUpperCase()) {
+        return NehirB.of(context).currencyMismatchDetail(code, profile);
+      }
+    }
+    return null;
+  }
+
+  /// Açık birim varsa onun sembolü; birim işareti hiç yoksa profil sembolü;
+  /// işaret var ama anlaşılamıyorsa (GBP, çoklu) sembol gösterilmez.
+  String _moneySymbol(CaptureCandidate x, String profileSymbol) {
+    if (!captureCandidateNeedsCurrencyContext(x)) return profileSymbol;
+    return _symbols[captureExplicitCurrencyCode(x.raw)] ?? '';
+  }
+
+  List<String> _rows(BuildContext context, _Card c, ChatStrings s) {
+    final l10n = AppLocalizations.of(context)!;
+    final symbol = ref.watch(currencySymbolProvider).asData?.value ?? '';
+    final profile = ref.watch(currencyCodeProvider).asData?.value;
+    if (c.health != null) return c.health!.rows;
+    if (c.ai != null) {
+      return [
+        for (final a in c.ai!.actions)
+          if (a.type == 'unknown')
+            '${s.unknownRow}: ${a.reason ?? '—'}'
+          else
+            aiActionSummary(l10n, a, currencySymbol: symbol),
+      ];
+    }
+    return [
+      for (final x in c.candidates!)
+        [
+          x.raw,
+          if (x.amount != null)
+            x.kind == CandidateKind.expense ||
+                    x.kind == CandidateKind.receipt ||
+                    x.kind == CandidateKind.income
+                // Metindeki açık para birimi gösterilir (profil sembolü
+                // uydurulmaz); açık işaret yoksa profil sembolü.
+                ? '${_moneySymbol(x, symbol)}${_ChatPageState._num(x.amount!)}'
+                : '${_ChatPageState._num(x.amount!)}${x.unit == null ? '' : ' ${x.unit}'}',
+          ?_currencyNote(c, profile),
+        ].join(' · '),
+    ];
+  }
+
+  Widget _cardView(BuildContext context, _Card c, ChatStrings s) {
+    final p = LifePalette.of(context);
+    final rows = _rows(context, c, s);
+    final done = c.state == _CardState.done;
+    final dismissed = c.state == _CardState.dismissed;
+    return _bubble(
+      context,
+      _Who.assistant,
+      Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            c.health?.title ?? c.health?.heading ?? s.candidates(c.count),
+            style: _msgStyle(context),
+          ),
+          const SizedBox(height: 8),
+          for (final r in rows)
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 4),
+              child: Text(r, style: LifeType.body(context)),
+            ),
+          if (c.note != null) ...[
+            const SizedBox(height: 4),
+            Text(c.note!, style: LifeType.caption(context)),
+          ],
+          if (c.result != null) ...[
+            const SizedBox(height: 4),
+            Text(
+              c.result!,
+              style: LifeType.caption(context).copyWith(
+                color: done ? p.success : p.danger,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ],
+          if (!done && !dismissed) ...[
+            const SizedBox(height: 8),
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: [
+                _pill(
+                  context,
+                  c.health?.confirmLabel ?? s.approve,
+                  c.state == _CardState.busy || c.count == 0
+                      ? null
+                      : () => _approve(c),
+                  filled: true,
+                ),
+                _pill(
+                  context,
+                  c.health?.edit == true ? s.cancelEdit : s.fix,
+                  c.state == _CardState.busy
+                      ? null
+                      : c.health?.edit == true
+                      ? () => _cancelEditCard(c)
+                      : () => _fix(c),
+                  filled: false,
+                ),
+              ],
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+
+  Widget _composer(BuildContext context, ChatStrings s, bool aiOff) {
+    final p = LifePalette.of(context);
+    final hasText = _ctrl.text.trim().isNotEmpty;
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(8, 4, 8, 8),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.end,
+        children: [
+          IconButton(
+            key: const ValueKey('chat-plus'),
+            tooltip: s.add,
+            constraints: const BoxConstraints(
+              minWidth: kLifeTouchTarget,
+              minHeight: kLifeTouchTarget,
+            ),
+            onPressed: _busy || _listening ? null : _plus,
+            icon: Icon(Icons.add_rounded, color: p.accent),
+          ),
+          Expanded(
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                color: p.bgInset,
+                borderRadius: BorderRadius.circular(24),
+                border: Border.all(color: p.line),
+              ),
+              child: TextField(
+                key: const ValueKey('chat-input'),
+                controller: _ctrl,
+                minLines: 1,
+                maxLines: 5,
+                textInputAction: TextInputAction.send,
+                onSubmitted: (_) => _send(),
+                style: LifeType.body(context).copyWith(fontSize: 17),
+                decoration: InputDecoration(
+                  hintText: aiOff ? s.hintAiOff : s.hint,
+                  hintStyle: LifeType.body(
+                    context,
+                  ).copyWith(fontSize: 17, color: p.inkSecondary),
+                  border: InputBorder.none,
+                  isDense: true,
+                  contentPadding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 14,
+                  ),
+                ),
+              ),
+            ),
+          ),
+          if (hasText && !_listening)
+            IconButton(
+              key: const ValueKey('chat-send'),
+              tooltip: s.send,
+              constraints: const BoxConstraints(
+                minWidth: kLifeTouchTarget,
+                minHeight: kLifeTouchTarget,
+              ),
+              onPressed: _busy ? null : _send,
+              icon: Icon(Icons.arrow_upward_rounded, color: p.accent),
+            )
+          else
+            IconButton(
+              key: const ValueKey('chat-voice'),
+              tooltip: _listening ? s.voiceStop : s.voiceStart,
+              constraints: const BoxConstraints(
+                minWidth: kLifeTouchTarget,
+                minHeight: kLifeTouchTarget,
+              ),
+              onPressed: _busy || _voiceStarting ? null : _toggleVoice,
+              icon: Icon(
+                _listening
+                    ? Icons.stop_circle_outlined
+                    : Icons.mic_none_rounded,
+                color: p.accent,
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}

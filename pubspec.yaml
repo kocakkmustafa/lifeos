@@ -100,7 +100,7 @@ dependencies:
   meta: ^1.16.0
   equatable: ^3.0.0
   url_launcher: ^6.3.2
-  health: ^13.3.1
+  health: ^14.0.0
   google_fonts: ^9.0.0
   # In-App Purchase (StoreKit 2 / Play Billing v6+) — required for subscription
   # tiers (Plus, Pro). Configured in iOS entitlements and AndroidManifest.xml.
@@ -134,9 +134,10 @@ dependencies:
   local_auth: ^3.0.2
   # LIFE-P1-01e — PDF metin çıkarma (import hattı): saf Dart, Apache-2.0,
   # ağ/yerel ikili yok, OCR yok. Gerekçe: DECISIONS.md ADR-0010.
-  pdf_graphics: ^16.1.0
-  pdf_document: ^16.1.0
+  pdf_graphics: ^16.2.0
+  pdf_document: ^16.2.0
   pdf_cos: ^16.1.0
+  webview_flutter: ^4.14.1
 
 dev_dependencies:
   # Test-only storage seam; pin the already resolved transitive version.

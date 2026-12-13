@@ -7739,6 +7739,35 @@ class AppLocalizationsHi extends AppLocalizations {
       'यह अनुरोध पूरा नहीं हो सका। फिर कोशिश करें।';
 
   @override
+  String get authErrorCaptchaFailed =>
+      'सुरक्षा जाँच पूरी नहीं हुई। फिर कोशिश करें।';
+
+  @override
+  String get authCaptchaLabel => 'सुरक्षा जाँच';
+
+  @override
+  String get authCheckEmailTitle => 'अपना ईमेल देखें';
+
+  @override
+  String authCheckEmailBody(Object email) {
+    return 'हमने $email पर पुष्टि लिंक भेजा है। खाता सेट करना पूरा करने के लिए उसे खोलें।';
+  }
+
+  @override
+  String get authCheckEmailResend => 'ईमेल दोबारा भेजें';
+
+  @override
+  String authCheckEmailResendIn(int seconds) {
+    return '$seconds सेकंड में दोबारा भेजें';
+  }
+
+  @override
+  String get authCheckEmailResent => 'ईमेल दोबारा भेजा गया।';
+
+  @override
+  String get authCheckEmailChange => 'दूसरा पता इस्तेमाल करें';
+
+  @override
   String get authErrorNotInThisVersion =>
       'इस संस्करण में खाते से साइन इन करना उपलब्ध नहीं है। आपका डेटा इसी फ़ोन में रहता है।';
 

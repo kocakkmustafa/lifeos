@@ -7763,6 +7763,35 @@ class AppLocalizationsPl extends AppLocalizations {
       'Nie udało się zrealizować żądania. Spróbuj ponownie.';
 
   @override
+  String get authErrorCaptchaFailed =>
+      'Weryfikacja bezpieczeństwa nie powiodła się. Spróbuj ponownie.';
+
+  @override
+  String get authCaptchaLabel => 'Weryfikacja bezpieczeństwa';
+
+  @override
+  String get authCheckEmailTitle => 'Sprawdź e-mail';
+
+  @override
+  String authCheckEmailBody(Object email) {
+    return 'Wysłaliśmy link potwierdzający na adres $email. Otwórz go, aby dokończyć zakładanie konta.';
+  }
+
+  @override
+  String get authCheckEmailResend => 'Wyślij e-mail ponownie';
+
+  @override
+  String authCheckEmailResendIn(int seconds) {
+    return 'Wyślij ponownie za $seconds s';
+  }
+
+  @override
+  String get authCheckEmailResent => 'E-mail wysłano ponownie.';
+
+  @override
+  String get authCheckEmailChange => 'Użyj innego adresu';
+
+  @override
   String get authErrorNotInThisVersion =>
       'Logowanie na konto jest niedostępne w tej wersji. Twoje dane zostają na tym telefonie.';
 

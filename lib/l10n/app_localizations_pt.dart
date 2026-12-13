@@ -7779,6 +7779,35 @@ class AppLocalizationsPt extends AppLocalizations {
       'Não foi possível concluir esta solicitação. Tente novamente.';
 
   @override
+  String get authErrorCaptchaFailed =>
+      'A verificação de segurança falhou. Tente novamente.';
+
+  @override
+  String get authCaptchaLabel => 'Verificação de segurança';
+
+  @override
+  String get authCheckEmailTitle => 'Confira seu e-mail';
+
+  @override
+  String authCheckEmailBody(Object email) {
+    return 'Enviamos um link de confirmação para $email. Abra-o para concluir a criação da sua conta.';
+  }
+
+  @override
+  String get authCheckEmailResend => 'Reenviar e-mail';
+
+  @override
+  String authCheckEmailResendIn(int seconds) {
+    return 'Reenviar em $seconds s';
+  }
+
+  @override
+  String get authCheckEmailResent => 'E-mail reenviado.';
+
+  @override
+  String get authCheckEmailChange => 'Usar outro endereço';
+
+  @override
   String get authErrorNotInThisVersion =>
       'O login com conta não está disponível nesta versão. Seus dados ficam neste celular.';
 
@@ -22677,6 +22706,35 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   @override
   String get authErrorUnavailable =>
       'Não foi possível concluir esta solicitação. Tente novamente.';
+
+  @override
+  String get authErrorCaptchaFailed =>
+      'A verificação de segurança falhou. Tente novamente.';
+
+  @override
+  String get authCaptchaLabel => 'Verificação de segurança';
+
+  @override
+  String get authCheckEmailTitle => 'Confira seu e-mail';
+
+  @override
+  String authCheckEmailBody(Object email) {
+    return 'Enviamos um link de confirmação para $email. Abra-o para concluir a criação da sua conta.';
+  }
+
+  @override
+  String get authCheckEmailResend => 'Reenviar e-mail';
+
+  @override
+  String authCheckEmailResendIn(int seconds) {
+    return 'Reenviar em $seconds s';
+  }
+
+  @override
+  String get authCheckEmailResent => 'E-mail reenviado.';
+
+  @override
+  String get authCheckEmailChange => 'Usar outro endereço';
 
   @override
   String get authErrorNotInThisVersion =>
