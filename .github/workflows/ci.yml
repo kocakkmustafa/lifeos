@@ -145,7 +145,9 @@ jobs:
             *) base="" ;;
           esac
           if [ -z "$base" ] || [ "$base" = 0000000000000000000000000000000000000000 ]; then
-            echo "değişen satır kapısı KOŞMADI: '$EVENT' olayında taban yok"
+            msg="değişen satır kapısı KOŞMADI: '$EVENT' olayında taban yok"
+            echo "::warning title=Değişen satır kapsaması::$msg"
+            echo "⚠️ $msg" >> "$GITHUB_STEP_SUMMARY"
             exit 0
           fi
           echo "taban: $base"
