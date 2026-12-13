@@ -169,7 +169,16 @@ void main() {
       'hedef: ASCII dışı kutu/anahtar ve 256 karakter anahtar FormatException '
       '(Exception); 255 geçer',
       () async {
-        for (final bad in ['kutu/çay', 'küt/a', 'b/${'k' * 256}']) {
+        for (final bad in [
+          'kutu/çay',
+          'küt/a',
+          'b/${'k' * 256}',
+          // Kutu adı yalnız [a-z0-9_]: büyük harf diskte takma ad olur.
+          'Kutu/a',
+          'ku-tu/a',
+          'ku tu/a',
+          'ku.tu/a',
+        ]) {
           expect(
             () => HiveDataExecutor.parseTarget(bad),
             throwsA(isA<FormatException>()),

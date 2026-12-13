@@ -213,6 +213,13 @@ void main() {
   //    testinde `_boxes` ile eşleşir); yalnız diskte VAR OLAN kutuyu açar
   //    (`boxExists`), yaratmaz; defterde şifreli olan şifreli, deftersiz düz
   //    olan düz ve göçsüz okunur (şifreli kutuyu düzleştirmez).
+  //  - lib/data/repositories/hive_data_executor.dart `_box(name)` (LIFE-099c2):
+  //    tek yazma kapısının Hive yürütücüsü; ad, kapının `kutu/anahtar` hedefinden
+  //    gelir (`parseTarget`: yalnız `[a-z0-9_]+`, büyük harf takma adı yok).
+  //    Açıcı ZORUNLU ve enjekte edilir, varsayılanı yoktur; üretimde
+  //    `EncryptedBoxOpener.open<String>` (şifreli). `read`, diskte olmayan
+  //    kutuyu açmaz (yaratmaz). Hedef adlar yazan özelliğin kendi kutu
+  //    sabitleridir; o sabitler bu taramada (1b/1) envanterle denetlenir.
   test('1b açıcı kümeleri ve sabitle açılan adlar şifreli envanterde', () {
     final consts = <String, Set<String>>{};
     for (final f in libFiles()) {
@@ -256,6 +263,7 @@ void main() {
           'lib/core/storage/legacy_plain_migration.dart',
           'lib/core/storage/personal_boxes.dart',
           'lib/core/transfer/transfer_restore_service.dart',
+          'lib/data/repositories/hive_data_executor.dart',
           'lib/features/finance/data/finance_owner_purge.dart',
         }.contains(file),
         isTrue,

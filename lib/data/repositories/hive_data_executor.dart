@@ -48,8 +48,15 @@ class HiveDataExecutor implements StoreExecutor {
   static bool _ascii(String s) =>
       s.codeUnits.every((c) => c >= 0x20 && c < 0x7f);
 
-  /// `'kutu/anahtar'` → (kutu, anahtar). Kutu ve anahtar ASCII, anahtar en
-  /// çok 255 karakter (Hive sınırı). Biçim bozuksa FormatException.
+  /// Kutu adı biçimi: Hive diskte adı küçük harfe çevirir; büyük harfli ya da
+  /// başka karakterli ad aynı dosyaya takma ad olur ve envanter taramasının
+  /// (test/core/storage/hive_box_exit_inventory_test.dart) ad biçimiyle
+  /// ([a-z0-9_]) uyuşmaz. Bu yüzden yalnız küçük harf, rakam ve `_`.
+  static final RegExp _boxName = RegExp(r'^[a-z0-9_]+$');
+
+  /// `'kutu/anahtar'` → (kutu, anahtar). Kutu adı `[a-z0-9_]+`, anahtar
+  /// ASCII ve en çok 255 karakter (Hive sınırı). Biçim bozuksa
+  /// FormatException.
   static (String box, String key) parseTarget(String target) {
     final i = target.indexOf('/');
     if (i <= 0 || i == target.length - 1) {
@@ -57,7 +64,10 @@ class HiveDataExecutor implements StoreExecutor {
     }
     final box = target.substring(0, i);
     final key = target.substring(i + 1);
-    if (!_ascii(box) || !_ascii(key) || key.length > 255) {
+    if (!_boxName.hasMatch(box)) {
+      throw const FormatException('hive kutu adı [a-z0-9_]+ olmalı');
+    }
+    if (!_ascii(key) || key.length > 255) {
       throw const FormatException('hive hedefi ASCII ve anahtar <=255 olmalı');
     }
     return (box, key);
