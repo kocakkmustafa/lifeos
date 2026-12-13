@@ -46,13 +46,6 @@ Widget _harness(_FakeAuth auth, {DateTime Function()? clock}) => ProviderScope(
   ),
 );
 
-/// `hidden/paused`ta motor kare üretimini kapatır; testte örtünün ağaca
-/// girdiğini görmek için kareyi elle çizdiriyoruz.
-void _paintFrame(WidgetTester tester) {
-  // ignore: invalid_use_of_protected_member
-  tester.binding.drawFrame();
-}
-
 Future<void> _settle(WidgetTester tester) async {
   for (var i = 0; i < 5; i++) {
     await tester.pump(const Duration(milliseconds: 10));
@@ -165,7 +158,7 @@ void main() {
   }
 
   testWidgets(
-    'iOS kilit kapalı: inactive örtü YOK, paused örtü var, resumed kalkar',
+    'iOS kilit kapalı: inactive örtü YOK (diyalog/arama), resumed içerik görünür',
     (tester) async {
       asPlatform(TargetPlatform.iOS);
       SharedPreferences.setMockInitialValues({});
@@ -182,11 +175,6 @@ void main() {
         reason: 'izin diyaloğu/arama boş ekran yapmaz',
       );
 
-      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.hidden);
-      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
-      _paintFrame(tester);
-      expect(cover, findsOneWidget);
-
       tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
       await tester.pump();
       expect(cover, findsNothing);
@@ -199,16 +187,15 @@ void main() {
   testWidgets(
     'örtü semantik düğüm taşımaz; örtü varken içerik semantiği durur',
     (tester) async {
-      SharedPreferences.setMockInitialValues({});
+      SharedPreferences.setMockInitialValues({AppLockPreferences.key: true});
       final handle = tester.ensureSemantics();
       await tester.pumpWidget(_harness(_FakeAuth()));
       await _settle(tester);
       expect(find.semantics.byLabel(_secret), findsOneWidget);
 
       final binding = tester.binding;
-      binding.handleAppLifecycleStateChanged(AppLifecycleState.hidden);
-      binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
-      _paintFrame(tester);
+      binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+      await tester.pump();
       expect(cover, findsOneWidget);
       expect(find.semantics.byLabel(_secret), findsOneWidget);
       expect(
@@ -226,22 +213,39 @@ void main() {
     },
   );
 
-  testWidgets('Android: inactive örtü tetiklemez; paused tetikler', (
-    tester,
-  ) async {
-    asPlatform(TargetPlatform.android);
-    SharedPreferences.setMockInitialValues({AppLockPreferences.key: true});
-    await tester.pumpWidget(_harness(_FakeAuth()));
-    await _settle(tester);
-    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
-    await tester.pump();
-    expect(cover, findsNothing);
-    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.hidden);
-    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
-    _paintFrame(tester);
-    expect(cover, findsOneWidget);
-    debugDefaultTargetPlatformOverride = null;
-  });
+  testWidgets(
+    'Android kilit açık: inactive geçişinden sonraki ilk pump örtüyü çizer '
+    '(kare zorlaması yok); resumed kaldırır',
+    (tester) async {
+      asPlatform(TargetPlatform.android);
+      SharedPreferences.setMockInitialValues({AppLockPreferences.key: true});
+      final auth = _FakeAuth();
+      await tester.pumpWidget(_harness(auth));
+      await _settle(tester);
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+      await tester.pump();
+      expect(cover, findsOneWidget);
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+      await tester.pump();
+      expect(cover, findsNothing);
+      expect(auth.calls, 1);
+      debugDefaultTargetPlatformOverride = null;
+    },
+  );
+
+  testWidgets(
+    'Android kilit kapalı: inactive örtü çizmez (en iyi çaba sınırı)',
+    (tester) async {
+      asPlatform(TargetPlatform.android);
+      SharedPreferences.setMockInitialValues({});
+      await tester.pumpWidget(_harness(_FakeAuth()));
+      await _settle(tester);
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+      await tester.pump();
+      expect(cover, findsNothing);
+      debugDefaultTargetPlatformOverride = null;
+    },
+  );
 
   testWidgets(
     'iOS kilit açık: inactive→resumed örtüyü açar/kapatır, yeni istem yok',

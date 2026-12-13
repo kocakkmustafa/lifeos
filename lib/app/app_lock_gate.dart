@@ -1,4 +1,3 @@
-import 'package:flutter/foundation.dart' show defaultTargetPlatform;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -14,9 +13,11 @@ import 'package:lifeos/shared/design/tokens.dart';
 /// almaz ve erişilebilirlik ağacına girmez. Cihazda doğrulama yöntemi
 /// kalmadıysa kilit kullanıcıyı kendi verisinden dışarıda bırakmaz.
 ///
-/// Arka plana geçişte (`hidden/paused`; iOS'ta kilit açıksa `inactive` de)
-/// uygulama değiştirici önizlemesini gizleyen boş bir örtü çizilir; kilit
-/// ayarından bağımsızdır, `resumed`'da kalkar. Örtü anlamsal düğüm taşımaz;
+/// Arka plana geçişte uygulama değiştirici önizlemesini gizleyen boş bir örtü
+/// çizilir: kilit açıksa iOS ve Android'de `inactive`te (kareler sürerken,
+/// önizleme anlık görüntüsünden önce); kilit kapalıysa yalnız `hidden/paused`
+/// (en iyi çaba; Android'de kare üretimi kapalı olduğundan önizlemeyi
+/// güvenceye almaz, kalan iş YENİ-57). `resumed`'da kalkar. Örtü anlamsal düğüm taşımaz;
 /// içerik semantiği yalnız kilitliyken sökülür. `FLAG_SECURE` kapsam dışıdır.
 class AppLockGate extends ConsumerStatefulWidget {
   const AppLockGate({super.key, required this.child, this.clock});
@@ -91,14 +92,15 @@ class _AppLockGateState extends ConsumerState<AppLockGate>
         // resumed) istem döngüsü açmaz. Elle "Kilidi aç" düğmesi durur.
         if (relock) _tryUnlock();
       case AppLifecycleState.inactive:
-        // iOS: önizleme anlık görüntüsü `inactive`te alınır; ama izin
-        // diyaloğu, gelen arama ve Kontrol Merkezi de `inactive` yapar. Bu
+        // iOS ve Android: önizleme anlık görüntüsünden ÖNCE kareler hâlâ
+        // üretilirken (`inactive`) örtü çizilmelidir; `hidden/paused`ta Flutter
+        // kare üretimini kapatır, orada çağrılan setState boyanmaz. Ama izin
+        // diyaloğu, gelen arama ve çoklu pencere de `inactive` yapar; bu
         // yüzden yalnız kilit açıkken örtülür (kilit kapalıysa en iyi çaba:
-        // `hidden/paused`). Android'de `inactive` (çoklu pencere, PiP)
-        // örtü tetiklemez.
-        if (defaultTargetPlatform == TargetPlatform.iOS &&
-            _enabled &&
-            !_covered) {
+        // `hidden/paused`, Android'de bu yol önizlemeyi GÜVENCEYE ALMAZ;
+        // `FLAG_SECURE` kapsam dışı). Kendi doğrulama istemimiz sırasında
+        // örtü çizilmez.
+        if (_enabled && !_covered && !_authInFlight) {
           setState(() => _covered = true);
         }
       case AppLifecycleState.detached:
