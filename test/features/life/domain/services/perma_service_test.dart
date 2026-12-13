@@ -90,12 +90,7 @@ void main() {
       });
 
       test('DimensionHealth: zero dataPoints', () {
-        const health = DimensionHealth(
-          avg: 0,
-          min: 0,
-          max: 0,
-          dataPoints: 0,
-        );
+        const health = DimensionHealth(avg: 0, min: 0, max: 0, dataPoints: 0);
 
         expect(health.dataPoints, 0);
         expect(health.avg, 0);

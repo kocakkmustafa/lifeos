@@ -7,19 +7,19 @@ import 'package:lifeos/features/brain/presentation/cycle_tracking.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
 
 Widget _harness(Override override) => ProviderScope(
-      overrides: [override],
-      child: const MaterialApp(
-        locale: Locale('tr'),
-        localizationsDelegates: AppLocalizations.localizationsDelegates,
-        supportedLocales: AppLocalizations.supportedLocales,
-        home: Scaffold(
-          body: SingleChildScrollView(
-            padding: EdgeInsets.all(16),
-            child: CycleSection(),
-          ),
-        ),
+  overrides: [override],
+  child: const MaterialApp(
+    locale: Locale('tr'),
+    localizationsDelegates: AppLocalizations.localizationsDelegates,
+    supportedLocales: AppLocalizations.supportedLocales,
+    home: Scaffold(
+      body: SingleChildScrollView(
+        padding: EdgeInsets.all(16),
+        child: CycleSection(),
       ),
-    );
+    ),
+  ),
+);
 
 void main() {
   testWidgets('opt-in yok + kapı kapalı → modül tamamen gizli', (tester) async {
@@ -34,13 +34,15 @@ void main() {
 
   testWidgets('profil var → faz durum kartı görünür', (tester) async {
     await tester.pumpWidget(
-      _harness(cycleProfileProvider.overrideWith(
-        (ref) async => CycleProfile(
-          cycleLength: 28,
-          lastPeriodStart: DateTime.now().subtract(const Duration(days: 2)),
-          regularity: 'düzenli',
+      _harness(
+        cycleProfileProvider.overrideWith(
+          (ref) async => CycleProfile(
+            cycleLength: 28,
+            lastPeriodStart: DateTime.now().subtract(const Duration(days: 2)),
+            regularity: 'düzenli',
+          ),
         ),
-      )),
+      ),
     );
     await tester.pump();
     expect(find.byType(CycleStatusCard), findsOneWidget);
@@ -51,13 +53,15 @@ void main() {
   ) async {
     // lastPeriodStart 2 gün önce → dayInCycle=2 → menstrual faz.
     await tester.pumpWidget(
-      _harness(cycleProfileProvider.overrideWith(
-        (ref) async => CycleProfile(
-          cycleLength: 28,
-          lastPeriodStart: DateTime.now().subtract(const Duration(days: 2)),
-          regularity: 'düzenli',
+      _harness(
+        cycleProfileProvider.overrideWith(
+          (ref) async => CycleProfile(
+            cycleLength: 28,
+            lastPeriodStart: DateTime.now().subtract(const Duration(days: 2)),
+            regularity: 'düzenli',
+          ),
         ),
-      )),
+      ),
     );
     await tester.pump();
 

@@ -31,14 +31,17 @@ Routine _routine({
 
 void main() {
   group('routineDomainFromModule', () {
-    test('modül tipleri doğru domaine eşlenir (büyük/küçük + bilinmeyen→life)', () {
-      expect(routineDomainFromModule('health'), LifeDomain.health);
-      expect(routineDomainFromModule('finance'), LifeDomain.finance);
-      expect(routineDomainFromModule('education'), LifeDomain.education);
-      expect(routineDomainFromModule('life'), LifeDomain.life);
-      expect(routineDomainFromModule('VEHICLE'), LifeDomain.vehicle);
-      expect(routineDomainFromModule('bilinmeyen'), LifeDomain.life);
-    });
+    test(
+      'modül tipleri doğru domaine eşlenir (büyük/küçük + bilinmeyen→life)',
+      () {
+        expect(routineDomainFromModule('health'), LifeDomain.health);
+        expect(routineDomainFromModule('finance'), LifeDomain.finance);
+        expect(routineDomainFromModule('education'), LifeDomain.education);
+        expect(routineDomainFromModule('life'), LifeDomain.life);
+        expect(routineDomainFromModule('VEHICLE'), LifeDomain.vehicle);
+        expect(routineDomainFromModule('bilinmeyen'), LifeDomain.life);
+      },
+    );
   });
 
   group('routineMetricKind', () {
@@ -66,72 +69,90 @@ void main() {
 
     setUp(() {
       repo = InMemoryBrainRepository();
-      brain = BrainService(
-        repo: repo,
-        index: InMemorySemanticIndex(),
-      );
+      brain = BrainService(repo: repo, index: InMemorySemanticIndex());
     });
 
-    test('rutin tamamlama → userStated measurement hücresi (value taşınır)', () async {
-      final sync = RoutineBrainSync(
-        brain: brain,
-        lookupRoutine: (id) async =>
-            _routine(id: 'r1', name: 'Su iç', moduleType: 'health'),
-      );
-      final cell = await sync.ingestCompletion(
-        routineId: 'r1',
-        date: DateTime(2026, 5, 31),
-        value: 2.5,
-      );
-      expect(cell, isNotNull);
-      expect(cell!.family, CellFamily.measurement);
-      expect(cell.kind, 'water');
-      expect(cell.domain, LifeDomain.health);
-      expect(cell.provenance, Provenance.userStated);
-      expect(cell.confidence, 1.0);
-      expect(cell.data['value'], 2.5);
-      expect(cell.label, 'Su iç');
-      expect(cell.data['source'], 'routine');
+    test(
+      'rutin tamamlama → userStated measurement hücresi (value taşınır)',
+      () async {
+        final sync = RoutineBrainSync(
+          brain: brain,
+          lookupRoutine: (id) async =>
+              _routine(id: 'r1', name: 'Su iç', moduleType: 'health'),
+        );
+        final cell = await sync.ingestCompletion(
+          routineId: 'r1',
+          date: DateTime(2026, 5, 31),
+          value: 2.5,
+        );
+        expect(cell, isNotNull);
+        expect(cell!.family, CellFamily.measurement);
+        expect(cell.kind, 'water');
+        expect(cell.domain, LifeDomain.health);
+        expect(cell.provenance, Provenance.userStated);
+        expect(cell.confidence, 1.0);
+        expect(cell.data['value'], 2.5);
+        expect(cell.label, 'Su iç');
+        expect(cell.data['source'], 'routine');
 
-      final stored =
-          await repo.queryCells(family: CellFamily.measurement, kind: 'water');
-      expect(stored.length, 1);
-      expect(stored.first.id, 'rt:r1:2026-05-31');
-    });
+        final stored = await repo.queryCells(
+          family: CellFamily.measurement,
+          kind: 'water',
+        );
+        expect(stored.length, 1);
+        expect(stored.first.id, 'rt:r1:2026-05-31');
+      },
+    );
 
     test('value yoksa 1.0 (checkbox tamamlama beyne de yansır)', () async {
       final sync = RoutineBrainSync(
         brain: brain,
         lookupRoutine: (id) async => _routine(id: 'r2', name: 'Günlük yaz'),
       );
-      final cell =
-          await sync.ingestCompletion(routineId: 'r2', date: DateTime(2026, 5, 31));
+      final cell = await sync.ingestCompletion(
+        routineId: 'r2',
+        date: DateTime(2026, 5, 31),
+      );
       expect(cell!.data['value'], 1.0);
     });
 
-    test('aynı gün tekrar → idempotent (tek hücre, son değer kazanır)', () async {
-      final sync = RoutineBrainSync(
-        brain: brain,
-        lookupRoutine: (id) async => _routine(id: 'r3', name: 'Su iç'),
-      );
-      await sync.ingestCompletion(
-          routineId: 'r3', date: DateTime(2026, 5, 31), value: 1.0);
-      await sync.ingestCompletion(
-          routineId: 'r3', date: DateTime(2026, 5, 31), value: 3.0);
-      final stored = await repo.queryCells(kind: 'water');
-      expect(stored.length, 1);
-      expect(stored.first.data['value'], 3.0);
-    });
+    test(
+      'aynı gün tekrar → idempotent (tek hücre, son değer kazanır)',
+      () async {
+        final sync = RoutineBrainSync(
+          brain: brain,
+          lookupRoutine: (id) async => _routine(id: 'r3', name: 'Su iç'),
+        );
+        await sync.ingestCompletion(
+          routineId: 'r3',
+          date: DateTime(2026, 5, 31),
+          value: 1.0,
+        );
+        await sync.ingestCompletion(
+          routineId: 'r3',
+          date: DateTime(2026, 5, 31),
+          value: 3.0,
+        );
+        final stored = await repo.queryCells(kind: 'water');
+        expect(stored.length, 1);
+        expect(stored.first.data['value'], 3.0);
+      },
+    );
 
-    test('rutin bulunamazsa null döner, beyin boş kalır (akış bozulmaz)', () async {
-      final sync = RoutineBrainSync(
-        brain: brain,
-        lookupRoutine: (id) async => null,
-      );
-      final cell =
-          await sync.ingestCompletion(routineId: 'x', date: DateTime(2026, 5, 31));
-      expect(cell, isNull);
-      expect(await repo.cellCount(), 0);
-    });
+    test(
+      'rutin bulunamazsa null döner, beyin boş kalır (akış bozulmaz)',
+      () async {
+        final sync = RoutineBrainSync(
+          brain: brain,
+          lookupRoutine: (id) async => null,
+        );
+        final cell = await sync.ingestCompletion(
+          routineId: 'x',
+          date: DateTime(2026, 5, 31),
+        );
+        expect(cell, isNull);
+        expect(await repo.cellCount(), 0);
+      },
+    );
   });
 }
