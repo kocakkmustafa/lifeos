@@ -6,6 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:lifeos/core/database/database_provider.dart';
 import 'package:lifeos/core/storage/hive_service.dart';
 import 'package:lifeos/features/system/recovery/boot_screen.dart';
+import 'package:lifeos/features/transfer/transfer_boot_gate.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/shared/design/app_theme.dart';
 import 'package:path_provider_platform_interface/path_provider_platform_interface.dart';
@@ -33,12 +34,12 @@ void main() {
               'boot status wraps while secure storage is pending', (
             tester,
           ) async {
-              final previousPaths = PathProviderPlatform.instance;
-              SharedPreferences.setMockInitialValues({
-                'integrity_wipe_state': 'completed',
-              });
-              final paths = _PendingBootPath();
-              PathProviderPlatform.instance = paths;
+            final previousPaths = PathProviderPlatform.instance;
+            SharedPreferences.setMockInitialValues({
+              'integrity_wipe_state': 'completed',
+            });
+            final paths = _PendingBootPath();
+            PathProviderPlatform.instance = paths;
             var databaseReads = 0;
             tester.view.physicalSize = Size(width, 820);
             tester.view.devicePixelRatio = 1;
@@ -49,6 +50,9 @@ void main() {
               await tester.pumpWidget(
                 ProviderScope(
                   overrides: [
+                    transferBootGateProvider.overrideWithValue(
+                      () async => TransferGateOutcome.proceed,
+                    ),
                     appDatabaseProvider.overrideWith((ref) {
                       databaseReads++;
                       throw StateError('Boot must await storage first.');
@@ -71,8 +75,8 @@ void main() {
                 ),
               );
               await tester.pump();
-                expect(paths.calls, 1);
-                expect(HiveService.isInitialized, isFalse);
+              expect(paths.calls, 1);
+              expect(HiveService.isInitialized, isFalse);
               expect(databaseReads, 0);
               expect(find.text('boot-complete'), findsNothing);
               expect(tester.takeException(), isNull);
@@ -99,12 +103,12 @@ void main() {
               await tester.pumpWidget(const SizedBox.shrink());
               // Terminate the held read only after unmount. Boot's existing
               // catch drains it without opening Hive or the database.
-                paths.read.completeError(StateError('fixture complete'));
+              paths.read.completeError(StateError('fixture complete'));
               await tester.pump();
-                expect(databaseReads, 0);
-                expect(HiveService.isInitialized, isFalse);
-                SharedPreferences.setMockInitialValues({});
-                PathProviderPlatform.instance = previousPaths;
+              expect(databaseReads, 0);
+              expect(HiveService.isInitialized, isFalse);
+              SharedPreferences.setMockInitialValues({});
+              PathProviderPlatform.instance = previousPaths;
             }
           });
         }

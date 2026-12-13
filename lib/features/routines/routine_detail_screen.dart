@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'package:lifeos/core/error/app_failure_from.dart';
 import 'package:lifeos/core/services/routine_repository.dart';
 import 'package:lifeos/domain/compute/habit_strength.dart';
 import 'package:lifeos/domain/compute/routine_compute_service.dart';
@@ -17,6 +18,7 @@ import 'package:lifeos/shared/design/life_kit.dart';
 import 'package:lifeos/shared/design/life_strings.dart';
 import 'package:lifeos/shared/design/life_strings_rutin.dart';
 import 'package:lifeos/shared/design/tokens.dart';
+import 'package:lifeos/shared/widgets/failure_detail.dart';
 
 /// Loads a single routine + its log history for the detail screen.
 final _routineDetailProvider = FutureProvider.autoDispose
@@ -99,15 +101,14 @@ class RoutineDetailScreen extends ConsumerWidget {
       showBack: true,
       child: async.when(
         loading: () => const Center(child: CircularProgressIndicator()),
-        error: (e, _) => Center(
+        error: (e, st) => Center(
           child: Padding(
             padding: const EdgeInsets.all(32),
-            child: Text(
-              l10n.miscLoadFailed(e),
+            child: FailureDetailBlock(
+              failure: appFailureFrom(e, st),
               style: LifeType.body(
                 context,
               ).copyWith(color: LifePalette.of(context).danger),
-              textAlign: TextAlign.center,
             ),
           ),
         ),

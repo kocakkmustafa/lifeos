@@ -17,10 +17,12 @@ import 'package:lifeos/core/database/db_instance_guard.dart';
 import 'package:lifeos/core/database/finance_rollback_point.dart';
 import 'package:lifeos/core/database/database_boot_manager.dart';
 import 'package:lifeos/core/database/database_file_wipe.dart';
+import 'package:lifeos/core/database/encryption_key_manager.dart';
 import 'package:lifeos/core/database/sqlcipher_key_escape.dart';
 import 'package:lifeos/core/integrity/db_open_guard.dart';
 import 'package:lifeos/core/integrity/failure_journal.dart';
 import 'package:lifeos/core/integrity/recovery_orchestrator.dart';
+import 'package:lifeos/core/security/local_data_key_missing.dart';
 import 'package:lifeos/data/database/app_database.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider_platform_interface/path_provider_platform_interface.dart';
@@ -72,6 +74,7 @@ void main() {
     PathProviderPlatform.instance = _Paths(fixture);
     dbFile = File(p.join(fixture.path, 'lifeos_encrypted.sqlite'));
     opened.clear();
+    EncryptionKeyManager.disableDevFallbackForTesting = true;
 
     // Doğru anahtarla gerçek şifreli dosya + bir satır veri.
     final seed = _open(dbFile, _rightKey);
@@ -93,6 +96,7 @@ void main() {
       } catch (_) {}
     }
     PathProviderPlatform.instance = previousPaths;
+    EncryptionKeyManager.disableDevFallbackForTesting = false;
     await fixture.delete(recursive: true);
   });
 
@@ -222,10 +226,15 @@ void main() {
 
   test('üretim yolu: createAppDatabase + yanlış anahtar -> gerçek durum, dosya '
       'silinmez, wipe kurulmaz', () async {
-    // Üretim, anahtarı EncryptionKeyManager'dan alır (macOS debug: sabit dev
-    // anahtarı; diğerlerinde mock depo). Dosya _rightKey ile şifrelendi; ikisi
-    // de bu anahtardan farklı => gerçek uyuşmazlık.
-    FlutterSecureStorage.setMockInitialValues({});
+    // Üretim, anahtarı EncryptionKeyManager'dan alır. LIFE-142 sonrası boş depo
+    // "anahtar kayıp" demektir (yanlış anahtar değil); gerçek yanlış anahtar
+    // için depoya etkin kimlik + _rightKey'den FARKLI bir anahtar gövdesi
+    // yazılır. Dev anahtarı kısayolu kapalı: macOS ana makinede de Linux CI ile
+    // aynı yol koşar.
+    FlutterSecureStorage.setMockInitialValues({
+      'lifeos_db_active_key_id': 'v1',
+      'lifeos_db_key_v1': _wrongKey,
+    });
     DbInstanceGuard.reset();
     final digestBefore = _digest(dbFile);
     final sizeBefore = dbFile.lengthSync();
@@ -255,5 +264,33 @@ void main() {
       File(p.join(fixture.path, FinanceRollbackPoint.fileName)).existsSync(),
       isFalse,
     );
+  });
+
+  test('üretim yolu (LIFE-142): şifreli veri var + anahtar hiç kaydedilmemiş '
+      '-> LocalDataKeyMissingException, dosya değişmez, anahtar yazılmaz, '
+      'wipe önerilmez', () async {
+    FlutterSecureStorage.setMockInitialValues({});
+    DbInstanceGuard.reset();
+    final digestBefore = _digest(dbFile);
+    final sizeBefore = dbFile.lengthSync();
+
+    final prod = track(AppDatabase());
+    await DatabaseBootManager.bootstrap(prod);
+    final err = DatabaseBootManager.lastError;
+
+    expect(err, isA<LocalDataKeyMissingException>());
+    expect(
+      RecoveryOrchestrator.getRecommendedOption(err),
+      isNot(RecoveryOption.wipe),
+    );
+    expect(dbFile.existsSync(), isTrue);
+    expect(dbFile.lengthSync(), sizeBefore);
+    expect(_digest(dbFile), digestBefore);
+    expect(
+      await const FlutterSecureStorage().readAll(),
+      isEmpty,
+      reason: 'yeni anahtar depoya yazılmamalı',
+    );
+    expect(await FailureJournal.getWipeState(), isNull);
   });
 }

@@ -133,7 +133,7 @@
   "biologicalAge": "Biologisches Alter",
   "brainTopBarLabel": "Brain",
   "brainCrossPatternsHero": "Bereichsübergreifende Muster.",
-  "brainInsightsLoadError": "Erkenntnisse konnten nicht geladen werden: {error}",
+  "appFailureDetailsLabel": "Details",
   "@brainInsightsLoadError": {
     "placeholders": {
       "error": {}
@@ -371,12 +371,6 @@
   "brainSettingsSubtitle": "Verfügbarkeit von Brain, lokalen Speicher und Datenschutzoptionen verwalten.",
   "brainSettingsPrivacySection": "🔒 DATENSCHUTZ",
   "brainSettingsAiModelSection": "🧩 STATUS DES KI-MODELLS",
-  "brainSettingsModelReadError": "Modellstatus konnte nicht gelesen werden: {error}",
-  "@brainSettingsModelReadError": {
-    "placeholders": {
-      "error": {}
-    }
-  },
   "brainSettingsPreparing": "Wird vorbereitet…",
   "brainSettingsDownloadAi": "Brain-KI herunterladen",
   "brainModelDownloadConfirmTitle": "KI-Modell herunterladen?",
@@ -397,7 +391,6 @@
   "aiReportNoteHint": "Details hinzufügen (optional)",
   "aiReportSubmit": "Meldung abgeben",
   "aiReportSaved": "Danke — deine Meldung wurde auf diesem Gerät gespeichert.",
-  "brainSettingsCellCountReadError": "Anzahl der Zellen konnte nicht gelesen werden: {error}",
   "@brainSettingsCellCountReadError": {
     "placeholders": {
       "error": {}
@@ -793,12 +786,6 @@
   "educationTrackerDetailAddToWeeklyPackage": "Zum Wochenpaket hinzufügen",
   "educationWeeklyReviewAppBar": "Bildung · Wochenrückblick",
   "educationWeeklyReviewExporting": "Bericht wird exportiert...",
-  "educationWeeklyReviewError": "Fehler: {error}",
-  "@educationWeeklyReviewError": {
-    "placeholders": {
-      "error": {}
-    }
-  },
   "educationWeeklyReviewThisWeek": "DIESE WOCHE",
   "educationWeeklyReviewSubtitle": "Deine wöchentliche Leistung.",
   "educationWeeklyReviewWeeklyPerformance": "WOCHENLEISTUNG",
@@ -974,12 +961,6 @@
   "financeNewsSectionMarketSummary": "MARKTÜBERBLICK",
   "financeNewsHeroTitle": "Heutige Schlagzeilen.",
   "financeNewsEmptyState": "Keine Nachrichten.",
-  "financeNewsErrorPrefix": "Fehler: {error}",
-  "@financeNewsErrorPrefix": {
-    "placeholders": {
-      "error": {}
-    }
-  },
   "financeNewsSentimentPositive": "Steigend",
   "financeNewsSentimentNegative": "Fallend",
   "financeNewsSentimentNeutral": "Neutral",
@@ -1078,12 +1059,6 @@
   "healthWellnessScoreMenuSub": "Tägliche Bereitschaft und Aufschlüsselung nach Bereichen",
   "healthReadinessLabel": "BEREITSCHAFT",
   "healthMetricMovement": "Bewegung",
-  "healthErrorWithDetail": "Fehler: {error}",
-  "@healthErrorWithDetail": {
-    "placeholders": {
-      "error": {}
-    }
-  },
   "healthBiologyVitalsHeader": "BIOLOGIE UND VITALWERTE",
   "healthVitalTrendsTitle": "Vitalwerttrends und Profil.",
   "healthVitalTrendsHeader": "VITALWERTTRENDS",
@@ -1210,12 +1185,6 @@
   "healthInteractionWarning": "Wechselwirkungswarnung",
   "healthInteractionWarningBody": "Magnesium und Antibiotika können sich bei Einnahme innerhalb von 2 Stunden gegenseitig beeinflussen.",
   "healthSupplementStackHeader": "SUPPLEMENT-KOMBINATION",
-  "healthMedSaveFailedSnack": "Medikament konnte nicht gespeichert werden: {error}",
-  "@healthMedSaveFailedSnack": {
-    "placeholders": {
-      "error": {}
-    }
-  },
   "healthVitalsTopBarLabel": "Gesundheit · Vitalwerte",
   "healthVitalSignalsTitle": "Vitalsignale.",
   "healthBloodworkTopBarLabel": "Gesundheit · Biologie · Blutwerte",
@@ -1651,12 +1620,6 @@
       "name": {}
     }
   },
-  "miscLoadFailed": "Laden fehlgeschlagen: {error}",
-  "@miscLoadFailed": {
-    "placeholders": {
-      "error": {}
-    }
-  },
   "miscProgramDetailTopBarLabel": "Programm",
   "miscProgramDayProgressPill": "Tag {currentDay} · {completed}/{total}",
   "@miscProgramDayProgressPill": {
@@ -1799,12 +1762,6 @@
   "miscPaywallPurchasePending": "Dein Kauf wartet auf Freigabe. Du wirst nach der Bestätigung benachrichtigt.",
   "miscPaywallRestoreFailed": "Wiederherstellung fehlgeschlagen: {error}",
   "@miscPaywallRestoreFailed": {
-    "placeholders": {
-      "error": {}
-    }
-  },
-  "miscPaywallPurchaseFailed": "Kauf fehlgeschlagen: {error}",
-  "@miscPaywallPurchaseFailed": {
     "placeholders": {
       "error": {}
     }
@@ -2158,12 +2115,6 @@
   "settingsSignedOutSnack": "Abgemeldet.",
   "settingsSignedOutRemoteUnconfirmedSnack": "Auf diesem Gerät abgemeldet. Der Widerruf der Serversitzung konnte nicht bestätigt werden.",
   "settingsSignOutProviderBlockedSnack": "Anbieter-Zugangsdaten konnten nicht entfernt werden. Versuche erneut, dich abzumelden.",
-  "settingsSignOutFailedSnack": "Abmelden fehlgeschlagen: {error}",
-  "@settingsSignOutFailedSnack": {
-    "placeholders": {
-      "error": {}
-    }
-  },
   "settingsRowPlansTitle": "Tarife / Upgrade",
   "settingsRowPlansSub": "Kostenlos / Premium — Store-Optionen",
   "settingsSectionData": "DATEN",
@@ -2177,7 +2128,6 @@
   "settingsRowSyncNowSub": "Manuell mit der Cloud synchronisieren",
   "settingsSyncStartedSnack": "Synchronisierung gestartet.",
   "settingsSyncDoneSnack": "Synchronisierung abgeschlossen — deine Daten sind aktuell.",
-  "settingsSyncFailedSnack": "Synchronisierung fehlgeschlagen: {error}",
   "settingsSyncHeldSub": "Einige Einträge sind zurückgehalten — zum Prüfen tippen",
   "settingsSyncHeldDialogTitle": "Zurückgehaltene Einträge",
   "settingsSyncHeldDialogBody": "Dieses Gerät war über 30 Tage offline, daher wurden einige Einträge, die auf dem Server nicht mehr vorhanden sind, nicht hochgeladen — ein anderes Gerät hat sie vielleicht gelöscht. Beim erneuten Abgleich wird zuerst ein Backup auf diesem Gerät gespeichert, dann der vollständige Stand vom Server geladen (der Server gilt, gelöschte Einträge bleiben gelöscht) und deine ungesendeten Änderungen werden erneut gesendet. Änderungen an anderswo gelöschten Einträgen werden verworfen.",
@@ -2205,7 +2155,6 @@
   "doctorReportPeriod90": "Letzte 90 Tage",
   "doctorReportNote": "Das PDF wird auf Englisch erstellt, damit es sich leicht mit medizinischen Fachpersonen teilen lässt. Nichts verlässt dein Gerät, solange du dich nicht zum Teilen entscheidest.",
   "doctorReportGenerate": "Erstellen und teilen",
-  "doctorReportFailed": "Bericht konnte nicht erstellt werden: {error}",
   "settingsRowBackupTitle": "Datensicherung",
   "settingsRowBackupSub": "Lokale Teilsicherung",
   "settingsRowArchiveTitle": "Archiv",
@@ -2627,12 +2576,6 @@
       "email": {}
     }
   },
-  "authResetFailed": "Zurücksetzen konnte nicht angefordert werden: {error}",
-  "@authResetFailed": {
-    "placeholders": {
-      "error": {}
-    }
-  },
   "categoriesValueWithUnit": "Wert ({unit})",
   "@categoriesValueWithUnit": {
     "placeholders": {
@@ -2759,18 +2702,6 @@
   "@onboardingItemsCount": {
     "placeholders": {
       "count": {}
-    }
-  },
-  "onboardingSetupFailedRetry": "Einrichtung fehlgeschlagen: {error}. Versuche es erneut.",
-  "@onboardingSetupFailedRetry": {
-    "placeholders": {
-      "error": {}
-    }
-  },
-  "onboardingSetupFailed": "Einrichtung fehlgeschlagen: {error}",
-  "@onboardingSetupFailed": {
-    "placeholders": {
-      "error": {}
     }
   },
   "programsDurationDays": "{days} Tage",
@@ -3122,7 +3053,6 @@
   "templatesUseCta": "Diese Vorlage nutzen",
   "templatesCustomizeFirst": "Zuerst anpassen",
   "templatesStartStepByStep": "Schritt für Schritt starten",
-  "templatesSaveFailed": "Routine konnte nicht gespeichert werden: {error}",
   "@templatesSaveFailed": {
     "placeholders": {
       "error": {}
@@ -3153,7 +3083,6 @@
   "templatesBack": "Zurück",
   "templatesFinishAddRoutine": "Abschließen und zur Routine hinzufügen",
   "templatesNextStep": "Nächster Schritt",
-  "templatesAddFailed": "Konnte nicht hinzugefügt werden: {error}",
   "@templatesAddFailed": {
     "placeholders": {
       "error": {}
@@ -3351,6 +3280,7 @@
   "authErrorSessionExpired": "Deine Sitzung ist abgelaufen. Melde dich erneut an.",
   "authErrorSessionChanged": "Deine Sitzung hat sich geändert. Öffne zum Fortfahren einen neuen Link zum Zurücksetzen.",
   "authErrorUnavailable": "Diese Anfrage konnte nicht abgeschlossen werden. Versuche es erneut.",
+  "authErrorNotInThisVersion": "In dieser Version ist die Anmeldung mit einem Konto nicht verfügbar. Deine Daten bleiben auf diesem Telefon.",
   "onb2HeroTitle": "Eine KI, die dein ganzes Leben sieht.",
   "onb2HeroTitleNoAi": "Dein ganzes Leben an einem Ort.",
   "onb2HeroQuote": "Lokal erfassen. Manuelle Einträge funktionieren offline.",
@@ -4827,16 +4757,7 @@
     }
   },
   "aiJournalCloudDisabled": "KI ist nicht aktiviert. Dein Text bleibt erhalten; manuelle Eingabe ist weiterhin möglich.",
-  "aiJournalStatusError": "Fehler: {error}",
   "@aiJournalStatusError": {
-    "placeholders": {
-      "error": {
-        "type": "String"
-      }
-    }
-  },
-  "routinesBuilderSaveFailedSnack": "Speichern fehlgeschlagen: {error}",
-  "@routinesBuilderSaveFailedSnack": {
     "placeholders": {
       "error": {
         "type": "String"
@@ -4875,6 +4796,9 @@
   "sysRecoverySecurityWarning": "SICHERHEITSWARNUNG",
   "sysRecoveryDbFailed": "Die Datenbank konnte nicht geöffnet werden.",
   "sysRecoveryKeyAccessUnavailable": "Die App kann gerade nicht auf den Sicherheitsschlüssel deiner Daten zugreifen. Versuche es erneut, sobald der sichere Speicher verfügbar ist, oder kontaktiere den Support. Das Zurücksetzen lokaler Daten stellt den Schlüsselzugriff nicht wieder her.",
+  "sysRecoveryKeyMissingBody": "Ihre Daten befinden sich weiterhin auf diesem Telefon, aber der zugehörige Sicherheitsschlüssel wurde beim Sichern oder Wechseln des Telefons nicht mit übertragen.\n\nAktualisieren Sie auf Ihrem alten Telefon die App und erstellen Sie in den Einstellungen mit „{feature}“ eine Übertragungsdatei. Oder richten Sie dieses Telefon aus einer verschlüsselten Computer-Sicherung neu ein.\n\nWenn Sie das alte Telefon nicht mehr haben, lassen sich diese Daten nicht öffnen. Sie können zurücksetzen und neu beginnen.",
+  "sysRecoveryKeyMissingBodyAndroid": "Ihre Daten befinden sich weiterhin auf diesem Telefon, aber der zugehörige Sicherheitsschlüssel wurde beim Sichern oder Wechseln des Telefons nicht mit übertragen.\n\nAktualisieren Sie auf Ihrem alten Telefon die App und erstellen Sie in den Einstellungen mit „{feature}“ eine Übertragungsdatei.\n\nWenn Sie das alte Telefon nicht mehr haben, lassen sich diese Daten nicht öffnen. Sie können zurücksetzen und neu beginnen.",
+  "sysRecoveryKeyMissingResetNote": "Beim Zurücksetzen werden die Daten auf diesem Telefon dauerhaft gelöscht. Das lässt sich nicht rückgängig machen.",
   "sysRecoveryRetry": "Erneut versuchen",
   "sysRecoveryResetLocalDestructive": "Lokale Daten zurücksetzen (löscht Daten)",
   "sysRecoveryResetTitle": "Alle lokalen Daten zurücksetzen?",
@@ -4892,7 +4816,6 @@
     }
   },
   "sysRecoveryConfirm": "Bestätigen",
-  "sysRecoveryResetFailed": "Zurücksetzen fehlgeschlagen: {error}",
   "@sysRecoveryResetFailed": {
     "placeholders": {
       "error": {
@@ -5675,7 +5598,6 @@
   "importDecimalSepComma": "Komma (1234,56)",
   "importReasonAmbiguousNumber": "Mehrdeutige Zahl — wähle ein Dezimaltrennzeichen",
   "importWarnMultiMood": "Einige Tage enthielten mehrere Stimmungseinträge — nur der letzte Eintrag in der Datei wurde behalten.",
-  "importErrorRead": "Datei konnte nicht gelesen werden: {error}",
   "@importErrorRead": {
     "placeholders": {
       "error": {
@@ -6343,5 +6265,144 @@
   "chatLifestyleExists": "„{title}“ steht schon in deiner Lebensstil-Liste; nicht erneut hinzugefügt.",
   "chatAskLifestyleTitle": "Den Titel habe ich nicht erkannt, deshalb wurde nichts gespeichert. Beispiel: Ich habe Severance gesehen · Ich habe angefangen, Dune zu lesen · Hobby: Schach",
   "chatEditKindLifestyle": "Lebensstil-Eintrag",
-  "chatEditFixLifestyleUnsupported": "Einen Lebensstil-Eintrag kann ich im Chat nicht ändern. Lösche ihn und füge ihn mit den richtigen Angaben neu hinzu. Ich habe nichts geändert."
+  "chatEditFixLifestyleUnsupported": "Einen Lebensstil-Eintrag kann ich im Chat nicht ändern. Lösche ihn und füge ihn mit den richtigen Angaben neu hinzu. Ich habe nichts geändert.",
+  "xferFeatureName": "Ich wechsle das Telefon",
+  "xferNewPhoneEntry": "Ich habe eine Sicherung von meinem alten Telefon",
+  "xferSettingsSub": "Übertragen Sie Ihre Daten mit einer verschlüsselten Datei auf ein neues Telefon",
+  "xferExportIntro": "Dabei wird eine verschlüsselte Datei mit Ihren Daten und ein Code erstellt. Übertragen Sie die Datei auf Ihr neues Telefon und geben Sie dort den Code ein. Nichts verlässt dieses Telefon, solange Sie die Datei nicht teilen.",
+  "xferExportCreate": "Übertragungsdatei erstellen",
+  "xferExportWorking": "Ihre Datei wird vorbereitet…",
+  "xferExportCodeTitle": "Ihr Übertragungscode",
+  "xferExportCodeNote": "Notieren Sie sich diesen Code oder bewahren Sie ihn an einem sicheren Ort auf. Ohne ihn lässt sich die Datei nicht öffnen, und die App speichert ihn nicht. Senden Sie den Code nicht zusammen mit der Datei.",
+  "xferExportShare": "Datei teilen",
+  "xferExportErrKeys": "Der Sicherheitsschlüssel auf diesem Telefon konnte nicht gelesen werden, daher wurde nichts gepackt. Es wurde nichts verändert. Versuchen Sie es erneut; wenn das Problem bestehen bleibt, wenden Sie sich an {contact}.",
+  "xferExportErrDatabase": "Ihre Daten konnten zum Packen nicht geöffnet werden. Es wurde nichts verändert. Versuchen Sie es erneut; wenn das Problem bestehen bleibt, wenden Sie sich an {contact}.",
+  "xferExportErrConsistency": "Eine konsistente Kopie Ihrer Daten konnte gerade nicht erstellt werden. Es wurde nichts verändert. Schließen Sie andere Apps und versuchen Sie es erneut.",
+  "xferExportErrVerify": "Die Kopie konnte nicht überprüft werden, daher wurde keine Datei erstellt. Es wurde nichts verändert. Versuchen Sie es erneut.",
+  "xferExportErrUnsupported": "Auf diesem Telefon befindet sich eine Datendatei, die diese Version nicht sicher packen kann, daher wurde die Übertragungsdatei nicht erstellt: Eine Datei mit fehlenden Daten wäre schlimmer als keine. Ihre Daten auf diesem Telefon sind unangetastet. Bitte wenden Sie sich an {contact}, dann helfen wir Ihnen beim Übertragen.",
+  "xferExportErrOther": "Die Übertragungsdatei konnte nicht erstellt werden. Es wurde nichts verändert. Versuchen Sie es erneut; wenn das Problem bestehen bleibt, wenden Sie sich an {contact}.",
+  "xferContactSupport": "Support kontaktieren",
+  "xferRestoreIntro": "Wählen Sie die Übertragungsdatei, die Sie auf Ihrem alten Telefon erstellt haben, und geben Sie den zugehörigen Code ein. Das funktioniert nur auf einem Telefon, auf dem noch keine LifeOS-Daten vorhanden sind.",
+  "xferRestorePickFile": "Übertragungsdatei auswählen",
+  "xferRestoreFileChosen": "Datei: {name}",
+  "xferRestoreCodeLabel": "Übertragungscode",
+  "xferRestoreStart": "Meine Daten auf dieses Telefon übertragen",
+  "xferRestoreWorking": "Datei wird geprüft und Ihre Daten werden übertragen…",
+  "xferRestoreErrCodeFormat": "Das sieht nicht wie ein Übertragungscode aus. Prüfen Sie ihn und versuchen Sie es erneut.",
+  "xferRestoreErrWrong": "Der Code ist falsch oder die Datei ist beschädigt. Auf diesem Telefon wurde nichts verändert. Prüfen Sie den Code und die Datei.",
+  "xferRestoreErrNotPackage": "Das ist keine LifeOS-Übertragungsdatei. Es wurde nichts verändert.",
+  "xferRestoreErrNewer": "Diese Datei wurde mit einer neueren Version von LifeOS erstellt. Aktualisieren Sie die App auf diesem Telefon und versuchen Sie es erneut. Es wurde nichts verändert.",
+  "xferRestoreErrDamaged": "Die Datei ist unvollständig oder beschädigt. Kopieren Sie sie erneut vom alten Telefon. Es wurde nichts verändert.",
+  "xferRestoreErrHasData": "Auf diesem Telefon sind bereits LifeOS-Daten vorhanden, daher wurde nichts ersetzt. Die Übertragung funktioniert nur auf einem Telefon ohne Daten.",
+  "xferRestoreErrStorage": "Der sichere Speicher des Telefons konnte gerade nicht gelesen werden. Es wurde nichts verändert. Versuchen Sie es gleich noch einmal.",
+  "xferRestoreErrPlacement": "Die Übertragung Ihrer Daten wurde unterbrochen. Ihre Dateien sind sicher. Schließen Sie LifeOS vollständig und öffnen Sie es erneut; die Übertragung wird fortgesetzt.",
+  "xferRestoreErrPending": "Eine Übertragung ist bereits im Gange. Schließen Sie LifeOS vollständig und öffnen Sie es erneut, um sie fortzusetzen.",
+  "xferRestoreErrOther": "Ihre Daten konnten nicht übertragen werden. Es wurde nichts gelöscht. Versuchen Sie es erneut; wenn das Problem bestehen bleibt, wenden Sie sich an {contact}.",
+  "xferRestoreDoneTitle": "Ihre Daten sind auf diesem Telefon",
+  "xferRestoreDoneBody": "Schließen Sie LifeOS vollständig und öffnen Sie es erneut, um fortzufahren.",
+  "xferRestoreAsideNote": "Dateien auf diesem Telefon, die nicht gelesen werden konnten, wurden beiseitegelegt, nicht gelöscht.",
+  "xferResumeFailedTitle": "Die Übertragung wurde unterbrochen",
+  "xferResumeFailedBody": "LifeOS konnte die Übertragung Ihrer Daten nicht abschließen. Es wurde nichts gelöscht. Sie können es erneut versuchen oder diese Übertragung abbrechen und die App normal öffnen.",
+  "xferResumeAbandon": "Diese Übertragung abbrechen",
+  "xferLegacyTitle": "Alte unverschlüsselte Sicherungen",
+  "xferLegacyBody": "Alte Sicherungsdateien aus früheren Versionen: {count}. Sie liegen unverschlüsselt auf diesem Telefon und enthalten Ihre Einträge als Klartext.",
+  "xferLegacyHint": "Möchten Sie eine Kopie behalten? Erstellen Sie zuerst mit „{feature}“ eine verschlüsselte Datei.",
+  "xferLegacyDelete": "Löschen",
+  "xferLegacyKeep": "Vorerst behalten",
+  "xferLegacyConfirmTitle": "Alte Sicherungsdateien löschen?",
+  "xferLegacyConfirmBody": "Sie werden von diesem Telefon gelöscht und können nicht wiederhergestellt werden.",
+  "xferLegacyDeleted": "Alte Sicherungsdateien gelöscht.",
+  "xferBackupNotice": "Neue Klartext-Sicherungen werden nicht mehr erstellt. Um Ihre Daten zu sichern oder zu übertragen, nutzen Sie „{feature}“ in den Einstellungen.",
+  "backupFileUnusable": "Diese Sicherungsdatei konnte nicht verwendet werden. Bitte prüfen Sie die Datei und versuchen Sie es erneut.",
+  "fullExportRowTitle": "Alle meine Daten herunterladen (lesbar)",
+  "fullExportIntro": "Erhalten Sie eine ZIP-Datei mit allen Ihren Daten in einfachen, lesbaren Dateien. Sie dient dazu, Ihre Daten zu lesen und woanders zu verwenden; sie lässt sich nicht in die App zurückspielen.",
+  "fullExportWarning": "Diese Datei ist nicht verschlüsselt. Sie enthält Ihre Gesundheits- und Finanzdaten. Achten Sie darauf, wo Sie sie speichern und an wen Sie sie senden.",
+  "fullExportButton": "Datei erstellen und teilen",
+  "fullExportWorking": "Ihre Datei wird vorbereitet …",
+  "fullExportError": "Die Datei konnte nicht erstellt werden. Es wurde nichts geändert. Bitte versuchen Sie es erneut.",
+  "fullExportReadme": "LifeOS - lesbarer Export aller Ihrer Daten\n=========================================\nDiese ZIP-Datei ist eine einfache, UNVERSCHLÜSSELTE Kopie Ihrer Daten, damit Sie sie lesen und woanders verwenden können. Sie enthält Gesundheits- und Finanzdaten: Bewahren Sie sie sorgfältig auf.\n- manifest.json listet jede Datei, ihre Zeilenzahl und auf, was weggelassen wurde und warum.\n- db/<Tabelle>.json: ein JSON-Array pro Datenbanktabelle.\n- boxes/<Box>.json: ein JSON-Array aus Schlüssel-Wert-Paaren pro App-Speicherbox.\n- Geheimnisse, Schlüssel, Caches und Systemeinträge sind NICHT enthalten (siehe Manifest).\n- Diese Datei lässt sich nicht in die App zurückspielen. Verwenden Sie dafür die verschlüsselte Übertragungsdatei.\n",
+  "consentTitle": "Berechtigungen",
+  "consentRequiredBadge": "Für diese Anfrage nötig",
+  "consentAiTitle": "Senden an die KI",
+  "consentAiBody": "Text, den du schreibst, wird über den LifeOS-Server an den KI-Anbieter gesendet, um dir zu antworten oder ihn in Einträge umzuwandeln. Er kann Gesundheitsangaben oder andere sensible Angaben enthalten, die du geschrieben hast, und wird in den USA verarbeitet. Nach dem Senden lässt er sich nicht zurückholen.",
+  "consentAiGrant": "Senden an die KI erlauben",
+  "consentAiWithdraw": "KI-Erlaubnis widerrufen",
+  "consentAiReconsent": "KI-Erlaubnis erneut bestätigen",
+  "consentHealthTitle": "Gesundheitsdaten",
+  "consentHealthBody": "Du erlaubst, dass die Daten deiner Gesundheitsplattform in der App verarbeitet werden.",
+  "consentHealthGrant": "Gesundheitsdaten erlauben",
+  "consentHealthWithdraw": "Gesundheitserlaubnis widerrufen",
+  "consentHealthReconsent": "Gesundheitserlaubnis erneut bestätigen",
+  "consentCrashTitle": "Absturzberichte",
+  "consentCrashBody": "Wenn die App abstürzt, wird ein technischer Bericht ohne persönliche Inhalte gesendet.",
+  "consentCrashGrant": "Absturzberichte erlauben",
+  "consentCrashWithdraw": "Erlaubnis für Absturzberichte widerrufen",
+  "consentCrashReconsent": "Erlaubnis für Absturzberichte erneut bestätigen",
+  "consentExternalTitle": "Externer KI-Zugriff",
+  "consentExternalBody": "Du erlaubst einem externen KI-Tool den Zugriff auf die Zusammenfassungen, die du auswählst.",
+  "consentExternalGrant": "Externen Zugriff erlauben",
+  "consentExternalWithdraw": "Erlaubnis für externen Zugriff widerrufen",
+  "consentExternalReconsent": "Erlaubnis für externen Zugriff erneut bestätigen",
+  "consentNotNow": "Jetzt nicht",
+  "consentStatusNotAsked": "Aus",
+  "consentStatusGranted": "An",
+  "consentStatusWithdrawn": "Widerrufen",
+  "consentStatusNeedsReconsent": "Der Text hat sich geändert, bitte erneut bestätigen",
+  "consentStatusOtherAccount": "Für dieses Konto aus",
+  "consentScopeFinance": "Finanztexte",
+  "consentScopeRelationships": "Beziehungsnotizen",
+  "consentAiTasksTitle": "KI-Funktionen",
+  "consentTaskAsk": "Chat",
+  "consentTaskJournalExtract": "Einträge aus dem Tagebuch",
+  "consentTaskMetricsExtract": "Einträge aus Messwerten",
+  "consentTaskOpen": "An",
+  "consentTaskClosed": "Aus",
+  "consentExtractionNeedsBoth": "Diese Funktion braucht die Gesundheits- und die Finanzerlaubnis zusammen; fehlt eine, bleibt sie aus.",
+  "consentGrantFinance": "Finanztexte erlauben",
+  "consentGrantRelationships": "Beziehungsnotizen erlauben",
+  "consentOutcomeSignedOut": "Melde dich zuerst an, um diese Erlaubnis zu nutzen.",
+  "consentOutcomeStorageFailed": "Die Entscheidung konnte nicht gespeichert werden; die Erlaubnis wurde nicht aktiviert.",
+  "consentOutcomeServerPending": "Gespeichert, aber der Server war nicht erreichbar; es wird erneut versucht, wenn die App neu startet, du dich wieder anmeldest oder dieser Bildschirm geöffnet wird.",
+  "consentOutcomeWithdrawnUnsaved": "Die Erlaubnis wurde ausgeschaltet, aber der Eintrag konnte nicht gespeichert werden; prüfe es nach dem nächsten App-Start erneut.",
+  "privacyConsentCardTitle": "Berechtigungen",
+  "privacyConsentCardBody": "Sieh und ändere, was LifeOS mit KI, Gesundheitsdaten, Absturzberichten und externem Zugriff tun darf. Jede Erlaubnis ist getrennt und bleibt aus, bis du sie einschaltest.",
+  "privacyConsentCardButton": "Berechtigungen verwalten",
+  "appFailureNetworkWhat": "Du bist offline, deshalb gab es keine Verbindung zum Internet.",
+  "appFailureNetworkSafe": "Deine Daten sind auf diesem Gerät sicher.",
+  "appFailureNetworkAction": "Prüfe deine Verbindung und versuche es erneut.",
+  "appFailureSessionWhat": "Deine Sitzung ist abgelaufen.",
+  "appFailureSessionSafe": "Nichts, was du hier gespeichert hast, ging verloren.",
+  "appFailureSessionAction": "Melde dich erneut an, um fortzufahren.",
+  "appFailureRateLimitedWhat": "Zu viele Anfragen in kurzer Zeit.",
+  "appFailureRateLimitedSafe": "Deine Daten sind auf diesem Gerät sicher.",
+  "appFailureRateLimitedAction": "Warte einen Moment und versuche es dann erneut.",
+  "appFailureConflictWhat": "Das wurde gleichzeitig an anderer Stelle geändert.",
+  "appFailureConflictSafe": "Die beiden Versionen widersprechen sich; die Version auf diesem Gerät ist noch da.",
+  "appFailureConflictAction": "Lade neu, um die neueste Version zu sehen, und wiederhole deine Änderung bei Bedarf.",
+  "appFailureOutcomeUnknownWhat": "Wir konnten nicht bestätigen, ob es geklappt hat.",
+  "appFailureOutcomeUnknownSafe": "Dein Eintrag ist noch auf diesem Gerät.",
+  "appFailureOutcomeUnknownAction": "Sieh in deiner Liste nach, bevor du es wiederholst; es ist vielleicht schon gespeichert.",
+  "appFailureStorageWhat": "Dieses Gerät konnte den geschützten Speicher nicht lesen oder beschreiben.",
+  "appFailureStorageSafe": "Wir haben nichts gelöscht.",
+  "appFailureStorageAction": "Gib Speicherplatz frei oder starte die App neu und versuche es erneut.",
+  "appFailureValidationWhat": "Einige Angaben sind ungültig.",
+  "appFailureValidationSafe": "Noch nichts wurde gespeichert, und nichts ging verloren.",
+  "appFailureValidationAction": "Korrigiere die Angaben und versuche es erneut.",
+  "appFailureUnknownWhat": "Etwas Unerwartetes ist schiefgelaufen.",
+  "appFailureUnknownSafe": "Nichts wurde gelöscht; deine letzte Änderung wurde vielleicht nicht gespeichert.",
+  "appFailureUnknownAction": "Starte die App neu. Wenn es weiter auftritt, wende dich an den Support.",
+  "consentCardTitle": "Erlaubnis nötig",
+  "consentCardBody": "Diese Anfrage enthält Daten aus diesen Bereichen: {classes}. Zum Senden brauchst du vorher deine Erlaubnis.",
+  "consentCardOpen": "Berechtigungen öffnen",
+  "consentCardClassNormal": "Alltag",
+  "consentCardClassHealth": "Gesundheit",
+  "consentCardClassFinance": "Finanzen",
+  "consentCardClassRelationships": "Beziehungen",
+  "@consentCardBody": {
+    "placeholders": {
+      "classes": {
+        "type": "String"
+      }
+    }
+  }
 }

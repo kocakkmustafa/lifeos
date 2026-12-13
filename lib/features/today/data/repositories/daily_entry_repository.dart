@@ -2,6 +2,8 @@ import 'package:flutter/foundation.dart';
 import 'package:hive_ce/hive.dart';
 import 'package:lifeos/features/today/data/models/daily_entry.dart';
 import 'package:lifeos/core/security/encrypted_box_opener.dart';
+import 'package:lifeos/core/services/scope_service.dart';
+import 'package:lifeos/core/storage/health_entry_store.dart';
 import 'package:lifeos/core/storage/private_data_lifetime.dart';
 
 /// Offline-first repository for DailyEntry records.
@@ -10,6 +12,9 @@ import 'package:lifeos/core/storage/private_data_lifetime.dart';
 class DailyEntryRepository {
   final _lifetime = PrivateDataLifetime();
   static const String boxName = 'health_daily_entries';
+
+  /// LIFE-246: kayıtlar `<scope>::<id>` anahtarıyla, yalnız geçerli hesapta.
+  String get _scope => ScopeService.currentScope();
 
   Box<Map>? _boxCache;
 
@@ -50,13 +55,20 @@ class DailyEntryRepository {
 
   // ── CREATE ─────────────────────────────────────────────────────
 
-  Future<DailyEntry> addEntry(DailyEntry entry) => _lifetime.run(() async {
-    final box = await _ensureBoxOpen();
-    _lifetime.checkCurrent();
-    await box.put(entry.id, entry.toJson());
-    debugPrint('DailyEntryRepo: Added entry');
-    return entry;
-  });
+  // LIFE-246: yazma/güncelleme/silmede hesap kapsamı çağrı anında, kutu
+  // açılışı BEKLENMEDEN yakalanır. `_lifetime` yalnız silme (wipe) için
+  // denetler; hesap değişimi işlemi ancak SONUNDA iptal sayar, yani kapsam
+  // beklemeden sonra okunursa kayıt yeni hesabın anahtarına düşerdi.
+  Future<DailyEntry> addEntry(DailyEntry entry) {
+    final scope = _scope;
+    return _lifetime.run(() async {
+      final box = await _ensureBoxOpen();
+      _lifetime.checkCurrent();
+      await box.put(HealthEntryStore.key(scope, entry.id), entry.toJson());
+      debugPrint('DailyEntryRepo: Added entry');
+      return entry;
+    });
+  }
 
   // ── READ ───────────────────────────────────────────────────────
 
@@ -69,7 +81,7 @@ class DailyEntryRepository {
     final box = _box;
     final bucket = DateTime(date.year, date.month, date.day);
     final results = <DailyEntry>[];
-    for (final key in box.keys) {
+    for (final key in HealthEntryStore.keysOf(box, _scope)) {
       final raw = box.get(key);
       if (raw == null) continue;
       try {
@@ -94,7 +106,7 @@ class DailyEntryRepository {
     final box = _box;
     final bucket = DateTime(date.year, date.month, date.day);
     final results = <DailyEntry>[];
-    for (final key in box.keys) {
+    for (final key in HealthEntryStore.keysOf(box, _scope)) {
       final raw = box.get(key);
       if (raw == null) continue;
       try {
@@ -156,7 +168,7 @@ class DailyEntryRepository {
       end.day,
     ).add(const Duration(days: 1));
     final results = <DailyEntry>[];
-    for (final key in box.keys) {
+    for (final key in HealthEntryStore.keysOf(box, _scope)) {
       final raw = box.get(key);
       if (raw == null) continue;
       try {
@@ -179,24 +191,30 @@ class DailyEntryRepository {
     String id, {
     double? value,
     Map<String, dynamic>? meta,
-  }) => _lifetime.run(() async {
-    final box = await _ensureBoxOpen();
-    _lifetime.checkCurrent();
-    final raw = box.get(id);
-    if (raw == null) throw Exception('Entry not found: $id');
-    final entry = DailyEntry.fromJson(Map<String, dynamic>.from(raw));
-    final updated = entry.copyWith(value: value, meta: meta);
-    await box.put(id, updated.toJson());
-    debugPrint('DailyEntryRepo: Updated entry');
-    return updated;
-  });
+  }) {
+    final scope = _scope;
+    return _lifetime.run(() async {
+      final box = await _ensureBoxOpen();
+      _lifetime.checkCurrent();
+      final raw = box.get(HealthEntryStore.key(scope, id));
+      if (raw == null) throw Exception('Entry not found: $id');
+      final entry = DailyEntry.fromJson(Map<String, dynamic>.from(raw));
+      final updated = entry.copyWith(value: value, meta: meta);
+      await box.put(HealthEntryStore.key(scope, id), updated.toJson());
+      debugPrint('DailyEntryRepo: Updated entry');
+      return updated;
+    });
+  }
 
   // ── DELETE ─────────────────────────────────────────────────────
 
-  Future<void> deleteEntry(String id) => _lifetime.run(() async {
-    final box = await _ensureBoxOpen();
-    _lifetime.checkCurrent();
-    await box.delete(id);
-    debugPrint('DailyEntryRepo: Deleted entry');
-  });
+  Future<void> deleteEntry(String id) {
+    final scope = _scope;
+    return _lifetime.run(() async {
+      final box = await _ensureBoxOpen();
+      _lifetime.checkCurrent();
+      await box.delete(HealthEntryStore.key(scope, id));
+      debugPrint('DailyEntryRepo: Deleted entry');
+    });
+  }
 }

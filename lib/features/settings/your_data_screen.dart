@@ -61,6 +61,10 @@ class YourDataScreen extends StatelessWidget {
                   onTap: () => context.push('/settings/export'),
                 ),
                 LifeRow(
+                  title: l10n.fullExportRowTitle,
+                  onTap: () => context.push('/settings/export-all'),
+                ),
+                LifeRow(
                   title: l10n.settingsRowImportTitle,
                   onTap: () => context.push('/settings/import'),
                 ),
