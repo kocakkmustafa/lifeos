@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lifeos/domain/registry/registry_validator.dart';
@@ -216,39 +217,88 @@ void main() {
       );
     }
 
-    test('telafi ortasında her noktada çökme: yarım yazım 0', () async {
-      final plan = planOf(makeReq(op: WriteOp.update, key: 'c', amount: 777));
-      final clean = await seeded();
-      final initial = clean.snapshot();
-      await WriteGate.commit(plan, clean);
-      final applied = clean.snapshot();
-      for (var k = 0; k <= 9; k++) {
-        final ex = await seeded();
-        ex.failWriteNo = ex.writes + 1; // 2. adım hatası, telafi başlar
-        ex.crashAtMutation = ex.mutations + k;
-        try {
-          await WriteGate.commit(plan, ex);
-        } on SimulatedCrash {
-          // telafi içinde çökme
-        }
-        ex.crashAtMutation = null;
-        await Recovery.run(ex, (id) async => plan);
-        final j = ex.journals['j-c'];
-        expect(await ex.journalByStatus(JournalStatus.intent), isEmpty);
-        expect(await ex.journalByStatus(JournalStatus.compensating), isEmpty);
-        if (j == null) {
-          expect(ex.snapshot(), initial, reason: 'k=$k günlüksüz');
-          continue;
-        }
-        if (j.status == JournalStatus.applied) {
-          expect(ex.snapshot(), applied, reason: 'k=$k applied');
-        } else {
-          expect(j.status, JournalStatus.rolledBack, reason: 'k=$k');
-          expect(ex.snapshot(), initial, reason: 'k=$k rolledBack');
-        }
-        // 5. mutasyondan sonra (compensating yazıldı) sonuç geri alma olmalı.
-        if (k >= 5) expect(j.status, JournalStatus.rolledBack, reason: 'k=$k');
+    for (final op in WriteOp.values) {
+      test(
+        'telafi ortasında her noktada çökme (${op.name}): yarım yazım 0',
+        () async {
+          final plan = planOf(makeReq(op: op, key: 'c', amount: 777));
+          final clean = await seeded();
+          final initial = clean.snapshot();
+          await WriteGate.commit(plan, clean);
+          final applied = clean.snapshot();
+          for (var k = 0; k <= 9; k++) {
+            final ex = await seeded();
+            // 2. adım hatası, telafi başlar
+            if (op == WriteOp.delete) {
+              ex.failDeleteNo = ex.deletes + 1;
+            } else {
+              ex.failWriteNo = ex.writes + 1;
+            }
+            ex.crashAtMutation = ex.mutations + k;
+            try {
+              await WriteGate.commit(plan, ex);
+            } on SimulatedCrash {
+              // telafi içinde çökme
+            }
+            ex.crashAtMutation = null;
+            await Recovery.run(ex, (id) async => plan);
+            final j = ex.journals['j-c'];
+            expect(await ex.journalByStatus(JournalStatus.intent), isEmpty);
+            expect(
+              await ex.journalByStatus(JournalStatus.compensating),
+              isEmpty,
+            );
+            if (j == null) {
+              expect(ex.snapshot(), initial, reason: 'k=$k günlüksüz');
+              continue;
+            }
+            if (j.status == JournalStatus.applied) {
+              expect(ex.snapshot(), applied, reason: 'k=$k applied');
+            } else {
+              expect(j.status, JournalStatus.rolledBack, reason: 'k=$k');
+              expect(ex.snapshot(), initial, reason: 'k=$k rolledBack');
+            }
+            // 5. mutasyondan sonra (compensating yazıldı) sonuç geri alma olmalı.
+            if (k >= 5) {
+              expect(j.status, JournalStatus.rolledBack, reason: 'k=$k');
+            }
+          }
+        },
+      );
+    }
+
+    test('bozuk inverseEnc: satır failed, sonraki satır işlenir', () async {
+      final ex = FakeExecutor();
+      final good = planOf(makeReq(key: 'g', recordId: kRecId2));
+      ex.crashAtMutation = 3;
+      try {
+        await WriteGate.commit(good, ex);
+      } on SimulatedCrash {
+        // beklenen
       }
+      ex.crashAtMutation = null;
+      final goodRow = ex.journals['j-g']!;
+      ex.journals.clear();
+      final badBytes = [
+        utf8.encode('{bozuk'),
+        utf8.encode('[1]'),
+        utf8.encode('[{"store":"yok","target":"x","prior":null}]'),
+        utf8.encode('[{"store":"drift","target":5,"prior":null}]'),
+        utf8.encode('[{"store":"drift","target":"x","prior":3}]'),
+      ];
+      for (var i = 0; i < badBytes.length; i++) {
+        ex.journals['j-b$i'] = planOf(
+          makeReq(key: 'b$i'),
+        ).journal.copyWith(inverseEnc: Uint8List.fromList(badBytes[i]));
+      }
+      ex.journals['j-g'] = goodRow;
+      final n = await Recovery.run(ex, (id) async => null);
+      expect(n, badBytes.length + 1);
+      for (var i = 0; i < badBytes.length; i++) {
+        expect(ex.journals['j-b$i']!.status, JournalStatus.failed);
+      }
+      expect(ex.journals['j-g']!.status, JournalStatus.rolledBack);
+      expect(await ex.journalByStatus(JournalStatus.compensating), isEmpty);
     });
 
     test('adım düzeyi idempotency: işaretli adım yeniden yazılmaz', () async {

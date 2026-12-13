@@ -20,16 +20,30 @@ import 'package:lifeos/domain/write_gate/write_types.dart';
 Uint8List encodeInverse(List<Map<String, Object?>> entries) =>
     Uint8List.fromList(utf8.encode(jsonEncode(entries)));
 
+/// Her biçim hatası FormatException olarak atılır (Error sızmaz); tüm girdiler
+/// yan etkiden ÖNCE doğrulanır.
 List<Map<String, Object?>> decodeInverse(Uint8List bytes) {
   if (bytes.isEmpty) return [];
-  return [
-    for (final e in jsonDecode(utf8.decode(bytes)) as List)
-      Map<String, Object?>.from(e as Map),
-  ];
+  try {
+    final out = <Map<String, Object?>>[];
+    for (final e in jsonDecode(utf8.decode(bytes)) as List) {
+      final m = Map<String, Object?>.from(e as Map);
+      StoreKind.values.byName(m['store']! as String);
+      m['target']! as String;
+      final p = m['prior'];
+      if (p != null) m['prior'] = Map<String, Object?>.from(p as Map);
+      out.add(m);
+    }
+    return out;
+  } on FormatException {
+    rethrow;
+  } on Object catch (e) {
+    throw FormatException('bozuk inverseEnc: ${e.runtimeType}');
+  }
 }
 
 /// Günlükteki opak ters-bilgiden geri alır (plan gerekmez). Son adım önce.
-/// Uygulanmamış adımda zararsızdır.
+/// Uygulanmamış adımda zararsızdır. Bozuk bilgi FormatException atar.
 Future<void> rollbackFromInverse(StoreExecutor ex, JournalEntry j) async {
   for (final e in decodeInverse(j.inverseEnc).reversed) {
     final store = StoreKind.values.byName(e['store']! as String);
@@ -38,7 +52,7 @@ Future<void> rollbackFromInverse(StoreExecutor ex, JournalEntry j) async {
     if (prior == null) {
       await ex.delete(store, target);
     } else {
-      await ex.write(store, target, Map<String, Object?>.from(prior as Map));
+      await ex.write(store, target, prior as Map<String, Object?>);
     }
   }
 }
