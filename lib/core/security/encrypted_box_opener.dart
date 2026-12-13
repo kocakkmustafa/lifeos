@@ -197,10 +197,13 @@ class EncryptedBoxOpener {
     // Hive names are case-insensitive. One migration owns a physical box.
     final key = name.toLowerCase();
     // Kilit zaten bu zincirde tutuluyorsa (dışa aktarım) kuyruğa girilmez.
-    if (_holdsLock(key)) return _open<T>(key);
-    final pending = _opening[key];
+    // (Tutuluyorsa ortak uçuşa da katılmaz: bekleyen açılış kilidi bekler.)
+    final held = _holdsLock(key);
+    final pending = held ? null : _opening[key];
     if (pending != null) return pending.then((box) => box as Box<T>);
-    final result = runExclusive(key, () => _open<T>(key)).whenComplete(() {
+    final started = runExclusive(key, () => _open<T>(key));
+    if (held) return started;
+    final result = started.whenComplete(() {
       _opening.remove(key);
     });
     _opening[key] = result;
