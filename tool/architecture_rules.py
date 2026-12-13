@@ -16,6 +16,11 @@ katman kurallarını denetler:
   PRES-STORE   sunum       -> drift/hive paketleri, core/database, data/database
   CYCLE        features arası döngü (özellik düzeyi, SCC); yalnız YENİ üye engellenir, mevcut döngü raporlanır
   SIZE         dosya boyutu tavanı (SIZE_CEILING satır; üretilmiş kod hariç)
+  GATE-HIVE    (LIFE-099 M1) kayıt yazan HiveService API'sine yazma kapısı dışından çağrı; dosya başına SAYI
+  GATE-DRIFT   (LIFE-099 M1) kayıt tablosuna doğrudan Drift into/update/delete; dosya başına SAYI
+               M1 yalnız lib/domain/write_gate/**, lib/data/** (yürütücü/repository) ve hive_service.dart'ın
+               kendisine izin verir. Sayı kuralları (SIZE gibi): taban sayısı aşılırsa ya da tabanda olmayan
+               dosyada çıkarsa YENİ ihlal; sayı düşünce "giderildi" notu, taban elle küçültülür.
 
 Mevcut ihlaller TABAN dosyasındadır (tool/architecture_baseline.tsv); YENİ ihlal kapıyı kırar. Taban yalnız
 küçülebilir: bir ihlal giderilince satırı silin (`--update-baseline` yeniden yazar; PR farkında görünür, gözden geçirilir).
@@ -93,7 +98,43 @@ RULES = [
      lambda s, k, t: is_presentation(s)
      and ((k == "pkg" and t in STORE_PACKAGES) or (_lib(k) and t.startswith(STORE_PATH_PREFIXES)))),
 ]
-RULE_IDS = [r[0] for r in RULES] + ["EMPTY-CATCH", "CYCLE", "SIZE"]
+RULE_IDS = [r[0] for r in RULES] + ["EMPTY-CATCH", "CYCLE", "SIZE", "GATE-HIVE", "GATE-DRIFT"]
+
+# LIFE-099 M1 — tek yazma kapısı. Çağrı SAYISI dosya başına sayılır (satır:sayı değil; kayma taban kırmasın).
+# İzinli çağıranlar (kapı ve yürütücüleri): lib/domain/write_gate/**, lib/data/** (repository/yürütücü),
+# hive_service.dart'ın kendisi. Kural, write_gate klasörünün varlığına bağlı değildir.
+GATE_ALLOWED_PREFIXES = ("domain/write_gate/", "data/")
+GATE_ALLOWED_FILES = {"core/storage/hive_service.dart"}
+# Kayıt yazan Hive API'leri (hive_service.dart'tan; Dayanak §4). Kayıt OLMAYANLAR (ayar/meta: writeAppMeta,
+# writeSchemaVersion, writeUserProfile; tanı: appendLog, appendSyncLog, appendConflictAudit; kimlik bilgisi:
+# writeSecureSetting; önbellek: writeAiContextSummary, writeWeeklyInsight; eşitleme iç işi: writeTombstone,
+# writePermanentErasures) listeye GİRMEZ: kural kapsamı dışıdır.
+GATE_HIVE_APIS = (
+    "addSupplement", "addDailyLog", "deleteDailyLog", "writeDay", "writeTracker", "writeTrackers",
+    "deleteTracker", "writeTrackerEntry", "deleteTrackerEntry", "deleteEntriesByTrackerId",
+    "deleteEntriesByDateAndTracker", "writeTrackerPlan", "deleteTrackerPlan", "writeLifestyleActivity",
+    "writeHealthEntry", "writeStreakDayStatus",
+)
+GATE_HIVE_RE = re.compile(r"\bHiveService\s*\.\s*(?:%s)\s*\(" % "|".join(GATE_HIVE_APIS))
+# Drift: `db.into(db.tablo)`, `db.update(db.tablo)`, `db.delete(db.tablo)`, ya da `.into(tablo)`.
+GATE_DRIFT_RE = re.compile(
+    r"\.\s*(?:into|update|delete)\(\s*_?(?:\w*[dD]b|database)\s*\.\s*(\w+)\s*\)|\.\s*into\(\s*(\w+)\s*\)"
+)
+# Kayıt olmayan Drift tabloları (ayar): kapı kapsamı dışı. Açık ve küçük tutulur.
+GATE_DRIFT_EXEMPT_TABLES = {"todayCardConfigs"}  # Bugün kartı yapılandırması = ayar, kullanıcı kaydı değil
+GATE_COUNT_RULES = ("SIZE", "GATE-HIVE", "GATE-DRIFT")
+
+
+def gate_allowed(rel):
+    return rel in GATE_ALLOWED_FILES or rel.startswith(GATE_ALLOWED_PREFIXES)
+
+
+def gate_counts(text):
+    """(hive_çağrı_sayısı, drift_yazım_sayısı); yorumlar atılır."""
+    code = COMMENT_RE.sub("", text)
+    hive = len(GATE_HIVE_RE.findall(code))
+    drift = sum(1 for m in GATE_DRIFT_RE.finditer(code) if (m.group(1) or m.group(2)) not in GATE_DRIFT_EXEMPT_TABLES)
+    return hive, drift
 
 # LIFE-177: boş catch yasağı YALNIZ yeni lib/core/error/ dosyalarında. Var olan 69 boş catch tabana yazılmaz;
 # kapsam dilim 5'te bütün lib/'e açılır. Var olan core/error dosyaları kapsam dışıdır (içlerinde boş catch yok,
@@ -202,6 +243,15 @@ def collect(root):
         with open(os.path.join(lib_dir, src), encoding="utf-8", errors="replace") as fh:
             if has_empty_catch(fh.read()):
                 found.add(("EMPTY-CATCH", src, "catch"))
+    for src in files:
+        if is_generated(src) or gate_allowed(src):
+            continue
+        with open(os.path.join(lib_dir, src), encoding="utf-8", errors="replace") as fh:
+            hive, drift = gate_counts(fh.read())
+        if hive:
+            found.add(("GATE-HIVE", src, str(hive)))
+        if drift:
+            found.add(("GATE-DRIFT", src, str(drift)))
     sizes = {src: n for src, (n, _e) in files.items() if not is_generated(src) and n > SIZE_CEILING}
     cycles = find_cycles(files)
     return found, sizes, cycles, len(files)
@@ -237,20 +287,42 @@ def write_baseline(path, lines):
 
 
 def split_sizes(lines):
+    """Sayı kuralları (SIZE, GATE-*) -> {(kural, dosya): sayı}; kalanlar küme."""
     sizes, rest = {}, set()
     for ln in lines:
         parts = ln.split("\t")
-        if parts[0] == "SIZE":
-            sizes[parts[1]] = int(parts[2])
+        if parts[0] in GATE_COUNT_RULES:
+            sizes[(parts[0], parts[1])] = int(parts[2])
         else:
             rest.add(ln)
     return sizes, rest
 
 
+def evaluate_gate(cur, base):
+    """LIFE-099 M1 sayı karşılaştırması: aşım/yeni dosya kırar, düşüş 'giderildi'."""
+    new, fixed = [], []
+    for (rule, f), n in sorted(cur.items()):
+        if rule == "SIZE":
+            continue
+        if (rule, f) not in base:
+            new.append("%s\t%s\t%d (tabanda yok)" % (rule, f, n))
+        elif n > base[(rule, f)]:
+            new.append("%s\t%s\t%d (tabanda %d; arttı)" % (rule, f, n, base[(rule, f)]))
+        elif n < base[(rule, f)]:
+            fixed.append("%s\t%s\t%d (tabanda %d; azaldı, baseline küçült)" % (rule, f, n, base[(rule, f)]))
+    for (rule, f), n in sorted(base.items()):
+        if rule != "SIZE" and (rule, f) not in cur:
+            fixed.append("%s\t%s\t(giderildi; tabanda %d, baseline küçült)" % (rule, f, n))
+    return new, fixed
+
+
 def evaluate(current, baseline):
     """Yeni ihlaller (kapıyı kıran) ve giderilenler (tabandan silinebilir)."""
-    cur_sizes, cur_rest = split_sizes(current)
-    base_sizes, base_rest = split_sizes(baseline)
+    cur_all, cur_rest = split_sizes(current)
+    base_all, base_rest = split_sizes(baseline)
+    g_new, g_fixed = evaluate_gate(cur_all, base_all)
+    cur_sizes = {f: n for (r, f), n in cur_all.items() if r == "SIZE"}
+    base_sizes = {f: n for (r, f), n in base_all.items() if r == "SIZE"}
     new, fixed = [], []
     # döngü: üyeleri tabandaki bir döngünün alt kümesi değilse YENİ
     base_cycles = [set(x.split("\t")[1].split("+")) for x in base_rest if x.startswith("CYCLE\t")]
@@ -274,7 +346,7 @@ def evaluate(current, baseline):
     for f, n in sorted(base_sizes.items()):
         if f not in cur_sizes:
             fixed.append("SIZE\t%s\t(tavanın altında ya da silindi; tabanda %d)" % (f, n))
-    return new, fixed
+    return new + g_new, fixed + g_fixed
 
 
 def counts(lines):

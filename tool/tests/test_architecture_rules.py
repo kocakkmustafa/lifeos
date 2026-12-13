@@ -193,5 +193,79 @@ class BaselineTests(unittest.TestCase):
             self.assertEqual(run(root, "--report")[0], 0)
 
 
+HIVE_CALL = "await HiveService.writeTrackerEntry('a', {});\n"
+DRIFT_CALL = "await _db.into(_db.courses).insert(x);\n"
+
+
+class WriteGateTests(unittest.TestCase):
+    """LIFE-099 M1: kayıt yazan Hive/Drift çağrıları yalnız kapı ve yürütücülerinden."""
+
+    def found(self, files):
+        with make_repo(files) as root:
+            f, _s, _c, _n = AR.collect(root)
+            return f
+
+    def test_allowed_callers_pass(self):
+        got = self.found({
+            "domain/write_gate/exec.dart": HIVE_CALL + DRIFT_CALL,
+            "data/repositories/r.dart": HIVE_CALL + DRIFT_CALL,
+            "core/storage/hive_service.dart": "static x() { HiveService.writeTrackerEntry('a', {}); }\n",
+        })
+        self.assertEqual({r for r, _a, _b in got} & {"GATE-HIVE", "GATE-DRIFT"}, set())
+
+    def test_non_record_apis_comments_and_exempt_tables_pass(self):
+        got = self.found({"features/f/a.dart": (
+            "await HiveService.writeAppMeta('k', 1);\n// HiveService.writeTrackerEntry(x);\n"
+            "await _db.update(_db.todayCardConfigs).write(c);\n")})
+        self.assertEqual({r for r, _a, _b in got} & {"GATE-HIVE", "GATE-DRIFT"}, set())
+
+    def test_feature_layer_hive_call_is_new_violation(self):
+        with make_repo({"features/f/a.dart": HIVE_CALL}) as root:
+            open(os.path.join(root, "tool", "architecture_baseline.tsv"), "w").close()
+            rc, out = run(root)
+            self.assertEqual(rc, 1, out)
+            self.assertIn("YENİ mimari ihlal: GATE-HIVE  features/f/a.dart", out)
+
+    def test_feature_layer_drift_write_is_new_violation(self):
+        with make_repo({"features/f/a.dart": DRIFT_CALL}) as root:
+            open(os.path.join(root, "tool", "architecture_baseline.tsv"), "w").close()
+            rc, out = run(root)
+            self.assertEqual(rc, 1, out)
+            self.assertIn("YENİ mimari ihlal: GATE-DRIFT  features/f/a.dart", out)
+
+    def test_baselined_passes_growth_fails(self):
+        with make_repo({"features/f/a.dart": HIVE_CALL}) as root:
+            run(root, "--update-baseline")
+            self.assertEqual(run(root)[0], 0)
+            with open(os.path.join(root, "lib", "features", "f", "a.dart"), "a", encoding="utf-8") as fh:
+                fh.write(HIVE_CALL)
+            rc, out = run(root)
+            self.assertEqual(rc, 1, out)
+            self.assertIn("arttı", out)
+
+    def test_removed_baseline_line_with_ongoing_violation_fails(self):
+        with make_repo({"features/f/a.dart": HIVE_CALL}) as root:
+            base = os.path.join(root, "tool", "architecture_baseline.tsv")
+            run(root, "--update-baseline")
+            open(base, "w").close()  # satır silindi, ihlal sürüyor
+            rc, out = run(root)
+            self.assertEqual(rc, 1, out)
+            self.assertIn("tabanda yok", out)
+
+    def test_reduction_reports_shrink_baseline(self):
+        with make_repo({"features/f/a.dart": HIVE_CALL + HIVE_CALL}) as root:
+            run(root, "--update-baseline")
+            with open(os.path.join(root, "lib", "features", "f", "a.dart"), "w", encoding="utf-8") as fh:
+                fh.write(HIVE_CALL)
+            rc, out = run(root)
+            self.assertEqual(rc, 0, out)
+            self.assertIn("baseline küçült", out)
+            with open(os.path.join(root, "lib", "features", "f", "a.dart"), "w", encoding="utf-8") as fh:
+                fh.write("")
+            rc, out = run(root)
+            self.assertEqual(rc, 0, out)
+            self.assertIn("giderildi", out)
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
