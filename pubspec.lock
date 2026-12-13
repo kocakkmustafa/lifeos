@@ -1184,10 +1184,10 @@ packages:
     dependency: "direct main"
     description:
       name: pdf_graphics
-      sha256: "5ca3bb7d34db79c7dfb86646e724079bd237c19d8b73018784e2fb061be7b641"
+      sha256: "531d7f3e43ea3b36258567a013006ff5277630d38d178b86f0b4614718d9950b"
       url: "https://pub.dev"
     source: hosted
-    version: "16.1.0"
+    version: "16.2.0"
   pdf_widget_wrapper:
     dependency: transitive
     description:
