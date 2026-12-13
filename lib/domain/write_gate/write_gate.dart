@@ -1,0 +1,213 @@
+/// Tek yazma kapısı: SAF `plan` (Dayanak LIFE-099 §1) ve `commit` girişi.
+///
+/// `plan` I/O yapmaz; aynı girdi aynı planı üretir. Doğrulama registry
+/// doğrulayıcısıyladır. `commit` sırası §2: günlük intent, adımlar, applied.
+library;
+
+import 'package:lifeos/domain/registry/local_day.dart';
+import 'package:lifeos/domain/registry/registry_envelope.dart';
+import 'package:lifeos/domain/registry/registry_validator.dart';
+import 'package:lifeos/domain/write_gate/journal_entry.dart';
+import 'package:lifeos/domain/write_gate/write_commit.dart';
+import 'package:lifeos/domain/write_gate/store_executor.dart';
+import 'package:lifeos/domain/write_gate/write_types.dart';
+
+/// Günlük şema sürümü (düz sütun kümesi değişince artar).
+const int kJournalSchemaVersion = 1;
+
+enum WriteViolation {
+  emptyIdempotencyKey,
+  emptyRecordId,
+  unconfirmedAiOrigin,
+  invalidRecord,
+}
+
+/// `plan` bağlamı: saat ve ofset enjekte edilir (gerçek saat yok).
+class WriteContext {
+  final int nowMs;
+  final int utcOffsetMinutes;
+
+  const WriteContext({required this.nowMs, this.utcOffsetMinutes = 0});
+}
+
+/// Plan: adımlar + ters plan + günlük satırı (niyet durumunda, değersiz).
+class WritePlan {
+  final List<WriteStep> steps;
+  final UndoPlan undo;
+  final JournalEntry journal;
+  final String idempotencyKey;
+
+  const WritePlan({
+    required this.steps,
+    required this.undo,
+    required this.journal,
+    required this.idempotencyKey,
+  });
+
+  Map<String, Object?> toJson() => {
+    'steps': [for (final s in steps) s.toJson()],
+    'undo': undo.toJson(),
+    'journal': journal.toJson(),
+    'idempotencyKey': idempotencyKey,
+  };
+
+  factory WritePlan.fromJson(Map<String, Object?> j) => WritePlan(
+    steps: [
+      for (final s in j['steps']! as List)
+        WriteStep.fromJson(Map<String, Object?>.from(s as Map)),
+    ],
+    undo: UndoPlan.fromJson(Map<String, Object?>.from(j['undo']! as Map)),
+    journal: JournalEntry.fromJson(
+      Map<String, Object?>.from(j['journal']! as Map),
+    ),
+    idempotencyKey: j['idempotencyKey']! as String,
+  );
+}
+
+/// `plan` sonucu: ya plan ya ret nedenleri.
+class PlanResult {
+  final WritePlan? plan;
+  final List<WriteViolation> violations;
+  final List<RegistryViolation> registryViolations;
+
+  const PlanResult.ok(WritePlan this.plan)
+    : violations = const [],
+      registryViolations = const [];
+
+  const PlanResult.rejected(
+    this.violations, [
+    this.registryViolations = const [],
+  ]) : plan = null;
+
+  bool get ok => plan != null;
+}
+
+class WriteGate {
+  const WriteGate._();
+
+  /// Günlük kimliği idempotencyKey'den türer (aynı anahtar = aynı günlük).
+  static String journalIdFor(String idempotencyKey) => 'j-$idempotencyKey';
+
+  static RegistrySource _registrySource(WriteSource s) {
+    switch (s) {
+      case WriteSource.ai:
+        return RegistrySource.aiInferred;
+      case WriteSource.import:
+        return RegistrySource.apiFetched;
+      case WriteSource.automatic:
+        return RegistrySource.deterministic;
+      case WriteSource.sync:
+        return RegistrySource.sync;
+      case WriteSource.chat:
+      case WriteSource.siri:
+      case WriteSource.widget:
+      case WriteSource.ui:
+        return RegistrySource.userStated;
+    }
+  }
+
+  /// SAF: aynı girdi aynı plan; I/O yok.
+  static PlanResult plan(WriteRequest r, WriteContext ctx) {
+    final bad = <WriteViolation>[];
+    if (r.idempotencyKey.trim().isEmpty) {
+      bad.add(WriteViolation.emptyIdempotencyKey);
+    }
+    if (r.recordId.trim().isEmpty) bad.add(WriteViolation.emptyRecordId);
+    if (r.source == WriteSource.ai && r.origin == WriteOrigin.unconfirmed) {
+      bad.add(WriteViolation.unconfirmedAiOrigin);
+    }
+    if (bad.isNotEmpty) return PlanResult.rejected(bad);
+
+    final steps = <WriteStep>[];
+    if (r.op == WriteOp.delete) {
+      steps.addAll([
+        WriteStep(
+          stepNo: 0,
+          store: StoreKind.drift,
+          op: WriteOp.delete,
+          target: r.recordId,
+        ),
+        WriteStep(
+          stepNo: 1,
+          store: StoreKind.brain,
+          op: WriteOp.delete,
+          target: r.recordId,
+        ),
+      ]);
+    } else {
+      final String localDay;
+      try {
+        localDay = LocalDay.fromUtc(
+          r.occurredAt,
+          ctx.utcOffsetMinutes,
+        ).toString();
+      } on Object {
+        return const PlanResult.rejected([WriteViolation.invalidRecord]);
+      }
+      final env = RegistryEnvelope(
+        id: r.recordId,
+        ownerRef: r.ownerRef,
+        kind: r.kind,
+        kindVersion: r.kindVersion,
+        occurredAt: r.occurredAt,
+        recordedAt: ctx.nowMs,
+        localDay: localDay,
+        utcOffsetMinutes: ctx.utcOffsetMinutes,
+        source: _registrySource(r.source),
+        revision: 1,
+        payload: r.fields,
+      );
+      final v = RegistryValidator(nowMs: () => ctx.nowMs).validate(env);
+      if (v.isNotEmpty) {
+        return PlanResult.rejected([WriteViolation.invalidRecord], v);
+      }
+      steps.addAll([
+        WriteStep(
+          stepNo: 0,
+          store: StoreKind.drift,
+          op: r.op,
+          target: r.recordId,
+          payload: env.toJson(),
+        ),
+        WriteStep(
+          stepNo: 1,
+          store: StoreKind.brain,
+          op: r.op,
+          target: r.recordId,
+          payload: {'kind': r.kind, 'localDay': localDay},
+        ),
+      ]);
+    }
+
+    final undo = UndoPlan([
+      for (final s in steps.reversed)
+        UndoTarget(stepNo: s.stepNo, store: s.store, target: s.target),
+    ]);
+    final journal = JournalEntry(
+      journalId: journalIdFor(r.idempotencyKey),
+      ts: ctx.nowMs,
+      source: r.source,
+      origin: r.origin,
+      kind: r.kind,
+      op: r.op,
+      recordId: r.recordId,
+      occurredAt: r.occurredAt,
+      status: JournalStatus.intent,
+      stepCount: steps.length,
+      schemaVersion: kJournalSchemaVersion,
+      inverseEnc: JournalEntry.emptyInverse,
+    );
+    return PlanResult.ok(
+      WritePlan(
+        steps: steps,
+        undo: undo,
+        journal: journal,
+        idempotencyKey: r.idempotencyKey,
+      ),
+    );
+  }
+
+  /// §2 sırası: günlük intent, adımlar (idempotent), applied; hatada telafi.
+  static Future<WriteResult> commit(WritePlan plan, StoreExecutor ex) =>
+      commitPlan(plan, ex);
+}
