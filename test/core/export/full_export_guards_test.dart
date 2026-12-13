@@ -87,6 +87,11 @@ void main() {
   test(
     '(a) eşzamanlı iki dışa aktarım + başka akışın open çağrısı: hata yok, kutu açık',
     () async {
+      // LIFE-234: anahtarlı açıcı kayıtsız düz kutuyu göçürür; göç ile
+      // dışa aktarım yarışı bu testin konusu değil (ayrı bilet). Kutu önce
+      // tek başına göçer ve kapanır; eşzamanlı koşu kayıtlı kutuda yapılır.
+      final migrated = await EncryptedBoxOpener.open<Map>('lifeos_lifestyle');
+      await migrated.close();
       final results = await Future.wait<Object>([
         service().buildZip(),
         service().buildZip(),
