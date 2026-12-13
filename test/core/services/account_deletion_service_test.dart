@@ -315,6 +315,9 @@ void main() {
     }
     await Hive.openBox<Map>('onboarding_flags');
     await Hive.openBox<Map>('app_meta');
+    // LIFE-249: günlük listesi ana kutuda (`<scope>::journal_entries`); hesap
+    // silme adımı onu açık bulur (üretimde init() her zaman açar).
+    await Hive.openBox<dynamic>('lifeos');
     // Finance boxes, each holding user-a, user-b, guest and archive rows.
     for (final name in [
       FinanceRepository.entriesBoxName,

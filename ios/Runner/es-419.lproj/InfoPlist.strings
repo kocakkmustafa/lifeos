@@ -3,7 +3,7 @@
 "NSMicrophoneUsageDescription" = "LifeOS usa el micrófono para el diario de voz y el Z-Report de la noche. El reconocimiento de voz puede usar servicios de tu dispositivo y sistema operativo. Este permiso es opcional.";
 "NSPhotoLibraryUsageDescription" = "LifeOS te permite elegir fotos de comidas para las entradas de tu diario y el seguimiento de salud. Este permiso es opcional.";
 "NSSpeechRecognitionUsageDescription" = "LifeOS usa el reconocimiento de voz del sistema para transcribir las grabaciones de tu diario de voz y Z-Report. La disponibilidad y el procesamiento dependen de tu dispositivo y de la configuración del sistema operativo. Este permiso es opcional.";
-"NSHealthShareUsageDescription" = "LifeOS lee datos de pasos, frecuencia cardíaca y su variabilidad, sueño, entrenamientos, peso y oxígeno en sangre para crear tus resúmenes de salud. Tus datos permanecen cifrados en tu dispositivo.";
+"NSHealthShareUsageDescription" = "LifeOS lee datos de pasos, frecuencia cardíaca, sueño, entrenamientos, peso y oxígeno en sangre para crear tus resúmenes de salud. Si actualizas tu ciclo desde tus datos de salud, también lee los días de menstruación. Tus datos permanecen cifrados en tu dispositivo.";
 "NSHealthUpdateUsageDescription" = "LifeOS solo lee datos de Apple Health para crear tus resúmenes; no escribe datos de vuelta. Esta descripción es obligatoria porque el framework de salud que usa la app también incluye API de escritura.";
 "NSFaceIDUsageDescription" = "LifeOS usa Face ID solo para desbloquear la app cuando el bloqueo está activado. Tus datos faciales nunca salen del hardware seguro de Apple.";
 "TellIntentTitle" = "Contarle a LifeOS";

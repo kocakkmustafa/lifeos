@@ -3,6 +3,7 @@ import 'dart:async';
 
 import 'package:http/http.dart' as http;
 import 'package:lifeos/domain/ai/mentor_chat.dart';
+import 'package:lifeos/domain/consent/consent.dart' show AiDataClass;
 import 'package:uuid/uuid.dart';
 
 export 'package:lifeos/domain/ai/mentor_chat.dart'
@@ -20,8 +21,41 @@ enum AiTextTask {
 }
 
 class AiGatewayException implements Exception {
-  const AiGatewayException(this.code);
+  const AiGatewayException(
+    this.code, {
+    this.cause,
+    this.stackTrace,
+    this.outcomeUnknown = false,
+    this.missing = const [],
+  });
   final String code;
+
+  /// LIFE-218: data classes the server says lack consent (403
+  /// `consent_required` only). Known [AiDataClass] names only, no duplicates,
+  /// at most [maxMissing]; empty when absent or unreadable.
+  final List<AiDataClass> missing;
+  static const maxMissing = 4;
+
+  /// Filters the server's `missing` array: unknown names, non-strings,
+  /// duplicates and anything past [maxMissing] are dropped.
+  static List<AiDataClass> parseMissing(Object? raw) {
+    if (raw is! List) return const [];
+    final known = {for (final c in AiDataClass.values) c.wire: c};
+    final out = <AiDataClass>[];
+    for (final item in raw) {
+      final c = item is String ? known[item] : null;
+      if (c != null && !out.contains(c)) out.add(c);
+      if (out.length >= maxMissing) break;
+    }
+    return List.unmodifiable(out);
+  }
+
+  /// Raw transport error (diagnostics only; never shown to the user).
+  final Object? cause;
+  final StackTrace? stackTrace;
+
+  /// True when a POST was sent but its result could not be read (LIFE-177).
+  final bool outcomeUnknown;
   @override
   String toString() => 'AiGatewayException($code)';
 }
@@ -323,7 +357,7 @@ class AiGatewayClient {
     if (raw is! Map<String, dynamic> ||
         raw['id'] != grant.id ||
         !raw.containsKey('result')) {
-      throw const AiGatewayException('unavailable');
+      throw const AiGatewayException('unavailable', outcomeUnknown: true);
     }
     return raw['result'];
   }
@@ -341,12 +375,23 @@ class AiGatewayClient {
       ).timeout(const Duration(seconds: 35));
     } on AiGatewayException {
       rethrow;
-    } catch (_) {
-      throw AiGatewayException(
-        method == 'POST' ? 'review_required' : 'unavailable',
-      );
+    } catch (e, st) {
+      throw _transportFailure(method, e, st);
     }
   }
+
+  /// A transport error. A POST that failed this way may or may not have been
+  /// processed, so it is "outcome unknown" and is never retried (LIFE-177).
+  static AiGatewayException _transportFailure(
+    String method,
+    Object cause,
+    StackTrace st,
+  ) => AiGatewayException(
+    method == 'POST' ? 'review_required' : 'unavailable',
+    cause: cause,
+    stackTrace: st,
+    outcomeUnknown: method == 'POST',
+  );
 
   Future<Object?> _httpOnce(
     String method,
@@ -393,40 +438,47 @@ class AiGatewayClient {
             errorBytes.addAll(stream.current);
           }
         } catch (_) {
-          /* Keep the fixed public fallback. */
+          // Unreadable error body: keep the fixed public fallback code.
+          complete = false;
         } finally {
           await stream.cancel();
         }
         final allowed = _bodyCodes[response.statusCode];
+        var missing = const <AiDataClass>[];
         if (allowed != null && complete) {
+          Object? detail;
           try {
-            final detail = jsonDecode(utf8.decode(errorBytes));
-            if (detail is Map<String, dynamic> &&
-                allowed.contains(detail['error'])) {
-              code = detail['error'] as String;
+            detail = jsonDecode(utf8.decode(errorBytes));
+          } on FormatException {
+            detail = null; // Never expose upstream details.
+          }
+          if (detail is Map<String, dynamic> &&
+              allowed.contains(detail['error'])) {
+            code = detail['error'] as String;
+            if (response.statusCode == 403 && code == 'consent_required') {
+              missing = AiGatewayException.parseMissing(detail['missing']);
             }
-          } catch (_) {
-            /* Never expose upstream details. */
           }
         }
-        throw AiGatewayException(code);
+        throw AiGatewayException(code, missing: missing);
       }
       final bytes = <int>[];
       await for (final chunk in response.stream.timeout(
         const Duration(seconds: 5),
       )) {
         if (bytes.length + chunk.length > 65536) {
-          throw const AiGatewayException('unavailable');
+          throw AiGatewayException(
+            'unavailable',
+            outcomeUnknown: method == 'POST',
+          );
         }
         bytes.addAll(chunk);
       }
       return jsonDecode(utf8.decode(bytes));
     } on AiGatewayException {
       rethrow;
-    } catch (_) {
-      throw AiGatewayException(
-        method == 'POST' ? 'review_required' : 'unavailable',
-      );
+    } catch (e, st) {
+      throw _transportFailure(method, e, st);
     }
   }
 }
