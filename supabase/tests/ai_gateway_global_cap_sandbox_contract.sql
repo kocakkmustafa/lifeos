@@ -3,7 +3,9 @@
 -- ROLLBACKed. Discovered by tool/rls_contract_check.sh. Needs 20261213000000.
 \set ON_ERROR_STOP on
 
--- Shared fixture shape: users 1,2 Production; 3,4 Sandbox. Ceiling = 1.
+-- Fixtures (ceiling = 1 in every block): (a) 1,2 Production · (b) 3 Sandbox, 4 Production
+-- · (c) 5,6 Sandbox · (d) 7 trial, 8 Production · (e) 9,10 Production, 11 Sandbox
+-- · (f) 12 Production, 13 Sandbox.
 -- (a) NEGATIVE: ceiling still bites Production. A pending Production request
 --     makes a SECOND Production user get concurrent_limit.
 begin;
