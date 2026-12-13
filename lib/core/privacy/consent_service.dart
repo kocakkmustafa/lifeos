@@ -131,8 +131,9 @@ enum ConsentOutcome {
   serverPending,
 
   /// GERİ ÇEKME kaydı saklanamadı ama izin bellekte kapatıldı, etkiler ve
-  /// sunucu eşlemesi denendi. Uygulama yeniden açılınca kayıt eski haliyle
-  /// görünebilir; kullanıcıya söylenmeli.
+  /// sunucu eşlemesi denendi. Yeniden açılışta içeriksiz bayrak (LIFE-225)
+  /// verili izinleri kapalı tutar; bayrak da yazılamadıysa (disk dolu) kayıt
+  /// eski haliyle görünebilir. Her iki durumda kullanıcıya söylenmeli.
   withdrawnUnsaved,
 }
 
@@ -190,17 +191,14 @@ class ConsentService {
   static void debugResetQueues() {
     _localTail = Future<void>.value();
     _serverTail = Future<void>.value();
-    _unsaved = null;
   }
 
-  /// Geri çekme kararı depoya YAZILAMADIYSA bellekteki (kapalı) hâl. Sonraki
-  /// kararlar ve sunucu eşlemesi depodaki eski "verildi" kaydını değil bunu
-  /// esas alır; yoksa başka bir izin değişikliği kapıyı kullanıcı eylemi
-  /// olmadan yeniden açardı. Bir yazım başarılı olunca temizlenir. Süreç
-  /// geneli (kuyruklar gibi); uygulama yeniden başlayınca depodaki kayıt geçerli.
-  static ConsentSnapshot? _unsaved;
-
-  ConsentSnapshot _current() => _unsaved ?? store.read();
+  /// Güncel kayıt: geri çekme kararı depoya YAZILAMADIYSA, depo bellekteki
+  /// (kapalı) hâli verir (örtü, LIFE-225). Sonraki kararlar ve sunucu eşlemesi
+  /// diskteki eski "verildi" kaydını değil bunu esas alır; yoksa başka bir izin
+  /// değişikliği kapıyı kullanıcı eylemi olmadan yeniden açardı. Tek kaynak
+  /// depodur: Sentry kapıları ve arayüz de aynı kapalı kararı görür.
+  ConsentSnapshot _current() => store.read();
 
   /// [account] için son doğrulanan sunucu kapsamı. Kayıt hiç yoksa ama bu
   /// hesabın yerelde bir R1 kararı varsa durum BELİRSİZDİR (`?`): eşitleme
@@ -278,13 +276,21 @@ class ConsentService {
               source: source,
               accountId: account,
             );
-      final saved = await store.write(next);
+      // Geri çekme: niyet ÖNCE. Depo kararı bellekte tutar (`read()` görür:
+      // kapı yazım bitmeden kapanır) ve yeniden açılış için içeriksiz bayrak
+      // yazar; yazım başarılı olursa ikisi de silinir. Yazım hata verse,
+      // asılsa ya da süreç yazımda ölse bile kapanma kalır.
+      if (!grant) await store.holdPendingWithdrawal(next);
+      var saved = false;
+      try {
+        saved = await store.write(next);
+      } catch (_) {
+        // Atan yazım "saklanamadı"dır: verme açılmaz, geri çekme örtüde kalır.
+      }
       if (!saved && grant) {
         // Verme saklanamıyorsa izin açılmaz.
         return ConsentResult(ConsentOutcome.storageFailed, before);
       }
-      _unsaved = saved ? null : next;
-      // Geri çekme: kayıt saklanamasa da kapı KAPANIR (bellek + etkiler).
       if (!grant) onSnapshot(next);
       await _runEffects(purpose, enabled: grant, slow: false);
       // Verme: arayüz durumu etkilerden SONRA (ayar anahtarı bayrağı görsün).
@@ -301,7 +307,7 @@ class ConsentService {
     if (purpose == ConsentPurpose.aiTransfer ||
         purpose == ConsentPurpose.health) {
       // Kayıt saklanamadıysa (geri çekme) sunucuya YİNE de geri çekilmiş durum
-      // gider (`_unsaved`), depodaki eski kayıt değil.
+      // gider (depo örtüsü, LIFE-225), diskteki eski kayıt değil.
       serverOk = await _syncAfterChange(local.before, account);
     }
     final outcome = !local.saved
@@ -394,6 +400,8 @@ class ConsentService {
   /// (yalnız SHA-256 özetiyle) kalıcı yeniden deneme kuyruğuna girer ve sonraki
   /// açılışta [retryPendingPurges] yeniden dener (LIFE-232).
   Future<bool> purgeAccount(String account) => _local<bool>(() async {
+    // Bekleyen (yazılamamış) geri çekme depodadır (LIFE-225 örtüsü): silme onu
+    // da diske işler, kapı yeniden AÇILMAZ.
     var ok = false;
     try {
       ok = await store.purgeAccount(account);
@@ -405,9 +413,6 @@ class ConsentService {
     } else {
       await PendingPurgeQueue.add(account, at: _clock());
     }
-    // Yazılamamış bir geri çekme (bellekte kapalı) başka hesapta durabilir:
-    // silinen hesabın olaylarını ondan çıkar ama kapıyı yeniden AÇMA.
-    _unsaved = _unsaved?.purgeAccount(account);
     onSnapshot(_current());
     return ok;
   });
@@ -464,11 +469,9 @@ class ConsentService {
           ok = false;
         }
       }
-      // `purgeAccount` ile aynı: yazılamamış bellekteki geri çekme silinen
-      // hesabın olaylarını taşımasın, ama kapı yeniden AÇILMAZ.
-      for (final a in matches) {
-        _unsaved = _unsaved?.purgeAccount(a);
-      }
+      // `purgeAccount` ile aynı: yazılamamış geri çekme depo örtüsündedir
+      // (LIFE-225); depo silmesi `read()` üzerinden onu da işler, kapı yeniden
+      // AÇILMAZ.
       if (ok) {
         await PendingPurgeQueue.remove(d);
       } else {
