@@ -2581,13 +2581,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get healthLastBloodPanel => 'Latest blood panel';
 
   @override
-  String get healthStatusNormal => 'Normal';
-
-  @override
   String get healthNutrientPanelHeader => 'NUTRIENT PANEL';
-
-  @override
-  String get healthStatusLow => 'Low';
 
   @override
   String get healthRecordsHeader => 'HEALTH RECORDS';
@@ -2860,9 +2854,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get healthMarkerSearchHint => 'Search marker…';
 
   @override
-  String get healthStatusOutOfOptimal => 'Outside optimal';
-
-  @override
   String get healthMarkerNotFound => 'Marker not found';
 
   @override
@@ -2870,15 +2861,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get healthReferenceRange => 'Reference range';
-
-  @override
-  String get healthStatusOptimal => 'Optimal';
-
-  @override
-  String get healthStatusBorderlineLong => 'Borderline';
-
-  @override
-  String get healthStatusHigh => 'High';
 
   @override
   String get healthWhenLow => 'When low';
@@ -5189,12 +5171,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'Multi-day programs — 21-day morning reset, etc.';
 
   @override
-  String get settingsRowHouseholdTitle => 'Household';
-
-  @override
-  String get settingsRowHouseholdSub => 'Share data with family / partner';
-
-  @override
   String get settingsSectionFinance => 'FINANCE';
 
   @override
@@ -5492,98 +5468,10 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get settingsHouseholdCreateDialogTitle => 'Create household';
-
-  @override
-  String get settingsHouseholdCreateDialogHint => 'Home';
-
-  @override
-  String get settingsHouseholdJoinDialogTitle => 'Join by code';
-
-  @override
-  String get settingsHouseholdJoinedSnack => 'You joined the household.';
-
-  @override
-  String get settingsHouseholdOfflineSnack =>
-      'To share a household, first create an account — Settings → Account.';
-
-  @override
   String get settingsDialogDismissButton => 'Dismiss';
 
   @override
   String get settingsDialogConfirmButton => 'OK';
-
-  @override
-  String get settingsHouseholdEmptyHero => 'Household.';
-
-  @override
-  String get settingsHouseholdEmptyLabel => 'NO HOUSEHOLD YET';
-
-  @override
-  String get settingsHouseholdEmptyQuote =>
-      '\"Create a household — your partner, child or guest can share the areas you choose with you.\"';
-
-  @override
-  String get settingsHouseholdCreateButton => 'Create household';
-
-  @override
-  String get settingsHouseholdJoinButton => 'Join by code';
-
-  @override
-  String settingsHouseholdDetailHero(Object name) {
-    return 'Household: $name.';
-  }
-
-  @override
-  String settingsHouseholdMembersShares(Object count) {
-    return '$count MEMBERS · 5 SHARES';
-  }
-
-  @override
-  String get settingsHouseholdFooterPreview =>
-      'Your choices are saved, but nothing is shared yet: cross-member sharing isn\'t switched on. When it goes live you\'ll be told exactly what becomes visible before anything leaves your device.';
-
-  @override
-  String get settingsHouseholdUnavailable =>
-      'Shared household isn\'t available right now: this device can\'t reach the household service. Nothing has been saved or shared. Your own data is untouched.';
-
-  @override
-  String get settingsHouseholdFooter =>
-      'Sharing is real-time; a record made by one member appears instantly for everyone. The owner can always access all data.';
-
-  @override
-  String get settingsHouseholdSelf => 'You';
-
-  @override
-  String get settingsHouseholdRoleOwnerQuoted => '\"owner\"';
-
-  @override
-  String settingsHouseholdMemberSince(Object date) {
-    return 'member\n$date';
-  }
-
-  @override
-  String settingsHouseholdRoleQuoted(Object role) {
-    return '\"$role\"';
-  }
-
-  @override
-  String get settingsHouseholdRoleOwner => 'owner';
-
-  @override
-  String get settingsHouseholdRolePartner => 'partner';
-
-  @override
-  String get settingsHouseholdRoleGuest => 'guest';
-
-  @override
-  String get settingsHouseholdShareLevelFull => 'full access';
-
-  @override
-  String get settingsHouseholdShareLevelReadOnly => 'read-only';
-
-  @override
-  String get settingsHouseholdShareNotShared => 'not shared';
 
   @override
   String get settingsDomainFinance => 'Finance';
@@ -5602,30 +5490,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsDomainEducation => 'Education';
-
-  @override
-  String get settingsHouseholdGenerateInviteLoading =>
-      'Generating invite code…';
-
-  @override
-  String get settingsHouseholdGenerateInvite => 'Generate invite code';
-
-  @override
-  String get settingsHouseholdInviteHintQuote =>
-      '\"The code is valid for 72 hours. A new member only sees the permissions you grant.\"';
-
-  @override
-  String get settingsHouseholdShareCodeQuote =>
-      '\"Share this code — valid until one person joins.\"';
-
-  @override
-  String get settingsHouseholdCodeValid72h => 'Valid for 72 hours';
-
-  @override
-  String get settingsHouseholdCopyButton => 'Copy';
-
-  @override
-  String get settingsHouseholdShareButton => 'Share';
 
   @override
   String get settingsMemoryHero => 'What the AI remembers.';
@@ -10616,12 +10480,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get diagnosticsPathCopied => 'Path copied';
-
-  @override
-  String get settingsHouseholdBackToSettings => 'Settings';
-
-  @override
-  String get settingsHouseholdCodeCopiedSnack => 'Code copied to clipboard';
 
   @override
   String get aiJournalTitle => 'Quick Entry';

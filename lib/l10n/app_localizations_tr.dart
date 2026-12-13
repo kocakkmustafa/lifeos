@@ -2579,13 +2579,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get healthLastBloodPanel => 'Son kan paneli';
 
   @override
-  String get healthStatusNormal => 'Normal';
-
-  @override
   String get healthNutrientPanelHeader => 'BESİN PANELİ';
-
-  @override
-  String get healthStatusLow => 'Düşük';
 
   @override
   String get healthRecordsHeader => 'SAĞLIK KAYITLARI';
@@ -2858,9 +2852,6 @@ class AppLocalizationsTr extends AppLocalizations {
   String get healthMarkerSearchHint => 'Marker ara…';
 
   @override
-  String get healthStatusOutOfOptimal => 'Optimal dışı';
-
-  @override
   String get healthMarkerNotFound => 'Marker bulunamadı';
 
   @override
@@ -2868,15 +2859,6 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get healthReferenceRange => 'Referans aralığı';
-
-  @override
-  String get healthStatusOptimal => 'Optimal';
-
-  @override
-  String get healthStatusBorderlineLong => 'Sınırda';
-
-  @override
-  String get healthStatusHigh => 'Yüksek';
 
   @override
   String get healthWhenLow => 'Düşük olduğunda';
@@ -5185,12 +5167,6 @@ class AppLocalizationsTr extends AppLocalizations {
       'Çok günlük programlar — 21 günlük sabah yenilenmesi, vb.';
 
   @override
-  String get settingsRowHouseholdTitle => 'Hane';
-
-  @override
-  String get settingsRowHouseholdSub => 'Aile / eşle veri paylaşımı';
-
-  @override
   String get settingsSectionFinance => 'FİNANS';
 
   @override
@@ -5487,98 +5463,10 @@ class AppLocalizationsTr extends AppLocalizations {
   }
 
   @override
-  String get settingsHouseholdCreateDialogTitle => 'Hane oluştur';
-
-  @override
-  String get settingsHouseholdCreateDialogHint => 'Ev';
-
-  @override
-  String get settingsHouseholdJoinDialogTitle => 'Kodla katıl';
-
-  @override
-  String get settingsHouseholdJoinedSnack => 'Haneye katıldın.';
-
-  @override
-  String get settingsHouseholdOfflineSnack =>
-      'Hane paylaşımı için önce bir hesap aç — Ayarlar → Hesap.';
-
-  @override
   String get settingsDialogDismissButton => 'Vazgeç';
 
   @override
   String get settingsDialogConfirmButton => 'Tamam';
-
-  @override
-  String get settingsHouseholdEmptyHero => 'Hane.';
-
-  @override
-  String get settingsHouseholdEmptyLabel => 'HENÜZ HANE YOK';
-
-  @override
-  String get settingsHouseholdEmptyQuote =>
-      '\"Bir hane oluştur — eşin, çocuğun, konuğun istediğin alanları seninle paylaşabilir.\"';
-
-  @override
-  String get settingsHouseholdCreateButton => 'Hane oluştur';
-
-  @override
-  String get settingsHouseholdJoinButton => 'Kodla katıl';
-
-  @override
-  String settingsHouseholdDetailHero(Object name) {
-    return 'Hane: $name.';
-  }
-
-  @override
-  String settingsHouseholdMembersShares(Object count) {
-    return '$count ÜYE · 5 PAYLAŞIM';
-  }
-
-  @override
-  String get settingsHouseholdFooterPreview =>
-      'Tercihlerin kaydediliyor ama henüz hiçbir şey paylaşılmıyor: üyeler arası paylaşım açık değil. Devreye girdiğinde, cihazından hiçbir şey çıkmadan önce neyin görüneceği sana açıkça söylenecek.';
-
-  @override
-  String get settingsHouseholdUnavailable =>
-      'Ortak hane şu an kullanılamıyor: bu cihaz hane servisine ulaşamıyor. Hiçbir şey kaydedilmedi ve paylaşılmadı. Kendi verine dokunulmadı.';
-
-  @override
-  String get settingsHouseholdFooter =>
-      'Paylaşım gerçek zamanlıdır; bir üyenin yaptığı kayıt herkeste anında görünür. Sahip her zaman tüm verilere erişebilir.';
-
-  @override
-  String get settingsHouseholdSelf => 'Sen';
-
-  @override
-  String get settingsHouseholdRoleOwnerQuoted => '\"sahip\"';
-
-  @override
-  String settingsHouseholdMemberSince(Object date) {
-    return 'üye\n$date';
-  }
-
-  @override
-  String settingsHouseholdRoleQuoted(Object role) {
-    return '\"$role\"';
-  }
-
-  @override
-  String get settingsHouseholdRoleOwner => 'sahip';
-
-  @override
-  String get settingsHouseholdRolePartner => 'eş';
-
-  @override
-  String get settingsHouseholdRoleGuest => 'konuk';
-
-  @override
-  String get settingsHouseholdShareLevelFull => 'tam erişim';
-
-  @override
-  String get settingsHouseholdShareLevelReadOnly => 'salt-okunur';
-
-  @override
-  String get settingsHouseholdShareNotShared => 'paylaşılmıyor';
 
   @override
   String get settingsDomainFinance => 'Finans';
@@ -5597,29 +5485,6 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get settingsDomainEducation => 'Eğitim';
-
-  @override
-  String get settingsHouseholdGenerateInviteLoading => 'Davet kodu üretiliyor…';
-
-  @override
-  String get settingsHouseholdGenerateInvite => 'Davet kodu üret';
-
-  @override
-  String get settingsHouseholdInviteHintQuote =>
-      '\"Kod 72 saat geçerli. Yeni üye yalnızca senin verdiğin izinleri görür.\"';
-
-  @override
-  String get settingsHouseholdShareCodeQuote =>
-      '\"Bu kodu paylaş — bir kişi katılana kadar geçerli.\"';
-
-  @override
-  String get settingsHouseholdCodeValid72h => '72 saat geçerli';
-
-  @override
-  String get settingsHouseholdCopyButton => 'Kopyala';
-
-  @override
-  String get settingsHouseholdShareButton => 'Paylaş';
 
   @override
   String get settingsMemoryHero => 'AI\'ın hatırladığı.';
@@ -10591,12 +10456,6 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get diagnosticsPathCopied => 'Yol kopyalandı';
-
-  @override
-  String get settingsHouseholdBackToSettings => 'Ayarlar';
-
-  @override
-  String get settingsHouseholdCodeCopiedSnack => 'Kod panoya kopyalandı';
 
   @override
   String get aiJournalTitle => 'Hızlı Giriş';

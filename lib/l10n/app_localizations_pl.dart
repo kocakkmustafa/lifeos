@@ -2598,13 +2598,7 @@ class AppLocalizationsPl extends AppLocalizations {
   String get healthLastBloodPanel => 'Ostatni panel badań krwi';
 
   @override
-  String get healthStatusNormal => 'W normie';
-
-  @override
   String get healthNutrientPanelHeader => 'PANEL SKŁADNIKÓW ODŻYWCZYCH';
-
-  @override
-  String get healthStatusLow => 'Niski';
 
   @override
   String get healthRecordsHeader => 'DOKUMENTACJA ZDROWOTNA';
@@ -2877,9 +2871,6 @@ class AppLocalizationsPl extends AppLocalizations {
   String get healthMarkerSearchHint => 'Szukaj wskaźnika…';
 
   @override
-  String get healthStatusOutOfOptimal => 'Poza zakresem optymalnym';
-
-  @override
   String get healthMarkerNotFound => 'Nie znaleziono wskaźnika';
 
   @override
@@ -2887,15 +2878,6 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get healthReferenceRange => 'Zakres referencyjny';
-
-  @override
-  String get healthStatusOptimal => 'Optymalny';
-
-  @override
-  String get healthStatusBorderlineLong => 'Graniczny';
-
-  @override
-  String get healthStatusHigh => 'Wysoki';
 
   @override
   String get healthWhenLow => 'Przy niskim poziomie';
@@ -5218,13 +5200,6 @@ class AppLocalizationsPl extends AppLocalizations {
       'Programy wielodniowe — np. poranny reset w 21 dni';
 
   @override
-  String get settingsRowHouseholdTitle => 'Gospodarstwo domowe';
-
-  @override
-  String get settingsRowHouseholdSub =>
-      'Udostępniaj dane rodzinie / partnerowi';
-
-  @override
   String get settingsSectionFinance => 'FINANSE';
 
   @override
@@ -5527,100 +5502,10 @@ class AppLocalizationsPl extends AppLocalizations {
   }
 
   @override
-  String get settingsHouseholdCreateDialogTitle => 'Utwórz gospodarstwo domowe';
-
-  @override
-  String get settingsHouseholdCreateDialogHint => 'Dom';
-
-  @override
-  String get settingsHouseholdJoinDialogTitle => 'Dołącz kodem';
-
-  @override
-  String get settingsHouseholdJoinedSnack =>
-      'Dołączono do gospodarstwa domowego.';
-
-  @override
-  String get settingsHouseholdOfflineSnack =>
-      'Aby udostępniać gospodarstwo domowe, najpierw utwórz konto — Ustawienia → Konto.';
-
-  @override
   String get settingsDialogDismissButton => 'Zamknij';
 
   @override
   String get settingsDialogConfirmButton => 'OK';
-
-  @override
-  String get settingsHouseholdEmptyHero => 'Gospodarstwo domowe.';
-
-  @override
-  String get settingsHouseholdEmptyLabel =>
-      'NIE MA JESZCZE GOSPODARSTWA DOMOWEGO';
-
-  @override
-  String get settingsHouseholdEmptyQuote =>
-      '„Utwórz gospodarstwo domowe — partner, dziecko lub gość może współdzielić z Tobą wybrane obszary”.';
-
-  @override
-  String get settingsHouseholdCreateButton => 'Utwórz gospodarstwo domowe';
-
-  @override
-  String get settingsHouseholdJoinButton => 'Dołącz kodem';
-
-  @override
-  String settingsHouseholdDetailHero(Object name) {
-    return 'Gospodarstwo domowe: $name.';
-  }
-
-  @override
-  String settingsHouseholdMembersShares(Object count) {
-    return 'LICZBA CZŁONKÓW: $count · 5 UDOSTĘPNIEŃ';
-  }
-
-  @override
-  String get settingsHouseholdFooterPreview =>
-      'Twoje wybory są zapisane, ale nic nie jest jeszcze udostępniane: współdzielenie między członkami nie jest włączone. Przed jego uruchomieniem dowiesz się dokładnie, co stanie się widoczne, zanim cokolwiek opuści urządzenie.';
-
-  @override
-  String get settingsHouseholdUnavailable =>
-      'Wspólne gospodarstwo domowe jest teraz niedostępne: urządzenie nie może połączyć się z usługą. Nic nie zostało zapisane ani udostępnione. Twoje własne dane pozostały bez zmian.';
-
-  @override
-  String get settingsHouseholdFooter =>
-      'Udostępnianie działa w czasie rzeczywistym; zapis jednego członka od razu pojawia się u wszystkich. Właściciel ma zawsze dostęp do wszystkich danych.';
-
-  @override
-  String get settingsHouseholdSelf => 'Ty';
-
-  @override
-  String get settingsHouseholdRoleOwnerQuoted => '„Właściciel”';
-
-  @override
-  String settingsHouseholdMemberSince(Object date) {
-    return 'Członek\n$date';
-  }
-
-  @override
-  String settingsHouseholdRoleQuoted(Object role) {
-    return '„$role”';
-  }
-
-  @override
-  String get settingsHouseholdRoleOwner => 'Właściciel';
-
-  @override
-  String get settingsHouseholdRolePartner => 'Partner';
-
-  @override
-  String get settingsHouseholdRoleGuest => 'Gość';
-
-  @override
-  String get settingsHouseholdShareLevelFull => 'Pełny dostęp';
-
-  @override
-  String get settingsHouseholdShareLevelReadOnly => 'Tylko odczyt';
-
-  @override
-  String get settingsHouseholdShareNotShared => 'Nieudostępnione';
 
   @override
   String get settingsDomainFinance => 'Finanse';
@@ -5639,30 +5524,6 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get settingsDomainEducation => 'Edukacja';
-
-  @override
-  String get settingsHouseholdGenerateInviteLoading =>
-      'Generowanie kodu zaproszenia…';
-
-  @override
-  String get settingsHouseholdGenerateInvite => 'Wygeneruj kod zaproszenia';
-
-  @override
-  String get settingsHouseholdInviteHintQuote =>
-      '„Kod jest ważny przez 72 godziny. Nowy członek widzi tylko dane, do których przyznasz uprawnienia”.';
-
-  @override
-  String get settingsHouseholdShareCodeQuote =>
-      '„Udostępnij ten kod — jest ważny do dołączenia jednej osoby”.';
-
-  @override
-  String get settingsHouseholdCodeValid72h => 'Ważny przez 72 godziny';
-
-  @override
-  String get settingsHouseholdCopyButton => 'Kopiuj';
-
-  @override
-  String get settingsHouseholdShareButton => 'Udostępnij';
 
   @override
   String get settingsMemoryHero => 'Co pamięta AI.';
@@ -10686,12 +10547,6 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get diagnosticsPathCopied => 'Ścieżka skopiowana';
-
-  @override
-  String get settingsHouseholdBackToSettings => 'Ustawienia';
-
-  @override
-  String get settingsHouseholdCodeCopiedSnack => 'Kod skopiowany do schowka';
 
   @override
   String get aiJournalTitle => 'Szybki wpis';

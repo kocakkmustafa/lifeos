@@ -1064,9 +1064,7 @@
   "healthVitalTrendsHeader": "TENDÊNCIAS DOS SINAIS VITAIS",
   "healthBloodPanelHeader": "PAINEL SANGUÍNEO",
   "healthLastBloodPanel": "Painel sanguíneo mais recente",
-  "healthStatusNormal": "Normal",
   "healthNutrientPanelHeader": "PAINEL DE NUTRIENTES",
-  "healthStatusLow": "Baixo",
   "healthRecordsHeader": "REGISTROS DE SAÚDE",
   "healthAllergies": "Alergias",
   "healthNotRecorded": "Não registrado",
@@ -1208,13 +1206,9 @@
     }
   },
   "healthMarkerSearchHint": "Buscar marcador…",
-  "healthStatusOutOfOptimal": "Fora do ideal",
   "healthMarkerNotFound": "Marcador não encontrado",
   "healthEnterNewValue": "Inserir novo valor",
   "healthReferenceRange": "Intervalo de referência",
-  "healthStatusOptimal": "Ideal",
-  "healthStatusBorderlineLong": "Limítrofe",
-  "healthStatusHigh": "Alto",
   "healthWhenLow": "Quando baixo",
   "healthWhenHigh": "Quando alto",
   "healthImpactDisclaimer": "Possíveis associações, não um diagnóstico — converse sobre qualquer resultado com um profissional de saúde.",
@@ -2098,8 +2092,6 @@
   "settingsRowBrainSettingsSub": "Status do modelo + download + privacidade + redefinir Brain",
   "settingsRowProgramsTitle": "Programas",
   "settingsRowProgramsSub": "Programas de vários dias — reinício matinal de 21 dias etc.",
-  "settingsRowHouseholdTitle": "Família",
-  "settingsRowHouseholdSub": "Compartilhe dados com a família / parceiro",
   "settingsSectionFinance": "FINANÇAS",
   "settingsRowCategoryRulesTitle": "Regras automáticas de categoria",
   "settingsRowCategoryRulesSub": "Estabelecimento → atribuição de categoria",
@@ -2192,66 +2184,14 @@
       "error": {}
     }
   },
-  "settingsHouseholdCreateDialogTitle": "Criar família",
-  "settingsHouseholdCreateDialogHint": "Início",
-  "settingsHouseholdJoinDialogTitle": "Entrar com código",
-  "settingsHouseholdJoinedSnack": "Você entrou na família.",
-  "settingsHouseholdOfflineSnack": "Para compartilhar uma família, primeiro crie uma conta — Configurações → Conta.",
   "settingsDialogDismissButton": "Dispensar",
   "settingsDialogConfirmButton": "OK",
-  "settingsHouseholdEmptyHero": "Família.",
-  "settingsHouseholdEmptyLabel": "AINDA NÃO HÁ FAMÍLIA",
-  "settingsHouseholdEmptyQuote": "\"Crie uma família — seu parceiro, filho ou convidado poderá compartilhar com você as áreas que escolher.\"",
-  "settingsHouseholdCreateButton": "Criar família",
-  "settingsHouseholdJoinButton": "Entrar com código",
-  "settingsHouseholdDetailHero": "Família: {name}.",
-  "@settingsHouseholdDetailHero": {
-    "placeholders": {
-      "name": {}
-    }
-  },
-  "settingsHouseholdMembersShares": "{count} MEMBROS · 5 COMPARTILHAMENTOS",
-  "@settingsHouseholdMembersShares": {
-    "placeholders": {
-      "count": {}
-    }
-  },
-  "settingsHouseholdFooterPreview": "Suas escolhas foram salvas, mas nada é compartilhado ainda: o compartilhamento entre membros não está ativado. Quando estiver disponível, você será informado exatamente do que ficará visível antes de qualquer dado sair do dispositivo.",
-  "settingsHouseholdUnavailable": "O compartilhamento familiar está indisponível agora: este dispositivo não consegue acessar o serviço de família. Nada foi salvo nem compartilhado. Seus próprios dados não foram alterados.",
-  "settingsHouseholdFooter": "O compartilhamento é em tempo real; um registro feito por um membro aparece instantaneamente para todos. O proprietário sempre pode acessar todos os dados.",
-  "settingsHouseholdSelf": "Você",
-  "settingsHouseholdRoleOwnerQuoted": "\"proprietário\"",
-  "settingsHouseholdMemberSince": "membro\n{date}",
-  "@settingsHouseholdMemberSince": {
-    "placeholders": {
-      "date": {}
-    }
-  },
-  "settingsHouseholdRoleQuoted": "\"{role}\"",
-  "@settingsHouseholdRoleQuoted": {
-    "placeholders": {
-      "role": {}
-    }
-  },
-  "settingsHouseholdRoleOwner": "proprietário",
-  "settingsHouseholdRolePartner": "parceiro",
-  "settingsHouseholdRoleGuest": "convidado",
-  "settingsHouseholdShareLevelFull": "acesso completo",
-  "settingsHouseholdShareLevelReadOnly": "somente leitura",
-  "settingsHouseholdShareNotShared": "não compartilhado",
   "settingsDomainFinance": "Finanças",
   "settingsDomainLife": "Vida",
   "settingsDomainHealth": "Saúde",
   "settingsDomainVehicle": "Veículo",
   "settingsDomainCalendar": "Calendário",
   "settingsDomainEducation": "Educação",
-  "settingsHouseholdGenerateInviteLoading": "Gerando código de convite…",
-  "settingsHouseholdGenerateInvite": "Gerar código de convite",
-  "settingsHouseholdInviteHintQuote": "\"O código é válido por 72 horas. Um novo membro só vê as permissões que você conceder.\"",
-  "settingsHouseholdShareCodeQuote": "\"Compartilhe este código — válido até uma pessoa entrar.\"",
-  "settingsHouseholdCodeValid72h": "Válido por 72 horas",
-  "settingsHouseholdCopyButton": "Copiar",
-  "settingsHouseholdShareButton": "Compartilhar",
   "settingsMemoryHero": "O que a IA lembra.",
   "settingsMemoryFactsCount": "{count} INFORMAÇÕES SALVAS",
   "@settingsMemoryFactsCount": {
@@ -4738,8 +4678,6 @@
   "diagnosticsLastGenerated": "Última geração",
   "diagnosticsCopyPath": "Copiar caminho",
   "diagnosticsPathCopied": "Caminho copiado",
-  "settingsHouseholdBackToSettings": "Configurações",
-  "settingsHouseholdCodeCopiedSnack": "Código copiado para a área de transferência",
   "aiJournalTitle": "Registro rápido",
   "aiJournalInstruction": "Conte o que fez hoje e eu registro para você.",
   "aiJournalHint": "Ex.: \"Treinei por 45 min, comi salada de frango ~500 cal, bebi 2 L de água, estudei matemática por 30 min\"",

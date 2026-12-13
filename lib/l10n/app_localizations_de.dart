@@ -2607,13 +2607,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get healthLastBloodPanel => 'Letztes Blutprofil';
 
   @override
-  String get healthStatusNormal => 'Normal';
-
-  @override
   String get healthNutrientPanelHeader => 'NÄHRSTOFFPROFIL';
-
-  @override
-  String get healthStatusLow => 'Niedrig';
 
   @override
   String get healthRecordsHeader => 'GESUNDHEITSAUFZEICHNUNGEN';
@@ -2887,9 +2881,6 @@ class AppLocalizationsDe extends AppLocalizations {
   String get healthMarkerSearchHint => 'Marker suchen…';
 
   @override
-  String get healthStatusOutOfOptimal => 'Außerhalb des Optimalbereichs';
-
-  @override
   String get healthMarkerNotFound => 'Marker nicht gefunden';
 
   @override
@@ -2897,15 +2888,6 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get healthReferenceRange => 'Referenzbereich';
-
-  @override
-  String get healthStatusOptimal => 'Optimal';
-
-  @override
-  String get healthStatusBorderlineLong => 'Grenzwertig';
-
-  @override
-  String get healthStatusHigh => 'Hoch';
 
   @override
   String get healthWhenLow => 'Bei niedrigem Wert';
@@ -5236,12 +5218,6 @@ class AppLocalizationsDe extends AppLocalizations {
       'Mehrtägige Programme — 21-Tage-Morgenneustart usw.';
 
   @override
-  String get settingsRowHouseholdTitle => 'Haushalt';
-
-  @override
-  String get settingsRowHouseholdSub => 'Daten mit Familie oder Partner teilen';
-
-  @override
   String get settingsSectionFinance => 'FINANZEN';
 
   @override
@@ -5545,99 +5521,10 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
-  String get settingsHouseholdCreateDialogTitle => 'Haushalt erstellen';
-
-  @override
-  String get settingsHouseholdCreateDialogHint => 'Zuhause';
-
-  @override
-  String get settingsHouseholdJoinDialogTitle => 'Mit Code beitreten';
-
-  @override
-  String get settingsHouseholdJoinedSnack =>
-      'Du bist dem Haushalt beigetreten.';
-
-  @override
-  String get settingsHouseholdOfflineSnack =>
-      'Erstelle zuerst ein Konto, um einen Haushalt zu teilen — Einstellungen → Konto.';
-
-  @override
   String get settingsDialogDismissButton => 'Schließen';
 
   @override
   String get settingsDialogConfirmButton => 'OK';
-
-  @override
-  String get settingsHouseholdEmptyHero => 'Haushalt.';
-
-  @override
-  String get settingsHouseholdEmptyLabel => 'NOCH KEIN HAUSHALT';
-
-  @override
-  String get settingsHouseholdEmptyQuote =>
-      '„Erstelle einen Haushalt — Partner, Kind oder Gast können die von dir gewählten Bereiche mit dir teilen.“';
-
-  @override
-  String get settingsHouseholdCreateButton => 'Haushalt erstellen';
-
-  @override
-  String get settingsHouseholdJoinButton => 'Mit Code beitreten';
-
-  @override
-  String settingsHouseholdDetailHero(Object name) {
-    return 'Haushalt: $name.';
-  }
-
-  @override
-  String settingsHouseholdMembersShares(Object count) {
-    return '$count MITGLIEDER · 5 FREIGABEN';
-  }
-
-  @override
-  String get settingsHouseholdFooterPreview =>
-      'Deine Auswahl wird gespeichert, aber noch nichts geteilt: Die Freigabe zwischen Mitgliedern ist nicht aktiviert. Vor der Aktivierung wird dir genau erklärt, was sichtbar wird, bevor etwas dein Gerät verlässt.';
-
-  @override
-  String get settingsHouseholdUnavailable =>
-      'Der gemeinsame Haushalt ist gerade nicht verfügbar: Dieses Gerät erreicht den Haushaltsdienst nicht. Nichts wurde gespeichert oder geteilt. Deine eigenen Daten bleiben unverändert.';
-
-  @override
-  String get settingsHouseholdFooter =>
-      'Die Freigabe erfolgt in Echtzeit; ein Eintrag eines Mitglieds erscheint sofort für alle. Die Eigentümerperson hat jederzeit Zugriff auf alle Daten.';
-
-  @override
-  String get settingsHouseholdSelf => 'Du';
-
-  @override
-  String get settingsHouseholdRoleOwnerQuoted => '„Eigentümer“';
-
-  @override
-  String settingsHouseholdMemberSince(Object date) {
-    return 'Mitglied\n$date';
-  }
-
-  @override
-  String settingsHouseholdRoleQuoted(Object role) {
-    return '„$role“';
-  }
-
-  @override
-  String get settingsHouseholdRoleOwner => 'Eigentümer';
-
-  @override
-  String get settingsHouseholdRolePartner => 'Partner';
-
-  @override
-  String get settingsHouseholdRoleGuest => 'Gast';
-
-  @override
-  String get settingsHouseholdShareLevelFull => 'Vollzugriff';
-
-  @override
-  String get settingsHouseholdShareLevelReadOnly => 'nur lesen';
-
-  @override
-  String get settingsHouseholdShareNotShared => 'nicht geteilt';
 
   @override
   String get settingsDomainFinance => 'Finanzen';
@@ -5656,30 +5543,6 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get settingsDomainEducation => 'Bildung';
-
-  @override
-  String get settingsHouseholdGenerateInviteLoading =>
-      'Einladungscode wird erstellt…';
-
-  @override
-  String get settingsHouseholdGenerateInvite => 'Einladungscode erstellen';
-
-  @override
-  String get settingsHouseholdInviteHintQuote =>
-      '„Der Code ist 72 Stunden gültig. Neue Mitglieder sehen nur die von dir freigegebenen Bereiche.“';
-
-  @override
-  String get settingsHouseholdShareCodeQuote =>
-      '„Teile diesen Code — er ist gültig, bis eine Person beitritt.“';
-
-  @override
-  String get settingsHouseholdCodeValid72h => '72 Stunden gültig';
-
-  @override
-  String get settingsHouseholdCopyButton => 'Kopieren';
-
-  @override
-  String get settingsHouseholdShareButton => 'Teilen';
 
   @override
   String get settingsMemoryHero => 'Was sich die KI merkt.';
@@ -10714,13 +10577,6 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get diagnosticsPathCopied => 'Pfad kopiert';
-
-  @override
-  String get settingsHouseholdBackToSettings => 'Einstellungen';
-
-  @override
-  String get settingsHouseholdCodeCopiedSnack =>
-      'Code in Zwischenablage kopiert';
 
   @override
   String get aiJournalTitle => 'Schnelleintrag';

@@ -1064,9 +1064,7 @@
   "healthVitalTrendsHeader": "اتجاهات المؤشرات الحيوية",
   "healthBloodPanelHeader": "تحليل الدم",
   "healthLastBloodPanel": "أحدث تحليل دم",
-  "healthStatusNormal": "طبيعي",
   "healthNutrientPanelHeader": "تحليل المغذّيات",
-  "healthStatusLow": "منخفض",
   "healthRecordsHeader": "السجلات الصحية",
   "healthAllergies": "الحساسية",
   "healthNotRecorded": "غير مسجّل",
@@ -1208,13 +1206,9 @@
     }
   },
   "healthMarkerSearchHint": "البحث عن مؤشر…",
-  "healthStatusOutOfOptimal": "خارج النطاق الأمثل",
   "healthMarkerNotFound": "لم يُعثَر على المؤشر",
   "healthEnterNewValue": "إدخال قيمة جديدة",
   "healthReferenceRange": "النطاق المرجعي",
-  "healthStatusOptimal": "أمثل",
-  "healthStatusBorderlineLong": "حدّي",
-  "healthStatusHigh": "مرتفع",
   "healthWhenLow": "عند الانخفاض",
   "healthWhenHigh": "عند الارتفاع",
   "healthImpactDisclaimer": "ارتباطات محتملة وليست تشخيصًا — ناقش أي نتيجة مع مختص صحي.",
@@ -2098,8 +2092,6 @@
   "settingsRowBrainSettingsSub": "حالة النموذج وتنزيله والخصوصية وإعادة ضبط العقل",
   "settingsRowProgramsTitle": "البرامج",
   "settingsRowProgramsSub": "برامج متعددة الأيام — مثل إعادة ضبط الصباح خلال 21 يومًا",
-  "settingsRowHouseholdTitle": "الأسرة المنزلية",
-  "settingsRowHouseholdSub": "مشاركة البيانات مع الأسرة / الشريك",
   "settingsSectionFinance": "المال",
   "settingsRowCategoryRulesTitle": "قواعد التصنيف التلقائي",
   "settingsRowCategoryRulesSub": "إسناد المتجر إلى الفئة",
@@ -2192,66 +2184,14 @@
       "error": {}
     }
   },
-  "settingsHouseholdCreateDialogTitle": "إنشاء أسرة منزلية",
-  "settingsHouseholdCreateDialogHint": "المنزل",
-  "settingsHouseholdJoinDialogTitle": "الانضمام برمز",
-  "settingsHouseholdJoinedSnack": "انضممت إلى الأسرة المنزلية.",
-  "settingsHouseholdOfflineSnack": "لمشاركة أسرة منزلية، أنشئ حسابًا أولًا — الإعدادات ← الحساب.",
   "settingsDialogDismissButton": "إغلاق",
   "settingsDialogConfirmButton": "حسنًا",
-  "settingsHouseholdEmptyHero": "الأسرة المنزلية.",
-  "settingsHouseholdEmptyLabel": "لا توجد أسرة منزلية بعد",
-  "settingsHouseholdEmptyQuote": "«أنشئ أسرة منزلية؛ ليستطيع شريكك أو طفلك أو ضيفك مشاركتك المجالات التي تختارها».",
-  "settingsHouseholdCreateButton": "إنشاء أسرة منزلية",
-  "settingsHouseholdJoinButton": "الانضمام برمز",
-  "settingsHouseholdDetailHero": "الأسرة المنزلية: {name}.",
-  "@settingsHouseholdDetailHero": {
-    "placeholders": {
-      "name": {}
-    }
-  },
-  "settingsHouseholdMembersShares": "{count} من الأعضاء · خمس مشاركات",
-  "@settingsHouseholdMembersShares": {
-    "placeholders": {
-      "count": {}
-    }
-  },
-  "settingsHouseholdFooterPreview": "حُفظت اختياراتك، لكن لا تُشارَك أي بيانات بعد؛ فالمشاركة بين الأعضاء غير مفعّلة. عند إطلاقها، ستُعرَض لك بدقة البيانات التي ستصبح مرئية قبل أن يغادر أي شيء جهازك.",
-  "settingsHouseholdUnavailable": "الأسرة المنزلية المشتركة غير متاحة الآن؛ فلا يستطيع هذا الجهاز الوصول إلى خدمتها. لم يُحفَظ أو يُشارَك شيء. بياناتك الخاصة لم تتغيّر.",
-  "settingsHouseholdFooter": "المشاركة فورية؛ يظهر السجل الذي يضيفه عضو فورًا للجميع. يستطيع المالك دائمًا الوصول إلى جميع البيانات.",
-  "settingsHouseholdSelf": "أنت",
-  "settingsHouseholdRoleOwnerQuoted": "«مالك»",
-  "settingsHouseholdMemberSince": "عضو\n{date}",
-  "@settingsHouseholdMemberSince": {
-    "placeholders": {
-      "date": {}
-    }
-  },
-  "settingsHouseholdRoleQuoted": "«{role}»",
-  "@settingsHouseholdRoleQuoted": {
-    "placeholders": {
-      "role": {}
-    }
-  },
-  "settingsHouseholdRoleOwner": "مالك",
-  "settingsHouseholdRolePartner": "شريك",
-  "settingsHouseholdRoleGuest": "ضيف",
-  "settingsHouseholdShareLevelFull": "وصول كامل",
-  "settingsHouseholdShareLevelReadOnly": "للقراءة فقط",
-  "settingsHouseholdShareNotShared": "غير مشارَك",
   "settingsDomainFinance": "المال",
   "settingsDomainLife": "الحياة",
   "settingsDomainHealth": "الصحة",
   "settingsDomainVehicle": "المركبة",
   "settingsDomainCalendar": "التقويم",
   "settingsDomainEducation": "التعليم",
-  "settingsHouseholdGenerateInviteLoading": "جارٍ إنشاء رمز الدعوة…",
-  "settingsHouseholdGenerateInvite": "إنشاء رمز دعوة",
-  "settingsHouseholdInviteHintQuote": "«الرمز صالح لمدة 72 ساعة. لا يرى العضو الجديد إلا ما تسمح له به».",
-  "settingsHouseholdShareCodeQuote": "«شارك هذا الرمز؛ فهو صالح حتى ينضم شخص واحد».",
-  "settingsHouseholdCodeValid72h": "صالح لمدة 72 ساعة",
-  "settingsHouseholdCopyButton": "نسخ",
-  "settingsHouseholdShareButton": "مشاركة",
   "settingsMemoryHero": "ما يتذكّره الذكاء الاصطناعي.",
   "settingsMemoryFactsCount": "عدد المعلومات المحفوظة: {count}",
   "@settingsMemoryFactsCount": {
@@ -4738,8 +4678,6 @@
   "diagnosticsLastGenerated": "آخر إنشاء",
   "diagnosticsCopyPath": "نسخ المسار",
   "diagnosticsPathCopied": "تم نسخ المسار",
-  "settingsHouseholdBackToSettings": "الإعدادات",
-  "settingsHouseholdCodeCopiedSnack": "نُسخ الرمز إلى الحافظة",
   "aiJournalTitle": "إدخال سريع",
   "aiJournalInstruction": "أخبرني بما فعلته اليوم وسأسجّله لك.",
   "aiJournalHint": "مثل: «تمرّنت 45 دقيقة، وأكلت سلطة دجاج بنحو 500 سعرة، وشربت لترَين من الماء، ودرست الرياضيات 30 دقيقة»",

@@ -2595,13 +2595,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get healthLastBloodPanel => 'सबसे हाल का रक्त जाँच पैनल';
 
   @override
-  String get healthStatusNormal => 'सामान्य';
-
-  @override
   String get healthNutrientPanelHeader => 'पोषक तत्वों का पैनल';
-
-  @override
-  String get healthStatusLow => 'कम';
 
   @override
   String get healthRecordsHeader => 'स्वास्थ्य रिकॉर्ड';
@@ -2874,9 +2868,6 @@ class AppLocalizationsHi extends AppLocalizations {
   String get healthMarkerSearchHint => 'संकेतक खोजें…';
 
   @override
-  String get healthStatusOutOfOptimal => 'इष्टतम सीमा से बाहर';
-
-  @override
   String get healthMarkerNotFound => 'संकेतक नहीं मिला';
 
   @override
@@ -2884,15 +2875,6 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get healthReferenceRange => 'संदर्भ सीमा';
-
-  @override
-  String get healthStatusOptimal => 'इष्टतम';
-
-  @override
-  String get healthStatusBorderlineLong => 'सीमा के करीब';
-
-  @override
-  String get healthStatusHigh => 'ज़्यादा';
 
   @override
   String get healthWhenLow => 'कम होने पर';
@@ -5209,12 +5191,6 @@ class AppLocalizationsHi extends AppLocalizations {
       'कई दिनों के कार्यक्रम — 21 दिनों में सुबह की नई शुरुआत आदि।';
 
   @override
-  String get settingsRowHouseholdTitle => 'घर-परिवार';
-
-  @override
-  String get settingsRowHouseholdSub => 'परिवार / साथी के साथ डेटा साझा करें';
-
-  @override
   String get settingsSectionFinance => 'वित्त';
 
   @override
@@ -5513,98 +5489,10 @@ class AppLocalizationsHi extends AppLocalizations {
   }
 
   @override
-  String get settingsHouseholdCreateDialogTitle => 'घर-परिवार बनाएँ';
-
-  @override
-  String get settingsHouseholdCreateDialogHint => 'घर';
-
-  @override
-  String get settingsHouseholdJoinDialogTitle => 'कोड से जुड़ें';
-
-  @override
-  String get settingsHouseholdJoinedSnack => 'आप घर-परिवार से जुड़ गए।';
-
-  @override
-  String get settingsHouseholdOfflineSnack =>
-      'घर-परिवार साझा करने के लिए पहले खाता बनाएँ — सेटिंग → खाता।';
-
-  @override
   String get settingsDialogDismissButton => 'बंद करें';
 
   @override
   String get settingsDialogConfirmButton => 'ठीक है';
-
-  @override
-  String get settingsHouseholdEmptyHero => 'घर-परिवार।';
-
-  @override
-  String get settingsHouseholdEmptyLabel => 'अभी कोई घर-परिवार नहीं है';
-
-  @override
-  String get settingsHouseholdEmptyQuote =>
-      '“घर-परिवार बनाएँ — आपका साथी, बच्चा या मेहमान आपके चुने क्षेत्रों को आपके साथ साझा कर सकता है।”';
-
-  @override
-  String get settingsHouseholdCreateButton => 'घर-परिवार बनाएँ';
-
-  @override
-  String get settingsHouseholdJoinButton => 'कोड से जुड़ें';
-
-  @override
-  String settingsHouseholdDetailHero(Object name) {
-    return 'घर-परिवार: $name।';
-  }
-
-  @override
-  String settingsHouseholdMembersShares(Object count) {
-    return '$count सदस्य · 5 साझाकरण';
-  }
-
-  @override
-  String get settingsHouseholdFooterPreview =>
-      'आपके चुनाव सहेज दिए गए हैं, लेकिन अभी कुछ साझा नहीं हुआ: सदस्यों के बीच साझाकरण चालू नहीं है। शुरू होने पर डिवाइस से कुछ बाहर जाने से पहले आपको साफ़ बताया जाएगा कि क्या दिखाई देगा।';
-
-  @override
-  String get settingsHouseholdUnavailable =>
-      'साझा घर-परिवार अभी उपलब्ध नहीं है: यह डिवाइस घर-परिवार सेवा से कनेक्ट नहीं हो पा रहा है। कुछ भी सहेजा या साझा नहीं किया गया। आपका अपना डेटा नहीं बदला है।';
-
-  @override
-  String get settingsHouseholdFooter =>
-      'साझाकरण तुरंत होता है; एक सदस्य का दर्ज किया रिकॉर्ड सभी को तुरंत दिखता है। मालिक हमेशा सभी डेटा देख सकता है।';
-
-  @override
-  String get settingsHouseholdSelf => 'आप';
-
-  @override
-  String get settingsHouseholdRoleOwnerQuoted => '“मालिक”';
-
-  @override
-  String settingsHouseholdMemberSince(Object date) {
-    return 'सदस्य\n$date';
-  }
-
-  @override
-  String settingsHouseholdRoleQuoted(Object role) {
-    return '“$role”';
-  }
-
-  @override
-  String get settingsHouseholdRoleOwner => 'मालिक';
-
-  @override
-  String get settingsHouseholdRolePartner => 'साथी';
-
-  @override
-  String get settingsHouseholdRoleGuest => 'मेहमान';
-
-  @override
-  String get settingsHouseholdShareLevelFull => 'पूरी पहुँच';
-
-  @override
-  String get settingsHouseholdShareLevelReadOnly => 'केवल पढ़ने की पहुँच';
-
-  @override
-  String get settingsHouseholdShareNotShared => 'साझा नहीं है';
 
   @override
   String get settingsDomainFinance => 'वित्त';
@@ -5623,30 +5511,6 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get settingsDomainEducation => 'शिक्षा';
-
-  @override
-  String get settingsHouseholdGenerateInviteLoading =>
-      'निमंत्रण कोड बन रहा है…';
-
-  @override
-  String get settingsHouseholdGenerateInvite => 'निमंत्रण कोड बनाएँ';
-
-  @override
-  String get settingsHouseholdInviteHintQuote =>
-      '“कोड 72 घंटे तक मान्य है। नया सदस्य केवल आपकी दी गई अनुमतियाँ देखता है।”';
-
-  @override
-  String get settingsHouseholdShareCodeQuote =>
-      '“यह कोड साझा करें — एक व्यक्ति के जुड़ने तक मान्य है।”';
-
-  @override
-  String get settingsHouseholdCodeValid72h => '72 घंटे तक मान्य';
-
-  @override
-  String get settingsHouseholdCopyButton => 'कॉपी करें';
-
-  @override
-  String get settingsHouseholdShareButton => 'साझा करें';
 
   @override
   String get settingsMemoryHero => 'AI को क्या याद रहता है।';
@@ -10651,13 +10515,6 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get diagnosticsPathCopied => 'पथ कॉपी हो गया';
-
-  @override
-  String get settingsHouseholdBackToSettings => 'सेटिंग';
-
-  @override
-  String get settingsHouseholdCodeCopiedSnack =>
-      'कोड क्लिपबोर्ड में कॉपी हो गया';
 
   @override
   String get aiJournalTitle => 'त्वरित प्रविष्टि';

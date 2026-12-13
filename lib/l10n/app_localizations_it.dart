@@ -2616,13 +2616,7 @@ class AppLocalizationsIt extends AppLocalizations {
   String get healthLastBloodPanel => 'Ultimi esami del sangue';
 
   @override
-  String get healthStatusNormal => 'Normale';
-
-  @override
   String get healthNutrientPanelHeader => 'PROFILO DEI NUTRIENTI';
-
-  @override
-  String get healthStatusLow => 'Basso';
 
   @override
   String get healthRecordsHeader => 'DATI SANITARI';
@@ -2897,9 +2891,6 @@ class AppLocalizationsIt extends AppLocalizations {
   String get healthMarkerSearchHint => 'Cerca parametro…';
 
   @override
-  String get healthStatusOutOfOptimal => 'Fuori dall\'intervallo ottimale';
-
-  @override
   String get healthMarkerNotFound => 'Parametro non trovato';
 
   @override
@@ -2907,15 +2898,6 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get healthReferenceRange => 'Intervallo di riferimento';
-
-  @override
-  String get healthStatusOptimal => 'Ottimale';
-
-  @override
-  String get healthStatusBorderlineLong => 'Al limite';
-
-  @override
-  String get healthStatusHigh => 'Alto';
 
   @override
   String get healthWhenLow => 'Quando è basso';
@@ -5252,13 +5234,6 @@ class AppLocalizationsIt extends AppLocalizations {
       'Programmi su più giorni: ripartenza mattutina di 21 giorni, ecc.';
 
   @override
-  String get settingsRowHouseholdTitle => 'Nucleo familiare';
-
-  @override
-  String get settingsRowHouseholdSub =>
-      'Condividi dati con familiari / partner';
-
-  @override
   String get settingsSectionFinance => 'FINANZE';
 
   @override
@@ -5566,99 +5541,10 @@ class AppLocalizationsIt extends AppLocalizations {
   }
 
   @override
-  String get settingsHouseholdCreateDialogTitle => 'Crea nucleo familiare';
-
-  @override
-  String get settingsHouseholdCreateDialogHint => 'Casa';
-
-  @override
-  String get settingsHouseholdJoinDialogTitle => 'Unisciti tramite codice';
-
-  @override
-  String get settingsHouseholdJoinedSnack =>
-      'Ti sei unito al nucleo familiare.';
-
-  @override
-  String get settingsHouseholdOfflineSnack =>
-      'Per condividere un nucleo familiare, crea prima un account: Impostazioni → Account.';
-
-  @override
   String get settingsDialogDismissButton => 'Ignora';
 
   @override
   String get settingsDialogConfirmButton => 'OK';
-
-  @override
-  String get settingsHouseholdEmptyHero => 'Nucleo familiare.';
-
-  @override
-  String get settingsHouseholdEmptyLabel => 'ANCORA NESSUN NUCLEO FAMILIARE';
-
-  @override
-  String get settingsHouseholdEmptyQuote =>
-      '«Crea un nucleo familiare: partner, figli o ospiti potranno condividere con te le aree che scegli.»';
-
-  @override
-  String get settingsHouseholdCreateButton => 'Crea nucleo familiare';
-
-  @override
-  String get settingsHouseholdJoinButton => 'Unisciti tramite codice';
-
-  @override
-  String settingsHouseholdDetailHero(Object name) {
-    return 'Nucleo familiare: $name.';
-  }
-
-  @override
-  String settingsHouseholdMembersShares(Object count) {
-    return '$count MEMBRI · 5 CONDIVISIONI';
-  }
-
-  @override
-  String get settingsHouseholdFooterPreview =>
-      'Le tue scelte sono salvate, ma non viene ancora condiviso nulla: la condivisione tra membri non è attiva. Quando sarà disponibile, saprai esattamente cosa diventerà visibile prima che qualcosa lasci il dispositivo.';
-
-  @override
-  String get settingsHouseholdUnavailable =>
-      'Il nucleo familiare condiviso non è disponibile: questo dispositivo non riesce a raggiungere il servizio. Non è stato salvato né condiviso nulla. I tuoi dati personali restano invariati.';
-
-  @override
-  String get settingsHouseholdFooter =>
-      'La condivisione avviene in tempo reale: una registrazione di un membro compare subito per tutti. Il proprietario può sempre accedere a tutti i dati.';
-
-  @override
-  String get settingsHouseholdSelf => 'Tu';
-
-  @override
-  String get settingsHouseholdRoleOwnerQuoted => '«proprietario»';
-
-  @override
-  String settingsHouseholdMemberSince(Object date) {
-    return 'membro\n$date';
-  }
-
-  @override
-  String settingsHouseholdRoleQuoted(Object role) {
-    return '«$role»';
-  }
-
-  @override
-  String get settingsHouseholdRoleOwner => 'proprietario';
-
-  @override
-  String get settingsHouseholdRolePartner => 'partner';
-
-  @override
-  String get settingsHouseholdRoleGuest => 'ospite';
-
-  @override
-  String get settingsHouseholdShareLevelFull => 'accesso completo';
-
-  @override
-  String get settingsHouseholdShareLevelReadOnly => 'sola lettura';
-
-  @override
-  String get settingsHouseholdShareNotShared => 'non condiviso';
 
   @override
   String get settingsDomainFinance => 'Finanze';
@@ -5677,30 +5563,6 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get settingsDomainEducation => 'Formazione';
-
-  @override
-  String get settingsHouseholdGenerateInviteLoading =>
-      'Generazione del codice d\'invito…';
-
-  @override
-  String get settingsHouseholdGenerateInvite => 'Genera codice d\'invito';
-
-  @override
-  String get settingsHouseholdInviteHintQuote =>
-      '«Il codice è valido per 72 ore. Un nuovo membro vede solo le autorizzazioni che concedi.»';
-
-  @override
-  String get settingsHouseholdShareCodeQuote =>
-      '«Condividi questo codice: è valido finché una persona si unisce.»';
-
-  @override
-  String get settingsHouseholdCodeValid72h => 'Valido per 72 ore';
-
-  @override
-  String get settingsHouseholdCopyButton => 'Copia';
-
-  @override
-  String get settingsHouseholdShareButton => 'Condividi';
 
   @override
   String get settingsMemoryHero => 'Cosa ricorda l\'IA.';
@@ -10734,12 +10596,6 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get diagnosticsPathCopied => 'Percorso copiato';
-
-  @override
-  String get settingsHouseholdBackToSettings => 'Impostazioni';
-
-  @override
-  String get settingsHouseholdCodeCopiedSnack => 'Codice copiato negli appunti';
 
   @override
   String get aiJournalTitle => 'Inserimento rapido';

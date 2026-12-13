@@ -2571,13 +2571,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get healthLastBloodPanel => 'أحدث تحليل دم';
 
   @override
-  String get healthStatusNormal => 'طبيعي';
-
-  @override
   String get healthNutrientPanelHeader => 'تحليل المغذّيات';
-
-  @override
-  String get healthStatusLow => 'منخفض';
 
   @override
   String get healthRecordsHeader => 'السجلات الصحية';
@@ -2850,9 +2844,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get healthMarkerSearchHint => 'البحث عن مؤشر…';
 
   @override
-  String get healthStatusOutOfOptimal => 'خارج النطاق الأمثل';
-
-  @override
   String get healthMarkerNotFound => 'لم يُعثَر على المؤشر';
 
   @override
@@ -2860,15 +2851,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get healthReferenceRange => 'النطاق المرجعي';
-
-  @override
-  String get healthStatusOptimal => 'أمثل';
-
-  @override
-  String get healthStatusBorderlineLong => 'حدّي';
-
-  @override
-  String get healthStatusHigh => 'مرتفع';
 
   @override
   String get healthWhenLow => 'عند الانخفاض';
@@ -5182,12 +5164,6 @@ class AppLocalizationsAr extends AppLocalizations {
       'برامج متعددة الأيام — مثل إعادة ضبط الصباح خلال 21 يومًا';
 
   @override
-  String get settingsRowHouseholdTitle => 'الأسرة المنزلية';
-
-  @override
-  String get settingsRowHouseholdSub => 'مشاركة البيانات مع الأسرة / الشريك';
-
-  @override
   String get settingsSectionFinance => 'المال';
 
   @override
@@ -5481,98 +5457,10 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get settingsHouseholdCreateDialogTitle => 'إنشاء أسرة منزلية';
-
-  @override
-  String get settingsHouseholdCreateDialogHint => 'المنزل';
-
-  @override
-  String get settingsHouseholdJoinDialogTitle => 'الانضمام برمز';
-
-  @override
-  String get settingsHouseholdJoinedSnack => 'انضممت إلى الأسرة المنزلية.';
-
-  @override
-  String get settingsHouseholdOfflineSnack =>
-      'لمشاركة أسرة منزلية، أنشئ حسابًا أولًا — الإعدادات ← الحساب.';
-
-  @override
   String get settingsDialogDismissButton => 'إغلاق';
 
   @override
   String get settingsDialogConfirmButton => 'حسنًا';
-
-  @override
-  String get settingsHouseholdEmptyHero => 'الأسرة المنزلية.';
-
-  @override
-  String get settingsHouseholdEmptyLabel => 'لا توجد أسرة منزلية بعد';
-
-  @override
-  String get settingsHouseholdEmptyQuote =>
-      '«أنشئ أسرة منزلية؛ ليستطيع شريكك أو طفلك أو ضيفك مشاركتك المجالات التي تختارها».';
-
-  @override
-  String get settingsHouseholdCreateButton => 'إنشاء أسرة منزلية';
-
-  @override
-  String get settingsHouseholdJoinButton => 'الانضمام برمز';
-
-  @override
-  String settingsHouseholdDetailHero(Object name) {
-    return 'الأسرة المنزلية: $name.';
-  }
-
-  @override
-  String settingsHouseholdMembersShares(Object count) {
-    return '$count من الأعضاء · خمس مشاركات';
-  }
-
-  @override
-  String get settingsHouseholdFooterPreview =>
-      'حُفظت اختياراتك، لكن لا تُشارَك أي بيانات بعد؛ فالمشاركة بين الأعضاء غير مفعّلة. عند إطلاقها، ستُعرَض لك بدقة البيانات التي ستصبح مرئية قبل أن يغادر أي شيء جهازك.';
-
-  @override
-  String get settingsHouseholdUnavailable =>
-      'الأسرة المنزلية المشتركة غير متاحة الآن؛ فلا يستطيع هذا الجهاز الوصول إلى خدمتها. لم يُحفَظ أو يُشارَك شيء. بياناتك الخاصة لم تتغيّر.';
-
-  @override
-  String get settingsHouseholdFooter =>
-      'المشاركة فورية؛ يظهر السجل الذي يضيفه عضو فورًا للجميع. يستطيع المالك دائمًا الوصول إلى جميع البيانات.';
-
-  @override
-  String get settingsHouseholdSelf => 'أنت';
-
-  @override
-  String get settingsHouseholdRoleOwnerQuoted => '«مالك»';
-
-  @override
-  String settingsHouseholdMemberSince(Object date) {
-    return 'عضو\n$date';
-  }
-
-  @override
-  String settingsHouseholdRoleQuoted(Object role) {
-    return '«$role»';
-  }
-
-  @override
-  String get settingsHouseholdRoleOwner => 'مالك';
-
-  @override
-  String get settingsHouseholdRolePartner => 'شريك';
-
-  @override
-  String get settingsHouseholdRoleGuest => 'ضيف';
-
-  @override
-  String get settingsHouseholdShareLevelFull => 'وصول كامل';
-
-  @override
-  String get settingsHouseholdShareLevelReadOnly => 'للقراءة فقط';
-
-  @override
-  String get settingsHouseholdShareNotShared => 'غير مشارَك';
 
   @override
   String get settingsDomainFinance => 'المال';
@@ -5591,29 +5479,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get settingsDomainEducation => 'التعليم';
-
-  @override
-  String get settingsHouseholdGenerateInviteLoading => 'جارٍ إنشاء رمز الدعوة…';
-
-  @override
-  String get settingsHouseholdGenerateInvite => 'إنشاء رمز دعوة';
-
-  @override
-  String get settingsHouseholdInviteHintQuote =>
-      '«الرمز صالح لمدة 72 ساعة. لا يرى العضو الجديد إلا ما تسمح له به».';
-
-  @override
-  String get settingsHouseholdShareCodeQuote =>
-      '«شارك هذا الرمز؛ فهو صالح حتى ينضم شخص واحد».';
-
-  @override
-  String get settingsHouseholdCodeValid72h => 'صالح لمدة 72 ساعة';
-
-  @override
-  String get settingsHouseholdCopyButton => 'نسخ';
-
-  @override
-  String get settingsHouseholdShareButton => 'مشاركة';
 
   @override
   String get settingsMemoryHero => 'ما يتذكّره الذكاء الاصطناعي.';
@@ -10603,12 +10468,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get diagnosticsPathCopied => 'تم نسخ المسار';
-
-  @override
-  String get settingsHouseholdBackToSettings => 'الإعدادات';
-
-  @override
-  String get settingsHouseholdCodeCopiedSnack => 'نُسخ الرمز إلى الحافظة';
 
   @override
   String get aiJournalTitle => 'إدخال سريع';

@@ -2594,13 +2594,7 @@ class AppLocalizationsId extends AppLocalizations {
   String get healthLastBloodPanel => 'Panel darah terbaru';
 
   @override
-  String get healthStatusNormal => 'Normal';
-
-  @override
   String get healthNutrientPanelHeader => 'PANEL NUTRISI';
-
-  @override
-  String get healthStatusLow => 'Rendah';
 
   @override
   String get healthRecordsHeader => 'CATATAN KESEHATAN';
@@ -2873,9 +2867,6 @@ class AppLocalizationsId extends AppLocalizations {
   String get healthMarkerSearchHint => 'Cari penanda…';
 
   @override
-  String get healthStatusOutOfOptimal => 'Di luar optimal';
-
-  @override
   String get healthMarkerNotFound => 'Penanda tidak ditemukan';
 
   @override
@@ -2883,15 +2874,6 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get healthReferenceRange => 'Rentang rujukan';
-
-  @override
-  String get healthStatusOptimal => 'Optimal';
-
-  @override
-  String get healthStatusBorderlineLong => 'Batas';
-
-  @override
-  String get healthStatusHigh => 'Tinggi';
 
   @override
   String get healthWhenLow => 'Saat rendah';
@@ -5213,13 +5195,6 @@ class AppLocalizationsId extends AppLocalizations {
       'Program beberapa hari — reset pagi 21 hari, dan lainnya.';
 
   @override
-  String get settingsRowHouseholdTitle => 'Rumah Tangga';
-
-  @override
-  String get settingsRowHouseholdSub =>
-      'Berbagi data dengan keluarga / pasangan';
-
-  @override
   String get settingsSectionFinance => 'KEUANGAN';
 
   @override
@@ -5522,99 +5497,10 @@ class AppLocalizationsId extends AppLocalizations {
   }
 
   @override
-  String get settingsHouseholdCreateDialogTitle => 'Buat rumah tangga';
-
-  @override
-  String get settingsHouseholdCreateDialogHint => 'Beranda';
-
-  @override
-  String get settingsHouseholdJoinDialogTitle => 'Gabung dengan kode';
-
-  @override
-  String get settingsHouseholdJoinedSnack =>
-      'Anda bergabung dengan rumah tangga.';
-
-  @override
-  String get settingsHouseholdOfflineSnack =>
-      'Untuk berbagi rumah tangga, buat akun terlebih dahulu — Pengaturan → Akun.';
-
-  @override
   String get settingsDialogDismissButton => 'Tutup';
 
   @override
   String get settingsDialogConfirmButton => 'OK';
-
-  @override
-  String get settingsHouseholdEmptyHero => 'Rumah Tangga.';
-
-  @override
-  String get settingsHouseholdEmptyLabel => 'BELUM ADA RUMAH TANGGA';
-
-  @override
-  String get settingsHouseholdEmptyQuote =>
-      '\"Buat rumah tangga — pasangan, anak, atau tamu dapat berbagi bidang yang Anda pilih dengan Anda.\"';
-
-  @override
-  String get settingsHouseholdCreateButton => 'Buat rumah tangga';
-
-  @override
-  String get settingsHouseholdJoinButton => 'Gabung dengan kode';
-
-  @override
-  String settingsHouseholdDetailHero(Object name) {
-    return 'Rumah tangga: $name.';
-  }
-
-  @override
-  String settingsHouseholdMembersShares(Object count) {
-    return '$count ANGGOTA · 5 BERBAGI';
-  }
-
-  @override
-  String get settingsHouseholdFooterPreview =>
-      'Pilihan Anda disimpan, tetapi belum ada yang dibagikan: berbagi antaranggota belum diaktifkan. Saat tersedia, Anda akan diberi tahu persis apa yang dapat terlihat sebelum ada yang meninggalkan perangkat.';
-
-  @override
-  String get settingsHouseholdUnavailable =>
-      'Rumah tangga bersama tidak tersedia saat ini: perangkat ini tidak dapat menjangkau layanan rumah tangga. Tidak ada yang disimpan atau dibagikan. Data pribadi Anda tidak berubah.';
-
-  @override
-  String get settingsHouseholdFooter =>
-      'Berbagi berlangsung secara waktu nyata; catatan dari satu anggota langsung muncul untuk semua. Pemilik selalu dapat mengakses semua data.';
-
-  @override
-  String get settingsHouseholdSelf => 'Anda';
-
-  @override
-  String get settingsHouseholdRoleOwnerQuoted => '\"pemilik\"';
-
-  @override
-  String settingsHouseholdMemberSince(Object date) {
-    return 'anggota\n$date';
-  }
-
-  @override
-  String settingsHouseholdRoleQuoted(Object role) {
-    return '\"$role\"';
-  }
-
-  @override
-  String get settingsHouseholdRoleOwner => 'pemilik';
-
-  @override
-  String get settingsHouseholdRolePartner => 'pasangan';
-
-  @override
-  String get settingsHouseholdRoleGuest => 'tamu';
-
-  @override
-  String get settingsHouseholdShareLevelFull => 'akses penuh';
-
-  @override
-  String get settingsHouseholdShareLevelReadOnly => 'hanya baca';
-
-  @override
-  String get settingsHouseholdShareNotShared => 'tidak dibagikan';
 
   @override
   String get settingsDomainFinance => 'Keuangan';
@@ -5633,29 +5519,6 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get settingsDomainEducation => 'Pendidikan';
-
-  @override
-  String get settingsHouseholdGenerateInviteLoading => 'Membuat kode undangan…';
-
-  @override
-  String get settingsHouseholdGenerateInvite => 'Buat kode undangan';
-
-  @override
-  String get settingsHouseholdInviteHintQuote =>
-      '\"Kode berlaku selama 72 jam. Anggota baru hanya melihat izin yang Anda berikan.\"';
-
-  @override
-  String get settingsHouseholdShareCodeQuote =>
-      '\"Bagikan kode ini — berlaku sampai satu orang bergabung.\"';
-
-  @override
-  String get settingsHouseholdCodeValid72h => 'Berlaku selama 72 jam';
-
-  @override
-  String get settingsHouseholdCopyButton => 'Salin';
-
-  @override
-  String get settingsHouseholdShareButton => 'Bagikan';
 
   @override
   String get settingsMemoryHero => 'Yang diingat AI.';
@@ -10664,12 +10527,6 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get diagnosticsPathCopied => 'Jalur disalin';
-
-  @override
-  String get settingsHouseholdBackToSettings => 'Pengaturan';
-
-  @override
-  String get settingsHouseholdCodeCopiedSnack => 'Kode disalin ke papan klip';
 
   @override
   String get aiJournalTitle => 'Entri Cepat';

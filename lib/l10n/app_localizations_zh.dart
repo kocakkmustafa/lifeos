@@ -2481,13 +2481,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get healthLastBloodPanel => '最近一次血液检查';
 
   @override
-  String get healthStatusNormal => '正常';
-
-  @override
   String get healthNutrientPanelHeader => '营养指标组';
-
-  @override
-  String get healthStatusLow => '低';
 
   @override
   String get healthRecordsHeader => '健康记录';
@@ -2757,9 +2751,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get healthMarkerSearchHint => '搜索指标…';
 
   @override
-  String get healthStatusOutOfOptimal => '未处于最佳范围';
-
-  @override
   String get healthMarkerNotFound => '未找到指标';
 
   @override
@@ -2767,15 +2758,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get healthReferenceRange => '参考范围';
-
-  @override
-  String get healthStatusOptimal => '最佳';
-
-  @override
-  String get healthStatusBorderlineLong => '临界';
-
-  @override
-  String get healthStatusHigh => '高';
 
   @override
   String get healthWhenLow => '偏低时';
@@ -5012,12 +4994,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settingsRowProgramsSub => '多日计划，例如 21 天晨间重启';
 
   @override
-  String get settingsRowHouseholdTitle => '家庭';
-
-  @override
-  String get settingsRowHouseholdSub => '与家人 / 伴侣共享数据';
-
-  @override
   String get settingsSectionFinance => '财务';
 
   @override
@@ -5296,96 +5272,10 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get settingsHouseholdCreateDialogTitle => '创建家庭';
-
-  @override
-  String get settingsHouseholdCreateDialogHint => '家';
-
-  @override
-  String get settingsHouseholdJoinDialogTitle => '通过代码加入';
-
-  @override
-  String get settingsHouseholdJoinedSnack => '你已加入家庭。';
-
-  @override
-  String get settingsHouseholdOfflineSnack => '如需共享家庭，请先创建账户：设置 → 账户。';
-
-  @override
   String get settingsDialogDismissButton => '关闭';
 
   @override
   String get settingsDialogConfirmButton => '确定';
-
-  @override
-  String get settingsHouseholdEmptyHero => '家庭。';
-
-  @override
-  String get settingsHouseholdEmptyLabel => '尚未加入家庭';
-
-  @override
-  String get settingsHouseholdEmptyQuote => '“创建家庭，让伴侣、孩子或访客与你共享你所选的领域。”';
-
-  @override
-  String get settingsHouseholdCreateButton => '创建家庭';
-
-  @override
-  String get settingsHouseholdJoinButton => '通过代码加入';
-
-  @override
-  String settingsHouseholdDetailHero(Object name) {
-    return '家庭：$name。';
-  }
-
-  @override
-  String settingsHouseholdMembersShares(Object count) {
-    return '$count 位成员 · 5 项共享';
-  }
-
-  @override
-  String get settingsHouseholdFooterPreview =>
-      '你的选择已保存，但尚未共享任何内容：跨成员共享尚未启用。功能上线时，在任何内容离开设备前，会明确告知你哪些内容将变得可见。';
-
-  @override
-  String get settingsHouseholdUnavailable =>
-      '家庭共享目前不可用：此设备无法连接家庭服务。未保存或共享任何内容，你的个人数据未受影响。';
-
-  @override
-  String get settingsHouseholdFooter =>
-      '共享是实时的；一位成员创建的记录会立即向所有人显示。所有者始终可以访问全部数据。';
-
-  @override
-  String get settingsHouseholdSelf => '你';
-
-  @override
-  String get settingsHouseholdRoleOwnerQuoted => '“所有者”';
-
-  @override
-  String settingsHouseholdMemberSince(Object date) {
-    return '成员\n$date';
-  }
-
-  @override
-  String settingsHouseholdRoleQuoted(Object role) {
-    return '“$role”';
-  }
-
-  @override
-  String get settingsHouseholdRoleOwner => '所有者';
-
-  @override
-  String get settingsHouseholdRolePartner => '伴侣';
-
-  @override
-  String get settingsHouseholdRoleGuest => '访客';
-
-  @override
-  String get settingsHouseholdShareLevelFull => '完全访问';
-
-  @override
-  String get settingsHouseholdShareLevelReadOnly => '只读';
-
-  @override
-  String get settingsHouseholdShareNotShared => '不共享';
 
   @override
   String get settingsDomainFinance => '财务';
@@ -5404,28 +5294,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get settingsDomainEducation => '学习';
-
-  @override
-  String get settingsHouseholdGenerateInviteLoading => '正在生成邀请码…';
-
-  @override
-  String get settingsHouseholdGenerateInvite => '生成邀请码';
-
-  @override
-  String get settingsHouseholdInviteHintQuote =>
-      '“代码在 72 小时内有效。新成员只能看到你授权的内容。”';
-
-  @override
-  String get settingsHouseholdShareCodeQuote => '“分享此代码，有一人加入后即失效。”';
-
-  @override
-  String get settingsHouseholdCodeValid72h => '72 小时内有效';
-
-  @override
-  String get settingsHouseholdCopyButton => '复制';
-
-  @override
-  String get settingsHouseholdShareButton => '分享';
 
   @override
   String get settingsMemoryHero => 'AI 记住的信息。';
@@ -10236,12 +10104,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get diagnosticsPathCopied => '路径已复制';
-
-  @override
-  String get settingsHouseholdBackToSettings => '设置';
-
-  @override
-  String get settingsHouseholdCodeCopiedSnack => '代码已复制到剪贴板';
 
   @override
   String get aiJournalTitle => '快速记录';
@@ -16671,13 +16533,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get healthLastBloodPanel => '最近一次血液检查';
 
   @override
-  String get healthStatusNormal => '正常';
-
-  @override
   String get healthNutrientPanelHeader => '营养指标组';
-
-  @override
-  String get healthStatusLow => '低';
 
   @override
   String get healthRecordsHeader => '健康记录';
@@ -16947,9 +16803,6 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get healthMarkerSearchHint => '搜索指标…';
 
   @override
-  String get healthStatusOutOfOptimal => '未处于最佳范围';
-
-  @override
   String get healthMarkerNotFound => '未找到指标';
 
   @override
@@ -16957,15 +16810,6 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get healthReferenceRange => '参考范围';
-
-  @override
-  String get healthStatusOptimal => '最佳';
-
-  @override
-  String get healthStatusBorderlineLong => '临界';
-
-  @override
-  String get healthStatusHigh => '高';
 
   @override
   String get healthWhenLow => '偏低时';
@@ -19202,12 +19046,6 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get settingsRowProgramsSub => '多日计划，例如 21 天晨间重启';
 
   @override
-  String get settingsRowHouseholdTitle => '家庭';
-
-  @override
-  String get settingsRowHouseholdSub => '与家人 / 伴侣共享数据';
-
-  @override
   String get settingsSectionFinance => '财务';
 
   @override
@@ -19486,96 +19324,10 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   }
 
   @override
-  String get settingsHouseholdCreateDialogTitle => '创建家庭';
-
-  @override
-  String get settingsHouseholdCreateDialogHint => '家';
-
-  @override
-  String get settingsHouseholdJoinDialogTitle => '通过代码加入';
-
-  @override
-  String get settingsHouseholdJoinedSnack => '你已加入家庭。';
-
-  @override
-  String get settingsHouseholdOfflineSnack => '如需共享家庭，请先创建账户：设置 → 账户。';
-
-  @override
   String get settingsDialogDismissButton => '关闭';
 
   @override
   String get settingsDialogConfirmButton => '确定';
-
-  @override
-  String get settingsHouseholdEmptyHero => '家庭。';
-
-  @override
-  String get settingsHouseholdEmptyLabel => '尚未加入家庭';
-
-  @override
-  String get settingsHouseholdEmptyQuote => '“创建家庭，让伴侣、孩子或访客与你共享你所选的领域。”';
-
-  @override
-  String get settingsHouseholdCreateButton => '创建家庭';
-
-  @override
-  String get settingsHouseholdJoinButton => '通过代码加入';
-
-  @override
-  String settingsHouseholdDetailHero(Object name) {
-    return '家庭：$name。';
-  }
-
-  @override
-  String settingsHouseholdMembersShares(Object count) {
-    return '$count 位成员 · 5 项共享';
-  }
-
-  @override
-  String get settingsHouseholdFooterPreview =>
-      '你的选择已保存，但尚未共享任何内容：跨成员共享尚未启用。功能上线时，在任何内容离开设备前，会明确告知你哪些内容将变得可见。';
-
-  @override
-  String get settingsHouseholdUnavailable =>
-      '家庭共享目前不可用：此设备无法连接家庭服务。未保存或共享任何内容，你的个人数据未受影响。';
-
-  @override
-  String get settingsHouseholdFooter =>
-      '共享是实时的；一位成员创建的记录会立即向所有人显示。所有者始终可以访问全部数据。';
-
-  @override
-  String get settingsHouseholdSelf => '你';
-
-  @override
-  String get settingsHouseholdRoleOwnerQuoted => '“所有者”';
-
-  @override
-  String settingsHouseholdMemberSince(Object date) {
-    return '成员\n$date';
-  }
-
-  @override
-  String settingsHouseholdRoleQuoted(Object role) {
-    return '“$role”';
-  }
-
-  @override
-  String get settingsHouseholdRoleOwner => '所有者';
-
-  @override
-  String get settingsHouseholdRolePartner => '伴侣';
-
-  @override
-  String get settingsHouseholdRoleGuest => '访客';
-
-  @override
-  String get settingsHouseholdShareLevelFull => '完全访问';
-
-  @override
-  String get settingsHouseholdShareLevelReadOnly => '只读';
-
-  @override
-  String get settingsHouseholdShareNotShared => '不共享';
 
   @override
   String get settingsDomainFinance => '财务';
@@ -19594,28 +19346,6 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get settingsDomainEducation => '学习';
-
-  @override
-  String get settingsHouseholdGenerateInviteLoading => '正在生成邀请码…';
-
-  @override
-  String get settingsHouseholdGenerateInvite => '生成邀请码';
-
-  @override
-  String get settingsHouseholdInviteHintQuote =>
-      '“代码在 72 小时内有效。新成员只能看到你授权的内容。”';
-
-  @override
-  String get settingsHouseholdShareCodeQuote => '“分享此代码，有一人加入后即失效。”';
-
-  @override
-  String get settingsHouseholdCodeValid72h => '72 小时内有效';
-
-  @override
-  String get settingsHouseholdCopyButton => '复制';
-
-  @override
-  String get settingsHouseholdShareButton => '分享';
 
   @override
   String get settingsMemoryHero => 'AI 记住的信息。';
@@ -24426,12 +24156,6 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get diagnosticsPathCopied => '路径已复制';
-
-  @override
-  String get settingsHouseholdBackToSettings => '设置';
-
-  @override
-  String get settingsHouseholdCodeCopiedSnack => '代码已复制到剪贴板';
 
   @override
   String get aiJournalTitle => '快速记录';

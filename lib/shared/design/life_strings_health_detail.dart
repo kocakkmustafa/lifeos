@@ -12,17 +12,6 @@ extension LifeStringsHealthDetail on LifeStrings {
   String bloodLastTest(String date) =>
       _t('Son tahlil · $date', 'Latest test · $date');
   String get bloodValuesWord => _t('değer', 'values');
-  String bloodOutOfRangeCaption(int n) => n == 0
-      ? _t(
-          'Tüm değerler referans aralığında',
-          'All values are within the reference range',
-        )
-      : _t(
-          '$n değer referans aralığının dışında',
-          '$n values outside the reference range',
-        );
-  String get bloodOutOfRangeSection => _t('Aralık dışı', 'Out of range');
-  String get bloodOtherSection => _t('Diğer değerler', 'Other values');
   String bloodReference(String low, String high, String unit) =>
       _t('referans $low–$high $unit', 'reference $low–$high $unit');
   String get thisValue => _t('Bu değer', 'This value');

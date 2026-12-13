@@ -4751,23 +4751,11 @@ abstract class AppLocalizations {
   /// **'Latest blood panel'**
   String get healthLastBloodPanel;
 
-  /// No description provided for @healthStatusNormal.
-  ///
-  /// In en, this message translates to:
-  /// **'Normal'**
-  String get healthStatusNormal;
-
   /// No description provided for @healthNutrientPanelHeader.
   ///
   /// In en, this message translates to:
   /// **'NUTRIENT PANEL'**
   String get healthNutrientPanelHeader;
-
-  /// No description provided for @healthStatusLow.
-  ///
-  /// In en, this message translates to:
-  /// **'Low'**
-  String get healthStatusLow;
 
   /// No description provided for @healthRecordsHeader.
   ///
@@ -5255,12 +5243,6 @@ abstract class AppLocalizations {
   /// **'Search marker…'**
   String get healthMarkerSearchHint;
 
-  /// No description provided for @healthStatusOutOfOptimal.
-  ///
-  /// In en, this message translates to:
-  /// **'Outside optimal'**
-  String get healthStatusOutOfOptimal;
-
   /// No description provided for @healthMarkerNotFound.
   ///
   /// In en, this message translates to:
@@ -5278,24 +5260,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Reference range'**
   String get healthReferenceRange;
-
-  /// No description provided for @healthStatusOptimal.
-  ///
-  /// In en, this message translates to:
-  /// **'Optimal'**
-  String get healthStatusOptimal;
-
-  /// No description provided for @healthStatusBorderlineLong.
-  ///
-  /// In en, this message translates to:
-  /// **'Borderline'**
-  String get healthStatusBorderlineLong;
-
-  /// No description provided for @healthStatusHigh.
-  ///
-  /// In en, this message translates to:
-  /// **'High'**
-  String get healthStatusHigh;
 
   /// No description provided for @healthWhenLow.
   ///
@@ -9591,18 +9555,6 @@ abstract class AppLocalizations {
   /// **'Multi-day programs — 21-day morning reset, etc.'**
   String get settingsRowProgramsSub;
 
-  /// No description provided for @settingsRowHouseholdTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Household'**
-  String get settingsRowHouseholdTitle;
-
-  /// No description provided for @settingsRowHouseholdSub.
-  ///
-  /// In en, this message translates to:
-  /// **'Share data with family / partner'**
-  String get settingsRowHouseholdSub;
-
   /// No description provided for @settingsSectionFinance.
   ///
   /// In en, this message translates to:
@@ -10125,36 +10077,6 @@ abstract class AppLocalizations {
   /// **'Could not delete account: {error}'**
   String settingsAccountDeleteFailedSnack(Object error);
 
-  /// No description provided for @settingsHouseholdCreateDialogTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Create household'**
-  String get settingsHouseholdCreateDialogTitle;
-
-  /// No description provided for @settingsHouseholdCreateDialogHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Home'**
-  String get settingsHouseholdCreateDialogHint;
-
-  /// No description provided for @settingsHouseholdJoinDialogTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Join by code'**
-  String get settingsHouseholdJoinDialogTitle;
-
-  /// No description provided for @settingsHouseholdJoinedSnack.
-  ///
-  /// In en, this message translates to:
-  /// **'You joined the household.'**
-  String get settingsHouseholdJoinedSnack;
-
-  /// No description provided for @settingsHouseholdOfflineSnack.
-  ///
-  /// In en, this message translates to:
-  /// **'To share a household, first create an account — Settings → Account.'**
-  String get settingsHouseholdOfflineSnack;
-
   /// No description provided for @settingsDialogDismissButton.
   ///
   /// In en, this message translates to:
@@ -10166,126 +10088,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'OK'**
   String get settingsDialogConfirmButton;
-
-  /// No description provided for @settingsHouseholdEmptyHero.
-  ///
-  /// In en, this message translates to:
-  /// **'Household.'**
-  String get settingsHouseholdEmptyHero;
-
-  /// No description provided for @settingsHouseholdEmptyLabel.
-  ///
-  /// In en, this message translates to:
-  /// **'NO HOUSEHOLD YET'**
-  String get settingsHouseholdEmptyLabel;
-
-  /// No description provided for @settingsHouseholdEmptyQuote.
-  ///
-  /// In en, this message translates to:
-  /// **'\"Create a household — your partner, child or guest can share the areas you choose with you.\"'**
-  String get settingsHouseholdEmptyQuote;
-
-  /// No description provided for @settingsHouseholdCreateButton.
-  ///
-  /// In en, this message translates to:
-  /// **'Create household'**
-  String get settingsHouseholdCreateButton;
-
-  /// No description provided for @settingsHouseholdJoinButton.
-  ///
-  /// In en, this message translates to:
-  /// **'Join by code'**
-  String get settingsHouseholdJoinButton;
-
-  /// No description provided for @settingsHouseholdDetailHero.
-  ///
-  /// In en, this message translates to:
-  /// **'Household: {name}.'**
-  String settingsHouseholdDetailHero(Object name);
-
-  /// No description provided for @settingsHouseholdMembersShares.
-  ///
-  /// In en, this message translates to:
-  /// **'{count} MEMBERS · 5 SHARES'**
-  String settingsHouseholdMembersShares(Object count);
-
-  /// No description provided for @settingsHouseholdFooterPreview.
-  ///
-  /// In en, this message translates to:
-  /// **'Your choices are saved, but nothing is shared yet: cross-member sharing isn\'t switched on. When it goes live you\'ll be told exactly what becomes visible before anything leaves your device.'**
-  String get settingsHouseholdFooterPreview;
-
-  /// No description provided for @settingsHouseholdUnavailable.
-  ///
-  /// In en, this message translates to:
-  /// **'Shared household isn\'t available right now: this device can\'t reach the household service. Nothing has been saved or shared. Your own data is untouched.'**
-  String get settingsHouseholdUnavailable;
-
-  /// No description provided for @settingsHouseholdFooter.
-  ///
-  /// In en, this message translates to:
-  /// **'Sharing is real-time; a record made by one member appears instantly for everyone. The owner can always access all data.'**
-  String get settingsHouseholdFooter;
-
-  /// No description provided for @settingsHouseholdSelf.
-  ///
-  /// In en, this message translates to:
-  /// **'You'**
-  String get settingsHouseholdSelf;
-
-  /// No description provided for @settingsHouseholdRoleOwnerQuoted.
-  ///
-  /// In en, this message translates to:
-  /// **'\"owner\"'**
-  String get settingsHouseholdRoleOwnerQuoted;
-
-  /// No description provided for @settingsHouseholdMemberSince.
-  ///
-  /// In en, this message translates to:
-  /// **'member\n{date}'**
-  String settingsHouseholdMemberSince(Object date);
-
-  /// No description provided for @settingsHouseholdRoleQuoted.
-  ///
-  /// In en, this message translates to:
-  /// **'\"{role}\"'**
-  String settingsHouseholdRoleQuoted(Object role);
-
-  /// No description provided for @settingsHouseholdRoleOwner.
-  ///
-  /// In en, this message translates to:
-  /// **'owner'**
-  String get settingsHouseholdRoleOwner;
-
-  /// No description provided for @settingsHouseholdRolePartner.
-  ///
-  /// In en, this message translates to:
-  /// **'partner'**
-  String get settingsHouseholdRolePartner;
-
-  /// No description provided for @settingsHouseholdRoleGuest.
-  ///
-  /// In en, this message translates to:
-  /// **'guest'**
-  String get settingsHouseholdRoleGuest;
-
-  /// No description provided for @settingsHouseholdShareLevelFull.
-  ///
-  /// In en, this message translates to:
-  /// **'full access'**
-  String get settingsHouseholdShareLevelFull;
-
-  /// No description provided for @settingsHouseholdShareLevelReadOnly.
-  ///
-  /// In en, this message translates to:
-  /// **'read-only'**
-  String get settingsHouseholdShareLevelReadOnly;
-
-  /// No description provided for @settingsHouseholdShareNotShared.
-  ///
-  /// In en, this message translates to:
-  /// **'not shared'**
-  String get settingsHouseholdShareNotShared;
 
   /// No description provided for @settingsDomainFinance.
   ///
@@ -10322,48 +10124,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Education'**
   String get settingsDomainEducation;
-
-  /// No description provided for @settingsHouseholdGenerateInviteLoading.
-  ///
-  /// In en, this message translates to:
-  /// **'Generating invite code…'**
-  String get settingsHouseholdGenerateInviteLoading;
-
-  /// No description provided for @settingsHouseholdGenerateInvite.
-  ///
-  /// In en, this message translates to:
-  /// **'Generate invite code'**
-  String get settingsHouseholdGenerateInvite;
-
-  /// No description provided for @settingsHouseholdInviteHintQuote.
-  ///
-  /// In en, this message translates to:
-  /// **'\"The code is valid for 72 hours. A new member only sees the permissions you grant.\"'**
-  String get settingsHouseholdInviteHintQuote;
-
-  /// No description provided for @settingsHouseholdShareCodeQuote.
-  ///
-  /// In en, this message translates to:
-  /// **'\"Share this code — valid until one person joins.\"'**
-  String get settingsHouseholdShareCodeQuote;
-
-  /// No description provided for @settingsHouseholdCodeValid72h.
-  ///
-  /// In en, this message translates to:
-  /// **'Valid for 72 hours'**
-  String get settingsHouseholdCodeValid72h;
-
-  /// No description provided for @settingsHouseholdCopyButton.
-  ///
-  /// In en, this message translates to:
-  /// **'Copy'**
-  String get settingsHouseholdCopyButton;
-
-  /// No description provided for @settingsHouseholdShareButton.
-  ///
-  /// In en, this message translates to:
-  /// **'Share'**
-  String get settingsHouseholdShareButton;
 
   /// No description provided for @settingsMemoryHero.
   ///
@@ -19174,18 +18934,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Path copied'**
   String get diagnosticsPathCopied;
-
-  /// No description provided for @settingsHouseholdBackToSettings.
-  ///
-  /// In en, this message translates to:
-  /// **'Settings'**
-  String get settingsHouseholdBackToSettings;
-
-  /// No description provided for @settingsHouseholdCodeCopiedSnack.
-  ///
-  /// In en, this message translates to:
-  /// **'Code copied to clipboard'**
-  String get settingsHouseholdCodeCopiedSnack;
 
   /// No description provided for @aiJournalTitle.
   ///

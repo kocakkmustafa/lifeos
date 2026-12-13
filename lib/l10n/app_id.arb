@@ -1064,9 +1064,7 @@
   "healthVitalTrendsHeader": "TREN TANDA VITAL",
   "healthBloodPanelHeader": "PANEL DARAH",
   "healthLastBloodPanel": "Panel darah terbaru",
-  "healthStatusNormal": "Normal",
   "healthNutrientPanelHeader": "PANEL NUTRISI",
-  "healthStatusLow": "Rendah",
   "healthRecordsHeader": "CATATAN KESEHATAN",
   "healthAllergies": "Alergi",
   "healthNotRecorded": "Belum dicatat",
@@ -1208,13 +1206,9 @@
     }
   },
   "healthMarkerSearchHint": "Cari penanda…",
-  "healthStatusOutOfOptimal": "Di luar optimal",
   "healthMarkerNotFound": "Penanda tidak ditemukan",
   "healthEnterNewValue": "Masukkan nilai baru",
   "healthReferenceRange": "Rentang rujukan",
-  "healthStatusOptimal": "Optimal",
-  "healthStatusBorderlineLong": "Batas",
-  "healthStatusHigh": "Tinggi",
   "healthWhenLow": "Saat rendah",
   "healthWhenHigh": "Saat tinggi",
   "healthImpactDisclaimer": "Kemungkinan keterkaitan, bukan diagnosis — diskusikan setiap hasil dengan tenaga medis.",
@@ -2098,8 +2092,6 @@
   "settingsRowBrainSettingsSub": "Status model + unduh + privasi + reset Otak",
   "settingsRowProgramsTitle": "Program",
   "settingsRowProgramsSub": "Program beberapa hari — reset pagi 21 hari, dan lainnya.",
-  "settingsRowHouseholdTitle": "Rumah Tangga",
-  "settingsRowHouseholdSub": "Berbagi data dengan keluarga / pasangan",
   "settingsSectionFinance": "KEUANGAN",
   "settingsRowCategoryRulesTitle": "Aturan kategori otomatis",
   "settingsRowCategoryRulesSub": "Penjual → penetapan kategori",
@@ -2192,66 +2184,14 @@
       "error": {}
     }
   },
-  "settingsHouseholdCreateDialogTitle": "Buat rumah tangga",
-  "settingsHouseholdCreateDialogHint": "Beranda",
-  "settingsHouseholdJoinDialogTitle": "Gabung dengan kode",
-  "settingsHouseholdJoinedSnack": "Anda bergabung dengan rumah tangga.",
-  "settingsHouseholdOfflineSnack": "Untuk berbagi rumah tangga, buat akun terlebih dahulu — Pengaturan → Akun.",
   "settingsDialogDismissButton": "Tutup",
   "settingsDialogConfirmButton": "OK",
-  "settingsHouseholdEmptyHero": "Rumah Tangga.",
-  "settingsHouseholdEmptyLabel": "BELUM ADA RUMAH TANGGA",
-  "settingsHouseholdEmptyQuote": "\"Buat rumah tangga — pasangan, anak, atau tamu dapat berbagi bidang yang Anda pilih dengan Anda.\"",
-  "settingsHouseholdCreateButton": "Buat rumah tangga",
-  "settingsHouseholdJoinButton": "Gabung dengan kode",
-  "settingsHouseholdDetailHero": "Rumah tangga: {name}.",
-  "@settingsHouseholdDetailHero": {
-    "placeholders": {
-      "name": {}
-    }
-  },
-  "settingsHouseholdMembersShares": "{count} ANGGOTA · 5 BERBAGI",
-  "@settingsHouseholdMembersShares": {
-    "placeholders": {
-      "count": {}
-    }
-  },
-  "settingsHouseholdFooterPreview": "Pilihan Anda disimpan, tetapi belum ada yang dibagikan: berbagi antaranggota belum diaktifkan. Saat tersedia, Anda akan diberi tahu persis apa yang dapat terlihat sebelum ada yang meninggalkan perangkat.",
-  "settingsHouseholdUnavailable": "Rumah tangga bersama tidak tersedia saat ini: perangkat ini tidak dapat menjangkau layanan rumah tangga. Tidak ada yang disimpan atau dibagikan. Data pribadi Anda tidak berubah.",
-  "settingsHouseholdFooter": "Berbagi berlangsung secara waktu nyata; catatan dari satu anggota langsung muncul untuk semua. Pemilik selalu dapat mengakses semua data.",
-  "settingsHouseholdSelf": "Anda",
-  "settingsHouseholdRoleOwnerQuoted": "\"pemilik\"",
-  "settingsHouseholdMemberSince": "anggota\n{date}",
-  "@settingsHouseholdMemberSince": {
-    "placeholders": {
-      "date": {}
-    }
-  },
-  "settingsHouseholdRoleQuoted": "\"{role}\"",
-  "@settingsHouseholdRoleQuoted": {
-    "placeholders": {
-      "role": {}
-    }
-  },
-  "settingsHouseholdRoleOwner": "pemilik",
-  "settingsHouseholdRolePartner": "pasangan",
-  "settingsHouseholdRoleGuest": "tamu",
-  "settingsHouseholdShareLevelFull": "akses penuh",
-  "settingsHouseholdShareLevelReadOnly": "hanya baca",
-  "settingsHouseholdShareNotShared": "tidak dibagikan",
   "settingsDomainFinance": "Keuangan",
   "settingsDomainLife": "Kehidupan",
   "settingsDomainHealth": "Kesehatan",
   "settingsDomainVehicle": "Kendaraan",
   "settingsDomainCalendar": "Kalender",
   "settingsDomainEducation": "Pendidikan",
-  "settingsHouseholdGenerateInviteLoading": "Membuat kode undangan…",
-  "settingsHouseholdGenerateInvite": "Buat kode undangan",
-  "settingsHouseholdInviteHintQuote": "\"Kode berlaku selama 72 jam. Anggota baru hanya melihat izin yang Anda berikan.\"",
-  "settingsHouseholdShareCodeQuote": "\"Bagikan kode ini — berlaku sampai satu orang bergabung.\"",
-  "settingsHouseholdCodeValid72h": "Berlaku selama 72 jam",
-  "settingsHouseholdCopyButton": "Salin",
-  "settingsHouseholdShareButton": "Bagikan",
   "settingsMemoryHero": "Yang diingat AI.",
   "settingsMemoryFactsCount": "{count} FAKTA DISIMPAN",
   "@settingsMemoryFactsCount": {
@@ -4738,8 +4678,6 @@
   "diagnosticsLastGenerated": "Terakhir dibuat",
   "diagnosticsCopyPath": "Salin jalur",
   "diagnosticsPathCopied": "Jalur disalin",
-  "settingsHouseholdBackToSettings": "Pengaturan",
-  "settingsHouseholdCodeCopiedSnack": "Kode disalin ke papan klip",
   "aiJournalTitle": "Entri Cepat",
   "aiJournalInstruction": "Ceritakan apa yang Anda lakukan hari ini dan saya akan mencatatnya.",
   "aiJournalHint": "mis. \"Latihan selama 45 menit, makan salad ayam ~500 kalori, minum 2L air, belajar matematika selama 30 menit\"",

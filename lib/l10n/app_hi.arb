@@ -1064,9 +1064,7 @@
   "healthVitalTrendsHeader": "महत्वपूर्ण शारीरिक मापों के रुझान",
   "healthBloodPanelHeader": "रक्त जाँच पैनल",
   "healthLastBloodPanel": "सबसे हाल का रक्त जाँच पैनल",
-  "healthStatusNormal": "सामान्य",
   "healthNutrientPanelHeader": "पोषक तत्वों का पैनल",
-  "healthStatusLow": "कम",
   "healthRecordsHeader": "स्वास्थ्य रिकॉर्ड",
   "healthAllergies": "एलर्जी",
   "healthNotRecorded": "दर्ज नहीं है",
@@ -1208,13 +1206,9 @@
     }
   },
   "healthMarkerSearchHint": "संकेतक खोजें…",
-  "healthStatusOutOfOptimal": "इष्टतम सीमा से बाहर",
   "healthMarkerNotFound": "संकेतक नहीं मिला",
   "healthEnterNewValue": "नया मान दर्ज करें",
   "healthReferenceRange": "संदर्भ सीमा",
-  "healthStatusOptimal": "इष्टतम",
-  "healthStatusBorderlineLong": "सीमा के करीब",
-  "healthStatusHigh": "ज़्यादा",
   "healthWhenLow": "कम होने पर",
   "healthWhenHigh": "ज़्यादा होने पर",
   "healthImpactDisclaimer": "ये संभावित संबंध हैं, निदान नहीं — किसी भी नतीजे पर चिकित्सक से चर्चा करें।",
@@ -2097,8 +2091,6 @@
   "settingsRowBrainSettingsSub": "मॉडल की स्थिति + डाउनलोड + गोपनीयता + ब्रेन रीसेट",
   "settingsRowProgramsTitle": "कार्यक्रम",
   "settingsRowProgramsSub": "कई दिनों के कार्यक्रम — 21 दिनों में सुबह की नई शुरुआत आदि।",
-  "settingsRowHouseholdTitle": "घर-परिवार",
-  "settingsRowHouseholdSub": "परिवार / साथी के साथ डेटा साझा करें",
   "settingsSectionFinance": "वित्त",
   "settingsRowCategoryRulesTitle": "अपने आप श्रेणी तय करने के नियम",
   "settingsRowCategoryRulesSub": "विक्रेता → श्रेणी तय करना",
@@ -2191,66 +2183,14 @@
       "error": {}
     }
   },
-  "settingsHouseholdCreateDialogTitle": "घर-परिवार बनाएँ",
-  "settingsHouseholdCreateDialogHint": "घर",
-  "settingsHouseholdJoinDialogTitle": "कोड से जुड़ें",
-  "settingsHouseholdJoinedSnack": "आप घर-परिवार से जुड़ गए।",
-  "settingsHouseholdOfflineSnack": "घर-परिवार साझा करने के लिए पहले खाता बनाएँ — सेटिंग → खाता।",
   "settingsDialogDismissButton": "बंद करें",
   "settingsDialogConfirmButton": "ठीक है",
-  "settingsHouseholdEmptyHero": "घर-परिवार।",
-  "settingsHouseholdEmptyLabel": "अभी कोई घर-परिवार नहीं है",
-  "settingsHouseholdEmptyQuote": "“घर-परिवार बनाएँ — आपका साथी, बच्चा या मेहमान आपके चुने क्षेत्रों को आपके साथ साझा कर सकता है।”",
-  "settingsHouseholdCreateButton": "घर-परिवार बनाएँ",
-  "settingsHouseholdJoinButton": "कोड से जुड़ें",
-  "settingsHouseholdDetailHero": "घर-परिवार: {name}।",
-  "@settingsHouseholdDetailHero": {
-    "placeholders": {
-      "name": {}
-    }
-  },
-  "settingsHouseholdMembersShares": "{count} सदस्य · 5 साझाकरण",
-  "@settingsHouseholdMembersShares": {
-    "placeholders": {
-      "count": {}
-    }
-  },
-  "settingsHouseholdFooterPreview": "आपके चुनाव सहेज दिए गए हैं, लेकिन अभी कुछ साझा नहीं हुआ: सदस्यों के बीच साझाकरण चालू नहीं है। शुरू होने पर डिवाइस से कुछ बाहर जाने से पहले आपको साफ़ बताया जाएगा कि क्या दिखाई देगा।",
-  "settingsHouseholdUnavailable": "साझा घर-परिवार अभी उपलब्ध नहीं है: यह डिवाइस घर-परिवार सेवा से कनेक्ट नहीं हो पा रहा है। कुछ भी सहेजा या साझा नहीं किया गया। आपका अपना डेटा नहीं बदला है।",
-  "settingsHouseholdFooter": "साझाकरण तुरंत होता है; एक सदस्य का दर्ज किया रिकॉर्ड सभी को तुरंत दिखता है। मालिक हमेशा सभी डेटा देख सकता है।",
-  "settingsHouseholdSelf": "आप",
-  "settingsHouseholdRoleOwnerQuoted": "“मालिक”",
-  "settingsHouseholdMemberSince": "सदस्य\n{date}",
-  "@settingsHouseholdMemberSince": {
-    "placeholders": {
-      "date": {}
-    }
-  },
-  "settingsHouseholdRoleQuoted": "“{role}”",
-  "@settingsHouseholdRoleQuoted": {
-    "placeholders": {
-      "role": {}
-    }
-  },
-  "settingsHouseholdRoleOwner": "मालिक",
-  "settingsHouseholdRolePartner": "साथी",
-  "settingsHouseholdRoleGuest": "मेहमान",
-  "settingsHouseholdShareLevelFull": "पूरी पहुँच",
-  "settingsHouseholdShareLevelReadOnly": "केवल पढ़ने की पहुँच",
-  "settingsHouseholdShareNotShared": "साझा नहीं है",
   "settingsDomainFinance": "वित्त",
   "settingsDomainLife": "जीवन",
   "settingsDomainHealth": "स्वास्थ्य",
   "settingsDomainVehicle": "वाहन",
   "settingsDomainCalendar": "कैलेंडर",
   "settingsDomainEducation": "शिक्षा",
-  "settingsHouseholdGenerateInviteLoading": "निमंत्रण कोड बन रहा है…",
-  "settingsHouseholdGenerateInvite": "निमंत्रण कोड बनाएँ",
-  "settingsHouseholdInviteHintQuote": "“कोड 72 घंटे तक मान्य है। नया सदस्य केवल आपकी दी गई अनुमतियाँ देखता है।”",
-  "settingsHouseholdShareCodeQuote": "“यह कोड साझा करें — एक व्यक्ति के जुड़ने तक मान्य है।”",
-  "settingsHouseholdCodeValid72h": "72 घंटे तक मान्य",
-  "settingsHouseholdCopyButton": "कॉपी करें",
-  "settingsHouseholdShareButton": "साझा करें",
   "settingsMemoryHero": "AI को क्या याद रहता है।",
   "settingsMemoryFactsCount": "{count} बातें सहेजी गईं",
   "@settingsMemoryFactsCount": {
@@ -4735,8 +4675,6 @@
   "diagnosticsLastGenerated": "पिछली बार बनाया गया",
   "diagnosticsCopyPath": "पथ कॉपी करें",
   "diagnosticsPathCopied": "पथ कॉपी हो गया",
-  "settingsHouseholdBackToSettings": "सेटिंग",
-  "settingsHouseholdCodeCopiedSnack": "कोड क्लिपबोर्ड में कॉपी हो गया",
   "aiJournalTitle": "त्वरित प्रविष्टि",
   "aiJournalInstruction": "बताएँ कि आज आपने क्या किया और मैं उसे आपके लिए दर्ज कर दूँगा।",
   "aiJournalHint": "जैसे \"45 मिनट व्यायाम किया, चिकन सलाद खाया ~500cal, 2L पानी पिया, 30 मिनट गणित पढ़ा\"",
