@@ -6,6 +6,7 @@ import 'package:crypto/crypto.dart' as digest;
 import 'package:hive_ce/hive.dart';
 import 'package:path/path.dart' as p;
 
+import 'package:lifeos/core/database/encrypted_migration_guard.dart';
 import 'package:lifeos/core/security/hive_encryption_service.dart';
 import 'package:lifeos/core/transfer/transfer_database.dart';
 import 'package:lifeos/core/transfer/transfer_export_service.dart'
@@ -144,6 +145,23 @@ class HiveBoxTransferValidator implements TransferHiveValidator {
     // korunur (hive_service.dart `_appMetaKeysSurvivingWipe`).
     'entitlementScopeAdopted',
     'entitlementAdoptedBy',
+    // LIFE-245: profil/seri sahiplenme işareti; açılışta, devralınacak bir
+    // şey yokken bile yazılır. KURULUMU anlatır, kişiyi değil (aynı gerekçe,
+    // `_appMetaKeysSurvivingWipe`).
+    'profileStreakScopeAdopted',
+    'profileStreakAdoptedBy',
+    // LIFE-246: sağlık günlüğü sahiplenme işareti; aynı gerekçe (kurulumu
+    // anlatır, kişiyi değil; açılışta devralınacak bir şey yokken de yazılır).
+    'healthEntriesScopeAdopted',
+    'healthEntriesAdoptedBy',
+    // LIFE-247: misafir verisinin cihazın İLK hesabına bir kez geçtiğinin
+    // kaydı (sahip kapsamı + birim durumları); kurulumu anlatır, kişiyi değil;
+    // aynı gerekçeyle silmede korunur (`_appMetaKeysSurvivingWipe`).
+    'guestDataClaim',
+    // LIFE-249: günlük (`journal_entries`) sahiplenme işareti; aynı gerekçe
+    // (kurulumu anlatır; `JournalStore.adopt` yazar, silmede korunur).
+    'journalScopeAdopted',
+    'journalAdoptedBy',
     'medicalDisclaimerAccepted',
     'uiLocaleTag',
     'appearanceTheme',
@@ -166,8 +184,13 @@ class HiveBoxTransferValidator implements TransferHiveValidator {
   /// Gerekçe (kurulumu mu kişiyi mi anlatır): hepsi kişinin girdisini, seçimini
   /// ya da kullanım geçmişini taşır (profil, hedefler, hatırlatıcılar, PERMA/
   /// SWLS/OKR/alışkanlık kayıtları, sağlık eşitleme zamanı, inceleme istemi
-  /// sayacı, sağlayıcı/yerel yapay zekâ rızası) ya da yalnız geliştirici/E2E
-  /// kancasıdır (`debugPremiumOverride`, `e2eAuthUser`); belirsizde "kişiyi
+  /// sayacı, sağlayıcı/yerel yapay zekâ rızası) ya da yalnız E2E kancasıdır
+  /// (`e2eAuthUser`: yalnız `kE2E` derlemesinde yazılır, üretimde yazılamaz).
+  /// YENİ-10h'den beri `PersonalMetaBox.keys` içindeki her anahtar (su
+  /// hedefi/hatırlatma, sağlık eşitleme zamanı, inceleme sayacı, yerel yapay
+  /// zekâ rızası, geliştirici kancası ve önceki dilimlerin anahtarları)
+  /// şifreli `app_meta_personal` kutusuna yazılır; eski 1.6.x verisi için
+  /// burada kalır; belirsizde "kişiyi
   /// anlatır" seçilir çünkü yanlış yön veriyi ezmek olur.
   static const Set<String> appMetaUserKeys = {
     'userProfile',
@@ -444,6 +467,8 @@ class HiveBoxTransferValidator implements TransferHiveValidator {
           }
           return box.length > 0 && !systemBoxes.contains(name);
         });
+        // YENİ-10c: günlük kutusu şifreli; okunamaması kullanıcı verisi değil.
+        if (hasData == null && systemBoxes.contains(name)) continue;
         if (hasData == null) return TransferHiveContent.unreadable;
         if (hasData) result = TransferHiveContent.hasData;
       }
@@ -851,6 +876,10 @@ class TransferRestoreService {
     final moved = <String>[];
 
     try {
+      // YENI-11: eski şema-yükseltme yedeği, geri yüklenen ana dosyanın
+      // üzerine sonradan geri konmasın.
+      EncryptedMigrationGuard.discardBackups(documentsDir);
+
       // a. Mevcut dosyaları yana al (paketle aynı olanlar zaten yerleşmiş).
       final expected = {for (final e in staged.entries) e.name: e.sha256};
       for (final name in [mainDbName, brainDbName]) {

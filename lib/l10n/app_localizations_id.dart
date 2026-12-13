@@ -9,6 +9,23 @@ class AppLocalizationsId extends AppLocalizations {
   AppLocalizationsId([String locale = 'id']) : super(locale);
 
   @override
+  String get pendingWithdrawalBannerLabel => 'Pemberitahuan privasi';
+
+  @override
+  String get pendingWithdrawalBannerClosed =>
+      'Beberapa izin dimatikan demi keamanan Anda.';
+
+  @override
+  String get pendingWithdrawalBannerLoopStopped =>
+      'Kami tidak dapat menyelesaikan pematian beberapa izin, jadi percobaan ulang dihentikan.';
+
+  @override
+  String get pendingWithdrawalBannerOk => 'Oke';
+
+  @override
+  String get pendingWithdrawalBannerReopen => 'Aktifkan izin kembali';
+
+  @override
   String get bloodCatalogRangeTitle => 'Tentang rentang ini';
 
   @override
@@ -320,9 +337,7 @@ class AppLocalizationsId extends AppLocalizations {
   String get brainCrossPatternsHero => 'Pola lintas data.';
 
   @override
-  String brainInsightsLoadError(Object error) {
-    return 'Tidak dapat memuat wawasan: $error';
-  }
+  String get appFailureDetailsLabel => 'Detail';
 
   @override
   String get brainAskSectionLabel => 'TANYA OTAK';
@@ -836,11 +851,6 @@ class AppLocalizationsId extends AppLocalizations {
   String get brainSettingsAiModelSection => '🧩 STATUS MODEL AI';
 
   @override
-  String brainSettingsModelReadError(Object error) {
-    return 'Tidak dapat membaca status model: $error';
-  }
-
-  @override
   String get brainSettingsPreparing => 'Menyiapkan…';
 
   @override
@@ -905,11 +915,6 @@ class AppLocalizationsId extends AppLocalizations {
   @override
   String get aiReportSaved =>
       'Terima kasih — laporan Anda disimpan di perangkat ini.';
-
-  @override
-  String brainSettingsCellCountReadError(Object error) {
-    return 'Tidak dapat membaca jumlah sel: $error';
-  }
 
   @override
   String get brainSettingsResetSection => '🗑 RESET OTAK';
@@ -1851,11 +1856,6 @@ class AppLocalizationsId extends AppLocalizations {
   String get educationWeeklyReviewExporting => 'Mengekspor laporan...';
 
   @override
-  String educationWeeklyReviewError(Object error) {
-    return 'Kesalahan: $error';
-  }
-
-  @override
   String get educationWeeklyReviewThisWeek => 'MINGGU INI';
 
   @override
@@ -2306,11 +2306,6 @@ class AppLocalizationsId extends AppLocalizations {
   String get financeNewsEmptyState => 'Tidak ada berita.';
 
   @override
-  String financeNewsErrorPrefix(Object error) {
-    return 'Kesalahan: $error';
-  }
-
-  @override
   String get financeNewsSentimentPositive => 'Bullish';
 
   @override
@@ -2584,11 +2579,6 @@ class AppLocalizationsId extends AppLocalizations {
   String get healthMetricMovement => 'Gerak';
 
   @override
-  String healthErrorWithDetail(Object error) {
-    return 'Kesalahan: $error';
-  }
-
-  @override
   String get healthBiologyVitalsHeader => 'BIOLOGI & TANDA VITAL';
 
   @override
@@ -2837,11 +2827,6 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get healthSupplementStackHeader => 'KOMBINASI SUPLEMEN';
-
-  @override
-  String healthMedSaveFailedSnack(Object error) {
-    return 'Tidak dapat menyimpan obat: $error';
-  }
 
   @override
   String get healthVitalsTopBarLabel => 'Kesehatan · Tanda Vital';
@@ -3968,11 +3953,6 @@ class AppLocalizationsId extends AppLocalizations {
   }
 
   @override
-  String miscLoadFailed(Object error) {
-    return 'Gagal memuat: $error';
-  }
-
-  @override
   String get miscProgramDetailTopBarLabel => 'Program';
 
   @override
@@ -4187,11 +4167,6 @@ class AppLocalizationsId extends AppLocalizations {
   @override
   String miscPaywallRestoreFailed(Object error) {
     return 'Pemulihan gagal: $error';
-  }
-
-  @override
-  String miscPaywallPurchaseFailed(Object error) {
-    return 'Pembelian gagal: $error';
   }
 
   @override
@@ -5295,11 +5270,6 @@ class AppLocalizationsId extends AppLocalizations {
       'Kredensial penyedia tidak dapat dihapus. Coba keluar lagi.';
 
   @override
-  String settingsSignOutFailedSnack(Object error) {
-    return 'Gagal keluar: $error';
-  }
-
-  @override
   String get settingsRowPlansTitle => 'Paket / Tingkatkan';
 
   @override
@@ -5341,11 +5311,6 @@ class AppLocalizationsId extends AppLocalizations {
   @override
   String get settingsSyncDoneSnack =>
       'Sinkronisasi selesai — data Anda sudah terbaru.';
-
-  @override
-  String settingsSyncFailedSnack(Object error) {
-    return 'Sinkronisasi gagal: $error';
-  }
 
   @override
   String get settingsSyncHeldSub =>
@@ -5445,11 +5410,6 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get doctorReportGenerate => 'Buat & bagikan';
-
-  @override
-  String doctorReportFailed(Object error) {
-    return 'Tidak dapat membuat laporan: $error';
-  }
 
   @override
   String get settingsRowBackupTitle => 'Cadangan';
@@ -6491,11 +6451,6 @@ class AppLocalizationsId extends AppLocalizations {
   }
 
   @override
-  String authResetFailed(Object error) {
-    return 'Tidak dapat mengirim reset: $error';
-  }
-
-  @override
   String categoriesValueWithUnit(Object unit) {
     return 'Nilai ($unit)';
   }
@@ -6599,16 +6554,6 @@ class AppLocalizationsId extends AppLocalizations {
   @override
   String onboardingItemsCount(Object count) {
     return '$count item';
-  }
-
-  @override
-  String onboardingSetupFailedRetry(Object error) {
-    return 'Pengaturan gagal: $error. Coba lagi.';
-  }
-
-  @override
-  String onboardingSetupFailed(Object error) {
-    return 'Pengaturan gagal: $error';
   }
 
   @override
@@ -7247,11 +7192,6 @@ class AppLocalizationsId extends AppLocalizations {
   String get templatesStartStepByStep => 'Mulai langkah demi langkah';
 
   @override
-  String templatesSaveFailed(Object error) {
-    return 'Tidak dapat menyimpan rutinitas: $error';
-  }
-
-  @override
   String templatesAddedToList(Object title) {
     return '✓ \"$title\" ditambahkan ke daftar rutinitas Anda';
   }
@@ -7280,11 +7220,6 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get templatesNextStep => 'Langkah berikutnya';
-
-  @override
-  String templatesAddFailed(Object error) {
-    return 'Tidak dapat menambahkan: $error';
-  }
 
   @override
   String get templatesUniversalTitle => 'Pustaka';
@@ -10773,16 +10708,6 @@ class AppLocalizationsId extends AppLocalizations {
       'AI belum diaktifkan. Teks Anda dipertahankan; entri manual tetap tersedia.';
 
   @override
-  String aiJournalStatusError(String error) {
-    return 'Kesalahan: $error';
-  }
-
-  @override
-  String routinesBuilderSaveFailedSnack(String error) {
-    return 'Tidak dapat menyimpan: $error';
-  }
-
-  @override
   String get healthNoTrainingYet =>
       'Belum ada latihan tercatat. Gunakan tombol tambah untuk mencatat sesi pertama Anda.';
 
@@ -10912,11 +10837,6 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get sysRecoveryConfirm => 'Konfirmasi';
-
-  @override
-  String sysRecoveryResetFailed(String error) {
-    return 'Gagal mereset: $error';
-  }
 
   @override
   String get safeRecoveryCriticalError => 'KESALAHAN KRITIS';
@@ -12588,11 +12508,6 @@ class AppLocalizationsId extends AppLocalizations {
   @override
   String get importWarnMultiMood =>
       'Beberapa hari memiliki lebih dari satu entri suasana hati — hanya yang terakhir dalam file yang dipertahankan.';
-
-  @override
-  String importErrorRead(String error) {
-    return 'Tidak dapat membaca file: $error';
-  }
 
   @override
   String get coursesTitle => 'Mata Pelajaran';
@@ -14650,4 +14565,286 @@ class AppLocalizationsId extends AppLocalizations {
   @override
   String get backupFileUnusable =>
       'File cadangan ini tidak dapat digunakan. Silakan periksa file tersebut dan coba lagi.';
+
+  @override
+  String get fullExportRowTitle => 'Unduh semua data saya (dapat dibaca)';
+
+  @override
+  String get fullExportIntro =>
+      'Dapatkan satu file ZIP berisi semua data Anda dalam file yang sederhana dan dapat dibaca. File ini untuk membaca data Anda dan membawanya ke tempat lain; tidak dapat dipulihkan ke dalam aplikasi.';
+
+  @override
+  String get fullExportWarning =>
+      'File ini tidak terenkripsi. Isinya mencakup data kesehatan dan keuangan Anda. Berhati-hatilah di mana Anda menyimpannya dan kepada siapa Anda mengirimkannya.';
+
+  @override
+  String get fullExportButton => 'Buat dan bagikan file';
+
+  @override
+  String get fullExportWorking => 'Menyiapkan file Anda…';
+
+  @override
+  String get fullExportError =>
+      'File tidak dapat dibuat. Tidak ada yang diubah. Silakan coba lagi.';
+
+  @override
+  String get fullExportReadme =>
+      'LifeOS - ekspor semua data Anda yang dapat dibaca\n=================================================\nZIP ini adalah salinan data Anda yang sederhana dan TIDAK TERENKRIPSI, dibuat agar Anda dapat membacanya dan membawanya ke tempat lain. Isinya mencakup informasi kesehatan dan keuangan: simpan dengan hati-hati.\n- manifest.json mencantumkan setiap file, jumlah barisnya, serta apa yang dikecualikan dan alasannya.\n- db/<tabel>.json: satu array JSON untuk setiap tabel basis data.\n- boxes/<kotak>.json: satu array JSON berisi pasangan kunci dan nilai untuk setiap kotak penyimpanan aplikasi.\n- Rahasia, kunci, cache, dan catatan sistem TIDAK disertakan (lihat manifest).\n- File ini tidak dapat dipulihkan ke dalam aplikasi. Untuk itu, gunakan file transfer terenkripsi.\n';
+
+  @override
+  String get consentTitle => 'Izin';
+
+  @override
+  String get consentRequiredBadge => 'Diperlukan untuk permintaan ini';
+
+  @override
+  String get consentAiTitle => 'Mengirim ke AI';
+
+  @override
+  String get consentAiBody =>
+      'Teks yang kamu tulis dikirim melalui server LifeOS ke penyedia AI untuk menjawabmu atau mengubahnya menjadi catatan. Teks itu bisa berisi data kesehatan atau informasi sensitif lain yang kamu tulis, dan diproses di Amerika Serikat. Setelah terkirim, teks tidak dapat ditarik kembali.';
+
+  @override
+  String get consentAiGrant => 'Izinkan pengiriman ke AI';
+
+  @override
+  String get consentAiWithdraw => 'Cabut izin AI';
+
+  @override
+  String get consentAiReconsent => 'Konfirmasi ulang izin AI';
+
+  @override
+  String get consentHealthTitle => 'Data kesehatan';
+
+  @override
+  String get consentHealthBody =>
+      'Kamu mengizinkan data di platform kesehatanmu diproses di aplikasi.';
+
+  @override
+  String get consentHealthGrant => 'Izinkan data kesehatan';
+
+  @override
+  String get consentHealthWithdraw => 'Cabut izin kesehatan';
+
+  @override
+  String get consentHealthReconsent => 'Konfirmasi ulang izin kesehatan';
+
+  @override
+  String get consentCrashTitle => 'Laporan kerusakan';
+
+  @override
+  String get consentCrashBody =>
+      'Saat aplikasi mogok, laporan teknis tanpa isi pribadi dikirim.';
+
+  @override
+  String get consentCrashGrant => 'Izinkan laporan kerusakan';
+
+  @override
+  String get consentCrashWithdraw => 'Cabut izin laporan kerusakan';
+
+  @override
+  String get consentCrashReconsent => 'Konfirmasi ulang izin laporan kerusakan';
+
+  @override
+  String get consentExternalTitle => 'Akses AI eksternal';
+
+  @override
+  String get consentExternalBody =>
+      'Kamu mengizinkan alat AI eksternal mengakses ringkasan yang kamu pilih.';
+
+  @override
+  String get consentExternalGrant => 'Izinkan akses eksternal';
+
+  @override
+  String get consentExternalWithdraw => 'Cabut izin akses eksternal';
+
+  @override
+  String get consentExternalReconsent =>
+      'Konfirmasi ulang izin akses eksternal';
+
+  @override
+  String get consentNotNow => 'Nanti saja';
+
+  @override
+  String get consentStatusNotAsked => 'Mati';
+
+  @override
+  String get consentStatusGranted => 'Aktif';
+
+  @override
+  String get consentStatusWithdrawn => 'Dicabut';
+
+  @override
+  String get consentStatusNeedsReconsent => 'Teks berubah, konfirmasi ulang';
+
+  @override
+  String get consentStatusOtherAccount => 'Mati untuk akun ini';
+
+  @override
+  String get consentScopeFinance => 'Teks keuangan';
+
+  @override
+  String get consentScopeRelationships => 'Catatan hubungan';
+
+  @override
+  String get consentAiTasksTitle => 'Fitur AI';
+
+  @override
+  String get consentTaskAsk => 'Chat';
+
+  @override
+  String get consentTaskJournalExtract => 'Catatan dari jurnal';
+
+  @override
+  String get consentTaskMetricsExtract => 'Catatan dari pengukuran';
+
+  @override
+  String get consentTaskOpen => 'Aktif';
+
+  @override
+  String get consentTaskClosed => 'Mati';
+
+  @override
+  String get consentExtractionNeedsBoth =>
+      'Fitur ini membutuhkan izin kesehatan dan keuangan sekaligus; jika salah satu kurang, fitur tetap mati.';
+
+  @override
+  String get consentGrantFinance => 'Izinkan teks keuangan';
+
+  @override
+  String get consentGrantRelationships => 'Izinkan catatan hubungan';
+
+  @override
+  String get consentOutcomeSignedOut => 'Masuk dulu untuk memakai izin ini.';
+
+  @override
+  String get consentOutcomeStorageFailed =>
+      'Keputusan tidak bisa disimpan; izin tidak diaktifkan.';
+
+  @override
+  String get consentOutcomeServerPending =>
+      'Tersimpan, tetapi belum sampai ke server; akan dicoba lagi saat aplikasi dibuka ulang, saat kamu masuk lagi, atau saat layar ini dibuka.';
+
+  @override
+  String get consentOutcomeWithdrawnUnsaved =>
+      'Izin dimatikan tetapi catatannya tidak bisa disimpan; periksa lagi saat aplikasi dibuka ulang.';
+
+  @override
+  String get privacyConsentCardTitle => 'Izin';
+
+  @override
+  String get privacyConsentCardBody =>
+      'Lihat dan ubah apa yang boleh dilakukan LifeOS dengan AI, data kesehatan, laporan kerusakan, dan akses eksternal. Setiap izin terpisah dan tetap mati sampai kamu menyalakannya.';
+
+  @override
+  String get privacyConsentCardButton => 'Kelola izin';
+
+  @override
+  String get appFailureNetworkWhat =>
+      'Kamu sedang offline, jadi internet tidak terjangkau.';
+
+  @override
+  String get appFailureNetworkSafe => 'Datamu aman di perangkat ini.';
+
+  @override
+  String get appFailureNetworkAction => 'Periksa koneksimu lalu coba lagi.';
+
+  @override
+  String get appFailureSessionWhat => 'Sesimu sudah berakhir.';
+
+  @override
+  String get appFailureSessionSafe =>
+      'Tidak ada yang kamu simpan di sini yang hilang.';
+
+  @override
+  String get appFailureSessionAction => 'Masuk lagi untuk melanjutkan.';
+
+  @override
+  String get appFailureRateLimitedWhat =>
+      'Terlalu banyak permintaan dalam waktu singkat.';
+
+  @override
+  String get appFailureRateLimitedSafe => 'Datamu aman di perangkat ini.';
+
+  @override
+  String get appFailureRateLimitedAction => 'Tunggu sebentar, lalu coba lagi.';
+
+  @override
+  String get appFailureConflictWhat =>
+      'Ini berubah di tempat lain pada saat yang sama.';
+
+  @override
+  String get appFailureConflictSafe =>
+      'Kedua versi bentrok; versi di perangkat ini masih ada.';
+
+  @override
+  String get appFailureConflictAction =>
+      'Muat ulang untuk melihat versi terbaru, lalu ulangi perubahanmu jika perlu.';
+
+  @override
+  String get appFailureOutcomeUnknownWhat =>
+      'Kami tidak bisa memastikan apakah ini berhasil.';
+
+  @override
+  String get appFailureOutcomeUnknownSafe =>
+      'Entrimu masih ada di perangkat ini.';
+
+  @override
+  String get appFailureOutcomeUnknownAction =>
+      'Periksa daftarmu sebelum mengulang; mungkin sudah tersimpan.';
+
+  @override
+  String get appFailureStorageWhat =>
+      'Perangkat ini tidak bisa membaca atau menulis penyimpanan terlindungnya.';
+
+  @override
+  String get appFailureStorageSafe => 'Kami tidak menghapus apa pun.';
+
+  @override
+  String get appFailureStorageAction =>
+      'Kosongkan ruang atau mulai ulang aplikasi, lalu coba lagi.';
+
+  @override
+  String get appFailureValidationWhat => 'Beberapa data tidak valid.';
+
+  @override
+  String get appFailureValidationSafe =>
+      'Belum ada yang tersimpan, dan tidak ada yang hilang.';
+
+  @override
+  String get appFailureValidationAction => 'Perbaiki datanya lalu coba lagi.';
+
+  @override
+  String get appFailureUnknownWhat => 'Terjadi masalah yang tidak terduga.';
+
+  @override
+  String get appFailureUnknownSafe =>
+      'Tidak ada yang dihapus; perubahan terakhirmu mungkin belum tersimpan.';
+
+  @override
+  String get appFailureUnknownAction =>
+      'Mulai ulang aplikasi. Jika berlanjut, hubungi dukungan.';
+
+  @override
+  String get consentCardTitle => 'Izin diperlukan';
+
+  @override
+  String consentCardBody(String classes) {
+    return 'Permintaan ini memuat data dari bidang berikut: $classes. Izinkan dulu sebelum dikirim.';
+  }
+
+  @override
+  String get consentCardOpen => 'Buka izin';
+
+  @override
+  String get consentCardClassNormal => 'umum';
+
+  @override
+  String get consentCardClassHealth => 'kesehatan';
+
+  @override
+  String get consentCardClassFinance => 'keuangan';
+
+  @override
+  String get consentCardClassRelationships => 'hubungan';
 }

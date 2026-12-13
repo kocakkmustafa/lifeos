@@ -3,6 +3,8 @@ import 'package:hive_ce/hive.dart';
 
 import 'package:lifeos/core/storage/hive_service.dart';
 import 'package:lifeos/core/security/hive_encryption_service.dart';
+import 'package:lifeos/core/security/hive_key_cross_guard.dart';
+import 'package:lifeos/core/security/local_data_key_missing.dart';
 
 /// LIFE-234: anahtar alınamadığı için kutu açılmadı (düz metin açılış reddedildi).
 /// `StateError` alt tipidir; var olan `on StateError`/`throwsStateError`
@@ -66,11 +68,21 @@ class EncryptedBoxOpener {
         cipher = await debugCipherProvider!();
       } else {
         cipher = await HiveEncryptionService.getEncryptionCipher(
-          encryptedDataPresent:
-              await HiveService.encryptedBoxDataPresentOnDisk(),
+          // LIFE-243: init ile aynı bileşik kanıt (Hive kutuları + DB çapraz
+          // koruma).
+          encryptedDataPresent: await HiveKeyCrossGuard.hiveKeyLossEvidence(
+            boxDataPresent: await HiveService.encryptedBoxDataPresentOnDisk(),
+          ),
         );
       }
+    } on LocalDataKeyMissingException catch (e) {
+      // LIFE-244: çapraz korumanın kapalı kapısı düz metne dönmez.
+      throw StateError('Encrypted box key is missing; refusing plaintext: $e');
+    } on HiveKeyUnavailableException catch (e) {
+      // LIFE-244: anahtar OKUNAMADI; hassas kutu şifresiz açılmaz.
+      throw StateError('Encrypted box key unreadable; refusing plaintext: $e');
     } catch (e) {
+      // LIFE-234: diğer her anahtar hatasında da kutu düz metin açılmaz.
       debugPrint('EncryptedBoxOpener: cipher alınamadı → kutu açılmaz: $e');
       throw EncryptedBoxKeyUnavailableException(
         'Encryption key unavailable; refusing plaintext open.',
@@ -105,6 +117,11 @@ class EncryptedBoxOpener {
       }
     }
   }
+
+  /// YENİ-10c: kutu defterde "şifreli ve tamam" (`true`) olarak kayıtlı mı?
+  /// Göç aşamaları (`copying`/`promoting`) ve kayıtsız kutu `false` döner.
+  static Future<bool> isCommitted(String name) async =>
+      (await _registry()).get(name.toLowerCase()) == true;
 
   /// Every box name this opener has ever registered — either pre-declared
   /// via [registerExternallyEncrypted] or discovered by [open] itself
@@ -224,6 +241,10 @@ class EncryptedBoxOpener {
       await staging.flush();
       await staging.close();
       staging = null;
+      // YENİ-10b: düz kaynak silinmeden önce şifreli kopya diskten yeniden
+      // okunup içerik eşitliği doğrulanır (yalnız anahtar sayısı değil).
+      await debugAfterStagingClosed?.call(name);
+      await _verifyStaging<T>(name, cipher, copy);
       await plain.close();
       plain = null;
       return await _promote<T>(name, cipher, reg);
@@ -233,6 +254,65 @@ class EncryptedBoxOpener {
       rethrow;
     }
   }
+
+  /// Test dikişi: hazırlık kutusu kapandıktan sonra, doğrulamadan önce çağrılır.
+  @visibleForTesting
+  static Future<void> Function(String name)? debugAfterStagingClosed;
+
+  static Future<void> _verifyStaging<T>(
+    String name,
+    HiveAesCipher cipher,
+    Map<dynamic, T> expected,
+  ) async {
+    final check = await Hive.openBox<T>(
+      '${name}__enc',
+      encryptionCipher: cipher,
+      crashRecovery: false,
+    );
+    try {
+      if (!_deepEq(check.toMap(), expected)) {
+        throw StateError('Migration "$name" staging readback mismatch.');
+      }
+    } finally {
+      await check.close();
+    }
+  }
+
+  static bool _deepEq(Object? a, Object? b) {
+    if (a is Map && b is Map) {
+      if (a.length != b.length) return false;
+      for (final k in a.keys) {
+        if (!b.containsKey(k) || !_deepEq(a[k], b[k])) return false;
+      }
+      return true;
+    }
+    if (a is List && b is List) {
+      if (a.length != b.length) return false;
+      for (var i = 0; i < a.length; i++) {
+        if (!_deepEq(a[i], b[i])) return false;
+      }
+      return true;
+    }
+    if (a is double && b is double && a.isNaN && b.isNaN) return true;
+    if (a == b) return true;
+    // `==` tanımlamayan nesneler (TypeAdapter tipleri): ilkel değilse ve aynı
+    // tür + aynı toString ise eşit say; ilkellerde katı `==` kalır.
+    final primitive =
+        a == null ||
+        a is num ||
+        a is String ||
+        a is bool ||
+        a is DateTime ||
+        a is Map ||
+        a is List;
+    return !primitive &&
+        b != null &&
+        a.runtimeType == b.runtimeType &&
+        a.toString() == b.toString();
+  }
+
+  @visibleForTesting
+  static bool deepEqForTest(Object? a, Object? b) => _deepEq(a, b);
 
   static Future<Box<T>> _promote<T>(
     String name,

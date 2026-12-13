@@ -1,4 +1,9 @@
 {
+  "pendingWithdrawalBannerLabel": "隐私提示",
+  "pendingWithdrawalBannerClosed": "为了你的安全，部分权限已关闭。",
+  "pendingWithdrawalBannerLoopStopped": "我们未能完成部分权限的关闭，已停止重试。",
+  "pendingWithdrawalBannerOk": "好的",
+  "pendingWithdrawalBannerReopen": "重新开启权限",
   "@settingsMemoryAddedOn": {
     "placeholders": {
       "date": {
@@ -132,11 +137,6 @@
       "count": {}
     }
   },
-  "@brainSettingsModelReadError": {
-    "placeholders": {
-      "error": {}
-    }
-  },
   "@brainSettingsCellCountReadError": {
     "placeholders": {
       "error": {}
@@ -251,11 +251,6 @@
       "percent": {}
     }
   },
-  "@educationWeeklyReviewError": {
-    "placeholders": {
-      "error": {}
-    }
-  },
   "@educationWeeklyReviewStudyTotal": {
     "placeholders": {
       "hours": {}
@@ -291,11 +286,6 @@
       "priority": {}
     }
   },
-  "@financeNewsErrorPrefix": {
-    "placeholders": {
-      "error": {}
-    }
-  },
   "@healthStressSavedSnack": {
     "placeholders": {
       "level": {}
@@ -305,11 +295,6 @@
     "placeholders": {
       "type": {},
       "value": {}
-    }
-  },
-  "@healthErrorWithDetail": {
-    "placeholders": {
-      "error": {}
     }
   },
   "@healthActiveMinutes": {
@@ -360,11 +345,6 @@
       "active": {},
       "total": {},
       "percent": {}
-    }
-  },
-  "@healthMedSaveFailedSnack": {
-    "placeholders": {
-      "error": {}
     }
   },
   "@healthMarkersOutOfRangeMeta": {
@@ -450,11 +430,6 @@
   "@miscProgramStartedSnack": {
     "placeholders": {
       "name": {}
-    }
-  },
-  "@miscLoadFailed": {
-    "placeholders": {
-      "error": {}
     }
   },
   "@miscProgramDayProgressPill": {
@@ -545,19 +520,9 @@
       "error": {}
     }
   },
-  "@miscPaywallPurchaseFailed": {
-    "placeholders": {
-      "error": {}
-    }
-  },
   "@miscPaywallLockedTitle": {
     "placeholders": {
       "domain": {}
-    }
-  },
-  "@settingsSignOutFailedSnack": {
-    "placeholders": {
-      "error": {}
     }
   },
   "@settingsAccountDeleteFailedSnack": {
@@ -677,11 +642,6 @@
       "email": {}
     }
   },
-  "@authResetFailed": {
-    "placeholders": {
-      "error": {}
-    }
-  },
   "@categoriesValueWithUnit": {
     "placeholders": {
       "unit": {}
@@ -788,16 +748,6 @@
   "@onboardingItemsCount": {
     "placeholders": {
       "count": {}
-    }
-  },
-  "@onboardingSetupFailedRetry": {
-    "placeholders": {
-      "error": {}
-    }
-  },
-  "@onboardingSetupFailed": {
-    "placeholders": {
-      "error": {}
     }
   },
   "@programsDurationDays": {
@@ -1650,13 +1600,6 @@
       }
     }
   },
-  "@routinesBuilderSaveFailedSnack": {
-    "placeholders": {
-      "error": {
-        "type": "String"
-      }
-    }
-  },
   "@archivedCatsUnitLabel": {
     "placeholders": {
       "unit": {
@@ -2146,7 +2089,7 @@
   "biologicalAge": "生物年龄",
   "brainTopBarLabel": "大脑",
   "brainCrossPatternsHero": "跨领域关联。",
-  "brainInsightsLoadError": "无法加载洞察：{error}",
+  "appFailureDetailsLabel": "详情",
   "brainAskSectionLabel": "询问大脑",
   "brainAskHelper": "根据你自己的生活数据提问，例如：“睡得最好的那些天，我都做了些什么？”",
   "brainAskThinking": "大脑正在思考…",
@@ -2291,7 +2234,6 @@
   "brainSettingsSubtitle": "管理大脑可用性、本地存储及隐私选项。",
   "brainSettingsPrivacySection": "🔒 隐私",
   "brainSettingsAiModelSection": "🧩 AI 模型状态",
-  "brainSettingsModelReadError": "无法读取模型状态：{error}",
   "brainSettingsPreparing": "准备中…",
   "brainSettingsDownloadAi": "下载大脑 AI",
   "brainModelDownloadConfirmTitle": "下载 AI 模型？",
@@ -2312,7 +2254,6 @@
   "aiReportNoteHint": "添加详情（可选）",
   "aiReportSubmit": "提交报告",
   "aiReportSaved": "谢谢，报告已保存在此设备上。",
-  "brainSettingsCellCountReadError": "无法读取知识单元数量：{error}",
   "brainSettingsResetSection": "🗑 重置大脑",
   "brainSettingsResetDesc": "永久删除大脑中的全部知识单元。此操作无法撤销，请谨慎操作。",
   "brainSettingsResetting": "重置中…",
@@ -2594,7 +2535,6 @@
   "educationTrackerDetailAddToWeeklyPackage": "加入每周计划包",
   "educationWeeklyReviewAppBar": "学习 · 每周回顾",
   "educationWeeklyReviewExporting": "正在导出报告…",
-  "educationWeeklyReviewError": "错误：{error}",
   "educationWeeklyReviewThisWeek": "本周",
   "educationWeeklyReviewSubtitle": "查看你的每周表现。",
   "educationWeeklyReviewWeeklyPerformance": "每周表现",
@@ -2735,7 +2675,6 @@
   "financeNewsSectionMarketSummary": "市场摘要",
   "financeNewsHeroTitle": "今日要闻。",
   "financeNewsEmptyState": "暂无新闻。",
-  "financeNewsErrorPrefix": "错误：{error}",
   "financeNewsSentimentPositive": "看涨",
   "financeNewsSentimentNegative": "看跌",
   "financeNewsSentimentNeutral": "中性",
@@ -2823,7 +2762,6 @@
   "healthWellnessScoreMenuSub": "每日准备状态与各领域分项",
   "healthReadinessLabel": "准备状态",
   "healthMetricMovement": "活动",
-  "healthErrorWithDetail": "错误：{error}",
   "healthBiologyVitalsHeader": "生理与生命体征",
   "healthVitalTrendsTitle": "生命体征趋势与指标组。",
   "healthVitalTrendsHeader": "生命体征趋势",
@@ -2900,7 +2838,6 @@
   "healthInteractionWarning": "相互作用警告",
   "healthInteractionWarningBody": "镁与抗生素若在 2 小时内服用，可能发生相互作用。",
   "healthSupplementStackHeader": "补充剂组合",
-  "healthMedSaveFailedSnack": "无法保存药物：{error}",
   "healthVitalsTopBarLabel": "健康 · 生命体征",
   "healthVitalSignalsTitle": "生命体征。",
   "healthBloodworkTopBarLabel": "健康 · 生理 · 血液检查",
@@ -3250,7 +3187,6 @@
   "miscProgramCtaActive": "进行中",
   "miscProgramStart": "开始计划",
   "miscProgramStartedSnack": "✓ 你已开始“{name}”计划",
-  "miscLoadFailed": "加载失败：{error}",
   "miscProgramDetailTopBarLabel": "计划",
   "miscProgramDayProgressPill": "第 {currentDay} 天 · {completed}/{total}",
   "miscProgramResumedSnack": "已继续“{name}”",
@@ -3309,7 +3245,6 @@
   "miscPaywallProductUnavailable": "暂时无法从商店获取所选产品，请几秒后重试。",
   "miscPaywallPurchasePending": "你的购买正在等待批准，确认后会通知你。",
   "miscPaywallRestoreFailed": "恢复失败：{error}",
-  "miscPaywallPurchaseFailed": "购买失败：{error}",
   "miscPaywallLockedTitle": "{domain} 是 Premium 功能",
   "miscPaywallLockedBody": "开始订阅，解锁全部领域并使用高级分析功能。",
   "miscPaywallUpgrade": "升级",
@@ -3654,7 +3589,6 @@
   "settingsSignedOutSnack": "已退出登录。",
   "settingsSignedOutRemoteUnconfirmedSnack": "已在此设备上退出登录，但无法确认服务器会话已撤销。",
   "settingsSignOutProviderBlockedSnack": "无法移除提供方凭证。请再次尝试退出登录。",
-  "settingsSignOutFailedSnack": "退出登录失败：{error}",
   "settingsRowPlansTitle": "方案 / 升级",
   "settingsRowPlansSub": "免费版 / Premium · 商店选项",
   "settingsSectionData": "数据",
@@ -3668,7 +3602,6 @@
   "settingsRowSyncNowSub": "手动与云端同步",
   "settingsSyncStartedSnack": "同步已开始。",
   "settingsSyncDoneSnack": "同步完成，数据已更新。",
-  "settingsSyncFailedSnack": "同步失败：{error}",
   "settingsSyncHeldSub": "有些记录被暂缓——点按查看",
   "settingsSyncHeldDialogTitle": "暂缓的记录",
   "settingsSyncHeldDialogBody": "此设备离线超过 30 天，因此服务器上已不存在的部分记录没有上传——可能已在其他设备上被删除。重新同步会先在此设备保存备份，再从服务器加载完整状态（以服务器为准，已删除的记录保持删除），并重新发送你尚未发送的更改。对在别处已删除记录的更改会被丢弃。",
@@ -3696,7 +3629,6 @@
   "doctorReportPeriod90": "最近 90 天",
   "doctorReportNote": "PDF 将以英语生成，方便与临床医生分享。除非你选择分享，否则数据不会离开设备。",
   "doctorReportGenerate": "生成并分享",
-  "doctorReportFailed": "无法生成报告：{error}",
   "settingsRowBackupTitle": "备份",
   "settingsRowBackupSub": "本地部分备份",
   "settingsRowArchiveTitle": "归档",
@@ -4001,7 +3933,6 @@
   "todayLifestyleSave": "保存日记",
   "todayLifestyleSavedSnack": "生活方式日记已保存",
   "authResetLinkSent": "重置链接已发送至 {email}",
-  "authResetFailed": "无法发送重置链接：{error}",
   "categoriesValueWithUnit": "数值（{unit}）",
   "educationTrackerTitle": "教育 · {title}",
   "financeBudgetOverLimit": "{percent}% · 已超出限额",
@@ -4022,8 +3953,6 @@
   "logEditRecordsCount": "{count} 条记录",
   "logEditValueLabel": "数值：{value} {unit}",
   "onboardingItemsCount": "{count} 项",
-  "onboardingSetupFailedRetry": "设置失败：{error}。请重试。",
-  "onboardingSetupFailed": "设置失败：{error}",
   "programsDurationDays": "{days} 天",
   "programsGraduationSummary": "你的“{programName}”旅程已完成。你完成了 {completed}/{total} 天（坚持程度 {consistency}%）{missedSuffix}。",
   "programsGraduationMissedSuffix": " · 你漏了 {missedDays} 天",
@@ -4201,7 +4130,6 @@
   "templatesUseCta": "使用此模板",
   "templatesCustomizeFirst": "先自定义",
   "templatesStartStepByStep": "逐步开始",
-  "templatesSaveFailed": "无法保存例行事项：{error}",
   "templatesAddedToList": "✓ “{title}”已添加到例行事项列表",
   "templatesPlayerTitle": "逐步进行",
   "templatesNoSteps": "此模板没有步骤",
@@ -4210,7 +4138,6 @@
   "templatesBack": "返回",
   "templatesFinishAddRoutine": "完成并添加到例行事项",
   "templatesNextStep": "下一步",
-  "templatesAddFailed": "无法添加：{error}",
   "templatesUniversalTitle": "书库",
   "templatesUniversalSearchHint": "搜索模板、面板、方案…",
   "templatesUniversalEmptyCategory": "此分类暂无内容",
@@ -5234,8 +5161,6 @@
   "aiJournalNothingApplied": "未能保存任何内容，你的文本仍在。请重试或手动记录。",
   "aiJournalStatusApplied": "已应用 {count} 项操作",
   "aiJournalCloudDisabled": "AI 未启用。文本已保留，仍可手动记录。",
-  "aiJournalStatusError": "错误：{error}",
-  "routinesBuilderSaveFailedSnack": "无法保存：{error}",
   "healthNoTrainingYet": "尚未记录训练。使用添加按钮记录首次训练。",
   "healthNoBodyDataYet": "暂无身体成分数据。",
   "healthNoNutritionYet": "尚未记录饮食。使用添加按钮记录第一餐。",
@@ -5274,7 +5199,6 @@
   "sysRecoveryConfirmTitle": "确认重置",
   "sysRecoveryTypeToConfirm": "请输入“{token}”以确认：",
   "sysRecoveryConfirm": "确认",
-  "sysRecoveryResetFailed": "重置失败：{error}",
   "safeRecoveryCriticalError": "严重错误",
   "safeRecoveryHeadline": "出现了问题。",
   "safeRecoveryQuote": "“LifeOS 无法安全继续运行，请尝试重启应用。”",
@@ -5744,7 +5668,6 @@
   "importDecimalSepComma": "逗号（1234,56）",
   "importReasonAmbiguousNumber": "数字含义不明确，请选择小数分隔符",
   "importWarnMultiMood": "部分日期有多条心情记录，仅保留了文件中最后一条。",
-  "importErrorRead": "无法读取文件：{error}",
   "coursesTitle": "课程",
   "coursesEmpty": "暂无课程。添加第一项，可以是学校课程、在线课程或正在研读的书籍。",
   "coursesEmptyCta": "添加课程",
@@ -6390,5 +6313,96 @@
   "xferLegacyConfirmBody": "它们将从这部手机上删除，且无法恢复。",
   "xferLegacyDeleted": "旧的备份文件已删除。",
   "xferBackupNotice": "不再创建新的纯文本备份。如需备份或迁移您的数据，请使用设置中的“{feature}”。",
-  "backupFileUnusable": "无法使用此备份文件。请检查文件后重试。"
+  "backupFileUnusable": "无法使用此备份文件。请检查文件后重试。",
+  "fullExportRowTitle": "下载我的全部数据（可读）",
+  "fullExportIntro": "获取一个 ZIP 文件，其中以简单、可读的文件保存您的全部数据。它用于阅读您的数据并带到其他地方；无法恢复到应用中。",
+  "fullExportWarning": "此文件未加密，其中包含您的健康和财务数据。请注意保存位置以及发送给谁。",
+  "fullExportButton": "创建并分享文件",
+  "fullExportWorking": "正在准备您的文件…",
+  "fullExportError": "无法创建文件。未做任何更改。请重试。",
+  "fullExportReadme": "LifeOS - 您全部数据的可读导出\n=============================\n此 ZIP 是您数据的普通、未加密副本，方便您阅读并带到其他地方。其中包含健康和财务信息，请妥善保管。\n- manifest.json 列出每个文件、其行数，以及哪些内容被排除及原因。\n- db/<表>.json：每个数据库表对应一个 JSON 数组。\n- boxes/<盒>.json：每个应用存储盒对应一个由键和值组成的 JSON 数组。\n- 机密、密钥、缓存和系统记录不包含在内（见 manifest）。\n- 此文件无法恢复到应用中。如需恢复，请使用加密的迁移文件。\n",
+  "consentTitle": "权限",
+  "consentRequiredBadge": "此请求需要",
+  "consentAiTitle": "发送给 AI",
+  "consentAiBody": "你写下的文字会通过 LifeOS 服务器发送给 AI 服务商，用来回答你或转成记录。其中可能包含你写下的健康信息或其他敏感信息，并会在美国处理。发送后无法撤回。",
+  "consentAiGrant": "允许发送给 AI",
+  "consentAiWithdraw": "撤回 AI 权限",
+  "consentAiReconsent": "重新确认 AI 权限",
+  "consentHealthTitle": "健康数据",
+  "consentHealthBody": "你允许在应用中处理健康平台里的数据。",
+  "consentHealthGrant": "允许健康数据",
+  "consentHealthWithdraw": "撤回健康权限",
+  "consentHealthReconsent": "重新确认健康权限",
+  "consentCrashTitle": "崩溃报告",
+  "consentCrashBody": "应用崩溃时，会发送不含个人内容的技术报告。",
+  "consentCrashGrant": "允许崩溃报告",
+  "consentCrashWithdraw": "撤回崩溃报告权限",
+  "consentCrashReconsent": "重新确认崩溃报告权限",
+  "consentExternalTitle": "外部 AI 访问",
+  "consentExternalBody": "你允许外部 AI 工具访问你选定的摘要。",
+  "consentExternalGrant": "允许外部访问",
+  "consentExternalWithdraw": "撤回外部访问权限",
+  "consentExternalReconsent": "重新确认外部访问权限",
+  "consentNotNow": "暂不",
+  "consentStatusNotAsked": "已关闭",
+  "consentStatusGranted": "已开启",
+  "consentStatusWithdrawn": "已撤回",
+  "consentStatusNeedsReconsent": "文字已更改，请重新确认",
+  "consentStatusOtherAccount": "此账号已关闭",
+  "consentScopeFinance": "财务文字",
+  "consentScopeRelationships": "关系笔记",
+  "consentAiTasksTitle": "AI 功能",
+  "consentTaskAsk": "聊天",
+  "consentTaskJournalExtract": "从日记生成记录",
+  "consentTaskMetricsExtract": "从测量值生成记录",
+  "consentTaskOpen": "已开启",
+  "consentTaskClosed": "已关闭",
+  "consentExtractionNeedsBoth": "此功能需要同时拥有健康和财务权限；缺少任何一项都会保持关闭。",
+  "consentGrantFinance": "允许财务文字",
+  "consentGrantRelationships": "允许关系笔记",
+  "consentOutcomeSignedOut": "请先登录再使用此权限。",
+  "consentOutcomeStorageFailed": "无法保存你的选择；权限未开启。",
+  "consentOutcomeServerPending": "已保存，但未能送达服务器；会在重新打开应用、重新登录或打开此页面时再试。",
+  "consentOutcomeWithdrawnUnsaved": "权限已关闭，但记录未能保存；重新打开应用时请再检查一次。",
+  "privacyConsentCardTitle": "权限",
+  "privacyConsentCardBody": "查看并更改 LifeOS 可以如何使用 AI、健康数据、崩溃报告和外部访问。每项权限相互独立，在你开启之前保持关闭。",
+  "privacyConsentCardButton": "管理权限",
+  "appFailureNetworkWhat": "你当前离线，无法连接互联网。",
+  "appFailureNetworkSafe": "你的数据在此设备上是安全的。",
+  "appFailureNetworkAction": "请检查网络连接后重试。",
+  "appFailureSessionWhat": "你的登录已过期。",
+  "appFailureSessionSafe": "你在这里保存的内容都没有丢失。",
+  "appFailureSessionAction": "请重新登录后继续。",
+  "appFailureRateLimitedWhat": "短时间内请求过多。",
+  "appFailureRateLimitedSafe": "你的数据在此设备上是安全的。",
+  "appFailureRateLimitedAction": "请稍等片刻再试。",
+  "appFailureConflictWhat": "这项内容同时在别处被修改了。",
+  "appFailureConflictSafe": "两个版本发生了冲突；此设备上的版本仍然保留。",
+  "appFailureConflictAction": "请刷新查看最新版本，如有需要再重新修改。",
+  "appFailureOutcomeUnknownWhat": "我们无法确认操作是否已完成。",
+  "appFailureOutcomeUnknownSafe": "你的记录仍保留在此设备上。",
+  "appFailureOutcomeUnknownAction": "重试前请先查看列表，它可能已经保存。",
+  "appFailureStorageWhat": "此设备无法读取或写入受保护的存储。",
+  "appFailureStorageSafe": "我们没有删除任何内容。",
+  "appFailureStorageAction": "请释放空间或重启应用后重试。",
+  "appFailureValidationWhat": "部分信息无效。",
+  "appFailureValidationSafe": "目前还没有保存任何内容，也没有丢失任何内容。",
+  "appFailureValidationAction": "请修正信息后重试。",
+  "appFailureUnknownWhat": "出现了意外问题。",
+  "appFailureUnknownSafe": "没有任何内容被删除；但你最近的修改可能没有保存。",
+  "appFailureUnknownAction": "请重启应用。如果问题持续，请联系支持。",
+  "consentCardTitle": "需要授权",
+  "consentCardBody": "此请求包含以下类别的数据：{classes}。发送前需要你先允许。",
+  "consentCardOpen": "打开权限",
+  "consentCardClassNormal": "一般",
+  "consentCardClassHealth": "健康",
+  "consentCardClassFinance": "财务",
+  "consentCardClassRelationships": "人际关系",
+  "@consentCardBody": {
+    "placeholders": {
+      "classes": {
+        "type": "String"
+      }
+    }
+  }
 }

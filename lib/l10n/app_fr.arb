@@ -1,5 +1,10 @@
 {
   "@@locale": "fr",
+  "pendingWithdrawalBannerLabel": "Avis de confidentialité",
+  "pendingWithdrawalBannerClosed": "Certaines autorisations ont été désactivées pour votre sécurité.",
+  "pendingWithdrawalBannerLoopStopped": "Nous n'avons pas pu terminer la désactivation de certaines autorisations, nous avons donc arrêté de réessayer.",
+  "pendingWithdrawalBannerOk": "OK",
+  "pendingWithdrawalBannerReopen": "Réactiver les autorisations",
   "bloodCatalogRangeTitle": "À propos de ces plages",
   "bloodCatalogRangeBody": "Il s’agit de plages du catalogue, et non de celles de votre bilan de laboratoire. Vérifiez les unités et l’intervalle de référence indiqués sur votre propre compte rendu.",
   "bloodCatalogReviewTitle": "Examiner vos résultats",
@@ -128,7 +133,7 @@
   "biologicalAge": "Âge biologique",
   "brainTopBarLabel": "Cerveau",
   "brainCrossPatternsHero": "Tendances croisées.",
-  "brainInsightsLoadError": "Impossible de charger les observations : {error}",
+  "appFailureDetailsLabel": "Détails",
   "@brainInsightsLoadError": {
     "placeholders": {
       "error": {}
@@ -366,12 +371,6 @@
   "brainSettingsSubtitle": "Gérez la disponibilité du cerveau, le stockage local et vos choix de confidentialité.",
   "brainSettingsPrivacySection": "🔒 CONFIDENTIALITÉ",
   "brainSettingsAiModelSection": "🧩 ÉTAT DU MODÈLE D’IA",
-  "brainSettingsModelReadError": "Impossible de lire l’état du modèle : {error}",
-  "@brainSettingsModelReadError": {
-    "placeholders": {
-      "error": {}
-    }
-  },
   "brainSettingsPreparing": "Préparation…",
   "brainSettingsDownloadAi": "Télécharger l’IA du cerveau",
   "brainModelDownloadConfirmTitle": "Télécharger le modèle d’IA ?",
@@ -392,7 +391,6 @@
   "aiReportNoteHint": "Ajouter des précisions (facultatif)",
   "aiReportSubmit": "Envoyer le signalement",
   "aiReportSaved": "Merci : votre signalement est enregistré sur cet appareil.",
-  "brainSettingsCellCountReadError": "Impossible de lire le nombre de cellules : {error}",
   "@brainSettingsCellCountReadError": {
     "placeholders": {
       "error": {}
@@ -788,12 +786,6 @@
   "educationTrackerDetailAddToWeeklyPackage": "Ajouter au programme hebdomadaire",
   "educationWeeklyReviewAppBar": "Études · Bilan hebdomadaire",
   "educationWeeklyReviewExporting": "Exportation du rapport…",
-  "educationWeeklyReviewError": "Erreur : {error}",
-  "@educationWeeklyReviewError": {
-    "placeholders": {
-      "error": {}
-    }
-  },
   "educationWeeklyReviewThisWeek": "CETTE SEMAINE",
   "educationWeeklyReviewSubtitle": "Votre performance hebdomadaire.",
   "educationWeeklyReviewWeeklyPerformance": "PERFORMANCE HEBDOMADAIRE",
@@ -969,12 +961,6 @@
   "financeNewsSectionMarketSummary": "RÉSUMÉ DU MARCHÉ",
   "financeNewsHeroTitle": "Les titres du jour.",
   "financeNewsEmptyState": "Aucune actualité.",
-  "financeNewsErrorPrefix": "Erreur : {error}",
-  "@financeNewsErrorPrefix": {
-    "placeholders": {
-      "error": {}
-    }
-  },
   "financeNewsSentimentPositive": "Haussier",
   "financeNewsSentimentNegative": "Baissier",
   "financeNewsSentimentNeutral": "Neutre",
@@ -1073,12 +1059,6 @@
   "healthWellnessScoreMenuSub": "Disponibilité du jour et détail par domaine",
   "healthReadinessLabel": "DISPONIBILITÉ",
   "healthMetricMovement": "Mouvement",
-  "healthErrorWithDetail": "Erreur : {error}",
-  "@healthErrorWithDetail": {
-    "placeholders": {
-      "error": {}
-    }
-  },
   "healthBiologyVitalsHeader": "BIOLOGIE ET CONSTANTES",
   "healthVitalTrendsTitle": "Évolution des constantes et bilan.",
   "healthVitalTrendsHeader": "ÉVOLUTION DES CONSTANTES",
@@ -1205,12 +1185,6 @@
   "healthInteractionWarning": "Avertissement d’interaction",
   "healthInteractionWarningBody": "Le magnésium et les antibiotiques peuvent interagir s’ils sont pris à moins de 2 heures d’intervalle.",
   "healthSupplementStackHeader": "COMBINAISON DE COMPLÉMENTS",
-  "healthMedSaveFailedSnack": "Impossible d’enregistrer le médicament : {error}",
-  "@healthMedSaveFailedSnack": {
-    "placeholders": {
-      "error": {}
-    }
-  },
   "healthVitalsTopBarLabel": "Santé · Constantes",
   "healthVitalSignalsTitle": "Signaux vitaux.",
   "healthBloodworkTopBarLabel": "Santé · Biologie · Bilan sanguin",
@@ -1646,12 +1620,6 @@
       "name": {}
     }
   },
-  "miscLoadFailed": "Échec du chargement : {error}",
-  "@miscLoadFailed": {
-    "placeholders": {
-      "error": {}
-    }
-  },
   "miscProgramDetailTopBarLabel": "Programme",
   "miscProgramDayProgressPill": "Jour {currentDay} · {completed}/{total}",
   "@miscProgramDayProgressPill": {
@@ -1794,12 +1762,6 @@
   "miscPaywallPurchasePending": "Votre achat est en attente d’approbation. Vous serez averti une fois confirmé.",
   "miscPaywallRestoreFailed": "Échec de la restauration : {error}",
   "@miscPaywallRestoreFailed": {
-    "placeholders": {
-      "error": {}
-    }
-  },
-  "miscPaywallPurchaseFailed": "Échec de l’achat : {error}",
-  "@miscPaywallPurchaseFailed": {
     "placeholders": {
       "error": {}
     }
@@ -2153,12 +2115,6 @@
   "settingsSignedOutSnack": "Déconnecté.",
   "settingsSignedOutRemoteUnconfirmedSnack": "Déconnecté sur cet appareil. Nous n’avons pas pu confirmer la révocation de la session serveur.",
   "settingsSignOutProviderBlockedSnack": "Les identifiants du fournisseur n’ont pas pu être supprimés. Réessayez de vous déconnecter.",
-  "settingsSignOutFailedSnack": "Échec de la déconnexion : {error}",
-  "@settingsSignOutFailedSnack": {
-    "placeholders": {
-      "error": {}
-    }
-  },
   "settingsRowPlansTitle": "Offres / Mise à niveau",
   "settingsRowPlansSub": "Gratuit / Premium — options de la boutique",
   "settingsSectionData": "DONNÉES",
@@ -2172,7 +2128,6 @@
   "settingsRowSyncNowSub": "Synchronisation manuelle avec le cloud",
   "settingsSyncStartedSnack": "Synchronisation démarrée.",
   "settingsSyncDoneSnack": "Synchronisation terminée : vos données sont à jour.",
-  "settingsSyncFailedSnack": "Échec de la synchronisation : {error}",
   "settingsSyncHeldSub": "Certains enregistrements sont retenus — touche pour examiner",
   "settingsSyncHeldDialogTitle": "Enregistrements retenus",
   "settingsSyncHeldDialogBody": "Cet appareil est resté hors ligne plus de 30 jours : des enregistrements absents du serveur n'ont pas été envoyés — un autre appareil les a peut-être supprimés. La resynchronisation crée d'abord une sauvegarde sur cet appareil, charge ensuite l'état complet du serveur (le serveur fait foi, ce qui est supprimé le reste) puis renvoie tes modifications non envoyées. Les modifications d'enregistrements supprimés ailleurs sont écartées.",
@@ -2200,7 +2155,6 @@
   "doctorReportPeriod90": "90 derniers jours",
   "doctorReportNote": "Le PDF est généré en anglais pour faciliter le partage avec les professionnels de santé. Rien ne quitte votre appareil sans votre décision de le partager.",
   "doctorReportGenerate": "Générer et partager",
-  "doctorReportFailed": "Impossible de générer le rapport : {error}",
   "settingsRowBackupTitle": "Sauvegarde",
   "settingsRowBackupSub": "Sauvegarde locale partielle",
   "settingsRowArchiveTitle": "Archives",
@@ -2622,12 +2576,6 @@
       "email": {}
     }
   },
-  "authResetFailed": "Impossible d’envoyer le lien : {error}",
-  "@authResetFailed": {
-    "placeholders": {
-      "error": {}
-    }
-  },
   "categoriesValueWithUnit": "Valeur ({unit})",
   "@categoriesValueWithUnit": {
     "placeholders": {
@@ -2754,18 +2702,6 @@
   "@onboardingItemsCount": {
     "placeholders": {
       "count": {}
-    }
-  },
-  "onboardingSetupFailedRetry": "Échec de la configuration : {error}. Réessayez.",
-  "@onboardingSetupFailedRetry": {
-    "placeholders": {
-      "error": {}
-    }
-  },
-  "onboardingSetupFailed": "Échec de la configuration : {error}",
-  "@onboardingSetupFailed": {
-    "placeholders": {
-      "error": {}
     }
   },
   "programsDurationDays": "{days} jours",
@@ -3117,7 +3053,6 @@
   "templatesUseCta": "Utiliser ce modèle",
   "templatesCustomizeFirst": "Personnaliser d’abord",
   "templatesStartStepByStep": "Commencer étape par étape",
-  "templatesSaveFailed": "Impossible d’enregistrer la routine : {error}",
   "@templatesSaveFailed": {
     "placeholders": {
       "error": {}
@@ -3148,7 +3083,6 @@
   "templatesBack": "Retour",
   "templatesFinishAddRoutine": "Terminer et ajouter aux routines",
   "templatesNextStep": "Étape suivante",
-  "templatesAddFailed": "Impossible d’ajouter : {error}",
   "@templatesAddFailed": {
     "placeholders": {
       "error": {}
@@ -4823,16 +4757,7 @@
     }
   },
   "aiJournalCloudDisabled": "L’IA n’est pas activée. Votre texte est conservé ; la saisie manuelle reste disponible.",
-  "aiJournalStatusError": "Erreur : {error}",
   "@aiJournalStatusError": {
-    "placeholders": {
-      "error": {
-        "type": "String"
-      }
-    }
-  },
-  "routinesBuilderSaveFailedSnack": "Impossible d’enregistrer : {error}",
-  "@routinesBuilderSaveFailedSnack": {
     "placeholders": {
       "error": {
         "type": "String"
@@ -4891,7 +4816,6 @@
     }
   },
   "sysRecoveryConfirm": "Confirmer",
-  "sysRecoveryResetFailed": "Échec de la réinitialisation : {error}",
   "@sysRecoveryResetFailed": {
     "placeholders": {
       "error": {
@@ -5674,7 +5598,6 @@
   "importDecimalSepComma": "Virgule (1234,56)",
   "importReasonAmbiguousNumber": "Nombre ambigu — choisissez un séparateur décimal",
   "importWarnMultiMood": "Certains jours comportaient plusieurs humeurs : seule la dernière du fichier a été conservée.",
-  "importErrorRead": "Impossible de lire le fichier : {error}",
   "@importErrorRead": {
     "placeholders": {
       "error": {
@@ -6390,5 +6313,96 @@
   "xferLegacyConfirmBody": "Ils seront supprimés de ce téléphone et ne pourront pas être récupérés.",
   "xferLegacyDeleted": "Anciens fichiers de sauvegarde supprimés.",
   "xferBackupNotice": "Les nouvelles sauvegardes en texte brut ne sont plus créées. Pour sauvegarder ou transférer vos données, utilisez « {feature} » dans les Réglages.",
-  "backupFileUnusable": "Ce fichier de sauvegarde n'a pas pu être utilisé. Veuillez vérifier le fichier et réessayer."
+  "backupFileUnusable": "Ce fichier de sauvegarde n'a pas pu être utilisé. Veuillez vérifier le fichier et réessayer.",
+  "fullExportRowTitle": "Télécharger toutes mes données (lisibles)",
+  "fullExportIntro": "Obtenez un fichier ZIP contenant toutes vos données dans des fichiers simples et lisibles. Il sert à lire vos données et à les emporter ailleurs ; il ne peut pas être restauré dans l'application.",
+  "fullExportWarning": "Ce fichier n'est pas chiffré. Il contient vos données de santé et de finances. Faites attention à l'endroit où vous l'enregistrez et à qui vous l'envoyez.",
+  "fullExportButton": "Créer et partager le fichier",
+  "fullExportWorking": "Préparation de votre fichier…",
+  "fullExportError": "Le fichier n'a pas pu être créé. Rien n'a été modifié. Veuillez réessayer.",
+  "fullExportReadme": "LifeOS - export lisible de toutes vos données\n=============================================\nCe ZIP est une copie simple et NON CHIFFRÉE de vos données, faite pour que vous puissiez les lire et les emporter ailleurs. Il contient des informations de santé et de finances : conservez-le avec soin.\n- manifest.json liste chaque fichier, son nombre de lignes et ce qui a été exclu, avec la raison.\n- db/<table>.json : un tableau JSON par table de base de données.\n- boxes/<boîte>.json : un tableau JSON de paires clé et valeur par boîte de stockage de l'application.\n- Les secrets, clés, caches et enregistrements système ne sont PAS inclus (voir le manifeste).\n- Ce fichier ne peut pas être restauré dans l'application. Utilisez pour cela le fichier de transfert chiffré.\n",
+  "consentTitle": "Autorisations",
+  "consentRequiredBadge": "Nécessaire pour cette demande",
+  "consentAiTitle": "Envoi à l'IA",
+  "consentAiBody": "Le texte que tu écris est envoyé via le serveur LifeOS au fournisseur d'IA pour te répondre ou le transformer en entrées. Il peut contenir des informations de santé ou d'autres informations sensibles que tu as écrites, et il est traité aux États-Unis. Une fois envoyé, il ne peut pas être rappelé.",
+  "consentAiGrant": "Autoriser l'envoi à l'IA",
+  "consentAiWithdraw": "Retirer l'autorisation IA",
+  "consentAiReconsent": "Confirmer à nouveau l'autorisation IA",
+  "consentHealthTitle": "Données de santé",
+  "consentHealthBody": "Tu autorises le traitement dans l'app des données de ta plateforme de santé.",
+  "consentHealthGrant": "Autoriser les données de santé",
+  "consentHealthWithdraw": "Retirer l'autorisation santé",
+  "consentHealthReconsent": "Confirmer à nouveau l'autorisation santé",
+  "consentCrashTitle": "Rapports de plantage",
+  "consentCrashBody": "Quand l'app plante, un rapport technique sans contenu personnel est envoyé.",
+  "consentCrashGrant": "Autoriser les rapports de plantage",
+  "consentCrashWithdraw": "Retirer l'autorisation des rapports de plantage",
+  "consentCrashReconsent": "Confirmer à nouveau l'autorisation des rapports de plantage",
+  "consentExternalTitle": "Accès IA externe",
+  "consentExternalBody": "Tu autorises un outil d'IA externe à accéder aux résumés que tu choisis.",
+  "consentExternalGrant": "Autoriser l'accès externe",
+  "consentExternalWithdraw": "Retirer l'autorisation d'accès externe",
+  "consentExternalReconsent": "Confirmer à nouveau l'autorisation d'accès externe",
+  "consentNotNow": "Pas maintenant",
+  "consentStatusNotAsked": "Désactivé",
+  "consentStatusGranted": "Activé",
+  "consentStatusWithdrawn": "Retiré",
+  "consentStatusNeedsReconsent": "Le texte a changé, confirme à nouveau",
+  "consentStatusOtherAccount": "Désactivé pour ce compte",
+  "consentScopeFinance": "Textes de finances",
+  "consentScopeRelationships": "Notes de relations",
+  "consentAiTasksTitle": "Fonctions IA",
+  "consentTaskAsk": "Chat",
+  "consentTaskJournalExtract": "Entrées issues du journal",
+  "consentTaskMetricsExtract": "Entrées issues des mesures",
+  "consentTaskOpen": "Activé",
+  "consentTaskClosed": "Désactivé",
+  "consentExtractionNeedsBoth": "Cette fonction demande à la fois l'autorisation santé et l'autorisation finances ; s'il en manque une, elle reste désactivée.",
+  "consentGrantFinance": "Autoriser les textes de finances",
+  "consentGrantRelationships": "Autoriser les notes de relations",
+  "consentOutcomeSignedOut": "Connecte-toi d'abord pour utiliser cette autorisation.",
+  "consentOutcomeStorageFailed": "Le choix n'a pas pu être enregistré ; l'autorisation n'a pas été activée.",
+  "consentOutcomeServerPending": "Enregistré, mais le serveur n'a pas pu être joint ; nouvel essai à la réouverture de l'app, à la reconnexion ou à l'ouverture de cet écran.",
+  "consentOutcomeWithdrawnUnsaved": "L'autorisation a été désactivée mais l'enregistrement n'a pas pu être conservé ; vérifie à nouveau à la réouverture de l'app.",
+  "privacyConsentCardTitle": "Autorisations",
+  "privacyConsentCardBody": "Vois et modifie ce que LifeOS peut faire avec l'IA, les données de santé, les rapports de plantage et l'accès externe. Chaque autorisation est séparée et reste désactivée tant que tu ne l'actives pas.",
+  "privacyConsentCardButton": "Gérer les autorisations",
+  "appFailureNetworkWhat": "Vous êtes hors ligne, la connexion à Internet a échoué.",
+  "appFailureNetworkSafe": "Vos données sont en sécurité sur cet appareil.",
+  "appFailureNetworkAction": "Vérifiez votre connexion et réessayez.",
+  "appFailureSessionWhat": "Votre session a expiré.",
+  "appFailureSessionSafe": "Rien de ce que vous avez enregistré ici n'a été perdu.",
+  "appFailureSessionAction": "Reconnectez-vous pour continuer.",
+  "appFailureRateLimitedWhat": "Trop de requêtes en peu de temps.",
+  "appFailureRateLimitedSafe": "Vos données sont en sécurité sur cet appareil.",
+  "appFailureRateLimitedAction": "Patientez un instant, puis réessayez.",
+  "appFailureConflictWhat": "Ceci a été modifié ailleurs en même temps.",
+  "appFailureConflictSafe": "Les deux versions sont en conflit ; la version de cet appareil est toujours là.",
+  "appFailureConflictAction": "Rechargez pour voir la dernière version, puis refaites votre modification si besoin.",
+  "appFailureOutcomeUnknownWhat": "Nous n'avons pas pu confirmer si l'opération a abouti.",
+  "appFailureOutcomeUnknownSafe": "Votre entrée est toujours sur cet appareil.",
+  "appFailureOutcomeUnknownAction": "Vérifiez votre liste avant de recommencer ; elle est peut-être déjà enregistrée.",
+  "appFailureStorageWhat": "Cet appareil n'a pas pu lire ou écrire son stockage protégé.",
+  "appFailureStorageSafe": "Nous n'avons rien supprimé.",
+  "appFailureStorageAction": "Libérez de l'espace ou redémarrez l'app, puis réessayez.",
+  "appFailureValidationWhat": "Certaines informations ne sont pas valides.",
+  "appFailureValidationSafe": "Rien n'a encore été enregistré, et rien n'a été perdu.",
+  "appFailureValidationAction": "Corrigez les informations et réessayez.",
+  "appFailureUnknownWhat": "Un problème inattendu est survenu.",
+  "appFailureUnknownSafe": "Rien n'a été supprimé ; votre dernière modification n'a peut-être pas été enregistrée.",
+  "appFailureUnknownAction": "Redémarrez l'app. Si cela continue, contactez l'assistance.",
+  "consentCardTitle": "Autorisation requise",
+  "consentCardBody": "Cette demande contient des données de ces domaines : {classes}. Il faut l'autoriser avant l'envoi.",
+  "consentCardOpen": "Ouvrir les autorisations",
+  "consentCardClassNormal": "général",
+  "consentCardClassHealth": "santé",
+  "consentCardClassFinance": "finances",
+  "consentCardClassRelationships": "relations",
+  "@consentCardBody": {
+    "placeholders": {
+      "classes": {
+        "type": "String"
+      }
+    }
+  }
 }

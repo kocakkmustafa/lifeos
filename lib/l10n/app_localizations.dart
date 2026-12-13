@@ -125,6 +125,36 @@ abstract class AppLocalizations {
     Locale.fromSubtags(languageCode: 'zh', scriptCode: 'Hans'),
   ];
 
+  /// No description provided for @pendingWithdrawalBannerLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Privacy notice'**
+  String get pendingWithdrawalBannerLabel;
+
+  /// No description provided for @pendingWithdrawalBannerClosed.
+  ///
+  /// In en, this message translates to:
+  /// **'Some permissions were turned off for your safety.'**
+  String get pendingWithdrawalBannerClosed;
+
+  /// No description provided for @pendingWithdrawalBannerLoopStopped.
+  ///
+  /// In en, this message translates to:
+  /// **'We couldn\'t finish turning off some permissions, so we stopped retrying.'**
+  String get pendingWithdrawalBannerLoopStopped;
+
+  /// No description provided for @pendingWithdrawalBannerOk.
+  ///
+  /// In en, this message translates to:
+  /// **'OK'**
+  String get pendingWithdrawalBannerOk;
+
+  /// No description provided for @pendingWithdrawalBannerReopen.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn permissions back on'**
+  String get pendingWithdrawalBannerReopen;
+
   /// No description provided for @bloodCatalogRangeTitle.
   ///
   /// In en, this message translates to:
@@ -669,11 +699,11 @@ abstract class AppLocalizations {
   /// **'Cross patterns.'**
   String get brainCrossPatternsHero;
 
-  /// No description provided for @brainInsightsLoadError.
+  /// No description provided for @appFailureDetailsLabel.
   ///
   /// In en, this message translates to:
-  /// **'Couldn\'t load insights: {error}'**
-  String brainInsightsLoadError(Object error);
+  /// **'Details'**
+  String get appFailureDetailsLabel;
 
   /// No description provided for @brainAskSectionLabel.
   ///
@@ -1523,12 +1553,6 @@ abstract class AppLocalizations {
   /// **'🧩 AI MODEL STATUS'**
   String get brainSettingsAiModelSection;
 
-  /// No description provided for @brainSettingsModelReadError.
-  ///
-  /// In en, this message translates to:
-  /// **'Couldn\'t read model status: {error}'**
-  String brainSettingsModelReadError(Object error);
-
   /// No description provided for @brainSettingsPreparing.
   ///
   /// In en, this message translates to:
@@ -1648,12 +1672,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Thanks — your report is saved on this device.'**
   String get aiReportSaved;
-
-  /// No description provided for @brainSettingsCellCountReadError.
-  ///
-  /// In en, this message translates to:
-  /// **'Couldn\'t read cell count: {error}'**
-  String brainSettingsCellCountReadError(Object error);
 
   /// No description provided for @brainSettingsResetSection.
   ///
@@ -3341,12 +3359,6 @@ abstract class AppLocalizations {
   /// **'Exporting report...'**
   String get educationWeeklyReviewExporting;
 
-  /// No description provided for @educationWeeklyReviewError.
-  ///
-  /// In en, this message translates to:
-  /// **'Error: {error}'**
-  String educationWeeklyReviewError(Object error);
-
   /// No description provided for @educationWeeklyReviewThisWeek.
   ///
   /// In en, this message translates to:
@@ -4187,12 +4199,6 @@ abstract class AppLocalizations {
   /// **'No news.'**
   String get financeNewsEmptyState;
 
-  /// No description provided for @financeNewsErrorPrefix.
-  ///
-  /// In en, this message translates to:
-  /// **'Error: {error}'**
-  String financeNewsErrorPrefix(Object error);
-
   /// No description provided for @financeNewsSentimentPositive.
   ///
   /// In en, this message translates to:
@@ -4715,12 +4721,6 @@ abstract class AppLocalizations {
   /// **'Movement'**
   String get healthMetricMovement;
 
-  /// No description provided for @healthErrorWithDetail.
-  ///
-  /// In en, this message translates to:
-  /// **'Error: {error}'**
-  String healthErrorWithDetail(Object error);
-
   /// No description provided for @healthBiologyVitalsHeader.
   ///
   /// In en, this message translates to:
@@ -5176,12 +5176,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'SUPPLEMENT STACK'**
   String get healthSupplementStackHeader;
-
-  /// No description provided for @healthMedSaveFailedSnack.
-  ///
-  /// In en, this message translates to:
-  /// **'Could not save medication: {error}'**
-  String healthMedSaveFailedSnack(Object error);
 
   /// No description provided for @healthVitalsTopBarLabel.
   ///
@@ -7283,12 +7277,6 @@ abstract class AppLocalizations {
   /// **'✓ You started the \"{name}\" program'**
   String miscProgramStartedSnack(Object name);
 
-  /// No description provided for @miscLoadFailed.
-  ///
-  /// In en, this message translates to:
-  /// **'Failed to load: {error}'**
-  String miscLoadFailed(Object error);
-
   /// No description provided for @miscProgramDetailTopBarLabel.
   ///
   /// In en, this message translates to:
@@ -7640,12 +7628,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Restore failed: {error}'**
   String miscPaywallRestoreFailed(Object error);
-
-  /// No description provided for @miscPaywallPurchaseFailed.
-  ///
-  /// In en, this message translates to:
-  /// **'Purchase failed: {error}'**
-  String miscPaywallPurchaseFailed(Object error);
 
   /// No description provided for @miscPaywallLockedTitle.
   ///
@@ -9711,12 +9693,6 @@ abstract class AppLocalizations {
   /// **'Provider credentials could not be removed. Try signing out again.'**
   String get settingsSignOutProviderBlockedSnack;
 
-  /// No description provided for @settingsSignOutFailedSnack.
-  ///
-  /// In en, this message translates to:
-  /// **'Sign out failed: {error}'**
-  String settingsSignOutFailedSnack(Object error);
-
   /// No description provided for @settingsRowPlansTitle.
   ///
   /// In en, this message translates to:
@@ -9794,12 +9770,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Sync complete — your data is up to date.'**
   String get settingsSyncDoneSnack;
-
-  /// No description provided for @settingsSyncFailedSnack.
-  ///
-  /// In en, this message translates to:
-  /// **'Sync failed: {error}'**
-  String settingsSyncFailedSnack(Object error);
 
   /// No description provided for @settingsSyncHeldSub.
   ///
@@ -9962,12 +9932,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Generate & share'**
   String get doctorReportGenerate;
-
-  /// No description provided for @doctorReportFailed.
-  ///
-  /// In en, this message translates to:
-  /// **'Couldn\'t generate the report: {error}'**
-  String doctorReportFailed(Object error);
 
   /// No description provided for @settingsRowBackupTitle.
   ///
@@ -11807,12 +11771,6 @@ abstract class AppLocalizations {
   /// **'Reset link sent to {email}'**
   String authResetLinkSent(Object email);
 
-  /// No description provided for @authResetFailed.
-  ///
-  /// In en, this message translates to:
-  /// **'Could not send reset: {error}'**
-  String authResetFailed(Object error);
-
   /// No description provided for @categoriesValueWithUnit.
   ///
   /// In en, this message translates to:
@@ -11932,18 +11890,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{count} items'**
   String onboardingItemsCount(Object count);
-
-  /// No description provided for @onboardingSetupFailedRetry.
-  ///
-  /// In en, this message translates to:
-  /// **'Setup failed: {error}. Try again.'**
-  String onboardingSetupFailedRetry(Object error);
-
-  /// No description provided for @onboardingSetupFailed.
-  ///
-  /// In en, this message translates to:
-  /// **'Setup failed: {error}'**
-  String onboardingSetupFailed(Object error);
 
   /// No description provided for @programsDurationDays.
   ///
@@ -13013,12 +12959,6 @@ abstract class AppLocalizations {
   /// **'Start step by step'**
   String get templatesStartStepByStep;
 
-  /// No description provided for @templatesSaveFailed.
-  ///
-  /// In en, this message translates to:
-  /// **'Could not save routine: {error}'**
-  String templatesSaveFailed(Object error);
-
   /// No description provided for @templatesAddedToList.
   ///
   /// In en, this message translates to:
@@ -13066,12 +13006,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Next step'**
   String get templatesNextStep;
-
-  /// No description provided for @templatesAddFailed.
-  ///
-  /// In en, this message translates to:
-  /// **'Could not add: {error}'**
-  String templatesAddFailed(Object error);
 
   /// No description provided for @templatesUniversalTitle.
   ///
@@ -19313,18 +19247,6 @@ abstract class AppLocalizations {
   /// **'AI is not enabled. Your text is kept; manual entry remains available.'**
   String get aiJournalCloudDisabled;
 
-  /// No description provided for @aiJournalStatusError.
-  ///
-  /// In en, this message translates to:
-  /// **'Error: {error}'**
-  String aiJournalStatusError(String error);
-
-  /// No description provided for @routinesBuilderSaveFailedSnack.
-  ///
-  /// In en, this message translates to:
-  /// **'Couldn\'t save: {error}'**
-  String routinesBuilderSaveFailedSnack(String error);
-
   /// No description provided for @healthNoTrainingYet.
   ///
   /// In en, this message translates to:
@@ -19552,12 +19474,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Confirm'**
   String get sysRecoveryConfirm;
-
-  /// No description provided for @sysRecoveryResetFailed.
-  ///
-  /// In en, this message translates to:
-  /// **'Failed to reset: {error}'**
-  String sysRecoveryResetFailed(String error);
 
   /// No description provided for @safeRecoveryCriticalError.
   ///
@@ -22378,12 +22294,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Some days had more than one mood entry — only the last one in the file was kept.'**
   String get importWarnMultiMood;
-
-  /// No description provided for @importErrorRead.
-  ///
-  /// In en, this message translates to:
-  /// **'Could not read the file: {error}'**
-  String importErrorRead(String error);
 
   /// No description provided for @coursesTitle.
   ///
@@ -25620,6 +25530,510 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This backup file could not be used. Check the file and try again.'**
   String get backupFileUnusable;
+
+  /// No description provided for @fullExportRowTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Download all my data (readable)'**
+  String get fullExportRowTitle;
+
+  /// No description provided for @fullExportIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Get one ZIP file with all your data in plain, readable files. It is for reading your data and taking it elsewhere; it cannot be restored into the app.'**
+  String get fullExportIntro;
+
+  /// No description provided for @fullExportWarning.
+  ///
+  /// In en, this message translates to:
+  /// **'This file is not encrypted. It contains your health and finance data. Be careful where you save it and who you send it to.'**
+  String get fullExportWarning;
+
+  /// No description provided for @fullExportButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Create and share file'**
+  String get fullExportButton;
+
+  /// No description provided for @fullExportWorking.
+  ///
+  /// In en, this message translates to:
+  /// **'Preparing your file…'**
+  String get fullExportWorking;
+
+  /// No description provided for @fullExportError.
+  ///
+  /// In en, this message translates to:
+  /// **'The file could not be created. Nothing was changed. Try again.'**
+  String get fullExportError;
+
+  /// No description provided for @fullExportReadme.
+  ///
+  /// In en, this message translates to:
+  /// **'LifeOS - readable export of all your data\n=========================================\nThis ZIP is a plain, UNENCRYPTED copy of your data, made so you can read it and take it elsewhere. It contains health and finance information: store it carefully.\n- manifest.json lists every file, its row count and what was left out and why.\n- db/<table>.json: one JSON array per database table.\n- boxes/<box>.json: one JSON array of key and value pairs per app storage box.\n- Secrets, keys, caches and system records are NOT included (see manifest).\n- This file cannot be restored into the app. Use the encrypted transfer file for that.\n'**
+  String get fullExportReadme;
+
+  /// No description provided for @consentTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Permissions'**
+  String get consentTitle;
+
+  /// No description provided for @consentRequiredBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'Needed for this request'**
+  String get consentRequiredBadge;
+
+  /// No description provided for @consentAiTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sending to AI'**
+  String get consentAiTitle;
+
+  /// No description provided for @consentAiBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Text you write is sent through the LifeOS server to the AI provider to answer you or turn it into entries. It may include health or other sensitive details you wrote, and it is processed in the United States. Once sent, it cannot be recalled.'**
+  String get consentAiBody;
+
+  /// No description provided for @consentAiGrant.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow sending to AI'**
+  String get consentAiGrant;
+
+  /// No description provided for @consentAiWithdraw.
+  ///
+  /// In en, this message translates to:
+  /// **'Withdraw AI permission'**
+  String get consentAiWithdraw;
+
+  /// No description provided for @consentAiReconsent.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm AI permission again'**
+  String get consentAiReconsent;
+
+  /// No description provided for @consentHealthTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Health data'**
+  String get consentHealthTitle;
+
+  /// No description provided for @consentHealthBody.
+  ///
+  /// In en, this message translates to:
+  /// **'You allow the data in your health platform to be processed in the app.'**
+  String get consentHealthBody;
+
+  /// No description provided for @consentHealthGrant.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow health data'**
+  String get consentHealthGrant;
+
+  /// No description provided for @consentHealthWithdraw.
+  ///
+  /// In en, this message translates to:
+  /// **'Withdraw health permission'**
+  String get consentHealthWithdraw;
+
+  /// No description provided for @consentHealthReconsent.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm health permission again'**
+  String get consentHealthReconsent;
+
+  /// No description provided for @consentCrashTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Crash reports'**
+  String get consentCrashTitle;
+
+  /// No description provided for @consentCrashBody.
+  ///
+  /// In en, this message translates to:
+  /// **'When the app crashes, a technical report with no personal content is sent.'**
+  String get consentCrashBody;
+
+  /// No description provided for @consentCrashGrant.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow crash reports'**
+  String get consentCrashGrant;
+
+  /// No description provided for @consentCrashWithdraw.
+  ///
+  /// In en, this message translates to:
+  /// **'Withdraw crash report permission'**
+  String get consentCrashWithdraw;
+
+  /// No description provided for @consentCrashReconsent.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm crash report permission again'**
+  String get consentCrashReconsent;
+
+  /// No description provided for @consentExternalTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'External AI access'**
+  String get consentExternalTitle;
+
+  /// No description provided for @consentExternalBody.
+  ///
+  /// In en, this message translates to:
+  /// **'You allow an external AI tool to access the summaries you choose.'**
+  String get consentExternalBody;
+
+  /// No description provided for @consentExternalGrant.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow external access'**
+  String get consentExternalGrant;
+
+  /// No description provided for @consentExternalWithdraw.
+  ///
+  /// In en, this message translates to:
+  /// **'Withdraw external access permission'**
+  String get consentExternalWithdraw;
+
+  /// No description provided for @consentExternalReconsent.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm external access permission again'**
+  String get consentExternalReconsent;
+
+  /// No description provided for @consentNotNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Not now'**
+  String get consentNotNow;
+
+  /// No description provided for @consentStatusNotAsked.
+  ///
+  /// In en, this message translates to:
+  /// **'Off'**
+  String get consentStatusNotAsked;
+
+  /// No description provided for @consentStatusGranted.
+  ///
+  /// In en, this message translates to:
+  /// **'On'**
+  String get consentStatusGranted;
+
+  /// No description provided for @consentStatusWithdrawn.
+  ///
+  /// In en, this message translates to:
+  /// **'Withdrawn'**
+  String get consentStatusWithdrawn;
+
+  /// No description provided for @consentStatusNeedsReconsent.
+  ///
+  /// In en, this message translates to:
+  /// **'The text changed, please confirm again'**
+  String get consentStatusNeedsReconsent;
+
+  /// No description provided for @consentStatusOtherAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Off for this account'**
+  String get consentStatusOtherAccount;
+
+  /// No description provided for @consentScopeFinance.
+  ///
+  /// In en, this message translates to:
+  /// **'Finance text'**
+  String get consentScopeFinance;
+
+  /// No description provided for @consentScopeRelationships.
+  ///
+  /// In en, this message translates to:
+  /// **'Relationship notes'**
+  String get consentScopeRelationships;
+
+  /// No description provided for @consentAiTasksTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'AI features'**
+  String get consentAiTasksTitle;
+
+  /// No description provided for @consentTaskAsk.
+  ///
+  /// In en, this message translates to:
+  /// **'Chat'**
+  String get consentTaskAsk;
+
+  /// No description provided for @consentTaskJournalExtract.
+  ///
+  /// In en, this message translates to:
+  /// **'Entries from journal'**
+  String get consentTaskJournalExtract;
+
+  /// No description provided for @consentTaskMetricsExtract.
+  ///
+  /// In en, this message translates to:
+  /// **'Entries from measurements'**
+  String get consentTaskMetricsExtract;
+
+  /// No description provided for @consentTaskOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'On'**
+  String get consentTaskOpen;
+
+  /// No description provided for @consentTaskClosed.
+  ///
+  /// In en, this message translates to:
+  /// **'Off'**
+  String get consentTaskClosed;
+
+  /// No description provided for @consentExtractionNeedsBoth.
+  ///
+  /// In en, this message translates to:
+  /// **'This feature needs both health and finance permissions; if either is missing it stays off.'**
+  String get consentExtractionNeedsBoth;
+
+  /// No description provided for @consentGrantFinance.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow finance text'**
+  String get consentGrantFinance;
+
+  /// No description provided for @consentGrantRelationships.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow relationship notes'**
+  String get consentGrantRelationships;
+
+  /// No description provided for @consentOutcomeSignedOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in first to use this permission.'**
+  String get consentOutcomeSignedOut;
+
+  /// No description provided for @consentOutcomeStorageFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The choice could not be saved; the permission was not turned on.'**
+  String get consentOutcomeStorageFailed;
+
+  /// No description provided for @consentOutcomeServerPending.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved, but it could not reach the server; it will be retried when the app reopens, when you sign in again or when this screen opens.'**
+  String get consentOutcomeServerPending;
+
+  /// No description provided for @consentOutcomeWithdrawnUnsaved.
+  ///
+  /// In en, this message translates to:
+  /// **'The permission was turned off but the record could not be stored; check again when the app reopens.'**
+  String get consentOutcomeWithdrawnUnsaved;
+
+  /// No description provided for @privacyConsentCardTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Permissions'**
+  String get privacyConsentCardTitle;
+
+  /// No description provided for @privacyConsentCardBody.
+  ///
+  /// In en, this message translates to:
+  /// **'See and change what LifeOS may do with AI, health data, crash reports and external access. Each permission is separate and stays off until you turn it on.'**
+  String get privacyConsentCardBody;
+
+  /// No description provided for @privacyConsentCardButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Manage permissions'**
+  String get privacyConsentCardButton;
+
+  /// No description provided for @appFailureNetworkWhat.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'re offline, so this couldn\'t reach the internet.'**
+  String get appFailureNetworkWhat;
+
+  /// No description provided for @appFailureNetworkSafe.
+  ///
+  /// In en, this message translates to:
+  /// **'Your data is safe on this device.'**
+  String get appFailureNetworkSafe;
+
+  /// No description provided for @appFailureNetworkAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Check your connection and try again.'**
+  String get appFailureNetworkAction;
+
+  /// No description provided for @appFailureSessionWhat.
+  ///
+  /// In en, this message translates to:
+  /// **'Your session has ended.'**
+  String get appFailureSessionWhat;
+
+  /// No description provided for @appFailureSessionSafe.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing you saved here was lost.'**
+  String get appFailureSessionSafe;
+
+  /// No description provided for @appFailureSessionAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in again to continue.'**
+  String get appFailureSessionAction;
+
+  /// No description provided for @appFailureRateLimitedWhat.
+  ///
+  /// In en, this message translates to:
+  /// **'Too many requests in a short time.'**
+  String get appFailureRateLimitedWhat;
+
+  /// No description provided for @appFailureRateLimitedSafe.
+  ///
+  /// In en, this message translates to:
+  /// **'Your data is safe on this device.'**
+  String get appFailureRateLimitedSafe;
+
+  /// No description provided for @appFailureRateLimitedAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Wait a moment, then try again.'**
+  String get appFailureRateLimitedAction;
+
+  /// No description provided for @appFailureConflictWhat.
+  ///
+  /// In en, this message translates to:
+  /// **'This changed somewhere else at the same time.'**
+  String get appFailureConflictWhat;
+
+  /// No description provided for @appFailureConflictSafe.
+  ///
+  /// In en, this message translates to:
+  /// **'The two versions clashed; the version on this device is still there.'**
+  String get appFailureConflictSafe;
+
+  /// No description provided for @appFailureConflictAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Reload to see the latest version, then redo your edit if needed.'**
+  String get appFailureConflictAction;
+
+  /// No description provided for @appFailureOutcomeUnknownWhat.
+  ///
+  /// In en, this message translates to:
+  /// **'We couldn\'t confirm whether this went through.'**
+  String get appFailureOutcomeUnknownWhat;
+
+  /// No description provided for @appFailureOutcomeUnknownSafe.
+  ///
+  /// In en, this message translates to:
+  /// **'Your entry is still on this device.'**
+  String get appFailureOutcomeUnknownSafe;
+
+  /// No description provided for @appFailureOutcomeUnknownAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Check your list before doing it again; it may already be saved.'**
+  String get appFailureOutcomeUnknownAction;
+
+  /// No description provided for @appFailureStorageWhat.
+  ///
+  /// In en, this message translates to:
+  /// **'This device couldn\'t read or write its protected storage.'**
+  String get appFailureStorageWhat;
+
+  /// No description provided for @appFailureStorageSafe.
+  ///
+  /// In en, this message translates to:
+  /// **'We didn\'t delete anything.'**
+  String get appFailureStorageSafe;
+
+  /// No description provided for @appFailureStorageAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Free up space or restart the app, then try again.'**
+  String get appFailureStorageAction;
+
+  /// No description provided for @appFailureValidationWhat.
+  ///
+  /// In en, this message translates to:
+  /// **'Some of the details aren\'t valid.'**
+  String get appFailureValidationWhat;
+
+  /// No description provided for @appFailureValidationSafe.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing was saved yet, and nothing was lost.'**
+  String get appFailureValidationSafe;
+
+  /// No description provided for @appFailureValidationAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Fix the details and try again.'**
+  String get appFailureValidationAction;
+
+  /// No description provided for @appFailureUnknownWhat.
+  ///
+  /// In en, this message translates to:
+  /// **'Something unexpected went wrong.'**
+  String get appFailureUnknownWhat;
+
+  /// No description provided for @appFailureUnknownSafe.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing was deleted; your last change may not have been saved.'**
+  String get appFailureUnknownSafe;
+
+  /// No description provided for @appFailureUnknownAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Restart the app. If it keeps happening, contact support.'**
+  String get appFailureUnknownAction;
+
+  /// No description provided for @consentCardTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Permission needed'**
+  String get consentCardTitle;
+
+  /// No description provided for @consentCardBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This request includes {classes} data. You need to allow it before it can be sent.'**
+  String consentCardBody(String classes);
+
+  /// No description provided for @consentCardOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Open permissions'**
+  String get consentCardOpen;
+
+  /// No description provided for @consentCardClassNormal.
+  ///
+  /// In en, this message translates to:
+  /// **'everyday'**
+  String get consentCardClassNormal;
+
+  /// No description provided for @consentCardClassHealth.
+  ///
+  /// In en, this message translates to:
+  /// **'health'**
+  String get consentCardClassHealth;
+
+  /// No description provided for @consentCardClassFinance.
+  ///
+  /// In en, this message translates to:
+  /// **'finance'**
+  String get consentCardClassFinance;
+
+  /// No description provided for @consentCardClassRelationships.
+  ///
+  /// In en, this message translates to:
+  /// **'relationship'**
+  String get consentCardClassRelationships;
 }
 
 class _AppLocalizationsDelegate

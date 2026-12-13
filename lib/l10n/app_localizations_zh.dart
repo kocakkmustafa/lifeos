@@ -9,6 +9,21 @@ class AppLocalizationsZh extends AppLocalizations {
   AppLocalizationsZh([String locale = 'zh']) : super(locale);
 
   @override
+  String get pendingWithdrawalBannerLabel => '隐私提示';
+
+  @override
+  String get pendingWithdrawalBannerClosed => '为了你的安全，部分权限已关闭。';
+
+  @override
+  String get pendingWithdrawalBannerLoopStopped => '我们未能完成部分权限的关闭，已停止重试。';
+
+  @override
+  String get pendingWithdrawalBannerOk => '好的';
+
+  @override
+  String get pendingWithdrawalBannerReopen => '重新开启权限';
+
+  @override
   String get bloodCatalogRangeTitle => '关于这些参考范围';
 
   @override
@@ -294,9 +309,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get brainCrossPatternsHero => '跨领域关联。';
 
   @override
-  String brainInsightsLoadError(Object error) {
-    return '无法加载洞察：$error';
-  }
+  String get appFailureDetailsLabel => '详情';
 
   @override
   String get brainAskSectionLabel => '询问大脑';
@@ -784,11 +797,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get brainSettingsAiModelSection => '🧩 AI 模型状态';
 
   @override
-  String brainSettingsModelReadError(Object error) {
-    return '无法读取模型状态：$error';
-  }
-
-  @override
   String get brainSettingsPreparing => '准备中…';
 
   @override
@@ -851,11 +859,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get aiReportSaved => '谢谢，报告已保存在此设备上。';
-
-  @override
-  String brainSettingsCellCountReadError(Object error) {
-    return '无法读取知识单元数量：$error';
-  }
 
   @override
   String get brainSettingsResetSection => '🗑 重置大脑';
@@ -1761,11 +1764,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get educationWeeklyReviewExporting => '正在导出报告…';
 
   @override
-  String educationWeeklyReviewError(Object error) {
-    return '错误：$error';
-  }
-
-  @override
   String get educationWeeklyReviewThisWeek => '本周';
 
   @override
@@ -2203,11 +2201,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get financeNewsEmptyState => '暂无新闻。';
 
   @override
-  String financeNewsErrorPrefix(Object error) {
-    return '错误：$error';
-  }
-
-  @override
   String get financeNewsSentimentPositive => '看涨';
 
   @override
@@ -2473,11 +2466,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get healthMetricMovement => '活动';
 
   @override
-  String healthErrorWithDetail(Object error) {
-    return '错误：$error';
-  }
-
-  @override
   String get healthBiologyVitalsHeader => '生理与生命体征';
 
   @override
@@ -2723,11 +2711,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get healthSupplementStackHeader => '补充剂组合';
-
-  @override
-  String healthMedSaveFailedSnack(Object error) {
-    return '无法保存药物：$error';
-  }
 
   @override
   String get healthVitalsTopBarLabel => '健康 · 生命体征';
@@ -3826,11 +3809,6 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String miscLoadFailed(Object error) {
-    return '加载失败：$error';
-  }
-
-  @override
   String get miscProgramDetailTopBarLabel => '计划';
 
   @override
@@ -4041,11 +4019,6 @@ class AppLocalizationsZh extends AppLocalizations {
   @override
   String miscPaywallRestoreFailed(Object error) {
     return '恢复失败：$error';
-  }
-
-  @override
-  String miscPaywallPurchaseFailed(Object error) {
-    return '购买失败：$error';
   }
 
   @override
@@ -5091,11 +5064,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settingsSignOutProviderBlockedSnack => '无法移除提供方凭证。请再次尝试退出登录。';
 
   @override
-  String settingsSignOutFailedSnack(Object error) {
-    return '退出登录失败：$error';
-  }
-
-  @override
   String get settingsRowPlansTitle => '方案 / 升级';
 
   @override
@@ -5133,11 +5101,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get settingsSyncDoneSnack => '同步完成，数据已更新。';
-
-  @override
-  String settingsSyncFailedSnack(Object error) {
-    return '同步失败：$error';
-  }
 
   @override
   String get settingsSyncHeldSub => '有些记录被暂缓——点按查看';
@@ -5230,11 +5193,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get doctorReportGenerate => '生成并分享';
-
-  @override
-  String doctorReportFailed(Object error) {
-    return '无法生成报告：$error';
-  }
 
   @override
   String get settingsRowBackupTitle => '备份';
@@ -6247,11 +6205,6 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String authResetFailed(Object error) {
-    return '无法发送重置链接：$error';
-  }
-
-  @override
   String categoriesValueWithUnit(Object unit) {
     return '数值（$unit）';
   }
@@ -6355,16 +6308,6 @@ class AppLocalizationsZh extends AppLocalizations {
   @override
   String onboardingItemsCount(Object count) {
     return '$count 项';
-  }
-
-  @override
-  String onboardingSetupFailedRetry(Object error) {
-    return '设置失败：$error。请重试。';
-  }
-
-  @override
-  String onboardingSetupFailed(Object error) {
-    return '设置失败：$error';
   }
 
   @override
@@ -6969,11 +6912,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get templatesStartStepByStep => '逐步开始';
 
   @override
-  String templatesSaveFailed(Object error) {
-    return '无法保存例行事项：$error';
-  }
-
-  @override
   String templatesAddedToList(Object title) {
     return '✓ “$title”已添加到例行事项列表';
   }
@@ -7002,11 +6940,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get templatesNextStep => '下一步';
-
-  @override
-  String templatesAddFailed(Object error) {
-    return '无法添加：$error';
-  }
 
   @override
   String get templatesUniversalTitle => '书库';
@@ -10343,16 +10276,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get aiJournalCloudDisabled => 'AI 未启用。文本已保留，仍可手动记录。';
 
   @override
-  String aiJournalStatusError(String error) {
-    return '错误：$error';
-  }
-
-  @override
-  String routinesBuilderSaveFailedSnack(String error) {
-    return '无法保存：$error';
-  }
-
-  @override
   String get healthNoTrainingYet => '尚未记录训练。使用添加按钮记录首次训练。';
 
   @override
@@ -10474,11 +10397,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get sysRecoveryConfirm => '确认';
-
-  @override
-  String sysRecoveryResetFailed(String error) {
-    return '重置失败：$error';
-  }
 
   @override
   String get safeRecoveryCriticalError => '严重错误';
@@ -12036,11 +11954,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get importWarnMultiMood => '部分日期有多条心情记录，仅保留了文件中最后一条。';
-
-  @override
-  String importErrorRead(String error) {
-    return '无法读取文件：$error';
-  }
 
   @override
   String get coursesTitle => '课程';
@@ -14020,6 +13933,265 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get backupFileUnusable => '无法使用此备份文件。请检查文件后重试。';
+
+  @override
+  String get fullExportRowTitle => '下载我的全部数据（可读）';
+
+  @override
+  String get fullExportIntro =>
+      '获取一个 ZIP 文件，其中以简单、可读的文件保存您的全部数据。它用于阅读您的数据并带到其他地方；无法恢复到应用中。';
+
+  @override
+  String get fullExportWarning => '此文件未加密，其中包含您的健康和财务数据。请注意保存位置以及发送给谁。';
+
+  @override
+  String get fullExportButton => '创建并分享文件';
+
+  @override
+  String get fullExportWorking => '正在准备您的文件…';
+
+  @override
+  String get fullExportError => '无法创建文件。未做任何更改。请重试。';
+
+  @override
+  String get fullExportReadme =>
+      'LifeOS - 您全部数据的可读导出\n=============================\n此 ZIP 是您数据的普通、未加密副本，方便您阅读并带到其他地方。其中包含健康和财务信息，请妥善保管。\n- manifest.json 列出每个文件、其行数，以及哪些内容被排除及原因。\n- db/<表>.json：每个数据库表对应一个 JSON 数组。\n- boxes/<盒>.json：每个应用存储盒对应一个由键和值组成的 JSON 数组。\n- 机密、密钥、缓存和系统记录不包含在内（见 manifest）。\n- 此文件无法恢复到应用中。如需恢复，请使用加密的迁移文件。\n';
+
+  @override
+  String get consentTitle => '权限';
+
+  @override
+  String get consentRequiredBadge => '此请求需要';
+
+  @override
+  String get consentAiTitle => '发送给 AI';
+
+  @override
+  String get consentAiBody =>
+      '你写下的文字会通过 LifeOS 服务器发送给 AI 服务商，用来回答你或转成记录。其中可能包含你写下的健康信息或其他敏感信息，并会在美国处理。发送后无法撤回。';
+
+  @override
+  String get consentAiGrant => '允许发送给 AI';
+
+  @override
+  String get consentAiWithdraw => '撤回 AI 权限';
+
+  @override
+  String get consentAiReconsent => '重新确认 AI 权限';
+
+  @override
+  String get consentHealthTitle => '健康数据';
+
+  @override
+  String get consentHealthBody => '你允许在应用中处理健康平台里的数据。';
+
+  @override
+  String get consentHealthGrant => '允许健康数据';
+
+  @override
+  String get consentHealthWithdraw => '撤回健康权限';
+
+  @override
+  String get consentHealthReconsent => '重新确认健康权限';
+
+  @override
+  String get consentCrashTitle => '崩溃报告';
+
+  @override
+  String get consentCrashBody => '应用崩溃时，会发送不含个人内容的技术报告。';
+
+  @override
+  String get consentCrashGrant => '允许崩溃报告';
+
+  @override
+  String get consentCrashWithdraw => '撤回崩溃报告权限';
+
+  @override
+  String get consentCrashReconsent => '重新确认崩溃报告权限';
+
+  @override
+  String get consentExternalTitle => '外部 AI 访问';
+
+  @override
+  String get consentExternalBody => '你允许外部 AI 工具访问你选定的摘要。';
+
+  @override
+  String get consentExternalGrant => '允许外部访问';
+
+  @override
+  String get consentExternalWithdraw => '撤回外部访问权限';
+
+  @override
+  String get consentExternalReconsent => '重新确认外部访问权限';
+
+  @override
+  String get consentNotNow => '暂不';
+
+  @override
+  String get consentStatusNotAsked => '已关闭';
+
+  @override
+  String get consentStatusGranted => '已开启';
+
+  @override
+  String get consentStatusWithdrawn => '已撤回';
+
+  @override
+  String get consentStatusNeedsReconsent => '文字已更改，请重新确认';
+
+  @override
+  String get consentStatusOtherAccount => '此账号已关闭';
+
+  @override
+  String get consentScopeFinance => '财务文字';
+
+  @override
+  String get consentScopeRelationships => '关系笔记';
+
+  @override
+  String get consentAiTasksTitle => 'AI 功能';
+
+  @override
+  String get consentTaskAsk => '聊天';
+
+  @override
+  String get consentTaskJournalExtract => '从日记生成记录';
+
+  @override
+  String get consentTaskMetricsExtract => '从测量值生成记录';
+
+  @override
+  String get consentTaskOpen => '已开启';
+
+  @override
+  String get consentTaskClosed => '已关闭';
+
+  @override
+  String get consentExtractionNeedsBoth => '此功能需要同时拥有健康和财务权限；缺少任何一项都会保持关闭。';
+
+  @override
+  String get consentGrantFinance => '允许财务文字';
+
+  @override
+  String get consentGrantRelationships => '允许关系笔记';
+
+  @override
+  String get consentOutcomeSignedOut => '请先登录再使用此权限。';
+
+  @override
+  String get consentOutcomeStorageFailed => '无法保存你的选择；权限未开启。';
+
+  @override
+  String get consentOutcomeServerPending =>
+      '已保存，但未能送达服务器；会在重新打开应用、重新登录或打开此页面时再试。';
+
+  @override
+  String get consentOutcomeWithdrawnUnsaved => '权限已关闭，但记录未能保存；重新打开应用时请再检查一次。';
+
+  @override
+  String get privacyConsentCardTitle => '权限';
+
+  @override
+  String get privacyConsentCardBody =>
+      '查看并更改 LifeOS 可以如何使用 AI、健康数据、崩溃报告和外部访问。每项权限相互独立，在你开启之前保持关闭。';
+
+  @override
+  String get privacyConsentCardButton => '管理权限';
+
+  @override
+  String get appFailureNetworkWhat => '你当前离线，无法连接互联网。';
+
+  @override
+  String get appFailureNetworkSafe => '你的数据在此设备上是安全的。';
+
+  @override
+  String get appFailureNetworkAction => '请检查网络连接后重试。';
+
+  @override
+  String get appFailureSessionWhat => '你的登录已过期。';
+
+  @override
+  String get appFailureSessionSafe => '你在这里保存的内容都没有丢失。';
+
+  @override
+  String get appFailureSessionAction => '请重新登录后继续。';
+
+  @override
+  String get appFailureRateLimitedWhat => '短时间内请求过多。';
+
+  @override
+  String get appFailureRateLimitedSafe => '你的数据在此设备上是安全的。';
+
+  @override
+  String get appFailureRateLimitedAction => '请稍等片刻再试。';
+
+  @override
+  String get appFailureConflictWhat => '这项内容同时在别处被修改了。';
+
+  @override
+  String get appFailureConflictSafe => '两个版本发生了冲突；此设备上的版本仍然保留。';
+
+  @override
+  String get appFailureConflictAction => '请刷新查看最新版本，如有需要再重新修改。';
+
+  @override
+  String get appFailureOutcomeUnknownWhat => '我们无法确认操作是否已完成。';
+
+  @override
+  String get appFailureOutcomeUnknownSafe => '你的记录仍保留在此设备上。';
+
+  @override
+  String get appFailureOutcomeUnknownAction => '重试前请先查看列表，它可能已经保存。';
+
+  @override
+  String get appFailureStorageWhat => '此设备无法读取或写入受保护的存储。';
+
+  @override
+  String get appFailureStorageSafe => '我们没有删除任何内容。';
+
+  @override
+  String get appFailureStorageAction => '请释放空间或重启应用后重试。';
+
+  @override
+  String get appFailureValidationWhat => '部分信息无效。';
+
+  @override
+  String get appFailureValidationSafe => '目前还没有保存任何内容，也没有丢失任何内容。';
+
+  @override
+  String get appFailureValidationAction => '请修正信息后重试。';
+
+  @override
+  String get appFailureUnknownWhat => '出现了意外问题。';
+
+  @override
+  String get appFailureUnknownSafe => '没有任何内容被删除；但你最近的修改可能没有保存。';
+
+  @override
+  String get appFailureUnknownAction => '请重启应用。如果问题持续，请联系支持。';
+
+  @override
+  String get consentCardTitle => '需要授权';
+
+  @override
+  String consentCardBody(String classes) {
+    return '此请求包含以下类别的数据：$classes。发送前需要你先允许。';
+  }
+
+  @override
+  String get consentCardOpen => '打开权限';
+
+  @override
+  String get consentCardClassNormal => '一般';
+
+  @override
+  String get consentCardClassHealth => '健康';
+
+  @override
+  String get consentCardClassFinance => '财务';
+
+  @override
+  String get consentCardClassRelationships => '人际关系';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hans`).
@@ -14027,6 +14199,21 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   AppLocalizationsZhHans() : super('zh_Hans');
 
   @override
+  String get pendingWithdrawalBannerLabel => '隐私提示';
+
+  @override
+  String get pendingWithdrawalBannerClosed => '为了你的安全，部分权限已关闭。';
+
+  @override
+  String get pendingWithdrawalBannerLoopStopped => '我们未能完成部分权限的关闭，已停止重试。';
+
+  @override
+  String get pendingWithdrawalBannerOk => '好的';
+
+  @override
+  String get pendingWithdrawalBannerReopen => '重新开启权限';
+
+  @override
   String get bloodCatalogRangeTitle => '关于这些参考范围';
 
   @override
@@ -14312,9 +14499,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get brainCrossPatternsHero => '跨领域关联。';
 
   @override
-  String brainInsightsLoadError(Object error) {
-    return '无法加载洞察：$error';
-  }
+  String get appFailureDetailsLabel => '详情';
 
   @override
   String get brainAskSectionLabel => '询问大脑';
@@ -14802,11 +14987,6 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get brainSettingsAiModelSection => '🧩 AI 模型状态';
 
   @override
-  String brainSettingsModelReadError(Object error) {
-    return '无法读取模型状态：$error';
-  }
-
-  @override
   String get brainSettingsPreparing => '准备中…';
 
   @override
@@ -14869,11 +15049,6 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get aiReportSaved => '谢谢，报告已保存在此设备上。';
-
-  @override
-  String brainSettingsCellCountReadError(Object error) {
-    return '无法读取知识单元数量：$error';
-  }
 
   @override
   String get brainSettingsResetSection => '🗑 重置大脑';
@@ -15779,11 +15954,6 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get educationWeeklyReviewExporting => '正在导出报告…';
 
   @override
-  String educationWeeklyReviewError(Object error) {
-    return '错误：$error';
-  }
-
-  @override
   String get educationWeeklyReviewThisWeek => '本周';
 
   @override
@@ -16221,11 +16391,6 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get financeNewsEmptyState => '暂无新闻。';
 
   @override
-  String financeNewsErrorPrefix(Object error) {
-    return '错误：$error';
-  }
-
-  @override
   String get financeNewsSentimentPositive => '看涨';
 
   @override
@@ -16491,11 +16656,6 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get healthMetricMovement => '活动';
 
   @override
-  String healthErrorWithDetail(Object error) {
-    return '错误：$error';
-  }
-
-  @override
   String get healthBiologyVitalsHeader => '生理与生命体征';
 
   @override
@@ -16741,11 +16901,6 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get healthSupplementStackHeader => '补充剂组合';
-
-  @override
-  String healthMedSaveFailedSnack(Object error) {
-    return '无法保存药物：$error';
-  }
 
   @override
   String get healthVitalsTopBarLabel => '健康 · 生命体征';
@@ -17844,11 +17999,6 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   }
 
   @override
-  String miscLoadFailed(Object error) {
-    return '加载失败：$error';
-  }
-
-  @override
   String get miscProgramDetailTopBarLabel => '计划';
 
   @override
@@ -18059,11 +18209,6 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   @override
   String miscPaywallRestoreFailed(Object error) {
     return '恢复失败：$error';
-  }
-
-  @override
-  String miscPaywallPurchaseFailed(Object error) {
-    return '购买失败：$error';
   }
 
   @override
@@ -19109,11 +19254,6 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get settingsSignOutProviderBlockedSnack => '无法移除提供方凭证。请再次尝试退出登录。';
 
   @override
-  String settingsSignOutFailedSnack(Object error) {
-    return '退出登录失败：$error';
-  }
-
-  @override
   String get settingsRowPlansTitle => '方案 / 升级';
 
   @override
@@ -19151,11 +19291,6 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get settingsSyncDoneSnack => '同步完成，数据已更新。';
-
-  @override
-  String settingsSyncFailedSnack(Object error) {
-    return '同步失败：$error';
-  }
 
   @override
   String get settingsSyncHeldSub => '有些记录被暂缓——点按查看';
@@ -19248,11 +19383,6 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get doctorReportGenerate => '生成并分享';
-
-  @override
-  String doctorReportFailed(Object error) {
-    return '无法生成报告：$error';
-  }
 
   @override
   String get settingsRowBackupTitle => '备份';
@@ -20265,11 +20395,6 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   }
 
   @override
-  String authResetFailed(Object error) {
-    return '无法发送重置链接：$error';
-  }
-
-  @override
   String categoriesValueWithUnit(Object unit) {
     return '数值（$unit）';
   }
@@ -20373,16 +20498,6 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   @override
   String onboardingItemsCount(Object count) {
     return '$count 项';
-  }
-
-  @override
-  String onboardingSetupFailedRetry(Object error) {
-    return '设置失败：$error。请重试。';
-  }
-
-  @override
-  String onboardingSetupFailed(Object error) {
-    return '设置失败：$error';
   }
 
   @override
@@ -20987,11 +21102,6 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get templatesStartStepByStep => '逐步开始';
 
   @override
-  String templatesSaveFailed(Object error) {
-    return '无法保存例行事项：$error';
-  }
-
-  @override
   String templatesAddedToList(Object title) {
     return '✓ “$title”已添加到例行事项列表';
   }
@@ -21020,11 +21130,6 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get templatesNextStep => '下一步';
-
-  @override
-  String templatesAddFailed(Object error) {
-    return '无法添加：$error';
-  }
 
   @override
   String get templatesUniversalTitle => '书库';
@@ -24361,16 +24466,6 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get aiJournalCloudDisabled => 'AI 未启用。文本已保留，仍可手动记录。';
 
   @override
-  String aiJournalStatusError(String error) {
-    return '错误：$error';
-  }
-
-  @override
-  String routinesBuilderSaveFailedSnack(String error) {
-    return '无法保存：$error';
-  }
-
-  @override
   String get healthNoTrainingYet => '尚未记录训练。使用添加按钮记录首次训练。';
 
   @override
@@ -24492,11 +24587,6 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get sysRecoveryConfirm => '确认';
-
-  @override
-  String sysRecoveryResetFailed(String error) {
-    return '重置失败：$error';
-  }
 
   @override
   String get safeRecoveryCriticalError => '严重错误';
@@ -26054,11 +26144,6 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get importWarnMultiMood => '部分日期有多条心情记录，仅保留了文件中最后一条。';
-
-  @override
-  String importErrorRead(String error) {
-    return '无法读取文件：$error';
-  }
 
   @override
   String get coursesTitle => '课程';
@@ -28038,4 +28123,263 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get backupFileUnusable => '无法使用此备份文件。请检查文件后重试。';
+
+  @override
+  String get fullExportRowTitle => '下载我的全部数据（可读）';
+
+  @override
+  String get fullExportIntro =>
+      '获取一个 ZIP 文件，其中以简单、可读的文件保存您的全部数据。它用于阅读您的数据并带到其他地方；无法恢复到应用中。';
+
+  @override
+  String get fullExportWarning => '此文件未加密，其中包含您的健康和财务数据。请注意保存位置以及发送给谁。';
+
+  @override
+  String get fullExportButton => '创建并分享文件';
+
+  @override
+  String get fullExportWorking => '正在准备您的文件…';
+
+  @override
+  String get fullExportError => '无法创建文件。未做任何更改。请重试。';
+
+  @override
+  String get fullExportReadme =>
+      'LifeOS - 您全部数据的可读导出\n=============================\n此 ZIP 是您数据的普通、未加密副本，方便您阅读并带到其他地方。其中包含健康和财务信息，请妥善保管。\n- manifest.json 列出每个文件、其行数，以及哪些内容被排除及原因。\n- db/<表>.json：每个数据库表对应一个 JSON 数组。\n- boxes/<盒>.json：每个应用存储盒对应一个由键和值组成的 JSON 数组。\n- 机密、密钥、缓存和系统记录不包含在内（见 manifest）。\n- 此文件无法恢复到应用中。如需恢复，请使用加密的迁移文件。\n';
+
+  @override
+  String get consentTitle => '权限';
+
+  @override
+  String get consentRequiredBadge => '此请求需要';
+
+  @override
+  String get consentAiTitle => '发送给 AI';
+
+  @override
+  String get consentAiBody =>
+      '你写下的文字会通过 LifeOS 服务器发送给 AI 服务商，用来回答你或转成记录。其中可能包含你写下的健康信息或其他敏感信息，并会在美国处理。发送后无法撤回。';
+
+  @override
+  String get consentAiGrant => '允许发送给 AI';
+
+  @override
+  String get consentAiWithdraw => '撤回 AI 权限';
+
+  @override
+  String get consentAiReconsent => '重新确认 AI 权限';
+
+  @override
+  String get consentHealthTitle => '健康数据';
+
+  @override
+  String get consentHealthBody => '你允许在应用中处理健康平台里的数据。';
+
+  @override
+  String get consentHealthGrant => '允许健康数据';
+
+  @override
+  String get consentHealthWithdraw => '撤回健康权限';
+
+  @override
+  String get consentHealthReconsent => '重新确认健康权限';
+
+  @override
+  String get consentCrashTitle => '崩溃报告';
+
+  @override
+  String get consentCrashBody => '应用崩溃时，会发送不含个人内容的技术报告。';
+
+  @override
+  String get consentCrashGrant => '允许崩溃报告';
+
+  @override
+  String get consentCrashWithdraw => '撤回崩溃报告权限';
+
+  @override
+  String get consentCrashReconsent => '重新确认崩溃报告权限';
+
+  @override
+  String get consentExternalTitle => '外部 AI 访问';
+
+  @override
+  String get consentExternalBody => '你允许外部 AI 工具访问你选定的摘要。';
+
+  @override
+  String get consentExternalGrant => '允许外部访问';
+
+  @override
+  String get consentExternalWithdraw => '撤回外部访问权限';
+
+  @override
+  String get consentExternalReconsent => '重新确认外部访问权限';
+
+  @override
+  String get consentNotNow => '暂不';
+
+  @override
+  String get consentStatusNotAsked => '已关闭';
+
+  @override
+  String get consentStatusGranted => '已开启';
+
+  @override
+  String get consentStatusWithdrawn => '已撤回';
+
+  @override
+  String get consentStatusNeedsReconsent => '文字已更改，请重新确认';
+
+  @override
+  String get consentStatusOtherAccount => '此账号已关闭';
+
+  @override
+  String get consentScopeFinance => '财务文字';
+
+  @override
+  String get consentScopeRelationships => '关系笔记';
+
+  @override
+  String get consentAiTasksTitle => 'AI 功能';
+
+  @override
+  String get consentTaskAsk => '聊天';
+
+  @override
+  String get consentTaskJournalExtract => '从日记生成记录';
+
+  @override
+  String get consentTaskMetricsExtract => '从测量值生成记录';
+
+  @override
+  String get consentTaskOpen => '已开启';
+
+  @override
+  String get consentTaskClosed => '已关闭';
+
+  @override
+  String get consentExtractionNeedsBoth => '此功能需要同时拥有健康和财务权限；缺少任何一项都会保持关闭。';
+
+  @override
+  String get consentGrantFinance => '允许财务文字';
+
+  @override
+  String get consentGrantRelationships => '允许关系笔记';
+
+  @override
+  String get consentOutcomeSignedOut => '请先登录再使用此权限。';
+
+  @override
+  String get consentOutcomeStorageFailed => '无法保存你的选择；权限未开启。';
+
+  @override
+  String get consentOutcomeServerPending =>
+      '已保存，但未能送达服务器；会在重新打开应用、重新登录或打开此页面时再试。';
+
+  @override
+  String get consentOutcomeWithdrawnUnsaved => '权限已关闭，但记录未能保存；重新打开应用时请再检查一次。';
+
+  @override
+  String get privacyConsentCardTitle => '权限';
+
+  @override
+  String get privacyConsentCardBody =>
+      '查看并更改 LifeOS 可以如何使用 AI、健康数据、崩溃报告和外部访问。每项权限相互独立，在你开启之前保持关闭。';
+
+  @override
+  String get privacyConsentCardButton => '管理权限';
+
+  @override
+  String get appFailureNetworkWhat => '你当前离线，无法连接互联网。';
+
+  @override
+  String get appFailureNetworkSafe => '你的数据在此设备上是安全的。';
+
+  @override
+  String get appFailureNetworkAction => '请检查网络连接后重试。';
+
+  @override
+  String get appFailureSessionWhat => '你的登录已过期。';
+
+  @override
+  String get appFailureSessionSafe => '你在这里保存的内容都没有丢失。';
+
+  @override
+  String get appFailureSessionAction => '请重新登录后继续。';
+
+  @override
+  String get appFailureRateLimitedWhat => '短时间内请求过多。';
+
+  @override
+  String get appFailureRateLimitedSafe => '你的数据在此设备上是安全的。';
+
+  @override
+  String get appFailureRateLimitedAction => '请稍等片刻再试。';
+
+  @override
+  String get appFailureConflictWhat => '这项内容同时在别处被修改了。';
+
+  @override
+  String get appFailureConflictSafe => '两个版本发生了冲突；此设备上的版本仍然保留。';
+
+  @override
+  String get appFailureConflictAction => '请刷新查看最新版本，如有需要再重新修改。';
+
+  @override
+  String get appFailureOutcomeUnknownWhat => '我们无法确认操作是否已完成。';
+
+  @override
+  String get appFailureOutcomeUnknownSafe => '你的记录仍保留在此设备上。';
+
+  @override
+  String get appFailureOutcomeUnknownAction => '重试前请先查看列表，它可能已经保存。';
+
+  @override
+  String get appFailureStorageWhat => '此设备无法读取或写入受保护的存储。';
+
+  @override
+  String get appFailureStorageSafe => '我们没有删除任何内容。';
+
+  @override
+  String get appFailureStorageAction => '请释放空间或重启应用后重试。';
+
+  @override
+  String get appFailureValidationWhat => '部分信息无效。';
+
+  @override
+  String get appFailureValidationSafe => '目前还没有保存任何内容，也没有丢失任何内容。';
+
+  @override
+  String get appFailureValidationAction => '请修正信息后重试。';
+
+  @override
+  String get appFailureUnknownWhat => '出现了意外问题。';
+
+  @override
+  String get appFailureUnknownSafe => '没有任何内容被删除；但你最近的修改可能没有保存。';
+
+  @override
+  String get appFailureUnknownAction => '请重启应用。如果问题持续，请联系支持。';
+
+  @override
+  String get consentCardTitle => '需要授权';
+
+  @override
+  String consentCardBody(String classes) {
+    return '此请求包含以下类别的数据：$classes。发送前需要你先允许。';
+  }
+
+  @override
+  String get consentCardOpen => '打开权限';
+
+  @override
+  String get consentCardClassNormal => '一般';
+
+  @override
+  String get consentCardClassHealth => '健康';
+
+  @override
+  String get consentCardClassFinance => '财务';
+
+  @override
+  String get consentCardClassRelationships => '人际关系';
 }

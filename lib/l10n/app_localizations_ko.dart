@@ -9,6 +9,22 @@ class AppLocalizationsKo extends AppLocalizations {
   AppLocalizationsKo([String locale = 'ko']) : super(locale);
 
   @override
+  String get pendingWithdrawalBannerLabel => '개인정보 알림';
+
+  @override
+  String get pendingWithdrawalBannerClosed => '안전을 위해 일부 권한이 꺼졌어요.';
+
+  @override
+  String get pendingWithdrawalBannerLoopStopped =>
+      '일부 권한 끄기를 완료하지 못해 재시도를 멈췄어요.';
+
+  @override
+  String get pendingWithdrawalBannerOk => '확인';
+
+  @override
+  String get pendingWithdrawalBannerReopen => '권한 다시 켜기';
+
+  @override
   String get bloodCatalogRangeTitle => '이 범위에 관하여';
 
   @override
@@ -298,9 +314,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get brainCrossPatternsHero => '서로 연결된 패턴.';
 
   @override
-  String brainInsightsLoadError(Object error) {
-    return '분석을 불러오지 못했습니다: $error';
-  }
+  String get appFailureDetailsLabel => '세부 정보';
 
   @override
   String get brainAskSectionLabel => '브레인에 질문하기';
@@ -801,11 +815,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get brainSettingsAiModelSection => '🧩 AI 모델 상태';
 
   @override
-  String brainSettingsModelReadError(Object error) {
-    return '모델 상태를 읽지 못했습니다: $error';
-  }
-
-  @override
   String get brainSettingsPreparing => '준비 중…';
 
   @override
@@ -868,11 +877,6 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get aiReportSaved => '감사합니다. 신고 내용을 이 기기에 저장했습니다.';
-
-  @override
-  String brainSettingsCellCountReadError(Object error) {
-    return '셀 수를 읽지 못했습니다: $error';
-  }
 
   @override
   String get brainSettingsResetSection => '🗑 브레인 초기화';
@@ -1791,11 +1795,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get educationWeeklyReviewExporting => '보고서 내보내는 중...';
 
   @override
-  String educationWeeklyReviewError(Object error) {
-    return '오류: $error';
-  }
-
-  @override
   String get educationWeeklyReviewThisWeek => '이번 주';
 
   @override
@@ -2237,11 +2236,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get financeNewsEmptyState => '뉴스가 없습니다.';
 
   @override
-  String financeNewsErrorPrefix(Object error) {
-    return '오류: $error';
-  }
-
-  @override
   String get financeNewsSentimentPositive => '강세';
 
   @override
@@ -2509,11 +2503,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get healthMetricMovement => '움직임';
 
   @override
-  String healthErrorWithDetail(Object error) {
-    return '오류: $error';
-  }
-
-  @override
   String get healthBiologyVitalsHeader => '생물학 및 활력 징후';
 
   @override
@@ -2760,11 +2749,6 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get healthSupplementStackHeader => '보충제 조합';
-
-  @override
-  String healthMedSaveFailedSnack(Object error) {
-    return '복약 정보를 저장하지 못했습니다: $error';
-  }
 
   @override
   String get healthVitalsTopBarLabel => '건강 · 활력 징후';
@@ -3872,11 +3856,6 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
-  String miscLoadFailed(Object error) {
-    return '불러오지 못했습니다: $error';
-  }
-
-  @override
   String get miscProgramDetailTopBarLabel => '프로그램';
 
   @override
@@ -4089,11 +4068,6 @@ class AppLocalizationsKo extends AppLocalizations {
   @override
   String miscPaywallRestoreFailed(Object error) {
     return '복원 실패: $error';
-  }
-
-  @override
-  String miscPaywallPurchaseFailed(Object error) {
-    return '구매 실패: $error';
   }
 
   @override
@@ -5150,11 +5124,6 @@ class AppLocalizationsKo extends AppLocalizations {
       '제공업체 인증 정보를 삭제하지 못했습니다. 다시 로그아웃해 보세요.';
 
   @override
-  String settingsSignOutFailedSnack(Object error) {
-    return '로그아웃 실패: $error';
-  }
-
-  @override
   String get settingsRowPlansTitle => '요금제 / 업그레이드';
 
   @override
@@ -5192,11 +5161,6 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get settingsSyncDoneSnack => '동기화 완료 — 데이터가 최신 상태입니다.';
-
-  @override
-  String settingsSyncFailedSnack(Object error) {
-    return '동기화 실패: $error';
-  }
 
   @override
   String get settingsSyncHeldSub => '보류된 기록이 있어요 — 탭해서 확인';
@@ -5291,11 +5255,6 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get doctorReportGenerate => '생성 및 공유';
-
-  @override
-  String doctorReportFailed(Object error) {
-    return '보고서를 생성하지 못했습니다: $error';
-  }
 
   @override
   String get settingsRowBackupTitle => '백업';
@@ -6318,11 +6277,6 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
-  String authResetFailed(Object error) {
-    return '재설정 링크를 보내지 못했습니다: $error';
-  }
-
-  @override
   String categoriesValueWithUnit(Object unit) {
     return '값($unit)';
   }
@@ -6426,16 +6380,6 @@ class AppLocalizationsKo extends AppLocalizations {
   @override
   String onboardingItemsCount(Object count) {
     return '항목 $count개';
-  }
-
-  @override
-  String onboardingSetupFailedRetry(Object error) {
-    return '설정 실패: $error. 다시 시도하세요.';
-  }
-
-  @override
-  String onboardingSetupFailed(Object error) {
-    return '설정 실패: $error';
   }
 
   @override
@@ -7048,11 +6992,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get templatesStartStepByStep => '단계별로 시작';
 
   @override
-  String templatesSaveFailed(Object error) {
-    return '루틴을 저장하지 못했습니다: $error';
-  }
-
-  @override
   String templatesAddedToList(Object title) {
     return '✓ ‘$title’을(를) 루틴 목록에 추가했습니다';
   }
@@ -7081,11 +7020,6 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get templatesNextStep => '다음 단계';
-
-  @override
-  String templatesAddFailed(Object error) {
-    return '추가하지 못했습니다: $error';
-  }
 
   @override
   String get templatesUniversalTitle => '라이브러리';
@@ -10479,16 +10413,6 @@ class AppLocalizationsKo extends AppLocalizations {
       'AI가 켜져 있지 않습니다. 텍스트는 유지되며 수동 입력을 계속 사용할 수 있습니다.';
 
   @override
-  String aiJournalStatusError(String error) {
-    return '오류: $error';
-  }
-
-  @override
-  String routinesBuilderSaveFailedSnack(String error) {
-    return '저장하지 못했습니다: $error';
-  }
-
-  @override
   String get healthNoTrainingYet => '아직 훈련 기록이 없습니다. 추가 버튼으로 첫 세션을 기록하세요.';
 
   @override
@@ -10611,11 +10535,6 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get sysRecoveryConfirm => '확인';
-
-  @override
-  String sysRecoveryResetFailed(String error) {
-    return '초기화하지 못했습니다: $error';
-  }
 
   @override
   String get safeRecoveryCriticalError => '심각한 오류';
@@ -12202,11 +12121,6 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get importWarnMultiMood => '일부 날짜에 기분 기록이 여러 개 있어 파일의 마지막 기록만 유지했습니다.';
-
-  @override
-  String importErrorRead(String error) {
-    return '파일을 읽지 못했습니다: $error';
-  }
 
   @override
   String get coursesTitle => '강의';
@@ -14224,4 +14138,268 @@ class AppLocalizationsKo extends AppLocalizations {
   @override
   String get backupFileUnusable =>
       '이 백업 파일을 사용할 수 없습니다. 파일을 확인하신 후 다시 시도해 주세요.';
+
+  @override
+  String get fullExportRowTitle => '내 모든 데이터 내려받기(읽을 수 있는 형식)';
+
+  @override
+  String get fullExportIntro =>
+      '모든 데이터를 단순하고 읽을 수 있는 파일로 담은 ZIP 파일 하나를 받으세요. 데이터를 읽고 다른 곳으로 가져가기 위한 파일이며, 앱으로 복원할 수는 없어요.';
+
+  @override
+  String get fullExportWarning =>
+      '이 파일은 암호화되어 있지 않아요. 건강 및 금융 데이터가 들어 있으니 저장 위치와 보낼 대상에 주의하세요.';
+
+  @override
+  String get fullExportButton => '파일 만들고 공유하기';
+
+  @override
+  String get fullExportWorking => '파일을 준비하고 있어요…';
+
+  @override
+  String get fullExportError => '파일을 만들지 못했어요. 바뀐 것은 없어요. 다시 시도해 주세요.';
+
+  @override
+  String get fullExportReadme =>
+      'LifeOS - 내 모든 데이터의 읽을 수 있는 내보내기\n=============================\n이 ZIP은 데이터를 읽고 다른 곳으로 가져갈 수 있도록 만든, 암호화되지 않은 단순 사본입니다. 건강 및 금융 정보가 들어 있으니 신중하게 보관하세요.\n- manifest.json에는 모든 파일, 행 수, 제외된 항목과 그 이유가 나와 있습니다.\n- db/<테이블>.json: 데이터베이스 테이블마다 JSON 배열 하나.\n- boxes/<박스>.json: 앱 저장 박스마다 키와 값 쌍으로 이루어진 JSON 배열 하나.\n- 비밀 정보, 키, 캐시, 시스템 기록은 포함되지 않습니다(manifest 참조).\n- 이 파일은 앱으로 복원할 수 없습니다. 복원에는 암호화된 이전 파일을 사용하세요.\n';
+
+  @override
+  String get consentTitle => '권한';
+
+  @override
+  String get consentRequiredBadge => '이 요청에 필요해요';
+
+  @override
+  String get consentAiTitle => 'AI로 보내기';
+
+  @override
+  String get consentAiBody =>
+      '내가 쓴 텍스트는 답변을 만들거나 기록으로 바꾸기 위해 LifeOS 서버를 거쳐 AI 제공업체로 전송돼요. 내가 쓴 건강 정보나 다른 민감한 정보가 들어 있을 수 있고, 미국에서 처리돼요. 보낸 뒤에는 되돌릴 수 없어요.';
+
+  @override
+  String get consentAiGrant => 'AI로 보내기 허용';
+
+  @override
+  String get consentAiWithdraw => 'AI 권한 철회';
+
+  @override
+  String get consentAiReconsent => 'AI 권한 다시 확인';
+
+  @override
+  String get consentHealthTitle => '건강 데이터';
+
+  @override
+  String get consentHealthBody => '건강 플랫폼의 데이터를 앱에서 처리하는 것을 허용해요.';
+
+  @override
+  String get consentHealthGrant => '건강 데이터 허용';
+
+  @override
+  String get consentHealthWithdraw => '건강 권한 철회';
+
+  @override
+  String get consentHealthReconsent => '건강 권한 다시 확인';
+
+  @override
+  String get consentCrashTitle => '충돌 보고서';
+
+  @override
+  String get consentCrashBody => '앱이 충돌하면 개인 내용이 없는 기술 보고서를 보내요.';
+
+  @override
+  String get consentCrashGrant => '충돌 보고서 허용';
+
+  @override
+  String get consentCrashWithdraw => '충돌 보고서 권한 철회';
+
+  @override
+  String get consentCrashReconsent => '충돌 보고서 권한 다시 확인';
+
+  @override
+  String get consentExternalTitle => '외부 AI 접근';
+
+  @override
+  String get consentExternalBody => '외부 AI 도구가 내가 고른 요약에 접근하는 것을 허용해요.';
+
+  @override
+  String get consentExternalGrant => '외부 접근 허용';
+
+  @override
+  String get consentExternalWithdraw => '외부 접근 권한 철회';
+
+  @override
+  String get consentExternalReconsent => '외부 접근 권한 다시 확인';
+
+  @override
+  String get consentNotNow => '지금은 아니요';
+
+  @override
+  String get consentStatusNotAsked => '꺼짐';
+
+  @override
+  String get consentStatusGranted => '켜짐';
+
+  @override
+  String get consentStatusWithdrawn => '철회됨';
+
+  @override
+  String get consentStatusNeedsReconsent => '문구가 바뀌었어요. 다시 확인해 주세요';
+
+  @override
+  String get consentStatusOtherAccount => '이 계정에서는 꺼짐';
+
+  @override
+  String get consentScopeFinance => '금융 텍스트';
+
+  @override
+  String get consentScopeRelationships => '관계 메모';
+
+  @override
+  String get consentAiTasksTitle => 'AI 기능';
+
+  @override
+  String get consentTaskAsk => '채팅';
+
+  @override
+  String get consentTaskJournalExtract => '일기에서 기록 만들기';
+
+  @override
+  String get consentTaskMetricsExtract => '측정값에서 기록 만들기';
+
+  @override
+  String get consentTaskOpen => '켜짐';
+
+  @override
+  String get consentTaskClosed => '꺼짐';
+
+  @override
+  String get consentExtractionNeedsBoth =>
+      '이 기능은 건강과 금융 권한이 모두 필요해요. 하나라도 없으면 꺼진 채로 있어요.';
+
+  @override
+  String get consentGrantFinance => '금융 텍스트 허용';
+
+  @override
+  String get consentGrantRelationships => '관계 메모 허용';
+
+  @override
+  String get consentOutcomeSignedOut => '이 권한을 쓰려면 먼저 로그인해 주세요.';
+
+  @override
+  String get consentOutcomeStorageFailed => '선택을 저장하지 못했어요. 권한은 켜지지 않았어요.';
+
+  @override
+  String get consentOutcomeServerPending =>
+      '저장했지만 서버에 닿지 못했어요. 앱을 다시 열 때, 다시 로그인할 때, 이 화면을 열 때 다시 시도해요.';
+
+  @override
+  String get consentOutcomeWithdrawnUnsaved =>
+      '권한은 껐지만 기록을 저장하지 못했어요. 앱을 다시 열 때 한 번 더 확인해 주세요.';
+
+  @override
+  String get privacyConsentCardTitle => '권한';
+
+  @override
+  String get privacyConsentCardBody =>
+      'LifeOS가 AI, 건강 데이터, 충돌 보고서, 외부 접근으로 무엇을 할 수 있는지 보고 바꿀 수 있어요. 권한은 각각 따로이며 내가 켜기 전까지 꺼져 있어요.';
+
+  @override
+  String get privacyConsentCardButton => '권한 관리';
+
+  @override
+  String get appFailureNetworkWhat => '오프라인 상태라 인터넷에 연결하지 못했어요.';
+
+  @override
+  String get appFailureNetworkSafe => '데이터는 이 기기에 안전하게 있어요.';
+
+  @override
+  String get appFailureNetworkAction => '연결을 확인하고 다시 시도해 주세요.';
+
+  @override
+  String get appFailureSessionWhat => '세션이 종료되었어요.';
+
+  @override
+  String get appFailureSessionSafe => '여기에 저장한 내용은 사라지지 않았어요.';
+
+  @override
+  String get appFailureSessionAction => '계속하려면 다시 로그인해 주세요.';
+
+  @override
+  String get appFailureRateLimitedWhat => '짧은 시간에 요청이 너무 많았어요.';
+
+  @override
+  String get appFailureRateLimitedSafe => '데이터는 이 기기에 안전하게 있어요.';
+
+  @override
+  String get appFailureRateLimitedAction => '잠시 기다린 뒤 다시 시도해 주세요.';
+
+  @override
+  String get appFailureConflictWhat => '같은 시간에 다른 곳에서도 변경되었어요.';
+
+  @override
+  String get appFailureConflictSafe => '두 버전이 충돌했어요. 이 기기의 버전은 그대로 있어요.';
+
+  @override
+  String get appFailureConflictAction =>
+      '새로고침해서 최신 버전을 확인하고, 필요하면 수정을 다시 해 주세요.';
+
+  @override
+  String get appFailureOutcomeUnknownWhat => '작업이 완료되었는지 확인하지 못했어요.';
+
+  @override
+  String get appFailureOutcomeUnknownSafe => '기록은 이 기기에 그대로 있어요.';
+
+  @override
+  String get appFailureOutcomeUnknownAction =>
+      '다시 하기 전에 목록을 확인해 주세요. 이미 저장되었을 수 있어요.';
+
+  @override
+  String get appFailureStorageWhat => '이 기기의 보호된 저장소를 읽거나 쓰지 못했어요.';
+
+  @override
+  String get appFailureStorageSafe => '삭제한 것은 없어요.';
+
+  @override
+  String get appFailureStorageAction => '저장 공간을 확보하거나 앱을 다시 시작한 뒤 다시 시도해 주세요.';
+
+  @override
+  String get appFailureValidationWhat => '올바르지 않은 정보가 있어요.';
+
+  @override
+  String get appFailureValidationSafe => '아직 저장된 것도, 사라진 것도 없어요.';
+
+  @override
+  String get appFailureValidationAction => '정보를 고치고 다시 시도해 주세요.';
+
+  @override
+  String get appFailureUnknownWhat => '예상하지 못한 문제가 생겼어요.';
+
+  @override
+  String get appFailureUnknownSafe => '삭제된 것은 없지만, 마지막 변경은 저장되지 않았을 수 있어요.';
+
+  @override
+  String get appFailureUnknownAction => '앱을 다시 시작해 주세요. 계속되면 지원팀에 문의해 주세요.';
+
+  @override
+  String get consentCardTitle => '권한이 필요해요';
+
+  @override
+  String consentCardBody(String classes) {
+    return '이 요청에는 다음 영역의 데이터가 포함돼 있어요: $classes. 보내기 전에 먼저 허용해 주세요.';
+  }
+
+  @override
+  String get consentCardOpen => '권한 열기';
+
+  @override
+  String get consentCardClassNormal => '일반';
+
+  @override
+  String get consentCardClassHealth => '건강';
+
+  @override
+  String get consentCardClassFinance => '금융';
+
+  @override
+  String get consentCardClassRelationships => '인간관계';
 }

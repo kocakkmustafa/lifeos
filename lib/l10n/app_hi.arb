@@ -1,4 +1,9 @@
 {
+  "pendingWithdrawalBannerLabel": "गोपनीयता सूचना",
+  "pendingWithdrawalBannerClosed": "आपकी सुरक्षा के लिए कुछ अनुमतियाँ बंद कर दी गईं।",
+  "pendingWithdrawalBannerLoopStopped": "हम कुछ अनुमतियाँ बंद करने की प्रक्रिया पूरी नहीं कर सके, इसलिए दोबारा कोशिश रोक दी गई।",
+  "pendingWithdrawalBannerOk": "ठीक है",
+  "pendingWithdrawalBannerReopen": "अनुमतियाँ फिर से चालू करें",
   "bloodCatalogRangeTitle": "इन सीमाओं के बारे में",
   "bloodCatalogRangeBody": "ये कैटलॉग की सीमाएँ हैं, आपकी प्रयोगशाला रिपोर्ट की सीमाएँ नहीं। अपनी रिपोर्ट में दी गई इकाइयाँ और संदर्भ अंतराल जाँचें।",
   "bloodCatalogReviewTitle": "अपने नतीजों की समीक्षा करें",
@@ -128,7 +133,7 @@
   "biologicalAge": "जैविक आयु",
   "brainTopBarLabel": "ब्रेन",
   "brainCrossPatternsHero": "अलग-अलग क्षेत्रों के पैटर्न।",
-  "brainInsightsLoadError": "विश्लेषण लोड नहीं हो सका: {error}",
+  "appFailureDetailsLabel": "विवरण",
   "@brainInsightsLoadError": {
     "placeholders": {
       "error": {}
@@ -366,12 +371,6 @@
   "brainSettingsSubtitle": "ब्रेन की उपलब्धता, स्थानीय स्टोरेज और गोपनीयता के विकल्प सँभालें।",
   "brainSettingsPrivacySection": "🔒 गोपनीयता",
   "brainSettingsAiModelSection": "🧩 AI मॉडल की स्थिति",
-  "brainSettingsModelReadError": "मॉडल की स्थिति नहीं पढ़ी जा सकी: {error}",
-  "@brainSettingsModelReadError": {
-    "placeholders": {
-      "error": {}
-    }
-  },
   "brainSettingsPreparing": "तैयार हो रहा है…",
   "brainSettingsDownloadAi": "ब्रेन AI डाउनलोड करें",
   "brainModelDownloadConfirmTitle": "AI मॉडल डाउनलोड करें?",
@@ -392,7 +391,6 @@
   "aiReportNoteHint": "जानकारी जोड़ें (वैकल्पिक)",
   "aiReportSubmit": "रिपोर्ट जमा करें",
   "aiReportSaved": "धन्यवाद — आपकी रिपोर्ट इस डिवाइस पर सहेज दी गई है।",
-  "brainSettingsCellCountReadError": "सेल की संख्या नहीं पढ़ी जा सकी: {error}",
   "@brainSettingsCellCountReadError": {
     "placeholders": {
       "error": {}
@@ -788,12 +786,6 @@
   "educationTrackerDetailAddToWeeklyPackage": "साप्ताहिक पैकेज में जोड़ें",
   "educationWeeklyReviewAppBar": "शिक्षा · साप्ताहिक समीक्षा",
   "educationWeeklyReviewExporting": "रिपोर्ट एक्सपोर्ट हो रही है...",
-  "educationWeeklyReviewError": "त्रुटि: {error}",
-  "@educationWeeklyReviewError": {
-    "placeholders": {
-      "error": {}
-    }
-  },
   "educationWeeklyReviewThisWeek": "इस सप्ताह",
   "educationWeeklyReviewSubtitle": "आपका साप्ताहिक प्रदर्शन।",
   "educationWeeklyReviewWeeklyPerformance": "साप्ताहिक प्रदर्शन",
@@ -969,12 +961,6 @@
   "financeNewsSectionMarketSummary": "बाज़ार का सारांश",
   "financeNewsHeroTitle": "आज की सुर्खियाँ।",
   "financeNewsEmptyState": "कोई समाचार नहीं है।",
-  "financeNewsErrorPrefix": "त्रुटि: {error}",
-  "@financeNewsErrorPrefix": {
-    "placeholders": {
-      "error": {}
-    }
-  },
   "financeNewsSentimentPositive": "तेज़ी का रुख",
   "financeNewsSentimentNegative": "मंदी का रुख",
   "financeNewsSentimentNeutral": "तटस्थ",
@@ -1073,12 +1059,6 @@
   "healthWellnessScoreMenuSub": "रोज़ की तत्परता और क्षेत्रवार विवरण",
   "healthReadinessLabel": "तत्परता",
   "healthMetricMovement": "गतिविधि",
-  "healthErrorWithDetail": "त्रुटि: {error}",
-  "@healthErrorWithDetail": {
-    "placeholders": {
-      "error": {}
-    }
-  },
   "healthBiologyVitalsHeader": "जैविक और महत्वपूर्ण शारीरिक माप",
   "healthVitalTrendsTitle": "महत्वपूर्ण मापों के रुझान और पैनल।",
   "healthVitalTrendsHeader": "महत्वपूर्ण शारीरिक मापों के रुझान",
@@ -1205,12 +1185,6 @@
   "healthInteractionWarning": "परस्पर प्रभाव की चेतावनी",
   "healthInteractionWarningBody": "2 घंटे के अंतर के भीतर लेने पर मैग्नीशियम और एंटीबायोटिक एक-दूसरे को प्रभावित कर सकते हैं।",
   "healthSupplementStackHeader": "पूरक आहार का समूह",
-  "healthMedSaveFailedSnack": "दवा सहेजी नहीं जा सकी: {error}",
-  "@healthMedSaveFailedSnack": {
-    "placeholders": {
-      "error": {}
-    }
-  },
   "healthVitalsTopBarLabel": "स्वास्थ्य · महत्वपूर्ण शारीरिक माप",
   "healthVitalSignalsTitle": "महत्वपूर्ण शारीरिक संकेत।",
   "healthBloodworkTopBarLabel": "स्वास्थ्य · जैविक माप · रक्त जाँच",
@@ -1645,12 +1619,6 @@
       "name": {}
     }
   },
-  "miscLoadFailed": "लोड नहीं हो सका: {error}",
-  "@miscLoadFailed": {
-    "placeholders": {
-      "error": {}
-    }
-  },
   "miscProgramDetailTopBarLabel": "कार्यक्रम",
   "miscProgramDayProgressPill": "दिन {currentDay} · {completed}/{total}",
   "@miscProgramDayProgressPill": {
@@ -1793,12 +1761,6 @@
   "miscPaywallPurchasePending": "आपकी खरीद की मंज़ूरी बाकी है। पुष्टि होने पर आपको सूचित किया जाएगा।",
   "miscPaywallRestoreFailed": "बहाली विफल रही: {error}",
   "@miscPaywallRestoreFailed": {
-    "placeholders": {
-      "error": {}
-    }
-  },
-  "miscPaywallPurchaseFailed": "खरीद विफल रही: {error}",
-  "@miscPaywallPurchaseFailed": {
     "placeholders": {
       "error": {}
     }
@@ -2152,12 +2114,6 @@
   "settingsSignedOutSnack": "साइन आउट हो गया।",
   "settingsSignedOutRemoteUnconfirmedSnack": "इस डिवाइस पर साइन आउट हो गया। सर्वर का सत्र रद्द होने की पुष्टि नहीं हो सकी।",
   "settingsSignOutProviderBlockedSnack": "प्रदाता के क्रेडेंशियल हटाए नहीं जा सके। फिर साइन आउट करने की कोशिश करें।",
-  "settingsSignOutFailedSnack": "साइन आउट विफल रहा: {error}",
-  "@settingsSignOutFailedSnack": {
-    "placeholders": {
-      "error": {}
-    }
-  },
   "settingsRowPlansTitle": "योजनाएँ / अपग्रेड",
   "settingsRowPlansSub": "मुफ़्त / Premium — स्टोर के विकल्प",
   "settingsSectionData": "डेटा",
@@ -2171,7 +2127,6 @@
   "settingsRowSyncNowSub": "क्लाउड के साथ हाथ से सिंक करें",
   "settingsSyncStartedSnack": "सिंक शुरू हुआ।",
   "settingsSyncDoneSnack": "सिंक पूरा हुआ — आपका डेटा अद्यतित है।",
-  "settingsSyncFailedSnack": "सिंक विफल रहा: {error}",
   "settingsSyncHeldSub": "कुछ रिकॉर्ड रोके गए हैं — देखने के लिए टैप करें",
   "settingsSyncHeldDialogTitle": "रोके गए रिकॉर्ड",
   "settingsSyncHeldDialogBody": "यह डिवाइस 30 दिन से ज़्यादा ऑफ़लाइन रहा, इसलिए जो रिकॉर्ड अब सर्वर पर नहीं हैं वे अपलोड नहीं हुए — हो सकता है किसी दूसरे डिवाइस ने उन्हें हटा दिया हो। दोबारा सिंक पहले इस डिवाइस पर बैकअप सहेजता है, फिर सर्वर की पूरी स्थिति लोड करता है (सर्वर मान्य है, हटाए गए रिकॉर्ड हटे रहते हैं) और आपके न भेजे गए बदलाव फिर से भेजता है। कहीं और हटाए गए रिकॉर्ड के बदलाव छोड़ दिए जाते हैं।",
@@ -2199,7 +2154,6 @@
   "doctorReportPeriod90": "पिछले 90 दिन",
   "doctorReportNote": "चिकित्सकों के साथ आसानी से साझा करने के लिए PDF अंग्रेज़ी में बनती है। आपके साझा करने का चुनाव करने तक कुछ भी डिवाइस से बाहर नहीं जाता।",
   "doctorReportGenerate": "बनाएँ और साझा करें",
-  "doctorReportFailed": "रिपोर्ट नहीं बनाई जा सकी: {error}",
   "settingsRowBackupTitle": "बैकअप",
   "settingsRowBackupSub": "स्थानीय आंशिक बैकअप",
   "settingsRowArchiveTitle": "संग्रह",
@@ -2621,12 +2575,6 @@
       "email": {}
     }
   },
-  "authResetFailed": "रीसेट लिंक नहीं भेजा जा सका: {error}",
-  "@authResetFailed": {
-    "placeholders": {
-      "error": {}
-    }
-  },
   "categoriesValueWithUnit": "मान ({unit})",
   "@categoriesValueWithUnit": {
     "placeholders": {
@@ -2753,18 +2701,6 @@
   "@onboardingItemsCount": {
     "placeholders": {
       "count": {}
-    }
-  },
-  "onboardingSetupFailedRetry": "सेटअप विफल रहा: {error}। फिर कोशिश करें।",
-  "@onboardingSetupFailedRetry": {
-    "placeholders": {
-      "error": {}
-    }
-  },
-  "onboardingSetupFailed": "सेटअप विफल रहा: {error}",
-  "@onboardingSetupFailed": {
-    "placeholders": {
-      "error": {}
     }
   },
   "programsDurationDays": "{days} दिन",
@@ -3116,7 +3052,6 @@
   "templatesUseCta": "यह टेम्पलेट इस्तेमाल करें",
   "templatesCustomizeFirst": "पहले अपने अनुसार बदलें",
   "templatesStartStepByStep": "कदम-दर-कदम शुरू करें",
-  "templatesSaveFailed": "दिनचर्या सहेजी नहीं जा सकी: {error}",
   "@templatesSaveFailed": {
     "placeholders": {
       "error": {}
@@ -3147,7 +3082,6 @@
   "templatesBack": "पीछे",
   "templatesFinishAddRoutine": "पूरा करें और दिनचर्या में जोड़ें",
   "templatesNextStep": "अगला चरण",
-  "templatesAddFailed": "जोड़ा नहीं जा सका: {error}",
   "@templatesAddFailed": {
     "placeholders": {
       "error": {}
@@ -4820,16 +4754,7 @@
     }
   },
   "aiJournalCloudDisabled": "AI चालू नहीं है। आपका लिखा हुआ सुरक्षित है; खुद प्रविष्टि करना उपलब्ध है।",
-  "aiJournalStatusError": "त्रुटि: {error}",
   "@aiJournalStatusError": {
-    "placeholders": {
-      "error": {
-        "type": "String"
-      }
-    }
-  },
-  "routinesBuilderSaveFailedSnack": "सहेजा नहीं जा सका: {error}",
-  "@routinesBuilderSaveFailedSnack": {
     "placeholders": {
       "error": {
         "type": "String"
@@ -4888,7 +4813,6 @@
     }
   },
   "sysRecoveryConfirm": "पुष्टि करें",
-  "sysRecoveryResetFailed": "रीसेट नहीं हो सका: {error}",
   "@sysRecoveryResetFailed": {
     "placeholders": {
       "error": {
@@ -5670,7 +5594,6 @@
   "importDecimalSepComma": "अल्पविराम (1234,56)",
   "importReasonAmbiguousNumber": "संख्या अस्पष्ट है — दशमलव विभाजक चुनें",
   "importWarnMultiMood": "कुछ दिनों में मनोदशा की एक से अधिक प्रविष्टियाँ थीं — फ़ाइल की केवल अंतिम प्रविष्टि रखी गई।",
-  "importErrorRead": "फ़ाइल पढ़ी नहीं जा सकी: {error}",
   "@importErrorRead": {
     "placeholders": {
       "error": {
@@ -6390,5 +6313,96 @@
   "xferLegacyConfirmBody": "ये इस फ़ोन से मिटा दी जाएँगी और वापस नहीं लाई जा सकेंगी।",
   "xferLegacyDeleted": "पुरानी बैकअप फ़ाइलें मिटा दी गईं।",
   "xferBackupNotice": "अब नए सादे टेक्स्ट बैकअप नहीं बनाए जाते। अपना डेटा बैकअप करने या ले जाने के लिए सेटिंग्स में “{feature}” का उपयोग करें।",
-  "backupFileUnusable": "इस बैकअप फ़ाइल का उपयोग नहीं किया जा सका। कृपया फ़ाइल की जाँच करें और दोबारा प्रयास करें।"
+  "backupFileUnusable": "इस बैकअप फ़ाइल का उपयोग नहीं किया जा सका। कृपया फ़ाइल की जाँच करें और दोबारा प्रयास करें।",
+  "fullExportRowTitle": "मेरा सारा डेटा डाउनलोड करें (पढ़ने योग्य)",
+  "fullExportIntro": "अपना सारा डेटा सादी, पढ़ने योग्य फ़ाइलों में एक ZIP फ़ाइल के रूप में पाएँ। यह आपका डेटा पढ़ने और कहीं और ले जाने के लिए है; इसे ऐप में वापस रिस्टोर नहीं किया जा सकता।",
+  "fullExportWarning": "यह फ़ाइल एन्क्रिप्टेड नहीं है। इसमें आपका स्वास्थ्य और वित्त डेटा है। ध्यान रखें कि इसे कहाँ सहेजते हैं और किसे भेजते हैं।",
+  "fullExportButton": "फ़ाइल बनाएँ और साझा करें",
+  "fullExportWorking": "आपकी फ़ाइल तैयार हो रही है…",
+  "fullExportError": "फ़ाइल नहीं बन सकी। कुछ भी नहीं बदला। फिर से कोशिश करें।",
+  "fullExportReadme": "LifeOS - आपके सारे डेटा का पढ़ने योग्य एक्सपोर्ट\n=============================================\nयह ZIP आपके डेटा की सादी, बिना एन्क्रिप्शन वाली कॉपी है, ताकि आप इसे पढ़ सकें और कहीं और ले जा सकें। इसमें स्वास्थ्य और वित्त की जानकारी है: इसे सावधानी से रखें।\n- manifest.json हर फ़ाइल, उसकी पंक्तियों की संख्या और क्या छोड़ा गया व क्यों, सूचीबद्ध करती है।\n- db/<table>.json: हर डेटाबेस टेबल के लिए एक JSON ऐरे।\n- boxes/<box>.json: ऐप के हर स्टोरेज बॉक्स के लिए कुंजी और मान के जोड़ों का एक JSON ऐरे।\n- गोपनीय जानकारी, कुंजियाँ, कैश और सिस्टम रिकॉर्ड शामिल नहीं हैं (manifest देखें)।\n- इस फ़ाइल को ऐप में रिस्टोर नहीं किया जा सकता। इसके लिए एन्क्रिप्टेड ट्रांसफ़र फ़ाइल का उपयोग करें।\n",
+  "consentTitle": "अनुमतियाँ",
+  "consentRequiredBadge": "इस अनुरोध के लिए ज़रूरी",
+  "consentAiTitle": "AI को भेजना",
+  "consentAiBody": "तुम जो टेक्स्ट लिखते हो, वह LifeOS सर्वर के ज़रिए AI प्रदाता को भेजा जाता है, ताकि वह जवाब दे सके या उसे प्रविष्टियों में बदल सके। उसमें तुम्हारी लिखी सेहत या दूसरी संवेदनशील जानकारी हो सकती है, और उसे अमेरिका में प्रोसेस किया जाता है। भेजने के बाद उसे वापस नहीं लिया जा सकता।",
+  "consentAiGrant": "AI को भेजने की अनुमति दो",
+  "consentAiWithdraw": "AI अनुमति वापस लो",
+  "consentAiReconsent": "AI अनुमति दोबारा पक्की करो",
+  "consentHealthTitle": "सेहत का डेटा",
+  "consentHealthBody": "तुम अपने हेल्थ प्लेटफ़ॉर्म के डेटा को ऐप में प्रोसेस करने की अनुमति देते हो।",
+  "consentHealthGrant": "सेहत के डेटा की अनुमति दो",
+  "consentHealthWithdraw": "सेहत की अनुमति वापस लो",
+  "consentHealthReconsent": "सेहत की अनुमति दोबारा पक्की करो",
+  "consentCrashTitle": "क्रैश रिपोर्ट",
+  "consentCrashBody": "ऐप क्रैश होने पर निजी सामग्री के बिना एक तकनीकी रिपोर्ट भेजी जाती है।",
+  "consentCrashGrant": "क्रैश रिपोर्ट की अनुमति दो",
+  "consentCrashWithdraw": "क्रैश रिपोर्ट की अनुमति वापस लो",
+  "consentCrashReconsent": "क्रैश रिपोर्ट की अनुमति दोबारा पक्की करो",
+  "consentExternalTitle": "बाहरी AI पहुँच",
+  "consentExternalBody": "तुम किसी बाहरी AI टूल को अपने चुने हुए सारांशों तक पहुँचने की अनुमति देते हो।",
+  "consentExternalGrant": "बाहरी पहुँच की अनुमति दो",
+  "consentExternalWithdraw": "बाहरी पहुँच की अनुमति वापस लो",
+  "consentExternalReconsent": "बाहरी पहुँच की अनुमति दोबारा पक्की करो",
+  "consentNotNow": "अभी नहीं",
+  "consentStatusNotAsked": "बंद",
+  "consentStatusGranted": "चालू",
+  "consentStatusWithdrawn": "वापस ली गई",
+  "consentStatusNeedsReconsent": "टेक्स्ट बदल गया है, दोबारा पक्का करो",
+  "consentStatusOtherAccount": "इस खाते के लिए बंद",
+  "consentScopeFinance": "पैसों से जुड़े टेक्स्ट",
+  "consentScopeRelationships": "रिश्तों के नोट",
+  "consentAiTasksTitle": "AI सुविधाएँ",
+  "consentTaskAsk": "चैट",
+  "consentTaskJournalExtract": "डायरी से प्रविष्टियाँ",
+  "consentTaskMetricsExtract": "माप से प्रविष्टियाँ",
+  "consentTaskOpen": "चालू",
+  "consentTaskClosed": "बंद",
+  "consentExtractionNeedsBoth": "इस सुविधा को सेहत और पैसों की दोनों अनुमतियाँ एक साथ चाहिए; एक भी कम हो तो यह बंद रहती है।",
+  "consentGrantFinance": "पैसों से जुड़े टेक्स्ट की अनुमति दो",
+  "consentGrantRelationships": "रिश्तों के नोट की अनुमति दो",
+  "consentOutcomeSignedOut": "इस अनुमति के लिए पहले साइन इन करो।",
+  "consentOutcomeStorageFailed": "फ़ैसला सहेजा नहीं जा सका; अनुमति चालू नहीं हुई।",
+  "consentOutcomeServerPending": "सहेज लिया गया, पर सर्वर तक नहीं पहुँचा; ऐप दोबारा खुलने, फिर से साइन इन करने या यह स्क्रीन खुलने पर दोबारा कोशिश होगी।",
+  "consentOutcomeWithdrawnUnsaved": "अनुमति बंद कर दी गई, पर रिकॉर्ड सहेजा नहीं जा सका; ऐप दोबारा खुलने पर फिर जाँचो।",
+  "privacyConsentCardTitle": "अनुमतियाँ",
+  "privacyConsentCardBody": "देखो और बदलो कि LifeOS AI, सेहत के डेटा, क्रैश रिपोर्ट और बाहरी पहुँच के साथ क्या कर सकता है। हर अनुमति अलग है और तुम्हारे चालू करने तक बंद रहती है।",
+  "privacyConsentCardButton": "अनुमतियाँ सँभालो",
+  "appFailureNetworkWhat": "आप ऑफ़लाइन हैं, इसलिए इंटरनेट तक नहीं पहुँचा जा सका।",
+  "appFailureNetworkSafe": "आपका डेटा इस डिवाइस पर सुरक्षित है।",
+  "appFailureNetworkAction": "अपना कनेक्शन जाँचें और फिर कोशिश करें।",
+  "appFailureSessionWhat": "आपका सत्र समाप्त हो गया है।",
+  "appFailureSessionSafe": "यहाँ सहेजा गया कुछ भी खोया नहीं है।",
+  "appFailureSessionAction": "जारी रखने के लिए फिर से साइन इन करें।",
+  "appFailureRateLimitedWhat": "कम समय में बहुत अधिक अनुरोध हुए।",
+  "appFailureRateLimitedSafe": "आपका डेटा इस डिवाइस पर सुरक्षित है।",
+  "appFailureRateLimitedAction": "थोड़ी देर रुकें, फिर कोशिश करें।",
+  "appFailureConflictWhat": "यह उसी समय कहीं और बदल गया।",
+  "appFailureConflictSafe": "दोनों संस्करण टकरा गए; इस डिवाइस का संस्करण अब भी मौजूद है।",
+  "appFailureConflictAction": "नवीनतम संस्करण देखने के लिए रीलोड करें, ज़रूरत हो तो बदलाव दोबारा करें।",
+  "appFailureOutcomeUnknownWhat": "हम पुष्टि नहीं कर पाए कि यह पूरा हुआ या नहीं।",
+  "appFailureOutcomeUnknownSafe": "आपकी प्रविष्टि अब भी इस डिवाइस पर है।",
+  "appFailureOutcomeUnknownAction": "दोबारा करने से पहले अपनी सूची देखें; हो सकता है यह पहले ही सहेजा जा चुका हो।",
+  "appFailureStorageWhat": "यह डिवाइस अपना सुरक्षित स्टोरेज पढ़ या लिख नहीं सका।",
+  "appFailureStorageSafe": "हमने कुछ भी नहीं हटाया।",
+  "appFailureStorageAction": "जगह खाली करें या ऐप फिर से शुरू करें, फिर कोशिश करें।",
+  "appFailureValidationWhat": "कुछ जानकारी मान्य नहीं है।",
+  "appFailureValidationSafe": "अभी कुछ भी सहेजा नहीं गया और कुछ खोया भी नहीं।",
+  "appFailureValidationAction": "जानकारी ठीक करें और फिर कोशिश करें।",
+  "appFailureUnknownWhat": "कुछ अनपेक्षित गड़बड़ हो गई।",
+  "appFailureUnknownSafe": "कुछ भी हटाया नहीं गया; हो सकता है आपका आखिरी बदलाव सहेजा न गया हो।",
+  "appFailureUnknownAction": "ऐप फिर से शुरू करें। समस्या बनी रहे तो सहायता से संपर्क करें।",
+  "consentCardTitle": "अनुमति ज़रूरी है",
+  "consentCardBody": "इस अनुरोध में इन क्षेत्रों का डेटा है: {classes}। भेजने से पहले अनुमति देनी होगी।",
+  "consentCardOpen": "अनुमतियाँ खोलें",
+  "consentCardClassNormal": "सामान्य",
+  "consentCardClassHealth": "स्वास्थ्य",
+  "consentCardClassFinance": "वित्त",
+  "consentCardClassRelationships": "रिश्ते",
+  "@consentCardBody": {
+    "placeholders": {
+      "classes": {
+        "type": "String"
+      }
+    }
+  }
 }
