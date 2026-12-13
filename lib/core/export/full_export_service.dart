@@ -175,6 +175,10 @@ class FullExportService {
     // LIFE-257: bu düz örneği biz açtık; [_dumpBoxLocked] okuma bitince aynı
     // kilit içinde kapatır (açık kalırsa doğrudan `Hive.box` okuyan/yazan kod
     // anahtar varken düz örneğe yazabilirdi).
+    // Yukarıdaki await'lerde başka kod kutuyu açmış olabilir: açılışa ARALIKSIZ
+    // (await'siz) giden son denetim; açıksa o örnek başkasınındır, kapatılmaz.
+    await debugBeforePlainOpen?.call(name);
+    if (Hive.isBoxOpen(name)) return _openTyped(name);
     final plain = await _openPlainTyped(name);
     _plainOpenedByExport[name] = plain;
     return plain;
@@ -233,6 +237,14 @@ class FullExportService {
     'app_meta_personal' => _encrypted<dynamic>(name),
     _ => _encrypted<Map>(name),
   };
+
+  /// Test dikişi (LIFE-257): düz açılıştan hemen önceki son denetimin önünde.
+  @visibleForTesting
+  static Future<void> Function(String name)? debugBeforePlainOpen;
+
+  /// Test dikişi (LIFE-257): kendi açtığı düz kutuyu kapatma işlemi.
+  @visibleForTesting
+  static Future<void> Function(Box<dynamic> box)? debugCloseOwned;
 
   /// Test dikişi (LIFE-252): kutu açıldıktan sonra, okumadan önce çağrılır.
   @visibleForTesting
@@ -499,7 +511,15 @@ class FullExportService {
             // kapanır; önceden açık kutuya ve şifreli açıcıyla açılana
             // dokunulmaz.
             final own = _plainOpenedByExport.remove(name);
-            if (own != null && own.isOpen) await own.close();
+            if (own != null && own.isOpen) {
+              // Kapatma hatası dökümü ya da asıl hatayı ezmez; değer
+              // günlüğe yazılmaz.
+              try {
+                await (debugCloseOwned ?? (b) => b.close())(own);
+              } on Object {
+                // yut: döküm okunmuştu
+              }
+            }
           }
         }),
       );

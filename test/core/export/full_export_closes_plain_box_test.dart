@@ -40,6 +40,36 @@ void main() {
   FullExportService service() =>
       FullExportService(databases: const {}, appVersion: '9.9.9');
 
+  tearDown(() {
+    FullExportService.debugBeforePlainOpen = null;
+    FullExportService.debugCloseOwned = null;
+  });
+
+  test('denetim ile açılış arasında başkası kutuyu açarsa: kapatılmaz, '
+      'aynı örnek açık', () async {
+    EncryptedBoxOpener.debugCipherProvider = () async => null;
+    late Box<Map> foreign;
+    FullExportService.debugBeforePlainOpen = (name) async {
+      if (name == closed) foreign = await Hive.openBox<Map>(closed);
+    };
+    final zip = _unzip(await service().buildZip());
+    expect(zip['boxes/$closed.json'], contains('su-ic'));
+    expect(Hive.isBoxOpen(closed), isTrue);
+    expect(identical(Hive.box<Map>(closed), foreign), isTrue);
+  });
+
+  test('kapatma hatası dökümü bozmaz: veri ZIP\'te, errors boş', () async {
+    EncryptedBoxOpener.debugCipherProvider = () async => null;
+    FullExportService.debugCloseOwned = (b) async {
+      await b.close();
+      throw StateError('kapatma-hatasi');
+    };
+    final zip = _unzip(await service().buildZip());
+    expect(zip['boxes/$closed.json'], contains('su-ic'));
+    final manifest = jsonDecode(zip['manifest.json']!) as Map;
+    expect(manifest['errors'], isEmpty);
+  });
+
   for (final hasKey in [false, true]) {
     test('anahtar ${hasKey ? 'VAR' : 'YOK'}: kendi açtığı kutu kapanır, '
         'önceden açık kutu aynı örnek ve açık', () async {
