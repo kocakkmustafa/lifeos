@@ -155,7 +155,17 @@ void main() {
 
   group('K3 çökme enjeksiyonu: kapat, aynı dosyadan aç, Recovery', () {
     Future<void> sweep(WriteOp op, bool withPlan) async {
-      final plan = planOf(makeReq(op: op, key: 'c', amount: 777));
+      // Yeni sözleşme: create kayıt yokken, update doğru önceki revizyonla
+      // (tohum kaydı revizyon 1).
+      final plan = planOf(
+        makeReq(
+          op: op,
+          key: 'c',
+          amount: 777,
+          recordId: op == WriteOp.create ? kRecId2 : kRecId,
+          previousRevision: op == WriteOp.update ? 1 : null,
+        ),
+      );
       // Çökmesiz referanslar
       final refData = await _seededData();
       final initial = refData.snapshot();
@@ -226,7 +236,9 @@ void main() {
   test(
     'compensating satırı yeniden açılışta geri alınır (plan olsa da)',
     () async {
-      final plan = planOf(makeReq(op: WriteOp.update, key: 'u', amount: 999));
+      final plan = planOf(
+        makeReq(op: WriteOp.update, key: 'u', amount: 999, previousRevision: 1),
+      );
       final data = await _seededData();
       final initial = data.snapshot();
       final w = _World();
