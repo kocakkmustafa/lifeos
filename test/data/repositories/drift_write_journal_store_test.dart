@@ -290,7 +290,13 @@ void main() {
       final db = _open();
       addTearDown(db.close);
       final ex = _exec(db, data, w);
-      await ex.putJournal(plan.journal.copyWith(status: JournalStatus.intent));
+      // Gerçek commit intent'i her zaman dolu ters bilgi taşır (boş = silinmiş).
+      await ex.putJournal(
+        plan.journal.copyWith(
+          status: JournalStatus.intent,
+          inverseEnc: encodeInverse(const []),
+        ),
+      );
       Future<void> raw(
         String id,
         String source,

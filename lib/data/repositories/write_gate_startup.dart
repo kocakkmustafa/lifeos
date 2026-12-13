@@ -43,8 +43,9 @@ Future<WriteGateStartupResult> runWriteGateStartup({
   var purgeFailed = false;
   try {
     purged = await journal.purgeInverseOlderThan(retention, now: now);
-  } on Exception {
-    // Saklama başarısızsa Recovery yine de çalışır; hata bayrakla bildirilir.
+  } on Object {
+    // Saklama başarısızsa (Exception ya da Error) Recovery yine de çalışır;
+    // hata bayrakla bildirilir.
     purgeFailed = true;
   }
   final processed = await Recovery.run(executor, planFor);

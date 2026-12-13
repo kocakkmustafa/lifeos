@@ -159,8 +159,8 @@ Future<_TargetState> _classify(StoreExecutor ex, Map<String, Object?> e) async {
 /// aynı ms'de sil+yeniden oluştur (revision 1) ayırt edilemez. (3) brain yükü
 /// yalnız {kind, localDay}'dir; aynı değeri yazan araya giren yazım ayırt
 /// edilemez, bu yüzden denetim hedefler arası hep-ya-hiçtir.
-/// Ters bilgisi boş satırda ileri tamamlama KASITLI olarak denetimsizdir
-/// (yalnız `eraseInverseForRecord` sonrası ulaşılır; geri alma engelli).
+/// Ters bilgisi boş adımlı satırda ileri tamamlama YOKTUR: `runSteps(resume)`
+/// satırı kalıcı failed yapar (`eraseInverseForRecord` sonrası yeniden yazım yok).
 Future<List<String>> inverseConflicts(StoreExecutor ex, JournalEntry j) async {
   final bad = <String>[];
   // Ters bilgisi boş satırda parmak izi yok: ileri tamamlama için eski
@@ -279,7 +279,11 @@ Future<WriteResult> runSteps(
   if (resume) {
     String? why; // null = temiz
     try {
-      if ((await inverseConflicts(ex, intent)).isNotEmpty) {
+      // Ters bilgi silinmiş (kalıcı silme) adımlı satır: silinmiş kaydı
+      // YENİDEN YAZMAYIZ; satır kalıcı failed.
+      if (intent.inverseEnc.isEmpty && intent.stepCount > 0) {
+        why = 'ters bilgi silinmiş';
+      } else if ((await inverseConflicts(ex, intent)).isNotEmpty) {
         why = 'araya yazım girdi';
       }
     } on StoreReadFailure {

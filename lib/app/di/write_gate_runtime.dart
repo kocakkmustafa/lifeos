@@ -1,0 +1,97 @@
+/// LIFE-099c2b1 — tek yazma kapısının çalışma zamanı tutucusu ve açılış
+/// bağlaması. Üretim nesneleri (günlük deposu, yürütücü bileşimi, plan arama)
+/// burada örneklenir; sonraki dilim (c2b2) buradan okur. Örnekleme yalnız
+/// kompozisyon kökündedir (domain data'yı import etmez).
+library;
+
+import 'package:flutter/foundation.dart';
+
+import 'package:lifeos/core/security/encrypted_box_opener.dart';
+import 'package:lifeos/core/storage/record_erasure_hook.dart';
+import 'package:lifeos/data/database/app_database.dart';
+import 'package:lifeos/data/repositories/aes_gcm_inverse_cipher.dart';
+import 'package:lifeos/data/repositories/drift_write_journal_store.dart';
+import 'package:lifeos/data/repositories/hive_data_executor.dart';
+import 'package:lifeos/data/repositories/write_gate_startup.dart';
+import 'package:lifeos/domain/write_gate/recovery.dart';
+import 'package:lifeos/domain/write_gate/store_executor.dart';
+
+class WriteGateRuntime {
+  WriteGateRuntime({
+    required this.journal,
+    required this.executor,
+    required this.planFor,
+  });
+
+  final DriftWriteJournalStore journal;
+  final StoreExecutor executor;
+
+  /// Kalıcı yeniden-deneme kuyruğu henüz yok: plan bulunamaz → Recovery
+  /// yarım satırı günlükteki ters bilgiyle geri alır.
+  final PendingPlanLookup planFor;
+
+  /// Açılışta bağlanır; null = henüz açılmadı (test/erken açılış).
+  static WriteGateRuntime? current;
+
+  static bool _started = false;
+
+  @visibleForTesting
+  static void resetForTest() {
+    current = null;
+    _started = false;
+    RecordErasureHook.handler = null;
+  }
+
+  /// Üretim bileşimi: Hive veri yürütücüsü (şifreli kutu açıcı) + Drift günlüğü
+  /// + AES-GCM ters bilgi şifresi. Drift/brain veri yürütücüleri sonraki dilim.
+  static WriteGateRuntime forDatabase(AppDatabase db) {
+    final journal = DriftWriteJournalStore(db);
+    final executor = DriftJournalExecutor(
+      journal: journal,
+      data: HiveDataExecutor(openBox: EncryptedBoxOpener.open<String>),
+      inverseCipher: AesGcmInverseCipher.fromLocalDataKey(),
+    );
+    return WriteGateRuntime(
+      journal: journal,
+      executor: executor,
+      planFor: (_) async => null,
+    );
+  }
+}
+
+/// Hive ve Drift açıldıktan SONRA bir kez çağrılır: tutucuyu kurar, silme
+/// kancasını bağlar, saklama + Recovery'yi ARKA PLANDA koşturur. Açılışı asla
+/// düşürmez ya da beklemez; hata yakalanır, değer içermeyen tanı satırı yazılır.
+/// Dönen Future yalnız testin beklemesi içindir; üretimde `unawaited`.
+Future<WriteGateStartupResult?> startWriteGateRuntime(
+  AppDatabase db, {
+  WriteGateRuntime? runtimeOverride,
+  DateTime Function()? clock,
+  void Function(String line)? diag,
+}) async {
+  if (WriteGateRuntime._started) return null;
+  WriteGateRuntime._started = true;
+  final log = diag ?? (String l) => debugPrint(l);
+  try {
+    final rt = runtimeOverride ?? WriteGateRuntime.forDatabase(db);
+    WriteGateRuntime.current = rt;
+    RecordErasureHook.handler = (id) async {
+      await rt.journal.eraseInverseForRecord(id);
+    };
+    final r = await runWriteGateStartup(
+      journal: rt.journal,
+      executor: rt.executor,
+      planFor: rt.planFor,
+      now: (clock ?? DateTime.now)(),
+    );
+    log(
+      'write_gate_startup: ok purged=${r.purgedRows} '
+      'processed=${r.processedRows} purgeFailed=${r.purgeFailed}',
+    );
+    return r;
+  } catch (e) {
+    // Yalnız tür adı: değer, kimlik ya da ileti yok.
+    log('write_gate_startup: hata ${e.runtimeType}');
+    return null;
+  }
+}

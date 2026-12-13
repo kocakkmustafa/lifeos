@@ -11,6 +11,7 @@ import 'package:lifeos/core/integrity/db_open_guard.dart';
 import 'package:lifeos/core/utils/completion_tracker.dart';
 import 'package:lifeos/core/utils/startup_tracker.dart';
 import 'package:lifeos/app/router.dart' as app_router;
+import 'package:lifeos/app/di/write_gate_runtime.dart';
 import 'package:lifeos/features/system/recovery/boot_preparation.dart';
 import 'package:lifeos/features/system/recovery/recovery_screen.dart';
 import 'package:lifeos/features/settings/appearance_preferences.dart';
@@ -156,6 +157,9 @@ class _BootScreenState extends ConsumerState<BootScreen> {
 
     if (status == DbBootStatus.success) {
       StartupTracker.mark('T3: DB open complete');
+      // LIFE-099c2b1: Hive + Drift açık; kapı saklama + Recovery'si ARKA
+      // PLANDA koşar (açılışı beklemez/düşürmez; hata içeride yakalanır).
+      unawaited(startWriteGateRuntime(db));
     }
 
     if (mounted) {
@@ -261,9 +265,8 @@ class _BootScreenState extends ConsumerState<BootScreen> {
         _status == DbBootStatus.migrating) {
       final isMigrating = _status == DbBootStatus.migrating;
       return Scaffold(
-        backgroundColor: LifePalette.of(
-          context,
-        ).bgPrimary, // LifeTokens.bgPrimary
+        backgroundColor: LifePalette.of(context)
+            .bgPrimary, // LifeTokens.bgPrimary
         body: SafeArea(
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 32),
@@ -298,9 +301,8 @@ class _BootScreenState extends ConsumerState<BootScreen> {
                     style: TextStyle(
                       fontStyle: FontStyle.italic,
                       fontSize: 16,
-                      color: LifePalette.of(
-                        context,
-                      ).inkSecondary, // inkSecondary
+                      color: LifePalette.of(context)
+                          .inkSecondary, // inkSecondary
                       height: 1.5,
                     ),
                   ),
@@ -326,9 +328,8 @@ class _BootScreenState extends ConsumerState<BootScreen> {
                             : l10n.nightBootSecurity,
                         style: TextStyle(
                           fontSize: 13,
-                          color: LifePalette.of(
-                            context,
-                          ).inkTertiary, // inkTertiary
+                          color: LifePalette.of(context)
+                              .inkTertiary, // inkTertiary
                         ),
                       ),
                     ),
