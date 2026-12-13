@@ -324,8 +324,10 @@ const Map<String, ({int count, String reason})> _dynamicBoxExceptions = {
         'aynı anahtarla geri okuyup doğrular, yeni kutu yaratmaz',
   ),
   'lib/core/security/encrypted_box_opener.dart::name': (
-    count: 7,
-    reason: 'genel açıcı: ad çağıran sabitlerden gelir (her sabit _boxes\'ta)',
+    count: 6,
+    reason:
+        'genel açıcı: ad çağıran sabitlerden gelir (her sabit _boxes\'ta); '
+        'LIFE-234 anahtarsız düz açılış çağrısını kaldırdı (7 → 6)',
   ),
   'lib/core/security/encrypted_box_opener.dart::key': (
     count: 1,
