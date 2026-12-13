@@ -9,6 +9,7 @@ import 'package:lifeos/core/security/hive_key_cross_guard.dart';
 import 'package:lifeos/core/security/local_data_key_missing.dart';
 import 'package:lifeos/core/migrations/migration_runner.dart';
 import 'package:lifeos/core/privacy/crash_reporting_gate.dart';
+import 'package:lifeos/core/privacy/pending_withdrawal.dart';
 import 'package:lifeos/core/services/crash_reporting_runtime.dart';
 import 'package:lifeos/core/services/premium_service.dart';
 import 'package:lifeos/core/services/sync_service.dart';
@@ -76,6 +77,13 @@ abstract final class BootPreparation {
     onTransferGateProceed();
     await SecureWipeService.checkAndResumeWipe();
 
+    // LIFE-225: yazılamayan bir geri çekme önceki oturumdan kaldıysa
+    // (içeriksiz bayrak) izinler kapalı sayılır. Bayrak yalnız
+    // SharedPreferences'a bağlıdır ve Hive açılmadan YÜKLENİR: Hive açıldıktan
+    // sonra yüklense, aradaki aralıkta kök dinleyici (Sentry sahip eşitleyici)
+    // izin kaydını bayraksız, yani diskteki eski "verildi" haliyle okurdu.
+    await PendingWithdrawalFlag.load();
+
     // Move Hive Init and Migration here to not block main()
     try {
       await HiveService.init();
@@ -135,6 +143,9 @@ abstract final class BootPreparation {
     } catch (e) {
       debugPrint('BootScreen: legacy entitlement adoption failed: $e');
     }
+    // LIFE-245: kapsamsız profil/seri kayıtları etkin hesaba taşınır (kendi
+    // hata yutması var; açılışı asla bloklamaz).
+    await HiveService.adoptLegacyProfileAndStreakForCurrentScope();
     // Bulut eşzamanlama bu sürümde yok: eski sürümlerden kalan açık
     // tercih sıfırlanır (gizlilik politikasıyla uyum, kCloudSyncAvailable).
     try {

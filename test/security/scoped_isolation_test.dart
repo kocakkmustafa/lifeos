@@ -772,7 +772,15 @@ void main() {
         reason: 'a crafted id let one account plant a row inside another');
   });
 
-  test('every scoped box is read through an accessor in THIS test', () {
+  test('every scoped box is read through an accessor in THIS test', () async {
+    // LIFE-246: another account's health log exists; the accessor must not
+    // return it for an empty scope (positive control: its owner sees it).
+    ScopeService.setCurrentUserId('user-health-1');
+    await HiveService.writeHealthEntry('2026-08-19', {
+      'dateKey': '2026-08-19',
+      'sleepHours': 7,
+    });
+    expect(HiveService.readRecentHealthEntries(36500), hasLength(1));
     // The map holds the READS, not labels. An earlier version mapped box names
     // to accessor names as strings, and deleting the four leak assertions left
     // it green — it could catch a new box with no entry, but never notice that
@@ -789,6 +797,7 @@ void main() {
       'ai_summary_cache': HiveService.readAiContextSummaries,
       'weekly_insights': HiveService.readWeeklyInsights,
       'daily_log_entries': () => HiveService.readDailyLogs(DateTime(2026, 8, 19)),
+      'health_daily_entries': () => HiveService.readRecentHealthEntries(36500),
       'user_identity': () {
         final id = HiveService.readUserIdentity();
         return id == null ? const [] : [id];

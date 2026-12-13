@@ -237,6 +237,13 @@ const Map<String, Decision> _persistentDirUsers = {
     'yalnız okur: Hive anahtarı yokken ana veri tabanı dolu mu (LIFE-228); '
     'dosya yazmaz',
   ),
+  'lib/core/security/hive_key_cross_guard.dart': Decision(
+    Scope.outOfScope,
+    'yalnız okur: belge dizinindeki lifeos_encrypted.sqlite/brain.sqlite '
+    'dolu mu (length) + anahtar kimliği kayıtlı mı (LIFE-228/243); dosya '
+    'yazmaz/silmez, içerik okumaz, kişisel veri taşımaz; DB dosyalarının '
+    'kendisi taşıma paketinde (db_factory/brain_database_factory)',
+  ),
   'lib/main.dart': Decision(
     Scope.outOfScope,
     'BackupExclusion.applyTo: yedek klasörünü cihaz yedeğinden çıkarır',
@@ -365,6 +372,14 @@ const Map<String, ({int count, String reason})> _dynamicBoxExceptions = {
         'hive_service `_…BoxName` sabitlerinden) ve YENİ-10c '
         '`_migrateUnencryptedBoxes` openTyped (3 çağrı; adlar '
         '_sensitiveBoxNames sabitleri): tümü _boxes\'ta',
+  ),
+  'lib/core/storage/profile_streak_adoption.dart::HealthEntryStore.boxName': (
+    count: 1,
+    reason:
+        'LIFE-247 misafir verisi sahiplenme: sağlık kutusunu yalnız OKUR '
+        '(hesabın kendi kaydı var mı kararı); ad `HealthEntryStore.boxName` '
+        'derleme zamanı sabiti = health_daily_entries, _boxes\'ta kullanıcı '
+        'sınıfı, yedeğe girer (taşıma paketi); yeni kutu yaratmaz',
   ),
   'lib/core/storage/legacy_plain_migration.dart::name': (
     count: 3,

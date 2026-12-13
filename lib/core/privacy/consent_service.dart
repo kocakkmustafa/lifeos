@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart' show visibleForTesting;
 
 import 'package:lifeos/core/privacy/consent_store.dart';
 import 'package:lifeos/core/privacy/crash_reporting_gate.dart';
+import 'package:lifeos/core/privacy/pending_purge.dart';
 import 'package:lifeos/core/services/crash_reporting_runtime.dart';
 import 'package:lifeos/core/storage/hive_service.dart';
 import 'package:lifeos/domain/consent/consent.dart';
@@ -130,8 +131,9 @@ enum ConsentOutcome {
   serverPending,
 
   /// GERİ ÇEKME kaydı saklanamadı ama izin bellekte kapatıldı, etkiler ve
-  /// sunucu eşlemesi denendi. Uygulama yeniden açılınca kayıt eski haliyle
-  /// görünebilir; kullanıcıya söylenmeli.
+  /// sunucu eşlemesi denendi. Yeniden açılışta içeriksiz bayrak (LIFE-225)
+  /// verili izinleri kapalı tutar; bayrak da yazılamadıysa (disk dolu) kayıt
+  /// eski haliyle görünebilir. Her iki durumda kullanıcıya söylenmeli.
   withdrawnUnsaved,
 }
 
@@ -189,24 +191,23 @@ class ConsentService {
   static void debugResetQueues() {
     _localTail = Future<void>.value();
     _serverTail = Future<void>.value();
-    _unsaved = null;
   }
 
-  /// Geri çekme kararı depoya YAZILAMADIYSA bellekteki (kapalı) hâl. Sonraki
-  /// kararlar ve sunucu eşlemesi depodaki eski "verildi" kaydını değil bunu
-  /// esas alır; yoksa başka bir izin değişikliği kapıyı kullanıcı eylemi
-  /// olmadan yeniden açardı. Bir yazım başarılı olunca temizlenir. Süreç
-  /// geneli (kuyruklar gibi); uygulama yeniden başlayınca depodaki kayıt geçerli.
-  static ConsentSnapshot? _unsaved;
-
-  ConsentSnapshot _current() => _unsaved ?? store.read();
+  /// Güncel kayıt: geri çekme kararı depoya YAZILAMADIYSA, depo bellekteki
+  /// (kapalı) hâli verir (örtü, LIFE-225). Sonraki kararlar ve sunucu eşlemesi
+  /// diskteki eski "verildi" kaydını değil bunu esas alır; yoksa başka bir izin
+  /// değişikliği kapıyı kullanıcı eylemi olmadan yeniden açardı. Tek kaynak
+  /// depodur: Sentry kapıları ve arayüz de aynı kapalı kararı görür.
+  ConsentSnapshot _current() => store.read();
 
   /// [account] için son doğrulanan sunucu kapsamı. Kayıt hiç yoksa ama bu
   /// hesabın yerelde bir R1 kararı varsa durum BELİRSİZDİR (`?`): eşitleme
   /// haritası bozuk/okunamıyorsa geri çekme DELETE'siz "eşit" sayılmaz.
   String _confirmed(String account, ConsentSnapshot snap) =>
       store.readSyncedScope(account) ??
-      (snap.entry(ConsentPurpose.aiTransfer)?.accountId == account ? '?' : '');
+      (snap.entry(ConsentPurpose.aiTransfer, accountId: account) != null
+          ? '?'
+          : '');
 
   static Future<T> _enqueue<T>(
     Future<void> Function() tail,
@@ -275,13 +276,21 @@ class ConsentService {
               source: source,
               accountId: account,
             );
-      final saved = await store.write(next);
+      // Geri çekme: niyet ÖNCE. Depo kararı bellekte tutar (`read()` görür:
+      // kapı yazım bitmeden kapanır) ve yeniden açılış için içeriksiz bayrak
+      // yazar; yazım başarılı olursa ikisi de silinir. Yazım hata verse,
+      // asılsa ya da süreç yazımda ölse bile kapanma kalır.
+      if (!grant) await store.holdPendingWithdrawal(next);
+      var saved = false;
+      try {
+        saved = await store.write(next);
+      } catch (_) {
+        // Atan yazım "saklanamadı"dır: verme açılmaz, geri çekme örtüde kalır.
+      }
       if (!saved && grant) {
         // Verme saklanamıyorsa izin açılmaz.
         return ConsentResult(ConsentOutcome.storageFailed, before);
       }
-      _unsaved = saved ? null : next;
-      // Geri çekme: kayıt saklanamasa da kapı KAPANIR (bellek + etkiler).
       if (!grant) onSnapshot(next);
       await _runEffects(purpose, enabled: grant, slow: false);
       // Verme: arayüz durumu etkilerden SONRA (ayar anahtarı bayrağı görsün).
@@ -298,7 +307,7 @@ class ConsentService {
     if (purpose == ConsentPurpose.aiTransfer ||
         purpose == ConsentPurpose.health) {
       // Kayıt saklanamadıysa (geri çekme) sunucuya YİNE de geri çekilmiş durum
-      // gider (`_unsaved`), depodaki eski kayıt değil.
+      // gider (depo örtüsü, LIFE-225), diskteki eski kayıt değil.
       serverOk = await _syncAfterChange(local.before, account);
     }
     final outcome = !local.saved
@@ -335,9 +344,12 @@ class ConsentService {
   /// eşitlenir; diğeri (oturum kapalı ya da başka hesap) eşit değilse BEKLİYOR
   /// sayılır, o hesap oturum açınca [retryPending] eşitler.
   Future<bool> _syncAfterChange(ConsentSnapshot before, String? current) async {
+    // Oturumdaki hesap + R1 kaydı olan TÜM hesaplar (hesap başına kayıt,
+    // LIFE-224): oturumsuz geri çekme birden çok hesabı kapatabilir.
     final accounts = <String>{
       ?current,
-      ?before.entry(ConsentPurpose.aiTransfer)?.accountId,
+      ...before.accountIds({ConsentPurpose.aiTransfer}),
+      ..._current().accountIds({ConsentPurpose.aiTransfer}),
     };
     var ok = true;
     for (final a in accounts) {
@@ -380,6 +392,94 @@ class ConsentService {
     } catch (_) {
       return false;
     }
+  });
+
+  /// Hesap silinince o hesabın rıza geçmişini (tüm olaylar + eşitleme kaydı)
+  /// siler; başka hesapların ve hesapsız kanıtların olayları kalır (LIFE-224).
+  /// Yerel kuyrukta, kararlarla sıralı. `false`: silme doğrulanamadı; hesap
+  /// (yalnız SHA-256 özetiyle) kalıcı yeniden deneme kuyruğuna girer ve sonraki
+  /// açılışta [retryPendingPurges] yeniden dener (LIFE-232).
+  Future<bool> purgeAccount(String account) => _local<bool>(() async {
+    // Bekleyen (yazılamamış) geri çekme depodadır (LIFE-225 örtüsü): silme onu
+    // da diske işler, kapı yeniden AÇILMAZ.
+    var ok = false;
+    try {
+      ok = await store.purgeAccount(account);
+    } catch (_) {
+      ok = false;
+    }
+    if (ok) {
+      await PendingPurgeQueue.remove(PendingPurgeQueue.digest(account));
+    } else {
+      await PendingPurgeQueue.add(account, at: _clock());
+    }
+    onSnapshot(_current());
+    return ok;
+  });
+
+  /// Tamamlanamayan hesap silmelerini yeniden dener (açılışta, depo açıldıktan
+  /// sonra). Döner: hâlâ bekleyen silme sayısı. Depo okunamıyorsa hiçbir şey
+  /// silinmiş sayılmaz; kayıtta izi olmayan hesap (zaten silinmiş) kuyruktan
+  /// düşer, ama okunamayan ham kayıt varsa düşmez (hesabı taşıyor olabilir).
+  Future<int> retryPendingPurges() => _local<int>(() async {
+    final stamps = await PendingPurgeQueue.pendingStamps();
+    final pending = stamps.keys;
+    if (pending.isEmpty) return 0;
+    final known = store.knownAccounts();
+    if (known == null) return pending.length;
+    var left = 0;
+    for (final d in pending) {
+      final matches = [
+        for (final a in known)
+          if (PendingPurgeQueue.digest(a) == d) a,
+      ];
+      if (matches.isEmpty) {
+        if (store.hasUnreadableRecords) {
+          left++;
+        } else {
+          await PendingPurgeQueue.remove(d);
+        }
+        continue;
+      }
+      var ok = true;
+      final queuedAt = stamps[d];
+      for (final a in matches) {
+        try {
+          // Kuyruğa alındıktan SONRA aynı hesap yeniden rıza verdiyse o yeni
+          // olaylar silinmez (sessiz rıza kaybı + sunucuyla ayrışma olurdu);
+          // yalnız damgadan ESKİ olaylar gider. Damgasız (eski biçim) girdi ya
+          // da yeni olayı olmayan hesap: tam silme (önceki davranış).
+          final fresh = queuedAt == null
+              ? const <ConsentEntry>[]
+              : [
+                  for (final e in store.read().log)
+                    if (e.accountId == a && e.decidedAt.isAfter(queuedAt)) e,
+                ];
+          if (fresh.isEmpty) {
+            ok = await store.purgeAccount(a) && ok;
+          } else {
+            // Eşitleme kaydı da kalır: yeni karara aittir.
+            final keep = [
+              for (final e in store.read().log)
+                if (e.accountId != a || e.decidedAt.isAfter(queuedAt!)) e,
+            ];
+            ok = await store.write(ConsentSnapshot(keep)) && ok;
+          }
+        } catch (_) {
+          ok = false;
+        }
+      }
+      // `purgeAccount` ile aynı: yazılamamış geri çekme depo örtüsündedir
+      // (LIFE-225); depo silmesi `read()` üzerinden onu da işler, kapı yeniden
+      // AÇILMAZ.
+      if (ok) {
+        await PendingPurgeQueue.remove(d);
+      } else {
+        left++;
+      }
+    }
+    onSnapshot(_current());
+    return left;
   });
 
   /// Sunucu kaydını oturumdaki hesap için yerel karara eşitler (açılışta, oturum

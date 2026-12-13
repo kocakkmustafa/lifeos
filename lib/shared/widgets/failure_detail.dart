@@ -12,9 +12,14 @@ class FailureDetailBlock extends StatefulWidget {
     required this.failure,
     this.style,
     this.textAlign,
+    this.message,
   });
 
   final AppFailure failure;
+
+  /// Optional screen-specific headline; replaces the mapper text when given.
+  /// The raw cause still shows only under "Details".
+  final String? message;
   final TextStyle? style;
   final TextAlign? textAlign;
 
@@ -28,7 +33,8 @@ class _FailureDetailBlockState extends State<FailureDetailBlock> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final message = appFailureMessage(l10n, widget.failure).toString();
+    final message =
+        widget.message ?? appFailureMessage(l10n, widget.failure).toString();
     final detail = widget.failure.detail;
     return Column(
       mainAxisSize: MainAxisSize.min,
@@ -64,13 +70,14 @@ SnackBar failureSnackBar(
   BuildContext context,
   AppFailure failure, {
   Color? backgroundColor,
+  String? message,
 }) {
   final l10n = AppLocalizations.of(context)!;
   final detail = failure.detail;
   return SnackBar(
     behavior: SnackBarBehavior.floating,
     backgroundColor: backgroundColor,
-    content: Text(appFailureMessage(l10n, failure).toString()),
+    content: Text(message ?? appFailureMessage(l10n, failure).toString()),
     action: detail.isEmpty
         ? null
         : SnackBarAction(

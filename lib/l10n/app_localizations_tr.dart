@@ -9,6 +9,23 @@ class AppLocalizationsTr extends AppLocalizations {
   AppLocalizationsTr([String locale = 'tr']) : super(locale);
 
   @override
+  String get pendingWithdrawalBannerLabel => 'Gizlilik bildirimi';
+
+  @override
+  String get pendingWithdrawalBannerClosed =>
+      'Bazı izinler güvenliğin için kapatıldı.';
+
+  @override
+  String get pendingWithdrawalBannerLoopStopped =>
+      'Bazı izinleri kapatma işlemini tamamlayamadık, bu yüzden yeniden denemeyi durdurduk.';
+
+  @override
+  String get pendingWithdrawalBannerOk => 'Tamam';
+
+  @override
+  String get pendingWithdrawalBannerReopen => 'İzinleri yeniden aç';
+
+  @override
   String get bloodCatalogRangeTitle => 'Bu aralıklar hakkında';
 
   @override
@@ -831,11 +848,6 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get brainSettingsAiModelSection => '🧩 AI MODEL DURUMU';
-
-  @override
-  String brainSettingsModelReadError(Object error) {
-    return 'Model durumu okunamadı: $error';
-  }
 
   @override
   String get brainSettingsPreparing => 'Hazırlanıyor…';
@@ -1835,11 +1847,6 @@ class AppLocalizationsTr extends AppLocalizations {
   String get educationWeeklyReviewExporting => 'Rapor dışa aktarılıyor...';
 
   @override
-  String educationWeeklyReviewError(Object error) {
-    return 'Hata: $error';
-  }
-
-  @override
   String get educationWeeklyReviewThisWeek => 'BU HAFTA';
 
   @override
@@ -2287,11 +2294,6 @@ class AppLocalizationsTr extends AppLocalizations {
   String get financeNewsEmptyState => 'Haber yok.';
 
   @override
-  String financeNewsErrorPrefix(Object error) {
-    return 'Hata: $error';
-  }
-
-  @override
   String get financeNewsSentimentPositive => 'Yükseliş';
 
   @override
@@ -2562,11 +2564,6 @@ class AppLocalizationsTr extends AppLocalizations {
   String get healthMetricMovement => 'Hareket';
 
   @override
-  String healthErrorWithDetail(Object error) {
-    return 'Hata: $error';
-  }
-
-  @override
   String get healthBiologyVitalsHeader => 'BİYOLOJİ & VİTALLER';
 
   @override
@@ -2815,11 +2812,6 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get healthSupplementStackHeader => 'SUPPLEMENT STACK';
-
-  @override
-  String healthMedSaveFailedSnack(Object error) {
-    return 'İlaç kaydedilemedi: $error';
-  }
 
   @override
   String get healthVitalsTopBarLabel => 'Sağlık · Vitals';
@@ -3935,11 +3927,6 @@ class AppLocalizationsTr extends AppLocalizations {
   }
 
   @override
-  String miscLoadFailed(Object error) {
-    return 'Yüklenemedi: $error';
-  }
-
-  @override
   String get miscProgramDetailTopBarLabel => 'Program';
 
   @override
@@ -4155,11 +4142,6 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String miscPaywallRestoreFailed(Object error) {
     return 'Geri yükleme başarısız: $error';
-  }
-
-  @override
-  String miscPaywallPurchaseFailed(Object error) {
-    return 'Satın alma başarısız: $error';
   }
 
   @override
@@ -5258,11 +5240,6 @@ class AppLocalizationsTr extends AppLocalizations {
       'Sağlayıcı bilgileri kaldırılamadı. Oturumu kapatmayı yeniden dene.';
 
   @override
-  String settingsSignOutFailedSnack(Object error) {
-    return 'Oturum kapatılamadı: $error';
-  }
-
-  @override
   String get settingsRowPlansTitle => 'Planlar / Yükselt';
 
   @override
@@ -5302,11 +5279,6 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get settingsSyncDoneSnack => 'Senkron tamamlandı — verilerin güncel.';
-
-  @override
-  String settingsSyncFailedSnack(Object error) {
-    return 'Senkron başarısız: $error';
-  }
 
   @override
   String get settingsSyncHeldSub =>
@@ -6436,11 +6408,6 @@ class AppLocalizationsTr extends AppLocalizations {
   }
 
   @override
-  String authResetFailed(Object error) {
-    return 'Sıfırlama gönderilemedi: $error';
-  }
-
-  @override
   String categoriesValueWithUnit(Object unit) {
     return 'Değer ($unit)';
   }
@@ -6538,16 +6505,6 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String onboardingItemsCount(Object count) {
     return '$count öğe';
-  }
-
-  @override
-  String onboardingSetupFailedRetry(Object error) {
-    return 'Kurulum başarısız: $error. Tekrar dene.';
-  }
-
-  @override
-  String onboardingSetupFailed(Object error) {
-    return 'Kurulum başarısız: $error';
   }
 
   @override
@@ -10707,11 +10664,6 @@ class AppLocalizationsTr extends AppLocalizations {
       'AI etkin değil. Metniniz korundu; manuel giriş yapabilirsiniz.';
 
   @override
-  String routinesBuilderSaveFailedSnack(String error) {
-    return 'Kaydedilemedi: $error';
-  }
-
-  @override
   String get healthNoTrainingYet =>
       'Henüz antrenman kaydı yok. Ekle butonuyla ilk antrenmanını kaydet.';
 
@@ -14785,4 +14737,27 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String get appFailureUnknownAction =>
       'Uygulamayı yeniden başlat. Sürerse destekle iletişime geç.';
+
+  @override
+  String get consentCardTitle => 'İzin gerekiyor';
+
+  @override
+  String consentCardBody(String classes) {
+    return 'Bu istek $classes verisi içeriyor; göndermek için izin gerekiyor.';
+  }
+
+  @override
+  String get consentCardOpen => 'İzinleri aç';
+
+  @override
+  String get consentCardClassNormal => 'genel';
+
+  @override
+  String get consentCardClassHealth => 'sağlık';
+
+  @override
+  String get consentCardClassFinance => 'finans';
+
+  @override
+  String get consentCardClassRelationships => 'ilişki';
 }

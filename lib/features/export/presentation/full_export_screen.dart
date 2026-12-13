@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'package:lifeos/core/storage/backup_lifecycle.dart';
 import 'package:lifeos/features/export/full_export_actions.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/shared/design/life_kit.dart';
@@ -54,6 +55,10 @@ class _FullExportScreenState extends ConsumerState<FullExportScreen> {
         return;
       }
       await _actions.shareAndCleanup(file, origin: origin);
+      if (!mounted) return;
+      setState(() => _working = false);
+    } on BackupOperationCancelled {
+      // LIFE-248: hesap değişimiyle iptal bir hata değildir; sessiz kalır.
       if (!mounted) return;
       setState(() => _working = false);
     } catch (_) {

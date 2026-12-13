@@ -2,6 +2,8 @@ import 'package:flutter/foundation.dart';
 import 'package:hive_ce/hive.dart';
 
 import 'package:lifeos/core/security/encrypted_box_opener.dart';
+import 'package:lifeos/core/services/scope_service.dart';
+import 'package:lifeos/core/storage/scope_key_move.dart';
 
 /// YENİ-10 dilim 1: kullanıcı profili (boy/kilo/kan grubu/kronik hastalık)
 /// artık düz `app_meta` kutusunda değil, kendi ŞİFRELİ kutusunda yaşar.
@@ -11,34 +13,72 @@ import 'package:lifeos/core/security/encrypted_box_opener.dart';
 /// siler). Okuma eşzamanlıdır (profil ekranı ve sağlık sağlayıcısı eşzamanlı
 /// okur): kutu açılışta [migrateFrom] ile açılır; açık değilse okuma null verir.
 ///
-/// Profil hesap kapsamına bağlı DEĞİLDİR (eski `app_meta.userProfile` üst
-/// düzey anahtardı); hesap silme kutuyu defter + disk taramasıyla siler.
+/// LIFE-245: profil HESABA bağlıdır. Anahtar `<scope>::profile`
+/// ([scopedKey]); kapsamsız `profile` anahtarı yalnız güncelleme öncesinin
+/// (ve `app_meta` göçünün) kalıntısıdır, okunmaz, ilk giren hesaba
+/// `HiveService.adoptLegacyProfileAndStreakForCurrentScope` ile taşınır.
+/// Hesap silme yalnız o hesabın anahtarını siler; yerel sıfırlama kutuyu
+/// defter + disk taramasıyla topluca siler.
+///
+/// Bilinen sınır: taşıma sırasında hedefte FARKLI bir kayıt varsa (hesabın
+/// kendi verisi kazanır) kapsamsız/eski kopya silinmeden kalır; okunmaz ve
+/// dışa aktarıma girmez, yalnız yerel sıfırlamayla gider.
 class UserProfileStore {
   UserProfileStore._();
 
   static const String boxName = 'user_profile';
-  static const String _key = 'profile';
 
-  static Future<Box<dynamic>> _open() =>
+  /// Kapsamsız (güncelleme öncesi) anahtar.
+  static const String legacyKey = 'profile';
+
+  static String scopedKey(String scope) => '$scope::$legacyKey';
+
+  static Future<Box<dynamic>> open() =>
       EncryptedBoxOpener.open<dynamic>(boxName);
 
-  /// Eşzamanlı okuma. Yeni kutuda profil varsa HER ZAMAN o döner. Kutu açık
-  /// değilse ya da profil yoksa ve [legacy] eski kopyayı veriyorsa (göç
-  /// başarısız/ertelendi) eski kopya SALT OKUMA döner: yazma, silme, göç yok.
+  static Future<Box<dynamic>> _open() => open();
+
+  /// Eşzamanlı okuma ([scope] yoksa geçerli kapsam). Kutuda o kapsamın
+  /// profili varsa HER ZAMAN o döner. Kutu açık değilse ya da kapsamın profili
+  /// yoksa ve [legacy] eski kopyayı veriyorsa (göç başarısız/ertelendi) eski
+  /// kopya SALT OKUMA döner: yazma, silme, göç yok.
   static Map<String, dynamic>? read({
     Map<String, dynamic>? Function()? legacy,
+    String? scope,
   }) {
     if (Hive.isBoxOpen(boxName)) {
-      final raw = Hive.box<dynamic>(boxName).get(_key);
+      final raw = Hive.box<dynamic>(
+        boxName,
+      ).get(scopedKey(scope ?? ScopeService.currentScope()));
       if (raw is Map) return Map<String, dynamic>.from(raw);
     }
     return legacy?.call();
   }
 
-  static Future<void> write(Map<String, dynamic> profile) async {
+  /// Kapsam, kutu açılışı BEKLENMEDEN yakalanır: açılış sürerken hesap
+  /// değişirse profil başlatan hesabın anahtarına yazılır, yeni hesabınkine
+  /// değil.
+  static Future<void> write(
+    Map<String, dynamic> profile, {
+    String? scope,
+  }) async {
+    final key = scopedKey(scope ?? ScopeService.currentScope());
     final box = await _open();
-    await box.put(_key, profile);
+    await box.put(key, profile);
     await box.flush();
+  }
+
+  /// Yalnız [scope]'un profilini siler (hesap silme). Silinen sayısını döner.
+  /// Kutu kapalıysa ama diskte varsa şifreli açıcıyla açılır; açılamazsa hata
+  /// fırlar (hesap silme "eksik" raporlar, veri silinmiş sayılmaz).
+  static Future<int> deleteScope(String scope) async {
+    if (!Hive.isBoxOpen(boxName) && !await Hive.boxExists(boxName)) return 0;
+    final box = await _open();
+    final key = scopedKey(scope);
+    if (!box.containsKey(key)) return 0;
+    await box.delete(key);
+    await box.compact();
+    return 1;
   }
 
   /// Doğrula-sonra-sil göçü (idempotent).
@@ -56,15 +96,26 @@ class UserProfileStore {
     required Map<String, dynamic>? Function() readLegacy,
     required Future<void> Function() deleteLegacy,
     @visibleForTesting Map<String, dynamic>? Function()? readBack,
+    String? Function()? adoptedBy,
   }) async {
     final box = await _open();
     final legacyRaw = readLegacy();
     if (legacyRaw == null) return;
     final legacy = Map<String, dynamic>.from(legacyRaw);
-    if (box.get(_key) is! Map) {
-      await box.put(_key, legacy);
+    // Hedef: sahiplenme işareti konmuşsa sahibinin `<kapsam>::profile`ı
+    // (farklı kayıt varsa ÜZERİNE YAZILMAZ, eski kopya app_meta'da kalır);
+    // yoksa KAPSAMSIZ `profile` (sahibi ilk girişte belirlenir).
+    final owner = adoptedBy?.call();
+    final target = owner == null ? legacyKey : scopedKey(owner);
+    final existing = box.get(target);
+    if (owner != null && existing is Map && !_deepEq(existing, legacy)) return;
+    if (existing is! Map) {
+      await box.put(target, legacy);
       await box.flush();
-      final back = readBack != null ? readBack() : read();
+      final raw = box.get(target);
+      final back = readBack != null
+          ? readBack()
+          : (raw is Map ? Map<String, dynamic>.from(raw) : null);
       if (back == null || !_deepEq(back, legacy)) {
         debugPrint('UserProfileStore: doğrulama başarısız; eski kopya kaldı.');
         return;
@@ -76,21 +127,5 @@ class UserProfileStore {
     await deleteLegacy();
   }
 
-  static bool _deepEq(Object? a, Object? b) {
-    if (a is Map && b is Map) {
-      if (a.length != b.length) return false;
-      for (final k in a.keys) {
-        if (!b.containsKey(k) || !_deepEq(a[k], b[k])) return false;
-      }
-      return true;
-    }
-    if (a is List && b is List) {
-      if (a.length != b.length) return false;
-      for (var i = 0; i < a.length; i++) {
-        if (!_deepEq(a[i], b[i])) return false;
-      }
-      return true;
-    }
-    return a == b;
-  }
+  static bool _deepEq(Object? a, Object? b) => ScopeKeyMove.deepEq(a, b);
 }

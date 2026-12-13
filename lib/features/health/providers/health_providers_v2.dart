@@ -7,6 +7,7 @@ import 'dart:ui' show PlatformDispatcher;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:lifeos/core/storage/hive_service.dart';
+import 'package:lifeos/core/services/app_refresh.dart';
 import 'package:flutter_riverpod/legacy.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/features/health/data/models/health_timeseries_models.dart';
@@ -345,8 +346,16 @@ final hydrationGoalMlProvider = StateProvider<double>(
 
 /// Hedefi hem ekranda hem diskte günceller.
 Future<void> setHydrationGoalMl(WidgetRef ref, int ml) async {
-  ref.read(hydrationGoalMlProvider.notifier).state = ml.toDouble();
-  await HiveService.writeHydrationGoalMl(ml);
+  final notifier = ref.read(hydrationGoalMlProvider.notifier);
+  final previous = notifier.state;
+  notifier.state = ml.toDouble();
+  try {
+    await HiveService.writeHydrationGoalMl(ml);
+  } catch (_) {
+    // Yazım başarısızsa (ör. veri anahtarı yok) ekran ile disk ayrışmasın.
+    notifier.state = previous;
+    rethrow;
+  }
 }
 
 final stepsGoalProvider = StateProvider<double?>((ref) => 10000);
@@ -904,6 +913,9 @@ final _healthUserProfileProvider = FutureProvider<_HealthUserProfile?>((
   // Kayıt yoksa ya da alanlar eksikse hâlâ null döner — uydurma yaş/cinsiyet
   // ÜRETİLMEZ (risk motorları bunlara dayanır; sahte değer store-güvensiz
   // sonuç doğurur).
+  // LIFE-245: profil hesaba bağlı; hesap değişiminde (app.dart bump eder)
+  // başka hesabın doğum tarihi/cinsiyeti önbellekte kalmasın.
+  ref.watch(appRefreshProvider);
   final p = HiveService.readUserProfile();
   if (p == null) return null;
 

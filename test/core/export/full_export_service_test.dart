@@ -11,6 +11,7 @@ import 'package:lifeos/core/export/export_value_codec.dart';
 import 'package:lifeos/core/export/full_export_service.dart';
 import 'package:lifeos/core/security/encrypted_box_opener.dart';
 import 'package:lifeos/core/services/scope_service.dart';
+import 'package:lifeos/core/storage/hive_service.dart';
 import 'package:lifeos/features/today/domain/models/daily_models.dart';
 import 'package:lifeos/data/database/app_database.dart';
 import 'package:lifeos/features/brain/data/brain_database.dart';
@@ -76,8 +77,11 @@ void main() {
     Hive.init(tmp.path);
     // Uygulama bu kutuları `Box<Map>` açar; dışa aktarım da Map tipiyle açar.
     final entries = await Hive.openBox<Map>('lifeos_category_entries');
-    await entries.put('e1', {'title': 'koşu', 'at': DateTime.utc(2026, 1, 2)});
-    await entries.put('e2', {'title': 'okuma'});
+    await entries.put('guest::e1', {
+      'title': 'koşu',
+      'at': DateTime.utc(2026, 1, 2),
+    });
+    await entries.put('guest::e2', {'title': 'okuma'});
     final meta = await Hive.openBox<Map>('app_meta');
     await meta.put('bloodType', {'v': 'AB-negatif-benzersiz'});
     await meta.put('api_key', {'v': _secretSentinel});
@@ -192,7 +196,7 @@ void main() {
       final entries =
           jsonDecode(zip['boxes/lifeos_category_entries.json']!) as List;
       expect(entries.length, 2);
-      final e1 = entries.firstWhere((e) => e['key'] == 'e1');
+      final e1 = entries.firstWhere((e) => e['key'] == 'guest::e1');
       expect(e1['value'], {'title': 'koşu', 'at': '2026-01-02T00:00:00.000Z'});
       final manifest = jsonDecode(zip['manifest.json']!) as Map;
       final files = manifest['files'] as List;
@@ -354,7 +358,7 @@ void main() {
       EncryptedBoxOpener.debugCipherProvider = () async => null;
       addTearDown(() => EncryptedBoxOpener.debugCipherProvider = null);
       final pre = await Hive.openBox<Map>('lifeos_lifestyle');
-      await pre.put('k', {'x': 'v'});
+      await pre.put('guest::k', {'x': 'v'});
       await pre.close();
       expect(Hive.isBoxOpen('lifeos_lifestyle'), isFalse);
 
@@ -363,7 +367,7 @@ void main() {
       // Kendi açtığı da, zaten açık olan (app_meta) da açık kaldı.
       expect(Hive.isBoxOpen('lifeos_lifestyle'), isTrue);
       expect(Hive.isBoxOpen('app_meta'), isTrue);
-      expect(Hive.box<Map>('lifeos_lifestyle').get('k'), {'x': 'v'});
+      expect(Hive.box<Map>('lifeos_lifestyle').get('guest::k'), {'x': 'v'});
       await Hive.box<Map>('lifeos_lifestyle').close();
       await Hive.deleteBoxFromDisk('lifeos_lifestyle');
     },
@@ -376,7 +380,7 @@ void main() {
           HiveAesCipher(List<int>.generate(32, (i) => i + 1));
       addTearDown(() => EncryptedBoxOpener.debugCipherProvider = null);
       final pre = await EncryptedBoxOpener.open<dynamic>('user_profile');
-      await pre.put('profile', {
+      await pre.put('guest::profile', {
         'name': 'Ada',
         'bloodType': '0-profil-benzersiz',
         'chronicDiseases': ['astim-benzersiz'],
@@ -392,7 +396,7 @@ void main() {
       final zip = _unzip(await service().buildZip());
       final json = zip['boxes/user_profile.json']!;
       final item = (jsonDecode(json) as List).single as Map;
-      expect(item['key'], 'profile');
+      expect(item['key'], 'guest::profile');
       final v = item['value'] as Map;
       expect(v['bloodType'], '0-profil-benzersiz');
       expect(v['chronicDiseases'], ['astim-benzersiz']);
@@ -409,7 +413,7 @@ void main() {
 
       // Uygulama kutuyu dynamic açık tutarken dışa aktarım hata vermez.
       final live = await EncryptedBoxOpener.open<dynamic>('user_profile');
-      await live.put('profile', {'bloodType': 'canli-benzersiz'});
+      await live.put('guest::profile', {'bloodType': 'canli-benzersiz'});
       final zip2 = _unzip(await service().buildZip());
       expect((jsonDecode(zip2['manifest.json']!) as Map)['errors'], isEmpty);
       expect(zip2['boxes/user_profile.json'], contains('canli-benzersiz'));
@@ -473,6 +477,75 @@ void main() {
       expect(Hive.box<dynamic>(name) is Box<Map>, isFalse, reason: name);
     }
   });
+
+  // LIFE-245: `<scope>::` anahtarlı hesap kapsamlı kutular (kategoriler,
+  // kayıtlar, planlar, profil, seri...) yalnız geçerli hesabın kaydını döker.
+  test(
+    'hesap kapsamlı kutular: başka hesap, misafir ve kapsamsız kayıt ZIP\'te '
+    'yok; yalnız geçerli hesabınki var',
+    () async {
+      EncryptedBoxOpener.debugCipherProvider = () async =>
+          HiveAesCipher(List<int>.generate(32, (i) => i + 1));
+      addTearDown(() => EncryptedBoxOpener.debugCipherProvider = null);
+      ScopeService.setCurrentUserId('hesap-b');
+      addTearDown(() => ScopeService.setCurrentUserId(null));
+      final names = HiveService.allAccountScopedBoxNames
+          .intersection(FullExportService.userBoxes.toSet())
+          .toList();
+      expect(names, isNotEmpty);
+      expect(
+        names,
+        containsAll([
+          'user_profile',
+          'streak_day_statuses',
+          'health_daily_entries', // LIFE-246
+        ]),
+      );
+      final expectedExcluded = <String, int>{};
+      for (final name in names) {
+        final Box<dynamic> box;
+        if (Hive.isBoxOpen(name)) {
+          box = Hive.box<Map>(name);
+        } else {
+          addTearDown(() => Hive.deleteBoxFromDisk(name));
+          // Uygulamanın tipiyle aç (dışa aktarım aynı tiple açık kutuyu alır).
+          box = FullExportService.boxValueType(name) == 'dynamic'
+              ? await EncryptedBoxOpener.open<dynamic>(name)
+              : await EncryptedBoxOpener.open<Map>(name);
+        }
+        final before = box.length;
+        await box.put('hesap-a::x', {'r': 'a-$name-benzersiz'});
+        await box.put('hesap-b::x', {'r': 'b-$name-benzersiz'});
+        await box.put('guest::x', {'r': 'misafir-$name-benzersiz'});
+        await box.put('kapsamsiz', {'r': 'eski-$name-benzersiz'});
+        addTearDown(() async {
+          for (final k in [
+            'hesap-a::x',
+            'hesap-b::x',
+            'guest::x',
+            'kapsamsiz',
+          ]) {
+            await box.delete(k);
+          }
+        });
+        expectedExcluded[name] = before + 3;
+      }
+
+      final zip = _unzip(await service().buildZip());
+      final files = (jsonDecode(zip['manifest.json']!) as Map)['files'] as List;
+      for (final name in names) {
+        final json = zip['boxes/$name.json'];
+        expect(json != null, isTrue, reason: '$name ${zip['manifest.json']}');
+        expect(json, contains('b-$name-benzersiz'), reason: name);
+        expect(json, isNot(contains('a-$name-benzersiz')), reason: name);
+        expect(json, isNot(contains('misafir-$name-benzersiz')), reason: name);
+        expect(json, isNot(contains('eski-$name-benzersiz')), reason: name);
+        final f = files.firstWhere((f) => f['path'] == 'boxes/$name.json');
+        expect(f['rows'], 1, reason: name);
+        expect(f['scope_excluded_rows'], expectedExcluded[name], reason: name);
+      }
+    },
+  );
 
   test(
     'dışa aktarım deftersiz düz kutuyu şifreli göce SOKMAZ (yazma yok)',

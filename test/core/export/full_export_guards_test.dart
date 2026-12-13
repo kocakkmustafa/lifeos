@@ -41,7 +41,7 @@ void main() {
     EncryptedBoxOpener.debugCipherProvider = () async => null;
     // Uygulama bu kutuları `Box<Map>` olarak açar; veri de Map'tir.
     final pre = await Hive.openBox<Map>('lifeos_lifestyle');
-    await pre.put('k', {'v': 'degerA'});
+    await pre.put('guest::k', {'v': 'degerA'});
     await pre.close();
     final open = await Hive.openBox<Map>('app_meta');
     await open.put('bloodType', {'v': 'AB-negatif'});
@@ -72,7 +72,9 @@ void main() {
       expect(zip['boxes/lifeos_lifestyle.json'], contains('degerA'));
       expect(Hive.isBoxOpen('app_meta'), isTrue);
       expect(Hive.isBoxOpen('lifeos_lifestyle'), isTrue);
-      expect(Hive.box<Map>('lifeos_lifestyle').get('k'), {'v': 'degerA'});
+      expect(Hive.box<Map>('lifeos_lifestyle').get('guest::k'), {
+        'v': 'degerA',
+      });
       expect(Hive.box<Map>('app_meta').get('bloodType'), {'v': 'AB-negatif'});
     },
   );
@@ -92,7 +94,9 @@ void main() {
         expect(zip['boxes/lifeos_lifestyle.json'], contains('degerA'));
       }
       expect(Hive.isBoxOpen('lifeos_lifestyle'), isTrue);
-      expect(Hive.box<Map>('lifeos_lifestyle').get('k'), {'v': 'degerA'});
+      expect(Hive.box<Map>('lifeos_lifestyle').get('guest::k'), {
+        'v': 'degerA',
+      });
     },
   );
 

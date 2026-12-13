@@ -11,7 +11,9 @@ import 'package:lifeos/core/database/finance_rollback_point.dart';
 import 'package:lifeos/core/export/export_finance_scope.dart';
 import 'package:lifeos/core/security/encrypted_box_opener.dart';
 import 'package:lifeos/core/services/scope_service.dart';
+import 'package:lifeos/core/storage/backup_lifecycle.dart';
 import 'package:lifeos/core/storage/hive_service.dart';
+import 'package:lifeos/core/storage/journal_store.dart';
 import 'package:lifeos/core/storage/resync_backup_store.dart';
 import 'package:lifeos/core/storage/today_focus_box.dart';
 
@@ -260,6 +262,9 @@ class FullExportService {
     // Finans kayıtları yalnız o anki finans sahibinindir (KVKK/GDPR). Sahip
     // yoksa finans türleri boş çıkar; sahip değişirse dışa aktarım iptal olur.
     final scope = _financeScope();
+    // LIFE-248: hesap kapsamı başta bir kez yakalanır (kutu açılışı beklerken
+    // hesap değişirse sonraki kutular yeni hesaba göre süzülmesin).
+    final accountScope = ScopeService.currentScope();
     final ownerRef = scope.ownerRef;
 
     Map<String, Object?> ownerNote(int excluded) => {
@@ -310,7 +315,7 @@ class FullExportService {
     for (final name in userBoxes) {
       try {
         final scoped = _financeBoxes.contains(name);
-        final dump = await _dumpBox(name, scoped ? scope : null);
+        final dump = await _dumpBox(name, scoped ? scope : null, accountScope);
         add('boxes/$name.json', dump.json);
         files.add({
           'path': 'boxes/$name.json',
@@ -321,6 +326,12 @@ class FullExportService {
           'unserializable_values': dump.unserializable,
           'redacted_keys': dump.redacted,
           if (scoped) ...ownerNote(dump.excluded),
+          // LIFE-245: hesap kapsamı süzgeci uygulanan kutularda başka
+          // hesabın/misafirin/kapsamsız kaç kaydın dökülmediği.
+          if (HiveService.allAccountScopedBoxNames.contains(name) ||
+              _scopeKeyedBoxes.contains(name) ||
+              name == 'lifeos')
+            'scope_excluded_rows': dump.excluded,
         });
       } catch (err) {
         // Örn. defterde kayıtlı ama şifre yok (StateError): kutu atlanır.
@@ -350,6 +361,9 @@ class FullExportService {
       ],
     };
     scope.check();
+    if (ScopeService.currentScope() != accountScope) {
+      throw const BackupOperationCancelled();
+    }
     add('manifest.json', const JsonEncoder.withIndent('  ').convert(manifest));
     final body = readmeText ?? readme;
     add('README.txt', errors.isEmpty ? body : '$incompleteNote$body');
@@ -460,8 +474,8 @@ class FullExportService {
       int excluded,
     })
   >
-  _dumpBox(String name, ExportFinanceOwnerScope? scope) =>
-      _withBoxLock(name, () => _dumpBoxLocked(name, scope));
+  _dumpBox(String name, ExportFinanceOwnerScope? scope, String accountScope) =>
+      _withBoxLock(name, () => _dumpBoxLocked(name, scope, accountScope));
 
   Future<
     ({
@@ -473,7 +487,11 @@ class FullExportService {
       int excluded,
     })
   >
-  _dumpBoxLocked(String name, ExportFinanceOwnerScope? scope) async {
+  _dumpBoxLocked(
+    String name,
+    ExportFinanceOwnerScope? scope,
+    String accountScope,
+  ) async {
     // (a) Dışa aktarım HİÇBİR kutuyu kapatmaz: sahiplik güvenle bilinemez
     // (`EncryptedBoxOpener.open` başkasının bekleyen açılışına katılabilir;
     // kapatma aralığında başka akış aynı örneği alabilir). Açtığı kutu açık
@@ -500,8 +518,22 @@ class FullExportService {
       // Yeniden eşitleme yedeği ve bugün odak alanları: anahtar = hesap
       // kapsamı; yalnız geçerli hesabın kaydı dökülür (başka hesap/misafir
       // kaydı sızmaz).
-      if (_scopeKeyedBoxes.contains(name) &&
-          key != ScopeService.currentScope()) {
+      if (_scopeKeyedBoxes.contains(name) && key != accountScope) {
+        excluded++;
+        continue;
+      }
+      // LIFE-245: `<scope>::` anahtarlı hesap kapsamlı kutular (kategoriler,
+      // kayıtlar, planlar, profil, seri...): yalnız geçerli hesabın kaydı;
+      // kapsamsız, misafir ve başka hesap kaydı dökülmez.
+      if (HiveService.allAccountScopedBoxNames.contains(name) &&
+          !key.toString().startsWith('$accountScope::')) {
+        excluded++;
+        continue;
+      }
+      // LIFE-249: ana kutuda günlük anahtarı yalnız geçerli hesabın; başka
+      // hesabın ve kapsamsız eski liste dökülmez.
+      if (name == 'lifeos' &&
+          !JournalStore.ownedBy(ScopeService.currentScope(), key)) {
         excluded++;
         continue;
       }

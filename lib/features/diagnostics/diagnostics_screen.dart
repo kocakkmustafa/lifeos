@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter/services.dart';
 
+import 'package:lifeos/core/error/app_failure_message.dart';
 import 'package:lifeos/features/common/state_view.dart';
 import 'package:lifeos/features/diagnostics/presentation/diagnostics_provider.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
@@ -89,7 +90,7 @@ class DiagnosticsScreen extends ConsumerWidget {
               const SizedBox(height: 8),
               StateView.error(
                 title: l10n.diagnosticsExportFailed,
-                message: state.error!,
+                message: appFailureMessage(l10n, state.error!).toString(),
               ),
             ],
           ],

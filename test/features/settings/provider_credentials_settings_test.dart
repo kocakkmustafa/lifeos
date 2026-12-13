@@ -79,6 +79,30 @@ void main() {
     expect(harness.fixture.driver.values, before);
   });
 
+  for (final action in ['Save unverified', 'Verify']) {
+    testWidgets('ledger write failure on "$action" shows a message and '
+        'closes the dialog', (tester) async {
+      final harness = await pumpProviderSettings(tester);
+      harness.fixture.ledger
+        ..currentBinding = null
+        ..failOperation = 'writeBinding';
+      await openProviderKeys(tester);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Hugging Face'));
+      await tester.pumpAndSettle();
+      await tester.enterText(
+        find.byKey(const Key('providerKeyInput')),
+        'hf_user_value_123456',
+      );
+      await tester.tap(find.text(action));
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+      expect(find.byKey(const Key('providerKeyInput')), findsNothing);
+      expect(find.text('Storage unavailable'), findsOneWidget);
+      expect(harness.fixture.ledger.faultTriggered, isTrue);
+    });
+  }
+
   testWidgets('partial delete never claims key removed', (tester) async {
     final harness = await pumpProviderSettings(tester);
     await harness.fixture.activate(
