@@ -206,7 +206,9 @@ class ConsentService {
   /// haritası bozuk/okunamıyorsa geri çekme DELETE'siz "eşit" sayılmaz.
   String _confirmed(String account, ConsentSnapshot snap) =>
       store.readSyncedScope(account) ??
-      (snap.entry(ConsentPurpose.aiTransfer)?.accountId == account ? '?' : '');
+      (snap.entry(ConsentPurpose.aiTransfer, accountId: account) != null
+          ? '?'
+          : '');
 
   static Future<T> _enqueue<T>(
     Future<void> Function() tail,
@@ -335,9 +337,12 @@ class ConsentService {
   /// eşitlenir; diğeri (oturum kapalı ya da başka hesap) eşit değilse BEKLİYOR
   /// sayılır, o hesap oturum açınca [retryPending] eşitler.
   Future<bool> _syncAfterChange(ConsentSnapshot before, String? current) async {
+    // Oturumdaki hesap + R1 kaydı olan TÜM hesaplar (hesap başına kayıt,
+    // LIFE-224): oturumsuz geri çekme birden çok hesabı kapatabilir.
     final accounts = <String>{
       ?current,
-      ?before.entry(ConsentPurpose.aiTransfer)?.accountId,
+      ...before.accountIds({ConsentPurpose.aiTransfer}),
+      ..._current().accountIds({ConsentPurpose.aiTransfer}),
     };
     var ok = true;
     for (final a in accounts) {
@@ -380,6 +385,18 @@ class ConsentService {
     } catch (_) {
       return false;
     }
+  });
+
+  /// Hesap silinince o hesabın rıza geçmişini (tüm olaylar + eşitleme kaydı)
+  /// siler; başka hesapların ve hesapsız kanıtların olayları kalır (LIFE-224).
+  /// Yerel kuyrukta, kararlarla sıralı. `false`: silme doğrulanamadı.
+  Future<bool> purgeAccount(String account) => _local<bool>(() async {
+    final ok = await store.purgeAccount(account);
+    // Yazılamamış bir geri çekme (bellekte kapalı) başka hesapta durabilir:
+    // silinen hesabın olaylarını ondan çıkar ama kapıyı yeniden AÇMA.
+    _unsaved = _unsaved?.purgeAccount(account);
+    onSnapshot(_current());
+    return ok;
   });
 
   /// Sunucu kaydını oturumdaki hesap için yerel karara eşitler (açılışta, oturum

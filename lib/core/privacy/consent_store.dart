@@ -23,6 +23,11 @@ abstract interface class ConsentStore {
   /// Hiç eşitlenmediyse null (`''` ile aynı sayılır: yapacak şey yok).
   String? readSyncedScope(String account);
   Future<bool> writeSyncedScope(String account, String scope);
+
+  /// Hesap silinince o hesabın TÜM rıza olaylarını ve eşitleme kaydını siler
+  /// (başka hesapların ve hesapsız kanıtların olayları kalır). `false`: silme
+  /// doğrulanamadı (kayıt tutarlı kalır, çağıran yeniden dener).
+  Future<bool> purgeAccount(String account);
 }
 
 /// `secure_settings` (AES şifreli Hive kutusu). Kayıt TEK JSON metni olarak
@@ -81,6 +86,56 @@ class SecureSettingsConsentStore implements ConsentStore {
     await HiveService.writeSecureSetting(syncedKey, json);
     return HiveService.readSecureSetting(syncedKey) == json;
   }
+
+  @override
+  Future<bool> purgeAccount(String account) async {
+    final unreadableOk = await _purgeUnreadable(account);
+    final current = read();
+    final next = current.purgeAccount(account);
+    final map = _synced();
+    // Silinecek bir şey yoksa depoya dokunulmaz (kutu açık olmayabilir).
+    if (next == current && !map.containsKey(account)) return unreadableOk;
+    final recordsOk = next == current || await write(next);
+    map.remove(account);
+    final json = jsonEncode(map);
+    await HiveService.writeSecureSetting(syncedKey, json);
+    return unreadableOk &&
+        recordsOk &&
+        HiveService.readSecureSetting(syncedKey) == json;
+  }
+
+  /// Okunamayan (bozuk) ham kayıt ve yedeği, hesabın olaylarını taşıyor
+  /// olabilir; seçici temizlenemez. Hesap kimliğini içeriyorlarsa hesapla
+  /// birlikte silinir (okunamayan kayıt zaten kapalı-başarısız: izin vermez,
+  /// yalnız kanıt yedeğiydi). Okunabilir kayıt normal yoldan temizlenir.
+  Future<bool> _purgeUnreadable(String account) async {
+    if (account.isEmpty) return false;
+    // Alt dizgi değil, tam `"acct":"<kimlik>"` alanı aranır (u1 ≠ u10).
+    final needle = '"acct":${jsonEncode(account)}';
+    var ok = true;
+    for (final key in [recordsKey, unreadableKey]) {
+      final raw = HiveService.readSecureSetting(key);
+      if (raw is! String || !raw.contains(needle)) continue;
+      if (key == recordsKey && read() != ConsentSnapshot.empty) continue;
+      // Geçerli JSON ama bilinmeyen (yeni) şema: okunamaz değil, yalnız bu
+      // sürümün tanımadığı kanıt; silinmez.
+      if (_isUnknownSchema(raw)) continue;
+      await HiveService.deleteSecureSetting(key);
+      ok = ok && HiveService.readSecureSetting(key) == null;
+    }
+    return ok;
+  }
+
+  static bool _isUnknownSchema(String raw) {
+    try {
+      final j = jsonDecode(raw);
+      return j is Map &&
+          j['v'] != ConsentCodec.schema &&
+          j['v'] != ConsentCodec.legacySchema;
+    } catch (_) {
+      return false;
+    }
+  }
 }
 
 /// Testler ve arayüz örnekleri için bellekte depo.
@@ -113,6 +168,14 @@ class InMemoryConsentStore implements ConsentStore {
   Future<bool> writeSyncedScope(String account, String scope) async {
     if (failWrites) return false;
     synced[account] = scope;
+    return true;
+  }
+
+  @override
+  Future<bool> purgeAccount(String account) async {
+    if (failWrites) return false;
+    _snapshot = _snapshot.purgeAccount(account);
+    synced.remove(account);
     return true;
   }
 }
