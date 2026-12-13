@@ -17,6 +17,13 @@ typedef _Mutation = RegistryEnvelope Function(RegistryEnvelope e, Random r);
 final Map<String, _Mutation> _mutations = {
   'id bozuk': (e, r) => e.copyWith(id: 'not-a-uuid'),
   'ownerRef boş': (e, r) => e.copyWith(ownerRef: ''),
+  'ownerRef boşluk': (e, r) => e.copyWith(ownerRef: ' \t '),
+  'occurredAt yıl 10000+': (e, r) =>
+      e.copyWith(occurredAt: kMaxTimestampMs + 1 + r.nextInt(1000)),
+  'occurredAt dev değer': (e, r) =>
+      e.copyWith(occurredAt: 9000000000000000 + r.nextInt(1000)),
+  'recordedAt eksi': (e, r) => e.copyWith(recordedAt: -1 - r.nextInt(1000)),
+  'deletedAt eksi': (e, r) => e.copyWith(deletedAt: -1 - r.nextInt(1000)),
   'bilinmeyen kind': (e, r) => e.copyWith(kind: 'unknown_kind'),
   'bilinmeyen sürüm': (e, r) => e.copyWith(kindVersion: 2 + r.nextInt(50)),
   'sürüm 0': (e, r) => e.copyWith(kindVersion: 0),
@@ -50,8 +57,159 @@ final Map<String, _Mutation> _mutations = {
       e.copyWith(payload: {...e.payload, 'extra': 1}),
 };
 
+/// Her mutasyonun üretmesi GEREKEN ihlal kodu.
+const Map<String, RegistryViolation> _expected = {
+  'id bozuk': RegistryViolation.invalidId,
+  'ownerRef boş': RegistryViolation.emptyOwnerRef,
+  'ownerRef boşluk': RegistryViolation.emptyOwnerRef,
+  'bilinmeyen kind': RegistryViolation.unknownKind,
+  'bilinmeyen sürüm': RegistryViolation.unknownKindVersion,
+  'sürüm 0': RegistryViolation.unknownKindVersion,
+  'revision 0': RegistryViolation.invalidRevision,
+  'recordedAt gelecekte': RegistryViolation.recordedInFuture,
+  'localDay başka gün': RegistryViolation.localDayMismatch,
+  'localDay biçimsiz': RegistryViolation.invalidLocalDay,
+  'ofset aralık dışı': RegistryViolation.invalidUtcOffset,
+  'occurredAt eksi': RegistryViolation.invalidTimestamp,
+  'occurredAt yıl 10000+': RegistryViolation.invalidTimestamp,
+  'occurredAt dev değer': RegistryViolation.invalidTimestamp,
+  'recordedAt eksi': RegistryViolation.invalidTimestamp,
+  'deletedAt eksi': RegistryViolation.invalidTimestamp,
+  'zorunlu yük alanı eksik': RegistryViolation.missingPayloadField,
+  'yük alanı yanlış tür': RegistryViolation.wrongPayloadType,
+  'fazladan yük alanı': RegistryViolation.invalidPayload,
+};
+
 void main() {
   group('RegistryValidator', () {
+    test('mutasyon tablosu ile beklenen kodlar aynı anahtarlara sahip', () {
+      expect(_mutations.keys.toSet(), _expected.keys.toSet());
+    });
+
+    test('doğrulayıcı hiçbir zaman fırlatmaz: uç zaman damgaları', () {
+      final r = Random(kSeed + 9);
+      final base = randomValidEnvelope(r);
+      for (final t in [
+        -1,
+        0,
+        kMaxTimestampMs,
+        kMaxTimestampMs + 1,
+        8640000000000000,
+        9223372036854775807,
+        -9223372036854775808,
+      ]) {
+        for (final off in [-720, 0, 840]) {
+          expect(
+            () => _validator.validate(
+              base.copyWith(occurredAt: t, utcOffsetMinutes: off),
+            ),
+            returnsNormally,
+            reason: 't=$t off=$off',
+          );
+        }
+      }
+      // 9999-12-31 23:59 UTC + 14 saat: yıl 10000'e taşar; ihlal döner.
+      final edge = base.copyWith(
+        occurredAt: kMaxTimestampMs,
+        recordedAt: 0,
+        utcOffsetMinutes: 840,
+        localDay: '9999-12-31',
+      );
+      expect(
+        _validator.validate(edge),
+        contains(RegistryViolation.localDayMismatch),
+      );
+    });
+
+    test('measurement: value/absent çelişkisi ve eksikliği reddedilir', () {
+      final r = Random(kSeed + 10);
+      final base = randomValidEnvelope(r).copyWith(kind: kKindMeasurement);
+      Map<String, Object?> p(Map<String, Object?> extra) => {
+        'metric': 'steps',
+        'unit': 'count',
+        ...extra,
+      };
+      expect(
+        _validator.validate(base.copyWith(payload: p({'value': 5}))),
+        isEmpty,
+      );
+      expect(
+        _validator.validate(base.copyWith(payload: p({'absent': true}))),
+        isEmpty,
+      );
+      for (final extra in <Map<String, Object?>>[
+        {},
+        {'absent': false},
+        {'value': 5, 'absent': true},
+      ]) {
+        expect(
+          _validator.validate(base.copyWith(payload: p(extra))),
+          contains(RegistryViolation.invalidPayload),
+          reason: '$extra',
+        );
+      }
+    });
+
+    test('asset: yarım Money reddedilir', () {
+      final r = Random(kSeed + 11);
+      final base = randomValidEnvelope(r).copyWith(kind: kKindAsset);
+      Map<String, Object?> p(Map<String, Object?> extra) => {
+        'name': 'a',
+        'assetType': 'cash',
+        ...extra,
+      };
+      expect(
+        _validator.validate(
+          base.copyWith(payload: p({'amountMinor': -5, 'currency': 'TRY'})),
+        ),
+        isEmpty,
+      );
+      for (final extra in <Map<String, Object?>>[
+        {'amountMinor': 5},
+        {'currency': 'TRY'},
+      ]) {
+        expect(
+          _validator.validate(base.copyWith(payload: p(extra))),
+          contains(RegistryViolation.invalidMoney),
+          reason: '$extra',
+        );
+      }
+      expect(
+        _validator.validate(
+          base.copyWith(payload: p({'amountMinor': 5, 'currency': 'try'})),
+        ),
+        contains(RegistryViolation.invalidMoney),
+      );
+    });
+
+    test('inference: confidence 0..1 aralığı', () {
+      final r = Random(kSeed + 12);
+      final base = randomValidEnvelope(r).copyWith(kind: kKindInference);
+      Map<String, Object?> p(num c) => {
+        'statement': 's',
+        'confidence': c,
+        'basisIds': <String>[],
+      };
+      for (final ok in [0, 0.5, 1]) {
+        expect(_validator.validate(base.copyWith(payload: p(ok))), isEmpty);
+      }
+      for (final bad in [-0.01, 1.01, 5]) {
+        expect(
+          _validator.validate(base.copyWith(payload: p(bad))),
+          contains(RegistryViolation.invalidPayload),
+          reason: '$bad',
+        );
+      }
+    });
+
+    test('copyWith: clearDeletedAt / clearGroup null\'a döndürür', () {
+      final r = Random(kSeed + 13);
+      final e = randomValidEnvelope(r).copyWith(deletedAt: 5, group: 'g');
+      final c = e.copyWith(clearDeletedAt: true, clearGroup: true);
+      expect(c.deletedAt, isNull);
+      expect(c.group, isNull);
+    });
+
     test('(1) her çekirdek tür için örnek geçerli; 8 tür var', () {
       expect(kKindRegistry.keys.toSet(), {
         'capture_input', 'event', 'measurement', 'movement', 'asset',
@@ -174,7 +332,7 @@ void main() {
           final broken = _mutations[name]!(e, r);
           expect(
             _validator.validate(broken),
-            isNotEmpty,
+            contains(_expected[name]),
             reason: '$name · örnek $i · ${broken.toJson()}',
           );
           rejected++;

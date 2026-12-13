@@ -4,6 +4,7 @@
 /// Saat enjekte edilir ([now]); I/O, Flutter, Drift, Hive yok.
 library;
 
+import 'package:lifeos/domain/narrative/narrative_item.dart';
 import 'package:lifeos/domain/registry/kind_registry.dart';
 import 'package:lifeos/domain/registry/local_day.dart';
 import 'package:lifeos/domain/registry/money.dart';
@@ -28,6 +29,9 @@ enum RegistryViolation {
   identityChanged,
 }
 
+/// Zaman damgası üst sınırı: 9999-12-31T23:59:59.999Z.
+const int kMaxTimestampMs = 253402300799999;
+
 final RegExp _uuidPattern = RegExp(
   r'^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$',
 );
@@ -43,12 +47,12 @@ class RegistryValidator {
     final v = <RegistryViolation>[];
     if (!_uuidPattern.hasMatch(e.id)) v.add(RegistryViolation.invalidId);
     // Boş ownerRef geçersiz; sahipsiz veri açıkça `guest` yazılır.
-    if (e.ownerRef.isEmpty) v.add(RegistryViolation.emptyOwnerRef);
+    if (e.ownerRef.trim().isEmpty) v.add(RegistryViolation.emptyOwnerRef);
     if (e.revision < 1) v.add(RegistryViolation.invalidRevision);
 
-    if (e.occurredAt < 0 ||
-        e.recordedAt < 0 ||
-        (e.deletedAt != null && e.deletedAt! < 0)) {
+    if (!_validTimestamp(e.occurredAt) ||
+        !_validTimestamp(e.recordedAt) ||
+        (e.deletedAt != null && !_validTimestamp(e.deletedAt!))) {
       v.add(RegistryViolation.invalidTimestamp);
     }
     if (e.recordedAt > nowMs()) v.add(RegistryViolation.recordedInFuture);
@@ -97,11 +101,21 @@ class RegistryValidator {
       v.add(RegistryViolation.invalidLocalDay);
       return;
     }
-    if (e.occurredAt < 0) return; // zaten invalidTimestamp
-    if (LocalDay.fromUtc(e.occurredAt, e.utcOffsetMinutes) != day) {
+    if (!_validTimestamp(e.occurredAt)) return; // zaten invalidTimestamp
+    try {
+      if (LocalDay.fromUtc(e.occurredAt, e.utcOffsetMinutes) != day) {
+        v.add(RegistryViolation.localDayMismatch);
+      }
+    } on FormatException {
+      // Ofset eklenince yıl 9999'u aşan an: gün hesaplanamaz, tutarsız sayılır.
       v.add(RegistryViolation.localDayMismatch);
+    } on ArgumentError {
+      v.add(RegistryViolation.invalidTimestamp);
     }
   }
+
+  /// 0 ≤ t ≤ 9999-12-31T23:59:59.999Z (ms).
+  static bool _validTimestamp(int t) => t >= 0 && t <= kMaxTimestampMs;
 
   void _checkPayload(
     RegistryEnvelope e,
@@ -134,12 +148,7 @@ class RegistryValidator {
       case kKindMovement:
         _checkMovement(p, v);
       case kKindMeasurement:
-        if (p['value'] == null && p['absent'] != true) {
-          v.add(RegistryViolation.invalidPayload);
-        }
-        if (p['value'] != null && p['absent'] == true) {
-          v.add(RegistryViolation.invalidPayload);
-        }
+        _checkMeasurement(p, v);
       case kKindAsset:
         if ((p['amountMinor'] == null) != (p['currency'] == null)) {
           v.add(RegistryViolation.invalidMoney);
@@ -148,7 +157,34 @@ class RegistryValidator {
         }
       case kKindInference:
         final c = p['confidence']! as num;
-        if (c < 0 || c > 1 || c.isNaN) v.add(RegistryViolation.invalidPayload);
+        if (c < 0 || c > 1) v.add(RegistryViolation.invalidPayload);
+    }
+  }
+
+  /// Ölçüm: `metric` `kNarrativeKinds` içindeki sayısal bir tür olmalı (geçici
+  /// bağ; ölçüm türleri çoğalınca ayrı sözlüğe taşınır). Birim eşleşir, değer
+  /// min/max/tamsayı/açık-alt-sınır kısıtlarına uyar. `value` ile `absent`
+  /// (bahsedilmedi) birlikte olamaz; ikisi de yoksa geçersiz.
+  void _checkMeasurement(Map<String, Object?> p, List<RegistryViolation> v) {
+    final hasValue = p['value'] != null;
+    final absent = p['absent'] == true;
+    if (hasValue == absent) v.add(RegistryViolation.invalidPayload);
+    final spec = kNarrativeKinds[p['metric']];
+    if (spec == null || spec.textOnly || spec.unit == 'money') {
+      v.add(RegistryViolation.invalidPayload);
+      return;
+    }
+    if (p['unit'] != spec.unit) v.add(RegistryViolation.invalidPayload);
+    if (!hasValue) return;
+    final value = p['value']! as num;
+    final min = spec.min;
+    final max = spec.max;
+    if (min != null && (spec.minExclusive ? value <= min : value < min)) {
+      v.add(RegistryViolation.invalidPayload);
+    }
+    if (max != null && value > max) v.add(RegistryViolation.invalidPayload);
+    if (spec.integer && value != value.truncate()) {
+      v.add(RegistryViolation.invalidPayload);
     }
   }
 

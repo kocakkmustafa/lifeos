@@ -27,13 +27,15 @@ Map<String, Object?> randomPayload(Random r, String kind) {
       };
     case kKindMeasurement:
       if (r.nextInt(4) == 0) {
-        return {'metric': 'mood_score', 'unit': 'score', 'absent': true};
+        return {'metric': 'mood_score', 'unit': 'score5', 'absent': true};
       }
-      return {
-        'metric': 'steps',
-        'unit': 'count',
-        'value': r.nextBool() ? r.nextInt(20000) : r.nextDouble() * 10,
-      };
+      return r.nextBool()
+          ? {'metric': 'steps', 'unit': 'count', 'value': r.nextInt(20000)}
+          : {
+              'metric': 'water_ml',
+              'unit': 'ml',
+              'value': r.nextDouble() * 9000,
+            };
     case kKindMovement:
       return {
         'amountMinor': 1 + r.nextInt(100000000),

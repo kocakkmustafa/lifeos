@@ -2,6 +2,8 @@
 ///
 /// `double` kurucusu bilinçli olarak YOK. Kur çevirisi 2.0 kapsamı dışıdır;
 /// toplama yalnız aynı para biriminde yapılır ve taşma denetlenir.
+/// Taşma denetimi 64 bit `int`e dayanır: yalnız VM/AOT; web hedefi kaldırılıyor
+/// (YENİ-17a), bu yüzden ±2^53 sınırı konmadı.
 /// Not: Rust doğrulayıcı ve şema JSON dosyası sonraki dilimdedir (LIFE-203/204).
 library;
 

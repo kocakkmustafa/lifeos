@@ -67,6 +67,8 @@ class RegistryEnvelope {
     this.group,
   });
 
+  /// `deletedAt`/`group` null'a döndürülemez (null = "değiştirme"); bunun için
+  /// `clearDeletedAt` / `clearGroup` verilir.
   RegistryEnvelope copyWith({
     String? id,
     String? ownerRef,
@@ -82,6 +84,8 @@ class RegistryEnvelope {
     int? deletedAt,
     bool? visible,
     String? group,
+    bool clearDeletedAt = false,
+    bool clearGroup = false,
   }) {
     return RegistryEnvelope(
       id: id ?? this.id,
@@ -95,9 +99,9 @@ class RegistryEnvelope {
       source: source ?? this.source,
       revision: revision ?? this.revision,
       payload: payload ?? this.payload,
-      deletedAt: deletedAt ?? this.deletedAt,
+      deletedAt: clearDeletedAt ? null : (deletedAt ?? this.deletedAt),
       visible: visible ?? this.visible,
-      group: group ?? this.group,
+      group: clearGroup ? null : (group ?? this.group),
     );
   }
 
