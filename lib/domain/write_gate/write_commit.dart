@@ -113,7 +113,13 @@ Future<WriteResult> _rollback(
       error: 'anahtar yok',
     );
   } on Exception {
-    await ex.putJournal(intent.copyWith(status: JournalStatus.failed));
+    try {
+      await ex.putJournal(intent.copyWith(status: JournalStatus.failed));
+    } on Exception {
+      // Günlük deposu da yazılamıyor: satır olduğu gibi (intent/compensating)
+      // kalır; dürüst `failed` sonucu yine de döner. Kilit commitPlan'ın
+      // finally'sinde bırakılır; sonradan Recovery bu satırı işler.
+    }
     return WriteResult(
       status: WriteStatus.failed,
       journalId: intent.journalId,
@@ -132,10 +138,12 @@ Future<WriteResult> runSteps(
     for (final s in plan.steps) {
       await _applyStep(ex, plan, s);
     }
+    // `applied` işaretleme de hata yoluna dahildir: başarısızsa iki depo
+    // yazımı kalıcı bırakılmaz, telafi (çağıran kilidi içinde) çalışır.
+    await ex.putJournal(intent.copyWith(status: JournalStatus.applied));
   } on Exception catch (e) {
     return _rollback(ex, plan, intent, e);
   }
-  await ex.putJournal(intent.copyWith(status: JournalStatus.applied));
   return WriteResult(status: WriteStatus.applied, journalId: intent.journalId);
 }
 
@@ -168,7 +176,19 @@ Future<WriteResult?> _preconditionConflict(
     ok = current == null;
   } else {
     final rev = current?['revision'];
-    ok = rev is int && rev == plan.expectedRevision;
+    // Kimlik/sahip/tür saklı zarfla aynı kalmalı (validateTransition'ın
+    // identityChanged kuralı; saklı zarf gerçek önceki zarftır).
+    final next = drift.first.payload;
+    final storedAt = current?['recordedAt'];
+    final nextAt = next['recordedAt'];
+    final notOlder = storedAt is! int || (nextAt is int && nextAt >= storedAt);
+    final sameIdentity =
+        notOlder &&
+        current != null &&
+        current['id'] == next['id'] &&
+        current['ownerRef'] == next['ownerRef'] &&
+        current['kind'] == next['kind'];
+    ok = rev is int && rev == plan.expectedRevision && sameIdentity;
   }
   if (ok) return null;
   return WriteResult(
