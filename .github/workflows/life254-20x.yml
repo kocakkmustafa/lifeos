@@ -1,0 +1,25 @@
+# GEÇİCİ (LIFE-254): 20 tur kararlılık kanıtı; main'e GİTMEZ, kanıttan sonra kaldırılır.
+name: LIFE-254 20x
+
+on:
+  pull_request:
+
+jobs:
+  rep:
+    name: Tekrar ${{ matrix.run }}/20
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        run: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.47.5'
+          cache: true
+      - name: Flutter pub get
+        run: flutter pub get --enforce-lockfile
+      - name: Hedef testler
+        run: flutter test --reporter compact test/features/system/boot_retry_full_boot_test.dart test/core/utils/completion_tracker_test.dart test/core/transfer test/features/today
