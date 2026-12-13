@@ -33,6 +33,7 @@ void main() {
   tearDown(() async {
     EncryptedBoxOpener.debugCipherProvider = null;
     FullExportService.debugAfterBoxOpened = null;
+    EncryptedBoxOpener.debugLockWaiting = null;
     await Hive.close();
     await tmp.delete(recursive: true);
   });
@@ -64,15 +65,26 @@ void main() {
       final opening = EncryptedBoxOpener.open<Map>(box);
       await entered.future; // açıcı kilidi tuttu, göç kapıda
       var exportTouched = false;
+      final waiting = Completer<void>();
+      final touched = Completer<void>();
       FullExportService.debugAfterBoxOpened = (name) async {
-        if (name == box) exportTouched = true;
+        if (name == box) {
+          exportTouched = true;
+          if (!touched.isCompleted) touched.complete();
+        }
+      };
+      EncryptedBoxOpener.debugLockWaiting = (name) {
+        if (name == box && !waiting.isCompleted) waiting.complete();
       };
       final export = service().buildZip();
-      // Olay döngüsünü bolca döndür (süre değil tur sayısı): kilit yoksa
-      // dışa aktarım bu sürede kutuyu açıp okur.
-      for (var i = 0; i < 200 && !exportTouched; i++) {
-        await Future<void>.delayed(Duration.zero);
-      }
+      // Olumlu kanıt (süre/tur yok): dışa aktarım ya kilitte BEKLER ya da
+      // kutuya dokunur; kilit yoksa ikincisi olur ve test düşer.
+      await Future.any([waiting.future, touched.future]);
+      expect(
+        waiting.isCompleted,
+        isTrue,
+        reason: 'dışa aktarım kilitte beklemeli',
+      );
       expect(exportTouched, isFalse, reason: 'dışa aktarım kilidi aşmamalı');
       expect(Hive.isBoxOpen(box), isFalse);
       gate.complete();
@@ -101,11 +113,13 @@ void main() {
       final export = service().buildZip();
       await read.future; // dışa aktarım kutuyu düz açtı, kilitte
       expect(Hive.isBoxOpen(box), isTrue);
+      final waiting = Completer<void>();
+      EncryptedBoxOpener.debugLockWaiting = (name) {
+        if (name == box && !waiting.isCompleted) waiting.complete();
+      };
       final opening = EncryptedBoxOpener.open<Map>(box);
-      // Açıcı kilitte beklemeli: göç başlayamaz, kutu düz açık kalır.
-      for (var i = 0; i < 200; i++) {
-        await Future<void>.delayed(Duration.zero);
-      }
+      // Olumlu kanıt: açıcı kilitte kuyruğa girdi; göç başlayamaz.
+      await waiting.future;
       expect(await EncryptedBoxOpener.isCommitted(box), isFalse);
       expect(Hive.box<Map>(box).isOpen, isTrue);
       gate.complete();
@@ -126,12 +140,9 @@ void main() {
     expect(EncryptedBoxOpener.isExportPlain(box), isTrue);
     await Hive.box<Map>(box).close();
     await Hive.deleteBoxFromDisk(box);
-    await EncryptedBoxOpener.registerExternallyEncrypted([box]);
-    final live = await Hive.openBox<Map>(
-      box,
-      encryptionCipher: HiveAesCipher(key),
-      crashRecovery: false,
-    );
+    // Canlı örnek düz, defterde kayıtsız: bayat işaret varken açıcı onu
+    // kapatıp göçe sokmamalı (başka akışın örneği).
+    final live = await Hive.openBox<Map>(box);
     await live.put('h1', {'name': 'su-ic'});
     final got = await EncryptedBoxOpener.open<Map>(box);
     expect(identical(got, live), isTrue);

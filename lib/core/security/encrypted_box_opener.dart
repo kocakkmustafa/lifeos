@@ -139,6 +139,10 @@ class EncryptedBoxOpener {
   /// LIFE-252: kutu adı başına tek uçuşlu kilit. Açılış/göç ile tam dışa
   /// aktarımın düz okuması aynı kutuda iç içe geçemez. Aynı zincir (Zone)
   /// içinde yeniden girilebilir; sıra FIFO'dur.
+  /// Test dikişi (LIFE-252): kilit doluyken biri kuyruğa girince çağrılır.
+  @visibleForTesting
+  static void Function(String name)? debugLockWaiting;
+
   static Future<T> runExclusive<T>(
     String name,
     Future<T> Function() body,
@@ -146,7 +150,9 @@ class EncryptedBoxOpener {
     final key = name.toLowerCase();
     final held = Zone.current[_heldKey] as Set<String>?;
     if (held != null && held.contains(key)) return body();
-    final previous = _locks[key] ?? Future<void>.value();
+    final busy = _locks[key];
+    if (busy != null) debugLockWaiting?.call(key);
+    final previous = busy ?? Future<void>.value();
     final done = Completer<void>();
     final tail = previous.then((_) => done.future);
     _locks[key] = tail;
@@ -172,7 +178,7 @@ class EncryptedBoxOpener {
   static final _exportPlain = <String, Box<dynamic>>{};
 
   /// Dışa aktarımın düz açıp açık bıraktığı kutu mu?
-  /// Kayıtlı örnek kapanmışsa kaydı düşer ve `false` döner.
+  /// Salt-okur DEĞİL: kayıtlı örnek kapanmışsa kaydı siler ve `false` döner.
   static bool isExportPlain(String name) {
     final key = name.toLowerCase();
     final box = _exportPlain[key];
