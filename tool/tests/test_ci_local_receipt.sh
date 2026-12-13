@@ -14,6 +14,7 @@ mk() {
   mkdir -p "$R/tool/tests" "$R/bin" "$R/lib" "$R/test" "$R/supabase/tests" "$R/rust/crate"
   cp "$ROOT/tool/ci_local.sh" "$ROOT/tool/ci_local_extra.sh" "$ROOT/tool/ci_local_test.sh" \
      "$ROOT/tool/ci_local_rust_pubget.sh" "$ROOT/tool/ci_local_diffcov.py" "$R/tool/"
+  cp "$ROOT/rust/gates.sh" "$R/rust/"
   for s in architecture_check.sh honesty_check.sh edge_functions_check.sh; do printf '#!/bin/sh\nexit 0\n' > "$R/tool/$s"; done
   for s in tool/license_check.py tool/generate_catalog_locales.py tool/tests/test_generate_catalog_locales.py tool/legal_site_parity.test.mjs tool/startup_measurement_contract.test.mjs; do
     printf 'import sys\nsys.exit(0)\n' > "$R/$s"
@@ -94,13 +95,13 @@ mkdir -p "$TMP/hbin"
 printf '#!/bin/sh\necho "cocuk tutuluyor=${AGIR_IS_KILIDI_TUTULUYOR:-bos}" >> "$FAKE_LOCK_LOG"\nexit 0\n' > "$TMP/hbin/cargo"
 chmod +x "$TMP/fakelock" "$TMP/hbin/cargo"
 R="$(mk h)"
-# H1) kilit tutulmuyor: üç ağır adım (rust, test, apk_smoke) kilidi ister; araç değişkeni görmez, çocuk (cargo ×2) görür; kilit=evet.
+# H1) kilit tutulmuyor: üç ağır adım (rust, test, apk_smoke) kilidi ister; araç değişkeni görmez, çocuk (cargo ×4: fmt, clippy, test, deny) görür; kilit=evet.
 : > "$TMP/h1.lock"
 env -u AGIR_IS_KILIDI_TUTULUYOR FAKE_LOCK_LOG="$TMP/h1.lock" AGIR_IS_KILIDI="$TMP/fakelock" PATH="$TMP/hbin:$R/bin:/usr/bin:/bin" \
   "$R/tool/ci_local.sh" --out "$TMP/oh1" >/dev/null 2>&1; rc=$?; L="$(last oh1)"
 { [ "$rc" -eq 0 ] && echo "$L" | grep -q '^CI-LOCAL PASS · .* · kilit=evet · ' \
   && [ "$(grep -c '^arac tutuluyor=bos$' "$TMP/h1.lock")" = 3 ] && [ "$(grep -c '^arac ' "$TMP/h1.lock")" = 3 ] \
-  && [ "$(grep -c '^cocuk tutuluyor=1$' "$TMP/h1.lock")" = 2 ] && [ "$(grep -c '^cocuk ' "$TMP/h1.lock")" = 2 ]; } \
+  && [ "$(grep -c '^cocuk tutuluyor=1$' "$TMP/h1.lock")" -ge 3 ] && [ "$(grep -c '^cocuk ' "$TMP/h1.lock")" = "$(grep -c '^cocuk tutuluyor=1$' "$TMP/h1.lock")" ]; } \
   && ok "kilit tutulmuyor: 3 ağır adım kilit ister, araç değişkeni görmez, çocuk tutuluyor=1, kilit=evet" \
   || bad "H1: rc=$rc son='$L' kilit-kaydı='$(tr '\n' ';' < "$TMP/h1.lock")'"
 # H2) çağıran kilidi tutuyor: hiçbir adım kilidi yeniden istemez (iç içe bekleme yok), makbuz kilit=dış, PASS.

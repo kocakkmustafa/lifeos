@@ -58,12 +58,9 @@ case "$step" in
 
   rust)
     [ -f rust/crate/Cargo.toml ] || skip "rust/ yok"
-    need cargo
-    M=rust/crate/Cargo.toml
-    rc=0
-    cargo test --locked --manifest-path "$M" || rc=1
-    cargo clippy --locked --manifest-path "$M" --all-targets -- -D warnings || rc=1
-    exit $rc
+    # Komut listesi tek yerde: rust/gates.sh (fmt, clippy, test, cargo-deny); çıkış sözleşmesi aynı (0/1/77/78).
+    [ -f rust/gates.sh ] || skip "rust/gates.sh yok"
+    bash rust/gates.sh
     ;;
 
   secrets)
@@ -92,14 +89,12 @@ case "$step" in
     ;;
 
   license)
-    # Dart bağımlılık lisansları (pub önbelleği); copyleft/ticari-kısıtlı lisans = FAIL. Rust için cargo-deny varsa.
+    # Dart bağımlılık lisansları (pub önbelleği); copyleft/ticari-kısıtlı lisans = FAIL.
     need python3
     rc=0
     PYTHONDONTWRITEBYTECODE=1 python3 -I tool/license_check.py --lock pubspec.lock || rc=$?
     [ "$rc" -eq 77 ] && unrun "lisans denetlenemedi: lisanssiz/onbellekte-yok paket var (ayrıntı license.log)"
-    if [ -f rust/crate/deny.toml ] && command -v cargo-deny >/dev/null 2>&1; then
-      (cd rust/crate && cargo deny --locked check licenses) || rc=1
-    fi
+    # Rust lisansları (cargo-deny licenses) artık `rust` adımında: rust/gates.sh tam `cargo deny check` koşar.
     exit $rc
     ;;
 
