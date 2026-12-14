@@ -486,6 +486,7 @@
   "brainZReportPhotoPrompt": "이 사진에 보이는 음식과 음료를 대략적인 분량과 함께 설명하세요. 짧은 문장 하나로 답하세요. 확실하지 않으면 추측하지 말고 그렇다고 말하세요.",
   "brainZReportPhotosPartlyAnalyzed": "일부 사진은 분석하지 못해 제외했습니다. 처리하기 전에 위의 텍스트를 확인하세요.",
   "brainZReportPhotosNotAnalyzed": "사진을 분석하지 못했습니다. 기기 내 AI가 준비되지 않았거나 이 모델이 이미지를 읽을 수 없습니다. 오늘 보고서에 추가되지 않았습니다.",
+  "brainZReportAbsentValue": "없었음",
   "brainZReportTopBar": "Z-Report",
   "brainZReportTitle": "하루를 브레인에 반영하기",
   "brainZReportSubtitle": "저녁에 몇 문장으로 하루를 설명하세요. 브레인은 본인의 데이터만으로 학습하며, 데이터는 기기에 보관됩니다. 온라인 AI로 처리하면 승인한 텍스트만 전송됩니다.",

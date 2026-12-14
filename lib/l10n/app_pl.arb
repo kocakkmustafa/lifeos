@@ -2301,6 +2301,7 @@
   "brainZReportPhotoPrompt": "Opisz jedzenie i napoje widoczne na zdjęciu, podając przybliżoną wielkość porcji. Odpowiedz jednym krótkim zdaniem. Jeśli nie masz pewności, powiedz to zamiast zgadywać.",
   "brainZReportPhotosPartlyAnalyzed": "Niektórych zdjęć nie udało się przeanalizować i zostały pominięte. Przed przetwarzaniem sprawdź tekst powyżej.",
   "brainZReportPhotosNotAnalyzed": "Nie udało się przeanalizować zdjęć: AI na urządzeniu nie jest gotowe lub ten model nie odczytuje obrazów. Nie dodano ich do dzisiejszego raportu.",
+  "brainZReportAbsentValue": "nie wydarzyło się",
   "brainZReportTopBar": "Z-Report",
   "brainZReportTitle": "Przetwórz swój dzień w Brain",
   "brainZReportSubtitle": "Wieczorem opisz swój dzień w kilku zdaniach — Brain uczy się wyłącznie z TWOICH danych, które pozostają na urządzeniu. Jeśli użyjesz AI online do ich przetworzenia, wysyłany jest tylko zatwierdzony przez Ciebie tekst.",

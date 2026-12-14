@@ -486,6 +486,7 @@
   "brainZReportPhotoPrompt": "Beschreibe die Speisen und Getränke auf diesem Foto mit ungefähren Portionsgrößen. Antworte in einem kurzen Satz. Wenn du unsicher bist, sage es, statt zu raten.",
   "brainZReportPhotosPartlyAnalyzed": "Einige Fotos konnten nicht analysiert werden und wurden ausgelassen. Prüfe den Text oben vor der Verarbeitung.",
   "brainZReportPhotosNotAnalyzed": "Deine Fotos konnten nicht analysiert werden: Die lokale KI ist nicht bereit, oder dieses Modell kann keine Bilder lesen. Sie wurden dem heutigen Bericht nicht hinzugefügt.",
+  "brainZReportAbsentValue": "ist nicht passiert",
   "brainZReportTopBar": "Z-Bericht",
   "brainZReportTitle": "Verarbeite deinen Tag für Brain",
   "brainZReportSubtitle": "Beschreibe deinen Tag abends in wenigen Sätzen — Brain lernt nur aus DEINEN Daten, die auf deinem Gerät bleiben. Wenn du Online-KI zur Verarbeitung nutzt, wird nur der Text gesendet, den du freigibst.",

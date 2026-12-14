@@ -540,6 +540,7 @@
   "brainZReportPhotoPrompt": "Describe what food and drink you see in this photo, with rough portion sizes. Answer in one short sentence. If you are not sure, say so instead of guessing.",
   "brainZReportPhotosPartlyAnalyzed": "Some photos could not be analysed and were left out. Check the text above before processing.",
   "brainZReportPhotosNotAnalyzed": "Your photos could not be analysed: the on-device AI isn't ready (or this model can't read images). They were not added to today's report.",
+  "brainZReportAbsentValue": "didn't happen",
   "brainZReportTopBar": "Z-Report",
   "brainZReportTitle": "Process your day into the brain",
   "brainZReportSubtitle": "In the evening, describe your day in a few sentences — the brain learns only from YOUR data, kept on your device. If you use online AI to process it, only the text you approve is sent.",

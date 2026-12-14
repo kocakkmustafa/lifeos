@@ -2105,6 +2105,12 @@ abstract class AppLocalizations {
   /// **'Your photos could not be analysed: the on-device AI isn\'t ready (or this model can\'t read images). They were not added to today\'s report.'**
   String get brainZReportPhotosNotAnalyzed;
 
+  /// No description provided for @brainZReportAbsentValue.
+  ///
+  /// In en, this message translates to:
+  /// **'didn\'t happen'**
+  String get brainZReportAbsentValue;
+
   /// No description provided for @brainZReportTopBar.
   ///
   /// In en, this message translates to:

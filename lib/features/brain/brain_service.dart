@@ -52,8 +52,17 @@ List<ExtractedMetric> parseExtractedMetrics(Map<String, Object?> raw) {
     if (item is! Map) continue;
     final metricKind = item['metricKind'];
     final value = item['value'];
-    if (metricKind is! String || value is! num) continue;
+    final absent = item['absent'] == true;
+    if (metricKind is! String) continue;
     final domain = _domainFrom(item['domain']);
+    if (absent) {
+      // "Olmadı" değersizdir; value de varsa tutarsızdır → atla.
+      if (value == null) {
+        out.add(ExtractedMetric.absent(metricKind: metricKind, domain: domain));
+      }
+      continue;
+    }
+    if (value is! num) continue;
     final kind = _kindFrom(item['kind']);
     final unit = item['unit'];
     out.add(

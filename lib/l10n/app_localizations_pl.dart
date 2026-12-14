@@ -1160,6 +1160,9 @@ class AppLocalizationsPl extends AppLocalizations {
       'Nie udało się przeanalizować zdjęć: AI na urządzeniu nie jest gotowe lub ten model nie odczytuje obrazów. Nie dodano ich do dzisiejszego raportu.';
 
   @override
+  String get brainZReportAbsentValue => 'nie wydarzyło się';
+
+  @override
   String get brainZReportTopBar => 'Z-Report';
 
   @override

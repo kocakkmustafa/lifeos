@@ -1151,6 +1151,9 @@ class AppLocalizationsAr extends AppLocalizations {
       'تعذّر تحليل صورك: الذكاء الاصطناعي على الجهاز غير جاهز (أو لا يستطيع هذا النموذج قراءة الصور). لم تُضَف إلى تقرير اليوم.';
 
   @override
+  String get brainZReportAbsentValue => 'لم يحدث';
+
+  @override
   String get brainZReportTopBar => 'Z-Report';
 
   @override

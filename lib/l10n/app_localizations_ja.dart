@@ -1121,6 +1121,9 @@ class AppLocalizationsJa extends AppLocalizations {
       '写真を分析できませんでした。端末内AIの準備ができていないか、このモデルが画像に対応していません。写真は今日のレポートに追加されていません。';
 
   @override
+  String get brainZReportAbsentValue => 'なかった';
+
+  @override
   String get brainZReportTopBar => 'Z-Report';
 
   @override
