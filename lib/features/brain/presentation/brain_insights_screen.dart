@@ -18,7 +18,6 @@ import 'package:lifeos/features/brain/brain_providers.dart';
 import 'package:lifeos/features/brain/brain_service.dart';
 import 'package:lifeos/features/brain/data/hidden_insights_store.dart';
 import 'package:lifeos/features/brain/domain/cell.dart';
-import 'package:lifeos/features/brain/domain/correlation_candidate.dart';
 import 'package:lifeos/features/brain/domain/insight_service.dart';
 import 'package:lifeos/features/brain/domain/memory_derivation.dart';
 import 'package:lifeos/domain/ai/memory_fact.dart';
@@ -883,7 +882,7 @@ class _InsightRowState extends State<_InsightRow> {
                         // Güven etiketi = motorun hükmü (strong/candidate) —
                         // UI kendi eşiğini uydurmaz, hüküm sözcüğünü lokalize eder.
                         Text(
-                          ins.verdict == CorrelationVerdict.strong
+                          ins.isStrong
                               ? AppLocalizations.of(context)!.brainVerdictStrong
                               : AppLocalizations.of(
                                   context,

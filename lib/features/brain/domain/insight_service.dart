@@ -49,9 +49,13 @@ class CrossMetricInsight {
   bool get insufficientData =>
       confidence != null && confidence!.level == InsightConfidence.insufficient;
 
-  /// Motor "güçlü" dedi VE yeterli veri günü var.
+  /// Motor "güçlü" dedi, yeterli veri günü var VE güven düzeyi "belirsiz"
+  /// değil (belirsiz güvende kart "güçlü" demez; r Pearson'dan, güven
+  /// Spearman + BH-FDR'dan gelir).
   bool get isStrong =>
-      verdict == CorrelationVerdict.strong && !insufficientData;
+      verdict == CorrelationVerdict.strong &&
+      !insufficientData &&
+      confidence?.level != InsightConfidence.uncertain;
 
   const CrossMetricInsight({
     required this.metricA,

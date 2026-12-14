@@ -1,5 +1,5 @@
 {
-  "format": "lifeos-insight-confidence-vectors/1. Dart (insight_confidence.dart) ve Rust (rust/crate/src/insights) AYNI dosyayı okur. Seri = {start: 'YYYY-MM-DD', values: [sayı|null,...]}; i. değer start+i gününe aittir, null = o gün kayıt yok. tolerance: rho, p, q için mutlak tolerans; n, status, level birebir. cases[]: assess_lag(x, y, lag) -> {n, status, rho, p}; rho/p yalnız status=ok iken sayıdır, aksi null. families[]: tests[] sırayla assess_lag, sonra BH-FDR (yalnız status=ok olanlar m'ye girer) -> expected[] {n,status,rho,p,q,level}; x/y bir dize ise shared[] içindeki seri adıdır. Elle hesaplanan bağımsız kümeler: rho_hand, tdist_textbook, bh_hand, classify, days.",
+  "format": "lifeos-insight-confidence-vectors/1. Dart (insight_confidence.dart) ve Rust (rust/crate/src/insights) AYNI dosyayı okur. Seri = {start: 'YYYY-MM-DD', values: [sayı|null,...]}; i. değer start+i gününe aittir, null = o gün kayıt yok. tolerance: rho için MUTLAK tolerans; p ve q için GÖRELİ tolerans |a-b| <= tolerance*max(|a|,|b|) + 1e-300 (p kuyrukta 1e-30'lara iner, mutlak 1e-9 orada anlamsızdır); n, status, level, sign_conflict birebir. cases[]: assess_lag(x, y, lag) -> {n, status, rho, p}; rho/p yalnız status=ok iken sayıdır, aksi null. families[]: tests[] sırayla assess_lag, sonra BH-FDR (yalnız status=ok olanlar m'ye girer) -> expected[] {n,status,rho,p,q,level,sign_conflict?}; sign_conflict (yoksa false) = ham Pearson r ile Spearman rho zıt işaretli, bu durumda level en çok uncertain; x/y bir dize ise shared[] içindeki seri adıdır. Elle hesaplanan bağımsız kümeler: rho_hand, tdist_textbook, bh_hand, classify, days.",
   "tolerance": 1e-9,
   "shared": {
     "base": {"start":"2026-03-01","values":[1.94,-0.41,4.79,5.67,5.9,2.83,8.53,5.36,10.85,8.72,10.2,10.41,14.96,15.08,11.41,13.66,16.36,19.42,15.9,21.66,19.6,20.5,23.97,22.63,26.53,27.22,24.75,24.97,28.54,26.58,31.77,32.65,32.38,33.6,36.48,36.83,34.51,36.97,39.24,40.0]}
@@ -19,7 +19,9 @@
     {"name":"df=14 kritik 0.05","t":2.1447866879169273,"df":14,"expected":0.05},
     {"name":"df=12 kritik 0.01","t":3.0545395893929,"df":12,"expected":0.01},
     {"name":"df=1 kritik 0.01","t":63.65674116287,"df":1,"expected":0.01},
-    {"name":"t=0 -> 1","t":0.0,"df":12,"expected":1.0}
+    {"name":"t=0 -> 1","t":0.0,"df":12,"expected":1.0},
+    {"name":"kuyruk df=12 t=5.6 iki yonlu: cift df kapali formu (bc, 40 hane)","t":5.6,"df":12,"expected":0.0001161388545866398},
+    {"name":"cift df kapali formu df=12 t=0.6*sqrt(12/0.64) (rho=-0.6, n=14)","t":2.598076211353316,"df":12,"expected":0.02330841088}
   ],
   "bh_hand": [
     {"name":"ders kitabi 4 test","p":[0.01,0.04,0.03,0.005],"expected":[0.02,0.04,0.04,0.02]},
@@ -51,7 +53,11 @@
     {"key":"2026-04-31","expected":null},
     {"key":"2026-1-1","expected":null},
     {"key":"abcd-ef-gh","expected":null},
-    {"key":"2026-00-10","expected":null}
+    {"key":"2026-00-10","expected":null},
+    {"key":"0000-03-01","expected":-719468},
+    {"key":"0000-02-29","expected":-719469},
+    {"key":"0000-01-15","expected":-719514},
+    {"key":"0001-01-01","expected":-719162}
   ],
   "cases": [
     {"name":"lag0 pozitif gurultulu n=30","x":{"start":"2026-03-01","values":[3.1,-2.9,5.5,-4.86,4.33,4.79,8.05,4.4,3.13,6.48,16.51,4.45,7.96,15.87,19.79,24.76,22.01,16.29,18.78,21.51,15.0,25.08,26.33,32.59,20.58,23.91,30.17,31.8,21.46,19.31]},"y":{"start":"2026-03-01","values":[5.65,-7.18,5.95,0.91,9.13,10.3,9.95,7.65,18.92,22.33,16.1,31.43,30.69,23.8,32.1,22.51,34.16,34.98,40.0,46.08,37.94,48.65,46.37,36.32,45.5,42.19,53.21,51.4,49.0,64.07]},"lag":0,"expected":{"n":30,"status":"ok","rho":0.8162402669632925,"p":3.8336033631658655e-8}},
@@ -98,6 +104,9 @@
     {"name":"tek test ok","tests":[
       {"x":"base","y":{"start":"2026-03-01","values":[-2.46,-1.72,4.97,2.05,7.86,8.13,14.73,12.58,16.85,16.47,18.67,25.98,20.06,28.96,27.72,29.77,30.49,32.39,35.75,38.39,38.34,43.89,46.78,48.29,50.32,46.82,54.6,55.04,53.24,59.03,57.53,64.16,62.72,63.21,67.18,71.39,69.59,77.1,73.81,80.31]},"lag":0}
     ],"expected":[{"n":40,"status":"ok","rho":0.9874296435272045,"p":4.6725637501490967e-32,"q":4.6725637501490967e-32,"level":"high"}]},
+    {"name":"isaret uyusmazligi: Pearson +, Spearman -, duzey uncertain'e iner","tests":[
+      {"x":{"start":"2026-03-01","values":[1,2,3,4,5,6,7,8,9,10,11,12,13,1000]},"y":{"start":"2026-03-01","values":[13,12,11,10,9,8,7,6,5,4,3,2,1,1000]},"lag":0}
+    ],"expected":[{"n":14,"status":"ok","rho":-0.6,"p":0.02330841088,"q":0.02330841088,"level":"uncertain","sign_conflict":true}]},
     {"name":"hepsi yetersiz","tests":[{"x":{"start":"2026-03-01","values":[1,2,3]},"y":{"start":"2026-03-01","values":[3,2,1]},"lag":0}],"expected":[{"n":3,"status":"insufficient_days","rho":null,"p":null,"q":null,"level":"insufficient"}]},
     {"name":"orta ve dusuk duzey araligi","tests":[
       {"x":"base","y":{"start":"2026-03-01","values":[-17.15,19.37,19.73,-3.81,6.34,-15.53,24.9,-2.47,10.82,5.12,15.32,-1.88,33.09,5.0,15.88,32.53,1.5,27.24,28.46,7.61,11.52,-1.2,4.79,15.8,33.41,13.0,43.77,15.56,23.78,37.5,18.9,25.0,40.24,47.58,23.68,17.26,25.76,32.04,30.48,33.81]},"lag":0},

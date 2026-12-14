@@ -2,9 +2,11 @@
 ///
 /// SAF Dart: yalnız dart:core + dart:math. Rust eşi: `rust/crate/src/insights/`.
 /// İkisi `test/fixtures/insights/confidence_vectors.json` ile birebir eşit
-/// çıkmak zorundadır (ρ, p, q için mutlak tolerans 1e-9; n, durum ve güven
-/// düzeyi birebir). Bu hesap YALNIZ bir ilişkinin ne kadar güvenilir
-/// göründüğünü söyler; nedensellik iddia etmez ("ilişki, neden değil").
+/// çıkmak zorundadır (ρ için mutlak tolerans 1e-9; p ve q için GÖRELİ tolerans:
+/// |a−b| ≤ 1e-9·max(|a|,|b|) + 1e-300 — p kuyrukta 1e-30 gibi değerlere iner,
+/// orada mutlak 1e-9 her yanlış değeri geçirirdi; n, durum, güven düzeyi ve
+/// işaret uyuşmazlığı birebir). Bu hesap YALNIZ bir ilişkinin ne kadar
+/// güvenilir göründüğünü söyler; nedensellik iddia etmez ("ilişki, neden değil").
 ///
 /// Kurallar (Rust ile aynı; tek doğruluk kaynağı bu sabitler ve açıklamalar):
 /// - İki seri yerel gün anahtarıyla (`YYYY-MM-DD`) hizalanır. Gecikme
@@ -12,8 +14,14 @@
 ///   seride de gözlem olan günler sayılır (n = eşleşen gün sayısı).
 /// - n < [kMinConfidenceDays] → "yetersiz veri": ρ/p/q/güven YOK, yalnız n.
 /// - Eşleşen serilerden biri sabitse (sıralar eşit) ρ tanımsızdır →
-///   [LagTestStatus.constantSeries]; NaN üretilmez, p/q/güven YOK.
+///   [LagTestStatus.constantSeries]; NaN üretilmez, p/q YOK. (Düzey
+///   `insufficient` kalır; sıralar ancak değerler sabitse sabittir, bu durumda
+///   Pearson da tanımsızdır ve içgörü kartı hiç üretilmez → ekranda "yetersiz
+///   veri" yanlış okuması oluşmaz.)
 /// - ρ: bağlı değerlerde ortalama sıralar üzerinde Pearson.
+/// - İşaret uyuşmazlığı: ham değerlerdeki Pearson r ile ρ'nun işareti zıtsa
+///   (kart cümlesi/r Pearson'dan, güven Spearman'dan gelir) [LagTestResult.signConflict]
+///   true olur ve düzey en çok "belirsiz" olur.
 /// - p: t = ρ·sqrt((n−2)/(1−ρ²)), df = n−2, iki yönlü Student-t; |ρ| = 1 → p = 0.
 /// - q: aynı taramadaki tüm durumu "ok" olan (çift × gecikme) testlerin
 ///   p'lerine Benjamini–Hochberg (monoton, ≤ 1). Yetersiz/sabit testler m'ye girmez.
@@ -69,6 +77,7 @@ class LagTestResult {
     this.p,
     this.q,
     this.level = InsightConfidence.insufficient,
+    this.signConflict = false,
   });
 
   final int n;
@@ -79,15 +88,22 @@ class LagTestResult {
   final double? q;
   final InsightConfidence level;
 
-  LagTestResult _withQ(double q) => LagTestResult(
-    n: n,
-    lag: lag,
-    status: status,
-    rho: rho,
-    p: p,
-    q: q,
-    level: classifyConfidence(q, n),
-  );
+  /// Pearson r ile Spearman ρ zıt işaretli (aykırı değer etkisi şüphesi).
+  final bool signConflict;
+
+  LagTestResult _withQ(double q) {
+    final base = classifyConfidence(q, n);
+    return LagTestResult(
+      n: n,
+      lag: lag,
+      status: status,
+      rho: rho,
+      p: p,
+      q: q,
+      level: signConflict ? InsightConfidence.uncertain : base,
+      signConflict: signConflict,
+    );
+  }
 }
 
 /// Düzey sınıflandırması (yalnız durumu "ok" olan test için anlamlı).
@@ -115,7 +131,9 @@ int? dayNumber(String key) {
   if (d > maxDay) return null;
   // Howard Hinnant, days_from_civil.
   final yy = m <= 2 ? y - 1 : y;
-  final era = yy ~/ 400; // yy >= 0 (4 haneli yıl)
+  // Taban bölme (Rust div_euclid ile aynı): yy = -1 (yıl 0000, ay ≤ 2) için
+  // `~/` sıfıra doğru keserdi.
+  final era = (yy / 400).floor();
   final yoe = yy - era * 400;
   final doy = (153 * (m + (m > 2 ? -3 : 9)) + 2) ~/ 5 + d - 1;
   final doe = yoe * 365 + yoe ~/ 4 - yoe ~/ 100 + doy;
@@ -174,6 +192,32 @@ double? spearmanRho(List<double> xs, List<double> ys) {
   return r.clamp(-1.0, 1.0).toDouble();
 }
 
+/// Ham değerler üzerinde Pearson r; n < 2 ya da bir seri sabitse null.
+double? pearsonR(List<double> xs, List<double> ys) {
+  final n = xs.length;
+  if (n != ys.length || n < 2) return null;
+  var sx = 0.0;
+  var sy = 0.0;
+  for (var i = 0; i < n; i++) {
+    sx += xs[i];
+    sy += ys[i];
+  }
+  final mx = sx / n;
+  final my = sy / n;
+  var cov = 0.0;
+  var vx = 0.0;
+  var vy = 0.0;
+  for (var i = 0; i < n; i++) {
+    final dx = xs[i] - mx;
+    final dy = ys[i] - my;
+    cov += dx * dy;
+    vx += dx * dx;
+    vy += dy * dy;
+  }
+  if (vx == 0 || vy == 0) return null;
+  return (cov / math.sqrt(vx * vy)).clamp(-1.0, 1.0).toDouble();
+}
+
 /// ln Γ(z), z ≥ 0.5 (Lanczos, g = 7, 9 katsayı).
 double _lnGamma(double z) {
   const c = <double>[
@@ -202,7 +246,9 @@ double _lnGamma(double z) {
 /// Sürekli kesir (değiştirilmiş Lentz) — düzenli tamamlanmamış beta için.
 double _betaContinuedFraction(double x, double a, double b) {
   const maxIter = 1000;
-  const eps = 1e-16;
+  // Numerical Recipes betacf ile uyumlu: eps makine epsilon'u düzeyinde (2,2e-16
+  // üstü; 1e-16 altı yalnız del == 1 ile sağlanırdı), tiny ≈ FPMIN.
+  const eps = 1e-15;
   const tiny = 1e-300;
   final qab = a + b;
   final qap = a + 1;
@@ -314,12 +360,15 @@ LagTestResult assessLag(Map<String, double> x, Map<String, double> y, int lag) {
   if (rho == null) {
     return LagTestResult(n: n, lag: lag, status: LagTestStatus.constantSeries);
   }
+  final pr = pearsonR(xs, ys);
+  final conflict = pr != null && ((pr > 0 && rho < 0) || (pr < 0 && rho > 0));
   return LagTestResult(
     n: n,
     lag: lag,
     status: LagTestStatus.ok,
     rho: rho,
     p: spearmanP(rho, n),
+    signConflict: conflict,
   );
 }
 

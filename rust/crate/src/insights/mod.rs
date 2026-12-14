@@ -1,14 +1,21 @@
 //! LIFE-106 — içgörü güven düzeyi çekirdeği (Spearman + gecikme + BH-FDR).
 //!
 //! Dart eşi: `lib/domain/insights/insight_confidence.dart`. İkisi
-//! `test/fixtures/insights/confidence_vectors.json` ile eşit çıkar (ρ, p, q için
-//! mutlak tolerans 1e-9; n, durum, düzey birebir). Uygulamaya köprülü değildir
+//! `test/fixtures/insights/confidence_vectors.json` ile eşit çıkar (ρ için mutlak
+//! tolerans 1e-9; p ve q için GÖRELİ tolerans |a−b| ≤ 1e-9·max(|a|,|b|) + 1e-300,
+//! çünkü p kuyrukta 1e-30 gibi değerlere iner ve mutlak 1e-9 orada her yanlış
+//! değeri geçirir; n, durum, düzey, işaret uyuşmazlığı birebir). Uygulamaya köprülü değildir
 //! (bağlama LIFE-204). Yalnız ilişkinin güvenilirliğini söyler; nedensellik iddia etmez.
 //!
 //! Kurallar: yerel gün anahtarı `YYYY-MM-DD`; gecikme L ∈ {0,1,2}: x(gün d) ↔ y(gün d+L),
 //! yalnız iki seride de gözlem olan günler (n). n < 14 → yetersiz veri (ρ/p/q/düzey yok).
-//! Sabit seri → ρ tanımsız (`ConstantSeries`), NaN üretilmez. p: t = ρ·sqrt((n−2)/(1−ρ²)),
-//! df = n−2, iki yönlü; |ρ| = 1 → p = 0. q: durumu `Ok` olan testlere BH-FDR.
+//! Sabit seri → ρ tanımsız (`ConstantSeries`), NaN üretilmez; düzey `Insufficient` kalır
+//! (sıralar ancak değerler sabitse sabittir, bu durumda Pearson da tanımsızdır ve içgörü
+//! kartı hiç üretilmez → ekranda "yetersiz veri" yanlış okuması oluşmaz).
+//! p: t = ρ·sqrt((n−2)/(1−ρ²)), df = n−2, iki yönlü; |ρ| = 1 → p = 0.
+//! q: durumu `Ok` olan testlere BH-FDR.
+//! İşaret uyuşmazlığı: ham değerlerdeki Pearson r ile ρ zıt işaretliyse (kart cümlesi Pearson'dan,
+//! güven Spearman'dan gelir) `sign_conflict` true olur ve düzey en çok `Uncertain` olur.
 
 pub mod fdr;
 pub mod spearman;
@@ -77,6 +84,8 @@ pub struct LagTest {
     pub p: Option<f64>,
     pub q: Option<f64>,
     pub level: Confidence,
+    /// Pearson r ile Spearman ρ zıt işaretli (aykırı değer etkisi şüphesi).
+    pub sign_conflict: bool,
 }
 
 /// Düzey sınıflandırması (yalnız durumu `Ok` olan test için anlamlı).
@@ -158,6 +167,7 @@ pub fn assess_lag(x: &BTreeMap<String, f64>, y: &BTreeMap<String, f64>, lag: u8)
         p: None,
         q: None,
         level: Confidence::Insufficient,
+        sign_conflict: false,
     };
     if n < MIN_CONFIDENCE_DAYS {
         return base;
@@ -167,12 +177,17 @@ pub fn assess_lag(x: &BTreeMap<String, f64>, y: &BTreeMap<String, f64>, lag: u8)
             status: Status::ConstantSeries,
             ..base
         },
-        Some(rho) => LagTest {
-            status: Status::Ok,
-            rho: Some(rho),
-            p: Some(spearman::spearman_p(rho, n)),
-            ..base
-        },
+        Some(rho) => {
+            let conflict = spearman::pearson_r(&xs, &ys)
+                .is_some_and(|pr| (pr > 0.0 && rho < 0.0) || (pr < 0.0 && rho > 0.0));
+            LagTest {
+                status: Status::Ok,
+                rho: Some(rho),
+                p: Some(spearman::spearman_p(rho, n)),
+                sign_conflict: conflict,
+                ..base
+            }
+        }
     }
 }
 
@@ -189,7 +204,11 @@ pub fn apply_fdr(tests: &mut [LagTest]) {
     for ((i, _), q) in ok.iter().zip(qs) {
         if let Some(t) = tests.get_mut(*i) {
             t.q = Some(q);
-            t.level = classify(q, t.n);
+            t.level = if t.sign_conflict {
+                Confidence::Uncertain
+            } else {
+                classify(q, t.n)
+            };
         }
     }
 }

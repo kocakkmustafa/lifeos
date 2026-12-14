@@ -49,6 +49,37 @@ pub fn spearman_rho(xs: &[f64], ys: &[f64]) -> Option<f64> {
     Some((cov / (vx * vy).sqrt()).clamp(-1.0, 1.0))
 }
 
+/// Ham değerler üzerinde Pearson r; n < 2, uzunluk uyumsuz ya da bir seri sabitse `None`.
+pub fn pearson_r(xs: &[f64], ys: &[f64]) -> Option<f64> {
+    let n = xs.len();
+    if n != ys.len() || n < 2 {
+        return None;
+    }
+    let nf = n as f64;
+    let mut sx = 0.0;
+    let mut sy = 0.0;
+    for (a, b) in xs.iter().zip(ys.iter()) {
+        sx += a;
+        sy += b;
+    }
+    let mx = sx / nf;
+    let my = sy / nf;
+    let mut cov = 0.0;
+    let mut vx = 0.0;
+    let mut vy = 0.0;
+    for (a, b) in xs.iter().zip(ys.iter()) {
+        let dx = a - mx;
+        let dy = b - my;
+        cov += dx * dy;
+        vx += dx * dx;
+        vy += dy * dy;
+    }
+    if vx == 0.0 || vy == 0.0 {
+        return None;
+    }
+    Some((cov / (vx * vy).sqrt()).clamp(-1.0, 1.0))
+}
+
 /// ln Γ(z), z ≥ 0.5 (Lanczos, g = 7, 9 katsayı).
 fn ln_gamma(z: f64) -> f64 {
     const C: [f64; 9] = [
@@ -74,7 +105,9 @@ fn ln_gamma(z: f64) -> f64 {
 /// Sürekli kesir (değiştirilmiş Lentz) — düzenli tamamlanmamış beta için.
 fn beta_continued_fraction(x: f64, a: f64, b: f64) -> f64 {
     const MAX_ITER: u32 = 1000;
-    const EPS: f64 = 1e-16;
+    // Numerical Recipes betacf ile uyumlu: EPS makine epsilon'u düzeyinde (2,2e-16
+    // üstü; 1e-16 altı yalnız del == 1 ile sağlanırdı), TINY ≈ FPMIN.
+    const EPS: f64 = 1e-15;
     const TINY: f64 = 1e-300;
     let qab = a + b;
     let qap = a + 1.0;

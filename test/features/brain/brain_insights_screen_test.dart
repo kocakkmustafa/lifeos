@@ -365,4 +365,86 @@ void main() {
       expect(find.text('İlişki, neden değil'), findsOneWidget);
     },
   );
+
+  // Pearson r ≈ 1 (14. günde iki seride de aşırı değer) ama Spearman zayıf:
+  // 13 günlük sıralar arasında ilişki yok → q ≥ 0.10 → güven "belirsiz".
+  testWidgets(
+    'LIFE-106: belirsiz güvende kart "güçlü" demez (rozet ve sayaç)',
+    (tester) async {
+      _useTallView(tester);
+      final (repo, index) = await _populatedSeries(
+        sleep: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 1000],
+        mood: [7, 2, 12, 5, 10, 1, 13, 4, 9, 6, 11, 3, 8, 1000],
+      );
+      await tester.pumpWidget(
+        _harness(repo: repo, index: index, embedder: _FakeEmbedder()),
+      );
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 50));
+
+      final line = find.byKey(const ValueKey('insight-confidence'));
+      expect(line, findsOneWidget);
+      expect(tester.widget<Text>(line).data!, contains('Belirsiz'));
+      expect(find.text('olası'), findsOneWidget);
+      expect(find.text('güçlü'), findsNothing);
+      expect(find.textContaining('Güçlü · 1'), findsNothing);
+      expect(find.text('İlişki, neden değil'), findsNothing);
+      expect(find.textContaining('İlişki, neden değil'), findsWidgets);
+    },
+  );
+
+  // Pearson + (aşırı değer), Spearman − → işaret uyuşmazlığı: q < 0.05 olsa da
+  // güven en çok "belirsiz"; kart "güçlü" demez.
+  testWidgets('LIFE-106: Pearson/Spearman zıt işaret → güven belirsiz', (
+    tester,
+  ) async {
+    _useTallView(tester);
+    final (repo, index) = await _populatedSeries(
+      sleep: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 1000],
+      mood: [13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 1000],
+    );
+    await tester.pumpWidget(
+      _harness(repo: repo, index: index, embedder: _FakeEmbedder()),
+    );
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 50));
+
+    final line = find.byKey(const ValueKey('insight-confidence'));
+    expect(line, findsOneWidget);
+    expect(tester.widget<Text>(line).data!, contains('Belirsiz'));
+    expect(find.textContaining('Orta güven'), findsNothing);
+    expect(find.text('güçlü'), findsNothing);
+    expect(find.textContaining('Güçlü · 1'), findsNothing);
+  });
+}
+
+/// Verilen günlük değerlerle sleep/mood hücreleri (2026-05-01 …).
+Future<(InMemoryBrainRepository, InMemorySemanticIndex)> _populatedSeries({
+  required List<double> sleep,
+  required List<double> mood,
+}) async {
+  final repo = InMemoryBrainRepository();
+  final index = InMemorySemanticIndex();
+  Future<void> add(String kind, List<double> values) async {
+    for (var i = 0; i < values.length; i++) {
+      final at = DateTime(2026, 5, i + 1, 21);
+      final cell = Cell(
+        id: '$kind-$i',
+        family: CellFamily.measurement,
+        domain: LifeDomain.health,
+        kind: kind,
+        label: kind,
+        occurredAt: at,
+        recordedAt: at,
+        provenance: Provenance.aiInferred,
+        data: {'value': values[i]},
+      );
+      await repo.upsertCell(cell);
+      await index.put(cell.id, const [1.0, 0.0]);
+    }
+  }
+
+  await add('sleep', sleep);
+  await add('mood', mood);
+  return (repo, index);
 }

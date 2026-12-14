@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'dart:io';
+import 'dart:math' as math;
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lifeos/domain/insights/insight_confidence.dart';
@@ -53,13 +54,36 @@ void main() {
     }
   }
 
+  /// p/q için GÖRELİ tolerans: |a−b| ≤ t·max(|a|,|b|) + 1e-300. Kuyrukta p
+  /// 1e-30 gibi değerlere iner; mutlak 1e-9 orada her yanlış değeri geçirirdi.
+  void expectRel(Object? expected, double? actual, double t, String what) {
+    if (expected == null) {
+      expect(actual, isNull, reason: what);
+    } else {
+      expect(actual, isNotNull, reason: what);
+      final e = (expected as num).toDouble();
+      final a = actual!;
+      final bound = t * math.max(e.abs(), a.abs()) + 1e-300;
+      expect(
+        (a - e).abs() <= bound,
+        isTrue,
+        reason: '$what: beklenen $e, bulunan $a',
+      );
+    }
+  }
+
   void expectResult(Map<String, Object?> e, LagTestResult r, String name) {
     expect(r.n, e['n'], reason: '$name n');
     expect(r.status.wireName, e['status'], reason: '$name status');
     expectNum(e['rho'], r.rho, tol, '$name rho');
-    expectNum(e['p'], r.p, tol, '$name p');
+    expectRel(e['p'], r.p, tol, '$name p');
+    expect(
+      r.signConflict,
+      e['sign_conflict'] ?? false,
+      reason: '$name sign_conflict',
+    );
     if (e.containsKey('q')) {
-      expectNum(e['q'], r.q, tol, '$name q');
+      expectRel(e['q'], r.q, tol, '$name q');
       expect(r.level.wireName, e['level'], reason: '$name level');
     }
   }
@@ -67,7 +91,7 @@ void main() {
   test('vektör sayıları ve adların benzersizliği', () {
     expect(cases.length, greaterThanOrEqualTo(25));
     expect(cases.length, 30);
-    expect(families.length, 4);
+    expect(families.length, 5);
     final names = [...cases, ...families].map((c) => c['name']).toList();
     expect(names.toSet().length, names.length);
     expect(doc['tolerance'], 1e-9);
@@ -127,9 +151,11 @@ void main() {
     }
     for (final v in (doc['tdist_textbook']! as List).map(_m)) {
       test('t dağılımı: ${v['name']}', () {
-        expect(
+        expectRel(
+          v['expected'],
           studentTTwoSidedP((v['t']! as num).toDouble(), v['df']! as int),
-          closeTo((v['expected']! as num).toDouble(), tol),
+          tol,
+          '${v['name']}',
         );
       });
     }
@@ -173,6 +199,21 @@ void main() {
     expect(r.q, 0.0);
     // n=20 < 28 olduğundan q=0 olsa da en çok "orta".
     expect(r.level, InsightConfidence.medium);
+  });
+
+  test('işaret uyuşmazlığı: q<0.05 olsa da düzey "belirsiz", p/ρ değişmez', () {
+    final f = families.firstWhere(
+      (f) => (f['name']! as String).startsWith('isaret uyusmazligi'),
+    );
+    final t = _m((f['tests']! as List).single);
+    final raw = assessLag(_series(t['x'], shared), _series(t['y'], shared), 0);
+    expect(raw.signConflict, isTrue);
+    final r = applyFdr([raw]).single;
+    expect(r.rho! < 0, isTrue);
+    expect(r.q! < kMediumConfidenceQ, isTrue);
+    // Kural olmasaydı sınıflandırma "orta" olurdu (n=14 < 28).
+    expect(classifyConfidence(r.q!, r.n), InsightConfidence.medium);
+    expect(r.level, InsightConfidence.uncertain);
   });
 
   test('n<14: yalnız n raporlanır, ρ/p/q yok, düzey yetersiz', () {

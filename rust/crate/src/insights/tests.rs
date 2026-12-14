@@ -80,6 +80,19 @@ fn close(expected: &Value, actual: Option<f64>, t: f64, what: &str) {
     }
 }
 
+/// p/q için GÖRELİ tolerans: |a−b| ≤ t·max(|a|,|b|) + 1e-300. Kuyrukta p 1e-30 gibi
+/// değerlere iner; mutlak 1e-9 orada her yanlış değeri geçirirdi.
+fn close_rel(expected: &Value, actual: Option<f64>, t: f64, what: &str) {
+    match (expected.as_f64(), actual) {
+        (None, None) => {}
+        (Some(e), Some(a)) => assert!(
+            (e - a).abs() <= t * e.abs().max(a.abs()) + 1e-300,
+            "{what}: beklenen {e}, bulunan {a}"
+        ),
+        (e, a) => panic!("{what}: beklenen {e:?}, bulunan {a:?}"),
+    }
+}
+
 fn check(e: &Value, r: &LagTest, name: &str) {
     assert_eq!(r.n as u64, e["n"].as_u64().unwrap(), "{name} n");
     assert_eq!(
@@ -88,9 +101,14 @@ fn check(e: &Value, r: &LagTest, name: &str) {
         "{name} status"
     );
     close(&e["rho"], r.rho, tol(), &format!("{name} rho"));
-    close(&e["p"], r.p, tol(), &format!("{name} p"));
+    close_rel(&e["p"], r.p, tol(), &format!("{name} p"));
+    assert_eq!(
+        r.sign_conflict,
+        e["sign_conflict"].as_bool().unwrap_or(false),
+        "{name} sign_conflict"
+    );
     if e.get("q").is_some() {
-        close(&e["q"], r.q, tol(), &format!("{name} q"));
+        close_rel(&e["q"], r.q, tol(), &format!("{name} q"));
         assert_eq!(
             r.level.as_str(),
             e["level"].as_str().unwrap(),
@@ -103,7 +121,7 @@ fn check(e: &Value, r: &LagTest, name: &str) {
 fn vector_counts_and_names() {
     assert!(list("cases").len() >= 25);
     assert_eq!(list("cases").len(), 30);
-    assert_eq!(list("families").len(), 4);
+    assert_eq!(list("families").len(), 5);
     let names: Vec<&str> = list("cases")
         .iter()
         .chain(list("families").iter())
@@ -177,7 +195,7 @@ fn hand_rho() {
 fn textbook_t_distribution() {
     for v in list("tdist_textbook") {
         let p = student_t_two_sided_p(v["t"].as_f64().unwrap(), v["df"].as_u64().unwrap() as u32);
-        close(&v["expected"], Some(p), tol(), v["name"].as_str().unwrap());
+        close_rel(&v["expected"], Some(p), tol(), v["name"].as_str().unwrap());
     }
 }
 
@@ -211,6 +229,29 @@ fn day_numbers() {
             v["key"]
         );
     }
+}
+
+#[test]
+fn sign_conflict_caps_level_at_uncertain() {
+    let f = list("families")
+        .iter()
+        .find(|f| {
+            f["name"]
+                .as_str()
+                .unwrap()
+                .starts_with("isaret uyusmazligi")
+        })
+        .unwrap();
+    let t = &f["tests"][0];
+    let raw = assess_lag(&series(&t["x"]), &series(&t["y"]), 0);
+    assert!(raw.sign_conflict);
+    let mut r = vec![raw];
+    apply_fdr(&mut r);
+    assert!(r[0].rho.unwrap() < 0.0);
+    assert!(r[0].q.unwrap() < MEDIUM_CONFIDENCE_Q);
+    // Kural olmasaydı sınıflandırma "orta" olurdu (n=14 < 28).
+    assert_eq!(classify(r[0].q.unwrap(), r[0].n), Confidence::Medium);
+    assert_eq!(r[0].level, Confidence::Uncertain);
 }
 
 #[test]
