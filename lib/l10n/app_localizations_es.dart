@@ -203,6 +203,32 @@ class AppLocalizationsEs extends AppLocalizations {
       'La opción Sistema sigue la apariencia de tu dispositivo.';
 
   @override
+  String get ageGateTitle => 'Antes de empezar';
+
+  @override
+  String get ageGateIntro =>
+      'Indícanos tu año y mes de nacimiento. Solo guardamos el resultado de esta comprobación, nunca tu fecha de nacimiento.';
+
+  @override
+  String get ageGateYearLabel => 'Año de nacimiento';
+
+  @override
+  String get ageGateMonthLabel => 'Mes de nacimiento';
+
+  @override
+  String get ageGateContinue => 'Continuar';
+
+  @override
+  String get ageGateLockedTitle => 'LifeOS no está disponible para ti';
+
+  @override
+  String get ageGateLockedBody =>
+      'Gracias por tu sinceridad. LifeOS está hecho para personas adultas, así que no podemos abrir la app para ti. No se borró nada de este dispositivo y puedes exportar tus datos en cualquier momento.';
+
+  @override
+  String get ageGateExportData => 'Exportar mis datos';
+
+  @override
   String get health => 'Salud';
 
   @override
@@ -14996,6 +15022,32 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
   @override
   String get nightThemeHelp =>
       'La opción Sistema sigue la apariencia de tu dispositivo.';
+
+  @override
+  String get ageGateTitle => 'Antes de empezar';
+
+  @override
+  String get ageGateIntro =>
+      'Indícanos tu año y mes de nacimiento. Solo guardamos el resultado de esta comprobación, nunca tu fecha de nacimiento.';
+
+  @override
+  String get ageGateYearLabel => 'Año de nacimiento';
+
+  @override
+  String get ageGateMonthLabel => 'Mes de nacimiento';
+
+  @override
+  String get ageGateContinue => 'Continuar';
+
+  @override
+  String get ageGateLockedTitle => 'LifeOS no está disponible para ti';
+
+  @override
+  String get ageGateLockedBody =>
+      'Gracias por tu sinceridad. LifeOS está hecho para personas adultas, así que no podemos abrir la app para ti. No se borró nada de este dispositivo y puedes exportar tus datos en cualquier momento.';
+
+  @override
+  String get ageGateExportData => 'Exportar mis datos';
 
   @override
   String get health => 'Salud';

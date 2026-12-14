@@ -203,6 +203,32 @@ class AppLocalizationsDe extends AppLocalizations {
       'System übernimmt das Erscheinungsbild deines Geräts.';
 
   @override
+  String get ageGateTitle => 'Bevor wir beginnen';
+
+  @override
+  String get ageGateIntro =>
+      'Nenne uns dein Geburtsjahr und deinen Geburtsmonat. Wir speichern nur das Ergebnis dieser Prüfung, niemals dein Geburtsdatum.';
+
+  @override
+  String get ageGateYearLabel => 'Geburtsjahr';
+
+  @override
+  String get ageGateMonthLabel => 'Geburtsmonat';
+
+  @override
+  String get ageGateContinue => 'Weiter';
+
+  @override
+  String get ageGateLockedTitle => 'LifeOS ist für dich nicht verfügbar';
+
+  @override
+  String get ageGateLockedBody =>
+      'Danke für deine Ehrlichkeit. LifeOS ist für Erwachsene gemacht, deshalb können wir die App für dich nicht öffnen. Auf diesem Gerät wurde nichts gelöscht, und du kannst deine Daten jederzeit exportieren.';
+
+  @override
+  String get ageGateExportData => 'Meine Daten exportieren';
+
+  @override
   String get health => 'Gesundheit';
 
   @override

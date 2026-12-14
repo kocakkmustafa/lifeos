@@ -172,6 +172,31 @@ class AppLocalizationsZh extends AppLocalizations {
   String get nightThemeHelp => '跟随系统将使用设备的外观设置。';
 
   @override
+  String get ageGateTitle => '开始之前';
+
+  @override
+  String get ageGateIntro => '请告诉我们你的出生年份和月份。我们只保存这次核对的结果，绝不保存你的出生日期。';
+
+  @override
+  String get ageGateYearLabel => '出生年份';
+
+  @override
+  String get ageGateMonthLabel => '出生月份';
+
+  @override
+  String get ageGateContinue => '继续';
+
+  @override
+  String get ageGateLockedTitle => 'LifeOS 目前不适用于你';
+
+  @override
+  String get ageGateLockedBody =>
+      '感谢你的坦诚。LifeOS 面向成年人，所以我们无法为你打开应用。此设备上的任何内容都没有被删除，你可以随时导出自己的数据。';
+
+  @override
+  String get ageGateExportData => '导出我的数据';
+
+  @override
   String get health => '健康';
 
   @override
@@ -14239,6 +14264,31 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get nightThemeHelp => '跟随系统将使用设备的外观设置。';
+
+  @override
+  String get ageGateTitle => '开始之前';
+
+  @override
+  String get ageGateIntro => '请告诉我们你的出生年份和月份。我们只保存这次核对的结果，绝不保存你的出生日期。';
+
+  @override
+  String get ageGateYearLabel => '出生年份';
+
+  @override
+  String get ageGateMonthLabel => '出生月份';
+
+  @override
+  String get ageGateContinue => '继续';
+
+  @override
+  String get ageGateLockedTitle => 'LifeOS 目前不适用于你';
+
+  @override
+  String get ageGateLockedBody =>
+      '感谢你的坦诚。LifeOS 面向成年人，所以我们无法为你打开应用。此设备上的任何内容都没有被删除，你可以随时导出自己的数据。';
+
+  @override
+  String get ageGateExportData => '导出我的数据';
 
   @override
   String get health => '健康';

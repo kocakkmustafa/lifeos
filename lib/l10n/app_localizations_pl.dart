@@ -198,6 +198,32 @@ class AppLocalizationsPl extends AppLocalizations {
       'Tryb systemowy korzysta z ustawień wyglądu urządzenia.';
 
   @override
+  String get ageGateTitle => 'Zanim zaczniemy';
+
+  @override
+  String get ageGateIntro =>
+      'Podaj rok i miesiąc urodzenia. Zachowujemy tylko wynik tego sprawdzenia, nigdy daty urodzenia.';
+
+  @override
+  String get ageGateYearLabel => 'Rok urodzenia';
+
+  @override
+  String get ageGateMonthLabel => 'Miesiąc urodzenia';
+
+  @override
+  String get ageGateContinue => 'Dalej';
+
+  @override
+  String get ageGateLockedTitle => 'LifeOS nie jest dla Ciebie dostępny';
+
+  @override
+  String get ageGateLockedBody =>
+      'Dziękujemy za szczerość. LifeOS jest stworzony dla dorosłych, więc nie możemy otworzyć dla Ciebie aplikacji. Nic na tym urządzeniu nie zostało usunięte, a dane możesz wyeksportować w dowolnej chwili.';
+
+  @override
+  String get ageGateExportData => 'Eksportuj moje dane';
+
+  @override
   String get health => 'Zdrowie';
 
   @override
