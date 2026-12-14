@@ -136,7 +136,7 @@ dependencies:
   # ağ/yerel ikili yok, OCR yok. Gerekçe: DECISIONS.md ADR-0010.
   pdf_graphics: ^16.2.0
   pdf_document: ^16.2.0
-  pdf_cos: ^16.1.0
+  pdf_cos: ^16.4.0
   webview_flutter: ^4.14.1
 
 dev_dependencies:
