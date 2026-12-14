@@ -1,5 +1,13 @@
 {
   "@@locale": "ar",
+  "ageGateTitle": "قبل أن نبدأ",
+  "ageGateIntro": "أخبرنا بسنة ميلادك وشهره. نحتفظ بنتيجة هذا الفحص فقط، ولا نحتفظ بتاريخ ميلادك أبدًا.",
+  "ageGateYearLabel": "سنة الميلاد",
+  "ageGateMonthLabel": "شهر الميلاد",
+  "ageGateContinue": "متابعة",
+  "ageGateLockedTitle": "LifeOS غير متاح لك الآن",
+  "ageGateLockedBody": "شكرًا لصراحتك. LifeOS مصمم للبالغين، لذلك لا يمكننا فتح التطبيق لك. لم يُحذف أي شيء على هذا الجهاز، ويمكنك تصدير بياناتك في أي وقت.",
+  "ageGateExportData": "تصدير بياناتي",
   "pendingWithdrawalBannerLabel": "إشعار الخصوصية",
   "pendingWithdrawalBannerClosed": "تم إيقاف بعض الأذونات لأجل أمانك.",
   "pendingWithdrawalBannerLoopStopped": "تعذّر إكمال إيقاف بعض الأذونات، فتوقفنا عن إعادة المحاولة.",

@@ -1,5 +1,13 @@
 {
   "@@locale": "fr",
+  "ageGateTitle": "Avant de commencer",
+  "ageGateIntro": "Indique ton année et ton mois de naissance. Nous ne conservons que le résultat de cette vérification, jamais ta date de naissance.",
+  "ageGateYearLabel": "Année de naissance",
+  "ageGateMonthLabel": "Mois de naissance",
+  "ageGateContinue": "Continuer",
+  "ageGateLockedTitle": "LifeOS n'est pas disponible pour toi",
+  "ageGateLockedBody": "Merci pour ta franchise. LifeOS est conçu pour les adultes, nous ne pouvons donc pas ouvrir l'app pour toi. Rien n'a été supprimé sur cet appareil et tu peux exporter tes données à tout moment.",
+  "ageGateExportData": "Exporter mes données",
   "pendingWithdrawalBannerLabel": "Avis de confidentialité",
   "pendingWithdrawalBannerClosed": "Certaines autorisations ont été désactivées pour votre sécurité.",
   "pendingWithdrawalBannerLoopStopped": "Nous n'avons pas pu terminer la désactivation de certaines autorisations, nous avons donc arrêté de réessayer.",

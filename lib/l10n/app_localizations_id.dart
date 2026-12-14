@@ -199,6 +199,32 @@ class AppLocalizationsId extends AppLocalizations {
   String get nightThemeHelp => 'Sistem mengikuti tampilan perangkat Anda.';
 
   @override
+  String get ageGateTitle => 'Sebelum mulai';
+
+  @override
+  String get ageGateIntro =>
+      'Beri tahu kami tahun dan bulan lahir Anda. Kami hanya menyimpan hasil pemeriksaan ini, tidak pernah tanggal lahir Anda.';
+
+  @override
+  String get ageGateYearLabel => 'Tahun lahir';
+
+  @override
+  String get ageGateMonthLabel => 'Bulan lahir';
+
+  @override
+  String get ageGateContinue => 'Lanjut';
+
+  @override
+  String get ageGateLockedTitle => 'LifeOS tidak tersedia untuk Anda';
+
+  @override
+  String get ageGateLockedBody =>
+      'Terima kasih telah jujur. LifeOS dibuat untuk orang dewasa, jadi kami tidak dapat membuka aplikasi untuk Anda. Tidak ada yang dihapus dari perangkat ini, dan Anda dapat mengekspor data kapan saja.';
+
+  @override
+  String get ageGateExportData => 'Ekspor data saya';
+
+  @override
   String get health => 'Kesehatan';
 
   @override

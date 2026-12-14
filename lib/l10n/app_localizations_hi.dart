@@ -199,6 +199,32 @@ class AppLocalizationsHi extends AppLocalizations {
       'सिस्टम चुनने पर डिवाइस की दिखावट का अनुसरण होगा।';
 
   @override
+  String get ageGateTitle => 'शुरू करने से पहले';
+
+  @override
+  String get ageGateIntro =>
+      'अपना जन्म वर्ष और जन्म माह बताइए। हम इस जाँच का केवल नतीजा रखते हैं, आपकी जन्म तिथि कभी नहीं।';
+
+  @override
+  String get ageGateYearLabel => 'जन्म वर्ष';
+
+  @override
+  String get ageGateMonthLabel => 'जन्म माह';
+
+  @override
+  String get ageGateContinue => 'आगे बढ़ें';
+
+  @override
+  String get ageGateLockedTitle => 'LifeOS अभी आपके लिए उपलब्ध नहीं है';
+
+  @override
+  String get ageGateLockedBody =>
+      'सच बताने के लिए धन्यवाद। LifeOS वयस्कों के लिए बना है, इसलिए हम आपके लिए ऐप नहीं खोल सकते। इस डिवाइस पर कुछ भी नहीं मिटाया गया है, और आप अपना डेटा कभी भी एक्सपोर्ट कर सकते हैं।';
+
+  @override
+  String get ageGateExportData => 'मेरा डेटा एक्सपोर्ट करें';
+
+  @override
   String get health => 'स्वास्थ्य';
 
   @override

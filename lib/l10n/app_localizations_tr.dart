@@ -202,6 +202,32 @@ class AppLocalizationsTr extends AppLocalizations {
   String get nightThemeHelp => 'Sistem, cihazınızın görünümünü takip eder.';
 
   @override
+  String get ageGateTitle => 'Başlamadan önce';
+
+  @override
+  String get ageGateIntro =>
+      'Doğum yılını ve ayını söyle. Bu kontrolün yalnız sonucunu saklarız, doğum tarihini asla.';
+
+  @override
+  String get ageGateYearLabel => 'Doğum yılı';
+
+  @override
+  String get ageGateMonthLabel => 'Doğum ayı';
+
+  @override
+  String get ageGateContinue => 'Devam';
+
+  @override
+  String get ageGateLockedTitle => 'LifeOS şu an senin için uygun değil';
+
+  @override
+  String get ageGateLockedBody =>
+      'Dürüst olduğun için teşekkürler. LifeOS yetişkinler için yapıldı, bu yüzden uygulamayı senin için açamıyoruz. Bu cihazdaki hiçbir şey silinmedi ve verilerini istediğin zaman dışa aktarabilirsin.';
+
+  @override
+  String get ageGateExportData => 'Verilerimi dışa aktar';
+
+  @override
   String get health => 'Sağlık';
 
   @override
