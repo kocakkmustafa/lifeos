@@ -50,18 +50,16 @@ class TodayBuilderServiceV2 {
 
   /// [showStreak]: D5 (LIFE-130) — seri metni yalnız tercih açıkken altyazıya
   /// girer. Seri sayısı (`streak`) hesaplanmaya ve modelde kalmaya devam eder.
-  Future<TodayViewModel> buildViewModel(
-    DateTime date, {
-    bool showStreak = false,
-  }) async {
+  Future<TodayViewModel> buildViewModel(DateTime date,
+      {bool showStreak = false}) async {
     final dateKey = _formatDate(date);
     final evaluators = CompletionEvaluators(_db);
 
     await _dayClosure.ensureTodayEntry();
 
-    final allConfigs = await (_db.select(
-      _db.todayCardConfigs,
-    )..orderBy([(t) => OrderingTerm.asc(t.position)])).get();
+    final allConfigs = await (_db.select(_db.todayCardConfigs)
+          ..orderBy([(t) => OrderingTerm.asc(t.position)]))
+        .get();
 
     OnboardingState? onboardingState;
     try {
@@ -100,18 +98,16 @@ class TodayBuilderServiceV2 {
       final type = tryParseTodayCardType(config.cardType);
       if (type == null) {
         if (kDebugMode) {
-          cards.add(
-            TodayCardViewModel(
-              configId: config.id,
-              type: TodayCardType.routine,
-              module: config.module,
-              title: 'Unknown: ${config.cardType}',
-              position: config.position,
-              status: CardCompletionStatus.error,
-              disableReason: 'unknown_type',
-              errorMessage: 'Card type "${config.cardType}" not recognized',
-            ),
-          );
+          cards.add(TodayCardViewModel(
+            configId: config.id,
+            type: TodayCardType.routine,
+            module: config.module,
+            title: 'Unknown: ${config.cardType}',
+            position: config.position,
+            status: CardCompletionStatus.error,
+            disableReason: 'unknown_type',
+            errorMessage: 'Card type "${config.cardType}" not recognized',
+          ));
         }
         continue;
       }
@@ -141,20 +137,15 @@ class TodayBuilderServiceV2 {
             title = routine.name;
 
             final logs = routineLogs[routineId] ?? [];
-            final logMaps =
-                logs
-                    .map(
-                      (l) => {
-                        'date': l.date,
-                        'completed': l.completed,
-                        'skipped': l.skipped,
-                      },
-                    )
-                    .toList()
-                  ..sort(
-                    (a, b) =>
-                        (b['date'] as String).compareTo(a['date'] as String),
-                  );
+            final logMaps = logs
+                .map((l) => {
+                      'date': l.date,
+                      'completed': l.completed,
+                      'skipped': l.skipped,
+                    })
+                .toList()
+              ..sort((a, b) =>
+                  (b['date'] as String).compareTo(a['date'] as String));
 
             streak = _routineCompute.getCurrentStreak(
               logs: logMaps,
@@ -183,57 +174,49 @@ class TodayBuilderServiceV2 {
         }
       }
 
-      cards.add(
-        TodayCardViewModel(
-          configId: config.id,
-          type: type,
-          module: config.module,
-          title: title,
-          subtitle: subtitle,
-          position: config.position,
-          status: publicResult.status,
-          progress: publicResult.progress,
-          isRequired: config.isRequired,
-          gatingTier: config.gatingTier,
-          payload: payload,
-          routineId: routineId,
-          streak: streak,
-          missedYesterday: missed,
-          disableReason: config.disableReason,
-        ),
-      );
+      cards.add(TodayCardViewModel(
+        configId: config.id,
+        type: type,
+        module: config.module,
+        title: title,
+        subtitle: subtitle,
+        position: config.position,
+        status: publicResult.status,
+        progress: publicResult.progress,
+        isRequired: config.isRequired,
+        gatingTier: config.gatingTier,
+        payload: payload,
+        routineId: routineId,
+        streak: streak,
+        missedYesterday: missed,
+        disableReason: config.disableReason,
+      ));
     }
 
     final requiredCards = cards
         .where((c) => c.isRequired && !_isCardExcludedFromProgress(c.status))
         .toList();
-    final completedCards = requiredCards
-        .where((c) => _isCardComplete(c.status))
-        .toList();
+    final completedCards =
+        requiredCards.where((c) => _isCardComplete(c.status)).toList();
 
     final progress = requiredCards.isEmpty
         ? 1.0
         : completedCards.length / requiredCards.length;
 
-    final hasAnyHealth = cards.any(
-      (c) =>
-          c.type == TodayCardType.healthWorkout ||
-          c.type == TodayCardType.healthDiet ||
-          c.type == TodayCardType.healthHydration ||
-          c.type == TodayCardType.healthSleep ||
-          c.type == TodayCardType.healthStress ||
-          c.type == TodayCardType.healthMeds,
-    );
-    final hasEducation = cards.any(
-      (c) => c.type == TodayCardType.educationStudy,
-    );
-    final hasFinance = cards.any(
-      (c) => c.type == TodayCardType.financeQuickEntry,
-    );
+    final hasAnyHealth = cards.any((c) =>
+        c.type == TodayCardType.healthWorkout ||
+        c.type == TodayCardType.healthDiet ||
+        c.type == TodayCardType.healthHydration ||
+        c.type == TodayCardType.healthSleep ||
+        c.type == TodayCardType.healthStress ||
+        c.type == TodayCardType.healthMeds);
+    final hasEducation =
+        cards.any((c) => c.type == TodayCardType.educationStudy);
+    final hasFinance =
+        cards.any((c) => c.type == TodayCardType.financeQuickEntry);
     final hasLife = cards.any((c) => c.type == TodayCardType.lifeAlignment);
-    final routineCards = cards
-        .where((c) => c.type == TodayCardType.routine)
-        .toList();
+    final routineCards =
+        cards.where((c) => c.type == TodayCardType.routine).toList();
 
     return TodayViewModel(
       cards: cards,
@@ -314,8 +297,8 @@ class TodayBuilderServiceV2 {
 
   bool _isCardExcludedFromProgress(CardCompletionStatus status) {
     return status == CardCompletionStatus.locked ||
-        status == CardCompletionStatus.disabled ||
-        status == CardCompletionStatus.error;
+           status == CardCompletionStatus.disabled ||
+           status == CardCompletionStatus.error;
   }
 
   bool _isCardComplete(CardCompletionStatus status) {
