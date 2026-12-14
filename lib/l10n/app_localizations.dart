@@ -23797,6 +23797,30 @@ abstract class AppLocalizations {
   /// **'Amount'**
   String get memoryItemAmount;
 
+  /// No description provided for @settingsStreakShowTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Show streaks'**
+  String get settingsStreakShowTitle;
+
+  /// No description provided for @settingsStreakShowSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Off by default. A single missed day does not break a streak.'**
+  String get settingsStreakShowSub;
+
+  /// No description provided for @settingsStreakPauseTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Pause streaks'**
+  String get settingsStreakPauseTitle;
+
+  /// No description provided for @settingsStreakPauseSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Paused days neither break nor count toward your streak. Turn off to resume.'**
+  String get settingsStreakPauseSub;
+
   /// No description provided for @todayFocusTitle.
   ///
   /// In en, this message translates to:

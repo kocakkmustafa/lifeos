@@ -1,5 +1,6 @@
 import 'package:lifeos/features/settings/domain/mcp_connect_service.dart';
 import 'package:lifeos/features/settings/language_controls.dart';
+import 'package:lifeos/features/settings/streak_controls.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -140,6 +141,7 @@ class SettingsScreen extends ConsumerWidget {
               l10n.todayFocusSub,
               () => context.push('/settings/today-focus'),
             ),
+            (d) => StreakControls(divider: d),
             // FK3: kişi kartları yalnız cihazda; K3 kapalıysa ekran açıklar.
             _r(
               l10n.peopleTitle,
