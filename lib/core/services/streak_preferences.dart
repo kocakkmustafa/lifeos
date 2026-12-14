@@ -80,11 +80,9 @@ class StreakPreferencesNotifier extends AsyncNotifier<StreakPreferences> {
     final since = prefs.getString(pausedSinceKey);
     if (since == null) return;
     final today = now ?? DateTime.now();
-    final yesterday = DateTime(
-      today.year,
-      today.month,
-      today.day,
-    ).subtract(const Duration(days: 1));
+    // Takvim günü aritmetiği: 24 saat çıkarmak yaz saati geçişinde yanlış güne
+    // düşer (ilerleme gününden sonraki gece yarısı − 24 sa = iki gün önce).
+    final yesterday = DateTime(today.year, today.month, today.day - 1);
     final end = dateKeyFromDate(yesterday);
     if (since.compareTo(end) <= 0) {
       final ranges = [

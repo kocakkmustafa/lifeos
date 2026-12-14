@@ -76,6 +76,18 @@ void main() {
       expect(p.pausedRanges.single.start, '2026-12-10');
       expect(p.pausedRanges.single.end, '2026-12-13');
     });
+
+    test('sürdürme ay sınırında dünü takvim günüyle bulur', () async {
+      SharedPreferences.setMockInitialValues({});
+      final c = ProviderContainer();
+      addTearDown(c.dispose);
+      await c.read(streakPreferencesProvider.future);
+      final n = c.read(streakPreferencesProvider.notifier);
+      await n.pause(now: DateTime(2026, 2, 20));
+      await n.resume(now: DateTime(2026, 3, 1));
+      final p = c.read(streakPreferencesProvider).value!;
+      expect(p.pausedRanges.single.end, '2026-02-28');
+    });
   });
 
   group('yumuşak boşluk', () {
@@ -127,6 +139,26 @@ void main() {
         r.recentDays.where((d) => d.type == StreakDayType.paused).length,
         4,
       );
+    });
+
+    test('duraklatılan gündeki etkinlik de sayılmaz (nötr)', () {
+      // 0..3 duraklatıldı ama 0 ve 2'de etkinlik var; 4,5,6 aktif.
+      final r = _calc([0, 2, 4, 5, 6], pausedSince: _key(3));
+      expect(r.currentStreak, 3);
+      expect(r.longestStreak, 3);
+    });
+
+    test('duraklatılan gündeki dinlenme beyanı da sayılmaz', () {
+      final r = StreakService.calculateStreak(
+        activities: _active([4, 5]),
+        dayStatuses: {_key(1): UserStatus.resting},
+        currentStatus: UserStatus.active,
+        maxDaysBack: 60,
+        now: _now,
+        softGap: true,
+        pausedSince: _key(2),
+      );
+      expect(r.currentStreak, 2);
     });
 
     test('duraklatma yokken aynı veri kırılır', () {
