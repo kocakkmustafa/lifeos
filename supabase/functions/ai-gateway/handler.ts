@@ -254,14 +254,28 @@ function validResult(task: Task, value: unknown): boolean {
       v.metrics.length <= 32 && v.metrics.every((m: unknown) => {
         if (!m || typeof m !== "object" || Array.isArray(m)) return false;
         const a = m as Record<string, unknown>;
-        return Object.keys(a).every((k) =>
-          ["metricKind", "domain", "value", "kind", "unit"].includes(k)
+        if ("absent" in a && typeof a.absent !== "boolean") return false;
+        const common = Object.keys(a).every((k) =>
+          ["metricKind", "domain", "absent", "value", "kind", "unit"].includes(
+            k,
+          )
         ) &&
           typeof a.metricKind === "string" && a.metricKind.length <= 40 &&
           ["health", "life", "education", "vehicle", "finance"].includes(
             String(a.domain),
-          ) &&
-          typeof a.value === "number" && Number.isFinite(a.value) &&
+          );
+        if (!common) {
+          return false;
+        }
+        if (a.absent === true) {
+          // "Olmadı" record: valueless; kind/unit optional but checked if present.
+          return (a.value === undefined || a.value === null) &&
+            (a.kind === undefined ||
+              ["total", "increment", "unknown"].includes(String(a.kind))) &&
+            (a.unit === undefined ||
+              (typeof a.unit === "string" && a.unit.length <= 32));
+        }
+        return typeof a.value === "number" && Number.isFinite(a.value) &&
           ["total", "increment", "unknown"].includes(String(a.kind)) &&
           typeof a.unit === "string" && a.unit.length <= 32;
       });

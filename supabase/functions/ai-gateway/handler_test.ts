@@ -889,6 +889,62 @@ Deno.test("narrative items are schema-checked before output disclosure", async (
   }
 });
 
+Deno.test("metrics_extract accepts the valueless absent record and rejects contradictions", async () => {
+  const num = {
+    metricKind: "water_ml",
+    domain: "health",
+    value: 500,
+    kind: "increment",
+    unit: "ml",
+  };
+  const gone = { metricKind: "coffee", domain: "health", absent: true };
+  for (
+    const [result, expected] of [
+      [{ metrics: [num] }, 200],
+      [{ metrics: [gone] }, 200],
+      [{ metrics: [{ ...gone, value: null }] }, 200],
+      [{ metrics: [num, gone] }, 200],
+      [{ metrics: [{ ...gone, value: 3 }] }, 409],
+      [{ metrics: [{ ...gone, value: "3" }] }, 409],
+      [{ metrics: [{ ...gone, absent: "true" }] }, 409],
+      [{ metrics: [{ ...gone, absent: 1 }] }, 409],
+      [{ metrics: [{ ...num, absent: "false" }] }, 409],
+      [{ metrics: [{ ...gone, extra: 1 }] }, 409],
+      [{ metrics: [{ ...gone, domain: "mood" }] }, 409],
+      [{ metrics: [{ ...gone, value: 0 }] }, 409],
+      [{ metrics: [{ ...gone, absent: null }] }, 409],
+      [{ metrics: [{ ...gone, kind: "total", unit: "adet" }] }, 200],
+      [{ metrics: [{ ...gone, kind: "bogus" }] }, 409],
+      [{ metrics: [{ ...gone, unit: "x".repeat(33) }] }, 409],
+      [{ metrics: [{ ...num, absent: false }] }, 200],
+      [
+        {
+          metrics: [{ metricKind: "coffee", domain: "health", absent: false }],
+        },
+        409,
+      ],
+    ] as const
+  ) {
+    const f = fixture();
+    f.state.consent = {
+      granted: true,
+      scope: ["normal", "health", "finance"],
+    };
+    f.provider.complete = async () => ({
+      result,
+      inputTokens: 20,
+      outputTokens: 10,
+    });
+    const res = await createAiGateway(f.deps)(
+      f.request({ task: "metrics_extract" }),
+    );
+    assert(
+      res.status === expected,
+      `${JSON.stringify(result)} → ${res.status}`,
+    );
+  }
+});
+
 // ── Multi-turn mentor chat (owner decision 2026-11-04) ─────────────────────
 const turn = (role: "user" | "assistant", text: string) => ({ role, text });
 const pair = [turn("user", "Earlier q"), turn("assistant", "Earlier a")];
