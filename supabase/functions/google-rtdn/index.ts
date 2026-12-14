@@ -25,7 +25,11 @@ import { createClient } from "npm:@supabase/supabase-js@2.45.4";
 import * as jose from "https://deno.land/x/jose@v5.9.6/index.ts";
 
 import type { GoogleServiceAccountKey } from "../_shared/types.ts";
-import { createRtdnHandler } from "./handler.ts";
+import {
+  createRtdnHandler,
+  insertLedgerRow,
+  upsertErrorFromDb,
+} from "./handler.ts";
 import { createPushOidcVerifier } from "./oidc.ts";
 
 const GOOGLE_PLAY_PACKAGE_NAME = Deno.env.get("GOOGLE_PLAY_PACKAGE_NAME") ??
@@ -90,17 +94,7 @@ Deno.serve(createRtdnHandler({
     });
     const { error } = await supabase.from("subscriptions")
       .upsert(row, { onConflict: "store,original_transaction_id" });
-    // 23503 = foreign_key_violation (owner gone from auth.users); by code only.
-    return {
-      error: error
-        ? {
-          message: error.message,
-          ...(error.code === "23503"
-            ? { kind: "fk_owner_missing" as const }
-            : {}),
-        }
-        : null,
-    };
+    return { error: upsertErrorFromDb(error) };
   },
   recordEvent: recordWebhookEvent,
   releaseEvent: deleteWebhookEvent,
@@ -265,17 +259,21 @@ async function recordWebhookEvent(
     const supabase = createClient(SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, {
       auth: { persistSession: false },
     });
-    const { error } = await supabase.from("webhook_events").insert({
-      store,
-      event_id: eventId,
-      user_id: fields?.userId ?? null,
-      original_transaction_id: fields?.originalTransactionId ?? null,
-      notification_type: fields?.notificationType ?? null,
-      outcome: fields?.outcome ?? "processing",
-      environment: fields?.environment ?? null,
-      detail: fields?.detail ?? null,
-      redrive_payload: fields?.redrivePayload ?? null,
-    });
+    // webhook_events.user_id is an FK too: a deleted owner is re-written NULL.
+    const { error } = await insertLedgerRow(
+      (r) => supabase.from("webhook_events").insert(r),
+      {
+        store,
+        event_id: eventId,
+        user_id: fields?.userId ?? null,
+        original_transaction_id: fields?.originalTransactionId ?? null,
+        notification_type: fields?.notificationType ?? null,
+        outcome: fields?.outcome ?? "processing",
+        environment: fields?.environment ?? null,
+        detail: fields?.detail ?? null,
+        redrive_payload: fields?.redrivePayload ?? null,
+      },
+    );
     if (!error) return "new";
     // 23505 = unique_violation → already seen.
     if ((error as { code?: string }).code === "23505") {

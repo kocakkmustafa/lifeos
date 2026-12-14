@@ -2,9 +2,11 @@ import {
   type AppleDependencies,
   createAppleHandler,
   type ExistingSubscription,
+  insertLedgerRow,
   isTerminalOutcome,
   parseAllowedEnvironments,
   type WebhookFields,
+  writeFailure,
 } from "./handler.ts";
 import type { SubscriptionRow } from "../_shared/types.ts";
 
@@ -126,17 +128,32 @@ function fixture(
       rows.push(row);
       return Promise.resolve({ kind: "written" as const });
     },
-    recordEvent: (id, fields) => {
-      events.push({ id, fields });
+    // Mirrors index.ts: webhook_events.user_id is an FK to auth.users, so a
+    // deleted owner makes the insert fail with 23503 and insertLedgerRow
+    // re-writes it NULL. A failed insert means NO gate row ("unknown").
+    recordEvent: async (id, fields) => {
       if (gates.has(id)) {
-        return Promise.resolve(
-          isTerminalOutcome(gates.get(id))
-            ? "duplicate" as const
-            : "unknown" as const,
-        );
+        return isTerminalOutcome(gates.get(id))
+          ? "duplicate" as const
+          : "unknown" as const;
       }
+      let stored: WebhookFields = fields;
+      const { error } = await insertLedgerRow(
+        (r: { user_id: string | null }) => {
+          if (r.user_id && deleted.has(r.user_id)) {
+            return Promise.resolve({
+              error: { code: "23503", message: "fk" },
+            });
+          }
+          stored = { ...fields, userId: r.user_id };
+          return Promise.resolve({ error: null });
+        },
+        { user_id: fields.userId ?? null },
+      );
+      if (error) return "unknown" as const;
+      events.push({ id, fields: stored });
       gates.set(id, fields.outcome);
-      return Promise.resolve("new" as const);
+      return "new" as const;
     },
     releaseEvent: (id) => {
       if (!releaseFails) gates.delete(id);
@@ -583,6 +600,50 @@ Deno.test("YENI-45: deleted owner (FK 23503) -> unowned row, 200, no deleted id 
   assert(
     f.events.every((e) => e.fields.outcome !== "error"),
     "no error ledger row",
+  );
+  // The "received" gate row exists (re-written NULL) and keeps no deleted id.
+  assert(f.events.length >= 1, "gate row created despite the FK");
+  assert(
+    !JSON.stringify(f.events).includes(OWNER),
+    "deleted id absent from ledger",
+  );
+});
+
+Deno.test("YENI-45: insertLedgerRow re-writes NULL once on 23503 only", async () => {
+  const seen: (string | null)[] = [];
+  const fkOnce = (r: { user_id: string | null }) => {
+    seen.push(r.user_id);
+    return Promise.resolve({
+      error: r.user_id ? { code: "23503", message: "fk" } : null,
+    });
+  };
+  const ok = await insertLedgerRow(fkOnce, { user_id: OWNER });
+  assert(ok.error === null, "second attempt succeeds");
+  assert(seen.length === 2 && seen[1] === null, "retried with user_id null");
+
+  const twice: (string | null)[] = [];
+  const res = await insertLedgerRow((r: { user_id: string | null }) => {
+    twice.push(r.user_id);
+    return Promise.resolve({ error: { code: "23503", message: "fk" } });
+  }, { user_id: OWNER });
+  assert(res.error?.code === "23503", "second 23503 is returned");
+  assert(twice.length === 2, "no third attempt");
+
+  let calls = 0;
+  const other = await insertLedgerRow((_r: { user_id: string | null }) => {
+    calls++;
+    return Promise.resolve({ error: { code: "23505", message: "dup" } });
+  }, { user_id: OWNER });
+  assert(other.error?.code === "23505" && calls === 1, "non-FK not retried");
+
+  assert(
+    writeFailure({ message: "m", code: "23503" }).kind === "fk_owner_missing",
+    "23503 maps to fk_owner_missing",
+  );
+  assert(
+    writeFailure({ message: "fk_owner_missing", code: "23505" }).kind ===
+      "error",
+    "other codes (even with a telling message) do not map",
   );
 });
 

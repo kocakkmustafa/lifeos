@@ -75,6 +75,35 @@ export type WriteResult =
   | { kind: "fk_owner_missing" }
   | { kind: "error"; message: string };
 
+/** Postgres error → WriteResult. 23503 (foreign_key_violation) by CODE only. */
+export function writeFailure(
+  error: { message: string; code?: string },
+): WriteResult {
+  return error.code === "23503"
+    ? { kind: "fk_owner_missing" }
+    : { kind: "error", message: error.message };
+}
+
+type DbError = { message: string; code?: string };
+
+/**
+ * Inserts a webhook_events row. webhook_events.user_id also references
+ * auth.users, so a deleted owner makes the insert fail with 23503 and the gate
+ * row would never exist. On that code the SAME row is written once more with
+ * user_id null (the deleted id is never kept). Any other error, or a second
+ * 23503, is returned unchanged.
+ */
+export async function insertLedgerRow<R extends { user_id: string | null }>(
+  insert: (row: R) => PromiseLike<{ error: DbError | null }>,
+  row: R,
+): Promise<{ error: DbError | null }> {
+  const first = await insert(row);
+  if (first.error?.code === "23503" && row.user_id) {
+    return await insert({ ...row, user_id: null });
+  }
+  return first;
+}
+
 /** Replaces every occurrence of a (deleted) user id inside a JSON-able value. */
 function redactUserId<T>(value: T, userId: string): T {
   const needle = userId.toLowerCase();

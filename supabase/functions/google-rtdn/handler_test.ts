@@ -1,6 +1,8 @@
 import {
   createRtdnHandler,
+  insertLedgerRow,
   type RtdnDependencies,
+  upsertErrorFromDb,
   type WebhookFields,
 } from "./handler.ts";
 import type {
@@ -53,8 +55,27 @@ function fixture() {
       rows.push(row);
       return { error: null };
     },
+    // Mirrors index.ts: webhook_events.user_id is an FK to auth.users, so a
+    // deleted owner is re-written NULL by insertLedgerRow; a failed insert
+    // stores nothing and reports "unknown".
     recordEvent: async (_store, id, fields) => {
-      if (fields) events.push({ id, fields });
+      if (fields) {
+        let stored: WebhookFields = fields;
+        const { error } = await insertLedgerRow(
+          (r: { user_id: string | null }) => {
+            if (r.user_id && deletedUsers.has(r.user_id)) {
+              return Promise.resolve({
+                error: { code: "23503", message: "fk" },
+              });
+            }
+            stored = { ...fields, userId: r.user_id };
+            return Promise.resolve({ error: null });
+          },
+          { user_id: fields.userId ?? null },
+        );
+        if (error) return "unknown";
+        events.push({ id, fields: stored });
+      }
       if (gates.has(id)) return gates.get(id) ? "duplicate" : "unknown";
       gates.set(id, false);
       return "new";
@@ -276,6 +297,44 @@ Deno.test("YENI-45: deleted buyer (FK 23503) -> unowned row, 200, no deleted id 
     f.events.every((e) => e.fields.outcome !== "error"),
     "no error ledger row",
   );
+});
+
+Deno.test("YENI-45: insertLedgerRow re-writes NULL once on 23503 only", async () => {
+  const seen: (string | null)[] = [];
+  const ok = await insertLedgerRow((r: { user_id: string | null }) => {
+    seen.push(r.user_id);
+    return Promise.resolve({
+      error: r.user_id ? { code: "23503", message: "fk" } : null,
+    });
+  }, { user_id: "buyer-a" });
+  assert(ok.error === null, "second attempt succeeds");
+  assert(seen.length === 2 && seen[1] === null, "retried with user_id null");
+
+  let n = 0;
+  const twice = await insertLedgerRow((_r: { user_id: string | null }) => {
+    n++;
+    return Promise.resolve({ error: { code: "23503", message: "fk" } });
+  }, { user_id: "buyer-a" });
+  assert(twice.error?.code === "23503" && n === 2, "second 23503 returned");
+
+  let m = 0;
+  const other = await insertLedgerRow((_r: { user_id: string | null }) => {
+    m++;
+    return Promise.resolve({ error: { code: "23505", message: "dup" } });
+  }, { user_id: "buyer-a" });
+  assert(other.error?.code === "23505" && m === 1, "non-FK not retried");
+
+  assert(
+    upsertErrorFromDb({ message: "m", code: "23503" })?.kind ===
+      "fk_owner_missing",
+    "23503 maps to fk_owner_missing",
+  );
+  assert(
+    upsertErrorFromDb({ message: "fk_owner_missing", code: "23505" })?.kind ===
+      undefined,
+    "other codes do not map",
+  );
+  assert(upsertErrorFromDb(null) === null, "no error stays null");
 });
 
 Deno.test("YENI-45: redelivery of a deleted buyer's message does not loop", async () => {

@@ -13,9 +13,11 @@ import { createClient } from "npm:@supabase/supabase-js@2.45.4";
 
 import {
   createAppleHandler,
+  insertLedgerRow,
   isTerminalOutcome,
   parseAllowedEnvironments,
   type WebhookFields,
+  writeFailure,
   type WriteResult,
 } from "./handler.ts";
 import type { SubscriptionRow } from "../_shared/types.ts";
@@ -57,13 +59,6 @@ Deno.serve(createAppleHandler({
   releaseEvent: deleteWebhookEvent,
   settleEvent: markWebhookOutcome,
 }));
-
-/** 23503 = foreign_key_violation: the owner is gone from auth.users. */
-function writeFailure(error: { message: string; code?: string }): WriteResult {
-  return error.code === "23503"
-    ? { kind: "fk_owner_missing" }
-    : { kind: "error", message: error.message };
-}
 
 /**
  * First-owner-wins write in statements that are each atomic in Postgres
@@ -115,16 +110,21 @@ async function recordWebhookEvent(
   fields: WebhookFields,
 ): Promise<"new" | "duplicate" | "unknown"> {
   try {
-    const { error } = await client().from("webhook_events").insert({
-      store: "apple",
-      event_id: eventId,
-      user_id: fields.userId ?? null,
-      original_transaction_id: fields.originalTransactionId ?? null,
-      notification_type: fields.notificationType ?? null,
-      outcome: fields.outcome,
-      detail: fields.detail ?? null,
-      redrive_payload: fields.redrivePayload ?? null,
-    });
+    const db = client();
+    // webhook_events.user_id is an FK too: a deleted owner is re-written NULL.
+    const { error } = await insertLedgerRow(
+      (r) => db.from("webhook_events").insert(r),
+      {
+        store: "apple",
+        event_id: eventId,
+        user_id: fields.userId ?? null,
+        original_transaction_id: fields.originalTransactionId ?? null,
+        notification_type: fields.notificationType ?? null,
+        outcome: fields.outcome,
+        detail: fields.detail ?? null,
+        redrive_payload: fields.redrivePayload ?? null,
+      },
+    );
     if (!error) return "new";
     // 23505 = unique_violation → Apple is retrying a notification we have a
     // gate row for. It is a duplicate ONLY if that delivery reached a final
