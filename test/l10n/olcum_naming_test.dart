@@ -34,6 +34,24 @@ void main() {
     expect(offenders, isEmpty);
   });
 
+  test('every locale: no leftover "tracker" name for the feature', () {
+    final old = RegExp(
+      r'\btrackers?\b|トラッカー|트래커|追踪器|追蹤器|ट्रैकर|\brastreador(es)?\b|متتبع',
+      caseSensitive: false,
+    );
+    final offenders = <String>[
+      for (final file in Directory('lib/l10n').listSync())
+        if (file.path.endsWith('.arb'))
+          for (final e in _values(
+            jsonDecode(File(file.path).readAsStringSync())
+                as Map<String, dynamic>,
+          ))
+            if (old.hasMatch(e.value) && !e.value.contains('Habit Tracker'))
+              '${file.uri.pathSegments.last}:${e.key}',
+    ];
+    expect(offenders, isEmpty);
+  });
+
   test('tr: feature is not called izleyici or takipçi', () {
     final old = RegExp('[İi]zleyici|[Tt]akipçi|TAKİPÇİ|İZLEYİCİ');
     final offenders = [

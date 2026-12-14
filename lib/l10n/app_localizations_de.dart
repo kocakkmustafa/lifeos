@@ -9516,10 +9516,10 @@ class AppLocalizationsDe extends AppLocalizations {
   String get trackersMenuUnpin => 'Loslösen';
 
   @override
-  String get trackersMenuMoveUp => 'Angehefteten Tracker nach oben';
+  String get trackersMenuMoveUp => 'Angeheftete Messung nach oben';
 
   @override
-  String get trackersMenuMoveDown => 'Angehefteten Tracker nach unten';
+  String get trackersMenuMoveDown => 'Angeheftete Messung nach unten';
 
   @override
   String get trackersMenuArchive => 'Archivieren';
