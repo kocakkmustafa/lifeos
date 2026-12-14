@@ -170,19 +170,50 @@ impl<'a> Ctx<'a> {
         }
     }
 
-    fn numwords(&self, i: usize) -> Option<(u32, usize, bool)> {
+    /// Yazıyla sayı: (değer, sonraki jeton, tek "on" mu, belirsiz mi). Belirsiz: bitişik küçük sayılar
+    /// ("five fifty"), yinelenen büyüklük ("thousand thousand"), "and"den sonra yüz, taşma.
+    fn numwords(&self, i: usize) -> Option<(u32, usize, bool, bool)> {
         let mut total = 0u32;
         let mut cur = 0u32;
         let mut j = i;
+        let mut amb = false;
+        let mut prev: Option<NumWord> = None;
+        let mut after_and = false;
         while let Some(nw) = self.word(j).and_then(|w| numword(w, self.lang)) {
-            match nw {
-                NumWord::Unit(v) | NumWord::Tens(v) => cur = cur.saturating_add(v),
-                NumWord::Hundred => cur = cur.max(1).saturating_mul(100),
+            // Geçerli geçişler: (yirmi|otuz…|on) + (1..9); yüz yalnız başta ya da birimden sonra.
+            let ok = match (prev, nw) {
+                (None, _) => true,
+                (Some(NumWord::Tens(t)), NumWord::Unit(u)) => (t == 10 || t >= 20) && u < 10,
+                (
+                    Some(NumWord::Unit(_) | NumWord::Tens(_)),
+                    NumWord::Unit(_) | NumWord::Tens(_),
+                ) => false,
+                (Some(NumWord::Unit(_)), NumWord::Hundred) => !after_and,
+                (Some(_), NumWord::Hundred) => false,
+                (Some(NumWord::Thousand), NumWord::Thousand) => false,
+                (Some(_), NumWord::Thousand) => total == 0,
+                (Some(NumWord::Hundred | NumWord::Thousand), _) => true,
+            };
+            amb |= !ok;
+            let next = match nw {
+                NumWord::Unit(v) | NumWord::Tens(v) => cur.checked_add(v),
+                NumWord::Hundred => cur.max(1).checked_mul(100),
                 NumWord::Thousand => {
-                    total = total.saturating_add(cur.max(1).saturating_mul(1000));
-                    cur = 0;
+                    let part = cur.max(1).checked_mul(1000);
+                    match part.and_then(|x| total.checked_add(x)) {
+                        Some(t) => {
+                            total = t;
+                            Some(0)
+                        }
+                        None => None,
+                    }
                 }
+            };
+            match next {
+                Some(c) => cur = c,
+                None => amb = true,
             }
+            prev = Some(nw);
             j += 1;
             let tens_then_hyphen_unit = matches!(nw, NumWord::Tens(_))
                 && self.sym(j) == Some('-')
@@ -203,13 +234,25 @@ impl<'a> Ctx<'a> {
                     .is_some_and(|n| matches!(n, NumWord::Unit(_) | NumWord::Tens(_)));
             if and_joins {
                 j += 1;
+                after_and = true;
             }
         }
         if j == i {
             return None;
         }
         let single_on = j == i + 1 && self.word_is(i, "on");
-        Some((total.saturating_add(cur), j, single_on))
+        let sum = total.checked_add(cur);
+        Some((sum.unwrap_or(0), j, single_on, amb || sum.is_none()))
+    }
+
+    /// Önünde "minus"/"eksi" sözcüğü var mı (eksi tutar/miktar desteklenmez).
+    fn minus_word_before(&self, i: usize) -> bool {
+        i.checked_sub(1)
+            .and_then(|p| self.toks.get(p))
+            .is_some_and(|t| match &t.kind {
+                Kind::Word(w) => (self.en() && w == "minus") || (self.tr() && w == "eksi"),
+                _ => false,
+            })
     }
 
     /// Sayı (rakamla ya da yazıyla) → (değer, sonraki jeton, tek "on" mu).
@@ -226,8 +269,13 @@ impl<'a> Ctx<'a> {
             if i.checked_sub(1).is_some_and(|p| self.numraw(p).is_some()) {
                 return None;
             }
-            let (v, j, on) = self.numwords(i)?;
-            (Nv::D(Decimal::from_int(i64::from(v))), j, on)
+            let (v, j, on, amb) = self.numwords(i)?;
+            let nv = if amb {
+                Nv::Amb
+            } else {
+                Nv::D(Decimal::from_int(i64::from(v)))
+            };
+            (nv, j, on)
         };
         if let Nv::D(d) = nv {
             if let (Some(k), Some(h)) = (self.half_suffix(j), d.plus_half()) {
@@ -259,6 +307,7 @@ impl<'a> Ctx<'a> {
                     Kind::Sym(_) => false,
                 })
         });
+        let negative = negative || self.minus_word_before(i);
         if before || after || negative || after_magnitude || after_and_number {
             nv = Nv::Amb;
         }
@@ -580,11 +629,14 @@ impl<'a> Ctx<'a> {
 
     /// Tutardan sonra "50 cents" / "50 kuruş": alt birim eklenmiş; döner: bitiş jetonu.
     fn cents_follow(&self, end: usize) -> Option<usize> {
-        let k = if self.word_is(end, "and") || self.word_is(end, "ve") {
-            end + 1
-        } else {
-            end
-        };
+        // Ayraç: boş, "and"/"ve", ",", "&" ya da ", and".
+        let mut k = end;
+        if matches!(self.sym(k), Some(',' | '&')) {
+            k += 1;
+        }
+        if self.word_is(k, "and") || self.word_is(k, "ve") {
+            k += 1;
+        }
         // Alt birim sayısı rakamla ("50 cents") ya da yazıyla ("fifty cents", "elli sent").
         let after_num = if self.numraw(k).is_some() {
             k + 1
@@ -623,7 +675,7 @@ impl<'a> Ctx<'a> {
                 // "-$250", "-₺75", "- $250": eksi tutar desteklenmez. Ayraç tire ("Yemek - $250") değer sayılır.
                 let minus_before = i.checked_sub(1).is_some_and(|p| self.sym(p) == Some('-'));
                 let glued = self.toks.get(i).is_some_and(|t| t.glued);
-                if minus_before && (glued || i == 1) {
+                if (minus_before && (glued || i == 1)) || self.minus_word_before(i) {
                     return Some((Cand::Amb, j - i));
                 }
                 // "$5k", "$5M", "$5 thousand", "₺5 bin": büyüklük eki → belirsiz.
@@ -647,6 +699,10 @@ impl<'a> Ctx<'a> {
         }
         if let Some(end) = self.cents_follow(j + 1) {
             return Some((Cand::Amb, end - i));
+        }
+        // Satır başı "- 250 TL": eksi tutar olabilir; metin ortasındaki ayraç tire ("Yemek - 250 TL") değer sayılır.
+        if i == 1 && self.sym(0) == Some('-') {
+            return Some((Cand::Amb, j + 1 - i));
         }
         Some((Self::amount_cand(&nv, cur), j + 1 - i))
     }

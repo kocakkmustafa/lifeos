@@ -404,6 +404,87 @@ fn codex_p2_en_unit_suffixes() {
     assert_eq!(p("2 bardakta", Lang::Tr).quantity, qty("2", Unit::Glass));
 }
 
+/// İnceleme koşulu 1: virgül ve & ile ayrılmış alt birim.
+#[test]
+fn review2_separated_subunit() {
+    for (s, l) in [
+        ("5 dollars, 50 cents", Lang::En),
+        ("$5, fifty cents", Lang::En),
+        ("5 TL, 50 kuruş", Lang::Tr),
+        ("5 dollars & 50 cents", Lang::En),
+        ("5 dollars, and 50 cents", Lang::En),
+        ("5 lira, elli kuruş", Lang::Tr),
+    ] {
+        assert_eq!(p(s, l).amount, Field::Ambiguous, "{s}");
+    }
+}
+
+/// İnceleme koşulları 2, 3, 4: sırasız/bitişik sayı sözcükleri ve doyma.
+#[test]
+fn review2_adjacent_number_words() {
+    for (s, l) in [
+        ("five fifty dollars", Lang::En),
+        ("two fifty dollars", Lang::En),
+        ("ten five dollars", Lang::En),
+        ("one hundred and five hundred dollars", Lang::En),
+        ("one thousand thousand dollars", Lang::En),
+        ("beş elli lira", Lang::Tr),
+    ] {
+        assert_eq!(p(s, l).amount, Field::Ambiguous, "{s}");
+    }
+    assert_eq!(
+        p("ten thousand thousand thousand steps", Lang::En).quantity,
+        Field::Ambiguous
+    );
+    // geçerli bileşikler korunur
+    for (s, l, minor, cur) in [
+        ("twenty five dollars", Lang::En, 2500, Currency::Usd),
+        ("twenty-five dollars", Lang::En, 2500, Currency::Usd),
+        ("yirmi beş lira", Lang::Tr, 2500, Currency::Try),
+        ("on beş lira", Lang::Tr, 1500, Currency::Try),
+        ("yüz elli lira", Lang::Tr, 15000, Currency::Try),
+        ("eleven hundred dollars", Lang::En, 110_000, Currency::Usd),
+        (
+            "two thousand and five dollars",
+            Lang::En,
+            200_500,
+            Currency::Usd,
+        ),
+        (
+            "five thousand five hundred dollars",
+            Lang::En,
+            550_000,
+            Currency::Usd,
+        ),
+        (
+            "one hundred and five thousand dollars",
+            Lang::En,
+            10_500_000,
+            Currency::Usd,
+        ),
+    ] {
+        assert_eq!(p(s, l).amount, amt(minor, cur), "{s}");
+    }
+}
+
+/// İnceleme koşulu 5: "minus"/"eksi" sözcüğü ve satır başı tire.
+#[test]
+fn review2_minus_words() {
+    for (s, l) in [
+        ("minus 250 dollars", Lang::En),
+        ("minus $250", Lang::En),
+        ("eksi 250 lira", Lang::Tr),
+        ("eksi iki yüz lira", Lang::Tr),
+        ("- 250 TL", Lang::Tr),
+    ] {
+        assert_eq!(p(s, l).amount, Field::Ambiguous, "{s}");
+    }
+    assert_eq!(
+        p("Yemek - 250 TL", Lang::Tr).amount,
+        amt(25000, Currency::Try)
+    );
+}
+
 #[test]
 fn non_field_numbers() {
     for s in [

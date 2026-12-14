@@ -240,5 +240,19 @@
 {"lang":"tr","text":"5 saatte bitirdim","duration":18000},
 {"lang":"tr","text":"20 dakikada geldim","duration":1200},
 {"lang":"en","text":"Drank two glasses of water","quantity":"2 glass"},
-{"lang":"en","text":"Walked 2 meters past the minuteman","quantity":"2 m"}
+{"lang":"en","text":"Walked 2 meters past the minuteman","quantity":"2 m"},
+{"lang":"en","text":"It cost 5 dollars, 50 cents","ambiguous":["amount"]},
+{"lang":"en","text":"Paid $5, fifty cents for gum","ambiguous":["amount"]},
+{"lang":"en","text":"Gum was 5 dollars & 50 cents","ambiguous":["amount"]},
+{"lang":"tr","text":"Sakız 5 TL, 50 kuruş tuttu","ambiguous":["amount"]},
+{"lang":"en","text":"It was five fifty dollars","ambiguous":["amount"]},
+{"lang":"en","text":"I paid twenty five dollars","amount":"2500 USD"},
+{"lang":"en","text":"I paid twenty-five dollars","amount":"2500 USD"},
+{"lang":"tr","text":"Yirmi beş lira verdim","amount":"2500 TRY"},
+{"lang":"en","text":"It cost one hundred and five hundred dollars","ambiguous":["amount"]},
+{"lang":"en","text":"It cost two thousand and five dollars","amount":"200500 USD"},
+{"lang":"en","text":"He walked ten thousand thousand thousand steps","ambiguous":["quantity"]},
+{"lang":"en","text":"Refund of minus 250 dollars","ambiguous":["amount"]},
+{"lang":"tr","text":"Hesap eksi 250 lira oldu","ambiguous":["amount"]},
+{"lang":"tr","text":"- 250 TL market","ambiguous":["amount"]}
 ]
