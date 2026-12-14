@@ -2,6 +2,8 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lifeos/shared/design/life_strings.dart';
+import 'package:lifeos/shared/design/life_strings_varlik_b.dart';
 
 // YENI-20: the custom-tracking feature is called "Ölçüm" / "Measurement" in
 // user-visible copy. Third-party product names (e.g. Loop Habit Tracker) and
@@ -59,6 +61,17 @@ void main() {
         if (old.hasMatch(e.value)) e.key,
     ];
     expect(offenders, isEmpty);
+  });
+
+  test('LifeStrings varlık sabitleri de Ölçüm / measurement der', () {
+    const tr = LifeStrings(true);
+    const en = LifeStrings(false);
+    expect(tr.trkEmptyActive, 'Henüz ölçüm yok.');
+    expect(tr.trkEmptyArchived, 'Arşivde ölçüm yok.');
+    expect(tr.trkNotFound, 'Ölçüm bulunamadı.');
+    expect(en.trkEmptyActive, 'No measurements yet.');
+    expect(en.trkEmptyArchived, 'No archived measurements.');
+    expect(en.trkNotFound, 'Measurement not found.');
   });
 
   test('tr: feature titles use Ölçüm', () {
