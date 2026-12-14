@@ -6,6 +6,7 @@ import 'package:url_launcher/url_launcher.dart';
 import 'package:lifeos/core/config/legal_urls.dart';
 import 'package:lifeos/core/error/app_failure_from.dart';
 import 'package:lifeos/core/error/app_failure_message.dart';
+import 'package:lifeos/core/services/app_refresh.dart';
 import 'package:lifeos/core/services/premium_service.dart';
 import 'package:lifeos/core/services/subscription_service.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
@@ -287,7 +288,13 @@ class _PaywallScreenState extends ConsumerState<PaywallScreen> {
     AppLocalizations l10n,
     AsyncValue<List<SubscriptionProduct>> productsAsync,
   ) {
-    final alreadyEntitled = ref.watch(isPremiumProvider);
+    // premiumServiceProvider sabittir; yetki Hive'da yaşar ve değişince yalnız
+    // appRefreshProvider bildirir — taze okuma için ikisi birlikte izlenir.
+    // Satılan ürün Pro'dur: yalnız Pro iken satın alma engellenir (Plus
+    // tutucusu önceki gibi Pro alabilir).
+    ref.watch(appRefreshProvider);
+    final alreadyEntitled =
+        ref.watch(premiumServiceProvider).currentTier == PremiumTier.pro;
     final products = productsAsync.value;
     final loading = productsAsync.isLoading;
     final failed =
@@ -481,7 +488,9 @@ class _PaywallScreenState extends ConsumerState<PaywallScreen> {
     setState(() => _errorMessage = null);
 
     // Savunma denetimi: etkin yetki varsa purchase() asla çağrılmaz.
-    if (ref.read(isPremiumProvider)) return;
+    if (ref.read(premiumServiceProvider).currentTier == PremiumTier.pro) {
+      return;
+    }
 
     final productsAsync = ref.read(subscriptionProductsProvider);
     final products = productsAsync.value ?? const [];
