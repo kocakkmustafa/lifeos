@@ -284,6 +284,126 @@ fn review_conditions() {
     assert_eq!(amount("5 TL 50 kuruş", Lang::Tr), Field::Ambiguous);
 }
 
+/// Codex P2 #1: eksi işaretli önek paralı tutar kesin değer olmaz.
+#[test]
+fn codex_p2_negative_prefix_currency() {
+    for (s, l) in [
+        ("-$250", Lang::En),
+        ("- $250", Lang::En),
+        ("-₺75", Lang::Auto),
+        ("-USD 250", Lang::Auto),
+        ("Spent -$250 today", Lang::En),
+    ] {
+        assert_eq!(p(s, l).amount, Field::Ambiguous, "{s}");
+    }
+    // ayraç tire ve eksi olmayanlar bozulmaz
+    assert_eq!(
+        p("Lunch - $250", Lang::En).amount,
+        amt(25000, Currency::Usd)
+    );
+    assert_eq!(p("$250", Lang::En).amount, amt(25000, Currency::Usd));
+    // para simgesinden sonra eksi: kesin değer yok
+    assert_ne!(p("USD -250", Lang::Auto).amount, amt(25000, Currency::Usd));
+    assert!(!matches!(p("USD -250", Lang::Auto).amount, Field::Value(_)));
+}
+
+/// Codex P2 #2: "and" ile bağlanan yazıyla sayılar.
+#[test]
+fn codex_p2_and_in_number_words() {
+    assert_eq!(
+        p("one hundred and fifty dollars", Lang::En).amount,
+        amt(15000, Currency::Usd)
+    );
+    assert_eq!(
+        p("a hundred and fifty dollars", Lang::En).amount,
+        amt(15000, Currency::Usd)
+    );
+    assert_eq!(
+        p("two hundred and fifty dollars", Lang::Auto).amount,
+        amt(25000, Currency::Usd)
+    );
+    assert_eq!(
+        p("one thousand and twenty steps", Lang::En).quantity,
+        qty("1020", Unit::Steps)
+    );
+    // sayı and sayı: bölünüp parça değer üretilmez
+    assert_eq!(
+        p("five and fifty dollars", Lang::En).amount,
+        Field::Ambiguous
+    );
+    assert_eq!(p("5 and 50 dollars", Lang::En).amount, Field::Ambiguous);
+    // TR bozulmaz
+    assert_eq!(
+        p("yüz elli lira", Lang::Tr).amount,
+        amt(15000, Currency::Try)
+    );
+    // "and a half" ve süre birleştirici bozulmaz
+    assert_eq!(
+        p("two and a half hours", Lang::En).duration_seconds,
+        Field::Value(9000)
+    );
+    assert_eq!(
+        p("1 hour and 15 minutes", Lang::En).duration_seconds,
+        Field::Value(4500)
+    );
+}
+
+/// Codex P2 #3: yazıyla alt birim eklenmiş bileşik tutar.
+#[test]
+fn codex_p2_written_subunit() {
+    for (s, l) in [
+        ("5 dollars and fifty cents", Lang::En),
+        ("5 dollars fifty cents", Lang::En),
+        ("$5 and fifty cents", Lang::En),
+        ("5 dolar elli sent", Lang::Tr),
+        ("5 lira elli kuruş", Lang::Tr),
+        ("5 lira ve elli kuruş", Lang::Tr),
+        ("5 dollars and 50 cents", Lang::En),
+    ] {
+        assert_eq!(p(s, l).amount, Field::Ambiguous, "{s}");
+    }
+    assert_eq!(p("5 dolar", Lang::Tr).amount, amt(500, Currency::Usd));
+}
+
+/// Codex P2 #4: EN birimlerde yalnız çekimler ("" ve "s"); kelime başı eşleşmesi yok.
+#[test]
+fn codex_p2_en_unit_suffixes() {
+    for s in [
+        "a secondary task",
+        "2 secondary tasks",
+        "an hourly rate",
+        "2 hourly checks",
+        "a minuteman",
+        "3 minutely",
+    ] {
+        assert_eq!(p(s, Lang::En).duration_seconds, Field::Absent, "{s}");
+        assert_eq!(p(s, Lang::Auto).duration_seconds, Field::Absent, "{s}");
+    }
+    assert_eq!(p("5 metered parking", Lang::En).quantity, Field::Absent);
+    assert_eq!(p("a second", Lang::En).duration_seconds, Field::Value(1));
+    assert_eq!(p("5 seconds", Lang::En).duration_seconds, Field::Value(5));
+    assert_eq!(p("an hour", Lang::En).duration_seconds, Field::Value(3600));
+    assert_eq!(p("2 hours", Lang::En).duration_seconds, Field::Value(7200));
+    assert_eq!(p("3 minutes", Lang::En).duration_seconds, Field::Value(180));
+    assert_eq!(p("three glasses", Lang::En).quantity, qty("3", Unit::Glass));
+    assert_eq!(p("2 meters", Lang::En).quantity, qty("2", Unit::M));
+    assert_eq!(p("3 kilometres", Lang::En).quantity, qty("3", Unit::Km));
+    // TR ekleri eskisi gibi
+    assert_eq!(
+        p("5 saatte", Lang::Tr).duration_seconds,
+        Field::Value(18000)
+    );
+    assert_eq!(
+        p("20 dakikada", Lang::Tr).duration_seconds,
+        Field::Value(1200)
+    );
+    assert_eq!(
+        p("3 saniyede", Lang::Auto).duration_seconds,
+        Field::Value(3)
+    );
+    assert_eq!(p("2 bardakta", Lang::Tr).quantity, qty("2", Unit::Glass));
+}
+
 #[test]
 fn non_field_numbers() {
     for s in [

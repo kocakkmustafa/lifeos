@@ -193,6 +193,17 @@ impl<'a> Ctx<'a> {
             if tens_then_hyphen_unit {
                 j += 1;
             }
+            // "one hundred and fifty", "one thousand and twenty": yüz/bin'den sonra "and" bağlar.
+            let and_joins = self.en()
+                && matches!(nw, NumWord::Hundred | NumWord::Thousand)
+                && self.word_is(j, "and")
+                && self
+                    .word(j + 1)
+                    .and_then(|w| numword(w, self.lang))
+                    .is_some_and(|n| matches!(n, NumWord::Unit(_) | NumWord::Tens(_)));
+            if and_joins {
+                j += 1;
+            }
         }
         if j == i {
             return None;
@@ -235,7 +246,20 @@ impl<'a> Ctx<'a> {
         let after_magnitude = i
             .checked_sub(1)
             .is_some_and(|p| self.word(p).is_some_and(is_magnitude_word));
-        if before || after || negative || after_magnitude {
+        // "five and fifty dollars": sayıdan sonra "and" ile gelen sayı bileşik olabilir; belirsiz.
+        let after_and_number = i.checked_sub(2).is_some_and(|p| {
+            self.en()
+                && self
+                    .toks
+                    .get(p + 1)
+                    .is_some_and(|t| matches!(&t.kind, Kind::Word(w) if w == "and"))
+                && self.toks.get(p).is_some_and(|t| match &t.kind {
+                    Kind::Num(_) => true,
+                    Kind::Word(w) => numword(w, self.lang).is_some(),
+                    Kind::Sym(_) => false,
+                })
+        });
+        if before || after || negative || after_magnitude || after_and_number {
             nv = Nv::Amb;
         }
         Some((nv, j, single_on))
@@ -561,12 +585,17 @@ impl<'a> Ctx<'a> {
         } else {
             end
         };
-        self.numraw(k)?;
+        // Alt birim sayısı rakamla ("50 cents") ya da yazıyla ("fifty cents", "elli sent").
+        let after_num = if self.numraw(k).is_some() {
+            k + 1
+        } else {
+            self.numwords(k)?.1
+        };
         matches!(
-            self.word(k + 1),
+            self.word(after_num),
             Some("cent" | "cents" | "kurus" | "sent" | "pence")
         )
-        .then_some(k + 2)
+        .then_some(after_num + 1)
     }
 
     fn amount_cand(nv: &Nv, currency: Currency) -> Cand<Amount> {
@@ -590,6 +619,12 @@ impl<'a> Ctx<'a> {
             if let Some((nv, j, _)) = self.num_at(i + 1) {
                 if self.is_rate(j) {
                     return None;
+                }
+                // "-$250", "-₺75", "- $250": eksi tutar desteklenmez. Ayraç tire ("Yemek - $250") değer sayılır.
+                let minus_before = i.checked_sub(1).is_some_and(|p| self.sym(p) == Some('-'));
+                let glued = self.toks.get(i).is_some_and(|t| t.glued);
+                if minus_before && (glued || i == 1) {
+                    return Some((Cand::Amb, j - i));
                 }
                 // "$5k", "$5M", "$5 thousand", "₺5 bin": büyüklük eki → belirsiz.
                 if self.magnitude_at(j) {

@@ -110,6 +110,25 @@ const UNITS: &[Entry] = &[
     e("hour", Dur(3600), E, true),
 ];
 
+/// Kök + ek eşleşmesi. İngilizce kullanımda yalnız çekimler ("" ve "s"; "glasses" için "es"):
+/// "secondary", "hourly", "minuteman" birim değildir. TR ekleri (en çok 3 harf) Tr etiketli
+/// girdilerde her kipte, ortak girdilerde `En` dışı kiplerde serbest.
+fn suffix_ok(en: &Entry, word: &str, lang: Lang) -> bool {
+    let Some(rest) = word.strip_prefix(en.stem) else {
+        return false;
+    };
+    if rest.len() > 3 {
+        return false;
+    }
+    let english_inflection =
+        rest.is_empty() || rest == "s" || (rest == "es" && en.stem.ends_with('s'));
+    match en.tag {
+        Tag::En => english_inflection,
+        Tag::Tr => true,
+        Tag::Both => lang != Lang::En || english_inflection,
+    }
+}
+
 /// `word` katlanmış, `raw` özgün yazım. Büyük `G` (5G) gram sayılmaz; `try` yalnız `TRY` (fiil değil).
 pub(super) fn lookup_unit(word: &str, raw: &str, lang: Lang) -> Option<(UnitKind, Tag)> {
     for en in UNITS {
@@ -117,7 +136,7 @@ pub(super) fn lookup_unit(word: &str, raw: &str, lang: Lang) -> Option<(UnitKind
             continue;
         }
         let hit = if en.suffix {
-            word.starts_with(en.stem) && word.len() - en.stem.len() <= 3
+            suffix_ok(en, word, lang)
         } else {
             word == en.stem
         };
