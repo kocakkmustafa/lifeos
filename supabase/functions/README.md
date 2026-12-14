@@ -276,11 +276,23 @@ function sources and fails in both directions: code that does something the
 table does not list, and a table row the code no longer backs. A new table,
 operation or RPC therefore needs a row in the same pull request.
 
+delete-account's user-data cleanup goes through one narrow SECURITY DEFINER RPC,
+`delete_account_cleanup_step` (service_role only), instead of table DML; its
+step list is kept equal to `deletion_contract.ts` by
+`delete-account/deletion_cleanup_rpc_test.ts`. A per-function database role is
+a later slice (YENI-50). Deploy order for this slice: first the migration
+`20261214010000` (H1, live migration), then `supabase functions deploy
+delete-account`; the reverse order breaks account deletion because the RPC does
+not exist yet (every step errors, so the auth user is kept and the request
+answers 500). Rollback is safe: the table DML grants were not removed in this
+slice.
+
 What the test can and cannot see. It reads the call shapes the code uses
-today: `.from("t").op(`, `.from(<value>).op(` (the tables named in
-`delete-account/deletion_contract.ts`, each with the operation its step
-implies: `nullify: true` updates, every other step deletes), `rpc("name"`,
-`.auth.admin`, with type arguments, line breaks and comments handled. It
+today: `.from("t").op(`, `rpc("name"`, `.auth.admin`, with type arguments,
+line breaks and comments handled. It can still read `.from(<value>).op(` against
+a source declared as `dynamicTablesFrom` (the tables of a step list, each with
+the operation its step implies), but no function uses that form now:
+delete-account's cleanup moved into the RPC. It
 **reports** instead of passing a `.from(` or `rpc(` of any other shape, a raw
 `/rest/v1/` (other than `/rest/v1/rpc/`) or `/auth/v1/admin` path, and any
 table, rpc or admin call inside `_shared/`. It **cannot** see a client reached
@@ -306,10 +318,10 @@ mapping differ. It cannot see a key read through an alias, code outside
 What the table is not:
 - Until the keys exist (LIFE-192a, founder step) every function still holds the
   same `service_role` key, and even afterwards the table records what each
-  function is meant to do; it does not enforce it at the database. The narrow
-  `SECURITY DEFINER` RPCs that replace direct table access with the service key,
-  and the per-function roles and `GRANT` migration, remain open work (LIFE-192
-  decision A). Per-function `sb_secret_…` keys would separate rotation only:
+  function is meant to do; it does not enforce it at the database. For
+  delete-account the narrow `SECURITY DEFINER` RPC now replaces direct table
+  access; for the other functions that work, and the per-function roles and
+  `GRANT` migration, remain open work (LIFE-192 decision A). Per-function `sb_secret_…` keys would separate rotation only:
   the docs map every secret key to the built-in `service_role` role
   ("Secret keys authorize access to your project's data through the built-in
   `service_role` Postgres role.", api-keys page).
@@ -385,7 +397,7 @@ https://<project-ref>.supabase.co/functions/v1/google-rtdn
 deno check --frozen --config supabase/functions/apple-asn-v2/deno.json supabase/functions/apple-asn-v2/index.ts
 deno test --frozen --no-prompt --config supabase/functions/ai-gateway/deno.json supabase/functions/ai-gateway/
 deno test --frozen --no-prompt --config supabase/functions/google-rtdn/deno.json supabase/functions/google-rtdn/
-deno test --frozen --no-prompt --config supabase/functions/delete-account/deno.json supabase/functions/delete-account/
+deno test --frozen --no-prompt --allow-read=supabase/migrations/20261214010000_delete_account_cleanup_rpc.sql --config supabase/functions/delete-account/deno.json supabase/functions/delete-account/
 deno test --frozen --no-prompt --allow-read=supabase/functions/mcp/testdata --config supabase/functions/mcp/deno.json supabase/functions/mcp/
 deno test --frozen --no-prompt --allow-read=supabase/functions,supabase/config.toml,docs/AI_GATEWAY.md supabase/functions/_shared/
 ```
