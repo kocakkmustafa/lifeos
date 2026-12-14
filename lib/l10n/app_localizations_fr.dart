@@ -14853,4 +14853,19 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get consentCardClassRelationships => 'relations';
+
+  @override
+  String get settingsGroupAccount => 'Compte';
+
+  @override
+  String get settingsGroupMyData => 'Mes données';
+
+  @override
+  String get settingsGroupPrivacyConsent => 'Confidentialité et consentement';
+
+  @override
+  String get settingsGroupAppearanceLanguage => 'Apparence et langue';
+
+  @override
+  String get settingsGroupSubscription => 'Abonnement';
 }

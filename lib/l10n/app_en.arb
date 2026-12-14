@@ -7346,6 +7346,26 @@
   "consentCardClassHealth": "health",
   "consentCardClassFinance": "finance",
   "consentCardClassRelationships": "relationship",
+  "settingsGroupAccount": "Account",
+  "@settingsGroupAccount": {
+    "description": "Settings screen section label: account group."
+  },
+  "settingsGroupMyData": "My data",
+  "@settingsGroupMyData": {
+    "description": "Settings screen section label: the user's own data group."
+  },
+  "settingsGroupPrivacyConsent": "Privacy and consent",
+  "@settingsGroupPrivacyConsent": {
+    "description": "Settings screen section label: privacy and consent group."
+  },
+  "settingsGroupAppearanceLanguage": "Appearance and language",
+  "@settingsGroupAppearanceLanguage": {
+    "description": "Settings screen section label: appearance and language group."
+  },
+  "settingsGroupSubscription": "Subscription",
+  "@settingsGroupSubscription": {
+    "description": "Settings screen section label: subscription group."
+  },
   "@consentCardBody": {
     "placeholders": {
       "classes": {

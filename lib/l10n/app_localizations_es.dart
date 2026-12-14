@@ -14800,6 +14800,21 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get consentCardClassRelationships => 'relaciones';
+
+  @override
+  String get settingsGroupAccount => 'Cuenta';
+
+  @override
+  String get settingsGroupMyData => 'Mis datos';
+
+  @override
+  String get settingsGroupPrivacyConsent => 'Privacidad y consentimiento';
+
+  @override
+  String get settingsGroupAppearanceLanguage => 'Apariencia e idioma';
+
+  @override
+  String get settingsGroupSubscription => 'Suscripción';
 }
 
 /// The translations for Spanish Castilian, as used in Latin America and the Caribbean (`es_419`).
@@ -29598,4 +29613,19 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
 
   @override
   String get consentCardClassRelationships => 'relaciones';
+
+  @override
+  String get settingsGroupAccount => 'Cuenta';
+
+  @override
+  String get settingsGroupMyData => 'Mis datos';
+
+  @override
+  String get settingsGroupPrivacyConsent => 'Privacidad y consentimiento';
+
+  @override
+  String get settingsGroupAppearanceLanguage => 'Apariencia e idioma';
+
+  @override
+  String get settingsGroupSubscription => 'Suscripción';
 }

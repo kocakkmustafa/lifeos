@@ -14229,4 +14229,19 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get consentCardClassRelationships => '人間関係';
+
+  @override
+  String get settingsGroupAccount => 'アカウント';
+
+  @override
+  String get settingsGroupMyData => '自分のデータ';
+
+  @override
+  String get settingsGroupPrivacyConsent => 'プライバシーと同意';
+
+  @override
+  String get settingsGroupAppearanceLanguage => '表示と言語';
+
+  @override
+  String get settingsGroupSubscription => 'サブスクリプション';
 }

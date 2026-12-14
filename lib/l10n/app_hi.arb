@@ -6337,6 +6337,11 @@
   "consentCardClassHealth": "स्वास्थ्य",
   "consentCardClassFinance": "वित्त",
   "consentCardClassRelationships": "रिश्ते",
+  "settingsGroupAccount": "खाता",
+  "settingsGroupMyData": "मेरा डेटा",
+  "settingsGroupPrivacyConsent": "गोपनीयता और सहमति",
+  "settingsGroupAppearanceLanguage": "दिखावट और भाषा",
+  "settingsGroupSubscription": "सदस्यता",
   "@consentCardBody": {
     "placeholders": {
       "classes": {

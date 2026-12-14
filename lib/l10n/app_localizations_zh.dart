@@ -14074,6 +14074,21 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get consentCardClassRelationships => '人际关系';
+
+  @override
+  String get settingsGroupAccount => '账号';
+
+  @override
+  String get settingsGroupMyData => '我的数据';
+
+  @override
+  String get settingsGroupPrivacyConsent => '隐私与授权';
+
+  @override
+  String get settingsGroupAppearanceLanguage => '外观与语言';
+
+  @override
+  String get settingsGroupSubscription => '订阅';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hans`).
@@ -28146,4 +28161,19 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get consentCardClassRelationships => '人际关系';
+
+  @override
+  String get settingsGroupAccount => '账号';
+
+  @override
+  String get settingsGroupMyData => '我的数据';
+
+  @override
+  String get settingsGroupPrivacyConsent => '隐私与授权';
+
+  @override
+  String get settingsGroupAppearanceLanguage => '外观与语言';
+
+  @override
+  String get settingsGroupSubscription => '订阅';
 }

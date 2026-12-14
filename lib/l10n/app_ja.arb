@@ -6337,6 +6337,11 @@
   "consentCardClassHealth": "健康",
   "consentCardClassFinance": "お金",
   "consentCardClassRelationships": "人間関係",
+  "settingsGroupAccount": "アカウント",
+  "settingsGroupMyData": "自分のデータ",
+  "settingsGroupPrivacyConsent": "プライバシーと同意",
+  "settingsGroupAppearanceLanguage": "表示と言語",
+  "settingsGroupSubscription": "サブスクリプション",
   "@consentCardBody": {
     "placeholders": {
       "classes": {
