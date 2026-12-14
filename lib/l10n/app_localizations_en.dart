@@ -7981,6 +7981,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get pw2GoPro => 'Go Premium';
 
   @override
+  String get pw2AlreadyPremium => 'You\'re already Premium';
+
+  @override
   String get pw2GoPlus => 'Go Plus';
 
   @override

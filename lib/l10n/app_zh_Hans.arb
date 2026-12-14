@@ -4362,6 +4362,7 @@
   "pw2TrialCta": "免费试用 14 天",
   "pw2OfferConfirmationNote": "确认前，商店会显示价格、计费条款及你可享用的优惠。",
   "pw2GoPro": "升级至 Premium",
+  "pw2AlreadyPremium": "你已是 Premium 用户",
   "pw2GoPlus": "升级至 Plus",
   "pw2PriceCaption": "{price}/月 · 自动续订 · 随时可取消",
   "pw2PriceCaptionYearly": "{price}/年 · 自动续订 · 随时可取消",

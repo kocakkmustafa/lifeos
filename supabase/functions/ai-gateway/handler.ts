@@ -94,6 +94,18 @@ export type Provider = {
     onEstimate?(tokens: number): Promise<boolean>;
   }): Promise<{ result: unknown; inputTokens: number; outputTokens: number }>;
 };
+// The provider answered with a receipted, measured usage but the output is
+// unusable (bad JSON/shape) or the model refused. Carries only a fixed kind
+// and the numeric usage; never model text.
+export type ModelOutputKind = "model_output_invalid" | "model_refused";
+export class ModelOutputError extends Error {
+  constructor(
+    readonly kind: ModelOutputKind,
+    readonly usage: { inputTokens: number; outputTokens: number },
+  ) {
+    super(kind);
+  }
+}
 export type Reservation = { outcome: string; lease?: string };
 export type Dependencies = {
   providerDeadlineMs?: number; // Test port may shorten; production maximum is 20s.
@@ -720,6 +732,31 @@ export function createAiGateway(deps: Dependencies) {
         return false;
       } // No proof/DB confirmation: keep the hold.
     };
+    // Measured spend on an unusable/refused answer is settled as real usage;
+    // null = usage not provable, caller falls back to the uncertain rule.
+    const settleRejected = async (
+      kind: ModelOutputKind,
+      u: { inputTokens: number; outputTokens: number },
+    ): Promise<Response | null> => {
+      if (
+        (p.provider === "anthropic" && p.model === "claude-haiku-5-5" &&
+          !estimateConfirmed) ||
+        !count(u.inputTokens) || !count(u.outputTokens) ||
+        u.inputTokens > p.input_context_ceiling_tokens! ||
+        u.outputTokens > p.max_output_tokens!
+      ) return null;
+      const cost = usageCost(p, u.inputTokens, u.outputTokens);
+      if (!count(cost)) return null;
+      let ok = false;
+      try {
+        ok = await deps.settle(caller!, id, lease, cost, "succeeded", u);
+      } catch { /* treated as unsettled below */ }
+      if (!ok) {
+        await reconcile();
+        return json(503, "settlement_unavailable");
+      }
+      return json(kind === "model_refused" ? 422 : 502, kind);
+    };
     try {
       // Exactly one provider attempt. No automatic fallback provider or retries.
       // Output tokens MUST include thinking/reasoning if an adapter ever allows it.
@@ -765,11 +802,20 @@ export function createAiGateway(deps: Dependencies) {
           !estimateConfirmed) ||
         !count(out.inputTokens) || !count(out.outputTokens) ||
         out.inputTokens > p.input_context_ceiling_tokens! ||
-        out.outputTokens > p.max_output_tokens! ||
+        out.outputTokens > p.max_output_tokens!
+      ) throw new Error("output");
+      if (
         !validResult(task, out.result) ||
         new TextEncoder().encode(JSON.stringify(out.result)).byteLength >
           p.max_output_bytes!
-      ) throw new Error("output");
+      ) {
+        const rejected = await settleRejected("model_output_invalid", {
+          inputTokens: out.inputTokens,
+          outputTokens: out.outputTokens,
+        });
+        if (rejected) return rejected;
+        throw new Error("output");
+      }
       const cost = usageCost(p, out.inputTokens, out.outputTokens);
       if (!count(cost)) throw new Error("usage");
       // Never clip known debt to the estimate. SQL records actual usage/cost
@@ -795,6 +841,10 @@ export function createAiGateway(deps: Dependencies) {
         estimateConfirmed,
         terminal: Boolean(terminal),
       }));
+      if (error instanceof ModelOutputError) {
+        const rejected = await settleRejected(error.kind, error.usage);
+        if (rejected) return rejected;
+      }
       // An HTTP error/abort is not proof of zero bill. Keep/charge the entire
       // estimated reservation (SQL reads the row, never stale local amount); never free it for a client retry or on a timer.
       try {

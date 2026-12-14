@@ -8055,6 +8055,9 @@ class AppLocalizationsDe extends AppLocalizations {
   String get pw2GoPro => 'Premium wählen';
 
   @override
+  String get pw2AlreadyPremium => 'Du hast bereits Premium';
+
+  @override
   String get pw2GoPlus => 'Plus wählen';
 
   @override

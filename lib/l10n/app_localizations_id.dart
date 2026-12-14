@@ -8016,6 +8016,9 @@ class AppLocalizationsId extends AppLocalizations {
   String get pw2GoPro => 'Beralih ke Premium';
 
   @override
+  String get pw2AlreadyPremium => 'Kamu sudah Premium';
+
+  @override
   String get pw2GoPlus => 'Beralih ke Plus';
 
   @override
