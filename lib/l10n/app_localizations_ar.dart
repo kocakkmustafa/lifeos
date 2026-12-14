@@ -414,6 +414,31 @@ class AppLocalizationsAr extends AppLocalizations {
       'ارتباط وليس سببية — إشارة تستحق المتابعة، وليست تشخيصًا.';
 
   @override
+  String get brainInsightConfHigh => 'ثقة عالية';
+
+  @override
+  String get brainInsightConfMedium => 'ثقة متوسطة';
+
+  @override
+  String get brainInsightConfLow => 'ثقة منخفضة';
+
+  @override
+  String get brainInsightConfUncertain => 'غير مؤكد';
+
+  @override
+  String brainInsightConfDays(Object n) {
+    return 'بيانات $n يومًا';
+  }
+
+  @override
+  String brainInsightConfInsufficient(Object n) {
+    return 'بيانات غير كافية ($n يومًا) — لا يُزعم وجود علاقة';
+  }
+
+  @override
+  String get brainInsightConfNotCausationShort => 'علاقة وليست سببًا';
+
+  @override
   String brainInsightSentenceLaggedPositive(Object a, Object b) {
     return 'بعد يوم يكون فيه \"$a\" أعلى، يميل \"$b\" إلى الارتفاع في اليوم التالي.';
   }

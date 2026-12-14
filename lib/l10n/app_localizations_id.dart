@@ -419,6 +419,31 @@ class AppLocalizationsId extends AppLocalizations {
       'Korelasi, bukan sebab akibat — sinyal yang layak diamati, bukan diagnosis.';
 
   @override
+  String get brainInsightConfHigh => 'Keyakinan tinggi';
+
+  @override
+  String get brainInsightConfMedium => 'Keyakinan sedang';
+
+  @override
+  String get brainInsightConfLow => 'Keyakinan rendah';
+
+  @override
+  String get brainInsightConfUncertain => 'Belum pasti';
+
+  @override
+  String brainInsightConfDays(Object n) {
+    return '$n hari data';
+  }
+
+  @override
+  String brainInsightConfInsufficient(Object n) {
+    return 'Data belum cukup ($n hari) — tidak ada hubungan yang diklaim';
+  }
+
+  @override
+  String get brainInsightConfNotCausationShort => 'Hubungan, bukan sebab';
+
+  @override
   String brainInsightSentenceLaggedPositive(Object a, Object b) {
     return 'Setelah hari dengan \"$a\" lebih tinggi, \"$b\" cenderung lebih tinggi keesokan harinya.';
   }

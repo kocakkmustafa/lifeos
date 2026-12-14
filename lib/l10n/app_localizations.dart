@@ -825,6 +825,48 @@ abstract class AppLocalizations {
   /// **'Correlation, not causation — a signal worth watching, not a diagnosis.'**
   String get brainInsightNotCausation;
 
+  /// No description provided for @brainInsightConfHigh.
+  ///
+  /// In en, this message translates to:
+  /// **'High confidence'**
+  String get brainInsightConfHigh;
+
+  /// No description provided for @brainInsightConfMedium.
+  ///
+  /// In en, this message translates to:
+  /// **'Medium confidence'**
+  String get brainInsightConfMedium;
+
+  /// No description provided for @brainInsightConfLow.
+  ///
+  /// In en, this message translates to:
+  /// **'Low confidence'**
+  String get brainInsightConfLow;
+
+  /// No description provided for @brainInsightConfUncertain.
+  ///
+  /// In en, this message translates to:
+  /// **'Uncertain'**
+  String get brainInsightConfUncertain;
+
+  /// Number of matched days of data behind a relationship (n). Shown on the insight card.
+  ///
+  /// In en, this message translates to:
+  /// **'{n} days of data'**
+  String brainInsightConfDays(Object n);
+
+  /// Shown instead of an insight sentence when fewer than 14 matched days exist. Must not claim a relationship.
+  ///
+  /// In en, this message translates to:
+  /// **'Not enough data ({n} days) — no relationship claimed'**
+  String brainInsightConfInsufficient(Object n);
+
+  /// No description provided for @brainInsightConfNotCausationShort.
+  ///
+  /// In en, this message translates to:
+  /// **'A relationship, not a cause'**
+  String get brainInsightConfNotCausationShort;
+
   /// Insight sentence for a next-day (lag 1) positive association. Never implies causation.
   ///
   /// In en, this message translates to:

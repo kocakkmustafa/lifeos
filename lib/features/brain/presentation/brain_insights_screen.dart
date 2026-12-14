@@ -10,6 +10,7 @@ import 'package:intl/intl.dart';
 
 import 'package:lifeos/domain/ai/amount_like_text.dart';
 import 'package:lifeos/domain/insights/daily_observation.dart';
+import 'package:lifeos/domain/insights/insight_confidence.dart';
 import 'package:lifeos/core/error/app_failure_from.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/shared/widgets/failure_detail.dart';
@@ -296,6 +297,20 @@ String _insightSentence(
       : l10n.brainInsightSentenceNegative(a, b);
 }
 
+/// LIFE-106: "güven düzeyi · N gün veri · ilişki, neden değil" satırı.
+String _confidenceLine(BuildContext context, CrossMetricInsight ins) {
+  final l10n = AppLocalizations.of(context)!;
+  final level = switch (ins.confidence!.level) {
+    InsightConfidence.high => l10n.brainInsightConfHigh,
+    InsightConfidence.medium => l10n.brainInsightConfMedium,
+    InsightConfidence.low => l10n.brainInsightConfLow,
+    InsightConfidence.uncertain ||
+    InsightConfidence.insufficient => l10n.brainInsightConfUncertain,
+  };
+  return '$level · ${l10n.brainInsightConfDays(ins.n)} · '
+      '${l10n.brainInsightConfNotCausationShort}';
+}
+
 // ─────────────────────────────────────────────────────────────────────────
 // Ekran
 // ─────────────────────────────────────────────────────────────────────────
@@ -387,10 +402,7 @@ class _BrainInsightsScreenState extends ConsumerState<_BrainInsightsBody>
     // Motorun kendi "strong" hükmü (|r|≥0.85) varsa twin "yeni içgörü" nabzı
     // atar (D.3) — UI ayrı bir eşik uydurmaz, tek doğruluk kaynağı motor.
     final hasStrongInsight =
-        insightsAsync.asData?.value.insights.any(
-          (i) => i.verdict == CorrelationVerdict.strong,
-        ) ??
-        false;
+        insightsAsync.asData?.value.insights.any((i) => i.isStrong) ?? false;
 
     final l10n = AppLocalizations.of(context)!;
     final ls = LifeStrings.of(context);
@@ -574,8 +586,7 @@ class _InsightsSection extends StatelessWidget {
   final VoidCallback onToggleStrong;
   final void Function(CrossMetricInsight) onHide;
 
-  bool _isStrong(CrossMetricInsight i) =>
-      i.verdict == CorrelationVerdict.strong;
+  bool _isStrong(CrossMetricInsight i) => i.isStrong;
   String _key(CrossMetricInsight i) => i.key;
 
   /// "Yetersiz veri" dürüstlüğü: en çok veriye sahip bekleyen çift için kaç
@@ -778,12 +789,18 @@ class _InsightRowState extends State<_InsightRow> {
                         ),
                         const SizedBox(height: 6),
                         Text(
-                          _insightSentence(
-                            context,
-                            ins,
-                            widget.labelA,
-                            widget.labelB,
-                          ),
+                          // n < 14: ilişki cümlesi kurulmaz (E7); yalnız
+                          // "yetersiz veri (n gün)" denir.
+                          ins.insufficientData
+                              ? AppLocalizations.of(
+                                  context,
+                                )!.brainInsightConfInsufficient(ins.n)
+                              : _insightSentence(
+                                  context,
+                                  ins,
+                                  widget.labelA,
+                                  widget.labelB,
+                                ),
                           style: LifeType.h2(context).copyWith(
                             fontSize: 15,
                             fontStyle: FontStyle.italic,
@@ -791,6 +808,28 @@ class _InsightRowState extends State<_InsightRow> {
                             height: 1.45,
                           ),
                         ),
+                        if (ins.confidence != null &&
+                            !ins.insufficientData) ...[
+                          const SizedBox(height: 6),
+                          Text(
+                            _confidenceLine(context, ins),
+                            key: const ValueKey('insight-confidence'),
+                            style: LifeType.caption(context).copyWith(
+                              color: LifePalette.of(context).inkSecondary,
+                            ),
+                          ),
+                        ] else if (ins.insufficientData) ...[
+                          const SizedBox(height: 6),
+                          Text(
+                            AppLocalizations.of(
+                              context,
+                            )!.brainInsightConfNotCausationShort,
+                            key: const ValueKey('insight-confidence'),
+                            style: LifeType.caption(context).copyWith(
+                              color: LifePalette.of(context).inkSecondary,
+                            ),
+                          ),
+                        ],
                         if (widget.degisimler) ...[
                           const SizedBox(height: 8),
                           Text(
@@ -819,8 +858,7 @@ class _InsightRowState extends State<_InsightRow> {
                                 child: DegisimCipi(
                                   key: const ValueKey('degisim-guven'),
                                   simge: Icons.verified_outlined,
-                                  metin:
-                                      ins.verdict == CorrelationVerdict.strong
+                                  metin: ins.isStrong
                                       ? AppLocalizations.of(
                                           context,
                                         )!.nehirChangesConfStrong
@@ -836,24 +874,26 @@ class _InsightRowState extends State<_InsightRow> {
                     ),
                   ),
                   const SizedBox(width: 10),
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.end,
-                    children: [
-                      Text(conf, style: LifeType.numCaption(context)),
-                      // Güven etiketi = motorun hükmü (strong/candidate) —
-                      // UI kendi eşiğini uydurmaz, hüküm sözcüğünü lokalize eder.
-                      Text(
-                        ins.verdict == CorrelationVerdict.strong
-                            ? AppLocalizations.of(context)!.brainVerdictStrong
-                            : AppLocalizations.of(
-                                context,
-                              )!.brainVerdictCandidate,
-                        style: LifeType.sectionLabel(
-                          context,
-                        ).copyWith(fontSize: 12),
-                      ),
-                    ],
-                  ),
+                  // n < 14: güç/hüküm gösterilmez (güçlü iddia yok).
+                  if (!ins.insufficientData)
+                    Column(
+                      crossAxisAlignment: CrossAxisAlignment.end,
+                      children: [
+                        Text(conf, style: LifeType.numCaption(context)),
+                        // Güven etiketi = motorun hükmü (strong/candidate) —
+                        // UI kendi eşiğini uydurmaz, hüküm sözcüğünü lokalize eder.
+                        Text(
+                          ins.verdict == CorrelationVerdict.strong
+                              ? AppLocalizations.of(context)!.brainVerdictStrong
+                              : AppLocalizations.of(
+                                  context,
+                                )!.brainVerdictCandidate,
+                          style: LifeType.sectionLabel(
+                            context,
+                          ).copyWith(fontSize: 12),
+                        ),
+                      ],
+                    ),
                 ],
               ),
             ),

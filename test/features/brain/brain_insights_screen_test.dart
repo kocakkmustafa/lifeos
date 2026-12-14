@@ -48,12 +48,18 @@ class _FakeEmbedder implements BrainEmbedder {
 ///
 /// sleep/mood değerleri tam aynı yönde (r≈1.0) → BrainInsightService.scan
 /// strong verdict döndürür → ekran bir içgörü kartı gösterir.
-Future<(InMemoryBrainRepository, InMemorySemanticIndex)> _populated() async {
+///
+/// LIFE-106 (E7): güçlü iddia için en az 14 ortak gün gerekir; varsayılan 16
+/// gün (6 günlük örüntü tekrarlanır). [days] = 6 "yetersiz veri" vakasıdır.
+Future<(InMemoryBrainRepository, InMemorySemanticIndex)> _populated({
+  int days = 16,
+}) async {
   final repo = InMemoryBrainRepository();
   final index = InMemorySemanticIndex();
 
-  const sleep = {1: 6.0, 2: 7.0, 3: 8.0, 4: 5.0, 5: 9.0, 6: 7.0};
-  const mood = {1: 6.0, 2: 7.0, 3: 8.0, 4: 5.0, 5: 9.0, 6: 7.0};
+  const pattern = [6.0, 7.0, 8.0, 5.0, 9.0, 7.0];
+  final sleep = {for (var d = 1; d <= days; d++) d: pattern[(d - 1) % 6]};
+  final mood = {for (var d = 1; d <= days; d++) d: pattern[(d - 1) % 6]};
 
   Future<void> add(String kind, Map<int, double> dayToValue) async {
     for (final e in dayToValue.entries) {
@@ -275,7 +281,7 @@ void main() {
     await tester.pump();
 
     expect(find.textContaining('r için %95 aralığı'), findsOneWidget);
-    expect(find.textContaining('yüksek günler (n=4)'), findsOneWidget);
+    expect(find.textContaining('yüksek günler (n=10)'), findsOneWidget);
     expect(find.textContaining('nedensellik değil'), findsWidgets);
   });
 
@@ -312,4 +318,51 @@ void main() {
     expect(find.textContaining('gereken ek gün: 2'), findsOneWidget);
     expect(find.text('UYKU × RUH HALI'), findsNothing);
   });
+
+  testWidgets(
+    'LIFE-106: güven düzeyi + veri günü + "ilişki, neden değil" görünür',
+    (tester) async {
+      _useTallView(tester);
+      final (repo, index) = await _populated(); // 16 ortak gün
+      await tester.pumpWidget(
+        _harness(repo: repo, index: index, embedder: _FakeEmbedder()),
+      );
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 50));
+
+      final line = find.byKey(const ValueKey('insight-confidence'));
+      expect(line, findsOneWidget);
+      final text = tester.widget<Text>(line).data!;
+      // ρ=1, q=0 ama n=16 < 28 → "orta" (yüksek için n ≥ 28 gerekir).
+      expect(text, contains('Orta güven'));
+      expect(text, contains('16 gün veri'));
+      expect(text, contains('İlişki, neden değil'));
+      expect(find.textContaining('yükselme eğiliminde'), findsOneWidget);
+    },
+  );
+
+  testWidgets(
+    'LIFE-106: n<14 → "yetersiz veri (n gün)", güçlü ilişki iddiası yok',
+    (tester) async {
+      _useTallView(tester);
+      final (repo, index) = await _populated(days: 6); // r=1 ama yalnız 6 gün
+      await tester.pumpWidget(
+        _harness(repo: repo, index: index, embedder: _FakeEmbedder()),
+      );
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 50));
+
+      expect(find.textContaining('Yetersiz veri (6 gün)'), findsOneWidget);
+      // İlişki cümlesi, "güçlü/olası" hükmü, güçlü sayacı ve güven düzeyi YOK.
+      expect(find.textContaining('yükselme eğiliminde'), findsNothing);
+      expect(find.text('güçlü'), findsNothing);
+      expect(find.text('olası'), findsNothing);
+      expect(find.textContaining('Güçlü · 1'), findsNothing);
+      expect(find.textContaining('güven ·'), findsNothing);
+      expect(find.textContaining('Orta güven'), findsNothing);
+      expect(find.textContaining('Yüksek güven'), findsNothing);
+      // Dürüstlük ibaresi yine görünür.
+      expect(find.text('İlişki, neden değil'), findsOneWidget);
+    },
+  );
 }

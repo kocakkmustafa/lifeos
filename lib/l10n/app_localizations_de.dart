@@ -423,6 +423,32 @@ class AppLocalizationsDe extends AppLocalizations {
       'Korrelation, keine Ursache — ein beobachtenswertes Signal, keine Diagnose.';
 
   @override
+  String get brainInsightConfHigh => 'Hohe Sicherheit';
+
+  @override
+  String get brainInsightConfMedium => 'Mittlere Sicherheit';
+
+  @override
+  String get brainInsightConfLow => 'Geringe Sicherheit';
+
+  @override
+  String get brainInsightConfUncertain => 'Unsicher';
+
+  @override
+  String brainInsightConfDays(Object n) {
+    return '$n Tage Daten';
+  }
+
+  @override
+  String brainInsightConfInsufficient(Object n) {
+    return 'Zu wenig Daten ($n Tage) — kein Zusammenhang behauptet';
+  }
+
+  @override
+  String get brainInsightConfNotCausationShort =>
+      'Ein Zusammenhang, keine Ursache';
+
+  @override
   String brainInsightSentenceLaggedPositive(Object a, Object b) {
     return 'Nach einem Tag mit höherem „$a“ ist „$b“ am Folgetag tendenziell höher.';
   }

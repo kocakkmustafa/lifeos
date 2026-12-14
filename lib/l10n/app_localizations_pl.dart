@@ -418,6 +418,31 @@ class AppLocalizationsPl extends AppLocalizations {
       'Korelacja, nie przyczynowość — sygnał wart obserwacji, a nie diagnoza.';
 
   @override
+  String get brainInsightConfHigh => 'Wysoka pewność';
+
+  @override
+  String get brainInsightConfMedium => 'Średnia pewność';
+
+  @override
+  String get brainInsightConfLow => 'Niska pewność';
+
+  @override
+  String get brainInsightConfUncertain => 'Niepewne';
+
+  @override
+  String brainInsightConfDays(Object n) {
+    return '$n dni danych';
+  }
+
+  @override
+  String brainInsightConfInsufficient(Object n) {
+    return 'Za mało danych ($n dni) — nie twierdzimy, że istnieje związek';
+  }
+
+  @override
+  String get brainInsightConfNotCausationShort => 'Związek, nie przyczyna';
+
+  @override
   String brainInsightSentenceLaggedPositive(Object a, Object b) {
     return 'Po dniu z wyższym „$a” „$b” następnego dnia bywa zwykle wyższe.';
   }

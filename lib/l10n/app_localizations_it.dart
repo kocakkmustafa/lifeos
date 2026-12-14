@@ -422,6 +422,32 @@ class AppLocalizationsIt extends AppLocalizations {
       'Correlazione, non causalità: un segnale da osservare, non una diagnosi.';
 
   @override
+  String get brainInsightConfHigh => 'Fiducia alta';
+
+  @override
+  String get brainInsightConfMedium => 'Fiducia media';
+
+  @override
+  String get brainInsightConfLow => 'Fiducia bassa';
+
+  @override
+  String get brainInsightConfUncertain => 'Incerto';
+
+  @override
+  String brainInsightConfDays(Object n) {
+    return '$n giorni di dati';
+  }
+
+  @override
+  String brainInsightConfInsufficient(Object n) {
+    return 'Dati insufficienti ($n giorni): nessuna relazione affermata';
+  }
+
+  @override
+  String get brainInsightConfNotCausationShort =>
+      'Una relazione, non una causa';
+
+  @override
   String brainInsightSentenceLaggedPositive(Object a, Object b) {
     return 'Dopo un giorno con \"$a\" più alto, \"$b\" tende a essere più alto il giorno dopo.';
   }

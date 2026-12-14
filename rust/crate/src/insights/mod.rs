@@ -1,0 +1,195 @@
+//! LIFE-106 — içgörü güven düzeyi çekirdeği (Spearman + gecikme + BH-FDR).
+//!
+//! Dart eşi: `lib/domain/insights/insight_confidence.dart`. İkisi
+//! `test/fixtures/insights/confidence_vectors.json` ile eşit çıkar (ρ, p, q için
+//! mutlak tolerans 1e-9; n, durum, düzey birebir). Uygulamaya köprülü değildir
+//! (bağlama LIFE-204). Yalnız ilişkinin güvenilirliğini söyler; nedensellik iddia etmez.
+//!
+//! Kurallar: yerel gün anahtarı `YYYY-MM-DD`; gecikme L ∈ {0,1,2}: x(gün d) ↔ y(gün d+L),
+//! yalnız iki seride de gözlem olan günler (n). n < 14 → yetersiz veri (ρ/p/q/düzey yok).
+//! Sabit seri → ρ tanımsız (`ConstantSeries`), NaN üretilmez. p: t = ρ·sqrt((n−2)/(1−ρ²)),
+//! df = n−2, iki yönlü; |ρ| = 1 → p = 0. q: durumu `Ok` olan testlere BH-FDR.
+
+pub mod fdr;
+pub mod spearman;
+
+#[cfg(test)]
+mod tests;
+
+use std::collections::BTreeMap;
+
+/// Bir ilişkinin gösterilebilmesi için en az eşleşen gün (E7).
+pub const MIN_CONFIDENCE_DAYS: usize = 14;
+/// "Yüksek" düzey için en az eşleşen gün.
+pub const HIGH_CONFIDENCE_DAYS: usize = 28;
+/// Düzey eşikleri (q, kesin küçüktür).
+pub const HIGH_CONFIDENCE_Q: f64 = 0.01;
+pub const MEDIUM_CONFIDENCE_Q: f64 = 0.05;
+pub const LOW_CONFIDENCE_Q: f64 = 0.10;
+/// Taranan gecikmeler (gün).
+pub const INSIGHT_LAGS: [u8; 3] = [0, 1, 2];
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Confidence {
+    Insufficient,
+    Uncertain,
+    Low,
+    Medium,
+    High,
+}
+
+impl Confidence {
+    pub fn as_str(self) -> &'static str {
+        match self {
+            Self::Insufficient => "insufficient",
+            Self::Uncertain => "uncertain",
+            Self::Low => "low",
+            Self::Medium => "medium",
+            Self::High => "high",
+        }
+    }
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Status {
+    Ok,
+    InsufficientDays,
+    ConstantSeries,
+}
+
+impl Status {
+    pub fn as_str(self) -> &'static str {
+        match self {
+            Self::Ok => "ok",
+            Self::InsufficientDays => "insufficient_days",
+            Self::ConstantSeries => "constant_series",
+        }
+    }
+}
+
+/// Tek (çift × gecikme) testinin sonucu.
+#[derive(Clone, Debug, PartialEq)]
+pub struct LagTest {
+    pub n: usize,
+    pub lag: u8,
+    pub status: Status,
+    pub rho: Option<f64>,
+    pub p: Option<f64>,
+    pub q: Option<f64>,
+    pub level: Confidence,
+}
+
+/// Düzey sınıflandırması (yalnız durumu `Ok` olan test için anlamlı).
+pub fn classify(q: f64, n: usize) -> Confidence {
+    if q < HIGH_CONFIDENCE_Q && n >= HIGH_CONFIDENCE_DAYS {
+        Confidence::High
+    } else if q < MEDIUM_CONFIDENCE_Q {
+        Confidence::Medium
+    } else if q < LOW_CONFIDENCE_Q {
+        Confidence::Low
+    } else {
+        Confidence::Uncertain
+    }
+}
+
+/// `YYYY-MM-DD` → takvim günü numarası; geçersizse `None`.
+pub fn day_number(key: &str) -> Option<i64> {
+    let b = key.as_bytes();
+    if b.len() != 10 || b.get(4) != Some(&b'-') || b.get(7) != Some(&b'-') {
+        return None;
+    }
+    let digits = |s: &str| s.bytes().all(|c| c.is_ascii_digit());
+    let (ys, ms, ds) = (key.get(0..4)?, key.get(5..7)?, key.get(8..10)?);
+    if !(digits(ys) && digits(ms) && digits(ds)) {
+        return None;
+    }
+    let y: i64 = ys.parse().ok()?;
+    let m: i64 = ms.parse().ok()?;
+    let d: i64 = ds.parse().ok()?;
+    if !(1..=12).contains(&m) || d < 1 {
+        return None;
+    }
+    let leap = (y % 4 == 0 && y % 100 != 0) || y % 400 == 0;
+    let max_day = match m {
+        2 if leap => 29,
+        2 => 28,
+        4 | 6 | 9 | 11 => 30,
+        _ => 31,
+    };
+    if d > max_day {
+        return None;
+    }
+    // Howard Hinnant, days_from_civil.
+    let yy = if m <= 2 { y - 1 } else { y };
+    let era = yy.div_euclid(400);
+    let yoe = yy - era * 400;
+    let doy = (153 * (m + if m > 2 { -3 } else { 9 }) + 2) / 5 + d - 1;
+    let doe = yoe * 365 + yoe / 4 - yoe / 100 + doy;
+    Some(era * 146_097 + doe - 719_468)
+}
+
+/// x(gün d) ↔ y(gün d + lag) testi. q ve düzey [`apply_fdr`] ile dolar.
+pub fn assess_lag(x: &BTreeMap<String, f64>, y: &BTreeMap<String, f64>, lag: u8) -> LagTest {
+    let y_by_day: BTreeMap<i64, f64> = y
+        .iter()
+        .filter(|(_, v)| v.is_finite())
+        .filter_map(|(k, v)| day_number(k).map(|d| (d, *v)))
+        .collect();
+    let mut x_days: Vec<(i64, f64)> = x
+        .iter()
+        .filter(|(_, v)| v.is_finite())
+        .filter_map(|(k, v)| day_number(k).map(|d| (d, *v)))
+        .collect();
+    x_days.sort_by_key(|(d, _)| *d);
+    let mut xs = Vec::new();
+    let mut ys = Vec::new();
+    for (d, xv) in x_days {
+        if let Some(yv) = y_by_day.get(&(d + i64::from(lag))) {
+            xs.push(xv);
+            ys.push(*yv);
+        }
+    }
+    let n = xs.len();
+    let base = LagTest {
+        n,
+        lag,
+        status: Status::InsufficientDays,
+        rho: None,
+        p: None,
+        q: None,
+        level: Confidence::Insufficient,
+    };
+    if n < MIN_CONFIDENCE_DAYS {
+        return base;
+    }
+    match spearman::spearman_rho(&xs, &ys) {
+        None => LagTest {
+            status: Status::ConstantSeries,
+            ..base
+        },
+        Some(rho) => LagTest {
+            status: Status::Ok,
+            rho: Some(rho),
+            p: Some(spearman::spearman_p(rho, n)),
+            ..base
+        },
+    }
+}
+
+/// Aynı taramadaki testlere BH-FDR uygular (yerinde); yalnız `Ok` testler m'ye girer.
+pub fn apply_fdr(tests: &mut [LagTest]) {
+    let ok: Vec<(usize, f64)> = tests
+        .iter()
+        .enumerate()
+        .filter(|(_, t)| t.status == Status::Ok)
+        .filter_map(|(i, t)| t.p.map(|p| (i, p)))
+        .collect();
+    let ps: Vec<f64> = ok.iter().map(|(_, p)| *p).collect();
+    let qs = fdr::benjamini_hochberg(&ps);
+    for ((i, _), q) in ok.iter().zip(qs) {
+        if let Some(t) = tests.get_mut(*i) {
+            t.q = Some(q);
+            t.level = classify(q, t.n);
+        }
+    }
+}

@@ -395,6 +395,31 @@ class AppLocalizationsJa extends AppLocalizations {
       '相関であり、因果関係ではありません。注目する価値のある傾向であって、診断ではありません。';
 
   @override
+  String get brainInsightConfHigh => '信頼度：高';
+
+  @override
+  String get brainInsightConfMedium => '信頼度：中';
+
+  @override
+  String get brainInsightConfLow => '信頼度：低';
+
+  @override
+  String get brainInsightConfUncertain => '不確実';
+
+  @override
+  String brainInsightConfDays(Object n) {
+    return '$n日分のデータ';
+  }
+
+  @override
+  String brainInsightConfInsufficient(Object n) {
+    return 'データ不足（$n日）— 関係は主張しません';
+  }
+
+  @override
+  String get brainInsightConfNotCausationShort => '関係であり、原因ではありません';
+
+  @override
   String brainInsightSentenceLaggedPositive(Object a, Object b) {
     return '「$a」が高かった翌日は、「$b」も高くなる傾向があります。';
   }

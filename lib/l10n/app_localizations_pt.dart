@@ -422,6 +422,31 @@ class AppLocalizationsPt extends AppLocalizations {
       'Correlação, não causalidade — um sinal para acompanhar, não um diagnóstico.';
 
   @override
+  String get brainInsightConfHigh => 'Confiança alta';
+
+  @override
+  String get brainInsightConfMedium => 'Confiança média';
+
+  @override
+  String get brainInsightConfLow => 'Confiança baixa';
+
+  @override
+  String get brainInsightConfUncertain => 'Incerto';
+
+  @override
+  String brainInsightConfDays(Object n) {
+    return '$n dias de dados';
+  }
+
+  @override
+  String brainInsightConfInsufficient(Object n) {
+    return 'Dados insuficientes ($n dias) — nenhuma relação afirmada';
+  }
+
+  @override
+  String get brainInsightConfNotCausationShort => 'Uma relação, não uma causa';
+
+  @override
   String brainInsightSentenceLaggedPositive(Object a, Object b) {
     return 'Depois de um dia com \"$a\" mais alto, \"$b\" tende a ser mais alto no dia seguinte.';
   }
@@ -15193,6 +15218,31 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   @override
   String get brainInsightNotCausation =>
       'Correlação, não causalidade — um sinal para acompanhar, não um diagnóstico.';
+
+  @override
+  String get brainInsightConfHigh => 'Confiança alta';
+
+  @override
+  String get brainInsightConfMedium => 'Confiança média';
+
+  @override
+  String get brainInsightConfLow => 'Confiança baixa';
+
+  @override
+  String get brainInsightConfUncertain => 'Incerto';
+
+  @override
+  String brainInsightConfDays(Object n) {
+    return '$n dias de dados';
+  }
+
+  @override
+  String brainInsightConfInsufficient(Object n) {
+    return 'Dados insuficientes ($n dias) — nenhuma relação afirmada';
+  }
+
+  @override
+  String get brainInsightConfNotCausationShort => 'Uma relação, não uma causa';
 
   @override
   String brainInsightSentenceLaggedPositive(Object a, Object b) {

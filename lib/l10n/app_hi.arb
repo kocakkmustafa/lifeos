@@ -201,6 +201,13 @@
     }
   },
   "brainInsightNotCausation": "यह सहसंबंध है, कारण का प्रमाण नहीं — ध्यान देने योग्य संकेत है, निदान नहीं।",
+  "brainInsightConfHigh": "उच्च भरोसा",
+  "brainInsightConfMedium": "मध्यम भरोसा",
+  "brainInsightConfLow": "कम भरोसा",
+  "brainInsightConfUncertain": "अनिश्चित",
+  "brainInsightConfDays": "{n} दिन का डेटा",
+  "brainInsightConfInsufficient": "डेटा अपर्याप्त ({n} दिन) — कोई संबंध नहीं बताया जा रहा",
+  "brainInsightConfNotCausationShort": "संबंध है, कारण नहीं",
   "brainInsightSentenceLaggedPositive": "जिस दिन \"{a}\" ज़्यादा हो, उसके अगले दिन \"{b}\" अक्सर ज़्यादा रहता है।",
   "brainInsightSentenceLaggedNegative": "जिस दिन \"{a}\" ज़्यादा हो, उसके अगले दिन \"{b}\" अक्सर कम रहता है।",
   "brainInsightDetailInterval": "r के लिए 95% दायरा: {low} से {high}।",
