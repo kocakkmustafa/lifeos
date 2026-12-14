@@ -1169,6 +1169,9 @@ class AppLocalizationsIt extends AppLocalizations {
       'Impossibile analizzare le foto: l\'IA sul dispositivo non è pronta oppure questo modello non può leggere immagini. Non sono state aggiunte al resoconto di oggi.';
 
   @override
+  String get brainZReportAbsentValue => 'non è successo';
+
+  @override
   String get brainZReportTopBar => 'Z-Report';
 
   @override

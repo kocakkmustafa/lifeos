@@ -1170,6 +1170,9 @@ class AppLocalizationsDe extends AppLocalizations {
       'Deine Fotos konnten nicht analysiert werden: Die lokale KI ist nicht bereit, oder dieses Modell kann keine Bilder lesen. Sie wurden dem heutigen Bericht nicht hinzugefügt.';
 
   @override
+  String get brainZReportAbsentValue => 'ist nicht passiert';
+
+  @override
   String get brainZReportTopBar => 'Z-Bericht';
 
   @override

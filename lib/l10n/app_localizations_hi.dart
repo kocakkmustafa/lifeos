@@ -1161,6 +1161,9 @@ class AppLocalizationsHi extends AppLocalizations {
       'आपकी तस्वीरों का विश्लेषण नहीं हो सका: डिवाइस पर चलने वाला AI तैयार नहीं है (या यह मॉडल तस्वीरें नहीं पढ़ सकता)। उन्हें आज की रिपोर्ट में नहीं जोड़ा गया।';
 
   @override
+  String get brainZReportAbsentValue => 'नहीं हुआ';
+
+  @override
   String get brainZReportTopBar => 'Z-Report';
 
   @override

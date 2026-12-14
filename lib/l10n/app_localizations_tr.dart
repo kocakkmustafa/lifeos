@@ -1159,6 +1159,9 @@ class AppLocalizationsTr extends AppLocalizations {
       'Fotoğrafların analiz edilemedi: cihaz-içi AI hazır değil (ya da bu model görsel okuyamıyor). Bugünün raporuna eklenmediler.';
 
   @override
+  String get brainZReportAbsentValue => 'olmadı';
+
+  @override
   String get brainZReportTopBar => 'Z-Rapor';
 
   @override

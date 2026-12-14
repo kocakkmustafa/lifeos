@@ -1123,6 +1123,9 @@ class AppLocalizationsKo extends AppLocalizations {
       '사진을 분석하지 못했습니다. 기기 내 AI가 준비되지 않았거나 이 모델이 이미지를 읽을 수 없습니다. 오늘 보고서에 추가되지 않았습니다.';
 
   @override
+  String get brainZReportAbsentValue => '없었음';
+
+  @override
   String get brainZReportTopBar => 'Z-Report';
 
   @override

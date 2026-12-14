@@ -1168,6 +1168,9 @@ class AppLocalizationsFr extends AppLocalizations {
       'Vos photos n’ont pas pu être analysées : l’IA embarquée n’est pas prête, ou ce modèle ne peut pas lire les images. Elles n’ont pas été ajoutées au compte rendu du jour.';
 
   @override
+  String get brainZReportAbsentValue => 'n\'a pas eu lieu';
+
+  @override
   String get brainZReportTopBar => 'Z-Report';
 
   @override

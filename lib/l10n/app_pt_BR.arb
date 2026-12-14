@@ -486,6 +486,7 @@
   "brainZReportPhotoPrompt": "Descreva os alimentos e as bebidas que você vê nesta foto, com porções aproximadas. Responda em uma frase curta. Se não tiver certeza, diga isso em vez de adivinhar.",
   "brainZReportPhotosPartlyAnalyzed": "Não foi possível analisar algumas fotos, que foram deixadas de fora. Confira o texto acima antes de processar.",
   "brainZReportPhotosNotAnalyzed": "Não foi possível analisar suas fotos: a IA no dispositivo não está pronta (ou este modelo não lê imagens). Elas não foram adicionadas ao relatório de hoje.",
+  "brainZReportAbsentValue": "não aconteceu",
   "brainZReportTopBar": "Z-Report",
   "brainZReportTitle": "Processe seu dia no Brain",
   "brainZReportSubtitle": "À noite, descreva seu dia em algumas frases — o Brain aprende apenas com os SEUS dados, que ficam no dispositivo. Se você usar a IA online para processá-los, somente o texto que você aprova é enviado.",

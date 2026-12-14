@@ -480,6 +480,7 @@
   "brainZReportPhotoPrompt": "Bu fotoğraftaki yiyecek ve içecekleri, kabaca porsiyonlarıyla birlikte tek kısa cümlede anlat. Emin değilsen tahmin etme, emin olmadığını söyle.",
   "brainZReportPhotosPartlyAnalyzed": "Bazı fotoğraflar analiz edilemedi ve dışarıda kaldı. İşlemeden önce yukarıdaki metni kontrol et.",
   "brainZReportPhotosNotAnalyzed": "Fotoğrafların analiz edilemedi: cihaz-içi AI hazır değil (ya da bu model görsel okuyamıyor). Bugünün raporuna eklenmediler.",
+  "brainZReportAbsentValue": "olmadı",
   "brainZReportTopBar": "Z-Rapor",
   "brainZReportTitle": "Günü beyne işle",
   "brainZReportSubtitle": "Akşam birkaç cümleyle gününü anlat — beyin yalnızca SENİN verinden öğrenir ve veri cihazında kalır. İşlemek için çevrimiçi AI'ı kullanırsan yalnız onayladığın metin gönderilir.",

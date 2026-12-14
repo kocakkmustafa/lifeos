@@ -1097,6 +1097,9 @@ class AppLocalizationsZh extends AppLocalizations {
       '无法分析照片：设备端 AI 尚未就绪，或此模型不支持读取图像。照片内容未加入今天的报告。';
 
   @override
+  String get brainZReportAbsentValue => '没有发生';
+
+  @override
   String get brainZReportTopBar => 'Z-Report';
 
   @override
@@ -15161,6 +15164,9 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   @override
   String get brainZReportPhotosNotAnalyzed =>
       '无法分析照片：设备端 AI 尚未就绪，或此模型不支持读取图像。照片内容未加入今天的报告。';
+
+  @override
+  String get brainZReportAbsentValue => '没有发生';
 
   @override
   String get brainZReportTopBar => 'Z-Report';
