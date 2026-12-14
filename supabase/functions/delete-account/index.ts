@@ -50,6 +50,7 @@ import {
   prepareOwnedDeletionIntent,
 } from "./deletion_contract.ts";
 import { createDeleteAccountHandler } from "./handler.ts";
+import { serviceKeyFor } from "../_shared/service_key.ts";
 
 const allowedOrigins = (Deno.env.get("DELETE_ACCOUNT_ALLOWED_ORIGINS") ?? "")
   .split(",").map((s) => s.trim()).filter((s) => s.length > 0);
@@ -135,6 +136,6 @@ function admin() {
   // Service role ile veri silme + auth silme
   return createClient(
     Deno.env.get("SUPABASE_URL")!,
-    Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,
+    serviceKeyFor("delete-account"),
   );
 }

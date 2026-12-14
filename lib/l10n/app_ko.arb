@@ -88,6 +88,14 @@
   "nightThemeDark": "다크",
   "nightThemeHelp": "시스템 설정을 선택하면 기기의 화면 모드를 따릅니다.",
   "@@locale": "ko",
+  "ageGateTitle": "시작하기 전에",
+  "ageGateIntro": "태어난 연도와 월을 알려 주세요. 이 확인의 결과만 보관하며, 생년월일은 절대 저장하지 않습니다.",
+  "ageGateYearLabel": "출생 연도",
+  "ageGateMonthLabel": "출생 월",
+  "ageGateContinue": "계속",
+  "ageGateLockedTitle": "지금은 LifeOS를 이용하실 수 없습니다",
+  "ageGateLockedBody": "솔직하게 알려 주셔서 감사합니다. LifeOS는 성인을 위한 앱이라 앱을 열어 드릴 수 없습니다. 이 기기의 데이터는 하나도 삭제되지 않았으며, 언제든 데이터를 내보낼 수 있습니다.",
+  "ageGateExportData": "내 데이터 내보내기",
   "health": "건강",
   "finance": "재정",
   "education": "학습",
@@ -6337,6 +6345,11 @@
   "consentCardClassHealth": "건강",
   "consentCardClassFinance": "금융",
   "consentCardClassRelationships": "인간관계",
+  "settingsGroupAccount": "계정",
+  "settingsGroupMyData": "내 데이터",
+  "settingsGroupPrivacyConsent": "개인정보 및 동의",
+  "settingsGroupAppearanceLanguage": "화면 및 언어",
+  "settingsGroupSubscription": "구독",
   "@consentCardBody": {
     "placeholders": {
       "classes": {

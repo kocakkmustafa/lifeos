@@ -88,6 +88,14 @@
   "nightThemeDark": "Oscuro",
   "nightThemeHelp": "La opción Sistema sigue la apariencia de tu dispositivo.",
   "@@locale": "es",
+  "ageGateTitle": "Antes de empezar",
+  "ageGateIntro": "Indícanos tu año y mes de nacimiento. Solo guardamos el resultado de esta comprobación, nunca tu fecha de nacimiento.",
+  "ageGateYearLabel": "Año de nacimiento",
+  "ageGateMonthLabel": "Mes de nacimiento",
+  "ageGateContinue": "Continuar",
+  "ageGateLockedTitle": "LifeOS no está disponible para ti",
+  "ageGateLockedBody": "Gracias por tu sinceridad. LifeOS está hecho para personas adultas, así que no podemos abrir la app para ti. No se borró nada de este dispositivo y puedes exportar tus datos en cualquier momento.",
+  "ageGateExportData": "Exportar mis datos",
   "health": "Salud",
   "finance": "Finanzas",
   "education": "Educación",
@@ -6337,6 +6345,11 @@
   "consentCardClassHealth": "salud",
   "consentCardClassFinance": "finanzas",
   "consentCardClassRelationships": "relaciones",
+  "settingsGroupAccount": "Cuenta",
+  "settingsGroupMyData": "Mis datos",
+  "settingsGroupPrivacyConsent": "Privacidad y consentimiento",
+  "settingsGroupAppearanceLanguage": "Apariencia e idioma",
+  "settingsGroupSubscription": "Suscripción",
   "@consentCardBody": {
     "placeholders": {
       "classes": {

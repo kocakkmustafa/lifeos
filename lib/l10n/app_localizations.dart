@@ -429,6 +429,54 @@ abstract class AppLocalizations {
   /// **'System follows your device appearance.'**
   String get nightThemeHelp;
 
+  /// Title of the one-time age declaration screen. Neutral; does not hint at any age threshold.
+  ///
+  /// In en, this message translates to:
+  /// **'Before we begin'**
+  String get ageGateTitle;
+
+  /// Neutral explanation on the age declaration screen; states that the birth date itself is not stored.
+  ///
+  /// In en, this message translates to:
+  /// **'Tell us your birth year and month. We only keep the outcome of this check, never your birth date.'**
+  String get ageGateIntro;
+
+  /// Label/hint of the birth year picker on the age declaration screen.
+  ///
+  /// In en, this message translates to:
+  /// **'Birth year'**
+  String get ageGateYearLabel;
+
+  /// Label/hint of the birth month picker on the age declaration screen.
+  ///
+  /// In en, this message translates to:
+  /// **'Birth month'**
+  String get ageGateMonthLabel;
+
+  /// Continue button on the age declaration screen; disabled until both year and month are chosen.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue'**
+  String get ageGateContinue;
+
+  /// Title of the friendly lock view shown after an under-age declaration.
+  ///
+  /// In en, this message translates to:
+  /// **'LifeOS isn\'t available for you'**
+  String get ageGateLockedTitle;
+
+  /// Friendly refusal text on the lock view; reassures that no data was deleted and export remains possible.
+  ///
+  /// In en, this message translates to:
+  /// **'Thank you for being straightforward. LifeOS is made for adults, so we can\'t open the app for you. Nothing on this device has been deleted, and you can export your data at any time.'**
+  String get ageGateLockedBody;
+
+  /// Button on the lock view that opens the full data export screen.
+  ///
+  /// In en, this message translates to:
+  /// **'Export my data'**
+  String get ageGateExportData;
+
   /// No description provided for @health.
   ///
   /// In en, this message translates to:
@@ -25818,6 +25866,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'relationship'**
   String get consentCardClassRelationships;
+
+  /// Settings screen section label: account group.
+  ///
+  /// In en, this message translates to:
+  /// **'Account'**
+  String get settingsGroupAccount;
+
+  /// Settings screen section label: the user's own data group.
+  ///
+  /// In en, this message translates to:
+  /// **'My data'**
+  String get settingsGroupMyData;
+
+  /// Settings screen section label: privacy and consent group.
+  ///
+  /// In en, this message translates to:
+  /// **'Privacy and consent'**
+  String get settingsGroupPrivacyConsent;
+
+  /// Settings screen section label: appearance and language group.
+  ///
+  /// In en, this message translates to:
+  /// **'Appearance and language'**
+  String get settingsGroupAppearanceLanguage;
+
+  /// Settings screen section label: subscription group.
+  ///
+  /// In en, this message translates to:
+  /// **'Subscription'**
+  String get settingsGroupSubscription;
 }
 
 class _AppLocalizationsDelegate

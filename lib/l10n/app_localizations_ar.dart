@@ -194,6 +194,32 @@ class AppLocalizationsAr extends AppLocalizations {
   String get nightThemeHelp => 'يتبع خيار النظام مظهر جهازك.';
 
   @override
+  String get ageGateTitle => 'قبل أن نبدأ';
+
+  @override
+  String get ageGateIntro =>
+      'أخبرنا بسنة ميلادك وشهره. نحتفظ بنتيجة هذا الفحص فقط، ولا نحتفظ بتاريخ ميلادك أبدًا.';
+
+  @override
+  String get ageGateYearLabel => 'سنة الميلاد';
+
+  @override
+  String get ageGateMonthLabel => 'شهر الميلاد';
+
+  @override
+  String get ageGateContinue => 'متابعة';
+
+  @override
+  String get ageGateLockedTitle => 'LifeOS غير متاح لك الآن';
+
+  @override
+  String get ageGateLockedBody =>
+      'شكرًا لصراحتك. LifeOS مصمم للبالغين، لذلك لا يمكننا فتح التطبيق لك. لم يُحذف أي شيء على هذا الجهاز، ويمكنك تصدير بياناتك في أي وقت.';
+
+  @override
+  String get ageGateExportData => 'تصدير بياناتي';
+
+  @override
   String get health => 'الصحة';
 
   @override
@@ -14682,4 +14708,19 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get consentCardClassRelationships => 'العلاقات';
+
+  @override
+  String get settingsGroupAccount => 'الحساب';
+
+  @override
+  String get settingsGroupMyData => 'بياناتي';
+
+  @override
+  String get settingsGroupPrivacyConsent => 'الخصوصية والموافقة';
+
+  @override
+  String get settingsGroupAppearanceLanguage => 'المظهر واللغة';
+
+  @override
+  String get settingsGroupSubscription => 'الاشتراك';
 }

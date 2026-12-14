@@ -44,6 +44,14 @@
     }
   },
   "@@locale": "zh_Hans",
+  "ageGateTitle": "开始之前",
+  "ageGateIntro": "请告诉我们你的出生年份和月份。我们只保存这次核对的结果，绝不保存你的出生日期。",
+  "ageGateYearLabel": "出生年份",
+  "ageGateMonthLabel": "出生月份",
+  "ageGateContinue": "继续",
+  "ageGateLockedTitle": "LifeOS 目前不适用于你",
+  "ageGateLockedBody": "感谢你的坦诚。LifeOS 面向成年人，所以我们无法为你打开应用。此设备上的任何内容都没有被删除，你可以随时导出自己的数据。",
+  "ageGateExportData": "导出我的数据",
   "@brainInsightsLoadError": {
     "placeholders": {
       "error": {}
@@ -6337,6 +6345,11 @@
   "consentCardClassHealth": "健康",
   "consentCardClassFinance": "财务",
   "consentCardClassRelationships": "人际关系",
+  "settingsGroupAccount": "账号",
+  "settingsGroupMyData": "我的数据",
+  "settingsGroupPrivacyConsent": "隐私与授权",
+  "settingsGroupAppearanceLanguage": "外观与语言",
+  "settingsGroupSubscription": "订阅",
   "@consentCardBody": {
     "placeholders": {
       "classes": {

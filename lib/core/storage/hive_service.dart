@@ -1538,6 +1538,23 @@ class HiveService {
     await writeAppMeta({...meta, 'medicalDisclaimerAccepted': value});
   }
 
+  /// LIFE-036 18+ gate: the stored OUTCOME of the age declaration —
+  /// `'adult'`, `'under18'` or `null` (not declared yet). Birth year/month are
+  /// never persisted. Consumed by the router redirect.
+  static String? readAgeDeclaration() {
+    final meta = readAppMeta();
+    final v = meta?['ageDeclaration'];
+    return (v == 'adult' || v == 'under18') ? v as String : null;
+  }
+
+  /// Persist the age-declaration outcome (`'adult'` | `'under18'`).
+  /// Touches no other key and deletes nothing.
+  static Future<void> writeAgeDeclaration(String outcome) async {
+    assert(outcome == 'adult' || outcome == 'under18');
+    final meta = readAppMeta() ?? {};
+    await writeAppMeta({...meta, 'ageDeclaration': outcome});
+  }
+
   /// Write the onboarding exit mode to the Hive cache.
   static Future<void> writeOnboardingExitMode(String mode) async {
     final meta = readAppMeta() ?? {};

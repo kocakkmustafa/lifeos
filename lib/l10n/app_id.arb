@@ -88,6 +88,14 @@
   "nightThemeDark": "Gelap",
   "nightThemeHelp": "Sistem mengikuti tampilan perangkat Anda.",
   "@@locale": "id",
+  "ageGateTitle": "Sebelum mulai",
+  "ageGateIntro": "Beri tahu kami tahun dan bulan lahir Anda. Kami hanya menyimpan hasil pemeriksaan ini, tidak pernah tanggal lahir Anda.",
+  "ageGateYearLabel": "Tahun lahir",
+  "ageGateMonthLabel": "Bulan lahir",
+  "ageGateContinue": "Lanjut",
+  "ageGateLockedTitle": "LifeOS tidak tersedia untuk Anda",
+  "ageGateLockedBody": "Terima kasih telah jujur. LifeOS dibuat untuk orang dewasa, jadi kami tidak dapat membuka aplikasi untuk Anda. Tidak ada yang dihapus dari perangkat ini, dan Anda dapat mengekspor data kapan saja.",
+  "ageGateExportData": "Ekspor data saya",
   "health": "Kesehatan",
   "finance": "Keuangan",
   "education": "Pendidikan",
@@ -6337,6 +6345,11 @@
   "consentCardClassHealth": "kesehatan",
   "consentCardClassFinance": "keuangan",
   "consentCardClassRelationships": "hubungan",
+  "settingsGroupAccount": "Akun",
+  "settingsGroupMyData": "Data saya",
+  "settingsGroupPrivacyConsent": "Privasi dan persetujuan",
+  "settingsGroupAppearanceLanguage": "Tampilan dan bahasa",
+  "settingsGroupSubscription": "Langganan",
   "@consentCardBody": {
     "placeholders": {
       "classes": {

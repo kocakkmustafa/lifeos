@@ -177,6 +177,32 @@ class AppLocalizationsKo extends AppLocalizations {
   String get nightThemeHelp => '시스템 설정을 선택하면 기기의 화면 모드를 따릅니다.';
 
   @override
+  String get ageGateTitle => '시작하기 전에';
+
+  @override
+  String get ageGateIntro =>
+      '태어난 연도와 월을 알려 주세요. 이 확인의 결과만 보관하며, 생년월일은 절대 저장하지 않습니다.';
+
+  @override
+  String get ageGateYearLabel => '출생 연도';
+
+  @override
+  String get ageGateMonthLabel => '출생 월';
+
+  @override
+  String get ageGateContinue => '계속';
+
+  @override
+  String get ageGateLockedTitle => '지금은 LifeOS를 이용하실 수 없습니다';
+
+  @override
+  String get ageGateLockedBody =>
+      '솔직하게 알려 주셔서 감사합니다. LifeOS는 성인을 위한 앱이라 앱을 열어 드릴 수 없습니다. 이 기기의 데이터는 하나도 삭제되지 않았으며, 언제든 데이터를 내보낼 수 있습니다.';
+
+  @override
+  String get ageGateExportData => '내 데이터 내보내기';
+
+  @override
   String get health => '건강';
 
   @override
@@ -14280,4 +14306,19 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get consentCardClassRelationships => '인간관계';
+
+  @override
+  String get settingsGroupAccount => '계정';
+
+  @override
+  String get settingsGroupMyData => '내 데이터';
+
+  @override
+  String get settingsGroupPrivacyConsent => '개인정보 및 동의';
+
+  @override
+  String get settingsGroupAppearanceLanguage => '화면 및 언어';
+
+  @override
+  String get settingsGroupSubscription => '구독';
 }

@@ -202,6 +202,32 @@ class AppLocalizationsIt extends AppLocalizations {
   String get nightThemeHelp => 'Sistema segue l\'aspetto del dispositivo.';
 
   @override
+  String get ageGateTitle => 'Prima di iniziare';
+
+  @override
+  String get ageGateIntro =>
+      'Indicaci anno e mese di nascita. Conserviamo solo l\'esito di questo controllo, mai la tua data di nascita.';
+
+  @override
+  String get ageGateYearLabel => 'Anno di nascita';
+
+  @override
+  String get ageGateMonthLabel => 'Mese di nascita';
+
+  @override
+  String get ageGateContinue => 'Continua';
+
+  @override
+  String get ageGateLockedTitle => 'LifeOS non è disponibile per te';
+
+  @override
+  String get ageGateLockedBody =>
+      'Grazie per la sincerità. LifeOS è pensato per gli adulti, quindi non possiamo aprire l\'app per te. Su questo dispositivo non è stato eliminato nulla e puoi esportare i tuoi dati in qualsiasi momento.';
+
+  @override
+  String get ageGateExportData => 'Esporta i miei dati';
+
+  @override
   String get health => 'Salute';
 
   @override
@@ -14819,4 +14845,19 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get consentCardClassRelationships => 'relazioni';
+
+  @override
+  String get settingsGroupAccount => 'Account';
+
+  @override
+  String get settingsGroupMyData => 'I miei dati';
+
+  @override
+  String get settingsGroupPrivacyConsent => 'Privacy e consenso';
+
+  @override
+  String get settingsGroupAppearanceLanguage => 'Aspetto e lingua';
+
+  @override
+  String get settingsGroupSubscription => 'Abbonamento';
 }
