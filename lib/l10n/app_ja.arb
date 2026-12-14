@@ -3338,6 +3338,7 @@
   "pw2TrialCta": "14日間無料で試す",
   "pw2OfferConfirmationNote": "確定する前に、ストアで価格、請求条件、利用可能な特典が表示されます。",
   "pw2GoPro": "Premiumにする",
+  "pw2AlreadyPremium": "すでにPremiumです",
   "pw2GoPlus": "Plusにする",
   "pw2PriceCaption": "{price}／月 · 自動更新 · いつでも解約可能",
   "pw2PriceCaptionYearly": "{price}／年 · 自動更新 · いつでも解約可能",

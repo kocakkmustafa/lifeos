@@ -7784,6 +7784,9 @@ class AppLocalizationsKo extends AppLocalizations {
   String get pw2GoPro => '프리미엄 이용';
 
   @override
+  String get pw2AlreadyPremium => '이미 프리미엄입니다';
+
+  @override
   String get pw2GoPlus => 'Plus 이용';
 
   @override

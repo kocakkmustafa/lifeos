@@ -7771,6 +7771,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get pw2GoPro => 'Premiumにする';
 
   @override
+  String get pw2AlreadyPremium => 'すでにPremiumです';
+
+  @override
   String get pw2GoPlus => 'Plusにする';
 
   @override

@@ -7965,6 +7965,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get pw2GoPro => 'الترقية إلى Premium';
 
   @override
+  String get pw2AlreadyPremium => 'أنت بالفعل على Premium';
+
+  @override
   String get pw2GoPlus => 'الترقية إلى Plus';
 
   @override

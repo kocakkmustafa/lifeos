@@ -8060,6 +8060,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get pw2GoPro => 'Obtener Premium';
 
   @override
+  String get pw2AlreadyPremium => 'Ya tienes Premium';
+
+  @override
   String get pw2GoPlus => 'Obtener Plus';
 
   @override
@@ -22867,6 +22870,9 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
 
   @override
   String get pw2GoPro => 'Obtener Premium';
+
+  @override
+  String get pw2AlreadyPremium => 'Ya tienes Premium';
 
   @override
   String get pw2GoPlus => 'Obtener Plus';

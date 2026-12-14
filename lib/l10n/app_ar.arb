@@ -3338,6 +3338,7 @@
   "pw2TrialCta": "جرّب مجانًا لمدة 14 يومًا",
   "pw2OfferConfirmationNote": "قبل التأكيد، يعرض المتجر السعر وشروط الفوترة وأي عرض متاح لك.",
   "pw2GoPro": "الترقية إلى Premium",
+  "pw2AlreadyPremium": "أنت بالفعل على Premium",
   "pw2GoPlus": "الترقية إلى Plus",
   "pw2PriceCaption": "{price}/شهر · يتجدّد تلقائيًا · الإلغاء في أي وقت",
   "pw2PriceCaptionYearly": "{price}/سنة · يتجدّد تلقائيًا · الإلغاء في أي وقت",
