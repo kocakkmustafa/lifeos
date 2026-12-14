@@ -8006,6 +8006,9 @@ class AppLocalizationsHi extends AppLocalizations {
   String get pw2GoPro => 'Premium लें';
 
   @override
+  String get pw2AlreadyPremium => 'आप पहले से Premium हैं';
+
+  @override
   String get pw2GoPlus => 'Plus लें';
 
   @override
