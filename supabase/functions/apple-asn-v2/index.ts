@@ -58,6 +58,13 @@ Deno.serve(createAppleHandler({
   settleEvent: markWebhookOutcome,
 }));
 
+/** 23503 = foreign_key_violation: the owner is gone from auth.users. */
+function writeFailure(error: { message: string; code?: string }): WriteResult {
+  return error.code === "23503"
+    ? { kind: "fk_owner_missing" }
+    : { kind: "error", message: error.message };
+}
+
 /**
  * First-owner-wins write in statements that are each atomic in Postgres
  * (LIFE-170), instead of a read followed by an upsert that could overwrite
@@ -79,7 +86,7 @@ async function writeSubscription(
       ignoreDuplicates: true,
     })
     .select("original_transaction_id");
-  if (inserted.error) return { kind: "error", message: inserted.error.message };
+  if (inserted.error) return writeFailure(inserted.error);
   if (inserted.data && inserted.data.length > 0) return { kind: "written" };
 
   const { user_id: owner, ...rest } = row;
@@ -89,7 +96,7 @@ async function writeSubscription(
     .eq("original_transaction_id", row.original_transaction_id);
   if (owner) q = q.or(`user_id.is.null,user_id.eq.${owner}`);
   const updated = await q.select("original_transaction_id");
-  if (updated.error) return { kind: "error", message: updated.error.message };
+  if (updated.error) return writeFailure(updated.error);
   if (updated.data && updated.data.length > 0) return { kind: "written" };
   return owner ? { kind: "owner_conflict" } : {
     kind: "error",

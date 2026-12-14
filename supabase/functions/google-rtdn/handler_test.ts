@@ -1,4 +1,8 @@
-import { createRtdnHandler, type RtdnDependencies } from "./handler.ts";
+import {
+  createRtdnHandler,
+  type RtdnDependencies,
+  type WebhookFields,
+} from "./handler.ts";
 import type {
   GooglePlaySubscriptionPurchaseV2,
   SubscriptionRow,
@@ -11,6 +15,8 @@ function assert(condition: unknown, message: string): asserts condition {
 function fixture() {
   const gates = new Map<string, boolean>();
   const rows: SubscriptionRow[] = [];
+  const deletedUsers = new Set<string>();
+  const events: { id: string; fields: WebhookFields }[] = [];
   let verificationFailures = 0;
   let verificationCalls = 0;
   let dbFailures = 0;
@@ -39,11 +45,16 @@ function fixture() {
       } as GooglePlaySubscriptionPurchaseV2;
     },
     upsertSubscription: async (row) => {
+      // Model of subscriptions.user_id -> auth.users FK (Postgres 23503).
+      if (row.user_id && deletedUsers.has(row.user_id)) {
+        return { error: { message: "fk", kind: "fk_owner_missing" as const } };
+      }
       if (dbFailures-- > 0) return { error: { message: "fixture db failure" } };
       rows.push(row);
       return { error: null };
     },
-    recordEvent: async (_store, id) => {
+    recordEvent: async (_store, id, fields) => {
+      if (fields) events.push({ id, fields });
       if (gates.has(id)) return gates.get(id) ? "duplicate" : "unknown";
       gates.set(id, false);
       return "new";
@@ -100,11 +111,13 @@ function fixture() {
     request,
     gates,
     rows,
+    events,
+    deleteUser: (id: string) => deletedUsers.add(id),
     failVerification: () => {
       verificationFailures = 1;
     },
-    failDb: () => {
-      dbFailures = 1;
+    failDb: (n = 1) => {
+      dbFailures = n;
     },
     failRelease: () => {
       releaseFails = true;
@@ -242,6 +255,68 @@ Deno.test("an uncleared failed gate cannot silently acknowledge the next deliver
     (await (await f.handler(f.request())).json()).reason === "duplicate",
     "only success deduplicates",
   );
+});
+
+Deno.test("YENI-45: deleted buyer (FK 23503) -> unowned row, 200, no deleted id persisted", async () => {
+  const f = fixture();
+  f.deleteUser("buyer-a");
+  const res = await f.handler(f.request());
+  assert(res.status === 200, `status ${res.status}`);
+  assert(f.rows.length === 1, "one row written");
+  assert(f.rows[0].user_id === null, "row is unowned");
+  assert(
+    !JSON.stringify(f.rows[0]).includes("buyer-a"),
+    "deleted id absent from stored row",
+  );
+  assert(
+    !JSON.stringify(f.events).includes("buyer-a"),
+    "deleted id absent from ledger",
+  );
+  assert(
+    f.events.every((e) => e.fields.outcome !== "error"),
+    "no error ledger row",
+  );
+});
+
+Deno.test("YENI-45: redelivery of a deleted buyer's message does not loop", async () => {
+  const f = fixture();
+  f.deleteUser("buyer-a");
+  assert((await f.handler(f.request())).status === 200, "first delivery");
+  const again = await f.handler(f.request());
+  assert(again.status === 200, "second delivery 200");
+  assert((await again.json()).reason === "duplicate", "deduplicated");
+  // Even with the gate lost (new message id) the NULL write is idempotent.
+  assert(
+    (await f.handler(f.request("message-b"))).status === 200,
+    "fresh message id 200",
+  );
+  assert(f.rows.every((r) => r.user_id === null), "all writes unowned");
+});
+
+Deno.test("YENI-45: failing NULL retry keeps 500 + release and never records the deleted id", async () => {
+  const f = fixture();
+  f.deleteUser("buyer-a");
+  f.failDb();
+  const res = await f.handler(f.request());
+  assert(res.status === 500, `status ${res.status}`);
+  assert(!f.gates.has("message-a"), "gate released for store retry");
+  const err = f.events.find((e) => e.fields.outcome === "error");
+  assert(!!err, "error ledger row written");
+  assert(err.fields.userId === null, "ledger user_id null");
+  assert(
+    !JSON.stringify(err.fields.redrivePayload).includes("buyer-a"),
+    "redrive_payload free of deleted id",
+  );
+});
+
+Deno.test("YENI-45: non-FK failure keeps old behaviour (500, release, owner kept)", async () => {
+  const f = fixture();
+  f.failDb();
+  const res = await f.handler(f.request());
+  assert(res.status === 500, `status ${res.status}`);
+  assert(!f.gates.has("message-a"), "gate released");
+  const err = f.events.find((e) => e.fields.outcome === "error");
+  assert(err?.fields.userId === "buyer-a", "owner retained on plain failure");
 });
 
 Deno.test("current SubscriptionPurchaseV2 preserves its line-item successful order for restore", async () => {

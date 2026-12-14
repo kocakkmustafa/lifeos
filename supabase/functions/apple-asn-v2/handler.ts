@@ -70,7 +70,22 @@ export type WebhookFields = {
 export type WriteResult =
   | { kind: "written" }
   | { kind: "owner_conflict" }
+  // The owner column points at a user that no longer exists in auth (Postgres
+  // 23503, mapped by index.ts from the error CODE, never from message text).
+  | { kind: "fk_owner_missing" }
   | { kind: "error"; message: string };
+
+/** Replaces every occurrence of a (deleted) user id inside a JSON-able value. */
+function redactUserId<T>(value: T, userId: string): T {
+  const needle = userId.toLowerCase();
+  return JSON.parse(
+    JSON.stringify(value),
+    (_k, v) =>
+      typeof v === "string" && v.toLowerCase() === needle
+        ? "[deleted-user]"
+        : v,
+  ) as T;
+}
 
 export type AppleDependencies = {
   bundleId: string;
@@ -359,6 +374,33 @@ export function createAppleHandler(deps: AppleDependencies) {
         kind: "error",
         message: err instanceof Error ? err.message : String(err),
       };
+    }
+
+    // The token names a user that was deleted from auth: the store keeps
+    // notifying, and a 500 would loop its retries forever. Record the purchase
+    // WITHOUT an owner claim (user_id NULL) and acknowledge; the deleted id is
+    // never persisted (not as owner, not in the ledger, not in redrive).
+    let deletedUserId: string | null = null;
+    if (result.kind === "fk_owner_missing") {
+      deletedUserId = row.user_id;
+      console.warn(
+        `apple-asn-v2: owner no longer exists; writing otid=${row.original_transaction_id} unowned`,
+      );
+      row.user_id = null;
+      if (deletedUserId) {
+        row.raw_payload = redactUserId(row.raw_payload, deletedUserId);
+      }
+      try {
+        result = await deps.writeSubscription(row);
+      } catch (err) {
+        result = {
+          kind: "error",
+          message: err instanceof Error ? err.message : String(err),
+        };
+      }
+      if (result.kind === "fk_owner_missing") {
+        result = { kind: "error", message: "fk_owner_missing_after_null" };
+      }
     }
 
     if (result.kind === "owner_conflict" && RESTRICTIVE.includes(row.status)) {

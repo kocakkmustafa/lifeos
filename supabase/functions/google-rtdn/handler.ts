@@ -36,6 +36,23 @@ export type WebhookFields = {
   detail?: Record<string, unknown> | null;
   redrivePayload?: Record<string, unknown> | null;
 };
+/**
+ * `kind: "fk_owner_missing"` is set by index.ts from Postgres code 23503 (the
+ * owner no longer exists in auth.users); the handler never parses messages.
+ */
+export type UpsertError = { message: string; kind?: "fk_owner_missing" };
+
+/** Replaces every occurrence of a (deleted) user id inside a JSON-able value. */
+function redactUserId<T>(value: T, userId: string): T {
+  const needle = userId.toLowerCase();
+  return JSON.parse(
+    JSON.stringify(value),
+    (_k, v) =>
+      typeof v === "string" && v.toLowerCase() === needle
+        ? "[deleted-user]"
+        : v,
+  ) as T;
+}
 export type LedgerEnvironment = "Sandbox" | "Production" | "Unknown";
 export type RtdnDependencies = {
   packageName: string;
@@ -43,7 +60,7 @@ export type RtdnDependencies = {
   fetchPurchase(token: string): Promise<GooglePlaySubscriptionPurchaseV2>;
   upsertSubscription(
     row: SubscriptionRow,
-  ): Promise<{ error: { message: string } | null }>;
+  ): Promise<{ error: UpsertError | null }>;
   recordEvent(
     store: string,
     eventId: string,
@@ -235,7 +252,25 @@ async function handleSubscription(
     );
   }
 
-  const { error } = await deps.upsertSubscription(row);
+  let { error } = await deps.upsertSubscription(row);
+
+  // The buyer id names a user deleted from auth: a 500 would loop Pub/Sub
+  // retries forever. Write the purchase unowned (user_id NULL) and acknowledge;
+  // the deleted id is not persisted as owner, in the ledger, or in redrive.
+  if (error?.kind === "fk_owner_missing") {
+    const deletedUserId = row.user_id;
+    console.warn(
+      `google-rtdn: owner no longer exists; writing otid=${row.original_transaction_id} unowned`,
+    );
+    row.user_id = null;
+    if (deletedUserId) {
+      row.raw_payload = redactUserId(row.raw_payload, deletedUserId);
+    }
+    ({ error } = await deps.upsertSubscription(row));
+    if (error?.kind === "fk_owner_missing") {
+      error = { message: "fk_owner_missing_after_null" };
+    }
+  }
 
   if (error) {
     console.error("google-rtdn: supabase upsert failed", error);

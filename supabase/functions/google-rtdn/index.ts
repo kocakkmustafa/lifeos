@@ -90,7 +90,17 @@ Deno.serve(createRtdnHandler({
     });
     const { error } = await supabase.from("subscriptions")
       .upsert(row, { onConflict: "store,original_transaction_id" });
-    return { error };
+    // 23503 = foreign_key_violation (owner gone from auth.users); by code only.
+    return {
+      error: error
+        ? {
+          message: error.message,
+          ...(error.code === "23503"
+            ? { kind: "fk_owner_missing" as const }
+            : {}),
+        }
+        : null,
+    };
   },
   recordEvent: recordWebhookEvent,
   releaseEvent: deleteWebhookEvent,
