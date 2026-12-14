@@ -179,6 +179,8 @@ impl<'a> Ctx<'a> {
         let mut amb = false;
         let mut prev: Option<NumWord> = None;
         let mut after_and = false;
+        // Aynı bin grubunda ikinci "hundred" ("one hundred five hundred") belirsiz.
+        let mut hundred_seen = false;
         while let Some(nw) = self.word(j).and_then(|w| numword(w, self.lang)) {
             // Geçerli geçişler: (yirmi|otuz…|on) + (1..9); yüz yalnız başta ya da birimden sonra.
             let ok = match (prev, nw) {
@@ -188,7 +190,7 @@ impl<'a> Ctx<'a> {
                     Some(NumWord::Unit(_) | NumWord::Tens(_)),
                     NumWord::Unit(_) | NumWord::Tens(_),
                 ) => false,
-                (Some(NumWord::Unit(_)), NumWord::Hundred) => !after_and,
+                (Some(NumWord::Unit(_)), NumWord::Hundred) => !after_and && !hundred_seen,
                 (Some(_), NumWord::Hundred) => false,
                 (Some(NumWord::Thousand), NumWord::Thousand) => false,
                 (Some(_), NumWord::Thousand) => total == 0,
@@ -212,6 +214,11 @@ impl<'a> Ctx<'a> {
             match next {
                 Some(c) => cur = c,
                 None => amb = true,
+            }
+            match nw {
+                NumWord::Hundred => hundred_seen = true,
+                NumWord::Thousand => hundred_seen = false,
+                _ => {}
             }
             prev = Some(nw);
             j += 1;
@@ -240,9 +247,17 @@ impl<'a> Ctx<'a> {
         if j == i {
             return None;
         }
-        let single_on = j == i + 1 && self.word_is(i, "on");
+        // "on" ile başlayan dizi (tek ya da "on beş"): Auto'da EN edat olabilir, TR birimi ister (`on_ok`).
+        let single_on = self.word_is(i, "on");
+        // "fifty 5 dollars": yazılı sayıyı hemen izleyen rakam.
+        let trailing_digits = self.numraw(j).is_some();
         let sum = total.checked_add(cur);
-        Some((sum.unwrap_or(0), j, single_on, amb || sum.is_none()))
+        Some((
+            sum.unwrap_or(0),
+            j,
+            single_on,
+            amb || sum.is_none() || trailing_digits,
+        ))
     }
 
     /// Önünde "minus"/"eksi" sözcüğü var mı (eksi tutar/miktar desteklenmez).
@@ -270,7 +285,12 @@ impl<'a> Ctx<'a> {
                 return None;
             }
             let (v, j, on, amb) = self.numwords(i)?;
-            let nv = if amb {
+            // Auto'da "on two hundred dollars": önündeki "on" edat ya da TR 10 olabilir; kuyruk belirsiz.
+            let on_before = self.lang == Lang::Auto
+                && i.checked_sub(1)
+                    .and_then(|p| self.toks.get(p))
+                    .is_some_and(|t| matches!(&t.kind, Kind::Word(w) if w == "on"));
+            let nv = if amb || on_before {
                 Nv::Amb
             } else {
                 Nv::D(Decimal::from_int(i64::from(v)))
@@ -308,6 +328,14 @@ impl<'a> Ctx<'a> {
                 })
         });
         let negative = negative || self.minus_word_before(i);
+        // "fifty 5 dollars": rakamdan önce yazılı sayı ("on" edat olabilir, sayılmaz) → bileşik, belirsiz.
+        let after_written = self.numraw(i).is_some()
+            && i.checked_sub(1)
+                .and_then(|p| self.toks.get(p))
+                .is_some_and(|t| {
+                    matches!(&t.kind, Kind::Word(w) if w != "on" && numword(w, self.lang).is_some())
+                });
+        let negative = negative || after_written;
         if before || after || negative || after_magnitude || after_and_number {
             nv = Nv::Amb;
         }

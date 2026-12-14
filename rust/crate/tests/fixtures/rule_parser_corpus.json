@@ -254,5 +254,12 @@
 {"lang":"en","text":"He walked ten thousand thousand thousand steps","ambiguous":["quantity"]},
 {"lang":"en","text":"Refund of minus 250 dollars","ambiguous":["amount"]},
 {"lang":"tr","text":"Hesap eksi 250 lira oldu","ambiguous":["amount"]},
-{"lang":"tr","text":"- 250 TL market","ambiguous":["amount"]}
+{"lang":"tr","text":"- 250 TL market","ambiguous":["amount"]},
+{"lang":"en","text":"Spent it on two hundred dollars","ambiguous":["amount"]},
+{"lang":"en","text":"We worked on two hours of cardio","ambiguous":["duration"]},
+{"lang":"tr","text":"Ödedim on beş lira","amount":"1500 TRY"},
+{"lang":"tr","text":"On iki saat uyudum","duration":43200},
+{"lang":"en","text":"It cost one hundred five hundred dollars","ambiguous":["amount"]},
+{"lang":"en","text":"It cost fifty 5 dollars","ambiguous":["amount"]},
+{"lang":"en","text":"Paid two hundred thousand five hundred dollars","amount":"20050000 USD"}
 ]

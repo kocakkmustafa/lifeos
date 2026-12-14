@@ -485,6 +485,52 @@ fn review2_minus_words() {
     );
 }
 
+/// İnceleme tur 3, madde 1: Auto kipinde EN edat "on" TR "on" (10) sayılmaz.
+#[test]
+fn review3_auto_on_preposition() {
+    assert_eq!(
+        p("Spent it on two hundred dollars", Lang::Auto).amount,
+        Field::Ambiguous
+    );
+    assert_eq!(p("on five dollars", Lang::Auto).amount, Field::Ambiguous);
+    assert_eq!(
+        p("on two hours", Lang::Auto).duration_seconds,
+        Field::Ambiguous
+    );
+    // TR bozulmaz
+    assert_eq!(
+        p("on beş lira", Lang::Auto).amount,
+        amt(1500, Currency::Try)
+    );
+    assert_eq!(
+        p("on iki saat", Lang::Auto).duration_seconds,
+        Field::Value(43_200)
+    );
+    assert_eq!(p("on beş lira", Lang::Tr).amount, amt(1500, Currency::Try));
+    assert_eq!(
+        p("on iki saat", Lang::Tr).duration_seconds,
+        Field::Value(43_200)
+    );
+    assert_eq!(p("on beş euro", Lang::Tr).amount, amt(1500, Currency::Eur));
+    assert_eq!(p("on beş euro", Lang::Auto).amount, Field::Ambiguous);
+}
+
+/// İnceleme tur 3, madde 2 ve 4: aynı grupta ikinci yüz; yazılı sayıyı izleyen rakam.
+#[test]
+fn review3_repeated_hundred_and_trailing_digit() {
+    for s in [
+        "one hundred five hundred dollars",
+        "two hundred five hundred dollars",
+        "fifty 5 dollars",
+    ] {
+        assert_eq!(p(s, Lang::En).amount, Field::Ambiguous, "{s}");
+    }
+    assert_eq!(
+        p("two hundred thousand five hundred dollars", Lang::En).amount,
+        amt(20_050_000, Currency::Usd)
+    );
+}
+
 #[test]
 fn non_field_numbers() {
     for s in [
