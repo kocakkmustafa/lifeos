@@ -1058,7 +1058,7 @@ abstract class AppLocalizations {
   /// No description provided for @yourDataWhereBody.
   ///
   /// In en, this message translates to:
-  /// **'LifeOS keeps records on this device. If you enable cloud sync, supported tracker records are also sent to your account. Storage protection depends on the platform and storage type.'**
+  /// **'LifeOS keeps records on this device. If you enable cloud sync, supported measurement records are also sent to your account. Storage protection depends on the platform and storage type.'**
   String get yourDataWhereBody;
 
   /// No description provided for @yourDataAiTitle.
@@ -1082,7 +1082,7 @@ abstract class AppLocalizations {
   /// No description provided for @yourDataSyncBody.
   ///
   /// In en, this message translates to:
-  /// **'Cloud sync is off until you enable it for a signed-in account. It covers supported trackers and entries; it is not a complete backup of every area. Review the privacy details before enabling sync or external data sources.'**
+  /// **'Cloud sync is off until you enable it for a signed-in account. It covers supported measurements and entries; it is not a complete backup of every area. Review the privacy details before enabling sync or external data sources.'**
   String get yourDataSyncBody;
 
   /// No description provided for @yourDataProofTitle.
@@ -3224,13 +3224,13 @@ abstract class AppLocalizations {
   /// No description provided for @educationTrackerDetailAppBarFallback.
   ///
   /// In en, this message translates to:
-  /// **'Education · Tracker'**
+  /// **'Education · Measurement'**
   String get educationTrackerDetailAppBarFallback;
 
   /// No description provided for @educationTrackerDetailNotFound.
   ///
   /// In en, this message translates to:
-  /// **'Tracker not found.'**
+  /// **'Measurement not found.'**
   String get educationTrackerDetailNotFound;
 
   /// No description provided for @educationTrackerDetailCurrentProgress.
@@ -3284,7 +3284,7 @@ abstract class AppLocalizations {
   /// No description provided for @educationTrackerDetailHealthScore.
   ///
   /// In en, this message translates to:
-  /// **'TRACKER HEALTH SCORE'**
+  /// **'MEASUREMENT HEALTH SCORE'**
   String get educationTrackerDetailHealthScore;
 
   /// No description provided for @educationTrackerDetailScore.
@@ -9660,7 +9660,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsRowTrackersTitle.
   ///
   /// In en, this message translates to:
-  /// **'Custom trackers'**
+  /// **'Custom measurements'**
   String get settingsRowTrackersTitle;
 
   /// No description provided for @settingsRowTrackersSub.
@@ -9774,7 +9774,7 @@ abstract class AppLocalizations {
   /// No description provided for @syncBackupsRestored.
   ///
   /// In en, this message translates to:
-  /// **'{restored} records restored, {skipped} skipped (deleted for good or missing their tracker).'**
+  /// **'{restored} records restored, {skipped} skipped (deleted for good or missing their measurement).'**
   String syncBackupsRestored(Object restored, Object skipped);
 
   /// No description provided for @syncBackupsConfirmBody.
@@ -14390,7 +14390,7 @@ abstract class AppLocalizations {
   /// No description provided for @pw2RowTrackers.
   ///
   /// In en, this message translates to:
-  /// **'Custom trackers'**
+  /// **'Custom measurements'**
   String get pw2RowTrackers;
 
   /// No description provided for @pw2RowAiJournal.
@@ -15440,7 +15440,7 @@ abstract class AppLocalizations {
   /// Exact limited coverage of the existing Hive JSON backup; it does not include module databases or all app data.
   ///
   /// In en, this message translates to:
-  /// **'Includes tracker categories, tracker entries, tracker plans, journal entries and deletion records only. Module databases and other app data are not included. This is not a complete LifeOS backup.'**
+  /// **'Includes measurement categories, measurement entries, measurement plans, journal entries and deletion records only. Module databases and other app data are not included. This is not a complete LifeOS backup.'**
   String get backupPartialScopeNotice;
 
   /// Discloses plaintext app-container storage, no file sharing/cloud transfer here, and loss on uninstall/device loss.
@@ -15644,7 +15644,7 @@ abstract class AppLocalizations {
   /// No description provided for @privacySyncBody1.
   ///
   /// In en, this message translates to:
-  /// **'If you enable cloud sync for a signed-in account, supported trackers and entries are copied to that account.'**
+  /// **'If you enable cloud sync for a signed-in account, supported measurements and entries are copied to that account.'**
   String get privacySyncBody1;
 
   /// No description provided for @privacySyncBody2.
@@ -16958,13 +16958,13 @@ abstract class AppLocalizations {
   /// No description provided for @trackersTitle.
   ///
   /// In en, this message translates to:
-  /// **'Trackers'**
+  /// **'Measurements'**
   String get trackersTitle;
 
   /// No description provided for @trackersAddTooltip.
   ///
   /// In en, this message translates to:
-  /// **'Add tracker'**
+  /// **'Add measurement'**
   String get trackersAddTooltip;
 
   /// No description provided for @trackersSegmentActive.
@@ -16982,13 +16982,13 @@ abstract class AppLocalizations {
   /// No description provided for @trackersEmptyActive.
   ///
   /// In en, this message translates to:
-  /// **'No trackers yet.'**
+  /// **'No measurements yet.'**
   String get trackersEmptyActive;
 
   /// No description provided for @trackersEmptyArchived.
   ///
   /// In en, this message translates to:
-  /// **'No archived trackers.'**
+  /// **'No archived measurements.'**
   String get trackersEmptyArchived;
 
   /// No description provided for @trackersMenuEdit.
@@ -17048,13 +17048,13 @@ abstract class AppLocalizations {
   /// No description provided for @trackersSheetNewTitle.
   ///
   /// In en, this message translates to:
-  /// **'New Tracker'**
+  /// **'New Measurement'**
   String get trackersSheetNewTitle;
 
   /// No description provided for @trackersSheetEditTitle.
   ///
   /// In en, this message translates to:
-  /// **'Edit Tracker'**
+  /// **'Edit Measurement'**
   String get trackersSheetEditTitle;
 
   /// No description provided for @trackersFieldTitle.
@@ -17324,19 +17324,19 @@ abstract class AppLocalizations {
   /// No description provided for @trackerDetailRestoreExplanation.
   ///
   /// In en, this message translates to:
-  /// **'Restoring adds the same value, date and note back to this tracker.'**
+  /// **'Restoring adds the same value, date and note back to this measurement.'**
   String get trackerDetailRestoreExplanation;
 
   /// No description provided for @trackerDetailTitle.
   ///
   /// In en, this message translates to:
-  /// **'Tracker'**
+  /// **'Measurement'**
   String get trackerDetailTitle;
 
   /// No description provided for @trackerDetailNotFound.
   ///
   /// In en, this message translates to:
-  /// **'Tracker not found'**
+  /// **'Measurement not found'**
   String get trackerDetailNotFound;
 
   /// No description provided for @trackerDetailAddEntryTooltip.
@@ -17372,7 +17372,7 @@ abstract class AppLocalizations {
   /// No description provided for @trackerDetailDeleteDialogBody.
   ///
   /// In en, this message translates to:
-  /// **'This will remove the entry from your tracker.'**
+  /// **'This will remove the entry from your measurement.'**
   String get trackerDetailDeleteDialogBody;
 
   /// No description provided for @trackerDetailButtonCancel.
@@ -17612,7 +17612,7 @@ abstract class AppLocalizations {
   /// No description provided for @archiveDeleteOneBody.
   ///
   /// In en, this message translates to:
-  /// **'This action cannot be undone. This tracker, its entries and plans will be deleted. Cloud deletion requires a connection and will remain pending until confirmed.'**
+  /// **'This action cannot be undone. This measurement, its entries and plans will be deleted. Cloud deletion requires a connection and will remain pending until confirmed.'**
   String get archiveDeleteOneBody;
 
   /// No description provided for @archiveDeleteManyTitle.
@@ -17624,7 +17624,7 @@ abstract class AppLocalizations {
   /// No description provided for @archiveDeleteManyBody.
   ///
   /// In en, this message translates to:
-  /// **'This action cannot be undone. These trackers, their entries and plans will be deleted. Cloud deletion requires a connection and will remain pending until confirmed.'**
+  /// **'This action cannot be undone. These measurements, their entries and plans will be deleted. Cloud deletion requires a connection and will remain pending until confirmed.'**
   String get archiveDeleteManyBody;
 
   /// No description provided for @archiveRemotePending.
@@ -20366,7 +20366,7 @@ abstract class AppLocalizations {
   /// No description provided for @paywallLabelTrackers.
   ///
   /// In en, this message translates to:
-  /// **'Trackers'**
+  /// **'Measurements'**
   String get paywallLabelTrackers;
 
   /// No description provided for @paywallLabelCrossDomain.
@@ -21146,7 +21146,7 @@ abstract class AppLocalizations {
   /// No description provided for @routerMissingTrackerId.
   ///
   /// In en, this message translates to:
-  /// **'Missing tracker id'**
+  /// **'Missing measurement id'**
   String get routerMissingTrackerId;
 
   /// No description provided for @routerMissingTaskId.

@@ -567,7 +567,7 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get yourDataWhereBody =>
-      'LifeOS przechowuje zapisy na tym urządzeniu. Jeśli włączysz synchronizację w chmurze, obsługiwane zapisy modułów śledzenia trafią również na Twoje konto. Ochrona danych zależy od platformy i rodzaju pamięci.';
+      'LifeOS przechowuje zapisy na tym urządzeniu. Jeśli włączysz synchronizację w chmurze, obsługiwane zapisy pomiarów trafią również na Twoje konto. Ochrona danych zależy od platformy i rodzaju pamięci.';
 
   @override
   String get yourDataAiTitle => 'CO WIDZI AI';
@@ -581,7 +581,7 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get yourDataSyncBody =>
-      'Synchronizacja w chmurze jest wyłączona, dopóki nie włączysz jej dla zalogowanego konta. Obejmuje obsługiwane moduły śledzenia i wpisy; nie jest pełną kopią zapasową wszystkich obszarów. Przed włączeniem synchronizacji lub zewnętrznych źródeł danych przeczytaj szczegóły dotyczące prywatności.';
+      'Synchronizacja w chmurze jest wyłączona, dopóki nie włączysz jej dla zalogowanego konta. Obejmuje obsługiwane pomiary i wpisy; nie jest pełną kopią zapasową wszystkich obszarów. Przed włączeniem synchronizacji lub zewnętrznych źródeł danych przeczytaj szczegóły dotyczące prywatności.';
 
   @override
   String get yourDataProofTitle => 'SPRAWDŹ SAMODZIELNIE';
@@ -1773,12 +1773,10 @@ class AppLocalizationsPl extends AppLocalizations {
   }
 
   @override
-  String get educationTrackerDetailAppBarFallback =>
-      'Edukacja · Moduł śledzenia';
+  String get educationTrackerDetailAppBarFallback => 'Edukacja · Pomiar';
 
   @override
-  String get educationTrackerDetailNotFound =>
-      'Nie znaleziono modułu śledzenia.';
+  String get educationTrackerDetailNotFound => 'Nie znaleziono pomiaru.';
 
   @override
   String get educationTrackerDetailCurrentProgress => 'BIEŻĄCY POSTĘP';
@@ -1807,8 +1805,7 @@ class AppLocalizationsPl extends AppLocalizations {
   String get educationTrackerDetailDeadline => 'Termin';
 
   @override
-  String get educationTrackerDetailHealthScore =>
-      'OCENA KONDYCJI MODUŁU ŚLEDZENIA';
+  String get educationTrackerDetailHealthScore => 'OCENA KONDYCJI POMIARU';
 
   @override
   String educationTrackerDetailScore(Object score) {
@@ -5255,7 +5252,7 @@ class AppLocalizationsPl extends AppLocalizations {
       'Aktywne i zarchiwizowane kategorie śledzenia';
 
   @override
-  String get settingsRowTrackersTitle => 'Własne moduły śledzenia';
+  String get settingsRowTrackersTitle => 'Własne pomiary';
 
   @override
   String get settingsRowTrackersSub =>
@@ -5326,7 +5323,7 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String syncBackupsRestored(Object restored, Object skipped) {
-    return 'Przywrócono $restored rekordów, pominięto $skipped (usunięte na stałe lub bez trackera).';
+    return 'Przywrócono $restored rekordów, pominięto $skipped (usunięte na stałe lub bez pomiaru).';
   }
 
   @override
@@ -7962,7 +7959,7 @@ class AppLocalizationsPl extends AppLocalizations {
   String get pw2RowRoutines => 'Aktywne rutyny';
 
   @override
-  String get pw2RowTrackers => 'Własne moduły śledzenia';
+  String get pw2RowTrackers => 'Własne pomiary';
 
   @override
   String get pw2RowAiJournal =>
@@ -8592,7 +8589,7 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get backupPartialScopeNotice =>
-      'Zawiera wyłącznie kategorie, wpisy i plany modułów śledzenia, wpisy dziennika oraz zapisy usunięć. Bazy modułów i pozostałe dane aplikacji nie są uwzględniane. Nie jest to pełna kopia zapasowa LifeOS.';
+      'Zawiera wyłącznie kategorie, wpisy i plany pomiarów, wpisy dziennika oraz zapisy usunięć. Bazy modułów i pozostałe dane aplikacji nie są uwzględniane. Nie jest to pełna kopia zapasowa LifeOS.';
 
   @override
   String get backupLocalFileNotice =>
@@ -8721,7 +8718,7 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get privacySyncBody1 =>
-      'Jeśli włączysz synchronizację w chmurze dla zalogowanego konta, obsługiwane moduły śledzenia i wpisy zostaną skopiowane na to konto.';
+      'Jeśli włączysz synchronizację w chmurze dla zalogowanego konta, obsługiwane pomiary i wpisy zostaną skopiowane na to konto.';
 
   @override
   String get privacySyncBody2 =>
@@ -9462,10 +9459,10 @@ class AppLocalizationsPl extends AppLocalizations {
   String get educationAnalyticsUnitDays => 'Dni';
 
   @override
-  String get trackersTitle => 'Moduły śledzenia';
+  String get trackersTitle => 'Pomiary';
 
   @override
-  String get trackersAddTooltip => 'Dodaj moduł śledzenia';
+  String get trackersAddTooltip => 'Dodaj pomiar';
 
   @override
   String get trackersSegmentActive => 'Aktywne';
@@ -9474,11 +9471,10 @@ class AppLocalizationsPl extends AppLocalizations {
   String get trackersSegmentArchived => 'Zarchiwizowane';
 
   @override
-  String get trackersEmptyActive => 'Nie ma jeszcze modułów śledzenia.';
+  String get trackersEmptyActive => 'Nie ma jeszcze pomiarów.';
 
   @override
-  String get trackersEmptyArchived =>
-      'Brak zarchiwizowanych modułów śledzenia.';
+  String get trackersEmptyArchived => 'Brak zarchiwizowanych pomiarów.';
 
   @override
   String get trackersMenuEdit => 'Edytuj';
@@ -9508,10 +9504,10 @@ class AppLocalizationsPl extends AppLocalizations {
   String get trackersInvalidTarget => 'Nieprawidłowa wartość docelowa';
 
   @override
-  String get trackersSheetNewTitle => 'Nowy moduł śledzenia';
+  String get trackersSheetNewTitle => 'Nowy pomiar';
 
   @override
-  String get trackersSheetEditTitle => 'Edytuj moduł śledzenia';
+  String get trackersSheetEditTitle => 'Edytuj pomiar';
 
   @override
   String get trackersFieldTitle => 'Tytuł';
@@ -9650,13 +9646,13 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get trackerDetailRestoreExplanation =>
-      'Przywrócenie ponownie dodaje do tego modułu śledzenia tę samą wartość, datę i notatkę.';
+      'Przywrócenie ponownie dodaje do tego pomiaru tę samą wartość, datę i notatkę.';
 
   @override
-  String get trackerDetailTitle => 'Moduł śledzenia';
+  String get trackerDetailTitle => 'Pomiar';
 
   @override
-  String get trackerDetailNotFound => 'Nie znaleziono modułu śledzenia';
+  String get trackerDetailNotFound => 'Nie znaleziono pomiaru';
 
   @override
   String get trackerDetailAddEntryTooltip => 'Dodaj wpis';
@@ -9674,8 +9670,7 @@ class AppLocalizationsPl extends AppLocalizations {
   String get trackerDetailDeleteDialogTitle => 'Usunąć wpis?';
 
   @override
-  String get trackerDetailDeleteDialogBody =>
-      'To usunie wpis z modułu śledzenia.';
+  String get trackerDetailDeleteDialogBody => 'To usunie wpis z pomiaru.';
 
   @override
   String get trackerDetailButtonCancel => 'Anuluj';
@@ -9814,7 +9809,7 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get archiveDeleteOneBody =>
-      'Tej operacji nie można cofnąć. Moduł śledzenia, jego wpisy i plany zostaną usunięte. Usunięcie w chmurze wymaga połączenia i pozostanie oczekujące do potwierdzenia.';
+      'Tej operacji nie można cofnąć. Pomiar, jego wpisy i plany zostaną usunięte. Usunięcie w chmurze wymaga połączenia i pozostanie oczekujące do potwierdzenia.';
 
   @override
   String archiveDeleteManyTitle(int count) {
@@ -9823,7 +9818,7 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get archiveDeleteManyBody =>
-      'Tej operacji nie można cofnąć. Te moduły śledzenia, ich wpisy i plany zostaną usunięte. Usunięcie w chmurze wymaga połączenia i pozostanie oczekujące do potwierdzenia.';
+      'Tej operacji nie można cofnąć. Te pomiary, ich wpisy i plany zostaną usunięte. Usunięcie w chmurze wymaga połączenia i pozostanie oczekujące do potwierdzenia.';
 
   @override
   String get archiveRemotePending =>
@@ -11444,7 +11439,7 @@ class AppLocalizationsPl extends AppLocalizations {
       'Nie udało się zapisać — tekst nadal jest w polu, spróbuj ponownie.';
 
   @override
-  String get paywallLabelTrackers => 'Moduły śledzenia';
+  String get paywallLabelTrackers => 'Pomiary';
 
   @override
   String get paywallLabelCrossDomain => 'Spostrzeżenia między obszarami';
@@ -11886,7 +11881,7 @@ class AppLocalizationsPl extends AppLocalizations {
   String get routerMissingDateParam => 'Brak parametru daty';
 
   @override
-  String get routerMissingTrackerId => 'Brak identyfikatora modułu śledzenia';
+  String get routerMissingTrackerId => 'Brak identyfikatora pomiaru';
 
   @override
   String get routerMissingTaskId => 'Brak identyfikatora zadania';

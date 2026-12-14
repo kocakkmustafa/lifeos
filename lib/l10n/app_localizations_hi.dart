@@ -570,7 +570,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get yourDataWhereBody =>
-      'LifeOS रिकॉर्ड इस डिवाइस पर रखता है। क्लाउड सिंक चालू करने पर समर्थित ट्रैकर रिकॉर्ड आपके खाते में भी भेजे जाते हैं। स्टोरेज की सुरक्षा प्लेटफ़ॉर्म और स्टोरेज के प्रकार पर निर्भर करती है।';
+      'LifeOS रिकॉर्ड इस डिवाइस पर रखता है। क्लाउड सिंक चालू करने पर समर्थित माप रिकॉर्ड आपके खाते में भी भेजे जाते हैं। स्टोरेज की सुरक्षा प्लेटफ़ॉर्म और स्टोरेज के प्रकार पर निर्भर करती है।';
 
   @override
   String get yourDataAiTitle => 'AI क्या देखता है';
@@ -584,7 +584,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get yourDataSyncBody =>
-      'साइन इन किए गए खाते के लिए आपके चालू करने तक क्लाउड सिंक बंद रहता है। इसमें समर्थित ट्रैकर और प्रविष्टियाँ शामिल होती हैं; यह हर क्षेत्र का पूरा बैकअप नहीं है। सिंक या बाहरी डेटा स्रोत चालू करने से पहले गोपनीयता की जानकारी देखें।';
+      'साइन इन किए गए खाते के लिए आपके चालू करने तक क्लाउड सिंक बंद रहता है। इसमें समर्थित माप और प्रविष्टियाँ शामिल होती हैं; यह हर क्षेत्र का पूरा बैकअप नहीं है। सिंक या बाहरी डेटा स्रोत चालू करने से पहले गोपनीयता की जानकारी देखें।';
 
   @override
   String get yourDataProofTitle => 'खुद जाँचें';
@@ -1775,10 +1775,10 @@ class AppLocalizationsHi extends AppLocalizations {
   }
 
   @override
-  String get educationTrackerDetailAppBarFallback => 'शिक्षा · ट्रैकर';
+  String get educationTrackerDetailAppBarFallback => 'शिक्षा · माप';
 
   @override
-  String get educationTrackerDetailNotFound => 'ट्रैकर नहीं मिला।';
+  String get educationTrackerDetailNotFound => 'माप नहीं मिला।';
 
   @override
   String get educationTrackerDetailCurrentProgress => 'मौजूदा प्रगति';
@@ -1807,7 +1807,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get educationTrackerDetailDeadline => 'अंतिम तारीख';
 
   @override
-  String get educationTrackerDetailHealthScore => 'ट्रैकर स्थिति का स्कोर';
+  String get educationTrackerDetailHealthScore => 'माप स्थिति का स्कोर';
 
   @override
   String educationTrackerDetailScore(Object score) {
@@ -5244,7 +5244,7 @@ class AppLocalizationsHi extends AppLocalizations {
       'सक्रिय और संग्रहित ट्रैकिंग श्रेणियाँ';
 
   @override
-  String get settingsRowTrackersTitle => 'मनमुताबिक ट्रैकर';
+  String get settingsRowTrackersTitle => 'मनमुताबिक माप';
 
   @override
   String get settingsRowTrackersSub =>
@@ -5314,7 +5314,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String syncBackupsRestored(Object restored, Object skipped) {
-    return '$restored रिकॉर्ड पुनर्स्थापित, $skipped छोड़े गए (हमेशा के लिए हटाए गए या ट्रैकर नहीं मिला)।';
+    return '$restored रिकॉर्ड पुनर्स्थापित, $skipped छोड़े गए (हमेशा के लिए हटाए गए या माप नहीं मिला)।';
   }
 
   @override
@@ -7940,7 +7940,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get pw2RowRoutines => 'सक्रिय दिनचर्याएँ';
 
   @override
-  String get pw2RowTrackers => 'मनमुताबिक ट्रैकर';
+  String get pw2RowTrackers => 'मनमुताबिक माप';
 
   @override
   String get pw2RowAiJournal =>
@@ -8568,7 +8568,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get backupPartialScopeNotice =>
-      'इसमें केवल ट्रैकर श्रेणियाँ, ट्रैकर प्रविष्टियाँ, ट्रैकर योजनाएँ, डायरी की प्रविष्टियाँ और मिटाने के रिकॉर्ड शामिल हैं। मॉड्यूल डेटाबेस और ऐप का अन्य डेटा शामिल नहीं है। यह LifeOS का पूरा बैकअप नहीं है।';
+      'इसमें केवल माप श्रेणियाँ, माप प्रविष्टियाँ, माप योजनाएँ, डायरी की प्रविष्टियाँ और मिटाने के रिकॉर्ड शामिल हैं। मॉड्यूल डेटाबेस और ऐप का अन्य डेटा शामिल नहीं है। यह LifeOS का पूरा बैकअप नहीं है।';
 
   @override
   String get backupLocalFileNotice =>
@@ -8698,7 +8698,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get privacySyncBody1 =>
-      'साइन इन किए खाते के लिए क्लाउड सिंक चालू करने पर समर्थित ट्रैकर और प्रविष्टियाँ उस खाते में कॉपी होती हैं।';
+      'साइन इन किए खाते के लिए क्लाउड सिंक चालू करने पर समर्थित माप और प्रविष्टियाँ उस खाते में कॉपी होती हैं।';
 
   @override
   String get privacySyncBody2 =>
@@ -9436,10 +9436,10 @@ class AppLocalizationsHi extends AppLocalizations {
   String get educationAnalyticsUnitDays => 'दिन';
 
   @override
-  String get trackersTitle => 'ट्रैकर';
+  String get trackersTitle => 'माप';
 
   @override
-  String get trackersAddTooltip => 'ट्रैकर जोड़ें';
+  String get trackersAddTooltip => 'माप जोड़ें';
 
   @override
   String get trackersSegmentActive => 'सक्रिय';
@@ -9448,10 +9448,10 @@ class AppLocalizationsHi extends AppLocalizations {
   String get trackersSegmentArchived => 'संग्रहीत';
 
   @override
-  String get trackersEmptyActive => 'अभी कोई ट्रैकर नहीं है।';
+  String get trackersEmptyActive => 'अभी कोई माप नहीं है।';
 
   @override
-  String get trackersEmptyArchived => 'कोई संग्रहीत ट्रैकर नहीं है।';
+  String get trackersEmptyArchived => 'कोई संग्रहीत माप नहीं है।';
 
   @override
   String get trackersMenuEdit => 'बदलें';
@@ -9481,10 +9481,10 @@ class AppLocalizationsHi extends AppLocalizations {
   String get trackersInvalidTarget => 'लक्ष्य का मान अमान्य है';
 
   @override
-  String get trackersSheetNewTitle => 'नया ट्रैकर';
+  String get trackersSheetNewTitle => 'नया माप';
 
   @override
-  String get trackersSheetEditTitle => 'ट्रैकर बदलें';
+  String get trackersSheetEditTitle => 'माप बदलें';
 
   @override
   String get trackersFieldTitle => 'शीर्षक';
@@ -9623,13 +9623,13 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get trackerDetailRestoreExplanation =>
-      'बहाल करने पर वही मान, तारीख और नोट इस ट्रैकर में वापस जुड़ जाते हैं।';
+      'बहाल करने पर वही मान, तारीख और नोट इस माप में वापस जुड़ जाते हैं।';
 
   @override
-  String get trackerDetailTitle => 'ट्रैकर';
+  String get trackerDetailTitle => 'माप';
 
   @override
-  String get trackerDetailNotFound => 'ट्रैकर नहीं मिला';
+  String get trackerDetailNotFound => 'माप नहीं मिला';
 
   @override
   String get trackerDetailAddEntryTooltip => 'प्रविष्टि जोड़ें';
@@ -9648,7 +9648,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get trackerDetailDeleteDialogBody =>
-      'इससे यह प्रविष्टि आपके ट्रैकर से हट जाएगी।';
+      'इससे यह प्रविष्टि आपके माप से हट जाएगी।';
 
   @override
   String get trackerDetailButtonCancel => 'रद्द करें';
@@ -9786,7 +9786,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get archiveDeleteOneBody =>
-      'यह कार्रवाई वापस नहीं ली जा सकती। यह ट्रैकर, इसकी प्रविष्टियाँ और योजनाएँ मिटा दी जाएँगी। क्लाउड से मिटाने के लिए कनेक्शन चाहिए और पुष्टि होने तक यह लंबित रहेगा।';
+      'यह कार्रवाई वापस नहीं ली जा सकती। यह माप, इसकी प्रविष्टियाँ और योजनाएँ मिटा दी जाएँगी। क्लाउड से मिटाने के लिए कनेक्शन चाहिए और पुष्टि होने तक यह लंबित रहेगा।';
 
   @override
   String archiveDeleteManyTitle(int count) {
@@ -9795,7 +9795,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get archiveDeleteManyBody =>
-      'यह कार्रवाई वापस नहीं ली जा सकती। ये ट्रैकर, उनकी प्रविष्टियाँ और योजनाएँ मिटा दी जाएँगी। क्लाउड से मिटाने के लिए कनेक्शन चाहिए और पुष्टि होने तक यह लंबित रहेगा।';
+      'यह कार्रवाई वापस नहीं ली जा सकती। ये माप, उनकी प्रविष्टियाँ और योजनाएँ मिटा दी जाएँगी। क्लाउड से मिटाने के लिए कनेक्शन चाहिए और पुष्टि होने तक यह लंबित रहेगा।';
 
   @override
   String get archiveRemotePending =>
@@ -11393,7 +11393,7 @@ class AppLocalizationsHi extends AppLocalizations {
       'सहेजा नहीं जा सका — आपका लिखा हुआ बॉक्स में मौजूद है, फिर कोशिश करें।';
 
   @override
-  String get paywallLabelTrackers => 'ट्रैकर';
+  String get paywallLabelTrackers => 'माप';
 
   @override
   String get paywallLabelCrossDomain => 'अलग-अलग क्षेत्रों की संयुक्त जानकारी';
@@ -11833,7 +11833,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get routerMissingDateParam => 'तारीख का पैरामीटर मौजूद नहीं है';
 
   @override
-  String get routerMissingTrackerId => 'ट्रैकर ID मौजूद नहीं है';
+  String get routerMissingTrackerId => 'माप ID मौजूद नहीं है';
 
   @override
   String get routerMissingTaskId => 'काम की ID मौजूद नहीं है';
