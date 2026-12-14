@@ -8,7 +8,9 @@
 //   back to the legacy key (the `default` entry and other functions' entries
 //   are never used).
 // The scan reads source text: it cannot see a key read through an alias, a
-// computed variable name or code outside supabase/functions.
+// computed variable name or code outside supabase/functions, nor code that
+// reads `Deno.env.toObject()` or `SUPABASE_SECRET_KEYS` itself and picks
+// another entry.
 // Needs read access:
 //   deno test --allow-read=supabase/functions supabase/functions/_shared/service_key_test.ts
 import { SECRET_KEY_NAMES, serviceKeyFor } from "./service_key.ts";
@@ -206,7 +208,6 @@ Deno.test("serviceKeyFor: only default or another function's entry falls back to
   assert(serviceKeyFor("apple-asn-v2", e) === LEGACY, "default is never used");
   assert(serviceKeyFor("ai-gateway", e) === LEGACY, "foreign entry not used");
   assert(serviceKeyFor("mcp", e) === OTHER, "mcp keeps its own");
-  // Inherited names are not entries.
   assert(
     serviceKeyFor(
       "mcp",
@@ -217,6 +218,26 @@ Deno.test("serviceKeyFor: only default or another function's entry falls back to
     ) === LEGACY,
     "empty dictionary",
   );
+});
+
+Deno.test("serviceKeyFor: prototype names and nested entries are not entries", () => {
+  // JSON.parse makes `__proto__` an own property, not the prototype; an entry
+  // nested there, or named like an Object.prototype member, must not be read.
+  for (
+    const raw of [
+      `{"__proto__":{"mcp":"${OWN}"}}`,
+      `{"constructor":"${OWN}","toString":"${OWN}","hasOwnProperty":"${OWN}"}`,
+      `{"nested":{"mcp":"${OWN}"}}`,
+    ]
+  ) {
+    const e = env({
+      SUPABASE_SECRET_KEYS: raw,
+      SUPABASE_SERVICE_ROLE_KEY: LEGACY,
+    });
+    for (const fn of Object.keys(SECRET_KEY_NAMES) as FunctionName[]) {
+      assert(serviceKeyFor(fn, e) === LEGACY, `${fn} with ${raw}`);
+    }
+  }
 });
 
 Deno.test("serviceKeyFor: broken input falls back to the legacy key", () => {

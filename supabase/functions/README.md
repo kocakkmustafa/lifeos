@@ -299,8 +299,9 @@ returns the legacy `SUPABASE_SERVICE_ROLE_KEY`, exactly today's behaviour. The
 `default` entry and other functions' entries are never used. `service_key_test.ts`
 fails when a function source reads the legacy key itself, when an `index.ts`
 asks for a name other than its own directory, or when the table and the
-mapping differ. It cannot see a key read through an alias or code outside
-`supabase/functions`.
+mapping differ. It cannot see a key read through an alias, code outside
+`supabase/functions`, or code that reads `Deno.env.toObject()` or
+`SUPABASE_SECRET_KEYS` directly and picks another entry.
 
 What the table is not:
 - Until the keys exist (LIFE-192a, founder step) every function still holds the
@@ -327,9 +328,9 @@ project, and the live steps belong to the main account, SÖZ C/K23):
 | # | Step | Who | Back out |
 |---|---|---|---|
 | 1 | Code that picks headers by key shape is live while the legacy key is still the secret (done in code; deploy) | main account | previous function version |
-| 2 | Create `sb_secret_…` (and, if used, `sb_publishable_…`) keys in the Dashboard and enter them (LIFE-192a). Legacy keys stay valid beside them | founder | delete the new key; nothing reads it yet |
+| 2 | Create `sb_secret_…` (and, if used, `sb_publishable_…`) keys in the Dashboard and enter them (LIFE-192a). Legacy keys stay valid beside them. Until step 3's live check has passed, none of the five named entries is created (the check is made with `default`, which no function reads); named keys are then created function by function, `mcp` and `ai-gateway` first, the others after. The moment a named entry exists its function switches to that `sb_secret_…` key on its next start, and whether supabase-js 2.45.4 (`apple-asn-v2`, `google-rtdn`, `delete-account`) reaches REST and Auth with it is unresolved | founder | delete or disable the named entry: the function falls back to the legacy key |
 | 3 | Live check: a call with the new key (`apikey` only, and supabase-js's own headers) reaches REST and Auth; and whether a function can read another's secret ("Still open" above). A refusal means a supabase-js upgrade per function before step 4 | main account | none needed (read-only checks) |
-| 4 | Point the functions at the new key. `SUPABASE_` names cannot be set as secrets. The code already reads the injected `SUPABASE_SECRET_KEYS` dictionary by function name (`_shared/service_key.ts`; falls back to the legacy key, so deploying it changes nothing until a named `sb_secret_…` entry exists); the live work is creating those per-function keys (LIFE-192a, founder) and the smoke per function. `delete-account` calls `getUser` with `SUPABASE_ANON_KEY` (index.ts line 88): it moves to `SUPABASE_PUBLISHABLE_KEYS`. `verify_jwt` stays as in the table above; the behaviour of `verify_jwt = true` functions with a publishable key is not verified. Smoke per function | main account | set the secret/env back to the legacy value |
+| 4 | Point the functions at the new key. `SUPABASE_` names cannot be set as secrets. The code already reads the injected `SUPABASE_SECRET_KEYS` dictionary by function name (`_shared/service_key.ts`; falls back to the legacy key, so deploying it changes nothing until a named `sb_secret_…` entry exists); the live work is creating those per-function keys (LIFE-192a, founder), only after step 3 has passed and in the order of step 2, and the smoke per function after each one. `delete-account` calls `getUser` with `SUPABASE_ANON_KEY` (index.ts line 88): it moves to `SUPABASE_PUBLISHABLE_KEYS`. `verify_jwt` stays as in the table above; the behaviour of `verify_jwt = true` functions with a publishable key is not verified. Smoke per function | main account | delete or disable that function's named entry: it falls back to the legacy key |
 | 5 | Disable the legacy keys in the Dashboard (the docs call it reversible) | founder / main account | re-activate them |
 
 Client builds: the mobile build embeds the `anon` key in its `.env` (LIFE-050,
