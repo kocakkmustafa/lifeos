@@ -1,4 +1,5 @@
 pub mod api;
+pub mod human_code;
 pub mod registry;
 // Üretilmiş köprü kodu (flutter_rust_bridge); kendi kodumuzdaki sıkı clippy kuralları burada uygulanmaz.
 #[allow(
