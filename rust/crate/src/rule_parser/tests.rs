@@ -243,6 +243,48 @@ fn date_relative() {
 }
 
 #[test]
+fn review_conditions() {
+    let dur = |s: &str, l: Lang| p(s, l).duration_seconds;
+    let amount = |s: &str, l: Lang| p(s, l).amount;
+    // taşma: ayrıntı checked_add ile Ambiguous
+    assert_eq!(
+        dur("153722867280912930 minutes and a half", Lang::En),
+        Field::Ambiguous
+    );
+    // göreli zaman süre değildir
+    assert_eq!(dur("3 hours later", Lang::En), Field::Absent);
+    assert_eq!(dur("3 hours from now", Lang::En), Field::Absent);
+    assert_eq!(dur("3 saat sonra", Lang::Tr), Field::Absent);
+    assert_eq!(dur("in 2 hours", Lang::En), Field::Ambiguous);
+    assert_eq!(dur("2 saat içinde", Lang::Tr), Field::Ambiguous);
+    // büyüklük ekleri
+    for s in [
+        "$5k",
+        "$5M",
+        "$5 thousand",
+        "₺5 bin",
+        "5 bin lira",
+        "5 million dollars",
+        "5 bin 250 TL",
+        "Beş bin 250 TL",
+    ] {
+        assert_eq!(amount(s, Lang::Auto), Field::Ambiguous, "{s}");
+    }
+    assert_eq!(
+        amount("yüz bin lira", Lang::Tr),
+        amt(10_000_000, Currency::Try)
+    );
+    // eksi işaret, alt birim
+    assert_eq!(amount("-250 TL", Lang::Auto), Field::Ambiguous);
+    assert_eq!(
+        amount("Yemek - 250 TL", Lang::Tr),
+        amt(25000, Currency::Try)
+    );
+    assert_eq!(amount("5 dollars and 50 cents", Lang::En), Field::Ambiguous);
+    assert_eq!(amount("5 TL 50 kuruş", Lang::Tr), Field::Ambiguous);
+}
+
+#[test]
 fn non_field_numbers() {
     for s in [
         "Chapter 3 was long",
@@ -323,7 +365,7 @@ fn pct(a: u32, b: u32) -> f64 {
 fn corpus_precision_and_coverage() {
     let corpus: Value = serde_json::from_str(CORPUS).unwrap();
     let cases = corpus.as_array().unwrap();
-    assert_eq!(cases.len(), 200, "derlem 200 cümle olmalı");
+    assert!(cases.len() >= 200, "derlem en az 200 cümle olmalı");
 
     let mut by_lang: BTreeMap<String, Tally> = BTreeMap::new();
     let mut by_field: BTreeMap<String, Tally> = BTreeMap::new();
@@ -424,6 +466,12 @@ fn corpus_precision_and_coverage() {
         println!("SAPMA {f}");
     }
 
+    println!("toplam cümle {}", cases.len());
+    // Belirsiz beklenen alanda Absent ya da Value çıkması da hatadır.
+    assert_eq!(
+        amb_hit, n_amb_expected,
+        "belirsiz beklenen alanların hepsi Ambiguous olmalı"
+    );
     assert!(lang_counts.get("tr").copied().unwrap_or(0) >= 100);
     assert!(lang_counts.get("en").copied().unwrap_or(0) >= 100);
     assert!(
@@ -437,4 +485,4 @@ fn corpus_precision_and_coverage() {
 }
 
 /// Ölçülen kapsamanın biraz altı (gerilemeyi kilitler).
-const COVERAGE_FLOOR: f64 = 0.98;
+const COVERAGE_FLOOR: f64 = 0.99;

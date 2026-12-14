@@ -21,6 +21,21 @@ pub(super) struct Ctx<'a> {
     lang: Lang,
 }
 
+fn is_magnitude_word(w: &str) -> bool {
+    matches!(
+        w,
+        "k" | "bn"
+            | "mn"
+            | "million"
+            | "billion"
+            | "trillion"
+            | "thousand"
+            | "bin"
+            | "milyon"
+            | "milyar"
+    )
+}
+
 fn digits(s: &str) -> bool {
     !s.is_empty() && s.bytes().all(|b| b.is_ascii_digit())
 }
@@ -213,7 +228,14 @@ impl<'a> Ctx<'a> {
         let before = i.checked_sub(1).is_some_and(|p| self.sym(p) == Some('-'))
             && i.checked_sub(2).is_some_and(|p| self.numraw(p).is_some());
         let after = self.sym(j) == Some('-') && self.numraw(j + 1).is_some();
-        if before || after {
+        // Eksi işaretli ("-250 TL": rakama bitişik tire) ve büyüklük ekinden sonra gelen ("5 bin 250 TL") sayı: belirsiz.
+        let negative = i
+            .checked_sub(1)
+            .is_some_and(|p| self.sym(p) == Some('-') && self.toks.get(i).is_some_and(|t| t.glued));
+        let after_magnitude = i
+            .checked_sub(1)
+            .is_some_and(|p| self.word(p).is_some_and(is_magnitude_word));
+        if before || after || negative || after_magnitude {
             nv = Nv::Amb;
         }
         Some((nv, j, single_on))
@@ -494,17 +516,25 @@ impl<'a> Ctx<'a> {
             && self.word_is(j + 2, "half")
         {
             total = match total {
-                Cand::V(a) => Cand::V(a + last_mult / 2),
+                Cand::V(a) => a.checked_add(last_mult / 2).map_or(Cand::Amb, Cand::V),
                 Cand::Amb => Cand::Amb,
             };
             j += 3;
         }
-        // "2 saat önce" / "3 hours ago": süre değil, göreli zaman.
-        if (self.tr() && self.word_is(j, "once")) || (self.en() && self.word_is(j, "ago")) {
+        // Göreli zaman süre değildir: "2 saat önce", "3 hours ago", "3 saat sonra",
+        // "3 hours later", "3 hours from now".
+        let relative = (self.tr() && (self.word_is(j, "once") || self.word_is(j, "sonra")))
+            || (self.en()
+                && (self.word_is(j, "ago")
+                    || self.word_is(j, "later")
+                    || (self.word_is(j, "from") && self.word_is(j + 1, "now"))));
+        if relative || self.is_rate(j) {
             return None;
         }
-        if self.is_rate(j) {
-            return None;
+        // "in 2 hours" (gelecek) ile "ran in 55 minutes" (geçen süre) ayırt edilemez; "2 saat içinde" de öyle.
+        let in_before = self.en() && i.checked_sub(1).is_some_and(|p| self.word_is(p, "in"));
+        if in_before || (self.tr() && self.word_is(j, "icinde")) {
+            total = Cand::Amb;
         }
         Some((total, j - i))
     }
@@ -513,6 +543,30 @@ impl<'a> Ctx<'a> {
 
     pub(super) fn scan_amounts(&mut self) -> Vec<Cand<Amount>> {
         self.scan(|c, i| c.amount_at(i))
+    }
+
+    /// Büyüklük eki: k, bn, mn, M, million, thousand, bin, milyon…
+    fn magnitude_at(&self, j: usize) -> bool {
+        match self.word(j) {
+            Some("m") => self.raw(j) == Some("M"),
+            Some(w) => is_magnitude_word(w),
+            None => false,
+        }
+    }
+
+    /// Tutardan sonra "50 cents" / "50 kuruş": alt birim eklenmiş; döner: bitiş jetonu.
+    fn cents_follow(&self, end: usize) -> Option<usize> {
+        let k = if self.word_is(end, "and") || self.word_is(end, "ve") {
+            end + 1
+        } else {
+            end
+        };
+        self.numraw(k)?;
+        matches!(
+            self.word(k + 1),
+            Some("cent" | "cents" | "kurus" | "sent" | "pence")
+        )
+        .then_some(k + 2)
     }
 
     fn amount_cand(nv: &Nv, currency: Currency) -> Cand<Amount> {
@@ -537,23 +591,27 @@ impl<'a> Ctx<'a> {
                 if self.is_rate(j) {
                     return None;
                 }
-                let magnitude = matches!(
-                    self.word(j),
-                    Some("million" | "billion" | "trillion" | "milyon" | "milyar")
-                );
-                let cand = if magnitude {
-                    Cand::Amb
-                } else {
-                    Self::amount_cand(&nv, cur)
-                };
-                return Some((cand, j - i));
+                // "$5k", "$5M", "$5 thousand", "₺5 bin": büyüklük eki → belirsiz.
+                if self.magnitude_at(j) {
+                    return Some((Cand::Amb, j - i));
+                }
+                if let Some(end) = self.cents_follow(j) {
+                    return Some((Cand::Amb, end - i));
+                }
+                return Some((Self::amount_cand(&nv, cur), j - i));
             }
         }
         // Sonra para: "250 TL", "50$", "iki yüz dolar".
         let (nv, j, on) = self.num_at(i)?;
+        if self.magnitude_at(j) && self.currency_at(j + 1).is_some() {
+            return Some((Cand::Amb, j + 2 - i));
+        }
         let (cur, tag) = self.currency_at(j)?;
         if !self.on_ok(on, tag) || self.is_rate(j + 1) {
             return None;
+        }
+        if let Some(end) = self.cents_follow(j + 1) {
+            return Some((Cand::Amb, end - i));
         }
         Some((Self::amount_cand(&nv, cur), j + 1 - i))
     }

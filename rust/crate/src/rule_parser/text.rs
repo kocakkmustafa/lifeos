@@ -39,10 +39,17 @@ pub(super) struct Tok {
     pub kind: Kind,
     /// Özgün yazım (büyük/küçük harf denetimi için).
     pub raw: String,
+    /// Önceki karakterle arada boşluk yok (ör. `-250` içindeki tire ile rakam).
+    pub glued: bool,
 }
 
 pub(super) fn tokenize(input: &str) -> Vec<Tok> {
     let chars: Vec<char> = input.chars().collect();
+    let glued = |s: usize| {
+        s.checked_sub(1)
+            .and_then(|p| chars.get(p))
+            .is_some_and(|c| !c.is_whitespace())
+    };
     let mut out = Vec::new();
     let mut i = 0usize;
     while let Some(&c) = chars.get(i) {
@@ -64,6 +71,7 @@ pub(super) fn tokenize(input: &str) -> Vec<Tok> {
             out.push(Tok {
                 kind: Kind::Num(raw.clone()),
                 raw,
+                glued: glued(start),
             });
         } else if c.is_alphabetic() {
             let start = i;
@@ -76,12 +84,18 @@ pub(super) fn tokenize(input: &str) -> Vec<Tok> {
             out.push(Tok {
                 kind: Kind::Word(folded),
                 raw,
+                glued: glued(start),
             });
         } else {
-            let s = if c == '’' { '\'' } else { c };
+            let s = match c {
+                '’' => '\'',
+                '–' | '−' => '-',
+                _ => c,
+            };
             out.push(Tok {
                 kind: Kind::Sym(s),
                 raw: c.to_string(),
+                glued: glued(i),
             });
             i += 1;
         }
