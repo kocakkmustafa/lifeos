@@ -129,6 +129,7 @@ Deno.test("only a complete matching terminal HTTP message produces a recovery re
       { content: [{ type: "text", text: "invalid JSON" }] },
     ]
   ) {
+    // (invalid JSON now throws ModelOutputError; receipt still recorded)
     const f = fixture({ ...output, ...patch } as typeof output);
     const receipts: unknown[] = [];
     try {
@@ -170,13 +171,9 @@ Deno.test("only a complete matching terminal HTTP message produces a recovery re
           output_tokens_details: { thinking_tokens: 1 },
         },
       },
-      {
-        usage: {
-          input_tokens: 100,
-          output_tokens: 1,
-          service_tier: "priority",
-        },
-      },
+      { usage: { input_tokens: 100, output_tokens: -1 } },
+      { usage: { input_tokens: "100", output_tokens: 1 } },
+      { usage: { output_tokens: 1 } },
     ]
   ) {
     const f = fixture({ ...output, ...patch } as typeof output);
