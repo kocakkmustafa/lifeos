@@ -154,31 +154,30 @@ class StreakService {
     // Classify each day going back maxDaysBack days
     final allDays = <StreakDay>[];
     for (int i = 0; i < maxDaysBack; i++) {
-      final date = DateTime(
-        today.year,
-        today.month,
-        today.day,
-      ).subtract(Duration(days: i));
+      // Takvim günü aritmetiği (yaz saati geçişinde 24 saat çıkarmak bir günü
+      // atlar ya da yineler).
+      final date = DateTime(today.year, today.month, today.day - i);
       final key = dateKeyFromDate(date);
       final hasActivity = activeDates.contains(key);
       final declaredStatus = key == todayKey ? currentStatus : dayStatuses[key];
 
-      var dayType = _classifyDay(
-        hasActivity: hasActivity,
-        declaredStatus: declaredStatus,
-      );
+      // D5: duraklatılan gün etkinlik ya da beyan olsa da nötrdür (ne sayılır
+      // ne kırar); bu yüzden duraklatma sınıflandırmadan ÖNCE uygulanır.
+      final paused =
+          (pausedSince != null &&
+              key.compareTo(pausedSince) >= 0 &&
+              key.compareTo(todayKey) <= 0) ||
+          pausedRanges.any((r) => r.contains(key));
 
-      if (dayType == StreakDayType.missed) {
-        final paused =
-            (pausedSince != null &&
-                key.compareTo(pausedSince) >= 0 &&
-                key.compareTo(todayKey) <= 0) ||
-            pausedRanges.any((r) => r.contains(key));
-        if (paused) {
-          dayType = StreakDayType.paused;
-        } else if (softGap && key == todayKey) {
-          dayType = StreakDayType.pending;
-        }
+      var dayType = paused
+          ? StreakDayType.paused
+          : _classifyDay(
+              hasActivity: hasActivity,
+              declaredStatus: declaredStatus,
+            );
+
+      if (dayType == StreakDayType.missed && softGap && key == todayKey) {
+        dayType = StreakDayType.pending;
       }
 
       allDays.add(
@@ -324,6 +323,14 @@ class StreakService {
 
   // ── Private helpers ─────────────────────────────────────────────────────
 
+  /// Calendar-day distance between two local dates (DST-safe: a local-midnight
+  /// difference across a spring-forward is 6 days 23 h, `inDays` would say 6).
+  static int _calendarDaysBetween(DateTime from, DateTime to) => DateTime.utc(
+    to.year,
+    to.month,
+    to.day,
+  ).difference(DateTime.utc(from.year, from.month, from.day)).inDays;
+
   /// Single scan (oldest-first) giving both the current and longest streak.
   /// [days] is newest-first. Neutral days (paused / pending) are transparent.
   /// Without [softGap] a missed day always breaks (legacy behaviour).
@@ -361,7 +368,8 @@ class StreakService {
         }
         final bridged = newer == null || newer.countsForStreak;
         final windowFree =
-            lastForgiven == null || d.date.difference(lastForgiven).inDays >= 7;
+            lastForgiven == null ||
+            _calendarDaysBetween(lastForgiven, d.date) >= 7;
         forgive = bridged && windowFree;
       }
       if (forgive) {
