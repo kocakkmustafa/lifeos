@@ -32,12 +32,22 @@ void main() {
     ),
   };
 
-  // İstisna: dosya -> gerekçe. En fazla birkaç; her biri açıklanmış.
-  const exceptions = <String, String>{
-    // PERMA refah modelinin "Accomplishment (achievement, growth, mastery)"
-    // tanımı: bilimsel terimi açıklayan doc yorumu, kullanıcıya ödül değil.
-    'lib/features/life/domain/services/perma_service.dart': 'PERMA terimi',
-  };
+  // İstisna: dosya + kalıp + satır içeriği + gerekçe. En fazla birkaç; yalnız
+  // o dosyadaki o kalıbın o satırı atlanır, başka kalıp/satır yakalanır.
+  const exceptions = <({String file, String pattern, String line, String why})>[
+    (
+      file: 'lib/features/life/domain/services/perma_service.dart',
+      pattern: 'achievement',
+      line: '/// - Accomplishment (achievement, growth, mastery)',
+      // PERMA refah modelinin bilimsel tanımını açıklayan doc yorumu;
+      // kullanıcıya ödül değil.
+      why: 'PERMA terimi (doc yorumu)',
+    ),
+  ];
+
+  bool isExcepted(String path, String pattern, String line) => exceptions.any(
+    (e) => e.file == path && e.pattern == pattern && e.line == line.trim(),
+  );
 
   test('lib/ altında ödül/rozet/puan/seviye mekaniği kalıbı yok', () {
     final root = Directory('lib');
@@ -47,11 +57,11 @@ void main() {
       if (entity is! File) continue;
       final path = entity.path.replaceAll(r'\', '/');
       if (!path.endsWith('.dart') && !path.endsWith('.arb')) continue;
-      if (exceptions.containsKey(path)) continue;
       final lines = entity.readAsLinesSync();
       for (var i = 0; i < lines.length; i++) {
         for (final e in patterns.entries) {
-          if (e.value.hasMatch(lines[i])) {
+          if (e.value.hasMatch(lines[i]) &&
+              !isExcepted(path, e.key, lines[i])) {
             hits.add('$path:${i + 1} [${e.key}]');
           }
         }
@@ -62,9 +72,15 @@ void main() {
 
   test('istisna listesi kısa ve gerekçeli', () {
     expect(exceptions.length, lessThanOrEqualTo(3));
-    for (final e in exceptions.entries) {
-      expect(File(e.key).existsSync(), isTrue, reason: e.key);
-      expect(e.value.trim(), isNotEmpty);
+    for (final e in exceptions) {
+      expect(File(e.file).existsSync(), isTrue, reason: e.file);
+      expect(
+        File(e.file).readAsLinesSync().map((l) => l.trim()),
+        contains(e.line),
+        reason: 'İstisna satırı dosyada yok: ${e.file}',
+      );
+      expect(patterns.containsKey(e.pattern), isTrue);
+      expect(e.why.trim(), isNotEmpty);
     }
   });
 }

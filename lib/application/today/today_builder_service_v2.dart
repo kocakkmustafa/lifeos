@@ -26,6 +26,28 @@ class TodayBuilderServiceV2 {
     this._dayClosure,
   );
 
+  /// Rutin kartı altyazısı. Seri parçası yalnız [showStreak] iken girer;
+  /// parçalar " · " ile birleşir, boş parça yüzünden baştaki/sondaki ayraç
+  /// ya da "null" oluşmaz. Hiç parça yoksa `null`.
+  @visibleForTesting
+  static String? routineSubtitle({
+    required bool showStreak,
+    required int streak,
+    required bool done,
+    required bool missed,
+  }) {
+    String? subtitle = showStreak ? '🔥 $streak day streak' : null;
+    if (done) {
+      subtitle = subtitle == null ? '✅ Done today' : '✅ Done today · $subtitle';
+    }
+    if (missed) {
+      subtitle = subtitle == null
+          ? '⚠️ Missed yesterday'
+          : '⚠️ Missed yesterday · $subtitle';
+    }
+    return subtitle;
+  }
+
   /// [showStreak]: D5 (LIFE-130) — seri metni yalnız tercih açıkken altyazıya
   /// girer. Seri sayısı (`streak`) hesaplanmaya ve modelde kalmaya devam eder.
   Future<TodayViewModel> buildViewModel(
@@ -143,17 +165,12 @@ class TodayBuilderServiceV2 {
 
             missed = missedIds.contains(routineId);
 
-            subtitle = showStreak ? '🔥 $streak day streak' : null;
-            if (publicResult.status == CardCompletionStatus.done) {
-              subtitle = subtitle == null
-                  ? '✅ Done today'
-                  : '✅ Done today · $subtitle';
-            }
-            if (missed) {
-              subtitle = subtitle == null
-                  ? '⚠️ Missed yesterday'
-                  : '⚠️ Missed yesterday · $subtitle';
-            }
+            subtitle = routineSubtitle(
+              showStreak: showStreak,
+              streak: streak,
+              done: publicResult.status == CardCompletionStatus.done,
+              missed: missed,
+            );
           } else {
             title = 'Missing Routine';
             subtitle = 'Routine removed. Reconfigure?';
