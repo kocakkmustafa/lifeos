@@ -14775,6 +14775,21 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get consentCardClassRelationships => 'relacionamentos';
+
+  @override
+  String get settingsGroupAccount => 'Conta';
+
+  @override
+  String get settingsGroupMyData => 'Meus dados';
+
+  @override
+  String get settingsGroupPrivacyConsent => 'Privacidade e consentimento';
+
+  @override
+  String get settingsGroupAppearanceLanguage => 'Aparência e idioma';
+
+  @override
+  String get settingsGroupSubscription => 'Assinatura';
 }
 
 /// The translations for Portuguese, as used in Brazil (`pt_BR`).
@@ -29548,4 +29563,19 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String get consentCardClassRelationships => 'relacionamentos';
+
+  @override
+  String get settingsGroupAccount => 'Conta';
+
+  @override
+  String get settingsGroupMyData => 'Meus dados';
+
+  @override
+  String get settingsGroupPrivacyConsent => 'Privacidade e consentimento';
+
+  @override
+  String get settingsGroupAppearanceLanguage => 'Aparência e idioma';
+
+  @override
+  String get settingsGroupSubscription => 'Assinatura';
 }

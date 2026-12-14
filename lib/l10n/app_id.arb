@@ -6336,6 +6336,11 @@
   "consentCardClassHealth": "kesehatan",
   "consentCardClassFinance": "keuangan",
   "consentCardClassRelationships": "hubungan",
+  "settingsGroupAccount": "Akun",
+  "settingsGroupMyData": "Data saya",
+  "settingsGroupPrivacyConsent": "Privasi dan persetujuan",
+  "settingsGroupAppearanceLanguage": "Tampilan dan bahasa",
+  "settingsGroupSubscription": "Langganan",
   "@consentCardBody": {
     "placeholders": {
       "classes": {

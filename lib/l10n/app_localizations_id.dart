@@ -14720,4 +14720,19 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get consentCardClassRelationships => 'hubungan';
+
+  @override
+  String get settingsGroupAccount => 'Akun';
+
+  @override
+  String get settingsGroupMyData => 'Data saya';
+
+  @override
+  String get settingsGroupPrivacyConsent => 'Privasi dan persetujuan';
+
+  @override
+  String get settingsGroupAppearanceLanguage => 'Tampilan dan bahasa';
+
+  @override
+  String get settingsGroupSubscription => 'Langganan';
 }

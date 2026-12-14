@@ -71,7 +71,7 @@ class SettingsScreen extends ConsumerWidget {
           // top (YENİ-20a) so the repair path is visible without scrolling.
           const EntitlementRepairBanner(),
           // ── 1 · Hesap ────────────────────────────────────
-          _SectionLabel(s.aSectionAccount),
+          _SectionLabel(l10n.settingsGroupAccount),
           _Section([
             _r(
               l10n.settingsRowIdentityTitle,
@@ -107,7 +107,7 @@ class SettingsScreen extends ConsumerWidget {
           ]),
 
           // ── 2 · Verilerim (eski Veri + AI/Koçluk'tan hafıza/beyin) ──
-          _SectionLabel(s.aSectionMyData),
+          _SectionLabel(l10n.settingsGroupMyData),
           _Section([
             _r(
               l10n.settingsRowRoutinesTitle,
@@ -308,7 +308,7 @@ class SettingsScreen extends ConsumerWidget {
           ]),
 
           // ── 3 · Gizlilik ve rıza ─────────────────────────
-          _SectionLabel(s.aSectionPrivacyConsent),
+          _SectionLabel(l10n.settingsGroupPrivacyConsent),
           _Section([
             _r(
               l10n.settingsRowYourDataTitle,
@@ -351,7 +351,7 @@ class SettingsScreen extends ConsumerWidget {
           ]),
 
           // ── 4 · Görünüm ve dil ───────────────────────────
-          _SectionLabel(s.aSectionAppearanceLanguage),
+          _SectionLabel(l10n.settingsGroupAppearanceLanguage),
           const LanguageControls(),
           const SizedBox(height: 12),
           const AppearanceControls(),
@@ -375,7 +375,7 @@ class SettingsScreen extends ConsumerWidget {
           ]),
 
           // ── 5 · Abonelik ─────────────────────────────────
-          _SectionLabel(s.aSectionSubscription),
+          _SectionLabel(l10n.settingsGroupSubscription),
           _Section([
             _r(
               l10n.settingsRowPlansTitle,

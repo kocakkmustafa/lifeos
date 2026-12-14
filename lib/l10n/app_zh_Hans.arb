@@ -6336,6 +6336,11 @@
   "consentCardClassHealth": "健康",
   "consentCardClassFinance": "财务",
   "consentCardClassRelationships": "人际关系",
+  "settingsGroupAccount": "账号",
+  "settingsGroupMyData": "我的数据",
+  "settingsGroupPrivacyConsent": "隐私与授权",
+  "settingsGroupAppearanceLanguage": "外观与语言",
+  "settingsGroupSubscription": "订阅",
   "@consentCardBody": {
     "placeholders": {
       "classes": {

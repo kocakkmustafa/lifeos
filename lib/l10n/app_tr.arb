@@ -6204,6 +6204,11 @@
   "consentCardClassHealth": "sağlık",
   "consentCardClassFinance": "finans",
   "consentCardClassRelationships": "ilişki",
+  "settingsGroupAccount": "Hesap",
+  "settingsGroupMyData": "Verilerim",
+  "settingsGroupPrivacyConsent": "Gizlilik ve rıza",
+  "settingsGroupAppearanceLanguage": "Görünüm ve dil",
+  "settingsGroupSubscription": "Abonelik",
   "@consentCardBody": {
     "placeholders": {
       "classes": {

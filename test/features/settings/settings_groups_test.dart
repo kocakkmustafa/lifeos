@@ -63,16 +63,41 @@ Future<AppLocalizations> _pump(
   return AppLocalizations.of(tester.element(find.byType(SettingsScreen)))!;
 }
 
-List<String> _labels(BuildContext c, String lang) {
-  final names = lang == 'tr'
-      ? ['Hesap', 'Verilerim', 'Gizlilik ve rıza', 'Görünüm ve dil', 'Abonelik']
-      : [
-          'Account',
-          'My data',
-          'Privacy and consent',
-          'Appearance and language',
-          'Subscription',
-        ];
+const _literalGroups = <String, List<String>>{
+  'tr': [
+    'Hesap',
+    'Verilerim',
+    'Gizlilik ve rıza',
+    'Görünüm ve dil',
+    'Abonelik',
+  ],
+  'en': [
+    'Account',
+    'My data',
+    'Privacy and consent',
+    'Appearance and language',
+    'Subscription',
+  ],
+  'de': [
+    'Konto',
+    'Meine Daten',
+    'Datenschutz und Einwilligung',
+    'Darstellung und Sprache',
+    'Abo',
+  ],
+};
+
+/// Etiketler ARB değerlerinden (settingsGroup*) gelir; TR/EN/DE için ayrıca
+/// sabit metinle karşılaştırılır.
+List<String> _labels(BuildContext c, AppLocalizations l, String lang) {
+  final names = [
+    l.settingsGroupAccount,
+    l.settingsGroupMyData,
+    l.settingsGroupPrivacyConsent,
+    l.settingsGroupAppearanceLanguage,
+    l.settingsGroupSubscription,
+  ];
+  expect(names, _literalGroups[lang]);
   return [for (final n in names) LifeType.upperOf(c, n)];
 }
 
@@ -126,9 +151,9 @@ List<List<String>> _expected(AppLocalizations l, {required bool aiOn}) => [
 void main() {
   for (final lang in ['tr', 'en']) {
     testWidgets('exactly 5 section labels in order ($lang)', (tester) async {
-      await _pump(tester, lang: lang, aiOn: true);
+      final l = await _pump(tester, lang: lang, aiOn: true);
       final ctx = tester.element(find.byType(SettingsScreen));
-      final labels = _labels(ctx, lang);
+      final labels = _labels(ctx, l, lang);
       final ys = <double>[];
       for (final t in labels) {
         expect(find.text(t), findsOneWidget, reason: t);
@@ -154,6 +179,27 @@ void main() {
     });
   }
 
+  testWidgets('section labels are localized, not English fallback (de)', (
+    tester,
+  ) async {
+    final l = await _pump(tester, lang: 'de', aiOn: true);
+    final ctx = tester.element(find.byType(SettingsScreen));
+    final labels = _labels(ctx, l, 'de');
+    final english = [
+      for (final n in _literalGroups['en']!) LifeType.upperOf(ctx, n),
+    ];
+    final ys = <double>[];
+    for (var i = 0; i < 5; i++) {
+      expect(labels[i], isNot(english[i]));
+      expect(find.text(labels[i]), findsOneWidget, reason: labels[i]);
+      expect(find.text(english[i]), findsNothing, reason: english[i]);
+      ys.add(tester.getTopLeft(find.text(labels[i])).dy);
+    }
+    for (var i = 1; i < ys.length; i++) {
+      expect(ys[i], greaterThan(ys[i - 1]), reason: labels[i]);
+    }
+  });
+
   for (final lang in ['tr', 'en']) {
     for (final aiOn in [false, true]) {
       testWidgets('rows sit inside their group ($lang, aiOn=$aiOn)', (
@@ -161,7 +207,7 @@ void main() {
       ) async {
         final l = await _pump(tester, lang: lang, aiOn: aiOn);
         final ctx = tester.element(find.byType(SettingsScreen));
-        final labels = _labels(ctx, lang);
+        final labels = _labels(ctx, l, lang);
         final bounds = [
           for (final t in labels) tester.getTopLeft(find.text(t)).dy,
           double.infinity,

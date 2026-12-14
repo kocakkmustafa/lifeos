@@ -6336,6 +6336,11 @@
   "consentCardClassHealth": "salute",
   "consentCardClassFinance": "finanze",
   "consentCardClassRelationships": "relazioni",
+  "settingsGroupAccount": "Account",
+  "settingsGroupMyData": "I miei dati",
+  "settingsGroupPrivacyConsent": "Privacy e consenso",
+  "settingsGroupAppearanceLanguage": "Aspetto e lingua",
+  "settingsGroupSubscription": "Abbonamento",
   "@consentCardBody": {
     "placeholders": {
       "classes": {

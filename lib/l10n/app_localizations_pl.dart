@@ -14788,4 +14788,19 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get consentCardClassRelationships => 'relacje';
+
+  @override
+  String get settingsGroupAccount => 'Konto';
+
+  @override
+  String get settingsGroupMyData => 'Moje dane';
+
+  @override
+  String get settingsGroupPrivacyConsent => 'Prywatność i zgoda';
+
+  @override
+  String get settingsGroupAppearanceLanguage => 'Wygląd i język';
+
+  @override
+  String get settingsGroupSubscription => 'Subskrypcja';
 }

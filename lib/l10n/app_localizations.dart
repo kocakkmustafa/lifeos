@@ -25812,6 +25812,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'relationship'**
   String get consentCardClassRelationships;
+
+  /// Settings screen section label: account group.
+  ///
+  /// In en, this message translates to:
+  /// **'Account'**
+  String get settingsGroupAccount;
+
+  /// Settings screen section label: the user's own data group.
+  ///
+  /// In en, this message translates to:
+  /// **'My data'**
+  String get settingsGroupMyData;
+
+  /// Settings screen section label: privacy and consent group.
+  ///
+  /// In en, this message translates to:
+  /// **'Privacy and consent'**
+  String get settingsGroupPrivacyConsent;
+
+  /// Settings screen section label: appearance and language group.
+  ///
+  /// In en, this message translates to:
+  /// **'Appearance and language'**
+  String get settingsGroupAppearanceLanguage;
+
+  /// Settings screen section label: subscription group.
+  ///
+  /// In en, this message translates to:
+  /// **'Subscription'**
+  String get settingsGroupSubscription;
 }
 
 class _AppLocalizationsDelegate

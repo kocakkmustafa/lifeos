@@ -14607,4 +14607,19 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get consentCardClassRelationships => 'ilişki';
+
+  @override
+  String get settingsGroupAccount => 'Hesap';
+
+  @override
+  String get settingsGroupMyData => 'Verilerim';
+
+  @override
+  String get settingsGroupPrivacyConsent => 'Gizlilik ve rıza';
+
+  @override
+  String get settingsGroupAppearanceLanguage => 'Görünüm ve dil';
+
+  @override
+  String get settingsGroupSubscription => 'Abonelik';
 }

@@ -6336,6 +6336,11 @@
   "consentCardClassHealth": "건강",
   "consentCardClassFinance": "금융",
   "consentCardClassRelationships": "인간관계",
+  "settingsGroupAccount": "계정",
+  "settingsGroupMyData": "내 데이터",
+  "settingsGroupPrivacyConsent": "개인정보 및 동의",
+  "settingsGroupAppearanceLanguage": "화면 및 언어",
+  "settingsGroupSubscription": "구독",
   "@consentCardBody": {
     "placeholders": {
       "classes": {

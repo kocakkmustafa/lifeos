@@ -14652,4 +14652,19 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get consentCardClassRelationships => 'relationship';
+
+  @override
+  String get settingsGroupAccount => 'Account';
+
+  @override
+  String get settingsGroupMyData => 'My data';
+
+  @override
+  String get settingsGroupPrivacyConsent => 'Privacy and consent';
+
+  @override
+  String get settingsGroupAppearanceLanguage => 'Appearance and language';
+
+  @override
+  String get settingsGroupSubscription => 'Subscription';
 }

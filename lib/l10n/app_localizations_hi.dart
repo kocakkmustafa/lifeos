@@ -14698,4 +14698,19 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get consentCardClassRelationships => 'रिश्ते';
+
+  @override
+  String get settingsGroupAccount => 'खाता';
+
+  @override
+  String get settingsGroupMyData => 'मेरा डेटा';
+
+  @override
+  String get settingsGroupPrivacyConsent => 'गोपनीयता और सहमति';
+
+  @override
+  String get settingsGroupAppearanceLanguage => 'दिखावट और भाषा';
+
+  @override
+  String get settingsGroupSubscription => 'सदस्यता';
 }

@@ -14277,4 +14277,19 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get consentCardClassRelationships => '인간관계';
+
+  @override
+  String get settingsGroupAccount => '계정';
+
+  @override
+  String get settingsGroupMyData => '내 데이터';
+
+  @override
+  String get settingsGroupPrivacyConsent => '개인정보 및 동의';
+
+  @override
+  String get settingsGroupAppearanceLanguage => '화면 및 언어';
+
+  @override
+  String get settingsGroupSubscription => '구독';
 }
