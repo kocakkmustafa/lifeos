@@ -13412,6 +13412,20 @@ class AppLocalizationsEn extends AppLocalizations {
   String get memoryItemAmount => 'Amount';
 
   @override
+  String get settingsStreakShowTitle => 'Show streaks';
+
+  @override
+  String get settingsStreakShowSub =>
+      'Off by default. A single missed day does not break a streak.';
+
+  @override
+  String get settingsStreakPauseTitle => 'Pause streaks';
+
+  @override
+  String get settingsStreakPauseSub =>
+      'Paused days neither break nor count toward your streak. Turn off to resume.';
+
+  @override
   String get todayFocusTitle => 'Today focus areas';
 
   @override

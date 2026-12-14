@@ -13021,6 +13021,19 @@ class AppLocalizationsJa extends AppLocalizations {
   String get memoryItemAmount => '金額';
 
   @override
+  String get settingsStreakShowTitle => '連続記録を表示';
+
+  @override
+  String get settingsStreakShowSub => '初期設定ではオフです。1日休んでも連続記録は途切れません。';
+
+  @override
+  String get settingsStreakPauseTitle => '連続記録を一時停止';
+
+  @override
+  String get settingsStreakPauseSub =>
+      '一時停止中の日は連続記録を途切れさせず、カウントもされません。オフにすると再開します。';
+
+  @override
   String get todayFocusTitle => '今日のフォーカス';
 
   @override

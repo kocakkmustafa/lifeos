@@ -13547,6 +13547,20 @@ class AppLocalizationsEs extends AppLocalizations {
   String get memoryItemAmount => 'Importe';
 
   @override
+  String get settingsStreakShowTitle => 'Mostrar rachas';
+
+  @override
+  String get settingsStreakShowSub =>
+      'Desactivado por defecto. Un solo día perdido no rompe una racha.';
+
+  @override
+  String get settingsStreakPauseTitle => 'Pausar rachas';
+
+  @override
+  String get settingsStreakPauseSub =>
+      'Los días en pausa ni rompen ni cuentan para tu racha. Desactiva para reanudar.';
+
+  @override
   String get todayFocusTitle => 'Prioridades de Hoy';
 
   @override
@@ -28340,6 +28354,20 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
 
   @override
   String get memoryItemAmount => 'Importe';
+
+  @override
+  String get settingsStreakShowTitle => 'Mostrar rachas';
+
+  @override
+  String get settingsStreakShowSub =>
+      'Desactivado por defecto. Un solo día perdido no rompe una racha.';
+
+  @override
+  String get settingsStreakPauseTitle => 'Pausar rachas';
+
+  @override
+  String get settingsStreakPauseSub =>
+      'Los días en pausa ni rompen ni cuentan para tu racha. Desactiva para reanudar.';
 
   @override
   String get todayFocusTitle => 'Prioridades de Hoy';

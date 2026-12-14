@@ -6527,6 +6527,10 @@
       }
     }
   },
+  "settingsStreakShowTitle": "Show streaks",
+  "settingsStreakShowSub": "Off by default. A single missed day does not break a streak.",
+  "settingsStreakPauseTitle": "Pause streaks",
+  "settingsStreakPauseSub": "Paused days neither break nor count toward your streak. Turn off to resume.",
   "todayFocusTitle": "Today focus areas",
   "todayFocusSub": "Choose what Today puts first",
   "todayFocusIntro": "Pick what you want Today to put first. Leave it empty and Today keeps its general order.",
