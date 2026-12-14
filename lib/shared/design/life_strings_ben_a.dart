@@ -12,16 +12,15 @@ extension LifeStringsBenA on LifeStrings {
   String _ba(String t, String e) => tr ? t : e;
 
   String get aSettingsTitle => _ba('Ben', 'Me');
-  String get aSectionAppearance => _ba('Görünüm', 'Appearance');
+  // Ayarlar 5 grup (YENİ-20a): Hesap · Verilerim · Gizlilik ve rıza ·
+  // Görünüm ve dil · Abonelik. Hiçbiri "AI" demez (ai_free_labels_test).
   String get aSectionAccount => _ba('Hesap', 'Account');
-  String get aSectionAi => _ba('Yapay zekâ', 'AI');
-  // AI yokken "AI" demeyen nötr ad (ai_free_labels_test kuralı).
-  String get aSectionCoaching => _ba('Koçluk ve hafıza', 'Coaching and memory');
-  String get aSectionData => _ba('Veri', 'Data');
-  String get aSectionPrivacy =>
-      _ba('Gizlilik ve destek', 'Privacy and support');
-  String get aSectionAccountActions =>
-      _ba('Hesap işlemleri', 'Account actions');
+  String get aSectionMyData => _ba('Verilerim', 'My data');
+  String get aSectionPrivacyConsent =>
+      _ba('Gizlilik ve rıza', 'Privacy and consent');
+  String get aSectionAppearanceLanguage =>
+      _ba('Görünüm ve dil', 'Appearance and language');
+  String get aSectionSubscription => _ba('Abonelik', 'Subscription');
 
   String get aForget => _ba('Unut', 'Forget');
   String get aAddFact => _ba('Ekle', 'Add');
