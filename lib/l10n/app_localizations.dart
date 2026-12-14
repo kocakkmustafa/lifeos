@@ -14501,6 +14501,12 @@ abstract class AppLocalizations {
   /// **'Go Premium'**
   String get pw2GoPro;
 
+  /// No description provided for @pw2AlreadyPremium.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'re already Premium'**
+  String get pw2AlreadyPremium;
+
   /// No description provided for @pw2GoPlus.
   ///
   /// In en, this message translates to:

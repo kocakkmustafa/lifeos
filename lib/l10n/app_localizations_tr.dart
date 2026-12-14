@@ -7956,6 +7956,9 @@ class AppLocalizationsTr extends AppLocalizations {
   String get pw2GoPro => 'Premium\'a geç';
 
   @override
+  String get pw2AlreadyPremium => 'Zaten Premium\'sun';
+
+  @override
   String get pw2GoPlus => 'Plus\'a geç';
 
   @override

@@ -3338,6 +3338,7 @@
   "pw2TrialCta": "Essayer gratuitement pendant 14 jours",
   "pw2OfferConfirmationNote": "Avant votre confirmation, la boutique indique le prix, les conditions de facturation et toute offre à laquelle vous avez droit.",
   "pw2GoPro": "Passer à Premium",
+  "pw2AlreadyPremium": "Vous êtes déjà Premium",
   "pw2GoPlus": "Passer à Plus",
   "pw2PriceCaption": "{price}/mois · renouvellement automatique · résiliation à tout moment",
   "pw2PriceCaptionYearly": "{price}/an · renouvellement automatique · résiliation à tout moment",

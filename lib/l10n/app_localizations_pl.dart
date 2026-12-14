@@ -8027,6 +8027,9 @@ class AppLocalizationsPl extends AppLocalizations {
   String get pw2GoPro => 'Przejdź na Premium';
 
   @override
+  String get pw2AlreadyPremium => 'Masz już Premium';
+
+  @override
   String get pw2GoPlus => 'Przejdź na Plus';
 
   @override

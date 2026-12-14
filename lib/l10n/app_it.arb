@@ -3338,6 +3338,7 @@
   "pw2TrialCta": "Prova gratis per 14 giorni",
   "pw2OfferConfirmationNote": "Prima della conferma, lo store mostra prezzo, condizioni di addebito ed eventuali offerte disponibili per te.",
   "pw2GoPro": "Passa a Premium",
+  "pw2AlreadyPremium": "Sei già Premium",
   "pw2GoPlus": "Passa a Plus",
   "pw2PriceCaption": "{price}/mese · rinnovo automatico · annulla quando vuoi",
   "pw2PriceCaptionYearly": "{price}/anno · rinnovo automatico · annulla quando vuoi",

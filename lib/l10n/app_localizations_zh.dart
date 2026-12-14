@@ -7697,6 +7697,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get pw2GoPro => '升级至 Premium';
 
   @override
+  String get pw2AlreadyPremium => '你已是 Premium 用户';
+
+  @override
   String get pw2GoPlus => '升级至 Plus';
 
   @override
@@ -21764,6 +21767,9 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get pw2GoPro => '升级至 Premium';
+
+  @override
+  String get pw2AlreadyPremium => '你已是 Premium 用户';
 
   @override
   String get pw2GoPlus => '升级至 Plus';

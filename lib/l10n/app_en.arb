@@ -3519,6 +3519,7 @@
   "pw2TrialCta": "Try 14 days free",
   "pw2OfferConfirmationNote": "Before you confirm, the store shows the price, billing terms and any offer available to you.",
   "pw2GoPro": "Go Premium",
+  "pw2AlreadyPremium": "You're already Premium",
   "pw2GoPlus": "Go Plus",
   "pw2PriceCaption": "{price}/mo · renews automatically · cancel anytime",
   "pw2PriceCaptionYearly": "{price}/yr · renews automatically · cancel anytime",

@@ -8087,6 +8087,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String get pw2GoPro => 'Passer à Premium';
 
   @override
+  String get pw2AlreadyPremium => 'Vous êtes déjà Premium';
+
+  @override
   String get pw2GoPlus => 'Passer à Plus';
 
   @override
