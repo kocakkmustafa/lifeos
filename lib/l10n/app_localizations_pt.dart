@@ -1167,6 +1167,9 @@ class AppLocalizationsPt extends AppLocalizations {
       'Não foi possível analisar suas fotos: a IA no dispositivo não está pronta (ou este modelo não lê imagens). Elas não foram adicionadas ao relatório de hoje.';
 
   @override
+  String get brainZReportAbsentValue => 'não aconteceu';
+
+  @override
   String get brainZReportTopBar => 'Z-Report';
 
   @override
@@ -15935,6 +15938,9 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   @override
   String get brainZReportPhotosNotAnalyzed =>
       'Não foi possível analisar suas fotos: a IA no dispositivo não está pronta (ou este modelo não lê imagens). Elas não foram adicionadas ao relatório de hoje.';
+
+  @override
+  String get brainZReportAbsentValue => 'não aconteceu';
 
   @override
   String get brainZReportTopBar => 'Z-Report';

@@ -486,6 +486,7 @@
   "brainZReportPhotoPrompt": "Décrivez les aliments et boissons visibles sur cette photo, avec des portions approximatives. Répondez en une phrase courte. En cas de doute, dites-le au lieu de deviner.",
   "brainZReportPhotosPartlyAnalyzed": "Certaines photos n’ont pas pu être analysées et ont été exclues. Vérifiez le texte ci-dessus avant le traitement.",
   "brainZReportPhotosNotAnalyzed": "Vos photos n’ont pas pu être analysées : l’IA embarquée n’est pas prête, ou ce modèle ne peut pas lire les images. Elles n’ont pas été ajoutées au compte rendu du jour.",
+  "brainZReportAbsentValue": "n'a pas eu lieu",
   "brainZReportTopBar": "Z-Report",
   "brainZReportTitle": "Intégrer votre journée au cerveau",
   "brainZReportSubtitle": "Le soir, décrivez votre journée en quelques phrases : le cerveau apprend uniquement de VOS données, conservées sur votre appareil. Si vous utilisez l’IA en ligne pour les traiter, seul le texte que vous approuvez est envoyé.",

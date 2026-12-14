@@ -486,6 +486,7 @@
   "brainZReportPhotoPrompt": "Describe los alimentos y bebidas que ves en esta foto e indica aproximadamente las porciones. Responde con una frase breve. Si no estás seguro, dilo en lugar de adivinar.",
   "brainZReportPhotosPartlyAnalyzed": "Algunas fotos no se pudieron analizar y se omitieron. Revisa el texto de arriba antes de procesarlo.",
   "brainZReportPhotosNotAnalyzed": "No se pudieron analizar tus fotos: la IA del dispositivo no está lista o este modelo no puede leer imágenes. No se agregaron al reporte de hoy.",
+  "brainZReportAbsentValue": "no ocurrió",
   "brainZReportTopBar": "Z-Report",
   "brainZReportTitle": "Procesa tu día en el Cerebro",
   "brainZReportSubtitle": "Por la noche, describe tu día en unas frases: el Cerebro aprende solo de TUS datos, que se quedan en tu dispositivo. Si usas la IA en línea para procesarlos, solo se envía el texto que autorizas.",

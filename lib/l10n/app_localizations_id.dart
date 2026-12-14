@@ -1163,6 +1163,9 @@ class AppLocalizationsId extends AppLocalizations {
       'Foto Anda tidak dapat dianalisis: AI di perangkat belum siap (atau model ini tidak dapat membaca gambar). Foto tidak ditambahkan ke laporan hari ini.';
 
   @override
+  String get brainZReportAbsentValue => 'tidak terjadi';
+
+  @override
   String get brainZReportTopBar => 'Z-Report';
 
   @override

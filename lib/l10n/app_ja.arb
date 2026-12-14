@@ -486,6 +486,7 @@
   "brainZReportPhotoPrompt": "この写真に写っている食べ物と飲み物を、おおよその分量とともに説明してください。短い一文で答えてください。確信がない場合は、推測せず、その旨を伝えてください。",
   "brainZReportPhotosPartlyAnalyzed": "一部の写真は分析できず、対象から除外されました。処理する前に上のテキストを確認してください。",
   "brainZReportPhotosNotAnalyzed": "写真を分析できませんでした。端末内AIの準備ができていないか、このモデルが画像に対応していません。写真は今日のレポートに追加されていません。",
+  "brainZReportAbsentValue": "なかった",
   "brainZReportTopBar": "Z-Report",
   "brainZReportTitle": "一日の内容をBrainに取り込む",
   "brainZReportSubtitle": "夜に、その日を数文で振り返りましょう。Brainはあなたのデータだけから学び、データは端末内に保存されます。オンラインAIで処理する場合は、あなたが承認したテキストだけが送信されます。",

@@ -1159,6 +1159,9 @@ class AppLocalizationsEn extends AppLocalizations {
       'Your photos could not be analysed: the on-device AI isn\'t ready (or this model can\'t read images). They were not added to today\'s report.';
 
   @override
+  String get brainZReportAbsentValue => 'didn\'t happen';
+
+  @override
   String get brainZReportTopBar => 'Z-Report';
 
   @override
