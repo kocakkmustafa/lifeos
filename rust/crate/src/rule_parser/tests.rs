@@ -1,0 +1,440 @@
+//! Birim testleri + derlem ölçümü (kesinlik/kapsama).
+// Test kodunda unwrap/expect/indexing/panic bilinçli: başarısızlık = test düşmesi.
+#![allow(
+    clippy::unwrap_used,
+    clippy::expect_used,
+    clippy::indexing_slicing,
+    clippy::panic
+)]
+
+use std::collections::BTreeMap;
+
+use serde_json::Value;
+
+use super::*;
+
+fn today() -> LocalDate {
+    LocalDate::new(2026, 12, 14).unwrap() // pazartesi
+}
+
+fn d(y: i32, m: u8, day: u8) -> LocalDate {
+    LocalDate::new(y, m, day).unwrap()
+}
+
+fn p(s: &str, l: Lang) -> ParseResult {
+    parse(s, l, today())
+}
+
+fn amt(minor: i64, currency: Currency) -> Field<Amount> {
+    Field::Value(Amount { minor, currency })
+}
+
+fn qty(v: &str, unit: Unit) -> Field<Quantity> {
+    let (i, f) = v.split_once('.').unwrap_or((v, ""));
+    Field::Value(Quantity {
+        value: Decimal::from_digits(i, f).unwrap(),
+        unit,
+    })
+}
+
+#[test]
+fn turkish_lowercase_dotted_and_dotless_i() {
+    assert_eq!(lower_tr("İSTANBUL"), "istanbul");
+    assert_eq!(lower_tr("IŞIK"), "ışık");
+    assert_eq!(lower_tr("DAKİKA KILO"), "dakika kılo");
+    // std'nin yanlışı: I→i
+    assert_ne!("KILO".to_lowercase(), lower_tr("KILO"));
+}
+
+#[test]
+fn uppercase_turkish_units_parse() {
+    assert_eq!(p("2 KİLO ELMA", Lang::Tr).quantity, qty("2", Unit::Kg));
+    assert_eq!(
+        p("45 DAKİKA YÜZDÜM", Lang::Tr).duration_seconds,
+        Field::Value(2700)
+    );
+    assert_eq!(p("1 SAAT", Lang::Auto).duration_seconds, Field::Value(3600));
+    assert_eq!(p("12 ARALIK", Lang::Tr).date, Field::Value(d(2026, 12, 12)));
+}
+
+#[test]
+fn amount_tr_en() {
+    assert_eq!(
+        p("250 TL harcadım", Lang::Tr).amount,
+        amt(25000, Currency::Try)
+    );
+    assert_eq!(p("₺75 kahve", Lang::Auto).amount, amt(7500, Currency::Try));
+    assert_eq!(p("$12.50 lunch", Lang::En).amount, amt(1250, Currency::Usd));
+    assert_eq!(p("20 euro", Lang::Auto).amount, amt(2000, Currency::Eur));
+    assert_eq!(p("£120", Lang::En).amount, amt(12000, Currency::Gbp));
+    assert_eq!(p("iki yüz TL", Lang::Tr).amount, amt(20000, Currency::Try));
+    assert_eq!(
+        p("two hundred fifty dollars", Lang::En).amount,
+        amt(25000, Currency::Usd)
+    );
+    // olumsuz
+    assert_eq!(p("5 numara ayakkabı", Lang::Tr).amount, Field::Absent);
+    assert_eq!(p("I will try 5 times", Lang::En).amount, Field::Absent);
+    assert_eq!(p("$1.2 million budget", Lang::En).amount, Field::Ambiguous);
+    assert_eq!(p("50 TL/ay", Lang::Tr).amount, Field::Absent);
+}
+
+#[test]
+fn decimal_separators() {
+    assert_eq!(
+        p("1.250,50 TL", Lang::Tr).amount,
+        amt(125050, Currency::Try)
+    );
+    assert_eq!(
+        p("1.250,50 TL", Lang::Auto).amount,
+        amt(125050, Currency::Try)
+    );
+    assert_eq!(
+        p("1,250.50 USD", Lang::En).amount,
+        amt(125050, Currency::Usd)
+    );
+    assert_eq!(
+        p("1,250.50 USD", Lang::Auto).amount,
+        amt(125050, Currency::Usd)
+    );
+    assert_eq!(
+        p("1.250.000 TL", Lang::Auto).amount,
+        amt(125_000_000, Currency::Try)
+    );
+    assert_eq!(p("1.500 TL", Lang::Tr).amount, amt(150_000, Currency::Try));
+    assert_eq!(p("1,500 USD", Lang::En).amount, amt(150_000, Currency::Usd));
+    assert_eq!(p("2,5 kg", Lang::Tr).quantity, qty("2.5", Unit::Kg));
+    assert_eq!(p("2.5 kg", Lang::En).quantity, qty("2.5", Unit::Kg));
+    // dille çelişen biçim de belirsiz
+    assert_eq!(p("1,250.50 TL", Lang::Tr).amount, Field::Ambiguous);
+}
+
+#[test]
+fn ambiguity_cases() {
+    assert_eq!(p("1.500 TL", Lang::Auto).amount, Field::Ambiguous);
+    assert_eq!(p("1,500 dollars", Lang::Auto).amount, Field::Ambiguous);
+    assert_eq!(p("10.000 adım", Lang::Auto).quantity, Field::Ambiguous);
+    assert_eq!(p("20 dolar 30 euro", Lang::Auto).amount, Field::Ambiguous);
+    assert_eq!(p("1-2 kg", Lang::Auto).quantity, Field::Ambiguous);
+    assert_eq!(p("31 Şubat 2027", Lang::Tr).date, Field::Ambiguous);
+    assert_eq!(p("03/04/2026", Lang::Auto).date, Field::Ambiguous);
+    assert_eq!(p("03/04/2026", Lang::En).date, Field::Value(d(2026, 3, 4)));
+    assert_eq!(p("03/04/2026", Lang::Tr).date, Field::Value(d(2026, 4, 3)));
+    assert_eq!(
+        p("12/25/2026", Lang::Auto).date,
+        Field::Value(d(2026, 12, 25))
+    );
+    assert_eq!(p("Dec 12 and Dec 15", Lang::En).date, Field::Ambiguous);
+}
+
+#[test]
+fn quantity_units() {
+    assert_eq!(p("2 bardak su", Lang::Tr).quantity, qty("2", Unit::Glass));
+    assert_eq!(p("three glasses", Lang::En).quantity, qty("3", Unit::Glass));
+    assert_eq!(p("500 ml süt", Lang::Auto).quantity, qty("500", Unit::Ml));
+    assert_eq!(p("750 kcal", Lang::Auto).quantity, qty("750", Unit::Kcal));
+    assert_eq!(
+        p("10.000 adım", Lang::Tr).quantity,
+        qty("10000", Unit::Steps)
+    );
+    assert_eq!(p("8000 steps", Lang::En).quantity, qty("8000", Unit::Steps));
+    assert_eq!(p("1,80 m", Lang::Tr).quantity, qty("1.8", Unit::M));
+    // olumsuz
+    assert_eq!(p("5 numara", Lang::Tr).quantity, Field::Absent);
+    assert_eq!(p("version 2.1", Lang::En).quantity, Field::Absent);
+    assert_eq!(p("a 5G network", Lang::En).quantity, Field::Absent);
+    assert_eq!(p("3 m2 apartment", Lang::En).quantity, Field::Absent);
+    assert_eq!(p("8 km/sa hız", Lang::Tr).quantity, Field::Absent);
+    assert_eq!(p("2 grammar rules", Lang::En).quantity, Field::Absent);
+    // "on" İngilizce edat
+    assert_eq!(
+        p("put it on glass table", Lang::Auto).quantity,
+        Field::Absent
+    );
+    assert_eq!(p("on bardak su", Lang::Tr).quantity, qty("10", Unit::Glass));
+}
+
+#[test]
+fn duration_forms() {
+    let dur = |s: &str, l: Lang| p(s, l).duration_seconds;
+    assert_eq!(dur("1 saat 20 dk yürüdüm", Lang::Tr), Field::Value(4800));
+    assert_eq!(dur("1,5 saat", Lang::Tr), Field::Value(5400));
+    assert_eq!(dur("90 min", Lang::En), Field::Value(5400));
+    assert_eq!(dur("an hour and a half", Lang::En), Field::Value(5400));
+    assert_eq!(dur("two and a half hours", Lang::En), Field::Value(9000));
+    assert_eq!(dur("half an hour", Lang::En), Field::Value(1800));
+    assert_eq!(dur("yarım saat", Lang::Tr), Field::Value(1800));
+    assert_eq!(dur("bir buçuk saat", Lang::Tr), Field::Value(5400));
+    assert_eq!(dur("iki saat", Lang::Tr), Field::Value(7200));
+    assert_eq!(dur("two hours", Lang::En), Field::Value(7200));
+    assert_eq!(dur("1 hour and 20 minutes", Lang::En), Field::Value(4800));
+    assert_eq!(dur("1h 20min", Lang::En), Field::Value(4800));
+    assert_eq!(dur("30 saniye", Lang::Tr), Field::Value(30));
+    // olumsuz: göreli zaman, saat, oran
+    assert_eq!(dur("3 saat önce", Lang::Tr), Field::Absent);
+    assert_eq!(dur("10 hours ago", Lang::En), Field::Absent);
+    assert_eq!(dur("Saat 5'te buluşalım", Lang::Tr), Field::Absent);
+    assert_eq!(dur("meeting at 10:30", Lang::En), Field::Absent);
+    assert_eq!(dur("5 min/day", Lang::En), Field::Absent);
+}
+
+#[test]
+fn date_absolute() {
+    let dt = |s: &str, l: Lang| p(s, l).date;
+    assert_eq!(dt("12 Aralık", Lang::Tr), Field::Value(d(2026, 12, 12)));
+    assert_eq!(
+        dt("12 Aralık 2027", Lang::Tr),
+        Field::Value(d(2027, 12, 12))
+    );
+    assert_eq!(dt("Dec 12", Lang::En), Field::Value(d(2026, 12, 12)));
+    assert_eq!(
+        dt("December 12, 2025", Lang::En),
+        Field::Value(d(2025, 12, 12))
+    );
+    assert_eq!(
+        dt("12th of December", Lang::En),
+        Field::Value(d(2026, 12, 12))
+    );
+    assert_eq!(dt("12.12.2026", Lang::Auto), Field::Value(d(2026, 12, 12)));
+    assert_eq!(dt("2026-12-12", Lang::Auto), Field::Value(d(2026, 12, 12)));
+    assert_eq!(
+        dt("23 Nisan 1920'de", Lang::Tr),
+        Field::Value(d(1920, 4, 23))
+    );
+    // yıl sanılan tutar
+    assert_eq!(
+        dt("12 Aralık 2000 TL", Lang::Tr),
+        Field::Value(d(2026, 12, 12))
+    );
+    // olumsuz
+    assert_eq!(dt("Aralık ayı güzel", Lang::Tr), Field::Absent);
+    assert_eq!(dt("version 2.1", Lang::En), Field::Absent);
+    assert_eq!(dt("7/24 hizmet", Lang::Tr), Field::Absent);
+}
+
+#[test]
+fn date_relative() {
+    let dt = |s: &str, l: Lang| p(s, l).date;
+    // bugün pazartesi 2026-12-14
+    assert_eq!(dt("bugün", Lang::Tr), Field::Value(d(2026, 12, 14)));
+    assert_eq!(dt("dün", Lang::Tr), Field::Value(d(2026, 12, 13)));
+    assert_eq!(dt("YARIN", Lang::Tr), Field::Value(d(2026, 12, 15)));
+    assert_eq!(dt("geçen salı", Lang::Tr), Field::Value(d(2026, 12, 8)));
+    assert_eq!(
+        dt("geçen pazartesi", Lang::Tr),
+        Field::Value(d(2026, 12, 7))
+    );
+    assert_eq!(dt("last Tuesday", Lang::En), Field::Value(d(2026, 12, 8)));
+    assert_eq!(dt("next Friday", Lang::En), Field::Value(d(2026, 12, 18)));
+    assert_eq!(dt("3 gün önce", Lang::Tr), Field::Value(d(2026, 12, 11)));
+    assert_eq!(dt("3 days ago", Lang::En), Field::Value(d(2026, 12, 11)));
+    assert_eq!(dt("in 3 days", Lang::En), Field::Value(d(2026, 12, 17)));
+    assert_eq!(dt("2 hafta sonra", Lang::Tr), Field::Value(d(2026, 12, 28)));
+    assert_eq!(dt("yesterday", Lang::En), Field::Value(d(2026, 12, 13)));
+    assert_eq!(dt("20 gün sonra", Lang::Tr), Field::Value(d(2027, 1, 3)));
+    // olumsuz
+    assert_eq!(dt("salı günü toplantı", Lang::Tr), Field::Absent);
+    assert_eq!(dt("3 gün sürdü", Lang::Tr), Field::Absent);
+    // saat okunmaz: aynı girdi farklı today ile farklı sonuç
+    assert_eq!(
+        parse("yarın", Lang::Tr, d(2027, 2, 28)).date,
+        Field::Value(d(2027, 3, 1))
+    );
+}
+
+#[test]
+fn non_field_numbers() {
+    for s in [
+        "Chapter 3 was long",
+        "Top 10 songs",
+        "Room 5 is booked",
+        "Windows 11 update",
+        "5 yıldızlı otel",
+        "Telefon 0532 123 45 67",
+        "Takım 3-1 kazandı",
+    ] {
+        let r = p(s, Lang::Auto);
+        assert_eq!(r.amount, Field::Absent, "{s}");
+        assert_eq!(r.quantity, Field::Absent, "{s}");
+        assert_eq!(r.duration_seconds, Field::Absent, "{s}");
+        assert_eq!(r.date, Field::Absent, "{s}");
+    }
+}
+
+#[test]
+fn decimal_display_and_calendar() {
+    assert_eq!(Decimal::from_digits("0", "50").unwrap().to_string(), "0.5");
+    assert_eq!(Decimal::from_digits("10", "000").unwrap().to_string(), "10");
+    assert_eq!(Decimal::from_digits("0", "05").unwrap().to_string(), "0.05");
+    assert!(LocalDate::new(2027, 2, 29).is_none());
+    assert!(LocalDate::new(2028, 2, 29).is_some());
+    assert_eq!(d(2026, 12, 14).weekday(), 1);
+    assert_eq!(d(2026, 12, 31).add_days(1), d(2027, 1, 1));
+}
+
+// ---------------- derlem ----------------
+
+const CORPUS: &str = include_str!("../../tests/fixtures/rule_parser_corpus.json");
+
+fn lang_of(s: &str) -> Lang {
+    match s {
+        "tr" => Lang::Tr,
+        "en" => Lang::En,
+        _ => Lang::Auto,
+    }
+}
+
+const FIELDS: [&str; 4] = ["amount", "quantity", "duration", "date"];
+
+fn render(r: &ParseResult, field: &str) -> Field<String> {
+    fn map<T>(f: &Field<T>, g: impl Fn(&T) -> String) -> Field<String> {
+        match f {
+            Field::Absent => Field::Absent,
+            Field::Ambiguous => Field::Ambiguous,
+            Field::Value(v) => Field::Value(g(v)),
+        }
+    }
+    match field {
+        "amount" => map(&r.amount, |a| format!("{} {}", a.minor, a.currency.code())),
+        "quantity" => map(&r.quantity, |q| {
+            format!("{} {}", q.value, q.unit.canonical())
+        }),
+        "duration" => map(&r.duration_seconds, |s| s.to_string()),
+        _ => map(&r.date, |x| x.to_string()),
+    }
+}
+
+#[derive(Default, Clone, Copy)]
+struct Tally {
+    produced: u32,
+    correct: u32,
+    expected: u32,
+}
+
+fn pct(a: u32, b: u32) -> f64 {
+    if b == 0 {
+        1.0
+    } else {
+        f64::from(a) / f64::from(b)
+    }
+}
+
+#[test]
+fn corpus_precision_and_coverage() {
+    let corpus: Value = serde_json::from_str(CORPUS).unwrap();
+    let cases = corpus.as_array().unwrap();
+    assert_eq!(cases.len(), 200, "derlem 200 cümle olmalı");
+
+    let mut by_lang: BTreeMap<String, Tally> = BTreeMap::new();
+    let mut by_field: BTreeMap<String, Tally> = BTreeMap::new();
+    let mut total = Tally::default();
+    let (mut n_amb_expected, mut amb_hit) = (0u32, 0u32);
+    let mut failures: Vec<String> = Vec::new();
+    let mut lang_counts: BTreeMap<String, u32> = BTreeMap::new();
+
+    for c in cases {
+        let text = c["text"].as_str().unwrap();
+        let sentence_lang = c["lang"].as_str().unwrap();
+        let mode = c.get("mode").and_then(Value::as_str).unwrap_or("auto");
+        *lang_counts.entry(sentence_lang.to_string()).or_default() += 1;
+        let r = parse(text, lang_of(mode), today());
+        let amb: Vec<&str> = c
+            .get("ambiguous")
+            .and_then(Value::as_array)
+            .map(|a| a.iter().map(|v| v.as_str().unwrap()).collect())
+            .unwrap_or_default();
+        for f in FIELDS {
+            let expected: Option<String> = c.get(f).map(|v| match v {
+                Value::String(s) => s.clone(),
+                other => other.to_string(),
+            });
+            let got = render(&r, f);
+            let is_amb_expected = amb.contains(&f);
+            let mut t = Tally::default();
+            if expected.is_some() {
+                t.expected = 1;
+            }
+            if is_amb_expected {
+                n_amb_expected += 1;
+                if got == Field::Ambiguous {
+                    amb_hit += 1;
+                }
+            }
+            if let Field::Value(v) = &got {
+                t.produced = 1;
+                if expected.as_deref() == Some(v.as_str()) {
+                    t.correct = 1;
+                } else {
+                    failures.push(format!("[{sentence_lang}/{mode}] {text:?} {f}: beklenen {expected:?}, üretilen {v}"));
+                }
+            } else if expected.is_some() {
+                failures.push(format!("[{sentence_lang}/{mode}] {text:?} {f}: beklenen {expected:?}, {got:?} (kapsama kaçağı)"));
+            } else if is_amb_expected && got != Field::Ambiguous {
+                failures.push(format!(
+                    "[{sentence_lang}/{mode}] {text:?} {f}: belirsiz beklenirdi, {got:?}"
+                ));
+            }
+            for tally in [
+                &mut total,
+                by_lang.entry(sentence_lang.to_string()).or_default(),
+                by_field.entry(f.to_string()).or_default(),
+            ] {
+                tally.produced += t.produced;
+                tally.correct += t.correct;
+                tally.expected += t.expected;
+            }
+        }
+    }
+
+    println!("--- derlem raporu ---");
+    println!("cümle dağılımı: {lang_counts:?}");
+    println!(
+        "TOPLAM  kesinlik {:.4} ({}/{})  kapsama {:.4} ({}/{})",
+        pct(total.correct, total.produced),
+        total.correct,
+        total.produced,
+        pct(total.correct, total.expected),
+        total.correct,
+        total.expected
+    );
+    for (k, t) in &by_lang {
+        println!(
+            "dil {k:<3} kesinlik {:.4} ({}/{})  kapsama {:.4} ({}/{})",
+            pct(t.correct, t.produced),
+            t.correct,
+            t.produced,
+            pct(t.correct, t.expected),
+            t.correct,
+            t.expected
+        );
+    }
+    for (k, t) in &by_field {
+        println!(
+            "alan {k:<9} kesinlik {:.4} ({}/{})  kapsama {:.4} ({}/{})",
+            pct(t.correct, t.produced),
+            t.correct,
+            t.produced,
+            pct(t.correct, t.expected),
+            t.correct,
+            t.expected
+        );
+    }
+    println!("belirsiz beklenen {n_amb_expected}, doğru belirsiz {amb_hit}");
+    for f in &failures {
+        println!("SAPMA {f}");
+    }
+
+    assert!(lang_counts.get("tr").copied().unwrap_or(0) >= 100);
+    assert!(lang_counts.get("en").copied().unwrap_or(0) >= 100);
+    assert!(
+        pct(total.correct, total.produced) >= 0.98,
+        "kesinlik < 0.98"
+    );
+    assert!(
+        pct(total.correct, total.expected) >= COVERAGE_FLOOR,
+        "kapsama tabanın altına düştü"
+    );
+}
+
+/// Ölçülen kapsamanın biraz altı (gerilemeyi kilitler).
+const COVERAGE_FLOOR: f64 = 0.98;

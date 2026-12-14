@@ -1,0 +1,597 @@
+//! Jeton dizisi üzerinde alan tarayıcıları. Kural: emin değilsek `Cand::Amb`.
+
+use super::number::{numword, parse_number, Num, NumWord};
+use super::tables::{currency_symbol, lookup_month, lookup_unit, lookup_weekday, Tag, UnitKind};
+use super::text::{Kind, Tok};
+use super::types::{Amount, Currency, Decimal, Lang, LocalDate, Quantity};
+
+pub(super) enum Cand<T> {
+    V(T),
+    Amb,
+}
+
+enum Nv {
+    D(Decimal),
+    Amb,
+}
+
+pub(super) struct Ctx<'a> {
+    toks: &'a [Tok],
+    used: Vec<bool>,
+    lang: Lang,
+}
+
+fn digits(s: &str) -> bool {
+    !s.is_empty() && s.bytes().all(|b| b.is_ascii_digit())
+}
+
+fn small(s: &str, max_len: usize) -> Option<u8> {
+    if digits(s) && s.len() <= max_len {
+        s.parse().ok()
+    } else {
+        None
+    }
+}
+
+fn year4(s: &str) -> Option<i32> {
+    if digits(s) && s.len() == 4 {
+        s.parse().ok()
+    } else {
+        None
+    }
+}
+
+fn date_cand(y: i32, m: u8, d: u8) -> Cand<LocalDate> {
+    LocalDate::new(y, m, d).map_or(Cand::Amb, Cand::V)
+}
+
+impl<'a> Ctx<'a> {
+    pub(super) fn new(toks: &'a [Tok], lang: Lang) -> Self {
+        Self {
+            toks,
+            used: vec![false; toks.len()],
+            lang,
+        }
+    }
+
+    fn tr(&self) -> bool {
+        self.lang != Lang::En
+    }
+
+    fn en(&self) -> bool {
+        self.lang != Lang::Tr
+    }
+
+    fn free(&self, i: usize) -> bool {
+        self.used.get(i).is_some_and(|u| !*u)
+    }
+
+    fn mark(&mut self, from: usize, len: usize) {
+        for k in from..from + len {
+            if let Some(u) = self.used.get_mut(k) {
+                *u = true;
+            }
+        }
+    }
+
+    fn word(&self, i: usize) -> Option<&str> {
+        if !self.free(i) {
+            return None;
+        }
+        match self.toks.get(i).map(|t| &t.kind) {
+            Some(Kind::Word(w)) => Some(w.as_str()),
+            _ => None,
+        }
+    }
+
+    fn word_is(&self, i: usize, w: &str) -> bool {
+        self.word(i) == Some(w)
+    }
+
+    fn raw(&self, i: usize) -> Option<&str> {
+        if self.free(i) {
+            self.toks.get(i).map(|t| t.raw.as_str())
+        } else {
+            None
+        }
+    }
+
+    fn numraw(&self, i: usize) -> Option<&str> {
+        if !self.free(i) {
+            return None;
+        }
+        match self.toks.get(i).map(|t| &t.kind) {
+            Some(Kind::Num(s)) => Some(s.as_str()),
+            _ => None,
+        }
+    }
+
+    fn sym(&self, i: usize) -> Option<char> {
+        if !self.free(i) {
+            return None;
+        }
+        match self.toks.get(i).map(|t| &t.kind) {
+            Some(Kind::Sym(c)) => Some(*c),
+            _ => None,
+        }
+    }
+
+    fn unit_at(&self, i: usize) -> Option<(UnitKind, Tag)> {
+        lookup_unit(self.word(i)?, self.raw(i)?, self.lang)
+    }
+
+    /// Para simgesi ya da para sözcüğü.
+    fn currency_at(&self, i: usize) -> Option<(Currency, Option<Tag>)> {
+        if let Some(c) = self.sym(i).and_then(currency_symbol) {
+            return Some((c, None));
+        }
+        match self.unit_at(i)? {
+            (UnitKind::Cur(c), tag) => Some((c, Some(tag))),
+            _ => None,
+        }
+    }
+
+    /// `on` (TR 10) İngilizce edat ile karışmasın: yalnız TR kipinde ya da TR'ye özgü birimle.
+    fn on_ok(&self, single_on: bool, tag: Option<Tag>) -> bool {
+        !single_on || self.lang == Lang::Tr || (self.lang == Lang::Auto && tag == Some(Tag::Tr))
+    }
+
+    /// Birimden sonra `/` gelirse oran (km/sa, TL/ay): alan sayılmaz.
+    fn is_rate(&self, end: usize) -> bool {
+        self.sym(end) == Some('/')
+    }
+
+    fn half_suffix(&self, j: usize) -> Option<usize> {
+        if self.tr() && self.word_is(j, "bucuk") {
+            Some(j + 1)
+        } else if self.en()
+            && self.word_is(j, "and")
+            && self.word_is(j + 1, "a")
+            && self.word_is(j + 2, "half")
+        {
+            Some(j + 3)
+        } else {
+            None
+        }
+    }
+
+    fn numwords(&self, i: usize) -> Option<(u32, usize, bool)> {
+        let mut total = 0u32;
+        let mut cur = 0u32;
+        let mut j = i;
+        while let Some(nw) = self.word(j).and_then(|w| numword(w, self.lang)) {
+            match nw {
+                NumWord::Unit(v) | NumWord::Tens(v) => cur = cur.saturating_add(v),
+                NumWord::Hundred => cur = cur.max(1).saturating_mul(100),
+                NumWord::Thousand => {
+                    total = total.saturating_add(cur.max(1).saturating_mul(1000));
+                    cur = 0;
+                }
+            }
+            j += 1;
+            let tens_then_hyphen_unit = matches!(nw, NumWord::Tens(_))
+                && self.sym(j) == Some('-')
+                && self
+                    .word(j + 1)
+                    .and_then(|w| numword(w, self.lang))
+                    .is_some_and(|n| matches!(n, NumWord::Unit(_)));
+            if tens_then_hyphen_unit {
+                j += 1;
+            }
+        }
+        if j == i {
+            return None;
+        }
+        let single_on = j == i + 1 && self.word_is(i, "on");
+        Some((total.saturating_add(cur), j, single_on))
+    }
+
+    /// Sayı (rakamla ya da yazıyla) → (değer, sonraki jeton, tek "on" mu).
+    fn num_at(&self, i: usize) -> Option<(Nv, usize, bool)> {
+        let (mut nv, mut j, single_on) = if let Some(raw) = self.numraw(i) {
+            let nv = match parse_number(raw, self.lang) {
+                Num::Val(d) => Nv::D(d),
+                Num::Ambiguous => Nv::Amb,
+                Num::Invalid => return None,
+            };
+            (nv, i + 1, false)
+        } else {
+            // "5 bin lira": rakamdan sonra gelen yazı sayısı (bin) tek başına okunmaz.
+            if i.checked_sub(1).is_some_and(|p| self.numraw(p).is_some()) {
+                return None;
+            }
+            let (v, j, on) = self.numwords(i)?;
+            (Nv::D(Decimal::from_int(i64::from(v))), j, on)
+        };
+        if let Nv::D(d) = nv {
+            if let (Some(k), Some(h)) = (self.half_suffix(j), d.plus_half()) {
+                nv = Nv::D(h);
+                j = k;
+            }
+        }
+        // Aralık ("1-2 kg", "50 - 60 TL"): tek değer üretme.
+        let before = i.checked_sub(1).is_some_and(|p| self.sym(p) == Some('-'))
+            && i.checked_sub(2).is_some_and(|p| self.numraw(p).is_some());
+        let after = self.sym(j) == Some('-') && self.numraw(j + 1).is_some();
+        if before || after {
+            nv = Nv::Amb;
+        }
+        Some((nv, j, single_on))
+    }
+
+    fn scan<T>(&mut self, f: impl Fn(&Ctx<'a>, usize) -> Option<(Cand<T>, usize)>) -> Vec<Cand<T>> {
+        let mut out = Vec::new();
+        let mut i = 0usize;
+        while i < self.toks.len() {
+            if !self.free(i) {
+                i += 1;
+                continue;
+            }
+            match f(self, i) {
+                Some((c, len)) if len > 0 => {
+                    self.mark(i, len);
+                    out.push(c);
+                    i += len;
+                }
+                _ => i += 1,
+            }
+        }
+        out
+    }
+
+    // ---------------- tarih ----------------
+
+    pub(super) fn scan_dates(&mut self, today: LocalDate) -> Vec<Cand<LocalDate>> {
+        self.scan(|c, i| c.date_at(i, today))
+    }
+
+    fn ordinal_skip(&self, j: usize) -> usize {
+        let mut k = j;
+        if self.en() && matches!(self.word(k), Some("st" | "nd" | "rd" | "th")) {
+            k += 1;
+        }
+        if self.en() && self.word_is(k, "of") {
+            k += 1;
+        }
+        k
+    }
+
+    /// Ay adından sonra isteğe bağlı yıl: `2026` ya da `, 2026`. Yıl sayısı bir birimin sayısıysa (2000 TL) yıl değil.
+    fn year_after(&self, j: usize, today: LocalDate) -> (i32, usize) {
+        let (cand, len) = match (self.numraw(j), self.sym(j), self.numraw(j + 1)) {
+            (Some(y), _, _) => (year4(y), 1),
+            (None, Some(','), Some(y)) => (year4(y), 2),
+            _ => (None, 0),
+        };
+        let at = j + len - 1;
+        match cand {
+            Some(y)
+                if (1900..=2200).contains(&y)
+                    && self.currency_at(at + 1).is_none()
+                    && self.unit_at(at + 1).is_none() =>
+            {
+                (y, len)
+            }
+            _ => (today.year, 0),
+        }
+    }
+
+    fn date_at(&self, i: usize, today: LocalDate) -> Option<(Cand<LocalDate>, usize)> {
+        self.date_iso(i)
+            .or_else(|| self.date_dotted(i))
+            .or_else(|| self.date_slash(i))
+            .or_else(|| self.date_day_month(i, today))
+            .or_else(|| self.date_month_day(i, today))
+            .or_else(|| self.date_relative(i, today))
+    }
+
+    fn date_iso(&self, i: usize) -> Option<(Cand<LocalDate>, usize)> {
+        let y = year4(self.numraw(i)?)?;
+        if self.sym(i + 1) != Some('-') || self.sym(i + 3) != Some('-') {
+            return None;
+        }
+        let m = small(self.numraw(i + 2)?, 2)?;
+        let d = small(self.numraw(i + 4)?, 2)?;
+        Some((date_cand(y, m, d), 5))
+    }
+
+    fn date_dotted(&self, i: usize) -> Option<(Cand<LocalDate>, usize)> {
+        let raw = self.numraw(i)?;
+        let parts: Vec<&str> = raw.split('.').collect();
+        if parts.len() != 3 || raw.contains(',') {
+            return None;
+        }
+        let d = small(parts.first()?, 2)?;
+        let m = small(parts.get(1)?, 2)?;
+        let y = year4(parts.get(2)?)?;
+        Some((date_cand(y, m, d), 1))
+    }
+
+    fn date_slash(&self, i: usize) -> Option<(Cand<LocalDate>, usize)> {
+        let a = small(self.numraw(i)?, 2)?;
+        if self.sym(i + 1) != Some('/') || self.sym(i + 3) != Some('/') {
+            return None;
+        }
+        let b = small(self.numraw(i + 2)?, 2)?;
+        let y = year4(self.numraw(i + 4)?)?;
+        let (m, d) = if a > 12 {
+            (b, a)
+        } else if b > 12 || a == b {
+            (a, b)
+        } else {
+            match self.lang {
+                Lang::Tr => (b, a),
+                Lang::En => (a, b),
+                Lang::Auto => return Some((Cand::Amb, 5)),
+            }
+        };
+        Some((date_cand(y, m, d), 5))
+    }
+
+    fn date_day_month(&self, i: usize, today: LocalDate) -> Option<(Cand<LocalDate>, usize)> {
+        let d = small(self.numraw(i)?, 2)?;
+        let j = self.ordinal_skip(i + 1);
+        let m = lookup_month(self.word(j)?, self.lang)?;
+        let (y, ylen) = self.year_after(j + 1, today);
+        Some((date_cand(y, m, d), j + 1 + ylen - i))
+    }
+
+    fn date_month_day(&self, i: usize, today: LocalDate) -> Option<(Cand<LocalDate>, usize)> {
+        let m = lookup_month(self.word(i)?, self.lang)?;
+        let d = small(self.numraw(i + 1)?, 2)?;
+        let j = self.ordinal_skip(i + 2);
+        if self.unit_at(j).is_some() || self.currency_at(j).is_some() {
+            return None;
+        }
+        let (y, ylen) = self.year_after(j, today);
+        Some((date_cand(y, m, d), j + ylen - i))
+    }
+
+    fn rel_unit(&self, j: usize) -> Option<i64> {
+        let w = self.word(j)?;
+        if self.tr() && w == "gun" {
+            Some(1)
+        } else if self.tr() && w == "hafta" {
+            Some(7)
+        } else if self.en() && (w == "day" || w == "days") {
+            Some(1)
+        } else if self.en() && (w == "week" || w == "weeks") {
+            Some(7)
+        } else {
+            None
+        }
+    }
+
+    fn date_relative(&self, i: usize, today: LocalDate) -> Option<(Cand<LocalDate>, usize)> {
+        if let Some(w) = self.word(i) {
+            let offset = match w {
+                "bugun" if self.tr() => Some(0),
+                "dun" if self.tr() => Some(-1),
+                "yarin" if self.tr() => Some(1),
+                "today" if self.en() => Some(0),
+                "yesterday" if self.en() => Some(-1),
+                "tomorrow" if self.en() => Some(1),
+                _ => None,
+            };
+            if let Some(o) = offset {
+                return Some((Cand::V(today.add_days(o)), 1));
+            }
+            let dir = match w {
+                "gecen" if self.tr() => Some(-1),
+                "gelecek" | "onumuzdeki" if self.tr() => Some(1),
+                "last" if self.en() => Some(-1),
+                "next" if self.en() => Some(1),
+                _ => None,
+            };
+            if let Some(dir) = dir {
+                let target = i64::from(lookup_weekday(self.word(i + 1)?, self.lang)?);
+                let now = i64::from(today.weekday());
+                let mut delta = ((target - now) * dir).rem_euclid(7);
+                if delta == 0 {
+                    delta = 7;
+                }
+                return Some((Cand::V(today.add_days(delta * dir)), 2));
+            }
+            if self.en() && w == "in" {
+                let (nv, j, _) = self.num_at(i + 1)?;
+                let mult = self.rel_unit(j)?;
+                return Some((Self::rel_date(&nv, mult, 1, today), j + 1 - i));
+            }
+        }
+        let (nv, j, _) = self.num_at(i)?;
+        let mult = self.rel_unit(j)?;
+        let dir = match self.word(j + 1)? {
+            "once" if self.tr() => -1,
+            "sonra" if self.tr() => 1,
+            "ago" if self.en() => -1,
+            "later" if self.en() => 1,
+            _ => return None,
+        };
+        Some((Self::rel_date(&nv, mult, dir, today), j + 2 - i))
+    }
+
+    fn rel_date(nv: &Nv, mult: i64, dir: i64, today: LocalDate) -> Cand<LocalDate> {
+        match nv {
+            Nv::D(d) => match d.as_int() {
+                Some(n) if (0..=10_000).contains(&n) => Cand::V(today.add_days(n * mult * dir)),
+                _ => Cand::Amb,
+            },
+            Nv::Amb => Cand::Amb,
+        }
+    }
+
+    // ---------------- süre ----------------
+
+    pub(super) fn scan_durations(&mut self) -> Vec<Cand<i64>> {
+        self.scan(|c, i| c.duration_at(i))
+    }
+
+    /// Tek parça: "20 dk", "an hour", "yarım saat", "half an hour". Dönüş: (saniye, sonraki, çarpan).
+    fn dur_part(&self, i: usize) -> Option<(Cand<i64>, usize, i64)> {
+        if self.en() && matches!(self.word(i), Some("a" | "an")) {
+            if let (Some((UnitKind::Dur(m), Tag::En)), Some(w)) =
+                (self.unit_at(i + 1), self.word(i + 1))
+            {
+                if w.len() >= 4 {
+                    return Some((Cand::V(m), i + 2, m));
+                }
+            }
+        }
+        if self.tr() && self.word_is(i, "yarim") {
+            if let Some((UnitKind::Dur(m), _)) = self.unit_at(i + 1) {
+                if m >= 60 {
+                    return Some((Cand::V(m / 2), i + 2, m));
+                }
+            }
+        }
+        if self.en() && self.word_is(i, "half") {
+            let k = if matches!(self.word(i + 1), Some("a" | "an")) {
+                i + 2
+            } else {
+                i + 1
+            };
+            if let Some((UnitKind::Dur(m), _)) = self.unit_at(k) {
+                if m >= 60 {
+                    return Some((Cand::V(m / 2), k + 1, m));
+                }
+            }
+        }
+        let (nv, j, on) = self.num_at(i)?;
+        let (UnitKind::Dur(m), tag) = self.unit_at(j)? else {
+            return None;
+        };
+        if !self.on_ok(on, Some(tag)) {
+            return None;
+        }
+        let cand = match nv {
+            Nv::D(d) => d.rounded_times(m).map_or(Cand::Amb, Cand::V),
+            Nv::Amb => Cand::Amb,
+        };
+        Some((cand, j + 1, m))
+    }
+
+    fn duration_at(&self, i: usize) -> Option<(Cand<i64>, usize)> {
+        let (first, mut j, mut last_mult) = self.dur_part(i)?;
+        let mut total = first;
+        loop {
+            let joiner = (self.word_is(j, "and") && self.en())
+                || (self.word_is(j, "ve") && self.tr())
+                || self.sym(j) == Some(',');
+            let k = if joiner { j + 1 } else { j };
+            let Some((part, nj, m)) = self.dur_part(k) else {
+                break;
+            };
+            total = match (total, part) {
+                (Cand::V(a), Cand::V(b)) => a.checked_add(b).map_or(Cand::Amb, Cand::V),
+                _ => Cand::Amb,
+            };
+            j = nj;
+            last_mult = m;
+        }
+        if self.en()
+            && self.word_is(j, "and")
+            && self.word_is(j + 1, "a")
+            && self.word_is(j + 2, "half")
+        {
+            total = match total {
+                Cand::V(a) => Cand::V(a + last_mult / 2),
+                Cand::Amb => Cand::Amb,
+            };
+            j += 3;
+        }
+        // "2 saat önce" / "3 hours ago": süre değil, göreli zaman.
+        if (self.tr() && self.word_is(j, "once")) || (self.en() && self.word_is(j, "ago")) {
+            return None;
+        }
+        if self.is_rate(j) {
+            return None;
+        }
+        Some((total, j - i))
+    }
+
+    // ---------------- tutar ----------------
+
+    pub(super) fn scan_amounts(&mut self) -> Vec<Cand<Amount>> {
+        self.scan(|c, i| c.amount_at(i))
+    }
+
+    fn amount_cand(nv: &Nv, currency: Currency) -> Cand<Amount> {
+        match nv {
+            Nv::D(d) => d
+                .exact_times(100)
+                .map_or(Cand::Amb, |minor| Cand::V(Amount { minor, currency })),
+            Nv::Amb => Cand::Amb,
+        }
+    }
+
+    fn amount_at(&self, i: usize) -> Option<(Cand<Amount>, usize)> {
+        // Önce para: "$12,50", "₺75", "USD 99,99".
+        let prefix = self.currency_at(i).filter(|(_, tag)| match tag {
+            None => true,
+            Some(_) => self
+                .raw(i)
+                .is_some_and(|r| r.chars().all(|c| c.is_uppercase()) && r.chars().count() >= 2),
+        });
+        if let Some((cur, _)) = prefix {
+            if let Some((nv, j, _)) = self.num_at(i + 1) {
+                if self.is_rate(j) {
+                    return None;
+                }
+                let magnitude = matches!(
+                    self.word(j),
+                    Some("million" | "billion" | "trillion" | "milyon" | "milyar")
+                );
+                let cand = if magnitude {
+                    Cand::Amb
+                } else {
+                    Self::amount_cand(&nv, cur)
+                };
+                return Some((cand, j - i));
+            }
+        }
+        // Sonra para: "250 TL", "50$", "iki yüz dolar".
+        let (nv, j, on) = self.num_at(i)?;
+        let (cur, tag) = self.currency_at(j)?;
+        if !self.on_ok(on, tag) || self.is_rate(j + 1) {
+            return None;
+        }
+        Some((Self::amount_cand(&nv, cur), j + 1 - i))
+    }
+
+    // ---------------- miktar ----------------
+
+    pub(super) fn scan_quantities(&mut self) -> Vec<Cand<Quantity>> {
+        self.scan(|c, i| c.quantity_at(i))
+    }
+
+    fn quantity_at(&self, i: usize) -> Option<(Cand<Quantity>, usize)> {
+        let (nv, j, on) = self.num_at(i)?;
+        let (UnitKind::Qty(unit), tag) = self.unit_at(j)? else {
+            return None;
+        };
+        if !self.on_ok(on, Some(tag)) || self.is_rate(j + 1) {
+            return None;
+        }
+        let cand = match nv {
+            Nv::D(value) => Cand::V(Quantity { value, unit }),
+            Nv::Amb => Cand::Amb,
+        };
+        Some((cand, j + 1 - i))
+    }
+}
+
+pub(super) fn resolve<T: PartialEq>(cands: Vec<Cand<T>>) -> super::types::Field<T> {
+    use super::types::Field;
+    let mut found: Option<T> = None;
+    for c in cands {
+        match c {
+            Cand::Amb => return Field::Ambiguous,
+            Cand::V(v) => match &found {
+                None => found = Some(v),
+                Some(p) if *p != v => return Field::Ambiguous,
+                Some(_) => {}
+            },
+        }
+    }
+    found.map_or(Field::Absent, Field::Value)
+}
