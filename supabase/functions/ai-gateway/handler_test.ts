@@ -239,6 +239,40 @@ Deno.test("uncertain HTTP and invalid usage/output charge worst case without ret
     assert(!(await r.text()).includes("secret"));
   }
 });
+Deno.test("output over max_output_bytes or not a valid result: measured usage settled, 502 model_output_invalid, no result text", async () => {
+  const results: unknown[] = [
+    "x".repeat(501), // one byte over the 500-byte policy cap
+    { tool: "run" },
+  ];
+  for (const result of results) {
+    const f = fixture();
+    f.provider.complete = async () => {
+      f.state.calls++;
+      return { result, inputTokens: 1, outputTokens: 1 };
+    };
+    const logs: string[] = [];
+    const original = console.error;
+    console.error = (...a: unknown[]) => logs.push(a.map(String).join(" "));
+    let r: Response;
+    try {
+      r = await createAiGateway(f.deps)(f.request());
+    } finally {
+      console.error = original;
+    }
+    const body = await r.text();
+    assert(r.status === 502 && f.state.calls === 1, `status ${r.status}`);
+    assert(JSON.parse(body).error === "model_output_invalid");
+    assert(
+      f.state.settlements.length === 1 &&
+        f.state.settlements[0][4] === "succeeded" &&
+        f.state.settlements[0][3] === usageCost(policy, 1, 1) &&
+        JSON.stringify(f.state.settlements[0][5]) ===
+          '{"inputTokens":1,"outputTokens":1}',
+    );
+    assert(!body.includes("xxxx") && !body.includes("run"));
+    assert(!logs.join("").includes("xxxx") && !logs.join("").includes("run"));
+  }
+});
 Deno.test("unconfirmed settlement never returns AI result", async () => {
   const f = fixture();
   f.deps.settle = async () => false;
