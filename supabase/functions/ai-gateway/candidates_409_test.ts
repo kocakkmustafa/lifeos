@@ -267,10 +267,10 @@ Deno.test("M3 messages answer fails validation (usage/stop_reason): provider_out
       model: HAIKU_MODEL,
       stop_reason: "end_turn",
       content: [{ type: "text", text: "Synthetic answer" }],
-      usage: { input_tokens: COUNTED, output_tokens: -5 },
+      usage: { input_tokens: COUNTED, output_tokens: 5, service_tier: "batch" },
     }),
   });
-  // A negative output counter is not terminalReady, so no receipt is recorded and
+  // service_tier "batch" is not terminalReady, so no receipt is recorded and
   // the answer stays review_required; it still follows the reprice.
   assert(r.status === 409 && r.error === "review_required");
   assert(r.estimateConfirmed && r.stage === "provider_output");

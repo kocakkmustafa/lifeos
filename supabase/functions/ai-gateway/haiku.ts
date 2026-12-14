@@ -33,11 +33,13 @@ const isObject = (v: unknown): v is Record<string, unknown> =>
 // non-negative integers within bounds and every known billing dimension is
 // zero. Fields the provider adds later (also nested objects) are ignored; they
 // do not make a measured, receipted request "uncertain". Tier/speed/geo labels
-// only need to be strings (we request standard_only).
+// stay pinned to the standard values (we request standard_only).
 function usageVerified(usage: unknown, maxOutputTokens: number): boolean {
   if (!isObject(usage)) return false;
-  const label = (v: unknown) =>
-    v === undefined || v === null || typeof v === "string";
+  // The price table and SQL cost know no tier/speed/region multiplier; any
+  // other label than the standard one is an anomaly: stay uncertain.
+  const label = (v: unknown, allowed: string) =>
+    v === undefined || v === null || v === allowed;
   return Number.isSafeInteger(usage.input_tokens) &&
     (usage.input_tokens as number) >= 1 &&
     (usage.input_tokens as number) <= HAIKU_INPUT_CONTEXT_CEILING &&
@@ -55,8 +57,8 @@ function usageVerified(usage: unknown, maxOutputTokens: number): boolean {
       "web_search_requests",
       "web_fetch_requests",
     ]) &&
-    label(usage.service_tier) && label(usage.speed) &&
-    label(usage.inference_geo);
+    label(usage.service_tier, "standard") && label(usage.speed, "standard") &&
+    label(usage.inference_geo, "global");
 }
 // Extraction output: safe parse plus the task's top-level shape. undefined =
 // unusable (never throws, never echoes the model text).
@@ -244,21 +246,20 @@ export function createHaikuProvider(options: {
           outputTokens: response.usage.output_tokens,
         });
       }
+      if (!terminalReady) throw new Error("provider_output");
+      // Verified receipt and usage, but not a complete usable answer
+      // (truncated, tool_use, unexpected content shape): spend is known.
       if (
-        !terminalReady || response.model !== model ||
         response.stop_reason !== "end_turn" ||
         !Array.isArray(response.content) || response.content.length !== 1 ||
         response.content[0].type !== "text" ||
-        typeof response.content[0].text !== "string" ||
-        !response.usage || !Number.isSafeInteger(response.usage.input_tokens) ||
-        !Number.isSafeInteger(response.usage.output_tokens) ||
-        response.usage.input_tokens < 1 ||
-        response.usage.input_tokens > HAIKU_INPUT_CONTEXT_CEILING ||
-        response.usage.output_tokens < 0 ||
-        response.usage.output_tokens > input.maxOutputTokens ||
-        (response.usage.cache_creation_input_tokens ?? 0) !== 0 ||
-        (response.usage.cache_read_input_tokens ?? 0) !== 0
-      ) throw new Error("provider_output");
+        typeof response.content[0].text !== "string"
+      ) {
+        throw new ModelOutputError("model_output_invalid", {
+          inputTokens: response.usage.input_tokens,
+          outputTokens: response.usage.output_tokens,
+        });
+      }
       const text = response.content[0].text;
       const usage = {
         inputTokens: response.usage.input_tokens as number,

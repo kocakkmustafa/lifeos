@@ -46,8 +46,10 @@ type Settle = unknown[];
 async function run(
   task: "ask" | "journal_extract",
   patch: Record<string, unknown>,
+  settleBehavior: "ok" | "false" | "throw" = "ok",
 ) {
   const settled: Settle[] = [];
+  let reconciles = 0;
   const logs: string[] = [];
   const message = {
     type: "message",
@@ -84,6 +86,13 @@ async function run(
     estimateReservation: async () => true,
     settle: async (...args) => {
       settled.push(args);
+      if (settleBehavior === "throw" && args[4] === "succeeded") {
+        throw new Error("db down");
+      }
+      return !(settleBehavior === "false" && args[4] === "succeeded");
+    },
+    reconcile: async () => {
+      reconciles++;
       return true;
     },
   };
@@ -108,7 +117,7 @@ async function run(
     console.error = original;
   }
   const body = await res.text();
-  return { res, body, settled, logs };
+  return { res, body, settled, logs, reconciles: () => reconciles };
 }
 const goodUsageCost = 120 * 100 + 5 * 500;
 const jsonText = (text: string) => ({ content: [{ type: "text", text }] });
@@ -120,8 +129,8 @@ Deno.test("(a) unknown new usage fields (flat and nested) still count as verifie
       output_tokens: 5,
       brand_new_counter: 7,
       brand_new_group: { a: { b: 1 }, c: "x" },
-      service_tier: "future_tier",
-      inference_geo: "eu",
+      service_tier: "standard",
+      inference_geo: "global",
     },
   });
   assert(r.res.status === 200, `status ${r.res.status}`);
@@ -216,4 +225,78 @@ Deno.test("(g) error bodies and logs never carry raw model text", async () => {
   }
   assert(JSON.parse(bad.logs[0]).stage === "model_output_invalid");
   assert(JSON.parse(refused.logs[0]).stage === "model_refused");
+});
+
+Deno.test("(h) non-standard tier/speed/geo labels stay uncertain (price table has no multiplier)", async () => {
+  for (
+    const extra of [
+      { service_tier: "priority" },
+      { service_tier: "batch" },
+      { speed: "fast" },
+      { inference_geo: "eu" },
+      { inference_geo: "us" },
+    ]
+  ) {
+    const r = await run("ask", {
+      usage: { input_tokens: 120, output_tokens: 5, ...extra },
+    });
+    assert(r.res.status === 409, `${JSON.stringify(extra)} ${r.res.status}`);
+    assert(r.settled.length === 1 && r.settled[0][4] === "uncertain");
+  }
+  const ok = await run("ask", {
+    usage: {
+      input_tokens: 120,
+      output_tokens: 5,
+      service_tier: null,
+      speed: "standard",
+      inference_geo: "global",
+    },
+  });
+  assert(ok.res.status === 200);
+});
+
+Deno.test("(i) truncated or non-text answer: verified usage settles (502), unverified stays uncertain", async () => {
+  for (
+    const patch of [
+      { stop_reason: "max_tokens" },
+      { stop_reason: "stop_sequence" },
+      { stop_reason: "pause_turn" },
+      { stop_reason: "model_context_window_exceeded" },
+      { stop_reason: "tool_use" },
+      { content: [{ type: "text", text: "a" }, { type: "text", text: "b" }] },
+      { content: [{ type: "tool_use", id: "x", name: "y", input: {} }] },
+    ]
+  ) {
+    const r = await run("ask", patch);
+    assert(r.res.status === 502, `${JSON.stringify(patch)} ${r.res.status}`);
+    assert(JSON.parse(r.body).error === "model_output_invalid");
+    assert(r.settled.length === 1 && r.settled[0][4] === "succeeded");
+    assert(r.settled[0][3] === goodUsageCost);
+    const u = await run("ask", {
+      ...patch,
+      usage: { input_tokens: 120, output_tokens: "5" },
+    });
+    assert(u.res.status === 409, `${JSON.stringify(patch)} ${u.res.status}`);
+    assert(u.settled.length === 1 && u.settled[0][4] === "uncertain");
+  }
+});
+
+Deno.test("(j) failing settle on a rejected answer reconciles and answers settlement_unavailable", async () => {
+  for (const behavior of ["false", "throw"] as const) {
+    const r = await run(
+      "journal_extract",
+      jsonText("{not json"),
+      behavior,
+    );
+    assert(r.res.status === 503, `${behavior} ${r.res.status}`);
+    assert(JSON.parse(r.body).error === "settlement_unavailable");
+    assert(r.reconciles() === 1, `${behavior} reconciles ${r.reconciles()}`);
+  }
+});
+
+Deno.test("(k) ask with empty model text and verified usage is settled", async () => {
+  const r = await run("ask", jsonText("   "));
+  assert(r.res.status === 502, `status ${r.res.status}`);
+  assert(JSON.parse(r.body).error === "model_output_invalid");
+  assert(r.settled.length === 1 && r.settled[0][4] === "succeeded");
 });

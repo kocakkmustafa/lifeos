@@ -81,13 +81,19 @@ started after a handler response.
 
 **Unusable or refused model output (YENI-46).** Provider usage is verified on the
 known counters only (`input_tokens`, `output_tokens`, cache and billing groups);
-fields the provider adds later, including nested objects, do not make a request
-uncertain. When a receipted response carries verified usage but the output is
-malformed JSON, fails the task schema, or the model refused (`stop_reason:
-"refusal"`), the measured cost is still settled and the client gets a typed
-error without any model or prompt text: `502 model_output_invalid` or
-`422 model_refused`. If the usage cannot be verified, the uncertain-request rule
-above applies unchanged (full reservation held, `409`).
+unknown new top-level fields, including nested objects, do not make a request
+uncertain. `service_tier` and `speed` must be absent/null/`standard` and
+`inference_geo` absent/null/`global`: the price table has no tier, speed or
+region multiplier, so any other label is an anomaly and stays uncertain (full
+reservation held). When a receipted response carries verified usage but the
+output is malformed JSON, fails the task schema, is truncated or has an
+unexpected shape (`stop_reason` other than `end_turn`), or the model refused
+(`stop_reason: "refusal"`), the measured cost is still settled and the client
+gets a typed error without any model or prompt text: `502 model_output_invalid`
+or `422 model_refused`. If the usage cannot be verified, the uncertain-request
+rule above applies unchanged (full reservation held, `409`). The client does not
+yet recognise the `422 model_refused` / `502 model_output_invalid` codes (it
+shows the generic "unavailable"); the client message is separate work.
 
 ## Existing identity, privacy and mobile behavior
 
