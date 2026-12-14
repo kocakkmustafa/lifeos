@@ -51,7 +51,7 @@ dependencies:
   # Kilit dosyasındaki sürüm zaten 0.4.3; yalnız doğrudan bağımlılık olarak sabitlenir.
   flutter_secure_storage_darwin: ">=0.4.3"
   connectivity_plus: ^7.1.1
-  http: ^1.2.0
+  http: ^1.7.0
   shared_preferences: ^2.5.6
   speech_to_text: ^7.5.0
   permission_handler: ^13.0.2
