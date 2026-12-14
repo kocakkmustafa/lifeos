@@ -106,7 +106,7 @@ fn ln_gamma(z: f64) -> f64 {
 fn beta_continued_fraction(x: f64, a: f64, b: f64) -> f64 {
     const MAX_ITER: u32 = 1000;
     // Numerical Recipes betacf ile uyumlu: EPS makine epsilon'u düzeyinde (2,2e-16
-    // üstü; 1e-16 altı yalnız del == 1 ile sağlanırdı), TINY ≈ FPMIN.
+    // üstü; 1e-16 altı yalnız del == 1 ile sağlanırdı), TINY 1e-300 (NR FPMIN 1e-30'dan küçük).
     const EPS: f64 = 1e-15;
     const TINY: f64 = 1e-300;
     let qab = a + b;

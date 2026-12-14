@@ -247,7 +247,7 @@ double _lnGamma(double z) {
 double _betaContinuedFraction(double x, double a, double b) {
   const maxIter = 1000;
   // Numerical Recipes betacf ile uyumlu: eps makine epsilon'u düzeyinde (2,2e-16
-  // üstü; 1e-16 altı yalnız del == 1 ile sağlanırdı), tiny ≈ FPMIN.
+  // üstü; 1e-16 altı yalnız del == 1 ile sağlanırdı), tiny 1e-300 (NR FPMIN 1e-30'dan küçük; sonuç değişmez).
   const eps = 1e-15;
   const tiny = 1e-300;
   final qab = a + b;

@@ -361,7 +361,7 @@ class _BrainInsightsBody extends ConsumerStatefulWidget {
 
 class _BrainInsightsScreenState extends ConsumerState<_BrainInsightsBody>
     with BrainPrivateState {
-  /// "Güçlü" filtresi (motor hükmü: CorrelationVerdict.strong).
+  /// "Güçlü" filtresi (CrossMetricInsight.isStrong: strong ve güven belirsiz değil).
   bool _strongOnly = false;
 
   /// Kullanıcının "yanlış · gizle" dediği örüntüler. Kalıcı store'dan yüklenir
