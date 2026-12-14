@@ -911,6 +911,11 @@ Deno.test("metrics_extract accepts the valueless absent record and rejects contr
       [{ metrics: [{ ...num, absent: "false" }] }, 409],
       [{ metrics: [{ ...gone, extra: 1 }] }, 409],
       [{ metrics: [{ ...gone, domain: "mood" }] }, 409],
+      [{ metrics: [{ ...gone, value: 0 }] }, 409],
+      [{ metrics: [{ ...gone, absent: null }] }, 409],
+      [{ metrics: [{ ...gone, kind: "total", unit: "adet" }] }, 200],
+      [{ metrics: [{ ...gone, kind: "bogus" }] }, 409],
+      [{ metrics: [{ ...gone, unit: "x".repeat(33) }] }, 409],
       [{ metrics: [{ ...num, absent: false }] }, 200],
       [
         {
