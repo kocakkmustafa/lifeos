@@ -9,6 +9,7 @@ import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 
 import 'package:lifeos/domain/ai/amount_like_text.dart';
+import 'package:lifeos/domain/insights/daily_observation.dart';
 import 'package:lifeos/core/error/app_failure_from.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/shared/widgets/failure_detail.dart';
@@ -108,19 +109,27 @@ final brainCrossMetricInsightsProvider = FutureProvider<BrainInsightsView>((
   final kinds = <String>{...kTrackedMetricKinds};
   final labels = <String, String>{};
   final domains = <String, LifeDomain>{};
-  final byKindDay = <String, Map<String, double>>{};
+  // E18 (#503 ortak kuralı, insight_service `_dailySeries` ile aynı):
+  // bahsedilmedi (value de absent de yok) ATLANIR ve önceki günlük kaydı
+  // ezmez; açık "olmadı" (`absent: true`) 0 olarak girer. Gün içinde son
+  // kayıt kazanır.
+  final obsByKindDay = <String, Map<String, DailyObservation>>{};
 
   for (final c in cells) {
     kinds.add(c.kind);
     if (c.label != c.kind) labels[c.kind] = c.label;
     domains[c.kind] = c.domain;
-    final v = c.data['value'];
-    if (v is num) {
-      (byKindDay[c.kind] ??= <String, double>{})[_dayKey(c.occurredAt)] = v
-          .toDouble(); // gün-içi son kazanır
-    }
+    final o = DailyObservation.fromData(c.data);
+    if (o is NotMentionedDay) continue;
+    (obsByKindDay[c.kind] ??= <String, DailyObservation>{})[_dayKey(
+          c.occurredAt,
+        )] =
+        o;
   }
 
+  final byKindDay = <String, Map<String, double>>{
+    for (final e in obsByKindDay.entries) e.key: observedSeries(e.value),
+  };
   final series = <String, List<double>>{};
   byKindDay.forEach((kind, dayMap) {
     final days = dayMap.keys.toList()..sort();
