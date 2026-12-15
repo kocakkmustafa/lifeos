@@ -12223,6 +12223,12 @@ class AppLocalizationsZh extends AppLocalizations {
       '此文本的上一次结果未知，因此无法再次发送。文本已保留。请联系支持核查，或手动添加记录。';
 
   @override
+  String get aiGatewayModelRefused => 'AI 未回应此请求。文本已保留。';
+
+  @override
+  String get aiGatewayModelOutputInvalid => 'AI 的回复无法使用。文本已保留，你可以稍后重试。';
+
+  @override
   String get supportSummaryTitle => '支持摘要';
 
   @override
@@ -26358,6 +26364,12 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   @override
   String get aiGatewayNotRetryable =>
       '此文本的上一次结果未知，因此无法再次发送。文本已保留。请联系支持核查，或手动添加记录。';
+
+  @override
+  String get aiGatewayModelRefused => 'AI 未回应此请求。文本已保留。';
+
+  @override
+  String get aiGatewayModelOutputInvalid => 'AI 的回复无法使用。文本已保留，你可以稍后重试。';
 
   @override
   String get supportSummaryTitle => '支持摘要';
