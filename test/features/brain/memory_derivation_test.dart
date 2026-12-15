@@ -37,7 +37,7 @@ CrossMetricInsight _ins(
   String b, {
   double r = 0.9,
   int lag = 0,
-  int n = 12,
+  int n = 30,
   LagTestResult? confidence,
 }) => CrossMetricInsight(
   metricA: a,
@@ -124,6 +124,16 @@ void main() {
       expect(conf(_lagRes(InsightConfidence.low)), 0.6);
       // (d) hesaplanmamış güven.
       expect(conf(null), kUngatedFactConfidence);
+      expect(kUngatedFactConfidence, lessThan(kLowConfidenceWeight));
+      // status != ok → düzey high olsa da kapıdan geçmez.
+      const bad = LagTestResult(
+        n: 30,
+        lag: 0,
+        status: LagTestStatus.constantSeries,
+        level: InsightConfidence.high,
+      );
+      expect(confidenceWeight(bad), isNull);
+      expect(conf(bad), kUngatedFactConfidence);
     });
 
     test('K3: hassas kategoriler varsayılan açık; kapalı kategori atlanır', () {
@@ -191,6 +201,33 @@ void main() {
       await svc.syncDerived(_derive([_ins('sleep', 'mood', r: 0.95)]));
       expect(svc.all(), isEmpty);
     });
+
+    test(
+      'aynı içerik + farklı güven → yeniden yazılır; aynı güven → 0',
+      () async {
+        final low = _lagRes(InsightConfidence.low);
+        final high = _lagRes(InsightConfidence.high);
+        await svc.syncDerived(
+          _derive([_ins('sleep', 'mood', confidence: low)]),
+        );
+        final addedAt = svc.all().single.addedAt;
+        expect(svc.all().single.confidence, 0.6);
+        expect(
+          await svc.syncDerived(
+            _derive([_ins('sleep', 'mood', confidence: low)]),
+          ),
+          0,
+        );
+        expect(
+          await svc.syncDerived(
+            _derive([_ins('sleep', 'mood', confidence: high)]),
+          ),
+          1,
+        );
+        expect(svc.all().single.confidence, 0.9);
+        expect(svc.all().single.addedAt, addedAt);
+      },
+    );
 
     test('değişmeyen olgu yeniden yazılmaz; değişen güncellenir', () async {
       await svc.syncDerived(_derive([_ins('sleep', 'mood')]));

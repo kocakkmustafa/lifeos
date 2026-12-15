@@ -201,7 +201,8 @@ class MemoryFactsService {
         final existing = MemoryFact.fromMap(raw);
         if (existing.deleted) continue; // kullanıcı reddetti
         if (existing.content == fact.content &&
-            existing.sensitive == fact.sensitive) {
+            existing.sensitive == fact.sensitive &&
+            existing.confidence == fact.confidence) {
           continue;
         }
         await box.put(

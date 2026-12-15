@@ -19,8 +19,8 @@ import 'package:lifeos/features/brain/domain/insight_service.dart';
 const int kMaxDerivedFacts = 20;
 
 /// Kapıdan geçmeyen ya da güveni hesaplanmamış ilişkiden türetilen olgunun
-/// güveni: en alta sıralanır. Olgu silinmez; çünkü [MemoryFact.confidence]
-/// yalnız sıralamada kullanılır.
+/// güveni; her kapılı düzeyin altında. Olgunun hafızaya girip girmemesi bu
+/// PR'da değişmedi (ürün kararı açık).
 const double kUngatedFactConfidence = 0.5;
 
 /// Kategori anahtarları (tercih ve [MemoryFact.sensitive] için ortak).

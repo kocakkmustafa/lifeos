@@ -19,8 +19,9 @@ Cell _cell(String id, {DateTime? at}) => Cell(
 );
 
 /// Elle kurulmuş geçerli (status ok) test sonucu.
-LagTestResult _lag(InsightConfidence level) => LagTestResult(
-  n: 30,
+/// [n] kapıdaki seri uzunluğuyla eşleşmelidir (varsayılan 6).
+LagTestResult _lag(InsightConfidence level, {int n = 6}) => LagTestResult(
+  n: n,
   lag: 0,
   status: LagTestStatus.ok,
   rho: 0.7,
@@ -222,7 +223,7 @@ void main() {
         toCellId: 'q',
         seriesA: a,
         seriesB: b,
-        confidence: _lag(InsightConfidence.medium),
+        confidence: _lag(InsightConfidence.medium, n: 7),
       );
       expect(edge, isNotNull);
       expect(edge!.confidence, 0.75);
@@ -287,11 +288,26 @@ void main() {
       expect(await repo.edgesOf('x'), isEmpty);
     });
 
+    test(
+      'güvenin n değeri seri uzunluğuyla uyuşmazsa → null, repo boş',
+      () async {
+        final edge = await builder.buildCorrelationEdge(
+          fromCellId: 'x',
+          toCellId: 'y',
+          seriesA: <double>[1, 2, 3, 4, 5, 6],
+          seriesB: <double>[2, 4, 6, 8, 10, 12],
+          confidence: _lag(InsightConfidence.high, n: 30),
+        );
+        expect(edge, isNull);
+        expect(await repo.edgesOf('x'), isEmpty);
+      },
+    );
+
     test('insufficient düzey ya da null güven → null, repo boş', () async {
       for (final c in <LagTestResult?>[
         _lag(InsightConfidence.insufficient),
         const LagTestResult(
-          n: 3,
+          n: 6,
           lag: 0,
           status: LagTestStatus.insufficientDays,
         ),

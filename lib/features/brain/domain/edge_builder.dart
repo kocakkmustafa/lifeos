@@ -119,6 +119,9 @@ class EdgeBuilder {
   ///   * [confidence] FDR + gecikme kapısından geçmediyse (null, yetersiz ya da
   ///     belirsiz) → kenar KURULMAZ, repo'ya yazılmaz, `null` döner.
   ///
+  ///   * [confidence].n, [seriesA] uzunluğuna eşit değilse (sonuç bu serilerle
+  ///     aynı eşleşmeden gelmiyor) → kenar KURULMAZ, `null` döner.
+  ///
   /// [confidence]: taramadaki aile sonucu (BrainInsightService ailesindeki
   /// [LagTestResult]); çağıran verir.
   Future<Edge?> buildCorrelationEdge({
@@ -136,6 +139,8 @@ class EdgeBuilder {
       // weak / insufficient → çıkarım kenarı üretmeye değmez.
       return null;
     }
+    // Çağıranın verdiği sonuç bu serilerle aynı eşleşmeden gelmiyorsa güvenme.
+    if (confidence != null && confidence.n != seriesA.length) return null;
     final w = confidenceWeight(confidence);
     if (w == null) return null;
     final edge = Edge(
