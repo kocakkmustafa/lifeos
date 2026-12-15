@@ -5,6 +5,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lifeos/core/services/scope_service.dart';
 import 'package:lifeos/core/storage/record_erasure_hook.dart';
+import 'package:lifeos/features/brain/domain/cell.dart';
 import 'package:lifeos/features/finance/data/models/finance_models.dart';
 import 'package:lifeos/features/today/data/models/daily_entry.dart';
 import 'package:lifeos/features/today/domain/capture_record_eraser.dart';
@@ -192,6 +193,25 @@ void main() {
     expect(await w.empty, isTrue);
   });
 
+  test('harcama: silme sonrası türev fırlatırsa yeniden deneme yetim katkıyı '
+      'temizler', () async {
+    final a = await w.write('market 450 ₺ harcadım');
+    await w.write('taksi 120 ₺ harcadım');
+    final flaky = _FlakyBrain(w);
+    final e = CaptureRecordEraser(flaky);
+    await expectLater(e.erase(a.single), throwsA(isA<StateError>()));
+    expect(w.finance.single.amount, 120, reason: 'ana kayıt silindi');
+    var cell = (await w.brain.cellById(captureSpendingId))!;
+    expect((cell.data['contributions'] as Map).length, 2, reason: 'yetim');
+    expect(await e.traces(a.single), ['brain']);
+    flaky.failPut = false;
+    expect(await e.erase(a.single), CaptureEraseOutcome.notFound);
+    cell = (await w.brain.cellById(captureSpendingId))!;
+    expect(cell.data['value'], 120);
+    expect((cell.data['contributions'] as Map).length, 1);
+    expect(await e.traces(a.single), isEmpty);
+  });
+
   test('gelir: Hive + Drift + aday', () async {
     final s = await w.write('maaş 30000 ₺ yattı');
     expect(s.single.kind, EraseKind.income);
@@ -376,4 +396,44 @@ void main() {
     expect(await eraser.erase(s.single), CaptureEraseOutcome.erased);
     expect(w.health.single.id, 'manual');
   });
+}
+
+/// Beyin hücresi yazımı ([failPut] iken) fırlatan sarmalayıcı; gerisi dünyaya.
+class _FlakyBrain implements CaptureEraseStores {
+  _FlakyBrain(this._w);
+  final CaptureWorld _w;
+  bool failPut = true;
+
+  @override
+  Future<void> putBrainCell(Cell cell) async {
+    if (failPut) throw StateError('beyin yazımı çöktü');
+    await _w.putBrainCell(cell);
+  }
+
+  @override
+  Future<List<DailyEntry>> healthEntries(DateTime day) => _w.healthEntries(day);
+  @override
+  Future<void> deleteHealthEntry(String id, DateTime day) =>
+      _w.deleteHealthEntry(id, day);
+  @override
+  Future<List<DailyFinanceEntry>> financeEntries(DateTime day) =>
+      _w.financeEntries(day);
+  @override
+  Future<void> deleteFinanceEntry(String id, DateTime day) =>
+      _w.deleteFinanceEntry(id, day);
+  @override
+  Future<bool> journalHas(String id) => _w.journalHas(id);
+  @override
+  String spendingCellId(DateTime day) => _w.spendingCellId(day);
+  @override
+  Future<Cell?> brainCell(String id) => _w.brainCell(id);
+  @override
+  Future<void> removeBrainCell(String id) => _w.removeBrainCell(id);
+  @override
+  Future<void> removeCandidate(String id, String ownerRef) =>
+      _w.removeCandidate(id, ownerRef);
+  @override
+  Future<bool> bloodworkExists(String id) => _w.bloodworkExists(id);
+  @override
+  Future<void> deleteBloodworkEntry(String id) => _w.deleteBloodworkEntry(id);
 }
