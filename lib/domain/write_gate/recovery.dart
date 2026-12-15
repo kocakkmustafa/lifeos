@@ -17,7 +17,9 @@ class Recovery {
   /// `intent` ve `compensating` satırlarını işler; işlenen satır sayısını
   /// döner. Bir satırdaki hata o satırı `failed` yapar, döngü sürer.
   /// `compensating` satırı plan olsa da HER ZAMAN geri alınır. Planın
-  /// idempotencyKey'i günlük kimliğiyle eşleşmezse plan kullanılmaz.
+  /// idempotencyKey'i günlük kimliğiyle eşleşmezse plan kullanılmaz. Plan,
+  /// günlüğün ters bilgisine birebir uymuyorsa da (hedef/yük farkı) yürütülmez:
+  /// `runSteps` özgün günlüğü plansız geri alır.
   static Future<int> run(StoreExecutor ex, PendingPlanLookup planFor) async {
     final pending = [
       ...await ex.journalByStatus(JournalStatus.intent),
@@ -33,7 +35,8 @@ class Recovery {
           plan = null;
         }
         if (plan != null) {
-          // resume: araya giren yazım varsa hiçbir şey yazılmaz, satır failed.
+          // resume: plan günlüğe uymuyorsa plansız geri alınır; araya giren
+          // yazım varsa hiçbir şey yazılmaz, satır failed.
           await runSteps(ex, plan, j, resume: true);
         } else {
           await compensate(ex, j);

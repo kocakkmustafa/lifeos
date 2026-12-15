@@ -6,6 +6,8 @@
 /// `failed`). `Error` (ör. süreç çökmesi benzetimi) yakalanmaz: yarım kalan
 /// `intent` satırını `Recovery.run` kapatır. Recovery kilit almaz; araya yeni
 /// yazım girmişse geri alma o hedefe dokunmaz (koşullu geri alma, aşağıda).
+/// Sürdürme yalnız günlüğe birebir uyan planla yapılır; uymayan plan çalışmaz,
+/// günlük plansız geri alınır.
 library;
 
 import 'dart:convert';
@@ -193,14 +195,15 @@ Future<WriteResult> _rollback(
   StoreExecutor ex,
   WritePlan plan,
   JournalEntry intent,
-  Object cause,
-) async {
+  Object cause, {
+  String error = 'adım hatası',
+}) async {
   try {
     await compensate(ex, intent);
     return WriteResult(
       status: WriteStatus.rolledBack,
       journalId: intent.journalId,
-      error: 'adım hatası',
+      error: error,
     );
   } on StoreReadFailure {
     // Geri alma ön denetiminde okuma hatası: satır (compensating) kalır,
@@ -226,9 +229,40 @@ Future<WriteResult> _rollback(
   }
 }
 
+/// Günlüğün ters bilgisi ile planın adımları birebir uyuşuyor mu: aynı sayıda
+/// ve sırada; her çiftte stepNo, depo ve hedef aynı; girdide `written` anahtarı
+/// VAR ve planın yazacağı durumla (write: yük, delete: null) derin eşit.
+/// `written` anahtarı olmayan eski satır doğrulanamaz: uyuşmaz sayılır. Bozuk
+/// ters bilgi FormatException atar.
+Future<bool> _planMatchesIntent(
+  StoreExecutor ex,
+  WritePlan plan,
+  JournalEntry intent,
+) async {
+  final entries = decodeInverse(intent.inverseEnc);
+  if (entries.length != plan.steps.length) return false;
+  for (var i = 0; i < entries.length; i++) {
+    final e = entries[i];
+    final s = plan.steps[i];
+    if (e['stepNo'] != s.stepNo ||
+        e['store'] != s.store.name ||
+        e['target'] != s.target ||
+        !e.containsKey('written')) {
+      return false;
+    }
+    final expected = s.op == WriteOp.delete ? null : s.payload;
+    if (!_deepEq(e['written'], expected)) return false;
+  }
+  return true;
+}
+
 /// Planı ileri doğru tamamlar (commit ve Recovery ortak yolu). `resume` true
 /// ise (mevcut `intent` satırı sürdürülüyor: Recovery planlı yol ve commit
-/// sürdürme) adımlardan ÖNCE [inverseConflicts] denetimi yapılır; araya girilmiş
+/// sürdürme) önce plan günlükle [_planMatchesIntent] ile doğrulanır: sürdürme
+/// yalnız günlüğe birebir uyan planla olur; uymazsa (ör. çökme sonrası taze
+/// üretilmiş, farklı zaman damgalı plan) yeni plan HİÇ yürütülmez, özgün günlük
+/// plansız (opak ters bilgiden) geri alınır: `rolledBack`. Sonra adımlardan
+/// ÖNCE [inverseConflicts] denetimi yapılır; araya girilmiş
 /// hedef varsa (ya da denetim okunamazsa/bozuksa) hiçbir şey yazılmadan satır
 /// `failed` olur. Yeni intent'te (resume=false) denetim yok: ön koşul zaten
 /// kilit içinde denetlenmiştir.
@@ -240,8 +274,11 @@ Future<WriteResult> runSteps(
 }) async {
   if (resume) {
     String? why; // null = temiz
+    var mismatch = false;
     try {
-      if ((await inverseConflicts(ex, intent)).isNotEmpty) {
+      if (!await _planMatchesIntent(ex, plan, intent)) {
+        mismatch = true;
+      } else if ((await inverseConflicts(ex, intent)).isNotEmpty) {
         why = 'araya yazım girdi';
       }
     } on StoreReadFailure {
@@ -256,6 +293,17 @@ Future<WriteResult> runSteps(
       // Bozuk ters bilgi (FormatException) kalıcıdır: yeniden denemek işe
       // yaramaz, satır failed (önceki davranış korunur).
       why = 'bozuk ters bilgi';
+    }
+    if (mismatch) {
+      // Yeni plan yürütülmez; özgün günlük plansız, opak ters bilgiden geri
+      // alınır (koşullu, hep-ya-hiç).
+      return _rollback(
+        ex,
+        plan,
+        intent,
+        'plan günlükle uyuşmuyor',
+        error: 'plan günlükle uyuşmuyor',
+      );
     }
     if (why != null) {
       // Araya girmede A'nın daha önce yazdığı kısmi adımlar BİLİNÇLİ olarak
