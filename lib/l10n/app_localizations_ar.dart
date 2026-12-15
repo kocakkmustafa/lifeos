@@ -587,7 +587,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get yourDataWhereBody =>
-      'يحتفظ LifeOS بالسجلات على هذا الجهاز. إذا فعّلت المزامنة السحابية، تُرسَل أيضًا سجلات المتتبّعات المدعومة إلى حسابك. تختلف حماية التخزين بحسب المنصة ونوع التخزين.';
+      'يحتفظ LifeOS بالسجلات على هذا الجهاز. إذا فعّلت المزامنة السحابية، تُرسَل أيضًا سجلات القياسات المدعومة إلى حسابك. تختلف حماية التخزين بحسب المنصة ونوع التخزين.';
 
   @override
   String get yourDataAiTitle => 'ما يراه الذكاء الاصطناعي';
@@ -601,7 +601,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get yourDataSyncBody =>
-      'تظل المزامنة السحابية معطّلة حتى تفعّلها لحساب مسجّل الدخول. تشمل المتتبّعات والسجلات المدعومة، وليست نسخة احتياطية كاملة لكل الأقسام. راجع تفاصيل الخصوصية قبل تفعيل المزامنة أو مصادر البيانات الخارجية.';
+      'تظل المزامنة السحابية معطّلة حتى تفعّلها لحساب مسجّل الدخول. تشمل القياسات والسجلات المدعومة، وليست نسخة احتياطية كاملة لكل الأقسام. راجع تفاصيل الخصوصية قبل تفعيل المزامنة أو مصادر البيانات الخارجية.';
 
   @override
   String get yourDataProofTitle => 'تحقّق بنفسك';
@@ -1785,10 +1785,10 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get educationTrackerDetailAppBarFallback => 'التعليم · المتتبّع';
+  String get educationTrackerDetailAppBarFallback => 'التعليم · القياس';
 
   @override
-  String get educationTrackerDetailNotFound => 'لم يُعثَر على المتتبّع.';
+  String get educationTrackerDetailNotFound => 'لم يُعثَر على القياس.';
 
   @override
   String get educationTrackerDetailCurrentProgress => 'التقدّم الحالي';
@@ -1817,7 +1817,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get educationTrackerDetailDeadline => 'الموعد النهائي';
 
   @override
-  String get educationTrackerDetailHealthScore => 'درجة حالة المتتبّع';
+  String get educationTrackerDetailHealthScore => 'درجة حالة القياس';
 
   @override
   String educationTrackerDetailScore(Object score) {
@@ -5242,7 +5242,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get settingsRowCategoriesSub => 'فئات التتبّع النشطة والمؤرشفة';
 
   @override
-  String get settingsRowTrackersTitle => 'متتبّعات مخصّصة';
+  String get settingsRowTrackersTitle => 'قياسات مخصّصة';
 
   @override
   String get settingsRowTrackersSub => 'تتبّع ما تشاء بمقاييسك اليومية الخاصة';
@@ -5310,7 +5310,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String syncBackupsRestored(Object restored, Object skipped) {
-    return 'تمت استعادة $restored سجلًا وتخطي $skipped (محذوفة نهائيًا أو بلا متتبعها).';
+    return 'تمت استعادة $restored سجلًا وتخطي $skipped (محذوفة نهائيًا أو بلا قياسها).';
   }
 
   @override
@@ -7926,7 +7926,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get pw2RowRoutines => 'الروتينات النشطة';
 
   @override
-  String get pw2RowTrackers => 'متتبّعات مخصّصة';
+  String get pw2RowTrackers => 'قياسات مخصّصة';
 
   @override
   String get pw2RowAiJournal =>
@@ -8554,7 +8554,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get backupPartialScopeNotice =>
-      'يشمل فقط فئات المتتبّعات وسجلاتها وخططها واليوميات وسجلات الحذف. لا يشمل قواعد بيانات الوحدات أو بيانات التطبيق الأخرى. هذه ليست نسخة احتياطية كاملة من LifeOS.';
+      'يشمل فقط فئات القياسات وسجلاتها وخططها واليوميات وسجلات الحذف. لا يشمل قواعد بيانات الوحدات أو بيانات التطبيق الأخرى. هذه ليست نسخة احتياطية كاملة من LifeOS.';
 
   @override
   String get backupLocalFileNotice =>
@@ -8683,7 +8683,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get privacySyncBody1 =>
-      'إذا فعّلت المزامنة السحابية لحساب مسجّل الدخول، تُنسَخ المتتبّعات والسجلات المدعومة إلى ذلك الحساب.';
+      'إذا فعّلت المزامنة السحابية لحساب مسجّل الدخول، تُنسَخ القياسات والسجلات المدعومة إلى ذلك الحساب.';
 
   @override
   String get privacySyncBody2 =>
@@ -9419,10 +9419,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String get educationAnalyticsUnitDays => 'أيام';
 
   @override
-  String get trackersTitle => 'المتتبّعات';
+  String get trackersTitle => 'القياسات';
 
   @override
-  String get trackersAddTooltip => 'إضافة متتبّع';
+  String get trackersAddTooltip => 'إضافة قياس';
 
   @override
   String get trackersSegmentActive => 'نشط';
@@ -9431,10 +9431,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String get trackersSegmentArchived => 'مؤرشف';
 
   @override
-  String get trackersEmptyActive => 'لا توجد متتبّعات بعد.';
+  String get trackersEmptyActive => 'لا توجد قياسات بعد.';
 
   @override
-  String get trackersEmptyArchived => 'لا توجد متتبّعات مؤرشفة.';
+  String get trackersEmptyArchived => 'لا توجد قياسات مؤرشفة.';
 
   @override
   String get trackersMenuEdit => 'تعديل';
@@ -9464,10 +9464,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String get trackersInvalidTarget => 'قيمة هدف غير صالحة';
 
   @override
-  String get trackersSheetNewTitle => 'متتبّع جديد';
+  String get trackersSheetNewTitle => 'قياس جديد';
 
   @override
-  String get trackersSheetEditTitle => 'تعديل المتتبّع';
+  String get trackersSheetEditTitle => 'تعديل القياس';
 
   @override
   String get trackersFieldTitle => 'العنوان';
@@ -9606,13 +9606,13 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get trackerDetailRestoreExplanation =>
-      'تعيد الاستعادة القيمة والتاريخ والملاحظة نفسها إلى هذا المتتبّع.';
+      'تعيد الاستعادة القيمة والتاريخ والملاحظة نفسها إلى هذا القياس.';
 
   @override
-  String get trackerDetailTitle => 'متتبّع';
+  String get trackerDetailTitle => 'قياس';
 
   @override
-  String get trackerDetailNotFound => 'لم يُعثَر على المتتبّع';
+  String get trackerDetailNotFound => 'لم يُعثَر على القياس';
 
   @override
   String get trackerDetailAddEntryTooltip => 'إضافة سجل';
@@ -9630,7 +9630,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get trackerDetailDeleteDialogTitle => 'هل تريد حذف السجل؟';
 
   @override
-  String get trackerDetailDeleteDialogBody => 'سيُزيل هذا السجل من متتبّعك.';
+  String get trackerDetailDeleteDialogBody => 'سيُزيل هذا السجل من قياسك.';
 
   @override
   String get trackerDetailButtonCancel => 'إلغاء';
@@ -9768,7 +9768,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get archiveDeleteOneBody =>
-      'لا يمكن التراجع عن هذا الإجراء. سيُحذف هذا المتتبّع وسجلاته وخططه. يتطلّب الحذف السحابي اتصالًا ويظل معلّقًا حتى تأكيده.';
+      'لا يمكن التراجع عن هذا الإجراء. سيُحذف هذا القياس وسجلاته وخططه. يتطلّب الحذف السحابي اتصالًا ويظل معلّقًا حتى تأكيده.';
 
   @override
   String archiveDeleteManyTitle(int count) {
@@ -9777,7 +9777,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get archiveDeleteManyBody =>
-      'لا يمكن التراجع عن هذا الإجراء. ستُحذف هذه المتتبّعات وسجلاتها وخططها. يتطلّب الحذف السحابي اتصالًا ويظل معلّقًا حتى تأكيده.';
+      'لا يمكن التراجع عن هذا الإجراء. ستُحذف هذه القياسات وسجلاتها وخططها. يتطلّب الحذف السحابي اتصالًا ويظل معلّقًا حتى تأكيده.';
 
   @override
   String get archiveRemotePending =>
@@ -11371,7 +11371,7 @@ class AppLocalizationsAr extends AppLocalizations {
       'تعذّر الحفظ؛ وما زال نصك في الحقل. حاول مجددًا.';
 
   @override
-  String get paywallLabelTrackers => 'المتتبّعات';
+  String get paywallLabelTrackers => 'القياسات';
 
   @override
   String get paywallLabelCrossDomain => 'رؤى عابرة للمجالات';
@@ -11813,7 +11813,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get routerMissingDateParam => 'معامل التاريخ مفقود';
 
   @override
-  String get routerMissingTrackerId => 'معرّف المتتبّع مفقود';
+  String get routerMissingTrackerId => 'معرّف القياس مفقود';
 
   @override
   String get routerMissingTaskId => 'معرّف المهمة مفقود';
