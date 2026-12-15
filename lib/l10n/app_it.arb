@@ -5988,12 +5988,12 @@
     }
   },
   "nehirAreasNote": "Apre la schermata dell’area esistente; le tue registrazioni restano dove sono.",
-  "importPdfFormatNote": "PDF statements with selectable text are read on your device too; scanned PDFs are not supported.",
-  "importPdfNoText": "No text found in this PDF. It may be a scan, and LifeOS does not do OCR.",
-  "importPdfNoRows": "No lines with a date and an amount were found in this PDF.",
-  "importPdfEncrypted": "This PDF is password-protected or encrypted; remove the protection and try again.",
-  "importPdfUnreadable": "This PDF could not be read; the file may be damaged.",
-  "importPdfTooManyPages": "This PDF has more than {max} pages; split it and try again.",
+  "importPdfFormatNote": "Anche gli estratti conto in PDF con testo selezionabile vengono letti sul tuo dispositivo; i PDF scansionati non sono supportati.",
+  "importPdfNoText": "Nessun testo trovato in questo PDF. Potrebbe essere una scansione, e LifeOS non fa OCR.",
+  "importPdfNoRows": "In questo PDF non sono state trovate righe con una data e un importo.",
+  "importPdfEncrypted": "Questo PDF è protetto da password o cifrato; rimuovi la protezione e riprova.",
+  "importPdfUnreadable": "Impossibile leggere questo PDF; il file potrebbe essere danneggiato.",
+  "importPdfTooManyPages": "Questo PDF ha più di {max} pagine; dividilo e riprova.",
   "@importPdfTooManyPages": {
     "placeholders": {
       "max": {
@@ -6140,7 +6140,7 @@
   "chatKindRecord": "registro",
   "chatExampleWater": "drank 500 ml water",
   "chatExampleSleep": "slept 7 hours",
-  "chatExampleExpense": "120 TL groceries",
+  "chatExampleExpense": "120 TL spesa",
   "chatExampleIncome": "3000 TL salary",
   "chatExampleMood": "mood 4",
   "chatAskAmount": "Mi serve la quantità esatta per registrarlo ({names}). Non ho salvato nulla; puoi riscriverlo con la quantità? Esempio: {example}",

@@ -11245,7 +11245,8 @@ class AppLocalizationsId extends AppLocalizations {
       locale: localeName,
       other:
           'Anda memiliki $count skrining pencegahan yang mungkin sudah perlu dijadwalkan.',
-      one: 'Anda memiliki 1 skrining pencegahan yang mungkin sudah perlu dijadwalkan.',
+      one:
+          'Anda memiliki 1 skrining pencegahan yang mungkin sudah perlu dijadwalkan.',
     );
     return '$_temp0';
   }
@@ -13788,27 +13789,27 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get importPdfFormatNote =>
-      'PDF statements with selectable text are read on your device too; scanned PDFs are not supported.';
+      'Rekening koran PDF dengan teks yang dapat dipilih juga dibaca di perangkat Anda; PDF hasil pindai tidak didukung.';
 
   @override
   String get importPdfNoText =>
-      'No text found in this PDF. It may be a scan, and LifeOS does not do OCR.';
+      'Tidak ada teks yang ditemukan di PDF ini. Mungkin berupa hasil pindai, dan LifeOS tidak melakukan OCR.';
 
   @override
   String get importPdfNoRows =>
-      'No lines with a date and an amount were found in this PDF.';
+      'Tidak ditemukan baris yang berisi tanggal dan jumlah di PDF ini.';
 
   @override
   String get importPdfEncrypted =>
-      'This PDF is password-protected or encrypted; remove the protection and try again.';
+      'PDF ini dilindungi kata sandi atau dienkripsi; hapus perlindungannya lalu coba lagi.';
 
   @override
   String get importPdfUnreadable =>
-      'This PDF could not be read; the file may be damaged.';
+      'PDF ini tidak dapat dibaca; file mungkin rusak.';
 
   @override
   String importPdfTooManyPages(int max) {
-    return 'This PDF has more than $max pages; split it and try again.';
+    return 'PDF ini memiliki lebih dari $max halaman; pisahkan lalu coba lagi.';
   }
 
   @override
@@ -14143,7 +14144,7 @@ class AppLocalizationsId extends AppLocalizations {
   String get chatExampleSleep => 'slept 7 hours';
 
   @override
-  String get chatExampleExpense => '120 TL groceries';
+  String get chatExampleExpense => '120 TL belanja';
 
   @override
   String get chatExampleIncome => '3000 TL salary';

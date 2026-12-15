@@ -13740,7 +13740,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get nehirExample2 => 'My bills in the next 14 days?';
 
   @override
-  String get nehirExample3 => 'Any device with a warranty ending soon?';
+  String get nehirExample3 => 'Un appareil dont la garantie expire bientôt ?';
 
   @override
   String get nehirMood => 'Humeur';
@@ -13912,27 +13912,27 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get importPdfFormatNote =>
-      'PDF statements with selectable text are read on your device too; scanned PDFs are not supported.';
+      'Les relevés PDF contenant du texte sélectionnable sont eux aussi lus sur votre appareil ; les PDF numérisés ne sont pas pris en charge.';
 
   @override
   String get importPdfNoText =>
-      'No text found in this PDF. It may be a scan, and LifeOS does not do OCR.';
+      'Aucun texte trouvé dans ce PDF. Il s’agit peut-être d’une numérisation, et LifeOS ne fait pas d’OCR.';
 
   @override
   String get importPdfNoRows =>
-      'No lines with a date and an amount were found in this PDF.';
+      'Aucune ligne contenant une date et un montant n’a été trouvée dans ce PDF.';
 
   @override
   String get importPdfEncrypted =>
-      'This PDF is password-protected or encrypted; remove the protection and try again.';
+      'Ce PDF est protégé par mot de passe ou chiffré ; supprimez la protection et réessayez.';
 
   @override
   String get importPdfUnreadable =>
-      'This PDF could not be read; the file may be damaged.';
+      'Ce PDF n’a pas pu être lu ; le fichier est peut-être endommagé.';
 
   @override
   String importPdfTooManyPages(int max) {
-    return 'This PDF has more than $max pages; split it and try again.';
+    return 'Ce PDF compte plus de $max pages ; divisez-le et réessayez.';
   }
 
   @override
@@ -14268,7 +14268,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get chatExampleSleep => 'slept 7 hours';
 
   @override
-  String get chatExampleExpense => '120 TL groceries';
+  String get chatExampleExpense => '120 TL courses';
 
   @override
   String get chatExampleIncome => '3000 TL salary';

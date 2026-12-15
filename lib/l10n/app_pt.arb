@@ -5899,7 +5899,7 @@
   "nehirSaySomething": "Você pode dizer:",
   "nehirExample1": "I have a doctor appointment tomorrow",
   "nehirExample2": "My bills in the next 14 days?",
-  "nehirExample3": "Any device with a warranty ending soon?",
+  "nehirExample3": "Algum aparelho com a garantia perto de acabar?",
   "nehirMood": "Humor",
   "nehirJournalHint": "Diário… o que você tem em mente?",
   "nehirJournalSave": "Salvar",
@@ -5988,12 +5988,12 @@
     }
   },
   "nehirAreasNote": "Abre a tela da área existente; seus registros continuam onde estão.",
-  "importPdfFormatNote": "PDF statements with selectable text are read on your device too; scanned PDFs are not supported.",
-  "importPdfNoText": "No text found in this PDF. It may be a scan, and LifeOS does not do OCR.",
-  "importPdfNoRows": "No lines with a date and an amount were found in this PDF.",
-  "importPdfEncrypted": "This PDF is password-protected or encrypted; remove the protection and try again.",
-  "importPdfUnreadable": "This PDF could not be read; the file may be damaged.",
-  "importPdfTooManyPages": "This PDF has more than {max} pages; split it and try again.",
+  "importPdfFormatNote": "Extratos em PDF com texto selecionável também são lidos no seu dispositivo; PDFs digitalizados não são compatíveis.",
+  "importPdfNoText": "Nenhum texto encontrado neste PDF. Ele pode ser uma digitalização, e o LifeOS não faz OCR.",
+  "importPdfNoRows": "Nenhuma linha com data e valor foi encontrada neste PDF.",
+  "importPdfEncrypted": "Este PDF está protegido por senha ou criptografado; remova a proteção e tente novamente.",
+  "importPdfUnreadable": "Não foi possível ler este PDF; o arquivo pode estar danificado.",
+  "importPdfTooManyPages": "Este PDF tem mais de {max} páginas; divida-o e tente novamente.",
   "@importPdfTooManyPages": {
     "placeholders": {
       "max": {
@@ -6140,7 +6140,7 @@
   "chatKindRecord": "registro",
   "chatExampleWater": "drank 500 ml water",
   "chatExampleSleep": "slept 7 hours",
-  "chatExampleExpense": "120 TL groceries",
+  "chatExampleExpense": "120 TL mercado",
   "chatExampleIncome": "3000 TL salary",
   "chatExampleMood": "mood 4",
   "chatAskAmount": "Preciso da quantidade exata para registrar ({names}). Nenhum registro foi salvo; pode escrever de novo com a quantidade? Exemplo: {example}",

@@ -5899,7 +5899,7 @@
   "nehirSaySomething": "Du kannst sagen:",
   "nehirExample1": "I have a doctor appointment tomorrow",
   "nehirExample2": "My bills in the next 14 days?",
-  "nehirExample3": "Any device with a warranty ending soon?",
+  "nehirExample3": "Läuft bei einem Gerät bald die Garantie ab?",
   "nehirMood": "Stimmung",
   "nehirJournalHint": "Tagebuch… was geht dir gerade durch den Kopf?",
   "nehirJournalSave": "Speichern",
@@ -5988,12 +5988,12 @@
     }
   },
   "nehirAreasNote": "Öffnet den bestehenden Bereichsbildschirm; deine Einträge bleiben, wo sie sind.",
-  "importPdfFormatNote": "PDF statements with selectable text are read on your device too; scanned PDFs are not supported.",
-  "importPdfNoText": "No text found in this PDF. It may be a scan, and LifeOS does not do OCR.",
-  "importPdfNoRows": "No lines with a date and an amount were found in this PDF.",
-  "importPdfEncrypted": "This PDF is password-protected or encrypted; remove the protection and try again.",
-  "importPdfUnreadable": "This PDF could not be read; the file may be damaged.",
-  "importPdfTooManyPages": "This PDF has more than {max} pages; split it and try again.",
+  "importPdfFormatNote": "PDF-Kontoauszüge mit auswählbarem Text werden ebenfalls auf deinem Gerät gelesen; gescannte PDFs werden nicht unterstützt.",
+  "importPdfNoText": "In diesem PDF wurde kein Text gefunden. Es könnte ein Scan sein, und LifeOS führt keine OCR durch.",
+  "importPdfNoRows": "In diesem PDF wurden keine Zeilen mit Datum und Betrag gefunden.",
+  "importPdfEncrypted": "Dieses PDF ist passwortgeschützt oder verschlüsselt; entferne den Schutz und versuche es erneut.",
+  "importPdfUnreadable": "Dieses PDF konnte nicht gelesen werden; die Datei ist möglicherweise beschädigt.",
+  "importPdfTooManyPages": "Dieses PDF hat mehr als {max} Seiten; teile es auf und versuche es erneut.",
   "@importPdfTooManyPages": {
     "placeholders": {
       "max": {
@@ -6140,7 +6140,7 @@
   "chatKindRecord": "Eintrag",
   "chatExampleWater": "drank 500 ml water",
   "chatExampleSleep": "slept 7 hours",
-  "chatExampleExpense": "120 TL groceries",
+  "chatExampleExpense": "120 TL Lebensmittel",
   "chatExampleIncome": "3000 TL salary",
   "chatExampleMood": "mood 4",
   "chatAskAmount": "Für diesen Eintrag brauche ich die genaue Menge ({names}). Es wurde nichts gespeichert; schreibst du es bitte noch einmal mit der Menge? Beispiel: {example}",

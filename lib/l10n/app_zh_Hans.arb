@@ -5988,12 +5988,12 @@
     }
   },
   "nehirAreasNote": "打开现有的领域页面；你的记录仍保留在原处。",
-  "importPdfFormatNote": "PDF statements with selectable text are read on your device too; scanned PDFs are not supported.",
-  "importPdfNoText": "No text found in this PDF. It may be a scan, and LifeOS does not do OCR.",
-  "importPdfNoRows": "No lines with a date and an amount were found in this PDF.",
-  "importPdfEncrypted": "This PDF is password-protected or encrypted; remove the protection and try again.",
-  "importPdfUnreadable": "This PDF could not be read; the file may be damaged.",
-  "importPdfTooManyPages": "This PDF has more than {max} pages; split it and try again.",
+  "importPdfFormatNote": "包含可选中文本的 PDF 对账单也会在你的设备上读取；不支持扫描版 PDF。",
+  "importPdfNoText": "此 PDF 中未找到文本。它可能是扫描件，而 LifeOS 不进行 OCR。",
+  "importPdfNoRows": "此 PDF 中未找到包含日期和金额的行。",
+  "importPdfEncrypted": "此 PDF 受密码保护或已加密；请移除保护后重试。",
+  "importPdfUnreadable": "无法读取此 PDF；文件可能已损坏。",
+  "importPdfTooManyPages": "此 PDF 超过 {max} 页；请拆分后重试。",
   "@importPdfTooManyPages": {
     "placeholders": {
       "max": {
@@ -6140,7 +6140,7 @@
   "chatKindRecord": "记录",
   "chatExampleWater": "drank 500 ml water",
   "chatExampleSleep": "slept 7 hours",
-  "chatExampleExpense": "120 TL groceries",
+  "chatExampleExpense": "买菜 120 TL",
   "chatExampleIncome": "3000 TL salary",
   "chatExampleMood": "mood 4",
   "chatAskAmount": "记录这个需要确切的数量（{names}）。我没有保存任何记录；请带上数量重新写一次。例如：{example}",
