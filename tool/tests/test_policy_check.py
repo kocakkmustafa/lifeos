@@ -198,6 +198,15 @@ class Y5PatternTests(Base):
                      "Verilerin cihazında şifreli durur.", "Finance records stay on the device and are never synced."):
             self.assertEqual(self.rules_of(self.run_policy({"README.md": text + "\n"})), [], text)
 
+    def test_brain_locality_allow_is_pinned_to_full_sentences(self):
+        # İzin yalnız üç tam cümleyi örter; aynı başlangıçla yazılmış yeni AI iddiası yakalanır.
+        for text in ("Your brain stays on this device and the AI runs locally.",
+                     "The information you provide stays on your device; the AI model generates suggestions on-device."):
+            self.assertIn("Y5-CLAIM", self.rules_of(self.run_policy({"README.md": text + "\n"})), text)
+        for text in ("Your brain stays on this device; online AI receives only the text you approve for each request.",
+                     "The information you provide stays on your device. Suggestions are for information only; not diagnostic or investment advice."):
+            self.assertEqual(self.rules_of(self.run_policy({"README.md": text + "\n"})), [], text)
+
     def test_window_60_catches_long_gap(self):
         # AI ile "generated" arası 41-60 karakter: pencere 40'a inerse kaçar.
         text = "AI brain is ready and the suggestions will now be generated on-device."

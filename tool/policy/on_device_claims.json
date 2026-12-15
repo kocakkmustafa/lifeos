@@ -40,6 +40,8 @@
     "\\bno on[- ]device (?:AI )?model(?: ships)?",
     { "regex": "\\bFinance records stay on the device\\b", "why": "Data-locality statement about finance records, not an AI-inference claim (docs/store/review-notes-template.md)." },
     { "regex": "\\bgraph and its\\s+correlations stay on the device\\b", "why": "Deterministic correlation engine, no model involved; the same README paragraph says AI answers go through the consent-gated server gateway." },
-    { "regex": "\\b(?:Your brain|The information you provide) stays (?:on (?:this|your) device|ON YOUR DEVICE)", "why": "Data-locality of user-entered brain data; brainSettingsDisclaimerPlain and brainSetupSubtitle also state that online AI only receives text approved per request; brainSetupDisclaimer does not (wording to be aligned in LIFE-093a). Known limit: this phrase is allowed in every scanned file, not only these keys." }
+    { "regex": "Your brain stays on this device; online AI receives only the text you approve for each request\\.", "why": "brainSettingsDisclaimerPlain (en): data-locality of user-entered brain data; the same sentence says online AI receives only approved text. Pinned to the full sentence so it covers no other text." },
+    { "regex": "The information you provide stays ON YOUR DEVICE and builds your personal brain\\. It is not attached to online AI requests automatically", "why": "brainSetupSubtitle (en): data-locality statement; the same string says online AI only gets text approved each time. Pinned to the full sentence." },
+    { "regex": "The information you provide stays on your device\\. Suggestions are for information only; not diagnostic or investment advice\\.", "why": "brainSetupDisclaimer (en): data-locality statement with no AI wording; it does not say that online AI only receives approved text, wording to be aligned in LIFE-093a. Pinned to the full sentence." }
   ]
 }
