@@ -74,7 +74,7 @@ HiveWriteRequest _req(
 }) => HiveWriteRequest(
   target: target,
   op: op,
-  recordId: _entryId,
+  recordId: target.split('/').last, // planHive: kimlik hedefle tutarlı olmalı
   payload: payload,
   kind: 'tracker_entry',
   source: WriteSource.ui,
@@ -193,6 +193,126 @@ void main() {
       expect(j!.status, isNot(JournalStatus.intent));
       expect(j.status, isNot(JournalStatus.compensating));
       expect(HiveService.readEntry(_entryId), before);
+    },
+  );
+
+  test('create sonrası adımdan çökme: Recovery YALNIZ kendi yazdığı kaydı '
+      'siler', () async {
+    final fresh = TrackerHiveExecutor.target('tracker_entries', scopeA, 'e-2');
+    final plan = WriteGate.planHive(
+      _req(fresh, after, 'k-cr-ok', op: WriteOp.create),
+      kCtx,
+    ).plan!;
+    await expectLater(
+      WriteGate.commit(plan, _CrashAfterStep(exec)),
+      throwsA(isA<SimulatedCrash>()),
+    );
+    expect(HiveService.readEntry('e-2'), after);
+
+    final n = await Recovery.run(exec, (_) async => null);
+    expect(n, 1);
+    expect(HiveService.readEntry('e-2'), isNull);
+    expect(HiveService.readEntry(_entryId), before); // diğer kayıt sağlam
+    final j = await exec.getJournal(plan.journal.journalId);
+    expect(j!.status, JournalStatus.rolledBack);
+  });
+
+  test('create sonrası çökme + araya yazım (interfered): Recovery silmez, '
+      'satır failed', () async {
+    final fresh = TrackerHiveExecutor.target('tracker_entries', scopeA, 'e-2');
+    final plan = WriteGate.planHive(
+      _req(fresh, after, 'k-cr-int', op: WriteOp.create),
+      kCtx,
+    ).plan!;
+    await expectLater(
+      WriteGate.commit(plan, _CrashAfterStep(exec)),
+      throwsA(isA<SimulatedCrash>()),
+    );
+    final other = <String, Object?>{'trackerId': 'tr-1', 'value': 77};
+    await exec.write(StoreKind.hive, fresh, other); // araya giren yazım
+
+    await Recovery.run(exec, (_) async => null);
+    expect(HiveService.readEntry('e-2'), other); // silinmedi
+    final j = await exec.getJournal(plan.journal.journalId);
+    expect(j!.status, JournalStatus.failed);
+  });
+
+  test('delete kapıdan commit edilir; adımdan sonra çökmede Recovery silineni '
+      'özgün kapsama prior ile döndürür (hesap değişse de)', () async {
+    final plan = WriteGate.planHive(
+      _req(target, const {}, 'k-del', op: WriteOp.delete),
+      kCtx,
+    ).plan!;
+    await expectLater(
+      WriteGate.commit(plan, _CrashAfterStep(exec)),
+      throwsA(isA<SimulatedCrash>()),
+    );
+    expect(HiveService.readEntry(_entryId), isNull); // silindi (yarım)
+
+    ScopeService.setCurrentUserId('user-b');
+    final scopeB = HiveService.currentScope();
+    final other = {'trackerId': 'tr-9', 'value': 500};
+    await HiveService.putTrackerRecordInScope(
+      'tracker_entries',
+      scopeB,
+      _entryId,
+      other,
+    );
+
+    final n = await Recovery.run(exec, (_) async => null);
+    expect(n, 1);
+    expect(
+      HiveService.readTrackerRecordInScope('tracker_entries', scopeA, _entryId),
+      before, // localSync* dahil birebir
+    );
+    expect(HiveService.readEntry(_entryId), other); // user-b dokunulmadı
+    final j = await exec.getJournal(plan.journal.journalId);
+    expect(j!.status, JournalStatus.rolledBack);
+  });
+
+  test(
+    'tracker_plans kutusu: trackerId ve categoryId ebeveyni kalıcı silinmişse '
+    'kapı yazmaz (rolledBack); silinmemişse yazar',
+    () async {
+      final planTarget = TrackerHiveExecutor.target(
+        'tracker_plans',
+        scopeA,
+        'p-1',
+      );
+      final ok = <String, Object?>{'trackerId': 'tr-1', 'note': 'a'};
+      final res = await WriteGate.commit(
+        WriteGate.planHive(
+          _req(planTarget, ok, 'k-plan-ok', op: WriteOp.create),
+          kCtx,
+        ).plan!,
+        exec,
+      );
+      expect(res.status, WriteStatus.applied);
+      expect(HiveService.readTrackerPlan('p-1'), ok);
+
+      await HiveService.writePermanentErasures({
+        'tr-gone': 'tracker',
+        'cat-gone': 'tracker',
+      });
+      for (final (id, parentKey) in [
+        ('p-2', 'trackerId'),
+        ('p-3', 'categoryId'),
+      ]) {
+        final t = TrackerHiveExecutor.target('tracker_plans', scopeA, id);
+        final bad = <String, Object?>{
+          parentKey: parentKey == 'trackerId' ? 'tr-gone' : 'cat-gone',
+        };
+        final r = await WriteGate.commit(
+          WriteGate.planHive(
+            _req(t, bad, 'k-$id', op: WriteOp.create),
+            kCtx,
+          ).plan!,
+          exec,
+        );
+        expect(r.status, WriteStatus.rolledBack, reason: parentKey);
+        expect(HiveService.readTrackerPlan(id), isNull, reason: parentKey);
+      }
+      expect(await exec.journalByStatus(JournalStatus.intent), isEmpty);
     },
   );
 

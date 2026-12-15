@@ -139,6 +139,24 @@ void main() {
     );
   });
 
+  test('gerçek anahtar (kapsam::kimlik) 255 sınırı: FormatException', () async {
+    // 'kapsam/kimlik' = 255 (parseTarget geçer) ama 'kapsam::kimlik' = 256.
+    final id = 'i' * 253;
+    expect('a/$id'.length, 255);
+    expect('a::$id'.length, 256);
+    final bad = 'trackers/a/$id';
+    expect(() => ex.read(StoreKind.hive, bad), throwsFormatException);
+    expect(
+      () => ex.write(StoreKind.hive, bad, {'a': 1}),
+      throwsFormatException,
+    );
+    expect(() => ex.delete(StoreKind.hive, bad), throwsFormatException);
+    // 254 + '::' = 255: geçerli.
+    final ok = 'trackers/a/${'i' * (254 - 'a/'.length)}';
+    await ex.write(StoreKind.hive, ok, {'a': 1});
+    expect(await ex.read(StoreKind.hive, ok), {'a': 1});
+  });
+
   test(
     'F5: kapsam ya da kimlikte "::" FormatException (anahtar çakışması)',
     () async {
