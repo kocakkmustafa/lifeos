@@ -250,9 +250,10 @@ Deno.test("real SyntaxError path (journal_extract, model text not JSON) logs onl
     createAiGateway(deps(provider))(post({ task: "journal_extract" }))
   );
   assert(messageCalls === 1, "precondition: model call reached JSON.parse");
-  assert(res.status === 409, `status ${res.status}`);
+  // Measured usage + unusable JSON: settled, typed error, no raw text anywhere.
+  assert(res.status === 502, `status ${res.status}`);
   assert(lines.length === 1, `${lines.length} log lines`);
   noLeak(lines);
   const parsed = JSON.parse(lines[0].line);
-  assert(parsed.stage === "exception_SyntaxError", `stage ${parsed.stage}`);
+  assert(parsed.stage === "model_output_invalid", `stage ${parsed.stage}`);
 });

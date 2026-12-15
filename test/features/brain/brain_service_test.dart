@@ -50,6 +50,32 @@ void main() {
       expect(parsed.first.kind, ObservationKind.increment);
       expect(parsed.last.metricKind, 'steps');
     });
+    test(
+      'olmadı (absent:true, value yok) kabul; value+absent tutarsız atlanır',
+      () {
+        final parsed = parseExtractedMetrics(
+          _metrics([
+            {'metricKind': 'caffeine', 'domain': 'health', 'absent': true},
+            {
+              'metricKind': 'water',
+              'domain': 'health',
+              'absent': true,
+              'value': 2,
+            },
+            {
+              'metricKind': 'steps',
+              'domain': 'health',
+              'value': 5,
+              'kind': 'total',
+            },
+          ]),
+        );
+        expect(parsed.map((m) => m.metricKind), ['caffeine', 'steps']);
+        expect(parsed.first.absent, isTrue);
+        expect(parsed.last.absent, isFalse);
+        expect(parsed.last.value, 5);
+      },
+    );
     test('metrics yoksa boş', () {
       expect(parseExtractedMetrics(const {}), isEmpty);
     });

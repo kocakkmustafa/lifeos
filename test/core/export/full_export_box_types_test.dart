@@ -21,7 +21,6 @@ void main() {
   setUpAll(() async {
     tmp = await Directory.systemTemp.createTemp('full_export_box_types');
     Hive.init(tmp.path);
-    EncryptedBoxOpener.debugCipherProvider = () async => null;
     final habits = await Hive.openBox<Map>('life_habits');
     await habits.put('h1', {'name': 'su-ic'});
     await habits.close();
@@ -33,6 +32,15 @@ void main() {
     final events = await Hive.openBox<String>('lifeos_events');
     await events.put('e1', 'olay-metni');
     await events.close();
+    final plans = await Hive.openBox<Map>('education_plans');
+    await plans.put('p1', {'ders': 'mat'});
+    await plans.close();
+  });
+
+  // Anahtar VAR: dışa aktarım düz okur; açıcı sonradan kutuyu şifreliye göçürür.
+  final testKey = List<int>.generate(32, (i) => i + 11);
+  setUp(() {
+    EncryptedBoxOpener.debugCipherProvider = () async => HiveAesCipher(testKey);
   });
 
   tearDownAll(() async {
@@ -50,10 +58,11 @@ void main() {
       expect(Hive.isBoxOpen('life_habits'), isFalse);
       final zip = _unzip(await service().buildZip());
       expect(zip['boxes/life_habits.json'], contains('su-ic'));
-      expect(Hive.isBoxOpen('life_habits'), isTrue);
-      expect(Hive.box<Map>('life_habits').get('h1'), {'name': 'su-ic'});
+      // LIFE-257: kendi düz açtığı kutuyu kapatır.
+      expect(Hive.isBoxOpen('life_habits'), isFalse);
       final again = await EncryptedBoxOpener.open<Map>('life_habits');
       expect(again.get('h1'), {'name': 'su-ic'});
+      expect(Hive.box<Map>('life_habits').get('h1'), {'name': 'su-ic'});
     },
   );
 
@@ -65,14 +74,50 @@ void main() {
     expect(zip['boxes/lifeos_events.json'], contains('olay-metni'));
     final manifest = jsonDecode(zip['manifest.json']!) as Map;
     expect(manifest['errors'], isEmpty);
-    expect(Hive.box<DailySummary>('daily_summaries').isOpen, isTrue);
-    expect(Hive.box<dynamic>('finance_prefs').get('currency'), 'TRY');
-    expect(Hive.box<String>('lifeos_events').get('e1'), 'olay-metni');
+    // LIFE-257: düz açılanlar kapandı; sonraki tipli açılış tip hatası vermez.
+    expect(Hive.isBoxOpen('finance_prefs'), isFalse);
+    expect(Hive.isBoxOpen('lifeos_events'), isFalse);
+    expect(
+      (await EncryptedBoxOpener.open<dynamic>('finance_prefs')).get('currency'),
+      'TRY',
+    );
+    expect(
+      (await EncryptedBoxOpener.open<String>('lifeos_events')).get('e1'),
+      'olay-metni',
+    );
     expect(
       (await EncryptedBoxOpener.open<DailySummary>('daily_summaries')).isOpen,
       isTrue,
     );
   });
+
+  test(
+    '(d) anahtar YOK: dışa aktarım yine düz okur (errors boş); açıcı düz '
+    'metne düşmez, EncryptedBoxKeyUnavailableException atar, veri korunur',
+    () async {
+      EncryptedBoxOpener.debugCipherProvider = () async => null;
+      final zip = _unzip(await service().buildZip());
+      expect(zip['boxes/education_plans.json'], contains('mat'));
+      final manifest = jsonDecode(zip['manifest.json']!) as Map;
+      expect(manifest['errors'], isEmpty);
+      // LIFE-257: dışa aktarım kendi düz açtığı kutuyu kapattı.
+      expect(Hive.isBoxOpen('education_plans'), isFalse);
+      await expectLater(
+        EncryptedBoxOpener.open<Map>('education_plans'),
+        throwsA(isA<EncryptedBoxKeyUnavailableException>()),
+      );
+      // Düz oturum açılmadı ve kutu şifreli işlenmedi: defterde kayıtlı
+      // değil, düz dosya diskte duruyor.
+      expect(Hive.isBoxOpen('education_plans'), isFalse);
+      expect(await EncryptedBoxOpener.isCommitted('education_plans'), isFalse);
+      expect(await Hive.boxExists('education_plans'), isTrue);
+      // Anahtar dönünce kutu göçer ve veri korunur.
+      EncryptedBoxOpener.debugCipherProvider = () async =>
+          HiveAesCipher(testKey);
+      final back = await EncryptedBoxOpener.open<Map>('education_plans');
+      expect(back.get('p1'), {'ders': 'mat'});
+    },
+  );
 
   test('(c) sözleşme: istisna tablosu ve örnek Map adları', () {
     const expected = <String, String>{

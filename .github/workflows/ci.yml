@@ -47,8 +47,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v7
-      - uses: subosito/flutter-action@v2
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc # v2.24.0
         with:
           flutter-version: '3.47.5'
           cache: true
@@ -75,8 +75,8 @@ jobs:
       matrix:
         shard: [1, 2, 3]
     steps:
-      - uses: actions/checkout@v7
-      - uses: subosito/flutter-action@v2
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc # v2.24.0
         with:
           flutter-version: '3.47.5'
           cache: true
@@ -99,7 +99,7 @@ jobs:
           bash tool/ci_test_summary.sh test.log coverage/lcov.info
       - name: Upload coverage artifact
         if: always()
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: lcov-shard-${{ matrix.shard }}
           path: coverage/lcov.info
@@ -112,8 +112,11 @@ jobs:
     timeout-minutes: 10
     needs: test
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/download-artifact@v8
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # LIFE-025: değişen satır kapısı tabanla merge-base ister (taban dalı + push öncesi uç).
+          fetch-depth: 0
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           pattern: lcov-shard-*
           path: lcov-parts
@@ -126,7 +129,31 @@ jobs:
           mkdir -p coverage
           lcov "${args[@]}" -o coverage/lcov.info | tail -n 5
           bash tool/ci_test_summary.sh /dev/null coverage/lcov.info
-      - uses: actions/upload-artifact@v7
+      # LIFE-025: yerel kapının (tool/ci_local.sh `diff_cov`) aynısı: lib/ altında değişen
+      # ölçülebilir satırlarda kapsama ≥ %80; aynı betik, aynı eşik. Taban: PR'da hedef dal,
+      # main push'unda push öncesi uç; tabanı olmayan olay (etiket, elle koşu) koşmadı diye yazar.
+      # Not: test/goldens yalnız macOS işinde koşar ve buraya kapsama vermez (uzak kapı yerelden sıkı olabilir, gevşek olamaz).
+      - name: Değişen satır kapsaması (≥ %80)
+        env:
+          EVENT: ${{ github.event_name }}
+          BASE_REF: ${{ github.base_ref }}
+          PUSH_BEFORE: ${{ github.event.before }}
+        run: |
+          case "$EVENT" in
+            pull_request) base="origin/${BASE_REF}" ;;
+            push) base="${PUSH_BEFORE}" ;;
+            *) base="" ;;
+          esac
+          if [ -z "$base" ] || [ "$base" = 0000000000000000000000000000000000000000 ]; then
+            msg="değişen satır kapısı KOŞMADI: '$EVENT' olayında taban yok"
+            echo "::warning title=Değişen satır kapsaması::$msg"
+            echo "⚠️ $msg" >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          echo "taban: $base"
+          python3 -I tool/ci_local_diffcov.py --lcov coverage/lcov.info --base "$base" --min 80
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
         with:
           name: lifeos-lcov
           path: coverage/lcov.info
@@ -141,8 +168,8 @@ jobs:
     runs-on: macos-latest
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v7
-      - uses: subosito/flutter-action@v2
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc # v2.24.0
         with:
           flutter-version: '3.47.5'
           cache: true
@@ -166,7 +193,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Free disk space
         # `flutter build apk --debug` ubuntu-latest'in ~14GB diskini doldurabiliyor
         # (run 32190132270); flutter-action/setup-java'dan ÖNCE koşar.
@@ -175,11 +202,11 @@ jobs:
           sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/share/boost "$AGENT_TOOLSDIRECTORY"
           sudo docker image prune --all --force 2>/dev/null || true
           df -h /
-      - uses: subosito/flutter-action@v2
+      - uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc # v2.24.0
         with:
           flutter-version: '3.47.5'
           cache: true
-      - uses: actions/setup-java@v6
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
           distribution: temurin
           java-version: '25'
@@ -221,7 +248,7 @@ jobs:
     # touches native/Android packaging.
     if: github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v')))
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Free disk space
         # Same disk-pressure issue as analyze_test's debug build (bkz. o job'daki
         # yorum) — release appbundle build daha ağır, aynı önlem burada da gerekli.
@@ -230,11 +257,11 @@ jobs:
           sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/share/boost "$AGENT_TOOLSDIRECTORY"
           sudo docker image prune --all --force 2>/dev/null || true
           df -h /
-      - uses: subosito/flutter-action@v2
+      - uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc # v2.24.0
         with:
           flutter-version: '3.47.5'
           cache: true
-      - uses: actions/setup-java@v6
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
           distribution: temurin
           java-version: '25'
@@ -256,7 +283,7 @@ jobs:
       - name: Check CI artifact budget
         run: python3 -c "from pathlib import Path; p = Path('build/app/outputs/bundle/release/app-release.aab'); assert p.stat().st_size <= 524288000, 'AAB exceeds the 500 MiB CI artifact budget'"
       - name: Upload AAB artifact
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: lifeos-unsigned-release-smoke-aab
           path: build/app/outputs/bundle/release/app-release.aab
@@ -269,8 +296,8 @@ jobs:
     timeout-minutes: 60
     if: startsWith(github.ref, 'refs/tags/v') || (github.event_name == 'workflow_dispatch' && inputs.build_apple == 'true')
     steps:
-      - uses: actions/checkout@v7
-      - uses: subosito/flutter-action@v2
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc # v2.24.0
         with:
           flutter-version: '3.47.5'
           cache: true
@@ -281,7 +308,7 @@ jobs:
       - name: Build macOS
         run: flutter build macos --release
       - name: Upload macOS artifact
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: lifeos-macos-release
           path: build/macos/Build/Products/Release/lifeos.app
@@ -294,8 +321,8 @@ jobs:
     needs: analyze_test
     if: startsWith(github.ref, 'refs/tags/v') || (github.event_name == 'workflow_dispatch' && inputs.build_apple == 'true')
     steps:
-      - uses: actions/checkout@v7
-      - uses: subosito/flutter-action@v2
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc # v2.24.0
         with:
           flutter-version: '3.47.5'
           cache: true

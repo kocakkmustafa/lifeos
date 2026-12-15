@@ -4,8 +4,9 @@
 // in the code, or a stale line in the table, fails this test, so a widening of
 // what a function does with the service key cannot go unreviewed.
 //
-// This is a best-effort source scan for the call forms the code uses today
-// (`.from("t").op(`, `.from(<value>).op(`, `rpc("name"`, `.auth.admin.`). It
+// This is a best-effort source scan for the call forms it knows
+// (`.from("t").op(`, `.from(<value>).op(` against a declared source,
+// `rpc("name"`, `.auth.admin.`); no function uses `.from(<value>)` now. It
 // reads comments out, accepts type arguments (`.from<Row>(`) and breaks across
 // lines. It reports, instead of passing silently, every form it cannot read:
 // a `.from(` or `rpc(` with no recognisable shape, a raw `/rest/v1/` (other than
