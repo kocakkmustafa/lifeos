@@ -96,6 +96,17 @@ void main() {
       }
       testWidgets('2x metin ölçeği: taşma yok', (t) async {
         await _pompala(t, koyu: koyu, olcek: 2);
+        // Tembel liste: alttaki seçici, satın alma düğmesi ve yasal alt bilgi
+        // de yerleşsin diye sona kadar adım adım kaydırılır.
+        final liste = find.byType(Scrollable).first;
+        for (var i = 0; i < 60; i++) {
+          final p = t.state<ScrollableState>(liste).position;
+          if (p.pixels >= p.maxScrollExtent) break;
+          await t.drag(liste, const Offset(0, -300));
+          await t.pump();
+        }
+        final son = t.state<ScrollableState>(liste).position;
+        expect(son.pixels, son.maxScrollExtent);
         expect(t.takeException(), isNull);
       });
     });
