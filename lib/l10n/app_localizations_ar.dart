@@ -14748,4 +14748,323 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get settingsGroupSubscription => 'الاشتراك';
+
+  @override
+  String get nehirTabToday => 'اليوم';
+
+  @override
+  String get nehirTabDiscover => 'استكشف';
+
+  @override
+  String get nehirTabInsights => 'رؤى';
+
+  @override
+  String get nehirTabMe => 'أنا';
+
+  @override
+  String get nehirZoomLabel => 'العرض';
+
+  @override
+  String get nehirZoomDay => 'يوم';
+
+  @override
+  String get nehirZoomWeek => 'أسبوع';
+
+  @override
+  String get nehirZoomMonth => 'شهر';
+
+  @override
+  String get nehirTodayButton => 'اليوم';
+
+  @override
+  String get nehirGoToDate => 'الانتقال إلى تاريخ';
+
+  @override
+  String get nehirPastInfo =>
+      'يوم مضى: للعرض فقط. إكمال/تخطي متاح لليوم الحالي فقط.';
+
+  @override
+  String get nehirFutureInfo =>
+      'يوم قادم: للعرض فقط. إكمال/تخطي متاح لليوم الحالي فقط.';
+
+  @override
+  String get nehirStatusPlanned => 'مخطَّط';
+
+  @override
+  String get nehirStatusDetected => 'تم الرصد · بانتظار التأكيد';
+
+  @override
+  String get nehirStatusConfirmed => 'مؤكَّد';
+
+  @override
+  String get nehirStatusDone => 'تم';
+
+  @override
+  String get nehirStatusDevice => 'من الجهاز';
+
+  @override
+  String get nehirStatusSkipped => 'تم التخطي';
+
+  @override
+  String get nehirStatusPrefix => 'الحالة';
+
+  @override
+  String get nehirComplete => 'إكمال';
+
+  @override
+  String get nehirSkip => 'تخطي';
+
+  @override
+  String get nehirGroupUntimed => 'في أي وقت';
+
+  @override
+  String get nehirEmptyDay => 'لا يوجد شيء مسجَّل لهذا اليوم';
+
+  @override
+  String get nehirEmptyDayHint => 'سيظهر هنا عندما تضيف روتينًا أو تؤكد سجلًا.';
+
+  @override
+  String get nehirEmptyWeek => 'لا يوجد شيء مسجَّل هذا الأسبوع';
+
+  @override
+  String get nehirLoadError => 'تعذّرت قراءة السجلات';
+
+  @override
+  String get nehirRecordsUnit => 'سجلات';
+
+  @override
+  String get nehirNoRecords => 'لا سجلات';
+
+  @override
+  String get nehirSourceManual => 'أدخلته بنفسك';
+
+  @override
+  String get nehirSourceImport => 'مستورد';
+
+  @override
+  String get nehirSourceHealth => 'بيانات صحية';
+
+  @override
+  String get nehirSourceCalendar => 'التقويم';
+
+  @override
+  String get nehirSourcePhoto => 'صورة';
+
+  @override
+  String get nehirSourceAi => 'مستخرج من نص';
+
+  @override
+  String get nehirSourcePrefix => 'المصدر';
+
+  @override
+  String get nehirRoutineSource => 'روتين';
+
+  @override
+  String get nehirAreasTitle => 'المجالات';
+
+  @override
+  String get nehirAreaFinance => 'المال';
+
+  @override
+  String get nehirAreaHealth => 'الصحة';
+
+  @override
+  String get nehirAreaEducation => 'التعليم والعمل';
+
+  @override
+  String get nehirAreaLife => 'الحياة';
+
+  @override
+  String get nehirAreaAssets => 'الأصول';
+
+  @override
+  String get nehirKindExpense => 'مصروف';
+
+  @override
+  String get nehirKindIncome => 'دخل';
+
+  @override
+  String get nehirKindWater => 'ماء';
+
+  @override
+  String get nehirKindSleep => 'نوم';
+
+  @override
+  String get nehirKindCaffeine => 'كافيين';
+
+  @override
+  String get nehirKindWorkout => 'تمرين';
+
+  @override
+  String get nehirKindSteps => 'خطوات';
+
+  @override
+  String get nehirKindMood => 'مزاج';
+
+  @override
+  String get nehirKindBill => 'فاتورة';
+
+  @override
+  String get nehirKindAppointment => 'موعد';
+
+  @override
+  String get nehirKindWarranty => 'ضمان';
+
+  @override
+  String get nehirKindReceipt => 'إيصال';
+
+  @override
+  String get nehirKindUnknown => 'غير مفهوم';
+
+  @override
+  String get nehirInputHint => 'احكِ أو اسأل…';
+
+  @override
+  String get nehirSend => 'إرسال';
+
+  @override
+  String get nehirNotUnderstood =>
+      'لم أفهم ذلك. اكتب سجلًا (مثال: \"450 TL في السوق اليوم\") أو سؤالًا (مثال: \"فواتيري خلال الأيام الـ14 القادمة؟\").';
+
+  @override
+  String get nehirOutOfScope =>
+      'لا أستطيع الإجابة عن ذلك من سجلاتك المحلية. يمكنك السؤال فقط عن الفواتير والمواعيد والضمانات المؤكَّدة.';
+
+  @override
+  String get nehirClose => 'إغلاق';
+
+  @override
+  String get nehirAnswerSources => 'السجلات المصدر';
+
+  @override
+  String get nehirAskedLabel => 'سؤالك';
+
+  @override
+  String get nehirNoWriteNote => 'لم يُحفظ السؤال.';
+
+  @override
+  String nehirPendingTitle(int n) {
+    return '$n بانتظار التأكيد';
+  }
+
+  @override
+  String get nehirPendingNote =>
+      'المسودات ليست سجلات: ما لم تؤكدها لا تدخل في أي ملخص. وتبقى عند إغلاق التطبيق.';
+
+  @override
+  String get nehirUnderstood => 'ما فهمته';
+
+  @override
+  String get nehirFieldKind => 'النوع';
+
+  @override
+  String get nehirFieldAmount => 'المبلغ';
+
+  @override
+  String get nehirFieldDate => 'التاريخ';
+
+  @override
+  String get nehirDateMissing => 'التاريخ؟ (لم يُختر)';
+
+  @override
+  String get nehirDateAskHint => 'هذا النوع يحتاج إلى تاريخ؛ اختره عبر تصحيح.';
+
+  @override
+  String get nehirDateIsSelectedDay => 'اليوم المحدد';
+
+  @override
+  String get nehirTimeNote => 'لا يُحفظ الوقت بشكل منفصل؛ يبقى في النص الأصلي.';
+
+  @override
+  String get nehirConfirm => 'تأكيد';
+
+  @override
+  String get nehirFix => 'تصحيح';
+
+  @override
+  String get nehirDiscard => 'تجاهل';
+
+  @override
+  String get nehirCheckedLabel => 'راجعته وهو صحيح';
+
+  @override
+  String get nehirLowConfidence => 'ثقة منخفضة: راجع المبلغ والتاريخ.';
+
+  @override
+  String get nehirDetectedNotDone => 'تم رصده فقط؛ ليس سجلًا حتى تؤكده.';
+
+  @override
+  String get nehirTwinTitle => 'يوجد سجل مشابه بالفعل.';
+
+  @override
+  String get nehirTwinAdd => 'أضف على أي حال';
+
+  @override
+  String get nehirSavedDuplicate =>
+      'هذا السجل موجود مسبقًا؛ لم تتم كتابته مرة أخرى.';
+
+  @override
+  String get nehirRejectedWrite =>
+      'تعذّر الحفظ (قيمة غير صالحة). لم يُحفظ شيء.';
+
+  @override
+  String get nehirCurrencyMismatch =>
+      'العملة لا تطابق ملفك الشخصي؛ لم يُحفظ شيء.';
+
+  @override
+  String get nehirCurrencyUnclear =>
+      'لم يتم التعرف على العملة (المدعومة: TRY وUSD وEUR)؛ لن يُحفظ. استخدم تصحيح لتغيير النص.';
+
+  @override
+  String nehirCurrencyMismatchDetail(String textCode, String profileCode) {
+    return 'نصك يذكر $textCode وملفك الشخصي $profileCode؛ لن يُحفظ ما لم تتغير الوحدة. استخدم تصحيح لتغيير المبلغ أو النص.';
+  }
+
+  @override
+  String get nehirWriteError => 'حدث خطأ؛ تم التراجع عن السجل.';
+
+  @override
+  String get nehirSavedOk => 'تم الحفظ.';
+
+  @override
+  String get nehirFutureMeasureNote =>
+      'لا سجلات في يوم قادم، بل خطط فقط: لا يُحفظ مصروف أو قياس فعلي في يوم قادم. اختر اليوم أو يومًا مضى.';
+
+  @override
+  String nehirWillBeSavedOn(String target) {
+    return 'سيُحفظ في $target.';
+  }
+
+  @override
+  String get nehirFixTitle => 'تصحيح السجل';
+
+  @override
+  String get nehirAmountField => 'المبلغ / القيمة';
+
+  @override
+  String get nehirPickDate => 'اختر التاريخ';
+
+  @override
+  String get nehirSave => 'حفظ';
+
+  @override
+  String get nehirInvalidAmount => 'أدخل رقمًا صالحًا.';
+
+  @override
+  String get nehirDetailTitle => 'تفاصيل السجل';
+
+  @override
+  String get nehirDetailRaw => 'النص الأصلي';
+
+  @override
+  String get nehirDetailConfirmedAt => 'وقت التأكيد';
+
+  @override
+  String get nehirDetailConfidence => 'الثقة';
+
+  @override
+  String get nehirDetailEdits => 'سجل التصحيحات';
+
+  @override
+  String get nehirDetailNoEdits => 'لا تصحيحات';
 }

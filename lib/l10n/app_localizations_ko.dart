@@ -14346,4 +14346,318 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get settingsGroupSubscription => '구독';
+
+  @override
+  String get nehirTabToday => '오늘';
+
+  @override
+  String get nehirTabDiscover => '둘러보기';
+
+  @override
+  String get nehirTabInsights => '인사이트';
+
+  @override
+  String get nehirTabMe => '나';
+
+  @override
+  String get nehirZoomLabel => '보기';
+
+  @override
+  String get nehirZoomDay => '일';
+
+  @override
+  String get nehirZoomWeek => '주';
+
+  @override
+  String get nehirZoomMonth => '월';
+
+  @override
+  String get nehirTodayButton => '오늘';
+
+  @override
+  String get nehirGoToDate => '날짜로 이동';
+
+  @override
+  String get nehirPastInfo => '지난 날: 보기 전용입니다. 완료/건너뛰기는 오늘만 사용할 수 있어요.';
+
+  @override
+  String get nehirFutureInfo => '다가올 날: 보기 전용입니다. 완료/건너뛰기는 오늘만 사용할 수 있어요.';
+
+  @override
+  String get nehirStatusPlanned => '예정';
+
+  @override
+  String get nehirStatusDetected => '감지됨 · 확인 대기';
+
+  @override
+  String get nehirStatusConfirmed => '확인됨';
+
+  @override
+  String get nehirStatusDone => '완료됨';
+
+  @override
+  String get nehirStatusDevice => '기기에서';
+
+  @override
+  String get nehirStatusSkipped => '건너뜀';
+
+  @override
+  String get nehirStatusPrefix => '상태';
+
+  @override
+  String get nehirComplete => '완료';
+
+  @override
+  String get nehirSkip => '건너뛰기';
+
+  @override
+  String get nehirGroupUntimed => '시간 무관';
+
+  @override
+  String get nehirEmptyDay => '이 날 기록이 없어요';
+
+  @override
+  String get nehirEmptyDayHint => '루틴을 추가하거나 기록을 확인하면 여기에 나타나요.';
+
+  @override
+  String get nehirEmptyWeek => '이번 주 기록이 없어요';
+
+  @override
+  String get nehirLoadError => '기록을 읽을 수 없어요';
+
+  @override
+  String get nehirRecordsUnit => '건';
+
+  @override
+  String get nehirNoRecords => '기록 없음';
+
+  @override
+  String get nehirSourceManual => '직접 입력';
+
+  @override
+  String get nehirSourceImport => '가져옴';
+
+  @override
+  String get nehirSourceHealth => '건강 데이터';
+
+  @override
+  String get nehirSourceCalendar => '캘린더';
+
+  @override
+  String get nehirSourcePhoto => '사진';
+
+  @override
+  String get nehirSourceAi => '텍스트에서 분석';
+
+  @override
+  String get nehirSourcePrefix => '출처';
+
+  @override
+  String get nehirRoutineSource => '루틴';
+
+  @override
+  String get nehirAreasTitle => '영역';
+
+  @override
+  String get nehirAreaFinance => '금융';
+
+  @override
+  String get nehirAreaHealth => '건강';
+
+  @override
+  String get nehirAreaEducation => '학업과 일';
+
+  @override
+  String get nehirAreaLife => '생활';
+
+  @override
+  String get nehirAreaAssets => '자산';
+
+  @override
+  String get nehirKindExpense => '지출';
+
+  @override
+  String get nehirKindIncome => '수입';
+
+  @override
+  String get nehirKindWater => '물';
+
+  @override
+  String get nehirKindSleep => '수면';
+
+  @override
+  String get nehirKindCaffeine => '카페인';
+
+  @override
+  String get nehirKindWorkout => '운동';
+
+  @override
+  String get nehirKindSteps => '걸음 수';
+
+  @override
+  String get nehirKindMood => '기분';
+
+  @override
+  String get nehirKindBill => '청구서';
+
+  @override
+  String get nehirKindAppointment => '약속';
+
+  @override
+  String get nehirKindWarranty => '보증';
+
+  @override
+  String get nehirKindReceipt => '영수증';
+
+  @override
+  String get nehirKindUnknown => '알 수 없음';
+
+  @override
+  String get nehirInputHint => '말하거나 물어보세요…';
+
+  @override
+  String get nehirSend => '보내기';
+
+  @override
+  String get nehirNotUnderstood =>
+      '이해하지 못했어요. 기록(예: \"오늘 마트에서 450 TL\")이나 질문(예: \"앞으로 14일간 내 청구서는?\")을 입력해 보세요.';
+
+  @override
+  String get nehirOutOfScope =>
+      '기기 안의 기록으로는 답할 수 없어요. 확인된 청구서, 약속, 보증만 물어볼 수 있어요.';
+
+  @override
+  String get nehirClose => '닫기';
+
+  @override
+  String get nehirAnswerSources => '근거 기록';
+
+  @override
+  String get nehirAskedLabel => '내 질문';
+
+  @override
+  String get nehirNoWriteNote => '질문은 저장되지 않았어요.';
+
+  @override
+  String nehirPendingTitle(int n) {
+    return '확인 대기 $n건';
+  }
+
+  @override
+  String get nehirPendingNote =>
+      '초안은 기록이 아니에요. 확인하기 전에는 어떤 요약에도 들어가지 않아요. 앱을 닫아도 남아 있어요.';
+
+  @override
+  String get nehirUnderstood => '이해한 내용';
+
+  @override
+  String get nehirFieldKind => '종류';
+
+  @override
+  String get nehirFieldAmount => '금액';
+
+  @override
+  String get nehirFieldDate => '날짜';
+
+  @override
+  String get nehirDateMissing => '날짜? (선택 안 됨)';
+
+  @override
+  String get nehirDateAskHint => '이 종류에는 날짜가 필요해요. 수정에서 선택하세요.';
+
+  @override
+  String get nehirDateIsSelectedDay => '선택한 날';
+
+  @override
+  String get nehirTimeNote => '시간은 따로 저장되지 않고 원문에 남아요.';
+
+  @override
+  String get nehirConfirm => '확인';
+
+  @override
+  String get nehirFix => '수정';
+
+  @override
+  String get nehirDiscard => '버리기';
+
+  @override
+  String get nehirCheckedLabel => '확인했고 맞아요';
+
+  @override
+  String get nehirLowConfidence => '신뢰도가 낮아요. 금액과 날짜를 확인하세요.';
+
+  @override
+  String get nehirDetectedNotDone => '감지만 되었어요. 확인하기 전에는 기록이 아니에요.';
+
+  @override
+  String get nehirTwinTitle => '비슷한 기록이 이미 있어요.';
+
+  @override
+  String get nehirTwinAdd => '그래도 추가';
+
+  @override
+  String get nehirSavedDuplicate => '이미 있는 기록이라 다시 쓰지 않았어요.';
+
+  @override
+  String get nehirRejectedWrite => '저장하지 못했어요(값이 올바르지 않음). 아무것도 저장되지 않았어요.';
+
+  @override
+  String get nehirCurrencyMismatch => '통화가 프로필과 달라요. 아무것도 저장되지 않았어요.';
+
+  @override
+  String get nehirCurrencyUnclear =>
+      '통화를 알 수 없어요(지원: TRY, USD, EUR). 저장되지 않아요. 수정에서 텍스트를 바꾸세요.';
+
+  @override
+  String nehirCurrencyMismatchDetail(String textCode, String profileCode) {
+    return '텍스트는 $textCode, 프로필은 $profileCode예요. 단위를 바꾸지 않으면 저장되지 않아요. 수정에서 금액이나 텍스트를 바꾸세요.';
+  }
+
+  @override
+  String get nehirWriteError => '오류가 발생해 기록을 되돌렸어요.';
+
+  @override
+  String get nehirSavedOk => '저장했어요.';
+
+  @override
+  String get nehirFutureMeasureNote =>
+      '다가올 날에는 기록 없이 계획만 둘 수 있어요. 실제 지출이나 측정값은 다가올 날에 저장되지 않아요. 오늘이나 지난 날을 선택하세요.';
+
+  @override
+  String nehirWillBeSavedOn(String target) {
+    return '$target에 저장돼요.';
+  }
+
+  @override
+  String get nehirFixTitle => '기록 수정';
+
+  @override
+  String get nehirAmountField => '금액 / 값';
+
+  @override
+  String get nehirPickDate => '날짜 선택';
+
+  @override
+  String get nehirSave => '저장';
+
+  @override
+  String get nehirInvalidAmount => '올바른 숫자를 입력하세요.';
+
+  @override
+  String get nehirDetailTitle => '기록 상세';
+
+  @override
+  String get nehirDetailRaw => '원문';
+
+  @override
+  String get nehirDetailConfirmedAt => '확인 시각';
+
+  @override
+  String get nehirDetailConfidence => '신뢰도';
+
+  @override
+  String get nehirDetailEdits => '수정 기록';
+
+  @override
+  String get nehirDetailNoEdits => '수정 없음';
 }

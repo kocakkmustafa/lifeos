@@ -14139,6 +14139,317 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get settingsGroupSubscription => '订阅';
+
+  @override
+  String get nehirTabToday => '今天';
+
+  @override
+  String get nehirTabDiscover => '发现';
+
+  @override
+  String get nehirTabInsights => '洞察';
+
+  @override
+  String get nehirTabMe => '我';
+
+  @override
+  String get nehirZoomLabel => '视图';
+
+  @override
+  String get nehirZoomDay => '日';
+
+  @override
+  String get nehirZoomWeek => '周';
+
+  @override
+  String get nehirZoomMonth => '月';
+
+  @override
+  String get nehirTodayButton => '今天';
+
+  @override
+  String get nehirGoToDate => '跳转到日期';
+
+  @override
+  String get nehirPastInfo => '过去的日期：仅可查看。“完成/跳过”只适用于今天。';
+
+  @override
+  String get nehirFutureInfo => '未来的日期：仅可查看。“完成/跳过”只适用于今天。';
+
+  @override
+  String get nehirStatusPlanned => '已计划';
+
+  @override
+  String get nehirStatusDetected => '已识别 · 待确认';
+
+  @override
+  String get nehirStatusConfirmed => '已确认';
+
+  @override
+  String get nehirStatusDone => '已完成';
+
+  @override
+  String get nehirStatusDevice => '来自设备';
+
+  @override
+  String get nehirStatusSkipped => '已跳过';
+
+  @override
+  String get nehirStatusPrefix => '状态';
+
+  @override
+  String get nehirComplete => '完成';
+
+  @override
+  String get nehirSkip => '跳过';
+
+  @override
+  String get nehirGroupUntimed => '全天';
+
+  @override
+  String get nehirEmptyDay => '这一天没有记录';
+
+  @override
+  String get nehirEmptyDayHint => '添加习惯或确认一条记录后，会显示在这里。';
+
+  @override
+  String get nehirEmptyWeek => '本周没有记录';
+
+  @override
+  String get nehirLoadError => '无法读取记录';
+
+  @override
+  String get nehirRecordsUnit => '条记录';
+
+  @override
+  String get nehirNoRecords => '没有记录';
+
+  @override
+  String get nehirSourceManual => '手动输入';
+
+  @override
+  String get nehirSourceImport => '已导入';
+
+  @override
+  String get nehirSourceHealth => '健康数据';
+
+  @override
+  String get nehirSourceCalendar => '日历';
+
+  @override
+  String get nehirSourcePhoto => '照片';
+
+  @override
+  String get nehirSourceAi => '从文字中解析';
+
+  @override
+  String get nehirSourcePrefix => '来源';
+
+  @override
+  String get nehirRoutineSource => '习惯';
+
+  @override
+  String get nehirAreasTitle => '领域';
+
+  @override
+  String get nehirAreaFinance => '财务';
+
+  @override
+  String get nehirAreaHealth => '健康';
+
+  @override
+  String get nehirAreaEducation => '学习与工作';
+
+  @override
+  String get nehirAreaLife => '生活';
+
+  @override
+  String get nehirAreaAssets => '资产';
+
+  @override
+  String get nehirKindExpense => '支出';
+
+  @override
+  String get nehirKindIncome => '收入';
+
+  @override
+  String get nehirKindWater => '饮水';
+
+  @override
+  String get nehirKindSleep => '睡眠';
+
+  @override
+  String get nehirKindCaffeine => '咖啡因';
+
+  @override
+  String get nehirKindWorkout => '运动';
+
+  @override
+  String get nehirKindSteps => '步数';
+
+  @override
+  String get nehirKindMood => '心情';
+
+  @override
+  String get nehirKindBill => '账单';
+
+  @override
+  String get nehirKindAppointment => '预约';
+
+  @override
+  String get nehirKindWarranty => '保修';
+
+  @override
+  String get nehirKindReceipt => '收据';
+
+  @override
+  String get nehirKindUnknown => '无法识别';
+
+  @override
+  String get nehirInputHint => '说说看，或者提问…';
+
+  @override
+  String get nehirSend => '发送';
+
+  @override
+  String get nehirNotUnderstood =>
+      '我没看懂。请输入一条记录（例如“今天在超市花了450 TL”）或一个问题（例如“未来14天我有哪些账单？”）。';
+
+  @override
+  String get nehirOutOfScope => '我无法根据你的本地记录回答这个问题。你只能询问已确认的账单、预约和保修记录。';
+
+  @override
+  String get nehirClose => '关闭';
+
+  @override
+  String get nehirAnswerSources => '来源记录';
+
+  @override
+  String get nehirAskedLabel => '你的问题';
+
+  @override
+  String get nehirNoWriteNote => '该问题没有被保存。';
+
+  @override
+  String nehirPendingTitle(int n) {
+    return '$n 条待确认';
+  }
+
+  @override
+  String get nehirPendingNote => '草稿不是记录：确认之前不会计入任何汇总。关闭应用后草稿仍会保留。';
+
+  @override
+  String get nehirUnderstood => '我的理解';
+
+  @override
+  String get nehirFieldKind => '类型';
+
+  @override
+  String get nehirFieldAmount => '金额';
+
+  @override
+  String get nehirFieldDate => '日期';
+
+  @override
+  String get nehirDateMissing => '日期？（未选择）';
+
+  @override
+  String get nehirDateAskHint => '此类型需要日期；请用“修改”来选择。';
+
+  @override
+  String get nehirDateIsSelectedDay => '所选日期';
+
+  @override
+  String get nehirTimeNote => '时间不单独保存，保留在原始文字中。';
+
+  @override
+  String get nehirConfirm => '确认';
+
+  @override
+  String get nehirFix => '修改';
+
+  @override
+  String get nehirDiscard => '放弃';
+
+  @override
+  String get nehirCheckedLabel => '我已检查，没有问题';
+
+  @override
+  String get nehirLowConfidence => '可信度较低：请检查金额和日期。';
+
+  @override
+  String get nehirDetectedNotDone => '仅为识别结果；确认之前不算记录。';
+
+  @override
+  String get nehirTwinTitle => '已存在相似的记录。';
+
+  @override
+  String get nehirTwinAdd => '仍然添加';
+
+  @override
+  String get nehirSavedDuplicate => '这条记录已存在，没有重复写入。';
+
+  @override
+  String get nehirRejectedWrite => '无法保存（数值无效）。没有保存任何内容。';
+
+  @override
+  String get nehirCurrencyMismatch => '货币与你的个人资料不一致，没有保存任何内容。';
+
+  @override
+  String get nehirCurrencyUnclear => '无法识别货币（支持：TRY、USD、EUR），不会保存。请用“修改”更改文字。';
+
+  @override
+  String nehirCurrencyMismatchDetail(String textCode, String profileCode) {
+    return '文字中是 $textCode，你的资料是 $profileCode；不更改单位就不会保存。请用“修改”更改金额或文字。';
+  }
+
+  @override
+  String get nehirWriteError => '发生错误，记录已撤销。';
+
+  @override
+  String get nehirSavedOk => '已保存。';
+
+  @override
+  String get nehirFutureMeasureNote =>
+      '未来的日期不能记录，只能做计划：实际的支出或测量值不会保存到未来的日期。请选择今天或过去的日期。';
+
+  @override
+  String nehirWillBeSavedOn(String target) {
+    return '将保存到 $target。';
+  }
+
+  @override
+  String get nehirFixTitle => '修改记录';
+
+  @override
+  String get nehirAmountField => '金额 / 数值';
+
+  @override
+  String get nehirPickDate => '选择日期';
+
+  @override
+  String get nehirSave => '保存';
+
+  @override
+  String get nehirInvalidAmount => '请输入有效的数字。';
+
+  @override
+  String get nehirDetailTitle => '记录详情';
+
+  @override
+  String get nehirDetailRaw => '原始文字';
+
+  @override
+  String get nehirDetailConfirmedAt => '确认时间';
+
+  @override
+  String get nehirDetailConfidence => '可信度';
+
+  @override
+  String get nehirDetailEdits => '修改历史';
+
+  @override
+  String get nehirDetailNoEdits => '没有修改';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hans`).
@@ -28276,4 +28587,315 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get settingsGroupSubscription => '订阅';
+
+  @override
+  String get nehirTabToday => '今天';
+
+  @override
+  String get nehirTabDiscover => '发现';
+
+  @override
+  String get nehirTabInsights => '洞察';
+
+  @override
+  String get nehirTabMe => '我';
+
+  @override
+  String get nehirZoomLabel => '视图';
+
+  @override
+  String get nehirZoomDay => '日';
+
+  @override
+  String get nehirZoomWeek => '周';
+
+  @override
+  String get nehirZoomMonth => '月';
+
+  @override
+  String get nehirTodayButton => '今天';
+
+  @override
+  String get nehirGoToDate => '跳转到日期';
+
+  @override
+  String get nehirPastInfo => '过去的日期：仅可查看。“完成/跳过”只适用于今天。';
+
+  @override
+  String get nehirFutureInfo => '未来的日期：仅可查看。“完成/跳过”只适用于今天。';
+
+  @override
+  String get nehirStatusPlanned => '已计划';
+
+  @override
+  String get nehirStatusDetected => '已识别 · 待确认';
+
+  @override
+  String get nehirStatusConfirmed => '已确认';
+
+  @override
+  String get nehirStatusDone => '已完成';
+
+  @override
+  String get nehirStatusDevice => '来自设备';
+
+  @override
+  String get nehirStatusSkipped => '已跳过';
+
+  @override
+  String get nehirStatusPrefix => '状态';
+
+  @override
+  String get nehirComplete => '完成';
+
+  @override
+  String get nehirSkip => '跳过';
+
+  @override
+  String get nehirGroupUntimed => '全天';
+
+  @override
+  String get nehirEmptyDay => '这一天没有记录';
+
+  @override
+  String get nehirEmptyDayHint => '添加习惯或确认一条记录后，会显示在这里。';
+
+  @override
+  String get nehirEmptyWeek => '本周没有记录';
+
+  @override
+  String get nehirLoadError => '无法读取记录';
+
+  @override
+  String get nehirRecordsUnit => '条记录';
+
+  @override
+  String get nehirNoRecords => '没有记录';
+
+  @override
+  String get nehirSourceManual => '手动输入';
+
+  @override
+  String get nehirSourceImport => '已导入';
+
+  @override
+  String get nehirSourceHealth => '健康数据';
+
+  @override
+  String get nehirSourceCalendar => '日历';
+
+  @override
+  String get nehirSourcePhoto => '照片';
+
+  @override
+  String get nehirSourceAi => '从文字中解析';
+
+  @override
+  String get nehirSourcePrefix => '来源';
+
+  @override
+  String get nehirRoutineSource => '习惯';
+
+  @override
+  String get nehirAreasTitle => '领域';
+
+  @override
+  String get nehirAreaFinance => '财务';
+
+  @override
+  String get nehirAreaHealth => '健康';
+
+  @override
+  String get nehirAreaEducation => '学习与工作';
+
+  @override
+  String get nehirAreaLife => '生活';
+
+  @override
+  String get nehirAreaAssets => '资产';
+
+  @override
+  String get nehirKindExpense => '支出';
+
+  @override
+  String get nehirKindIncome => '收入';
+
+  @override
+  String get nehirKindWater => '饮水';
+
+  @override
+  String get nehirKindSleep => '睡眠';
+
+  @override
+  String get nehirKindCaffeine => '咖啡因';
+
+  @override
+  String get nehirKindWorkout => '运动';
+
+  @override
+  String get nehirKindSteps => '步数';
+
+  @override
+  String get nehirKindMood => '心情';
+
+  @override
+  String get nehirKindBill => '账单';
+
+  @override
+  String get nehirKindAppointment => '预约';
+
+  @override
+  String get nehirKindWarranty => '保修';
+
+  @override
+  String get nehirKindReceipt => '收据';
+
+  @override
+  String get nehirKindUnknown => '无法识别';
+
+  @override
+  String get nehirInputHint => '说说看，或者提问…';
+
+  @override
+  String get nehirSend => '发送';
+
+  @override
+  String get nehirNotUnderstood =>
+      '我没看懂。请输入一条记录（例如“今天在超市花了450 TL”）或一个问题（例如“未来14天我有哪些账单？”）。';
+
+  @override
+  String get nehirOutOfScope => '我无法根据你的本地记录回答这个问题。你只能询问已确认的账单、预约和保修记录。';
+
+  @override
+  String get nehirClose => '关闭';
+
+  @override
+  String get nehirAnswerSources => '来源记录';
+
+  @override
+  String get nehirAskedLabel => '你的问题';
+
+  @override
+  String get nehirNoWriteNote => '该问题没有被保存。';
+
+  @override
+  String nehirPendingTitle(int n) {
+    return '$n 条待确认';
+  }
+
+  @override
+  String get nehirPendingNote => '草稿不是记录：确认之前不会计入任何汇总。关闭应用后草稿仍会保留。';
+
+  @override
+  String get nehirUnderstood => '我的理解';
+
+  @override
+  String get nehirFieldKind => '类型';
+
+  @override
+  String get nehirFieldAmount => '金额';
+
+  @override
+  String get nehirFieldDate => '日期';
+
+  @override
+  String get nehirDateMissing => '日期？（未选择）';
+
+  @override
+  String get nehirDateAskHint => '此类型需要日期；请用“修改”来选择。';
+
+  @override
+  String get nehirDateIsSelectedDay => '所选日期';
+
+  @override
+  String get nehirTimeNote => '时间不单独保存，保留在原始文字中。';
+
+  @override
+  String get nehirConfirm => '确认';
+
+  @override
+  String get nehirFix => '修改';
+
+  @override
+  String get nehirDiscard => '放弃';
+
+  @override
+  String get nehirCheckedLabel => '我已检查，没有问题';
+
+  @override
+  String get nehirLowConfidence => '可信度较低：请检查金额和日期。';
+
+  @override
+  String get nehirDetectedNotDone => '仅为识别结果；确认之前不算记录。';
+
+  @override
+  String get nehirTwinTitle => '已存在相似的记录。';
+
+  @override
+  String get nehirTwinAdd => '仍然添加';
+
+  @override
+  String get nehirSavedDuplicate => '这条记录已存在，没有重复写入。';
+
+  @override
+  String get nehirRejectedWrite => '无法保存（数值无效）。没有保存任何内容。';
+
+  @override
+  String get nehirCurrencyMismatch => '货币与你的个人资料不一致，没有保存任何内容。';
+
+  @override
+  String get nehirCurrencyUnclear => '无法识别货币（支持：TRY、USD、EUR），不会保存。请用“修改”更改文字。';
+
+  @override
+  String nehirCurrencyMismatchDetail(String textCode, String profileCode) {
+    return '文字中是 $textCode，你的资料是 $profileCode；不更改单位就不会保存。请用“修改”更改金额或文字。';
+  }
+
+  @override
+  String get nehirWriteError => '发生错误，记录已撤销。';
+
+  @override
+  String get nehirSavedOk => '已保存。';
+
+  @override
+  String get nehirFutureMeasureNote =>
+      '未来的日期不能记录，只能做计划：实际的支出或测量值不会保存到未来的日期。请选择今天或过去的日期。';
+
+  @override
+  String nehirWillBeSavedOn(String target) {
+    return '将保存到 $target。';
+  }
+
+  @override
+  String get nehirFixTitle => '修改记录';
+
+  @override
+  String get nehirAmountField => '金额 / 数值';
+
+  @override
+  String get nehirPickDate => '选择日期';
+
+  @override
+  String get nehirSave => '保存';
+
+  @override
+  String get nehirInvalidAmount => '请输入有效的数字。';
+
+  @override
+  String get nehirDetailTitle => '记录详情';
+
+  @override
+  String get nehirDetailRaw => '原始文字';
+
+  @override
+  String get nehirDetailConfirmedAt => '确认时间';
+
+  @override
+  String get nehirDetailConfidence => '可信度';
+
+  @override
+  String get nehirDetailEdits => '修改历史';
+
+  @override
+  String get nehirDetailNoEdits => '没有修改';
 }

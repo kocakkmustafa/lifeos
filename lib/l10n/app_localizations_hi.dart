@@ -14767,4 +14767,327 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get settingsGroupSubscription => 'सदस्यता';
+
+  @override
+  String get nehirTabToday => 'आज';
+
+  @override
+  String get nehirTabDiscover => 'खोजें';
+
+  @override
+  String get nehirTabInsights => 'अंतर्दृष्टि';
+
+  @override
+  String get nehirTabMe => 'मैं';
+
+  @override
+  String get nehirZoomLabel => 'दृश्य';
+
+  @override
+  String get nehirZoomDay => 'दिन';
+
+  @override
+  String get nehirZoomWeek => 'सप्ताह';
+
+  @override
+  String get nehirZoomMonth => 'महीना';
+
+  @override
+  String get nehirTodayButton => 'आज';
+
+  @override
+  String get nehirGoToDate => 'तारीख पर जाएँ';
+
+  @override
+  String get nehirPastInfo =>
+      'बीता दिन: केवल देखने के लिए। पूरा करें/छोड़ें सिर्फ़ आज के लिए उपलब्ध है।';
+
+  @override
+  String get nehirFutureInfo =>
+      'आने वाला दिन: केवल देखने के लिए। पूरा करें/छोड़ें सिर्फ़ आज के लिए उपलब्ध है।';
+
+  @override
+  String get nehirStatusPlanned => 'नियोजित';
+
+  @override
+  String get nehirStatusDetected => 'पहचाना गया · पुष्टि की प्रतीक्षा';
+
+  @override
+  String get nehirStatusConfirmed => 'पुष्टि हो चुकी';
+
+  @override
+  String get nehirStatusDone => 'पूरा हुआ';
+
+  @override
+  String get nehirStatusDevice => 'डिवाइस से';
+
+  @override
+  String get nehirStatusSkipped => 'छोड़ा गया';
+
+  @override
+  String get nehirStatusPrefix => 'स्थिति';
+
+  @override
+  String get nehirComplete => 'पूरा करें';
+
+  @override
+  String get nehirSkip => 'छोड़ें';
+
+  @override
+  String get nehirGroupUntimed => 'किसी भी समय';
+
+  @override
+  String get nehirEmptyDay => 'इस दिन के लिए कुछ दर्ज नहीं है';
+
+  @override
+  String get nehirEmptyDayHint =>
+      'जब आप कोई दिनचर्या जोड़ेंगे या किसी प्रविष्टि की पुष्टि करेंगे, तो वह यहाँ दिखेगी।';
+
+  @override
+  String get nehirEmptyWeek => 'इस सप्ताह कुछ दर्ज नहीं है';
+
+  @override
+  String get nehirLoadError => 'रिकॉर्ड पढ़े नहीं जा सके';
+
+  @override
+  String get nehirRecordsUnit => 'रिकॉर्ड';
+
+  @override
+  String get nehirNoRecords => 'कोई रिकॉर्ड नहीं';
+
+  @override
+  String get nehirSourceManual => 'आपने स्वयं दर्ज किया';
+
+  @override
+  String get nehirSourceImport => 'आयात किया गया';
+
+  @override
+  String get nehirSourceHealth => 'स्वास्थ्य डेटा';
+
+  @override
+  String get nehirSourceCalendar => 'कैलेंडर';
+
+  @override
+  String get nehirSourcePhoto => 'फ़ोटो';
+
+  @override
+  String get nehirSourceAi => 'टेक्स्ट से निकाला गया';
+
+  @override
+  String get nehirSourcePrefix => 'स्रोत';
+
+  @override
+  String get nehirRoutineSource => 'दिनचर्या';
+
+  @override
+  String get nehirAreasTitle => 'क्षेत्र';
+
+  @override
+  String get nehirAreaFinance => 'वित्त';
+
+  @override
+  String get nehirAreaHealth => 'स्वास्थ्य';
+
+  @override
+  String get nehirAreaEducation => 'शिक्षा और काम';
+
+  @override
+  String get nehirAreaLife => 'जीवन';
+
+  @override
+  String get nehirAreaAssets => 'संपत्तियाँ';
+
+  @override
+  String get nehirKindExpense => 'खर्च';
+
+  @override
+  String get nehirKindIncome => 'आय';
+
+  @override
+  String get nehirKindWater => 'पानी';
+
+  @override
+  String get nehirKindSleep => 'नींद';
+
+  @override
+  String get nehirKindCaffeine => 'कैफ़ीन';
+
+  @override
+  String get nehirKindWorkout => 'वर्कआउट';
+
+  @override
+  String get nehirKindSteps => 'कदम';
+
+  @override
+  String get nehirKindMood => 'मनोदशा';
+
+  @override
+  String get nehirKindBill => 'बिल';
+
+  @override
+  String get nehirKindAppointment => 'अपॉइंटमेंट';
+
+  @override
+  String get nehirKindWarranty => 'वारंटी';
+
+  @override
+  String get nehirKindReceipt => 'रसीद';
+
+  @override
+  String get nehirKindUnknown => 'समझ नहीं आया';
+
+  @override
+  String get nehirInputHint => 'बताएँ या पूछें…';
+
+  @override
+  String get nehirSend => 'भेजें';
+
+  @override
+  String get nehirNotUnderstood =>
+      'मैं इसे समझ नहीं पाया। कोई प्रविष्टि लिखें (जैसे \"आज बाज़ार में 450 TL\") या कोई सवाल (जैसे \"अगले 14 दिनों में मेरे बिल?\")।';
+
+  @override
+  String get nehirOutOfScope =>
+      'मैं इसका उत्तर आपके स्थानीय रिकॉर्ड से नहीं दे सकता। आप सिर्फ़ पुष्टि किए गए बिल, अपॉइंटमेंट और वारंटी के बारे में पूछ सकते हैं।';
+
+  @override
+  String get nehirClose => 'बंद करें';
+
+  @override
+  String get nehirAnswerSources => 'स्रोत रिकॉर्ड';
+
+  @override
+  String get nehirAskedLabel => 'आपका सवाल';
+
+  @override
+  String get nehirNoWriteNote => 'सवाल सहेजा नहीं गया।';
+
+  @override
+  String nehirPendingTitle(int n) {
+    return 'पुष्टि की प्रतीक्षा में $n';
+  }
+
+  @override
+  String get nehirPendingNote =>
+      'ड्राफ़्ट रिकॉर्ड नहीं होते: पुष्टि करने तक वे किसी सारांश में शामिल नहीं होते। ऐप बंद होने पर भी वे बने रहते हैं।';
+
+  @override
+  String get nehirUnderstood => 'मैंने क्या समझा';
+
+  @override
+  String get nehirFieldKind => 'प्रकार';
+
+  @override
+  String get nehirFieldAmount => 'राशि';
+
+  @override
+  String get nehirFieldDate => 'तारीख';
+
+  @override
+  String get nehirDateMissing => 'तारीख? (चुनी नहीं गई)';
+
+  @override
+  String get nehirDateAskHint =>
+      'इस प्रकार के लिए तारीख ज़रूरी है; सुधारें से चुनें।';
+
+  @override
+  String get nehirDateIsSelectedDay => 'चुना हुआ दिन';
+
+  @override
+  String get nehirTimeNote =>
+      'समय अलग से सहेजा नहीं जाता; वह मूल टेक्स्ट में रहता है।';
+
+  @override
+  String get nehirConfirm => 'पुष्टि करें';
+
+  @override
+  String get nehirFix => 'सुधारें';
+
+  @override
+  String get nehirDiscard => 'हटाएँ';
+
+  @override
+  String get nehirCheckedLabel => 'मैंने जाँच लिया, यह सही है';
+
+  @override
+  String get nehirLowConfidence => 'कम भरोसा: राशि और तारीख जाँचें।';
+
+  @override
+  String get nehirDetectedNotDone =>
+      'सिर्फ़ पहचाना गया है; पुष्टि करने तक यह रिकॉर्ड नहीं है।';
+
+  @override
+  String get nehirTwinTitle => 'मिलता-जुलता रिकॉर्ड पहले से मौजूद है।';
+
+  @override
+  String get nehirTwinAdd => 'फिर भी जोड़ें';
+
+  @override
+  String get nehirSavedDuplicate =>
+      'यह रिकॉर्ड पहले से था; दोबारा नहीं लिखा गया।';
+
+  @override
+  String get nehirRejectedWrite =>
+      'सहेजा नहीं जा सका (मान अमान्य है)। कुछ भी सहेजा नहीं गया।';
+
+  @override
+  String get nehirCurrencyMismatch =>
+      'मुद्रा आपकी प्रोफ़ाइल से मेल नहीं खाती; कुछ भी सहेजा नहीं गया।';
+
+  @override
+  String get nehirCurrencyUnclear =>
+      'मुद्रा समझ नहीं आई (समर्थित: TRY, USD, EUR); इसे सहेजा नहीं जाएगा। सुधारें से टेक्स्ट बदलें।';
+
+  @override
+  String nehirCurrencyMismatchDetail(String textCode, String profileCode) {
+    return 'आपके टेक्स्ट में $textCode है, प्रोफ़ाइल में $profileCode; इकाई बदले बिना इसे सहेजा नहीं जाएगा। सुधारें से राशि या टेक्स्ट बदलें।';
+  }
+
+  @override
+  String get nehirWriteError => 'त्रुटि हुई; प्रविष्टि वापस ले ली गई।';
+
+  @override
+  String get nehirSavedOk => 'सहेजा गया।';
+
+  @override
+  String get nehirFutureMeasureNote =>
+      'आने वाले दिन पर प्रविष्टि नहीं, सिर्फ़ योजनाएँ होती हैं: वास्तविक खर्च या माप आने वाले दिन पर सहेजे नहीं जाते। आज या बीता दिन चुनें।';
+
+  @override
+  String nehirWillBeSavedOn(String target) {
+    return '$target को सहेजा जाएगा।';
+  }
+
+  @override
+  String get nehirFixTitle => 'प्रविष्टि सुधारें';
+
+  @override
+  String get nehirAmountField => 'राशि / मान';
+
+  @override
+  String get nehirPickDate => 'तारीख चुनें';
+
+  @override
+  String get nehirSave => 'सहेजें';
+
+  @override
+  String get nehirInvalidAmount => 'मान्य संख्या दर्ज करें।';
+
+  @override
+  String get nehirDetailTitle => 'प्रविष्टि का विवरण';
+
+  @override
+  String get nehirDetailRaw => 'मूल टेक्स्ट';
+
+  @override
+  String get nehirDetailConfirmedAt => 'पुष्टि का समय';
+
+  @override
+  String get nehirDetailConfidence => 'भरोसा';
+
+  @override
+  String get nehirDetailEdits => 'सुधार का इतिहास';
+
+  @override
+  String get nehirDetailNoEdits => 'कोई सुधार नहीं';
 }

@@ -25938,6 +25938,612 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Subscription'**
   String get settingsGroupSubscription;
+
+  /// Day River bottom tab: today.
+  ///
+  /// In en, this message translates to:
+  /// **'Today'**
+  String get nehirTabToday;
+
+  /// Day River bottom tab and Areas entry: discover.
+  ///
+  /// In en, this message translates to:
+  /// **'Discover'**
+  String get nehirTabDiscover;
+
+  /// Day River bottom tab: insights.
+  ///
+  /// In en, this message translates to:
+  /// **'Insights'**
+  String get nehirTabInsights;
+
+  /// Day River bottom tab: profile/me.
+  ///
+  /// In en, this message translates to:
+  /// **'Me'**
+  String get nehirTabMe;
+
+  /// Label of the day/week/month zoom switch.
+  ///
+  /// In en, this message translates to:
+  /// **'View'**
+  String get nehirZoomLabel;
+
+  /// Zoom option: day view.
+  ///
+  /// In en, this message translates to:
+  /// **'Day'**
+  String get nehirZoomDay;
+
+  /// Zoom option: week view.
+  ///
+  /// In en, this message translates to:
+  /// **'Week'**
+  String get nehirZoomWeek;
+
+  /// Zoom option: month view.
+  ///
+  /// In en, this message translates to:
+  /// **'Month'**
+  String get nehirZoomMonth;
+
+  /// Button that jumps back to today.
+  ///
+  /// In en, this message translates to:
+  /// **'Today'**
+  String get nehirTodayButton;
+
+  /// Button that opens the date picker of the Day River.
+  ///
+  /// In en, this message translates to:
+  /// **'Go to date'**
+  String get nehirGoToDate;
+
+  /// Info banner on a past day. Complete and Skip are the button labels.
+  ///
+  /// In en, this message translates to:
+  /// **'Past day: view only. Complete/Skip is available for today.'**
+  String get nehirPastInfo;
+
+  /// Info banner on a future day. Complete and Skip are the button labels.
+  ///
+  /// In en, this message translates to:
+  /// **'Future day: view only. Complete/Skip is available for today.'**
+  String get nehirFutureInfo;
+
+  /// Row status: planned.
+  ///
+  /// In en, this message translates to:
+  /// **'Planned'**
+  String get nehirStatusPlanned;
+
+  /// Row status and badge: detected from text, not yet confirmed by the user.
+  ///
+  /// In en, this message translates to:
+  /// **'Detected · awaiting confirmation'**
+  String get nehirStatusDetected;
+
+  /// Row status: confirmed.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirmed'**
+  String get nehirStatusConfirmed;
+
+  /// Row status: done/happened.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get nehirStatusDone;
+
+  /// Row status: value came from the device (health sensors).
+  ///
+  /// In en, this message translates to:
+  /// **'From device'**
+  String get nehirStatusDevice;
+
+  /// Row status: skipped.
+  ///
+  /// In en, this message translates to:
+  /// **'Skipped'**
+  String get nehirStatusSkipped;
+
+  /// Accessibility prefix before a row status.
+  ///
+  /// In en, this message translates to:
+  /// **'Status'**
+  String get nehirStatusPrefix;
+
+  /// Button: mark a row as completed.
+  ///
+  /// In en, this message translates to:
+  /// **'Complete'**
+  String get nehirComplete;
+
+  /// Button: skip a row.
+  ///
+  /// In en, this message translates to:
+  /// **'Skip'**
+  String get nehirSkip;
+
+  /// Group heading for rows without a time.
+  ///
+  /// In en, this message translates to:
+  /// **'Any time'**
+  String get nehirGroupUntimed;
+
+  /// Empty state title for a day.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing recorded for this day'**
+  String get nehirEmptyDay;
+
+  /// Empty state hint for a day.
+  ///
+  /// In en, this message translates to:
+  /// **'It shows up here when you add a routine or confirm an entry.'**
+  String get nehirEmptyDayHint;
+
+  /// Empty state for the week view.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing recorded this week'**
+  String get nehirEmptyWeek;
+
+  /// Error shown when the records cannot be read.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not read records'**
+  String get nehirLoadError;
+
+  /// Unit word after a count, e.g. '3 records' (lowercase).
+  ///
+  /// In en, this message translates to:
+  /// **'records'**
+  String get nehirRecordsUnit;
+
+  /// Accessibility text for a calendar day without records (lowercase).
+  ///
+  /// In en, this message translates to:
+  /// **'no records'**
+  String get nehirNoRecords;
+
+  /// Record source: typed by the user.
+  ///
+  /// In en, this message translates to:
+  /// **'Entered by you'**
+  String get nehirSourceManual;
+
+  /// Record source: imported.
+  ///
+  /// In en, this message translates to:
+  /// **'Imported'**
+  String get nehirSourceImport;
+
+  /// Record source: health data.
+  ///
+  /// In en, this message translates to:
+  /// **'Health data'**
+  String get nehirSourceHealth;
+
+  /// Record source: calendar.
+  ///
+  /// In en, this message translates to:
+  /// **'Calendar'**
+  String get nehirSourceCalendar;
+
+  /// Record source: photo.
+  ///
+  /// In en, this message translates to:
+  /// **'Photo'**
+  String get nehirSourcePhoto;
+
+  /// Record source: parsed from free text on the device.
+  ///
+  /// In en, this message translates to:
+  /// **'Parsed from text'**
+  String get nehirSourceAi;
+
+  /// Prefix/label before a record source; also the detail row label.
+  ///
+  /// In en, this message translates to:
+  /// **'Source'**
+  String get nehirSourcePrefix;
+
+  /// Record source: a routine.
+  ///
+  /// In en, this message translates to:
+  /// **'Routine'**
+  String get nehirRoutineSource;
+
+  /// Title of the Areas sheet and its button.
+  ///
+  /// In en, this message translates to:
+  /// **'Areas'**
+  String get nehirAreasTitle;
+
+  /// Area name: finance.
+  ///
+  /// In en, this message translates to:
+  /// **'Finance'**
+  String get nehirAreaFinance;
+
+  /// Area name: health.
+  ///
+  /// In en, this message translates to:
+  /// **'Health'**
+  String get nehirAreaHealth;
+
+  /// Area name: education and work.
+  ///
+  /// In en, this message translates to:
+  /// **'Education and work'**
+  String get nehirAreaEducation;
+
+  /// Area name: life.
+  ///
+  /// In en, this message translates to:
+  /// **'Life'**
+  String get nehirAreaLife;
+
+  /// Area name: assets.
+  ///
+  /// In en, this message translates to:
+  /// **'Assets'**
+  String get nehirAreaAssets;
+
+  /// Capture kind 0 (CandidateKind.expense).
+  ///
+  /// In en, this message translates to:
+  /// **'Expense'**
+  String get nehirKindExpense;
+
+  /// Capture kind 1 (CandidateKind.income).
+  ///
+  /// In en, this message translates to:
+  /// **'Income'**
+  String get nehirKindIncome;
+
+  /// Capture kind 2 (CandidateKind.water).
+  ///
+  /// In en, this message translates to:
+  /// **'Water'**
+  String get nehirKindWater;
+
+  /// Capture kind 3 (CandidateKind.sleep).
+  ///
+  /// In en, this message translates to:
+  /// **'Sleep'**
+  String get nehirKindSleep;
+
+  /// Capture kind 4 (CandidateKind.caffeine).
+  ///
+  /// In en, this message translates to:
+  /// **'Caffeine'**
+  String get nehirKindCaffeine;
+
+  /// Capture kind 5 (CandidateKind.workout).
+  ///
+  /// In en, this message translates to:
+  /// **'Workout'**
+  String get nehirKindWorkout;
+
+  /// Capture kind 6 (CandidateKind.steps).
+  ///
+  /// In en, this message translates to:
+  /// **'Steps'**
+  String get nehirKindSteps;
+
+  /// Capture kind 7 (CandidateKind.mood).
+  ///
+  /// In en, this message translates to:
+  /// **'Mood'**
+  String get nehirKindMood;
+
+  /// Capture kind 8 (CandidateKind.bill).
+  ///
+  /// In en, this message translates to:
+  /// **'Bill'**
+  String get nehirKindBill;
+
+  /// Capture kind 9 (CandidateKind.appointment).
+  ///
+  /// In en, this message translates to:
+  /// **'Appointment'**
+  String get nehirKindAppointment;
+
+  /// Capture kind 10 (CandidateKind.warranty).
+  ///
+  /// In en, this message translates to:
+  /// **'Warranty'**
+  String get nehirKindWarranty;
+
+  /// Capture kind 11 (CandidateKind.receipt).
+  ///
+  /// In en, this message translates to:
+  /// **'Receipt'**
+  String get nehirKindReceipt;
+
+  /// Capture kind 12 (CandidateKind.unknown): not understood.
+  ///
+  /// In en, this message translates to:
+  /// **'Unknown'**
+  String get nehirKindUnknown;
+
+  /// Hint of the Tell/Ask input field.
+  ///
+  /// In en, this message translates to:
+  /// **'Tell or ask…'**
+  String get nehirInputHint;
+
+  /// Button: send the typed text.
+  ///
+  /// In en, this message translates to:
+  /// **'Send'**
+  String get nehirSend;
+
+  /// Reply when the typed text is neither an entry nor a question. The quoted examples are sample inputs.
+  ///
+  /// In en, this message translates to:
+  /// **'I did not understand that. Try an entry (e.g. \"450 TL at the market today\") or a question (e.g. \"my bills in the next 14 days?\").'**
+  String get nehirNotUnderstood;
+
+  /// Reply when a question is outside what local records can answer.
+  ///
+  /// In en, this message translates to:
+  /// **'I cannot answer that from your local records. You can only ask about confirmed bills, appointments and warranties.'**
+  String get nehirOutOfScope;
+
+  /// Button: close the answer card.
+  ///
+  /// In en, this message translates to:
+  /// **'Close'**
+  String get nehirClose;
+
+  /// Heading above the records an answer is based on.
+  ///
+  /// In en, this message translates to:
+  /// **'Source records'**
+  String get nehirAnswerSources;
+
+  /// Label above the question the user asked.
+  ///
+  /// In en, this message translates to:
+  /// **'Your question'**
+  String get nehirAskedLabel;
+
+  /// Note that a question never becomes a record.
+  ///
+  /// In en, this message translates to:
+  /// **'The question was not saved.'**
+  String get nehirNoWriteNote;
+
+  /// Strip title: number of drafts waiting for confirmation.
+  ///
+  /// In en, this message translates to:
+  /// **'{n} awaiting confirmation'**
+  String nehirPendingTitle(int n);
+
+  /// Explains that drafts are not records until confirmed.
+  ///
+  /// In en, this message translates to:
+  /// **'Drafts are not records: until you confirm they appear in no summary. They stay when the app closes.'**
+  String get nehirPendingNote;
+
+  /// Heading of the confirmation card.
+  ///
+  /// In en, this message translates to:
+  /// **'What I understood'**
+  String get nehirUnderstood;
+
+  /// Field label: kind of the entry.
+  ///
+  /// In en, this message translates to:
+  /// **'Type'**
+  String get nehirFieldKind;
+
+  /// Field label: amount.
+  ///
+  /// In en, this message translates to:
+  /// **'Amount'**
+  String get nehirFieldAmount;
+
+  /// Field label: date.
+  ///
+  /// In en, this message translates to:
+  /// **'Date'**
+  String get nehirFieldDate;
+
+  /// Shown when a kind needs a date and none was found.
+  ///
+  /// In en, this message translates to:
+  /// **'Date? (not chosen)'**
+  String get nehirDateMissing;
+
+  /// Hint under the missing date. Fix is the button label (nehirFix).
+  ///
+  /// In en, this message translates to:
+  /// **'This type needs a date; choose it with Fix.'**
+  String get nehirDateAskHint;
+
+  /// Short note that the date is the day selected in the River (lowercase).
+  ///
+  /// In en, this message translates to:
+  /// **'selected day'**
+  String get nehirDateIsSelectedDay;
+
+  /// Note that a time of day is kept only in the raw text.
+  ///
+  /// In en, this message translates to:
+  /// **'Time is not stored separately; it stays in the raw text.'**
+  String get nehirTimeNote;
+
+  /// Button: confirm the draft.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm'**
+  String get nehirConfirm;
+
+  /// Button: open the correction dialog.
+  ///
+  /// In en, this message translates to:
+  /// **'Fix'**
+  String get nehirFix;
+
+  /// Button: drop the draft.
+  ///
+  /// In en, this message translates to:
+  /// **'Discard'**
+  String get nehirDiscard;
+
+  /// Checkbox the user ticks for a low-confidence draft.
+  ///
+  /// In en, this message translates to:
+  /// **'I checked it, it is right'**
+  String get nehirCheckedLabel;
+
+  /// Warning for a low-confidence draft.
+  ///
+  /// In en, this message translates to:
+  /// **'Low confidence: check the amount and date.'**
+  String get nehirLowConfidence;
+
+  /// Explains that a detected row is not yet a record.
+  ///
+  /// In en, this message translates to:
+  /// **'Only detected; not a record until you confirm.'**
+  String get nehirDetectedNotDone;
+
+  /// Duplicate warning title.
+  ///
+  /// In en, this message translates to:
+  /// **'A similar record already exists.'**
+  String get nehirTwinTitle;
+
+  /// Button: save even though a similar record exists.
+  ///
+  /// In en, this message translates to:
+  /// **'Add anyway'**
+  String get nehirTwinAdd;
+
+  /// Message after a duplicate save was skipped.
+  ///
+  /// In en, this message translates to:
+  /// **'This record already existed; it was not written again.'**
+  String get nehirSavedDuplicate;
+
+  /// Message when the write was rejected.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not save (invalid value). Nothing was saved.'**
+  String get nehirRejectedWrite;
+
+  /// Message when the currency differs from the profile.
+  ///
+  /// In en, this message translates to:
+  /// **'The currency does not match your profile; nothing was saved.'**
+  String get nehirCurrencyMismatch;
+
+  /// Message when the currency cannot be read. TRY, USD, EUR are ISO codes; Fix is the button label.
+  ///
+  /// In en, this message translates to:
+  /// **'Currency not understood (supported: TRY, USD, EUR); it will not be saved. Use Fix to change the text.'**
+  String get nehirCurrencyUnclear;
+
+  /// Actionable currency mismatch message; codes are ISO (TRY/USD/EUR); Fix is the button label.
+  ///
+  /// In en, this message translates to:
+  /// **'Your text says {textCode}, your profile is {profileCode}; it is not saved unless the unit is changed. Use Fix to change the amount or text.'**
+  String nehirCurrencyMismatchDetail(String textCode, String profileCode);
+
+  /// Message when writing failed and was rolled back.
+  ///
+  /// In en, this message translates to:
+  /// **'An error occurred; the entry was rolled back.'**
+  String get nehirWriteError;
+
+  /// Message after a successful save.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved.'**
+  String get nehirSavedOk;
+
+  /// Explains that actual measurements cannot be saved on a future day.
+  ///
+  /// In en, this message translates to:
+  /// **'No entries on a future day, plans only: an actual expense/measurement is not saved on a future day. Pick today or a past day.'**
+  String get nehirFutureMeasureNote;
+
+  /// Tells which day the entry will be saved on; target is a formatted date.
+  ///
+  /// In en, this message translates to:
+  /// **'Will be saved on {target}.'**
+  String nehirWillBeSavedOn(String target);
+
+  /// Title of the correction dialog.
+  ///
+  /// In en, this message translates to:
+  /// **'Fix the entry'**
+  String get nehirFixTitle;
+
+  /// Label of the amount field in the correction dialog.
+  ///
+  /// In en, this message translates to:
+  /// **'Amount / value'**
+  String get nehirAmountField;
+
+  /// Button in the correction dialog: choose a date.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick date'**
+  String get nehirPickDate;
+
+  /// Button: save the correction.
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get nehirSave;
+
+  /// Validation error for the amount field.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a valid number.'**
+  String get nehirInvalidAmount;
+
+  /// Title of the entry detail sheet.
+  ///
+  /// In en, this message translates to:
+  /// **'Entry details'**
+  String get nehirDetailTitle;
+
+  /// Detail row: the original typed text.
+  ///
+  /// In en, this message translates to:
+  /// **'Raw text'**
+  String get nehirDetailRaw;
+
+  /// Detail row: when the user confirmed.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirmed at'**
+  String get nehirDetailConfirmedAt;
+
+  /// Detail row: parser confidence.
+  ///
+  /// In en, this message translates to:
+  /// **'Confidence'**
+  String get nehirDetailConfidence;
+
+  /// Detail section: previous values after corrections.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit history'**
+  String get nehirDetailEdits;
+
+  /// Shown when there are no corrections.
+  ///
+  /// In en, this message translates to:
+  /// **'No edits'**
+  String get nehirDetailNoEdits;
 }
 
 class _AppLocalizationsDelegate
