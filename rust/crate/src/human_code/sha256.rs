@@ -1,5 +1,5 @@
 //! Küçük, bağımlılıksız SHA-256 (FIPS 180-4); yalnız sağlama simgeleri için.
-//! `abc` ve boş girdi vektörleriyle sınanır.
+//! FIPS 180-2 vektörleri (`abc`, boş, 448/896 bit, 1e6×'a') ve çok bloklu girdilerle sınanır.
 
 const K: [u32; 64] = [
     0x428a2f98, 0x71374491, 0xb5c0fbcf, 0xe9b5dba5, 0x3956c25b, 0x59f111f1, 0x923f82a4, 0xab1c5ed5,

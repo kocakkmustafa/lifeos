@@ -68,7 +68,7 @@ fn invalid_vectors_are_rejected() {
     }
 }
 
-/// Dart'taki 1000 deneme gidiş-dönüş testinin deterministik eşi: sabit tohumlu
+/// 1000 gidiş-dönüş (Rust'a özgü; Dart'ta karşılığı vektör testleri): sabit tohumlu
 /// LCG (bağımlılık yok); her tür için encode → parse özdeş baytları vermeli.
 #[test]
 fn seeded_roundtrip_1000() {
