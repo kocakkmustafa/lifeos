@@ -1,5 +1,6 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
+
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -13390,6 +13391,90 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get nehirChangesMismatchLabel => 'Inconsistency';
+
+  @override
+  String get lifeStringsChatAdd => 'チャットで追加';
+
+  @override
+  String get lifeStringsChatReply => 'チャットで返信';
+
+  @override
+  String get lifeStringsChatFix => 'チャットで修正';
+
+  @override
+  String get lifeStringsChatAsk => 'チャットで質問';
+
+  @override
+  String get lifeStringsNotMedical => 'これは医療上のアドバイスではありません。';
+
+  @override
+  String get lifeStringsNotInvestment => 'これは投資アドバイスではありません。';
+
+  @override
+  String get lifeStringsCorrelationNote =>
+      'パターンは相関であり、因果ではありません。診断やアドバイスではなく、注目する価値のあるシグナルです。';
+
+  @override
+  String get lifeStringsToday => '今日';
+
+  @override
+  String get lifeStringsGoalsLabel => '今日の目標';
+
+  @override
+  String get lifeStringsSearch => '検索';
+
+  @override
+  String lifeStringsTasksProgress(int pct) {
+    return 'タスク完了 $pct%';
+  }
+
+  @override
+  String get lifeStringsTasksName => '毎日のタスク';
+
+  @override
+  String get lifeStringsWaterName => '水分';
+
+  @override
+  String get lifeStringsCaloriesIn => '摂取カロリー';
+
+  @override
+  String lifeStringsTasksValue(int done, int total) {
+    return '$done / $total 件のタスク';
+  }
+
+  @override
+  String get lifeStringsRoutines => 'ルーティン';
+
+  @override
+  String lifeStringsRoutinesDone(int done, int total) {
+    return '$done / $total 完了';
+  }
+
+  @override
+  String get lifeStringsRoutinesEmpty => 'ルーティンはまだありません。';
+
+  @override
+  String get lifeStringsTasksTitle => '今日のタスク';
+
+  @override
+  String get lifeStringsDiscover => '発見';
+
+  @override
+  String lifeStringsAreaCount(int n) {
+    return '$n 個の領域';
+  }
+
+  @override
+  String get lifeStringsInsights => 'インサイト';
+
+  @override
+  String get lifeStringsPatternsTag => 'パターン';
+
+  @override
+  String get lifeStringsInsightTag => 'インサイト';
+
+  @override
+  String get lifeStringsSuggestionTag => '提案';
 
   @override
   String get financeForecastTitle => '今後30/90日';

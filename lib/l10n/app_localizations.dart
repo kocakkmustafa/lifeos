@@ -24403,6 +24403,156 @@ abstract class AppLocalizations {
   /// **'Inconsistency'**
   String get nehirChangesMismatchLabel;
 
+  /// Link line on screens that hands the user to the chat to add a record.
+  ///
+  /// In en, this message translates to:
+  /// **'Add in chat'**
+  String get lifeStringsChatAdd;
+
+  /// Link line that hands the user to the chat to reply.
+  ///
+  /// In en, this message translates to:
+  /// **'Reply in chat'**
+  String get lifeStringsChatReply;
+
+  /// Link line that hands the user to the chat to correct a record.
+  ///
+  /// In en, this message translates to:
+  /// **'Fix in chat'**
+  String get lifeStringsChatFix;
+
+  /// Link line that hands the user to the chat to ask a question.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask in chat'**
+  String get lifeStringsChatAsk;
+
+  /// Trust note shown under health content.
+  ///
+  /// In en, this message translates to:
+  /// **'This is not medical advice.'**
+  String get lifeStringsNotMedical;
+
+  /// Trust note shown under finance content.
+  ///
+  /// In en, this message translates to:
+  /// **'This is not investment advice.'**
+  String get lifeStringsNotInvestment;
+
+  /// Trust note under pattern insights.
+  ///
+  /// In en, this message translates to:
+  /// **'Patterns are correlations, not causes. Not a diagnosis or advice, just a signal worth watching.'**
+  String get lifeStringsCorrelationNote;
+
+  /// Title of the Today screen.
+  ///
+  /// In en, this message translates to:
+  /// **'Today'**
+  String get lifeStringsToday;
+
+  /// Label above the goals of the day.
+  ///
+  /// In en, this message translates to:
+  /// **'Today\'s goals'**
+  String get lifeStringsGoalsLabel;
+
+  /// Search button label on the Today screen.
+  ///
+  /// In en, this message translates to:
+  /// **'Search'**
+  String get lifeStringsSearch;
+
+  /// Task completion progress; pct is a whole percentage.
+  ///
+  /// In en, this message translates to:
+  /// **'Tasks done {pct}%'**
+  String lifeStringsTasksProgress(int pct);
+
+  /// Name of the daily tasks metric.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily tasks'**
+  String get lifeStringsTasksName;
+
+  /// Name of the water metric.
+  ///
+  /// In en, this message translates to:
+  /// **'Water'**
+  String get lifeStringsWaterName;
+
+  /// Name of the calories consumed metric.
+  ///
+  /// In en, this message translates to:
+  /// **'Calories in'**
+  String get lifeStringsCaloriesIn;
+
+  /// Tasks completed out of total.
+  ///
+  /// In en, this message translates to:
+  /// **'{done} / {total} tasks'**
+  String lifeStringsTasksValue(int done, int total);
+
+  /// Section title for routines on the Today screen.
+  ///
+  /// In en, this message translates to:
+  /// **'Routines'**
+  String get lifeStringsRoutines;
+
+  /// Routines completed out of total.
+  ///
+  /// In en, this message translates to:
+  /// **'{done} / {total} done'**
+  String lifeStringsRoutinesDone(int done, int total);
+
+  /// Empty state for routines.
+  ///
+  /// In en, this message translates to:
+  /// **'No routines yet.'**
+  String get lifeStringsRoutinesEmpty;
+
+  /// Section title for today's tasks.
+  ///
+  /// In en, this message translates to:
+  /// **'Today\'s tasks'**
+  String get lifeStringsTasksTitle;
+
+  /// Title of the Discover screen.
+  ///
+  /// In en, this message translates to:
+  /// **'Discover'**
+  String get lifeStringsDiscover;
+
+  /// Number of areas; languages with plural rules may use ICU plural.
+  ///
+  /// In en, this message translates to:
+  /// **'{n} areas'**
+  String lifeStringsAreaCount(int n);
+
+  /// Title of the Insights screen.
+  ///
+  /// In en, this message translates to:
+  /// **'Insights'**
+  String get lifeStringsInsights;
+
+  /// Tag on a pattern card.
+  ///
+  /// In en, this message translates to:
+  /// **'Pattern'**
+  String get lifeStringsPatternsTag;
+
+  /// Tag on an insight card.
+  ///
+  /// In en, this message translates to:
+  /// **'Insight'**
+  String get lifeStringsInsightTag;
+
+  /// Tag on a suggestion card.
+  ///
+  /// In en, this message translates to:
+  /// **'Suggestion'**
+  String get lifeStringsSuggestionTag;
+
   /// No description provided for @financeForecastTitle.
   ///
   /// In en, this message translates to:

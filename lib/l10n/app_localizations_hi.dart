@@ -1,5 +1,6 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
+
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -13827,6 +13828,90 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get nehirChangesMismatchLabel => 'Inconsistency';
+
+  @override
+  String get lifeStringsChatAdd => 'चैट में जोड़ें';
+
+  @override
+  String get lifeStringsChatReply => 'चैट में जवाब दें';
+
+  @override
+  String get lifeStringsChatFix => 'चैट में सुधारें';
+
+  @override
+  String get lifeStringsChatAsk => 'चैट में पूछें';
+
+  @override
+  String get lifeStringsNotMedical => 'यह चिकित्सीय सलाह नहीं है।';
+
+  @override
+  String get lifeStringsNotInvestment => 'यह निवेश सलाह नहीं है।';
+
+  @override
+  String get lifeStringsCorrelationNote =>
+      'पैटर्न सहसंबंध हैं, कारण नहीं। यह निदान या सलाह नहीं, बल्कि देखने लायक एक संकेत है।';
+
+  @override
+  String get lifeStringsToday => 'आज';
+
+  @override
+  String get lifeStringsGoalsLabel => 'आज के लक्ष्य';
+
+  @override
+  String get lifeStringsSearch => 'खोजें';
+
+  @override
+  String lifeStringsTasksProgress(int pct) {
+    return 'पूरे हुए कार्य $pct%';
+  }
+
+  @override
+  String get lifeStringsTasksName => 'दैनिक कार्य';
+
+  @override
+  String get lifeStringsWaterName => 'पानी';
+
+  @override
+  String get lifeStringsCaloriesIn => 'ली गई कैलोरी';
+
+  @override
+  String lifeStringsTasksValue(int done, int total) {
+    return '$done / $total कार्य';
+  }
+
+  @override
+  String get lifeStringsRoutines => 'दिनचर्या';
+
+  @override
+  String lifeStringsRoutinesDone(int done, int total) {
+    return '$done / $total पूरे';
+  }
+
+  @override
+  String get lifeStringsRoutinesEmpty => 'अभी कोई दिनचर्या नहीं।';
+
+  @override
+  String get lifeStringsTasksTitle => 'आज के कार्य';
+
+  @override
+  String get lifeStringsDiscover => 'एक्सप्लोर करें';
+
+  @override
+  String lifeStringsAreaCount(int n) {
+    return '$n क्षेत्र';
+  }
+
+  @override
+  String get lifeStringsInsights => 'अंतर्दृष्टि';
+
+  @override
+  String get lifeStringsPatternsTag => 'पैटर्न';
+
+  @override
+  String get lifeStringsInsightTag => 'अंतर्दृष्टि';
+
+  @override
+  String get lifeStringsSuggestionTag => 'सुझाव';
 
   @override
   String get financeForecastTitle => 'अगले 30/90 दिन';

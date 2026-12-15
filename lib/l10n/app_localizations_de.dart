@@ -1,5 +1,6 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
+
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -11305,8 +11306,7 @@ class AppLocalizationsDe extends AppLocalizations {
       locale: localeName,
       other:
           'Bei dir könnten $count Vorsorgeuntersuchungen zur Terminvereinbarung anstehen.',
-      one:
-          'Bei dir könnte 1 Vorsorgeuntersuchung zur Terminvereinbarung anstehen.',
+      one: 'Bei dir könnte 1 Vorsorgeuntersuchung zur Terminvereinbarung anstehen.',
     );
     return '$_temp0';
   }
@@ -13916,6 +13916,90 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get nehirChangesMismatchLabel => 'Inconsistency';
+
+  @override
+  String get lifeStringsChatAdd => 'Im Chat hinzufügen';
+
+  @override
+  String get lifeStringsChatReply => 'Im Chat antworten';
+
+  @override
+  String get lifeStringsChatFix => 'Im Chat korrigieren';
+
+  @override
+  String get lifeStringsChatAsk => 'Im Chat fragen';
+
+  @override
+  String get lifeStringsNotMedical => 'Das ist keine medizinische Beratung.';
+
+  @override
+  String get lifeStringsNotInvestment => 'Das ist keine Anlageberatung.';
+
+  @override
+  String get lifeStringsCorrelationNote =>
+      'Muster sind Korrelationen, keine Ursachen. Keine Diagnose und kein Rat, nur ein Signal, das man im Auge behalten sollte.';
+
+  @override
+  String get lifeStringsToday => 'Heute';
+
+  @override
+  String get lifeStringsGoalsLabel => 'Ziele für heute';
+
+  @override
+  String get lifeStringsSearch => 'Suchen';
+
+  @override
+  String lifeStringsTasksProgress(int pct) {
+    return 'Aufgaben erledigt: $pct %';
+  }
+
+  @override
+  String get lifeStringsTasksName => 'Tägliche Aufgaben';
+
+  @override
+  String get lifeStringsWaterName => 'Wasser';
+
+  @override
+  String get lifeStringsCaloriesIn => 'Aufgenommene Kalorien';
+
+  @override
+  String lifeStringsTasksValue(int done, int total) {
+    return '$done / $total Aufgaben';
+  }
+
+  @override
+  String get lifeStringsRoutines => 'Routinen';
+
+  @override
+  String lifeStringsRoutinesDone(int done, int total) {
+    return '$done / $total erledigt';
+  }
+
+  @override
+  String get lifeStringsRoutinesEmpty => 'Noch keine Routinen.';
+
+  @override
+  String get lifeStringsTasksTitle => 'Heutige Aufgaben';
+
+  @override
+  String get lifeStringsDiscover => 'Entdecken';
+
+  @override
+  String lifeStringsAreaCount(int n) {
+    return '$n Bereiche';
+  }
+
+  @override
+  String get lifeStringsInsights => 'Einblicke';
+
+  @override
+  String get lifeStringsPatternsTag => 'Muster';
+
+  @override
+  String get lifeStringsInsightTag => 'Einblick';
+
+  @override
+  String get lifeStringsSuggestionTag => 'Vorschlag';
 
   @override
   String get financeForecastTitle => 'Nächste 30/90 Tage';

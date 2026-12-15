@@ -1,5 +1,6 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
+
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -13906,6 +13907,98 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get nehirChangesMismatchLabel => 'Inconsistency';
+
+  @override
+  String get lifeStringsChatAdd => 'Dodaj na czacie';
+
+  @override
+  String get lifeStringsChatReply => 'Odpowiedz na czacie';
+
+  @override
+  String get lifeStringsChatFix => 'Popraw na czacie';
+
+  @override
+  String get lifeStringsChatAsk => 'Zapytaj na czacie';
+
+  @override
+  String get lifeStringsNotMedical => 'To nie jest porada medyczna.';
+
+  @override
+  String get lifeStringsNotInvestment => 'To nie jest porada inwestycyjna.';
+
+  @override
+  String get lifeStringsCorrelationNote =>
+      'Wzorce to korelacje, a nie przyczyny. To nie diagnoza ani porada, tylko sygnał wart uwagi.';
+
+  @override
+  String get lifeStringsToday => 'Dzisiaj';
+
+  @override
+  String get lifeStringsGoalsLabel => 'Cele na dziś';
+
+  @override
+  String get lifeStringsSearch => 'Szukaj';
+
+  @override
+  String lifeStringsTasksProgress(int pct) {
+    return 'Ukończone zadania: $pct%';
+  }
+
+  @override
+  String get lifeStringsTasksName => 'Zadania codzienne';
+
+  @override
+  String get lifeStringsWaterName => 'Woda';
+
+  @override
+  String get lifeStringsCaloriesIn => 'Spożyte kalorie';
+
+  @override
+  String lifeStringsTasksValue(int done, int total) {
+    return '$done / $total zadań';
+  }
+
+  @override
+  String get lifeStringsRoutines => 'Rutyny';
+
+  @override
+  String lifeStringsRoutinesDone(int done, int total) {
+    return '$done / $total ukończono';
+  }
+
+  @override
+  String get lifeStringsRoutinesEmpty => 'Brak rutyn.';
+
+  @override
+  String get lifeStringsTasksTitle => 'Dzisiejsze zadania';
+
+  @override
+  String get lifeStringsDiscover => 'Odkrywaj';
+
+  @override
+  String lifeStringsAreaCount(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n obszaru',
+      many: '$n obszarów',
+      few: '$n obszary',
+      one: '1 obszar',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get lifeStringsInsights => 'Wnioski';
+
+  @override
+  String get lifeStringsPatternsTag => 'Wzorzec';
+
+  @override
+  String get lifeStringsInsightTag => 'Wniosek';
+
+  @override
+  String get lifeStringsSuggestionTag => 'Sugestia';
 
   @override
   String get financeForecastTitle => 'Najbliższe 30/90 dni';

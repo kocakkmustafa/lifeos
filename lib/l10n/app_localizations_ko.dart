@@ -1,5 +1,6 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
+
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -13437,6 +13438,90 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get nehirChangesMismatchLabel => 'Inconsistency';
+
+  @override
+  String get lifeStringsChatAdd => '채팅에서 추가';
+
+  @override
+  String get lifeStringsChatReply => '채팅에서 답장';
+
+  @override
+  String get lifeStringsChatFix => '채팅에서 수정';
+
+  @override
+  String get lifeStringsChatAsk => '채팅에서 질문';
+
+  @override
+  String get lifeStringsNotMedical => '의학적 조언이 아닙니다.';
+
+  @override
+  String get lifeStringsNotInvestment => '투자 조언이 아닙니다.';
+
+  @override
+  String get lifeStringsCorrelationNote =>
+      '패턴은 상관관계일 뿐 원인이 아닙니다. 진단이나 조언이 아니라 지켜볼 만한 신호입니다.';
+
+  @override
+  String get lifeStringsToday => '오늘';
+
+  @override
+  String get lifeStringsGoalsLabel => '오늘의 목표';
+
+  @override
+  String get lifeStringsSearch => '검색';
+
+  @override
+  String lifeStringsTasksProgress(int pct) {
+    return '완료한 작업 $pct%';
+  }
+
+  @override
+  String get lifeStringsTasksName => '일일 작업';
+
+  @override
+  String get lifeStringsWaterName => '물';
+
+  @override
+  String get lifeStringsCaloriesIn => '섭취 칼로리';
+
+  @override
+  String lifeStringsTasksValue(int done, int total) {
+    return '작업 $done / $total개';
+  }
+
+  @override
+  String get lifeStringsRoutines => '루틴';
+
+  @override
+  String lifeStringsRoutinesDone(int done, int total) {
+    return '$done / $total 완료';
+  }
+
+  @override
+  String get lifeStringsRoutinesEmpty => '아직 루틴이 없습니다.';
+
+  @override
+  String get lifeStringsTasksTitle => '오늘의 작업';
+
+  @override
+  String get lifeStringsDiscover => '탐색';
+
+  @override
+  String lifeStringsAreaCount(int n) {
+    return '영역 $n개';
+  }
+
+  @override
+  String get lifeStringsInsights => '인사이트';
+
+  @override
+  String get lifeStringsPatternsTag => '패턴';
+
+  @override
+  String get lifeStringsInsightTag => '인사이트';
+
+  @override
+  String get lifeStringsSuggestionTag => '제안';
 
   @override
   String get financeForecastTitle => '앞으로 30/90일';

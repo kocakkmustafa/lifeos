@@ -1,5 +1,6 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
+
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -13968,6 +13969,91 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get nehirChangesMismatchLabel => 'Inconsistency';
+
+  @override
+  String get lifeStringsChatAdd => 'Ajouter dans le chat';
+
+  @override
+  String get lifeStringsChatReply => 'Répondre dans le chat';
+
+  @override
+  String get lifeStringsChatFix => 'Corriger dans le chat';
+
+  @override
+  String get lifeStringsChatAsk => 'Demander dans le chat';
+
+  @override
+  String get lifeStringsNotMedical => 'Ceci n’est pas un avis médical.';
+
+  @override
+  String get lifeStringsNotInvestment =>
+      'Ceci n’est pas un conseil en investissement.';
+
+  @override
+  String get lifeStringsCorrelationNote =>
+      'Les tendances sont des corrélations, pas des causes. Ni diagnostic ni conseil, simplement un signal à surveiller.';
+
+  @override
+  String get lifeStringsToday => 'Aujourd’hui';
+
+  @override
+  String get lifeStringsGoalsLabel => 'Objectifs du jour';
+
+  @override
+  String get lifeStringsSearch => 'Rechercher';
+
+  @override
+  String lifeStringsTasksProgress(int pct) {
+    return 'Tâches terminées : $pct %';
+  }
+
+  @override
+  String get lifeStringsTasksName => 'Tâches quotidiennes';
+
+  @override
+  String get lifeStringsWaterName => 'Eau';
+
+  @override
+  String get lifeStringsCaloriesIn => 'Calories consommées';
+
+  @override
+  String lifeStringsTasksValue(int done, int total) {
+    return '$done / $total tâches';
+  }
+
+  @override
+  String get lifeStringsRoutines => 'Routines';
+
+  @override
+  String lifeStringsRoutinesDone(int done, int total) {
+    return '$done / $total terminées';
+  }
+
+  @override
+  String get lifeStringsRoutinesEmpty => 'Pas encore de routines.';
+
+  @override
+  String get lifeStringsTasksTitle => 'Tâches du jour';
+
+  @override
+  String get lifeStringsDiscover => 'Découvrir';
+
+  @override
+  String lifeStringsAreaCount(int n) {
+    return '$n domaines';
+  }
+
+  @override
+  String get lifeStringsInsights => 'Analyses';
+
+  @override
+  String get lifeStringsPatternsTag => 'Tendance';
+
+  @override
+  String get lifeStringsInsightTag => 'Analyse';
+
+  @override
+  String get lifeStringsSuggestionTag => 'Suggestion';
 
   @override
   String get financeForecastTitle => '30/90 prochains jours';

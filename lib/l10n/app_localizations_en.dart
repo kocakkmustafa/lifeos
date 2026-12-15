@@ -1,5 +1,6 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
+
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -13784,6 +13785,90 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get nehirChangesMismatchLabel => 'Inconsistency';
+
+  @override
+  String get lifeStringsChatAdd => 'Add in chat';
+
+  @override
+  String get lifeStringsChatReply => 'Reply in chat';
+
+  @override
+  String get lifeStringsChatFix => 'Fix in chat';
+
+  @override
+  String get lifeStringsChatAsk => 'Ask in chat';
+
+  @override
+  String get lifeStringsNotMedical => 'This is not medical advice.';
+
+  @override
+  String get lifeStringsNotInvestment => 'This is not investment advice.';
+
+  @override
+  String get lifeStringsCorrelationNote =>
+      'Patterns are correlations, not causes. Not a diagnosis or advice, just a signal worth watching.';
+
+  @override
+  String get lifeStringsToday => 'Today';
+
+  @override
+  String get lifeStringsGoalsLabel => 'Today\'s goals';
+
+  @override
+  String get lifeStringsSearch => 'Search';
+
+  @override
+  String lifeStringsTasksProgress(int pct) {
+    return 'Tasks done $pct%';
+  }
+
+  @override
+  String get lifeStringsTasksName => 'Daily tasks';
+
+  @override
+  String get lifeStringsWaterName => 'Water';
+
+  @override
+  String get lifeStringsCaloriesIn => 'Calories in';
+
+  @override
+  String lifeStringsTasksValue(int done, int total) {
+    return '$done / $total tasks';
+  }
+
+  @override
+  String get lifeStringsRoutines => 'Routines';
+
+  @override
+  String lifeStringsRoutinesDone(int done, int total) {
+    return '$done / $total done';
+  }
+
+  @override
+  String get lifeStringsRoutinesEmpty => 'No routines yet.';
+
+  @override
+  String get lifeStringsTasksTitle => 'Today\'s tasks';
+
+  @override
+  String get lifeStringsDiscover => 'Discover';
+
+  @override
+  String lifeStringsAreaCount(int n) {
+    return '$n areas';
+  }
+
+  @override
+  String get lifeStringsInsights => 'Insights';
+
+  @override
+  String get lifeStringsPatternsTag => 'Pattern';
+
+  @override
+  String get lifeStringsInsightTag => 'Insight';
+
+  @override
+  String get lifeStringsSuggestionTag => 'Suggestion';
 
   @override
   String get financeForecastTitle => 'Next 30/90 days';

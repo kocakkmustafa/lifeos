@@ -1,5 +1,6 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
+
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -13898,6 +13899,91 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get nehirChangesMismatchLabel => 'Inconsistency';
+
+  @override
+  String get lifeStringsChatAdd => 'Adicionar no chat';
+
+  @override
+  String get lifeStringsChatReply => 'Responder no chat';
+
+  @override
+  String get lifeStringsChatFix => 'Corrigir no chat';
+
+  @override
+  String get lifeStringsChatAsk => 'Perguntar no chat';
+
+  @override
+  String get lifeStringsNotMedical => 'Isto não é aconselhamento médico.';
+
+  @override
+  String get lifeStringsNotInvestment =>
+      'Isto não é aconselhamento de investimento.';
+
+  @override
+  String get lifeStringsCorrelationNote =>
+      'Os padrões são correlações, não causas. Não é um diagnóstico nem um conselho, apenas um sinal que vale a pena acompanhar.';
+
+  @override
+  String get lifeStringsToday => 'Hoje';
+
+  @override
+  String get lifeStringsGoalsLabel => 'Metas de hoje';
+
+  @override
+  String get lifeStringsSearch => 'Buscar';
+
+  @override
+  String lifeStringsTasksProgress(int pct) {
+    return 'Tarefas concluídas: $pct%';
+  }
+
+  @override
+  String get lifeStringsTasksName => 'Tarefas diárias';
+
+  @override
+  String get lifeStringsWaterName => 'Água';
+
+  @override
+  String get lifeStringsCaloriesIn => 'Calorias consumidas';
+
+  @override
+  String lifeStringsTasksValue(int done, int total) {
+    return '$done / $total tarefas';
+  }
+
+  @override
+  String get lifeStringsRoutines => 'Rotinas';
+
+  @override
+  String lifeStringsRoutinesDone(int done, int total) {
+    return '$done / $total concluídas';
+  }
+
+  @override
+  String get lifeStringsRoutinesEmpty => 'Ainda não há rotinas.';
+
+  @override
+  String get lifeStringsTasksTitle => 'Tarefas de hoje';
+
+  @override
+  String get lifeStringsDiscover => 'Descobrir';
+
+  @override
+  String lifeStringsAreaCount(int n) {
+    return '$n áreas';
+  }
+
+  @override
+  String get lifeStringsInsights => 'Percepções';
+
+  @override
+  String get lifeStringsPatternsTag => 'Padrão';
+
+  @override
+  String get lifeStringsInsightTag => 'Percepção';
+
+  @override
+  String get lifeStringsSuggestionTag => 'Sugestão';
 
   @override
   String get financeForecastTitle => 'Próximos 30/90 dias';
@@ -28740,6 +28826,91 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String get nehirChangesMismatchLabel => 'Inconsistency';
+
+  @override
+  String get lifeStringsChatAdd => 'Adicionar no chat';
+
+  @override
+  String get lifeStringsChatReply => 'Responder no chat';
+
+  @override
+  String get lifeStringsChatFix => 'Corrigir no chat';
+
+  @override
+  String get lifeStringsChatAsk => 'Perguntar no chat';
+
+  @override
+  String get lifeStringsNotMedical => 'Isto não é aconselhamento médico.';
+
+  @override
+  String get lifeStringsNotInvestment =>
+      'Isto não é aconselhamento de investimento.';
+
+  @override
+  String get lifeStringsCorrelationNote =>
+      'Os padrões são correlações, não causas. Não é um diagnóstico nem um conselho, apenas um sinal que vale a pena acompanhar.';
+
+  @override
+  String get lifeStringsToday => 'Hoje';
+
+  @override
+  String get lifeStringsGoalsLabel => 'Metas de hoje';
+
+  @override
+  String get lifeStringsSearch => 'Buscar';
+
+  @override
+  String lifeStringsTasksProgress(int pct) {
+    return 'Tarefas concluídas: $pct%';
+  }
+
+  @override
+  String get lifeStringsTasksName => 'Tarefas diárias';
+
+  @override
+  String get lifeStringsWaterName => 'Água';
+
+  @override
+  String get lifeStringsCaloriesIn => 'Calorias consumidas';
+
+  @override
+  String lifeStringsTasksValue(int done, int total) {
+    return '$done / $total tarefas';
+  }
+
+  @override
+  String get lifeStringsRoutines => 'Rotinas';
+
+  @override
+  String lifeStringsRoutinesDone(int done, int total) {
+    return '$done / $total concluídas';
+  }
+
+  @override
+  String get lifeStringsRoutinesEmpty => 'Ainda não há rotinas.';
+
+  @override
+  String get lifeStringsTasksTitle => 'Tarefas de hoje';
+
+  @override
+  String get lifeStringsDiscover => 'Descobrir';
+
+  @override
+  String lifeStringsAreaCount(int n) {
+    return '$n áreas';
+  }
+
+  @override
+  String get lifeStringsInsights => 'Percepções';
+
+  @override
+  String get lifeStringsPatternsTag => 'Padrão';
+
+  @override
+  String get lifeStringsInsightTag => 'Percepção';
+
+  @override
+  String get lifeStringsSuggestionTag => 'Sugestão';
 
   @override
   String get financeForecastTitle => 'Próximos 30/90 dias';

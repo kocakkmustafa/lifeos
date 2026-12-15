@@ -1,5 +1,6 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
+
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -13251,6 +13252,89 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get nehirChangesMismatchLabel => 'Inconsistency';
+
+  @override
+  String get lifeStringsChatAdd => '在聊天中添加';
+
+  @override
+  String get lifeStringsChatReply => '在聊天中回复';
+
+  @override
+  String get lifeStringsChatFix => '在聊天中修正';
+
+  @override
+  String get lifeStringsChatAsk => '在聊天中提问';
+
+  @override
+  String get lifeStringsNotMedical => '这不是医疗建议。';
+
+  @override
+  String get lifeStringsNotInvestment => '这不是投资建议。';
+
+  @override
+  String get lifeStringsCorrelationNote => '规律只是相关性，不是因果关系。这不是诊断或建议，只是值得留意的信号。';
+
+  @override
+  String get lifeStringsToday => '今天';
+
+  @override
+  String get lifeStringsGoalsLabel => '今日目标';
+
+  @override
+  String get lifeStringsSearch => '搜索';
+
+  @override
+  String lifeStringsTasksProgress(int pct) {
+    return '任务完成 $pct%';
+  }
+
+  @override
+  String get lifeStringsTasksName => '每日任务';
+
+  @override
+  String get lifeStringsWaterName => '饮水';
+
+  @override
+  String get lifeStringsCaloriesIn => '摄入热量';
+
+  @override
+  String lifeStringsTasksValue(int done, int total) {
+    return '$done / $total 项任务';
+  }
+
+  @override
+  String get lifeStringsRoutines => '例行事项';
+
+  @override
+  String lifeStringsRoutinesDone(int done, int total) {
+    return '已完成 $done / $total';
+  }
+
+  @override
+  String get lifeStringsRoutinesEmpty => '暂无例行事项。';
+
+  @override
+  String get lifeStringsTasksTitle => '今日任务';
+
+  @override
+  String get lifeStringsDiscover => '发现';
+
+  @override
+  String lifeStringsAreaCount(int n) {
+    return '$n 个领域';
+  }
+
+  @override
+  String get lifeStringsInsights => '洞察';
+
+  @override
+  String get lifeStringsPatternsTag => '规律';
+
+  @override
+  String get lifeStringsInsightTag => '洞察';
+
+  @override
+  String get lifeStringsSuggestionTag => '建议';
 
   @override
   String get financeForecastTitle => '未来 30/90 天';
@@ -27388,6 +27472,89 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get nehirChangesMismatchLabel => 'Inconsistency';
+
+  @override
+  String get lifeStringsChatAdd => '在聊天中添加';
+
+  @override
+  String get lifeStringsChatReply => '在聊天中回复';
+
+  @override
+  String get lifeStringsChatFix => '在聊天中修正';
+
+  @override
+  String get lifeStringsChatAsk => '在聊天中提问';
+
+  @override
+  String get lifeStringsNotMedical => '这不是医疗建议。';
+
+  @override
+  String get lifeStringsNotInvestment => '这不是投资建议。';
+
+  @override
+  String get lifeStringsCorrelationNote => '规律只是相关性，不是因果关系。这不是诊断或建议，只是值得留意的信号。';
+
+  @override
+  String get lifeStringsToday => '今天';
+
+  @override
+  String get lifeStringsGoalsLabel => '今日目标';
+
+  @override
+  String get lifeStringsSearch => '搜索';
+
+  @override
+  String lifeStringsTasksProgress(int pct) {
+    return '任务完成 $pct%';
+  }
+
+  @override
+  String get lifeStringsTasksName => '每日任务';
+
+  @override
+  String get lifeStringsWaterName => '饮水';
+
+  @override
+  String get lifeStringsCaloriesIn => '摄入热量';
+
+  @override
+  String lifeStringsTasksValue(int done, int total) {
+    return '$done / $total 项任务';
+  }
+
+  @override
+  String get lifeStringsRoutines => '例行事项';
+
+  @override
+  String lifeStringsRoutinesDone(int done, int total) {
+    return '已完成 $done / $total';
+  }
+
+  @override
+  String get lifeStringsRoutinesEmpty => '暂无例行事项。';
+
+  @override
+  String get lifeStringsTasksTitle => '今日任务';
+
+  @override
+  String get lifeStringsDiscover => '发现';
+
+  @override
+  String lifeStringsAreaCount(int n) {
+    return '$n 个领域';
+  }
+
+  @override
+  String get lifeStringsInsights => '洞察';
+
+  @override
+  String get lifeStringsPatternsTag => '规律';
+
+  @override
+  String get lifeStringsInsightTag => '洞察';
+
+  @override
+  String get lifeStringsSuggestionTag => '建议';
 
   @override
   String get financeForecastTitle => '未来 30/90 天';

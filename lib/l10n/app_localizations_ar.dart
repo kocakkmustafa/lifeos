@@ -1,5 +1,6 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
+
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -13819,6 +13820,99 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get nehirChangesMismatchLabel => 'Inconsistency';
+
+  @override
+  String get lifeStringsChatAdd => 'أضف في الدردشة';
+
+  @override
+  String get lifeStringsChatReply => 'ردّ في الدردشة';
+
+  @override
+  String get lifeStringsChatFix => 'صحّح في الدردشة';
+
+  @override
+  String get lifeStringsChatAsk => 'اسأل في الدردشة';
+
+  @override
+  String get lifeStringsNotMedical => 'هذه ليست نصيحة طبية.';
+
+  @override
+  String get lifeStringsNotInvestment => 'هذه ليست نصيحة استثمارية.';
+
+  @override
+  String get lifeStringsCorrelationNote =>
+      'الأنماط ارتباطات وليست أسبابًا. ليست تشخيصًا ولا نصيحة، بل إشارة تستحق المتابعة.';
+
+  @override
+  String get lifeStringsToday => 'اليوم';
+
+  @override
+  String get lifeStringsGoalsLabel => 'أهداف اليوم';
+
+  @override
+  String get lifeStringsSearch => 'بحث';
+
+  @override
+  String lifeStringsTasksProgress(int pct) {
+    return 'المهام المنجزة $pct%';
+  }
+
+  @override
+  String get lifeStringsTasksName => 'المهام اليومية';
+
+  @override
+  String get lifeStringsWaterName => 'الماء';
+
+  @override
+  String get lifeStringsCaloriesIn => 'السعرات المتناولة';
+
+  @override
+  String lifeStringsTasksValue(int done, int total) {
+    return '$done / $total مهام';
+  }
+
+  @override
+  String get lifeStringsRoutines => 'الروتينات';
+
+  @override
+  String lifeStringsRoutinesDone(int done, int total) {
+    return '$done / $total مكتملة';
+  }
+
+  @override
+  String get lifeStringsRoutinesEmpty => 'لا توجد روتينات بعد.';
+
+  @override
+  String get lifeStringsTasksTitle => 'مهام اليوم';
+
+  @override
+  String get lifeStringsDiscover => 'استكشف';
+
+  @override
+  String lifeStringsAreaCount(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n مجال',
+      many: '$n مجالًا',
+      few: '$n مجالات',
+      two: 'مجالان',
+      one: 'مجال واحد',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get lifeStringsInsights => 'رؤى';
+
+  @override
+  String get lifeStringsPatternsTag => 'نمط';
+
+  @override
+  String get lifeStringsInsightTag => 'رؤية';
+
+  @override
+  String get lifeStringsSuggestionTag => 'اقتراح';
 
   @override
   String get financeForecastTitle => 'الأيام الـ30/90 القادمة';

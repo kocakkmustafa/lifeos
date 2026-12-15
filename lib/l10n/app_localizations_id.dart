@@ -1,5 +1,6 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
+
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -11244,8 +11245,7 @@ class AppLocalizationsId extends AppLocalizations {
       locale: localeName,
       other:
           'Anda memiliki $count skrining pencegahan yang mungkin sudah perlu dijadwalkan.',
-      one:
-          'Anda memiliki 1 skrining pencegahan yang mungkin sudah perlu dijadwalkan.',
+      one: 'Anda memiliki 1 skrining pencegahan yang mungkin sudah perlu dijadwalkan.',
     );
     return '$_temp0';
   }
@@ -13848,6 +13848,90 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get nehirChangesMismatchLabel => 'Inconsistency';
+
+  @override
+  String get lifeStringsChatAdd => 'Tambah di chat';
+
+  @override
+  String get lifeStringsChatReply => 'Balas di chat';
+
+  @override
+  String get lifeStringsChatFix => 'Perbaiki di chat';
+
+  @override
+  String get lifeStringsChatAsk => 'Tanya di chat';
+
+  @override
+  String get lifeStringsNotMedical => 'Ini bukan saran medis.';
+
+  @override
+  String get lifeStringsNotInvestment => 'Ini bukan saran investasi.';
+
+  @override
+  String get lifeStringsCorrelationNote =>
+      'Pola adalah korelasi, bukan sebab. Bukan diagnosis atau saran, hanya sinyal yang layak dipantau.';
+
+  @override
+  String get lifeStringsToday => 'Hari Ini';
+
+  @override
+  String get lifeStringsGoalsLabel => 'Target hari ini';
+
+  @override
+  String get lifeStringsSearch => 'Cari';
+
+  @override
+  String lifeStringsTasksProgress(int pct) {
+    return 'Tugas selesai $pct%';
+  }
+
+  @override
+  String get lifeStringsTasksName => 'Tugas harian';
+
+  @override
+  String get lifeStringsWaterName => 'Air';
+
+  @override
+  String get lifeStringsCaloriesIn => 'Kalori masuk';
+
+  @override
+  String lifeStringsTasksValue(int done, int total) {
+    return '$done / $total tugas';
+  }
+
+  @override
+  String get lifeStringsRoutines => 'Rutinitas';
+
+  @override
+  String lifeStringsRoutinesDone(int done, int total) {
+    return '$done / $total selesai';
+  }
+
+  @override
+  String get lifeStringsRoutinesEmpty => 'Belum ada rutinitas.';
+
+  @override
+  String get lifeStringsTasksTitle => 'Tugas hari ini';
+
+  @override
+  String get lifeStringsDiscover => 'Jelajahi';
+
+  @override
+  String lifeStringsAreaCount(int n) {
+    return '$n area';
+  }
+
+  @override
+  String get lifeStringsInsights => 'Wawasan';
+
+  @override
+  String get lifeStringsPatternsTag => 'Pola';
+
+  @override
+  String get lifeStringsInsightTag => 'Wawasan';
+
+  @override
+  String get lifeStringsSuggestionTag => 'Saran';
 
   @override
   String get financeForecastTitle => '30/90 hari ke depan';
