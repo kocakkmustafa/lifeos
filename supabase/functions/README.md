@@ -419,7 +419,8 @@ answer 401 otherwise (`unauthorized`, `anonymous_user_not_allowed`, 503
   409 `purchase_pending` writes nothing).
 - Success: `200 {"ok": true, "status", "tier", "period", "product_id",
   "expires_at"}` (Apple adds `"stale": true` when newer information is already
-  stored; Google adds `"acknowledged"`). Other codes: `invalid_json`,
+  stored, and then the fields are the STORED row's, the one that stays in
+  force, not the older snapshot's; Google adds `"acknowledged"`). Other codes: `invalid_json`,
   `invalid_transaction_id`, `invalid_purchase_token`, `unknown_product`,
   `bundle_id_mismatch`, `environment_mismatch`, `product_mismatch`,
   `transaction_not_found` (404), `store_api_failed` (502),
