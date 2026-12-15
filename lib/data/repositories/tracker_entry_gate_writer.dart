@@ -42,14 +42,15 @@ abstract final class TrackerEntryGateWriter {
     bool? pendingSync,
     bool? locallyCreated,
   }) async {
-    Future<void> direct() => HiveService.writeTrackerEntry(
-      id,
-      data,
-      pendingSync: pendingSync,
-      locallyCreated: locallyCreated,
-    );
     final ex = executor;
-    if (ex == null) return direct();
+    if (ex == null) {
+      return HiveService.writeTrackerEntry(
+        id,
+        data,
+        pendingSync: pendingSync,
+        locallyCreated: locallyCreated,
+      );
+    }
     final trackerId = data['trackerId'] ?? data['categoryId'];
     if (HiveService.isPermanentlyErased(
       id,
@@ -59,6 +60,14 @@ abstract final class TrackerEntryGateWriter {
     }
     final scope = HiveService.currentScope();
     final stored = _stored(scope, id, data, pendingSync, locallyCreated);
+    // Doğrudan yol PLANDAKİ kapsama yazar: arada hesap değişse de kayıt
+    // yanlış hesaba gitmez (HiveService.writeTrackerEntry kapsamı yeniden okur).
+    Future<void> direct() => HiveService.putTrackerRecordInScope(
+      'tracker_entries',
+      scope,
+      id,
+      stored,
+    );
     final occurredAt = data['occurredAtEpochMs'];
     final now = DateTime.now().millisecondsSinceEpoch;
     final res = WriteGate.planHive(
@@ -86,17 +95,7 @@ abstract final class TrackerEntryGateWriter {
       // Günlükte bu commit'in satırı varsa adım yazılmış olabilir: doğrudan
       // yol aynı değeri yazsa da Recovery intent satırını geri alıp kaydı
       // sessizce silerdi. O durumda hata görünür kalır (eski commit gibi).
-      final bool journaled;
-      try {
-        journaled = await ex.getJournal(plan.journal.journalId) != null;
-      } catch (_) {
-        // Günlük okunamıyor (kapalı Drift): satır yazılamamıştır.
-        debugPrint(
-          'tracker_entry_gate: kapı hatası ${e.runtimeType}, doğrudan',
-        );
-        return direct();
-      }
-      if (journaled) {
+      if (await _journaled(ex, plan.journal.journalId)) {
         throw StateError('tracker entry write failed (${e.runtimeType})');
       }
       // Kapının kendisi çöktü (kapalı/yeniden açılmış Drift, JSON'a
@@ -112,7 +111,32 @@ abstract final class TrackerEntryGateWriter {
       return direct();
     }
     if (!result.ok) {
+      // Günlükte satır yoksa hiçbir şey yazılmamıştır (ör. ön koşul okuması
+      // fırlatıp `failed` döndü): kullanıcının kaydı düşmez, doğrudan yol.
+      if (!await _journaled(ex, plan.journal.journalId)) {
+        debugPrint(
+          'tracker_entry_gate: ${result.status.name}, günlükte satır yok, doğrudan',
+        );
+        return direct();
+      }
       throw StateError('tracker entry write ${result.status.name}');
+    }
+  }
+
+  /// Günlükte bu commit'in satırı var mı. "Yok" yalnız günlük BAŞARIYLA
+  /// okunup satır bulunamadığında ya da günlük kapalıysa (StateError: kapalı
+  /// Drift) döner. Başka okuma hatası (geçici Drift hatası, bozuk satır
+  /// FormatException) satırın varlığını bilemez: StateError atılır, doğrudan
+  /// yol İKİNCİ kez yazmaz.
+  static Future<bool> _journaled(StoreExecutor ex, String journalId) async {
+    try {
+      return await ex.getJournal(journalId) != null;
+    } on StateError {
+      return false;
+    } catch (e) {
+      throw StateError(
+        'tracker entry write journal unreadable (${e.runtimeType})',
+      );
     }
   }
 

@@ -242,6 +242,78 @@ void main() {
     );
     expect(HiveService.readTrackerEntries(), isEmpty);
   });
+
+  test('kapı bağlı: ön koşul okuması fırlatır (failed, günlükte satır yok) → '
+      'doğrudan yol yazar', () async {
+    TrackerEntryGateWriter.executor = _ReadBoom(exec);
+    final id = await TrackerEntryWriter.addEntryWithId(
+      trackerId: 'tr-1',
+      occurredAt: DateTime(2026, 12, 15, 9),
+      valueNum: 11,
+    );
+    expect(HiveService.readEntry(id)!['valueNum'], 11);
+    expect(await exec.journalByStatus(JournalStatus.failed), isEmpty);
+  });
+
+  test('kapı bağlı: günlük okunamıyor (kapalı DB değil) → satırın varlığı '
+      'bilinmez, doğrudan yol İKİNCİ kez yazmaz, StateError', () async {
+    TrackerEntryGateWriter.executor = _UnreadableJournal(exec);
+    await expectLater(
+      TrackerEntryWriter.addEntryWithId(
+        trackerId: 'tr-1',
+        occurredAt: DateTime(2026, 12, 15, 9),
+        valueNum: 12,
+      ),
+      throwsStateError,
+    );
+  });
+
+  test('kapı bağlı: commit sırasında hesap değişse doğrudan yol PLANDAKİ '
+      'kapsama yazar', () async {
+    final scopeA = HiveService.currentScope();
+    TrackerEntryGateWriter.executor = _ReadBoom(
+      exec,
+      before: () => ScopeService.setCurrentUserId('user-b'),
+    );
+    const id = 'e-scope';
+    await TrackerEntryGateWriter.write(id, {
+      'id': id,
+      'trackerId': 'tr-1',
+      'occurredAtEpochMs': 1,
+      'valueNum': 3,
+    }, op: WriteOp.create);
+    expect(
+      HiveService.readTrackerRecordInScope('tracker_entries', scopeA, id),
+      isNotNull,
+    );
+    expect(HiveService.readEntry(id), isNull); // user-b kapsamı boş
+  });
+}
+
+/// Ön koşul okuması Exception atar → commit `failed`, günlükte satır yok.
+class _ReadBoom extends DriftJournalExecutor {
+  _ReadBoom(DriftJournalExecutor e, {this.before})
+    : super(journal: e.journal, data: e.data, inverseCipher: e.inverseCipher!);
+  final void Function()? before;
+
+  @override
+  Future<Map<String, Object?>?> read(StoreKind store, String target) {
+    before?.call();
+    throw Exception('okuma');
+  }
+}
+
+/// Adım sonrası commit hatası + günlük okuması StateError DEĞİL (bozuk satır).
+class _UnreadableJournal extends DriftJournalExecutor {
+  _UnreadableJournal(DriftJournalExecutor e)
+    : super(journal: e.journal, data: e.data, inverseCipher: e.inverseCipher!);
+
+  @override
+  Future<void> markStepDone(String idempotencyKey, int stepNo) =>
+      throw StateError('boom');
+  @override
+  Future<JournalEntry?> getJournal(String journalId) =>
+      throw const FormatException('bozuk satır');
 }
 
 /// Kapanmış Drift: günlük okuma/yazma StateError atar.

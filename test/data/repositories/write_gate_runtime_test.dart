@@ -201,11 +201,26 @@ void main() {
   });
 
   test('forDatabase bileşimi: veri yürütücüsü TrackerHiveExecutor '
-      '(LIFE-099c2b4)', () {
+      '(LIFE-099c2b4)', () async {
     final rt = WriteGateRuntime.forDatabase(db);
-    expect(
-      (rt.executor as DriftJournalExecutor).data,
-      isA<TrackerHiveExecutor>(),
+    final dataEx = (rt.executor as DriftJournalExecutor).data;
+    expect(dataEx, isA<TrackerHiveExecutor>());
+    // izci hedefi (kapsam/kimlik eksik) izci yürütücüsünde yakalanır...
+    await expectLater(
+      dataEx.read(StoreKind.hive, 'tracker_entries/yalnizanahtar'),
+      throwsA(
+        isA<FormatException>().having(
+          (e) => e.message,
+          'message',
+          contains('izci'),
+        ),
+      ),
+    );
+    // ...izci olmayan depo `others`a (HiveDataExecutor: others'ı yok →
+    // UnsupportedError) gider; FakeExecutor ya da izci yolu olsaydı fırlamazdı.
+    await expectLater(
+      dataEx.read(StoreKind.drift, 'x/y'),
+      throwsA(isA<UnsupportedError>()),
     );
   });
 
