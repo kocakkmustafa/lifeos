@@ -5875,12 +5875,12 @@
   "todayFocusSave": "保存",
   "todayFocusSaved": "已保存关注领域",
   "todayFocusOnbTitle": "今日应优先显示什么？（可选）",
-  "nehirAxisPast": "Past",
-  "nehirAxisNow": "Now",
-  "nehirAxisFuture": "Upcoming",
-  "nehirAxisDayEnd": "End of day",
-  "nehirAxisTimed": "Timed",
-  "nehirTomorrowRows": "Tomorrow · {n} items",
+  "nehirAxisPast": "过去",
+  "nehirAxisNow": "现在",
+  "nehirAxisFuture": "即将到来",
+  "nehirAxisDayEnd": "日终",
+  "nehirAxisTimed": "定时",
+  "nehirTomorrowRows": "明天 · {n} 项",
   "@nehirTomorrowRows": {
     "placeholders": {
       "n": {
@@ -5888,29 +5888,29 @@
       }
     }
   },
-  "nehirTomorrowNone": "Tomorrow · nothing planned",
-  "nehirEmptyPlan": "Nothing planned today.",
-  "nehirSaySomething": "You can say:",
-  "nehirExample1": "I have a doctor appointment tomorrow",
-  "nehirExample2": "My bills in the next 14 days?",
-  "nehirExample3": "Any device with a warranty ending soon?",
-  "nehirMood": "Mood",
-  "nehirJournalHint": "Journal… what is on your mind?",
-  "nehirJournalSave": "Save",
-  "nehirJournalSaved": "Journal saved",
-  "nehirJournalReadOnly": "Journal can only be written today; this day is view-only.",
-  "nehirJournalNone": "No journal for this day.",
-  "nehirMore": "More",
-  "nehirArchive": "Archive — past days",
-  "nehirPrograms": "Programs",
-  "nehirAiJournal": "AI journal",
-  "nehirZReport": "Z-report",
-  "nehirQuickTooltip": "Quick entry",
-  "nehirQuickTitle": "Quick entry",
-  "nehirQuickNote": "Manual entry. Main way: Tell or ask.",
-  "nehirSummaryTitle": "Day summary",
-  "nehirSummaryNone": "Nothing recorded for this day.",
-  "nehirSummaryRoutines": "Routines: {done} of {total} done",
+  "nehirTomorrowNone": "明天 · 暂无安排",
+  "nehirEmptyPlan": "今天暂无安排。",
+  "nehirSaySomething": "你可以说：",
+  "nehirExample1": "我明天有医生预约",
+  "nehirExample2": "未来 14 天我有哪些账单？",
+  "nehirExample3": "有没有保修即将到期的设备？",
+  "nehirMood": "心情",
+  "nehirJournalHint": "日记…你在想什么？",
+  "nehirJournalSave": "保存",
+  "nehirJournalSaved": "日记已保存",
+  "nehirJournalReadOnly": "日记只能在当天书写；这一天仅可查看。",
+  "nehirJournalNone": "这一天没有日记。",
+  "nehirMore": "更多",
+  "nehirArchive": "归档 — 过去的日子",
+  "nehirPrograms": "计划",
+  "nehirAiJournal": "AI 日记",
+  "nehirZReport": "Z 报表",
+  "nehirQuickTooltip": "快速记录",
+  "nehirQuickTitle": "快速记录",
+  "nehirQuickNote": "手动输入。主要方式：讲述或提问。",
+  "nehirSummaryTitle": "当日摘要",
+  "nehirSummaryNone": "这一天没有任何记录。",
+  "nehirSummaryRoutines": "例行事项：已完成 {done} / {total}",
   "@nehirSummaryRoutines": {
     "placeholders": {
       "done": {
@@ -5921,7 +5921,7 @@
       }
     }
   },
-  "nehirSummaryRecords": "Confirmed records: {n}",
+  "nehirSummaryRecords": "已确认记录：{n}",
   "@nehirSummaryRecords": {
     "placeholders": {
       "n": {
@@ -5929,7 +5929,7 @@
       }
     }
   },
-  "nehirSummaryWater": "Water: {ml} ml",
+  "nehirSummaryWater": "饮水：{ml} 毫升",
   "@nehirSummaryWater": {
     "placeholders": {
       "ml": {
@@ -5937,27 +5937,27 @@
       }
     }
   },
-  "nehirWaterTitle": "Water",
-  "nehirWaterAdd250": "+250 ml",
-  "nehirWaterAdd500": "+500 ml",
-  "nehirWaterTodayOnly": "Water can only be added today.",
-  "nehirJumpTomorrow": "Tomorrow",
-  "nehirJumpNextWeek": "Next week",
-  "nehirJumpNextMonth": "Next month",
-  "nehirJumpClose": "Close",
-  "nehirPrevMonth": "Previous month",
-  "nehirNextMonth": "Next month",
-  "nehirPrevWeek": "Previous week",
-  "nehirNextWeek": "Next week",
-  "nehirWeeklySummary": "Weekly summary",
-  "nehirMonthlyDigest": "Monthly digest",
-  "nehirCellToday": "today",
-  "nehirAmendKeepsOld": "The old value stays in the edit history.",
-  "nehirAmendSaved": "Correction saved; the old value is in the history.",
-  "nehirAmendFailed": "Could not save the correction; the record is unchanged.",
-  "nehirAmendNotForKind": "Measurement and finance records are also written to other screens, so they can't be corrected here; edit them on the matching screen.",
-  "nehirAmendFuture": "A completed record (receipt) can't be moved to a future date.",
-  "nehirAreaFinanceToday": "{count, plural, =1{1 transaction today} other{{count} transactions today}}",
+  "nehirWaterTitle": "饮水",
+  "nehirWaterAdd250": "+250 毫升",
+  "nehirWaterAdd500": "+500 毫升",
+  "nehirWaterTodayOnly": "只能为今天添加饮水。",
+  "nehirJumpTomorrow": "明天",
+  "nehirJumpNextWeek": "下周",
+  "nehirJumpNextMonth": "下个月",
+  "nehirJumpClose": "关闭",
+  "nehirPrevMonth": "上个月",
+  "nehirNextMonth": "下个月",
+  "nehirPrevWeek": "上一周",
+  "nehirNextWeek": "下一周",
+  "nehirWeeklySummary": "每周摘要",
+  "nehirMonthlyDigest": "每月摘要",
+  "nehirCellToday": "今天",
+  "nehirAmendKeepsOld": "旧值会保留在修改历史中。",
+  "nehirAmendSaved": "更正已保存；旧值在历史记录中。",
+  "nehirAmendFailed": "无法保存更正；记录未更改。",
+  "nehirAmendNotForKind": "测量和财务记录也会写入其他页面，因此无法在此更正；请到对应页面编辑。",
+  "nehirAmendFuture": "已完成的记录（收据）不能移到未来的日期。",
+  "nehirAreaFinanceToday": "{count, plural, other{今天 {count} 笔交易}}",
   "@nehirAreaFinanceToday": {
     "placeholders": {
       "count": {
@@ -5965,7 +5965,7 @@
       }
     }
   },
-  "nehirAreaHealthToday": "{count, plural, =1{1 health record today} other{{count} health records today}}",
+  "nehirAreaHealthToday": "{count, plural, other{今天 {count} 条健康记录}}",
   "@nehirAreaHealthToday": {
     "placeholders": {
       "count": {
@@ -5973,7 +5973,7 @@
       }
     }
   },
-  "nehirAreaLifeRoutines": "{count, plural, =1{1 active routine} other{{count} active routines}}",
+  "nehirAreaLifeRoutines": "{count, plural, other{{count} 个进行中的例行事项}}",
   "@nehirAreaLifeRoutines": {
     "placeholders": {
       "count": {
@@ -5981,7 +5981,7 @@
       }
     }
   },
-  "nehirAreasNote": "Opens the existing area screen; your records stay where they are.",
+  "nehirAreasNote": "打开现有的领域页面；你的记录仍保留在原处。",
   "importPdfFormatNote": "PDF statements with selectable text are read on your device too; scanned PDFs are not supported.",
   "importPdfNoText": "No text found in this PDF. It may be a scan, and LifeOS does not do OCR.",
   "importPdfNoRows": "No lines with a date and an amount were found in this PDF.",
@@ -5995,11 +5995,11 @@
       }
     }
   },
-  "nehirChangesTitle": "Changes",
-  "nehirChangesPeriodLabel": "Time range",
-  "nehirChangesPeriodWeek": "Last week",
-  "nehirChangesPeriodMonth": "This month",
-  "nehirChangesRecordDays": "{count, plural, =1{1 day with records in this range} other{{count} days with records in this range}}",
+  "nehirChangesTitle": "变化",
+  "nehirChangesPeriodLabel": "时间范围",
+  "nehirChangesPeriodWeek": "上周",
+  "nehirChangesPeriodMonth": "本月",
+  "nehirChangesRecordDays": "{count, plural, other{此范围内有 {count} 天有记录}}",
   "@nehirChangesRecordDays": {
     "placeholders": {
       "count": {
@@ -6007,8 +6007,8 @@
       }
     }
   },
-  "nehirChangesSourceRecords": "Source: measurement records",
-  "nehirChangesSourcePairDays": "{count, plural, =1{Source: 1 shared day} other{Source: {count} shared days}}",
+  "nehirChangesSourceRecords": "来源：测量记录",
+  "nehirChangesSourcePairDays": "{count, plural, other{来源：{count} 个共同日}}",
   "@nehirChangesSourcePairDays": {
     "placeholders": {
       "count": {
@@ -6016,13 +6016,13 @@
       }
     }
   },
-  "nehirChangesConfCounted": "Confidence: counted from records",
-  "nehirChangesConfStrong": "Confidence: high",
-  "nehirChangesConfCandidate": "Confidence: candidate",
-  "nehirChangesRelationLabel": "Possible relation (not causal)",
-  "nehirChangesNoDiff": "Comparison with the previous range is not available yet; only what can be counted from records is shown here.",
-  "nehirChangesEmpty": "No records to show in this range. They appear here as you add records.",
-  "nehirChangesMismatchLabel": "Inconsistency",
+  "nehirChangesConfCounted": "可信度：根据记录统计",
+  "nehirChangesConfStrong": "可信度：高",
+  "nehirChangesConfCandidate": "可信度：候选",
+  "nehirChangesRelationLabel": "可能的关联（非因果）",
+  "nehirChangesNoDiff": "尚无与上一范围的对比；这里仅显示可从记录中统计的内容。",
+  "nehirChangesEmpty": "此范围内没有可显示的记录。添加记录后会显示在这里。",
+  "nehirChangesMismatchLabel": "不一致",
   "lifeStringsChatAdd": "在聊天中添加",
   "lifeStringsChatReply": "在聊天中回复",
   "lifeStringsChatFix": "在聊天中修正",

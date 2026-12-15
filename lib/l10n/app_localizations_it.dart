@@ -1,6 +1,5 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
-
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -13654,109 +13653,111 @@ class AppLocalizationsIt extends AppLocalizations {
       'Cosa deve mettere in evidenza Oggi? (facoltativo)';
 
   @override
-  String get nehirAxisPast => 'Past';
+  String get nehirAxisPast => 'Passato';
 
   @override
-  String get nehirAxisNow => 'Now';
+  String get nehirAxisNow => 'Adesso';
 
   @override
-  String get nehirAxisFuture => 'Upcoming';
+  String get nehirAxisFuture => 'In arrivo';
 
   @override
-  String get nehirAxisDayEnd => 'End of day';
+  String get nehirAxisDayEnd => 'Fine giornata';
 
   @override
-  String get nehirAxisTimed => 'Timed';
+  String get nehirAxisTimed => 'Con orario';
 
   @override
   String nehirTomorrowRows(int n) {
-    return 'Tomorrow · $n items';
+    return 'Domani · $n elementi';
   }
 
   @override
-  String get nehirTomorrowNone => 'Tomorrow · nothing planned';
+  String get nehirTomorrowNone => 'Domani · niente in programma';
 
   @override
-  String get nehirEmptyPlan => 'Nothing planned today.';
+  String get nehirEmptyPlan => 'Niente in programma oggi.';
 
   @override
-  String get nehirSaySomething => 'You can say:';
+  String get nehirSaySomething => 'Puoi dire:';
 
   @override
-  String get nehirExample1 => 'I have a doctor appointment tomorrow';
+  String get nehirExample1 => 'Domani ho una visita dal medico';
 
   @override
-  String get nehirExample2 => 'My bills in the next 14 days?';
+  String get nehirExample2 => 'Le mie bollette nei prossimi 14 giorni?';
 
   @override
-  String get nehirExample3 => 'Any device with a warranty ending soon?';
+  String get nehirExample3 =>
+      'Ci sono dispositivi con la garanzia in scadenza?';
 
   @override
-  String get nehirMood => 'Mood';
+  String get nehirMood => 'Umore';
 
   @override
-  String get nehirJournalHint => 'Journal… what is on your mind?';
+  String get nehirJournalHint => 'Diario… cosa ti passa per la mente?';
 
   @override
-  String get nehirJournalSave => 'Save';
+  String get nehirJournalSave => 'Salva';
 
   @override
-  String get nehirJournalSaved => 'Journal saved';
+  String get nehirJournalSaved => 'Diario salvato';
 
   @override
   String get nehirJournalReadOnly =>
-      'Journal can only be written today; this day is view-only.';
+      'Il diario si scrive solo oggi; questo giorno è in sola lettura.';
 
   @override
-  String get nehirJournalNone => 'No journal for this day.';
+  String get nehirJournalNone => 'Nessun diario per questo giorno.';
 
   @override
-  String get nehirMore => 'More';
+  String get nehirMore => 'Altro';
 
   @override
-  String get nehirArchive => 'Archive — past days';
+  String get nehirArchive => 'Archivio — giorni passati';
 
   @override
-  String get nehirPrograms => 'Programs';
+  String get nehirPrograms => 'Programmi';
 
   @override
-  String get nehirAiJournal => 'AI journal';
+  String get nehirAiJournal => 'Diario IA';
 
   @override
-  String get nehirZReport => 'Z-report';
+  String get nehirZReport => 'Rapporto Z';
 
   @override
-  String get nehirQuickTooltip => 'Quick entry';
+  String get nehirQuickTooltip => 'Inserimento rapido';
 
   @override
-  String get nehirQuickTitle => 'Quick entry';
+  String get nehirQuickTitle => 'Inserimento rapido';
 
   @override
-  String get nehirQuickNote => 'Manual entry. Main way: Tell or ask.';
+  String get nehirQuickNote =>
+      'Inserimento manuale. Via principale: racconta o chiedi.';
 
   @override
-  String get nehirSummaryTitle => 'Day summary';
+  String get nehirSummaryTitle => 'Riepilogo del giorno';
 
   @override
-  String get nehirSummaryNone => 'Nothing recorded for this day.';
+  String get nehirSummaryNone => 'Niente di registrato per questo giorno.';
 
   @override
   String nehirSummaryRoutines(int done, int total) {
-    return 'Routines: $done of $total done';
+    return 'Routine: $done di $total completate';
   }
 
   @override
   String nehirSummaryRecords(int n) {
-    return 'Confirmed records: $n';
+    return 'Registrazioni confermate: $n';
   }
 
   @override
   String nehirSummaryWater(int ml) {
-    return 'Water: $ml ml';
+    return 'Acqua: $ml ml';
   }
 
   @override
-  String get nehirWaterTitle => 'Water';
+  String get nehirWaterTitle => 'Acqua';
 
   @override
   String get nehirWaterAdd250 => '+250 ml';
@@ -13765,67 +13766,68 @@ class AppLocalizationsIt extends AppLocalizations {
   String get nehirWaterAdd500 => '+500 ml';
 
   @override
-  String get nehirWaterTodayOnly => 'Water can only be added today.';
+  String get nehirWaterTodayOnly => 'L’acqua si può aggiungere solo oggi.';
 
   @override
-  String get nehirJumpTomorrow => 'Tomorrow';
+  String get nehirJumpTomorrow => 'Domani';
 
   @override
-  String get nehirJumpNextWeek => 'Next week';
+  String get nehirJumpNextWeek => 'Prossima settimana';
 
   @override
-  String get nehirJumpNextMonth => 'Next month';
+  String get nehirJumpNextMonth => 'Prossimo mese';
 
   @override
-  String get nehirJumpClose => 'Close';
+  String get nehirJumpClose => 'Chiudi';
 
   @override
-  String get nehirPrevMonth => 'Previous month';
+  String get nehirPrevMonth => 'Mese precedente';
 
   @override
-  String get nehirNextMonth => 'Next month';
+  String get nehirNextMonth => 'Mese successivo';
 
   @override
-  String get nehirPrevWeek => 'Previous week';
+  String get nehirPrevWeek => 'Settimana precedente';
 
   @override
-  String get nehirNextWeek => 'Next week';
+  String get nehirNextWeek => 'Settimana successiva';
 
   @override
-  String get nehirWeeklySummary => 'Weekly summary';
+  String get nehirWeeklySummary => 'Riepilogo settimanale';
 
   @override
-  String get nehirMonthlyDigest => 'Monthly digest';
+  String get nehirMonthlyDigest => 'Riepilogo mensile';
 
   @override
-  String get nehirCellToday => 'today';
+  String get nehirCellToday => 'oggi';
 
   @override
-  String get nehirAmendKeepsOld => 'The old value stays in the edit history.';
+  String get nehirAmendKeepsOld =>
+      'Il vecchio valore resta nella cronologia delle modifiche.';
 
   @override
   String get nehirAmendSaved =>
-      'Correction saved; the old value is in the history.';
+      'Correzione salvata; il vecchio valore è nella cronologia.';
 
   @override
   String get nehirAmendFailed =>
-      'Could not save the correction; the record is unchanged.';
+      'Impossibile salvare la correzione; la registrazione non è cambiata.';
 
   @override
   String get nehirAmendNotForKind =>
-      'Measurement and finance records are also written to other screens, so they can\'t be corrected here; edit them on the matching screen.';
+      'Le registrazioni di misure e finanze vengono scritte anche in altre schermate, quindi qui non si possono correggere; modificale nella schermata corrispondente.';
 
   @override
   String get nehirAmendFuture =>
-      'A completed record (receipt) can\'t be moved to a future date.';
+      'Una registrazione completata (ricevuta) non può essere spostata a una data futura.';
 
   @override
   String nehirAreaFinanceToday(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count transactions today',
-      one: '1 transaction today',
+      other: '$count transazioni oggi',
+      one: '1 transazione oggi',
     );
     return '$_temp0';
   }
@@ -13835,8 +13837,8 @@ class AppLocalizationsIt extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count health records today',
-      one: '1 health record today',
+      other: '$count registrazioni di salute oggi',
+      one: '1 registrazione di salute oggi',
     );
     return '$_temp0';
   }
@@ -13846,15 +13848,15 @@ class AppLocalizationsIt extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count active routines',
-      one: '1 active routine',
+      other: '$count routine attive',
+      one: '1 routine attiva',
     );
     return '$_temp0';
   }
 
   @override
   String get nehirAreasNote =>
-      'Opens the existing area screen; your records stay where they are.';
+      'Apre la schermata dell’area esistente; le tue registrazioni restano dove sono.';
 
   @override
   String get importPdfFormatNote =>
@@ -13882,64 +13884,65 @@ class AppLocalizationsIt extends AppLocalizations {
   }
 
   @override
-  String get nehirChangesTitle => 'Changes';
+  String get nehirChangesTitle => 'Cambiamenti';
 
   @override
-  String get nehirChangesPeriodLabel => 'Time range';
+  String get nehirChangesPeriodLabel => 'Intervallo di tempo';
 
   @override
-  String get nehirChangesPeriodWeek => 'Last week';
+  String get nehirChangesPeriodWeek => 'Ultima settimana';
 
   @override
-  String get nehirChangesPeriodMonth => 'This month';
+  String get nehirChangesPeriodMonth => 'Questo mese';
 
   @override
   String nehirChangesRecordDays(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count days with records in this range',
-      one: '1 day with records in this range',
+      other: '$count giorni con registrazioni in questo intervallo',
+      one: '1 giorno con registrazioni in questo intervallo',
     );
     return '$_temp0';
   }
 
   @override
-  String get nehirChangesSourceRecords => 'Source: measurement records';
+  String get nehirChangesSourceRecords => 'Fonte: registrazioni di misure';
 
   @override
   String nehirChangesSourcePairDays(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'Source: $count shared days',
-      one: 'Source: 1 shared day',
+      other: 'Fonte: $count giorni condivisi',
+      one: 'Fonte: 1 giorno condiviso',
     );
     return '$_temp0';
   }
 
   @override
-  String get nehirChangesConfCounted => 'Confidence: counted from records';
+  String get nehirChangesConfCounted =>
+      'Affidabilità: calcolata dalle registrazioni';
 
   @override
-  String get nehirChangesConfStrong => 'Confidence: high';
+  String get nehirChangesConfStrong => 'Affidabilità: alta';
 
   @override
-  String get nehirChangesConfCandidate => 'Confidence: candidate';
+  String get nehirChangesConfCandidate => 'Affidabilità: candidata';
 
   @override
-  String get nehirChangesRelationLabel => 'Possible relation (not causal)';
+  String get nehirChangesRelationLabel => 'Possibile relazione (non causale)';
 
   @override
   String get nehirChangesNoDiff =>
-      'Comparison with the previous range is not available yet; only what can be counted from records is shown here.';
+      'Il confronto con l’intervallo precedente non è ancora disponibile; qui compare solo ciò che si può contare dalle registrazioni.';
 
   @override
   String get nehirChangesEmpty =>
-      'No records to show in this range. They appear here as you add records.';
+      'Nessuna registrazione da mostrare in questo intervallo. Compaiono qui man mano che ne aggiungi.';
 
   @override
-  String get nehirChangesMismatchLabel => 'Inconsistency';
+  String get nehirChangesMismatchLabel => 'Incoerenza';
 
   @override
   String get lifeStringsChatAdd => 'Aggiungi in chat';

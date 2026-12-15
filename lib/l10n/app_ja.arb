@@ -5875,12 +5875,12 @@
   "todayFocusSave": "保存",
   "todayFocusSaved": "フォーカスを保存しました",
   "todayFocusOnbTitle": "今日で優先して表示するものは？（任意）",
-  "nehirAxisPast": "Past",
-  "nehirAxisNow": "Now",
-  "nehirAxisFuture": "Upcoming",
-  "nehirAxisDayEnd": "End of day",
-  "nehirAxisTimed": "Timed",
-  "nehirTomorrowRows": "Tomorrow · {n} items",
+  "nehirAxisPast": "過去",
+  "nehirAxisNow": "現在",
+  "nehirAxisFuture": "今後",
+  "nehirAxisDayEnd": "一日の終わり",
+  "nehirAxisTimed": "時刻あり",
+  "nehirTomorrowRows": "明日 · {n} 件",
   "@nehirTomorrowRows": {
     "placeholders": {
       "n": {
@@ -5888,29 +5888,29 @@
       }
     }
   },
-  "nehirTomorrowNone": "Tomorrow · nothing planned",
-  "nehirEmptyPlan": "Nothing planned today.",
-  "nehirSaySomething": "You can say:",
-  "nehirExample1": "I have a doctor appointment tomorrow",
-  "nehirExample2": "My bills in the next 14 days?",
-  "nehirExample3": "Any device with a warranty ending soon?",
-  "nehirMood": "Mood",
-  "nehirJournalHint": "Journal… what is on your mind?",
-  "nehirJournalSave": "Save",
-  "nehirJournalSaved": "Journal saved",
-  "nehirJournalReadOnly": "Journal can only be written today; this day is view-only.",
-  "nehirJournalNone": "No journal for this day.",
-  "nehirMore": "More",
-  "nehirArchive": "Archive — past days",
-  "nehirPrograms": "Programs",
-  "nehirAiJournal": "AI journal",
-  "nehirZReport": "Z-report",
-  "nehirQuickTooltip": "Quick entry",
-  "nehirQuickTitle": "Quick entry",
-  "nehirQuickNote": "Manual entry. Main way: Tell or ask.",
-  "nehirSummaryTitle": "Day summary",
-  "nehirSummaryNone": "Nothing recorded for this day.",
-  "nehirSummaryRoutines": "Routines: {done} of {total} done",
+  "nehirTomorrowNone": "明日 · 予定なし",
+  "nehirEmptyPlan": "今日の予定はありません。",
+  "nehirSaySomething": "こう話しかけられます：",
+  "nehirExample1": "明日は病院の予約があります",
+  "nehirExample2": "今後14日間の請求書は？",
+  "nehirExample3": "保証期間がもうすぐ切れる機器はある？",
+  "nehirMood": "気分",
+  "nehirJournalHint": "日記…今、何を考えていますか？",
+  "nehirJournalSave": "保存",
+  "nehirJournalSaved": "日記を保存しました",
+  "nehirJournalReadOnly": "日記は当日のみ書けます。この日は閲覧のみです。",
+  "nehirJournalNone": "この日の日記はありません。",
+  "nehirMore": "もっと見る",
+  "nehirArchive": "アーカイブ — 過去の日",
+  "nehirPrograms": "プログラム",
+  "nehirAiJournal": "AI日記",
+  "nehirZReport": "Zレポート",
+  "nehirQuickTooltip": "クイック入力",
+  "nehirQuickTitle": "クイック入力",
+  "nehirQuickNote": "手動入力。基本の方法：話すか、質問する。",
+  "nehirSummaryTitle": "1日のまとめ",
+  "nehirSummaryNone": "この日の記録はありません。",
+  "nehirSummaryRoutines": "ルーティン：{total}件中{done}件完了",
   "@nehirSummaryRoutines": {
     "placeholders": {
       "done": {
@@ -5921,7 +5921,7 @@
       }
     }
   },
-  "nehirSummaryRecords": "Confirmed records: {n}",
+  "nehirSummaryRecords": "確認済みの記録：{n}件",
   "@nehirSummaryRecords": {
     "placeholders": {
       "n": {
@@ -5929,7 +5929,7 @@
       }
     }
   },
-  "nehirSummaryWater": "Water: {ml} ml",
+  "nehirSummaryWater": "水分：{ml} ml",
   "@nehirSummaryWater": {
     "placeholders": {
       "ml": {
@@ -5937,27 +5937,27 @@
       }
     }
   },
-  "nehirWaterTitle": "Water",
+  "nehirWaterTitle": "水分",
   "nehirWaterAdd250": "+250 ml",
   "nehirWaterAdd500": "+500 ml",
-  "nehirWaterTodayOnly": "Water can only be added today.",
-  "nehirJumpTomorrow": "Tomorrow",
-  "nehirJumpNextWeek": "Next week",
-  "nehirJumpNextMonth": "Next month",
-  "nehirJumpClose": "Close",
-  "nehirPrevMonth": "Previous month",
-  "nehirNextMonth": "Next month",
-  "nehirPrevWeek": "Previous week",
-  "nehirNextWeek": "Next week",
-  "nehirWeeklySummary": "Weekly summary",
-  "nehirMonthlyDigest": "Monthly digest",
-  "nehirCellToday": "today",
-  "nehirAmendKeepsOld": "The old value stays in the edit history.",
-  "nehirAmendSaved": "Correction saved; the old value is in the history.",
-  "nehirAmendFailed": "Could not save the correction; the record is unchanged.",
-  "nehirAmendNotForKind": "Measurement and finance records are also written to other screens, so they can't be corrected here; edit them on the matching screen.",
-  "nehirAmendFuture": "A completed record (receipt) can't be moved to a future date.",
-  "nehirAreaFinanceToday": "{count, plural, =1{1 transaction today} other{{count} transactions today}}",
+  "nehirWaterTodayOnly": "水分は今日のみ追加できます。",
+  "nehirJumpTomorrow": "明日",
+  "nehirJumpNextWeek": "来週",
+  "nehirJumpNextMonth": "来月",
+  "nehirJumpClose": "閉じる",
+  "nehirPrevMonth": "前の月",
+  "nehirNextMonth": "次の月",
+  "nehirPrevWeek": "前の週",
+  "nehirNextWeek": "次の週",
+  "nehirWeeklySummary": "週のまとめ",
+  "nehirMonthlyDigest": "月のまとめ",
+  "nehirCellToday": "今日",
+  "nehirAmendKeepsOld": "以前の値は編集履歴に残ります。",
+  "nehirAmendSaved": "修正を保存しました。以前の値は履歴にあります。",
+  "nehirAmendFailed": "修正を保存できませんでした。記録は変更されていません。",
+  "nehirAmendNotForKind": "計測と家計の記録は他の画面にも書き込まれるため、ここでは修正できません。対応する画面で編集してください。",
+  "nehirAmendFuture": "完了した記録（レシート）は未来の日付に移せません。",
+  "nehirAreaFinanceToday": "{count, plural, other{今日 {count} 件の取引}}",
   "@nehirAreaFinanceToday": {
     "placeholders": {
       "count": {
@@ -5965,7 +5965,7 @@
       }
     }
   },
-  "nehirAreaHealthToday": "{count, plural, =1{1 health record today} other{{count} health records today}}",
+  "nehirAreaHealthToday": "{count, plural, other{今日 {count} 件の健康記録}}",
   "@nehirAreaHealthToday": {
     "placeholders": {
       "count": {
@@ -5973,7 +5973,7 @@
       }
     }
   },
-  "nehirAreaLifeRoutines": "{count, plural, =1{1 active routine} other{{count} active routines}}",
+  "nehirAreaLifeRoutines": "{count, plural, other{{count} 件の有効なルーティン}}",
   "@nehirAreaLifeRoutines": {
     "placeholders": {
       "count": {
@@ -5981,7 +5981,7 @@
       }
     }
   },
-  "nehirAreasNote": "Opens the existing area screen; your records stay where they are.",
+  "nehirAreasNote": "既存の領域画面を開きます。記録はそのままの場所に残ります。",
   "importPdfFormatNote": "PDF statements with selectable text are read on your device too; scanned PDFs are not supported.",
   "importPdfNoText": "No text found in this PDF. It may be a scan, and LifeOS does not do OCR.",
   "importPdfNoRows": "No lines with a date and an amount were found in this PDF.",
@@ -5995,11 +5995,11 @@
       }
     }
   },
-  "nehirChangesTitle": "Changes",
-  "nehirChangesPeriodLabel": "Time range",
-  "nehirChangesPeriodWeek": "Last week",
-  "nehirChangesPeriodMonth": "This month",
-  "nehirChangesRecordDays": "{count, plural, =1{1 day with records in this range} other{{count} days with records in this range}}",
+  "nehirChangesTitle": "変化",
+  "nehirChangesPeriodLabel": "期間",
+  "nehirChangesPeriodWeek": "先週",
+  "nehirChangesPeriodMonth": "今月",
+  "nehirChangesRecordDays": "{count, plural, other{この期間で記録のある日：{count}日}}",
   "@nehirChangesRecordDays": {
     "placeholders": {
       "count": {
@@ -6007,8 +6007,8 @@
       }
     }
   },
-  "nehirChangesSourceRecords": "Source: measurement records",
-  "nehirChangesSourcePairDays": "{count, plural, =1{Source: 1 shared day} other{Source: {count} shared days}}",
+  "nehirChangesSourceRecords": "ソース：計測記録",
+  "nehirChangesSourcePairDays": "{count, plural, other{ソース：共通の日 {count}日}}",
   "@nehirChangesSourcePairDays": {
     "placeholders": {
       "count": {
@@ -6016,13 +6016,13 @@
       }
     }
   },
-  "nehirChangesConfCounted": "Confidence: counted from records",
-  "nehirChangesConfStrong": "Confidence: high",
-  "nehirChangesConfCandidate": "Confidence: candidate",
-  "nehirChangesRelationLabel": "Possible relation (not causal)",
-  "nehirChangesNoDiff": "Comparison with the previous range is not available yet; only what can be counted from records is shown here.",
-  "nehirChangesEmpty": "No records to show in this range. They appear here as you add records.",
-  "nehirChangesMismatchLabel": "Inconsistency",
+  "nehirChangesConfCounted": "信頼度：記録から集計",
+  "nehirChangesConfStrong": "信頼度：高",
+  "nehirChangesConfCandidate": "信頼度：候補",
+  "nehirChangesRelationLabel": "考えられる関係（因果ではない）",
+  "nehirChangesNoDiff": "前の期間との比較はまだありません。ここには記録から集計できるものだけが表示されます。",
+  "nehirChangesEmpty": "この期間に表示できる記録はありません。記録を追加するとここに表示されます。",
+  "nehirChangesMismatchLabel": "不整合",
   "lifeStringsChatAdd": "チャットで追加",
   "lifeStringsChatReply": "チャットで返信",
   "lifeStringsChatFix": "チャットで修正",

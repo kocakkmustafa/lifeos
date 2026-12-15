@@ -1,6 +1,5 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
-
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -13105,109 +13104,108 @@ class AppLocalizationsJa extends AppLocalizations {
   String get todayFocusOnbTitle => '今日で優先して表示するものは？（任意）';
 
   @override
-  String get nehirAxisPast => 'Past';
+  String get nehirAxisPast => '過去';
 
   @override
-  String get nehirAxisNow => 'Now';
+  String get nehirAxisNow => '現在';
 
   @override
-  String get nehirAxisFuture => 'Upcoming';
+  String get nehirAxisFuture => '今後';
 
   @override
-  String get nehirAxisDayEnd => 'End of day';
+  String get nehirAxisDayEnd => '一日の終わり';
 
   @override
-  String get nehirAxisTimed => 'Timed';
+  String get nehirAxisTimed => '時刻あり';
 
   @override
   String nehirTomorrowRows(int n) {
-    return 'Tomorrow · $n items';
+    return '明日 · $n 件';
   }
 
   @override
-  String get nehirTomorrowNone => 'Tomorrow · nothing planned';
+  String get nehirTomorrowNone => '明日 · 予定なし';
 
   @override
-  String get nehirEmptyPlan => 'Nothing planned today.';
+  String get nehirEmptyPlan => '今日の予定はありません。';
 
   @override
-  String get nehirSaySomething => 'You can say:';
+  String get nehirSaySomething => 'こう話しかけられます：';
 
   @override
-  String get nehirExample1 => 'I have a doctor appointment tomorrow';
+  String get nehirExample1 => '明日は病院の予約があります';
 
   @override
-  String get nehirExample2 => 'My bills in the next 14 days?';
+  String get nehirExample2 => '今後14日間の請求書は？';
 
   @override
-  String get nehirExample3 => 'Any device with a warranty ending soon?';
+  String get nehirExample3 => '保証期間がもうすぐ切れる機器はある？';
 
   @override
-  String get nehirMood => 'Mood';
+  String get nehirMood => '気分';
 
   @override
-  String get nehirJournalHint => 'Journal… what is on your mind?';
+  String get nehirJournalHint => '日記…今、何を考えていますか？';
 
   @override
-  String get nehirJournalSave => 'Save';
+  String get nehirJournalSave => '保存';
 
   @override
-  String get nehirJournalSaved => 'Journal saved';
+  String get nehirJournalSaved => '日記を保存しました';
 
   @override
-  String get nehirJournalReadOnly =>
-      'Journal can only be written today; this day is view-only.';
+  String get nehirJournalReadOnly => '日記は当日のみ書けます。この日は閲覧のみです。';
 
   @override
-  String get nehirJournalNone => 'No journal for this day.';
+  String get nehirJournalNone => 'この日の日記はありません。';
 
   @override
-  String get nehirMore => 'More';
+  String get nehirMore => 'もっと見る';
 
   @override
-  String get nehirArchive => 'Archive — past days';
+  String get nehirArchive => 'アーカイブ — 過去の日';
 
   @override
-  String get nehirPrograms => 'Programs';
+  String get nehirPrograms => 'プログラム';
 
   @override
-  String get nehirAiJournal => 'AI journal';
+  String get nehirAiJournal => 'AI日記';
 
   @override
-  String get nehirZReport => 'Z-report';
+  String get nehirZReport => 'Zレポート';
 
   @override
-  String get nehirQuickTooltip => 'Quick entry';
+  String get nehirQuickTooltip => 'クイック入力';
 
   @override
-  String get nehirQuickTitle => 'Quick entry';
+  String get nehirQuickTitle => 'クイック入力';
 
   @override
-  String get nehirQuickNote => 'Manual entry. Main way: Tell or ask.';
+  String get nehirQuickNote => '手動入力。基本の方法：話すか、質問する。';
 
   @override
-  String get nehirSummaryTitle => 'Day summary';
+  String get nehirSummaryTitle => '1日のまとめ';
 
   @override
-  String get nehirSummaryNone => 'Nothing recorded for this day.';
+  String get nehirSummaryNone => 'この日の記録はありません。';
 
   @override
   String nehirSummaryRoutines(int done, int total) {
-    return 'Routines: $done of $total done';
+    return 'ルーティン：$total件中$done件完了';
   }
 
   @override
   String nehirSummaryRecords(int n) {
-    return 'Confirmed records: $n';
+    return '確認済みの記録：$n件';
   }
 
   @override
   String nehirSummaryWater(int ml) {
-    return 'Water: $ml ml';
+    return '水分：$ml ml';
   }
 
   @override
-  String get nehirWaterTitle => 'Water';
+  String get nehirWaterTitle => '水分';
 
   @override
   String get nehirWaterAdd250 => '+250 ml';
@@ -13216,67 +13214,63 @@ class AppLocalizationsJa extends AppLocalizations {
   String get nehirWaterAdd500 => '+500 ml';
 
   @override
-  String get nehirWaterTodayOnly => 'Water can only be added today.';
+  String get nehirWaterTodayOnly => '水分は今日のみ追加できます。';
 
   @override
-  String get nehirJumpTomorrow => 'Tomorrow';
+  String get nehirJumpTomorrow => '明日';
 
   @override
-  String get nehirJumpNextWeek => 'Next week';
+  String get nehirJumpNextWeek => '来週';
 
   @override
-  String get nehirJumpNextMonth => 'Next month';
+  String get nehirJumpNextMonth => '来月';
 
   @override
-  String get nehirJumpClose => 'Close';
+  String get nehirJumpClose => '閉じる';
 
   @override
-  String get nehirPrevMonth => 'Previous month';
+  String get nehirPrevMonth => '前の月';
 
   @override
-  String get nehirNextMonth => 'Next month';
+  String get nehirNextMonth => '次の月';
 
   @override
-  String get nehirPrevWeek => 'Previous week';
+  String get nehirPrevWeek => '前の週';
 
   @override
-  String get nehirNextWeek => 'Next week';
+  String get nehirNextWeek => '次の週';
 
   @override
-  String get nehirWeeklySummary => 'Weekly summary';
+  String get nehirWeeklySummary => '週のまとめ';
 
   @override
-  String get nehirMonthlyDigest => 'Monthly digest';
+  String get nehirMonthlyDigest => '月のまとめ';
 
   @override
-  String get nehirCellToday => 'today';
+  String get nehirCellToday => '今日';
 
   @override
-  String get nehirAmendKeepsOld => 'The old value stays in the edit history.';
+  String get nehirAmendKeepsOld => '以前の値は編集履歴に残ります。';
 
   @override
-  String get nehirAmendSaved =>
-      'Correction saved; the old value is in the history.';
+  String get nehirAmendSaved => '修正を保存しました。以前の値は履歴にあります。';
 
   @override
-  String get nehirAmendFailed =>
-      'Could not save the correction; the record is unchanged.';
+  String get nehirAmendFailed => '修正を保存できませんでした。記録は変更されていません。';
 
   @override
   String get nehirAmendNotForKind =>
-      'Measurement and finance records are also written to other screens, so they can\'t be corrected here; edit them on the matching screen.';
+      '計測と家計の記録は他の画面にも書き込まれるため、ここでは修正できません。対応する画面で編集してください。';
 
   @override
-  String get nehirAmendFuture =>
-      'A completed record (receipt) can\'t be moved to a future date.';
+  String get nehirAmendFuture => '完了した記録（レシート）は未来の日付に移せません。';
 
   @override
   String nehirAreaFinanceToday(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count transactions today',
-      one: '1 transaction today',
+      other: '今日 $count 件の取引',
     );
     return '$_temp0';
   }
@@ -13286,8 +13280,7 @@ class AppLocalizationsJa extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count health records today',
-      one: '1 health record today',
+      other: '今日 $count 件の健康記録',
     );
     return '$_temp0';
   }
@@ -13297,15 +13290,13 @@ class AppLocalizationsJa extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count active routines',
-      one: '1 active routine',
+      other: '$count 件の有効なルーティン',
     );
     return '$_temp0';
   }
 
   @override
-  String get nehirAreasNote =>
-      'Opens the existing area screen; your records stay where they are.';
+  String get nehirAreasNote => '既存の領域画面を開きます。記録はそのままの場所に残ります。';
 
   @override
   String get importPdfFormatNote =>
@@ -13333,64 +13324,60 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String get nehirChangesTitle => 'Changes';
+  String get nehirChangesTitle => '変化';
 
   @override
-  String get nehirChangesPeriodLabel => 'Time range';
+  String get nehirChangesPeriodLabel => '期間';
 
   @override
-  String get nehirChangesPeriodWeek => 'Last week';
+  String get nehirChangesPeriodWeek => '先週';
 
   @override
-  String get nehirChangesPeriodMonth => 'This month';
+  String get nehirChangesPeriodMonth => '今月';
 
   @override
   String nehirChangesRecordDays(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count days with records in this range',
-      one: '1 day with records in this range',
+      other: 'この期間で記録のある日：$count日',
     );
     return '$_temp0';
   }
 
   @override
-  String get nehirChangesSourceRecords => 'Source: measurement records';
+  String get nehirChangesSourceRecords => 'ソース：計測記録';
 
   @override
   String nehirChangesSourcePairDays(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'Source: $count shared days',
-      one: 'Source: 1 shared day',
+      other: 'ソース：共通の日 $count日',
     );
     return '$_temp0';
   }
 
   @override
-  String get nehirChangesConfCounted => 'Confidence: counted from records';
+  String get nehirChangesConfCounted => '信頼度：記録から集計';
 
   @override
-  String get nehirChangesConfStrong => 'Confidence: high';
+  String get nehirChangesConfStrong => '信頼度：高';
 
   @override
-  String get nehirChangesConfCandidate => 'Confidence: candidate';
+  String get nehirChangesConfCandidate => '信頼度：候補';
 
   @override
-  String get nehirChangesRelationLabel => 'Possible relation (not causal)';
+  String get nehirChangesRelationLabel => '考えられる関係（因果ではない）';
 
   @override
-  String get nehirChangesNoDiff =>
-      'Comparison with the previous range is not available yet; only what can be counted from records is shown here.';
+  String get nehirChangesNoDiff => '前の期間との比較はまだありません。ここには記録から集計できるものだけが表示されます。';
 
   @override
-  String get nehirChangesEmpty =>
-      'No records to show in this range. They appear here as you add records.';
+  String get nehirChangesEmpty => 'この期間に表示できる記録はありません。記録を追加するとここに表示されます。';
 
   @override
-  String get nehirChangesMismatchLabel => 'Inconsistency';
+  String get nehirChangesMismatchLabel => '不整合';
 
   @override
   String get lifeStringsChatAdd => 'チャットで追加';
