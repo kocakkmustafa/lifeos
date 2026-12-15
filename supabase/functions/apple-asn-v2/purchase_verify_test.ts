@@ -216,10 +216,16 @@ Deno.test("verify: unknown transaction is 404", async () => {
 Deno.test("verify: restore (same user, same receipt) is idempotent", async () => {
   const s = setup();
   assert((await call(s.handler)).status === 200);
-  const first = JSON.stringify(s.store.rows.get("2000000000001"));
+  // last_notification_at is our receipt clock; everything else must match.
+  const snap = () =>
+    JSON.stringify({
+      ...s.store.rows.get("2000000000001"),
+      last_notification_at: null,
+    });
+  const first = snap();
   assert((await call(s.handler)).status === 200);
   assert(s.store.rows.size === 1);
-  assert(JSON.stringify(s.store.rows.get("2000000000001")) === first);
+  assert(snap() === first);
 });
 
 Deno.test("verify: an expired status is written as expired, not active", async () => {
