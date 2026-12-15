@@ -96,6 +96,8 @@ class RoutineDetailScreen extends ConsumerWidget {
     final l10n = AppLocalizations.of(context)!;
     final s = LifeStrings.of(context);
     final async = ref.watch(_routineDetailProvider(routineId));
+    final showStreak =
+        ref.watch(streakPreferencesProvider).value?.enabled ?? false;
 
     return LifeScreenScaffold(
       title: s.routineScreenTitle,
@@ -145,27 +147,42 @@ class RoutineDetailScreen extends ConsumerWidget {
           return ListView(
             padding: const EdgeInsets.fromLTRB(16, 12, 16, 32),
             children: [
-              LifeHeroCard(
-                label: r.name,
-                value: '${stats.currentStreak}',
-                caption: stats.freezeActive
-                    ? '${s.routineStreakCaption} · ${s.routineFreezeNote}'
-                    : s.routineStreakCaption,
-                stats: [
-                  LifeHeroStat(
-                    s.routineLongest,
-                    s.routineDaysShort(stats.longestStreak),
-                  ),
-                  LifeHeroStat(
-                    s.routineStrength,
-                    s.rutinPctOf100(stats.strength),
-                  ),
-                  LifeHeroStat(
-                    s.routineLast30,
-                    s.routineDaysShort(stats.last30Count),
-                  ),
-                ],
-              ),
+              // D5 (LIFE-130): seri sayısı, en iyi seri ve esneklik notu yalnız
+              // tercih açıkken görünür; kapalıyken güç ve son 30 gün gösterilir.
+              if (showStreak)
+                LifeHeroCard(
+                  label: r.name,
+                  value: '${stats.currentStreak}',
+                  caption: stats.freezeActive
+                      ? '${s.routineStreakCaption} · ${s.routineFreezeNote}'
+                      : s.routineStreakCaption,
+                  stats: [
+                    LifeHeroStat(
+                      s.routineLongest,
+                      s.routineDaysShort(stats.longestStreak),
+                    ),
+                    LifeHeroStat(
+                      s.routineStrength,
+                      s.rutinPctOf100(stats.strength),
+                    ),
+                    LifeHeroStat(
+                      s.routineLast30,
+                      s.routineDaysShort(stats.last30Count),
+                    ),
+                  ],
+                )
+              else
+                LifeHeroCard(
+                  label: r.name,
+                  value: s.rutinPctOf100(stats.strength),
+                  caption: s.routineStrength,
+                  stats: [
+                    LifeHeroStat(
+                      s.routineLast30,
+                      s.routineDaysShort(stats.last30Count),
+                    ),
+                  ],
+                ),
               const SizedBox(height: 16),
               LifeCard(
                 title: s.routineTodayTitle,
@@ -215,12 +232,13 @@ class RoutineDetailScreen extends ConsumerWidget {
                       s.routineKvFrequency,
                       RoutineFrequency.label(l10n, r.frequency),
                     ),
-                    _KvRow(
-                      s.routineKvStreakType,
-                      r.streakType == 'flexible'
-                          ? l10n.routinesPillGentleStreak
-                          : l10n.routinesPillStrictStreak,
-                    ),
+                    if (showStreak)
+                      _KvRow(
+                        s.routineKvStreakType,
+                        r.streakType == 'flexible'
+                            ? l10n.routinesPillGentleStreak
+                            : l10n.routinesPillStrictStreak,
+                      ),
                     if (r.critical) _KvRow(s.routineKvCritical, s.routineYes),
                     if (reminder != null) _KvRow(s.routineKvReminder, reminder),
                     if (type != null) _KvRow(s.routineKvTracking, type),

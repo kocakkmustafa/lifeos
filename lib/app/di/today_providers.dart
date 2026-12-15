@@ -41,10 +41,12 @@ final todayViewModelProvider = FutureProvider<TodayViewModel>((ref) async {
   final stopwatch = Stopwatch()..start();
 
   final builder = ref.watch(todayBuilderServiceProvider);
-  // Yüklenirken/hatada null → duraklatma yok.
+  // Tercih yüklenirken/hatada seri gizli kalır ve duraklatma yoktur; Bugün
+  // düşmez.
   final prefs = ref.watch(streakPreferencesProvider).value;
   final vm = await builder.buildViewModel(
     DateTime.now(),
+    showStreak: prefs?.enabled ?? false,
     isPaused: prefs?.pausedPredicate(),
   );
 
