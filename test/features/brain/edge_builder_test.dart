@@ -18,8 +18,19 @@ Cell _cell(String id, {DateTime? at}) => Cell(
   provenance: Provenance.userStated,
 );
 
-/// Elle kurulmuş geçerli (status ok) test sonucu.
-/// [n] kapıdaki seri uzunluğuyla eşleşmelidir (varsayılan 6).
+String _day(int d) => '2026-03-${d.toString().padLeft(2, '0')}';
+
+Map<String, double> _asMap(List<double> v) => {
+  for (var i = 0; i < v.length; i++) _day(i + 1): v[i],
+};
+
+/// Üretimdeki yolla (assessLag + applyFdr) hesaplanmış tek testlik aile
+/// sonucu; n ≥ 14 serilerde kapıdan geçen gerçek girdi.
+LagTestResult _scanned(List<double> a, List<double> b) =>
+    applyFdr([assessLag(_asMap(a), _asMap(b), 0)]).single;
+
+/// Elle kurulmuş (status ok) test sonucu; yalnız kapının ret dallarını ve
+/// düzey→ağırlık eşlemesini sınar. [n] seri uzunluğuyla eşleşmelidir.
 LagTestResult _lag(InsightConfidence level, {int n = 6}) => LagTestResult(
   n: n,
   lag: 0,
@@ -178,52 +189,57 @@ void main() {
   });
 
   group('buildCorrelationEdge', () {
-    test(
-      'strong korelasyon → inferred kenar (weight≈|r|, confidence 0.9)',
-      () async {
-        // Tam pozitif lineer ilişki → r=1.0 (strong).
-        final a = <double>[1, 2, 3, 4, 5, 6];
-        final b = <double>[2, 4, 6, 8, 10, 12];
-        final edge = await builder.buildCorrelationEdge(
-          fromCellId: 'x',
-          toCellId: 'y',
-          seriesA: a,
-          seriesB: b,
-          confidence: _lag(InsightConfidence.high),
-        );
-        expect(edge, isNotNull);
-        expect(edge!.id, 'cor:x->y');
-        expect(edge.type, EdgeType.inferred);
-        expect(edge.provenance, Provenance.deterministic);
-        expect(edge.confidence, 0.9);
-        expect(edge.weight, closeTo(1.0, 1e-9)); // |r| ≈ 1
-        expect(edge.rationale, isNotNull);
-        expect(edge.rationale, contains('korelasyon ≠ nedensellik'));
-        // Repo'ya yazıldı.
-        expect(
-          (await repo.edgesOf('x', type: EdgeType.inferred)).single.id,
-          'cor:x->y',
-        );
-      },
-    );
+    test('strong korelasyon + gerçek kapı sonucu (n=30, high) → inferred kenar '
+        '(weight≈|r|, confidence 0.9)', () async {
+      // Tam pozitif lineer ilişki → r=1.0 (strong); high için ≥ 28 gün.
+      final a = <double>[for (var i = 1; i <= 30; i++) i.toDouble()];
+      final b = <double>[for (final v in a) 2 * v];
+      final scanned = _scanned(a, b);
+      expect(scanned.n, 30);
+      expect(scanned.level, InsightConfidence.high);
+      final edge = await builder.buildCorrelationEdge(
+        fromCellId: 'x',
+        toCellId: 'y',
+        seriesA: a,
+        seriesB: b,
+        confidence: scanned,
+      );
+      expect(edge, isNotNull);
+      expect(edge!.id, 'cor:x->y');
+      expect(edge.type, EdgeType.inferred);
+      expect(edge.provenance, Provenance.deterministic);
+      expect(edge.confidence, 0.9);
+      expect(edge.weight, closeTo(1.0, 1e-9)); // |r| ≈ 1
+      expect(edge.rationale, isNotNull);
+      expect(edge.rationale, contains('korelasyon ≠ nedensellik'));
+      // Repo'ya yazıldı.
+      expect(
+        (await repo.edgesOf('x', type: EdgeType.inferred)).single.id,
+        'cor:x->y',
+      );
+    });
 
-    test('candidate korelasyon → inferred kenar (confidence 0.6)', () async {
-      // |r| 0.6..0.85 aralığında olacak bir seri (negatif yönlü kabul).
-      final a = <double>[1, 2, 3, 4, 5, 6, 7];
-      final b = <double>[3, 1, 4, 2, 6, 5, 7]; // gürültülü ama pozitif eğilim
+    test('candidate korelasyon + gerçek kapı sonucu (n=14) → kenar güveni '
+        'düzeyin ağırlığı', () async {
+      // |r| 0.6..0.85 aralığında, gürültülü ama pozitif eğilimli 14 gün.
+      final a = <double>[for (var i = 1; i <= 14; i++) i.toDouble()];
+      final b = <double>[5, 1, 6, 2, 7, 3, 9, 4, 8, 12, 6, 10, 14, 9];
       final result = pearson(a, b); // verdict'i doğrulamak için
       expect(
         result.verdict,
         CorrelationVerdict.candidate,
         reason: 'fikstür candidate aralığında olmalı (|r| 0.6..0.85)',
       );
+      final scanned = _scanned(a, b);
+      expect(scanned.n, 14);
+      expect(scanned.level, InsightConfidence.medium);
 
       final edge = await builder.buildCorrelationEdge(
         fromCellId: 'p',
         toCellId: 'q',
         seriesA: a,
         seriesB: b,
-        confidence: _lag(InsightConfidence.medium, n: 7),
+        confidence: scanned,
       );
       expect(edge, isNotNull);
       expect(edge!.confidence, 0.75);
@@ -327,10 +343,7 @@ void main() {
 
     test('çoklu karşılaştırma: tek başına p<0.05 ama FDR sonrası uncertain '
         '→ kenar yok', () async {
-      String day(int d) => '2026-03-${d.toString().padLeft(2, '0')}';
-      Map<String, double> asMap(List<double> v) => {
-        for (var i = 0; i < v.length; i++) day(i + 1): v[i],
-      };
+      Map<String, double> asMap(List<double> v) => _asMap(v);
       // Hedef çift: Pearson candidate, n=14.
       final a = <double>[for (var i = 1; i <= 14; i++) i.toDouble()];
       final b = <double>[5, 1, 6, 2, 7, 3, 9, 4, 8, 12, 6, 10, 14, 9];

@@ -7,6 +7,8 @@ import 'package:lifeos/features/brain/domain/insight_service.dart';
 /// içgörülerden profil olgusu türetir. Saf ve deterministik; AI kullanmaz.
 ///
 /// Kurallar (docs/design/anlati-alan-mentor.md §6):
+/// - Yalnız FDR + gecikme kapısından geçen içgörüden olgu türetilir
+///   ([confidenceWeight] null değilse); güven o düzeyin ağırlığıdır.
 /// - Her olgu kaynağına bağlıdır ([MemoryFact.sourceRefs] = metrik türleri).
 ///   Kaynak kayıtlar silinip içgörü kaybolunca olgu da silinir; bunu
 ///   [MemoryFactsService.syncDerived] türetilen kümenin dışında kalan olguları
@@ -17,11 +19,6 @@ import 'package:lifeos/features/brain/domain/insight_service.dart';
 ///   kendi dilinde cümleyi [MemoryFact.lagDays] / [MemoryFact.positive]
 ///   alanlarından kurar.
 const int kMaxDerivedFacts = 20;
-
-/// Kapıdan geçmeyen ya da güveni hesaplanmamış ilişkiden türetilen olgunun
-/// güveni; her kapılı düzeyin altında. Olgunun hafızaya girip girmemesi bu
-/// PR'da değişmedi (ürün kararı açık).
-const double kUngatedFactConfidence = 0.5;
 
 /// Kategori anahtarları (tercih ve [MemoryFact.sensitive] için ortak).
 abstract final class MemorySensitive {
@@ -48,6 +45,11 @@ List<MemoryFact> deriveInsightFacts(
   final out = <MemoryFact>[];
   for (final ins in insights) {
     if (out.length >= max) break;
+    // FDR + gecikme kapısından geçmeyen (ya da güveni hesaplanmamış) ilişki
+    // olgu olmaz: hafızaya, isteme ve mentör bildirimine girmez. Önceden
+    // türetilmiş olgusu syncDerived'da kümenin dışında kaldığı için silinir.
+    final confidence = confidenceWeight(ins.confidence);
+    if (confidence == null) continue;
     final cats = {
       sensitiveOfDomain(domains[ins.metricA]),
       sensitiveOfDomain(domains[ins.metricB]),
@@ -67,7 +69,7 @@ List<MemoryFact> deriveInsightFacts(
             '(n=${ins.n}, r=${ins.r.toStringAsFixed(2)}). '
             'Correlation, not causation.',
         category: 'insight',
-        confidence: confidenceWeight(ins.confidence) ?? kUngatedFactConfidence,
+        confidence: confidence,
         addedAt: now.toIso8601String(),
         derivedKey: ins.key,
         sourceRefs: [ins.metricA, ins.metricB],
