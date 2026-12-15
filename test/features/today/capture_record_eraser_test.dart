@@ -574,6 +574,75 @@ void main() {
     },
   );
 
+  void sequentialLocker() {
+    var tail = Future<void>.value();
+    RecordErasureHook.locker =
+        <T>(Iterable<String> ids, Future<T> Function() body) {
+          final run = tail.then((_) => body());
+          tail = run.then((_) {}, onError: (_) {});
+          return run;
+        };
+    addTearDown(() => RecordErasureHook.locker = null);
+  }
+
+  test('LIFE-099c2b2: eşzamanlı iki erase iki eşdeğer su kaydında ikisini de '
+      'siler (ikinci gövde kalan eşdeğeri yeniden seçer)', () async {
+    final a = await w.write('250 ml su içtim');
+    final b = await w.write('250 ml su içtim');
+    expect(w.health, hasLength(2));
+    sequentialLocker();
+    final r = await Future.wait([
+      eraser.erase(a.single),
+      eraser.erase(b.single),
+    ]);
+    expect(r, everyElement(CaptureEraseOutcome.erased));
+    expect(w.health, isEmpty, reason: 'h2 kalmadı');
+    expect(w.candidates, hasLength(0));
+    expect(await w.brainCount, 0);
+  });
+
+  test('LIFE-099c2b2: eşzamanlı iki erase tek defterli harcama kaydında bir '
+      'erased bir notFound verir, katkı bir kez düşer', () async {
+    final a = await w.write('market 450 ₺ harcadım');
+    await w.write('taksi 120 ₺ harcadım');
+    sequentialLocker();
+    final r = await Future.wait([
+      eraser.erase(a.single),
+      eraser.erase(a.single),
+    ]);
+    expect(
+      r,
+      unorderedEquals([
+        CaptureEraseOutcome.erased,
+        CaptureEraseOutcome.notFound,
+      ]),
+    );
+    expect(w.finance, hasLength(1));
+    expect((await w.brain.cellById(captureSpendingId))!.data['value'], 120);
+  });
+
+  test('LIFE-099c2b2: A hesabının kartı B aktifken silinmez (blocked, B ve A '
+      'kayıtları yerinde)', () async {
+    final s = await w.write('250 ml su içtim'); // A = misafir
+    final before = ScopeService.currentUserId();
+    addTearDown(() => ScopeService.setCurrentUserId(before));
+    ScopeService.setCurrentUserId('user-b');
+    // B'nin aynı gün/değer/quick_capture kaydı.
+    w.health.add(
+      DailyEntry(
+        id: 'b-rec',
+        date: captureDay,
+        trackerType: TrackerTypes.hydrationMl,
+        value: 250,
+        source: 'quick_capture',
+      ),
+    );
+    expect(await eraser.erase(s.single), CaptureEraseOutcome.blocked);
+    expect(w.health, hasLength(2));
+    expect(w.candidates, hasLength(1));
+    expect(await w.brainCount, 1);
+  });
+
   test('sahip kimliği boşsa aday satırına dokunulmaz', () async {
     final s = (await w.write('250 ml su içtim')).single;
     final noOwner = CaptureRecordSpec(
