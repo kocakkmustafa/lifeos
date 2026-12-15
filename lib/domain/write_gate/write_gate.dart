@@ -241,20 +241,30 @@ class WriteGate {
 
   static final RegExp _hiveBoxName = RegExp(r'^[a-z0-9_]+$');
 
-  /// Hedef `'kutu/anahtar'`: kutu `[a-z0-9_]+`, `/` var, anahtar boş değil.
-  /// (Domain data'yı import edemez; HiveDataExecutor.parseTarget'ın yerel
-  /// ve daha gevşek karşılığı: ASCII/uzunluk denetimi yürütücüdedir.)
-  static bool _validHiveTarget(String t) {
+  /// Hedef `'kutu/kapsam/kimlik'`: kutu `[a-z0-9_]+`, kapsam ve kimlik boş
+  /// değil, ikisinde de `'::'` yok (`HiveService._scopedKey` ayracı), kimlik
+  /// [recordId]'ye eşit (günlük satırı ile Recovery/kalıcı silme aynı kaydı
+  /// gösterir). (Domain data'yı import edemez; yürütücü denetiminin yerel
+  /// karşılığı: ASCII/uzunluk denetimi yürütücüdedir.)
+  static bool _validHiveTarget(String t, String recordId) {
     final i = t.indexOf('/');
     if (i <= 0 || i == t.length - 1) return false;
-    return _hiveBoxName.hasMatch(t.substring(0, i));
+    if (!_hiveBoxName.hasMatch(t.substring(0, i))) return false;
+    final key = t.substring(i + 1);
+    final j = key.indexOf('/');
+    if (j <= 0 || j == key.length - 1) return false;
+    final scope = key.substring(0, j);
+    final id = key.substring(j + 1);
+    if (scope.contains('::') || id.contains('::')) return false;
+    return id == recordId;
   }
 
   /// SAF: tek Hive adımlı plan (LIFE-099 c2b3). Registry doğrulaması yok;
   /// yük olduğu gibi adıma konur. Revizyon denetimi yok (`expectedRevision`
   /// null). create var olan kayda ÇAKIŞMA verir (commit `rejected`, kayıt
   /// değişmez); update/delete'te varlık denetimi yoktur. Ret: boş anahtar/kimlik, onaysız AI, create/update'te boş yük,
-  /// bozuk hedef (invalidRecord).
+  /// bozuk hedef, boş kapsam, '::' içeren hedef ya da hedef kimliği
+  /// recordId'den farklı (invalidRecord).
   static PlanResult planHive(HiveWriteRequest r, WriteContext ctx) {
     final bad = <WriteViolation>[];
     if (r.idempotencyKey.trim().isEmpty) {
@@ -264,7 +274,7 @@ class WriteGate {
     if (r.source == WriteSource.ai && r.origin == WriteOrigin.unconfirmed) {
       bad.add(WriteViolation.unconfirmedAiOrigin);
     }
-    if (!_validHiveTarget(r.target) ||
+    if (!_validHiveTarget(r.target, r.recordId) ||
         (r.op != WriteOp.delete && r.payload.isEmpty)) {
       bad.add(WriteViolation.invalidRecord);
     }
