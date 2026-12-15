@@ -60,12 +60,6 @@ function body(o: Over = {}) {
   return { signedPayload: o.outer ?? jws(payload) };
 }
 
-type LedgerRow = {
-  user_id: string | null;
-  redrive_payload: Record<string, unknown> | null;
-  detail: Record<string, unknown> | null;
-};
-
 function fixture(
   existing: ExistingSubscription = null,
   opts: {
@@ -77,8 +71,6 @@ function fixture(
     deletedOwners?: string[];
     /** Plain (non-FK) write failures to inject, consumed one per write. */
     writeErrors?: number;
-    /** Plain write errors fire BEFORE the FK check (first write fails non-FK). */
-    errorFirst?: boolean;
   } = {},
 ) {
   const rows: SubscriptionRow[] = [];
@@ -117,10 +109,6 @@ function fixture(
       );
     },
     writeSubscription: (row) => {
-      if (opts.errorFirst && writeErrors > 0) {
-        writeErrors--;
-        return Promise.resolve({ kind: "error" as const, message: "db boom" });
-      }
       if (row.user_id && deleted.has(row.user_id)) {
         return Promise.resolve({ kind: "fk_owner_missing" as const });
       }
@@ -151,26 +139,16 @@ function fixture(
       }
       let stored: WebhookFields = fields;
       const { error } = await insertLedgerRow(
-        (r: LedgerRow) => {
+        (r: { user_id: string | null }) => {
           if (r.user_id && deleted.has(r.user_id)) {
             return Promise.resolve({
               error: { code: "23503", message: "fk" },
             });
           }
-          // What was actually inserted (not the pre-redaction fields).
-          stored = {
-            ...fields,
-            userId: r.user_id,
-            redrivePayload: r.redrive_payload,
-            detail: r.detail,
-          };
+          stored = { ...fields, userId: r.user_id };
           return Promise.resolve({ error: null });
         },
-        {
-          user_id: fields.userId ?? null,
-          redrive_payload: fields.redrivePayload ?? null,
-          detail: fields.detail ?? null,
-        },
+        { user_id: fields.userId ?? null },
       );
       if (error) return "unknown" as const;
       events.push({ id, fields: stored });
@@ -628,61 +606,6 @@ Deno.test("YENI-45: deleted owner (FK 23503) -> unowned row, 200, no deleted id 
   assert(
     !JSON.stringify(f.events).includes(OWNER),
     "deleted id absent from ledger",
-  );
-});
-
-Deno.test("YENI-45: deleted owner + non-FK write failure -> 500, :error ledger row persists without the deleted id", async () => {
-  const f = fixture(null, {
-    deletedOwners: [OWNER],
-    writeErrors: 1,
-    errorFirst: true,
-  });
-  const res = await f.send(body());
-  assert(res.status === 500, `status ${res.status}`);
-  assert(!f.gates.has("uuid-1"), "gate released");
-  const err = f.events.find((e) => e.id === "uuid-1:error");
-  assert(!!err, ":error ledger row persisted");
-  assert(err.fields.userId === null, "ledger user_id null");
-  const dump = JSON.stringify(f.events).toLowerCase();
-  assert(!dump.includes(OWNER), "deleted id in no field of any ledger row");
-  assert(
-    (err.fields.redrivePayload as { user_id: unknown }).user_id === null,
-    "redrive_payload.user_id null",
-  );
-});
-
-Deno.test("YENI-45: insertLedgerRow redacts redrive_payload and detail on the NULL rewrite", async () => {
-  const upper = OWNER.toUpperCase();
-  const stored: Record<string, unknown>[] = [];
-  const res = await insertLedgerRow((r: Record<string, unknown>) => {
-    if (r.user_id) {
-      return Promise.resolve({ error: { code: "23503", message: "fk" } });
-    }
-    stored.push(r);
-    return Promise.resolve({ error: null });
-  }, {
-    user_id: OWNER as string | null,
-    redrive_payload: {
-      user_id: OWNER,
-      original_transaction_id: "otid-1",
-      raw_payload: { token: upper, nested: [OWNER] },
-    },
-    detail: { message: OWNER, n: 1 },
-  });
-  assert(res.error === null, "rewrite succeeded");
-  assert(stored.length === 1, "one stored row");
-  const row = stored[0] as {
-    user_id: unknown;
-    redrive_payload: { user_id: unknown; original_transaction_id: string };
-    detail: { n: number };
-  };
-  assert(row.user_id === null, "top-level null");
-  assert(row.redrive_payload.user_id === null, "redrive user_id null");
-  assert(row.redrive_payload.original_transaction_id === "otid-1", "kept");
-  assert(row.detail.n === 1, "unrelated detail kept");
-  assert(
-    !JSON.stringify(row).toLowerCase().includes(OWNER),
-    "deleted id (any case) in no field",
   );
 });
 

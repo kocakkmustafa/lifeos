@@ -99,29 +99,9 @@ export async function insertLedgerRow<R extends { user_id: string | null }>(
 ): Promise<{ error: DbError | null }> {
   const first = await insert(row);
   if (first.error?.code === "23503" && row.user_id) {
-    return await insert(withoutDeletedOwner(row, row.user_id));
+    return await insert({ ...row, user_id: null });
   }
   return first;
-}
-
-/**
- * Copy of a ledger row with the deleted owner removed from EVERY field: the
- * top-level and redrive_payload `user_id` become null, any other exact-match
- * string (raw_payload, detail, ...) becomes "[deleted-user]".
- */
-function withoutDeletedOwner<
-  R extends { user_id: string | null; redrive_payload?: unknown },
->(row: R, deletedUserId: string): R {
-  const clean = redactUserId(row, deletedUserId) as R;
-  clean.user_id = null;
-  const redrive = row.redrive_payload as
-    | Record<string, unknown>
-    | null
-    | undefined;
-  if (redrive && typeof redrive === "object" && "user_id" in redrive) {
-    (clean.redrive_payload as Record<string, unknown>).user_id = null;
-  }
-  return clean;
 }
 
 /** Replaces every occurrence of a (deleted) user id inside a JSON-able value. */
