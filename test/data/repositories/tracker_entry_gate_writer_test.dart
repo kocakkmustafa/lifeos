@@ -167,4 +167,87 @@ void main() {
       expect(await applied(), isEmpty);
     },
   );
+
+  test('kapı bağlı ama Drift kapalı (güvenli silme/aktarım sonrası): ham '
+      'istisna kaydı düşürmez, doğrudan yol yazar', () async {
+    // Bellek içi Drift kapandıktan sonra yeniden açılır; kapalı üretim DB'si
+    // günlük okumasında fırlatır: bu davranış alt sınıfla taklit edilir.
+    TrackerEntryGateWriter.executor = _ClosedJournal(exec);
+    final id = await TrackerEntryWriter.addEntryWithId(
+      trackerId: 'tr-1',
+      occurredAt: DateTime(2026, 12, 15, 9),
+      valueNum: 6,
+    );
+    final raw = HiveService.readEntry(id)!;
+    expect(raw['valueNum'], 6);
+    expect(raw['localSyncCreated'], true);
+  });
+
+  test('kapı bağlı, ters bilgi anahtarı yok (rejected): kapı hiçbir şey '
+      'yazmaz, doğrudan yol yazar', () async {
+    TrackerEntryGateWriter.executor = DriftJournalExecutor(
+      journal: DriftWriteJournalStore(db),
+      data: TrackerHiveExecutor(others: FakeExecutor()),
+      inverseCipher: AesGcmInverseCipher(() async => Uint8List(0)),
+    );
+    final id = await TrackerEntryWriter.addEntryWithId(
+      trackerId: 'tr-1',
+      occurredAt: DateTime(2026, 12, 15, 9),
+      valueNum: 8,
+    );
+    expect(HiveService.readEntry(id)!['valueNum'], 8);
+    expect(await applied(), isEmpty);
+  });
+
+  test('kapı bağlı: JSON\'a çevrilemeyen meta kaydı düşürmez', () async {
+    TrackerEntryGateWriter.executor = exec;
+    final id = await TrackerEntryWriter.addEntryWithId(
+      trackerId: 'tr-1',
+      occurredAt: DateTime(2026, 12, 15, 9),
+      valueNum: double.nan,
+    );
+    expect(HiveService.readEntry(id), isNotNull);
+  });
+
+  test('kapı bağlı: adım yazımı başarısız (rolledBack) → StateError, kayıt '
+      'yazılmaz', () async {
+    TrackerEntryGateWriter.executor = DriftJournalExecutor(
+      journal: DriftWriteJournalStore(db),
+      data: _BoomData(),
+      inverseCipher: AesGcmInverseCipher(
+        () async => Uint8List.fromList(List<int>.generate(32, (i) => i + 9)),
+      ),
+    );
+    await expectLater(
+      TrackerEntryWriter.addEntryWithId(
+        trackerId: 'tr-1',
+        occurredAt: DateTime(2026, 12, 15, 9),
+        valueNum: 7,
+      ),
+      throwsStateError,
+    );
+    expect(HiveService.readTrackerEntries(), isEmpty);
+  });
+}
+
+/// Kapanmış Drift: günlük okuma/yazma StateError atar.
+class _ClosedJournal extends DriftJournalExecutor {
+  _ClosedJournal(DriftJournalExecutor e)
+    : super(journal: e.journal, data: e.data, inverseCipher: e.inverseCipher!);
+
+  @override
+  Future<JournalEntry?> getJournal(String journalId) =>
+      throw StateError('database closed');
+  @override
+  Future<void> putJournal(JournalEntry entry) =>
+      throw StateError('database closed');
+}
+
+/// İzci adımının yazımı Exception atar; kapı telafi eder (rolledBack).
+class _BoomData extends TrackerHiveExecutor {
+  _BoomData() : super(others: FakeExecutor());
+
+  @override
+  Future<void> write(StoreKind store, String target, Map<String, Object?> p) =>
+      throw Exception('boom');
 }

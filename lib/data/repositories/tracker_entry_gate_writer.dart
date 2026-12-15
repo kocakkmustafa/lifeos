@@ -10,10 +10,14 @@
 /// Kapı bağlı değilken ([executor] null: test, kapı kurulumu henüz bitmemiş ya
 /// da başarısız): ESKİ doğrudan yol (`HiveService.writeTrackerEntry`). Bu
 /// bilinçli bir geçiştir: kurulum hatası kullanıcının kaydını düşürmez, davranış
-/// bugünküyle aynı kalır ve dilim geri alınabilir. Kompozisyon kökü
+/// bugünküyle aynı kalır ve dilim geri alınabilir. Aynı gerekçeyle kapı bağlıyken
+/// commit ham istisna atarsa (ör. güvenli silme/aktarım sonrası kapanmış Drift)
+/// ya da `rejected` dönerse (kapı hiçbir şey yazmadı) eski yol yazar;
+/// `rolledBack`/`failed` ise StateError. Kompozisyon kökü
 /// (`lib/app/di/write_gate_runtime.dart`) [executor]'ı bağlar ve çözer.
 library;
 
+import 'package:flutter/foundation.dart';
 import 'package:uuid/uuid.dart';
 
 import 'package:lifeos/core/storage/hive_service.dart';
@@ -38,16 +42,14 @@ abstract final class TrackerEntryGateWriter {
     bool? pendingSync,
     bool? locallyCreated,
   }) async {
+    Future<void> direct() => HiveService.writeTrackerEntry(
+      id,
+      data,
+      pendingSync: pendingSync,
+      locallyCreated: locallyCreated,
+    );
     final ex = executor;
-    if (ex == null) {
-      await HiveService.writeTrackerEntry(
-        id,
-        data,
-        pendingSync: pendingSync,
-        locallyCreated: locallyCreated,
-      );
-      return;
-    }
+    if (ex == null) return direct();
     final trackerId = data['trackerId'] ?? data['categoryId'];
     if (HiveService.isPermanentlyErased(
       id,
@@ -77,7 +79,22 @@ abstract final class TrackerEntryGateWriter {
     if (plan == null) {
       throw StateError('tracker entry write rejected: ${res.violations}');
     }
-    final result = await WriteGate.commit(plan, ex);
+    final WriteResult result;
+    try {
+      result = await WriteGate.commit(plan, ex);
+    } catch (e) {
+      // Kapının kendisi çöktü (kapalı/yeniden açılmış Drift, JSON'a
+      // çevrilemeyen değer, günlük hatası): kullanıcının kaydı düşmez, eski
+      // doğrudan yol yazar. Yalnız tür adı; değer yok.
+      debugPrint('tracker_entry_gate: kapı hatası ${e.runtimeType}, doğrudan');
+      return direct();
+    }
+    // rejected = kapı hiçbir şey yazmadı (ör. ters bilgi anahtarı yok):
+    // eski yol (her zaman yazar) korunur.
+    if (result.status == WriteStatus.rejected) {
+      debugPrint('tracker_entry_gate: kapı reddetti, doğrudan');
+      return direct();
+    }
     if (!result.ok) {
       throw StateError('tracker entry write ${result.status.name}');
     }
