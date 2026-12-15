@@ -83,6 +83,32 @@ void main() {
     });
   });
 
+  test('rate limit with Retry-After names the wait (LIFE-177g)', () {
+    final en = lookupAppLocalizations(const Locale('en'));
+    final tr = lookupAppLocalizations(const Locale('tr'));
+    const wait = RateLimitedFailure(retryAfter: Duration(seconds: 30));
+    const one = RateLimitedFailure(retryAfter: Duration(seconds: 1));
+    expect(
+      appFailureMessage(en, wait).action,
+      'Try again in about 30 seconds.',
+    );
+    expect(appFailureMessage(en, one).action, 'Try again in about 1 second.');
+    expect(
+      appFailureMessage(tr, wait).action,
+      'Yaklaşık 30 saniye sonra tekrar dene.',
+    );
+    expect(appFailureMessage(en, wait).canRetry, isTrue);
+    // No wait known: the old text, unchanged.
+    expect(
+      appFailureMessage(en, const RateLimitedFailure()).action,
+      'Wait a moment, then try again.',
+    );
+    expect(
+      appFailureMessage(tr, const RateLimitedFailure()).action,
+      'Biraz bekleyip tekrar dene.',
+    );
+  });
+
   test('appFailure key set is identical in all arb files', () {
     final files = Directory('lib/l10n')
         .listSync()
@@ -97,7 +123,8 @@ void main() {
     final reference = keysOf(
       files.firstWhere((f) => f.path.endsWith('app_en.arb')),
     );
-    expect(reference.length, 25); // 24 + appFailureDetailsLabel (LIFE-177c)
+    // 24 + appFailureDetailsLabel (LIFE-177c) + RateLimitedActionAfter (177g)
+    expect(reference.length, 26);
     for (final f in files) {
       expect(keysOf(f), reference, reason: f.path);
       final map = jsonDecode(f.readAsStringSync()) as Map<String, dynamic>;

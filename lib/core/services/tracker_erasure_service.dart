@@ -103,9 +103,11 @@ abstract final class TrackerErasureService {
           case 'tracker':
             await HiveService.deleteTracker(id);
         }
-        lease.checkCurrent();
         // Dayanak §3: kalıcı silme ilgili günlük ters bilgisini de siler.
+        // Silme gerçekleştiyse erased HER durumda çağrılır (kira iptali
+        // ters bilgiyi günlükte bırakıp Recovery'ye diriltme fırsatı vermez).
         await RecordErasureHook.erased(id);
+        lease.checkCurrent();
       });
     }
   }

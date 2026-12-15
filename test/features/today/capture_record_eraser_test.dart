@@ -5,6 +5,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lifeos/core/services/scope_service.dart';
 import 'package:lifeos/core/storage/record_erasure_hook.dart';
+import 'package:lifeos/features/brain/domain/cell.dart';
 import 'package:lifeos/features/finance/data/models/finance_models.dart';
 import 'package:lifeos/features/today/data/models/daily_entry.dart';
 import 'package:lifeos/features/today/domain/capture_record_eraser.dart';
@@ -134,6 +135,18 @@ void main() {
     expect(hooked, isEmpty);
   });
 
+  test('LIFE-099c2b2: kilit beklerken hesap değişirse harcama silinmez ve '
+      'beyin katkısı düşülmez', () async {
+    final s = await w.write('market 450 ₺ harcadım');
+    final before = await w.brainCount;
+    expect(before, 1);
+    final hooked = await switchAccountWhileLocked();
+    expect(await eraser.erase(s.single), CaptureEraseOutcome.blocked);
+    expect(w.finance, hasLength(1));
+    expect(await w.brainCount, before, reason: 'katkı korunmalı');
+    expect(hooked, isEmpty);
+  });
+
   test('LIFE-099c2b2: kilit beklerken hesap değişirse tahlil silinmez '
       '(blocked, kanca çağrılmaz)', () async {
     w.labs['lab-1'] = {'id': 'lab-1', 'markerId': 'hb', 'value': 13.5};
@@ -179,6 +192,147 @@ void main() {
     expect(await eraser.erase(b.single), CaptureEraseOutcome.erased);
     expect(await w.empty, isTrue);
   });
+
+  test('harcama: silme adımı fırlatırsa yeniden deneme tamamlar, çift düşme '
+      'olmaz', () async {
+    final a = await w.write('market 450 ₺ harcadım');
+    final b = await w.write('taksi 120 ₺ harcadım');
+    final flaky = _FlakyBrain(w)..failDelete = true;
+    final e = CaptureRecordEraser(flaky);
+    await expectLater(e.erase(a.single), throwsA(isA<StateError>()));
+    expect(w.finance, hasLength(2), reason: 'kayıt durur');
+    var cell = (await w.brain.cellById(captureSpendingId))!;
+    expect(cell.data['value'], 120, reason: 'katkı önceden düşüldü');
+    flaky.failDelete = false;
+    expect(await e.erase(a.single), CaptureEraseOutcome.erased);
+    expect(w.finance.single.amount, 120);
+    cell = (await w.brain.cellById(captureSpendingId))!;
+    expect(cell.data['value'], 120);
+    expect((cell.data['contributions'] as Map).length, 1);
+    expect(await e.traces(a.single), isEmpty);
+    expect(await e.erase(b.single), CaptureEraseOutcome.erased);
+    expect(await w.empty, isTrue);
+  });
+
+  test('harcama: defterli yolda beyin yazımı çökerse yeniden deneme çift '
+      'düşme olmadan tamamlanır', () async {
+    final a = await w.write('market 450 ₺ harcadım');
+    final b = await w.write('taksi 120 ₺ harcadım');
+    final flaky = _FlakyBrain(w)..failPut = true;
+    final e = CaptureRecordEraser(flaky);
+    await expectLater(e.erase(a.single), throwsA(isA<StateError>()));
+    expect(w.finance, hasLength(2), reason: 'kayıt durur');
+    flaky.failPut = false;
+    expect(await e.erase(a.single), CaptureEraseOutcome.erased);
+    expect(w.finance.single.amount, 120);
+    final cell = (await w.brain.cellById(captureSpendingId))!;
+    expect(cell.data['value'], 120, reason: 'çift düşme yok');
+    expect((cell.data['contributions'] as Map).length, 1);
+    expect(await e.erase(b.single), CaptureEraseOutcome.erased);
+    expect(await w.empty, isTrue);
+  });
+
+  // Eski (deftersiz, toplamlı) harcama hücresi: katkı defterini söker.
+  Future<void> stripLedger() async {
+    final c = (await w.brain.cellById(captureSpendingId))!;
+    await w.putBrainCell(
+      c.copyWith(
+        data: {
+          for (final e in c.data.entries)
+            if (e.key != 'contributions' && e.key != 'base') e.key: e.value,
+        },
+      ),
+    );
+  }
+
+  test('harcama: deftersiz hücrede normal silme toplamı düşürür', () async {
+    final a = await w.write('market 450 ₺ harcadım');
+    final b = await w.write('taksi 120 ₺ harcadım');
+    await stripLedger();
+    expect(await eraser.erase(a.single), CaptureEraseOutcome.erased);
+    expect(w.finance.single.amount, 120);
+    final cell = (await w.brain.cellById(captureSpendingId))!;
+    expect(cell.data['value'], 120);
+    expect(cell.data['contributions'], isNull);
+    expect(await eraser.erase(b.single), CaptureEraseOutcome.erased);
+    expect(await w.empty, isTrue);
+  });
+
+  test('harcama: deftersiz hücrede kilit beklerken hesap değişirse blocked, '
+      'toplam ve kayıt yerinde', () async {
+    final a = await w.write('market 450 ₺ harcadım');
+    await w.write('taksi 120 ₺ harcadım');
+    await stripLedger();
+    final owner = ScopeService.currentUserId();
+    final hooked = await switchAccountWhileLocked();
+    expect(await eraser.erase(a.single), CaptureEraseOutcome.blocked);
+    ScopeService.setCurrentUserId(owner);
+    expect(w.finance, hasLength(2));
+    final cell = (await w.brain.cellById(captureSpendingId))!;
+    expect(cell.data['value'], 570);
+    expect(hooked, isEmpty);
+  });
+
+  test('harcama: deftersiz hücrede düşüm kilit gövdesinde ve kayıt silindikten '
+      'sonra yapılır', () async {
+    final a = await w.write('market 450 ₺ harcadım');
+    await w.write('taksi 120 ₺ harcadım');
+    await stripLedger();
+    var inside = false;
+    RecordErasureHook.locker =
+        <T>(Iterable<String> ids, Future<T> Function() body) async {
+          inside = true;
+          try {
+            return await body();
+          } finally {
+            inside = false;
+          }
+        };
+    addTearDown(() => RecordErasureHook.locker = null);
+    final flaky = _FlakyBrain(w);
+    var puts = 0;
+    var putInside = false;
+    var financeAtPut = -1;
+    flaky.onBrainWrite = () {
+      puts++;
+      putInside = inside;
+      financeAtPut = w.finance.length;
+    };
+    final e = CaptureRecordEraser(flaky);
+    expect(await e.erase(a.single), CaptureEraseOutcome.erased);
+    expect(puts, 1);
+    expect(putInside, isTrue, reason: 'düşüm kilit gövdesinde');
+    expect(financeAtPut, 1, reason: 'önce kayıt silindi, sonra düşüm');
+  });
+
+  test('harcama: aynı tutarlı iki harcamadan biri silinince ötekinin katkısı '
+      'korunur', () async {
+    final a = await w.write('market 450 ₺ harcadım');
+    await w.write('market 450 ₺ harcadım');
+    expect(w.finance, hasLength(2));
+    expect(await eraser.erase(a.single), CaptureEraseOutcome.erased);
+    expect(w.finance, hasLength(1));
+    final cell = (await w.brain.cellById(captureSpendingId))!;
+    expect(cell.data['value'], 450);
+    expect((cell.data['contributions'] as Map).keys, [w.finance.single.id]);
+  });
+
+  test(
+    'harcama: hiç var olmamış kimlik notFound, beyin hücresi değişmez',
+    () async {
+      await w.write('market 450 ₺ harcadım');
+      final before = (await w.brain.cellById(captureSpendingId))!.data;
+      final ghost = CaptureRecordSpec(
+        kind: EraseKind.expense,
+        day: captureDay,
+        amount: 450,
+        raw: 'hiç yazılmamış not',
+      );
+      expect(await eraser.erase(ghost), CaptureEraseOutcome.notFound);
+      expect((await w.brain.cellById(captureSpendingId))!.data, before);
+      expect(w.finance, hasLength(1));
+    },
+  );
 
   test('gelir: Hive + Drift + aday', () async {
     final s = await w.write('maaş 30000 ₺ yattı');
@@ -364,4 +518,50 @@ void main() {
     expect(await eraser.erase(s.single), CaptureEraseOutcome.erased);
     expect(w.health.single.id, 'manual');
   });
+}
+
+/// Beyin hücresi yazımı ([failPut] iken) fırlatan sarmalayıcı; gerisi dünyaya.
+class _FlakyBrain implements CaptureEraseStores {
+  _FlakyBrain(this._w);
+  final CaptureWorld _w;
+  bool failPut = false;
+  bool failDelete = false;
+  void Function()? onBrainWrite;
+
+  @override
+  Future<void> putBrainCell(Cell cell) async {
+    if (failPut) throw StateError('beyin yazımı çöktü');
+    onBrainWrite?.call();
+    await _w.putBrainCell(cell);
+  }
+
+  @override
+  Future<List<DailyEntry>> healthEntries(DateTime day) => _w.healthEntries(day);
+  @override
+  Future<void> deleteHealthEntry(String id, DateTime day) =>
+      _w.deleteHealthEntry(id, day);
+  @override
+  Future<List<DailyFinanceEntry>> financeEntries(DateTime day) =>
+      _w.financeEntries(day);
+  @override
+  Future<void> deleteFinanceEntry(String id, DateTime day) async {
+    if (failDelete) throw StateError('finans silme çöktü');
+    await _w.deleteFinanceEntry(id, day);
+  }
+
+  @override
+  Future<bool> journalHas(String id) => _w.journalHas(id);
+  @override
+  String spendingCellId(DateTime day) => _w.spendingCellId(day);
+  @override
+  Future<Cell?> brainCell(String id) => _w.brainCell(id);
+  @override
+  Future<void> removeBrainCell(String id) => _w.removeBrainCell(id);
+  @override
+  Future<void> removeCandidate(String id, String ownerRef) =>
+      _w.removeCandidate(id, ownerRef);
+  @override
+  Future<bool> bloodworkExists(String id) => _w.bloodworkExists(id);
+  @override
+  Future<void> deleteBloodworkEntry(String id) => _w.deleteBloodworkEntry(id);
 }

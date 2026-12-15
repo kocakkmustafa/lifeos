@@ -21,6 +21,12 @@ import {
 import { serviceKeyFor } from "../_shared/service_key.ts";
 import type { SubscriptionRow } from "../_shared/types.ts";
 import { verifyAppleJws } from "./verify.ts";
+import { isVerifyPath, sessionUserFrom } from "../_shared/user_auth.ts";
+import {
+  fetchAppleSubscriptionStatus,
+  fetchAppleTransactionInfo,
+} from "./app_store_api.ts";
+import { createAppleVerifyHandler } from "./purchase_verify.ts";
 
 const APPLE_BUNDLE_ID = Deno.env.get("APPLE_BUNDLE_ID") ??
   "com.mustafakaankocak.lifeos";
@@ -39,24 +45,61 @@ function client() {
   });
 }
 
-Deno.serve(createAppleHandler({
+async function findExisting(originalTransactionId: string) {
+  const { data, error } = await client().from("subscriptions")
+    .select("user_id, store_event_at")
+    .eq("store", "apple").eq("original_transaction_id", originalTransactionId)
+    .maybeSingle();
+  // Fail closed: if ownership cannot be read, do not write.
+  if (error) throw new Error(`existing_lookup_failed: ${error.message}`);
+  return data;
+}
+
+const webhook = createAppleHandler({
   bundleId: APPLE_BUNDLE_ID,
   allowedEnvironments: APPLE_ALLOWED_ENVIRONMENTS,
   verifyJws: (jws) => verifyAppleJws(jws),
-  findExisting: async (originalTransactionId) => {
-    const { data, error } = await client().from("subscriptions")
-      .select("user_id, store_event_at")
-      .eq("store", "apple").eq("original_transaction_id", originalTransactionId)
-      .maybeSingle();
-    // Fail closed: if ownership cannot be read, do not write.
-    if (error) throw new Error(`existing_lookup_failed: ${error.message}`);
-    return data;
-  },
+  findExisting,
   writeSubscription,
   recordEvent: recordWebhookEvent,
   releaseEvent: deleteWebhookEvent,
   settleEvent: markWebhookOutcome,
-}));
+});
+
+// LIFE-182: `<function url>/verify` is the signed-in user's purchase check. The
+// platform keeps verify_jwt=false (the webhook has no Supabase JWT), so this
+// route demands the user's session JWT in code (_shared/user_auth.ts).
+const appleApiCredentials = () => ({
+  keyId: Deno.env.get("APPLE_IAP_KEY_ID") ?? "",
+  issuerId: Deno.env.get("APPLE_IAP_ISSUER_ID") ?? "",
+  privateKeyPem: Deno.env.get("APPLE_IAP_PRIVATE_KEY") ?? "",
+  bundleId: APPLE_BUNDLE_ID,
+});
+
+const verifyPurchase = createAppleVerifyHandler({
+  bundleId: APPLE_BUNDLE_ID,
+  allowedEnvironments: APPLE_ALLOWED_ENVIRONMENTS,
+  getUser: async (jwt) => {
+    return sessionUserFrom(await client().auth.getUser(jwt));
+  },
+  fetchStatus: (transactionId) =>
+    fetchAppleSubscriptionStatus(
+      transactionId,
+      appleApiCredentials(),
+      APPLE_ALLOWED_ENVIRONMENTS,
+    ),
+  fetchTransactionInfo: (transactionId, environment) =>
+    fetchAppleTransactionInfo(
+      transactionId,
+      environment,
+      appleApiCredentials(),
+    ),
+  verifyJws: (jws) => verifyAppleJws(jws),
+  findExisting,
+  writeSubscription,
+});
+
+Deno.serve((req) => isVerifyPath(req) ? verifyPurchase(req) : webhook(req));
 
 /**
  * First-owner-wins write in statements that are each atomic in Postgres

@@ -111,6 +111,24 @@ void main() {
     },
   );
 
+  test(
+    'LIFE-099c2b2: silmeden sonra kira iptal olsa da erased çağrılır',
+    () async {
+      await seed('tracker-l', archived: true);
+      // Silme olayı gelir gelmez hesap değişir: silmeden SONRAki kira
+      // denetimi fırlatır; ters bilgi yine de boşaltılmalıdır.
+      final sub = Hive.box<Map>('lifeos_categories').watch().listen((e) {
+        if (e.deleted) ScopeService.setCurrentUserId('other-owner');
+      });
+      addTearDown(sub.cancel);
+      await expectLater(
+        TrackerErasureService.deleteArchived(['tracker-l']),
+        throwsA(isA<BackupOperationCancelled>()),
+      );
+      expect(erased, contains('tracker-l'));
+    },
+  );
+
   test('arşivde olmayan izci silinmez: kanca çağrılmaz', () async {
     await seed('tracker-live', archived: false);
     final r = await TrackerErasureService.deleteArchived(['tracker-live']);

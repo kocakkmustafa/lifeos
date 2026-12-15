@@ -8,6 +8,7 @@ import 'package:lifeos/domain/write_gate/journal_entry.dart';
 import 'package:lifeos/domain/write_gate/recovery.dart';
 import 'package:lifeos/domain/write_gate/write_gate.dart';
 import 'package:lifeos/domain/write_gate/write_lock.dart';
+import 'package:lifeos/domain/write_gate/write_types.dart';
 
 import 'write_gate_test_support.dart';
 
@@ -95,6 +96,33 @@ void main() {
       expect(ex.writeLog, isEmpty);
       expect(ex.data, isEmpty);
       expect(ex.journals['j-e1']!.status, JournalStatus.failed);
+    },
+  );
+
+  test(
+    '(b2) silme guard\'ı tutarken normal commit erase: anahtarını bekler',
+    () async {
+      final ex = FakeExecutor();
+      final plan = planOf(makeReq(key: 'c1'));
+      RecordErasureHook.locker =
+          <T>(Iterable<String> ids, Future<T> Function() body) =>
+              writeGateLock.synchronized(ids.map(recordEraseLockKey), body);
+      final inGuard = Completer<void>();
+      final release = Completer<void>();
+      final erasing = RecordErasureHook.guard([kRecId], () async {
+        inGuard.complete();
+        await release.future;
+      });
+      await inGuard.future;
+      final commit = WriteGate.commit(plan, ex);
+      await Future<void>.delayed(const Duration(milliseconds: 50));
+      expect(ex.writeLog, isEmpty, reason: 'commit silmeyi beklemeli');
+      expect(ex.journals, isEmpty);
+      release.complete();
+      await erasing;
+      final r = await commit;
+      expect(r.status, WriteStatus.applied);
+      expect(ex.journals['j-c1']!.status, JournalStatus.applied);
     },
   );
 
