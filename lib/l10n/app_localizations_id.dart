@@ -13537,6 +13537,20 @@ class AppLocalizationsId extends AppLocalizations {
   String get memoryItemAmount => 'Jumlah';
 
   @override
+  String get settingsStreakShowTitle => 'Tampilkan streak';
+
+  @override
+  String get settingsStreakShowSub =>
+      'Nonaktif secara default. Satu hari terlewat tidak memutus streak.';
+
+  @override
+  String get settingsStreakPauseTitle => 'Jeda streak';
+
+  @override
+  String get settingsStreakPauseSub =>
+      'Hari yang dijeda tidak memutus dan tidak dihitung dalam streak. Matikan untuk melanjutkan.';
+
+  @override
   String get todayFocusTitle => 'Fokus Hari Ini';
 
   @override

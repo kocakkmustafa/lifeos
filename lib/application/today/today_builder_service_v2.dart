@@ -26,7 +26,9 @@ class TodayBuilderServiceV2 {
     this._dayClosure,
   );
 
-  Future<TodayViewModel> buildViewModel(DateTime date) async {
+  /// [isPaused]: seri duraklatma yoklaması (LIFE-128); null = duraklatma yok.
+  Future<TodayViewModel> buildViewModel(DateTime date,
+      {bool Function(DateTime day)? isPaused}) async {
     final dateKey = _formatDate(date);
     final evaluators = CompletionEvaluators(_db);
 
@@ -127,6 +129,7 @@ class TodayBuilderServiceV2 {
               streakType: routine.streakType,
               frequencyType: routine.frequencyType,
               specificDaysJson: routine.specificDays,
+              isPaused: isPaused,
             );
 
             missed = missedIds.contains(routineId);

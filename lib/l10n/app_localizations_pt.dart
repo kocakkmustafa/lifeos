@@ -13588,6 +13588,20 @@ class AppLocalizationsPt extends AppLocalizations {
   String get memoryItemAmount => 'Valor';
 
   @override
+  String get settingsStreakShowTitle => 'Mostrar sequências';
+
+  @override
+  String get settingsStreakShowSub =>
+      'Desativado por padrão. Um único dia perdido não quebra a sequência.';
+
+  @override
+  String get settingsStreakPauseTitle => 'Pausar sequências';
+
+  @override
+  String get settingsStreakPauseSub =>
+      'Dias pausados não quebram nem contam para sua sequência. Desative para retomar.';
+
+  @override
   String get todayFocusTitle => 'Prioridades de Hoje';
 
   @override
@@ -28436,6 +28450,20 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String get memoryItemAmount => 'Valor';
+
+  @override
+  String get settingsStreakShowTitle => 'Mostrar sequências';
+
+  @override
+  String get settingsStreakShowSub =>
+      'Desativado por padrão. Um único dia perdido não quebra a sequência.';
+
+  @override
+  String get settingsStreakPauseTitle => 'Pausar sequências';
+
+  @override
+  String get settingsStreakPauseSub =>
+      'Dias pausados não quebram nem contam para sua sequência. Desative para retomar.';
 
   @override
   String get todayFocusTitle => 'Prioridades de Hoje';

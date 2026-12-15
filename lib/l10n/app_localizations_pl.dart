@@ -13596,6 +13596,20 @@ class AppLocalizationsPl extends AppLocalizations {
   String get memoryItemAmount => 'Kwota';
 
   @override
+  String get settingsStreakShowTitle => 'Pokaż serie';
+
+  @override
+  String get settingsStreakShowSub =>
+      'Domyślnie wyłączone. Pojedynczy opuszczony dzień nie przerywa serii.';
+
+  @override
+  String get settingsStreakPauseTitle => 'Wstrzymaj serie';
+
+  @override
+  String get settingsStreakPauseSub =>
+      'Wstrzymane dni nie przerywają serii i się nie liczą. Wyłącz, aby wznowić.';
+
+  @override
   String get todayFocusTitle => 'Priorytety na dziś';
 
   @override
