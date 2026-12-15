@@ -83,6 +83,22 @@ abstract final class TrackerEntryGateWriter {
     try {
       result = await WriteGate.commit(plan, ex);
     } catch (e) {
+      // Günlükte bu commit'in satırı varsa adım yazılmış olabilir: doğrudan
+      // yol aynı değeri yazsa da Recovery intent satırını geri alıp kaydı
+      // sessizce silerdi. O durumda hata görünür kalır (eski commit gibi).
+      final bool journaled;
+      try {
+        journaled = await ex.getJournal(plan.journal.journalId) != null;
+      } catch (_) {
+        // Günlük okunamıyor (kapalı Drift): satır yazılamamıştır.
+        debugPrint(
+          'tracker_entry_gate: kapı hatası ${e.runtimeType}, doğrudan',
+        );
+        return direct();
+      }
+      if (journaled) {
+        throw StateError('tracker entry write failed (${e.runtimeType})');
+      }
       // Kapının kendisi çöktü (kapalı/yeniden açılmış Drift, JSON'a
       // çevrilemeyen değer, günlük hatası): kullanıcının kaydı düşmez, eski
       // doğrudan yol yazar. Yalnız tür adı; değer yok.

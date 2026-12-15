@@ -199,6 +199,20 @@ void main() {
     expect(await applied(), isEmpty);
   });
 
+  test('kapı bağlı: adımdan SONRA Error (günlükte intent) → doğrudan yola '
+      'düşmez, StateError görünür', () async {
+    TrackerEntryGateWriter.executor = _ErrorAfterStep(exec);
+    await expectLater(
+      TrackerEntryWriter.addEntryWithId(
+        trackerId: 'tr-1',
+        occurredAt: DateTime(2026, 12, 15, 9),
+        valueNum: 9,
+      ),
+      throwsStateError,
+    );
+    expect(await exec.journalByStatus(JournalStatus.intent), hasLength(1));
+  });
+
   test('kapı bağlı: JSON\'a çevrilemeyen meta kaydı düşürmez', () async {
     TrackerEntryGateWriter.executor = exec;
     final id = await TrackerEntryWriter.addEntryWithId(
@@ -240,6 +254,16 @@ class _ClosedJournal extends DriftJournalExecutor {
       throw StateError('database closed');
   @override
   Future<void> putJournal(JournalEntry entry) =>
+      throw StateError('database closed');
+}
+
+/// Adım yazıldıktan SONRA Error (intent satırı günlükte).
+class _ErrorAfterStep extends DriftJournalExecutor {
+  _ErrorAfterStep(DriftJournalExecutor e)
+    : super(journal: e.journal, data: e.data, inverseCipher: e.inverseCipher!);
+
+  @override
+  Future<void> markStepDone(String idempotencyKey, int stepNo) =>
       throw StateError('database closed');
 }
 
