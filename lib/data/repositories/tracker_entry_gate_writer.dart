@@ -1,0 +1,116 @@
+/// LIFE-099c2b4 — izci kaydı (`tracker_entries`) yazımının tek yazma kapısı
+/// girişi. `TrackerEntryWriter.addEntry/updateEntry` buraya devreder.
+///
+/// Kapı bağlıyken ([executor] dolu): `WriteGate.planHive` + `WriteGate.commit`
+/// (günlük intent → adım → applied; hedef `tracker_entries/<kapsam>/<kimlik>`,
+/// kapsam yazım anındaki oturum kapsamı). Değer, eski yoldaki
+/// `HiveService.writeTrackerEntry` ile AYNI haritadır (localSync* bayrakları
+/// burada hesaplanır; yürütücü haritayı olduğu gibi yazar).
+///
+/// Kapı bağlı değilken ([executor] null: test, kapı kurulumu henüz bitmemiş ya
+/// da başarısız): ESKİ doğrudan yol (`HiveService.writeTrackerEntry`). Bu
+/// bilinçli bir geçiştir: kurulum hatası kullanıcının kaydını düşürmez, davranış
+/// bugünküyle aynı kalır ve dilim geri alınabilir. Kompozisyon kökü
+/// (`lib/app/di/write_gate_runtime.dart`) [executor]'ı bağlar ve çözer.
+library;
+
+import 'package:uuid/uuid.dart';
+
+import 'package:lifeos/core/storage/hive_service.dart';
+import 'package:lifeos/data/repositories/tracker_hive_executor.dart';
+import 'package:lifeos/domain/write_gate/store_executor.dart';
+import 'package:lifeos/domain/write_gate/write_gate.dart';
+import 'package:lifeos/domain/write_gate/write_types.dart';
+
+abstract final class TrackerEntryGateWriter {
+  /// Kompozisyon kökü bağlar; null = kapı yok, eski doğrudan yol.
+  static StoreExecutor? executor;
+
+  static const _uuid = Uuid();
+  static const String kind = 'tracker_entry';
+
+  /// [data] = `TrackerEntry.toMap()`. Kalıcı silinmiş kimlik/izci: StateError
+  /// (eski yolla aynı). Kapı yazımı uygulanmazsa StateError (değer içermez).
+  static Future<void> write(
+    String id,
+    Map<String, dynamic> data, {
+    required WriteOp op,
+    bool? pendingSync,
+    bool? locallyCreated,
+  }) async {
+    final ex = executor;
+    if (ex == null) {
+      await HiveService.writeTrackerEntry(
+        id,
+        data,
+        pendingSync: pendingSync,
+        locallyCreated: locallyCreated,
+      );
+      return;
+    }
+    final trackerId = data['trackerId'] ?? data['categoryId'];
+    if (HiveService.isPermanentlyErased(
+      id,
+      trackerId: trackerId is String ? trackerId : null,
+    )) {
+      throw StateError('Record was permanently erased');
+    }
+    final scope = HiveService.currentScope();
+    final stored = _stored(scope, id, data, pendingSync, locallyCreated);
+    final occurredAt = data['occurredAtEpochMs'];
+    final now = DateTime.now().millisecondsSinceEpoch;
+    final res = WriteGate.planHive(
+      HiveWriteRequest(
+        target: TrackerHiveExecutor.target('tracker_entries', scope, id),
+        op: op,
+        recordId: id,
+        payload: Map<String, Object?>.from(stored),
+        kind: kind,
+        source: WriteSource.ui,
+        origin: WriteOrigin.confirmed,
+        occurredAt: occurredAt is int ? occurredAt : now,
+        idempotencyKey: _uuid.v4(),
+      ),
+      WriteContext(nowMs: now),
+    );
+    final plan = res.plan;
+    if (plan == null) {
+      throw StateError('tracker entry write rejected: ${res.violations}');
+    }
+    final result = await WriteGate.commit(plan, ex);
+    if (!result.ok) {
+      throw StateError('tracker entry write ${result.status.name}');
+    }
+  }
+
+  /// `HiveService.writeTrackerEntry` bayrak kuralının kapı karşılığı: gelen
+  /// localSync* alanları atılır; bekleyen/yerel-yaratım bayrakları argümandan,
+  /// yoksa HEDEF kapsamdaki mevcut kayıttan gelir.
+  static Map<String, dynamic> _stored(
+    String scope,
+    String id,
+    Map<String, dynamic> data,
+    bool? pendingSync,
+    bool? locallyCreated,
+  ) {
+    final stored = Map<String, dynamic>.from(data)
+      ..remove('localSyncPending')
+      ..remove('localSyncCreated')
+      ..remove('localSyncCreateAttempted');
+    final current = HiveService.readTrackerRecordInScope(
+      'tracker_entries',
+      scope,
+      id,
+    );
+    if (pendingSync ?? current?['localSyncPending'] == true) {
+      stored['localSyncPending'] = true;
+      if (locallyCreated ?? current?['localSyncCreated'] == true) {
+        stored['localSyncCreated'] = true;
+        if (current?['localSyncCreateAttempted'] == true) {
+          stored['localSyncCreateAttempted'] = true;
+        }
+      }
+    }
+    return stored;
+  }
+}

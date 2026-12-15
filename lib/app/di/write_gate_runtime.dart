@@ -12,6 +12,8 @@ import 'package:lifeos/data/database/app_database.dart';
 import 'package:lifeos/data/repositories/aes_gcm_inverse_cipher.dart';
 import 'package:lifeos/data/repositories/drift_write_journal_store.dart';
 import 'package:lifeos/data/repositories/hive_data_executor.dart';
+import 'package:lifeos/data/repositories/tracker_entry_gate_writer.dart';
+import 'package:lifeos/data/repositories/tracker_hive_executor.dart';
 import 'package:lifeos/data/repositories/write_gate_startup.dart';
 import 'package:lifeos/domain/write_gate/recovery.dart';
 import 'package:lifeos/domain/write_gate/store_executor.dart';
@@ -42,6 +44,7 @@ class WriteGateRuntime {
   static void resetForTest() {
     current = null;
     _db = null;
+    TrackerEntryGateWriter.executor = null;
     RecordErasureHook.handler = null;
     RecordErasureHook.locker = null;
   }
@@ -52,7 +55,11 @@ class WriteGateRuntime {
     final journal = DriftWriteJournalStore(db);
     final executor = DriftJournalExecutor(
       journal: journal,
-      data: HiveDataExecutor(openBox: EncryptedBoxOpener.open<String>),
+      // LIFE-099c2b4: izci kutuları (kapsamlı hedef) TrackerHiveExecutor'da;
+      // geri kalan hive hedefleri HiveDataExecutor'a devredilir.
+      data: TrackerHiveExecutor(
+        others: HiveDataExecutor(openBox: EncryptedBoxOpener.open<String>),
+      ),
       inverseCipher: AesGcmInverseCipher.fromLocalDataKey(),
     );
     return WriteGateRuntime(
@@ -83,6 +90,7 @@ Future<WriteGateStartupResult?> startWriteGateRuntime(
   // kurulum fırlatırsa kanca kapalı DB'ye gitmez.
   WriteGateRuntime.current = null;
   WriteGateRuntime._db = null;
+  TrackerEntryGateWriter.executor = null;
   RecordErasureHook.handler = null;
   RecordErasureHook.locker = null;
   try {
@@ -91,6 +99,9 @@ Future<WriteGateStartupResult?> startWriteGateRuntime(
     final rt = runtimeOverride ?? (build ?? WriteGateRuntime.forDatabase)(db);
     WriteGateRuntime._db = db;
     WriteGateRuntime.current = rt;
+    // İzci kaydı yazımı bu andan itibaren kapıdan (Recovery ile eşzamanlı
+    // olabilir: aynı kilit kümesi `writeGateLock` sıralar).
+    TrackerEntryGateWriter.executor = rt.executor;
     RecordErasureHook.handler = (id) async {
       await rt.journal.eraseInverseForRecord(id);
     };
