@@ -437,11 +437,15 @@ enabled = true
 # verifies the x5c chain, root pin and signature in code, and the bundle id when
 # the payload carries one; the environment is recorded, not compared (LIFE-170).
 # No Supabase JWT.
+# LIFE-182: the same function also serves POST <url>/verify (purchase check for
+# a signed-in user). verify_jwt stays false for the webhook, so that path
+# requires the user's session JWT in code (_shared/user_auth.ts; anonymous = 401).
 [functions.apple-asn-v2]
 verify_jwt = false
 
 # Google Play RTDN: a Pub/Sub push carrying a Google OIDC token; the function
 # verifies audience and service account in code (oidc.ts). No Supabase JWT.
+# LIFE-182: also serves POST <url>/verify (purchase check); see apple-asn-v2 above.
 [functions.google-rtdn]
 verify_jwt = false
 

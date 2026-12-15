@@ -1,0 +1,235 @@
+// LIFE-182: server-side verification of an Apple purchase (route `/verify`).
+//
+// The signed-in user sends the transactionId of a purchase or restore. The
+// server asks the App Store Server API (injected), verifies the returned JWS
+// with verify.ts, requires the purchase's appAccountToken to be THIS user, and
+// writes the subscription through the same write path as the webhook
+// (index.ts writeSubscription: first owner wins, older info never replaces
+// newer). Ports are injected so tests run offline; nothing here logs a receipt,
+// a JWS or a key.
+import {
+  authenticateUser,
+  type GetUser,
+  jsonResponse,
+} from "../_shared/user_auth.ts";
+import {
+  BodyTooLargeError,
+  readLimitedText,
+  tooLargeResponse,
+} from "../_shared/body_limit.ts";
+import {
+  type AppleJWSRenewalInfoDecodedPayload,
+  type AppleJWSTransactionDecodedPayload,
+  type AppleResponseBodyV2DecodedPayload,
+  PRODUCT_IDS,
+  type SubscriptionRow,
+  type SubscriptionStatus,
+} from "../_shared/types.ts";
+import {
+  type AppleEnvironment,
+  buildSubscriptionRow,
+  type ExistingSubscription,
+  type WriteResult,
+} from "./handler.ts";
+import type { AppleStatusResult } from "./app_store_api.ts";
+import { AppleApiNotFound } from "./app_store_api.ts";
+
+export type AppleVerifyDependencies = {
+  bundleId: string;
+  allowedEnvironments: AppleEnvironment[];
+  getUser: GetUser;
+  fetchStatus(transactionId: string): Promise<AppleStatusResult>;
+  verifyJws<T>(jws: string): Promise<T>;
+  findExisting(originalTransactionId: string): Promise<ExistingSubscription>;
+  writeSubscription(row: SubscriptionRow): Promise<WriteResult>;
+};
+
+const MAX_BODY_BYTES = 4 * 1024;
+const TRANSACTION_ID_RE = /^[0-9]{1,32}$/;
+const UUID_RE =
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const CATALOG = new Set<string>(Object.values(PRODUCT_IDS));
+
+/** App Store Server API `status` field -> our status. */
+export function statusFromApple(code: number | undefined): SubscriptionStatus {
+  switch (code) {
+    case 1:
+      return "active";
+    case 4:
+      return "in_grace_period";
+    case 5:
+      return "revoked";
+    default:
+      return "expired"; // 2 expired, 3 billing retry, unknown: no entitlement
+  }
+}
+
+export function createAppleVerifyHandler(deps: AppleVerifyDependencies) {
+  return async (req: Request): Promise<Response> => {
+    if (req.method !== "POST") {
+      return new Response("Method Not Allowed", { status: 405 });
+    }
+    const auth = await authenticateUser(req, deps.getUser);
+    if (!auth.ok) return auth.response;
+    const userId = auth.userId;
+
+    let transactionId: string;
+    try {
+      const body = JSON.parse(await readLimitedText(req, MAX_BODY_BYTES)) as {
+        transactionId?: unknown;
+        originalTransactionId?: unknown;
+      };
+      const raw = body.transactionId ?? body.originalTransactionId;
+      if (typeof raw !== "string" || !TRANSACTION_ID_RE.test(raw)) {
+        return jsonResponse({ error: "invalid_transaction_id" }, 400);
+      }
+      transactionId = raw;
+    } catch (err) {
+      if (err instanceof BodyTooLargeError) return tooLargeResponse();
+      return jsonResponse({ error: "invalid_json" }, 400);
+    }
+
+    let result: AppleStatusResult;
+    try {
+      result = await deps.fetchStatus(transactionId);
+    } catch (err) {
+      if (err instanceof AppleApiNotFound) {
+        return jsonResponse({ error: "transaction_not_found" }, 404);
+      }
+      console.error("apple-asn-v2/verify: store API failed");
+      return jsonResponse({ error: "store_api_failed" }, 502);
+    }
+
+    let transaction: AppleJWSTransactionDecodedPayload | null = null;
+    let renewal: AppleJWSRenewalInfoDecodedPayload | null = null;
+    let statusCode: number | undefined;
+    try {
+      for (const entry of result.lastTransactions) {
+        if (!entry.signedTransactionInfo) continue;
+        const tx = await deps.verifyJws<AppleJWSTransactionDecodedPayload>(
+          entry.signedTransactionInfo,
+        );
+        // The row is keyed on originalTransactionId; take the entry that is
+        // the purchase the user named (by either of its ids).
+        if (
+          tx.transactionId === transactionId ||
+          tx.originalTransactionId === transactionId
+        ) {
+          transaction = tx;
+          statusCode = entry.status;
+          renewal = entry.signedRenewalInfo
+            ? await deps.verifyJws<AppleJWSRenewalInfoDecodedPayload>(
+              entry.signedRenewalInfo,
+            )
+            : null;
+          break;
+        }
+      }
+    } catch (_err) {
+      console.error("apple-asn-v2/verify: JWS verification failed");
+      return jsonResponse({ error: "invalid_signature" }, 502);
+    }
+    if (!transaction) {
+      return jsonResponse({ error: "transaction_not_found" }, 404);
+    }
+
+    if (transaction.bundleId !== deps.bundleId) {
+      return jsonResponse({ error: "bundle_id_mismatch" }, 400);
+    }
+    if (
+      transaction.environment !== result.environment ||
+      !deps.allowedEnvironments.includes(transaction.environment)
+    ) {
+      return jsonResponse({ error: "environment_mismatch" }, 400);
+    }
+    if (
+      !transaction.originalTransactionId || !transaction.transactionId ||
+      !transaction.productId
+    ) {
+      return jsonResponse({ error: "missing_identity" }, 400);
+    }
+    if (!CATALOG.has(transaction.productId)) {
+      return jsonResponse({ error: "unknown_product" }, 400);
+    }
+
+    // Binding: the purchase must have been made for THIS account.
+    const renewalTrusted = !!renewal &&
+      renewal.environment === transaction.environment &&
+      renewal.originalTransactionId === transaction.originalTransactionId;
+    const token = transaction.appAccountToken ??
+      (renewalTrusted ? renewal?.appAccountToken : undefined);
+    if (typeof token !== "string" || !UUID_RE.test(token)) {
+      return jsonResponse({ error: "account_token_missing" }, 403);
+    }
+    if (token.toLowerCase() !== userId) {
+      return jsonResponse({ error: "account_token_mismatch" }, 403);
+    }
+
+    let existing: ExistingSubscription;
+    try {
+      existing = await deps.findExisting(transaction.originalTransactionId);
+    } catch (_err) {
+      return jsonResponse({ error: "ownership_lookup_failed" }, 500);
+    }
+    if (existing?.user_id && existing.user_id.toLowerCase() !== userId) {
+      return jsonResponse({ error: "owner_conflict" }, 403);
+    }
+
+    const status = transaction.revocationDate
+      ? "revoked"
+      : statusFromApple(statusCode);
+    const synthetic = {
+      notificationType: "SUBSCRIBED",
+      notificationUUID: "client_verify",
+      version: "2.0",
+      signedDate: transaction.signedDate,
+    } as AppleResponseBodyV2DecodedPayload;
+    const row = buildSubscriptionRow(
+      synthetic,
+      transaction.environment,
+      transaction,
+      renewal,
+      status,
+      renewalTrusted,
+    );
+    row.user_id = userId;
+    row.last_notification_type = "CLIENT_VERIFY";
+    row.last_notification_subtype = null;
+    row.raw_payload = { source: "client_verify", transaction, renewal };
+
+    const summary = {
+      ok: true,
+      status: row.status,
+      tier: row.tier,
+      period: row.period,
+      product_id: row.product_id,
+      expires_at: row.expires_at ?? null,
+    };
+
+    // Older information never replaces newer (same rule as the webhook).
+    if (
+      existing?.store_event_at && row.store_event_at &&
+      Date.parse(row.store_event_at) < Date.parse(existing.store_event_at)
+    ) {
+      return jsonResponse({ ...summary, stale: true }, 200);
+    }
+
+    let written: WriteResult;
+    try {
+      written = await deps.writeSubscription(row);
+    } catch (err) {
+      written = {
+        kind: "error",
+        message: err instanceof Error ? err.message : String(err),
+      };
+    }
+    if (written.kind === "owner_conflict") {
+      return jsonResponse({ error: "owner_conflict" }, 403);
+    }
+    if (written.kind === "error") {
+      console.error("apple-asn-v2/verify: subscription write failed");
+      return jsonResponse({ error: "db_write_failed" }, 500);
+    }
+    return jsonResponse(summary, 200);
+  };
+}
