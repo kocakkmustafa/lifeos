@@ -43,8 +43,7 @@ server gateway and only with explicit user consent (see Highlights).
 - **Localisation**: 14 product languages, all complete (`completeLocales` in
   `tool/store_claims.json`; `AppLocale.supported`). `es_419`, `pt_BR` and
   `zh_Hans` are derived aliases, not extra choices (see `l10n.yaml`).
-- **Cross-platform**: Android, iOS, macOS, Linux, Windows, web (Flutter
-  multi-target build pipeline).
+- **Platforms**: Android, iOS and macOS (Flutter).
 
 ## Modules
 

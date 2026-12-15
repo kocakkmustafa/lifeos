@@ -53,7 +53,7 @@ void main() {
 
   Future<void> seedLegacy() async {
     await boot();
-    await HiveService.writeAppMeta({...personal, 'hydrationGoalMl': 2500});
+    await HiveService.writeAppMeta({...personal, 'reduceMotion': true});
   }
 
   bool metaHasPersonal() {
@@ -92,7 +92,7 @@ void main() {
         expect(jsonEncode(read[e.key]), jsonEncode(e.value), reason: e.key);
       }
       expect(metaHasPersonal(), isFalse);
-      expect(HiveService.readAppMeta()!['hydrationGoalMl'], 2500); // düz kalan
+      expect(HiveService.readAppMeta()!['reduceMotion'], true); // düz kalan
       expect(
         Hive.box<dynamic>(PersonalMetaBox.boxName).length,
         personal.length,
@@ -219,10 +219,10 @@ void main() {
     '5 yazma/okuma yolu yeni kutuda; app_meta kişisel anahtar almaz',
     () async {
       await boot();
-      await PersonalMetaBox.write({...personal, 'hydrationGoalMl': 1});
+      await PersonalMetaBox.write({...personal, 'reduceMotion': true});
       expect(metaHasPersonal(), isFalse);
       expect(
-        HiveService.readAppMeta()?.containsKey('hydrationGoalMl'),
+        HiveService.readAppMeta()?.containsKey('reduceMotion'),
         isNot(true),
         reason: 'kişisel olmayan anahtar kutuya da yazılmaz',
       );

@@ -1,6 +1,5 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
-
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -8,6 +7,23 @@ import 'app_localizations.dart';
 /// The translations for English (`en`).
 class AppLocalizationsEn extends AppLocalizations {
   AppLocalizationsEn([String locale = 'en']) : super(locale);
+
+  @override
+  String get pendingWithdrawalBannerLabel => 'Privacy notice';
+
+  @override
+  String get pendingWithdrawalBannerClosed =>
+      'Some permissions were turned off for your safety.';
+
+  @override
+  String get pendingWithdrawalBannerLoopStopped =>
+      'We couldn\'t finish turning off some permissions, so we stopped retrying.';
+
+  @override
+  String get pendingWithdrawalBannerOk => 'OK';
+
+  @override
+  String get pendingWithdrawalBannerReopen => 'Turn permissions back on';
 
   @override
   String get bloodCatalogRangeTitle => 'About these ranges';
@@ -181,6 +197,32 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get nightThemeHelp => 'System follows your device appearance.';
+
+  @override
+  String get ageGateTitle => 'Before we begin';
+
+  @override
+  String get ageGateIntro =>
+      'Tell us your birth year and month. We only keep the outcome of this check, never your birth date.';
+
+  @override
+  String get ageGateYearLabel => 'Birth year';
+
+  @override
+  String get ageGateMonthLabel => 'Birth month';
+
+  @override
+  String get ageGateContinue => 'Continue';
+
+  @override
+  String get ageGateLockedTitle => 'LifeOS isn\'t available for you';
+
+  @override
+  String get ageGateLockedBody =>
+      'Thank you for being straightforward. LifeOS is made for adults, so we can\'t open the app for you. Nothing on this device has been deleted, and you can export your data at any time.';
+
+  @override
+  String get ageGateExportData => 'Export my data';
 
   @override
   String get health => 'Health';
@@ -403,6 +445,31 @@ class AppLocalizationsEn extends AppLocalizations {
       'Correlation, not causation — a signal worth watching, not a diagnosis.';
 
   @override
+  String get brainInsightConfHigh => 'High confidence';
+
+  @override
+  String get brainInsightConfMedium => 'Medium confidence';
+
+  @override
+  String get brainInsightConfLow => 'Low confidence';
+
+  @override
+  String get brainInsightConfUncertain => 'Uncertain';
+
+  @override
+  String brainInsightConfDays(Object n) {
+    return '$n days of data';
+  }
+
+  @override
+  String brainInsightConfInsufficient(Object n) {
+    return 'Not enough data ($n days) — no relationship claimed';
+  }
+
+  @override
+  String get brainInsightConfNotCausationShort => 'A relationship, not a cause';
+
+  @override
   String brainInsightSentenceLaggedPositive(Object a, Object b) {
     return 'After a day with higher \"$a\", \"$b\" tends to be higher the next day.';
   }
@@ -552,7 +619,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get yourDataWhereBody =>
-      'LifeOS keeps records on this device. If you enable cloud sync, supported tracker records are also sent to your account. Storage protection depends on the platform and storage type.';
+      'LifeOS keeps records on this device. If you enable cloud sync, supported measurement records are also sent to your account. Storage protection depends on the platform and storage type.';
 
   @override
   String get yourDataAiTitle => 'WHAT THE AI SEES';
@@ -566,7 +633,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get yourDataSyncBody =>
-      'Cloud sync is off until you enable it for a signed-in account. It covers supported trackers and entries; it is not a complete backup of every area. Review the privacy details before enabling sync or external data sources.';
+      'Cloud sync is off until you enable it for a signed-in account. It covers supported measurements and entries; it is not a complete backup of every area. Review the privacy details before enabling sync or external data sources.';
 
   @override
   String get yourDataProofTitle => 'SEE IT FOR YOURSELF';
@@ -831,11 +898,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get brainSettingsAiModelSection => '🧩 AI MODEL STATUS';
-
-  @override
-  String brainSettingsModelReadError(Object error) {
-    return 'Couldn\'t read model status: $error';
-  }
 
   @override
   String get brainSettingsPreparing => 'Preparing…';
@@ -1146,6 +1208,9 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get brainZReportPhotosNotAnalyzed =>
       'Your photos could not be analysed: the on-device AI isn\'t ready (or this model can\'t read images). They were not added to today\'s report.';
+
+  @override
+  String get brainZReportAbsentValue => 'didn\'t happen';
 
   @override
   String get brainZReportTopBar => 'Z-Report';
@@ -1754,10 +1819,10 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get educationTrackerDetailAppBarFallback => 'Education · Tracker';
+  String get educationTrackerDetailAppBarFallback => 'Education · Measurement';
 
   @override
-  String get educationTrackerDetailNotFound => 'Tracker not found.';
+  String get educationTrackerDetailNotFound => 'Measurement not found.';
 
   @override
   String get educationTrackerDetailCurrentProgress => 'CURRENT PROGRESS';
@@ -1786,7 +1851,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get educationTrackerDetailDeadline => 'Deadline';
 
   @override
-  String get educationTrackerDetailHealthScore => 'TRACKER HEALTH SCORE';
+  String get educationTrackerDetailHealthScore => 'MEASUREMENT HEALTH SCORE';
 
   @override
   String educationTrackerDetailScore(Object score) {
@@ -1835,11 +1900,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get educationWeeklyReviewExporting => 'Exporting report...';
-
-  @override
-  String educationWeeklyReviewError(Object error) {
-    return 'Error: $error';
-  }
 
   @override
   String get educationWeeklyReviewThisWeek => 'THIS WEEK';
@@ -2289,11 +2349,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get financeNewsEmptyState => 'No news.';
 
   @override
-  String financeNewsErrorPrefix(Object error) {
-    return 'Error: $error';
-  }
-
-  @override
   String get financeNewsSentimentPositive => 'Bullish';
 
   @override
@@ -2565,11 +2620,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get healthMetricMovement => 'Movement';
 
   @override
-  String healthErrorWithDetail(Object error) {
-    return 'Error: $error';
-  }
-
-  @override
   String get healthBiologyVitalsHeader => 'BIOLOGY & VITALS';
 
   @override
@@ -2585,13 +2635,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get healthLastBloodPanel => 'Latest blood panel';
 
   @override
-  String get healthStatusNormal => 'Normal';
-
-  @override
   String get healthNutrientPanelHeader => 'NUTRIENT PANEL';
-
-  @override
-  String get healthStatusLow => 'Low';
 
   @override
   String get healthRecordsHeader => 'HEALTH RECORDS';
@@ -2820,11 +2864,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get healthSupplementStackHeader => 'SUPPLEMENT STACK';
 
   @override
-  String healthMedSaveFailedSnack(Object error) {
-    return 'Could not save medication: $error';
-  }
-
-  @override
   String get healthVitalsTopBarLabel => 'Health · Vitals';
 
   @override
@@ -2835,11 +2874,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get healthAllMarkersTitle => 'All markers.';
-
-  @override
-  String healthMarkersOutOfRangeMeta(Object count) {
-    return '$count MARKERS · 3 OUT OF RANGE';
-  }
 
   @override
   String get healthAddPanelButton => '+ Add panel';
@@ -2869,9 +2903,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get healthMarkerSearchHint => 'Search marker…';
 
   @override
-  String get healthStatusOutOfOptimal => 'Outside optimal';
-
-  @override
   String get healthMarkerNotFound => 'Marker not found';
 
   @override
@@ -2879,25 +2910,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get healthReferenceRange => 'Reference range';
-
-  @override
-  String get healthStatusOptimal => 'Optimal';
-
-  @override
-  String get healthStatusBorderlineLong => 'Borderline';
-
-  @override
-  String get healthStatusHigh => 'High';
-
-  @override
-  String get healthWhenLow => 'When low';
-
-  @override
-  String get healthWhenHigh => 'When high';
-
-  @override
-  String get healthImpactDisclaimer =>
-      'Possible associations, not a diagnosis — discuss any result with a clinician.';
 
   @override
   String get bloodTrendTitle => 'Trend';
@@ -3944,11 +3956,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String miscLoadFailed(Object error) {
-    return 'Failed to load: $error';
-  }
-
-  @override
   String get miscProgramDetailTopBarLabel => 'Program';
 
   @override
@@ -4163,11 +4170,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String miscPaywallRestoreFailed(Object error) {
     return 'Restore failed: $error';
-  }
-
-  @override
-  String miscPaywallPurchaseFailed(Object error) {
-    return 'Purchase failed: $error';
   }
 
   @override
@@ -5208,12 +5210,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'Multi-day programs — 21-day morning reset, etc.';
 
   @override
-  String get settingsRowHouseholdTitle => 'Household';
-
-  @override
-  String get settingsRowHouseholdSub => 'Share data with family / partner';
-
-  @override
   String get settingsSectionFinance => 'FINANCE';
 
   @override
@@ -5263,11 +5259,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'Provider credentials could not be removed. Try signing out again.';
 
   @override
-  String settingsSignOutFailedSnack(Object error) {
-    return 'Sign out failed: $error';
-  }
-
-  @override
   String get settingsRowPlansTitle => 'Plans / Upgrade';
 
   @override
@@ -5284,7 +5275,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'Active + archived tracking categories';
 
   @override
-  String get settingsRowTrackersTitle => 'Custom trackers';
+  String get settingsRowTrackersTitle => 'Custom measurements';
 
   @override
   String get settingsRowTrackersSub =>
@@ -5309,11 +5300,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get settingsSyncDoneSnack =>
       'Sync complete — your data is up to date.';
-
-  @override
-  String settingsSyncFailedSnack(Object error) {
-    return 'Sync failed: $error';
-  }
 
   @override
   String get settingsSyncHeldSub => 'Some records are on hold — tap to review';
@@ -5359,7 +5345,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String syncBackupsRestored(Object restored, Object skipped) {
-    return '$restored records restored, $skipped skipped (deleted for good or missing their tracker).';
+    return '$restored records restored, $skipped skipped (deleted for good or missing their measurement).';
   }
 
   @override
@@ -5521,98 +5507,10 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get settingsHouseholdCreateDialogTitle => 'Create household';
-
-  @override
-  String get settingsHouseholdCreateDialogHint => 'Home';
-
-  @override
-  String get settingsHouseholdJoinDialogTitle => 'Join by code';
-
-  @override
-  String get settingsHouseholdJoinedSnack => 'You joined the household.';
-
-  @override
-  String get settingsHouseholdOfflineSnack =>
-      'To share a household, first create an account — Settings → Account.';
-
-  @override
   String get settingsDialogDismissButton => 'Dismiss';
 
   @override
   String get settingsDialogConfirmButton => 'OK';
-
-  @override
-  String get settingsHouseholdEmptyHero => 'Household.';
-
-  @override
-  String get settingsHouseholdEmptyLabel => 'NO HOUSEHOLD YET';
-
-  @override
-  String get settingsHouseholdEmptyQuote =>
-      '\"Create a household — your partner, child or guest can share the areas you choose with you.\"';
-
-  @override
-  String get settingsHouseholdCreateButton => 'Create household';
-
-  @override
-  String get settingsHouseholdJoinButton => 'Join by code';
-
-  @override
-  String settingsHouseholdDetailHero(Object name) {
-    return 'Household: $name.';
-  }
-
-  @override
-  String settingsHouseholdMembersShares(Object count) {
-    return '$count MEMBERS · 5 SHARES';
-  }
-
-  @override
-  String get settingsHouseholdFooterPreview =>
-      'Your choices are saved, but nothing is shared yet: cross-member sharing isn\'t switched on. When it goes live you\'ll be told exactly what becomes visible before anything leaves your device.';
-
-  @override
-  String get settingsHouseholdUnavailable =>
-      'Shared household isn\'t available right now: this device can\'t reach the household service. Nothing has been saved or shared. Your own data is untouched.';
-
-  @override
-  String get settingsHouseholdFooter =>
-      'Sharing is real-time; a record made by one member appears instantly for everyone. The owner can always access all data.';
-
-  @override
-  String get settingsHouseholdSelf => 'You';
-
-  @override
-  String get settingsHouseholdRoleOwnerQuoted => '\"owner\"';
-
-  @override
-  String settingsHouseholdMemberSince(Object date) {
-    return 'member\n$date';
-  }
-
-  @override
-  String settingsHouseholdRoleQuoted(Object role) {
-    return '\"$role\"';
-  }
-
-  @override
-  String get settingsHouseholdRoleOwner => 'owner';
-
-  @override
-  String get settingsHouseholdRolePartner => 'partner';
-
-  @override
-  String get settingsHouseholdRoleGuest => 'guest';
-
-  @override
-  String get settingsHouseholdShareLevelFull => 'full access';
-
-  @override
-  String get settingsHouseholdShareLevelReadOnly => 'read-only';
-
-  @override
-  String get settingsHouseholdShareNotShared => 'not shared';
 
   @override
   String get settingsDomainFinance => 'Finance';
@@ -5631,30 +5529,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsDomainEducation => 'Education';
-
-  @override
-  String get settingsHouseholdGenerateInviteLoading =>
-      'Generating invite code…';
-
-  @override
-  String get settingsHouseholdGenerateInvite => 'Generate invite code';
-
-  @override
-  String get settingsHouseholdInviteHintQuote =>
-      '\"The code is valid for 72 hours. A new member only sees the permissions you grant.\"';
-
-  @override
-  String get settingsHouseholdShareCodeQuote =>
-      '\"Share this code — valid until one person joins.\"';
-
-  @override
-  String get settingsHouseholdCodeValid72h => 'Valid for 72 hours';
-
-  @override
-  String get settingsHouseholdCopyButton => 'Copy';
-
-  @override
-  String get settingsHouseholdShareButton => 'Share';
 
   @override
   String get settingsMemoryHero => 'What the AI remembers.';
@@ -6453,11 +6327,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String authResetFailed(Object error) {
-    return 'Could not send reset: $error';
-  }
-
-  @override
   String categoriesValueWithUnit(Object unit) {
     return 'Value ($unit)';
   }
@@ -6561,16 +6430,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String onboardingItemsCount(Object count) {
     return '$count items';
-  }
-
-  @override
-  String onboardingSetupFailedRetry(Object error) {
-    return 'Setup failed: $error. Try again.';
-  }
-
-  @override
-  String onboardingSetupFailed(Object error) {
-    return 'Setup failed: $error';
   }
 
   @override
@@ -7761,6 +7620,35 @@ class AppLocalizationsEn extends AppLocalizations {
       'We couldn\'t complete this request. Try again.';
 
   @override
+  String get authErrorCaptchaFailed =>
+      'The security check didn\'t pass. Try again.';
+
+  @override
+  String get authCaptchaLabel => 'Security check';
+
+  @override
+  String get authCheckEmailTitle => 'Check your email';
+
+  @override
+  String authCheckEmailBody(Object email) {
+    return 'We sent a confirmation link to $email. Open it to finish setting up your account.';
+  }
+
+  @override
+  String get authCheckEmailResend => 'Resend email';
+
+  @override
+  String authCheckEmailResendIn(int seconds) {
+    return 'Resend in $seconds s';
+  }
+
+  @override
+  String get authCheckEmailResent => 'Email sent again.';
+
+  @override
+  String get authCheckEmailChange => 'Use a different address';
+
+  @override
   String get authErrorNotInThisVersion =>
       'Account sign-in isn\'t available in this version. Your data stays on this phone.';
 
@@ -8079,7 +7967,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get pw2RowRoutines => 'Active routines';
 
   @override
-  String get pw2RowTrackers => 'Custom trackers';
+  String get pw2RowTrackers => 'Custom measurements';
 
   @override
   String get pw2RowAiJournal =>
@@ -8142,6 +8030,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get pw2GoPro => 'Go Premium';
+
+  @override
+  String get pw2AlreadyPremium => 'You\'re already Premium';
 
   @override
   String get pw2GoPlus => 'Go Plus';
@@ -8704,7 +8595,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get backupPartialScopeNotice =>
-      'Includes tracker categories, tracker entries, tracker plans, journal entries and deletion records only. Module databases and other app data are not included. This is not a complete LifeOS backup.';
+      'Includes measurement categories, measurement entries, measurement plans, journal entries and deletion records only. Module databases and other app data are not included. This is not a complete LifeOS backup.';
 
   @override
   String get backupLocalFileNotice =>
@@ -8832,7 +8723,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get privacySyncBody1 =>
-      'If you enable cloud sync for a signed-in account, supported trackers and entries are copied to that account.';
+      'If you enable cloud sync for a signed-in account, supported measurements and entries are copied to that account.';
 
   @override
   String get privacySyncBody2 =>
@@ -9566,10 +9457,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get educationAnalyticsUnitDays => 'days';
 
   @override
-  String get trackersTitle => 'Trackers';
+  String get trackersTitle => 'Measurements';
 
   @override
-  String get trackersAddTooltip => 'Add tracker';
+  String get trackersAddTooltip => 'Add measurement';
 
   @override
   String get trackersSegmentActive => 'Active';
@@ -9578,10 +9469,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get trackersSegmentArchived => 'Archived';
 
   @override
-  String get trackersEmptyActive => 'No trackers yet.';
+  String get trackersEmptyActive => 'No measurements yet.';
 
   @override
-  String get trackersEmptyArchived => 'No archived trackers.';
+  String get trackersEmptyArchived => 'No archived measurements.';
 
   @override
   String get trackersMenuEdit => 'Edit';
@@ -9611,10 +9502,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get trackersInvalidTarget => 'Invalid target value';
 
   @override
-  String get trackersSheetNewTitle => 'New Tracker';
+  String get trackersSheetNewTitle => 'New Measurement';
 
   @override
-  String get trackersSheetEditTitle => 'Edit Tracker';
+  String get trackersSheetEditTitle => 'Edit Measurement';
 
   @override
   String get trackersFieldTitle => 'Title';
@@ -9753,13 +9644,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get trackerDetailRestoreExplanation =>
-      'Restoring adds the same value, date and note back to this tracker.';
+      'Restoring adds the same value, date and note back to this measurement.';
 
   @override
-  String get trackerDetailTitle => 'Tracker';
+  String get trackerDetailTitle => 'Measurement';
 
   @override
-  String get trackerDetailNotFound => 'Tracker not found';
+  String get trackerDetailNotFound => 'Measurement not found';
 
   @override
   String get trackerDetailAddEntryTooltip => 'Add entry';
@@ -9778,7 +9669,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get trackerDetailDeleteDialogBody =>
-      'This will remove the entry from your tracker.';
+      'This will remove the entry from your measurement.';
 
   @override
   String get trackerDetailButtonCancel => 'Cancel';
@@ -9915,7 +9806,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get archiveDeleteOneBody =>
-      'This action cannot be undone. This tracker, its entries and plans will be deleted. Cloud deletion requires a connection and will remain pending until confirmed.';
+      'This action cannot be undone. This measurement, its entries and plans will be deleted. Cloud deletion requires a connection and will remain pending until confirmed.';
 
   @override
   String archiveDeleteManyTitle(int count) {
@@ -9924,7 +9815,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get archiveDeleteManyBody =>
-      'This action cannot be undone. These trackers, their entries and plans will be deleted. Cloud deletion requires a connection and will remain pending until confirmed.';
+      'This action cannot be undone. These measurements, their entries and plans will be deleted. Cloud deletion requires a connection and will remain pending until confirmed.';
 
   @override
   String get archiveRemotePending =>
@@ -10662,12 +10553,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get diagnosticsPathCopied => 'Path copied';
 
   @override
-  String get settingsHouseholdBackToSettings => 'Settings';
-
-  @override
-  String get settingsHouseholdCodeCopiedSnack => 'Code copied to clipboard';
-
-  @override
   String get aiJournalTitle => 'Quick Entry';
 
   @override
@@ -10702,11 +10587,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get aiJournalCloudDisabled =>
       'AI is not enabled. Your text is kept; manual entry remains available.';
-
-  @override
-  String routinesBuilderSaveFailedSnack(String error) {
-    return 'Couldn\'t save: $error';
-  }
 
   @override
   String get healthNoTrainingYet =>
@@ -11529,7 +11409,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'Couldn\'t save — your text is still in the box, try again.';
 
   @override
-  String get paywallLabelTrackers => 'Trackers';
+  String get paywallLabelTrackers => 'Measurements';
 
   @override
   String get paywallLabelCrossDomain => 'Cross-Domain Insights';
@@ -11968,7 +11848,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get routerMissingDateParam => 'Missing date parameter';
 
   @override
-  String get routerMissingTrackerId => 'Missing tracker id';
+  String get routerMissingTrackerId => 'Missing measurement id';
 
   @override
   String get routerMissingTaskId => 'Missing task id';
@@ -14803,4 +14683,42 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get appFailureUnknownAction =>
       'Restart the app. If it keeps happening, contact support.';
+
+  @override
+  String get consentCardTitle => 'Permission needed';
+
+  @override
+  String consentCardBody(String classes) {
+    return 'This request includes $classes data. You need to allow it before it can be sent.';
+  }
+
+  @override
+  String get consentCardOpen => 'Open permissions';
+
+  @override
+  String get consentCardClassNormal => 'everyday';
+
+  @override
+  String get consentCardClassHealth => 'health';
+
+  @override
+  String get consentCardClassFinance => 'finance';
+
+  @override
+  String get consentCardClassRelationships => 'relationship';
+
+  @override
+  String get settingsGroupAccount => 'Account';
+
+  @override
+  String get settingsGroupMyData => 'My data';
+
+  @override
+  String get settingsGroupPrivacyConsent => 'Privacy and consent';
+
+  @override
+  String get settingsGroupAppearanceLanguage => 'Appearance and language';
+
+  @override
+  String get settingsGroupSubscription => 'Subscription';
 }

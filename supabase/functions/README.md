@@ -11,7 +11,7 @@ read-only MCP endpoint for external AI clients.
 
 ```
 supabase/functions/
-├── _shared/                  shared TypeScript interfaces, SKU catalogue, service-key headers, import-pin and env-name tests
+├── _shared/                  shared TypeScript interfaces, SKU catalogue, service-key headers and per-function key choice, import-pin and env-name tests
 ├── apple-asn-v2/             Apple ASN V2 webhook          (deno.json, deno.lock)
 ├── google-rtdn/              Google RTDN (Pub/Sub push)    (deno.json, deno.lock)
 ├── delete-account/           signed-in user deletes the account (deno.json, deno.lock)
@@ -80,7 +80,8 @@ Set these via `supabase secrets set <NAME>=<VALUE>` before deploying.
 | `RTDN_PUSH_AUDIENCE`              | authorized deploy | google-rtdn | Required exact OIDC audience configured on the Pub/Sub push subscription |
 | `RTDN_PUSH_SA_EMAIL`              | authorized deploy | google-rtdn | Required exact verified push service-account email; distinct from Play API credentials |
 | `SUPABASE_URL`                    | auto-injected    | all five     | provided by Supabase Edge runtime |
-| `SUPABASE_SERVICE_ROLE_KEY`       | auto-injected    | all five     | provided by Supabase Edge runtime; legacy key, see LIFE-192 for the move to `sb_secret_` |
+| `SUPABASE_SERVICE_ROLE_KEY`       | auto-injected    | all five (read only in `_shared/service_key.ts`) | provided by Supabase Edge runtime; legacy key, the fallback when no own `sb_secret_` entry exists (LIFE-192) |
+| `SUPABASE_SECRET_KEYS`            | auto-injected    | all five     | JSON object, name to `sb_secret_…` key; each function reads only its own entry (`_shared/service_key.ts`), else falls back to `SUPABASE_SERVICE_ROLE_KEY` (LIFE-192) |
 | `SUPABASE_ANON_KEY`               | auto-injected    | delete-account | `getUser` with the caller's JWT |
 | `ANTHROPIC_API_KEY`               | manual (secret)  | ai-gateway   | provider key; without it no provider is registered and the gateway stays closed |
 | `AI_TEXT_CLASS_DETECT`            | manual           | ai-gateway   | YENI-12 switch, default off: only `1` or `true` makes the gateway also read health/finance classes from the request text (it can only raise the consent classes a request needs); off = task floor and client declaration only |
@@ -240,7 +241,8 @@ Settled from the docs (https://supabase.com/docs/guides/functions/secrets, read
 cannot be replaced under the name the code reads today
 (`SUPABASE_SERVICE_ROLE_KEY`); after the swap the code has to read the key from
 the injected `SUPABASE_SECRET_KEYS` dictionary or from a secret with another
-name. That code change is not made yet.
+name. The code now does the first (LIFE-192, `_shared/service_key.ts`; see
+"Key swap plan" step 4); nothing on the live project has changed.
 
 Still open:
 - whether an Edge secret is visible to every function of the project. The
@@ -275,11 +277,23 @@ function sources and fails in both directions: code that does something the
 table does not list, and a table row the code no longer backs. A new table,
 operation or RPC therefore needs a row in the same pull request.
 
+delete-account's user-data cleanup goes through one narrow SECURITY DEFINER RPC,
+`delete_account_cleanup_step` (service_role only), instead of table DML; its
+step list is kept equal to `deletion_contract.ts` by
+`delete-account/deletion_cleanup_rpc_test.ts`. A per-function database role is
+a later slice (YENI-50). Deploy order for this slice: first the migration
+`20261214010000` (H1, live migration), then `supabase functions deploy
+delete-account`; the reverse order breaks account deletion because the RPC does
+not exist yet (every step errors, so the auth user is kept and the request
+answers 500). Rollback is safe: the table DML grants were not removed in this
+slice.
+
 What the test can and cannot see. It reads the call shapes the code uses
-today: `.from("t").op(`, `.from(<value>).op(` (the tables named in
-`delete-account/deletion_contract.ts`, each with the operation its step
-implies: `nullify: true` updates, every other step deletes), `rpc("name"`,
-`.auth.admin`, with type arguments, line breaks and comments handled. It
+today: `.from("t").op(`, `rpc("name"`, `.auth.admin`, with type arguments,
+line breaks and comments handled. It can still read `.from(<value>).op(` against
+a source declared as `dynamicTablesFrom` (the tables of a step list, each with
+the operation its step implies), but no function uses that form now:
+delete-account's cleanup moved into the RPC. It
 **reports** instead of passing a `.from(` or `rpc(` of any other shape, a raw
 `/rest/v1/` (other than `/rest/v1/rpc/`) or `/auth/v1/admin` path, and any
 table, rpc or admin call inside `_shared/`. It **cannot** see a client reached
@@ -287,11 +301,28 @@ through an alias or a helper imported from outside `supabase/functions`. It is a
 guard against drift, not a proof that nothing else happens; a reviewer still
 reads the diff of any function.
 
+Named key per function (LIFE-192). `authority.json` carries a unique
+`secretKeyName` per function, and `_shared/service_key.ts` holds the one mapping
+table from function name to that dictionary name: the function directory name
+with `-` written as `_` (`apple-asn-v2` is `apple_asn_v2`; `mcp` is `mcp`).
+`serviceKeyFor("<own name>")` parses the injected `SUPABASE_SECRET_KEYS` JSON
+object and returns the function's own entry if it starts with `sb_secret_`;
+otherwise (variable missing, not JSON, entry missing or another shape) it
+returns the legacy `SUPABASE_SERVICE_ROLE_KEY`, exactly today's behaviour. The
+`default` entry and other functions' entries are never used. `service_key_test.ts`
+fails when a function source reads the legacy key itself, when an `index.ts`
+asks for a name other than its own directory, or when the table and the
+mapping differ. It cannot see a key read through an alias, code outside
+`supabase/functions`, or code that reads `Deno.env.toObject()` or
+`SUPABASE_SECRET_KEYS` directly and picks another entry.
+
 What the table is not:
-- Today every function still holds the same `service_role` key. The table
-  records what each function is meant to do; it does not enforce it at the
-  database. The per-function roles and `GRANT` migration are deferred (LIFE-192
-  decision A). Per-function `sb_secret_…` keys would separate rotation only:
+- Until the keys exist (LIFE-192a, founder step) every function still holds the
+  same `service_role` key, and even afterwards the table records what each
+  function is meant to do; it does not enforce it at the database. For
+  delete-account the narrow `SECURITY DEFINER` RPC now replaces direct table
+  access; for the other functions that work, and the per-function roles and
+  `GRANT` migration, remain open work (LIFE-192 decision A). Per-function `sb_secret_…` keys would separate rotation only:
   the docs map every secret key to the built-in `service_role` role
   ("Secret keys authorize access to your project's data through the built-in
   `service_role` Postgres role.", api-keys page).
@@ -310,9 +341,9 @@ project, and the live steps belong to the main account, SÖZ C/K23):
 | # | Step | Who | Back out |
 |---|---|---|---|
 | 1 | Code that picks headers by key shape is live while the legacy key is still the secret (done in code; deploy) | main account | previous function version |
-| 2 | Create `sb_secret_…` (and, if used, `sb_publishable_…`) keys in the Dashboard and enter them (LIFE-192a). Legacy keys stay valid beside them | founder | delete the new key; nothing reads it yet |
+| 2 | Create `sb_secret_…` (and, if used, `sb_publishable_…`) keys in the Dashboard and enter them (LIFE-192a). Legacy keys stay valid beside them. Until step 3's live check has passed, none of the five named entries is created (the check is made with `default`, which no function reads); named keys are then created function by function, `mcp` and `ai-gateway` first, the others after. The moment a named entry exists its function switches to that `sb_secret_…` key on its next start, and whether supabase-js 2.45.4 (`apple-asn-v2`, `google-rtdn`, `delete-account`) reaches REST and Auth with it is unresolved | founder | delete or disable the named entry: the function falls back to the legacy key |
 | 3 | Live check: a call with the new key (`apikey` only, and supabase-js's own headers) reaches REST and Auth; and whether a function can read another's secret ("Still open" above). A refusal means a supabase-js upgrade per function before step 4 | main account | none needed (read-only checks) |
-| 4 | Point the functions at the new key. `SUPABASE_` names cannot be set as secrets, so the code reads the injected `SUPABASE_SECRET_KEYS` dictionary (a named key per function is possible: "one secret key per backend component") or a secret with another name. `delete-account` calls `getUser` with `SUPABASE_ANON_KEY` (index.ts line 88): it moves to `SUPABASE_PUBLISHABLE_KEYS`. `verify_jwt` stays as in the table above; the behaviour of `verify_jwt = true` functions with a publishable key is not verified. Smoke per function | main account | set the secret/env back to the legacy value |
+| 4 | Point the functions at the new key. `SUPABASE_` names cannot be set as secrets. The code already reads the injected `SUPABASE_SECRET_KEYS` dictionary by function name (`_shared/service_key.ts`; falls back to the legacy key, so deploying it changes nothing until a named `sb_secret_…` entry exists); the live work is creating those per-function keys (LIFE-192a, founder), only after step 3 has passed and in the order of step 2, and the smoke per function after each one. `delete-account` calls `getUser` with `SUPABASE_ANON_KEY` (index.ts line 88): it moves to `SUPABASE_PUBLISHABLE_KEYS`. `verify_jwt` stays as in the table above; the behaviour of `verify_jwt = true` functions with a publishable key is not verified. Smoke per function | main account | delete or disable that function's named entry: it falls back to the legacy key |
 | 5 | Disable the legacy keys in the Dashboard (the docs call it reversible) | founder / main account | re-activate them |
 
 Client builds: the mobile build embeds the `anon` key in its `.env` (LIFE-050,
@@ -367,7 +398,7 @@ https://<project-ref>.supabase.co/functions/v1/google-rtdn
 deno check --frozen --config supabase/functions/apple-asn-v2/deno.json supabase/functions/apple-asn-v2/index.ts
 deno test --frozen --no-prompt --config supabase/functions/ai-gateway/deno.json supabase/functions/ai-gateway/
 deno test --frozen --no-prompt --config supabase/functions/google-rtdn/deno.json supabase/functions/google-rtdn/
-deno test --frozen --no-prompt --config supabase/functions/delete-account/deno.json supabase/functions/delete-account/
+deno test --frozen --no-prompt --allow-read=supabase/migrations/20261214010000_delete_account_cleanup_rpc.sql --config supabase/functions/delete-account/deno.json supabase/functions/delete-account/
 deno test --frozen --no-prompt --allow-read=supabase/functions/mcp/testdata --config supabase/functions/mcp/deno.json supabase/functions/mcp/
 deno test --frozen --no-prompt --allow-read=supabase/functions,supabase/config.toml,docs/AI_GATEWAY.md supabase/functions/_shared/
 ```

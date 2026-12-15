@@ -1,0 +1,342 @@
+import 'dart:convert';
+
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
+import 'package:supabase_flutter/supabase_flutter.dart' hide AuthUser;
+
+import 'package:lifeos/core/services/auth_service.dart';
+import 'package:lifeos/features/auth/auth_screen.dart';
+import 'package:lifeos/features/auth/check_email_screen.dart';
+import 'package:lifeos/features/auth/turnstile_widget.dart';
+import 'package:lifeos/l10n/app_localizations.dart';
+
+const _email = 'fixture@example.test';
+
+class _Auth extends Fake implements AuthService {
+  _Auth({this.signInFailure, this.resendFailure});
+
+  final Object? signInFailure;
+  final Object? resendFailure;
+  final resends = <String?>[];
+  int signUps = 0;
+
+  @override
+  AuthUser? get currentUser => null;
+  @override
+  Stream<AuthUser?> get onAuthStateChange => const Stream.empty();
+  @override
+  Stream<void> get onPasswordRecovery => const Stream.empty();
+  @override
+  Future<AuthUser?> signInWithPassword({
+    required String email,
+    required String password,
+    String? captchaToken,
+  }) async {
+    if (signInFailure != null) throw signInFailure!;
+    return null;
+  }
+
+  @override
+  Future<AuthUser?> signUp({
+    required String email,
+    required String password,
+    String? captchaToken,
+  }) async {
+    signUps++;
+    return AuthUser(id: 'u', email: email);
+  }
+
+  @override
+  Future<void> resendSignupConfirmation({
+    required String email,
+    String? captchaToken,
+  }) async {
+    resends.add(captchaToken);
+    if (resendFailure != null) throw resendFailure!;
+  }
+}
+
+class _FakeHost implements TurnstileHost {
+  _FakeHost(this.onMessage);
+  final void Function(String) onMessage;
+  @override
+  Widget build(BuildContext context) => const SizedBox();
+  @override
+  Future<void> reset() async {}
+}
+
+Widget _app(
+  _Auth auth,
+  Widget home, {
+  String siteKey = '',
+  void Function(_FakeHost)? onHost,
+  String language = 'en',
+}) {
+  return ProviderScope(
+    overrides: [
+      authServiceProvider.overrideWithValue(auth),
+      turnstileSiteKeyProvider.overrideWithValue(siteKey),
+      turnstileHostFactoryProvider.overrideWithValue(({
+        required String html,
+        required String baseUrl,
+        required void Function(String) onMessage,
+      }) {
+        final h = _FakeHost(onMessage);
+        onHost?.call(h);
+        return h;
+      }),
+    ],
+    child: MaterialApp(
+      locale: Locale(language),
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      supportedLocales: AppLocalizations.supportedLocales,
+      home: home,
+    ),
+  );
+}
+
+void _bigView(WidgetTester tester) {
+  tester.view.physicalSize = const Size(900, 1900);
+  tester.view.devicePixelRatio = 1;
+  addTearDown(tester.view.resetPhysicalSize);
+  addTearDown(tester.view.resetDevicePixelRatio);
+}
+
+bool _resendEnabled(WidgetTester tester) =>
+    tester
+        .widget<FilledButton>(find.byKey(const Key('check_email_resend')))
+        .onPressed !=
+    null;
+
+Future<void> _submitFromAuth(WidgetTester tester, {bool signUp = true}) async {
+  final loc = AppLocalizations.of(tester.element(find.byType(AuthScreen)))!;
+  if (signUp) {
+    await tester.tap(find.text(loc.authSignUpTab));
+    await tester.pumpAndSettle();
+  }
+  await tester.enterText(find.byKey(const Key('auth_email')), _email);
+  await tester.enterText(find.byKey(const Key('auth_password')), 'Fixture1!x');
+  await tester.pump();
+  await tester.tap(find.byKey(const Key('auth_submit')));
+  await tester.pump();
+  await tester.pump(const Duration(milliseconds: 400));
+}
+
+void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+
+  group('navigation into the screen', () {
+    testWidgets('sign-up without a session opens it with the address', (
+      tester,
+    ) async {
+      _bigView(tester);
+      await tester.pumpWidget(
+        _app(_Auth(), const AuthScreen(popOnSuccess: false)),
+      );
+      await tester.pumpAndSettle();
+      await _submitFromAuth(tester);
+      expect(find.byType(CheckEmailScreen), findsOneWidget);
+      expect(
+        tester.widget<Text>(find.byKey(const Key('check_email_body'))).data,
+        contains(_email),
+      );
+    });
+
+    testWidgets('email_not_confirmed sign-in opens it', (tester) async {
+      _bigView(tester);
+      final auth = _Auth(
+        signInFailure: const AuthException(
+          'x',
+          statusCode: '400',
+          code: 'email_not_confirmed',
+        ),
+      );
+      await tester.pumpWidget(
+        _app(auth, const AuthScreen(popOnSuccess: false)),
+      );
+      await tester.pumpAndSettle();
+      await _submitFromAuth(tester, signUp: false);
+      expect(find.byType(CheckEmailScreen), findsOneWidget);
+      expect(
+        tester.widget<Text>(find.byKey(const Key('check_email_body'))).data,
+        contains(_email),
+      );
+    });
+
+    testWidgets('"use a different address" returns to the sign-up form', (
+      tester,
+    ) async {
+      _bigView(tester);
+      await tester.pumpWidget(
+        _app(_Auth(), const AuthScreen(popOnSuccess: false)),
+      );
+      await tester.pumpAndSettle();
+      await _submitFromAuth(tester);
+      await tester.tap(find.byKey(const Key('check_email_change')));
+      await tester.pumpAndSettle();
+      expect(find.byType(CheckEmailScreen), findsNothing);
+      expect(find.byKey(const Key('auth_email')), findsOneWidget);
+      // No password leaks back into the form.
+      final password = tester.widget<TextField>(
+        find.byKey(const Key('auth_password')),
+      );
+      expect(password.controller!.text, isEmpty);
+    });
+  });
+
+  group('resend', () {
+    testWidgets('disabled during countdown, enabled after, one SDK call', (
+      tester,
+    ) async {
+      _bigView(tester);
+      final auth = _Auth();
+      await tester.pumpWidget(
+        _app(auth, const CheckEmailScreen(email: _email)),
+      );
+      expect(_resendEnabled(tester), isFalse);
+      expect(find.text('Resend in 60 s'), findsOneWidget);
+      await tester.pump(const Duration(seconds: 30));
+      expect(_resendEnabled(tester), isFalse);
+      expect(find.text('Resend in 30 s'), findsOneWidget);
+      await tester.pump(const Duration(seconds: 30));
+      expect(_resendEnabled(tester), isTrue);
+      expect(find.text('Resend email'), findsOneWidget);
+
+      await tester.tap(find.byKey(const Key('check_email_resend')));
+      await tester.pump();
+      expect(auth.resends, [null]);
+      expect(find.text('Email sent again.'), findsOneWidget);
+      // Countdown restarts after a send.
+      expect(_resendEnabled(tester), isFalse);
+      await tester.pump(const Duration(seconds: 60));
+    });
+
+    testWidgets('rate limit shows the existing message and restarts', (
+      tester,
+    ) async {
+      _bigView(tester);
+      final auth = _Auth(
+        resendFailure: const AuthException(
+          'x',
+          statusCode: '429',
+          code: 'over_email_send_rate_limit',
+        ),
+      );
+      await tester.pumpWidget(
+        _app(
+          auth,
+          const CheckEmailScreen(email: _email, cooldown: Duration(seconds: 2)),
+        ),
+      );
+      await tester.pump(const Duration(seconds: 2));
+      await tester.tap(find.byKey(const Key('check_email_resend')));
+      await tester.pump();
+      final loc = AppLocalizations.of(
+        tester.element(find.byType(CheckEmailScreen)),
+      )!;
+      expect(find.text(loc.authErrorRateLimited), findsOneWidget);
+      expect(_resendEnabled(tester), isFalse);
+      await tester.pump(const Duration(seconds: 2));
+    });
+
+    testWidgets('with a site key the resend needs a fresh token', (
+      tester,
+    ) async {
+      _bigView(tester);
+      final auth = _Auth();
+      _FakeHost? host;
+      await tester.pumpWidget(
+        _app(
+          auth,
+          const CheckEmailScreen(email: _email, cooldown: Duration(seconds: 1)),
+          siteKey: 'fixture-site-key',
+          onHost: (h) => host = h,
+        ),
+      );
+      await tester.pump(const Duration(seconds: 1));
+      expect(_resendEnabled(tester), isFalse, reason: 'no token yet');
+      host!.onMessage(jsonEncode({'type': 'token', 'token': 'tok-1'}));
+      await tester.pump();
+      expect(_resendEnabled(tester), isTrue);
+      await tester.tap(find.byKey(const Key('check_email_resend')));
+      await tester.pump();
+      expect(auth.resends, ['tok-1']);
+      await tester.pump(const Duration(seconds: 1));
+      expect(_resendEnabled(tester), isFalse, reason: 'token was consumed');
+    });
+
+    testWidgets('no site key: no Turnstile widget on the screen', (
+      tester,
+    ) async {
+      _bigView(tester);
+      await tester.pumpWidget(
+        _app(_Auth(), const CheckEmailScreen(email: _email)),
+      );
+      expect(find.byType(TurnstileWidget), findsNothing);
+      await tester.pump(const Duration(seconds: 60));
+    });
+  });
+
+  test('SDK resend sends type signup, email and captcha token', () async {
+    final requests = <http.Request>[];
+    final client = SupabaseClient(
+      'https://lifeos-auth-fixture.invalid',
+      'fixture-publishable-key',
+      httpClient: MockClient((request) async {
+        requests.add(request);
+        return http.Response(
+          jsonEncode(<String, Object?>{}),
+          200,
+          headers: {'content-type': 'application/json'},
+          request: request,
+        );
+      }),
+      authOptions: const AuthClientOptions(
+        autoRefreshToken: false,
+        authFlowType: AuthFlowType.implicit,
+      ),
+    );
+    await SupabaseAuthService(
+      client: client,
+    ).resendSignupConfirmation(email: _email, captchaToken: 'tok');
+    final req = requests.single;
+    expect(req.url.path, '/auth/v1/resend');
+    final body = jsonDecode(req.body) as Map<String, dynamic>;
+    expect(body['type'], 'signup');
+    expect(body['email'], _email);
+    expect((body['gotrue_meta_security'] as Map)['captcha_token'], 'tok');
+  });
+
+  group('l10n', () {
+    const keys = <String>[
+      'authCheckEmailTitle',
+      'authCheckEmailBody',
+      'authCheckEmailResend',
+      'authCheckEmailResendIn',
+      'authCheckEmailResent',
+      'authCheckEmailChange',
+    ];
+    test('every shipped language has all six keys, non-empty', () {
+      for (final locale in AppLocalizations.supportedLocales) {
+        final l = lookupAppLocalizations(locale);
+        final values = [
+          l.authCheckEmailTitle,
+          l.authCheckEmailBody(_email),
+          l.authCheckEmailResend,
+          l.authCheckEmailResendIn(7),
+          l.authCheckEmailResent,
+          l.authCheckEmailChange,
+        ];
+        expect(values.length, keys.length);
+        for (final v in values) {
+          expect(v.trim(), isNotEmpty, reason: locale.toLanguageTag());
+        }
+        expect(values[1], contains(_email), reason: locale.toLanguageTag());
+        expect(values[3], contains('7'), reason: locale.toLanguageTag());
+      }
+    });
+  });
+}

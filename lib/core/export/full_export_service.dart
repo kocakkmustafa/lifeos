@@ -11,7 +11,9 @@ import 'package:lifeos/core/database/finance_rollback_point.dart';
 import 'package:lifeos/core/export/export_finance_scope.dart';
 import 'package:lifeos/core/security/encrypted_box_opener.dart';
 import 'package:lifeos/core/services/scope_service.dart';
+import 'package:lifeos/core/storage/backup_lifecycle.dart';
 import 'package:lifeos/core/storage/hive_service.dart';
+import 'package:lifeos/core/storage/journal_store.dart';
 import 'package:lifeos/core/storage/resync_backup_store.dart';
 import 'package:lifeos/core/storage/today_focus_box.dart';
 
@@ -65,6 +67,9 @@ class FullExportService {
   /// Kutu başına koruma (a): aynı kutuyu dökmek isteyen iki dışa aktarım
   /// sıraya girer (ikinci açış yok). Süreç geneli.
   static final Map<String, Future<void>> _boxLocks = {};
+
+  /// Bu örneğin düz (kayıtsız) açtığı, okuma sonunda kapatılacak kutular.
+  final Map<String, Box<dynamic>> _plainOpenedByExport = {};
 
   /// Dökümü alınan kullanıcı Hive kutuları (sözleşme: `BoxClass.user` eksi
   /// [excludedBoxes]).
@@ -140,11 +145,15 @@ class FullExportService {
   };
 
   /// Zaten açıksa açık olanı döner (ikinci kez AÇMAZ). `boxExists` beklerken
-  /// başka akış kutuyu açmış olabilir: açmadan hemen önce yeniden bakılır;
-  /// Açılan kutu KAPATILMAZ (bkz. [_dumpBoxLocked]).
+  /// başka akış kutuyu açmış olabilir: açmadan hemen önce yeniden bakılır.
+  /// Kendi açtığı düz (kayıtsız) kutuyu [_dumpBoxLocked] kapatır; şifreli
+  /// açıcıyla açılan kutu açık kalır (bkz. [_dumpBoxLocked]).
   Future<Box<dynamic>?> _defaultBoxOpener(String name) async {
     // Hive CE `box<E>` tipi KATI eşler (`Box<Map>` açıkken `box<dynamic>`
     // HiveError verir): açık kutu da uygulamanın tipiyle alınır.
+    // LIFE-252: çağıran [EncryptedBoxOpener.runExclusive] içindedir; göç bu
+    // okumayla iç içe geçmez. Önceki dışa aktarımın bıraktığı düz örnek yine
+    // düz okunur (göçe sokulmaz).
     if (Hive.isBoxOpen(name)) return _openTyped(name);
     if (!await Hive.boxExists(name)) return null;
     // SALT-OKUR: dışa aktarım hiçbir kutuyu göçe sokmaz, biçimini değiştirmez.
@@ -155,17 +164,24 @@ class FullExportService {
     final reg = regOpen
         ? Hive.box<dynamic>(_registryBoxName)
         : await Hive.openBox<dynamic>(_registryBoxName, crashRecovery: false);
-    try {
-      final state = reg.get(name.toLowerCase());
-      // Defterde şifreli kayıtlı: uygulamanın kendi açıcısı, uygulamanın tipiyle.
-      if (state == true) return await _openTyped(name);
-      // Göç yarıda (copying/promoting): dokunma; hata olarak raporlanır.
-      if (state != null) throw StateError('Box "$name" is mid-migration.');
-    } finally {
-      if (!regOpen) await reg.close();
-    }
+    // Defter KAPATILMAZ: açıcı aynı örneği paylaşır (kendi `_registry()`
+    // açılışı da onu açık bırakır); kapatmak eşzamanlı göçün yazmasını keserdi.
+    final state = reg.get(name.toLowerCase());
+    // Defterde şifreli kayıtlı: uygulamanın kendi açıcısı, uygulamanın tipiyle.
+    if (state == true) return await _openTyped(name);
+    // Göç yarıda (copying/promoting): dokunma; hata olarak raporlanır.
+    if (state != null) throw StateError('Box "$name" is mid-migration.');
     // Kayıtsız: uygulama onu düz açar; biz de düz, kurtarmasız, aynı tiple açarız.
-    return _openPlainTyped(name);
+    // LIFE-257: bu düz örneği biz açtık; [_dumpBoxLocked] okuma bitince aynı
+    // kilit içinde kapatır (açık kalırsa doğrudan `Hive.box` okuyan/yazan kod
+    // anahtar varken düz örneğe yazabilirdi).
+    // Yukarıdaki await'lerde başka kod kutuyu açmış olabilir: açılışa ARALIKSIZ
+    // (await'siz) giden son denetim; açıksa o örnek başkasınındır, kapatılmaz.
+    await debugBeforePlainOpen?.call(name);
+    if (Hive.isBoxOpen(name)) return _openTyped(name);
+    final plain = await _openPlainTyped(name);
+    _plainOpenedByExport[name] = plain;
+    return plain;
   }
 
   /// Kayıtsız (düz) kutuyu [boxValueType] tipiyle, göçsüz ve kurtarmasız açar.
@@ -222,6 +238,18 @@ class FullExportService {
     _ => _encrypted<Map>(name),
   };
 
+  /// Test dikişi (LIFE-257): düz açılıştan hemen önceki son denetimin önünde.
+  @visibleForTesting
+  static Future<void> Function(String name)? debugBeforePlainOpen;
+
+  /// Test dikişi (LIFE-257): kendi açtığı düz kutuyu kapatma işlemi.
+  @visibleForTesting
+  static Future<void> Function(Box<dynamic> box)? debugCloseOwned;
+
+  /// Test dikişi (LIFE-252): kutu açıldıktan sonra, okumadan önce çağrılır.
+  @visibleForTesting
+  static Future<void> Function(String name)? debugAfterBoxOpened;
+
   Future<T> _withBoxLock<T>(String name, Future<T> Function() body) async {
     final previous = _boxLocks[name] ?? Future<void>.value();
     final done = Completer<void>();
@@ -260,6 +288,9 @@ class FullExportService {
     // Finans kayıtları yalnız o anki finans sahibinindir (KVKK/GDPR). Sahip
     // yoksa finans türleri boş çıkar; sahip değişirse dışa aktarım iptal olur.
     final scope = _financeScope();
+    // LIFE-248: hesap kapsamı başta bir kez yakalanır (kutu açılışı beklerken
+    // hesap değişirse sonraki kutular yeni hesaba göre süzülmesin).
+    final accountScope = ScopeService.currentScope();
     final ownerRef = scope.ownerRef;
 
     Map<String, Object?> ownerNote(int excluded) => {
@@ -310,7 +341,7 @@ class FullExportService {
     for (final name in userBoxes) {
       try {
         final scoped = _financeBoxes.contains(name);
-        final dump = await _dumpBox(name, scoped ? scope : null);
+        final dump = await _dumpBox(name, scoped ? scope : null, accountScope);
         add('boxes/$name.json', dump.json);
         files.add({
           'path': 'boxes/$name.json',
@@ -321,6 +352,12 @@ class FullExportService {
           'unserializable_values': dump.unserializable,
           'redacted_keys': dump.redacted,
           if (scoped) ...ownerNote(dump.excluded),
+          // LIFE-245: hesap kapsamı süzgeci uygulanan kutularda başka
+          // hesabın/misafirin/kapsamsız kaç kaydın dökülmediği.
+          if (HiveService.allAccountScopedBoxNames.contains(name) ||
+              _scopeKeyedBoxes.contains(name) ||
+              name == 'lifeos')
+            'scope_excluded_rows': dump.excluded,
         });
       } catch (err) {
         // Örn. defterde kayıtlı ama şifre yok (StateError): kutu atlanır.
@@ -350,6 +387,9 @@ class FullExportService {
       ],
     };
     scope.check();
+    if (ScopeService.currentScope() != accountScope) {
+      throw const BackupOperationCancelled();
+    }
     add('manifest.json', const JsonEncoder.withIndent('  ').convert(manifest));
     final body = readmeText ?? readme;
     add('README.txt', errors.isEmpty ? body : '$incompleteNote$body');
@@ -460,8 +500,29 @@ class FullExportService {
       int excluded,
     })
   >
-  _dumpBox(String name, ExportFinanceOwnerScope? scope) =>
-      _withBoxLock(name, () => _dumpBoxLocked(name, scope));
+  _dumpBox(String name, ExportFinanceOwnerScope? scope, String accountScope) =>
+      _withBoxLock(
+        name,
+        () => EncryptedBoxOpener.runExclusive(name, () async {
+          try {
+            return await _dumpBoxLocked(name, scope, accountScope);
+          } finally {
+            // LIFE-257: yalnız kendi düz açtığımız kutu, aynı kilitte
+            // kapanır; önceden açık kutuya ve şifreli açıcıyla açılana
+            // dokunulmaz.
+            final own = _plainOpenedByExport.remove(name);
+            if (own != null && own.isOpen) {
+              // Kapatma hatası dökümü ya da asıl hatayı ezmez; değer
+              // günlüğe yazılmaz.
+              try {
+                await (debugCloseOwned ?? (b) => b.close())(own);
+              } on Object {
+                // yut: döküm okunmuştu
+              }
+            }
+          }
+        }),
+      );
 
   Future<
     ({
@@ -473,12 +534,18 @@ class FullExportService {
       int excluded,
     })
   >
-  _dumpBoxLocked(String name, ExportFinanceOwnerScope? scope) async {
-    // (a) Dışa aktarım HİÇBİR kutuyu kapatmaz: sahiplik güvenle bilinemez
+  _dumpBoxLocked(
+    String name,
+    ExportFinanceOwnerScope? scope,
+    String accountScope,
+  ) async {
+    // (a) Yalnız KENDİ düz (kayıtsız) açtığı kutuyu kapatır ([_dumpBox]).
+    // Şifreli açıcıyla açılan kutu açık kalır: sahiplik güvenle bilinemez
     // (`EncryptedBoxOpener.open` başkasının bekleyen açılışına katılabilir;
-    // kapatma aralığında başka akış aynı örneği alabilir). Açtığı kutu açık
-    // kalır; zaten açıksa açık olan okunur.
+    // kapatma aralığında başka akış aynı örneği alabilir). Zaten açıksa açık
+    // olan okunur, kapatılmaz.
     final box = await (_injectedOpener ?? _defaultBoxOpener)(name);
+    await debugAfterBoxOpened?.call(name);
     if (box == null) {
       return (
         json: '[]',
@@ -500,8 +567,22 @@ class FullExportService {
       // Yeniden eşitleme yedeği ve bugün odak alanları: anahtar = hesap
       // kapsamı; yalnız geçerli hesabın kaydı dökülür (başka hesap/misafir
       // kaydı sızmaz).
-      if (_scopeKeyedBoxes.contains(name) &&
-          key != ScopeService.currentScope()) {
+      if (_scopeKeyedBoxes.contains(name) && key != accountScope) {
+        excluded++;
+        continue;
+      }
+      // LIFE-245: `<scope>::` anahtarlı hesap kapsamlı kutular (kategoriler,
+      // kayıtlar, planlar, profil, seri...): yalnız geçerli hesabın kaydı;
+      // kapsamsız, misafir ve başka hesap kaydı dökülmez.
+      if (HiveService.allAccountScopedBoxNames.contains(name) &&
+          !key.toString().startsWith('$accountScope::')) {
+        excluded++;
+        continue;
+      }
+      // LIFE-249: ana kutuda günlük anahtarı yalnız geçerli hesabın; başka
+      // hesabın ve kapsamsız eski liste dökülmez.
+      if (name == 'lifeos' &&
+          !JournalStore.ownedBy(ScopeService.currentScope(), key)) {
         excluded++;
         continue;
       }

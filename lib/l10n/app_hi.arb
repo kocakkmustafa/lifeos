@@ -1,4 +1,9 @@
 {
+  "pendingWithdrawalBannerLabel": "गोपनीयता सूचना",
+  "pendingWithdrawalBannerClosed": "आपकी सुरक्षा के लिए कुछ अनुमतियाँ बंद कर दी गईं।",
+  "pendingWithdrawalBannerLoopStopped": "हम कुछ अनुमतियाँ बंद करने की प्रक्रिया पूरी नहीं कर सके, इसलिए दोबारा कोशिश रोक दी गई।",
+  "pendingWithdrawalBannerOk": "ठीक है",
+  "pendingWithdrawalBannerReopen": "अनुमतियाँ फिर से चालू करें",
   "bloodCatalogRangeTitle": "इन सीमाओं के बारे में",
   "bloodCatalogRangeBody": "ये कैटलॉग की सीमाएँ हैं, आपकी प्रयोगशाला रिपोर्ट की सीमाएँ नहीं। अपनी रिपोर्ट में दी गई इकाइयाँ और संदर्भ अंतराल जाँचें।",
   "bloodCatalogReviewTitle": "अपने नतीजों की समीक्षा करें",
@@ -83,6 +88,14 @@
   "nightThemeDark": "गहरा",
   "nightThemeHelp": "सिस्टम चुनने पर डिवाइस की दिखावट का अनुसरण होगा।",
   "@@locale": "hi",
+  "ageGateTitle": "शुरू करने से पहले",
+  "ageGateIntro": "अपना जन्म वर्ष और जन्म माह बताइए। हम इस जाँच का केवल नतीजा रखते हैं, आपकी जन्म तिथि कभी नहीं।",
+  "ageGateYearLabel": "जन्म वर्ष",
+  "ageGateMonthLabel": "जन्म माह",
+  "ageGateContinue": "आगे बढ़ें",
+  "ageGateLockedTitle": "LifeOS अभी आपके लिए उपलब्ध नहीं है",
+  "ageGateLockedBody": "सच बताने के लिए धन्यवाद। LifeOS वयस्कों के लिए बना है, इसलिए हम आपके लिए ऐप नहीं खोल सकते। इस डिवाइस पर कुछ भी नहीं मिटाया गया है, और आप अपना डेटा कभी भी एक्सपोर्ट कर सकते हैं।",
+  "ageGateExportData": "मेरा डेटा एक्सपोर्ट करें",
   "health": "स्वास्थ्य",
   "finance": "वित्त",
   "education": "शिक्षा",
@@ -196,6 +209,13 @@
     }
   },
   "brainInsightNotCausation": "यह सहसंबंध है, कारण का प्रमाण नहीं — ध्यान देने योग्य संकेत है, निदान नहीं।",
+  "brainInsightConfHigh": "उच्च भरोसा",
+  "brainInsightConfMedium": "मध्यम भरोसा",
+  "brainInsightConfLow": "कम भरोसा",
+  "brainInsightConfUncertain": "अनिश्चित",
+  "brainInsightConfDays": "{n} दिन का डेटा",
+  "brainInsightConfInsufficient": "डेटा अपर्याप्त ({n} दिन) — कोई संबंध नहीं बताया जा रहा",
+  "brainInsightConfNotCausationShort": "संबंध है, कारण नहीं",
   "brainInsightSentenceLaggedPositive": "जिस दिन \"{a}\" ज़्यादा हो, उसके अगले दिन \"{b}\" अक्सर ज़्यादा रहता है।",
   "brainInsightSentenceLaggedNegative": "जिस दिन \"{a}\" ज़्यादा हो, उसके अगले दिन \"{b}\" अक्सर कम रहता है।",
   "brainInsightDetailInterval": "r के लिए 95% दायरा: {low} से {high}।",
@@ -237,11 +257,11 @@
   "yourDataTitle": "आपका डेटा",
   "yourDataHero": "डिवाइस पर रिकॉर्ड दर्ज करना। मैन्युअल एंट्री ऑफ़लाइन भी काम करती है।",
   "yourDataWhereTitle": "यह कहाँ रहता है",
-  "yourDataWhereBody": "LifeOS रिकॉर्ड इस डिवाइस पर रखता है। क्लाउड सिंक चालू करने पर समर्थित ट्रैकर रिकॉर्ड आपके खाते में भी भेजे जाते हैं। स्टोरेज की सुरक्षा प्लेटफ़ॉर्म और स्टोरेज के प्रकार पर निर्भर करती है।",
+  "yourDataWhereBody": "LifeOS रिकॉर्ड इस डिवाइस पर रखता है। क्लाउड सिंक चालू करने पर समर्थित माप रिकॉर्ड आपके खाते में भी भेजे जाते हैं। स्टोरेज की सुरक्षा प्लेटफ़ॉर्म और स्टोरेज के प्रकार पर निर्भर करती है।",
   "yourDataAiTitle": "AI क्या देखता है",
   "yourDataAiBody": "ऑनलाइन AI को केवल वह पाठ मिलता है जो हर अनुरोध की अलग मंज़ूरी में दिखाया जाता है; ज़रूरत होने पर उसमें स्थानीय संदर्भ तारीख भी शामिल होती है। मंज़ूरी में प्रदाता और मॉडल का नाम दिया जाता है। आपका सहेजा इतिहास, तस्वीरें और ऑडियो अपने आप नहीं जोड़े जाते। AI के बिना हाथ से रिकॉर्ड दर्ज करना ऑफ़लाइन भी काम करता है।",
   "yourDataSyncTitle": "क्या सिंक होता है — केवल आपके चालू करने पर",
-  "yourDataSyncBody": "साइन इन किए गए खाते के लिए आपके चालू करने तक क्लाउड सिंक बंद रहता है। इसमें समर्थित ट्रैकर और प्रविष्टियाँ शामिल होती हैं; यह हर क्षेत्र का पूरा बैकअप नहीं है। सिंक या बाहरी डेटा स्रोत चालू करने से पहले गोपनीयता की जानकारी देखें।",
+  "yourDataSyncBody": "साइन इन किए गए खाते के लिए आपके चालू करने तक क्लाउड सिंक बंद रहता है। इसमें समर्थित माप और प्रविष्टियाँ शामिल होती हैं; यह हर क्षेत्र का पूरा बैकअप नहीं है। सिंक या बाहरी डेटा स्रोत चालू करने से पहले गोपनीयता की जानकारी देखें।",
   "yourDataProofTitle": "खुद जाँचें",
   "yourDataProofBody": "हाथ से रिकॉर्ड दर्ज करना और उपलब्ध स्थानीय विश्लेषण ऑफ़लाइन काम करते हैं। वैकल्पिक ऑनलाइन AI के लिए कनेक्शन, उपलब्ध सेवा और हर अनुरोध के ठीक उसी पाठ की आपकी मंज़ूरी चाहिए। क्लाउड सिंक अलग चुनाव है; AI उपलब्ध न होने पर भी हाथ से प्रविष्टि कर सकते हैं।",
   "yourDataYoursTitle": "डेटा आपका है, साथ ले जा सकते हैं",
@@ -366,12 +386,6 @@
   "brainSettingsSubtitle": "ब्रेन की उपलब्धता, स्थानीय स्टोरेज और गोपनीयता के विकल्प सँभालें।",
   "brainSettingsPrivacySection": "🔒 गोपनीयता",
   "brainSettingsAiModelSection": "🧩 AI मॉडल की स्थिति",
-  "brainSettingsModelReadError": "मॉडल की स्थिति नहीं पढ़ी जा सकी: {error}",
-  "@brainSettingsModelReadError": {
-    "placeholders": {
-      "error": {}
-    }
-  },
   "brainSettingsPreparing": "तैयार हो रहा है…",
   "brainSettingsDownloadAi": "ब्रेन AI डाउनलोड करें",
   "brainModelDownloadConfirmTitle": "AI मॉडल डाउनलोड करें?",
@@ -487,6 +501,7 @@
   "brainZReportPhotoPrompt": "इस तस्वीर में दिख रहे खाने और पेय का लगभग कितनी मात्रा है, इसके साथ वर्णन करें। एक छोटे वाक्य में जवाब दें। पक्का न हो तो अनुमान लगाने के बजाय ऐसा ही बताएँ।",
   "brainZReportPhotosPartlyAnalyzed": "कुछ तस्वीरों का विश्लेषण नहीं हो सका और उन्हें शामिल नहीं किया गया। प्रोसेस करने से पहले ऊपर का पाठ जाँचें।",
   "brainZReportPhotosNotAnalyzed": "आपकी तस्वीरों का विश्लेषण नहीं हो सका: डिवाइस पर चलने वाला AI तैयार नहीं है (या यह मॉडल तस्वीरें नहीं पढ़ सकता)। उन्हें आज की रिपोर्ट में नहीं जोड़ा गया।",
+  "brainZReportAbsentValue": "नहीं हुआ",
   "brainZReportTopBar": "Z-Report",
   "brainZReportTitle": "अपने दिन को ब्रेन में प्रोसेस करें",
   "brainZReportSubtitle": "शाम को अपने दिन का वर्णन कुछ वाक्यों में करें — ब्रेन केवल आपके डेटा से सीखता है, जो आपके डिवाइस पर रहता है। अगर आप इसे प्रोसेस करने के लिए ऑनलाइन AI इस्तेमाल करते हैं, तो केवल वही टेक्स्ट भेजा जाता है जिसकी आप अनुमति देते हैं।",
@@ -748,8 +763,8 @@
       "percent": {}
     }
   },
-  "educationTrackerDetailAppBarFallback": "शिक्षा · ट्रैकर",
-  "educationTrackerDetailNotFound": "ट्रैकर नहीं मिला।",
+  "educationTrackerDetailAppBarFallback": "शिक्षा · माप",
+  "educationTrackerDetailNotFound": "माप नहीं मिला।",
   "educationTrackerDetailCurrentProgress": "मौजूदा प्रगति",
   "educationTrackerDetailThisWeek": "इस सप्ताह",
   "educationTrackerDetailBehindByMinutes": "लक्ष्य से {minutes} मिनट पीछे",
@@ -763,7 +778,7 @@
   "educationTrackerDetailWeeklyGoal": "साप्ताहिक लक्ष्य",
   "educationTrackerDetailMonthlyGoal": "मासिक लक्ष्य",
   "educationTrackerDetailDeadline": "अंतिम तारीख",
-  "educationTrackerDetailHealthScore": "ट्रैकर स्थिति का स्कोर",
+  "educationTrackerDetailHealthScore": "माप स्थिति का स्कोर",
   "educationTrackerDetailScore": "स्कोर: {score}/100",
   "@educationTrackerDetailScore": {
     "placeholders": {
@@ -787,12 +802,6 @@
   "educationTrackerDetailAddToWeeklyPackage": "साप्ताहिक पैकेज में जोड़ें",
   "educationWeeklyReviewAppBar": "शिक्षा · साप्ताहिक समीक्षा",
   "educationWeeklyReviewExporting": "रिपोर्ट एक्सपोर्ट हो रही है...",
-  "educationWeeklyReviewError": "त्रुटि: {error}",
-  "@educationWeeklyReviewError": {
-    "placeholders": {
-      "error": {}
-    }
-  },
   "educationWeeklyReviewThisWeek": "इस सप्ताह",
   "educationWeeklyReviewSubtitle": "आपका साप्ताहिक प्रदर्शन।",
   "educationWeeklyReviewWeeklyPerformance": "साप्ताहिक प्रदर्शन",
@@ -968,12 +977,6 @@
   "financeNewsSectionMarketSummary": "बाज़ार का सारांश",
   "financeNewsHeroTitle": "आज की सुर्खियाँ।",
   "financeNewsEmptyState": "कोई समाचार नहीं है।",
-  "financeNewsErrorPrefix": "त्रुटि: {error}",
-  "@financeNewsErrorPrefix": {
-    "placeholders": {
-      "error": {}
-    }
-  },
   "financeNewsSentimentPositive": "तेज़ी का रुख",
   "financeNewsSentimentNegative": "मंदी का रुख",
   "financeNewsSentimentNeutral": "तटस्थ",
@@ -1072,20 +1075,12 @@
   "healthWellnessScoreMenuSub": "रोज़ की तत्परता और क्षेत्रवार विवरण",
   "healthReadinessLabel": "तत्परता",
   "healthMetricMovement": "गतिविधि",
-  "healthErrorWithDetail": "त्रुटि: {error}",
-  "@healthErrorWithDetail": {
-    "placeholders": {
-      "error": {}
-    }
-  },
   "healthBiologyVitalsHeader": "जैविक और महत्वपूर्ण शारीरिक माप",
   "healthVitalTrendsTitle": "महत्वपूर्ण मापों के रुझान और पैनल।",
   "healthVitalTrendsHeader": "महत्वपूर्ण शारीरिक मापों के रुझान",
   "healthBloodPanelHeader": "रक्त जाँच पैनल",
   "healthLastBloodPanel": "सबसे हाल का रक्त जाँच पैनल",
-  "healthStatusNormal": "सामान्य",
   "healthNutrientPanelHeader": "पोषक तत्वों का पैनल",
-  "healthStatusLow": "कम",
   "healthRecordsHeader": "स्वास्थ्य रिकॉर्ड",
   "healthAllergies": "एलर्जी",
   "healthNotRecorded": "दर्ज नहीं है",
@@ -1204,22 +1199,10 @@
   "healthInteractionWarning": "परस्पर प्रभाव की चेतावनी",
   "healthInteractionWarningBody": "2 घंटे के अंतर के भीतर लेने पर मैग्नीशियम और एंटीबायोटिक एक-दूसरे को प्रभावित कर सकते हैं।",
   "healthSupplementStackHeader": "पूरक आहार का समूह",
-  "healthMedSaveFailedSnack": "दवा सहेजी नहीं जा सकी: {error}",
-  "@healthMedSaveFailedSnack": {
-    "placeholders": {
-      "error": {}
-    }
-  },
   "healthVitalsTopBarLabel": "स्वास्थ्य · महत्वपूर्ण शारीरिक माप",
   "healthVitalSignalsTitle": "महत्वपूर्ण शारीरिक संकेत।",
   "healthBloodworkTopBarLabel": "स्वास्थ्य · जैविक माप · रक्त जाँच",
   "healthAllMarkersTitle": "सभी संकेतक।",
-  "healthMarkersOutOfRangeMeta": "{count} संकेतक · 3 सीमा से बाहर",
-  "@healthMarkersOutOfRangeMeta": {
-    "placeholders": {
-      "count": {}
-    }
-  },
   "healthAddPanelButton": "+ पैनल जोड़ें",
   "healthDownloadPdf": "PDF के रूप में डाउनलोड करें",
   "healthShareWithDoctor": "डॉक्टर के साथ साझा करें",
@@ -1233,16 +1216,9 @@
     }
   },
   "healthMarkerSearchHint": "संकेतक खोजें…",
-  "healthStatusOutOfOptimal": "इष्टतम सीमा से बाहर",
   "healthMarkerNotFound": "संकेतक नहीं मिला",
   "healthEnterNewValue": "नया मान दर्ज करें",
   "healthReferenceRange": "संदर्भ सीमा",
-  "healthStatusOptimal": "इष्टतम",
-  "healthStatusBorderlineLong": "सीमा के करीब",
-  "healthStatusHigh": "ज़्यादा",
-  "healthWhenLow": "कम होने पर",
-  "healthWhenHigh": "ज़्यादा होने पर",
-  "healthImpactDisclaimer": "ये संभावित संबंध हैं, निदान नहीं — किसी भी नतीजे पर चिकित्सक से चर्चा करें।",
   "bloodTrendTitle": "रुझान",
   "bloodTrendSingle": "रुझान देखने के लिए कम से कम दो जाँचें चाहिए — आपकी अगली जाँच के बाद यहाँ ग्राफ़ दिखेगा।",
   "bloodTrendLatest": "सबसे हाल का",
@@ -1644,12 +1620,6 @@
       "name": {}
     }
   },
-  "miscLoadFailed": "लोड नहीं हो सका: {error}",
-  "@miscLoadFailed": {
-    "placeholders": {
-      "error": {}
-    }
-  },
   "miscProgramDetailTopBarLabel": "कार्यक्रम",
   "miscProgramDayProgressPill": "दिन {currentDay} · {completed}/{total}",
   "@miscProgramDayProgressPill": {
@@ -1792,12 +1762,6 @@
   "miscPaywallPurchasePending": "आपकी खरीद की मंज़ूरी बाकी है। पुष्टि होने पर आपको सूचित किया जाएगा।",
   "miscPaywallRestoreFailed": "बहाली विफल रही: {error}",
   "@miscPaywallRestoreFailed": {
-    "placeholders": {
-      "error": {}
-    }
-  },
-  "miscPaywallPurchaseFailed": "खरीद विफल रही: {error}",
-  "@miscPaywallPurchaseFailed": {
     "placeholders": {
       "error": {}
     }
@@ -2134,8 +2098,6 @@
   "settingsRowBrainSettingsSub": "मॉडल की स्थिति + डाउनलोड + गोपनीयता + ब्रेन रीसेट",
   "settingsRowProgramsTitle": "कार्यक्रम",
   "settingsRowProgramsSub": "कई दिनों के कार्यक्रम — 21 दिनों में सुबह की नई शुरुआत आदि।",
-  "settingsRowHouseholdTitle": "घर-परिवार",
-  "settingsRowHouseholdSub": "परिवार / साथी के साथ डेटा साझा करें",
   "settingsSectionFinance": "वित्त",
   "settingsRowCategoryRulesTitle": "अपने आप श्रेणी तय करने के नियम",
   "settingsRowCategoryRulesSub": "विक्रेता → श्रेणी तय करना",
@@ -2151,18 +2113,12 @@
   "settingsSignedOutSnack": "साइन आउट हो गया।",
   "settingsSignedOutRemoteUnconfirmedSnack": "इस डिवाइस पर साइन आउट हो गया। सर्वर का सत्र रद्द होने की पुष्टि नहीं हो सकी।",
   "settingsSignOutProviderBlockedSnack": "प्रदाता के क्रेडेंशियल हटाए नहीं जा सके। फिर साइन आउट करने की कोशिश करें।",
-  "settingsSignOutFailedSnack": "साइन आउट विफल रहा: {error}",
-  "@settingsSignOutFailedSnack": {
-    "placeholders": {
-      "error": {}
-    }
-  },
   "settingsRowPlansTitle": "योजनाएँ / अपग्रेड",
   "settingsRowPlansSub": "मुफ़्त / Premium — स्टोर के विकल्प",
   "settingsSectionData": "डेटा",
   "settingsRowCategoriesTitle": "श्रेणियाँ",
   "settingsRowCategoriesSub": "सक्रिय और संग्रहित ट्रैकिंग श्रेणियाँ",
-  "settingsRowTrackersTitle": "मनमुताबिक ट्रैकर",
+  "settingsRowTrackersTitle": "मनमुताबिक माप",
   "settingsRowTrackersSub": "अपने रोज़ के मापों से कुछ भी ट्रैक करें",
   "settingsRowTemplateLibraryTitle": "टेम्पलेट लाइब्रेरी",
   "settingsRowTemplateLibrarySub": "60+ तैयार योजनाएँ · प्रशिक्षण, पोषण, वित्त, आदतें",
@@ -2170,7 +2126,6 @@
   "settingsRowSyncNowSub": "क्लाउड के साथ हाथ से सिंक करें",
   "settingsSyncStartedSnack": "सिंक शुरू हुआ।",
   "settingsSyncDoneSnack": "सिंक पूरा हुआ — आपका डेटा अद्यतित है।",
-  "settingsSyncFailedSnack": "सिंक विफल रहा: {error}",
   "settingsSyncHeldSub": "कुछ रिकॉर्ड रोके गए हैं — देखने के लिए टैप करें",
   "settingsSyncHeldDialogTitle": "रोके गए रिकॉर्ड",
   "settingsSyncHeldDialogBody": "यह डिवाइस 30 दिन से ज़्यादा ऑफ़लाइन रहा, इसलिए जो रिकॉर्ड अब सर्वर पर नहीं हैं वे अपलोड नहीं हुए — हो सकता है किसी दूसरे डिवाइस ने उन्हें हटा दिया हो। दोबारा सिंक पहले इस डिवाइस पर बैकअप सहेजता है, फिर सर्वर की पूरी स्थिति लोड करता है (सर्वर मान्य है, हटाए गए रिकॉर्ड हटे रहते हैं) और आपके न भेजे गए बदलाव फिर से भेजता है। कहीं और हटाए गए रिकॉर्ड के बदलाव छोड़ दिए जाते हैं।",
@@ -2182,7 +2137,7 @@
   "syncBackupsRunTitle": "{when} · {count} रिकॉर्ड",
   "syncBackupsMore": "+{count} और",
   "syncBackupsRestoreAction": "पुनर्स्थापित करें",
-  "syncBackupsRestored": "{restored} रिकॉर्ड पुनर्स्थापित, {skipped} छोड़े गए (हमेशा के लिए हटाए गए या ट्रैकर नहीं मिला)।",
+  "syncBackupsRestored": "{restored} रिकॉर्ड पुनर्स्थापित, {skipped} छोड़े गए (हमेशा के लिए हटाए गए या माप नहीं मिला)।",
   "syncBackupsConfirmBody": "पुनर्स्थापना इन रिकॉर्ड के मौजूदा संस्करण को इस डिवाइस पर और सिंक के बाद आपके दूसरे डिवाइस पर बदल देगी। जारी रखें?",
   "settingsSyncBackupsRowTitle": "सिंक बैकअप",
   "settingsSyncBackupsRowSub": "दोबारा सिंक से पहले सहेजे गए रिकॉर्ड",
@@ -2235,66 +2190,14 @@
       "error": {}
     }
   },
-  "settingsHouseholdCreateDialogTitle": "घर-परिवार बनाएँ",
-  "settingsHouseholdCreateDialogHint": "घर",
-  "settingsHouseholdJoinDialogTitle": "कोड से जुड़ें",
-  "settingsHouseholdJoinedSnack": "आप घर-परिवार से जुड़ गए।",
-  "settingsHouseholdOfflineSnack": "घर-परिवार साझा करने के लिए पहले खाता बनाएँ — सेटिंग → खाता।",
   "settingsDialogDismissButton": "बंद करें",
   "settingsDialogConfirmButton": "ठीक है",
-  "settingsHouseholdEmptyHero": "घर-परिवार।",
-  "settingsHouseholdEmptyLabel": "अभी कोई घर-परिवार नहीं है",
-  "settingsHouseholdEmptyQuote": "“घर-परिवार बनाएँ — आपका साथी, बच्चा या मेहमान आपके चुने क्षेत्रों को आपके साथ साझा कर सकता है।”",
-  "settingsHouseholdCreateButton": "घर-परिवार बनाएँ",
-  "settingsHouseholdJoinButton": "कोड से जुड़ें",
-  "settingsHouseholdDetailHero": "घर-परिवार: {name}।",
-  "@settingsHouseholdDetailHero": {
-    "placeholders": {
-      "name": {}
-    }
-  },
-  "settingsHouseholdMembersShares": "{count} सदस्य · 5 साझाकरण",
-  "@settingsHouseholdMembersShares": {
-    "placeholders": {
-      "count": {}
-    }
-  },
-  "settingsHouseholdFooterPreview": "आपके चुनाव सहेज दिए गए हैं, लेकिन अभी कुछ साझा नहीं हुआ: सदस्यों के बीच साझाकरण चालू नहीं है। शुरू होने पर डिवाइस से कुछ बाहर जाने से पहले आपको साफ़ बताया जाएगा कि क्या दिखाई देगा।",
-  "settingsHouseholdUnavailable": "साझा घर-परिवार अभी उपलब्ध नहीं है: यह डिवाइस घर-परिवार सेवा से कनेक्ट नहीं हो पा रहा है। कुछ भी सहेजा या साझा नहीं किया गया। आपका अपना डेटा नहीं बदला है।",
-  "settingsHouseholdFooter": "साझाकरण तुरंत होता है; एक सदस्य का दर्ज किया रिकॉर्ड सभी को तुरंत दिखता है। मालिक हमेशा सभी डेटा देख सकता है।",
-  "settingsHouseholdSelf": "आप",
-  "settingsHouseholdRoleOwnerQuoted": "“मालिक”",
-  "settingsHouseholdMemberSince": "सदस्य\n{date}",
-  "@settingsHouseholdMemberSince": {
-    "placeholders": {
-      "date": {}
-    }
-  },
-  "settingsHouseholdRoleQuoted": "“{role}”",
-  "@settingsHouseholdRoleQuoted": {
-    "placeholders": {
-      "role": {}
-    }
-  },
-  "settingsHouseholdRoleOwner": "मालिक",
-  "settingsHouseholdRolePartner": "साथी",
-  "settingsHouseholdRoleGuest": "मेहमान",
-  "settingsHouseholdShareLevelFull": "पूरी पहुँच",
-  "settingsHouseholdShareLevelReadOnly": "केवल पढ़ने की पहुँच",
-  "settingsHouseholdShareNotShared": "साझा नहीं है",
   "settingsDomainFinance": "वित्त",
   "settingsDomainLife": "जीवन",
   "settingsDomainHealth": "स्वास्थ्य",
   "settingsDomainVehicle": "वाहन",
   "settingsDomainCalendar": "कैलेंडर",
   "settingsDomainEducation": "शिक्षा",
-  "settingsHouseholdGenerateInviteLoading": "निमंत्रण कोड बन रहा है…",
-  "settingsHouseholdGenerateInvite": "निमंत्रण कोड बनाएँ",
-  "settingsHouseholdInviteHintQuote": "“कोड 72 घंटे तक मान्य है। नया सदस्य केवल आपकी दी गई अनुमतियाँ देखता है।”",
-  "settingsHouseholdShareCodeQuote": "“यह कोड साझा करें — एक व्यक्ति के जुड़ने तक मान्य है।”",
-  "settingsHouseholdCodeValid72h": "72 घंटे तक मान्य",
-  "settingsHouseholdCopyButton": "कॉपी करें",
-  "settingsHouseholdShareButton": "साझा करें",
   "settingsMemoryHero": "AI को क्या याद रहता है।",
   "settingsMemoryFactsCount": "{count} बातें सहेजी गईं",
   "@settingsMemoryFactsCount": {
@@ -2619,12 +2522,6 @@
       "email": {}
     }
   },
-  "authResetFailed": "रीसेट लिंक नहीं भेजा जा सका: {error}",
-  "@authResetFailed": {
-    "placeholders": {
-      "error": {}
-    }
-  },
   "categoriesValueWithUnit": "मान ({unit})",
   "@categoriesValueWithUnit": {
     "placeholders": {
@@ -2751,18 +2648,6 @@
   "@onboardingItemsCount": {
     "placeholders": {
       "count": {}
-    }
-  },
-  "onboardingSetupFailedRetry": "सेटअप विफल रहा: {error}। फिर कोशिश करें।",
-  "@onboardingSetupFailedRetry": {
-    "placeholders": {
-      "error": {}
-    }
-  },
-  "onboardingSetupFailed": "सेटअप विफल रहा: {error}",
-  "@onboardingSetupFailed": {
-    "placeholders": {
-      "error": {}
     }
   },
   "programsDurationDays": "{days} दिन",
@@ -3341,6 +3226,14 @@
   "authErrorSessionExpired": "आपका सत्र समाप्त हो गया है। फिर साइन इन करें।",
   "authErrorSessionChanged": "आपका सत्र बदल गया है। जारी रखने के लिए नया रीसेट लिंक खोलें।",
   "authErrorUnavailable": "यह अनुरोध पूरा नहीं हो सका। फिर कोशिश करें।",
+  "authErrorCaptchaFailed": "सुरक्षा जाँच पूरी नहीं हुई। फिर कोशिश करें।",
+  "authCaptchaLabel": "सुरक्षा जाँच",
+  "authCheckEmailTitle": "अपना ईमेल देखें",
+  "authCheckEmailBody": "हमने {email} पर पुष्टि लिंक भेजा है। खाता सेट करना पूरा करने के लिए उसे खोलें।",
+  "authCheckEmailResend": "ईमेल दोबारा भेजें",
+  "authCheckEmailResendIn": "{seconds} सेकंड में दोबारा भेजें",
+  "authCheckEmailResent": "ईमेल दोबारा भेजा गया।",
+  "authCheckEmailChange": "दूसरा पता इस्तेमाल करें",
   "authErrorNotInThisVersion": "इस संस्करण में खाते से साइन इन करना उपलब्ध नहीं है। आपका डेटा इसी फ़ोन में रहता है।",
   "onb2HeroTitle": "ऐसा AI जो आपका पूरा जीवन देखता है।",
   "onb2HeroTitleNoAi": "आपका पूरा जीवन, एक ही जगह।",
@@ -3440,7 +3333,7 @@
   "pw2RowQuickAdd": "तुरंत जोड़ें",
   "pw2RowWeekly": "साप्ताहिक सारांश",
   "pw2RowRoutines": "सक्रिय दिनचर्याएँ",
-  "pw2RowTrackers": "मनमुताबिक ट्रैकर",
+  "pw2RowTrackers": "मनमुताबिक माप",
   "pw2RowAiJournal": "उपलब्ध होने पर वैकल्पिक ऑनलाइन AI से डायरी का विश्लेषण",
   "pw2RowCross": "अलग-अलग क्षेत्रों के सहसंबंध",
   "pw2RowHealth": "HealthKit / Health Connect",
@@ -3459,6 +3352,7 @@
   "pw2TrialCta": "14 दिन मुफ़्त आज़माएँ",
   "pw2OfferConfirmationNote": "आपकी पुष्टि से पहले स्टोर कीमत, भुगतान की शर्तें और आपके लिए उपलब्ध कोई भी ऑफ़र दिखाता है।",
   "pw2GoPro": "Premium लें",
+  "pw2AlreadyPremium": "आप पहले से Premium हैं",
   "pw2GoPlus": "Plus लें",
   "pw2PriceCaption": "{price}/माह · अपने आप नवीनीकरण · कभी भी रद्द करें",
   "pw2PriceCaptionYearly": "{price}/वर्ष · अपने आप नवीनीकरण · कभी भी रद्द करें",
@@ -3759,7 +3653,7 @@
   "backupLoadingMessage": "बैकअप के साधन तैयार हो रहे हैं...",
   "backupToolsUnavailable": "बैकअप के साधन उपलब्ध नहीं हैं",
   "backupSectionBackup": "बैकअप",
-  "backupPartialScopeNotice": "इसमें केवल ट्रैकर श्रेणियाँ, ट्रैकर प्रविष्टियाँ, ट्रैकर योजनाएँ, डायरी की प्रविष्टियाँ और मिटाने के रिकॉर्ड शामिल हैं। मॉड्यूल डेटाबेस और ऐप का अन्य डेटा शामिल नहीं है। यह LifeOS का पूरा बैकअप नहीं है।",
+  "backupPartialScopeNotice": "इसमें केवल माप श्रेणियाँ, माप प्रविष्टियाँ, माप योजनाएँ, डायरी की प्रविष्टियाँ और मिटाने के रिकॉर्ड शामिल हैं। मॉड्यूल डेटाबेस और ऐप का अन्य डेटा शामिल नहीं है। यह LifeOS का पूरा बैकअप नहीं है।",
   "@backupPartialScopeNotice": {
     "description": "Exact limited coverage of the existing Hive JSON backup; it does not include module databases or all app data."
   },
@@ -3869,7 +3763,7 @@
   "privacyYourDataBody2": "प्रविष्टियाँ, श्रेणियाँ, योजनाएँ और नोट ऐप के स्टोरेज में स्थानीय रूप से सहेजे जाते हैं।",
   "privacyYourDataBody3": "वैकल्पिक सिंक, ऑनलाइन AI, बाहरी डेटा स्रोत और क्रैश रिपोर्ट अपनी सेटिंग या मंज़ूरियों के तहत संबंधित प्रदाताओं को डेटा भेज सकते हैं।",
   "privacySyncTitle": "सिंक (वैकल्पिक)",
-  "privacySyncBody1": "साइन इन किए खाते के लिए क्लाउड सिंक चालू करने पर समर्थित ट्रैकर और प्रविष्टियाँ उस खाते में कॉपी होती हैं।",
+  "privacySyncBody1": "साइन इन किए खाते के लिए क्लाउड सिंक चालू करने पर समर्थित माप और प्रविष्टियाँ उस खाते में कॉपी होती हैं।",
   "privacySyncBody2": "सिंक पूरा बैकअप नहीं है। अपडेट या मिटाने से अलग-अलग डिवाइस पर रिकॉर्ड बदल सकते हैं।",
   "privacySyncBody3": "आप सिंक चालू किए बिना LifeOS इस्तेमाल कर सकते हैं।",
   "privacyBackupTitle": "बैकअप और एक्सपोर्ट",
@@ -4185,12 +4079,12 @@
   "educationAnalyticsError": "विश्लेषण लोड नहीं हो सका।",
   "educationAnalyticsUnitHours": "घं.",
   "educationAnalyticsUnitDays": "दिन",
-  "trackersTitle": "ट्रैकर",
-  "trackersAddTooltip": "ट्रैकर जोड़ें",
+  "trackersTitle": "माप",
+  "trackersAddTooltip": "माप जोड़ें",
   "trackersSegmentActive": "सक्रिय",
   "trackersSegmentArchived": "संग्रहीत",
-  "trackersEmptyActive": "अभी कोई ट्रैकर नहीं है।",
-  "trackersEmptyArchived": "कोई संग्रहीत ट्रैकर नहीं है।",
+  "trackersEmptyActive": "अभी कोई माप नहीं है।",
+  "trackersEmptyArchived": "कोई संग्रहीत माप नहीं है।",
   "trackersMenuEdit": "बदलें",
   "trackersMenuPin": "पिन करें",
   "trackersMenuUnpin": "पिन हटाएँ",
@@ -4200,8 +4094,8 @@
   "trackersMenuUnarchive": "संग्रह से निकालें",
   "trackersMaxPinned": "अधिकतम 6 पिन",
   "trackersInvalidTarget": "लक्ष्य का मान अमान्य है",
-  "trackersSheetNewTitle": "नया ट्रैकर",
-  "trackersSheetEditTitle": "ट्रैकर बदलें",
+  "trackersSheetNewTitle": "नया माप",
+  "trackersSheetEditTitle": "माप बदलें",
   "trackersFieldTitle": "शीर्षक",
   "trackersFieldValueType": "मान का प्रकार",
   "trackersFieldUnit": "इकाई (वैकल्पिक)",
@@ -4253,15 +4147,15 @@
   "trackerDetailDeletedEntriesTitle": "मिटाई गई प्रविष्टियाँ",
   "trackerDetailDeletedEntriesEmpty": "बहाल करने के लिए कोई मिटाई गई प्रविष्टि नहीं है।",
   "trackerDetailRestoreEntry": "बहाल करें",
-  "trackerDetailRestoreExplanation": "बहाल करने पर वही मान, तारीख और नोट इस ट्रैकर में वापस जुड़ जाते हैं।",
-  "trackerDetailTitle": "ट्रैकर",
-  "trackerDetailNotFound": "ट्रैकर नहीं मिला",
+  "trackerDetailRestoreExplanation": "बहाल करने पर वही मान, तारीख और नोट इस माप में वापस जुड़ जाते हैं।",
+  "trackerDetailTitle": "माप",
+  "trackerDetailNotFound": "माप नहीं मिला",
   "trackerDetailAddEntryTooltip": "प्रविष्टि जोड़ें",
   "trackerDetailEmptyEntries": "अभी कोई प्रविष्टि नहीं है।",
   "trackerDetailMenuEdit": "बदलें",
   "trackerDetailMenuDelete": "मिटाएँ",
   "trackerDetailDeleteDialogTitle": "प्रविष्टि मिटाएँ?",
-  "trackerDetailDeleteDialogBody": "इससे यह प्रविष्टि आपके ट्रैकर से हट जाएगी।",
+  "trackerDetailDeleteDialogBody": "इससे यह प्रविष्टि आपके माप से हट जाएगी।",
   "trackerDetailButtonCancel": "रद्द करें",
   "trackerDetailButtonDelete": "मिटाएँ",
   "trackerDetailButtonSave": "सहेजें",
@@ -4357,7 +4251,7 @@
       }
     }
   },
-  "archiveDeleteOneBody": "यह कार्रवाई वापस नहीं ली जा सकती। यह ट्रैकर, इसकी प्रविष्टियाँ और योजनाएँ मिटा दी जाएँगी। क्लाउड से मिटाने के लिए कनेक्शन चाहिए और पुष्टि होने तक यह लंबित रहेगा।",
+  "archiveDeleteOneBody": "यह कार्रवाई वापस नहीं ली जा सकती। यह माप, इसकी प्रविष्टियाँ और योजनाएँ मिटा दी जाएँगी। क्लाउड से मिटाने के लिए कनेक्शन चाहिए और पुष्टि होने तक यह लंबित रहेगा।",
   "archiveDeleteManyTitle": "{count} श्रेणियाँ स्थायी रूप से मिटाएँ?",
   "@archiveDeleteManyTitle": {
     "placeholders": {
@@ -4366,7 +4260,7 @@
       }
     }
   },
-  "archiveDeleteManyBody": "यह कार्रवाई वापस नहीं ली जा सकती। ये ट्रैकर, उनकी प्रविष्टियाँ और योजनाएँ मिटा दी जाएँगी। क्लाउड से मिटाने के लिए कनेक्शन चाहिए और पुष्टि होने तक यह लंबित रहेगा।",
+  "archiveDeleteManyBody": "यह कार्रवाई वापस नहीं ली जा सकती। ये माप, उनकी प्रविष्टियाँ और योजनाएँ मिटा दी जाएँगी। क्लाउड से मिटाने के लिए कनेक्शन चाहिए और पुष्टि होने तक यह लंबित रहेगा।",
   "archiveRemotePending": "क्लाउड से मिटाने की अभी पुष्टि नहीं हुई है। इंटरनेट से जुड़कर फिर कोशिश करें।",
   "archiveDeletedLocally": "इस डिवाइस से मिटा दिया गया। क्लाउड से मिटाना लंबित है।",
   "archiveRemoteConfirmed": "क्लाउड से मिटाने की पुष्टि हो गई।",
@@ -4797,8 +4691,6 @@
   "diagnosticsLastGenerated": "पिछली बार बनाया गया",
   "diagnosticsCopyPath": "पथ कॉपी करें",
   "diagnosticsPathCopied": "पथ कॉपी हो गया",
-  "settingsHouseholdBackToSettings": "सेटिंग",
-  "settingsHouseholdCodeCopiedSnack": "कोड क्लिपबोर्ड में कॉपी हो गया",
   "aiJournalTitle": "त्वरित प्रविष्टि",
   "aiJournalInstruction": "बताएँ कि आज आपने क्या किया और मैं उसे आपके लिए दर्ज कर दूँगा।",
   "aiJournalHint": "जैसे \"45 मिनट व्यायाम किया, चिकन सलाद खाया ~500cal, 2L पानी पिया, 30 मिनट गणित पढ़ा\"",
@@ -4817,14 +4709,6 @@
   },
   "aiJournalCloudDisabled": "AI चालू नहीं है। आपका लिखा हुआ सुरक्षित है; खुद प्रविष्टि करना उपलब्ध है।",
   "@aiJournalStatusError": {
-    "placeholders": {
-      "error": {
-        "type": "String"
-      }
-    }
-  },
-  "routinesBuilderSaveFailedSnack": "सहेजा नहीं जा सका: {error}",
-  "@routinesBuilderSaveFailedSnack": {
     "placeholders": {
       "error": {
         "type": "String"
@@ -5236,7 +5120,7 @@
   "appShellOfflineBanner": "ऑफ़लाइन — आपके बदलाव स्थानीय रूप से सहेजे जा रहे हैं",
   "paywallLabelAiJournal": "AI डायरी",
   "lifeJournalSaveFailed": "सहेजा नहीं जा सका — आपका लिखा हुआ बॉक्स में मौजूद है, फिर कोशिश करें।",
-  "paywallLabelTrackers": "ट्रैकर",
+  "paywallLabelTrackers": "माप",
   "paywallLabelCrossDomain": "अलग-अलग क्षेत्रों की संयुक्त जानकारी",
   "paywallLabelZReport": "Z-Report",
   "unitMinutesShort": "{value} मिनट",
@@ -5407,7 +5291,7 @@
   "legalTermsS8Heading": "8. लागू कानून",
   "legalTermsS8P1": "ये शर्तें Türkiye गणराज्य के कानूनों के अधीन हैं। विवाद इस्तांबुल की अदालतों के अधिकार क्षेत्र में आते हैं।",
   "routerMissingDateParam": "तारीख का पैरामीटर मौजूद नहीं है",
-  "routerMissingTrackerId": "ट्रैकर ID मौजूद नहीं है",
+  "routerMissingTrackerId": "माप ID मौजूद नहीं है",
   "routerMissingTaskId": "काम की ID मौजूद नहीं है",
   "routerNotFoundTitle": "पेज नहीं मिला",
   "routerNotFoundMessage": "आप जो खोज रहे थे, वह हमें नहीं मिला।\n{location}",
@@ -6460,5 +6344,24 @@
   "appFailureValidationAction": "जानकारी ठीक करें और फिर कोशिश करें।",
   "appFailureUnknownWhat": "कुछ अनपेक्षित गड़बड़ हो गई।",
   "appFailureUnknownSafe": "कुछ भी हटाया नहीं गया; हो सकता है आपका आखिरी बदलाव सहेजा न गया हो।",
-  "appFailureUnknownAction": "ऐप फिर से शुरू करें। समस्या बनी रहे तो सहायता से संपर्क करें।"
+  "appFailureUnknownAction": "ऐप फिर से शुरू करें। समस्या बनी रहे तो सहायता से संपर्क करें।",
+  "consentCardTitle": "अनुमति ज़रूरी है",
+  "consentCardBody": "इस अनुरोध में इन क्षेत्रों का डेटा है: {classes}। भेजने से पहले अनुमति देनी होगी।",
+  "consentCardOpen": "अनुमतियाँ खोलें",
+  "consentCardClassNormal": "सामान्य",
+  "consentCardClassHealth": "स्वास्थ्य",
+  "consentCardClassFinance": "वित्त",
+  "consentCardClassRelationships": "रिश्ते",
+  "settingsGroupAccount": "खाता",
+  "settingsGroupMyData": "मेरा डेटा",
+  "settingsGroupPrivacyConsent": "गोपनीयता और सहमति",
+  "settingsGroupAppearanceLanguage": "दिखावट और भाषा",
+  "settingsGroupSubscription": "सदस्यता",
+  "@consentCardBody": {
+    "placeholders": {
+      "classes": {
+        "type": "String"
+      }
+    }
+  }
 }

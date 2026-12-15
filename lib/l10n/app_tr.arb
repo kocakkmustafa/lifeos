@@ -1,4 +1,9 @@
 {
+  "pendingWithdrawalBannerLabel": "Gizlilik bildirimi",
+  "pendingWithdrawalBannerClosed": "Bazı izinler güvenliğin için kapatıldı.",
+  "pendingWithdrawalBannerLoopStopped": "Bazı izinleri kapatma işlemini tamamlayamadık, bu yüzden yeniden denemeyi durdurduk.",
+  "pendingWithdrawalBannerOk": "Tamam",
+  "pendingWithdrawalBannerReopen": "İzinleri yeniden aç",
   "bloodCatalogRangeTitle": "Bu aralıklar hakkında",
   "bloodCatalogRangeBody": "Bunlar katalog aralıklarıdır; laboratuvar raporundaki aralıklar değildir. Kendi raporundaki birimleri ve referans aralığını kontrol et.",
   "bloodCatalogReviewTitle": "Sonuçlarını değerlendir",
@@ -82,6 +87,14 @@
   "nightThemeDark": "Koyu",
   "nightThemeHelp": "Sistem, cihazınızın görünümünü takip eder.",
   "@@locale": "tr",
+  "ageGateTitle": "Başlamadan önce",
+  "ageGateIntro": "Doğum yılını ve ayını söyle. Bu kontrolün yalnız sonucunu saklarız, doğum tarihini asla.",
+  "ageGateYearLabel": "Doğum yılı",
+  "ageGateMonthLabel": "Doğum ayı",
+  "ageGateContinue": "Devam",
+  "ageGateLockedTitle": "LifeOS şu an senin için uygun değil",
+  "ageGateLockedBody": "Dürüst olduğun için teşekkürler. LifeOS yetişkinler için yapıldı, bu yüzden uygulamayı senin için açamıyoruz. Bu cihazdaki hiçbir şey silinmedi ve verilerini istediğin zaman dışa aktarabilirsin.",
+  "ageGateExportData": "Verilerimi dışa aktar",
   "health": "Sağlık",
   "finance": "Finans",
   "education": "Eğitim",
@@ -193,6 +206,13 @@
     }
   },
   "brainInsightNotCausation": "Korelasyon, nedensellik değil — teşhis değil, izlemeye değer bir sinyal.",
+  "brainInsightConfHigh": "Yüksek güven",
+  "brainInsightConfMedium": "Orta güven",
+  "brainInsightConfLow": "Düşük güven",
+  "brainInsightConfUncertain": "Belirsiz",
+  "brainInsightConfDays": "{n} gün veri",
+  "brainInsightConfInsufficient": "Yetersiz veri ({n} gün) — ilişki iddia edilmez",
+  "brainInsightConfNotCausationShort": "İlişki, neden değil",
   "brainInsightSentenceLaggedPositive": "\"{a}\" yüksek olan günün ertesinde \"{b}\" da yüksek olma eğiliminde.",
   "brainInsightSentenceLaggedNegative": "\"{a}\" yüksek olan günün ertesinde \"{b}\" düşük olma eğiliminde.",
   "brainInsightDetailInterval": "r için %95 aralığı: {low} ile {high} arası.",
@@ -363,12 +383,6 @@
   "brainSettingsSubtitle": "Beynin kullanılabilirliğini, yerel depolamayı ve gizlilik seçimlerini yönet.",
   "brainSettingsPrivacySection": "🔒 GİZLİLİK",
   "brainSettingsAiModelSection": "🧩 AI MODEL DURUMU",
-  "brainSettingsModelReadError": "Model durumu okunamadı: {error}",
-  "@brainSettingsModelReadError": {
-    "placeholders": {
-      "error": {}
-    }
-  },
   "brainSettingsPreparing": "Hazırlanıyor…",
   "brainSettingsDownloadAi": "Beyin AI'sını indir",
   "brainModelDownloadConfirmTitle": "AI modeli indirilsin mi?",
@@ -481,6 +495,7 @@
   "brainZReportPhotoPrompt": "Bu fotoğraftaki yiyecek ve içecekleri, kabaca porsiyonlarıyla birlikte tek kısa cümlede anlat. Emin değilsen tahmin etme, emin olmadığını söyle.",
   "brainZReportPhotosPartlyAnalyzed": "Bazı fotoğraflar analiz edilemedi ve dışarıda kaldı. İşlemeden önce yukarıdaki metni kontrol et.",
   "brainZReportPhotosNotAnalyzed": "Fotoğrafların analiz edilemedi: cihaz-içi AI hazır değil (ya da bu model görsel okuyamıyor). Bugünün raporuna eklenmediler.",
+  "brainZReportAbsentValue": "olmadı",
   "brainZReportTopBar": "Z-Rapor",
   "brainZReportTitle": "Günü beyne işle",
   "brainZReportSubtitle": "Akşam birkaç cümleyle gününü anlat — beyin yalnızca SENİN verinden öğrenir ve veri cihazında kalır. İşlemek için çevrimiçi AI'ı kullanırsan yalnız onayladığın metin gönderilir.",
@@ -742,8 +757,8 @@
       "percent": {}
     }
   },
-  "educationTrackerDetailAppBarFallback": "Eğitim · Takipçi",
-  "educationTrackerDetailNotFound": "Takipçi bulunamadı.",
+  "educationTrackerDetailAppBarFallback": "Eğitim · Ölçüm",
+  "educationTrackerDetailNotFound": "Ölçüm bulunamadı.",
   "educationTrackerDetailCurrentProgress": "GÜNCEL İLERLEME",
   "educationTrackerDetailThisWeek": "Bu hafta",
   "educationTrackerDetailBehindByMinutes": "Hedefin {minutes} dakika gerisinde",
@@ -757,7 +772,7 @@
   "educationTrackerDetailWeeklyGoal": "Haftalık hedef",
   "educationTrackerDetailMonthlyGoal": "Aylık hedef",
   "educationTrackerDetailDeadline": "Son tarih",
-  "educationTrackerDetailHealthScore": "TAKİPÇİ SAĞLIK PUANI",
+  "educationTrackerDetailHealthScore": "ÖLÇÜM SAĞLIK PUANI",
   "educationTrackerDetailScore": "Puan: {score}/100",
   "@educationTrackerDetailScore": {
     "placeholders": {
@@ -781,12 +796,6 @@
   "educationTrackerDetailAddToWeeklyPackage": "Haftalık pakete ekle",
   "educationWeeklyReviewAppBar": "Eğitim · Haftalık Değerlendirme",
   "educationWeeklyReviewExporting": "Rapor dışa aktarılıyor...",
-  "educationWeeklyReviewError": "Hata: {error}",
-  "@educationWeeklyReviewError": {
-    "placeholders": {
-      "error": {}
-    }
-  },
   "educationWeeklyReviewThisWeek": "BU HAFTA",
   "educationWeeklyReviewSubtitle": "Haftalık performansın.",
   "educationWeeklyReviewWeeklyPerformance": "HAFTALIK PERFORMANS",
@@ -962,12 +971,6 @@
   "financeNewsSectionMarketSummary": "PİYASA ÖZETİ",
   "financeNewsHeroTitle": "Bugünün başlıkları.",
   "financeNewsEmptyState": "Haber yok.",
-  "financeNewsErrorPrefix": "Hata: {error}",
-  "@financeNewsErrorPrefix": {
-    "placeholders": {
-      "error": {}
-    }
-  },
   "financeNewsSentimentPositive": "Yükseliş",
   "financeNewsSentimentNegative": "Düşüş",
   "financeNewsSentimentNeutral": "Nötr",
@@ -1066,20 +1069,12 @@
   "healthWellnessScoreMenuSub": "Günlük hazır olma & alan dağılımı",
   "healthReadinessLabel": "HAZIRLIK",
   "healthMetricMovement": "Hareket",
-  "healthErrorWithDetail": "Hata: {error}",
-  "@healthErrorWithDetail": {
-    "placeholders": {
-      "error": {}
-    }
-  },
   "healthBiologyVitalsHeader": "BİYOLOJİ & VİTALLER",
   "healthVitalTrendsTitle": "Vital trendler ve panel.",
   "healthVitalTrendsHeader": "VITAL TRENDLER",
   "healthBloodPanelHeader": "KAN PANELİ",
   "healthLastBloodPanel": "Son kan paneli",
-  "healthStatusNormal": "Normal",
   "healthNutrientPanelHeader": "BESİN PANELİ",
-  "healthStatusLow": "Düşük",
   "healthRecordsHeader": "SAĞLIK KAYITLARI",
   "healthAllergies": "Alerjiler",
   "healthNotRecorded": "Kaydedilmemiş",
@@ -1197,22 +1192,10 @@
   "healthInteractionWarning": "Etkileşim uyarısı",
   "healthInteractionWarningBody": "Magnezyum ve antibiyotikler 2 saat içinde alınırsa etkileşim olası.",
   "healthSupplementStackHeader": "SUPPLEMENT STACK",
-  "healthMedSaveFailedSnack": "İlaç kaydedilemedi: {error}",
-  "@healthMedSaveFailedSnack": {
-    "placeholders": {
-      "error": {}
-    }
-  },
   "healthVitalsTopBarLabel": "Sağlık · Vitals",
   "healthVitalSignalsTitle": "Yaşamsal sinyaller.",
   "healthBloodworkTopBarLabel": "Sağlık · Biyoloji · Kan tahlili",
   "healthAllMarkersTitle": "Tüm marker'lar.",
-  "healthMarkersOutOfRangeMeta": "{count} MARKER · 3 SINIR DIŞI",
-  "@healthMarkersOutOfRangeMeta": {
-    "placeholders": {
-      "count": {}
-    }
-  },
   "healthAddPanelButton": "+ Panel ekle",
   "healthDownloadPdf": "PDF olarak indir",
   "healthShareWithDoctor": "Doktora paylaş",
@@ -1226,16 +1209,9 @@
     }
   },
   "healthMarkerSearchHint": "Marker ara…",
-  "healthStatusOutOfOptimal": "Optimal dışı",
   "healthMarkerNotFound": "Marker bulunamadı",
   "healthEnterNewValue": "Yeni değer gir",
   "healthReferenceRange": "Referans aralığı",
-  "healthStatusOptimal": "Optimal",
-  "healthStatusBorderlineLong": "Sınırda",
-  "healthStatusHigh": "Yüksek",
-  "healthWhenLow": "Düşük olduğunda",
-  "healthWhenHigh": "Yüksek olduğunda",
-  "healthImpactDisclaimer": "Olası ilişkiler; tanı değildir — sonuçları bir hekimle değerlendir.",
   "bloodTrendTitle": "Trend",
   "bloodTrendSingle": "Trend için en az iki test gerekli — sonraki tahlilinde burada eğrini göreceksin",
   "bloodTrendLatest": "Son",
@@ -1640,12 +1616,6 @@
       "name": {}
     }
   },
-  "miscLoadFailed": "Yüklenemedi: {error}",
-  "@miscLoadFailed": {
-    "placeholders": {
-      "error": {}
-    }
-  },
   "miscProgramDetailTopBarLabel": "Program",
   "miscProgramDayProgressPill": "Gün {currentDay} · {completed}/{total}",
   "@miscProgramDayProgressPill": {
@@ -1788,12 +1758,6 @@
   "miscPaywallPurchasePending": "Satın alma onay bekliyor. Onaylandığında bilgilendirileceksin.",
   "miscPaywallRestoreFailed": "Geri yükleme başarısız: {error}",
   "@miscPaywallRestoreFailed": {
-    "placeholders": {
-      "error": {}
-    }
-  },
-  "miscPaywallPurchaseFailed": "Satın alma başarısız: {error}",
-  "@miscPaywallPurchaseFailed": {
     "placeholders": {
       "error": {}
     }
@@ -2130,8 +2094,6 @@
   "settingsRowBrainSettingsSub": "Model durumu + indirme + gizlilik + beyni sıfırla",
   "settingsRowProgramsTitle": "Programlar",
   "settingsRowProgramsSub": "Çok günlük programlar — 21 günlük sabah yenilenmesi, vb.",
-  "settingsRowHouseholdTitle": "Hane",
-  "settingsRowHouseholdSub": "Aile / eşle veri paylaşımı",
   "settingsSectionFinance": "FİNANS",
   "settingsRowCategoryRulesTitle": "Otomatik kategori kuralları",
   "settingsRowCategoryRulesSub": "İşletme → kategori atama",
@@ -2147,18 +2109,12 @@
   "settingsSignedOutSnack": "Oturum kapatıldı.",
   "settingsSignedOutRemoteUnconfirmedSnack": "Bu cihazda oturum kapatıldı. Sunucudaki oturum iptali doğrulanamadı.",
   "settingsSignOutProviderBlockedSnack": "Sağlayıcı bilgileri kaldırılamadı. Oturumu kapatmayı yeniden dene.",
-  "settingsSignOutFailedSnack": "Oturum kapatılamadı: {error}",
-  "@settingsSignOutFailedSnack": {
-    "placeholders": {
-      "error": {}
-    }
-  },
   "settingsRowPlansTitle": "Planlar / Yükselt",
   "settingsRowPlansSub": "Free / Premium — mağaza seçenekleri",
   "settingsSectionData": "VERİ",
   "settingsRowCategoriesTitle": "Kategoriler",
   "settingsRowCategoriesSub": "Aktif + arşivli takip kategorileri",
-  "settingsRowTrackersTitle": "Özel izleyiciler",
+  "settingsRowTrackersTitle": "Özel ölçümler",
   "settingsRowTrackersSub": "Kendi günlük metriklerinle her şeyi takip et",
   "settingsRowTemplateLibraryTitle": "Şablon kütüphanesi",
   "settingsRowTemplateLibrarySub": "60+ hazır plan · antrenman, beslenme, finans, alışkanlık",
@@ -2166,7 +2122,6 @@
   "settingsRowSyncNowSub": "Bulutla elle senkronizasyon",
   "settingsSyncStartedSnack": "Senkronizasyon başlatıldı.",
   "settingsSyncDoneSnack": "Senkron tamamlandı — verilerin güncel.",
-  "settingsSyncFailedSnack": "Senkron başarısız: {error}",
   "settingsSyncHeldSub": "Bazı kayıtlar bekletiliyor — incelemek için dokun",
   "settingsSyncHeldDialogTitle": "Bekletilen kayıtlar",
   "settingsSyncHeldDialogBody": "Bu cihaz 30 günden uzun süre çevrimdışı kaldı; sunucuda artık olmayan bazı kayıtlar yüklenmedi — başka bir cihaz bunları silmiş olabilir. Yeniden eşitleme önce bu cihaza yedek alır, sonra sunucudaki tam durumu yükler (sunucu geçerlidir, silinmiş kayıtlar silinmiş kalır) ve gönderilmemiş değişikliklerini yeniden yollar. Başka yerde silinmiş kayıtlara ait değişiklikler atılır.",
@@ -2178,7 +2133,7 @@
   "syncBackupsRunTitle": "{when} · {count} kayıt",
   "syncBackupsMore": "+{count} kayıt daha",
   "syncBackupsRestoreAction": "Geri yükle",
-  "syncBackupsRestored": "{restored} kayıt geri yüklendi, {skipped} atlandı (kalıcı silinmiş ya da izleyicisi yok).",
+  "syncBackupsRestored": "{restored} kayıt geri yüklendi, {skipped} atlandı (kalıcı silinmiş ya da ölçümü yok).",
   "syncBackupsConfirmBody": "Geri yükleme bu kayıtların şu anki sürümünü bu cihazda ve senkrondan sonra diğer cihazlarında ezer. Devam edilsin mi?",
   "settingsSyncBackupsRowTitle": "Senkron yedekleri",
   "settingsSyncBackupsRowSub": "Yeniden eşitlemeden önce saklanan kayıtlar",
@@ -2231,66 +2186,14 @@
       "error": {}
     }
   },
-  "settingsHouseholdCreateDialogTitle": "Hane oluştur",
-  "settingsHouseholdCreateDialogHint": "Ev",
-  "settingsHouseholdJoinDialogTitle": "Kodla katıl",
-  "settingsHouseholdJoinedSnack": "Haneye katıldın.",
-  "settingsHouseholdOfflineSnack": "Hane paylaşımı için önce bir hesap aç — Ayarlar → Hesap.",
   "settingsDialogDismissButton": "Vazgeç",
   "settingsDialogConfirmButton": "Tamam",
-  "settingsHouseholdEmptyHero": "Hane.",
-  "settingsHouseholdEmptyLabel": "HENÜZ HANE YOK",
-  "settingsHouseholdEmptyQuote": "\"Bir hane oluştur — eşin, çocuğun, konuğun istediğin alanları seninle paylaşabilir.\"",
-  "settingsHouseholdCreateButton": "Hane oluştur",
-  "settingsHouseholdJoinButton": "Kodla katıl",
-  "settingsHouseholdDetailHero": "Hane: {name}.",
-  "@settingsHouseholdDetailHero": {
-    "placeholders": {
-      "name": {}
-    }
-  },
-  "settingsHouseholdMembersShares": "{count} ÜYE · 5 PAYLAŞIM",
-  "@settingsHouseholdMembersShares": {
-    "placeholders": {
-      "count": {}
-    }
-  },
-  "settingsHouseholdFooterPreview": "Tercihlerin kaydediliyor ama henüz hiçbir şey paylaşılmıyor: üyeler arası paylaşım açık değil. Devreye girdiğinde, cihazından hiçbir şey çıkmadan önce neyin görüneceği sana açıkça söylenecek.",
-  "settingsHouseholdUnavailable": "Ortak hane şu an kullanılamıyor: bu cihaz hane servisine ulaşamıyor. Hiçbir şey kaydedilmedi ve paylaşılmadı. Kendi verine dokunulmadı.",
-  "settingsHouseholdFooter": "Paylaşım gerçek zamanlıdır; bir üyenin yaptığı kayıt herkeste anında görünür. Sahip her zaman tüm verilere erişebilir.",
-  "settingsHouseholdSelf": "Sen",
-  "settingsHouseholdRoleOwnerQuoted": "\"sahip\"",
-  "settingsHouseholdMemberSince": "üye\n{date}",
-  "@settingsHouseholdMemberSince": {
-    "placeholders": {
-      "date": {}
-    }
-  },
-  "settingsHouseholdRoleQuoted": "\"{role}\"",
-  "@settingsHouseholdRoleQuoted": {
-    "placeholders": {
-      "role": {}
-    }
-  },
-  "settingsHouseholdRoleOwner": "sahip",
-  "settingsHouseholdRolePartner": "eş",
-  "settingsHouseholdRoleGuest": "konuk",
-  "settingsHouseholdShareLevelFull": "tam erişim",
-  "settingsHouseholdShareLevelReadOnly": "salt-okunur",
-  "settingsHouseholdShareNotShared": "paylaşılmıyor",
   "settingsDomainFinance": "Finans",
   "settingsDomainLife": "Yaşam",
   "settingsDomainHealth": "Sağlık",
   "settingsDomainVehicle": "Araç",
   "settingsDomainCalendar": "Takvim",
   "settingsDomainEducation": "Eğitim",
-  "settingsHouseholdGenerateInviteLoading": "Davet kodu üretiliyor…",
-  "settingsHouseholdGenerateInvite": "Davet kodu üret",
-  "settingsHouseholdInviteHintQuote": "\"Kod 72 saat geçerli. Yeni üye yalnızca senin verdiğin izinleri görür.\"",
-  "settingsHouseholdShareCodeQuote": "\"Bu kodu paylaş — bir kişi katılana kadar geçerli.\"",
-  "settingsHouseholdCodeValid72h": "72 saat geçerli",
-  "settingsHouseholdCopyButton": "Kopyala",
-  "settingsHouseholdShareButton": "Paylaş",
   "settingsMemoryHero": "AI'ın hatırladığı.",
   "settingsMemoryFactsCount": "{count} GERÇEK KAYITLI",
   "@settingsMemoryFactsCount": {
@@ -2617,12 +2520,6 @@
       "email": {}
     }
   },
-  "authResetFailed": "Sıfırlama gönderilemedi: {error}",
-  "@authResetFailed": {
-    "placeholders": {
-      "error": {}
-    }
-  },
   "categoriesValueWithUnit": "Değer ({unit})",
   "@categoriesValueWithUnit": {
     "placeholders": {
@@ -2751,18 +2648,6 @@
   "@onboardingItemsCount": {
     "placeholders": {
       "count": {}
-    }
-  },
-  "onboardingSetupFailedRetry": "Kurulum başarısız: {error}. Tekrar dene.",
-  "@onboardingSetupFailedRetry": {
-    "placeholders": {
-      "error": {}
-    }
-  },
-  "onboardingSetupFailed": "Kurulum başarısız: {error}",
-  "@onboardingSetupFailed": {
-    "placeholders": {
-      "error": {}
     }
   },
   "programsDurationDays": "{days} gün",
@@ -3341,6 +3226,14 @@
   "authErrorSessionExpired": "Oturumunun süresi dolmuş. Yeniden giriş yap.",
   "authErrorSessionChanged": "Oturumun değişti. Devam etmek için yeni bir sıfırlama bağlantısı aç.",
   "authErrorUnavailable": "İşlem tamamlanamadı. Yeniden dene.",
+  "authErrorCaptchaFailed": "Güvenlik doğrulaması geçilemedi. Yeniden dene.",
+  "authCaptchaLabel": "Güvenlik doğrulaması",
+  "authCheckEmailTitle": "E-postanı kontrol et",
+  "authCheckEmailBody": "{email} adresine bir onay bağlantısı gönderdik. Hesabını tamamlamak için bağlantıyı aç.",
+  "authCheckEmailResend": "E-postayı yeniden gönder",
+  "authCheckEmailResendIn": "{seconds} sn sonra yeniden gönder",
+  "authCheckEmailResent": "E-posta yeniden gönderildi.",
+  "authCheckEmailChange": "Adresi değiştir",
   "authErrorNotInThisVersion": "Bu sürümde hesap girişi kullanılamıyor. Verilerin bu telefonda durur.",
   "onb2HeroTitle": "Hayatının tamamını gören bir AI.",
   "onb2HeroTitleNoAi": "Hayatının tamamı, tek bir yerde.",
@@ -3440,7 +3333,7 @@
   "pw2RowQuickAdd": "Hızlı ekleme",
   "pw2RowWeekly": "Haftalık özet",
   "pw2RowRoutines": "Aktif rutin",
-  "pw2RowTrackers": "Özel izleyici",
+  "pw2RowTrackers": "Özel ölçüm",
   "pw2RowAiJournal": "Kullanılabildiğinde isteğe bağlı online AI günlük analizi",
   "pw2RowCross": "Alanlar-arası korelasyon",
   "pw2RowHealth": "HealthKit / Health Connect",
@@ -3459,6 +3352,7 @@
   "pw2TrialCta": "14 gün ücretsiz dene",
   "pw2OfferConfirmationNote": "Onaylamadan önce mağaza fiyatı, faturalandırma koşullarını ve size sunulan teklifleri gösterir.",
   "pw2GoPro": "Premium'a geç",
+  "pw2AlreadyPremium": "Zaten Premium'sun",
   "pw2GoPlus": "Plus'a geç",
   "pw2PriceCaption": "{price}/ay · otomatik yenilenir · istediğin an iptal",
   "pw2PriceCaptionYearly": "{price}/yıl · otomatik yenilenir · istediğin an iptal",
@@ -4103,12 +3997,12 @@
   "educationAnalyticsError": "Analizler yüklenemedi.",
   "educationAnalyticsUnitHours": "sa",
   "educationAnalyticsUnitDays": "gün",
-  "trackersTitle": "İzleyiciler",
-  "trackersAddTooltip": "İzleyici ekle",
+  "trackersTitle": "Ölçümler",
+  "trackersAddTooltip": "Ölçüm ekle",
   "trackersSegmentActive": "Etkin",
   "trackersSegmentArchived": "Arşivlenmiş",
-  "trackersEmptyActive": "Henüz izleyici yok.",
-  "trackersEmptyArchived": "Arşivlenmiş izleyici yok.",
+  "trackersEmptyActive": "Henüz ölçüm yok.",
+  "trackersEmptyArchived": "Arşivlenmiş ölçüm yok.",
   "trackersMenuEdit": "Düzenle",
   "trackersMenuPin": "Sabitle",
   "trackersMenuUnpin": "Sabitlemeyi kaldır",
@@ -4118,8 +4012,8 @@
   "trackersMenuUnarchive": "Arşivden çıkar",
   "trackersMaxPinned": "En fazla 6 sabitlenebilir",
   "trackersInvalidTarget": "Geçersiz hedef değeri",
-  "trackersSheetNewTitle": "Yeni İzleyici",
-  "trackersSheetEditTitle": "İzleyiciyi Düzenle",
+  "trackersSheetNewTitle": "Yeni Ölçüm",
+  "trackersSheetEditTitle": "Ölçümü Düzenle",
   "trackersFieldTitle": "Başlık",
   "trackersFieldValueType": "Değer türü",
   "trackersFieldUnit": "Birim (isteğe bağlı)",
@@ -4171,15 +4065,15 @@
   "trackerDetailDeletedEntriesTitle": "Silinen kayıtlar",
   "trackerDetailDeletedEntriesEmpty": "Geri yüklenecek silinmiş kayıt yok.",
   "trackerDetailRestoreEntry": "Geri yükle",
-  "trackerDetailRestoreExplanation": "Geri yükleme, aynı değer, tarih ve notu bu takipçiye yeniden ekler.",
-  "trackerDetailTitle": "İzleyici",
-  "trackerDetailNotFound": "İzleyici bulunamadı",
+  "trackerDetailRestoreExplanation": "Geri yükleme, aynı değer, tarih ve notu bu ölçüme yeniden ekler.",
+  "trackerDetailTitle": "Ölçüm",
+  "trackerDetailNotFound": "Ölçüm bulunamadı",
   "trackerDetailAddEntryTooltip": "Kayıt ekle",
   "trackerDetailEmptyEntries": "Henüz kayıt yok.",
   "trackerDetailMenuEdit": "Düzenle",
   "trackerDetailMenuDelete": "Sil",
   "trackerDetailDeleteDialogTitle": "Kayıt silinsin mi?",
-  "trackerDetailDeleteDialogBody": "Bu, kaydı izleyicinizden kaldıracak.",
+  "trackerDetailDeleteDialogBody": "Bu, kaydı ölçümünüzden kaldıracak.",
   "trackerDetailButtonCancel": "İptal",
   "trackerDetailButtonDelete": "Sil",
   "trackerDetailButtonSave": "Kaydet",
@@ -4275,7 +4169,7 @@
       }
     }
   },
-  "archiveDeleteOneBody": "Bu işlem geri alınamaz. Bu izleyici, kayıtları ve planları silinecek. Buluttan silme bağlantı gerektirir ve doğrulanana kadar beklemede kalır.",
+  "archiveDeleteOneBody": "Bu işlem geri alınamaz. Bu ölçüm, kayıtları ve planları silinecek. Buluttan silme bağlantı gerektirir ve doğrulanana kadar beklemede kalır.",
   "archiveDeleteManyTitle": "{count} kategori kalıcı olarak silinsin mi?",
   "@archiveDeleteManyTitle": {
     "placeholders": {
@@ -4284,7 +4178,7 @@
       }
     }
   },
-  "archiveDeleteManyBody": "Bu işlem geri alınamaz. Bu izleyiciler, kayıtları ve planları silinecek. Buluttan silme bağlantı gerektirir ve doğrulanana kadar beklemede kalır.",
+  "archiveDeleteManyBody": "Bu işlem geri alınamaz. Bu ölçümler, kayıtları ve planları silinecek. Buluttan silme bağlantı gerektirir ve doğrulanana kadar beklemede kalır.",
   "archiveRemotePending": "Buluttan silme henüz doğrulanmadı. İnternete bağlanıp yeniden deneyin.",
   "archiveDeletedLocally": "Bu cihazdan silindi. Buluttan silme beklemede.",
   "archiveRemoteConfirmed": "Buluttan silme doğrulandı.",
@@ -4715,8 +4609,6 @@
   "diagnosticsLastGenerated": "Son üretilen",
   "diagnosticsCopyPath": "Yolu kopyala",
   "diagnosticsPathCopied": "Yol kopyalandı",
-  "settingsHouseholdBackToSettings": "Ayarlar",
-  "settingsHouseholdCodeCopiedSnack": "Kod panoya kopyalandı",
   "aiJournalTitle": "Hızlı Giriş",
   "aiJournalInstruction": "Bugün ne yaptığını anlat, senin için kaydedeyim.",
   "aiJournalHint": "örn. \"45 dk antrenman yaptım, ~500 kalori tavuklu salata yedim, 2 L su içtim, 30 dk matematik çalıştım\"",
@@ -4735,14 +4627,6 @@
   },
   "aiJournalCloudDisabled": "AI etkin değil. Metniniz korundu; manuel giriş yapabilirsiniz.",
   "@aiJournalStatusError": {
-    "placeholders": {
-      "error": {
-        "type": "String"
-      }
-    }
-  },
-  "routinesBuilderSaveFailedSnack": "Kaydedilemedi: {error}",
-  "@routinesBuilderSaveFailedSnack": {
     "placeholders": {
       "error": {
         "type": "String"
@@ -5148,7 +5032,7 @@
   "appShellOfflineBanner": "Çevrimdışı — değişikliklerin yerel kaydediliyor",
   "paywallLabelAiJournal": "AI Günlüğü",
   "lifeJournalSaveFailed": "Kaydedilemedi — metnin kutuda duruyor, tekrar dene.",
-  "paywallLabelTrackers": "Takipçiler",
+  "paywallLabelTrackers": "Ölçümler",
   "paywallLabelCrossDomain": "Alanlar Arası İçgörüler",
   "paywallLabelZReport": "Z-Raporu",
   "unitMinutesShort": "{value} dk",
@@ -5319,7 +5203,7 @@
   "legalTermsS8Heading": "8. Uygulanacak hukuk",
   "legalTermsS8P1": "Bu koşullar Türkiye Cumhuriyeti hukukuna tabidir. Anlaşmazlıklar İstanbul mahkemelerinin yetkisindedir.",
   "routerMissingDateParam": "Eksik tarih parametresi",
-  "routerMissingTrackerId": "Eksik izleyici ID'si",
+  "routerMissingTrackerId": "Eksik ölçüm kimliği",
   "routerMissingTaskId": "Eksik görev ID'si",
   "routerNotFoundTitle": "Sayfa bulunamadı",
   "routerNotFoundMessage": "Aradığını bulamadık.\n{location}",
@@ -6328,5 +6212,24 @@
   "appFailureValidationAction": "Bilgileri düzeltip tekrar dene.",
   "appFailureUnknownWhat": "Beklenmedik bir sorun oldu.",
   "appFailureUnknownSafe": "Bir şey silinmedi; son değişikliğin kaydedilmemiş olabilir.",
-  "appFailureUnknownAction": "Uygulamayı yeniden başlat. Sürerse destekle iletişime geç."
+  "appFailureUnknownAction": "Uygulamayı yeniden başlat. Sürerse destekle iletişime geç.",
+  "consentCardTitle": "İzin gerekiyor",
+  "consentCardBody": "Bu istek {classes} verisi içeriyor; göndermek için izin gerekiyor.",
+  "consentCardOpen": "İzinleri aç",
+  "consentCardClassNormal": "genel",
+  "consentCardClassHealth": "sağlık",
+  "consentCardClassFinance": "finans",
+  "consentCardClassRelationships": "ilişki",
+  "settingsGroupAccount": "Hesap",
+  "settingsGroupMyData": "Verilerim",
+  "settingsGroupPrivacyConsent": "Gizlilik ve rıza",
+  "settingsGroupAppearanceLanguage": "Görünüm ve dil",
+  "settingsGroupSubscription": "Abonelik",
+  "@consentCardBody": {
+    "placeholders": {
+      "classes": {
+        "type": "String"
+      }
+    }
+  }
 }

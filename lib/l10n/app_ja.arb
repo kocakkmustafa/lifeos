@@ -1,4 +1,9 @@
 {
+  "pendingWithdrawalBannerLabel": "プライバシーのお知らせ",
+  "pendingWithdrawalBannerClosed": "安全のため、一部の許可をオフにしました。",
+  "pendingWithdrawalBannerLoopStopped": "一部の許可のオフ処理を完了できなかったため、再試行を停止しました。",
+  "pendingWithdrawalBannerOk": "OK",
+  "pendingWithdrawalBannerReopen": "権限を再度オンにする",
   "bloodCatalogRangeTitle": "この範囲について",
   "bloodCatalogRangeBody": "ここに示すのはカタログの範囲であり、ご自身の検査報告書の基準範囲ではありません。報告書に記載された単位と基準範囲を確認してください。",
   "bloodCatalogReviewTitle": "検査結果を確認",
@@ -83,6 +88,14 @@
   "nightThemeDark": "ダーク",
   "nightThemeHelp": "システム設定を選ぶと、端末の外観設定に従います。",
   "@@locale": "ja",
+  "ageGateTitle": "はじめる前に",
+  "ageGateIntro": "生まれた年と月を教えてください。保存するのはこの確認の結果だけで、生年月日は保存しません。",
+  "ageGateYearLabel": "生まれた年",
+  "ageGateMonthLabel": "生まれた月",
+  "ageGateContinue": "続ける",
+  "ageGateLockedTitle": "現在、LifeOSはご利用いただけません",
+  "ageGateLockedBody": "正直にお答えいただきありがとうございます。LifeOSは成人向けのため、アプリを開くことができません。この端末のデータは何も削除されておらず、いつでもデータを書き出せます。",
+  "ageGateExportData": "データを書き出す",
   "health": "健康",
   "finance": "家計",
   "education": "学習",
@@ -196,6 +209,13 @@
     }
   },
   "brainInsightNotCausation": "相関であり、因果関係ではありません。注目する価値のある傾向であって、診断ではありません。",
+  "brainInsightConfHigh": "信頼度：高",
+  "brainInsightConfMedium": "信頼度：中",
+  "brainInsightConfLow": "信頼度：低",
+  "brainInsightConfUncertain": "不確実",
+  "brainInsightConfDays": "{n}日分のデータ",
+  "brainInsightConfInsufficient": "データ不足（{n}日）— 関係は主張しません",
+  "brainInsightConfNotCausationShort": "関係であり、原因ではありません",
   "brainInsightSentenceLaggedPositive": "「{a}」が高かった翌日は、「{b}」も高くなる傾向があります。",
   "brainInsightSentenceLaggedNegative": "「{a}」が高かった翌日は、「{b}」が低くなる傾向があります。",
   "brainInsightDetailInterval": "r の95%範囲：{low}〜{high}。",
@@ -237,11 +257,11 @@
   "yourDataTitle": "あなたのデータ",
   "yourDataHero": "端末に記録。手動入力はオフラインでも使えます。",
   "yourDataWhereTitle": "データの保存先",
-  "yourDataWhereBody": "LifeOSはこの端末に記録を保存します。クラウド同期を有効にすると、対応するトラッカーの記録がアカウントにも送信されます。保存データの保護は、プラットフォームと保存方式によって異なります。",
+  "yourDataWhereBody": "LifeOSはこの端末に記録を保存します。クラウド同期を有効にすると、対応する測定の記録がアカウントにも送信されます。保存データの保護は、プラットフォームと保存方式によって異なります。",
   "yourDataAiTitle": "AIに送られる情報",
   "yourDataAiBody": "オンラインAIに送られるのは、リクエストごとに別途表示され、承認したテキストのみです。必要な場合は、端末上の基準日も含まれます。承認画面には提供元とモデルが表示されます。保存済みの履歴、写真、音声が自動で添付されることはありません。手動の記録はAIなしでオフラインでも利用できます。",
   "yourDataSyncTitle": "有効にした場合のみ同期される内容",
-  "yourDataSyncBody": "ログイン済みのアカウントで有効にするまで、クラウド同期はオフです。対応するトラッカーと記録が対象で、すべての領域の完全なバックアップではありません。同期や外部データソースを有効にする前に、プライバシーの詳細を確認してください。",
+  "yourDataSyncBody": "ログイン済みのアカウントで有効にするまで、クラウド同期はオフです。対応する測定と記録が対象で、すべての領域の完全なバックアップではありません。同期や外部データソースを有効にする前に、プライバシーの詳細を確認してください。",
   "yourDataProofTitle": "自分で確かめる",
   "yourDataProofBody": "手動の記録と利用可能な端末内分析は、オフラインで使えます。任意のオンラインAIには、インターネット接続、利用可能なサービス、そしてリクエストごとの送信テキストへの承認が必要です。クラウド同期は別の選択肢であり、AIが使えなくても手動入力は利用できます。",
   "yourDataYoursTitle": "データを持ち出す",
@@ -366,12 +386,6 @@
   "brainSettingsSubtitle": "Brainの利用状況、端末内保存、プライバシー設定を管理します。",
   "brainSettingsPrivacySection": "🔒 プライバシー",
   "brainSettingsAiModelSection": "🧩 AIモデルの状態",
-  "brainSettingsModelReadError": "モデルの状態を読み取れませんでした：{error}",
-  "@brainSettingsModelReadError": {
-    "placeholders": {
-      "error": {}
-    }
-  },
   "brainSettingsPreparing": "準備中…",
   "brainSettingsDownloadAi": "Brain AIをダウンロード",
   "brainModelDownloadConfirmTitle": "AIモデルをダウンロードしますか？",
@@ -487,6 +501,7 @@
   "brainZReportPhotoPrompt": "この写真に写っている食べ物と飲み物を、おおよその分量とともに説明してください。短い一文で答えてください。確信がない場合は、推測せず、その旨を伝えてください。",
   "brainZReportPhotosPartlyAnalyzed": "一部の写真は分析できず、対象から除外されました。処理する前に上のテキストを確認してください。",
   "brainZReportPhotosNotAnalyzed": "写真を分析できませんでした。端末内AIの準備ができていないか、このモデルが画像に対応していません。写真は今日のレポートに追加されていません。",
+  "brainZReportAbsentValue": "なかった",
   "brainZReportTopBar": "Z-Report",
   "brainZReportTitle": "一日の内容をBrainに取り込む",
   "brainZReportSubtitle": "夜に、その日を数文で振り返りましょう。Brainはあなたのデータだけから学び、データは端末内に保存されます。オンラインAIで処理する場合は、あなたが承認したテキストだけが送信されます。",
@@ -748,8 +763,8 @@
       "percent": {}
     }
   },
-  "educationTrackerDetailAppBarFallback": "学習 · トラッカー",
-  "educationTrackerDetailNotFound": "トラッカーが見つかりません。",
+  "educationTrackerDetailAppBarFallback": "学習 · 測定",
+  "educationTrackerDetailNotFound": "測定が見つかりません。",
   "educationTrackerDetailCurrentProgress": "現在の進捗",
   "educationTrackerDetailThisWeek": "今週",
   "educationTrackerDetailBehindByMinutes": "目標まであと{minutes}分",
@@ -763,7 +778,7 @@
   "educationTrackerDetailWeeklyGoal": "週間目標",
   "educationTrackerDetailMonthlyGoal": "月間目標",
   "educationTrackerDetailDeadline": "締め切り",
-  "educationTrackerDetailHealthScore": "トラッカーの健全性スコア",
+  "educationTrackerDetailHealthScore": "測定の健全性スコア",
   "educationTrackerDetailScore": "スコア：{score}/100",
   "@educationTrackerDetailScore": {
     "placeholders": {
@@ -787,12 +802,6 @@
   "educationTrackerDetailAddToWeeklyPackage": "週間パッケージに追加",
   "educationWeeklyReviewAppBar": "学習 · 一週間の振り返り",
   "educationWeeklyReviewExporting": "レポートを書き出し中…",
-  "educationWeeklyReviewError": "エラー：{error}",
-  "@educationWeeklyReviewError": {
-    "placeholders": {
-      "error": {}
-    }
-  },
   "educationWeeklyReviewThisWeek": "今週",
   "educationWeeklyReviewSubtitle": "今週の取り組み。",
   "educationWeeklyReviewWeeklyPerformance": "週間の達成状況",
@@ -968,12 +977,6 @@
   "financeNewsSectionMarketSummary": "市場の概要",
   "financeNewsHeroTitle": "今日の見出し。",
   "financeNewsEmptyState": "ニュースはありません。",
-  "financeNewsErrorPrefix": "エラー：{error}",
-  "@financeNewsErrorPrefix": {
-    "placeholders": {
-      "error": {}
-    }
-  },
   "financeNewsSentimentPositive": "強気",
   "financeNewsSentimentNegative": "弱気",
   "financeNewsSentimentNeutral": "中立",
@@ -1072,20 +1075,12 @@
   "healthWellnessScoreMenuSub": "一日のコンディションと分野別内訳",
   "healthReadinessLabel": "コンディション",
   "healthMetricMovement": "活動",
-  "healthErrorWithDetail": "エラー：{error}",
-  "@healthErrorWithDetail": {
-    "placeholders": {
-      "error": {}
-    }
-  },
   "healthBiologyVitalsHeader": "身体とバイタル",
   "healthVitalTrendsTitle": "バイタルの推移と検査。",
   "healthVitalTrendsHeader": "バイタルの推移",
   "healthBloodPanelHeader": "血液検査",
   "healthLastBloodPanel": "最新の血液検査",
-  "healthStatusNormal": "正常",
   "healthNutrientPanelHeader": "栄養素の検査",
-  "healthStatusLow": "低値",
   "healthRecordsHeader": "健康記録",
   "healthAllergies": "アレルギー",
   "healthNotRecorded": "未記録",
@@ -1204,22 +1199,10 @@
   "healthInteractionWarning": "相互作用の注意",
   "healthInteractionWarningBody": "マグネシウムと抗菌薬は、服用間隔が2時間以内だと相互作用が起こる場合があります。",
   "healthSupplementStackHeader": "サプリメントの組み合わせ",
-  "healthMedSaveFailedSnack": "薬を保存できませんでした：{error}",
-  "@healthMedSaveFailedSnack": {
-    "placeholders": {
-      "error": {}
-    }
-  },
   "healthVitalsTopBarLabel": "健康 · バイタル",
   "healthVitalSignalsTitle": "バイタルの記録。",
   "healthBloodworkTopBarLabel": "健康 · 身体 · 血液検査",
   "healthAllMarkersTitle": "すべての検査項目。",
-  "healthMarkersOutOfRangeMeta": "{count}項目 · 基準範囲外3項目",
-  "@healthMarkersOutOfRangeMeta": {
-    "placeholders": {
-      "count": {}
-    }
-  },
   "healthAddPanelButton": "＋検査を追加",
   "healthDownloadPdf": "PDFでダウンロード",
   "healthShareWithDoctor": "医師と共有",
@@ -1233,16 +1216,9 @@
     }
   },
   "healthMarkerSearchHint": "検査項目を検索…",
-  "healthStatusOutOfOptimal": "最適範囲外",
   "healthMarkerNotFound": "検査項目が見つかりません",
   "healthEnterNewValue": "新しい値を入力",
   "healthReferenceRange": "基準範囲",
-  "healthStatusOptimal": "最適",
-  "healthStatusBorderlineLong": "境界域",
-  "healthStatusHigh": "高値",
-  "healthWhenLow": "低い場合",
-  "healthWhenHigh": "高い場合",
-  "healthImpactDisclaimer": "関連の可能性を示すもので、診断ではありません。結果について医療専門家にご相談ください。",
   "bloodTrendTitle": "推移",
   "bloodTrendSingle": "推移を確認するには、少なくとも2回の検査が必要です。次回の検査後、ここに変化が表示されます。",
   "bloodTrendLatest": "最新",
@@ -1645,12 +1621,6 @@
       "name": {}
     }
   },
-  "miscLoadFailed": "読み込めませんでした：{error}",
-  "@miscLoadFailed": {
-    "placeholders": {
-      "error": {}
-    }
-  },
   "miscProgramDetailTopBarLabel": "プログラム",
   "miscProgramDayProgressPill": "{currentDay}日目 · {completed}/{total}",
   "@miscProgramDayProgressPill": {
@@ -1793,12 +1763,6 @@
   "miscPaywallPurchasePending": "購入は承認待ちです。確定するとお知らせします。",
   "miscPaywallRestoreFailed": "復元に失敗しました：{error}",
   "@miscPaywallRestoreFailed": {
-    "placeholders": {
-      "error": {}
-    }
-  },
-  "miscPaywallPurchaseFailed": "購入に失敗しました：{error}",
-  "@miscPaywallPurchaseFailed": {
     "placeholders": {
       "error": {}
     }
@@ -2135,8 +2099,6 @@
   "settingsRowBrainSettingsSub": "モデルの状態、ダウンロード、プライバシー、Brainのリセット",
   "settingsRowProgramsTitle": "プログラム",
   "settingsRowProgramsSub": "複数日にわたるプログラム — 21日間の朝のリセットなど",
-  "settingsRowHouseholdTitle": "世帯",
-  "settingsRowHouseholdSub": "家族やパートナーとデータを共有",
   "settingsSectionFinance": "家計",
   "settingsRowCategoryRulesTitle": "カテゴリ自動設定ルール",
   "settingsRowCategoryRulesSub": "支払先からカテゴリを設定",
@@ -2152,18 +2114,12 @@
   "settingsSignedOutSnack": "ログアウトしました。",
   "settingsSignedOutRemoteUnconfirmedSnack": "この端末からログアウトしました。サーバー上のセッションの無効化は確認できませんでした。",
   "settingsSignOutProviderBlockedSnack": "提供元の認証情報を削除できませんでした。もう一度ログアウトしてください。",
-  "settingsSignOutFailedSnack": "ログアウトに失敗しました：{error}",
-  "@settingsSignOutFailedSnack": {
-    "placeholders": {
-      "error": {}
-    }
-  },
   "settingsRowPlansTitle": "プラン・アップグレード",
   "settingsRowPlansSub": "無料／Premium — ストアの選択肢",
   "settingsSectionData": "データ",
   "settingsRowCategoriesTitle": "カテゴリ",
   "settingsRowCategoriesSub": "使用中・アーカイブ済みの記録カテゴリ",
-  "settingsRowTrackersTitle": "カスタムトラッカー",
+  "settingsRowTrackersTitle": "カスタム測定",
   "settingsRowTrackersSub": "自分の指標で、さまざまなことを毎日記録",
   "settingsRowTemplateLibraryTitle": "テンプレートライブラリ",
   "settingsRowTemplateLibrarySub": "60種類以上の既成プラン · 運動、栄養、家計、習慣",
@@ -2171,7 +2127,6 @@
   "settingsRowSyncNowSub": "クラウドと手動で同期",
   "settingsSyncStartedSnack": "同期を開始しました。",
   "settingsSyncDoneSnack": "同期が完了しました。データは最新の状態です。",
-  "settingsSyncFailedSnack": "同期に失敗しました：{error}",
   "settingsSyncHeldSub": "保留中のレコードがあります — タップして確認",
   "settingsSyncHeldDialogTitle": "保留中のレコード",
   "settingsSyncHeldDialogBody": "この端末は30日以上オフラインだったため、サーバーに存在しないレコードはアップロードしていません。別の端末で削除された可能性があります。再同期では、まずこの端末にバックアップを保存し、サーバーの全状態を読み込み（サーバーが優先され、削除済みは削除のまま）、未送信の変更を再送します。他で削除されたレコードへの変更は破棄されます。",
@@ -2183,7 +2138,7 @@
   "syncBackupsRunTitle": "{when} · {count} 件",
   "syncBackupsMore": "他 {count} 件",
   "syncBackupsRestoreAction": "復元",
-  "syncBackupsRestored": "{restored} 件を復元、{skipped} 件をスキップ（完全に削除済み、またはトラッカーなし）。",
+  "syncBackupsRestored": "{restored} 件を復元、{skipped} 件をスキップ（完全に削除済み、または測定なし）。",
   "syncBackupsConfirmBody": "復元すると、これらのレコードの現在のバージョンがこの端末で、同期後は他の端末でも上書きされます。続けますか？",
   "settingsSyncBackupsRowTitle": "同期バックアップ",
   "settingsSyncBackupsRowSub": "再同期の前に保存されたレコード",
@@ -2236,66 +2191,14 @@
       "error": {}
     }
   },
-  "settingsHouseholdCreateDialogTitle": "世帯を作成",
-  "settingsHouseholdCreateDialogHint": "自宅",
-  "settingsHouseholdJoinDialogTitle": "コードで参加",
-  "settingsHouseholdJoinedSnack": "世帯に参加しました。",
-  "settingsHouseholdOfflineSnack": "世帯で共有するには、まず「設定」→「アカウント」でアカウントを作成してください。",
   "settingsDialogDismissButton": "閉じる",
   "settingsDialogConfirmButton": "OK",
-  "settingsHouseholdEmptyHero": "世帯。",
-  "settingsHouseholdEmptyLabel": "世帯はまだありません",
-  "settingsHouseholdEmptyQuote": "「世帯を作成すると、パートナー、お子さま、ゲストと、選んだ分野を共有できます。」",
-  "settingsHouseholdCreateButton": "世帯を作成",
-  "settingsHouseholdJoinButton": "コードで参加",
-  "settingsHouseholdDetailHero": "世帯：{name}。",
-  "@settingsHouseholdDetailHero": {
-    "placeholders": {
-      "name": {}
-    }
-  },
-  "settingsHouseholdMembersShares": "メンバー{count}人 · 共有5件",
-  "@settingsHouseholdMembersShares": {
-    "placeholders": {
-      "count": {}
-    }
-  },
-  "settingsHouseholdFooterPreview": "設定は保存されていますが、まだ何も共有されていません。メンバー間の共有は無効です。有効になる際は、端末から情報が送信される前に、何が見えるようになるかをお知らせします。",
-  "settingsHouseholdUnavailable": "現在、この端末から世帯サービスに接続できないため、世帯共有は利用できません。保存・共有は行われていません。ご自身のデータは変更されていません。",
-  "settingsHouseholdFooter": "共有はリアルタイムです。一人が記録すると、すぐに全員に表示されます。所有者はいつでもすべてのデータにアクセスできます。",
-  "settingsHouseholdSelf": "自分",
-  "settingsHouseholdRoleOwnerQuoted": "「所有者」",
-  "settingsHouseholdMemberSince": "メンバー\n{date}",
-  "@settingsHouseholdMemberSince": {
-    "placeholders": {
-      "date": {}
-    }
-  },
-  "settingsHouseholdRoleQuoted": "「{role}」",
-  "@settingsHouseholdRoleQuoted": {
-    "placeholders": {
-      "role": {}
-    }
-  },
-  "settingsHouseholdRoleOwner": "所有者",
-  "settingsHouseholdRolePartner": "パートナー",
-  "settingsHouseholdRoleGuest": "ゲスト",
-  "settingsHouseholdShareLevelFull": "フルアクセス",
-  "settingsHouseholdShareLevelReadOnly": "読み取り専用",
-  "settingsHouseholdShareNotShared": "非共有",
   "settingsDomainFinance": "家計",
   "settingsDomainLife": "暮らし",
   "settingsDomainHealth": "健康",
   "settingsDomainVehicle": "車両",
   "settingsDomainCalendar": "カレンダー",
   "settingsDomainEducation": "学習",
-  "settingsHouseholdGenerateInviteLoading": "招待コードを生成中…",
-  "settingsHouseholdGenerateInvite": "招待コードを生成",
-  "settingsHouseholdInviteHintQuote": "「コードの有効期間は72時間です。新しいメンバーには、許可した範囲だけが表示されます。」",
-  "settingsHouseholdShareCodeQuote": "「このコードを共有してください。一人が参加すると無効になります。」",
-  "settingsHouseholdCodeValid72h": "72時間有効",
-  "settingsHouseholdCopyButton": "コピー",
-  "settingsHouseholdShareButton": "共有",
   "settingsMemoryHero": "AIが覚えていること。",
   "settingsMemoryFactsCount": "保存済みの情報{count}件",
   "@settingsMemoryFactsCount": {
@@ -2620,12 +2523,6 @@
       "email": {}
     }
   },
-  "authResetFailed": "リセット用リンクを送信できませんでした：{error}",
-  "@authResetFailed": {
-    "placeholders": {
-      "error": {}
-    }
-  },
   "categoriesValueWithUnit": "値（{unit}）",
   "@categoriesValueWithUnit": {
     "placeholders": {
@@ -2752,18 +2649,6 @@
   "@onboardingItemsCount": {
     "placeholders": {
       "count": {}
-    }
-  },
-  "onboardingSetupFailedRetry": "設定に失敗しました：{error}。再試行してください。",
-  "@onboardingSetupFailedRetry": {
-    "placeholders": {
-      "error": {}
-    }
-  },
-  "onboardingSetupFailed": "設定に失敗しました：{error}",
-  "@onboardingSetupFailed": {
-    "placeholders": {
-      "error": {}
     }
   },
   "programsDurationDays": "{days}日間",
@@ -3342,6 +3227,14 @@
   "authErrorSessionExpired": "セッションの有効期限が切れました。もう一度ログインしてください。",
   "authErrorSessionChanged": "セッションが変わりました。続けるには、新しいリセット用リンクを開いてください。",
   "authErrorUnavailable": "リクエストを完了できませんでした。もう一度お試しください。",
+  "authErrorCaptchaFailed": "セキュリティ確認に失敗しました。もう一度お試しください。",
+  "authCaptchaLabel": "セキュリティ確認",
+  "authCheckEmailTitle": "メールを確認してください",
+  "authCheckEmailBody": "{email} に確認リンクを送りました。リンクを開いてアカウントの設定を完了してください。",
+  "authCheckEmailResend": "メールを再送する",
+  "authCheckEmailResendIn": "{seconds}秒後に再送できます",
+  "authCheckEmailResent": "メールを再送しました。",
+  "authCheckEmailChange": "別のアドレスを使う",
   "authErrorNotInThisVersion": "このバージョンではアカウントへのログインは利用できません。データはこの端末に保存されたままです。",
   "onb2HeroTitle": "暮らし全体を見渡すAI。",
   "onb2HeroTitleNoAi": "暮らしのすべてを、ひとつの場所に。",
@@ -3441,7 +3334,7 @@
   "pw2RowQuickAdd": "クイック追加",
   "pw2RowWeekly": "週次まとめ",
   "pw2RowRoutines": "実施中のルーティン",
-  "pw2RowTrackers": "カスタムトラッカー",
+  "pw2RowTrackers": "カスタム測定",
   "pw2RowAiJournal": "利用可能時の任意のオンラインAI日記分析",
   "pw2RowCross": "分野をまたぐ相関",
   "pw2RowHealth": "HealthKit／Health Connect",
@@ -3460,6 +3353,7 @@
   "pw2TrialCta": "14日間無料で試す",
   "pw2OfferConfirmationNote": "確定する前に、ストアで価格、請求条件、利用可能な特典が表示されます。",
   "pw2GoPro": "Premiumにする",
+  "pw2AlreadyPremium": "すでにPremiumです",
   "pw2GoPlus": "Plusにする",
   "pw2PriceCaption": "{price}／月 · 自動更新 · いつでも解約可能",
   "pw2PriceCaptionYearly": "{price}／年 · 自動更新 · いつでも解約可能",
@@ -3760,7 +3654,7 @@
   "backupLoadingMessage": "バックアップツールを準備中…",
   "backupToolsUnavailable": "バックアップツールを利用できません",
   "backupSectionBackup": "バックアップ",
-  "backupPartialScopeNotice": "トラッカーのカテゴリ、記録、計画、日記、削除記録のみが含まれます。各モジュールのデータベースやその他のアプリデータは含まれません。LifeOS全体の完全なバックアップではありません。",
+  "backupPartialScopeNotice": "測定のカテゴリ、記録、計画、日記、削除記録のみが含まれます。各モジュールのデータベースやその他のアプリデータは含まれません。LifeOS全体の完全なバックアップではありません。",
   "@backupPartialScopeNotice": {
     "description": "Exact limited coverage of the existing Hive JSON backup; it does not include module databases or all app data."
   },
@@ -3870,7 +3764,7 @@
   "privacyYourDataBody2": "記録、カテゴリ、計画、メモは、アプリのストレージを使って端末内に保存されます。",
   "privacyYourDataBody3": "任意の同期、オンラインAI、外部データソース、クラッシュレポートは、それぞれの設定や承認に従って提供元にデータを送信する場合があります。",
   "privacySyncTitle": "同期（任意）",
-  "privacySyncBody1": "ログインしたアカウントでクラウド同期を有効にすると、対応するトラッカーと記録がそのアカウントにコピーされます。",
+  "privacySyncBody1": "ログインしたアカウントでクラウド同期を有効にすると、対応する測定と記録がそのアカウントにコピーされます。",
   "privacySyncBody2": "同期は完全なバックアップではありません。更新や削除によって、複数端末の記録が置き換えられる場合があります。",
   "privacySyncBody3": "同期を有効にせずにLifeOSを利用できます。",
   "privacyBackupTitle": "バックアップと書き出し",
@@ -4188,12 +4082,12 @@
   "educationAnalyticsError": "分析を読み込めませんでした。",
   "educationAnalyticsUnitHours": "時間",
   "educationAnalyticsUnitDays": "日",
-  "trackersTitle": "トラッカー",
-  "trackersAddTooltip": "トラッカーを追加",
+  "trackersTitle": "測定",
+  "trackersAddTooltip": "測定を追加",
   "trackersSegmentActive": "実施中",
   "trackersSegmentArchived": "アーカイブ済み",
-  "trackersEmptyActive": "トラッカーはまだありません。",
-  "trackersEmptyArchived": "アーカイブしたトラッカーはありません。",
+  "trackersEmptyActive": "測定はまだありません。",
+  "trackersEmptyArchived": "アーカイブした測定はありません。",
   "trackersMenuEdit": "編集",
   "trackersMenuPin": "ピン留め",
   "trackersMenuUnpin": "ピン留め解除",
@@ -4203,8 +4097,8 @@
   "trackersMenuUnarchive": "アーカイブ解除",
   "trackersMaxPinned": "ピン留めは最大6件です",
   "trackersInvalidTarget": "無効な目標値",
-  "trackersSheetNewTitle": "新しいトラッカー",
-  "trackersSheetEditTitle": "トラッカーを編集",
+  "trackersSheetNewTitle": "新しい測定",
+  "trackersSheetEditTitle": "測定を編集",
   "trackersFieldTitle": "タイトル",
   "trackersFieldValueType": "値の種類",
   "trackersFieldUnit": "単位（任意）",
@@ -4256,15 +4150,15 @@
   "trackerDetailDeletedEntriesTitle": "削除した記録",
   "trackerDetailDeletedEntriesEmpty": "復元できる削除済みの記録はありません。",
   "trackerDetailRestoreEntry": "記録を復元",
-  "trackerDetailRestoreExplanation": "復元すると、同じ値、日付、メモの記録がこのトラッカーに再び追加されます。",
-  "trackerDetailTitle": "トラッカー",
-  "trackerDetailNotFound": "トラッカーが見つかりません",
+  "trackerDetailRestoreExplanation": "復元すると、同じ値、日付、メモの記録がこの測定に再び追加されます。",
+  "trackerDetailTitle": "測定",
+  "trackerDetailNotFound": "測定が見つかりません",
   "trackerDetailAddEntryTooltip": "記録を追加",
   "trackerDetailEmptyEntries": "記録がまだありません。",
   "trackerDetailMenuEdit": "編集",
   "trackerDetailMenuDelete": "削除",
   "trackerDetailDeleteDialogTitle": "記録を削除しますか？",
-  "trackerDetailDeleteDialogBody": "この記録をトラッカーから削除します。",
+  "trackerDetailDeleteDialogBody": "この記録を測定から削除します。",
   "trackerDetailButtonCancel": "キャンセル",
   "trackerDetailButtonDelete": "削除",
   "trackerDetailButtonSave": "保存",
@@ -4360,7 +4254,7 @@
       }
     }
   },
-  "archiveDeleteOneBody": "この操作は取り消せません。このトラッカーと、その記録・計画が削除されます。クラウドでの削除には接続が必要で、確認されるまで保留になります。",
+  "archiveDeleteOneBody": "この操作は取り消せません。この測定と、その記録・計画が削除されます。クラウドでの削除には接続が必要で、確認されるまで保留になります。",
   "archiveDeleteManyTitle": "{count}件のカテゴリを完全に削除しますか？",
   "@archiveDeleteManyTitle": {
     "placeholders": {
@@ -4369,7 +4263,7 @@
       }
     }
   },
-  "archiveDeleteManyBody": "この操作は取り消せません。これらのトラッカーと、その記録・計画が削除されます。クラウドでの削除には接続が必要で、確認されるまで保留になります。",
+  "archiveDeleteManyBody": "この操作は取り消せません。これらの測定と、その記録・計画が削除されます。クラウドでの削除には接続が必要で、確認されるまで保留になります。",
   "archiveRemotePending": "クラウドでの削除はまだ確認されていません。インターネットに接続して再試行してください。",
   "archiveDeletedLocally": "この端末から削除しました。クラウドでの削除は保留中です。",
   "archiveRemoteConfirmed": "クラウドでの削除を確認しました。",
@@ -4800,8 +4694,6 @@
   "diagnosticsLastGenerated": "最終生成日時",
   "diagnosticsCopyPath": "パスをコピー",
   "diagnosticsPathCopied": "パスをコピーしました",
-  "settingsHouseholdBackToSettings": "設定",
-  "settingsHouseholdCodeCopiedSnack": "コードをクリップボードにコピーしました",
   "aiJournalTitle": "クイック入力",
   "aiJournalInstruction": "今日したことを教えてください。代わりに記録します。",
   "aiJournalHint": "例：「45分運動し、チキンサラダを約500カロリー食べ、水を2L飲み、数学を30分勉強した」",
@@ -4820,14 +4712,6 @@
   },
   "aiJournalCloudDisabled": "AIは無効です。テキストは保持され、手動入力は引き続き利用できます。",
   "@aiJournalStatusError": {
-    "placeholders": {
-      "error": {
-        "type": "String"
-      }
-    }
-  },
-  "routinesBuilderSaveFailedSnack": "保存できませんでした：{error}",
-  "@routinesBuilderSaveFailedSnack": {
     "placeholders": {
       "error": {
         "type": "String"
@@ -5240,7 +5124,7 @@
   "appShellOfflineBanner": "オフライン — 変更は端末内に保存されています",
   "paywallLabelAiJournal": "AI日記",
   "lifeJournalSaveFailed": "保存できませんでした。テキストは入力欄に残っています。再試行してください。",
-  "paywallLabelTrackers": "トラッカー",
+  "paywallLabelTrackers": "測定",
   "paywallLabelCrossDomain": "分野横断の分析",
   "paywallLabelZReport": "Z-Report",
   "unitMinutesShort": "{value}分",
@@ -5411,7 +5295,7 @@
   "legalTermsS8Heading": "8. 準拠法",
   "legalTermsS8P1": "本規約はトルコ共和国の法律に準拠します。紛争はイスタンブールの裁判所の管轄に属します。",
   "routerMissingDateParam": "日付パラメーターがありません",
-  "routerMissingTrackerId": "トラッカーIDがありません",
+  "routerMissingTrackerId": "測定IDがありません",
   "routerMissingTaskId": "タスクIDがありません",
   "routerNotFoundTitle": "ページが見つかりません",
   "routerNotFoundMessage": "お探しのページは見つかりませんでした。\n{location}",
@@ -6460,5 +6344,24 @@
   "appFailureValidationAction": "内容を直して、もう一度お試しください。",
   "appFailureUnknownWhat": "予期しない問題が発生しました。",
   "appFailureUnknownSafe": "削除されたものはありませんが、直前の変更は保存されていない可能性があります。",
-  "appFailureUnknownAction": "アプリを再起動してください。続く場合はサポートにお問い合わせください。"
+  "appFailureUnknownAction": "アプリを再起動してください。続く場合はサポートにお問い合わせください。",
+  "consentCardTitle": "許可が必要です",
+  "consentCardBody": "このリクエストには次の分野のデータが含まれます：{classes}。送信する前に許可してください。",
+  "consentCardOpen": "許可を開く",
+  "consentCardClassNormal": "一般",
+  "consentCardClassHealth": "健康",
+  "consentCardClassFinance": "お金",
+  "consentCardClassRelationships": "人間関係",
+  "settingsGroupAccount": "アカウント",
+  "settingsGroupMyData": "自分のデータ",
+  "settingsGroupPrivacyConsent": "プライバシーと同意",
+  "settingsGroupAppearanceLanguage": "表示と言語",
+  "settingsGroupSubscription": "サブスクリプション",
+  "@consentCardBody": {
+    "placeholders": {
+      "classes": {
+        "type": "String"
+      }
+    }
+  }
 }

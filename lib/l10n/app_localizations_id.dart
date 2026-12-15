@@ -1,6 +1,5 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
-
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -8,6 +7,23 @@ import 'app_localizations.dart';
 /// The translations for Indonesian (`id`).
 class AppLocalizationsId extends AppLocalizations {
   AppLocalizationsId([String locale = 'id']) : super(locale);
+
+  @override
+  String get pendingWithdrawalBannerLabel => 'Pemberitahuan privasi';
+
+  @override
+  String get pendingWithdrawalBannerClosed =>
+      'Beberapa izin dimatikan demi keamanan Anda.';
+
+  @override
+  String get pendingWithdrawalBannerLoopStopped =>
+      'Kami tidak dapat menyelesaikan pematian beberapa izin, jadi percobaan ulang dihentikan.';
+
+  @override
+  String get pendingWithdrawalBannerOk => 'Oke';
+
+  @override
+  String get pendingWithdrawalBannerReopen => 'Aktifkan izin kembali';
 
   @override
   String get bloodCatalogRangeTitle => 'Tentang rentang ini';
@@ -181,6 +197,32 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get nightThemeHelp => 'Sistem mengikuti tampilan perangkat Anda.';
+
+  @override
+  String get ageGateTitle => 'Sebelum mulai';
+
+  @override
+  String get ageGateIntro =>
+      'Beri tahu kami tahun dan bulan lahir Anda. Kami hanya menyimpan hasil pemeriksaan ini, tidak pernah tanggal lahir Anda.';
+
+  @override
+  String get ageGateYearLabel => 'Tahun lahir';
+
+  @override
+  String get ageGateMonthLabel => 'Bulan lahir';
+
+  @override
+  String get ageGateContinue => 'Lanjut';
+
+  @override
+  String get ageGateLockedTitle => 'LifeOS tidak tersedia untuk Anda';
+
+  @override
+  String get ageGateLockedBody =>
+      'Terima kasih telah jujur. LifeOS dibuat untuk orang dewasa, jadi kami tidak dapat membuka aplikasi untuk Anda. Tidak ada yang dihapus dari perangkat ini, dan Anda dapat mengekspor data kapan saja.';
+
+  @override
+  String get ageGateExportData => 'Ekspor data saya';
 
   @override
   String get health => 'Kesehatan';
@@ -403,6 +445,31 @@ class AppLocalizationsId extends AppLocalizations {
       'Korelasi, bukan sebab akibat — sinyal yang layak diamati, bukan diagnosis.';
 
   @override
+  String get brainInsightConfHigh => 'Keyakinan tinggi';
+
+  @override
+  String get brainInsightConfMedium => 'Keyakinan sedang';
+
+  @override
+  String get brainInsightConfLow => 'Keyakinan rendah';
+
+  @override
+  String get brainInsightConfUncertain => 'Belum pasti';
+
+  @override
+  String brainInsightConfDays(Object n) {
+    return '$n hari data';
+  }
+
+  @override
+  String brainInsightConfInsufficient(Object n) {
+    return 'Data belum cukup ($n hari) — tidak ada hubungan yang diklaim';
+  }
+
+  @override
+  String get brainInsightConfNotCausationShort => 'Hubungan, bukan sebab';
+
+  @override
   String brainInsightSentenceLaggedPositive(Object a, Object b) {
     return 'Setelah hari dengan \"$a\" lebih tinggi, \"$b\" cenderung lebih tinggi keesokan harinya.';
   }
@@ -553,7 +620,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get yourDataWhereBody =>
-      'LifeOS menyimpan catatan di perangkat ini. Jika Anda mengaktifkan sinkronisasi cloud, catatan pelacak yang didukung juga dikirim ke akun Anda. Perlindungan penyimpanan bergantung pada platform dan jenis penyimpanannya.';
+      'LifeOS menyimpan catatan di perangkat ini. Jika Anda mengaktifkan sinkronisasi cloud, catatan pengukuran yang didukung juga dikirim ke akun Anda. Perlindungan penyimpanan bergantung pada platform dan jenis penyimpanannya.';
 
   @override
   String get yourDataAiTitle => 'APA YANG DILIHAT AI';
@@ -568,7 +635,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get yourDataSyncBody =>
-      'Sinkronisasi cloud tidak aktif sampai Anda mengaktifkannya untuk akun yang sudah masuk. Sinkronisasi mencakup pelacak dan entri yang didukung; ini bukan cadangan lengkap untuk setiap bagian. Tinjau rincian privasi sebelum mengaktifkan sinkronisasi atau sumber data eksternal.';
+      'Sinkronisasi cloud tidak aktif sampai Anda mengaktifkannya untuk akun yang sudah masuk. Sinkronisasi mencakup pengukuran dan entri yang didukung; ini bukan cadangan lengkap untuk setiap bagian. Tinjau rincian privasi sebelum mengaktifkan sinkronisasi atau sumber data eksternal.';
 
   @override
   String get yourDataProofTitle => 'LIHAT SENDIRI';
@@ -833,11 +900,6 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get brainSettingsAiModelSection => '🧩 STATUS MODEL AI';
-
-  @override
-  String brainSettingsModelReadError(Object error) {
-    return 'Tidak dapat membaca status model: $error';
-  }
 
   @override
   String get brainSettingsPreparing => 'Menyiapkan…';
@@ -1150,6 +1212,9 @@ class AppLocalizationsId extends AppLocalizations {
   @override
   String get brainZReportPhotosNotAnalyzed =>
       'Foto Anda tidak dapat dianalisis: AI di perangkat belum siap (atau model ini tidak dapat membaca gambar). Foto tidak ditambahkan ke laporan hari ini.';
+
+  @override
+  String get brainZReportAbsentValue => 'tidak terjadi';
 
   @override
   String get brainZReportTopBar => 'Z-Report';
@@ -1763,10 +1828,10 @@ class AppLocalizationsId extends AppLocalizations {
   }
 
   @override
-  String get educationTrackerDetailAppBarFallback => 'Pendidikan · Pelacak';
+  String get educationTrackerDetailAppBarFallback => 'Pendidikan · Pengukuran';
 
   @override
-  String get educationTrackerDetailNotFound => 'Pelacak tidak ditemukan.';
+  String get educationTrackerDetailNotFound => 'Pengukuran tidak ditemukan.';
 
   @override
   String get educationTrackerDetailCurrentProgress => 'KEMAJUAN SAAT INI';
@@ -1795,7 +1860,7 @@ class AppLocalizationsId extends AppLocalizations {
   String get educationTrackerDetailDeadline => 'Tenggat';
 
   @override
-  String get educationTrackerDetailHealthScore => 'SKOR KESEHATAN PELACAK';
+  String get educationTrackerDetailHealthScore => 'SKOR KESEHATAN PENGUKURAN';
 
   @override
   String educationTrackerDetailScore(Object score) {
@@ -1843,11 +1908,6 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get educationWeeklyReviewExporting => 'Mengekspor laporan...';
-
-  @override
-  String educationWeeklyReviewError(Object error) {
-    return 'Kesalahan: $error';
-  }
 
   @override
   String get educationWeeklyReviewThisWeek => 'MINGGU INI';
@@ -2300,11 +2360,6 @@ class AppLocalizationsId extends AppLocalizations {
   String get financeNewsEmptyState => 'Tidak ada berita.';
 
   @override
-  String financeNewsErrorPrefix(Object error) {
-    return 'Kesalahan: $error';
-  }
-
-  @override
   String get financeNewsSentimentPositive => 'Bullish';
 
   @override
@@ -2578,11 +2633,6 @@ class AppLocalizationsId extends AppLocalizations {
   String get healthMetricMovement => 'Gerak';
 
   @override
-  String healthErrorWithDetail(Object error) {
-    return 'Kesalahan: $error';
-  }
-
-  @override
   String get healthBiologyVitalsHeader => 'BIOLOGI & TANDA VITAL';
 
   @override
@@ -2598,13 +2648,7 @@ class AppLocalizationsId extends AppLocalizations {
   String get healthLastBloodPanel => 'Panel darah terbaru';
 
   @override
-  String get healthStatusNormal => 'Normal';
-
-  @override
   String get healthNutrientPanelHeader => 'PANEL NUTRISI';
-
-  @override
-  String get healthStatusLow => 'Rendah';
 
   @override
   String get healthRecordsHeader => 'CATATAN KESEHATAN';
@@ -2833,11 +2877,6 @@ class AppLocalizationsId extends AppLocalizations {
   String get healthSupplementStackHeader => 'KOMBINASI SUPLEMEN';
 
   @override
-  String healthMedSaveFailedSnack(Object error) {
-    return 'Tidak dapat menyimpan obat: $error';
-  }
-
-  @override
   String get healthVitalsTopBarLabel => 'Kesehatan · Tanda Vital';
 
   @override
@@ -2848,11 +2887,6 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get healthAllMarkersTitle => 'Semua penanda.';
-
-  @override
-  String healthMarkersOutOfRangeMeta(Object count) {
-    return '$count PENANDA · 3 DI LUAR RENTANG';
-  }
 
   @override
   String get healthAddPanelButton => '+ Tambah panel';
@@ -2882,9 +2916,6 @@ class AppLocalizationsId extends AppLocalizations {
   String get healthMarkerSearchHint => 'Cari penanda…';
 
   @override
-  String get healthStatusOutOfOptimal => 'Di luar optimal';
-
-  @override
   String get healthMarkerNotFound => 'Penanda tidak ditemukan';
 
   @override
@@ -2892,25 +2923,6 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get healthReferenceRange => 'Rentang rujukan';
-
-  @override
-  String get healthStatusOptimal => 'Optimal';
-
-  @override
-  String get healthStatusBorderlineLong => 'Batas';
-
-  @override
-  String get healthStatusHigh => 'Tinggi';
-
-  @override
-  String get healthWhenLow => 'Saat rendah';
-
-  @override
-  String get healthWhenHigh => 'Saat tinggi';
-
-  @override
-  String get healthImpactDisclaimer =>
-      'Kemungkinan keterkaitan, bukan diagnosis — diskusikan setiap hasil dengan tenaga medis.';
 
   @override
   String get bloodTrendTitle => 'Tren';
@@ -3962,11 +3974,6 @@ class AppLocalizationsId extends AppLocalizations {
   }
 
   @override
-  String miscLoadFailed(Object error) {
-    return 'Gagal memuat: $error';
-  }
-
-  @override
   String get miscProgramDetailTopBarLabel => 'Program';
 
   @override
@@ -4181,11 +4188,6 @@ class AppLocalizationsId extends AppLocalizations {
   @override
   String miscPaywallRestoreFailed(Object error) {
     return 'Pemulihan gagal: $error';
-  }
-
-  @override
-  String miscPaywallPurchaseFailed(Object error) {
-    return 'Pembelian gagal: $error';
   }
 
   @override
@@ -5232,13 +5234,6 @@ class AppLocalizationsId extends AppLocalizations {
       'Program beberapa hari — reset pagi 21 hari, dan lainnya.';
 
   @override
-  String get settingsRowHouseholdTitle => 'Rumah Tangga';
-
-  @override
-  String get settingsRowHouseholdSub =>
-      'Berbagi data dengan keluarga / pasangan';
-
-  @override
   String get settingsSectionFinance => 'KEUANGAN';
 
   @override
@@ -5289,11 +5284,6 @@ class AppLocalizationsId extends AppLocalizations {
       'Kredensial penyedia tidak dapat dihapus. Coba keluar lagi.';
 
   @override
-  String settingsSignOutFailedSnack(Object error) {
-    return 'Gagal keluar: $error';
-  }
-
-  @override
   String get settingsRowPlansTitle => 'Paket / Tingkatkan';
 
   @override
@@ -5310,7 +5300,7 @@ class AppLocalizationsId extends AppLocalizations {
       'Kategori pelacakan aktif + diarsipkan';
 
   @override
-  String get settingsRowTrackersTitle => 'Pelacak khusus';
+  String get settingsRowTrackersTitle => 'Pengukuran khusus';
 
   @override
   String get settingsRowTrackersSub =>
@@ -5335,11 +5325,6 @@ class AppLocalizationsId extends AppLocalizations {
   @override
   String get settingsSyncDoneSnack =>
       'Sinkronisasi selesai — data Anda sudah terbaru.';
-
-  @override
-  String settingsSyncFailedSnack(Object error) {
-    return 'Sinkronisasi gagal: $error';
-  }
 
   @override
   String get settingsSyncHeldSub =>
@@ -5386,7 +5371,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String syncBackupsRestored(Object restored, Object skipped) {
-    return '$restored catatan dipulihkan, $skipped dilewati (dihapus permanen atau pelacaknya tidak ada).';
+    return '$restored catatan dipulihkan, $skipped dilewati (dihapus permanen atau pengukurannya tidak ada).';
   }
 
   @override
@@ -5551,99 +5536,10 @@ class AppLocalizationsId extends AppLocalizations {
   }
 
   @override
-  String get settingsHouseholdCreateDialogTitle => 'Buat rumah tangga';
-
-  @override
-  String get settingsHouseholdCreateDialogHint => 'Beranda';
-
-  @override
-  String get settingsHouseholdJoinDialogTitle => 'Gabung dengan kode';
-
-  @override
-  String get settingsHouseholdJoinedSnack =>
-      'Anda bergabung dengan rumah tangga.';
-
-  @override
-  String get settingsHouseholdOfflineSnack =>
-      'Untuk berbagi rumah tangga, buat akun terlebih dahulu — Pengaturan → Akun.';
-
-  @override
   String get settingsDialogDismissButton => 'Tutup';
 
   @override
   String get settingsDialogConfirmButton => 'OK';
-
-  @override
-  String get settingsHouseholdEmptyHero => 'Rumah Tangga.';
-
-  @override
-  String get settingsHouseholdEmptyLabel => 'BELUM ADA RUMAH TANGGA';
-
-  @override
-  String get settingsHouseholdEmptyQuote =>
-      '\"Buat rumah tangga — pasangan, anak, atau tamu dapat berbagi bidang yang Anda pilih dengan Anda.\"';
-
-  @override
-  String get settingsHouseholdCreateButton => 'Buat rumah tangga';
-
-  @override
-  String get settingsHouseholdJoinButton => 'Gabung dengan kode';
-
-  @override
-  String settingsHouseholdDetailHero(Object name) {
-    return 'Rumah tangga: $name.';
-  }
-
-  @override
-  String settingsHouseholdMembersShares(Object count) {
-    return '$count ANGGOTA · 5 BERBAGI';
-  }
-
-  @override
-  String get settingsHouseholdFooterPreview =>
-      'Pilihan Anda disimpan, tetapi belum ada yang dibagikan: berbagi antaranggota belum diaktifkan. Saat tersedia, Anda akan diberi tahu persis apa yang dapat terlihat sebelum ada yang meninggalkan perangkat.';
-
-  @override
-  String get settingsHouseholdUnavailable =>
-      'Rumah tangga bersama tidak tersedia saat ini: perangkat ini tidak dapat menjangkau layanan rumah tangga. Tidak ada yang disimpan atau dibagikan. Data pribadi Anda tidak berubah.';
-
-  @override
-  String get settingsHouseholdFooter =>
-      'Berbagi berlangsung secara waktu nyata; catatan dari satu anggota langsung muncul untuk semua. Pemilik selalu dapat mengakses semua data.';
-
-  @override
-  String get settingsHouseholdSelf => 'Anda';
-
-  @override
-  String get settingsHouseholdRoleOwnerQuoted => '\"pemilik\"';
-
-  @override
-  String settingsHouseholdMemberSince(Object date) {
-    return 'anggota\n$date';
-  }
-
-  @override
-  String settingsHouseholdRoleQuoted(Object role) {
-    return '\"$role\"';
-  }
-
-  @override
-  String get settingsHouseholdRoleOwner => 'pemilik';
-
-  @override
-  String get settingsHouseholdRolePartner => 'pasangan';
-
-  @override
-  String get settingsHouseholdRoleGuest => 'tamu';
-
-  @override
-  String get settingsHouseholdShareLevelFull => 'akses penuh';
-
-  @override
-  String get settingsHouseholdShareLevelReadOnly => 'hanya baca';
-
-  @override
-  String get settingsHouseholdShareNotShared => 'tidak dibagikan';
 
   @override
   String get settingsDomainFinance => 'Keuangan';
@@ -5662,29 +5558,6 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get settingsDomainEducation => 'Pendidikan';
-
-  @override
-  String get settingsHouseholdGenerateInviteLoading => 'Membuat kode undangan…';
-
-  @override
-  String get settingsHouseholdGenerateInvite => 'Buat kode undangan';
-
-  @override
-  String get settingsHouseholdInviteHintQuote =>
-      '\"Kode berlaku selama 72 jam. Anggota baru hanya melihat izin yang Anda berikan.\"';
-
-  @override
-  String get settingsHouseholdShareCodeQuote =>
-      '\"Bagikan kode ini — berlaku sampai satu orang bergabung.\"';
-
-  @override
-  String get settingsHouseholdCodeValid72h => 'Berlaku selama 72 jam';
-
-  @override
-  String get settingsHouseholdCopyButton => 'Salin';
-
-  @override
-  String get settingsHouseholdShareButton => 'Bagikan';
 
   @override
   String get settingsMemoryHero => 'Yang diingat AI.';
@@ -6480,11 +6353,6 @@ class AppLocalizationsId extends AppLocalizations {
   }
 
   @override
-  String authResetFailed(Object error) {
-    return 'Tidak dapat mengirim reset: $error';
-  }
-
-  @override
   String categoriesValueWithUnit(Object unit) {
     return 'Nilai ($unit)';
   }
@@ -6588,16 +6456,6 @@ class AppLocalizationsId extends AppLocalizations {
   @override
   String onboardingItemsCount(Object count) {
     return '$count item';
-  }
-
-  @override
-  String onboardingSetupFailedRetry(Object error) {
-    return 'Pengaturan gagal: $error. Coba lagi.';
-  }
-
-  @override
-  String onboardingSetupFailed(Object error) {
-    return 'Pengaturan gagal: $error';
   }
 
   @override
@@ -7793,6 +7651,34 @@ class AppLocalizationsId extends AppLocalizations {
       'Kami tidak dapat menyelesaikan permintaan ini. Coba lagi.';
 
   @override
+  String get authErrorCaptchaFailed => 'Pemeriksaan keamanan gagal. Coba lagi.';
+
+  @override
+  String get authCaptchaLabel => 'Pemeriksaan keamanan';
+
+  @override
+  String get authCheckEmailTitle => 'Periksa email Anda';
+
+  @override
+  String authCheckEmailBody(Object email) {
+    return 'Kami mengirim tautan konfirmasi ke $email. Buka tautan itu untuk menyelesaikan pembuatan akun Anda.';
+  }
+
+  @override
+  String get authCheckEmailResend => 'Kirim ulang email';
+
+  @override
+  String authCheckEmailResendIn(int seconds) {
+    return 'Kirim ulang dalam $seconds dtk';
+  }
+
+  @override
+  String get authCheckEmailResent => 'Email dikirim ulang.';
+
+  @override
+  String get authCheckEmailChange => 'Gunakan alamat lain';
+
+  @override
   String get authErrorNotInThisVersion =>
       'Masuk dengan akun tidak tersedia di versi ini. Data Anda tetap berada di ponsel ini.';
 
@@ -8116,7 +8002,7 @@ class AppLocalizationsId extends AppLocalizations {
   String get pw2RowRoutines => 'Rutinitas aktif';
 
   @override
-  String get pw2RowTrackers => 'Pelacak khusus';
+  String get pw2RowTrackers => 'Pengukuran khusus';
 
   @override
   String get pw2RowAiJournal =>
@@ -8179,6 +8065,9 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get pw2GoPro => 'Beralih ke Premium';
+
+  @override
+  String get pw2AlreadyPremium => 'Kamu sudah Premium';
 
   @override
   String get pw2GoPlus => 'Beralih ke Plus';
@@ -8743,7 +8632,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get backupPartialScopeNotice =>
-      'Hanya mencakup kategori pelacak, entri pelacak, rencana pelacak, entri jurnal, dan catatan penghapusan. Database modul dan data aplikasi lainnya tidak disertakan. Ini bukan cadangan LifeOS lengkap.';
+      'Hanya mencakup kategori pengukuran, entri pengukuran, rencana pengukuran, entri jurnal, dan catatan penghapusan. Database modul dan data aplikasi lainnya tidak disertakan. Ini bukan cadangan LifeOS lengkap.';
 
   @override
   String get backupLocalFileNotice =>
@@ -8871,7 +8760,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get privacySyncBody1 =>
-      'Jika Anda mengaktifkan sinkronisasi cloud untuk akun yang sudah masuk, pelacak dan entri yang didukung disalin ke akun tersebut.';
+      'Jika Anda mengaktifkan sinkronisasi cloud untuk akun yang sudah masuk, pengukuran dan entri yang didukung disalin ke akun tersebut.';
 
   @override
   String get privacySyncBody2 =>
@@ -9609,10 +9498,10 @@ class AppLocalizationsId extends AppLocalizations {
   String get educationAnalyticsUnitDays => 'hari';
 
   @override
-  String get trackersTitle => 'Pelacak';
+  String get trackersTitle => 'Pengukuran';
 
   @override
-  String get trackersAddTooltip => 'Tambah pelacak';
+  String get trackersAddTooltip => 'Tambah pengukuran';
 
   @override
   String get trackersSegmentActive => 'Aktif';
@@ -9621,10 +9510,10 @@ class AppLocalizationsId extends AppLocalizations {
   String get trackersSegmentArchived => 'Diarsipkan';
 
   @override
-  String get trackersEmptyActive => 'Belum ada pelacak.';
+  String get trackersEmptyActive => 'Belum ada pengukuran.';
 
   @override
-  String get trackersEmptyArchived => 'Tidak ada pelacak diarsipkan.';
+  String get trackersEmptyArchived => 'Tidak ada pengukuran diarsipkan.';
 
   @override
   String get trackersMenuEdit => 'Edit';
@@ -9654,10 +9543,10 @@ class AppLocalizationsId extends AppLocalizations {
   String get trackersInvalidTarget => 'Nilai target tidak valid';
 
   @override
-  String get trackersSheetNewTitle => 'Pelacak Baru';
+  String get trackersSheetNewTitle => 'Pengukuran Baru';
 
   @override
-  String get trackersSheetEditTitle => 'Edit Pelacak';
+  String get trackersSheetEditTitle => 'Edit Pengukuran';
 
   @override
   String get trackersFieldTitle => 'Judul';
@@ -9796,13 +9685,13 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get trackerDetailRestoreExplanation =>
-      'Pemulihan menambahkan kembali nilai, tanggal, dan catatan yang sama ke pelacak ini.';
+      'Pemulihan menambahkan kembali nilai, tanggal, dan catatan yang sama ke pengukuran ini.';
 
   @override
-  String get trackerDetailTitle => 'Pelacak';
+  String get trackerDetailTitle => 'Pengukuran';
 
   @override
-  String get trackerDetailNotFound => 'Pelacak tidak ditemukan';
+  String get trackerDetailNotFound => 'Pengukuran tidak ditemukan';
 
   @override
   String get trackerDetailAddEntryTooltip => 'Tambah entri';
@@ -9821,7 +9710,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get trackerDetailDeleteDialogBody =>
-      'Ini akan menghapus entri dari pelacak Anda.';
+      'Ini akan menghapus entri dari pengukuran Anda.';
 
   @override
   String get trackerDetailButtonCancel => 'Batal';
@@ -9960,7 +9849,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get archiveDeleteOneBody =>
-      'Tindakan ini tidak dapat dibatalkan. Pelacak ini, beserta entri dan rencananya, akan dihapus. Penghapusan cloud memerlukan koneksi dan tetap tertunda sampai dikonfirmasi.';
+      'Tindakan ini tidak dapat dibatalkan. Pengukuran ini, beserta entri dan rencananya, akan dihapus. Penghapusan cloud memerlukan koneksi dan tetap tertunda sampai dikonfirmasi.';
 
   @override
   String archiveDeleteManyTitle(int count) {
@@ -9969,7 +9858,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get archiveDeleteManyBody =>
-      'Tindakan ini tidak dapat dibatalkan. Pelacak-pelacak ini, beserta entri dan rencananya, akan dihapus. Penghapusan cloud memerlukan koneksi dan tetap tertunda sampai dikonfirmasi.';
+      'Tindakan ini tidak dapat dibatalkan. Pengukuran-pengukuran ini, beserta entri dan rencananya, akan dihapus. Penghapusan cloud memerlukan koneksi dan tetap tertunda sampai dikonfirmasi.';
 
   @override
   String get archiveRemotePending =>
@@ -10710,12 +10599,6 @@ class AppLocalizationsId extends AppLocalizations {
   String get diagnosticsPathCopied => 'Jalur disalin';
 
   @override
-  String get settingsHouseholdBackToSettings => 'Pengaturan';
-
-  @override
-  String get settingsHouseholdCodeCopiedSnack => 'Kode disalin ke papan klip';
-
-  @override
   String get aiJournalTitle => 'Entri Cepat';
 
   @override
@@ -10750,11 +10633,6 @@ class AppLocalizationsId extends AppLocalizations {
   @override
   String get aiJournalCloudDisabled =>
       'AI belum diaktifkan. Teks Anda dipertahankan; entri manual tetap tersedia.';
-
-  @override
-  String routinesBuilderSaveFailedSnack(String error) {
-    return 'Tidak dapat menyimpan: $error';
-  }
 
   @override
   String get healthNoTrainingYet =>
@@ -11366,7 +11244,8 @@ class AppLocalizationsId extends AppLocalizations {
       locale: localeName,
       other:
           'Anda memiliki $count skrining pencegahan yang mungkin sudah perlu dijadwalkan.',
-      one: 'Anda memiliki 1 skrining pencegahan yang mungkin sudah perlu dijadwalkan.',
+      one:
+          'Anda memiliki 1 skrining pencegahan yang mungkin sudah perlu dijadwalkan.',
     );
     return '$_temp0';
   }
@@ -11584,7 +11463,7 @@ class AppLocalizationsId extends AppLocalizations {
       'Tidak dapat menyimpan — teks Anda masih di kotak, coba lagi.';
 
   @override
-  String get paywallLabelTrackers => 'Pelacak';
+  String get paywallLabelTrackers => 'Pengukuran';
 
   @override
   String get paywallLabelCrossDomain => 'Wawasan Lintas Bidang';
@@ -12024,7 +11903,7 @@ class AppLocalizationsId extends AppLocalizations {
   String get routerMissingDateParam => 'Parameter tanggal tidak ada';
 
   @override
-  String get routerMissingTrackerId => 'ID pelacak tidak ada';
+  String get routerMissingTrackerId => 'ID pengukuran tidak ada';
 
   @override
   String get routerMissingTaskId => 'ID tugas tidak ada';
@@ -14872,4 +14751,42 @@ class AppLocalizationsId extends AppLocalizations {
   @override
   String get appFailureUnknownAction =>
       'Mulai ulang aplikasi. Jika berlanjut, hubungi dukungan.';
+
+  @override
+  String get consentCardTitle => 'Izin diperlukan';
+
+  @override
+  String consentCardBody(String classes) {
+    return 'Permintaan ini memuat data dari bidang berikut: $classes. Izinkan dulu sebelum dikirim.';
+  }
+
+  @override
+  String get consentCardOpen => 'Buka izin';
+
+  @override
+  String get consentCardClassNormal => 'umum';
+
+  @override
+  String get consentCardClassHealth => 'kesehatan';
+
+  @override
+  String get consentCardClassFinance => 'keuangan';
+
+  @override
+  String get consentCardClassRelationships => 'hubungan';
+
+  @override
+  String get settingsGroupAccount => 'Akun';
+
+  @override
+  String get settingsGroupMyData => 'Data saya';
+
+  @override
+  String get settingsGroupPrivacyConsent => 'Privasi dan persetujuan';
+
+  @override
+  String get settingsGroupAppearanceLanguage => 'Tampilan dan bahasa';
+
+  @override
+  String get settingsGroupSubscription => 'Langganan';
 }

@@ -1,6 +1,5 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
-
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -8,6 +7,22 @@ import 'app_localizations.dart';
 /// The translations for Japanese (`ja`).
 class AppLocalizationsJa extends AppLocalizations {
   AppLocalizationsJa([String locale = 'ja']) : super(locale);
+
+  @override
+  String get pendingWithdrawalBannerLabel => 'プライバシーのお知らせ';
+
+  @override
+  String get pendingWithdrawalBannerClosed => '安全のため、一部の許可をオフにしました。';
+
+  @override
+  String get pendingWithdrawalBannerLoopStopped =>
+      '一部の許可のオフ処理を完了できなかったため、再試行を停止しました。';
+
+  @override
+  String get pendingWithdrawalBannerOk => 'OK';
+
+  @override
+  String get pendingWithdrawalBannerReopen => '権限を再度オンにする';
 
   @override
   String get bloodCatalogRangeTitle => 'この範囲について';
@@ -161,6 +176,31 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get nightThemeHelp => 'システム設定を選ぶと、端末の外観設定に従います。';
+
+  @override
+  String get ageGateTitle => 'はじめる前に';
+
+  @override
+  String get ageGateIntro => '生まれた年と月を教えてください。保存するのはこの確認の結果だけで、生年月日は保存しません。';
+
+  @override
+  String get ageGateYearLabel => '生まれた年';
+
+  @override
+  String get ageGateMonthLabel => '生まれた月';
+
+  @override
+  String get ageGateContinue => '続ける';
+
+  @override
+  String get ageGateLockedTitle => '現在、LifeOSはご利用いただけません';
+
+  @override
+  String get ageGateLockedBody =>
+      '正直にお答えいただきありがとうございます。LifeOSは成人向けのため、アプリを開くことができません。この端末のデータは何も削除されておらず、いつでもデータを書き出せます。';
+
+  @override
+  String get ageGateExportData => 'データを書き出す';
 
   @override
   String get health => '健康';
@@ -380,6 +420,31 @@ class AppLocalizationsJa extends AppLocalizations {
       '相関であり、因果関係ではありません。注目する価値のある傾向であって、診断ではありません。';
 
   @override
+  String get brainInsightConfHigh => '信頼度：高';
+
+  @override
+  String get brainInsightConfMedium => '信頼度：中';
+
+  @override
+  String get brainInsightConfLow => '信頼度：低';
+
+  @override
+  String get brainInsightConfUncertain => '不確実';
+
+  @override
+  String brainInsightConfDays(Object n) {
+    return '$n日分のデータ';
+  }
+
+  @override
+  String brainInsightConfInsufficient(Object n) {
+    return 'データ不足（$n日）— 関係は主張しません';
+  }
+
+  @override
+  String get brainInsightConfNotCausationShort => '関係であり、原因ではありません';
+
+  @override
   String brainInsightSentenceLaggedPositive(Object a, Object b) {
     return '「$a」が高かった翌日は、「$b」も高くなる傾向があります。';
   }
@@ -523,7 +588,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get yourDataWhereBody =>
-      'LifeOSはこの端末に記録を保存します。クラウド同期を有効にすると、対応するトラッカーの記録がアカウントにも送信されます。保存データの保護は、プラットフォームと保存方式によって異なります。';
+      'LifeOSはこの端末に記録を保存します。クラウド同期を有効にすると、対応する測定の記録がアカウントにも送信されます。保存データの保護は、プラットフォームと保存方式によって異なります。';
 
   @override
   String get yourDataAiTitle => 'AIに送られる情報';
@@ -537,7 +602,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get yourDataSyncBody =>
-      'ログイン済みのアカウントで有効にするまで、クラウド同期はオフです。対応するトラッカーと記録が対象で、すべての領域の完全なバックアップではありません。同期や外部データソースを有効にする前に、プライバシーの詳細を確認してください。';
+      'ログイン済みのアカウントで有効にするまで、クラウド同期はオフです。対応する測定と記録が対象で、すべての領域の完全なバックアップではありません。同期や外部データソースを有効にする前に、プライバシーの詳細を確認してください。';
 
   @override
   String get yourDataProofTitle => '自分で確かめる';
@@ -796,11 +861,6 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get brainSettingsAiModelSection => '🧩 AIモデルの状態';
-
-  @override
-  String brainSettingsModelReadError(Object error) {
-    return 'モデルの状態を読み取れませんでした：$error';
-  }
 
   @override
   String get brainSettingsPreparing => '準備中…';
@@ -1109,6 +1169,9 @@ class AppLocalizationsJa extends AppLocalizations {
   @override
   String get brainZReportPhotosNotAnalyzed =>
       '写真を分析できませんでした。端末内AIの準備ができていないか、このモデルが画像に対応していません。写真は今日のレポートに追加されていません。';
+
+  @override
+  String get brainZReportAbsentValue => 'なかった';
 
   @override
   String get brainZReportTopBar => 'Z-Report';
@@ -1704,10 +1767,10 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String get educationTrackerDetailAppBarFallback => '学習 · トラッカー';
+  String get educationTrackerDetailAppBarFallback => '学習 · 測定';
 
   @override
-  String get educationTrackerDetailNotFound => 'トラッカーが見つかりません。';
+  String get educationTrackerDetailNotFound => '測定が見つかりません。';
 
   @override
   String get educationTrackerDetailCurrentProgress => '現在の進捗';
@@ -1736,7 +1799,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get educationTrackerDetailDeadline => '締め切り';
 
   @override
-  String get educationTrackerDetailHealthScore => 'トラッカーの健全性スコア';
+  String get educationTrackerDetailHealthScore => '測定の健全性スコア';
 
   @override
   String educationTrackerDetailScore(Object score) {
@@ -1781,11 +1844,6 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get educationWeeklyReviewExporting => 'レポートを書き出し中…';
-
-  @override
-  String educationWeeklyReviewError(Object error) {
-    return 'エラー：$error';
-  }
 
   @override
   String get educationWeeklyReviewThisWeek => '今週';
@@ -2229,11 +2287,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get financeNewsEmptyState => 'ニュースはありません。';
 
   @override
-  String financeNewsErrorPrefix(Object error) {
-    return 'エラー：$error';
-  }
-
-  @override
   String get financeNewsSentimentPositive => '強気';
 
   @override
@@ -2499,11 +2552,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get healthMetricMovement => '活動';
 
   @override
-  String healthErrorWithDetail(Object error) {
-    return 'エラー：$error';
-  }
-
-  @override
   String get healthBiologyVitalsHeader => '身体とバイタル';
 
   @override
@@ -2519,13 +2567,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get healthLastBloodPanel => '最新の血液検査';
 
   @override
-  String get healthStatusNormal => '正常';
-
-  @override
   String get healthNutrientPanelHeader => '栄養素の検査';
-
-  @override
-  String get healthStatusLow => '低値';
 
   @override
   String get healthRecordsHeader => '健康記録';
@@ -2752,11 +2794,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get healthSupplementStackHeader => 'サプリメントの組み合わせ';
 
   @override
-  String healthMedSaveFailedSnack(Object error) {
-    return '薬を保存できませんでした：$error';
-  }
-
-  @override
   String get healthVitalsTopBarLabel => '健康 · バイタル';
 
   @override
@@ -2767,11 +2804,6 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get healthAllMarkersTitle => 'すべての検査項目。';
-
-  @override
-  String healthMarkersOutOfRangeMeta(Object count) {
-    return '$count項目 · 基準範囲外3項目';
-  }
 
   @override
   String get healthAddPanelButton => '＋検査を追加';
@@ -2801,9 +2833,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get healthMarkerSearchHint => '検査項目を検索…';
 
   @override
-  String get healthStatusOutOfOptimal => '最適範囲外';
-
-  @override
   String get healthMarkerNotFound => '検査項目が見つかりません';
 
   @override
@@ -2811,25 +2840,6 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get healthReferenceRange => '基準範囲';
-
-  @override
-  String get healthStatusOptimal => '最適';
-
-  @override
-  String get healthStatusBorderlineLong => '境界域';
-
-  @override
-  String get healthStatusHigh => '高値';
-
-  @override
-  String get healthWhenLow => '低い場合';
-
-  @override
-  String get healthWhenHigh => '高い場合';
-
-  @override
-  String get healthImpactDisclaimer =>
-      '関連の可能性を示すもので、診断ではありません。結果について医療専門家にご相談ください。';
 
   @override
   String get bloodTrendTitle => '推移';
@@ -3858,11 +3868,6 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String miscLoadFailed(Object error) {
-    return '読み込めませんでした：$error';
-  }
-
-  @override
   String get miscProgramDetailTopBarLabel => 'プログラム';
 
   @override
@@ -4075,11 +4080,6 @@ class AppLocalizationsJa extends AppLocalizations {
   @override
   String miscPaywallRestoreFailed(Object error) {
     return '復元に失敗しました：$error';
-  }
-
-  @override
-  String miscPaywallPurchaseFailed(Object error) {
-    return '購入に失敗しました：$error';
   }
 
   @override
@@ -5083,12 +5083,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get settingsRowProgramsSub => '複数日にわたるプログラム — 21日間の朝のリセットなど';
 
   @override
-  String get settingsRowHouseholdTitle => '世帯';
-
-  @override
-  String get settingsRowHouseholdSub => '家族やパートナーとデータを共有';
-
-  @override
   String get settingsSectionFinance => '家計';
 
   @override
@@ -5137,11 +5131,6 @@ class AppLocalizationsJa extends AppLocalizations {
       '提供元の認証情報を削除できませんでした。もう一度ログアウトしてください。';
 
   @override
-  String settingsSignOutFailedSnack(Object error) {
-    return 'ログアウトに失敗しました：$error';
-  }
-
-  @override
   String get settingsRowPlansTitle => 'プラン・アップグレード';
 
   @override
@@ -5157,7 +5146,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get settingsRowCategoriesSub => '使用中・アーカイブ済みの記録カテゴリ';
 
   @override
-  String get settingsRowTrackersTitle => 'カスタムトラッカー';
+  String get settingsRowTrackersTitle => 'カスタム測定';
 
   @override
   String get settingsRowTrackersSub => '自分の指標で、さまざまなことを毎日記録';
@@ -5179,11 +5168,6 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get settingsSyncDoneSnack => '同期が完了しました。データは最新の状態です。';
-
-  @override
-  String settingsSyncFailedSnack(Object error) {
-    return '同期に失敗しました：$error';
-  }
 
   @override
   String get settingsSyncHeldSub => '保留中のレコードがあります — タップして確認';
@@ -5228,7 +5212,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String syncBackupsRestored(Object restored, Object skipped) {
-    return '$restored 件を復元、$skipped 件をスキップ（完全に削除済み、またはトラッカーなし）。';
+    return '$restored 件を復元、$skipped 件をスキップ（完全に削除済み、または測定なし）。';
   }
 
   @override
@@ -5382,98 +5366,10 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String get settingsHouseholdCreateDialogTitle => '世帯を作成';
-
-  @override
-  String get settingsHouseholdCreateDialogHint => '自宅';
-
-  @override
-  String get settingsHouseholdJoinDialogTitle => 'コードで参加';
-
-  @override
-  String get settingsHouseholdJoinedSnack => '世帯に参加しました。';
-
-  @override
-  String get settingsHouseholdOfflineSnack =>
-      '世帯で共有するには、まず「設定」→「アカウント」でアカウントを作成してください。';
-
-  @override
   String get settingsDialogDismissButton => '閉じる';
 
   @override
   String get settingsDialogConfirmButton => 'OK';
-
-  @override
-  String get settingsHouseholdEmptyHero => '世帯。';
-
-  @override
-  String get settingsHouseholdEmptyLabel => '世帯はまだありません';
-
-  @override
-  String get settingsHouseholdEmptyQuote =>
-      '「世帯を作成すると、パートナー、お子さま、ゲストと、選んだ分野を共有できます。」';
-
-  @override
-  String get settingsHouseholdCreateButton => '世帯を作成';
-
-  @override
-  String get settingsHouseholdJoinButton => 'コードで参加';
-
-  @override
-  String settingsHouseholdDetailHero(Object name) {
-    return '世帯：$name。';
-  }
-
-  @override
-  String settingsHouseholdMembersShares(Object count) {
-    return 'メンバー$count人 · 共有5件';
-  }
-
-  @override
-  String get settingsHouseholdFooterPreview =>
-      '設定は保存されていますが、まだ何も共有されていません。メンバー間の共有は無効です。有効になる際は、端末から情報が送信される前に、何が見えるようになるかをお知らせします。';
-
-  @override
-  String get settingsHouseholdUnavailable =>
-      '現在、この端末から世帯サービスに接続できないため、世帯共有は利用できません。保存・共有は行われていません。ご自身のデータは変更されていません。';
-
-  @override
-  String get settingsHouseholdFooter =>
-      '共有はリアルタイムです。一人が記録すると、すぐに全員に表示されます。所有者はいつでもすべてのデータにアクセスできます。';
-
-  @override
-  String get settingsHouseholdSelf => '自分';
-
-  @override
-  String get settingsHouseholdRoleOwnerQuoted => '「所有者」';
-
-  @override
-  String settingsHouseholdMemberSince(Object date) {
-    return 'メンバー\n$date';
-  }
-
-  @override
-  String settingsHouseholdRoleQuoted(Object role) {
-    return '「$role」';
-  }
-
-  @override
-  String get settingsHouseholdRoleOwner => '所有者';
-
-  @override
-  String get settingsHouseholdRolePartner => 'パートナー';
-
-  @override
-  String get settingsHouseholdRoleGuest => 'ゲスト';
-
-  @override
-  String get settingsHouseholdShareLevelFull => 'フルアクセス';
-
-  @override
-  String get settingsHouseholdShareLevelReadOnly => '読み取り専用';
-
-  @override
-  String get settingsHouseholdShareNotShared => '非共有';
 
   @override
   String get settingsDomainFinance => '家計';
@@ -5492,29 +5388,6 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get settingsDomainEducation => '学習';
-
-  @override
-  String get settingsHouseholdGenerateInviteLoading => '招待コードを生成中…';
-
-  @override
-  String get settingsHouseholdGenerateInvite => '招待コードを生成';
-
-  @override
-  String get settingsHouseholdInviteHintQuote =>
-      '「コードの有効期間は72時間です。新しいメンバーには、許可した範囲だけが表示されます。」';
-
-  @override
-  String get settingsHouseholdShareCodeQuote =>
-      '「このコードを共有してください。一人が参加すると無効になります。」';
-
-  @override
-  String get settingsHouseholdCodeValid72h => '72時間有効';
-
-  @override
-  String get settingsHouseholdCopyButton => 'コピー';
-
-  @override
-  String get settingsHouseholdShareButton => '共有';
 
   @override
   String get settingsMemoryHero => 'AIが覚えていること。';
@@ -6298,11 +6171,6 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String authResetFailed(Object error) {
-    return 'リセット用リンクを送信できませんでした：$error';
-  }
-
-  @override
   String categoriesValueWithUnit(Object unit) {
     return '値（$unit）';
   }
@@ -6406,16 +6274,6 @@ class AppLocalizationsJa extends AppLocalizations {
   @override
   String onboardingItemsCount(Object count) {
     return '$count項目';
-  }
-
-  @override
-  String onboardingSetupFailedRetry(Object error) {
-    return '設定に失敗しました：$error。再試行してください。';
-  }
-
-  @override
-  String onboardingSetupFailed(Object error) {
-    return '設定に失敗しました：$error';
   }
 
   @override
@@ -7569,6 +7427,34 @@ class AppLocalizationsJa extends AppLocalizations {
   String get authErrorUnavailable => 'リクエストを完了できませんでした。もう一度お試しください。';
 
   @override
+  String get authErrorCaptchaFailed => 'セキュリティ確認に失敗しました。もう一度お試しください。';
+
+  @override
+  String get authCaptchaLabel => 'セキュリティ確認';
+
+  @override
+  String get authCheckEmailTitle => 'メールを確認してください';
+
+  @override
+  String authCheckEmailBody(Object email) {
+    return '$email に確認リンクを送りました。リンクを開いてアカウントの設定を完了してください。';
+  }
+
+  @override
+  String get authCheckEmailResend => 'メールを再送する';
+
+  @override
+  String authCheckEmailResendIn(int seconds) {
+    return '$seconds秒後に再送できます';
+  }
+
+  @override
+  String get authCheckEmailResent => 'メールを再送しました。';
+
+  @override
+  String get authCheckEmailChange => '別のアドレスを使う';
+
+  @override
   String get authErrorNotInThisVersion =>
       'このバージョンではアカウントへのログインは利用できません。データはこの端末に保存されたままです。';
 
@@ -7872,7 +7758,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get pw2RowRoutines => '実施中のルーティン';
 
   @override
-  String get pw2RowTrackers => 'カスタムトラッカー';
+  String get pw2RowTrackers => 'カスタム測定';
 
   @override
   String get pw2RowAiJournal => '利用可能時の任意のオンラインAI日記分析';
@@ -7933,6 +7819,9 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get pw2GoPro => 'Premiumにする';
+
+  @override
+  String get pw2AlreadyPremium => 'すでにPremiumです';
 
   @override
   String get pw2GoPlus => 'Plusにする';
@@ -8468,7 +8357,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get backupPartialScopeNotice =>
-      'トラッカーのカテゴリ、記録、計画、日記、削除記録のみが含まれます。各モジュールのデータベースやその他のアプリデータは含まれません。LifeOS全体の完全なバックアップではありません。';
+      '測定のカテゴリ、記録、計画、日記、削除記録のみが含まれます。各モジュールのデータベースやその他のアプリデータは含まれません。LifeOS全体の完全なバックアップではありません。';
 
   @override
   String get backupLocalFileNotice =>
@@ -8594,7 +8483,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get privacySyncBody1 =>
-      'ログインしたアカウントでクラウド同期を有効にすると、対応するトラッカーと記録がそのアカウントにコピーされます。';
+      'ログインしたアカウントでクラウド同期を有効にすると、対応する測定と記録がそのアカウントにコピーされます。';
 
   @override
   String get privacySyncBody2 =>
@@ -9307,10 +9196,10 @@ class AppLocalizationsJa extends AppLocalizations {
   String get educationAnalyticsUnitDays => '日';
 
   @override
-  String get trackersTitle => 'トラッカー';
+  String get trackersTitle => '測定';
 
   @override
-  String get trackersAddTooltip => 'トラッカーを追加';
+  String get trackersAddTooltip => '測定を追加';
 
   @override
   String get trackersSegmentActive => '実施中';
@@ -9319,10 +9208,10 @@ class AppLocalizationsJa extends AppLocalizations {
   String get trackersSegmentArchived => 'アーカイブ済み';
 
   @override
-  String get trackersEmptyActive => 'トラッカーはまだありません。';
+  String get trackersEmptyActive => '測定はまだありません。';
 
   @override
-  String get trackersEmptyArchived => 'アーカイブしたトラッカーはありません。';
+  String get trackersEmptyArchived => 'アーカイブした測定はありません。';
 
   @override
   String get trackersMenuEdit => '編集';
@@ -9352,10 +9241,10 @@ class AppLocalizationsJa extends AppLocalizations {
   String get trackersInvalidTarget => '無効な目標値';
 
   @override
-  String get trackersSheetNewTitle => '新しいトラッカー';
+  String get trackersSheetNewTitle => '新しい測定';
 
   @override
-  String get trackersSheetEditTitle => 'トラッカーを編集';
+  String get trackersSheetEditTitle => '測定を編集';
 
   @override
   String get trackersFieldTitle => 'タイトル';
@@ -9493,13 +9382,13 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get trackerDetailRestoreExplanation =>
-      '復元すると、同じ値、日付、メモの記録がこのトラッカーに再び追加されます。';
+      '復元すると、同じ値、日付、メモの記録がこの測定に再び追加されます。';
 
   @override
-  String get trackerDetailTitle => 'トラッカー';
+  String get trackerDetailTitle => '測定';
 
   @override
-  String get trackerDetailNotFound => 'トラッカーが見つかりません';
+  String get trackerDetailNotFound => '測定が見つかりません';
 
   @override
   String get trackerDetailAddEntryTooltip => '記録を追加';
@@ -9517,7 +9406,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get trackerDetailDeleteDialogTitle => '記録を削除しますか？';
 
   @override
-  String get trackerDetailDeleteDialogBody => 'この記録をトラッカーから削除します。';
+  String get trackerDetailDeleteDialogBody => 'この記録を測定から削除します。';
 
   @override
   String get trackerDetailButtonCancel => 'キャンセル';
@@ -9654,7 +9543,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get archiveDeleteOneBody =>
-      'この操作は取り消せません。このトラッカーと、その記録・計画が削除されます。クラウドでの削除には接続が必要で、確認されるまで保留になります。';
+      'この操作は取り消せません。この測定と、その記録・計画が削除されます。クラウドでの削除には接続が必要で、確認されるまで保留になります。';
 
   @override
   String archiveDeleteManyTitle(int count) {
@@ -9663,7 +9552,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get archiveDeleteManyBody =>
-      'この操作は取り消せません。これらのトラッカーと、その記録・計画が削除されます。クラウドでの削除には接続が必要で、確認されるまで保留になります。';
+      'この操作は取り消せません。これらの測定と、その記録・計画が削除されます。クラウドでの削除には接続が必要で、確認されるまで保留になります。';
 
   @override
   String get archiveRemotePending =>
@@ -10392,12 +10281,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get diagnosticsPathCopied => 'パスをコピーしました';
 
   @override
-  String get settingsHouseholdBackToSettings => '設定';
-
-  @override
-  String get settingsHouseholdCodeCopiedSnack => 'コードをクリップボードにコピーしました';
-
-  @override
   String get aiJournalTitle => 'クイック入力';
 
   @override
@@ -10429,11 +10312,6 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get aiJournalCloudDisabled => 'AIは無効です。テキストは保持され、手動入力は引き続き利用できます。';
-
-  @override
-  String routinesBuilderSaveFailedSnack(String error) {
-    return '保存できませんでした：$error';
-  }
 
   @override
   String get healthNoTrainingYet =>
@@ -11188,7 +11066,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get lifeJournalSaveFailed => '保存できませんでした。テキストは入力欄に残っています。再試行してください。';
 
   @override
-  String get paywallLabelTrackers => 'トラッカー';
+  String get paywallLabelTrackers => '測定';
 
   @override
   String get paywallLabelCrossDomain => '分野横断の分析';
@@ -11612,7 +11490,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get routerMissingDateParam => '日付パラメーターがありません';
 
   @override
-  String get routerMissingTrackerId => 'トラッカーIDがありません';
+  String get routerMissingTrackerId => '測定IDがありません';
 
   @override
   String get routerMissingTaskId => 'タスクIDがありません';
@@ -14378,4 +14256,42 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get appFailureUnknownAction => 'アプリを再起動してください。続く場合はサポートにお問い合わせください。';
+
+  @override
+  String get consentCardTitle => '許可が必要です';
+
+  @override
+  String consentCardBody(String classes) {
+    return 'このリクエストには次の分野のデータが含まれます：$classes。送信する前に許可してください。';
+  }
+
+  @override
+  String get consentCardOpen => '許可を開く';
+
+  @override
+  String get consentCardClassNormal => '一般';
+
+  @override
+  String get consentCardClassHealth => '健康';
+
+  @override
+  String get consentCardClassFinance => 'お金';
+
+  @override
+  String get consentCardClassRelationships => '人間関係';
+
+  @override
+  String get settingsGroupAccount => 'アカウント';
+
+  @override
+  String get settingsGroupMyData => '自分のデータ';
+
+  @override
+  String get settingsGroupPrivacyConsent => 'プライバシーと同意';
+
+  @override
+  String get settingsGroupAppearanceLanguage => '表示と言語';
+
+  @override
+  String get settingsGroupSubscription => 'サブスクリプション';
 }

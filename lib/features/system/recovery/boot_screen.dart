@@ -8,12 +8,14 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lifeos/core/database/database_boot_manager.dart';
 import 'package:lifeos/core/database/database_provider.dart';
 import 'package:lifeos/core/integrity/db_open_guard.dart';
+import 'package:lifeos/core/utils/completion_tracker.dart';
 import 'package:lifeos/core/utils/startup_tracker.dart';
 import 'package:lifeos/app/router.dart' as app_router;
 import 'package:lifeos/features/system/recovery/boot_preparation.dart';
 import 'package:lifeos/features/system/recovery/recovery_screen.dart';
 import 'package:lifeos/features/settings/appearance_preferences.dart';
 import 'package:lifeos/core/privacy/consent_providers.dart';
+import 'package:lifeos/core/privacy/consent_store.dart';
 import 'package:lifeos/features/transfer/presentation/transfer_boot_screens.dart';
 import 'package:lifeos/features/transfer/transfer_boot_gate.dart';
 
@@ -22,6 +24,22 @@ class BootScreen extends ConsumerStatefulWidget {
   final Widget child;
 
   const BootScreen({super.key, required this.child});
+
+  static final CompletionTracker _boots = CompletionTracker();
+
+  /// LIFE-254: sürmekte olan açılış işleri (ilk açılış, «Tekrar dene», taşıma
+  /// sürdürme) bitince tamamlanır. Test, ekran yoklaması yerine işin kendisini
+  /// bekler; üretim davranışı değişmez.
+  @visibleForTesting
+  static Future<void> get debugBootsSettled => _boots.settled;
+
+  /// Bir açılış işi sürüyor mu (bkz. [debugBootsSettled]).
+  @visibleForTesting
+  static bool get debugBootBusy => _boots.isBusy;
+
+  /// Şimdiye dek başlayan açılış işi sayısı (işin başladığını görmek için).
+  @visibleForTesting
+  static int get debugBootsStarted => _boots.startedCount;
 
   @override
   ConsumerState<BootScreen> createState() => _BootScreenState();
@@ -39,7 +57,7 @@ class _BootScreenState extends ConsumerState<BootScreen> {
   @override
   void initState() {
     super.initState();
-    _initializeApp();
+    BootScreen._boots.track(_initializeApp());
   }
 
   Future<void> _initializeApp() async {
@@ -73,7 +91,17 @@ class _BootScreenState extends ConsumerState<BootScreen> {
         // görünüm/dil okumasından önce).
         onConsentReadable: () {
           ref.invalidate(consentSnapshotProvider);
+          // YENİ-55: bayrak kararı ilk okumada verilir (yukarıdaki tazeleme);
+          // bilgi durumu ondan sonra okunsun.
+          ref.invalidate(pendingWithdrawalNoticeProvider);
+          // Bayrak kapatma uyguluyorsa görüntü bir kez diske işlenir
+          // (başarılıysa bayrak da temizlenir); yazılamazsa kapatma bellekte
+          // sürer.
+          unawaited(SecureSettingsConsentStore.persistBootClosure());
           unawaited(ref.read(consentServiceProvider).retryPending());
+          // LIFE-232: önceki oturumda tamamlanamayan hesap rıza silmeleri
+          // yeniden denenir (depo artık açık; kuyruk yalnız hesap özeti taşır).
+          unawaited(ref.read(consentServiceProvider).retryPendingPurges());
         },
       );
       switch (result.status) {
@@ -207,8 +235,8 @@ class _BootScreenState extends ConsumerState<BootScreen> {
     }
     if (_transferGate == TransferGateOutcome.failed) {
       return TransferResumeFailedScreen(
-        onRetry: _retryTransferGate,
-        onAbandon: _abandonTransferAndContinue,
+        onRetry: () => BootScreen._boots.track(_retryTransferGate()),
+        onAbandon: () => BootScreen._boots.track(_abandonTransferAndContinue()),
       );
     }
     if (_status == DbBootStatus.success) {
@@ -338,7 +366,7 @@ class _BootScreenState extends ConsumerState<BootScreen> {
       error: _error,
       // LIFE-229 A: her kolda tam açılış (sıfırlamadan sonra Hive + taşıma
       // kapısı yeniden); yalnız veri tabanını yeniden açmak yetmezdi.
-      onRetry: _retryFullBoot,
+      onRetry: () => BootScreen._boots.track(_retryFullBoot()),
     );
   }
 }

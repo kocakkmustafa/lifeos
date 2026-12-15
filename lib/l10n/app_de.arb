@@ -1,4 +1,9 @@
 {
+  "pendingWithdrawalBannerLabel": "Datenschutzhinweis",
+  "pendingWithdrawalBannerClosed": "Einige Berechtigungen wurden zu deiner Sicherheit ausgeschaltet.",
+  "pendingWithdrawalBannerLoopStopped": "Wir konnten das Ausschalten einiger Berechtigungen nicht abschließen und haben weitere Versuche gestoppt.",
+  "pendingWithdrawalBannerOk": "OK",
+  "pendingWithdrawalBannerReopen": "Berechtigungen wieder aktivieren",
   "bloodCatalogRangeTitle": "Über diese Bereiche",
   "bloodCatalogRangeBody": "Dies sind Katalogbereiche, nicht die Referenzbereiche deines Laborbefunds. Prüfe die Einheiten und das Referenzintervall auf deinem eigenen Befund.",
   "bloodCatalogReviewTitle": "Ergebnisse prüfen",
@@ -83,6 +88,14 @@
   "nightThemeDark": "Dunkel",
   "nightThemeHelp": "System übernimmt das Erscheinungsbild deines Geräts.",
   "@@locale": "de",
+  "ageGateTitle": "Bevor wir beginnen",
+  "ageGateIntro": "Nenne uns dein Geburtsjahr und deinen Geburtsmonat. Wir speichern nur das Ergebnis dieser Prüfung, niemals dein Geburtsdatum.",
+  "ageGateYearLabel": "Geburtsjahr",
+  "ageGateMonthLabel": "Geburtsmonat",
+  "ageGateContinue": "Weiter",
+  "ageGateLockedTitle": "LifeOS ist für dich nicht verfügbar",
+  "ageGateLockedBody": "Danke für deine Ehrlichkeit. LifeOS ist für Erwachsene gemacht, deshalb können wir die App für dich nicht öffnen. Auf diesem Gerät wurde nichts gelöscht, und du kannst deine Daten jederzeit exportieren.",
+  "ageGateExportData": "Meine Daten exportieren",
   "health": "Gesundheit",
   "finance": "Finanzen",
   "education": "Bildung",
@@ -196,6 +209,13 @@
     }
   },
   "brainInsightNotCausation": "Korrelation, keine Ursache — ein beobachtenswertes Signal, keine Diagnose.",
+  "brainInsightConfHigh": "Hohe Sicherheit",
+  "brainInsightConfMedium": "Mittlere Sicherheit",
+  "brainInsightConfLow": "Geringe Sicherheit",
+  "brainInsightConfUncertain": "Unsicher",
+  "brainInsightConfDays": "{n} Tage Daten",
+  "brainInsightConfInsufficient": "Zu wenig Daten ({n} Tage) — kein Zusammenhang behauptet",
+  "brainInsightConfNotCausationShort": "Ein Zusammenhang, keine Ursache",
   "brainInsightSentenceLaggedPositive": "Nach einem Tag mit höherem „{a}“ ist „{b}“ am Folgetag tendenziell höher.",
   "brainInsightSentenceLaggedNegative": "Nach einem Tag mit höherem „{a}“ ist „{b}“ am Folgetag tendenziell niedriger.",
   "brainInsightDetailInterval": "95-%-Bereich für r: {low} bis {high}.",
@@ -237,11 +257,11 @@
   "yourDataTitle": "Deine Daten",
   "yourDataHero": "Lokal erfassen. Manuelle Einträge funktionieren offline.",
   "yourDataWhereTitle": "WO DEINE DATEN LIEGEN",
-  "yourDataWhereBody": "LifeOS speichert Aufzeichnungen auf diesem Gerät. Wenn du die Cloud-Synchronisierung aktivierst, werden unterstützte Tracker-Datensätze auch an dein Konto gesendet. Der Speicherschutz hängt von Plattform und Speichertyp ab.",
+  "yourDataWhereBody": "LifeOS speichert Aufzeichnungen auf diesem Gerät. Wenn du die Cloud-Synchronisierung aktivierst, werden unterstützte Messdatensätze auch an dein Konto gesendet. Der Speicherschutz hängt von Plattform und Speichertyp ab.",
   "yourDataAiTitle": "WAS DIE KI SIEHT",
   "yourDataAiBody": "Die Online-KI erhält nur den Text, der dir bei jeder Anfrage in einer gesonderten Freigabe angezeigt wird, bei Bedarf einschließlich eines lokalen Bezugsdatums. Die Freigabe nennt Anbieter und Modell. Dein gespeicherter Verlauf, Fotos und Audio werden nicht automatisch angehängt. Manuelles Erfassen funktioniert offline ohne KI.",
   "yourDataSyncTitle": "WAS SYNCHRONISIERT WIRD — NUR WENN DU ES AKTIVIERST",
-  "yourDataSyncBody": "Die Cloud-Synchronisierung bleibt aus, bis du sie für ein angemeldetes Konto aktivierst. Sie umfasst unterstützte Tracker und Einträge; sie ist keine vollständige Sicherung aller Bereiche. Lies die Datenschutzhinweise, bevor du Synchronisierung oder externe Datenquellen aktivierst.",
+  "yourDataSyncBody": "Die Cloud-Synchronisierung bleibt aus, bis du sie für ein angemeldetes Konto aktivierst. Sie umfasst unterstützte Messungen und Einträge; sie ist keine vollständige Sicherung aller Bereiche. Lies die Datenschutzhinweise, bevor du Synchronisierung oder externe Datenquellen aktivierst.",
   "yourDataProofTitle": "ÜBERZEUGE DICH SELBST",
   "yourDataProofBody": "Manuelles Erfassen und verfügbare lokale Erkenntnisse funktionieren offline. Die optionale Online-KI benötigt eine Verbindung, einen verfügbaren Dienst und deine Freigabe des genauen Texts für jede Anfrage. Cloud-Synchronisierung ist eine eigene Entscheidung; die manuelle Eingabe bleibt verfügbar, wenn KI nicht verfügbar ist.",
   "yourDataYoursTitle": "DEINE DATEN GEHÖREN DIR",
@@ -366,12 +386,6 @@
   "brainSettingsSubtitle": "Verfügbarkeit von Brain, lokalen Speicher und Datenschutzoptionen verwalten.",
   "brainSettingsPrivacySection": "🔒 DATENSCHUTZ",
   "brainSettingsAiModelSection": "🧩 STATUS DES KI-MODELLS",
-  "brainSettingsModelReadError": "Modellstatus konnte nicht gelesen werden: {error}",
-  "@brainSettingsModelReadError": {
-    "placeholders": {
-      "error": {}
-    }
-  },
   "brainSettingsPreparing": "Wird vorbereitet…",
   "brainSettingsDownloadAi": "Brain-KI herunterladen",
   "brainModelDownloadConfirmTitle": "KI-Modell herunterladen?",
@@ -487,6 +501,7 @@
   "brainZReportPhotoPrompt": "Beschreibe die Speisen und Getränke auf diesem Foto mit ungefähren Portionsgrößen. Antworte in einem kurzen Satz. Wenn du unsicher bist, sage es, statt zu raten.",
   "brainZReportPhotosPartlyAnalyzed": "Einige Fotos konnten nicht analysiert werden und wurden ausgelassen. Prüfe den Text oben vor der Verarbeitung.",
   "brainZReportPhotosNotAnalyzed": "Deine Fotos konnten nicht analysiert werden: Die lokale KI ist nicht bereit, oder dieses Modell kann keine Bilder lesen. Sie wurden dem heutigen Bericht nicht hinzugefügt.",
+  "brainZReportAbsentValue": "ist nicht passiert",
   "brainZReportTopBar": "Z-Bericht",
   "brainZReportTitle": "Verarbeite deinen Tag für Brain",
   "brainZReportSubtitle": "Beschreibe deinen Tag abends in wenigen Sätzen — Brain lernt nur aus DEINEN Daten, die auf deinem Gerät bleiben. Wenn du Online-KI zur Verarbeitung nutzt, wird nur der Text gesendet, den du freigibst.",
@@ -748,8 +763,8 @@
       "percent": {}
     }
   },
-  "educationTrackerDetailAppBarFallback": "Bildung · Tracker",
-  "educationTrackerDetailNotFound": "Tracker nicht gefunden.",
+  "educationTrackerDetailAppBarFallback": "Bildung · Messung",
+  "educationTrackerDetailNotFound": "Messung nicht gefunden.",
   "educationTrackerDetailCurrentProgress": "AKTUELLER FORTSCHRITT",
   "educationTrackerDetailThisWeek": "Diese Woche",
   "educationTrackerDetailBehindByMinutes": "{minutes} Minuten hinter dem Ziel",
@@ -763,7 +778,7 @@
   "educationTrackerDetailWeeklyGoal": "Wochenziel",
   "educationTrackerDetailMonthlyGoal": "Monatsziel",
   "educationTrackerDetailDeadline": "Frist",
-  "educationTrackerDetailHealthScore": "ZUSTANDSWERT DES TRACKERS",
+  "educationTrackerDetailHealthScore": "ZUSTANDSWERT DER MESSUNG",
   "educationTrackerDetailScore": "Wert: {score}/100",
   "@educationTrackerDetailScore": {
     "placeholders": {
@@ -787,12 +802,6 @@
   "educationTrackerDetailAddToWeeklyPackage": "Zum Wochenpaket hinzufügen",
   "educationWeeklyReviewAppBar": "Bildung · Wochenrückblick",
   "educationWeeklyReviewExporting": "Bericht wird exportiert...",
-  "educationWeeklyReviewError": "Fehler: {error}",
-  "@educationWeeklyReviewError": {
-    "placeholders": {
-      "error": {}
-    }
-  },
   "educationWeeklyReviewThisWeek": "DIESE WOCHE",
   "educationWeeklyReviewSubtitle": "Deine wöchentliche Leistung.",
   "educationWeeklyReviewWeeklyPerformance": "WOCHENLEISTUNG",
@@ -968,12 +977,6 @@
   "financeNewsSectionMarketSummary": "MARKTÜBERBLICK",
   "financeNewsHeroTitle": "Heutige Schlagzeilen.",
   "financeNewsEmptyState": "Keine Nachrichten.",
-  "financeNewsErrorPrefix": "Fehler: {error}",
-  "@financeNewsErrorPrefix": {
-    "placeholders": {
-      "error": {}
-    }
-  },
   "financeNewsSentimentPositive": "Steigend",
   "financeNewsSentimentNegative": "Fallend",
   "financeNewsSentimentNeutral": "Neutral",
@@ -1072,20 +1075,12 @@
   "healthWellnessScoreMenuSub": "Tägliche Bereitschaft und Aufschlüsselung nach Bereichen",
   "healthReadinessLabel": "BEREITSCHAFT",
   "healthMetricMovement": "Bewegung",
-  "healthErrorWithDetail": "Fehler: {error}",
-  "@healthErrorWithDetail": {
-    "placeholders": {
-      "error": {}
-    }
-  },
   "healthBiologyVitalsHeader": "BIOLOGIE UND VITALWERTE",
   "healthVitalTrendsTitle": "Vitalwerttrends und Profil.",
   "healthVitalTrendsHeader": "VITALWERTTRENDS",
   "healthBloodPanelHeader": "BLUTPROFIL",
   "healthLastBloodPanel": "Letztes Blutprofil",
-  "healthStatusNormal": "Normal",
   "healthNutrientPanelHeader": "NÄHRSTOFFPROFIL",
-  "healthStatusLow": "Niedrig",
   "healthRecordsHeader": "GESUNDHEITSAUFZEICHNUNGEN",
   "healthAllergies": "Allergien",
   "healthNotRecorded": "Nicht erfasst",
@@ -1204,22 +1199,10 @@
   "healthInteractionWarning": "Wechselwirkungswarnung",
   "healthInteractionWarningBody": "Magnesium und Antibiotika können sich bei Einnahme innerhalb von 2 Stunden gegenseitig beeinflussen.",
   "healthSupplementStackHeader": "SUPPLEMENT-KOMBINATION",
-  "healthMedSaveFailedSnack": "Medikament konnte nicht gespeichert werden: {error}",
-  "@healthMedSaveFailedSnack": {
-    "placeholders": {
-      "error": {}
-    }
-  },
   "healthVitalsTopBarLabel": "Gesundheit · Vitalwerte",
   "healthVitalSignalsTitle": "Vitalsignale.",
   "healthBloodworkTopBarLabel": "Gesundheit · Biologie · Blutwerte",
   "healthAllMarkersTitle": "Alle Marker.",
-  "healthMarkersOutOfRangeMeta": "{count} MARKER · 3 AUSSERHALB DES BEREICHS",
-  "@healthMarkersOutOfRangeMeta": {
-    "placeholders": {
-      "count": {}
-    }
-  },
   "healthAddPanelButton": "+ Profil hinzufügen",
   "healthDownloadPdf": "Als PDF herunterladen",
   "healthShareWithDoctor": "Mit ärztlicher Fachperson teilen",
@@ -1233,16 +1216,9 @@
     }
   },
   "healthMarkerSearchHint": "Marker suchen…",
-  "healthStatusOutOfOptimal": "Außerhalb des Optimalbereichs",
   "healthMarkerNotFound": "Marker nicht gefunden",
   "healthEnterNewValue": "Neuen Wert eingeben",
   "healthReferenceRange": "Referenzbereich",
-  "healthStatusOptimal": "Optimal",
-  "healthStatusBorderlineLong": "Grenzwertig",
-  "healthStatusHigh": "Hoch",
-  "healthWhenLow": "Bei niedrigem Wert",
-  "healthWhenHigh": "Bei hohem Wert",
-  "healthImpactDisclaimer": "Mögliche Zusammenhänge, keine Diagnose — besprich jedes Ergebnis mit einer medizinischen Fachperson.",
   "bloodTrendTitle": "Trend",
   "bloodTrendSingle": "Für einen Trend brauchst du mindestens zwei Tests — nach deinem nächsten Test erscheint hier deine Kurve.",
   "bloodTrendLatest": "Aktuell",
@@ -1645,12 +1621,6 @@
       "name": {}
     }
   },
-  "miscLoadFailed": "Laden fehlgeschlagen: {error}",
-  "@miscLoadFailed": {
-    "placeholders": {
-      "error": {}
-    }
-  },
   "miscProgramDetailTopBarLabel": "Programm",
   "miscProgramDayProgressPill": "Tag {currentDay} · {completed}/{total}",
   "@miscProgramDayProgressPill": {
@@ -1793,12 +1763,6 @@
   "miscPaywallPurchasePending": "Dein Kauf wartet auf Freigabe. Du wirst nach der Bestätigung benachrichtigt.",
   "miscPaywallRestoreFailed": "Wiederherstellung fehlgeschlagen: {error}",
   "@miscPaywallRestoreFailed": {
-    "placeholders": {
-      "error": {}
-    }
-  },
-  "miscPaywallPurchaseFailed": "Kauf fehlgeschlagen: {error}",
-  "@miscPaywallPurchaseFailed": {
     "placeholders": {
       "error": {}
     }
@@ -2135,8 +2099,6 @@
   "settingsRowBrainSettingsSub": "Modellstatus, Download, Datenschutz und Brain zurücksetzen",
   "settingsRowProgramsTitle": "Programme",
   "settingsRowProgramsSub": "Mehrtägige Programme — 21-Tage-Morgenneustart usw.",
-  "settingsRowHouseholdTitle": "Haushalt",
-  "settingsRowHouseholdSub": "Daten mit Familie oder Partner teilen",
   "settingsSectionFinance": "FINANZEN",
   "settingsRowCategoryRulesTitle": "Automatische Kategorieregeln",
   "settingsRowCategoryRulesSub": "Händler → Kategoriezuweisung",
@@ -2152,18 +2114,12 @@
   "settingsSignedOutSnack": "Abgemeldet.",
   "settingsSignedOutRemoteUnconfirmedSnack": "Auf diesem Gerät abgemeldet. Der Widerruf der Serversitzung konnte nicht bestätigt werden.",
   "settingsSignOutProviderBlockedSnack": "Anbieter-Zugangsdaten konnten nicht entfernt werden. Versuche erneut, dich abzumelden.",
-  "settingsSignOutFailedSnack": "Abmelden fehlgeschlagen: {error}",
-  "@settingsSignOutFailedSnack": {
-    "placeholders": {
-      "error": {}
-    }
-  },
   "settingsRowPlansTitle": "Tarife / Upgrade",
   "settingsRowPlansSub": "Kostenlos / Premium — Store-Optionen",
   "settingsSectionData": "DATEN",
   "settingsRowCategoriesTitle": "Kategorien",
   "settingsRowCategoriesSub": "Aktive und archivierte Erfassungskategorien",
-  "settingsRowTrackersTitle": "Eigene Tracker",
+  "settingsRowTrackersTitle": "Eigene Messungen",
   "settingsRowTrackersSub": "Erfasse beliebige Dinge mit eigenen täglichen Messwerten",
   "settingsRowTemplateLibraryTitle": "Vorlagenbibliothek",
   "settingsRowTemplateLibrarySub": "60+ fertige Pläne · Training, Ernährung, Finanzen, Gewohnheiten",
@@ -2171,7 +2127,6 @@
   "settingsRowSyncNowSub": "Manuell mit der Cloud synchronisieren",
   "settingsSyncStartedSnack": "Synchronisierung gestartet.",
   "settingsSyncDoneSnack": "Synchronisierung abgeschlossen — deine Daten sind aktuell.",
-  "settingsSyncFailedSnack": "Synchronisierung fehlgeschlagen: {error}",
   "settingsSyncHeldSub": "Einige Einträge sind zurückgehalten — zum Prüfen tippen",
   "settingsSyncHeldDialogTitle": "Zurückgehaltene Einträge",
   "settingsSyncHeldDialogBody": "Dieses Gerät war über 30 Tage offline, daher wurden einige Einträge, die auf dem Server nicht mehr vorhanden sind, nicht hochgeladen — ein anderes Gerät hat sie vielleicht gelöscht. Beim erneuten Abgleich wird zuerst ein Backup auf diesem Gerät gespeichert, dann der vollständige Stand vom Server geladen (der Server gilt, gelöschte Einträge bleiben gelöscht) und deine ungesendeten Änderungen werden erneut gesendet. Änderungen an anderswo gelöschten Einträgen werden verworfen.",
@@ -2183,7 +2138,7 @@
   "syncBackupsRunTitle": "{when} · {count} Einträge",
   "syncBackupsMore": "+{count} weitere",
   "syncBackupsRestoreAction": "Wiederherstellen",
-  "syncBackupsRestored": "{restored} Einträge wiederhergestellt, {skipped} übersprungen (endgültig gelöscht oder Tracker fehlt).",
+  "syncBackupsRestored": "{restored} Einträge wiederhergestellt, {skipped} übersprungen (endgültig gelöscht oder Messung fehlt).",
   "syncBackupsConfirmBody": "Beim Wiederherstellen wird die aktuelle Version dieser Einträge auf diesem Gerät und nach dem Abgleich auch auf deinen anderen Geräten überschrieben. Fortfahren?",
   "settingsSyncBackupsRowTitle": "Sync-Sicherungen",
   "settingsSyncBackupsRowSub": "Vor dem erneuten Abgleich gesicherte Einträge",
@@ -2236,66 +2191,14 @@
       "error": {}
     }
   },
-  "settingsHouseholdCreateDialogTitle": "Haushalt erstellen",
-  "settingsHouseholdCreateDialogHint": "Zuhause",
-  "settingsHouseholdJoinDialogTitle": "Mit Code beitreten",
-  "settingsHouseholdJoinedSnack": "Du bist dem Haushalt beigetreten.",
-  "settingsHouseholdOfflineSnack": "Erstelle zuerst ein Konto, um einen Haushalt zu teilen — Einstellungen → Konto.",
   "settingsDialogDismissButton": "Schließen",
   "settingsDialogConfirmButton": "OK",
-  "settingsHouseholdEmptyHero": "Haushalt.",
-  "settingsHouseholdEmptyLabel": "NOCH KEIN HAUSHALT",
-  "settingsHouseholdEmptyQuote": "„Erstelle einen Haushalt — Partner, Kind oder Gast können die von dir gewählten Bereiche mit dir teilen.“",
-  "settingsHouseholdCreateButton": "Haushalt erstellen",
-  "settingsHouseholdJoinButton": "Mit Code beitreten",
-  "settingsHouseholdDetailHero": "Haushalt: {name}.",
-  "@settingsHouseholdDetailHero": {
-    "placeholders": {
-      "name": {}
-    }
-  },
-  "settingsHouseholdMembersShares": "{count} MITGLIEDER · 5 FREIGABEN",
-  "@settingsHouseholdMembersShares": {
-    "placeholders": {
-      "count": {}
-    }
-  },
-  "settingsHouseholdFooterPreview": "Deine Auswahl wird gespeichert, aber noch nichts geteilt: Die Freigabe zwischen Mitgliedern ist nicht aktiviert. Vor der Aktivierung wird dir genau erklärt, was sichtbar wird, bevor etwas dein Gerät verlässt.",
-  "settingsHouseholdUnavailable": "Der gemeinsame Haushalt ist gerade nicht verfügbar: Dieses Gerät erreicht den Haushaltsdienst nicht. Nichts wurde gespeichert oder geteilt. Deine eigenen Daten bleiben unverändert.",
-  "settingsHouseholdFooter": "Die Freigabe erfolgt in Echtzeit; ein Eintrag eines Mitglieds erscheint sofort für alle. Die Eigentümerperson hat jederzeit Zugriff auf alle Daten.",
-  "settingsHouseholdSelf": "Du",
-  "settingsHouseholdRoleOwnerQuoted": "„Eigentümer“",
-  "settingsHouseholdMemberSince": "Mitglied\n{date}",
-  "@settingsHouseholdMemberSince": {
-    "placeholders": {
-      "date": {}
-    }
-  },
-  "settingsHouseholdRoleQuoted": "„{role}“",
-  "@settingsHouseholdRoleQuoted": {
-    "placeholders": {
-      "role": {}
-    }
-  },
-  "settingsHouseholdRoleOwner": "Eigentümer",
-  "settingsHouseholdRolePartner": "Partner",
-  "settingsHouseholdRoleGuest": "Gast",
-  "settingsHouseholdShareLevelFull": "Vollzugriff",
-  "settingsHouseholdShareLevelReadOnly": "nur lesen",
-  "settingsHouseholdShareNotShared": "nicht geteilt",
   "settingsDomainFinance": "Finanzen",
   "settingsDomainLife": "Leben",
   "settingsDomainHealth": "Gesundheit",
   "settingsDomainVehicle": "Fahrzeug",
   "settingsDomainCalendar": "Kalender",
   "settingsDomainEducation": "Bildung",
-  "settingsHouseholdGenerateInviteLoading": "Einladungscode wird erstellt…",
-  "settingsHouseholdGenerateInvite": "Einladungscode erstellen",
-  "settingsHouseholdInviteHintQuote": "„Der Code ist 72 Stunden gültig. Neue Mitglieder sehen nur die von dir freigegebenen Bereiche.“",
-  "settingsHouseholdShareCodeQuote": "„Teile diesen Code — er ist gültig, bis eine Person beitritt.“",
-  "settingsHouseholdCodeValid72h": "72 Stunden gültig",
-  "settingsHouseholdCopyButton": "Kopieren",
-  "settingsHouseholdShareButton": "Teilen",
   "settingsMemoryHero": "Was sich die KI merkt.",
   "settingsMemoryFactsCount": "{count} FAKTEN GESPEICHERT",
   "@settingsMemoryFactsCount": {
@@ -2620,12 +2523,6 @@
       "email": {}
     }
   },
-  "authResetFailed": "Zurücksetzen konnte nicht angefordert werden: {error}",
-  "@authResetFailed": {
-    "placeholders": {
-      "error": {}
-    }
-  },
   "categoriesValueWithUnit": "Wert ({unit})",
   "@categoriesValueWithUnit": {
     "placeholders": {
@@ -2752,18 +2649,6 @@
   "@onboardingItemsCount": {
     "placeholders": {
       "count": {}
-    }
-  },
-  "onboardingSetupFailedRetry": "Einrichtung fehlgeschlagen: {error}. Versuche es erneut.",
-  "@onboardingSetupFailedRetry": {
-    "placeholders": {
-      "error": {}
-    }
-  },
-  "onboardingSetupFailed": "Einrichtung fehlgeschlagen: {error}",
-  "@onboardingSetupFailed": {
-    "placeholders": {
-      "error": {}
     }
   },
   "programsDurationDays": "{days} Tage",
@@ -3342,6 +3227,14 @@
   "authErrorSessionExpired": "Deine Sitzung ist abgelaufen. Melde dich erneut an.",
   "authErrorSessionChanged": "Deine Sitzung hat sich geändert. Öffne zum Fortfahren einen neuen Link zum Zurücksetzen.",
   "authErrorUnavailable": "Diese Anfrage konnte nicht abgeschlossen werden. Versuche es erneut.",
+  "authErrorCaptchaFailed": "Die Sicherheitsprüfung ist fehlgeschlagen. Versuche es erneut.",
+  "authCaptchaLabel": "Sicherheitsprüfung",
+  "authCheckEmailTitle": "Prüfe deine E-Mails",
+  "authCheckEmailBody": "Wir haben einen Bestätigungslink an {email} gesendet. Öffne ihn, um dein Konto fertig einzurichten.",
+  "authCheckEmailResend": "E-Mail erneut senden",
+  "authCheckEmailResendIn": "Erneut senden in {seconds} s",
+  "authCheckEmailResent": "E-Mail erneut gesendet.",
+  "authCheckEmailChange": "Andere Adresse verwenden",
   "authErrorNotInThisVersion": "In dieser Version ist die Anmeldung mit einem Konto nicht verfügbar. Deine Daten bleiben auf diesem Telefon.",
   "onb2HeroTitle": "Eine KI, die dein ganzes Leben sieht.",
   "onb2HeroTitleNoAi": "Dein ganzes Leben an einem Ort.",
@@ -3441,7 +3334,7 @@
   "pw2RowQuickAdd": "Schnellerfassung",
   "pw2RowWeekly": "Wochenübersicht",
   "pw2RowRoutines": "Aktive Routinen",
-  "pw2RowTrackers": "Eigene Tracker",
+  "pw2RowTrackers": "Eigene Messungen",
   "pw2RowAiJournal": "Optionale Online-KI-Tagebuchanalyse, wenn verfügbar",
   "pw2RowCross": "Bereichsübergreifende Korrelationen",
   "pw2RowHealth": "HealthKit / Health Connect",
@@ -3460,6 +3353,7 @@
   "pw2TrialCta": "14 Tage kostenlos testen",
   "pw2OfferConfirmationNote": "Vor deiner Bestätigung zeigt der Store den Preis, die Abrechnungsbedingungen und jedes für dich verfügbare Angebot.",
   "pw2GoPro": "Premium wählen",
+  "pw2AlreadyPremium": "Du hast bereits Premium",
   "pw2GoPlus": "Plus wählen",
   "pw2PriceCaption": "{price}/Monat · automatische Verlängerung · jederzeit kündbar",
   "pw2PriceCaptionYearly": "{price}/Jahr · automatische Verlängerung · jederzeit kündbar",
@@ -3760,7 +3654,7 @@
   "backupLoadingMessage": "Sicherungswerkzeuge werden vorbereitet...",
   "backupToolsUnavailable": "Sicherungswerkzeuge nicht verfügbar",
   "backupSectionBackup": "Datensicherung",
-  "backupPartialScopeNotice": "Enthält nur Tracker-Kategorien, Tracker-Einträge, Tracker-Pläne, Tagebucheinträge und Löschaufzeichnungen. Moduldatenbanken und andere App-Daten sind nicht enthalten. Dies ist keine vollständige LifeOS-Sicherung.",
+  "backupPartialScopeNotice": "Enthält nur Messungskategorien, Messungseinträge, Messungspläne, Tagebucheinträge und Löschaufzeichnungen. Moduldatenbanken und andere App-Daten sind nicht enthalten. Dies ist keine vollständige LifeOS-Sicherung.",
   "@backupPartialScopeNotice": {
     "description": "Exact limited coverage of the existing Hive JSON backup; it does not include module databases or all app data."
   },
@@ -3870,7 +3764,7 @@
   "privacyYourDataBody2": "Einträge, Kategorien, Pläne und Notizen werden lokal im App-Speicher gesichert.",
   "privacyYourDataBody3": "Optionale Synchronisierung, Online-KI, externe Datenquellen und Absturzberichte können Daten gemäß ihren jeweiligen Einstellungen oder Freigaben an die Anbieter senden.",
   "privacySyncTitle": "Synchronisierung (optional)",
-  "privacySyncBody1": "Wenn du für ein angemeldetes Konto die Cloud-Synchronisierung aktivierst, werden unterstützte Tracker und Einträge in dieses Konto kopiert.",
+  "privacySyncBody1": "Wenn du für ein angemeldetes Konto die Cloud-Synchronisierung aktivierst, werden unterstützte Messungen und Einträge in dieses Konto kopiert.",
   "privacySyncBody2": "Synchronisierung ist keine vollständige Datensicherung. Aktualisierungen oder Löschungen können Datensätze geräteübergreifend ersetzen.",
   "privacySyncBody3": "Du kannst LifeOS ohne aktivierte Synchronisierung nutzen.",
   "privacyBackupTitle": "Sicherung und Export",
@@ -4188,23 +4082,23 @@
   "educationAnalyticsError": "Auswertung konnte nicht geladen werden.",
   "educationAnalyticsUnitHours": "h",
   "educationAnalyticsUnitDays": "Tage",
-  "trackersTitle": "Tracker",
-  "trackersAddTooltip": "Tracker hinzufügen",
+  "trackersTitle": "Messungen",
+  "trackersAddTooltip": "Messung hinzufügen",
   "trackersSegmentActive": "Aktiv",
   "trackersSegmentArchived": "Archiviert",
-  "trackersEmptyActive": "Noch keine Tracker.",
-  "trackersEmptyArchived": "Keine archivierten Tracker.",
+  "trackersEmptyActive": "Noch keine Messungen.",
+  "trackersEmptyArchived": "Keine archivierten Messungen.",
   "trackersMenuEdit": "Bearbeiten",
   "trackersMenuPin": "Anheften",
   "trackersMenuUnpin": "Loslösen",
-  "trackersMenuMoveUp": "Angehefteten Tracker nach oben",
-  "trackersMenuMoveDown": "Angehefteten Tracker nach unten",
+  "trackersMenuMoveUp": "Angeheftete Messung nach oben",
+  "trackersMenuMoveDown": "Angeheftete Messung nach unten",
   "trackersMenuArchive": "Archivieren",
   "trackersMenuUnarchive": "Aus Archiv holen",
   "trackersMaxPinned": "Höchstens 6 angeheftet",
   "trackersInvalidTarget": "Ungültiger Zielwert",
-  "trackersSheetNewTitle": "Neuer Tracker",
-  "trackersSheetEditTitle": "Tracker bearbeiten",
+  "trackersSheetNewTitle": "Neue Messung",
+  "trackersSheetEditTitle": "Messung bearbeiten",
   "trackersFieldTitle": "Titel",
   "trackersFieldValueType": "Werttyp",
   "trackersFieldUnit": "Einheit (optional)",
@@ -4256,15 +4150,15 @@
   "trackerDetailDeletedEntriesTitle": "Gelöschte Einträge",
   "trackerDetailDeletedEntriesEmpty": "Keine gelöschten Einträge zum Wiederherstellen.",
   "trackerDetailRestoreEntry": "Wiederherstellen",
-  "trackerDetailRestoreExplanation": "Die Wiederherstellung fügt diesem Tracker denselben Wert, dasselbe Datum und dieselbe Notiz wieder hinzu.",
-  "trackerDetailTitle": "Tracker",
-  "trackerDetailNotFound": "Tracker nicht gefunden",
+  "trackerDetailRestoreExplanation": "Die Wiederherstellung fügt dieser Messung denselben Wert, dasselbe Datum und dieselbe Notiz wieder hinzu.",
+  "trackerDetailTitle": "Messung",
+  "trackerDetailNotFound": "Messung nicht gefunden",
   "trackerDetailAddEntryTooltip": "Eintrag hinzufügen",
   "trackerDetailEmptyEntries": "Noch keine Einträge.",
   "trackerDetailMenuEdit": "Bearbeiten",
   "trackerDetailMenuDelete": "Löschen",
   "trackerDetailDeleteDialogTitle": "Eintrag löschen?",
-  "trackerDetailDeleteDialogBody": "Dadurch wird der Eintrag aus deinem Tracker entfernt.",
+  "trackerDetailDeleteDialogBody": "Dadurch wird der Eintrag aus deiner Messung entfernt.",
   "trackerDetailButtonCancel": "Abbrechen",
   "trackerDetailButtonDelete": "Löschen",
   "trackerDetailButtonSave": "Speichern",
@@ -4360,7 +4254,7 @@
       }
     }
   },
-  "archiveDeleteOneBody": "Diese Aktion lässt sich nicht rückgängig machen. Dieser Tracker, seine Einträge und Pläne werden gelöscht. Die Cloud-Löschung benötigt eine Verbindung und bleibt bis zur Bestätigung ausstehend.",
+  "archiveDeleteOneBody": "Diese Aktion lässt sich nicht rückgängig machen. Diese Messung, ihre Einträge und Pläne werden gelöscht. Die Cloud-Löschung benötigt eine Verbindung und bleibt bis zur Bestätigung ausstehend.",
   "archiveDeleteManyTitle": "{count} Kategorien dauerhaft löschen?",
   "@archiveDeleteManyTitle": {
     "placeholders": {
@@ -4369,7 +4263,7 @@
       }
     }
   },
-  "archiveDeleteManyBody": "Diese Aktion lässt sich nicht rückgängig machen. Diese Tracker, ihre Einträge und Pläne werden gelöscht. Die Cloud-Löschung benötigt eine Verbindung und bleibt bis zur Bestätigung ausstehend.",
+  "archiveDeleteManyBody": "Diese Aktion lässt sich nicht rückgängig machen. Diese Messungen, ihre Einträge und Pläne werden gelöscht. Die Cloud-Löschung benötigt eine Verbindung und bleibt bis zur Bestätigung ausstehend.",
   "archiveRemotePending": "Die Cloud-Löschung ist noch nicht bestätigt. Stelle eine Internetverbindung her und versuche es erneut.",
   "archiveDeletedLocally": "Von diesem Gerät gelöscht. Cloud-Löschung steht noch aus.",
   "archiveRemoteConfirmed": "Cloud-Löschung bestätigt.",
@@ -4800,8 +4694,6 @@
   "diagnosticsLastGenerated": "Zuletzt erstellt",
   "diagnosticsCopyPath": "Pfad kopieren",
   "diagnosticsPathCopied": "Pfad kopiert",
-  "settingsHouseholdBackToSettings": "Einstellungen",
-  "settingsHouseholdCodeCopiedSnack": "Code in Zwischenablage kopiert",
   "aiJournalTitle": "Schnelleintrag",
   "aiJournalInstruction": "Erzähle mir, was du heute gemacht hast, und ich erfasse es für dich.",
   "aiJournalHint": "z. B. „45 Min. trainiert, Hähnchensalat mit ~500 kcal gegessen, 2 L Wasser getrunken, 30 Min. Mathe gelernt“",
@@ -4820,14 +4712,6 @@
   },
   "aiJournalCloudDisabled": "KI ist nicht aktiviert. Dein Text bleibt erhalten; manuelle Eingabe ist weiterhin möglich.",
   "@aiJournalStatusError": {
-    "placeholders": {
-      "error": {
-        "type": "String"
-      }
-    }
-  },
-  "routinesBuilderSaveFailedSnack": "Speichern fehlgeschlagen: {error}",
-  "@routinesBuilderSaveFailedSnack": {
     "placeholders": {
       "error": {
         "type": "String"
@@ -5240,7 +5124,7 @@
   "appShellOfflineBanner": "Offline — deine Änderungen werden lokal gespeichert",
   "paywallLabelAiJournal": "KI-Tagebuch",
   "lifeJournalSaveFailed": "Speichern fehlgeschlagen — dein Text steht noch im Feld. Versuche es erneut.",
-  "paywallLabelTrackers": "Tracker",
+  "paywallLabelTrackers": "Messungen",
   "paywallLabelCrossDomain": "Bereichsübergreifende Erkenntnisse",
   "paywallLabelZReport": "Z-Bericht",
   "unitMinutesShort": "{value} Min.",
@@ -5411,7 +5295,7 @@
   "legalTermsS8Heading": "8. Anwendbares Recht",
   "legalTermsS8P1": "Diese Bedingungen unterliegen dem Recht der Republik Türkiye. Für Streitigkeiten sind die Gerichte in Istanbul zuständig.",
   "routerMissingDateParam": "Datumsparameter fehlt",
-  "routerMissingTrackerId": "Tracker-ID fehlt",
+  "routerMissingTrackerId": "Messungs-ID fehlt",
   "routerMissingTaskId": "Aufgaben-ID fehlt",
   "routerNotFoundTitle": "Seite nicht gefunden",
   "routerNotFoundMessage": "Das Gesuchte konnte nicht gefunden werden.\n{location}",
@@ -6460,5 +6344,24 @@
   "appFailureValidationAction": "Korrigiere die Angaben und versuche es erneut.",
   "appFailureUnknownWhat": "Etwas Unerwartetes ist schiefgelaufen.",
   "appFailureUnknownSafe": "Nichts wurde gelöscht; deine letzte Änderung wurde vielleicht nicht gespeichert.",
-  "appFailureUnknownAction": "Starte die App neu. Wenn es weiter auftritt, wende dich an den Support."
+  "appFailureUnknownAction": "Starte die App neu. Wenn es weiter auftritt, wende dich an den Support.",
+  "consentCardTitle": "Erlaubnis nötig",
+  "consentCardBody": "Diese Anfrage enthält Daten aus diesen Bereichen: {classes}. Zum Senden brauchst du vorher deine Erlaubnis.",
+  "consentCardOpen": "Berechtigungen öffnen",
+  "consentCardClassNormal": "Alltag",
+  "consentCardClassHealth": "Gesundheit",
+  "consentCardClassFinance": "Finanzen",
+  "consentCardClassRelationships": "Beziehungen",
+  "settingsGroupAccount": "Konto",
+  "settingsGroupMyData": "Meine Daten",
+  "settingsGroupPrivacyConsent": "Datenschutz und Einwilligung",
+  "settingsGroupAppearanceLanguage": "Darstellung und Sprache",
+  "settingsGroupSubscription": "Abo",
+  "@consentCardBody": {
+    "placeholders": {
+      "classes": {
+        "type": "String"
+      }
+    }
+  }
 }

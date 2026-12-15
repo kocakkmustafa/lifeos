@@ -16,6 +16,7 @@ import 'package:lifeos/features/categories/categories_screen.dart';
 import 'package:lifeos/features/categories/category_detail_screen.dart';
 import 'package:lifeos/features/quick_add/quick_add_screen.dart';
 import 'package:lifeos/features/search/search_screen.dart';
+import 'package:lifeos/features/onboarding/age_gate_screen.dart';
 import 'package:lifeos/features/onboarding/onboarding_v2_screen.dart';
 import 'package:lifeos/features/transfer/presentation/transfer_restore_view.dart';
 import 'package:lifeos/features/onboarding/recommendation_screen.dart';
@@ -38,7 +39,6 @@ import 'package:lifeos/features/templates/screens/template_preview_screen.dart';
 import 'package:lifeos/features/templates/models/preset_template.dart';
 import 'package:lifeos/features/legal/legal_screen.dart';
 // Legacy analytics_screen.dart removed; /analytics now redirects to /weekly.
-import 'package:lifeos/features/onboarding/screens/persona_selection_screen.dart';
 
 // Import route groups
 import 'package:lifeos/app/routes/health_routes.dart';
@@ -83,6 +83,22 @@ GoRouter buildAppRouter({
     // fresh install where disclaimer/onboarding gates would otherwise fire.
     if (path == '/reset-password') return null;
 
+    // 1b. LIFE-036 18+ kapısı: beyan yoksa her yol → /age-gate; 18 altı
+    //     beyanda yalnız /age-gate ve veri dışa aktarma serbest; yetişkin
+    //     beyanında /age-gate kökte biter, gerisi eski akış.
+    final ageDeclaration = HiveService.readAgeDeclaration();
+    if (ageDeclaration == null) {
+      if (path != '/age-gate') return '/age-gate';
+    } else if (ageDeclaration == 'under18') {
+      if (path != '/age-gate' && path != '/settings/export-all') {
+        return '/age-gate';
+      }
+      return null;
+    } else if (path == '/age-gate') {
+      return nehirEnabled ? '/nehir' : '/home';
+    }
+    if (ageDeclaration == null) return null;
+
     // 2. Onboarding V2 (Brief A): medical disclaimer ayrı kapı DEĞİL —
     //    V2 ekran 1'e yedirildi; compliance kaydı yine
     //    medicalDisclaimerAccepted flag'iyle tutulur. Kabul edilmediyse
@@ -123,6 +139,7 @@ GoRouter buildAppRouter({
       path: '/reset-password',
       builder: (_, _) => const ResetPasswordScreen(),
     ),
+    GoRoute(path: '/age-gate', builder: (_, _) => const AgeGateScreen()),
     GoRoute(path: '/onboarding', builder: (_, _) => const OnboardingV2Screen()),
     // LIFE-142 PR3: yeni telefonda "eski telefonumdan yedeğim var". `/onboarding/`
     // altında olduğu için ilk kurulum kapıları bu yolu yönlendirmez.
@@ -388,12 +405,6 @@ GoRouter buildAppRouter({
 
         // ── Analytics (legacy) → redirects to Weekly Summary
         GoRoute(path: '/analytics', redirect: (_, _) => '/weekly'),
-
-        // ── Persona Selection (7-archetype onboarding extension) ──
-        GoRoute(
-          path: '/persona',
-          builder: (_, _) => const PersonaSelectionScreen(),
-        ),
       ],
     ),
   ],

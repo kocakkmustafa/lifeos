@@ -1,6 +1,5 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
-
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -8,6 +7,23 @@ import 'app_localizations.dart';
 /// The translations for Arabic (`ar`).
 class AppLocalizationsAr extends AppLocalizations {
   AppLocalizationsAr([String locale = 'ar']) : super(locale);
+
+  @override
+  String get pendingWithdrawalBannerLabel => 'إشعار الخصوصية';
+
+  @override
+  String get pendingWithdrawalBannerClosed =>
+      'تم إيقاف بعض الأذونات لأجل أمانك.';
+
+  @override
+  String get pendingWithdrawalBannerLoopStopped =>
+      'تعذّر إكمال إيقاف بعض الأذونات، فتوقفنا عن إعادة المحاولة.';
+
+  @override
+  String get pendingWithdrawalBannerOk => 'حسنًا';
+
+  @override
+  String get pendingWithdrawalBannerReopen => 'إعادة تفعيل الأذونات';
 
   @override
   String get bloodCatalogRangeTitle => 'حول هذه النطاقات';
@@ -176,6 +192,32 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get nightThemeHelp => 'يتبع خيار النظام مظهر جهازك.';
+
+  @override
+  String get ageGateTitle => 'قبل أن نبدأ';
+
+  @override
+  String get ageGateIntro =>
+      'أخبرنا بسنة ميلادك وشهره. نحتفظ بنتيجة هذا الفحص فقط، ولا نحتفظ بتاريخ ميلادك أبدًا.';
+
+  @override
+  String get ageGateYearLabel => 'سنة الميلاد';
+
+  @override
+  String get ageGateMonthLabel => 'شهر الميلاد';
+
+  @override
+  String get ageGateContinue => 'متابعة';
+
+  @override
+  String get ageGateLockedTitle => 'LifeOS غير متاح لك الآن';
+
+  @override
+  String get ageGateLockedBody =>
+      'شكرًا لصراحتك. LifeOS مصمم للبالغين، لذلك لا يمكننا فتح التطبيق لك. لم يُحذف أي شيء على هذا الجهاز، ويمكنك تصدير بياناتك في أي وقت.';
+
+  @override
+  String get ageGateExportData => 'تصدير بياناتي';
 
   @override
   String get health => 'الصحة';
@@ -398,6 +440,31 @@ class AppLocalizationsAr extends AppLocalizations {
       'ارتباط وليس سببية — إشارة تستحق المتابعة، وليست تشخيصًا.';
 
   @override
+  String get brainInsightConfHigh => 'ثقة عالية';
+
+  @override
+  String get brainInsightConfMedium => 'ثقة متوسطة';
+
+  @override
+  String get brainInsightConfLow => 'ثقة منخفضة';
+
+  @override
+  String get brainInsightConfUncertain => 'غير مؤكد';
+
+  @override
+  String brainInsightConfDays(Object n) {
+    return 'بيانات $n يومًا';
+  }
+
+  @override
+  String brainInsightConfInsufficient(Object n) {
+    return 'بيانات غير كافية ($n يومًا) — لا يُزعم وجود علاقة';
+  }
+
+  @override
+  String get brainInsightConfNotCausationShort => 'علاقة وليست سببًا';
+
+  @override
   String brainInsightSentenceLaggedPositive(Object a, Object b) {
     return 'بعد يوم يكون فيه \"$a\" أعلى، يميل \"$b\" إلى الارتفاع في اليوم التالي.';
   }
@@ -545,7 +612,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get yourDataWhereBody =>
-      'يحتفظ LifeOS بالسجلات على هذا الجهاز. إذا فعّلت المزامنة السحابية، تُرسَل أيضًا سجلات المتتبّعات المدعومة إلى حسابك. تختلف حماية التخزين بحسب المنصة ونوع التخزين.';
+      'يحتفظ LifeOS بالسجلات على هذا الجهاز. إذا فعّلت المزامنة السحابية، تُرسَل أيضًا سجلات القياسات المدعومة إلى حسابك. تختلف حماية التخزين بحسب المنصة ونوع التخزين.';
 
   @override
   String get yourDataAiTitle => 'ما يراه الذكاء الاصطناعي';
@@ -559,7 +626,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get yourDataSyncBody =>
-      'تظل المزامنة السحابية معطّلة حتى تفعّلها لحساب مسجّل الدخول. تشمل المتتبّعات والسجلات المدعومة، وليست نسخة احتياطية كاملة لكل الأقسام. راجع تفاصيل الخصوصية قبل تفعيل المزامنة أو مصادر البيانات الخارجية.';
+      'تظل المزامنة السحابية معطّلة حتى تفعّلها لحساب مسجّل الدخول. تشمل القياسات والسجلات المدعومة، وليست نسخة احتياطية كاملة لكل الأقسام. راجع تفاصيل الخصوصية قبل تفعيل المزامنة أو مصادر البيانات الخارجية.';
 
   @override
   String get yourDataProofTitle => 'تحقّق بنفسك';
@@ -822,11 +889,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get brainSettingsAiModelSection => '🧩 حالة نموذج الذكاء الاصطناعي';
-
-  @override
-  String brainSettingsModelReadError(Object error) {
-    return 'تعذّرت قراءة حالة النموذج: $error';
-  }
 
   @override
   String get brainSettingsPreparing => 'جارٍ التحضير…';
@@ -1138,6 +1200,9 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get brainZReportPhotosNotAnalyzed =>
       'تعذّر تحليل صورك: الذكاء الاصطناعي على الجهاز غير جاهز (أو لا يستطيع هذا النموذج قراءة الصور). لم تُضَف إلى تقرير اليوم.';
+
+  @override
+  String get brainZReportAbsentValue => 'لم يحدث';
 
   @override
   String get brainZReportTopBar => 'Z-Report';
@@ -1745,10 +1810,10 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get educationTrackerDetailAppBarFallback => 'التعليم · المتتبّع';
+  String get educationTrackerDetailAppBarFallback => 'التعليم · القياس';
 
   @override
-  String get educationTrackerDetailNotFound => 'لم يُعثَر على المتتبّع.';
+  String get educationTrackerDetailNotFound => 'لم يُعثَر على القياس.';
 
   @override
   String get educationTrackerDetailCurrentProgress => 'التقدّم الحالي';
@@ -1777,7 +1842,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get educationTrackerDetailDeadline => 'الموعد النهائي';
 
   @override
-  String get educationTrackerDetailHealthScore => 'درجة حالة المتتبّع';
+  String get educationTrackerDetailHealthScore => 'درجة حالة القياس';
 
   @override
   String educationTrackerDetailScore(Object score) {
@@ -1824,11 +1889,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get educationWeeklyReviewExporting => 'جارٍ تصدير التقرير...';
-
-  @override
-  String educationWeeklyReviewError(Object error) {
-    return 'خطأ: $error';
-  }
 
   @override
   String get educationWeeklyReviewThisWeek => 'هذا الأسبوع';
@@ -2278,11 +2338,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get financeNewsEmptyState => 'لا توجد أخبار.';
 
   @override
-  String financeNewsErrorPrefix(Object error) {
-    return 'خطأ: $error';
-  }
-
-  @override
   String get financeNewsSentimentPositive => 'صعودي';
 
   @override
@@ -2555,11 +2610,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get healthMetricMovement => 'الحركة';
 
   @override
-  String healthErrorWithDetail(Object error) {
-    return 'خطأ: $error';
-  }
-
-  @override
   String get healthBiologyVitalsHeader => 'الأحياء والمؤشرات الحيوية';
 
   @override
@@ -2575,13 +2625,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get healthLastBloodPanel => 'أحدث تحليل دم';
 
   @override
-  String get healthStatusNormal => 'طبيعي';
-
-  @override
   String get healthNutrientPanelHeader => 'تحليل المغذّيات';
-
-  @override
-  String get healthStatusLow => 'منخفض';
 
   @override
   String get healthRecordsHeader => 'السجلات الصحية';
@@ -2809,11 +2853,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get healthSupplementStackHeader => 'مجموعة المكمّلات';
 
   @override
-  String healthMedSaveFailedSnack(Object error) {
-    return 'تعذّر حفظ الدواء: $error';
-  }
-
-  @override
   String get healthVitalsTopBarLabel => 'الصحة · المؤشرات الحيوية';
 
   @override
@@ -2825,11 +2864,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get healthAllMarkersTitle => 'جميع المؤشرات.';
-
-  @override
-  String healthMarkersOutOfRangeMeta(Object count) {
-    return '$count من المؤشرات · ثلاثة خارج النطاق';
-  }
 
   @override
   String get healthAddPanelButton => '+ إضافة تحليل';
@@ -2859,9 +2893,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get healthMarkerSearchHint => 'البحث عن مؤشر…';
 
   @override
-  String get healthStatusOutOfOptimal => 'خارج النطاق الأمثل';
-
-  @override
   String get healthMarkerNotFound => 'لم يُعثَر على المؤشر';
 
   @override
@@ -2869,25 +2900,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get healthReferenceRange => 'النطاق المرجعي';
-
-  @override
-  String get healthStatusOptimal => 'أمثل';
-
-  @override
-  String get healthStatusBorderlineLong => 'حدّي';
-
-  @override
-  String get healthStatusHigh => 'مرتفع';
-
-  @override
-  String get healthWhenLow => 'عند الانخفاض';
-
-  @override
-  String get healthWhenHigh => 'عند الارتفاع';
-
-  @override
-  String get healthImpactDisclaimer =>
-      'ارتباطات محتملة وليست تشخيصًا — ناقش أي نتيجة مع مختص صحي.';
 
   @override
   String get bloodTrendTitle => 'الاتجاه';
@@ -3941,11 +3953,6 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String miscLoadFailed(Object error) {
-    return 'تعذّر التحميل: $error';
-  }
-
-  @override
   String get miscProgramDetailTopBarLabel => 'البرنامج';
 
   @override
@@ -4160,11 +4167,6 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String miscPaywallRestoreFailed(Object error) {
     return 'فشلت الاستعادة: $error';
-  }
-
-  @override
-  String miscPaywallPurchaseFailed(Object error) {
-    return 'فشل الشراء: $error';
   }
 
   @override
@@ -5201,12 +5203,6 @@ class AppLocalizationsAr extends AppLocalizations {
       'برامج متعددة الأيام — مثل إعادة ضبط الصباح خلال 21 يومًا';
 
   @override
-  String get settingsRowHouseholdTitle => 'الأسرة المنزلية';
-
-  @override
-  String get settingsRowHouseholdSub => 'مشاركة البيانات مع الأسرة / الشريك';
-
-  @override
   String get settingsSectionFinance => 'المال';
 
   @override
@@ -5256,11 +5252,6 @@ class AppLocalizationsAr extends AppLocalizations {
       'تعذّر حذف بيانات اعتماد المزوّد. حاول تسجيل الخروج مجددًا.';
 
   @override
-  String settingsSignOutFailedSnack(Object error) {
-    return 'فشل تسجيل الخروج: $error';
-  }
-
-  @override
   String get settingsRowPlansTitle => 'الخطط / الترقية';
 
   @override
@@ -5276,7 +5267,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get settingsRowCategoriesSub => 'فئات التتبّع النشطة والمؤرشفة';
 
   @override
-  String get settingsRowTrackersTitle => 'متتبّعات مخصّصة';
+  String get settingsRowTrackersTitle => 'قياسات مخصّصة';
 
   @override
   String get settingsRowTrackersSub => 'تتبّع ما تشاء بمقاييسك اليومية الخاصة';
@@ -5299,11 +5290,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get settingsSyncDoneSnack => 'اكتملت المزامنة — بياناتك محدّثة.';
-
-  @override
-  String settingsSyncFailedSnack(Object error) {
-    return 'فشلت المزامنة: $error';
-  }
 
   @override
   String get settingsSyncHeldSub => 'بعض السجلات معلّقة — اضغط للمراجعة';
@@ -5349,7 +5335,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String syncBackupsRestored(Object restored, Object skipped) {
-    return 'تمت استعادة $restored سجلًا وتخطي $skipped (محذوفة نهائيًا أو بلا متتبعها).';
+    return 'تمت استعادة $restored سجلًا وتخطي $skipped (محذوفة نهائيًا أو بلا قياسها).';
   }
 
   @override
@@ -5510,98 +5496,10 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get settingsHouseholdCreateDialogTitle => 'إنشاء أسرة منزلية';
-
-  @override
-  String get settingsHouseholdCreateDialogHint => 'المنزل';
-
-  @override
-  String get settingsHouseholdJoinDialogTitle => 'الانضمام برمز';
-
-  @override
-  String get settingsHouseholdJoinedSnack => 'انضممت إلى الأسرة المنزلية.';
-
-  @override
-  String get settingsHouseholdOfflineSnack =>
-      'لمشاركة أسرة منزلية، أنشئ حسابًا أولًا — الإعدادات ← الحساب.';
-
-  @override
   String get settingsDialogDismissButton => 'إغلاق';
 
   @override
   String get settingsDialogConfirmButton => 'حسنًا';
-
-  @override
-  String get settingsHouseholdEmptyHero => 'الأسرة المنزلية.';
-
-  @override
-  String get settingsHouseholdEmptyLabel => 'لا توجد أسرة منزلية بعد';
-
-  @override
-  String get settingsHouseholdEmptyQuote =>
-      '«أنشئ أسرة منزلية؛ ليستطيع شريكك أو طفلك أو ضيفك مشاركتك المجالات التي تختارها».';
-
-  @override
-  String get settingsHouseholdCreateButton => 'إنشاء أسرة منزلية';
-
-  @override
-  String get settingsHouseholdJoinButton => 'الانضمام برمز';
-
-  @override
-  String settingsHouseholdDetailHero(Object name) {
-    return 'الأسرة المنزلية: $name.';
-  }
-
-  @override
-  String settingsHouseholdMembersShares(Object count) {
-    return '$count من الأعضاء · خمس مشاركات';
-  }
-
-  @override
-  String get settingsHouseholdFooterPreview =>
-      'حُفظت اختياراتك، لكن لا تُشارَك أي بيانات بعد؛ فالمشاركة بين الأعضاء غير مفعّلة. عند إطلاقها، ستُعرَض لك بدقة البيانات التي ستصبح مرئية قبل أن يغادر أي شيء جهازك.';
-
-  @override
-  String get settingsHouseholdUnavailable =>
-      'الأسرة المنزلية المشتركة غير متاحة الآن؛ فلا يستطيع هذا الجهاز الوصول إلى خدمتها. لم يُحفَظ أو يُشارَك شيء. بياناتك الخاصة لم تتغيّر.';
-
-  @override
-  String get settingsHouseholdFooter =>
-      'المشاركة فورية؛ يظهر السجل الذي يضيفه عضو فورًا للجميع. يستطيع المالك دائمًا الوصول إلى جميع البيانات.';
-
-  @override
-  String get settingsHouseholdSelf => 'أنت';
-
-  @override
-  String get settingsHouseholdRoleOwnerQuoted => '«مالك»';
-
-  @override
-  String settingsHouseholdMemberSince(Object date) {
-    return 'عضو\n$date';
-  }
-
-  @override
-  String settingsHouseholdRoleQuoted(Object role) {
-    return '«$role»';
-  }
-
-  @override
-  String get settingsHouseholdRoleOwner => 'مالك';
-
-  @override
-  String get settingsHouseholdRolePartner => 'شريك';
-
-  @override
-  String get settingsHouseholdRoleGuest => 'ضيف';
-
-  @override
-  String get settingsHouseholdShareLevelFull => 'وصول كامل';
-
-  @override
-  String get settingsHouseholdShareLevelReadOnly => 'للقراءة فقط';
-
-  @override
-  String get settingsHouseholdShareNotShared => 'غير مشارَك';
 
   @override
   String get settingsDomainFinance => 'المال';
@@ -5620,29 +5518,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get settingsDomainEducation => 'التعليم';
-
-  @override
-  String get settingsHouseholdGenerateInviteLoading => 'جارٍ إنشاء رمز الدعوة…';
-
-  @override
-  String get settingsHouseholdGenerateInvite => 'إنشاء رمز دعوة';
-
-  @override
-  String get settingsHouseholdInviteHintQuote =>
-      '«الرمز صالح لمدة 72 ساعة. لا يرى العضو الجديد إلا ما تسمح له به».';
-
-  @override
-  String get settingsHouseholdShareCodeQuote =>
-      '«شارك هذا الرمز؛ فهو صالح حتى ينضم شخص واحد».';
-
-  @override
-  String get settingsHouseholdCodeValid72h => 'صالح لمدة 72 ساعة';
-
-  @override
-  String get settingsHouseholdCopyButton => 'نسخ';
-
-  @override
-  String get settingsHouseholdShareButton => 'مشاركة';
 
   @override
   String get settingsMemoryHero => 'ما يتذكّره الذكاء الاصطناعي.';
@@ -6439,11 +6314,6 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String authResetFailed(Object error) {
-    return 'تعذّر إرسال رابط إعادة الضبط: $error';
-  }
-
-  @override
   String categoriesValueWithUnit(Object unit) {
     return 'القيمة ($unit)';
   }
@@ -6551,16 +6421,6 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String onboardingItemsCount(Object count) {
     return 'عدد العناصر: $count';
-  }
-
-  @override
-  String onboardingSetupFailedRetry(Object error) {
-    return 'فشل الإعداد: $error. حاول مجددًا.';
-  }
-
-  @override
-  String onboardingSetupFailed(Object error) {
-    return 'فشل الإعداد: $error';
   }
 
   @override
@@ -7746,6 +7606,34 @@ class AppLocalizationsAr extends AppLocalizations {
   String get authErrorUnavailable => 'تعذّر إكمال هذا الطلب. حاول مجددًا.';
 
   @override
+  String get authErrorCaptchaFailed => 'لم ينجح التحقق الأمني. حاول مجددًا.';
+
+  @override
+  String get authCaptchaLabel => 'التحقق الأمني';
+
+  @override
+  String get authCheckEmailTitle => 'تحقّق من بريدك الإلكتروني';
+
+  @override
+  String authCheckEmailBody(Object email) {
+    return 'أرسلنا رابط التأكيد إلى $email. افتحه لإكمال إعداد حسابك.';
+  }
+
+  @override
+  String get authCheckEmailResend => 'إعادة إرسال البريد';
+
+  @override
+  String authCheckEmailResendIn(int seconds) {
+    return 'إعادة الإرسال بعد $seconds ث';
+  }
+
+  @override
+  String get authCheckEmailResent => 'تمت إعادة إرسال البريد.';
+
+  @override
+  String get authCheckEmailChange => 'استخدام عنوان آخر';
+
+  @override
   String get authErrorNotInThisVersion =>
       'تسجيل الدخول إلى الحساب غير متاح في هذا الإصدار. تبقى بياناتك على هذا الهاتف.';
 
@@ -8063,7 +7951,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get pw2RowRoutines => 'الروتينات النشطة';
 
   @override
-  String get pw2RowTrackers => 'متتبّعات مخصّصة';
+  String get pw2RowTrackers => 'قياسات مخصّصة';
 
   @override
   String get pw2RowAiJournal =>
@@ -8126,6 +8014,9 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get pw2GoPro => 'الترقية إلى Premium';
+
+  @override
+  String get pw2AlreadyPremium => 'أنت بالفعل على Premium';
 
   @override
   String get pw2GoPlus => 'الترقية إلى Plus';
@@ -8688,7 +8579,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get backupPartialScopeNotice =>
-      'يشمل فقط فئات المتتبّعات وسجلاتها وخططها واليوميات وسجلات الحذف. لا يشمل قواعد بيانات الوحدات أو بيانات التطبيق الأخرى. هذه ليست نسخة احتياطية كاملة من LifeOS.';
+      'يشمل فقط فئات القياسات وسجلاتها وخططها واليوميات وسجلات الحذف. لا يشمل قواعد بيانات الوحدات أو بيانات التطبيق الأخرى. هذه ليست نسخة احتياطية كاملة من LifeOS.';
 
   @override
   String get backupLocalFileNotice =>
@@ -8817,7 +8708,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get privacySyncBody1 =>
-      'إذا فعّلت المزامنة السحابية لحساب مسجّل الدخول، تُنسَخ المتتبّعات والسجلات المدعومة إلى ذلك الحساب.';
+      'إذا فعّلت المزامنة السحابية لحساب مسجّل الدخول، تُنسَخ القياسات والسجلات المدعومة إلى ذلك الحساب.';
 
   @override
   String get privacySyncBody2 =>
@@ -9553,10 +9444,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String get educationAnalyticsUnitDays => 'أيام';
 
   @override
-  String get trackersTitle => 'المتتبّعات';
+  String get trackersTitle => 'القياسات';
 
   @override
-  String get trackersAddTooltip => 'إضافة متتبّع';
+  String get trackersAddTooltip => 'إضافة قياس';
 
   @override
   String get trackersSegmentActive => 'نشط';
@@ -9565,10 +9456,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String get trackersSegmentArchived => 'مؤرشف';
 
   @override
-  String get trackersEmptyActive => 'لا توجد متتبّعات بعد.';
+  String get trackersEmptyActive => 'لا توجد قياسات بعد.';
 
   @override
-  String get trackersEmptyArchived => 'لا توجد متتبّعات مؤرشفة.';
+  String get trackersEmptyArchived => 'لا توجد قياسات مؤرشفة.';
 
   @override
   String get trackersMenuEdit => 'تعديل';
@@ -9598,10 +9489,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String get trackersInvalidTarget => 'قيمة هدف غير صالحة';
 
   @override
-  String get trackersSheetNewTitle => 'متتبّع جديد';
+  String get trackersSheetNewTitle => 'قياس جديد';
 
   @override
-  String get trackersSheetEditTitle => 'تعديل المتتبّع';
+  String get trackersSheetEditTitle => 'تعديل القياس';
 
   @override
   String get trackersFieldTitle => 'العنوان';
@@ -9740,13 +9631,13 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get trackerDetailRestoreExplanation =>
-      'تعيد الاستعادة القيمة والتاريخ والملاحظة نفسها إلى هذا المتتبّع.';
+      'تعيد الاستعادة القيمة والتاريخ والملاحظة نفسها إلى هذا القياس.';
 
   @override
-  String get trackerDetailTitle => 'متتبّع';
+  String get trackerDetailTitle => 'قياس';
 
   @override
-  String get trackerDetailNotFound => 'لم يُعثَر على المتتبّع';
+  String get trackerDetailNotFound => 'لم يُعثَر على القياس';
 
   @override
   String get trackerDetailAddEntryTooltip => 'إضافة سجل';
@@ -9764,7 +9655,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get trackerDetailDeleteDialogTitle => 'هل تريد حذف السجل؟';
 
   @override
-  String get trackerDetailDeleteDialogBody => 'سيُزيل هذا السجل من متتبّعك.';
+  String get trackerDetailDeleteDialogBody => 'سيُزيل هذا السجل من قياسك.';
 
   @override
   String get trackerDetailButtonCancel => 'إلغاء';
@@ -9902,7 +9793,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get archiveDeleteOneBody =>
-      'لا يمكن التراجع عن هذا الإجراء. سيُحذف هذا المتتبّع وسجلاته وخططه. يتطلّب الحذف السحابي اتصالًا ويظل معلّقًا حتى تأكيده.';
+      'لا يمكن التراجع عن هذا الإجراء. سيُحذف هذا القياس وسجلاته وخططه. يتطلّب الحذف السحابي اتصالًا ويظل معلّقًا حتى تأكيده.';
 
   @override
   String archiveDeleteManyTitle(int count) {
@@ -9911,7 +9802,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get archiveDeleteManyBody =>
-      'لا يمكن التراجع عن هذا الإجراء. ستُحذف هذه المتتبّعات وسجلاتها وخططها. يتطلّب الحذف السحابي اتصالًا ويظل معلّقًا حتى تأكيده.';
+      'لا يمكن التراجع عن هذا الإجراء. ستُحذف هذه القياسات وسجلاتها وخططها. يتطلّب الحذف السحابي اتصالًا ويظل معلّقًا حتى تأكيده.';
 
   @override
   String get archiveRemotePending =>
@@ -10649,12 +10540,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get diagnosticsPathCopied => 'تم نسخ المسار';
 
   @override
-  String get settingsHouseholdBackToSettings => 'الإعدادات';
-
-  @override
-  String get settingsHouseholdCodeCopiedSnack => 'نُسخ الرمز إلى الحافظة';
-
-  @override
   String get aiJournalTitle => 'إدخال سريع';
 
   @override
@@ -10688,11 +10573,6 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get aiJournalCloudDisabled =>
       'الذكاء الاصطناعي غير مفعّل. يُحتفَظ بنصك؛ ويظل الإدخال اليدوي متاحًا.';
-
-  @override
-  String routinesBuilderSaveFailedSnack(String error) {
-    return 'تعذّر الحفظ: $error';
-  }
 
   @override
   String get healthNoTrainingYet =>
@@ -11516,7 +11396,7 @@ class AppLocalizationsAr extends AppLocalizations {
       'تعذّر الحفظ؛ وما زال نصك في الحقل. حاول مجددًا.';
 
   @override
-  String get paywallLabelTrackers => 'المتتبّعات';
+  String get paywallLabelTrackers => 'القياسات';
 
   @override
   String get paywallLabelCrossDomain => 'رؤى عابرة للمجالات';
@@ -11958,7 +11838,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get routerMissingDateParam => 'معامل التاريخ مفقود';
 
   @override
-  String get routerMissingTrackerId => 'معرّف المتتبّع مفقود';
+  String get routerMissingTrackerId => 'معرّف القياس مفقود';
 
   @override
   String get routerMissingTaskId => 'معرّف المهمة مفقود';
@@ -14830,4 +14710,42 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get appFailureUnknownAction =>
       'أعد تشغيل التطبيق. إذا استمر ذلك، تواصل مع الدعم.';
+
+  @override
+  String get consentCardTitle => 'الإذن مطلوب';
+
+  @override
+  String consentCardBody(String classes) {
+    return 'يتضمن هذا الطلب بيانات من هذه المجالات: $classes. يلزم السماح بها قبل الإرسال.';
+  }
+
+  @override
+  String get consentCardOpen => 'فتح الأذونات';
+
+  @override
+  String get consentCardClassNormal => 'عامة';
+
+  @override
+  String get consentCardClassHealth => 'الصحة';
+
+  @override
+  String get consentCardClassFinance => 'المالية';
+
+  @override
+  String get consentCardClassRelationships => 'العلاقات';
+
+  @override
+  String get settingsGroupAccount => 'الحساب';
+
+  @override
+  String get settingsGroupMyData => 'بياناتي';
+
+  @override
+  String get settingsGroupPrivacyConsent => 'الخصوصية والموافقة';
+
+  @override
+  String get settingsGroupAppearanceLanguage => 'المظهر واللغة';
+
+  @override
+  String get settingsGroupSubscription => 'الاشتراك';
 }

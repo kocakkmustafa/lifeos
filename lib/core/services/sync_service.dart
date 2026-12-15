@@ -1269,8 +1269,16 @@ class SyncService {
       lifetime.client,
       checkCurrent: lifetime.checkCurrent,
     );
+    // LIFE-217: uzakta şifreli kimlik (çözülemeyenler ve mezar taşları dahil)
+    // varken anahtar işareti yoksa (yeni/geri yüklenmiş cihaz) YENİ anahtar
+    // üretilmez: üretilen anahtar var olan veriyi çözemez ve kurtarma ihtiyacını
+    // gizler. `SyncKeyUnavailableException` fırlar (hiçbir şey yazılmaz, uzağa
+    // yazım ve imleç ilerlemesi olmaz); durum "crypto" hatası olarak görünür.
     final key = await lifetime.local(
-      () => SyncKeyService.getOrCreateActiveKey(userId),
+      () => SyncKeyService.getOrCreateActiveKey(
+        userId,
+        createIfAbsent: remoteIds.isEmpty,
+      ),
     );
     lifetime.checkCurrent();
     var cursor = EncryptedPushCursorState(maxAcceptedAtEpochMs: lastSync);

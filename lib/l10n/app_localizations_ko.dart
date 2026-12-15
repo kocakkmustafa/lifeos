@@ -1,6 +1,5 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
-
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -8,6 +7,22 @@ import 'app_localizations.dart';
 /// The translations for Korean (`ko`).
 class AppLocalizationsKo extends AppLocalizations {
   AppLocalizationsKo([String locale = 'ko']) : super(locale);
+
+  @override
+  String get pendingWithdrawalBannerLabel => '개인정보 알림';
+
+  @override
+  String get pendingWithdrawalBannerClosed => '안전을 위해 일부 권한이 꺼졌어요.';
+
+  @override
+  String get pendingWithdrawalBannerLoopStopped =>
+      '일부 권한 끄기를 완료하지 못해 재시도를 멈췄어요.';
+
+  @override
+  String get pendingWithdrawalBannerOk => '확인';
+
+  @override
+  String get pendingWithdrawalBannerReopen => '권한 다시 켜기';
 
   @override
   String get bloodCatalogRangeTitle => '이 범위에 관하여';
@@ -160,6 +175,32 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get nightThemeHelp => '시스템 설정을 선택하면 기기의 화면 모드를 따릅니다.';
+
+  @override
+  String get ageGateTitle => '시작하기 전에';
+
+  @override
+  String get ageGateIntro =>
+      '태어난 연도와 월을 알려 주세요. 이 확인의 결과만 보관하며, 생년월일은 절대 저장하지 않습니다.';
+
+  @override
+  String get ageGateYearLabel => '출생 연도';
+
+  @override
+  String get ageGateMonthLabel => '출생 월';
+
+  @override
+  String get ageGateContinue => '계속';
+
+  @override
+  String get ageGateLockedTitle => '지금은 LifeOS를 이용하실 수 없습니다';
+
+  @override
+  String get ageGateLockedBody =>
+      '솔직하게 알려 주셔서 감사합니다. LifeOS는 성인을 위한 앱이라 앱을 열어 드릴 수 없습니다. 이 기기의 데이터는 하나도 삭제되지 않았으며, 언제든 데이터를 내보낼 수 있습니다.';
+
+  @override
+  String get ageGateExportData => '내 데이터 내보내기';
 
   @override
   String get health => '건강';
@@ -380,6 +421,31 @@ class AppLocalizationsKo extends AppLocalizations {
       '인과관계가 아닌 상관관계입니다. 살펴볼 만한 신호이며 진단은 아닙니다.';
 
   @override
+  String get brainInsightConfHigh => '신뢰도 높음';
+
+  @override
+  String get brainInsightConfMedium => '신뢰도 보통';
+
+  @override
+  String get brainInsightConfLow => '신뢰도 낮음';
+
+  @override
+  String get brainInsightConfUncertain => '불확실';
+
+  @override
+  String brainInsightConfDays(Object n) {
+    return '$n일치 데이터';
+  }
+
+  @override
+  String brainInsightConfInsufficient(Object n) {
+    return '데이터 부족($n일) — 관계를 주장하지 않습니다';
+  }
+
+  @override
+  String get brainInsightConfNotCausationShort => '원인이 아니라 관계입니다';
+
+  @override
   String brainInsightSentenceLaggedPositive(Object a, Object b) {
     return '\"$a\"이(가) 높았던 다음 날에는 \"$b\"도 높은 경향이 있습니다.';
   }
@@ -524,7 +590,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get yourDataWhereBody =>
-      'LifeOS는 이 기기에 기록을 보관합니다. 클라우드 동기화를 켜면 지원되는 트래커 기록이 계정으로도 전송됩니다. 저장 보호 수준은 플랫폼과 저장 방식에 따라 다릅니다.';
+      'LifeOS는 이 기기에 기록을 보관합니다. 클라우드 동기화를 켜면 지원되는 측정 기록이 계정으로도 전송됩니다. 저장 보호 수준은 플랫폼과 저장 방식에 따라 다릅니다.';
 
   @override
   String get yourDataAiTitle => 'AI에 전달되는 내용';
@@ -538,7 +604,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get yourDataSyncBody =>
-      '클라우드 동기화는 로그인한 계정에서 직접 켜기 전까지 꺼져 있습니다. 지원되는 트래커와 기록이 동기화되며, 모든 영역의 완전한 백업은 아닙니다. 동기화나 외부 데이터 출처를 사용하기 전에 개인정보 안내를 확인하세요.';
+      '클라우드 동기화는 로그인한 계정에서 직접 켜기 전까지 꺼져 있습니다. 지원되는 측정과 기록이 동기화되며, 모든 영역의 완전한 백업은 아닙니다. 동기화나 외부 데이터 출처를 사용하기 전에 개인정보 안내를 확인하세요.';
 
   @override
   String get yourDataProofTitle => '직접 확인하기';
@@ -798,11 +864,6 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get brainSettingsAiModelSection => '🧩 AI 모델 상태';
-
-  @override
-  String brainSettingsModelReadError(Object error) {
-    return '모델 상태를 읽지 못했습니다: $error';
-  }
 
   @override
   String get brainSettingsPreparing => '준비 중…';
@@ -1111,6 +1172,9 @@ class AppLocalizationsKo extends AppLocalizations {
   @override
   String get brainZReportPhotosNotAnalyzed =>
       '사진을 분석하지 못했습니다. 기기 내 AI가 준비되지 않았거나 이 모델이 이미지를 읽을 수 없습니다. 오늘 보고서에 추가되지 않았습니다.';
+
+  @override
+  String get brainZReportAbsentValue => '없었음';
 
   @override
   String get brainZReportTopBar => 'Z-Report';
@@ -1706,10 +1770,10 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
-  String get educationTrackerDetailAppBarFallback => '학습 · 트래커';
+  String get educationTrackerDetailAppBarFallback => '학습 · 측정';
 
   @override
-  String get educationTrackerDetailNotFound => '트래커를 찾지 못했습니다.';
+  String get educationTrackerDetailNotFound => '측정을 찾지 못했습니다.';
 
   @override
   String get educationTrackerDetailCurrentProgress => '현재 진행 상황';
@@ -1738,7 +1802,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get educationTrackerDetailDeadline => '마감일';
 
   @override
-  String get educationTrackerDetailHealthScore => '트래커 상태 점수';
+  String get educationTrackerDetailHealthScore => '측정 상태 점수';
 
   @override
   String educationTrackerDetailScore(Object score) {
@@ -1783,11 +1847,6 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get educationWeeklyReviewExporting => '보고서 내보내는 중...';
-
-  @override
-  String educationWeeklyReviewError(Object error) {
-    return '오류: $error';
-  }
 
   @override
   String get educationWeeklyReviewThisWeek => '이번 주';
@@ -2231,11 +2290,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get financeNewsEmptyState => '뉴스가 없습니다.';
 
   @override
-  String financeNewsErrorPrefix(Object error) {
-    return '오류: $error';
-  }
-
-  @override
   String get financeNewsSentimentPositive => '강세';
 
   @override
@@ -2503,11 +2557,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get healthMetricMovement => '움직임';
 
   @override
-  String healthErrorWithDetail(Object error) {
-    return '오류: $error';
-  }
-
-  @override
   String get healthBiologyVitalsHeader => '생물학 및 활력 징후';
 
   @override
@@ -2523,13 +2572,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get healthLastBloodPanel => '최근 혈액 검사';
 
   @override
-  String get healthStatusNormal => '정상';
-
-  @override
   String get healthNutrientPanelHeader => '영양소 검사';
-
-  @override
-  String get healthStatusLow => '낮음';
 
   @override
   String get healthRecordsHeader => '건강 기록';
@@ -2756,11 +2799,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get healthSupplementStackHeader => '보충제 조합';
 
   @override
-  String healthMedSaveFailedSnack(Object error) {
-    return '복약 정보를 저장하지 못했습니다: $error';
-  }
-
-  @override
   String get healthVitalsTopBarLabel => '건강 · 활력 징후';
 
   @override
@@ -2771,11 +2809,6 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get healthAllMarkersTitle => '모든 지표.';
-
-  @override
-  String healthMarkersOutOfRangeMeta(Object count) {
-    return '지표 $count개 · 범위 밖 3개';
-  }
 
   @override
   String get healthAddPanelButton => '+ 검사 묶음 추가';
@@ -2805,9 +2838,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get healthMarkerSearchHint => '지표 검색…';
 
   @override
-  String get healthStatusOutOfOptimal => '적정 범위 밖';
-
-  @override
   String get healthMarkerNotFound => '지표를 찾지 못했습니다';
 
   @override
@@ -2815,25 +2845,6 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get healthReferenceRange => '참고 범위';
-
-  @override
-  String get healthStatusOptimal => '적정';
-
-  @override
-  String get healthStatusBorderlineLong => '경계';
-
-  @override
-  String get healthStatusHigh => '높음';
-
-  @override
-  String get healthWhenLow => '낮을 때';
-
-  @override
-  String get healthWhenHigh => '높을 때';
-
-  @override
-  String get healthImpactDisclaimer =>
-      '관련 가능성을 나타낼 뿐 진단이 아닙니다. 모든 결과는 의료진과 상의하세요.';
 
   @override
   String get bloodTrendTitle => '추이';
@@ -3866,11 +3877,6 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
-  String miscLoadFailed(Object error) {
-    return '불러오지 못했습니다: $error';
-  }
-
-  @override
   String get miscProgramDetailTopBarLabel => '프로그램';
 
   @override
@@ -4083,11 +4089,6 @@ class AppLocalizationsKo extends AppLocalizations {
   @override
   String miscPaywallRestoreFailed(Object error) {
     return '복원 실패: $error';
-  }
-
-  @override
-  String miscPaywallPurchaseFailed(Object error) {
-    return '구매 실패: $error';
   }
 
   @override
@@ -5090,12 +5091,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get settingsRowProgramsSub => '여러 날에 걸친 프로그램 — 21일 아침 재정비 등';
 
   @override
-  String get settingsRowHouseholdTitle => '가구';
-
-  @override
-  String get settingsRowHouseholdSub => '가족 / 파트너와 데이터 공유';
-
-  @override
   String get settingsSectionFinance => '재정';
 
   @override
@@ -5144,11 +5139,6 @@ class AppLocalizationsKo extends AppLocalizations {
       '제공업체 인증 정보를 삭제하지 못했습니다. 다시 로그아웃해 보세요.';
 
   @override
-  String settingsSignOutFailedSnack(Object error) {
-    return '로그아웃 실패: $error';
-  }
-
-  @override
   String get settingsRowPlansTitle => '요금제 / 업그레이드';
 
   @override
@@ -5164,7 +5154,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get settingsRowCategoriesSub => '사용 중 및 보관한 기록 카테고리';
 
   @override
-  String get settingsRowTrackersTitle => '맞춤 트래커';
+  String get settingsRowTrackersTitle => '맞춤 측정';
 
   @override
   String get settingsRowTrackersSub => '나만의 일일 지표로 원하는 것을 기록';
@@ -5186,11 +5176,6 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get settingsSyncDoneSnack => '동기화 완료 — 데이터가 최신 상태입니다.';
-
-  @override
-  String settingsSyncFailedSnack(Object error) {
-    return '동기화 실패: $error';
-  }
 
   @override
   String get settingsSyncHeldSub => '보류된 기록이 있어요 — 탭해서 확인';
@@ -5235,7 +5220,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String syncBackupsRestored(Object restored, Object skipped) {
-    return '기록 $restored개 복원, $skipped개 건너뜀(영구 삭제되었거나 트래커 없음).';
+    return '기록 $restored개 복원, $skipped개 건너뜀(영구 삭제되었거나 측정 없음).';
   }
 
   @override
@@ -5388,98 +5373,10 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
-  String get settingsHouseholdCreateDialogTitle => '가구 만들기';
-
-  @override
-  String get settingsHouseholdCreateDialogHint => '우리 집';
-
-  @override
-  String get settingsHouseholdJoinDialogTitle => '코드로 참여';
-
-  @override
-  String get settingsHouseholdJoinedSnack => '가구에 참여했습니다.';
-
-  @override
-  String get settingsHouseholdOfflineSnack =>
-      '가구를 공유하려면 먼저 설정 → 계정에서 계정을 만드세요.';
-
-  @override
   String get settingsDialogDismissButton => '닫기';
 
   @override
   String get settingsDialogConfirmButton => '확인';
-
-  @override
-  String get settingsHouseholdEmptyHero => '가구.';
-
-  @override
-  String get settingsHouseholdEmptyLabel => '아직 가구가 없습니다';
-
-  @override
-  String get settingsHouseholdEmptyQuote =>
-      '‘가구를 만드세요. 파트너, 자녀 또는 게스트와 선택한 영역을 공유할 수 있습니다.’';
-
-  @override
-  String get settingsHouseholdCreateButton => '가구 만들기';
-
-  @override
-  String get settingsHouseholdJoinButton => '코드로 참여';
-
-  @override
-  String settingsHouseholdDetailHero(Object name) {
-    return '가구: $name.';
-  }
-
-  @override
-  String settingsHouseholdMembersShares(Object count) {
-    return '구성원 $count명 · 공유 5개';
-  }
-
-  @override
-  String get settingsHouseholdFooterPreview =>
-      '선택 사항은 저장되지만 아직 공유되지는 않습니다. 구성원 간 공유가 켜져 있지 않습니다. 기능이 활성화되면 기기에서 데이터가 전송되기 전에 어떤 내용이 공개되는지 정확히 알려드립니다.';
-
-  @override
-  String get settingsHouseholdUnavailable =>
-      '현재 가구 공유를 사용할 수 없습니다. 이 기기에서 가구 서비스에 연결할 수 없습니다. 저장되거나 공유된 내용은 없으며, 본인의 데이터는 변경되지 않았습니다.';
-
-  @override
-  String get settingsHouseholdFooter =>
-      '실시간으로 공유되므로 한 구성원이 작성한 기록은 모두에게 즉시 표시됩니다. 소유자는 언제든 모든 데이터에 접근할 수 있습니다.';
-
-  @override
-  String get settingsHouseholdSelf => '나';
-
-  @override
-  String get settingsHouseholdRoleOwnerQuoted => '‘소유자’';
-
-  @override
-  String settingsHouseholdMemberSince(Object date) {
-    return '가입일\n$date';
-  }
-
-  @override
-  String settingsHouseholdRoleQuoted(Object role) {
-    return '‘$role’';
-  }
-
-  @override
-  String get settingsHouseholdRoleOwner => '소유자';
-
-  @override
-  String get settingsHouseholdRolePartner => '파트너';
-
-  @override
-  String get settingsHouseholdRoleGuest => '게스트';
-
-  @override
-  String get settingsHouseholdShareLevelFull => '전체 접근';
-
-  @override
-  String get settingsHouseholdShareLevelReadOnly => '읽기 전용';
-
-  @override
-  String get settingsHouseholdShareNotShared => '공유하지 않음';
 
   @override
   String get settingsDomainFinance => '재정';
@@ -5498,29 +5395,6 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get settingsDomainEducation => '학습';
-
-  @override
-  String get settingsHouseholdGenerateInviteLoading => '초대 코드 생성 중…';
-
-  @override
-  String get settingsHouseholdGenerateInvite => '초대 코드 생성';
-
-  @override
-  String get settingsHouseholdInviteHintQuote =>
-      '‘코드는 72시간 동안 유효합니다. 새 구성원에게는 허용한 범위만 표시됩니다.’';
-
-  @override
-  String get settingsHouseholdShareCodeQuote =>
-      '‘이 코드를 공유하세요. 한 명이 참여할 때까지 유효합니다.’';
-
-  @override
-  String get settingsHouseholdCodeValid72h => '72시간 동안 유효';
-
-  @override
-  String get settingsHouseholdCopyButton => '복사';
-
-  @override
-  String get settingsHouseholdShareButton => '공유';
 
   @override
   String get settingsMemoryHero => 'AI가 기억하는 내용.';
@@ -6307,11 +6181,6 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
-  String authResetFailed(Object error) {
-    return '재설정 링크를 보내지 못했습니다: $error';
-  }
-
-  @override
   String categoriesValueWithUnit(Object unit) {
     return '값($unit)';
   }
@@ -6415,16 +6284,6 @@ class AppLocalizationsKo extends AppLocalizations {
   @override
   String onboardingItemsCount(Object count) {
     return '항목 $count개';
-  }
-
-  @override
-  String onboardingSetupFailedRetry(Object error) {
-    return '설정 실패: $error. 다시 시도하세요.';
-  }
-
-  @override
-  String onboardingSetupFailed(Object error) {
-    return '설정 실패: $error';
   }
 
   @override
@@ -7578,6 +7437,34 @@ class AppLocalizationsKo extends AppLocalizations {
   String get authErrorUnavailable => '요청을 완료하지 못했습니다. 다시 시도하세요.';
 
   @override
+  String get authErrorCaptchaFailed => '보안 확인을 통과하지 못했습니다. 다시 시도하세요.';
+
+  @override
+  String get authCaptchaLabel => '보안 확인';
+
+  @override
+  String get authCheckEmailTitle => '이메일을 확인하세요';
+
+  @override
+  String authCheckEmailBody(Object email) {
+    return '$email(으)로 확인 링크를 보냈어요. 링크를 열어 계정 설정을 마치세요.';
+  }
+
+  @override
+  String get authCheckEmailResend => '이메일 다시 보내기';
+
+  @override
+  String authCheckEmailResendIn(int seconds) {
+    return '$seconds초 후 다시 보내기';
+  }
+
+  @override
+  String get authCheckEmailResent => '이메일을 다시 보냈어요.';
+
+  @override
+  String get authCheckEmailChange => '다른 주소 사용';
+
+  @override
   String get authErrorNotInThisVersion =>
       '이 버전에서는 계정 로그인을 사용할 수 없습니다. 데이터는 이 휴대전화에 그대로 남아 있습니다.';
 
@@ -7884,7 +7771,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get pw2RowRoutines => '진행 중인 루틴';
 
   @override
-  String get pw2RowTrackers => '맞춤 트래커';
+  String get pw2RowTrackers => '맞춤 측정';
 
   @override
   String get pw2RowAiJournal => '이용 가능할 때 선택적으로 사용하는 온라인 AI 일기 분석';
@@ -7946,6 +7833,9 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get pw2GoPro => '프리미엄 이용';
+
+  @override
+  String get pw2AlreadyPremium => '이미 프리미엄입니다';
 
   @override
   String get pw2GoPlus => 'Plus 이용';
@@ -8487,7 +8377,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get backupPartialScopeNotice =>
-      '트래커 카테고리, 트래커 기록, 트래커 계획, 일기 기록 및 삭제 기록만 포함됩니다. 모듈 데이터베이스와 기타 앱 데이터는 포함되지 않습니다. LifeOS 전체 백업이 아닙니다.';
+      '측정 카테고리, 측정 기록, 측정 계획, 일기 기록 및 삭제 기록만 포함됩니다. 모듈 데이터베이스와 기타 앱 데이터는 포함되지 않습니다. LifeOS 전체 백업이 아닙니다.';
 
   @override
   String get backupLocalFileNotice =>
@@ -8613,7 +8503,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get privacySyncBody1 =>
-      '로그인한 계정에서 클라우드 동기화를 켜면 지원되는 트래커와 기록이 해당 계정에 복사됩니다.';
+      '로그인한 계정에서 클라우드 동기화를 켜면 지원되는 측정과 기록이 해당 계정에 복사됩니다.';
 
   @override
   String get privacySyncBody2 =>
@@ -9332,10 +9222,10 @@ class AppLocalizationsKo extends AppLocalizations {
   String get educationAnalyticsUnitDays => '일';
 
   @override
-  String get trackersTitle => '트래커';
+  String get trackersTitle => '측정';
 
   @override
-  String get trackersAddTooltip => '트래커 추가';
+  String get trackersAddTooltip => '측정 추가';
 
   @override
   String get trackersSegmentActive => '사용 중';
@@ -9344,10 +9234,10 @@ class AppLocalizationsKo extends AppLocalizations {
   String get trackersSegmentArchived => '보관됨';
 
   @override
-  String get trackersEmptyActive => '아직 트래커가 없습니다.';
+  String get trackersEmptyActive => '아직 측정이 없습니다.';
 
   @override
-  String get trackersEmptyArchived => '보관된 트래커가 없습니다.';
+  String get trackersEmptyArchived => '보관된 측정이 없습니다.';
 
   @override
   String get trackersMenuEdit => '수정';
@@ -9377,10 +9267,10 @@ class AppLocalizationsKo extends AppLocalizations {
   String get trackersInvalidTarget => '잘못된 목표값';
 
   @override
-  String get trackersSheetNewTitle => '새 트래커';
+  String get trackersSheetNewTitle => '새 측정';
 
   @override
-  String get trackersSheetEditTitle => '트래커 수정';
+  String get trackersSheetEditTitle => '측정 수정';
 
   @override
   String get trackersFieldTitle => '제목';
@@ -9518,13 +9408,13 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get trackerDetailRestoreExplanation =>
-      '복원하면 동일한 값, 날짜 및 메모가 이 트래커에 다시 추가됩니다.';
+      '복원하면 동일한 값, 날짜 및 메모가 이 측정에 다시 추가됩니다.';
 
   @override
-  String get trackerDetailTitle => '트래커';
+  String get trackerDetailTitle => '측정';
 
   @override
-  String get trackerDetailNotFound => '트래커를 찾지 못했습니다';
+  String get trackerDetailNotFound => '측정을 찾지 못했습니다';
 
   @override
   String get trackerDetailAddEntryTooltip => '기록 추가';
@@ -9542,7 +9432,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get trackerDetailDeleteDialogTitle => '기록을 삭제할까요?';
 
   @override
-  String get trackerDetailDeleteDialogBody => '이 트래커에서 해당 기록이 삭제됩니다.';
+  String get trackerDetailDeleteDialogBody => '이 측정에서 해당 기록이 삭제됩니다.';
 
   @override
   String get trackerDetailButtonCancel => '취소';
@@ -9679,7 +9569,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get archiveDeleteOneBody =>
-      '이 작업은 되돌릴 수 없습니다. 이 트래커와 해당 기록 및 계획이 삭제됩니다. 클라우드 삭제에는 연결이 필요하며 확인될 때까지 대기 상태로 남습니다.';
+      '이 작업은 되돌릴 수 없습니다. 이 측정과 해당 기록 및 계획이 삭제됩니다. 클라우드 삭제에는 연결이 필요하며 확인될 때까지 대기 상태로 남습니다.';
 
   @override
   String archiveDeleteManyTitle(int count) {
@@ -9688,7 +9578,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get archiveDeleteManyBody =>
-      '이 작업은 되돌릴 수 없습니다. 선택한 트래커와 해당 기록 및 계획이 삭제됩니다. 클라우드 삭제에는 연결이 필요하며 확인될 때까지 대기 상태로 남습니다.';
+      '이 작업은 되돌릴 수 없습니다. 선택한 측정과 해당 기록 및 계획이 삭제됩니다. 클라우드 삭제에는 연결이 필요하며 확인될 때까지 대기 상태로 남습니다.';
 
   @override
   String get archiveRemotePending =>
@@ -10418,12 +10308,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get diagnosticsPathCopied => '경로를 복사했습니다';
 
   @override
-  String get settingsHouseholdBackToSettings => '설정';
-
-  @override
-  String get settingsHouseholdCodeCopiedSnack => '코드를 클립보드에 복사했습니다';
-
-  @override
   String get aiJournalTitle => '빠른 입력';
 
   @override
@@ -10456,11 +10340,6 @@ class AppLocalizationsKo extends AppLocalizations {
   @override
   String get aiJournalCloudDisabled =>
       'AI가 켜져 있지 않습니다. 텍스트는 유지되며 수동 입력을 계속 사용할 수 있습니다.';
-
-  @override
-  String routinesBuilderSaveFailedSnack(String error) {
-    return '저장하지 못했습니다: $error';
-  }
 
   @override
   String get healthNoTrainingYet => '아직 훈련 기록이 없습니다. 추가 버튼으로 첫 세션을 기록하세요.';
@@ -11222,7 +11101,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get lifeJournalSaveFailed => '저장하지 못했습니다. 입력한 텍스트는 그대로 있으니 다시 시도하세요.';
 
   @override
-  String get paywallLabelTrackers => '트래커';
+  String get paywallLabelTrackers => '측정';
 
   @override
   String get paywallLabelCrossDomain => '영역 간 분석';
@@ -11649,7 +11528,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get routerMissingDateParam => '날짜 매개변수 누락';
 
   @override
-  String get routerMissingTrackerId => '트래커 ID 누락';
+  String get routerMissingTrackerId => '측정 ID 누락';
 
   @override
   String get routerMissingTaskId => '할 일 ID 누락';
@@ -14429,4 +14308,42 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get appFailureUnknownAction => '앱을 다시 시작해 주세요. 계속되면 지원팀에 문의해 주세요.';
+
+  @override
+  String get consentCardTitle => '권한이 필요해요';
+
+  @override
+  String consentCardBody(String classes) {
+    return '이 요청에는 다음 영역의 데이터가 포함돼 있어요: $classes. 보내기 전에 먼저 허용해 주세요.';
+  }
+
+  @override
+  String get consentCardOpen => '권한 열기';
+
+  @override
+  String get consentCardClassNormal => '일반';
+
+  @override
+  String get consentCardClassHealth => '건강';
+
+  @override
+  String get consentCardClassFinance => '금융';
+
+  @override
+  String get consentCardClassRelationships => '인간관계';
+
+  @override
+  String get settingsGroupAccount => '계정';
+
+  @override
+  String get settingsGroupMyData => '내 데이터';
+
+  @override
+  String get settingsGroupPrivacyConsent => '개인정보 및 동의';
+
+  @override
+  String get settingsGroupAppearanceLanguage => '화면 및 언어';
+
+  @override
+  String get settingsGroupSubscription => '구독';
 }

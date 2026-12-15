@@ -1,6 +1,5 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
-
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -8,6 +7,23 @@ import 'app_localizations.dart';
 /// The translations for Turkish (`tr`).
 class AppLocalizationsTr extends AppLocalizations {
   AppLocalizationsTr([String locale = 'tr']) : super(locale);
+
+  @override
+  String get pendingWithdrawalBannerLabel => 'Gizlilik bildirimi';
+
+  @override
+  String get pendingWithdrawalBannerClosed =>
+      'Bazı izinler güvenliğin için kapatıldı.';
+
+  @override
+  String get pendingWithdrawalBannerLoopStopped =>
+      'Bazı izinleri kapatma işlemini tamamlayamadık, bu yüzden yeniden denemeyi durdurduk.';
+
+  @override
+  String get pendingWithdrawalBannerOk => 'Tamam';
+
+  @override
+  String get pendingWithdrawalBannerReopen => 'İzinleri yeniden aç';
 
   @override
   String get bloodCatalogRangeTitle => 'Bu aralıklar hakkında';
@@ -184,6 +200,32 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get nightThemeHelp => 'Sistem, cihazınızın görünümünü takip eder.';
+
+  @override
+  String get ageGateTitle => 'Başlamadan önce';
+
+  @override
+  String get ageGateIntro =>
+      'Doğum yılını ve ayını söyle. Bu kontrolün yalnız sonucunu saklarız, doğum tarihini asla.';
+
+  @override
+  String get ageGateYearLabel => 'Doğum yılı';
+
+  @override
+  String get ageGateMonthLabel => 'Doğum ayı';
+
+  @override
+  String get ageGateContinue => 'Devam';
+
+  @override
+  String get ageGateLockedTitle => 'LifeOS şu an senin için uygun değil';
+
+  @override
+  String get ageGateLockedBody =>
+      'Dürüst olduğun için teşekkürler. LifeOS yetişkinler için yapıldı, bu yüzden uygulamayı senin için açamıyoruz. Bu cihazdaki hiçbir şey silinmedi ve verilerini istediğin zaman dışa aktarabilirsin.';
+
+  @override
+  String get ageGateExportData => 'Verilerimi dışa aktar';
 
   @override
   String get health => 'Sağlık';
@@ -403,6 +445,31 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String get brainInsightNotCausation =>
       'Korelasyon, nedensellik değil — teşhis değil, izlemeye değer bir sinyal.';
+
+  @override
+  String get brainInsightConfHigh => 'Yüksek güven';
+
+  @override
+  String get brainInsightConfMedium => 'Orta güven';
+
+  @override
+  String get brainInsightConfLow => 'Düşük güven';
+
+  @override
+  String get brainInsightConfUncertain => 'Belirsiz';
+
+  @override
+  String brainInsightConfDays(Object n) {
+    return '$n gün veri';
+  }
+
+  @override
+  String brainInsightConfInsufficient(Object n) {
+    return 'Yetersiz veri ($n gün) — ilişki iddia edilmez';
+  }
+
+  @override
+  String get brainInsightConfNotCausationShort => 'İlişki, neden değil';
 
   @override
   String brainInsightSentenceLaggedPositive(Object a, Object b) {
@@ -834,11 +901,6 @@ class AppLocalizationsTr extends AppLocalizations {
   String get brainSettingsAiModelSection => '🧩 AI MODEL DURUMU';
 
   @override
-  String brainSettingsModelReadError(Object error) {
-    return 'Model durumu okunamadı: $error';
-  }
-
-  @override
   String get brainSettingsPreparing => 'Hazırlanıyor…';
 
   @override
@@ -1146,6 +1208,9 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String get brainZReportPhotosNotAnalyzed =>
       'Fotoğrafların analiz edilemedi: cihaz-içi AI hazır değil (ya da bu model görsel okuyamıyor). Bugünün raporuna eklenmediler.';
+
+  @override
+  String get brainZReportAbsentValue => 'olmadı';
 
   @override
   String get brainZReportTopBar => 'Z-Rapor';
@@ -1753,10 +1818,10 @@ class AppLocalizationsTr extends AppLocalizations {
   }
 
   @override
-  String get educationTrackerDetailAppBarFallback => 'Eğitim · Takipçi';
+  String get educationTrackerDetailAppBarFallback => 'Eğitim · Ölçüm';
 
   @override
-  String get educationTrackerDetailNotFound => 'Takipçi bulunamadı.';
+  String get educationTrackerDetailNotFound => 'Ölçüm bulunamadı.';
 
   @override
   String get educationTrackerDetailCurrentProgress => 'GÜNCEL İLERLEME';
@@ -1785,7 +1850,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get educationTrackerDetailDeadline => 'Son tarih';
 
   @override
-  String get educationTrackerDetailHealthScore => 'TAKİPÇİ SAĞLIK PUANI';
+  String get educationTrackerDetailHealthScore => 'ÖLÇÜM SAĞLIK PUANI';
 
   @override
   String educationTrackerDetailScore(Object score) {
@@ -1834,11 +1899,6 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get educationWeeklyReviewExporting => 'Rapor dışa aktarılıyor...';
-
-  @override
-  String educationWeeklyReviewError(Object error) {
-    return 'Hata: $error';
-  }
 
   @override
   String get educationWeeklyReviewThisWeek => 'BU HAFTA';
@@ -2288,11 +2348,6 @@ class AppLocalizationsTr extends AppLocalizations {
   String get financeNewsEmptyState => 'Haber yok.';
 
   @override
-  String financeNewsErrorPrefix(Object error) {
-    return 'Hata: $error';
-  }
-
-  @override
   String get financeNewsSentimentPositive => 'Yükseliş';
 
   @override
@@ -2563,11 +2618,6 @@ class AppLocalizationsTr extends AppLocalizations {
   String get healthMetricMovement => 'Hareket';
 
   @override
-  String healthErrorWithDetail(Object error) {
-    return 'Hata: $error';
-  }
-
-  @override
   String get healthBiologyVitalsHeader => 'BİYOLOJİ & VİTALLER';
 
   @override
@@ -2583,13 +2633,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get healthLastBloodPanel => 'Son kan paneli';
 
   @override
-  String get healthStatusNormal => 'Normal';
-
-  @override
   String get healthNutrientPanelHeader => 'BESİN PANELİ';
-
-  @override
-  String get healthStatusLow => 'Düşük';
 
   @override
   String get healthRecordsHeader => 'SAĞLIK KAYITLARI';
@@ -2818,11 +2862,6 @@ class AppLocalizationsTr extends AppLocalizations {
   String get healthSupplementStackHeader => 'SUPPLEMENT STACK';
 
   @override
-  String healthMedSaveFailedSnack(Object error) {
-    return 'İlaç kaydedilemedi: $error';
-  }
-
-  @override
   String get healthVitalsTopBarLabel => 'Sağlık · Vitals';
 
   @override
@@ -2833,11 +2872,6 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get healthAllMarkersTitle => 'Tüm marker\'lar.';
-
-  @override
-  String healthMarkersOutOfRangeMeta(Object count) {
-    return '$count MARKER · 3 SINIR DIŞI';
-  }
 
   @override
   String get healthAddPanelButton => '+ Panel ekle';
@@ -2867,9 +2901,6 @@ class AppLocalizationsTr extends AppLocalizations {
   String get healthMarkerSearchHint => 'Marker ara…';
 
   @override
-  String get healthStatusOutOfOptimal => 'Optimal dışı';
-
-  @override
   String get healthMarkerNotFound => 'Marker bulunamadı';
 
   @override
@@ -2877,25 +2908,6 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get healthReferenceRange => 'Referans aralığı';
-
-  @override
-  String get healthStatusOptimal => 'Optimal';
-
-  @override
-  String get healthStatusBorderlineLong => 'Sınırda';
-
-  @override
-  String get healthStatusHigh => 'Yüksek';
-
-  @override
-  String get healthWhenLow => 'Düşük olduğunda';
-
-  @override
-  String get healthWhenHigh => 'Yüksek olduğunda';
-
-  @override
-  String get healthImpactDisclaimer =>
-      'Olası ilişkiler; tanı değildir — sonuçları bir hekimle değerlendir.';
 
   @override
   String get bloodTrendTitle => 'Trend';
@@ -3936,11 +3948,6 @@ class AppLocalizationsTr extends AppLocalizations {
   }
 
   @override
-  String miscLoadFailed(Object error) {
-    return 'Yüklenemedi: $error';
-  }
-
-  @override
   String get miscProgramDetailTopBarLabel => 'Program';
 
   @override
@@ -4156,11 +4163,6 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String miscPaywallRestoreFailed(Object error) {
     return 'Geri yükleme başarısız: $error';
-  }
-
-  @override
-  String miscPaywallPurchaseFailed(Object error) {
-    return 'Satın alma başarısız: $error';
   }
 
   @override
@@ -5204,12 +5206,6 @@ class AppLocalizationsTr extends AppLocalizations {
       'Çok günlük programlar — 21 günlük sabah yenilenmesi, vb.';
 
   @override
-  String get settingsRowHouseholdTitle => 'Hane';
-
-  @override
-  String get settingsRowHouseholdSub => 'Aile / eşle veri paylaşımı';
-
-  @override
   String get settingsSectionFinance => 'FİNANS';
 
   @override
@@ -5259,11 +5255,6 @@ class AppLocalizationsTr extends AppLocalizations {
       'Sağlayıcı bilgileri kaldırılamadı. Oturumu kapatmayı yeniden dene.';
 
   @override
-  String settingsSignOutFailedSnack(Object error) {
-    return 'Oturum kapatılamadı: $error';
-  }
-
-  @override
   String get settingsRowPlansTitle => 'Planlar / Yükselt';
 
   @override
@@ -5279,7 +5270,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get settingsRowCategoriesSub => 'Aktif + arşivli takip kategorileri';
 
   @override
-  String get settingsRowTrackersTitle => 'Özel izleyiciler';
+  String get settingsRowTrackersTitle => 'Özel ölçümler';
 
   @override
   String get settingsRowTrackersSub =>
@@ -5303,11 +5294,6 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get settingsSyncDoneSnack => 'Senkron tamamlandı — verilerin güncel.';
-
-  @override
-  String settingsSyncFailedSnack(Object error) {
-    return 'Senkron başarısız: $error';
-  }
 
   @override
   String get settingsSyncHeldSub =>
@@ -5354,7 +5340,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String syncBackupsRestored(Object restored, Object skipped) {
-    return '$restored kayıt geri yüklendi, $skipped atlandı (kalıcı silinmiş ya da izleyicisi yok).';
+    return '$restored kayıt geri yüklendi, $skipped atlandı (kalıcı silinmiş ya da ölçümü yok).';
   }
 
   @override
@@ -5516,98 +5502,10 @@ class AppLocalizationsTr extends AppLocalizations {
   }
 
   @override
-  String get settingsHouseholdCreateDialogTitle => 'Hane oluştur';
-
-  @override
-  String get settingsHouseholdCreateDialogHint => 'Ev';
-
-  @override
-  String get settingsHouseholdJoinDialogTitle => 'Kodla katıl';
-
-  @override
-  String get settingsHouseholdJoinedSnack => 'Haneye katıldın.';
-
-  @override
-  String get settingsHouseholdOfflineSnack =>
-      'Hane paylaşımı için önce bir hesap aç — Ayarlar → Hesap.';
-
-  @override
   String get settingsDialogDismissButton => 'Vazgeç';
 
   @override
   String get settingsDialogConfirmButton => 'Tamam';
-
-  @override
-  String get settingsHouseholdEmptyHero => 'Hane.';
-
-  @override
-  String get settingsHouseholdEmptyLabel => 'HENÜZ HANE YOK';
-
-  @override
-  String get settingsHouseholdEmptyQuote =>
-      '\"Bir hane oluştur — eşin, çocuğun, konuğun istediğin alanları seninle paylaşabilir.\"';
-
-  @override
-  String get settingsHouseholdCreateButton => 'Hane oluştur';
-
-  @override
-  String get settingsHouseholdJoinButton => 'Kodla katıl';
-
-  @override
-  String settingsHouseholdDetailHero(Object name) {
-    return 'Hane: $name.';
-  }
-
-  @override
-  String settingsHouseholdMembersShares(Object count) {
-    return '$count ÜYE · 5 PAYLAŞIM';
-  }
-
-  @override
-  String get settingsHouseholdFooterPreview =>
-      'Tercihlerin kaydediliyor ama henüz hiçbir şey paylaşılmıyor: üyeler arası paylaşım açık değil. Devreye girdiğinde, cihazından hiçbir şey çıkmadan önce neyin görüneceği sana açıkça söylenecek.';
-
-  @override
-  String get settingsHouseholdUnavailable =>
-      'Ortak hane şu an kullanılamıyor: bu cihaz hane servisine ulaşamıyor. Hiçbir şey kaydedilmedi ve paylaşılmadı. Kendi verine dokunulmadı.';
-
-  @override
-  String get settingsHouseholdFooter =>
-      'Paylaşım gerçek zamanlıdır; bir üyenin yaptığı kayıt herkeste anında görünür. Sahip her zaman tüm verilere erişebilir.';
-
-  @override
-  String get settingsHouseholdSelf => 'Sen';
-
-  @override
-  String get settingsHouseholdRoleOwnerQuoted => '\"sahip\"';
-
-  @override
-  String settingsHouseholdMemberSince(Object date) {
-    return 'üye\n$date';
-  }
-
-  @override
-  String settingsHouseholdRoleQuoted(Object role) {
-    return '\"$role\"';
-  }
-
-  @override
-  String get settingsHouseholdRoleOwner => 'sahip';
-
-  @override
-  String get settingsHouseholdRolePartner => 'eş';
-
-  @override
-  String get settingsHouseholdRoleGuest => 'konuk';
-
-  @override
-  String get settingsHouseholdShareLevelFull => 'tam erişim';
-
-  @override
-  String get settingsHouseholdShareLevelReadOnly => 'salt-okunur';
-
-  @override
-  String get settingsHouseholdShareNotShared => 'paylaşılmıyor';
 
   @override
   String get settingsDomainFinance => 'Finans';
@@ -5626,29 +5524,6 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get settingsDomainEducation => 'Eğitim';
-
-  @override
-  String get settingsHouseholdGenerateInviteLoading => 'Davet kodu üretiliyor…';
-
-  @override
-  String get settingsHouseholdGenerateInvite => 'Davet kodu üret';
-
-  @override
-  String get settingsHouseholdInviteHintQuote =>
-      '\"Kod 72 saat geçerli. Yeni üye yalnızca senin verdiğin izinleri görür.\"';
-
-  @override
-  String get settingsHouseholdShareCodeQuote =>
-      '\"Bu kodu paylaş — bir kişi katılana kadar geçerli.\"';
-
-  @override
-  String get settingsHouseholdCodeValid72h => '72 saat geçerli';
-
-  @override
-  String get settingsHouseholdCopyButton => 'Kopyala';
-
-  @override
-  String get settingsHouseholdShareButton => 'Paylaş';
 
   @override
   String get settingsMemoryHero => 'AI\'ın hatırladığı.';
@@ -6437,11 +6312,6 @@ class AppLocalizationsTr extends AppLocalizations {
   }
 
   @override
-  String authResetFailed(Object error) {
-    return 'Sıfırlama gönderilemedi: $error';
-  }
-
-  @override
   String categoriesValueWithUnit(Object unit) {
     return 'Değer ($unit)';
   }
@@ -6539,16 +6409,6 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String onboardingItemsCount(Object count) {
     return '$count öğe';
-  }
-
-  @override
-  String onboardingSetupFailedRetry(Object error) {
-    return 'Kurulum başarısız: $error. Tekrar dene.';
-  }
-
-  @override
-  String onboardingSetupFailed(Object error) {
-    return 'Kurulum başarısız: $error';
   }
 
   @override
@@ -7734,6 +7594,35 @@ class AppLocalizationsTr extends AppLocalizations {
   String get authErrorUnavailable => 'İşlem tamamlanamadı. Yeniden dene.';
 
   @override
+  String get authErrorCaptchaFailed =>
+      'Güvenlik doğrulaması geçilemedi. Yeniden dene.';
+
+  @override
+  String get authCaptchaLabel => 'Güvenlik doğrulaması';
+
+  @override
+  String get authCheckEmailTitle => 'E-postanı kontrol et';
+
+  @override
+  String authCheckEmailBody(Object email) {
+    return '$email adresine bir onay bağlantısı gönderdik. Hesabını tamamlamak için bağlantıyı aç.';
+  }
+
+  @override
+  String get authCheckEmailResend => 'E-postayı yeniden gönder';
+
+  @override
+  String authCheckEmailResendIn(int seconds) {
+    return '$seconds sn sonra yeniden gönder';
+  }
+
+  @override
+  String get authCheckEmailResent => 'E-posta yeniden gönderildi.';
+
+  @override
+  String get authCheckEmailChange => 'Adresi değiştir';
+
+  @override
   String get authErrorNotInThisVersion =>
       'Bu sürümde hesap girişi kullanılamıyor. Verilerin bu telefonda durur.';
 
@@ -8053,7 +7942,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get pw2RowRoutines => 'Aktif rutin';
 
   @override
-  String get pw2RowTrackers => 'Özel izleyici';
+  String get pw2RowTrackers => 'Özel ölçüm';
 
   @override
   String get pw2RowAiJournal =>
@@ -8116,6 +8005,9 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get pw2GoPro => 'Premium\'a geç';
+
+  @override
+  String get pw2AlreadyPremium => 'Zaten Premium\'sun';
 
   @override
   String get pw2GoPlus => 'Plus\'a geç';
@@ -9539,10 +9431,10 @@ class AppLocalizationsTr extends AppLocalizations {
   String get educationAnalyticsUnitDays => 'gün';
 
   @override
-  String get trackersTitle => 'İzleyiciler';
+  String get trackersTitle => 'Ölçümler';
 
   @override
-  String get trackersAddTooltip => 'İzleyici ekle';
+  String get trackersAddTooltip => 'Ölçüm ekle';
 
   @override
   String get trackersSegmentActive => 'Etkin';
@@ -9551,10 +9443,10 @@ class AppLocalizationsTr extends AppLocalizations {
   String get trackersSegmentArchived => 'Arşivlenmiş';
 
   @override
-  String get trackersEmptyActive => 'Henüz izleyici yok.';
+  String get trackersEmptyActive => 'Henüz ölçüm yok.';
 
   @override
-  String get trackersEmptyArchived => 'Arşivlenmiş izleyici yok.';
+  String get trackersEmptyArchived => 'Arşivlenmiş ölçüm yok.';
 
   @override
   String get trackersMenuEdit => 'Düzenle';
@@ -9584,10 +9476,10 @@ class AppLocalizationsTr extends AppLocalizations {
   String get trackersInvalidTarget => 'Geçersiz hedef değeri';
 
   @override
-  String get trackersSheetNewTitle => 'Yeni İzleyici';
+  String get trackersSheetNewTitle => 'Yeni Ölçüm';
 
   @override
-  String get trackersSheetEditTitle => 'İzleyiciyi Düzenle';
+  String get trackersSheetEditTitle => 'Ölçümü Düzenle';
 
   @override
   String get trackersFieldTitle => 'Başlık';
@@ -9726,13 +9618,13 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get trackerDetailRestoreExplanation =>
-      'Geri yükleme, aynı değer, tarih ve notu bu takipçiye yeniden ekler.';
+      'Geri yükleme, aynı değer, tarih ve notu bu ölçüme yeniden ekler.';
 
   @override
-  String get trackerDetailTitle => 'İzleyici';
+  String get trackerDetailTitle => 'Ölçüm';
 
   @override
-  String get trackerDetailNotFound => 'İzleyici bulunamadı';
+  String get trackerDetailNotFound => 'Ölçüm bulunamadı';
 
   @override
   String get trackerDetailAddEntryTooltip => 'Kayıt ekle';
@@ -9751,7 +9643,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get trackerDetailDeleteDialogBody =>
-      'Bu, kaydı izleyicinizden kaldıracak.';
+      'Bu, kaydı ölçümünüzden kaldıracak.';
 
   @override
   String get trackerDetailButtonCancel => 'İptal';
@@ -9889,7 +9781,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get archiveDeleteOneBody =>
-      'Bu işlem geri alınamaz. Bu izleyici, kayıtları ve planları silinecek. Buluttan silme bağlantı gerektirir ve doğrulanana kadar beklemede kalır.';
+      'Bu işlem geri alınamaz. Bu ölçüm, kayıtları ve planları silinecek. Buluttan silme bağlantı gerektirir ve doğrulanana kadar beklemede kalır.';
 
   @override
   String archiveDeleteManyTitle(int count) {
@@ -9898,7 +9790,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get archiveDeleteManyBody =>
-      'Bu işlem geri alınamaz. Bu izleyiciler, kayıtları ve planları silinecek. Buluttan silme bağlantı gerektirir ve doğrulanana kadar beklemede kalır.';
+      'Bu işlem geri alınamaz. Bu ölçümler, kayıtları ve planları silinecek. Buluttan silme bağlantı gerektirir ve doğrulanana kadar beklemede kalır.';
 
   @override
   String get archiveRemotePending =>
@@ -10637,12 +10529,6 @@ class AppLocalizationsTr extends AppLocalizations {
   String get diagnosticsPathCopied => 'Yol kopyalandı';
 
   @override
-  String get settingsHouseholdBackToSettings => 'Ayarlar';
-
-  @override
-  String get settingsHouseholdCodeCopiedSnack => 'Kod panoya kopyalandı';
-
-  @override
   String get aiJournalTitle => 'Hızlı Giriş';
 
   @override
@@ -10677,11 +10563,6 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String get aiJournalCloudDisabled =>
       'AI etkin değil. Metniniz korundu; manuel giriş yapabilirsiniz.';
-
-  @override
-  String routinesBuilderSaveFailedSnack(String error) {
-    return 'Kaydedilemedi: $error';
-  }
 
   @override
   String get healthNoTrainingYet =>
@@ -11491,7 +11372,7 @@ class AppLocalizationsTr extends AppLocalizations {
       'Kaydedilemedi — metnin kutuda duruyor, tekrar dene.';
 
   @override
-  String get paywallLabelTrackers => 'Takipçiler';
+  String get paywallLabelTrackers => 'Ölçümler';
 
   @override
   String get paywallLabelCrossDomain => 'Alanlar Arası İçgörüler';
@@ -11932,7 +11813,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get routerMissingDateParam => 'Eksik tarih parametresi';
 
   @override
-  String get routerMissingTrackerId => 'Eksik izleyici ID\'si';
+  String get routerMissingTrackerId => 'Eksik ölçüm kimliği';
 
   @override
   String get routerMissingTaskId => 'Eksik görev ID\'si';
@@ -14757,4 +14638,42 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String get appFailureUnknownAction =>
       'Uygulamayı yeniden başlat. Sürerse destekle iletişime geç.';
+
+  @override
+  String get consentCardTitle => 'İzin gerekiyor';
+
+  @override
+  String consentCardBody(String classes) {
+    return 'Bu istek $classes verisi içeriyor; göndermek için izin gerekiyor.';
+  }
+
+  @override
+  String get consentCardOpen => 'İzinleri aç';
+
+  @override
+  String get consentCardClassNormal => 'genel';
+
+  @override
+  String get consentCardClassHealth => 'sağlık';
+
+  @override
+  String get consentCardClassFinance => 'finans';
+
+  @override
+  String get consentCardClassRelationships => 'ilişki';
+
+  @override
+  String get settingsGroupAccount => 'Hesap';
+
+  @override
+  String get settingsGroupMyData => 'Verilerim';
+
+  @override
+  String get settingsGroupPrivacyConsent => 'Gizlilik ve rıza';
+
+  @override
+  String get settingsGroupAppearanceLanguage => 'Görünüm ve dil';
+
+  @override
+  String get settingsGroupSubscription => 'Abonelik';
 }

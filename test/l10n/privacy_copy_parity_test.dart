@@ -9,7 +9,7 @@ void main() {
   test('privacy hero describes optional sync, not universal no-network', () {
     expect(en.yourDataHero, 'Local logging. Manual entries work offline.');
     expect(tr.yourDataHero, 'Yerel kayıt. Elle girişler çevrimdışı çalışır.');
-    expect(en.yourDataWhereBody, contains('supported tracker records'));
+    expect(en.yourDataWhereBody, contains('supported measurement records'));
     expect(tr.yourDataWhereBody, contains('desteklenen takip kayıtları'));
     expect(en.yourDataSyncBody, contains('not a complete backup'));
     expect(tr.yourDataSyncBody, contains('eksiksiz yedeği değildir'));

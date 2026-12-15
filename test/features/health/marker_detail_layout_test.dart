@@ -58,10 +58,6 @@ void main() {
                 scrollable: find.byType(Scrollable).first,
               );
               final labels = [
-                l10n.healthStatusLow,
-                l10n.healthStatusOptimal,
-                l10n.healthStatusBorderlineLong,
-                l10n.healthStatusHigh,
                 '${marker.refLow.toStringAsFixed(marker.refLow < 10 ? 2 : 0)} '
                     '${marker.unit}',
                 '${marker.refHigh.toStringAsFixed(marker.refHigh < 10 ? 2 : 0)} '
@@ -93,8 +89,8 @@ void main() {
                   11 * scale,
                 );
               }
-              final lowText = find.text(labels[4]).first;
-              final highText = find.text(labels[5]).first;
+              final lowText = find.text(labels[0]).first;
+              final highText = find.text(labels[1]).first;
               final rangeCard = find
                   .ancestor(of: lowText, matching: find.byType(LifeCard))
                   .first;

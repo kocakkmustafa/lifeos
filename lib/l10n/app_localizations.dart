@@ -125,6 +125,36 @@ abstract class AppLocalizations {
     Locale.fromSubtags(languageCode: 'zh', scriptCode: 'Hans'),
   ];
 
+  /// No description provided for @pendingWithdrawalBannerLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Privacy notice'**
+  String get pendingWithdrawalBannerLabel;
+
+  /// No description provided for @pendingWithdrawalBannerClosed.
+  ///
+  /// In en, this message translates to:
+  /// **'Some permissions were turned off for your safety.'**
+  String get pendingWithdrawalBannerClosed;
+
+  /// No description provided for @pendingWithdrawalBannerLoopStopped.
+  ///
+  /// In en, this message translates to:
+  /// **'We couldn\'t finish turning off some permissions, so we stopped retrying.'**
+  String get pendingWithdrawalBannerLoopStopped;
+
+  /// No description provided for @pendingWithdrawalBannerOk.
+  ///
+  /// In en, this message translates to:
+  /// **'OK'**
+  String get pendingWithdrawalBannerOk;
+
+  /// No description provided for @pendingWithdrawalBannerReopen.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn permissions back on'**
+  String get pendingWithdrawalBannerReopen;
+
   /// No description provided for @bloodCatalogRangeTitle.
   ///
   /// In en, this message translates to:
@@ -398,6 +428,54 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'System follows your device appearance.'**
   String get nightThemeHelp;
+
+  /// Title of the one-time age declaration screen. Neutral; does not hint at any age threshold.
+  ///
+  /// In en, this message translates to:
+  /// **'Before we begin'**
+  String get ageGateTitle;
+
+  /// Neutral explanation on the age declaration screen; states that the birth date itself is not stored.
+  ///
+  /// In en, this message translates to:
+  /// **'Tell us your birth year and month. We only keep the outcome of this check, never your birth date.'**
+  String get ageGateIntro;
+
+  /// Label/hint of the birth year picker on the age declaration screen.
+  ///
+  /// In en, this message translates to:
+  /// **'Birth year'**
+  String get ageGateYearLabel;
+
+  /// Label/hint of the birth month picker on the age declaration screen.
+  ///
+  /// In en, this message translates to:
+  /// **'Birth month'**
+  String get ageGateMonthLabel;
+
+  /// Continue button on the age declaration screen; disabled until both year and month are chosen.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue'**
+  String get ageGateContinue;
+
+  /// Title of the friendly lock view shown after an under-age declaration.
+  ///
+  /// In en, this message translates to:
+  /// **'LifeOS isn\'t available for you'**
+  String get ageGateLockedTitle;
+
+  /// Friendly refusal text on the lock view; reassures that no data was deleted and export remains possible.
+  ///
+  /// In en, this message translates to:
+  /// **'Thank you for being straightforward. LifeOS is made for adults, so we can\'t open the app for you. Nothing on this device has been deleted, and you can export your data at any time.'**
+  String get ageGateLockedBody;
+
+  /// Button on the lock view that opens the full data export screen.
+  ///
+  /// In en, this message translates to:
+  /// **'Export my data'**
+  String get ageGateExportData;
 
   /// No description provided for @health.
   ///
@@ -795,6 +873,48 @@ abstract class AppLocalizations {
   /// **'Correlation, not causation — a signal worth watching, not a diagnosis.'**
   String get brainInsightNotCausation;
 
+  /// No description provided for @brainInsightConfHigh.
+  ///
+  /// In en, this message translates to:
+  /// **'High confidence'**
+  String get brainInsightConfHigh;
+
+  /// No description provided for @brainInsightConfMedium.
+  ///
+  /// In en, this message translates to:
+  /// **'Medium confidence'**
+  String get brainInsightConfMedium;
+
+  /// No description provided for @brainInsightConfLow.
+  ///
+  /// In en, this message translates to:
+  /// **'Low confidence'**
+  String get brainInsightConfLow;
+
+  /// No description provided for @brainInsightConfUncertain.
+  ///
+  /// In en, this message translates to:
+  /// **'Uncertain'**
+  String get brainInsightConfUncertain;
+
+  /// Number of matched days of data behind a relationship (n). Shown on the insight card.
+  ///
+  /// In en, this message translates to:
+  /// **'{n} days of data'**
+  String brainInsightConfDays(Object n);
+
+  /// Shown instead of an insight sentence when fewer than 14 matched days exist. Must not claim a relationship.
+  ///
+  /// In en, this message translates to:
+  /// **'Not enough data ({n} days) — no relationship claimed'**
+  String brainInsightConfInsufficient(Object n);
+
+  /// No description provided for @brainInsightConfNotCausationShort.
+  ///
+  /// In en, this message translates to:
+  /// **'A relationship, not a cause'**
+  String get brainInsightConfNotCausationShort;
+
   /// Insight sentence for a next-day (lag 1) positive association. Never implies causation.
   ///
   /// In en, this message translates to:
@@ -1028,7 +1148,7 @@ abstract class AppLocalizations {
   /// No description provided for @yourDataWhereBody.
   ///
   /// In en, this message translates to:
-  /// **'LifeOS keeps records on this device. If you enable cloud sync, supported tracker records are also sent to your account. Storage protection depends on the platform and storage type.'**
+  /// **'LifeOS keeps records on this device. If you enable cloud sync, supported measurement records are also sent to your account. Storage protection depends on the platform and storage type.'**
   String get yourDataWhereBody;
 
   /// No description provided for @yourDataAiTitle.
@@ -1052,7 +1172,7 @@ abstract class AppLocalizations {
   /// No description provided for @yourDataSyncBody.
   ///
   /// In en, this message translates to:
-  /// **'Cloud sync is off until you enable it for a signed-in account. It covers supported trackers and entries; it is not a complete backup of every area. Review the privacy details before enabling sync or external data sources.'**
+  /// **'Cloud sync is off until you enable it for a signed-in account. It covers supported measurements and entries; it is not a complete backup of every area. Review the privacy details before enabling sync or external data sources.'**
   String get yourDataSyncBody;
 
   /// No description provided for @yourDataProofTitle.
@@ -1522,12 +1642,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'🧩 AI MODEL STATUS'**
   String get brainSettingsAiModelSection;
-
-  /// No description provided for @brainSettingsModelReadError.
-  ///
-  /// In en, this message translates to:
-  /// **'Couldn\'t read model status: {error}'**
-  String brainSettingsModelReadError(Object error);
 
   /// No description provided for @brainSettingsPreparing.
   ///
@@ -2080,6 +2194,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Your photos could not be analysed: the on-device AI isn\'t ready (or this model can\'t read images). They were not added to today\'s report.'**
   String get brainZReportPhotosNotAnalyzed;
+
+  /// No description provided for @brainZReportAbsentValue.
+  ///
+  /// In en, this message translates to:
+  /// **'didn\'t happen'**
+  String get brainZReportAbsentValue;
 
   /// No description provided for @brainZReportTopBar.
   ///
@@ -3194,13 +3314,13 @@ abstract class AppLocalizations {
   /// No description provided for @educationTrackerDetailAppBarFallback.
   ///
   /// In en, this message translates to:
-  /// **'Education · Tracker'**
+  /// **'Education · Measurement'**
   String get educationTrackerDetailAppBarFallback;
 
   /// No description provided for @educationTrackerDetailNotFound.
   ///
   /// In en, this message translates to:
-  /// **'Tracker not found.'**
+  /// **'Measurement not found.'**
   String get educationTrackerDetailNotFound;
 
   /// No description provided for @educationTrackerDetailCurrentProgress.
@@ -3254,7 +3374,7 @@ abstract class AppLocalizations {
   /// No description provided for @educationTrackerDetailHealthScore.
   ///
   /// In en, this message translates to:
-  /// **'TRACKER HEALTH SCORE'**
+  /// **'MEASUREMENT HEALTH SCORE'**
   String get educationTrackerDetailHealthScore;
 
   /// No description provided for @educationTrackerDetailScore.
@@ -3334,12 +3454,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Exporting report...'**
   String get educationWeeklyReviewExporting;
-
-  /// No description provided for @educationWeeklyReviewError.
-  ///
-  /// In en, this message translates to:
-  /// **'Error: {error}'**
-  String educationWeeklyReviewError(Object error);
 
   /// No description provided for @educationWeeklyReviewThisWeek.
   ///
@@ -4181,12 +4295,6 @@ abstract class AppLocalizations {
   /// **'No news.'**
   String get financeNewsEmptyState;
 
-  /// No description provided for @financeNewsErrorPrefix.
-  ///
-  /// In en, this message translates to:
-  /// **'Error: {error}'**
-  String financeNewsErrorPrefix(Object error);
-
   /// No description provided for @financeNewsSentimentPositive.
   ///
   /// In en, this message translates to:
@@ -4709,12 +4817,6 @@ abstract class AppLocalizations {
   /// **'Movement'**
   String get healthMetricMovement;
 
-  /// No description provided for @healthErrorWithDetail.
-  ///
-  /// In en, this message translates to:
-  /// **'Error: {error}'**
-  String healthErrorWithDetail(Object error);
-
   /// No description provided for @healthBiologyVitalsHeader.
   ///
   /// In en, this message translates to:
@@ -4745,23 +4847,11 @@ abstract class AppLocalizations {
   /// **'Latest blood panel'**
   String get healthLastBloodPanel;
 
-  /// No description provided for @healthStatusNormal.
-  ///
-  /// In en, this message translates to:
-  /// **'Normal'**
-  String get healthStatusNormal;
-
   /// No description provided for @healthNutrientPanelHeader.
   ///
   /// In en, this message translates to:
   /// **'NUTRIENT PANEL'**
   String get healthNutrientPanelHeader;
-
-  /// No description provided for @healthStatusLow.
-  ///
-  /// In en, this message translates to:
-  /// **'Low'**
-  String get healthStatusLow;
 
   /// No description provided for @healthRecordsHeader.
   ///
@@ -5171,12 +5261,6 @@ abstract class AppLocalizations {
   /// **'SUPPLEMENT STACK'**
   String get healthSupplementStackHeader;
 
-  /// No description provided for @healthMedSaveFailedSnack.
-  ///
-  /// In en, this message translates to:
-  /// **'Could not save medication: {error}'**
-  String healthMedSaveFailedSnack(Object error);
-
   /// No description provided for @healthVitalsTopBarLabel.
   ///
   /// In en, this message translates to:
@@ -5200,12 +5284,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'All markers.'**
   String get healthAllMarkersTitle;
-
-  /// No description provided for @healthMarkersOutOfRangeMeta.
-  ///
-  /// In en, this message translates to:
-  /// **'{count} MARKERS · 3 OUT OF RANGE'**
-  String healthMarkersOutOfRangeMeta(Object count);
 
   /// No description provided for @healthAddPanelButton.
   ///
@@ -5255,12 +5333,6 @@ abstract class AppLocalizations {
   /// **'Search marker…'**
   String get healthMarkerSearchHint;
 
-  /// No description provided for @healthStatusOutOfOptimal.
-  ///
-  /// In en, this message translates to:
-  /// **'Outside optimal'**
-  String get healthStatusOutOfOptimal;
-
   /// No description provided for @healthMarkerNotFound.
   ///
   /// In en, this message translates to:
@@ -5278,42 +5350,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Reference range'**
   String get healthReferenceRange;
-
-  /// No description provided for @healthStatusOptimal.
-  ///
-  /// In en, this message translates to:
-  /// **'Optimal'**
-  String get healthStatusOptimal;
-
-  /// No description provided for @healthStatusBorderlineLong.
-  ///
-  /// In en, this message translates to:
-  /// **'Borderline'**
-  String get healthStatusBorderlineLong;
-
-  /// No description provided for @healthStatusHigh.
-  ///
-  /// In en, this message translates to:
-  /// **'High'**
-  String get healthStatusHigh;
-
-  /// No description provided for @healthWhenLow.
-  ///
-  /// In en, this message translates to:
-  /// **'When low'**
-  String get healthWhenLow;
-
-  /// No description provided for @healthWhenHigh.
-  ///
-  /// In en, this message translates to:
-  /// **'When high'**
-  String get healthWhenHigh;
-
-  /// No description provided for @healthImpactDisclaimer.
-  ///
-  /// In en, this message translates to:
-  /// **'Possible associations, not a diagnosis — discuss any result with a clinician.'**
-  String get healthImpactDisclaimer;
 
   /// No description provided for @bloodTrendTitle.
   ///
@@ -7277,12 +7313,6 @@ abstract class AppLocalizations {
   /// **'✓ You started the \"{name}\" program'**
   String miscProgramStartedSnack(Object name);
 
-  /// No description provided for @miscLoadFailed.
-  ///
-  /// In en, this message translates to:
-  /// **'Failed to load: {error}'**
-  String miscLoadFailed(Object error);
-
   /// No description provided for @miscProgramDetailTopBarLabel.
   ///
   /// In en, this message translates to:
@@ -7634,12 +7664,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Restore failed: {error}'**
   String miscPaywallRestoreFailed(Object error);
-
-  /// No description provided for @miscPaywallPurchaseFailed.
-  ///
-  /// In en, this message translates to:
-  /// **'Purchase failed: {error}'**
-  String miscPaywallPurchaseFailed(Object error);
 
   /// No description provided for @miscPaywallLockedTitle.
   ///
@@ -9603,18 +9627,6 @@ abstract class AppLocalizations {
   /// **'Multi-day programs — 21-day morning reset, etc.'**
   String get settingsRowProgramsSub;
 
-  /// No description provided for @settingsRowHouseholdTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Household'**
-  String get settingsRowHouseholdTitle;
-
-  /// No description provided for @settingsRowHouseholdSub.
-  ///
-  /// In en, this message translates to:
-  /// **'Share data with family / partner'**
-  String get settingsRowHouseholdSub;
-
   /// No description provided for @settingsSectionFinance.
   ///
   /// In en, this message translates to:
@@ -9705,12 +9717,6 @@ abstract class AppLocalizations {
   /// **'Provider credentials could not be removed. Try signing out again.'**
   String get settingsSignOutProviderBlockedSnack;
 
-  /// No description provided for @settingsSignOutFailedSnack.
-  ///
-  /// In en, this message translates to:
-  /// **'Sign out failed: {error}'**
-  String settingsSignOutFailedSnack(Object error);
-
   /// No description provided for @settingsRowPlansTitle.
   ///
   /// In en, this message translates to:
@@ -9744,7 +9750,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsRowTrackersTitle.
   ///
   /// In en, this message translates to:
-  /// **'Custom trackers'**
+  /// **'Custom measurements'**
   String get settingsRowTrackersTitle;
 
   /// No description provided for @settingsRowTrackersSub.
@@ -9788,12 +9794,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Sync complete — your data is up to date.'**
   String get settingsSyncDoneSnack;
-
-  /// No description provided for @settingsSyncFailedSnack.
-  ///
-  /// In en, this message translates to:
-  /// **'Sync failed: {error}'**
-  String settingsSyncFailedSnack(Object error);
 
   /// No description provided for @settingsSyncHeldSub.
   ///
@@ -9864,7 +9864,7 @@ abstract class AppLocalizations {
   /// No description provided for @syncBackupsRestored.
   ///
   /// In en, this message translates to:
-  /// **'{restored} records restored, {skipped} skipped (deleted for good or missing their tracker).'**
+  /// **'{restored} records restored, {skipped} skipped (deleted for good or missing their measurement).'**
   String syncBackupsRestored(Object restored, Object skipped);
 
   /// No description provided for @syncBackupsConfirmBody.
@@ -10149,36 +10149,6 @@ abstract class AppLocalizations {
   /// **'Could not delete account: {error}'**
   String settingsAccountDeleteFailedSnack(Object error);
 
-  /// No description provided for @settingsHouseholdCreateDialogTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Create household'**
-  String get settingsHouseholdCreateDialogTitle;
-
-  /// No description provided for @settingsHouseholdCreateDialogHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Home'**
-  String get settingsHouseholdCreateDialogHint;
-
-  /// No description provided for @settingsHouseholdJoinDialogTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Join by code'**
-  String get settingsHouseholdJoinDialogTitle;
-
-  /// No description provided for @settingsHouseholdJoinedSnack.
-  ///
-  /// In en, this message translates to:
-  /// **'You joined the household.'**
-  String get settingsHouseholdJoinedSnack;
-
-  /// No description provided for @settingsHouseholdOfflineSnack.
-  ///
-  /// In en, this message translates to:
-  /// **'To share a household, first create an account — Settings → Account.'**
-  String get settingsHouseholdOfflineSnack;
-
   /// No description provided for @settingsDialogDismissButton.
   ///
   /// In en, this message translates to:
@@ -10190,126 +10160,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'OK'**
   String get settingsDialogConfirmButton;
-
-  /// No description provided for @settingsHouseholdEmptyHero.
-  ///
-  /// In en, this message translates to:
-  /// **'Household.'**
-  String get settingsHouseholdEmptyHero;
-
-  /// No description provided for @settingsHouseholdEmptyLabel.
-  ///
-  /// In en, this message translates to:
-  /// **'NO HOUSEHOLD YET'**
-  String get settingsHouseholdEmptyLabel;
-
-  /// No description provided for @settingsHouseholdEmptyQuote.
-  ///
-  /// In en, this message translates to:
-  /// **'\"Create a household — your partner, child or guest can share the areas you choose with you.\"'**
-  String get settingsHouseholdEmptyQuote;
-
-  /// No description provided for @settingsHouseholdCreateButton.
-  ///
-  /// In en, this message translates to:
-  /// **'Create household'**
-  String get settingsHouseholdCreateButton;
-
-  /// No description provided for @settingsHouseholdJoinButton.
-  ///
-  /// In en, this message translates to:
-  /// **'Join by code'**
-  String get settingsHouseholdJoinButton;
-
-  /// No description provided for @settingsHouseholdDetailHero.
-  ///
-  /// In en, this message translates to:
-  /// **'Household: {name}.'**
-  String settingsHouseholdDetailHero(Object name);
-
-  /// No description provided for @settingsHouseholdMembersShares.
-  ///
-  /// In en, this message translates to:
-  /// **'{count} MEMBERS · 5 SHARES'**
-  String settingsHouseholdMembersShares(Object count);
-
-  /// No description provided for @settingsHouseholdFooterPreview.
-  ///
-  /// In en, this message translates to:
-  /// **'Your choices are saved, but nothing is shared yet: cross-member sharing isn\'t switched on. When it goes live you\'ll be told exactly what becomes visible before anything leaves your device.'**
-  String get settingsHouseholdFooterPreview;
-
-  /// No description provided for @settingsHouseholdUnavailable.
-  ///
-  /// In en, this message translates to:
-  /// **'Shared household isn\'t available right now: this device can\'t reach the household service. Nothing has been saved or shared. Your own data is untouched.'**
-  String get settingsHouseholdUnavailable;
-
-  /// No description provided for @settingsHouseholdFooter.
-  ///
-  /// In en, this message translates to:
-  /// **'Sharing is real-time; a record made by one member appears instantly for everyone. The owner can always access all data.'**
-  String get settingsHouseholdFooter;
-
-  /// No description provided for @settingsHouseholdSelf.
-  ///
-  /// In en, this message translates to:
-  /// **'You'**
-  String get settingsHouseholdSelf;
-
-  /// No description provided for @settingsHouseholdRoleOwnerQuoted.
-  ///
-  /// In en, this message translates to:
-  /// **'\"owner\"'**
-  String get settingsHouseholdRoleOwnerQuoted;
-
-  /// No description provided for @settingsHouseholdMemberSince.
-  ///
-  /// In en, this message translates to:
-  /// **'member\n{date}'**
-  String settingsHouseholdMemberSince(Object date);
-
-  /// No description provided for @settingsHouseholdRoleQuoted.
-  ///
-  /// In en, this message translates to:
-  /// **'\"{role}\"'**
-  String settingsHouseholdRoleQuoted(Object role);
-
-  /// No description provided for @settingsHouseholdRoleOwner.
-  ///
-  /// In en, this message translates to:
-  /// **'owner'**
-  String get settingsHouseholdRoleOwner;
-
-  /// No description provided for @settingsHouseholdRolePartner.
-  ///
-  /// In en, this message translates to:
-  /// **'partner'**
-  String get settingsHouseholdRolePartner;
-
-  /// No description provided for @settingsHouseholdRoleGuest.
-  ///
-  /// In en, this message translates to:
-  /// **'guest'**
-  String get settingsHouseholdRoleGuest;
-
-  /// No description provided for @settingsHouseholdShareLevelFull.
-  ///
-  /// In en, this message translates to:
-  /// **'full access'**
-  String get settingsHouseholdShareLevelFull;
-
-  /// No description provided for @settingsHouseholdShareLevelReadOnly.
-  ///
-  /// In en, this message translates to:
-  /// **'read-only'**
-  String get settingsHouseholdShareLevelReadOnly;
-
-  /// No description provided for @settingsHouseholdShareNotShared.
-  ///
-  /// In en, this message translates to:
-  /// **'not shared'**
-  String get settingsHouseholdShareNotShared;
 
   /// No description provided for @settingsDomainFinance.
   ///
@@ -10346,48 +10196,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Education'**
   String get settingsDomainEducation;
-
-  /// No description provided for @settingsHouseholdGenerateInviteLoading.
-  ///
-  /// In en, this message translates to:
-  /// **'Generating invite code…'**
-  String get settingsHouseholdGenerateInviteLoading;
-
-  /// No description provided for @settingsHouseholdGenerateInvite.
-  ///
-  /// In en, this message translates to:
-  /// **'Generate invite code'**
-  String get settingsHouseholdGenerateInvite;
-
-  /// No description provided for @settingsHouseholdInviteHintQuote.
-  ///
-  /// In en, this message translates to:
-  /// **'\"The code is valid for 72 hours. A new member only sees the permissions you grant.\"'**
-  String get settingsHouseholdInviteHintQuote;
-
-  /// No description provided for @settingsHouseholdShareCodeQuote.
-  ///
-  /// In en, this message translates to:
-  /// **'\"Share this code — valid until one person joins.\"'**
-  String get settingsHouseholdShareCodeQuote;
-
-  /// No description provided for @settingsHouseholdCodeValid72h.
-  ///
-  /// In en, this message translates to:
-  /// **'Valid for 72 hours'**
-  String get settingsHouseholdCodeValid72h;
-
-  /// No description provided for @settingsHouseholdCopyButton.
-  ///
-  /// In en, this message translates to:
-  /// **'Copy'**
-  String get settingsHouseholdCopyButton;
-
-  /// No description provided for @settingsHouseholdShareButton.
-  ///
-  /// In en, this message translates to:
-  /// **'Share'**
-  String get settingsHouseholdShareButton;
 
   /// No description provided for @settingsMemoryHero.
   ///
@@ -11795,12 +11603,6 @@ abstract class AppLocalizations {
   /// **'Reset link sent to {email}'**
   String authResetLinkSent(Object email);
 
-  /// No description provided for @authResetFailed.
-  ///
-  /// In en, this message translates to:
-  /// **'Could not send reset: {error}'**
-  String authResetFailed(Object error);
-
   /// No description provided for @categoriesValueWithUnit.
   ///
   /// In en, this message translates to:
@@ -11920,18 +11722,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{count} items'**
   String onboardingItemsCount(Object count);
-
-  /// No description provided for @onboardingSetupFailedRetry.
-  ///
-  /// In en, this message translates to:
-  /// **'Setup failed: {error}. Try again.'**
-  String onboardingSetupFailedRetry(Object error);
-
-  /// No description provided for @onboardingSetupFailed.
-  ///
-  /// In en, this message translates to:
-  /// **'Setup failed: {error}'**
-  String onboardingSetupFailed(Object error);
 
   /// No description provided for @programsDurationDays.
   ///
@@ -14045,6 +13835,54 @@ abstract class AppLocalizations {
   /// **'We couldn\'t complete this request. Try again.'**
   String get authErrorUnavailable;
 
+  /// No description provided for @authErrorCaptchaFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The security check didn\'t pass. Try again.'**
+  String get authErrorCaptchaFailed;
+
+  /// No description provided for @authCaptchaLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Security check'**
+  String get authCaptchaLabel;
+
+  /// No description provided for @authCheckEmailTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Check your email'**
+  String get authCheckEmailTitle;
+
+  /// No description provided for @authCheckEmailBody.
+  ///
+  /// In en, this message translates to:
+  /// **'We sent a confirmation link to {email}. Open it to finish setting up your account.'**
+  String authCheckEmailBody(Object email);
+
+  /// No description provided for @authCheckEmailResend.
+  ///
+  /// In en, this message translates to:
+  /// **'Resend email'**
+  String get authCheckEmailResend;
+
+  /// No description provided for @authCheckEmailResendIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Resend in {seconds} s'**
+  String authCheckEmailResendIn(int seconds);
+
+  /// No description provided for @authCheckEmailResent.
+  ///
+  /// In en, this message translates to:
+  /// **'Email sent again.'**
+  String get authCheckEmailResent;
+
+  /// No description provided for @authCheckEmailChange.
+  ///
+  /// In en, this message translates to:
+  /// **'Use a different address'**
+  String get authCheckEmailChange;
+
   /// No description provided for @authErrorNotInThisVersion.
   ///
   /// In en, this message translates to:
@@ -14642,7 +14480,7 @@ abstract class AppLocalizations {
   /// No description provided for @pw2RowTrackers.
   ///
   /// In en, this message translates to:
-  /// **'Custom trackers'**
+  /// **'Custom measurements'**
   String get pw2RowTrackers;
 
   /// No description provided for @pw2RowAiJournal.
@@ -14752,6 +14590,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Go Premium'**
   String get pw2GoPro;
+
+  /// No description provided for @pw2AlreadyPremium.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'re already Premium'**
+  String get pw2AlreadyPremium;
 
   /// No description provided for @pw2GoPlus.
   ///
@@ -15692,7 +15536,7 @@ abstract class AppLocalizations {
   /// Exact limited coverage of the existing Hive JSON backup; it does not include module databases or all app data.
   ///
   /// In en, this message translates to:
-  /// **'Includes tracker categories, tracker entries, tracker plans, journal entries and deletion records only. Module databases and other app data are not included. This is not a complete LifeOS backup.'**
+  /// **'Includes measurement categories, measurement entries, measurement plans, journal entries and deletion records only. Module databases and other app data are not included. This is not a complete LifeOS backup.'**
   String get backupPartialScopeNotice;
 
   /// Discloses plaintext app-container storage, no file sharing/cloud transfer here, and loss on uninstall/device loss.
@@ -15896,7 +15740,7 @@ abstract class AppLocalizations {
   /// No description provided for @privacySyncBody1.
   ///
   /// In en, this message translates to:
-  /// **'If you enable cloud sync for a signed-in account, supported trackers and entries are copied to that account.'**
+  /// **'If you enable cloud sync for a signed-in account, supported measurements and entries are copied to that account.'**
   String get privacySyncBody1;
 
   /// No description provided for @privacySyncBody2.
@@ -17210,13 +17054,13 @@ abstract class AppLocalizations {
   /// No description provided for @trackersTitle.
   ///
   /// In en, this message translates to:
-  /// **'Trackers'**
+  /// **'Measurements'**
   String get trackersTitle;
 
   /// No description provided for @trackersAddTooltip.
   ///
   /// In en, this message translates to:
-  /// **'Add tracker'**
+  /// **'Add measurement'**
   String get trackersAddTooltip;
 
   /// No description provided for @trackersSegmentActive.
@@ -17234,13 +17078,13 @@ abstract class AppLocalizations {
   /// No description provided for @trackersEmptyActive.
   ///
   /// In en, this message translates to:
-  /// **'No trackers yet.'**
+  /// **'No measurements yet.'**
   String get trackersEmptyActive;
 
   /// No description provided for @trackersEmptyArchived.
   ///
   /// In en, this message translates to:
-  /// **'No archived trackers.'**
+  /// **'No archived measurements.'**
   String get trackersEmptyArchived;
 
   /// No description provided for @trackersMenuEdit.
@@ -17300,13 +17144,13 @@ abstract class AppLocalizations {
   /// No description provided for @trackersSheetNewTitle.
   ///
   /// In en, this message translates to:
-  /// **'New Tracker'**
+  /// **'New Measurement'**
   String get trackersSheetNewTitle;
 
   /// No description provided for @trackersSheetEditTitle.
   ///
   /// In en, this message translates to:
-  /// **'Edit Tracker'**
+  /// **'Edit Measurement'**
   String get trackersSheetEditTitle;
 
   /// No description provided for @trackersFieldTitle.
@@ -17576,19 +17420,19 @@ abstract class AppLocalizations {
   /// No description provided for @trackerDetailRestoreExplanation.
   ///
   /// In en, this message translates to:
-  /// **'Restoring adds the same value, date and note back to this tracker.'**
+  /// **'Restoring adds the same value, date and note back to this measurement.'**
   String get trackerDetailRestoreExplanation;
 
   /// No description provided for @trackerDetailTitle.
   ///
   /// In en, this message translates to:
-  /// **'Tracker'**
+  /// **'Measurement'**
   String get trackerDetailTitle;
 
   /// No description provided for @trackerDetailNotFound.
   ///
   /// In en, this message translates to:
-  /// **'Tracker not found'**
+  /// **'Measurement not found'**
   String get trackerDetailNotFound;
 
   /// No description provided for @trackerDetailAddEntryTooltip.
@@ -17624,7 +17468,7 @@ abstract class AppLocalizations {
   /// No description provided for @trackerDetailDeleteDialogBody.
   ///
   /// In en, this message translates to:
-  /// **'This will remove the entry from your tracker.'**
+  /// **'This will remove the entry from your measurement.'**
   String get trackerDetailDeleteDialogBody;
 
   /// No description provided for @trackerDetailButtonCancel.
@@ -17864,7 +17708,7 @@ abstract class AppLocalizations {
   /// No description provided for @archiveDeleteOneBody.
   ///
   /// In en, this message translates to:
-  /// **'This action cannot be undone. This tracker, its entries and plans will be deleted. Cloud deletion requires a connection and will remain pending until confirmed.'**
+  /// **'This action cannot be undone. This measurement, its entries and plans will be deleted. Cloud deletion requires a connection and will remain pending until confirmed.'**
   String get archiveDeleteOneBody;
 
   /// No description provided for @archiveDeleteManyTitle.
@@ -17876,7 +17720,7 @@ abstract class AppLocalizations {
   /// No description provided for @archiveDeleteManyBody.
   ///
   /// In en, this message translates to:
-  /// **'This action cannot be undone. These trackers, their entries and plans will be deleted. Cloud deletion requires a connection and will remain pending until confirmed.'**
+  /// **'This action cannot be undone. These measurements, their entries and plans will be deleted. Cloud deletion requires a connection and will remain pending until confirmed.'**
   String get archiveDeleteManyBody;
 
   /// No description provided for @archiveRemotePending.
@@ -19217,18 +19061,6 @@ abstract class AppLocalizations {
   /// **'Path copied'**
   String get diagnosticsPathCopied;
 
-  /// No description provided for @settingsHouseholdBackToSettings.
-  ///
-  /// In en, this message translates to:
-  /// **'Settings'**
-  String get settingsHouseholdBackToSettings;
-
-  /// No description provided for @settingsHouseholdCodeCopiedSnack.
-  ///
-  /// In en, this message translates to:
-  /// **'Code copied to clipboard'**
-  String get settingsHouseholdCodeCopiedSnack;
-
   /// No description provided for @aiJournalTitle.
   ///
   /// In en, this message translates to:
@@ -19288,12 +19120,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'AI is not enabled. Your text is kept; manual entry remains available.'**
   String get aiJournalCloudDisabled;
-
-  /// No description provided for @routinesBuilderSaveFailedSnack.
-  ///
-  /// In en, this message translates to:
-  /// **'Couldn\'t save: {error}'**
-  String routinesBuilderSaveFailedSnack(String error);
 
   /// No description provided for @healthNoTrainingYet.
   ///
@@ -20636,7 +20462,7 @@ abstract class AppLocalizations {
   /// No description provided for @paywallLabelTrackers.
   ///
   /// In en, this message translates to:
-  /// **'Trackers'**
+  /// **'Measurements'**
   String get paywallLabelTrackers;
 
   /// No description provided for @paywallLabelCrossDomain.
@@ -21416,7 +21242,7 @@ abstract class AppLocalizations {
   /// No description provided for @routerMissingTrackerId.
   ///
   /// In en, this message translates to:
-  /// **'Missing tracker id'**
+  /// **'Missing measurement id'**
   String get routerMissingTrackerId;
 
   /// No description provided for @routerMissingTaskId.
@@ -26040,6 +25866,78 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Restart the app. If it keeps happening, contact support.'**
   String get appFailureUnknownAction;
+
+  /// No description provided for @consentCardTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Permission needed'**
+  String get consentCardTitle;
+
+  /// No description provided for @consentCardBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This request includes {classes} data. You need to allow it before it can be sent.'**
+  String consentCardBody(String classes);
+
+  /// No description provided for @consentCardOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Open permissions'**
+  String get consentCardOpen;
+
+  /// No description provided for @consentCardClassNormal.
+  ///
+  /// In en, this message translates to:
+  /// **'everyday'**
+  String get consentCardClassNormal;
+
+  /// No description provided for @consentCardClassHealth.
+  ///
+  /// In en, this message translates to:
+  /// **'health'**
+  String get consentCardClassHealth;
+
+  /// No description provided for @consentCardClassFinance.
+  ///
+  /// In en, this message translates to:
+  /// **'finance'**
+  String get consentCardClassFinance;
+
+  /// No description provided for @consentCardClassRelationships.
+  ///
+  /// In en, this message translates to:
+  /// **'relationship'**
+  String get consentCardClassRelationships;
+
+  /// Settings screen section label: account group.
+  ///
+  /// In en, this message translates to:
+  /// **'Account'**
+  String get settingsGroupAccount;
+
+  /// Settings screen section label: the user's own data group.
+  ///
+  /// In en, this message translates to:
+  /// **'My data'**
+  String get settingsGroupMyData;
+
+  /// Settings screen section label: privacy and consent group.
+  ///
+  /// In en, this message translates to:
+  /// **'Privacy and consent'**
+  String get settingsGroupPrivacyConsent;
+
+  /// Settings screen section label: appearance and language group.
+  ///
+  /// In en, this message translates to:
+  /// **'Appearance and language'**
+  String get settingsGroupAppearanceLanguage;
+
+  /// Settings screen section label: subscription group.
+  ///
+  /// In en, this message translates to:
+  /// **'Subscription'**
+  String get settingsGroupSubscription;
 }
 
 class _AppLocalizationsDelegate

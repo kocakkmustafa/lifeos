@@ -3,7 +3,7 @@ import 'dart:async';
 import 'package:uuid/uuid.dart';
 
 import 'package:lifeos/core/services/provider_credential_store.dart';
-import 'package:lifeos/core/storage/hive_service.dart';
+import 'package:lifeos/core/storage/personal_meta_box.dart';
 
 enum ProviderCredentialStateKind {
   notConfigured,
@@ -107,21 +107,43 @@ abstract interface class ProviderBindingLedger {
 final class HiveProviderBindingLedger implements ProviderBindingLedger {
   const HiveProviderBindingLedger();
 
-  @override
-  Future<String?> readCurrentBinding() async =>
-      HiveService.readProviderAccountBinding();
+  // YENİ-10g: iki anahtar da şifreli `app_meta_personal` kutusunda.
+  static const _bindingKey = 'providerCredentialAccountBinding';
+  static const _deniedKey = 'providerCredentialDenied';
 
   @override
-  Future<void> writeCurrentBinding(String? value) =>
-      HiveService.writeProviderAccountBinding(value);
+  Future<String?> readCurrentBinding() async {
+    try {
+      final value = PersonalMetaBox.read()[_bindingKey];
+      return value is String && value.isNotEmpty ? value : null;
+    } catch (_) {
+      return null;
+    }
+  }
 
   @override
-  Future<bool> readDenied(ProviderId provider) async =>
-      HiveService.readProviderCredentialDenied(provider.name);
+  Future<void> writeCurrentBinding(String? value) => value == null
+      ? PersonalMetaBox.remove(_bindingKey)
+      : PersonalMetaBox.write({_bindingKey: value});
 
   @override
-  Future<void> writeDenied(ProviderId provider, bool denied) =>
-      HiveService.writeProviderCredentialDenied(provider.name, denied);
+  Future<bool> readDenied(ProviderId provider) async {
+    try {
+      final denied = PersonalMetaBox.read()[_deniedKey];
+      return denied is Map && denied[provider.name] == true;
+    } catch (_) {
+      return true;
+    }
+  }
+
+  @override
+  Future<void> writeDenied(ProviderId provider, bool denied) {
+    final current = Map<String, dynamic>.from(
+      (PersonalMetaBox.read()[_deniedKey] as Map?) ?? const {},
+    );
+    current[provider.name] = denied;
+    return PersonalMetaBox.write({_deniedKey: current});
+  }
 }
 
 final class ProviderBindingUnavailable implements Exception {

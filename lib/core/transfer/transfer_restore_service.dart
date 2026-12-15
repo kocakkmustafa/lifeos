@@ -145,7 +145,28 @@ class HiveBoxTransferValidator implements TransferHiveValidator {
     // korunur (hive_service.dart `_appMetaKeysSurvivingWipe`).
     'entitlementScopeAdopted',
     'entitlementAdoptedBy',
+    // LIFE-245: profil/seri sahiplenme işareti; açılışta, devralınacak bir
+    // şey yokken bile yazılır. KURULUMU anlatır, kişiyi değil (aynı gerekçe,
+    // `_appMetaKeysSurvivingWipe`).
+    'profileStreakScopeAdopted',
+    'profileStreakAdoptedBy',
+    // LIFE-246: sağlık günlüğü sahiplenme işareti; aynı gerekçe (kurulumu
+    // anlatır, kişiyi değil; açılışta devralınacak bir şey yokken de yazılır).
+    'healthEntriesScopeAdopted',
+    'healthEntriesAdoptedBy',
+    // LIFE-247: misafir verisinin cihazın İLK hesabına bir kez geçtiğinin
+    // kaydı (sahip kapsamı + birim durumları); kurulumu anlatır, kişiyi değil;
+    // aynı gerekçeyle silmede korunur (`_appMetaKeysSurvivingWipe`).
+    'guestDataClaim',
+    // LIFE-249: günlük (`journal_entries`) sahiplenme işareti; aynı gerekçe
+    // (kurulumu anlatır; `JournalStore.adopt` yazar, silmede korunur).
+    'journalScopeAdopted',
+    'journalAdoptedBy',
     'medicalDisclaimerAccepted',
+    // LIFE-036: 18+ kapısı yalnız SONUCU ('adult'|'under18') saklar; kurulumun
+    // erişim durumunu anlatır, kişiyi değil (yaş/ay saklanmaz). Geri yüklemeden
+    // önce zorunlu olarak yazıldığı için "yerel veri var" sayılmamalı.
+    'ageDeclaration',
     'uiLocaleTag',
     'appearanceTheme',
     'reduceGlass',
@@ -167,8 +188,13 @@ class HiveBoxTransferValidator implements TransferHiveValidator {
   /// Gerekçe (kurulumu mu kişiyi mi anlatır): hepsi kişinin girdisini, seçimini
   /// ya da kullanım geçmişini taşır (profil, hedefler, hatırlatıcılar, PERMA/
   /// SWLS/OKR/alışkanlık kayıtları, sağlık eşitleme zamanı, inceleme istemi
-  /// sayacı, sağlayıcı/yerel yapay zekâ rızası) ya da yalnız geliştirici/E2E
-  /// kancasıdır (`debugPremiumOverride`, `e2eAuthUser`); belirsizde "kişiyi
+  /// sayacı, sağlayıcı/yerel yapay zekâ rızası) ya da yalnız E2E kancasıdır
+  /// (`e2eAuthUser`: yalnız `kE2E` derlemesinde yazılır, üretimde yazılamaz).
+  /// YENİ-10h'den beri `PersonalMetaBox.keys` içindeki her anahtar (su
+  /// hedefi/hatırlatma, sağlık eşitleme zamanı, inceleme sayacı, yerel yapay
+  /// zekâ rızası, geliştirici kancası ve önceki dilimlerin anahtarları)
+  /// şifreli `app_meta_personal` kutusuna yazılır; eski 1.6.x verisi için
+  /// burada kalır; belirsizde "kişiyi
   /// anlatır" seçilir çünkü yanlış yön veriyi ezmek olur.
   static const Set<String> appMetaUserKeys = {
     'userProfile',

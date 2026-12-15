@@ -22,6 +22,7 @@ import 'package:lifeos/core/sync/resync_backup_restore.dart';
 import 'package:lifeos/core/sync/sync_quota.dart';
 import 'package:lifeos/core/storage/hive_service.dart';
 import 'package:lifeos/features/paywall/entitlement_repair_banner.dart';
+import 'package:lifeos/core/error/app_failure.dart';
 import 'package:lifeos/core/error/app_failure_from.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/shared/widgets/failure_detail.dart';
@@ -36,9 +37,9 @@ import 'package:lifeos/core/security/app_lock.dart';
 
 /// `/settings` — Ben hub'ı, Gümüş Erik (tuval Ben / Ben1).
 ///
-/// Dok sekmesidir (geri yok). Görünüm kartı + bölümler: HESAP, YAPAY ZEKÂ
-/// (AI yokken nötr "Koçluk ve hafıza"), VERİ, GİZLİLİK VE DESTEK, HESAP
-/// İŞLEMLERİ. Her bölüm tek [LifeCard]; satırlar [LifeRow] (>=56 dp).
+/// Dok sekmesidir (geri yok). 5 grup: HESAP, VERİLERİM, GİZLİLİK VE RIZA,
+/// GÖRÜNÜM VE DİL, ABONELİK. Her bölüm tek [LifeCard]; satırlar [LifeRow]
+/// (>=56 dp).
 /// Mevcut hiçbir rota kaldırılmadı; koşullu satırlar aynı koşulla durur.
 class SettingsScreen extends ConsumerWidget {
   const SettingsScreen({super.key});
@@ -64,19 +65,13 @@ class SettingsScreen extends ConsumerWidget {
       child: ListView(
         padding: const EdgeInsets.fromLTRB(16, 12, 16, 32),
         children: [
-          _SectionLabel(s.aSectionAppearance),
-          const LanguageControls(),
-          const SizedBox(height: 12),
-          const AppearanceControls(),
-          const SizedBox(height: 12),
           // LIFEOS-P0-05: the production consumer of isEntitlementVerified.
           // Renders nothing unless a paid entitlement has gone unconfirmed
-          // past the grace window; it never gates anything.
+          // past the grace window; it never gates anything. Kept at the very
+          // top (YENİ-20a) so the repair path is visible without scrolling.
           const EntitlementRepairBanner(),
-          // NOT: Tema seçimi AppearanceControls içinde (Sistem/Açık/Koyu).
-
-          // ── Hesap ────────────────────────────────────────
-          _SectionLabel(s.aSectionAccount),
+          // ── 1 · Hesap ────────────────────────────────────
+          _SectionLabel(l10n.settingsGroupAccount),
           _Section([
             _r(
               l10n.settingsRowIdentityTitle,
@@ -98,86 +93,21 @@ class SettingsScreen extends ConsumerWidget {
                 () => context.push('/auth'),
               ),
             _r(
-              l10n.settingsRowPlansTitle,
-              l10n.settingsRowPlansSub,
-              () => context.push('/paywall'),
-            ),
-            _r(
               l10n.providerKeysTitle,
               l10n.providerKeysSubtitle,
               () => _showProviderList(context, ref),
             ),
             // v2 C dalgası (2026-07-29): Hane satırı söküldü — sunucu tarafı
             // üretime hiç uygulanmadı (L-041); kodda yok, eklenmez.
-          ]),
-
-          // ── Yapay zekâ (AI yokken nötr ad) ───────────────
-          _SectionLabel(aiOn ? s.aSectionAi : s.aSectionCoaching),
-          _Section([
-            // AI yokken (bayrak kapalı ya da gateway erişilemez) "AI" demeyen
-            // nötr adlar: hafıza yerel, onaylı içgörülerden türer.
             _r(
-              watchAiAvailable(ref)
-                  ? l10n.settingsRowMentorPersonaTitle
-                  : l10n.settingsRowCoachingTitle,
-              watchAiAvailable(ref)
-                  ? l10n.settingsRowMentorPersonaSub
-                  : l10n.settingsRowCoachingSub,
-              () => context.push('/settings/mentor-persona'),
-            ),
-            _r(
-              watchAiAvailable(ref)
-                  ? l10n.settingsRowAiMemoryTitle
-                  : l10n.settingsRowMemoryTitle,
-              watchAiAvailable(ref)
-                  ? l10n.settingsRowAiMemorySub
-                  : l10n.settingsRowMemorySub,
-              () => context.push('/settings/ai-memory'),
-            ),
-            _r(
-              l10n.todayFocusTitle,
-              l10n.todayFocusSub,
-              () => context.push('/settings/today-focus'),
-            ),
-            // FK3: kişi kartları yalnız cihazda; K3 kapalıysa ekran açıklar.
-            _r(
-              l10n.peopleTitle,
-              l10n.peopleSettingsSub,
-              () => context.push('/settings/people'),
-            ),
-            // K6-A: sunucu canlı ve kurucu onaylı olana kadar bayrakla gizli.
-            if (McpConfig.enabled)
-              _r(
-                l10n.mcpSettingsTitle,
-                l10n.mcpSettingsSub,
-                () => context.push('/settings/mcp'),
-              ),
-            _r(
-              l10n.settingsRowBrainSetupTitle,
-              l10n.settingsRowBrainSetupSub,
-              () => context.push('/brain/setup'),
-            ),
-            _r(
-              l10n.settingsRowBrainInsightsTitle,
-              l10n.settingsRowBrainInsightsSub,
-              () => context.push('/brain/insights'),
-            ),
-            // Z-Report processing needs online AI; hidden until it is live.
-            if (aiOn)
-              _r(
-                l10n.settingsRowZReportTitle,
-                l10n.settingsRowZReportSub,
-                () => context.push('/brain/z-report'),
-              ),
-            _r(
-              l10n.settingsRowBrainSettingsTitle,
-              l10n.settingsRowBrainSettingsSub,
-              () => context.push('/brain/settings'),
+              l10n.settingsRowDeleteAccountTitle,
+              l10n.settingsRowDeleteAccountSub,
+              () => _showDeleteAccountDialog(context, ref),
             ),
           ]),
 
-          // ── Veri ─────────────────────────────────────────
-          _SectionLabel(s.aSectionData),
+          // ── 2 · Verilerim (eski Veri + AI/Koçluk'tan hafıza/beyin) ──
+          _SectionLabel(l10n.settingsGroupMyData),
           _Section([
             _r(
               l10n.settingsRowRoutinesTitle,
@@ -268,20 +198,19 @@ class SettingsScreen extends ConsumerWidget {
                   final err = (meta['lastSyncError'] as String?) ?? '';
                   if (context.mounted) {
                     messenger.showSnackBar(
-                      SnackBar(
-                        content: Text(
-                          quotaFull
-                              ? l10n.settingsSyncQuotaSnack
-                              : failed
-                              ? l10n.settingsSyncFailedSnack(
-                                  err.length > 80
-                                      ? '${err.substring(0, 80)}…'
-                                      : err,
-                                )
-                              : l10n.settingsSyncDoneSnack,
-                        ),
-                        duration: const Duration(seconds: 4),
-                      ),
+                      failed && !quotaFull
+                          ? failureSnackBar(
+                              context,
+                              UnknownFailure(cause: err.isEmpty ? null : err),
+                            )
+                          : SnackBar(
+                              content: Text(
+                                quotaFull
+                                    ? l10n.settingsSyncQuotaSnack
+                                    : l10n.settingsSyncDoneSnack,
+                              ),
+                              duration: const Duration(seconds: 4),
+                            ),
                     );
                   }
                 },
@@ -337,10 +266,49 @@ class SettingsScreen extends ConsumerWidget {
               l10n.settingsRowArchiveSub,
               () => context.push('/settings/archive-center'),
             ),
+            // AI yokken (bayrak kapalı ya da gateway erişilemez) "AI" demeyen
+            // nötr adlar: hafıza yerel, onaylı içgörülerden türer.
+            _r(
+              watchAiAvailable(ref)
+                  ? l10n.settingsRowAiMemoryTitle
+                  : l10n.settingsRowMemoryTitle,
+              watchAiAvailable(ref)
+                  ? l10n.settingsRowAiMemorySub
+                  : l10n.settingsRowMemorySub,
+              () => context.push('/settings/ai-memory'),
+            ),
+            // FK3: kişi kartları yalnız cihazda; K3 kapalıysa ekran açıklar.
+            _r(
+              l10n.peopleTitle,
+              l10n.peopleSettingsSub,
+              () => context.push('/settings/people'),
+            ),
+            _r(
+              l10n.settingsRowBrainSetupTitle,
+              l10n.settingsRowBrainSetupSub,
+              () => context.push('/brain/setup'),
+            ),
+            _r(
+              l10n.settingsRowBrainInsightsTitle,
+              l10n.settingsRowBrainInsightsSub,
+              () => context.push('/brain/insights'),
+            ),
+            // Z-Report processing needs online AI; hidden until it is live.
+            if (aiOn)
+              _r(
+                l10n.settingsRowZReportTitle,
+                l10n.settingsRowZReportSub,
+                () => context.push('/brain/z-report'),
+              ),
+            _r(
+              l10n.settingsRowBrainSettingsTitle,
+              l10n.settingsRowBrainSettingsSub,
+              () => context.push('/brain/settings'),
+            ),
           ]),
 
-          // ── Gizlilik ve destek ───────────────────────────
-          _SectionLabel(s.aSectionPrivacy),
+          // ── 3 · Gizlilik ve rıza ─────────────────────────
+          _SectionLabel(l10n.settingsGroupPrivacyConsent),
           _Section([
             _r(
               l10n.settingsRowYourDataTitle,
@@ -353,16 +321,13 @@ class SettingsScreen extends ConsumerWidget {
               l10n.settingsRowPrivacySub,
               () => context.push('/settings/privacy'),
             ),
-            _r(
-              l10n.settingsRowPrivacyPolicyTitle,
-              l10n.settingsRowPrivacyPolicySub,
-              () => context.push('/legal/privacy'),
-            ),
-            _r(
-              l10n.settingsRowTermsTitle,
-              l10n.settingsRowTermsSub,
-              () => context.push('/legal/terms'),
-            ),
+            // K6-A: sunucu canlı ve kurucu onaylı olana kadar bayrakla gizli.
+            if (McpConfig.enabled)
+              _r(
+                l10n.mcpSettingsTitle,
+                l10n.mcpSettingsSub,
+                () => context.push('/settings/mcp'),
+              ),
             _r(
               l10n.settingsRowDiagnosticsTitle,
               l10n.settingsRowDiagnosticsSub,
@@ -373,15 +338,49 @@ class SettingsScreen extends ConsumerWidget {
               l10n.settingsRowHealthLogsSub,
               () => context.push('/settings/health-logs'),
             ),
+            _r(
+              l10n.settingsRowPrivacyPolicyTitle,
+              l10n.settingsRowPrivacyPolicySub,
+              () => context.push('/legal/privacy'),
+            ),
+            _r(
+              l10n.settingsRowTermsTitle,
+              l10n.settingsRowTermsSub,
+              () => context.push('/legal/terms'),
+            ),
           ]),
 
-          // ── Hesap işlemleri ──────────────────────────────
-          _SectionLabel(s.aSectionAccountActions),
+          // ── 4 · Görünüm ve dil ───────────────────────────
+          _SectionLabel(l10n.settingsGroupAppearanceLanguage),
+          const LanguageControls(),
+          const SizedBox(height: 12),
+          const AppearanceControls(),
+          // NOT: Tema seçimi AppearanceControls içinde (Sistem/Açık/Koyu).
+          const SizedBox(height: 12),
           _Section([
             _r(
-              l10n.settingsRowDeleteAccountTitle,
-              l10n.settingsRowDeleteAccountSub,
-              () => _showDeleteAccountDialog(context, ref),
+              watchAiAvailable(ref)
+                  ? l10n.settingsRowMentorPersonaTitle
+                  : l10n.settingsRowCoachingTitle,
+              watchAiAvailable(ref)
+                  ? l10n.settingsRowMentorPersonaSub
+                  : l10n.settingsRowCoachingSub,
+              () => context.push('/settings/mentor-persona'),
+            ),
+            _r(
+              l10n.todayFocusTitle,
+              l10n.todayFocusSub,
+              () => context.push('/settings/today-focus'),
+            ),
+          ]),
+
+          // ── 5 · Abonelik ─────────────────────────────────
+          _SectionLabel(l10n.settingsGroupSubscription),
+          _Section([
+            _r(
+              l10n.settingsRowPlansTitle,
+              l10n.settingsRowPlansSub,
+              () => context.push('/paywall'),
             ),
           ]),
 
@@ -443,12 +442,9 @@ class SettingsScreen extends ConsumerWidget {
       if (meta['syncStatus'] == 'error') {
         final err = (meta['lastSyncError'] as String?) ?? '';
         messenger.showSnackBar(
-          SnackBar(
-            content: Text(
-              l10n.settingsSyncFailedSnack(
-                err.length > 80 ? '${err.substring(0, 80)}…' : err,
-              ),
-            ),
+          failureSnackBar(
+            context,
+            UnknownFailure(cause: err.isEmpty ? null : err),
           ),
         );
       }
@@ -646,14 +642,34 @@ class SettingsScreen extends ConsumerWidget {
           ),
           TextButton(
             onPressed: () async {
-              await service.importUnverified(provider, controller.text);
+              try {
+                await service.importUnverified(provider, controller.text);
+              } catch (_) {
+                if (context.mounted) {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(
+                      content: Text(l10n.providerStateStorageUnavailable),
+                    ),
+                  );
+                }
+              }
               if (dialogContext.mounted) Navigator.pop(dialogContext);
             },
             child: Text(l10n.providerSaveUnverified),
           ),
           ElevatedButton(
             onPressed: () async {
-              await service.replaceAndVerify(provider, controller.text);
+              try {
+                await service.replaceAndVerify(provider, controller.text);
+              } catch (_) {
+                if (context.mounted) {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(
+                      content: Text(l10n.providerStateStorageUnavailable),
+                    ),
+                  );
+                }
+              }
               if (dialogContext.mounted) Navigator.pop(dialogContext);
             },
             child: Text(l10n.providerVerify),

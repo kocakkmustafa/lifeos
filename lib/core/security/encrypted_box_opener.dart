@@ -1,8 +1,22 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 import 'package:hive_ce/hive.dart';
 
 import 'package:lifeos/core/storage/hive_service.dart';
 import 'package:lifeos/core/security/hive_encryption_service.dart';
+import 'package:lifeos/core/security/hive_key_cross_guard.dart';
+import 'package:lifeos/core/security/local_data_key_missing.dart';
+
+/// LIFE-234: anahtar alınamadığı için kutu açılmadı (düz metin açılış reddedildi).
+/// `StateError` alt tipidir; var olan `on StateError`/`throwsStateError`
+/// çağıranlar aynen çalışır.
+class EncryptedBoxKeyUnavailableException extends StateError {
+  EncryptedBoxKeyUnavailableException(super.message, {this.cause});
+
+  /// Anahtar okuma hatası (varsa; örn. `LocalDataKeyMissingException`).
+  final Object? cause;
+}
 
 /// v2 L-088 + Hive güvenlik dalgası (2026-07-29).
 ///
@@ -25,10 +39,10 @@ import 'package:lifeos/core/security/hive_encryption_service.dart';
 ///     [registerExternallyEncrypted] ile deftere işler — bir feature repo
 ///     yarış anında aynı kutuyu düz metin açıp Hive'ın "kurtarma" davranışına
 ///     kurban edemez.
-///   • Cipher üretilemiyorsa (keychain arızası): kutu defterde KAYITLIYSA
-///     hiç açılmaz (FIRLATIR) — düz açmak içeriğini yok ederdi (P0-1).
-///     Kayıtsız (hiç şifrelenmemiş) kutu düz açılır ve defter kaydı
-///     DÜŞÜLMEZ ki anahtar dönünce göç yine çalışsın.
+///   • Cipher üretilemiyorsa (keychain arızası, LIFE-234): HİÇBİR kutu açılmaz,
+///     [EncryptedBoxKeyUnavailableException] FIRLATIR (StateError alt tipi).
+///     Eskiden kayıtsız kutu düz açılırdı; artık açılmaz. Defter kaydı
+///     değişmez, anahtar dönünce açılış/göç normal çalışır.
 ///   • Şifreli her açılış `crashRecovery: false` ile yapılır (F2): checksum
 ///     uymayan kutuyu Hive sessizce `truncate(0)` etmek yerine HiveError
 ///     fırlatır — sessiz imha yerine kurtarılabilir hata.
@@ -45,18 +59,52 @@ class EncryptedBoxOpener {
   @visibleForTesting
   static Future<HiveAesCipher?> Function()? debugCipherProvider;
 
-  static Future<HiveAesCipher?> _cipher() async {
+  /// LIFE-234: anahtar alınamazsa (her tür hata, `LocalDataKeyMissingException`
+  /// dahil) ya da sağlayıcı null dönerse FIRLATIR; kutu asla düz metin
+  /// açılmaz. Özellik, açılış hazırlığındaki var olan hata/kurtarma yoluna
+  /// düşer; anahtar dönünce kutu şifreli açılır/göçer.
+  static Future<HiveAesCipher> _cipher() async {
+    final HiveAesCipher? cipher;
     try {
-      if (debugCipherProvider != null) return await debugCipherProvider!();
-      return await HiveEncryptionService.getEncryptionCipher(
-        encryptedDataPresent: await HiveService.encryptedBoxDataPresentOnDisk(),
+      if (debugCipherProvider != null) {
+        cipher = await debugCipherProvider!();
+      } else {
+        cipher = await HiveEncryptionService.getEncryptionCipher(
+          // LIFE-243: init ile aynı bileşik kanıt (Hive kutuları + DB çapraz
+          // koruma).
+          encryptedDataPresent: await HiveKeyCrossGuard.hiveKeyLossEvidence(
+            boxDataPresent: await HiveService.encryptedBoxDataPresentOnDisk(),
+          ),
+        );
+      }
+    } on LocalDataKeyMissingException catch (e) {
+      // LIFE-244: çapraz korumanın kapalı kapısı düz metne dönmez.
+      // LIFE-234: tipli hata (StateError alt tipi), neden taşınır.
+      throw EncryptedBoxKeyUnavailableException(
+        'Encrypted box key is missing; refusing plaintext: $e',
+        cause: e,
+      );
+    } on HiveKeyUnavailableException catch (e) {
+      // LIFE-244: anahtar OKUNAMADI; hassas kutu şifresiz açılmaz.
+      // LIFE-234: tipli hata (StateError alt tipi), neden taşınır.
+      throw EncryptedBoxKeyUnavailableException(
+        'Encrypted box key unreadable; refusing plaintext: $e',
+        cause: e,
       );
     } catch (e) {
-      // Fırlatmak, kutuyu kullanan ÖZELLİĞİ tamamen öldürürdü; düz metin
-      // açılış mevcut (eski) davranıştır ve ayrıca merkezî uyarıya düşer.
-      debugPrint('EncryptedBoxOpener: cipher alınamadı → düz metin: $e');
-      return null;
+      // LIFE-234: diğer her anahtar hatasında da kutu düz metin açılmaz.
+      debugPrint('EncryptedBoxOpener: cipher alınamadı → kutu açılmaz: $e');
+      throw EncryptedBoxKeyUnavailableException(
+        'Encryption key unavailable; refusing plaintext open.',
+        cause: e,
+      );
     }
+    if (cipher == null) {
+      throw EncryptedBoxKeyUnavailableException(
+        'Encryption key unavailable; refusing plaintext open.',
+      );
+    }
+    return cipher;
   }
 
   static Future<Box<dynamic>> _registry() async {
@@ -120,12 +168,57 @@ class EncryptedBoxOpener {
   static const _promoting = 'promoting';
   static final _opening = <String, Future<dynamic>>{};
 
+  static final _locks = <String, Future<void>>{};
+  static const _heldKey = #lifeosEncryptedBoxLocksHeld;
+
+  /// LIFE-252: kutu adı başına tek uçuşlu kilit. Açılış/göç ile tam dışa
+  /// aktarımın düz okuması aynı kutuda iç içe geçemez. Aynı zincir (Zone)
+  /// içinde yeniden girilebilir; sıra FIFO'dur.
+  /// Test dikişi (LIFE-252): kilit doluyken biri kuyruğa girince çağrılır.
+  @visibleForTesting
+  static void Function(String name)? debugLockWaiting;
+
+  static Future<T> runExclusive<T>(
+    String name,
+    Future<T> Function() body,
+  ) async {
+    final key = name.toLowerCase();
+    final held = Zone.current[_heldKey] as Set<String>?;
+    if (held != null && held.contains(key)) return body();
+    final busy = _locks[key];
+    if (busy != null) debugLockWaiting?.call(key);
+    final previous = busy ?? Future<void>.value();
+    final done = Completer<void>();
+    final tail = previous.then((_) => done.future);
+    _locks[key] = tail;
+    await previous;
+    try {
+      return await runZoned(
+        body,
+        zoneValues: {
+          _heldKey: <String>{...?held, key},
+        },
+      );
+    } finally {
+      done.complete();
+      if (identical(_locks[key], tail)) _locks.remove(key);
+    }
+  }
+
+  static bool _holdsLock(String key) =>
+      (Zone.current[_heldKey] as Set<String>?)?.contains(key) ?? false;
+
   static Future<Box<T>> open<T>(String name) {
     // Hive names are case-insensitive. One migration owns a physical box.
     final key = name.toLowerCase();
-    final pending = _opening[key];
+    // Kilit zaten bu zincirde tutuluyorsa (dışa aktarım) kuyruğa girilmez.
+    // (Tutuluyorsa ortak uçuşa da katılmaz: bekleyen açılış kilidi bekler.)
+    final held = _holdsLock(key);
+    final pending = held ? null : _opening[key];
     if (pending != null) return pending.then((box) => box as Box<T>);
-    final result = _open<T>(key).whenComplete(() {
+    final started = runExclusive(key, () => _open<T>(key));
+    if (held) return started;
+    final result = started.whenComplete(() {
       _opening.remove(key);
     });
     _opening[key] = result;
@@ -140,13 +233,8 @@ class EncryptedBoxOpener {
     final stagingName = '${name}__enc';
     final staged = await Hive.boxExists(stagingName);
     final exists = await Hive.boxExists(name);
+    // LIFE-234: anahtar yoksa fırlatır; hiçbir kutu düz metin açılmaz.
     final cipher = await _cipher();
-    if (cipher == null) {
-      if (registered || staged || state == _copying || state == _promoting) {
-        throw StateError('Encrypted box or migration "$name" needs its key.');
-      }
-      return Hive.openBox<T>(name, crashRecovery: false);
-    }
     if (state == _promoting || (!exists && staged && state != _copying)) {
       return _promote<T>(name, cipher, reg);
     }

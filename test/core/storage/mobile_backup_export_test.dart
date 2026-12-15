@@ -60,7 +60,7 @@ void main() {
       'trackerId': 'r49-t',
       'target': 120,
     });
-    await HiveService.writeBox('journal_entries', [
+    await HiveService.writeJournalEntries([
       {'id': 'r49-j', 'date': '2026-09-08', 'content': 'Günlük 🌙'},
     ]);
     await HiveService.writeTombstoneRaw({

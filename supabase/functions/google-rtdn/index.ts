@@ -24,6 +24,7 @@
 import { createClient } from "npm:@supabase/supabase-js@2.45.4";
 import * as jose from "https://deno.land/x/jose@v5.9.6/index.ts";
 
+import { serviceKeyFor } from "../_shared/service_key.ts";
 import type { GoogleServiceAccountKey } from "../_shared/types.ts";
 import { createRtdnHandler } from "./handler.ts";
 import { createPushOidcVerifier } from "./oidc.ts";
@@ -34,8 +35,7 @@ const GOOGLE_PLAY_SERVICE_ACCOUNT_KEY = Deno.env.get(
   "GOOGLE_PLAY_SERVICE_ACCOUNT_KEY",
 ) ?? "";
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL") ?? "";
-const SUPABASE_SERVICE_ROLE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ??
-  "";
+const SUPABASE_SERVICE_ROLE_KEY = serviceKeyFor("google-rtdn");
 
 // ─── Pub/Sub push OIDC authentication ────────────────────────────────────────
 // The Pub/Sub push subscription is configured to attach an OIDC identity token

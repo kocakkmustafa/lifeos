@@ -1,4 +1,9 @@
 {
+  "pendingWithdrawalBannerLabel": "Privacy notice",
+  "pendingWithdrawalBannerClosed": "Some permissions were turned off for your safety.",
+  "pendingWithdrawalBannerLoopStopped": "We couldn't finish turning off some permissions, so we stopped retrying.",
+  "pendingWithdrawalBannerOk": "OK",
+  "pendingWithdrawalBannerReopen": "Turn permissions back on",
   "bloodCatalogRangeTitle": "About these ranges",
   "bloodCatalogRangeBody": "These are catalog ranges, not ranges from your laboratory report. Check the units and reference interval on your own report.",
   "bloodCatalogReviewTitle": "Review your results",
@@ -83,6 +88,38 @@
   "nightThemeDark": "Dark",
   "nightThemeHelp": "System follows your device appearance.",
   "@@locale": "en",
+  "ageGateTitle": "Before we begin",
+  "@ageGateTitle": {
+    "description": "Title of the one-time age declaration screen. Neutral; does not hint at any age threshold."
+  },
+  "ageGateIntro": "Tell us your birth year and month. We only keep the outcome of this check, never your birth date.",
+  "@ageGateIntro": {
+    "description": "Neutral explanation on the age declaration screen; states that the birth date itself is not stored."
+  },
+  "ageGateYearLabel": "Birth year",
+  "@ageGateYearLabel": {
+    "description": "Label/hint of the birth year picker on the age declaration screen."
+  },
+  "ageGateMonthLabel": "Birth month",
+  "@ageGateMonthLabel": {
+    "description": "Label/hint of the birth month picker on the age declaration screen."
+  },
+  "ageGateContinue": "Continue",
+  "@ageGateContinue": {
+    "description": "Continue button on the age declaration screen; disabled until both year and month are chosen."
+  },
+  "ageGateLockedTitle": "LifeOS isn't available for you",
+  "@ageGateLockedTitle": {
+    "description": "Title of the friendly lock view shown after an under-age declaration."
+  },
+  "ageGateLockedBody": "Thank you for being straightforward. LifeOS is made for adults, so we can't open the app for you. Nothing on this device has been deleted, and you can export your data at any time.",
+  "@ageGateLockedBody": {
+    "description": "Friendly refusal text on the lock view; reassures that no data was deleted and export remains possible."
+  },
+  "ageGateExportData": "Export my data",
+  "@ageGateExportData": {
+    "description": "Button on the lock view that opens the full data export screen."
+  },
   "health": "Health",
   "finance": "Finance",
   "education": "Education",
@@ -196,6 +233,25 @@
     }
   },
   "brainInsightNotCausation": "Correlation, not causation — a signal worth watching, not a diagnosis.",
+  "brainInsightConfHigh": "High confidence",
+  "brainInsightConfMedium": "Medium confidence",
+  "brainInsightConfLow": "Low confidence",
+  "brainInsightConfUncertain": "Uncertain",
+  "brainInsightConfDays": "{n} days of data",
+  "@brainInsightConfDays": {
+    "description": "Number of matched days of data behind a relationship (n). Shown on the insight card.",
+    "placeholders": {
+      "n": {}
+    }
+  },
+  "brainInsightConfInsufficient": "Not enough data ({n} days) — no relationship claimed",
+  "@brainInsightConfInsufficient": {
+    "description": "Shown instead of an insight sentence when fewer than 14 matched days exist. Must not claim a relationship.",
+    "placeholders": {
+      "n": {}
+    }
+  },
+  "brainInsightConfNotCausationShort": "A relationship, not a cause",
   "brainInsightSentenceLaggedPositive": "After a day with higher \"{a}\", \"{b}\" tends to be higher the next day.",
   "@brainInsightSentenceLaggedPositive": {
     "description": "Insight sentence for a next-day (lag 1) positive association. Never implies causation.",
@@ -291,11 +347,11 @@
   "yourDataTitle": "Your Data",
   "yourDataHero": "Local logging. Manual entries work offline.",
   "yourDataWhereTitle": "WHERE IT LIVES",
-  "yourDataWhereBody": "LifeOS keeps records on this device. If you enable cloud sync, supported tracker records are also sent to your account. Storage protection depends on the platform and storage type.",
+  "yourDataWhereBody": "LifeOS keeps records on this device. If you enable cloud sync, supported measurement records are also sent to your account. Storage protection depends on the platform and storage type.",
   "yourDataAiTitle": "WHAT THE AI SEES",
   "yourDataAiBody": "Online AI receives only the text shown in a separate approval for each request, including a local reference date when needed. The approval names the provider and model. Your saved history, photos and audio are not automatically attached. Manual logging works offline without AI.",
   "yourDataSyncTitle": "WHAT SYNCS — ONLY IF YOU TURN IT ON",
-  "yourDataSyncBody": "Cloud sync is off until you enable it for a signed-in account. It covers supported trackers and entries; it is not a complete backup of every area. Review the privacy details before enabling sync or external data sources.",
+  "yourDataSyncBody": "Cloud sync is off until you enable it for a signed-in account. It covers supported measurements and entries; it is not a complete backup of every area. Review the privacy details before enabling sync or external data sources.",
   "yourDataProofTitle": "SEE IT FOR YOURSELF",
   "yourDataProofBody": "Manual logging and available local insights work offline. Optional online AI needs a connection, an available service and your approval of the exact text for each request. Cloud sync is a separate choice; manual entry remains available when AI is unavailable.",
   "yourDataYoursTitle": "IT'S YOURS TO TAKE",
@@ -420,12 +476,6 @@
   "brainSettingsSubtitle": "Manage Brain availability, local storage and privacy choices.",
   "brainSettingsPrivacySection": "🔒 PRIVACY",
   "brainSettingsAiModelSection": "🧩 AI MODEL STATUS",
-  "brainSettingsModelReadError": "Couldn't read model status: {error}",
-  "@brainSettingsModelReadError": {
-    "placeholders": {
-      "error": {}
-    }
-  },
   "brainSettingsPreparing": "Preparing…",
   "brainSettingsDownloadAi": "Download Brain AI",
   "brainModelDownloadConfirmTitle": "Download the AI model?",
@@ -541,6 +591,7 @@
   "brainZReportPhotoPrompt": "Describe what food and drink you see in this photo, with rough portion sizes. Answer in one short sentence. If you are not sure, say so instead of guessing.",
   "brainZReportPhotosPartlyAnalyzed": "Some photos could not be analysed and were left out. Check the text above before processing.",
   "brainZReportPhotosNotAnalyzed": "Your photos could not be analysed: the on-device AI isn't ready (or this model can't read images). They were not added to today's report.",
+  "brainZReportAbsentValue": "didn't happen",
   "brainZReportTopBar": "Z-Report",
   "brainZReportTitle": "Process your day into the brain",
   "brainZReportSubtitle": "In the evening, describe your day in a few sentences — the brain learns only from YOUR data, kept on your device. If you use online AI to process it, only the text you approve is sent.",
@@ -802,8 +853,8 @@
       "percent": {}
     }
   },
-  "educationTrackerDetailAppBarFallback": "Education · Tracker",
-  "educationTrackerDetailNotFound": "Tracker not found.",
+  "educationTrackerDetailAppBarFallback": "Education · Measurement",
+  "educationTrackerDetailNotFound": "Measurement not found.",
   "educationTrackerDetailCurrentProgress": "CURRENT PROGRESS",
   "educationTrackerDetailThisWeek": "This week",
   "educationTrackerDetailBehindByMinutes": "{minutes} minutes behind goal",
@@ -817,7 +868,7 @@
   "educationTrackerDetailWeeklyGoal": "Weekly goal",
   "educationTrackerDetailMonthlyGoal": "Monthly goal",
   "educationTrackerDetailDeadline": "Deadline",
-  "educationTrackerDetailHealthScore": "TRACKER HEALTH SCORE",
+  "educationTrackerDetailHealthScore": "MEASUREMENT HEALTH SCORE",
   "educationTrackerDetailScore": "Score: {score}/100",
   "@educationTrackerDetailScore": {
     "placeholders": {
@@ -841,12 +892,6 @@
   "educationTrackerDetailAddToWeeklyPackage": "Add to weekly package",
   "educationWeeklyReviewAppBar": "Education · Weekly Review",
   "educationWeeklyReviewExporting": "Exporting report...",
-  "educationWeeklyReviewError": "Error: {error}",
-  "@educationWeeklyReviewError": {
-    "placeholders": {
-      "error": {}
-    }
-  },
   "educationWeeklyReviewThisWeek": "THIS WEEK",
   "educationWeeklyReviewSubtitle": "Your weekly performance.",
   "educationWeeklyReviewWeeklyPerformance": "WEEKLY PERFORMANCE",
@@ -1022,12 +1067,6 @@
   "financeNewsSectionMarketSummary": "MARKET SUMMARY",
   "financeNewsHeroTitle": "Today's headlines.",
   "financeNewsEmptyState": "No news.",
-  "financeNewsErrorPrefix": "Error: {error}",
-  "@financeNewsErrorPrefix": {
-    "placeholders": {
-      "error": {}
-    }
-  },
   "financeNewsSentimentPositive": "Bullish",
   "financeNewsSentimentNegative": "Bearish",
   "financeNewsSentimentNeutral": "Neutral",
@@ -1126,20 +1165,12 @@
   "healthWellnessScoreMenuSub": "Daily readiness & domain breakdown",
   "healthReadinessLabel": "READINESS",
   "healthMetricMovement": "Movement",
-  "healthErrorWithDetail": "Error: {error}",
-  "@healthErrorWithDetail": {
-    "placeholders": {
-      "error": {}
-    }
-  },
   "healthBiologyVitalsHeader": "BIOLOGY & VITALS",
   "healthVitalTrendsTitle": "Vital trends and panel.",
   "healthVitalTrendsHeader": "VITAL TRENDS",
   "healthBloodPanelHeader": "BLOOD PANEL",
   "healthLastBloodPanel": "Latest blood panel",
-  "healthStatusNormal": "Normal",
   "healthNutrientPanelHeader": "NUTRIENT PANEL",
-  "healthStatusLow": "Low",
   "healthRecordsHeader": "HEALTH RECORDS",
   "healthAllergies": "Allergies",
   "healthNotRecorded": "Not recorded",
@@ -1258,22 +1289,10 @@
   "healthInteractionWarning": "Interaction warning",
   "healthInteractionWarningBody": "Magnesium and antibiotics may interact if taken within 2 hours.",
   "healthSupplementStackHeader": "SUPPLEMENT STACK",
-  "healthMedSaveFailedSnack": "Could not save medication: {error}",
-  "@healthMedSaveFailedSnack": {
-    "placeholders": {
-      "error": {}
-    }
-  },
   "healthVitalsTopBarLabel": "Health · Vitals",
   "healthVitalSignalsTitle": "Vital signals.",
   "healthBloodworkTopBarLabel": "Health · Biology · Bloodwork",
   "healthAllMarkersTitle": "All markers.",
-  "healthMarkersOutOfRangeMeta": "{count} MARKERS · 3 OUT OF RANGE",
-  "@healthMarkersOutOfRangeMeta": {
-    "placeholders": {
-      "count": {}
-    }
-  },
   "healthAddPanelButton": "+ Add panel",
   "healthDownloadPdf": "Download as PDF",
   "healthShareWithDoctor": "Share with doctor",
@@ -1287,16 +1306,9 @@
     }
   },
   "healthMarkerSearchHint": "Search marker…",
-  "healthStatusOutOfOptimal": "Outside optimal",
   "healthMarkerNotFound": "Marker not found",
   "healthEnterNewValue": "Enter new value",
   "healthReferenceRange": "Reference range",
-  "healthStatusOptimal": "Optimal",
-  "healthStatusBorderlineLong": "Borderline",
-  "healthStatusHigh": "High",
-  "healthWhenLow": "When low",
-  "healthWhenHigh": "When high",
-  "healthImpactDisclaimer": "Possible associations, not a diagnosis — discuss any result with a clinician.",
   "bloodTrendTitle": "Trend",
   "bloodTrendSingle": "You need at least two tests to see a trend — your curve will appear here after your next test.",
   "bloodTrendLatest": "Latest",
@@ -1699,12 +1711,6 @@
       "name": {}
     }
   },
-  "miscLoadFailed": "Failed to load: {error}",
-  "@miscLoadFailed": {
-    "placeholders": {
-      "error": {}
-    }
-  },
   "miscProgramDetailTopBarLabel": "Program",
   "miscProgramDayProgressPill": "Day {currentDay} · {completed}/{total}",
   "@miscProgramDayProgressPill": {
@@ -1847,12 +1853,6 @@
   "miscPaywallPurchasePending": "Your purchase is awaiting approval. You'll be notified once it's confirmed.",
   "miscPaywallRestoreFailed": "Restore failed: {error}",
   "@miscPaywallRestoreFailed": {
-    "placeholders": {
-      "error": {}
-    }
-  },
-  "miscPaywallPurchaseFailed": "Purchase failed: {error}",
-  "@miscPaywallPurchaseFailed": {
     "placeholders": {
       "error": {}
     }
@@ -2189,8 +2189,6 @@
   "settingsRowBrainSettingsSub": "Model status + download + privacy + reset the brain",
   "settingsRowProgramsTitle": "Programs",
   "settingsRowProgramsSub": "Multi-day programs — 21-day morning reset, etc.",
-  "settingsRowHouseholdTitle": "Household",
-  "settingsRowHouseholdSub": "Share data with family / partner",
   "settingsSectionFinance": "FINANCE",
   "settingsRowCategoryRulesTitle": "Automatic category rules",
   "settingsRowCategoryRulesSub": "Merchant → category assignment",
@@ -2206,18 +2204,12 @@
   "settingsSignedOutSnack": "Signed out.",
   "settingsSignedOutRemoteUnconfirmedSnack": "Signed out on this device. We couldn't confirm server session revocation.",
   "settingsSignOutProviderBlockedSnack": "Provider credentials could not be removed. Try signing out again.",
-  "settingsSignOutFailedSnack": "Sign out failed: {error}",
-  "@settingsSignOutFailedSnack": {
-    "placeholders": {
-      "error": {}
-    }
-  },
   "settingsRowPlansTitle": "Plans / Upgrade",
   "settingsRowPlansSub": "Free / Premium — store options",
   "settingsSectionData": "DATA",
   "settingsRowCategoriesTitle": "Categories",
   "settingsRowCategoriesSub": "Active + archived tracking categories",
-  "settingsRowTrackersTitle": "Custom trackers",
+  "settingsRowTrackersTitle": "Custom measurements",
   "settingsRowTrackersSub": "Track anything with your own daily metrics",
   "settingsRowTemplateLibraryTitle": "Template library",
   "settingsRowTemplateLibrarySub": "60+ ready-made plans · training, nutrition, finance, habits",
@@ -2225,7 +2217,6 @@
   "settingsRowSyncNowSub": "Manual sync with the cloud",
   "settingsSyncStartedSnack": "Sync started.",
   "settingsSyncDoneSnack": "Sync complete — your data is up to date.",
-  "settingsSyncFailedSnack": "Sync failed: {error}",
   "settingsSyncHeldSub": "Some records are on hold — tap to review",
   "settingsSyncHeldDialogTitle": "Records on hold",
   "settingsSyncHeldDialogBody": "This device was offline for over 30 days, so some records that are no longer on the server were not uploaded — another device may have deleted them. Re-sync saves a backup on this device first, then loads the full state from the server (the server wins and deleted records stay deleted), and sends your unsent changes again. Changes to records deleted elsewhere are discarded.",
@@ -2237,7 +2228,7 @@
   "syncBackupsRunTitle": "{when} · {count} records",
   "syncBackupsMore": "+{count} more",
   "syncBackupsRestoreAction": "Restore",
-  "syncBackupsRestored": "{restored} records restored, {skipped} skipped (deleted for good or missing their tracker).",
+  "syncBackupsRestored": "{restored} records restored, {skipped} skipped (deleted for good or missing their measurement).",
   "syncBackupsConfirmBody": "Restoring overwrites the current version of these records on this device and, after sync, on your other devices. Continue?",
   "settingsSyncBackupsRowTitle": "Sync backups",
   "settingsSyncBackupsRowSub": "Records saved before re-syncing",
@@ -2290,66 +2281,14 @@
       "error": {}
     }
   },
-  "settingsHouseholdCreateDialogTitle": "Create household",
-  "settingsHouseholdCreateDialogHint": "Home",
-  "settingsHouseholdJoinDialogTitle": "Join by code",
-  "settingsHouseholdJoinedSnack": "You joined the household.",
-  "settingsHouseholdOfflineSnack": "To share a household, first create an account — Settings → Account.",
   "settingsDialogDismissButton": "Dismiss",
   "settingsDialogConfirmButton": "OK",
-  "settingsHouseholdEmptyHero": "Household.",
-  "settingsHouseholdEmptyLabel": "NO HOUSEHOLD YET",
-  "settingsHouseholdEmptyQuote": "\"Create a household — your partner, child or guest can share the areas you choose with you.\"",
-  "settingsHouseholdCreateButton": "Create household",
-  "settingsHouseholdJoinButton": "Join by code",
-  "settingsHouseholdDetailHero": "Household: {name}.",
-  "@settingsHouseholdDetailHero": {
-    "placeholders": {
-      "name": {}
-    }
-  },
-  "settingsHouseholdMembersShares": "{count} MEMBERS · 5 SHARES",
-  "@settingsHouseholdMembersShares": {
-    "placeholders": {
-      "count": {}
-    }
-  },
-  "settingsHouseholdFooterPreview": "Your choices are saved, but nothing is shared yet: cross-member sharing isn't switched on. When it goes live you'll be told exactly what becomes visible before anything leaves your device.",
-  "settingsHouseholdUnavailable": "Shared household isn't available right now: this device can't reach the household service. Nothing has been saved or shared. Your own data is untouched.",
-  "settingsHouseholdFooter": "Sharing is real-time; a record made by one member appears instantly for everyone. The owner can always access all data.",
-  "settingsHouseholdSelf": "You",
-  "settingsHouseholdRoleOwnerQuoted": "\"owner\"",
-  "settingsHouseholdMemberSince": "member\n{date}",
-  "@settingsHouseholdMemberSince": {
-    "placeholders": {
-      "date": {}
-    }
-  },
-  "settingsHouseholdRoleQuoted": "\"{role}\"",
-  "@settingsHouseholdRoleQuoted": {
-    "placeholders": {
-      "role": {}
-    }
-  },
-  "settingsHouseholdRoleOwner": "owner",
-  "settingsHouseholdRolePartner": "partner",
-  "settingsHouseholdRoleGuest": "guest",
-  "settingsHouseholdShareLevelFull": "full access",
-  "settingsHouseholdShareLevelReadOnly": "read-only",
-  "settingsHouseholdShareNotShared": "not shared",
   "settingsDomainFinance": "Finance",
   "settingsDomainLife": "Life",
   "settingsDomainHealth": "Health",
   "settingsDomainVehicle": "Vehicle",
   "settingsDomainCalendar": "Calendar",
   "settingsDomainEducation": "Education",
-  "settingsHouseholdGenerateInviteLoading": "Generating invite code…",
-  "settingsHouseholdGenerateInvite": "Generate invite code",
-  "settingsHouseholdInviteHintQuote": "\"The code is valid for 72 hours. A new member only sees the permissions you grant.\"",
-  "settingsHouseholdShareCodeQuote": "\"Share this code — valid until one person joins.\"",
-  "settingsHouseholdCodeValid72h": "Valid for 72 hours",
-  "settingsHouseholdCopyButton": "Copy",
-  "settingsHouseholdShareButton": "Share",
   "settingsMemoryHero": "What the AI remembers.",
   "settingsMemoryFactsCount": "{count} FACTS SAVED",
   "@settingsMemoryFactsCount": {
@@ -2783,12 +2722,6 @@
       "email": {}
     }
   },
-  "authResetFailed": "Could not send reset: {error}",
-  "@authResetFailed": {
-    "placeholders": {
-      "error": {}
-    }
-  },
   "categoriesValueWithUnit": "Value ({unit})",
   "@categoriesValueWithUnit": {
     "placeholders": {
@@ -2915,18 +2848,6 @@
   "@onboardingItemsCount": {
     "placeholders": {
       "count": {}
-    }
-  },
-  "onboardingSetupFailedRetry": "Setup failed: {error}. Try again.",
-  "@onboardingSetupFailedRetry": {
-    "placeholders": {
-      "error": {}
-    }
-  },
-  "onboardingSetupFailed": "Setup failed: {error}",
-  "@onboardingSetupFailed": {
-    "placeholders": {
-      "error": {}
     }
   },
   "programsDurationDays": "{days} days",
@@ -3505,6 +3426,26 @@
   "authErrorSessionExpired": "Your session has expired. Sign in again.",
   "authErrorSessionChanged": "Your session changed. Open a new reset link to continue.",
   "authErrorUnavailable": "We couldn't complete this request. Try again.",
+  "authErrorCaptchaFailed": "The security check didn't pass. Try again.",
+  "authCaptchaLabel": "Security check",
+  "authCheckEmailTitle": "Check your email",
+  "authCheckEmailBody": "We sent a confirmation link to {email}. Open it to finish setting up your account.",
+  "@authCheckEmailBody": {
+    "placeholders": {
+      "email": {}
+    }
+  },
+  "authCheckEmailResend": "Resend email",
+  "authCheckEmailResendIn": "Resend in {seconds} s",
+  "@authCheckEmailResendIn": {
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "authCheckEmailResent": "Email sent again.",
+  "authCheckEmailChange": "Use a different address",
   "authErrorNotInThisVersion": "Account sign-in isn't available in this version. Your data stays on this phone.",
   "onb2HeroTitle": "An AI that sees your whole life.",
   "onb2HeroTitleNoAi": "Your whole life, in one place.",
@@ -3610,7 +3551,7 @@
   "pw2RowQuickAdd": "Quick add",
   "pw2RowWeekly": "Weekly digest",
   "pw2RowRoutines": "Active routines",
-  "pw2RowTrackers": "Custom trackers",
+  "pw2RowTrackers": "Custom measurements",
   "pw2RowAiJournal": "Optional online AI journal analysis, when available",
   "pw2RowCross": "Cross-domain correlations",
   "pw2RowHealth": "HealthKit / Health Connect",
@@ -3629,6 +3570,7 @@
   "pw2TrialCta": "Try 14 days free",
   "pw2OfferConfirmationNote": "Before you confirm, the store shows the price, billing terms and any offer available to you.",
   "pw2GoPro": "Go Premium",
+  "pw2AlreadyPremium": "You're already Premium",
   "pw2GoPlus": "Go Plus",
   "pw2PriceCaption": "{price}/mo · renews automatically · cancel anytime",
   "pw2PriceCaptionYearly": "{price}/yr · renews automatically · cancel anytime",
@@ -3929,7 +3871,7 @@
   "backupLoadingMessage": "Preparing backup tools...",
   "backupToolsUnavailable": "Backup tools unavailable",
   "backupSectionBackup": "Backup",
-  "backupPartialScopeNotice": "Includes tracker categories, tracker entries, tracker plans, journal entries and deletion records only. Module databases and other app data are not included. This is not a complete LifeOS backup.",
+  "backupPartialScopeNotice": "Includes measurement categories, measurement entries, measurement plans, journal entries and deletion records only. Module databases and other app data are not included. This is not a complete LifeOS backup.",
   "@backupPartialScopeNotice": {
     "description": "Exact limited coverage of the existing Hive JSON backup; it does not include module databases or all app data."
   },
@@ -4039,7 +3981,7 @@
   "privacyYourDataBody2": "Entries, categories, plans, and notes are saved locally using app storage.",
   "privacyYourDataBody3": "Optional sync, online AI, external data sources and crash reporting can send data to their providers under their own settings or approvals.",
   "privacySyncTitle": "Sync (Optional)",
-  "privacySyncBody1": "If you enable cloud sync for a signed-in account, supported trackers and entries are copied to that account.",
+  "privacySyncBody1": "If you enable cloud sync for a signed-in account, supported measurements and entries are copied to that account.",
   "privacySyncBody2": "Sync is not a complete backup. Updates or deletions can replace records across devices.",
   "privacySyncBody3": "You can use LifeOS without enabling sync.",
   "privacyBackupTitle": "Backup & Export",
@@ -4372,12 +4314,12 @@
   "educationAnalyticsError": "Couldn't load analytics.",
   "educationAnalyticsUnitHours": "h",
   "educationAnalyticsUnitDays": "days",
-  "trackersTitle": "Trackers",
-  "trackersAddTooltip": "Add tracker",
+  "trackersTitle": "Measurements",
+  "trackersAddTooltip": "Add measurement",
   "trackersSegmentActive": "Active",
   "trackersSegmentArchived": "Archived",
-  "trackersEmptyActive": "No trackers yet.",
-  "trackersEmptyArchived": "No archived trackers.",
+  "trackersEmptyActive": "No measurements yet.",
+  "trackersEmptyArchived": "No archived measurements.",
   "trackersMenuEdit": "Edit",
   "trackersMenuPin": "Pin",
   "trackersMenuUnpin": "Unpin",
@@ -4387,8 +4329,8 @@
   "trackersMenuUnarchive": "Unarchive",
   "trackersMaxPinned": "Max 6 pinned",
   "trackersInvalidTarget": "Invalid target value",
-  "trackersSheetNewTitle": "New Tracker",
-  "trackersSheetEditTitle": "Edit Tracker",
+  "trackersSheetNewTitle": "New Measurement",
+  "trackersSheetEditTitle": "Edit Measurement",
   "trackersFieldTitle": "Title",
   "trackersFieldValueType": "Value type",
   "trackersFieldUnit": "Unit (optional)",
@@ -4440,15 +4382,15 @@
   "trackerDetailDeletedEntriesTitle": "Deleted entries",
   "trackerDetailDeletedEntriesEmpty": "No deleted entries to restore.",
   "trackerDetailRestoreEntry": "Restore",
-  "trackerDetailRestoreExplanation": "Restoring adds the same value, date and note back to this tracker.",
-  "trackerDetailTitle": "Tracker",
-  "trackerDetailNotFound": "Tracker not found",
+  "trackerDetailRestoreExplanation": "Restoring adds the same value, date and note back to this measurement.",
+  "trackerDetailTitle": "Measurement",
+  "trackerDetailNotFound": "Measurement not found",
   "trackerDetailAddEntryTooltip": "Add entry",
   "trackerDetailEmptyEntries": "No entries yet.",
   "trackerDetailMenuEdit": "Edit",
   "trackerDetailMenuDelete": "Delete",
   "trackerDetailDeleteDialogTitle": "Delete entry?",
-  "trackerDetailDeleteDialogBody": "This will remove the entry from your tracker.",
+  "trackerDetailDeleteDialogBody": "This will remove the entry from your measurement.",
   "trackerDetailButtonCancel": "Cancel",
   "trackerDetailButtonDelete": "Delete",
   "trackerDetailButtonSave": "Save",
@@ -4544,7 +4486,7 @@
       }
     }
   },
-  "archiveDeleteOneBody": "This action cannot be undone. This tracker, its entries and plans will be deleted. Cloud deletion requires a connection and will remain pending until confirmed.",
+  "archiveDeleteOneBody": "This action cannot be undone. This measurement, its entries and plans will be deleted. Cloud deletion requires a connection and will remain pending until confirmed.",
   "archiveDeleteManyTitle": "Delete {count} categories permanently?",
   "@archiveDeleteManyTitle": {
     "placeholders": {
@@ -4553,7 +4495,7 @@
       }
     }
   },
-  "archiveDeleteManyBody": "This action cannot be undone. These trackers, their entries and plans will be deleted. Cloud deletion requires a connection and will remain pending until confirmed.",
+  "archiveDeleteManyBody": "This action cannot be undone. These measurements, their entries and plans will be deleted. Cloud deletion requires a connection and will remain pending until confirmed.",
   "archiveRemotePending": "Cloud deletion is not yet confirmed. Connect to the internet and retry.",
   "archiveDeletedLocally": "Deleted from this device. Cloud deletion is pending.",
   "archiveRemoteConfirmed": "Cloud deletion confirmed.",
@@ -4984,8 +4926,6 @@
   "diagnosticsLastGenerated": "Last generated",
   "diagnosticsCopyPath": "Copy path",
   "diagnosticsPathCopied": "Path copied",
-  "settingsHouseholdBackToSettings": "Settings",
-  "settingsHouseholdCodeCopiedSnack": "Code copied to clipboard",
   "aiJournalTitle": "Quick Entry",
   "aiJournalInstruction": "Tell me what you did today and I'll log it for you.",
   "aiJournalHint": "e.g. \"Worked out for 45min, ate chicken salad ~500cal, drank 2L water, studied math for 30min\"",
@@ -5004,14 +4944,6 @@
   },
   "aiJournalCloudDisabled": "AI is not enabled. Your text is kept; manual entry remains available.",
   "@aiJournalStatusError": {
-    "placeholders": {
-      "error": {
-        "type": "String"
-      }
-    }
-  },
-  "routinesBuilderSaveFailedSnack": "Couldn't save: {error}",
-  "@routinesBuilderSaveFailedSnack": {
     "placeholders": {
       "error": {
         "type": "String"
@@ -5438,7 +5370,7 @@
   "appShellOfflineBanner": "Offline — your changes are being saved locally",
   "paywallLabelAiJournal": "AI Journal",
   "lifeJournalSaveFailed": "Couldn't save — your text is still in the box, try again.",
-  "paywallLabelTrackers": "Trackers",
+  "paywallLabelTrackers": "Measurements",
   "paywallLabelCrossDomain": "Cross-Domain Insights",
   "paywallLabelZReport": "Z-Report",
   "unitMinutesShort": "{value} min",
@@ -5609,7 +5541,7 @@
   "legalTermsS8Heading": "8. Governing law",
   "legalTermsS8P1": "These terms are governed by the laws of the Republic of Türkiye. Disputes are subject to the jurisdiction of the Istanbul courts.",
   "routerMissingDateParam": "Missing date parameter",
-  "routerMissingTrackerId": "Missing tracker id",
+  "routerMissingTrackerId": "Missing measurement id",
   "routerMissingTaskId": "Missing task id",
   "routerNotFoundTitle": "Page not found",
   "routerNotFoundMessage": "We couldn't find what you were looking for.\n{location}",
@@ -7457,5 +7389,39 @@
   "appFailureValidationAction": "Fix the details and try again.",
   "appFailureUnknownWhat": "Something unexpected went wrong.",
   "appFailureUnknownSafe": "Nothing was deleted; your last change may not have been saved.",
-  "appFailureUnknownAction": "Restart the app. If it keeps happening, contact support."
+  "appFailureUnknownAction": "Restart the app. If it keeps happening, contact support.",
+  "consentCardTitle": "Permission needed",
+  "consentCardBody": "This request includes {classes} data. You need to allow it before it can be sent.",
+  "consentCardOpen": "Open permissions",
+  "consentCardClassNormal": "everyday",
+  "consentCardClassHealth": "health",
+  "consentCardClassFinance": "finance",
+  "consentCardClassRelationships": "relationship",
+  "settingsGroupAccount": "Account",
+  "@settingsGroupAccount": {
+    "description": "Settings screen section label: account group."
+  },
+  "settingsGroupMyData": "My data",
+  "@settingsGroupMyData": {
+    "description": "Settings screen section label: the user's own data group."
+  },
+  "settingsGroupPrivacyConsent": "Privacy and consent",
+  "@settingsGroupPrivacyConsent": {
+    "description": "Settings screen section label: privacy and consent group."
+  },
+  "settingsGroupAppearanceLanguage": "Appearance and language",
+  "@settingsGroupAppearanceLanguage": {
+    "description": "Settings screen section label: appearance and language group."
+  },
+  "settingsGroupSubscription": "Subscription",
+  "@settingsGroupSubscription": {
+    "description": "Settings screen section label: subscription group."
+  },
+  "@consentCardBody": {
+    "placeholders": {
+      "classes": {
+        "type": "String"
+      }
+    }
+  }
 }

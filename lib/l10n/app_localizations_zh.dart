@@ -1,6 +1,5 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
-
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -10,6 +9,21 @@ class AppLocalizationsZh extends AppLocalizations {
   AppLocalizationsZh([String locale = 'zh']) : super(locale);
 
   @override
+  String get pendingWithdrawalBannerLabel => '隐私提示';
+
+  @override
+  String get pendingWithdrawalBannerClosed => '为了你的安全，部分权限已关闭。';
+
+  @override
+  String get pendingWithdrawalBannerLoopStopped => '我们未能完成部分权限的关闭，已停止重试。';
+
+  @override
+  String get pendingWithdrawalBannerOk => '好的';
+
+  @override
+  String get pendingWithdrawalBannerReopen => '重新开启权限';
+
+  @override
   String get bloodCatalogRangeTitle => '关于这些参考范围';
 
   @override
@@ -156,6 +170,31 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get nightThemeHelp => '跟随系统将使用设备的外观设置。';
+
+  @override
+  String get ageGateTitle => '开始之前';
+
+  @override
+  String get ageGateIntro => '请告诉我们你的出生年份和月份。我们只保存这次核对的结果，绝不保存你的出生日期。';
+
+  @override
+  String get ageGateYearLabel => '出生年份';
+
+  @override
+  String get ageGateMonthLabel => '出生月份';
+
+  @override
+  String get ageGateContinue => '继续';
+
+  @override
+  String get ageGateLockedTitle => 'LifeOS 目前不适用于你';
+
+  @override
+  String get ageGateLockedBody =>
+      '感谢你的坦诚。LifeOS 面向成年人，所以我们无法为你打开应用。此设备上的任何内容都没有被删除，你可以随时导出自己的数据。';
+
+  @override
+  String get ageGateExportData => '导出我的数据';
 
   @override
   String get health => '健康';
@@ -374,6 +413,31 @@ class AppLocalizationsZh extends AppLocalizations {
   String get brainInsightNotCausation => '这是相关性，而非因果关系——是值得观察的信号，不是诊断。';
 
   @override
+  String get brainInsightConfHigh => '置信度高';
+
+  @override
+  String get brainInsightConfMedium => '置信度中';
+
+  @override
+  String get brainInsightConfLow => '置信度低';
+
+  @override
+  String get brainInsightConfUncertain => '不确定';
+
+  @override
+  String brainInsightConfDays(Object n) {
+    return '$n天数据';
+  }
+
+  @override
+  String brainInsightConfInsufficient(Object n) {
+    return '数据不足（$n天）——不作关系判断';
+  }
+
+  @override
+  String get brainInsightConfNotCausationShort => '是关联，不是原因';
+
+  @override
   String brainInsightSentenceLaggedPositive(Object a, Object b) {
     return '“$a”较高的第二天，“$b”往往也较高。';
   }
@@ -513,7 +577,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get yourDataWhereBody =>
-      'LifeOS 将记录保存在此设备上。开启云端同步后，受支持的跟踪记录也会发送到你的账户。存储保护取决于平台和存储类型。';
+      'LifeOS 将记录保存在此设备上。开启云端同步后，受支持的测量记录也会发送到你的账户。存储保护取决于平台和存储类型。';
 
   @override
   String get yourDataAiTitle => 'AI 能看到什么';
@@ -527,7 +591,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get yourDataSyncBody =>
-      '在你为已登录账户开启之前，云端同步保持关闭。同步涵盖受支持的跟踪项目及记录，并非所有区域的完整备份。开启同步或外部数据源前，请先查看隐私详情。';
+      '在你为已登录账户开启之前，云端同步保持关闭。同步涵盖受支持的测量及记录，并非所有区域的完整备份。开启同步或外部数据源前，请先查看隐私详情。';
 
   @override
   String get yourDataProofTitle => '亲自查看';
@@ -781,11 +845,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get brainSettingsAiModelSection => '🧩 AI 模型状态';
-
-  @override
-  String brainSettingsModelReadError(Object error) {
-    return '无法读取模型状态：$error';
-  }
 
   @override
   String get brainSettingsPreparing => '准备中…';
@@ -1086,6 +1145,9 @@ class AppLocalizationsZh extends AppLocalizations {
   @override
   String get brainZReportPhotosNotAnalyzed =>
       '无法分析照片：设备端 AI 尚未就绪，或此模型不支持读取图像。照片内容未加入今天的报告。';
+
+  @override
+  String get brainZReportAbsentValue => '没有发生';
 
   @override
   String get brainZReportTopBar => 'Z-Report';
@@ -1676,10 +1738,10 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get educationTrackerDetailAppBarFallback => '学习 · 跟踪项目';
+  String get educationTrackerDetailAppBarFallback => '学习 · 测量';
 
   @override
-  String get educationTrackerDetailNotFound => '未找到跟踪项目。';
+  String get educationTrackerDetailNotFound => '未找到测量。';
 
   @override
   String get educationTrackerDetailCurrentProgress => '当前进度';
@@ -1708,7 +1770,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get educationTrackerDetailDeadline => '截止日期';
 
   @override
-  String get educationTrackerDetailHealthScore => '跟踪项目健康评分';
+  String get educationTrackerDetailHealthScore => '测量健康评分';
 
   @override
   String educationTrackerDetailScore(Object score) {
@@ -1753,11 +1815,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get educationWeeklyReviewExporting => '正在导出报告…';
-
-  @override
-  String educationWeeklyReviewError(Object error) {
-    return '错误：$error';
-  }
 
   @override
   String get educationWeeklyReviewThisWeek => '本周';
@@ -2197,11 +2254,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get financeNewsEmptyState => '暂无新闻。';
 
   @override
-  String financeNewsErrorPrefix(Object error) {
-    return '错误：$error';
-  }
-
-  @override
   String get financeNewsSentimentPositive => '看涨';
 
   @override
@@ -2467,11 +2519,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get healthMetricMovement => '活动';
 
   @override
-  String healthErrorWithDetail(Object error) {
-    return '错误：$error';
-  }
-
-  @override
   String get healthBiologyVitalsHeader => '生理与生命体征';
 
   @override
@@ -2487,13 +2534,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get healthLastBloodPanel => '最近一次血液检查';
 
   @override
-  String get healthStatusNormal => '正常';
-
-  @override
   String get healthNutrientPanelHeader => '营养指标组';
-
-  @override
-  String get healthStatusLow => '低';
 
   @override
   String get healthRecordsHeader => '健康记录';
@@ -2719,11 +2760,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get healthSupplementStackHeader => '补充剂组合';
 
   @override
-  String healthMedSaveFailedSnack(Object error) {
-    return '无法保存药物：$error';
-  }
-
-  @override
   String get healthVitalsTopBarLabel => '健康 · 生命体征';
 
   @override
@@ -2734,11 +2770,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get healthAllMarkersTitle => '全部指标。';
-
-  @override
-  String healthMarkersOutOfRangeMeta(Object count) {
-    return '$count 项指标 · 3 项超出范围';
-  }
 
   @override
   String get healthAddPanelButton => '+ 添加指标组';
@@ -2768,9 +2799,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get healthMarkerSearchHint => '搜索指标…';
 
   @override
-  String get healthStatusOutOfOptimal => '未处于最佳范围';
-
-  @override
   String get healthMarkerNotFound => '未找到指标';
 
   @override
@@ -2778,24 +2806,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get healthReferenceRange => '参考范围';
-
-  @override
-  String get healthStatusOptimal => '最佳';
-
-  @override
-  String get healthStatusBorderlineLong => '临界';
-
-  @override
-  String get healthStatusHigh => '高';
-
-  @override
-  String get healthWhenLow => '偏低时';
-
-  @override
-  String get healthWhenHigh => '偏高时';
-
-  @override
-  String get healthImpactDisclaimer => '仅为可能的关联，并非诊断。请与临床医务人员讨论任何结果。';
 
   @override
   String get bloodTrendTitle => '趋势';
@@ -3820,11 +3830,6 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String miscLoadFailed(Object error) {
-    return '加载失败：$error';
-  }
-
-  @override
   String get miscProgramDetailTopBarLabel => '计划';
 
   @override
@@ -4035,11 +4040,6 @@ class AppLocalizationsZh extends AppLocalizations {
   @override
   String miscPaywallRestoreFailed(Object error) {
     return '恢复失败：$error';
-  }
-
-  @override
-  String miscPaywallPurchaseFailed(Object error) {
-    return '购买失败：$error';
   }
 
   @override
@@ -5033,12 +5033,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settingsRowProgramsSub => '多日计划，例如 21 天晨间重启';
 
   @override
-  String get settingsRowHouseholdTitle => '家庭';
-
-  @override
-  String get settingsRowHouseholdSub => '与家人 / 伴侣共享数据';
-
-  @override
   String get settingsSectionFinance => '财务';
 
   @override
@@ -5085,11 +5079,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settingsSignOutProviderBlockedSnack => '无法移除提供方凭证。请再次尝试退出登录。';
 
   @override
-  String settingsSignOutFailedSnack(Object error) {
-    return '退出登录失败：$error';
-  }
-
-  @override
   String get settingsRowPlansTitle => '方案 / 升级';
 
   @override
@@ -5105,7 +5094,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settingsRowCategoriesSub => '使用中及已归档的追踪分类';
 
   @override
-  String get settingsRowTrackersTitle => '自定义追踪器';
+  String get settingsRowTrackersTitle => '自定义测量';
 
   @override
   String get settingsRowTrackersSub => '用自己的每日指标追踪任何事项';
@@ -5127,11 +5116,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get settingsSyncDoneSnack => '同步完成，数据已更新。';
-
-  @override
-  String settingsSyncFailedSnack(Object error) {
-    return '同步失败：$error';
-  }
 
   @override
   String get settingsSyncHeldSub => '有些记录被暂缓——点按查看';
@@ -5176,7 +5160,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String syncBackupsRestored(Object restored, Object skipped) {
-    return '已恢复 $restored 条记录，跳过 $skipped 条（已永久删除或缺少其追踪项）。';
+    return '已恢复 $restored 条记录，跳过 $skipped 条（已永久删除或缺少其测量）。';
   }
 
   @override
@@ -5327,96 +5311,10 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get settingsHouseholdCreateDialogTitle => '创建家庭';
-
-  @override
-  String get settingsHouseholdCreateDialogHint => '家';
-
-  @override
-  String get settingsHouseholdJoinDialogTitle => '通过代码加入';
-
-  @override
-  String get settingsHouseholdJoinedSnack => '你已加入家庭。';
-
-  @override
-  String get settingsHouseholdOfflineSnack => '如需共享家庭，请先创建账户：设置 → 账户。';
-
-  @override
   String get settingsDialogDismissButton => '关闭';
 
   @override
   String get settingsDialogConfirmButton => '确定';
-
-  @override
-  String get settingsHouseholdEmptyHero => '家庭。';
-
-  @override
-  String get settingsHouseholdEmptyLabel => '尚未加入家庭';
-
-  @override
-  String get settingsHouseholdEmptyQuote => '“创建家庭，让伴侣、孩子或访客与你共享你所选的领域。”';
-
-  @override
-  String get settingsHouseholdCreateButton => '创建家庭';
-
-  @override
-  String get settingsHouseholdJoinButton => '通过代码加入';
-
-  @override
-  String settingsHouseholdDetailHero(Object name) {
-    return '家庭：$name。';
-  }
-
-  @override
-  String settingsHouseholdMembersShares(Object count) {
-    return '$count 位成员 · 5 项共享';
-  }
-
-  @override
-  String get settingsHouseholdFooterPreview =>
-      '你的选择已保存，但尚未共享任何内容：跨成员共享尚未启用。功能上线时，在任何内容离开设备前，会明确告知你哪些内容将变得可见。';
-
-  @override
-  String get settingsHouseholdUnavailable =>
-      '家庭共享目前不可用：此设备无法连接家庭服务。未保存或共享任何内容，你的个人数据未受影响。';
-
-  @override
-  String get settingsHouseholdFooter =>
-      '共享是实时的；一位成员创建的记录会立即向所有人显示。所有者始终可以访问全部数据。';
-
-  @override
-  String get settingsHouseholdSelf => '你';
-
-  @override
-  String get settingsHouseholdRoleOwnerQuoted => '“所有者”';
-
-  @override
-  String settingsHouseholdMemberSince(Object date) {
-    return '成员\n$date';
-  }
-
-  @override
-  String settingsHouseholdRoleQuoted(Object role) {
-    return '“$role”';
-  }
-
-  @override
-  String get settingsHouseholdRoleOwner => '所有者';
-
-  @override
-  String get settingsHouseholdRolePartner => '伴侣';
-
-  @override
-  String get settingsHouseholdRoleGuest => '访客';
-
-  @override
-  String get settingsHouseholdShareLevelFull => '完全访问';
-
-  @override
-  String get settingsHouseholdShareLevelReadOnly => '只读';
-
-  @override
-  String get settingsHouseholdShareNotShared => '不共享';
 
   @override
   String get settingsDomainFinance => '财务';
@@ -5435,28 +5333,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get settingsDomainEducation => '学习';
-
-  @override
-  String get settingsHouseholdGenerateInviteLoading => '正在生成邀请码…';
-
-  @override
-  String get settingsHouseholdGenerateInvite => '生成邀请码';
-
-  @override
-  String get settingsHouseholdInviteHintQuote =>
-      '“代码在 72 小时内有效。新成员只能看到你授权的内容。”';
-
-  @override
-  String get settingsHouseholdShareCodeQuote => '“分享此代码，有一人加入后即失效。”';
-
-  @override
-  String get settingsHouseholdCodeValid72h => '72 小时内有效';
-
-  @override
-  String get settingsHouseholdCopyButton => '复制';
-
-  @override
-  String get settingsHouseholdShareButton => '分享';
 
   @override
   String get settingsMemoryHero => 'AI 记住的信息。';
@@ -6236,11 +6112,6 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String authResetFailed(Object error) {
-    return '无法发送重置链接：$error';
-  }
-
-  @override
   String categoriesValueWithUnit(Object unit) {
     return '数值（$unit）';
   }
@@ -6344,16 +6215,6 @@ class AppLocalizationsZh extends AppLocalizations {
   @override
   String onboardingItemsCount(Object count) {
     return '$count 项';
-  }
-
-  @override
-  String onboardingSetupFailedRetry(Object error) {
-    return '设置失败：$error。请重试。';
-  }
-
-  @override
-  String onboardingSetupFailed(Object error) {
-    return '设置失败：$error';
   }
 
   @override
@@ -7497,6 +7358,34 @@ class AppLocalizationsZh extends AppLocalizations {
   String get authErrorUnavailable => '无法完成此请求，请重试。';
 
   @override
+  String get authErrorCaptchaFailed => '安全验证未通过，请重试。';
+
+  @override
+  String get authCaptchaLabel => '安全验证';
+
+  @override
+  String get authCheckEmailTitle => '请查收邮件';
+
+  @override
+  String authCheckEmailBody(Object email) {
+    return '我们已向 $email 发送确认链接。打开链接即可完成账户设置。';
+  }
+
+  @override
+  String get authCheckEmailResend => '重新发送邮件';
+
+  @override
+  String authCheckEmailResendIn(int seconds) {
+    return '$seconds 秒后可重新发送';
+  }
+
+  @override
+  String get authCheckEmailResent => '邮件已重新发送。';
+
+  @override
+  String get authCheckEmailChange => '使用其他地址';
+
+  @override
   String get authErrorNotInThisVersion => '此版本暂不支持账号登录。你的数据仍保存在这部手机上。';
 
   @override
@@ -7795,7 +7684,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get pw2RowRoutines => '进行中的例行事项';
 
   @override
-  String get pw2RowTrackers => '自定义追踪器';
+  String get pw2RowTrackers => '自定义测量';
 
   @override
   String get pw2RowAiJournal => '可用时选择在线 AI 日记分析';
@@ -7856,6 +7745,9 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get pw2GoPro => '升级至 Premium';
+
+  @override
+  String get pw2AlreadyPremium => '你已是 Premium 用户';
 
   @override
   String get pw2GoPlus => '升级至 Plus';
@@ -8384,7 +8276,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get backupPartialScopeNotice =>
-      '仅包含追踪器分类、追踪器条目、追踪器计划、日记条目和删除记录。不包含模块数据库及其他应用数据。这不是完整的 LifeOS 备份。';
+      '仅包含测量分类、测量条目、测量计划、日记条目和删除记录。不包含模块数据库及其他应用数据。这不是完整的 LifeOS 备份。';
 
   @override
   String get backupLocalFileNotice =>
@@ -8508,7 +8400,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get privacySyncTitle => '同步（可选）';
 
   @override
-  String get privacySyncBody1 => '如果为已登录账户启用云同步，支持的追踪器和条目将复制到该账户。';
+  String get privacySyncBody1 => '如果为已登录账户启用云同步，支持的测量和条目将复制到该账户。';
 
   @override
   String get privacySyncBody2 => '同步并非完整备份。更新或删除可能替换各设备上的记录。';
@@ -9203,10 +9095,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get educationAnalyticsUnitDays => '天';
 
   @override
-  String get trackersTitle => '追踪器';
+  String get trackersTitle => '测量';
 
   @override
-  String get trackersAddTooltip => '添加追踪器';
+  String get trackersAddTooltip => '添加测量';
 
   @override
   String get trackersSegmentActive => '进行中';
@@ -9215,10 +9107,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get trackersSegmentArchived => '已归档';
 
   @override
-  String get trackersEmptyActive => '暂无追踪器。';
+  String get trackersEmptyActive => '暂无测量。';
 
   @override
-  String get trackersEmptyArchived => '没有已归档的追踪器。';
+  String get trackersEmptyArchived => '没有已归档的测量。';
 
   @override
   String get trackersMenuEdit => '编辑';
@@ -9248,10 +9140,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get trackersInvalidTarget => '无效目标值';
 
   @override
-  String get trackersSheetNewTitle => '新建追踪器';
+  String get trackersSheetNewTitle => '新建测量';
 
   @override
-  String get trackersSheetEditTitle => '编辑追踪器';
+  String get trackersSheetEditTitle => '编辑测量';
 
   @override
   String get trackersFieldTitle => '标题';
@@ -9388,13 +9280,13 @@ class AppLocalizationsZh extends AppLocalizations {
   String get trackerDetailRestoreEntry => '恢复';
 
   @override
-  String get trackerDetailRestoreExplanation => '恢复会将相同数值、日期和备注重新添加到此追踪器。';
+  String get trackerDetailRestoreExplanation => '恢复会将相同数值、日期和备注重新添加到此测量。';
 
   @override
-  String get trackerDetailTitle => '追踪器';
+  String get trackerDetailTitle => '测量';
 
   @override
-  String get trackerDetailNotFound => '未找到追踪器';
+  String get trackerDetailNotFound => '未找到测量';
 
   @override
   String get trackerDetailAddEntryTooltip => '添加记录';
@@ -9412,7 +9304,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get trackerDetailDeleteDialogTitle => '删除条目？';
 
   @override
-  String get trackerDetailDeleteDialogBody => '这将从追踪器中移除此条目。';
+  String get trackerDetailDeleteDialogBody => '这将从测量中移除此条目。';
 
   @override
   String get trackerDetailButtonCancel => '取消';
@@ -9549,7 +9441,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get archiveDeleteOneBody =>
-      '此操作无法撤销。此追踪器及其条目和计划将被删除。云端删除需要网络连接，确认前会保持待处理状态。';
+      '此操作无法撤销。此测量及其条目和计划将被删除。云端删除需要网络连接，确认前会保持待处理状态。';
 
   @override
   String archiveDeleteManyTitle(int count) {
@@ -9558,7 +9450,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get archiveDeleteManyBody =>
-      '此操作无法撤销。这些追踪器及其条目和计划将被删除。云端删除需要网络连接，确认前会保持待处理状态。';
+      '此操作无法撤销。这些测量及其条目和计划将被删除。云端删除需要网络连接，确认前会保持待处理状态。';
 
   @override
   String get archiveRemotePending => '云端删除尚未确认，请连接网络并重试。';
@@ -10284,12 +10176,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get diagnosticsPathCopied => '路径已复制';
 
   @override
-  String get settingsHouseholdBackToSettings => '设置';
-
-  @override
-  String get settingsHouseholdCodeCopiedSnack => '代码已复制到剪贴板';
-
-  @override
   String get aiJournalTitle => '快速记录';
 
   @override
@@ -10320,11 +10206,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get aiJournalCloudDisabled => 'AI 未启用。文本已保留，仍可手动记录。';
-
-  @override
-  String routinesBuilderSaveFailedSnack(String error) {
-    return '无法保存：$error';
-  }
 
   @override
   String get healthNoTrainingYet => '尚未记录训练。使用添加按钮记录首次训练。';
@@ -11073,7 +10954,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get lifeJournalSaveFailed => '无法保存，文本仍在输入框中，请重试。';
 
   @override
-  String get paywallLabelTrackers => '追踪器';
+  String get paywallLabelTrackers => '测量';
 
   @override
   String get paywallLabelCrossDomain => '跨领域洞察';
@@ -11492,7 +11373,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get routerMissingDateParam => '缺少日期参数';
 
   @override
-  String get routerMissingTrackerId => '缺少追踪器 ID';
+  String get routerMissingTrackerId => '缺少测量 ID';
 
   @override
   String get routerMissingTaskId => '缺少任务 ID';
@@ -14220,6 +14101,44 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get appFailureUnknownAction => '请重启应用。如果问题持续，请联系支持。';
+
+  @override
+  String get consentCardTitle => '需要授权';
+
+  @override
+  String consentCardBody(String classes) {
+    return '此请求包含以下类别的数据：$classes。发送前需要你先允许。';
+  }
+
+  @override
+  String get consentCardOpen => '打开权限';
+
+  @override
+  String get consentCardClassNormal => '一般';
+
+  @override
+  String get consentCardClassHealth => '健康';
+
+  @override
+  String get consentCardClassFinance => '财务';
+
+  @override
+  String get consentCardClassRelationships => '人际关系';
+
+  @override
+  String get settingsGroupAccount => '账号';
+
+  @override
+  String get settingsGroupMyData => '我的数据';
+
+  @override
+  String get settingsGroupPrivacyConsent => '隐私与授权';
+
+  @override
+  String get settingsGroupAppearanceLanguage => '外观与语言';
+
+  @override
+  String get settingsGroupSubscription => '订阅';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hans`).
@@ -14227,6 +14146,21 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   AppLocalizationsZhHans() : super('zh_Hans');
 
   @override
+  String get pendingWithdrawalBannerLabel => '隐私提示';
+
+  @override
+  String get pendingWithdrawalBannerClosed => '为了你的安全，部分权限已关闭。';
+
+  @override
+  String get pendingWithdrawalBannerLoopStopped => '我们未能完成部分权限的关闭，已停止重试。';
+
+  @override
+  String get pendingWithdrawalBannerOk => '好的';
+
+  @override
+  String get pendingWithdrawalBannerReopen => '重新开启权限';
+
+  @override
   String get bloodCatalogRangeTitle => '关于这些参考范围';
 
   @override
@@ -14373,6 +14307,31 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get nightThemeHelp => '跟随系统将使用设备的外观设置。';
+
+  @override
+  String get ageGateTitle => '开始之前';
+
+  @override
+  String get ageGateIntro => '请告诉我们你的出生年份和月份。我们只保存这次核对的结果，绝不保存你的出生日期。';
+
+  @override
+  String get ageGateYearLabel => '出生年份';
+
+  @override
+  String get ageGateMonthLabel => '出生月份';
+
+  @override
+  String get ageGateContinue => '继续';
+
+  @override
+  String get ageGateLockedTitle => 'LifeOS 目前不适用于你';
+
+  @override
+  String get ageGateLockedBody =>
+      '感谢你的坦诚。LifeOS 面向成年人，所以我们无法为你打开应用。此设备上的任何内容都没有被删除，你可以随时导出自己的数据。';
+
+  @override
+  String get ageGateExportData => '导出我的数据';
 
   @override
   String get health => '健康';
@@ -14591,6 +14550,31 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get brainInsightNotCausation => '这是相关性，而非因果关系——是值得观察的信号，不是诊断。';
 
   @override
+  String get brainInsightConfHigh => '置信度高';
+
+  @override
+  String get brainInsightConfMedium => '置信度中';
+
+  @override
+  String get brainInsightConfLow => '置信度低';
+
+  @override
+  String get brainInsightConfUncertain => '不确定';
+
+  @override
+  String brainInsightConfDays(Object n) {
+    return '$n天数据';
+  }
+
+  @override
+  String brainInsightConfInsufficient(Object n) {
+    return '数据不足（$n天）——不作关系判断';
+  }
+
+  @override
+  String get brainInsightConfNotCausationShort => '是关联，不是原因';
+
+  @override
   String brainInsightSentenceLaggedPositive(Object a, Object b) {
     return '“$a”较高的第二天，“$b”往往也较高。';
   }
@@ -14730,7 +14714,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get yourDataWhereBody =>
-      'LifeOS 将记录保存在此设备上。开启云端同步后，受支持的跟踪记录也会发送到你的账户。存储保护取决于平台和存储类型。';
+      'LifeOS 将记录保存在此设备上。开启云端同步后，受支持的测量记录也会发送到你的账户。存储保护取决于平台和存储类型。';
 
   @override
   String get yourDataAiTitle => 'AI 能看到什么';
@@ -14744,7 +14728,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get yourDataSyncBody =>
-      '在你为已登录账户开启之前，云端同步保持关闭。同步涵盖受支持的跟踪项目及记录，并非所有区域的完整备份。开启同步或外部数据源前，请先查看隐私详情。';
+      '在你为已登录账户开启之前，云端同步保持关闭。同步涵盖受支持的测量及记录，并非所有区域的完整备份。开启同步或外部数据源前，请先查看隐私详情。';
 
   @override
   String get yourDataProofTitle => '亲自查看';
@@ -14998,11 +14982,6 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get brainSettingsAiModelSection => '🧩 AI 模型状态';
-
-  @override
-  String brainSettingsModelReadError(Object error) {
-    return '无法读取模型状态：$error';
-  }
 
   @override
   String get brainSettingsPreparing => '准备中…';
@@ -15303,6 +15282,9 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   @override
   String get brainZReportPhotosNotAnalyzed =>
       '无法分析照片：设备端 AI 尚未就绪，或此模型不支持读取图像。照片内容未加入今天的报告。';
+
+  @override
+  String get brainZReportAbsentValue => '没有发生';
 
   @override
   String get brainZReportTopBar => 'Z-Report';
@@ -15893,10 +15875,10 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   }
 
   @override
-  String get educationTrackerDetailAppBarFallback => '学习 · 跟踪项目';
+  String get educationTrackerDetailAppBarFallback => '学习 · 测量';
 
   @override
-  String get educationTrackerDetailNotFound => '未找到跟踪项目。';
+  String get educationTrackerDetailNotFound => '未找到测量。';
 
   @override
   String get educationTrackerDetailCurrentProgress => '当前进度';
@@ -15925,7 +15907,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get educationTrackerDetailDeadline => '截止日期';
 
   @override
-  String get educationTrackerDetailHealthScore => '跟踪项目健康评分';
+  String get educationTrackerDetailHealthScore => '测量健康评分';
 
   @override
   String educationTrackerDetailScore(Object score) {
@@ -15970,11 +15952,6 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get educationWeeklyReviewExporting => '正在导出报告…';
-
-  @override
-  String educationWeeklyReviewError(Object error) {
-    return '错误：$error';
-  }
 
   @override
   String get educationWeeklyReviewThisWeek => '本周';
@@ -16414,11 +16391,6 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get financeNewsEmptyState => '暂无新闻。';
 
   @override
-  String financeNewsErrorPrefix(Object error) {
-    return '错误：$error';
-  }
-
-  @override
   String get financeNewsSentimentPositive => '看涨';
 
   @override
@@ -16684,11 +16656,6 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get healthMetricMovement => '活动';
 
   @override
-  String healthErrorWithDetail(Object error) {
-    return '错误：$error';
-  }
-
-  @override
   String get healthBiologyVitalsHeader => '生理与生命体征';
 
   @override
@@ -16704,13 +16671,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get healthLastBloodPanel => '最近一次血液检查';
 
   @override
-  String get healthStatusNormal => '正常';
-
-  @override
   String get healthNutrientPanelHeader => '营养指标组';
-
-  @override
-  String get healthStatusLow => '低';
 
   @override
   String get healthRecordsHeader => '健康记录';
@@ -16936,11 +16897,6 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get healthSupplementStackHeader => '补充剂组合';
 
   @override
-  String healthMedSaveFailedSnack(Object error) {
-    return '无法保存药物：$error';
-  }
-
-  @override
   String get healthVitalsTopBarLabel => '健康 · 生命体征';
 
   @override
@@ -16951,11 +16907,6 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get healthAllMarkersTitle => '全部指标。';
-
-  @override
-  String healthMarkersOutOfRangeMeta(Object count) {
-    return '$count 项指标 · 3 项超出范围';
-  }
 
   @override
   String get healthAddPanelButton => '+ 添加指标组';
@@ -16985,9 +16936,6 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get healthMarkerSearchHint => '搜索指标…';
 
   @override
-  String get healthStatusOutOfOptimal => '未处于最佳范围';
-
-  @override
   String get healthMarkerNotFound => '未找到指标';
 
   @override
@@ -16995,24 +16943,6 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get healthReferenceRange => '参考范围';
-
-  @override
-  String get healthStatusOptimal => '最佳';
-
-  @override
-  String get healthStatusBorderlineLong => '临界';
-
-  @override
-  String get healthStatusHigh => '高';
-
-  @override
-  String get healthWhenLow => '偏低时';
-
-  @override
-  String get healthWhenHigh => '偏高时';
-
-  @override
-  String get healthImpactDisclaimer => '仅为可能的关联，并非诊断。请与临床医务人员讨论任何结果。';
 
   @override
   String get bloodTrendTitle => '趋势';
@@ -18037,11 +17967,6 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   }
 
   @override
-  String miscLoadFailed(Object error) {
-    return '加载失败：$error';
-  }
-
-  @override
   String get miscProgramDetailTopBarLabel => '计划';
 
   @override
@@ -18252,11 +18177,6 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   @override
   String miscPaywallRestoreFailed(Object error) {
     return '恢复失败：$error';
-  }
-
-  @override
-  String miscPaywallPurchaseFailed(Object error) {
-    return '购买失败：$error';
   }
 
   @override
@@ -19250,12 +19170,6 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get settingsRowProgramsSub => '多日计划，例如 21 天晨间重启';
 
   @override
-  String get settingsRowHouseholdTitle => '家庭';
-
-  @override
-  String get settingsRowHouseholdSub => '与家人 / 伴侣共享数据';
-
-  @override
   String get settingsSectionFinance => '财务';
 
   @override
@@ -19302,11 +19216,6 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get settingsSignOutProviderBlockedSnack => '无法移除提供方凭证。请再次尝试退出登录。';
 
   @override
-  String settingsSignOutFailedSnack(Object error) {
-    return '退出登录失败：$error';
-  }
-
-  @override
   String get settingsRowPlansTitle => '方案 / 升级';
 
   @override
@@ -19322,7 +19231,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get settingsRowCategoriesSub => '使用中及已归档的追踪分类';
 
   @override
-  String get settingsRowTrackersTitle => '自定义追踪器';
+  String get settingsRowTrackersTitle => '自定义测量';
 
   @override
   String get settingsRowTrackersSub => '用自己的每日指标追踪任何事项';
@@ -19344,11 +19253,6 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get settingsSyncDoneSnack => '同步完成，数据已更新。';
-
-  @override
-  String settingsSyncFailedSnack(Object error) {
-    return '同步失败：$error';
-  }
 
   @override
   String get settingsSyncHeldSub => '有些记录被暂缓——点按查看';
@@ -19393,7 +19297,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String syncBackupsRestored(Object restored, Object skipped) {
-    return '已恢复 $restored 条记录，跳过 $skipped 条（已永久删除或缺少其追踪项）。';
+    return '已恢复 $restored 条记录，跳过 $skipped 条（已永久删除或缺少其测量）。';
   }
 
   @override
@@ -19544,96 +19448,10 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   }
 
   @override
-  String get settingsHouseholdCreateDialogTitle => '创建家庭';
-
-  @override
-  String get settingsHouseholdCreateDialogHint => '家';
-
-  @override
-  String get settingsHouseholdJoinDialogTitle => '通过代码加入';
-
-  @override
-  String get settingsHouseholdJoinedSnack => '你已加入家庭。';
-
-  @override
-  String get settingsHouseholdOfflineSnack => '如需共享家庭，请先创建账户：设置 → 账户。';
-
-  @override
   String get settingsDialogDismissButton => '关闭';
 
   @override
   String get settingsDialogConfirmButton => '确定';
-
-  @override
-  String get settingsHouseholdEmptyHero => '家庭。';
-
-  @override
-  String get settingsHouseholdEmptyLabel => '尚未加入家庭';
-
-  @override
-  String get settingsHouseholdEmptyQuote => '“创建家庭，让伴侣、孩子或访客与你共享你所选的领域。”';
-
-  @override
-  String get settingsHouseholdCreateButton => '创建家庭';
-
-  @override
-  String get settingsHouseholdJoinButton => '通过代码加入';
-
-  @override
-  String settingsHouseholdDetailHero(Object name) {
-    return '家庭：$name。';
-  }
-
-  @override
-  String settingsHouseholdMembersShares(Object count) {
-    return '$count 位成员 · 5 项共享';
-  }
-
-  @override
-  String get settingsHouseholdFooterPreview =>
-      '你的选择已保存，但尚未共享任何内容：跨成员共享尚未启用。功能上线时，在任何内容离开设备前，会明确告知你哪些内容将变得可见。';
-
-  @override
-  String get settingsHouseholdUnavailable =>
-      '家庭共享目前不可用：此设备无法连接家庭服务。未保存或共享任何内容，你的个人数据未受影响。';
-
-  @override
-  String get settingsHouseholdFooter =>
-      '共享是实时的；一位成员创建的记录会立即向所有人显示。所有者始终可以访问全部数据。';
-
-  @override
-  String get settingsHouseholdSelf => '你';
-
-  @override
-  String get settingsHouseholdRoleOwnerQuoted => '“所有者”';
-
-  @override
-  String settingsHouseholdMemberSince(Object date) {
-    return '成员\n$date';
-  }
-
-  @override
-  String settingsHouseholdRoleQuoted(Object role) {
-    return '“$role”';
-  }
-
-  @override
-  String get settingsHouseholdRoleOwner => '所有者';
-
-  @override
-  String get settingsHouseholdRolePartner => '伴侣';
-
-  @override
-  String get settingsHouseholdRoleGuest => '访客';
-
-  @override
-  String get settingsHouseholdShareLevelFull => '完全访问';
-
-  @override
-  String get settingsHouseholdShareLevelReadOnly => '只读';
-
-  @override
-  String get settingsHouseholdShareNotShared => '不共享';
 
   @override
   String get settingsDomainFinance => '财务';
@@ -19652,28 +19470,6 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get settingsDomainEducation => '学习';
-
-  @override
-  String get settingsHouseholdGenerateInviteLoading => '正在生成邀请码…';
-
-  @override
-  String get settingsHouseholdGenerateInvite => '生成邀请码';
-
-  @override
-  String get settingsHouseholdInviteHintQuote =>
-      '“代码在 72 小时内有效。新成员只能看到你授权的内容。”';
-
-  @override
-  String get settingsHouseholdShareCodeQuote => '“分享此代码，有一人加入后即失效。”';
-
-  @override
-  String get settingsHouseholdCodeValid72h => '72 小时内有效';
-
-  @override
-  String get settingsHouseholdCopyButton => '复制';
-
-  @override
-  String get settingsHouseholdShareButton => '分享';
 
   @override
   String get settingsMemoryHero => 'AI 记住的信息。';
@@ -20453,11 +20249,6 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   }
 
   @override
-  String authResetFailed(Object error) {
-    return '无法发送重置链接：$error';
-  }
-
-  @override
   String categoriesValueWithUnit(Object unit) {
     return '数值（$unit）';
   }
@@ -20561,16 +20352,6 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   @override
   String onboardingItemsCount(Object count) {
     return '$count 项';
-  }
-
-  @override
-  String onboardingSetupFailedRetry(Object error) {
-    return '设置失败：$error。请重试。';
-  }
-
-  @override
-  String onboardingSetupFailed(Object error) {
-    return '设置失败：$error';
   }
 
   @override
@@ -21714,6 +21495,34 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get authErrorUnavailable => '无法完成此请求，请重试。';
 
   @override
+  String get authErrorCaptchaFailed => '安全验证未通过，请重试。';
+
+  @override
+  String get authCaptchaLabel => '安全验证';
+
+  @override
+  String get authCheckEmailTitle => '请查收邮件';
+
+  @override
+  String authCheckEmailBody(Object email) {
+    return '我们已向 $email 发送确认链接。打开链接即可完成账户设置。';
+  }
+
+  @override
+  String get authCheckEmailResend => '重新发送邮件';
+
+  @override
+  String authCheckEmailResendIn(int seconds) {
+    return '$seconds 秒后可重新发送';
+  }
+
+  @override
+  String get authCheckEmailResent => '邮件已重新发送。';
+
+  @override
+  String get authCheckEmailChange => '使用其他地址';
+
+  @override
   String get authErrorNotInThisVersion => '此版本暂不支持账号登录。你的数据仍保存在这部手机上。';
 
   @override
@@ -22012,7 +21821,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get pw2RowRoutines => '进行中的例行事项';
 
   @override
-  String get pw2RowTrackers => '自定义追踪器';
+  String get pw2RowTrackers => '自定义测量';
 
   @override
   String get pw2RowAiJournal => '可用时选择在线 AI 日记分析';
@@ -22073,6 +21882,9 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get pw2GoPro => '升级至 Premium';
+
+  @override
+  String get pw2AlreadyPremium => '你已是 Premium 用户';
 
   @override
   String get pw2GoPlus => '升级至 Plus';
@@ -22601,7 +22413,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get backupPartialScopeNotice =>
-      '仅包含追踪器分类、追踪器条目、追踪器计划、日记条目和删除记录。不包含模块数据库及其他应用数据。这不是完整的 LifeOS 备份。';
+      '仅包含测量分类、测量条目、测量计划、日记条目和删除记录。不包含模块数据库及其他应用数据。这不是完整的 LifeOS 备份。';
 
   @override
   String get backupLocalFileNotice =>
@@ -22725,7 +22537,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get privacySyncTitle => '同步（可选）';
 
   @override
-  String get privacySyncBody1 => '如果为已登录账户启用云同步，支持的追踪器和条目将复制到该账户。';
+  String get privacySyncBody1 => '如果为已登录账户启用云同步，支持的测量和条目将复制到该账户。';
 
   @override
   String get privacySyncBody2 => '同步并非完整备份。更新或删除可能替换各设备上的记录。';
@@ -23420,10 +23232,10 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get educationAnalyticsUnitDays => '天';
 
   @override
-  String get trackersTitle => '追踪器';
+  String get trackersTitle => '测量';
 
   @override
-  String get trackersAddTooltip => '添加追踪器';
+  String get trackersAddTooltip => '添加测量';
 
   @override
   String get trackersSegmentActive => '进行中';
@@ -23432,10 +23244,10 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get trackersSegmentArchived => '已归档';
 
   @override
-  String get trackersEmptyActive => '暂无追踪器。';
+  String get trackersEmptyActive => '暂无测量。';
 
   @override
-  String get trackersEmptyArchived => '没有已归档的追踪器。';
+  String get trackersEmptyArchived => '没有已归档的测量。';
 
   @override
   String get trackersMenuEdit => '编辑';
@@ -23465,10 +23277,10 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get trackersInvalidTarget => '无效目标值';
 
   @override
-  String get trackersSheetNewTitle => '新建追踪器';
+  String get trackersSheetNewTitle => '新建测量';
 
   @override
-  String get trackersSheetEditTitle => '编辑追踪器';
+  String get trackersSheetEditTitle => '编辑测量';
 
   @override
   String get trackersFieldTitle => '标题';
@@ -23605,13 +23417,13 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get trackerDetailRestoreEntry => '恢复';
 
   @override
-  String get trackerDetailRestoreExplanation => '恢复会将相同数值、日期和备注重新添加到此追踪器。';
+  String get trackerDetailRestoreExplanation => '恢复会将相同数值、日期和备注重新添加到此测量。';
 
   @override
-  String get trackerDetailTitle => '追踪器';
+  String get trackerDetailTitle => '测量';
 
   @override
-  String get trackerDetailNotFound => '未找到追踪器';
+  String get trackerDetailNotFound => '未找到测量';
 
   @override
   String get trackerDetailAddEntryTooltip => '添加记录';
@@ -23629,7 +23441,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get trackerDetailDeleteDialogTitle => '删除条目？';
 
   @override
-  String get trackerDetailDeleteDialogBody => '这将从追踪器中移除此条目。';
+  String get trackerDetailDeleteDialogBody => '这将从测量中移除此条目。';
 
   @override
   String get trackerDetailButtonCancel => '取消';
@@ -23766,7 +23578,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get archiveDeleteOneBody =>
-      '此操作无法撤销。此追踪器及其条目和计划将被删除。云端删除需要网络连接，确认前会保持待处理状态。';
+      '此操作无法撤销。此测量及其条目和计划将被删除。云端删除需要网络连接，确认前会保持待处理状态。';
 
   @override
   String archiveDeleteManyTitle(int count) {
@@ -23775,7 +23587,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get archiveDeleteManyBody =>
-      '此操作无法撤销。这些追踪器及其条目和计划将被删除。云端删除需要网络连接，确认前会保持待处理状态。';
+      '此操作无法撤销。这些测量及其条目和计划将被删除。云端删除需要网络连接，确认前会保持待处理状态。';
 
   @override
   String get archiveRemotePending => '云端删除尚未确认，请连接网络并重试。';
@@ -24501,12 +24313,6 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get diagnosticsPathCopied => '路径已复制';
 
   @override
-  String get settingsHouseholdBackToSettings => '设置';
-
-  @override
-  String get settingsHouseholdCodeCopiedSnack => '代码已复制到剪贴板';
-
-  @override
   String get aiJournalTitle => '快速记录';
 
   @override
@@ -24537,11 +24343,6 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get aiJournalCloudDisabled => 'AI 未启用。文本已保留，仍可手动记录。';
-
-  @override
-  String routinesBuilderSaveFailedSnack(String error) {
-    return '无法保存：$error';
-  }
 
   @override
   String get healthNoTrainingYet => '尚未记录训练。使用添加按钮记录首次训练。';
@@ -25290,7 +25091,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get lifeJournalSaveFailed => '无法保存，文本仍在输入框中，请重试。';
 
   @override
-  String get paywallLabelTrackers => '追踪器';
+  String get paywallLabelTrackers => '测量';
 
   @override
   String get paywallLabelCrossDomain => '跨领域洞察';
@@ -25709,7 +25510,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get routerMissingDateParam => '缺少日期参数';
 
   @override
-  String get routerMissingTrackerId => '缺少追踪器 ID';
+  String get routerMissingTrackerId => '缺少测量 ID';
 
   @override
   String get routerMissingTaskId => '缺少任务 ID';
@@ -28437,4 +28238,42 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get appFailureUnknownAction => '请重启应用。如果问题持续，请联系支持。';
+
+  @override
+  String get consentCardTitle => '需要授权';
+
+  @override
+  String consentCardBody(String classes) {
+    return '此请求包含以下类别的数据：$classes。发送前需要你先允许。';
+  }
+
+  @override
+  String get consentCardOpen => '打开权限';
+
+  @override
+  String get consentCardClassNormal => '一般';
+
+  @override
+  String get consentCardClassHealth => '健康';
+
+  @override
+  String get consentCardClassFinance => '财务';
+
+  @override
+  String get consentCardClassRelationships => '人际关系';
+
+  @override
+  String get settingsGroupAccount => '账号';
+
+  @override
+  String get settingsGroupMyData => '我的数据';
+
+  @override
+  String get settingsGroupPrivacyConsent => '隐私与授权';
+
+  @override
+  String get settingsGroupAppearanceLanguage => '外观与语言';
+
+  @override
+  String get settingsGroupSubscription => '订阅';
 }

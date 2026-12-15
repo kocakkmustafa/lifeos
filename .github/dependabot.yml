@@ -10,9 +10,8 @@ updates:
       time: "08:00"
       timezone: "Europe/Istanbul"
     open-pull-requests-limit: 5
-    labels:
-      - "dependencies"
-      - "automated"
+    # YENİ-23: depoda olmayan etiket yazılmaz; boş liste varsayılan "dependencies" etiketini de kapatır (etiket yaratılmaz).
+    labels: []
     commit-message:
       prefix: "chore(deps)"
       include: "scope"
@@ -36,7 +35,8 @@ updates:
           - "storage_client"
           - "gotrue"
 
-  # GitHub Actions workflows
+  # GitHub Actions workflows (YENİ-23: eylemler tam commit SHA'sına sabitli, satır sonunda
+  # `# vX.Y.Z`; Dependabot SHA'yı ve yorumdaki sürümü birlikte günceller)
   - package-ecosystem: "github-actions"
     directory: "/"
     target-branch: "main"  # trunk main (karar 2026-11-25); develop main'e eşitlenir
@@ -48,6 +48,20 @@ updates:
     open-pull-requests-limit: 3
     labels:
       - "ci-cd"
-      - "automated"
     commit-message:
       prefix: "chore(ci)"
+
+  # Rust çekirdeği (YENİ-23; Cargo.toml + Cargo.lock rust/crate altında)
+  - package-ecosystem: "cargo"
+    directory: "/rust/crate"
+    target-branch: "main"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+      time: "08:00"
+      timezone: "Europe/Istanbul"
+    open-pull-requests-limit: 3
+    labels: []
+    commit-message:
+      prefix: "chore(deps)"
+      include: "scope"

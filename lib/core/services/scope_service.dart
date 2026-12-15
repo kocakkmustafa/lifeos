@@ -12,6 +12,9 @@ class ScopeService {
   /// Consumers keep their own monotonic lifetime when they also handle wipes.
   static Listenable get changes => _changes;
 
+  /// Hesap geçiş nesli (YENİ-15): her kimlik değişiminde artar.
+  static int get generation => _changes.value;
+
   static void setCurrentUserId(String? userId) {
     if (_userId == userId) return;
     _userId = userId;

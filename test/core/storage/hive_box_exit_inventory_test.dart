@@ -85,9 +85,23 @@ const Map<String, String> _plainExceptions = {
       'Ham sağlık/tıbbi/finans değeri YOK: profil dilim 1\'de, yeniden '
       'eşitleme yedeği dilim 4\'te, `todayFocusAreas` dilim 5\'te şifreli '
       'kutulara, hatırlatıcı/PERMA/SWLS/OKR/alışkanlık anahtarları dilim '
-      '6\'da `app_meta_personal` kutusuna taşındı (test 3a). Kalanlar tercih '
-      've sistem durumu '
-      '(şema/göç sürümü, eşitleme imleci, yetki kaydı). `syncLogs` ve '
+      '6\'da, sağlayıcı kimlik bilgisi defteri (`providerCredentialDenied`, '
+      '`providerCredentialAccountBinding`) dilim 7a\'da, su hedefi/hatırlatma, '
+      'sağlık eşitleme zamanı, inceleme istemi sayaçları, yerel yapay zekâ '
+      'rızası ve geliştirici kancası (`debugPremiumOverride`) dilim 7b\'de '
+      '`app_meta_personal` kutusuna taşındı (test 3a; yazıcıların hepsi '
+      '`PersonalMetaBox`). `e2eAuthUser` yalnız `kE2E` derlemesinde '
+      'çalışan sahte oturum kancasıdır (üretimde yazılamaz; '
+      'auth_e2e_user_exception_test.dart sabitler) ve gerçek kimlik '
+      'taşımaz: gerekçeli sistem istisnası. Hesap kapsamlı kalanlar tür '
+      'gerekçesiyle (kod okunarak): `syncEnabled`, `encryptedSyncEnabled`, '
+      '`trackerErasurePending` bool; `lastSyncAtEpochMs`, '
+      '`syncQuotaBlockedAtEpochMs` zaman damgası; `syncStatus` sabit durum '
+      'dizgisi; `uncategorizedCategoryId` opak UUID (data_self_check.dart); '
+      '`syncResurrectionHeld` kayıt kimliği → zaman damgası haritası, içerik '
+      'yok (sync_service.dart); `lastBackupPath`/`lastBackupAtEpochMs` yalnız '
+      'null yazılır (legacy_backup_cleanup.dart), yeni yazıcı yok. Ayrıca '
+      'şema/göç sürümü, eşitleme imleci, yetki kaydı. `syncLogs` ve '
       '`lastSyncError` dilim 5\'ten beri yalnız sabit hata KODU taşır '
       '(sync_error_code.dart; ham `error.toString()` yazılmaz, eski kayıtlar '
       'açılışta temizlenir). Açılışta anahtar hazır olmadan eşzamanlı okunur '
@@ -106,7 +120,6 @@ const Map<String, String> _plainExceptions = {
 /// pozitifi): hepsi şifreli `lifeos` kutusundaki anahtar ya da kalıcı olmayan
 /// bellek içi ad.
 const Map<String, String> _notBoxes = {
-  'journal_entries': '`lifeos` (şifreli) kutusundaki anahtar',
   'nutrition_meal_entries': 'bellek içi; Hive\'a yazılmıyor',
   'nutrition_daily_goals': 'bellek içi; Hive\'a yazılmıyor',
 };
@@ -349,7 +362,7 @@ void main() {
         });
         await HiveService.writeAppMeta({
           ...?HiveService.readAppMeta(),
-          'hydrationGoalMl': 2500,
+          'reduceMotion': true,
         });
         // Dilim 5: hata iletisine işaret konur; yalnız kod yazılır. Odak
         // alanı değeri şifreli kutuya gider.

@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lifeos/domain/insights/daily_observation.dart';
 import 'package:lifeos/features/brain/data/in_memory_brain_repository.dart';
 import 'package:lifeos/features/brain/domain/cell.dart';
 import 'package:lifeos/features/brain/domain/reconciliation.dart';
@@ -125,4 +126,66 @@ void main() {
       expect(result.rejected.toSet(), {'water', 'spending'});
     },
   );
+
+  group('olmadı (absent) — E18', () {
+    const noCaffeine = ExtractedMetric.absent(
+      metricKind: 'caffeine',
+      domain: LifeDomain.health,
+    );
+    test(
+      'yalnız-olmadı grubu değersiz absent hücre üretir; DidNotHappen',
+      () async {
+        final repo = InMemoryBrainRepository();
+        final result = await ZReportPipeline(
+          repo,
+          (_) async => [noCaffeine],
+        ).process('SYNTHETIC', day: day);
+        final cell = result.cells.single;
+        expect(cell.data.containsKey('value'), isFalse);
+        expect(cell.data['absent'], true);
+        expect(cell.data['unit'], 'adet');
+        expect(cell.id, 'zr:${day.toIso8601String()}:caffeine');
+        expect(cell.provenance, Provenance.aiInferred);
+        expect(DailyObservation.fromData(cell.data), isA<DidNotHappenDay>());
+        expect(await repo.cellCount(), 0);
+      },
+    );
+    test(
+      'çelişki: sayı + olmadı aynı grupta hücre üretmez, reddedilir',
+      () async {
+        final result = await ZReportPipeline(
+          InMemoryBrainRepository(),
+          (_) async => [
+            noCaffeine,
+            const ExtractedMetric(
+              metricKind: 'caffeine',
+              domain: LifeDomain.health,
+              value: 2,
+              kind: ObservationKind.total,
+              unit: 'adet',
+            ),
+          ],
+        ).process('SYNTHETIC', day: day);
+        expect(result.cells, isEmpty);
+        expect(result.rejected, ['caffeine']);
+      },
+    );
+    test('bilinmeyen tür ve sağlık dışı alan reddedilir', () async {
+      final result = await ZReportPipeline(
+        InMemoryBrainRepository(),
+        (_) async => [
+          const ExtractedMetric.absent(
+            metricKind: 'bogus',
+            domain: LifeDomain.health,
+          ),
+          const ExtractedMetric.absent(
+            metricKind: 'water',
+            domain: LifeDomain.finance,
+          ),
+        ],
+      ).process('SYNTHETIC', day: day);
+      expect(result.cells, isEmpty);
+      expect(result.rejected.toSet(), {'bogus', 'water'});
+    });
+  });
 }

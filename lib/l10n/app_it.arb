@@ -1,4 +1,9 @@
 {
+  "pendingWithdrawalBannerLabel": "Avviso sulla privacy",
+  "pendingWithdrawalBannerClosed": "Alcuni permessi sono stati disattivati per la tua sicurezza.",
+  "pendingWithdrawalBannerLoopStopped": "Non siamo riusciti a completare la disattivazione di alcuni permessi, quindi abbiamo smesso di riprovare.",
+  "pendingWithdrawalBannerOk": "OK",
+  "pendingWithdrawalBannerReopen": "Riattiva i permessi",
   "bloodCatalogRangeTitle": "Informazioni su questi intervalli",
   "bloodCatalogRangeBody": "Questi sono intervalli di catalogo, non quelli del tuo referto di laboratorio. Controlla le unità e l'intervallo di riferimento riportati sul tuo referto.",
   "bloodCatalogReviewTitle": "Esamina i tuoi risultati",
@@ -83,6 +88,14 @@
   "nightThemeDark": "Scuro",
   "nightThemeHelp": "Sistema segue l'aspetto del dispositivo.",
   "@@locale": "it",
+  "ageGateTitle": "Prima di iniziare",
+  "ageGateIntro": "Indicaci anno e mese di nascita. Conserviamo solo l'esito di questo controllo, mai la tua data di nascita.",
+  "ageGateYearLabel": "Anno di nascita",
+  "ageGateMonthLabel": "Mese di nascita",
+  "ageGateContinue": "Continua",
+  "ageGateLockedTitle": "LifeOS non è disponibile per te",
+  "ageGateLockedBody": "Grazie per la sincerità. LifeOS è pensato per gli adulti, quindi non possiamo aprire l'app per te. Su questo dispositivo non è stato eliminato nulla e puoi esportare i tuoi dati in qualsiasi momento.",
+  "ageGateExportData": "Esporta i miei dati",
   "health": "Salute",
   "finance": "Finanze",
   "education": "Formazione",
@@ -196,6 +209,13 @@
     }
   },
   "brainInsightNotCausation": "Correlazione, non causalità: un segnale da osservare, non una diagnosi.",
+  "brainInsightConfHigh": "Fiducia alta",
+  "brainInsightConfMedium": "Fiducia media",
+  "brainInsightConfLow": "Fiducia bassa",
+  "brainInsightConfUncertain": "Incerto",
+  "brainInsightConfDays": "{n} giorni di dati",
+  "brainInsightConfInsufficient": "Dati insufficienti ({n} giorni): nessuna relazione affermata",
+  "brainInsightConfNotCausationShort": "Una relazione, non una causa",
   "brainInsightSentenceLaggedPositive": "Dopo un giorno con \"{a}\" più alto, \"{b}\" tende a essere più alto il giorno dopo.",
   "brainInsightSentenceLaggedNegative": "Dopo un giorno con \"{a}\" più alto, \"{b}\" tende a essere più basso il giorno dopo.",
   "brainInsightDetailInterval": "Intervallo al 95% per r: da {low} a {high}.",
@@ -237,11 +257,11 @@
   "yourDataTitle": "I tuoi dati",
   "yourDataHero": "Registrazione locale. Le voci manuali funzionano offline.",
   "yourDataWhereTitle": "DOVE SONO CONSERVATI",
-  "yourDataWhereBody": "LifeOS conserva i dati su questo dispositivo. Se attivi la sincronizzazione cloud, i dati dei tracker supportati vengono inviati anche al tuo account. La protezione dell'archiviazione dipende dalla piattaforma e dal tipo di archivio.",
+  "yourDataWhereBody": "LifeOS conserva i dati su questo dispositivo. Se attivi la sincronizzazione cloud, i dati delle misurazioni supportate vengono inviati anche al tuo account. La protezione dell'archiviazione dipende dalla piattaforma e dal tipo di archivio.",
   "yourDataAiTitle": "COSA VEDE L'IA",
   "yourDataAiBody": "L'IA online riceve solo il testo mostrato in un'approvazione separata per ogni richiesta, inclusa una data di riferimento locale quando necessaria. L'approvazione indica il fornitore e il modello. La cronologia salvata, le foto e l'audio non vengono allegati automaticamente. La registrazione manuale funziona offline senza IA.",
   "yourDataSyncTitle": "COSA VIENE SINCRONIZZATO — SOLO SE LO ATTIVI",
-  "yourDataSyncBody": "La sincronizzazione cloud resta disattivata finché non la attivi per un account con accesso effettuato. Include i tracker e le registrazioni supportati; non è un backup completo di tutte le sezioni. Leggi i dettagli sulla privacy prima di attivare la sincronizzazione o fonti di dati esterne.",
+  "yourDataSyncBody": "La sincronizzazione cloud resta disattivata finché non la attivi per un account con accesso effettuato. Include le misurazioni e le registrazioni supportate; non è un backup completo di tutte le sezioni. Leggi i dettagli sulla privacy prima di attivare la sincronizzazione o fonti di dati esterne.",
   "yourDataProofTitle": "VERIFICA DI PERSONA",
   "yourDataProofBody": "La registrazione manuale e le analisi locali disponibili funzionano offline. L'IA online facoltativa richiede una connessione, un servizio disponibile e l'approvazione del testo esatto per ogni richiesta. La sincronizzazione cloud è una scelta separata; l'inserimento manuale resta disponibile quando l'IA non lo è.",
   "yourDataYoursTitle": "I DATI SONO TUOI",
@@ -366,12 +386,6 @@
   "brainSettingsSubtitle": "Gestisci la disponibilità di Brain, l'archiviazione locale e le scelte sulla privacy.",
   "brainSettingsPrivacySection": "🔒 PRIVACY",
   "brainSettingsAiModelSection": "🧩 STATO DEL MODELLO IA",
-  "brainSettingsModelReadError": "Impossibile leggere lo stato del modello: {error}",
-  "@brainSettingsModelReadError": {
-    "placeholders": {
-      "error": {}
-    }
-  },
   "brainSettingsPreparing": "Preparazione…",
   "brainSettingsDownloadAi": "Scarica Brain AI",
   "brainModelDownloadConfirmTitle": "Scaricare il modello IA?",
@@ -487,6 +501,7 @@
   "brainZReportPhotoPrompt": "Descrivi i cibi e le bevande che vedi in questa foto, con porzioni approssimative. Rispondi con una sola frase breve. Se non sei sicuro, dillo invece di tirare a indovinare.",
   "brainZReportPhotosPartlyAnalyzed": "Alcune foto non sono state analizzate e sono state escluse. Controlla il testo qui sopra prima di elaborarlo.",
   "brainZReportPhotosNotAnalyzed": "Impossibile analizzare le foto: l'IA sul dispositivo non è pronta oppure questo modello non può leggere immagini. Non sono state aggiunte al resoconto di oggi.",
+  "brainZReportAbsentValue": "non è successo",
   "brainZReportTopBar": "Z-Report",
   "brainZReportTitle": "Elabora la tua giornata con Brain",
   "brainZReportSubtitle": "La sera descrivi la tua giornata in poche frasi: Brain impara solo dai TUOI dati, che restano sul dispositivo. Se usi l'IA online per elaborarli, viene inviato solo il testo che approvi.",
@@ -748,8 +763,8 @@
       "percent": {}
     }
   },
-  "educationTrackerDetailAppBarFallback": "Formazione · Tracker",
-  "educationTrackerDetailNotFound": "Tracker non trovato.",
+  "educationTrackerDetailAppBarFallback": "Formazione · Misurazione",
+  "educationTrackerDetailNotFound": "Misurazione non trovata.",
   "educationTrackerDetailCurrentProgress": "AVANZAMENTO ATTUALE",
   "educationTrackerDetailThisWeek": "Questa settimana",
   "educationTrackerDetailBehindByMinutes": "{minutes} minuti sotto l'obiettivo",
@@ -763,7 +778,7 @@
   "educationTrackerDetailWeeklyGoal": "Obiettivo settimanale",
   "educationTrackerDetailMonthlyGoal": "Obiettivo mensile",
   "educationTrackerDetailDeadline": "Scadenza",
-  "educationTrackerDetailHealthScore": "PUNTEGGIO DI STATO DEL TRACKER",
+  "educationTrackerDetailHealthScore": "PUNTEGGIO DI STATO DELLA MISURAZIONE",
   "educationTrackerDetailScore": "Punteggio: {score}/100",
   "@educationTrackerDetailScore": {
     "placeholders": {
@@ -787,12 +802,6 @@
   "educationTrackerDetailAddToWeeklyPackage": "Aggiungi al pacchetto settimanale",
   "educationWeeklyReviewAppBar": "Formazione · Revisione settimanale",
   "educationWeeklyReviewExporting": "Esportazione del resoconto...",
-  "educationWeeklyReviewError": "Errore: {error}",
-  "@educationWeeklyReviewError": {
-    "placeholders": {
-      "error": {}
-    }
-  },
   "educationWeeklyReviewThisWeek": "QUESTA SETTIMANA",
   "educationWeeklyReviewSubtitle": "I tuoi risultati settimanali.",
   "educationWeeklyReviewWeeklyPerformance": "RISULTATI SETTIMANALI",
@@ -968,12 +977,6 @@
   "financeNewsSectionMarketSummary": "RIEPILOGO DEL MERCATO",
   "financeNewsHeroTitle": "Le notizie di oggi.",
   "financeNewsEmptyState": "Nessuna notizia.",
-  "financeNewsErrorPrefix": "Errore: {error}",
-  "@financeNewsErrorPrefix": {
-    "placeholders": {
-      "error": {}
-    }
-  },
   "financeNewsSentimentPositive": "Rialzista",
   "financeNewsSentimentNegative": "Ribassista",
   "financeNewsSentimentNeutral": "Neutrale",
@@ -1072,20 +1075,12 @@
   "healthWellnessScoreMenuSub": "Prontezza giornaliera e dettaglio per area",
   "healthReadinessLabel": "PRONTEZZA",
   "healthMetricMovement": "Movimento",
-  "healthErrorWithDetail": "Errore: {error}",
-  "@healthErrorWithDetail": {
-    "placeholders": {
-      "error": {}
-    }
-  },
   "healthBiologyVitalsHeader": "BIOLOGIA E PARAMETRI VITALI",
   "healthVitalTrendsTitle": "Andamento dei parametri vitali ed esami.",
   "healthVitalTrendsHeader": "ANDAMENTO DEI PARAMETRI VITALI",
   "healthBloodPanelHeader": "ESAMI DEL SANGUE",
   "healthLastBloodPanel": "Ultimi esami del sangue",
-  "healthStatusNormal": "Normale",
   "healthNutrientPanelHeader": "PROFILO DEI NUTRIENTI",
-  "healthStatusLow": "Basso",
   "healthRecordsHeader": "DATI SANITARI",
   "healthAllergies": "Allergie",
   "healthNotRecorded": "Non registrato",
@@ -1204,22 +1199,10 @@
   "healthInteractionWarning": "Avviso di interazione",
   "healthInteractionWarningBody": "Il magnesio e gli antibiotici possono interagire se assunti a meno di 2 ore di distanza.",
   "healthSupplementStackHeader": "COMBINAZIONE DI INTEGRATORI",
-  "healthMedSaveFailedSnack": "Impossibile salvare il farmaco: {error}",
-  "@healthMedSaveFailedSnack": {
-    "placeholders": {
-      "error": {}
-    }
-  },
   "healthVitalsTopBarLabel": "Salute · Parametri vitali",
   "healthVitalSignalsTitle": "Segnali vitali.",
   "healthBloodworkTopBarLabel": "Salute · Biologia · Analisi del sangue",
   "healthAllMarkersTitle": "Tutti i parametri.",
-  "healthMarkersOutOfRangeMeta": "{count} PARAMETRI · 3 FUORI INTERVALLO",
-  "@healthMarkersOutOfRangeMeta": {
-    "placeholders": {
-      "count": {}
-    }
-  },
   "healthAddPanelButton": "+ Aggiungi esami",
   "healthDownloadPdf": "Scarica come PDF",
   "healthShareWithDoctor": "Condividi con il medico",
@@ -1233,16 +1216,9 @@
     }
   },
   "healthMarkerSearchHint": "Cerca parametro…",
-  "healthStatusOutOfOptimal": "Fuori dall'intervallo ottimale",
   "healthMarkerNotFound": "Parametro non trovato",
   "healthEnterNewValue": "Inserisci un nuovo valore",
   "healthReferenceRange": "Intervallo di riferimento",
-  "healthStatusOptimal": "Ottimale",
-  "healthStatusBorderlineLong": "Al limite",
-  "healthStatusHigh": "Alto",
-  "healthWhenLow": "Quando è basso",
-  "healthWhenHigh": "Quando è alto",
-  "healthImpactDisclaimer": "Possibili associazioni, non una diagnosi: discuti ogni risultato con un professionista sanitario.",
   "bloodTrendTitle": "Andamento",
   "bloodTrendSingle": "Servono almeno due esami per vedere un andamento: la curva apparirà qui dopo il prossimo esame.",
   "bloodTrendLatest": "Più recente",
@@ -1645,12 +1621,6 @@
       "name": {}
     }
   },
-  "miscLoadFailed": "Caricamento non riuscito: {error}",
-  "@miscLoadFailed": {
-    "placeholders": {
-      "error": {}
-    }
-  },
   "miscProgramDetailTopBarLabel": "Programma",
   "miscProgramDayProgressPill": "Giorno {currentDay} · {completed}/{total}",
   "@miscProgramDayProgressPill": {
@@ -1793,12 +1763,6 @@
   "miscPaywallPurchasePending": "Il tuo acquisto è in attesa di approvazione. Riceverai una notifica dopo la conferma.",
   "miscPaywallRestoreFailed": "Ripristino non riuscito: {error}",
   "@miscPaywallRestoreFailed": {
-    "placeholders": {
-      "error": {}
-    }
-  },
-  "miscPaywallPurchaseFailed": "Acquisto non riuscito: {error}",
-  "@miscPaywallPurchaseFailed": {
     "placeholders": {
       "error": {}
     }
@@ -2135,8 +2099,6 @@
   "settingsRowBrainSettingsSub": "Stato del modello, download, privacy e reimpostazione di Brain",
   "settingsRowProgramsTitle": "Programmi",
   "settingsRowProgramsSub": "Programmi su più giorni: ripartenza mattutina di 21 giorni, ecc.",
-  "settingsRowHouseholdTitle": "Nucleo familiare",
-  "settingsRowHouseholdSub": "Condividi dati con familiari / partner",
   "settingsSectionFinance": "FINANZE",
   "settingsRowCategoryRulesTitle": "Regole automatiche per le categorie",
   "settingsRowCategoryRulesSub": "Assegnazione esercente → categoria",
@@ -2152,18 +2114,12 @@
   "settingsSignedOutSnack": "Accesso disconnesso.",
   "settingsSignedOutRemoteUnconfirmedSnack": "Disconnessione effettuata su questo dispositivo. Non è stato possibile confermare la revoca della sessione sul server.",
   "settingsSignOutProviderBlockedSnack": "Impossibile rimuovere le credenziali del fornitore. Prova a uscire di nuovo.",
-  "settingsSignOutFailedSnack": "Disconnessione non riuscita: {error}",
-  "@settingsSignOutFailedSnack": {
-    "placeholders": {
-      "error": {}
-    }
-  },
   "settingsRowPlansTitle": "Piani / Passa a Premium",
   "settingsRowPlansSub": "Gratis / Premium — opzioni dello store",
   "settingsSectionData": "DATI",
   "settingsRowCategoriesTitle": "Categorie",
   "settingsRowCategoriesSub": "Categorie di monitoraggio attive e archiviate",
-  "settingsRowTrackersTitle": "Tracker personalizzati",
+  "settingsRowTrackersTitle": "Misurazioni personalizzate",
   "settingsRowTrackersSub": "Monitora qualsiasi cosa con le tue metriche giornaliere",
   "settingsRowTemplateLibraryTitle": "Libreria dei modelli",
   "settingsRowTemplateLibrarySub": "60+ piani pronti · allenamento, alimentazione, finanze, abitudini",
@@ -2171,7 +2127,6 @@
   "settingsRowSyncNowSub": "Sincronizzazione manuale con il cloud",
   "settingsSyncStartedSnack": "Sincronizzazione avviata.",
   "settingsSyncDoneSnack": "Sincronizzazione completata: i tuoi dati sono aggiornati.",
-  "settingsSyncFailedSnack": "Sincronizzazione non riuscita: {error}",
   "settingsSyncHeldSub": "Alcuni record sono trattenuti — tocca per rivedere",
   "settingsSyncHeldDialogTitle": "Record trattenuti",
   "settingsSyncHeldDialogBody": "Questo dispositivo è rimasto offline per più di 30 giorni, quindi alcuni record non più presenti sul server non sono stati caricati — un altro dispositivo potrebbe averli eliminati. La risincronizzazione salva prima un backup su questo dispositivo, poi carica lo stato completo dal server (vale il server, ciò che è eliminato resta eliminato) e reinvia le tue modifiche non inviate. Le modifiche ai record eliminati altrove vengono scartate.",
@@ -2183,7 +2138,7 @@
   "syncBackupsRunTitle": "{when} · {count} record",
   "syncBackupsMore": "+{count} altri",
   "syncBackupsRestoreAction": "Ripristina",
-  "syncBackupsRestored": "{restored} record ripristinati, {skipped} saltati (eliminati definitivamente o senza il tracker).",
+  "syncBackupsRestored": "{restored} record ripristinati, {skipped} saltati (eliminati definitivamente o senza la misurazione).",
   "syncBackupsConfirmBody": "Il ripristino sovrascrive la versione attuale di questi record su questo dispositivo e, dopo la sincronizzazione, sugli altri tuoi dispositivi. Continuare?",
   "settingsSyncBackupsRowTitle": "Backup di sincronizzazione",
   "settingsSyncBackupsRowSub": "Record salvati prima della risincronizzazione",
@@ -2236,66 +2191,14 @@
       "error": {}
     }
   },
-  "settingsHouseholdCreateDialogTitle": "Crea nucleo familiare",
-  "settingsHouseholdCreateDialogHint": "Casa",
-  "settingsHouseholdJoinDialogTitle": "Unisciti tramite codice",
-  "settingsHouseholdJoinedSnack": "Ti sei unito al nucleo familiare.",
-  "settingsHouseholdOfflineSnack": "Per condividere un nucleo familiare, crea prima un account: Impostazioni → Account.",
   "settingsDialogDismissButton": "Ignora",
   "settingsDialogConfirmButton": "OK",
-  "settingsHouseholdEmptyHero": "Nucleo familiare.",
-  "settingsHouseholdEmptyLabel": "ANCORA NESSUN NUCLEO FAMILIARE",
-  "settingsHouseholdEmptyQuote": "«Crea un nucleo familiare: partner, figli o ospiti potranno condividere con te le aree che scegli.»",
-  "settingsHouseholdCreateButton": "Crea nucleo familiare",
-  "settingsHouseholdJoinButton": "Unisciti tramite codice",
-  "settingsHouseholdDetailHero": "Nucleo familiare: {name}.",
-  "@settingsHouseholdDetailHero": {
-    "placeholders": {
-      "name": {}
-    }
-  },
-  "settingsHouseholdMembersShares": "{count} MEMBRI · 5 CONDIVISIONI",
-  "@settingsHouseholdMembersShares": {
-    "placeholders": {
-      "count": {}
-    }
-  },
-  "settingsHouseholdFooterPreview": "Le tue scelte sono salvate, ma non viene ancora condiviso nulla: la condivisione tra membri non è attiva. Quando sarà disponibile, saprai esattamente cosa diventerà visibile prima che qualcosa lasci il dispositivo.",
-  "settingsHouseholdUnavailable": "Il nucleo familiare condiviso non è disponibile: questo dispositivo non riesce a raggiungere il servizio. Non è stato salvato né condiviso nulla. I tuoi dati personali restano invariati.",
-  "settingsHouseholdFooter": "La condivisione avviene in tempo reale: una registrazione di un membro compare subito per tutti. Il proprietario può sempre accedere a tutti i dati.",
-  "settingsHouseholdSelf": "Tu",
-  "settingsHouseholdRoleOwnerQuoted": "«proprietario»",
-  "settingsHouseholdMemberSince": "membro\n{date}",
-  "@settingsHouseholdMemberSince": {
-    "placeholders": {
-      "date": {}
-    }
-  },
-  "settingsHouseholdRoleQuoted": "«{role}»",
-  "@settingsHouseholdRoleQuoted": {
-    "placeholders": {
-      "role": {}
-    }
-  },
-  "settingsHouseholdRoleOwner": "proprietario",
-  "settingsHouseholdRolePartner": "partner",
-  "settingsHouseholdRoleGuest": "ospite",
-  "settingsHouseholdShareLevelFull": "accesso completo",
-  "settingsHouseholdShareLevelReadOnly": "sola lettura",
-  "settingsHouseholdShareNotShared": "non condiviso",
   "settingsDomainFinance": "Finanze",
   "settingsDomainLife": "Vita",
   "settingsDomainHealth": "Salute",
   "settingsDomainVehicle": "Veicolo",
   "settingsDomainCalendar": "Calendario",
   "settingsDomainEducation": "Formazione",
-  "settingsHouseholdGenerateInviteLoading": "Generazione del codice d'invito…",
-  "settingsHouseholdGenerateInvite": "Genera codice d'invito",
-  "settingsHouseholdInviteHintQuote": "«Il codice è valido per 72 ore. Un nuovo membro vede solo le autorizzazioni che concedi.»",
-  "settingsHouseholdShareCodeQuote": "«Condividi questo codice: è valido finché una persona si unisce.»",
-  "settingsHouseholdCodeValid72h": "Valido per 72 ore",
-  "settingsHouseholdCopyButton": "Copia",
-  "settingsHouseholdShareButton": "Condividi",
   "settingsMemoryHero": "Cosa ricorda l'IA.",
   "settingsMemoryFactsCount": "{count} INFORMAZIONI SALVATE",
   "@settingsMemoryFactsCount": {
@@ -2620,12 +2523,6 @@
       "email": {}
     }
   },
-  "authResetFailed": "Impossibile inviare il link: {error}",
-  "@authResetFailed": {
-    "placeholders": {
-      "error": {}
-    }
-  },
   "categoriesValueWithUnit": "Valore ({unit})",
   "@categoriesValueWithUnit": {
     "placeholders": {
@@ -2752,18 +2649,6 @@
   "@onboardingItemsCount": {
     "placeholders": {
       "count": {}
-    }
-  },
-  "onboardingSetupFailedRetry": "Configurazione non riuscita: {error}. Riprova.",
-  "@onboardingSetupFailedRetry": {
-    "placeholders": {
-      "error": {}
-    }
-  },
-  "onboardingSetupFailed": "Configurazione non riuscita: {error}",
-  "@onboardingSetupFailed": {
-    "placeholders": {
-      "error": {}
     }
   },
   "programsDurationDays": "{days} giorni",
@@ -3342,6 +3227,14 @@
   "authErrorSessionExpired": "La sessione è scaduta. Accedi di nuovo.",
   "authErrorSessionChanged": "La sessione è cambiata. Apri un nuovo link di reimpostazione per continuare.",
   "authErrorUnavailable": "Impossibile completare la richiesta. Riprova.",
+  "authErrorCaptchaFailed": "Il controllo di sicurezza non è andato a buon fine. Riprova.",
+  "authCaptchaLabel": "Controllo di sicurezza",
+  "authCheckEmailTitle": "Controlla la tua email",
+  "authCheckEmailBody": "Abbiamo inviato un link di conferma a {email}. Aprilo per completare la creazione del tuo account.",
+  "authCheckEmailResend": "Invia di nuovo l’email",
+  "authCheckEmailResendIn": "Reinvia tra {seconds} s",
+  "authCheckEmailResent": "Email inviata di nuovo.",
+  "authCheckEmailChange": "Usa un altro indirizzo",
   "authErrorNotInThisVersion": "L’accesso con account non è disponibile in questa versione. I tuoi dati restano su questo telefono.",
   "onb2HeroTitle": "Un'IA che vede tutta la tua vita.",
   "onb2HeroTitleNoAi": "Tutta la tua vita, in un unico posto.",
@@ -3441,7 +3334,7 @@
   "pw2RowQuickAdd": "Aggiunta rapida",
   "pw2RowWeekly": "Riepilogo settimanale",
   "pw2RowRoutines": "Routine attive",
-  "pw2RowTrackers": "Tracker personalizzati",
+  "pw2RowTrackers": "Misurazioni personalizzate",
   "pw2RowAiJournal": "Analisi del diario con IA online facoltativa, quando disponibile",
   "pw2RowCross": "Correlazioni tra aree diverse",
   "pw2RowHealth": "HealthKit / Health Connect",
@@ -3460,6 +3353,7 @@
   "pw2TrialCta": "Prova gratis per 14 giorni",
   "pw2OfferConfirmationNote": "Prima della conferma, lo store mostra prezzo, condizioni di addebito ed eventuali offerte disponibili per te.",
   "pw2GoPro": "Passa a Premium",
+  "pw2AlreadyPremium": "Sei già Premium",
   "pw2GoPlus": "Passa a Plus",
   "pw2PriceCaption": "{price}/mese · rinnovo automatico · annulla quando vuoi",
   "pw2PriceCaptionYearly": "{price}/anno · rinnovo automatico · annulla quando vuoi",
@@ -3760,7 +3654,7 @@
   "backupLoadingMessage": "Preparazione degli strumenti di backup...",
   "backupToolsUnavailable": "Strumenti di backup non disponibili",
   "backupSectionBackup": "Backup",
-  "backupPartialScopeNotice": "Include solo categorie, registrazioni e piani dei tracker, voci del diario e registri di eliminazione. I database dei moduli e gli altri dati dell'app non sono inclusi. Non è un backup completo di LifeOS.",
+  "backupPartialScopeNotice": "Include solo categorie, registrazioni e piani delle misurazioni, voci del diario e registri di eliminazione. I database dei moduli e gli altri dati dell'app non sono inclusi. Non è un backup completo di LifeOS.",
   "@backupPartialScopeNotice": {
     "description": "Exact limited coverage of the existing Hive JSON backup; it does not include module databases or all app data."
   },
@@ -3870,7 +3764,7 @@
   "privacyYourDataBody2": "Registrazioni, categorie, piani e note vengono salvati localmente nell'archivio dell'app.",
   "privacyYourDataBody3": "La sincronizzazione facoltativa, l'IA online, le fonti esterne e le segnalazioni di arresto anomalo possono inviare dati ai rispettivi fornitori secondo le proprie impostazioni o approvazioni.",
   "privacySyncTitle": "Sincronizzazione (facoltativa)",
-  "privacySyncBody1": "Se attivi la sincronizzazione cloud per un account con accesso effettuato, i tracker e le registrazioni supportati vengono copiati su quell'account.",
+  "privacySyncBody1": "Se attivi la sincronizzazione cloud per un account con accesso effettuato, le misurazioni e le registrazioni supportate vengono copiate su quell'account.",
   "privacySyncBody2": "La sincronizzazione non è un backup completo. Aggiornamenti o eliminazioni possono sostituire dati su più dispositivi.",
   "privacySyncBody3": "Puoi utilizzare LifeOS senza attivare la sincronizzazione.",
   "privacyBackupTitle": "Backup ed esportazione",
@@ -4188,12 +4082,12 @@
   "educationAnalyticsError": "Impossibile caricare le analisi.",
   "educationAnalyticsUnitHours": "h",
   "educationAnalyticsUnitDays": "giorni",
-  "trackersTitle": "Tracker",
-  "trackersAddTooltip": "Aggiungi tracker",
+  "trackersTitle": "Misurazioni",
+  "trackersAddTooltip": "Aggiungi misurazione",
   "trackersSegmentActive": "Attivi",
   "trackersSegmentArchived": "Archiviati",
-  "trackersEmptyActive": "Ancora nessun tracker.",
-  "trackersEmptyArchived": "Nessun tracker archiviato.",
+  "trackersEmptyActive": "Ancora nessuna misurazione.",
+  "trackersEmptyArchived": "Nessuna misurazione archiviata.",
   "trackersMenuEdit": "Modifica",
   "trackersMenuPin": "Fissa",
   "trackersMenuUnpin": "Rimuovi dai fissati",
@@ -4203,8 +4097,8 @@
   "trackersMenuUnarchive": "Ripristina dall'archivio",
   "trackersMaxPinned": "Massimo 6 fissati",
   "trackersInvalidTarget": "Valore obiettivo non valido",
-  "trackersSheetNewTitle": "Nuovo tracker",
-  "trackersSheetEditTitle": "Modifica tracker",
+  "trackersSheetNewTitle": "Nuova misurazione",
+  "trackersSheetEditTitle": "Modifica misurazione",
   "trackersFieldTitle": "Titolo",
   "trackersFieldValueType": "Tipo di valore",
   "trackersFieldUnit": "Unità (facoltativa)",
@@ -4256,15 +4150,15 @@
   "trackerDetailDeletedEntriesTitle": "Registrazioni eliminate",
   "trackerDetailDeletedEntriesEmpty": "Nessuna registrazione eliminata da ripristinare.",
   "trackerDetailRestoreEntry": "Ripristina",
-  "trackerDetailRestoreExplanation": "Il ripristino aggiunge nuovamente a questo tracker lo stesso valore, la stessa data e la stessa nota.",
-  "trackerDetailTitle": "Tracker",
-  "trackerDetailNotFound": "Tracker non trovato",
+  "trackerDetailRestoreExplanation": "Il ripristino aggiunge nuovamente a questa misurazione lo stesso valore, la stessa data e la stessa nota.",
+  "trackerDetailTitle": "Misurazione",
+  "trackerDetailNotFound": "Misurazione non trovata",
   "trackerDetailAddEntryTooltip": "Aggiungi registrazione",
   "trackerDetailEmptyEntries": "Ancora nessuna registrazione.",
   "trackerDetailMenuEdit": "Modifica",
   "trackerDetailMenuDelete": "Elimina",
   "trackerDetailDeleteDialogTitle": "Eliminare la registrazione?",
-  "trackerDetailDeleteDialogBody": "Questa operazione rimuoverà la registrazione dal tracker.",
+  "trackerDetailDeleteDialogBody": "Questa operazione rimuoverà la registrazione dalla misurazione.",
   "trackerDetailButtonCancel": "Annulla",
   "trackerDetailButtonDelete": "Elimina",
   "trackerDetailButtonSave": "Salva",
@@ -4360,7 +4254,7 @@
       }
     }
   },
-  "archiveDeleteOneBody": "Questa operazione non può essere annullata. Il tracker, le sue registrazioni e i suoi piani verranno eliminati. L'eliminazione dal cloud richiede una connessione e resterà in attesa fino alla conferma.",
+  "archiveDeleteOneBody": "Questa operazione non può essere annullata. La misurazione, le sue registrazioni e i suoi piani verranno eliminati. L'eliminazione dal cloud richiede una connessione e resterà in attesa fino alla conferma.",
   "archiveDeleteManyTitle": "Eliminare definitivamente {count} categorie?",
   "@archiveDeleteManyTitle": {
     "placeholders": {
@@ -4369,7 +4263,7 @@
       }
     }
   },
-  "archiveDeleteManyBody": "Questa operazione non può essere annullata. Questi tracker, le relative registrazioni e i piani verranno eliminati. L'eliminazione dal cloud richiede una connessione e resterà in attesa fino alla conferma.",
+  "archiveDeleteManyBody": "Questa operazione non può essere annullata. Queste misurazioni, le relative registrazioni e i piani verranno eliminati. L'eliminazione dal cloud richiede una connessione e resterà in attesa fino alla conferma.",
   "archiveRemotePending": "L'eliminazione dal cloud non è ancora confermata. Collegati a Internet e riprova.",
   "archiveDeletedLocally": "Eliminato da questo dispositivo. Eliminazione dal cloud in attesa.",
   "archiveRemoteConfirmed": "Eliminazione dal cloud confermata.",
@@ -4800,8 +4694,6 @@
   "diagnosticsLastGenerated": "Ultima generazione",
   "diagnosticsCopyPath": "Copia percorso",
   "diagnosticsPathCopied": "Percorso copiato",
-  "settingsHouseholdBackToSettings": "Impostazioni",
-  "settingsHouseholdCodeCopiedSnack": "Codice copiato negli appunti",
   "aiJournalTitle": "Inserimento rapido",
   "aiJournalInstruction": "Raccontami cosa hai fatto oggi e lo registrerò per te.",
   "aiJournalHint": "Ad es. «Mi sono allenato per 45min, ho mangiato un'insalata di pollo ~500cal, bevuto 2L d'acqua e studiato matematica per 30min»",
@@ -4820,14 +4712,6 @@
   },
   "aiJournalCloudDisabled": "L'IA non è attiva. Il testo viene conservato; l'inserimento manuale resta disponibile.",
   "@aiJournalStatusError": {
-    "placeholders": {
-      "error": {
-        "type": "String"
-      }
-    }
-  },
-  "routinesBuilderSaveFailedSnack": "Impossibile salvare: {error}",
-  "@routinesBuilderSaveFailedSnack": {
     "placeholders": {
       "error": {
         "type": "String"
@@ -5240,7 +5124,7 @@
   "appShellOfflineBanner": "Offline: le modifiche vengono salvate localmente",
   "paywallLabelAiJournal": "Diario IA",
   "lifeJournalSaveFailed": "Impossibile salvare: il testo è ancora nel campo, riprova.",
-  "paywallLabelTrackers": "Tracker",
+  "paywallLabelTrackers": "Misurazioni",
   "paywallLabelCrossDomain": "Analisi tra aree diverse",
   "paywallLabelZReport": "Z-Report",
   "unitMinutesShort": "{value} min",
@@ -5411,7 +5295,7 @@
   "legalTermsS8Heading": "8. Legge applicabile",
   "legalTermsS8P1": "Queste condizioni sono disciplinate dalle leggi della Repubblica di Türkiye. Le controversie sono soggette alla giurisdizione dei tribunali di Istanbul.",
   "routerMissingDateParam": "Parametro data mancante",
-  "routerMissingTrackerId": "ID tracker mancante",
+  "routerMissingTrackerId": "ID misurazione mancante",
   "routerMissingTaskId": "ID attività mancante",
   "routerNotFoundTitle": "Pagina non trovata",
   "routerNotFoundMessage": "Non abbiamo trovato ciò che cercavi.\n{location}",
@@ -6460,5 +6344,24 @@
   "appFailureValidationAction": "Correggi i dati e riprova.",
   "appFailureUnknownWhat": "Si è verificato un problema imprevisto.",
   "appFailureUnknownSafe": "Nulla è stato eliminato; l'ultima modifica potrebbe non essere stata salvata.",
-  "appFailureUnknownAction": "Riavvia l'app. Se continua, contatta l'assistenza."
+  "appFailureUnknownAction": "Riavvia l'app. Se continua, contatta l'assistenza.",
+  "consentCardTitle": "Serve un'autorizzazione",
+  "consentCardBody": "Questa richiesta include dati di queste aree: {classes}. Per inviarla serve prima la tua autorizzazione.",
+  "consentCardOpen": "Apri autorizzazioni",
+  "consentCardClassNormal": "generale",
+  "consentCardClassHealth": "salute",
+  "consentCardClassFinance": "finanze",
+  "consentCardClassRelationships": "relazioni",
+  "settingsGroupAccount": "Account",
+  "settingsGroupMyData": "I miei dati",
+  "settingsGroupPrivacyConsent": "Privacy e consenso",
+  "settingsGroupAppearanceLanguage": "Aspetto e lingua",
+  "settingsGroupSubscription": "Abbonamento",
+  "@consentCardBody": {
+    "placeholders": {
+      "classes": {
+        "type": "String"
+      }
+    }
+  }
 }

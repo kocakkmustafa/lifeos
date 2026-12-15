@@ -189,7 +189,7 @@ void main() {
 
     test('a garbage journal section leaves the journal alone', () async {
       await seedBackedUpData();
-      await HiveService.writeBox('journal_entries', [
+      await HiveService.writeJournalEntries([
         {'id': 'j-1', 'date': '2026-08-19T00:00:00.000', 'content': 'kalmalı'},
       ]);
 

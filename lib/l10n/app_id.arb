@@ -1,4 +1,9 @@
 {
+  "pendingWithdrawalBannerLabel": "Pemberitahuan privasi",
+  "pendingWithdrawalBannerClosed": "Beberapa izin dimatikan demi keamanan Anda.",
+  "pendingWithdrawalBannerLoopStopped": "Kami tidak dapat menyelesaikan pematian beberapa izin, jadi percobaan ulang dihentikan.",
+  "pendingWithdrawalBannerOk": "Oke",
+  "pendingWithdrawalBannerReopen": "Aktifkan izin kembali",
   "bloodCatalogRangeTitle": "Tentang rentang ini",
   "bloodCatalogRangeBody": "Ini adalah rentang dari katalog, bukan dari hasil laboratorium Anda. Periksa satuan dan rentang rujukan pada hasil Anda sendiri.",
   "bloodCatalogReviewTitle": "Tinjau hasil Anda",
@@ -83,6 +88,14 @@
   "nightThemeDark": "Gelap",
   "nightThemeHelp": "Sistem mengikuti tampilan perangkat Anda.",
   "@@locale": "id",
+  "ageGateTitle": "Sebelum mulai",
+  "ageGateIntro": "Beri tahu kami tahun dan bulan lahir Anda. Kami hanya menyimpan hasil pemeriksaan ini, tidak pernah tanggal lahir Anda.",
+  "ageGateYearLabel": "Tahun lahir",
+  "ageGateMonthLabel": "Bulan lahir",
+  "ageGateContinue": "Lanjut",
+  "ageGateLockedTitle": "LifeOS tidak tersedia untuk Anda",
+  "ageGateLockedBody": "Terima kasih telah jujur. LifeOS dibuat untuk orang dewasa, jadi kami tidak dapat membuka aplikasi untuk Anda. Tidak ada yang dihapus dari perangkat ini, dan Anda dapat mengekspor data kapan saja.",
+  "ageGateExportData": "Ekspor data saya",
   "health": "Kesehatan",
   "finance": "Keuangan",
   "education": "Pendidikan",
@@ -196,6 +209,13 @@
     }
   },
   "brainInsightNotCausation": "Korelasi, bukan sebab akibat — sinyal yang layak diamati, bukan diagnosis.",
+  "brainInsightConfHigh": "Keyakinan tinggi",
+  "brainInsightConfMedium": "Keyakinan sedang",
+  "brainInsightConfLow": "Keyakinan rendah",
+  "brainInsightConfUncertain": "Belum pasti",
+  "brainInsightConfDays": "{n} hari data",
+  "brainInsightConfInsufficient": "Data belum cukup ({n} hari) — tidak ada hubungan yang diklaim",
+  "brainInsightConfNotCausationShort": "Hubungan, bukan sebab",
   "brainInsightSentenceLaggedPositive": "Setelah hari dengan \"{a}\" lebih tinggi, \"{b}\" cenderung lebih tinggi keesokan harinya.",
   "brainInsightSentenceLaggedNegative": "Setelah hari dengan \"{a}\" lebih tinggi, \"{b}\" cenderung lebih rendah keesokan harinya.",
   "brainInsightDetailInterval": "Rentang 95% untuk r: {low} hingga {high}.",
@@ -237,11 +257,11 @@
   "yourDataTitle": "Data Anda",
   "yourDataHero": "Pencatatan lokal. Entri manual berfungsi secara offline.",
   "yourDataWhereTitle": "TEMPAT PENYIMPANAN",
-  "yourDataWhereBody": "LifeOS menyimpan catatan di perangkat ini. Jika Anda mengaktifkan sinkronisasi cloud, catatan pelacak yang didukung juga dikirim ke akun Anda. Perlindungan penyimpanan bergantung pada platform dan jenis penyimpanannya.",
+  "yourDataWhereBody": "LifeOS menyimpan catatan di perangkat ini. Jika Anda mengaktifkan sinkronisasi cloud, catatan pengukuran yang didukung juga dikirim ke akun Anda. Perlindungan penyimpanan bergantung pada platform dan jenis penyimpanannya.",
   "yourDataAiTitle": "APA YANG DILIHAT AI",
   "yourDataAiBody": "AI daring hanya menerima teks yang ditampilkan dalam persetujuan terpisah untuk setiap permintaan, termasuk tanggal rujukan lokal bila diperlukan. Persetujuan tersebut menyebutkan penyedia dan modelnya. Riwayat tersimpan, foto, dan audio Anda tidak dilampirkan secara otomatis. Pencatatan manual dapat dilakukan secara luring tanpa AI.",
   "yourDataSyncTitle": "YANG DISINKRONKAN — HANYA JIKA ANDA MENGAKTIFKANNYA",
-  "yourDataSyncBody": "Sinkronisasi cloud tidak aktif sampai Anda mengaktifkannya untuk akun yang sudah masuk. Sinkronisasi mencakup pelacak dan entri yang didukung; ini bukan cadangan lengkap untuk setiap bagian. Tinjau rincian privasi sebelum mengaktifkan sinkronisasi atau sumber data eksternal.",
+  "yourDataSyncBody": "Sinkronisasi cloud tidak aktif sampai Anda mengaktifkannya untuk akun yang sudah masuk. Sinkronisasi mencakup pengukuran dan entri yang didukung; ini bukan cadangan lengkap untuk setiap bagian. Tinjau rincian privasi sebelum mengaktifkan sinkronisasi atau sumber data eksternal.",
   "yourDataProofTitle": "LIHAT SENDIRI",
   "yourDataProofBody": "Pencatatan manual dan wawasan lokal yang tersedia dapat digunakan secara luring. AI daring opsional memerlukan koneksi, layanan yang tersedia, dan persetujuan Anda atas teks persis untuk setiap permintaan. Sinkronisasi cloud adalah pilihan terpisah; entri manual tetap tersedia saat AI tidak tersedia.",
   "yourDataYoursTitle": "DATA INI MILIK ANDA UNTUK DIBAWA",
@@ -366,12 +386,6 @@
   "brainSettingsSubtitle": "Kelola ketersediaan Otak, penyimpanan lokal, dan pilihan privasi.",
   "brainSettingsPrivacySection": "🔒 PRIVASI",
   "brainSettingsAiModelSection": "🧩 STATUS MODEL AI",
-  "brainSettingsModelReadError": "Tidak dapat membaca status model: {error}",
-  "@brainSettingsModelReadError": {
-    "placeholders": {
-      "error": {}
-    }
-  },
   "brainSettingsPreparing": "Menyiapkan…",
   "brainSettingsDownloadAi": "Unduh AI Otak",
   "brainModelDownloadConfirmTitle": "Unduh model AI?",
@@ -487,6 +501,7 @@
   "brainZReportPhotoPrompt": "Jelaskan makanan dan minuman yang Anda lihat di foto ini, beserta perkiraan porsinya. Jawab dalam satu kalimat pendek. Jika tidak yakin, katakan demikian daripada menebak.",
   "brainZReportPhotosPartlyAnalyzed": "Beberapa foto tidak dapat dianalisis dan tidak disertakan. Periksa teks di atas sebelum memproses.",
   "brainZReportPhotosNotAnalyzed": "Foto Anda tidak dapat dianalisis: AI di perangkat belum siap (atau model ini tidak dapat membaca gambar). Foto tidak ditambahkan ke laporan hari ini.",
+  "brainZReportAbsentValue": "tidak terjadi",
   "brainZReportTopBar": "Z-Report",
   "brainZReportTitle": "Proses hari Anda ke dalam Otak",
   "brainZReportSubtitle": "Pada malam hari, ceritakan hari Anda dalam beberapa kalimat — Otak belajar hanya dari data ANDA, yang tetap ada di perangkat Anda. Jika Anda memakai AI daring untuk memprosesnya, hanya teks yang Anda setujui yang dikirim.",
@@ -748,8 +763,8 @@
       "percent": {}
     }
   },
-  "educationTrackerDetailAppBarFallback": "Pendidikan · Pelacak",
-  "educationTrackerDetailNotFound": "Pelacak tidak ditemukan.",
+  "educationTrackerDetailAppBarFallback": "Pendidikan · Pengukuran",
+  "educationTrackerDetailNotFound": "Pengukuran tidak ditemukan.",
   "educationTrackerDetailCurrentProgress": "KEMAJUAN SAAT INI",
   "educationTrackerDetailThisWeek": "Minggu ini",
   "educationTrackerDetailBehindByMinutes": "Kurang {minutes} menit dari target",
@@ -763,7 +778,7 @@
   "educationTrackerDetailWeeklyGoal": "Target mingguan",
   "educationTrackerDetailMonthlyGoal": "Target bulanan",
   "educationTrackerDetailDeadline": "Tenggat",
-  "educationTrackerDetailHealthScore": "SKOR KESEHATAN PELACAK",
+  "educationTrackerDetailHealthScore": "SKOR KESEHATAN PENGUKURAN",
   "educationTrackerDetailScore": "Skor: {score}/100",
   "@educationTrackerDetailScore": {
     "placeholders": {
@@ -787,12 +802,6 @@
   "educationTrackerDetailAddToWeeklyPackage": "Tambah ke paket mingguan",
   "educationWeeklyReviewAppBar": "Pendidikan · Tinjauan Mingguan",
   "educationWeeklyReviewExporting": "Mengekspor laporan...",
-  "educationWeeklyReviewError": "Kesalahan: {error}",
-  "@educationWeeklyReviewError": {
-    "placeholders": {
-      "error": {}
-    }
-  },
   "educationWeeklyReviewThisWeek": "MINGGU INI",
   "educationWeeklyReviewSubtitle": "Kinerja mingguan Anda.",
   "educationWeeklyReviewWeeklyPerformance": "KINERJA MINGGUAN",
@@ -968,12 +977,6 @@
   "financeNewsSectionMarketSummary": "RINGKASAN PASAR",
   "financeNewsHeroTitle": "Berita utama hari ini.",
   "financeNewsEmptyState": "Tidak ada berita.",
-  "financeNewsErrorPrefix": "Kesalahan: {error}",
-  "@financeNewsErrorPrefix": {
-    "placeholders": {
-      "error": {}
-    }
-  },
   "financeNewsSentimentPositive": "Bullish",
   "financeNewsSentimentNegative": "Bearish",
   "financeNewsSentimentNeutral": "Netral",
@@ -1072,20 +1075,12 @@
   "healthWellnessScoreMenuSub": "Kesiapan harian & rincian per bidang",
   "healthReadinessLabel": "KESIAPAN",
   "healthMetricMovement": "Gerak",
-  "healthErrorWithDetail": "Kesalahan: {error}",
-  "@healthErrorWithDetail": {
-    "placeholders": {
-      "error": {}
-    }
-  },
   "healthBiologyVitalsHeader": "BIOLOGI & TANDA VITAL",
   "healthVitalTrendsTitle": "Tren dan panel tanda vital.",
   "healthVitalTrendsHeader": "TREN TANDA VITAL",
   "healthBloodPanelHeader": "PANEL DARAH",
   "healthLastBloodPanel": "Panel darah terbaru",
-  "healthStatusNormal": "Normal",
   "healthNutrientPanelHeader": "PANEL NUTRISI",
-  "healthStatusLow": "Rendah",
   "healthRecordsHeader": "CATATAN KESEHATAN",
   "healthAllergies": "Alergi",
   "healthNotRecorded": "Belum dicatat",
@@ -1204,22 +1199,10 @@
   "healthInteractionWarning": "Peringatan interaksi",
   "healthInteractionWarningBody": "Magnesium dan antibiotik dapat berinteraksi jika diminum dalam selang waktu 2 jam.",
   "healthSupplementStackHeader": "KOMBINASI SUPLEMEN",
-  "healthMedSaveFailedSnack": "Tidak dapat menyimpan obat: {error}",
-  "@healthMedSaveFailedSnack": {
-    "placeholders": {
-      "error": {}
-    }
-  },
   "healthVitalsTopBarLabel": "Kesehatan · Tanda Vital",
   "healthVitalSignalsTitle": "Sinyal vital.",
   "healthBloodworkTopBarLabel": "Kesehatan · Biologi · Tes Darah",
   "healthAllMarkersTitle": "Semua penanda.",
-  "healthMarkersOutOfRangeMeta": "{count} PENANDA · 3 DI LUAR RENTANG",
-  "@healthMarkersOutOfRangeMeta": {
-    "placeholders": {
-      "count": {}
-    }
-  },
   "healthAddPanelButton": "+ Tambah panel",
   "healthDownloadPdf": "Unduh sebagai PDF",
   "healthShareWithDoctor": "Bagikan dengan dokter",
@@ -1233,16 +1216,9 @@
     }
   },
   "healthMarkerSearchHint": "Cari penanda…",
-  "healthStatusOutOfOptimal": "Di luar optimal",
   "healthMarkerNotFound": "Penanda tidak ditemukan",
   "healthEnterNewValue": "Masukkan nilai baru",
   "healthReferenceRange": "Rentang rujukan",
-  "healthStatusOptimal": "Optimal",
-  "healthStatusBorderlineLong": "Batas",
-  "healthStatusHigh": "Tinggi",
-  "healthWhenLow": "Saat rendah",
-  "healthWhenHigh": "Saat tinggi",
-  "healthImpactDisclaimer": "Kemungkinan keterkaitan, bukan diagnosis — diskusikan setiap hasil dengan tenaga medis.",
   "bloodTrendTitle": "Tren",
   "bloodTrendSingle": "Anda memerlukan setidaknya dua tes untuk melihat tren — kurva Anda akan muncul di sini setelah tes berikutnya.",
   "bloodTrendLatest": "Terbaru",
@@ -1645,12 +1621,6 @@
       "name": {}
     }
   },
-  "miscLoadFailed": "Gagal memuat: {error}",
-  "@miscLoadFailed": {
-    "placeholders": {
-      "error": {}
-    }
-  },
   "miscProgramDetailTopBarLabel": "Program",
   "miscProgramDayProgressPill": "Hari {currentDay} · {completed}/{total}",
   "@miscProgramDayProgressPill": {
@@ -1793,12 +1763,6 @@
   "miscPaywallPurchasePending": "Pembelian Anda menunggu persetujuan. Anda akan diberi tahu setelah dikonfirmasi.",
   "miscPaywallRestoreFailed": "Pemulihan gagal: {error}",
   "@miscPaywallRestoreFailed": {
-    "placeholders": {
-      "error": {}
-    }
-  },
-  "miscPaywallPurchaseFailed": "Pembelian gagal: {error}",
-  "@miscPaywallPurchaseFailed": {
     "placeholders": {
       "error": {}
     }
@@ -2135,8 +2099,6 @@
   "settingsRowBrainSettingsSub": "Status model + unduh + privasi + reset Otak",
   "settingsRowProgramsTitle": "Program",
   "settingsRowProgramsSub": "Program beberapa hari — reset pagi 21 hari, dan lainnya.",
-  "settingsRowHouseholdTitle": "Rumah Tangga",
-  "settingsRowHouseholdSub": "Berbagi data dengan keluarga / pasangan",
   "settingsSectionFinance": "KEUANGAN",
   "settingsRowCategoryRulesTitle": "Aturan kategori otomatis",
   "settingsRowCategoryRulesSub": "Penjual → penetapan kategori",
@@ -2152,18 +2114,12 @@
   "settingsSignedOutSnack": "Berhasil keluar.",
   "settingsSignedOutRemoteUnconfirmedSnack": "Berhasil keluar di perangkat ini. Kami tidak dapat memastikan pencabutan sesi server.",
   "settingsSignOutProviderBlockedSnack": "Kredensial penyedia tidak dapat dihapus. Coba keluar lagi.",
-  "settingsSignOutFailedSnack": "Gagal keluar: {error}",
-  "@settingsSignOutFailedSnack": {
-    "placeholders": {
-      "error": {}
-    }
-  },
   "settingsRowPlansTitle": "Paket / Tingkatkan",
   "settingsRowPlansSub": "Gratis / Premium — pilihan toko aplikasi",
   "settingsSectionData": "DATA",
   "settingsRowCategoriesTitle": "Kategori",
   "settingsRowCategoriesSub": "Kategori pelacakan aktif + diarsipkan",
-  "settingsRowTrackersTitle": "Pelacak khusus",
+  "settingsRowTrackersTitle": "Pengukuran khusus",
   "settingsRowTrackersSub": "Lacak apa saja dengan metrik harian Anda sendiri",
   "settingsRowTemplateLibraryTitle": "Pustaka templat",
   "settingsRowTemplateLibrarySub": "60+ rencana siap pakai · latihan, nutrisi, keuangan, kebiasaan",
@@ -2171,7 +2127,6 @@
   "settingsRowSyncNowSub": "Sinkronisasi manual dengan cloud",
   "settingsSyncStartedSnack": "Sinkronisasi dimulai.",
   "settingsSyncDoneSnack": "Sinkronisasi selesai — data Anda sudah terbaru.",
-  "settingsSyncFailedSnack": "Sinkronisasi gagal: {error}",
   "settingsSyncHeldSub": "Beberapa data ditahan — ketuk untuk meninjau",
   "settingsSyncHeldDialogTitle": "Data yang ditahan",
   "settingsSyncHeldDialogBody": "Perangkat ini offline lebih dari 30 hari, sehingga beberapa data yang sudah tidak ada di server tidak diunggah — mungkin perangkat lain menghapusnya. Sinkron ulang menyimpan cadangan di perangkat ini terlebih dahulu, lalu memuat kondisi lengkap dari server (server yang berlaku, data yang dihapus tetap terhapus), dan mengirim ulang perubahanmu yang belum terkirim. Perubahan pada data yang dihapus di tempat lain dibuang.",
@@ -2183,7 +2138,7 @@
   "syncBackupsRunTitle": "{when} · {count} catatan",
   "syncBackupsMore": "+{count} lagi",
   "syncBackupsRestoreAction": "Pulihkan",
-  "syncBackupsRestored": "{restored} catatan dipulihkan, {skipped} dilewati (dihapus permanen atau pelacaknya tidak ada).",
+  "syncBackupsRestored": "{restored} catatan dipulihkan, {skipped} dilewati (dihapus permanen atau pengukurannya tidak ada).",
   "syncBackupsConfirmBody": "Pemulihan menimpa versi saat ini dari catatan ini di perangkat ini dan, setelah sinkronisasi, di perangkat Anda yang lain. Lanjutkan?",
   "settingsSyncBackupsRowTitle": "Cadangan sinkronisasi",
   "settingsSyncBackupsRowSub": "Catatan yang disimpan sebelum sinkronisasi ulang",
@@ -2236,66 +2191,14 @@
       "error": {}
     }
   },
-  "settingsHouseholdCreateDialogTitle": "Buat rumah tangga",
-  "settingsHouseholdCreateDialogHint": "Beranda",
-  "settingsHouseholdJoinDialogTitle": "Gabung dengan kode",
-  "settingsHouseholdJoinedSnack": "Anda bergabung dengan rumah tangga.",
-  "settingsHouseholdOfflineSnack": "Untuk berbagi rumah tangga, buat akun terlebih dahulu — Pengaturan → Akun.",
   "settingsDialogDismissButton": "Tutup",
   "settingsDialogConfirmButton": "OK",
-  "settingsHouseholdEmptyHero": "Rumah Tangga.",
-  "settingsHouseholdEmptyLabel": "BELUM ADA RUMAH TANGGA",
-  "settingsHouseholdEmptyQuote": "\"Buat rumah tangga — pasangan, anak, atau tamu dapat berbagi bidang yang Anda pilih dengan Anda.\"",
-  "settingsHouseholdCreateButton": "Buat rumah tangga",
-  "settingsHouseholdJoinButton": "Gabung dengan kode",
-  "settingsHouseholdDetailHero": "Rumah tangga: {name}.",
-  "@settingsHouseholdDetailHero": {
-    "placeholders": {
-      "name": {}
-    }
-  },
-  "settingsHouseholdMembersShares": "{count} ANGGOTA · 5 BERBAGI",
-  "@settingsHouseholdMembersShares": {
-    "placeholders": {
-      "count": {}
-    }
-  },
-  "settingsHouseholdFooterPreview": "Pilihan Anda disimpan, tetapi belum ada yang dibagikan: berbagi antaranggota belum diaktifkan. Saat tersedia, Anda akan diberi tahu persis apa yang dapat terlihat sebelum ada yang meninggalkan perangkat.",
-  "settingsHouseholdUnavailable": "Rumah tangga bersama tidak tersedia saat ini: perangkat ini tidak dapat menjangkau layanan rumah tangga. Tidak ada yang disimpan atau dibagikan. Data pribadi Anda tidak berubah.",
-  "settingsHouseholdFooter": "Berbagi berlangsung secara waktu nyata; catatan dari satu anggota langsung muncul untuk semua. Pemilik selalu dapat mengakses semua data.",
-  "settingsHouseholdSelf": "Anda",
-  "settingsHouseholdRoleOwnerQuoted": "\"pemilik\"",
-  "settingsHouseholdMemberSince": "anggota\n{date}",
-  "@settingsHouseholdMemberSince": {
-    "placeholders": {
-      "date": {}
-    }
-  },
-  "settingsHouseholdRoleQuoted": "\"{role}\"",
-  "@settingsHouseholdRoleQuoted": {
-    "placeholders": {
-      "role": {}
-    }
-  },
-  "settingsHouseholdRoleOwner": "pemilik",
-  "settingsHouseholdRolePartner": "pasangan",
-  "settingsHouseholdRoleGuest": "tamu",
-  "settingsHouseholdShareLevelFull": "akses penuh",
-  "settingsHouseholdShareLevelReadOnly": "hanya baca",
-  "settingsHouseholdShareNotShared": "tidak dibagikan",
   "settingsDomainFinance": "Keuangan",
   "settingsDomainLife": "Kehidupan",
   "settingsDomainHealth": "Kesehatan",
   "settingsDomainVehicle": "Kendaraan",
   "settingsDomainCalendar": "Kalender",
   "settingsDomainEducation": "Pendidikan",
-  "settingsHouseholdGenerateInviteLoading": "Membuat kode undangan…",
-  "settingsHouseholdGenerateInvite": "Buat kode undangan",
-  "settingsHouseholdInviteHintQuote": "\"Kode berlaku selama 72 jam. Anggota baru hanya melihat izin yang Anda berikan.\"",
-  "settingsHouseholdShareCodeQuote": "\"Bagikan kode ini — berlaku sampai satu orang bergabung.\"",
-  "settingsHouseholdCodeValid72h": "Berlaku selama 72 jam",
-  "settingsHouseholdCopyButton": "Salin",
-  "settingsHouseholdShareButton": "Bagikan",
   "settingsMemoryHero": "Yang diingat AI.",
   "settingsMemoryFactsCount": "{count} FAKTA DISIMPAN",
   "@settingsMemoryFactsCount": {
@@ -2620,12 +2523,6 @@
       "email": {}
     }
   },
-  "authResetFailed": "Tidak dapat mengirim reset: {error}",
-  "@authResetFailed": {
-    "placeholders": {
-      "error": {}
-    }
-  },
   "categoriesValueWithUnit": "Nilai ({unit})",
   "@categoriesValueWithUnit": {
     "placeholders": {
@@ -2752,18 +2649,6 @@
   "@onboardingItemsCount": {
     "placeholders": {
       "count": {}
-    }
-  },
-  "onboardingSetupFailedRetry": "Pengaturan gagal: {error}. Coba lagi.",
-  "@onboardingSetupFailedRetry": {
-    "placeholders": {
-      "error": {}
-    }
-  },
-  "onboardingSetupFailed": "Pengaturan gagal: {error}",
-  "@onboardingSetupFailed": {
-    "placeholders": {
-      "error": {}
     }
   },
   "programsDurationDays": "{days} hari",
@@ -3342,6 +3227,14 @@
   "authErrorSessionExpired": "Sesi Anda kedaluwarsa. Masuk lagi.",
   "authErrorSessionChanged": "Sesi Anda berubah. Buka tautan reset baru untuk melanjutkan.",
   "authErrorUnavailable": "Kami tidak dapat menyelesaikan permintaan ini. Coba lagi.",
+  "authErrorCaptchaFailed": "Pemeriksaan keamanan gagal. Coba lagi.",
+  "authCaptchaLabel": "Pemeriksaan keamanan",
+  "authCheckEmailTitle": "Periksa email Anda",
+  "authCheckEmailBody": "Kami mengirim tautan konfirmasi ke {email}. Buka tautan itu untuk menyelesaikan pembuatan akun Anda.",
+  "authCheckEmailResend": "Kirim ulang email",
+  "authCheckEmailResendIn": "Kirim ulang dalam {seconds} dtk",
+  "authCheckEmailResent": "Email dikirim ulang.",
+  "authCheckEmailChange": "Gunakan alamat lain",
   "authErrorNotInThisVersion": "Masuk dengan akun tidak tersedia di versi ini. Data Anda tetap berada di ponsel ini.",
   "onb2HeroTitle": "AI yang melihat seluruh kehidupan Anda.",
   "onb2HeroTitleNoAi": "Seluruh hidup Anda, di satu tempat.",
@@ -3441,7 +3334,7 @@
   "pw2RowQuickAdd": "Tambah cepat",
   "pw2RowWeekly": "Ringkasan mingguan",
   "pw2RowRoutines": "Rutinitas aktif",
-  "pw2RowTrackers": "Pelacak khusus",
+  "pw2RowTrackers": "Pengukuran khusus",
   "pw2RowAiJournal": "Analisis jurnal AI daring opsional, saat tersedia",
   "pw2RowCross": "Korelasi lintas bidang",
   "pw2RowHealth": "HealthKit / Health Connect",
@@ -3460,6 +3353,7 @@
   "pw2TrialCta": "Coba gratis 14 hari",
   "pw2OfferConfirmationNote": "Sebelum Anda mengonfirmasi, toko aplikasi menampilkan harga, ketentuan penagihan, dan penawaran yang tersedia bagi Anda.",
   "pw2GoPro": "Beralih ke Premium",
+  "pw2AlreadyPremium": "Kamu sudah Premium",
   "pw2GoPlus": "Beralih ke Plus",
   "pw2PriceCaption": "{price}/bln · diperpanjang otomatis · batalkan kapan saja",
   "pw2PriceCaptionYearly": "{price}/thn · diperpanjang otomatis · batalkan kapan saja",
@@ -3760,7 +3654,7 @@
   "backupLoadingMessage": "Menyiapkan alat pencadangan...",
   "backupToolsUnavailable": "Alat pencadangan tidak tersedia",
   "backupSectionBackup": "Cadangan",
-  "backupPartialScopeNotice": "Hanya mencakup kategori pelacak, entri pelacak, rencana pelacak, entri jurnal, dan catatan penghapusan. Database modul dan data aplikasi lainnya tidak disertakan. Ini bukan cadangan LifeOS lengkap.",
+  "backupPartialScopeNotice": "Hanya mencakup kategori pengukuran, entri pengukuran, rencana pengukuran, entri jurnal, dan catatan penghapusan. Database modul dan data aplikasi lainnya tidak disertakan. Ini bukan cadangan LifeOS lengkap.",
   "@backupPartialScopeNotice": {
     "description": "Exact limited coverage of the existing Hive JSON backup; it does not include module databases or all app data."
   },
@@ -3870,7 +3764,7 @@
   "privacyYourDataBody2": "Entri, kategori, rencana, dan catatan disimpan secara lokal menggunakan penyimpanan aplikasi.",
   "privacyYourDataBody3": "Sinkronisasi opsional, AI daring, sumber data eksternal, dan pelaporan kerusakan dapat mengirim data ke penyedianya sesuai pengaturan atau persetujuan masing-masing.",
   "privacySyncTitle": "Sinkronisasi (Opsional)",
-  "privacySyncBody1": "Jika Anda mengaktifkan sinkronisasi cloud untuk akun yang sudah masuk, pelacak dan entri yang didukung disalin ke akun tersebut.",
+  "privacySyncBody1": "Jika Anda mengaktifkan sinkronisasi cloud untuk akun yang sudah masuk, pengukuran dan entri yang didukung disalin ke akun tersebut.",
   "privacySyncBody2": "Sinkronisasi bukan cadangan lengkap. Pembaruan atau penghapusan dapat mengganti catatan di seluruh perangkat.",
   "privacySyncBody3": "Anda dapat menggunakan LifeOS tanpa mengaktifkan sinkronisasi.",
   "privacyBackupTitle": "Cadangan & Ekspor",
@@ -4188,12 +4082,12 @@
   "educationAnalyticsError": "Tidak dapat memuat analitik.",
   "educationAnalyticsUnitHours": "j",
   "educationAnalyticsUnitDays": "hari",
-  "trackersTitle": "Pelacak",
-  "trackersAddTooltip": "Tambah pelacak",
+  "trackersTitle": "Pengukuran",
+  "trackersAddTooltip": "Tambah pengukuran",
   "trackersSegmentActive": "Aktif",
   "trackersSegmentArchived": "Diarsipkan",
-  "trackersEmptyActive": "Belum ada pelacak.",
-  "trackersEmptyArchived": "Tidak ada pelacak diarsipkan.",
+  "trackersEmptyActive": "Belum ada pengukuran.",
+  "trackersEmptyArchived": "Tidak ada pengukuran diarsipkan.",
   "trackersMenuEdit": "Edit",
   "trackersMenuPin": "Sematkan",
   "trackersMenuUnpin": "Lepas sematan",
@@ -4203,8 +4097,8 @@
   "trackersMenuUnarchive": "Pulihkan dari arsip",
   "trackersMaxPinned": "Maksimal 6 sematan",
   "trackersInvalidTarget": "Nilai target tidak valid",
-  "trackersSheetNewTitle": "Pelacak Baru",
-  "trackersSheetEditTitle": "Edit Pelacak",
+  "trackersSheetNewTitle": "Pengukuran Baru",
+  "trackersSheetEditTitle": "Edit Pengukuran",
   "trackersFieldTitle": "Judul",
   "trackersFieldValueType": "Jenis nilai",
   "trackersFieldUnit": "Satuan (opsional)",
@@ -4256,15 +4150,15 @@
   "trackerDetailDeletedEntriesTitle": "Entri dihapus",
   "trackerDetailDeletedEntriesEmpty": "Tidak ada entri terhapus untuk dipulihkan.",
   "trackerDetailRestoreEntry": "Pulihkan",
-  "trackerDetailRestoreExplanation": "Pemulihan menambahkan kembali nilai, tanggal, dan catatan yang sama ke pelacak ini.",
-  "trackerDetailTitle": "Pelacak",
-  "trackerDetailNotFound": "Pelacak tidak ditemukan",
+  "trackerDetailRestoreExplanation": "Pemulihan menambahkan kembali nilai, tanggal, dan catatan yang sama ke pengukuran ini.",
+  "trackerDetailTitle": "Pengukuran",
+  "trackerDetailNotFound": "Pengukuran tidak ditemukan",
   "trackerDetailAddEntryTooltip": "Tambah entri",
   "trackerDetailEmptyEntries": "Belum ada entri.",
   "trackerDetailMenuEdit": "Edit",
   "trackerDetailMenuDelete": "Hapus",
   "trackerDetailDeleteDialogTitle": "Hapus entri?",
-  "trackerDetailDeleteDialogBody": "Ini akan menghapus entri dari pelacak Anda.",
+  "trackerDetailDeleteDialogBody": "Ini akan menghapus entri dari pengukuran Anda.",
   "trackerDetailButtonCancel": "Batal",
   "trackerDetailButtonDelete": "Hapus",
   "trackerDetailButtonSave": "Simpan",
@@ -4360,7 +4254,7 @@
       }
     }
   },
-  "archiveDeleteOneBody": "Tindakan ini tidak dapat dibatalkan. Pelacak ini, beserta entri dan rencananya, akan dihapus. Penghapusan cloud memerlukan koneksi dan tetap tertunda sampai dikonfirmasi.",
+  "archiveDeleteOneBody": "Tindakan ini tidak dapat dibatalkan. Pengukuran ini, beserta entri dan rencananya, akan dihapus. Penghapusan cloud memerlukan koneksi dan tetap tertunda sampai dikonfirmasi.",
   "archiveDeleteManyTitle": "Hapus {count} kategori secara permanen?",
   "@archiveDeleteManyTitle": {
     "placeholders": {
@@ -4369,7 +4263,7 @@
       }
     }
   },
-  "archiveDeleteManyBody": "Tindakan ini tidak dapat dibatalkan. Pelacak-pelacak ini, beserta entri dan rencananya, akan dihapus. Penghapusan cloud memerlukan koneksi dan tetap tertunda sampai dikonfirmasi.",
+  "archiveDeleteManyBody": "Tindakan ini tidak dapat dibatalkan. Pengukuran-pengukuran ini, beserta entri dan rencananya, akan dihapus. Penghapusan cloud memerlukan koneksi dan tetap tertunda sampai dikonfirmasi.",
   "archiveRemotePending": "Penghapusan cloud belum dikonfirmasi. Hubungkan ke internet dan coba lagi.",
   "archiveDeletedLocally": "Dihapus dari perangkat ini. Penghapusan cloud tertunda.",
   "archiveRemoteConfirmed": "Penghapusan cloud dikonfirmasi.",
@@ -4800,8 +4694,6 @@
   "diagnosticsLastGenerated": "Terakhir dibuat",
   "diagnosticsCopyPath": "Salin jalur",
   "diagnosticsPathCopied": "Jalur disalin",
-  "settingsHouseholdBackToSettings": "Pengaturan",
-  "settingsHouseholdCodeCopiedSnack": "Kode disalin ke papan klip",
   "aiJournalTitle": "Entri Cepat",
   "aiJournalInstruction": "Ceritakan apa yang Anda lakukan hari ini dan saya akan mencatatnya.",
   "aiJournalHint": "mis. \"Latihan selama 45 menit, makan salad ayam ~500 kalori, minum 2L air, belajar matematika selama 30 menit\"",
@@ -4820,14 +4712,6 @@
   },
   "aiJournalCloudDisabled": "AI belum diaktifkan. Teks Anda dipertahankan; entri manual tetap tersedia.",
   "@aiJournalStatusError": {
-    "placeholders": {
-      "error": {
-        "type": "String"
-      }
-    }
-  },
-  "routinesBuilderSaveFailedSnack": "Tidak dapat menyimpan: {error}",
-  "@routinesBuilderSaveFailedSnack": {
     "placeholders": {
       "error": {
         "type": "String"
@@ -5240,7 +5124,7 @@
   "appShellOfflineBanner": "Luring — perubahan Anda sedang disimpan secara lokal",
   "paywallLabelAiJournal": "Jurnal AI",
   "lifeJournalSaveFailed": "Tidak dapat menyimpan — teks Anda masih di kotak, coba lagi.",
-  "paywallLabelTrackers": "Pelacak",
+  "paywallLabelTrackers": "Pengukuran",
   "paywallLabelCrossDomain": "Wawasan Lintas Bidang",
   "paywallLabelZReport": "Z-Report",
   "unitMinutesShort": "{value} menit",
@@ -5411,7 +5295,7 @@
   "legalTermsS8Heading": "8. Hukum yang berlaku",
   "legalTermsS8P1": "Ketentuan ini diatur oleh hukum Republik Türkiye. Sengketa berada di bawah yurisdiksi pengadilan Istanbul.",
   "routerMissingDateParam": "Parameter tanggal tidak ada",
-  "routerMissingTrackerId": "ID pelacak tidak ada",
+  "routerMissingTrackerId": "ID pengukuran tidak ada",
   "routerMissingTaskId": "ID tugas tidak ada",
   "routerNotFoundTitle": "Halaman tidak ditemukan",
   "routerNotFoundMessage": "Kami tidak menemukan yang Anda cari.\n{location}",
@@ -6460,5 +6344,24 @@
   "appFailureValidationAction": "Perbaiki datanya lalu coba lagi.",
   "appFailureUnknownWhat": "Terjadi masalah yang tidak terduga.",
   "appFailureUnknownSafe": "Tidak ada yang dihapus; perubahan terakhirmu mungkin belum tersimpan.",
-  "appFailureUnknownAction": "Mulai ulang aplikasi. Jika berlanjut, hubungi dukungan."
+  "appFailureUnknownAction": "Mulai ulang aplikasi. Jika berlanjut, hubungi dukungan.",
+  "consentCardTitle": "Izin diperlukan",
+  "consentCardBody": "Permintaan ini memuat data dari bidang berikut: {classes}. Izinkan dulu sebelum dikirim.",
+  "consentCardOpen": "Buka izin",
+  "consentCardClassNormal": "umum",
+  "consentCardClassHealth": "kesehatan",
+  "consentCardClassFinance": "keuangan",
+  "consentCardClassRelationships": "hubungan",
+  "settingsGroupAccount": "Akun",
+  "settingsGroupMyData": "Data saya",
+  "settingsGroupPrivacyConsent": "Privasi dan persetujuan",
+  "settingsGroupAppearanceLanguage": "Tampilan dan bahasa",
+  "settingsGroupSubscription": "Langganan",
+  "@consentCardBody": {
+    "placeholders": {
+      "classes": {
+        "type": "String"
+      }
+    }
+  }
 }

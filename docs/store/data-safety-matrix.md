@@ -51,7 +51,7 @@ what the binary does not transmit, and add Crash/Performance Data if a DSN is se
   Other user-generated content (only if online AI is enabled). None shared for
   advertising; processing by Supabase, Sentry, Anthropic and Google Play is
   "service provider" processing — **owner/legal confirms** the "shared" answer.
-- Encrypted in transit: Yes (HTTPS). Deletion: in app (Me → Account actions) and
+- Encrypted in transit: Yes (HTTPS). Deletion: in app (Me → Account → Delete account) and
   `https://yulalab.com/delete-account/lifeos`.
 - Health Connect: read-only permissions for steps, heart rate, sleep, exercise,
   weight, oxygen saturation, menstruation (`AndroidManifest.xml:41`); data stays

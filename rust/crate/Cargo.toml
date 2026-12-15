@@ -10,6 +10,13 @@ crate-type = ["cdylib", "staticlib"]
 
 [dependencies]
 flutter_rust_bridge = "=2.13.0"
+serde_json = "1"
+
+[dev-dependencies]
+proptest = { version = "1", default-features = false, features = ["std"] }
+# Yalnız ölçüm/test (FTS5 planlayıcı, LIFE-133b YENİ-21); gönderilen ikiliye girmez.
+# 0.32.1 RUSTSEC-2026-0459 (gömülü SQLite < 3.54) ile deny'da düşer; 0.41+ yamalı SQLite taşır.
+rusqlite = { version = "=0.41.0", features = ["bundled"] }
 
 [lints.rust]
 unexpected_cfgs = { level = "warn", check-cfg = ['cfg(frb_expand)'] }

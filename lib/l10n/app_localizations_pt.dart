@@ -1,6 +1,5 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
-
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -10,6 +9,23 @@ class AppLocalizationsPt extends AppLocalizations {
   AppLocalizationsPt([String locale = 'pt']) : super(locale);
 
   @override
+  String get pendingWithdrawalBannerLabel => 'Aviso de privacidade';
+
+  @override
+  String get pendingWithdrawalBannerClosed =>
+      'Algumas permissões foram desativadas por segurança.';
+
+  @override
+  String get pendingWithdrawalBannerLoopStopped =>
+      'Não conseguimos concluir a desativação de algumas permissões e paramos de tentar.';
+
+  @override
+  String get pendingWithdrawalBannerOk => 'Entendi';
+
+  @override
+  String get pendingWithdrawalBannerReopen => 'Reativar as permissões';
+
+  @override
   String get bloodCatalogRangeTitle => 'Sobre estas faixas';
 
   @override
@@ -185,6 +201,32 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get nightThemeHelp =>
       'Sistema acompanha a aparência do seu dispositivo.';
+
+  @override
+  String get ageGateTitle => 'Antes de começar';
+
+  @override
+  String get ageGateIntro =>
+      'Conte para nós o ano e o mês do seu nascimento. Guardamos apenas o resultado desta verificação, nunca a sua data de nascimento.';
+
+  @override
+  String get ageGateYearLabel => 'Ano de nascimento';
+
+  @override
+  String get ageGateMonthLabel => 'Mês de nascimento';
+
+  @override
+  String get ageGateContinue => 'Continuar';
+
+  @override
+  String get ageGateLockedTitle => 'O LifeOS não está disponível para você';
+
+  @override
+  String get ageGateLockedBody =>
+      'Obrigado por ser sincero. O LifeOS foi feito para adultos, por isso não podemos abrir o app para você. Nada neste dispositivo foi apagado e você pode exportar seus dados a qualquer momento.';
+
+  @override
+  String get ageGateExportData => 'Exportar meus dados';
 
   @override
   String get health => 'Saúde';
@@ -406,6 +448,31 @@ class AppLocalizationsPt extends AppLocalizations {
       'Correlação, não causalidade — um sinal para acompanhar, não um diagnóstico.';
 
   @override
+  String get brainInsightConfHigh => 'Confiança alta';
+
+  @override
+  String get brainInsightConfMedium => 'Confiança média';
+
+  @override
+  String get brainInsightConfLow => 'Confiança baixa';
+
+  @override
+  String get brainInsightConfUncertain => 'Incerto';
+
+  @override
+  String brainInsightConfDays(Object n) {
+    return '$n dias de dados';
+  }
+
+  @override
+  String brainInsightConfInsufficient(Object n) {
+    return 'Dados insuficientes ($n dias) — nenhuma relação afirmada';
+  }
+
+  @override
+  String get brainInsightConfNotCausationShort => 'Uma relação, não uma causa';
+
+  @override
   String brainInsightSentenceLaggedPositive(Object a, Object b) {
     return 'Depois de um dia com \"$a\" mais alto, \"$b\" tende a ser mais alto no dia seguinte.';
   }
@@ -556,7 +623,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get yourDataWhereBody =>
-      'O LifeOS mantém os registros neste dispositivo. Se você ativar a sincronização na nuvem, os registros dos rastreadores compatíveis também serão enviados à sua conta. A proteção do armazenamento depende da plataforma e do tipo de armazenamento.';
+      'O LifeOS mantém os registros neste dispositivo. Se você ativar a sincronização na nuvem, os registros das medições compatíveis também serão enviados à sua conta. A proteção do armazenamento depende da plataforma e do tipo de armazenamento.';
 
   @override
   String get yourDataAiTitle => 'O QUE A IA VÊ';
@@ -571,7 +638,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get yourDataSyncBody =>
-      'A sincronização na nuvem fica desativada até você habilitá-la em uma conta conectada. Ela abrange os rastreadores e registros compatíveis; não é um backup completo de todas as áreas. Revise os detalhes de privacidade antes de ativar a sincronização ou fontes de dados externas.';
+      'A sincronização na nuvem fica desativada até você habilitá-la em uma conta conectada. Ela abrange as medições e registros compatíveis; não é um backup completo de todas as áreas. Revise os detalhes de privacidade antes de ativar a sincronização ou fontes de dados externas.';
 
   @override
   String get yourDataProofTitle => 'CONFIRA POR CONTA PRÓPRIA';
@@ -835,11 +902,6 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get brainSettingsAiModelSection => '🧩 STATUS DO MODELO DE IA';
-
-  @override
-  String brainSettingsModelReadError(Object error) {
-    return 'Não foi possível ler o status do modelo: $error';
-  }
 
   @override
   String get brainSettingsPreparing => 'Preparando…';
@@ -1154,6 +1216,9 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get brainZReportPhotosNotAnalyzed =>
       'Não foi possível analisar suas fotos: a IA no dispositivo não está pronta (ou este modelo não lê imagens). Elas não foram adicionadas ao relatório de hoje.';
+
+  @override
+  String get brainZReportAbsentValue => 'não aconteceu';
 
   @override
   String get brainZReportTopBar => 'Z-Report';
@@ -1768,10 +1833,10 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
-  String get educationTrackerDetailAppBarFallback => 'Educação · Rastreador';
+  String get educationTrackerDetailAppBarFallback => 'Educação · Medição';
 
   @override
-  String get educationTrackerDetailNotFound => 'Rastreador não encontrado.';
+  String get educationTrackerDetailNotFound => 'Medição não encontrada.';
 
   @override
   String get educationTrackerDetailCurrentProgress => 'PROGRESSO ATUAL';
@@ -1801,7 +1866,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get educationTrackerDetailHealthScore =>
-      'PONTUAÇÃO DE SAÚDE DO RASTREADOR';
+      'PONTUAÇÃO DE SAÚDE DA MEDIÇÃO';
 
   @override
   String educationTrackerDetailScore(Object score) {
@@ -1850,11 +1915,6 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get educationWeeklyReviewExporting => 'Exportando relatório...';
-
-  @override
-  String educationWeeklyReviewError(Object error) {
-    return 'Erro: $error';
-  }
 
   @override
   String get educationWeeklyReviewThisWeek => 'NESTA SEMANA';
@@ -2309,11 +2369,6 @@ class AppLocalizationsPt extends AppLocalizations {
   String get financeNewsEmptyState => 'Nenhuma notícia.';
 
   @override
-  String financeNewsErrorPrefix(Object error) {
-    return 'Erro: $error';
-  }
-
-  @override
   String get financeNewsSentimentPositive => 'Em alta';
 
   @override
@@ -2590,11 +2645,6 @@ class AppLocalizationsPt extends AppLocalizations {
   String get healthMetricMovement => 'Movimento';
 
   @override
-  String healthErrorWithDetail(Object error) {
-    return 'Erro: $error';
-  }
-
-  @override
   String get healthBiologyVitalsHeader => 'BIOLOGIA E SINAIS VITAIS';
 
   @override
@@ -2610,13 +2660,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get healthLastBloodPanel => 'Painel sanguíneo mais recente';
 
   @override
-  String get healthStatusNormal => 'Normal';
-
-  @override
   String get healthNutrientPanelHeader => 'PAINEL DE NUTRIENTES';
-
-  @override
-  String get healthStatusLow => 'Baixo';
 
   @override
   String get healthRecordsHeader => 'REGISTROS DE SAÚDE';
@@ -2846,11 +2890,6 @@ class AppLocalizationsPt extends AppLocalizations {
   String get healthSupplementStackHeader => 'COMBINAÇÃO DE SUPLEMENTOS';
 
   @override
-  String healthMedSaveFailedSnack(Object error) {
-    return 'Não foi possível salvar o medicamento: $error';
-  }
-
-  @override
   String get healthVitalsTopBarLabel => 'Saúde · Sinais vitais';
 
   @override
@@ -2862,11 +2901,6 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get healthAllMarkersTitle => 'Todos os marcadores.';
-
-  @override
-  String healthMarkersOutOfRangeMeta(Object count) {
-    return '$count MARCADORES · 3 FORA DA FAIXA';
-  }
 
   @override
   String get healthAddPanelButton => '+ Adicionar painel';
@@ -2896,9 +2930,6 @@ class AppLocalizationsPt extends AppLocalizations {
   String get healthMarkerSearchHint => 'Buscar marcador…';
 
   @override
-  String get healthStatusOutOfOptimal => 'Fora do ideal';
-
-  @override
   String get healthMarkerNotFound => 'Marcador não encontrado';
 
   @override
@@ -2906,25 +2937,6 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get healthReferenceRange => 'Intervalo de referência';
-
-  @override
-  String get healthStatusOptimal => 'Ideal';
-
-  @override
-  String get healthStatusBorderlineLong => 'Limítrofe';
-
-  @override
-  String get healthStatusHigh => 'Alto';
-
-  @override
-  String get healthWhenLow => 'Quando baixo';
-
-  @override
-  String get healthWhenHigh => 'Quando alto';
-
-  @override
-  String get healthImpactDisclaimer =>
-      'Possíveis associações, não um diagnóstico — converse sobre qualquer resultado com um profissional de saúde.';
 
   @override
   String get bloodTrendTitle => 'Tendência';
@@ -3976,11 +3988,6 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
-  String miscLoadFailed(Object error) {
-    return 'Falha ao carregar: $error';
-  }
-
-  @override
   String get miscProgramDetailTopBarLabel => 'Programa';
 
   @override
@@ -4195,11 +4202,6 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String miscPaywallRestoreFailed(Object error) {
     return 'Falha na restauração: $error';
-  }
-
-  @override
-  String miscPaywallPurchaseFailed(Object error) {
-    return 'Falha na compra: $error';
   }
 
   @override
@@ -5249,13 +5251,6 @@ class AppLocalizationsPt extends AppLocalizations {
       'Programas de vários dias — reinício matinal de 21 dias etc.';
 
   @override
-  String get settingsRowHouseholdTitle => 'Família';
-
-  @override
-  String get settingsRowHouseholdSub =>
-      'Compartilhe dados com a família / parceiro';
-
-  @override
   String get settingsSectionFinance => 'FINANÇAS';
 
   @override
@@ -5307,11 +5302,6 @@ class AppLocalizationsPt extends AppLocalizations {
       'Não foi possível remover as credenciais do provedor. Tente sair da conta novamente.';
 
   @override
-  String settingsSignOutFailedSnack(Object error) {
-    return 'Falha ao sair da conta: $error';
-  }
-
-  @override
   String get settingsRowPlansTitle => 'Planos / Upgrade';
 
   @override
@@ -5328,7 +5318,7 @@ class AppLocalizationsPt extends AppLocalizations {
       'Categorias de acompanhamento ativas + arquivadas';
 
   @override
-  String get settingsRowTrackersTitle => 'Rastreadores personalizados';
+  String get settingsRowTrackersTitle => 'Medições personalizadas';
 
   @override
   String get settingsRowTrackersSub =>
@@ -5353,11 +5343,6 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get settingsSyncDoneSnack =>
       'Sincronização concluída — seus dados estão atualizados.';
-
-  @override
-  String settingsSyncFailedSnack(Object error) {
-    return 'Falha na sincronização: $error';
-  }
 
   @override
   String get settingsSyncHeldSub =>
@@ -5404,7 +5389,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String syncBackupsRestored(Object restored, Object skipped) {
-    return '$restored registos restaurados, $skipped ignorados (eliminados definitivamente ou sem o seu acompanhamento).';
+    return '$restored registos restaurados, $skipped ignorados (eliminados definitivamente ou sem a sua medição).';
   }
 
   @override
@@ -5569,98 +5554,10 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
-  String get settingsHouseholdCreateDialogTitle => 'Criar família';
-
-  @override
-  String get settingsHouseholdCreateDialogHint => 'Início';
-
-  @override
-  String get settingsHouseholdJoinDialogTitle => 'Entrar com código';
-
-  @override
-  String get settingsHouseholdJoinedSnack => 'Você entrou na família.';
-
-  @override
-  String get settingsHouseholdOfflineSnack =>
-      'Para compartilhar uma família, primeiro crie uma conta — Configurações → Conta.';
-
-  @override
   String get settingsDialogDismissButton => 'Dispensar';
 
   @override
   String get settingsDialogConfirmButton => 'OK';
-
-  @override
-  String get settingsHouseholdEmptyHero => 'Família.';
-
-  @override
-  String get settingsHouseholdEmptyLabel => 'AINDA NÃO HÁ FAMÍLIA';
-
-  @override
-  String get settingsHouseholdEmptyQuote =>
-      '\"Crie uma família — seu parceiro, filho ou convidado poderá compartilhar com você as áreas que escolher.\"';
-
-  @override
-  String get settingsHouseholdCreateButton => 'Criar família';
-
-  @override
-  String get settingsHouseholdJoinButton => 'Entrar com código';
-
-  @override
-  String settingsHouseholdDetailHero(Object name) {
-    return 'Família: $name.';
-  }
-
-  @override
-  String settingsHouseholdMembersShares(Object count) {
-    return '$count MEMBROS · 5 COMPARTILHAMENTOS';
-  }
-
-  @override
-  String get settingsHouseholdFooterPreview =>
-      'Suas escolhas foram salvas, mas nada é compartilhado ainda: o compartilhamento entre membros não está ativado. Quando estiver disponível, você será informado exatamente do que ficará visível antes de qualquer dado sair do dispositivo.';
-
-  @override
-  String get settingsHouseholdUnavailable =>
-      'O compartilhamento familiar está indisponível agora: este dispositivo não consegue acessar o serviço de família. Nada foi salvo nem compartilhado. Seus próprios dados não foram alterados.';
-
-  @override
-  String get settingsHouseholdFooter =>
-      'O compartilhamento é em tempo real; um registro feito por um membro aparece instantaneamente para todos. O proprietário sempre pode acessar todos os dados.';
-
-  @override
-  String get settingsHouseholdSelf => 'Você';
-
-  @override
-  String get settingsHouseholdRoleOwnerQuoted => '\"proprietário\"';
-
-  @override
-  String settingsHouseholdMemberSince(Object date) {
-    return 'membro\n$date';
-  }
-
-  @override
-  String settingsHouseholdRoleQuoted(Object role) {
-    return '\"$role\"';
-  }
-
-  @override
-  String get settingsHouseholdRoleOwner => 'proprietário';
-
-  @override
-  String get settingsHouseholdRolePartner => 'parceiro';
-
-  @override
-  String get settingsHouseholdRoleGuest => 'convidado';
-
-  @override
-  String get settingsHouseholdShareLevelFull => 'acesso completo';
-
-  @override
-  String get settingsHouseholdShareLevelReadOnly => 'somente leitura';
-
-  @override
-  String get settingsHouseholdShareNotShared => 'não compartilhado';
 
   @override
   String get settingsDomainFinance => 'Finanças';
@@ -5679,30 +5576,6 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get settingsDomainEducation => 'Educação';
-
-  @override
-  String get settingsHouseholdGenerateInviteLoading =>
-      'Gerando código de convite…';
-
-  @override
-  String get settingsHouseholdGenerateInvite => 'Gerar código de convite';
-
-  @override
-  String get settingsHouseholdInviteHintQuote =>
-      '\"O código é válido por 72 horas. Um novo membro só vê as permissões que você conceder.\"';
-
-  @override
-  String get settingsHouseholdShareCodeQuote =>
-      '\"Compartilhe este código — válido até uma pessoa entrar.\"';
-
-  @override
-  String get settingsHouseholdCodeValid72h => 'Válido por 72 horas';
-
-  @override
-  String get settingsHouseholdCopyButton => 'Copiar';
-
-  @override
-  String get settingsHouseholdShareButton => 'Compartilhar';
 
   @override
   String get settingsMemoryHero => 'O que a IA lembra.';
@@ -6501,11 +6374,6 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
-  String authResetFailed(Object error) {
-    return 'Não foi possível enviar a redefinição: $error';
-  }
-
-  @override
   String categoriesValueWithUnit(Object unit) {
     return 'Valor ($unit)';
   }
@@ -6610,16 +6478,6 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String onboardingItemsCount(Object count) {
     return '$count itens';
-  }
-
-  @override
-  String onboardingSetupFailedRetry(Object error) {
-    return 'Falha na configuração: $error. Tente novamente.';
-  }
-
-  @override
-  String onboardingSetupFailed(Object error) {
-    return 'Falha na configuração: $error';
   }
 
   @override
@@ -7823,6 +7681,35 @@ class AppLocalizationsPt extends AppLocalizations {
       'Não foi possível concluir esta solicitação. Tente novamente.';
 
   @override
+  String get authErrorCaptchaFailed =>
+      'A verificação de segurança falhou. Tente novamente.';
+
+  @override
+  String get authCaptchaLabel => 'Verificação de segurança';
+
+  @override
+  String get authCheckEmailTitle => 'Confira seu e-mail';
+
+  @override
+  String authCheckEmailBody(Object email) {
+    return 'Enviamos um link de confirmação para $email. Abra-o para concluir a criação da sua conta.';
+  }
+
+  @override
+  String get authCheckEmailResend => 'Reenviar e-mail';
+
+  @override
+  String authCheckEmailResendIn(int seconds) {
+    return 'Reenviar em $seconds s';
+  }
+
+  @override
+  String get authCheckEmailResent => 'E-mail reenviado.';
+
+  @override
+  String get authCheckEmailChange => 'Usar outro endereço';
+
+  @override
   String get authErrorNotInThisVersion =>
       'O login com conta não está disponível nesta versão. Seus dados ficam neste celular.';
 
@@ -8145,7 +8032,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get pw2RowRoutines => 'Rotinas ativas';
 
   @override
-  String get pw2RowTrackers => 'Rastreadores personalizados';
+  String get pw2RowTrackers => 'Medições personalizadas';
 
   @override
   String get pw2RowAiJournal =>
@@ -8208,6 +8095,9 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get pw2GoPro => 'Assinar Premium';
+
+  @override
+  String get pw2AlreadyPremium => 'Você já é Premium';
 
   @override
   String get pw2GoPlus => 'Assinar Plus';
@@ -8776,7 +8666,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get backupPartialScopeNotice =>
-      'Inclui apenas categorias, registros e planos de rastreadores, registros do diário e registros de exclusão. Bancos de dados dos módulos e outros dados do app não estão incluídos. Este não é um backup completo do LifeOS.';
+      'Inclui apenas categorias, registros e planos de medições, registros do diário e registros de exclusão. Bancos de dados dos módulos e outros dados do app não estão incluídos. Este não é um backup completo do LifeOS.';
 
   @override
   String get backupLocalFileNotice =>
@@ -8906,7 +8796,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get privacySyncBody1 =>
-      'Se você ativar a sincronização na nuvem em uma conta conectada, os rastreadores e registros compatíveis serão copiados para essa conta.';
+      'Se você ativar a sincronização na nuvem em uma conta conectada, as medições e registros compatíveis serão copiados para essa conta.';
 
   @override
   String get privacySyncBody2 =>
@@ -9650,10 +9540,10 @@ class AppLocalizationsPt extends AppLocalizations {
   String get educationAnalyticsUnitDays => 'dias';
 
   @override
-  String get trackersTitle => 'Rastreadores';
+  String get trackersTitle => 'Medições';
 
   @override
-  String get trackersAddTooltip => 'Adicionar rastreador';
+  String get trackersAddTooltip => 'Adicionar medição';
 
   @override
   String get trackersSegmentActive => 'Ativo';
@@ -9662,10 +9552,10 @@ class AppLocalizationsPt extends AppLocalizations {
   String get trackersSegmentArchived => 'Arquivados';
 
   @override
-  String get trackersEmptyActive => 'Ainda não há rastreadores.';
+  String get trackersEmptyActive => 'Ainda não há medições.';
 
   @override
-  String get trackersEmptyArchived => 'Nenhum rastreador arquivado.';
+  String get trackersEmptyArchived => 'Nenhuma medição arquivada.';
 
   @override
   String get trackersMenuEdit => 'Editar';
@@ -9695,10 +9585,10 @@ class AppLocalizationsPt extends AppLocalizations {
   String get trackersInvalidTarget => 'Valor da meta inválido';
 
   @override
-  String get trackersSheetNewTitle => 'Novo rastreador';
+  String get trackersSheetNewTitle => 'Nova medição';
 
   @override
-  String get trackersSheetEditTitle => 'Editar rastreador';
+  String get trackersSheetEditTitle => 'Editar medição';
 
   @override
   String get trackersFieldTitle => 'Título';
@@ -9837,13 +9727,13 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get trackerDetailRestoreExplanation =>
-      'A restauração devolve o mesmo valor, data e nota a este rastreador.';
+      'A restauração devolve o mesmo valor, data e nota a esta medição.';
 
   @override
-  String get trackerDetailTitle => 'Rastreador';
+  String get trackerDetailTitle => 'Medição';
 
   @override
-  String get trackerDetailNotFound => 'Rastreador não encontrado';
+  String get trackerDetailNotFound => 'Medição não encontrada';
 
   @override
   String get trackerDetailAddEntryTooltip => 'Adicionar registro';
@@ -9862,7 +9752,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get trackerDetailDeleteDialogBody =>
-      'Isso removerá o registro do seu rastreador.';
+      'Isso removerá o registro da sua medição.';
 
   @override
   String get trackerDetailButtonCancel => 'Cancelar';
@@ -10000,7 +9890,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get archiveDeleteOneBody =>
-      'Esta ação não pode ser desfeita. Este rastreador, seus registros e planos serão excluídos. A exclusão na nuvem exige conexão e permanecerá pendente até ser confirmada.';
+      'Esta ação não pode ser desfeita. Esta medição, seus registros e planos serão excluídos. A exclusão na nuvem exige conexão e permanecerá pendente até ser confirmada.';
 
   @override
   String archiveDeleteManyTitle(int count) {
@@ -10009,7 +9899,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get archiveDeleteManyBody =>
-      'Esta ação não pode ser desfeita. Estes rastreadores, seus registros e planos serão excluídos. A exclusão na nuvem exige conexão e permanecerá pendente até ser confirmada.';
+      'Esta ação não pode ser desfeita. Estas medições, seus registros e planos serão excluídos. A exclusão na nuvem exige conexão e permanecerá pendente até ser confirmada.';
 
   @override
   String get archiveRemotePending =>
@@ -10752,13 +10642,6 @@ class AppLocalizationsPt extends AppLocalizations {
   String get diagnosticsPathCopied => 'Caminho copiado';
 
   @override
-  String get settingsHouseholdBackToSettings => 'Configurações';
-
-  @override
-  String get settingsHouseholdCodeCopiedSnack =>
-      'Código copiado para a área de transferência';
-
-  @override
   String get aiJournalTitle => 'Registro rápido';
 
   @override
@@ -10793,11 +10676,6 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get aiJournalCloudDisabled =>
       'A IA não está ativada. Seu texto foi mantido; o registro manual continua disponível.';
-
-  @override
-  String routinesBuilderSaveFailedSnack(String error) {
-    return 'Não foi possível salvar: $error';
-  }
 
   @override
   String get healthNoTrainingYet =>
@@ -11635,7 +11513,7 @@ class AppLocalizationsPt extends AppLocalizations {
       'Não foi possível salvar — seu texto continua no campo, tente novamente.';
 
   @override
-  String get paywallLabelTrackers => 'Rastreadores';
+  String get paywallLabelTrackers => 'Medições';
 
   @override
   String get paywallLabelCrossDomain => 'Análises entre áreas';
@@ -12076,7 +11954,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get routerMissingDateParam => 'Parâmetro de data ausente';
 
   @override
-  String get routerMissingTrackerId => 'ID do rastreador ausente';
+  String get routerMissingTrackerId => 'ID da medição ausente';
 
   @override
   String get routerMissingTaskId => 'ID da tarefa ausente';
@@ -14928,6 +14806,44 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get appFailureUnknownAction =>
       'Reinicie o app. Se continuar, fale com o suporte.';
+
+  @override
+  String get consentCardTitle => 'Permissão necessária';
+
+  @override
+  String consentCardBody(String classes) {
+    return 'Este pedido inclui dados destas áreas: $classes. Para enviar, é preciso permitir antes.';
+  }
+
+  @override
+  String get consentCardOpen => 'Abrir permissões';
+
+  @override
+  String get consentCardClassNormal => 'geral';
+
+  @override
+  String get consentCardClassHealth => 'saúde';
+
+  @override
+  String get consentCardClassFinance => 'finanças';
+
+  @override
+  String get consentCardClassRelationships => 'relacionamentos';
+
+  @override
+  String get settingsGroupAccount => 'Conta';
+
+  @override
+  String get settingsGroupMyData => 'Meus dados';
+
+  @override
+  String get settingsGroupPrivacyConsent => 'Privacidade e consentimento';
+
+  @override
+  String get settingsGroupAppearanceLanguage => 'Aparência e idioma';
+
+  @override
+  String get settingsGroupSubscription => 'Assinatura';
 }
 
 /// The translations for Portuguese, as used in Brazil (`pt_BR`).
@@ -14935,6 +14851,23 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   AppLocalizationsPtBr() : super('pt_BR');
 
   @override
+  String get pendingWithdrawalBannerLabel => 'Aviso de privacidade';
+
+  @override
+  String get pendingWithdrawalBannerClosed =>
+      'Algumas permissões foram desativadas por segurança.';
+
+  @override
+  String get pendingWithdrawalBannerLoopStopped =>
+      'Não conseguimos concluir a desativação de algumas permissões e paramos de tentar.';
+
+  @override
+  String get pendingWithdrawalBannerOk => 'Entendi';
+
+  @override
+  String get pendingWithdrawalBannerReopen => 'Reativar as permissões';
+
+  @override
   String get bloodCatalogRangeTitle => 'Sobre estas faixas';
 
   @override
@@ -15110,6 +15043,32 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   @override
   String get nightThemeHelp =>
       'Sistema acompanha a aparência do seu dispositivo.';
+
+  @override
+  String get ageGateTitle => 'Antes de começar';
+
+  @override
+  String get ageGateIntro =>
+      'Conte para nós o ano e o mês do seu nascimento. Guardamos apenas o resultado desta verificação, nunca a sua data de nascimento.';
+
+  @override
+  String get ageGateYearLabel => 'Ano de nascimento';
+
+  @override
+  String get ageGateMonthLabel => 'Mês de nascimento';
+
+  @override
+  String get ageGateContinue => 'Continuar';
+
+  @override
+  String get ageGateLockedTitle => 'O LifeOS não está disponível para você';
+
+  @override
+  String get ageGateLockedBody =>
+      'Obrigado por ser sincero. O LifeOS foi feito para adultos, por isso não podemos abrir o app para você. Nada neste dispositivo foi apagado e você pode exportar seus dados a qualquer momento.';
+
+  @override
+  String get ageGateExportData => 'Exportar meus dados';
 
   @override
   String get health => 'Saúde';
@@ -15331,6 +15290,31 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
       'Correlação, não causalidade — um sinal para acompanhar, não um diagnóstico.';
 
   @override
+  String get brainInsightConfHigh => 'Confiança alta';
+
+  @override
+  String get brainInsightConfMedium => 'Confiança média';
+
+  @override
+  String get brainInsightConfLow => 'Confiança baixa';
+
+  @override
+  String get brainInsightConfUncertain => 'Incerto';
+
+  @override
+  String brainInsightConfDays(Object n) {
+    return '$n dias de dados';
+  }
+
+  @override
+  String brainInsightConfInsufficient(Object n) {
+    return 'Dados insuficientes ($n dias) — nenhuma relação afirmada';
+  }
+
+  @override
+  String get brainInsightConfNotCausationShort => 'Uma relação, não uma causa';
+
+  @override
   String brainInsightSentenceLaggedPositive(Object a, Object b) {
     return 'Depois de um dia com \"$a\" mais alto, \"$b\" tende a ser mais alto no dia seguinte.';
   }
@@ -15481,7 +15465,7 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String get yourDataWhereBody =>
-      'O LifeOS mantém os registros neste dispositivo. Se você ativar a sincronização na nuvem, os registros dos rastreadores compatíveis também serão enviados à sua conta. A proteção do armazenamento depende da plataforma e do tipo de armazenamento.';
+      'O LifeOS mantém os registros neste dispositivo. Se você ativar a sincronização na nuvem, os registros das medições compatíveis também serão enviados à sua conta. A proteção do armazenamento depende da plataforma e do tipo de armazenamento.';
 
   @override
   String get yourDataAiTitle => 'O QUE A IA VÊ';
@@ -15496,7 +15480,7 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String get yourDataSyncBody =>
-      'A sincronização na nuvem fica desativada até você habilitá-la em uma conta conectada. Ela abrange os rastreadores e registros compatíveis; não é um backup completo de todas as áreas. Revise os detalhes de privacidade antes de ativar a sincronização ou fontes de dados externas.';
+      'A sincronização na nuvem fica desativada até você habilitá-la em uma conta conectada. Ela abrange as medições e registros compatíveis; não é um backup completo de todas as áreas. Revise os detalhes de privacidade antes de ativar a sincronização ou fontes de dados externas.';
 
   @override
   String get yourDataProofTitle => 'CONFIRA POR CONTA PRÓPRIA';
@@ -15760,11 +15744,6 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String get brainSettingsAiModelSection => '🧩 STATUS DO MODELO DE IA';
-
-  @override
-  String brainSettingsModelReadError(Object error) {
-    return 'Não foi possível ler o status do modelo: $error';
-  }
 
   @override
   String get brainSettingsPreparing => 'Preparando…';
@@ -16079,6 +16058,9 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   @override
   String get brainZReportPhotosNotAnalyzed =>
       'Não foi possível analisar suas fotos: a IA no dispositivo não está pronta (ou este modelo não lê imagens). Elas não foram adicionadas ao relatório de hoje.';
+
+  @override
+  String get brainZReportAbsentValue => 'não aconteceu';
 
   @override
   String get brainZReportTopBar => 'Z-Report';
@@ -16693,10 +16675,10 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   }
 
   @override
-  String get educationTrackerDetailAppBarFallback => 'Educação · Rastreador';
+  String get educationTrackerDetailAppBarFallback => 'Educação · Medição';
 
   @override
-  String get educationTrackerDetailNotFound => 'Rastreador não encontrado.';
+  String get educationTrackerDetailNotFound => 'Medição não encontrada.';
 
   @override
   String get educationTrackerDetailCurrentProgress => 'PROGRESSO ATUAL';
@@ -16726,7 +16708,7 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String get educationTrackerDetailHealthScore =>
-      'PONTUAÇÃO DE SAÚDE DO RASTREADOR';
+      'PONTUAÇÃO DE SAÚDE DA MEDIÇÃO';
 
   @override
   String educationTrackerDetailScore(Object score) {
@@ -16775,11 +16757,6 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String get educationWeeklyReviewExporting => 'Exportando relatório...';
-
-  @override
-  String educationWeeklyReviewError(Object error) {
-    return 'Erro: $error';
-  }
 
   @override
   String get educationWeeklyReviewThisWeek => 'NESTA SEMANA';
@@ -17234,11 +17211,6 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   String get financeNewsEmptyState => 'Nenhuma notícia.';
 
   @override
-  String financeNewsErrorPrefix(Object error) {
-    return 'Erro: $error';
-  }
-
-  @override
   String get financeNewsSentimentPositive => 'Em alta';
 
   @override
@@ -17515,11 +17487,6 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   String get healthMetricMovement => 'Movimento';
 
   @override
-  String healthErrorWithDetail(Object error) {
-    return 'Erro: $error';
-  }
-
-  @override
   String get healthBiologyVitalsHeader => 'BIOLOGIA E SINAIS VITAIS';
 
   @override
@@ -17535,13 +17502,7 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   String get healthLastBloodPanel => 'Painel sanguíneo mais recente';
 
   @override
-  String get healthStatusNormal => 'Normal';
-
-  @override
   String get healthNutrientPanelHeader => 'PAINEL DE NUTRIENTES';
-
-  @override
-  String get healthStatusLow => 'Baixo';
 
   @override
   String get healthRecordsHeader => 'REGISTROS DE SAÚDE';
@@ -17771,11 +17732,6 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   String get healthSupplementStackHeader => 'COMBINAÇÃO DE SUPLEMENTOS';
 
   @override
-  String healthMedSaveFailedSnack(Object error) {
-    return 'Não foi possível salvar o medicamento: $error';
-  }
-
-  @override
   String get healthVitalsTopBarLabel => 'Saúde · Sinais vitais';
 
   @override
@@ -17787,11 +17743,6 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String get healthAllMarkersTitle => 'Todos os marcadores.';
-
-  @override
-  String healthMarkersOutOfRangeMeta(Object count) {
-    return '$count MARCADORES · 3 FORA DA FAIXA';
-  }
 
   @override
   String get healthAddPanelButton => '+ Adicionar painel';
@@ -17821,9 +17772,6 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   String get healthMarkerSearchHint => 'Buscar marcador…';
 
   @override
-  String get healthStatusOutOfOptimal => 'Fora do ideal';
-
-  @override
   String get healthMarkerNotFound => 'Marcador não encontrado';
 
   @override
@@ -17831,25 +17779,6 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String get healthReferenceRange => 'Intervalo de referência';
-
-  @override
-  String get healthStatusOptimal => 'Ideal';
-
-  @override
-  String get healthStatusBorderlineLong => 'Limítrofe';
-
-  @override
-  String get healthStatusHigh => 'Alto';
-
-  @override
-  String get healthWhenLow => 'Quando baixo';
-
-  @override
-  String get healthWhenHigh => 'Quando alto';
-
-  @override
-  String get healthImpactDisclaimer =>
-      'Possíveis associações, não um diagnóstico — converse sobre qualquer resultado com um profissional de saúde.';
 
   @override
   String get bloodTrendTitle => 'Tendência';
@@ -18901,11 +18830,6 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   }
 
   @override
-  String miscLoadFailed(Object error) {
-    return 'Falha ao carregar: $error';
-  }
-
-  @override
   String get miscProgramDetailTopBarLabel => 'Programa';
 
   @override
@@ -19120,11 +19044,6 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   @override
   String miscPaywallRestoreFailed(Object error) {
     return 'Falha na restauração: $error';
-  }
-
-  @override
-  String miscPaywallPurchaseFailed(Object error) {
-    return 'Falha na compra: $error';
   }
 
   @override
@@ -20174,13 +20093,6 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
       'Programas de vários dias — reinício matinal de 21 dias etc.';
 
   @override
-  String get settingsRowHouseholdTitle => 'Família';
-
-  @override
-  String get settingsRowHouseholdSub =>
-      'Compartilhe dados com a família / parceiro';
-
-  @override
   String get settingsSectionFinance => 'FINANÇAS';
 
   @override
@@ -20232,11 +20144,6 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
       'Não foi possível remover as credenciais do provedor. Tente sair da conta novamente.';
 
   @override
-  String settingsSignOutFailedSnack(Object error) {
-    return 'Falha ao sair da conta: $error';
-  }
-
-  @override
   String get settingsRowPlansTitle => 'Planos / Upgrade';
 
   @override
@@ -20253,7 +20160,7 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
       'Categorias de acompanhamento ativas + arquivadas';
 
   @override
-  String get settingsRowTrackersTitle => 'Rastreadores personalizados';
+  String get settingsRowTrackersTitle => 'Medições personalizadas';
 
   @override
   String get settingsRowTrackersSub =>
@@ -20278,11 +20185,6 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   @override
   String get settingsSyncDoneSnack =>
       'Sincronização concluída — seus dados estão atualizados.';
-
-  @override
-  String settingsSyncFailedSnack(Object error) {
-    return 'Falha na sincronização: $error';
-  }
 
   @override
   String get settingsSyncHeldSub =>
@@ -20329,7 +20231,7 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String syncBackupsRestored(Object restored, Object skipped) {
-    return '$restored registos restaurados, $skipped ignorados (eliminados definitivamente ou sem o seu acompanhamento).';
+    return '$restored registos restaurados, $skipped ignorados (eliminados definitivamente ou sem a sua medição).';
   }
 
   @override
@@ -20494,98 +20396,10 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   }
 
   @override
-  String get settingsHouseholdCreateDialogTitle => 'Criar família';
-
-  @override
-  String get settingsHouseholdCreateDialogHint => 'Início';
-
-  @override
-  String get settingsHouseholdJoinDialogTitle => 'Entrar com código';
-
-  @override
-  String get settingsHouseholdJoinedSnack => 'Você entrou na família.';
-
-  @override
-  String get settingsHouseholdOfflineSnack =>
-      'Para compartilhar uma família, primeiro crie uma conta — Configurações → Conta.';
-
-  @override
   String get settingsDialogDismissButton => 'Dispensar';
 
   @override
   String get settingsDialogConfirmButton => 'OK';
-
-  @override
-  String get settingsHouseholdEmptyHero => 'Família.';
-
-  @override
-  String get settingsHouseholdEmptyLabel => 'AINDA NÃO HÁ FAMÍLIA';
-
-  @override
-  String get settingsHouseholdEmptyQuote =>
-      '\"Crie uma família — seu parceiro, filho ou convidado poderá compartilhar com você as áreas que escolher.\"';
-
-  @override
-  String get settingsHouseholdCreateButton => 'Criar família';
-
-  @override
-  String get settingsHouseholdJoinButton => 'Entrar com código';
-
-  @override
-  String settingsHouseholdDetailHero(Object name) {
-    return 'Família: $name.';
-  }
-
-  @override
-  String settingsHouseholdMembersShares(Object count) {
-    return '$count MEMBROS · 5 COMPARTILHAMENTOS';
-  }
-
-  @override
-  String get settingsHouseholdFooterPreview =>
-      'Suas escolhas foram salvas, mas nada é compartilhado ainda: o compartilhamento entre membros não está ativado. Quando estiver disponível, você será informado exatamente do que ficará visível antes de qualquer dado sair do dispositivo.';
-
-  @override
-  String get settingsHouseholdUnavailable =>
-      'O compartilhamento familiar está indisponível agora: este dispositivo não consegue acessar o serviço de família. Nada foi salvo nem compartilhado. Seus próprios dados não foram alterados.';
-
-  @override
-  String get settingsHouseholdFooter =>
-      'O compartilhamento é em tempo real; um registro feito por um membro aparece instantaneamente para todos. O proprietário sempre pode acessar todos os dados.';
-
-  @override
-  String get settingsHouseholdSelf => 'Você';
-
-  @override
-  String get settingsHouseholdRoleOwnerQuoted => '\"proprietário\"';
-
-  @override
-  String settingsHouseholdMemberSince(Object date) {
-    return 'membro\n$date';
-  }
-
-  @override
-  String settingsHouseholdRoleQuoted(Object role) {
-    return '\"$role\"';
-  }
-
-  @override
-  String get settingsHouseholdRoleOwner => 'proprietário';
-
-  @override
-  String get settingsHouseholdRolePartner => 'parceiro';
-
-  @override
-  String get settingsHouseholdRoleGuest => 'convidado';
-
-  @override
-  String get settingsHouseholdShareLevelFull => 'acesso completo';
-
-  @override
-  String get settingsHouseholdShareLevelReadOnly => 'somente leitura';
-
-  @override
-  String get settingsHouseholdShareNotShared => 'não compartilhado';
 
   @override
   String get settingsDomainFinance => 'Finanças';
@@ -20604,30 +20418,6 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String get settingsDomainEducation => 'Educação';
-
-  @override
-  String get settingsHouseholdGenerateInviteLoading =>
-      'Gerando código de convite…';
-
-  @override
-  String get settingsHouseholdGenerateInvite => 'Gerar código de convite';
-
-  @override
-  String get settingsHouseholdInviteHintQuote =>
-      '\"O código é válido por 72 horas. Um novo membro só vê as permissões que você conceder.\"';
-
-  @override
-  String get settingsHouseholdShareCodeQuote =>
-      '\"Compartilhe este código — válido até uma pessoa entrar.\"';
-
-  @override
-  String get settingsHouseholdCodeValid72h => 'Válido por 72 horas';
-
-  @override
-  String get settingsHouseholdCopyButton => 'Copiar';
-
-  @override
-  String get settingsHouseholdShareButton => 'Compartilhar';
 
   @override
   String get settingsMemoryHero => 'O que a IA lembra.';
@@ -21426,11 +21216,6 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   }
 
   @override
-  String authResetFailed(Object error) {
-    return 'Não foi possível enviar a redefinição: $error';
-  }
-
-  @override
   String categoriesValueWithUnit(Object unit) {
     return 'Valor ($unit)';
   }
@@ -21535,16 +21320,6 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   @override
   String onboardingItemsCount(Object count) {
     return '$count itens';
-  }
-
-  @override
-  String onboardingSetupFailedRetry(Object error) {
-    return 'Falha na configuração: $error. Tente novamente.';
-  }
-
-  @override
-  String onboardingSetupFailed(Object error) {
-    return 'Falha na configuração: $error';
   }
 
   @override
@@ -22748,6 +22523,35 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
       'Não foi possível concluir esta solicitação. Tente novamente.';
 
   @override
+  String get authErrorCaptchaFailed =>
+      'A verificação de segurança falhou. Tente novamente.';
+
+  @override
+  String get authCaptchaLabel => 'Verificação de segurança';
+
+  @override
+  String get authCheckEmailTitle => 'Confira seu e-mail';
+
+  @override
+  String authCheckEmailBody(Object email) {
+    return 'Enviamos um link de confirmação para $email. Abra-o para concluir a criação da sua conta.';
+  }
+
+  @override
+  String get authCheckEmailResend => 'Reenviar e-mail';
+
+  @override
+  String authCheckEmailResendIn(int seconds) {
+    return 'Reenviar em $seconds s';
+  }
+
+  @override
+  String get authCheckEmailResent => 'E-mail reenviado.';
+
+  @override
+  String get authCheckEmailChange => 'Usar outro endereço';
+
+  @override
   String get authErrorNotInThisVersion =>
       'O login com conta não está disponível nesta versão. Seus dados ficam neste celular.';
 
@@ -23070,7 +22874,7 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   String get pw2RowRoutines => 'Rotinas ativas';
 
   @override
-  String get pw2RowTrackers => 'Rastreadores personalizados';
+  String get pw2RowTrackers => 'Medições personalizadas';
 
   @override
   String get pw2RowAiJournal =>
@@ -23133,6 +22937,9 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String get pw2GoPro => 'Assinar Premium';
+
+  @override
+  String get pw2AlreadyPremium => 'Você já é Premium';
 
   @override
   String get pw2GoPlus => 'Assinar Plus';
@@ -23701,7 +23508,7 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String get backupPartialScopeNotice =>
-      'Inclui apenas categorias, registros e planos de rastreadores, registros do diário e registros de exclusão. Bancos de dados dos módulos e outros dados do app não estão incluídos. Este não é um backup completo do LifeOS.';
+      'Inclui apenas categorias, registros e planos de medições, registros do diário e registros de exclusão. Bancos de dados dos módulos e outros dados do app não estão incluídos. Este não é um backup completo do LifeOS.';
 
   @override
   String get backupLocalFileNotice =>
@@ -23831,7 +23638,7 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String get privacySyncBody1 =>
-      'Se você ativar a sincronização na nuvem em uma conta conectada, os rastreadores e registros compatíveis serão copiados para essa conta.';
+      'Se você ativar a sincronização na nuvem em uma conta conectada, as medições e registros compatíveis serão copiados para essa conta.';
 
   @override
   String get privacySyncBody2 =>
@@ -24575,10 +24382,10 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   String get educationAnalyticsUnitDays => 'dias';
 
   @override
-  String get trackersTitle => 'Rastreadores';
+  String get trackersTitle => 'Medições';
 
   @override
-  String get trackersAddTooltip => 'Adicionar rastreador';
+  String get trackersAddTooltip => 'Adicionar medição';
 
   @override
   String get trackersSegmentActive => 'Ativo';
@@ -24587,10 +24394,10 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   String get trackersSegmentArchived => 'Arquivados';
 
   @override
-  String get trackersEmptyActive => 'Ainda não há rastreadores.';
+  String get trackersEmptyActive => 'Ainda não há medições.';
 
   @override
-  String get trackersEmptyArchived => 'Nenhum rastreador arquivado.';
+  String get trackersEmptyArchived => 'Nenhuma medição arquivada.';
 
   @override
   String get trackersMenuEdit => 'Editar';
@@ -24620,10 +24427,10 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   String get trackersInvalidTarget => 'Valor da meta inválido';
 
   @override
-  String get trackersSheetNewTitle => 'Novo rastreador';
+  String get trackersSheetNewTitle => 'Nova medição';
 
   @override
-  String get trackersSheetEditTitle => 'Editar rastreador';
+  String get trackersSheetEditTitle => 'Editar medição';
 
   @override
   String get trackersFieldTitle => 'Título';
@@ -24762,13 +24569,13 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String get trackerDetailRestoreExplanation =>
-      'A restauração devolve o mesmo valor, data e nota a este rastreador.';
+      'A restauração devolve o mesmo valor, data e nota a esta medição.';
 
   @override
-  String get trackerDetailTitle => 'Rastreador';
+  String get trackerDetailTitle => 'Medição';
 
   @override
-  String get trackerDetailNotFound => 'Rastreador não encontrado';
+  String get trackerDetailNotFound => 'Medição não encontrada';
 
   @override
   String get trackerDetailAddEntryTooltip => 'Adicionar registro';
@@ -24787,7 +24594,7 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String get trackerDetailDeleteDialogBody =>
-      'Isso removerá o registro do seu rastreador.';
+      'Isso removerá o registro da sua medição.';
 
   @override
   String get trackerDetailButtonCancel => 'Cancelar';
@@ -24925,7 +24732,7 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String get archiveDeleteOneBody =>
-      'Esta ação não pode ser desfeita. Este rastreador, seus registros e planos serão excluídos. A exclusão na nuvem exige conexão e permanecerá pendente até ser confirmada.';
+      'Esta ação não pode ser desfeita. Esta medição, seus registros e planos serão excluídos. A exclusão na nuvem exige conexão e permanecerá pendente até ser confirmada.';
 
   @override
   String archiveDeleteManyTitle(int count) {
@@ -24934,7 +24741,7 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String get archiveDeleteManyBody =>
-      'Esta ação não pode ser desfeita. Estes rastreadores, seus registros e planos serão excluídos. A exclusão na nuvem exige conexão e permanecerá pendente até ser confirmada.';
+      'Esta ação não pode ser desfeita. Estas medições, seus registros e planos serão excluídos. A exclusão na nuvem exige conexão e permanecerá pendente até ser confirmada.';
 
   @override
   String get archiveRemotePending =>
@@ -25677,13 +25484,6 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   String get diagnosticsPathCopied => 'Caminho copiado';
 
   @override
-  String get settingsHouseholdBackToSettings => 'Configurações';
-
-  @override
-  String get settingsHouseholdCodeCopiedSnack =>
-      'Código copiado para a área de transferência';
-
-  @override
   String get aiJournalTitle => 'Registro rápido';
 
   @override
@@ -25718,11 +25518,6 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   @override
   String get aiJournalCloudDisabled =>
       'A IA não está ativada. Seu texto foi mantido; o registro manual continua disponível.';
-
-  @override
-  String routinesBuilderSaveFailedSnack(String error) {
-    return 'Não foi possível salvar: $error';
-  }
 
   @override
   String get healthNoTrainingYet =>
@@ -26560,7 +26355,7 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
       'Não foi possível salvar — seu texto continua no campo, tente novamente.';
 
   @override
-  String get paywallLabelTrackers => 'Rastreadores';
+  String get paywallLabelTrackers => 'Medições';
 
   @override
   String get paywallLabelCrossDomain => 'Análises entre áreas';
@@ -27001,7 +26796,7 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   String get routerMissingDateParam => 'Parâmetro de data ausente';
 
   @override
-  String get routerMissingTrackerId => 'ID do rastreador ausente';
+  String get routerMissingTrackerId => 'ID da medição ausente';
 
   @override
   String get routerMissingTaskId => 'ID da tarefa ausente';
@@ -29853,4 +29648,42 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   @override
   String get appFailureUnknownAction =>
       'Reinicie o app. Se continuar, fale com o suporte.';
+
+  @override
+  String get consentCardTitle => 'Permissão necessária';
+
+  @override
+  String consentCardBody(String classes) {
+    return 'Este pedido inclui dados destas áreas: $classes. Para enviar, é preciso permitir antes.';
+  }
+
+  @override
+  String get consentCardOpen => 'Abrir permissões';
+
+  @override
+  String get consentCardClassNormal => 'geral';
+
+  @override
+  String get consentCardClassHealth => 'saúde';
+
+  @override
+  String get consentCardClassFinance => 'finanças';
+
+  @override
+  String get consentCardClassRelationships => 'relacionamentos';
+
+  @override
+  String get settingsGroupAccount => 'Conta';
+
+  @override
+  String get settingsGroupMyData => 'Meus dados';
+
+  @override
+  String get settingsGroupPrivacyConsent => 'Privacidade e consentimento';
+
+  @override
+  String get settingsGroupAppearanceLanguage => 'Aparência e idioma';
+
+  @override
+  String get settingsGroupSubscription => 'Assinatura';
 }

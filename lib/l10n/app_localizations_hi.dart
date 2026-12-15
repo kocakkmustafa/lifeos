@@ -1,6 +1,5 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
-
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -8,6 +7,23 @@ import 'app_localizations.dart';
 /// The translations for Hindi (`hi`).
 class AppLocalizationsHi extends AppLocalizations {
   AppLocalizationsHi([String locale = 'hi']) : super(locale);
+
+  @override
+  String get pendingWithdrawalBannerLabel => 'गोपनीयता सूचना';
+
+  @override
+  String get pendingWithdrawalBannerClosed =>
+      'आपकी सुरक्षा के लिए कुछ अनुमतियाँ बंद कर दी गईं।';
+
+  @override
+  String get pendingWithdrawalBannerLoopStopped =>
+      'हम कुछ अनुमतियाँ बंद करने की प्रक्रिया पूरी नहीं कर सके, इसलिए दोबारा कोशिश रोक दी गई।';
+
+  @override
+  String get pendingWithdrawalBannerOk => 'ठीक है';
+
+  @override
+  String get pendingWithdrawalBannerReopen => 'अनुमतियाँ फिर से चालू करें';
 
   @override
   String get bloodCatalogRangeTitle => 'इन सीमाओं के बारे में';
@@ -181,6 +197,32 @@ class AppLocalizationsHi extends AppLocalizations {
   @override
   String get nightThemeHelp =>
       'सिस्टम चुनने पर डिवाइस की दिखावट का अनुसरण होगा।';
+
+  @override
+  String get ageGateTitle => 'शुरू करने से पहले';
+
+  @override
+  String get ageGateIntro =>
+      'अपना जन्म वर्ष और जन्म माह बताइए। हम इस जाँच का केवल नतीजा रखते हैं, आपकी जन्म तिथि कभी नहीं।';
+
+  @override
+  String get ageGateYearLabel => 'जन्म वर्ष';
+
+  @override
+  String get ageGateMonthLabel => 'जन्म माह';
+
+  @override
+  String get ageGateContinue => 'आगे बढ़ें';
+
+  @override
+  String get ageGateLockedTitle => 'LifeOS अभी आपके लिए उपलब्ध नहीं है';
+
+  @override
+  String get ageGateLockedBody =>
+      'सच बताने के लिए धन्यवाद। LifeOS वयस्कों के लिए बना है, इसलिए हम आपके लिए ऐप नहीं खोल सकते। इस डिवाइस पर कुछ भी नहीं मिटाया गया है, और आप अपना डेटा कभी भी एक्सपोर्ट कर सकते हैं।';
+
+  @override
+  String get ageGateExportData => 'मेरा डेटा एक्सपोर्ट करें';
 
   @override
   String get health => 'स्वास्थ्य';
@@ -404,6 +446,31 @@ class AppLocalizationsHi extends AppLocalizations {
       'यह सहसंबंध है, कारण का प्रमाण नहीं — ध्यान देने योग्य संकेत है, निदान नहीं।';
 
   @override
+  String get brainInsightConfHigh => 'उच्च भरोसा';
+
+  @override
+  String get brainInsightConfMedium => 'मध्यम भरोसा';
+
+  @override
+  String get brainInsightConfLow => 'कम भरोसा';
+
+  @override
+  String get brainInsightConfUncertain => 'अनिश्चित';
+
+  @override
+  String brainInsightConfDays(Object n) {
+    return '$n दिन का डेटा';
+  }
+
+  @override
+  String brainInsightConfInsufficient(Object n) {
+    return 'डेटा अपर्याप्त ($n दिन) — कोई संबंध नहीं बताया जा रहा';
+  }
+
+  @override
+  String get brainInsightConfNotCausationShort => 'संबंध है, कारण नहीं';
+
+  @override
   String brainInsightSentenceLaggedPositive(Object a, Object b) {
     return 'जिस दिन \"$a\" ज़्यादा हो, उसके अगले दिन \"$b\" अक्सर ज़्यादा रहता है।';
   }
@@ -554,7 +621,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get yourDataWhereBody =>
-      'LifeOS रिकॉर्ड इस डिवाइस पर रखता है। क्लाउड सिंक चालू करने पर समर्थित ट्रैकर रिकॉर्ड आपके खाते में भी भेजे जाते हैं। स्टोरेज की सुरक्षा प्लेटफ़ॉर्म और स्टोरेज के प्रकार पर निर्भर करती है।';
+      'LifeOS रिकॉर्ड इस डिवाइस पर रखता है। क्लाउड सिंक चालू करने पर समर्थित माप रिकॉर्ड आपके खाते में भी भेजे जाते हैं। स्टोरेज की सुरक्षा प्लेटफ़ॉर्म और स्टोरेज के प्रकार पर निर्भर करती है।';
 
   @override
   String get yourDataAiTitle => 'AI क्या देखता है';
@@ -568,7 +635,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get yourDataSyncBody =>
-      'साइन इन किए गए खाते के लिए आपके चालू करने तक क्लाउड सिंक बंद रहता है। इसमें समर्थित ट्रैकर और प्रविष्टियाँ शामिल होती हैं; यह हर क्षेत्र का पूरा बैकअप नहीं है। सिंक या बाहरी डेटा स्रोत चालू करने से पहले गोपनीयता की जानकारी देखें।';
+      'साइन इन किए गए खाते के लिए आपके चालू करने तक क्लाउड सिंक बंद रहता है। इसमें समर्थित माप और प्रविष्टियाँ शामिल होती हैं; यह हर क्षेत्र का पूरा बैकअप नहीं है। सिंक या बाहरी डेटा स्रोत चालू करने से पहले गोपनीयता की जानकारी देखें।';
 
   @override
   String get yourDataProofTitle => 'खुद जाँचें';
@@ -832,11 +899,6 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get brainSettingsAiModelSection => '🧩 AI मॉडल की स्थिति';
-
-  @override
-  String brainSettingsModelReadError(Object error) {
-    return 'मॉडल की स्थिति नहीं पढ़ी जा सकी: $error';
-  }
 
   @override
   String get brainSettingsPreparing => 'तैयार हो रहा है…';
@@ -1148,6 +1210,9 @@ class AppLocalizationsHi extends AppLocalizations {
   @override
   String get brainZReportPhotosNotAnalyzed =>
       'आपकी तस्वीरों का विश्लेषण नहीं हो सका: डिवाइस पर चलने वाला AI तैयार नहीं है (या यह मॉडल तस्वीरें नहीं पढ़ सकता)। उन्हें आज की रिपोर्ट में नहीं जोड़ा गया।';
+
+  @override
+  String get brainZReportAbsentValue => 'नहीं हुआ';
 
   @override
   String get brainZReportTopBar => 'Z-Report';
@@ -1761,10 +1826,10 @@ class AppLocalizationsHi extends AppLocalizations {
   }
 
   @override
-  String get educationTrackerDetailAppBarFallback => 'शिक्षा · ट्रैकर';
+  String get educationTrackerDetailAppBarFallback => 'शिक्षा · माप';
 
   @override
-  String get educationTrackerDetailNotFound => 'ट्रैकर नहीं मिला।';
+  String get educationTrackerDetailNotFound => 'माप नहीं मिला।';
 
   @override
   String get educationTrackerDetailCurrentProgress => 'मौजूदा प्रगति';
@@ -1793,7 +1858,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get educationTrackerDetailDeadline => 'अंतिम तारीख';
 
   @override
-  String get educationTrackerDetailHealthScore => 'ट्रैकर स्थिति का स्कोर';
+  String get educationTrackerDetailHealthScore => 'माप स्थिति का स्कोर';
 
   @override
   String educationTrackerDetailScore(Object score) {
@@ -1842,11 +1907,6 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get educationWeeklyReviewExporting => 'रिपोर्ट एक्सपोर्ट हो रही है...';
-
-  @override
-  String educationWeeklyReviewError(Object error) {
-    return 'त्रुटि: $error';
-  }
 
   @override
   String get educationWeeklyReviewThisWeek => 'इस सप्ताह';
@@ -2301,11 +2361,6 @@ class AppLocalizationsHi extends AppLocalizations {
   String get financeNewsEmptyState => 'कोई समाचार नहीं है।';
 
   @override
-  String financeNewsErrorPrefix(Object error) {
-    return 'त्रुटि: $error';
-  }
-
-  @override
   String get financeNewsSentimentPositive => 'तेज़ी का रुख';
 
   @override
@@ -2579,11 +2634,6 @@ class AppLocalizationsHi extends AppLocalizations {
   String get healthMetricMovement => 'गतिविधि';
 
   @override
-  String healthErrorWithDetail(Object error) {
-    return 'त्रुटि: $error';
-  }
-
-  @override
   String get healthBiologyVitalsHeader => 'जैविक और महत्वपूर्ण शारीरिक माप';
 
   @override
@@ -2599,13 +2649,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get healthLastBloodPanel => 'सबसे हाल का रक्त जाँच पैनल';
 
   @override
-  String get healthStatusNormal => 'सामान्य';
-
-  @override
   String get healthNutrientPanelHeader => 'पोषक तत्वों का पैनल';
-
-  @override
-  String get healthStatusLow => 'कम';
 
   @override
   String get healthRecordsHeader => 'स्वास्थ्य रिकॉर्ड';
@@ -2834,11 +2878,6 @@ class AppLocalizationsHi extends AppLocalizations {
   String get healthSupplementStackHeader => 'पूरक आहार का समूह';
 
   @override
-  String healthMedSaveFailedSnack(Object error) {
-    return 'दवा सहेजी नहीं जा सकी: $error';
-  }
-
-  @override
   String get healthVitalsTopBarLabel => 'स्वास्थ्य · महत्वपूर्ण शारीरिक माप';
 
   @override
@@ -2849,11 +2888,6 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get healthAllMarkersTitle => 'सभी संकेतक।';
-
-  @override
-  String healthMarkersOutOfRangeMeta(Object count) {
-    return '$count संकेतक · 3 सीमा से बाहर';
-  }
 
   @override
   String get healthAddPanelButton => '+ पैनल जोड़ें';
@@ -2883,9 +2917,6 @@ class AppLocalizationsHi extends AppLocalizations {
   String get healthMarkerSearchHint => 'संकेतक खोजें…';
 
   @override
-  String get healthStatusOutOfOptimal => 'इष्टतम सीमा से बाहर';
-
-  @override
   String get healthMarkerNotFound => 'संकेतक नहीं मिला';
 
   @override
@@ -2893,25 +2924,6 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get healthReferenceRange => 'संदर्भ सीमा';
-
-  @override
-  String get healthStatusOptimal => 'इष्टतम';
-
-  @override
-  String get healthStatusBorderlineLong => 'सीमा के करीब';
-
-  @override
-  String get healthStatusHigh => 'ज़्यादा';
-
-  @override
-  String get healthWhenLow => 'कम होने पर';
-
-  @override
-  String get healthWhenHigh => 'ज़्यादा होने पर';
-
-  @override
-  String get healthImpactDisclaimer =>
-      'ये संभावित संबंध हैं, निदान नहीं — किसी भी नतीजे पर चिकित्सक से चर्चा करें।';
 
   @override
   String get bloodTrendTitle => 'रुझान';
@@ -3962,11 +3974,6 @@ class AppLocalizationsHi extends AppLocalizations {
   }
 
   @override
-  String miscLoadFailed(Object error) {
-    return 'लोड नहीं हो सका: $error';
-  }
-
-  @override
   String get miscProgramDetailTopBarLabel => 'कार्यक्रम';
 
   @override
@@ -4182,11 +4189,6 @@ class AppLocalizationsHi extends AppLocalizations {
   @override
   String miscPaywallRestoreFailed(Object error) {
     return 'बहाली विफल रही: $error';
-  }
-
-  @override
-  String miscPaywallPurchaseFailed(Object error) {
-    return 'खरीद विफल रही: $error';
   }
 
   @override
@@ -5228,12 +5230,6 @@ class AppLocalizationsHi extends AppLocalizations {
       'कई दिनों के कार्यक्रम — 21 दिनों में सुबह की नई शुरुआत आदि।';
 
   @override
-  String get settingsRowHouseholdTitle => 'घर-परिवार';
-
-  @override
-  String get settingsRowHouseholdSub => 'परिवार / साथी के साथ डेटा साझा करें';
-
-  @override
   String get settingsSectionFinance => 'वित्त';
 
   @override
@@ -5283,11 +5279,6 @@ class AppLocalizationsHi extends AppLocalizations {
       'प्रदाता के क्रेडेंशियल हटाए नहीं जा सके। फिर साइन आउट करने की कोशिश करें।';
 
   @override
-  String settingsSignOutFailedSnack(Object error) {
-    return 'साइन आउट विफल रहा: $error';
-  }
-
-  @override
   String get settingsRowPlansTitle => 'योजनाएँ / अपग्रेड';
 
   @override
@@ -5304,7 +5295,7 @@ class AppLocalizationsHi extends AppLocalizations {
       'सक्रिय और संग्रहित ट्रैकिंग श्रेणियाँ';
 
   @override
-  String get settingsRowTrackersTitle => 'मनमुताबिक ट्रैकर';
+  String get settingsRowTrackersTitle => 'मनमुताबिक माप';
 
   @override
   String get settingsRowTrackersSub =>
@@ -5328,11 +5319,6 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get settingsSyncDoneSnack => 'सिंक पूरा हुआ — आपका डेटा अद्यतित है।';
-
-  @override
-  String settingsSyncFailedSnack(Object error) {
-    return 'सिंक विफल रहा: $error';
-  }
 
   @override
   String get settingsSyncHeldSub =>
@@ -5379,7 +5365,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String syncBackupsRestored(Object restored, Object skipped) {
-    return '$restored रिकॉर्ड पुनर्स्थापित, $skipped छोड़े गए (हमेशा के लिए हटाए गए या ट्रैकर नहीं मिला)।';
+    return '$restored रिकॉर्ड पुनर्स्थापित, $skipped छोड़े गए (हमेशा के लिए हटाए गए या माप नहीं मिला)।';
   }
 
   @override
@@ -5542,98 +5528,10 @@ class AppLocalizationsHi extends AppLocalizations {
   }
 
   @override
-  String get settingsHouseholdCreateDialogTitle => 'घर-परिवार बनाएँ';
-
-  @override
-  String get settingsHouseholdCreateDialogHint => 'घर';
-
-  @override
-  String get settingsHouseholdJoinDialogTitle => 'कोड से जुड़ें';
-
-  @override
-  String get settingsHouseholdJoinedSnack => 'आप घर-परिवार से जुड़ गए।';
-
-  @override
-  String get settingsHouseholdOfflineSnack =>
-      'घर-परिवार साझा करने के लिए पहले खाता बनाएँ — सेटिंग → खाता।';
-
-  @override
   String get settingsDialogDismissButton => 'बंद करें';
 
   @override
   String get settingsDialogConfirmButton => 'ठीक है';
-
-  @override
-  String get settingsHouseholdEmptyHero => 'घर-परिवार।';
-
-  @override
-  String get settingsHouseholdEmptyLabel => 'अभी कोई घर-परिवार नहीं है';
-
-  @override
-  String get settingsHouseholdEmptyQuote =>
-      '“घर-परिवार बनाएँ — आपका साथी, बच्चा या मेहमान आपके चुने क्षेत्रों को आपके साथ साझा कर सकता है।”';
-
-  @override
-  String get settingsHouseholdCreateButton => 'घर-परिवार बनाएँ';
-
-  @override
-  String get settingsHouseholdJoinButton => 'कोड से जुड़ें';
-
-  @override
-  String settingsHouseholdDetailHero(Object name) {
-    return 'घर-परिवार: $name।';
-  }
-
-  @override
-  String settingsHouseholdMembersShares(Object count) {
-    return '$count सदस्य · 5 साझाकरण';
-  }
-
-  @override
-  String get settingsHouseholdFooterPreview =>
-      'आपके चुनाव सहेज दिए गए हैं, लेकिन अभी कुछ साझा नहीं हुआ: सदस्यों के बीच साझाकरण चालू नहीं है। शुरू होने पर डिवाइस से कुछ बाहर जाने से पहले आपको साफ़ बताया जाएगा कि क्या दिखाई देगा।';
-
-  @override
-  String get settingsHouseholdUnavailable =>
-      'साझा घर-परिवार अभी उपलब्ध नहीं है: यह डिवाइस घर-परिवार सेवा से कनेक्ट नहीं हो पा रहा है। कुछ भी सहेजा या साझा नहीं किया गया। आपका अपना डेटा नहीं बदला है।';
-
-  @override
-  String get settingsHouseholdFooter =>
-      'साझाकरण तुरंत होता है; एक सदस्य का दर्ज किया रिकॉर्ड सभी को तुरंत दिखता है। मालिक हमेशा सभी डेटा देख सकता है।';
-
-  @override
-  String get settingsHouseholdSelf => 'आप';
-
-  @override
-  String get settingsHouseholdRoleOwnerQuoted => '“मालिक”';
-
-  @override
-  String settingsHouseholdMemberSince(Object date) {
-    return 'सदस्य\n$date';
-  }
-
-  @override
-  String settingsHouseholdRoleQuoted(Object role) {
-    return '“$role”';
-  }
-
-  @override
-  String get settingsHouseholdRoleOwner => 'मालिक';
-
-  @override
-  String get settingsHouseholdRolePartner => 'साथी';
-
-  @override
-  String get settingsHouseholdRoleGuest => 'मेहमान';
-
-  @override
-  String get settingsHouseholdShareLevelFull => 'पूरी पहुँच';
-
-  @override
-  String get settingsHouseholdShareLevelReadOnly => 'केवल पढ़ने की पहुँच';
-
-  @override
-  String get settingsHouseholdShareNotShared => 'साझा नहीं है';
 
   @override
   String get settingsDomainFinance => 'वित्त';
@@ -5652,30 +5550,6 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get settingsDomainEducation => 'शिक्षा';
-
-  @override
-  String get settingsHouseholdGenerateInviteLoading =>
-      'निमंत्रण कोड बन रहा है…';
-
-  @override
-  String get settingsHouseholdGenerateInvite => 'निमंत्रण कोड बनाएँ';
-
-  @override
-  String get settingsHouseholdInviteHintQuote =>
-      '“कोड 72 घंटे तक मान्य है। नया सदस्य केवल आपकी दी गई अनुमतियाँ देखता है।”';
-
-  @override
-  String get settingsHouseholdShareCodeQuote =>
-      '“यह कोड साझा करें — एक व्यक्ति के जुड़ने तक मान्य है।”';
-
-  @override
-  String get settingsHouseholdCodeValid72h => '72 घंटे तक मान्य';
-
-  @override
-  String get settingsHouseholdCopyButton => 'कॉपी करें';
-
-  @override
-  String get settingsHouseholdShareButton => 'साझा करें';
 
   @override
   String get settingsMemoryHero => 'AI को क्या याद रहता है।';
@@ -6473,11 +6347,6 @@ class AppLocalizationsHi extends AppLocalizations {
   }
 
   @override
-  String authResetFailed(Object error) {
-    return 'रीसेट लिंक नहीं भेजा जा सका: $error';
-  }
-
-  @override
   String categoriesValueWithUnit(Object unit) {
     return 'मान ($unit)';
   }
@@ -6581,16 +6450,6 @@ class AppLocalizationsHi extends AppLocalizations {
   @override
   String onboardingItemsCount(Object count) {
     return '$count मदें';
-  }
-
-  @override
-  String onboardingSetupFailedRetry(Object error) {
-    return 'सेटअप विफल रहा: $error। फिर कोशिश करें।';
-  }
-
-  @override
-  String onboardingSetupFailed(Object error) {
-    return 'सेटअप विफल रहा: $error';
   }
 
   @override
@@ -7783,6 +7642,35 @@ class AppLocalizationsHi extends AppLocalizations {
       'यह अनुरोध पूरा नहीं हो सका। फिर कोशिश करें।';
 
   @override
+  String get authErrorCaptchaFailed =>
+      'सुरक्षा जाँच पूरी नहीं हुई। फिर कोशिश करें।';
+
+  @override
+  String get authCaptchaLabel => 'सुरक्षा जाँच';
+
+  @override
+  String get authCheckEmailTitle => 'अपना ईमेल देखें';
+
+  @override
+  String authCheckEmailBody(Object email) {
+    return 'हमने $email पर पुष्टि लिंक भेजा है। खाता सेट करना पूरा करने के लिए उसे खोलें।';
+  }
+
+  @override
+  String get authCheckEmailResend => 'ईमेल दोबारा भेजें';
+
+  @override
+  String authCheckEmailResendIn(int seconds) {
+    return '$seconds सेकंड में दोबारा भेजें';
+  }
+
+  @override
+  String get authCheckEmailResent => 'ईमेल दोबारा भेजा गया।';
+
+  @override
+  String get authCheckEmailChange => 'दूसरा पता इस्तेमाल करें';
+
+  @override
   String get authErrorNotInThisVersion =>
       'इस संस्करण में खाते से साइन इन करना उपलब्ध नहीं है। आपका डेटा इसी फ़ोन में रहता है।';
 
@@ -8103,7 +7991,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get pw2RowRoutines => 'सक्रिय दिनचर्याएँ';
 
   @override
-  String get pw2RowTrackers => 'मनमुताबिक ट्रैकर';
+  String get pw2RowTrackers => 'मनमुताबिक माप';
 
   @override
   String get pw2RowAiJournal =>
@@ -8167,6 +8055,9 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get pw2GoPro => 'Premium लें';
+
+  @override
+  String get pw2AlreadyPremium => 'आप पहले से Premium हैं';
 
   @override
   String get pw2GoPlus => 'Plus लें';
@@ -8731,7 +8622,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get backupPartialScopeNotice =>
-      'इसमें केवल ट्रैकर श्रेणियाँ, ट्रैकर प्रविष्टियाँ, ट्रैकर योजनाएँ, डायरी की प्रविष्टियाँ और मिटाने के रिकॉर्ड शामिल हैं। मॉड्यूल डेटाबेस और ऐप का अन्य डेटा शामिल नहीं है। यह LifeOS का पूरा बैकअप नहीं है।';
+      'इसमें केवल माप श्रेणियाँ, माप प्रविष्टियाँ, माप योजनाएँ, डायरी की प्रविष्टियाँ और मिटाने के रिकॉर्ड शामिल हैं। मॉड्यूल डेटाबेस और ऐप का अन्य डेटा शामिल नहीं है। यह LifeOS का पूरा बैकअप नहीं है।';
 
   @override
   String get backupLocalFileNotice =>
@@ -8861,7 +8752,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get privacySyncBody1 =>
-      'साइन इन किए खाते के लिए क्लाउड सिंक चालू करने पर समर्थित ट्रैकर और प्रविष्टियाँ उस खाते में कॉपी होती हैं।';
+      'साइन इन किए खाते के लिए क्लाउड सिंक चालू करने पर समर्थित माप और प्रविष्टियाँ उस खाते में कॉपी होती हैं।';
 
   @override
   String get privacySyncBody2 =>
@@ -9599,10 +9490,10 @@ class AppLocalizationsHi extends AppLocalizations {
   String get educationAnalyticsUnitDays => 'दिन';
 
   @override
-  String get trackersTitle => 'ट्रैकर';
+  String get trackersTitle => 'माप';
 
   @override
-  String get trackersAddTooltip => 'ट्रैकर जोड़ें';
+  String get trackersAddTooltip => 'माप जोड़ें';
 
   @override
   String get trackersSegmentActive => 'सक्रिय';
@@ -9611,10 +9502,10 @@ class AppLocalizationsHi extends AppLocalizations {
   String get trackersSegmentArchived => 'संग्रहीत';
 
   @override
-  String get trackersEmptyActive => 'अभी कोई ट्रैकर नहीं है।';
+  String get trackersEmptyActive => 'अभी कोई माप नहीं है।';
 
   @override
-  String get trackersEmptyArchived => 'कोई संग्रहीत ट्रैकर नहीं है।';
+  String get trackersEmptyArchived => 'कोई संग्रहीत माप नहीं है।';
 
   @override
   String get trackersMenuEdit => 'बदलें';
@@ -9644,10 +9535,10 @@ class AppLocalizationsHi extends AppLocalizations {
   String get trackersInvalidTarget => 'लक्ष्य का मान अमान्य है';
 
   @override
-  String get trackersSheetNewTitle => 'नया ट्रैकर';
+  String get trackersSheetNewTitle => 'नया माप';
 
   @override
-  String get trackersSheetEditTitle => 'ट्रैकर बदलें';
+  String get trackersSheetEditTitle => 'माप बदलें';
 
   @override
   String get trackersFieldTitle => 'शीर्षक';
@@ -9786,13 +9677,13 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get trackerDetailRestoreExplanation =>
-      'बहाल करने पर वही मान, तारीख और नोट इस ट्रैकर में वापस जुड़ जाते हैं।';
+      'बहाल करने पर वही मान, तारीख और नोट इस माप में वापस जुड़ जाते हैं।';
 
   @override
-  String get trackerDetailTitle => 'ट्रैकर';
+  String get trackerDetailTitle => 'माप';
 
   @override
-  String get trackerDetailNotFound => 'ट्रैकर नहीं मिला';
+  String get trackerDetailNotFound => 'माप नहीं मिला';
 
   @override
   String get trackerDetailAddEntryTooltip => 'प्रविष्टि जोड़ें';
@@ -9811,7 +9702,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get trackerDetailDeleteDialogBody =>
-      'इससे यह प्रविष्टि आपके ट्रैकर से हट जाएगी।';
+      'इससे यह प्रविष्टि आपके माप से हट जाएगी।';
 
   @override
   String get trackerDetailButtonCancel => 'रद्द करें';
@@ -9949,7 +9840,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get archiveDeleteOneBody =>
-      'यह कार्रवाई वापस नहीं ली जा सकती। यह ट्रैकर, इसकी प्रविष्टियाँ और योजनाएँ मिटा दी जाएँगी। क्लाउड से मिटाने के लिए कनेक्शन चाहिए और पुष्टि होने तक यह लंबित रहेगा।';
+      'यह कार्रवाई वापस नहीं ली जा सकती। यह माप, इसकी प्रविष्टियाँ और योजनाएँ मिटा दी जाएँगी। क्लाउड से मिटाने के लिए कनेक्शन चाहिए और पुष्टि होने तक यह लंबित रहेगा।';
 
   @override
   String archiveDeleteManyTitle(int count) {
@@ -9958,7 +9849,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get archiveDeleteManyBody =>
-      'यह कार्रवाई वापस नहीं ली जा सकती। ये ट्रैकर, उनकी प्रविष्टियाँ और योजनाएँ मिटा दी जाएँगी। क्लाउड से मिटाने के लिए कनेक्शन चाहिए और पुष्टि होने तक यह लंबित रहेगा।';
+      'यह कार्रवाई वापस नहीं ली जा सकती। ये माप, उनकी प्रविष्टियाँ और योजनाएँ मिटा दी जाएँगी। क्लाउड से मिटाने के लिए कनेक्शन चाहिए और पुष्टि होने तक यह लंबित रहेगा।';
 
   @override
   String get archiveRemotePending =>
@@ -10697,13 +10588,6 @@ class AppLocalizationsHi extends AppLocalizations {
   String get diagnosticsPathCopied => 'पथ कॉपी हो गया';
 
   @override
-  String get settingsHouseholdBackToSettings => 'सेटिंग';
-
-  @override
-  String get settingsHouseholdCodeCopiedSnack =>
-      'कोड क्लिपबोर्ड में कॉपी हो गया';
-
-  @override
   String get aiJournalTitle => 'त्वरित प्रविष्टि';
 
   @override
@@ -10738,11 +10622,6 @@ class AppLocalizationsHi extends AppLocalizations {
   @override
   String get aiJournalCloudDisabled =>
       'AI चालू नहीं है। आपका लिखा हुआ सुरक्षित है; खुद प्रविष्टि करना उपलब्ध है।';
-
-  @override
-  String routinesBuilderSaveFailedSnack(String error) {
-    return 'सहेजा नहीं जा सका: $error';
-  }
 
   @override
   String get healthNoTrainingYet =>
@@ -11568,7 +11447,7 @@ class AppLocalizationsHi extends AppLocalizations {
       'सहेजा नहीं जा सका — आपका लिखा हुआ बॉक्स में मौजूद है, फिर कोशिश करें।';
 
   @override
-  String get paywallLabelTrackers => 'ट्रैकर';
+  String get paywallLabelTrackers => 'माप';
 
   @override
   String get paywallLabelCrossDomain => 'अलग-अलग क्षेत्रों की संयुक्त जानकारी';
@@ -12008,7 +11887,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get routerMissingDateParam => 'तारीख का पैरामीटर मौजूद नहीं है';
 
   @override
-  String get routerMissingTrackerId => 'ट्रैकर ID मौजूद नहीं है';
+  String get routerMissingTrackerId => 'माप ID मौजूद नहीं है';
 
   @override
   String get routerMissingTaskId => 'काम की ID मौजूद नहीं है';
@@ -14850,4 +14729,42 @@ class AppLocalizationsHi extends AppLocalizations {
   @override
   String get appFailureUnknownAction =>
       'ऐप फिर से शुरू करें। समस्या बनी रहे तो सहायता से संपर्क करें।';
+
+  @override
+  String get consentCardTitle => 'अनुमति ज़रूरी है';
+
+  @override
+  String consentCardBody(String classes) {
+    return 'इस अनुरोध में इन क्षेत्रों का डेटा है: $classes। भेजने से पहले अनुमति देनी होगी।';
+  }
+
+  @override
+  String get consentCardOpen => 'अनुमतियाँ खोलें';
+
+  @override
+  String get consentCardClassNormal => 'सामान्य';
+
+  @override
+  String get consentCardClassHealth => 'स्वास्थ्य';
+
+  @override
+  String get consentCardClassFinance => 'वित्त';
+
+  @override
+  String get consentCardClassRelationships => 'रिश्ते';
+
+  @override
+  String get settingsGroupAccount => 'खाता';
+
+  @override
+  String get settingsGroupMyData => 'मेरा डेटा';
+
+  @override
+  String get settingsGroupPrivacyConsent => 'गोपनीयता और सहमति';
+
+  @override
+  String get settingsGroupAppearanceLanguage => 'दिखावट और भाषा';
+
+  @override
+  String get settingsGroupSubscription => 'सदस्यता';
 }
