@@ -79,9 +79,12 @@ function setup(opts: {
   store?: ReturnType<typeof makeStore>;
   notFound?: boolean;
   timeout?: boolean;
+  /** Get Transaction Info answer: an originalTransactionId, or "notfound". */
+  infoOriginal?: string | "notfound";
 } = {}) {
   const store = opts.store ?? makeStore();
   let apiCalls = 0;
+  let infoCalls = 0;
   const handler = createAppleVerifyHandler({
     bundleId: BUNDLE,
     allowedEnvironments: ["Production"],
@@ -104,11 +107,28 @@ function setup(opts: {
         }],
       });
     },
+    fetchTransactionInfo: (id) => {
+      infoCalls++;
+      if (opts.infoOriginal === "notfound" || opts.infoOriginal === undefined) {
+        return Promise.reject(new AppleApiNotFound());
+      }
+      return Promise.resolve(
+        jws(tx({
+          transactionId: id,
+          originalTransactionId: opts.infoOriginal,
+        })),
+      );
+    },
     verifyJws: fakeVerify,
     findExisting: store.findExisting,
     writeSubscription: store.writeSubscription,
   });
-  return { handler, store, calls: () => apiCalls };
+  return {
+    infoCalls: () => infoCalls,
+    handler,
+    store,
+    calls: () => apiCalls,
+  };
 }
 
 const call = (
@@ -225,6 +245,40 @@ Deno.test("verify: a transaction without signedDate is still written (no orderin
   assert(res.status === 200);
   const row = s.store.rows.get("2000000000001");
   assert(row?.user_id === USER && row.store_event_at === null);
+});
+
+Deno.test("verify: restore with an OLDER renewal transactionId resolves through Get Transaction Info", async () => {
+  const s = setup({ infoOriginal: "2000000000001" });
+  const res = await call(s.handler, undefined, {
+    transactionId: "2000000000099",
+  });
+  assert(res.status === 200);
+  assert(s.infoCalls() === 1);
+  const row = s.store.rows.get("2000000000001");
+  assert(row?.user_id === USER && row.status === "active");
+});
+
+Deno.test("verify: older renewal id the store does not know (lookup 404) is 404 transaction_not_found", async () => {
+  const s = setup({ infoOriginal: "notfound" });
+  const res = await call(s.handler, undefined, {
+    transactionId: "2000000000099",
+  });
+  assert(res.status === 404);
+  assert((await res.json()).error === "transaction_not_found");
+  assert(s.store.writes === 0);
+});
+
+Deno.test("verify: older renewal id of ANOTHER purchase that is not in the status list is 404", async () => {
+  const s = setup({ infoOriginal: "2999999999999" });
+  const res = await call(s.handler, undefined, {
+    transactionId: "2000000000099",
+  });
+  assert(res.status === 404 && s.store.writes === 0);
+});
+
+Deno.test("verify: a direct match does not call Get Transaction Info", async () => {
+  const s = setup();
+  assert((await call(s.handler)).status === 200 && s.infoCalls() === 0);
 });
 
 Deno.test("verify: unknown transaction is 404", async () => {

@@ -39,6 +39,11 @@ export type AppleVerifyDependencies = {
   allowedEnvironments: AppleEnvironment[];
   getUser: GetUser;
   fetchStatus(transactionId: string): Promise<AppleStatusResult>;
+  /** Get Transaction Info: the signed JWS of one transaction. Throws AppleApiNotFound on 404. */
+  fetchTransactionInfo(
+    transactionId: string,
+    environment: AppleEnvironment,
+  ): Promise<string>;
   verifyJws<T>(jws: string): Promise<T>;
   findExisting(originalTransactionId: string): Promise<ExistingSubscription>;
   writeSubscription(row: SubscriptionRow): Promise<WriteResult>;
@@ -104,26 +109,59 @@ export function createAppleVerifyHandler(deps: AppleVerifyDependencies) {
     let renewal: AppleJWSRenewalInfoDecodedPayload | null = null;
     let statusCode: number | undefined;
     try {
+      const verified: Array<{
+        entry: AppleStatusResult["lastTransactions"][number];
+        tx: AppleJWSTransactionDecodedPayload;
+      }> = [];
       for (const entry of result.lastTransactions) {
         if (!entry.signedTransactionInfo) continue;
-        const tx = await deps.verifyJws<AppleJWSTransactionDecodedPayload>(
-          entry.signedTransactionInfo,
-        );
-        // The row is keyed on originalTransactionId; take the entry that is
-        // the purchase the user named (by either of its ids).
-        if (
-          tx.transactionId === transactionId ||
-          tx.originalTransactionId === transactionId
-        ) {
-          transaction = tx;
-          statusCode = entry.status;
-          renewal = entry.signedRenewalInfo
-            ? await deps.verifyJws<AppleJWSRenewalInfoDecodedPayload>(
-              entry.signedRenewalInfo,
-            )
-            : null;
-          break;
+        verified.push({
+          entry,
+          tx: await deps.verifyJws<AppleJWSTransactionDecodedPayload>(
+            entry.signedTransactionInfo,
+          ),
+        });
+      }
+      // The row is keyed on originalTransactionId; take the entry that is
+      // the purchase the user named (by either of its ids).
+      let match = verified.find(({ tx }) =>
+        tx.transactionId === transactionId ||
+        tx.originalTransactionId === transactionId
+      );
+      if (!match) {
+        // An OLDER renewal id is neither the original nor the latest one:
+        // resolve its originalTransactionId through Get Transaction Info (a
+        // signed answer, verified like the rest), then take the status entry
+        // of that same purchase.
+        let signed: string;
+        try {
+          signed = await deps.fetchTransactionInfo(
+            transactionId,
+            result.environment,
+          );
+        } catch (err) {
+          if (err instanceof AppleApiNotFound) {
+            return jsonResponse({ error: "transaction_not_found" }, 404);
+          }
+          console.error("apple-asn-v2/verify: store API failed");
+          return jsonResponse({ error: "store_api_failed" }, 502);
         }
+        const named = await deps.verifyJws<AppleJWSTransactionDecodedPayload>(
+          signed,
+        );
+        match = verified.find(({ tx }) =>
+          !!named.originalTransactionId &&
+          tx.originalTransactionId === named.originalTransactionId
+        );
+      }
+      if (match) {
+        transaction = match.tx;
+        statusCode = match.entry.status;
+        renewal = match.entry.signedRenewalInfo
+          ? await deps.verifyJws<AppleJWSRenewalInfoDecodedPayload>(
+            match.entry.signedRenewalInfo,
+          )
+          : null;
       }
     } catch (_err) {
       console.error("apple-asn-v2/verify: JWS verification failed");

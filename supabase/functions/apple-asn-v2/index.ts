@@ -22,7 +22,10 @@ import { serviceKeyFor } from "../_shared/service_key.ts";
 import type { SubscriptionRow } from "../_shared/types.ts";
 import { verifyAppleJws } from "./verify.ts";
 import { isVerifyPath } from "../_shared/user_auth.ts";
-import { fetchAppleSubscriptionStatus } from "./app_store_api.ts";
+import {
+  fetchAppleSubscriptionStatus,
+  fetchAppleTransactionInfo,
+} from "./app_store_api.ts";
 import { createAppleVerifyHandler } from "./purchase_verify.ts";
 
 const APPLE_BUNDLE_ID = Deno.env.get("APPLE_BUNDLE_ID") ??
@@ -66,6 +69,13 @@ const webhook = createAppleHandler({
 // LIFE-182: `<function url>/verify` is the signed-in user's purchase check. The
 // platform keeps verify_jwt=false (the webhook has no Supabase JWT), so this
 // route demands the user's session JWT in code (_shared/user_auth.ts).
+const appleApiCredentials = () => ({
+  keyId: Deno.env.get("APPLE_IAP_KEY_ID") ?? "",
+  issuerId: Deno.env.get("APPLE_IAP_ISSUER_ID") ?? "",
+  privateKeyPem: Deno.env.get("APPLE_IAP_PRIVATE_KEY") ?? "",
+  bundleId: APPLE_BUNDLE_ID,
+});
+
 const verifyPurchase = createAppleVerifyHandler({
   bundleId: APPLE_BUNDLE_ID,
   allowedEnvironments: APPLE_ALLOWED_ENVIRONMENTS,
@@ -75,12 +85,17 @@ const verifyPurchase = createAppleVerifyHandler({
     return { id: data.user.id, isAnonymous: data.user.is_anonymous === true };
   },
   fetchStatus: (transactionId) =>
-    fetchAppleSubscriptionStatus(transactionId, {
-      keyId: Deno.env.get("APPLE_IAP_KEY_ID") ?? "",
-      issuerId: Deno.env.get("APPLE_IAP_ISSUER_ID") ?? "",
-      privateKeyPem: Deno.env.get("APPLE_IAP_PRIVATE_KEY") ?? "",
-      bundleId: APPLE_BUNDLE_ID,
-    }, APPLE_ALLOWED_ENVIRONMENTS),
+    fetchAppleSubscriptionStatus(
+      transactionId,
+      appleApiCredentials(),
+      APPLE_ALLOWED_ENVIRONMENTS,
+    ),
+  fetchTransactionInfo: (transactionId, environment) =>
+    fetchAppleTransactionInfo(
+      transactionId,
+      environment,
+      appleApiCredentials(),
+    ),
   verifyJws: (jws) => verifyAppleJws(jws),
   findExisting,
   writeSubscription,

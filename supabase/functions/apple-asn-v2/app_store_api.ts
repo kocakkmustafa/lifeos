@@ -97,3 +97,38 @@ export async function fetchAppleSubscriptionStatus(
   }
   throw new AppleApiNotFound();
 }
+
+/**
+ * GET /inApps/v1/transactions/{transactionId} (Get Transaction Info) in a KNOWN
+ * environment. Used when the transaction the user names is an older renewal:
+ * the signed answer carries its originalTransactionId. Returns the signed JWS
+ * (verified by the caller). 404 is AppleApiNotFound.
+ */
+export async function fetchAppleTransactionInfo(
+  transactionId: string,
+  environment: AppleApiEnvironment,
+  creds: AppleApiCredentials,
+  fetchFn: typeof fetch = fetch,
+): Promise<string> {
+  const token = await signApiToken(creds);
+  const res = await fetchFn(
+    `${HOSTS[environment]}/inApps/v1/transactions/${
+      encodeURIComponent(transactionId)
+    }`,
+    {
+      headers: { authorization: `Bearer ${token}` },
+      signal: storeTimeout(),
+    },
+  );
+  if (res.status === 404) {
+    await res.body?.cancel();
+    throw new AppleApiNotFound();
+  }
+  if (!res.ok) {
+    await res.body?.cancel();
+    throw new Error(`apple_api_failed: ${res.status}`);
+  }
+  const body = await res.json() as { signedTransactionInfo?: string };
+  if (!body.signedTransactionInfo) throw new Error("apple_api_bad_response");
+  return body.signedTransactionInfo;
+}

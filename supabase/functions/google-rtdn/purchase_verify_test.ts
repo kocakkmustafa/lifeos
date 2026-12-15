@@ -2,6 +2,7 @@
 import {
   acknowledgeSubscription,
   createGoogleVerifyHandler,
+  GOOGLE_CLOCK_MARGIN_MS,
 } from "./purchase_verify.ts";
 import type {
   GooglePlaySubscriptionPurchaseV2,
@@ -54,7 +55,7 @@ function setup(opts: {
         : Promise.resolve(opts.purchase ?? purchase()),
     findOwner: (token) => {
       const r = rows.get(token);
-      return Promise.resolve(r ? { user_id: r.user_id } : null);
+      return Promise.resolve(r ?? null);
     },
     upsertSubscription: (row) => {
       if (opts.dbFails) return Promise.resolve({ error: { message: "db" } });
@@ -263,7 +264,43 @@ Deno.test("verify: store_event_at is taken before the store call", async () => {
     now: () => new Date(times[clock]),
   });
   assert((await call(handler)).status === 200);
-  assert(rows.get(TOKEN)?.store_event_at === times[0]);
+  // before the store call, minus the 60 s clock margin; never null
+  assert(
+    rows.get(TOKEN)?.store_event_at ===
+      new Date(Date.parse(times[0]) - GOOGLE_CLOCK_MARGIN_MS).toISOString(),
+  );
+  assert(GOOGLE_CLOCK_MARGIN_MS === 60_000);
+});
+
+Deno.test("verify: a cancellation written by a store notification is not overwritten by an active snapshot", async () => {
+  const rows = new Map<string, SubscriptionRow>();
+  rows.set(TOKEN, {
+    user_id: USER,
+    store: "google",
+    product_id: PRODUCT,
+    tier: "pro",
+    period: "monthly",
+    status: "cancelled",
+    original_transaction_id: TOKEN,
+    last_notification_type: "SUBSCRIPTION_CANCELED",
+    expires_at: "2027-01-10T10:00:00Z",
+  });
+  const s = setup({ rows });
+  const res = await call(s.handler);
+  assert(res.status === 200);
+  const body = await res.json();
+  assert(body.status === "already_bound" && body.already_bound === true);
+  assert(body.subscription_status === "cancelled");
+  assert(rows.get(TOKEN)?.status === "cancelled", "row untouched");
+  // the acknowledge rule still runs on the live snapshot (active + pending)
+  assert(s.acks.length === 1 && body.acknowledged === true);
+});
+
+Deno.test("verify: a row written by an earlier /verify is refreshed, not treated as bound", async () => {
+  const s = setup();
+  assert((await call(s.handler)).status === 200);
+  const res = await call(s.handler);
+  assert((await res.json()).status === "active");
 });
 
 Deno.test("restore: the same user verifying the same purchase again is idempotent (no webhook needed)", async () => {

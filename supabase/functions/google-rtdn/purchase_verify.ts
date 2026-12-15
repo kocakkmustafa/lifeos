@@ -27,11 +27,24 @@ import {
   tierFromProductId,
 } from "../_shared/types.ts";
 
+/** Safety margin subtracted from the verification's store-event stamp. */
+export const GOOGLE_CLOCK_MARGIN_MS = 60_000;
+
+export type ExistingGoogleRow = {
+  user_id: string | null;
+  last_notification_type?: string | null;
+  status?: string | null;
+  tier?: string | null;
+  period?: string | null;
+  product_id?: string | null;
+  expires_at?: string | null;
+};
+
 export type GoogleVerifyDependencies = {
   getUser: GetUser;
   fetchPurchase(token: string): Promise<GooglePlaySubscriptionPurchaseV2>;
   /** Owner of the stored row for this purchase token (null: no row). Throws on failure. */
-  findOwner(purchaseToken: string): Promise<{ user_id: string | null } | null>;
+  findOwner(purchaseToken: string): Promise<ExistingGoogleRow | null>;
   upsertSubscription(
     row: SubscriptionRow,
   ): Promise<{ error: { message: string } | null }>;
@@ -129,10 +142,15 @@ export function createGoogleVerifyHandler(deps: GoogleVerifyDependencies) {
       return jsonResponse({ error: "invalid_json" }, 400);
     }
 
-    // The store-event time is taken BEFORE the store call: the answer reflects
-    // the state at or after this moment, never before it, so a webhook that
-    // landed while we waited is not overwritten by an older reading.
-    const storeEventAt = now().toISOString();
+    // The store-event time is taken BEFORE the store call, minus a safety
+    // margin (GOOGLE_CLOCK_MARGIN_MS): our clock and Google's can differ, and a
+    // stamp that runs ahead could overwrite a cancellation the webhook just
+    // stored. Losing a race because of the margin is safe: the webhook fetches
+    // the current state itself, so the conservative side is the older stamp.
+    // Never null: the stale-row trigger copies a NULL from the stored row and
+    // WRITES, which would defeat the ordering.
+    const storeEventAt = new Date(now().getTime() - GOOGLE_CLOCK_MARGIN_MS)
+      .toISOString();
 
     let purchase: GooglePlaySubscriptionPurchaseV2;
     try {
@@ -159,8 +177,9 @@ export function createGoogleVerifyHandler(deps: GoogleVerifyDependencies) {
 
     // First owner wins (same rule as the Apple route): a row already bound to
     // another account is never rewritten from here.
+    let existing: ExistingGoogleRow | null = null;
     try {
-      const existing = await deps.findOwner(purchaseToken);
+      existing = await deps.findOwner(purchaseToken);
       if (existing?.user_id && existing.user_id.toLowerCase() !== userId) {
         return jsonResponse({ error: "owner_conflict" }, 403);
       }
@@ -189,12 +208,21 @@ export function createGoogleVerifyHandler(deps: GoogleVerifyDependencies) {
       raw_payload: { source: "client_verify", purchase },
     };
 
-    const { error } = await deps.upsertSubscription(row).catch((e) => ({
-      error: { message: e instanceof Error ? e.message : String(e) },
-    }));
-    if (error) {
-      console.error("google-rtdn/verify: subscription write failed");
-      return jsonResponse({ error: "db_write_failed" }, 500);
+    // A row of this same user that a STORE NOTIFICATION wrote (its
+    // last_notification_type is an RTDN label, not CLIENT_VERIFY) is already
+    // bound and more current than a snapshot taken now; do not rewrite it.
+    const alreadyBound = !!existing?.user_id &&
+      !!existing.last_notification_type &&
+      existing.last_notification_type !== "CLIENT_VERIFY";
+
+    if (!alreadyBound) {
+      const { error } = await deps.upsertSubscription(row).catch((e) => ({
+        error: { message: e instanceof Error ? e.message : String(e) },
+      }));
+      if (error) {
+        console.error("google-rtdn/verify: subscription write failed");
+        return jsonResponse({ error: "db_write_failed" }, 500);
+      }
     }
 
     let acknowledged = false;
@@ -218,6 +246,20 @@ export function createGoogleVerifyHandler(deps: GoogleVerifyDependencies) {
           502,
         );
       }
+    }
+
+    if (alreadyBound && existing) {
+      return jsonResponse({
+        ok: true,
+        status: "already_bound",
+        already_bound: true,
+        subscription_status: existing.status ?? null,
+        tier: existing.tier ?? row.tier,
+        period: existing.period ?? row.period,
+        product_id: existing.product_id ?? productId,
+        expires_at: existing.expires_at ?? null,
+        acknowledged,
+      }, 200);
     }
 
     return jsonResponse({

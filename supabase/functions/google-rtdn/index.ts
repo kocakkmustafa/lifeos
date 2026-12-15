@@ -126,7 +126,9 @@ const verifyPurchase = createGoogleVerifyHandler({
       auth: { persistSession: false },
     });
     const { data, error } = await supabase.from("subscriptions")
-      .select("user_id")
+      .select(
+        "user_id, last_notification_type, status, tier, period, product_id, expires_at",
+      )
       .eq("store", "google").eq("original_transaction_id", purchaseToken)
       .maybeSingle();
     // Fail closed: if ownership cannot be read, do not write.

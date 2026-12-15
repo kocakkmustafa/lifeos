@@ -407,11 +407,15 @@ answer 401 otherwise (`unauthorized`, `anonymous_user_not_allowed`, 503
   (`APPLE_ALLOWED_ENVIRONMENTS`) and the product catalogue, and requires
   `appAccountToken` to equal the session user (else 403
   `account_token_mismatch` / `account_token_missing` / `owner_conflict`).
+  A transactionId that is an older renewal (neither the original nor the
+  latest) is resolved through Get Transaction Info
+  (`GET /inApps/v1/transactions/{id}`), verified like the rest; unknown id is
+  404 `transaction_not_found`.
 - `POST google-rtdn/verify` body `{"purchaseToken": "...", "productId": "..."}`.
   The server reads `purchases.subscriptionsv2.get`, requires
   `obfuscatedExternalAccountId` to equal the session user (403
-  `account_id_mismatch` / `account_id_missing`), writes, then acknowledges a
-  pending purchase (502 `acknowledge_failed` with `entitlement_written: true`;
+  `account_id_mismatch` / `account_id_missing` / `owner_conflict`), writes,
+  then acknowledges a pending purchase (502 `acknowledge_failed` with `entitlement_written: true`;
   409 `purchase_pending` writes nothing).
 - Success: `200 {"ok": true, "status", "tier", "period", "product_id",
   "expires_at"}` (Apple adds `"stale": true` when newer information is already
@@ -423,6 +427,15 @@ answer 401 otherwise (`unauthorized`, `anonymous_user_not_allowed`, 503
 - Writes use the webhook's own path (Apple: first owner wins, older store time
   never replaces newer; Google: the same upsert, stale rows discarded by the
   database trigger). Restore is the same call again and is idempotent.
+- Google ordering: the row's `store_event_at` is the clock read BEFORE the
+  store call minus 60 s (never null; the margin covers server/Google clock
+  difference and the safe side is the older stamp, because the webhook fetches
+  current state itself). If the row already belongs to the same user and a store
+  notification wrote it (its `last_notification_type` is not `CLIENT_VERIFY`),
+  `/verify` does not rewrite it and answers `200 {"ok": true, "status":
+  "already_bound", "already_bound": true, "subscription_status", "tier",
+  "period", "product_id", "expires_at", "acknowledged"}`; the acknowledge rule
+  still runs on the live snapshot.
 - Limits: every store call has an 8 s limit (`_shared/store_http.ts`); a
   timeout is the normal error branch (502 `store_api_failed` on `/verify`).
   Google also refuses a row already owned by another account (403
