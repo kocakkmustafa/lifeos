@@ -168,19 +168,47 @@ void main() {
     },
   );
 
-  test('kapı bağlı ama Drift kapalı (güvenli silme/aktarım sonrası): ham '
-      'istisna kaydı düşürmez, doğrudan yol yazar', () async {
-    // Bellek içi Drift kapandıktan sonra yeniden açılır; kapalı üretim DB'si
-    // günlük okumasında fırlatır: bu davranış alt sınıfla taklit edilir.
-    TrackerEntryGateWriter.executor = _ClosedJournal(exec);
+  test('kapı bağlı, GERÇEK kapalı Drift (db.close): addEntry kaydı doğrudan '
+      'yolla yazar', () async {
+    // Bellek içi Drift kapanınca yeniden açılıp tabloları kurar; kapalı
+    // davranışı için dosya tabanlı DB kullanılır.
+    final fileDb = AppDatabase.forTesting(
+      NativeDatabase(File('${fixture.path}/closed.db')),
+    );
+    final fileExec = DriftJournalExecutor(
+      journal: DriftWriteJournalStore(fileDb),
+      data: TrackerHiveExecutor(others: FakeExecutor()),
+      inverseCipher: AesGcmInverseCipher(
+        () async => Uint8List.fromList(List<int>.generate(32, (i) => i + 9)),
+      ),
+    );
+    await fileExec.journalByStatus(JournalStatus.applied); // açık, çalışıyor
+    TrackerEntryGateWriter.executor = fileExec;
+    await fileDb.close();
     final id = await TrackerEntryWriter.addEntryWithId(
       trackerId: 'tr-1',
       occurredAt: DateTime(2026, 12, 15, 9),
-      valueNum: 6,
+      valueNum: 13,
     );
     final raw = HiveService.readEntry(id)!;
-    expect(raw['valueNum'], 6);
+    expect(raw['valueNum'], 13);
     expect(raw['localSyncCreated'], true);
+    expect(HiveService.readTrackerEntries(), hasLength(1));
+  });
+
+  test('kapı bağlı: getJournal HER ZAMAN FormatException atar, putJournal '
+      'hiç çağrılmaz → kayıt tam bir kez yazılır', () async {
+    final ex = _AlwaysUnreadable(exec);
+    TrackerEntryGateWriter.executor = ex;
+    final id = await TrackerEntryWriter.addEntryWithId(
+      trackerId: 'tr-1',
+      occurredAt: DateTime(2026, 12, 15, 9),
+      valueNum: 14,
+    );
+    expect(HiveService.readEntry(id)!['valueNum'], 14);
+    expect(HiveService.readTrackerEntries(), hasLength(1));
+    expect(ex.puts, 0);
+    expect(await applied(), isEmpty);
   });
 
   test('kapı bağlı, ters bilgi anahtarı yok (rejected): kapı hiçbir şey '
@@ -308,25 +336,37 @@ class _UnreadableJournal extends DriftJournalExecutor {
   _UnreadableJournal(DriftJournalExecutor e)
     : super(journal: e.journal, data: e.data, inverseCipher: e.inverseCipher!);
 
+  bool _put = false;
+
+  @override
+  Future<void> putJournal(JournalEntry entry) {
+    _put = true;
+    return super.putJournal(entry);
+  }
+
   @override
   Future<void> markStepDone(String idempotencyKey, int stepNo) =>
       throw StateError('boom');
   @override
-  Future<JournalEntry?> getJournal(String journalId) =>
-      throw const FormatException('bozuk satır');
+  Future<JournalEntry?> getJournal(String journalId) => _put
+      ? throw const FormatException('bozuk satır')
+      : super.getJournal(journalId);
 }
 
-/// Kapanmış Drift: günlük okuma/yazma StateError atar.
-class _ClosedJournal extends DriftJournalExecutor {
-  _ClosedJournal(DriftJournalExecutor e)
+/// getJournal her zaman FormatException; putJournal çağrıları sayılır.
+class _AlwaysUnreadable extends DriftJournalExecutor {
+  _AlwaysUnreadable(DriftJournalExecutor e)
     : super(journal: e.journal, data: e.data, inverseCipher: e.inverseCipher!);
+  int puts = 0;
 
   @override
   Future<JournalEntry?> getJournal(String journalId) =>
-      throw StateError('database closed');
+      throw const FormatException('bozuk satır');
   @override
-  Future<void> putJournal(JournalEntry entry) =>
-      throw StateError('database closed');
+  Future<void> putJournal(JournalEntry entry) {
+    puts++;
+    return super.putJournal(entry);
+  }
 }
 
 /// Adım yazıldıktan SONRA Error (intent satırı günlükte).

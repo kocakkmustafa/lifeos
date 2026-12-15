@@ -22,6 +22,8 @@ import 'package:uuid/uuid.dart';
 
 import 'package:lifeos/core/storage/hive_service.dart';
 import 'package:lifeos/data/repositories/tracker_hive_executor.dart';
+import 'package:lifeos/domain/write_gate/inverse_cipher.dart';
+import 'package:lifeos/domain/write_gate/journal_entry.dart';
 import 'package:lifeos/domain/write_gate/store_executor.dart';
 import 'package:lifeos/domain/write_gate/write_gate.dart';
 import 'package:lifeos/domain/write_gate/write_types.dart';
@@ -89,13 +91,16 @@ abstract final class TrackerEntryGateWriter {
       throw StateError('tracker entry write rejected: ${res.violations}');
     }
     final WriteResult result;
+    // Günlük yazımı bayrakla izlenir (günlüğü yeniden OKUMAK geçici bir okuma
+    // hatasında kaydı düşürürdü).
+    final tracked = _JournalWriteTracker(ex);
     try {
-      result = await WriteGate.commit(plan, ex);
+      result = await WriteGate.commit(plan, tracked);
     } catch (e) {
-      // Günlükte bu commit'in satırı varsa adım yazılmış olabilir: doğrudan
+      // putJournal çağrıldıysa günlükte satır/adım yazılmış olabilir: doğrudan
       // yol aynı değeri yazsa da Recovery intent satırını geri alıp kaydı
       // sessizce silerdi. O durumda hata görünür kalır (eski commit gibi).
-      if (await _journaled(ex, plan.journal.journalId)) {
+      if (tracked.journalWritten) {
         throw StateError('tracker entry write failed (${e.runtimeType})');
       }
       // Kapının kendisi çöktü (kapalı/yeniden açılmış Drift, JSON'a
@@ -111,32 +116,16 @@ abstract final class TrackerEntryGateWriter {
       return direct();
     }
     if (!result.ok) {
-      // Günlükte satır yoksa hiçbir şey yazılmamıştır (ör. ön koşul okuması
-      // fırlatıp `failed` döndü): kullanıcının kaydı düşmez, doğrudan yol.
-      if (!await _journaled(ex, plan.journal.journalId)) {
+      // putJournal hiç çağrılmadıysa hiçbir şey yazılmamıştır (ör. ön koşul
+      // okuması fırlatıp `failed` döndü): kullanıcının kaydı düşmez, doğrudan
+      // yol.
+      if (!tracked.journalWritten) {
         debugPrint(
           'tracker_entry_gate: ${result.status.name}, günlükte satır yok, doğrudan',
         );
         return direct();
       }
       throw StateError('tracker entry write ${result.status.name}');
-    }
-  }
-
-  /// Günlükte bu commit'in satırı var mı. "Yok" yalnız günlük BAŞARIYLA
-  /// okunup satır bulunamadığında ya da günlük kapalıysa (StateError: kapalı
-  /// Drift) döner. Başka okuma hatası (geçici Drift hatası, bozuk satır
-  /// FormatException) satırın varlığını bilemez: StateError atılır, doğrudan
-  /// yol İKİNCİ kez yazmaz.
-  static Future<bool> _journaled(StoreExecutor ex, String journalId) async {
-    try {
-      return await ex.getJournal(journalId) != null;
-    } on StateError {
-      return false;
-    } catch (e) {
-      throw StateError(
-        'tracker entry write journal unreadable (${e.runtimeType})',
-      );
     }
   }
 
@@ -170,4 +159,51 @@ abstract final class TrackerEntryGateWriter {
     }
     return stored;
   }
+}
+
+/// Yürütücüyü saran ince sınıf: `putJournal` ÇAĞRILDI mı bilgisini tutar.
+/// Bayrak çağrıdan ÖNCE kalkar (çağrı yarıda fırlatsa da satır yazılmış
+/// olabilir: muhafazakâr). Tüm çağrılar olduğu gibi devredilir.
+/// Sarmalanan yürütücünün ters bilgi şifresi de devredilir (kapı
+/// `inverseCipherOf` ile okur; sarmalayıcı onu gizlerse şifre yokmuş gibi
+/// davranırdı).
+class _JournalWriteTracker implements StoreExecutor, InverseCipherHolder {
+  _JournalWriteTracker(this._inner);
+  final StoreExecutor _inner;
+
+  @override
+  InverseCipher? get inverseCipher => inverseCipherOf(_inner);
+
+  bool journalWritten = false;
+
+  @override
+  Future<void> putJournal(JournalEntry entry) {
+    journalWritten = true;
+    return _inner.putJournal(entry);
+  }
+
+  @override
+  Future<JournalEntry?> getJournal(String journalId) =>
+      _inner.getJournal(journalId);
+  @override
+  Future<Map<String, Object?>?> read(StoreKind store, String target) =>
+      _inner.read(store, target);
+  @override
+  Future<void> write(
+    StoreKind store,
+    String target,
+    Map<String, Object?> payload,
+  ) => _inner.write(store, target, payload);
+  @override
+  Future<void> delete(StoreKind store, String target) =>
+      _inner.delete(store, target);
+  @override
+  Future<List<JournalEntry>> journalByStatus(JournalStatus status) =>
+      _inner.journalByStatus(status);
+  @override
+  Future<bool> isStepDone(String idempotencyKey, int stepNo) =>
+      _inner.isStepDone(idempotencyKey, stepNo);
+  @override
+  Future<void> markStepDone(String idempotencyKey, int stepNo) =>
+      _inner.markStepDone(idempotencyKey, stepNo);
 }

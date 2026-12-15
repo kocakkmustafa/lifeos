@@ -7,6 +7,7 @@ import 'package:lifeos/core/storage/record_erasure_hook.dart';
 import 'package:lifeos/data/database/app_database.dart';
 import 'package:lifeos/data/repositories/aes_gcm_inverse_cipher.dart';
 import 'package:lifeos/data/repositories/drift_write_journal_store.dart';
+import 'package:lifeos/data/repositories/hive_data_executor.dart';
 import 'package:lifeos/data/repositories/tracker_entry_gate_writer.dart';
 import 'package:lifeos/data/repositories/tracker_hive_executor.dart';
 import 'package:lifeos/data/repositories/write_gate_startup.dart';
@@ -222,6 +223,7 @@ void main() {
       dataEx.read(StoreKind.drift, 'x/y'),
       throwsA(isA<UnsupportedError>()),
     );
+    expect((dataEx as TrackerHiveExecutor).others, isA<HiveDataExecutor>());
   });
 
   test('forDatabase hatasından sonra sonraki çağrı yeniden dener', () async {
