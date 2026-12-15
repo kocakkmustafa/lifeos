@@ -13740,7 +13740,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get nehirExample2 => 'My bills in the next 14 days?';
 
   @override
-  String get nehirExample3 => 'Un appareil dont la garantie expire bientôt ?';
+  String get nehirExample3 => 'Any device with a warranty ending soon?';
 
   @override
   String get nehirMood => 'Humeur';

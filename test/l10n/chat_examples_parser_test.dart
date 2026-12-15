@@ -15,7 +15,12 @@ void main() {
     final t = lookupAppLocalizations(locale);
     final dayFirst = locale.languageCode != 'en';
 
-    test('chat örnekleri ayrıştırılır: $tag', () {
+    // Dürüst not: gider örneği, çevrilmiş kelime anlaşıldığı için değil,
+    // "sayı + TL" varsayılanı gider olduğu için geçer (quick_capture_parser).
+    // Gelir/su/uyku/ruh hali anahtar sözcükleri yalnız tr/en; o örnekler
+    // İngilizce kalır ("3000 TL Gehalt" gider sayılırdı).
+    test('chat örnekleri ayrıştırılır (gider: sayı + TL varsayılanı gider): '
+        '$tag', () {
       final cases = <(String, CandidateKind, double)>[
         (t.chatExampleWater, CandidateKind.water, 500),
         (t.chatExampleSleep, CandidateKind.sleep, 7),
