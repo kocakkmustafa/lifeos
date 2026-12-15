@@ -535,6 +535,7 @@ Deno.test("verify: a stale answer carries every field of the stored row, not the
   store.rows.set("2000000000001", {
     ...stored,
     product_id: "com.mustafakaankocak.lifeos.pro.lifetime",
+    tier: "pro",
     period: "lifetime",
     status: "active",
     expires_at: null,

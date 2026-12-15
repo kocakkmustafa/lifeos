@@ -367,6 +367,22 @@ Deno.test("verify: a bound answer carries every field of the stored row, not the
   assert(body.tier === "plus" && body.period === "yearly");
   assert(body.product_id === "com.mustafakaankocak.lifeos.plus.yearly");
   assert(body.expires_at === "2027-12-10T10:00:00.000Z");
+  assert(rows.get(TOKEN)?.status === "in_grace_period", "row untouched");
+  assert(rows.get(TOKEN)?.last_notification_type !== "CLIENT_VERIFY");
+
+  // A stored row without an expiry (lifetime) answers null, never the
+  // snapshot's date.
+  rows.set(TOKEN, {
+    ...rows.get(TOKEN)!,
+    product_id: "com.mustafakaankocak.lifeos.pro.lifetime",
+    tier: "pro",
+    period: "lifetime",
+    status: "active",
+    expires_at: null,
+  });
+  const body2 = await (await call(s.handler)).json();
+  assert(body2.already_bound === true && body2.period === "lifetime");
+  assert(body2.expires_at === null, `lifetime expires: ${body2.expires_at}`);
 });
 
 Deno.test("ordering (trigger mimic): a cancellation with a newer event time written after /verify stays cancelled", async () => {
