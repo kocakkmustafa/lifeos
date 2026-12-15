@@ -40,6 +40,6 @@
     "\\bno on[- ]device (?:AI )?model(?: ships)?",
     { "regex": "\\bFinance records stay on the device\\b", "why": "Data-locality statement about finance records, not an AI-inference claim (docs/store/review-notes-template.md)." },
     { "regex": "\\bgraph and its\\s+correlations stay on the device\\b", "why": "Deterministic correlation engine, no model involved; the same README paragraph says AI answers go through the consent-gated server gateway." },
-    { "regex": "\\b(?:Your brain|The information you provide) stays (?:on (?:this|your) device|ON YOUR DEVICE)", "why": "Data-locality of user-entered brain data; the same strings state that online AI only receives text approved per request (brainSettingsDisclaimerPlain, brainSetupSubtitle, brainSetupDisclaimer)." }
+    { "regex": "\\b(?:Your brain|The information you provide) stays (?:on (?:this|your) device|ON YOUR DEVICE)", "why": "Data-locality of user-entered brain data; brainSettingsDisclaimerPlain and brainSetupSubtitle also state that online AI only receives text approved per request; brainSetupDisclaimer does not (wording to be aligned in LIFE-093a). Known limit: this phrase is allowed in every scanned file, not only these keys." }
   ]
 }
