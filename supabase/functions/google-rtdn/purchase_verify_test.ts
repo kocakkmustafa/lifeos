@@ -320,7 +320,7 @@ Deno.test("verify: a cancellation written by a store notification is not overwri
   const res = await call(s.handler);
   assert(res.status === 200);
   const body = await res.json();
-  assert(body.status === "already_bound" && body.already_bound === true);
+  assert(body.status === "cancelled" && body.already_bound === true);
   assert(body.subscription_status === "cancelled");
   assert(rows.get(TOKEN)?.status === "cancelled", "row untouched");
   // the acknowledge rule still runs on the live snapshot (active + pending)
