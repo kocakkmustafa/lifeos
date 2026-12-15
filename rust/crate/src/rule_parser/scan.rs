@@ -274,15 +274,21 @@ impl<'a> Ctx<'a> {
     fn num_at(&self, i: usize) -> Option<(Nv, usize, bool)> {
         // ".5 kg", "$.50", ",5 saat": baştaki sıfırı yazılmamış ondalık. Ayırıcının anlamı dile
         // göre değişir (TR'de `.` binlik), tam sayı gibi okumak büyüklüğü bozar → belirsiz.
+        // Ayırıcı sözcüğe/sayıya bitişikse ("1 saat,30 dk", "Elma,5 kg") ayraçtır, dokunulmaz.
         let glued_num =
             |k: usize| self.numraw(k).is_some() && self.toks.get(k).is_some_and(|t| t.glued);
-        if matches!(self.sym(i), Some('.' | ',')) && glued_num(i + 1) {
+        let lead_sep = |s: usize| {
+            matches!(self.sym(s), Some('.' | ','))
+                && glued_num(s + 1)
+                && (!self.toks.get(s).is_some_and(|t| t.glued)
+                    || s.checked_sub(1)
+                        .and_then(|p| self.toks.get(p))
+                        .is_some_and(|t| matches!(t.kind, Kind::Sym(_))))
+        };
+        if lead_sep(i) {
             return Some((Nv::Amb, i + 2, false));
         }
-        let leading_sep = glued_num(i)
-            && i.checked_sub(1)
-                .is_some_and(|p| matches!(self.sym(p), Some('.' | ',')));
-        if leading_sep {
+        if i.checked_sub(1).is_some_and(lead_sep) {
             return Some((Nv::Amb, i + 1, false));
         }
         let (mut nv, mut j, single_on) = if let Some(raw) = self.numraw(i) {

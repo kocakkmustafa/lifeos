@@ -365,7 +365,7 @@ fn codex_p2_written_subunit() {
     assert_eq!(p("5 dolar", Lang::Tr).amount, amt(500, Currency::Usd));
 }
 
-/// Codex P2 #5 (tren #546, text.rs:60): baştaki sıfırı yazılmamış ondalık tam sayı okunmaz.
+/// Codex P2 #5 (PR #528; bulgu tren #546'da, text.rs:60): baştaki sıfırı yazılmamış ondalık tam sayı okunmaz.
 #[test]
 fn codex_p2_leading_decimal_separator() {
     // Dilden bağımsız birim ve simgeler: her kipte belirsiz.
@@ -401,6 +401,17 @@ fn codex_p2_leading_decimal_separator() {
             "{l:?}"
         );
     }
+    // sözcüğe/sayıya bitişik ayırıcı ayraçtır: değer kalır
+    assert_eq!(
+        p("1 saat,30 dk", Lang::Tr).duration_seconds,
+        Field::Value(5400)
+    );
+    assert_eq!(
+        p("2 hours,30 min", Lang::En).duration_seconds,
+        Field::Value(9000)
+    );
+    assert_eq!(p("Elma,5 kg", Lang::Tr).quantity, qty("5", Unit::Kg));
+    assert_eq!(p("Lunch.5 kg", Lang::En).quantity, qty("5", Unit::Kg));
     // ayırıcıdan sonra boşluk: ayrı sayı, değer kalır
     assert_eq!(p("Lunch. 5 kg", Lang::En).quantity, qty("5", Unit::Kg));
     assert_eq!(p("Elma, 5 kg", Lang::Tr).quantity, qty("5", Unit::Kg));
