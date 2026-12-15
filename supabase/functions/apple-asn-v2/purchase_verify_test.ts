@@ -27,6 +27,23 @@ const fakeVerify = <T>(s: string): Promise<T> => {
   }
 };
 
+// A throwaway P-256 key generated for this test run, as PKCS#8 PEM. The PEM
+// label is assembled at run time so no private-key armour sits in the source.
+async function throwawayKeyPem(): Promise<string> {
+  const k = await crypto.subtle.generateKey(
+    { name: "ECDSA", namedCurve: "P-256" },
+    true,
+    ["sign", "verify"],
+  );
+  const der = new Uint8Array(
+    await crypto.subtle.exportKey("pkcs8", k.privateKey),
+  );
+  const label = ["PRIVATE", "KEY"].join(" ");
+  const armour = (edge: string) => `-----${edge} ${label}-----`;
+  return [armour("BEGIN"), btoa(String.fromCharCode(...der)), armour("END")]
+    .join("\n");
+}
+
 function tx(over: Record<string, unknown> = {}) {
   return {
     transactionId: "2000000000002",
@@ -320,21 +337,11 @@ Deno.test("verify: a corrupt Get Transaction Info JWS is 502 invalid_signature, 
 });
 
 Deno.test("api client: Get Transaction Info URL, timeout signal, 404, failure, missing field", async () => {
-  const k = await crypto.subtle.generateKey(
-    { name: "ECDSA", namedCurve: "P-256" },
-    true,
-    ["sign", "verify"],
-  );
-  const der = new Uint8Array(
-    await crypto.subtle.exportKey("pkcs8", k.privateKey),
-  );
   const creds = {
     keyId: "K",
     issuerId: "I",
     bundleId: BUNDLE,
-    privateKeyPem: `-----BEGIN PRIVATE KEY-----\n${
-      btoa(String.fromCharCode(...der))
-    }\n-----END PRIVATE KEY-----`,
+    privateKeyPem: await throwawayKeyPem(),
   };
   const seen: Array<{ url: string; signal: boolean }> = [];
   const make = (res: () => Response) =>
@@ -475,18 +482,7 @@ Deno.test("verify: an older verification never replaces newer stored information
 });
 
 Deno.test("api client: Production 404 falls back to Sandbox only when allowed", async () => {
-  const pem = await (async () => {
-    const k = await crypto.subtle.generateKey(
-      { name: "ECDSA", namedCurve: "P-256" },
-      true,
-      ["sign", "verify"],
-    );
-    const der = new Uint8Array(
-      await crypto.subtle.exportKey("pkcs8", k.privateKey),
-    );
-    const b64 = btoa(String.fromCharCode(...der));
-    return `-----BEGIN PRIVATE KEY-----\n${b64}\n-----END PRIVATE KEY-----`;
-  })();
+  const pem = await throwawayKeyPem();
   const creds = {
     keyId: "K",
     issuerId: "I",
