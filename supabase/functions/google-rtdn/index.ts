@@ -28,6 +28,10 @@ import { serviceKeyFor } from "../_shared/service_key.ts";
 import type { GoogleServiceAccountKey } from "../_shared/types.ts";
 import { createRtdnHandler } from "./handler.ts";
 import { createPushOidcVerifier } from "./oidc.ts";
+import {
+  type SubscriptionsDb,
+  writeSubscription,
+} from "./subscription_write.ts";
 import { isVerifyPath, sessionUserFrom } from "../_shared/user_auth.ts";
 import { storeTimeout } from "../_shared/store_http.ts";
 import {
@@ -93,9 +97,10 @@ const upsertSubscription = async (
   const supabase = createClient(SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, {
     auth: { persistSession: false },
   });
-  const { error } = await supabase.from("subscriptions")
-    .upsert(row, { onConflict: "store,original_transaction_id" });
-  return { error };
+  return await writeSubscription(
+    supabase as unknown as SubscriptionsDb,
+    row,
+  );
 };
 
 const webhook = createRtdnHandler({

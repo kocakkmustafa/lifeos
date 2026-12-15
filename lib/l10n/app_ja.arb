@@ -5988,12 +5988,12 @@
     }
   },
   "nehirAreasNote": "既存の領域画面を開きます。記録はそのままの場所に残ります。",
-  "importPdfFormatNote": "PDF statements with selectable text are read on your device too; scanned PDFs are not supported.",
-  "importPdfNoText": "No text found in this PDF. It may be a scan, and LifeOS does not do OCR.",
-  "importPdfNoRows": "No lines with a date and an amount were found in this PDF.",
-  "importPdfEncrypted": "This PDF is password-protected or encrypted; remove the protection and try again.",
-  "importPdfUnreadable": "This PDF could not be read; the file may be damaged.",
-  "importPdfTooManyPages": "This PDF has more than {max} pages; split it and try again.",
+  "importPdfFormatNote": "テキストを選択できるPDFの明細も、お使いの端末上で読み取れます。スキャンしたPDFには対応していません。",
+  "importPdfNoText": "このPDFにはテキストが見つかりませんでした。スキャンされたものかもしれません。LifeOSはOCRを行いません。",
+  "importPdfNoRows": "このPDFには、日付と金額を含む行が見つかりませんでした。",
+  "importPdfEncrypted": "このPDFはパスワードで保護されているか、暗号化されています。保護を解除してもう一度お試しください。",
+  "importPdfUnreadable": "このPDFを読み取れませんでした。ファイルが破損している可能性があります。",
+  "importPdfTooManyPages": "このPDFは{max}ページを超えています。分割してもう一度お試しください。",
   "@importPdfTooManyPages": {
     "placeholders": {
       "max": {
@@ -6140,7 +6140,7 @@
   "chatKindRecord": "記録",
   "chatExampleWater": "drank 500 ml water",
   "chatExampleSleep": "slept 7 hours",
-  "chatExampleExpense": "120 TL groceries",
+  "chatExampleExpense": "食料品 120 TL",
   "chatExampleIncome": "3000 TL salary",
   "chatExampleMood": "mood 4",
   "chatAskAmount": "記録するには正確な数量が必要です（{names}）。何も保存していません。数量を付けて書き直してもらえますか？ 例：{example}",

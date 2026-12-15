@@ -13181,28 +13181,23 @@ class AppLocalizationsZh extends AppLocalizations {
   String get nehirAreasNote => '打开现有的领域页面；你的记录仍保留在原处。';
 
   @override
-  String get importPdfFormatNote =>
-      'PDF statements with selectable text are read on your device too; scanned PDFs are not supported.';
+  String get importPdfFormatNote => '包含可选中文本的 PDF 对账单也会在你的设备上读取；不支持扫描版 PDF。';
 
   @override
-  String get importPdfNoText =>
-      'No text found in this PDF. It may be a scan, and LifeOS does not do OCR.';
+  String get importPdfNoText => '此 PDF 中未找到文本。它可能是扫描件，而 LifeOS 不进行 OCR。';
 
   @override
-  String get importPdfNoRows =>
-      'No lines with a date and an amount were found in this PDF.';
+  String get importPdfNoRows => '此 PDF 中未找到包含日期和金额的行。';
 
   @override
-  String get importPdfEncrypted =>
-      'This PDF is password-protected or encrypted; remove the protection and try again.';
+  String get importPdfEncrypted => '此 PDF 受密码保护或已加密；请移除保护后重试。';
 
   @override
-  String get importPdfUnreadable =>
-      'This PDF could not be read; the file may be damaged.';
+  String get importPdfUnreadable => '无法读取此 PDF；文件可能已损坏。';
 
   @override
   String importPdfTooManyPages(int max) {
-    return 'This PDF has more than $max pages; split it and try again.';
+    return '此 PDF 超过 $max 页；请拆分后重试。';
   }
 
   @override
@@ -13521,7 +13516,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get chatExampleSleep => 'slept 7 hours';
 
   @override
-  String get chatExampleExpense => '120 TL groceries';
+  String get chatExampleExpense => '买菜 120 TL';
 
   @override
   String get chatExampleIncome => '3000 TL salary';
@@ -27744,28 +27739,23 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get nehirAreasNote => '打开现有的领域页面；你的记录仍保留在原处。';
 
   @override
-  String get importPdfFormatNote =>
-      'PDF statements with selectable text are read on your device too; scanned PDFs are not supported.';
+  String get importPdfFormatNote => '包含可选中文本的 PDF 对账单也会在你的设备上读取；不支持扫描版 PDF。';
 
   @override
-  String get importPdfNoText =>
-      'No text found in this PDF. It may be a scan, and LifeOS does not do OCR.';
+  String get importPdfNoText => '此 PDF 中未找到文本。它可能是扫描件，而 LifeOS 不进行 OCR。';
 
   @override
-  String get importPdfNoRows =>
-      'No lines with a date and an amount were found in this PDF.';
+  String get importPdfNoRows => '此 PDF 中未找到包含日期和金额的行。';
 
   @override
-  String get importPdfEncrypted =>
-      'This PDF is password-protected or encrypted; remove the protection and try again.';
+  String get importPdfEncrypted => '此 PDF 受密码保护或已加密；请移除保护后重试。';
 
   @override
-  String get importPdfUnreadable =>
-      'This PDF could not be read; the file may be damaged.';
+  String get importPdfUnreadable => '无法读取此 PDF；文件可能已损坏。';
 
   @override
   String importPdfTooManyPages(int max) {
-    return 'This PDF has more than $max pages; split it and try again.';
+    return '此 PDF 超过 $max 页；请拆分后重试。';
   }
 
   @override
@@ -28084,7 +28074,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get chatExampleSleep => 'slept 7 hours';
 
   @override
-  String get chatExampleExpense => '120 TL groceries';
+  String get chatExampleExpense => '买菜 120 TL';
 
   @override
   String get chatExampleIncome => '3000 TL salary';
