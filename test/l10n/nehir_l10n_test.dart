@@ -12,6 +12,7 @@ import 'package:lifeos/features/nehir/nehir_b_strings.dart';
 import 'package:lifeos/features/nehir/nehir_strings.dart';
 import 'package:lifeos/l10n/app_localizations_de.dart';
 import 'package:lifeos/l10n/app_localizations_en.dart';
+import 'package:lifeos/l10n/app_localizations_tr.dart';
 
 import '../features/nehir/nehir_test_harness.dart';
 
@@ -151,6 +152,9 @@ const _allowedSameAsEnglish = <String, Set<String>>{
   'de': {
     'nehirStatusPrefix', // "Status"
   },
+  'id': {
+    'nehirStatusPrefix', // "Status"
+  },
 };
 
 Map<String, dynamic> _arb(String tag) =>
@@ -254,8 +258,9 @@ void main() {
     final en = arbs['en']!;
     final s = nehirEn;
     expect(s.kindNames, [for (final k in _kindKeys) en[k]]);
+    final tr = arbs['tr']!;
     for (final k in CandidateKind.values) {
-      expect(NehirB(AppLocalizationsEn()).kindLabel(k), s.kindNames[k.index]);
+      expect(NehirB(AppLocalizationsTr()).kindLabel(k), tr[_kindKeys[k.index]]);
     }
   });
 

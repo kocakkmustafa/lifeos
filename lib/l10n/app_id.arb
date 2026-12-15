@@ -6375,7 +6375,7 @@
   "nehirStatusDone": "Selesai",
   "nehirStatusDevice": "Dari perangkat",
   "nehirStatusSkipped": "Dilewati",
-  "nehirStatusPrefix": "Keadaan",
+  "nehirStatusPrefix": "Status",
   "nehirComplete": "Selesaikan",
   "nehirSkip": "Lewati",
   "nehirGroupUntimed": "Kapan saja",

@@ -14847,7 +14847,7 @@ class AppLocalizationsId extends AppLocalizations {
   String get nehirStatusSkipped => 'Dilewati';
 
   @override
-  String get nehirStatusPrefix => 'Keadaan';
+  String get nehirStatusPrefix => 'Status';
 
   @override
   String get nehirComplete => 'Selesaikan';
