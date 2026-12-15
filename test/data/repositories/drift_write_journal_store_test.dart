@@ -290,7 +290,24 @@ void main() {
       final db = _open();
       addTearDown(db.close);
       final ex = _exec(db, data, w);
-      await ex.putJournal(plan.journal.copyWith(status: JournalStatus.intent));
+      // Sağlam satır: commit'in yazdığı gibi tam ters bilgi (prior + written);
+      // sürdürme yalnız günlüğe birebir uyan planla olur (LIFE-099a Codex P2).
+      final inverse = [
+        for (final s in plan.steps)
+          {
+            'stepNo': s.stepNo,
+            'store': s.store.name,
+            'target': s.target,
+            'prior': await data.read(s.store, s.target),
+            'written': s.op == WriteOp.delete ? null : s.payload,
+          },
+      ];
+      await ex.putJournal(
+        plan.journal.copyWith(
+          status: JournalStatus.intent,
+          inverseEnc: encodeInverse(inverse),
+        ),
+      );
       Future<void> raw(
         String id,
         String source,
