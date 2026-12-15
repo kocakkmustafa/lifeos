@@ -5607,6 +5607,8 @@
   "aiAnswerUnsourcedAmountsNote": "Bu cevaptaki tutarlar kayıtlarından gelmiyor; doğru olmayabilir. Kendi kayıtların için “Kayıtlarımdan sor”u kullan.",
   "aiGatewayReviewRequired": "Önceki AI işleminin sonucu bilinmiyor. Metniniz korundu. Yeni AI isteği göndermeden önce inceleme için destekle iletişime geçin. Manuel kayıt ekleyebilirsiniz.",
   "aiGatewayNotRetryable": "Bu metnin önceki işlem sonucu bilinmediği için yeniden gönderilemez. Metniniz korundu. İnceleme için destekle iletişime geçin veya manuel kayıt ekleyin.",
+  "aiGatewayModelRefused": "AI bu isteği yanıtlamadı. Metnin saklandı.",
+  "aiGatewayModelOutputInvalid": "AI'ın yanıtı kullanılamadı. Metnin saklandı; daha sonra yeniden deneyebilirsin.",
   "supportSummaryTitle": "Destek özeti",
   "supportSummaryDescription": "Kopyalamadan önce özeti incele. Yalnız uygulama ve derleme sürümü, işletim sistemi, UTC üretim zamanı, veri şeması sürümü ve kaydedilmiş senkronizasyon durum kodları bulunur. Eksik değerler bilinmiyor olarak kalır. Loglar ve kişisel içerik eklenmez. Hiçbir şey otomatik gönderilmez.",
   "supportSummaryGenerate": "Özet oluştur",

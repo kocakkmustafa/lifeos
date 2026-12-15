@@ -1,5 +1,6 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
+
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -12683,6 +12684,14 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String get aiGatewayNotRetryable =>
       'Bu metnin önceki işlem sonucu bilinmediği için yeniden gönderilemez. Metniniz korundu. İnceleme için destekle iletişime geçin veya manuel kayıt ekleyin.';
+
+  @override
+  String get aiGatewayModelRefused =>
+      'AI bu isteği yanıtlamadı. Metnin saklandı.';
+
+  @override
+  String get aiGatewayModelOutputInvalid =>
+      'AI\'ın yanıtı kullanılamadı. Metnin saklandı; daha sonra yeniden deneyebilirsin.';
 
   @override
   String get supportSummaryTitle => 'Destek özeti';

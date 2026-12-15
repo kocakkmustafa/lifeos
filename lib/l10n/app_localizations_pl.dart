@@ -1,5 +1,6 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
+
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -12831,6 +12832,14 @@ class AppLocalizationsPl extends AppLocalizations {
   @override
   String get aiGatewayNotRetryable =>
       'Wynik poprzedniego przetwarzania tego tekstu jest nieznany, więc nie można wysłać go ponownie. Tekst został zachowany. Skontaktuj się z pomocą w celu sprawdzenia lub dodaj zapis ręcznie.';
+
+  @override
+  String get aiGatewayModelRefused =>
+      'AI nie odpowiedziało na to żądanie. Tekst został zachowany.';
+
+  @override
+  String get aiGatewayModelOutputInvalid =>
+      'Nie udało się użyć odpowiedzi AI. Tekst został zachowany; możesz spróbować ponownie później.';
 
   @override
   String get supportSummaryTitle => 'Podsumowanie dla pomocy';

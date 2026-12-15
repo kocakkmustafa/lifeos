@@ -148,9 +148,16 @@ class AiGatewayClient {
   /// - 503 `consent_unavailable`: the consent record could not be read (or is
   ///   malformed); the gateway fails closed. Treated as a temporary error, not
   ///   a purchase decision.
+  /// - 422 `model_refused` / 502 `model_output_invalid` (YENI-46): the model
+  ///   refused, or its output was unusable; measured usage is settled, so the
+  ///   outcome is known (not `outcomeUnknown`). Never retried automatically
+  ///   (a new request is a new charge). Any other 422/502 body (e.g. the
+  ///   Supabase infrastructure's own 502) stays 'unavailable'.
   static const _bodyCodes = <int, Set<String>>{
     403: {'consent_required', 'entitlement_required'},
     409: {'review_required', 'request_not_retryable'},
+    422: {'model_refused'},
+    502: {'model_output_invalid'},
     503: {'consent_unavailable'},
   };
 

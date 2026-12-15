@@ -1,5 +1,6 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
+
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -12394,6 +12395,13 @@ class AppLocalizationsKo extends AppLocalizations {
   @override
   String get aiGatewayNotRetryable =>
       '이 텍스트에 대한 이전 결과를 알 수 없어 다시 보낼 수 없습니다. 텍스트는 유지되었습니다. 지원팀에 검토를 요청하거나 직접 기록하세요.';
+
+  @override
+  String get aiGatewayModelRefused => 'AI가 이 요청에 응답하지 않았습니다. 입력한 텍스트는 유지되었습니다.';
+
+  @override
+  String get aiGatewayModelOutputInvalid =>
+      'AI의 응답을 사용할 수 없습니다. 입력한 텍스트는 유지되었습니다. 나중에 다시 시도할 수 있습니다.';
 
   @override
   String get supportSummaryTitle => '지원용 요약';

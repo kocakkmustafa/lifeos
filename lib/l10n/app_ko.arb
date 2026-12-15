@@ -5724,6 +5724,8 @@
   },
   "aiGatewayReviewRequired": "이전 AI 요청의 결과를 알 수 없습니다. 텍스트는 유지되었습니다. 추가 AI 요청을 보내기 전에 지원팀에 검토를 요청하세요. 수동으로는 계속 기록할 수 있습니다.",
   "aiGatewayNotRetryable": "이 텍스트에 대한 이전 결과를 알 수 없어 다시 보낼 수 없습니다. 텍스트는 유지되었습니다. 지원팀에 검토를 요청하거나 직접 기록하세요.",
+  "aiGatewayModelRefused": "AI가 이 요청에 응답하지 않았습니다. 입력한 텍스트는 유지되었습니다.",
+  "aiGatewayModelOutputInvalid": "AI의 응답을 사용할 수 없습니다. 입력한 텍스트는 유지되었습니다. 나중에 다시 시도할 수 있습니다.",
   "supportSummaryTitle": "지원용 요약",
   "supportSummaryDescription": "복사하기 전에 요약을 확인하세요. 앱 및 빌드 버전, 운영체제, UTC 생성 시각, 데이터 스키마 버전과 저장된 동기화 상태 코드가 포함됩니다. 누락된 값은 알 수 없음으로 남습니다. 로그와 개인 콘텐츠는 제외됩니다. 자동으로 전송되는 내용은 없습니다.",
   "supportSummaryGenerate": "요약 만들기",

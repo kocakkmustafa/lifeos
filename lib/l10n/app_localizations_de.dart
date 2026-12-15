@@ -1,5 +1,6 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
+
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -11305,8 +11306,7 @@ class AppLocalizationsDe extends AppLocalizations {
       locale: localeName,
       other:
           'Bei dir könnten $count Vorsorgeuntersuchungen zur Terminvereinbarung anstehen.',
-      one:
-          'Bei dir könnte 1 Vorsorgeuntersuchung zur Terminvereinbarung anstehen.',
+      one: 'Bei dir könnte 1 Vorsorgeuntersuchung zur Terminvereinbarung anstehen.',
     );
     return '$_temp0';
   }
@@ -12853,6 +12853,14 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get aiGatewayNotRetryable =>
       'Das vorherige Ergebnis für diesen Text ist unbekannt, daher kann er nicht erneut gesendet werden. Dein Text bleibt erhalten. Kontaktiere den Support zur Prüfung oder erfasse den Eintrag manuell.';
+
+  @override
+  String get aiGatewayModelRefused =>
+      'Die KI hat diese Anfrage nicht beantwortet. Dein Text bleibt erhalten.';
+
+  @override
+  String get aiGatewayModelOutputInvalid =>
+      'Die Antwort der KI war nicht verwendbar. Dein Text bleibt erhalten; du kannst es später erneut versuchen.';
 
   @override
   String get supportSummaryTitle => 'Support-Zusammenfassung';

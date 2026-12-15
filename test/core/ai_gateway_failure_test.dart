@@ -252,6 +252,60 @@ void main() {
     }
   });
 
+  group('YENI-46 model_refused / model_output_invalid', () {
+    final cases = <(int, String, String)>[
+      (422, jsonEncode({'error': 'model_refused'}), 'model_refused'),
+      (
+        502,
+        jsonEncode({'error': 'model_output_invalid'}),
+        'model_output_invalid',
+      ),
+      (502, jsonEncode({'error': 'something_else'}), 'unavailable'),
+      (502, '<html>bad gateway SECRET</html>', 'unavailable'),
+      (502, '{"error": "model_refused"}', 'unavailable'),
+      (422, jsonEncode({'error': 'something_else'}), 'unavailable'),
+      (422, jsonEncode({'error': 'model_output_invalid'}), 'unavailable'),
+      (422, '{broken', 'unavailable'),
+    ];
+    for (final (status, body, code) in cases) {
+      test('POST $status $body -> $code, known outcome, one request', () async {
+        final rig = _Rig(onPost: (_) async => http.Response(body, status));
+        addTearDown(rig.transport.close);
+        final e = await rig.postError();
+        expect(e.code, code);
+        expect(e.outcomeUnknown, isFalse);
+        expect(rig.posts, 1);
+      });
+    }
+
+    for (final (lang, refused, invalid) in [
+      (
+        'tr',
+        'AI bu isteği yanıtlamadı. Metnin saklandı.',
+        "AI'ın yanıtı kullanılamadı. Metnin saklandı; daha sonra yeniden deneyebilirsin.",
+      ),
+      (
+        'en',
+        'AI did not answer this request. Your text is kept.',
+        "The AI's reply could not be used. Your text is kept; you can try again later.",
+      ),
+    ]) {
+      test('mapping and copy ($lang)', () {
+        final loc = lookupAppLocalizations(Locale(lang));
+        for (final (code, text) in [
+          ('model_refused', refused),
+          ('model_output_invalid', invalid),
+        ]) {
+          final e = AiGatewayException(code);
+          expect(e.toAppFailure(), isNull, reason: code);
+          expect(e.outcomeUnknown, isFalse);
+          expect(aiGatewayFailureText(loc, e), text, reason: code);
+          expect(aiGatewayMessage(loc, code), text, reason: code);
+        }
+      });
+    }
+  });
+
   test('touched files have no empty catch (slice 1 rule)', () {
     final re = RegExp(r'\bcatch\s*\([^)]*\)\s*\{\s*\}');
     final comments = RegExp(r'//[^\n]*|/\*.*?\*/', dotAll: true);
