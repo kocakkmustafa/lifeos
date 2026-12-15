@@ -27,7 +27,7 @@ Ask the provider side for a terminal receipt for that `request_id`.
 ## 3. Late receipt exists: reconcile
 
 ```sql
-select public.ai_gateway_reconcile(:user_id, :request_id, :lease, :receipt::jsonb);
+select public.ai_gateway_reconcile(:'user_id'::uuid, :'request_id'::uuid, :'lease'::uuid, :'receipt'::jsonb);
 ```
 
 `true` means the row is marked `terminal_verified_at` and leaves the queue. `false` means the receipt was rejected or the row is no longer open: stop and re-read the queue.
@@ -35,7 +35,7 @@ select public.ai_gateway_reconcile(:user_id, :request_id, :lease, :receipt::json
 ## 4. No receipt: quarantine with an audit id
 
 ```sql
-select public.ai_gateway_quarantine(:user_id, :request_id, :lease, :review_ref);
+select public.ai_gateway_quarantine(:'user_id'::uuid, :'request_id'::uuid, :'lease'::uuid, :'review_ref'::uuid);
 ```
 
 `review_ref` is a fresh UUID that you also record in your own audit trail (who decided, why, when). Quarantine keeps the full reserve charged, records `unknown_charged_no_retry`, and the row leaves the queue. Repeating the call with the same ids is idempotent; a different `review_ref` for an already reviewed row returns `false`.

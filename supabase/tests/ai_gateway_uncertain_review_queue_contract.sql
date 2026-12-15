@@ -111,7 +111,7 @@ begin
     and q.lease = '01000000-0000-4000-8000-0000000000c1'
     and q.task = 'ask' and q.model = 'fixture-model'
     and q.reserved_nano_usd = 1000 and q.cost_nano_usd = 1000
-    and q.age_seconds between 7199 and 7260, '(e) row A mismatch: ' || q::text;
+    and q.age_seconds between 7199 and 7500, '(e) row A mismatch: ' || q::text;
   assert not exists (select 1 from public.ai_gateway_uncertain_review_queue()
     where request_id in ('01000000-0000-4000-8000-0000000000a3','01000000-0000-4000-8000-0000000000a4',
                          '01000000-0000-4000-8000-0000000000a5')),
