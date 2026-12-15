@@ -303,16 +303,24 @@ class CaptureRecordEraser {
           // denemede aynı kimlik no-op düşer ve silme tamamlanır (yetim/çift
           // düşme yok). Kilit beklerken hesap değişirse gövde hiç çalışmaz.
           // Beyin hücresi depoları kayıt kilidini almaz: iç içe kilit yok.
-          // Eski (defter­siz, toplamlı) hücrede düşüm kimlikle idempotent
-          // olamaz: eski sıra (önce kayıt, sonra düşüm) korunur.
-          final ledger = await _hasLedger(day);
+          // Eski (deftersiz, toplamlı) hücrede düşüm kimlikle idempotent
+          // olamaz: sıra yine kilit GÖVDESİNDE, nesil denetiminden sonra:
+          // önce kayıt silinir, sonra aynı gövdede düşülür; düşüm fırlatırsa
+          // hata yükselir. Defter kararı gövde içinde yeniden okunur.
+          // Kabul edilen risk: deftersiz eski hücrede silme sonrası düşüm
+          // çökerse toplam fazla kalır (yeniden denemede kayıt yok → düşüm
+          // tekrarlanmaz; çift düşmeye tercih edilen daha zararsız yön).
           if (!await guarded(f.id, () async {
-            if (ledger) await _removeSpending(day, f.id, f.amount);
-            await _s.deleteFinanceEntry(f.id, day);
+            if (await _hasLedger(day)) {
+              await _removeSpending(day, f.id, f.amount);
+              await _s.deleteFinanceEntry(f.id, day);
+            } else {
+              await _s.deleteFinanceEntry(f.id, day);
+              await _removeSpending(day, f.id, f.amount);
+            }
           })) {
             return CaptureEraseOutcome.blocked;
           }
-          if (!ledger) await _removeSpending(day, f.id, f.amount);
         }
       case EraseKind.income:
         final r = await _finance(spec, 'income');

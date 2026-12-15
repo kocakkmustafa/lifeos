@@ -214,6 +214,97 @@ void main() {
     expect(await w.empty, isTrue);
   });
 
+  test('harcama: defterli yolda beyin yazımı çökerse yeniden deneme çift '
+      'düşme olmadan tamamlanır', () async {
+    final a = await w.write('market 450 ₺ harcadım');
+    final b = await w.write('taksi 120 ₺ harcadım');
+    final flaky = _FlakyBrain(w)..failPut = true;
+    final e = CaptureRecordEraser(flaky);
+    await expectLater(e.erase(a.single), throwsA(isA<StateError>()));
+    expect(w.finance, hasLength(2), reason: 'kayıt durur');
+    flaky.failPut = false;
+    expect(await e.erase(a.single), CaptureEraseOutcome.erased);
+    expect(w.finance.single.amount, 120);
+    final cell = (await w.brain.cellById(captureSpendingId))!;
+    expect(cell.data['value'], 120, reason: 'çift düşme yok');
+    expect((cell.data['contributions'] as Map).length, 1);
+    expect(await e.erase(b.single), CaptureEraseOutcome.erased);
+    expect(await w.empty, isTrue);
+  });
+
+  // Eski (deftersiz, toplamlı) harcama hücresi: katkı defterini söker.
+  Future<void> stripLedger() async {
+    final c = (await w.brain.cellById(captureSpendingId))!;
+    await w.putBrainCell(
+      c.copyWith(
+        data: {
+          for (final e in c.data.entries)
+            if (e.key != 'contributions' && e.key != 'base') e.key: e.value,
+        },
+      ),
+    );
+  }
+
+  test('harcama: deftersiz hücrede normal silme toplamı düşürür', () async {
+    final a = await w.write('market 450 ₺ harcadım');
+    final b = await w.write('taksi 120 ₺ harcadım');
+    await stripLedger();
+    expect(await eraser.erase(a.single), CaptureEraseOutcome.erased);
+    expect(w.finance.single.amount, 120);
+    final cell = (await w.brain.cellById(captureSpendingId))!;
+    expect(cell.data['value'], 120);
+    expect(cell.data['contributions'], isNull);
+    expect(await eraser.erase(b.single), CaptureEraseOutcome.erased);
+    expect(await w.empty, isTrue);
+  });
+
+  test('harcama: deftersiz hücrede kilit beklerken hesap değişirse blocked, '
+      'toplam ve kayıt yerinde', () async {
+    final a = await w.write('market 450 ₺ harcadım');
+    await w.write('taksi 120 ₺ harcadım');
+    await stripLedger();
+    final owner = ScopeService.currentUserId();
+    final hooked = await switchAccountWhileLocked();
+    expect(await eraser.erase(a.single), CaptureEraseOutcome.blocked);
+    ScopeService.setCurrentUserId(owner);
+    expect(w.finance, hasLength(2));
+    final cell = (await w.brain.cellById(captureSpendingId))!;
+    expect(cell.data['value'], 570);
+    expect(hooked, isEmpty);
+  });
+
+  test('harcama: deftersiz hücrede düşüm kilit gövdesinde ve kayıt silindikten '
+      'sonra yapılır', () async {
+    final a = await w.write('market 450 ₺ harcadım');
+    await w.write('taksi 120 ₺ harcadım');
+    await stripLedger();
+    var inside = false;
+    RecordErasureHook.locker =
+        <T>(Iterable<String> ids, Future<T> Function() body) async {
+          inside = true;
+          try {
+            return await body();
+          } finally {
+            inside = false;
+          }
+        };
+    addTearDown(() => RecordErasureHook.locker = null);
+    final flaky = _FlakyBrain(w);
+    var puts = 0;
+    var putInside = false;
+    var financeAtPut = -1;
+    flaky.onBrainWrite = () {
+      puts++;
+      putInside = inside;
+      financeAtPut = w.finance.length;
+    };
+    final e = CaptureRecordEraser(flaky);
+    expect(await e.erase(a.single), CaptureEraseOutcome.erased);
+    expect(puts, 1);
+    expect(putInside, isTrue, reason: 'düşüm kilit gövdesinde');
+    expect(financeAtPut, 1, reason: 'önce kayıt silindi, sonra düşüm');
+  });
+
   test('harcama: aynı tutarlı iki harcamadan biri silinince ötekinin katkısı '
       'korunur', () async {
     final a = await w.write('market 450 ₺ harcadım');
@@ -435,10 +526,12 @@ class _FlakyBrain implements CaptureEraseStores {
   final CaptureWorld _w;
   bool failPut = false;
   bool failDelete = false;
+  void Function()? onBrainWrite;
 
   @override
   Future<void> putBrainCell(Cell cell) async {
     if (failPut) throw StateError('beyin yazımı çöktü');
+    onBrainWrite?.call();
     await _w.putBrainCell(cell);
   }
 
