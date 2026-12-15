@@ -281,8 +281,9 @@ void main() {
     for (final (lang, refused, invalid) in [
       (
         'tr',
-        'AI bu isteği yanıtlamadı. Metnin saklandı.',
-        "AI'ın yanıtı kullanılamadı. Metnin saklandı; daha sonra yeniden deneyebilirsin.",
+        'AI bu isteği yanıtlamadı. Metniniz korundu. Manuel giriş yapabilirsiniz.',
+        "AI'ın yanıtı kullanılamadı. Metniniz korundu. Daha sonra yeniden "
+            'deneyebilir veya manuel giriş yapabilirsiniz.',
       ),
       (
         'en',
