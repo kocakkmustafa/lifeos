@@ -269,15 +269,21 @@ final class _SessionRepository
       // resets the brain drains leases: waiting inside would deadlock). The
       // callers (capture eraser) never hold a guard for the same id here.
       RecordErasureHook.guard<void>([id], () async {
-        final removed = await session._run(() async {
-          final cell = await _repo.cellById(id);
-          session.checkCurrent();
-          // Missing, unclaimed and foreign finance cells: the same no-op.
-          if (!_visible(cell)) return false;
-          await _repo.removeCell(id);
-          return true;
-        });
-        if (removed) await RecordErasureHook.erased(id);
+        var removed = false;
+        try {
+          await session._run(() async {
+            final cell = await _repo.cellById(id);
+            session.checkCurrent();
+            // Missing, unclaimed and foreign finance cells: the same no-op.
+            if (!_visible(cell)) return;
+            await _repo.removeCell(id);
+            removed = true;
+          });
+        } finally {
+          // Removal happened: erased runs in every case (a lease cancelled
+          // after the delete must not leave the inverse for Recovery).
+          if (removed) await RecordErasureHook.erased(id);
+        }
       });
   @override
   Future<List<Cell>> queryCells({

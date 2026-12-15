@@ -91,4 +91,110 @@ void main() {
     expect(erased, [_id]);
     expect(await store.session.repository.cellById(_id), isNull);
   });
+
+  test(
+    '(a2) kilit beklerken hesap değişir: hücre silinmez, erased boş',
+    () async {
+      final held = Completer<void>();
+      final release = Completer<void>();
+      final holder = writeGateLock.synchronized(
+        [recordEraseLockKey(_id)],
+        () async {
+          held.complete();
+          await release.future;
+        },
+      );
+      await held.future;
+      final repository = store.session.repository;
+      final removing = repository.removeCell(_id);
+      final outcome = expectLater(
+        removing,
+        throwsA(isA<BrainOperationCancelled>()),
+      );
+      await Future<void>.delayed(const Duration(milliseconds: 20));
+      ScopeService.setCurrentUserId('user-b');
+      release.complete();
+      await holder;
+      await outcome;
+      expect(await repo.cellById(_id), isNotNull);
+      expect(erased, isEmpty);
+    },
+  );
+
+  test(
+    '(b2) silme sonrası hesap değişir: hücre silinmiş, erased çağrılır',
+    () async {
+      final gated = _AfterRemoveRepo(repo, () {
+        ScopeService.setCurrentUserId('user-b');
+      });
+      final s = BrainStore.memory(
+        repository: gated,
+        index: InMemorySemanticIndex(),
+      );
+      await expectLater(
+        s.session.repository.removeCell(_id),
+        throwsA(isA<BrainOperationCancelled>()),
+      );
+      expect(await repo.cellById(_id), isNull);
+      expect(erased, [_id]);
+    },
+  );
+
+  test('(c) _repo.removeCell fırlatırsa erased çağrılmaz', () async {
+    final s = BrainStore.memory(
+      repository: _ThrowingRemoveRepo(repo),
+      index: InMemorySemanticIndex(),
+    );
+    await expectLater(
+      s.session.repository.removeCell(_id),
+      throwsA(isA<StateError>()),
+    );
+    expect(await repo.cellById(_id), isNotNull);
+    expect(erased, isEmpty);
+  });
+
+  test('(d) rakip tutucu hücreyi geri yazar; removeCell ardından siler: '
+      'silinmiş + erased', () async {
+    final held = Completer<void>();
+    final release = Completer<void>();
+    final rival = writeGateLock.synchronized(
+      [recordEraseLockKey(_id)],
+      () async {
+        held.complete();
+        await release.future;
+        await repo.upsertCell(_cell(_id)); // Recovery benzeri geri yazım
+      },
+    );
+    await held.future;
+    await repo.removeCell(_id); // araya girmiş eski silme
+    final removing = store.session.repository.removeCell(_id);
+    await Future<void>.delayed(const Duration(milliseconds: 20));
+    release.complete();
+    await rival;
+    await removing.timeout(const Duration(seconds: 5));
+    expect(await repo.cellById(_id), isNull);
+    expect(erased, [_id]);
+  });
+}
+
+class _AfterRemoveRepo extends InMemoryBrainRepository {
+  _AfterRemoveRepo(this._inner, this._after);
+  final InMemoryBrainRepository _inner;
+  final void Function() _after;
+  @override
+  Future<Cell?> cellById(String id) => _inner.cellById(id);
+  @override
+  Future<void> removeCell(String id) async {
+    await _inner.removeCell(id);
+    _after();
+  }
+}
+
+class _ThrowingRemoveRepo extends InMemoryBrainRepository {
+  _ThrowingRemoveRepo(this._inner);
+  final InMemoryBrainRepository _inner;
+  @override
+  Future<Cell?> cellById(String id) => _inner.cellById(id);
+  @override
+  Future<void> removeCell(String id) async => throw StateError('disk');
 }
