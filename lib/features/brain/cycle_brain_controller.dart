@@ -8,11 +8,11 @@ enum CyclePhase { menstrual, follicular, ovulation, luteal }
 
 extension CyclePhaseLabel on CyclePhase {
   String get tr => switch (this) {
-        CyclePhase.menstrual => 'Adet',
-        CyclePhase.follicular => 'Folliküler',
-        CyclePhase.ovulation => 'Ovülasyon',
-        CyclePhase.luteal => 'Luteal',
-      };
+    CyclePhase.menstrual => 'Adet',
+    CyclePhase.follicular => 'Folliküler',
+    CyclePhase.ovulation => 'Ovülasyon',
+    CyclePhase.luteal => 'Luteal',
+  };
 }
 
 /// Kullanıcının döngü profili (opt-in, cihazda şifreli kalır).
@@ -113,8 +113,11 @@ class CycleBrainController {
   /// ovülasyon = uzunluk − 14. Aralık dışı uzunluklar [21,40]'a sıkıştırılır.
   static CyclePhase phaseOn(CycleProfile p, DateTime day) {
     final len = p.cycleLength.clamp(21, 40);
-    final start = DateTime(p.lastPeriodStart.year, p.lastPeriodStart.month,
-        p.lastPeriodStart.day);
+    final start = DateTime(
+      p.lastPeriodStart.year,
+      p.lastPeriodStart.month,
+      p.lastPeriodStart.day,
+    );
     final target = DateTime(day.year, day.month, day.day);
     var dayInCycle = target.difference(start).inDays % len;
     if (dayInCycle < 0) dayInCycle += len;
