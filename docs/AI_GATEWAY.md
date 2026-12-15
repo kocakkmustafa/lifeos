@@ -95,6 +95,33 @@ rule above applies unchanged (full reservation held, `409`). The client does not
 yet recognise the `422 model_refused` / `502 model_output_invalid` codes (it
 shows the generic "unavailable"); the client message is separate work.
 
+## Concurrency at 1000+ users (LIFE-011)
+
+- **Global count rule** (`20261215000000_ai_gateway_concurrency_scale.sql`):
+  `ai_gateway_reserve` counts toward `global_concurrent_requests` only rows
+  with `state = 'pending'`, younger than 180 s (150 s Edge wall clock + 30 s
+  margin; the provider deadline is 20 s), not terminal-verified and not
+  quarantined. `uncertain` rows no longer count globally (their user is already
+  stopped by `review_required`). A hung row therefore stops blocking everyone
+  after 180 s (audit SUN-2). The per-user count (pending + uncertain, limit
+  1..4) is unchanged; the sandbox/production split is kept.
+- **Range:** `global_concurrent_requests` check is now 1..64 (was 1..4); the
+  handler's `validPolicy` accepts the same range. The live value is NOT changed
+  by the migration. Recommended: 16 (a call lasts at most 20 s, so 16 slots
+  sustain roughly 48 calls/s at worst case; the old 1 refused ~12% at peak,
+  SUN-3). Raise toward 64 only after provider rate limits are confirmed. H1 sets
+  the value at deploy.
+- **Retry-After:** `429 concurrent_limit` carries `Retry-After: 3` (a slot frees
+  when an in-flight call settles, typically seconds); `429 rate_limit` carries
+  `Retry-After: 60` (per-user window is 60 s). Bodies and error codes are
+  unchanged. There is no server-side queue (the Edge function is stateless);
+  the "queue" is the client retrying after `Retry-After`.
+- **Latency metric:** `haiku.ts` does not stream. The "first chunk of the
+  stream p95" criterion is replaced by non-streaming total response p95 measured
+  at the gateway (`public.admin_health_summary.p95_ms`, `settled_at -
+  created_at`).
+- **Deploy note:** done at H1; order: live migration first, then the function.
+
 ## Existing identity, privacy and mobile behavior
 
 Bearer authentication is verified by Supabase Auth and live session ownership is
