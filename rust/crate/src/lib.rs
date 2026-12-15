@@ -1,4 +1,5 @@
 pub mod api;
+pub mod human_code;
 pub mod insights;
 pub mod registry;
 pub mod search;

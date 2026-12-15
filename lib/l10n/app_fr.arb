@@ -5724,6 +5724,8 @@
   },
   "aiGatewayReviewRequired": "Le résultat précédent de l’IA est inconnu. Votre texte est conservé. Contactez l’assistance pour un examen avant d’envoyer d’autres demandes d’IA. Vous pouvez toujours ajouter des données manuellement.",
   "aiGatewayNotRetryable": "Le résultat précédent de ce texte est inconnu : il ne peut donc pas être envoyé à nouveau. Votre texte est conservé. Contactez l’assistance pour un examen ou ajoutez l’entrée manuellement.",
+  "aiGatewayModelRefused": "L’IA n’a pas répondu à cette demande. Votre texte est conservé.",
+  "aiGatewayModelOutputInvalid": "La réponse de l’IA n’a pas pu être utilisée. Votre texte est conservé ; vous pouvez réessayer plus tard.",
   "supportSummaryTitle": "Résumé pour l’assistance",
   "supportSummaryDescription": "Vérifiez le résumé avant de le copier. Il comprend la version de l’application et son numéro de compilation, le système d’exploitation, la date et l’heure de création en UTC, la version du schéma de données et les codes d’état de synchronisation enregistrés. Les valeurs manquantes restent inconnues. Les journaux et le contenu personnel sont exclus. Rien n’est envoyé automatiquement.",
   "supportSummaryGenerate": "Créer le résumé",

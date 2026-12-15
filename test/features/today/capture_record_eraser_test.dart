@@ -3,6 +3,7 @@
 // ile yapılır; sink'ler üretimdeki biçimi (Hive girişi, Drift işlemi, AD-06
 // günlüğü, beyin hücreleri) aynı bellek dünyasına yazar.
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lifeos/core/services/scope_service.dart';
 import 'package:lifeos/core/storage/record_erasure_hook.dart';
 import 'package:lifeos/features/finance/data/models/finance_models.dart';
 import 'package:lifeos/features/today/data/models/daily_entry.dart';
@@ -91,6 +92,60 @@ void main() {
     expect(await eraser.erase(s.single), CaptureEraseOutcome.erased);
     expect(guarded, [id]);
     expect(hookInside, isTrue);
+  });
+
+  // Kilit beklenirken hesap değişir: silme yeni hesabı çözerdi, yapılmamalı.
+  Future<List<String>> switchAccountWhileLocked() async {
+    final hooked = <String>[];
+    final before = ScopeService.currentUserId();
+    RecordErasureHook.locker =
+        <T>(Iterable<String> ids, Future<T> Function() body) async {
+          ScopeService.setCurrentUserId('other-owner');
+          return body();
+        };
+    RecordErasureHook.handler = (id) async => hooked.add(id);
+    addTearDown(() {
+      RecordErasureHook.locker = null;
+      RecordErasureHook.handler = null;
+      ScopeService.setCurrentUserId(before);
+    });
+    return hooked;
+  }
+
+  test('LIFE-099c2b2: kilit beklerken hesap değişirse su silinmez '
+      '(blocked, kanca çağrılmaz)', () async {
+    final s = await w.write('250 ml su içtim');
+    final hooked = await switchAccountWhileLocked();
+    expect(await eraser.erase(s.single), CaptureEraseOutcome.blocked);
+    expect(w.health, hasLength(1));
+    expect(await w.brainCount, 1);
+    expect(w.candidates, hasLength(1));
+    expect(hooked, isEmpty);
+  });
+
+  test('LIFE-099c2b2: kilit beklerken hesap değişirse gelir silinmez '
+      '(blocked, kanca çağrılmaz)', () async {
+    final s = await w.write('maaş 30000 ₺ yattı');
+    final hooked = await switchAccountWhileLocked();
+    expect(await eraser.erase(s.single), CaptureEraseOutcome.blocked);
+    expect(w.finance, hasLength(1));
+    expect(w.drift, hasLength(1));
+    expect(w.candidates, hasLength(1));
+    expect(hooked, isEmpty);
+  });
+
+  test('LIFE-099c2b2: kilit beklerken hesap değişirse tahlil silinmez '
+      '(blocked, kanca çağrılmaz)', () async {
+    w.labs['lab-1'] = {'id': 'lab-1', 'markerId': 'hb', 'value': 13.5};
+    final hooked = await switchAccountWhileLocked();
+    final spec = CaptureRecordSpec(
+      kind: EraseKind.lab,
+      day: captureDay,
+      labId: 'lab-1',
+    );
+    expect(await eraser.erase(spec), CaptureEraseOutcome.blocked);
+    expect(w.labs, contains('lab-1'));
+    expect(hooked, isEmpty);
   });
 
   test('uyku: Hive girişi + beyin günü + aday', () async {

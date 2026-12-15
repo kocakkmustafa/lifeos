@@ -12769,6 +12769,14 @@ class AppLocalizationsHi extends AppLocalizations {
       'इस पाठ के पिछले नतीजे की स्थिति अज्ञात है, इसलिए इसे फिर नहीं भेजा जा सकता। आपका पाठ सुरक्षित रखा गया है। समीक्षा के लिए सहायता से संपर्क करें या रिकॉर्ड हाथ से जोड़ें।';
 
   @override
+  String get aiGatewayModelRefused =>
+      'AI ने इस अनुरोध का जवाब नहीं दिया। आपका लिखा हुआ रखा गया है।';
+
+  @override
+  String get aiGatewayModelOutputInvalid =>
+      'AI का जवाब इस्तेमाल करने लायक नहीं था। आपका लिखा हुआ रखा गया है; आप बाद में फिर कोशिश कर सकते हैं।';
+
+  @override
   String get supportSummaryTitle => 'सहायता सारांश';
 
   @override

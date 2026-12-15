@@ -134,5 +134,7 @@ String aiGatewayMessage(AppLocalizations l10n, String code) => switch (code) {
   'limit' => l10n.aiGatewayLimit,
   'review_required' => l10n.aiGatewayReviewRequired,
   'request_not_retryable' => l10n.aiGatewayNotRetryable,
+  'model_refused' => l10n.aiGatewayModelRefused,
+  'model_output_invalid' => l10n.aiGatewayModelOutputInvalid,
   _ => l10n.aiGatewayUnavailable,
 };
