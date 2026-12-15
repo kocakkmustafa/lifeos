@@ -139,21 +139,29 @@ void main() {
     );
   });
 
-  test('(5) kalıcı silinmiş kimliğe yazma reddedilir', () async {
+  test('(5) kalıcı silinmiş kimliğe yazma reddedilir (hedef kapsamda; '
+      'oturum başka hesaba geçse de)', () async {
     await HiveService.writePermanentErasures({'tr-gone': 'tracker'});
     expect(HiveService.isPermanentlyErased('tr-gone'), isTrue);
-    final t = TrackerHiveExecutor.target('trackers', _scopeA, 'tr-gone');
+    final erasedScope = HiveService.currentScope();
+    // Oturum başka hesaba geçer: mezar taşı yine HEDEF kapsamda okunmalı.
+    ScopeService.setCurrentUserId('user-c');
+    final t = TrackerHiveExecutor.target('trackers', erasedScope, 'tr-gone');
     await expectLater(
       ex.write(StoreKind.hive, t, {'id': 'tr-gone'}),
       throwsStateError,
     );
     expect(await ex.read(StoreKind.hive, t), isNull);
     // Bağlı izci silinmişse kayıt kutusu da reddeder.
-    final e = TrackerHiveExecutor.target('tracker_entries', _scopeA, 'e-9');
+    final e = TrackerHiveExecutor.target('tracker_entries', erasedScope, 'e-9');
     await expectLater(
       ex.write(StoreKind.hive, e, {'trackerId': 'tr-gone'}),
       throwsStateError,
     );
+    // Başka hesabın mezar taşı bu hesabın aynı kimlikli kaydını durdurmaz.
+    final other = TrackerHiveExecutor.target('trackers', _scopeA, 'tr-gone');
+    await ex.write(StoreKind.hive, other, {'id': 'tr-gone'});
+    expect(await ex.read(StoreKind.hive, other), isNotNull);
   });
 
   test('bilinmeyen kutu adı ArgumentError', () {

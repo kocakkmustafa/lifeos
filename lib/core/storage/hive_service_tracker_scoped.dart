@@ -8,8 +8,9 @@
 /// başka ad [ArgumentError]. Oturum kapsamına BAKILMAZ; kapsam çağırandandır.
 /// Put haritayı OLDUĞU GİBİ yazar (localSync* alanları dahil, ayıklama yok);
 /// kalıcı silinmiş kimlik reddedilir (`writeTracker`/`writeTrackerEntry`/
-/// `writeTrackerPlan` ile aynı denetim: izci kutusunda yalnız kimlik; kayıt ve
-/// plan kutusunda ayrıca bağlı izci kimliği).
+/// `writeTrackerPlan` ile aynı kural: izci kutusunda yalnız kimlik; kayıt ve
+/// plan kutusunda ayrıca bağlı izci kimliği), ama mezar taşı HEDEF kapsamda
+/// okunur.
 part of 'hive_service.dart';
 
 abstract final class _TrackerScoped {
@@ -19,6 +20,12 @@ abstract final class _TrackerScoped {
     'tracker_plans' => HiveService._plansBox,
     _ => throw ArgumentError.value(box, 'box', 'bilinmeyen izci kutusu'),
   };
+
+  static bool _erased(String scope, String id) =>
+      HiveService._tombstonesBox.get(
+        HiveService._scopedKey(scope, id),
+      )?['permanent'] ==
+      true;
 
   static Map<String, dynamic>? read(String box, String scope, String id) {
     final v = _box(box).get(HiveService._scopedKey(scope, id));
@@ -32,12 +39,14 @@ abstract final class _TrackerScoped {
     Map<String, dynamic> stored,
   ) async {
     final b = _box(box);
-    HiveService._checkNotErased(
-      id,
-      trackerId: box == 'trackers'
-          ? null
-          : stored['trackerId'] ?? stored['categoryId'],
-    );
+    final parent = box == 'trackers'
+        ? null
+        : stored['trackerId'] ?? stored['categoryId'];
+    // Mezar taşı HEDEF kapsamda okunur (oturum kapsamında değil): hesap
+    // değişse de özgün hesabın kalıcı silmesi geri yazımı durdurur.
+    if (_erased(scope, id) || (parent is String && _erased(scope, parent))) {
+      throw StateError('Record was permanently erased');
+    }
     await b.put(HiveService._scopedKey(scope, id), stored);
     HiveService._notifyDataChanged();
   }
