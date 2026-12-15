@@ -13,6 +13,17 @@
 /// okunur.
 part of 'hive_service.dart';
 
+/// Kalıcı silinmiş kimliğe izci yazımı reddi. [Exception] uygular (Error
+/// DEĞİL): yazma kapısı (`runSteps`/`compensate`/Recovery) yalnız
+/// `on Exception` yakalar; Error olsaydı hata WriteResult'a dönmez, günlük
+/// satırı `intent`te takılı kalırdı.
+final class PermanentlyErasedRecord implements Exception {
+  const PermanentlyErasedRecord(this.id);
+  final String id;
+  @override
+  String toString() => 'PermanentlyErasedRecord: $id';
+}
+
 abstract final class _TrackerScoped {
   static Box<Map> _box(String box) => switch (box) {
     'trackers' => HiveService._categoriesBox,
@@ -45,7 +56,7 @@ abstract final class _TrackerScoped {
     // Mezar taşı HEDEF kapsamda okunur (oturum kapsamında değil): hesap
     // değişse de özgün hesabın kalıcı silmesi geri yazımı durdurur.
     if (_erased(scope, id) || (parent is String && _erased(scope, parent))) {
-      throw StateError('Record was permanently erased');
+      throw PermanentlyErasedRecord(id);
     }
     await b.put(HiveService._scopedKey(scope, id), stored);
     HiveService._notifyDataChanged();

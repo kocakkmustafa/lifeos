@@ -149,14 +149,14 @@ void main() {
     final t = TrackerHiveExecutor.target('trackers', erasedScope, 'tr-gone');
     await expectLater(
       ex.write(StoreKind.hive, t, {'id': 'tr-gone'}),
-      throwsStateError,
+      throwsA(isA<PermanentlyErasedRecord>()),
     );
     expect(await ex.read(StoreKind.hive, t), isNull);
     // Bağlı izci silinmişse kayıt kutusu da reddeder.
     final e = TrackerHiveExecutor.target('tracker_entries', erasedScope, 'e-9');
     await expectLater(
       ex.write(StoreKind.hive, e, {'trackerId': 'tr-gone'}),
-      throwsStateError,
+      throwsA(isA<PermanentlyErasedRecord>()),
     );
     // Başka hesabın mezar taşı bu hesabın aynı kimlikli kaydını durdurmaz.
     final other = TrackerHiveExecutor.target('trackers', _scopeA, 'tr-gone');

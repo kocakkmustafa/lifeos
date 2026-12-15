@@ -54,6 +54,18 @@ class _CrashAfterStep implements StoreExecutor, InverseCipherHolder {
   Future<bool> isStepDone(String k, int n) => inner.isStepDone(k, n);
 }
 
+/// Adım yazılmadan ÖNCE (write'ta) çöker: günlük intent (ters bilgi dolu),
+/// kayıt dokunulmamış.
+class _CrashBeforeStep extends _CrashAfterStep {
+  _CrashBeforeStep(super.inner);
+
+  @override
+  Future<void> write(StoreKind s, String t, Map<String, Object?> p) =>
+      throw SimulatedCrash();
+  @override
+  Future<void> markStepDone(String k, int n) => inner.markStepDone(k, n);
+}
+
 HiveWriteRequest _req(
   String target,
   Map<String, Object?> payload,
@@ -124,6 +136,43 @@ void main() {
     expect(res.status, WriteStatus.applied);
     expect(HiveService.readEntry(_entryId), after);
   });
+
+  test('F1: kalıcı silinmiş kimliğe commit fırlatmaz; rolledBack, günlük '
+      'kapanır, kayıt değişmez', () async {
+    await HiveService.writePermanentErasures({'tr-gone': 'tracker'});
+    final bad = <String, Object?>{'trackerId': 'tr-gone', 'value': 3};
+    final plan = WriteGate.planHive(_req(target, bad, 'k-erased'), kCtx).plan!;
+    final res = await WriteGate.commit(plan, exec);
+    expect(res.status, WriteStatus.rolledBack);
+    final j = await exec.getJournal(WriteGate.journalIdFor('k-erased'));
+    expect(j!.status, JournalStatus.rolledBack);
+    expect(await exec.journalByStatus(JournalStatus.intent), isEmpty);
+    expect(HiveService.readEntry(_entryId), before);
+  });
+
+  test(
+    'F1: Recovery plan DÖNDÜRÜRKEN silinmiş kimlikte satır takılı kalmaz',
+    () async {
+      final bad = <String, Object?>{'trackerId': 'tr-gone', 'value': 3};
+      final plan = WriteGate.planHive(_req(target, bad, 'k-rec'), kCtx).plan!;
+      await expectLater(
+        WriteGate.commit(plan, _CrashBeforeStep(exec)),
+        throwsA(isA<SimulatedCrash>()),
+      );
+      expect(
+        (await exec.getJournal(plan.journal.journalId))!.status,
+        JournalStatus.intent,
+      );
+      await HiveService.writePermanentErasures({'tr-gone': 'tracker'});
+
+      final report = await Recovery.runDetailed(exec, (_) async => plan);
+      expect(report.skipped, 0);
+      final j = await exec.getJournal(plan.journal.journalId);
+      expect(j!.status, isNot(JournalStatus.intent));
+      expect(j.status, isNot(JournalStatus.compensating));
+      expect(HiveService.readEntry(_entryId), before);
+    },
+  );
 
   test('adımdan sonra çökme: Recovery önceki haritayı özgün kapsama yazar, '
       'oturum kapsamı değişse de', () async {

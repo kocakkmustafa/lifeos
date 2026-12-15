@@ -13,7 +13,8 @@
 ///
 /// Değer: harita OLDUĞU GİBİ yazılır ve okunur (localSync* alanları dahil;
 /// ayıklama yok). Kalıcı silinmiş kimliğe yazma `HiveService` tarafından
-/// reddedilir (StateError).
+/// reddedilir ([PermanentlyErasedRecord], bir Exception: kapı hatayı
+/// WriteResult'a çevirir).
 ///
 /// Kapsam dışı: `StoreKind.hive` ama kutusu üç izci kutusundan biri olmayan
 /// hedefler, başka depolar ve günlük/adım yöntemleri [others] yürütücüsüne
