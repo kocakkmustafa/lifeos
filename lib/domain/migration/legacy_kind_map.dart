@@ -73,6 +73,8 @@ const LegacyStore _b = LegacyStore.brain;
 const String _settings = 'ayar/profil; kayıt değil';
 const String _derived = 'türetilmiş; kaynak günlüklerden yeniden hesaplanır';
 const String _enumField = 'enum; bağımsız kayıt değil, alan değeri';
+const String _writeJournal =
+    'LIFE-099 yazma kapısı işlem günlüğü; yalnız yerel, kayıt değil';
 
 const List<LegacyKindEntry> kLegacyKindMap = [
   // ---- Hive: today/domain/models/daily_models.dart ----
@@ -270,6 +272,8 @@ const List<LegacyKindEntry> kLegacyKindMap = [
     'sourceText/rawText ayrıca capture_input olarak korunur',
   ),
   LegacyKindEntry.mapsTo(_d, 'PendingCaptureDrafts', kKindInference),
+  LegacyKindEntry.excluded(_d, 'WriteJournals', _writeJournal),
+  LegacyKindEntry.excluded(_d, 'WriteJournalSteps', _writeJournal),
 
   // ---- Drift: BrainDatabase ----
   LegacyKindEntry.mapsTo(
