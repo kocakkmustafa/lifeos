@@ -626,6 +626,32 @@ fn adversarial_round3_tail_joiners() {
     let r = p("Aralık 15 - 25 TL", Lang::Tr);
     assert_eq!(r.date, Field::Value(d(2026, 12, 15)));
     assert_eq!(r.amount, amt(2500, Currency::Try));
+    // karşıt inceleme 4. tur: "m" göreli zamanda metre okunmaz; bağlaçlı kuyruk tutar ve miktarda da
+    for (s, l) in [("Ran 1h 30m ago", Lang::En), ("1 saat 30 m önce", Lang::Tr)] {
+        let r = p(s, l);
+        assert_eq!(r.quantity, Field::Absent, "{s}");
+        assert_eq!(r.duration_seconds, Field::Ambiguous, "{s}");
+    }
+    assert_eq!(p("5 dollars and 50", Lang::En).amount, Field::Ambiguous);
+    assert_eq!(p("$5 and 50", Lang::En).amount, Field::Ambiguous);
+    assert_eq!(p("5 lira ve 50", Lang::Tr).amount, Field::Ambiguous);
+    assert_eq!(p("3 kg ve 500", Lang::Tr).quantity, Field::Ambiguous);
+    assert_eq!(
+        p("5 dollars and 50 cents", Lang::En).amount,
+        Field::Ambiguous
+    );
+    assert_eq!(p("3 kg ve 2 elma", Lang::Tr).quantity, qty("3", Unit::Kg));
+    // üç haneli kuyruk ay adıyla gün sayılmaz
+    assert_eq!(p("3 kg 500 Mart", Lang::Tr).quantity, Field::Ambiguous);
+    for l in [Lang::Tr, Lang::Auto] {
+        assert_eq!(
+            p("5 lira 50 - Starbucks", l).amount,
+            Field::Ambiguous,
+            "{l:?}"
+        );
+        let r = p("250 TL 15 Aralık", l);
+        assert_eq!(r.amount, amt(25000, Currency::Try), "{l:?}");
+    }
     // (süre burada önceden de belirsiz: "<sayı> and <sayı>" bileşik sayı olabilir)
     let r = p("Dec 15 and 2 hours", Lang::En);
     assert_eq!(r.date, Field::Value(d(2026, 12, 15)));

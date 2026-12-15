@@ -234,9 +234,10 @@ impl<'a> Ctx<'a> {
             || self.unit_at(k + 1).is_some()
             || self.currency_at(k + 1).is_some()
             || self.magnitude_at(k + 1)
-            || self
-                .word(k + 1)
-                .is_some_and(|w| lookup_month(w, self.lang).is_some())
+            || (raw.len() <= 2
+                && self
+                    .word(k + 1)
+                    .is_some_and(|w| lookup_month(w, self.lang).is_some()))
             || glued_dash
             || matches!(self.sym(k + 1), Some(':' | '/'))
         {
@@ -250,6 +251,19 @@ impl<'a> Ctx<'a> {
             ),
         };
         at_end || sub_len == Some(raw.len())
+    }
+
+    /// Kuyruk doğrudan ("5 dolar 50") ya da bağlaçla ("5 dollars and 50", "1 saat ve 30") gelebilir.
+    /// Dönüş: kuyruk varsa tüketilen jeton sayısı (1 ya da 2).
+    fn joined_tail(&self, k: usize, sub_len: Option<usize>) -> Option<usize> {
+        let joiner = (self.en() && self.word_is(k, "and")) || (self.tr() && self.word_is(k, "ve"));
+        if joiner && self.bare_tail(k + 1, sub_len) {
+            Some(2)
+        } else if self.bare_tail(k, sub_len) {
+            Some(1)
+        } else {
+            None
+        }
     }
 
     fn half_suffix(&self, j: usize) -> Option<usize> {
@@ -781,22 +795,17 @@ impl<'a> Ctx<'a> {
         // "1 saat 30", "5 dk 30": saat/dakikadan sonra iki haneli kuyruk alt birimdir.
         let sub = matches!(last_mult, 60 | 3600).then_some(2);
         // "1h 30m", "2 hours 30 m": `m` metre de dakika da olabilir; saatten sonra belirsizdir.
-        if last_mult == 3600
+        let minute_or_metre = last_mult == 3600
             && self.numraw(j).is_some()
-            && matches!(self.unit_at(j + 1), Some((UnitKind::Qty(Unit::M), _)))
-        {
+            && matches!(self.unit_at(j + 1), Some((UnitKind::Qty(Unit::M), _)));
+        if minute_or_metre {
             total = Cand::Amb;
             j += 2;
         }
-        // "2 hours and 30", "2 saat ve 30": bağlaçtan sonraki birimsiz kuyruk.
-        let tail_joiner =
-            (self.en() && self.word_is(j, "and")) || (self.tr() && self.word_is(j, "ve"));
-        if tail_joiner && self.bare_tail(j + 1, sub) {
+        // "1 saat 30", "2 hours and 30", "2 saat ve 30": birimsiz kuyruk.
+        if let Some(n) = self.joined_tail(j, sub) {
             total = Cand::Amb;
-            j += 2;
-        } else if self.bare_tail(j, sub) {
-            total = Cand::Amb;
-            j += 1;
+            j += n;
         }
         // Göreli zaman süre değildir: "2 saat önce", "3 hours ago", "3 saat sonra",
         // "3 hours later", "3 hours from now".
@@ -806,6 +815,10 @@ impl<'a> Ctx<'a> {
                     || self.word_is(j, "later")
                     || (self.word_is(j, "from") && self.word_is(j + 1, "now"))));
         if relative || self.is_rate(j) {
+            // "1h 30m ago": süre yok, ama "30 m" metre diye ayrı miktar okunmasın (jetonlar tüketilir).
+            if minute_or_metre {
+                return Some((Cand::Amb, j - i));
+            }
             return None;
         }
         // "in 2 hours" (gelecek) ile "ran in 55 minutes" (geçen süre) ayırt edilemez; "2 saat içinde" de öyle.
@@ -889,8 +902,8 @@ impl<'a> Ctx<'a> {
                 if let Some(end) = self.cents_follow(j) {
                     return Some((Cand::Amb, end - i));
                 }
-                if self.bare_tail(j, Some(2)) {
-                    return Some((Cand::Amb, j + 1 - i));
+                if let Some(n) = self.joined_tail(j, Some(2)) {
+                    return Some((Cand::Amb, j + n - i));
                 }
                 return Some((Self::amount_cand(&nv, cur), j - i));
             }
@@ -907,8 +920,8 @@ impl<'a> Ctx<'a> {
         if let Some(end) = self.cents_follow(j + 1) {
             return Some((Cand::Amb, end - i));
         }
-        if self.bare_tail(j + 1, Some(2)) {
-            return Some((Cand::Amb, j + 2 - i));
+        if let Some(n) = self.joined_tail(j + 1, Some(2)) {
+            return Some((Cand::Amb, j + 1 + n - i));
         }
         // Satır başı "- 250 TL": eksi tutar olabilir; metin ortasındaki ayraç tire ("Yemek - 250 TL") değer sayılır.
         if i == 1 && self.sym(0) == Some('-') {
@@ -942,8 +955,8 @@ impl<'a> Ctx<'a> {
         }
         // "3 kilo 500", "2 km 300": kg/km/l'den sonra üç haneli kuyruk gram/metre/ml'dir.
         let sub = matches!(unit, Unit::Kg | Unit::Km | Unit::L).then_some(3);
-        if self.bare_tail(j + 1, sub) {
-            return Some((Cand::Amb, j + 2 - i));
+        if let Some(n) = self.joined_tail(j + 1, sub) {
+            return Some((Cand::Amb, j + 1 + n - i));
         }
         let cand = match nv {
             Nv::D(value) => Cand::V(Quantity { value, unit }),
