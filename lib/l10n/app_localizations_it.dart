@@ -14908,4 +14908,335 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get settingsGroupSubscription => 'Abbonamento';
+
+  @override
+  String get nehirTabToday => 'Oggi';
+
+  @override
+  String get nehirTabDiscover => 'Scopri';
+
+  @override
+  String get nehirTabInsights => 'Approfondimenti';
+
+  @override
+  String get nehirTabMe => 'Io';
+
+  @override
+  String get nehirZoomLabel => 'Vista';
+
+  @override
+  String get nehirZoomDay => 'Giorno';
+
+  @override
+  String get nehirZoomWeek => 'Settimana';
+
+  @override
+  String get nehirZoomMonth => 'Mese';
+
+  @override
+  String get nehirTodayButton => 'Oggi';
+
+  @override
+  String get nehirGoToDate => 'Vai alla data';
+
+  @override
+  String get nehirPastInfo =>
+      'Giorno passato: sola visualizzazione. Completa/Salta è disponibile solo per oggi.';
+
+  @override
+  String get nehirFutureInfo =>
+      'Giorno futuro: sola visualizzazione. Completa/Salta è disponibile solo per oggi.';
+
+  @override
+  String get nehirStatusPlanned => 'Pianificato';
+
+  @override
+  String get nehirStatusDetected => 'Rilevato · in attesa di conferma';
+
+  @override
+  String get nehirStatusConfirmed => 'Confermato';
+
+  @override
+  String get nehirStatusDone => 'Fatto';
+
+  @override
+  String get nehirStatusDevice => 'Dal dispositivo';
+
+  @override
+  String get nehirStatusSkipped => 'Saltato';
+
+  @override
+  String get nehirStatusPrefix => 'Stato';
+
+  @override
+  String get nehirComplete => 'Completa';
+
+  @override
+  String get nehirSkip => 'Salta';
+
+  @override
+  String get nehirGroupUntimed => 'In qualsiasi momento';
+
+  @override
+  String get nehirEmptyDay => 'Niente registrato per questo giorno';
+
+  @override
+  String get nehirEmptyDayHint =>
+      'Compare qui quando aggiungi una routine o confermi una voce.';
+
+  @override
+  String get nehirEmptyWeek => 'Niente registrato questa settimana';
+
+  @override
+  String get nehirLoadError => 'Impossibile leggere i registri';
+
+  @override
+  String get nehirSourceManual => 'Inserito da te';
+
+  @override
+  String get nehirSourceImport => 'Importato';
+
+  @override
+  String get nehirSourceHealth => 'Dati di salute';
+
+  @override
+  String get nehirSourceCalendar => 'Calendario';
+
+  @override
+  String get nehirSourcePhoto => 'Foto';
+
+  @override
+  String get nehirSourceAi => 'Ricavato dal testo';
+
+  @override
+  String get nehirSourcePrefix => 'Fonte';
+
+  @override
+  String get nehirRoutineSource => 'Abitudine';
+
+  @override
+  String get nehirAreasTitle => 'Aree';
+
+  @override
+  String get nehirAreaFinance => 'Finanze';
+
+  @override
+  String get nehirAreaHealth => 'Salute';
+
+  @override
+  String get nehirAreaEducation => 'Studio e lavoro';
+
+  @override
+  String get nehirAreaLife => 'Vita';
+
+  @override
+  String get nehirAreaAssets => 'Beni';
+
+  @override
+  String get nehirKindExpense => 'Spesa';
+
+  @override
+  String get nehirKindIncome => 'Entrata';
+
+  @override
+  String get nehirKindWater => 'Acqua';
+
+  @override
+  String get nehirKindSleep => 'Sonno';
+
+  @override
+  String get nehirKindCaffeine => 'Caffeina';
+
+  @override
+  String get nehirKindWorkout => 'Allenamento';
+
+  @override
+  String get nehirKindSteps => 'Passi';
+
+  @override
+  String get nehirKindMood => 'Umore';
+
+  @override
+  String get nehirKindBill => 'Bolletta';
+
+  @override
+  String get nehirKindAppointment => 'Appuntamento';
+
+  @override
+  String get nehirKindWarranty => 'Garanzia';
+
+  @override
+  String get nehirKindReceipt => 'Ricevuta';
+
+  @override
+  String get nehirKindUnknown => 'Non riconosciuto';
+
+  @override
+  String get nehirInputHint => 'Racconta o chiedi…';
+
+  @override
+  String get nehirSend => 'Invia';
+
+  @override
+  String get nehirNotUnderstood =>
+      'Non ho capito. Scrivi una voce (es. \"450 TL at the market today\") o una domanda (es. \"my bills in the next 14 days?\").';
+
+  @override
+  String get nehirOutOfScope =>
+      'Non posso rispondere con i tuoi registri locali. Puoi chiedere solo di bollette, appuntamenti e garanzie confermati.';
+
+  @override
+  String get nehirClose => 'Chiudi';
+
+  @override
+  String get nehirAnswerSources => 'Registri di origine';
+
+  @override
+  String get nehirAskedLabel => 'La tua domanda';
+
+  @override
+  String get nehirNoWriteNote => 'La domanda non è stata salvata.';
+
+  @override
+  String nehirPendingTitle(int n) {
+    return '$n in attesa di conferma';
+  }
+
+  @override
+  String get nehirPendingNote =>
+      'Le bozze non sono registri: finché non le confermi, non entrano in nessun riepilogo. Restano alla chiusura dell’app.';
+
+  @override
+  String get nehirUnderstood => 'Cosa ho capito';
+
+  @override
+  String get nehirFieldKind => 'Tipo';
+
+  @override
+  String get nehirFieldAmount => 'Importo';
+
+  @override
+  String get nehirFieldDate => 'Data';
+
+  @override
+  String get nehirDateMissing => 'Data? (non scelta)';
+
+  @override
+  String get nehirDateAskHint =>
+      'Questo tipo richiede una data; sceglila con Correggi.';
+
+  @override
+  String get nehirDateIsSelectedDay => 'giorno selezionato';
+
+  @override
+  String get nehirTimeNote =>
+      'L’ora non viene salvata a parte; resta nel testo originale.';
+
+  @override
+  String get nehirConfirm => 'Conferma';
+
+  @override
+  String get nehirFix => 'Correggi';
+
+  @override
+  String get nehirDiscard => 'Scarta';
+
+  @override
+  String get nehirCheckedLabel => 'Ho controllato, è giusto';
+
+  @override
+  String get nehirLowConfidence =>
+      'Bassa affidabilità: controlla importo e data.';
+
+  @override
+  String get nehirDetectedNotDone =>
+      'Solo rilevato; non è un registro finché non confermi.';
+
+  @override
+  String get nehirTwinTitle => 'Esiste già un registro simile.';
+
+  @override
+  String get nehirTwinAdd => 'Aggiungi comunque';
+
+  @override
+  String get nehirSavedDuplicate =>
+      'Questo registro esisteva già; non è stato scritto di nuovo.';
+
+  @override
+  String get nehirRejectedWrite =>
+      'Impossibile salvare (valore non valido). Non è stato salvato nulla.';
+
+  @override
+  String get nehirCurrencyMismatch =>
+      'La valuta non corrisponde al tuo profilo; non è stato salvato nulla.';
+
+  @override
+  String get nehirCurrencyUnclear =>
+      'Valuta non riconosciuta (supportate: TRY, USD, EUR); non verrà salvato. Usa Correggi per cambiare il testo.';
+
+  @override
+  String nehirCurrencyMismatchDetail(String textCode, String profileCode) {
+    return 'Il testo indica $textCode, il tuo profilo è $profileCode; senza cambiare l’unità non viene salvato. Usa Correggi per cambiare importo o testo.';
+  }
+
+  @override
+  String get nehirWriteError =>
+      'Si è verificato un errore; la voce è stata annullata.';
+
+  @override
+  String get nehirSavedOk => 'Salvato.';
+
+  @override
+  String get nehirFutureMeasureNote =>
+      'Nessuna voce in un giorno futuro, solo piani: una spesa o una misurazione reale non si salva in un giorno futuro. Scegli oggi o un giorno passato.';
+
+  @override
+  String nehirWillBeSavedOn(String target) {
+    return 'Verrà salvato il $target.';
+  }
+
+  @override
+  String get nehirFixTitle => 'Correggi la voce';
+
+  @override
+  String get nehirAmountField => 'Importo / valore';
+
+  @override
+  String get nehirPickDate => 'Scegli la data';
+
+  @override
+  String get nehirSave => 'Salva';
+
+  @override
+  String get nehirInvalidAmount => 'Inserisci un numero valido.';
+
+  @override
+  String get nehirDetailTitle => 'Dettagli della voce';
+
+  @override
+  String get nehirDetailRaw => 'Testo originale';
+
+  @override
+  String get nehirDetailConfirmedAt => 'Confermato il';
+
+  @override
+  String get nehirDetailConfidence => 'Affidabilità';
+
+  @override
+  String get nehirDetailEdits => 'Cronologia delle correzioni';
+
+  @override
+  String get nehirDetailNoEdits => 'Nessuna correzione';
+
+  @override
+  String nehirCellRecords(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count registri',
+      one: '1 registro',
+      zero: 'nessun registro',
+    );
+    return '$_temp0';
+  }
 }

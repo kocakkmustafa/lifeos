@@ -14743,4 +14743,332 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsGroupSubscription => 'Subscription';
+
+  @override
+  String get nehirTabToday => 'Today';
+
+  @override
+  String get nehirTabDiscover => 'Discover';
+
+  @override
+  String get nehirTabInsights => 'Insights';
+
+  @override
+  String get nehirTabMe => 'Me';
+
+  @override
+  String get nehirZoomLabel => 'View';
+
+  @override
+  String get nehirZoomDay => 'Day';
+
+  @override
+  String get nehirZoomWeek => 'Week';
+
+  @override
+  String get nehirZoomMonth => 'Month';
+
+  @override
+  String get nehirTodayButton => 'Today';
+
+  @override
+  String get nehirGoToDate => 'Go to date';
+
+  @override
+  String get nehirPastInfo =>
+      'Past day: view only. Complete/Skip is available for today.';
+
+  @override
+  String get nehirFutureInfo =>
+      'Future day: view only. Complete/Skip is available for today.';
+
+  @override
+  String get nehirStatusPlanned => 'Planned';
+
+  @override
+  String get nehirStatusDetected => 'Detected · awaiting confirmation';
+
+  @override
+  String get nehirStatusConfirmed => 'Confirmed';
+
+  @override
+  String get nehirStatusDone => 'Done';
+
+  @override
+  String get nehirStatusDevice => 'From device';
+
+  @override
+  String get nehirStatusSkipped => 'Skipped';
+
+  @override
+  String get nehirStatusPrefix => 'Status';
+
+  @override
+  String get nehirComplete => 'Complete';
+
+  @override
+  String get nehirSkip => 'Skip';
+
+  @override
+  String get nehirGroupUntimed => 'Any time';
+
+  @override
+  String get nehirEmptyDay => 'Nothing recorded for this day';
+
+  @override
+  String get nehirEmptyDayHint =>
+      'It shows up here when you add a routine or confirm an entry.';
+
+  @override
+  String get nehirEmptyWeek => 'Nothing recorded this week';
+
+  @override
+  String get nehirLoadError => 'Could not read records';
+
+  @override
+  String get nehirSourceManual => 'Entered by you';
+
+  @override
+  String get nehirSourceImport => 'Imported';
+
+  @override
+  String get nehirSourceHealth => 'Health data';
+
+  @override
+  String get nehirSourceCalendar => 'Calendar';
+
+  @override
+  String get nehirSourcePhoto => 'Photo';
+
+  @override
+  String get nehirSourceAi => 'Parsed from text';
+
+  @override
+  String get nehirSourcePrefix => 'Source';
+
+  @override
+  String get nehirRoutineSource => 'Routine';
+
+  @override
+  String get nehirAreasTitle => 'Areas';
+
+  @override
+  String get nehirAreaFinance => 'Finance';
+
+  @override
+  String get nehirAreaHealth => 'Health';
+
+  @override
+  String get nehirAreaEducation => 'Education and work';
+
+  @override
+  String get nehirAreaLife => 'Life';
+
+  @override
+  String get nehirAreaAssets => 'Assets';
+
+  @override
+  String get nehirKindExpense => 'Expense';
+
+  @override
+  String get nehirKindIncome => 'Income';
+
+  @override
+  String get nehirKindWater => 'Water';
+
+  @override
+  String get nehirKindSleep => 'Sleep';
+
+  @override
+  String get nehirKindCaffeine => 'Caffeine';
+
+  @override
+  String get nehirKindWorkout => 'Workout';
+
+  @override
+  String get nehirKindSteps => 'Steps';
+
+  @override
+  String get nehirKindMood => 'Mood';
+
+  @override
+  String get nehirKindBill => 'Bill';
+
+  @override
+  String get nehirKindAppointment => 'Appointment';
+
+  @override
+  String get nehirKindWarranty => 'Warranty';
+
+  @override
+  String get nehirKindReceipt => 'Receipt';
+
+  @override
+  String get nehirKindUnknown => 'Unknown';
+
+  @override
+  String get nehirInputHint => 'Tell or ask…';
+
+  @override
+  String get nehirSend => 'Send';
+
+  @override
+  String get nehirNotUnderstood =>
+      'I did not understand that. Try an entry (e.g. \"450 TL at the market today\") or a question (e.g. \"my bills in the next 14 days?\").';
+
+  @override
+  String get nehirOutOfScope =>
+      'I cannot answer that from your local records. You can only ask about confirmed bills, appointments and warranties.';
+
+  @override
+  String get nehirClose => 'Close';
+
+  @override
+  String get nehirAnswerSources => 'Source records';
+
+  @override
+  String get nehirAskedLabel => 'Your question';
+
+  @override
+  String get nehirNoWriteNote => 'The question was not saved.';
+
+  @override
+  String nehirPendingTitle(int n) {
+    return '$n awaiting confirmation';
+  }
+
+  @override
+  String get nehirPendingNote =>
+      'Drafts are not records: until you confirm they appear in no summary. They stay when the app closes.';
+
+  @override
+  String get nehirUnderstood => 'What I understood';
+
+  @override
+  String get nehirFieldKind => 'Type';
+
+  @override
+  String get nehirFieldAmount => 'Amount';
+
+  @override
+  String get nehirFieldDate => 'Date';
+
+  @override
+  String get nehirDateMissing => 'Date? (not chosen)';
+
+  @override
+  String get nehirDateAskHint => 'This type needs a date; choose it with Fix.';
+
+  @override
+  String get nehirDateIsSelectedDay => 'selected day';
+
+  @override
+  String get nehirTimeNote =>
+      'Time is not stored separately; it stays in the raw text.';
+
+  @override
+  String get nehirConfirm => 'Confirm';
+
+  @override
+  String get nehirFix => 'Fix';
+
+  @override
+  String get nehirDiscard => 'Discard';
+
+  @override
+  String get nehirCheckedLabel => 'I checked it, it is right';
+
+  @override
+  String get nehirLowConfidence => 'Low confidence: check the amount and date.';
+
+  @override
+  String get nehirDetectedNotDone =>
+      'Only detected; not a record until you confirm.';
+
+  @override
+  String get nehirTwinTitle => 'A similar record already exists.';
+
+  @override
+  String get nehirTwinAdd => 'Add anyway';
+
+  @override
+  String get nehirSavedDuplicate =>
+      'This record already existed; it was not written again.';
+
+  @override
+  String get nehirRejectedWrite =>
+      'Could not save (invalid value). Nothing was saved.';
+
+  @override
+  String get nehirCurrencyMismatch =>
+      'The currency does not match your profile; nothing was saved.';
+
+  @override
+  String get nehirCurrencyUnclear =>
+      'Currency not understood (supported: TRY, USD, EUR); it will not be saved. Use Fix to change the text.';
+
+  @override
+  String nehirCurrencyMismatchDetail(String textCode, String profileCode) {
+    return 'Your text says $textCode, your profile is $profileCode; it is not saved unless the unit is changed. Use Fix to change the amount or text.';
+  }
+
+  @override
+  String get nehirWriteError => 'An error occurred; the entry was rolled back.';
+
+  @override
+  String get nehirSavedOk => 'Saved.';
+
+  @override
+  String get nehirFutureMeasureNote =>
+      'No entries on a future day, plans only: an actual expense/measurement is not saved on a future day. Pick today or a past day.';
+
+  @override
+  String nehirWillBeSavedOn(String target) {
+    return 'Will be saved on $target.';
+  }
+
+  @override
+  String get nehirFixTitle => 'Fix the entry';
+
+  @override
+  String get nehirAmountField => 'Amount / value';
+
+  @override
+  String get nehirPickDate => 'Pick date';
+
+  @override
+  String get nehirSave => 'Save';
+
+  @override
+  String get nehirInvalidAmount => 'Enter a valid number.';
+
+  @override
+  String get nehirDetailTitle => 'Entry details';
+
+  @override
+  String get nehirDetailRaw => 'Raw text';
+
+  @override
+  String get nehirDetailConfirmedAt => 'Confirmed at';
+
+  @override
+  String get nehirDetailConfidence => 'Confidence';
+
+  @override
+  String get nehirDetailEdits => 'Edit history';
+
+  @override
+  String get nehirDetailNoEdits => 'No edits';
+
+  @override
+  String nehirCellRecords(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count records',
+      one: '1 record',
+      zero: 'no records',
+    );
+    return '$_temp0';
+  }
 }

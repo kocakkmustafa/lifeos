@@ -14811,4 +14811,334 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get settingsGroupSubscription => 'Langganan';
+
+  @override
+  String get nehirTabToday => 'Hari Ini';
+
+  @override
+  String get nehirTabDiscover => 'Jelajahi';
+
+  @override
+  String get nehirTabInsights => 'Wawasan';
+
+  @override
+  String get nehirTabMe => 'Saya';
+
+  @override
+  String get nehirZoomLabel => 'Tampilan';
+
+  @override
+  String get nehirZoomDay => 'Hari';
+
+  @override
+  String get nehirZoomWeek => 'Minggu';
+
+  @override
+  String get nehirZoomMonth => 'Bulan';
+
+  @override
+  String get nehirTodayButton => 'Hari ini';
+
+  @override
+  String get nehirGoToDate => 'Buka tanggal';
+
+  @override
+  String get nehirPastInfo =>
+      'Hari yang lalu: hanya lihat. Selesaikan/Lewati hanya tersedia untuk hari ini.';
+
+  @override
+  String get nehirFutureInfo =>
+      'Hari mendatang: hanya lihat. Selesaikan/Lewati hanya tersedia untuk hari ini.';
+
+  @override
+  String get nehirStatusPlanned => 'Direncanakan';
+
+  @override
+  String get nehirStatusDetected => 'Terdeteksi · menunggu konfirmasi';
+
+  @override
+  String get nehirStatusConfirmed => 'Dikonfirmasi';
+
+  @override
+  String get nehirStatusDone => 'Selesai';
+
+  @override
+  String get nehirStatusDevice => 'Dari perangkat';
+
+  @override
+  String get nehirStatusSkipped => 'Dilewati';
+
+  @override
+  String get nehirStatusPrefix => 'Status';
+
+  @override
+  String get nehirComplete => 'Selesaikan';
+
+  @override
+  String get nehirSkip => 'Lewati';
+
+  @override
+  String get nehirGroupUntimed => 'Kapan saja';
+
+  @override
+  String get nehirEmptyDay => 'Belum ada catatan untuk hari ini';
+
+  @override
+  String get nehirEmptyDayHint =>
+      'Akan muncul di sini saat kamu menambahkan rutinitas atau mengonfirmasi catatan.';
+
+  @override
+  String get nehirEmptyWeek => 'Belum ada catatan minggu ini';
+
+  @override
+  String get nehirLoadError => 'Catatan tidak dapat dibaca';
+
+  @override
+  String get nehirSourceManual => 'Kamu masukkan sendiri';
+
+  @override
+  String get nehirSourceImport => 'Diimpor';
+
+  @override
+  String get nehirSourceHealth => 'Data kesehatan';
+
+  @override
+  String get nehirSourceCalendar => 'Kalender';
+
+  @override
+  String get nehirSourcePhoto => 'Foto';
+
+  @override
+  String get nehirSourceAi => 'Diurai dari teks';
+
+  @override
+  String get nehirSourcePrefix => 'Sumber';
+
+  @override
+  String get nehirRoutineSource => 'Rutinitas';
+
+  @override
+  String get nehirAreasTitle => 'Bidang';
+
+  @override
+  String get nehirAreaFinance => 'Keuangan';
+
+  @override
+  String get nehirAreaHealth => 'Kesehatan';
+
+  @override
+  String get nehirAreaEducation => 'Pendidikan dan pekerjaan';
+
+  @override
+  String get nehirAreaLife => 'Kehidupan';
+
+  @override
+  String get nehirAreaAssets => 'Aset';
+
+  @override
+  String get nehirKindExpense => 'Pengeluaran';
+
+  @override
+  String get nehirKindIncome => 'Pemasukan';
+
+  @override
+  String get nehirKindWater => 'Air';
+
+  @override
+  String get nehirKindSleep => 'Tidur';
+
+  @override
+  String get nehirKindCaffeine => 'Kafein';
+
+  @override
+  String get nehirKindWorkout => 'Olahraga';
+
+  @override
+  String get nehirKindSteps => 'Langkah';
+
+  @override
+  String get nehirKindMood => 'Suasana hati';
+
+  @override
+  String get nehirKindBill => 'Tagihan';
+
+  @override
+  String get nehirKindAppointment => 'Janji temu';
+
+  @override
+  String get nehirKindWarranty => 'Garansi';
+
+  @override
+  String get nehirKindReceipt => 'Bukti pembayaran';
+
+  @override
+  String get nehirKindUnknown => 'Tidak dikenali';
+
+  @override
+  String get nehirInputHint => 'Ceritakan atau tanyakan…';
+
+  @override
+  String get nehirSend => 'Kirim';
+
+  @override
+  String get nehirNotUnderstood =>
+      'Aku tidak mengerti. Tulis catatan (mis. \"450 TL at the market today\") atau pertanyaan (mis. \"my bills in the next 14 days?\").';
+
+  @override
+  String get nehirOutOfScope =>
+      'Aku tidak bisa menjawab itu dari catatan lokalmu. Kamu hanya bisa menanyakan tagihan, janji temu, dan garansi yang sudah dikonfirmasi.';
+
+  @override
+  String get nehirClose => 'Tutup';
+
+  @override
+  String get nehirAnswerSources => 'Catatan sumber';
+
+  @override
+  String get nehirAskedLabel => 'Pertanyaanmu';
+
+  @override
+  String get nehirNoWriteNote => 'Pertanyaan tidak disimpan.';
+
+  @override
+  String nehirPendingTitle(int n) {
+    return '$n menunggu konfirmasi';
+  }
+
+  @override
+  String get nehirPendingNote =>
+      'Draf bukan catatan: sebelum kamu konfirmasi, draf tidak masuk ke ringkasan mana pun. Draf tetap ada saat aplikasi ditutup.';
+
+  @override
+  String get nehirUnderstood => 'Yang kupahami';
+
+  @override
+  String get nehirFieldKind => 'Jenis';
+
+  @override
+  String get nehirFieldAmount => 'Jumlah';
+
+  @override
+  String get nehirFieldDate => 'Tanggal';
+
+  @override
+  String get nehirDateMissing => 'Tanggal? (belum dipilih)';
+
+  @override
+  String get nehirDateAskHint =>
+      'Jenis ini butuh tanggal; pilih lewat Perbaiki.';
+
+  @override
+  String get nehirDateIsSelectedDay => 'hari yang dipilih';
+
+  @override
+  String get nehirTimeNote =>
+      'Jam tidak disimpan terpisah; tetap ada di teks asli.';
+
+  @override
+  String get nehirConfirm => 'Konfirmasi';
+
+  @override
+  String get nehirFix => 'Perbaiki';
+
+  @override
+  String get nehirDiscard => 'Buang';
+
+  @override
+  String get nehirCheckedLabel => 'Sudah kuperiksa, sudah benar';
+
+  @override
+  String get nehirLowConfidence =>
+      'Keyakinan rendah: periksa jumlah dan tanggal.';
+
+  @override
+  String get nehirDetectedNotDone =>
+      'Baru terdeteksi; bukan catatan sampai kamu konfirmasi.';
+
+  @override
+  String get nehirTwinTitle => 'Catatan serupa sudah ada.';
+
+  @override
+  String get nehirTwinAdd => 'Tetap tambahkan';
+
+  @override
+  String get nehirSavedDuplicate =>
+      'Catatan ini sudah ada; tidak ditulis ulang.';
+
+  @override
+  String get nehirRejectedWrite =>
+      'Tidak dapat menyimpan (nilai tidak valid). Tidak ada yang disimpan.';
+
+  @override
+  String get nehirCurrencyMismatch =>
+      'Mata uang tidak cocok dengan profilmu; tidak ada yang disimpan.';
+
+  @override
+  String get nehirCurrencyUnclear =>
+      'Mata uang tidak dikenali (didukung: TRY, USD, EUR); tidak akan disimpan. Ubah teks lewat Perbaiki.';
+
+  @override
+  String nehirCurrencyMismatchDetail(String textCode, String profileCode) {
+    return 'Teksmu menyebut $textCode, profilmu $profileCode; tidak disimpan kecuali satuannya diubah. Ubah jumlah atau teks lewat Perbaiki.';
+  }
+
+  @override
+  String get nehirWriteError => 'Terjadi kesalahan; catatan dibatalkan.';
+
+  @override
+  String get nehirSavedOk => 'Tersimpan.';
+
+  @override
+  String get nehirFutureMeasureNote =>
+      'Tidak ada catatan di hari mendatang, hanya rencana: pengeluaran atau pengukuran nyata tidak disimpan di hari mendatang. Pilih hari ini atau hari yang lalu.';
+
+  @override
+  String nehirWillBeSavedOn(String target) {
+    return 'Akan disimpan pada $target.';
+  }
+
+  @override
+  String get nehirFixTitle => 'Perbaiki catatan';
+
+  @override
+  String get nehirAmountField => 'Jumlah / nilai';
+
+  @override
+  String get nehirPickDate => 'Pilih tanggal';
+
+  @override
+  String get nehirSave => 'Simpan';
+
+  @override
+  String get nehirInvalidAmount => 'Masukkan angka yang valid.';
+
+  @override
+  String get nehirDetailTitle => 'Detail catatan';
+
+  @override
+  String get nehirDetailRaw => 'Teks asli';
+
+  @override
+  String get nehirDetailConfirmedAt => 'Dikonfirmasi pada';
+
+  @override
+  String get nehirDetailConfidence => 'Keyakinan';
+
+  @override
+  String get nehirDetailEdits => 'Riwayat perbaikan';
+
+  @override
+  String get nehirDetailNoEdits => 'Tidak ada perbaikan';
+
+  @override
+  String nehirCellRecords(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count catatan',
+      one: '1 catatan',
+      zero: 'tidak ada catatan',
+    );
+    return '$_temp0';
+  }
 }

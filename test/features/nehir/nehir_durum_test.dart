@@ -5,7 +5,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:lifeos/domain/capture/capture_candidate.dart';
 import 'package:lifeos/features/nehir/nehir_model.dart';
 import 'package:lifeos/features/nehir/nehir_satir_karti.dart';
-import 'package:lifeos/features/nehir/nehir_strings.dart';
 import 'package:lifeos/shared/design/aurora_glass.dart';
 import 'package:lifeos/shared/design/tokens.dart';
 
@@ -85,16 +84,16 @@ void main() {
   });
 
   test('her durumun etiketi TR ve EN\'de dolu ve birbirinden ayrı', () {
-    for (final s in [NehirStrings.tr, NehirStrings.en]) {
+    for (final s in [nehirTr, nehirEn]) {
       final etiketler = NehirDurum.values.map(s.durumEtiketi).toList();
       expect(etiketler.every((e) => e.isNotEmpty), isTrue);
       expect(etiketler.toSet().length, NehirDurum.values.length);
     }
-    expect(NehirStrings.tr.durumEtiketi(NehirDurum.planlanan), 'Planlanan');
-    expect(NehirStrings.tr.durumEtiketi(NehirDurum.onayli), 'Onaylı');
-    expect(NehirStrings.tr.durumEtiketi(NehirDurum.gerceklesen), 'Gerçekleşen');
+    expect(nehirTr.durumEtiketi(NehirDurum.planlanan), 'Planlanan');
+    expect(nehirTr.durumEtiketi(NehirDurum.onayli), 'Onaylı');
+    expect(nehirTr.durumEtiketi(NehirDurum.gerceklesen), 'Gerçekleşen');
     expect(
-      NehirStrings.tr.durumEtiketi(NehirDurum.algilandi),
+      nehirTr.durumEtiketi(NehirDurum.algilandi),
       'Algılandı · onay bekliyor',
     );
   });
@@ -111,10 +110,10 @@ void main() {
           MaterialApp(
             home: AuroraSettings(
               reduceGlass: solid,
-              child: const Scaffold(
+              child: Scaffold(
                 body: NehirSatirKarti(
-                  strings: NehirStrings.tr,
-                  satir: NehirSatir(
+                  strings: nehirTr,
+                  satir: const NehirSatir(
                     id: 'x',
                     baslik: 'Elektrik faturası',
                     durum: NehirDurum.algilandi,
