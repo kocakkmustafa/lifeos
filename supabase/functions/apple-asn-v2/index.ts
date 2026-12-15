@@ -21,7 +21,7 @@ import {
 import { serviceKeyFor } from "../_shared/service_key.ts";
 import type { SubscriptionRow } from "../_shared/types.ts";
 import { verifyAppleJws } from "./verify.ts";
-import { isVerifyPath } from "../_shared/user_auth.ts";
+import { isVerifyPath, sessionUserFrom } from "../_shared/user_auth.ts";
 import {
   fetchAppleSubscriptionStatus,
   fetchAppleTransactionInfo,
@@ -80,9 +80,7 @@ const verifyPurchase = createAppleVerifyHandler({
   bundleId: APPLE_BUNDLE_ID,
   allowedEnvironments: APPLE_ALLOWED_ENVIRONMENTS,
   getUser: async (jwt) => {
-    const { data, error } = await client().auth.getUser(jwt);
-    if (error || !data.user) return null;
-    return { id: data.user.id, isAnonymous: data.user.is_anonymous === true };
+    return sessionUserFrom(await client().auth.getUser(jwt));
   },
   fetchStatus: (transactionId) =>
     fetchAppleSubscriptionStatus(

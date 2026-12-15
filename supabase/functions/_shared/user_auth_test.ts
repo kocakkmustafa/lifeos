@@ -1,5 +1,10 @@
 // LIFE-182: the user-JWT gate of the purchase-verification routes.
-import { authenticateUser, isVerifyPath } from "./user_auth.ts";
+import {
+  authenticateUser,
+  type GetUserResult,
+  isVerifyPath,
+  sessionUserFrom,
+} from "./user_auth.ts";
 
 function assert(ok: unknown, message = "assertion failed"): asserts ok {
   if (!ok) throw new Error(message);
@@ -46,4 +51,65 @@ Deno.test("an auth outage is 503, a real user passes", async () => {
     () => Promise.resolve({ id: ID.toUpperCase(), isAnonymous: false }),
   );
   assert(good.ok && good.userId === ID);
+});
+
+// The production adapters pass the RETURNED `auth.getUser` result through
+// sessionUserFrom: supabase-js reports an outage as `{ error }`, not a throw.
+const viaResult = (result: GetUserResult) => () =>
+  Promise.resolve().then(() => sessionUserFrom(result));
+const errorResult = (name: string, status?: number): GetUserResult => ({
+  data: { user: null },
+  error: { name, status },
+});
+
+Deno.test("a returned invalid-session error (4xx) is 401", async () => {
+  for (const status of [400, 401, 403, 404]) {
+    const out = await authenticateUser(
+      req("Bearer a.b.c"),
+      viaResult(errorResult("AuthApiError", status)),
+    );
+    assert(
+      !out.ok && out.response.status === 401,
+      `status ${status} should be 401`,
+    );
+  }
+  const noUser = await authenticateUser(
+    req("Bearer a.b.c"),
+    viaResult({ data: { user: null }, error: null }),
+  );
+  assert(!noUser.ok && noUser.response.status === 401);
+});
+
+Deno.test("a returned outage error is 503, not 401", async () => {
+  const outages: GetUserResult[] = [
+    errorResult("AuthRetryableFetchError", 0),
+    errorResult("AuthRetryableFetchError", 503),
+    errorResult("AuthRetryableFetchError", 400),
+    errorResult("AuthApiError", 500),
+    errorResult("AuthApiError", 502),
+    errorResult("AuthApiError", 429),
+    errorResult("AuthUnknownError"),
+  ];
+  for (const result of outages) {
+    const out = await authenticateUser(req("Bearer a.b.c"), viaResult(result));
+    assert(
+      !out.ok && out.response.status === 503,
+      `${result.error?.name}/${result.error?.status} should be 503`,
+    );
+    const body = await out.response.json();
+    assert(body.error === "auth_unavailable");
+  }
+});
+
+Deno.test("a returned user maps through, anonymous flag kept", async () => {
+  const good = await authenticateUser(
+    req("Bearer a.b.c"),
+    viaResult({ data: { user: { id: ID } }, error: null }),
+  );
+  assert(good.ok && good.userId === ID);
+  const anon = await authenticateUser(
+    req("Bearer a.b.c"),
+    viaResult({ data: { user: { id: ID, is_anonymous: true } }, error: null }),
+  );
+  assert(!anon.ok && anon.response.status === 401);
 });

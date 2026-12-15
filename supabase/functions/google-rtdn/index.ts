@@ -28,7 +28,7 @@ import { serviceKeyFor } from "../_shared/service_key.ts";
 import type { GoogleServiceAccountKey } from "../_shared/types.ts";
 import { createRtdnHandler } from "./handler.ts";
 import { createPushOidcVerifier } from "./oidc.ts";
-import { isVerifyPath } from "../_shared/user_auth.ts";
+import { isVerifyPath, sessionUserFrom } from "../_shared/user_auth.ts";
 import { storeTimeout } from "../_shared/store_http.ts";
 import {
   acknowledgeSubscription,
@@ -116,9 +116,7 @@ const verifyPurchase = createGoogleVerifyHandler({
     const supabase = createClient(SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, {
       auth: { persistSession: false },
     });
-    const { data, error } = await supabase.auth.getUser(jwt);
-    if (error || !data.user) return null;
-    return { id: data.user.id, isAnonymous: data.user.is_anonymous === true };
+    return sessionUserFrom(await supabase.auth.getUser(jwt));
   },
   fetchPurchase,
   findOwner: async (purchaseToken) => {
