@@ -499,6 +499,52 @@ Deno.test("verify: an older verification never replaces newer stored information
   );
 });
 
+Deno.test("verify: a stale answer carries every field of the stored row, not the snapshot's", async () => {
+  const store = makeStore();
+  // A newer store notification wrote a different plan (an upgrade to yearly
+  // with its own expiry) for this same purchase and user.
+  const stored = {
+    user_id: USER,
+    store: "apple",
+    product_id: "com.mustafakaankocak.lifeos.plus.yearly",
+    tier: "plus",
+    period: "yearly",
+    status: "in_grace_period",
+    original_transaction_id: "2000000000001",
+    expires_at: "2027-12-10T10:00:00.000Z",
+    store_event_at: "2026-12-12T10:00:00.000Z",
+  } as SubscriptionRow;
+  store.rows.set("2000000000001", stored);
+  const s = setup({
+    store,
+    tx: { signedDate: Date.parse("2026-12-01T10:00:00Z") },
+  });
+  const res = await call(s.handler);
+  assert(res.status === 200);
+  const body = await res.json();
+  assert(body.stale === true);
+  assert(body.status === "in_grace_period", `status: ${body.status}`);
+  assert(body.product_id === stored.product_id, `product: ${body.product_id}`);
+  assert(body.period === "yearly", `period: ${body.period}`);
+  assert(body.tier === "plus", `tier: ${body.tier}`);
+  assert(body.expires_at === stored.expires_at, `expires: ${body.expires_at}`);
+  assert(store.writes === 0, "nothing written");
+
+  // A stored row without an expiry (lifetime) answers null, never the
+  // snapshot's date.
+  store.rows.set("2000000000001", {
+    ...stored,
+    product_id: "com.mustafakaankocak.lifeos.pro.lifetime",
+    period: "lifetime",
+    status: "active",
+    expires_at: null,
+  } as SubscriptionRow);
+  const res2 = await call(s.handler);
+  const body2 = await res2.json();
+  assert(body2.stale === true && body2.period === "lifetime");
+  assert(body2.expires_at === null, `lifetime expires: ${body2.expires_at}`);
+});
+
 Deno.test("api client: Production 404 falls back to Sandbox only when allowed", async () => {
   const pem = await throwawayKeyPem();
   const creds = {
