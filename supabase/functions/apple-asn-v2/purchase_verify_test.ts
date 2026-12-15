@@ -96,6 +96,20 @@ function makeStore() {
       });
       return Promise.resolve({ kind: "written" });
     },
+    binds: 0,
+    bindFails: false,
+    // Mirrors index.ts bindOwner: only user_id changes, only on an unowned row
+    // or one this same user already owns.
+    bindOwner(id: string, userId: string): Promise<"bound" | "owner_conflict"> {
+      this.binds++;
+      if (this.bindFails) return Promise.reject(new Error("db down"));
+      const cur = rows.get(id);
+      if (!cur || (cur.user_id && cur.user_id !== userId)) {
+        return Promise.resolve("owner_conflict");
+      }
+      rows.set(id, { ...cur, user_id: userId });
+      return Promise.resolve("bound");
+    },
   };
 }
 
@@ -156,6 +170,7 @@ function setup(opts: {
     verifyJws: fakeVerify,
     findExisting: store.findExisting,
     writeSubscription: store.writeSubscription,
+    bindOwner: (id, userId) => store.bindOwner(id, userId),
   });
   return {
     infoCalls: () => infoCalls,
@@ -544,6 +559,119 @@ Deno.test("verify: a stale answer carries every field of the stored row, not the
   const body2 = await res2.json();
   assert(body2.stale === true && body2.period === "lifetime");
   assert(body2.expires_at === null, `lifetime expires: ${body2.expires_at}`);
+  assert(store.binds === 0, "an owned row is never re-bound");
+});
+
+// An UNOWNED row holding newer information (a store notification without an
+// account token wrote it) is bound to the user who proved the purchase, as the
+// Google route does; the newer stored fields stay as they are.
+function unownedNewerRow(): SubscriptionRow {
+  return {
+    user_id: null,
+    store: "apple",
+    product_id: "com.mustafakaankocak.lifeos.plus.yearly",
+    tier: "plus",
+    period: "yearly",
+    status: "in_grace_period",
+    original_transaction_id: "2000000000001",
+    expires_at: "2027-12-10T10:00:00.000Z",
+    store_event_at: "2026-12-12T10:00:00.000Z",
+  } as SubscriptionRow;
+}
+
+Deno.test("verify: a stale verify binds an UNOWNED newer row to this user, fields unchanged", async () => {
+  const store = makeStore();
+  const before = unownedNewerRow();
+  store.rows.set("2000000000001", before);
+  const s = setup({
+    store,
+    tx: { signedDate: Date.parse("2026-12-01T10:00:00Z") },
+  });
+  const res = await call(s.handler);
+  assert(res.status === 200, `status ${res.status}`);
+  const body = await res.json();
+  assert(body.stale === true && body.ok === true);
+  assert(body.status === "in_grace_period", `status: ${body.status}`);
+  assert(store.binds === 1, `binds: ${store.binds}`);
+  assert(store.writes === 0, "the older snapshot is never written");
+  const after = store.rows.get("2000000000001");
+  assert(after?.user_id === USER, `owner: ${after?.user_id}`);
+  assert(
+    JSON.stringify({ ...after, user_id: null }) === JSON.stringify(before),
+    "only user_id changed",
+  );
+
+  // Restore again: already owned by this user, no second bind.
+  const res2 = await call(s.handler);
+  assert(res2.status === 200);
+  assert(store.binds === 1, "owned row is not re-bound");
+});
+
+Deno.test("verify: a stale verify losing the bind race to another account is 403 owner_conflict", async () => {
+  const store = makeStore();
+  store.rows.set("2000000000001", unownedNewerRow());
+  // Another account binds the row between our lookup and our bind.
+  const realFind = store.findExisting;
+  store.findExisting = async (id: string) => {
+    const seen = await realFind(id);
+    const cur = store.rows.get(id)!;
+    store.rows.set(id, { ...cur, user_id: OTHER });
+    return seen;
+  };
+  const s = setup({
+    store,
+    tx: { signedDate: Date.parse("2026-12-01T10:00:00Z") },
+  });
+  const res = await call(s.handler);
+  assert(res.status === 403, `status ${res.status}`);
+  assert((await res.json()).error === "owner_conflict");
+  assert(store.rows.get("2000000000001")?.user_id === OTHER, "owner kept");
+  assert(store.writes === 0);
+});
+
+Deno.test("verify: a stale verify on a row owned by ANOTHER account is 403 and binds nothing", async () => {
+  const store = makeStore();
+  store.rows.set("2000000000001", { ...unownedNewerRow(), user_id: OTHER });
+  const s = setup({
+    store,
+    tx: { signedDate: Date.parse("2026-12-01T10:00:00Z") },
+  });
+  const res = await call(s.handler);
+  assert(res.status === 403);
+  assert((await res.json()).error === "owner_conflict");
+  assert(store.binds === 0 && store.writes === 0);
+  assert(store.rows.get("2000000000001")?.user_id === OTHER);
+});
+
+Deno.test("verify: another account's receipt never binds an unowned row", async () => {
+  const store = makeStore();
+  store.rows.set("2000000000001", unownedNewerRow());
+  const s = setup({
+    store,
+    tx: {
+      signedDate: Date.parse("2026-12-01T10:00:00Z"),
+      appAccountToken: OTHER,
+    },
+  });
+  const res = await call(s.handler);
+  assert(res.status === 403);
+  assert((await res.json()).error === "account_token_mismatch");
+  assert(store.binds === 0 && store.writes === 0);
+  assert(store.rows.get("2000000000001")?.user_id === null);
+});
+
+Deno.test("verify: a failed owner bind is 500 db_write_failed, not ok", async () => {
+  const store = makeStore();
+  store.rows.set("2000000000001", unownedNewerRow());
+  store.bindFails = true;
+  const s = setup({
+    store,
+    tx: { signedDate: Date.parse("2026-12-01T10:00:00Z") },
+  });
+  const res = await call(s.handler);
+  assert(res.status === 500, `status ${res.status}`);
+  assert((await res.json()).error === "db_write_failed");
+  assert(store.rows.get("2000000000001")?.user_id === null);
 });
 
 Deno.test("api client: Production 404 falls back to Sandbox only when allowed", async () => {

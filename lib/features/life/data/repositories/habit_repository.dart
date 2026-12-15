@@ -174,7 +174,12 @@ class HabitRepository {
 
     // Current streak (duraklatılmış gün atlanır: ne kırar ne sayılır)
     int currentStreak = 0;
-    DateTime checkDate = today;
+    // YENİ-64: bugün henüz işaretsizse (ve duraklatılmamışsa) bugün seriyi
+    // kırmaz; sayım dünden başlar.
+    final todayKey = '${habit.id}_${today.toIso8601String().split('T').first}';
+    DateTime checkDate = (!paused(today) && !_logs.containsKey(todayKey))
+        ? DateTime(today.year, today.month, today.day - 1)
+        : today;
     final earliest = logs
         .map((l) => DateTime(l.date.year, l.date.month, l.date.day))
         .reduce((a, b) => a.isBefore(b) ? a : b);
