@@ -305,6 +305,76 @@ void main() {
     expect(financeAtPut, 1, reason: 'önce kayıt silindi, sonra düşüm');
   });
 
+  test('LIFE-099c2b2: eşzamanlı iki erase deftersiz hücrede toplamı yalnız '
+      'bir kez düşürür', () async {
+    final a = await w.write('market 450 ₺ harcadım');
+    await w.write('taksi 120 ₺ harcadım');
+    await stripLedger();
+    // Gerçek kilit gibi sıralı çalışan kilit.
+    var tail = Future<void>.value();
+    RecordErasureHook.locker =
+        <T>(Iterable<String> ids, Future<T> Function() body) {
+          final run = tail.then((_) => body());
+          tail = run.then((_) {}, onError: (_) {});
+          return run;
+        };
+    addTearDown(() => RecordErasureHook.locker = null);
+    final r = await Future.wait([
+      eraser.erase(a.single),
+      eraser.erase(a.single),
+    ]);
+    expect(
+      r,
+      unorderedEquals([
+        CaptureEraseOutcome.erased,
+        CaptureEraseOutcome.notFound,
+      ]),
+    );
+    expect(w.finance, hasLength(1));
+    final cell = (await w.brain.cellById(captureSpendingId))!;
+    expect(cell.data['value'], 120, reason: 'ikinci düşüm yok');
+  });
+
+  test('LIFE-099c2b2: deftersiz yolda erased kancası düşümden önce çağrılır; '
+      'düşüm çökerse de çağrılmıştır, yeniden deneme çift düşmez', () async {
+    final a = await w.write('market 450 ₺ harcadım');
+    await w.write('taksi 120 ₺ harcadım');
+    await stripLedger();
+    final id = w.finance.firstWhere((e) => e.amount == 450).id;
+    final hooked = <String>[];
+    RecordErasureHook.handler = (i) async => hooked.add(i);
+    addTearDown(() => RecordErasureHook.handler = null);
+    final flaky = _FlakyBrain(w)..failPut = true;
+    final e = CaptureRecordEraser(flaky);
+    await expectLater(e.erase(a.single), throwsA(isA<StateError>()));
+    expect(w.finance, hasLength(1), reason: 'kayıt silindi');
+    expect(hooked, [id], reason: 'düşüm çökse de kanca çağrıldı');
+    flaky.failPut = false;
+    expect(await e.erase(a.single), CaptureEraseOutcome.notFound);
+    expect(hooked, [id]);
+    final cell = (await w.brain.cellById(captureSpendingId))!;
+    expect(cell.data['value'], 570, reason: 'kabul edilen risk: toplam fazla');
+  });
+
+  test('LIFE-099c2b2: defter kararı kilit gövdesinde tazedir (başladıktan '
+      'sonra hücre deftersiz olursa deftersiz sıra izlenir)', () async {
+    final a = await w.write('market 450 ₺ harcadım');
+    await w.write('taksi 120 ₺ harcadım');
+    RecordErasureHook.locker =
+        <T>(Iterable<String> ids, Future<T> Function() body) async {
+          await stripLedger(); // erase başladı, gövdeden önce durum değişti
+          return body();
+        };
+    addTearDown(() => RecordErasureHook.locker = null);
+    final flaky = _FlakyBrain(w);
+    var financeAtPut = -1;
+    flaky.onBrainWrite = () => financeAtPut = w.finance.length;
+    final e = CaptureRecordEraser(flaky);
+    expect(await e.erase(a.single), CaptureEraseOutcome.erased);
+    expect(financeAtPut, 1, reason: 'deftersiz: önce silme, sonra düşüm');
+    expect((await w.brain.cellById(captureSpendingId))!.data['value'], 120);
+  });
+
   test('harcama: aynı tutarlı iki harcamadan biri silinince ötekinin katkısı '
       'korunur', () async {
     final a = await w.write('market 450 ₺ harcadım');
@@ -360,6 +430,18 @@ void main() {
       expect(w.candidates.length, 1);
     },
   );
+
+  test('LIFE-099c2b2: kilit beklerken hesap değişirse ruh hâli silinmez '
+      '(blocked, hücre yerinde)', () async {
+    final s = await w.write('ruh halim 4');
+    final owner = ScopeService.currentUserId();
+    final hooked = await switchAccountWhileLocked();
+    expect(await eraser.erase(s.single), CaptureEraseOutcome.blocked);
+    ScopeService.setCurrentUserId(owner);
+    expect(await w.brain.cellById('mood:$captureDayKey'), isNotNull);
+    expect(w.candidates, hasLength(1));
+    expect(hooked, isEmpty);
+  });
 
   test('tahlil: kutu satırı silinir', () async {
     w.labs['lab-1'] = {'id': 'lab-1', 'markerId': 'hb', 'value': 13.5};
