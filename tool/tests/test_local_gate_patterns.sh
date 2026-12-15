@@ -78,6 +78,55 @@ for url in \
     "$([ -e "$WORK/psql.log" ] && echo called || echo absent)"
 done
 
+# --- 1b. ci_local_extra.sh `sql` step local-address guard (YENI-65) ----------
+# Same rule as above. Refused → exit 3 and the fake psql is never run. Accepted
+# → the guard passes, the fake psql fails `select 1` → UNRUN exit 77, and every
+# psql call carries -X. supabase/tests/*.sql exists, so the step is not skipped.
+ls "$HERE"/supabase/tests/*.sql >/dev/null 2>&1 || { echo "supabase/tests/*.sql missing" >&2; exit 1; }
+mkdir -p "$WORK/bin2"
+printf '#!/usr/bin/env bash\necho "$*" >> "%s/psql2.log"\nexit 1\n' \
+  "$WORK" > "$WORK/bin2/psql"
+chmod +x "$WORK/bin2/psql"
+
+extra_sql() { # url [extra env assignments...]
+  local url="$1"
+  shift
+  local rc=0
+  env -u PGHOSTADDR -u PGSERVICE -u PGSERVICEFILE "$@" \
+    PATH="$WORK/bin2:$PATH" SUPABASE_DB_URL="$url" \
+    bash "$HERE/tool/ci_local_extra.sh" sql >/dev/null 2>&1 || rc=$?
+  echo "$rc"
+}
+
+for url in \
+  "postgresql://postgres:${local_pw}@db.example.com:5432/postgres" \
+  "postgresql://postgres:${local_pw}@127.0.0.1:54322/postgres?host=db.example.com" \
+  "postgresql://postgres@127.0.0.1:54322,db.example.com:5432/postgres" \
+  "postgresql://u@evil.example/?x=@127.0.0.1:1"; do
+  rm -f "$WORK/psql2.log"
+  check "extra sql refuse $url" 3 "$(extra_sql "$url")"
+  check "extra sql psql not reached for $url" absent \
+    "$([ -e "$WORK/psql2.log" ] && echo called || echo absent)"
+done
+rm -f "$WORK/psql2.log"
+check "extra sql PGHOSTADDR refused" 3 "$(extra_sql "$default_url" PGHOSTADDR=10.0.0.1)"
+check "extra sql PGSERVICE refused" 3 "$(extra_sql "$default_url" PGSERVICE=prod)"
+check "extra sql PGSERVICEFILE refused" 3 "$(extra_sql "$default_url" PGSERVICEFILE=/x)"
+check "extra sql psql not reached for env refusals" absent \
+  "$([ -e "$WORK/psql2.log" ] && echo called || echo absent)"
+
+for url in \
+  "$default_url" \
+  "postgres://postgres:${local_pw}@localhost:54322/postgres" \
+  "postgresql://postgres@[::1]:54322/postgres"; do
+  rm -f "$WORK/psql2.log"
+  check "extra sql accept $url" 77 "$(extra_sql "$url")"
+  check "extra sql psql reached for $url" called \
+    "$([ -e "$WORK/psql2.log" ] && echo called || echo absent)"
+  check "extra sql psql gets -X for $url" 0 \
+    "$(grep -vc '^-X ' "$WORK/psql2.log" || true)"
+done
+
 # --- 2. provider_binary_secret_check.sh patterns -----------------------------
 b64url() { base64 | tr '+/' '-_' | tr -d '=\n'; }
 filler() { head -c "$1" /dev/zero | tr '\0' 'A'; }
