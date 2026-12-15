@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:lifeos/core/error/app_failure_from.dart';
 import 'package:lifeos/core/services/routine_repository.dart';
+import 'package:lifeos/core/services/streak_preferences.dart';
 import 'package:lifeos/domain/compute/habit_strength.dart';
 import 'package:lifeos/domain/compute/routine_compute_service.dart';
 import 'package:lifeos/domain/models/cross_module/routine.dart';
@@ -106,9 +107,8 @@ class RoutineDetailScreen extends ConsumerWidget {
             padding: const EdgeInsets.all(32),
             child: FailureDetailBlock(
               failure: appFailureFrom(e, st),
-              style: LifeType.body(
-                context,
-              ).copyWith(color: LifePalette.of(context).danger),
+              style: LifeType.body(context)
+                  .copyWith(color: LifePalette.of(context).danger),
             ),
           ),
         ),
@@ -130,6 +130,10 @@ class RoutineDetailScreen extends ConsumerWidget {
             completedDates,
             skippedDates: skippedDates,
             routine: r,
+            isPaused: ref
+                .watch(streakPreferencesProvider)
+                .value
+                ?.pausedPredicate(),
           );
           final doneToday = completedDates.contains(_dayKey(DateTime.now()));
           final weekly = weeklyCompletionCounts(completedDates);
@@ -256,6 +260,7 @@ class RoutineDetailScreen extends ConsumerWidget {
     Set<String> completedDates, {
     Set<String> skippedDates = const {},
     required Routine routine,
+    bool Function(DateTime day)? isPaused,
   }) {
     if (completedDates.isEmpty) {
       return const _Stats(
@@ -276,6 +281,7 @@ class RoutineDetailScreen extends ConsumerWidget {
       streakType: routine.streakType,
       frequencyType: routine.frequencyType,
       specificDaysJson: routine.specificDays,
+      isPaused: isPaused,
     );
 
     final thirty = today.subtract(const Duration(days: 30));

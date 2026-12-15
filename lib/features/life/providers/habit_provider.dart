@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:lifeos/core/services/streak_preferences.dart';
 import 'package:lifeos/features/life/data/repositories/habit_repository.dart';
 import 'package:lifeos/features/life/domain/models/habit_models.dart';
 
@@ -53,8 +54,13 @@ class HabitNotifier extends Notifier<HabitState> {
   // yazar (invalidate/addHabit yarışında eski sonuç yenisini ezmez).
   int _loadSeq = 0;
 
+  // Seri duraklatma yoklaması (LIFE-128). Yüklenirken/hatada null → duraklatma
+  // yok. Tercih değişince build yeniden çalışır, istatistikler tazelenir.
+  bool Function(DateTime day)? _isPaused;
+
   @override
   HabitState build() {
+    _isPaused = ref.watch(streakPreferencesProvider).value?.pausedPredicate();
     _loadHabits();
     return const HabitState();
   }
@@ -70,7 +76,7 @@ class HabitNotifier extends Notifier<HabitState> {
 
       for (final habit in habits) {
         todayStatus[habit.id] = _repo.isHabitDone(habit.id, now);
-        stats[habit.id] = _repo.getStats(habit);
+        stats[habit.id] = _repo.getStats(habit, isPaused: _isPaused);
       }
 
       if (!ref.mounted || seq != _loadSeq) return;
@@ -112,7 +118,7 @@ class HabitNotifier extends Notifier<HabitState> {
       return;
     }
     final newStats = Map<String, HabitStats>.from(state.stats);
-    newStats[habitId] = _repo.getStats(habit);
+    newStats[habitId] = _repo.getStats(habit, isPaused: _isPaused);
     state = state.copyWith(stats: newStats);
   }
 

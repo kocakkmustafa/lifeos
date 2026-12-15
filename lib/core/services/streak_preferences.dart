@@ -24,6 +24,25 @@ class StreakPreferences {
   });
 
   bool get paused => pausedSince != null;
+
+  /// Gün [dayKey] duraklatılmış mı (nötr gün)? Açık duraklatma:
+  /// `pausedSince <= dayKey <= todayKey`; kapalı aralıklar: `contains`.
+  bool isPausedDay(String dayKey, String todayKey) {
+    final since = pausedSince;
+    if (since != null &&
+        dayKey.compareTo(since) >= 0 &&
+        dayKey.compareTo(todayKey) <= 0) {
+      return true;
+    }
+    return pausedRanges.any((r) => r.contains(dayKey));
+  }
+
+  /// Hesap sınıfları için saf yoklama: `DateTime` gününü yerel gün anahtarına
+  /// çevirir. [now] bugünü belirler (test için enjekte edilebilir).
+  bool Function(DateTime day) pausedPredicate({DateTime? now}) {
+    final todayKey = dateKeyFromDate(now ?? DateTime.now());
+    return (day) => isPausedDay(dateKeyFromDate(day), todayKey);
+  }
 }
 
 /// Kalıcılık: SharedPreferences ilkel anahtarları (mentor_notice_preferences

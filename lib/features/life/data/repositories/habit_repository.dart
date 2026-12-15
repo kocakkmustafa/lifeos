@@ -158,17 +158,35 @@ class HabitRepository {
 
   // ── STATS ────────────────────────────────────────────────────
 
-  HabitStats getStats(Habit habit) {
+  /// [isPaused] (LIFE-128): seri duraklatma yoklaması; null = duraklatma yok
+  /// (eski davranış). [now]: test için enjekte edilebilir saat.
+  HabitStats getStats(
+    Habit habit, {
+    bool Function(DateTime day)? isPaused,
+    DateTime? now,
+  }) {
     final logs = getLogsForHabit(habit.id);
     if (logs.isEmpty) return HabitStats(habit: habit);
 
-    final now = DateTime.now();
-    final today = DateTime(now.year, now.month, now.day);
+    final clock = now ?? DateTime.now();
+    final today = DateTime(clock.year, clock.month, clock.day);
+    bool paused(DateTime d) => isPaused != null && isPaused(d);
 
-    // Current streak
+    // Current streak (duraklatılmış gün atlanır: ne kırar ne sayılır)
     int currentStreak = 0;
     DateTime checkDate = today;
-    while (true) {
+    final earliest = logs
+        .map((l) => DateTime(l.date.year, l.date.month, l.date.day))
+        .reduce((a, b) => a.isBefore(b) ? a : b);
+    while (!checkDate.isBefore(earliest)) {
+      if (paused(checkDate)) {
+        checkDate = DateTime(
+          checkDate.year,
+          checkDate.month,
+          checkDate.day - 1,
+        );
+        continue;
+      }
       final key = '${habit.id}_${checkDate.toIso8601String().split('T').first}';
       if (_logs.containsKey(key)) {
         currentStreak++;
@@ -178,13 +196,34 @@ class HabitRepository {
       }
     }
 
-    // Longest streak
+    // Longest streak (duraklatılmış günün logu sayılmaz; aradaki tümü
+    // duraklatılmış günler seriyi birleştirir)
     int longestStreak = 0;
     int tempStreak = 0;
     DateTime? prevDate;
     for (final log in logs) {
       final logDay = DateTime(log.date.year, log.date.month, log.date.day);
-      if (prevDate != null && logDay.difference(prevDate).inDays == 1) {
+      if (paused(logDay)) continue;
+      var consecutive = false;
+      if (prevDate != null) {
+        final gap = logDay.difference(prevDate).inDays;
+        consecutive = gap == 1;
+        if (!consecutive && gap > 1 && isPaused != null) {
+          consecutive = true;
+          for (var i = 1; i < gap; i++) {
+            final between = DateTime(
+              prevDate.year,
+              prevDate.month,
+              prevDate.day + i,
+            );
+            if (!paused(between)) {
+              consecutive = false;
+              break;
+            }
+          }
+        }
+      }
+      if (consecutive) {
         tempStreak++;
       } else {
         tempStreak = 1;
@@ -232,7 +271,18 @@ class HabitRepository {
     int weeklyStreak = 0;
     if (habit.frequency == HabitFrequency.flexible) {
       final target = habit.weeklyTarget.clamp(1, 7);
-      if (weekCompletions >= target) weeklyStreak++;
+      // LIFE-128: içinde duraklatılmış gün olan hafta NÖTR (sayılmaz, kırmaz).
+      bool weekPaused(DateTime start) {
+        if (isPaused == null) return false;
+        for (var i = 0; i < 7; i++) {
+          if (isPaused(DateTime(start.year, start.month, start.day + i))) {
+            return true;
+          }
+        }
+        return false;
+      }
+
+      if (!weekPaused(weekStart) && weekCompletions >= target) weeklyStreak++;
       var cursor = DateTime(weekStart.year, weekStart.month, weekStart.day - 7);
       // Alışkanlığın oluşturulmasından öncesine bakma.
       final createdDay = DateTime(
@@ -241,7 +291,9 @@ class HabitRepository {
         habit.createdAt.day,
       );
       while (!cursor.isBefore(createdDay)) {
-        if (completionsInWeek(cursor) >= target) {
+        if (weekPaused(cursor)) {
+          cursor = DateTime(cursor.year, cursor.month, cursor.day - 7);
+        } else if (completionsInWeek(cursor) >= target) {
           weeklyStreak++;
           cursor = DateTime(cursor.year, cursor.month, cursor.day - 7);
         } else {
