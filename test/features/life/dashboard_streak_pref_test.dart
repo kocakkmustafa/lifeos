@@ -73,6 +73,11 @@ Future<void> _pump(
 void main() {
   testWidgets('tercih kapalı → seri altyazısı yok', (t) async {
     await _pump(t, enabled: false);
+    // Kart çizildi (boş ekran testi geçirmesin), yalnız seri altyazısı yok.
+    final l10n = AppLocalizations.of(
+      t.element(find.byType(LifeDashboardScreen)),
+    )!;
+    expect(find.text(l10n.lifeHeroAlignmentThisMonth), findsOneWidget);
     expect(find.textContaining('streak'), findsNothing);
     expect(t.takeException(), isNull);
   });
