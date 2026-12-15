@@ -1,5 +1,6 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
+
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -14145,6 +14146,11 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get settingsGroupSubscription => '订阅';
+
+  @override
+  String onb2WaterCupSemantics(String water, String amount) {
+    return '$water，$amount 毫升';
+  }
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hans`).
@@ -28288,4 +28294,9 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get settingsGroupSubscription => '订阅';
+
+  @override
+  String onb2WaterCupSemantics(String water, String amount) {
+    return '$water，$amount 毫升';
+  }
 }

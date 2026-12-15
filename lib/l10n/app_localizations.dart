@@ -25950,6 +25950,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Subscription'**
   String get settingsGroupSubscription;
+
+  /// Onboarding water step: screen reader label for a cup button. water is the localized word for water, amount is the already-formatted number of millilitres.
+  ///
+  /// In en, this message translates to:
+  /// **'{water}, {amount} ml'**
+  String onb2WaterCupSemantics(String water, String amount);
 }
 
 class _AppLocalizationsDelegate

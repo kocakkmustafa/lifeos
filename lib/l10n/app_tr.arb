@@ -6233,5 +6233,6 @@
         "type": "String"
       }
     }
-  }
+  },
+  "onb2WaterCupSemantics": "{water}, {amount} ml"
 }

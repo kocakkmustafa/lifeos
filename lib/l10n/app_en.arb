@@ -7425,5 +7425,17 @@
         "type": "String"
       }
     }
+  },
+  "onb2WaterCupSemantics": "{water}, {amount} ml",
+  "@onb2WaterCupSemantics": {
+    "description": "Onboarding water step: screen reader label for a cup button. water is the localized word for water, amount is the already-formatted number of millilitres.",
+    "placeholders": {
+      "water": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
   }
 }

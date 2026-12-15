@@ -1,5 +1,6 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
+
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -14775,4 +14776,9 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get settingsGroupSubscription => 'सदस्यता';
+
+  @override
+  String onb2WaterCupSemantics(String water, String amount) {
+    return '$water, $amount मिली';
+  }
 }
