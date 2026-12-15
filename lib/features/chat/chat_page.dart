@@ -3,6 +3,7 @@ import 'dart:io';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:flutter/semantics.dart' show SemanticsService;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -253,6 +254,17 @@ class _ChatPageState extends ConsumerState<ChatPage> {
   void _add(_Msg m) {
     if (!mounted || _flowStale) return;
     setState(() => _msgs.add(m));
+    final spoken = m.text;
+    if (m.who == _Who.assistant && spoken != null && spoken.isNotEmpty) {
+      // Ekran okuyucu: asistan yanıtı yeni geldiğinde duyurulur.
+      unawaited(
+        SemanticsService.sendAnnouncement(
+          View.of(context),
+          spoken,
+          Directionality.of(context),
+        ),
+      );
+    }
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (_scroll.hasClients) {
         _scroll.animateTo(
