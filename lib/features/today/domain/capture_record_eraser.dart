@@ -13,6 +13,7 @@
 //   ruh hâli   → beyin ruh hâli hücresi + aday
 //   tahlil     → tahlil kutusu satırı
 // Önce TÜM engeller denetlenir; engel varsa hiçbir depoya dokunulmaz.
+import 'package:lifeos/core/services/scope_service.dart';
 import 'package:lifeos/core/storage/record_erasure_hook.dart';
 import 'package:lifeos/domain/capture/capture_candidate.dart';
 import 'package:lifeos/features/brain/domain/cell.dart';
@@ -60,6 +61,7 @@ enum CaptureEraseOutcome {
   notFound,
 
   /// Silmek kullanıcının başka verisini de götürürdü: hiçbir şeye dokunulmadı.
+  /// Kayıt kilidi beklenirken hesap değişirse de bu döner.
   blocked,
 }
 
@@ -256,26 +258,35 @@ class CaptureRecordEraser {
     final day = _d(spec.day);
     final a = spec.amount ?? 0;
     var found = true;
+    // Kayıt kilidi beklenirken hesap değişirse silme çağrıları YENİ hesabın
+    // kapsamını çözer; bu yüzden nesil her guard gövdesinde yeniden denetlenir
+    // ve değişmişse silme + sonraki adımlar atlanır (bool: silindi mi).
+    final gen = ScopeService.generation;
+    Future<bool> guarded(String id, Future<void> Function() delete) {
+      return RecordErasureHook.guard<bool>([id], () async {
+        if (ScopeService.generation != gen) return false;
+        await delete();
+        await RecordErasureHook.erased(id);
+        return true;
+      });
+    }
+
     switch (spec.kind) {
       case EraseKind.water:
         // Önce ana kayıt, sonra türev: türev kalan girişlerden yeniden
         // hesaplanır, yeniden deneme çift düşme üretmez.
         final e = await _health(spec, TrackerTypes.hydrationMl, a);
-        if (e != null) {
-          await RecordErasureHook.guard([e.id], () async {
-            await _s.deleteHealthEntry(e.id, day);
-            await RecordErasureHook.erased(e.id);
-          });
+        if (e != null &&
+            !await guarded(e.id, () => _s.deleteHealthEntry(e.id, day))) {
+          return CaptureEraseOutcome.blocked;
         }
         await _recomputeWater(day);
         found = e != null;
       case EraseKind.sleep:
         final e = await _health(spec, TrackerTypes.sleepTstMin, a * 60);
-        if (e != null) {
-          await RecordErasureHook.guard([e.id], () async {
-            await _s.deleteHealthEntry(e.id, day);
-            await RecordErasureHook.erased(e.id);
-          });
+        if (e != null &&
+            !await guarded(e.id, () => _s.deleteHealthEntry(e.id, day))) {
+          return CaptureEraseOutcome.blocked;
         }
         await _recomputeSleep(day);
         found = e != null;
@@ -285,10 +296,9 @@ class CaptureRecordEraser {
           found = false;
         } else {
           await _removeSpending(day, f);
-          await RecordErasureHook.guard([f.id], () async {
-            await _s.deleteFinanceEntry(f.id, day);
-            await RecordErasureHook.erased(f.id);
-          });
+          if (!await guarded(f.id, () => _s.deleteFinanceEntry(f.id, day))) {
+            return CaptureEraseOutcome.blocked;
+          }
         }
       case EraseKind.income:
         final r = await _finance(spec, 'income');
@@ -297,10 +307,9 @@ class CaptureRecordEraser {
           found = false;
         } else {
           final rid = r.entry!.id;
-          await RecordErasureHook.guard([rid], () async {
-            await _s.deleteFinanceEntry(rid, day);
-            await RecordErasureHook.erased(rid);
-          });
+          if (!await guarded(rid, () => _s.deleteFinanceEntry(rid, day))) {
+            return CaptureEraseOutcome.blocked;
+          }
         }
       case EraseKind.mood:
         final c = await _s.brainCell('mood:${_key(day)}');
@@ -325,10 +334,9 @@ class CaptureRecordEraser {
         if (id == null || !await _s.bloodworkExists(id)) {
           found = false;
         } else {
-          await RecordErasureHook.guard([id], () async {
-            await _s.deleteBloodworkEntry(id);
-            await RecordErasureHook.erased(id);
-          });
+          if (!await guarded(id, () => _s.deleteBloodworkEntry(id))) {
+            return CaptureEraseOutcome.blocked;
+          }
         }
     }
     await _dropCandidate(spec);

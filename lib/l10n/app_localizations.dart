@@ -22757,6 +22757,18 @@ abstract class AppLocalizations {
   /// **'The previous result for this text is unknown, so it cannot be sent again. Your text is kept. Contact support for a review or add the record manually.'**
   String get aiGatewayNotRetryable;
 
+  /// No description provided for @aiGatewayModelRefused.
+  ///
+  /// In en, this message translates to:
+  /// **'AI did not answer this request. Your text is kept.'**
+  String get aiGatewayModelRefused;
+
+  /// No description provided for @aiGatewayModelOutputInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'The AI\'s reply could not be used. Your text is kept; you can try again later.'**
+  String get aiGatewayModelOutputInvalid;
+
   /// No description provided for @supportSummaryTitle.
   ///
   /// In en, this message translates to:

@@ -1,0 +1,147 @@
+{
+  "_comment": "Insan Kodu Biçimi v1 ortak vektörleri (LIFE-186/LIFE-142). Dart (test/core/crypto/human_code_test.dart) ve Rust (rust/crate/src/human_code/tests.rs) aynı dosyayı okur. Geçerli kodlar belge vektörleridir; accepts = aynı baytları vermesi gereken yapıştırma varyantları; invalid = null/None dönmesi gereken girdiler.",
+  "valid": [
+    {
+      "kind": "recovery",
+      "bytesHex": "000102030405060708090a0b0c0d0e0f",
+      "code": "RK1-000G-40R4-0M30-E209-185G-R38E-1WY9-PD5X",
+      "accepts": [
+        "rk1-000g-40r4-0m30-e209-185g-r38e-1wy9-pd5x",
+        "  RK1 000G 40R4 0M30\nE209 185G R38E 1WY9 PD5X  ",
+        "RK1–000G–40R4–0M30–E209–185G–R38E–1WY9–PD5X",
+        "\"RK1-000G-40R4-0M30-E209-185G-R38E-1WY9-PD5X\".",
+        "RK1-000G-40R4-0M3O-E209-l85G-R38E-IWY9-PD5X",
+        "RK1 000G-40R4-0M30-E209-185G-R38E-1WY9-PD5X",
+        "RK1-000G-40R4​-0M30-E209-185G-R38E-1WY9-PD5X",
+        "RK1−000G−40R4-0M30-E209-185G-R38E-1WY9-PD5X",
+        "RK1-000G-40R4-0M30\u0085E209-185G-R38E-1WY9-PD5X",
+        "﻿RK1-000G-40R4-0M30-E209-185G-R38E-1WY9-PD5X﻿",
+        "RK1-000G-40R4-0M30-E209 185G-R38E-1WY9-PD5X"
+      ]
+    },
+    {
+      "kind": "recovery",
+      "bytesHex": "ffffffffffffffffffffffffffffffff",
+      "code": "RK1-ZZZZ-ZZZZ-ZZZZ-ZZZZ-ZZZZ-ZZZZ-ZW5S-PAP6",
+      "accepts": []
+    },
+    {
+      "kind": "recovery",
+      "bytesHex": "00000000000000000000000000000000",
+      "code": "RK1-0000-0000-0000-0000-0000-0000-0070-T56J",
+      "accepts": [
+        "RK1-OOOO-OOOO-OOOO-OOOO-OOOO-OOOO-OO7O-T56J"
+      ]
+    },
+    {
+      "kind": "transfer",
+      "bytesHex": "000102030405060708090a0b0c0d0e0f",
+      "code": "TC1-000G-40R4-0M30-E209-185G-R38E-1W91-BGSJ",
+      "accepts": [
+        "tc1-000g-40r4-0m30-e209-185g-r38e-1w91-bgsj",
+        "TC1-000G-40R4-0M30-E209-l85G-R38E-1W91-BGSJ",
+        "TC1 000G-40R4-0M30-E209-185G-R38E-1W91-BGSJ",
+        "TC1-000G-40R4​-0M30-E209-185G-R38E-1W91-BGSJ",
+        "TC1−000G−40R4-0M30-E209-185G-R38E-1W91-BGSJ",
+        "TC1-000G-40R4-0M30\u0085E209-185G-R38E-1W91-BGSJ",
+        "﻿TC1-000G-40R4-0M30-E209-185G-R38E-1W91-BGSJ﻿"
+      ]
+    },
+    {
+      "kind": "transfer",
+      "bytesHex": "ffffffffffffffffffffffffffffffff",
+      "code": "TC1-ZZZZ-ZZZZ-ZZZZ-ZZZZ-ZZZZ-ZZZZ-ZWHK-W25J",
+      "accepts": []
+    },
+    {
+      "kind": "transfer",
+      "bytesHex": "00000000000000000000000000000000",
+      "code": "TC1-0000-0000-0000-0000-0000-0000-008S-K07X",
+      "accepts": [
+        "TC1\n0000 0000 0000 0000\n0000 0000 008S K07X"
+      ]
+    }
+  ],
+  "invalid": [
+    {
+      "kind": "recovery",
+      "why": "tek simge degisimi (sagalama)",
+      "input": "RK1-000G-40R4-0M30-E209-185G-R38E-1WY9-PD5Y"
+    },
+    {
+      "kind": "recovery",
+      "why": "iki grup yer degisimi",
+      "input": "RK1-40R4-000G-0M30-E209-185G-R38E-1WY9-PD5X"
+    },
+    {
+      "kind": "transfer",
+      "why": "RK1 kodu tasima olarak verildi (onek)",
+      "input": "RK1-000G-40R4-0M30-E209-185G-R38E-1WY9-PD5X"
+    },
+    {
+      "kind": "recovery",
+      "why": "TC1 kodu kurtarma olarak verildi (onek)",
+      "input": "TC1-000G-40R4-0M30-E209-185G-R38E-1W91-BGSJ"
+    },
+    {
+      "kind": "transfer",
+      "why": "onek RK1 -> TC1 yazildi, sagalama RK1'e ait (tur ayrimi)",
+      "input": "TC1-000G-40R4-0M30-E209-185G-R38E-1WY9-PD5X"
+    },
+    {
+      "kind": "recovery",
+      "why": "yanlis onek",
+      "input": "XK1-000G-40R4-0M30-E209-185G-R38E-1WY9-PD5X"
+    },
+    {
+      "kind": "recovery",
+      "why": "eksik grup",
+      "input": "RK1-000G-40R4-0M30-E209-185G-R38E-1WY9"
+    },
+    {
+      "kind": "recovery",
+      "why": "fazla grup",
+      "input": "RK1-000G-40R4-0M30-E209-185G-R38E-1WY9-PD5X-0000"
+    },
+    {
+      "kind": "recovery",
+      "why": "yasak simge U",
+      "input": "RK1-U00G-40R4-0M30-E209-185G-R38E-1WY9-PD5X"
+    },
+    {
+      "kind": "recovery",
+      "why": "yasak simge (noktalama ortada)",
+      "input": "RK1-000G-40R4-0M30-E209-185G-R38E-1WY9-PD5!"
+    },
+    {
+      "kind": "recovery",
+      "why": "dolgu biti sifir degil",
+      "input": "RK1-000G-40R4-0M30-E209-185G-R38E-1XY9-PD5X"
+    },
+    {
+      "kind": "recovery",
+      "why": "serbest metin icinden kod ayiklanmaz",
+      "input": "kodum RK1-000G-40R4-0M30-E209-185G-R38E-1WY9-PD5X tamam"
+    },
+    {
+      "kind": "recovery",
+      "why": "yumusak tire U+00AD atilan karakter degil, simge sayilir",
+      "input": "RK1-000G-40R4­-0M30-E209-185G-R38E-1WY9-PD5X"
+    },
+    {
+      "kind": "transfer",
+      "why": "madde isareti tiresi U+2043 atilan karakter degil, simge sayilir",
+      "input": "TC1-000G-40R4⁃-0M30-E209-185G-R38E-1W91-BGSJ"
+    },
+    {
+      "kind": "recovery",
+      "why": "bos girdi",
+      "input": ""
+    },
+    {
+      "kind": "recovery",
+      "why": "yalniz bosluk ve tire",
+      "input": " - \n "
+    }
+  ]
+}

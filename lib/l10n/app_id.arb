@@ -5724,6 +5724,8 @@
   },
   "aiGatewayReviewRequired": "Hasil AI sebelumnya tidak diketahui. Teks Anda dipertahankan. Hubungi dukungan untuk ditinjau sebelum mengirim permintaan AI lainnya. Anda tetap dapat menambahkan catatan secara manual.",
   "aiGatewayNotRetryable": "Hasil sebelumnya untuk teks ini tidak diketahui, sehingga tidak dapat dikirim lagi. Teks Anda dipertahankan. Hubungi dukungan untuk ditinjau atau tambahkan catatan secara manual.",
+  "aiGatewayModelRefused": "AI tidak menjawab permintaan ini. Teks Anda dipertahankan.",
+  "aiGatewayModelOutputInvalid": "Jawaban AI tidak dapat digunakan. Teks Anda dipertahankan; Anda dapat mencoba lagi nanti.",
   "supportSummaryTitle": "Ringkasan dukungan",
   "supportSummaryDescription": "Tinjau ringkasan sebelum menyalin. Ringkasan memuat versi aplikasi dan build, sistem operasi, waktu pembuatan UTC, versi skema data, dan kode status sinkronisasi tersimpan. Nilai yang tidak ada tetap tidak diketahui. Log dan konten pribadi tidak disertakan. Tidak ada yang dikirim otomatis.",
   "supportSummaryGenerate": "Buat ringkasan",

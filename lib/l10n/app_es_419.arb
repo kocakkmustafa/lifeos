@@ -5724,6 +5724,8 @@
   },
   "aiGatewayReviewRequired": "Se desconoce el resultado anterior de la IA. Tu texto se conserva. Contacta a soporte para una revisión antes de enviar más solicitudes de IA. Puedes seguir agregando registros manualmente.",
   "aiGatewayNotRetryable": "Se desconoce el resultado anterior de este texto, por lo que no se puede reenviar. Tu texto se conserva. Contacta a soporte para una revisión o agrega el registro manualmente.",
+  "aiGatewayModelRefused": "La IA no respondió a esta solicitud. Tu texto se conservó.",
+  "aiGatewayModelOutputInvalid": "No se pudo usar la respuesta de la IA. Tu texto se conservó; puedes intentarlo de nuevo más tarde.",
   "supportSummaryTitle": "Resumen para soporte",
   "supportSummaryDescription": "Revisa el resumen antes de copiarlo. Incluye la versión de la aplicación y de la compilación, el sistema operativo, la fecha y hora de generación en UTC, la versión del esquema de datos y los códigos de estado de sincronización guardados. Los valores faltantes quedan como desconocidos. Se excluyen los registros y el contenido personal. No se envía nada automáticamente.",
   "supportSummaryGenerate": "Crear resumen",
