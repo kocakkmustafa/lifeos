@@ -43,10 +43,11 @@ void main() {
   Future<void> check(
     List<int> doneDaysAgo,
     int expected, {
+    int? expectedLongest,
     String? pausedSince,
     List<StreakPauseRange> ranges = const [],
   }) async {
-    final dashboard = StreakService.calculateStreak(
+    final dashboardResult = StreakService.calculateStreak(
       activities: [
         for (final n in doneDaysAgo)
           DayActivity(dateKey: _k(ago(n)), hasActivity: true),
@@ -57,27 +58,32 @@ void main() {
       softGap: true,
       pausedSince: pausedSince,
       pausedRanges: ranges,
-    ).currentStreak;
+    );
+    final dashboard = dashboardResult.currentStreak;
 
-    final habit = await repo.addHabit(Habit(name: 'Su', createdAt: ago(30)));
+    final habit = await repo.addHabit(Habit(name: 'Su', createdAt: ago(40)));
     for (final n in doneDaysAgo) {
       await repo.toggleHabit(habit.id, ago(n));
     }
     final h = (await repo.getHabits()).single;
-    final screen = repo
-        .getStats(
-          h,
-          isPaused: StreakPreferences(
-            pausedSince: pausedSince,
-            pausedRanges: ranges,
-          ).pausedPredicate(now: now),
-          now: now,
-        )
-        .currentStreak;
+    final stats = repo.getStats(
+      h,
+      isPaused: StreakPreferences(
+        pausedSince: pausedSince,
+        pausedRanges: ranges,
+      ).pausedPredicate(now: now),
+      now: now,
+    );
+    final screen = stats.currentStreak;
 
     expect(dashboard, expected, reason: 'ana ekran motoru');
     expect(screen, expected, reason: 'alışkanlık ekranı');
     expect(screen, dashboard);
+    expect(stats.longestStreak, dashboardResult.longestStreak);
+    expect(stats.longestStreak, greaterThanOrEqualTo(stats.currentStreak));
+    if (expectedLongest != null) {
+      expect(stats.longestStreak, expectedLongest);
+    }
   }
 
   test('(i) bugün işaretsiz, dünden 3 gün', () => check([1, 2, 3], 3));
@@ -118,5 +124,24 @@ void main() {
   test('(vii) iki af arası 7 gün ya da fazlaysa ikisi de affedilir', () {
     // Kaçan günler: 1 ve 8 (7 takvim günü arayla) -> ikisi de köprülenir.
     return check([0, 2, 3, 4, 5, 6, 7, 9, 10], 9);
+  });
+
+  test('(viii) köprülenen seri sonradan kırılınca en uzun düşmez', () {
+    // 3..12 (10 gün) + 13 boş (affedilir, SAYILMAZ) + 14..23 (10 gün) = 20;
+    // 1-2 kaçan -> güncel 0, en uzun 20 (motor kuralı: af günü sayıya girmez).
+    return check(
+      [for (var n = 3; n <= 12; n++) n, for (var n = 14; n <= 23; n++) n],
+      0,
+      expectedLongest: 20,
+    );
+  });
+
+  test('(ix) bugün duraklatılmış ve kayıtlı: bugün nötr', () {
+    // Bugün nötr sayılmaz/kırmaz; 1. ve 2. gün sayılır -> 2 (motordan elle).
+    return check([0, 1, 2], 2, pausedSince: _k(today), expectedLongest: 2);
+  });
+
+  test('(x) yalnız bugün kayıtlı -> 1', () {
+    return check([0], 1, expectedLongest: 1);
   });
 }

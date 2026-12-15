@@ -172,7 +172,6 @@ class HabitRepository {
 
     final clock = now ?? DateTime.now();
     final today = DateTime(clock.year, clock.month, clock.day);
-    bool paused(DateTime d) => isPaused != null && isPaused(d);
 
     // YENİ-67: güncel seri ana ekranla AYNI D5 kuralından gelir (yumuşak
     // boşluk + duraklatma + bugün beklemede). dayStatuses boş: dinlenme/hasta
@@ -187,7 +186,7 @@ class HabitRepository {
             )
             .inDays +
         1;
-    final currentStreak = StreakService.calculateStreak(
+    final streak = StreakService.calculateStreak(
       activities: [
         for (final l in logs)
           DayActivity(dateKey: dateKeyFromDate(l.date), hasActivity: true),
@@ -198,48 +197,10 @@ class HabitRepository {
       softGap: true,
       isPaused: isPaused,
       maxDaysBack: spanDays < 1 ? 1 : spanDays,
-    ).currentStreak;
-
-    // Longest streak (duraklatılmış günün logu sayılmaz; aradaki tümü
-    // duraklatılmış günler seriyi birleştirir)
-    int longestStreak = 0;
-    int tempStreak = 0;
-    DateTime? prevDate;
-    for (final log in logs) {
-      final logDay = DateTime(log.date.year, log.date.month, log.date.day);
-      if (paused(logDay)) continue;
-      var consecutive = false;
-      if (prevDate != null) {
-        // Takvim günü farkı (DST'de difference().inDays 1 eksik çıkar).
-        final gap = DateTime.utc(logDay.year, logDay.month, logDay.day)
-            .difference(
-              DateTime.utc(prevDate.year, prevDate.month, prevDate.day),
-            )
-            .inDays;
-        consecutive = gap == 1;
-        if (!consecutive && gap > 1 && isPaused != null) {
-          consecutive = true;
-          for (var i = 1; i < gap; i++) {
-            final between = DateTime(
-              prevDate.year,
-              prevDate.month,
-              prevDate.day + i,
-            );
-            if (!paused(between)) {
-              consecutive = false;
-              break;
-            }
-          }
-        }
-      }
-      if (consecutive) {
-        tempStreak++;
-      } else {
-        tempStreak = 1;
-      }
-      if (tempStreak > longestStreak) longestStreak = tempStreak;
-      prevDate = logDay;
-    }
+    );
+    // Güncel ve en uzun seri AYNI sonuçtan (motorda longest >= current).
+    final currentStreak = streak.currentStreak;
+    final longestStreak = streak.longestStreak;
 
     // Completion rate (last 30 days)
     final thirtyDaysAgo = today.subtract(const Duration(days: 30));
@@ -314,10 +275,7 @@ class HabitRepository {
     return HabitStats(
       habit: habit,
       currentStreak: currentStreak,
-      // Yumuşak boşlukla köprülenen güncel seri en uzundan büyük görünmesin.
-      longestStreak: longestStreak > currentStreak
-          ? longestStreak
-          : currentStreak,
+      longestStreak: longestStreak,
       completionRate: completionRate,
       totalCompletions: logs.length,
       weekCompletions: weekCompletions,
