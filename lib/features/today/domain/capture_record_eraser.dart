@@ -104,18 +104,25 @@ class _GuardedStores implements CaptureEraseStores {
   @override
   Future<List<DailyEntry>> healthEntries(DateTime day) => _s.healthEntries(day);
   @override
-  Future<void> deleteHealthEntry(String id, DateTime day) {
+  Future<void> deleteHealthEntry(String id, DateTime day) async {
     check();
-    return _s.deleteHealthEntry(id, day);
+    await _s.deleteHealthEntry(id, day);
+    if (changed) throw const _Interrupted();
   }
 
   @override
   Future<List<DailyFinanceEntry>> financeEntries(DateTime day) =>
       _s.financeEntries(day);
   @override
-  Future<void> deleteFinanceEntry(String id, DateTime day) {
+  Future<void> deleteFinanceEntry(
+    String id,
+    DateTime day, {
+    void Function()? beforeWrite,
+  }) async {
     check();
-    return _s.deleteFinanceEntry(id, day);
+    // Depo, kapsamı ayrı ayrı çözen her alt yazmadan hemen önce denetler.
+    await _s.deleteFinanceEntry(id, day, beforeWrite: check);
+    if (changed) throw const _Interrupted();
   }
 
   @override
@@ -125,29 +132,33 @@ class _GuardedStores implements CaptureEraseStores {
   @override
   Future<Cell?> brainCell(String id) => _s.brainCell(id);
   @override
-  Future<void> putBrainCell(Cell cell) {
+  Future<void> putBrainCell(Cell cell) async {
     check();
-    return _s.putBrainCell(cell);
+    await _s.putBrainCell(cell);
+    if (changed) throw const _Interrupted();
   }
 
   @override
-  Future<void> removeBrainCell(String id) {
+  Future<void> removeBrainCell(String id) async {
     check();
-    return _s.removeBrainCell(id);
+    await _s.removeBrainCell(id);
+    if (changed) throw const _Interrupted();
   }
 
   @override
-  Future<void> removeCandidate(String id, String ownerRef) {
+  Future<void> removeCandidate(String id, String ownerRef) async {
     check();
-    return _s.removeCandidate(id, ownerRef);
+    await _s.removeCandidate(id, ownerRef);
+    if (changed) throw const _Interrupted();
   }
 
   @override
   Future<bool> bloodworkExists(String id) => _s.bloodworkExists(id);
   @override
-  Future<void> deleteBloodworkEntry(String id) {
+  Future<void> deleteBloodworkEntry(String id) async {
     check();
-    return _s.deleteBloodworkEntry(id);
+    await _s.deleteBloodworkEntry(id);
+    if (changed) throw const _Interrupted();
   }
 }
 
@@ -158,8 +169,14 @@ abstract interface class CaptureEraseStores {
 
   Future<List<DailyFinanceEntry>> financeEntries(DateTime day);
 
-  /// Hive girişi + Drift işlemi + AD-06 günlük satırı birlikte.
-  Future<void> deleteFinanceEntry(String id, DateTime day);
+  /// Hive girişi + Drift işlemi + AD-06 günlük satırı birlikte. Kapsamı ayrı
+  /// ayrı çözen HER alt yazmadan hemen önce (arada await yok) [beforeWrite]
+  /// çağrılır; fırlatırsa o ve sonraki alt yazmalar yapılmaz.
+  Future<void> deleteFinanceEntry(
+    String id,
+    DateTime day, {
+    void Function()? beforeWrite,
+  });
 
   /// AD-06 günlük satırı var mı (yalnız sohbet/hızlı kayıt harcaması taşır;
   /// elle girilen harcama taşımaz).
