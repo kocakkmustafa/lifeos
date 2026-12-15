@@ -1,5 +1,6 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
+
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -14549,6 +14550,17 @@ class AppLocalizationsZh extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String appFailureRateLimitedActionAfter(int seconds) {
+    String _temp0 = intl.Intl.pluralLogic(
+      seconds,
+      locale: localeName,
+      other: '请约 $seconds 秒后再试。',
+      one: '请约 $seconds 秒后再试。',
+    );
+    return '$_temp0';
+  }
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hans`).
@@ -29093,6 +29105,17 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
       other: '$count 条记录',
       one: '1 条记录',
       zero: '没有记录',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String appFailureRateLimitedActionAfter(int seconds) {
+    String _temp0 = intl.Intl.pluralLogic(
+      seconds,
+      locale: localeName,
+      other: '请约 $seconds 秒后再试。',
+      one: '请约 $seconds 秒后再试。',
     );
     return '$_temp0';
   }

@@ -45,7 +45,10 @@ final class SessionFailure extends AppFailure {
 
 /// The server asked us to slow down (HTTP 429).
 final class RateLimitedFailure extends AppFailure {
-  const RateLimitedFailure({super.cause, super.stackTrace});
+  const RateLimitedFailure({super.cause, super.stackTrace, this.retryAfter});
+
+  /// LIFE-177g: the wait the server asked for (`Retry-After`), when known.
+  final Duration? retryAfter;
 }
 
 /// The data changed elsewhere at the same time (HTTP 409).

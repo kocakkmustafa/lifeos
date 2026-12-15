@@ -6518,5 +6518,6 @@
         "type": "String"
       }
     }
-  }
+  },
+  "appFailureRateLimitedActionAfter": "{seconds, plural, one{Riprova tra circa 1 secondo.} other{Riprova tra circa {seconds} secondi.}}"
 }

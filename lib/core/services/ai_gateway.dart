@@ -27,8 +27,32 @@ class AiGatewayException implements Exception {
     this.stackTrace,
     this.outcomeUnknown = false,
     this.missing = const [],
+    this.retryAfter,
   });
   final String code;
+
+  /// LIFE-177g: how long the gateway asked us to wait (429 `rate_limit` /
+  /// `concurrent_limit` only, from the `Retry-After` header). Null when the
+  /// header is absent (e.g. `daily_limit`) or not a plain whole number of
+  /// seconds in [minRetryAfterSeconds]..[maxRetryAfterSeconds].
+  final Duration? retryAfter;
+  static const minRetryAfterSeconds = 1;
+
+  /// Above this the hint is dropped, not clamped: "try again in 4 hours" is
+  /// not a rate-limit wait, so the generic "wait a moment" text is the
+  /// honest one.
+  static const maxRetryAfterSeconds = 3600;
+
+  /// Accepts only decimal whole seconds (`30`). HTTP-date form, signs,
+  /// fractions, blanks and out-of-range values give null.
+  static Duration? parseRetryAfter(String? raw) {
+    if (raw == null) return null;
+    final v = raw.trim();
+    if (!RegExp(r'^[0-9]{1,5}$').hasMatch(v)) return null;
+    final s = int.parse(v);
+    if (s < minRetryAfterSeconds || s > maxRetryAfterSeconds) return null;
+    return Duration(seconds: s);
+  }
 
   /// LIFE-218: data classes the server says lack consent (403
   /// `consent_required` only). Known [AiDataClass] names only, no duplicates,
@@ -467,7 +491,15 @@ class AiGatewayClient {
             }
           }
         }
-        throw AiGatewayException(code, missing: missing);
+        throw AiGatewayException(
+          code,
+          missing: missing,
+          retryAfter: response.statusCode == 429
+              ? AiGatewayException.parseRetryAfter(
+                  response.headers['retry-after'],
+                )
+              : null,
+        );
       }
       final bytes = <int>[];
       await for (final chunk in response.stream.timeout(

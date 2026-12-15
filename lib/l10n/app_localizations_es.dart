@@ -1,5 +1,6 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
+
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -15305,6 +15306,17 @@ class AppLocalizationsEs extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String appFailureRateLimitedActionAfter(int seconds) {
+    String _temp0 = intl.Intl.pluralLogic(
+      seconds,
+      locale: localeName,
+      other: 'Inténtalo de nuevo en unos $seconds segundos.',
+      one: 'Inténtalo de nuevo en 1 segundo aproximadamente.',
+    );
+    return '$_temp0';
+  }
 }
 
 /// The translations for Spanish Castilian, as used in Latin America and the Caribbean (`es_419`).
@@ -30605,6 +30617,17 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
       other: '$count registros',
       one: '1 registro',
       zero: 'sin registros',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String appFailureRateLimitedActionAfter(int seconds) {
+    String _temp0 = intl.Intl.pluralLogic(
+      seconds,
+      locale: localeName,
+      other: 'Inténtalo de nuevo en unos $seconds segundos.',
+      one: 'Inténtalo de nuevo en 1 segundo aproximadamente.',
     );
     return '$_temp0';
   }

@@ -42,7 +42,11 @@ AppFailureMessage appFailureMessage(AppLocalizations loc, AppFailure failure) =>
       RateLimitedFailure() => AppFailureMessage(
         what: loc.appFailureRateLimitedWhat,
         safe: loc.appFailureRateLimitedSafe,
-        action: loc.appFailureRateLimitedAction,
+        action: failure.retryAfter == null
+            ? loc.appFailureRateLimitedAction
+            : loc.appFailureRateLimitedActionAfter(
+                failure.retryAfter!.inSeconds,
+              ),
         canRetry: failure.safeToRetry,
       ),
       ConflictFailure() => AppFailureMessage(

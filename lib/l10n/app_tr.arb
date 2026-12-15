@@ -6386,5 +6386,6 @@
         "type": "String"
       }
     }
-  }
+  },
+  "appFailureRateLimitedActionAfter": "{seconds, plural, one{Yaklaşık {seconds} saniye sonra tekrar dene.} other{Yaklaşık {seconds} saniye sonra tekrar dene.}}"
 }

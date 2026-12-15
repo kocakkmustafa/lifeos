@@ -6518,5 +6518,6 @@
         "type": "String"
       }
     }
-  }
+  },
+  "appFailureRateLimitedActionAfter": "{seconds, plural, one{请约 {seconds} 秒后再试。} other{请约 {seconds} 秒后再试。}}"
 }

@@ -1,5 +1,6 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
+
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -15324,6 +15325,17 @@ class AppLocalizationsIt extends AppLocalizations {
       other: '$count registri',
       one: '1 registro',
       zero: 'nessun registro',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String appFailureRateLimitedActionAfter(int seconds) {
+    String _temp0 = intl.Intl.pluralLogic(
+      seconds,
+      locale: localeName,
+      other: 'Riprova tra circa $seconds secondi.',
+      one: 'Riprova tra circa 1 secondo.',
     );
     return '$_temp0';
   }

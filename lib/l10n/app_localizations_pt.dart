@@ -1,5 +1,6 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
+
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -15283,6 +15284,17 @@ class AppLocalizationsPt extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String appFailureRateLimitedActionAfter(int seconds) {
+    String _temp0 = intl.Intl.pluralLogic(
+      seconds,
+      locale: localeName,
+      other: 'Tente de novo em cerca de $seconds segundos.',
+      one: 'Tente de novo em cerca de 1 segundo.',
+    );
+    return '$_temp0';
+  }
 }
 
 /// The translations for Portuguese, as used in Brazil (`pt_BR`).
@@ -30561,6 +30573,17 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
       other: '$count registros',
       one: '1 registro',
       zero: 'sem registros',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String appFailureRateLimitedActionAfter(int seconds) {
+    String _temp0 = intl.Intl.pluralLogic(
+      seconds,
+      locale: localeName,
+      other: 'Tente de novo em cerca de $seconds segundos.',
+      one: 'Tente de novo em cerca de 1 segundo.',
     );
     return '$_temp0';
   }

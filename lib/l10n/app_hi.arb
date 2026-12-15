@@ -6518,5 +6518,6 @@
         "type": "String"
       }
     }
-  }
+  },
+  "appFailureRateLimitedActionAfter": "{seconds, plural, one{लगभग 1 सेकंड बाद फिर कोशिश करें।} other{लगभग {seconds} सेकंड बाद फिर कोशिश करें।}}"
 }
