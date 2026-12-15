@@ -473,7 +473,7 @@ class _LifeDashboardScreenState extends ConsumerState<LifeDashboardScreen> {
         softGap: true,
         pausedSince: prefs.pausedSince,
         pausedRanges: prefs.pausedRanges,
-      ).longestStreak;
+      ).currentStreak;
       caption = AppLocalizations.of(
         context,
       )!.lifeDashboardGoalsStreak(habitCount, streak);

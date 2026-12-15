@@ -1,9 +1,17 @@
 // LIFE-128 / D5 (Codex P2) — Yaşam ana serisi "Serileri göster" tercihine
 // bağlı: kapalıyken seri metni yok, açıkken var; duraklatma ayarlıyken de
 // hatasız çizilir.
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:hive_ce/hive.dart';
+
+import 'package:lifeos/core/services/streak_service.dart';
+import 'package:lifeos/core/storage/hive_service.dart';
+import 'package:lifeos/features/journal/domain/models/journal_entry.dart';
+import 'package:lifeos/features/journal/domain/providers/journal_provider.dart';
 
 import 'package:lifeos/features/life/domain/models/habit_models.dart';
 import 'package:lifeos/features/life/life_dashboard_screen.dart';
@@ -88,6 +96,48 @@ void main() {
       t.element(find.byType(LifeDashboardScreen)),
     )!;
     expect(find.text(l10n.lifeDashboardGoalsStreak(1, 0)), findsOneWidget);
+    expect(t.takeException(), isNull);
+  });
+
+  // YENİ-63: altyazı GÜNCEL seriyi gösterir, en uzunu değil. Veri: geçmişte
+  // 5 günlük seri (11..7 gün önce), kırılma, son 2 gün (dün + bugün).
+  testWidgets('altyazı güncel seriyi gösterir, en uzunu değil', (t) async {
+    final tempDir = await t.runAsync(
+      () => Directory.systemTemp.createTemp('lifeos_dash_streak_'),
+    );
+    addTearDown(() async {
+      await t.runAsync(() async {
+        await Hive.deleteFromDisk();
+        await tempDir!.delete(recursive: true);
+      });
+    });
+    await t.runAsync(() async {
+      await HiveService.initForTesting(tempDir!.path);
+      final provider = JournalProvider();
+      final now = DateTime.now();
+      for (final n in [11, 10, 9, 8, 7, 1, 0]) {
+        final ok = await provider.addEntry(
+          JournalEntry.create(
+            date: DateTime(now.year, now.month, now.day - n, 12),
+            title: 'g$n',
+            content: 'seri verisi',
+          ),
+        );
+        expect(ok, isTrue);
+      }
+      provider.dispose();
+    });
+    // Ön koşul: motor iki değeri gerçekten ayrıştırıyor.
+    final r = StreakService.computeOverallStreak(softGap: true);
+    expect(r.currentStreak, 2);
+    expect(r.longestStreak, 5);
+
+    await _pump(t, enabled: true);
+    final l10n = AppLocalizations.of(
+      t.element(find.byType(LifeDashboardScreen)),
+    )!;
+    expect(find.text(l10n.lifeDashboardGoalsStreak(1, 2)), findsOneWidget);
+    expect(find.text(l10n.lifeDashboardGoalsStreak(1, 5)), findsNothing);
     expect(t.takeException(), isNull);
   });
 
