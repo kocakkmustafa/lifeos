@@ -36,6 +36,30 @@ fn is_magnitude_word(w: &str) -> bool {
     )
 }
 
+/// Tek karakterli kesir ("½", "¾"): ayrıştırıcı kesir okumaz; değeri belirsiz sayılır.
+fn is_vulgar_fraction(c: char) -> bool {
+    matches!(
+        c,
+        '½' | '⅓'
+            | '⅔'
+            | '¼'
+            | '¾'
+            | '⅕'
+            | '⅖'
+            | '⅗'
+            | '⅘'
+            | '⅙'
+            | '⅚'
+            | '⅐'
+            | '⅛'
+            | '⅜'
+            | '⅝'
+            | '⅞'
+            | '⅑'
+            | '⅒'
+    )
+}
+
 fn digits(s: &str) -> bool {
     !s.is_empty() && s.bytes().all(|b| b.is_ascii_digit())
 }
@@ -156,6 +180,22 @@ impl<'a> Ctx<'a> {
         self.sym(end) == Some('/')
     }
 
+    /// `i` jetonundan önce "<sayı> -" var mı ("15-20 Aralık"): aralığın ikinci ucu.
+    fn range_before(&self, i: usize) -> bool {
+        i.checked_sub(1).is_some_and(|p| self.sym(p) == Some('-'))
+            && i.checked_sub(2).is_some_and(|p| self.numraw(p).is_some())
+    }
+
+    /// Birimden sonra birimsiz rakam ("5 dolar 50", "1 saat 30", "3 kilo 500"): alt birimi
+    /// yazılmamış kuyruk; atılırsa değer yanlış olur. Ardından birim ya da para gelen sayı
+    /// ayrı alandır ("5 kg 3 saat").
+    fn bare_tail(&self, k: usize) -> bool {
+        self.numraw(k).is_some()
+            && self.unit_at(k + 1).is_none()
+            && self.currency_at(k + 1).is_none()
+            && !self.magnitude_at(k + 1)
+    }
+
     fn half_suffix(&self, j: usize) -> Option<usize> {
         if self.tr() && self.word_is(j, "bucuk") {
             Some(j + 1)
@@ -272,6 +312,14 @@ impl<'a> Ctx<'a> {
 
     /// Sayı (rakamla ya da yazıyla) → (değer, sonraki jeton, tek "on" mu).
     fn num_at(&self, i: usize) -> Option<(Nv, usize, bool)> {
+        // "½ saat", "2½ kg": tek karakterli kesir okunmaz → belirsiz (kesir yok sayılırsa değer yanlış olur).
+        let frac = |k: usize| self.sym(k).is_some_and(is_vulgar_fraction);
+        if frac(i) {
+            return Some((Nv::Amb, i + 1, false));
+        }
+        if self.numraw(i).is_some() && frac(i + 1) {
+            return Some((Nv::Amb, i + 2, false));
+        }
         // ".5 kg", "$.50", ",5 saat": baştaki sıfırı yazılmamış ondalık. Ayırıcının anlamı dile
         // göre değişir (TR'de `.` binlik), tam sayı gibi okumak büyüklüğü bozar → belirsiz.
         // Ayırıcı sözcüğe/sayıya bitişikse ("1 saat,30 dk", "Elma,5 kg") ayraçtır, dokunulmaz.
@@ -322,8 +370,9 @@ impl<'a> Ctx<'a> {
                 j = k;
             }
         }
-        // Aralık ("1-2 kg", "50 - 60 TL") ve kesir ("1/2 kg", "3/4 hour"): payda ayrı sayı değildir, tek değer üretme.
-        let joins = |s: Option<char>| matches!(s, Some('-' | '/'));
+        // Aralık ("1-2 kg", "50 - 60 TL"), kesir ("1/2 kg", "3/4 hour") ve saat:dakika ("1:30 saat"):
+        // ikinci sayı ayrı değer değildir, tek değer üretme.
+        let joins = |s: Option<char>| matches!(s, Some('-' | '/' | '⁄' | ':'));
         let before = i.checked_sub(1).is_some_and(|p| joins(self.sym(p)))
             && i.checked_sub(2).is_some_and(|p| self.numraw(p).is_some());
         let after = joins(self.sym(j)) && self.numraw(j + 1).is_some();
@@ -476,12 +525,20 @@ impl<'a> Ctx<'a> {
         let j = self.ordinal_skip(i + 1);
         let m = lookup_month(self.word(j)?, self.lang)?;
         let (y, ylen) = self.year_after(j + 1, today);
+        // "15-20 Aralık": gün aralığının ucu tek tarih değildir.
+        if self.range_before(i) {
+            return Some((Cand::Amb, j + 1 + ylen - i));
+        }
         Some((date_cand(y, m, d), j + 1 + ylen - i))
     }
 
     fn date_month_day(&self, i: usize, today: LocalDate) -> Option<(Cand<LocalDate>, usize)> {
         let m = lookup_month(self.word(i)?, self.lang)?;
         let d = small(self.numraw(i + 1)?, 2)?;
+        // "Aralık 15-20", "December 15 - 20": gün aralığı tek tarih değildir.
+        if self.sym(i + 2) == Some('-') && self.numraw(i + 3).is_some() {
+            return Some((Cand::Amb, 4));
+        }
         let j = self.ordinal_skip(i + 2);
         if self.unit_at(j).is_some() || self.currency_at(j).is_some() {
             return None;
@@ -642,6 +699,10 @@ impl<'a> Ctx<'a> {
             };
             j += 3;
         }
+        if self.bare_tail(j) {
+            total = Cand::Amb;
+            j += 1;
+        }
         // Göreli zaman süre değildir: "2 saat önce", "3 hours ago", "3 saat sonra",
         // "3 hours later", "3 hours from now".
         let relative = (self.tr() && (self.word_is(j, "once") || self.word_is(j, "sonra")))
@@ -733,6 +794,9 @@ impl<'a> Ctx<'a> {
                 if let Some(end) = self.cents_follow(j) {
                     return Some((Cand::Amb, end - i));
                 }
+                if self.bare_tail(j) {
+                    return Some((Cand::Amb, j + 1 - i));
+                }
                 return Some((Self::amount_cand(&nv, cur), j - i));
             }
         }
@@ -747,6 +811,9 @@ impl<'a> Ctx<'a> {
         }
         if let Some(end) = self.cents_follow(j + 1) {
             return Some((Cand::Amb, end - i));
+        }
+        if self.bare_tail(j + 1) {
+            return Some((Cand::Amb, j + 2 - i));
         }
         // Satır başı "- 250 TL": eksi tutar olabilir; metin ortasındaki ayraç tire ("Yemek - 250 TL") değer sayılır.
         if i == 1 && self.sym(0) == Some('-') {
@@ -763,11 +830,23 @@ impl<'a> Ctx<'a> {
 
     fn quantity_at(&self, i: usize) -> Option<(Cand<Quantity>, usize)> {
         let (nv, j, on) = self.num_at(i)?;
+        // "10 bin adım", "10K steps", "2M kcal": büyüklük eki desteklenmez; "M" metre de okunmaz.
+        if self.magnitude_at(j) {
+            if matches!(self.unit_at(j + 1), Some((UnitKind::Qty(_), _))) {
+                return Some((Cand::Amb, j + 2 - i));
+            }
+            if self.raw(j) == Some("M") {
+                return Some((Cand::Amb, j + 1 - i));
+            }
+        }
         let (UnitKind::Qty(unit), tag) = self.unit_at(j)? else {
             return None;
         };
         if !self.on_ok(on, Some(tag)) || self.is_rate(j + 1) {
             return None;
+        }
+        if self.bare_tail(j + 1) {
+            return Some((Cand::Amb, j + 2 - i));
         }
         let cand = match nv {
             Nv::D(value) => Cand::V(Quantity { value, unit }),

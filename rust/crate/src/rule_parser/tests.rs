@@ -452,6 +452,66 @@ fn codex_p2_slash_fraction_tail() {
     assert_eq!(p("2 kg", Lang::En).quantity, qty("2", Unit::Kg));
 }
 
+/// Karşıt inceleme (TUR 19): birimsiz kuyruk, gün aralığı, tek karakterli kesir yanlış değer üretmez.
+#[test]
+fn adversarial_tail_range_fraction() {
+    for (s, l) in [
+        ("5 dolar 50", Lang::Tr),
+        ("5 lira 50", Lang::Tr),
+        ("$5 50", Lang::En),
+    ] {
+        assert_eq!(p(s, l).amount, Field::Ambiguous, "{s}");
+    }
+    assert_eq!(p("3 kilo 500", Lang::Tr).quantity, Field::Ambiguous);
+    assert_eq!(p("3 kg 500", Lang::En).quantity, Field::Ambiguous);
+    assert_eq!(p("1 saat 30", Lang::Tr).duration_seconds, Field::Ambiguous);
+    assert_eq!(p("2 hours 15", Lang::En).duration_seconds, Field::Ambiguous);
+    for (s, l) in [
+        ("15-20 Aralık", Lang::Tr),
+        ("15 - 20 Aralık", Lang::Tr),
+        ("Aralık 15-20", Lang::Tr),
+        ("December 15-20", Lang::En),
+    ] {
+        assert_eq!(p(s, l).date, Field::Ambiguous, "{s}");
+    }
+    for l in [Lang::En, Lang::Tr, Lang::Auto] {
+        assert_eq!(p("2½ kg", l).quantity, Field::Ambiguous, "{l:?}");
+        assert_eq!(p("½ kg", l).quantity, Field::Ambiguous, "{l:?}");
+        assert_eq!(p("1⁄2 kg", l).quantity, Field::Ambiguous, "{l:?}");
+    }
+    assert_eq!(
+        p("1½ saat 30 dk", Lang::Tr).duration_seconds,
+        Field::Ambiguous
+    );
+    assert_eq!(p("½ hour", Lang::En).duration_seconds, Field::Ambiguous);
+    for (s, l) in [
+        ("10 bin adım", Lang::Tr),
+        ("10K steps", Lang::En),
+        ("2M kcal", Lang::En),
+        ("10M adım", Lang::Auto),
+    ] {
+        assert_eq!(p(s, l).quantity, Field::Ambiguous, "{s}");
+    }
+    assert_eq!(p("1:30 saat", Lang::Tr).duration_seconds, Field::Ambiguous);
+    assert_eq!(p("0:45 hours", Lang::En).duration_seconds, Field::Ambiguous);
+    assert_eq!(p("5 m", Lang::En).quantity, qty("5", Unit::M));
+    // ardından birim/para gelen sayı ayrı alandır; tam biçimler değer kalır
+    assert_eq!(
+        p("1 saat 30 dk", Lang::Tr).duration_seconds,
+        Field::Value(5400)
+    );
+    assert_eq!(p("5 kg 3 saat", Lang::Tr).quantity, qty("5", Unit::Kg));
+    assert_eq!(
+        p("5 kg 3 saat", Lang::Tr).duration_seconds,
+        Field::Value(10800)
+    );
+    assert_eq!(p("20 Aralık", Lang::Tr).date, Field::Value(d(2026, 12, 20)));
+    assert_eq!(
+        p("December 15", Lang::En).date,
+        Field::Value(d(2026, 12, 15))
+    );
+}
+
 /// Codex P2 #4: EN birimlerde yalnız çekimler ("" ve "s"); kelime başı eşleşmesi yok.
 #[test]
 fn codex_p2_en_unit_suffixes() {

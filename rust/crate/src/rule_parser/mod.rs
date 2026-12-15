@@ -12,6 +12,10 @@
 //! ("1 saat,30 dk" süre birleştiricisi; bilinen sınır: "harcadım.50 dollars" $50 okunur);
 //! `.5 Aralık` gibi tarih biçimi kapsam dışıdır; her para birimi 2 ondalıklı
 //! kabul edilir (JPY gibi 0 ondalıklı birimler desteklenmez).
+//! Kesir ("1/2 kg", "2½ kg"), "1:30 saat", birimsiz kuyruk ("5 dolar 50", "1 saat 30"), gün aralığı
+//! ("15-20 Aralık") ve miktarda büyüklük eki ("10 bin adım", "10K steps", "2M kcal") belirsizdir.
+//! Bilinen sınırlar (yanlış değer değil, alan kaybı): sürede büyüklük eki ("5 bin saat") ve `Invalid`
+//! sayı biçimleri ("5,5,5 kg", "1h30m") `Absent` döner; "after/within 2 hours" süre sayılır.
 
 mod civil;
 mod number;
