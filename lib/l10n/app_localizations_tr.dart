@@ -1793,10 +1793,10 @@ class AppLocalizationsTr extends AppLocalizations {
   }
 
   @override
-  String get educationTrackerDetailAppBarFallback => 'Eğitim · Takipçi';
+  String get educationTrackerDetailAppBarFallback => 'Eğitim · Ölçüm';
 
   @override
-  String get educationTrackerDetailNotFound => 'Takipçi bulunamadı.';
+  String get educationTrackerDetailNotFound => 'Ölçüm bulunamadı.';
 
   @override
   String get educationTrackerDetailCurrentProgress => 'GÜNCEL İLERLEME';
@@ -1825,7 +1825,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get educationTrackerDetailDeadline => 'Son tarih';
 
   @override
-  String get educationTrackerDetailHealthScore => 'TAKİPÇİ SAĞLIK PUANI';
+  String get educationTrackerDetailHealthScore => 'ÖLÇÜM SAĞLIK PUANI';
 
   @override
   String educationTrackerDetailScore(Object score) {
@@ -5245,7 +5245,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get settingsRowCategoriesSub => 'Aktif + arşivli takip kategorileri';
 
   @override
-  String get settingsRowTrackersTitle => 'Özel izleyiciler';
+  String get settingsRowTrackersTitle => 'Özel ölçümler';
 
   @override
   String get settingsRowTrackersSub =>
@@ -5315,7 +5315,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String syncBackupsRestored(Object restored, Object skipped) {
-    return '$restored kayıt geri yüklendi, $skipped atlandı (kalıcı silinmiş ya da izleyicisi yok).';
+    return '$restored kayıt geri yüklendi, $skipped atlandı (kalıcı silinmiş ya da ölçümü yok).';
   }
 
   @override
@@ -7917,7 +7917,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get pw2RowRoutines => 'Aktif rutin';
 
   @override
-  String get pw2RowTrackers => 'Özel izleyici';
+  String get pw2RowTrackers => 'Özel ölçüm';
 
   @override
   String get pw2RowAiJournal =>
@@ -9406,10 +9406,10 @@ class AppLocalizationsTr extends AppLocalizations {
   String get educationAnalyticsUnitDays => 'gün';
 
   @override
-  String get trackersTitle => 'İzleyiciler';
+  String get trackersTitle => 'Ölçümler';
 
   @override
-  String get trackersAddTooltip => 'İzleyici ekle';
+  String get trackersAddTooltip => 'Ölçüm ekle';
 
   @override
   String get trackersSegmentActive => 'Etkin';
@@ -9418,10 +9418,10 @@ class AppLocalizationsTr extends AppLocalizations {
   String get trackersSegmentArchived => 'Arşivlenmiş';
 
   @override
-  String get trackersEmptyActive => 'Henüz izleyici yok.';
+  String get trackersEmptyActive => 'Henüz ölçüm yok.';
 
   @override
-  String get trackersEmptyArchived => 'Arşivlenmiş izleyici yok.';
+  String get trackersEmptyArchived => 'Arşivlenmiş ölçüm yok.';
 
   @override
   String get trackersMenuEdit => 'Düzenle';
@@ -9451,10 +9451,10 @@ class AppLocalizationsTr extends AppLocalizations {
   String get trackersInvalidTarget => 'Geçersiz hedef değeri';
 
   @override
-  String get trackersSheetNewTitle => 'Yeni İzleyici';
+  String get trackersSheetNewTitle => 'Yeni Ölçüm';
 
   @override
-  String get trackersSheetEditTitle => 'İzleyiciyi Düzenle';
+  String get trackersSheetEditTitle => 'Ölçümü Düzenle';
 
   @override
   String get trackersFieldTitle => 'Başlık';
@@ -9593,13 +9593,13 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get trackerDetailRestoreExplanation =>
-      'Geri yükleme, aynı değer, tarih ve notu bu takipçiye yeniden ekler.';
+      'Geri yükleme, aynı değer, tarih ve notu bu ölçüme yeniden ekler.';
 
   @override
-  String get trackerDetailTitle => 'İzleyici';
+  String get trackerDetailTitle => 'Ölçüm';
 
   @override
-  String get trackerDetailNotFound => 'İzleyici bulunamadı';
+  String get trackerDetailNotFound => 'Ölçüm bulunamadı';
 
   @override
   String get trackerDetailAddEntryTooltip => 'Kayıt ekle';
@@ -9618,7 +9618,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get trackerDetailDeleteDialogBody =>
-      'Bu, kaydı izleyicinizden kaldıracak.';
+      'Bu, kaydı ölçümünüzden kaldıracak.';
 
   @override
   String get trackerDetailButtonCancel => 'İptal';
@@ -9756,7 +9756,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get archiveDeleteOneBody =>
-      'Bu işlem geri alınamaz. Bu izleyici, kayıtları ve planları silinecek. Buluttan silme bağlantı gerektirir ve doğrulanana kadar beklemede kalır.';
+      'Bu işlem geri alınamaz. Bu ölçüm, kayıtları ve planları silinecek. Buluttan silme bağlantı gerektirir ve doğrulanana kadar beklemede kalır.';
 
   @override
   String archiveDeleteManyTitle(int count) {
@@ -9765,7 +9765,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get archiveDeleteManyBody =>
-      'Bu işlem geri alınamaz. Bu izleyiciler, kayıtları ve planları silinecek. Buluttan silme bağlantı gerektirir ve doğrulanana kadar beklemede kalır.';
+      'Bu işlem geri alınamaz. Bu ölçümler, kayıtları ve planları silinecek. Buluttan silme bağlantı gerektirir ve doğrulanana kadar beklemede kalır.';
 
   @override
   String get archiveRemotePending =>
@@ -11347,7 +11347,7 @@ class AppLocalizationsTr extends AppLocalizations {
       'Kaydedilemedi — metnin kutuda duruyor, tekrar dene.';
 
   @override
-  String get paywallLabelTrackers => 'Takipçiler';
+  String get paywallLabelTrackers => 'Ölçümler';
 
   @override
   String get paywallLabelCrossDomain => 'Alanlar Arası İçgörüler';
@@ -11788,7 +11788,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get routerMissingDateParam => 'Eksik tarih parametresi';
 
   @override
-  String get routerMissingTrackerId => 'Eksik izleyici ID\'si';
+  String get routerMissingTrackerId => 'Eksik ölçüm kimliği';
 
   @override
   String get routerMissingTaskId => 'Eksik görev ID\'si';

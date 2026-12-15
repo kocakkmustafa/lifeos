@@ -552,7 +552,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get yourDataWhereBody =>
-      'LifeOS 将记录保存在此设备上。开启云端同步后，受支持的跟踪记录也会发送到你的账户。存储保护取决于平台和存储类型。';
+      'LifeOS 将记录保存在此设备上。开启云端同步后，受支持的测量记录也会发送到你的账户。存储保护取决于平台和存储类型。';
 
   @override
   String get yourDataAiTitle => 'AI 能看到什么';
@@ -566,7 +566,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get yourDataSyncBody =>
-      '在你为已登录账户开启之前，云端同步保持关闭。同步涵盖受支持的跟踪项目及记录，并非所有区域的完整备份。开启同步或外部数据源前，请先查看隐私详情。';
+      '在你为已登录账户开启之前，云端同步保持关闭。同步涵盖受支持的测量及记录，并非所有区域的完整备份。开启同步或外部数据源前，请先查看隐私详情。';
 
   @override
   String get yourDataProofTitle => '亲自查看';
@@ -1713,10 +1713,10 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get educationTrackerDetailAppBarFallback => '学习 · 跟踪项目';
+  String get educationTrackerDetailAppBarFallback => '学习 · 测量';
 
   @override
-  String get educationTrackerDetailNotFound => '未找到跟踪项目。';
+  String get educationTrackerDetailNotFound => '未找到测量。';
 
   @override
   String get educationTrackerDetailCurrentProgress => '当前进度';
@@ -1745,7 +1745,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get educationTrackerDetailDeadline => '截止日期';
 
   @override
-  String get educationTrackerDetailHealthScore => '跟踪项目健康评分';
+  String get educationTrackerDetailHealthScore => '测量健康评分';
 
   @override
   String educationTrackerDetailScore(Object score) {
@@ -5069,7 +5069,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settingsRowCategoriesSub => '使用中及已归档的追踪分类';
 
   @override
-  String get settingsRowTrackersTitle => '自定义追踪器';
+  String get settingsRowTrackersTitle => '自定义测量';
 
   @override
   String get settingsRowTrackersSub => '用自己的每日指标追踪任何事项';
@@ -5135,7 +5135,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String syncBackupsRestored(Object restored, Object skipped) {
-    return '已恢复 $restored 条记录，跳过 $skipped 条（已永久删除或缺少其追踪项）。';
+    return '已恢复 $restored 条记录，跳过 $skipped 条（已永久删除或缺少其测量）。';
   }
 
   @override
@@ -7659,7 +7659,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get pw2RowRoutines => '进行中的例行事项';
 
   @override
-  String get pw2RowTrackers => '自定义追踪器';
+  String get pw2RowTrackers => '自定义测量';
 
   @override
   String get pw2RowAiJournal => '可用时选择在线 AI 日记分析';
@@ -8251,7 +8251,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get backupPartialScopeNotice =>
-      '仅包含追踪器分类、追踪器条目、追踪器计划、日记条目和删除记录。不包含模块数据库及其他应用数据。这不是完整的 LifeOS 备份。';
+      '仅包含测量分类、测量条目、测量计划、日记条目和删除记录。不包含模块数据库及其他应用数据。这不是完整的 LifeOS 备份。';
 
   @override
   String get backupLocalFileNotice =>
@@ -8375,7 +8375,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get privacySyncTitle => '同步（可选）';
 
   @override
-  String get privacySyncBody1 => '如果为已登录账户启用云同步，支持的追踪器和条目将复制到该账户。';
+  String get privacySyncBody1 => '如果为已登录账户启用云同步，支持的测量和条目将复制到该账户。';
 
   @override
   String get privacySyncBody2 => '同步并非完整备份。更新或删除可能替换各设备上的记录。';
@@ -9070,10 +9070,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get educationAnalyticsUnitDays => '天';
 
   @override
-  String get trackersTitle => '追踪器';
+  String get trackersTitle => '测量';
 
   @override
-  String get trackersAddTooltip => '添加追踪器';
+  String get trackersAddTooltip => '添加测量';
 
   @override
   String get trackersSegmentActive => '进行中';
@@ -9082,10 +9082,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get trackersSegmentArchived => '已归档';
 
   @override
-  String get trackersEmptyActive => '暂无追踪器。';
+  String get trackersEmptyActive => '暂无测量。';
 
   @override
-  String get trackersEmptyArchived => '没有已归档的追踪器。';
+  String get trackersEmptyArchived => '没有已归档的测量。';
 
   @override
   String get trackersMenuEdit => '编辑';
@@ -9115,10 +9115,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get trackersInvalidTarget => '无效目标值';
 
   @override
-  String get trackersSheetNewTitle => '新建追踪器';
+  String get trackersSheetNewTitle => '新建测量';
 
   @override
-  String get trackersSheetEditTitle => '编辑追踪器';
+  String get trackersSheetEditTitle => '编辑测量';
 
   @override
   String get trackersFieldTitle => '标题';
@@ -9255,13 +9255,13 @@ class AppLocalizationsZh extends AppLocalizations {
   String get trackerDetailRestoreEntry => '恢复';
 
   @override
-  String get trackerDetailRestoreExplanation => '恢复会将相同数值、日期和备注重新添加到此追踪器。';
+  String get trackerDetailRestoreExplanation => '恢复会将相同数值、日期和备注重新添加到此测量。';
 
   @override
-  String get trackerDetailTitle => '追踪器';
+  String get trackerDetailTitle => '测量';
 
   @override
-  String get trackerDetailNotFound => '未找到追踪器';
+  String get trackerDetailNotFound => '未找到测量';
 
   @override
   String get trackerDetailAddEntryTooltip => '添加记录';
@@ -9279,7 +9279,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get trackerDetailDeleteDialogTitle => '删除条目？';
 
   @override
-  String get trackerDetailDeleteDialogBody => '这将从追踪器中移除此条目。';
+  String get trackerDetailDeleteDialogBody => '这将从测量中移除此条目。';
 
   @override
   String get trackerDetailButtonCancel => '取消';
@@ -9416,7 +9416,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get archiveDeleteOneBody =>
-      '此操作无法撤销。此追踪器及其条目和计划将被删除。云端删除需要网络连接，确认前会保持待处理状态。';
+      '此操作无法撤销。此测量及其条目和计划将被删除。云端删除需要网络连接，确认前会保持待处理状态。';
 
   @override
   String archiveDeleteManyTitle(int count) {
@@ -9425,7 +9425,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get archiveDeleteManyBody =>
-      '此操作无法撤销。这些追踪器及其条目和计划将被删除。云端删除需要网络连接，确认前会保持待处理状态。';
+      '此操作无法撤销。这些测量及其条目和计划将被删除。云端删除需要网络连接，确认前会保持待处理状态。';
 
   @override
   String get archiveRemotePending => '云端删除尚未确认，请连接网络并重试。';
@@ -10929,7 +10929,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get lifeJournalSaveFailed => '无法保存，文本仍在输入框中，请重试。';
 
   @override
-  String get paywallLabelTrackers => '追踪器';
+  String get paywallLabelTrackers => '测量';
 
   @override
   String get paywallLabelCrossDomain => '跨领域洞察';
@@ -11348,7 +11348,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get routerMissingDateParam => '缺少日期参数';
 
   @override
-  String get routerMissingTrackerId => '缺少追踪器 ID';
+  String get routerMissingTrackerId => '缺少测量 ID';
 
   @override
   String get routerMissingTaskId => '缺少任务 ID';
@@ -14664,7 +14664,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get yourDataWhereBody =>
-      'LifeOS 将记录保存在此设备上。开启云端同步后，受支持的跟踪记录也会发送到你的账户。存储保护取决于平台和存储类型。';
+      'LifeOS 将记录保存在此设备上。开启云端同步后，受支持的测量记录也会发送到你的账户。存储保护取决于平台和存储类型。';
 
   @override
   String get yourDataAiTitle => 'AI 能看到什么';
@@ -14678,7 +14678,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get yourDataSyncBody =>
-      '在你为已登录账户开启之前，云端同步保持关闭。同步涵盖受支持的跟踪项目及记录，并非所有区域的完整备份。开启同步或外部数据源前，请先查看隐私详情。';
+      '在你为已登录账户开启之前，云端同步保持关闭。同步涵盖受支持的测量及记录，并非所有区域的完整备份。开启同步或外部数据源前，请先查看隐私详情。';
 
   @override
   String get yourDataProofTitle => '亲自查看';
@@ -15825,10 +15825,10 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   }
 
   @override
-  String get educationTrackerDetailAppBarFallback => '学习 · 跟踪项目';
+  String get educationTrackerDetailAppBarFallback => '学习 · 测量';
 
   @override
-  String get educationTrackerDetailNotFound => '未找到跟踪项目。';
+  String get educationTrackerDetailNotFound => '未找到测量。';
 
   @override
   String get educationTrackerDetailCurrentProgress => '当前进度';
@@ -15857,7 +15857,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get educationTrackerDetailDeadline => '截止日期';
 
   @override
-  String get educationTrackerDetailHealthScore => '跟踪项目健康评分';
+  String get educationTrackerDetailHealthScore => '测量健康评分';
 
   @override
   String educationTrackerDetailScore(Object score) {
@@ -19181,7 +19181,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get settingsRowCategoriesSub => '使用中及已归档的追踪分类';
 
   @override
-  String get settingsRowTrackersTitle => '自定义追踪器';
+  String get settingsRowTrackersTitle => '自定义测量';
 
   @override
   String get settingsRowTrackersSub => '用自己的每日指标追踪任何事项';
@@ -19247,7 +19247,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String syncBackupsRestored(Object restored, Object skipped) {
-    return '已恢复 $restored 条记录，跳过 $skipped 条（已永久删除或缺少其追踪项）。';
+    return '已恢复 $restored 条记录，跳过 $skipped 条（已永久删除或缺少其测量）。';
   }
 
   @override
@@ -21771,7 +21771,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get pw2RowRoutines => '进行中的例行事项';
 
   @override
-  String get pw2RowTrackers => '自定义追踪器';
+  String get pw2RowTrackers => '自定义测量';
 
   @override
   String get pw2RowAiJournal => '可用时选择在线 AI 日记分析';
@@ -22363,7 +22363,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get backupPartialScopeNotice =>
-      '仅包含追踪器分类、追踪器条目、追踪器计划、日记条目和删除记录。不包含模块数据库及其他应用数据。这不是完整的 LifeOS 备份。';
+      '仅包含测量分类、测量条目、测量计划、日记条目和删除记录。不包含模块数据库及其他应用数据。这不是完整的 LifeOS 备份。';
 
   @override
   String get backupLocalFileNotice =>
@@ -22487,7 +22487,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get privacySyncTitle => '同步（可选）';
 
   @override
-  String get privacySyncBody1 => '如果为已登录账户启用云同步，支持的追踪器和条目将复制到该账户。';
+  String get privacySyncBody1 => '如果为已登录账户启用云同步，支持的测量和条目将复制到该账户。';
 
   @override
   String get privacySyncBody2 => '同步并非完整备份。更新或删除可能替换各设备上的记录。';
@@ -23182,10 +23182,10 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get educationAnalyticsUnitDays => '天';
 
   @override
-  String get trackersTitle => '追踪器';
+  String get trackersTitle => '测量';
 
   @override
-  String get trackersAddTooltip => '添加追踪器';
+  String get trackersAddTooltip => '添加测量';
 
   @override
   String get trackersSegmentActive => '进行中';
@@ -23194,10 +23194,10 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get trackersSegmentArchived => '已归档';
 
   @override
-  String get trackersEmptyActive => '暂无追踪器。';
+  String get trackersEmptyActive => '暂无测量。';
 
   @override
-  String get trackersEmptyArchived => '没有已归档的追踪器。';
+  String get trackersEmptyArchived => '没有已归档的测量。';
 
   @override
   String get trackersMenuEdit => '编辑';
@@ -23227,10 +23227,10 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get trackersInvalidTarget => '无效目标值';
 
   @override
-  String get trackersSheetNewTitle => '新建追踪器';
+  String get trackersSheetNewTitle => '新建测量';
 
   @override
-  String get trackersSheetEditTitle => '编辑追踪器';
+  String get trackersSheetEditTitle => '编辑测量';
 
   @override
   String get trackersFieldTitle => '标题';
@@ -23367,13 +23367,13 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get trackerDetailRestoreEntry => '恢复';
 
   @override
-  String get trackerDetailRestoreExplanation => '恢复会将相同数值、日期和备注重新添加到此追踪器。';
+  String get trackerDetailRestoreExplanation => '恢复会将相同数值、日期和备注重新添加到此测量。';
 
   @override
-  String get trackerDetailTitle => '追踪器';
+  String get trackerDetailTitle => '测量';
 
   @override
-  String get trackerDetailNotFound => '未找到追踪器';
+  String get trackerDetailNotFound => '未找到测量';
 
   @override
   String get trackerDetailAddEntryTooltip => '添加记录';
@@ -23391,7 +23391,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get trackerDetailDeleteDialogTitle => '删除条目？';
 
   @override
-  String get trackerDetailDeleteDialogBody => '这将从追踪器中移除此条目。';
+  String get trackerDetailDeleteDialogBody => '这将从测量中移除此条目。';
 
   @override
   String get trackerDetailButtonCancel => '取消';
@@ -23528,7 +23528,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get archiveDeleteOneBody =>
-      '此操作无法撤销。此追踪器及其条目和计划将被删除。云端删除需要网络连接，确认前会保持待处理状态。';
+      '此操作无法撤销。此测量及其条目和计划将被删除。云端删除需要网络连接，确认前会保持待处理状态。';
 
   @override
   String archiveDeleteManyTitle(int count) {
@@ -23537,7 +23537,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get archiveDeleteManyBody =>
-      '此操作无法撤销。这些追踪器及其条目和计划将被删除。云端删除需要网络连接，确认前会保持待处理状态。';
+      '此操作无法撤销。这些测量及其条目和计划将被删除。云端删除需要网络连接，确认前会保持待处理状态。';
 
   @override
   String get archiveRemotePending => '云端删除尚未确认，请连接网络并重试。';
@@ -25041,7 +25041,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get lifeJournalSaveFailed => '无法保存，文本仍在输入框中，请重试。';
 
   @override
-  String get paywallLabelTrackers => '追踪器';
+  String get paywallLabelTrackers => '测量';
 
   @override
   String get paywallLabelCrossDomain => '跨领域洞察';
@@ -25460,7 +25460,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get routerMissingDateParam => '缺少日期参数';
 
   @override
-  String get routerMissingTrackerId => '缺少追踪器 ID';
+  String get routerMissingTrackerId => '缺少测量 ID';
 
   @override
   String get routerMissingTaskId => '缺少任务 ID';
