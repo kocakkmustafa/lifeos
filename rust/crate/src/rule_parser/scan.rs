@@ -322,10 +322,11 @@ impl<'a> Ctx<'a> {
                 j = k;
             }
         }
-        // Aralık ("1-2 kg", "50 - 60 TL"): tek değer üretme.
-        let before = i.checked_sub(1).is_some_and(|p| self.sym(p) == Some('-'))
+        // Aralık ("1-2 kg", "50 - 60 TL") ve kesir ("1/2 kg", "3/4 hour"): payda ayrı sayı değildir, tek değer üretme.
+        let joins = |s: Option<char>| matches!(s, Some('-' | '/'));
+        let before = i.checked_sub(1).is_some_and(|p| joins(self.sym(p)))
             && i.checked_sub(2).is_some_and(|p| self.numraw(p).is_some());
-        let after = self.sym(j) == Some('-') && self.numraw(j + 1).is_some();
+        let after = joins(self.sym(j)) && self.numraw(j + 1).is_some();
         // Eksi işaretli ("-250 TL": rakama bitişik tire) ve büyüklük ekinden sonra gelen ("5 bin 250 TL") sayı: belirsiz.
         let negative = i
             .checked_sub(1)

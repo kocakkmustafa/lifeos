@@ -422,6 +422,36 @@ fn codex_p2_leading_decimal_separator() {
     assert_eq!(p("0,50 TL", Lang::Tr).amount, amt(50, Currency::Try));
 }
 
+/// Codex P2 #6 (PR #528; bulgu tren #555'te, scan.rs:327): eğik çizgili kesrin paydası ayrı sayı okunmaz.
+#[test]
+fn codex_p2_slash_fraction_tail() {
+    for l in [Lang::En, Lang::Tr, Lang::Auto] {
+        assert_eq!(p("1/2 kg", l).quantity, Field::Ambiguous, "1/2 kg {l:?}");
+        assert_eq!(
+            p("3 / 4 kg", l).quantity,
+            Field::Ambiguous,
+            "3 / 4 kg {l:?}"
+        );
+        assert_eq!(p("1/2 TL", l).amount, Field::Ambiguous, "1/2 TL {l:?}");
+    }
+    for l in [Lang::En, Lang::Auto] {
+        assert_eq!(p("1/2 hour", l).duration_seconds, Field::Ambiguous, "{l:?}");
+        assert_eq!(p("walked 1 1/2 km", l).quantity, Field::Ambiguous, "{l:?}");
+    }
+    for l in [Lang::Tr, Lang::Auto] {
+        assert_eq!(
+            p("1/2 saat yürüdüm", l).duration_seconds,
+            Field::Ambiguous,
+            "{l:?}"
+        );
+    }
+    // birimden sonra gelen eğik çizgi oran (mevcut is_rate); tarih biçimi değişmez
+    assert_eq!(p("5 kg/2 gün", Lang::Tr).quantity, Field::Absent);
+    assert_eq!(p("elma 1/2 ve 2 kg", Lang::Tr).quantity, qty("2", Unit::Kg));
+    assert_eq!(p("03/04/2026", Lang::En).date, Field::Value(d(2026, 3, 4)));
+    assert_eq!(p("2 kg", Lang::En).quantity, qty("2", Unit::Kg));
+}
+
 /// Codex P2 #4: EN birimlerde yalnız çekimler ("" ve "s"); kelime başı eşleşmesi yok.
 #[test]
 fn codex_p2_en_unit_suffixes() {
