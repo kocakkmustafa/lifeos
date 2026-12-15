@@ -1,4 +1,5 @@
 import {
+  ModelOutputError,
   type Provider,
   type Task,
   type TerminalReceipt,
@@ -25,6 +26,56 @@ function zeroGroup(value: unknown, keys: string[]): boolean {
   return Object.entries(value).every(([key, counter]) =>
     keys.includes(key) && zeroCounter(counter)
   );
+}
+const isObject = (v: unknown): v is Record<string, unknown> =>
+  !!v && typeof v === "object" && !Array.isArray(v);
+// Measured usage is trusted only when the known numeric counters are exact
+// non-negative integers within bounds and every known billing dimension is
+// zero. Fields the provider adds later (also nested objects) are ignored; they
+// do not make a measured, receipted request "uncertain". Tier/speed/geo labels
+// stay pinned to the standard values (we request standard_only).
+function usageVerified(usage: unknown, maxOutputTokens: number): boolean {
+  if (!isObject(usage)) return false;
+  // The price table and SQL cost know no tier/speed/region multiplier; any
+  // other label than the standard one is an anomaly: stay uncertain.
+  const label = (v: unknown, allowed: string) =>
+    v === undefined || v === null || v === allowed;
+  return Number.isSafeInteger(usage.input_tokens) &&
+    (usage.input_tokens as number) >= 1 &&
+    (usage.input_tokens as number) <= HAIKU_INPUT_CONTEXT_CEILING &&
+    Number.isSafeInteger(usage.output_tokens) &&
+    (usage.output_tokens as number) >= 0 &&
+    (usage.output_tokens as number) <= maxOutputTokens &&
+    zeroCounter(usage.cache_creation_input_tokens) &&
+    zeroCounter(usage.cache_read_input_tokens) &&
+    zeroGroup(usage.cache_creation, [
+      "ephemeral_5m_input_tokens",
+      "ephemeral_1h_input_tokens",
+    ]) &&
+    zeroGroup(usage.output_tokens_details, ["thinking_tokens"]) &&
+    zeroGroup(usage.server_tool_use, [
+      "web_search_requests",
+      "web_fetch_requests",
+    ]) &&
+    label(usage.service_tier, "standard") && label(usage.speed, "standard") &&
+    label(usage.inference_geo, "global");
+}
+// Extraction output: safe parse plus the task's top-level shape. undefined =
+// unusable (never throws, never echoes the model text).
+function parseTaskJson(task: Task, text: string): unknown {
+  let value: unknown;
+  try {
+    value = JSON.parse(text);
+  } catch {
+    return undefined;
+  }
+  if (!isObject(value)) return undefined;
+  const list = task === "journal_extract"
+    ? "actions"
+    : task === "narrative_extract"
+    ? "items"
+    : "metrics";
+  return Array.isArray(value[list]) ? value : undefined;
 }
 export function createHaikuProvider(options: {
   apiKey: string;
@@ -173,28 +224,7 @@ export function createHaikuProvider(options: {
           wire.requestId && /^req_[A-Za-z0-9]{8,120}$/.test(wire.requestId) &&
           response.model === model &&
           terminalStops.includes(response.stop_reason) &&
-          response.usage && Number.isSafeInteger(response.usage.input_tokens) &&
-          response.usage.input_tokens >= 1 &&
-          response.usage.input_tokens <= HAIKU_INPUT_CONTEXT_CEILING &&
-          Number.isSafeInteger(response.usage.output_tokens) &&
-          response.usage.output_tokens >= 0 &&
-          response.usage.output_tokens <= input.maxOutputTokens &&
-          zeroCounter(response.usage.cache_creation_input_tokens) &&
-          zeroCounter(response.usage.cache_read_input_tokens) &&
-          zeroGroup(response.usage.cache_creation, [
-            "ephemeral_5m_input_tokens",
-            "ephemeral_1h_input_tokens",
-          ]) &&
-          zeroGroup(response.usage.output_tokens_details, [
-            "thinking_tokens",
-          ]) &&
-          zeroGroup(response.usage.server_tool_use, [
-            "web_search_requests",
-            "web_fetch_requests",
-          ]) &&
-          [undefined, "standard"].includes(response.usage.service_tier) &&
-          [undefined, "standard"].includes(response.usage.speed) &&
-          [undefined, "global"].includes(response.usage.inference_geo),
+          usageVerified(response.usage, input.maxOutputTokens),
       );
       if (terminalReady) {
         const receipt: TerminalReceipt = {
@@ -208,24 +238,42 @@ export function createHaikuProvider(options: {
         };
         input.onTerminal?.(receipt);
       }
+      // Verified usage + receipt but the model declined: the spend is real and
+      // known, so the handler settles it and shows a clear message.
+      if (terminalReady && response.stop_reason === "refusal") {
+        throw new ModelOutputError("model_refused", {
+          inputTokens: response.usage.input_tokens,
+          outputTokens: response.usage.output_tokens,
+        });
+      }
+      if (!terminalReady) throw new Error("provider_output");
+      // Verified receipt and usage, but not a complete usable answer
+      // (truncated, tool_use, unexpected content shape): spend is known.
       if (
-        !terminalReady || response.model !== model ||
         response.stop_reason !== "end_turn" ||
         !Array.isArray(response.content) || response.content.length !== 1 ||
         response.content[0].type !== "text" ||
-        typeof response.content[0].text !== "string" ||
-        !response.usage || !Number.isSafeInteger(response.usage.input_tokens) ||
-        !Number.isSafeInteger(response.usage.output_tokens) ||
-        response.usage.input_tokens < 1 ||
-        response.usage.input_tokens > HAIKU_INPUT_CONTEXT_CEILING ||
-        response.usage.output_tokens < 0 ||
-        response.usage.output_tokens > input.maxOutputTokens ||
-        (response.usage.cache_creation_input_tokens ?? 0) !== 0 ||
-        (response.usage.cache_read_input_tokens ?? 0) !== 0
-      ) throw new Error("provider_output");
+        typeof response.content[0].text !== "string"
+      ) {
+        throw new ModelOutputError("model_output_invalid", {
+          inputTokens: response.usage.input_tokens,
+          outputTokens: response.usage.output_tokens,
+        });
+      }
       const text = response.content[0].text;
+      const usage = {
+        inputTokens: response.usage.input_tokens as number,
+        outputTokens: response.usage.output_tokens as number,
+      };
+      let result: unknown = text;
+      if (input.task !== "ask") {
+        result = parseTaskJson(input.task, text);
+        if (result === undefined) {
+          throw new ModelOutputError("model_output_invalid", usage);
+        }
+      }
       return {
-        result: input.task === "ask" ? text : JSON.parse(text),
+        result,
         inputTokens: response.usage.input_tokens,
         outputTokens: response.usage.output_tokens,
       };

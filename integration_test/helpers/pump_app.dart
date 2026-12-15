@@ -33,6 +33,7 @@ Future<void> pumpApp(WidgetTester tester) async {
   // widget and persistence coverage. The seed must happen after boot because
   // MigrationRunner owns the authoritative onboarding-version calculation
   // and can legitimately rewrite `onboardingCompleted` during startup.
+  await HiveService.writeAgeDeclaration('adult');
   await HiveService.writeMedicalDisclaimerAccepted(true);
   await HiveService.writeOnboardingCompleted(true);
   router.go('/home');
