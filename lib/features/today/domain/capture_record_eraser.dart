@@ -262,12 +262,18 @@ class CaptureRecordEraser {
     // kapsamını çözer; bu yüzden nesil her guard gövdesinde yeniden denetlenir
     // ve değişmişse silme + sonraki adımlar atlanır (bool: silindi mi).
     final gen = ScopeService.generation;
-    Future<bool> guarded(String id, Future<void> Function() delete) {
+    Future<bool> lockedBody(String id, Future<void> Function() body) {
       return RecordErasureHook.guard<bool>([id], () async {
         if (ScopeService.generation != gen) return false;
+        await body();
+        return true;
+      });
+    }
+
+    Future<bool> guarded(String id, Future<void> Function() delete) {
+      return lockedBody(id, () async {
         await delete();
         await RecordErasureHook.erased(id);
-        return true;
       });
     }
 
@@ -310,12 +316,24 @@ class CaptureRecordEraser {
           // Kabul edilen risk: deftersiz eski hücrede silme sonrası düşüm
           // çökerse toplam fazla kalır (yeniden denemede kayıt yok → düşüm
           // tekrarlanmaz; çift düşmeye tercih edilen daha zararsız yön).
-          if (!await guarded(f.id, () async {
+          // Deftersiz dalda giriş gövdede yeniden okunur (eşzamanlı ikinci silme
+          // girişi çoktan silmişse düşüm yapılmaz) ve `erased` düşümden ÖNCE
+          // çağrılır (düşüm çökse de kanca atlanmaz).
+          if (!await lockedBody(f.id, () async {
             if (await _hasLedger(day)) {
               await _removeSpending(day, f.id, f.amount);
               await _s.deleteFinanceEntry(f.id, day);
+              await RecordErasureHook.erased(f.id);
             } else {
+              final still = (await _s.financeEntries(
+                day,
+              )).any((e) => e.id == f.id);
+              if (!still) {
+                found = false;
+                return;
+              }
               await _s.deleteFinanceEntry(f.id, day);
+              await RecordErasureHook.erased(f.id);
               await _removeSpending(day, f.id, f.amount);
             }
           })) {
@@ -334,23 +352,33 @@ class CaptureRecordEraser {
           }
         }
       case EraseKind.mood:
-        final c = await _s.brainCell('mood:${_key(day)}');
-        // mood_checkin ile yazılmış kullanıcı check-in'i bizim kaydımız değil.
-        if (c == null || c.data['source'] != _qc || !_eq(_val(c), a)) {
-          found = false;
-          break;
-        }
-        final d = c.data;
-        bool filled(Object? v) =>
-            v is String ? v.trim().isNotEmpty : v is List && v.isNotEmpty;
-        // Aynı gün hücresinde kullanıcının notu/şükrü/faktörü varsa onu da
-        // götürürdük: dokunma.
-        if (filled(d['note']) ||
-            filled(d['gratitude']) ||
-            filled(d['factors'])) {
+        // Okuma + silme kilit ve nesil denetimli gövdede (hesap değişirse
+        // yeni hesabın hücresi silinmez).
+        var userData = false;
+        final mid = 'mood:${_key(day)}';
+        if (!await lockedBody(mid, () async {
+          final c = await _s.brainCell(mid);
+          // mood_checkin ile yazılmış kullanıcı check-in'i bizim kaydımız değil.
+          if (c == null || c.data['source'] != _qc || !_eq(_val(c), a)) {
+            found = false;
+            return;
+          }
+          final d = c.data;
+          bool filled(Object? v) =>
+              v is String ? v.trim().isNotEmpty : v is List && v.isNotEmpty;
+          // Aynı gün hücresinde kullanıcının notu/şükrü/faktörü varsa onu da
+          // götürürdük: dokunma.
+          if (filled(d['note']) ||
+              filled(d['gratitude']) ||
+              filled(d['factors'])) {
+            userData = true;
+            return;
+          }
+          await _s.removeBrainCell(c.id);
+        })) {
           return CaptureEraseOutcome.blocked;
         }
-        await _s.removeBrainCell(c.id);
+        if (userData) return CaptureEraseOutcome.blocked;
       case EraseKind.lab:
         final id = spec.labId;
         if (id == null || !await _s.bloodworkExists(id)) {
