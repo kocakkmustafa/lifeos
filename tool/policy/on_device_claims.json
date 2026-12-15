@@ -1,0 +1,35 @@
+{
+  "version": 1,
+  "_comment": "Y5: 'AI runs on the device / data never leaves the device' claims. A claim is a violation only while the on-device AI fact (local model runner dependency or model asset) is false. Allowed phrases are removed before matching.",
+  "fact": {
+    "runner_regex": "^(flutter_gemma|tflite|tflite_flutter|onnxruntime|mediapipe|llama)",
+    "model_asset_extensions": [".tflite", ".gguf", ".task", ".litertlm", ".onnx"],
+    "model_asset_root": "assets"
+  },
+  "scan_files": ["README.md", "docs/privacy_policy.md", "docs/terms_of_service.md", "docs/store/**/*.md", "tool/store_claims.json"],
+  "out_of_scope_docs": ["docs/design/**", "docs/yula-execution/**", "docs/competitive-analysis-*.md", "other historical/internal docs not listed in scan_files"],
+  "arb_sources": ["lib/l10n/app_en.arb", "lib/l10n/app_tr.arb"],
+  "arb_glob_all_languages": "lib/l10n/app_*.arb",
+  "ai_context_regex": "\\bAI\\b|\\bA\\.I\\.|yapay\\s+zek|\\binference\\b|\\bLLM\\b",
+  "context_window": 150,
+  "claims": [
+    { "id": "en-on-device-ai", "lang": "en", "regex": "\\bon[- ]device\\s+(?:AI|LLM|model|inference|intelligence|assistant)\\b" },
+    { "id": "en-ai-runs-on-device", "lang": "en", "regex": "\\b(?:AI|inference|LLM|model)\\b[^.;\\n]{0,40}?\\b(?:runs?|running|processed|processing|works|executes?|generated|computed)\\b[^.;\\n]{0,25}?\\bon[- ](?:the |your |this )?device\\b" },
+    { "id": "en-never-leaves-device", "lang": "en", "needs_ai_context": true, "regex": "\\bnever leaves? (?:the |your |this )?device\\b|\\bdoes(?:n't| not) leave (?:the |your |this )?device\\b" },
+    { "id": "tr-cihaz-ici-ai", "lang": "tr", "regex": "\\bcihaz[- ]?(?:içi|üstü|ici)\\s+(?:AI|yapay\\s+zek[aâ]|model|LLM)" },
+    { "id": "tr-ai-cihazda", "lang": "tr", "regex": "\\b(?:AI|yapay\\s+zek[aâ]\\w*|model\\w*)\\b[^.;\\n]{0,40}?\\bcihazda\\b" },
+    { "id": "tr-cihazdan-cikmaz", "lang": "tr", "needs_ai_context": true, "regex": "cihazdan\\s+(?:dışarı\\s+)?(?:çıkmaz|çıkmıyor|ayrılmaz)" }
+  ],
+  "allowed_phrases": [
+    "rule[- ]based (?:local )?parser",
+    "kural tabanlı yerel ayrıştırıcı",
+    "on[- ]device (?:receipt (?:text )?(?:recognition|scan\\w*)|OCR|text recognition)",
+    "cihazda (?:fiş|makbuz)(?: metni)? tanıma",
+    "(?:on[- ]device )?crisis (?:capture|detection)",
+    "kriz yakalama",
+    "deterministic on[- ]device parsing",
+    "on[- ]device `?OfflineParseService`?",
+    "OfflineParseService",
+    "no on[- ]device (?:AI )?model(?: ships)?"
+  ]
+}

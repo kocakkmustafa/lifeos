@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "_comment": "Banking-integration language is forbidden (no bank connection exists). Hard patterns for en and tr only. 'bank transfer' / 'banka havalesi' are legitimate finance categories and are not matched.",
+  "scope": ["README.md", "docs/**/*.md", "tool/store_claims.json", "lib/l10n/app_en.arb", "lib/l10n/app_tr.arb"],
+  "patterns": [
+    { "lang": "en", "regex": "connect(?:ing)? (?:your|a|the) bank", "id": "en-connect-your-bank" },
+    { "lang": "en", "regex": "link(?:ing)? (?:your|a|the) bank(?: account)?", "id": "en-link-your-bank" },
+    { "lang": "en", "regex": "open banking", "id": "en-open-banking" },
+    { "lang": "tr", "regex": "bankanı\\s+bağla", "id": "tr-bankani-bagla" },
+    { "lang": "tr", "regex": "banka\\s+hesab\\w*\\s+bağla", "id": "tr-banka-hesabini-bagla" },
+    { "lang": "tr", "regex": "açık\\s+bankacılık", "id": "tr-acik-bankacilik" }
+  ],
+  "out_of_scope": "Other languages (de, es, es_419, fr, hi, id, it, ja, ko, pl, pt, pt_BR, zh, ar) are not covered by this list; the pattern list for them is pending legal review."
+}

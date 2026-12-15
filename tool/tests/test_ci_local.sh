@@ -116,6 +116,11 @@ CI_LOCAL_COVERAGE_DIR="$TMP/cov/out" FLUTTER="$TMP/cov/bin/flutter" bash "$ROOT/
   && [ "$(sed -n 2p "$TMP/cov.calls")" = "test --reporter compact --concurrency=1 --coverage --coverage-path $TMP/cov/out/a2.info --tags nested-flutter" ] \
   && ok "kapsama: iki aşama da --coverage-path alır" || bad "kapsama bayrakları"
 
+# 13) LIFE-090a: step_gates politika denetimini ve testini çağırır, çıkış kodu rc=1 ile yayılır.
+gates="$(sed -n '/^step_gates()/,/^}/p' "$ROOT/tool/ci_local.sh")"
+{ echo "$gates" | grep -q 'python3 -I tool/policy_check.py || rc=1' && echo "$gates" | grep -q 'python3 tool/tests/test_policy_check.py || rc=1'; } \
+  && ok "step_gates policy_check + testini çağırır" || bad "step_gates policy_check çağrısı yok"
+
 # Geçici dizin ($TMP) küçüktür ve işletim sistemi temizler; silme bilerek yapılmaz (rm -r yasağı).
 [ "$fail" -eq 0 ] && echo "ci_local sözleşme testi: TEMİZ" || echo "ci_local sözleşme testi: DÜŞTÜ"
 exit "$fail"

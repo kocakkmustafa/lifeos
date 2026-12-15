@@ -55,6 +55,9 @@ jobs:
       - name: Run honesty and legal page parity checks
         run: |
           bash tool/honesty_check.sh
+          # LIFE-090a: Y4/Y5/Y11 + banka dili politika denetimi (stdlib, ağ yok).
+          python3 -I tool/policy_check.py
+          python3 tool/tests/test_policy_check.py
           # Use the runner's existing Node only. No setup/install/download fallback.
           command -v node >/dev/null || { echo "Node is required for legal parity" >&2; exit 1; }
           node -e "if (Number(process.versions.node.split('.')[0]) < 18) { console.error('Node >=18 is required'); process.exit(1); }"

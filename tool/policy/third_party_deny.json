@@ -1,0 +1,41 @@
+{
+  "version": 1,
+  "_comment": "Y4: advertising / analytics / attribution SDKs. A match is a hard violation. pub_names are exact pubspec.lock package names; native_regex is matched (case-insensitive, search) against Podfile(.lock) pod names and Gradle 'group:artifact' coordinates; trace_keys are manifest/plist/Gradle traces.",
+  "pub_names": [
+    "firebase_analytics", "firebase_crashlytics", "firebase_performance", "firebase_remote_config", "firebase_ads",
+    "google_mobile_ads", "admob_flutter", "google_analytics", "appsflyer_sdk", "mixpanel_flutter", "amplitude_flutter",
+    "posthog_flutter", "branch_sdk", "flutter_branch_sdk", "adjust_sdk", "facebook_app_events", "facebook_audience_network",
+    "singular_flutter_sdk", "kochava_tracker", "flutter_segment", "analytics_flutter", "unity_ads_plugin", "applovin_max",
+    "ironsource_mediation", "appodeal_flutter", "startapp_sdk", "clarity_flutter", "matomo_tracker", "flutter_facebook_auth_analytics"
+  ],
+  "native_regex": [
+    "firebase[/\\-_ ]?(analytics|crashlytics|performance|ads)",
+    "google[-_ ]mobile[-_ ]ads",
+    "play-services-ads",
+    "play-services-analytics",
+    "appsflyer",
+    "mixpanel",
+    "amplitude",
+    "posthog",
+    "(^|[:/._-])branch(io)?($|[:/._-])",
+    "(^|[:/._-])adjust($|[:/._-])",
+    "facebook[-_ ]?(core|sdk|analytics|audience)",
+    "singular",
+    "kochava",
+    "segment[-_ ]analytics",
+    "unity[-_ ]?ads",
+    "applovin",
+    "ironsource",
+    "appodeal"
+  ],
+  "trace_keys": [
+    { "glob": "ios/**/*.plist", "regex": "NSUserTrackingUsageDescription", "why": "ATT tracking prompt string" },
+    { "glob": "ios/**/*.plist", "regex": "GADApplicationIdentifier", "why": "AdMob app id" },
+    { "glob": "ios/**/*.plist", "regex": "SKAdNetworkItems", "why": "ad attribution network list" },
+    { "glob": "android/**/AndroidManifest.xml", "regex": "com\\.google\\.android\\.gms\\.permission\\.AD_ID", "unless_regex": "tools:node=\"remove\"", "why": "advertising id permission (allowed only when removed)" },
+    { "glob": "android/**/AndroidManifest.xml", "regex": "com\\.google\\.android\\.gms\\.ads\\.APPLICATION_ID", "why": "AdMob app id" },
+    { "glob": "android/**/*.gradle*", "regex": "com\\.google\\.gms\\.google-services|com\\.google\\.firebase\\.crashlytics", "why": "Google services / Crashlytics gradle plugin" },
+    { "glob": "android/**/google-services.json", "regex": "", "why": "Firebase config file present" },
+    { "glob": "ios/**/GoogleService-Info.plist", "regex": "", "why": "Firebase config file present" }
+  ]
+}
