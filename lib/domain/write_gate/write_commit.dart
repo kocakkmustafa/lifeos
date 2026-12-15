@@ -161,6 +161,8 @@ Future<_TargetState> _classify(StoreExecutor ex, Map<String, Object?> e) async {
 /// aynı ms'de sil+yeniden oluştur (revision 1) ayırt edilemez. (3) brain yükü
 /// yalnız {kind, localDay}'dir; aynı değeri yazan araya giren yazım ayırt
 /// edilemez, bu yüzden denetim hedefler arası hep-ya-hiçtir.
+/// Ters bilgisi boş satırda ileri tamamlama KASITLI olarak denetimsizdir
+/// (yalnız `eraseInverseForRecord` sonrası ulaşılır; geri alma engelli).
 Future<List<String>> inverseConflicts(StoreExecutor ex, JournalEntry j) async {
   final bad = <String>[];
   // Ters bilgisi boş satırda parmak izi yok: burada denetim yok. Sürdürmede

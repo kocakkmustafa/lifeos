@@ -1,0 +1,56 @@
+/// LIFE-099c2a — açılış sırası yardımcısı (ÇAĞRILABİLİR, BAĞLANMAMIŞ; bağlama
+/// c2b dilimindedir). Sıra: önce saklama (30 gün geçen ters bilgi boşaltılır),
+/// sonra Recovery. Saklama yalnız applied/rolledBack/failed satırlara dokunur;
+/// intent/compensating satırlar Recovery'ye ters bilgisiyle ulaşır.
+library;
+
+import 'package:lifeos/data/repositories/drift_write_journal_store.dart';
+import 'package:lifeos/domain/write_gate/recovery.dart';
+import 'package:lifeos/domain/write_gate/store_executor.dart';
+
+/// Açılış saklama süresi (Dayanak LIFE-099 yol satırı).
+const Duration kInverseRetention = Duration(days: 30);
+
+class WriteGateStartupResult {
+  const WriteGateStartupResult({
+    required this.purgedRows,
+    required this.processedRows,
+    this.purgeFailed = false,
+  });
+
+  /// Saklama (purge) adımı hata verdi; Recovery yine de çalıştı, ters bilgi
+  /// boşaltılamadı (çağıran yeniden dener/raporlar).
+  final bool purgeFailed;
+
+  /// Ters bilgisi boşaltılan satır sayısı.
+  final int purgedRows;
+
+  /// Recovery'nin işlediği (denediği) satır sayısı; tamamlanan/geri alınan
+  /// sayısı DEĞİL (bir satır failed ya da geçici hatayla intent kalabilir).
+  final int processedRows;
+}
+
+/// `purgeInverseOlderThan(30 gün)` sonra `Recovery.run`. Purge hatası
+/// Recovery'yi engellemez; hata sonuçta `purgeFailed: true` olarak görünür.
+Future<WriteGateStartupResult> runWriteGateStartup({
+  required DriftWriteJournalStore journal,
+  required StoreExecutor executor,
+  required PendingPlanLookup planFor,
+  required DateTime now,
+  Duration retention = kInverseRetention,
+}) async {
+  var purged = 0;
+  var purgeFailed = false;
+  try {
+    purged = await journal.purgeInverseOlderThan(retention, now: now);
+  } on Exception {
+    // Saklama başarısızsa Recovery yine de çalışır; hata bayrakla bildirilir.
+    purgeFailed = true;
+  }
+  final processed = await Recovery.run(executor, planFor);
+  return WriteGateStartupResult(
+    purgedRows: purged,
+    processedRows: processed,
+    purgeFailed: purgeFailed,
+  );
+}
