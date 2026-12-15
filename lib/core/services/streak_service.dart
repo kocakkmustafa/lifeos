@@ -132,6 +132,9 @@ class StreakService {
   ///   (inclusive) is neutral (neither breaks nor counts).
   /// [pausedRanges] — closed pause intervals (kept after resume, so the
   ///   pre-pause streak continues across the paused days).
+  /// [isPaused] — optional per-day pause predicate (e.g. the habit screen's
+  ///   `StreakPreferences.pausedPredicate`); a day is paused if any of
+  ///   [pausedSince], [pausedRanges] or this predicate says so.
   static StreakResult calculateStreak({
     required List<DayActivity> activities,
     required Map<String, UserStatus> dayStatuses,
@@ -141,6 +144,7 @@ class StreakService {
     bool softGap = false,
     String? pausedSince,
     List<StreakPauseRange> pausedRanges = const [],
+    bool Function(DateTime day)? isPaused,
   }) {
     final today = now ?? DateTime.now();
     final todayKey = dateKeyFromDate(today);
@@ -167,7 +171,8 @@ class StreakService {
           (pausedSince != null &&
               key.compareTo(pausedSince) >= 0 &&
               key.compareTo(todayKey) <= 0) ||
-          pausedRanges.any((r) => r.contains(key));
+          pausedRanges.any((r) => r.contains(key)) ||
+          (isPaused != null && isPaused(date));
 
       var dayType = paused
           ? StreakDayType.paused

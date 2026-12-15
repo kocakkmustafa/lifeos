@@ -1,5 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:hive_ce/hive.dart';
+import 'package:lifeos/core/services/streak_service.dart';
+import 'package:lifeos/core/utils/date_keys.dart';
 import 'package:lifeos/features/life/domain/models/habit_models.dart';
 import 'package:lifeos/core/security/encrypted_box_opener.dart';
 import 'package:lifeos/core/storage/private_data_lifetime.dart';
@@ -172,38 +174,31 @@ class HabitRepository {
     final today = DateTime(clock.year, clock.month, clock.day);
     bool paused(DateTime d) => isPaused != null && isPaused(d);
 
-    // Current streak (duraklatılmış gün atlanır: ne kırar ne sayılır)
-    int currentStreak = 0;
-    // YENİ-64: bugün henüz işaretsizse (ve duraklatılmamışsa) bugün seriyi
-    // kırmaz; sayım dünden başlar.
-    final todayKey = '${habit.id}_${today.toIso8601String().split('T').first}';
-    DateTime checkDate = (!paused(today) && !_logs.containsKey(todayKey))
-        ? DateTime(today.year, today.month, today.day - 1)
-        : today;
+    // YENİ-67: güncel seri ana ekranla AYNI D5 kuralından gelir (yumuşak
+    // boşluk + duraklatma + bugün beklemede). dayStatuses boş: dinlenme/hasta
+    // beyanı alışkanlıkta yok.
     final earliest = logs
         .map((l) => DateTime(l.date.year, l.date.month, l.date.day))
         .reduce((a, b) => a.isBefore(b) ? a : b);
-    while (!checkDate.isBefore(earliest)) {
-      if (paused(checkDate)) {
-        checkDate = DateTime(
-          checkDate.year,
-          checkDate.month,
-          checkDate.day - 1,
-        );
-        continue;
-      }
-      final key = '${habit.id}_${checkDate.toIso8601String().split('T').first}';
-      if (_logs.containsKey(key)) {
-        currentStreak++;
-        checkDate = DateTime(
-          checkDate.year,
-          checkDate.month,
-          checkDate.day - 1,
-        );
-      } else {
-        break;
-      }
-    }
+    final spanDays =
+        DateTime.utc(today.year, today.month, today.day)
+            .difference(
+              DateTime.utc(earliest.year, earliest.month, earliest.day),
+            )
+            .inDays +
+        1;
+    final currentStreak = StreakService.calculateStreak(
+      activities: [
+        for (final l in logs)
+          DayActivity(dateKey: dateKeyFromDate(l.date), hasActivity: true),
+      ],
+      dayStatuses: const {},
+      currentStatus: UserStatus.active,
+      now: clock,
+      softGap: true,
+      isPaused: isPaused,
+      maxDaysBack: spanDays < 1 ? 1 : spanDays,
+    ).currentStreak;
 
     // Longest streak (duraklatılmış günün logu sayılmaz; aradaki tümü
     // duraklatılmış günler seriyi birleştirir)
@@ -319,7 +314,10 @@ class HabitRepository {
     return HabitStats(
       habit: habit,
       currentStreak: currentStreak,
-      longestStreak: longestStreak,
+      // Yumuşak boşlukla köprülenen güncel seri en uzundan büyük görünmesin.
+      longestStreak: longestStreak > currentStreak
+          ? longestStreak
+          : currentStreak,
       completionRate: completionRate,
       totalCompletions: logs.length,
       weekCompletions: weekCompletions,
