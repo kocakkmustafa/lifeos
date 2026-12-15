@@ -235,8 +235,6 @@ class CaptureRecordEraser {
           final contrib = c?.data['contributions'];
           if (f != null && contrib is Map && contrib.containsKey(f.id)) {
             out.add('brain');
-          } else if (f == null && await _orphanContribution(day, a) != null) {
-            out.add('brain'); // ana kayıt gitmiş, katkı yetim kalmış
           }
         }
       case EraseKind.mood:
@@ -295,17 +293,34 @@ class CaptureRecordEraser {
       case EraseKind.expense:
         final f = (await _finance(spec, 'expense')).entry;
         if (f == null) {
+          // Kayıt yok: katkıya dokunulmaz (tutar eşleşmesiyle katkı silinmez;
+          // katkı kimliğe bağlıdır, kayıt silinmeden önce düşülür).
           found = false;
-          // Önceki silme ana kaydı götürüp türevde fırlattıysa yetim katkıyı
-          // temizle (idempotent onarım).
-          await _repairOrphanSpending(day, a);
         } else {
-          // Önce ana kayıt, sonra türev (diğer türlerle aynı sıra): nesil
-          // değişip silme atlanırsa beyin katkısı düşülmez.
-          if (!await guarded(f.id, () => _s.deleteFinanceEntry(f.id, day))) {
+          // Katkı defteri finans KİMLİĞİYLE tutulur: katkı düşümü kimlikle
+          // idempotenttir. Sıra, KAYIT KİLİDİ İÇİNDE: nesil denetimi → katkı
+          // düşümü → kayıt silme. Silme fırlatırsa kayıt durur, yeniden
+          // denemede aynı kimlik no-op düşer ve silme tamamlanır (yetim/çift
+          // düşme yok). Kilit beklerken hesap değişirse gövde hiç çalışmaz.
+          // Beyin hücresi depoları kayıt kilidini almaz: iç içe kilit yok.
+          // Eski (deftersiz, toplamlı) hücrede düşüm kimlikle idempotent
+          // olamaz: sıra yine kilit GÖVDESİNDE, nesil denetiminden sonra:
+          // önce kayıt silinir, sonra aynı gövdede düşülür; düşüm fırlatırsa
+          // hata yükselir. Defter kararı gövde içinde yeniden okunur.
+          // Kabul edilen risk: deftersiz eski hücrede silme sonrası düşüm
+          // çökerse toplam fazla kalır (yeniden denemede kayıt yok → düşüm
+          // tekrarlanmaz; çift düşmeye tercih edilen daha zararsız yön).
+          if (!await guarded(f.id, () async {
+            if (await _hasLedger(day)) {
+              await _removeSpending(day, f.id, f.amount);
+              await _s.deleteFinanceEntry(f.id, day);
+            } else {
+              await _s.deleteFinanceEntry(f.id, day);
+              await _removeSpending(day, f.id, f.amount);
+            }
+          })) {
             return CaptureEraseOutcome.blocked;
           }
-          await _removeSpending(day, f.id, f.amount);
         }
       case EraseKind.income:
         final r = await _finance(spec, 'income');
@@ -362,27 +377,10 @@ class CaptureRecordEraser {
     }
   }
 
-  /// Harcama girişi artık yokken beyin hücresinde kalan, tutarı [amount] olan
-  /// yetim katkının kimliği (en fazla biri); yoksa null. Yalnız katkı defterli
-  /// hücre taranır; canlı girişlerin katkısına dokunulmaz.
-  Future<String?> _orphanContribution(DateTime day, double? amount) async {
-    if (amount == null) return null;
+  /// Harcama hücresi finans kimliğiyle katkı defteri taşıyor mu.
+  Future<bool> _hasLedger(DateTime day) async {
     final c = await _s.brainCell(_s.spendingCellId(day));
-    final raw = c?.data['contributions'];
-    if (raw is! Map) return null;
-    final live = {for (final e in await _s.financeEntries(day)) e.id};
-    for (final e in raw.entries) {
-      if (!live.contains('${e.key}') &&
-          _eq((e.value as num).toDouble(), amount)) {
-        return '${e.key}';
-      }
-    }
-    return null;
-  }
-
-  Future<void> _repairOrphanSpending(DateTime day, double? amount) async {
-    final id = await _orphanContribution(day, amount);
-    if (id != null) await _removeSpending(day, id, amount!);
+    return c != null && c.data['contributions'] is Map;
   }
 
   /// AD-06: katkı defteri varsa o girdinin katkısı düşülür, yoksa tutar.

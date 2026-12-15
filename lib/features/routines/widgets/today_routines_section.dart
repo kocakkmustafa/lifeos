@@ -7,6 +7,7 @@ import 'package:go_router/go_router.dart';
 
 import 'package:lifeos/core/services/review_prompt_service.dart';
 import 'package:lifeos/core/services/routine_repository.dart';
+import 'package:lifeos/core/services/streak_preferences.dart';
 import 'package:lifeos/features/health/integrations/routine_health_sync.dart';
 import 'package:lifeos/features/routines/domain/routine_frequency_label.dart';
 import 'package:lifeos/features/routines/routines_list_screen.dart';
@@ -33,6 +34,8 @@ class TodayRoutinesSection extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context)!;
     final async = ref.watch(activeRoutinesProvider);
+    final showStreak =
+        ref.watch(streakPreferencesProvider).value?.enabled ?? false;
 
     return async.when(
       loading: () => const SizedBox.shrink(),
@@ -72,7 +75,8 @@ class TodayRoutinesSection extends ConsumerWidget {
                 name: r.name,
                 meta:
                     '${_moduleLabel(l10n, r.moduleType)} · ${RoutineFrequency.label(l10n, r.frequency)}',
-                isKind: r.streakType == 'flexible',
+                // D5 (LIFE-130): esnek-seri ipucu yalnız seri tercihi açıkken.
+                isKind: showStreak && r.streakType == 'flexible',
                 // 2.6: HealthKit/Health Connect ile otomatik tamamlanan
                 // rutinler (metadata'da healthSource) görünür rozet alır.
                 isHealthTracked:

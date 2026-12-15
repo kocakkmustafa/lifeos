@@ -28,6 +28,12 @@ import { serviceKeyFor } from "../_shared/service_key.ts";
 import type { GoogleServiceAccountKey } from "../_shared/types.ts";
 import { createRtdnHandler } from "./handler.ts";
 import { createPushOidcVerifier } from "./oidc.ts";
+import { isVerifyPath, sessionUserFrom } from "../_shared/user_auth.ts";
+import { storeTimeout } from "../_shared/store_http.ts";
+import {
+  acknowledgeSubscription,
+  createGoogleVerifyHandler,
+} from "./purchase_verify.ts";
 
 const GOOGLE_PLAY_PACKAGE_NAME = Deno.env.get("GOOGLE_PLAY_PACKAGE_NAME") ??
   "com.mustafakaankocak.lifeos";
@@ -73,29 +79,71 @@ const verifyPushOidc = createPushOidcVerifier({
 
 // ─── HTTP entry point ────────────────────────────────────────────────────────
 
-Deno.serve(createRtdnHandler({
+const fetchPurchase = async (purchaseToken: string) => {
+  const accessToken = await getGoogleAccessToken();
+  return await fetchSubscriptionPurchaseV2(
+    accessToken,
+    GOOGLE_PLAY_PACKAGE_NAME,
+    purchaseToken,
+  );
+};
+const upsertSubscription = async (
+  row: import("../_shared/types.ts").SubscriptionRow,
+) => {
+  const supabase = createClient(SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, {
+    auth: { persistSession: false },
+  });
+  const { error } = await supabase.from("subscriptions")
+    .upsert(row, { onConflict: "store,original_transaction_id" });
+  return { error };
+};
+
+const webhook = createRtdnHandler({
   packageName: GOOGLE_PLAY_PACKAGE_NAME,
   verifyPushOidc,
-  fetchPurchase: async (purchaseToken) => {
-    const accessToken = await getGoogleAccessToken();
-    return await fetchSubscriptionPurchaseV2(
-      accessToken,
-      GOOGLE_PLAY_PACKAGE_NAME,
-      purchaseToken,
-    );
-  },
-  upsertSubscription: async (row) => {
-    const supabase = createClient(SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, {
-      auth: { persistSession: false },
-    });
-    const { error } = await supabase.from("subscriptions")
-      .upsert(row, { onConflict: "store,original_transaction_id" });
-    return { error };
-  },
+  fetchPurchase,
+  upsertSubscription,
   recordEvent: recordWebhookEvent,
   releaseEvent: deleteWebhookEvent,
   completeEvent: completeWebhookEvent,
-}));
+});
+
+// LIFE-182: `<function url>/verify` is the signed-in user's purchase check. The
+// platform keeps verify_jwt=false (the Pub/Sub push has no Supabase JWT), so
+// this route demands the user's session JWT in code (_shared/user_auth.ts).
+const verifyPurchase = createGoogleVerifyHandler({
+  getUser: async (jwt) => {
+    const supabase = createClient(SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, {
+      auth: { persistSession: false },
+    });
+    return sessionUserFrom(await supabase.auth.getUser(jwt));
+  },
+  fetchPurchase,
+  findOwner: async (purchaseToken) => {
+    const supabase = createClient(SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, {
+      auth: { persistSession: false },
+    });
+    const { data, error } = await supabase.from("subscriptions")
+      .select(
+        "user_id, last_notification_type, status, tier, period, product_id, expires_at",
+      )
+      .eq("store", "google").eq("original_transaction_id", purchaseToken)
+      .maybeSingle();
+    // Fail closed: if ownership cannot be read, do not write.
+    if (error) throw new Error(`existing_lookup_failed: ${error.message}`);
+    return data;
+  },
+  upsertSubscription,
+  acknowledge: async (productId, purchaseToken) =>
+    acknowledgeSubscription(
+      await getGoogleAccessToken(),
+      GOOGLE_PLAY_PACKAGE_NAME,
+      productId,
+      purchaseToken,
+    ),
+});
+
+Deno.serve((req) => isVerifyPath(req) ? verifyPurchase(req) : webhook(req));
 
 // ─── Google Play Developer API ───────────────────────────────────────────────
 
@@ -142,6 +190,7 @@ async function getGoogleAccessToken(): Promise<string> {
       grant_type: "urn:ietf:params:oauth:grant-type:jwt-bearer",
       assertion: jwt,
     }),
+    signal: storeTimeout(),
   });
 
   if (!res.ok) {
@@ -196,6 +245,7 @@ async function fetchSubscriptionPurchaseV2(
 
   const res = await fetch(url, {
     headers: { authorization: `Bearer ${accessToken}` },
+    signal: storeTimeout(),
   });
 
   if (!res.ok) {

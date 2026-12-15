@@ -781,8 +781,12 @@ class _OnboardingV2State extends ConsumerState<OnboardingV2Screen> {
                       button: true,
                       enabled: !_savingWater && !_waterLogged,
                       selected: i == _cups,
-                      label:
-                          '${l10n.water}, ${MaterialLocalizations.of(context).formatDecimal(i * 250)} ml',
+                      label: l10n.onb2WaterCupSemantics(
+                        l10n.water,
+                        MaterialLocalizations.of(
+                          context,
+                        ).formatDecimal(i * 250),
+                      ),
                       child: GestureDetector(
                         onTap: _savingWater || _waterLogged
                             ? null
