@@ -92,6 +92,9 @@ abstract final class TrackerErasureService {
       // Silme + kanca aynı kayıt kilidi altında: Recovery araya girip
       // silinmiş kaydı geri yazamaz (LIFE-099 c2b2).
       await RecordErasureHook.guard([id], () async {
+        // Kilit beklenirken hesap değişmiş olabilir: silme çağrıları o anki
+        // kapsamı çözer, bu yüzden kira silmeden önce yeniden denetlenir.
+        lease.checkCurrent();
         switch (type) {
           case 'entry':
             await HiveService.deleteTrackerEntry(id);

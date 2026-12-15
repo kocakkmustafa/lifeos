@@ -9,6 +9,7 @@ import 'package:lifeos/core/domain/category_models.dart';
 import 'package:lifeos/core/services/device_id_service.dart';
 import 'package:lifeos/core/services/scope_service.dart';
 import 'package:lifeos/core/services/tracker_erasure_service.dart';
+import 'package:lifeos/core/storage/backup_lifecycle.dart';
 import 'package:lifeos/core/storage/hive_service.dart';
 import 'package:lifeos/core/storage/record_erasure_hook.dart';
 
@@ -87,6 +88,28 @@ void main() {
     expect(hookInside, isTrue);
     expect(storedGoneInside, isTrue);
   });
+
+  test(
+    'LIFE-099c2b2: kilit beklerken hesap değişirse yeni hesabın kaydı silinmez',
+    () async {
+      await seed('tracker-x', archived: true);
+      RecordErasureHook.locker =
+          <T>(Iterable<String> ids, Future<T> Function() body) async {
+            // Recovery kilidi bırakana dek beklerken hesap değişir; yeni
+            // hesapta aynı kimlikli bir kayıt vardır.
+            ScopeService.setCurrentUserId('other-owner');
+            await seed('tracker-x', archived: true);
+            return body();
+          };
+      addTearDown(() => RecordErasureHook.locker = null);
+      await expectLater(
+        TrackerErasureService.deleteArchived(['tracker-x']),
+        throwsA(isA<BackupOperationCancelled>()),
+      );
+      expect(HiveService.readTracker('tracker-x'), isNotNull);
+      expect(erased, isEmpty);
+    },
+  );
 
   test('arşivde olmayan izci silinmez: kanca çağrılmaz', () async {
     await seed('tracker-live', archived: false);
