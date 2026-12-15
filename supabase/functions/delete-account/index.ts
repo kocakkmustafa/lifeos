@@ -6,7 +6,8 @@
 // FLOW:
 //   1. İstemci JWT'sini doğrula (Supabase auth)
 //   2. (varsa) idempotencyKey ile önceki-tamamlanmış-mı kontrolü — LIFEOS-P0-03
-//   3. Tüm user-data tablolarındaki kayıtları sil (RLS uygulanacak)
+//   3. Kullanıcı verisini dar SECURITY DEFINER RPC ile temizle
+//      (delete_account_cleanup_step; tablo DML'i service_role'de değil)
 //   4. auth.admin.deleteUser() ile auth kullanıcısını sil
 //   5. 200 dön — istemci local session'ı temizler ve onboarding'e döner
 //
@@ -38,8 +39,11 @@
 // CORS yalnız DELETE_ACCOUNT_ALLOWED_ORIGINS listesindeki kökenlere açılır
 // (varsayılan: hiçbiri; yerel uygulama Origin göndermez).
 //
-// DEPLOY:
+// DEPLOY (sıra önemli): önce göç 20261214010000 (H1, canlı göç), sonra
 //   supabase functions deploy delete-account
+//   Ters sıra RPC yokluğundan hesap silmeyi kırar (her adım hata → auth
+//   silinmez → 500). Geri alma güvenli: tablo DML yetkileri bu dilimde
+//   kaldırılmadı.
 //   (verify_jwt = true supabase/config.toml'dan gelir; bayrak elle verilmez.
 //   JWT doğrulaması zorunlu — anon access yasak)
 
@@ -50,6 +54,7 @@ import {
   prepareOwnedDeletionIntent,
 } from "./deletion_contract.ts";
 import { createDeleteAccountHandler } from "./handler.ts";
+import { serviceKeyFor } from "../_shared/service_key.ts";
 
 const allowedOrigins = (Deno.env.get("DELETE_ACCOUNT_ALLOWED_ORIGINS") ?? "")
   .split(",").map((s) => s.trim()).filter((s) => s.length > 0);
@@ -98,17 +103,15 @@ Deno.serve(createDeleteAccountHandler({
     const adminClient = admin();
     return deleteDataThenAuth(
       cleanupSteps.map((step) => step.label),
+      // One narrow SECURITY DEFINER RPC per step label (LIFE-192): the table,
+      // column and operation of each step live in the function body
+      // (20261214010000_delete_account_cleanup_rpc.sql), kept in step with
+      // cleanupSteps by deletion_cleanup_rpc_test.ts.
       async (label) => {
-        const step = cleanupSteps.find((candidate) =>
-          candidate.label === label
-        )!;
-        const { error } = "nullify" in step
-          ? await adminClient.from(step.table).update({ consumed_by: null })
-            .eq(step.column, userId)
-          : await adminClient.from(step.table).delete().eq(
-            step.column,
-            userId,
-          );
+        const { error } = await adminClient.rpc(
+          "delete_account_cleanup_step",
+          { p_user: userId, p_step: label },
+        );
         return { error };
       },
       () => adminClient.auth.admin.deleteUser(userId),
@@ -135,6 +138,6 @@ function admin() {
   // Service role ile veri silme + auth silme
   return createClient(
     Deno.env.get("SUPABASE_URL")!,
-    Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,
+    serviceKeyFor("delete-account"),
   );
 }

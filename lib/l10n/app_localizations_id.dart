@@ -199,6 +199,32 @@ class AppLocalizationsId extends AppLocalizations {
   String get nightThemeHelp => 'Sistem mengikuti tampilan perangkat Anda.';
 
   @override
+  String get ageGateTitle => 'Sebelum mulai';
+
+  @override
+  String get ageGateIntro =>
+      'Beri tahu kami tahun dan bulan lahir Anda. Kami hanya menyimpan hasil pemeriksaan ini, tidak pernah tanggal lahir Anda.';
+
+  @override
+  String get ageGateYearLabel => 'Tahun lahir';
+
+  @override
+  String get ageGateMonthLabel => 'Bulan lahir';
+
+  @override
+  String get ageGateContinue => 'Lanjut';
+
+  @override
+  String get ageGateLockedTitle => 'LifeOS tidak tersedia untuk Anda';
+
+  @override
+  String get ageGateLockedBody =>
+      'Terima kasih telah jujur. LifeOS dibuat untuk orang dewasa, jadi kami tidak dapat membuka aplikasi untuk Anda. Tidak ada yang dihapus dari perangkat ini, dan Anda dapat mengekspor data kapan saja.';
+
+  @override
+  String get ageGateExportData => 'Ekspor data saya';
+
+  @override
   String get health => 'Kesehatan';
 
   @override
@@ -419,6 +445,31 @@ class AppLocalizationsId extends AppLocalizations {
       'Korelasi, bukan sebab akibat — sinyal yang layak diamati, bukan diagnosis.';
 
   @override
+  String get brainInsightConfHigh => 'Keyakinan tinggi';
+
+  @override
+  String get brainInsightConfMedium => 'Keyakinan sedang';
+
+  @override
+  String get brainInsightConfLow => 'Keyakinan rendah';
+
+  @override
+  String get brainInsightConfUncertain => 'Belum pasti';
+
+  @override
+  String brainInsightConfDays(Object n) {
+    return '$n hari data';
+  }
+
+  @override
+  String brainInsightConfInsufficient(Object n) {
+    return 'Data belum cukup ($n hari) — tidak ada hubungan yang diklaim';
+  }
+
+  @override
+  String get brainInsightConfNotCausationShort => 'Hubungan, bukan sebab';
+
+  @override
   String brainInsightSentenceLaggedPositive(Object a, Object b) {
     return 'Setelah hari dengan \"$a\" lebih tinggi, \"$b\" cenderung lebih tinggi keesokan harinya.';
   }
@@ -569,7 +620,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get yourDataWhereBody =>
-      'LifeOS menyimpan catatan di perangkat ini. Jika Anda mengaktifkan sinkronisasi cloud, catatan pelacak yang didukung juga dikirim ke akun Anda. Perlindungan penyimpanan bergantung pada platform dan jenis penyimpanannya.';
+      'LifeOS menyimpan catatan di perangkat ini. Jika Anda mengaktifkan sinkronisasi cloud, catatan pengukuran yang didukung juga dikirim ke akun Anda. Perlindungan penyimpanan bergantung pada platform dan jenis penyimpanannya.';
 
   @override
   String get yourDataAiTitle => 'APA YANG DILIHAT AI';
@@ -584,7 +635,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get yourDataSyncBody =>
-      'Sinkronisasi cloud tidak aktif sampai Anda mengaktifkannya untuk akun yang sudah masuk. Sinkronisasi mencakup pelacak dan entri yang didukung; ini bukan cadangan lengkap untuk setiap bagian. Tinjau rincian privasi sebelum mengaktifkan sinkronisasi atau sumber data eksternal.';
+      'Sinkronisasi cloud tidak aktif sampai Anda mengaktifkannya untuk akun yang sudah masuk. Sinkronisasi mencakup pengukuran dan entri yang didukung; ini bukan cadangan lengkap untuk setiap bagian. Tinjau rincian privasi sebelum mengaktifkan sinkronisasi atau sumber data eksternal.';
 
   @override
   String get yourDataProofTitle => 'LIHAT SENDIRI';
@@ -1777,10 +1828,10 @@ class AppLocalizationsId extends AppLocalizations {
   }
 
   @override
-  String get educationTrackerDetailAppBarFallback => 'Pendidikan · Pelacak';
+  String get educationTrackerDetailAppBarFallback => 'Pendidikan · Pengukuran';
 
   @override
-  String get educationTrackerDetailNotFound => 'Pelacak tidak ditemukan.';
+  String get educationTrackerDetailNotFound => 'Pengukuran tidak ditemukan.';
 
   @override
   String get educationTrackerDetailCurrentProgress => 'KEMAJUAN SAAT INI';
@@ -1809,7 +1860,7 @@ class AppLocalizationsId extends AppLocalizations {
   String get educationTrackerDetailDeadline => 'Tenggat';
 
   @override
-  String get educationTrackerDetailHealthScore => 'SKOR KESEHATAN PELACAK';
+  String get educationTrackerDetailHealthScore => 'SKOR KESEHATAN PENGUKURAN';
 
   @override
   String educationTrackerDetailScore(Object score) {
@@ -5249,7 +5300,7 @@ class AppLocalizationsId extends AppLocalizations {
       'Kategori pelacakan aktif + diarsipkan';
 
   @override
-  String get settingsRowTrackersTitle => 'Pelacak khusus';
+  String get settingsRowTrackersTitle => 'Pengukuran khusus';
 
   @override
   String get settingsRowTrackersSub =>
@@ -5320,7 +5371,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String syncBackupsRestored(Object restored, Object skipped) {
-    return '$restored catatan dipulihkan, $skipped dilewati (dihapus permanen atau pelacaknya tidak ada).';
+    return '$restored catatan dipulihkan, $skipped dilewati (dihapus permanen atau pengukurannya tidak ada).';
   }
 
   @override
@@ -7951,7 +8002,7 @@ class AppLocalizationsId extends AppLocalizations {
   String get pw2RowRoutines => 'Rutinitas aktif';
 
   @override
-  String get pw2RowTrackers => 'Pelacak khusus';
+  String get pw2RowTrackers => 'Pengukuran khusus';
 
   @override
   String get pw2RowAiJournal =>
@@ -8014,6 +8065,9 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get pw2GoPro => 'Beralih ke Premium';
+
+  @override
+  String get pw2AlreadyPremium => 'Kamu sudah Premium';
 
   @override
   String get pw2GoPlus => 'Beralih ke Plus';
@@ -8578,7 +8632,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get backupPartialScopeNotice =>
-      'Hanya mencakup kategori pelacak, entri pelacak, rencana pelacak, entri jurnal, dan catatan penghapusan. Database modul dan data aplikasi lainnya tidak disertakan. Ini bukan cadangan LifeOS lengkap.';
+      'Hanya mencakup kategori pengukuran, entri pengukuran, rencana pengukuran, entri jurnal, dan catatan penghapusan. Database modul dan data aplikasi lainnya tidak disertakan. Ini bukan cadangan LifeOS lengkap.';
 
   @override
   String get backupLocalFileNotice =>
@@ -8706,7 +8760,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get privacySyncBody1 =>
-      'Jika Anda mengaktifkan sinkronisasi cloud untuk akun yang sudah masuk, pelacak dan entri yang didukung disalin ke akun tersebut.';
+      'Jika Anda mengaktifkan sinkronisasi cloud untuk akun yang sudah masuk, pengukuran dan entri yang didukung disalin ke akun tersebut.';
 
   @override
   String get privacySyncBody2 =>
@@ -9444,10 +9498,10 @@ class AppLocalizationsId extends AppLocalizations {
   String get educationAnalyticsUnitDays => 'hari';
 
   @override
-  String get trackersTitle => 'Pelacak';
+  String get trackersTitle => 'Pengukuran';
 
   @override
-  String get trackersAddTooltip => 'Tambah pelacak';
+  String get trackersAddTooltip => 'Tambah pengukuran';
 
   @override
   String get trackersSegmentActive => 'Aktif';
@@ -9456,10 +9510,10 @@ class AppLocalizationsId extends AppLocalizations {
   String get trackersSegmentArchived => 'Diarsipkan';
 
   @override
-  String get trackersEmptyActive => 'Belum ada pelacak.';
+  String get trackersEmptyActive => 'Belum ada pengukuran.';
 
   @override
-  String get trackersEmptyArchived => 'Tidak ada pelacak diarsipkan.';
+  String get trackersEmptyArchived => 'Tidak ada pengukuran diarsipkan.';
 
   @override
   String get trackersMenuEdit => 'Edit';
@@ -9489,10 +9543,10 @@ class AppLocalizationsId extends AppLocalizations {
   String get trackersInvalidTarget => 'Nilai target tidak valid';
 
   @override
-  String get trackersSheetNewTitle => 'Pelacak Baru';
+  String get trackersSheetNewTitle => 'Pengukuran Baru';
 
   @override
-  String get trackersSheetEditTitle => 'Edit Pelacak';
+  String get trackersSheetEditTitle => 'Edit Pengukuran';
 
   @override
   String get trackersFieldTitle => 'Judul';
@@ -9631,13 +9685,13 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get trackerDetailRestoreExplanation =>
-      'Pemulihan menambahkan kembali nilai, tanggal, dan catatan yang sama ke pelacak ini.';
+      'Pemulihan menambahkan kembali nilai, tanggal, dan catatan yang sama ke pengukuran ini.';
 
   @override
-  String get trackerDetailTitle => 'Pelacak';
+  String get trackerDetailTitle => 'Pengukuran';
 
   @override
-  String get trackerDetailNotFound => 'Pelacak tidak ditemukan';
+  String get trackerDetailNotFound => 'Pengukuran tidak ditemukan';
 
   @override
   String get trackerDetailAddEntryTooltip => 'Tambah entri';
@@ -9656,7 +9710,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get trackerDetailDeleteDialogBody =>
-      'Ini akan menghapus entri dari pelacak Anda.';
+      'Ini akan menghapus entri dari pengukuran Anda.';
 
   @override
   String get trackerDetailButtonCancel => 'Batal';
@@ -9795,7 +9849,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get archiveDeleteOneBody =>
-      'Tindakan ini tidak dapat dibatalkan. Pelacak ini, beserta entri dan rencananya, akan dihapus. Penghapusan cloud memerlukan koneksi dan tetap tertunda sampai dikonfirmasi.';
+      'Tindakan ini tidak dapat dibatalkan. Pengukuran ini, beserta entri dan rencananya, akan dihapus. Penghapusan cloud memerlukan koneksi dan tetap tertunda sampai dikonfirmasi.';
 
   @override
   String archiveDeleteManyTitle(int count) {
@@ -9804,7 +9858,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get archiveDeleteManyBody =>
-      'Tindakan ini tidak dapat dibatalkan. Pelacak-pelacak ini, beserta entri dan rencananya, akan dihapus. Penghapusan cloud memerlukan koneksi dan tetap tertunda sampai dikonfirmasi.';
+      'Tindakan ini tidak dapat dibatalkan. Pengukuran-pengukuran ini, beserta entri dan rencananya, akan dihapus. Penghapusan cloud memerlukan koneksi dan tetap tertunda sampai dikonfirmasi.';
 
   @override
   String get archiveRemotePending =>
@@ -11409,7 +11463,7 @@ class AppLocalizationsId extends AppLocalizations {
       'Tidak dapat menyimpan — teks Anda masih di kotak, coba lagi.';
 
   @override
-  String get paywallLabelTrackers => 'Pelacak';
+  String get paywallLabelTrackers => 'Pengukuran';
 
   @override
   String get paywallLabelCrossDomain => 'Wawasan Lintas Bidang';
@@ -11849,7 +11903,7 @@ class AppLocalizationsId extends AppLocalizations {
   String get routerMissingDateParam => 'Parameter tanggal tidak ada';
 
   @override
-  String get routerMissingTrackerId => 'ID pelacak tidak ada';
+  String get routerMissingTrackerId => 'ID pengukuran tidak ada';
 
   @override
   String get routerMissingTaskId => 'ID tugas tidak ada';
@@ -14720,4 +14774,19 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get consentCardClassRelationships => 'hubungan';
+
+  @override
+  String get settingsGroupAccount => 'Akun';
+
+  @override
+  String get settingsGroupMyData => 'Data saya';
+
+  @override
+  String get settingsGroupPrivacyConsent => 'Privasi dan persetujuan';
+
+  @override
+  String get settingsGroupAppearanceLanguage => 'Tampilan dan bahasa';
+
+  @override
+  String get settingsGroupSubscription => 'Langganan';
 }

@@ -57,22 +57,6 @@ final class SyncRecoveryKit {
     }
   }
 
-  /// RK1 insan kodunun 16 baytını 32 baytlık kit malzemesine deterministik
-  /// genişletir (HKDF-SHA256). Bayt uzunluğu kararı (kit 32→16) PR-C'de
-  /// uygulanana dek mevcut [derive]/protokol 32 bayta dokunmadan çalışır.
-  static Future<SyncRecoveryKit> fromHumanCodeBytes(List<int> codeBytes) async {
-    if (codeBytes.length != 16) throw const SyncRecoveryKitInvalid();
-    final expanded = await Hkdf(hmac: Hmac.sha256(), outputLength: 32)
-        .deriveKey(
-          secretKey: SecretKey(codeBytes),
-          nonce: utf8.encode('lifeos.rk1.expand.v1'),
-          info: utf8.encode('recovery-kit'),
-        );
-    final bytes = await expanded.extractBytes();
-    if (!_isAcceptableSecret(bytes)) throw const SyncRecoveryKitInvalid();
-    return SyncRecoveryKit._(List<int>.unmodifiable(bytes));
-  }
-
   Future<SyncRecoveryKitMaterial> derive({
     required String accountBinding,
     required int generation,
