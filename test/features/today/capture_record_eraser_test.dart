@@ -134,6 +134,18 @@ void main() {
     expect(hooked, isEmpty);
   });
 
+  test('LIFE-099c2b2: kilit beklerken hesap değişirse harcama silinmez ve '
+      'beyin katkısı düşülmez', () async {
+    final s = await w.write('market 450 ₺ harcadım');
+    final before = await w.brainCount;
+    expect(before, 1);
+    final hooked = await switchAccountWhileLocked();
+    expect(await eraser.erase(s.single), CaptureEraseOutcome.blocked);
+    expect(w.finance, hasLength(1));
+    expect(await w.brainCount, before, reason: 'katkı korunmalı');
+    expect(hooked, isEmpty);
+  });
+
   test('LIFE-099c2b2: kilit beklerken hesap değişirse tahlil silinmez '
       '(blocked, kanca çağrılmaz)', () async {
     w.labs['lab-1'] = {'id': 'lab-1', 'markerId': 'hb', 'value': 13.5};
