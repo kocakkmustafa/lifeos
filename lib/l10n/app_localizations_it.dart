@@ -14969,12 +14969,6 @@ class AppLocalizationsIt extends AppLocalizations {
   String get nehirLoadError => 'Impossibile leggere i registri';
 
   @override
-  String get nehirRecordsUnit => 'registri';
-
-  @override
-  String get nehirNoRecords => 'nessun registro';
-
-  @override
   String get nehirSourceManual => 'Inserito da te';
 
   @override
@@ -15211,4 +15205,16 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get nehirDetailNoEdits => 'Nessuna correzione';
+
+  @override
+  String nehirCellRecords(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count registri',
+      one: '1 registro',
+      zero: 'nessun registro',
+    );
+    return '$_temp0';
+  }
 }

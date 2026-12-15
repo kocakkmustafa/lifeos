@@ -6383,8 +6383,6 @@
   "nehirEmptyDayHint": "Hier erscheint etwas, sobald du eine Routine hinzufügst oder einen Eintrag bestätigst.",
   "nehirEmptyWeek": "Für diese Woche ist nichts erfasst",
   "nehirLoadError": "Einträge konnten nicht gelesen werden",
-  "nehirRecordsUnit": "Einträge",
-  "nehirNoRecords": "keine Einträge",
   "nehirSourceManual": "Von dir eingegeben",
   "nehirSourceImport": "Importiert",
   "nehirSourceHealth": "Gesundheitsdaten",
@@ -6482,6 +6480,7 @@
   "nehirDetailConfidence": "Sicherheit",
   "nehirDetailEdits": "Änderungsverlauf",
   "nehirDetailNoEdits": "Keine Änderungen",
+  "nehirCellRecords": "{count, plural, =0{keine Einträge} =1{1 Eintrag} other{{count} Einträge}}",
   "@consentCardBody": {
     "placeholders": {
       "classes": {

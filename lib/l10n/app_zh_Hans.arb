@@ -6383,8 +6383,6 @@
   "nehirEmptyDayHint": "添加习惯或确认一条记录后，会显示在这里。",
   "nehirEmptyWeek": "本周没有记录",
   "nehirLoadError": "无法读取记录",
-  "nehirRecordsUnit": "条记录",
-  "nehirNoRecords": "没有记录",
   "nehirSourceManual": "手动输入",
   "nehirSourceImport": "已导入",
   "nehirSourceHealth": "健康数据",
@@ -6482,6 +6480,7 @@
   "nehirDetailConfidence": "可信度",
   "nehirDetailEdits": "修改历史",
   "nehirDetailNoEdits": "没有修改",
+  "nehirCellRecords": "{count, plural, =0{没有记录} =1{1 条记录} other{{count} 条记录}}",
   "@consentCardBody": {
     "placeholders": {
       "classes": {

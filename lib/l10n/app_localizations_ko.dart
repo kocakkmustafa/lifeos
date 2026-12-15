@@ -14426,12 +14426,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get nehirLoadError => '기록을 읽을 수 없어요';
 
   @override
-  String get nehirRecordsUnit => '건';
-
-  @override
-  String get nehirNoRecords => '기록 없음';
-
-  @override
   String get nehirSourceManual => '직접 입력';
 
   @override
@@ -14660,4 +14654,16 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get nehirDetailNoEdits => '수정 없음';
+
+  @override
+  String nehirCellRecords(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count건',
+      one: '1건',
+      zero: '기록 없음',
+    );
+    return '$_temp0';
+  }
 }

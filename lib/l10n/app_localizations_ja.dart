@@ -14374,12 +14374,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get nehirLoadError => '記録を読み込めませんでした';
 
   @override
-  String get nehirRecordsUnit => '件';
-
-  @override
-  String get nehirNoRecords => '記録なし';
-
-  @override
   String get nehirSourceManual => '手入力';
 
   @override
@@ -14607,4 +14601,16 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get nehirDetailNoEdits => '修正なし';
+
+  @override
+  String nehirCellRecords(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count件',
+      one: '1件',
+      zero: '記録なし',
+    );
+    return '$_temp0';
+  }
 }

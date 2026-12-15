@@ -65,8 +65,7 @@ class NehirStrings {
   String get emptyDayHint => l.nehirEmptyDayHint;
   String get emptyWeek => l.nehirEmptyWeek;
   String get loadError => l.nehirLoadError;
-  String get recordsUnit => l.nehirRecordsUnit;
-  String get noRecords => l.nehirNoRecords;
+  String cellRecords(int n) => l.nehirCellRecords(n);
   String get sourceManual => l.nehirSourceManual;
   String get sourceImport => l.nehirSourceImport;
   String get sourceHealth => l.nehirSourceHealth;

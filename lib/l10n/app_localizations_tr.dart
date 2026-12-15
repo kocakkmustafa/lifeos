@@ -14759,12 +14759,6 @@ class AppLocalizationsTr extends AppLocalizations {
   String get nehirLoadError => 'Kayıtlar okunamadı';
 
   @override
-  String get nehirRecordsUnit => 'kayıt';
-
-  @override
-  String get nehirNoRecords => 'kayıt yok';
-
-  @override
   String get nehirSourceManual => 'Elle girildi';
 
   @override
@@ -14996,4 +14990,16 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get nehirDetailNoEdits => 'Düzeltme yok';
+
+  @override
+  String nehirCellRecords(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count kayıt',
+      one: '1 kayıt',
+      zero: 'kayıt yok',
+    );
+    return '$_temp0';
+  }
 }

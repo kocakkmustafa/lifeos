@@ -6383,8 +6383,6 @@
   "nehirEmptyDayHint": "Akan muncul di sini saat kamu menambahkan rutinitas atau mengonfirmasi catatan.",
   "nehirEmptyWeek": "Belum ada catatan minggu ini",
   "nehirLoadError": "Catatan tidak dapat dibaca",
-  "nehirRecordsUnit": "catatan",
-  "nehirNoRecords": "tidak ada catatan",
   "nehirSourceManual": "Kamu masukkan sendiri",
   "nehirSourceImport": "Diimpor",
   "nehirSourceHealth": "Data kesehatan",
@@ -6482,6 +6480,7 @@
   "nehirDetailConfidence": "Keyakinan",
   "nehirDetailEdits": "Riwayat perbaikan",
   "nehirDetailNoEdits": "Tidak ada perbaikan",
+  "nehirCellRecords": "{count, plural, =0{tidak ada catatan} =1{1 catatan} other{{count} catatan}}",
   "@consentCardBody": {
     "placeholders": {
       "classes": {

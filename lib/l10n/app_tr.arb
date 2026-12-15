@@ -6251,8 +6251,6 @@
   "nehirEmptyDayHint": "Bir rutin eklediğinde ya da bir kaydı onayladığında burada görünür.",
   "nehirEmptyWeek": "Bu hafta kayıt yok",
   "nehirLoadError": "Kayıtlar okunamadı",
-  "nehirRecordsUnit": "kayıt",
-  "nehirNoRecords": "kayıt yok",
   "nehirSourceManual": "Elle girildi",
   "nehirSourceImport": "İçe aktarıldı",
   "nehirSourceHealth": "Sağlık verisi",
@@ -6350,6 +6348,7 @@
   "nehirDetailConfidence": "Güven",
   "nehirDetailEdits": "Düzeltme geçmişi",
   "nehirDetailNoEdits": "Düzeltme yok",
+  "nehirCellRecords": "{count, plural, =0{kayıt yok} =1{1 kayıt} other{{count} kayıt}}",
   "@consentCardBody": {
     "placeholders": {
       "classes": {

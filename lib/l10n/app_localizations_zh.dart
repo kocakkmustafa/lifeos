@@ -14219,12 +14219,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get nehirLoadError => '无法读取记录';
 
   @override
-  String get nehirRecordsUnit => '条记录';
-
-  @override
-  String get nehirNoRecords => '没有记录';
-
-  @override
   String get nehirSourceManual => '手动输入';
 
   @override
@@ -14450,6 +14444,18 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get nehirDetailNoEdits => '没有修改';
+
+  @override
+  String nehirCellRecords(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 条记录',
+      one: '1 条记录',
+      zero: '没有记录',
+    );
+    return '$_temp0';
+  }
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hans`).
@@ -28667,12 +28673,6 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get nehirLoadError => '无法读取记录';
 
   @override
-  String get nehirRecordsUnit => '条记录';
-
-  @override
-  String get nehirNoRecords => '没有记录';
-
-  @override
   String get nehirSourceManual => '手动输入';
 
   @override
@@ -28898,4 +28898,16 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get nehirDetailNoEdits => '没有修改';
+
+  @override
+  String nehirCellRecords(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 条记录',
+      one: '1 条记录',
+      zero: '没有记录',
+    );
+    return '$_temp0';
+  }
 }

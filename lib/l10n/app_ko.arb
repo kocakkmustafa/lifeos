@@ -6383,8 +6383,6 @@
   "nehirEmptyDayHint": "루틴을 추가하거나 기록을 확인하면 여기에 나타나요.",
   "nehirEmptyWeek": "이번 주 기록이 없어요",
   "nehirLoadError": "기록을 읽을 수 없어요",
-  "nehirRecordsUnit": "건",
-  "nehirNoRecords": "기록 없음",
   "nehirSourceManual": "직접 입력",
   "nehirSourceImport": "가져옴",
   "nehirSourceHealth": "건강 데이터",
@@ -6482,6 +6480,7 @@
   "nehirDetailConfidence": "신뢰도",
   "nehirDetailEdits": "수정 기록",
   "nehirDetailNoEdits": "수정 없음",
+  "nehirCellRecords": "{count, plural, =0{기록 없음} =1{1건} other{{count}건}}",
   "@consentCardBody": {
     "placeholders": {
       "classes": {

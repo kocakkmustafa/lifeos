@@ -6383,8 +6383,6 @@
   "nehirEmptyDayHint": "سيظهر هنا عندما تضيف روتينًا أو تؤكد سجلًا.",
   "nehirEmptyWeek": "لا يوجد شيء مسجَّل هذا الأسبوع",
   "nehirLoadError": "تعذّرت قراءة السجلات",
-  "nehirRecordsUnit": "سجلات",
-  "nehirNoRecords": "لا سجلات",
   "nehirSourceManual": "أدخلته بنفسك",
   "nehirSourceImport": "مستورد",
   "nehirSourceHealth": "بيانات صحية",
@@ -6482,6 +6480,7 @@
   "nehirDetailConfidence": "الثقة",
   "nehirDetailEdits": "سجل التصحيحات",
   "nehirDetailNoEdits": "لا تصحيحات",
+  "nehirCellRecords": "{count, plural, =0{لا سجلات} =1{سجل واحد} one{سجل واحد} two{سجلان} few{{count} سجلات} many{{count} سجلًا} other{{count} سجل}}",
   "@consentCardBody": {
     "placeholders": {
       "classes": {

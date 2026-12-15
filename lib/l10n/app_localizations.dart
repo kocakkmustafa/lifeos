@@ -26095,18 +26095,6 @@ abstract class AppLocalizations {
   /// **'Could not read records'**
   String get nehirLoadError;
 
-  /// Unit word after a count, e.g. '3 records' (lowercase).
-  ///
-  /// In en, this message translates to:
-  /// **'records'**
-  String get nehirRecordsUnit;
-
-  /// Accessibility text for a calendar day without records (lowercase).
-  ///
-  /// In en, this message translates to:
-  /// **'no records'**
-  String get nehirNoRecords;
-
   /// Record source: typed by the user.
   ///
   /// In en, this message translates to:
@@ -26544,6 +26532,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No edits'**
   String get nehirDetailNoEdits;
+
+  /// Calendar day cell accessibility text: record count for the day (lowercase, plural-aware, replaces unit-word concatenation).
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{no records} =1{1 record} other{{count} records}}'**
+  String nehirCellRecords(int count);
 }
 
 class _AppLocalizationsDelegate

@@ -6383,8 +6383,6 @@
   "nehirEmptyDayHint": "Compare qui quando aggiungi una routine o confermi una voce.",
   "nehirEmptyWeek": "Niente registrato questa settimana",
   "nehirLoadError": "Impossibile leggere i registri",
-  "nehirRecordsUnit": "registri",
-  "nehirNoRecords": "nessun registro",
   "nehirSourceManual": "Inserito da te",
   "nehirSourceImport": "Importato",
   "nehirSourceHealth": "Dati di salute",
@@ -6482,6 +6480,7 @@
   "nehirDetailConfidence": "Affidabilità",
   "nehirDetailEdits": "Cronologia delle correzioni",
   "nehirDetailNoEdits": "Nessuna correzione",
+  "nehirCellRecords": "{count, plural, =0{nessun registro} =1{1 registro} other{{count} registri}}",
   "@consentCardBody": {
     "placeholders": {
       "classes": {

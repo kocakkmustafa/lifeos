@@ -15002,12 +15002,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String get nehirLoadError => 'Impossible de lire les enregistrements';
 
   @override
-  String get nehirRecordsUnit => 'enregistrements';
-
-  @override
-  String get nehirNoRecords => 'aucun enregistrement';
-
-  @override
   String get nehirSourceManual => 'Saisi par toi';
 
   @override
@@ -15244,4 +15238,16 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get nehirDetailNoEdits => 'Aucune correction';
+
+  @override
+  String nehirCellRecords(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count enregistrements',
+      one: '1 enregistrement',
+      zero: 'aucun enregistrement',
+    );
+    return '$_temp0';
+  }
 }

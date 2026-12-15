@@ -14951,12 +14951,6 @@ class AppLocalizationsDe extends AppLocalizations {
   String get nehirLoadError => 'Einträge konnten nicht gelesen werden';
 
   @override
-  String get nehirRecordsUnit => 'Einträge';
-
-  @override
-  String get nehirNoRecords => 'keine Einträge';
-
-  @override
   String get nehirSourceManual => 'Von dir eingegeben';
 
   @override
@@ -15193,4 +15187,16 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get nehirDetailNoEdits => 'Keine Änderungen';
+
+  @override
+  String nehirCellRecords(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Einträge',
+      one: '1 Eintrag',
+      zero: 'keine Einträge',
+    );
+    return '$_temp0';
+  }
 }

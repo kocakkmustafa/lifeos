@@ -14872,12 +14872,6 @@ class AppLocalizationsId extends AppLocalizations {
   String get nehirLoadError => 'Catatan tidak dapat dibaca';
 
   @override
-  String get nehirRecordsUnit => 'catatan';
-
-  @override
-  String get nehirNoRecords => 'tidak ada catatan';
-
-  @override
   String get nehirSourceManual => 'Kamu masukkan sendiri';
 
   @override
@@ -15113,4 +15107,16 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get nehirDetailNoEdits => 'Tidak ada perbaikan';
+
+  @override
+  String nehirCellRecords(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count catatan',
+      one: '1 catatan',
+      zero: 'tidak ada catatan',
+    );
+    return '$_temp0';
+  }
 }

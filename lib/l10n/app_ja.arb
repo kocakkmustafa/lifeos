@@ -6383,8 +6383,6 @@
   "nehirEmptyDayHint": "ルーティンを追加するか記録を確認すると、ここに表示されます。",
   "nehirEmptyWeek": "今週の記録はありません",
   "nehirLoadError": "記録を読み込めませんでした",
-  "nehirRecordsUnit": "件",
-  "nehirNoRecords": "記録なし",
   "nehirSourceManual": "手入力",
   "nehirSourceImport": "インポート",
   "nehirSourceHealth": "ヘルスデータ",
@@ -6482,6 +6480,7 @@
   "nehirDetailConfidence": "信頼度",
   "nehirDetailEdits": "修正履歴",
   "nehirDetailNoEdits": "修正なし",
+  "nehirCellRecords": "{count, plural, =0{記録なし} =1{1件} other{{count}件}}",
   "@consentCardBody": {
     "placeholders": {
       "classes": {

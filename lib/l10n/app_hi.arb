@@ -6383,8 +6383,6 @@
   "nehirEmptyDayHint": "जब आप कोई दिनचर्या जोड़ेंगे या किसी प्रविष्टि की पुष्टि करेंगे, तो वह यहाँ दिखेगी।",
   "nehirEmptyWeek": "इस सप्ताह कुछ दर्ज नहीं है",
   "nehirLoadError": "रिकॉर्ड पढ़े नहीं जा सके",
-  "nehirRecordsUnit": "रिकॉर्ड",
-  "nehirNoRecords": "कोई रिकॉर्ड नहीं",
   "nehirSourceManual": "आपने स्वयं दर्ज किया",
   "nehirSourceImport": "आयात किया गया",
   "nehirSourceHealth": "स्वास्थ्य डेटा",
@@ -6482,6 +6480,7 @@
   "nehirDetailConfidence": "भरोसा",
   "nehirDetailEdits": "सुधार का इतिहास",
   "nehirDetailNoEdits": "कोई सुधार नहीं",
+  "nehirCellRecords": "{count, plural, =0{कोई रिकॉर्ड नहीं} =1{1 रिकॉर्ड} other{{count} रिकॉर्ड}}",
   "@consentCardBody": {
     "placeholders": {
       "classes": {

@@ -7469,10 +7469,6 @@
   "@nehirEmptyWeek": {"description": "Empty state for the week view."},
   "nehirLoadError": "Could not read records",
   "@nehirLoadError": {"description": "Error shown when the records cannot be read."},
-  "nehirRecordsUnit": "records",
-  "@nehirRecordsUnit": {"description": "Unit word after a count, e.g. '3 records' (lowercase)."},
-  "nehirNoRecords": "no records",
-  "@nehirNoRecords": {"description": "Accessibility text for a calendar day without records (lowercase)."},
   "nehirSourceManual": "Entered by you",
   "@nehirSourceManual": {"description": "Record source: typed by the user."},
   "nehirSourceImport": "Imported",
@@ -7643,6 +7639,15 @@
   "@nehirDetailEdits": {"description": "Detail section: previous values after corrections."},
   "nehirDetailNoEdits": "No edits",
   "@nehirDetailNoEdits": {"description": "Shown when there are no corrections."},
+  "nehirCellRecords": "{count, plural, =0{no records} =1{1 record} other{{count} records}}",
+  "@nehirCellRecords": {
+    "description": "Calendar day cell accessibility text: record count for the day (lowercase, plural-aware, replaces unit-word concatenation).",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "@consentCardBody": {
     "placeholders": {
       "classes": {

@@ -14850,12 +14850,6 @@ class AppLocalizationsHi extends AppLocalizations {
   String get nehirLoadError => 'रिकॉर्ड पढ़े नहीं जा सके';
 
   @override
-  String get nehirRecordsUnit => 'रिकॉर्ड';
-
-  @override
-  String get nehirNoRecords => 'कोई रिकॉर्ड नहीं';
-
-  @override
   String get nehirSourceManual => 'आपने स्वयं दर्ज किया';
 
   @override
@@ -15090,4 +15084,16 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get nehirDetailNoEdits => 'कोई सुधार नहीं';
+
+  @override
+  String nehirCellRecords(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count रिकॉर्ड',
+      one: '1 रिकॉर्ड',
+      zero: 'कोई रिकॉर्ड नहीं',
+    );
+    return '$_temp0';
+  }
 }

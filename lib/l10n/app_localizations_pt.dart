@@ -14927,12 +14927,6 @@ class AppLocalizationsPt extends AppLocalizations {
   String get nehirLoadError => 'Não foi possível ler os registros';
 
   @override
-  String get nehirRecordsUnit => 'registros';
-
-  @override
-  String get nehirNoRecords => 'sem registros';
-
-  @override
   String get nehirSourceManual => 'Inserido por você';
 
   @override
@@ -15167,6 +15161,18 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get nehirDetailNoEdits => 'Sem correções';
+
+  @override
+  String nehirCellRecords(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count registros',
+      one: '1 registro',
+      zero: 'sem registros',
+    );
+    return '$_temp0';
+  }
 }
 
 /// The translations for Portuguese, as used in Brazil (`pt_BR`).
@@ -30092,12 +30098,6 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   String get nehirLoadError => 'Não foi possível ler os registros';
 
   @override
-  String get nehirRecordsUnit => 'registros';
-
-  @override
-  String get nehirNoRecords => 'sem registros';
-
-  @override
   String get nehirSourceManual => 'Inserido por você';
 
   @override
@@ -30332,4 +30332,16 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String get nehirDetailNoEdits => 'Sem correções';
+
+  @override
+  String nehirCellRecords(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count registros',
+      one: '1 registro',
+      zero: 'sem registros',
+    );
+    return '$_temp0';
+  }
 }

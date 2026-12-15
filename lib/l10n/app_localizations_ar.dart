@@ -14830,12 +14830,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get nehirLoadError => 'تعذّرت قراءة السجلات';
 
   @override
-  String get nehirRecordsUnit => 'سجلات';
-
-  @override
-  String get nehirNoRecords => 'لا سجلات';
-
-  @override
   String get nehirSourceManual => 'أدخلته بنفسك';
 
   @override
@@ -15067,4 +15061,19 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get nehirDetailNoEdits => 'لا تصحيحات';
+
+  @override
+  String nehirCellRecords(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count سجل',
+      many: '$count سجلًا',
+      few: '$count سجلات',
+      two: 'سجلان',
+      one: 'سجل واحد',
+      zero: 'لا سجلات',
+    );
+    return '$_temp0';
+  }
 }

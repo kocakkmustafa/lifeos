@@ -13,7 +13,11 @@ import 'package:lifeos/features/nehir/nehir_b_strings.dart';
 import 'package:lifeos/features/nehir/nehir_niyet.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/features/nehir/nehir_strings.dart';
+import 'package:lifeos/features/nehir/nehir_c_strings.dart';
+import 'package:lifeos/features/nehir/nehir_zaman.dart';
+import 'package:lifeos/l10n/app_localizations_ar.dart';
 import 'package:lifeos/l10n/app_localizations_de.dart';
+import 'package:lifeos/l10n/app_localizations_pl.dart';
 import 'package:lifeos/l10n/app_localizations_tr.dart';
 
 import '../features/nehir/nehir_test_harness.dart';
@@ -59,8 +63,7 @@ const _sliceKeys = [
   'nehirEmptyDayHint',
   'nehirEmptyWeek',
   'nehirLoadError',
-  'nehirRecordsUnit',
-  'nehirNoRecords',
+  'nehirCellRecords',
   'nehirSourceManual',
   'nehirSourceImport',
   'nehirSourceHealth',
@@ -294,6 +297,24 @@ void main() {
     for (final k in CandidateKind.values) {
       expect(NehirB(AppLocalizationsTr()).kindLabel(k), tr[_kindKeys[k.index]]);
     }
+  });
+
+  test('calendar cell label uses ICU plural, not number + unit word', () {
+    String cell(NehirStrings s, int n) =>
+        nehirHucreAnlami(s, NehirZ(s.l), DateTime(2026, 12, 15), n);
+    String tail(NehirStrings s, int n) => cell(s, n).split(', ').last;
+    expect(tail(nehirEn, 0), 'no records');
+    expect(tail(nehirEn, 1), '1 record');
+    expect(tail(nehirEn, 2), '2 records');
+    final pl = NehirStrings(AppLocalizationsPl(), const Locale('pl'));
+    expect(tail(pl, 1), '1 wpis');
+    expect(tail(pl, 2), '2 wpisy');
+    expect(tail(pl, 5), '5 wpisów');
+    final ar = NehirStrings(AppLocalizationsAr(), const Locale('ar'));
+    expect(tail(ar, 2), 'سجلان');
+    expect(tail(ar, 0), 'لا سجلات');
+    expect(tail(nehirTr, 0), 'kayıt yok');
+    expect(tail(nehirTr, 3), '3 kayıt');
   });
 
   test('weekday and month names come from intl for the locale', () {

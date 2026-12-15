@@ -14949,12 +14949,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get nehirLoadError => 'No se pudieron leer los registros';
 
   @override
-  String get nehirRecordsUnit => 'registros';
-
-  @override
-  String get nehirNoRecords => 'sin registros';
-
-  @override
   String get nehirSourceManual => 'Introducido por ti';
 
   @override
@@ -15190,6 +15184,18 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get nehirDetailNoEdits => 'Sin correcciones';
+
+  @override
+  String nehirCellRecords(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count registros',
+      one: '1 registro',
+      zero: 'sin registros',
+    );
+    return '$_temp0';
+  }
 }
 
 /// The translations for Spanish Castilian, as used in Latin America and the Caribbean (`es_419`).
@@ -30137,12 +30143,6 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
   String get nehirLoadError => 'No se pudieron leer los registros';
 
   @override
-  String get nehirRecordsUnit => 'registros';
-
-  @override
-  String get nehirNoRecords => 'sin registros';
-
-  @override
   String get nehirSourceManual => 'Introducido por ti';
 
   @override
@@ -30378,4 +30378,16 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
 
   @override
   String get nehirDetailNoEdits => 'Sin correcciones';
+
+  @override
+  String nehirCellRecords(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count registros',
+      one: '1 registro',
+      zero: 'sin registros',
+    );
+    return '$_temp0';
+  }
 }

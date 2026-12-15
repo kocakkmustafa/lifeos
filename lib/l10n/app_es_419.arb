@@ -6383,8 +6383,6 @@
   "nehirEmptyDayHint": "Aparece aquí cuando añades una rutina o confirmas un registro.",
   "nehirEmptyWeek": "No hay nada registrado esta semana",
   "nehirLoadError": "No se pudieron leer los registros",
-  "nehirRecordsUnit": "registros",
-  "nehirNoRecords": "sin registros",
   "nehirSourceManual": "Introducido por ti",
   "nehirSourceImport": "Importado",
   "nehirSourceHealth": "Datos de salud",
@@ -6482,6 +6480,7 @@
   "nehirDetailConfidence": "Confianza",
   "nehirDetailEdits": "Historial de correcciones",
   "nehirDetailNoEdits": "Sin correcciones",
+  "nehirCellRecords": "{count, plural, =0{sin registros} =1{1 registro} other{{count} registros}}",
   "@consentCardBody": {
     "placeholders": {
       "classes": {
