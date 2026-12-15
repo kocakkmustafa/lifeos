@@ -185,12 +185,24 @@ impl<'a> Ctx<'a> {
         self.en() && matches!(self.word(k), Some("st" | "nd" | "rd" | "th"))
     }
 
-    /// `i` jetonundan önce "<gün>[th] -" var mı ("15-20 Aralık", "15th-20th December"): aralığın ikinci ucu.
+    /// Gün aralığı bağlacı: tire ya da sözcük ("15 to 20", "Dec 15 and 16", "15 ve 20 Aralık").
+    fn range_joiner(&self, j: usize) -> bool {
+        self.sym(j) == Some('-')
+            || (self.en()
+                && matches!(
+                    self.word(j),
+                    Some("to" | "and" | "through" | "thru" | "until" | "till")
+                ))
+            || (self.tr() && matches!(self.word(j), Some("ve" | "ile")))
+    }
+
+    /// `i` jetonundan önce "<gün>[th] -" var mı ("15-20 Aralık", "15th-20th December",
+    /// "15 to 20 December"): aralığın ikinci ucu.
     fn range_before(&self, i: usize) -> bool {
         let Some(dash) = i.checked_sub(1) else {
             return false;
         };
-        if self.sym(dash) != Some('-') {
+        if !self.range_joiner(dash) {
             return false;
         }
         let Some(mut p) = dash.checked_sub(1) else {
@@ -208,25 +220,34 @@ impl<'a> Ctx<'a> {
     /// Birimden sonra birimsiz rakam ("5 dolar 50", "1 saat 30", "3 kilo 500"): alt birimi
     /// yazılmamış kuyruk; atılırsa değer yanlış olur. Kuyruk sayılır: cümle/öbek sonundaysa
     /// ya da alt birim biçimindeyse (`sub_len` hane: kuruş/sent 2, dakika/saniye 2, gram/metre 3).
-    /// Ardından birim, para, büyüklük, başka sözcükle sayılan nesne ("5 kg 3 elma") ya da saat
-    /// biçimi ("5 km 18:30") gelen sayı kuyruk değildir.
+    /// Ardından birim, para, büyüklük, ay adı ("250 TL 15 Aralık"), başka sözcükle sayılan nesne
+    /// ("5 kg 3 elma") ya da saat biçimi ("5 km 18:30") gelen sayı kuyruk değildir. Bitişik tire
+    /// ("50-60") aralıktır; boşluklu tire ("5 lira 50 - Starbucks") öbek sonudur. Kesme işareti
+    /// ("5 lira 50'ye") sayının ekidir, kuyruğu bozmaz.
     fn bare_tail(&self, k: usize, sub_len: Option<usize>) -> bool {
         let Some(raw) = self.numraw(k) else {
             return false;
         };
+        let glued_dash =
+            self.sym(k + 1) == Some('-') && self.toks.get(k + 1).is_some_and(|t| t.glued);
         if !digits(raw)
             || self.unit_at(k + 1).is_some()
             || self.currency_at(k + 1).is_some()
             || self.magnitude_at(k + 1)
-            || matches!(self.sym(k + 1), Some(':' | '/' | '-' | '\''))
+            || self
+                .word(k + 1)
+                .is_some_and(|w| lookup_month(w, self.lang).is_some())
+            || glued_dash
+            || matches!(self.sym(k + 1), Some(':' | '/'))
         {
             return false;
         }
         let at_end = match self.toks.get(k + 1) {
             None => true,
-            Some(t) => {
-                matches!(t.kind, Kind::Sym(c) if matches!(c, '.' | ',' | '!' | '?' | ';' | ')'))
-            }
+            Some(t) => matches!(
+                t.kind,
+                Kind::Sym(c) if matches!(c, '.' | ',' | '!' | '?' | ';' | ')' | '-')
+            ),
         };
         at_end || sub_len == Some(raw.len())
     }
@@ -584,10 +605,11 @@ impl<'a> Ctx<'a> {
             i + 2
         };
         let end_day = self.numraw(dash + 1).and_then(|r| small(r, 2));
-        if self.sym(dash) == Some('-')
+        if self.range_joiner(dash)
             && end_day.is_some_and(|e| (1..=31).contains(&e))
             && self.unit_at(dash + 2).is_none()
             && self.currency_at(dash + 2).is_none()
+            && self.sym(dash + 2) != Some(':')
         {
             let end = if self.is_ordinal_suffix(dash + 2) {
                 dash + 3
@@ -758,7 +780,21 @@ impl<'a> Ctx<'a> {
         }
         // "1 saat 30", "5 dk 30": saat/dakikadan sonra iki haneli kuyruk alt birimdir.
         let sub = matches!(last_mult, 60 | 3600).then_some(2);
-        if self.bare_tail(j, sub) {
+        // "1h 30m", "2 hours 30 m": `m` metre de dakika da olabilir; saatten sonra belirsizdir.
+        if last_mult == 3600
+            && self.numraw(j).is_some()
+            && matches!(self.unit_at(j + 1), Some((UnitKind::Qty(Unit::M), _)))
+        {
+            total = Cand::Amb;
+            j += 2;
+        }
+        // "2 hours and 30", "2 saat ve 30": bağlaçtan sonraki birimsiz kuyruk.
+        let tail_joiner =
+            (self.en() && self.word_is(j, "and")) || (self.tr() && self.word_is(j, "ve"));
+        if tail_joiner && self.bare_tail(j + 1, sub) {
+            total = Cand::Amb;
+            j += 2;
+        } else if self.bare_tail(j, sub) {
             total = Cand::Amb;
             j += 1;
         }

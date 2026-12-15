@@ -13,7 +13,11 @@
 //! `.5 Aralık` gibi tarih biçimi kapsam dışıdır; her para birimi 2 ondalıklı
 //! kabul edilir (JPY gibi 0 ondalıklı birimler desteklenmez).
 //! Kesir ("1/2 kg", "2½ kg"), "1:30 saat", birimsiz kuyruk ("5 dolar 50", "1 saat 30"), gün aralığı
-//! ("15-20 Aralık") ve miktarda büyüklük eki ("10 bin adım", "10K steps", "2M kcal") belirsizdir.
+//! ("15-20 Aralık", "15 to 20 December", "Aralık 15 ve 20"), saatten sonra "m" ("1h 30m": metre mi
+//! dakika mı) ve miktarda büyüklük eki ("10 bin adım", "10K steps", "2M kcal") belirsizdir.
+//! Bilinen yanlış pozitif (değer yerine belirsiz): birimden sonra iki haneli sayılan nesne
+//! ("2 saat 20 sayfa", "45 dk 20 soru"), "Beden 2 M". Bilinen sınır (yazıyla kuyruk):
+//! "five dollars fifty", "beş lira elli" kuyruğu görülmez.
 //! Bilinen sınırlar (yanlış değer değil, alan kaybı): sürede büyüklük eki ("5 bin saat") ve `Invalid`
 //! sayı biçimleri ("5,5,5 kg", "1h30m") `Absent` döner; "after/within 2 hours" süre sayılır.
 

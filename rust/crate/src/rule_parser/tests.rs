@@ -545,6 +545,92 @@ fn adversarial_tail_range_fraction() {
     );
 }
 
+/// Karşıt inceleme (TUR 20): boşluklu tire, kesme eki, "1h 30m", sözcüklü gün aralığı yanlış değer
+/// üretmez; tutardan/süreden sonra gelen tarih ve gün ucundan sonra saat değer kalır.
+#[test]
+fn adversarial_round3_tail_joiners() {
+    // boşluklu tire öbek sonudur; kesme eki kuyruğu bozmaz
+    for s in [
+        "Kahve 5 lira 50 - Starbucks",
+        "5 lira 50'ye aldım",
+        "5 lira 50 - 60 arası",
+    ] {
+        assert_eq!(p(s, Lang::Tr).amount, Field::Ambiguous, "{s}");
+    }
+    assert_eq!(
+        p("2 saat 30 - spor", Lang::Tr).duration_seconds,
+        Field::Ambiguous
+    );
+    assert_eq!(p("3 kg 500 - market", Lang::Tr).quantity, Field::Ambiguous);
+    // bitişik tire aralıktır, kuyruk değildir (değişmedi)
+    assert_eq!(
+        p("5 lira 50-60 arası", Lang::Tr).amount,
+        amt(500, Currency::Try)
+    );
+    // saatten sonra "m": metre mi dakika mı belli değil
+    for (s, l) in [
+        ("Ran 1h 30m", Lang::En),
+        ("2 hours 30 m", Lang::En),
+        ("1 saat 30 m", Lang::Tr),
+    ] {
+        let r = p(s, l);
+        assert_eq!(r.duration_seconds, Field::Ambiguous, "{s}");
+        assert_eq!(r.quantity, Field::Absent, "{s}");
+    }
+    assert_eq!(
+        p("walked 1 hour, 300 m", Lang::En).quantity,
+        qty("300", Unit::M)
+    );
+    // bağlaçtan sonra birimsiz kuyruk
+    assert_eq!(
+        p("2 hours and 30", Lang::En).duration_seconds,
+        Field::Ambiguous
+    );
+    assert_eq!(
+        p("1 saat ve 30", Lang::Tr).duration_seconds,
+        Field::Ambiguous
+    );
+    assert_eq!(
+        p("5 dk 30 koştum", Lang::Tr).duration_seconds,
+        Field::Ambiguous
+    );
+    assert_eq!(
+        p("2 hours and 30 minutes", Lang::En).duration_seconds,
+        Field::Value(9000)
+    );
+    // ay adından önceki iki haneli sayı tarihtir, kuyruk değil
+    let r = p("250 TL 15 Aralık", Lang::Tr);
+    assert_eq!(r.amount, amt(25000, Currency::Try));
+    assert_eq!(r.date, Field::Value(d(2026, 12, 15)));
+    let r = p("Fatura 450 TL 12 Mart'ta", Lang::Tr);
+    assert_eq!(r.amount, amt(45000, Currency::Try));
+    assert_eq!(r.date, Field::Value(d(2026, 3, 12)));
+    assert_eq!(p("$50 15 Dec", Lang::En).amount, amt(5000, Currency::Usd));
+    let r = p("2 saat 20 Aralık", Lang::Tr);
+    assert_eq!(r.duration_seconds, Field::Value(7200));
+    assert_eq!(r.date, Field::Value(d(2026, 12, 20)));
+    // sözcüklü gün aralığı
+    for (s, l) in [
+        ("15 to 20 December", Lang::En),
+        ("Dec 15 to 20", Lang::En),
+        ("Dec 15 and 16", Lang::En),
+        ("December 15th through 20th", Lang::En),
+        ("15 ve 20 Aralık", Lang::Tr),
+        ("Aralık 15 ile 20", Lang::Tr),
+    ] {
+        assert_eq!(p(s, l).date, Field::Ambiguous, "{s}");
+    }
+    // gün ucundan sonra saat, birim ya da para gelirse ayraçtır
+    let r = p("Aralık 15 - 18:30 toplantı", Lang::Tr);
+    assert_eq!(r.date, Field::Value(d(2026, 12, 15)));
+    let r = p("Aralık 15 - 25 TL", Lang::Tr);
+    assert_eq!(r.date, Field::Value(d(2026, 12, 15)));
+    assert_eq!(r.amount, amt(2500, Currency::Try));
+    // (süre burada önceden de belirsiz: "<sayı> and <sayı>" bileşik sayı olabilir)
+    let r = p("Dec 15 and 2 hours", Lang::En);
+    assert_eq!(r.date, Field::Value(d(2026, 12, 15)));
+}
+
 /// Codex P2 #4: EN birimlerde yalnız çekimler ("" ve "s"); kelime başı eşleşmesi yok.
 #[test]
 fn codex_p2_en_unit_suffixes() {
