@@ -13372,27 +13372,25 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get importPdfFormatNote =>
-      'PDF statements with selectable text are read on your device too; scanned PDFs are not supported.';
+      '텍스트를 선택할 수 있는 PDF 명세서도 기기에서 읽습니다. 스캔한 PDF는 지원하지 않습니다.';
 
   @override
   String get importPdfNoText =>
-      'No text found in this PDF. It may be a scan, and LifeOS does not do OCR.';
+      '이 PDF에서 텍스트를 찾지 못했습니다. 스캔본일 수 있으며, LifeOS는 OCR을 하지 않습니다.';
 
   @override
-  String get importPdfNoRows =>
-      'No lines with a date and an amount were found in this PDF.';
+  String get importPdfNoRows => '이 PDF에서 날짜와 금액이 있는 행을 찾지 못했습니다.';
 
   @override
   String get importPdfEncrypted =>
-      'This PDF is password-protected or encrypted; remove the protection and try again.';
+      '이 PDF는 비밀번호로 보호되었거나 암호화되어 있습니다. 보호를 해제한 후 다시 시도하세요.';
 
   @override
-  String get importPdfUnreadable =>
-      'This PDF could not be read; the file may be damaged.';
+  String get importPdfUnreadable => '이 PDF를 읽을 수 없습니다. 파일이 손상되었을 수 있습니다.';
 
   @override
   String importPdfTooManyPages(int max) {
-    return 'This PDF has more than $max pages; split it and try again.';
+    return '이 PDF는 $max페이지를 초과합니다. 나눈 후 다시 시도하세요.';
   }
 
   @override
@@ -13720,7 +13718,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get chatExampleSleep => 'slept 7 hours';
 
   @override
-  String get chatExampleExpense => '120 TL groceries';
+  String get chatExampleExpense => '식료품 120 TL';
 
   @override
   String get chatExampleIncome => '3000 TL salary';

@@ -13862,27 +13862,27 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get importPdfFormatNote =>
-      'PDF statements with selectable text are read on your device too; scanned PDFs are not supported.';
+      'Los estados de cuenta en PDF con texto seleccionable también se leen en tu dispositivo; los PDF escaneados no son compatibles.';
 
   @override
   String get importPdfNoText =>
-      'No text found in this PDF. It may be a scan, and LifeOS does not do OCR.';
+      'No se encontró texto en este PDF. Puede ser un escaneo, y LifeOS no hace OCR.';
 
   @override
   String get importPdfNoRows =>
-      'No lines with a date and an amount were found in this PDF.';
+      'No se encontraron líneas con fecha y monto en este PDF.';
 
   @override
   String get importPdfEncrypted =>
-      'This PDF is password-protected or encrypted; remove the protection and try again.';
+      'Este PDF está protegido con contraseña o cifrado; quita la protección e inténtalo de nuevo.';
 
   @override
   String get importPdfUnreadable =>
-      'This PDF could not be read; the file may be damaged.';
+      'No se pudo leer este PDF; el archivo podría estar dañado.';
 
   @override
   String importPdfTooManyPages(int max) {
-    return 'This PDF has more than $max pages; split it and try again.';
+    return 'Este PDF tiene más de $max páginas; divídelo e inténtalo de nuevo.';
   }
 
   @override
@@ -14216,7 +14216,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get chatExampleSleep => 'slept 7 hours';
 
   @override
-  String get chatExampleExpense => '120 TL groceries';
+  String get chatExampleExpense => '120 TL supermercado';
 
   @override
   String get chatExampleIncome => '3000 TL salary';
@@ -29181,27 +29181,27 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
 
   @override
   String get importPdfFormatNote =>
-      'PDF statements with selectable text are read on your device too; scanned PDFs are not supported.';
+      'Los estados de cuenta en PDF con texto seleccionable también se leen en tu dispositivo; los PDF escaneados no son compatibles.';
 
   @override
   String get importPdfNoText =>
-      'No text found in this PDF. It may be a scan, and LifeOS does not do OCR.';
+      'No se encontró texto en este PDF. Puede ser un escaneo, y LifeOS no hace OCR.';
 
   @override
   String get importPdfNoRows =>
-      'No lines with a date and an amount were found in this PDF.';
+      'No se encontraron líneas con fecha y monto en este PDF.';
 
   @override
   String get importPdfEncrypted =>
-      'This PDF is password-protected or encrypted; remove the protection and try again.';
+      'Este PDF está protegido con contraseña o cifrado; quita la protección e inténtalo de nuevo.';
 
   @override
   String get importPdfUnreadable =>
-      'This PDF could not be read; the file may be damaged.';
+      'No se pudo leer este PDF; el archivo podría estar dañado.';
 
   @override
   String importPdfTooManyPages(int max) {
-    return 'This PDF has more than $max pages; split it and try again.';
+    return 'Este PDF tiene más de $max páginas; divídelo e inténtalo de nuevo.';
   }
 
   @override
@@ -29535,7 +29535,7 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
   String get chatExampleSleep => 'slept 7 hours';
 
   @override
-  String get chatExampleExpense => '120 TL groceries';
+  String get chatExampleExpense => '120 TL supermercado';
 
   @override
   String get chatExampleIncome => '3000 TL salary';
