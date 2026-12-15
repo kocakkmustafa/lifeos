@@ -5724,6 +5724,8 @@
   },
   "aiGatewayReviewRequired": "O resultado anterior da IA é desconhecido. Seu texto foi mantido. Contate o suporte para uma revisão antes de enviar mais solicitações de IA. Você ainda pode adicionar registros manualmente.",
   "aiGatewayNotRetryable": "O resultado anterior para este texto é desconhecido, então ele não pode ser enviado novamente. Seu texto foi mantido. Contate o suporte para uma revisão ou adicione o registro manualmente.",
+  "aiGatewayModelRefused": "A IA não respondeu a esta solicitação. Seu texto foi mantido.",
+  "aiGatewayModelOutputInvalid": "A resposta da IA não pôde ser usada. Seu texto foi mantido; você pode tentar de novo mais tarde.",
   "supportSummaryTitle": "Resumo para suporte",
   "supportSummaryDescription": "Revise o resumo antes de copiar. Ele inclui as versões do aplicativo e da compilação, o sistema operacional, a data e hora de geração em UTC, a versão do esquema de dados e os códigos salvos de status da sincronização. Valores ausentes permanecem desconhecidos. Logs e conteúdo pessoal não são incluídos. Nada é enviado automaticamente.",
   "supportSummaryGenerate": "Criar resumo",

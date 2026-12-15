@@ -12839,6 +12839,14 @@ class AppLocalizationsPt extends AppLocalizations {
       'O resultado anterior para este texto é desconhecido, então ele não pode ser enviado novamente. Seu texto foi mantido. Contate o suporte para uma revisão ou adicione o registro manualmente.';
 
   @override
+  String get aiGatewayModelRefused =>
+      'A IA não respondeu a esta solicitação. Seu texto foi mantido.';
+
+  @override
+  String get aiGatewayModelOutputInvalid =>
+      'A resposta da IA não pôde ser usada. Seu texto foi mantido; você pode tentar de novo mais tarde.';
+
+  @override
   String get supportSummaryTitle => 'Resumo para suporte';
 
   @override
@@ -27679,6 +27687,14 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   @override
   String get aiGatewayNotRetryable =>
       'O resultado anterior para este texto é desconhecido, então ele não pode ser enviado novamente. Seu texto foi mantido. Contate o suporte para uma revisão ou adicione o registro manualmente.';
+
+  @override
+  String get aiGatewayModelRefused =>
+      'A IA não respondeu a esta solicitação. Seu texto foi mantido.';
+
+  @override
+  String get aiGatewayModelOutputInvalid =>
+      'A resposta da IA não pôde ser usada. Seu texto foi mantido; você pode tentar de novo mais tarde.';
 
   @override
   String get supportSummaryTitle => 'Resumo para suporte';

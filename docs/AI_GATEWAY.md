@@ -92,9 +92,12 @@ unexpected shape (`stop_reason` other than `end_turn`), or the model refused
 (`stop_reason: "refusal"`), the measured cost is still settled and the client
 gets a typed error without any model or prompt text: `502 model_output_invalid`
 or `422 model_refused`. If the usage cannot be verified, the uncertain-request
-rule above applies unchanged (full reservation held, `409`). The client does not
-yet recognise the `422 model_refused` / `502 model_output_invalid` codes (it
-shows the generic "unavailable"); the client message is separate work.
+rule above applies unchanged (full reservation held, `409`). The client
+recognises both codes (allowlisted body codes for 422 and 502; any other 422/502
+body, e.g. the platform's own 502, stays the generic "unavailable"). The outcome
+is known, not `outcomeUnknown`: it shows its own fixed message (text kept; for
+`model_output_invalid` a manual retry later is suggested) and never retries
+automatically, since a new request is a new charge.
 
 ## Concurrency at 1000+ users (LIFE-011)
 
