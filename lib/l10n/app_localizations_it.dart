@@ -13682,14 +13682,13 @@ class AppLocalizationsIt extends AppLocalizations {
   String get nehirSaySomething => 'Puoi dire:';
 
   @override
-  String get nehirExample1 => 'Domani ho una visita dal medico';
+  String get nehirExample1 => 'I have a doctor appointment tomorrow';
 
   @override
-  String get nehirExample2 => 'Le mie bollette nei prossimi 14 giorni?';
+  String get nehirExample2 => 'My bills in the next 14 days?';
 
   @override
-  String get nehirExample3 =>
-      'Ci sono dispositivi con la garanzia in scadenza?';
+  String get nehirExample3 => 'Any device with a warranty ending soon?';
 
   @override
   String get nehirMood => 'Umore';

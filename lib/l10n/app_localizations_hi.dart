@@ -13570,14 +13570,13 @@ class AppLocalizationsHi extends AppLocalizations {
   String get nehirSaySomething => 'आप कह सकते हैं:';
 
   @override
-  String get nehirExample1 => 'कल मेरी डॉक्टर के साथ अपॉइंटमेंट है';
+  String get nehirExample1 => 'I have a doctor appointment tomorrow';
 
   @override
-  String get nehirExample2 => 'अगले 14 दिनों में मेरे बिल?';
+  String get nehirExample2 => 'My bills in the next 14 days?';
 
   @override
-  String get nehirExample3 =>
-      'क्या कोई डिवाइस है जिसकी वारंटी जल्द खत्म हो रही है?';
+  String get nehirExample3 => 'Any device with a warranty ending soon?';
 
   @override
   String get nehirMood => 'मूड';

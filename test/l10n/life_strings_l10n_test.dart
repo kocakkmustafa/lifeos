@@ -22,6 +22,13 @@ const _productNonEn = [
   'it', 'ko', 'id', 'pl', 'hi',
 ];
 
+/// Dokununca ham girdi olarak gönderilen Nehir örnekleri (tüm dillerde EN).
+const _parserInputExamples = {
+  'nehirExample1',
+  'nehirExample2',
+  'nehirExample3',
+};
+
 /// Doğal dilde İngilizceyle aynı yazılan zorunlu istisnalar: dil -> anahtarlar.
 /// (Çeviri eksikliği değil; sözcük/simge o dilde de aynı yazılır.)
 const _allowedSameAsEnglish = <String, Set<String>>{
@@ -200,7 +207,12 @@ void main() {
       'languages (exceptions are explicit)', () {
     final fallbacks = <String>[];
     for (final tag in _productNonEn) {
-      final allowed = _allowedSameAsEnglish[tag] ?? const <String>{};
+      final allowed = {
+        ...?_allowedSameAsEnglish[tag],
+        // Girdi örnekleri: ayrıştırıcı yalnız tr/en tanır (bkz.
+        // nehir_examples_parser_test.dart); diğer dillerde EN kalmalı.
+        ..._parserInputExamples,
+      };
       for (final k in keys) {
         if (arbs[tag]![k] == en[k] && !allowed.contains(k)) {
           fallbacks.add('$tag/$k');

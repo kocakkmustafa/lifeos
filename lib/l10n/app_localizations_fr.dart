@@ -13711,14 +13711,13 @@ class AppLocalizationsFr extends AppLocalizations {
   String get nehirSaySomething => 'Vous pouvez dire :';
 
   @override
-  String get nehirExample1 => 'J’ai un rendez-vous chez le médecin demain';
+  String get nehirExample1 => 'I have a doctor appointment tomorrow';
 
   @override
-  String get nehirExample2 => 'Mes factures des 14 prochains jours ?';
+  String get nehirExample2 => 'My bills in the next 14 days?';
 
   @override
-  String get nehirExample3 =>
-      'Un appareil dont la garantie se termine bientôt ?';
+  String get nehirExample3 => 'Any device with a warranty ending soon?';
 
   @override
   String get nehirMood => 'Humeur';

@@ -13180,13 +13180,13 @@ class AppLocalizationsKo extends AppLocalizations {
   String get nehirSaySomething => '이렇게 말해 보세요:';
 
   @override
-  String get nehirExample1 => '내일 병원 예약이 있어요';
+  String get nehirExample1 => 'I have a doctor appointment tomorrow';
 
   @override
-  String get nehirExample2 => '앞으로 14일간 내야 할 청구서는?';
+  String get nehirExample2 => 'My bills in the next 14 days?';
 
   @override
-  String get nehirExample3 => '곧 보증이 끝나는 기기가 있나요?';
+  String get nehirExample3 => 'Any device with a warranty ending soon?';
 
   @override
   String get nehirMood => '기분';

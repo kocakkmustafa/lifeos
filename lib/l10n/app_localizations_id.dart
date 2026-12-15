@@ -13591,13 +13591,13 @@ class AppLocalizationsId extends AppLocalizations {
   String get nehirSaySomething => 'Anda bisa bilang:';
 
   @override
-  String get nehirExample1 => 'Besok saya ada janji dengan dokter';
+  String get nehirExample1 => 'I have a doctor appointment tomorrow';
 
   @override
-  String get nehirExample2 => 'Tagihan saya dalam 14 hari ke depan?';
+  String get nehirExample2 => 'My bills in the next 14 days?';
 
   @override
-  String get nehirExample3 => 'Ada perangkat yang garansinya segera berakhir?';
+  String get nehirExample3 => 'Any device with a warranty ending soon?';
 
   @override
   String get nehirMood => 'Suasana hati';

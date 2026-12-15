@@ -13133,13 +13133,13 @@ class AppLocalizationsJa extends AppLocalizations {
   String get nehirSaySomething => 'こう話しかけられます：';
 
   @override
-  String get nehirExample1 => '明日は病院の予約があります';
+  String get nehirExample1 => 'I have a doctor appointment tomorrow';
 
   @override
-  String get nehirExample2 => '今後14日間の請求書は？';
+  String get nehirExample2 => 'My bills in the next 14 days?';
 
   @override
-  String get nehirExample3 => '保証期間がもうすぐ切れる機器はある？';
+  String get nehirExample3 => 'Any device with a warranty ending soon?';
 
   @override
   String get nehirMood => '気分';

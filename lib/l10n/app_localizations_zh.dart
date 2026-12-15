@@ -12994,13 +12994,13 @@ class AppLocalizationsZh extends AppLocalizations {
   String get nehirSaySomething => '你可以说：';
 
   @override
-  String get nehirExample1 => '我明天有医生预约';
+  String get nehirExample1 => 'I have a doctor appointment tomorrow';
 
   @override
-  String get nehirExample2 => '未来 14 天我有哪些账单？';
+  String get nehirExample2 => 'My bills in the next 14 days?';
 
   @override
-  String get nehirExample3 => '有没有保修即将到期的设备？';
+  String get nehirExample3 => 'Any device with a warranty ending soon?';
 
   @override
   String get nehirMood => '心情';
@@ -27206,13 +27206,13 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get nehirSaySomething => '你可以说：';
 
   @override
-  String get nehirExample1 => '我明天有医生预约';
+  String get nehirExample1 => 'I have a doctor appointment tomorrow';
 
   @override
-  String get nehirExample2 => '未来 14 天我有哪些账单？';
+  String get nehirExample2 => 'My bills in the next 14 days?';
 
   @override
-  String get nehirExample3 => '有没有保修即将到期的设备？';
+  String get nehirExample3 => 'Any device with a warranty ending soon?';
 
   @override
   String get nehirMood => '心情';
