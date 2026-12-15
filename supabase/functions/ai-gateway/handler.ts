@@ -355,7 +355,12 @@ function validNarrative(v: Record<string, unknown>): boolean {
   return v.items.every((raw: unknown) => {
     if (!raw || typeof raw !== "object" || Array.isArray(raw)) return false;
     const a = raw as Record<string, unknown>;
-    const spec = narrativeKinds[String(a.kind)];
+    // Own keys only: an inherited name ("constructor", "__proto__") is no kind.
+    // A string only: String(["x"]) === "x" would let an array through.
+    const spec = typeof a.kind === "string" &&
+        Object.hasOwn(narrativeKinds, a.kind)
+      ? narrativeKinds[a.kind]
+      : undefined;
     if (
       !spec ||
       Object.keys(a).some((k) =>
@@ -416,7 +421,10 @@ function validAction(value: unknown): boolean {
     life_alignment: ["alignment_score", "note"],
     unknown: ["reason"],
   };
-  const keys = sets[String(a.type)];
+  // Own keys only: an inherited name would throw below, not fail the schema.
+  const keys = typeof a.type === "string" && Object.hasOwn(sets, a.type)
+    ? sets[a.type]
+    : undefined;
   if (
     !keys || Object.keys(a).some((k) => !["type", "date", ...keys].includes(k))
   ) return false;
