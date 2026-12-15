@@ -69,10 +69,11 @@ class _CrashBeforeStep extends _CrashAfterStep {
 HiveWriteRequest _req(
   String target,
   Map<String, Object?> payload,
-  String key,
-) => HiveWriteRequest(
+  String key, {
+  WriteOp op = WriteOp.update,
+}) => HiveWriteRequest(
   target: target,
-  op: WriteOp.update,
+  op: op,
   recordId: _entryId,
   payload: payload,
   kind: 'tracker_entry',
@@ -135,6 +136,27 @@ void main() {
     final res = await WriteGate.commit(plan, exec);
     expect(res.status, WriteStatus.applied);
     expect(HiveService.readEntry(_entryId), after);
+  });
+
+  test('F2: var olan kayda create çakışır (rejected), kayıt değişmez; '
+      'olmayana create yazılır', () async {
+    final plan = WriteGate.planHive(
+      _req(target, after, 'k-create-dup', op: WriteOp.create),
+      kCtx,
+    ).plan!;
+    final res = await WriteGate.commit(plan, exec);
+    expect(res.status, WriteStatus.rejected);
+    expect(res.error, 'çakışma');
+    expect(HiveService.readEntry(_entryId), before);
+
+    final fresh = TrackerHiveExecutor.target('tracker_entries', scopeA, 'e-2');
+    final plan2 = WriteGate.planHive(
+      _req(fresh, after, 'k-create-new', op: WriteOp.create),
+      kCtx,
+    ).plan!;
+    final res2 = await WriteGate.commit(plan2, exec);
+    expect(res2.status, WriteStatus.applied);
+    expect(HiveService.readEntry('e-2'), after);
   });
 
   test('F1: kalıcı silinmiş kimliğe commit fırlatmaz; rolledBack, günlük '

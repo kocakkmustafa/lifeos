@@ -252,7 +252,8 @@ class WriteGate {
 
   /// SAF: tek Hive adımlı plan (LIFE-099 c2b3). Registry doğrulaması yok;
   /// yük olduğu gibi adıma konur. Revizyon denetimi yok (`expectedRevision`
-  /// null). Ret: boş anahtar/kimlik, onaysız AI, create/update'te boş yük,
+  /// null). create var olan kayda ÇAKIŞMA verir (commit `rejected`, kayıt
+  /// değişmez); update/delete'te varlık denetimi yoktur. Ret: boş anahtar/kimlik, onaysız AI, create/update'te boş yük,
   /// bozuk hedef (invalidRecord).
   static PlanResult planHive(HiveWriteRequest r, WriteContext ctx) {
     final bad = <WriteViolation>[];
