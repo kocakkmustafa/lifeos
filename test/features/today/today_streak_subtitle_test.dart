@@ -26,6 +26,7 @@ class _FakeBuilder implements TodayBuilderServiceV2 {
   Future<TodayViewModel> buildViewModel(
     DateTime date, {
     bool showStreak = false,
+    bool Function(DateTime day)? isPaused,
   }) async {
     shown.add(showStreak);
     return const TodayViewModel(
