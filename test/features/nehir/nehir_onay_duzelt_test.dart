@@ -6,7 +6,6 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:lifeos/domain/capture/capture_candidate.dart';
 import 'package:lifeos/domain/capture/capture_candidate_store.dart';
-import 'package:lifeos/features/nehir/nehir_b_strings.dart';
 import 'package:lifeos/features/nehir/nehir_model.dart';
 import 'package:lifeos/features/nehir/nehir_providers.dart';
 import 'package:lifeos/features/nehir/nehir_satir_karti.dart';
@@ -16,7 +15,7 @@ import 'package:lifeos/features/today/domain/today_priority_providers.dart';
 
 import 'nehir_test_harness.dart';
 
-const _b = NehirB(true);
+final _b = nehirBTr;
 
 DateTime _gun(int fark) {
   final b = nehirBugun();

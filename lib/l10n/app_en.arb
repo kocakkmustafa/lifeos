@@ -6581,6 +6581,10 @@
       }
     }
   },
+  "settingsStreakShowTitle": "Show streaks",
+  "settingsStreakShowSub": "Off by default. A single missed day does not break a streak.",
+  "settingsStreakPauseTitle": "Pause streaks",
+  "settingsStreakPauseSub": "Paused days neither break nor count toward your streak. Turn off to resume.",
   "todayFocusTitle": "Today focus areas",
   "todayFocusSub": "Choose what Today puts first",
   "todayFocusIntro": "Pick what you want Today to put first. Leave it empty and Today keeps its general order.",
@@ -6739,6 +6743,90 @@
   "nehirChangesNoDiff": "Comparison with the previous range is not available yet; only what can be counted from records is shown here.",
   "nehirChangesEmpty": "No records to show in this range. They appear here as you add records.",
   "nehirChangesMismatchLabel": "Inconsistency",
+  "lifeStringsChatAdd": "Add in chat",
+  "@lifeStringsChatAdd": {"description": "Link line on screens that hands the user to the chat to add a record."},
+  "lifeStringsChatReply": "Reply in chat",
+  "@lifeStringsChatReply": {"description": "Link line that hands the user to the chat to reply."},
+  "lifeStringsChatFix": "Fix in chat",
+  "@lifeStringsChatFix": {"description": "Link line that hands the user to the chat to correct a record."},
+  "lifeStringsChatAsk": "Ask in chat",
+  "@lifeStringsChatAsk": {"description": "Link line that hands the user to the chat to ask a question."},
+  "lifeStringsNotMedical": "This is not medical advice.",
+  "@lifeStringsNotMedical": {"description": "Trust note shown under health content."},
+  "lifeStringsNotInvestment": "This is not investment advice.",
+  "@lifeStringsNotInvestment": {"description": "Trust note shown under finance content."},
+  "lifeStringsCorrelationNote": "Patterns are correlations, not causes. Not a diagnosis or advice, just a signal worth watching.",
+  "@lifeStringsCorrelationNote": {"description": "Trust note under pattern insights."},
+  "lifeStringsToday": "Today",
+  "@lifeStringsToday": {"description": "Title of the Today screen."},
+  "lifeStringsGoalsLabel": "Today's goals",
+  "@lifeStringsGoalsLabel": {"description": "Label above the goals of the day."},
+  "lifeStringsSearch": "Search",
+  "@lifeStringsSearch": {"description": "Search button label on the Today screen."},
+  "lifeStringsTasksProgress": "Tasks done {pct}%",
+  "@lifeStringsTasksProgress": {
+    "description": "Task completion progress; pct is a whole percentage.",
+    "placeholders": {
+      "pct": {
+        "type": "int"
+      }
+    }
+  },
+  "lifeStringsTasksName": "Daily tasks",
+  "@lifeStringsTasksName": {"description": "Name of the daily tasks metric."},
+  "lifeStringsWaterName": "Water",
+  "@lifeStringsWaterName": {"description": "Name of the water metric."},
+  "lifeStringsCaloriesIn": "Calories in",
+  "@lifeStringsCaloriesIn": {"description": "Name of the calories consumed metric."},
+  "lifeStringsTasksValue": "{done} / {total} tasks",
+  "@lifeStringsTasksValue": {
+    "description": "Tasks completed out of total.",
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "lifeStringsRoutines": "Routines",
+  "@lifeStringsRoutines": {"description": "Section title for routines on the Today screen."},
+  "lifeStringsRoutinesDone": "{done} / {total} done",
+  "@lifeStringsRoutinesDone": {
+    "description": "Routines completed out of total.",
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "lifeStringsRoutinesEmpty": "No routines yet.",
+  "@lifeStringsRoutinesEmpty": {"description": "Empty state for routines."},
+  "lifeStringsTasksTitle": "Today's tasks",
+  "@lifeStringsTasksTitle": {"description": "Section title for today's tasks."},
+  "lifeStringsDiscover": "Discover",
+  "@lifeStringsDiscover": {"description": "Title of the Discover screen."},
+  "lifeStringsAreaCount": "{n} areas",
+  "@lifeStringsAreaCount": {
+    "description": "Number of areas; languages with plural rules may use ICU plural.",
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "lifeStringsInsights": "Insights",
+  "@lifeStringsInsights": {"description": "Title of the Insights screen."},
+  "lifeStringsPatternsTag": "Pattern",
+  "@lifeStringsPatternsTag": {"description": "Tag on a pattern card."},
+  "lifeStringsInsightTag": "Insight",
+  "@lifeStringsInsightTag": {"description": "Tag on an insight card."},
+  "lifeStringsSuggestionTag": "Suggestion",
+  "@lifeStringsSuggestionTag": {"description": "Tag on a suggestion card."},
   "financeForecastTitle": "Next 30/90 days",
   "financeForecastRowSub": "Estimate from your records",
   "financeForecastRange30": "30 days",
@@ -7419,9 +7507,261 @@
   "@settingsGroupSubscription": {
     "description": "Settings screen section label: subscription group."
   },
+  "nehirTabToday": "Today",
+  "@nehirTabToday": {"description": "Day River bottom tab: today."},
+  "nehirTabDiscover": "Discover",
+  "@nehirTabDiscover": {"description": "Day River bottom tab and Areas entry: discover."},
+  "nehirTabInsights": "Insights",
+  "@nehirTabInsights": {"description": "Day River bottom tab: insights."},
+  "nehirTabMe": "Me",
+  "@nehirTabMe": {"description": "Day River bottom tab: profile/me."},
+  "nehirZoomLabel": "View",
+  "@nehirZoomLabel": {"description": "Label of the day/week/month zoom switch."},
+  "nehirZoomDay": "Day",
+  "@nehirZoomDay": {"description": "Zoom option: day view."},
+  "nehirZoomWeek": "Week",
+  "@nehirZoomWeek": {"description": "Zoom option: week view."},
+  "nehirZoomMonth": "Month",
+  "@nehirZoomMonth": {"description": "Zoom option: month view."},
+  "nehirTodayButton": "Today",
+  "@nehirTodayButton": {"description": "Button that jumps back to today."},
+  "nehirGoToDate": "Go to date",
+  "@nehirGoToDate": {"description": "Button that opens the date picker of the Day River."},
+  "nehirPastInfo": "Past day: view only. Complete/Skip is available for today.",
+  "@nehirPastInfo": {"description": "Info banner on a past day. Complete and Skip are the button labels."},
+  "nehirFutureInfo": "Future day: view only. Complete/Skip is available for today.",
+  "@nehirFutureInfo": {"description": "Info banner on a future day. Complete and Skip are the button labels."},
+  "nehirStatusPlanned": "Planned",
+  "@nehirStatusPlanned": {"description": "Row status: planned."},
+  "nehirStatusDetected": "Detected · awaiting confirmation",
+  "@nehirStatusDetected": {"description": "Row status and badge: detected from text, not yet confirmed by the user."},
+  "nehirStatusConfirmed": "Confirmed",
+  "@nehirStatusConfirmed": {"description": "Row status: confirmed."},
+  "nehirStatusDone": "Done",
+  "@nehirStatusDone": {"description": "Row status: done/happened."},
+  "nehirStatusDevice": "From device",
+  "@nehirStatusDevice": {"description": "Row status: value came from the device (health sensors)."},
+  "nehirStatusSkipped": "Skipped",
+  "@nehirStatusSkipped": {"description": "Row status: skipped."},
+  "nehirStatusPrefix": "Status",
+  "@nehirStatusPrefix": {"description": "Accessibility prefix before a row status."},
+  "nehirComplete": "Complete",
+  "@nehirComplete": {"description": "Button: mark a row as completed."},
+  "nehirSkip": "Skip",
+  "@nehirSkip": {"description": "Button: skip a row."},
+  "nehirGroupUntimed": "Any time",
+  "@nehirGroupUntimed": {"description": "Group heading for rows without a time."},
+  "nehirEmptyDay": "Nothing recorded for this day",
+  "@nehirEmptyDay": {"description": "Empty state title for a day."},
+  "nehirEmptyDayHint": "It shows up here when you add a routine or confirm an entry.",
+  "@nehirEmptyDayHint": {"description": "Empty state hint for a day."},
+  "nehirEmptyWeek": "Nothing recorded this week",
+  "@nehirEmptyWeek": {"description": "Empty state for the week view."},
+  "nehirLoadError": "Could not read records",
+  "@nehirLoadError": {"description": "Error shown when the records cannot be read."},
+  "nehirSourceManual": "Entered by you",
+  "@nehirSourceManual": {"description": "Record source: typed by the user."},
+  "nehirSourceImport": "Imported",
+  "@nehirSourceImport": {"description": "Record source: imported."},
+  "nehirSourceHealth": "Health data",
+  "@nehirSourceHealth": {"description": "Record source: health data."},
+  "nehirSourceCalendar": "Calendar",
+  "@nehirSourceCalendar": {"description": "Record source: calendar."},
+  "nehirSourcePhoto": "Photo",
+  "@nehirSourcePhoto": {"description": "Record source: photo."},
+  "nehirSourceAi": "Parsed from text",
+  "@nehirSourceAi": {"description": "Record source: parsed from free text on the device."},
+  "nehirSourcePrefix": "Source",
+  "@nehirSourcePrefix": {"description": "Prefix/label before a record source; also the detail row label."},
+  "nehirRoutineSource": "Routine",
+  "@nehirRoutineSource": {"description": "Record source: a routine."},
+  "nehirAreasTitle": "Areas",
+  "@nehirAreasTitle": {"description": "Title of the Areas sheet and its button."},
+  "nehirAreaFinance": "Finance",
+  "@nehirAreaFinance": {"description": "Area name: finance."},
+  "nehirAreaHealth": "Health",
+  "@nehirAreaHealth": {"description": "Area name: health."},
+  "nehirAreaEducation": "Education and work",
+  "@nehirAreaEducation": {"description": "Area name: education and work."},
+  "nehirAreaLife": "Life",
+  "@nehirAreaLife": {"description": "Area name: life."},
+  "nehirAreaAssets": "Assets",
+  "@nehirAreaAssets": {"description": "Area name: assets."},
+  "nehirKindExpense": "Expense",
+  "@nehirKindExpense": {"description": "Capture kind 0 (CandidateKind.expense)."},
+  "nehirKindIncome": "Income",
+  "@nehirKindIncome": {"description": "Capture kind 1 (CandidateKind.income)."},
+  "nehirKindWater": "Water",
+  "@nehirKindWater": {"description": "Capture kind 2 (CandidateKind.water)."},
+  "nehirKindSleep": "Sleep",
+  "@nehirKindSleep": {"description": "Capture kind 3 (CandidateKind.sleep)."},
+  "nehirKindCaffeine": "Caffeine",
+  "@nehirKindCaffeine": {"description": "Capture kind 4 (CandidateKind.caffeine)."},
+  "nehirKindWorkout": "Workout",
+  "@nehirKindWorkout": {"description": "Capture kind 5 (CandidateKind.workout)."},
+  "nehirKindSteps": "Steps",
+  "@nehirKindSteps": {"description": "Capture kind 6 (CandidateKind.steps)."},
+  "nehirKindMood": "Mood",
+  "@nehirKindMood": {"description": "Capture kind 7 (CandidateKind.mood)."},
+  "nehirKindBill": "Bill",
+  "@nehirKindBill": {"description": "Capture kind 8 (CandidateKind.bill)."},
+  "nehirKindAppointment": "Appointment",
+  "@nehirKindAppointment": {"description": "Capture kind 9 (CandidateKind.appointment)."},
+  "nehirKindWarranty": "Warranty",
+  "@nehirKindWarranty": {"description": "Capture kind 10 (CandidateKind.warranty)."},
+  "nehirKindReceipt": "Receipt",
+  "@nehirKindReceipt": {"description": "Capture kind 11 (CandidateKind.receipt)."},
+  "nehirKindUnknown": "Unknown",
+  "@nehirKindUnknown": {"description": "Capture kind 12 (CandidateKind.unknown): not understood."},
+  "nehirInputHint": "Tell or ask…",
+  "@nehirInputHint": {"description": "Hint of the Tell/Ask input field."},
+  "nehirSend": "Send",
+  "@nehirSend": {"description": "Button: send the typed text."},
+  "nehirNotUnderstood": "I did not understand that. Try an entry (e.g. \"450 TL at the market today\") or a question (e.g. \"my bills in the next 14 days?\").",
+  "@nehirNotUnderstood": {"description": "Reply when the typed text is neither an entry nor a question. The quoted examples are sample inputs."},
+  "nehirOutOfScope": "I cannot answer that from your local records. You can only ask about confirmed bills, appointments and warranties.",
+  "@nehirOutOfScope": {"description": "Reply when a question is outside what local records can answer."},
+  "nehirClose": "Close",
+  "@nehirClose": {"description": "Button: close the answer card."},
+  "nehirAnswerSources": "Source records",
+  "@nehirAnswerSources": {"description": "Heading above the records an answer is based on."},
+  "nehirAskedLabel": "Your question",
+  "@nehirAskedLabel": {"description": "Label above the question the user asked."},
+  "nehirNoWriteNote": "The question was not saved.",
+  "@nehirNoWriteNote": {"description": "Note that a question never becomes a record."},
+  "nehirPendingTitle": "{n} awaiting confirmation",
+  "@nehirPendingTitle": {
+    "description": "Strip title: number of drafts waiting for confirmation.",
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "nehirPendingNote": "Drafts are not records: until you confirm they appear in no summary. They stay when the app closes.",
+  "@nehirPendingNote": {"description": "Explains that drafts are not records until confirmed."},
+  "nehirUnderstood": "What I understood",
+  "@nehirUnderstood": {"description": "Heading of the confirmation card."},
+  "nehirFieldKind": "Type",
+  "@nehirFieldKind": {"description": "Field label: kind of the entry."},
+  "nehirFieldAmount": "Amount",
+  "@nehirFieldAmount": {"description": "Field label: amount."},
+  "nehirFieldDate": "Date",
+  "@nehirFieldDate": {"description": "Field label: date."},
+  "nehirDateMissing": "Date? (not chosen)",
+  "@nehirDateMissing": {"description": "Shown when a kind needs a date and none was found."},
+  "nehirDateAskHint": "This type needs a date; choose it with Fix.",
+  "@nehirDateAskHint": {"description": "Hint under the missing date. Fix is the button label (nehirFix)."},
+  "nehirDateIsSelectedDay": "selected day",
+  "@nehirDateIsSelectedDay": {"description": "Short note that the date is the day selected in the River (lowercase)."},
+  "nehirTimeNote": "Time is not stored separately; it stays in the raw text.",
+  "@nehirTimeNote": {"description": "Note that a time of day is kept only in the raw text."},
+  "nehirConfirm": "Confirm",
+  "@nehirConfirm": {"description": "Button: confirm the draft."},
+  "nehirFix": "Fix",
+  "@nehirFix": {"description": "Button: open the correction dialog."},
+  "nehirDiscard": "Discard",
+  "@nehirDiscard": {"description": "Button: drop the draft."},
+  "nehirCheckedLabel": "I checked it, it is right",
+  "@nehirCheckedLabel": {"description": "Checkbox the user ticks for a low-confidence draft."},
+  "nehirLowConfidence": "Low confidence: check the amount and date.",
+  "@nehirLowConfidence": {"description": "Warning for a low-confidence draft."},
+  "nehirDetectedNotDone": "Only detected; not a record until you confirm.",
+  "@nehirDetectedNotDone": {"description": "Explains that a detected row is not yet a record."},
+  "nehirTwinTitle": "A similar record already exists.",
+  "@nehirTwinTitle": {"description": "Duplicate warning title."},
+  "nehirTwinAdd": "Add anyway",
+  "@nehirTwinAdd": {"description": "Button: save even though a similar record exists."},
+  "nehirSavedDuplicate": "This record already existed; it was not written again.",
+  "@nehirSavedDuplicate": {"description": "Message after a duplicate save was skipped."},
+  "nehirRejectedWrite": "Could not save (invalid value). Nothing was saved.",
+  "@nehirRejectedWrite": {"description": "Message when the write was rejected."},
+  "nehirCurrencyMismatch": "The currency does not match your profile; nothing was saved.",
+  "@nehirCurrencyMismatch": {"description": "Message when the currency differs from the profile."},
+  "nehirCurrencyUnclear": "Currency not understood (supported: TRY, USD, EUR); it will not be saved. Use Fix to change the text.",
+  "@nehirCurrencyUnclear": {"description": "Message when the currency cannot be read. TRY, USD, EUR are ISO codes; Fix is the button label."},
+  "nehirCurrencyMismatchDetail": "Your text says {textCode}, your profile is {profileCode}; it is not saved unless the unit is changed. Use Fix to change the amount or text.",
+  "@nehirCurrencyMismatchDetail": {
+    "description": "Actionable currency mismatch message; codes are ISO (TRY/USD/EUR); Fix is the button label.",
+    "placeholders": {
+      "textCode": {
+        "type": "String"
+      },
+      "profileCode": {
+        "type": "String"
+      }
+    }
+  },
+  "nehirWriteError": "An error occurred; the entry was rolled back.",
+  "@nehirWriteError": {"description": "Message when writing failed and was rolled back."},
+  "nehirSavedOk": "Saved.",
+  "@nehirSavedOk": {"description": "Message after a successful save."},
+  "nehirFutureMeasureNote": "No entries on a future day, plans only: an actual expense/measurement is not saved on a future day. Pick today or a past day.",
+  "@nehirFutureMeasureNote": {"description": "Explains that actual measurements cannot be saved on a future day."},
+  "nehirWillBeSavedOn": "Will be saved on {target}.",
+  "@nehirWillBeSavedOn": {
+    "description": "Tells which day the entry will be saved on; target is a formatted date.",
+    "placeholders": {
+      "target": {
+        "type": "String"
+      }
+    }
+  },
+  "nehirFixTitle": "Fix the entry",
+  "@nehirFixTitle": {"description": "Title of the correction dialog."},
+  "nehirAmountField": "Amount / value",
+  "@nehirAmountField": {"description": "Label of the amount field in the correction dialog."},
+  "nehirPickDate": "Pick date",
+  "@nehirPickDate": {"description": "Button in the correction dialog: choose a date."},
+  "nehirSave": "Save",
+  "@nehirSave": {"description": "Button: save the correction."},
+  "nehirInvalidAmount": "Enter a valid number.",
+  "@nehirInvalidAmount": {"description": "Validation error for the amount field."},
+  "nehirDetailTitle": "Entry details",
+  "@nehirDetailTitle": {"description": "Title of the entry detail sheet."},
+  "nehirDetailRaw": "Raw text",
+  "@nehirDetailRaw": {"description": "Detail row: the original typed text."},
+  "nehirDetailConfirmedAt": "Confirmed at",
+  "@nehirDetailConfirmedAt": {"description": "Detail row: when the user confirmed."},
+  "nehirDetailConfidence": "Confidence",
+  "@nehirDetailConfidence": {"description": "Detail row: parser confidence."},
+  "nehirDetailEdits": "Edit history",
+  "@nehirDetailEdits": {"description": "Detail section: previous values after corrections."},
+  "nehirDetailNoEdits": "No edits",
+  "@nehirDetailNoEdits": {"description": "Shown when there are no corrections."},
+  "nehirCellRecords": "{count, plural, =0{no records} =1{1 record} other{{count} records}}",
+  "@nehirCellRecords": {
+    "description": "Calendar day cell accessibility text: record count for the day (lowercase, plural-aware, replaces unit-word concatenation).",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "@consentCardBody": {
     "placeholders": {
       "classes": {
+        "type": "String"
+      }
+    }
+  },
+  "appFailureRateLimitedActionAfter": "{seconds, plural, one{Try again in about 1 second.} other{Try again in about {seconds} seconds.}}",
+  "@appFailureRateLimitedActionAfter": {
+    "description": "Action line of the 'too many requests' message when the server said how long to wait (Retry-After), 1 to 3600 seconds.",
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "onb2WaterCupSemantics": "{water}, {amount} ml",
+  "@onb2WaterCupSemantics": {
+    "description": "Onboarding water step: screen reader label for a cup button. water is the localized word for water, amount is the already-formatted number of millilitres.",
+    "placeholders": {
+      "water": {
+        "type": "String"
+      },
+      "amount": {
         "type": "String"
       }
     }

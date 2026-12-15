@@ -22,8 +22,24 @@ import 'package:lifeos/features/today/domain/providers/health_entry_providers.da
 import 'package:lifeos/features/nehir/nehir_screen.dart';
 import 'package:lifeos/features/today/domain/quick_capture_apply_service.dart';
 import 'package:lifeos/features/today/domain/quick_capture_providers.dart';
+import 'package:lifeos/features/nehir/nehir_b_strings.dart';
+import 'package:lifeos/features/nehir/nehir_strings.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
+import 'package:lifeos/l10n/app_localizations_en.dart';
+import 'package:lifeos/l10n/app_localizations_tr.dart';
 import 'package:lifeos/shared/design/aurora_glass.dart';
+
+/// Test için sabit TR/EN metin sarmalayıcıları (ARB'den; bağlam gerekmez).
+/// Tarih adları için testte `initializeDateFormatting()` çağrılmalıdır.
+final NehirStrings nehirTr = NehirStrings(
+  AppLocalizationsTr(),
+  const Locale('tr'),
+);
+final NehirStrings nehirEn = NehirStrings(
+  AppLocalizationsEn(),
+  const Locale('en'),
+);
+final NehirB nehirBTr = NehirB(AppLocalizationsTr());
 
 class FakeAdayDeposu implements CaptureCandidateStore {
   FakeAdayDeposu(this.adaylar);
@@ -182,6 +198,7 @@ Future<GoRouter> pumpNehir(
   List<Override> ekOverride = const [],
   List<String> ekRotalar = const [],
   SahteSaglikDeposu? saglik,
+  Locale locale = const Locale('tr'),
 }) async {
   tester.view.physicalSize = boyut;
   tester.view.devicePixelRatio = 1;
@@ -221,7 +238,7 @@ Future<GoRouter> pumpNehir(
       child: MaterialApp.router(
         routerConfig: router,
         theme: ThemeData(brightness: parlaklik),
-        locale: const Locale('tr'),
+        locale: locale,
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
         builder: (context, child) => MediaQuery(

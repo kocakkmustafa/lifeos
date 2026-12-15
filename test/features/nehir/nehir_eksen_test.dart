@@ -12,13 +12,12 @@ import 'package:lifeos/features/nehir/nehir_eksen.dart';
 import 'package:lifeos/features/nehir/nehir_model.dart';
 import 'package:lifeos/features/nehir/nehir_providers.dart';
 import 'package:lifeos/features/nehir/nehir_satir_karti.dart';
-import 'package:lifeos/features/nehir/nehir_strings.dart';
 import 'package:lifeos/features/nehir/nehir_taslak.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
 
 import 'nehir_test_harness.dart';
 
-const _tr = NehirStrings.tr;
+final _tr = nehirTr;
 final _c = NehirC(lookupAppLocalizations(const Locale('tr')));
 
 class _SahteGunluk extends JournalProvider {

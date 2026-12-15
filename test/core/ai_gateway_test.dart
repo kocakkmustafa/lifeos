@@ -211,6 +211,79 @@ void main() {
       }
     },
   );
+  group('429 Retry-After (LIFE-177g)', () {
+    Future<AiGatewayException> failWith(
+      String body,
+      Map<String, String> headers, {
+      int status = 429,
+    }) async {
+      final f = _Fixture(
+        reply: (_) async => http.Response(body, status, headers: headers),
+      );
+      addTearDown(f.close);
+      final grant = await f.approve();
+      try {
+        await f.gateway.execute(grant, AiTextTask.ask, _text);
+      } on AiGatewayException catch (e) {
+        expect(f.posts, 1, reason: 'a POST is never retried');
+        return e;
+      }
+      fail('expected AiGatewayException');
+    }
+
+    test(
+      'rate_limit and concurrent_limit carry the wait, code stays',
+      () async {
+        for (final code in ['rate_limit', 'concurrent_limit']) {
+          final e = await failWith(jsonEncode({'error': code}), {
+            'retry-after': '30',
+          });
+          expect(e.code, 'limit', reason: 'paywall/consent flows key on it');
+          expect(e.retryAfter, const Duration(seconds: 30));
+        }
+        // Bare 429 without a known body: code 'limit', header still honoured.
+        final bare = await failWith('{}', {'retry-after': '7'});
+        expect(bare.code, 'limit');
+        expect(bare.retryAfter, const Duration(seconds: 7));
+      },
+    );
+
+    test('daily_limit without a header has no wait', () async {
+      final e = await failWith(jsonEncode({'error': 'daily_limit'}), {});
+      expect(e.retryAfter, isNull);
+    });
+
+    test('invalid or absurd headers give null', () async {
+      for (final bad in [
+        'abc',
+        '-5',
+        '0',
+        '',
+        '1.5',
+        'Wed, 21 Oct 2026 07:28:00 GMT',
+        '3601',
+        '99999999999',
+      ]) {
+        final e = await failWith(jsonEncode({'error': 'rate_limit'}), {
+          'retry-after': bad,
+        });
+        expect(e.retryAfter, isNull, reason: bad);
+        expect(e.code, 'limit');
+      }
+      final edge = await failWith(jsonEncode({'error': 'rate_limit'}), {
+        'retry-after': '3600',
+      });
+      expect(edge.retryAfter, const Duration(hours: 1));
+    });
+
+    test('non-429 statuses ignore the header', () async {
+      final e = await failWith(jsonEncode({'error': 'unavailable'}), {
+        'retry-after': '30',
+      }, status: 503);
+      expect(e.retryAfter, isNull);
+    });
+  });
+
   test(
     'reset/account ABA invalidates old grant before send and late responses',
     () async {
@@ -289,61 +362,54 @@ void main() {
       }
     },
   );
-  test(
-    'LIFE-193 negatif: ödeme duvarı koduna YALNIZ 403 + açık entitlement_required '
-    'gövdesi götürür; gövdesiz, bozuk, büyük ya da yanlış durumdaki hiçbiri götürmez',
-    () async {
-      final cases = <(int, String, String)>[
-        // (HTTP durumu, gövde, beklenen istemci kodu)
-        (403, '', 'unavailable'),
-        (403, 'not json', 'unavailable'),
-        (403, 'x' * 2048, 'unavailable'),
-        (403, jsonEncode({'error': 'SECRET'}), 'unavailable'),
-        (403, jsonEncode({'error': 42}), 'unavailable'),
-        // Geçerli JSON ama 1 KB sınırını aşar: sınırlı okuma gövdeyi almaz.
-        // (`complete` kapısı ayrı testte: akış açık kalan geçerli gövde.)
-        (
-          403,
-          jsonEncode({'error': 'entitlement_required', 'pad': 'x' * 2048}),
-          'unavailable',
-        ),
-        (
-          403,
-          jsonEncode({'error': 'consent_required', 'pad': 'x' * 2048}),
-          'unavailable',
-        ),
-        (403, jsonEncode(['entitlement_required']), 'unavailable'),
-        // Kod yanlış durumla gelirse güvenilmez: tablo durum başınadır.
-        (403, jsonEncode({'error': 'consent_unavailable'}), 'unavailable'),
-        (503, jsonEncode({'error': 'entitlement_required'}), 'unavailable'),
-        (503, jsonEncode({'error': 'consent_required'}), 'unavailable'),
-        (
-          409,
-          jsonEncode({'error': 'entitlement_required'}),
-          'request_conflict',
-        ),
-        (429, jsonEncode({'error': 'entitlement_required'}), 'limit'),
-        (401, jsonEncode({'error': 'entitlement_required'}), 'signed_out'),
-      ];
-      for (final (status, body, expected) in cases) {
-        final f = _Fixture(reply: (_) async => http.Response(body, status));
-        addTearDown(f.close);
-        final grant = await f.approve();
-        Object? caught;
-        try {
-          await f.gateway.execute(grant, AiTextTask.ask, _text);
-        } catch (e) {
-          caught = e;
-        }
-        expect(caught, _error(expected), reason: '$status "$body"');
-        expect(
-          (caught as AiGatewayException).code,
-          isNot('entitlement_required'),
-          reason: 'ödeme duvarı açılmamalı: $status "$body"',
-        );
+  test('LIFE-193 negatif: ödeme duvarı koduna YALNIZ 403 + açık entitlement_required '
+      'gövdesi götürür; gövdesiz, bozuk, büyük ya da yanlış durumdaki hiçbiri götürmez', () async {
+    final cases = <(int, String, String)>[
+      // (HTTP durumu, gövde, beklenen istemci kodu)
+      (403, '', 'unavailable'),
+      (403, 'not json', 'unavailable'),
+      (403, 'x' * 2048, 'unavailable'),
+      (403, jsonEncode({'error': 'SECRET'}), 'unavailable'),
+      (403, jsonEncode({'error': 42}), 'unavailable'),
+      // Geçerli JSON ama 1 KB sınırını aşar: sınırlı okuma gövdeyi almaz.
+      // (`complete` kapısı ayrı testte: akış açık kalan geçerli gövde.)
+      (
+        403,
+        jsonEncode({'error': 'entitlement_required', 'pad': 'x' * 2048}),
+        'unavailable',
+      ),
+      (
+        403,
+        jsonEncode({'error': 'consent_required', 'pad': 'x' * 2048}),
+        'unavailable',
+      ),
+      (403, jsonEncode(['entitlement_required']), 'unavailable'),
+      // Kod yanlış durumla gelirse güvenilmez: tablo durum başınadır.
+      (403, jsonEncode({'error': 'consent_unavailable'}), 'unavailable'),
+      (503, jsonEncode({'error': 'entitlement_required'}), 'unavailable'),
+      (503, jsonEncode({'error': 'consent_required'}), 'unavailable'),
+      (409, jsonEncode({'error': 'entitlement_required'}), 'request_conflict'),
+      (429, jsonEncode({'error': 'entitlement_required'}), 'limit'),
+      (401, jsonEncode({'error': 'entitlement_required'}), 'signed_out'),
+    ];
+    for (final (status, body, expected) in cases) {
+      final f = _Fixture(reply: (_) async => http.Response(body, status));
+      addTearDown(f.close);
+      final grant = await f.approve();
+      Object? caught;
+      try {
+        await f.gateway.execute(grant, AiTextTask.ask, _text);
+      } catch (e) {
+        caught = e;
       }
-    },
-  );
+      expect(caught, _error(expected), reason: '$status "$body"');
+      expect(
+        (caught as AiGatewayException).code,
+        isNot('entitlement_required'),
+        reason: 'ödeme duvarı açılmamalı: $status "$body"',
+      );
+    }
+  });
   test('metadata review stops before disclosure and any text upload', () async {
     var approvals = 0;
     final requests = <http.Request>[];
@@ -406,40 +472,37 @@ void main() {
       transport.close();
     }
   });
-  test(
-    'every HTTP error stream is bounded and cancelled without leaking its body',
-    () async {
-      for (final status in [401, 403, 409, 429, 503]) {
-        final transport = _ErrorStreamClient(status, oversize: true);
-        final generation = Object();
-        final gateway = AiGatewayClient(
-          enabled: true,
-          endpoint: Uri.https('fixture.invalid', '/gateway'),
-          publishableKey: 'fixture',
-          client: transport,
-          session: () => const AiGatewaySession(_user, _session, 'fixture'),
-          epoch: () => generation,
-          isWiping: () => false,
-          consentAllows: (_, _) => true,
-        );
-        // LIFE-193: bounded/oversize 403 body has no trusted `error`, so it is a
-        // plain "unavailable" (never the paywall).
-        final code = status == 401
-            ? 'signed_out'
-            : status == 409
-            ? 'request_conflict'
-            : status == 429
-            ? 'limit'
-            : 'unavailable';
-        await expectLater(
-          gateway.prepare(AiTextTask.ask, _text, approve: (_) async => true),
-          throwsA(_error(code)),
-        );
-        expect(transport.cancelled, isTrue, reason: 'status=$status');
-        transport.close();
-      }
-    },
-  );
+  test('every HTTP error stream is bounded and cancelled without leaking its body', () async {
+    for (final status in [401, 403, 409, 429, 503]) {
+      final transport = _ErrorStreamClient(status, oversize: true);
+      final generation = Object();
+      final gateway = AiGatewayClient(
+        enabled: true,
+        endpoint: Uri.https('fixture.invalid', '/gateway'),
+        publishableKey: 'fixture',
+        client: transport,
+        session: () => const AiGatewaySession(_user, _session, 'fixture'),
+        epoch: () => generation,
+        isWiping: () => false,
+        consentAllows: (_, _) => true,
+      );
+      // LIFE-193: bounded/oversize 403 body has no trusted `error`, so it is a
+      // plain "unavailable" (never the paywall).
+      final code = status == 401
+          ? 'signed_out'
+          : status == 409
+          ? 'request_conflict'
+          : status == 429
+          ? 'limit'
+          : 'unavailable';
+      await expectLater(
+        gateway.prepare(AiTextTask.ask, _text, approve: (_) async => true),
+        throwsA(_error(code)),
+      );
+      expect(transport.cancelled, isTrue, reason: 'status=$status');
+      transport.close();
+    }
+  });
   test(
     'POST network timeout is explicitly unknown and is never auto retried',
     () async {
@@ -533,9 +596,8 @@ void main() {
         index: InMemorySemanticIndex(),
         gateway: f.gateway,
       );
-      await CaptureBrainBridge.fromService(
-        brain,
-      ).ingest(CaptureType.water, 250, DateTime(2026, 10, 16));
+      await CaptureBrainBridge.fromService(brain)
+          .ingest(CaptureType.water, 250, DateTime(2026, 10, 16));
       expect((await repo.cellById('water:2026-10-16'))?.data['value'], 250);
       expect(f.requests, isEmpty);
     },

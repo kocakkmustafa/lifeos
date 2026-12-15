@@ -474,4 +474,32 @@ void main() {
       },
     );
   }
+
+  for (final entry in {'ar': 'مل', 'zh': '毫升'}.entries) {
+    testWidgets('${entry.key} cup labels use the localized unit, not "ml"', (
+      tester,
+    ) async {
+      final semantics = tester.ensureSemantics();
+      try {
+        final seeder = _FakeSeeder();
+        final labels = await _mount(tester, entry.key, seeder);
+        await _start(tester, labels);
+        await _chooseVisually(tester, OnboardingIntent.balance);
+        await _tapLabel(tester, labels.onb2Continue);
+        await _tapLabel(tester, labels.onb2Ready);
+        final material = MaterialLocalizations.of(
+          tester.element(find.byType(OnboardingV2Screen)),
+        );
+        final comma = entry.key == 'ar' ? '،' : '，';
+        final space = entry.key == 'ar' ? ' ' : '';
+        final first =
+            '${labels.water}$comma$space${material.formatDecimal(250)} ${entry.value}';
+        final node = _nodeWithLabel(tester, first);
+        expect(node.getSemanticsData().label, isNot(contains(' ml')));
+        expect(node.getSemanticsData().label, endsWith(entry.value));
+      } finally {
+        semantics.dispose();
+      }
+    });
+  }
 }
