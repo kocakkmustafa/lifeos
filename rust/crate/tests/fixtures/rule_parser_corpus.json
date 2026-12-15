@@ -261,5 +261,11 @@
 {"lang":"tr","text":"On iki saat uyudum","duration":43200},
 {"lang":"en","text":"It cost one hundred five hundred dollars","ambiguous":["amount"]},
 {"lang":"en","text":"It cost fifty 5 dollars","ambiguous":["amount"]},
-{"lang":"en","text":"Paid two hundred thousand five hundred dollars","amount":"20050000 USD"}
+{"lang":"en","text":"Paid two hundred thousand five hundred dollars","amount":"20050000 USD"},
+{"lang":"en","text":"Bought .5 kg of cheese","ambiguous":["quantity"]},
+{"lang":"en","text":"Gum was .50 dollars","ambiguous":["amount"]},
+{"lang":"en","text":"Tip was $.75","ambiguous":["amount"]},
+{"lang":"tr","text":"Peynir ,5 kg aldım","ambiguous":["quantity"]},
+{"lang":"tr","text":"Sakız ,50 TL tuttu","ambiguous":["amount"]},
+{"lang":"tr","text":",5 saat yürüdüm","ambiguous":["duration"]}
 ]

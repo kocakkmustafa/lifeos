@@ -272,6 +272,19 @@ impl<'a> Ctx<'a> {
 
     /// Sayı (rakamla ya da yazıyla) → (değer, sonraki jeton, tek "on" mu).
     fn num_at(&self, i: usize) -> Option<(Nv, usize, bool)> {
+        // ".5 kg", "$.50", ",5 saat": baştaki sıfırı yazılmamış ondalık. Ayırıcının anlamı dile
+        // göre değişir (TR'de `.` binlik), tam sayı gibi okumak büyüklüğü bozar → belirsiz.
+        let glued_num =
+            |k: usize| self.numraw(k).is_some() && self.toks.get(k).is_some_and(|t| t.glued);
+        if matches!(self.sym(i), Some('.' | ',')) && glued_num(i + 1) {
+            return Some((Nv::Amb, i + 2, false));
+        }
+        let leading_sep = glued_num(i)
+            && i.checked_sub(1)
+                .is_some_and(|p| matches!(self.sym(p), Some('.' | ',')));
+        if leading_sep {
+            return Some((Nv::Amb, i + 1, false));
+        }
         let (mut nv, mut j, single_on) = if let Some(raw) = self.numraw(i) {
             let nv = match parse_number(raw, self.lang) {
                 Num::Val(d) => Nv::D(d),

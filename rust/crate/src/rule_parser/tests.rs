@@ -365,6 +365,52 @@ fn codex_p2_written_subunit() {
     assert_eq!(p("5 dolar", Lang::Tr).amount, amt(500, Currency::Usd));
 }
 
+/// Codex P2 #5 (tren #546, text.rs:60): baştaki sıfırı yazılmamış ondalık tam sayı okunmaz.
+#[test]
+fn codex_p2_leading_decimal_separator() {
+    // Dilden bağımsız birim ve simgeler: her kipte belirsiz.
+    for l in [Lang::En, Lang::Tr, Lang::Auto] {
+        assert_eq!(p(".5 kg", l).quantity, Field::Ambiguous, ".5 kg {l:?}");
+        assert_eq!(p("$.50", l).amount, Field::Ambiguous, "$.50 {l:?}");
+        assert_eq!(p(",5 kg elma", l).quantity, Field::Ambiguous, ",5 kg {l:?}");
+        assert_eq!(p(",50 TL", l).amount, Field::Ambiguous, ",50 TL {l:?}");
+        assert_eq!(p("₺,50", l).amount, Field::Ambiguous, "₺,50 {l:?}");
+    }
+    // EN sözcükleri
+    for l in [Lang::En, Lang::Auto] {
+        assert_eq!(p(".50 dollars", l).amount, Field::Ambiguous, "{l:?}");
+        assert_eq!(p("ran .5 km today", l).quantity, Field::Ambiguous, "{l:?}");
+        assert_eq!(p(".5 hours", l).duration_seconds, Field::Ambiguous, "{l:?}");
+    }
+    // TR sözcükleri
+    for l in [Lang::Tr, Lang::Auto] {
+        assert_eq!(p(",50 lira", l).amount, Field::Ambiguous, "{l:?}");
+        assert_eq!(
+            p("bugün ,5 km yürüdüm", l).quantity,
+            Field::Ambiguous,
+            "{l:?}"
+        );
+        assert_eq!(
+            p(",5 saat yürüdüm", l).duration_seconds,
+            Field::Ambiguous,
+            "{l:?}"
+        );
+        assert_eq!(
+            p(".5 saat koştum", l).duration_seconds,
+            Field::Ambiguous,
+            "{l:?}"
+        );
+    }
+    // ayırıcıdan sonra boşluk: ayrı sayı, değer kalır
+    assert_eq!(p("Lunch. 5 kg", Lang::En).quantity, qty("5", Unit::Kg));
+    assert_eq!(p("Elma, 5 kg", Lang::Tr).quantity, qty("5", Unit::Kg));
+    // baştaki sıfır yazılınca değer
+    assert_eq!(p("0.5 kg", Lang::En).quantity, qty("0.5", Unit::Kg));
+    assert_eq!(p("0,5 kg", Lang::Tr).quantity, qty("0.5", Unit::Kg));
+    assert_eq!(p("$0.50", Lang::En).amount, amt(50, Currency::Usd));
+    assert_eq!(p("0,50 TL", Lang::Tr).amount, amt(50, Currency::Try));
+}
+
 /// Codex P2 #4: EN birimlerde yalnız çekimler ("" ve "s"); kelime başı eşleşmesi yok.
 #[test]
 fn codex_p2_en_unit_suffixes() {
