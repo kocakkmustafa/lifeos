@@ -18,6 +18,7 @@ import 'package:lifeos/core/storage/record_erasure_hook.dart';
 import 'package:lifeos/domain/capture/capture_candidate.dart';
 import 'package:lifeos/features/brain/domain/cell.dart';
 import 'package:lifeos/features/finance/data/models/finance_models.dart';
+import 'package:lifeos/features/finance/domain/finance_owner_scope.dart';
 import 'package:lifeos/features/today/data/models/daily_entry.dart';
 
 enum EraseKind { water, sleep, expense, income, mood, lab }
@@ -90,6 +91,8 @@ abstract interface class CaptureEraseStores {
   Future<bool> bloodworkExists(String id);
   Future<void> deleteBloodworkEntry(String id);
 }
+
+enum _Sel { none, deleted, blocked }
 
 class CaptureRecordEraser {
   const CaptureRecordEraser(this._s);
@@ -270,87 +273,123 @@ class CaptureRecordEraser {
       });
     }
 
-    Future<bool> guarded(String id, Future<void> Function() delete) {
-      return lockedBody(id, () async {
-        await delete();
-        await RecordErasureHook.erased(id);
-      });
+    // Kilit, KİLİT DIŞINDA seçilen girişin kimliğine alınır; gövdede hedef
+    // yeniden bulunur. Aynı değerli iki kayıt (h1, h2) iki kartta aynı anda
+    // silinirse ikisi de h1'i seçer: ilk gövde h1'i siler, ikinci gövde h1'i
+    // yok bulur ve kalan eşdeğer girişi (h2) seçip DIŞ DÖNGÜDE onun kilidiyle
+    // yeniden dener (iç içe kilit yok). Hiç eşleşme kalmadıysa [_Sel.none].
+    Future<_Sel> eraseSelected<E>(
+      Future<E?> Function() find,
+      String Function(E) idOf,
+      Future<void> Function(E) act,
+    ) async {
+      for (;;) {
+        final first = await find();
+        if (first == null) return _Sel.none;
+        final id = idOf(first);
+        var retry = false;
+        var deleted = false;
+        if (!await lockedBody(id, () async {
+          final cur = await find();
+          if (cur == null) return;
+          if (idOf(cur) != id) {
+            retry = true;
+            return;
+          }
+          await act(cur);
+          deleted = true;
+        })) {
+          return _Sel.blocked;
+        }
+        if (retry) continue;
+        return deleted ? _Sel.deleted : _Sel.none;
+      }
+    }
+
+    Future<_Sel> eraseHealth(String tracker, double value) => eraseSelected(
+      () => _health(spec, tracker, value),
+      (e) => e.id,
+      (e) async {
+        await _s.deleteHealthEntry(e.id, day);
+        await RecordErasureHook.erased(e.id);
+      },
+    );
+
+    // Hesap A'nın kartı ekranda kalıp B aktifken "sil" basılırsa B'nin aynı
+    // gün/değer kaydı silinmesin: sahip güncel hesapla eşleşmiyorsa blocked.
+    if (spec.ownerRef.isNotEmpty &&
+        spec.ownerRef !=
+            FinanceOwnerRefs.forScope(ScopeService.currentScope())) {
+      return CaptureEraseOutcome.blocked;
     }
 
     switch (spec.kind) {
       case EraseKind.water:
         // Önce ana kayıt, sonra türev: türev kalan girişlerden yeniden
         // hesaplanır, yeniden deneme çift düşme üretmez.
-        final e = await _health(spec, TrackerTypes.hydrationMl, a);
-        if (e != null &&
-            !await guarded(e.id, () => _s.deleteHealthEntry(e.id, day))) {
-          return CaptureEraseOutcome.blocked;
-        }
+        final r = await eraseHealth(TrackerTypes.hydrationMl, a);
+        if (r == _Sel.blocked) return CaptureEraseOutcome.blocked;
         await _recomputeWater(day);
-        found = e != null;
+        found = r == _Sel.deleted;
       case EraseKind.sleep:
-        final e = await _health(spec, TrackerTypes.sleepTstMin, a * 60);
-        if (e != null &&
-            !await guarded(e.id, () => _s.deleteHealthEntry(e.id, day))) {
-          return CaptureEraseOutcome.blocked;
-        }
+        final r = await eraseHealth(TrackerTypes.sleepTstMin, a * 60);
+        if (r == _Sel.blocked) return CaptureEraseOutcome.blocked;
         await _recomputeSleep(day);
-        found = e != null;
+        found = r == _Sel.deleted;
       case EraseKind.expense:
-        final f = (await _finance(spec, 'expense')).entry;
-        if (f == null) {
-          // Kayıt yok: katkıya dokunulmaz (tutar eşleşmesiyle katkı silinmez;
-          // katkı kimliğe bağlıdır, kayıt silinmeden önce düşülür).
-          found = false;
-        } else {
-          // Katkı defteri finans KİMLİĞİYLE tutulur: katkı düşümü kimlikle
-          // idempotenttir. Sıra, KAYIT KİLİDİ İÇİNDE: nesil denetimi → katkı
-          // düşümü → kayıt silme. Silme fırlatırsa kayıt durur, yeniden
-          // denemede aynı kimlik no-op düşer ve silme tamamlanır (yetim/çift
-          // düşme yok). Kilit beklerken hesap değişirse gövde hiç çalışmaz.
-          // Beyin hücresi depoları kayıt kilidini almaz: iç içe kilit yok.
-          // Eski (deftersiz, toplamlı) hücrede düşüm kimlikle idempotent
-          // olamaz: sıra yine kilit GÖVDESİNDE, nesil denetiminden sonra:
-          // önce kayıt silinir, sonra aynı gövdede düşülür; düşüm fırlatırsa
-          // hata yükselir. Defter kararı gövde içinde yeniden okunur.
-          // Kabul edilen risk: deftersiz eski hücrede silme sonrası düşüm
-          // çökerse toplam fazla kalır (yeniden denemede kayıt yok → düşüm
-          // tekrarlanmaz; çift düşmeye tercih edilen daha zararsız yön).
-          // Deftersiz dalda giriş gövdede yeniden okunur (eşzamanlı ikinci silme
-          // girişi çoktan silmişse düşüm yapılmaz) ve `erased` düşümden ÖNCE
-          // çağrılır (düşüm çökse de kanca atlanmaz).
-          if (!await lockedBody(f.id, () async {
+        // Kayıt yoksa katkıya dokunulmaz (tutar eşleşmesiyle katkı silinmez;
+        // katkı kimliğe bağlıdır, kayıt silinmeden önce düşülür).
+        final r = await eraseSelected<DailyFinanceEntry>(
+          () async => (await _finance(spec, 'expense')).entry,
+          (f) => f.id,
+          (f) async {
+            // Katkı defteri finans KİMLİĞİYLE tutulur: katkı düşümü kimlikle
+            // idempotenttir. Sıra, KAYIT KİLİDİ İÇİNDE: nesil denetimi → katkı
+            // düşümü → kayıt silme. Silme fırlatırsa kayıt durur, yeniden
+            // denemede aynı kimlik no-op düşer ve silme tamamlanır (yetim/çift
+            // düşme yok). Kilit beklerken hesap değişirse gövde hiç çalışmaz.
+            // Beyin hücresi depoları kayıt kilidini almaz: iç içe kilit yok.
+            // Eski (deftersiz, toplamlı) hücrede düşüm kimlikle idempotent
+            // olamaz: sıra yine kilit GÖVDESİNDE, nesil denetiminden sonra:
+            // önce kayıt silinir, sonra aynı gövdede düşülür; düşüm fırlatırsa
+            // hata yükselir. Defter kararı gövde içinde yeniden okunur.
+            // Kabul edilen risk: deftersiz eski hücrede silme sonrası düşüm
+            // çökerse toplam fazla kalır (yeniden denemede kayıt yok → düşüm
+            // tekrarlanmaz; çift düşmeye tercih edilen daha zararsız yön).
+            // Deftersiz dalda giriş gövdede yeniden okunur (eşzamanlı ikinci silme
+            // girişi çoktan silmişse düşüm yapılmaz) ve `erased` düşümden ÖNCE
+            // çağrılır (düşüm çökse de kanca atlanmaz).
+            // Hedef gövdede yeniden bulunur (eraseSelected): başka silme girişi
+            // çoktan götürdüyse düşüm yapılmaz.
             if (await _hasLedger(day)) {
               await _removeSpending(day, f.id, f.amount);
               await _s.deleteFinanceEntry(f.id, day);
               await RecordErasureHook.erased(f.id);
             } else {
-              final still = (await _s.financeEntries(
-                day,
-              )).any((e) => e.id == f.id);
-              if (!still) {
-                found = false;
-                return;
-              }
               await _s.deleteFinanceEntry(f.id, day);
               await RecordErasureHook.erased(f.id);
               await _removeSpending(day, f.id, f.amount);
             }
-          })) {
-            return CaptureEraseOutcome.blocked;
-          }
-        }
+          },
+        );
+        if (r == _Sel.blocked) return CaptureEraseOutcome.blocked;
+        found = r == _Sel.deleted;
       case EraseKind.income:
-        final r = await _finance(spec, 'income');
-        if (r.ambiguous) return CaptureEraseOutcome.blocked;
-        if (r.entry == null) {
-          found = false;
-        } else {
-          final rid = r.entry!.id;
-          if (!await guarded(rid, () => _s.deleteFinanceEntry(rid, day))) {
-            return CaptureEraseOutcome.blocked;
-          }
-        }
+        var ambiguous = false;
+        final r = await eraseSelected<DailyFinanceEntry>(
+          () async {
+            final x = await _finance(spec, 'income');
+            ambiguous = x.ambiguous;
+            return x.entry;
+          },
+          (f) => f.id,
+          (f) async {
+            await _s.deleteFinanceEntry(f.id, day);
+            await RecordErasureHook.erased(f.id);
+          },
+        );
+        if (r == _Sel.blocked || ambiguous) return CaptureEraseOutcome.blocked;
+        found = r == _Sel.deleted;
       case EraseKind.mood:
         // Okuma + silme kilit ve nesil denetimli gövdede (hesap değişirse
         // yeni hesabın hücresi silinmez).
@@ -380,14 +419,17 @@ class CaptureRecordEraser {
         }
         if (userData) return CaptureEraseOutcome.blocked;
       case EraseKind.lab:
-        final id = spec.labId;
-        if (id == null || !await _s.bloodworkExists(id)) {
-          found = false;
-        } else {
-          if (!await guarded(id, () => _s.deleteBloodworkEntry(id))) {
-            return CaptureEraseOutcome.blocked;
-          }
-        }
+        final lid = spec.labId;
+        final r = await eraseSelected<String>(
+          () async => lid != null && await _s.bloodworkExists(lid) ? lid : null,
+          (x) => x,
+          (x) async {
+            await _s.deleteBloodworkEntry(x);
+            await RecordErasureHook.erased(x);
+          },
+        );
+        if (r == _Sel.blocked) return CaptureEraseOutcome.blocked;
+        found = r == _Sel.deleted;
     }
     await _dropCandidate(spec);
     return found ? CaptureEraseOutcome.erased : CaptureEraseOutcome.notFound;
