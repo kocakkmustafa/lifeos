@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "_comment": "Y11 slice 1: SPDX identifiers in source-file headers. LGPL is not matched on purpose (weak copyleft, outside Y11). Package licence scanning is out of scope here (LIFE-031 SBOM).",
+  "spdx_deny_regex": "(?<![A-Za-z])(AGPL|GPL|SSPL|BUSL)",
+  "header_lines": 30,
+  "source_roots": ["lib", "rust", "assets"],
+  "source_extensions": [".dart", ".rs", ".toml", ".kt", ".java", ".swift", ".m", ".h", ".c", ".cc", ".cpp", ".js", ".ts", ".py", ".sh", ".sql", ".json", ".md", ".txt", ".yaml", ".yml", ".svg", ".html", ".css"],
+  "skip_dirs": [".git", ".dart_tool", "build", "target", "node_modules", "Pods", ".gradle", "__pycache__"],
+  "out_of_scope": "Package licence scan (pubspec.lock / pub cache) belongs to LIFE-031; code provenance (copied from an AGPL project) cannot be detected automatically."
+}
