@@ -60,24 +60,53 @@ abstract final class TrackerEntryGateWriter {
     final scope = HiveService.currentScope();
     final stored = _stored(scope, id, data, pendingSync, locallyCreated);
     final occurredAt = data['occurredAtEpochMs'];
+    return commitRecord(
+      ex,
+      box: 'tracker_entries',
+      kind: kind,
+      label: 'tracker entry',
+      scope: scope,
+      id: id,
+      stored: stored,
+      op: op,
+      occurredAt: occurredAt is int ? occurredAt : null,
+      direct: direct,
+    );
+  }
+
+  /// Ortak kapı akışı (izci girdisi ve planı paylaşır): planla, commit et,
+  /// ham istisna/rejected'ta [direct], rolledBack/failed'da StateError.
+  /// [occurredAt] null ise şimdi.
+  static Future<void> commitRecord(
+    StoreExecutor ex, {
+    required String box,
+    required String kind,
+    required String label,
+    required String scope,
+    required String id,
+    required Map<String, dynamic> stored,
+    required WriteOp op,
+    required int? occurredAt,
+    required Future<void> Function() direct,
+  }) async {
     final now = DateTime.now().millisecondsSinceEpoch;
     final res = WriteGate.planHive(
       HiveWriteRequest(
-        target: TrackerHiveExecutor.target('tracker_entries', scope, id),
+        target: TrackerHiveExecutor.target(box, scope, id),
         op: op,
         recordId: id,
         payload: Map<String, Object?>.from(stored),
         kind: kind,
         source: WriteSource.ui,
         origin: WriteOrigin.confirmed,
-        occurredAt: occurredAt is int ? occurredAt : now,
+        occurredAt: occurredAt ?? now,
         idempotencyKey: _uuid.v4(),
       ),
       WriteContext(nowMs: now),
     );
     final plan = res.plan;
     if (plan == null) {
-      throw StateError('tracker entry write rejected: ${res.violations}');
+      throw StateError('$label write rejected: ${res.violations}');
     }
     final WriteResult result;
     try {
@@ -91,28 +120,26 @@ abstract final class TrackerEntryGateWriter {
         journaled = await ex.getJournal(plan.journal.journalId) != null;
       } catch (_) {
         // Günlük okunamıyor (kapalı Drift): satır yazılamamıştır.
-        debugPrint(
-          'tracker_entry_gate: kapı hatası ${e.runtimeType}, doğrudan',
-        );
+        debugPrint('${box}_gate: kapı hatası ${e.runtimeType}, doğrudan');
         return direct();
       }
       if (journaled) {
-        throw StateError('tracker entry write failed (${e.runtimeType})');
+        throw StateError('$label write failed (${e.runtimeType})');
       }
       // Kapının kendisi çöktü (kapalı/yeniden açılmış Drift, JSON'a
       // çevrilemeyen değer, günlük hatası): kullanıcının kaydı düşmez, eski
       // doğrudan yol yazar. Yalnız tür adı; değer yok.
-      debugPrint('tracker_entry_gate: kapı hatası ${e.runtimeType}, doğrudan');
+      debugPrint('${box}_gate: kapı hatası ${e.runtimeType}, doğrudan');
       return direct();
     }
     // rejected = kapı hiçbir şey yazmadı (ör. ters bilgi anahtarı yok):
     // eski yol (her zaman yazar) korunur.
     if (result.status == WriteStatus.rejected) {
-      debugPrint('tracker_entry_gate: kapı reddetti, doğrudan');
+      debugPrint('${box}_gate: kapı reddetti, doğrudan');
       return direct();
     }
     if (!result.ok) {
-      throw StateError('tracker entry write ${result.status.name}');
+      throw StateError('$label write ${result.status.name}');
     }
   }
 

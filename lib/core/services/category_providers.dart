@@ -10,6 +10,7 @@ import 'package:lifeos/core/services/premium_service.dart';
 import 'package:lifeos/core/storage/backup_lifecycle.dart';
 import 'package:lifeos/core/storage/tracker_mutations.dart';
 import 'package:lifeos/data/repositories/tracker_entry_gate_writer.dart';
+import 'package:lifeos/data/repositories/tracker_plan_gate_writer.dart';
 import 'package:lifeos/domain/write_gate/write_types.dart';
 
 final trackersProvider = Provider<List<Tracker>>((ref) {
@@ -646,7 +647,11 @@ class TrackerPlanWriter {
         createdAtEpochMs: createdAt,
         updatedAtEpochMs: now,
       );
-      await HiveService.writeTrackerPlan(id, updated.toMap());
+      await TrackerPlanGateWriter.write(
+        id,
+        updated.toMap(),
+        op: WriteOp.update,
+      );
       SyncService.scheduleSync();
       return;
     }
@@ -662,7 +667,7 @@ class TrackerPlanWriter {
       createdAtEpochMs: now,
       updatedAtEpochMs: now,
     );
-    await HiveService.writeTrackerPlan(newId, plan.toMap());
+    await TrackerPlanGateWriter.write(newId, plan.toMap(), op: WriteOp.create);
     SyncService.scheduleSync();
   }
 
