@@ -632,6 +632,18 @@ fn adversarial_round3_tail_joiners() {
         assert_eq!(r.quantity, Field::Absent, "{s}");
         assert_eq!(r.duration_seconds, Field::Ambiguous, "{s}");
     }
+    for (s, l) in [
+        ("Ran 2 hours and 30 m", Lang::En),
+        ("1h, 30m", Lang::En),
+        ("1 saat ve 30 m", Lang::Tr),
+    ] {
+        let r = p(s, l);
+        assert_eq!(r.duration_seconds, Field::Ambiguous, "{s}");
+        assert_eq!(r.quantity, Field::Absent, "{s}");
+    }
+    let r = p("1 saat 500 metre yürüdüm", Lang::Tr);
+    assert_eq!(r.duration_seconds, Field::Value(3600));
+    assert_eq!(r.quantity, qty("500", Unit::M));
     assert_eq!(p("5 dollars and 50", Lang::En).amount, Field::Ambiguous);
     assert_eq!(p("$5 and 50", Lang::En).amount, Field::Ambiguous);
     assert_eq!(p("5 lira ve 50", Lang::Tr).amount, Field::Ambiguous);

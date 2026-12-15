@@ -795,12 +795,21 @@ impl<'a> Ctx<'a> {
         // "1 saat 30", "5 dk 30": saat/dakikadan sonra iki haneli kuyruk alt birimdir.
         let sub = matches!(last_mult, 60 | 3600).then_some(2);
         // "1h 30m", "2 hours 30 m": `m` metre de dakika da olabilir; saatten sonra belirsizdir.
+        // Bağlaçlı biçim de ("2 hours and 30 m", "1 saat ve 30 m", "1h, 30m").
+        let mj = if (self.en() && self.word_is(j, "and"))
+            || (self.tr() && self.word_is(j, "ve"))
+            || self.sym(j) == Some(',')
+        {
+            j + 1
+        } else {
+            j
+        };
         let minute_or_metre = last_mult == 3600
-            && self.numraw(j).is_some()
-            && matches!(self.unit_at(j + 1), Some((UnitKind::Qty(Unit::M), _)));
+            && self.numraw(mj).is_some_and(|r| digits(r) && r.len() <= 2)
+            && matches!(self.unit_at(mj + 1), Some((UnitKind::Qty(Unit::M), _)));
         if minute_or_metre {
             total = Cand::Amb;
-            j += 2;
+            j = mj + 2;
         }
         // "1 saat 30", "2 hours and 30", "2 saat ve 30": birimsiz kuyruk.
         if let Some(n) = self.joined_tail(j, sub) {

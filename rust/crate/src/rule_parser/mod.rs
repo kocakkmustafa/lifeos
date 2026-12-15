@@ -18,7 +18,7 @@
 //! Bilinen yanlış pozitif (değer yerine belirsiz): birimden sonra iki haneli sayılan nesne
 //! ("2 saat 20 sayfa", "1 saat ve 10 kişi"), iki haneli ekli sayı ("450 TL 12'sinde"), boşluklu
 //! tireden sonra sayı ("5 km 10 - 15 dk"), sözcüklü bağlaçtan sonra sayılan nesne ("Dec 15 and 20
-//! people"), saatten sonra metre ("1 saat 500 metre"), "Beden 2 M". Bilinen sınır (yanlış değer,
+//! people"), saatten sonra iki haneli metre ("1 saat 30 metre"), "Beden 2 M". Bilinen sınır (yanlış değer,
 //! nadir): yazıyla kuyruk ("five dollars fifty", "beş lira elli") ve tireye bitişik sözcük
 //! ("5 lira 50-Starbucks") kuyruğu görülmez.
 //! Bilinen sınırlar (yanlış değer değil, alan kaybı): sürede büyüklük eki ("5 bin saat") ve `Invalid`
