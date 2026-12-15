@@ -40,7 +40,10 @@ pattern = re.compile(
 )
 # A JWT is flagged only when its decoded payload names the service_role; the
 # public anon key the app ships is also a JWT and must stay allowed.
-jwt = re.compile(br'eyJ[A-Za-z0-9_-]{8,}\.(eyJ[A-Za-z0-9_-]{8,})\.[A-Za-z0-9_-]{8,}')
+# Bounded segments keep a long dot-free base64 run from backtracking badly.
+jwt = re.compile(
+    br'eyJ[A-Za-z0-9_-]{8,1024}\.(eyJ[A-Za-z0-9_-]{8,2048})\.[A-Za-z0-9_-]{8,1024}'
+)
 
 
 def service_role_jwt(data):

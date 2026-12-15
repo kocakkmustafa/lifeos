@@ -25,7 +25,8 @@ if [[ ! "$DB_URL" =~ $local_url_re ]] \
   exit 3
 fi
 
-if ! psql "$DB_URL" -tAc 'select 1' >/dev/null 2>&1; then
+# -X: a ~/.psqlrc (or PSQLRC) could \connect elsewhere; it is never read.
+if ! psql -X "$DB_URL" -tAc 'select 1' >/dev/null 2>&1; then
   echo "❌ No local Supabase database at $DB_URL"
   echo "   Start one first:  supabase start && supabase db reset"
   exit 2
@@ -34,6 +35,6 @@ fi
 echo "🔒 Running database contracts against $DB_URL ..."
 for f in "$HERE"/supabase/tests/*.sql; do
   echo "   → $(basename "$f")"
-  psql "$DB_URL" -v ON_ERROR_STOP=1 -q -f "$f"
+  psql -X "$DB_URL" -v ON_ERROR_STOP=1 -q -f "$f"
 done
 echo "✅ Database contracts clean."
