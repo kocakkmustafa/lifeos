@@ -45,9 +45,20 @@ export type AppleVerifyDependencies = {
     environment: AppleEnvironment,
   ): Promise<string>;
   verifyJws<T>(jws: string): Promise<T>;
-  findExisting(originalTransactionId: string): Promise<ExistingSubscription>;
+  findExisting(originalTransactionId: string): Promise<ExistingAppleRow>;
   writeSubscription(row: SubscriptionRow): Promise<WriteResult>;
 };
+
+/** The stored row as the verify route reads it (the webhook reads only the first two). */
+export type ExistingAppleRow =
+  | (NonNullable<ExistingSubscription> & {
+    status?: string | null;
+    tier?: string | null;
+    period?: string | null;
+    product_id?: string | null;
+    expires_at?: string | null;
+  })
+  | null;
 
 const MAX_BODY_BYTES = 4 * 1024;
 const TRANSACTION_ID_RE = /^[0-9]{1,32}$/;
@@ -203,7 +214,7 @@ export function createAppleVerifyHandler(deps: AppleVerifyDependencies) {
       return jsonResponse({ error: "account_token_mismatch" }, 403);
     }
 
-    let existing: ExistingSubscription;
+    let existing: ExistingAppleRow;
     try {
       existing = await deps.findExisting(transaction.originalTransactionId);
     } catch (_err) {
@@ -244,12 +255,22 @@ export function createAppleVerifyHandler(deps: AppleVerifyDependencies) {
       expires_at: row.expires_at ?? null,
     };
 
-    // Older information never replaces newer (same rule as the webhook).
+    // Older information never replaces newer (same rule as the webhook). The
+    // answer then reports the STORED row, the one that stays in force (same
+    // as the Google route's bound-row answer), not the older snapshot.
     if (
       existing?.store_event_at && row.store_event_at &&
       Date.parse(row.store_event_at) < Date.parse(existing.store_event_at)
     ) {
-      return jsonResponse({ ...summary, stale: true }, 200);
+      return jsonResponse({
+        ok: true,
+        status: existing.status ?? row.status,
+        tier: existing.tier ?? row.tier,
+        period: existing.period ?? row.period,
+        product_id: existing.product_id ?? row.product_id,
+        expires_at: existing.expires_at ?? null,
+        stale: true,
+      }, 200);
     }
 
     let written: WriteResult;

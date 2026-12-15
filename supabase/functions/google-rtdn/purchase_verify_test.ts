@@ -327,6 +327,26 @@ Deno.test("verify: a cancellation written by a store notification is not overwri
   assert(s.acks.length === 1 && body.acknowledged === true);
 });
 
+Deno.test("verify: a bound row read without a status still answers a SubscriptionStatus (never null)", async () => {
+  const rows = new Map<string, SubscriptionRow>();
+  rows.set(TOKEN, {
+    user_id: USER,
+    store: "google",
+    product_id: PRODUCT,
+    tier: "pro",
+    period: "monthly",
+    original_transaction_id: TOKEN,
+    last_notification_type: "SUBSCRIPTION_RENEWED",
+  } as SubscriptionRow);
+  const s = setup({ rows });
+  const res = await call(s.handler);
+  assert(res.status === 200);
+  const body = await res.json();
+  assert(body.already_bound === true);
+  assert(body.status === "active", `status: ${body.status}`);
+  assert(body.subscription_status === "active");
+});
+
 Deno.test("ordering (trigger mimic): a cancellation with a newer event time written after /verify stays cancelled", async () => {
   const now = new Date("2026-12-10T10:00:00.000Z");
   const s = setup({ now });

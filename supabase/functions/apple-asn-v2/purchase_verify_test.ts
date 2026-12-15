@@ -69,8 +69,17 @@ function makeStore() {
     findExisting: (id: string) => {
       const r = rows.get(id);
       return Promise.resolve(
+        // Mirrors index.ts findExisting's select.
         r
-          ? { user_id: r.user_id, store_event_at: r.store_event_at ?? null }
+          ? {
+            user_id: r.user_id,
+            store_event_at: r.store_event_at ?? null,
+            status: r.status,
+            tier: r.tier,
+            period: r.period,
+            product_id: r.product_id,
+            expires_at: r.expires_at ?? null,
+          }
           : null,
       );
     },
@@ -477,8 +486,17 @@ Deno.test("verify: an older verification never replaces newer stored information
     tx: { signedDate: Date.parse("2026-12-01T10:00:00Z") },
   });
   const res = await call(s2.handler);
-  assert(res.status === 200 && (await res.json()).stale === true);
+  assert(res.status === 200);
+  const body = await res.json();
+  assert(body.stale === true);
   assert(store.rows.get("2000000000001")?.status === "active");
+  // The answer reports the stored row that stays in force, not the older
+  // snapshot (symmetric with the Google bound-row answer).
+  assert(body.status === "active", `stale answer status: ${body.status}`);
+  assert(
+    body.expires_at === store.rows.get("2000000000001")?.expires_at,
+    "stale answer expires_at is the stored one",
+  );
 });
 
 Deno.test("api client: Production 404 falls back to Sandbox only when allowed", async () => {

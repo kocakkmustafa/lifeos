@@ -47,7 +47,10 @@ function client() {
 
 async function findExisting(originalTransactionId: string) {
   const { data, error } = await client().from("subscriptions")
-    .select("user_id, store_event_at")
+    // The webhook reads the first two; /verify also answers with the rest.
+    .select(
+      "user_id, store_event_at, status, tier, period, product_id, expires_at",
+    )
     .eq("store", "apple").eq("original_transaction_id", originalTransactionId)
     .maybeSingle();
   // Fail closed: if ownership cannot be read, do not write.
