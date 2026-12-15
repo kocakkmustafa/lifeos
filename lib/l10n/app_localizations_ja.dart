@@ -14468,7 +14468,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get nehirNotUnderstood =>
-      '理解できませんでした。記録（例: \"今日スーパーで450 TL\"）か質問（例: \"今後14日間の請求書は?\"）を入力してください。';
+      '理解できませんでした。記録（例: \"450 TL at the market today\"）か質問（例: \"my bills in the next 14 days?\"）を入力してください。';
 
   @override
   String get nehirOutOfScope => '端末内の記録からは答えられません。確認済みの請求書、予約、保証についてだけたずねられます。';

@@ -14520,7 +14520,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get nehirNotUnderstood =>
-      '이해하지 못했어요. 기록(예: \"오늘 마트에서 450 TL\")이나 질문(예: \"앞으로 14일간 내 청구서는?\")을 입력해 보세요.';
+      '이해하지 못했어요. 기록(예: \"450 TL at the market today\")이나 질문(예: \"my bills in the next 14 days?\")을 입력해 보세요.';
 
   @override
   String get nehirOutOfScope =>

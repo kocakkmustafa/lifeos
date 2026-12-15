@@ -6414,7 +6414,7 @@
   "nehirKindUnknown": "Tidak dikenali",
   "nehirInputHint": "Ceritakan atau tanyakan…",
   "nehirSend": "Kirim",
-  "nehirNotUnderstood": "Aku tidak mengerti. Tulis catatan (mis. \"hari ini belanja 450 TL di pasar\") atau pertanyaan (mis. \"tagihanku dalam 14 hari ke depan?\").",
+  "nehirNotUnderstood": "Aku tidak mengerti. Tulis catatan (mis. \"450 TL at the market today\") atau pertanyaan (mis. \"my bills in the next 14 days?\").",
   "nehirOutOfScope": "Aku tidak bisa menjawab itu dari catatan lokalmu. Kamu hanya bisa menanyakan tagihan, janji temu, dan garansi yang sudah dikonfirmasi.",
   "nehirClose": "Tutup",
   "nehirAnswerSources": "Catatan sumber",

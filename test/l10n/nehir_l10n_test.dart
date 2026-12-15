@@ -8,7 +8,10 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:lifeos/domain/capture/capture_candidate.dart';
+import 'package:lifeos/domain/capture/capture_candidate_parser.dart';
 import 'package:lifeos/features/nehir/nehir_b_strings.dart';
+import 'package:lifeos/features/nehir/nehir_niyet.dart';
+import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/features/nehir/nehir_strings.dart';
 import 'package:lifeos/l10n/app_localizations_de.dart';
 import 'package:lifeos/l10n/app_localizations_tr.dart';
@@ -235,6 +238,36 @@ void main() {
       for (final k in _sliceKeys) {
         expect(arbs[alias]![k], arbs[product]![k], reason: '$alias/$k');
       }
+    }
+  });
+
+  test('nehirNotUnderstood examples are parser-supported in every locale', () {
+    final now = DateTime(2026, 12, 15, 10);
+    for (final locale in AppLocalizations.supportedLocales) {
+      final dil = locale.languageCode;
+      final text = lookupAppLocalizations(locale).nehirNotUnderstood;
+      final ornekler = RegExp(r'"([^"]+)"').allMatches(text).map((m) => m[1]!);
+      expect(ornekler.length, 2, reason: '$locale: $text');
+      final kayit = ornekler.first;
+      final soru = ornekler.last;
+      expect(
+        nehirNiyet(
+          soru,
+          now,
+          parseCaptureCandidates(soru, now: now, dayFirst: dil != 'en'),
+        ),
+        NehirNiyet.hafizaSorusu,
+        reason: '$locale question: $soru',
+      );
+      expect(
+        nehirNiyet(
+          kayit,
+          now,
+          parseCaptureCandidates(kayit, now: now, dayFirst: dil != 'en'),
+        ),
+        NehirNiyet.kayit,
+        reason: '$locale entry: $kayit',
+      );
     }
   });
 

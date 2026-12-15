@@ -6414,7 +6414,7 @@
   "nehirKindUnknown": "Nierozpoznane",
   "nehirInputHint": "Opowiedz lub zapytaj…",
   "nehirSend": "Wyślij",
-  "nehirNotUnderstood": "Nie zrozumiałem. Napisz wpis (np. \"dziś 450 TL w sklepie\") albo pytanie (np. \"moje rachunki w ciągu 14 dni?\").",
+  "nehirNotUnderstood": "Nie zrozumiałem. Napisz wpis (np. \"450 TL at the market today\") albo pytanie (np. \"my bills in the next 14 days?\").",
   "nehirOutOfScope": "Nie mogę na to odpowiedzieć na podstawie Twoich lokalnych wpisów. Możesz pytać tylko o potwierdzone rachunki, wizyty i gwarancje.",
   "nehirClose": "Zamknij",
   "nehirAnswerSources": "Wpisy źródłowe",

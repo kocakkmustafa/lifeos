@@ -6414,7 +6414,7 @@
   "nehirKindUnknown": "判別できません",
   "nehirInputHint": "話すか、たずねてください…",
   "nehirSend": "送信",
-  "nehirNotUnderstood": "理解できませんでした。記録（例: \"今日スーパーで450 TL\"）か質問（例: \"今後14日間の請求書は?\"）を入力してください。",
+  "nehirNotUnderstood": "理解できませんでした。記録（例: \"450 TL at the market today\"）か質問（例: \"my bills in the next 14 days?\"）を入力してください。",
   "nehirOutOfScope": "端末内の記録からは答えられません。確認済みの請求書、予約、保証についてだけたずねられます。",
   "nehirClose": "閉じる",
   "nehirAnswerSources": "元の記録",

@@ -6414,7 +6414,7 @@
   "nehirKindUnknown": "알 수 없음",
   "nehirInputHint": "말하거나 물어보세요…",
   "nehirSend": "보내기",
-  "nehirNotUnderstood": "이해하지 못했어요. 기록(예: \"오늘 마트에서 450 TL\")이나 질문(예: \"앞으로 14일간 내 청구서는?\")을 입력해 보세요.",
+  "nehirNotUnderstood": "이해하지 못했어요. 기록(예: \"450 TL at the market today\")이나 질문(예: \"my bills in the next 14 days?\")을 입력해 보세요.",
   "nehirOutOfScope": "기기 안의 기록으로는 답할 수 없어요. 확인된 청구서, 약속, 보증만 물어볼 수 있어요.",
   "nehirClose": "닫기",
   "nehirAnswerSources": "근거 기록",

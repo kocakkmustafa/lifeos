@@ -14966,7 +14966,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get nehirNotUnderstood =>
-      'Aku tidak mengerti. Tulis catatan (mis. \"hari ini belanja 450 TL di pasar\") atau pertanyaan (mis. \"tagihanku dalam 14 hari ke depan?\").';
+      'Aku tidak mengerti. Tulis catatan (mis. \"450 TL at the market today\") atau pertanyaan (mis. \"my bills in the next 14 days?\").';
 
   @override
   String get nehirOutOfScope =>

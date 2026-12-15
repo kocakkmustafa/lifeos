@@ -6414,7 +6414,7 @@
   "nehirKindUnknown": "Non riconosciuto",
   "nehirInputHint": "Racconta o chiedi…",
   "nehirSend": "Invia",
-  "nehirNotUnderstood": "Non ho capito. Scrivi una voce (es. \"oggi 450 TL al supermercato\") o una domanda (es. \"le mie bollette dei prossimi 14 giorni?\").",
+  "nehirNotUnderstood": "Non ho capito. Scrivi una voce (es. \"450 TL at the market today\") o una domanda (es. \"my bills in the next 14 days?\").",
   "nehirOutOfScope": "Non posso rispondere con i tuoi registri locali. Puoi chiedere solo di bollette, appuntamenti e garanzie confermati.",
   "nehirClose": "Chiudi",
   "nehirAnswerSources": "Registri di origine",

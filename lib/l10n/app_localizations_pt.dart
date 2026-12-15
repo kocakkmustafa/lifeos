@@ -15021,7 +15021,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get nehirNotUnderstood =>
-      'Não entendi. Escreva um registro (ex.: \"hoje 450 TL no mercado\") ou uma pergunta (ex.: \"minhas contas dos próximos 14 dias?\").';
+      'Não entendi. Escreva um registro (ex.: \"450 TL at the market today\") ou uma pergunta (ex.: \"my bills in the next 14 days?\").';
 
   @override
   String get nehirOutOfScope =>
@@ -30186,7 +30186,7 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String get nehirNotUnderstood =>
-      'Não entendi. Escreva um registro (ex.: \"hoje 450 TL no mercado\") ou uma pergunta (ex.: \"minhas contas dos próximos 14 dias?\").';
+      'Não entendi. Escreva um registro (ex.: \"450 TL at the market today\") ou uma pergunta (ex.: \"my bills in the next 14 days?\").';
 
   @override
   String get nehirOutOfScope =>

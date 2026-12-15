@@ -14924,7 +14924,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get nehirNotUnderstood =>
-      'لم أفهم ذلك. اكتب سجلًا (مثال: \"450 TL في السوق اليوم\") أو سؤالًا (مثال: \"فواتيري خلال الأيام الـ14 القادمة؟\").';
+      'لم أفهم ذلك. اكتب سجلًا (مثال: \"450 TL at the market today\") أو سؤالًا (مثال: \"my bills in the next 14 days?\").';
 
   @override
   String get nehirOutOfScope =>

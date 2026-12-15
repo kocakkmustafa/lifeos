@@ -15063,7 +15063,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get nehirNotUnderstood =>
-      'Non ho capito. Scrivi una voce (es. \"oggi 450 TL al supermercato\") o una domanda (es. \"le mie bollette dei prossimi 14 giorni?\").';
+      'Non ho capito. Scrivi una voce (es. \"450 TL at the market today\") o una domanda (es. \"my bills in the next 14 days?\").';
 
   @override
   String get nehirOutOfScope =>

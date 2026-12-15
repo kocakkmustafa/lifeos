@@ -6414,7 +6414,7 @@
   "nehirKindUnknown": "Non reconnu",
   "nehirInputHint": "Raconte ou demande…",
   "nehirSend": "Envoyer",
-  "nehirNotUnderstood": "Je n’ai pas compris. Écris une entrée (p. ex. \"450 TL au supermarché aujourd’hui\") ou une question (p. ex. \"mes factures des 14 prochains jours ?\").",
+  "nehirNotUnderstood": "Je n’ai pas compris. Écris une entrée (p. ex. \"450 TL at the market today\") ou une question (p. ex. \"my bills in the next 14 days?\").",
   "nehirOutOfScope": "Je ne peux pas répondre à partir de tes enregistrements locaux. Tu peux seulement interroger les factures, rendez-vous et garanties confirmés.",
   "nehirClose": "Fermer",
   "nehirAnswerSources": "Enregistrements sources",

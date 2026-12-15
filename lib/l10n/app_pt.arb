@@ -6414,7 +6414,7 @@
   "nehirKindUnknown": "Não reconhecido",
   "nehirInputHint": "Conte ou pergunte…",
   "nehirSend": "Enviar",
-  "nehirNotUnderstood": "Não entendi. Escreva um registro (ex.: \"hoje 450 TL no mercado\") ou uma pergunta (ex.: \"minhas contas dos próximos 14 dias?\").",
+  "nehirNotUnderstood": "Não entendi. Escreva um registro (ex.: \"450 TL at the market today\") ou uma pergunta (ex.: \"my bills in the next 14 days?\").",
   "nehirOutOfScope": "Não consigo responder isso com seus registros locais. Você só pode perguntar sobre contas, compromissos e garantias confirmados.",
   "nehirClose": "Fechar",
   "nehirAnswerSources": "Registros de origem",

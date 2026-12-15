@@ -14313,7 +14313,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get nehirNotUnderstood =>
-      '我没看懂。请输入一条记录（例如“今天在超市花了450 TL”）或一个问题（例如“未来14天我有哪些账单？”）。';
+      '我没看懂。请输入一条记录（例如\"450 TL at the market today\"）或一个问题（例如\"my bills in the next 14 days?\"）。';
 
   @override
   String get nehirOutOfScope => '我无法根据你的本地记录回答这个问题。你只能询问已确认的账单、预约和保修记录。';
@@ -28761,7 +28761,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get nehirNotUnderstood =>
-      '我没看懂。请输入一条记录（例如“今天在超市花了450 TL”）或一个问题（例如“未来14天我有哪些账单？”）。';
+      '我没看懂。请输入一条记录（例如\"450 TL at the market today\"）或一个问题（例如\"my bills in the next 14 days?\"）。';
 
   @override
   String get nehirOutOfScope => '我无法根据你的本地记录回答这个问题。你只能询问已确认的账单、预约和保修记录。';

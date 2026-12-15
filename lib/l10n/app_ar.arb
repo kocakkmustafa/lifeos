@@ -6414,7 +6414,7 @@
   "nehirKindUnknown": "غير مفهوم",
   "nehirInputHint": "احكِ أو اسأل…",
   "nehirSend": "إرسال",
-  "nehirNotUnderstood": "لم أفهم ذلك. اكتب سجلًا (مثال: \"450 TL في السوق اليوم\") أو سؤالًا (مثال: \"فواتيري خلال الأيام الـ14 القادمة؟\").",
+  "nehirNotUnderstood": "لم أفهم ذلك. اكتب سجلًا (مثال: \"450 TL at the market today\") أو سؤالًا (مثال: \"my bills in the next 14 days?\").",
   "nehirOutOfScope": "لا أستطيع الإجابة عن ذلك من سجلاتك المحلية. يمكنك السؤال فقط عن الفواتير والمواعيد والضمانات المؤكَّدة.",
   "nehirClose": "إغلاق",
   "nehirAnswerSources": "السجلات المصدر",

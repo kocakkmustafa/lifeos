@@ -14944,7 +14944,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get nehirNotUnderstood =>
-      'मैं इसे समझ नहीं पाया। कोई प्रविष्टि लिखें (जैसे \"आज बाज़ार में 450 TL\") या कोई सवाल (जैसे \"अगले 14 दिनों में मेरे बिल?\")।';
+      'मैं इसे समझ नहीं पाया। कोई प्रविष्टि लिखें (जैसे \"450 TL at the market today\") या कोई सवाल (जैसे \"my bills in the next 14 days?\")।';
 
   @override
   String get nehirOutOfScope =>
