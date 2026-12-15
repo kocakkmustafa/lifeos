@@ -47,6 +47,14 @@ export type AppleVerifyDependencies = {
   verifyJws<T>(jws: string): Promise<T>;
   findExisting(originalTransactionId: string): Promise<ExistingAppleRow>;
   writeSubscription(row: SubscriptionRow): Promise<WriteResult>;
+  /**
+   * Binds an UNOWNED row to `userId` without touching any other field. Atomic:
+   * "owner_conflict" when another account owns the row by then. Throws on failure.
+   */
+  bindOwner(
+    originalTransactionId: string,
+    userId: string,
+  ): Promise<"bound" | "owner_conflict">;
 };
 
 /** The stored row as the verify route reads it (the webhook reads only the first two). */
@@ -262,6 +270,24 @@ export function createAppleVerifyHandler(deps: AppleVerifyDependencies) {
       existing?.store_event_at && row.store_event_at &&
       Date.parse(row.store_event_at) < Date.parse(existing.store_event_at)
     ) {
+      // An unowned row (a store notification wrote it without an account) is
+      // bound to this user, who proved the purchase above, as the Google route
+      // does; only the owner changes, the newer stored fields stay.
+      if (!existing.user_id) {
+        let bound: "bound" | "owner_conflict";
+        try {
+          bound = await deps.bindOwner(
+            transaction.originalTransactionId,
+            userId,
+          );
+        } catch (_err) {
+          console.error("apple-asn-v2/verify: owner bind failed");
+          return jsonResponse({ error: "db_write_failed" }, 500);
+        }
+        if (bound === "owner_conflict") {
+          return jsonResponse({ error: "owner_conflict" }, 403);
+        }
+      }
       return jsonResponse({
         ok: true,
         status: existing.status ?? row.status,
