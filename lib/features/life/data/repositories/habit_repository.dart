@@ -1,5 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:hive_ce/hive.dart';
+import 'package:lifeos/core/services/streak_service.dart';
+import 'package:lifeos/core/utils/date_keys.dart';
 import 'package:lifeos/features/life/domain/models/habit_models.dart';
 import 'package:lifeos/core/security/encrypted_box_opener.dart';
 import 'package:lifeos/core/storage/private_data_lifetime.dart';
@@ -170,81 +172,36 @@ class HabitRepository {
 
     final clock = now ?? DateTime.now();
     final today = DateTime(clock.year, clock.month, clock.day);
-    bool paused(DateTime d) => isPaused != null && isPaused(d);
 
-    // Current streak (duraklatılmış gün atlanır: ne kırar ne sayılır)
-    int currentStreak = 0;
-    // YENİ-64: bugün henüz işaretsizse (ve duraklatılmamışsa) bugün seriyi
-    // kırmaz; sayım dünden başlar.
-    final todayKey = '${habit.id}_${today.toIso8601String().split('T').first}';
-    DateTime checkDate = (!paused(today) && !_logs.containsKey(todayKey))
-        ? DateTime(today.year, today.month, today.day - 1)
-        : today;
+    // YENİ-67: güncel ve en uzun seri ana ekranla AYNI D5 motorundan gelir
+    // (yumuşak boşluk + duraklatma + bugün beklemede); girdi farklıdır:
+    // yalnız bu alışkanlığın logları, dayStatuses boş (dinlenme/hasta beyanı
+    // alışkanlıkta yok). Yaşam kartı serisi başka kayıtları okur.
     final earliest = logs
         .map((l) => DateTime(l.date.year, l.date.month, l.date.day))
         .reduce((a, b) => a.isBefore(b) ? a : b);
-    while (!checkDate.isBefore(earliest)) {
-      if (paused(checkDate)) {
-        checkDate = DateTime(
-          checkDate.year,
-          checkDate.month,
-          checkDate.day - 1,
-        );
-        continue;
-      }
-      final key = '${habit.id}_${checkDate.toIso8601String().split('T').first}';
-      if (_logs.containsKey(key)) {
-        currentStreak++;
-        checkDate = DateTime(
-          checkDate.year,
-          checkDate.month,
-          checkDate.day - 1,
-        );
-      } else {
-        break;
-      }
-    }
-
-    // Longest streak (duraklatılmış günün logu sayılmaz; aradaki tümü
-    // duraklatılmış günler seriyi birleştirir)
-    int longestStreak = 0;
-    int tempStreak = 0;
-    DateTime? prevDate;
-    for (final log in logs) {
-      final logDay = DateTime(log.date.year, log.date.month, log.date.day);
-      if (paused(logDay)) continue;
-      var consecutive = false;
-      if (prevDate != null) {
-        // Takvim günü farkı (DST'de difference().inDays 1 eksik çıkar).
-        final gap = DateTime.utc(logDay.year, logDay.month, logDay.day)
+    final spanDays =
+        DateTime.utc(today.year, today.month, today.day)
             .difference(
-              DateTime.utc(prevDate.year, prevDate.month, prevDate.day),
+              DateTime.utc(earliest.year, earliest.month, earliest.day),
             )
-            .inDays;
-        consecutive = gap == 1;
-        if (!consecutive && gap > 1 && isPaused != null) {
-          consecutive = true;
-          for (var i = 1; i < gap; i++) {
-            final between = DateTime(
-              prevDate.year,
-              prevDate.month,
-              prevDate.day + i,
-            );
-            if (!paused(between)) {
-              consecutive = false;
-              break;
-            }
-          }
-        }
-      }
-      if (consecutive) {
-        tempStreak++;
-      } else {
-        tempStreak = 1;
-      }
-      if (tempStreak > longestStreak) longestStreak = tempStreak;
-      prevDate = logDay;
-    }
+            .inDays +
+        1;
+    final streak = StreakService.calculateStreak(
+      activities: [
+        for (final l in logs)
+          DayActivity(dateKey: dateKeyFromDate(l.date), hasActivity: true),
+      ],
+      dayStatuses: const {},
+      currentStatus: UserStatus.active,
+      now: clock,
+      softGap: true,
+      isPaused: isPaused,
+      maxDaysBack: spanDays < 1 ? 1 : spanDays,
+    );
+    // Güncel ve en uzun seri AYNI sonuçtan (motorda longest >= current).
+    final currentStreak = streak.currentStreak;
+    final longestStreak = streak.longestStreak;
 
     // Completion rate (last 30 days)
     final thirtyDaysAgo = today.subtract(const Duration(days: 30));

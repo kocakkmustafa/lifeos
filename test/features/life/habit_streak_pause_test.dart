@@ -110,10 +110,14 @@ void main() {
       expect(repo.getStats(h, now: today).currentStreak, 3);
     });
 
-    test('bugün ve dün işaretsiz, önceki gün işaretli → 0', () async {
-      final h = await seed([2]);
-      expect(repo.getStats(h, now: today).currentStreak, 0);
-    });
+    test(
+      'bugün ve dün işaretsiz, önceki gün işaretli → 1 (yumuşak boşluk)',
+      () async {
+        // YENİ-67: ana ekranla aynı D5 kuralı; tek kaçan gün affedilir.
+        final h = await seed([2]);
+        expect(repo.getStats(h, now: today).currentStreak, 1);
+      },
+    );
   });
 
   test('günlük: duraklatılmış günün logu sayılmaz', () async {
