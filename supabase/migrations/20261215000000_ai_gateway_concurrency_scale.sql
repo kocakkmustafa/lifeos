@@ -44,7 +44,9 @@
 -- first, then the function).
 
 -- (a) Widen the global ceiling check. The original inline check has an
--- auto-generated name, so find it by definition; idempotent.
+-- auto-generated name, so find it by definition; idempotent. PostgreSQL renders
+-- `between 1 and 4` as `((global_concurrent_requests >= 1) AND
+-- (global_concurrent_requests <= 4))`, so match that exact column-only range.
 do $$
 declare
   c record;
@@ -54,9 +56,8 @@ begin
       from pg_catalog.pg_constraint con
      where con.conrelid = 'ai_gateway_private.policy'::regclass
        and con.contype = 'c'
-       and pg_catalog.pg_get_constraintdef(con.oid) like '%global_concurrent_requests%'
-       and pg_catalog.pg_get_constraintdef(con.oid) not like '%AND%'
-       and pg_catalog.pg_get_constraintdef(con.oid) not like '%OR%'
+       and pg_catalog.pg_get_constraintdef(con.oid) like
+         'CHECK (((global_concurrent_requests >= 1) AND (global_concurrent_requests <= 4)))'
   loop
     execute format('alter table ai_gateway_private.policy drop constraint %I', c.conname);
   end loop;
