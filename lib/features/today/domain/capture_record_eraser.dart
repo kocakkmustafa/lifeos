@@ -293,10 +293,32 @@ class CaptureRecordEraser {
       case EraseKind.expense:
         final f = (await _finance(spec, 'expense')).entry;
         if (f == null) {
+          // Kayıt yok: katkıya dokunulmaz (tutar eşleşmesiyle katkı silinmez;
+          // katkı kimliğe bağlıdır, kayıt silinmeden önce düşülür).
           found = false;
         } else {
-          await _removeSpending(day, f);
-          if (!await guarded(f.id, () => _s.deleteFinanceEntry(f.id, day))) {
+          // Katkı defteri finans KİMLİĞİYLE tutulur: katkı düşümü kimlikle
+          // idempotenttir. Sıra, KAYIT KİLİDİ İÇİNDE: nesil denetimi → katkı
+          // düşümü → kayıt silme. Silme fırlatırsa kayıt durur, yeniden
+          // denemede aynı kimlik no-op düşer ve silme tamamlanır (yetim/çift
+          // düşme yok). Kilit beklerken hesap değişirse gövde hiç çalışmaz.
+          // Beyin hücresi depoları kayıt kilidini almaz: iç içe kilit yok.
+          // Eski (deftersiz, toplamlı) hücrede düşüm kimlikle idempotent
+          // olamaz: sıra yine kilit GÖVDESİNDE, nesil denetiminden sonra:
+          // önce kayıt silinir, sonra aynı gövdede düşülür; düşüm fırlatırsa
+          // hata yükselir. Defter kararı gövde içinde yeniden okunur.
+          // Kabul edilen risk: deftersiz eski hücrede silme sonrası düşüm
+          // çökerse toplam fazla kalır (yeniden denemede kayıt yok → düşüm
+          // tekrarlanmaz; çift düşmeye tercih edilen daha zararsız yön).
+          if (!await guarded(f.id, () async {
+            if (await _hasLedger(day)) {
+              await _removeSpending(day, f.id, f.amount);
+              await _s.deleteFinanceEntry(f.id, day);
+            } else {
+              await _s.deleteFinanceEntry(f.id, day);
+              await _removeSpending(day, f.id, f.amount);
+            }
+          })) {
             return CaptureEraseOutcome.blocked;
           }
         }
@@ -355,20 +377,30 @@ class CaptureRecordEraser {
     }
   }
 
+  /// Harcama hücresi finans kimliğiyle katkı defteri taşıyor mu.
+  Future<bool> _hasLedger(DateTime day) async {
+    final c = await _s.brainCell(_s.spendingCellId(day));
+    return c != null && c.data['contributions'] is Map;
+  }
+
   /// AD-06: katkı defteri varsa o girdinin katkısı düşülür, yoksa tutar.
-  Future<void> _removeSpending(DateTime day, DailyFinanceEntry f) async {
+  Future<void> _removeSpending(
+    DateTime day,
+    String entryId,
+    double amount,
+  ) async {
     final id = _s.spendingCellId(day);
     final c = await _s.brainCell(id);
     if (c == null) return;
     final raw = c.data['contributions'];
     if (raw is! Map) {
-      await _subtractAdditive(id, f.amount);
+      await _subtractAdditive(id, amount);
       return;
     }
-    if (!raw.containsKey(f.id)) return;
+    if (!raw.containsKey(entryId)) return;
     final contrib = <String, double>{
       for (final e in raw.entries)
-        if ('${e.key}' != f.id) '${e.key}': (e.value as num).toDouble(),
+        if ('${e.key}' != entryId) '${e.key}': (e.value as num).toDouble(),
     };
     final base = (c.data['base'] as num?)?.toDouble() ?? 0;
     final total = base + contrib.values.fold<double>(0, (s, v) => s + v);

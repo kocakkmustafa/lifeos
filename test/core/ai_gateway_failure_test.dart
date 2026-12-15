@@ -215,6 +215,25 @@ void main() {
       });
     }
 
+    // LIFE-177g: the gateway's Retry-After must survive the bridge into
+    // RateLimitedFailure and reach the chat copy.
+    for (final lang in ['tr', 'en']) {
+      test('Retry-After reaches RateLimitedFailure and chat text ($lang)', () {
+        final loc = lookupAppLocalizations(Locale(lang));
+        const wait = Duration(seconds: 30);
+        const e = AiGatewayException('limit', retryAfter: wait);
+        final f = e.toAppFailure();
+        expect(f, isA<RateLimitedFailure>());
+        expect((f! as RateLimitedFailure).retryAfter, wait);
+        final text = aiGatewayFailureText(loc, e);
+        expect(text, contains(loc.appFailureRateLimitedActionAfter(30)));
+        expect(
+          text,
+          isNot(aiGatewayFailureText(loc, const AiGatewayException('limit'))),
+        );
+      });
+    }
+
     test('unknown outcome offers no retry', () {
       expect(
         const AiGatewayException('review_required').toAppFailure()!.safeToRetry,

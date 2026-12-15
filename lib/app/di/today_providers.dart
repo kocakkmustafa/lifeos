@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:lifeos/core/database/database_provider.dart';
 import 'package:lifeos/core/services/performance_logger.dart';
+import 'package:lifeos/core/services/streak_preferences.dart';
 import 'package:lifeos/data/repositories/today_config_repository.dart';
 import 'package:lifeos/domain/today/entities/today_view_model.dart';
 import 'package:lifeos/domain/today/entities/today_integrity_report.dart';
@@ -40,7 +41,14 @@ final todayViewModelProvider = FutureProvider<TodayViewModel>((ref) async {
   final stopwatch = Stopwatch()..start();
 
   final builder = ref.watch(todayBuilderServiceProvider);
-  final vm = await builder.buildViewModel(DateTime.now());
+  // Tercih yüklenirken/hatada seri gizli kalır ve duraklatma yoktur; Bugün
+  // düşmez.
+  final prefs = ref.watch(streakPreferencesProvider).value;
+  final vm = await builder.buildViewModel(
+    DateTime.now(),
+    showStreak: prefs?.enabled ?? false,
+    isPaused: prefs?.pausedPredicate(),
+  );
 
   stopwatch.stop();
   logger.logDuration('Today Sync', stopwatch.elapsedMilliseconds);

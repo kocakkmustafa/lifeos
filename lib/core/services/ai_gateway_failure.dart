@@ -30,7 +30,11 @@ extension AiGatewayExceptionFailure on AiGatewayException {
       return OutcomeUnknownFailure(cause: c ?? this, stackTrace: st);
     }
     return switch (code) {
-      'limit' => RateLimitedFailure(cause: this, stackTrace: st),
+      'limit' => RateLimitedFailure(
+        cause: this,
+        stackTrace: st,
+        retryAfter: retryAfter,
+      ),
       'request_conflict' => ConflictFailure(cause: this, stackTrace: st),
       'consent_required' ||
       'consent_unavailable' ||
