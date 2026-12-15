@@ -17,11 +17,10 @@ final _driftRe = RegExp(
   multiLine: true,
 );
 
-Iterable<File> _dartFiles() =>
-    Directory('lib')
-        .listSync(recursive: true)
-        .whereType<File>()
-        .where((f) => f.path.endsWith('.dart') && !f.path.endsWith('.g.dart'));
+Iterable<File> _dartFiles() => Directory('lib')
+    .listSync(recursive: true)
+    .whereType<File>()
+    .where((f) => f.path.endsWith('.dart') && !f.path.endsWith('.g.dart'));
 
 Set<String> _scan(RegExp re) {
   final out = <String>[];
@@ -36,9 +35,9 @@ Set<String> _scan(RegExp re) {
 
 Set<String> _cellFamilies() {
   final src = File('lib/features/brain/domain/cell.dart').readAsStringSync();
-  final body = RegExp(r'enum CellFamily \{([^}]*)\}')
-      .firstMatch(src)!
-      .group(1)!;
+  final body = RegExp(
+    r'enum CellFamily \{([^}]*)\}',
+  ).firstMatch(src)!.group(1)!;
   return RegExp(r'^\s*(\w+),', multiLine: true)
       .allMatches(body.replaceAll(RegExp(r'///[^\n]*'), ''))
       .map((m) => m.group(1)!)
@@ -96,6 +95,14 @@ void main() {
     expect(
       lookupLegacyKind(LegacyStore.drift, 'FinanceTransactions')?.kind,
       kKindMovement,
+    );
+    expect(
+      lookupLegacyKind(LegacyStore.drift, 'WriteJournals')?.outcome,
+      LegacyOutcome.excluded,
+    );
+    expect(
+      lookupLegacyKind(LegacyStore.drift, 'WriteJournalSteps')?.outcome,
+      LegacyOutcome.excluded,
     );
     expect(lookupLegacyKind(LegacyStore.hive, 'YokBoyleTip'), isNull);
   });

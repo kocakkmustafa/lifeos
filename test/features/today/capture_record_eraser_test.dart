@@ -3,6 +3,7 @@
 // ile yapılır; sink'ler üretimdeki biçimi (Hive girişi, Drift işlemi, AD-06
 // günlüğü, beyin hücreleri) aynı bellek dünyasına yazar.
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lifeos/core/storage/record_erasure_hook.dart';
 import 'package:lifeos/features/finance/data/models/finance_models.dart';
 import 'package:lifeos/features/today/data/models/daily_entry.dart';
 import 'package:lifeos/features/today/domain/capture_record_eraser.dart';
@@ -54,6 +55,17 @@ void main() {
       expect(await w.empty, isTrue);
     },
   );
+
+  test('LIFE-099c2b1: kalıcı silme silinen kaydın ters bilgisini temizler '
+      '(kanca silinen kimlikle çağrılır)', () async {
+    final erased = <String>[];
+    RecordErasureHook.handler = (id) async => erased.add(id);
+    addTearDown(() => RecordErasureHook.handler = null);
+    final s = await w.write('250 ml su içtim');
+    final id = w.health.single.id;
+    expect(await eraser.erase(s.single), CaptureEraseOutcome.erased);
+    expect(erased, [id]);
+  });
 
   test('uyku: Hive girişi + beyin günü + aday', () async {
     final s = await w.write('7 saat uyudum');
