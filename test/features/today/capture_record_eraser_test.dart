@@ -545,6 +545,33 @@ void main() {
     expect(r, CaptureEraseOutcome.interrupted);
   });
 
+  test('LIFE-099c2b2 K5: yazma bittikten sonra hesap değişirse interrupted '
+      've erased kancası çağrılmaz', () async {
+    final erased = <String>[];
+    RecordErasureHook.handler = (id) async => erased.add(id);
+    addTearDown(() => RecordErasureHook.handler = null);
+    final full = (await w.write('maaş 30000 ₺ yattı')).single;
+    final s = CaptureRecordSpec(
+      kind: full.kind,
+      day: full.day,
+      amount: full.amount,
+      raw: full.raw,
+    );
+    final before = ScopeService.currentUserId();
+    addTearDown(() => ScopeService.setCurrentUserId(before));
+    final g = _GateBrain(w)
+      ..afterDeleteFinance = () => ScopeService.setCurrentUserId('other-owner');
+    final r = await CaptureRecordEraser(
+      g,
+    ).erase(s).timeout(const Duration(seconds: 5));
+    expect(r, CaptureEraseOutcome.interrupted);
+    expect(
+      erased,
+      isEmpty,
+      reason: 'kanca çağrılmadı; günlük ters bilgisi kalır',
+    );
+  });
+
   test('harcama: aynı tutarlı iki harcamadan biri silinince ötekinin katkısı '
       'korunur', () async {
     final a = await w.write('market 450 ₺ harcadım');
