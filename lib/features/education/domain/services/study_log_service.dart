@@ -210,6 +210,12 @@ final educationRangeStatsProvider = FutureProvider<StudyRangeStats>((
   ref,
 ) async {
   final svc = ref.watch(studyLogServiceProvider);
+  // LIFE-128: duraklatılmış gün atlanır (ne kırar ne sayılır). Yüklenirken/
+  // hatada tercih null → duraklatma yok. İlk await'ten ÖNCE izlenir.
+  final isPaused = ref
+      .watch(streakPreferencesProvider)
+      .value
+      ?.pausedPredicate();
   final end = DateTime.now();
   final start = DateTime(
     end.year,
@@ -238,12 +244,6 @@ final educationRangeStatsProvider = FutureProvider<StudyRangeStats>((
   if ((wide[StudyLogService.dayKey(cursor)] ?? 0) <= 0) {
     cursor = DateTime(cursor.year, cursor.month, cursor.day - 1);
   }
-  // LIFE-128: duraklatılmış gün atlanır (ne kırar ne sayılır). Yüklenirken/
-  // hatada tercih null → duraklatma yok.
-  final isPaused = ref
-      .watch(streakPreferencesProvider)
-      .value
-      ?.pausedPredicate();
   final floor = DateTime(today.year, today.month, today.day - 365);
   while (!cursor.isBefore(floor)) {
     if (isPaused != null && isPaused(cursor)) {

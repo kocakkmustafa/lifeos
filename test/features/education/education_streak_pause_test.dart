@@ -29,11 +29,16 @@ void main() {
   Future<int> streak({
     required List<int> studiedDaysAgo,
     List<StreakPauseRange> ranges = const [],
+    String? pausedSince,
   }) async {
     final container = ProviderContainer(
       overrides: [
         appDatabaseProvider.overrideWithValue(db),
-        streakPrefsOverride(enabled: true, pausedRanges: ranges),
+        streakPrefsOverride(
+          enabled: true,
+          pausedSince: pausedSince,
+          pausedRanges: ranges,
+        ),
       ],
     );
     addTearDown(container.dispose);
@@ -47,8 +52,9 @@ void main() {
       );
     }
     await container.read(streakPreferencesProvider.future);
-    return (await container.read(educationRangeStatsProvider.future))
-        .streakDays;
+    return (await container.read(
+      educationRangeStatsProvider.future,
+    )).streakDays;
   }
 
   final range = [StreakPauseRange(start: _k(ago(3)), end: _k(ago(2)))];
@@ -63,6 +69,11 @@ void main() {
 
   test('duraklatılmış günün çalışması sayılmaz', () async {
     expect(await streak(studiedDaysAgo: [0, 1, 3, 4, 5], ranges: range), 4);
+  });
+
+  test('açık duraklatma (bugün dahil): bugünün çalışması sayılmaz', () async {
+    expect(await streak(studiedDaysAgo: [0, 2, 3]), 1);
+    expect(await streak(studiedDaysAgo: [0, 2, 3], pausedSince: _k(ago(1))), 2);
   });
 
   test('bugün çalışılmadıysa dünden başlar (duraklatma ile de)', () async {

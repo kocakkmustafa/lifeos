@@ -51,7 +51,7 @@ void main() {
   bool Function(DateTime) pausedRange(DateTime start, DateTime end) =>
       StreakPreferences(
         pausedRanges: [StreakPauseRange(start: _k(start), end: _k(end))],
-      ).pausedPredicate();
+      ).pausedPredicate(now: today);
 
   test('günlük: duraklatma YOK iki boş gün kırar, VAR korur', () async {
     final habit = await repo.addHabit(Habit(name: 'Su', createdAt: ago(20)));
@@ -60,14 +60,34 @@ void main() {
     }
     final h = (await repo.getHabits()).single;
 
-    final plain = repo.getStats(h);
+    final plain = repo.getStats(h, now: today);
     expect(plain.currentStreak, 2);
     expect(plain.longestStreak, 2);
 
-    final paused = repo.getStats(h, isPaused: pausedRange(ago(3), ago(2)));
+    final paused = repo.getStats(
+      h,
+      isPaused: pausedRange(ago(3), ago(2)),
+      now: today,
+    );
     expect(paused.currentStreak, 4);
     expect(paused.longestStreak, 4);
   });
+
+  test(
+    'açık duraklatma (bugün dahil): bugün işaretsiz olsa da seri sürer',
+    () async {
+      final habit = await repo.addHabit(Habit(name: 'Su', createdAt: ago(20)));
+      for (final n in [1, 2]) {
+        await repo.toggleHabit(habit.id, ago(n));
+      }
+      final h = (await repo.getHabits()).single;
+      expect(repo.getStats(h, now: today).currentStreak, 0);
+      final open = StreakPreferences(
+        pausedSince: _k(today),
+      ).pausedPredicate(now: today);
+      expect(repo.getStats(h, isPaused: open, now: today).currentStreak, 2);
+    },
+  );
 
   test('günlük: duraklatılmış günün logu sayılmaz', () async {
     final habit = await repo.addHabit(Habit(name: 'Su', createdAt: ago(20)));
@@ -75,7 +95,11 @@ void main() {
       await repo.toggleHabit(habit.id, ago(n));
     }
     final h = (await repo.getHabits()).single;
-    final paused = repo.getStats(h, isPaused: pausedRange(ago(3), ago(2)));
+    final paused = repo.getStats(
+      h,
+      isPaused: pausedRange(ago(3), ago(2)),
+      now: today,
+    );
     expect(paused.currentStreak, 4, reason: '3. gün logu duraklatılmış');
     expect(paused.longestStreak, 4);
   });
@@ -95,11 +119,15 @@ void main() {
     }
     final h = (await repo.getHabits()).single;
 
-    expect(repo.getStats(h).weeklyStreak, 2, reason: '2. hafta kırar');
+    expect(
+      repo.getStats(h, now: today).weeklyStreak,
+      2,
+      reason: '2. hafta kırar',
+    );
 
     final pausedWeek = pausedRange(weeksAgo(2, 3), weeksAgo(2, 3));
     expect(
-      repo.getStats(h, isPaused: pausedWeek).weeklyStreak,
+      repo.getStats(h, isPaused: pausedWeek, now: today).weeklyStreak,
       3,
       reason: '2. hafta nötr: bu + 1. + 3. hafta',
     );

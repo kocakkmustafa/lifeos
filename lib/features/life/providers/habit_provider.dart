@@ -55,12 +55,20 @@ class HabitNotifier extends Notifier<HabitState> {
   int _loadSeq = 0;
 
   // Seri duraklatma yoklaması (LIFE-128). Yüklenirken/hatada null → duraklatma
-  // yok. Tercih değişince build yeniden çalışır, istatistikler tazelenir.
-  bool Function(DateTime day)? _isPaused;
+  // yok. Her çağrıda TAZE üretilir (gece yarısından sonra bayat "bugün" olmaz).
+  bool Function(DateTime day)? get _isPaused =>
+      ref.read(streakPreferencesProvider).value?.pausedPredicate();
+
+  static String? _pauseKey(AsyncValue<StreakPreferences> a) {
+    final p = a.value;
+    if (p == null) return null;
+    return '${p.pausedSince}|${p.pausedRanges.map((r) => '${r.start}-${r.end}').join(',')}';
+  }
 
   @override
   HabitState build() {
-    _isPaused = ref.watch(streakPreferencesProvider).value?.pausedPredicate();
+    // Yalnız duraklatma verisi değişince yeniden kur (enabled değişimi sıfırlamaz).
+    ref.watch(streakPreferencesProvider.select(_pauseKey));
     _loadHabits();
     return const HabitState();
   }
