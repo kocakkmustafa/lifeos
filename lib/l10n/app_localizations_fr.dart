@@ -13649,6 +13649,20 @@ class AppLocalizationsFr extends AppLocalizations {
   String get memoryItemAmount => 'Montant';
 
   @override
+  String get settingsStreakShowTitle => 'Afficher les séries';
+
+  @override
+  String get settingsStreakShowSub =>
+      'Désactivé par défaut. Un seul jour manqué ne brise pas une série.';
+
+  @override
+  String get settingsStreakPauseTitle => 'Mettre les séries en pause';
+
+  @override
+  String get settingsStreakPauseSub =>
+      'Les jours en pause ne brisent pas ta série et ne comptent pas. Désactive pour reprendre.';
+
+  @override
   String get todayFocusTitle => 'Priorités d\'Aujourd\'hui';
 
   @override

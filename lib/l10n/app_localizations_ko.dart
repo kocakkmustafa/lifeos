@@ -13121,6 +13121,20 @@ class AppLocalizationsKo extends AppLocalizations {
   String get memoryItemAmount => '금액';
 
   @override
+  String get settingsStreakShowTitle => '연속 기록 표시';
+
+  @override
+  String get settingsStreakShowSub =>
+      '기본값은 꺼짐입니다. 하루 거르는 것만으로는 연속 기록이 끊기지 않습니다.';
+
+  @override
+  String get settingsStreakPauseTitle => '연속 기록 일시정지';
+
+  @override
+  String get settingsStreakPauseSub =>
+      '일시정지한 날은 연속 기록을 끊지도, 세어지지도 않습니다. 끄면 다시 시작합니다.';
+
+  @override
   String get todayFocusTitle => '오늘 집중 영역';
 
   @override

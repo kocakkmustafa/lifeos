@@ -13502,6 +13502,20 @@ class AppLocalizationsAr extends AppLocalizations {
   String get memoryItemAmount => 'المبلغ';
 
   @override
+  String get settingsStreakShowTitle => 'إظهار السلاسل';
+
+  @override
+  String get settingsStreakShowSub =>
+      'متوقفة افتراضيًا. يوم واحد فائت لا يكسر السلسلة.';
+
+  @override
+  String get settingsStreakPauseTitle => 'إيقاف السلاسل مؤقتًا';
+
+  @override
+  String get settingsStreakPauseSub =>
+      'الأيام الموقوفة لا تكسر سلسلتك ولا تُحتسب. أوقف الخيار للاستئناف.';
+
+  @override
   String get todayFocusTitle => 'محاور تركيز اليوم';
 
   @override

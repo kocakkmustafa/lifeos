@@ -13509,6 +13509,20 @@ class AppLocalizationsHi extends AppLocalizations {
   String get memoryItemAmount => 'राशि';
 
   @override
+  String get settingsStreakShowTitle => 'स्ट्रीक दिखाएँ';
+
+  @override
+  String get settingsStreakShowSub =>
+      'डिफ़ॉल्ट रूप से बंद। एक छूटा हुआ दिन स्ट्रीक नहीं तोड़ता।';
+
+  @override
+  String get settingsStreakPauseTitle => 'स्ट्रीक रोकें';
+
+  @override
+  String get settingsStreakPauseSub =>
+      'रोके गए दिन आपकी स्ट्रीक न तोड़ते हैं, न गिने जाते हैं। फिर से शुरू करने के लिए बंद करें।';
+
+  @override
   String get todayFocusTitle => 'आज के फ़ोकस क्षेत्र';
 
   @override

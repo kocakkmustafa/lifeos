@@ -12935,6 +12935,18 @@ class AppLocalizationsZh extends AppLocalizations {
   String get memoryItemAmount => '金额';
 
   @override
+  String get settingsStreakShowTitle => '显示连续记录';
+
+  @override
+  String get settingsStreakShowSub => '默认关闭。漏掉一天不会中断连续记录。';
+
+  @override
+  String get settingsStreakPauseTitle => '暂停连续记录';
+
+  @override
+  String get settingsStreakPauseSub => '暂停的日子既不会中断也不计入连续记录。关闭即可恢复。';
+
+  @override
   String get todayFocusTitle => '今日关注领域';
 
   @override
@@ -27070,6 +27082,18 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get memoryItemAmount => '金额';
+
+  @override
+  String get settingsStreakShowTitle => '显示连续记录';
+
+  @override
+  String get settingsStreakShowSub => '默认关闭。漏掉一天不会中断连续记录。';
+
+  @override
+  String get settingsStreakPauseTitle => '暂停连续记录';
+
+  @override
+  String get settingsStreakPauseSub => '暂停的日子既不会中断也不计入连续记录。关闭即可恢复。';
 
   @override
   String get todayFocusTitle => '今日关注领域';

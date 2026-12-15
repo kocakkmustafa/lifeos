@@ -13620,6 +13620,20 @@ class AppLocalizationsIt extends AppLocalizations {
   String get memoryItemAmount => 'Importo';
 
   @override
+  String get settingsStreakShowTitle => 'Mostra le serie';
+
+  @override
+  String get settingsStreakShowSub =>
+      'Disattivato per impostazione predefinita. Un solo giorno saltato non interrompe una serie.';
+
+  @override
+  String get settingsStreakPauseTitle => 'Metti in pausa le serie';
+
+  @override
+  String get settingsStreakPauseSub =>
+      'I giorni in pausa non interrompono la serie e non vengono contati. Disattiva per riprendere.';
+
+  @override
   String get todayFocusTitle => 'Priorità di Oggi';
 
   @override

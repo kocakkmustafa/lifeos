@@ -13423,6 +13423,20 @@ class AppLocalizationsTr extends AppLocalizations {
   String get memoryItemAmount => 'Tutar';
 
   @override
+  String get settingsStreakShowTitle => 'Serileri göster';
+
+  @override
+  String get settingsStreakShowSub =>
+      'Varsayılan olarak kapalı. Tek kaçırılan gün seriyi bozmaz.';
+
+  @override
+  String get settingsStreakPauseTitle => 'Serileri duraklat';
+
+  @override
+  String get settingsStreakPauseSub =>
+      'Duraklatılan günler seriyi ne bozar ne de sayılır. Sürdürmek için kapat.';
+
+  @override
   String get todayFocusTitle => 'Bugün odak alanları';
 
   @override
