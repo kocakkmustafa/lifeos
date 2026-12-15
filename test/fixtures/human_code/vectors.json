@@ -11,7 +11,10 @@
         "RK1–000G–40R4–0M30–E209–185G–R38E–1WY9–PD5X",
         "\"RK1-000G-40R4-0M30-E209-185G-R38E-1WY9-PD5X\".",
         "RK1-000G-40R4-0M3O-E209-l85G-R38E-IWY9-PD5X",
-        "RK1-000G-40R4-0M30-E209 185G-R38E-1WY9-PD5X"
+        "RK1 000G-40R4-0M30-E209-185G-R38E-1WY9-PD5X",
+        "RK1-000G-40R4​-0M30-E209-185G-R38E-1WY9-PD5X",
+        "RK1−000G−40R4-0M30-E209-185G-R38E-1WY9-PD5X",
+        "﻿RK1-000G-40R4-0M30-E209-185G-R38E-1WY9-PD5X﻿",        "RK1-000G-40R4-0M30-E209 185G-R38E-1WY9-PD5X"
       ]
     },
     {
@@ -34,7 +37,11 @@
       "code": "TC1-000G-40R4-0M30-E209-185G-R38E-1W91-BGSJ",
       "accepts": [
         "tc1-000g-40r4-0m30-e209-185g-r38e-1w91-bgsj",
-        "TC1-000G-40R4-0M30-E209-l85G-R38E-1W91-BGSJ"
+        "TC1-000G-40R4-0M30-E209-l85G-R38E-1W91-BGSJ",
+        "TC1 000G-40R4-0M30-E209-185G-R38E-1W91-BGSJ",
+        "TC1-000G-40R4​-0M30-E209-185G-R38E-1W91-BGSJ",
+        "TC1−000G−40R4-0M30-E209-185G-R38E-1W91-BGSJ",
+        "﻿TC1-000G-40R4-0M30-E209-185G-R38E-1W91-BGSJ﻿"
       ]
     },
     {
@@ -112,6 +119,16 @@
       "kind": "recovery",
       "why": "serbest metin icinden kod ayiklanmaz",
       "input": "kodum RK1-000G-40R4-0M30-E209-185G-R38E-1WY9-PD5X tamam"
+    },
+    {
+      "kind": "recovery",
+      "why": "yumusak tire U+00AD atilan karakter degil, simge sayilir",
+      "input": "RK1-000G-40R4­-0M30-E209-185G-R38E-1WY9-PD5X"
+    },
+    {
+      "kind": "transfer",
+      "why": "madde isareti tiresi U+2043 atilan karakter degil, simge sayilir",
+      "input": "TC1-000G-40R4⁃-0M30-E209-185G-R38E-1W91-BGSJ"
     },
     {
       "kind": "recovery",

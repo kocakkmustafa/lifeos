@@ -27,7 +27,7 @@ void main() {
 
   test('vector file has the expected counts', () {
     expect(valid, hasLength(6));
-    expect(invalid, hasLength(14));
+    expect(invalid, hasLength(16));
   });
 
   test('valid vectors encode exactly and parse back (and tolerant inputs)', () {
@@ -63,6 +63,23 @@ void main() {
       expect(
         HumanCode.encode(HumanCodeKind.transfer, bytes),
         TransferCode.encode(bytes),
+      );
+    }
+  });
+
+  test('TransferCode.parse agrees with the shared vectors (TC1)', () {
+    for (final v in valid.where((v) => v['kind'] == 'transfer')) {
+      final bytes = _hex(v['bytesHex'] as String);
+      expect(TransferCode.parse(v['code'] as String), bytes);
+      for (final variant in (v['accepts'] as List).cast<String>()) {
+        expect(TransferCode.parse(variant), bytes, reason: variant);
+      }
+    }
+    for (final v in invalid.where((v) => v['kind'] == 'transfer')) {
+      expect(
+        TransferCode.parse(v['input'] as String),
+        isNull,
+        reason: v['why'] as String,
       );
     }
   });

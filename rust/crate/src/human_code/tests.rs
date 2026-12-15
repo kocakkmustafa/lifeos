@@ -14,7 +14,7 @@ use super::*;
 const VECTORS_JSON: &str = include_str!("../../../../test/fixtures/human_code/vectors.json");
 
 const EXPECTED_VALID: usize = 6;
-const EXPECTED_INVALID: usize = 14;
+const EXPECTED_INVALID: usize = 16;
 
 fn kind_of(name: &str) -> Kind {
     match name {
@@ -65,6 +65,36 @@ fn invalid_vectors_are_rejected() {
         let kind = kind_of(item["kind"].as_str().unwrap());
         let input = item["input"].as_str().unwrap();
         assert_eq!(parse(kind, input), None, "{}", item["why"]);
+    }
+}
+
+/// Dart'taki 1000 deneme gidiş-dönüş testinin deterministik eşi: sabit tohumlu
+/// LCG (bağımlılık yok); her tür için encode → parse özdeş baytları vermeli.
+#[test]
+fn seeded_roundtrip_1000() {
+    let mut state: u64 = 0x5DEE_CE66_D1CE_4E5B;
+    let mut next = || {
+        state = state
+            .wrapping_mul(6_364_136_223_846_793_005)
+            .wrapping_add(1_442_695_040_888_963_407);
+        (state >> 56) as u8
+    };
+    for i in 0..1000 {
+        let bytes: Vec<u8> = (0..BYTE_LENGTH).map(|_| next()).collect();
+        let kind = if i % 2 == 0 {
+            Kind::Recovery
+        } else {
+            Kind::Transfer
+        };
+        let code = encode(kind, &bytes).unwrap();
+        assert_eq!(code.len(), 43);
+        assert_eq!(parse(kind, &code), Some(bytes.clone()), "deneme {i}");
+        let other = if i % 2 == 0 {
+            Kind::Transfer
+        } else {
+            Kind::Recovery
+        };
+        assert_eq!(parse(other, &code), None, "tur ayrimi {i}");
     }
 }
 
