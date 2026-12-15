@@ -58,7 +58,20 @@ Future<void> _pompala(WidgetTester t, {required bool koyu, double olcek = 1}) {
           ),
         ),
       )
-      .then((_) => t.pumpAndSettle());
+      .then((_) => t.pumpAndSettle())
+      .then((_) async {
+        // Testler yükleme/hata durumunda değil, ürünleri gösteren gerçek
+        // paywall üstünde koşsun. 2x'te ürün satırı ekran dışında kalabilir:
+        // oraya kaydırılır (taşma o bölümde de denetlenir).
+        if (olcek != 1) {
+          await t.scrollUntilVisible(
+            find.textContaining('9.99'),
+            200,
+            scrollable: find.byType(Scrollable).first,
+          );
+        }
+        expect(find.textContaining('9.99'), findsWidgets);
+      });
 }
 
 void main() {
