@@ -12855,6 +12855,14 @@ class AppLocalizationsDe extends AppLocalizations {
       'Das vorherige Ergebnis für diesen Text ist unbekannt, daher kann er nicht erneut gesendet werden. Dein Text bleibt erhalten. Kontaktiere den Support zur Prüfung oder erfasse den Eintrag manuell.';
 
   @override
+  String get aiGatewayModelRefused =>
+      'Die KI hat diese Anfrage nicht beantwortet. Dein Text bleibt erhalten.';
+
+  @override
+  String get aiGatewayModelOutputInvalid =>
+      'Die Antwort der KI war nicht verwendbar. Dein Text bleibt erhalten; du kannst es später erneut versuchen.';
+
+  @override
   String get supportSummaryTitle => 'Support-Zusammenfassung';
 
   @override

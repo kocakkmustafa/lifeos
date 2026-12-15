@@ -12788,6 +12788,14 @@ class AppLocalizationsId extends AppLocalizations {
       'Hasil sebelumnya untuk teks ini tidak diketahui, sehingga tidak dapat dikirim lagi. Teks Anda dipertahankan. Hubungi dukungan untuk ditinjau atau tambahkan catatan secara manual.';
 
   @override
+  String get aiGatewayModelRefused =>
+      'AI tidak menjawab permintaan ini. Teks Anda dipertahankan.';
+
+  @override
+  String get aiGatewayModelOutputInvalid =>
+      'Jawaban AI tidak dapat digunakan. Teks Anda dipertahankan; Anda dapat mencoba lagi nanti.';
+
+  @override
   String get supportSummaryTitle => 'Ringkasan dukungan';
 
   @override

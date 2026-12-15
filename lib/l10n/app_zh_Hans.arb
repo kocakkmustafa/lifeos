@@ -5720,6 +5720,8 @@
   "aiAnswerUnsourcedAmountsNote": "此回答中的金额并非来自你的记录，可能不准确。要查询你自己的数据，请使用“向我的记录提问”。",
   "aiGatewayReviewRequired": "上一次 AI 结果未知。文本已保留。在发送更多 AI 请求前，请联系支持进行核查。仍可手动添加记录。",
   "aiGatewayNotRetryable": "此文本的上一次结果未知，因此无法再次发送。文本已保留。请联系支持核查，或手动添加记录。",
+  "aiGatewayModelRefused": "AI 未回应此请求。文本已保留。",
+  "aiGatewayModelOutputInvalid": "AI 的回复无法使用。文本已保留，你可以稍后重试。",
   "supportSummaryTitle": "支持摘要",
   "supportSummaryDescription": "复制前请检查摘要。内容包括应用及构建版本、操作系统、UTC 生成时间、数据结构版本和已保存的同步状态代码。缺失值保持未知。不包含日志和个人内容，不会自动发送任何信息。",
   "supportSummaryGenerate": "创建摘要",

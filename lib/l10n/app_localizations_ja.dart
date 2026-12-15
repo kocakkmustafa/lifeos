@@ -12351,6 +12351,13 @@ class AppLocalizationsJa extends AppLocalizations {
       'このテキストの前回の処理結果が不明なため、再送信できません。テキストは保持されています。サポートに確認を依頼するか、手動で記録してください。';
 
   @override
+  String get aiGatewayModelRefused => 'AIはこのリクエストに応答しませんでした。テキストは保持されています。';
+
+  @override
+  String get aiGatewayModelOutputInvalid =>
+      'AIの応答を利用できませんでした。テキストは保持されています。後でもう一度お試しください。';
+
+  @override
   String get supportSummaryTitle => 'サポート用の概要';
 
   @override

@@ -11,7 +11,8 @@ Ağır iştir; Holding'in ağır iş kilidiyle koşulur (aynı anda en çok iki 
 holding/bin/agir-is-kilidi calistir -- bash supabase/local/lifeos-local-stack.sh up
 ```
 
-`up` sırasıyla: `supabase/config.toml` üretir (şablon: `config.template.toml`; dosya `.gitignore`'dadır) →
+`up` sırasıyla: `supabase/config.toml`'u denetler (dosya depoda izlenir ve tek kaynaktır; betik onu üretmez
+ya da üzerine yazmaz; yoksa çıkış kodu 5 ile durur) →
 `supabase start` → `supabase db reset --local` (tüm `supabase/migrations/*.sql` sırayla + `supabase/seed.sql`) →
 uygulanan migration sayısını dosya sayısıyla karşılaştırır (`*.pending` taslaklar uygulanmaz).
 Docker kapalıysa macOS'ta Docker Desktop'ı açar (en çok 3 dakika bekler).

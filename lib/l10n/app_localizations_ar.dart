@@ -12743,6 +12743,14 @@ class AppLocalizationsAr extends AppLocalizations {
       'نتيجة هذا النص السابقة غير معروفة؛ لذا لا يمكن إرساله مجددًا. احتُفظ بنصك. تواصل مع الدعم للمراجعة أو أضف السجل يدويًا.';
 
   @override
+  String get aiGatewayModelRefused =>
+      'لم يردّ الذكاء الاصطناعي على هذا الطلب. احتُفظ بنصك.';
+
+  @override
+  String get aiGatewayModelOutputInvalid =>
+      'تعذّر استخدام ردّ الذكاء الاصطناعي. احتُفظ بنصك؛ يمكنك المحاولة مرة أخرى لاحقًا.';
+
+  @override
   String get supportSummaryTitle => 'ملخص للدعم';
 
   @override
