@@ -1,0 +1,526 @@
+// LIFE-182: offline tests for the Apple purchase-verification route.
+import { createAppleHandler, type WriteResult } from "./handler.ts";
+import { createAppleVerifyHandler } from "./purchase_verify.ts";
+import {
+  AppleApiNotFound,
+  fetchAppleSubscriptionStatus,
+  fetchAppleTransactionInfo,
+} from "./app_store_api.ts";
+import type { SubscriptionRow } from "../_shared/types.ts";
+
+function assert(ok: unknown, message = "assertion failed"): asserts ok {
+  if (!ok) throw new Error(message);
+}
+
+const USER = "11111111-1111-4111-8111-111111111111";
+const OTHER = "22222222-2222-4222-8222-222222222222";
+const BUNDLE = "com.mustafakaankocak.lifeos";
+const PRODUCT = "com.mustafakaankocak.lifeos.pro.monthly";
+
+// A "JWS" in these tests is plain JSON; the fake verifier parses it.
+const jws = (o: unknown) => JSON.stringify(o);
+const fakeVerify = <T>(s: string): Promise<T> => {
+  try {
+    return Promise.resolve(JSON.parse(s) as T);
+  } catch {
+    return Promise.reject(new Error("bad_jws"));
+  }
+};
+
+// A throwaway P-256 key generated for this test run, as PKCS#8 PEM. The PEM
+// label is assembled at run time so no private-key armour sits in the source.
+async function throwawayKeyPem(): Promise<string> {
+  const k = await crypto.subtle.generateKey(
+    { name: "ECDSA", namedCurve: "P-256" },
+    true,
+    ["sign", "verify"],
+  );
+  const der = new Uint8Array(
+    await crypto.subtle.exportKey("pkcs8", k.privateKey),
+  );
+  const label = ["PRIVATE", "KEY"].join(" ");
+  const armour = (edge: string) => `-----${edge} ${label}-----`;
+  return [armour("BEGIN"), btoa(String.fromCharCode(...der)), armour("END")]
+    .join("\n");
+}
+
+function tx(over: Record<string, unknown> = {}) {
+  return {
+    transactionId: "2000000000002",
+    originalTransactionId: "2000000000001",
+    bundleId: BUNDLE,
+    productId: PRODUCT,
+    environment: "Production",
+    appAccountToken: USER,
+    signedDate: Date.parse("2026-12-10T10:00:00Z"),
+    expiresDate: Date.parse("2027-01-10T10:00:00Z"),
+    ...over,
+  };
+}
+
+function makeStore() {
+  const rows = new Map<string, SubscriptionRow>();
+  let writes = 0;
+  return {
+    rows,
+    get writes() {
+      return writes;
+    },
+    findExisting: (id: string) => {
+      const r = rows.get(id);
+      return Promise.resolve(
+        r
+          ? { user_id: r.user_id, store_event_at: r.store_event_at ?? null }
+          : null,
+      );
+    },
+    // Mirrors index.ts: first owner wins.
+    writeSubscription: (row: SubscriptionRow): Promise<WriteResult> => {
+      const cur = rows.get(row.original_transaction_id);
+      if (cur?.user_id && row.user_id && cur.user_id !== row.user_id) {
+        return Promise.resolve({ kind: "owner_conflict" });
+      }
+      writes++;
+      rows.set(row.original_transaction_id, {
+        ...row,
+        user_id: row.user_id ?? cur?.user_id ?? null,
+      });
+      return Promise.resolve({ kind: "written" });
+    },
+  };
+}
+
+function setup(opts: {
+  tx?: Record<string, unknown>;
+  status?: number;
+  user?: { id: string; isAnonymous: boolean } | null;
+  store?: ReturnType<typeof makeStore>;
+  notFound?: boolean;
+  timeout?: boolean;
+  /** Get Transaction Info answer: an originalTransactionId, or "notfound". */
+  infoOriginal?: string | "notfound" | "error" | "timeout" | "badjws";
+} = {}) {
+  const store = opts.store ?? makeStore();
+  let apiCalls = 0;
+  let infoCalls = 0;
+  const handler = createAppleVerifyHandler({
+    bundleId: BUNDLE,
+    allowedEnvironments: ["Production"],
+    getUser: () =>
+      Promise.resolve(
+        opts.user === undefined ? { id: USER, isAnonymous: false } : opts.user,
+      ),
+    fetchStatus: () => {
+      apiCalls++;
+      if (opts.notFound) return Promise.reject(new AppleApiNotFound());
+      if (opts.timeout) {
+        return Promise.reject(new DOMException("timed out", "TimeoutError"));
+      }
+      return Promise.resolve({
+        environment: "Production" as const,
+        lastTransactions: [{
+          originalTransactionId: "2000000000001",
+          status: opts.status ?? 1,
+          signedTransactionInfo: jws(tx(opts.tx)),
+        }],
+      });
+    },
+    fetchTransactionInfo: (id) => {
+      infoCalls++;
+      if (opts.infoOriginal === "notfound" || opts.infoOriginal === undefined) {
+        return Promise.reject(new AppleApiNotFound());
+      }
+      if (opts.infoOriginal === "error") {
+        return Promise.reject(new Error("apple_api_failed: 503"));
+      }
+      if (opts.infoOriginal === "timeout") {
+        return Promise.reject(new DOMException("timed out", "TimeoutError"));
+      }
+      if (opts.infoOriginal === "badjws") return Promise.resolve("not-a-jws");
+      return Promise.resolve(
+        jws(tx({
+          transactionId: id,
+          originalTransactionId: opts.infoOriginal,
+        })),
+      );
+    },
+    verifyJws: fakeVerify,
+    findExisting: store.findExisting,
+    writeSubscription: store.writeSubscription,
+  });
+  return {
+    infoCalls: () => infoCalls,
+    handler,
+    store,
+    calls: () => apiCalls,
+  };
+}
+
+const call = (
+  handler: (r: Request) => Promise<Response>,
+  headers: Record<string, string> = { authorization: "Bearer user.jwt.value" },
+  body: unknown = { transactionId: "2000000000002" },
+) =>
+  handler(
+    new Request("https://x.test/apple-asn-v2/verify", {
+      method: "POST",
+      headers,
+      body: JSON.stringify(body),
+    }),
+  );
+
+Deno.test("verify: no JWT is 401 and nothing is fetched or written", async () => {
+  const s = setup();
+  const res = await call(s.handler, {});
+  assert(res.status === 401);
+  assert(s.calls() === 0 && s.store.writes === 0);
+});
+
+Deno.test("verify: anonymous user is 401", async () => {
+  const s = setup({ user: { id: USER, isAnonymous: true } });
+  const res = await call(s.handler);
+  assert(res.status === 401);
+  assert((await res.json()).error === "anonymous_user_not_allowed");
+  assert(s.calls() === 0 && s.store.writes === 0);
+});
+
+Deno.test("verify: invalid JWT is 401", async () => {
+  const s = setup({ user: null });
+  assert((await call(s.handler)).status === 401);
+});
+
+Deno.test("verify: a webhook body is never accepted on the verify route", async () => {
+  const s = setup();
+  const res = await call(s.handler, { authorization: "Bearer a.b.c" }, {
+    signedPayload: "x.y.z",
+  });
+  assert(res.status === 400 && s.store.writes === 0);
+});
+
+Deno.test("verify: another account's receipt is 403 and writes nothing", async () => {
+  const s = setup({ tx: { appAccountToken: OTHER } });
+  const res = await call(s.handler);
+  assert(res.status === 403);
+  assert((await res.json()).error === "account_token_mismatch");
+  assert(s.store.writes === 0);
+});
+
+Deno.test("verify: receipt without an account token is 403", async () => {
+  const s = setup({ tx: { appAccountToken: undefined } });
+  assert((await call(s.handler)).status === 403 && s.store.writes === 0);
+});
+
+Deno.test("verify: a row already owned by someone else is 403", async () => {
+  const store = makeStore();
+  store.rows.set("2000000000001", {
+    user_id: OTHER,
+    store: "apple",
+    product_id: PRODUCT,
+    tier: "pro",
+    period: "monthly",
+    status: "active",
+    original_transaction_id: "2000000000001",
+  });
+  const s = setup({ store });
+  const res = await call(s.handler);
+  assert(res.status === 403 && store.writes === 0);
+  assert(store.rows.get("2000000000001")?.user_id === OTHER);
+});
+
+Deno.test("verify: wrong bundle, wrong environment, unknown product are 400", async () => {
+  for (
+    const [over, code] of [
+      [{ bundleId: "com.evil.app" }, "bundle_id_mismatch"],
+      [{ environment: "Sandbox" }, "environment_mismatch"],
+      [
+        { productId: "com.mustafakaankocak.lifeos.gold.monthly" },
+        "unknown_product",
+      ],
+    ] as const
+  ) {
+    const s = setup({ tx: over });
+    const res = await call(s.handler);
+    assert(res.status === 400, code);
+    assert((await res.json()).error === code, code);
+    assert(s.store.writes === 0);
+  }
+});
+
+Deno.test("verify: valid receipt is written to the signed-in account", async () => {
+  const s = setup();
+  const res = await call(s.handler);
+  assert(res.status === 200);
+  const body = await res.json();
+  assert(body.ok && body.status === "active" && body.tier === "pro");
+  const row = s.store.rows.get("2000000000001");
+  assert(row?.user_id === USER && row.status === "active");
+  assert(row.last_notification_type === "CLIENT_VERIFY");
+});
+
+Deno.test("verify: a store API timeout is 502 store_api_failed and writes nothing", async () => {
+  const s = setup({ timeout: true });
+  const res = await call(s.handler);
+  assert(res.status === 502 && (await res.json()).error === "store_api_failed");
+  assert(s.store.writes === 0);
+});
+
+Deno.test("verify: a transaction without signedDate is still written (no ordering to compare)", async () => {
+  const s = setup({ tx: { signedDate: undefined } });
+  const res = await call(s.handler);
+  assert(res.status === 200);
+  const row = s.store.rows.get("2000000000001");
+  assert(row?.user_id === USER && row.store_event_at === null);
+});
+
+Deno.test("verify: restore with an OLDER renewal transactionId resolves through Get Transaction Info", async () => {
+  const s = setup({ infoOriginal: "2000000000001" });
+  const res = await call(s.handler, undefined, {
+    transactionId: "2000000000099",
+  });
+  assert(res.status === 200);
+  assert(s.infoCalls() === 1);
+  const row = s.store.rows.get("2000000000001");
+  assert(row?.user_id === USER && row.status === "active");
+});
+
+Deno.test("verify: older renewal id the store does not know (lookup 404) is 404 transaction_not_found", async () => {
+  const s = setup({ infoOriginal: "notfound" });
+  const res = await call(s.handler, undefined, {
+    transactionId: "2000000000099",
+  });
+  assert(res.status === 404);
+  assert((await res.json()).error === "transaction_not_found");
+  assert(s.store.writes === 0);
+});
+
+Deno.test("verify: older renewal id of ANOTHER purchase that is not in the status list is 404", async () => {
+  const s = setup({ infoOriginal: "2999999999999" });
+  const res = await call(s.handler, undefined, {
+    transactionId: "2000000000099",
+  });
+  assert(res.status === 404 && s.store.writes === 0);
+});
+
+Deno.test("verify: another user's OLDER renewal id is 403 account_token_mismatch, no write", async () => {
+  const s = setup({
+    tx: { appAccountToken: OTHER },
+    infoOriginal: "2000000000001",
+  });
+  const res = await call(s.handler, undefined, {
+    transactionId: "2000000000099",
+  });
+  assert(res.status === 403);
+  assert((await res.json()).error === "account_token_mismatch");
+  assert(s.store.writes === 0);
+});
+
+Deno.test("verify: Get Transaction Info 5xx or timeout is 502 store_api_failed, no write", async () => {
+  for (const infoOriginal of ["error", "timeout"] as const) {
+    const s = setup({ infoOriginal });
+    const res = await call(s.handler, undefined, {
+      transactionId: "2000000000099",
+    });
+    assert(res.status === 502, infoOriginal);
+    assert((await res.json()).error === "store_api_failed", infoOriginal);
+    assert(s.store.writes === 0);
+  }
+});
+
+Deno.test("verify: a corrupt Get Transaction Info JWS is 502 invalid_signature, no write", async () => {
+  const s = setup({ infoOriginal: "badjws" });
+  const res = await call(s.handler, undefined, {
+    transactionId: "2000000000099",
+  });
+  assert(res.status === 502);
+  assert((await res.json()).error === "invalid_signature");
+  assert(s.store.writes === 0);
+});
+
+Deno.test("api client: Get Transaction Info URL, timeout signal, 404, failure, missing field", async () => {
+  const creds = {
+    keyId: "K",
+    issuerId: "I",
+    bundleId: BUNDLE,
+    privateKeyPem: await throwawayKeyPem(),
+  };
+  const seen: Array<{ url: string; signal: boolean }> = [];
+  const make = (res: () => Response) =>
+    ((u: string, init?: RequestInit) => {
+      seen.push({ url: u, signal: init?.signal instanceof AbortSignal });
+      return Promise.resolve(res());
+    }) as unknown as typeof fetch;
+
+  const signed = await fetchAppleTransactionInfo(
+    "2000000000099",
+    "Production",
+    creds,
+    make(() =>
+      new Response(JSON.stringify({ signedTransactionInfo: "J.W.S" }))
+    ),
+  );
+  assert(signed === "J.W.S");
+  assert(
+    seen[0].url ===
+      "https://api.storekit.itunes.apple.com/inApps/v1/transactions/2000000000099",
+  );
+  assert(seen[0].signal, "carries a timeout signal");
+
+  const expectReject = async (
+    res: () => Response,
+    check: (e: unknown) => boolean,
+  ) => {
+    let ok = false;
+    try {
+      await fetchAppleTransactionInfo("1", "Sandbox", creds, make(res));
+    } catch (e) {
+      ok = check(e);
+    }
+    assert(ok);
+  };
+  await expectReject(
+    () => new Response("{}", { status: 404 }),
+    (e) => e instanceof AppleApiNotFound,
+  );
+  await expectReject(
+    () => new Response("{}", { status: 503 }),
+    (e) => e instanceof Error && !(e instanceof AppleApiNotFound),
+  );
+  await expectReject(
+    () => new Response("{}"),
+    (e) => e instanceof Error && !(e instanceof AppleApiNotFound),
+  );
+  assert(seen[seen.length - 1].url.includes("storekit-sandbox"));
+});
+
+Deno.test("verify: a direct match does not call Get Transaction Info", async () => {
+  const s = setup();
+  assert((await call(s.handler)).status === 200 && s.infoCalls() === 0);
+});
+
+Deno.test("verify: unknown transaction is 404", async () => {
+  const s = setup({ notFound: true });
+  assert((await call(s.handler)).status === 404);
+});
+
+Deno.test("verify: restore (same user, same receipt) is idempotent", async () => {
+  const s = setup();
+  assert((await call(s.handler)).status === 200);
+  // last_notification_at is our receipt clock; everything else must match.
+  const snap = () =>
+    JSON.stringify({
+      ...s.store.rows.get("2000000000001"),
+      last_notification_at: null,
+    });
+  const first = snap();
+  assert((await call(s.handler)).status === 200);
+  assert(s.store.rows.size === 1);
+  assert(snap() === first);
+});
+
+Deno.test("verify: an expired status is written as expired, not active", async () => {
+  const s = setup({ status: 2 });
+  assert((await call(s.handler)).status === 200);
+  assert(s.store.rows.get("2000000000001")?.status === "expired");
+});
+
+Deno.test("webhook delay: entitlement is present before any webhook; an older webhook cannot overwrite it", async () => {
+  const store = makeStore();
+  const s = setup({ store });
+  assert((await call(s.handler)).status === 200);
+  assert(store.rows.get("2000000000001")?.status === "active");
+
+  // A late webhook carrying OLDER information (EXPIRED signed before the verify).
+  const webhook = createAppleHandler({
+    bundleId: BUNDLE,
+    allowedEnvironments: ["Production"],
+    verifyJws: fakeVerify,
+    findExisting: store.findExisting,
+    writeSubscription: store.writeSubscription,
+    recordEvent: () => Promise.resolve("new"),
+    releaseEvent: () => Promise.resolve(),
+    settleEvent: () => Promise.resolve(),
+  });
+  const older = tx({ signedDate: Date.parse("2026-12-09T10:00:00Z") });
+  const res = await webhook(
+    new Request("https://x.test/apple-asn-v2", {
+      method: "POST",
+      body: JSON.stringify({
+        signedPayload: jws({
+          notificationType: "EXPIRED",
+          notificationUUID: "n-1",
+          version: "2.0",
+          signedDate: Date.parse("2026-12-09T10:00:00Z"),
+          data: {
+            bundleId: BUNDLE,
+            environment: "Production",
+            signedTransactionInfo: jws(older),
+          },
+        }),
+      }),
+    }),
+  );
+  assert(res.status === 200);
+  assert((await res.json()).reason === "stale_notification");
+  assert(store.rows.get("2000000000001")?.status === "active");
+});
+
+Deno.test("verify: an older verification never replaces newer stored information", async () => {
+  const store = makeStore();
+  const s = setup({
+    store,
+    tx: { signedDate: Date.parse("2026-12-11T10:00:00Z") },
+  });
+  assert((await call(s.handler)).status === 200);
+  const s2 = setup({
+    store,
+    status: 2,
+    tx: { signedDate: Date.parse("2026-12-01T10:00:00Z") },
+  });
+  const res = await call(s2.handler);
+  assert(res.status === 200 && (await res.json()).stale === true);
+  assert(store.rows.get("2000000000001")?.status === "active");
+});
+
+Deno.test("api client: Production 404 falls back to Sandbox only when allowed", async () => {
+  const pem = await throwawayKeyPem();
+  const creds = {
+    keyId: "K",
+    issuerId: "I",
+    privateKeyPem: pem,
+    bundleId: BUNDLE,
+  };
+  const urls: string[] = [];
+  let signals = 0;
+  const fake = ((u: string, init?: RequestInit) => {
+    if (init?.signal instanceof AbortSignal) signals++;
+    urls.push(u);
+    return Promise.resolve(
+      u.includes("sandbox")
+        ? new Response(
+          JSON.stringify({ data: [{ lastTransactions: [{ status: 1 }] }] }),
+        )
+        : new Response("{}", { status: 404 }),
+    );
+  }) as unknown as typeof fetch;
+  const ok = await fetchAppleSubscriptionStatus(
+    "2000000000002",
+    creds,
+    ["Production", "Sandbox"],
+    fake,
+  );
+  assert(ok.environment === "Sandbox" && urls.length === 2);
+  assert(signals === 2, "every store call carries a timeout signal");
+  urls.length = 0;
+  let threw = false;
+  try {
+    await fetchAppleSubscriptionStatus(
+      "2000000000002",
+      creds,
+      ["Production"],
+      fake,
+    );
+  } catch (e) {
+    threw = e instanceof AppleApiNotFound;
+  }
+  assert(threw && urls.length === 1 && !urls[0].includes("sandbox"));
+});
