@@ -6,6 +6,8 @@
 /// `failed`). `Error` (ör. süreç çökmesi benzetimi) yakalanmaz: yarım kalan
 /// `intent` satırını `Recovery.run` kapatır. Recovery kilit almaz; araya yeni
 /// yazım girmişse geri alma o hedefe dokunmaz (koşullu geri alma, aşağıda).
+/// Sürdürme yalnız günlüğe birebir uyan planla yapılır; uymayan plan çalışmaz,
+/// günlük plansız geri alınır.
 library;
 
 import 'dart:convert';
@@ -163,8 +165,9 @@ Future<_TargetState> _classify(StoreExecutor ex, Map<String, Object?> e) async {
 /// (yalnız `eraseInverseForRecord` sonrası ulaşılır; geri alma engelli).
 Future<List<String>> inverseConflicts(StoreExecutor ex, JournalEntry j) async {
   final bad = <String>[];
-  // Ters bilgisi boş satırda parmak izi yok: ileri tamamlama için eski
-  // davranış (denetimsiz). Boş ters bilgi yalnız GERİ ALMAYI engeller.
+  // Ters bilgisi boş satırda parmak izi yok: burada denetim yok. Sürdürmede
+  // boş ters bilgili adımlı satır zaten `_planMatchesIntent`te (FormatException)
+  // durur; ileri tamamlanmaz.
   if (j.inverseEnc.isEmpty) return bad;
   for (final e in await _openInverse(ex, j)) {
     if (await _classify(ex, e) == _TargetState.interfered) {
@@ -223,15 +226,15 @@ Future<void> compensate(StoreExecutor ex, JournalEntry j) async {
 Future<WriteResult> _rollback(
   StoreExecutor ex,
   WritePlan plan,
-  JournalEntry intent,
-  Object cause,
-) async {
+  JournalEntry intent, {
+  String error = 'adım hatası',
+}) async {
   try {
     await compensate(ex, intent);
     return WriteResult(
       status: WriteStatus.rolledBack,
       journalId: intent.journalId,
-      error: 'adım hatası',
+      error: error,
     );
   } on InverseKeyUnavailableException {
     // Geçici anahtar hatası: satır compensating kalır, sonra yeniden denenir.
@@ -264,12 +267,56 @@ Future<WriteResult> _rollback(
   }
 }
 
+/// Günlüğün ters bilgisi ile planın adımları birebir uyuşuyor mu: aynı sayıda
+/// ve sırada; her çiftte stepNo, depo ve hedef aynı; girdide `written` anahtarı
+/// VAR ve planın yazacağı durumla (write: yük, delete: null) derin eşit.
+/// `written` anahtarı olmayan eski satır doğrulanamaz: uyuşmaz sayılır. Bozuk
+/// ters bilgi FormatException atar. Ters bilgi mühürlüyse [_openInverse] ile
+/// açılır (LIFE-099c1; anahtar yoksa [InverseKeyUnavailableException],
+/// geçici). Ters bilgisi boş adımlı satır doğrulanamaz: FormatException
+/// (`_openInverse`) → kalıcı failed; silinmiş/süresi dolmuş veri yeniden
+/// yazılmaz.
+Future<bool> _planMatchesIntent(
+  StoreExecutor ex,
+  WritePlan plan,
+  JournalEntry intent,
+) async {
+  final entries = await _openInverse(ex, intent);
+  if (entries.length != plan.steps.length) return false;
+  for (var i = 0; i < entries.length; i++) {
+    final e = entries[i];
+    final s = plan.steps[i];
+    if (e['stepNo'] != s.stepNo ||
+        e['store'] != s.store.name ||
+        e['target'] != s.target ||
+        !e.containsKey('written')) {
+      return false;
+    }
+    final expected = s.op == WriteOp.delete ? null : s.payload;
+    if (!_deepEq(e['written'], expected)) return false;
+  }
+  return true;
+}
+
 /// Planı ileri doğru tamamlar (commit ve Recovery ortak yolu). `resume` true
 /// ise (mevcut `intent` satırı sürdürülüyor: Recovery planlı yol ve commit
-/// sürdürme) adımlardan ÖNCE [inverseConflicts] denetimi yapılır; araya girilmiş
+/// sürdürme) önce plan günlükle [_planMatchesIntent] ile doğrulanır: sürdürme
+/// yalnız günlüğe birebir uyan planla olur; uymazsa (ör. çökme sonrası taze
+/// üretilmiş, farklı zaman damgalı plan) yeni plan HİÇ yürütülmez, özgün günlük
+/// plansız (opak ters bilgiden) geri alınır: `rolledBack`. Sonra adımlardan
+/// ÖNCE [inverseConflicts] denetimi yapılır; araya girilmiş
 /// hedef varsa (ya da denetim okunamazsa/bozuksa) hiçbir şey yazılmadan satır
 /// `failed` olur. Yeni intent'te (resume=false) denetim yok: ön koşul zaten
 /// kilit içinde denetlenmiştir.
+///
+/// YENİDEN DENEME SİNYALİ: çökme sonrası aynı idempotency anahtarıyla meşru
+/// yeniden deneme, plan yeniden üretildiği için genellikle yalnız zaman
+/// damgasıyla (recordedAt) farklıdır; bu artık uyuşmazlık sayılır ve
+/// `rolledBack` + error 'plan günlükle uyuşmuyor' döner. Günlük kalıcı
+/// `rolledBack` olduğundan aynı anahtarla sonraki denemeler `duplicate`
+/// `rolledBack` alır. Çağıran bunu, işi YENİ bir idempotency anahtarıyla
+/// yeniden gönderme sinyali saymalıdır. (`written` anahtarı olmayan eski
+/// satır da doğrulanamadığı için bu yolla geri alınır.)
 Future<WriteResult> runSteps(
   StoreExecutor ex,
   WritePlan plan,
@@ -278,8 +325,11 @@ Future<WriteResult> runSteps(
 }) async {
   if (resume) {
     String? why; // null = temiz
+    var mismatch = false;
     try {
-      if ((await inverseConflicts(ex, intent)).isNotEmpty) {
+      if (!await _planMatchesIntent(ex, plan, intent)) {
+        mismatch = true;
+      } else if ((await inverseConflicts(ex, intent)).isNotEmpty) {
         why = 'araya yazım girdi';
       }
     } on StoreReadFailure {
@@ -301,6 +351,11 @@ Future<WriteResult> runSteps(
       // Bozuk ters bilgi (FormatException) kalıcıdır: yeniden denemek işe
       // yaramaz, satır failed (önceki davranış korunur).
       why = 'bozuk ters bilgi';
+    }
+    if (mismatch) {
+      // Yeni plan yürütülmez; özgün günlük plansız, opak ters bilgiden geri
+      // alınır (koşullu, hep-ya-hiç).
+      return _rollback(ex, plan, intent, error: 'plan günlükle uyuşmuyor');
     }
     if (why != null) {
       // Araya girmede A'nın daha önce yazdığı kısmi adımlar BİLİNÇLİ olarak
@@ -324,8 +379,8 @@ Future<WriteResult> runSteps(
     // `applied` işaretleme de hata yoluna dahildir: başarısızsa iki depo
     // yazımı kalıcı bırakılmaz, telafi (çağıran kilidi içinde) çalışır.
     await ex.putJournal(intent.copyWith(status: JournalStatus.applied));
-  } on Exception catch (e) {
-    return _rollback(ex, plan, intent, e);
+  } on Exception {
+    return _rollback(ex, plan, intent);
   }
   return WriteResult(status: WriteStatus.applied, journalId: intent.journalId);
 }
@@ -337,7 +392,11 @@ Set<String> _lockKeys(WritePlan plan) => {
   for (final s in plan.steps) 'rec:${s.store.name}/${s.target}',
 };
 
-/// Kilitli commit. Notlar: (a) `Recovery.run` kilit ALMAZ; telafi/işaret
+/// Kilitli commit. Yarım kalmış (`intent`) satırla aynı anahtarla yeniden
+/// çağrıda plan günlükle uyuşmazsa sonuç `rolledBack` ('plan günlükle
+/// uyuşmuyor') olur; sonraki denemeler `duplicate rolledBack` alır ve çağıran
+/// bunu YENİ idempotency anahtarıyla yeniden gönderme sinyali sayar
+/// (bkz. [runSteps]). Notlar: (a) `Recovery.run` kilit ALMAZ; telafi/işaret
 /// yazılamayıp satırı intent/compensating kalmış bir commit'in ardından aynı
 /// hedefe başka bir commit başarılı olabilir. Bu yüzden geri alma koşulludur
 /// (bkz. [rollbackFromInverse]): hedef `prior` ya da planın yazdığı durumda
@@ -411,7 +470,7 @@ Future<WriteResult> _commitLocked(WritePlan plan, StoreExecutor ex) async {
           duplicate: true,
         );
       case JournalStatus.compensating:
-        return _rollback(ex, plan, existing, 'telafi sürüyordu');
+        return _rollback(ex, plan, existing);
       case JournalStatus.intent:
         return runSteps(
           ex,

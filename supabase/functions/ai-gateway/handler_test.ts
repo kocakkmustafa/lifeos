@@ -222,8 +222,6 @@ Deno.test("uncertain HTTP and invalid usage/output charge worst case without ret
     async () => ({ result: "x", inputTokens: 201, outputTokens: 1 }),
     async () => ({ result: "x", inputTokens: 1, outputTokens: 51 }),
     async () => ({ result: "x", inputTokens: NaN, outputTokens: 1 }),
-    async () => ({ result: "x".repeat(501), inputTokens: 1, outputTokens: 1 }),
-    async () => ({ result: { tool: "run" }, inputTokens: 1, outputTokens: 1 }),
   ];
   for (const fail of failures) {
     const f = fixture();
@@ -239,6 +237,40 @@ Deno.test("uncertain HTTP and invalid usage/output charge worst case without ret
         f.state.settlements[0][4] === "uncertain",
     );
     assert(!(await r.text()).includes("secret"));
+  }
+});
+Deno.test("output over max_output_bytes or not a valid result: measured usage settled, 502 model_output_invalid, no result text", async () => {
+  const results: unknown[] = [
+    "x".repeat(501), // one byte over the 500-byte policy cap
+    { tool: "run" },
+  ];
+  for (const result of results) {
+    const f = fixture();
+    f.provider.complete = async () => {
+      f.state.calls++;
+      return { result, inputTokens: 1, outputTokens: 1 };
+    };
+    const logs: string[] = [];
+    const original = console.error;
+    console.error = (...a: unknown[]) => logs.push(a.map(String).join(" "));
+    let r: Response;
+    try {
+      r = await createAiGateway(f.deps)(f.request());
+    } finally {
+      console.error = original;
+    }
+    const body = await r.text();
+    assert(r.status === 502 && f.state.calls === 1, `status ${r.status}`);
+    assert(JSON.parse(body).error === "model_output_invalid");
+    assert(
+      f.state.settlements.length === 1 &&
+        f.state.settlements[0][4] === "succeeded" &&
+        f.state.settlements[0][3] === usageCost(policy, 1, 1) &&
+        JSON.stringify(f.state.settlements[0][5]) ===
+          '{"inputTokens":1,"outputTokens":1}',
+    );
+    assert(!body.includes("xxxx") && !body.includes("run"));
+    assert(!logs.join("").includes("xxxx") && !logs.join("").includes("run"));
   }
 });
 Deno.test("unconfirmed settlement never returns AI result", async () => {
@@ -386,7 +418,7 @@ Deno.test("journal typed fields/date/nonempty actions validated before output di
     });
     assert(
       (await createAiGateway(f.deps)(f.request({ task: "journal_extract" })))
-        .status === expected,
+        .status === (expected === 409 ? 502 : expected),
     );
   }
 });
@@ -883,7 +915,65 @@ Deno.test("narrative items are schema-checked before output disclosure", async (
       f.request({ task: "narrative_extract" }),
     );
     assert(
-      res.status === expected,
+      // Schema-invalid model output with measured usage is settled (502).
+      res.status === (expected === 409 ? 502 : expected),
+      `${JSON.stringify(result)} → ${res.status}`,
+    );
+  }
+});
+
+Deno.test("metrics_extract accepts the valueless absent record and rejects contradictions", async () => {
+  const num = {
+    metricKind: "water_ml",
+    domain: "health",
+    value: 500,
+    kind: "increment",
+    unit: "ml",
+  };
+  const gone = { metricKind: "coffee", domain: "health", absent: true };
+  for (
+    const [result, expected] of [
+      [{ metrics: [num] }, 200],
+      [{ metrics: [gone] }, 200],
+      [{ metrics: [{ ...gone, value: null }] }, 200],
+      [{ metrics: [num, gone] }, 200],
+      [{ metrics: [{ ...gone, value: 3 }] }, 409],
+      [{ metrics: [{ ...gone, value: "3" }] }, 409],
+      [{ metrics: [{ ...gone, absent: "true" }] }, 409],
+      [{ metrics: [{ ...gone, absent: 1 }] }, 409],
+      [{ metrics: [{ ...num, absent: "false" }] }, 409],
+      [{ metrics: [{ ...gone, extra: 1 }] }, 409],
+      [{ metrics: [{ ...gone, domain: "mood" }] }, 409],
+      [{ metrics: [{ ...gone, value: 0 }] }, 409],
+      [{ metrics: [{ ...gone, absent: null }] }, 409],
+      [{ metrics: [{ ...gone, kind: "total", unit: "adet" }] }, 200],
+      [{ metrics: [{ ...gone, kind: "bogus" }] }, 409],
+      [{ metrics: [{ ...gone, unit: "x".repeat(33) }] }, 409],
+      [{ metrics: [{ ...num, absent: false }] }, 200],
+      [
+        {
+          metrics: [{ metricKind: "coffee", domain: "health", absent: false }],
+        },
+        409,
+      ],
+    ] as const
+  ) {
+    const f = fixture();
+    f.state.consent = {
+      granted: true,
+      scope: ["normal", "health", "finance"],
+    };
+    f.provider.complete = async () => ({
+      result,
+      inputTokens: 20,
+      outputTokens: 10,
+    });
+    const res = await createAiGateway(f.deps)(
+      f.request({ task: "metrics_extract" }),
+    );
+    assert(
+      // Schema-invalid model output with measured usage is settled (502).
+      res.status === (expected === 409 ? 502 : expected),
       `${JSON.stringify(result)} → ${res.status}`,
     );
   }

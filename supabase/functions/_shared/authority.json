@@ -1,6 +1,7 @@
 {
-  "_comment": "LIFE-192: what each Edge Function may do with the service key, taken from the code. authority_test.ts is a best-effort source scan for the call shapes the code uses today: it fails when the code and this table drift apart in either direction and reports shapes it cannot read, but it cannot see calls made through an alias or an outside helper (see functions/README.md, Authority table). All five functions still use the same service_role credential on the live project; this table is the reviewed claim, not an enforced database role.",
+  "_comment": "LIFE-192: what each Edge Function may do with the service key, taken from the code. authority_test.ts is a best-effort source scan for the call shapes the code uses today: it fails when the code and this table drift apart in either direction and reports shapes it cannot read, but it cannot see calls made through an alias or an outside helper (see functions/README.md, Authority table). Each function's code reads its own named key (`secretKeyName`, the entry in the injected SUPABASE_SECRET_KEYS dictionary; _shared/service_key.ts, service_key_test.ts) and falls back to the legacy key; on the live project all five still use the same service_role credential until the keys are created (LIFE-192a). delete-account's user-data cleanup is one narrow SECURITY DEFINER RPC (delete_account_cleanup_step), not table DML; a per-function database role is a later slice (YENI-50). This table is the reviewed claim, not an enforced database role.",
   "apple-asn-v2": {
+    "secretKeyName": "apple_asn_v2",
     "tables": {
       "subscriptions": ["select", "update", "upsert"],
       "webhook_events": ["delete", "insert", "select", "update"]
@@ -9,6 +10,7 @@
     "authAdmin": false
   },
   "google-rtdn": {
+    "secretKeyName": "google_rtdn",
     "tables": {
       "subscriptions": ["upsert"],
       "webhook_events": ["delete", "insert", "select", "update"]
@@ -17,24 +19,15 @@
     "authAdmin": false
   },
   "delete-account": {
+    "secretKeyName": "delete_account",
     "tables": {
-      "account_deletion_receipts": ["insert", "select", "update"],
-      "ai_memory_facts": ["delete"],
-      "device_health_kit": ["delete"],
-      "household_invitations": ["delete", "update"],
-      "household_members": ["delete"],
-      "households": ["delete"],
-      "subscriptions": ["delete"],
-      "tracker_entries": ["delete"],
-      "trackers": ["delete"],
-      "user_profiles": ["delete"],
-      "weekly_insights": ["delete"]
+      "account_deletion_receipts": ["insert", "select", "update"]
     },
-    "dynamicTablesFrom": "deletion_contract.ts",
-    "rpc": [],
+    "rpc": ["delete_account_cleanup_step"],
     "authAdmin": true
   },
   "ai-gateway": {
+    "secretKeyName": "ai_gateway",
     "tables": {},
     "rpc": [
       "ai_gateway_consent_grant",
@@ -51,6 +44,7 @@
     "authAdmin": false
   },
   "mcp": {
+    "secretKeyName": "mcp",
     "tables": {},
     "rpc": ["mcp_log", "mcp_resolve"],
     "authAdmin": false

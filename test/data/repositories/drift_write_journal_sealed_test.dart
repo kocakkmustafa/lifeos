@@ -176,6 +176,58 @@ void main() {
     },
   );
 
+  group('sürdürme mühürlü ters bilgiyle doğrulanır (LIFE-099a Codex P2)', () {
+    Future<WritePlan> intentLeft() async {
+      final plan = planOf(makeReq(key: 'a'));
+      await WriteGate.commit(plan, exec());
+      final j = (await store.journalByStatus(JournalStatus.applied)).single;
+      await store.putJournal(j.copyWith(status: JournalStatus.intent));
+      return plan;
+    }
+
+    test('uyan planla Recovery sürdürür: applied', () async {
+      final plan = await intentLeft();
+      await Recovery.run(exec(), (id) async => plan);
+      expect(
+        (await store.getJournal(plan.journal.journalId))!.status,
+        JournalStatus.applied,
+      );
+      expect(data.data['drift/$kRecId'], isNotNull);
+    });
+
+    test('uyan planla commit sürdürür: applied', () async {
+      final plan = await intentLeft();
+      final r = await WriteGate.commit(plan, exec());
+      expect(r.status, WriteStatus.applied);
+      expect(
+        (await store.getJournal(plan.journal.journalId))!.status,
+        JournalStatus.applied,
+      );
+    });
+
+    test('farklı planla commit: yeni plan yazılmaz, geri alınır', () async {
+      await intentLeft();
+      final other = planOf(makeReq(key: 'a', category: '$kSentinel-C'));
+      final r = await WriteGate.commit(other, exec());
+      expect(r.status, WriteStatus.rolledBack);
+      expect(r.error, 'plan günlükle uyuşmuyor');
+      expect(data.data['drift/$kRecId'], isNull);
+      expect(jsonEncode(data.data), isNot(contains('$kSentinel-C')));
+    });
+
+    test('anahtar yokken sürdürme satıra dokunmaz (intent kalır)', () async {
+      final plan = await intentLeft();
+      final nokey = AesGcmInverseCipher(() async => throw StateError('yok'));
+      final r = await WriteGate.commit(plan, exec(nokey));
+      expect(r.status, WriteStatus.failed);
+      expect(r.error, 'anahtar yok');
+      expect(
+        (await store.getJournal(plan.journal.journalId))!.status,
+        JournalStatus.intent,
+      );
+    });
+  });
+
   test('boş inverseEnc ile geri alma açık hata verir, veri değişmez', () async {
     await WriteGate.commit(planOf(makeReq(key: 'a')), exec());
     await store.purgeInverseOlderThan(
