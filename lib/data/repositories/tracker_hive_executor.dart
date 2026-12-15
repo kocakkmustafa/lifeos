@@ -1,0 +1,109 @@
+/// LIFE-099c2b3 — tek yazma kapısının izci Hive yürütücüsü (`StoreKind.hive`).
+///
+/// Hedef adresleme: `target = '<kutu>/<kapsam>/<kimlik>'`. Kutu mantıksal
+/// izci kutularından biridir: `trackers`, `tracker_entries`, `tracker_plans`
+/// (iç kutu eşlemesi `HiveService`tedir). Kutu/anahtar ayrımı
+/// [HiveDataExecutor.parseTarget] ile yapılır; anahtar ilk `/` ile kapsam ve
+/// kimliğe bölünür. Kapsam ya da kimlik boşsa [FormatException] atılır.
+///
+/// Hesap eşlemesi (hive tarafı): kapsam HEDEFTEN gelir, o anki oturumdan
+/// DEĞİL. Plan hedefi yazarken kapsamı içine gömer; hesap değişse bile
+/// Recovery/telafi geri yazımı ÖZGÜN hesabın kaydına gider, yeni oturumun
+/// aynı kimlikli kaydına dokunmaz.
+///
+/// Değer: harita OLDUĞU GİBİ yazılır ve okunur (localSync* alanları dahil;
+/// ayıklama yok). Kalıcı silinmiş kimliğe yazma `HiveService` tarafından
+/// reddedilir (StateError).
+///
+/// Kapsam dışı: `StoreKind.hive` ama kutusu üç izci kutusundan biri olmayan
+/// hedefler, başka depolar ve günlük/adım yöntemleri [others] yürütücüsüne
+/// gider. Bu dilimde uygulamaya BAĞLI DEĞİLDİR.
+library;
+
+import 'package:lifeos/core/storage/hive_service.dart';
+import 'package:lifeos/data/repositories/hive_data_executor.dart';
+import 'package:lifeos/domain/write_gate/journal_entry.dart';
+import 'package:lifeos/domain/write_gate/store_executor.dart';
+import 'package:lifeos/domain/write_gate/write_types.dart';
+
+class TrackerHiveExecutor implements StoreExecutor {
+  TrackerHiveExecutor({required StoreExecutor others}) : _others = others;
+
+  final StoreExecutor _others;
+
+  /// İzin kümesi: yalnız bu üç mantıksal kutu.
+  static const Set<String> trackerBoxes = {
+    'trackers',
+    'tracker_entries',
+    'tracker_plans',
+  };
+
+  /// `'<kutu>/<kapsam>/<kimlik>'` hedefini üretir.
+  static String target(String box, String scope, String id) =>
+      '$box/$scope/$id';
+
+  /// Hedef bu yürütücünün mü: depo hive ve kutu izci kutusu. Biçim bozuksa
+  /// ya da kutu izci değilse null. Kutu izciyse ve kapsam/kimlik bozuksa
+  /// FormatException.
+  static (String box, String scope, String id)? _route(
+    StoreKind store,
+    String target,
+  ) {
+    if (store != StoreKind.hive) return null;
+    final String box;
+    final String key;
+    (box, key) = HiveDataExecutor.parseTarget(target);
+    if (!trackerBoxes.contains(box)) return null;
+    final i = key.indexOf('/');
+    if (i <= 0 || i == key.length - 1) {
+      throw FormatException('izci hedefi "kutu/kapsam/kimlik" olmalı: $target');
+    }
+    return (box, key.substring(0, i), key.substring(i + 1));
+  }
+
+  @override
+  Future<Map<String, Object?>?> read(StoreKind store, String target) async {
+    final r = _route(store, target);
+    if (r == null) return _others.read(store, target);
+    final m = HiveService.readTrackerRecordInScope(r.$1, r.$2, r.$3);
+    return m == null ? null : Map<String, Object?>.from(m);
+  }
+
+  @override
+  Future<void> write(
+    StoreKind store,
+    String target,
+    Map<String, Object?> payload,
+  ) async {
+    final r = _route(store, target);
+    if (r == null) return _others.write(store, target, payload);
+    await HiveService.putTrackerRecordInScope(
+      r.$1,
+      r.$2,
+      r.$3,
+      Map<String, dynamic>.from(payload),
+    );
+  }
+
+  @override
+  Future<void> delete(StoreKind store, String target) async {
+    final r = _route(store, target);
+    if (r == null) return _others.delete(store, target);
+    await HiveService.deleteTrackerRecordInScope(r.$1, r.$2, r.$3);
+  }
+
+  @override
+  Future<void> putJournal(JournalEntry entry) => _others.putJournal(entry);
+  @override
+  Future<JournalEntry?> getJournal(String journalId) =>
+      _others.getJournal(journalId);
+  @override
+  Future<List<JournalEntry>> journalByStatus(JournalStatus status) =>
+      _others.journalByStatus(status);
+  @override
+  Future<bool> isStepDone(String idempotencyKey, int stepNo) =>
+      _others.isStepDone(idempotencyKey, stepNo);
+  @override
+  Future<void> markStepDone(String idempotencyKey, int stepNo) =>
+      _others.markStepDone(idempotencyKey, stepNo);
+}
