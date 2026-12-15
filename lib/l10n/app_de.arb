@@ -6365,5 +6365,6 @@
         "type": "String"
       }
     }
-  }
+  },
+  "appFailureRateLimitedActionAfter": "{seconds, plural, one{Versuche es in etwa 1 Sekunde erneut.} other{Versuche es in etwa {seconds} Sekunden erneut.}}"
 }

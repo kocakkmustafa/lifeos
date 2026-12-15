@@ -14775,4 +14775,15 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get settingsGroupSubscription => 'सदस्यता';
+
+  @override
+  String appFailureRateLimitedActionAfter(int seconds) {
+    String _temp0 = intl.Intl.pluralLogic(
+      seconds,
+      locale: localeName,
+      other: 'लगभग $seconds सेकंड बाद फिर कोशिश करें।',
+      one: 'लगभग 1 सेकंड बाद फिर कोशिश करें।',
+    );
+    return '$_temp0';
+  }
 }

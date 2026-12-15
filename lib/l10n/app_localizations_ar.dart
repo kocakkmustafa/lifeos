@@ -14756,4 +14756,19 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get settingsGroupSubscription => 'الاشتراك';
+
+  @override
+  String appFailureRateLimitedActionAfter(int seconds) {
+    String _temp0 = intl.Intl.pluralLogic(
+      seconds,
+      locale: localeName,
+      other: 'حاول مرة أخرى بعد نحو $seconds ثانية.',
+      many: 'حاول مرة أخرى بعد نحو $seconds ثانية.',
+      few: 'حاول مرة أخرى بعد نحو $seconds ثوانٍ.',
+      two: 'حاول مرة أخرى بعد نحو ثانيتين.',
+      one: 'حاول مرة أخرى بعد نحو ثانية واحدة.',
+      zero: 'حاول مرة أخرى بعد نحو $seconds ثانية.',
+    );
+    return '$_temp0';
+  }
 }

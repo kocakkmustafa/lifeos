@@ -7425,5 +7425,14 @@
         "type": "String"
       }
     }
+  },
+  "appFailureRateLimitedActionAfter": "{seconds, plural, one{Try again in about 1 second.} other{Try again in about {seconds} seconds.}}",
+  "@appFailureRateLimitedActionAfter": {
+    "description": "Action line of the 'too many requests' message when the server said how long to wait (Retry-After), 1 to 3600 seconds.",
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
   }
 }

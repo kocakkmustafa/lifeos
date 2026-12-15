@@ -14353,4 +14353,15 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get settingsGroupSubscription => '구독';
+
+  @override
+  String appFailureRateLimitedActionAfter(int seconds) {
+    String _temp0 = intl.Intl.pluralLogic(
+      seconds,
+      locale: localeName,
+      other: '약 $seconds초 뒤에 다시 시도해 주세요.',
+      one: '약 $seconds초 뒤에 다시 시도해 주세요.',
+    );
+    return '$_temp0';
+  }
 }

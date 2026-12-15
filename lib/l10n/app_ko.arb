@@ -6365,5 +6365,6 @@
         "type": "String"
       }
     }
-  }
+  },
+  "appFailureRateLimitedActionAfter": "{seconds, plural, one{약 {seconds}초 뒤에 다시 시도해 주세요.} other{약 {seconds}초 뒤에 다시 시도해 주세요.}}"
 }

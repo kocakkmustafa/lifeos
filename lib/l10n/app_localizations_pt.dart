@@ -14852,6 +14852,17 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get settingsGroupSubscription => 'Assinatura';
+
+  @override
+  String appFailureRateLimitedActionAfter(int seconds) {
+    String _temp0 = intl.Intl.pluralLogic(
+      seconds,
+      locale: localeName,
+      other: 'Tente de novo em cerca de $seconds segundos.',
+      one: 'Tente de novo em cerca de 1 segundo.',
+    );
+    return '$_temp0';
+  }
 }
 
 /// The translations for Portuguese, as used in Brazil (`pt_BR`).
@@ -29702,4 +29713,15 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String get settingsGroupSubscription => 'Assinatura';
+
+  @override
+  String appFailureRateLimitedActionAfter(int seconds) {
+    String _temp0 = intl.Intl.pluralLogic(
+      seconds,
+      locale: localeName,
+      other: 'Tente de novo em cerca de $seconds segundos.',
+      one: 'Tente de novo em cerca de 1 segundo.',
+    );
+    return '$_temp0';
+  }
 }

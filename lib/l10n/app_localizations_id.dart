@@ -14797,4 +14797,15 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get settingsGroupSubscription => 'Langganan';
+
+  @override
+  String appFailureRateLimitedActionAfter(int seconds) {
+    String _temp0 = intl.Intl.pluralLogic(
+      seconds,
+      locale: localeName,
+      other: 'Coba lagi sekitar $seconds detik lagi.',
+      one: 'Coba lagi sekitar $seconds detik lagi.',
+    );
+    return '$_temp0';
+  }
 }

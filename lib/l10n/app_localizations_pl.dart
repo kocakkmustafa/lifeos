@@ -14860,4 +14860,17 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get settingsGroupSubscription => 'Subskrypcja';
+
+  @override
+  String appFailureRateLimitedActionAfter(int seconds) {
+    String _temp0 = intl.Intl.pluralLogic(
+      seconds,
+      locale: localeName,
+      other: 'Spróbuj ponownie za około $seconds sekundy.',
+      many: 'Spróbuj ponownie za około $seconds sekund.',
+      few: 'Spróbuj ponownie za około $seconds sekundy.',
+      one: 'Spróbuj ponownie za około 1 sekundę.',
+    );
+    return '$_temp0';
+  }
 }

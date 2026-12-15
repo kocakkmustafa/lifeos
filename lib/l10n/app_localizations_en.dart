@@ -14729,4 +14729,15 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsGroupSubscription => 'Subscription';
+
+  @override
+  String appFailureRateLimitedActionAfter(int seconds) {
+    String _temp0 = intl.Intl.pluralLogic(
+      seconds,
+      locale: localeName,
+      other: 'Try again in about $seconds seconds.',
+      one: 'Try again in about 1 second.',
+    );
+    return '$_temp0';
+  }
 }

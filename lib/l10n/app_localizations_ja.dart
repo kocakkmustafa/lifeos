@@ -14301,4 +14301,15 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get settingsGroupSubscription => 'サブスクリプション';
+
+  @override
+  String appFailureRateLimitedActionAfter(int seconds) {
+    String _temp0 = intl.Intl.pluralLogic(
+      seconds,
+      locale: localeName,
+      other: '約$seconds秒後にもう一度お試しください。',
+      one: '約$seconds秒後にもう一度お試しください。',
+    );
+    return '$_temp0';
+  }
 }

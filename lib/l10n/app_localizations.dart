@@ -25950,6 +25950,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Subscription'**
   String get settingsGroupSubscription;
+
+  /// Action line of the 'too many requests' message when the server said how long to wait (Retry-After), 1 to 3600 seconds.
+  ///
+  /// In en, this message translates to:
+  /// **'{seconds, plural, one{Try again in about 1 second.} other{Try again in about {seconds} seconds.}}'**
+  String appFailureRateLimitedActionAfter(int seconds);
 }
 
 class _AppLocalizationsDelegate

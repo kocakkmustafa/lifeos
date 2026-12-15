@@ -14145,6 +14145,17 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get settingsGroupSubscription => '订阅';
+
+  @override
+  String appFailureRateLimitedActionAfter(int seconds) {
+    String _temp0 = intl.Intl.pluralLogic(
+      seconds,
+      locale: localeName,
+      other: '请约 $seconds 秒后再试。',
+      one: '请约 $seconds 秒后再试。',
+    );
+    return '$_temp0';
+  }
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hans`).
@@ -28288,4 +28299,15 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get settingsGroupSubscription => '订阅';
+
+  @override
+  String appFailureRateLimitedActionAfter(int seconds) {
+    String _temp0 = intl.Intl.pluralLogic(
+      seconds,
+      locale: localeName,
+      other: '请约 $seconds 秒后再试。',
+      one: '请约 $seconds 秒后再试。',
+    );
+    return '$_temp0';
+  }
 }

@@ -14684,4 +14684,15 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get settingsGroupSubscription => 'Abonelik';
+
+  @override
+  String appFailureRateLimitedActionAfter(int seconds) {
+    String _temp0 = intl.Intl.pluralLogic(
+      seconds,
+      locale: localeName,
+      other: 'Yaklaşık $seconds saniye sonra tekrar dene.',
+      one: 'Yaklaşık $seconds saniye sonra tekrar dene.',
+    );
+    return '$_temp0';
+  }
 }

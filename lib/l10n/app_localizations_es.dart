@@ -14874,6 +14874,17 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get settingsGroupSubscription => 'Suscripción';
+
+  @override
+  String appFailureRateLimitedActionAfter(int seconds) {
+    String _temp0 = intl.Intl.pluralLogic(
+      seconds,
+      locale: localeName,
+      other: 'Inténtalo de nuevo en unos $seconds segundos.',
+      one: 'Inténtalo de nuevo en 1 segundo aproximadamente.',
+    );
+    return '$_temp0';
+  }
 }
 
 /// The translations for Spanish Castilian, as used in Latin America and the Caribbean (`es_419`).
@@ -29746,4 +29757,15 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
 
   @override
   String get settingsGroupSubscription => 'Suscripción';
+
+  @override
+  String appFailureRateLimitedActionAfter(int seconds) {
+    String _temp0 = intl.Intl.pluralLogic(
+      seconds,
+      locale: localeName,
+      other: 'Inténtalo de nuevo en unos $seconds segundos.',
+      one: 'Inténtalo de nuevo en 1 segundo aproximadamente.',
+    );
+    return '$_temp0';
+  }
 }
