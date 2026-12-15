@@ -4,7 +4,7 @@
 \set ON_ERROR_STOP on
 
 -- Users: 1 A (Production), 2 B (Production), 3 C (Production).
--- (i) A pending row older than the 180 s window does not block another user.
+-- (i) A pending row older than the 420 s window does not block another user.
 begin;
 insert into auth.users(id, email) values
   ('01100000-0000-4000-8000-000000000001', 'l011-a1@example.test'),
@@ -57,8 +57,10 @@ begin
     '01100000-0000-4000-8000-0000000000a3', '01100000-0000-4000-8000-0000000000c3',
     repeat('c', 64), ver, 'journal_extract');
   assert res->>'outcome' = 'reserved', '(ii) first: ' || res::text;
-  update ai_gateway_private.requests set state = 'uncertain'
-    where user_id = '01100000-0000-4000-8000-000000000003';
+  -- A non-pending row must carry cost and settled_at (20261016094622 check).
+  update ai_gateway_private.requests
+     set state = 'uncertain', cost_nano_usd = reserved_nano_usd, settled_at = now()
+   where user_id = '01100000-0000-4000-8000-000000000003';
   res := public.ai_gateway_reserve('01100000-0000-4000-8000-000000000004',
     '01100000-0000-4000-8000-0000000000a4', '01100000-0000-4000-8000-0000000000c4',
     repeat('d', 64), ver, 'journal_extract');

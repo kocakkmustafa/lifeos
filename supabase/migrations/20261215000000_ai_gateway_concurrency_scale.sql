@@ -12,19 +12,23 @@
 --   b. ai_gateway_reserve: the global count (both production-side and sandbox
 --      branches) now counts only rows that can really still be in flight:
 --         state = 'pending'
---         AND created_at > now - 180 seconds
+--         AND created_at > now - 420 seconds
 --         AND terminal_verified_at is null AND quarantined_at is null.
 --      'uncertain' rows no longer count globally: they already stop their own
 --      user with review_required (per-user check below, unchanged) and must
 --      not take capacity from everyone else. A pending row older than the
 --      window cannot be a live request any more, so it cannot block others.
---      Maximum request lifetime reasoning (180 s):
+--      Maximum request lifetime reasoning (420 s):
 --        * provider deadline in handler.ts is min(providerDeadlineMs, 20000) ms
---          (withDeadline, 20 s) for the generation call;
---        * the Supabase Edge Function wall-clock limit (150 s) is the hard
---          upper bound of any single invocation, including count/estimate
---          calls and settlement round-trips;
---        * 180 s = 150 s wall clock + 30 s margin for clock/commit skew.
+--          (withDeadline, 20 s) for the generation call; DB round-trips
+--          (consent, reserve, settle) have no own deadline;
+--        * Supabase Edge Function limits (vendor documentation, not re-verified
+--          here): request idle timeout 150 s, wall clock 150 s on Free and
+--          400 s on paid plans. The idle timeout can cut the client while the
+--          invocation keeps running, so the paid wall clock is the safe bound;
+--        * 420 s = 400 s wall clock + 20 s margin for clock/commit skew. Erring
+--          long only keeps a hung row a few minutes longer; erring short
+--          could admit more live calls than the ceiling.
 --      The per-user count, daily/rate checks, review_required, sandbox vs
 --      production split and budget checks are unchanged. Per-user counting
 --      still includes pending+uncertain with no age bound.
@@ -32,8 +36,9 @@
 --
 -- LIVE POLICY VALUE IS NOT CHANGED HERE (no update). Recommended value for
 -- 1000+ users: global_concurrent_requests = 16 (one provider call is <= 20 s,
--- so 16 slots sustain ~48 calls/s of the 20 s worst case; raise toward 64 only
--- after provider rate limits are confirmed). H1 sets it at deploy time.
+-- so 16 slots sustain at least ~48 calls/minute in the 20 s worst case and
+-- ~320 calls/minute at a typical ~3 s call; raise toward 64 only after
+-- provider rate limits are confirmed). H1 sets it at deploy time.
 --
 -- Rollback: re-apply the ai_gateway_reserve body from
 -- 20261213000000_ai_gateway_global_cap_split_sandbox.sql, set every row of
@@ -160,17 +165,17 @@ begin
   end if;
   if t.admission_stopped then return jsonb_build_object('outcome','budget_overrun');end if;
   -- LIFE-011: global ceiling counts only rows that can really be in flight:
-  -- state 'pending' and younger than the maximum request lifetime (180 s, see
+  -- state 'pending' and younger than the maximum request lifetime (420 s, see
   -- header). 'uncertain' rows are excluded (their user is stopped by
   -- review_required above). Sandbox / production split (LIFE-256) is kept.
   if v_plan = 'paid_sandbox' then
     if (select count(*) from ai_gateway_private.requests where state = 'pending' and
-        created_at > at_time - interval '180 seconds' and
+        created_at > at_time - interval '420 seconds' and
         terminal_verified_at is null and quarantined_at is null and plan = 'paid_sandbox')>=p.global_concurrent_requests then
       return jsonb_build_object('outcome','concurrent_limit');end if;
   else
     if (select count(*) from ai_gateway_private.requests where state = 'pending' and
-        created_at > at_time - interval '180 seconds' and
+        created_at > at_time - interval '420 seconds' and
         terminal_verified_at is null and quarantined_at is null and plan is distinct from 'paid_sandbox')>=p.global_concurrent_requests then
       return jsonb_build_object('outcome','concurrent_limit');end if;
   end if;
