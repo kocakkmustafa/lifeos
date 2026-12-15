@@ -6043,7 +6043,7 @@
   "lifeStringsRoutinesEmpty": "لا توجد روتينات بعد.",
   "lifeStringsTasksTitle": "مهام اليوم",
   "lifeStringsDiscover": "استكشف",
-  "lifeStringsAreaCount": "{n, plural, =1{مجال واحد} =2{مجالان} few{{n} مجالات} many{{n} مجالًا} other{{n} مجال}}",
+  "lifeStringsAreaCount": "المجالات: {n}",
   "lifeStringsInsights": "رؤى",
   "lifeStringsPatternsTag": "نمط",
   "lifeStringsInsightTag": "رؤية",

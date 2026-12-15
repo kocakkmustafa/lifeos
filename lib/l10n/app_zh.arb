@@ -5957,7 +5957,7 @@
   "nehirAmendFailed": "无法保存更正；记录未更改。",
   "nehirAmendNotForKind": "测量和财务记录也会写入其他页面，因此无法在此更正；请到对应页面编辑。",
   "nehirAmendFuture": "已完成的记录（收据）不能移到未来的日期。",
-  "nehirAreaFinanceToday": "{count, plural, other{今天 {count} 笔交易}}",
+  "nehirAreaFinanceToday": "{count, plural, =1{今天 1 笔交易} other{今天 {count} 笔交易}}",
   "@nehirAreaFinanceToday": {
     "placeholders": {
       "count": {
@@ -5965,7 +5965,7 @@
       }
     }
   },
-  "nehirAreaHealthToday": "{count, plural, other{今天 {count} 条健康记录}}",
+  "nehirAreaHealthToday": "{count, plural, =1{今天 1 条健康记录} other{今天 {count} 条健康记录}}",
   "@nehirAreaHealthToday": {
     "placeholders": {
       "count": {
@@ -5973,7 +5973,7 @@
       }
     }
   },
-  "nehirAreaLifeRoutines": "{count, plural, other{{count} 个进行中的例行事项}}",
+  "nehirAreaLifeRoutines": "{count, plural, =1{1 个进行中的例行事项} other{{count} 个进行中的例行事项}}",
   "@nehirAreaLifeRoutines": {
     "placeholders": {
       "count": {
@@ -5999,7 +5999,7 @@
   "nehirChangesPeriodLabel": "时间范围",
   "nehirChangesPeriodWeek": "上周",
   "nehirChangesPeriodMonth": "本月",
-  "nehirChangesRecordDays": "{count, plural, other{此范围内有 {count} 天有记录}}",
+  "nehirChangesRecordDays": "{count, plural, =1{此范围内有 1 天有记录} other{此范围内有 {count} 天有记录}}",
   "@nehirChangesRecordDays": {
     "placeholders": {
       "count": {
@@ -6008,7 +6008,7 @@
     }
   },
   "nehirChangesSourceRecords": "来源：测量记录",
-  "nehirChangesSourcePairDays": "{count, plural, other{来源：{count} 个共同日}}",
+  "nehirChangesSourcePairDays": "{count, plural, =1{来源：1 个共同日} other{来源：{count} 个共同日}}",
   "@nehirChangesSourcePairDays": {
     "placeholders": {
       "count": {

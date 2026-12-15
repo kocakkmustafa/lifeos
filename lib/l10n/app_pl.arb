@@ -6043,7 +6043,7 @@
   "lifeStringsRoutinesEmpty": "Brak rutyn.",
   "lifeStringsTasksTitle": "Dzisiejsze zadania",
   "lifeStringsDiscover": "Odkrywaj",
-  "lifeStringsAreaCount": "{n, plural, =1{1 obszar} few{{n} obszary} many{{n} obszarów} other{{n} obszaru}}",
+  "lifeStringsAreaCount": "Obszary: {n}",
   "lifeStringsInsights": "Wnioski",
   "lifeStringsPatternsTag": "Wzorzec",
   "lifeStringsInsightTag": "Wniosek",

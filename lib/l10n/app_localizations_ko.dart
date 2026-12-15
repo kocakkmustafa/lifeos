@@ -13318,6 +13318,7 @@ class AppLocalizationsKo extends AppLocalizations {
       count,
       locale: localeName,
       other: '오늘 거래 $count건',
+      one: '오늘 거래 1건',
     );
     return '$_temp0';
   }
@@ -13328,6 +13329,7 @@ class AppLocalizationsKo extends AppLocalizations {
       count,
       locale: localeName,
       other: '오늘 건강 기록 $count건',
+      one: '오늘 건강 기록 1건',
     );
     return '$_temp0';
   }
@@ -13338,6 +13340,7 @@ class AppLocalizationsKo extends AppLocalizations {
       count,
       locale: localeName,
       other: '활성 루틴 $count개',
+      one: '활성 루틴 1개',
     );
     return '$_temp0';
   }
@@ -13388,6 +13391,7 @@ class AppLocalizationsKo extends AppLocalizations {
       count,
       locale: localeName,
       other: '이 기간 중 기록이 있는 날: $count일',
+      one: '이 기간 중 기록이 있는 날: 1일',
     );
     return '$_temp0';
   }
@@ -13401,6 +13405,7 @@ class AppLocalizationsKo extends AppLocalizations {
       count,
       locale: localeName,
       other: '출처: 공통 날짜 $count일',
+      one: '출처: 공통 날짜 1일',
     );
     return '$_temp0';
   }

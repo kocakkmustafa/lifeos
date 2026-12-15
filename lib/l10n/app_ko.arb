@@ -5957,7 +5957,7 @@
   "nehirAmendFailed": "수정 내용을 저장하지 못했어요. 기록은 그대로예요.",
   "nehirAmendNotForKind": "측정 및 금융 기록은 다른 화면에도 저장되므로 여기서 수정할 수 없어요. 해당 화면에서 수정해 주세요.",
   "nehirAmendFuture": "완료된 기록(영수증)은 미래 날짜로 옮길 수 없어요.",
-  "nehirAreaFinanceToday": "{count, plural, other{오늘 거래 {count}건}}",
+  "nehirAreaFinanceToday": "{count, plural, =1{오늘 거래 1건} other{오늘 거래 {count}건}}",
   "@nehirAreaFinanceToday": {
     "placeholders": {
       "count": {
@@ -5965,7 +5965,7 @@
       }
     }
   },
-  "nehirAreaHealthToday": "{count, plural, other{오늘 건강 기록 {count}건}}",
+  "nehirAreaHealthToday": "{count, plural, =1{오늘 건강 기록 1건} other{오늘 건강 기록 {count}건}}",
   "@nehirAreaHealthToday": {
     "placeholders": {
       "count": {
@@ -5973,7 +5973,7 @@
       }
     }
   },
-  "nehirAreaLifeRoutines": "{count, plural, other{활성 루틴 {count}개}}",
+  "nehirAreaLifeRoutines": "{count, plural, =1{활성 루틴 1개} other{활성 루틴 {count}개}}",
   "@nehirAreaLifeRoutines": {
     "placeholders": {
       "count": {
@@ -5999,7 +5999,7 @@
   "nehirChangesPeriodLabel": "기간",
   "nehirChangesPeriodWeek": "지난주",
   "nehirChangesPeriodMonth": "이번 달",
-  "nehirChangesRecordDays": "{count, plural, other{이 기간 중 기록이 있는 날: {count}일}}",
+  "nehirChangesRecordDays": "{count, plural, =1{이 기간 중 기록이 있는 날: 1일} other{이 기간 중 기록이 있는 날: {count}일}}",
   "@nehirChangesRecordDays": {
     "placeholders": {
       "count": {
@@ -6008,7 +6008,7 @@
     }
   },
   "nehirChangesSourceRecords": "출처: 측정 기록",
-  "nehirChangesSourcePairDays": "{count, plural, other{출처: 공통 날짜 {count}일}}",
+  "nehirChangesSourcePairDays": "{count, plural, =1{출처: 공통 날짜 1일} other{출처: 공통 날짜 {count}일}}",
   "@nehirChangesSourcePairDays": {
     "placeholders": {
       "count": {

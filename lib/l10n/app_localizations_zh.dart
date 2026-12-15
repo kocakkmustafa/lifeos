@@ -13131,6 +13131,7 @@ class AppLocalizationsZh extends AppLocalizations {
       count,
       locale: localeName,
       other: '今天 $count 笔交易',
+      one: '今天 1 笔交易',
     );
     return '$_temp0';
   }
@@ -13141,6 +13142,7 @@ class AppLocalizationsZh extends AppLocalizations {
       count,
       locale: localeName,
       other: '今天 $count 条健康记录',
+      one: '今天 1 条健康记录',
     );
     return '$_temp0';
   }
@@ -13151,6 +13153,7 @@ class AppLocalizationsZh extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count 个进行中的例行事项',
+      one: '1 个进行中的例行事项',
     );
     return '$_temp0';
   }
@@ -13201,6 +13204,7 @@ class AppLocalizationsZh extends AppLocalizations {
       count,
       locale: localeName,
       other: '此范围内有 $count 天有记录',
+      one: '此范围内有 1 天有记录',
     );
     return '$_temp0';
   }
@@ -13214,6 +13218,7 @@ class AppLocalizationsZh extends AppLocalizations {
       count,
       locale: localeName,
       other: '来源：$count 个共同日',
+      one: '来源：1 个共同日',
     );
     return '$_temp0';
   }
@@ -27338,6 +27343,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
       count,
       locale: localeName,
       other: '今天 $count 笔交易',
+      one: '今天 1 笔交易',
     );
     return '$_temp0';
   }
@@ -27348,6 +27354,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
       count,
       locale: localeName,
       other: '今天 $count 条健康记录',
+      one: '今天 1 条健康记录',
     );
     return '$_temp0';
   }
@@ -27358,6 +27365,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
       count,
       locale: localeName,
       other: '$count 个进行中的例行事项',
+      one: '1 个进行中的例行事项',
     );
     return '$_temp0';
   }
@@ -27408,6 +27416,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
       count,
       locale: localeName,
       other: '此范围内有 $count 天有记录',
+      one: '此范围内有 1 天有记录',
     );
     return '$_temp0';
   }
@@ -27421,6 +27430,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
       count,
       locale: localeName,
       other: '来源：$count 个共同日',
+      one: '来源：1 个共同日',
     );
     return '$_temp0';
   }

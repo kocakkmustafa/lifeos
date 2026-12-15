@@ -5957,7 +5957,7 @@
   "nehirAmendFailed": "修正を保存できませんでした。記録は変更されていません。",
   "nehirAmendNotForKind": "計測と家計の記録は他の画面にも書き込まれるため、ここでは修正できません。対応する画面で編集してください。",
   "nehirAmendFuture": "完了した記録（レシート）は未来の日付に移せません。",
-  "nehirAreaFinanceToday": "{count, plural, other{今日 {count} 件の取引}}",
+  "nehirAreaFinanceToday": "{count, plural, =1{今日 1 件の取引} other{今日 {count} 件の取引}}",
   "@nehirAreaFinanceToday": {
     "placeholders": {
       "count": {
@@ -5965,7 +5965,7 @@
       }
     }
   },
-  "nehirAreaHealthToday": "{count, plural, other{今日 {count} 件の健康記録}}",
+  "nehirAreaHealthToday": "{count, plural, =1{今日 1 件の健康記録} other{今日 {count} 件の健康記録}}",
   "@nehirAreaHealthToday": {
     "placeholders": {
       "count": {
@@ -5973,7 +5973,7 @@
       }
     }
   },
-  "nehirAreaLifeRoutines": "{count, plural, other{{count} 件の有効なルーティン}}",
+  "nehirAreaLifeRoutines": "{count, plural, =1{1 件の有効なルーティン} other{{count} 件の有効なルーティン}}",
   "@nehirAreaLifeRoutines": {
     "placeholders": {
       "count": {
@@ -5999,7 +5999,7 @@
   "nehirChangesPeriodLabel": "期間",
   "nehirChangesPeriodWeek": "先週",
   "nehirChangesPeriodMonth": "今月",
-  "nehirChangesRecordDays": "{count, plural, other{この期間で記録のある日：{count}日}}",
+  "nehirChangesRecordDays": "{count, plural, =1{この期間で記録のある日：1日} other{この期間で記録のある日：{count}日}}",
   "@nehirChangesRecordDays": {
     "placeholders": {
       "count": {
@@ -6008,7 +6008,7 @@
     }
   },
   "nehirChangesSourceRecords": "ソース：計測記録",
-  "nehirChangesSourcePairDays": "{count, plural, other{ソース：共通の日 {count}日}}",
+  "nehirChangesSourcePairDays": "{count, plural, =1{ソース：共通の日 1日} other{ソース：共通の日 {count}日}}",
   "@nehirChangesSourcePairDays": {
     "placeholders": {
       "count": {

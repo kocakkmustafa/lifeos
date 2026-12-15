@@ -13271,6 +13271,7 @@ class AppLocalizationsJa extends AppLocalizations {
       count,
       locale: localeName,
       other: '今日 $count 件の取引',
+      one: '今日 1 件の取引',
     );
     return '$_temp0';
   }
@@ -13281,6 +13282,7 @@ class AppLocalizationsJa extends AppLocalizations {
       count,
       locale: localeName,
       other: '今日 $count 件の健康記録',
+      one: '今日 1 件の健康記録',
     );
     return '$_temp0';
   }
@@ -13291,6 +13293,7 @@ class AppLocalizationsJa extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count 件の有効なルーティン',
+      one: '1 件の有効なルーティン',
     );
     return '$_temp0';
   }
@@ -13341,6 +13344,7 @@ class AppLocalizationsJa extends AppLocalizations {
       count,
       locale: localeName,
       other: 'この期間で記録のある日：$count日',
+      one: 'この期間で記録のある日：1日',
     );
     return '$_temp0';
   }
@@ -13354,6 +13358,7 @@ class AppLocalizationsJa extends AppLocalizations {
       count,
       locale: localeName,
       other: 'ソース：共通の日 $count日',
+      one: 'ソース：共通の日 1日',
     );
     return '$_temp0';
   }

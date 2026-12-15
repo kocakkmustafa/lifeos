@@ -13988,15 +13988,7 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String lifeStringsAreaCount(int n) {
-    String _temp0 = intl.Intl.pluralLogic(
-      n,
-      locale: localeName,
-      other: '$n obszaru',
-      many: '$n obszarów',
-      few: '$n obszary',
-      one: '1 obszar',
-    );
-    return '$_temp0';
+    return 'Obszary: $n';
   }
 
   @override

@@ -13733,6 +13733,7 @@ class AppLocalizationsId extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count transaksi hari ini',
+      one: '1 transaksi hari ini',
     );
     return '$_temp0';
   }
@@ -13743,6 +13744,7 @@ class AppLocalizationsId extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count catatan kesehatan hari ini',
+      one: '1 catatan kesehatan hari ini',
     );
     return '$_temp0';
   }
@@ -13753,6 +13755,7 @@ class AppLocalizationsId extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count rutinitas aktif',
+      one: '1 rutinitas aktif',
     );
     return '$_temp0';
   }
@@ -13804,6 +13807,7 @@ class AppLocalizationsId extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count hari dengan catatan dalam rentang ini',
+      one: '1 hari dengan catatan dalam rentang ini',
     );
     return '$_temp0';
   }
@@ -13817,6 +13821,7 @@ class AppLocalizationsId extends AppLocalizations {
       count,
       locale: localeName,
       other: 'Sumber: $count hari bersama',
+      one: 'Sumber: 1 hari bersama',
     );
     return '$_temp0';
   }

@@ -5957,7 +5957,7 @@
   "nehirAmendFailed": "Koreksi tidak dapat disimpan; catatan tidak berubah.",
   "nehirAmendNotForKind": "Catatan pengukuran dan keuangan juga ditulis ke layar lain, sehingga tidak bisa dikoreksi di sini; ubah di layar yang sesuai.",
   "nehirAmendFuture": "Catatan yang sudah selesai (struk) tidak dapat dipindahkan ke tanggal mendatang.",
-  "nehirAreaFinanceToday": "{count, plural, other{{count} transaksi hari ini}}",
+  "nehirAreaFinanceToday": "{count, plural, =1{1 transaksi hari ini} other{{count} transaksi hari ini}}",
   "@nehirAreaFinanceToday": {
     "placeholders": {
       "count": {
@@ -5965,7 +5965,7 @@
       }
     }
   },
-  "nehirAreaHealthToday": "{count, plural, other{{count} catatan kesehatan hari ini}}",
+  "nehirAreaHealthToday": "{count, plural, =1{1 catatan kesehatan hari ini} other{{count} catatan kesehatan hari ini}}",
   "@nehirAreaHealthToday": {
     "placeholders": {
       "count": {
@@ -5973,7 +5973,7 @@
       }
     }
   },
-  "nehirAreaLifeRoutines": "{count, plural, other{{count} rutinitas aktif}}",
+  "nehirAreaLifeRoutines": "{count, plural, =1{1 rutinitas aktif} other{{count} rutinitas aktif}}",
   "@nehirAreaLifeRoutines": {
     "placeholders": {
       "count": {
@@ -5999,7 +5999,7 @@
   "nehirChangesPeriodLabel": "Rentang waktu",
   "nehirChangesPeriodWeek": "Minggu lalu",
   "nehirChangesPeriodMonth": "Bulan ini",
-  "nehirChangesRecordDays": "{count, plural, other{{count} hari dengan catatan dalam rentang ini}}",
+  "nehirChangesRecordDays": "{count, plural, =1{1 hari dengan catatan dalam rentang ini} other{{count} hari dengan catatan dalam rentang ini}}",
   "@nehirChangesRecordDays": {
     "placeholders": {
       "count": {
@@ -6008,7 +6008,7 @@
     }
   },
   "nehirChangesSourceRecords": "Sumber: catatan pengukuran",
-  "nehirChangesSourcePairDays": "{count, plural, other{Sumber: {count} hari bersama}}",
+  "nehirChangesSourcePairDays": "{count, plural, =1{Sumber: 1 hari bersama} other{Sumber: {count} hari bersama}}",
   "@nehirChangesSourcePairDays": {
     "placeholders": {
       "count": {
