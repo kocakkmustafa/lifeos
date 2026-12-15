@@ -565,7 +565,8 @@ class _UserProfileScreenState extends ConsumerState<UserProfileScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        _fieldLabel(label),
+        // Etiket aşağıdaki Semantics(label) ile okunur; çift okunmasın.
+        ExcludeSemantics(child: _fieldLabel(label)),
         const SizedBox(height: 6),
         Container(
           constraints: const BoxConstraints(minHeight: kLifeTouchTarget),

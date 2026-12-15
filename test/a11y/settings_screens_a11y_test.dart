@@ -31,8 +31,6 @@ import 'package:lifeos/shared/design/app_theme.dart';
 import '../helpers/provider_credential_test_fakes.dart';
 import '../support/in_memory_today_focus_store.dart';
 
-const _boyut = Size(390, 844);
-
 class _Hafiza extends MemoryFactsService {
   final _olgular = [
     const MemoryFact(
@@ -94,16 +92,26 @@ Future<void> _bosalt(WidgetTester t) async {
   }
 }
 
-_Pompa _ekran(Widget Function() ekran, List<dynamic> Function() gecersiz) =>
-    (t, {required koyu, required olcek}) async {
-      t.view.physicalSize = _boyut;
-      t.view.devicePixelRatio = 1;
-      addTearDown(t.view.reset);
-      await t.pumpWidget(
-        _uygulama(ekran(), gecersiz(), koyu: koyu, olcek: olcek),
-      );
-      await _bekle(t);
-    };
+/// Ekranlar tembel ListView; tüm içerik çizilsin diye uzun yüzey kullanılır
+/// (2x ölçekte içerik daha uzun olduğundan yüzey de daha uzun).
+Size _yuzeyBoyutu(double olcek) => Size(390, olcek > 1 ? 14000 : 5500);
+
+/// [kanit]: asıl içeriğin (yükleme/hata değil) ekranın SONUNA kadar çizildiğini
+/// iddia eder; düşerse test düşer.
+_Pompa _ekran(
+  Widget Function() ekran,
+  List<dynamic> Function() gecersiz,
+  void Function() kanit,
+) => (t, {required koyu, required olcek}) async {
+  t.view.physicalSize = _yuzeyBoyutu(olcek);
+  t.view.devicePixelRatio = 1;
+  addTearDown(t.view.reset);
+  await t.pumpWidget(_uygulama(ekran(), gecersiz(), koyu: koyu, olcek: olcek));
+  await _bekle(t);
+  kanit();
+};
+
+final _tr = lookupAppLocalizations(const Locale('tr'));
 
 final _ekranlar = <String, _Pompa>{
   'Ayarlar': _ekran(
@@ -114,14 +122,28 @@ final _ekranlar = <String, _Pompa>{
         CredentialFixture.onlineAccepted().service,
       ),
     ],
+    // Son bölümün satırı: tüm liste çizildi.
+    () => expect(find.text(_tr.settingsRowPlansTitle), findsOneWidget),
   ),
-  'Verileriniz': _ekran(() => const YourDataScreen(), () => []),
-  'Senkron yedekleri': _ekran(() => const SyncBackupsScreen(), () => []),
+  'Verileriniz': _ekran(
+    () => const YourDataScreen(),
+    () => [],
+    () => expect(find.text('Gizlilik politikası'), findsOneWidget),
+  ),
+  'Senkron yedekleri': _ekran(
+    () => const SyncBackupsScreen(),
+    () => [],
+    () => expect(find.textContaining('Henüz yedek yok'), findsOneWidget),
+  ),
   'Bugün odak': _ekran(
     () => const TodayFocusScreen(),
     () => [
       todayFocusStoreProvider.overrideWithValue(InMemoryTodayFocusStore()),
     ],
+    () => expect(
+      find.byKey(const ValueKey('today-focus-general-hint')),
+      findsOneWidget,
+    ),
   ),
   'Hafıza olguları': _ekran(
     () => const MemoryFactsScreen(),
@@ -129,10 +151,23 @@ final _ekranlar = <String, _Pompa>{
       memoryFactsServiceProvider.overrideWithValue(_Hafiza()),
       aiAvailableProvider.overrideWith((_) async => false),
     ],
+    () => expect(find.textContaining('Akşam kahve içmez'), findsOneWidget),
   ),
-  'Kullanıcı profili': _ekran(() => const UserProfileScreen(), () => []),
-  'Mentör kişiliği': _ekran(() => const MentorPersonaScreen(), () => []),
-  'MCP bağlantısı': _ekran(() => const McpConnectScreen(), () => []),
+  'Kullanıcı profili': _ekran(() => const UserProfileScreen(), () => [], () {
+    expect(find.text(_tr.settingsProfileFieldBloodType), findsWidgets);
+    expect(find.byType(DropdownButton<String>), findsWidgets);
+    expect(find.text(_tr.settingsProfileUpdateButton), findsOneWidget);
+  }),
+  'Mentör kişiliği': _ekran(
+    () => const MentorPersonaScreen(),
+    () => [],
+    () => expect(find.text('ÖRNEK ÜSLUP'), findsNWidgets(3)),
+  ),
+  'MCP bağlantısı': _ekran(
+    () => const McpConnectScreen(),
+    () => [],
+    () => expect(find.byKey(const ValueKey('mcp-connect')), findsOneWidget),
+  ),
 };
 
 void main() {
@@ -179,9 +214,12 @@ void main() {
           });
         }
         testWidgets('2x metin ölçeği: taşma yok', (t) async {
-          await e.value(t, koyu: koyu, olcek: 2);
-          expect(t.takeException(), isNull);
-          await _bosalt(t);
+          try {
+            await e.value(t, koyu: koyu, olcek: 2);
+            expect(t.takeException(), isNull);
+          } finally {
+            await _bosalt(t);
+          }
         });
       });
     }
