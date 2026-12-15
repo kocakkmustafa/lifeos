@@ -295,10 +295,12 @@ class CaptureRecordEraser {
         if (f == null) {
           found = false;
         } else {
-          await _removeSpending(day, f);
+          // Önce ana kayıt, sonra türev (diğer türlerle aynı sıra): nesil
+          // değişip silme atlanırsa beyin katkısı düşülmez.
           if (!await guarded(f.id, () => _s.deleteFinanceEntry(f.id, day))) {
             return CaptureEraseOutcome.blocked;
           }
+          await _removeSpending(day, f);
         }
       case EraseKind.income:
         final r = await _finance(spec, 'income');
