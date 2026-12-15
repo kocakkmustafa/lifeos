@@ -235,6 +235,8 @@ class CaptureRecordEraser {
           final contrib = c?.data['contributions'];
           if (f != null && contrib is Map && contrib.containsKey(f.id)) {
             out.add('brain');
+          } else if (f == null && await _orphanContribution(day, a) != null) {
+            out.add('brain'); // ana kayıt gitmiş, katkı yetim kalmış
           }
         }
       case EraseKind.mood:
@@ -294,13 +296,16 @@ class CaptureRecordEraser {
         final f = (await _finance(spec, 'expense')).entry;
         if (f == null) {
           found = false;
+          // Önceki silme ana kaydı götürüp türevde fırlattıysa yetim katkıyı
+          // temizle (idempotent onarım).
+          await _repairOrphanSpending(day, a);
         } else {
           // Önce ana kayıt, sonra türev (diğer türlerle aynı sıra): nesil
           // değişip silme atlanırsa beyin katkısı düşülmez.
           if (!await guarded(f.id, () => _s.deleteFinanceEntry(f.id, day))) {
             return CaptureEraseOutcome.blocked;
           }
-          await _removeSpending(day, f);
+          await _removeSpending(day, f.id, f.amount);
         }
       case EraseKind.income:
         final r = await _finance(spec, 'income');
@@ -357,20 +362,47 @@ class CaptureRecordEraser {
     }
   }
 
+  /// Harcama girişi artık yokken beyin hücresinde kalan, tutarı [amount] olan
+  /// yetim katkının kimliği (en fazla biri); yoksa null. Yalnız katkı defterli
+  /// hücre taranır; canlı girişlerin katkısına dokunulmaz.
+  Future<String?> _orphanContribution(DateTime day, double? amount) async {
+    if (amount == null) return null;
+    final c = await _s.brainCell(_s.spendingCellId(day));
+    final raw = c?.data['contributions'];
+    if (raw is! Map) return null;
+    final live = {for (final e in await _s.financeEntries(day)) e.id};
+    for (final e in raw.entries) {
+      if (!live.contains('${e.key}') &&
+          _eq((e.value as num).toDouble(), amount)) {
+        return '${e.key}';
+      }
+    }
+    return null;
+  }
+
+  Future<void> _repairOrphanSpending(DateTime day, double? amount) async {
+    final id = await _orphanContribution(day, amount);
+    if (id != null) await _removeSpending(day, id, amount!);
+  }
+
   /// AD-06: katkı defteri varsa o girdinin katkısı düşülür, yoksa tutar.
-  Future<void> _removeSpending(DateTime day, DailyFinanceEntry f) async {
+  Future<void> _removeSpending(
+    DateTime day,
+    String entryId,
+    double amount,
+  ) async {
     final id = _s.spendingCellId(day);
     final c = await _s.brainCell(id);
     if (c == null) return;
     final raw = c.data['contributions'];
     if (raw is! Map) {
-      await _subtractAdditive(id, f.amount);
+      await _subtractAdditive(id, amount);
       return;
     }
-    if (!raw.containsKey(f.id)) return;
+    if (!raw.containsKey(entryId)) return;
     final contrib = <String, double>{
       for (final e in raw.entries)
-        if ('${e.key}' != f.id) '${e.key}': (e.value as num).toDouble(),
+        if ('${e.key}' != entryId) '${e.key}': (e.value as num).toDouble(),
     };
     final base = (c.data['base'] as num?)?.toDouble() ?? 0;
     final total = base + contrib.values.fold<double>(0, (s, v) => s + v);
