@@ -223,9 +223,9 @@ Future<void> compensate(StoreExecutor ex, JournalEntry stale) async {
   // adımlı) depoya HİÇBİR ŞEY yazılmaz, satır kalıcı failed olur (silinmiş
   // veri `prior` ile dirilmez). Satır yoksa (günlük satırı silinmez; yalnız
   // bayt boşaltılır) dokunulmaz: bayat satırla yeniden oluşturup geri almayız.
-  // BİLİNEN SINIR (DÜŞÜK): yeniden okuma ile `rollbackFromInverse` arasına
-  // giren kalıcı silmeyi bu denetim yakalamaz (Recovery kilitsiz); kapatılması
-  // erase ile Recovery'nin ortak kilidi ister (LIFE-099c2b2 kararı).
+  // Recovery çağrısında bu yol kayıt silme kilidi altındadır (LIFE-099 c2b2);
+  // silme + kanca aynı kilitle serileştiği için yeniden okuma ile geri alma
+  // arasına kalıcı silme giremez.
   final j = await ex.getJournal(stale.journalId);
   if (j == null) {
     throw const FormatException('geri alınamaz: günlük satırı yok');
@@ -417,7 +417,8 @@ Set<String> _lockKeys(WritePlan plan) => {
 /// çağrıda plan günlükle uyuşmazsa sonuç `rolledBack` ('plan günlükle
 /// uyuşmuyor') olur; sonraki denemeler `duplicate rolledBack` alır ve çağıran
 /// bunu YENİ idempotency anahtarıyla yeniden gönderme sinyali sayar
-/// (bkz. [runSteps]). Notlar: (a) `Recovery.run` kilit ALMAZ; telafi/işaret
+/// (bkz. [runSteps]). Notlar: (a) `Recovery.run` satır başına `journal:<id>` + kayıt silme kilidini alır
+/// (`rec:` hedef kilidini ALMAZ) ve satırı kilitte yeniden okur; telafi/işaret
 /// yazılamayıp satırı intent/compensating kalmış bir commit'in ardından aynı
 /// hedefe başka bir commit başarılı olabilir. Bu yüzden geri alma koşulludur
 /// (bkz. [rollbackFromInverse]): hedef `prior` ya da planın yazdığı durumda

@@ -262,16 +262,20 @@ class CaptureRecordEraser {
         // hesaplanır, yeniden deneme çift düşme üretmez.
         final e = await _health(spec, TrackerTypes.hydrationMl, a);
         if (e != null) {
-          await _s.deleteHealthEntry(e.id, day);
-          await RecordErasureHook.erased(e.id);
+          await RecordErasureHook.guard([e.id], () async {
+            await _s.deleteHealthEntry(e.id, day);
+            await RecordErasureHook.erased(e.id);
+          });
         }
         await _recomputeWater(day);
         found = e != null;
       case EraseKind.sleep:
         final e = await _health(spec, TrackerTypes.sleepTstMin, a * 60);
         if (e != null) {
-          await _s.deleteHealthEntry(e.id, day);
-          await RecordErasureHook.erased(e.id);
+          await RecordErasureHook.guard([e.id], () async {
+            await _s.deleteHealthEntry(e.id, day);
+            await RecordErasureHook.erased(e.id);
+          });
         }
         await _recomputeSleep(day);
         found = e != null;
@@ -281,8 +285,10 @@ class CaptureRecordEraser {
           found = false;
         } else {
           await _removeSpending(day, f);
-          await _s.deleteFinanceEntry(f.id, day);
-          await RecordErasureHook.erased(f.id);
+          await RecordErasureHook.guard([f.id], () async {
+            await _s.deleteFinanceEntry(f.id, day);
+            await RecordErasureHook.erased(f.id);
+          });
         }
       case EraseKind.income:
         final r = await _finance(spec, 'income');
@@ -290,8 +296,11 @@ class CaptureRecordEraser {
         if (r.entry == null) {
           found = false;
         } else {
-          await _s.deleteFinanceEntry(r.entry!.id, day);
-          await RecordErasureHook.erased(r.entry!.id);
+          final rid = r.entry!.id;
+          await RecordErasureHook.guard([rid], () async {
+            await _s.deleteFinanceEntry(rid, day);
+            await RecordErasureHook.erased(rid);
+          });
         }
       case EraseKind.mood:
         final c = await _s.brainCell('mood:${_key(day)}');
@@ -316,8 +325,10 @@ class CaptureRecordEraser {
         if (id == null || !await _s.bloodworkExists(id)) {
           found = false;
         } else {
-          await _s.deleteBloodworkEntry(id);
-          await RecordErasureHook.erased(id);
+          await RecordErasureHook.guard([id], () async {
+            await _s.deleteBloodworkEntry(id);
+            await RecordErasureHook.erased(id);
+          });
         }
     }
     await _dropCandidate(spec);

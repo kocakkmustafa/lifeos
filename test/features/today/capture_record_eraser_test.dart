@@ -67,6 +67,32 @@ void main() {
     expect(erased, [id]);
   });
 
+  test('LIFE-099c2b2: silme + kanca kayıt kilidi altında çalışır', () async {
+    final guarded = <String>[];
+    var inside = false;
+    var hookInside = false;
+    RecordErasureHook.locker =
+        <T>(Iterable<String> ids, Future<T> Function() body) async {
+          guarded.addAll(ids);
+          inside = true;
+          try {
+            return await body();
+          } finally {
+            inside = false;
+          }
+        };
+    RecordErasureHook.handler = (id) async => hookInside = inside;
+    addTearDown(() {
+      RecordErasureHook.locker = null;
+      RecordErasureHook.handler = null;
+    });
+    final s = await w.write('250 ml su içtim');
+    final id = w.health.single.id;
+    expect(await eraser.erase(s.single), CaptureEraseOutcome.erased);
+    expect(guarded, [id]);
+    expect(hookInside, isTrue);
+  });
+
   test('uyku: Hive girişi + beyin günü + aday', () async {
     final s = await w.write('7 saat uyudum');
     expect(s.single.kind, EraseKind.sleep);

@@ -314,6 +314,7 @@ void main() {
         diag: (_) {},
       );
       expect(RecordErasureHook.handler, isNotNull);
+      expect(RecordErasureHook.locker, isNotNull);
       final db2 = AppDatabase.forTesting(NativeDatabase.memory());
       addTearDown(db2.close);
       await startWriteGateRuntime(
@@ -323,6 +324,7 @@ void main() {
       );
       expect(WriteGateRuntime.current, isNull);
       expect(RecordErasureHook.handler, isNull);
+      expect(RecordErasureHook.locker, isNull);
     },
   );
 
