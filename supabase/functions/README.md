@@ -432,8 +432,8 @@ answer 401 otherwise (`unauthorized`, `anonymous_user_not_allowed`, 503
   difference and the safe side is the older stamp, because the webhook fetches
   current state itself). If the row already belongs to the same user and a store
   notification wrote it (its `last_notification_type` is not `CLIENT_VERIFY`),
-  `/verify` does not rewrite it and answers `200 {"ok": true, "status":
-  "already_bound", "already_bound": true, "subscription_status", "tier",
+  `/verify` does not rewrite it and answers `200 {"ok": true, "status": <the
+  stored SubscriptionStatus>, "already_bound": true, "subscription_status", "tier",
   "period", "product_id", "expires_at", "acknowledged"}`; the acknowledge rule
   still runs on the live snapshot.
 - Design notes (deliberate, conservative): `/verify` does not rewrite a Google
