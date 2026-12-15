@@ -27,6 +27,8 @@ import 'package:lifeos/domain/write_gate/store_executor.dart';
 import 'package:lifeos/domain/write_gate/write_types.dart';
 
 class TrackerHiveExecutor implements StoreExecutor {
+  // Özel alan, kurucu adı `others` (brief); adlandırılmış özel parametre yok.
+  // ignore: prefer_initializing_formals
   TrackerHiveExecutor({required StoreExecutor others}) : _others = others;
 
   final StoreExecutor _others;

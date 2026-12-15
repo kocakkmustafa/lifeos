@@ -30,6 +30,8 @@ import 'package:lifeos/core/storage/profile_streak_adoption.dart';
 import 'package:lifeos/core/storage/scope_key_move.dart';
 import 'package:lifeos/core/storage/user_profile_store.dart';
 
+part 'hive_service_tracker_scoped.dart';
+
 final class HiveWipeIncomplete implements Exception {
   const HiveWipeIncomplete(this.failedSteps);
   final int failedSteps;
@@ -1117,67 +1119,11 @@ class HiveService {
     _notifyDataChanged();
   }
 
-  /// Şimdiki oturumun kapsamı (LIFE-099 c2b3: yazma kapısı hedefe yazılacak
-  /// kapsamı çağrı anında buradan alıp hedefe gömer).
+  // LIFE-099 c2b3: kapsamı açık ham izci yöntemleri (hive_service_tracker_scoped.dart).
   static String currentScope() => _scope();
-
-  /// Yazma kapısı için izci kutusu eşlemesi (LIFE-099 c2b3): mantıksal ad →
-  /// iç kutu. Yalnız üç izci kutusu; başka ad ArgumentError.
-  static Box<Map> _trackerBoxFor(String box) {
-    switch (box) {
-      case 'trackers':
-        return _categoriesBox;
-      case 'tracker_entries':
-        return _entriesBox;
-      case 'tracker_plans':
-        return _plansBox;
-    }
-    throw ArgumentError.value(box, 'box', 'bilinmeyen izci kutusu');
-  }
-
-  /// Kapsamı AÇIKÇA verilen ham okuma (oturum kapsamına bakmaz).
-  static Map<String, dynamic>? readTrackerRecordInScope(
-    String box,
-    String scope,
-    String id,
-  ) {
-    final value = _trackerBoxFor(box).get(_scopedKey(scope, id));
-    return value == null ? null : Map<String, dynamic>.from(value);
-  }
-
-  /// Kapsamı açıkça verilen ham yazma: harita OLDUĞU GİBİ yazılır (localSync*
-  /// alanları dahil; ayıklama/yeniden hesap yok). Kalıcı silinmiş kimlik
-  /// reddedilir (`writeTracker`/`writeTrackerEntry`/`writeTrackerPlan` ile
-  /// aynı denetim: izci kutusunda yalnız kimlik; kayıt ve plan kutusunda
-  /// ayrıca bağlı izci kimliği).
-  static Future<void> putTrackerRecordInScope(
-    String box,
-    String scope,
-    String id,
-    Map<String, dynamic> stored,
-  ) async {
-    final target = _trackerBoxFor(box);
-    if (box == 'trackers') {
-      _checkNotErased(id);
-    } else {
-      _checkNotErased(
-        id,
-        trackerId: stored['trackerId'] ?? stored['categoryId'],
-      );
-    }
-    await target.put(_scopedKey(scope, id), stored);
-    _notifyDataChanged();
-  }
-
-  /// Kapsamı açıkça verilen ham silme.
-  static Future<void> deleteTrackerRecordInScope(
-    String box,
-    String scope,
-    String id,
-  ) async {
-    await _trackerBoxFor(box).delete(_scopedKey(scope, id));
-    _notifyDataChanged();
-  }
+  static const readTrackerRecordInScope = _TrackerScoped.read;
+  static const putTrackerRecordInScope = _TrackerScoped.put;
+  static const deleteTrackerRecordInScope = _TrackerScoped.delete;
 
   static Future<void> deletePlansByTrackerId(String trackerId) async {
     final scope = _scope();
