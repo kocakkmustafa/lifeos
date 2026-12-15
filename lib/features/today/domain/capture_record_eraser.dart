@@ -137,6 +137,12 @@ class _GuardedStores implements CaptureEraseStores {
   }
 
   @override
+  Future<void> removeBrainCellLocked(String id) {
+    check();
+    return _s.removeBrainCellLocked(id);
+  }
+
+  @override
   Future<void> removeCandidate(String id, String ownerRef) {
     check();
     return _s.removeCandidate(id, ownerRef);
