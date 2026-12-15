@@ -1,0 +1,99 @@
+// LIFE-128 / D5 (Codex P2) — Yaşam ana serisi "Serileri göster" tercihine
+// bağlı: kapalıyken seri metni yok, açıkken var; duraklatma ayarlıyken de
+// hatasız çizilir.
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+import 'package:lifeos/features/life/domain/models/habit_models.dart';
+import 'package:lifeos/features/life/life_dashboard_screen.dart';
+import 'package:lifeos/features/life/providers/habit_provider.dart';
+import 'package:lifeos/features/lifecenter/domain/providers/lifecenter_providers.dart';
+import 'package:lifeos/features/lifecenter/domain/services/alignment_compute_service.dart';
+import 'package:lifeos/features/today/domain/providers/health_entry_providers.dart';
+import 'package:lifeos/l10n/app_localizations.dart';
+
+import '../../helpers/streak_prefs_fake.dart';
+
+class _Habits extends HabitNotifier {
+  @override
+  HabitState build() {
+    final h = Habit(name: 'Su iç');
+    return HabitState(
+      isLoading: false,
+      habits: [h],
+      todayStatus: {h.id: true},
+      stats: {h.id: HabitStats(habit: h, currentStreak: 3)},
+    );
+  }
+}
+
+final _date = DateTime(2026, 11, 18);
+
+Future<void> _pump(
+  WidgetTester t, {
+  required bool enabled,
+  String? pausedSince,
+}) async {
+  t.view.physicalSize = const Size(402, 1800);
+  t.view.devicePixelRatio = 1.0;
+  addTearDown(t.view.reset);
+  await t.pumpWidget(
+    ProviderScope(
+      overrides: [
+        streakPrefsOverride(enabled: enabled, pausedSince: pausedSince),
+        todayDateProvider.overrideWith((ref) => _date),
+        habitProvider.overrideWith(_Habits.new),
+        alignmentScoreProvider(_date).overrideWithValue(
+          const AlignmentResult(
+            score: null,
+            educationScore: 0,
+            healthScore: 0,
+            financeScore: 0,
+            lifeCenterScore: 0,
+            sleepScore: 0,
+            suggestion: '',
+            countedDomains: 0,
+          ),
+        ),
+      ],
+      child: const MaterialApp(
+        locale: Locale('en'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: LifeDashboardScreen(),
+      ),
+    ),
+  );
+  for (var i = 0; i < 6; i++) {
+    await t.pump(const Duration(milliseconds: 150));
+  }
+}
+
+void main() {
+  testWidgets('tercih kapalı → seri altyazısı yok', (t) async {
+    await _pump(t, enabled: false);
+    expect(find.textContaining('streak'), findsNothing);
+    expect(t.takeException(), isNull);
+  });
+
+  testWidgets('tercih açık → seri altyazısı var', (t) async {
+    await _pump(t, enabled: true);
+    final l10n = AppLocalizations.of(
+      t.element(find.byType(LifeDashboardScreen)),
+    )!;
+    expect(find.text(l10n.lifeDashboardGoalsStreak(1, 0)), findsOneWidget);
+    expect(t.takeException(), isNull);
+  });
+
+  // Motor çağrısı statik; duraklatma/softGap değerlerinin motora geçtiği
+  // gözlenebilir bir değer farkı üretmiyor (testte seri verisi yok → 0).
+  // Bu yüzden yalnız: duraklatma ayarlıyken altyazı görünür ve hata yok.
+  testWidgets('tercih açık + duraklatılmış → altyazı görünür, hata yok', (
+    t,
+  ) async {
+    await _pump(t, enabled: true, pausedSince: '2026-11-10');
+    expect(find.textContaining('streak'), findsOneWidget);
+    expect(t.takeException(), isNull);
+  });
+}
