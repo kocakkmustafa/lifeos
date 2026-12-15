@@ -93,8 +93,10 @@ final class HumanCode {
   }
 
   static const String _trimChars = '"\'()[]<>.,;:';
-  // Boşluklar, '-', Unicode tireleri, eksi, NBSP, sıfır genişlikli karakterler.
-  static final RegExp _dropped = RegExp(r'[\s\- ‐-―−﹘﹣－​-‍⁠﻿]');
+  // Boşluklar (Unicode White_Space; JS `\s` U+0085'i içermez, Rust
+  // `char::is_whitespace` ile eşlik için eklendi), '-', Unicode tireleri,
+  // eksi, NBSP, sıfır genişlikli karakterler.
+  static final RegExp _dropped = RegExp(r'[\s\u0085\- ‐-―−﹘﹣－​-‍⁠﻿]');
 
   static String? _normalize(String input) {
     var start = 0;
