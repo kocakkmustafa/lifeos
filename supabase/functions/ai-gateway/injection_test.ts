@@ -430,6 +430,13 @@ Deno.test("Z2: forbidden body keys and malformed history are 400 and never call 
       history: [turn("user", "  "), turn("assistant")],
     }],
   ];
+  // An own "__proto__" key (as JSON.parse makes it) is an unknown key too;
+  // spreading keeps it own, so the wire body really carries "__proto__".
+  const protoPatch = JSON.parse(
+    JSON.stringify({ x: { admin: MARK } }).replace('"x"', '"__proto__"'),
+  );
+  assert(Object.hasOwn(protoPatch, "__proto__"), "fixture: own __proto__");
+  cases.push(["own __proto__ key", protoPatch]);
   for (const task of EXTRACTION) {
     cases.push([
       `history on ${task}`,
@@ -569,8 +576,14 @@ const obeyed: Record<Task, [string, unknown][]> = {
         }],
       },
     ]),
+    // String(["sleep_hours"]) === "sleep_hours": an array is not a kind.
+    ["array kind", { items: [{ ...goodItem, kind: ["sleep_hours"] }] }],
   ],
 };
+obeyed.journal_extract.push([
+  "array type",
+  { confidence: 1, actions: [{ type: ["unknown"], date: day, reason: "ok" }] },
+]);
 // Same for journal action types: an inherited name is not an allowed type and
 // must end as a settled 502, never an exception that reaches the uncertain path.
 obeyed.journal_extract.push(
