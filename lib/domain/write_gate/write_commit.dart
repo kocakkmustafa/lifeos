@@ -161,12 +161,12 @@ Future<_TargetState> _classify(StoreExecutor ex, Map<String, Object?> e) async {
 /// aynı ms'de sil+yeniden oluştur (revision 1) ayırt edilemez. (3) brain yükü
 /// yalnız {kind, localDay}'dir; aynı değeri yazan araya giren yazım ayırt
 /// edilemez, bu yüzden denetim hedefler arası hep-ya-hiçtir.
-/// Ters bilgisi boş satırda ileri tamamlama KASITLI olarak denetimsizdir
-/// (yalnız `eraseInverseForRecord` sonrası ulaşılır; geri alma engelli).
+/// Ters bilgisi boş adımlı satırda ileri tamamlama YOKTUR: `runSteps(resume)`
+/// satırı kalıcı failed yapar (`eraseInverseForRecord` sonrası yeniden yazım yok).
 Future<List<String>> inverseConflicts(StoreExecutor ex, JournalEntry j) async {
   final bad = <String>[];
   // Ters bilgisi boş satırda parmak izi yok: burada denetim yok. Sürdürmede
-  // boş ters bilgili adımlı satır zaten `_planMatchesIntent`te (FormatException)
+  // boş ters bilgili adımlı satır `runSteps`te 'ters bilgi silinmiş' ile
   // durur; ileri tamamlanmaz.
   if (j.inverseEnc.isEmpty) return bad;
   for (final e in await _openInverse(ex, j)) {
@@ -217,7 +217,23 @@ Future<void> _applyStep(StoreExecutor ex, WritePlan plan, WriteStep s) async {
 
 /// Telafi: önce `compensating` yazılır (Recovery bu durumdaki satırı HER
 /// ZAMAN geri alır, ileri tamamlamaz), sonra geri alınır, sonra `rolledBack`.
-Future<void> compensate(StoreExecutor ex, JournalEntry j) async {
+Future<void> compensate(StoreExecutor ex, JournalEntry stale) async {
+  // Recovery satırı listelemeyle başta okur; araya kalıcı silme girmiş olabilir.
+  // Geri almadan önce satır yeniden okunur: ters bilgi silinmişse (boş +
+  // adımlı) depoya HİÇBİR ŞEY yazılmaz, satır kalıcı failed olur (silinmiş
+  // veri `prior` ile dirilmez). Satır yoksa (günlük satırı silinmez; yalnız
+  // bayt boşaltılır) dokunulmaz: bayat satırla yeniden oluşturup geri almayız.
+  // BİLİNEN SINIR (DÜŞÜK): yeniden okuma ile `rollbackFromInverse` arasına
+  // giren kalıcı silmeyi bu denetim yakalamaz (Recovery kilitsiz); kapatılması
+  // erase ile Recovery'nin ortak kilidi ister (LIFE-099c2b2 kararı).
+  final j = await ex.getJournal(stale.journalId);
+  if (j == null) {
+    throw const FormatException('geri alınamaz: günlük satırı yok');
+  }
+  if (j.inverseEnc.isEmpty && j.stepCount > 0) {
+    await ex.putJournal(j.copyWith(status: JournalStatus.failed));
+    throw const FormatException('geri alınamaz: ters bilgi silinmiş');
+  }
   await ex.putJournal(j.copyWith(status: JournalStatus.compensating));
   await rollbackFromInverse(ex, j);
   await ex.putJournal(j.copyWith(status: JournalStatus.rolledBack));
@@ -327,7 +343,12 @@ Future<WriteResult> runSteps(
     String? why; // null = temiz
     var mismatch = false;
     try {
-      if (!await _planMatchesIntent(ex, plan, intent)) {
+      // Ters bilgi silinmiş (kalıcı silme) adımlı satır: silinmiş kaydı
+      // YENİDEN YAZMAYIZ; satır kalıcı failed (plan denetiminden ÖNCE: boş
+      // ters bilgide geri alma da yok).
+      if (intent.inverseEnc.isEmpty && intent.stepCount > 0) {
+        why = 'ters bilgi silinmiş';
+      } else if (!await _planMatchesIntent(ex, plan, intent)) {
         mismatch = true;
       } else if ((await inverseConflicts(ex, intent)).isNotEmpty) {
         why = 'araya yazım girdi';

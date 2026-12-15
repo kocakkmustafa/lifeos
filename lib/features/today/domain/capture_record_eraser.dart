@@ -13,6 +13,7 @@
 //   ruh hâli   → beyin ruh hâli hücresi + aday
 //   tahlil     → tahlil kutusu satırı
 // Önce TÜM engeller denetlenir; engel varsa hiçbir depoya dokunulmaz.
+import 'package:lifeos/core/storage/record_erasure_hook.dart';
 import 'package:lifeos/domain/capture/capture_candidate.dart';
 import 'package:lifeos/features/brain/domain/cell.dart';
 import 'package:lifeos/features/finance/data/models/finance_models.dart';
@@ -260,12 +261,18 @@ class CaptureRecordEraser {
         // Önce ana kayıt, sonra türev: türev kalan girişlerden yeniden
         // hesaplanır, yeniden deneme çift düşme üretmez.
         final e = await _health(spec, TrackerTypes.hydrationMl, a);
-        if (e != null) await _s.deleteHealthEntry(e.id, day);
+        if (e != null) {
+          await _s.deleteHealthEntry(e.id, day);
+          await RecordErasureHook.erased(e.id);
+        }
         await _recomputeWater(day);
         found = e != null;
       case EraseKind.sleep:
         final e = await _health(spec, TrackerTypes.sleepTstMin, a * 60);
-        if (e != null) await _s.deleteHealthEntry(e.id, day);
+        if (e != null) {
+          await _s.deleteHealthEntry(e.id, day);
+          await RecordErasureHook.erased(e.id);
+        }
         await _recomputeSleep(day);
         found = e != null;
       case EraseKind.expense:
@@ -275,6 +282,7 @@ class CaptureRecordEraser {
         } else {
           await _removeSpending(day, f);
           await _s.deleteFinanceEntry(f.id, day);
+          await RecordErasureHook.erased(f.id);
         }
       case EraseKind.income:
         final r = await _finance(spec, 'income');
@@ -283,6 +291,7 @@ class CaptureRecordEraser {
           found = false;
         } else {
           await _s.deleteFinanceEntry(r.entry!.id, day);
+          await RecordErasureHook.erased(r.entry!.id);
         }
       case EraseKind.mood:
         final c = await _s.brainCell('mood:${_key(day)}');
@@ -308,6 +317,7 @@ class CaptureRecordEraser {
           found = false;
         } else {
           await _s.deleteBloodworkEntry(id);
+          await RecordErasureHook.erased(id);
         }
     }
     await _dropCandidate(spec);

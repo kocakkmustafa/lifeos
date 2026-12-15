@@ -17,7 +17,15 @@ class DriftWriteJournalStore {
 
   final AppDatabase _db;
 
-  Future<void> putJournal(JournalEntry e) async {
+  Future<void> putJournal(JournalEntry e) => _db.transaction(() async {
+    // Silinmiş (boş) ters bilgi geri yazılmaz: Recovery arka planda bellekteki
+    // eski satırla durum güncellerken araya giren kalıcı silme kaybolmasın.
+    final existing = await (_db.select(
+      _db.writeJournals,
+    )..where((t) => t.journalId.equals(e.journalId))).getSingleOrNull();
+    final inverse = existing != null && existing.inverseEnc.isEmpty
+        ? Uint8List(0)
+        : e.inverseEnc;
     await _db
         .into(_db.writeJournals)
         .insertOnConflictUpdate(
@@ -33,10 +41,10 @@ class DriftWriteJournalStore {
             status: e.status.name,
             stepCount: e.stepCount,
             schemaVersion: e.schemaVersion,
-            inverseEnc: e.inverseEnc,
+            inverseEnc: inverse,
           ),
         );
-  }
+  });
 
   Future<JournalEntry?> getJournal(String journalId) async {
     final row = await (_db.select(

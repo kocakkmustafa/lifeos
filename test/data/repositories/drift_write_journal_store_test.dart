@@ -290,6 +290,7 @@ void main() {
       final db = _open();
       addTearDown(db.close);
       final ex = _exec(db, data, w);
+      // Gerçek commit intent'i her zaman dolu ters bilgi taşır (boş = silinmiş).
       // Sağlam satır: commit'in yazdığı gibi tam ters bilgi (prior + written);
       // sürdürme yalnız günlüğe birebir uyan planla olur (LIFE-099a Codex P2).
       final inverse = [
