@@ -255,7 +255,13 @@ class _ChatPageState extends ConsumerState<ChatPage> {
     if (!mounted || _flowStale) return;
     setState(() => _msgs.add(m));
     final spoken = m.text;
-    if (m.who == _Who.assistant && spoken != null && spoken.isNotEmpty) {
+    // Uygulama kilitliyken (AppLockGate: Offstage + TickerMode kapalı +
+    // ExcludeSemantics) ya da sohbet görünmezken duyuru YOK: doğrudan duyuru
+    // o korumaları aşar ve kişisel içeriği kilit ekranında sesli okur.
+    if (m.who == _Who.assistant &&
+        spoken != null &&
+        spoken.isNotEmpty &&
+        TickerMode.valuesOf(context).enabled) {
       // Ekran okuyucu: asistan yanıtı yeni geldiğinde duyurulur.
       unawaited(
         SemanticsService.sendAnnouncement(

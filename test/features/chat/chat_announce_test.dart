@@ -1,5 +1,7 @@
 // LIFE-019a: asistan metin mesajı ekran okuyucuya duyurulur; kullanıcının
-// kendi mesajı duyurulmaz.
+// kendi mesajı duyurulmaz; uygulama kilitliyken hiçbir şey duyurulmaz.
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -31,7 +33,21 @@ class _UnknownParse implements AiParseService {
   );
 }
 
-Future<List<Map<Object?, Object?>>> _pump(WidgetTester tester) async {
+/// Yanıtı dışarıdan tamamlanan ayrıştırıcı: istek sürerken uygulama kilitlenir.
+class _HeldParse extends _UnknownParse {
+  final gate = Completer<void>();
+  @override
+  Future<AiParseResult> parse(AiInput input) async {
+    await gate.future;
+    return super.parse(input);
+  }
+}
+
+Future<List<Map<Object?, Object?>>> _pump(
+  WidgetTester tester, {
+  AiParseService? parse,
+  ValueNotifier<bool>? unlocked,
+}) async {
   final announcements = <Map<Object?, Object?>>[];
   tester.binding.defaultBinaryMessenger.setMockDecodedMessageHandler<dynamic>(
     SystemChannels.accessibility,
@@ -58,7 +74,7 @@ Future<List<Map<Object?, Object?>>> _pump(WidgetTester tester) async {
       aiAvailableProvider.overrideWith((ref) async => true),
       chatPendingStoreProvider.overrideWithValue(store),
       currencySymbolProvider.overrideWith((ref) async => '₺'),
-      aiParseServiceProvider.overrideWithValue(_UnknownParse()),
+      aiParseServiceProvider.overrideWithValue(parse ?? _UnknownParse()),
     ],
   );
   addTearDown(container.dispose);
@@ -70,7 +86,12 @@ Future<List<Map<Object?, Object?>>> _pump(WidgetTester tester) async {
         locale: const Locale('tr'),
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
-        home: const ChatPage(),
+        // AppLockGate kilitte çocuğa TickerMode kapalı verir; burada aynısı.
+        home: ValueListenableBuilder<bool>(
+          valueListenable: unlocked ?? ValueNotifier(true),
+          builder: (_, on, child) => TickerMode(enabled: on, child: child!),
+          child: const ChatPage(),
+        ),
       ),
     ),
   );
@@ -95,5 +116,28 @@ void main() {
     expect(spoken, hasLength(1));
     expect(spoken.single, contains('Bunu kayda çeviremedim'));
     expect(spoken, isNot(contains('asdf qwer')));
+  });
+
+  testWidgets('istek sürerken uygulama kilitlenirse yanıt duyurulmaz', (
+    tester,
+  ) async {
+    final parse = _HeldParse();
+    final unlocked = ValueNotifier(true);
+    addTearDown(unlocked.dispose);
+    final announcements = await _pump(tester, parse: parse, unlocked: unlocked);
+    await tester.enterText(
+      find.byKey(const ValueKey('chat-input')),
+      'asdf qwer',
+    );
+    await tester.pump();
+    await tester.tap(find.byKey(const ValueKey('chat-send')));
+    await tester.pump();
+    unlocked.value = false; // kilit
+    await tester.pump();
+    parse.gate.complete();
+    await tester.pumpAndSettle();
+
+    expect(find.textContaining('Bunu kayda çeviremedim'), findsOneWidget);
+    expect(announcements, isEmpty);
   });
 }
