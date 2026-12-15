@@ -8,7 +8,9 @@
 //! büyüklük ekleri (k, M, bin, thousand: "5 bin lira") değer yerine `Ambiguous` döner;
 //! göreli süreler ("3 saat sonra", "3 hours later") süre sayılmaz, "in 2 hours"/"2 saat içinde" belirsizdir;
 //! eksi işaretli tutar ve alt birim ("5 dollars and 50 cents") belirsizdir; baştaki sıfırı yazılmamış
-//! ondalık (".5 kg", "$.50", ",5 saat") belirsizdir; her para birimi 2 ondalıklı
+//! ondalık (".5 kg", "$.50", ",5 saat") belirsizdir, ama sözcüğe bitişik ayırıcı ayraç sayılır
+//! ("1 saat,30 dk" süre birleştiricisi; bilinen sınır: "harcadım.50 dollars" $50 okunur);
+//! `.5 Aralık` gibi tarih biçimi kapsam dışıdır; her para birimi 2 ondalıklı
 //! kabul edilir (JPY gibi 0 ondalıklı birimler desteklenmez).
 
 mod civil;
