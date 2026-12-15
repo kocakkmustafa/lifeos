@@ -2,6 +2,7 @@ import 'package:lifeos/features/brain/domain/brain_review_batch.dart';
 import 'dart:async';
 import 'package:lifeos/core/services/scope_service.dart';
 import 'package:lifeos/core/storage/backup_lifecycle.dart';
+import 'package:lifeos/core/storage/record_erasure_hook.dart';
 import 'package:lifeos/features/finance/domain/finance_owner_guard.dart';
 import 'package:lifeos/features/finance/domain/finance_owner_scope.dart';
 
@@ -263,13 +264,21 @@ final class _SessionRepository
   @override
   Future<int> cellCount() => session._run(_repo.cellCount);
   @override
-  Future<void> removeCell(String id) => session._run(() async {
-    final cell = await _repo.cellById(id);
-    session.checkCurrent();
-    // Missing, unclaimed and foreign finance cells: the same no-op.
-    if (!_visible(cell)) return;
-    return _repo.removeCell(id);
-  });
+  Future<void> removeCell(String id) =>
+      // LIFE-099c2b5: guard is OUTSIDE the session lease (a lock holder that
+      // resets the brain drains leases: waiting inside would deadlock). The
+      // callers (capture eraser) never hold a guard for the same id here.
+      RecordErasureHook.guard<void>([id], () async {
+        final removed = await session._run(() async {
+          final cell = await _repo.cellById(id);
+          session.checkCurrent();
+          // Missing, unclaimed and foreign finance cells: the same no-op.
+          if (!_visible(cell)) return false;
+          await _repo.removeCell(id);
+          return true;
+        });
+        if (removed) await RecordErasureHook.erased(id);
+      });
   @override
   Future<List<Cell>> queryCells({
     LifeDomain? domain,
