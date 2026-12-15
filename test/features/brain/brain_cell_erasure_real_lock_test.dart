@@ -4,6 +4,7 @@
 import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lifeos/app/di/write_gate_runtime.dart';
 import 'package:lifeos/core/services/scope_service.dart';
 import 'package:lifeos/core/storage/record_erasure_hook.dart';
 import 'package:lifeos/domain/write_gate/write_lock.dart';
@@ -38,10 +39,8 @@ void main() {
     repo = InMemoryBrainRepository();
     store = BrainStore.memory(repository: repo, index: InMemorySemanticIndex());
     await repo.upsertCell(_cell(_id));
-    // DI ile aynı kurulum (lib/app/di/write_gate_runtime.dart).
-    RecordErasureHook.locker =
-        <T>(Iterable<String> ids, Future<T> Function() body) =>
-            writeGateLock.synchronized(ids.map(recordEraseLockKey), body);
+    // Üretim bağlaması (DI'nın kullandığı işlev).
+    RecordErasureHook.locker = recordEraseLocker;
     RecordErasureHook.handler = (id) async => erased.add(id);
   });
 
@@ -153,8 +152,8 @@ void main() {
     expect(erased, isEmpty);
   });
 
-  test('(d) rakip tutucu hücreyi geri yazar; removeCell ardından siler: '
-      'silinmiş + erased', () async {
+  test('(d) rakip kilit altında geri yazar; removeCell kilidi bekleyip '
+      'ardından siler: guard yoksa geri yazım silmeyi ezer', () async {
     final held = Completer<void>();
     final release = Completer<void>();
     final rival = writeGateLock.synchronized(
@@ -166,15 +165,35 @@ void main() {
       },
     );
     await held.future;
-    await repo.removeCell(_id); // araya girmiş eski silme
+    // Hücre yerinde; silme kilitsiz ilerleseydi hemen silinir, rakibin geri
+    // yazımı onu diriltirdi.
     final removing = store.session.repository.removeCell(_id);
-    await Future<void>.delayed(const Duration(milliseconds: 20));
+    await Future<void>.delayed(const Duration(milliseconds: 50));
     release.complete();
     await rival;
     await removing.timeout(const Duration(seconds: 5));
     expect(await repo.cellById(_id), isNull);
     expect(erased, [_id]);
   });
+
+  test(
+    'iptal sonrası indeks hücreyi içermez (silme + vektör aynı kira)',
+    () async {
+      final index = InMemorySemanticIndex();
+      await index.put(_id, [1, 0]);
+      final gated = _AfterRemoveRepo(repo, () {
+        ScopeService.setCurrentUserId('user-b');
+      });
+      final s = BrainStore.memory(repository: gated, index: index);
+      await expectLater(
+        s.session.repository.removeCell(_id),
+        throwsA(isA<BrainOperationCancelled>()),
+      );
+      expect(await repo.cellById(_id), isNull);
+      expect(await index.size(), 0);
+      expect(erased, [_id]);
+    },
+  );
 }
 
 class _AfterRemoveRepo extends InMemoryBrainRepository {

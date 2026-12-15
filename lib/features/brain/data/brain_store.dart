@@ -278,6 +278,12 @@ final class _SessionRepository
             if (!_visible(cell)) return;
             await _repo.removeCell(id);
             removed = true;
+            // Same lease as the delete: the vector is derived from this
+            // cell, so it goes even if the lease is cancelled right after
+            // (raw store index: no session check, id-scoped, idempotent).
+            try {
+              await session._store._index.remove(id);
+            } catch (_) {}
           });
         } finally {
           // Removal happened: erased runs in every case (a lease cancelled
