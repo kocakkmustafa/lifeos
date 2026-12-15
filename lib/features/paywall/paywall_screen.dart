@@ -6,6 +6,8 @@ import 'package:url_launcher/url_launcher.dart';
 import 'package:lifeos/core/config/legal_urls.dart';
 import 'package:lifeos/core/error/app_failure_from.dart';
 import 'package:lifeos/core/error/app_failure_message.dart';
+import 'package:lifeos/core/services/app_refresh.dart';
+import 'package:lifeos/core/services/premium_service.dart';
 import 'package:lifeos/core/services/subscription_service.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/shared/design/life_strings.dart';
@@ -286,6 +288,13 @@ class _PaywallScreenState extends ConsumerState<PaywallScreen> {
     AppLocalizations l10n,
     AsyncValue<List<SubscriptionProduct>> productsAsync,
   ) {
+    // premiumServiceProvider sabittir; yetki Hive'da yaşar ve değişince yalnız
+    // appRefreshProvider bildirir — taze okuma için ikisi birlikte izlenir.
+    // Satılan ürün Pro'dur: yalnız Pro iken satın alma engellenir (Plus
+    // tutucusu önceki gibi Pro alabilir).
+    ref.watch(appRefreshProvider);
+    final alreadyEntitled =
+        ref.watch(premiumServiceProvider).currentTier == PremiumTier.pro;
     final products = productsAsync.value;
     final loading = productsAsync.isLoading;
     final failed =
@@ -366,7 +375,10 @@ class _PaywallScreenState extends ConsumerState<PaywallScreen> {
         height: 48,
         child: FilledButton(
           key: const ValueKey('premium-purchase-button'),
-          onPressed: (_isPurchasing || selected == null) ? null : _onContinue,
+          // Zaten-abone koruması: etkin yetki varken satın alma başlatılmaz.
+          onPressed: (_isPurchasing || selected == null || alreadyEntitled)
+              ? null
+              : _onContinue,
           style: FilledButton.styleFrom(
             backgroundColor: LifePalette.of(context).accent,
             foregroundColor: LifePalette.of(context).bgPrimary,
@@ -382,7 +394,7 @@ class _PaywallScreenState extends ConsumerState<PaywallScreen> {
               context,
             ).copyWith(fontSize: 15, fontWeight: FontWeight.w600),
           ),
-          child: Text(l10n.pw2GoPro),
+          child: Text(alreadyEntitled ? l10n.pw2AlreadyPremium : l10n.pw2GoPro),
         ),
       ),
       const SizedBox(height: 6),
@@ -474,6 +486,11 @@ class _PaywallScreenState extends ConsumerState<PaywallScreen> {
 
   Future<void> _onContinue() async {
     setState(() => _errorMessage = null);
+
+    // Savunma denetimi: etkin yetki varsa purchase() asla çağrılmaz.
+    if (ref.read(premiumServiceProvider).currentTier == PremiumTier.pro) {
+      return;
+    }
 
     final productsAsync = ref.read(subscriptionProductsProvider);
     final products = productsAsync.value ?? const [];
@@ -591,12 +608,15 @@ class _ComparisonTable extends StatelessWidget {
       (l10n.pw2RowWeekly, _check, _check),
       (l10n.pw2RowTrackers, '5', '∞'),
       if (aiAvailable) (l10n.pw2RowAiJournal, _dash, _check),
-      (l10n.pw2RowCross, _dash, _check),
+      // Kapısız: brain içgörü ekranı PremiumFeatureGate arkasında değil.
+      (l10n.pw2RowCross, _check, _check),
       (l10n.pw2RowHealth, _check, _check),
       (l10n.pw2RowMonthly, _dash, _check),
       if (aiAvailable) (l10n.pw2RowVoiceZ, _dash, _check),
       (l10n.pw2RowAnalytics, _dash, _check),
-      (l10n.pw2RowExport, _dash, _check),
+      // K7: kullanıcının kendi verisi ücret duvarına girmez (your_data_screen
+      // dışa aktarma satırları kapısız).
+      (l10n.pw2RowExport, _check, _check),
     ];
 
     return Container(

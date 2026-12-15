@@ -86,7 +86,9 @@ RegistryEnvelope randomValidEnvelope(Random r) {
     revision: 1 + r.nextInt(20),
     deletedAt: r.nextInt(5) == 0 ? recordedAt + 1 : null,
     visible: r.nextBool(),
-    group: r.nextBool() ? 'grup' : null,
+    group: r.nextBool()
+        ? kVisibleGroups.elementAt(r.nextInt(kVisibleGroups.length))
+        : null,
     payload: randomPayload(r, kind),
   );
 }

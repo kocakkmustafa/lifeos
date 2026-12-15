@@ -18,6 +18,7 @@ import {
   type WebhookFields,
   type WriteResult,
 } from "./handler.ts";
+import { serviceKeyFor } from "../_shared/service_key.ts";
 import type { SubscriptionRow } from "../_shared/types.ts";
 import { verifyAppleJws } from "./verify.ts";
 
@@ -30,8 +31,7 @@ const APPLE_ALLOWED_ENVIRONMENTS = parseAllowedEnvironments(
   Deno.env.get("APPLE_ALLOWED_ENVIRONMENTS"),
 );
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL") ?? "";
-const SUPABASE_SERVICE_ROLE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ??
-  "";
+const SUPABASE_SERVICE_ROLE_KEY = serviceKeyFor("apple-asn-v2");
 
 function client() {
   return createClient(SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, {

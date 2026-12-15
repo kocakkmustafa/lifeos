@@ -162,6 +162,11 @@ class UndoTarget {
   );
 }
 
+/// `rolledBack`: yazım geri alındı. Aynı anahtarla çökme sonrası yeniden
+/// denemede plan günlükle uyuşmazsa (ör. yalnız zaman damgası farklı) da bu
+/// döner (error 'plan günlükle uyuşmuyor'); günlük kalıcı rolledBack olur, aynı
+/// anahtarla sonraki denemeler `duplicate` rolledBack alır. Çağıran bunu YENİ
+/// idempotency anahtarıyla yeniden gönderme sinyali sayar.
 enum WriteStatus { applied, rolledBack, failed, rejected }
 
 class WriteResult {

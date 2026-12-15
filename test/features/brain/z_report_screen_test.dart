@@ -124,6 +124,19 @@ class _Extractor {
   }
 }
 
+/// "olmadı" çıkarıcısı: değersiz `absent: true` metrik döndürür.
+class _AbsentExtractor extends _Extractor {
+  @override
+  Future<Map<String, Object?>> call(String transcript) async {
+    calls.add(transcript);
+    return const {
+      'metrics': [
+        {'metricKind': 'caffeine', 'domain': 'health', 'absent': true},
+      ],
+    };
+  }
+}
+
 /// Test yüzeyini uzun tutar → kısa Z-Rapor ekranı tek ekrana sığar, ListView
 /// içindeki "Günü beyne işle" butonu ekran-dışı kalmaz (tap güvenli).
 void _useTallView(WidgetTester tester) {
@@ -462,6 +475,55 @@ void main() {
       expect(await index.size(), greaterThan(0));
     },
   );
+
+  testWidgets(
+    'LIFE-117b: olmadı (absent) hücre önizlemede "olmadı" görünür, "—" yok; '
+    'değerli hücre eski biçimde',
+    (tester) async {
+      _useTallView(tester);
+      final repo = InMemoryBrainRepository();
+      await tester.pumpWidget(
+        _harness(
+          repo: repo,
+          index: InMemorySemanticIndex(),
+          extractor: _AbsentExtractor(),
+        ),
+      );
+      await tester.pump();
+      await tester.enterText(find.byType(TextField), 'bugün kafein olmadı');
+      await tester.pump();
+      await tester.tap(find.widgetWithText(LifeButton, 'Günü beyne işle'));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 50));
+
+      expect(find.text('Kaydetmeden önce kontrol et'), findsOneWidget);
+      expect(find.text('olmadı'), findsOneWidget);
+      expect(find.text('—'), findsNothing);
+      expect(find.text('— adet'), findsNothing);
+    },
+  );
+
+  testWidgets('LIFE-117b: değerli hücre önizlemede sayı + birim gösterir', (
+    tester,
+  ) async {
+    _useTallView(tester);
+    await tester.pumpWidget(
+      _harness(
+        repo: InMemoryBrainRepository(),
+        index: InMemorySemanticIndex(),
+        extractor: _Extractor(),
+      ),
+    );
+    await tester.pump();
+    await tester.enterText(find.byType(TextField), 'bugün 2 litre su içtim');
+    await tester.pump();
+    await tester.tap(find.widgetWithText(LifeButton, 'Günü beyne işle'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 50));
+
+    expect(find.textContaining('2000'), findsWidgets);
+    expect(find.text('olmadı'), findsNothing);
+  });
 
   testWidgets(
     'kayıt başlat → platform STT HER ZAMAN başlar; durdur → STT metni alana düşer',
