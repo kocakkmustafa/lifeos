@@ -50,7 +50,7 @@ late File _file;
 AppDatabase _open() => AppDatabase.forTesting(NativeDatabase(_file));
 
 DriftJournalExecutor _exec(AppDatabase db, _Data data, _World w) =>
-    DriftJournalExecutor(
+    DriftJournalExecutor.unsealedForTest(
       journal: DriftWriteJournalStore(db),
       data: data,
       onJournalMutation: w.tick,
