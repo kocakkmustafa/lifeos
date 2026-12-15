@@ -1,0 +1,460 @@
+/// `commit` ve geri alma mantığı (Dayanak LIFE-099 §2).
+///
+/// Sıra: (1) günlük `intent` (önceki değerler opak `inverseEnc` içinde),
+/// (2) adımlar idempotencyKey+adımNo ile idempotent, (3) `applied`. Adım
+/// hatasında ters plan uygulanır, günlük `rolledBack` (telafi de patlarsa
+/// `failed`). `Error` (ör. süreç çökmesi benzetimi) yakalanmaz: yarım kalan
+/// `intent` satırını `Recovery.run` kapatır. Recovery kilit almaz; araya yeni
+/// yazım girmişse geri alma o hedefe dokunmaz (koşullu geri alma, aşağıda).
+/// Sürdürme yalnız günlüğe birebir uyan planla yapılır; uymayan plan çalışmaz,
+/// günlük plansız geri alınır.
+library;
+
+import 'dart:convert';
+import 'dart:typed_data';
+
+import 'package:lifeos/domain/write_gate/journal_entry.dart';
+import 'package:lifeos/domain/write_gate/store_executor.dart';
+import 'package:lifeos/domain/write_gate/write_gate.dart';
+import 'package:lifeos/domain/write_gate/write_lock.dart';
+import 'package:lifeos/domain/write_gate/write_types.dart';
+
+/// Opak ters-bilgi: adım başına {stepNo, store, target, prior, written}.
+/// Önceki değer yalnız burada durur (bu dilimde şifresiz kodlama; şifreleme
+/// sonraki dilim). `written` = planın bu hedefe yazdığı durumun parmak izi
+/// (write için yük, delete için null). `written` alanı YOKSA (eski satır)
+/// geri alma eski davranışı sürdürür: koşulsuz `prior` geri yazılır.
+Uint8List encodeInverse(List<Map<String, Object?>> entries) =>
+    Uint8List.fromList(utf8.encode(jsonEncode(entries)));
+
+/// Her biçim hatası FormatException olarak atılır (Error sızmaz); tüm girdiler
+/// yan etkiden ÖNCE doğrulanır.
+List<Map<String, Object?>> decodeInverse(Uint8List bytes) {
+  if (bytes.isEmpty) return [];
+  try {
+    final out = <Map<String, Object?>>[];
+    for (final e in jsonDecode(utf8.decode(bytes)) as List) {
+      final m = Map<String, Object?>.from(e as Map);
+      StoreKind.values.byName(m['store']! as String);
+      m['target']! as String;
+      final p = m['prior'];
+      if (p != null) m['prior'] = Map<String, Object?>.from(p as Map);
+      final w = m['written'];
+      if (w != null) m['written'] = Map<String, Object?>.from(w as Map);
+      out.add(m);
+    }
+    return out;
+  } on FormatException {
+    rethrow;
+  } on Object catch (e) {
+    throw FormatException('bozuk inverseEnc: ${e.runtimeType}');
+  }
+}
+
+/// Geri alma, hedefin şimdiki durumu ne `prior` ne de planın yazdığı durum
+/// olduğunda atılır: araya başka bir yazım girmiştir, o hedefe dokunulmaz.
+/// Ön denetimde depo okunamadı (geçici hata). Araya girme DEĞİLDİR: çağıranlar
+/// günlük satırına dokunmaz (intent/compensating kalır, yeniden denenir).
+class StoreReadFailure implements Exception {
+  const StoreReadFailure();
+  @override
+  String toString() => 'StoreReadFailure';
+}
+
+class RollbackInterference implements Exception {
+  final List<String> targets;
+  const RollbackInterference(this.targets);
+  @override
+  String toString() => 'RollbackInterference: ${targets.join(', ')}';
+}
+
+bool _deepEq(Object? a, Object? b) {
+  if (a is Map && b is Map) {
+    if (a.length != b.length) return false;
+    for (final k in a.keys) {
+      if (!b.containsKey(k) || !_deepEq(a[k], b[k])) return false;
+    }
+    return true;
+  }
+  if (a is List && b is List) {
+    if (a.length != b.length) return false;
+    for (var i = 0; i < a.length; i++) {
+      if (!_deepEq(a[i], b[i])) return false;
+    }
+    return true;
+  }
+  return a == b;
+}
+
+/// Durum karşılaştırması: iki zarfta da int `revision` ve `recordedAt` varsa
+/// (id ile birlikte) bunlar yeter: depo yükü normalize etse bile (ör. alan
+/// sırası/ek alan) parmak izi sağlam kalır. Yoksa (ör. brain yükü) tam eşitlik.
+bool _sameState(Map<String, Object?>? a, Map<String, Object?>? b) {
+  if (a == null || b == null) return a == null && b == null;
+  if (a['revision'] is int &&
+      a['recordedAt'] is int &&
+      b['revision'] is int &&
+      b['recordedAt'] is int) {
+    return a['revision'] == b['revision'] &&
+        a['recordedAt'] == b['recordedAt'] &&
+        a['id'] == b['id'];
+  }
+  return _deepEq(a, b);
+}
+
+enum _TargetState { prior, written, interfered }
+
+/// Girdiyi sınıflar (yalnız `written` alanı olan girdiler; yoksa eski satır:
+/// koşulsuz `written` sayılır). `prior` önce denenir (adım uygulanmamış ya da
+/// zaten geri alınmış).
+Future<_TargetState> _classify(StoreExecutor ex, Map<String, Object?> e) async {
+  if (!e.containsKey('written')) return _TargetState.written;
+  final store = StoreKind.values.byName(e['store']! as String);
+  final Map<String, Object?>? current;
+  try {
+    current = await ex.read(store, e['target']! as String);
+  } on Exception {
+    throw const StoreReadFailure();
+  }
+  if (_sameState(current, e['prior'] as Map<String, Object?>?)) {
+    return _TargetState.prior;
+  }
+  if (_sameState(current, e['written'] as Map<String, Object?>?)) {
+    return _TargetState.written;
+  }
+  return _TargetState.interfered;
+}
+
+/// Ortak ön denetim (geri alma ve satırı sürdüren ileri tamamlama): TÜM
+/// hedefleri okuyup sınıflar; araya girilmiş hedeflerin listesini döner
+/// (boş = temiz). Hep-ya-hiç: tek hedef bile araya girilmişse çağıranlar
+/// HİÇBİR hedefe yazmaz.
+/// Sınırlar (belgeli): (1) Recovery kilitsizdir, okuma ile yazma arasında
+/// başka yazım girebilir (TOCTOU); açılışta commit'lerden önce tek başına
+/// çalıştığı varsayılır. (2) Drift parmak izi revision+recordedAt+id'dir:
+/// aynı ms'de sil+yeniden oluştur (revision 1) ayırt edilemez. (3) brain yükü
+/// yalnız {kind, localDay}'dir; aynı değeri yazan araya giren yazım ayırt
+/// edilemez, bu yüzden denetim hedefler arası hep-ya-hiçtir.
+Future<List<String>> inverseConflicts(StoreExecutor ex, JournalEntry j) async {
+  final bad = <String>[];
+  for (final e in decodeInverse(j.inverseEnc)) {
+    if (await _classify(ex, e) == _TargetState.interfered) {
+      bad.add('${e['store']}/${e['target']}');
+    }
+  }
+  return bad;
+}
+
+/// Günlükteki opak ters-bilgiden geri alır (plan gerekmez). Önce TÜM hedefler
+/// okunup sınıflanır; biri bile araya girilmişse (şimdiki durum ne `prior` ne
+/// `written`) HİÇBİR hedefe yazılmaz, [RollbackInterference] atılır (satır
+/// `failed`). Hepsi temizse `prior` durumundakiler atlanır, `written`
+/// durumundakiler son adım önce geri yazılır. `written` alanı olmayan eski
+/// satırda koşulsuz eski davranış. Bozuk bilgi FormatException atar.
+Future<void> rollbackFromInverse(StoreExecutor ex, JournalEntry j) async {
+  final entries = decodeInverse(j.inverseEnc).reversed.toList();
+  final states = [for (final e in entries) await _classify(ex, e)];
+  final bad = [
+    for (var i = 0; i < entries.length; i++)
+      if (states[i] == _TargetState.interfered)
+        '${entries[i]['store']}/${entries[i]['target']}',
+  ];
+  if (bad.isNotEmpty) throw RollbackInterference(bad);
+  for (var i = 0; i < entries.length; i++) {
+    if (states[i] == _TargetState.prior) continue;
+    final store = StoreKind.values.byName(entries[i]['store']! as String);
+    final target = entries[i]['target']! as String;
+    final prior = entries[i]['prior'] as Map<String, Object?>?;
+    if (prior == null) {
+      await ex.delete(store, target);
+    } else {
+      await ex.write(store, target, prior);
+    }
+  }
+}
+
+Future<void> _applyStep(StoreExecutor ex, WritePlan plan, WriteStep s) async {
+  if (await ex.isStepDone(plan.idempotencyKey, s.stepNo)) return;
+  if (s.op == WriteOp.delete) {
+    await ex.delete(s.store, s.target);
+  } else {
+    await ex.write(s.store, s.target, s.payload);
+  }
+  await ex.markStepDone(plan.idempotencyKey, s.stepNo);
+}
+
+/// Telafi: önce `compensating` yazılır (Recovery bu durumdaki satırı HER
+/// ZAMAN geri alır, ileri tamamlamaz), sonra geri alınır, sonra `rolledBack`.
+Future<void> compensate(StoreExecutor ex, JournalEntry j) async {
+  await ex.putJournal(j.copyWith(status: JournalStatus.compensating));
+  await rollbackFromInverse(ex, j);
+  await ex.putJournal(j.copyWith(status: JournalStatus.rolledBack));
+}
+
+Future<WriteResult> _rollback(
+  StoreExecutor ex,
+  WritePlan plan,
+  JournalEntry intent, {
+  String error = 'adım hatası',
+}) async {
+  try {
+    await compensate(ex, intent);
+    return WriteResult(
+      status: WriteStatus.rolledBack,
+      journalId: intent.journalId,
+      error: error,
+    );
+  } on StoreReadFailure {
+    // Geri alma ön denetiminde okuma hatası: satır (compensating) kalır,
+    // Recovery sonra geri alır.
+    return WriteResult(
+      status: WriteStatus.failed,
+      journalId: intent.journalId,
+      error: 'okuma hatası',
+    );
+  } on Exception {
+    try {
+      await ex.putJournal(intent.copyWith(status: JournalStatus.failed));
+    } on Exception {
+      // Günlük deposu da yazılamıyor: satır olduğu gibi (intent/compensating)
+      // kalır; dürüst `failed` sonucu yine de döner. Kilit commitPlan'ın
+      // finally'sinde bırakılır; sonradan Recovery bu satırı işler.
+    }
+    return WriteResult(
+      status: WriteStatus.failed,
+      journalId: intent.journalId,
+      error: 'telafi hatası',
+    );
+  }
+}
+
+/// Günlüğün ters bilgisi ile planın adımları birebir uyuşuyor mu: aynı sayıda
+/// ve sırada; her çiftte stepNo, depo ve hedef aynı; girdide `written` anahtarı
+/// VAR ve planın yazacağı durumla (write: yük, delete: null) derin eşit.
+/// `written` anahtarı olmayan eski satır doğrulanamaz: uyuşmaz sayılır. Bozuk
+/// ters bilgi FormatException atar.
+Future<bool> _planMatchesIntent(
+  StoreExecutor ex,
+  WritePlan plan,
+  JournalEntry intent,
+) async {
+  final entries = decodeInverse(intent.inverseEnc);
+  if (entries.length != plan.steps.length) return false;
+  for (var i = 0; i < entries.length; i++) {
+    final e = entries[i];
+    final s = plan.steps[i];
+    if (e['stepNo'] != s.stepNo ||
+        e['store'] != s.store.name ||
+        e['target'] != s.target ||
+        !e.containsKey('written')) {
+      return false;
+    }
+    final expected = s.op == WriteOp.delete ? null : s.payload;
+    if (!_deepEq(e['written'], expected)) return false;
+  }
+  return true;
+}
+
+/// Planı ileri doğru tamamlar (commit ve Recovery ortak yolu). `resume` true
+/// ise (mevcut `intent` satırı sürdürülüyor: Recovery planlı yol ve commit
+/// sürdürme) önce plan günlükle [_planMatchesIntent] ile doğrulanır: sürdürme
+/// yalnız günlüğe birebir uyan planla olur; uymazsa (ör. çökme sonrası taze
+/// üretilmiş, farklı zaman damgalı plan) yeni plan HİÇ yürütülmez, özgün günlük
+/// plansız (opak ters bilgiden) geri alınır: `rolledBack`. Sonra adımlardan
+/// ÖNCE [inverseConflicts] denetimi yapılır; araya girilmiş
+/// hedef varsa (ya da denetim okunamazsa/bozuksa) hiçbir şey yazılmadan satır
+/// `failed` olur. Yeni intent'te (resume=false) denetim yok: ön koşul zaten
+/// kilit içinde denetlenmiştir.
+///
+/// YENİDEN DENEME SİNYALİ: çökme sonrası aynı idempotency anahtarıyla meşru
+/// yeniden deneme, plan yeniden üretildiği için genellikle yalnız zaman
+/// damgasıyla (recordedAt) farklıdır; bu artık uyuşmazlık sayılır ve
+/// `rolledBack` + error 'plan günlükle uyuşmuyor' döner. Günlük kalıcı
+/// `rolledBack` olduğundan aynı anahtarla sonraki denemeler `duplicate`
+/// `rolledBack` alır. Çağıran bunu, işi YENİ bir idempotency anahtarıyla
+/// yeniden gönderme sinyali saymalıdır. (`written` anahtarı olmayan eski
+/// satır da doğrulanamadığı için bu yolla geri alınır.)
+Future<WriteResult> runSteps(
+  StoreExecutor ex,
+  WritePlan plan,
+  JournalEntry intent, {
+  bool resume = false,
+}) async {
+  if (resume) {
+    String? why; // null = temiz
+    var mismatch = false;
+    try {
+      if (!await _planMatchesIntent(ex, plan, intent)) {
+        mismatch = true;
+      } else if ((await inverseConflicts(ex, intent)).isNotEmpty) {
+        why = 'araya yazım girdi';
+      }
+    } on StoreReadFailure {
+      // Geçici depo hatası: satıra DOKUNULMAZ (intent kalır, sonraki açılışta
+      // Recovery yeniden dener); hiçbir şey yazılmadı.
+      return WriteResult(
+        status: WriteStatus.failed,
+        journalId: intent.journalId,
+        error: 'okuma hatası',
+      );
+    } on Exception {
+      // Bozuk ters bilgi (FormatException) kalıcıdır: yeniden denemek işe
+      // yaramaz, satır failed (önceki davranış korunur).
+      why = 'bozuk ters bilgi';
+    }
+    if (mismatch) {
+      // Yeni plan yürütülmez; özgün günlük plansız, opak ters bilgiden geri
+      // alınır (koşullu, hep-ya-hiç).
+      return _rollback(ex, plan, intent, error: 'plan günlükle uyuşmuyor');
+    }
+    if (why != null) {
+      // Araya girmede A'nın daha önce yazdığı kısmi adımlar BİLİNÇLİ olarak
+      // korunur (telafi yok): geri almak araya giren yazımı ezebilir.
+      try {
+        await ex.putJournal(intent.copyWith(status: JournalStatus.failed));
+      } on Exception {
+        // satır intent kalır; dürüst failed yine döner
+      }
+      return WriteResult(
+        status: WriteStatus.failed,
+        journalId: intent.journalId,
+        error: why,
+      );
+    }
+  }
+  try {
+    for (final s in plan.steps) {
+      await _applyStep(ex, plan, s);
+    }
+    // `applied` işaretleme de hata yoluna dahildir: başarısızsa iki depo
+    // yazımı kalıcı bırakılmaz, telafi (çağıran kilidi içinde) çalışır.
+    await ex.putJournal(intent.copyWith(status: JournalStatus.applied));
+  } on Exception {
+    return _rollback(ex, plan, intent);
+  }
+  return WriteResult(status: WriteStatus.applied, journalId: intent.journalId);
+}
+
+/// Kilit anahtarları: günlük kimliği (aynı idempotencyKey) ve her adımın
+/// hedefi (aynı kayıt). Sıralı alım KeyedFifoLock içindedir.
+Set<String> _lockKeys(WritePlan plan) => {
+  'journal:${plan.journal.journalId}',
+  for (final s in plan.steps) 'rec:${s.store.name}/${s.target}',
+};
+
+/// Kilitli commit. Yarım kalmış (`intent`) satırla aynı anahtarla yeniden
+/// çağrıda plan günlükle uyuşmazsa sonuç `rolledBack` ('plan günlükle
+/// uyuşmuyor') olur; sonraki denemeler `duplicate rolledBack` alır ve çağıran
+/// bunu YENİ idempotency anahtarıyla yeniden gönderme sinyali sayar
+/// (bkz. [runSteps]). Notlar: (a) `Recovery.run` kilit ALMAZ; telafi/işaret
+/// yazılamayıp satırı intent/compensating kalmış bir commit'in ardından aynı
+/// hedefe başka bir commit başarılı olabilir. Bu yüzden geri alma koşulludur
+/// (bkz. [rollbackFromInverse]): hedef `prior` ya da planın yazdığı durumda
+/// değilse Recovery ona dokunmaz, satır `failed` olur; yeni yazım ezilmez.
+/// (b) delete'te revizyon/varlık, ownerRef/kind denetimi YOKTUR (bilinçli:
+/// silme idempotenttir; plan yalnız türün sözlükte ve sahibin boş olmadığını
+/// denetler). (c) Saat geri alınırsa (yeni recordedAt < saklı) update
+/// reddedilir; eşitlik kabul edilir.
+Future<WriteResult> commitPlan(WritePlan plan, StoreExecutor ex) =>
+    writeGateLock.synchronized(_lockKeys(plan), () => _commitLocked(plan, ex));
+
+/// Kilit içinde: depodaki güncel revizyon planın beklediğiyle uyuşmalı
+/// (create: kayıt yok; update: revizyon eşit). Uyuşmazsa hiçbir şey yazılmaz.
+Future<WriteResult?> _preconditionConflict(
+  WritePlan plan,
+  StoreExecutor ex,
+) async {
+  final op = plan.journal.op;
+  if (op == WriteOp.delete) return null;
+  final drift = plan.steps.where((s) => s.store == StoreKind.drift);
+  if (drift.isEmpty) return null;
+  final current = await ex.read(StoreKind.drift, drift.first.target);
+  final bool ok;
+  if (op == WriteOp.create) {
+    ok = current == null;
+  } else {
+    final rev = current?['revision'];
+    // Kimlik/sahip/tür saklı zarfla aynı kalmalı (validateTransition'ın
+    // identityChanged kuralı; saklı zarf gerçek önceki zarftır).
+    final next = drift.first.payload;
+    final storedAt = current?['recordedAt'];
+    final nextAt = next['recordedAt'];
+    final notOlder = storedAt is! int || (nextAt is int && nextAt >= storedAt);
+    final sameIdentity =
+        notOlder &&
+        current != null &&
+        current['id'] == next['id'] &&
+        current['ownerRef'] == next['ownerRef'] &&
+        current['kind'] == next['kind'];
+    ok = rev is int && rev == plan.expectedRevision && sameIdentity;
+  }
+  if (ok) return null;
+  return WriteResult(
+    status: WriteStatus.rejected,
+    journalId: plan.journal.journalId,
+    error: 'çakışma',
+  );
+}
+
+Future<WriteResult> _commitLocked(WritePlan plan, StoreExecutor ex) async {
+  final id = plan.journal.journalId;
+  final existing = await ex.getJournal(id);
+  if (existing != null) {
+    switch (existing.status) {
+      case JournalStatus.applied:
+        return WriteResult(
+          status: WriteStatus.applied,
+          journalId: id,
+          duplicate: true,
+        );
+      case JournalStatus.rolledBack:
+        return WriteResult(
+          status: WriteStatus.rolledBack,
+          journalId: id,
+          duplicate: true,
+        );
+      case JournalStatus.failed:
+        return WriteResult(
+          status: WriteStatus.failed,
+          journalId: id,
+          duplicate: true,
+        );
+      case JournalStatus.compensating:
+        return _rollback(ex, plan, existing);
+      case JournalStatus.intent:
+        return runSteps(
+          ex,
+          plan,
+          existing,
+          resume: true,
+        ); // yarım kalanı sürdür
+    }
+  }
+  // Intent yazılmadan önceki okuma hatası: hiçbir şey yazılmamıştır.
+  final prior = <Map<String, Object?>>[];
+  try {
+    final conflict = await _preconditionConflict(plan, ex);
+    if (conflict != null) return conflict;
+    for (final s in plan.steps) {
+      prior.add({
+        'stepNo': s.stepNo,
+        'store': s.store.name,
+        'target': s.target,
+        'prior': await ex.read(s.store, s.target),
+        'written': s.op == WriteOp.delete ? null : s.payload,
+      });
+    }
+  } on Exception {
+    return WriteResult(
+      status: WriteStatus.failed,
+      journalId: id,
+      error: 'okuma hatası',
+    );
+  }
+  final intent = plan.journal.copyWith(
+    status: JournalStatus.intent,
+    inverseEnc: encodeInverse(prior),
+  );
+  await ex.putJournal(intent);
+  return runSteps(ex, plan, intent);
+}
