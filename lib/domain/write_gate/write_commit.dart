@@ -194,8 +194,7 @@ Future<void> compensate(StoreExecutor ex, JournalEntry j) async {
 Future<WriteResult> _rollback(
   StoreExecutor ex,
   WritePlan plan,
-  JournalEntry intent,
-  Object cause, {
+  JournalEntry intent, {
   String error = 'adım hatası',
 }) async {
   try {
@@ -266,6 +265,15 @@ Future<bool> _planMatchesIntent(
 /// hedef varsa (ya da denetim okunamazsa/bozuksa) hiçbir şey yazılmadan satır
 /// `failed` olur. Yeni intent'te (resume=false) denetim yok: ön koşul zaten
 /// kilit içinde denetlenmiştir.
+///
+/// YENİDEN DENEME SİNYALİ: çökme sonrası aynı idempotency anahtarıyla meşru
+/// yeniden deneme, plan yeniden üretildiği için genellikle yalnız zaman
+/// damgasıyla (recordedAt) farklıdır; bu artık uyuşmazlık sayılır ve
+/// `rolledBack` + error 'plan günlükle uyuşmuyor' döner. Günlük kalıcı
+/// `rolledBack` olduğundan aynı anahtarla sonraki denemeler `duplicate`
+/// `rolledBack` alır. Çağıran bunu, işi YENİ bir idempotency anahtarıyla
+/// yeniden gönderme sinyali saymalıdır. (`written` anahtarı olmayan eski
+/// satır da doğrulanamadığı için bu yolla geri alınır.)
 Future<WriteResult> runSteps(
   StoreExecutor ex,
   WritePlan plan,
@@ -297,13 +305,7 @@ Future<WriteResult> runSteps(
     if (mismatch) {
       // Yeni plan yürütülmez; özgün günlük plansız, opak ters bilgiden geri
       // alınır (koşullu, hep-ya-hiç).
-      return _rollback(
-        ex,
-        plan,
-        intent,
-        'plan günlükle uyuşmuyor',
-        error: 'plan günlükle uyuşmuyor',
-      );
+      return _rollback(ex, plan, intent, error: 'plan günlükle uyuşmuyor');
     }
     if (why != null) {
       // Araya girmede A'nın daha önce yazdığı kısmi adımlar BİLİNÇLİ olarak
@@ -327,8 +329,8 @@ Future<WriteResult> runSteps(
     // `applied` işaretleme de hata yoluna dahildir: başarısızsa iki depo
     // yazımı kalıcı bırakılmaz, telafi (çağıran kilidi içinde) çalışır.
     await ex.putJournal(intent.copyWith(status: JournalStatus.applied));
-  } on Exception catch (e) {
-    return _rollback(ex, plan, intent, e);
+  } on Exception {
+    return _rollback(ex, plan, intent);
   }
   return WriteResult(status: WriteStatus.applied, journalId: intent.journalId);
 }
@@ -340,7 +342,11 @@ Set<String> _lockKeys(WritePlan plan) => {
   for (final s in plan.steps) 'rec:${s.store.name}/${s.target}',
 };
 
-/// Kilitli commit. Notlar: (a) `Recovery.run` kilit ALMAZ; telafi/işaret
+/// Kilitli commit. Yarım kalmış (`intent`) satırla aynı anahtarla yeniden
+/// çağrıda plan günlükle uyuşmazsa sonuç `rolledBack` ('plan günlükle
+/// uyuşmuyor') olur; sonraki denemeler `duplicate rolledBack` alır ve çağıran
+/// bunu YENİ idempotency anahtarıyla yeniden gönderme sinyali sayar
+/// (bkz. [runSteps]). Notlar: (a) `Recovery.run` kilit ALMAZ; telafi/işaret
 /// yazılamayıp satırı intent/compensating kalmış bir commit'in ardından aynı
 /// hedefe başka bir commit başarılı olabilir. Bu yüzden geri alma koşulludur
 /// (bkz. [rollbackFromInverse]): hedef `prior` ya da planın yazdığı durumda
@@ -414,7 +420,7 @@ Future<WriteResult> _commitLocked(WritePlan plan, StoreExecutor ex) async {
           duplicate: true,
         );
       case JournalStatus.compensating:
-        return _rollback(ex, plan, existing, 'telafi sürüyordu');
+        return _rollback(ex, plan, existing);
       case JournalStatus.intent:
         return runSteps(
           ex,
