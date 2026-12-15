@@ -436,6 +436,12 @@ answer 401 otherwise (`unauthorized`, `anonymous_user_not_allowed`, 503
   "already_bound", "already_bound": true, "subscription_status", "tier",
   "period", "product_id", "expires_at", "acknowledged"}`; the acknowledge rule
   still runs on the live snapshot.
+- Design notes (deliberate, conservative): `/verify` does not rewrite a Google
+  row that a store notification wrote, so it does not repair a lost RTDN (the
+  next RTDN or a redrive does). If a row has no `user_id` and its stored
+  `store_event_at` is newer than the verification's stamp, the trigger drops the
+  write and the row stays unbound (very rare; worth a monitoring query for
+  Google rows with a null `user_id`).
 - Limits: every store call has an 8 s limit (`_shared/store_http.ts`); a
   timeout is the normal error branch (502 `store_api_failed` on `/verify`).
   Google also refuses a row already owned by another account (403

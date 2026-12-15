@@ -34,6 +34,35 @@ function purchase(
   };
 }
 
+/**
+ * Mimics the subscriptions_reject_stale_notification trigger
+ * (20260821120000_distrust_stored_clock.sql) for an UPSERT in the fake store:
+ * a NULL incoming store_event_at takes the stored one (and the row IS
+ * written); an incoming stamp older than the stored one leaves the row as it
+ * was; otherwise the row is replaced.
+ */
+function triggerWrite(
+  rows: Map<string, SubscriptionRow>,
+  incoming: SubscriptionRow,
+): void {
+  const key = incoming.original_transaction_id;
+  const old = rows.get(key);
+  if (!old) {
+    rows.set(key, incoming);
+    return;
+  }
+  const oldAt = old.store_event_at ?? null;
+  const next = {
+    ...incoming,
+    store_event_at: incoming.store_event_at ?? oldAt,
+  };
+  if (
+    oldAt && next.store_event_at &&
+    Date.parse(next.store_event_at) < Date.parse(oldAt)
+  ) return;
+  rows.set(key, next);
+}
+
 function setup(opts: {
   purchase?: GooglePlaySubscriptionPurchaseV2;
   user?: { id: string; isAnonymous: boolean } | null;
@@ -41,6 +70,7 @@ function setup(opts: {
   rows?: Map<string, SubscriptionRow>;
   dbFails?: boolean;
   fetchFails?: boolean;
+  now?: Date;
 } = {}) {
   const rows = opts.rows ?? new Map<string, SubscriptionRow>();
   const acks: string[] = [];
@@ -59,9 +89,10 @@ function setup(opts: {
     },
     upsertSubscription: (row) => {
       if (opts.dbFails) return Promise.resolve({ error: { message: "db" } });
-      rows.set(row.original_transaction_id, row);
+      triggerWrite(rows, row);
       return Promise.resolve({ error: null });
     },
+    now: opts.now ? () => opts.now! : undefined,
     acknowledge: (productId, token) => {
       if (opts.ackFails) return Promise.reject(new Error("boom"));
       acks.push(`${productId}:${token}`);
@@ -294,6 +325,71 @@ Deno.test("verify: a cancellation written by a store notification is not overwri
   assert(rows.get(TOKEN)?.status === "cancelled", "row untouched");
   // the acknowledge rule still runs on the live snapshot (active + pending)
   assert(s.acks.length === 1 && body.acknowledged === true);
+});
+
+Deno.test("ordering (trigger mimic): a cancellation with a newer event time written after /verify stays cancelled", async () => {
+  const now = new Date("2026-12-10T10:00:00.000Z");
+  const s = setup({ now });
+  assert((await call(s.handler)).status === 200);
+  assert(s.rows.get(TOKEN)?.status === "active");
+  // the webhook's row: a cancellation stamped after the verification
+  const cancel = {
+    ...s.rows.get(TOKEN)!,
+    status: "cancelled" as const,
+    last_notification_type: "SUBSCRIPTION_CANCELED",
+    store_event_at: "2026-12-10T10:00:30.000Z",
+  };
+  triggerWrite(s.rows, cancel);
+  assert(s.rows.get(TOKEN)?.status === "cancelled");
+  // and an OLDER webhook row can no longer undo it
+  triggerWrite(s.rows, {
+    ...cancel,
+    status: "active",
+    store_event_at: "2026-12-10T09:00:00.000Z",
+  });
+  assert(s.rows.get(TOKEN)?.status === "cancelled");
+});
+
+Deno.test("ordering (trigger mimic): a verification stamped older than the stored one (60 s margin) is discarded", async () => {
+  const now = new Date("2026-12-10T10:00:00.000Z");
+  const rows = new Map<string, SubscriptionRow>();
+  rows.set(TOKEN, {
+    user_id: USER,
+    store: "google",
+    product_id: PRODUCT,
+    tier: "pro",
+    period: "monthly",
+    status: "expired",
+    original_transaction_id: TOKEN,
+    // an earlier /verify row (so /verify may rewrite it) with a stamp newer
+    // than now - 60 s
+    last_notification_type: "CLIENT_VERIFY",
+    store_event_at: "2026-12-10T09:59:30.000Z",
+  });
+  const s = setup({ rows, now });
+  assert((await call(s.handler)).status === 200);
+  assert(rows.get(TOKEN)?.status === "expired", "stale verify write dropped");
+  assert(rows.get(TOKEN)?.store_event_at === "2026-12-10T09:59:30.000Z");
+});
+
+Deno.test("ordering (trigger mimic): a NULL stamp takes the stored one and is written", () => {
+  const rows = new Map<string, SubscriptionRow>();
+  const base = {
+    user_id: USER,
+    store: "google" as const,
+    product_id: PRODUCT,
+    tier: "pro" as const,
+    period: "monthly" as const,
+    original_transaction_id: TOKEN,
+  };
+  triggerWrite(rows, {
+    ...base,
+    status: "active",
+    store_event_at: "2026-12-10T10:00:00.000Z",
+  });
+  triggerWrite(rows, { ...base, status: "expired", store_event_at: null });
+  assert(rows.get(TOKEN)?.status === "expired");
+  assert(rows.get(TOKEN)?.store_event_at === "2026-12-10T10:00:00.000Z");
 });
 
 Deno.test("verify: a row written by an earlier /verify is refreshed, not treated as bound", async () => {

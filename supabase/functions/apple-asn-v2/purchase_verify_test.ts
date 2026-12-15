@@ -4,6 +4,7 @@ import { createAppleVerifyHandler } from "./purchase_verify.ts";
 import {
   AppleApiNotFound,
   fetchAppleSubscriptionStatus,
+  fetchAppleTransactionInfo,
 } from "./app_store_api.ts";
 import type { SubscriptionRow } from "../_shared/types.ts";
 
@@ -80,7 +81,7 @@ function setup(opts: {
   notFound?: boolean;
   timeout?: boolean;
   /** Get Transaction Info answer: an originalTransactionId, or "notfound". */
-  infoOriginal?: string | "notfound";
+  infoOriginal?: string | "notfound" | "error" | "timeout" | "badjws";
 } = {}) {
   const store = opts.store ?? makeStore();
   let apiCalls = 0;
@@ -112,6 +113,13 @@ function setup(opts: {
       if (opts.infoOriginal === "notfound" || opts.infoOriginal === undefined) {
         return Promise.reject(new AppleApiNotFound());
       }
+      if (opts.infoOriginal === "error") {
+        return Promise.reject(new Error("apple_api_failed: 503"));
+      }
+      if (opts.infoOriginal === "timeout") {
+        return Promise.reject(new DOMException("timed out", "TimeoutError"));
+      }
+      if (opts.infoOriginal === "badjws") return Promise.resolve("not-a-jws");
       return Promise.resolve(
         jws(tx({
           transactionId: id,
@@ -274,6 +282,107 @@ Deno.test("verify: older renewal id of ANOTHER purchase that is not in the statu
     transactionId: "2000000000099",
   });
   assert(res.status === 404 && s.store.writes === 0);
+});
+
+Deno.test("verify: another user's OLDER renewal id is 403 account_token_mismatch, no write", async () => {
+  const s = setup({
+    tx: { appAccountToken: OTHER },
+    infoOriginal: "2000000000001",
+  });
+  const res = await call(s.handler, undefined, {
+    transactionId: "2000000000099",
+  });
+  assert(res.status === 403);
+  assert((await res.json()).error === "account_token_mismatch");
+  assert(s.store.writes === 0);
+});
+
+Deno.test("verify: Get Transaction Info 5xx or timeout is 502 store_api_failed, no write", async () => {
+  for (const infoOriginal of ["error", "timeout"] as const) {
+    const s = setup({ infoOriginal });
+    const res = await call(s.handler, undefined, {
+      transactionId: "2000000000099",
+    });
+    assert(res.status === 502, infoOriginal);
+    assert((await res.json()).error === "store_api_failed", infoOriginal);
+    assert(s.store.writes === 0);
+  }
+});
+
+Deno.test("verify: a corrupt Get Transaction Info JWS is 502 invalid_signature, no write", async () => {
+  const s = setup({ infoOriginal: "badjws" });
+  const res = await call(s.handler, undefined, {
+    transactionId: "2000000000099",
+  });
+  assert(res.status === 502);
+  assert((await res.json()).error === "invalid_signature");
+  assert(s.store.writes === 0);
+});
+
+Deno.test("api client: Get Transaction Info URL, timeout signal, 404, failure, missing field", async () => {
+  const k = await crypto.subtle.generateKey(
+    { name: "ECDSA", namedCurve: "P-256" },
+    true,
+    ["sign", "verify"],
+  );
+  const der = new Uint8Array(
+    await crypto.subtle.exportKey("pkcs8", k.privateKey),
+  );
+  const creds = {
+    keyId: "K",
+    issuerId: "I",
+    bundleId: BUNDLE,
+    privateKeyPem: `-----BEGIN PRIVATE KEY-----\n${
+      btoa(String.fromCharCode(...der))
+    }\n-----END PRIVATE KEY-----`,
+  };
+  const seen: Array<{ url: string; signal: boolean }> = [];
+  const make = (res: () => Response) =>
+    ((u: string, init?: RequestInit) => {
+      seen.push({ url: u, signal: init?.signal instanceof AbortSignal });
+      return Promise.resolve(res());
+    }) as unknown as typeof fetch;
+
+  const signed = await fetchAppleTransactionInfo(
+    "2000000000099",
+    "Production",
+    creds,
+    make(() =>
+      new Response(JSON.stringify({ signedTransactionInfo: "J.W.S" }))
+    ),
+  );
+  assert(signed === "J.W.S");
+  assert(
+    seen[0].url ===
+      "https://api.storekit.itunes.apple.com/inApps/v1/transactions/2000000000099",
+  );
+  assert(seen[0].signal, "carries a timeout signal");
+
+  const expectReject = async (
+    res: () => Response,
+    check: (e: unknown) => boolean,
+  ) => {
+    let ok = false;
+    try {
+      await fetchAppleTransactionInfo("1", "Sandbox", creds, make(res));
+    } catch (e) {
+      ok = check(e);
+    }
+    assert(ok);
+  };
+  await expectReject(
+    () => new Response("{}", { status: 404 }),
+    (e) => e instanceof AppleApiNotFound,
+  );
+  await expectReject(
+    () => new Response("{}", { status: 503 }),
+    (e) => e instanceof Error && !(e instanceof AppleApiNotFound),
+  );
+  await expectReject(
+    () => new Response("{}"),
+    (e) => e instanceof Error && !(e instanceof AppleApiNotFound),
+  );
+  assert(seen[seen.length - 1].url.includes("storekit-sandbox"));
 });
 
 Deno.test("verify: a direct match does not call Get Transaction Info", async () => {
