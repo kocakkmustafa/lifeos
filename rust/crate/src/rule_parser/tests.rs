@@ -495,6 +495,39 @@ fn adversarial_tail_range_fraction() {
     assert_eq!(p("1:30 saat", Lang::Tr).duration_seconds, Field::Ambiguous);
     assert_eq!(p("0:45 hours", Lang::En).duration_seconds, Field::Ambiguous);
     assert_eq!(p("5 m", Lang::En).quantity, qty("5", Unit::M));
+    assert_eq!(p("5 M", Lang::En).quantity, Field::Ambiguous);
+    assert_eq!(
+        p("1 saat 30 koştum", Lang::Tr).duration_seconds,
+        Field::Ambiguous
+    );
+    assert_eq!(p("2 km 300 yürüdüm", Lang::Tr).quantity, Field::Ambiguous);
+    assert_eq!(p("5 dolar 50.", Lang::Tr).amount, Field::Ambiguous);
+    assert_eq!(p("December 15th - 20th", Lang::En).date, Field::Ambiguous);
+    assert_eq!(p("15th-20th December", Lang::En).date, Field::Ambiguous);
+    // karşıt inceleme 2. tur: sayılan nesne, saat, numaralı satır, ayraç tire değer kalır
+    assert_eq!(p("5 kg 3 elma", Lang::Tr).quantity, qty("5", Unit::Kg));
+    assert_eq!(
+        p("2 saat 3 tur", Lang::Tr).duration_seconds,
+        Field::Value(7200)
+    );
+    assert_eq!(
+        p("Ödedim 50 TL 2 kişi", Lang::Tr).amount,
+        amt(5000, Currency::Try)
+    );
+    assert_eq!(p("5 km 3 kez", Lang::Tr).quantity, qty("5", Unit::Km));
+    assert_eq!(
+        p("Koştum 5 km 18:30'da", Lang::Tr).quantity,
+        qty("5", Unit::Km)
+    );
+    assert_eq!(p("50 TL 14:30", Lang::Tr).amount, amt(5000, Currency::Try));
+    assert_eq!(
+        p("Gün 3: 5 km koştum", Lang::Tr).quantity,
+        qty("5", Unit::Km)
+    );
+    assert_eq!(p("Hafta 2: 10 km", Lang::Tr).quantity, qty("10", Unit::Km));
+    let r = p("Aralık 15 - 250 TL market", Lang::Tr);
+    assert_eq!(r.date, Field::Value(d(2026, 12, 15)));
+    assert_eq!(r.amount, amt(25000, Currency::Try));
     // ardından birim/para gelen sayı ayrı alandır; tam biçimler değer kalır
     assert_eq!(
         p("1 saat 30 dk", Lang::Tr).duration_seconds,

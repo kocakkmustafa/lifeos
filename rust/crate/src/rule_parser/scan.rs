@@ -3,7 +3,7 @@
 use super::number::{numword, parse_number, Num, NumWord};
 use super::tables::{currency_symbol, lookup_month, lookup_unit, lookup_weekday, Tag, UnitKind};
 use super::text::{Kind, Tok};
-use super::types::{Amount, Currency, Decimal, Lang, LocalDate, Quantity};
+use super::types::{Amount, Currency, Decimal, Lang, LocalDate, Quantity, Unit};
 
 pub(super) enum Cand<T> {
     V(T),
@@ -180,20 +180,55 @@ impl<'a> Ctx<'a> {
         self.sym(end) == Some('/')
     }
 
-    /// `i` jetonundan önce "<sayı> -" var mı ("15-20 Aralık"): aralığın ikinci ucu.
+    /// EN sıra eki ("15th"): varsa atlanmış konum.
+    fn is_ordinal_suffix(&self, k: usize) -> bool {
+        self.en() && matches!(self.word(k), Some("st" | "nd" | "rd" | "th"))
+    }
+
+    /// `i` jetonundan önce "<gün>[th] -" var mı ("15-20 Aralık", "15th-20th December"): aralığın ikinci ucu.
     fn range_before(&self, i: usize) -> bool {
-        i.checked_sub(1).is_some_and(|p| self.sym(p) == Some('-'))
-            && i.checked_sub(2).is_some_and(|p| self.numraw(p).is_some())
+        let Some(dash) = i.checked_sub(1) else {
+            return false;
+        };
+        if self.sym(dash) != Some('-') {
+            return false;
+        }
+        let Some(mut p) = dash.checked_sub(1) else {
+            return false;
+        };
+        if self.is_ordinal_suffix(p) {
+            let Some(q) = p.checked_sub(1) else {
+                return false;
+            };
+            p = q;
+        }
+        self.numraw(p).and_then(|r| small(r, 2)).is_some()
     }
 
     /// Birimden sonra birimsiz rakam ("5 dolar 50", "1 saat 30", "3 kilo 500"): alt birimi
-    /// yazılmamış kuyruk; atılırsa değer yanlış olur. Ardından birim ya da para gelen sayı
-    /// ayrı alandır ("5 kg 3 saat").
-    fn bare_tail(&self, k: usize) -> bool {
-        self.numraw(k).is_some()
-            && self.unit_at(k + 1).is_none()
-            && self.currency_at(k + 1).is_none()
-            && !self.magnitude_at(k + 1)
+    /// yazılmamış kuyruk; atılırsa değer yanlış olur. Kuyruk sayılır: cümle/öbek sonundaysa
+    /// ya da alt birim biçimindeyse (`sub_len` hane: kuruş/sent 2, dakika/saniye 2, gram/metre 3).
+    /// Ardından birim, para, büyüklük, başka sözcükle sayılan nesne ("5 kg 3 elma") ya da saat
+    /// biçimi ("5 km 18:30") gelen sayı kuyruk değildir.
+    fn bare_tail(&self, k: usize, sub_len: Option<usize>) -> bool {
+        let Some(raw) = self.numraw(k) else {
+            return false;
+        };
+        if !digits(raw)
+            || self.unit_at(k + 1).is_some()
+            || self.currency_at(k + 1).is_some()
+            || self.magnitude_at(k + 1)
+            || matches!(self.sym(k + 1), Some(':' | '/' | '-' | '\''))
+        {
+            return false;
+        }
+        let at_end = match self.toks.get(k + 1) {
+            None => true,
+            Some(t) => {
+                matches!(t.kind, Kind::Sym(c) if matches!(c, '.' | ',' | '!' | '?' | ';' | ')'))
+            }
+        };
+        at_end || sub_len == Some(raw.len())
     }
 
     fn half_suffix(&self, j: usize) -> Option<usize> {
@@ -372,10 +407,16 @@ impl<'a> Ctx<'a> {
         }
         // Aralık ("1-2 kg", "50 - 60 TL"), kesir ("1/2 kg", "3/4 hour") ve saat:dakika ("1:30 saat"):
         // ikinci sayı ayrı değer değildir, tek değer üretme.
-        let joins = |s: Option<char>| matches!(s, Some('-' | '/' | '⁄' | ':'));
-        let before = i.checked_sub(1).is_some_and(|p| joins(self.sym(p)))
+        // ':' yalnız iki yanına bitişikken ("1:30"); "Gün 3: 5 km" numaralı satırdır.
+        let glued = |k: usize| self.toks.get(k).is_some_and(|t| t.glued);
+        let joins = |s: usize| match self.sym(s) {
+            Some('-' | '/' | '⁄') => true,
+            Some(':') => glued(s) && glued(s + 1),
+            _ => false,
+        };
+        let before = i.checked_sub(1).is_some_and(joins)
             && i.checked_sub(2).is_some_and(|p| self.numraw(p).is_some());
-        let after = joins(self.sym(j)) && self.numraw(j + 1).is_some();
+        let after = joins(j) && self.numraw(j + 1).is_some();
         // Eksi işaretli ("-250 TL": rakama bitişik tire) ve büyüklük ekinden sonra gelen ("5 bin 250 TL") sayı: belirsiz.
         let negative = i
             .checked_sub(1)
@@ -535,9 +576,25 @@ impl<'a> Ctx<'a> {
     fn date_month_day(&self, i: usize, today: LocalDate) -> Option<(Cand<LocalDate>, usize)> {
         let m = lookup_month(self.word(i)?, self.lang)?;
         let d = small(self.numraw(i + 1)?, 2)?;
-        // "Aralık 15-20", "December 15 - 20": gün aralığı tek tarih değildir.
-        if self.sym(i + 2) == Some('-') && self.numraw(i + 3).is_some() {
-            return Some((Cand::Amb, 4));
+        // "Aralık 15-20", "December 15th - 20th": gün aralığı tek tarih değildir. "Aralık 15 - 250 TL"
+        // ayraçtır: ikinci uç gün biçiminde değilse ya da ardından birim/para geliyorsa dokunulmaz.
+        let dash = if self.is_ordinal_suffix(i + 2) {
+            i + 3
+        } else {
+            i + 2
+        };
+        let end_day = self.numraw(dash + 1).and_then(|r| small(r, 2));
+        if self.sym(dash) == Some('-')
+            && end_day.is_some_and(|e| (1..=31).contains(&e))
+            && self.unit_at(dash + 2).is_none()
+            && self.currency_at(dash + 2).is_none()
+        {
+            let end = if self.is_ordinal_suffix(dash + 2) {
+                dash + 3
+            } else {
+                dash + 2
+            };
+            return Some((Cand::Amb, end - i));
         }
         let j = self.ordinal_skip(i + 2);
         if self.unit_at(j).is_some() || self.currency_at(j).is_some() {
@@ -699,7 +756,9 @@ impl<'a> Ctx<'a> {
             };
             j += 3;
         }
-        if self.bare_tail(j) {
+        // "1 saat 30", "5 dk 30": saat/dakikadan sonra iki haneli kuyruk alt birimdir.
+        let sub = matches!(last_mult, 60 | 3600).then_some(2);
+        if self.bare_tail(j, sub) {
             total = Cand::Amb;
             j += 1;
         }
@@ -794,7 +853,7 @@ impl<'a> Ctx<'a> {
                 if let Some(end) = self.cents_follow(j) {
                     return Some((Cand::Amb, end - i));
                 }
-                if self.bare_tail(j) {
+                if self.bare_tail(j, Some(2)) {
                     return Some((Cand::Amb, j + 1 - i));
                 }
                 return Some((Self::amount_cand(&nv, cur), j - i));
@@ -812,7 +871,7 @@ impl<'a> Ctx<'a> {
         if let Some(end) = self.cents_follow(j + 1) {
             return Some((Cand::Amb, end - i));
         }
-        if self.bare_tail(j + 1) {
+        if self.bare_tail(j + 1, Some(2)) {
             return Some((Cand::Amb, j + 2 - i));
         }
         // Satır başı "- 250 TL": eksi tutar olabilir; metin ortasındaki ayraç tire ("Yemek - 250 TL") değer sayılır.
@@ -845,7 +904,9 @@ impl<'a> Ctx<'a> {
         if !self.on_ok(on, Some(tag)) || self.is_rate(j + 1) {
             return None;
         }
-        if self.bare_tail(j + 1) {
+        // "3 kilo 500", "2 km 300": kg/km/l'den sonra üç haneli kuyruk gram/metre/ml'dir.
+        let sub = matches!(unit, Unit::Kg | Unit::Km | Unit::L).then_some(3);
+        if self.bare_tail(j + 1, sub) {
             return Some((Cand::Amb, j + 2 - i));
         }
         let cand = match nv {
