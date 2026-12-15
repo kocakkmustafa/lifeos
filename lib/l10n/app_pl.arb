@@ -5881,12 +5881,12 @@
   "todayFocusSave": "Zapisz",
   "todayFocusSaved": "Priorytety zapisane",
   "todayFocusOnbTitle": "Co ma wyróżniać Dziś? (opcjonalnie)",
-  "nehirAxisPast": "Past",
-  "nehirAxisNow": "Now",
-  "nehirAxisFuture": "Upcoming",
-  "nehirAxisDayEnd": "End of day",
-  "nehirAxisTimed": "Timed",
-  "nehirTomorrowRows": "Tomorrow · {n} items",
+  "nehirAxisPast": "Przeszłość",
+  "nehirAxisNow": "Teraz",
+  "nehirAxisFuture": "Nadchodzące",
+  "nehirAxisDayEnd": "Koniec dnia",
+  "nehirAxisTimed": "Z godziną",
+  "nehirTomorrowRows": "Jutro · {n} pozycji",
   "@nehirTomorrowRows": {
     "placeholders": {
       "n": {
@@ -5894,29 +5894,29 @@
       }
     }
   },
-  "nehirTomorrowNone": "Tomorrow · nothing planned",
-  "nehirEmptyPlan": "Nothing planned today.",
-  "nehirSaySomething": "You can say:",
+  "nehirTomorrowNone": "Jutro · nic nie zaplanowano",
+  "nehirEmptyPlan": "Na dziś nic nie zaplanowano.",
+  "nehirSaySomething": "Możesz powiedzieć:",
   "nehirExample1": "I have a doctor appointment tomorrow",
   "nehirExample2": "My bills in the next 14 days?",
   "nehirExample3": "Any device with a warranty ending soon?",
-  "nehirMood": "Mood",
-  "nehirJournalHint": "Journal… what is on your mind?",
-  "nehirJournalSave": "Save",
-  "nehirJournalSaved": "Journal saved",
-  "nehirJournalReadOnly": "Journal can only be written today; this day is view-only.",
-  "nehirJournalNone": "No journal for this day.",
-  "nehirMore": "More",
-  "nehirArchive": "Archive — past days",
-  "nehirPrograms": "Programs",
-  "nehirAiJournal": "AI journal",
-  "nehirZReport": "Z-report",
-  "nehirQuickTooltip": "Quick entry",
-  "nehirQuickTitle": "Quick entry",
-  "nehirQuickNote": "Manual entry. Main way: Tell or ask.",
-  "nehirSummaryTitle": "Day summary",
-  "nehirSummaryNone": "Nothing recorded for this day.",
-  "nehirSummaryRoutines": "Routines: {done} of {total} done",
+  "nehirMood": "Nastrój",
+  "nehirJournalHint": "Dziennik… co masz na myśli?",
+  "nehirJournalSave": "Zapisz",
+  "nehirJournalSaved": "Dziennik zapisany",
+  "nehirJournalReadOnly": "Dziennik można pisać tylko dzisiaj; ten dzień jest tylko do podglądu.",
+  "nehirJournalNone": "Brak dziennika z tego dnia.",
+  "nehirMore": "Więcej",
+  "nehirArchive": "Archiwum — minione dni",
+  "nehirPrograms": "Programy",
+  "nehirAiJournal": "Dziennik AI",
+  "nehirZReport": "Raport Z",
+  "nehirQuickTooltip": "Szybki wpis",
+  "nehirQuickTitle": "Szybki wpis",
+  "nehirQuickNote": "Wpis ręczny. Główna droga: opowiedz lub zapytaj.",
+  "nehirSummaryTitle": "Podsumowanie dnia",
+  "nehirSummaryNone": "Nic nie zapisano dla tego dnia.",
+  "nehirSummaryRoutines": "Rutyny: ukończono {done} z {total}",
   "@nehirSummaryRoutines": {
     "placeholders": {
       "done": {
@@ -5927,7 +5927,7 @@
       }
     }
   },
-  "nehirSummaryRecords": "Confirmed records: {n}",
+  "nehirSummaryRecords": "Potwierdzone wpisy: {n}",
   "@nehirSummaryRecords": {
     "placeholders": {
       "n": {
@@ -5935,7 +5935,7 @@
       }
     }
   },
-  "nehirSummaryWater": "Water: {ml} ml",
+  "nehirSummaryWater": "Woda: {ml} ml",
   "@nehirSummaryWater": {
     "placeholders": {
       "ml": {
@@ -5943,27 +5943,27 @@
       }
     }
   },
-  "nehirWaterTitle": "Water",
+  "nehirWaterTitle": "Woda",
   "nehirWaterAdd250": "+250 ml",
   "nehirWaterAdd500": "+500 ml",
-  "nehirWaterTodayOnly": "Water can only be added today.",
-  "nehirJumpTomorrow": "Tomorrow",
-  "nehirJumpNextWeek": "Next week",
-  "nehirJumpNextMonth": "Next month",
-  "nehirJumpClose": "Close",
-  "nehirPrevMonth": "Previous month",
-  "nehirNextMonth": "Next month",
-  "nehirPrevWeek": "Previous week",
-  "nehirNextWeek": "Next week",
-  "nehirWeeklySummary": "Weekly summary",
-  "nehirMonthlyDigest": "Monthly digest",
-  "nehirCellToday": "today",
-  "nehirAmendKeepsOld": "The old value stays in the edit history.",
-  "nehirAmendSaved": "Correction saved; the old value is in the history.",
-  "nehirAmendFailed": "Could not save the correction; the record is unchanged.",
-  "nehirAmendNotForKind": "Measurement and finance records are also written to other screens, so they can't be corrected here; edit them on the matching screen.",
-  "nehirAmendFuture": "A completed record (receipt) can't be moved to a future date.",
-  "nehirAreaFinanceToday": "{count, plural, =1{1 transaction today} other{{count} transactions today}}",
+  "nehirWaterTodayOnly": "Wodę można dodać tylko dzisiaj.",
+  "nehirJumpTomorrow": "Jutro",
+  "nehirJumpNextWeek": "Przyszły tydzień",
+  "nehirJumpNextMonth": "Przyszły miesiąc",
+  "nehirJumpClose": "Zamknij",
+  "nehirPrevMonth": "Poprzedni miesiąc",
+  "nehirNextMonth": "Następny miesiąc",
+  "nehirPrevWeek": "Poprzedni tydzień",
+  "nehirNextWeek": "Następny tydzień",
+  "nehirWeeklySummary": "Podsumowanie tygodnia",
+  "nehirMonthlyDigest": "Podsumowanie miesiąca",
+  "nehirCellToday": "dziś",
+  "nehirAmendKeepsOld": "Stara wartość zostaje w historii zmian.",
+  "nehirAmendSaved": "Poprawka zapisana; stara wartość jest w historii.",
+  "nehirAmendFailed": "Nie udało się zapisać poprawki; wpis się nie zmienił.",
+  "nehirAmendNotForKind": "Wpisy pomiarów i finansów są zapisywane także na innych ekranach, więc nie można ich tu poprawić; edytuj je na odpowiednim ekranie.",
+  "nehirAmendFuture": "Zrealizowanego wpisu (paragonu) nie można przenieść na przyszłą datę.",
+  "nehirAreaFinanceToday": "{count, plural, =1{1 transakcja dzisiaj} few{{count} transakcje dzisiaj} many{{count} transakcji dzisiaj} other{{count} transakcji dzisiaj}}",
   "@nehirAreaFinanceToday": {
     "placeholders": {
       "count": {
@@ -5971,7 +5971,7 @@
       }
     }
   },
-  "nehirAreaHealthToday": "{count, plural, =1{1 health record today} other{{count} health records today}}",
+  "nehirAreaHealthToday": "{count, plural, =1{1 wpis zdrowotny dzisiaj} few{{count} wpisy zdrowotne dzisiaj} many{{count} wpisów zdrowotnych dzisiaj} other{{count} wpisu zdrowotnego dzisiaj}}",
   "@nehirAreaHealthToday": {
     "placeholders": {
       "count": {
@@ -5979,7 +5979,7 @@
       }
     }
   },
-  "nehirAreaLifeRoutines": "{count, plural, =1{1 active routine} other{{count} active routines}}",
+  "nehirAreaLifeRoutines": "{count, plural, =1{1 aktywna rutyna} few{{count} aktywne rutyny} many{{count} aktywnych rutyn} other{{count} aktywnej rutyny}}",
   "@nehirAreaLifeRoutines": {
     "placeholders": {
       "count": {
@@ -5987,7 +5987,7 @@
       }
     }
   },
-  "nehirAreasNote": "Opens the existing area screen; your records stay where they are.",
+  "nehirAreasNote": "Otwiera istniejący ekran obszaru; Twoje wpisy zostają tam, gdzie są.",
   "importPdfFormatNote": "PDF statements with selectable text are read on your device too; scanned PDFs are not supported.",
   "importPdfNoText": "No text found in this PDF. It may be a scan, and LifeOS does not do OCR.",
   "importPdfNoRows": "No lines with a date and an amount were found in this PDF.",
@@ -6001,11 +6001,11 @@
       }
     }
   },
-  "nehirChangesTitle": "Changes",
-  "nehirChangesPeriodLabel": "Time range",
-  "nehirChangesPeriodWeek": "Last week",
-  "nehirChangesPeriodMonth": "This month",
-  "nehirChangesRecordDays": "{count, plural, =1{1 day with records in this range} other{{count} days with records in this range}}",
+  "nehirChangesTitle": "Zmiany",
+  "nehirChangesPeriodLabel": "Zakres czasu",
+  "nehirChangesPeriodWeek": "Ostatni tydzień",
+  "nehirChangesPeriodMonth": "Ten miesiąc",
+  "nehirChangesRecordDays": "{count, plural, =1{1 dzień z wpisami w tym zakresie} few{{count} dni z wpisami w tym zakresie} many{{count} dni z wpisami w tym zakresie} other{{count} dnia z wpisami w tym zakresie}}",
   "@nehirChangesRecordDays": {
     "placeholders": {
       "count": {
@@ -6013,8 +6013,8 @@
       }
     }
   },
-  "nehirChangesSourceRecords": "Source: measurement records",
-  "nehirChangesSourcePairDays": "{count, plural, =1{Source: 1 shared day} other{Source: {count} shared days}}",
+  "nehirChangesSourceRecords": "Źródło: wpisy pomiarów",
+  "nehirChangesSourcePairDays": "{count, plural, =1{Źródło: 1 wspólny dzień} few{Źródło: {count} wspólne dni} many{Źródło: {count} wspólnych dni} other{Źródło: {count} wspólnego dnia}}",
   "@nehirChangesSourcePairDays": {
     "placeholders": {
       "count": {
@@ -6022,13 +6022,38 @@
       }
     }
   },
-  "nehirChangesConfCounted": "Confidence: counted from records",
-  "nehirChangesConfStrong": "Confidence: high",
-  "nehirChangesConfCandidate": "Confidence: candidate",
-  "nehirChangesRelationLabel": "Possible relation (not causal)",
-  "nehirChangesNoDiff": "Comparison with the previous range is not available yet; only what can be counted from records is shown here.",
-  "nehirChangesEmpty": "No records to show in this range. They appear here as you add records.",
-  "nehirChangesMismatchLabel": "Inconsistency",
+  "nehirChangesConfCounted": "Pewność: policzona z wpisów",
+  "nehirChangesConfStrong": "Pewność: wysoka",
+  "nehirChangesConfCandidate": "Pewność: kandydat",
+  "nehirChangesRelationLabel": "Możliwy związek (nie przyczynowy)",
+  "nehirChangesNoDiff": "Porównanie z poprzednim zakresem nie jest jeszcze dostępne; tutaj widać tylko to, co można policzyć z wpisów.",
+  "nehirChangesEmpty": "Brak wpisów do pokazania w tym zakresie. Pojawią się tutaj, gdy dodasz wpisy.",
+  "nehirChangesMismatchLabel": "Niespójność",
+  "lifeStringsChatAdd": "Dodaj na czacie",
+  "lifeStringsChatReply": "Odpowiedz na czacie",
+  "lifeStringsChatFix": "Popraw na czacie",
+  "lifeStringsChatAsk": "Zapytaj na czacie",
+  "lifeStringsNotMedical": "To nie jest porada medyczna.",
+  "lifeStringsNotInvestment": "To nie jest porada inwestycyjna.",
+  "lifeStringsCorrelationNote": "Wzorce to korelacje, a nie przyczyny. To nie diagnoza ani porada, tylko sygnał wart uwagi.",
+  "lifeStringsToday": "Dzisiaj",
+  "lifeStringsGoalsLabel": "Cele na dziś",
+  "lifeStringsSearch": "Szukaj",
+  "lifeStringsTasksProgress": "Ukończone zadania: {pct}%",
+  "lifeStringsTasksName": "Zadania codzienne",
+  "lifeStringsWaterName": "Woda",
+  "lifeStringsCaloriesIn": "Spożyte kalorie",
+  "lifeStringsTasksValue": "{done} / {total} zadań",
+  "lifeStringsRoutines": "Rutyny",
+  "lifeStringsRoutinesDone": "{done} / {total} ukończono",
+  "lifeStringsRoutinesEmpty": "Brak rutyn.",
+  "lifeStringsTasksTitle": "Dzisiejsze zadania",
+  "lifeStringsDiscover": "Odkrywaj",
+  "lifeStringsAreaCount": "Obszary: {n}",
+  "lifeStringsInsights": "Wnioski",
+  "lifeStringsPatternsTag": "Wzorzec",
+  "lifeStringsInsightTag": "Wniosek",
+  "lifeStringsSuggestionTag": "Sugestia",
   "financeForecastTitle": "Najbliższe 30/90 dni",
   "financeForecastRowSub": "Szacunek na podstawie Twoich wpisów",
   "financeForecastRange30": "30 dni",

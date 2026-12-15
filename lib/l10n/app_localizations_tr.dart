@@ -13762,6 +13762,90 @@ class AppLocalizationsTr extends AppLocalizations {
   String get nehirChangesMismatchLabel => 'Tutarsızlık';
 
   @override
+  String get lifeStringsChatAdd => 'Sohbette ekle';
+
+  @override
+  String get lifeStringsChatReply => 'Sohbette yanıtla';
+
+  @override
+  String get lifeStringsChatFix => 'Sohbette düzelt';
+
+  @override
+  String get lifeStringsChatAsk => 'Sohbette sor';
+
+  @override
+  String get lifeStringsNotMedical => 'Bu bir tıbbi tavsiye değildir.';
+
+  @override
+  String get lifeStringsNotInvestment => 'Yatırım tavsiyesi değildir.';
+
+  @override
+  String get lifeStringsCorrelationNote =>
+      'Örüntüler korelasyondur, nedensellik değil. Teşhis ya da tavsiye değil, izlemeye değer bir sinyal.';
+
+  @override
+  String get lifeStringsToday => 'Bugün';
+
+  @override
+  String get lifeStringsGoalsLabel => 'Günün hedefleri';
+
+  @override
+  String get lifeStringsSearch => 'Ara';
+
+  @override
+  String lifeStringsTasksProgress(int pct) {
+    return 'İş tamamlama %$pct';
+  }
+
+  @override
+  String get lifeStringsTasksName => 'Günlük işler';
+
+  @override
+  String get lifeStringsWaterName => 'Su';
+
+  @override
+  String get lifeStringsCaloriesIn => 'Alınan kalori';
+
+  @override
+  String lifeStringsTasksValue(int done, int total) {
+    return '$done / $total iş';
+  }
+
+  @override
+  String get lifeStringsRoutines => 'Rutinler';
+
+  @override
+  String lifeStringsRoutinesDone(int done, int total) {
+    return '$done / $total tamam';
+  }
+
+  @override
+  String get lifeStringsRoutinesEmpty => 'Henüz rutin yok.';
+
+  @override
+  String get lifeStringsTasksTitle => 'Bugünün görevleri';
+
+  @override
+  String get lifeStringsDiscover => 'Keşfet';
+
+  @override
+  String lifeStringsAreaCount(int n) {
+    return '$n alan';
+  }
+
+  @override
+  String get lifeStringsInsights => 'İçgörü';
+
+  @override
+  String get lifeStringsPatternsTag => 'Örüntü';
+
+  @override
+  String get lifeStringsInsightTag => 'İçgörü';
+
+  @override
+  String get lifeStringsSuggestionTag => 'Öneri';
+
+  @override
   String get financeForecastTitle => 'Önümüzdeki 30/90 gün';
 
   @override

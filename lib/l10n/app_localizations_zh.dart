@@ -12983,33 +12983,33 @@ class AppLocalizationsZh extends AppLocalizations {
   String get todayFocusOnbTitle => '今日应优先显示什么？（可选）';
 
   @override
-  String get nehirAxisPast => 'Past';
+  String get nehirAxisPast => '过去';
 
   @override
-  String get nehirAxisNow => 'Now';
+  String get nehirAxisNow => '现在';
 
   @override
-  String get nehirAxisFuture => 'Upcoming';
+  String get nehirAxisFuture => '即将到来';
 
   @override
-  String get nehirAxisDayEnd => 'End of day';
+  String get nehirAxisDayEnd => '日终';
 
   @override
-  String get nehirAxisTimed => 'Timed';
+  String get nehirAxisTimed => '定时';
 
   @override
   String nehirTomorrowRows(int n) {
-    return 'Tomorrow · $n items';
+    return '明天 · $n 项';
   }
 
   @override
-  String get nehirTomorrowNone => 'Tomorrow · nothing planned';
+  String get nehirTomorrowNone => '明天 · 暂无安排';
 
   @override
-  String get nehirEmptyPlan => 'Nothing planned today.';
+  String get nehirEmptyPlan => '今天暂无安排。';
 
   @override
-  String get nehirSaySomething => 'You can say:';
+  String get nehirSaySomething => '你可以说：';
 
   @override
   String get nehirExample1 => 'I have a doctor appointment tomorrow';
@@ -13021,140 +13021,135 @@ class AppLocalizationsZh extends AppLocalizations {
   String get nehirExample3 => 'Any device with a warranty ending soon?';
 
   @override
-  String get nehirMood => 'Mood';
+  String get nehirMood => '心情';
 
   @override
-  String get nehirJournalHint => 'Journal… what is on your mind?';
+  String get nehirJournalHint => '日记…你在想什么？';
 
   @override
-  String get nehirJournalSave => 'Save';
+  String get nehirJournalSave => '保存';
 
   @override
-  String get nehirJournalSaved => 'Journal saved';
+  String get nehirJournalSaved => '日记已保存';
 
   @override
-  String get nehirJournalReadOnly =>
-      'Journal can only be written today; this day is view-only.';
+  String get nehirJournalReadOnly => '日记只能在当天书写；这一天仅可查看。';
 
   @override
-  String get nehirJournalNone => 'No journal for this day.';
+  String get nehirJournalNone => '这一天没有日记。';
 
   @override
-  String get nehirMore => 'More';
+  String get nehirMore => '更多';
 
   @override
-  String get nehirArchive => 'Archive — past days';
+  String get nehirArchive => '归档 — 过去的日子';
 
   @override
-  String get nehirPrograms => 'Programs';
+  String get nehirPrograms => '计划';
 
   @override
-  String get nehirAiJournal => 'AI journal';
+  String get nehirAiJournal => 'AI 日记';
 
   @override
-  String get nehirZReport => 'Z-report';
+  String get nehirZReport => 'Z 报表';
 
   @override
-  String get nehirQuickTooltip => 'Quick entry';
+  String get nehirQuickTooltip => '快速记录';
 
   @override
-  String get nehirQuickTitle => 'Quick entry';
+  String get nehirQuickTitle => '快速记录';
 
   @override
-  String get nehirQuickNote => 'Manual entry. Main way: Tell or ask.';
+  String get nehirQuickNote => '手动输入。主要方式：讲述或提问。';
 
   @override
-  String get nehirSummaryTitle => 'Day summary';
+  String get nehirSummaryTitle => '当日摘要';
 
   @override
-  String get nehirSummaryNone => 'Nothing recorded for this day.';
+  String get nehirSummaryNone => '这一天没有任何记录。';
 
   @override
   String nehirSummaryRoutines(int done, int total) {
-    return 'Routines: $done of $total done';
+    return '例行事项：已完成 $done / $total';
   }
 
   @override
   String nehirSummaryRecords(int n) {
-    return 'Confirmed records: $n';
+    return '已确认记录：$n';
   }
 
   @override
   String nehirSummaryWater(int ml) {
-    return 'Water: $ml ml';
+    return '饮水：$ml 毫升';
   }
 
   @override
-  String get nehirWaterTitle => 'Water';
+  String get nehirWaterTitle => '饮水';
 
   @override
-  String get nehirWaterAdd250 => '+250 ml';
+  String get nehirWaterAdd250 => '+250 毫升';
 
   @override
-  String get nehirWaterAdd500 => '+500 ml';
+  String get nehirWaterAdd500 => '+500 毫升';
 
   @override
-  String get nehirWaterTodayOnly => 'Water can only be added today.';
+  String get nehirWaterTodayOnly => '只能为今天添加饮水。';
 
   @override
-  String get nehirJumpTomorrow => 'Tomorrow';
+  String get nehirJumpTomorrow => '明天';
 
   @override
-  String get nehirJumpNextWeek => 'Next week';
+  String get nehirJumpNextWeek => '下周';
 
   @override
-  String get nehirJumpNextMonth => 'Next month';
+  String get nehirJumpNextMonth => '下个月';
 
   @override
-  String get nehirJumpClose => 'Close';
+  String get nehirJumpClose => '关闭';
 
   @override
-  String get nehirPrevMonth => 'Previous month';
+  String get nehirPrevMonth => '上个月';
 
   @override
-  String get nehirNextMonth => 'Next month';
+  String get nehirNextMonth => '下个月';
 
   @override
-  String get nehirPrevWeek => 'Previous week';
+  String get nehirPrevWeek => '上一周';
 
   @override
-  String get nehirNextWeek => 'Next week';
+  String get nehirNextWeek => '下一周';
 
   @override
-  String get nehirWeeklySummary => 'Weekly summary';
+  String get nehirWeeklySummary => '每周摘要';
 
   @override
-  String get nehirMonthlyDigest => 'Monthly digest';
+  String get nehirMonthlyDigest => '每月摘要';
 
   @override
-  String get nehirCellToday => 'today';
+  String get nehirCellToday => '今天';
 
   @override
-  String get nehirAmendKeepsOld => 'The old value stays in the edit history.';
+  String get nehirAmendKeepsOld => '旧值会保留在修改历史中。';
 
   @override
-  String get nehirAmendSaved =>
-      'Correction saved; the old value is in the history.';
+  String get nehirAmendSaved => '更正已保存；旧值在历史记录中。';
 
   @override
-  String get nehirAmendFailed =>
-      'Could not save the correction; the record is unchanged.';
+  String get nehirAmendFailed => '无法保存更正；记录未更改。';
 
   @override
-  String get nehirAmendNotForKind =>
-      'Measurement and finance records are also written to other screens, so they can\'t be corrected here; edit them on the matching screen.';
+  String get nehirAmendNotForKind => '测量和财务记录也会写入其他页面，因此无法在此更正；请到对应页面编辑。';
 
   @override
-  String get nehirAmendFuture =>
-      'A completed record (receipt) can\'t be moved to a future date.';
+  String get nehirAmendFuture => '已完成的记录（收据）不能移到未来的日期。';
 
   @override
   String nehirAreaFinanceToday(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count transactions today',
-      one: '1 transaction today',
+      other: '今天 $count 笔交易',
+      one: '今天 1 笔交易',
     );
     return '$_temp0';
   }
@@ -13164,8 +13159,8 @@ class AppLocalizationsZh extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count health records today',
-      one: '1 health record today',
+      other: '今天 $count 条健康记录',
+      one: '今天 1 条健康记录',
     );
     return '$_temp0';
   }
@@ -13175,15 +13170,14 @@ class AppLocalizationsZh extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count active routines',
-      one: '1 active routine',
+      other: '$count 个进行中的例行事项',
+      one: '1 个进行中的例行事项',
     );
     return '$_temp0';
   }
 
   @override
-  String get nehirAreasNote =>
-      'Opens the existing area screen; your records stay where they are.';
+  String get nehirAreasNote => '打开现有的领域页面；你的记录仍保留在原处。';
 
   @override
   String get importPdfFormatNote =>
@@ -13211,64 +13205,145 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get nehirChangesTitle => 'Changes';
+  String get nehirChangesTitle => '变化';
 
   @override
-  String get nehirChangesPeriodLabel => 'Time range';
+  String get nehirChangesPeriodLabel => '时间范围';
 
   @override
-  String get nehirChangesPeriodWeek => 'Last week';
+  String get nehirChangesPeriodWeek => '上周';
 
   @override
-  String get nehirChangesPeriodMonth => 'This month';
+  String get nehirChangesPeriodMonth => '本月';
 
   @override
   String nehirChangesRecordDays(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count days with records in this range',
-      one: '1 day with records in this range',
+      other: '此范围内有 $count 天有记录',
+      one: '此范围内有 1 天有记录',
     );
     return '$_temp0';
   }
 
   @override
-  String get nehirChangesSourceRecords => 'Source: measurement records';
+  String get nehirChangesSourceRecords => '来源：测量记录';
 
   @override
   String nehirChangesSourcePairDays(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'Source: $count shared days',
-      one: 'Source: 1 shared day',
+      other: '来源：$count 个共同日',
+      one: '来源：1 个共同日',
     );
     return '$_temp0';
   }
 
   @override
-  String get nehirChangesConfCounted => 'Confidence: counted from records';
+  String get nehirChangesConfCounted => '可信度：根据记录统计';
 
   @override
-  String get nehirChangesConfStrong => 'Confidence: high';
+  String get nehirChangesConfStrong => '可信度：高';
 
   @override
-  String get nehirChangesConfCandidate => 'Confidence: candidate';
+  String get nehirChangesConfCandidate => '可信度：候选';
 
   @override
-  String get nehirChangesRelationLabel => 'Possible relation (not causal)';
+  String get nehirChangesRelationLabel => '可能的关联（非因果）';
 
   @override
-  String get nehirChangesNoDiff =>
-      'Comparison with the previous range is not available yet; only what can be counted from records is shown here.';
+  String get nehirChangesNoDiff => '尚无与上一范围的对比；这里仅显示可从记录中统计的内容。';
 
   @override
-  String get nehirChangesEmpty =>
-      'No records to show in this range. They appear here as you add records.';
+  String get nehirChangesEmpty => '此范围内没有可显示的记录。添加记录后会显示在这里。';
 
   @override
-  String get nehirChangesMismatchLabel => 'Inconsistency';
+  String get nehirChangesMismatchLabel => '不一致';
+
+  @override
+  String get lifeStringsChatAdd => '在聊天中添加';
+
+  @override
+  String get lifeStringsChatReply => '在聊天中回复';
+
+  @override
+  String get lifeStringsChatFix => '在聊天中修正';
+
+  @override
+  String get lifeStringsChatAsk => '在聊天中提问';
+
+  @override
+  String get lifeStringsNotMedical => '这不是医疗建议。';
+
+  @override
+  String get lifeStringsNotInvestment => '这不是投资建议。';
+
+  @override
+  String get lifeStringsCorrelationNote => '规律只是相关性，不是因果关系。这不是诊断或建议，只是值得留意的信号。';
+
+  @override
+  String get lifeStringsToday => '今天';
+
+  @override
+  String get lifeStringsGoalsLabel => '今日目标';
+
+  @override
+  String get lifeStringsSearch => '搜索';
+
+  @override
+  String lifeStringsTasksProgress(int pct) {
+    return '任务完成 $pct%';
+  }
+
+  @override
+  String get lifeStringsTasksName => '每日任务';
+
+  @override
+  String get lifeStringsWaterName => '饮水';
+
+  @override
+  String get lifeStringsCaloriesIn => '摄入热量';
+
+  @override
+  String lifeStringsTasksValue(int done, int total) {
+    return '$done / $total 项任务';
+  }
+
+  @override
+  String get lifeStringsRoutines => '例行事项';
+
+  @override
+  String lifeStringsRoutinesDone(int done, int total) {
+    return '已完成 $done / $total';
+  }
+
+  @override
+  String get lifeStringsRoutinesEmpty => '暂无例行事项。';
+
+  @override
+  String get lifeStringsTasksTitle => '今日任务';
+
+  @override
+  String get lifeStringsDiscover => '发现';
+
+  @override
+  String lifeStringsAreaCount(int n) {
+    return '$n 个领域';
+  }
+
+  @override
+  String get lifeStringsInsights => '洞察';
+
+  @override
+  String get lifeStringsPatternsTag => '规律';
+
+  @override
+  String get lifeStringsInsightTag => '洞察';
+
+  @override
+  String get lifeStringsSuggestionTag => '建议';
 
   @override
   String get financeForecastTitle => '未来 30/90 天';
@@ -27455,33 +27530,33 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get todayFocusOnbTitle => '今日应优先显示什么？（可选）';
 
   @override
-  String get nehirAxisPast => 'Past';
+  String get nehirAxisPast => '过去';
 
   @override
-  String get nehirAxisNow => 'Now';
+  String get nehirAxisNow => '现在';
 
   @override
-  String get nehirAxisFuture => 'Upcoming';
+  String get nehirAxisFuture => '即将到来';
 
   @override
-  String get nehirAxisDayEnd => 'End of day';
+  String get nehirAxisDayEnd => '日终';
 
   @override
-  String get nehirAxisTimed => 'Timed';
+  String get nehirAxisTimed => '定时';
 
   @override
   String nehirTomorrowRows(int n) {
-    return 'Tomorrow · $n items';
+    return '明天 · $n 项';
   }
 
   @override
-  String get nehirTomorrowNone => 'Tomorrow · nothing planned';
+  String get nehirTomorrowNone => '明天 · 暂无安排';
 
   @override
-  String get nehirEmptyPlan => 'Nothing planned today.';
+  String get nehirEmptyPlan => '今天暂无安排。';
 
   @override
-  String get nehirSaySomething => 'You can say:';
+  String get nehirSaySomething => '你可以说：';
 
   @override
   String get nehirExample1 => 'I have a doctor appointment tomorrow';
@@ -27493,140 +27568,135 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get nehirExample3 => 'Any device with a warranty ending soon?';
 
   @override
-  String get nehirMood => 'Mood';
+  String get nehirMood => '心情';
 
   @override
-  String get nehirJournalHint => 'Journal… what is on your mind?';
+  String get nehirJournalHint => '日记…你在想什么？';
 
   @override
-  String get nehirJournalSave => 'Save';
+  String get nehirJournalSave => '保存';
 
   @override
-  String get nehirJournalSaved => 'Journal saved';
+  String get nehirJournalSaved => '日记已保存';
 
   @override
-  String get nehirJournalReadOnly =>
-      'Journal can only be written today; this day is view-only.';
+  String get nehirJournalReadOnly => '日记只能在当天书写；这一天仅可查看。';
 
   @override
-  String get nehirJournalNone => 'No journal for this day.';
+  String get nehirJournalNone => '这一天没有日记。';
 
   @override
-  String get nehirMore => 'More';
+  String get nehirMore => '更多';
 
   @override
-  String get nehirArchive => 'Archive — past days';
+  String get nehirArchive => '归档 — 过去的日子';
 
   @override
-  String get nehirPrograms => 'Programs';
+  String get nehirPrograms => '计划';
 
   @override
-  String get nehirAiJournal => 'AI journal';
+  String get nehirAiJournal => 'AI 日记';
 
   @override
-  String get nehirZReport => 'Z-report';
+  String get nehirZReport => 'Z 报表';
 
   @override
-  String get nehirQuickTooltip => 'Quick entry';
+  String get nehirQuickTooltip => '快速记录';
 
   @override
-  String get nehirQuickTitle => 'Quick entry';
+  String get nehirQuickTitle => '快速记录';
 
   @override
-  String get nehirQuickNote => 'Manual entry. Main way: Tell or ask.';
+  String get nehirQuickNote => '手动输入。主要方式：讲述或提问。';
 
   @override
-  String get nehirSummaryTitle => 'Day summary';
+  String get nehirSummaryTitle => '当日摘要';
 
   @override
-  String get nehirSummaryNone => 'Nothing recorded for this day.';
+  String get nehirSummaryNone => '这一天没有任何记录。';
 
   @override
   String nehirSummaryRoutines(int done, int total) {
-    return 'Routines: $done of $total done';
+    return '例行事项：已完成 $done / $total';
   }
 
   @override
   String nehirSummaryRecords(int n) {
-    return 'Confirmed records: $n';
+    return '已确认记录：$n';
   }
 
   @override
   String nehirSummaryWater(int ml) {
-    return 'Water: $ml ml';
+    return '饮水：$ml 毫升';
   }
 
   @override
-  String get nehirWaterTitle => 'Water';
+  String get nehirWaterTitle => '饮水';
 
   @override
-  String get nehirWaterAdd250 => '+250 ml';
+  String get nehirWaterAdd250 => '+250 毫升';
 
   @override
-  String get nehirWaterAdd500 => '+500 ml';
+  String get nehirWaterAdd500 => '+500 毫升';
 
   @override
-  String get nehirWaterTodayOnly => 'Water can only be added today.';
+  String get nehirWaterTodayOnly => '只能为今天添加饮水。';
 
   @override
-  String get nehirJumpTomorrow => 'Tomorrow';
+  String get nehirJumpTomorrow => '明天';
 
   @override
-  String get nehirJumpNextWeek => 'Next week';
+  String get nehirJumpNextWeek => '下周';
 
   @override
-  String get nehirJumpNextMonth => 'Next month';
+  String get nehirJumpNextMonth => '下个月';
 
   @override
-  String get nehirJumpClose => 'Close';
+  String get nehirJumpClose => '关闭';
 
   @override
-  String get nehirPrevMonth => 'Previous month';
+  String get nehirPrevMonth => '上个月';
 
   @override
-  String get nehirNextMonth => 'Next month';
+  String get nehirNextMonth => '下个月';
 
   @override
-  String get nehirPrevWeek => 'Previous week';
+  String get nehirPrevWeek => '上一周';
 
   @override
-  String get nehirNextWeek => 'Next week';
+  String get nehirNextWeek => '下一周';
 
   @override
-  String get nehirWeeklySummary => 'Weekly summary';
+  String get nehirWeeklySummary => '每周摘要';
 
   @override
-  String get nehirMonthlyDigest => 'Monthly digest';
+  String get nehirMonthlyDigest => '每月摘要';
 
   @override
-  String get nehirCellToday => 'today';
+  String get nehirCellToday => '今天';
 
   @override
-  String get nehirAmendKeepsOld => 'The old value stays in the edit history.';
+  String get nehirAmendKeepsOld => '旧值会保留在修改历史中。';
 
   @override
-  String get nehirAmendSaved =>
-      'Correction saved; the old value is in the history.';
+  String get nehirAmendSaved => '更正已保存；旧值在历史记录中。';
 
   @override
-  String get nehirAmendFailed =>
-      'Could not save the correction; the record is unchanged.';
+  String get nehirAmendFailed => '无法保存更正；记录未更改。';
 
   @override
-  String get nehirAmendNotForKind =>
-      'Measurement and finance records are also written to other screens, so they can\'t be corrected here; edit them on the matching screen.';
+  String get nehirAmendNotForKind => '测量和财务记录也会写入其他页面，因此无法在此更正；请到对应页面编辑。';
 
   @override
-  String get nehirAmendFuture =>
-      'A completed record (receipt) can\'t be moved to a future date.';
+  String get nehirAmendFuture => '已完成的记录（收据）不能移到未来的日期。';
 
   @override
   String nehirAreaFinanceToday(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count transactions today',
-      one: '1 transaction today',
+      other: '今天 $count 笔交易',
+      one: '今天 1 笔交易',
     );
     return '$_temp0';
   }
@@ -27636,8 +27706,8 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count health records today',
-      one: '1 health record today',
+      other: '今天 $count 条健康记录',
+      one: '今天 1 条健康记录',
     );
     return '$_temp0';
   }
@@ -27647,15 +27717,14 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count active routines',
-      one: '1 active routine',
+      other: '$count 个进行中的例行事项',
+      one: '1 个进行中的例行事项',
     );
     return '$_temp0';
   }
 
   @override
-  String get nehirAreasNote =>
-      'Opens the existing area screen; your records stay where they are.';
+  String get nehirAreasNote => '打开现有的领域页面；你的记录仍保留在原处。';
 
   @override
   String get importPdfFormatNote =>
@@ -27683,64 +27752,145 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   }
 
   @override
-  String get nehirChangesTitle => 'Changes';
+  String get nehirChangesTitle => '变化';
 
   @override
-  String get nehirChangesPeriodLabel => 'Time range';
+  String get nehirChangesPeriodLabel => '时间范围';
 
   @override
-  String get nehirChangesPeriodWeek => 'Last week';
+  String get nehirChangesPeriodWeek => '上周';
 
   @override
-  String get nehirChangesPeriodMonth => 'This month';
+  String get nehirChangesPeriodMonth => '本月';
 
   @override
   String nehirChangesRecordDays(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count days with records in this range',
-      one: '1 day with records in this range',
+      other: '此范围内有 $count 天有记录',
+      one: '此范围内有 1 天有记录',
     );
     return '$_temp0';
   }
 
   @override
-  String get nehirChangesSourceRecords => 'Source: measurement records';
+  String get nehirChangesSourceRecords => '来源：测量记录';
 
   @override
   String nehirChangesSourcePairDays(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'Source: $count shared days',
-      one: 'Source: 1 shared day',
+      other: '来源：$count 个共同日',
+      one: '来源：1 个共同日',
     );
     return '$_temp0';
   }
 
   @override
-  String get nehirChangesConfCounted => 'Confidence: counted from records';
+  String get nehirChangesConfCounted => '可信度：根据记录统计';
 
   @override
-  String get nehirChangesConfStrong => 'Confidence: high';
+  String get nehirChangesConfStrong => '可信度：高';
 
   @override
-  String get nehirChangesConfCandidate => 'Confidence: candidate';
+  String get nehirChangesConfCandidate => '可信度：候选';
 
   @override
-  String get nehirChangesRelationLabel => 'Possible relation (not causal)';
+  String get nehirChangesRelationLabel => '可能的关联（非因果）';
 
   @override
-  String get nehirChangesNoDiff =>
-      'Comparison with the previous range is not available yet; only what can be counted from records is shown here.';
+  String get nehirChangesNoDiff => '尚无与上一范围的对比；这里仅显示可从记录中统计的内容。';
 
   @override
-  String get nehirChangesEmpty =>
-      'No records to show in this range. They appear here as you add records.';
+  String get nehirChangesEmpty => '此范围内没有可显示的记录。添加记录后会显示在这里。';
 
   @override
-  String get nehirChangesMismatchLabel => 'Inconsistency';
+  String get nehirChangesMismatchLabel => '不一致';
+
+  @override
+  String get lifeStringsChatAdd => '在聊天中添加';
+
+  @override
+  String get lifeStringsChatReply => '在聊天中回复';
+
+  @override
+  String get lifeStringsChatFix => '在聊天中修正';
+
+  @override
+  String get lifeStringsChatAsk => '在聊天中提问';
+
+  @override
+  String get lifeStringsNotMedical => '这不是医疗建议。';
+
+  @override
+  String get lifeStringsNotInvestment => '这不是投资建议。';
+
+  @override
+  String get lifeStringsCorrelationNote => '规律只是相关性，不是因果关系。这不是诊断或建议，只是值得留意的信号。';
+
+  @override
+  String get lifeStringsToday => '今天';
+
+  @override
+  String get lifeStringsGoalsLabel => '今日目标';
+
+  @override
+  String get lifeStringsSearch => '搜索';
+
+  @override
+  String lifeStringsTasksProgress(int pct) {
+    return '任务完成 $pct%';
+  }
+
+  @override
+  String get lifeStringsTasksName => '每日任务';
+
+  @override
+  String get lifeStringsWaterName => '饮水';
+
+  @override
+  String get lifeStringsCaloriesIn => '摄入热量';
+
+  @override
+  String lifeStringsTasksValue(int done, int total) {
+    return '$done / $total 项任务';
+  }
+
+  @override
+  String get lifeStringsRoutines => '例行事项';
+
+  @override
+  String lifeStringsRoutinesDone(int done, int total) {
+    return '已完成 $done / $total';
+  }
+
+  @override
+  String get lifeStringsRoutinesEmpty => '暂无例行事项。';
+
+  @override
+  String get lifeStringsTasksTitle => '今日任务';
+
+  @override
+  String get lifeStringsDiscover => '发现';
+
+  @override
+  String lifeStringsAreaCount(int n) {
+    return '$n 个领域';
+  }
+
+  @override
+  String get lifeStringsInsights => '洞察';
+
+  @override
+  String get lifeStringsPatternsTag => '规律';
+
+  @override
+  String get lifeStringsInsightTag => '洞察';
+
+  @override
+  String get lifeStringsSuggestionTag => '建议';
 
   @override
   String get financeForecastTitle => '未来 30/90 天';

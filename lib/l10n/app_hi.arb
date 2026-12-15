@@ -5881,12 +5881,12 @@
   "todayFocusSave": "सहेजें",
   "todayFocusSaved": "फ़ोकस क्षेत्र सहेजे गए",
   "todayFocusOnbTitle": "आज में पहले क्या दिखे? (वैकल्पिक)",
-  "nehirAxisPast": "Past",
-  "nehirAxisNow": "Now",
-  "nehirAxisFuture": "Upcoming",
-  "nehirAxisDayEnd": "End of day",
-  "nehirAxisTimed": "Timed",
-  "nehirTomorrowRows": "Tomorrow · {n} items",
+  "nehirAxisPast": "बीता हुआ",
+  "nehirAxisNow": "अभी",
+  "nehirAxisFuture": "आगामी",
+  "nehirAxisDayEnd": "दिन का अंत",
+  "nehirAxisTimed": "समय सहित",
+  "nehirTomorrowRows": "कल · {n} आइटम",
   "@nehirTomorrowRows": {
     "placeholders": {
       "n": {
@@ -5894,29 +5894,29 @@
       }
     }
   },
-  "nehirTomorrowNone": "Tomorrow · nothing planned",
-  "nehirEmptyPlan": "Nothing planned today.",
-  "nehirSaySomething": "You can say:",
+  "nehirTomorrowNone": "कल · कुछ नियोजित नहीं",
+  "nehirEmptyPlan": "आज कुछ नियोजित नहीं है।",
+  "nehirSaySomething": "आप कह सकते हैं:",
   "nehirExample1": "I have a doctor appointment tomorrow",
   "nehirExample2": "My bills in the next 14 days?",
   "nehirExample3": "Any device with a warranty ending soon?",
-  "nehirMood": "Mood",
-  "nehirJournalHint": "Journal… what is on your mind?",
-  "nehirJournalSave": "Save",
-  "nehirJournalSaved": "Journal saved",
-  "nehirJournalReadOnly": "Journal can only be written today; this day is view-only.",
-  "nehirJournalNone": "No journal for this day.",
-  "nehirMore": "More",
-  "nehirArchive": "Archive — past days",
-  "nehirPrograms": "Programs",
-  "nehirAiJournal": "AI journal",
-  "nehirZReport": "Z-report",
-  "nehirQuickTooltip": "Quick entry",
-  "nehirQuickTitle": "Quick entry",
-  "nehirQuickNote": "Manual entry. Main way: Tell or ask.",
-  "nehirSummaryTitle": "Day summary",
-  "nehirSummaryNone": "Nothing recorded for this day.",
-  "nehirSummaryRoutines": "Routines: {done} of {total} done",
+  "nehirMood": "मूड",
+  "nehirJournalHint": "डायरी… आपके मन में क्या चल रहा है?",
+  "nehirJournalSave": "सहेजें",
+  "nehirJournalSaved": "डायरी सहेजी गई",
+  "nehirJournalReadOnly": "डायरी केवल आज लिखी जा सकती है; यह दिन केवल देखने के लिए है।",
+  "nehirJournalNone": "इस दिन की कोई डायरी नहीं है।",
+  "nehirMore": "और देखें",
+  "nehirArchive": "संग्रह — बीते दिन",
+  "nehirPrograms": "प्रोग्राम",
+  "nehirAiJournal": "AI डायरी",
+  "nehirZReport": "Z-रिपोर्ट",
+  "nehirQuickTooltip": "त्वरित प्रविष्टि",
+  "nehirQuickTitle": "त्वरित प्रविष्टि",
+  "nehirQuickNote": "मैन्युअल प्रविष्टि। मुख्य तरीका: बताएँ या पूछें।",
+  "nehirSummaryTitle": "दिन का सारांश",
+  "nehirSummaryNone": "इस दिन कुछ दर्ज नहीं है।",
+  "nehirSummaryRoutines": "दिनचर्या: {total} में से {done} पूरी",
   "@nehirSummaryRoutines": {
     "placeholders": {
       "done": {
@@ -5927,7 +5927,7 @@
       }
     }
   },
-  "nehirSummaryRecords": "Confirmed records: {n}",
+  "nehirSummaryRecords": "पुष्ट रिकॉर्ड: {n}",
   "@nehirSummaryRecords": {
     "placeholders": {
       "n": {
@@ -5935,7 +5935,7 @@
       }
     }
   },
-  "nehirSummaryWater": "Water: {ml} ml",
+  "nehirSummaryWater": "पानी: {ml} मिली",
   "@nehirSummaryWater": {
     "placeholders": {
       "ml": {
@@ -5943,27 +5943,27 @@
       }
     }
   },
-  "nehirWaterTitle": "Water",
-  "nehirWaterAdd250": "+250 ml",
-  "nehirWaterAdd500": "+500 ml",
-  "nehirWaterTodayOnly": "Water can only be added today.",
-  "nehirJumpTomorrow": "Tomorrow",
-  "nehirJumpNextWeek": "Next week",
-  "nehirJumpNextMonth": "Next month",
-  "nehirJumpClose": "Close",
-  "nehirPrevMonth": "Previous month",
-  "nehirNextMonth": "Next month",
-  "nehirPrevWeek": "Previous week",
-  "nehirNextWeek": "Next week",
-  "nehirWeeklySummary": "Weekly summary",
-  "nehirMonthlyDigest": "Monthly digest",
-  "nehirCellToday": "today",
-  "nehirAmendKeepsOld": "The old value stays in the edit history.",
-  "nehirAmendSaved": "Correction saved; the old value is in the history.",
-  "nehirAmendFailed": "Could not save the correction; the record is unchanged.",
-  "nehirAmendNotForKind": "Measurement and finance records are also written to other screens, so they can't be corrected here; edit them on the matching screen.",
-  "nehirAmendFuture": "A completed record (receipt) can't be moved to a future date.",
-  "nehirAreaFinanceToday": "{count, plural, =1{1 transaction today} other{{count} transactions today}}",
+  "nehirWaterTitle": "पानी",
+  "nehirWaterAdd250": "+250 मिली",
+  "nehirWaterAdd500": "+500 मिली",
+  "nehirWaterTodayOnly": "पानी केवल आज जोड़ा जा सकता है।",
+  "nehirJumpTomorrow": "कल",
+  "nehirJumpNextWeek": "अगला सप्ताह",
+  "nehirJumpNextMonth": "अगला महीना",
+  "nehirJumpClose": "बंद करें",
+  "nehirPrevMonth": "पिछला महीना",
+  "nehirNextMonth": "अगला महीना",
+  "nehirPrevWeek": "पिछला सप्ताह",
+  "nehirNextWeek": "अगला सप्ताह",
+  "nehirWeeklySummary": "साप्ताहिक सारांश",
+  "nehirMonthlyDigest": "मासिक सारांश",
+  "nehirCellToday": "आज",
+  "nehirAmendKeepsOld": "पुराना मान संपादन इतिहास में रहता है।",
+  "nehirAmendSaved": "सुधार सहेजा गया; पुराना मान इतिहास में है।",
+  "nehirAmendFailed": "सुधार सहेजा नहीं जा सका; रिकॉर्ड अपरिवर्तित है।",
+  "nehirAmendNotForKind": "माप और वित्त रिकॉर्ड अन्य स्क्रीन पर भी लिखे जाते हैं, इसलिए उन्हें यहाँ सुधारा नहीं जा सकता; उन्हें संबंधित स्क्रीन पर संपादित करें।",
+  "nehirAmendFuture": "पूरा हो चुका रिकॉर्ड (रसीद) भविष्य की तारीख़ पर नहीं ले जाया जा सकता।",
+  "nehirAreaFinanceToday": "{count, plural, =1{आज 1 लेन-देन} other{आज {count} लेन-देन}}",
   "@nehirAreaFinanceToday": {
     "placeholders": {
       "count": {
@@ -5971,7 +5971,7 @@
       }
     }
   },
-  "nehirAreaHealthToday": "{count, plural, =1{1 health record today} other{{count} health records today}}",
+  "nehirAreaHealthToday": "{count, plural, =1{आज 1 स्वास्थ्य रिकॉर्ड} other{आज {count} स्वास्थ्य रिकॉर्ड}}",
   "@nehirAreaHealthToday": {
     "placeholders": {
       "count": {
@@ -5979,7 +5979,7 @@
       }
     }
   },
-  "nehirAreaLifeRoutines": "{count, plural, =1{1 active routine} other{{count} active routines}}",
+  "nehirAreaLifeRoutines": "{count, plural, =1{1 सक्रिय दिनचर्या} other{{count} सक्रिय दिनचर्याएँ}}",
   "@nehirAreaLifeRoutines": {
     "placeholders": {
       "count": {
@@ -5987,7 +5987,7 @@
       }
     }
   },
-  "nehirAreasNote": "Opens the existing area screen; your records stay where they are.",
+  "nehirAreasNote": "मौजूदा क्षेत्र स्क्रीन खुलती है; आपके रिकॉर्ड वहीं रहते हैं जहाँ वे हैं।",
   "importPdfFormatNote": "PDF statements with selectable text are read on your device too; scanned PDFs are not supported.",
   "importPdfNoText": "No text found in this PDF. It may be a scan, and LifeOS does not do OCR.",
   "importPdfNoRows": "No lines with a date and an amount were found in this PDF.",
@@ -6001,11 +6001,11 @@
       }
     }
   },
-  "nehirChangesTitle": "Changes",
-  "nehirChangesPeriodLabel": "Time range",
-  "nehirChangesPeriodWeek": "Last week",
-  "nehirChangesPeriodMonth": "This month",
-  "nehirChangesRecordDays": "{count, plural, =1{1 day with records in this range} other{{count} days with records in this range}}",
+  "nehirChangesTitle": "बदलाव",
+  "nehirChangesPeriodLabel": "समय सीमा",
+  "nehirChangesPeriodWeek": "पिछला सप्ताह",
+  "nehirChangesPeriodMonth": "इस महीने",
+  "nehirChangesRecordDays": "{count, plural, =1{इस सीमा में 1 दिन रिकॉर्ड वाला} other{इस सीमा में {count} दिन रिकॉर्ड वाले}}",
   "@nehirChangesRecordDays": {
     "placeholders": {
       "count": {
@@ -6013,8 +6013,8 @@
       }
     }
   },
-  "nehirChangesSourceRecords": "Source: measurement records",
-  "nehirChangesSourcePairDays": "{count, plural, =1{Source: 1 shared day} other{Source: {count} shared days}}",
+  "nehirChangesSourceRecords": "स्रोत: माप रिकॉर्ड",
+  "nehirChangesSourcePairDays": "{count, plural, =1{स्रोत: 1 साझा दिन} other{स्रोत: {count} साझा दिन}}",
   "@nehirChangesSourcePairDays": {
     "placeholders": {
       "count": {
@@ -6022,13 +6022,38 @@
       }
     }
   },
-  "nehirChangesConfCounted": "Confidence: counted from records",
-  "nehirChangesConfStrong": "Confidence: high",
-  "nehirChangesConfCandidate": "Confidence: candidate",
-  "nehirChangesRelationLabel": "Possible relation (not causal)",
-  "nehirChangesNoDiff": "Comparison with the previous range is not available yet; only what can be counted from records is shown here.",
-  "nehirChangesEmpty": "No records to show in this range. They appear here as you add records.",
-  "nehirChangesMismatchLabel": "Inconsistency",
+  "nehirChangesConfCounted": "भरोसा: रिकॉर्ड से गिना गया",
+  "nehirChangesConfStrong": "भरोसा: उच्च",
+  "nehirChangesConfCandidate": "भरोसा: उम्मीदवार",
+  "nehirChangesRelationLabel": "संभावित संबंध (कारण नहीं)",
+  "nehirChangesNoDiff": "पिछली सीमा से तुलना अभी उपलब्ध नहीं है; यहाँ केवल वही दिखता है जिसे रिकॉर्ड से गिना जा सकता है।",
+  "nehirChangesEmpty": "इस सीमा में दिखाने के लिए कोई रिकॉर्ड नहीं है। रिकॉर्ड जोड़ने पर वे यहाँ दिखेंगे।",
+  "nehirChangesMismatchLabel": "असंगति",
+  "lifeStringsChatAdd": "चैट में जोड़ें",
+  "lifeStringsChatReply": "चैट में जवाब दें",
+  "lifeStringsChatFix": "चैट में सुधारें",
+  "lifeStringsChatAsk": "चैट में पूछें",
+  "lifeStringsNotMedical": "यह चिकित्सीय सलाह नहीं है।",
+  "lifeStringsNotInvestment": "यह निवेश सलाह नहीं है।",
+  "lifeStringsCorrelationNote": "पैटर्न सहसंबंध हैं, कारण नहीं। यह निदान या सलाह नहीं, बल्कि देखने लायक एक संकेत है।",
+  "lifeStringsToday": "आज",
+  "lifeStringsGoalsLabel": "आज के लक्ष्य",
+  "lifeStringsSearch": "खोजें",
+  "lifeStringsTasksProgress": "पूरे हुए कार्य {pct}%",
+  "lifeStringsTasksName": "दैनिक कार्य",
+  "lifeStringsWaterName": "पानी",
+  "lifeStringsCaloriesIn": "ली गई कैलोरी",
+  "lifeStringsTasksValue": "{done} / {total} कार्य",
+  "lifeStringsRoutines": "दिनचर्या",
+  "lifeStringsRoutinesDone": "{done} / {total} पूरे",
+  "lifeStringsRoutinesEmpty": "अभी कोई दिनचर्या नहीं।",
+  "lifeStringsTasksTitle": "आज के कार्य",
+  "lifeStringsDiscover": "एक्सप्लोर करें",
+  "lifeStringsAreaCount": "{n} क्षेत्र",
+  "lifeStringsInsights": "अंतर्दृष्टि",
+  "lifeStringsPatternsTag": "पैटर्न",
+  "lifeStringsInsightTag": "अंतर्दृष्टि",
+  "lifeStringsSuggestionTag": "सुझाव",
   "financeForecastTitle": "अगले 30/90 दिन",
   "financeForecastRowSub": "आपके रिकॉर्ड पर आधारित अनुमान",
   "financeForecastRange30": "30 दिन",

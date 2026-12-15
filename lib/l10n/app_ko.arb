@@ -5881,12 +5881,12 @@
   "todayFocusSave": "저장",
   "todayFocusSaved": "집중 영역을 저장했어요",
   "todayFocusOnbTitle": "오늘에서 무엇을 먼저 보여 줄까요? (선택)",
-  "nehirAxisPast": "Past",
-  "nehirAxisNow": "Now",
-  "nehirAxisFuture": "Upcoming",
-  "nehirAxisDayEnd": "End of day",
-  "nehirAxisTimed": "Timed",
-  "nehirTomorrowRows": "Tomorrow · {n} items",
+  "nehirAxisPast": "지난 일",
+  "nehirAxisNow": "지금",
+  "nehirAxisFuture": "예정",
+  "nehirAxisDayEnd": "하루 끝",
+  "nehirAxisTimed": "시간 지정",
+  "nehirTomorrowRows": "내일 · {n}개",
   "@nehirTomorrowRows": {
     "placeholders": {
       "n": {
@@ -5894,29 +5894,29 @@
       }
     }
   },
-  "nehirTomorrowNone": "Tomorrow · nothing planned",
-  "nehirEmptyPlan": "Nothing planned today.",
-  "nehirSaySomething": "You can say:",
+  "nehirTomorrowNone": "내일 · 계획 없음",
+  "nehirEmptyPlan": "오늘 계획된 일이 없어요.",
+  "nehirSaySomething": "이렇게 말해 보세요:",
   "nehirExample1": "I have a doctor appointment tomorrow",
   "nehirExample2": "My bills in the next 14 days?",
   "nehirExample3": "Any device with a warranty ending soon?",
-  "nehirMood": "Mood",
-  "nehirJournalHint": "Journal… what is on your mind?",
-  "nehirJournalSave": "Save",
-  "nehirJournalSaved": "Journal saved",
-  "nehirJournalReadOnly": "Journal can only be written today; this day is view-only.",
-  "nehirJournalNone": "No journal for this day.",
-  "nehirMore": "More",
-  "nehirArchive": "Archive — past days",
-  "nehirPrograms": "Programs",
-  "nehirAiJournal": "AI journal",
-  "nehirZReport": "Z-report",
-  "nehirQuickTooltip": "Quick entry",
-  "nehirQuickTitle": "Quick entry",
-  "nehirQuickNote": "Manual entry. Main way: Tell or ask.",
-  "nehirSummaryTitle": "Day summary",
-  "nehirSummaryNone": "Nothing recorded for this day.",
-  "nehirSummaryRoutines": "Routines: {done} of {total} done",
+  "nehirMood": "기분",
+  "nehirJournalHint": "일기… 지금 무슨 생각을 하고 있나요?",
+  "nehirJournalSave": "저장",
+  "nehirJournalSaved": "일기를 저장했어요",
+  "nehirJournalReadOnly": "일기는 오늘만 쓸 수 있어요. 이 날은 보기만 가능해요.",
+  "nehirJournalNone": "이 날의 일기가 없어요.",
+  "nehirMore": "더 보기",
+  "nehirArchive": "보관함 — 지난 날",
+  "nehirPrograms": "프로그램",
+  "nehirAiJournal": "AI 일기",
+  "nehirZReport": "Z 리포트",
+  "nehirQuickTooltip": "빠른 기록",
+  "nehirQuickTitle": "빠른 기록",
+  "nehirQuickNote": "직접 입력이에요. 기본 방법: 말하거나 물어보세요.",
+  "nehirSummaryTitle": "하루 요약",
+  "nehirSummaryNone": "이 날 기록된 내용이 없어요.",
+  "nehirSummaryRoutines": "루틴: {total}개 중 {done}개 완료",
   "@nehirSummaryRoutines": {
     "placeholders": {
       "done": {
@@ -5927,7 +5927,7 @@
       }
     }
   },
-  "nehirSummaryRecords": "Confirmed records: {n}",
+  "nehirSummaryRecords": "확인된 기록: {n}개",
   "@nehirSummaryRecords": {
     "placeholders": {
       "n": {
@@ -5935,7 +5935,7 @@
       }
     }
   },
-  "nehirSummaryWater": "Water: {ml} ml",
+  "nehirSummaryWater": "물: {ml} mL",
   "@nehirSummaryWater": {
     "placeholders": {
       "ml": {
@@ -5943,27 +5943,27 @@
       }
     }
   },
-  "nehirWaterTitle": "Water",
-  "nehirWaterAdd250": "+250 ml",
-  "nehirWaterAdd500": "+500 ml",
-  "nehirWaterTodayOnly": "Water can only be added today.",
-  "nehirJumpTomorrow": "Tomorrow",
-  "nehirJumpNextWeek": "Next week",
-  "nehirJumpNextMonth": "Next month",
-  "nehirJumpClose": "Close",
-  "nehirPrevMonth": "Previous month",
-  "nehirNextMonth": "Next month",
-  "nehirPrevWeek": "Previous week",
-  "nehirNextWeek": "Next week",
-  "nehirWeeklySummary": "Weekly summary",
-  "nehirMonthlyDigest": "Monthly digest",
-  "nehirCellToday": "today",
-  "nehirAmendKeepsOld": "The old value stays in the edit history.",
-  "nehirAmendSaved": "Correction saved; the old value is in the history.",
-  "nehirAmendFailed": "Could not save the correction; the record is unchanged.",
-  "nehirAmendNotForKind": "Measurement and finance records are also written to other screens, so they can't be corrected here; edit them on the matching screen.",
-  "nehirAmendFuture": "A completed record (receipt) can't be moved to a future date.",
-  "nehirAreaFinanceToday": "{count, plural, =1{1 transaction today} other{{count} transactions today}}",
+  "nehirWaterTitle": "물",
+  "nehirWaterAdd250": "+250 mL",
+  "nehirWaterAdd500": "+500 mL",
+  "nehirWaterTodayOnly": "물은 오늘만 추가할 수 있어요.",
+  "nehirJumpTomorrow": "내일",
+  "nehirJumpNextWeek": "다음 주",
+  "nehirJumpNextMonth": "다음 달",
+  "nehirJumpClose": "닫기",
+  "nehirPrevMonth": "이전 달",
+  "nehirNextMonth": "다음 달",
+  "nehirPrevWeek": "이전 주",
+  "nehirNextWeek": "다음 주",
+  "nehirWeeklySummary": "주간 요약",
+  "nehirMonthlyDigest": "월간 요약",
+  "nehirCellToday": "오늘",
+  "nehirAmendKeepsOld": "이전 값은 수정 기록에 남아요.",
+  "nehirAmendSaved": "수정 내용을 저장했어요. 이전 값은 기록에 있어요.",
+  "nehirAmendFailed": "수정 내용을 저장하지 못했어요. 기록은 그대로예요.",
+  "nehirAmendNotForKind": "측정 및 금융 기록은 다른 화면에도 저장되므로 여기서 수정할 수 없어요. 해당 화면에서 수정해 주세요.",
+  "nehirAmendFuture": "완료된 기록(영수증)은 미래 날짜로 옮길 수 없어요.",
+  "nehirAreaFinanceToday": "{count, plural, =1{오늘 거래 1건} other{오늘 거래 {count}건}}",
   "@nehirAreaFinanceToday": {
     "placeholders": {
       "count": {
@@ -5971,7 +5971,7 @@
       }
     }
   },
-  "nehirAreaHealthToday": "{count, plural, =1{1 health record today} other{{count} health records today}}",
+  "nehirAreaHealthToday": "{count, plural, =1{오늘 건강 기록 1건} other{오늘 건강 기록 {count}건}}",
   "@nehirAreaHealthToday": {
     "placeholders": {
       "count": {
@@ -5979,7 +5979,7 @@
       }
     }
   },
-  "nehirAreaLifeRoutines": "{count, plural, =1{1 active routine} other{{count} active routines}}",
+  "nehirAreaLifeRoutines": "{count, plural, =1{활성 루틴 1개} other{활성 루틴 {count}개}}",
   "@nehirAreaLifeRoutines": {
     "placeholders": {
       "count": {
@@ -5987,7 +5987,7 @@
       }
     }
   },
-  "nehirAreasNote": "Opens the existing area screen; your records stay where they are.",
+  "nehirAreasNote": "기존 영역 화면을 열어요. 기록은 있던 자리에 그대로 있어요.",
   "importPdfFormatNote": "PDF statements with selectable text are read on your device too; scanned PDFs are not supported.",
   "importPdfNoText": "No text found in this PDF. It may be a scan, and LifeOS does not do OCR.",
   "importPdfNoRows": "No lines with a date and an amount were found in this PDF.",
@@ -6001,11 +6001,11 @@
       }
     }
   },
-  "nehirChangesTitle": "Changes",
-  "nehirChangesPeriodLabel": "Time range",
-  "nehirChangesPeriodWeek": "Last week",
-  "nehirChangesPeriodMonth": "This month",
-  "nehirChangesRecordDays": "{count, plural, =1{1 day with records in this range} other{{count} days with records in this range}}",
+  "nehirChangesTitle": "변화",
+  "nehirChangesPeriodLabel": "기간",
+  "nehirChangesPeriodWeek": "지난주",
+  "nehirChangesPeriodMonth": "이번 달",
+  "nehirChangesRecordDays": "{count, plural, =1{이 기간 중 기록이 있는 날: 1일} other{이 기간 중 기록이 있는 날: {count}일}}",
   "@nehirChangesRecordDays": {
     "placeholders": {
       "count": {
@@ -6013,8 +6013,8 @@
       }
     }
   },
-  "nehirChangesSourceRecords": "Source: measurement records",
-  "nehirChangesSourcePairDays": "{count, plural, =1{Source: 1 shared day} other{Source: {count} shared days}}",
+  "nehirChangesSourceRecords": "출처: 측정 기록",
+  "nehirChangesSourcePairDays": "{count, plural, =1{출처: 공통 날짜 1일} other{출처: 공통 날짜 {count}일}}",
   "@nehirChangesSourcePairDays": {
     "placeholders": {
       "count": {
@@ -6022,13 +6022,38 @@
       }
     }
   },
-  "nehirChangesConfCounted": "Confidence: counted from records",
-  "nehirChangesConfStrong": "Confidence: high",
-  "nehirChangesConfCandidate": "Confidence: candidate",
-  "nehirChangesRelationLabel": "Possible relation (not causal)",
-  "nehirChangesNoDiff": "Comparison with the previous range is not available yet; only what can be counted from records is shown here.",
-  "nehirChangesEmpty": "No records to show in this range. They appear here as you add records.",
-  "nehirChangesMismatchLabel": "Inconsistency",
+  "nehirChangesConfCounted": "신뢰도: 기록에서 집계",
+  "nehirChangesConfStrong": "신뢰도: 높음",
+  "nehirChangesConfCandidate": "신뢰도: 후보",
+  "nehirChangesRelationLabel": "가능한 관계(인과 아님)",
+  "nehirChangesNoDiff": "이전 기간과의 비교는 아직 없어요. 여기에는 기록에서 집계할 수 있는 것만 표시돼요.",
+  "nehirChangesEmpty": "이 기간에 표시할 기록이 없어요. 기록을 추가하면 여기에 나타나요.",
+  "nehirChangesMismatchLabel": "불일치",
+  "lifeStringsChatAdd": "채팅에서 추가",
+  "lifeStringsChatReply": "채팅에서 답장",
+  "lifeStringsChatFix": "채팅에서 수정",
+  "lifeStringsChatAsk": "채팅에서 질문",
+  "lifeStringsNotMedical": "의학적 조언이 아닙니다.",
+  "lifeStringsNotInvestment": "투자 조언이 아닙니다.",
+  "lifeStringsCorrelationNote": "패턴은 상관관계일 뿐 원인이 아닙니다. 진단이나 조언이 아니라 지켜볼 만한 신호입니다.",
+  "lifeStringsToday": "오늘",
+  "lifeStringsGoalsLabel": "오늘의 목표",
+  "lifeStringsSearch": "검색",
+  "lifeStringsTasksProgress": "완료한 작업 {pct}%",
+  "lifeStringsTasksName": "일일 작업",
+  "lifeStringsWaterName": "물",
+  "lifeStringsCaloriesIn": "섭취 칼로리",
+  "lifeStringsTasksValue": "작업 {done} / {total}개",
+  "lifeStringsRoutines": "루틴",
+  "lifeStringsRoutinesDone": "{done} / {total} 완료",
+  "lifeStringsRoutinesEmpty": "아직 루틴이 없습니다.",
+  "lifeStringsTasksTitle": "오늘의 작업",
+  "lifeStringsDiscover": "탐색",
+  "lifeStringsAreaCount": "영역 {n}개",
+  "lifeStringsInsights": "인사이트",
+  "lifeStringsPatternsTag": "패턴",
+  "lifeStringsInsightTag": "인사이트",
+  "lifeStringsSuggestionTag": "제안",
   "financeForecastTitle": "앞으로 30/90일",
   "financeForecastRowSub": "기록 기반 예상",
   "financeForecastRange30": "30일",
