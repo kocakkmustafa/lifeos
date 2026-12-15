@@ -209,6 +209,13 @@
     }
   },
   "brainInsightNotCausation": "Korelasi, bukan sebab akibat — sinyal yang layak diamati, bukan diagnosis.",
+  "brainInsightConfHigh": "Keyakinan tinggi",
+  "brainInsightConfMedium": "Keyakinan sedang",
+  "brainInsightConfLow": "Keyakinan rendah",
+  "brainInsightConfUncertain": "Belum pasti",
+  "brainInsightConfDays": "{n} hari data",
+  "brainInsightConfInsufficient": "Data belum cukup ({n} hari) — tidak ada hubungan yang diklaim",
+  "brainInsightConfNotCausationShort": "Hubungan, bukan sebab",
   "brainInsightSentenceLaggedPositive": "Setelah hari dengan \"{a}\" lebih tinggi, \"{b}\" cenderung lebih tinggi keesokan harinya.",
   "brainInsightSentenceLaggedNegative": "Setelah hari dengan \"{a}\" lebih tinggi, \"{b}\" cenderung lebih rendah keesokan harinya.",
   "brainInsightDetailInterval": "Rentang 95% untuk r: {low} hingga {high}.",

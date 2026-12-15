@@ -233,6 +233,25 @@
     }
   },
   "brainInsightNotCausation": "Correlation, not causation — a signal worth watching, not a diagnosis.",
+  "brainInsightConfHigh": "High confidence",
+  "brainInsightConfMedium": "Medium confidence",
+  "brainInsightConfLow": "Low confidence",
+  "brainInsightConfUncertain": "Uncertain",
+  "brainInsightConfDays": "{n} days of data",
+  "@brainInsightConfDays": {
+    "description": "Number of matched days of data behind a relationship (n). Shown on the insight card.",
+    "placeholders": {
+      "n": {}
+    }
+  },
+  "brainInsightConfInsufficient": "Not enough data ({n} days) — no relationship claimed",
+  "@brainInsightConfInsufficient": {
+    "description": "Shown instead of an insight sentence when fewer than 14 matched days exist. Must not claim a relationship.",
+    "placeholders": {
+      "n": {}
+    }
+  },
+  "brainInsightConfNotCausationShort": "A relationship, not a cause",
   "brainInsightSentenceLaggedPositive": "After a day with higher \"{a}\", \"{b}\" tends to be higher the next day.",
   "@brainInsightSentenceLaggedPositive": {
     "description": "Insight sentence for a next-day (lag 1) positive association. Never implies causation.",

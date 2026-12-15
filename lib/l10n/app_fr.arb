@@ -209,6 +209,13 @@
     }
   },
   "brainInsightNotCausation": "Corrélation, et non causalité : un signal à observer, pas un diagnostic.",
+  "brainInsightConfHigh": "Confiance élevée",
+  "brainInsightConfMedium": "Confiance moyenne",
+  "brainInsightConfLow": "Confiance faible",
+  "brainInsightConfUncertain": "Incertain",
+  "brainInsightConfDays": "{n} jours de données",
+  "brainInsightConfInsufficient": "Données insuffisantes ({n} jours) — aucune relation affirmée",
+  "brainInsightConfNotCausationShort": "Une relation, pas une cause",
   "brainInsightSentenceLaggedPositive": "Après une journée où « {a} » est plus élevé, « {b} » tend à être plus élevé le lendemain.",
   "brainInsightSentenceLaggedNegative": "Après une journée où « {a} » est plus élevé, « {b} » tend à être plus bas le lendemain.",
   "brainInsightDetailInterval": "Intervalle à 95 % pour r : {low} à {high}.",

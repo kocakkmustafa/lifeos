@@ -445,6 +445,31 @@ class AppLocalizationsEn extends AppLocalizations {
       'Correlation, not causation — a signal worth watching, not a diagnosis.';
 
   @override
+  String get brainInsightConfHigh => 'High confidence';
+
+  @override
+  String get brainInsightConfMedium => 'Medium confidence';
+
+  @override
+  String get brainInsightConfLow => 'Low confidence';
+
+  @override
+  String get brainInsightConfUncertain => 'Uncertain';
+
+  @override
+  String brainInsightConfDays(Object n) {
+    return '$n days of data';
+  }
+
+  @override
+  String brainInsightConfInsufficient(Object n) {
+    return 'Not enough data ($n days) — no relationship claimed';
+  }
+
+  @override
+  String get brainInsightConfNotCausationShort => 'A relationship, not a cause';
+
+  @override
   String brainInsightSentenceLaggedPositive(Object a, Object b) {
     return 'After a day with higher \"$a\", \"$b\" tends to be higher the next day.';
   }

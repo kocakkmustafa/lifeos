@@ -209,6 +209,13 @@
     }
   },
   "brainInsightNotCausation": "Correlazione, non causalità: un segnale da osservare, non una diagnosi.",
+  "brainInsightConfHigh": "Fiducia alta",
+  "brainInsightConfMedium": "Fiducia media",
+  "brainInsightConfLow": "Fiducia bassa",
+  "brainInsightConfUncertain": "Incerto",
+  "brainInsightConfDays": "{n} giorni di dati",
+  "brainInsightConfInsufficient": "Dati insufficienti ({n} giorni): nessuna relazione affermata",
+  "brainInsightConfNotCausationShort": "Una relazione, non una causa",
   "brainInsightSentenceLaggedPositive": "Dopo un giorno con \"{a}\" più alto, \"{b}\" tende a essere più alto il giorno dopo.",
   "brainInsightSentenceLaggedNegative": "Dopo un giorno con \"{a}\" più alto, \"{b}\" tende a essere più basso il giorno dopo.",
   "brainInsightDetailInterval": "Intervallo al 95% per r: da {low} a {high}.",

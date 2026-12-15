@@ -209,6 +209,13 @@
     }
   },
   "brainInsightNotCausation": "相関であり、因果関係ではありません。注目する価値のある傾向であって、診断ではありません。",
+  "brainInsightConfHigh": "信頼度：高",
+  "brainInsightConfMedium": "信頼度：中",
+  "brainInsightConfLow": "信頼度：低",
+  "brainInsightConfUncertain": "不確実",
+  "brainInsightConfDays": "{n}日分のデータ",
+  "brainInsightConfInsufficient": "データ不足（{n}日）— 関係は主張しません",
+  "brainInsightConfNotCausationShort": "関係であり、原因ではありません",
   "brainInsightSentenceLaggedPositive": "「{a}」が高かった翌日は、「{b}」も高くなる傾向があります。",
   "brainInsightSentenceLaggedNegative": "「{a}」が高かった翌日は、「{b}」が低くなる傾向があります。",
   "brainInsightDetailInterval": "r の95%範囲：{low}〜{high}。",

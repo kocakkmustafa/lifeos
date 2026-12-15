@@ -206,6 +206,13 @@
     }
   },
   "brainInsightNotCausation": "Korelasyon, nedensellik değil — teşhis değil, izlemeye değer bir sinyal.",
+  "brainInsightConfHigh": "Yüksek güven",
+  "brainInsightConfMedium": "Orta güven",
+  "brainInsightConfLow": "Düşük güven",
+  "brainInsightConfUncertain": "Belirsiz",
+  "brainInsightConfDays": "{n} gün veri",
+  "brainInsightConfInsufficient": "Yetersiz veri ({n} gün) — ilişki iddia edilmez",
+  "brainInsightConfNotCausationShort": "İlişki, neden değil",
   "brainInsightSentenceLaggedPositive": "\"{a}\" yüksek olan günün ertesinde \"{b}\" da yüksek olma eğiliminde.",
   "brainInsightSentenceLaggedNegative": "\"{a}\" yüksek olan günün ertesinde \"{b}\" düşük olma eğiliminde.",
   "brainInsightDetailInterval": "r için %95 aralığı: {low} ile {high} arası.",

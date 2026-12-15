@@ -447,6 +447,31 @@ class AppLocalizationsTr extends AppLocalizations {
       'Korelasyon, nedensellik değil — teşhis değil, izlemeye değer bir sinyal.';
 
   @override
+  String get brainInsightConfHigh => 'Yüksek güven';
+
+  @override
+  String get brainInsightConfMedium => 'Orta güven';
+
+  @override
+  String get brainInsightConfLow => 'Düşük güven';
+
+  @override
+  String get brainInsightConfUncertain => 'Belirsiz';
+
+  @override
+  String brainInsightConfDays(Object n) {
+    return '$n gün veri';
+  }
+
+  @override
+  String brainInsightConfInsufficient(Object n) {
+    return 'Yetersiz veri ($n gün) — ilişki iddia edilmez';
+  }
+
+  @override
+  String get brainInsightConfNotCausationShort => 'İlişki, neden değil';
+
+  @override
   String brainInsightSentenceLaggedPositive(Object a, Object b) {
     return '\"$a\" yüksek olan günün ertesinde \"$b\" da yüksek olma eğiliminde.';
   }

@@ -446,6 +446,31 @@ class AppLocalizationsHi extends AppLocalizations {
       'यह सहसंबंध है, कारण का प्रमाण नहीं — ध्यान देने योग्य संकेत है, निदान नहीं।';
 
   @override
+  String get brainInsightConfHigh => 'उच्च भरोसा';
+
+  @override
+  String get brainInsightConfMedium => 'मध्यम भरोसा';
+
+  @override
+  String get brainInsightConfLow => 'कम भरोसा';
+
+  @override
+  String get brainInsightConfUncertain => 'अनिश्चित';
+
+  @override
+  String brainInsightConfDays(Object n) {
+    return '$n दिन का डेटा';
+  }
+
+  @override
+  String brainInsightConfInsufficient(Object n) {
+    return 'डेटा अपर्याप्त ($n दिन) — कोई संबंध नहीं बताया जा रहा';
+  }
+
+  @override
+  String get brainInsightConfNotCausationShort => 'संबंध है, कारण नहीं';
+
+  @override
   String brainInsightSentenceLaggedPositive(Object a, Object b) {
     return 'जिस दिन \"$a\" ज़्यादा हो, उसके अगले दिन \"$b\" अक्सर ज़्यादा रहता है।';
   }

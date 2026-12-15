@@ -421,6 +421,31 @@ class AppLocalizationsKo extends AppLocalizations {
       '인과관계가 아닌 상관관계입니다. 살펴볼 만한 신호이며 진단은 아닙니다.';
 
   @override
+  String get brainInsightConfHigh => '신뢰도 높음';
+
+  @override
+  String get brainInsightConfMedium => '신뢰도 보통';
+
+  @override
+  String get brainInsightConfLow => '신뢰도 낮음';
+
+  @override
+  String get brainInsightConfUncertain => '불확실';
+
+  @override
+  String brainInsightConfDays(Object n) {
+    return '$n일치 데이터';
+  }
+
+  @override
+  String brainInsightConfInsufficient(Object n) {
+    return '데이터 부족($n일) — 관계를 주장하지 않습니다';
+  }
+
+  @override
+  String get brainInsightConfNotCausationShort => '원인이 아니라 관계입니다';
+
+  @override
   String brainInsightSentenceLaggedPositive(Object a, Object b) {
     return '\"$a\"이(가) 높았던 다음 날에는 \"$b\"도 높은 경향이 있습니다.';
   }

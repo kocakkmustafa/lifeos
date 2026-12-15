@@ -413,6 +413,31 @@ class AppLocalizationsZh extends AppLocalizations {
   String get brainInsightNotCausation => '这是相关性，而非因果关系——是值得观察的信号，不是诊断。';
 
   @override
+  String get brainInsightConfHigh => '置信度高';
+
+  @override
+  String get brainInsightConfMedium => '置信度中';
+
+  @override
+  String get brainInsightConfLow => '置信度低';
+
+  @override
+  String get brainInsightConfUncertain => '不确定';
+
+  @override
+  String brainInsightConfDays(Object n) {
+    return '$n天数据';
+  }
+
+  @override
+  String brainInsightConfInsufficient(Object n) {
+    return '数据不足（$n天）——不作关系判断';
+  }
+
+  @override
+  String get brainInsightConfNotCausationShort => '是关联，不是原因';
+
+  @override
   String brainInsightSentenceLaggedPositive(Object a, Object b) {
     return '“$a”较高的第二天，“$b”往往也较高。';
   }
@@ -14523,6 +14548,31 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get brainInsightNotCausation => '这是相关性，而非因果关系——是值得观察的信号，不是诊断。';
+
+  @override
+  String get brainInsightConfHigh => '置信度高';
+
+  @override
+  String get brainInsightConfMedium => '置信度中';
+
+  @override
+  String get brainInsightConfLow => '置信度低';
+
+  @override
+  String get brainInsightConfUncertain => '不确定';
+
+  @override
+  String brainInsightConfDays(Object n) {
+    return '$n天数据';
+  }
+
+  @override
+  String brainInsightConfInsufficient(Object n) {
+    return '数据不足（$n天）——不作关系判断';
+  }
+
+  @override
+  String get brainInsightConfNotCausationShort => '是关联，不是原因';
 
   @override
   String brainInsightSentenceLaggedPositive(Object a, Object b) {
