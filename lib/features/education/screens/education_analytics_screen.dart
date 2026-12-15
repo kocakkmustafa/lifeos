@@ -7,6 +7,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 
+import 'package:lifeos/core/services/streak_preferences.dart';
 import 'package:lifeos/features/education/domain/services/study_log_service.dart';
 import 'package:lifeos/features/routines/domain/routine_frequency_label.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
@@ -52,6 +53,8 @@ class EducationAnalyticsScreen extends ConsumerWidget {
     final s = LifeStrings.of(context);
     final p = LifePalette.of(context);
     final async = ref.watch(educationRangeStatsProvider);
+    final showStreak =
+        ref.watch(streakPreferencesProvider).value?.enabled ?? false;
     return LifeScreenScaffold(
       title: s.eduAnalyticsTitle,
       showBack: true,
@@ -109,10 +112,12 @@ class EducationAnalyticsScreen extends ConsumerWidget {
                 label: s.eduAnalyticsHeroLabel,
                 value: s.eduDuration(stats.totalMinutes),
                 stats: [
-                  LifeHeroStat(
-                    s.eduAnalyticsStreak,
-                    s.eduDays(stats.streakDays),
-                  ),
+                  // D5 (LIFE-130): seri yalnız tercih açıkken görünür.
+                  if (showStreak)
+                    LifeHeroStat(
+                      s.eduAnalyticsStreak,
+                      s.eduDays(stats.streakDays),
+                    ),
                   LifeHeroStat(
                     s.eduAnalyticsActiveDays,
                     s.eduDays(stats.activeDays),

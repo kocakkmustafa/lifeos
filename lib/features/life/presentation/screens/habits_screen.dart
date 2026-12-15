@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'package:lifeos/core/services/streak_preferences.dart';
 import 'package:lifeos/features/life/domain/models/habit_models.dart';
 import 'package:lifeos/features/life/providers/habit_provider.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
@@ -21,6 +22,9 @@ class HabitsScreen extends ConsumerWidget {
     final state = ref.watch(habitProvider);
     final s = LifeStrings.of(context);
     final p = LifePalette.of(context);
+    // D5 (LIFE-130): seri sayısı yalnız tercih açıkken görünür.
+    final showStreak =
+        ref.watch(streakPreferencesProvider).value?.enabled ?? false;
 
     return LifeScreenScaffold(
       title: AppLocalizations.of(context)!.lifeHabitsTitle,
@@ -60,6 +64,7 @@ class HabitsScreen extends ConsumerWidget {
                             state.todayStatus[state.habits[i].id] ?? false,
                             state.stats[state.habits[i].id],
                             last: i == state.habits.length - 1,
+                            showStreak: showStreak,
                           ),
                       ],
                     ),
@@ -78,6 +83,7 @@ class HabitsScreen extends ConsumerWidget {
     bool done,
     HabitStats? stats, {
     required bool last,
+    required bool showStreak,
   }) {
     final p = LifePalette.of(context);
     final s = LifeStrings.of(context);
@@ -104,7 +110,7 @@ class HabitsScreen extends ConsumerWidget {
       trailing: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          if (streak > 0) ...[
+          if (showStreak && streak > 0) ...[
             Text(
               s.streakDays(streak),
               style: LifeType.numCaption(context).copyWith(color: p.accentText),

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'package:lifeos/core/services/streak_preferences.dart';
 import 'package:lifeos/features/monthly/monthly_summary_providers.dart';
 import 'package:lifeos/features/monthly/presentation/monthly_provider.dart';
 import 'package:lifeos/core/utils/icon_resolver.dart';
@@ -56,7 +57,14 @@ class MonthlyScreen extends ConsumerWidget {
       child: ListView(
         padding: const EdgeInsets.fromLTRB(20, 16, 20, 32),
         children: [
-          _totalsCard(context, l10n, state),
+          _totalsCard(
+            context,
+            l10n,
+            state,
+            // D5 (LIFE-130): en iyi seri yalnız tercih açıkken görünür.
+            showStreak:
+                ref.watch(streakPreferencesProvider).value?.enabled ?? false,
+          ),
           const SizedBox(height: 14),
           // v2 L-070: özet motorunun aylık kolu buraya bağlandı.
           _MonthlyEngineSummary(
@@ -93,8 +101,9 @@ class MonthlyScreen extends ConsumerWidget {
   Widget _totalsCard(
     BuildContext context,
     AppLocalizations l10n,
-    MonthState state,
-  ) {
+    MonthState state, {
+    required bool showStreak,
+  }) {
     return LifeCard(
       child: Column(
         children: [
@@ -123,10 +132,11 @@ class MonthlyScreen extends ConsumerWidget {
                       ).copyWith(fontWeight: FontWeight.w600),
                     ),
                   ),
-                  Text(
-                    l10n.monthlyBestStreak(c.bestStreak),
-                    style: LifeType.numInline(context),
-                  ),
+                  if (showStreak)
+                    Text(
+                      l10n.monthlyBestStreak(c.bestStreak),
+                      style: LifeType.numInline(context),
+                    ),
                 ],
               ),
             ),

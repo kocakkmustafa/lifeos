@@ -6,7 +6,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:lifeos/domain/capture/capture_candidate.dart';
 import 'package:lifeos/features/nehir/nehir_eksen.dart';
 import 'package:lifeos/features/nehir/nehir_model.dart';
-import 'package:lifeos/features/nehir/nehir_strings.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
 
 import 'nehir_test_harness.dart';
@@ -74,7 +73,7 @@ void main() {
           body: SingleChildScrollView(
             child: NehirEksen(
               model: m,
-              strings: NehirStrings.tr,
+              strings: nehirTr,
               gunSonu: const SizedBox.shrink(),
               satirKarti: (r) => Text('SATIR:${r.id}', key: ValueKey(r.id)),
             ),
@@ -93,7 +92,7 @@ void main() {
           body: SingleChildScrollView(
             child: NehirEksen(
               model: m,
-              strings: NehirStrings.tr,
+              strings: nehirTr,
               gunSonu: const Text('YENIDEN'),
               satirKarti: (r) => Text('SATIR:${r.id}', key: ValueKey(r.id)),
             ),
