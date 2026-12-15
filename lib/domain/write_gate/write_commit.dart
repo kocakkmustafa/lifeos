@@ -4,7 +4,8 @@
 /// (2) adımlar idempotencyKey+adımNo ile idempotent, (3) `applied`. Adım
 /// hatasında ters plan uygulanır, günlük `rolledBack` (telafi de patlarsa
 /// `failed`). `Error` (ör. süreç çökmesi benzetimi) yakalanmaz: yarım kalan
-/// `intent` satırını `Recovery.run` kapatır. Recovery kilit almaz; araya yeni
+/// `intent` satırını `Recovery.run` kapatır. Recovery yalnız `journal:` ve
+/// kayıt silme kilidini alır (`rec:` hedef kilidini almaz); araya yeni
 /// yazım girmişse geri alma o hedefe dokunmaz (koşullu geri alma, aşağıda).
 /// Sürdürme yalnız günlüğe birebir uyan planla yapılır; uymayan plan çalışmaz,
 /// günlük plansız geri alınır.
@@ -155,9 +156,9 @@ Future<_TargetState> _classify(StoreExecutor ex, Map<String, Object?> e) async {
 /// hedefleri okuyup sınıflar; araya girilmiş hedeflerin listesini döner
 /// (boş = temiz). Hep-ya-hiç: tek hedef bile araya girilmişse çağıranlar
 /// HİÇBİR hedefe yazmaz.
-/// Sınırlar (belgeli): (1) Recovery kilitsizdir, okuma ile yazma arasında
-/// başka yazım girebilir (TOCTOU); açılışta commit'lerden önce tek başına
-/// çalıştığı varsayılır. (2) Drift parmak izi revision+recordedAt+id'dir:
+/// Sınırlar (belgeli): (1) Recovery `rec:` hedef kilidini almaz, okuma ile
+/// yazma arasında başka bir commit'in yazımı girebilir (TOCTOU); kalıcı silme
+/// ise kayıt silme kilidiyle serileşir (LIFE-099 c2b2). (2) Drift parmak izi revision+recordedAt+id'dir:
 /// aynı ms'de sil+yeniden oluştur (revision 1) ayırt edilemez. (3) brain yükü
 /// yalnız {kind, localDay}'dir; aynı değeri yazan araya giren yazım ayırt
 /// edilemez, bu yüzden denetim hedefler arası hep-ya-hiçtir.

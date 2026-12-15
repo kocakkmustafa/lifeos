@@ -46,6 +46,8 @@ class Recovery {
   /// artık intent/compensating değilse geçilir. Böylece listeleme ile işleme
   /// arasına giren kalıcı silme (ters bilgi boşaltma) eski satırla
   /// diriltilmez. Kilit içi yol (runSteps/compensate) kilit almaz.
+  /// [planFor] de kilit içinde çağrılır: `commitPlan` ya da `writeGateLock`
+  /// çağırmamalıdır (kilit yeniden girişli değildir; kendi kendine kilitlenir).
   static Future<RecoveryReport> runDetailed(
     StoreExecutor ex,
     PendingPlanLookup planFor,
