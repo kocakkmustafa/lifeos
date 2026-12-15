@@ -51,7 +51,10 @@ for url in \
   "postgresql://postgres@127.0.0.1.example.com:54322/postgres" \
   "postgresql:///postgres?host=db.example.com" \
   "host=127.0.0.1 port=54322 dbname=postgres" \
-  "mysql://postgres@127.0.0.1:3306/postgres"; do
+  "mysql://postgres@127.0.0.1:3306/postgres" \
+  "postgresql://127.0.0.1@evil.example/postgres" \
+  "postgresql://postgres@127.0.0.1:54322/postgres?sslmode=disable" \
+  "postgresql://postgres@LOCALHOST.example.com:54322/postgres"; do
   rm -f "$WORK/psql.log"
   check "refuse $url" 3 "$(rls "$url")"
   check "psql not reached for $url" absent \
@@ -122,12 +125,17 @@ check "old provider pattern still flagged" 1 \
 } > "$WORK/straddle.bin"
 check "service_role JWT across chunk boundary" 1 "$(scan "$WORK/straddle.bin")"
 
-# Inside an archive the extracted payload is scanned too.
+# Inside an archive the extracted payload is scanned too. The member is
+# DEFLATE-compressed so the token is not visible in the outer bytes: only the
+# extraction path can find it.
 mkdir -p "$WORK/zipsrc"
-payload zipsrc/key.txt "sk-an""t-api03-$(filler 40)" >/dev/null
+mixed="$(printf 'q7Wz3kLp9XvB2mNc8RtY5hJd4GsF6aE1' | b64url)"
+payload zipsrc/key.txt "sk-an""t-api03-${mixed}" >/dev/null
 (cd "$WORK/zipsrc" && python3 -I -c \
-  'import zipfile; z = zipfile.ZipFile("../bundle.zip", "w"); z.write("key.txt"); z.close()')
-check "Anthropic key inside zip flagged" 1 "$(scan "$WORK/bundle.zip")"
+  'import zipfile; z = zipfile.ZipFile("../bundle.zip", "w", zipfile.ZIP_DEFLATED); z.write("key.txt"); z.close()')
+check "zip hides the token from the outer scan" 1 \
+  "$(python3 -I -c 'import sys; sys.exit(0 if b"api03" in open(sys.argv[1], "rb").read() else 1)' "$WORK/bundle.zip" && echo 0 || echo 1)"
+check "Anthropic key inside deflated zip flagged" 1 "$(scan "$WORK/bundle.zip")"
 
 echo "test_local_gate_patterns: $pass passed, $fail failed"
 [ "$fail" -eq 0 ]
