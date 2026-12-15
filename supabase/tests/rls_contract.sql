@@ -249,7 +249,11 @@ BEGIN
     AND p.proname NOT IN ('consume_household_invitation',
                           'redrive_failed_subscription_writes',
                           'mcp_register', 'mcp_refresh', 'mcp_revoke',
-                          'mcp_access_log', 'mcp_resolve', 'mcp_log');
+                          'mcp_access_log', 'mcp_resolve', 'mcp_log',
+                          -- called only by the delete-account edge function with
+                          -- the service role; closed-case body, EXECUTE revoked
+                          -- from clients (delete_account_cleanup_rpc_contract.sql).
+                          'delete_account_cleanup_step');
 
   -- The mcp_* claims are measured too, for the same reason as the re-drive:
   -- a DROP + CREATE would silently restore EXECUTE to public.
