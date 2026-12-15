@@ -190,7 +190,11 @@ class HabitRepository {
       final key = '${habit.id}_${checkDate.toIso8601String().split('T').first}';
       if (_logs.containsKey(key)) {
         currentStreak++;
-        checkDate = checkDate.subtract(const Duration(days: 1));
+        checkDate = DateTime(
+          checkDate.year,
+          checkDate.month,
+          checkDate.day - 1,
+        );
       } else {
         break;
       }
@@ -206,7 +210,12 @@ class HabitRepository {
       if (paused(logDay)) continue;
       var consecutive = false;
       if (prevDate != null) {
-        final gap = logDay.difference(prevDate).inDays;
+        // Takvim günü farkı (DST'de difference().inDays 1 eksik çıkar).
+        final gap = DateTime.utc(logDay.year, logDay.month, logDay.day)
+            .difference(
+              DateTime.utc(prevDate.year, prevDate.month, prevDate.day),
+            )
+            .inDays;
         consecutive = gap == 1;
         if (!consecutive && gap > 1 && isPaused != null) {
           consecutive = true;

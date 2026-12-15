@@ -62,8 +62,48 @@ void main() {
   });
 
   test('flexible tip de duraklatmayı uygular', () {
-    expect(current([5, 4, 1], type: 'flexible'), lessThan(3));
+    expect(current([5, 4, 1], type: 'flexible'), 1);
     expect(current([5, 4, 1], paused: true, type: 'flexible'), 3);
+  });
+
+  group('açık duraklatma (pausedSince, bugün dahil)', () {
+    int open(
+      List<int> days, {
+      required int pausedDaysAgo,
+      required String type,
+      bool paused = true,
+    }) {
+      final p = StreakPreferences(pausedSince: _k(ago(pausedDaysAgo)));
+      return svc.getCurrentStreak(
+        logs: logs(days),
+        streakType: type,
+        frequencyType: 'daily',
+        specificDaysJson: '[]',
+        today: today,
+        isPaused: paused ? p.pausedPredicate(now: today) : null,
+      );
+    }
+
+    test('strict: duraklatmadan ÖNCE kaçırılan gün affedilmez', () {
+      // 2 gün önce tamam, dün kaçırıldı, duraklatma bugün başladı.
+      expect(open([2, 3], pausedDaysAgo: 0, type: 'strict', paused: false), 0);
+      expect(open([2, 3], pausedDaysAgo: 0, type: 'strict'), 0);
+    });
+
+    test('flexible: duraklatmadan önceki kaçırma duraklatmasızla aynı', () {
+      final plain = open(
+        [2, 3],
+        pausedDaysAgo: 0,
+        type: 'flexible',
+        paused: false,
+      );
+      expect(open([2, 3], pausedDaysAgo: 0, type: 'flexible'), plain);
+    });
+
+    test('bugün+dün duraklatılmış: seri öncesinden devam eder', () {
+      expect(open([2, 3], pausedDaysAgo: 1, type: 'strict'), 2);
+      expect(open([2, 3], pausedDaysAgo: 1, type: 'strict', paused: false), 0);
+    });
   });
 
   test('isPaused verilmezse davranış eskisiyle aynı', () {
