@@ -68,7 +68,7 @@ void main() {
   });
 
   test(
-    '(a) dışa aktarım öncesi açık olan ve kendi açtığı kutu: ikisi de açık ve okunabilir',
+    '(a) dışa aktarım öncesi açık olan açık kalır; kendi açtığı kapanır',
     () async {
       expect(Hive.isBoxOpen('app_meta'), isTrue);
       expect(Hive.isBoxOpen('lifeos_lifestyle'), isFalse);
@@ -76,10 +76,7 @@ void main() {
       expect(zip['boxes/app_meta.json'], contains('AB-negatif'));
       expect(zip['boxes/lifeos_lifestyle.json'], contains('degerA'));
       expect(Hive.isBoxOpen('app_meta'), isTrue);
-      expect(Hive.isBoxOpen('lifeos_lifestyle'), isTrue);
-      expect(Hive.box<Map>('lifeos_lifestyle').get('guest::k'), {
-        'v': 'degerA',
-      });
+      expect(Hive.isBoxOpen('lifeos_lifestyle'), isFalse);
       expect(Hive.box<Map>('app_meta').get('bloodType'), {'v': 'AB-negatif'});
     },
   );

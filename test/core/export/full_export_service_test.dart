@@ -353,7 +353,7 @@ void main() {
   );
 
   test(
-    'dışa aktarım hiçbir kutuyu kapatmaz: açtığı da açık ve okunabilir kalır',
+    'dışa aktarım önceden açık kutuyu kapatmaz; kendi düz açtığını kapatır',
     () async {
       EncryptedBoxOpener.debugCipherProvider = () async => null;
       addTearDown(() => EncryptedBoxOpener.debugCipherProvider = null);
@@ -364,11 +364,9 @@ void main() {
 
       final zip = _unzip(await service().buildZip());
       expect(zip['boxes/lifeos_lifestyle.json'], contains('"v"'));
-      // Kendi açtığı da, zaten açık olan (app_meta) da açık kaldı.
-      expect(Hive.isBoxOpen('lifeos_lifestyle'), isTrue);
+      // Kendi açtığı kapandı; zaten açık olan (app_meta) açık kaldı.
+      expect(Hive.isBoxOpen('lifeos_lifestyle'), isFalse);
       expect(Hive.isBoxOpen('app_meta'), isTrue);
-      expect(Hive.box<Map>('lifeos_lifestyle').get('guest::k'), {'x': 'v'});
-      await Hive.box<Map>('lifeos_lifestyle').close();
       await Hive.deleteBoxFromDisk('lifeos_lifestyle');
     },
   );
@@ -583,14 +581,9 @@ void main() {
           await EncryptedBoxOpener.registeredBoxNames(),
           isNot(contains(name)),
         );
-        // Dışa aktarım kutuyu kapatmaz (uygulamanın tipiyle açık kalır):
-        // kapat, sonra uygulamanın açtığı biçimde (düz) yeniden aç: veri aynı.
-        expect(Hive.isBoxOpen(name), isTrue);
-        if (name == 'lifeos_events') {
-          await Hive.box<String>(name).close();
-        } else {
-          await Hive.box<Map>(name).close();
-        }
+        // LIFE-257: kendi düz açtığı kutuyu kapatır; uygulamanın açtığı
+        // biçimde (düz) yeniden aç: veri aynı.
+        expect(Hive.isBoxOpen(name), isFalse);
         final again = await Hive.openBox<dynamic>(name, crashRecovery: false);
         expect(
           again.get('k1'),

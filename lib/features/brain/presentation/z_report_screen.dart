@@ -1018,14 +1018,17 @@ class _ResultView extends StatelessWidget {
                   ? null
                   : (_) => onToggle(cell.id),
               title: Text(_labelFor(cell)),
-              subtitle: Text(_valueFor(cell)),
+              subtitle: Text(_valueFor(cell, l10n)),
               controlAffinity: ListTileControlAffinity.leading,
             ),
           ),
           if (!result.canSave(cell)) ...[
             Text(l10n.brainZReportAlreadyRecorded),
             for (final existing in result.existing[cell.kind]!)
-              MetricRow(label: _labelFor(existing), value: _valueFor(existing)),
+              MetricRow(
+                label: _labelFor(existing),
+                value: _valueFor(existing, l10n),
+              ),
           ],
         ],
         if (result.needsConfirmation.isNotEmpty)
@@ -1054,8 +1057,11 @@ class _ResultView extends StatelessWidget {
     return label.isEmpty ? cell.kind : label;
   }
 
-  String _valueFor(Cell cell) {
+  String _valueFor(Cell cell, AppLocalizations l10n) {
     final value = cell.data['value'];
+    if (cell.data['absent'] == true && value == null) {
+      return l10n.brainZReportAbsentValue;
+    }
     final unit = cell.data['unit'];
     final unitStr = (unit is String && unit.isNotEmpty) ? ' $unit' : '';
     if (value is num && value.isFinite && value.abs() <= 9007199254740991) {

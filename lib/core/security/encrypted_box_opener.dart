@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 import 'package:hive_ce/hive.dart';
 
@@ -166,12 +168,57 @@ class EncryptedBoxOpener {
   static const _promoting = 'promoting';
   static final _opening = <String, Future<dynamic>>{};
 
+  static final _locks = <String, Future<void>>{};
+  static const _heldKey = #lifeosEncryptedBoxLocksHeld;
+
+  /// LIFE-252: kutu adı başına tek uçuşlu kilit. Açılış/göç ile tam dışa
+  /// aktarımın düz okuması aynı kutuda iç içe geçemez. Aynı zincir (Zone)
+  /// içinde yeniden girilebilir; sıra FIFO'dur.
+  /// Test dikişi (LIFE-252): kilit doluyken biri kuyruğa girince çağrılır.
+  @visibleForTesting
+  static void Function(String name)? debugLockWaiting;
+
+  static Future<T> runExclusive<T>(
+    String name,
+    Future<T> Function() body,
+  ) async {
+    final key = name.toLowerCase();
+    final held = Zone.current[_heldKey] as Set<String>?;
+    if (held != null && held.contains(key)) return body();
+    final busy = _locks[key];
+    if (busy != null) debugLockWaiting?.call(key);
+    final previous = busy ?? Future<void>.value();
+    final done = Completer<void>();
+    final tail = previous.then((_) => done.future);
+    _locks[key] = tail;
+    await previous;
+    try {
+      return await runZoned(
+        body,
+        zoneValues: {
+          _heldKey: <String>{...?held, key},
+        },
+      );
+    } finally {
+      done.complete();
+      if (identical(_locks[key], tail)) _locks.remove(key);
+    }
+  }
+
+  static bool _holdsLock(String key) =>
+      (Zone.current[_heldKey] as Set<String>?)?.contains(key) ?? false;
+
   static Future<Box<T>> open<T>(String name) {
     // Hive names are case-insensitive. One migration owns a physical box.
     final key = name.toLowerCase();
-    final pending = _opening[key];
+    // Kilit zaten bu zincirde tutuluyorsa (dışa aktarım) kuyruğa girilmez.
+    // (Tutuluyorsa ortak uçuşa da katılmaz: bekleyen açılış kilidi bekler.)
+    final held = _holdsLock(key);
+    final pending = held ? null : _opening[key];
     if (pending != null) return pending.then((box) => box as Box<T>);
-    final result = _open<T>(key).whenComplete(() {
+    final started = runExclusive(key, () => _open<T>(key));
+    if (held) return started;
+    final result = started.whenComplete(() {
       _opening.remove(key);
     });
     _opening[key] = result;

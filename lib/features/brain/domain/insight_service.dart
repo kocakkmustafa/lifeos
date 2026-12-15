@@ -1,3 +1,5 @@
+import 'package:lifeos/domain/insights/daily_observation.dart';
+import 'package:lifeos/domain/insights/insight_confidence.dart';
 import 'package:lifeos/features/brain/domain/brain_repository.dart';
 import 'package:lifeos/features/brain/domain/cell.dart';
 import 'package:lifeos/features/brain/domain/correlation_candidate.dart';
@@ -38,6 +40,23 @@ class CrossMetricInsight {
   /// Bir ucu finans, diğeri finans dışı (tasarım: finans × sağlık öne çıkar).
   final bool crossesFinance;
 
+  /// LIFE-106: Spearman + BH-FDR güven sonucu (n = veri günü sayısı). Taramadaki
+  /// tüm (çift × gecikme) testlerine göre düzeltilmiştir; null = hesaplanmadı.
+  final LagTestResult? confidence;
+
+  /// Güven çekirdeği "yetersiz veri" (n < [kMinConfidenceDays]) dediyse true:
+  /// ekran güçlü ilişki iddiası kurmaz, yalnız "yetersiz veri (n gün)" der.
+  bool get insufficientData =>
+      confidence != null && confidence!.level == InsightConfidence.insufficient;
+
+  /// Motor "güçlü" dedi, yeterli veri günü var VE güven düzeyi "belirsiz"
+  /// değil (belirsiz güvende kart "güçlü" demez; r Pearson'dan, güven
+  /// Spearman + BH-FDR'dan gelir).
+  bool get isStrong =>
+      verdict == CorrelationVerdict.strong &&
+      !insufficientData &&
+      confidence?.level != InsightConfidence.uncertain;
+
   const CrossMetricInsight({
     required this.metricA,
     required this.metricB,
@@ -55,6 +74,7 @@ class CrossMetricInsight {
     this.highDays,
     this.lowDays,
     this.crossesFinance = false,
+    this.confidence,
   });
 
   /// Gizleme/kimlik anahtarı; gecikmeli çift aynı-gün çiftinden ayrılır.
@@ -106,16 +126,10 @@ class BrainInsightService {
     // metricKind → (günAnahtarı → değer)
     final seriesByKind = <String, Map<String, double>>{};
     for (final kind in metricKinds) {
-      final cells = await _repo.queryCells(kind: kind); // occurredAt ASC sıralı
-      final byDay = <String, double>{};
-      for (final c in cells) {
-        final v = c.data['value'];
-        if (v is num) {
-          byDay[_dayKey(c.occurredAt)] = v.toDouble(); // son kazanır
-        }
-      }
-      seriesByKind[kind] = byDay;
+      seriesByKind[kind] = await _dailySeries(kind);
     }
+
+    final family = _confidenceFamily(metricKinds, seriesByKind);
 
     final insights = <CrossMetricInsight>[];
     for (var i = 0; i < metricKinds.length; i++) {
@@ -147,6 +161,7 @@ class BrainInsightService {
               lastDay: commonDays.isEmpty
                   ? null
                   : DateTime.parse(commonDays.last),
+              confidence: family[_familyKey(a, b, 0)],
             ),
           );
         }
@@ -177,17 +192,10 @@ class BrainInsightService {
   }) async {
     final seriesByKind = <String, Map<String, double>>{};
     for (final kind in metricKinds) {
-      final cells = await _repo.queryCells(kind: kind); // occurredAt ASC sıralı
-      final byDay = <String, double>{};
-      for (final c in cells) {
-        final v = c.data['value'];
-        if (v is num) {
-          byDay[_dayKey(c.occurredAt)] = v.toDouble(); // son kazanır
-        }
-      }
-      seriesByKind[kind] = byDay;
+      seriesByKind[kind] = await _dailySeries(kind);
     }
 
+    final family = _confidenceFamily(metricKinds, seriesByKind);
     final insights = <CrossMetricInsight>[];
     final pending = <PendingInsightPair>[];
 
@@ -248,6 +256,7 @@ class BrainInsightService {
           highDays: split?.highDays,
           lowDays: split?.lowDays,
           crossesFinance: finA != finB,
+          confidence: family[_familyKey(a, b, lag)],
         ),
       );
     }
@@ -273,6 +282,47 @@ class BrainInsightService {
       insights: insights,
       pending: pending.take(maxPending).toList(),
     );
+  }
+
+  static String _familyKey(String a, String b, int lag) =>
+      '$a\u0000$b\u0000$lag';
+
+  /// LIFE-106: taramadaki TÜM (çift × gecikme 0–2) testlerine Spearman + BH-FDR
+  /// uygular (çoklu karşılaştırma payı tek ailede). Aynı-gün çifti bir kez
+  /// (i<j), gecikmeli çiftler iki yönde; x = [a] günü d, y = [b] günü d+lag.
+  static Map<String, LagTestResult> _confidenceFamily(
+    List<String> kinds,
+    Map<String, Map<String, double>> seriesByKind,
+  ) {
+    final keys = <String>[];
+    final tests = <LagTestResult>[];
+    for (var i = 0; i < kinds.length; i++) {
+      for (var j = 0; j < kinds.length; j++) {
+        if (i == j) continue;
+        for (final lag in kInsightLags) {
+          if (lag == 0 && i > j) continue;
+          keys.add(_familyKey(kinds[i], kinds[j], lag));
+          tests.add(
+            assessLag(seriesByKind[kinds[i]]!, seriesByKind[kinds[j]]!, lag),
+          );
+        }
+      }
+    }
+    final done = applyFdr(tests);
+    return {for (var k = 0; k < keys.length; k++) keys[k]: done[k]};
+  }
+
+  /// Günlük seri (E18): kayıt olmayan gün (bahsedilmedi) DIŞLANIR; açık
+  /// "olmadı" (`absent: true`) 0 olarak girer. Gün içinde SON kayıt kazanır.
+  Future<Map<String, double>> _dailySeries(String kind) async {
+    final cells = await _repo.queryCells(kind: kind); // occurredAt ASC sıralı
+    final byDay = <String, DailyObservation>{};
+    for (final c in cells) {
+      final o = DailyObservation.fromData(c.data);
+      if (o is NotMentionedDay) continue;
+      byDay[_dayKey(c.occurredAt)] = o;
+    }
+    return observedSeries(byDay);
   }
 
   /// A'nın medyanına göre böl: A ≥ medyan "yüksek", A < medyan "düşük".

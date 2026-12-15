@@ -68,6 +68,9 @@ class FullExportService {
   /// sıraya girer (ikinci açış yok). Süreç geneli.
   static final Map<String, Future<void>> _boxLocks = {};
 
+  /// Bu örneğin düz (kayıtsız) açtığı, okuma sonunda kapatılacak kutular.
+  final Map<String, Box<dynamic>> _plainOpenedByExport = {};
+
   /// Dökümü alınan kullanıcı Hive kutuları (sözleşme: `BoxClass.user` eksi
   /// [excludedBoxes]).
   static const List<String> userBoxes = [
@@ -142,11 +145,15 @@ class FullExportService {
   };
 
   /// Zaten açıksa açık olanı döner (ikinci kez AÇMAZ). `boxExists` beklerken
-  /// başka akış kutuyu açmış olabilir: açmadan hemen önce yeniden bakılır;
-  /// Açılan kutu KAPATILMAZ (bkz. [_dumpBoxLocked]).
+  /// başka akış kutuyu açmış olabilir: açmadan hemen önce yeniden bakılır.
+  /// Kendi açtığı düz (kayıtsız) kutuyu [_dumpBoxLocked] kapatır; şifreli
+  /// açıcıyla açılan kutu açık kalır (bkz. [_dumpBoxLocked]).
   Future<Box<dynamic>?> _defaultBoxOpener(String name) async {
     // Hive CE `box<E>` tipi KATI eşler (`Box<Map>` açıkken `box<dynamic>`
     // HiveError verir): açık kutu da uygulamanın tipiyle alınır.
+    // LIFE-252: çağıran [EncryptedBoxOpener.runExclusive] içindedir; göç bu
+    // okumayla iç içe geçmez. Önceki dışa aktarımın bıraktığı düz örnek yine
+    // düz okunur (göçe sokulmaz).
     if (Hive.isBoxOpen(name)) return _openTyped(name);
     if (!await Hive.boxExists(name)) return null;
     // SALT-OKUR: dışa aktarım hiçbir kutuyu göçe sokmaz, biçimini değiştirmez.
@@ -157,17 +164,24 @@ class FullExportService {
     final reg = regOpen
         ? Hive.box<dynamic>(_registryBoxName)
         : await Hive.openBox<dynamic>(_registryBoxName, crashRecovery: false);
-    try {
-      final state = reg.get(name.toLowerCase());
-      // Defterde şifreli kayıtlı: uygulamanın kendi açıcısı, uygulamanın tipiyle.
-      if (state == true) return await _openTyped(name);
-      // Göç yarıda (copying/promoting): dokunma; hata olarak raporlanır.
-      if (state != null) throw StateError('Box "$name" is mid-migration.');
-    } finally {
-      if (!regOpen) await reg.close();
-    }
+    // Defter KAPATILMAZ: açıcı aynı örneği paylaşır (kendi `_registry()`
+    // açılışı da onu açık bırakır); kapatmak eşzamanlı göçün yazmasını keserdi.
+    final state = reg.get(name.toLowerCase());
+    // Defterde şifreli kayıtlı: uygulamanın kendi açıcısı, uygulamanın tipiyle.
+    if (state == true) return await _openTyped(name);
+    // Göç yarıda (copying/promoting): dokunma; hata olarak raporlanır.
+    if (state != null) throw StateError('Box "$name" is mid-migration.');
     // Kayıtsız: uygulama onu düz açar; biz de düz, kurtarmasız, aynı tiple açarız.
-    return _openPlainTyped(name);
+    // LIFE-257: bu düz örneği biz açtık; [_dumpBoxLocked] okuma bitince aynı
+    // kilit içinde kapatır (açık kalırsa doğrudan `Hive.box` okuyan/yazan kod
+    // anahtar varken düz örneğe yazabilirdi).
+    // Yukarıdaki await'lerde başka kod kutuyu açmış olabilir: açılışa ARALIKSIZ
+    // (await'siz) giden son denetim; açıksa o örnek başkasınındır, kapatılmaz.
+    await debugBeforePlainOpen?.call(name);
+    if (Hive.isBoxOpen(name)) return _openTyped(name);
+    final plain = await _openPlainTyped(name);
+    _plainOpenedByExport[name] = plain;
+    return plain;
   }
 
   /// Kayıtsız (düz) kutuyu [boxValueType] tipiyle, göçsüz ve kurtarmasız açar.
@@ -223,6 +237,18 @@ class FullExportService {
     'app_meta_personal' => _encrypted<dynamic>(name),
     _ => _encrypted<Map>(name),
   };
+
+  /// Test dikişi (LIFE-257): düz açılıştan hemen önceki son denetimin önünde.
+  @visibleForTesting
+  static Future<void> Function(String name)? debugBeforePlainOpen;
+
+  /// Test dikişi (LIFE-257): kendi açtığı düz kutuyu kapatma işlemi.
+  @visibleForTesting
+  static Future<void> Function(Box<dynamic> box)? debugCloseOwned;
+
+  /// Test dikişi (LIFE-252): kutu açıldıktan sonra, okumadan önce çağrılır.
+  @visibleForTesting
+  static Future<void> Function(String name)? debugAfterBoxOpened;
 
   Future<T> _withBoxLock<T>(String name, Future<T> Function() body) async {
     final previous = _boxLocks[name] ?? Future<void>.value();
@@ -475,7 +501,28 @@ class FullExportService {
     })
   >
   _dumpBox(String name, ExportFinanceOwnerScope? scope, String accountScope) =>
-      _withBoxLock(name, () => _dumpBoxLocked(name, scope, accountScope));
+      _withBoxLock(
+        name,
+        () => EncryptedBoxOpener.runExclusive(name, () async {
+          try {
+            return await _dumpBoxLocked(name, scope, accountScope);
+          } finally {
+            // LIFE-257: yalnız kendi düz açtığımız kutu, aynı kilitte
+            // kapanır; önceden açık kutuya ve şifreli açıcıyla açılana
+            // dokunulmaz.
+            final own = _plainOpenedByExport.remove(name);
+            if (own != null && own.isOpen) {
+              // Kapatma hatası dökümü ya da asıl hatayı ezmez; değer
+              // günlüğe yazılmaz.
+              try {
+                await (debugCloseOwned ?? (b) => b.close())(own);
+              } on Object {
+                // yut: döküm okunmuştu
+              }
+            }
+          }
+        }),
+      );
 
   Future<
     ({
@@ -492,11 +539,13 @@ class FullExportService {
     ExportFinanceOwnerScope? scope,
     String accountScope,
   ) async {
-    // (a) Dışa aktarım HİÇBİR kutuyu kapatmaz: sahiplik güvenle bilinemez
+    // (a) Yalnız KENDİ düz (kayıtsız) açtığı kutuyu kapatır ([_dumpBox]).
+    // Şifreli açıcıyla açılan kutu açık kalır: sahiplik güvenle bilinemez
     // (`EncryptedBoxOpener.open` başkasının bekleyen açılışına katılabilir;
-    // kapatma aralığında başka akış aynı örneği alabilir). Açtığı kutu açık
-    // kalır; zaten açıksa açık olan okunur.
+    // kapatma aralığında başka akış aynı örneği alabilir). Zaten açıksa açık
+    // olan okunur, kapatılmaz.
     final box = await (_injectedOpener ?? _defaultBoxOpener)(name);
+    await debugAfterBoxOpened?.call(name);
     if (box == null) {
       return (
         json: '[]',
