@@ -186,7 +186,9 @@ class MemoryFactsService {
   /// - Kullanıcının sildiği türetilmiş olgu (soft-delete mezar taşı) geri
   ///   getirilmez.
   /// - Önceden türetilmiş olup artık [derived] içinde olmayan olgu KALICI
-  ///   silinir: kaynağı silinmiş, değişmiş ya da kategorisi kapatılmıştır.
+  ///   silinir: kaynağı silinmiş, değişmiş, kapıdan (FDR + gecikme)
+  ///   geçmiyor ya da kategorisi kapatılmıştır. Mezar taşı bu yolda
+  ///   silinmez (süresi dolunca [purgeExpiredDeletions] siler).
   /// Kullanıcı olgularına dokunmaz. Kutu açık değilse 0 döner.
   Future<int> syncDerived(List<MemoryFact> derived) => _lifetime.run(() async {
     final box = _box();
@@ -201,7 +203,8 @@ class MemoryFactsService {
         final existing = MemoryFact.fromMap(raw);
         if (existing.deleted) continue; // kullanıcı reddetti
         if (existing.content == fact.content &&
-            existing.sensitive == fact.sensitive) {
+            existing.sensitive == fact.sensitive &&
+            existing.confidence == fact.confidence) {
           continue;
         }
         await box.put(
@@ -217,9 +220,15 @@ class MemoryFactsService {
       }
       changes++;
     }
+    // Mezar taşı (kullanıcı reddi) burada silinmez: ilişki geçici olarak
+    // kapı dışına düşüp sonra geri gelirse reddedilen olgu yeniden
+    // yazılmasın. Mezar taşları purgeExpiredDeletions ile süresi dolunca gider.
     final stale = [
       for (final raw in box.values)
-        if (raw['derivedKey'] != null && !keep.contains(raw['id'])) raw['id'],
+        if (raw['derivedKey'] != null &&
+            !keep.contains(raw['id']) &&
+            !MemoryFact.fromMap(raw).deleted)
+          raw['id'],
     ];
     for (final id in stale) {
       await box.delete(id);
