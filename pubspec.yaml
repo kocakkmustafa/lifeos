@@ -44,14 +44,14 @@ dependencies:
   json_annotation: ^4.9.0
   hive_ce: ^2.24.0
   hive_ce_flutter: ^2.6.0
-  uuid: ^4.5.3
+  uuid: ^4.7.0
   supabase_flutter: ^2.18.3
   flutter_secure_storage: ^11.2.0
   # Alt sınır (LIFE-003 bağlamı): Darwin eklentisi 0.4.3'ün altına düşmesin.
   # Kilit dosyasındaki sürüm zaten 0.4.3; yalnız doğrudan bağımlılık olarak sabitlenir.
   flutter_secure_storage_darwin: ">=0.4.3"
   connectivity_plus: ^7.1.1
-  http: ^1.2.0
+  http: ^1.7.0
   shared_preferences: ^2.5.6
   speech_to_text: ^7.5.0
   permission_handler: ^13.0.2
@@ -77,7 +77,7 @@ dependencies:
   # handler'larını derler ve Podfile'da `PERMISSION_LOCATION=0` makrosu YOK.
   # Yani "konum API'si artık binary'de yok" DİYE BEYAN VERME — yanlış olur.
   # İddiayı doğru yapmak isteyen Podfile `post_install`'a makro setini ekler.
-  fl_chart: ^1.1.1
+  fl_chart: ^1.3.2
   table_calendar: ^3.2.0
   timeago: ^3.7.1
   logging: ^1.2.0

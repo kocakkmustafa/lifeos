@@ -12880,6 +12880,14 @@ class AppLocalizationsIt extends AppLocalizations {
       'L\'esito precedente per questo testo è sconosciuto, quindi non può essere inviato di nuovo. Il testo è conservato. Contatta l\'assistenza per una verifica oppure aggiungi la registrazione manualmente.';
 
   @override
+  String get aiGatewayModelRefused =>
+      'L\'IA non ha risposto a questa richiesta. Il testo è stato conservato.';
+
+  @override
+  String get aiGatewayModelOutputInvalid =>
+      'La risposta dell\'IA non è utilizzabile. Il testo è stato conservato; puoi riprovare più tardi.';
+
+  @override
   String get supportSummaryTitle => 'Riepilogo per l\'assistenza';
 
   @override

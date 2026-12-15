@@ -5724,6 +5724,8 @@
   "aiAnswerUnsourcedAmountsNote": "Kwoty w tej odpowiedzi nie pochodzą z Twoich zapisów i mogą być błędne. Do własnych danych użyj „Zapytaj moje wpisy”.",
   "aiGatewayReviewRequired": "Wynik poprzedniego żądania AI jest nieznany. Tekst został zachowany. Przed wysłaniem kolejnych żądań AI skontaktuj się z pomocą w celu sprawdzenia. Nadal możesz dodawać zapisy ręcznie.",
   "aiGatewayNotRetryable": "Wynik poprzedniego przetwarzania tego tekstu jest nieznany, więc nie można wysłać go ponownie. Tekst został zachowany. Skontaktuj się z pomocą w celu sprawdzenia lub dodaj zapis ręcznie.",
+  "aiGatewayModelRefused": "AI nie odpowiedziało na to żądanie. Tekst został zachowany.",
+  "aiGatewayModelOutputInvalid": "Nie udało się użyć odpowiedzi AI. Tekst został zachowany; możesz spróbować ponownie później.",
   "supportSummaryTitle": "Podsumowanie dla pomocy",
   "supportSummaryDescription": "Przed skopiowaniem sprawdź podsumowanie. Zawiera wersję aplikacji i kompilacji, system operacyjny, czas utworzenia w UTC, wersję schematu danych i zapisane kody stanu synchronizacji. Brakujące wartości pozostają nieznane. Logi i treści osobiste nie są uwzględniane. Nic nie jest wysyłane automatycznie.",
   "supportSummaryGenerate": "Utwórz podsumowanie",

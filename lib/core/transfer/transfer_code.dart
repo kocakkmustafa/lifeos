@@ -105,9 +105,10 @@ final class TransferCode {
   }
 
   static const String _trimChars = '"\'()[]<>.,;:';
+  // Boşluklar (U+0085 dahil; JS `\s` içermez, Rust `is_whitespace` içerir),
   // Unicode tireleri, eksi, NBSP, sıfır genişlikli/biçim karakterleri.
   static final RegExp _dropped = RegExp(
-    '[\\s\\- ‐-―−﹘﹣－'
+    '[\\s\\u0085\\- ‐-―−﹘﹣－'
     '​-‍⁠﻿]',
   );
 

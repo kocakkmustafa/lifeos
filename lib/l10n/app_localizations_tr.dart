@@ -12685,6 +12685,14 @@ class AppLocalizationsTr extends AppLocalizations {
       'Bu metnin önceki işlem sonucu bilinmediği için yeniden gönderilemez. Metniniz korundu. İnceleme için destekle iletişime geçin veya manuel kayıt ekleyin.';
 
   @override
+  String get aiGatewayModelRefused =>
+      'AI bu isteği yanıtlamadı. Metniniz korundu. Manuel giriş yapabilirsiniz.';
+
+  @override
+  String get aiGatewayModelOutputInvalid =>
+      'AI\'ın yanıtı kullanılamadı. Metniniz korundu. Daha sonra yeniden deneyebilir veya manuel giriş yapabilirsiniz.';
+
+  @override
   String get supportSummaryTitle => 'Destek özeti';
 
   @override
