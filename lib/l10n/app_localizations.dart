@@ -429,6 +429,54 @@ abstract class AppLocalizations {
   /// **'System follows your device appearance.'**
   String get nightThemeHelp;
 
+  /// Title of the one-time age declaration screen. Neutral; does not hint at any age threshold.
+  ///
+  /// In en, this message translates to:
+  /// **'Before we begin'**
+  String get ageGateTitle;
+
+  /// Neutral explanation on the age declaration screen; states that the birth date itself is not stored.
+  ///
+  /// In en, this message translates to:
+  /// **'Tell us your birth year and month. We only keep the outcome of this check, never your birth date.'**
+  String get ageGateIntro;
+
+  /// Label/hint of the birth year picker on the age declaration screen.
+  ///
+  /// In en, this message translates to:
+  /// **'Birth year'**
+  String get ageGateYearLabel;
+
+  /// Label/hint of the birth month picker on the age declaration screen.
+  ///
+  /// In en, this message translates to:
+  /// **'Birth month'**
+  String get ageGateMonthLabel;
+
+  /// Continue button on the age declaration screen; disabled until both year and month are chosen.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue'**
+  String get ageGateContinue;
+
+  /// Title of the friendly lock view shown after an under-age declaration.
+  ///
+  /// In en, this message translates to:
+  /// **'LifeOS isn\'t available for you'**
+  String get ageGateLockedTitle;
+
+  /// Friendly refusal text on the lock view; reassures that no data was deleted and export remains possible.
+  ///
+  /// In en, this message translates to:
+  /// **'Thank you for being straightforward. LifeOS is made for adults, so we can\'t open the app for you. Nothing on this device has been deleted, and you can export your data at any time.'**
+  String get ageGateLockedBody;
+
+  /// Button on the lock view that opens the full data export screen.
+  ///
+  /// In en, this message translates to:
+  /// **'Export my data'**
+  String get ageGateExportData;
+
   /// No description provided for @health.
   ///
   /// In en, this message translates to:
@@ -825,6 +873,48 @@ abstract class AppLocalizations {
   /// **'Correlation, not causation — a signal worth watching, not a diagnosis.'**
   String get brainInsightNotCausation;
 
+  /// No description provided for @brainInsightConfHigh.
+  ///
+  /// In en, this message translates to:
+  /// **'High confidence'**
+  String get brainInsightConfHigh;
+
+  /// No description provided for @brainInsightConfMedium.
+  ///
+  /// In en, this message translates to:
+  /// **'Medium confidence'**
+  String get brainInsightConfMedium;
+
+  /// No description provided for @brainInsightConfLow.
+  ///
+  /// In en, this message translates to:
+  /// **'Low confidence'**
+  String get brainInsightConfLow;
+
+  /// No description provided for @brainInsightConfUncertain.
+  ///
+  /// In en, this message translates to:
+  /// **'Uncertain'**
+  String get brainInsightConfUncertain;
+
+  /// Number of matched days of data behind a relationship (n). Shown on the insight card.
+  ///
+  /// In en, this message translates to:
+  /// **'{n} days of data'**
+  String brainInsightConfDays(Object n);
+
+  /// Shown instead of an insight sentence when fewer than 14 matched days exist. Must not claim a relationship.
+  ///
+  /// In en, this message translates to:
+  /// **'Not enough data ({n} days) — no relationship claimed'**
+  String brainInsightConfInsufficient(Object n);
+
+  /// No description provided for @brainInsightConfNotCausationShort.
+  ///
+  /// In en, this message translates to:
+  /// **'A relationship, not a cause'**
+  String get brainInsightConfNotCausationShort;
+
   /// Insight sentence for a next-day (lag 1) positive association. Never implies causation.
   ///
   /// In en, this message translates to:
@@ -1058,7 +1148,7 @@ abstract class AppLocalizations {
   /// No description provided for @yourDataWhereBody.
   ///
   /// In en, this message translates to:
-  /// **'LifeOS keeps records on this device. If you enable cloud sync, supported tracker records are also sent to your account. Storage protection depends on the platform and storage type.'**
+  /// **'LifeOS keeps records on this device. If you enable cloud sync, supported measurement records are also sent to your account. Storage protection depends on the platform and storage type.'**
   String get yourDataWhereBody;
 
   /// No description provided for @yourDataAiTitle.
@@ -1082,7 +1172,7 @@ abstract class AppLocalizations {
   /// No description provided for @yourDataSyncBody.
   ///
   /// In en, this message translates to:
-  /// **'Cloud sync is off until you enable it for a signed-in account. It covers supported trackers and entries; it is not a complete backup of every area. Review the privacy details before enabling sync or external data sources.'**
+  /// **'Cloud sync is off until you enable it for a signed-in account. It covers supported measurements and entries; it is not a complete backup of every area. Review the privacy details before enabling sync or external data sources.'**
   String get yourDataSyncBody;
 
   /// No description provided for @yourDataProofTitle.
@@ -3224,13 +3314,13 @@ abstract class AppLocalizations {
   /// No description provided for @educationTrackerDetailAppBarFallback.
   ///
   /// In en, this message translates to:
-  /// **'Education · Tracker'**
+  /// **'Education · Measurement'**
   String get educationTrackerDetailAppBarFallback;
 
   /// No description provided for @educationTrackerDetailNotFound.
   ///
   /// In en, this message translates to:
-  /// **'Tracker not found.'**
+  /// **'Measurement not found.'**
   String get educationTrackerDetailNotFound;
 
   /// No description provided for @educationTrackerDetailCurrentProgress.
@@ -3284,7 +3374,7 @@ abstract class AppLocalizations {
   /// No description provided for @educationTrackerDetailHealthScore.
   ///
   /// In en, this message translates to:
-  /// **'TRACKER HEALTH SCORE'**
+  /// **'MEASUREMENT HEALTH SCORE'**
   String get educationTrackerDetailHealthScore;
 
   /// No description provided for @educationTrackerDetailScore.
@@ -9660,7 +9750,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsRowTrackersTitle.
   ///
   /// In en, this message translates to:
-  /// **'Custom trackers'**
+  /// **'Custom measurements'**
   String get settingsRowTrackersTitle;
 
   /// No description provided for @settingsRowTrackersSub.
@@ -9774,7 +9864,7 @@ abstract class AppLocalizations {
   /// No description provided for @syncBackupsRestored.
   ///
   /// In en, this message translates to:
-  /// **'{restored} records restored, {skipped} skipped (deleted for good or missing their tracker).'**
+  /// **'{restored} records restored, {skipped} skipped (deleted for good or missing their measurement).'**
   String syncBackupsRestored(Object restored, Object skipped);
 
   /// No description provided for @syncBackupsConfirmBody.
@@ -14390,7 +14480,7 @@ abstract class AppLocalizations {
   /// No description provided for @pw2RowTrackers.
   ///
   /// In en, this message translates to:
-  /// **'Custom trackers'**
+  /// **'Custom measurements'**
   String get pw2RowTrackers;
 
   /// No description provided for @pw2RowAiJournal.
@@ -14500,6 +14590,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Go Premium'**
   String get pw2GoPro;
+
+  /// No description provided for @pw2AlreadyPremium.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'re already Premium'**
+  String get pw2AlreadyPremium;
 
   /// No description provided for @pw2GoPlus.
   ///
@@ -15440,7 +15536,7 @@ abstract class AppLocalizations {
   /// Exact limited coverage of the existing Hive JSON backup; it does not include module databases or all app data.
   ///
   /// In en, this message translates to:
-  /// **'Includes tracker categories, tracker entries, tracker plans, journal entries and deletion records only. Module databases and other app data are not included. This is not a complete LifeOS backup.'**
+  /// **'Includes measurement categories, measurement entries, measurement plans, journal entries and deletion records only. Module databases and other app data are not included. This is not a complete LifeOS backup.'**
   String get backupPartialScopeNotice;
 
   /// Discloses plaintext app-container storage, no file sharing/cloud transfer here, and loss on uninstall/device loss.
@@ -15644,7 +15740,7 @@ abstract class AppLocalizations {
   /// No description provided for @privacySyncBody1.
   ///
   /// In en, this message translates to:
-  /// **'If you enable cloud sync for a signed-in account, supported trackers and entries are copied to that account.'**
+  /// **'If you enable cloud sync for a signed-in account, supported measurements and entries are copied to that account.'**
   String get privacySyncBody1;
 
   /// No description provided for @privacySyncBody2.
@@ -16958,13 +17054,13 @@ abstract class AppLocalizations {
   /// No description provided for @trackersTitle.
   ///
   /// In en, this message translates to:
-  /// **'Trackers'**
+  /// **'Measurements'**
   String get trackersTitle;
 
   /// No description provided for @trackersAddTooltip.
   ///
   /// In en, this message translates to:
-  /// **'Add tracker'**
+  /// **'Add measurement'**
   String get trackersAddTooltip;
 
   /// No description provided for @trackersSegmentActive.
@@ -16982,13 +17078,13 @@ abstract class AppLocalizations {
   /// No description provided for @trackersEmptyActive.
   ///
   /// In en, this message translates to:
-  /// **'No trackers yet.'**
+  /// **'No measurements yet.'**
   String get trackersEmptyActive;
 
   /// No description provided for @trackersEmptyArchived.
   ///
   /// In en, this message translates to:
-  /// **'No archived trackers.'**
+  /// **'No archived measurements.'**
   String get trackersEmptyArchived;
 
   /// No description provided for @trackersMenuEdit.
@@ -17048,13 +17144,13 @@ abstract class AppLocalizations {
   /// No description provided for @trackersSheetNewTitle.
   ///
   /// In en, this message translates to:
-  /// **'New Tracker'**
+  /// **'New Measurement'**
   String get trackersSheetNewTitle;
 
   /// No description provided for @trackersSheetEditTitle.
   ///
   /// In en, this message translates to:
-  /// **'Edit Tracker'**
+  /// **'Edit Measurement'**
   String get trackersSheetEditTitle;
 
   /// No description provided for @trackersFieldTitle.
@@ -17324,19 +17420,19 @@ abstract class AppLocalizations {
   /// No description provided for @trackerDetailRestoreExplanation.
   ///
   /// In en, this message translates to:
-  /// **'Restoring adds the same value, date and note back to this tracker.'**
+  /// **'Restoring adds the same value, date and note back to this measurement.'**
   String get trackerDetailRestoreExplanation;
 
   /// No description provided for @trackerDetailTitle.
   ///
   /// In en, this message translates to:
-  /// **'Tracker'**
+  /// **'Measurement'**
   String get trackerDetailTitle;
 
   /// No description provided for @trackerDetailNotFound.
   ///
   /// In en, this message translates to:
-  /// **'Tracker not found'**
+  /// **'Measurement not found'**
   String get trackerDetailNotFound;
 
   /// No description provided for @trackerDetailAddEntryTooltip.
@@ -17372,7 +17468,7 @@ abstract class AppLocalizations {
   /// No description provided for @trackerDetailDeleteDialogBody.
   ///
   /// In en, this message translates to:
-  /// **'This will remove the entry from your tracker.'**
+  /// **'This will remove the entry from your measurement.'**
   String get trackerDetailDeleteDialogBody;
 
   /// No description provided for @trackerDetailButtonCancel.
@@ -17612,7 +17708,7 @@ abstract class AppLocalizations {
   /// No description provided for @archiveDeleteOneBody.
   ///
   /// In en, this message translates to:
-  /// **'This action cannot be undone. This tracker, its entries and plans will be deleted. Cloud deletion requires a connection and will remain pending until confirmed.'**
+  /// **'This action cannot be undone. This measurement, its entries and plans will be deleted. Cloud deletion requires a connection and will remain pending until confirmed.'**
   String get archiveDeleteOneBody;
 
   /// No description provided for @archiveDeleteManyTitle.
@@ -17624,7 +17720,7 @@ abstract class AppLocalizations {
   /// No description provided for @archiveDeleteManyBody.
   ///
   /// In en, this message translates to:
-  /// **'This action cannot be undone. These trackers, their entries and plans will be deleted. Cloud deletion requires a connection and will remain pending until confirmed.'**
+  /// **'This action cannot be undone. These measurements, their entries and plans will be deleted. Cloud deletion requires a connection and will remain pending until confirmed.'**
   String get archiveDeleteManyBody;
 
   /// No description provided for @archiveRemotePending.
@@ -20366,7 +20462,7 @@ abstract class AppLocalizations {
   /// No description provided for @paywallLabelTrackers.
   ///
   /// In en, this message translates to:
-  /// **'Trackers'**
+  /// **'Measurements'**
   String get paywallLabelTrackers;
 
   /// No description provided for @paywallLabelCrossDomain.
@@ -21146,7 +21242,7 @@ abstract class AppLocalizations {
   /// No description provided for @routerMissingTrackerId.
   ///
   /// In en, this message translates to:
-  /// **'Missing tracker id'**
+  /// **'Missing measurement id'**
   String get routerMissingTrackerId;
 
   /// No description provided for @routerMissingTaskId.
@@ -25812,6 +25908,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'relationship'**
   String get consentCardClassRelationships;
+
+  /// Settings screen section label: account group.
+  ///
+  /// In en, this message translates to:
+  /// **'Account'**
+  String get settingsGroupAccount;
+
+  /// Settings screen section label: the user's own data group.
+  ///
+  /// In en, this message translates to:
+  /// **'My data'**
+  String get settingsGroupMyData;
+
+  /// Settings screen section label: privacy and consent group.
+  ///
+  /// In en, this message translates to:
+  /// **'Privacy and consent'**
+  String get settingsGroupPrivacyConsent;
+
+  /// Settings screen section label: appearance and language group.
+  ///
+  /// In en, this message translates to:
+  /// **'Appearance and language'**
+  String get settingsGroupAppearanceLanguage;
+
+  /// Settings screen section label: subscription group.
+  ///
+  /// In en, this message translates to:
+  /// **'Subscription'**
+  String get settingsGroupSubscription;
 }
 
 class _AppLocalizationsDelegate

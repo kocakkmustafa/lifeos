@@ -40,6 +40,7 @@ void main() {
       fixture = await AccountSafetyFixture.create();
       EncryptedBoxOpener.debugCipherProvider = null;
       await HiveService.initForTesting(fixture.directory.path);
+      await HiveService.writeAgeDeclaration('adult');
       await HiveService.writeMedicalDisclaimerAccepted(true);
       await HiveService.writeOnboardingCompleted(true);
     });
@@ -60,6 +61,11 @@ void main() {
     expect(HiveService.readOnboardingCompleted(), isFalse);
     expect(HiveService.readMedicalDisclaimerAccepted(), isFalse);
     expect(ScopeService.currentUserId(), isNull);
+    // LIFE-036: the age declaration is gone with the wipe, so the first stop is
+    // the age gate; once declared the flow continues to onboarding.
+    expect(HiveService.readAgeDeclaration(), isNull);
+    expect(await t.runAsync(() => _resolve(t, router, '/home')), '/age-gate');
+    await t.runAsync(() => HiveService.writeAgeDeclaration('adult'));
     final landed = await t.runAsync(() => _resolve(t, router, '/home'));
     expect(landed, '/onboarding');
     final today = await t.runAsync(() => _resolve(t, router, '/today'));
