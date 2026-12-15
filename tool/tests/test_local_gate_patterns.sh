@@ -80,8 +80,9 @@ done
 
 # --- 1b. ci_local_extra.sh `sql` step local-address guard (YENI-65) ----------
 # Same rule as above. Refused → exit 3 and the fake psql is never run. Accepted
-# → the guard passes, the fake psql fails `select 1` → UNRUN exit 77, and every
-# psql call carries -X. supabase/tests/*.sql exists, so the step is not skipped.
+# → the guard passes, the fake psql fails `select 1` → UNRUN exit 77 with -X on
+# that probe; a second fake psql (below) lets the per-file loop run and checks
+# -X on every call. supabase/tests/*.sql exists, so the step is not skipped.
 ls "$HERE"/supabase/tests/*.sql >/dev/null 2>&1 || { echo "supabase/tests/*.sql missing" >&2; exit 1; }
 mkdir -p "$WORK/bin2"
 printf '#!/usr/bin/env bash\necho "$*" >> "%s/psql2.log"\nexit 1\n' \
@@ -126,6 +127,27 @@ for url in \
   check "extra sql psql gets -X for $url" 0 \
     "$(grep -vc '^-X ' "$WORK/psql2.log" || true)"
 done
+
+# The per-file loop (`psql -X ... -f <file>`) is only reached when `select 1`
+# succeeds, so a second fake psql answers 0 to every call. The step must then
+# run 1 probe + one call per supabase/tests/*.sql file, every one with -X.
+mkdir -p "$WORK/bin3"
+printf '#!/usr/bin/env bash\necho "$*" >> "%s/psql3.log"\nexit 0\n' \
+  "$WORK" > "$WORK/bin3/psql"
+chmod +x "$WORK/bin3/psql"
+sql_files=$(find "$HERE/supabase/tests" -maxdepth 1 -name '*.sql' | wc -l | tr -d ' ')
+rm -f "$WORK/psql3.log"
+rc=0
+env -u PGHOSTADDR -u PGSERVICE -u PGSERVICEFILE \
+  PATH="$WORK/bin3:$PATH" SUPABASE_DB_URL="$default_url" \
+  bash "$HERE/tool/ci_local_extra.sh" sql >/dev/null 2>&1 || rc=$?
+check "extra sql loop run exit" 0 "$rc"
+check "extra sql loop psql call count" "$((sql_files + 1))" \
+  "$(wc -l < "$WORK/psql3.log" | tr -d ' ')"
+check "extra sql loop -f calls" "$sql_files" \
+  "$(grep -c ' -f ' "$WORK/psql3.log" || true)"
+check "extra sql loop every call has -X" 0 \
+  "$(grep -vc '^-X ' "$WORK/psql3.log" || true)"
 
 # --- 2. provider_binary_secret_check.sh patterns -----------------------------
 b64url() { base64 | tr '+/' '-_' | tr -d '=\n'; }

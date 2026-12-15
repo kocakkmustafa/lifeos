@@ -4,6 +4,7 @@
 # (değişen satır kapsaması ayrı: tool/ci_local_diffcov.py)
 #
 # Çıkış sözleşmesi:  0 = PASS · 1 = FAIL · 77 = UNRUN (araç/ortam yok; son satır `UNRUN(<neden>)`) · 78 = SKIP (koşul yok, örn. rust/ yok)
+#                    3 = sql adımı yerel olmayan veritabanı adresini reddetti (psql koşulmadan; YENİ-65)
 # UNRUN sessiz geçmez: ci_local.sh sonuç satırında `unrun=<n>` olarak sayar. Araç KURULMAZ; yalnız ücretsiz yerel araç aranır.
 # Ortam: CI_LOCAL_ROOT (varsayılan: betiğin deposu) · CI_LOCAL_OUT (kayıt dizini) · CI_LOCAL_BASE (taban dal, varsayılan main)
 #        SUPABASE_DB_URL (yerel stack; varsayılan postgresql://postgres:postgres@127.0.0.1:<supabase/config.toml [db] port>/postgres)
