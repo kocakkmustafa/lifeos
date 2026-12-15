@@ -477,6 +477,74 @@ void main() {
     expect((await w.brain.cellById(cid))!.data['value'], 570);
   });
 
+  void switchBeforeSecondSubWrite(_GateBrain g) {
+    g.beforeFinanceSubWrite = (n) {
+      if (n == 2) ScopeService.setCurrentUserId('other-owner');
+    };
+  }
+
+  test('LIFE-099c2b2 K2c: gelirde 1. alt yazmadan sonra hesap değişirse '
+      '2./3. alt yazma yapılmaz (interrupted, candidateId boş)', () async {
+    final s = (await w.write('maaş 30000 ₺ yattı')).single;
+    final noCandidate = CaptureRecordSpec(
+      kind: s.kind,
+      day: s.day,
+      amount: s.amount,
+      raw: s.raw,
+    );
+    final before = ScopeService.currentUserId();
+    addTearDown(() => ScopeService.setCurrentUserId(before));
+    final g = _GateBrain(w);
+    switchBeforeSecondSubWrite(g);
+    final r = await CaptureRecordEraser(
+      g,
+    ).erase(noCandidate).timeout(const Duration(seconds: 5));
+    expect(r, CaptureEraseOutcome.interrupted);
+    expect(w.drift, isEmpty, reason: '1. alt yazma yapılmıştı');
+    expect(w.finance, hasLength(1), reason: '2. alt yazma yapılmaz');
+    expect(w.candidates, hasLength(1));
+  });
+
+  test('LIFE-099c2b2 K2c: defterli harcamada 1. alt yazmadan sonra hesap '
+      'değişirse 2./3. alt yazma yapılmaz (interrupted)', () async {
+    final s = await w.write('market 450 ₺ harcadım');
+    await w.write('taksi 120 ₺ harcadım');
+    final before = ScopeService.currentUserId();
+    addTearDown(() => ScopeService.setCurrentUserId(before));
+    final g = _GateBrain(w);
+    switchBeforeSecondSubWrite(g);
+    final r = await CaptureRecordEraser(
+      g,
+    ).erase(s.single).timeout(const Duration(seconds: 5));
+    expect(r, CaptureEraseOutcome.interrupted);
+    expect(w.drift, hasLength(1));
+    expect(w.finance, hasLength(2), reason: '2. alt yazma yapılmaz');
+    expect(w.journal, hasLength(2), reason: '3. alt yazma yapılmaz');
+    expect(w.candidates, hasLength(2));
+  });
+
+  test('LIFE-099c2b2 K2c: depo çağrısı bittiğinde hesap değişmişse '
+      '(son alt yazmada) erased dönmez', () async {
+    final full = (await w.write('maaş 30000 ₺ yattı')).single;
+    // Aday kimliği yok: sonraki denetimli yazma olmaz, yalnız yazma sonrası
+    // denetim erased'i engelleyebilir.
+    final s = CaptureRecordSpec(
+      kind: full.kind,
+      day: full.day,
+      amount: full.amount,
+      raw: full.raw,
+    );
+    final before = ScopeService.currentUserId();
+    addTearDown(() => ScopeService.setCurrentUserId(before));
+    // Tüm alt yazmalar denetimden geçti; değişim depo çağrısı bittiğinde olur.
+    final g = _GateBrain(w)
+      ..afterDeleteFinance = () => ScopeService.setCurrentUserId('other-owner');
+    final r = await CaptureRecordEraser(
+      g,
+    ).erase(s).timeout(const Duration(seconds: 5));
+    expect(r, CaptureEraseOutcome.interrupted);
+  });
+
   test('harcama: aynı tutarlı iki harcamadan biri silinince ötekinin katkısı '
       'korunur', () async {
     final a = await w.write('market 450 ₺ harcadım');
@@ -772,6 +840,9 @@ class _GateBrain implements CaptureEraseStores {
   Set<String> slowDeleteIds = {};
   void Function()? afterDeleteHealth;
   void Function()? afterDeleteFinance;
+
+  /// deleteFinanceEntry'nin n. alt yazmasından (1..3) hemen önce, denetimden önce.
+  void Function(int n)? beforeFinanceSubWrite;
   String? pinnedSpendingId;
   var _puts = 0;
 
@@ -796,8 +867,20 @@ class _GateBrain implements CaptureEraseStores {
   }
 
   @override
-  Future<void> deleteFinanceEntry(String id, DateTime day) async {
-    await _w.deleteFinanceEntry(id, day);
+  Future<void> deleteFinanceEntry(
+    String id,
+    DateTime day, {
+    void Function()? beforeWrite,
+  }) async {
+    var n = 0;
+    await _w.deleteFinanceEntry(
+      id,
+      day,
+      beforeWrite: () {
+        beforeFinanceSubWrite?.call(++n);
+        beforeWrite?.call();
+      },
+    );
     afterDeleteFinance?.call();
   }
 
@@ -844,9 +927,13 @@ class _FlakyBrain implements CaptureEraseStores {
   Future<List<DailyFinanceEntry>> financeEntries(DateTime day) =>
       _w.financeEntries(day);
   @override
-  Future<void> deleteFinanceEntry(String id, DateTime day) async {
+  Future<void> deleteFinanceEntry(
+    String id,
+    DateTime day, {
+    void Function()? beforeWrite,
+  }) async {
     if (failDelete) throw StateError('finans silme çöktü');
-    await _w.deleteFinanceEntry(id, day);
+    await _w.deleteFinanceEntry(id, day, beforeWrite: beforeWrite);
   }
 
   @override
