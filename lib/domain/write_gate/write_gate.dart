@@ -239,6 +239,69 @@ class WriteGate {
     );
   }
 
+  static final RegExp _hiveBoxName = RegExp(r'^[a-z0-9_]+$');
+
+  /// Hedef `'kutu/anahtar'`: kutu `[a-z0-9_]+`, `/` var, anahtar boş değil.
+  /// (Domain data'yı import edemez; HiveDataExecutor.parseTarget'ın yerel
+  /// ve daha gevşek karşılığı: ASCII/uzunluk denetimi yürütücüdedir.)
+  static bool _validHiveTarget(String t) {
+    final i = t.indexOf('/');
+    if (i <= 0 || i == t.length - 1) return false;
+    return _hiveBoxName.hasMatch(t.substring(0, i));
+  }
+
+  /// SAF: tek Hive adımlı plan (LIFE-099 c2b3). Registry doğrulaması yok;
+  /// yük olduğu gibi adıma konur. Revizyon denetimi yok (`expectedRevision`
+  /// null). Ret: boş anahtar/kimlik, onaysız AI, create/update'te boş yük,
+  /// bozuk hedef (invalidRecord).
+  static PlanResult planHive(HiveWriteRequest r, WriteContext ctx) {
+    final bad = <WriteViolation>[];
+    if (r.idempotencyKey.trim().isEmpty) {
+      bad.add(WriteViolation.emptyIdempotencyKey);
+    }
+    if (r.recordId.trim().isEmpty) bad.add(WriteViolation.emptyRecordId);
+    if (r.source == WriteSource.ai && r.origin == WriteOrigin.unconfirmed) {
+      bad.add(WriteViolation.unconfirmedAiOrigin);
+    }
+    if (!_validHiveTarget(r.target) ||
+        (r.op != WriteOp.delete && r.payload.isEmpty)) {
+      bad.add(WriteViolation.invalidRecord);
+    }
+    if (bad.isNotEmpty) return PlanResult.rejected(bad);
+
+    final step = WriteStep(
+      stepNo: 0,
+      store: StoreKind.hive,
+      op: r.op,
+      target: r.target,
+      payload: r.op == WriteOp.delete ? const {} : r.payload,
+    );
+    final journal = JournalEntry(
+      journalId: journalIdFor(r.idempotencyKey),
+      ts: ctx.nowMs,
+      source: r.source,
+      origin: r.origin,
+      kind: r.kind,
+      op: r.op,
+      recordId: r.recordId,
+      occurredAt: r.occurredAt,
+      status: JournalStatus.intent,
+      stepCount: 1,
+      schemaVersion: kJournalSchemaVersion,
+      inverseEnc: JournalEntry.emptyInverse,
+    );
+    return PlanResult.ok(
+      WritePlan(
+        steps: [step],
+        undo: UndoPlan([
+          UndoTarget(stepNo: 0, store: StoreKind.hive, target: r.target),
+        ]),
+        journal: journal,
+        idempotencyKey: r.idempotencyKey,
+      ),
+    );
+  }
+
   /// §2 sırası: günlük intent, adımlar (idempotent), applied; hatada telafi.
   static Future<WriteResult> commit(WritePlan plan, StoreExecutor ex) =>
       commitPlan(plan, ex);

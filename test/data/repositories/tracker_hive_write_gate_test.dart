@@ -1,0 +1,160 @@
+// LIFE-099c2b3 — planHive + TrackerHiveExecutor + DriftJournalExecutor
+// bütünleşik: commit yeni değeri yazar; adımdan sonra çöken commit'te Recovery
+// önceki haritayı (localSync* dahil) ÖZGÜN kapsama geri yazar.
+import 'dart:io';
+import 'dart:typed_data';
+
+import 'package:drift/native.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:hive_ce/hive.dart';
+import 'package:lifeos/core/services/device_id_service.dart';
+import 'package:lifeos/core/services/scope_service.dart';
+import 'package:lifeos/core/storage/hive_service.dart';
+import 'package:lifeos/data/database/app_database.dart';
+import 'package:lifeos/data/repositories/aes_gcm_inverse_cipher.dart';
+import 'package:lifeos/data/repositories/drift_write_journal_store.dart';
+import 'package:lifeos/data/repositories/tracker_hive_executor.dart';
+import 'package:lifeos/domain/write_gate/inverse_cipher.dart';
+import 'package:lifeos/domain/write_gate/journal_entry.dart';
+import 'package:lifeos/domain/write_gate/recovery.dart';
+import 'package:lifeos/domain/write_gate/store_executor.dart';
+import 'package:lifeos/domain/write_gate/write_gate.dart';
+import 'package:lifeos/domain/write_gate/write_types.dart';
+
+import '../../domain/write_gate/write_gate_test_support.dart';
+
+const _entryId = 'e-1';
+
+/// Adım yazıldıktan SONRA (markStepDone'da) çöker; kalan her şey devredilir.
+class _CrashAfterStep implements StoreExecutor, InverseCipherHolder {
+  _CrashAfterStep(this.inner);
+  final DriftJournalExecutor inner;
+
+  @override
+  InverseCipher? get inverseCipher => inner.inverseCipher;
+
+  @override
+  Future<void> markStepDone(String k, int n) => throw SimulatedCrash();
+  @override
+  Future<Map<String, Object?>?> read(StoreKind s, String t) => inner.read(s, t);
+  @override
+  Future<void> write(StoreKind s, String t, Map<String, Object?> p) =>
+      inner.write(s, t, p);
+  @override
+  Future<void> delete(StoreKind s, String t) => inner.delete(s, t);
+  @override
+  Future<void> putJournal(JournalEntry e) => inner.putJournal(e);
+  @override
+  Future<JournalEntry?> getJournal(String id) => inner.getJournal(id);
+  @override
+  Future<List<JournalEntry>> journalByStatus(JournalStatus s) =>
+      inner.journalByStatus(s);
+  @override
+  Future<bool> isStepDone(String k, int n) => inner.isStepDone(k, n);
+}
+
+HiveWriteRequest _req(
+  String target,
+  Map<String, Object?> payload,
+  String key,
+) => HiveWriteRequest(
+  target: target,
+  op: WriteOp.update,
+  recordId: _entryId,
+  payload: payload,
+  kind: 'tracker_entry',
+  source: WriteSource.ui,
+  origin: WriteOrigin.confirmed,
+  occurredAt: kNow - 1000,
+  idempotencyKey: key,
+);
+
+void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+  late Directory fixture;
+  late AppDatabase db;
+  late DriftJournalExecutor exec;
+  late String scopeA;
+  late String target;
+
+  final before = <String, Object?>{
+    'trackerId': 'tr-1',
+    'value': 1,
+    'localSyncPending': true,
+    'localSyncCreated': true,
+    'localSyncCreateAttempted': true,
+  };
+  final after = <String, Object?>{'trackerId': 'tr-1', 'value': 2};
+
+  setUp(() async {
+    fixture = await Directory.systemTemp.createTemp('lifeos_trk_gate_');
+    ScopeService.setCurrentUserId('user-a');
+    FlutterSecureStorage.setMockInitialValues({
+      'lifeos_device_id': 'fixture-device',
+    });
+    DeviceIdService.debugResetCacheForTesting();
+    await HiveService.initForTesting(
+      fixture.path,
+      cipher: HiveAesCipher(List.generate(32, (i) => (i * 19 + 3) % 256)),
+    );
+    db = AppDatabase.forTesting(NativeDatabase.memory());
+    exec = DriftJournalExecutor(
+      journal: DriftWriteJournalStore(db),
+      data: TrackerHiveExecutor(others: FakeExecutor()),
+      inverseCipher: AesGcmInverseCipher(
+        () async => Uint8List.fromList(List<int>.generate(32, (i) => i + 1)),
+      ),
+    );
+    scopeA = HiveService.currentScope();
+    target = TrackerHiveExecutor.target('tracker_entries', scopeA, _entryId);
+    await exec.write(StoreKind.hive, target, before);
+  });
+  tearDown(() async {
+    await db.close();
+    HiveService.debugClearOnDataChangedForTesting();
+    await Hive.close();
+    ScopeService.setCurrentUserId(null);
+    await fixture.delete(recursive: true);
+  });
+
+  test('planHive(update) commit edilir: kayıt yeni değer', () async {
+    final plan = WriteGate.planHive(_req(target, after, 'k-ok'), kCtx).plan!;
+    final res = await WriteGate.commit(plan, exec);
+    expect(res.status, WriteStatus.applied);
+    expect(HiveService.readEntry(_entryId), after);
+  });
+
+  test('adımdan sonra çökme: Recovery önceki haritayı özgün kapsama yazar, '
+      'oturum kapsamı değişse de', () async {
+    final plan = WriteGate.planHive(_req(target, after, 'k-crash'), kCtx).plan!;
+    await expectLater(
+      WriteGate.commit(plan, _CrashAfterStep(exec)),
+      throwsA(isA<SimulatedCrash>()),
+    );
+    expect(HiveService.readEntry(_entryId), after); // yarım: yeni değer yazılı
+
+    // Hesap değişir; yeni hesapta aynı kimlikli başka kayıt var.
+    ScopeService.setCurrentUserId('user-b');
+    final scopeB = HiveService.currentScope();
+    expect(scopeB, isNot(scopeA));
+    final other = {'trackerId': 'tr-9', 'value': 500};
+    await HiveService.putTrackerRecordInScope(
+      'tracker_entries',
+      scopeB,
+      _entryId,
+      other,
+    );
+
+    final n = await Recovery.run(exec, (_) async => null);
+    expect(n, 1);
+
+    expect(
+      HiveService.readTrackerRecordInScope('tracker_entries', scopeA, _entryId),
+      before, // localSync* dahil birebir
+    );
+    expect(HiveService.readEntry(_entryId), other); // user-b dokunulmadı
+    final j = await exec.getJournal(WriteGate.journalIdFor('k-crash'));
+    expect(j!.status, JournalStatus.rolledBack);
+  });
+}
