@@ -176,6 +176,26 @@ void main() {
     }
   });
 
+  // CLDR keyword categories (one, few, …) legitimately differ per language;
+  // explicit =N branches must survive (store metadata contract).
+  test('explicit plural branches of English survive in all 17 ARB files', () {
+    final cats = RegExp(r'(=\d+)\s*\{');
+    for (final k in keys) {
+      final want = cats
+          .allMatches(en[k] as String)
+          .map((m) => m.group(1))
+          .toSet();
+      if (want.isEmpty) continue;
+      for (final tag in _allTags) {
+        final got = cats
+            .allMatches(arbs[tag]![k] as String)
+            .map((m) => m.group(1))
+            .toSet();
+        expect(got.containsAll(want), isTrue, reason: '$tag/$k: $got ⊉ $want');
+      }
+    }
+  });
+
   test('no life*/nehir* text falls back to English in the 13 non-EN product '
       'languages (exceptions are explicit)', () {
     final fallbacks = <String>[];
