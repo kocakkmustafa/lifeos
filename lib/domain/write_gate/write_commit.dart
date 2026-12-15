@@ -163,8 +163,9 @@ Future<_TargetState> _classify(StoreExecutor ex, Map<String, Object?> e) async {
 /// edilemez, bu yüzden denetim hedefler arası hep-ya-hiçtir.
 Future<List<String>> inverseConflicts(StoreExecutor ex, JournalEntry j) async {
   final bad = <String>[];
-  // Ters bilgisi boş satırda parmak izi yok: ileri tamamlama için eski
-  // davranış (denetimsiz). Boş ters bilgi yalnız GERİ ALMAYI engeller.
+  // Ters bilgisi boş satırda parmak izi yok: burada denetim yok. Sürdürmede
+  // boş ters bilgili adımlı satır zaten `_planMatchesIntent`te (FormatException)
+  // durur; ileri tamamlanmaz.
   if (j.inverseEnc.isEmpty) return bad;
   for (final e in await _openInverse(ex, j)) {
     if (await _classify(ex, e) == _TargetState.interfered) {
@@ -269,13 +270,17 @@ Future<WriteResult> _rollback(
 /// ve sırada; her çiftte stepNo, depo ve hedef aynı; girdide `written` anahtarı
 /// VAR ve planın yazacağı durumla (write: yük, delete: null) derin eşit.
 /// `written` anahtarı olmayan eski satır doğrulanamaz: uyuşmaz sayılır. Bozuk
-/// ters bilgi FormatException atar.
+/// ters bilgi FormatException atar. Ters bilgi mühürlüyse [_openInverse] ile
+/// açılır (LIFE-099c1; anahtar yoksa [InverseKeyUnavailableException],
+/// geçici). Ters bilgisi boş adımlı satır doğrulanamaz: FormatException
+/// (`_openInverse`) → kalıcı failed; silinmiş/süresi dolmuş veri yeniden
+/// yazılmaz.
 Future<bool> _planMatchesIntent(
   StoreExecutor ex,
   WritePlan plan,
   JournalEntry intent,
 ) async {
-  final entries = decodeInverse(intent.inverseEnc);
+  final entries = await _openInverse(ex, intent);
   if (entries.length != plan.steps.length) return false;
   for (var i = 0; i < entries.length; i++) {
     final e = entries[i];
