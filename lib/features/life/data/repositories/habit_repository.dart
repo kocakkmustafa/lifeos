@@ -173,9 +173,10 @@ class HabitRepository {
     final clock = now ?? DateTime.now();
     final today = DateTime(clock.year, clock.month, clock.day);
 
-    // YENİ-67: güncel seri ana ekranla AYNI D5 kuralından gelir (yumuşak
-    // boşluk + duraklatma + bugün beklemede). dayStatuses boş: dinlenme/hasta
-    // beyanı alışkanlıkta yok.
+    // YENİ-67: güncel ve en uzun seri ana ekranla AYNI D5 motorundan gelir
+    // (yumuşak boşluk + duraklatma + bugün beklemede); girdi farklıdır:
+    // yalnız bu alışkanlığın logları, dayStatuses boş (dinlenme/hasta beyanı
+    // alışkanlıkta yok). Yaşam kartı serisi başka kayıtları okur.
     final earliest = logs
         .map((l) => DateTime(l.date.year, l.date.month, l.date.day))
         .reduce((a, b) => a.isBefore(b) ? a : b);

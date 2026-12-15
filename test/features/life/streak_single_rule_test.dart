@@ -1,6 +1,10 @@
-// YENİ-67 — seri sayısı TEK kuraldan gelir: ana ekran motoru
-// (StreakService.calculateStreak, D5) ile alışkanlık ekranı
-// (HabitRepository.getStats) aynı etkinlik günleriyle aynı sayıyı vermeli.
+// YENİ-67 — seri sayısı TEK kuraldan gelir: seri motoru
+// (StreakService.calculateStreak, D5; yumuşak boşluk + duraklatma) ile
+// alışkanlık ekranı (HabitRepository.getStats) aynı etkinlik günleriyle aynı
+// sayıyı vermeli. Kapsam: AYNI GİRDİYLE aynı kural. Yaşam ekranı kartındaki
+// seri (computeOverallStreak) alışkanlık loglarını değil sağlık/eğitim/finans/
+// günlük kayıtlarını ve gün durumlarını okur; o kart burada sınanmaz ve
+// alışkanlık serisiyle aynı sayıyı vermesi beklenmez (ayrı ürün kararı).
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
@@ -76,7 +80,7 @@ void main() {
     );
     final screen = stats.currentStreak;
 
-    expect(dashboard, expected, reason: 'ana ekran motoru');
+    expect(dashboard, expected, reason: 'seri motoru (calculateStreak)');
     expect(screen, expected, reason: 'alışkanlık ekranı');
     expect(screen, dashboard);
     expect(stats.longestStreak, dashboardResult.longestStreak);
