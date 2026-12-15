@@ -7,6 +7,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:lifeos/core/services/memory_category_preferences.dart';
 import 'package:lifeos/core/services/memory_facts_service.dart';
 import 'package:lifeos/domain/ai/memory_fact.dart';
+import 'package:lifeos/domain/insights/insight_confidence.dart';
 import 'package:lifeos/features/brain/domain/cell.dart';
 import 'package:lifeos/features/brain/domain/correlation_candidate.dart';
 import 'package:lifeos/features/brain/domain/insight_service.dart';
@@ -37,6 +38,7 @@ CrossMetricInsight _ins(
   double r = 0.9,
   int lag = 0,
   int n = 12,
+  LagTestResult? confidence,
 }) => CrossMetricInsight(
   metricA: a,
   metricB: b,
@@ -47,6 +49,17 @@ CrossMetricInsight _ins(
       : CorrelationVerdict.candidate,
   note: '',
   lagDays: lag,
+  confidence: confidence,
+);
+
+LagTestResult _lagRes(InsightConfidence level) => LagTestResult(
+  n: 30,
+  lag: 0,
+  status: LagTestStatus.ok,
+  rho: 0.7,
+  p: 0.001,
+  q: 0.001,
+  level: level,
 );
 
 const _domains = {
@@ -72,7 +85,15 @@ List<MemoryFact> _derive(
 void main() {
   group('deriveInsightFacts', () {
     test('kaynağa bağlı, kanonik İngilizce içerik, kararlı kimlik', () {
-      final f = _derive([_ins('sleep', 'mood', lag: 1, r: -0.88)]).single;
+      final f = _derive([
+        _ins(
+          'sleep',
+          'mood',
+          lag: 1,
+          r: -0.88,
+          confidence: _lagRes(InsightConfidence.high),
+        ),
+      ]).single;
       expect(f.id, 'derived:sleep__mood__lag1');
       expect(f.derivedKey, 'sleep__mood__lag1');
       expect(f.sourceRefs, ['sleep', 'mood']);
@@ -82,6 +103,27 @@ void main() {
       expect(f.content, contains('the next day'));
       expect(f.content, contains('Correlation, not causation'));
       expect(f.confidence, 0.9);
+    });
+
+    test('güven LIFE-106 düzeyinden gelir; ham verdict 0.9 vermez', () {
+      double conf(LagTestResult? c) =>
+          _derive([_ins('sleep', 'mood', confidence: c)]).single.confidence;
+
+      // (a) verdict strong ama FDR sonrası belirsiz.
+      final strongIns = _ins(
+        'sleep',
+        'mood',
+        confidence: _lagRes(InsightConfidence.uncertain),
+      );
+      expect(strongIns.verdict, CorrelationVerdict.strong);
+      expect(_derive([strongIns]).single.confidence, kUngatedFactConfidence);
+      // (b) strong + high.
+      expect(conf(_lagRes(InsightConfidence.high)), 0.9);
+      // (c) medium / low.
+      expect(conf(_lagRes(InsightConfidence.medium)), 0.75);
+      expect(conf(_lagRes(InsightConfidence.low)), 0.6);
+      // (d) hesaplanmamış güven.
+      expect(conf(null), kUngatedFactConfidence);
     });
 
     test('K3: hassas kategoriler varsayılan açık; kapalı kategori atlanır', () {

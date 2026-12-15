@@ -12,6 +12,7 @@
 /// kenarların kökeni [Provenance.deterministic]'tir (motor hesabı).
 library;
 
+import 'package:lifeos/domain/insights/insight_confidence.dart';
 import 'package:lifeos/features/brain/domain/brain_repository.dart';
 import 'package:lifeos/features/brain/domain/cell.dart';
 import 'package:lifeos/features/brain/domain/correlation_candidate.dart';
@@ -110,16 +111,22 @@ class EdgeBuilder {
   /// [seriesA]/[seriesB] gün-gün hizalı olmalıdır (bkz. [pearson]). Karar:
   ///   * [CorrelationVerdict.strong] veya [CorrelationVerdict.candidate] →
   ///     kenar `'cor:$fromCellId->$toCellId'` id'siyle kurulur; ağırlığı
-  ///     `|r|`, güveni strong'da 0.9 / candidate'te 0.6, açıklaması (rationale)
-  ///     korelasyon note'udur (her zaman "korelasyon ≠ nedensellik" uyarısı
-  ///     taşır). Kenar repo'ya upsert edilir ve döndürülür.
+  ///     `|r|`, güveni LIFE-106 düzeyinin ağırlığıdır ([confidenceWeight]),
+  ///     açıklaması (rationale) korelasyon note'udur (her zaman "korelasyon ≠
+  ///     nedensellik" uyarısı taşır). Kenar repo'ya upsert edilir ve döndürülür.
   ///   * [CorrelationVerdict.weak] veya [CorrelationVerdict.insufficient]
   ///     (örn. n < [minN]) → kenar KURULMAZ, `null` döner.
+  ///   * [confidence] FDR + gecikme kapısından geçmediyse (null, yetersiz ya da
+  ///     belirsiz) → kenar KURULMAZ, repo'ya yazılmaz, `null` döner.
+  ///
+  /// [confidence]: taramadaki aile sonucu (BrainInsightService ailesindeki
+  /// [LagTestResult]); çağıran verir.
   Future<Edge?> buildCorrelationEdge({
     required String fromCellId,
     required String toCellId,
     required List<double> seriesA,
     required List<double> seriesB,
+    required LagTestResult? confidence,
     int minN = 5,
   }) async {
     final r = pearson(seriesA, seriesB, minN: minN);
@@ -129,13 +136,15 @@ class EdgeBuilder {
       // weak / insufficient → çıkarım kenarı üretmeye değmez.
       return null;
     }
+    final w = confidenceWeight(confidence);
+    if (w == null) return null;
     final edge = Edge(
       id: 'cor:$fromCellId->$toCellId',
       fromCellId: fromCellId,
       toCellId: toCellId,
       type: EdgeType.inferred,
       weight: r.r.abs(),
-      confidence: isStrong ? 0.9 : 0.6,
+      confidence: w,
       provenance: Provenance.deterministic,
       rationale: r.note,
     );

@@ -1,6 +1,6 @@
 import 'package:lifeos/domain/ai/memory_fact.dart';
+import 'package:lifeos/domain/insights/insight_confidence.dart';
 import 'package:lifeos/features/brain/domain/cell.dart';
-import 'package:lifeos/features/brain/domain/correlation_candidate.dart';
 import 'package:lifeos/features/brain/domain/insight_service.dart';
 
 /// F3.1 — mentör hafızası: onaylı kayıtlardan (beyin hücreleri) hesaplanan
@@ -17,6 +17,11 @@ import 'package:lifeos/features/brain/domain/insight_service.dart';
 ///   kendi dilinde cümleyi [MemoryFact.lagDays] / [MemoryFact.positive]
 ///   alanlarından kurar.
 const int kMaxDerivedFacts = 20;
+
+/// Kapıdan geçmeyen ya da güveni hesaplanmamış ilişkiden türetilen olgunun
+/// güveni: en alta sıralanır. Olgu silinmez; çünkü [MemoryFact.confidence]
+/// yalnız sıralamada kullanılır.
+const double kUngatedFactConfidence = 0.5;
 
 /// Kategori anahtarları (tercih ve [MemoryFact.sensitive] için ortak).
 abstract final class MemorySensitive {
@@ -62,7 +67,7 @@ List<MemoryFact> deriveInsightFacts(
             '(n=${ins.n}, r=${ins.r.toStringAsFixed(2)}). '
             'Correlation, not causation.',
         category: 'insight',
-        confidence: ins.verdict == CorrelationVerdict.strong ? 0.9 : 0.7,
+        confidence: confidenceWeight(ins.confidence) ?? kUngatedFactConfidence,
         addedAt: now.toIso8601String(),
         derivedKey: ins.key,
         sourceRefs: [ins.metricA, ins.metricB],
