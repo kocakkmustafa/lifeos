@@ -399,7 +399,7 @@ deno test --frozen --no-prompt --config supabase/functions/ai-gateway/deno.json 
 deno test --frozen --no-prompt --config supabase/functions/google-rtdn/deno.json supabase/functions/google-rtdn/
 deno test --frozen --no-prompt --allow-read=supabase/migrations/20261214010000_delete_account_cleanup_rpc.sql --config supabase/functions/delete-account/deno.json supabase/functions/delete-account/
 deno test --frozen --no-prompt --allow-read=supabase/functions/mcp/testdata --config supabase/functions/mcp/deno.json supabase/functions/mcp/
-deno test --frozen --no-prompt --allow-read=supabase/functions,supabase/config.toml,docs/AI_GATEWAY.md supabase/functions/_shared/
+deno test --frozen --no-prompt --allow-read=supabase/functions,supabase/config.toml,supabase/local,docs/AI_GATEWAY.md supabase/functions/_shared/
 ```
 
 ### Local stack probe

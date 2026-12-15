@@ -6,12 +6,14 @@
 #   holding/bin/agir-is-kilidi calistir -- bash supabase/local/lifeos-local-stack.sh up
 #
 # Komutlar:
-#   up      config üret → supabase start → supabase db reset (migration + seed) → migration sayımı
+#   up      config denetimi → supabase start → supabase db reset (migration + seed) → migration sayımı
 #   test    yalnız yerel veritabanına karşı supabase/tests/*.sql sözleşmeleri (tool/rls_contract_check.sh)
 #   status  yerel stack durumu
 #   down    stack'i durdur (veri silinmez; `supabase stop` yerel Docker volume'unu korur)
 #
-# Port aralığı: LifeOS 3100–3199 (API 3110 · DB 3111 · shadow 3114). Ayrıntı: config.template.toml.
+# Port aralığı: LifeOS 3100–3199 (API 3110 · DB 3111 · shadow 3114). Ayrıntı: supabase/config.toml.
+# LIFE-196: supabase/config.toml depoda izlenir ve tek kaynaktır (LIFE-173'ten beri;
+# işlev başına verify_jwt orada). Betik onu üretmez, kopyalamaz, üzerine yazmaz.
 set -euo pipefail
 
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -49,13 +51,18 @@ need_docker() {
   exit 2
 }
 
-write_config() {
-  # supabase/config.toml .gitignore'dadır (yerel durum); şablondan üretilir.
-  if [ ! -f "$ROOT/supabase/config.toml" ]; then
-    cp "$HERE/config.template.toml" "$ROOT/supabase/config.toml"
-    echo "→ supabase/config.toml şablondan üretildi (git'e girmez)"
-  elif ! cmp -s "$HERE/config.template.toml" "$ROOT/supabase/config.toml"; then
-    echo "⚠ supabase/config.toml şablondan farklı; elle değiştirilmiş olabilir (üzerine yazılmadı)." >&2
+check_config() {
+  # Dosya yoksa ya da depodaki hâlinden farklıysa durur: eksik dosyayla `supabase start`
+  # varsayılan ayarı kurar ve verify_jwt=false işlevler (apple-asn-v2, google-rtdn, mcp) 401 alır.
+  local cfg="$ROOT/supabase/config.toml"
+  if [ ! -f "$cfg" ]; then
+    echo "❌ supabase/config.toml yok; depodan geri al: git checkout -- supabase/config.toml" >&2
+    exit 5
+  fi
+  local rc=0
+  git -C "$ROOT" diff --quiet -- supabase/config.toml 2>/dev/null || rc=$?
+  if [ "$rc" -eq 1 ]; then
+    echo "⚠ supabase/config.toml depodaki hâlinden farklı (yerel değişiklik); stack bu hâliyle kurulur." >&2
   fi
 }
 
@@ -64,7 +71,7 @@ count_migrations() {
   local files applied
   files="$(find "$ROOT/supabase/migrations" -maxdepth 1 -name '*.sql' | wc -l | tr -d ' ')"
   applied="$(psql -X "$LOCAL_DB_URL" -tAc 'select count(*) from supabase_migrations.schema_migrations')" \
-    || { echo "❌ yerel veritabanına bağlanılamadı ($LOCAL_DB_URL); stack ayakta mı, config.toml şablonla aynı mı?" >&2; exit 4; }
+    || { echo "❌ yerel veritabanına bağlanılamadı ($LOCAL_DB_URL); stack ayakta mı, config.toml depodaki hâliyle mi?" >&2; exit 4; }
   echo "migration dosyası: $files · uygulanan: $applied"
   [ "$files" = "$applied" ] || { echo "❌ sayılar eşleşmiyor" >&2; exit 4; }
 }
@@ -73,7 +80,7 @@ cmd="${1:-}"
 cd "$ROOT"
 case "$cmd" in
   up)
-    guard_local_only; need_docker; write_config
+    guard_local_only; check_config; need_docker
     start=$(date +%s)
     supabase start
     supabase db reset --local
