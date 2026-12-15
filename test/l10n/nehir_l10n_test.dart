@@ -11,7 +11,6 @@ import 'package:lifeos/domain/capture/capture_candidate.dart';
 import 'package:lifeos/features/nehir/nehir_b_strings.dart';
 import 'package:lifeos/features/nehir/nehir_strings.dart';
 import 'package:lifeos/l10n/app_localizations_de.dart';
-import 'package:lifeos/l10n/app_localizations_en.dart';
 import 'package:lifeos/l10n/app_localizations_tr.dart';
 
 import '../features/nehir/nehir_test_harness.dart';
