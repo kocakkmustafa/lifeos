@@ -6519,5 +6519,6 @@
       }
     }
   },
-  "appFailureRateLimitedActionAfter": "{seconds, plural, one{Riprova tra circa 1 secondo.} other{Riprova tra circa {seconds} secondi.}}"
+  "appFailureRateLimitedActionAfter": "{seconds, plural, one{Riprova tra circa 1 secondo.} other{Riprova tra circa {seconds} secondi.}}",
+  "onb2WaterCupSemantics": "{water}, {amount} ml"
 }

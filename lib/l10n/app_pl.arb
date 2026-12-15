@@ -6519,5 +6519,6 @@
       }
     }
   },
-  "appFailureRateLimitedActionAfter": "{seconds, plural, one{Spróbuj ponownie za około 1 sekundę.} few{Spróbuj ponownie za około {seconds} sekundy.} many{Spróbuj ponownie za około {seconds} sekund.} other{Spróbuj ponownie za około {seconds} sekundy.}}"
+  "appFailureRateLimitedActionAfter": "{seconds, plural, one{Spróbuj ponownie za około 1 sekundę.} few{Spróbuj ponownie za około {seconds} sekundy.} many{Spróbuj ponownie za około {seconds} sekund.} other{Spróbuj ponownie za około {seconds} sekundy.}}",
+  "onb2WaterCupSemantics": "{water}, {amount} ml"
 }

@@ -14561,6 +14561,11 @@ class AppLocalizationsZh extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String onb2WaterCupSemantics(String water, String amount) {
+    return '$water，$amount 毫升';
+  }
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hans`).
@@ -29118,5 +29123,10 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
       one: '请约 $seconds 秒后再试。',
     );
     return '$_temp0';
+  }
+
+  @override
+  String onb2WaterCupSemantics(String water, String amount) {
+    return '$water，$amount 毫升';
   }
 }

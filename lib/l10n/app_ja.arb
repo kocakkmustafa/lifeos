@@ -6519,5 +6519,6 @@
       }
     }
   },
-  "appFailureRateLimitedActionAfter": "{seconds, plural, one{約{seconds}秒後にもう一度お試しください。} other{約{seconds}秒後にもう一度お試しください。}}"
+  "appFailureRateLimitedActionAfter": "{seconds, plural, one{約{seconds}秒後にもう一度お試しください。} other{約{seconds}秒後にもう一度お試しください。}}",
+  "onb2WaterCupSemantics": "{water}、{amount} ml"
 }

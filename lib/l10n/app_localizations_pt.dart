@@ -15295,6 +15295,11 @@ class AppLocalizationsPt extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String onb2WaterCupSemantics(String water, String amount) {
+    return '$water, $amount ml';
+  }
 }
 
 /// The translations for Portuguese, as used in Brazil (`pt_BR`).
@@ -30586,5 +30591,10 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
       one: 'Tente de novo em cerca de 1 segundo.',
     );
     return '$_temp0';
+  }
+
+  @override
+  String onb2WaterCupSemantics(String water, String amount) {
+    return '$water, $amount ml';
   }
 }

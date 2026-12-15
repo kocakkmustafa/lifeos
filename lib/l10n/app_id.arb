@@ -6519,5 +6519,6 @@
       }
     }
   },
-  "appFailureRateLimitedActionAfter": "{seconds, plural, one{Coba lagi sekitar {seconds} detik lagi.} other{Coba lagi sekitar {seconds} detik lagi.}}"
+  "appFailureRateLimitedActionAfter": "{seconds, plural, one{Coba lagi sekitar {seconds} detik lagi.} other{Coba lagi sekitar {seconds} detik lagi.}}",
+  "onb2WaterCupSemantics": "{water}, {amount} ml"
 }

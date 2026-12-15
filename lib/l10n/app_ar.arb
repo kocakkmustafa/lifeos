@@ -6519,5 +6519,6 @@
       }
     }
   },
-  "appFailureRateLimitedActionAfter": "{seconds, plural, zero{حاول مرة أخرى بعد نحو {seconds} ثانية.} one{حاول مرة أخرى بعد نحو ثانية واحدة.} two{حاول مرة أخرى بعد نحو ثانيتين.} few{حاول مرة أخرى بعد نحو {seconds} ثوانٍ.} many{حاول مرة أخرى بعد نحو {seconds} ثانية.} other{حاول مرة أخرى بعد نحو {seconds} ثانية.}}"
+  "appFailureRateLimitedActionAfter": "{seconds, plural, zero{حاول مرة أخرى بعد نحو {seconds} ثانية.} one{حاول مرة أخرى بعد نحو ثانية واحدة.} two{حاول مرة أخرى بعد نحو ثانيتين.} few{حاول مرة أخرى بعد نحو {seconds} ثوانٍ.} many{حاول مرة أخرى بعد نحو {seconds} ثانية.} other{حاول مرة أخرى بعد نحو {seconds} ثانية.}}",
+  "onb2WaterCupSemantics": "{water}، {amount} مل"
 }

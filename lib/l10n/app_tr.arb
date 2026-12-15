@@ -6387,5 +6387,6 @@
       }
     }
   },
-  "appFailureRateLimitedActionAfter": "{seconds, plural, one{Yaklaşık {seconds} saniye sonra tekrar dene.} other{Yaklaşık {seconds} saniye sonra tekrar dene.}}"
+  "appFailureRateLimitedActionAfter": "{seconds, plural, one{Yaklaşık {seconds} saniye sonra tekrar dene.} other{Yaklaşık {seconds} saniye sonra tekrar dene.}}",
+  "onb2WaterCupSemantics": "{water}, {amount} ml"
 }
