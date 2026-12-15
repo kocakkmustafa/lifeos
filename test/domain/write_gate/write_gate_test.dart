@@ -975,4 +975,60 @@ void main() {
       }
     });
   });
+
+  group('sürdürülen plan günlükle doğrulanır (Codex P2)', () {
+    // Aynı istek ve anahtar, ama sonradan üretildiği için recordedAt farklı.
+    WritePlan laterPlan(String key) => WriteGate.plan(
+      makeReq(key: key),
+      const WriteContext(nowMs: kNow + 60000, utcOffsetMinutes: 180),
+    ).plan!;
+
+    Future<FakeExecutor> crashed(int at) async {
+      final ex = FakeExecutor()..crashAtMutation = at;
+      try {
+        await WriteGate.commit(planOf(makeReq(key: 'm')), ex);
+      } on SimulatedCrash {
+        // beklenen
+      }
+      ex.crashAtMutation = null;
+      return ex;
+    }
+
+    for (final at in [1, 2]) {
+      // 1: adım 0'dan önce; 2: adım 0 yazıldı, işaret yok.
+      test('commit: farklı recordedAt\'li plan yürütülmez, geri alınır '
+          '(çökme @$at)', () async {
+        final ex = await crashed(at);
+        expect(ex.journals['j-m']!.status, JournalStatus.intent);
+        final logged = ex.writeLog.length;
+        final r = await WriteGate.commit(laterPlan('m'), ex);
+        expect(r.status, WriteStatus.rolledBack);
+        expect(r.error, 'plan günlükle uyuşmuyor');
+        expect(ex.writeLog.length, logged); // yeni plan hiç yazmadı
+        expect(ex.writeLog.any((w) => w.contains('${kNow + 60000}')), isFalse);
+        expect(ex.data, isEmpty); // özgün prior (boş)
+        expect(ex.journals['j-m']!.status, JournalStatus.rolledBack);
+      });
+
+      test(
+        'Recovery: farklı plan kullanılmaz, geri alınır (çökme @$at)',
+        () async {
+          final ex = await crashed(at);
+          final logged = ex.writeLog.length;
+          expect(await Recovery.run(ex, (id) async => laterPlan('m')), 1);
+          expect(ex.writeLog.length, logged);
+          expect(ex.data, isEmpty);
+          expect(ex.journals['j-m']!.status, JournalStatus.rolledBack);
+        },
+      );
+    }
+
+    test('uyuşan planla sürdürme applied olur', () async {
+      final ex = await crashed(1);
+      final r = await WriteGate.commit(planOf(makeReq(key: 'm')), ex);
+      expect(r.status, WriteStatus.applied);
+      expect(ex.journals['j-m']!.status, JournalStatus.applied);
+      expect(ex.data.keys, {'drift/$kRecId', 'brain/$kRecId'});
+    });
+  });
 }

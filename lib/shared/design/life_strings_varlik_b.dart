@@ -58,11 +58,11 @@ extension LifeStringsVarlikB on LifeStrings {
   String trkPinned(int n, int max) =>
       _v('Sabitlenenler · $n / $max', 'Pinned · $n / $max');
   String get trkOthers => _v('Diğer', 'Other');
-  String get trkEmptyActive => _v('Henüz izleyici yok.', 'No trackers yet.');
+  String get trkEmptyActive => _v('Henüz ölçüm yok.', 'No measurements yet.');
   String get trkEmptyArchived =>
-      _v('Arşivde izleyici yok.', 'No archived trackers.');
+      _v('Arşivde ölçüm yok.', 'No archived measurements.');
   String get trkMenu => _v('Seçenekler', 'Options');
-  String get trkNotFound => _v('İzleyici bulunamadı.', 'Tracker not found.');
+  String get trkNotFound => _v('Ölçüm bulunamadı.', 'Measurement not found.');
   String get trkDeletedTitle => _v('Silinmiş kayıtlar', 'Deleted records');
   String get trkDeletedEmpty =>
       _v('Silinmiş kayıt yok.', 'No deleted records.');

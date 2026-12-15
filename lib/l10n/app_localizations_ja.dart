@@ -178,6 +178,31 @@ class AppLocalizationsJa extends AppLocalizations {
   String get nightThemeHelp => 'システム設定を選ぶと、端末の外観設定に従います。';
 
   @override
+  String get ageGateTitle => 'はじめる前に';
+
+  @override
+  String get ageGateIntro => '生まれた年と月を教えてください。保存するのはこの確認の結果だけで、生年月日は保存しません。';
+
+  @override
+  String get ageGateYearLabel => '生まれた年';
+
+  @override
+  String get ageGateMonthLabel => '生まれた月';
+
+  @override
+  String get ageGateContinue => '続ける';
+
+  @override
+  String get ageGateLockedTitle => '現在、LifeOSはご利用いただけません';
+
+  @override
+  String get ageGateLockedBody =>
+      '正直にお答えいただきありがとうございます。LifeOSは成人向けのため、アプリを開くことができません。この端末のデータは何も削除されておらず、いつでもデータを書き出せます。';
+
+  @override
+  String get ageGateExportData => 'データを書き出す';
+
+  @override
   String get health => '健康';
 
   @override
@@ -395,6 +420,31 @@ class AppLocalizationsJa extends AppLocalizations {
       '相関であり、因果関係ではありません。注目する価値のある傾向であって、診断ではありません。';
 
   @override
+  String get brainInsightConfHigh => '信頼度：高';
+
+  @override
+  String get brainInsightConfMedium => '信頼度：中';
+
+  @override
+  String get brainInsightConfLow => '信頼度：低';
+
+  @override
+  String get brainInsightConfUncertain => '不確実';
+
+  @override
+  String brainInsightConfDays(Object n) {
+    return '$n日分のデータ';
+  }
+
+  @override
+  String brainInsightConfInsufficient(Object n) {
+    return 'データ不足（$n日）— 関係は主張しません';
+  }
+
+  @override
+  String get brainInsightConfNotCausationShort => '関係であり、原因ではありません';
+
+  @override
   String brainInsightSentenceLaggedPositive(Object a, Object b) {
     return '「$a」が高かった翌日は、「$b」も高くなる傾向があります。';
   }
@@ -538,7 +588,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get yourDataWhereBody =>
-      'LifeOSはこの端末に記録を保存します。クラウド同期を有効にすると、対応するトラッカーの記録がアカウントにも送信されます。保存データの保護は、プラットフォームと保存方式によって異なります。';
+      'LifeOSはこの端末に記録を保存します。クラウド同期を有効にすると、対応する測定の記録がアカウントにも送信されます。保存データの保護は、プラットフォームと保存方式によって異なります。';
 
   @override
   String get yourDataAiTitle => 'AIに送られる情報';
@@ -552,7 +602,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get yourDataSyncBody =>
-      'ログイン済みのアカウントで有効にするまで、クラウド同期はオフです。対応するトラッカーと記録が対象で、すべての領域の完全なバックアップではありません。同期や外部データソースを有効にする前に、プライバシーの詳細を確認してください。';
+      'ログイン済みのアカウントで有効にするまで、クラウド同期はオフです。対応する測定と記録が対象で、すべての領域の完全なバックアップではありません。同期や外部データソースを有効にする前に、プライバシーの詳細を確認してください。';
 
   @override
   String get yourDataProofTitle => '自分で確かめる';
@@ -1119,6 +1169,9 @@ class AppLocalizationsJa extends AppLocalizations {
   @override
   String get brainZReportPhotosNotAnalyzed =>
       '写真を分析できませんでした。端末内AIの準備ができていないか、このモデルが画像に対応していません。写真は今日のレポートに追加されていません。';
+
+  @override
+  String get brainZReportAbsentValue => 'なかった';
 
   @override
   String get brainZReportTopBar => 'Z-Report';
@@ -1714,10 +1767,10 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String get educationTrackerDetailAppBarFallback => '学習 · トラッカー';
+  String get educationTrackerDetailAppBarFallback => '学習 · 測定';
 
   @override
-  String get educationTrackerDetailNotFound => 'トラッカーが見つかりません。';
+  String get educationTrackerDetailNotFound => '測定が見つかりません。';
 
   @override
   String get educationTrackerDetailCurrentProgress => '現在の進捗';
@@ -1746,7 +1799,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get educationTrackerDetailDeadline => '締め切り';
 
   @override
-  String get educationTrackerDetailHealthScore => 'トラッカーの健全性スコア';
+  String get educationTrackerDetailHealthScore => '測定の健全性スコア';
 
   @override
   String educationTrackerDetailScore(Object score) {
@@ -5093,7 +5146,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get settingsRowCategoriesSub => '使用中・アーカイブ済みの記録カテゴリ';
 
   @override
-  String get settingsRowTrackersTitle => 'カスタムトラッカー';
+  String get settingsRowTrackersTitle => 'カスタム測定';
 
   @override
   String get settingsRowTrackersSub => '自分の指標で、さまざまなことを毎日記録';
@@ -5159,7 +5212,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String syncBackupsRestored(Object restored, Object skipped) {
-    return '$restored 件を復元、$skipped 件をスキップ（完全に削除済み、またはトラッカーなし）。';
+    return '$restored 件を復元、$skipped 件をスキップ（完全に削除済み、または測定なし）。';
   }
 
   @override
@@ -7705,7 +7758,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get pw2RowRoutines => '実施中のルーティン';
 
   @override
-  String get pw2RowTrackers => 'カスタムトラッカー';
+  String get pw2RowTrackers => 'カスタム測定';
 
   @override
   String get pw2RowAiJournal => '利用可能時の任意のオンラインAI日記分析';
@@ -7766,6 +7819,9 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get pw2GoPro => 'Premiumにする';
+
+  @override
+  String get pw2AlreadyPremium => 'すでにPremiumです';
 
   @override
   String get pw2GoPlus => 'Plusにする';
@@ -8301,7 +8357,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get backupPartialScopeNotice =>
-      'トラッカーのカテゴリ、記録、計画、日記、削除記録のみが含まれます。各モジュールのデータベースやその他のアプリデータは含まれません。LifeOS全体の完全なバックアップではありません。';
+      '測定のカテゴリ、記録、計画、日記、削除記録のみが含まれます。各モジュールのデータベースやその他のアプリデータは含まれません。LifeOS全体の完全なバックアップではありません。';
 
   @override
   String get backupLocalFileNotice =>
@@ -8427,7 +8483,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get privacySyncBody1 =>
-      'ログインしたアカウントでクラウド同期を有効にすると、対応するトラッカーと記録がそのアカウントにコピーされます。';
+      'ログインしたアカウントでクラウド同期を有効にすると、対応する測定と記録がそのアカウントにコピーされます。';
 
   @override
   String get privacySyncBody2 =>
@@ -9140,10 +9196,10 @@ class AppLocalizationsJa extends AppLocalizations {
   String get educationAnalyticsUnitDays => '日';
 
   @override
-  String get trackersTitle => 'トラッカー';
+  String get trackersTitle => '測定';
 
   @override
-  String get trackersAddTooltip => 'トラッカーを追加';
+  String get trackersAddTooltip => '測定を追加';
 
   @override
   String get trackersSegmentActive => '実施中';
@@ -9152,10 +9208,10 @@ class AppLocalizationsJa extends AppLocalizations {
   String get trackersSegmentArchived => 'アーカイブ済み';
 
   @override
-  String get trackersEmptyActive => 'トラッカーはまだありません。';
+  String get trackersEmptyActive => '測定はまだありません。';
 
   @override
-  String get trackersEmptyArchived => 'アーカイブしたトラッカーはありません。';
+  String get trackersEmptyArchived => 'アーカイブした測定はありません。';
 
   @override
   String get trackersMenuEdit => '編集';
@@ -9185,10 +9241,10 @@ class AppLocalizationsJa extends AppLocalizations {
   String get trackersInvalidTarget => '無効な目標値';
 
   @override
-  String get trackersSheetNewTitle => '新しいトラッカー';
+  String get trackersSheetNewTitle => '新しい測定';
 
   @override
-  String get trackersSheetEditTitle => 'トラッカーを編集';
+  String get trackersSheetEditTitle => '測定を編集';
 
   @override
   String get trackersFieldTitle => 'タイトル';
@@ -9326,13 +9382,13 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get trackerDetailRestoreExplanation =>
-      '復元すると、同じ値、日付、メモの記録がこのトラッカーに再び追加されます。';
+      '復元すると、同じ値、日付、メモの記録がこの測定に再び追加されます。';
 
   @override
-  String get trackerDetailTitle => 'トラッカー';
+  String get trackerDetailTitle => '測定';
 
   @override
-  String get trackerDetailNotFound => 'トラッカーが見つかりません';
+  String get trackerDetailNotFound => '測定が見つかりません';
 
   @override
   String get trackerDetailAddEntryTooltip => '記録を追加';
@@ -9350,7 +9406,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get trackerDetailDeleteDialogTitle => '記録を削除しますか？';
 
   @override
-  String get trackerDetailDeleteDialogBody => 'この記録をトラッカーから削除します。';
+  String get trackerDetailDeleteDialogBody => 'この記録を測定から削除します。';
 
   @override
   String get trackerDetailButtonCancel => 'キャンセル';
@@ -9487,7 +9543,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get archiveDeleteOneBody =>
-      'この操作は取り消せません。このトラッカーと、その記録・計画が削除されます。クラウドでの削除には接続が必要で、確認されるまで保留になります。';
+      'この操作は取り消せません。この測定と、その記録・計画が削除されます。クラウドでの削除には接続が必要で、確認されるまで保留になります。';
 
   @override
   String archiveDeleteManyTitle(int count) {
@@ -9496,7 +9552,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get archiveDeleteManyBody =>
-      'この操作は取り消せません。これらのトラッカーと、その記録・計画が削除されます。クラウドでの削除には接続が必要で、確認されるまで保留になります。';
+      'この操作は取り消せません。これらの測定と、その記録・計画が削除されます。クラウドでの削除には接続が必要で、確認されるまで保留になります。';
 
   @override
   String get archiveRemotePending =>
@@ -11010,7 +11066,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get lifeJournalSaveFailed => '保存できませんでした。テキストは入力欄に残っています。再試行してください。';
 
   @override
-  String get paywallLabelTrackers => 'トラッカー';
+  String get paywallLabelTrackers => '測定';
 
   @override
   String get paywallLabelCrossDomain => '分野横断の分析';
@@ -11434,7 +11490,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get routerMissingDateParam => '日付パラメーターがありません';
 
   @override
-  String get routerMissingTrackerId => 'トラッカーIDがありません';
+  String get routerMissingTrackerId => '測定IDがありません';
 
   @override
   String get routerMissingTaskId => 'タスクIDがありません';
@@ -14223,4 +14279,19 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get consentCardClassRelationships => '人間関係';
+
+  @override
+  String get settingsGroupAccount => 'アカウント';
+
+  @override
+  String get settingsGroupMyData => '自分のデータ';
+
+  @override
+  String get settingsGroupPrivacyConsent => 'プライバシーと同意';
+
+  @override
+  String get settingsGroupAppearanceLanguage => '表示と言語';
+
+  @override
+  String get settingsGroupSubscription => 'サブスクリプション';
 }

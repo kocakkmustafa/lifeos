@@ -9,6 +9,8 @@ import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 
 import 'package:lifeos/domain/ai/amount_like_text.dart';
+import 'package:lifeos/domain/insights/daily_observation.dart';
+import 'package:lifeos/domain/insights/insight_confidence.dart';
 import 'package:lifeos/core/error/app_failure_from.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/shared/widgets/failure_detail.dart';
@@ -16,7 +18,6 @@ import 'package:lifeos/features/brain/brain_providers.dart';
 import 'package:lifeos/features/brain/brain_service.dart';
 import 'package:lifeos/features/brain/data/hidden_insights_store.dart';
 import 'package:lifeos/features/brain/domain/cell.dart';
-import 'package:lifeos/features/brain/domain/correlation_candidate.dart';
 import 'package:lifeos/features/brain/domain/insight_service.dart';
 import 'package:lifeos/features/brain/domain/memory_derivation.dart';
 import 'package:lifeos/domain/ai/memory_fact.dart';
@@ -108,19 +109,27 @@ final brainCrossMetricInsightsProvider = FutureProvider<BrainInsightsView>((
   final kinds = <String>{...kTrackedMetricKinds};
   final labels = <String, String>{};
   final domains = <String, LifeDomain>{};
-  final byKindDay = <String, Map<String, double>>{};
+  // E18 (#503 ortak kuralı, insight_service `_dailySeries` ile aynı):
+  // bahsedilmedi (value de absent de yok) ATLANIR ve önceki günlük kaydı
+  // ezmez; açık "olmadı" (`absent: true`) 0 olarak girer. Gün içinde son
+  // kayıt kazanır.
+  final obsByKindDay = <String, Map<String, DailyObservation>>{};
 
   for (final c in cells) {
     kinds.add(c.kind);
     if (c.label != c.kind) labels[c.kind] = c.label;
     domains[c.kind] = c.domain;
-    final v = c.data['value'];
-    if (v is num) {
-      (byKindDay[c.kind] ??= <String, double>{})[_dayKey(c.occurredAt)] = v
-          .toDouble(); // gün-içi son kazanır
-    }
+    final o = DailyObservation.fromData(c.data);
+    if (o is NotMentionedDay) continue;
+    (obsByKindDay[c.kind] ??= <String, DailyObservation>{})[_dayKey(
+          c.occurredAt,
+        )] =
+        o;
   }
 
+  final byKindDay = <String, Map<String, double>>{
+    for (final e in obsByKindDay.entries) e.key: observedSeries(e.value),
+  };
   final series = <String, List<double>>{};
   byKindDay.forEach((kind, dayMap) {
     final days = dayMap.keys.toList()..sort();
@@ -287,6 +296,20 @@ String _insightSentence(
       : l10n.brainInsightSentenceNegative(a, b);
 }
 
+/// LIFE-106: "güven düzeyi · N gün veri · ilişki, neden değil" satırı.
+String _confidenceLine(BuildContext context, CrossMetricInsight ins) {
+  final l10n = AppLocalizations.of(context)!;
+  final level = switch (ins.confidence!.level) {
+    InsightConfidence.high => l10n.brainInsightConfHigh,
+    InsightConfidence.medium => l10n.brainInsightConfMedium,
+    InsightConfidence.low => l10n.brainInsightConfLow,
+    InsightConfidence.uncertain ||
+    InsightConfidence.insufficient => l10n.brainInsightConfUncertain,
+  };
+  return '$level · ${l10n.brainInsightConfDays(ins.n)} · '
+      '${l10n.brainInsightConfNotCausationShort}';
+}
+
 // ─────────────────────────────────────────────────────────────────────────
 // Ekran
 // ─────────────────────────────────────────────────────────────────────────
@@ -338,7 +361,7 @@ class _BrainInsightsBody extends ConsumerStatefulWidget {
 
 class _BrainInsightsScreenState extends ConsumerState<_BrainInsightsBody>
     with BrainPrivateState {
-  /// "Güçlü" filtresi (motor hükmü: CorrelationVerdict.strong).
+  /// "Güçlü" filtresi (CrossMetricInsight.isStrong: strong ve güven belirsiz değil).
   bool _strongOnly = false;
 
   /// Kullanıcının "yanlış · gizle" dediği örüntüler. Kalıcı store'dan yüklenir
@@ -378,10 +401,7 @@ class _BrainInsightsScreenState extends ConsumerState<_BrainInsightsBody>
     // Motorun kendi "strong" hükmü (|r|≥0.85) varsa twin "yeni içgörü" nabzı
     // atar (D.3) — UI ayrı bir eşik uydurmaz, tek doğruluk kaynağı motor.
     final hasStrongInsight =
-        insightsAsync.asData?.value.insights.any(
-          (i) => i.verdict == CorrelationVerdict.strong,
-        ) ??
-        false;
+        insightsAsync.asData?.value.insights.any((i) => i.isStrong) ?? false;
 
     final l10n = AppLocalizations.of(context)!;
     final ls = LifeStrings.of(context);
@@ -565,8 +585,7 @@ class _InsightsSection extends StatelessWidget {
   final VoidCallback onToggleStrong;
   final void Function(CrossMetricInsight) onHide;
 
-  bool _isStrong(CrossMetricInsight i) =>
-      i.verdict == CorrelationVerdict.strong;
+  bool _isStrong(CrossMetricInsight i) => i.isStrong;
   String _key(CrossMetricInsight i) => i.key;
 
   /// "Yetersiz veri" dürüstlüğü: en çok veriye sahip bekleyen çift için kaç
@@ -769,12 +788,18 @@ class _InsightRowState extends State<_InsightRow> {
                         ),
                         const SizedBox(height: 6),
                         Text(
-                          _insightSentence(
-                            context,
-                            ins,
-                            widget.labelA,
-                            widget.labelB,
-                          ),
+                          // n < 14: ilişki cümlesi kurulmaz (E7); yalnız
+                          // "yetersiz veri (n gün)" denir.
+                          ins.insufficientData
+                              ? AppLocalizations.of(
+                                  context,
+                                )!.brainInsightConfInsufficient(ins.n)
+                              : _insightSentence(
+                                  context,
+                                  ins,
+                                  widget.labelA,
+                                  widget.labelB,
+                                ),
                           style: LifeType.h2(context).copyWith(
                             fontSize: 15,
                             fontStyle: FontStyle.italic,
@@ -782,6 +807,28 @@ class _InsightRowState extends State<_InsightRow> {
                             height: 1.45,
                           ),
                         ),
+                        if (ins.confidence != null &&
+                            !ins.insufficientData) ...[
+                          const SizedBox(height: 6),
+                          Text(
+                            _confidenceLine(context, ins),
+                            key: const ValueKey('insight-confidence'),
+                            style: LifeType.caption(context).copyWith(
+                              color: LifePalette.of(context).inkSecondary,
+                            ),
+                          ),
+                        ] else if (ins.insufficientData) ...[
+                          const SizedBox(height: 6),
+                          Text(
+                            AppLocalizations.of(
+                              context,
+                            )!.brainInsightConfNotCausationShort,
+                            key: const ValueKey('insight-confidence'),
+                            style: LifeType.caption(context).copyWith(
+                              color: LifePalette.of(context).inkSecondary,
+                            ),
+                          ),
+                        ],
                         if (widget.degisimler) ...[
                           const SizedBox(height: 8),
                           Text(
@@ -810,8 +857,7 @@ class _InsightRowState extends State<_InsightRow> {
                                 child: DegisimCipi(
                                   key: const ValueKey('degisim-guven'),
                                   simge: Icons.verified_outlined,
-                                  metin:
-                                      ins.verdict == CorrelationVerdict.strong
+                                  metin: ins.isStrong
                                       ? AppLocalizations.of(
                                           context,
                                         )!.nehirChangesConfStrong
@@ -827,24 +873,26 @@ class _InsightRowState extends State<_InsightRow> {
                     ),
                   ),
                   const SizedBox(width: 10),
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.end,
-                    children: [
-                      Text(conf, style: LifeType.numCaption(context)),
-                      // Güven etiketi = motorun hükmü (strong/candidate) —
-                      // UI kendi eşiğini uydurmaz, hüküm sözcüğünü lokalize eder.
-                      Text(
-                        ins.verdict == CorrelationVerdict.strong
-                            ? AppLocalizations.of(context)!.brainVerdictStrong
-                            : AppLocalizations.of(
-                                context,
-                              )!.brainVerdictCandidate,
-                        style: LifeType.sectionLabel(
-                          context,
-                        ).copyWith(fontSize: 12),
-                      ),
-                    ],
-                  ),
+                  // n < 14: güç/hüküm gösterilmez (güçlü iddia yok).
+                  if (!ins.insufficientData)
+                    Column(
+                      crossAxisAlignment: CrossAxisAlignment.end,
+                      children: [
+                        Text(conf, style: LifeType.numCaption(context)),
+                        // Güven etiketi = motorun hükmü (strong/candidate) —
+                        // UI kendi eşiğini uydurmaz, hüküm sözcüğünü lokalize eder.
+                        Text(
+                          ins.isStrong
+                              ? AppLocalizations.of(context)!.brainVerdictStrong
+                              : AppLocalizations.of(
+                                  context,
+                                )!.brainVerdictCandidate,
+                          style: LifeType.sectionLabel(
+                            context,
+                          ).copyWith(fontSize: 12),
+                        ),
+                      ],
+                    ),
                 ],
               ),
             ),
