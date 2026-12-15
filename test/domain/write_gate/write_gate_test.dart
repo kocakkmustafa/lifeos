@@ -1030,5 +1030,166 @@ void main() {
       expect(ex.journals['j-m']!.status, JournalStatus.applied);
       expect(ex.data.keys, {'drift/$kRecId', 'brain/$kRecId'});
     });
+
+    // Günlüğün ters bilgisini dönüştürür (uyuşmazlık / eski satır benzetimi).
+    void tamper(
+      FakeExecutor ex,
+      List<Map<String, Object?>> Function(List<Map<String, Object?>>) f,
+    ) {
+      final j = ex.journals['j-m']!;
+      ex.journals['j-m'] = j.copyWith(
+        inverseEnc: encodeInverse(f(decodeInverse(j.inverseEnc))),
+      );
+    }
+
+    void expectMismatchRolledBack(FakeExecutor ex, WriteResult r, int logged) {
+      expect(r.status, WriteStatus.rolledBack);
+      expect(r.error, 'plan günlükle uyuşmuyor');
+      expect(ex.writeLog.length, logged); // yeni plan hiç yazmadı
+      expect(ex.data, isEmpty);
+      expect(ex.journals['j-m']!.status, JournalStatus.rolledBack);
+    }
+
+    test(
+      'farklı kayıt kimliği (hedef): rolledBack, yeni plan yazılmaz',
+      () async {
+        final ex = await crashed(1);
+        final logged = ex.writeLog.length;
+        final r = await WriteGate.commit(
+          planOf(makeReq(key: 'm', recordId: kRecId2)),
+          ex,
+        );
+        expectMismatchRolledBack(ex, r, logged);
+        expect(ex.writeLog.any((w) => w.contains(kRecId2)), isFalse);
+      },
+    );
+
+    test('farklı adım sayısı: rolledBack, yeni plan yazılmaz', () async {
+      final ex = await crashed(1);
+      tamper(ex, (e) => e.take(1).toList());
+      final logged = ex.writeLog.length;
+      final r = await WriteGate.commit(planOf(makeReq(key: 'm')), ex);
+      expectMismatchRolledBack(ex, r, logged);
+    });
+
+    test('farklı op (günlük write, plan delete): rolledBack', () async {
+      final ex = await crashed(1);
+      final logged = ex.writeLog.length;
+      final r = await WriteGate.commit(
+        planOf(makeReq(op: WriteOp.delete, key: 'm')),
+        ex,
+      );
+      expectMismatchRolledBack(ex, r, logged);
+    });
+
+    test('farklı op (günlük delete, plan write): rolledBack', () async {
+      final ex = await seeded();
+      final before = ex.snapshot();
+      ex.crashAtMutation = ex.mutations + 1; // intent yazıldı, silme yok
+      try {
+        await WriteGate.commit(
+          planOf(makeReq(op: WriteOp.delete, key: 'm')),
+          ex,
+        );
+      } on SimulatedCrash {
+        // beklenen
+      }
+      ex.crashAtMutation = null;
+      final logged = ex.writeLog.length;
+      final r = await WriteGate.commit(
+        planOf(makeReq(key: 'm', amount: 7)),
+        ex,
+      );
+      expect(r.status, WriteStatus.rolledBack);
+      expect(r.error, 'plan günlükle uyuşmuyor');
+      expect(ex.writeLog.length, logged);
+      expect(ex.snapshot(), before);
+      expect(ex.journals['j-m']!.status, JournalStatus.rolledBack);
+    });
+
+    group('written anahtarı olmayan eski satır (bilinçli davranış)', () {
+      // Birebir uyan plan bile ileri tamamlanmaz; geri alınır.
+      Future<FakeExecutor> oldRow() async {
+        final ex = await crashed(2); // drift yazıldı
+        tamper(
+          ex,
+          (e) => [
+            for (final m in e) {...m}..remove('written'),
+          ],
+        );
+        expect(ex.data.keys, {'drift/$kRecId'});
+        return ex;
+      }
+
+      test('commit: ileri tamamlanmaz, geri alınır', () async {
+        final ex = await oldRow();
+        final logged = ex.writeLog.length;
+        final r = await WriteGate.commit(planOf(makeReq(key: 'm')), ex);
+        expectMismatchRolledBack(ex, r, logged);
+      });
+
+      test('Recovery: ileri tamamlanmaz, geri alınır', () async {
+        final ex = await oldRow();
+        final logged = ex.writeLog.length;
+        expect(
+          await Recovery.run(ex, (id) async => planOf(makeReq(key: 'm'))),
+          1,
+        );
+        expect(ex.writeLog.length, logged);
+        expect(ex.data, isEmpty);
+        expect(ex.journals['j-m']!.status, JournalStatus.rolledBack);
+      });
+    });
+
+    test('uyuşmazlık + geri alma okuma hatası: failed, satır compensating '
+        'kalır', () async {
+      final ex = await crashed(2);
+      ex.breakReads = true;
+      final logged = ex.writeLog.length;
+      final r = await WriteGate.commit(laterPlan('m'), ex);
+      expect(r.status, WriteStatus.failed);
+      expect(r.error, 'okuma hatası');
+      expect(ex.writeLog.length, logged);
+      expect(ex.journals['j-m']!.status, JournalStatus.compensating);
+    });
+
+    test('uyuşmazlık + araya giren yazım: failed, araya giren yazım '
+        'ezilmez', () async {
+      final ex = await crashed(2);
+      final other = <String, Object?>{
+        'id': kRecId,
+        'revision': 9,
+        'recordedAt': 5,
+      };
+      ex.data['drift/$kRecId'] = other;
+      final logged = ex.writeLog.length;
+      final r = await WriteGate.commit(laterPlan('m'), ex);
+      expect(r.status, WriteStatus.failed);
+      expect(ex.writeLog.length, logged);
+      expect(ex.data['drift/$kRecId'], other);
+      expect(ex.journals['j-m']!.status, JournalStatus.failed);
+    });
+
+    test('delete planıyla uyuşan sürdürme applied olur', () async {
+      final ex = await seeded();
+      ex.crashAtMutation = ex.mutations + 1; // intent yazıldı, silme yok
+      try {
+        await WriteGate.commit(
+          planOf(makeReq(op: WriteOp.delete, key: 'm')),
+          ex,
+        );
+      } on SimulatedCrash {
+        // beklenen
+      }
+      ex.crashAtMutation = null;
+      expect(ex.data.keys, {'drift/$kRecId', 'brain/$kRecId'});
+      final r = await WriteGate.commit(
+        planOf(makeReq(op: WriteOp.delete, key: 'm')),
+        ex,
+      );
+      expect(r.status, WriteStatus.applied);
+      expect(ex.data, isEmpty);
+      expect(ex.journals['j-m']!.status, JournalStatus.applied);
+    });
   });
 }
