@@ -423,6 +423,14 @@ answer 401 otherwise (`unauthorized`, `anonymous_user_not_allowed`, 503
 - Writes use the webhook's own path (Apple: first owner wins, older store time
   never replaces newer; Google: the same upsert, stale rows discarded by the
   database trigger). Restore is the same call again and is idempotent.
+- Limits: every store call has an 8 s limit (`_shared/store_http.ts`); a
+  timeout is the normal error branch (502 `store_api_failed` on `/verify`).
+  Google also refuses a row already owned by another account (403
+  `owner_conflict`) and acknowledges only an entitled purchase (active, grace
+  period, or cancelled but not yet expired).
+- Old Apple purchases made without an `appAccountToken` cannot be bound
+  through `/verify` (403 `account_token_missing`); the webhook path still
+  handles them as before. `/verify` has no per-user rate limit yet (later).
 - Environment names (values never in the repo): Apple `APPLE_IAP_KEY_ID`,
   `APPLE_IAP_ISSUER_ID`, `APPLE_IAP_PRIVATE_KEY`; Google reuses
   `GOOGLE_PLAY_SERVICE_ACCOUNT_KEY` and `GOOGLE_PLAY_PACKAGE_NAME`.

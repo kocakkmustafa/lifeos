@@ -29,6 +29,7 @@ import type { GoogleServiceAccountKey } from "../_shared/types.ts";
 import { createRtdnHandler } from "./handler.ts";
 import { createPushOidcVerifier } from "./oidc.ts";
 import { isVerifyPath } from "../_shared/user_auth.ts";
+import { storeTimeout } from "../_shared/store_http.ts";
 import {
   acknowledgeSubscription,
   createGoogleVerifyHandler,
@@ -120,6 +121,18 @@ const verifyPurchase = createGoogleVerifyHandler({
     return { id: data.user.id, isAnonymous: data.user.is_anonymous === true };
   },
   fetchPurchase,
+  findOwner: async (purchaseToken) => {
+    const supabase = createClient(SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, {
+      auth: { persistSession: false },
+    });
+    const { data, error } = await supabase.from("subscriptions")
+      .select("user_id")
+      .eq("store", "google").eq("original_transaction_id", purchaseToken)
+      .maybeSingle();
+    // Fail closed: if ownership cannot be read, do not write.
+    if (error) throw new Error(`existing_lookup_failed: ${error.message}`);
+    return data;
+  },
   upsertSubscription,
   acknowledge: async (productId, purchaseToken) =>
     acknowledgeSubscription(
@@ -177,6 +190,7 @@ async function getGoogleAccessToken(): Promise<string> {
       grant_type: "urn:ietf:params:oauth:grant-type:jwt-bearer",
       assertion: jwt,
     }),
+    signal: storeTimeout(),
   });
 
   if (!res.ok) {
@@ -231,6 +245,7 @@ async function fetchSubscriptionPurchaseV2(
 
   const res = await fetch(url, {
     headers: { authorization: `Bearer ${accessToken}` },
+    signal: storeTimeout(),
   });
 
   if (!res.ok) {

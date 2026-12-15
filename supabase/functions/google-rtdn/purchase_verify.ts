@@ -7,6 +7,7 @@
 // upsert as the RTDN webhook (the database trigger discards older store
 // information), and only then acknowledges a pending purchase. Ports are
 // injected so tests run offline; no token, receipt or key is logged.
+import { storeTimeout } from "../_shared/store_http.ts";
 import {
   authenticateUser,
   type GetUser,
@@ -29,6 +30,8 @@ import {
 export type GoogleVerifyDependencies = {
   getUser: GetUser;
   fetchPurchase(token: string): Promise<GooglePlaySubscriptionPurchaseV2>;
+  /** Owner of the stored row for this purchase token (null: no row). Throws on failure. */
+  findOwner(purchaseToken: string): Promise<{ user_id: string | null } | null>;
   upsertSubscription(
     row: SubscriptionRow,
   ): Promise<{ error: { message: string } | null }>;
@@ -85,6 +88,7 @@ export async function acknowledgeSubscription(
       "content-type": "application/json",
     },
     body: "{}",
+    signal: storeTimeout(),
   });
   await res.body?.cancel();
   if (!res.ok) throw new Error(`google_acknowledge_failed: ${res.status}`);
@@ -125,6 +129,11 @@ export function createGoogleVerifyHandler(deps: GoogleVerifyDependencies) {
       return jsonResponse({ error: "invalid_json" }, 400);
     }
 
+    // The store-event time is taken BEFORE the store call: the answer reflects
+    // the state at or after this moment, never before it, so a webhook that
+    // landed while we waited is not overwritten by an older reading.
+    const storeEventAt = now().toISOString();
+
     let purchase: GooglePlaySubscriptionPurchaseV2;
     try {
       purchase = await deps.fetchPurchase(purchaseToken);
@@ -148,6 +157,17 @@ export function createGoogleVerifyHandler(deps: GoogleVerifyDependencies) {
     const status = statusFromGoogle(purchase.subscriptionState);
     if (!status) return jsonResponse({ error: "purchase_pending" }, 409);
 
+    // First owner wins (same rule as the Apple route): a row already bound to
+    // another account is never rewritten from here.
+    try {
+      const existing = await deps.findOwner(purchaseToken);
+      if (existing?.user_id && existing.user_id.toLowerCase() !== userId) {
+        return jsonResponse({ error: "owner_conflict" }, 403);
+      }
+    } catch (_err) {
+      return jsonResponse({ error: "ownership_lookup_failed" }, 500);
+    }
+
     const row: SubscriptionRow = {
       user_id: userId,
       store: "google",
@@ -165,7 +185,7 @@ export function createGoogleVerifyHandler(deps: GoogleVerifyDependencies) {
       last_notification_type: "CLIENT_VERIFY",
       last_notification_subtype: null,
       last_notification_at: now().toISOString(),
-      store_event_at: now().toISOString(),
+      store_event_at: storeEventAt,
       raw_payload: { source: "client_verify", purchase },
     };
 
@@ -178,7 +198,15 @@ export function createGoogleVerifyHandler(deps: GoogleVerifyDependencies) {
     }
 
     let acknowledged = false;
-    if (purchase.acknowledgementState === "ACKNOWLEDGEMENT_STATE_PENDING") {
+    // Only a purchase that is entitled right now is acknowledged; acknowledging
+    // an expired/held/paused one would confirm a purchase the user does not have.
+    const entitled = status === "active" || status === "in_grace_period" ||
+      (status === "cancelled" && !!row.expires_at &&
+        Date.parse(row.expires_at) > now().getTime());
+    if (
+      entitled &&
+      purchase.acknowledgementState === "ACKNOWLEDGEMENT_STATE_PENDING"
+    ) {
       try {
         await deps.acknowledge(productId, purchaseToken);
         acknowledged = true;

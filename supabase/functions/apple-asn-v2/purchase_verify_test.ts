@@ -78,6 +78,7 @@ function setup(opts: {
   user?: { id: string; isAnonymous: boolean } | null;
   store?: ReturnType<typeof makeStore>;
   notFound?: boolean;
+  timeout?: boolean;
 } = {}) {
   const store = opts.store ?? makeStore();
   let apiCalls = 0;
@@ -91,6 +92,9 @@ function setup(opts: {
     fetchStatus: () => {
       apiCalls++;
       if (opts.notFound) return Promise.reject(new AppleApiNotFound());
+      if (opts.timeout) {
+        return Promise.reject(new DOMException("timed out", "TimeoutError"));
+      }
       return Promise.resolve({
         environment: "Production" as const,
         lastTransactions: [{
@@ -208,6 +212,21 @@ Deno.test("verify: valid receipt is written to the signed-in account", async () 
   assert(row.last_notification_type === "CLIENT_VERIFY");
 });
 
+Deno.test("verify: a store API timeout is 502 store_api_failed and writes nothing", async () => {
+  const s = setup({ timeout: true });
+  const res = await call(s.handler);
+  assert(res.status === 502 && (await res.json()).error === "store_api_failed");
+  assert(s.store.writes === 0);
+});
+
+Deno.test("verify: a transaction without signedDate is still written (no ordering to compare)", async () => {
+  const s = setup({ tx: { signedDate: undefined } });
+  const res = await call(s.handler);
+  assert(res.status === 200);
+  const row = s.store.rows.get("2000000000001");
+  assert(row?.user_id === USER && row.store_event_at === null);
+});
+
 Deno.test("verify: unknown transaction is 404", async () => {
   const s = setup({ notFound: true });
   assert((await call(s.handler)).status === 404);
@@ -312,7 +331,9 @@ Deno.test("api client: Production 404 falls back to Sandbox only when allowed", 
     bundleId: BUNDLE,
   };
   const urls: string[] = [];
-  const fake = ((u: string) => {
+  let signals = 0;
+  const fake = ((u: string, init?: RequestInit) => {
+    if (init?.signal instanceof AbortSignal) signals++;
     urls.push(u);
     return Promise.resolve(
       u.includes("sandbox")
@@ -329,6 +350,7 @@ Deno.test("api client: Production 404 falls back to Sandbox only when allowed", 
     fake,
   );
   assert(ok.environment === "Sandbox" && urls.length === 2);
+  assert(signals === 2, "every store call carries a timeout signal");
   urls.length = 0;
   let threw = false;
   try {

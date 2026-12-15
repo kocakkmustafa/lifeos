@@ -5,6 +5,7 @@
 // passed in; this file never logs or stores it. Responses are returned as-is:
 // the signed JWS inside them is verified by verify.ts, not trusted here.
 import * as jose from "https://deno.land/x/jose@v5.9.6/index.ts";
+import { storeTimeout } from "../_shared/store_http.ts";
 
 export type AppleApiEnvironment = "Sandbox" | "Production";
 
@@ -73,7 +74,10 @@ export async function fetchAppleSubscriptionStatus(
       `${HOSTS[environment]}/inApps/v1/subscriptions/${
         encodeURIComponent(transactionId)
       }`,
-      { headers: { authorization: `Bearer ${token}` } },
+      {
+        headers: { authorization: `Bearer ${token}` },
+        signal: storeTimeout(),
+      },
     );
     if (res.status === 404) {
       await res.body?.cancel();

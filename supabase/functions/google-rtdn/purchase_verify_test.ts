@@ -38,6 +38,8 @@ function setup(opts: {
   user?: { id: string; isAnonymous: boolean } | null;
   ackFails?: boolean;
   rows?: Map<string, SubscriptionRow>;
+  dbFails?: boolean;
+  fetchFails?: boolean;
 } = {}) {
   const rows = opts.rows ?? new Map<string, SubscriptionRow>();
   const acks: string[] = [];
@@ -46,8 +48,16 @@ function setup(opts: {
       Promise.resolve(
         opts.user === undefined ? { id: USER, isAnonymous: false } : opts.user,
       ),
-    fetchPurchase: () => Promise.resolve(opts.purchase ?? purchase()),
+    fetchPurchase: () =>
+      opts.fetchFails
+        ? Promise.reject(new DOMException("timed out", "TimeoutError"))
+        : Promise.resolve(opts.purchase ?? purchase()),
+    findOwner: (token) => {
+      const r = rows.get(token);
+      return Promise.resolve(r ? { user_id: r.user_id } : null);
+    },
     upsertSubscription: (row) => {
+      if (opts.dbFails) return Promise.resolve({ error: { message: "db" } });
       rows.set(row.original_transaction_id, row);
       return Promise.resolve({ error: null });
     },
@@ -164,7 +174,99 @@ Deno.test("verify: pending purchase grants nothing and is not acknowledged", asy
   assert(s.rows.size === 0 && s.acks.length === 0);
 });
 
-Deno.test("webhook delay: entitlement is bound to the account without any RTDN; restore is idempotent", async () => {
+Deno.test("verify: a row already owned by another account is 403 owner_conflict, no write, no acknowledge", async () => {
+  const rows = new Map<string, SubscriptionRow>();
+  rows.set(TOKEN, {
+    user_id: OTHER,
+    store: "google",
+    product_id: PRODUCT,
+    tier: "pro",
+    period: "monthly",
+    status: "active",
+    original_transaction_id: TOKEN,
+  });
+  const s = setup({ rows });
+  const res = await call(s.handler);
+  assert(res.status === 403 && (await res.json()).error === "owner_conflict");
+  assert(rows.get(TOKEN)?.user_id === OTHER && s.acks.length === 0);
+});
+
+Deno.test("verify: a failed database write means no acknowledge", async () => {
+  const s = setup({ dbFails: true });
+  const res = await call(s.handler);
+  assert(res.status === 500 && (await res.json()).error === "db_write_failed");
+  assert(s.acks.length === 0 && s.rows.size === 0);
+});
+
+Deno.test("verify: a store API timeout is 502 store_api_failed and writes nothing", async () => {
+  const s = setup({ fetchFails: true });
+  const res = await call(s.handler);
+  assert(res.status === 502 && (await res.json()).error === "store_api_failed");
+  assert(s.rows.size === 0 && s.acks.length === 0);
+});
+
+Deno.test("verify: acknowledge only for an entitled purchase (expired / on hold / lapsed cancelled are not)", async () => {
+  for (
+    const state of [
+      "SUBSCRIPTION_STATE_EXPIRED",
+      "SUBSCRIPTION_STATE_ON_HOLD",
+      "SUBSCRIPTION_STATE_PAUSED",
+    ] as const
+  ) {
+    const s = setup({ purchase: purchase({ subscriptionState: state }) });
+    const res = await call(s.handler);
+    assert(res.status === 200 && (await res.json()).acknowledged === false);
+    assert(s.acks.length === 0 && s.rows.size === 1, state);
+  }
+  const lapsed = setup({
+    purchase: purchase({
+      subscriptionState: "SUBSCRIPTION_STATE_CANCELED",
+      lineItems: [{ productId: PRODUCT, expiryTime: "2020-01-01T00:00:00Z" }],
+    }),
+  });
+  assert(
+    (await call(lapsed.handler)).status === 200 && lapsed.acks.length === 0,
+  );
+  const running = setup({
+    purchase: purchase({
+      subscriptionState: "SUBSCRIPTION_STATE_CANCELED",
+      lineItems: [{ productId: PRODUCT, expiryTime: "2999-01-01T00:00:00Z" }],
+    }),
+  });
+  assert(
+    (await call(running.handler)).status === 200 && running.acks.length === 1,
+  );
+  const grace = setup({
+    purchase: purchase({
+      subscriptionState: "SUBSCRIPTION_STATE_IN_GRACE_PERIOD",
+    }),
+  });
+  assert((await call(grace.handler)).status === 200 && grace.acks.length === 1);
+});
+
+Deno.test("verify: store_event_at is taken before the store call", async () => {
+  let clock = 0;
+  const times = ["2026-12-10T10:00:00.000Z", "2026-12-10T10:00:05.000Z"];
+  const rows = new Map<string, SubscriptionRow>();
+  const handler = createGoogleVerifyHandler({
+    getUser: () => Promise.resolve({ id: USER, isAnonymous: false }),
+    fetchPurchase: () => {
+      clock = 1; // time passes while the store answers
+      return Promise.resolve(purchase());
+    },
+    findOwner: () => Promise.resolve(null),
+    upsertSubscription: (row) => {
+      rows.set(row.original_transaction_id, row);
+      return Promise.resolve({ error: null });
+    },
+    acknowledge: () => Promise.resolve(),
+    now: () => new Date(times[clock]),
+  });
+  assert((await call(handler)).status === 200);
+  assert(rows.get(TOKEN)?.store_event_at === times[0]);
+});
+
+Deno.test("restore: the same user verifying the same purchase again is idempotent (no webhook needed)", async () => {
   const s = setup();
   assert((await call(s.handler)).status === 200);
   const first = s.rows.get(TOKEN);
@@ -175,11 +277,14 @@ Deno.test("webhook delay: entitlement is bound to the account without any RTDN; 
 
 Deno.test("acknowledge client: POSTs the :acknowledge URL and fails on non-2xx", async () => {
   const seen: Array<[string, string | undefined]> = [];
+  let signals = 0;
   const fake = ((u: string, init?: RequestInit) => {
+    if (init?.signal instanceof AbortSignal) signals++;
     seen.push([u, init?.method]);
     return Promise.resolve(new Response("{}", { status: 200 }));
   }) as unknown as typeof fetch;
   await acknowledgeSubscription("tok", "com.x", PRODUCT, TOKEN, fake);
+  assert(signals === 1, "the call carries a timeout signal");
   assert(seen[0][1] === "POST" && seen[0][0].endsWith(`${TOKEN}:acknowledge`));
   assert(seen[0][0].includes(`/purchases/subscriptions/${PRODUCT}/tokens/`));
   const bad = (() =>
