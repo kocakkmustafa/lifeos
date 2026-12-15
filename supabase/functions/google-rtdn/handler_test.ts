@@ -8,7 +8,11 @@ function assert(condition: unknown, message: string): asserts condition {
   if (!condition) throw new Error(message);
 }
 
+const BUYER = "3f2b8c1e-4d5a-4b6c-8e7f-0a1b2c3d4e5f";
+
 function fixture() {
+  let accountId: string | undefined = BUYER;
+  const events: Array<{ id: string; outcome?: string }> = [];
   const gates = new Map<string, boolean>();
   const rows: SubscriptionRow[] = [];
   let verificationFailures = 0;
@@ -26,7 +30,7 @@ function fixture() {
       if (verificationFailures-- > 0) throw new Error("fixture Play 503");
       return {
         subscriptionState: state,
-        externalAccountIdentifiers: { obfuscatedExternalAccountId: "buyer-a" },
+        externalAccountIdentifiers: { obfuscatedExternalAccountId: accountId },
         latestOrderId: modernOrder ? undefined : "order-a",
         lineItems: [{
           productId: "lifeos.premium.monthly",
@@ -43,7 +47,8 @@ function fixture() {
       rows.push(row);
       return { error: null };
     },
-    recordEvent: async (_store, id) => {
+    recordEvent: async (_store, id, fields) => {
+      events.push({ id, outcome: fields?.outcome ?? undefined });
       if (gates.has(id)) return gates.get(id) ? "duplicate" : "unknown";
       gates.set(id, false);
       return "new";
@@ -100,6 +105,10 @@ function fixture() {
     request,
     gates,
     rows,
+    events,
+    setAccountId: (v: string | undefined) => {
+      accountId = v;
+    },
     failVerification: () => {
       verificationFailures = 1;
     },
@@ -131,7 +140,7 @@ Deno.test("Play verification failure leaves the same message retryable; success 
   const second = await f.handler(f.request());
   assert(second.status === 200, "successful verification acknowledges retry");
   assert(Number(f.rows.length) === 1, "retry must reach the upsert");
-  assert(f.rows[0].user_id === "buyer-a", "verified owner retained");
+  assert(f.rows[0].user_id === BUYER, "verified owner retained");
   const duplicate = await f.handler(f.request());
   assert(
     (await duplicate.json()).reason === "duplicate",
@@ -259,4 +268,37 @@ Deno.test("current SubscriptionPurchaseV2 preserves its line-item successful ord
     f.rows[0].original_transaction_id === "purchase-a",
     "purchase token lineage preserved",
   );
+});
+
+Deno.test("non-UUID account id is unattributed: 200, null user_id, no retry loop", async () => {
+  for (const bad of ["buyer-a", "'; drop table subscriptions; --"]) {
+    const f = fixture();
+    f.setAccountId(bad);
+    const response = await f.handler(f.request());
+    assert(response.status === 200, `${bad} must not cause a 500`);
+    assert(f.rows.length === 1, "entitlement row still written");
+    assert(f.rows[0].user_id === null, `${bad} must not become user_id`);
+    assert(
+      f.events.some((e) => e.outcome === "unattributed"),
+      "event recorded as unattributed",
+    );
+    assert(
+      !f.events.some((e) => e.outcome === "applied"),
+      "never recorded as applied",
+    );
+  }
+});
+
+Deno.test("valid UUID account id is kept verbatim (case preserved) and applied", async () => {
+  for (const good of [BUYER, BUYER.toUpperCase()]) {
+    const f = fixture();
+    f.setAccountId(good);
+    const response = await f.handler(f.request());
+    assert(response.status === 200, "verified event");
+    assert(f.rows[0].user_id === good, "owner kept as-is");
+    assert(
+      f.events.some((e) => e.outcome === "applied"),
+      "event recorded as applied",
+    );
+  }
 });
