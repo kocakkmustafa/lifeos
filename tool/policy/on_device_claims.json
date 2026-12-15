@@ -10,15 +10,22 @@
   "out_of_scope_docs": ["docs/design/**", "docs/yula-execution/**", "docs/competitive-analysis-*.md", "other historical/internal docs not listed in scan_files"],
   "arb_sources": ["lib/l10n/app_en.arb", "lib/l10n/app_tr.arb"],
   "arb_glob_all_languages": "lib/l10n/app_*.arb",
-  "ai_context_regex": "\\bAI\\b|\\bA\\.I\\.|yapay\\s+zek|\\binference\\b|\\bLLM\\b",
+  "ai_context_regex": "\\bAI\\b|\\bA\\.I\\.|yapay\\s+zek|\\binference\\b|\\bLLM\\b|categori[sz]|kategorile|\\bsuggestion|\\böneri|analy[sz]e|analiz|\\brecommend|\\binfer\\b|tahmin",
   "context_window": 150,
+  "required_files": ["pubspec.lock", "README.md", "tool/store_claims.json", "lib/l10n/app_en.arb", "lib/l10n/app_tr.arb"],
+  "min_scanned_files": 300,
   "claims": [
-    { "id": "en-on-device-ai", "lang": "en", "regex": "\\bon[- ]device\\s+(?:AI|LLM|model|inference|intelligence|assistant)\\b" },
-    { "id": "en-ai-runs-on-device", "lang": "en", "regex": "\\b(?:AI|inference|LLM|model)\\b[^.;\\n]{0,40}?\\b(?:runs?|running|processed|processing|works|executes?|generated|computed)\\b[^.;\\n]{0,25}?\\bon[- ](?:the |your |this )?device\\b" },
-    { "id": "en-never-leaves-device", "lang": "en", "needs_ai_context": true, "regex": "\\bnever leaves? (?:the |your |this )?device\\b|\\bdoes(?:n't| not) leave (?:the |your |this )?device\\b" },
-    { "id": "tr-cihaz-ici-ai", "lang": "tr", "regex": "\\bcihaz[- ]?(?:içi|üstü|ici)\\s+(?:AI|yapay\\s+zek[aâ]|model|LLM)" },
-    { "id": "tr-ai-cihazda", "lang": "tr", "regex": "\\b(?:AI|yapay\\s+zek[aâ]\\w*|model\\w*)\\b[^.;\\n]{0,40}?\\bcihazda\\b" },
-    { "id": "tr-cihazdan-cikmaz", "lang": "tr", "needs_ai_context": true, "regex": "cihazdan\\s+(?:dışarı\\s+)?(?:çıkmaz|çıkmıyor|ayrılmaz)" }
+    { "id": "en-on-device-ai", "lang": "en", "regex": "\\bon[- ]device\\s+(?:AI|LLM|model|inference|intelligence|assistant|brain)\\b" },
+    { "id": "en-ai-runs-on-device", "lang": "en", "regex": "\\b(?:AI|inference|LLM|model)\\b[^.;\\n]{0,60}?\\b(?:runs?|running|processed|processing|works|executes?|generated|computed)\\b[^.;\\n]{0,25}?\\bon[- ](?:the |your |this )?(?:device|phone)\\b" },
+    { "id": "en-ai-runs-locally", "lang": "en", "regex": "\\b(?:AI|inference|LLM|model)\\b[^.;\\n]{0,40}?\\b(?:runs?|running|works|processed|processing)\\b[^.;\\n]{0,15}?\\blocally\\b" },
+    { "id": "en-never-leaves-device", "lang": "en", "needs_ai_context": true, "regex": "\\bnever leaves? (?:the |your |this )?(?:device|phone)\\b|\\bdoes(?:n't| not) leave (?:the |your |this )?(?:device|phone)\\b" },
+    { "id": "en-stays-on-device", "lang": "en", "needs_ai_context": true, "context_window": 100, "regex": "\\bstays? (?:entirely |only )?on (?:the |your |this )?(?:device|phone)\\b" },
+    { "id": "en-on-your-device", "lang": "en", "needs_ai_context": true, "context_window": 100, "regex": "\\b(?:categori[sz]e|analy[sz]e|process|generate|suggest|infer)\\w*\\b[^.;\\n]{0,40}?\\bon (?:your|the|this) (?:device|phone)\\b" },
+    { "id": "tr-cihaz-ici-ai", "lang": "tr", "regex": "\\bcihaz[- ]?(?:içi|üstü|ici)\\s+(?:AI|yapay\\s+zek[aâ]|model|LLM|beyin)" },
+    { "id": "tr-ai-cihazda", "lang": "tr", "regex": "\\b(?:AI|yapay\\s+zek[aâ]\\w*|model\\w*)\\b[^.;\\n]{0,40}?\\bcihaz(?:da|ında|ınızda)\\b" },
+    { "id": "tr-cihazinda-isle", "lang": "tr", "needs_ai_context": true, "context_window": 100, "regex": "\\b(?:cihazında|cihazınızda|telefonunda|telefonunuzda)\\b[^.;\\n]{0,40}?\\b(?:kategorile|işle|analiz|üret|öner|tahmin)\\w*|\\b(?:kategorile|işle|analiz|üret|öner|tahmin)\\w*[^.;\\n]{0,40}?\\b(?:cihazda|cihazında|cihazınızda|telefonunda)\\b" },
+    { "id": "tr-cihazdan-cikmaz", "lang": "tr", "needs_ai_context": true, "regex": "(?:cihazı?n?dan|telefonundan)\\s+(?:dışarı\\s+)?(?:çıkmaz|çıkmıyor|ayrılmaz)" },
+    { "id": "tr-yerel-ai", "lang": "tr", "regex": "\\b(?:yerel|çevrimdışı)\\s+(?:AI|yapay\\s+zek[aâ])" }
   ],
   "allowed_phrases": [
     "rule[- ]based (?:local )?parser",
@@ -30,6 +37,9 @@
     "deterministic on[- ]device parsing",
     "on[- ]device `?OfflineParseService`?",
     "OfflineParseService",
-    "no on[- ]device (?:AI )?model(?: ships)?"
+    "\\bno on[- ]device (?:AI )?model(?: ships)?",
+    { "regex": "\\bFinance records stay on the device\\b", "why": "Data-locality statement about finance records, not an AI-inference claim (docs/store/review-notes-template.md)." },
+    { "regex": "\\bgraph and its\\s+correlations stay on the device\\b", "why": "Deterministic correlation engine, no model involved; the same README paragraph says AI answers go through the consent-gated server gateway." },
+    { "regex": "\\b(?:Your brain|The information you provide) stays (?:on (?:this|your) device|ON YOUR DEVICE)", "why": "Data-locality of user-entered brain data; the same strings state that online AI only receives text approved per request (brainSettingsDisclaimerPlain, brainSetupSubtitle, brainSetupDisclaimer)." }
   ]
 }

@@ -6,7 +6,8 @@
     "google_mobile_ads", "admob_flutter", "google_analytics", "appsflyer_sdk", "mixpanel_flutter", "amplitude_flutter",
     "posthog_flutter", "branch_sdk", "flutter_branch_sdk", "adjust_sdk", "facebook_app_events", "facebook_audience_network",
     "singular_flutter_sdk", "kochava_tracker", "flutter_segment", "analytics_flutter", "unity_ads_plugin", "applovin_max",
-    "ironsource_mediation", "appodeal_flutter", "startapp_sdk", "clarity_flutter", "matomo_tracker", "flutter_facebook_auth_analytics"
+    "ironsource_mediation", "appodeal_flutter", "startapp_sdk", "clarity_flutter", "matomo_tracker", "flutter_facebook_auth_analytics",
+    "onesignal_flutter", "braze_plugin", "clevertap_plugin", "moengage_flutter", "bugsnag_flutter", "instabug_flutter", "datadog_flutter_plugin"
   ],
   "native_regex": [
     "firebase[/\\-_ ]?(analytics|crashlytics|performance|ads)",
@@ -26,10 +27,21 @@
     "unity[-_ ]?ads",
     "applovin",
     "ironsource",
-    "appodeal"
+    "appodeal",
+    "onesignal",
+    "com\\.segment\\.analytics",
+    "googleappmeasurement",
+    "braze",
+    "clevertap",
+    "moengage",
+    "bugsnag",
+    "instabug",
+    "datadog"
   ],
   "trace_keys": [
     { "glob": "ios/**/*.plist", "regex": "NSUserTrackingUsageDescription", "why": "ATT tracking prompt string" },
+    { "glob": "ios/**/*.strings", "regex": "NSUserTrackingUsageDescription", "why": "ATT tracking prompt string (InfoPlist.strings)" },
+    { "glob": "ios/**/*.pbxproj", "regex": "INFOPLIST_KEY_NSUserTracking", "why": "ATT tracking prompt string (build setting)" },
     { "glob": "ios/**/*.plist", "regex": "GADApplicationIdentifier", "why": "AdMob app id" },
     { "glob": "ios/**/*.plist", "regex": "SKAdNetworkItems", "why": "ad attribution network list" },
     { "glob": "android/**/AndroidManifest.xml", "regex": "com\\.google\\.android\\.gms\\.permission\\.AD_ID", "unless_regex": "tools:node=\"remove\"", "why": "advertising id permission (allowed only when removed)" },

@@ -40,20 +40,28 @@ def make_repo(files):
     return tmp
 
 
-def rules_copy(known_entries=()):
-    """Gerçek kurallar + verilen bilinen-ihlal tabanı (varsayılan boş) -> geçici kural klasörü."""
+def rules_copy(known_entries=(), strict=False):
+    """Gerçek kurallar + verilen bilinen-ihlal tabanı (varsayılan boş) -> geçici kural klasörü.
+    strict=False: sentetik küçük depolar için zorunlu dosya ve asgari dosya sayısı kapalı."""
     tmp = tempfile.TemporaryDirectory()
     dst = os.path.join(tmp.name, "policy")
     shutil.copytree(REAL_RULES, dst)
+    if not strict:
+        p = os.path.join(dst, "on_device_claims.json")
+        with open(p, encoding="utf-8") as fh:
+            cfg = json.load(fh)
+        cfg["required_files"], cfg["min_scanned_files"] = [], 0
+        with open(p, "w", encoding="utf-8") as fh:
+            json.dump(cfg, fh)
     with open(os.path.join(dst, "known_violations.json"), "w", encoding="utf-8") as fh:
         json.dump({"version": 1, "entries": list(known_entries)}, fh)
     return tmp, dst
 
 
 class Base(unittest.TestCase):
-    def run_policy(self, files, known=()):
+    def run_policy(self, files, known=(), strict=False):
         repo = make_repo(files)
-        rt, rdir = rules_copy(known)
+        rt, rdir = rules_copy(known, strict)
         self.addCleanup(repo.cleanup)
         self.addCleanup(rt.cleanup)
         return PC.run(repo.name, rdir)
@@ -161,6 +169,41 @@ class Y5Tests(Base):
         self.assertEqual(direct, {"lib/l10n/app_en.arb"})
 
 
+class Y5PatternTests(Base):
+    """Her yeni iddia kalıbı için en az bir yakalama (olgu false)."""
+    CASES = [
+        ("en", "AI brain ready - suggestions will now be generated on-device."),
+        ("en", "The AI model, once downloaded, keeps running quietly on your phone."),
+        ("en", "Your private on-device brain learns from you."),
+        ("en", "I will categorise this on your device and save the note."),
+        ("en", "The AI assistant: it stays on your phone."),
+        ("en", "The AI assistant: everything never leaves your phone."),
+        ("en", "The AI runs locally and is private."),
+        ("tr", "Bunu cihazında kategorileyip kaydedeceğim."),
+        ("tr", "Bunu cihazınızda analiz eder, yapay zeka önerir."),
+        ("tr", "Telefonunda öneri üretir; yapay zeka verini dışarı çıkarmaz."),
+        ("tr", "Yapay zeka verin cihazından çıkmaz."),
+        ("tr", "Cihaz-içi beyin sana yardım eder."),
+        ("tr", "Yerel yapay zeka ile çalışır."),
+        ("tr", "Çevrimdışı yapay zeka kullanır."),
+    ]
+
+    def test_each_new_pattern_fires(self):
+        for lang, text in self.CASES:
+            r = self.run_policy({"README.md": text + "\n"})
+            self.assertIn("Y5-CLAIM", self.rules_of(r), text)
+
+    def test_ai_free_locality_statements_pass(self):
+        for text in ("Encrypted data stays on your device.", "Reminders are scheduled on your device.",
+                     "Verilerin cihazında şifreli durur.", "Finance records stay on the device and are never synced."):
+            self.assertEqual(self.rules_of(self.run_policy({"README.md": text + "\n"})), [], text)
+
+    def test_window_60_catches_long_gap(self):
+        # AI ile "generated" arası 41-60 karakter: pencere 40'a inerse kaçar.
+        text = "AI brain is ready and the suggestions will now be generated on-device."
+        self.assertIn("Y5-CLAIM", self.rules_of(self.run_policy({"README.md": text + "\n"})))
+
+
 class Y11Tests(Base):
     def test_agpl_spdx_header_is_violation(self):
         r = self.run_policy({"lib/a.dart": "// SPDX-License-Identifier: AGPL-3.0-only\nvoid main() {}\n"})
@@ -198,6 +241,92 @@ class BankTests(Base):
     def test_other_languages_declared_out_of_scope(self):
         r = self.run_policy({})
         self.assertTrue(any("Other languages" in s for s in r["scope"]["outOfScope"]))
+
+
+class Y4ExtraTests(Base):
+    def test_att_in_strings_and_pbxproj(self):
+        for path, text in (("ios/Runner/en.lproj/InfoPlist.strings", '"NSUserTrackingUsageDescription" = "x";\n'),
+                           ("ios/Runner.xcodeproj/project.pbxproj", "INFOPLIST_KEY_NSUserTrackingUsageDescription = x;\n")):
+            self.assertIn("Y4-TRACE", self.rules_of(self.run_policy({path: text})), path)
+
+    def test_att_in_utf16_strings(self):
+        tmp = make_repo({})
+        self.addCleanup(tmp.cleanup)
+        p = os.path.join(tmp.name, "ios", "Runner", "tr.lproj")
+        os.makedirs(p)
+        with open(os.path.join(p, "InfoPlist.strings"), "wb") as fh:
+            fh.write('"NSUserTrackingUsageDescription" = "x";\n'.encode("utf-16"))
+        rt, rdir = rules_copy()
+        self.addCleanup(rt.cleanup)
+        self.assertIn("Y4-TRACE", self.rules_of(PC.run(tmp.name, rdir)))
+
+    def test_new_deny_entries_pub_and_native(self):
+        for name in ("onesignal_flutter", "braze_plugin", "clevertap_plugin", "moengage_flutter", "bugsnag_flutter", "instabug_flutter", "datadog_flutter_plugin"):
+            self.assertIn("Y4-DENY", self.rules_of(self.run_policy({"pubspec.lock": lock("flutter", name)})), name)
+        for dep in ("com.onesignal:OneSignal:5.0", "com.segment.analytics.android:analytics:4.0", "com.braze:android-sdk-ui:1", "com.bugsnag:bugsnag-android:5",
+                    "com.datadoghq:dd-sdk-android:2", "com.clevertap.android:clevertap-android-sdk:5", "com.moengage:moe-android-sdk:1", "com.instabug.library:instabug:1"):
+            r = self.run_policy({"android/app/build.gradle": 'dependencies {\n  implementation "%s"\n}\n' % dep})
+            self.assertIn("Y4-DENY", self.rules_of(r), dep)
+        r = self.run_policy({"ios/Podfile.lock": "PODS:\n  - GoogleAppMeasurement (10.0)\n"})
+        self.assertIn("Y4-DENY", self.rules_of(r))
+
+    def test_gradle_version_catalog_is_scanned(self):
+        toml = '[libraries]\nposthog = { module = "com.posthog:posthog-android", version = "3.0" }\n# amplitude = "x"\n'
+        r = self.run_policy({"gradle/libs.versions.toml": toml})
+        self.assertEqual(self.rules_of(r), ["Y4-DENY"])
+
+
+class BankExtraTests(Base):
+    def test_new_bank_patterns(self):
+        for text in ("Connect to your bank easily.", "Sync with your bank.", "Automatic bank sync.", "A live bank feed.", "Bank connection setup",
+                     "Powered by Plaid.", "Bankanızı bağlayın.", "Bankaya bağlan.", "Banka entegrasyonu geliyor.", "Banka bağlantısı kur."):
+            self.assertIn("BANK-LANG", self.rules_of(self.run_policy({"README.md": text + "\n"})), text)
+
+    def test_negations_pass(self):
+        for text in ("Banka bağlantısı YOK.", "There is no bank connection and no bank sync."):
+            self.assertEqual(self.rules_of(self.run_policy({"README.md": text + "\n"})), [], text)
+
+
+class FailClosedTests(Base):
+    def test_missing_required_inputs_break(self):
+        r = self.run_policy({}, strict=True)
+        missing = {f["file"] for f in r["findings"] if f["rule"] == "SCAN-MISSING"}
+        self.assertEqual(missing, {"README.md", "tool/store_claims.json", "lib/l10n/app_en.arb", "lib/l10n/app_tr.arb"})
+
+    def test_missing_pubspec_lock_breaks(self):
+        repo = tempfile.TemporaryDirectory()
+        self.addCleanup(repo.cleanup)
+        rt, rdir = rules_copy(strict=True)
+        self.addCleanup(rt.cleanup)
+        r = PC.run(repo.name, rdir)
+        self.assertIn("pubspec.lock", {f["file"] for f in r["findings"] if f["rule"] == "SCAN-MISSING"})
+        self.assertGreater(r["summary"]["violations"], 0)
+
+    def test_low_scan_count_breaks(self):
+        r = self.run_policy({"README.md": "x\n"}, strict=True)
+        self.assertIn("SCAN-LOW", self.rules_of(r))
+
+    def test_broken_arb_breaks(self):
+        r = self.run_policy({"lib/l10n/app_en.arb": '{"a": "b",,}'})
+        self.assertIn("SCAN-PARSE", self.rules_of(r))
+
+    def test_bom_arb_is_parsed(self):
+        tmp = make_repo({})
+        self.addCleanup(tmp.cleanup)
+        os.makedirs(os.path.join(tmp.name, "lib", "l10n"))
+        with open(os.path.join(tmp.name, "lib", "l10n", "app_en.arb"), "wb") as fh:
+            fh.write(b"\xef\xbb\xbf" + '{"k": "The on-device AI is ready."}'.encode("utf-8"))
+        rt, rdir = rules_copy()
+        self.addCleanup(rt.cleanup)
+        rules = self.rules_of(PC.run(tmp.name, rdir))
+        self.assertNotIn("SCAN-PARSE", rules)
+        self.assertIn("Y5-CLAIM", rules)
+
+    def test_empty_scan_cli_exit_1(self):
+        repo = tempfile.TemporaryDirectory()
+        self.addCleanup(repo.cleanup)
+        with contextlib.redirect_stdout(io.StringIO()):
+            self.assertEqual(PC.main(["--root", repo.name]), 1)
 
 
 class BaselineTests(Base):
@@ -247,13 +376,21 @@ class CliTests(Base):
 
 
 class RealTreeContract(unittest.TestCase):
-    EXPECTED_KNOWN = 89  # 9 ARB (en 4 + tr 5) + 5 docs + 75 yayılım (5 anahtar x 15 dil)
+    def expected_known(self):
+        with open(os.path.join(REAL_RULES, "known_violations.json"), encoding="utf-8") as fh:
+            entries = json.load(fh)["entries"]
+        n = 0
+        for e in entries:
+            files = e["file"] if isinstance(e["file"], list) else [e["file"]]
+            keys = e["key"] if isinstance(e.get("key"), list) else [None]
+            n += len(files) * len(keys) * e.get("count", 1)
+        return n
 
     def test_repo_has_zero_violations(self):
         r = PC.run(REPO, REAL_RULES)
         bad = [f for f in r["findings"] if f["severity"] == "violation"]
-        self.assertEqual(bad, [])
-        self.assertEqual(r["summary"]["known"], self.EXPECTED_KNOWN)
+        self.assertEqual(bad, [])  # BASELINE-STALE dahil: bayat taban yok
+        self.assertEqual(r["summary"]["known"], self.expected_known())
         self.assertEqual(r["summary"]["review"], 0)
         self.assertFalse(r["facts"]["onDeviceAiPresent"])
 

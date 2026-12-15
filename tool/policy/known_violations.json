@@ -5,13 +5,13 @@
     {
       "rule": "Y5-CLAIM",
       "file": "lib/l10n/app_en.arb",
-      "key": ["brainModelDownloadConfirmBody", "brainSettingsReportDesc", "brainZReportPhotosNotAnalyzed", "settingsMemoryAddPreviewNoAi"],
+      "key": ["brainModelDownloadConfirmBody", "brainSettingsReportDesc", "brainSettingsDownloadSuccess", "brainZReportPhotosNotAnalyzed", "settingsMemoryAddPreviewNoAi", "settingsMemoryAddPreviewAi"],
       "ticket": "LIFE-093a"
     },
     {
       "rule": "Y5-CLAIM",
       "file": "lib/l10n/app_tr.arb",
-      "key": ["brainModelDownloadConfirmBody", "brainSettingsReportDesc", "brainSettingsDownloadSuccess", "brainZReportPhotosNotAnalyzed", "settingsMemoryAddPreviewNoAi"],
+      "key": ["brainModelDownloadConfirmBody", "brainSettingsReportDesc", "brainSettingsDownloadSuccess", "brainZReportPhotosNotAnalyzed", "settingsMemoryAddPreviewNoAi", "settingsMemoryAddPreviewAi"],
       "ticket": "LIFE-093a"
     },
     {
@@ -21,7 +21,7 @@
         "lib/l10n/app_hi.arb", "lib/l10n/app_id.arb", "lib/l10n/app_it.arb", "lib/l10n/app_ja.arb", "lib/l10n/app_ko.arb",
         "lib/l10n/app_pl.arb", "lib/l10n/app_pt.arb", "lib/l10n/app_pt_BR.arb", "lib/l10n/app_zh.arb", "lib/l10n/app_zh_Hans.arb"
       ],
-      "key": ["brainModelDownloadConfirmBody", "brainSettingsReportDesc", "brainSettingsDownloadSuccess", "brainZReportPhotosNotAnalyzed", "settingsMemoryAddPreviewNoAi"],
+      "key": ["brainModelDownloadConfirmBody", "brainSettingsReportDesc", "brainSettingsDownloadSuccess", "brainZReportPhotosNotAnalyzed", "settingsMemoryAddPreviewNoAi", "settingsMemoryAddPreviewAi"],
       "ticket": "LIFE-093a"
     },
     { "rule": "Y5-CLAIM", "file": "docs/privacy_policy.md", "match": "cihaz-içi model", "count": 2, "ticket": "LIFE-093a" },

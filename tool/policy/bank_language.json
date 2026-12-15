@@ -6,9 +6,20 @@
     { "lang": "en", "regex": "connect(?:ing)? (?:your|a|the) bank", "id": "en-connect-your-bank" },
     { "lang": "en", "regex": "link(?:ing)? (?:your|a|the) bank(?: account)?", "id": "en-link-your-bank" },
     { "lang": "en", "regex": "open banking", "id": "en-open-banking" },
+    { "lang": "en", "regex": "connect(?:ing)? (?:to|with) (?:your|a|the) bank", "id": "en-connect-to-your-bank" },
+    { "lang": "en", "regex": "sync(?:ing)? with (?:your|a|the) bank", "id": "en-sync-with-your-bank" },
+    { "lang": "en", "regex": "\\bbank (?:sync|feeds?|connections?)\\b", "id": "en-bank-sync-feed-connection" },
+    { "lang": "en", "regex": "\\bPlaid\\b", "id": "en-plaid" },
     { "lang": "tr", "regex": "bankanı\\s+bağla", "id": "tr-bankani-bagla" },
+    { "lang": "tr", "regex": "bankanızı\\s+bağla", "id": "tr-bankanizi-bagla" },
+    { "lang": "tr", "regex": "bankaya\\s+bağlan", "id": "tr-bankaya-baglan" },
+    { "lang": "tr", "regex": "banka\\s+(?:entegrasyon|bağlantı)\\w*", "id": "tr-banka-entegrasyonu" },
     { "lang": "tr", "regex": "banka\\s+hesab\\w*\\s+bağla", "id": "tr-banka-hesabini-bagla" },
     { "lang": "tr", "regex": "açık\\s+bankacılık", "id": "tr-acik-bankacilik" }
+  ],
+  "allowed_phrases": [
+    { "regex": "banka\\s+(?:bağlantısı|entegrasyonu)\\s+yok", "why": "Negation: states that no bank connection exists (docs/store/data-safety-matrix.md)." },
+    { "regex": "\\bno bank (?:connection|sync|feed)s?\\b", "why": "Negation: states that no bank connection exists." }
   ],
   "out_of_scope": "Other languages (de, es, es_419, fr, hi, id, it, ja, ko, pl, pt, pt_BR, zh, ar) are not covered by this list; the pattern list for them is pending legal review."
 }

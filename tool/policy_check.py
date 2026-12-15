@@ -24,10 +24,16 @@ def load(rules_dir, name):
         return json.load(fh)
 
 
+def decode(raw):
+    if raw[:2] in (b"\xff\xfe", b"\xfe\xff"):
+        return raw.decode("utf-16", errors="replace")
+    return raw.decode("utf-8-sig", errors="replace")
+
+
 def read_text(path):
     try:
-        with open(path, encoding="utf-8", errors="replace") as fh:
-            return fh.read()
+        with open(path, "rb") as fh:
+            return decode(fh.read())
     except OSError:
         return None
 
@@ -145,6 +151,10 @@ def native_deps(root, files):
                 m = re.match(r"^\s*pod\s+['\"]([^'\"]+)['\"]", ln)
                 if m:
                     out.append((m.group(1), rel, i))
+            elif rel.endswith(".toml"):  # Gradle sürüm kataloğu: yorum dışı satır adı olarak taranır
+                code = ln.split("#", 1)[0].strip()
+                if code:
+                    out.append((code, rel, i))
             elif "gradle" in os.path.basename(rel):
                 if re.search(r"\b(implementation|api|classpath|compileOnly|runtimeOnly|kapt|ksp)\b", ln):
                     for m in re.finditer(r"[\"']([\w.\-]+:[\w.\-]+)(?::[^\"']*)?[\"']", ln):
@@ -176,8 +186,8 @@ def check_y4(root, rules, state):
         elif n not in baseline:
             found.append(finding("Y4-NEW", "review", lock_rel, ln, "package outside baseline and allow list: %s" % n))
     nfiles = []
-    for sub in ("ios", "android"):
-        nfiles += [p for p in walk(root, sub) if re.search(r"(^|/)(Podfile(\.lock)?|[^/]*\.gradle(\.kts)?)$", p)]
+    for sub in ("ios", "android", "gradle"):
+        nfiles += [p for p in walk(root, sub) if re.search(r"(^|/)(Podfile(\.lock)?|[^/]*\.gradle(\.kts)?|libs\.versions\.toml)$", p)]
     for p in ("ios/Podfile.lock", "ios/Podfile"):
         state["inputs"][p] = {"sha256": sha256(os.path.join(root, p))} if os.path.isfile(os.path.join(root, p)) else None
     state["native_files"] = len(nfiles)
@@ -221,12 +231,16 @@ def claim_hits(text, claims_rules, allowed_rx, claims_rx, ai_rx):
     flat = flatten(text)
     for r in allowed_rx:
         flat = r.sub(lambda m: " " * len(m.group(0)), flat)
-    hits = []
+    hits, spans = [], []
     win = claims_rules["context_window"]
-    for cid, rx, needs_ai in claims_rx:
+    for cid, rx, needs_ai, cwin in claims_rx:
+        w = cwin or win
         for m in rx.finditer(flat):
-            if needs_ai and not ai_rx.search(flat[max(0, m.start() - win):m.end() + win]):
+            if needs_ai and not ai_rx.search(flat[max(0, m.start() - w):m.end() + w]):
                 continue
+            if any(m.start() < e and s < m.end() for s, e in spans):
+                continue  # aynı metni başka kalıp zaten yakaladı: tek bulgu
+            spans.append((m.start(), m.end()))
             hits.append((line_of(text, m.start()), cid, re.sub(r"\s+", " ", m.group(0))[:80]))
     return hits
 
@@ -246,8 +260,8 @@ def arb_key_line(text, key):
 
 def compile_claims(rules):
     c = rules["claims"]
-    allowed_rx = [re.compile(p, re.I) for p in c["allowed_phrases"]]
-    claims_rx = [(x["id"], re.compile(x["regex"], re.I), x.get("needs_ai_context", False)) for x in c["claims"]]
+    allowed_rx = [re.compile(p if isinstance(p, str) else p["regex"], re.I) for p in c["allowed_phrases"]]
+    claims_rx = [(x["id"], re.compile(x["regex"], re.I), x.get("needs_ai_context", False), x.get("context_window")) for x in c["claims"]]
     return c, allowed_rx, claims_rx, re.compile(c["ai_context_regex"], re.I)
 
 
@@ -272,8 +286,11 @@ def check_y5(root, rules, state):
             continue
         state["scanned"].add(rel)
         for key, val in arb_values(text).items():
-            for ln, cid, snip in claim_hits(val, c, allowed_rx, claims_rx, ai_rx):
-                found.append(finding("Y5-CLAIM", "violation", rel, arb_key_line(text, key), "%s [%s]: \"%s\" but no on-device AI runner/model exists" % (cid, key, snip), key=key, match=snip))
+            hits = claim_hits(val, c, allowed_rx, claims_rx, ai_rx)
+            if hits:  # anahtar başına tek bulgu (taban anahtara bağlı)
+                _ln, cid, snip = hits[0]
+                more = "" if len(hits) == 1 else " (+%d more: %s)" % (len(hits) - 1, ", ".join(h[1] for h in hits[1:]))
+                found.append(finding("Y5-CLAIM", "violation", rel, arb_key_line(text, key), "%s [%s]: \"%s\" but no on-device AI runner/model exists%s" % (cid, key, snip, more), key=key, match=snip))
                 hit_keys.setdefault(key, cid)
     if PROPAGATE:
         for rel in glob_files(root, c["arb_glob_all_languages"]):
@@ -318,6 +335,13 @@ def check_y11(root, rules, state):
 def check_bank(root, rules, state):
     b = rules["bank"]
     pats = [(p["id"], re.compile(p["regex"], re.I)) for p in b["patterns"]]
+    allowed = [re.compile(a["regex"], re.I) for a in b.get("allowed_phrases", [])]
+
+    def blank(s):
+        for r in allowed:
+            s = r.sub(lambda m: " " * len(m.group(0)), s)
+        return s
+
     found = []
     for pat in b["scope"]:
         for rel in glob_files(root, pat):
@@ -325,14 +349,34 @@ def check_bank(root, rules, state):
             state["scanned"].add(rel)
             if rel.endswith(".arb"):
                 for key, val in arb_values(text).items():
+                    val = blank(val)
                     for pid, rx in pats:
                         if rx.search(val):
                             found.append(finding("BANK-LANG", "violation", rel, arb_key_line(text, key), "%s [%s]" % (pid, key)))
                 continue
-            flat = flatten(text)
+            flat = blank(flatten(text))
             for pid, rx in pats:
                 for m in rx.finditer(flat):
                     found.append(finding("BANK-LANG", "violation", rel, line_of(text, m.start()), "%s: \"%s\"" % (pid, re.sub(r"\s+", " ", m.group(0))[:60])))
+    return found
+
+
+# ── Kapalı başarısızlık ────────────────────────────────────────────────────
+def check_inputs(root, rules, state):
+    """Eksik kaynak dosya ya da bozuk ARB sessizce "temiz" sayılmaz: ihlaldir."""
+    c = rules["claims"]
+    found = []
+    for rel in c.get("required_files", []):
+        if not os.path.isfile(os.path.join(root, rel)):
+            found.append(finding("SCAN-MISSING", "violation", rel, 0, "required scan input is missing; a clean result would be meaningless"))
+    for rel in glob_files(root, c["arb_glob_all_languages"]):
+        text = read_text(os.path.join(root, rel)) or ""
+        try:
+            ok = isinstance(json.loads(text), dict)
+        except ValueError:
+            ok = False
+        if not ok:
+            found.append(finding("SCAN-PARSE", "violation", rel, 0, "ARB file is not a valid JSON object; its strings were not scanned"))
     return found
 
 
@@ -352,6 +396,10 @@ def run(root, rules_dir):
     findings += check_y5(root, rules, state)
     findings += check_y11(root, rules, state)
     findings += check_bank(root, rules, state)
+    findings += check_inputs(root, rules, state)
+    total = len(state["scanned"]) + state.get("native_files", 0) + (1 if state["inputs"].get("pubspec.lock") else 0)
+    if total < rules["claims"].get("min_scanned_files", 0):
+        findings.append(finding("SCAN-LOW", "violation", ".", 0, "only %d files scanned (minimum %d); wrong --root?" % (total, rules["claims"]["min_scanned_files"])))
     findings = apply_known(findings, rules["known"])
     order = {"violation": 0, "review": 1, "known": 2}
     findings.sort(key=lambda f: (order[f["severity"]], f["rule"], f["file"], f["line"]))
@@ -359,7 +407,7 @@ def run(root, rules_dir):
         "ruleVersion": RULE_VERSION,
         "inputs": state["inputs"],
         "facts": state["facts"],
-        "scannedFiles": len(state["scanned"]) + state.get("native_files", 0) + (1 if state["inputs"].get("pubspec.lock") else 0),
+        "scannedFiles": total,
         "allowedPackagesSeen": state["allowed_seen"],
         "scope": {
             "covered": [
