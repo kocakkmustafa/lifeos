@@ -139,6 +139,38 @@ void main() {
     );
   });
 
+  test(
+    'F5: kapsam ya da kimlikte "::" FormatException (anahtar çakışması)',
+    () async {
+      for (final bad in [
+        'trackers/a::b/id',
+        'trackers/a/b::id',
+        'trackers/a::/id',
+        'trackers/a/::id',
+      ]) {
+        expect(
+          () => ex.read(StoreKind.hive, bad),
+          throwsFormatException,
+          reason: bad,
+        );
+        expect(
+          () => ex.write(StoreKind.hive, bad, {'a': 1}),
+          throwsFormatException,
+          reason: bad,
+        );
+        expect(
+          () => ex.delete(StoreKind.hive, bad),
+          throwsFormatException,
+          reason: bad,
+        );
+      }
+      expect(
+        HiveService.readTrackerRecordInScope('trackers', 'a', 'b::id'),
+        isNull,
+      );
+    },
+  );
+
   test('(5) kalıcı silinmiş kimliğe yazma reddedilir (hedef kapsamda; '
       'oturum başka hesaba geçse de)', () async {
     await HiveService.writePermanentErasures({'tr-gone': 'tracker'});

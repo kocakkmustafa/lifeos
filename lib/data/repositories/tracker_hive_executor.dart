@@ -61,7 +61,14 @@ class TrackerHiveExecutor implements StoreExecutor {
     if (i <= 0 || i == key.length - 1) {
       throw FormatException('izci hedefi "kutu/kapsam/kimlik" olmalı: $target');
     }
-    return (box, key.substring(0, i), key.substring(i + 1));
+    final scope = key.substring(0, i);
+    final id = key.substring(i + 1);
+    // `HiveService._scopedKey` = '<kapsam>::<kimlik>': '::' içeren iki farklı
+    // hedef aynı anahtara düşmesin.
+    if (scope.contains('::') || id.contains('::')) {
+      throw FormatException('izci hedefinde "::" olamaz: $target');
+    }
+    return (box, scope, id);
   }
 
   @override
