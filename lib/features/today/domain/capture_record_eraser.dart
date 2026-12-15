@@ -86,6 +86,10 @@ abstract interface class CaptureEraseStores {
   Future<void> putBrainCell(Cell cell);
   Future<void> removeBrainCell(String id);
 
+  /// Aynı kimliğin kayıt kilidini ZATEN tutan çağıran için silme (kilit
+  /// yeniden girişli değil: [removeBrainCell] kilitlenirdi).
+  Future<void> removeBrainCellLocked(String id);
+
   Future<void> removeCandidate(String id, String ownerRef);
 
   Future<bool> bloodworkExists(String id);
@@ -348,7 +352,9 @@ class CaptureRecordEraser {
             // düşümü → kayıt silme. Silme fırlatırsa kayıt durur, yeniden
             // denemede aynı kimlik no-op düşer ve silme tamamlanır (yetim/çift
             // düşme yok). Kilit beklerken hesap değişirse gövde hiç çalışmaz.
-            // Beyin hücresi depoları kayıt kilidini almaz: iç içe kilit yok.
+            // Katkı/harcama hücresi kimliği, tutulan kayıt kilidinden (finans
+            // kimliği) farklıdır: removeBrainCell'in guard'ı ayrı anahtardır.
+            // Aynı anahtar yalnız mood dalında çakışır (removeBrainCellLocked).
             // Eski (deftersiz, toplamlı) hücrede düşüm kimlikle idempotent
             // olamaz: sıra yine kilit GÖVDESİNDE, nesil denetiminden sonra:
             // önce kayıt silinir, sonra aynı gövdede düşülür; düşüm fırlatırsa
@@ -413,7 +419,9 @@ class CaptureRecordEraser {
             userData = true;
             return;
           }
-          await _s.removeBrainCell(c.id);
+          // Kayıt kilidi (erase:mood:<gün>) bu gövdede tutuluyor: guard'lı
+          // removeBrainCell aynı anahtarı yeniden isteyip kilitlenirdi.
+          await _s.removeBrainCellLocked(c.id);
         })) {
           return CaptureEraseOutcome.blocked;
         }

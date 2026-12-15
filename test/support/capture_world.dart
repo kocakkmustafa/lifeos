@@ -156,6 +156,8 @@ class CaptureWorld implements QuickCaptureSinks, CaptureEraseStores {
   @override
   Future<void> removeBrainCell(String id) => brain.removeCell(id);
   @override
+  Future<void> removeBrainCellLocked(String id) => brain.removeCell(id);
+  @override
   Future<void> removeCandidate(String id, String ownerRef) =>
       candidates.remove(id, ownerRef: ownerRef);
   @override

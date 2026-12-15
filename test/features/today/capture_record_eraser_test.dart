@@ -709,6 +709,8 @@ class _FlakyBrain implements CaptureEraseStores {
   @override
   Future<void> removeBrainCell(String id) => _w.removeBrainCell(id);
   @override
+  Future<void> removeBrainCellLocked(String id) => _w.removeBrainCellLocked(id);
+  @override
   Future<void> removeCandidate(String id, String ownerRef) =>
       _w.removeCandidate(id, ownerRef);
   @override
