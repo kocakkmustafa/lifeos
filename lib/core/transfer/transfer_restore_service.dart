@@ -163,6 +163,10 @@ class HiveBoxTransferValidator implements TransferHiveValidator {
     'journalScopeAdopted',
     'journalAdoptedBy',
     'medicalDisclaimerAccepted',
+    // LIFE-036: 18+ kapısı yalnız SONUCU ('adult'|'under18') saklar; kurulumun
+    // erişim durumunu anlatır, kişiyi değil (yaş/ay saklanmaz). Geri yüklemeden
+    // önce zorunlu olarak yazıldığı için "yerel veri var" sayılmamalı.
+    'ageDeclaration',
     'uiLocaleTag',
     'appearanceTheme',
     'reduceGlass',

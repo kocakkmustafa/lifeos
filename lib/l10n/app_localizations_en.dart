@@ -199,6 +199,32 @@ class AppLocalizationsEn extends AppLocalizations {
   String get nightThemeHelp => 'System follows your device appearance.';
 
   @override
+  String get ageGateTitle => 'Before we begin';
+
+  @override
+  String get ageGateIntro =>
+      'Tell us your birth year and month. We only keep the outcome of this check, never your birth date.';
+
+  @override
+  String get ageGateYearLabel => 'Birth year';
+
+  @override
+  String get ageGateMonthLabel => 'Birth month';
+
+  @override
+  String get ageGateContinue => 'Continue';
+
+  @override
+  String get ageGateLockedTitle => 'LifeOS isn\'t available for you';
+
+  @override
+  String get ageGateLockedBody =>
+      'Thank you for being straightforward. LifeOS is made for adults, so we can\'t open the app for you. Nothing on this device has been deleted, and you can export your data at any time.';
+
+  @override
+  String get ageGateExportData => 'Export my data';
+
+  @override
   String get health => 'Health';
 
   @override
@@ -419,6 +445,31 @@ class AppLocalizationsEn extends AppLocalizations {
       'Correlation, not causation — a signal worth watching, not a diagnosis.';
 
   @override
+  String get brainInsightConfHigh => 'High confidence';
+
+  @override
+  String get brainInsightConfMedium => 'Medium confidence';
+
+  @override
+  String get brainInsightConfLow => 'Low confidence';
+
+  @override
+  String get brainInsightConfUncertain => 'Uncertain';
+
+  @override
+  String brainInsightConfDays(Object n) {
+    return '$n days of data';
+  }
+
+  @override
+  String brainInsightConfInsufficient(Object n) {
+    return 'Not enough data ($n days) — no relationship claimed';
+  }
+
+  @override
+  String get brainInsightConfNotCausationShort => 'A relationship, not a cause';
+
+  @override
   String brainInsightSentenceLaggedPositive(Object a, Object b) {
     return 'After a day with higher \"$a\", \"$b\" tends to be higher the next day.';
   }
@@ -568,7 +619,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get yourDataWhereBody =>
-      'LifeOS keeps records on this device. If you enable cloud sync, supported tracker records are also sent to your account. Storage protection depends on the platform and storage type.';
+      'LifeOS keeps records on this device. If you enable cloud sync, supported measurement records are also sent to your account. Storage protection depends on the platform and storage type.';
 
   @override
   String get yourDataAiTitle => 'WHAT THE AI SEES';
@@ -582,7 +633,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get yourDataSyncBody =>
-      'Cloud sync is off until you enable it for a signed-in account. It covers supported trackers and entries; it is not a complete backup of every area. Review the privacy details before enabling sync or external data sources.';
+      'Cloud sync is off until you enable it for a signed-in account. It covers supported measurements and entries; it is not a complete backup of every area. Review the privacy details before enabling sync or external data sources.';
 
   @override
   String get yourDataProofTitle => 'SEE IT FOR YOURSELF';
@@ -1768,10 +1819,10 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get educationTrackerDetailAppBarFallback => 'Education · Tracker';
+  String get educationTrackerDetailAppBarFallback => 'Education · Measurement';
 
   @override
-  String get educationTrackerDetailNotFound => 'Tracker not found.';
+  String get educationTrackerDetailNotFound => 'Measurement not found.';
 
   @override
   String get educationTrackerDetailCurrentProgress => 'CURRENT PROGRESS';
@@ -1800,7 +1851,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get educationTrackerDetailDeadline => 'Deadline';
 
   @override
-  String get educationTrackerDetailHealthScore => 'TRACKER HEALTH SCORE';
+  String get educationTrackerDetailHealthScore => 'MEASUREMENT HEALTH SCORE';
 
   @override
   String educationTrackerDetailScore(Object score) {
@@ -5224,7 +5275,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'Active + archived tracking categories';
 
   @override
-  String get settingsRowTrackersTitle => 'Custom trackers';
+  String get settingsRowTrackersTitle => 'Custom measurements';
 
   @override
   String get settingsRowTrackersSub =>
@@ -5294,7 +5345,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String syncBackupsRestored(Object restored, Object skipped) {
-    return '$restored records restored, $skipped skipped (deleted for good or missing their tracker).';
+    return '$restored records restored, $skipped skipped (deleted for good or missing their measurement).';
   }
 
   @override
@@ -7916,7 +7967,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get pw2RowRoutines => 'Active routines';
 
   @override
-  String get pw2RowTrackers => 'Custom trackers';
+  String get pw2RowTrackers => 'Custom measurements';
 
   @override
   String get pw2RowAiJournal =>
@@ -7979,6 +8030,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get pw2GoPro => 'Go Premium';
+
+  @override
+  String get pw2AlreadyPremium => 'You\'re already Premium';
 
   @override
   String get pw2GoPlus => 'Go Plus';
@@ -8541,7 +8595,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get backupPartialScopeNotice =>
-      'Includes tracker categories, tracker entries, tracker plans, journal entries and deletion records only. Module databases and other app data are not included. This is not a complete LifeOS backup.';
+      'Includes measurement categories, measurement entries, measurement plans, journal entries and deletion records only. Module databases and other app data are not included. This is not a complete LifeOS backup.';
 
   @override
   String get backupLocalFileNotice =>
@@ -8669,7 +8723,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get privacySyncBody1 =>
-      'If you enable cloud sync for a signed-in account, supported trackers and entries are copied to that account.';
+      'If you enable cloud sync for a signed-in account, supported measurements and entries are copied to that account.';
 
   @override
   String get privacySyncBody2 =>
@@ -9403,10 +9457,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get educationAnalyticsUnitDays => 'days';
 
   @override
-  String get trackersTitle => 'Trackers';
+  String get trackersTitle => 'Measurements';
 
   @override
-  String get trackersAddTooltip => 'Add tracker';
+  String get trackersAddTooltip => 'Add measurement';
 
   @override
   String get trackersSegmentActive => 'Active';
@@ -9415,10 +9469,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get trackersSegmentArchived => 'Archived';
 
   @override
-  String get trackersEmptyActive => 'No trackers yet.';
+  String get trackersEmptyActive => 'No measurements yet.';
 
   @override
-  String get trackersEmptyArchived => 'No archived trackers.';
+  String get trackersEmptyArchived => 'No archived measurements.';
 
   @override
   String get trackersMenuEdit => 'Edit';
@@ -9448,10 +9502,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get trackersInvalidTarget => 'Invalid target value';
 
   @override
-  String get trackersSheetNewTitle => 'New Tracker';
+  String get trackersSheetNewTitle => 'New Measurement';
 
   @override
-  String get trackersSheetEditTitle => 'Edit Tracker';
+  String get trackersSheetEditTitle => 'Edit Measurement';
 
   @override
   String get trackersFieldTitle => 'Title';
@@ -9590,13 +9644,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get trackerDetailRestoreExplanation =>
-      'Restoring adds the same value, date and note back to this tracker.';
+      'Restoring adds the same value, date and note back to this measurement.';
 
   @override
-  String get trackerDetailTitle => 'Tracker';
+  String get trackerDetailTitle => 'Measurement';
 
   @override
-  String get trackerDetailNotFound => 'Tracker not found';
+  String get trackerDetailNotFound => 'Measurement not found';
 
   @override
   String get trackerDetailAddEntryTooltip => 'Add entry';
@@ -9615,7 +9669,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get trackerDetailDeleteDialogBody =>
-      'This will remove the entry from your tracker.';
+      'This will remove the entry from your measurement.';
 
   @override
   String get trackerDetailButtonCancel => 'Cancel';
@@ -9752,7 +9806,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get archiveDeleteOneBody =>
-      'This action cannot be undone. This tracker, its entries and plans will be deleted. Cloud deletion requires a connection and will remain pending until confirmed.';
+      'This action cannot be undone. This measurement, its entries and plans will be deleted. Cloud deletion requires a connection and will remain pending until confirmed.';
 
   @override
   String archiveDeleteManyTitle(int count) {
@@ -9761,7 +9815,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get archiveDeleteManyBody =>
-      'This action cannot be undone. These trackers, their entries and plans will be deleted. Cloud deletion requires a connection and will remain pending until confirmed.';
+      'This action cannot be undone. These measurements, their entries and plans will be deleted. Cloud deletion requires a connection and will remain pending until confirmed.';
 
   @override
   String get archiveRemotePending =>
@@ -11355,7 +11409,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'Couldn\'t save — your text is still in the box, try again.';
 
   @override
-  String get paywallLabelTrackers => 'Trackers';
+  String get paywallLabelTrackers => 'Measurements';
 
   @override
   String get paywallLabelCrossDomain => 'Cross-Domain Insights';
@@ -11794,7 +11848,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get routerMissingDateParam => 'Missing date parameter';
 
   @override
-  String get routerMissingTrackerId => 'Missing tracker id';
+  String get routerMissingTrackerId => 'Missing measurement id';
 
   @override
   String get routerMissingTaskId => 'Missing task id';
@@ -14666,4 +14720,19 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get consentCardClassRelationships => 'relationship';
+
+  @override
+  String get settingsGroupAccount => 'Account';
+
+  @override
+  String get settingsGroupMyData => 'My data';
+
+  @override
+  String get settingsGroupPrivacyConsent => 'Privacy and consent';
+
+  @override
+  String get settingsGroupAppearanceLanguage => 'Appearance and language';
+
+  @override
+  String get settingsGroupSubscription => 'Subscription';
 }

@@ -202,6 +202,32 @@ class AppLocalizationsTr extends AppLocalizations {
   String get nightThemeHelp => 'Sistem, cihazınızın görünümünü takip eder.';
 
   @override
+  String get ageGateTitle => 'Başlamadan önce';
+
+  @override
+  String get ageGateIntro =>
+      'Doğum yılını ve ayını söyle. Bu kontrolün yalnız sonucunu saklarız, doğum tarihini asla.';
+
+  @override
+  String get ageGateYearLabel => 'Doğum yılı';
+
+  @override
+  String get ageGateMonthLabel => 'Doğum ayı';
+
+  @override
+  String get ageGateContinue => 'Devam';
+
+  @override
+  String get ageGateLockedTitle => 'LifeOS şu an senin için uygun değil';
+
+  @override
+  String get ageGateLockedBody =>
+      'Dürüst olduğun için teşekkürler. LifeOS yetişkinler için yapıldı, bu yüzden uygulamayı senin için açamıyoruz. Bu cihazdaki hiçbir şey silinmedi ve verilerini istediğin zaman dışa aktarabilirsin.';
+
+  @override
+  String get ageGateExportData => 'Verilerimi dışa aktar';
+
+  @override
   String get health => 'Sağlık';
 
   @override
@@ -419,6 +445,31 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String get brainInsightNotCausation =>
       'Korelasyon, nedensellik değil — teşhis değil, izlemeye değer bir sinyal.';
+
+  @override
+  String get brainInsightConfHigh => 'Yüksek güven';
+
+  @override
+  String get brainInsightConfMedium => 'Orta güven';
+
+  @override
+  String get brainInsightConfLow => 'Düşük güven';
+
+  @override
+  String get brainInsightConfUncertain => 'Belirsiz';
+
+  @override
+  String brainInsightConfDays(Object n) {
+    return '$n gün veri';
+  }
+
+  @override
+  String brainInsightConfInsufficient(Object n) {
+    return 'Yetersiz veri ($n gün) — ilişki iddia edilmez';
+  }
+
+  @override
+  String get brainInsightConfNotCausationShort => 'İlişki, neden değil';
 
   @override
   String brainInsightSentenceLaggedPositive(Object a, Object b) {
@@ -1767,10 +1818,10 @@ class AppLocalizationsTr extends AppLocalizations {
   }
 
   @override
-  String get educationTrackerDetailAppBarFallback => 'Eğitim · Takipçi';
+  String get educationTrackerDetailAppBarFallback => 'Eğitim · Ölçüm';
 
   @override
-  String get educationTrackerDetailNotFound => 'Takipçi bulunamadı.';
+  String get educationTrackerDetailNotFound => 'Ölçüm bulunamadı.';
 
   @override
   String get educationTrackerDetailCurrentProgress => 'GÜNCEL İLERLEME';
@@ -1799,7 +1850,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get educationTrackerDetailDeadline => 'Son tarih';
 
   @override
-  String get educationTrackerDetailHealthScore => 'TAKİPÇİ SAĞLIK PUANI';
+  String get educationTrackerDetailHealthScore => 'ÖLÇÜM SAĞLIK PUANI';
 
   @override
   String educationTrackerDetailScore(Object score) {
@@ -5219,7 +5270,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get settingsRowCategoriesSub => 'Aktif + arşivli takip kategorileri';
 
   @override
-  String get settingsRowTrackersTitle => 'Özel izleyiciler';
+  String get settingsRowTrackersTitle => 'Özel ölçümler';
 
   @override
   String get settingsRowTrackersSub =>
@@ -5289,7 +5340,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String syncBackupsRestored(Object restored, Object skipped) {
-    return '$restored kayıt geri yüklendi, $skipped atlandı (kalıcı silinmiş ya da izleyicisi yok).';
+    return '$restored kayıt geri yüklendi, $skipped atlandı (kalıcı silinmiş ya da ölçümü yok).';
   }
 
   @override
@@ -7891,7 +7942,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get pw2RowRoutines => 'Aktif rutin';
 
   @override
-  String get pw2RowTrackers => 'Özel izleyici';
+  String get pw2RowTrackers => 'Özel ölçüm';
 
   @override
   String get pw2RowAiJournal =>
@@ -7954,6 +8005,9 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get pw2GoPro => 'Premium\'a geç';
+
+  @override
+  String get pw2AlreadyPremium => 'Zaten Premium\'sun';
 
   @override
   String get pw2GoPlus => 'Plus\'a geç';
@@ -9377,10 +9431,10 @@ class AppLocalizationsTr extends AppLocalizations {
   String get educationAnalyticsUnitDays => 'gün';
 
   @override
-  String get trackersTitle => 'İzleyiciler';
+  String get trackersTitle => 'Ölçümler';
 
   @override
-  String get trackersAddTooltip => 'İzleyici ekle';
+  String get trackersAddTooltip => 'Ölçüm ekle';
 
   @override
   String get trackersSegmentActive => 'Etkin';
@@ -9389,10 +9443,10 @@ class AppLocalizationsTr extends AppLocalizations {
   String get trackersSegmentArchived => 'Arşivlenmiş';
 
   @override
-  String get trackersEmptyActive => 'Henüz izleyici yok.';
+  String get trackersEmptyActive => 'Henüz ölçüm yok.';
 
   @override
-  String get trackersEmptyArchived => 'Arşivlenmiş izleyici yok.';
+  String get trackersEmptyArchived => 'Arşivlenmiş ölçüm yok.';
 
   @override
   String get trackersMenuEdit => 'Düzenle';
@@ -9422,10 +9476,10 @@ class AppLocalizationsTr extends AppLocalizations {
   String get trackersInvalidTarget => 'Geçersiz hedef değeri';
 
   @override
-  String get trackersSheetNewTitle => 'Yeni İzleyici';
+  String get trackersSheetNewTitle => 'Yeni Ölçüm';
 
   @override
-  String get trackersSheetEditTitle => 'İzleyiciyi Düzenle';
+  String get trackersSheetEditTitle => 'Ölçümü Düzenle';
 
   @override
   String get trackersFieldTitle => 'Başlık';
@@ -9564,13 +9618,13 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get trackerDetailRestoreExplanation =>
-      'Geri yükleme, aynı değer, tarih ve notu bu takipçiye yeniden ekler.';
+      'Geri yükleme, aynı değer, tarih ve notu bu ölçüme yeniden ekler.';
 
   @override
-  String get trackerDetailTitle => 'İzleyici';
+  String get trackerDetailTitle => 'Ölçüm';
 
   @override
-  String get trackerDetailNotFound => 'İzleyici bulunamadı';
+  String get trackerDetailNotFound => 'Ölçüm bulunamadı';
 
   @override
   String get trackerDetailAddEntryTooltip => 'Kayıt ekle';
@@ -9589,7 +9643,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get trackerDetailDeleteDialogBody =>
-      'Bu, kaydı izleyicinizden kaldıracak.';
+      'Bu, kaydı ölçümünüzden kaldıracak.';
 
   @override
   String get trackerDetailButtonCancel => 'İptal';
@@ -9727,7 +9781,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get archiveDeleteOneBody =>
-      'Bu işlem geri alınamaz. Bu izleyici, kayıtları ve planları silinecek. Buluttan silme bağlantı gerektirir ve doğrulanana kadar beklemede kalır.';
+      'Bu işlem geri alınamaz. Bu ölçüm, kayıtları ve planları silinecek. Buluttan silme bağlantı gerektirir ve doğrulanana kadar beklemede kalır.';
 
   @override
   String archiveDeleteManyTitle(int count) {
@@ -9736,7 +9790,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get archiveDeleteManyBody =>
-      'Bu işlem geri alınamaz. Bu izleyiciler, kayıtları ve planları silinecek. Buluttan silme bağlantı gerektirir ve doğrulanana kadar beklemede kalır.';
+      'Bu işlem geri alınamaz. Bu ölçümler, kayıtları ve planları silinecek. Buluttan silme bağlantı gerektirir ve doğrulanana kadar beklemede kalır.';
 
   @override
   String get archiveRemotePending =>
@@ -11318,7 +11372,7 @@ class AppLocalizationsTr extends AppLocalizations {
       'Kaydedilemedi — metnin kutuda duruyor, tekrar dene.';
 
   @override
-  String get paywallLabelTrackers => 'Takipçiler';
+  String get paywallLabelTrackers => 'Ölçümler';
 
   @override
   String get paywallLabelCrossDomain => 'Alanlar Arası İçgörüler';
@@ -11759,7 +11813,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get routerMissingDateParam => 'Eksik tarih parametresi';
 
   @override
-  String get routerMissingTrackerId => 'Eksik izleyici ID\'si';
+  String get routerMissingTrackerId => 'Eksik ölçüm kimliği';
 
   @override
   String get routerMissingTaskId => 'Eksik görev ID\'si';
@@ -14621,4 +14675,19 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get consentCardClassRelationships => 'ilişki';
+
+  @override
+  String get settingsGroupAccount => 'Hesap';
+
+  @override
+  String get settingsGroupMyData => 'Verilerim';
+
+  @override
+  String get settingsGroupPrivacyConsent => 'Gizlilik ve rıza';
+
+  @override
+  String get settingsGroupAppearanceLanguage => 'Görünüm ve dil';
+
+  @override
+  String get settingsGroupSubscription => 'Abonelik';
 }
