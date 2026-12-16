@@ -8,41 +8,48 @@
 -- Synthetic LOCAL disposable replay only. Never production. Read-only against the catalog; the self-test part
 -- creates canary functions inside one transaction that ends in ROLLBACK, so it leaves nothing behind.
 --
--- Schemas covered: public and graphql_public. These are exactly the PostgREST-exposed schemas in
--- supabase/config.toml [api] schemas = ["public", "graphql_public"] (extra_search_path only widens name
--- lookup, it does not expose anything). graphql_public.graphql() is the pg_graphql entry point and is
--- callable by anon/authenticated, so it is examined. If [api] schemas changes, change _s9_schemas below.
---
--- Roles covered: anon, authenticated, and PUBLIC. A function counts as client-callable if EXECUTE is held by
--- anon or authenticated per has_function_privilege (inherited grants, including through PUBLIC, count) or
--- PUBLIC holds EXECUTE in the ACL (a NULL proacl means the default, which grants PUBLIC). service_role and
--- postgres are not clients and are not examined.
---
--- What is a violation (any one of these, case-insensitive, scanning prosrc plus pg_get_functiondef so
--- SQL-standard BEGIN ATOMIC bodies are covered):
---   set_config           - any mention of set_config, qualified or quoted (pg_catalog.set_config, perform ...)
+-- SCAN 1 (client-callable functions, all rules). Schemas: public and graphql_public. These are exactly the
+-- PostgREST-exposed schemas in supabase/config.toml [api] schemas = ["public", "graphql_public"]
+-- (extra_search_path only widens name lookup, it exposes nothing). graphql_public.graphql() is the pg_graphql
+-- entry point and is callable by anon/authenticated, so it is examined. If [api] schemas changes, change
+-- _s9.schemas() below.
+-- Roles: anon, authenticated, and PUBLIC. A function is client-callable if EXECUTE is held by anon or
+-- authenticated per has_function_privilege (inherited grants count, so a grant to PUBLIC, or the NULL-acl
+-- default which grants PUBLIC, reaches both roles; the PUBLIC canary proves it). service_role and postgres are not clients.
+-- Violation rules (case-insensitive, scanning prosrc plus pg_get_functiondef so BEGIN ATOMIC bodies are covered):
+--   set_config           - any mention of set_config, qualified or quoted
+--   set request.*        - SET [LOCAL|SESSION] request.<x>, whitespace and double quotes tolerated
+--   reset                - the word RESET (RESET request.jwt.claims / RESET ALL clear the claims, which makes the
+--                          guard skip its anonymous refusal)
 --   dynamic execute      - the word EXECUTE anywhere in the definition
---   set request.*        - SET [LOCAL|SESSION] request.<x>
 --   alter role/db/system - ALTER ROLE|USER|DATABASE|SYSTEM (can persist a request.* default)
---   proconfig request.*  - a function-level SET of a request.* setting (e.g. request.jwt.claims)
+--   proconfig request.*  - a function-level SET of a request.* setting
 --   language             - any language other than sql / plpgsql
--- SECURITY DEFINER and SECURITY INVOKER functions get the same check; there is no exemption for either.
--- Trigger functions are examined too when a client role holds EXECUTE on them (they appear in the count);
--- trigger functions that no client role can EXECUTE are out of scope, a client cannot invoke them directly.
+-- SECURITY DEFINER and INVOKER get the same check. Canaries exist for: set_config (plpgsql, sql, BEGIN ATOMIC,
+-- quoted), set request.*, reset, dynamic execute, alter role, and the authenticated, anon and PUBLIC grant
+-- paths. NO canary for: the proconfig rule (the migration role cannot create a function with
+-- SET request.jwt.claims, "permission denied to set parameter"; the rule stays in the scan) and the language
+-- rule (no other language is installable here).
+-- Aggregates (prokind 'a') are not scanned (no body); instead the test FAILS if any client-callable aggregate
+-- exists in the covered schemas.
 --
--- There is deliberately NO allowlist: on main no examined function matches. If a legitimate function ever
--- must match, add an explicit exact-signature allowlist with a one-line reason here, and make the test fail
--- when an allowlisted entry no longer exists or no longer matches. Do not exclude by pattern.
+-- SCAN 2 (every function and procedure of the repo's own schemas, regardless of grants; claims writes only:
+-- set_config, SET request.*, RESET). A client reaches non-granted functions through DML (trigger functions, see
+-- pg_trigger.tgfoid) or as helpers inside an RPC. Schemas: public, ai_gateway_private, mcp_private, i.e. the
+-- schemas the migrations create (grep "create schema" supabase/migrations: ai_gateway_private, mcp_private;
+-- everything else is public). Canaries: a trigger function and a non-granted helper.
 --
--- The test cannot pass vacuously: it asserts a non-zero number of functions examined, and a self-test with
--- canary functions proves that every rule and every role path fires (and that a service_role-only function
--- is not examined).
+-- There is deliberately NO allowlist: on main nothing matches. If a legitimate function ever must match, add an
+-- exact-signature allowlist with a one-line reason and make the test fail when an entry no longer exists or no
+-- longer matches. Do not exclude by pattern. Regex false positives (a word in a comment) fail closed.
+-- The count of examined functions fails only on zero; a canary self-test proves the detectors work.
 --
--- What this does NOT prove: it is a static text check, not a proof. It does not follow indirection (a
--- callable function that calls a non-callable helper which writes the setting), does not look inside
--- extension code behind graphql.resolve or other extension schemas, does not see C/internal functions'
--- behaviour (those are rejected by language instead), and reads the freshly migrated local database, not
--- the live one.
+-- What this does NOT prove: it is a static text check, not a proof. It does not follow indirection (a callable
+-- function calling a helper that is not in a scanned schema), does not read extension code (e.g. behind
+-- graphql.resolve, or functions pg_graphql may reach through `extensions` on the search path) or schemas that
+-- are not exposed/not the repo's, does not catch quoted or commented forms such as SET "request"."jwt"... split
+-- across comments, unicode-escaped names (U&"..."), or query_to_xml-style indirection, and C/internal functions
+-- are only rejected by language. It reads the freshly migrated local database, not the live one.
 \set ON_ERROR_STOP on
 BEGIN;
 
@@ -50,6 +57,19 @@ CREATE SCHEMA _s9;
 
 CREATE FUNCTION _s9.schemas() RETURNS text[] LANGUAGE sql IMMUTABLE AS $f$
   SELECT ARRAY['public', 'graphql_public']
+$f$;
+
+CREATE FUNCTION _s9.repo_schemas() RETURNS text[] LANGUAGE sql IMMUTABLE AS $f$
+  SELECT ARRAY['public', 'ai_gateway_private', 'mcp_private']
+$f$;
+
+-- The claims-write rules shared by both scans.
+CREATE FUNCTION _s9.claims_rules(txt text) RETURNS text[] LANGUAGE sql IMMUTABLE AS $f$
+  SELECT array_remove(ARRAY[
+    CASE WHEN txt ~ 'set_config' THEN 'set_config' END,
+    CASE WHEN txt ~ '\mset\s+(local\s+|session\s+)?"?request"?\s*\.' THEN 'set request.*' END,
+    CASE WHEN txt ~ '\mreset\M' THEN 'reset' END
+  ], NULL)
 $f$;
 
 -- One row per EXAMINED function (client-callable); reasons is empty when it is clean.
@@ -65,17 +85,12 @@ LANGUAGE sql STABLE AS $f$
       JOIN pg_language l ON l.oid = p.prolang
      WHERE n.nspname = ANY (_s9.schemas())
        AND p.prokind IN ('f', 'p', 'w')
-       AND (   has_function_privilege('anon', p.oid, 'EXECUTE')
-            OR has_function_privilege('authenticated', p.oid, 'EXECUTE')
-            OR EXISTS (SELECT 1
-                         FROM aclexplode(coalesce(p.proacl, acldefault('f', p.proowner))) a
-                        WHERE a.grantee = 0 AND a.privilege_type = 'EXECUTE'))
+       AND (has_function_privilege('anon', p.oid, 'EXECUTE')
+            OR has_function_privilege('authenticated', p.oid, 'EXECUTE'))
   )
   SELECT fn.sig, fn.prosecdef,
-         array_remove(ARRAY[
-           CASE WHEN fn.txt ~ 'set_config' THEN 'set_config' END,
+         _s9.claims_rules(fn.txt) || array_remove(ARRAY[
            CASE WHEN fn.txt ~ '\mexecute\M' THEN 'dynamic execute' END,
-           CASE WHEN fn.txt ~ '\mset\s+(local\s+|session\s+)?"?request\.' THEN 'set request.*' END,
            CASE WHEN fn.txt ~ '\malter\s+(role|user|database|system)\M' THEN 'alter role/db/system' END,
            CASE WHEN EXISTS (SELECT 1 FROM unnest(fn.proconfig) c WHERE lower(c) ~ '^"?request\.')
                 THEN 'proconfig request.*' END,
@@ -84,9 +99,18 @@ LANGUAGE sql STABLE AS $f$
     FROM fn
 $f$;
 
+-- Scan 2: every function/procedure of the repo's schemas, grants ignored; one row each.
+CREATE FUNCTION _s9.scan_all() RETURNS TABLE (sig text, reasons text[])
+LANGUAGE sql STABLE AS $f$
+  SELECT format('%I.%I(%s)', n.nspname, p.proname, pg_get_function_identity_arguments(p.oid)),
+         _s9.claims_rules(lower(coalesce(p.prosrc, '') || E'\n' || pg_get_functiondef(p.oid)))
+    FROM pg_proc p JOIN pg_namespace n ON n.oid = p.pronamespace
+   WHERE n.nspname = ANY (_s9.repo_schemas()) AND p.prokind IN ('f', 'p', 'w')
+$f$;
+
 -- ------------------------------------------------------------ REAL CATALOG
 DO $real$
-DECLARE n integer; n_def integer; bad text;
+DECLARE n integer; n_def integer; n_all integer; bad text;
 BEGIN
   SELECT count(*), count(*) FILTER (WHERE secdef) INTO n, n_def FROM _s9.scan();
   IF n = 0 THEN
@@ -97,6 +121,19 @@ BEGIN
   IF bad IS NOT NULL THEN
     RAISE EXCEPTION E'S9 violated: client-callable function(s) could write request.jwt.claims:\n  %', bad;
   END IF;
+  SELECT count(*) INTO n_all FROM _s9.scan_all();
+  IF n_all = 0 THEN RAISE EXCEPTION 'S9 vacuous: scan 2 examined nothing in %', _s9.repo_schemas(); END IF;
+  SELECT string_agg(sig || ' -> ' || array_to_string(reasons, ', '), E'\n  ' ORDER BY sig) INTO bad
+    FROM _s9.scan_all() WHERE cardinality(reasons) > 0;
+  IF bad IS NOT NULL THEN
+    RAISE EXCEPTION E'S9 violated (scan 2, any function incl. triggers/helpers):\n  %', bad;
+  END IF;
+  SELECT string_agg(p.oid::regprocedure::text, ', ') INTO bad
+    FROM pg_proc p JOIN pg_namespace ns ON ns.oid = p.pronamespace
+   WHERE p.prokind = 'a' AND ns.nspname = ANY (_s9.schemas())
+     AND (has_function_privilege('anon', p.oid, 'EXECUTE') OR has_function_privilege('authenticated', p.oid, 'EXECUTE'));
+  IF bad IS NOT NULL THEN RAISE EXCEPTION 'S9: client-callable aggregate(s) are not scanned: %', bad; END IF;
+  RAISE NOTICE 'S9 scan 2 examined % functions in %', n_all, _s9.repo_schemas();
   RAISE NOTICE 'S9 examined % client-callable functions (% security definer) in %: none writes the claims',
     n, n_def, _s9.schemas();
 END
@@ -123,15 +160,24 @@ CREATE FUNCTION public._s9_c_public() RETURNS text LANGUAGE sql AS
 $f$ SELECT set_config('request.jwt.claims', '{}', true) $f$;
 CREATE FUNCTION public._s9_c_service() RETURNS text LANGUAGE sql AS
 $f$ SELECT set_config('request.jwt.claims', '{}', true) $f$;
+CREATE FUNCTION public._s9_c_reset() RETURNS void LANGUAGE plpgsql AS
+$f$ BEGIN RESET ALL; END $f$;
+CREATE FUNCTION public._s9_c_quoted() RETURNS void LANGUAGE plpgsql AS
+$f$ BEGIN SET LOCAL   "request" .jwt.claims = '{}'; END $f$;
+-- Scan 2 canaries: a trigger function and a helper, neither granted to any client role.
+CREATE FUNCTION public._s9_c_trig() RETURNS trigger LANGUAGE plpgsql AS
+$f$ BEGIN PERFORM set_config('request.jwt.claims', '{}', true); RETURN NEW; END $f$;
+CREATE FUNCTION public._s9_c_helper() RETURNS void LANGUAGE sql AS $f$ RESET request.jwt.claims $f$;
 CREATE FUNCTION public._s9_c_clean() RETURNS integer LANGUAGE sql AS $f$ SELECT 1 $f$;
 
 REVOKE ALL ON FUNCTION public._s9_c_setcfg(), public._s9_c_exec(), public._s9_c_sqlcfg(),
   public._s9_c_setlocal(), public._s9_c_atomic(), public._s9_c_alter(),
-  public._s9_c_public(), public._s9_c_service(), public._s9_c_clean()
+  public._s9_c_public(), public._s9_c_service(), public._s9_c_clean(), public._s9_c_reset(),
+  public._s9_c_quoted(), public._s9_c_trig(), public._s9_c_helper()
   FROM PUBLIC, anon, authenticated, service_role;
 GRANT EXECUTE ON FUNCTION public._s9_c_setcfg(), public._s9_c_exec(),
-  public._s9_c_atomic(), public._s9_c_clean() TO authenticated;
-GRANT EXECUTE ON FUNCTION public._s9_c_sqlcfg(), public._s9_c_setlocal(), public._s9_c_alter() TO anon;
+  public._s9_c_atomic(), public._s9_c_clean(), public._s9_c_reset() TO authenticated;
+GRANT EXECUTE ON FUNCTION public._s9_c_sqlcfg(), public._s9_c_setlocal(), public._s9_c_alter(), public._s9_c_quoted() TO anon;
 GRANT EXECUTE ON FUNCTION public._s9_c_public() TO PUBLIC;
 GRANT EXECUTE ON FUNCTION public._s9_c_service() TO service_role;
 
@@ -141,7 +187,7 @@ DECLARE
   want text[][] := ARRAY[
     ['_s9_c_setcfg', 'set_config'], ['_s9_c_exec', 'dynamic execute'], ['_s9_c_sqlcfg', 'set_config'],
     ['_s9_c_setlocal', 'set request.*'],
-    ['_s9_c_atomic', 'set_config'], ['_s9_c_alter', 'alter role/db/system'], ['_s9_c_public', 'set_config']];
+    ['_s9_c_atomic', 'set_config'], ['_s9_c_alter', 'alter role/db/system'], ['_s9_c_public', 'set_config'], ['_s9_c_reset', 'reset'], ['_s9_c_quoted', 'set request.*']];
   i integer;
 BEGIN
   FOR i IN 1 .. array_length(want, 1) LOOP
@@ -151,6 +197,16 @@ BEGIN
       RAISE EXCEPTION 'S9 self-test: % was not flagged as % (got %)', want[i][1], want[i][2], got;
     END IF;
   END LOOP;
+  IF EXISTS (SELECT 1 FROM _s9.scan() WHERE sig IN ('public._s9_c_trig()', 'public._s9_c_helper()')) THEN
+    RAISE EXCEPTION 'S9 self-test: non-granted canaries must not be in scan 1';
+  END IF;
+  IF (SELECT count(*) FROM _s9.scan_all() WHERE cardinality(reasons) > 0 AND sig ~ '_s9_c_') <> 11 THEN
+    RAISE EXCEPTION 'S9 self-test: scan 2 did not flag the trigger and helper canaries';
+  END IF;
+  IF NOT EXISTS (SELECT 1 FROM _s9.scan_all() WHERE sig = 'public._s9_c_trig()' AND cardinality(reasons) > 0)
+     OR NOT EXISTS (SELECT 1 FROM _s9.scan_all() WHERE sig = 'public._s9_c_helper()' AND 'reset' = ANY (reasons)) THEN
+    RAISE EXCEPTION 'S9 self-test: scan 2 missed the trigger or helper canary';
+  END IF;
   IF EXISTS (SELECT 1 FROM _s9.scan() WHERE sig = 'public._s9_c_service()') THEN
     RAISE EXCEPTION 'S9 self-test: a service_role-only function was examined';
   END IF;
@@ -159,8 +215,8 @@ BEGIN
     RAISE EXCEPTION 'S9 self-test: clean canary missing or flagged (%)', got;
   END IF;
   SELECT count(*) INTO n_flagged FROM _s9.scan() WHERE cardinality(reasons) > 0;
-  IF n_flagged <> 7 THEN RAISE EXCEPTION 'S9 self-test: expected 7 flagged canaries, got %', n_flagged; END IF;
+  IF n_flagged <> 9 THEN RAISE EXCEPTION 'S9 self-test: expected 9 flagged canaries, got %', n_flagged; END IF;
 END
 $self$;
-\echo 'PASS S9 SELF-TEST: every rule and role path fires on canaries; service_role-only is not examined'
+\echo 'PASS S9 SELF-TEST: canaries fire in scan 1 and scan 2; service_role-only is not examined by scan 1'
 ROLLBACK;
