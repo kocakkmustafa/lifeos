@@ -44,6 +44,16 @@ BEGIN
 END
 $f$;
 GRANT EXECUTE ON FUNCTION _sr_probe.denied(text, text) TO anon, authenticated, service_role;
+-- LIFE-213 D4: an insert without a proof needs a recent real sign-in (JWT amr,
+-- at most 600 s old). The wrapper blocks below measure the older rules, so they
+-- run with the claims of a user who signed in with a password 5 minutes ago.
+-- The step-up rule itself is measured in sync_recovery_step_up_contract.sql.
+CREATE FUNCTION _sr_probe.signed_in(p_sub uuid) RETURNS text LANGUAGE sql STABLE AS $f$
+  SELECT jsonb_build_object('sub', p_sub, 'role', 'authenticated',
+    'amr', jsonb_build_array(jsonb_build_object('method', 'password',
+      'timestamp', floor(extract(epoch FROM now()))::bigint - 300)))::text
+$f$;
+GRANT EXECUTE ON FUNCTION _sr_probe.signed_in(uuid) TO authenticated;
 
 -- ---------------------------------------------------------------- CATALOG
 DO $catalog$
@@ -172,7 +182,7 @@ SET LOCAL session_replication_role = origin;
 -- ------------------------------------------------------ WRAPPERS as user A
 SET LOCAL ROLE authenticated;
 SELECT set_config('request.jwt.claims',
-  '{"sub":"92100000-0000-0000-0000-000000000001","role":"authenticated"}', true);
+  _sr_probe.signed_in('92100000-0000-0000-0000-000000000001'), true);
 DO $wrappers_a$
 DECLARE n integer; g integer;
 BEGIN
@@ -234,7 +244,7 @@ SET LOCAL session_replication_role = origin;
 -- ------------------------------------------------------ WRAPPERS as user B
 SET LOCAL ROLE authenticated;
 SELECT set_config('request.jwt.claims',
-  '{"sub":"92100000-0000-0000-0000-000000000002","role":"authenticated"}', true);
+  _sr_probe.signed_in('92100000-0000-0000-0000-000000000002'), true);
 DO $wrappers_b$
 DECLARE n integer;
 BEGIN
@@ -262,7 +272,7 @@ RESET ROLE;
 -- ------------------------------------------------ WRAPPERS as user A (delete)
 SET LOCAL ROLE authenticated;
 SELECT set_config('request.jwt.claims',
-  '{"sub":"92100000-0000-0000-0000-000000000001","role":"authenticated"}', true);
+  _sr_probe.signed_in('92100000-0000-0000-0000-000000000001'), true);
 DO $wrappers_a2$
 DECLARE n integer; g integer;
 BEGIN
@@ -309,7 +319,7 @@ RESET ROLE;
 -- cleared before the CHECK runs.
 SET LOCAL ROLE authenticated;
 SELECT set_config('request.jwt.claims',
-  '{"sub":"92100000-0000-0000-0000-000000000001","role":"authenticated"}', true);
+  _sr_probe.signed_in('92100000-0000-0000-0000-000000000001'), true);
 DO $rotation_a$
 DECLARE s record;
   -- Known-answer pair (computed outside Postgres): the proof is base64url of the
@@ -356,7 +366,7 @@ RESET ROLE;
 -- verifier required 22023, sequence 55000, cap 54000 LAST. A holds 7..11 here.
 SET LOCAL ROLE authenticated;
 SELECT set_config('request.jwt.claims',
-  '{"sub":"92100000-0000-0000-0000-000000000001","role":"authenticated"}', true);
+  _sr_probe.signed_in('92100000-0000-0000-0000-000000000001'), true);
 DO $guard_a$
 DECLARE n integer;
   -- Same known-answer pair as above: generation 11 carries verifier v, so
