@@ -103,15 +103,16 @@ class _ExportScreenState extends ConsumerState<ExportScreen> {
           const SizedBox(height: 8),
           LifeCard(
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-            child: LifeRow(
-              title: l10n.exportIncludeArchived,
-              divider: false,
-              onTap: () => ref
-                  .read(exportFiltersProvider.notifier)
-                  .setIncludeArchived(!filters.includeArchived),
-              trailing: Semantics(
-                label: l10n.exportIncludeArchived,
-                child: Switch(
+            // Satır ve anahtar tek düğüm (SwitchListTile gibi): başlık
+            // anahtarın etiketi olur, açık/kapalı durumu bir kez okunur.
+            child: MergeSemantics(
+              child: LifeRow(
+                title: l10n.exportIncludeArchived,
+                divider: false,
+                onTap: () => ref
+                    .read(exportFiltersProvider.notifier)
+                    .setIncludeArchived(!filters.includeArchived),
+                trailing: Switch(
                   value: filters.includeArchived,
                   onChanged: (value) => ref
                       .read(exportFiltersProvider.notifier)

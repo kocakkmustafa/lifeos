@@ -4,6 +4,7 @@
 // Ağ yok; geçici şifreli Hive, sahte sağlayıcılar. Karşıtlıkta deponun kararlı
 // denetimi (stableTextContrastGuideline) kullanılır.
 import 'dart:io';
+import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -11,10 +12,12 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:hive_ce/hive.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'package:lifeos/core/domain/category_models.dart';
 import 'package:lifeos/core/security/encrypted_box_opener.dart';
 import 'package:lifeos/core/services/scope_service.dart';
 import 'package:lifeos/core/storage/hive_service.dart';
 import 'package:lifeos/features/archive_center/archive_center_screen.dart';
+import 'package:lifeos/features/archive_center/presentation/archive_center_provider.dart';
 import 'package:lifeos/features/diagnostics/diagnostics_screen.dart';
 import 'package:lifeos/features/export/export_screen.dart';
 import 'package:lifeos/features/legal/legal_screen.dart';
@@ -54,7 +57,8 @@ typedef _Pompa =
     });
 
 Future<void> _bekle(WidgetTester t) async {
-  for (var i = 0; i < 6; i++) {
+  // Giriş animasyonu (LifeEnter) 600 ms; pay bırakılır.
+  for (var i = 0; i < 10; i++) {
     await t.pump(const Duration(milliseconds: 100));
   }
 }
@@ -67,15 +71,19 @@ Future<void> _bosalt(WidgetTester t) async {
 }
 
 /// Ekranlar tembel ListView; tüm içerik çizilsin diye uzun yüzey kullanılır.
-Size _yuzeyBoyutu(double olcek) => Size(390, olcek > 1 ? 14000 : 5500);
+/// Uzun belgeler (hukuki metin) için [kat] ile büyütülür.
+Size _yuzeyBoyutu(double olcek, double kat) =>
+    Size(390, (olcek > 1 ? 14000 : 5500) * kat);
 
-/// [kanit]: asıl içeriğin (yükleme/hata değil) çizildiğini iddia eder.
+/// [kanit]: asıl içeriğin (yükleme/hata değil) ekranın sonuna kadar
+/// çizildiğini iddia eder.
 _Pompa _ekran(
   Widget Function() ekran,
   List<dynamic> Function() gecersiz,
-  void Function() kanit,
-) => (t, {required koyu, required olcek}) async {
-  t.view.physicalSize = _yuzeyBoyutu(olcek);
+  void Function() kanit, {
+  double kat = 1,
+}) => (t, {required koyu, required olcek}) async {
+  t.view.physicalSize = _yuzeyBoyutu(olcek, kat);
   t.view.devicePixelRatio = 1;
   addTearDown(t.view.reset);
   await t.pumpWidget(_uygulama(ekran(), gecersiz(), koyu: koyu, olcek: olcek));
@@ -96,27 +104,45 @@ final _ekranlar = <String, _Pompa>{
     () => [],
     () => expect(find.text(_tr.privacyConsentCardTitle), findsOneWidget),
   ),
+  // Kanıt: belgenin en sonundaki iletişim notu (ekran sonuna kadar çizildi).
   'Gizlilik politikası': _ekran(
     () => const LegalScreen(docType: LegalDocType.privacy),
     () => [],
-    () => expect(find.byType(LegalScreen), findsOneWidget),
+    () => expect(find.text(_tr.legalPrivacyContact), findsOneWidget),
+    kat: 4,
   ),
   'Kullanım koşulları': _ekran(
     () => const LegalScreen(docType: LegalDocType.terms),
     () => [],
-    () => expect(find.byType(LegalScreen), findsOneWidget),
+    () => expect(find.text(_tr.legalTermsContact), findsOneWidget),
+    kat: 4,
   ),
+  // Boş durum değil: arşivde bir ölçüm var, satırı kılavuzlardan geçer.
   'Arşiv merkezi': _ekran(
     () => const ArchiveCenterScreen(),
-    () => [],
-    () => expect(find.byType(ArchiveCenterScreen), findsOneWidget),
+    () => [
+      filteredArchivedCategoriesProvider.overrideWithValue([_arsivdeki]),
+    ],
+    () => expect(find.text(_arsivdeki.title), findsOneWidget),
   ),
-  'Dışa aktar': _ekran(
-    () => const ExportScreen(),
-    () => [],
-    () => expect(find.byType(ExportScreen), findsOneWidget),
-  ),
+  'Dışa aktar': _ekran(() => const ExportScreen(), () => [], () {
+    expect(find.text(_tr.exportIncludeArchived), findsOneWidget);
+    expect(find.byType(Switch), findsOneWidget);
+  }),
 };
+
+const _arsivdeki = Tracker(
+  id: 'a11y-arsiv-1',
+  title: 'Arşivdeki ölçüm',
+  icon: 'category',
+  colorHex: '#5B8DEF',
+  sortOrder: 0,
+  isArchived: true,
+  valueType: TrackerValueType.numeric,
+  unit: 'count',
+  createdAtEpochMs: 0,
+  updatedAtEpochMs: 0,
+);
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -137,6 +163,25 @@ void main() {
     try {
       await dizin.delete(recursive: true);
     } catch (_) {}
+  });
+
+  // Dışa aktar "Arşivlenenleri dahil et": satır ve anahtar tek düğüm; etiket
+  // bir kez okunur, açık/kapalı durumu ve dokunma eylemi aynı düğümde.
+  testWidgets('Dışa aktar: arşiv anahtarı etiketli tek açma/kapama düğümü', (
+    t,
+  ) async {
+    final h = t.ensureSemantics();
+    try {
+      await _ekranlar['Dışa aktar']!(t, koyu: false, olcek: 1);
+      final dugum = t.getSemantics(find.byType(Switch));
+      final veri = dugum.getSemanticsData();
+      expect(veri.label, _tr.exportIncludeArchived);
+      expect(veri.flagsCollection.isToggled, isNot(ui.Tristate.none));
+      expect(veri.hasAction(ui.SemanticsAction.tap), isTrue);
+    } finally {
+      await _bosalt(t);
+      h.dispose();
+    }
   });
 
   for (final e in _ekranlar.entries) {
