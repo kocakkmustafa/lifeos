@@ -36,6 +36,22 @@ abstract final class RecordErasureHook {
     );
   }
 
+  /// Kompozisyon kökü atar: verilen kimliklerden günlükte hâlâ ters bilgi
+  /// taşıyanlar. null = süzgeç yok (hepsi sayılır).
+  static Future<Set<String>> Function(Iterable<String> ids)? pendingFilter;
+
+  /// [ids] içinde ters bilgisi hâlâ duran kimlikler. Süzgeç yoksa ya da
+  /// fırlatırsa güvenli yön: hepsi (süpürme eskisi gibi tam çalışır).
+  static Future<Set<String>> pending(Iterable<String> ids) async {
+    final f = pendingFilter;
+    if (f == null) return ids.toSet();
+    try {
+      return await f(ids);
+    } catch (_) {
+      return ids.toSet();
+    }
+  }
+
   /// Kayıt kalıcı silindikten sonra çağrılır. Asla fırlatmaz.
   static Future<void> erased(String recordId) async {
     final h = handler;

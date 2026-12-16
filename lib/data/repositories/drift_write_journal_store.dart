@@ -122,6 +122,27 @@ class DriftWriteJournalStore {
       (_db.update(_db.writeJournals)..where((t) => t.recordId.equals(recordId)))
           .write(WriteJournalsCompanion(inverseEnc: Value(Uint8List(0))));
 
+  /// [ids] içinden, günlükte HÂLÂ dolu ters bilgi baytı taşıyan kayıt
+  /// kimlikleri (yalnız `recordId` okunur, bayt okunmaz). Kalıcı silme
+  /// süpürmesini sınırlar; parçalı sorgu (SQLite değişken sınırı).
+  Future<Set<String>> recordIdsWithInverse(Iterable<String> ids) async {
+    final all = ids.toSet().toList();
+    final found = <String>{};
+    for (var i = 0; i < all.length; i += 500) {
+      final chunk = all.sublist(i, i + 500 > all.length ? all.length : i + 500);
+      final q = _db.selectOnly(_db.writeJournals, distinct: true)
+        ..addColumns([_db.writeJournals.recordId])
+        ..where(
+          _db.writeJournals.recordId.isIn(chunk) &
+              _db.writeJournals.inverseEnc.equals(Uint8List(0)).not(),
+        );
+      for (final row in await q.get()) {
+        found.add(row.read(_db.writeJournals.recordId)!);
+      }
+    }
+    return found;
+  }
+
   static T _by<T extends Enum>(List<T> values, String n) => values.firstWhere(
     (v) => v.name == n,
     orElse: () => throw FormatException('bilinmeyen değer: $n'),

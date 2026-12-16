@@ -117,6 +117,7 @@ void main() {
   tearDown(() async {
     TrackerEntryGateWriter.executor = null;
     RecordErasureHook.handler = null;
+    RecordErasureHook.pendingFilter = null;
     RecordWriteLock.locker = null;
     await db.close();
     HiveService.debugClearOnDataChangedForTesting();
@@ -356,10 +357,20 @@ void main() {
       return rows.fold<int>(0, (n, r) => n + r.inverseEnc.length);
     }
 
+    final erasedCalls = <String>[];
+    final undoBefore = <String, int>{};
     void realHandler() {
+      erasedCalls.clear();
+      undoBefore.clear();
       RecordErasureHook.handler = (id) async {
+        erasedCalls.add(id);
+        undoBefore.putIfAbsent(id, () => -1);
+        if (undoBefore[id] == -1) undoBefore[id] = await undoBytes(id);
         await DriftWriteJournalStore(db).eraseInverseForRecord(id);
       };
+      RecordErasureHook.pendingFilter = DriftWriteJournalStore(
+        db,
+      ).recordIdsWithInverse;
     }
 
     test('(a) after a normal permanent delete the delete row undo bytes are '
@@ -371,6 +382,8 @@ void main() {
       await TrackerErasureService.deleteArchived(['tr-1']);
       final rows = await db.select(db.writeJournals).get();
       expect(rows.where((r) => r.op == WriteOp.delete.name), isNotEmpty);
+      expect(undoBefore['tr-1'], greaterThan(0));
+      expect(undoBefore['e-1'], greaterThan(0));
       expect(await undoBytes('tr-1'), 0);
       expect(await undoBytes('e-1'), 0);
     });
@@ -393,12 +406,7 @@ void main() {
     test('(c) marking the journal row fails: StateError, erased still '
         'called for that id', () async {
       realHandler();
-      final calls = <String>[];
-      final inner = RecordErasureHook.handler!;
-      RecordErasureHook.handler = (id) async {
-        calls.add(id);
-        await inner(id);
-      };
+      final calls = erasedCalls;
       TrackerEntryGateWriter.executor = _FailApplied(exec);
       await seed('tracker', 'tr-1');
       await expectLater(
@@ -406,7 +414,37 @@ void main() {
         throwsA(isA<StateError>()),
       );
       expect(calls, contains('tr-1'));
+      expect(undoBefore['tr-1'], greaterThan(0));
       expect(await undoBytes('tr-1'), 0);
+    });
+
+    test('bounded sweep: 200 markers, no pending undo data -> no per-marker '
+        'erase call', () async {
+      realHandler();
+      TrackerEntryGateWriter.executor = exec;
+      await HiveService.writePermanentErasures({
+        for (var i = 0; i < 200; i++) 'm-$i': 'entry',
+      });
+      await seed('tracker', 'tr-2');
+      await TrackerErasureService.deleteArchived(['tr-2']);
+      expect(erasedCalls.where((id) => id.startsWith('m-')), isEmpty);
+      expect(erasedCalls, contains('tr-2'));
+    });
+
+    test('bounded sweep: exactly one marker holding undo bytes -> only that '
+        'one is erased', () async {
+      realHandler();
+      TrackerEntryGateWriter.executor = exec;
+      await seed('entry', 'm-7');
+      await TrackerErasureGateWriter.delete('entry', 'm-7', scope: 'user-a');
+      expect(await undoBytes('m-7'), greaterThan(0));
+      await HiveService.writePermanentErasures({
+        for (var i = 0; i < 200; i++) 'm-$i': 'entry',
+      });
+      await seed('tracker', 'tr-2');
+      await TrackerErasureService.deleteArchived(['tr-2']);
+      expect(erasedCalls.where((id) => id.startsWith('m-')).toList(), ['m-7']);
+      expect(await undoBytes('m-7'), 0);
     });
   });
 }

@@ -129,11 +129,14 @@ abstract final class TrackerErasureService {
     if (HiveService.currentScope() != scope) {
       throw const BackupOperationCancelled();
     }
-    for (final m in HiveService.readTombstones()) {
-      final id = m['id'];
-      if (m['permanent'] != true || id is! String || done.contains(id)) {
-        continue;
-      }
+    // Bounded: only markers whose record still holds undo bytes in the
+    // journal are touched (one read, no per-marker update otherwise).
+    final markers = <String>{
+      for (final m in HiveService.readTombstones())
+        if (m['permanent'] == true && m['id'] is String) m['id'] as String,
+    }..removeAll(done);
+    if (markers.isEmpty) return;
+    for (final id in await RecordErasureHook.pending(markers)) {
       await _eraseUndo(id);
       lease.checkCurrent();
     }
