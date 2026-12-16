@@ -253,7 +253,7 @@ void main() {
       'ar': ['قريبا', 'قريباً', 'وشيك', 'على وشك'],
     };
     soon.forEach((lang, words) {
-      test('$lang', () {
+      test(lang, () {
         for (final w in words) {
           final q = _p('warranty $w');
           expect(q, isNotNull, reason: '$lang "$w"');
