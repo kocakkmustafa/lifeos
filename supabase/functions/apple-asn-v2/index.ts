@@ -28,7 +28,10 @@ import {
   fetchAppleSubscriptionStatus,
   fetchAppleTransactionInfo,
 } from "./app_store_api.ts";
-import { createAppleVerifyHandler } from "./purchase_verify.ts";
+import {
+  createAppleVerifyHandler,
+  type ExistingAppleRow,
+} from "./purchase_verify.ts";
 
 const APPLE_BUNDLE_ID = Deno.env.get("APPLE_BUNDLE_ID") ??
   "com.mustafakaankocak.lifeos";
@@ -48,15 +51,25 @@ function client() {
 }
 
 async function findExisting(originalTransactionId: string) {
-  const { data, error } = await client().from("subscriptions")
-    // The webhook reads the first two; /verify also answers with the rest.
-    .select(
-      "user_id, store_event_at, status, tier, period, product_id, expires_at",
-    )
-    .eq("store", "apple").eq("original_transaction_id", originalTransactionId)
-    .maybeSingle();
+  // LIFE-192 slice 2: one read-only RPC (migration 20261216400000), not a
+  // table SELECT. The webhook reads user_id and store_event_at; /verify also
+  // answers with status, tier, period, product_id, expires_at. The RPC also
+  // returns last_notification_*, which this caller ignores.
+  const { data, error } = await client()
+    .rpc("store_subscription_lookup", {
+      p_store: "apple",
+      p_otid: originalTransactionId,
+    })
+    .maybeSingle<NonNullable<ExistingAppleRow>>();
   // Fail closed: if ownership cannot be read, do not write.
-  if (error) throw new Error(`existing_lookup_failed: ${error.message}`);
+  if (error) {
+    if ((error as { code?: string }).code === "PGRST202") {
+      console.error(
+        "apple-asn-v2: lookup RPC missing (PGRST202): apply migration 20261216400000_store_subscription_lookup first",
+      );
+    }
+    throw new Error(`existing_lookup_failed: ${error.message}`);
+  }
   return data;
 }
 

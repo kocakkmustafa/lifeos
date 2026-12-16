@@ -60,7 +60,10 @@ Deno.test("each index.ts calls store_subscription_lookup once with its own store
         /\.rpc\s*(?:<[^>]*>)?\(\s*["']store_subscription_lookup["']\s*,\s*\{([^}]*)\}/g,
       ),
     ];
-    assert(calls.length === 1, `${f}: ${calls.length} lookup calls, expected 1`);
+    assert(
+      calls.length === 1,
+      `${f}: ${calls.length} lookup calls, expected 1`,
+    );
     const body = calls[0][1];
     const keys = [...body.matchAll(/\b(\w+)\s*:/g)].map((k) => k[1]).sort();
     assert(
@@ -87,7 +90,9 @@ Deno.test("the lookup RPC is a stable pinned-path definer, closed to clients, wi
   for (const fragment of need) {
     assert(norm.includes(fragment), `migration lacks: ${fragment}`);
   }
-  const created = [...norm.matchAll(/create (?:or replace )?function (\S+?)\(/g)]
+  const created = [
+    ...norm.matchAll(/create (?:or replace )?function (\S+?)\(/g),
+  ]
     .map((m) => m[1]);
   assert(
     created.join() === "public.store_subscription_lookup",
@@ -103,14 +108,22 @@ Deno.test("the lookup RPC is a stable pinned-path definer, closed to clients, wi
     !/\b(insert|update|delete|truncate|merge)\b/i.test(norm),
     "data statement in a read-only lookup migration",
   );
-  assert(!/\bexecute\s+(format|'|\w+\s*;)/i.test(norm.replace(/grant execute|revoke all/gi, "")), "no dynamic SQL");
+  assert(
+    !/\bexecute\s+(format|'|\w+\s*;)/i.test(
+      norm.replace(/grant execute|revoke all/gi, ""),
+    ),
+    "no dynamic SQL",
+  );
   assert(
     !/\b(alter|drop|create)\s+(table|policy|view|trigger|index)\b/i.test(norm),
     "no table, policy, view, trigger or index change",
   );
   assert(
     !/(grant|revoke)[^;]*\bon (table )?public\.\w+/.test(
-      norm.replace(/on function public\.store_subscription_lookup\(text, text\)/g, ""),
+      norm.replace(
+        /on function public\.store_subscription_lookup\(text, text\)/g,
+        "",
+      ),
     ),
     "privileges change only on the lookup function",
   );
