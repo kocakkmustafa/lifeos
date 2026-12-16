@@ -501,6 +501,186 @@ abstract class AppLocalizations {
   /// **'Health data'**
   String get rutinStringsInsightsHealthTitle;
 
+  /// Routine detail: caption under the streak count.
+  ///
+  /// In en, this message translates to:
+  /// **'day streak'**
+  String get rutinStringsRoutineStreakCaption;
+
+  /// Routine detail: longest streak label.
+  ///
+  /// In en, this message translates to:
+  /// **'Longest'**
+  String get rutinStringsRoutineLongest;
+
+  /// Routine detail: habit strength label.
+  ///
+  /// In en, this message translates to:
+  /// **'Habit strength'**
+  String get rutinStringsRoutineStrength;
+
+  /// Routine detail: last 30 days label.
+  ///
+  /// In en, this message translates to:
+  /// **'Last 30 days'**
+  String get rutinStringsRoutineLast30;
+
+  /// Routine detail: short day count such as 5 d.
+  ///
+  /// In en, this message translates to:
+  /// **'{n} d'**
+  String rutinStringsRoutineDaysShort(int n);
+
+  /// Routine detail: note shown when a grace day kept the streak.
+  ///
+  /// In en, this message translates to:
+  /// **'A grace day was used; the streak continues.'**
+  String get rutinStringsRoutineFreezeNote;
+
+  /// Routine detail: today section title.
+  ///
+  /// In en, this message translates to:
+  /// **'Today'**
+  String get rutinStringsRoutineTodayTitle;
+
+  /// Routine detail: details section title.
+  ///
+  /// In en, this message translates to:
+  /// **'Details'**
+  String get rutinStringsRoutineDetailsTitle;
+
+  /// Routine detail: area row label.
+  ///
+  /// In en, this message translates to:
+  /// **'Area'**
+  String get rutinStringsRoutineKvArea;
+
+  /// Routine detail: frequency row label.
+  ///
+  /// In en, this message translates to:
+  /// **'Frequency'**
+  String get rutinStringsRoutineKvFrequency;
+
+  /// Routine detail: streak type row label.
+  ///
+  /// In en, this message translates to:
+  /// **'Streak type'**
+  String get rutinStringsRoutineKvStreakType;
+
+  /// Routine detail: important flag row label.
+  ///
+  /// In en, this message translates to:
+  /// **'Important'**
+  String get rutinStringsRoutineKvCritical;
+
+  /// Routine detail: reminder row label.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminder'**
+  String get rutinStringsRoutineKvReminder;
+
+  /// Routine detail: tracking row label.
+  ///
+  /// In en, this message translates to:
+  /// **'Tracking'**
+  String get rutinStringsRoutineKvTracking;
+
+  /// Routine detail: identity statement row label.
+  ///
+  /// In en, this message translates to:
+  /// **'Identity statement'**
+  String get rutinStringsRoutineKvIdentity;
+
+  /// Routine detail: template source row label.
+  ///
+  /// In en, this message translates to:
+  /// **'Template source'**
+  String get rutinStringsRoutineKvTemplate;
+
+  /// Routine detail: affirmative row value.
+  ///
+  /// In en, this message translates to:
+  /// **'Yes'**
+  String get rutinStringsRoutineYes;
+
+  /// Routine heatmap: section title.
+  ///
+  /// In en, this message translates to:
+  /// **'Last 12 weeks'**
+  String get rutinStringsHeatmapTitle;
+
+  /// Routine heatmap: legend, done day.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get rutinStringsHeatmapLegendDone;
+
+  /// Routine heatmap: legend, skipped day.
+  ///
+  /// In en, this message translates to:
+  /// **'Skipped'**
+  String get rutinStringsHeatmapLegendSkipped;
+
+  /// Routine heatmap: legend, day without a record.
+  ///
+  /// In en, this message translates to:
+  /// **'No record'**
+  String get rutinStringsHeatmapLegendNone;
+
+  /// Routine heatmap: accessibility summary of done and skipped days.
+  ///
+  /// In en, this message translates to:
+  /// **'In the last 12 weeks: {done} days done, {skipped} skipped.'**
+  String rutinStringsHeatmapSummary(int done, int skipped);
+
+  /// Routine heatmap: cell state word, done.
+  ///
+  /// In en, this message translates to:
+  /// **'done'**
+  String get rutinStringsHeatmapStateDone;
+
+  /// Routine heatmap: cell state word, skipped.
+  ///
+  /// In en, this message translates to:
+  /// **'skipped'**
+  String get rutinStringsHeatmapStateSkipped;
+
+  /// Routine heatmap: cell state word, no record.
+  ///
+  /// In en, this message translates to:
+  /// **'no record'**
+  String get rutinStringsHeatmapStateNone;
+
+  /// Routine weekly chart: section title.
+  ///
+  /// In en, this message translates to:
+  /// **'Weekly completion'**
+  String get rutinStringsWeeklyTitle;
+
+  /// Routine weekly chart: accessibility label; list is a preformatted list of weekly counts.
+  ///
+  /// In en, this message translates to:
+  /// **'Days done per week: {list}'**
+  String rutinStringsWeeklyChartLabel(String list);
+
+  /// Routine weekly chart: summary of total and best week.
+  ///
+  /// In en, this message translates to:
+  /// **'{total} days done in 12 weeks. Best week: {best} days.'**
+  String rutinStringsWeeklySummary(int total, int best);
+
+  /// Routine weekly chart: empty state.
+  ///
+  /// In en, this message translates to:
+  /// **'No completed days in this period.'**
+  String get rutinStringsWeeklyEmpty;
+
+  /// Routine detail: notes section title.
+  ///
+  /// In en, this message translates to:
+  /// **'Notes'**
+  String get rutinStringsRoutineNotesTitle;
+
   /// No description provided for @routinesSuggestFinanceWeeklyHeadline.
   ///
   /// In en, this message translates to:

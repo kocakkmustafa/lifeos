@@ -10,8 +10,6 @@
 import 'package:lifeos/shared/design/life_strings.dart';
 
 extension LifeStringsRutin on LifeStrings {
-  String _r(String t, String e) => tr ? t : e;
-
   /// 0..1 oran → yüzde metni (TR `%62`, EN `62%`). NaN/Infinity/negatif güvenli.
   String rutinPct(double fraction) {
     final f = fraction.isFinite ? fraction.clamp(0.0, 1.0) : 0.0;
@@ -43,47 +41,39 @@ extension LifeStringsRutin on LifeStrings {
   String get routinesCountSuffix => l10n.rutinStringsRoutinesCountSuffix;
 
   // ── Rutin ayrıntısı ───────────────────────────────────────────────
-  String get routineStreakCaption => _r('gün seri', 'day streak');
-  String get routineLongest => _r('En uzun', 'Longest');
-  String get routineStrength => _r('Alışkanlık gücü', 'Habit strength');
-  String get routineLast30 => _r('Son 30 gün', 'Last 30 days');
-  String routineDaysShort(int n) => _r('$n gün', '$n d');
-  String get routineFreezeNote => _r(
-    'Esnek gün kullanıldı, seri sürüyor.',
-    'A grace day was used; the streak continues.',
-  );
-  String get routineTodayTitle => _r('Bugün', 'Today');
-  String get routineDetailsTitle => _r('Ayrıntılar', 'Details');
-  String get routineKvArea => _r('Alan', 'Area');
-  String get routineKvFrequency => _r('Sıklık', 'Frequency');
-  String get routineKvStreakType => _r('Seri türü', 'Streak type');
-  String get routineKvCritical => _r('Önemli', 'Important');
-  String get routineKvReminder => _r('Hatırlatma', 'Reminder');
-  String get routineKvTracking => _r('Takip', 'Tracking');
-  String get routineKvIdentity => _r('Kimlik cümlesi', 'Identity statement');
-  String get routineKvTemplate => _r('Şablon kaynağı', 'Template source');
-  String get routineYes => _r('Evet', 'Yes');
-  String get heatmapTitle => _r('Son 12 hafta', 'Last 12 weeks');
-  String get heatmapLegendDone => _r('Tamam', 'Done');
-  String get heatmapLegendSkipped => _r('Atlandı', 'Skipped');
-  String get heatmapLegendNone => _r('Kayıt yok', 'No record');
-  String heatmapSummary(int done, int skipped) => _r(
-    'Son 12 haftada $done gün tamam, $skipped gün atlandı.',
-    'In the last 12 weeks: $done days done, $skipped skipped.',
-  );
-  String get heatmapStateDone => _r('tamam', 'done');
-  String get heatmapStateSkipped => _r('atlandı', 'skipped');
-  String get heatmapStateNone => _r('kayıt yok', 'no record');
-  String get weeklyTitle => _r('Haftalık tamamlama', 'Weekly completion');
+  String get routineStreakCaption => l10n.rutinStringsRoutineStreakCaption;
+  String get routineLongest => l10n.rutinStringsRoutineLongest;
+  String get routineStrength => l10n.rutinStringsRoutineStrength;
+  String get routineLast30 => l10n.rutinStringsRoutineLast30;
+  String routineDaysShort(int n) => l10n.rutinStringsRoutineDaysShort(n);
+  String get routineFreezeNote => l10n.rutinStringsRoutineFreezeNote;
+  String get routineTodayTitle => l10n.rutinStringsRoutineTodayTitle;
+  String get routineDetailsTitle => l10n.rutinStringsRoutineDetailsTitle;
+  String get routineKvArea => l10n.rutinStringsRoutineKvArea;
+  String get routineKvFrequency => l10n.rutinStringsRoutineKvFrequency;
+  String get routineKvStreakType => l10n.rutinStringsRoutineKvStreakType;
+  String get routineKvCritical => l10n.rutinStringsRoutineKvCritical;
+  String get routineKvReminder => l10n.rutinStringsRoutineKvReminder;
+  String get routineKvTracking => l10n.rutinStringsRoutineKvTracking;
+  String get routineKvIdentity => l10n.rutinStringsRoutineKvIdentity;
+  String get routineKvTemplate => l10n.rutinStringsRoutineKvTemplate;
+  String get routineYes => l10n.rutinStringsRoutineYes;
+  String get heatmapTitle => l10n.rutinStringsHeatmapTitle;
+  String get heatmapLegendDone => l10n.rutinStringsHeatmapLegendDone;
+  String get heatmapLegendSkipped => l10n.rutinStringsHeatmapLegendSkipped;
+  String get heatmapLegendNone => l10n.rutinStringsHeatmapLegendNone;
+  String heatmapSummary(int done, int skipped) =>
+      l10n.rutinStringsHeatmapSummary(done, skipped);
+  String get heatmapStateDone => l10n.rutinStringsHeatmapStateDone;
+  String get heatmapStateSkipped => l10n.rutinStringsHeatmapStateSkipped;
+  String get heatmapStateNone => l10n.rutinStringsHeatmapStateNone;
+  String get weeklyTitle => l10n.rutinStringsWeeklyTitle;
   String weeklyChartLabel(String list) =>
-      _r('Haftalık tamamlanan gün sayısı: $list', 'Days done per week: $list');
-  String weeklySummary(int total, int best) => _r(
-    'Son 12 haftada toplam $total gün tamam. En yüksek hafta: $best gün.',
-    '$total days done in 12 weeks. Best week: $best days.',
-  );
-  String get weeklyEmpty =>
-      _r('Bu dönemde tamamlanan gün yok.', 'No completed days in this period.');
-  String get routineNotesTitle => _r('Notlar', 'Notes');
+      l10n.rutinStringsWeeklyChartLabel(list);
+  String weeklySummary(int total, int best) =>
+      l10n.rutinStringsWeeklySummary(total, best);
+  String get weeklyEmpty => l10n.rutinStringsWeeklyEmpty;
+  String get routineNotesTitle => l10n.rutinStringsRoutineNotesTitle;
 
   // ── Rutin içgörüleri ──────────────────────────────────────────────
   String get insightsTitle => l10n.rutinStringsInsightsTitle;
