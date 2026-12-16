@@ -123,20 +123,16 @@ final _tr = lookupAppLocalizations(const Locale('tr'));
 late AppDatabase _db;
 
 final _ekranlar = <String, _Pompa>{
-  'Uyku ayrıntısı': _ekran(
-    () => const SleepFrontScreen(),
-    () {
-      final repo = MemoryEntries();
-      seedSleep(repo);
-      return [
-        dailyEntryRepositoryProvider.overrideWithValue(repo),
-        todayDateProvider.overrideWith((ref) => ui04Today),
-        hydrationGoalMlProvider.overrideWith((ref) => 2500),
-        aiSleepMinutesProvider.overrideWith((ref) async => const {}),
-      ];
-    },
-    () => expect(find.text('Uyku ayrıntısı'), findsOneWidget),
-  ),
+  'Uyku ayrıntısı': _ekran(() => const SleepFrontScreen(), () {
+    final repo = MemoryEntries();
+    seedSleep(repo);
+    return [
+      dailyEntryRepositoryProvider.overrideWithValue(repo),
+      todayDateProvider.overrideWith((ref) => ui04Today),
+      hydrationGoalMlProvider.overrideWith((ref) => 2500),
+      aiSleepMinutesProvider.overrideWith((ref) async => const {}),
+    ];
+  }, () => expect(find.text('Uyku ayrıntısı'), findsOneWidget)),
   'Ruh hâli': _ekran(
     () => const MoodTrackerScreen(),
     () => [
@@ -199,6 +195,48 @@ void main() {
     try {
       await dizin.delete(recursive: true);
     } catch (_) {}
+  });
+
+  testWidgets('Ruh hâli çipi: düğme, seçili durumu duyurulur, 48x48', (
+    t,
+  ) async {
+    final h = t.ensureSemantics();
+    try {
+      await _ekranlar['Ruh hâli']!(t, koyu: false, olcek: 1);
+      final etiket = find.text(_tr.todayMoodEmotionHappy);
+      expect(etiket, findsOneWidget);
+      expect(
+        t.getSemantics(etiket),
+        matchesSemantics(
+          label: _tr.todayMoodEmotionHappy,
+          isButton: true,
+          hasSelectedState: true,
+          isSelected: false,
+          hasTapAction: true,
+        ),
+      );
+      final kutu = t.getSize(
+        find.ancestor(of: etiket, matching: find.byType(GestureDetector)).first,
+      );
+      expect(kutu.width, greaterThanOrEqualTo(48));
+      expect(kutu.height, greaterThanOrEqualTo(48));
+      await t.ensureVisible(etiket);
+      await t.tap(etiket);
+      await _bekle(t);
+      expect(
+        t.getSemantics(etiket),
+        matchesSemantics(
+          label: _tr.todayMoodEmotionHappy,
+          isButton: true,
+          hasSelectedState: true,
+          isSelected: true,
+          hasTapAction: true,
+        ),
+      );
+    } finally {
+      await _bosalt(t);
+      h.dispose();
+    }
   });
 
   for (final e in _ekranlar.entries) {
