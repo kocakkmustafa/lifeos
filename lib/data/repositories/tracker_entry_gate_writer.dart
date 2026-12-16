@@ -103,9 +103,18 @@ abstract final class TrackerEntryGateWriter {
     final WriteResult result;
     // Günlük yazımı bayrakla izlenir (günlüğü yeniden OKUMAK geçici bir okuma
     // hatasında kaydı düşürürdü).
+    // Yalnız İLERİ adım (plandaki adımın yük nesnesi) yeniden kurulur; commit
+    // içi geri alma aynı hedefe `prior` yazar ve o yük olduğu gibi kalmalıdır.
+    final forward = [
+      for (final s in plan.steps)
+        if (s.store == StoreKind.hive && s.target == target) s.payload,
+    ];
     final tracked = _JournalWriteTracker(
       ex,
-      freshPayloadFor: (store, t) => store == StoreKind.hive && t == target
+      freshPayloadFor: (store, t, payload) =>
+          store == StoreKind.hive &&
+              t == target &&
+              forward.any((p) => identical(p, payload))
           ? Map<String, Object?>.from(
               _stored(scope, id, data, pendingSync, locallyCreated),
             )
@@ -188,11 +197,16 @@ class _JournalWriteTracker implements StoreExecutor, InverseCipherHolder {
   _JournalWriteTracker(this._inner, {this.freshPayloadFor});
   final StoreExecutor _inner;
 
-  /// Hedef adım yazılırken yük güncel kayıttan yeniden kurulur (null = olduğu
-  /// gibi). Çağrıdan Hive put'a kadar zincirde await yoktur (sarmalayıcı →
-  /// Drift yürütücü → TrackerHiveExecutor → put senkron ilerler), yani bayrak
+  /// Hedef İLERİ adım yazılırken yük güncel kayıttan yeniden kurulur (null =
+  /// olduğu gibi; geri alma yazımı [payload] plandaki nesne olmadığı için
+  /// dokunulmaz). Çağrıdan Hive put'a kadar zincirde await yoktur (sarmalayıcı
+  /// → Drift yürütücü → TrackerHiveExecutor → put senkron ilerler), yani bayrak
   /// okuma ile yazım arasında kayıt değişemez.
-  final Map<String, Object?>? Function(StoreKind store, String target)?
+  final Map<String, Object?>? Function(
+    StoreKind store,
+    String target,
+    Map<String, Object?> payload,
+  )?
   freshPayloadFor;
 
   @override
@@ -220,7 +234,7 @@ class _JournalWriteTracker implements StoreExecutor, InverseCipherHolder {
   ) => _inner.write(
     store,
     target,
-    freshPayloadFor?.call(store, target) ?? payload,
+    freshPayloadFor?.call(store, target, payload) ?? payload,
   );
   @override
   Future<void> delete(StoreKind store, String target) =>

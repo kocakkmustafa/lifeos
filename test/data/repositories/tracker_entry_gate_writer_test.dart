@@ -386,6 +386,26 @@ void main() {
       expect(raw['localSyncCreateAttempted'], true);
     },
   );
+
+  test('commit içi geri alma prior değeri yazar (yeniden kurulan yük '
+      'yalnız ileri adımda)', () async {
+    final id = await seedEntry();
+    TrackerEntryGateWriter.executor = _MarkStepBoom(exec);
+    await expectLater(updateTo(id), throwsStateError);
+    final raw = HiveService.readEntry(id)!;
+    expect(raw['valueNum'], 3, reason: 'geri alma eski değeri yazdı');
+  });
+}
+
+/// Adım yazıldıktan sonra `markStepDone` Exception atar → commit içi geri
+/// alma (`compensate` → hedefe `prior` yazımı) aynı sarmalayıcıdan geçer.
+class _MarkStepBoom extends DriftJournalExecutor {
+  _MarkStepBoom(DriftJournalExecutor e)
+    : super(journal: e.journal, data: e.data, inverseCipher: e.inverseCipher!);
+
+  @override
+  Future<void> markStepDone(String idempotencyKey, int stepNo) =>
+      throw Exception('adım işareti');
 }
 
 /// İlk günlük yazımından (intent) ÖNCE [hook] çalışır: commit penceresinde
