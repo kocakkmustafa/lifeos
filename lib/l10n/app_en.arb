@@ -6926,8 +6926,8 @@
   "chatKindRecord": "record",
   "chatExampleWater": "drank 500 ml water",
   "chatExampleSleep": "slept 7 hours",
-  "chatExampleExpense": "120 TL groceries",
-  "chatExampleIncome": "3000 TL salary",
+  "chatExampleExpense": "$120 groceries",
+  "chatExampleIncome": "$3000 salary",
   "chatExampleMood": "mood 4",
   "chatAskAmount": "I need the exact amount to record this ({names}). No record was saved; could you write it again with the amount? Example: {example}",
   "@chatAskAmount": {
