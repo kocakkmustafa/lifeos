@@ -40,6 +40,18 @@ export const GOOGLE_CLOCK_MARGIN_MS = 60_000;
  */
 export const RESTORE_REPAIR_AFTER_MS = 10 * 60_000;
 
+/**
+ * #585 P3: how far ahead of `now` a stored time is still trusted as fresh.
+ * Equal to the database's plausibility bound (`max_plausible = now() +
+ * interval '1 day'`, 20260821120000_distrust_stored_clock.sql): up to it the
+ * trigger still orders writes by the stored time, so a repair would be
+ * dropped silently while this route answered as if it had written; the row
+ * is reported as already bound instead. Beyond it the trigger ignores the
+ * stored time, so the row is repairable here too. Without this bound one
+ * implausible stamp kept the row "fresh" until that time passed.
+ */
+export const RESTORE_FUTURE_SKEW_MS = 24 * 60 * 60_000;
+
 export type ExistingGoogleRow = {
   user_id: string | null;
   last_notification_type?: string | null;
@@ -96,15 +108,17 @@ export function statusFromGoogle(
 
 /**
  * True when either the stored store event time or the arrival time is less
- * than RESTORE_REPAIR_AFTER_MS before `nowMs` (a time in the future counts as
- * fresh). A row with neither readable time is not fresh: nothing shows newly
+ * than RESTORE_REPAIR_AFTER_MS before `nowMs` (a time up to
+ * RESTORE_FUTURE_SKEW_MS in the future counts as fresh; one further ahead is
+ * ignored). A row with no such readable time is not fresh: nothing shows newly
  * arrived information, so it may be repaired (the trigger still orders it).
  */
 export function isFresh(row: ExistingGoogleRow, nowMs: number): boolean {
   for (const at of [row.store_event_at, row.last_notification_at]) {
     if (typeof at !== "string") continue;
     const t = Date.parse(at);
-    if (Number.isFinite(t) && nowMs - t < RESTORE_REPAIR_AFTER_MS) return true;
+    if (!Number.isFinite(t) || t - nowMs > RESTORE_FUTURE_SKEW_MS) continue;
+    if (nowMs - t < RESTORE_REPAIR_AFTER_MS) return true;
   }
   return false;
 }

@@ -448,7 +448,9 @@ answer 401 otherwise (`unauthorized`, `anonymous_user_not_allowed`, 503
   current state itself). If the row already belongs to the same user, a store
   notification wrote it (its `last_notification_type` is not `CLIENT_VERIFY`)
   and it is FRESH (its `store_event_at` or `last_notification_at` is less than
-  10 min old, `RESTORE_REPAIR_AFTER_MS`), `/verify` does not rewrite it and
+  10 min old, `RESTORE_REPAIR_AFTER_MS`; a time up to 1 day ahead also counts,
+  `RESTORE_FUTURE_SKEW_MS`, the same bound as the trigger's `max_plausible`;
+  one further ahead is ignored), `/verify` does not rewrite it and
   answers `200 {"ok": true, "status": <the
   stored SubscriptionStatus>, "already_bound": true, "subscription_status", "tier",
   "period", "product_id", "expires_at", "acknowledged"}`; the acknowledge rule
