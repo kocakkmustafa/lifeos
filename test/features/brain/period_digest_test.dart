@@ -1060,6 +1060,141 @@ void main() {
     });
   });
 
+  group('LIFE-120c: inceleme bulguları (kenarlar)', () {
+    PeriodDigest build(SummaryWindow w, DateTime now, [List<Cell>? cells]) =>
+        buildPeriodDigest(
+          cells ?? const [],
+          domain: LifeDomain.health,
+          window: w,
+          now: now,
+        );
+
+    test('başlamamış dönem: kısmi ama kıyaslanamaz (sessiz kayıp yok)', () {
+      final next = SummaryWindow.weekOf(
+        DateTime.utc(2026, 12, 23),
+        clock: _utc,
+      );
+      final cells = [_cell('p', DateTime.utc(2026, 12, 15), value: 1)];
+      final c = build(next, DateTime.utc(2026, 12, 16, 10), cells);
+      expect(c.isPartial, isTrue);
+      expect(c.through!.isBefore(next.startDay), isTrue);
+      expect(
+        () => buildPreviousPeriodDigest(cells, current: c),
+        throwsArgumentError,
+      );
+      final p = build(next.previous, DateTime.utc(2026, 12, 16, 10), cells);
+      expect(() => comparePeriodDigests(c, p), throwsArgumentError);
+    });
+
+    test('artık yıl: 29 Mart → 29 Şubat aynı saat; 30 Mart → Şubat tamamı', () {
+      final mar = SummaryWindow.monthOf(DateTime.utc(2028, 3, 10), clock: _utc);
+      final p29 = buildPreviousPeriodDigest(
+        const [],
+        current: build(mar, DateTime.utc(2028, 3, 29, 10)),
+      );
+      expect(p29.through, DateTime.utc(2028, 2, 29, 10));
+      final p30 = buildPreviousPeriodDigest(
+        const [],
+        current: build(mar, DateTime.utc(2028, 3, 30, 10)),
+      );
+      expect(p30.through, isNull);
+    });
+
+    test('ay: now == bitiş bütündür; Ocak → Aralık hizası', () {
+      final mar = SummaryWindow.monthOf(DateTime.utc(2027, 3, 10), clock: _utc);
+      expect(build(mar, DateTime.utc(2027, 4)).isPartial, isFalse);
+      expect(
+        build(mar, DateTime.utc(2027, 3, 31, 23, 59, 59, 999, 999)).isPartial,
+        isTrue,
+      );
+      final jan = SummaryWindow.monthOf(DateTime.utc(2027, 1, 5), clock: _utc);
+      final p = buildPreviousPeriodDigest(
+        const [],
+        current: build(jan, DateTime.utc(2027, 1, 10, 8)),
+      );
+      expect(p.window.startDay, DateTime.utc(2026, 12));
+      expect(p.through, DateTime.utc(2026, 12, 10, 8));
+    });
+
+    test('Berlin: önceki hafta yaz saatine geçiş haftası, kesim CET', () {
+      // Hafta 30 Mart–5 Nisan 2026 (CEST); önceki hafta 23–29 Mart (geçiş).
+      final w = SummaryWindow.weekOf(DateTime.utc(2026, 4, 1), clock: _berlin);
+      final now = DateTime.utc(2026, 4, 1, 8); // Berlin CEST 10:00
+      final cells = [
+        _cell('in', DateTime.utc(2026, 3, 25, 8, 30)), // CET 09:30
+        _cell('out', DateTime.utc(2026, 3, 25, 9, 30)), // CET 10:30
+      ];
+      final c = buildPeriodDigest(
+        cells,
+        domain: LifeDomain.health,
+        window: w,
+        now: now,
+      );
+      expect(c.through, DateTime.utc(2026, 4, 1, 10));
+      final p = buildPreviousPeriodDigest(cells, current: c);
+      expect(p.through, DateTime.utc(2026, 3, 25, 10));
+      // Sabit +2 saat 'in'i 10:30 sayıp dışarıda bırakırdı.
+      expect(p.sourceIds, ['in']);
+    });
+
+    test('her çağrıda kurulan kapanış farklı saat sayılır (ret)', () {
+      final w = SummaryWindow.weekOf(DateTime.utc(2026, 12, 16), clock: _utc);
+      expect(
+        () => buildPeriodDigest(
+          const [],
+          domain: LifeDomain.health,
+          window: w,
+          now: DateTime.utc(2027),
+          clock: (at) => _utc(at),
+        ),
+        throwsArgumentError,
+      );
+    });
+
+    test('yeni alanlar eşitliğe girer', () {
+      final w = SummaryWindow.weekOf(DateTime.utc(2026, 12, 16), clock: _utc);
+      expect(
+        build(w, DateTime.utc(2026, 12, 16)),
+        isNot(build(w, DateTime.utc(2026, 12, 17))),
+      );
+      expect(build(w, DateTime.utc(2027)), build(w, DateTime.utc(2028)));
+      KindChange change(MeanDeltaStatus s) => KindChange(
+        kind: 'k',
+        currentCount: 1,
+        previousCount: 1,
+        currentMean: null,
+        previousMean: null,
+        meanDelta: null,
+        meanDeltaStatus: s,
+      );
+      expect(
+        change(MeanDeltaStatus.missingValues),
+        isNot(change(MeanDeltaStatus.notRepresentable)),
+      );
+      KindDigest kind(List<DayTotal> totals, double? dailyMean) => KindDigest(
+        kind: 'k',
+        count: 1,
+        days: 1,
+        first: DateTime.utc(2026),
+        last: DateTime.utc(2026),
+        valueCount: 1,
+        absentCount: 0,
+        mean: 1,
+        min: 1,
+        max: 1,
+        sourceIds: const ['a'],
+        dayTotals: totals,
+        dailyTotalMean: dailyMean,
+      );
+      final t1 = DayTotal(day: DateTime.utc(2026), total: 1, valueCount: 1);
+      final t2 = DayTotal(day: DateTime.utc(2026), total: 2, valueCount: 1);
+      expect(kind([t1], 1), kind([t1], 1));
+      expect(kind([t1], 1).hashCode, kind([t1], 1).hashCode);
+      expect(kind([t1], 1), isNot(kind([t2], 1)));
+      expect(kind([t1], 1), isNot(kind([t1], 2)));
+    });
+  });
+
   group('LIFE-120c: kaynak listesi sınırı', () {
     const ids = ['a', 'b', 'c', 'd', 'e'];
 

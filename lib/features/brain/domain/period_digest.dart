@@ -25,6 +25,11 @@ enum SummaryPeriodKind { week, month }
 /// alanları (yıl..mikrosaniye) yerel takvim ve saattir. Takvim hesabı bu
 /// alanlarla yapılır; böylece saat dilimi enjekte edilebilir ve testler ortamın
 /// saat diliminden (CI'da TZ=UTC) bağımsız olarak ayırt edicidir (LIFE-120b).
+///
+/// Sözleşme (LIFE-120c): dönen değer UTC işaretli olmalıdır; saat uyumu
+/// işlev eşitliğiyle (`==`) denetlenir, bu yüzden saat üst düzey bir işlev ya
+/// da onun tear-off'u olmalıdır. Her çağrıda yeniden kurulan bir kapanış
+/// aynı davranışta olsa da "farklı saat" sayılır (yanlış sonuç değil, ret).
 typedef WallClock = DateTime Function(DateTime at);
 
 /// Varsayılan duvar saati: cihazın saat dilimi (`toLocal()`).
@@ -45,7 +50,9 @@ DateTime systemWallClock(DateTime at) {
 /// Yerel takvim günüyle yarı açık pencere: [startDay] dahil, [endDay] hariç.
 /// Hafta ISO'dur (Pazartesi–Pazar); ay takvim ayıdır. Pencere kurulduğu
 /// duvar saatini ([clock]) taşır; özet ve kıyas aynı saatle yapılır
-/// (LIFE-120c). Eşitlik yalnız tür ve günlerdir; saat uyumu ayrıca denetlenir.
+/// (LIFE-120c). Eşitlik yalnız tür ve günlerdir; saat uyumu ayrıca denetlenir
+/// (bu yüzden pencere ya da özet, saati karışabilecek bir önbellekte anahtar
+/// olarak kullanılmamalıdır).
 @immutable
 class SummaryWindow {
   const SummaryWindow._(this.kind, this.startDay, this.endDay, this.clock);
@@ -272,7 +279,9 @@ class PeriodDigest {
 
   /// Dönem kesilmişse kesimin duvar saati (dahil; UTC işaretli yerel saat),
   /// dönem bütünse null (LIFE-120c). Koşan dönemde [now]'ın duvar saatidir;
-  /// [buildPreviousPeriodDigest]'te önceki dönemde aynı geçen süredir.
+  /// [buildPreviousPeriodDigest]'te önceki dönemde aynı geçen süredir. Dönem
+  /// henüz başlamadıysa [SummaryWindow.startDay]'den öncedir (hiç kayıt yok;
+  /// böyle bir dönem kıyaslanamaz).
   final DateTime? through;
 
   /// Dönem bütün değil (koşan ya da eş uzunluğa kesilmiş).
@@ -421,6 +430,11 @@ PeriodDigest buildPeriodDigest(
 /// Seçim: koşan hafta tam haftayla kıyaslanınca sayı farkı hep düşüş gösterir;
 /// yalnız "kısmi" işareti bunu metne bırakırdı, eş uzunluk ise hesabın kendisini
 /// doğru yapar.
+/// [current] henüz başlamamış bir dönemse (kesim [SummaryWindow.startDay]'den
+/// önce) [ArgumentError]: eş süre eksi olur ve önceki dönemin gerçek verisi
+/// sessizce "kesimden sonra" sayılırdı.
+/// Bilinen sınır: koşan dönem anla, önceki dönem duvar saatiyle kesilir; geri
+/// dönüş günündeki tekrar eden saatte en çok bir saatlik sapma olabilir.
 PeriodDigest buildPreviousPeriodDigest(
   Iterable<Cell> cells, {
   required PeriodDigest current,
@@ -438,6 +452,13 @@ PeriodDigest buildPreviousPeriodDigest(
 DateTime? _alignedThrough(PeriodDigest current) {
   final t = current.through;
   if (t == null) return null;
+  if (t.isBefore(current.window.startDay)) {
+    throw ArgumentError.value(
+      current.window,
+      'current',
+      'dönem henüz başlamadı (eş süre yok)',
+    );
+  }
   final prev = current.window.previous;
   final cut = prev.startDay.add(t.difference(current.window.startDay));
   return cut.isBefore(prev.endDay) ? cut : null;
