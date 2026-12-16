@@ -95,7 +95,7 @@ jobs:
           set -euo pipefail
           # `flutter test` (argümansız) test/ altındaki tüm `*_test.dart` dosyalarını koşar;
           # aynı liste, sabit sırada, parça (1 tabanlı) için (satır-1) mod toplam == parça-1.
-          find test -name '*_test.dart' -type f | LC_ALL=C sort > all_tests.txt
+          find test -name '*_test.dart' -xtype f | LC_ALL=C sort > all_tests.txt
           [ -s all_tests.txt ] || { echo "test dosyası bulunamadı" >&2; exit 1; }
           awk -v n="$SHARD_TOTAL" -v i="$((SHARD - 1))" '(NR - 1) % n == i' all_tests.txt > shard_tests.txt
           [ -s shard_tests.txt ] || { echo "parça $SHARD/$SHARD_TOTAL boş" >&2; exit 1; }
@@ -139,7 +139,7 @@ jobs:
       - name: Test dosyası birleşimi tam mı
         run: |
           set -euo pipefail
-          find test -name '*_test.dart' -type f | LC_ALL=C sort > /tmp/all_tests.txt
+          find test -name '*_test.dart' -xtype f | LC_ALL=C sort > /tmp/all_tests.txt
           cat lcov-parts/*/shard_tests.txt | LC_ALL=C sort > /tmp/union_tests.txt
           dups="$(uniq -d /tmp/union_tests.txt)"
           [ -z "$dups" ] || { echo "birden çok parçada koşan dosya:" >&2; echo "$dups" >&2; exit 1; }
@@ -147,6 +147,7 @@ jobs:
           echo "parça sayısı: $(ls -d lcov-parts/*/ | wc -l); test dosyası: $(wc -l < /tmp/all_tests.txt)"
       - name: Merge lcov
         run: |
+          set -euo pipefail
           sudo apt-get install -y -qq lcov
           args=()
           for f in lcov-parts/*/coverage/lcov.info; do args+=(-a "$f"); done
