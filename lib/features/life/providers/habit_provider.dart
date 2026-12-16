@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lifeos/core/services/streak_preferences.dart';
@@ -8,6 +10,11 @@ import 'package:lifeos/features/life/domain/models/habit_models.dart';
 
 final habitRepositoryProvider = Provider<HabitRepository>((ref) {
   return HabitRepository();
+});
+
+/// Test için enjekte edilebilir saat (gece yarısı yenilemesi bunu okur).
+final habitClockProvider = Provider<DateTime Function()>((ref) {
+  return DateTime.now;
 });
 
 // ─── State ──────────────────────────────────────────────────────
@@ -69,8 +76,27 @@ class HabitNotifier extends Notifier<HabitState> {
   HabitState build() {
     // Yalnız duraklatma verisi değişince yeniden kur (enabled değişimi sıfırlamaz).
     ref.watch(streakPreferencesProvider.select(_pauseKey));
+    ref.onDispose(() => _midnightTimer?.cancel());
     _loadHabits();
+    _scheduleMidnightRefresh();
     return const HabitState();
+  }
+
+  // Gün dönümü: bir sonraki yerel gece yarısında todayStatus/stats yeniden
+  // hesaplanır (uygulama gece yarısını açık geçerse dünün işareti kalmasın).
+  Timer? _midnightTimer;
+
+  DateTime _now() => ref.read(habitClockProvider)();
+
+  void _scheduleMidnightRefresh() {
+    _midnightTimer?.cancel();
+    final now = _now();
+    final next = DateTime(now.year, now.month, now.day + 1);
+    _midnightTimer = Timer(next.difference(now), () {
+      if (!ref.mounted) return;
+      _loadHabits();
+      _scheduleMidnightRefresh();
+    });
   }
 
   Future<void> _loadHabits() async {
@@ -78,13 +104,13 @@ class HabitNotifier extends Notifier<HabitState> {
     try {
       await _repo.ensureBoxOpen();
       final habits = await _repo.getHabits();
-      final now = DateTime.now();
+      final now = _now();
       final todayStatus = <String, bool>{};
       final stats = <String, HabitStats>{};
 
       for (final habit in habits) {
         todayStatus[habit.id] = _repo.isHabitDone(habit.id, now);
-        stats[habit.id] = _repo.getStats(habit, isPaused: _isPaused);
+        stats[habit.id] = _repo.getStats(habit, isPaused: _isPaused, now: now);
       }
 
       if (!ref.mounted || seq != _loadSeq) return;
