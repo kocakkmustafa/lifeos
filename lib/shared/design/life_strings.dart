@@ -26,6 +26,10 @@ class LifeStrings {
   AppLocalizations get _l =>
       loc ?? (tr ? AppLocalizationsTr() : AppLocalizationsEn());
 
+  /// ARB'ye taşınmış `life_strings_*.dart` uzantılarının okuduğu
+  /// yerelleştirme (bağlamdan ya da `tr` bayrağına göre TR/EN).
+  AppLocalizations get l10n => _l;
+
   // Sohbet bağlantı satırı: ekranlar gösterir, sohbet yazar.
   String get chatAdd => _l.lifeStringsChatAdd;
   String get chatReply => _l.lifeStringsChatReply;
