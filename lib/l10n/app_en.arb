@@ -300,6 +300,43 @@
       "lowMean": {}
     }
   },
+  "brainInsightSentenceLaterPositive": "After a day with higher \"{a}\", \"{b}\" tends to be higher {days} days later.",
+  "@brainInsightSentenceLaterPositive": {
+    "description": "Insight sentence for a lagged (2 to 7 days later) positive association. Never implies causation.",
+    "placeholders": {
+      "a": {},
+      "b": {},
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "brainInsightSentenceLaterNegative": "After a day with higher \"{a}\", \"{b}\" tends to be lower {days} days later.",
+  "@brainInsightSentenceLaterNegative": {
+    "description": "Insight sentence for a lagged (2 to 7 days later) negative association. Never implies causation.",
+    "placeholders": {
+      "a": {},
+      "b": {},
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "brainInsightDetailSplitLater": "After higher \"{a}\" days (n={highDays}): \"{b}\" {days} days later averaged {highMean} · after lower days (n={lowDays}): {lowMean}.",
+  "@brainInsightDetailSplitLater": {
+    "description": "Median split for a lagged pattern 2 to 7 days later: earlier-day a vs later-day b.",
+    "placeholders": {
+      "a": {},
+      "b": {},
+      "days": {
+        "type": "int"
+      },
+      "highDays": {},
+      "highMean": {},
+      "lowDays": {},
+      "lowMean": {}
+    }
+  },
   "brainInsightPendingNote": "\"{a}\" × \"{b}\": not enough shared days yet — more needed: {days}.",
   "@brainInsightPendingNote": {
     "description": "Honest insufficient-data note: how many more shared days a candidate pair needs. No insight is claimed.",

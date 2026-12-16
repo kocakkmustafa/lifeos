@@ -14,7 +14,9 @@
 ///
 /// Yeniden giriş: [hold] içinden [hold] doğrudan çalışır (Zone işareti; kapı
 /// kapalıyken iç içe bekleme kilitlenme olurdu). [hold] içinden [switchTo]
-/// StateError atar. Süreç içidir; Recovery ve kapı commit'i bu sayaca girmez.
+/// StateError atar. Süreç içidir. Kapı commit'i (`commitPlan`) YENİ-66b ile bu
+/// sayaca girer (kompozisyon kökü `WriteGateBarrier.hold`'a bağlar); Recovery
+/// girmez.
 library;
 
 import 'dart:async';
@@ -111,6 +113,17 @@ abstract final class AccountSwitchBarrier {
         c?.complete();
       }
     });
+  }
+
+  /// [switchTo] dönüşünün ardından [then]: geçiş eşzamanlı uygulandıysa hemen
+  /// (aynı karede), beklediyse geçiş UYGULANINCA (app.dart açılış ve oturum
+  /// olayı; kapsama bağlı işler eski kapsamda koşmaz).
+  static void whenApplied(FutureOr<void> switched, void Function() then) {
+    if (switched is Future<void>) {
+      unawaited(switched.then((_) => then()));
+    } else {
+      then();
+    }
   }
 
   static Future<void> _apply(String? userId, int epoch) async {

@@ -1,6 +1,5 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
-
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -507,6 +506,29 @@ class AppLocalizationsEn extends AppLocalizations {
     Object lowMean,
   ) {
     return 'After higher \"$a\" days (n=$highDays): next-day \"$b\" averaged $highMean · after lower days (n=$lowDays): $lowMean.';
+  }
+
+  @override
+  String brainInsightSentenceLaterPositive(Object a, Object b, int days) {
+    return 'After a day with higher \"$a\", \"$b\" tends to be higher $days days later.';
+  }
+
+  @override
+  String brainInsightSentenceLaterNegative(Object a, Object b, int days) {
+    return 'After a day with higher \"$a\", \"$b\" tends to be lower $days days later.';
+  }
+
+  @override
+  String brainInsightDetailSplitLater(
+    Object a,
+    Object b,
+    int days,
+    Object highDays,
+    Object highMean,
+    Object lowDays,
+    Object lowMean,
+  ) {
+    return 'After higher \"$a\" days (n=$highDays): \"$b\" $days days later averaged $highMean · after lower days (n=$lowDays): $lowMean.';
   }
 
   @override
