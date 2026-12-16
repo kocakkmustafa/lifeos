@@ -577,6 +577,35 @@ BEGIN
     RAISE EXCEPTION 'a same-owner redrive no longer refreshes raw_payload — the owner-conflict guard swallowed the normal path';
   END IF;
 
+  -- ...and an UNOWNED row claimed on redrive takes the claimant's payload:
+  -- there is no other owner to protect (pins the guard to "both owners set",
+  -- not "owners differ" with a null side).
+  INSERT INTO public.subscriptions (
+    store, product_id, tier, period, status,
+    original_transaction_id, store_event_at, raw_payload)
+  VALUES ('apple', 'pro_monthly', 'pro', 'monthly', 'active',
+          'otid-orphan-raw', '2026-08-20T10:00:00Z',
+          '{"owner": "none"}'::jsonb);
+  INSERT INTO public.webhook_events (
+    store, event_id, user_id, original_transaction_id,
+    notification_type, outcome, redrive_payload)
+  VALUES ('apple', 'evt-orphan-raw', uid2, 'otid-orphan-raw', 'DID_RENEW',
+          'error',
+          jsonb_build_object(
+            'user_id', uid2, 'store', 'apple', 'product_id', 'pro_monthly',
+            'tier', 'pro', 'period', 'monthly', 'status', 'active',
+            'original_transaction_id', 'otid-orphan-raw',
+            'store_event_at', '2026-08-20T11:00:00Z',
+            'raw_payload', '{"owner": "claimant"}'::jsonb));
+
+  PERFORM public.redrive_failed_subscription_writes();
+
+  IF (SELECT raw_payload FROM public.subscriptions
+       WHERE original_transaction_id = 'otid-orphan-raw')
+     IS DISTINCT FROM '{"owner": "claimant"}'::jsonb THEN
+    RAISE EXCEPTION 'an unowned row claimed on redrive kept its old raw_payload — the owner-conflict guard fired with no owner to protect';
+  END IF;
+
   -- A drain that nothing calls drains nothing. This is the same defect the
   -- P0-05 review found in isEntitlementVerified — correct code, zero
   -- consumers — so the schedule is asserted, not assumed.
