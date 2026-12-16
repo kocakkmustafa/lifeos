@@ -50,7 +50,8 @@ class KeyedFifoLock {
   }
 }
 
-/// Kayıt silme anahtarı: kalıcı silme (silme + `RecordErasureHook.erased`) ve
+/// Kayıt silme anahtarı: kalıcı silmenin kayıt silme adımı (kapı commit'i bu
+/// anahtarı kendisi alır), `RecordErasureHook.erased` adımı (ayrı tutuş) ve
 /// Recovery'nin o kayda ait satırı işlemesi aynı anahtarla serileşir.
 String recordEraseLockKey(String recordId) => 'erase:$recordId';
 

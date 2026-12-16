@@ -17,9 +17,11 @@ abstract final class RecordErasureHook {
   static Future<T> Function<T>(Iterable<String> ids, Future<T> Function() body)?
   locker;
 
-  /// Kaydı silen bölüm + [erased] BU sarmalın içinde olmalı: Recovery aynı
-  /// kayıt için araya girip silinmiş kaydı geri yazamaz. İç içe aynı kimlikle
-  /// çağrılmaz (kilit yeniden girişli değildir).
+  /// [erased] bu sarmalın içinde çalışır; Recovery aynı kayıt için araya
+  /// girip ters bilgiyi işleyemez. Kayıt silme adımı (LIFE-099c2c1) AYRI bir
+  /// kilit tutuşudur (kapı commit'i `erase:<kimlik>` anahtarını kendisi alır);
+  /// iki adım arasındaki aralığı kalıcı silme işareti korur (yeniden yazım
+  /// reddedilir). İç içe aynı kimlikle çağrılmaz (kilit yeniden girişli değildir).
   ///
   /// YENİ-66a: gövde hesap değişimi bariyerini tutar; bariyere kilitten ÖNCE
   /// girilir. YENİ-66b: kapı commit'i de bariyeri kilitten önce tutar (aynı

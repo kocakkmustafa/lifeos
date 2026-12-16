@@ -14,8 +14,11 @@
 /// değişimi bariyeri ([AccountSwitchBarrier.hold]) içinde yapılır, commit aynı
 /// bariyerde iç içe sayılır; yani denetimle silme arasında kapsam değişemez.
 /// Reddedilen silme başka hesabın satırına HİÇ dokunmaz; satır ve mezar taşı
-/// özgün hesapta kalır, o hesap yeniden açılınca (`synchronize` → `_purge`)
-/// aynı niyet tamamlanır (silme idempotenttir, tekrar güvenlidir).
+/// özgün hesapta kalır. Oturumlu hesap yeniden açılınca (`synchronize` →
+/// `_purge`) aynı niyet tamamlanır (silme idempotenttir). Misafir kapsamında
+/// `synchronize` oturumsuz çalışmaz: kkendiliğinden hiçbir şey tamamlanmaz,
+/// kullanıcı silmeyi yeniden yapar. Ayrıca kapı hedefi reddedecekse (`::`,
+/// aşırı uzun anahtar, boş kimlik) silme eski doğrudan yoldan yapılır.
 library;
 
 import 'package:lifeos/core/services/account_switch_barrier.dart';
