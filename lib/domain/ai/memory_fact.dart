@@ -100,6 +100,7 @@ class MemoryFact {
       derivedKey: derivedKey,
       // Category label only (no content): switching the category off must
       // still find and delete the marker.
+      sensitive: sensitive,
       rejectionMarker: true,
     );
   }
