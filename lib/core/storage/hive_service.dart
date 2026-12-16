@@ -1124,6 +1124,7 @@ class HiveService {
   static const readTrackerRecordInScope = _TrackerScoped.read;
   static const putTrackerRecordInScope = _TrackerScoped.put;
   static const deleteTrackerRecordInScope = _TrackerScoped.delete;
+  static const readTombstoneInScope = _TrackerScoped.readTombstone;
 
   static Future<void> deletePlansByTrackerId(String trackerId) async {
     final scope = _scope();

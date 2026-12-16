@@ -666,7 +666,14 @@ class TrackerPlanWriter {
   }
 
   static Future<void> deletePlan(String id) async {
+    // Kapsam BAŞTA bir kez okunur: mezar taşı ve kapı silmesi aynı hesaba gider.
+    final scope = HiveService.currentScope();
     final deviceId = await HiveService.getOrCreateDeviceId();
+    if (HiveService.currentScope() != scope) {
+      // Henüz hiçbir şey yazılmadı; mezar taşı API'si oturum kapsamına yazar.
+      throw StateError('Account changed while deleting plan $id');
+    }
+    final priorTombstone = HiveService.readTombstoneInScope(scope, id);
     final livePlan = HiveService.readTrackerPlan(id);
     final liveUpdatedAt = livePlan?['updatedAtEpochMs'];
     if (livePlan != null && liveUpdatedAt is! int) {
@@ -687,7 +694,40 @@ class TrackerPlanWriter {
     if (!tombstonePersisted) {
       throw StateError('Plan tombstone was rejected for $id');
     }
-    await HiveService.deleteTrackerPlan(id);
+    try {
+      await TrackerPlanGateWriter.delete(id, scope: scope);
+    } on Object catch (e, st) {
+      // Silme başarısız: plan HÂLÂ canlıysa ve mezar taşı hâlâ bizim
+      // yazdığımızsa (deletedAt + deviceId) çağrıdan önceki hâline döner (canlı
+      // plan mezar taşıyla kalmasın). Plan silinmişse (sonuç belirsiz/uygulandı)
+      // ya da başkası (sync/başka cihaz) mezar taşını değiştirmişse DOKUNULMAZ.
+      // Bu API'ler oturum kapsamına yazar: hesap değiştiyse geri alma atlanır
+      // (bilinen sınır). Koşullar ve yazım aynı senkron dilimde (await yok).
+      if (HiveService.currentScope() == scope) {
+        final live = HiveService.readTrackerRecordInScope(
+          'tracker_plans',
+          scope,
+          id,
+        );
+        final cur = HiveService.readTombstoneInScope(scope, id);
+        final ours =
+            cur != null &&
+            cur['deletedAtEpochMs'] == deletedAtEpochMs &&
+            cur['deviceId'] == deviceId;
+        if (live != null && ours) {
+          try {
+            if (priorTombstone == null) {
+              await HiveService.deleteTombstone(id);
+            } else {
+              await HiveService.writeTombstoneRaw(priorTombstone);
+            }
+          } on Object {
+            // Geri alma başarısızsa asıl hata görünür kalır.
+          }
+        }
+      }
+      Error.throwWithStackTrace(e, st);
+    }
     SyncService.scheduleSync();
   }
 }

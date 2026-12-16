@@ -1,6 +1,7 @@
 // LIFE-120a (E21 adım 1): alan + dönem özet GİRDİSİ. Saf hesap: yazım yok,
-// AI yok, metin yok. Testler TZ UTC, Europe/Istanbul ve Europe/Berlin altında
-// koşulur (yerel takvim günü sınırları).
+// AI yok, metin yok. Sistem saatiyle olan testler TZ UTC, Europe/Istanbul ve
+// Europe/Berlin altında elle koşulur; LIFE-120b grupları açık (enjekte) saatle
+// ortam saat diliminden bağımsız ayırt edicidir (CI'da TZ=UTC).
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lifeos/features/brain/domain/cell.dart';
 import 'package:lifeos/features/brain/domain/period_digest.dart';
@@ -482,4 +483,285 @@ void main() {
       expect(d.kinds.single.days, 2);
     });
   });
+
+  group('LIFE-120b: çok büyük sonlu değerler (toplam taşması)', () {
+    final week = SummaryWindow.weekOf(DateTime.utc(2026, 12, 16), clock: _utc);
+    final now = DateTime.utc(2026, 12, 20);
+    KindDigest one(List<double> values) => buildPeriodDigest(
+      [
+        for (var i = 0; i < values.length; i++)
+          _cell('v$i', DateTime.utc(2026, 12, 14, i), value: values[i]),
+      ],
+      domain: LifeDomain.health,
+      window: week,
+      now: now,
+      clock: _utc,
+    ).kinds.single;
+
+    test('aynı en büyük değer: ortalama sonsuz değil, değerin kendisi', () {
+      const m = double.maxFinite;
+      final k = one([m, m, m]);
+      expect(k.mean, m);
+      expect(k.mean!.isFinite, isTrue);
+      expect(k.min, m);
+      expect(k.max, m);
+    });
+
+    test('karışık işaretli büyük değerler: ortalama doğru ve sonlu', () {
+      const m = double.maxFinite;
+      final k = one([m, m, -m]);
+      expect(k.mean, closeTo(m / 3, m * 1e-12));
+      final neg = one([-m, -m, m]);
+      expect(neg.mean, closeTo(-m / 3, m * 1e-12));
+    });
+
+    test('taşma yolunda ortalama sonlu ve [min, max] içinde', () {
+      const m = double.maxFinite;
+      for (final vs in [
+        [m, m],
+        [-m, -m, -m, -m],
+        [m, m / 2, m / 4],
+        [1e308, 1e308, 1e308, 1e308, 1e308],
+      ]) {
+        final k = one(vs);
+        expect(k.mean!.isFinite, isTrue, reason: '$vs');
+        expect(k.mean! >= k.min! && k.mean! <= k.max!, isTrue, reason: '$vs');
+      }
+    });
+
+    test('olağan değerlerde sonuç bit bit aynı (taşmayan yol)', () {
+      expect(one([0.1, 0.2, 0.3]).mean, (0.1 + 0.2 + 0.3) / 3);
+    });
+  });
+
+  group('LIFE-120b: açık saat (ortam saat diliminden bağımsız)', () {
+    // Tüm anlar UTC verilir; yerel takvim enjekte edilen saatle hesaplanır.
+    // CI'da TZ=UTC iken de ayırt edicidir: aynı an iki saatte farklı sonuç.
+    test('sistem saati: yerel duvar saati alanları', () {
+      final local = DateTime(2026, 12, 14, 0, 30);
+      final w = systemWallClock(local.toUtc());
+      expect(w.isUtc, isTrue);
+      expect([w.year, w.month, w.day, w.hour, w.minute], [2026, 12, 14, 0, 30]);
+    });
+
+    test('İstanbul (UTC+3): UTC Pazar 21:30 yerelde Pazartesi', () {
+      final at = DateTime.utc(2026, 12, 13, 21, 30); // İst: Pzt 00:30
+      final ist = SummaryWindow.weekOf(at, clock: _istanbul);
+      final utc = SummaryWindow.weekOf(at, clock: _utc);
+      expect(ist.startDay, DateTime.utc(2026, 12, 14));
+      expect(ist.endDay, DateTime.utc(2026, 12, 21));
+      expect(utc.startDay, DateTime.utc(2026, 12, 7));
+      expect(ist, isNot(utc));
+      expect(ist.contains(at, clock: _istanbul), isTrue);
+      expect(ist.contains(at, clock: _utc), isFalse);
+    });
+
+    test('İstanbul: pencere ve gün sayısı enjekte saate göre', () {
+      final cells = [
+        _cell('a', DateTime.utc(2026, 12, 14, 20, 30), value: 1), // İst 23:30
+        _cell('b', DateTime.utc(2026, 12, 14, 21, 30), value: 1), // İst 00:30
+        // İst Pzt 00:00: hariç (UTC'de Pazar: dahil).
+        _cell('c', DateTime.utc(2026, 12, 20, 21), kind: 'sleep'),
+        // İst Pzt 00:00: dahil (UTC'de önceki Pazar: hariç).
+        _cell('d', DateTime.utc(2026, 12, 13, 21), kind: 'sleep'),
+      ];
+      final now = DateTime.utc(2027);
+      final ist = buildPeriodDigest(
+        cells,
+        domain: LifeDomain.health,
+        window: SummaryWindow.weekOf(
+          DateTime.utc(2026, 12, 16),
+          clock: _istanbul,
+        ),
+        now: now,
+        clock: _istanbul,
+      );
+      expect(ist.sourceIds, ['d', 'a', 'b']);
+      // a İst 14 Aralık 23:30, b İst 15 Aralık 00:30: iki yerel gün.
+      expect(ist.kinds.map((k) => k.kind), ['sleep', 'water']);
+      expect(ist.kinds.last.days, 2);
+      final utc = buildPeriodDigest(
+        cells,
+        domain: LifeDomain.health,
+        window: SummaryWindow.weekOf(DateTime.utc(2026, 12, 16), clock: _utc),
+        now: now,
+        clock: _utc,
+      );
+      expect(utc.sourceIds, ['a', 'b', 'c']);
+      // UTC'de a ve b aynı gün (14 Aralık).
+      expect(utc.kinds.last.kind, 'water');
+      expect(utc.kinds.last.days, 1);
+    });
+
+    test('Berlin yaz saati haftası: sınırlar duvar saatiyle', () {
+      // 2026-03-29 Pazar 01:00Z yaz saatine geçiş (CET +1 → CEST +2).
+      final w = SummaryWindow.weekOf(
+        DateTime.utc(2026, 3, 27, 12),
+        clock: _berlin,
+      );
+      expect(w.startDay, DateTime.utc(2026, 3, 23));
+      expect(w.endDay, DateTime.utc(2026, 3, 30));
+      // Başlangıç CET: Pzt 00:00 = 22 Mart 23:00Z.
+      expect(w.contains(DateTime.utc(2026, 3, 22, 23), clock: _berlin), isTrue);
+      expect(
+        w.contains(DateTime.utc(2026, 3, 22, 22, 59), clock: _berlin),
+        isFalse,
+      );
+      // Bitiş CEST: Pzt 00:00 = 29 Mart 22:00Z. Sabit +1 bunu Pazar sayardı.
+      expect(
+        w.contains(DateTime.utc(2026, 3, 29, 21, 59), clock: _berlin),
+        isTrue,
+      );
+      expect(
+        w.contains(DateTime.utc(2026, 3, 29, 22), clock: _berlin),
+        isFalse,
+      );
+      expect(w.contains(DateTime.utc(2026, 3, 29, 22), clock: _cet), isTrue);
+    });
+
+    test('Berlin kış saatine dönüş haftası ve ay sınırı', () {
+      // 2026-10-25 Pazar 01:00Z kışa dönüş; hafta 19–26 Ekim.
+      final w = SummaryWindow.weekOf(
+        DateTime.utc(2026, 10, 22),
+        clock: _berlin,
+      );
+      expect(w.startDay, DateTime.utc(2026, 10, 19));
+      // Başlangıç CEST: 18 Ekim 22:00Z; bitiş CET: 25 Ekim 23:00Z.
+      expect(
+        w.contains(DateTime.utc(2026, 10, 18, 22), clock: _berlin),
+        isTrue,
+      );
+      expect(
+        w.contains(DateTime.utc(2026, 10, 25, 22, 59), clock: _berlin),
+        isTrue,
+      );
+      expect(
+        w.contains(DateTime.utc(2026, 10, 25, 23), clock: _berlin),
+        isFalse,
+      );
+      final oct = SummaryWindow.monthOf(
+        DateTime.utc(2026, 10, 31, 23, 30), // Berlin: 1 Kasım 00:30
+        clock: _berlin,
+      );
+      expect(oct.startDay, DateTime.utc(2026, 11));
+      expect(oct.kind, SummaryPeriodKind.month);
+    });
+
+    test('İstanbul yıl değişimi haftası ve ay', () {
+      final w = SummaryWindow.weekOf(
+        DateTime.utc(2026, 12, 31, 22), // İst: 1 Ocak 2027 01:00
+        clock: _istanbul,
+      );
+      expect(w.startDay, DateTime.utc(2026, 12, 28));
+      expect(w.endDay, DateTime.utc(2027, 1, 4));
+      final m = SummaryWindow.monthOf(
+        DateTime.utc(2026, 12, 31, 22),
+        clock: _istanbul,
+      );
+      expect(m.startDay, DateTime.utc(2027));
+      expect(m.endDay, DateTime.utc(2027, 2));
+    });
+  });
+
+  group('LIFE-120b: önceki dönemle karşılaştırma (saf)', () {
+    test('önceki hafta ve önceki ay (Ocak → Aralık, artık yıl)', () {
+      final w = SummaryWindow.weekOf(DateTime.utc(2027, 1, 1), clock: _utc);
+      expect(w.previous.startDay, DateTime.utc(2026, 12, 21));
+      expect(w.previous.endDay, w.startDay);
+      expect(w.previous.kind, SummaryPeriodKind.week);
+      final jan = SummaryWindow.monthOf(DateTime.utc(2027, 1, 15), clock: _utc);
+      expect(jan.previous.startDay, DateTime.utc(2026, 12));
+      expect(jan.previous.endDay, jan.startDay);
+      final mar = SummaryWindow.monthOf(DateTime.utc(2028, 3, 3), clock: _utc);
+      expect(mar.previous.startDay, DateTime.utc(2028, 2));
+      expect(mar.previous, SummaryWindow.monthOf(DateTime.utc(2028, 2, 29)));
+    });
+
+    final cur = SummaryWindow.weekOf(DateTime.utc(2026, 12, 16), clock: _utc);
+    final now = DateTime.utc(2026, 12, 20);
+    PeriodDigest digest(SummaryWindow w, List<Cell> cells) => buildPeriodDigest(
+      cells,
+      domain: LifeDomain.health,
+      window: w,
+      now: now,
+      clock: _utc,
+    );
+
+    test('tür birleşimi ada göre; sayı farkı ve ortalama farkı', () {
+      final c = digest(cur, [
+        _cell('c1', DateTime.utc(2026, 12, 14), value: 4),
+        _cell('c2', DateTime.utc(2026, 12, 15), value: 6),
+        _cell('s1', DateTime.utc(2026, 12, 15), kind: 'sleep', value: 7),
+      ]);
+      final p = digest(cur.previous, [
+        _cell('p1', DateTime.utc(2026, 12, 8), value: 2),
+        _cell(
+          'r1',
+          DateTime.utc(2026, 12, 9),
+          kind: 'run',
+          family: CellFamily.event,
+        ),
+      ]);
+      final ch = comparePeriodDigests(c, p);
+      expect(ch.map((e) => e.kind), ['run', 'sleep', 'water']);
+      final run = ch[0];
+      expect(run.currentCount, 0);
+      expect(run.previousCount, 1);
+      expect(run.countDelta, -1);
+      expect(run.meanDelta, isNull);
+      final sleep = ch[1];
+      expect(sleep.currentCount, 1);
+      expect(sleep.previousCount, 0);
+      expect(sleep.meanDelta, isNull);
+      final water = ch[2];
+      expect(water.countDelta, 1);
+      expect(water.meanDelta, 3); // 5 - 2
+    });
+
+    test('ortalama farkı temsil edilemezse yok (sonsuz değil)', () {
+      const m = double.maxFinite;
+      final c = digest(cur, [_cell('c', DateTime.utc(2026, 12, 14), value: m)]);
+      final p = digest(cur.previous, [
+        _cell('p', DateTime.utc(2026, 12, 8), value: -m),
+      ]);
+      final water = comparePeriodDigests(c, p).single;
+      expect(water.countDelta, 0);
+      expect(water.meanDelta, isNull);
+    });
+
+    test('önceki dönem değilse ya da alan farklıysa hata', () {
+      final c = digest(cur, const []);
+      expect(
+        () => comparePeriodDigests(c, digest(cur, const [])),
+        throwsArgumentError,
+      );
+      final otherDomain = buildPeriodDigest(
+        const [],
+        domain: LifeDomain.life,
+        window: cur.previous,
+        now: now,
+        clock: _utc,
+      );
+      expect(() => comparePeriodDigests(c, otherDomain), throwsArgumentError);
+    });
+  });
+}
+
+/// Test saatleri: anı UTC'ye çevirip sabit/kurallı ofset ekler; dönen değer
+/// UTC işaretli duvar saatidir (sistem saat diliminden bağımsız).
+DateTime _utc(DateTime at) => at.toUtc();
+DateTime _istanbul(DateTime at) => at.toUtc().add(const Duration(hours: 3));
+DateTime _cet(DateTime at) => at.toUtc().add(const Duration(hours: 1));
+
+/// Avrupa kuralı: Mart'ın son Pazarı 01:00Z → Ekim'in son Pazarı 01:00Z
+/// arası CEST (+2), dışı CET (+1).
+DateTime _berlin(DateTime at) {
+  final u = at.toUtc();
+  DateTime lastSunday(int month) {
+    final last = DateTime.utc(u.year, month + 1, 0);
+    return DateTime.utc(u.year, month, last.day - last.weekday % 7, 1);
+  }
+
+  final summer = !u.isBefore(lastSunday(3)) && u.isBefore(lastSunday(10));
+  return u.add(Duration(hours: summer ? 2 : 1));
 }
