@@ -200,28 +200,30 @@ class _EditFormState extends ConsumerState<_EditForm> {
             ),
           ),
           onPressed: () async {
-            for (final category in widget.categories) {
-              if (category.valueType == CategoryValueType.numeric ||
-                  category.valueType == CategoryValueType.scale ||
-                  category.valueType == CategoryValueType.text) {
-                continue;
+            final ok = await _tryWrite(() async {
+              for (final category in widget.categories) {
+                if (category.valueType == CategoryValueType.numeric ||
+                    category.valueType == CategoryValueType.scale ||
+                    category.valueType == CategoryValueType.text) {
+                  continue;
+                }
+                final value = _values[category.id] ?? false;
+                if (value) {
+                  await CategoryEntryWriter.addEntry(
+                    categoryId: category.id,
+                    date: date,
+                    value: 1.0,
+                    source: 'manual',
+                  );
+                } else {
+                  await CategoryEntryWriter.deleteEntry(
+                    categoryId: category.id,
+                    dateKey: widget.dateKey,
+                  );
+                }
               }
-              final value = _values[category.id] ?? false;
-              if (value) {
-                await CategoryEntryWriter.addEntry(
-                  categoryId: category.id,
-                  date: date,
-                  value: 1.0,
-                  source: 'manual',
-                );
-              } else {
-                await CategoryEntryWriter.deleteEntry(
-                  categoryId: category.id,
-                  dateKey: widget.dateKey,
-                );
-              }
-            }
-            widget.onSave();
+            });
+            if (ok) widget.onSave();
           },
           child: Text(AppLocalizations.of(context)!.logEditSaveButton),
         ),
@@ -289,6 +291,29 @@ class _EditFormState extends ConsumerState<_EditForm> {
     );
   }
 
+  /// Yazımı dener; hata atarsa (kapı StateError dahil) yutmaz: kullanıcıya
+  /// genel hata gösterir ve false döner (çağıran başarı yoluna gitmez).
+  /// İstisna ayrıntısı gösterilmez/loglanmaz; yalnız tür adı.
+  Future<bool> _tryWrite(Future<void> Function() write) async {
+    try {
+      await write();
+      return true;
+    } catch (e) {
+      debugPrint('log_edit: save failed (${e.runtimeType})');
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Semantics(
+              liveRegion: true,
+              child: Text(AppLocalizations.of(context)!.genericError),
+            ),
+          ),
+        );
+      }
+      return false;
+    }
+  }
+
   Future<void> _openNumericDialog(
     Category category,
     double currentValue,
@@ -330,12 +355,15 @@ class _EditFormState extends ConsumerState<_EditForm> {
     );
     if (saved != true) return;
     final value = _parseNumber(controller.text);
-    await CategoryEntryWriter.addEntry(
-      categoryId: category.id,
-      date: dateFromKey(widget.dateKey),
-      value: value,
-      source: 'manual',
+    final ok = await _tryWrite(
+      () => CategoryEntryWriter.addEntry(
+        categoryId: category.id,
+        date: dateFromKey(widget.dateKey),
+        value: value,
+        source: 'manual',
+      ),
     );
+    if (!ok || !mounted) return;
     ref.read(appRefreshProvider.notifier).bump();
   }
 
@@ -386,13 +414,16 @@ class _EditFormState extends ConsumerState<_EditForm> {
       ),
     );
     if (saved != true) return;
-    await TrackerEntryWriter.addEntry(
-      trackerId: category.id,
-      occurredAt: dateFromKey(widget.dateKey),
-      valueNum: scaleValue,
-      note: null,
-      meta: const {'source': 'manual'},
+    final ok = await _tryWrite(
+      () => TrackerEntryWriter.addEntry(
+        trackerId: category.id,
+        occurredAt: dateFromKey(widget.dateKey),
+        valueNum: scaleValue,
+        note: null,
+        meta: const {'source': 'manual'},
+      ),
     );
+    if (!ok || !mounted) return;
     ref.read(appRefreshProvider.notifier).bump();
   }
 
@@ -426,13 +457,16 @@ class _EditFormState extends ConsumerState<_EditForm> {
       ),
     );
     if (saved != true) return;
-    await TrackerEntryWriter.addEntry(
-      trackerId: category.id,
-      occurredAt: dateFromKey(widget.dateKey),
-      valueText: controller.text.trim(),
-      note: null,
-      meta: const {'source': 'manual'},
+    final ok = await _tryWrite(
+      () => TrackerEntryWriter.addEntry(
+        trackerId: category.id,
+        occurredAt: dateFromKey(widget.dateKey),
+        valueText: controller.text.trim(),
+        note: null,
+        meta: const {'source': 'manual'},
+      ),
     );
+    if (!ok || !mounted) return;
     ref.read(appRefreshProvider.notifier).bump();
   }
 
