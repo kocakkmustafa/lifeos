@@ -1,6 +1,8 @@
 import 'package:flutter/foundation.dart';
 import 'package:lifeos/core/storage/hive_service.dart';
 import 'package:lifeos/core/storage/private_data_lifetime.dart';
+import 'package:lifeos/core/storage/record_erasure_hook.dart';
+import 'package:lifeos/data/repositories/lifestyle_gate_writer.dart';
 import 'package:lifeos/features/today/domain/models/lifestyle_factor_model.dart';
 
 /// Offline-first repository for lifestyle factor entries.
@@ -11,10 +13,7 @@ class LifestyleRepository {
   // ── CREATE / UPDATE ────────────────────────────────────────────
 
   Future<void> save(LifestyleFactor factor) => _lifetime.run(() async {
-    await HiveService.writeLifestyleActivity(
-      'lf_${factor.dateKey}',
-      factor.toJson(),
-    );
+    await LifestyleGateWriter.write('lf_${factor.dateKey}', factor.toJson());
     debugPrint('LifestyleRepo: Saved lifestyle factors for ${factor.dateKey}');
   });
 
@@ -83,7 +82,13 @@ class LifestyleRepository {
 
   Future<void> delete(DateTime date) => _lifetime.run(() async {
     final dateKey = date.toIso8601String().split('T')[0];
-    await HiveService.deleteLifestyleActivity('lf_$dateKey');
+    // Silme kapıdan GEÇMEZ (LIFE-099c2d, sert silme): kayıt kilidi altında
+    // doğrudan silinir, sonra günlük ters bilgisi boşaltılır.
+    final id = 'lf_$dateKey';
+    await RecordErasureHook.guard<void>([id], () async {
+      await HiveService.deleteLifestyleActivity(id);
+      await RecordErasureHook.erased(id);
+    });
     debugPrint('LifestyleRepo: Deleted lifestyle factors for $dateKey');
   });
 }
