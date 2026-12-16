@@ -452,7 +452,9 @@ String? _unitOf(String folded, String original) {
       original.contains('₺')) {
     codes.add('tl');
   }
-  if (RegExp('$_b(usd)$_e').hasMatch(folded) || original.contains(r'$')) {
+  // YENİ-70a: "R$" (BRL) USD sayılmaz; birim etiketi verilmez.
+  if (RegExp('$_b(usd)$_e').hasMatch(folded) ||
+      RegExp(r'(?<![rR])\$').hasMatch(original)) {
     codes.add('usd');
   }
   if (RegExp('$_b(eur)$_e').hasMatch(folded) || original.contains('€')) {

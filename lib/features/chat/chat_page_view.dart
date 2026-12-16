@@ -180,7 +180,18 @@ extension _ChatPageView on _ChatPageState {
     );
   }
 
-  static const _symbols = {'TRY': '₺', 'USD': r'$', 'EUR': '€'};
+  static const _symbols = {
+    'TRY': '₺',
+    'USD': r'$',
+    'EUR': '€',
+    'JPY': '¥',
+    'CNY': '¥',
+    'KRW': '₩',
+    'INR': '₹',
+    'BRL': r'R$',
+    'IDR': 'Rp',
+    'PLN': 'zł',
+  };
 
   /// Kartın para adayları metinde açık ve profilinkinden FARKLI bir para birimi
   /// taşıyorsa eyleme dönük uyarı (tutar dönüştürülmez, yazılmaz); yoksa null.
@@ -189,7 +200,7 @@ extension _ChatPageView on _ChatPageState {
     if (list == null || profile == null) return null;
     for (final x in list) {
       if (!captureCandidateNeedsCurrencyContext(x)) continue;
-      final code = captureExplicitCurrencyCode(x.raw);
+      final code = captureExplicitCurrencyCode(x.raw, profileCurrency: profile);
       if (code == null) return NehirB.of(context).currencyUnclear;
       if (code != profile.toUpperCase()) {
         return NehirB.of(context).currencyMismatchDetail(code, profile);
@@ -200,9 +211,17 @@ extension _ChatPageView on _ChatPageState {
 
   /// Açık birim varsa onun sembolü; birim işareti hiç yoksa profil sembolü;
   /// işaret var ama anlaşılamıyorsa (GBP, çoklu) sembol gösterilmez.
-  String _moneySymbol(CaptureCandidate x, String profileSymbol) {
+  String _moneySymbol(
+    CaptureCandidate x,
+    String profileSymbol,
+    String? profile,
+  ) {
     if (!captureCandidateNeedsCurrencyContext(x)) return profileSymbol;
-    return _symbols[captureExplicitCurrencyCode(x.raw)] ?? '';
+    return _symbols[captureExplicitCurrencyCode(
+          x.raw,
+          profileCurrency: profile,
+        )] ??
+        '';
   }
 
   List<String> _rows(BuildContext context, _Card c, ChatStrings s) {
@@ -229,7 +248,7 @@ extension _ChatPageView on _ChatPageState {
                     x.kind == CandidateKind.income
                 // Metindeki açık para birimi gösterilir (profil sembolü
                 // uydurulmaz); açık işaret yoksa profil sembolü.
-                ? '${_moneySymbol(x, symbol)}${_ChatPageState._num(x.amount!)}'
+                ? '${_moneySymbol(x, symbol, profile)}${_ChatPageState._num(x.amount!)}'
                 : '${_ChatPageState._num(x.amount!)}${x.unit == null ? '' : ' ${x.unit}'}',
           ?_currencyNote(c, profile),
         ].join(' · '),

@@ -13516,10 +13516,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get chatExampleSleep => 'slept 7 hours';
 
   @override
-  String get chatExampleExpense => '买菜 120 TL';
+  String get chatExampleExpense => '买菜 120 元';
 
   @override
-  String get chatExampleIncome => '3000 TL salary';
+  String get chatExampleIncome => '3000 元 salary';
 
   @override
   String get chatExampleMood => 'mood 4';
@@ -28074,10 +28074,10 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get chatExampleSleep => 'slept 7 hours';
 
   @override
-  String get chatExampleExpense => '买菜 120 TL';
+  String get chatExampleExpense => '买菜 120 元';
 
   @override
-  String get chatExampleIncome => '3000 TL salary';
+  String get chatExampleIncome => '3000 元 salary';
 
   @override
   String get chatExampleMood => 'mood 4';

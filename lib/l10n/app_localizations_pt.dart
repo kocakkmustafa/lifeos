@@ -14197,10 +14197,10 @@ class AppLocalizationsPt extends AppLocalizations {
   String get chatExampleSleep => 'slept 7 hours';
 
   @override
-  String get chatExampleExpense => '120 TL mercado';
+  String get chatExampleExpense => 'R\$ 120 mercado';
 
   @override
-  String get chatExampleIncome => '3000 TL salary';
+  String get chatExampleIncome => 'R\$ 3000 salary';
 
   @override
   String get chatExampleMood => 'mood 4';
@@ -29494,10 +29494,10 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   String get chatExampleSleep => 'slept 7 hours';
 
   @override
-  String get chatExampleExpense => '120 TL mercado';
+  String get chatExampleExpense => 'R\$ 120 mercado';
 
   @override
-  String get chatExampleIncome => '3000 TL salary';
+  String get chatExampleIncome => 'R\$ 3000 salary';
 
   @override
   String get chatExampleMood => 'mood 4';
