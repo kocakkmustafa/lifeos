@@ -840,7 +840,8 @@ class SettingsScreen extends ConsumerWidget {
       case AccountDeletionFlowOutcome.reauthenticationStillRequired:
         showMessage(l10n.settingsReauthStillRequired);
       case AccountDeletionFlowOutcome.failed:
-        // Remote deletion unconfirmed: nothing local was erased; retry later.
+        // Remote deletion unconfirmed: no local record was erased (provider
+        // credentials were removed first); retry later.
         showMessage(l10n.settingsAccountDeleteFailedSnack(l10n.genericError));
     }
   }

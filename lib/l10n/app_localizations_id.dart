@@ -12843,7 +12843,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get settingsReauthBody =>
-      'Untuk menghapus akun, login terakhir Anda harus dalam 10 menit terakhir. Masuk lagi dengan akun ini. Akun Anda belum dihapus.';
+      'Untuk menghapus akun, Anda harus sudah masuk dalam 10 menit terakhir. Masuk lagi dengan akun ini. Akun Anda belum dihapus.';
 
   @override
   String get settingsReauthButton => 'Masuk lagi';
@@ -12862,7 +12862,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get settingsReauthStillRequired =>
-      'Tidak dapat dipastikan bahwa login Anda baru saja dilakukan. Akun Anda belum dihapus. Silakan coba lagi.';
+      'Tidak dapat memastikan bahwa Anda baru saja masuk. Akun Anda belum dihapus. Silakan coba lagi.';
 
   @override
   String get settingsAccountOwnerDeletionUnavailable =>

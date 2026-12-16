@@ -12416,7 +12416,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get settingsReauthOtherAccount =>
-      '別のアカウントでログインしたため、削除は続行されませんでした。アカウントは削除されていません。';
+      '別のアカウントでログインしたため、削除は続行されませんでした。どのアカウントも削除されていません。';
 
   @override
   String get settingsReauthStillRequired =>

@@ -45,7 +45,13 @@ Future<AccountDeletionFlowOutcome> runAccountDeletionFlow({
 
   Future<AccountDeletionFlowOutcome?> signInAgain() async {
     reauthenticated = true;
-    final ok = await reauthenticate();
+    bool ok;
+    try {
+      ok = await reauthenticate();
+    } catch (_) {
+      // A sign-in screen that fails to open counts as not signed in.
+      ok = false;
+    }
     if (!ok) return AccountDeletionFlowOutcome.reauthenticationCancelled;
     if (auth.currentUser?.id != user!.id) {
       return AccountDeletionFlowOutcome.reauthenticatedAsOtherAccount;

@@ -1051,7 +1051,7 @@ void main() {
     });
   }
 
-  test('a failed remote deletion erases nothing local', () async {
+  test('a failed remote deletion erases no local record', () async {
     final run = await runAccountOperation(
       auth: FakeDeletableAuthService(
         currentUserId: 'user-a',
@@ -1113,9 +1113,9 @@ void main() {
 
   // LIFE-181: a stale sign-in refused by the server rolls back exactly like a
   // remote failure, but the typed reason reaches the UI (it may ask for a
-  // fresh sign-in). Nothing local is erased and no boot wipe is left behind.
-  test('a reauthentication refusal withdraws the marker, erases nothing '
-      'local and passes the typed reason up', () async {
+  // fresh sign-in). No local record is erased and no boot wipe is left behind.
+  test('a reauthentication refusal withdraws the marker, erases no local '
+      'record and passes the typed reason up', () async {
     String? markerAtRemoteCall;
     final run = await runAccountOperation(
       auth: FakeDeletableAuthService(
@@ -1127,6 +1127,11 @@ void main() {
       operation: (service) => service.deleteAccountAndWipe(documentsDir: dbDir),
     );
     expect(run.outcome, isA<AccountReauthenticationRequired>());
+    // Known limit (unchanged LIFE-DEL order): provider credentials are removed
+    // BEFORE the remote call, so a server refusal leaves them removed. The
+    // flow's sign-in pre-check avoids most refusals; copy promises only that
+    // the account was not deleted.
+    expect(run.callbacks, ['provider-credentials']);
     expect(markerAtRemoteCall, 'started');
     expect(await FailureJournal.getWipeState(), 'aborted');
     expect(await SecureWipeService.checkAndResumeWipe(), isFalse);

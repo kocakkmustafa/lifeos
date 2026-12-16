@@ -5743,7 +5743,7 @@
   "settingsReauthButton": "もう一度ログイン",
   "settingsReauthButtonSemantics": "アカウントの削除を続けるため、もう一度ログイン",
   "settingsReauthCancelled": "ログインが完了しませんでした。アカウントは削除されていません。",
-  "settingsReauthOtherAccount": "別のアカウントでログインしたため、削除は続行されませんでした。アカウントは削除されていません。",
+  "settingsReauthOtherAccount": "別のアカウントでログインしたため、削除は続行されませんでした。どのアカウントも削除されていません。",
   "settingsReauthStillRequired": "最近ログインしたことを確認できませんでした。アカウントは削除されていません。もう一度お試しください。",
   "settingsAccountOwnerDeletionUnavailable": "現在、このアカウントだけを安全に削除できることを確認できません。アカウントと端末内の記録は削除されていません。",
   "todayStressComputationHeader": "ストレス指数 — 計算方法\n\nスコア = Σ（重み × 正規化値）× 100",

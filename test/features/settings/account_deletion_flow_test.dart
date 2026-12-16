@@ -177,6 +177,17 @@ void main() {
     expect(outcome, AccountDeletionFlowOutcome.reauthenticationStillRequired);
   });
 
+  test('a sign-in screen that throws counts as cancelled', () async {
+    final delete = _Delete([const AccountReauthenticationRequired(), _receipt]);
+    final outcome = await runAccountDeletionFlow(
+      auth: _Auth(_userA),
+      delete: delete.call,
+      reauthenticate: () async => throw StateError('synthetic-route-error'),
+    );
+    expect(outcome, AccountDeletionFlowOutcome.reauthenticationCancelled);
+    expect(delete.calls, 1);
+  });
+
   test('a cancelled pre-check sign-in sends no request at all', () async {
     final delete = _Delete([_receipt]);
     final outcome = await runAccountDeletionFlow(

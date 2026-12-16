@@ -12739,7 +12739,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get settingsReauthBody =>
-      'Hesabını silmek için son girişin son 10 dakika içinde yapılmış olmalı. Bu hesapla yeniden giriş yap. Hesabın silinmedi.';
+      'Hesabını silmek için en son girişin son 10 dakika içinde yapılmış olmalı. Bu hesapla yeniden giriş yap. Hesabın silinmedi.';
 
   @override
   String get settingsReauthButton => 'Yeniden giriş yap';
@@ -12758,7 +12758,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get settingsReauthStillRequired =>
-      'Girişinin yeni olduğu doğrulanamadı. Hesabın silinmedi. Lütfen yeniden dene.';
+      'Girişinin yakın zamanda yapıldığı doğrulanamadı. Hesabın silinmedi. Lütfen yeniden dene.';
 
   @override
   String get settingsAccountOwnerDeletionUnavailable =>
