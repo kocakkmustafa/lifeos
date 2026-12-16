@@ -10,6 +10,7 @@ import 'package:lifeos/core/storage/hive_service.dart';
 import 'package:lifeos/core/storage/record_erasure_hook.dart';
 import 'package:lifeos/core/storage/tracker_mutations.dart';
 import 'package:lifeos/core/sync/encrypted_sync_repository.dart';
+import 'package:lifeos/data/repositories/tracker_erasure_gate_writer.dart';
 
 class TrackerErasureResult {
   const TrackerErasureResult(this.deletedCount, {this.remotePending = false});
@@ -66,6 +67,9 @@ abstract final class TrackerErasureService {
   /// Mark every local descendant before deleting any of its content. Repeating
   /// this after an interrupted disk write finishes the same intent safely.
   static Future<void> _purge(BackupOperation lease) async {
+    // Account the erasure intent belongs to; read in the same sync slice as
+    // the records below.
+    final scope = HiveService.currentScope();
     final records = [
       for (final m in HiveService.readTrackerEntries()) ('entry', m),
       for (final m in HiveService.readTrackerPlans()) ('plan', m),
@@ -84,33 +88,62 @@ abstract final class TrackerErasureService {
     }
     await HiveService.writePermanentErasures(selected);
     lease.checkCurrent();
+    final done = <String>{};
     // Children first, root last: a partial failure remains visible/retryable.
     for (final (type, record) in records) {
       final id = record['id'] as String;
       if (!selected.containsKey(id)) continue;
       lease.checkCurrent();
-      // Silme + kanca aynı kayıt kilidi altında: Recovery araya girip
-      // silinmiş kaydı geri yazamaz (LIFE-099 c2b2).
-      await RecordErasureHook.guard([id], () async {
-        // Kilit beklenirken hesap değişmiş olabilir: silme çağrıları o anki
-        // kapsamı çözer, bu yüzden kira silmeden önce yeniden denetlenir.
-        lease.checkCurrent();
-        switch (type) {
-          case 'entry':
-            await HiveService.deleteTrackerEntry(id);
-          case 'plan':
-            await HiveService.deleteTrackerPlan(id);
-          case 'tracker':
-            await HiveService.deleteTracker(id);
-        }
-        // Dayanak §3: kalıcı silme ilgili günlük ters bilgisini de siler.
-        // Silme gerçekleştiyse erased HER durumda çağrılır (kira iptali
-        // ters bilgiyi günlükte bırakıp Recovery'ye diriltme fırsatı vermez).
-        await RecordErasureHook.erased(id);
-        lease.checkCurrent();
-      });
+      // LIFE-099c2c1: content deletion goes through the single write gate
+      // (journal row, record lock, account barrier + scope check). `scope` is
+      // the account the erasure intent was written for; a switch refuses the
+      // delete instead of touching the new account's row.
+      try {
+        await TrackerErasureGateWriter.delete(
+          type,
+          id,
+          scope: scope,
+          verify: lease.checkCurrent,
+        );
+      } on StateError {
+        // The delete may have been applied while marking its journal row
+        // failed (the erasure marker stops compensation): the undo copy must
+        // not outlive the purge. A refusal (`BackupOperationCancelled`) or a
+        // pre-write error does not reach here and clears nothing.
+        await _eraseUndo(id);
+        rethrow;
+      }
+      // Dayanak §3: permanent erasure also removes the journal inverse data.
+      // Called whenever the delete happened (a cancelled lease must not leave
+      // the inverse behind for Recovery to resurrect). The delete commit has
+      // released its lock; the erasure marker (written before) refuses any
+      // re-write of this record in the gap between the two locks.
+      await _eraseUndo(id);
+      done.add(id);
+      lease.checkCurrent();
+    }
+    // Crash window / swallowed hook error: a record that already carries a
+    // permanent-erasure marker in this account may be gone from Hive while its
+    // sealed undo copy is still in the journal. Idempotent and cheap.
+    lease.checkCurrent();
+    if (HiveService.currentScope() != scope) {
+      throw const BackupOperationCancelled();
+    }
+    // Bounded: only markers whose record still holds undo bytes in the
+    // journal are touched (one read, no per-marker update otherwise).
+    final markers = <String>{
+      for (final m in HiveService.readTombstones())
+        if (m['permanent'] == true && m['id'] is String) m['id'] as String,
+    }..removeAll(done);
+    if (markers.isEmpty) return;
+    for (final id in await RecordErasureHook.pending(markers)) {
+      await _eraseUndo(id);
+      lease.checkCurrent();
     }
   }
+
+  static Future<void> _eraseUndo(String id) =>
+      RecordErasureHook.guard([id], () => RecordErasureHook.erased(id));
 
   /// Runs before ordinary sync, or from the explicit pending-erasure action.
   /// Never enables sync, uploads live content, changes auth, or uses service role.

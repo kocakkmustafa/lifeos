@@ -12,6 +12,7 @@ import 'package:lifeos/core/services/tracker_erasure_service.dart';
 import 'package:lifeos/core/storage/backup_lifecycle.dart';
 import 'package:lifeos/core/storage/hive_service.dart';
 import 'package:lifeos/core/storage/record_erasure_hook.dart';
+import 'package:lifeos/core/storage/record_write_lock.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -62,38 +63,45 @@ void main() {
     expect(erased, contains('tracker-a'));
   });
 
-  test('LIFE-099c2b2: silme + kanca kayıt kilidi altında çalışır', () async {
-    await seed('tracker-g', archived: true);
-    final guarded = <String>[];
-    var inside = false;
-    var hookInside = false;
-    var storedGoneInside = false;
-    RecordErasureHook.locker =
-        <T>(Iterable<String> ids, Future<T> Function() body) async {
-          guarded.addAll(ids);
-          inside = true;
-          try {
-            return await body();
-          } finally {
-            inside = false;
-          }
-        };
-    RecordErasureHook.handler = (id) async {
-      hookInside = inside;
-      storedGoneInside = !HiveService.readTrackers().any((m) => m['id'] == id);
-    };
-    addTearDown(() => RecordErasureHook.locker = null);
-    await TrackerErasureService.deleteArchived(['tracker-g']);
-    expect(guarded, ['tracker-g']);
-    expect(hookInside, isTrue);
-    expect(storedGoneInside, isTrue);
-  });
+  test(
+    'LIFE-099c2b2: erased kancası kayıt kilidi altında ve silmeden SONRA çalışır (silme kendi kilidini alır)',
+    () async {
+      await seed('tracker-g', archived: true);
+      final guarded = <String>[];
+      var inside = false;
+      var hookInside = false;
+      var storedGoneInside = false;
+      RecordErasureHook.locker =
+          <T>(Iterable<String> ids, Future<T> Function() body) async {
+            guarded.addAll(ids);
+            inside = true;
+            try {
+              return await body();
+            } finally {
+              inside = false;
+            }
+          };
+      RecordErasureHook.handler = (id) async {
+        hookInside = inside;
+        storedGoneInside = !HiveService.readTrackers().any(
+          (m) => m['id'] == id,
+        );
+      };
+      addTearDown(() => RecordErasureHook.locker = null);
+      await TrackerErasureService.deleteArchived(['tracker-g']);
+      expect(guarded, ['tracker-g']);
+      expect(hookInside, isTrue);
+      expect(storedGoneInside, isTrue);
+    },
+  );
 
   test(
     'LIFE-099c2b2: kilit beklerken hesap değişirse yeni hesabın kaydı silinmez',
     () async {
       await seed('tracker-x', archived: true);
-      RecordErasureHook.locker =
+      // LIFE-099c2c1: the content delete now takes the record lock itself
+      // (RecordWriteLock, no gate bound here); the wait is modelled there.
+      RecordWriteLock.locker =
           <T>(Iterable<String> ids, Future<T> Function() body) async {
             // Recovery kilidi bırakana dek beklerken hesap değişir; yeni
             // hesapta aynı kimlikli bir kayıt vardır.
@@ -101,7 +109,7 @@ void main() {
             await seed('tracker-x', archived: true);
             return body();
           };
-      addTearDown(() => RecordErasureHook.locker = null);
+      addTearDown(() => RecordWriteLock.locker = null);
       await expectLater(
         TrackerErasureService.deleteArchived(['tracker-x']),
         throwsA(isA<BackupOperationCancelled>()),
