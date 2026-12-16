@@ -161,10 +161,26 @@ final class BrainStore {
           removed++;
         }
       }
+      await _purgeOrphanVectors();
       return removed;
     } finally {
       _active.remove(finished);
       finished.complete();
+    }
+  }
+
+  /// Vectors whose cell row no longer exists belong to nobody and can be shown
+  /// to nobody; every account erasure sweeps them. A vector whose cell exists
+  /// (any owner, or the unclaimed archive) is never touched here.
+  Future<void> _purgeOrphanVectors() async {
+    if (_index case final EnumerableSemanticIndex index) {
+      await _sweepOrphans(index);
+    }
+  }
+
+  Future<void> _sweepOrphans(EnumerableSemanticIndex index) async {
+    for (final id in await index.vectorIds()) {
+      if (await _repository.cellById(id) == null) await _index.remove(id);
     }
   }
 
@@ -452,19 +468,55 @@ final class _SessionRepository
       });
 }
 
+/// A [SemanticIndex] that can list the cell ids it holds vectors for
+/// (needed for owner-scoped counting and orphan cleanup).
+abstract interface class EnumerableSemanticIndex {
+  Future<List<String>> vectorIds();
+}
+
 final class _SessionIndex implements SemanticIndex {
   _SessionIndex(this.session);
   final BrainSession session;
   SemanticIndex get _index => session._store._index;
 
+  bool _sees(Cell? cell) =>
+      cell != null &&
+      BrainCellOwnership.visibleTo(
+        cell,
+        session._financeOwnerRef,
+        session._store._legacyClaimant?.call(session._financeOwnerRef),
+      );
+
+  /// Only a cell this session sees may get a vector; the cell row is always
+  /// written before its vector, so the owner's own flow is unchanged.
   @override
   Future<void> put(String cellId, List<double> vector) =>
-      session._run(() => _index.put(cellId, vector));
+      session._run(() async {
+        final cell = await session._store._repository.cellById(cellId);
+        if (_sees(cell)) await _index.put(cellId, vector);
+      });
+
+  /// A vector of a cell another account owns is left alone. A vector with no
+  /// cell row is an orphan (nobody's) and may be dropped.
   @override
-  Future<void> remove(String cellId) =>
-      session._run(() => _index.remove(cellId));
+  Future<void> remove(String cellId) => session._run(() async {
+    final cell = await session._store._repository.cellById(cellId);
+    if (cell == null || _sees(cell)) await _index.remove(cellId);
+  });
+
   @override
-  Future<int> size() => session._run(_index.size);
+  Future<int> size() => session._run(() async {
+    if (_index case final EnumerableSemanticIndex ids) return _countSeen(ids);
+    return 0;
+  });
+
+  Future<int> _countSeen(EnumerableSemanticIndex index) async {
+    var count = 0;
+    for (final id in await index.vectorIds()) {
+      if (_sees(await session._store._repository.cellById(id))) count++;
+    }
+    return count;
+  }
 
   /// Hidden finance cells are removed from candidates; the index is asked
   /// for extra candidates so they do not consume the requested [k].
@@ -478,7 +530,7 @@ final class _SessionIndex implements SemanticIndex {
         final visible = <ScoredId>[];
         for (final candidate in candidates) {
           final cell = await repo.cellById(candidate.id);
-          if (cell != null &&
+          if (cell == null ||
               !BrainCellOwnership.visibleTo(cell, owner, claimant)) {
             continue;
           }

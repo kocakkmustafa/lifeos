@@ -219,4 +219,55 @@ void main() {
     expect(await repo.edgesOf('habit:old'), isEmpty);
     expect(await index.size(), 0);
   });
+
+  group('YENI-80b semantic index respects the cell owner', () {
+    test('B cannot overwrite or remove the vector of A cell', () async {
+      ScopeService.setCurrentUserId('a');
+      await store.session.repository.upsertCell(_cell('habit:1'));
+      await store.session.index.put('habit:1', [1, 0]);
+      ScopeService.setCurrentUserId('b');
+      final b = store.session;
+      await b.index.put('habit:1', [0, 1]);
+      await b.index.remove('habit:1');
+      ScopeService.setCurrentUserId('a');
+      final hit = (await store.session.index.nearest([1, 0])).single;
+      expect(hit.id, 'habit:1');
+      expect(hit.score, closeTo(1, 1e-9));
+    });
+
+    test('size counts only the vectors of visible cells', () async {
+      ScopeService.setCurrentUserId('a');
+      await store.session.repository.upsertCell(_cell('habit:1'));
+      await store.session.index.put('habit:1', [1, 0]);
+      ScopeService.setCurrentUserId('b');
+      final b = store.session;
+      await b.repository.upsertCell(_cell('habit:b'));
+      await b.index.put('habit:b', [0, 1]);
+      await index.put('orphan:1', [1, 1]);
+      expect(await b.index.size(), 1);
+    });
+
+    test('an orphan vector never shows up in nearest', () async {
+      await index.put('orphan:1', [1, 0]);
+      ScopeService.setCurrentUserId('a');
+      expect(await store.session.index.nearest([1, 0]), isEmpty);
+    });
+
+    test(
+      'purgeOwner removes owner vectors and orphans, keeps others',
+      () async {
+        ScopeService.setCurrentUserId('a');
+        await store.session.repository.upsertCell(_cell('habit:a'));
+        await store.session.index.put('habit:a', [1, 0]);
+        ScopeService.setCurrentUserId('b');
+        await store.session.repository.upsertCell(_cell('habit:b'));
+        await store.session.index.put('habit:b', [0, 1]);
+        await index.put('orphan:1', [1, 1]);
+        await store.purgeOwner('acct:a');
+        expect((await index.nearest([1, 1], k: 10)).map((c) => c.id).toList(), [
+          'habit:b',
+        ]);
+      },
+    );
+  });
 }

@@ -1,10 +1,14 @@
+import 'package:lifeos/features/brain/data/brain_store.dart';
 import 'package:lifeos/features/brain/domain/semantic_index.dart';
 
 /// Saf bellek-içi [SemanticIndex] (cosine brute-force) — test + GraphRAG
 /// mantığını ObjectBox-HNSW olmadan doğrulamak için. ObjectBox impl'i AYNI
 /// arayüzü uygular → GraphRagRetriever hiç değişmez.
-class InMemorySemanticIndex implements SemanticIndex {
+class InMemorySemanticIndex implements SemanticIndex, EnumerableSemanticIndex {
   final Map<String, List<double>> _vectors = {};
+
+  @override
+  Future<List<String>> vectorIds() async => _vectors.keys.toList();
 
   void clear() => _vectors.clear();
 
