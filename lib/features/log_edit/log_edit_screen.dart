@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import 'package:lifeos/core/services/app_refresh.dart';
 import 'package:lifeos/core/services/category_providers.dart';
+import 'package:lifeos/core/storage/write_failure.dart';
 import 'package:lifeos/core/utils/date_keys.dart';
 import 'package:lifeos/core/domain/category_models.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
@@ -310,7 +311,8 @@ class _EditFormState extends ConsumerState<_EditForm> {
   /// genel hata gösterir ve false döner (çağıran başarı yoluna gitmez).
   /// İstisna ayrıntısı gösterilmez/loglanmaz; yalnız tür adı.
   ///
-  /// Yalnız `StateError` ve `Exception` yakalanır; diğer `Error`'lar (TypeError
+  /// Yalnız `StateError`, `Exception` ve `HiveError` yakalanır
+  /// ([isUserVisibleWriteFailure]); diğer `Error`'lar (TypeError
   /// vb.) yeniden atılır (çökme raporlaması). [onFail] hata ekranından önce
   /// çalışır (kısmi başarıda yenileme için).
   Future<bool> _tryWrite(
@@ -321,7 +323,7 @@ class _EditFormState extends ConsumerState<_EditForm> {
       await write();
       return true;
     } catch (e) {
-      if (e is! StateError && e is! Exception) rethrow;
+      if (!isUserVisibleWriteFailure(e)) rethrow;
       debugPrint('log_edit: save failed (${e.runtimeType})');
       if (mounted) {
         onFail?.call();

@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lifeos/core/domain/category_models.dart';
 import 'package:lifeos/core/services/app_refresh.dart';
 import 'package:lifeos/core/services/category_providers.dart';
+import 'package:lifeos/core/storage/write_failure.dart';
 
 final pinnedTrackersProvider = Provider<List<Tracker>>((ref) {
   ref.watch(appRefreshProvider);
@@ -166,8 +167,9 @@ class QuickAddController extends Notifier<QuickAddState> {
     try {
       return await _addOne(tracker: tracker, date: date);
     } catch (e) {
-      // Yalnız StateError/Exception; diğer Error'lar (TypeError vb.) yayılır.
-      if (e is! StateError && e is! Exception) rethrow;
+      // Yalnız StateError/Exception/HiveError; diğer Error'lar (TypeError vb.)
+      // yayılır.
+      if (!isUserVisibleWriteFailure(e)) rethrow;
       // Ayrıntı/değer loglanmaz ve gösterilmez; yalnız tür adı.
       debugPrint('quick_add: write failed (${e.runtimeType})');
       return const QuickAddResult(

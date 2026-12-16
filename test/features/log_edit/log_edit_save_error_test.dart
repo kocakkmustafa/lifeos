@@ -278,6 +278,9 @@ void main() {
     );
 
     expect(HiveService.readTrackerEntries(), hasLength(1));
+    // Aynı anahtara iki yazım da tek satır bırakır; kapıya giden yazım
+    // sayısı korumanın asıl kanıtıdır.
+    expect(data.writes, 1);
   });
 
   testWidgets('log_edit: Error türü (ArgumentError) yakalanmaz, yayılır', (
