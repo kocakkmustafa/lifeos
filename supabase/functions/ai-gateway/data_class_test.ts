@@ -253,3 +253,25 @@ Deno.test("with the switch on, an unreadable consent record still fails closed w
   await res.body?.cancel();
   assert(res.status === 503 && f.state.reserves === 0, `${res.status}`);
 });
+
+Deno.test("declaration and text reading add up: declared health + finance text needs both", async () => {
+  const r = await post(["normal", "health"], {
+    text: "maaşım düştü",
+    sensitivity: "health",
+  });
+  assert(r.status === 403 && r.state.reserves === 0, `status ${r.status}`);
+  assert(JSON.stringify(r.body.missing) === '["finance"]', "missing");
+  // Declaring the detected class itself does not stand in for its grant.
+  const self = await post(["normal"], {
+    text: "maaşım düştü",
+    sensitivity: "finance",
+  });
+  assert(JSON.stringify(self.body.missing) === '["finance"]', "self");
+});
+
+Deno.test("with the switch on, an extraction task keeps its floor on plain text", async () => {
+  for (const task of ["journal_extract", "metrics_extract"]) {
+    const r = await post(["normal"], { task, text: "a quiet walk" });
+    assert(r.status === 403 && r.state.reserves === 0, `${task} ${r.status}`);
+  }
+});

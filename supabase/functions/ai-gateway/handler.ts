@@ -657,8 +657,9 @@ export function createAiGateway(deps: Dependencies) {
       ) throw new Error("shape");
       id = String(body.id);
       task = body.task as Task;
-      // Privacy class of what the text carries; an absent key means `normal`.
-      // The server never infers it from the text.
+      // Privacy class the client declares for the text; an absent key means
+      // `normal`. It can only add to the classes the server derives itself
+      // (task floor, and the text reading when AI_TEXT_CLASS_DETECT is on).
       if ("sensitivity" in body && !isSensitivity(body.sensitivity)) {
         throw new Error("shape");
       }
@@ -707,8 +708,9 @@ export function createAiGateway(deps: Dependencies) {
       const consent = checkedConsent(
         await deps.consentStatus(caller, CONSENT_VERSION),
       );
-      // The base class, the task's floor and the declared class: every one of
-      // them must be in the record (the declaration can only add to the set).
+      // The base class, the task's floor, the declared class and (when on) the
+      // classes read from the text: every one of them must be in the record
+      // (the declaration and the text reading can only add to the set).
       // The text reading (YENI-12) is operator-switched, default off: reading
       // the switch can never fail a request (an error counts as off).
       let readText = false;
