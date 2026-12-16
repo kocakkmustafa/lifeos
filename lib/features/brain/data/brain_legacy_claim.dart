@@ -33,7 +33,7 @@ abstract final class BrainLegacyClaim {
       return (claimant: stored[_ownerField] as String, final_: false);
     }
     final accounts = <String>{
-      if (GuestDataClaim.ownerOf(meta) case final owner?) owner,
+      ?GuestDataClaim.ownerOf(meta),
       if (currentScope != ScopeService.guestScope) currentScope,
     };
     if (accounts.length > 1) return (claimant: '', final_: true);

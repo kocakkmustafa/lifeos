@@ -110,6 +110,8 @@ class _Fixture {
     final repo = _ControlledRepository(db);
     final store = BrainStore(
       repository: repo, index: DriftSemanticIndex(db), erase: db.eraseAll,
+      // Cells are seeded raw (unstamped): a single-account device after upgrade.
+      legacyClaimant: (owner) => owner,
     );
     final container = ProviderContainer(overrides: [
       brainStoreProvider.overrideWithValue(store),
