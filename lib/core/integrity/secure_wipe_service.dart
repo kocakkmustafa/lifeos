@@ -14,7 +14,7 @@ import 'package:lifeos/core/storage/private_data_lifetime.dart';
 import 'package:lifeos/core/storage/hive_service.dart';
 import 'package:lifeos/core/security/hive_encryption_service.dart';
 import 'package:lifeos/core/services/supabase_service.dart';
-import 'package:lifeos/core/services/scope_service.dart';
+import 'package:lifeos/core/services/account_switch_barrier.dart';
 import 'package:lifeos/core/utils/completion_tracker.dart';
 import 'package:lifeos/core/storage/private_preferences_erasure.dart';
 
@@ -79,7 +79,8 @@ class SecureWipeService {
             throw StateError('Recovery session erasure was not confirmed');
           }
         }
-        ScopeService.setCurrentUserId(null);
+        // YENİ-66a: süren kalıcı silme bitene (en çok bariyer süresi) dek bekler.
+        await AccountSwitchBarrier.switchTo(null);
         await BackupLifecycle.deleteManagedFiles(documentsDir: documentsDir);
         // 1. Delete DB files (main Drift + Brain — see DatabaseFileWipe for
         // why this list lives in one shared place).

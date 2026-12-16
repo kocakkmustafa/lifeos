@@ -4,6 +4,8 @@
 /// İşleyici yoksa (test, erken açılış) sessiz geçer; hata silmeyi düşürmez.
 library;
 
+import 'package:lifeos/core/services/account_switch_barrier.dart';
+
 typedef RecordErasureHandler = Future<void> Function(String recordId);
 
 abstract final class RecordErasureHook {
@@ -18,10 +20,14 @@ abstract final class RecordErasureHook {
   /// Kaydı silen bölüm + [erased] BU sarmalın içinde olmalı: Recovery aynı
   /// kayıt için araya girip silinmiş kaydı geri yazamaz. İç içe aynı kimlikle
   /// çağrılmaz (kilit yeniden girişli değildir).
+  ///
+  /// YENİ-66a: gövde hesap değişimi bariyerini tutar (kilitten ÖNCE girilir:
+  /// kilidi tutan her iş bariyere zaten girmiştir, geçiş kilitlenmez).
   static Future<T> guard<T>(Iterable<String> ids, Future<T> Function() body) {
     final l = locker;
-    if (l == null) return body();
-    return l<T>(ids, body);
+    return AccountSwitchBarrier.hold<T>(
+      () => l == null ? body() : l<T>(ids, body),
+    );
   }
 
   /// Kayıt kalıcı silindikten sonra çağrılır. Asla fırlatmaz.
