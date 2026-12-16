@@ -66,6 +66,15 @@ void main() {
     expect(await HiveService.clearScopeData('scope-a'), 0);
   });
 
+  // YENI-80a: account deletion removes only that account's memory facts.
+  test('clears only the target scope memory facts', () async {
+    final box = await EncryptedBoxOpener.open<Map>('ai_memory_facts');
+    await box.put('scope-a::1', {'id': '1', 'content': 'a'});
+    await box.put('scope-b::2', {'id': '2', 'content': 'b'});
+    await HiveService.clearScopeData('scope-a');
+    expect(box.keys, ['scope-b::2']);
+  });
+
   // LIFE-DEL-01: secure_settings closed is safe only when no file is on disk.
   test('closed secure_settings with a file on disk fails closed', () async {
     await HiveService.writeSecureSetting(

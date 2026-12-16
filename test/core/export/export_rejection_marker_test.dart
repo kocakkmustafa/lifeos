@@ -39,8 +39,9 @@ void main() {
       deletedAt: '2026-10-01T00:00:00Z',
       derivedKey: 'marker-key-sleep-mood',
     ).toRejectionMarker();
-    await box.put(live.id, live.toMap());
-    await box.put(marker.id, marker.toMap());
+    // YENI-80a: facts are keyed '<scope>::<id>' (guest scope here).
+    await box.put('guest::${live.id}', live.toMap());
+    await box.put('guest::${marker.id}', marker.toMap());
 
     final svc = FullExportService(
       databases: const {},
