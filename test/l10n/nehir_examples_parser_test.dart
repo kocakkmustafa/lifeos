@@ -51,4 +51,19 @@ void main() {
       }
     });
   }
+
+  // YENI-70c: her dilin nehirExample3'ü, Türkçe örnekle aynı konu ve dönemi
+  // vermeli (garanti + yaklaşan).
+  test('nehirExample3: her dil Türkçe ile aynı konu ve dönem', () {
+    final tr = lookupAppLocalizations(const Locale('tr'));
+    final want = MemoryQuestionParser.parse(tr.nehirExample3, now)!;
+    for (final locale in AppLocalizations.supportedLocales) {
+      final tag = locale.toLanguageTag();
+      final text = lookupAppLocalizations(locale).nehirExample3;
+      final got = MemoryQuestionParser.parse(text, now);
+      expect(got, isNotNull, reason: '$tag "$text"');
+      expect(got!.topic, want.topic, reason: '$tag "$text" konu');
+      expect(got.period, want.period, reason: '$tag "$text" dönem');
+    }
+  });
 }

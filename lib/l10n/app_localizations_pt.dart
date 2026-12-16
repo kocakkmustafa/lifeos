@@ -1,6 +1,5 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
-
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -14448,7 +14447,8 @@ class AppLocalizationsPt extends AppLocalizations {
   String get nehirExample2 => 'My bills in the next 14 days?';
 
   @override
-  String get nehirExample3 => 'Any device with a warranty ending soon?';
+  String get nehirExample3 =>
+      'Algum aparelho com a garantia vencendo em breve?';
 
   @override
   String get nehirMood => 'Humor';
@@ -30779,7 +30779,8 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   String get nehirExample2 => 'My bills in the next 14 days?';
 
   @override
-  String get nehirExample3 => 'Any device with a warranty ending soon?';
+  String get nehirExample3 =>
+      'Algum aparelho com a garantia vencendo em breve?';
 
   @override
   String get nehirMood => 'Humor';
