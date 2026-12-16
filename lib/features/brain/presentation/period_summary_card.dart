@@ -7,6 +7,8 @@
 /// hepsi kapalı sayılır.
 library;
 
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
@@ -225,7 +227,7 @@ String _num(AppLocalizations l, double v) {
 /// İki ortalamanın farkı kayan nokta gürültüsünden büyük mü. 0,1 + 0,2 gibi
 /// toplamlar tam sayıya inmez; "+3E-17" gibi bir değişim gösterilmez.
 bool _realChange(double delta, double a, double b) {
-  final scale = [1.0, a.abs(), b.abs()].reduce((x, y) => x > y ? x : y);
+  final scale = math.max(1.0, math.max(a.abs(), b.abs()));
   return delta.abs() > scale * 1e-9;
 }
 
