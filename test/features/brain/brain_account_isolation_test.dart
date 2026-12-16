@@ -175,6 +175,25 @@ void main() {
     },
   );
 
+  test('A signed out before upgrade, B signs in first: B gets nothing', () {
+    final meta = {
+      'scopes': {
+        'a': {
+          'entitlement': {'tier': 'x'},
+        },
+        'guest': {'k': 1},
+        'empty': <String, dynamic>{},
+      },
+    };
+    final b = BrainLegacyClaim.decide(meta: meta, currentScope: 'b');
+    expect(b.claimant, '');
+    // Only A known and A active: A claims.
+    expect(
+      BrainLegacyClaim.decide(meta: meta, currentScope: 'a').claimant,
+      'acct:a',
+    );
+  });
+
   test('claim resolver fails closed without readable app_meta', () {
     // Hive is not initialised in unit tests: hidden, nothing written, no throw.
     expect(BrainLegacyClaim.resolve('acct:a'), isNull);

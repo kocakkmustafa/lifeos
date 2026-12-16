@@ -24,6 +24,22 @@ abstract final class BrainLegacyClaim {
   static const metaKey = GuestDataClaim.brainLegacyMetaKey;
   static const _ownerField = 'owner';
 
+  /// Account scopes that already keep data on this device: the keys of the
+  /// per-scope `app_meta` slices (`HiveService.writeScopedMeta`) that hold
+  /// something. An account that signed out before the upgrade still shows up.
+  static Iterable<String> _scopesWithData(Map<String, dynamic> meta) {
+    final scopes = meta['scopes'];
+    if (scopes is! Map) return const [];
+    return [
+      for (final e in scopes.entries)
+        if (e.key is String &&
+            e.key != ScopeService.guestScope &&
+            e.value is Map &&
+            (e.value as Map).isNotEmpty)
+          e.key as String,
+    ];
+  }
+
   /// Pure decision. Returns the claimant ref ('' = nobody) and whether it is
   /// final (to be persisted).
   static ({String claimant, bool final_}) decide({
@@ -36,6 +52,7 @@ abstract final class BrainLegacyClaim {
     }
     final accounts = <String>{
       ?GuestDataClaim.ownerOf(meta),
+      ..._scopesWithData(meta),
       if (currentScope != ScopeService.guestScope) currentScope,
     };
     if (accounts.length > 1) return (claimant: '', final_: true);
