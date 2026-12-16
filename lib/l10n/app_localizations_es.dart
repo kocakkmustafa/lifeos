@@ -14079,6 +14079,63 @@ class AppLocalizationsEs extends AppLocalizations {
   String get lifeStringsSuggestionTag => 'Sugerencia';
 
   @override
+  String get yasamStringsSections => 'Sections';
+
+  @override
+  String get yasamStringsAlignmentBarLabel => 'Today\'s alignment';
+
+  @override
+  String get yasamStringsGoalIntroTitle => 'Goal setting has left the screen';
+
+  @override
+  String get yasamStringsGoalIntroBody =>
+      'Setting goals by chat is coming soon. For now this screen shows your saved goals.';
+
+  @override
+  String get yasamStringsGoalSafetyNote =>
+      'Setting a goal is not a medical or psychological assessment. If you are thinking of harming yourself, chat points you to a helpline; in an emergency call your local emergency number.';
+
+  @override
+  String get yasamStringsGoalsSaved => 'Saved goals';
+
+  @override
+  String get yasamStringsGoalsNoneSaved => 'No saved goals yet.';
+
+  @override
+  String get yasamStringsHabitsTitle => 'Your habits';
+
+  @override
+  String get yasamStringsHabitsEmpty => 'No habits yet.';
+
+  @override
+  String yasamStringsStreakDays(int n) {
+    return '$n d';
+  }
+
+  @override
+  String get yasamStringsHabitDoneToday => 'Done today';
+
+  @override
+  String get yasamStringsHabitNotYet => 'Not yet today';
+
+  @override
+  String yasamStringsWeekOf(int w) {
+    return 'Week $w / 12';
+  }
+
+  @override
+  String get yasamStringsQpGoals => 'Goals';
+
+  @override
+  String get yasamStringsQpEmptyBody => 'There is no plan for this quarter.';
+
+  @override
+  String get yasamStringsQpTimeline => 'Milestones';
+
+  @override
+  String get yasamStringsQpNoMilestones => 'No milestones yet.';
+
+  @override
   String get benStringsSettingsTitle => 'Me';
 
   @override
@@ -29502,6 +29559,63 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
 
   @override
   String get lifeStringsSuggestionTag => 'Sugerencia';
+
+  @override
+  String get yasamStringsSections => 'Sections';
+
+  @override
+  String get yasamStringsAlignmentBarLabel => 'Today\'s alignment';
+
+  @override
+  String get yasamStringsGoalIntroTitle => 'Goal setting has left the screen';
+
+  @override
+  String get yasamStringsGoalIntroBody =>
+      'Setting goals by chat is coming soon. For now this screen shows your saved goals.';
+
+  @override
+  String get yasamStringsGoalSafetyNote =>
+      'Setting a goal is not a medical or psychological assessment. If you are thinking of harming yourself, chat points you to a helpline; in an emergency call your local emergency number.';
+
+  @override
+  String get yasamStringsGoalsSaved => 'Saved goals';
+
+  @override
+  String get yasamStringsGoalsNoneSaved => 'No saved goals yet.';
+
+  @override
+  String get yasamStringsHabitsTitle => 'Your habits';
+
+  @override
+  String get yasamStringsHabitsEmpty => 'No habits yet.';
+
+  @override
+  String yasamStringsStreakDays(int n) {
+    return '$n d';
+  }
+
+  @override
+  String get yasamStringsHabitDoneToday => 'Done today';
+
+  @override
+  String get yasamStringsHabitNotYet => 'Not yet today';
+
+  @override
+  String yasamStringsWeekOf(int w) {
+    return 'Week $w / 12';
+  }
+
+  @override
+  String get yasamStringsQpGoals => 'Goals';
+
+  @override
+  String get yasamStringsQpEmptyBody => 'There is no plan for this quarter.';
+
+  @override
+  String get yasamStringsQpTimeline => 'Milestones';
+
+  @override
+  String get yasamStringsQpNoMilestones => 'No milestones yet.';
 
   @override
   String get benStringsSettingsTitle => 'Me';
