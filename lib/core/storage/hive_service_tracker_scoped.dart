@@ -46,6 +46,12 @@ abstract final class _TrackerScoped {
     return v == null ? null : Map<String, dynamic>.from(v);
   }
 
+  /// Mezar taşı okuması, kapsam AÇIKÇA verilir (salt okuma).
+  static Map<String, dynamic>? readTombstone(String scope, String id) {
+    final v = HiveService._tombstonesBox.get(HiveService._scopedKey(scope, id));
+    return v == null ? null : Map<String, dynamic>.from(v);
+  }
+
   static Future<void> put(
     String box,
     String scope,

@@ -113,6 +113,7 @@ abstract final class TrackerEntryGateWriter {
     required int? occurredAt,
     required Future<void> Function() direct,
     Map<String, dynamic> Function()? freshStored,
+    void Function()? guardForward,
   }) async {
     final target = TrackerHiveExecutor.target(box, scope, id);
     final now = DateTime.now().millisecondsSinceEpoch;
@@ -143,15 +144,22 @@ abstract final class TrackerEntryGateWriter {
       for (final s in plan.steps)
         if (s.store == StoreKind.hive && s.target == target) s.payload,
     ];
+    bool isForward(StoreKind store, String t, Map<String, Object?> payload) =>
+        store == StoreKind.hive &&
+        t == target &&
+        forward.any((p) => identical(p, payload));
     final tracked = _JournalWriteTracker(
       ex,
-      freshPayloadFor: (store, t, payload) =>
-          freshStored != null &&
-              store == StoreKind.hive &&
-              t == target &&
-              forward.any((p) => identical(p, payload))
-          ? Map<String, Object?>.from(freshStored())
-          : null,
+      freshPayloadFor: (store, t, payload) {
+        if (!isForward(store, t, payload)) return null;
+        // LIFE-099c2b9: kilit içinde, ileri adım yazılırken (await yok) —
+        // uçuştaki upsert araya giren silmeyi diriltmesin. Exception atmalı
+        // (Error değil): kapı yalnız Exception'ı telafi eder.
+        guardForward?.call();
+        return freshStored == null
+            ? null
+            : Map<String, Object?>.from(freshStored());
+      },
     );
     try {
       result = await WriteGate.commit(plan, tracked);
