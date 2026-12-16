@@ -1,4 +1,4 @@
-import * as jose from "https://deno.land/x/jose@v5.9.6/index.ts";
+import * as jose from "npm:jose@5.9.6";
 import { createPushOidcVerifier, type PushOidcConfiguration } from "./oidc.ts";
 
 const audience = "https://lifeos.example/functions/v1/google-rtdn";

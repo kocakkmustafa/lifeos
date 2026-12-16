@@ -22,7 +22,7 @@
 //   - Service auth:    https://developers.google.com/identity/protocols/oauth2/service-account
 
 import { createClient } from "npm:@supabase/supabase-js@2.45.4";
-import * as jose from "https://deno.land/x/jose@v5.9.6/index.ts";
+import * as jose from "npm:jose@5.9.6";
 
 import { serviceKeyFor } from "../_shared/service_key.ts";
 import type { GoogleServiceAccountKey } from "../_shared/types.ts";
