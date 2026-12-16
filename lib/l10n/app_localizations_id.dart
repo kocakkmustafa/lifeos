@@ -1373,6 +1373,87 @@ class AppLocalizationsId extends AppLocalizations {
   String get brainCycleTodaysPhase => 'FASE HARI INI';
 
   @override
+  String saglikDetayStringsBloodLastTest(String date) {
+    return 'Latest test · $date';
+  }
+
+  @override
+  String get saglikDetayStringsBloodValuesWord => 'values';
+
+  @override
+  String saglikDetayStringsBloodReference(
+    String low,
+    String high,
+    String unit,
+  ) {
+    return 'reference $low–$high $unit';
+  }
+
+  @override
+  String get saglikDetayStringsThisValue => 'This value';
+
+  @override
+  String get saglikDetayStringsConsultTag => 'Talk to a doctor';
+
+  @override
+  String get saglikDetayStringsRecoveryToday => 'Recovery · today';
+
+  @override
+  String get saglikDetayStringsFactors => 'Factors';
+
+  @override
+  String get saglikDetayStringsRecoveryEmptyBody =>
+      'Recovery appears here once sleep, HRV or heart-rate data is available.';
+
+  @override
+  String get saglikDetayStringsStressDailyEmpty => 'No stress entries yet.';
+
+  @override
+  String get saglikDetayStringsAnalysisHeroLabel => 'Analysis · latest';
+
+  @override
+  String saglikDetayStringsAnalysisHeroCaption(int perf, int def) {
+    return '$perf performance · $def nutrition and metabolic';
+  }
+
+  @override
+  String get saglikDetayStringsAnalysisCountWord => 'insights';
+
+  @override
+  String get saglikDetayStringsSeverityAlert => 'Alert';
+
+  @override
+  String get saglikDetayStringsSeverityWarning => 'Attention';
+
+  @override
+  String get saglikDetayStringsSeverityNudge => 'Suggestion';
+
+  @override
+  String get saglikDetayStringsSeverityInfo => 'Info';
+
+  @override
+  String get saglikDetayStringsProgramTrainingTab => 'Training';
+
+  @override
+  String get saglikDetayStringsProgramNutritionTab => 'Nutrition';
+
+  @override
+  String get saglikDetayStringsProgramMedsTab => 'Meds';
+
+  @override
+  String get saglikDetayStringsProgramRoutineTab => 'Routine';
+
+  @override
+  String get saglikDetayStringsProgramReadOnlyNote =>
+      'This screen shows your saved program. Changing it by chat is coming soon.';
+
+  @override
+  String get saglikDetayStringsProgramActive => 'Active';
+
+  @override
+  String get saglikDetayStringsProgramPaused => 'Paused';
+
+  @override
   String get brainCycleEdit => 'Edit';
 
   @override
@@ -1839,6 +1920,126 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get educationTaskDetailTodayActivity => 'AKTIVITAS HARI INI';
+
+  @override
+  String get saglikStringsSleepDetail => 'Sleep details';
+
+  @override
+  String get saglikStringsWeek => 'Week';
+
+  @override
+  String get saglikStringsMonth => 'Month';
+
+  @override
+  String saglikStringsSleepAvgLabel(int days) {
+    return 'Last $days nights · average';
+  }
+
+  @override
+  String get saglikStringsSleepBest => 'Best';
+
+  @override
+  String get saglikStringsSleepShortest => 'Shortest';
+
+  @override
+  String saglikStringsSleepChartTitle(int days) {
+    return 'Last $days nights';
+  }
+
+  @override
+  String get saglikStringsSleepTarget7 => 'target 7 h';
+
+  @override
+  String get saglikStringsLastNight => 'Last night';
+
+  @override
+  String get saglikStringsSleepTotal => 'Time asleep';
+
+  @override
+  String get saglikStringsSleepInBed => 'In bed';
+
+  @override
+  String get saglikStringsSleepAwake => 'Awake';
+
+  @override
+  String saglikStringsLastRecordOf(int day, int month) {
+    return 'Last record · $month/$day';
+  }
+
+  @override
+  String get saglikStringsSleepEfficiency => 'Efficiency';
+
+  @override
+  String get saglikStringsSleepEmpty =>
+      'No sleep records yet. You can tell the chat.';
+
+  @override
+  String saglikStringsSleepInsightBelow(int pct) {
+    return 'Your average sleep this period is $pct% below your target.';
+  }
+
+  @override
+  String saglikStringsSleepInsightMeets(int nights) {
+    return 'The average of $nights recorded nights is at or above your target.';
+  }
+
+  @override
+  String get saglikStringsHourUnit => 'h';
+
+  @override
+  String get saglikStringsMinUnit => 'min';
+
+  @override
+  String get saglikStringsNoData => 'No data yet.';
+
+  @override
+  String get saglikStringsStressFactors => 'Factors';
+
+  @override
+  String get saglikStringsStressNoInputsNote =>
+      'The score uses data from your device and records only; missing factors count with a default value.';
+
+  @override
+  String get saglikStringsMedsTaken => 'Taken';
+
+  @override
+  String get saglikStringsMedsPending => 'Pending';
+
+  @override
+  String get saglikStringsMedsEmpty =>
+      'No medication or supplement plan for today.';
+
+  @override
+  String get saglikStringsMealsEmpty => 'No meal plan for today.';
+
+  @override
+  String get saglikStringsWaterToday => 'Water · today';
+
+  @override
+  String get saglikStringsWaterEmpty => 'No water records for today yet.';
+
+  @override
+  String get saglikStringsWaterLogs => 'Today\'s records';
+
+  @override
+  String saglikStringsWaterGoal(int ml) {
+    return 'Goal $ml ml';
+  }
+
+  @override
+  String get saglikStringsWorkoutRest => 'Today is a rest day.';
+
+  @override
+  String get saglikStringsProgramToday => 'Today\'s program';
+
+  @override
+  String get saglikStringsCardioEmpty => 'No cardio plan for today.';
+
+  @override
+  String get saglikStringsStretchEmpty => 'No stretch plan for today.';
+
+  @override
+  String get saglikStringsDone => 'Done';
 
   @override
   String educationTaskDetailHistoryProgress(Object percent, Object minutes) {

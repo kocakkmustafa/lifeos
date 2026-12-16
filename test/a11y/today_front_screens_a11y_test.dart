@@ -4,6 +4,7 @@
 // ölçeğinde taşma yok. HealthFrontPage uyku ekranı üzerinden kapsanır. Ağ yok;
 // bellek içi sahte depolar, geçici şifreli Hive.
 import 'dart:io';
+import 'dart:math' as math;
 
 import 'package:drift/native.dart';
 import 'package:flutter/material.dart';
@@ -34,6 +35,7 @@ import 'package:lifeos/features/today/presentation/screens/mood_tracker_screen.d
 import 'package:lifeos/features/today/presentation/screens/sleep_front_screen.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/shared/design/app_theme.dart';
+import 'package:lifeos/shared/design/semantic_colors.dart';
 
 import '../features/ui04/ui04_harness.dart'
     show MemoryEntries, seedSleep, ui04Today;
@@ -267,13 +269,140 @@ void main() {
           hasTapAction: true,
         ),
       );
-      // Bilinen açık (LIFE-019b P3): seçili çip ve seçici yazısı kendi renginde
-      // (ör. yeşil) açık temada ~4.08 karşıtlıkta; renk tasarım kararı, ayrı iş.
     } finally {
       await _bosalt(t);
       h.dispose();
     }
   });
+
+  // LIFE-019b (kurucu kararı 2026-12-16): seçili duygu/tetikleyici çipinin
+  // yazısı açık temada en az 4.5 karşıtlıkta. Hesap: çip zemini (rengin %15'i)
+  // bgInset üstünde (temsilî kart zemini; aurora ışımasının tepesinde kart
+  // biraz daha koyu olabilir, en kötü hesap ~4.87). Gerçek zemin sondaki
+  // piksel ölçümüyle (stableTextContrastGuideline) ayrıca denetlenir.
+  testWidgets('Ruh hâli: seçili çip yazısı açık temada en az 4.5 karşıtlık', (
+    t,
+  ) async {
+    final h = t.ensureSemantics();
+    try {
+      await _ekranlar['Ruh hâli']!(t, koyu: false, olcek: 1);
+      final etiketler = [
+        _tr.todayMoodEmotionHappy,
+        _tr.todayMoodEmotionPeaceful,
+        _tr.todayMoodEmotionMotivated,
+        _tr.todayMoodEmotionWorried,
+        _tr.todayMoodEmotionStressed,
+        _tr.todayMoodEmotionTired,
+        _tr.todayMoodEmotionSad,
+        _tr.todayMoodEmotionAngry,
+        _tr.todayMoodEmotionFocused,
+        _tr.todayMoodEmotionJoyful,
+        _tr.todayMoodEmotionGrateful,
+        _tr.todayMoodEmotionAnxious,
+        _tr.todayMoodTriggerWork,
+      ];
+      for (final e in etiketler) {
+        final f = find.text(e);
+        await t.ensureVisible(f);
+        await t.tap(f);
+        await _bekle(t);
+        expect(
+          t.getSemantics(f),
+          matchesSemantics(
+            label: e,
+            isButton: true,
+            hasSelectedState: true,
+            isSelected: true,
+            hasTapAction: true,
+          ),
+        );
+      }
+      final zemin = LifePalette.light.bgInset;
+      for (final e in etiketler) {
+        final yazi = t.widget<Text>(find.text(e)).style!.color!;
+        final kutu = t.widget<AnimatedContainer>(
+          find.ancestor(
+            of: find.text(e),
+            matching: find.byType(AnimatedContainer),
+          ),
+        );
+        final cipZemini = (kutu.decoration! as BoxDecoration).color!;
+        final arka = Color.alphaBlend(cipZemini, zemin);
+        final a = yazi.computeLuminance();
+        final b = arka.computeLuminance();
+        final oran = (math.max(a, b) + 0.05) / (math.min(a, b) + 0.05);
+        expect(oran, greaterThanOrEqualTo(4.5), reason: '$e: $oran');
+      }
+      // Gerçek piksel ölçümü: seçili çiplerle ekran karşıtlık kılavuzunu geçer.
+      await expectLater(t, meetsGuideline(stableTextContrastGuideline));
+    } finally {
+      await _bosalt(t);
+      h.dispose();
+    }
+  });
+
+  // LIFE-019b (Üst kararı 2026-12-16, çip kararının aynı ilkesi): 5'li ruh hâli
+  // seçicisinde seçili yazı açık temada en az 4.5 karşıtlıkta; koyu temada
+  // yazı kendi renginde (çerçeve rengiyle aynı) kalır. Zemin hesabı çip
+  // testindeki gibi bgInset üstünde rengin %15'i.
+  for (final koyu in [false, true]) {
+    testWidgets(
+      'Ruh hâli: seçili seçici yazısı (${koyu ? 'koyu: renk aynı' : 'açık: en az 4.5'})',
+      (t) async {
+        final h = t.ensureSemantics();
+        try {
+          await _ekranlar['Ruh hâli']!(t, koyu: koyu, olcek: 1);
+          final zemin = (koyu ? LifePalette.dark : LifePalette.light).bgInset;
+          for (var mood = 1; mood <= 5; mood++) {
+            final hedef = find.byKey(ValueKey('mood-form-mood-$mood'));
+            await t.ensureVisible(hedef);
+            await t.tap(hedef);
+            await _bekle(t);
+            final yazi = t
+                .widget<Text>(
+                  find.descendant(
+                    of: hedef,
+                    matching: find.byWidgetPredicate(
+                      (w) =>
+                          w is Text &&
+                          w is! RichText &&
+                          w.data != null &&
+                          w.style?.fontSize == 10,
+                    ),
+                  ),
+                )
+                .style!
+                .color!;
+            final kutu = t.widget<AnimatedContainer>(
+              find.descendant(
+                of: hedef,
+                matching: find.byType(AnimatedContainer),
+              ),
+            );
+            final dekor = kutu.decoration! as BoxDecoration;
+            final cerceve = (dekor.border! as Border).top.color;
+            if (koyu) {
+              expect(yazi, cerceve, reason: 'mood $mood');
+              continue;
+            }
+            final arka = Color.alphaBlend(dekor.color!, zemin);
+            final a = yazi.computeLuminance();
+            final b = arka.computeLuminance();
+            final oran = (math.max(a, b) + 0.05) / (math.min(a, b) + 0.05);
+            expect(
+              oran,
+              greaterThanOrEqualTo(4.5),
+              reason: 'mood $mood: $oran',
+            );
+          }
+          await expectLater(t, meetsGuideline(stableTextContrastGuideline));
+        } finally {
+          await _bosalt(t);
+          h.dispose();
+        }
+      },
+    );
+  }
 
   for (final e in _ekranlar.entries) {
     for (final koyu in [false, true]) {
