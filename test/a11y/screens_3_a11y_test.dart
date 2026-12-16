@@ -23,9 +23,16 @@ import 'package:lifeos/shared/design/app_theme.dart';
 import '../support/stable_text_contrast_guideline.dart';
 
 Widget _uygulama(Widget home, {required bool koyu, required double olcek}) {
+  // Ekran ikinci rotadadır: `showBack` geri düğmesi (canPop) çizilir ve
+  // kılavuzlara girer.
   final router = GoRouter(
+    initialLocation: '/ekran',
     routes: [
-      GoRoute(path: '/', builder: (_, _) => home),
+      GoRoute(
+        path: '/',
+        builder: (_, _) => const Scaffold(body: Text('kok')),
+        routes: [GoRoute(path: 'ekran', builder: (_, _) => home)],
+      ),
       GoRoute(
         path: '/chat',
         builder: (_, _) => const Scaffold(body: Text('chat-page')),
@@ -84,6 +91,7 @@ _Pompa _ekran(Widget Function() ekran, void Function() kanit) =>
       addTearDown(t.view.reset);
       await t.pumpWidget(_uygulama(ekran(), koyu: koyu, olcek: olcek));
       await _bekle(t);
+      expect(find.byType(IconButton), findsWidgets, reason: 'geri düğmesi');
       kanit();
     };
 
@@ -107,8 +115,9 @@ final _ekranlar = <String, _Pompa>{
     () => expect(find.text('kendi sözlerim'), findsOneWidget),
   ),
   'Meditasyon programları': _ekran(() => const MeditationProgramsScreen(), () {
-    expect(find.text('Meditasyon'), findsWidgets);
-    expect(find.byType(InkWell), findsWidgets);
+    // İlk ve son program satırı çizilmiş olmalı.
+    expect(find.textContaining('7 Günlük Mindfulness'), findsWidgets);
+    expect(find.textContaining('Vipassana (Insight)'), findsWidgets);
   }),
   'Vizyon ayrıntısı': _ekran(
     () => VisionDetailScreen(vision: _vizyon),
