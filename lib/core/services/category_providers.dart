@@ -10,6 +10,7 @@ import 'package:lifeos/core/services/premium_service.dart';
 import 'package:lifeos/core/storage/backup_lifecycle.dart';
 import 'package:lifeos/core/storage/tracker_mutations.dart';
 import 'package:lifeos/data/repositories/tracker_entry_gate_writer.dart';
+import 'package:lifeos/data/repositories/tracker_gate_writer.dart';
 import 'package:lifeos/data/repositories/tracker_plan_gate_writer.dart';
 import 'package:lifeos/domain/write_gate/write_types.dart';
 
@@ -411,9 +412,13 @@ class TrackerWriter {
               freeActiveLimit) {
         throw const TrackerLimitReached();
       }
-      await HiveService.writeTrackers({
-        for (final tracker in updated) tracker.id: tracker.toMap(),
-      });
+      // LIFE-099c2b8: izci kaydı yazımı tek yazma kapısından (kapı yoksa eski
+      // toplu yol).
+      await TrackerGateWriter.writeAll(
+        {for (final tracker in updated) tracker.id: tracker.toMap()},
+        existingIds: current.keys.toSet(),
+        beforeEach: lease.checkCurrent,
+      );
       lease.checkCurrent();
       return updated;
     });
@@ -528,22 +533,7 @@ class TrackerWriter {
         .where((e) => e.trackerId == id && !e.isDeleted)
         .toList();
     for (final entry in entries) {
-      final updatedEntry = TrackerEntry(
-        id: entry.id,
-        trackerId: entry.trackerId,
-        occurredAt: entry.occurredAt,
-        entryDate: entry.entryDate,
-        valueNum: entry.valueNum,
-        valueBool: entry.valueBool,
-        valueText: entry.valueText,
-        note: entry.note,
-        meta: entry.meta,
-        createdAtEpochMs: entry.createdAtEpochMs,
-        updatedAtEpochMs: DateTime.now().millisecondsSinceEpoch,
-        deviceId: deviceId,
-        isDeleted: true,
-      );
-      await HiveService.writeTrackerEntry(entry.id, updatedEntry.toMap());
+      // LIFE-099c2b8: yumuşak silme zaten deleteEntry ile kapıdan yazılır.
       await TrackerEntryWriter.deleteEntry(entry.id);
     }
     final updated = Tracker(
@@ -561,7 +551,7 @@ class TrackerWriter {
       createdAtEpochMs: existing.createdAtEpochMs,
       updatedAtEpochMs: DateTime.now().millisecondsSinceEpoch,
     );
-    await HiveService.writeTracker(id, updated.toMap());
+    await TrackerGateWriter.write(id, updated.toMap(), op: WriteOp.update);
     await SyncService.scheduleSync();
   }
 

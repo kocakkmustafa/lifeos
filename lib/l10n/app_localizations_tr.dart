@@ -13895,6 +13895,63 @@ class AppLocalizationsTr extends AppLocalizations {
   String get lifeStringsSuggestionTag => 'Öneri';
 
   @override
+  String get benStringsSettingsTitle => 'Ben';
+
+  @override
+  String get benStringsForget => 'Unut';
+
+  @override
+  String get benStringsAddFact => 'Ekle';
+
+  @override
+  String get benStringsSelected => 'Seçili';
+
+  @override
+  String get benStringsProfileSummaryLabel => 'Profil özeti';
+
+  @override
+  String get benStringsSaving => 'Kaydediliyor';
+
+  @override
+  String get benStringsPlanSelected => 'seçili';
+
+  @override
+  String get benStringsPlanNotSelected => 'seçili değil';
+
+  @override
+  String get benStringsLastBackup => 'Son yedek';
+
+  @override
+  String get benStringsNoBackupYet => 'Henüz yedek yok';
+
+  @override
+  String get benStringsOnThisDevice => 'Bu cihazda';
+
+  @override
+  String get benStringsDays7 => '7 gün';
+
+  @override
+  String get benStringsDays30 => '30 gün';
+
+  @override
+  String get benStringsArchivedSection => 'Arşivlenenler';
+
+  @override
+  String get benStringsSupportSection => 'Destek';
+
+  @override
+  String get benStringsExportSection => 'Dışa aktarma';
+
+  @override
+  String get benStringsLogsLevelSection => 'Düzey';
+
+  @override
+  String get benStringsLogsActionsSection => 'İşlemler';
+
+  @override
+  String get benStringsLogsEntriesSection => 'Kayıtlar';
+
+  @override
   String get financeForecastTitle => 'Önümüzdeki 30/90 gün';
 
   @override

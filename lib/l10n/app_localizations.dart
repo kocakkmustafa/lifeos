@@ -24657,6 +24657,120 @@ abstract class AppLocalizations {
   /// **'Suggestion'**
   String get lifeStringsSuggestionTag;
 
+  /// Title of the Me hub (settings root) screen.
+  ///
+  /// In en, this message translates to:
+  /// **'Me'**
+  String get benStringsSettingsTitle;
+
+  /// Accessibility label of the button that forgets one remembered fact.
+  ///
+  /// In en, this message translates to:
+  /// **'Forget'**
+  String get benStringsForget;
+
+  /// Accessibility label of the button that adds a remembered fact.
+  ///
+  /// In en, this message translates to:
+  /// **'Add'**
+  String get benStringsAddFact;
+
+  /// Marker on the selected mentor persona.
+  ///
+  /// In en, this message translates to:
+  /// **'Selected'**
+  String get benStringsSelected;
+
+  /// Accessibility label of the profile summary card.
+  ///
+  /// In en, this message translates to:
+  /// **'Profile summary'**
+  String get benStringsProfileSummaryLabel;
+
+  /// Profile save button label while saving.
+  ///
+  /// In en, this message translates to:
+  /// **'Saving'**
+  String get benStringsSaving;
+
+  /// Screen reader state of the selected subscription plan card (lower case).
+  ///
+  /// In en, this message translates to:
+  /// **'selected'**
+  String get benStringsPlanSelected;
+
+  /// Screen reader state of an unselected subscription plan card (lower case).
+  ///
+  /// In en, this message translates to:
+  /// **'not selected'**
+  String get benStringsPlanNotSelected;
+
+  /// Backup screen: label of the last backup time.
+  ///
+  /// In en, this message translates to:
+  /// **'Last backup'**
+  String get benStringsLastBackup;
+
+  /// Backup screen: shown when no backup exists.
+  ///
+  /// In en, this message translates to:
+  /// **'No backup yet'**
+  String get benStringsNoBackupYet;
+
+  /// Backup screen: where the backup is stored.
+  ///
+  /// In en, this message translates to:
+  /// **'On this device'**
+  String get benStringsOnThisDevice;
+
+  /// Export screen: range option of the last 7 days.
+  ///
+  /// In en, this message translates to:
+  /// **'7 days'**
+  String get benStringsDays7;
+
+  /// Export screen: range option of the last 30 days.
+  ///
+  /// In en, this message translates to:
+  /// **'30 days'**
+  String get benStringsDays30;
+
+  /// Archive screen: section label (shown upper case).
+  ///
+  /// In en, this message translates to:
+  /// **'Archived'**
+  String get benStringsArchivedSection;
+
+  /// Diagnostics screen: section label (shown upper case).
+  ///
+  /// In en, this message translates to:
+  /// **'Support'**
+  String get benStringsSupportSection;
+
+  /// Diagnostics screen: section label (shown upper case).
+  ///
+  /// In en, this message translates to:
+  /// **'Export'**
+  String get benStringsExportSection;
+
+  /// App logs screen: log level section label (shown upper case).
+  ///
+  /// In en, this message translates to:
+  /// **'Level'**
+  String get benStringsLogsLevelSection;
+
+  /// App logs screen: actions section label (shown upper case).
+  ///
+  /// In en, this message translates to:
+  /// **'Actions'**
+  String get benStringsLogsActionsSection;
+
+  /// App logs screen: log entries section label (shown upper case).
+  ///
+  /// In en, this message translates to:
+  /// **'Entries'**
+  String get benStringsLogsEntriesSection;
+
   /// No description provided for @financeForecastTitle.
   ///
   /// In en, this message translates to:

@@ -253,7 +253,34 @@ BEGIN
                           -- called only by the delete-account edge function with
                           -- the service role; closed-case body, EXECUTE revoked
                           -- from clients (delete_account_cleanup_rpc_contract.sql).
-                          'delete_account_cleanup_step');
+                          'delete_account_cleanup_step',
+                          -- LIFE-192: the store webhook ledger; called only by
+                          -- apple-asn-v2 / google-rtdn with the service role;
+                          -- fixed single statements, EXECUTE revoked from
+                          -- clients (store_webhook_ledger_rpc_contract.sql and
+                          -- measured just below).
+                          'webhook_event_insert', 'webhook_event_outcome',
+                          'webhook_event_release', 'webhook_event_settle');
+
+  -- The webhook_event_* claim is measured, like the re-drive below.
+  IF (SELECT count(*) FROM pg_proc p JOIN pg_namespace ns ON ns.oid = p.pronamespace
+       WHERE ns.nspname = 'public'
+         AND p.proname IN ('webhook_event_insert', 'webhook_event_outcome',
+                           'webhook_event_release', 'webhook_event_settle')) <> 4 THEN
+    RAISE EXCEPTION 'expected exactly 4 webhook_event_* functions in public; update this allowlist with the migration';
+  END IF;
+  IF EXISTS (
+    SELECT 1
+      FROM pg_proc p
+      JOIN pg_namespace ns ON ns.oid = p.pronamespace
+     WHERE ns.nspname = 'public'
+       AND p.proname IN ('webhook_event_insert', 'webhook_event_outcome',
+                         'webhook_event_release', 'webhook_event_settle')
+       AND (has_function_privilege('anon', p.oid, 'EXECUTE')
+            OR has_function_privilege('authenticated', p.oid, 'EXECUTE'))
+  ) THEN
+    RAISE EXCEPTION 'a webhook_event_* SECURITY DEFINER function (service-role only) is EXECUTE-able by anon/authenticated';
+  END IF;
 
   -- The mcp_* claims are measured too, for the same reason as the re-drive:
   -- a DROP + CREATE would silently restore EXECUTE to public.
