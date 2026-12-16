@@ -15,6 +15,8 @@
 ///   vurgular, kullanıcı düzeltir (zorunlu onay adımı zaten var).
 library;
 
+import 'package:lifeos/domain/compute/quick_capture_lexicon.dart';
+
 enum CaptureType {
   expense,
   income,
@@ -162,7 +164,7 @@ bool captureCurrencyMatches(CapturedEntry entry, String? currencyCode) {
 
 final _incomeWords = _kw(r'gelir|maaş|maas|income|salary|kazandım|kazandim');
 final _sleepWords = RegExp(
-  '(?<![$_ltr])(uyu[$_ltr]*|uyku|sleep|slept)',
+  '(?<![$_ltr])(uyu[$_ltr]*|uyku|sleep|slept)|$quickCaptureSleepPattern',
   caseSensitive: false,
 );
 final _waterWords = _kw(r'su|water');
@@ -229,6 +231,8 @@ final _durationContext = _kw(
 );
 
 double? _durationMinutes(String raw) {
+  final lexical = quickCaptureSleepMinutes(raw);
+  if (lexical.matched) return lexical.minutes;
   final parts = _durationParts.allMatches(raw).toList();
   // A duration is either completely unit-bearing, or genuinely unitless.
   // Permit ordinary TR/EN sentence words around it, not arbitrary leftover
@@ -288,6 +292,8 @@ double? _waterMilliliters(String raw, double? number) {
       _numbers.allMatches(raw).length != 1) {
     return null;
   }
+  final lexical = quickCaptureWaterMilliliters(raw, number);
+  if (lexical.matched) return lexical.ml;
   final ml = _mlUnits.hasMatch(raw);
   final liters = _literUnits.hasMatch(raw);
   final glasses = _glassUnits.hasMatch(raw);
@@ -395,8 +401,23 @@ CapturedEntry _parseSegment(String raw) {
     return CapturedEntry(type: CaptureType.unknown, raw: raw);
   }
 
+  // 3b) Gelir (TR/EN dışı diller) — Türkçe "su" ile çakışan "su salario"
+  // (es/it "su") su sayılmasın diye su adımından önce, su sözcüğü yoksa.
+  if (quickCaptureIncomeWords.hasMatch(raw) &&
+      !quickCaptureWaterWords.hasMatch(raw) &&
+      n != null &&
+      n > 0) {
+    return CapturedEntry(
+      type: CaptureType.income,
+      amount: n,
+      unit: 'tl',
+      raw: raw,
+    );
+  }
+
   // 4) Su — "su 500" (ml varsayılır) / "2 litre su" / "3 bardak su".
-  if (_waterWords.hasMatch(raw) && !hasCurrency) {
+  if ((_waterWords.hasMatch(raw) || quickCaptureWaterWords.hasMatch(raw)) &&
+      !hasCurrency) {
     final ml = _waterMilliliters(raw, n);
     if (ml == null) {
       return CapturedEntry(type: CaptureType.unknown, raw: raw);
