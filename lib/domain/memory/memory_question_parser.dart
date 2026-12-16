@@ -22,7 +22,12 @@ class MemoryQuestionParser {
     if (question.length > maxQuestionLength) return null;
     if (_minusDigit.hasMatch(question)) return null;
     final norm = normalize(question);
-    if (norm.isEmpty) return null;
+    // YENI-70d: normalleştirme ASCII dışını attığı için ja/ko/zh/hi/ar (ve
+    // es/it/id/pl) garanti sözcüğü ham metinde aranır; yalnız o varsa boş
+    // normalleştirilmiş metin kabul edilir.
+    final lower = question.toLowerCase();
+    final warrantyIntl = _warrantyIntl.hasMatch(lower);
+    if (norm.isEmpty && !warrantyIntl) return null;
     final s = ' $norm ';
     final tokens = norm.split(' ');
 
@@ -33,12 +38,12 @@ class MemoryQuestionParser {
       return null;
     }
 
-    final topic = _topic(s, tokens);
+    final topic = _topic(s, tokens, warrantyIntl);
     if (topic == null) return null;
 
     // Diğer 12 dil: normalleştirme ASCII dışını attığı için "yakında" sözcükleri
     // ham (yalnız küçük harfe çevrilmiş) metinde Unicode sınırlarıyla aranır.
-    final period = _period(s, _soonIntl.hasMatch(question.toLowerCase()));
+    final period = _period(s, _soonIntl.hasMatch(lower));
     if (period == null) return null;
 
     final intent = _count.hasMatch(s)
@@ -74,7 +79,11 @@ class MemoryQuestionParser {
         .trim();
   }
 
-  static MemoryTopic? _topic(String s, List<String> tokens) {
+  static MemoryTopic? _topic(
+    String s,
+    List<String> tokens, [
+    bool warrantyIntl = false,
+  ]) {
     // Tutar/toplam soruları (harcama, gelir, "ne kadar") desteklenmez; motor
     // dürüstçe "unsupported" der. Tutar toplamı türetmek yasak.
     if (_financePhrase.hasMatch(s) || tokens.any(_finance.hasMatch)) {
@@ -83,7 +92,7 @@ class MemoryQuestionParser {
     final hits = <MemoryTopic>{
       if (tokens.any(_bill.hasMatch)) MemoryTopic.bill,
       if (tokens.any(_appointment.hasMatch)) MemoryTopic.appointment,
-      if (tokens.any(_warranty.hasMatch)) MemoryTopic.warranty,
+      if (warrantyIntl || tokens.any(_warranty.hasMatch)) MemoryTopic.warranty,
     };
     if (hits.length > 1) return null; // belirsiz: tek konu sor
     if (hits.length == 1) return hits.first;
@@ -265,6 +274,30 @@ class MemoryQuestionParser {
     '|$_hanLb(?:近日中?|間近)$_hanRb'
     // zh
     r'|即将|即將|快要|临近|臨近',
+    unicode: true,
+  );
+
+  // YENI-70d: "garanti" konu sözcüğü, tr/en/de/fr/pt dışındaki diller (de/fr/pt
+  // "garanti\w*" ile zaten tanınır). Aynı Unicode sınır kuralları: Latin,
+  // Hangul, Devanagari, Arapçada sol sınır harf/işaret/rakam bakışıyla
+  // ("xgarantía", "अवारंटी", "مضمان" eşleşmez; sağ tarafta ek serbest).
+  // Han: ja'da sözcük başka Han harfine bitişikse sayılmaz ("連帯保証",
+  // "保証人"); zh'de sözcükler birleşik olduğundan alt dize tuzağı yoktur.
+  static final _warrantyIntl = RegExp(
+    '$_lb(?:'
+    // es, it, id, pl (es: garantía; it: garanzia; id: garansi; pl: gwarancja)
+    r'garant[íi]a|garanz\p{L}*|garansi|gwarancj\p{L}*'
+    // ko (보증금/보증인 = depozito/kefil: sayılmaz)
+    r'|(?:품질)?보증(?!금|인)|워런티|워렌티'
+    // hi
+    r'|वारंटी|गारंटी'
+    // ar
+    r'|(?:وال|بال|لل|ال)?ضمان(?:ات)?'
+    ')'
+    // ja (Han: yanında Han harfi varsa sayılmaz)
+    '|$_hanLb保証(?:期間|書)?$_hanRb'
+    // zh
+    r'|保修|保固|质保|質保',
     unicode: true,
   );
 

@@ -330,6 +330,88 @@ void main() {
     });
   });
 
+  // YENI-70d: "garanti" konu sözcüğü kalan dillerde. Dönem sözcüğü olarak
+  // İngilizce "soon" kullanılır; konu + `upcoming` beklenir.
+  group('garanti konu sözcükleri (YENI-70d)', () {
+    const topic = <String, List<String>>{
+      'es': ['garantía', 'garantias', 'Garantías'],
+      'it': ['garanzia', 'garanzie'],
+      'id': ['garansi', 'garansinya'],
+      'pl': ['gwarancja', 'gwarancję', 'gwarancji'],
+      'ja': ['保証', '保証期間'],
+      'ko': ['보증', '품질보증', '보증이', '워런티'],
+      'zh': ['保修', '保固', '质保', '質保'],
+      'hi': ['वारंटी', 'गारंटी'],
+      'ar': ['ضمان', 'الضمان', 'ضمانه'],
+    };
+    topic.forEach((lang, words) {
+      test(lang, () {
+        for (final w in words) {
+          final q = _p('$w soon');
+          expect(q, isNotNull, reason: '$lang "$w"');
+          expect(q!.topic, MemoryTopic.warranty, reason: '$lang "$w"');
+          expect(q.period.kind, MemoryPeriodKind.upcoming, reason: w);
+        }
+      });
+    });
+
+    test('yalnız konu sözcüğü (boşluksuz yazılar): dönem `all`', () {
+      for (final w in ['保証', '保修', '보증', 'वारंटी', 'ضمان']) {
+        final q = _p(w);
+        expect(q, isNotNull, reason: w);
+        expect(q!.topic, MemoryTopic.warranty, reason: w);
+        expect(q.period, MemoryPeriod.all, reason: w);
+      }
+    });
+
+    test('tam örnek cümleler tr ile aynı konu + dönem', () {
+      final tr = _p('yaklaşan garantiler')!;
+      for (final s in [
+        '¿Algún dispositivo cuya garantía vence pronto?',
+        "C'è qualche dispositivo con la garanzia in scadenza?",
+        'Ada perangkat yang garansinya segera berakhir?',
+        'Czy jakieś urządzenie ma gwarancję, która wkrótce wygasa?',
+        'もうすぐ保証が切れる機器はありますか？',
+        '곧 보증 기간이 끝나는 기기가 있나요?',
+        '有没有保修即将到期的设备？',
+        'क्या कोई डिवाइस है जिसकी वारंटी जल्द खत्म हो रही है?',
+        'هل هناك جهاز ينتهي ضمانه قريباً؟',
+      ]) {
+        final q = _p(s);
+        expect(q?.topic, tr.topic, reason: s);
+        expect(q?.period, tr.period, reason: s);
+      }
+    });
+
+    test('Latin: alt dize konu sayılmaz', () {
+      for (final w in ['xgarantía', 'sgarantia1x', 'agaransi', 'agwarancja']) {
+        expect(_p('$w soon'), isNull, reason: w);
+      }
+    });
+
+    test('Han/Hangul/Devanagari/Arapça: alt dize konu sayılmaz', () {
+      for (final w in [
+        '連帯保証',
+        '保証人',
+        '보증금',
+        '보증인',
+        '담보증',
+        'अवारंटी',
+        'مضمان',
+        'اضمان',
+      ]) {
+        expect(_p('$w soon'), isNull, reason: w);
+      }
+    });
+
+    test('tr/en davranışı değişmedi', () {
+      expect(_p('garanti')!.topic, MemoryTopic.warranty);
+      expect(_p('warranty soon')!.period.kind, MemoryPeriodKind.upcoming);
+      expect(_p('xyz'), isNull);
+      expect(_p('これは'), isNull);
+    });
+  });
+
   test('deterministik: aynı girdi aynı sorgu', () {
     expect(_p('Geçen ay faturalarım'), _p('Geçen ay faturalarım'));
   });
