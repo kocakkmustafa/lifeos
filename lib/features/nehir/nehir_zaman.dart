@@ -57,9 +57,7 @@ String nehirHucreAnlami(
   int n, {
   bool bugunMu = false,
 }) {
-  final b = StringBuffer(
-    '${s.dateTitle(g)}, ${n == 0 ? s.noRecords : '$n ${s.recordsUnit}'}',
-  );
+  final b = StringBuffer('${s.dateTitle(g)}, ${s.cellRecords(n)}');
   if (bugunMu) b.write(', ${z.cellToday}');
   return b.toString();
 }

@@ -135,6 +135,64 @@ void main() {
     await expectLater(upsert(), throwsStateError);
     expect(HiveService.readTrackerPlans(), isEmpty);
   });
+
+  // #566 düzeltmesi ortak commitRecord'da: commit içi geri alma (compensate)
+  // aynı sarmalayıcıdan geçer ve ESKİ değeri yazmalıdır (yeni değeri değil).
+  test('plan: commit içi geri alma prior değeri yazar', () async {
+    TrackerEntryGateWriter.executor = exec;
+    await upsert();
+    final id = HiveService.readTrackerPlans().single['id'] as String;
+    TrackerEntryGateWriter.executor = _MarkStepBoom(exec);
+    await expectLater(upsert(id: id, title: 'Yeni'), throwsStateError);
+    expect(
+      HiveService.readTrackerPlan(id)!['title'],
+      'Plan',
+      reason: 'geri alma eski değeri yazdı',
+    );
+  });
+
+  // #566 düzeltmesi: günlüğe hiç yazılmadan `failed` (ön koşul okuması
+  // fırlattı) → doğrudan yol, ve PLANDAKİ kapsama (arada hesap değişse de).
+  test(
+    'plan: günlüksüz failed → doğrudan yol plandaki kapsama yazar',
+    () async {
+      final scopeA = HiveService.currentScope();
+      TrackerEntryGateWriter.executor = _ReadBoom(
+        exec,
+        before: () => ScopeService.setCurrentUserId('user-b'),
+      );
+      await upsert();
+      expect(await applied(), isEmpty);
+      expect(HiveService.readTrackerPlans(), isEmpty); // user-b kapsamı boş
+      ScopeService.setCurrentUserId('user-a');
+      expect(HiveService.currentScope(), scopeA);
+      expect(HiveService.readTrackerPlans().single['title'], 'Plan');
+    },
+  );
+}
+
+/// Adım yazıldıktan sonra `markStepDone` Exception atar → commit içi geri
+/// alma (`compensate` → hedefe `prior` yazımı) aynı sarmalayıcıdan geçer.
+class _MarkStepBoom extends DriftJournalExecutor {
+  _MarkStepBoom(DriftJournalExecutor e)
+    : super(journal: e.journal, data: e.data, inverseCipher: e.inverseCipher!);
+
+  @override
+  Future<void> markStepDone(String idempotencyKey, int stepNo) =>
+      throw Exception('adım işareti');
+}
+
+/// Ön koşul okuması fırlatır (günlüğe yazılmadan `failed`); [before] önce.
+class _ReadBoom extends DriftJournalExecutor {
+  _ReadBoom(DriftJournalExecutor e, {this.before})
+    : super(journal: e.journal, data: e.data, inverseCipher: e.inverseCipher!);
+  final void Function()? before;
+
+  @override
+  Future<Map<String, Object?>?> read(StoreKind store, String target) {
+    before?.call();
+    throw Exception('okuma');
+  }
 }
 
 /// İzci adımının yazımı Exception atar; kapı telafi eder (rolledBack).

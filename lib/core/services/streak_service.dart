@@ -7,7 +7,30 @@ import 'package:lifeos/core/utils/date_keys.dart';
 enum UserStatus { active, resting, sick, injured }
 
 /// Classification of a single day in the streak timeline.
-enum StreakDayType { active, plannedRest, sick, injured, missed }
+///
+/// [paused] (D5 duraklatma) and [pending] (D5 yumuşak boşlukta henüz bitmemiş
+/// bugün) are NEUTRAL: they neither count toward the streak nor break it.
+enum StreakDayType {
+  active,
+  plannedRest,
+  sick,
+  injured,
+  missed,
+  paused,
+  pending,
+}
+
+/// A closed pause interval, both ends inclusive, as `yyyy-MM-dd` local day
+/// keys (lexicographic order == chronological order).
+class StreakPauseRange {
+  final String start;
+  final String end;
+
+  const StreakPauseRange({required this.start, required this.end});
+
+  bool contains(String dateKey) =>
+      dateKey.compareTo(start) >= 0 && dateKey.compareTo(end) <= 0;
+}
 
 // ─── MODELS ──────────────────────────────────────────────────────────────────
 
@@ -45,12 +68,12 @@ class StreakResult {
   });
 
   factory StreakResult.empty() => const StreakResult(
-        currentStreak: 0,
-        longestStreak: 0,
-        isActiveToday: false,
-        status: UserStatus.active,
-        recentDays: [],
-      );
+    currentStreak: 0,
+    longestStreak: 0,
+    isActiveToday: false,
+    status: UserStatus.active,
+    recentDays: [],
+  );
 
   /// Convenience: the number of active days in the recent window.
   int get recentActiveDays =>
@@ -58,10 +81,12 @@ class StreakResult {
 
   /// Convenience: the number of rest/recovery days in the recent window.
   int get recentRestDays => recentDays
-      .where((d) =>
-          d.type == StreakDayType.plannedRest ||
-          d.type == StreakDayType.sick ||
-          d.type == StreakDayType.injured)
+      .where(
+        (d) =>
+            d.type == StreakDayType.plannedRest ||
+            d.type == StreakDayType.sick ||
+            d.type == StreakDayType.injured,
+      )
       .length;
 }
 
@@ -91,13 +116,37 @@ class StreakService {
   /// [dayStatuses] — map of dateKey -> UserStatus for days the user explicitly
   ///                 marked as rest/sick/injured.
   /// [currentStatus] — the user's declared status for today.
+  ///
+  /// D5 (LIFE-128) optional parameters; with their defaults the behaviour is
+  /// exactly the legacy one:
+  /// [now] — injectable clock (tests); defaults to `DateTime.now()`.
+  /// [softGap] — soft gap: a SINGLE missed day between counting days does not
+  ///   break the streak and is not added to the count; two consecutive missed
+  ///   days break it; a second forgiven miss within the same 7-day window
+  ///   (< 7 calendar days after the previous forgiven one) breaks it. Today
+  ///   without activity is still pending (neutral), not a miss.
+  ///   Same family as the routine "flexible" grace (streak_engine graceDays=1),
+  ///   but this engine adds the 7-day window and works on recovery-aware day
+  ///   statuses, so the rule lives here (see [_scan]), not in streak_engine.
+  /// [pausedSince] — open pause: every day from this day key to today
+  ///   (inclusive) is neutral (neither breaks nor counts).
+  /// [pausedRanges] — closed pause intervals (kept after resume, so the
+  ///   pre-pause streak continues across the paused days).
+  /// [isPaused] — optional per-day pause predicate (e.g. the habit screen's
+  ///   `StreakPreferences.pausedPredicate`); a day is paused if any of
+  ///   [pausedSince], [pausedRanges] or this predicate says so.
   static StreakResult calculateStreak({
     required List<DayActivity> activities,
     required Map<String, UserStatus> dayStatuses,
     required UserStatus currentStatus,
     int maxDaysBack = 365,
+    DateTime? now,
+    bool softGap = false,
+    String? pausedSince,
+    List<StreakPauseRange> pausedRanges = const [],
+    bool Function(DateTime day)? isPaused,
   }) {
-    final today = DateTime.now();
+    final today = now ?? DateTime.now();
     final todayKey = dateKeyFromDate(today);
 
     // Build a lookup set of active date keys
@@ -109,47 +158,48 @@ class StreakService {
     // Classify each day going back maxDaysBack days
     final allDays = <StreakDay>[];
     for (int i = 0; i < maxDaysBack; i++) {
-      final date = DateTime(today.year, today.month, today.day)
-          .subtract(Duration(days: i));
+      // Takvim günü aritmetiği (yaz saati geçişinde 24 saat çıkarmak bir günü
+      // atlar ya da yineler).
+      final date = DateTime(today.year, today.month, today.day - i);
       final key = dateKeyFromDate(date);
       final hasActivity = activeDates.contains(key);
-      final declaredStatus =
-          key == todayKey ? currentStatus : dayStatuses[key];
+      final declaredStatus = key == todayKey ? currentStatus : dayStatuses[key];
 
-      final dayType = _classifyDay(
-        hasActivity: hasActivity,
-        declaredStatus: declaredStatus,
+      // D5: duraklatılan gün etkinlik ya da beyan olsa da nötrdür (ne sayılır
+      // ne kırar); bu yüzden duraklatma sınıflandırmadan ÖNCE uygulanır.
+      final paused =
+          (pausedSince != null &&
+              key.compareTo(pausedSince) >= 0 &&
+              key.compareTo(todayKey) <= 0) ||
+          pausedRanges.any((r) => r.contains(key)) ||
+          (isPaused != null && isPaused(date));
+
+      var dayType = paused
+          ? StreakDayType.paused
+          : _classifyDay(
+              hasActivity: hasActivity,
+              declaredStatus: declaredStatus,
+            );
+
+      if (dayType == StreakDayType.missed && softGap && key == todayKey) {
+        dayType = StreakDayType.pending;
+      }
+
+      allDays.add(
+        StreakDay(
+          date: date,
+          type: dayType,
+          countsForStreak:
+              dayType != StreakDayType.missed &&
+              dayType != StreakDayType.paused &&
+              dayType != StreakDayType.pending,
+        ),
       );
-
-      allDays.add(StreakDay(
-        date: date,
-        type: dayType,
-        countsForStreak: dayType != StreakDayType.missed,
-      ));
     }
 
-    // Calculate current streak (from today backwards)
-    int currentStreak = 0;
-    for (final day in allDays) {
-      if (day.countsForStreak) {
-        currentStreak++;
-      } else {
-        break;
-      }
-    }
-
-    // Calculate longest streak across the entire window
-    int longestStreak = 0;
-    int running = 0;
-    // Iterate oldest-first for longest streak calculation
-    for (int i = allDays.length - 1; i >= 0; i--) {
-      if (allDays[i].countsForStreak) {
-        running++;
-        if (running > longestStreak) longestStreak = running;
-      } else {
-        running = 0;
-      }
-    }
+    final scan = _scan(allDays, softGap: softGap);
+    final currentStreak = scan.current;
+    final longestStreak = scan.longest;
 
     // Recent 14 days (already in newest-first order, reverse for chronological)
     final recent14 = allDays.take(14).toList().reversed.toList();
@@ -170,6 +220,10 @@ class StreakService {
   static StreakResult computeModuleStreak({
     required String module,
     int maxDaysBack = 365,
+    DateTime? now,
+    bool softGap = false,
+    String? pausedSince,
+    List<StreakPauseRange> pausedRanges = const [],
   }) {
     final dateKeys = _getModuleDateKeys(module, maxDaysBack);
     final activities = dateKeys
@@ -183,12 +237,22 @@ class StreakService {
       dayStatuses: dayStatuses,
       currentStatus: currentStatus,
       maxDaysBack: maxDaysBack,
+      now: now,
+      softGap: softGap,
+      pausedSince: pausedSince,
+      pausedRanges: pausedRanges,
     );
   }
 
   /// Calculate the overall streak across all modules.
   /// A day counts as active if ANY module had activity.
-  static StreakResult computeOverallStreak({int maxDaysBack = 365}) {
+  static StreakResult computeOverallStreak({
+    int maxDaysBack = 365,
+    DateTime? now,
+    bool softGap = false,
+    String? pausedSince,
+    List<StreakPauseRange> pausedRanges = const [],
+  }) {
     final allDateKeys = <String>{};
     for (final module in ['health', 'education', 'finance', 'journal']) {
       allDateKeys.addAll(_getModuleDateKeys(module, maxDaysBack));
@@ -205,6 +269,10 @@ class StreakService {
       dayStatuses: dayStatuses,
       currentStatus: currentStatus,
       maxDaysBack: maxDaysBack,
+      now: now,
+      softGap: softGap,
+      pausedSince: pausedSince,
+      pausedRanges: pausedRanges,
     );
   }
 
@@ -259,6 +327,67 @@ class StreakService {
   }
 
   // ── Private helpers ─────────────────────────────────────────────────────
+
+  /// Calendar-day distance between two local dates (DST-safe: a local-midnight
+  /// difference across a spring-forward is 6 days 23 h, `inDays` would say 6).
+  static int _calendarDaysBetween(DateTime from, DateTime to) => DateTime.utc(
+    to.year,
+    to.month,
+    to.day,
+  ).difference(DateTime.utc(from.year, from.month, from.day)).inDays;
+
+  /// Single scan (oldest-first) giving both the current and longest streak.
+  /// [days] is newest-first. Neutral days (paused / pending) are transparent.
+  /// Without [softGap] a missed day always breaks (legacy behaviour).
+  static ({int current, int longest}) _scan(
+    List<StreakDay> days, {
+    required bool softGap,
+  }) {
+    bool neutral(StreakDay d) =>
+        d.type == StreakDayType.paused || d.type == StreakDayType.pending;
+
+    int running = 0;
+    int longest = 0;
+    bool lastCounting = false; // last non-neutral day was a counting day
+    DateTime? lastForgiven; // forgiven miss inside the current run
+
+    for (int i = days.length - 1; i >= 0; i--) {
+      final d = days[i];
+      if (neutral(d)) continue;
+      if (d.countsForStreak) {
+        running++;
+        lastCounting = true;
+        if (running > longest) longest = running;
+        continue;
+      }
+      // Missed day.
+      var forgive = false;
+      if (softGap && lastCounting) {
+        // Next newer non-neutral day must be counting (or none: still open).
+        StreakDay? newer;
+        for (int j = i - 1; j >= 0; j--) {
+          if (!neutral(days[j])) {
+            newer = days[j];
+            break;
+          }
+        }
+        final bridged = newer == null || newer.countsForStreak;
+        final windowFree =
+            lastForgiven == null ||
+            _calendarDaysBetween(lastForgiven, d.date) >= 7;
+        forgive = bridged && windowFree;
+      }
+      if (forgive) {
+        lastForgiven = d.date;
+        lastCounting = false;
+      } else {
+        running = 0;
+        lastForgiven = null;
+        lastCounting = false;
+      }
+    }
+    return (current: running, longest: longest);
+  }
 
   static StreakDayType _classifyDay({
     required bool hasActivity,
@@ -332,11 +461,12 @@ class StreakService {
       final dt = today.subtract(Duration(days: i));
       final key = dateKeyFromDate(dt);
       final entries = HiveService.readCategoryEntries()
-          .where((e) =>
-              e['categoryId'] == categoryId && e['dateKey'] == key)
+          .where((e) => e['categoryId'] == categoryId && e['dateKey'] == key)
           .toList();
       if (entries.isEmpty) break;
-      final ok = entries.any((e) => (e['value'] as num?) != null && (e['value'] as num) > 0);
+      final ok = entries.any(
+        (e) => (e['value'] as num?) != null && (e['value'] as num) > 0,
+      );
       if (!ok) break;
 
       streak++;

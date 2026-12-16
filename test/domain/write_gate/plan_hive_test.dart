@@ -69,6 +69,13 @@ void main() {
     expect(p.steps.single.payload, isEmpty);
   });
 
+  test('recordId hedef kimliğinden farklıysa invalidRecord', () {
+    final res = WriteGate.planHive(_r(recordId: 'x'), kCtx);
+    expect(res.ok, isFalse);
+    expect(res.violations, [WriteViolation.invalidRecord]);
+    expect(WriteGate.planHive(_r(recordId: 'e-1'), kCtx).ok, isTrue);
+  });
+
   test('ret durumları', () {
     List<WriteViolation> v(HiveWriteRequest r) {
       final res = WriteGate.planHive(r, kCtx);
@@ -77,7 +84,11 @@ void main() {
     }
 
     expect(v(_r(key: ' ')), [WriteViolation.emptyIdempotencyKey]);
-    expect(v(_r(recordId: '')), [WriteViolation.emptyRecordId]);
+    // Boş recordId hedef kimliğiyle de uyuşmaz.
+    expect(v(_r(recordId: '')), [
+      WriteViolation.emptyRecordId,
+      WriteViolation.invalidRecord,
+    ]);
     expect(v(_r(source: WriteSource.ai, origin: WriteOrigin.unconfirmed)), [
       WriteViolation.unconfirmedAiOrigin,
     ]);
@@ -87,6 +98,25 @@ void main() {
     ]);
     for (final bad in ['x', '/a', 'a/', 'Kutu/a', 'ku tu/a', '']) {
       expect(v(_r(target: bad)), [WriteViolation.invalidRecord], reason: bad);
+    }
+    // Kapsamı boş, '::' içeren ya da tek parçalı hedef.
+    for (final bad in [
+      'tracker_entries//e-1',
+      'tracker_entries/scope-a/',
+      'tracker_entries/e-1',
+      'tracker_entries/sc::ope/e-1',
+      'tracker_entries/scope-a/e::1',
+    ]) {
+      expect(
+        v(
+          _r(
+            target: bad,
+            recordId: bad.endsWith('/') ? 'e-1' : bad.split('/').last,
+          ),
+        ),
+        [WriteViolation.invalidRecord],
+        reason: bad,
+      );
     }
     // AI + onaylı kabul edilir.
     expect(

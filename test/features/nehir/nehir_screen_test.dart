@@ -7,12 +7,11 @@ import 'package:lifeos/domain/capture/capture_candidate.dart';
 import 'package:lifeos/features/nehir/nehir_model.dart';
 import 'package:lifeos/features/nehir/nehir_providers.dart';
 import 'package:lifeos/features/nehir/nehir_satir_karti.dart';
-import 'package:lifeos/features/nehir/nehir_strings.dart';
 import 'package:lifeos/features/today/domain/providers/health_entry_providers.dart';
 
 import 'nehir_test_harness.dart';
 
-const _tr = NehirStrings.tr;
+final _tr = nehirTr;
 
 DateTime _gun(int fark) {
   final b = nehirBugun();

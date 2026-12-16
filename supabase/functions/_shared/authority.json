@@ -12,7 +12,7 @@
   "google-rtdn": {
     "secretKeyName": "google_rtdn",
     "tables": {
-      "subscriptions": ["upsert"],
+      "subscriptions": ["select", "update", "upsert"],
       "webhook_events": ["delete", "insert", "select", "update"]
     },
     "rpc": [],

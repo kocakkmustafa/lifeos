@@ -17,6 +17,7 @@ import 'package:lifeos/features/today/domain/capture_commit_service.dart';
 import 'package:lifeos/features/today/domain/quick_capture_apply_service.dart';
 import 'package:lifeos/domain/compute/quick_capture_parser.dart'
     show CaptureType;
+import 'package:lifeos/features/brain/domain/brain_repository.dart';
 import 'package:lifeos/features/brain/domain/cell.dart';
 import 'package:lifeos/features/finance/data/models/finance_models.dart';
 import 'package:lifeos/features/today/domain/capture_record_eraser.dart';
@@ -113,10 +114,19 @@ class _RiverpodEraseStores implements CaptureEraseStores {
   }
 
   @override
-  Future<void> deleteFinanceEntry(String id, DateTime day) async {
+  Future<void> deleteFinanceEntry(
+    String id,
+    DateTime day, {
+    void Function()? beforeWrite,
+  }) async {
     // Önce Drift (koruma kancası bekleyen manuel niyeti iptal eder), sonra Hive.
+    // Her alt yazma kapsamı kendi çözer: denetim yazmadan hemen önce, arada
+    // await olmadan (`_ref.read` ve çağrı aynı eşzamanlı adımda).
+    beforeWrite?.call();
     await _ref.read(financeWriteRepositoryProvider).softDeleteTransaction(id);
+    beforeWrite?.call();
     await _ref.read(financeEntriesProvider(day).notifier).deleteEntry(id);
+    beforeWrite?.call();
     await FinanceBridgeJournal().remove(id, FinanceOwner.capture());
   }
 
@@ -143,6 +153,21 @@ class _RiverpodEraseStores implements CaptureEraseStores {
     final brain = _ref.read(brainServiceProvider);
     await brain.repo.upsertCell(cell);
     await brain.indexAndLink(cell);
+  }
+
+  @override
+  Future<void> removeBrainCellLocked(String id) async {
+    final brain = _ref.read(brainServiceProvider);
+    final repo = brain.repo;
+    if (repo case final BrainLockedRemoval locked) {
+      await locked.removeCellLocked(id);
+    } else {
+      // Kayıt kilidi tutuluyor: korumalı removeCell kendini kilitlerdi.
+      throw StateError('Brain repository lacks locked removal ($id)');
+    }
+    try {
+      await brain.index.remove(id); // türev önbellek
+    } catch (_) {}
   }
 
   @override

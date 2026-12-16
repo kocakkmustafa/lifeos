@@ -5867,6 +5867,10 @@
   "memoryLimitWarrantyEnd": "La data salvata di una garanzia è considerata la sua data di scadenza.",
   "memorySourcesTitle": "Registri di origine",
   "memoryItemAmount": "Importo",
+  "settingsStreakShowTitle": "Mostra le serie",
+  "settingsStreakShowSub": "Disattivato per impostazione predefinita. Un solo giorno saltato non interrompe una serie.",
+  "settingsStreakPauseTitle": "Metti in pausa le serie",
+  "settingsStreakPauseSub": "I giorni in pausa non interrompono la serie e non vengono contati. Disattiva per riprendere.",
   "todayFocusTitle": "Priorità di Oggi",
   "todayFocusSub": "Scegli cosa mostrare per primo",
   "todayFocusIntro": "Scegli cosa vuoi vedere per primo in Oggi. Se non scegli nulla, Oggi usa l'ordine generale.",
@@ -5877,12 +5881,12 @@
   "todayFocusSave": "Salva",
   "todayFocusSaved": "Priorità salvate",
   "todayFocusOnbTitle": "Cosa deve mettere in evidenza Oggi? (facoltativo)",
-  "nehirAxisPast": "Past",
-  "nehirAxisNow": "Now",
-  "nehirAxisFuture": "Upcoming",
-  "nehirAxisDayEnd": "End of day",
-  "nehirAxisTimed": "Timed",
-  "nehirTomorrowRows": "Tomorrow · {n} items",
+  "nehirAxisPast": "Passato",
+  "nehirAxisNow": "Adesso",
+  "nehirAxisFuture": "In arrivo",
+  "nehirAxisDayEnd": "Fine giornata",
+  "nehirAxisTimed": "Con orario",
+  "nehirTomorrowRows": "Domani · {n} elementi",
   "@nehirTomorrowRows": {
     "placeholders": {
       "n": {
@@ -5890,29 +5894,29 @@
       }
     }
   },
-  "nehirTomorrowNone": "Tomorrow · nothing planned",
-  "nehirEmptyPlan": "Nothing planned today.",
-  "nehirSaySomething": "You can say:",
+  "nehirTomorrowNone": "Domani · niente in programma",
+  "nehirEmptyPlan": "Niente in programma oggi.",
+  "nehirSaySomething": "Puoi dire:",
   "nehirExample1": "I have a doctor appointment tomorrow",
   "nehirExample2": "My bills in the next 14 days?",
   "nehirExample3": "Any device with a warranty ending soon?",
-  "nehirMood": "Mood",
-  "nehirJournalHint": "Journal… what is on your mind?",
-  "nehirJournalSave": "Save",
-  "nehirJournalSaved": "Journal saved",
-  "nehirJournalReadOnly": "Journal can only be written today; this day is view-only.",
-  "nehirJournalNone": "No journal for this day.",
-  "nehirMore": "More",
-  "nehirArchive": "Archive — past days",
-  "nehirPrograms": "Programs",
-  "nehirAiJournal": "AI journal",
-  "nehirZReport": "Z-report",
-  "nehirQuickTooltip": "Quick entry",
-  "nehirQuickTitle": "Quick entry",
-  "nehirQuickNote": "Manual entry. Main way: Tell or ask.",
-  "nehirSummaryTitle": "Day summary",
-  "nehirSummaryNone": "Nothing recorded for this day.",
-  "nehirSummaryRoutines": "Routines: {done} of {total} done",
+  "nehirMood": "Umore",
+  "nehirJournalHint": "Diario… cosa ti passa per la mente?",
+  "nehirJournalSave": "Salva",
+  "nehirJournalSaved": "Diario salvato",
+  "nehirJournalReadOnly": "Il diario si scrive solo oggi; questo giorno è in sola lettura.",
+  "nehirJournalNone": "Nessun diario per questo giorno.",
+  "nehirMore": "Altro",
+  "nehirArchive": "Archivio — giorni passati",
+  "nehirPrograms": "Programmi",
+  "nehirAiJournal": "Diario IA",
+  "nehirZReport": "Rapporto Z",
+  "nehirQuickTooltip": "Inserimento rapido",
+  "nehirQuickTitle": "Inserimento rapido",
+  "nehirQuickNote": "Inserimento manuale. Via principale: racconta o chiedi.",
+  "nehirSummaryTitle": "Riepilogo del giorno",
+  "nehirSummaryNone": "Niente di registrato per questo giorno.",
+  "nehirSummaryRoutines": "Routine: {done} di {total} completate",
   "@nehirSummaryRoutines": {
     "placeholders": {
       "done": {
@@ -5923,7 +5927,7 @@
       }
     }
   },
-  "nehirSummaryRecords": "Confirmed records: {n}",
+  "nehirSummaryRecords": "Registrazioni confermate: {n}",
   "@nehirSummaryRecords": {
     "placeholders": {
       "n": {
@@ -5931,7 +5935,7 @@
       }
     }
   },
-  "nehirSummaryWater": "Water: {ml} ml",
+  "nehirSummaryWater": "Acqua: {ml} ml",
   "@nehirSummaryWater": {
     "placeholders": {
       "ml": {
@@ -5939,27 +5943,27 @@
       }
     }
   },
-  "nehirWaterTitle": "Water",
+  "nehirWaterTitle": "Acqua",
   "nehirWaterAdd250": "+250 ml",
   "nehirWaterAdd500": "+500 ml",
-  "nehirWaterTodayOnly": "Water can only be added today.",
-  "nehirJumpTomorrow": "Tomorrow",
-  "nehirJumpNextWeek": "Next week",
-  "nehirJumpNextMonth": "Next month",
-  "nehirJumpClose": "Close",
-  "nehirPrevMonth": "Previous month",
-  "nehirNextMonth": "Next month",
-  "nehirPrevWeek": "Previous week",
-  "nehirNextWeek": "Next week",
-  "nehirWeeklySummary": "Weekly summary",
-  "nehirMonthlyDigest": "Monthly digest",
-  "nehirCellToday": "today",
-  "nehirAmendKeepsOld": "The old value stays in the edit history.",
-  "nehirAmendSaved": "Correction saved; the old value is in the history.",
-  "nehirAmendFailed": "Could not save the correction; the record is unchanged.",
-  "nehirAmendNotForKind": "Measurement and finance records are also written to other screens, so they can't be corrected here; edit them on the matching screen.",
-  "nehirAmendFuture": "A completed record (receipt) can't be moved to a future date.",
-  "nehirAreaFinanceToday": "{count, plural, =1{1 transaction today} other{{count} transactions today}}",
+  "nehirWaterTodayOnly": "L’acqua si può aggiungere solo oggi.",
+  "nehirJumpTomorrow": "Domani",
+  "nehirJumpNextWeek": "Prossima settimana",
+  "nehirJumpNextMonth": "Prossimo mese",
+  "nehirJumpClose": "Chiudi",
+  "nehirPrevMonth": "Mese precedente",
+  "nehirNextMonth": "Mese successivo",
+  "nehirPrevWeek": "Settimana precedente",
+  "nehirNextWeek": "Settimana successiva",
+  "nehirWeeklySummary": "Riepilogo settimanale",
+  "nehirMonthlyDigest": "Riepilogo mensile",
+  "nehirCellToday": "oggi",
+  "nehirAmendKeepsOld": "Il vecchio valore resta nella cronologia delle modifiche.",
+  "nehirAmendSaved": "Correzione salvata; il vecchio valore è nella cronologia.",
+  "nehirAmendFailed": "Impossibile salvare la correzione; la registrazione non è cambiata.",
+  "nehirAmendNotForKind": "Le registrazioni di misure e finanze vengono scritte anche in altre schermate, quindi qui non si possono correggere; modificale nella schermata corrispondente.",
+  "nehirAmendFuture": "Una registrazione completata (ricevuta) non può essere spostata a una data futura.",
+  "nehirAreaFinanceToday": "{count, plural, =1{1 transazione oggi} other{{count} transazioni oggi}}",
   "@nehirAreaFinanceToday": {
     "placeholders": {
       "count": {
@@ -5967,7 +5971,7 @@
       }
     }
   },
-  "nehirAreaHealthToday": "{count, plural, =1{1 health record today} other{{count} health records today}}",
+  "nehirAreaHealthToday": "{count, plural, =1{1 registrazione di salute oggi} other{{count} registrazioni di salute oggi}}",
   "@nehirAreaHealthToday": {
     "placeholders": {
       "count": {
@@ -5975,7 +5979,7 @@
       }
     }
   },
-  "nehirAreaLifeRoutines": "{count, plural, =1{1 active routine} other{{count} active routines}}",
+  "nehirAreaLifeRoutines": "{count, plural, =1{1 routine attiva} other{{count} routine attive}}",
   "@nehirAreaLifeRoutines": {
     "placeholders": {
       "count": {
@@ -5983,13 +5987,13 @@
       }
     }
   },
-  "nehirAreasNote": "Opens the existing area screen; your records stay where they are.",
-  "importPdfFormatNote": "PDF statements with selectable text are read on your device too; scanned PDFs are not supported.",
-  "importPdfNoText": "No text found in this PDF. It may be a scan, and LifeOS does not do OCR.",
-  "importPdfNoRows": "No lines with a date and an amount were found in this PDF.",
-  "importPdfEncrypted": "This PDF is password-protected or encrypted; remove the protection and try again.",
-  "importPdfUnreadable": "This PDF could not be read; the file may be damaged.",
-  "importPdfTooManyPages": "This PDF has more than {max} pages; split it and try again.",
+  "nehirAreasNote": "Apre la schermata dell’area esistente; le tue registrazioni restano dove sono.",
+  "importPdfFormatNote": "Anche gli estratti conto in PDF con testo selezionabile vengono letti sul tuo dispositivo; i PDF scansionati non sono supportati.",
+  "importPdfNoText": "Nessun testo trovato in questo PDF. Potrebbe essere una scansione, e LifeOS non fa OCR.",
+  "importPdfNoRows": "In questo PDF non sono state trovate righe con una data e un importo.",
+  "importPdfEncrypted": "Questo PDF è protetto da password o cifrato; rimuovi la protezione e riprova.",
+  "importPdfUnreadable": "Impossibile leggere questo PDF; il file potrebbe essere danneggiato.",
+  "importPdfTooManyPages": "Questo PDF ha più di {max} pagine; dividilo e riprova.",
   "@importPdfTooManyPages": {
     "placeholders": {
       "max": {
@@ -5997,11 +6001,11 @@
       }
     }
   },
-  "nehirChangesTitle": "Changes",
-  "nehirChangesPeriodLabel": "Time range",
-  "nehirChangesPeriodWeek": "Last week",
-  "nehirChangesPeriodMonth": "This month",
-  "nehirChangesRecordDays": "{count, plural, =1{1 day with records in this range} other{{count} days with records in this range}}",
+  "nehirChangesTitle": "Cambiamenti",
+  "nehirChangesPeriodLabel": "Intervallo di tempo",
+  "nehirChangesPeriodWeek": "Ultima settimana",
+  "nehirChangesPeriodMonth": "Questo mese",
+  "nehirChangesRecordDays": "{count, plural, =1{1 giorno con registrazioni in questo intervallo} other{{count} giorni con registrazioni in questo intervallo}}",
   "@nehirChangesRecordDays": {
     "placeholders": {
       "count": {
@@ -6009,8 +6013,8 @@
       }
     }
   },
-  "nehirChangesSourceRecords": "Source: measurement records",
-  "nehirChangesSourcePairDays": "{count, plural, =1{Source: 1 shared day} other{Source: {count} shared days}}",
+  "nehirChangesSourceRecords": "Fonte: registrazioni di misure",
+  "nehirChangesSourcePairDays": "{count, plural, =1{Fonte: 1 giorno condiviso} other{Fonte: {count} giorni condivisi}}",
   "@nehirChangesSourcePairDays": {
     "placeholders": {
       "count": {
@@ -6018,13 +6022,38 @@
       }
     }
   },
-  "nehirChangesConfCounted": "Confidence: counted from records",
-  "nehirChangesConfStrong": "Confidence: high",
-  "nehirChangesConfCandidate": "Confidence: candidate",
-  "nehirChangesRelationLabel": "Possible relation (not causal)",
-  "nehirChangesNoDiff": "Comparison with the previous range is not available yet; only what can be counted from records is shown here.",
-  "nehirChangesEmpty": "No records to show in this range. They appear here as you add records.",
-  "nehirChangesMismatchLabel": "Inconsistency",
+  "nehirChangesConfCounted": "Affidabilità: calcolata dalle registrazioni",
+  "nehirChangesConfStrong": "Affidabilità: alta",
+  "nehirChangesConfCandidate": "Affidabilità: candidata",
+  "nehirChangesRelationLabel": "Possibile relazione (non causale)",
+  "nehirChangesNoDiff": "Il confronto con l’intervallo precedente non è ancora disponibile; qui compare solo ciò che si può contare dalle registrazioni.",
+  "nehirChangesEmpty": "Nessuna registrazione da mostrare in questo intervallo. Compaiono qui man mano che ne aggiungi.",
+  "nehirChangesMismatchLabel": "Incoerenza",
+  "lifeStringsChatAdd": "Aggiungi in chat",
+  "lifeStringsChatReply": "Rispondi in chat",
+  "lifeStringsChatFix": "Correggi in chat",
+  "lifeStringsChatAsk": "Chiedi in chat",
+  "lifeStringsNotMedical": "Questo non è un parere medico.",
+  "lifeStringsNotInvestment": "Questo non è un consiglio di investimento.",
+  "lifeStringsCorrelationNote": "Gli schemi sono correlazioni, non cause. Non è una diagnosi né un consiglio, solo un segnale da tenere d’occhio.",
+  "lifeStringsToday": "Oggi",
+  "lifeStringsGoalsLabel": "Obiettivi di oggi",
+  "lifeStringsSearch": "Cerca",
+  "lifeStringsTasksProgress": "Attività completate: {pct}%",
+  "lifeStringsTasksName": "Attività quotidiane",
+  "lifeStringsWaterName": "Acqua",
+  "lifeStringsCaloriesIn": "Calorie assunte",
+  "lifeStringsTasksValue": "{done} / {total} attività",
+  "lifeStringsRoutines": "Routine",
+  "lifeStringsRoutinesDone": "{done} / {total} completate",
+  "lifeStringsRoutinesEmpty": "Ancora nessuna routine.",
+  "lifeStringsTasksTitle": "Attività di oggi",
+  "lifeStringsDiscover": "Scopri",
+  "lifeStringsAreaCount": "{n} aree",
+  "lifeStringsInsights": "Approfondimenti",
+  "lifeStringsPatternsTag": "Schema",
+  "lifeStringsInsightTag": "Approfondimento",
+  "lifeStringsSuggestionTag": "Suggerimento",
   "financeForecastTitle": "Prossimi 30/90 giorni",
   "financeForecastRowSub": "Stima dai tuoi dati",
   "financeForecastRange30": "30 giorni",
@@ -6111,7 +6140,7 @@
   "chatKindRecord": "registro",
   "chatExampleWater": "drank 500 ml water",
   "chatExampleSleep": "slept 7 hours",
-  "chatExampleExpense": "120 TL groceries",
+  "chatExampleExpense": "120 TL spesa",
   "chatExampleIncome": "3000 TL salary",
   "chatExampleMood": "mood 4",
   "chatAskAmount": "Mi serve la quantità esatta per registrarlo ({names}). Non ho salvato nulla; puoi riscriverlo con la quantità? Esempio: {example}",
@@ -6359,11 +6388,137 @@
   "settingsGroupPrivacyConsent": "Privacy e consenso",
   "settingsGroupAppearanceLanguage": "Aspetto e lingua",
   "settingsGroupSubscription": "Abbonamento",
+  "nehirTabToday": "Oggi",
+  "nehirTabDiscover": "Scopri",
+  "nehirTabInsights": "Approfondimenti",
+  "nehirTabMe": "Io",
+  "nehirZoomLabel": "Vista",
+  "nehirZoomDay": "Giorno",
+  "nehirZoomWeek": "Settimana",
+  "nehirZoomMonth": "Mese",
+  "nehirTodayButton": "Oggi",
+  "nehirGoToDate": "Vai alla data",
+  "nehirPastInfo": "Giorno passato: sola visualizzazione. Completa/Salta è disponibile solo per oggi.",
+  "nehirFutureInfo": "Giorno futuro: sola visualizzazione. Completa/Salta è disponibile solo per oggi.",
+  "nehirStatusPlanned": "Pianificato",
+  "nehirStatusDetected": "Rilevato · in attesa di conferma",
+  "nehirStatusConfirmed": "Confermato",
+  "nehirStatusDone": "Fatto",
+  "nehirStatusDevice": "Dal dispositivo",
+  "nehirStatusSkipped": "Saltato",
+  "nehirStatusPrefix": "Stato",
+  "nehirComplete": "Completa",
+  "nehirSkip": "Salta",
+  "nehirGroupUntimed": "In qualsiasi momento",
+  "nehirEmptyDay": "Niente registrato per questo giorno",
+  "nehirEmptyDayHint": "Compare qui quando aggiungi una routine o confermi una voce.",
+  "nehirEmptyWeek": "Niente registrato questa settimana",
+  "nehirLoadError": "Impossibile leggere i registri",
+  "nehirSourceManual": "Inserito da te",
+  "nehirSourceImport": "Importato",
+  "nehirSourceHealth": "Dati di salute",
+  "nehirSourceCalendar": "Calendario",
+  "nehirSourcePhoto": "Foto",
+  "nehirSourceAi": "Ricavato dal testo",
+  "nehirSourcePrefix": "Fonte",
+  "nehirRoutineSource": "Abitudine",
+  "nehirAreasTitle": "Aree",
+  "nehirAreaFinance": "Finanze",
+  "nehirAreaHealth": "Salute",
+  "nehirAreaEducation": "Studio e lavoro",
+  "nehirAreaLife": "Vita",
+  "nehirAreaAssets": "Beni",
+  "nehirKindExpense": "Spesa",
+  "nehirKindIncome": "Entrata",
+  "nehirKindWater": "Acqua",
+  "nehirKindSleep": "Sonno",
+  "nehirKindCaffeine": "Caffeina",
+  "nehirKindWorkout": "Allenamento",
+  "nehirKindSteps": "Passi",
+  "nehirKindMood": "Umore",
+  "nehirKindBill": "Bolletta",
+  "nehirKindAppointment": "Appuntamento",
+  "nehirKindWarranty": "Garanzia",
+  "nehirKindReceipt": "Ricevuta",
+  "nehirKindUnknown": "Non riconosciuto",
+  "nehirInputHint": "Racconta o chiedi…",
+  "nehirSend": "Invia",
+  "nehirNotUnderstood": "Non ho capito. Scrivi una voce (es. \"450 TL at the market today\") o una domanda (es. \"my bills in the next 14 days?\").",
+  "nehirOutOfScope": "Non posso rispondere con i tuoi registri locali. Puoi chiedere solo di bollette, appuntamenti e garanzie confermati.",
+  "nehirClose": "Chiudi",
+  "nehirAnswerSources": "Registri di origine",
+  "nehirAskedLabel": "La tua domanda",
+  "nehirNoWriteNote": "La domanda non è stata salvata.",
+  "nehirPendingTitle": "{n} in attesa di conferma",
+  "@nehirPendingTitle": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "nehirPendingNote": "Le bozze non sono registri: finché non le confermi, non entrano in nessun riepilogo. Restano alla chiusura dell’app.",
+  "nehirUnderstood": "Cosa ho capito",
+  "nehirFieldKind": "Tipo",
+  "nehirFieldAmount": "Importo",
+  "nehirFieldDate": "Data",
+  "nehirDateMissing": "Data? (non scelta)",
+  "nehirDateAskHint": "Questo tipo richiede una data; sceglila con Correggi.",
+  "nehirDateIsSelectedDay": "giorno selezionato",
+  "nehirTimeNote": "L’ora non viene salvata a parte; resta nel testo originale.",
+  "nehirConfirm": "Conferma",
+  "nehirFix": "Correggi",
+  "nehirDiscard": "Scarta",
+  "nehirCheckedLabel": "Ho controllato, è giusto",
+  "nehirLowConfidence": "Bassa affidabilità: controlla importo e data.",
+  "nehirDetectedNotDone": "Solo rilevato; non è un registro finché non confermi.",
+  "nehirTwinTitle": "Esiste già un registro simile.",
+  "nehirTwinAdd": "Aggiungi comunque",
+  "nehirSavedDuplicate": "Questo registro esisteva già; non è stato scritto di nuovo.",
+  "nehirRejectedWrite": "Impossibile salvare (valore non valido). Non è stato salvato nulla.",
+  "nehirCurrencyMismatch": "La valuta non corrisponde al tuo profilo; non è stato salvato nulla.",
+  "nehirCurrencyUnclear": "Valuta non riconosciuta (supportate: TRY, USD, EUR); non verrà salvato. Usa Correggi per cambiare il testo.",
+  "nehirCurrencyMismatchDetail": "Il testo indica {textCode}, il tuo profilo è {profileCode}; senza cambiare l’unità non viene salvato. Usa Correggi per cambiare importo o testo.",
+  "@nehirCurrencyMismatchDetail": {
+    "placeholders": {
+      "textCode": {
+        "type": "String"
+      },
+      "profileCode": {
+        "type": "String"
+      }
+    }
+  },
+  "nehirWriteError": "Si è verificato un errore; la voce è stata annullata.",
+  "nehirSavedOk": "Salvato.",
+  "nehirFutureMeasureNote": "Nessuna voce in un giorno futuro, solo piani: una spesa o una misurazione reale non si salva in un giorno futuro. Scegli oggi o un giorno passato.",
+  "nehirWillBeSavedOn": "Verrà salvato il {target}.",
+  "@nehirWillBeSavedOn": {
+    "placeholders": {
+      "target": {
+        "type": "String"
+      }
+    }
+  },
+  "nehirFixTitle": "Correggi la voce",
+  "nehirAmountField": "Importo / valore",
+  "nehirPickDate": "Scegli la data",
+  "nehirSave": "Salva",
+  "nehirInvalidAmount": "Inserisci un numero valido.",
+  "nehirDetailTitle": "Dettagli della voce",
+  "nehirDetailRaw": "Testo originale",
+  "nehirDetailConfirmedAt": "Confermato il",
+  "nehirDetailConfidence": "Affidabilità",
+  "nehirDetailEdits": "Cronologia delle correzioni",
+  "nehirDetailNoEdits": "Nessuna correzione",
+  "nehirCellRecords": "{count, plural, =0{nessun registro} =1{1 registro} other{{count} registri}}",
   "@consentCardBody": {
     "placeholders": {
       "classes": {
         "type": "String"
       }
     }
-  }
+  },
+  "appFailureRateLimitedActionAfter": "{seconds, plural, one{Riprova tra circa 1 secondo.} other{Riprova tra circa {seconds} secondi.}}",
+  "onb2WaterCupSemantics": "{water}, {amount} ml"
 }

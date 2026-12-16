@@ -74,6 +74,9 @@ Set these via `supabase secrets set <NAME>=<VALUE>` before deploying.
 |-----------------------------------|------------------|--------------|-------|
 | `APPLE_BUNDLE_ID`                 | manual           | apple-asn-v2 | `com.mustafakaankocak.lifeos` |
 | `APPLE_ALLOWED_ENVIRONMENTS`      | manual           | apple-asn-v2 | default `Production` only; comma list, e.g. `Production,Sandbox` for TestFlight/App Review (LIFE-170) |
+| `APPLE_IAP_KEY_ID`                | manual (secret)  | apple-asn-v2 | App Store Connect API key id for the `/verify` route (LIFE-182; value entered at LIFE-182a) |
+| `APPLE_IAP_ISSUER_ID`             | manual (secret)  | apple-asn-v2 | App Store Connect issuer id for the `/verify` route (LIFE-182) |
+| `APPLE_IAP_PRIVATE_KEY`           | manual (secret)  | apple-asn-v2 | PKCS#8 PEM text of that API key (ES256), used only to sign the App Store Server API token (LIFE-182) |
 | `DELETE_ACCOUNT_ALLOWED_ORIGINS`  | manual           | delete-account | empty = no CORS headers (native app only); comma list of exact origins (YENI-6) |
 | `GOOGLE_PLAY_PACKAGE_NAME`        | manual           | google-rtdn  | `com.mustafakaankocak.lifeos` |
 | `GOOGLE_PLAY_SERVICE_ACCOUNT_KEY` | GCP / Play Cons. | google-rtdn  | JSON key or base64-encoded JSON for a service account with the `androidpublisher` scope |
@@ -177,6 +180,7 @@ verified here; do not find out on the live project).
 |---|---|---|
 | `apple-asn-v2` | `false` | Apple sends a signed JWS, not a Supabase JWT; the x5c chain, root pin and signature are verified in code, and the bundle id is compared when the payload carries one. The environment is recorded, not compared (LIFE-170) |
 | `google-rtdn` | `false` | Google Pub/Sub push carries a Google OIDC token, verified in code (`oidc.ts`) |
+| `apple-asn-v2/verify`, `google-rtdn/verify` | `false` (same functions) | LIFE-182 purchase check: platform check stays off because of the webhook, so the `/verify` path requires the user's session JWT in code (`_shared/user_auth.ts`: `auth.getUser`, anonymous = 401) |
 | `delete-account` | `true` | a signed-in user's own JWT; the function also calls `auth.getUser` with it |
 | `ai-gateway` | `true` | a signed-in, non-anonymous user's JWT; re-validated through Auth and SQL |
 | `mcp` | `false` | callers hold a user-issued `lmcp_…` token, not a JWT; the token digest is resolved in SQL with scope, expiry and revocation |
@@ -388,6 +392,71 @@ https://<project-ref>.supabase.co/functions/v1/google-rtdn
    set *Topic name* to the full Pub/Sub topic resource name
    (`projects/<gcp-project>/topics/play-rtdn-lifeos`).
 5. Click *Send a test notification* in Play Console to confirm.
+
+## Purchase verification (LIFE-182, server side)
+
+Two routes on the existing functions. The webhook path (function URL itself)
+is unchanged; the verification path is `<function url>/verify`. Both need
+`Authorization: Bearer <signed-in, non-anonymous user's session JWT>` and
+answer 401 otherwise (`unauthorized`, `anonymous_user_not_allowed`, 503
+`auth_unavailable`). The webhook body is never accepted on `/verify`.
+
+- `POST apple-asn-v2/verify` body `{"transactionId": "<digits>"}` (or
+  `originalTransactionId`). The server asks the App Store Server API, verifies
+  the JWS (`verify.ts`), checks bundle id, environment
+  (`APPLE_ALLOWED_ENVIRONMENTS`) and the product catalogue, and requires
+  `appAccountToken` to equal the session user (else 403
+  `account_token_mismatch` / `account_token_missing` / `owner_conflict`).
+  A transactionId that is an older renewal (neither the original nor the
+  latest) is resolved through Get Transaction Info
+  (`GET /inApps/v1/transactions/{id}`), verified like the rest; unknown id is
+  404 `transaction_not_found`.
+- `POST google-rtdn/verify` body `{"purchaseToken": "...", "productId": "..."}`.
+  The server reads `purchases.subscriptionsv2.get`, requires
+  `obfuscatedExternalAccountId` to equal the session user (403
+  `account_id_mismatch` / `account_id_missing` / `owner_conflict`), writes,
+  then acknowledges a pending purchase (502 `acknowledge_failed` with `entitlement_written: true`;
+  409 `purchase_pending` writes nothing).
+- Success: `200 {"ok": true, "status", "tier", "period", "product_id",
+  "expires_at"}` (Apple adds `"stale": true` when newer information is already
+  stored, and then the fields are the STORED row's, the one that stays in
+  force, not the older snapshot's; Google adds `"acknowledged"`). Other codes: `invalid_json`,
+  `invalid_transaction_id`, `invalid_purchase_token`, `unknown_product`,
+  `bundle_id_mismatch`, `environment_mismatch`, `product_mismatch`,
+  `transaction_not_found` (404), `store_api_failed` (502),
+  `invalid_signature` (502), `db_write_failed` (500).
+- Writes use the webhook's own path (Apple: first owner wins, older store time
+  never replaces newer; Google: the same upsert, stale rows discarded by the
+  database trigger). Restore is the same call again and is idempotent.
+- Google ordering: the row's `store_event_at` is the clock read BEFORE the
+  store call minus 60 s (never null; the margin covers server/Google clock
+  difference and the safe side is the older stamp, because the webhook fetches
+  current state itself). If the row already belongs to the same user and a store
+  notification wrote it (its `last_notification_type` is not `CLIENT_VERIFY`),
+  `/verify` does not rewrite it and answers `200 {"ok": true, "status": <the
+  stored SubscriptionStatus>, "already_bound": true, "subscription_status", "tier",
+  "period", "product_id", "expires_at", "acknowledged"}`; the acknowledge rule
+  still runs on the live snapshot.
+- Design notes (deliberate, conservative): `/verify` does not rewrite a Google
+  row that a store notification wrote, so it does not repair a lost RTDN (the
+  next RTDN or a redrive does). If a row has no `user_id` and its stored
+  `store_event_at` is newer than the verification's stamp, the trigger drops the
+  write and the row stays unbound (very rare; worth a monitoring query for
+  Google rows with a null `user_id`).
+- Limits: every store call has an 8 s limit (`_shared/store_http.ts`); a
+  timeout is the normal error branch (502 `store_api_failed` on `/verify`).
+  Google also refuses a row already owned by another account (403
+  `owner_conflict`) and acknowledges only an entitled purchase (active, grace
+  period, or cancelled but not yet expired).
+- Old Apple purchases made without an `appAccountToken` cannot be bound
+  through `/verify` (403 `account_token_missing`); the webhook path still
+  handles them as before. `/verify` has no per-user rate limit yet (later).
+- Environment names (values never in the repo): Apple `APPLE_IAP_KEY_ID`,
+  `APPLE_IAP_ISSUER_ID`, `APPLE_IAP_PRIVATE_KEY`; Google reuses
+  `GOOGLE_PLAY_SERVICE_ACCOUNT_KEY` and `GOOGLE_PLAY_PACKAGE_NAME`.
+- Deploy: on H1 only; order: first the live migration (if any), then the
+  function, after the LIFE-182a secret step. The Flutter client call is not part
+  of this change.
 
 ## Local sanity-check
 

@@ -2,9 +2,11 @@
 /// girişi. `TrackerPlanWriter.upsertPlan` buraya devreder; akış
 /// [TrackerEntryGateWriter.commitRecord] ile ORTAKTIR (aynı yürütücü
 /// `TrackerEntryGateWriter.executor`; kapı yokken eski doğrudan yol
-/// `HiveService.writeTrackerPlan`, rejected/ham istisna → doğrudan,
-/// rolledBack/failed → StateError). Değer olduğu gibi yazılır (plan kaydında
-/// localSync* bayrağı yoktur). Plan silme (mezar taşı) kapsam dışıdır.
+/// `HiveService.writeTrackerPlan`; kapı bağlıyken rejected/ham istisna ya da
+/// günlüğe hiç yazılmadan failed → plandaki kapsama doğrudan yazım, günlüğe
+/// yazılmış rolledBack/failed → StateError). Değer olduğu gibi yazılır (plan
+/// kaydında localSync* bayrağı yoktur; ileri adım yükü yeniden kurulmaz).
+/// Plan silme (mezar taşı) kapsam dışıdır.
 library;
 
 import 'package:lifeos/core/storage/hive_service.dart';
@@ -20,9 +22,13 @@ abstract final class TrackerPlanGateWriter {
     Map<String, dynamic> data, {
     required WriteOp op,
   }) async {
-    Future<void> direct() => HiveService.writeTrackerPlan(id, data);
     final ex = TrackerEntryGateWriter.executor;
-    if (ex == null) return direct();
+    if (ex == null) return HiveService.writeTrackerPlan(id, data);
+    final scope = HiveService.currentScope();
+    // Doğrudan yol PLANDAKİ kapsama yazar (girdi yazıcısıyla aynı): arada
+    // hesap değişse de plan yanlış hesaba gitmez.
+    Future<void> direct() =>
+        HiveService.putTrackerRecordInScope('tracker_plans', scope, id, data);
     final trackerId = data['trackerId'] ?? data['categoryId'];
     if (HiveService.isPermanentlyErased(
       id,
@@ -36,7 +42,7 @@ abstract final class TrackerPlanGateWriter {
       box: 'tracker_plans',
       kind: kind,
       label: 'tracker plan',
-      scope: HiveService.currentScope(),
+      scope: scope,
       id: id,
       stored: data,
       op: op,

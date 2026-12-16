@@ -22,6 +22,8 @@ import 'package:uuid/uuid.dart';
 
 import 'package:lifeos/core/storage/hive_service.dart';
 import 'package:lifeos/data/repositories/tracker_hive_executor.dart';
+import 'package:lifeos/domain/write_gate/inverse_cipher.dart';
+import 'package:lifeos/domain/write_gate/journal_entry.dart';
 import 'package:lifeos/domain/write_gate/store_executor.dart';
 import 'package:lifeos/domain/write_gate/write_gate.dart';
 import 'package:lifeos/domain/write_gate/write_types.dart';
@@ -42,14 +44,15 @@ abstract final class TrackerEntryGateWriter {
     bool? pendingSync,
     bool? locallyCreated,
   }) async {
-    Future<void> direct() => HiveService.writeTrackerEntry(
-      id,
-      data,
-      pendingSync: pendingSync,
-      locallyCreated: locallyCreated,
-    );
     final ex = executor;
-    if (ex == null) return direct();
+    if (ex == null) {
+      return HiveService.writeTrackerEntry(
+        id,
+        data,
+        pendingSync: pendingSync,
+        locallyCreated: locallyCreated,
+      );
+    }
     final trackerId = data['trackerId'] ?? data['categoryId'];
     if (HiveService.isPermanentlyErased(
       id,
@@ -58,7 +61,24 @@ abstract final class TrackerEntryGateWriter {
       throw StateError('Record was permanently erased');
     }
     final scope = HiveService.currentScope();
+    // Plan yükü (günlükteki `written`) planlama anındaki bayraklarla kurulur.
+    // Hive'a ASIL yazım anında bayraklar güncel kayıttan yeniden hesaplanır
+    // (aşağıda `_JournalWriteTracker.write`): commit içindeki await'ler
+    // (getJournal/read/seal/putJournal) sırasında `_acknowledgeEntry` ya da
+    // başka bir yol localSync* bayraklarını değiştirebilir; bayat bayrak geri
+    // yazılmasın. Geri alma etkisi: bayraklar kayarsa şimdiki kayıt ne `prior`
+    // ne `written` olur → "interfered" (hiçbir hedefe yazılmaz, satır failed);
+    // veri kaybı yok, muhafazakâr yön.
     final stored = _stored(scope, id, data, pendingSync, locallyCreated);
+    // Doğrudan yol PLANDAKİ kapsama yazar: arada hesap değişse de kayıt
+    // yanlış hesaba gitmez (HiveService.writeTrackerEntry kapsamı yeniden okur).
+    // Bayraklar yazım anında güncel kayıttan (arada await yok).
+    Future<void> direct() => HiveService.putTrackerRecordInScope(
+      'tracker_entries',
+      scope,
+      id,
+      _stored(scope, id, data, pendingSync, locallyCreated),
+    );
     final occurredAt = data['occurredAtEpochMs'];
     return commitRecord(
       ex,
@@ -71,12 +91,16 @@ abstract final class TrackerEntryGateWriter {
       op: op,
       occurredAt: occurredAt is int ? occurredAt : null,
       direct: direct,
+      freshStored: () => _stored(scope, id, data, pendingSync, locallyCreated),
     );
   }
 
   /// Ortak kapı akışı (izci girdisi ve planı paylaşır): planla, commit et,
-  /// ham istisna/rejected'ta [direct], rolledBack/failed'da StateError.
-  /// [occurredAt] null ise şimdi.
+  /// ham istisna/rejected'ta ya da günlüğe hiç yazılmadan dönen
+  /// rolledBack/failed'da [direct]; günlüğe yazıldıysa StateError.
+  /// [occurredAt] null ise şimdi. [freshStored] verilirse hedefin İLERİ adımı
+  /// Hive'a yazılırken yük o anda yeniden kurulur (güncel localSync*
+  /// bayrakları); commit içi geri alma yazımı (prior) olduğu gibi kalır.
   static Future<void> commitRecord(
     StoreExecutor ex, {
     required String box,
@@ -88,11 +112,13 @@ abstract final class TrackerEntryGateWriter {
     required WriteOp op,
     required int? occurredAt,
     required Future<void> Function() direct,
+    Map<String, dynamic> Function()? freshStored,
   }) async {
+    final target = TrackerHiveExecutor.target(box, scope, id);
     final now = DateTime.now().millisecondsSinceEpoch;
     final res = WriteGate.planHive(
       HiveWriteRequest(
-        target: TrackerHiveExecutor.target(box, scope, id),
+        target: target,
         op: op,
         recordId: id,
         payload: Map<String, Object?>.from(stored),
@@ -109,21 +135,31 @@ abstract final class TrackerEntryGateWriter {
       throw StateError('$label write rejected: ${res.violations}');
     }
     final WriteResult result;
+    // Günlük yazımı bayrakla izlenir (günlüğü yeniden OKUMAK geçici bir okuma
+    // hatasında kaydı düşürürdü).
+    // Yalnız İLERİ adım (plandaki adımın yük nesnesi) yeniden kurulur; commit
+    // içi geri alma aynı hedefe `prior` yazar ve o yük olduğu gibi kalmalıdır.
+    final forward = [
+      for (final s in plan.steps)
+        if (s.store == StoreKind.hive && s.target == target) s.payload,
+    ];
+    final tracked = _JournalWriteTracker(
+      ex,
+      freshPayloadFor: (store, t, payload) =>
+          freshStored != null &&
+              store == StoreKind.hive &&
+              t == target &&
+              forward.any((p) => identical(p, payload))
+          ? Map<String, Object?>.from(freshStored())
+          : null,
+    );
     try {
-      result = await WriteGate.commit(plan, ex);
+      result = await WriteGate.commit(plan, tracked);
     } catch (e) {
-      // Günlükte bu commit'in satırı varsa adım yazılmış olabilir: doğrudan
+      // putJournal çağrıldıysa günlükte satır/adım yazılmış olabilir: doğrudan
       // yol aynı değeri yazsa da Recovery intent satırını geri alıp kaydı
       // sessizce silerdi. O durumda hata görünür kalır (eski commit gibi).
-      final bool journaled;
-      try {
-        journaled = await ex.getJournal(plan.journal.journalId) != null;
-      } catch (_) {
-        // Günlük okunamıyor (kapalı Drift): satır yazılamamıştır.
-        debugPrint('${box}_gate: kapı hatası ${e.runtimeType}, doğrudan');
-        return direct();
-      }
-      if (journaled) {
+      if (tracked.journalWritten) {
         throw StateError('$label write failed (${e.runtimeType})');
       }
       // Kapının kendisi çöktü (kapalı/yeniden açılmış Drift, JSON'a
@@ -139,6 +175,15 @@ abstract final class TrackerEntryGateWriter {
       return direct();
     }
     if (!result.ok) {
+      // putJournal hiç çağrılmadıysa hiçbir şey yazılmamıştır (ör. ön koşul
+      // okuması fırlatıp `failed` döndü): kullanıcının kaydı düşmez, doğrudan
+      // yol.
+      if (!tracked.journalWritten) {
+        debugPrint(
+          '${box}_gate: ${result.status.name}, günlükte satır yok, doğrudan',
+        );
+        return direct();
+      }
       throw StateError('$label write ${result.status.name}');
     }
   }
@@ -173,4 +218,67 @@ abstract final class TrackerEntryGateWriter {
     }
     return stored;
   }
+}
+
+/// Yürütücüyü saran ince sınıf: `putJournal` ÇAĞRILDI mı bilgisini tutar.
+/// Bayrak çağrıdan ÖNCE kalkar (çağrı yarıda fırlatsa da satır yazılmış
+/// olabilir: muhafazakâr). Tüm çağrılar olduğu gibi devredilir.
+/// Sarmalanan yürütücünün ters bilgi şifresi de devredilir (kapı
+/// `inverseCipherOf` ile okur; sarmalayıcı onu gizlerse şifre yokmuş gibi
+/// davranırdı).
+class _JournalWriteTracker implements StoreExecutor, InverseCipherHolder {
+  _JournalWriteTracker(this._inner, {this.freshPayloadFor});
+  final StoreExecutor _inner;
+
+  /// Hedef İLERİ adım yazılırken yük güncel kayıttan yeniden kurulur (null =
+  /// olduğu gibi; geri alma yazımı [payload] plandaki nesne olmadığı için
+  /// dokunulmaz). Çağrıdan Hive put'a kadar zincirde await yoktur (sarmalayıcı
+  /// → Drift yürütücü → TrackerHiveExecutor → put senkron ilerler), yani bayrak
+  /// okuma ile yazım arasında kayıt değişemez.
+  final Map<String, Object?>? Function(
+    StoreKind store,
+    String target,
+    Map<String, Object?> payload,
+  )?
+  freshPayloadFor;
+
+  @override
+  InverseCipher? get inverseCipher => inverseCipherOf(_inner);
+
+  bool journalWritten = false;
+
+  @override
+  Future<void> putJournal(JournalEntry entry) {
+    journalWritten = true;
+    return _inner.putJournal(entry);
+  }
+
+  @override
+  Future<JournalEntry?> getJournal(String journalId) =>
+      _inner.getJournal(journalId);
+  @override
+  Future<Map<String, Object?>?> read(StoreKind store, String target) =>
+      _inner.read(store, target);
+  @override
+  Future<void> write(
+    StoreKind store,
+    String target,
+    Map<String, Object?> payload,
+  ) => _inner.write(
+    store,
+    target,
+    freshPayloadFor?.call(store, target, payload) ?? payload,
+  );
+  @override
+  Future<void> delete(StoreKind store, String target) =>
+      _inner.delete(store, target);
+  @override
+  Future<List<JournalEntry>> journalByStatus(JournalStatus status) =>
+      _inner.journalByStatus(status);
+  @override
+  Future<bool> isStepDone(String idempotencyKey, int stepNo) =>
+      _inner.isStepDone(idempotencyKey, stepNo);
+  @override
+  Future<void> markStepDone(String idempotencyKey, int stepNo) =>
+      _inner.markStepDone(idempotencyKey, stepNo);
 }

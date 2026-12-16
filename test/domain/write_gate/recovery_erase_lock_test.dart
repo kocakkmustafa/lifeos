@@ -8,6 +8,7 @@ import 'package:lifeos/domain/write_gate/journal_entry.dart';
 import 'package:lifeos/domain/write_gate/recovery.dart';
 import 'package:lifeos/domain/write_gate/write_gate.dart';
 import 'package:lifeos/domain/write_gate/write_lock.dart';
+import 'package:lifeos/domain/write_gate/write_types.dart';
 
 import 'write_gate_test_support.dart';
 
@@ -99,6 +100,33 @@ void main() {
   );
 
   test(
+    '(b2) silme guard\'ı tutarken normal commit erase: anahtarını bekler',
+    () async {
+      final ex = FakeExecutor();
+      final plan = planOf(makeReq(key: 'c1'));
+      RecordErasureHook.locker =
+          <T>(Iterable<String> ids, Future<T> Function() body) =>
+              writeGateLock.synchronized(ids.map(recordEraseLockKey), body);
+      final inGuard = Completer<void>();
+      final release = Completer<void>();
+      final erasing = RecordErasureHook.guard([kRecId], () async {
+        inGuard.complete();
+        await release.future;
+      });
+      await inGuard.future;
+      final commit = WriteGate.commit(plan, ex);
+      await Future<void>.delayed(const Duration(milliseconds: 50));
+      expect(ex.writeLog, isEmpty, reason: 'commit silmeyi beklemeli');
+      expect(ex.journals, isEmpty);
+      release.complete();
+      await erasing;
+      final r = await commit;
+      expect(r.status, WriteStatus.applied);
+      expect(ex.journals['j-c1']!.status, JournalStatus.applied);
+    },
+  );
+
+  test(
     '(c) kilitleyici atanmamışken guard gövdeyi doğrudan çalıştırır',
     () async {
       RecordErasureHook.locker = null;
@@ -112,6 +140,33 @@ void main() {
       expect(writeGateLock.pendingKeyCount, 0);
     },
   );
+
+  // Gerekçe: Recovery yalnız intent/compensating işler (recovery.dart ~56-58);
+  // applied satırın ters bilgisi yalnız 30 günlük saklamada boşalır
+  // (drift_write_journal_store.dart ~104). Takip: YENİ-66.
+  test('LIFE-099c2b2 K5: applied satır ters bilgisiyle varken Recovery '
+      'hiçbir şeye dokunmaz', () async {
+    final ex = FakeExecutor();
+    final plan = planOf(makeReq(key: 'a1'));
+    final r0 = await WriteGate.commit(plan, ex);
+    expect(r0.status, WriteStatus.applied);
+    final before = ex.journals['j-a1']!;
+    expect(before.status, JournalStatus.applied);
+    expect(before.inverseEnc, isNot(JournalEntry.emptyInverse));
+    expect(before.inverseEnc, isNotEmpty);
+    final dataBefore = ex.snapshot();
+    final writesBefore = ex.writeLog.length;
+    final deletesBefore = ex.deletes;
+
+    final r = await Recovery.runDetailed(ex, (id) async => plan);
+
+    expect(r.processed, 0);
+    expect(ex.writeLog.length, writesBefore, reason: 'veri yazılmadı');
+    expect(ex.deletes, deletesBefore, reason: 'veri silinmedi');
+    expect(ex.snapshot(), dataBefore);
+    expect(ex.journals['j-a1']!.status, JournalStatus.applied);
+    expect(ex.journals['j-a1']!.inverseEnc, before.inverseEnc);
+  });
 
   test('satır artık intent/compensating değilse dokunulmaz', () async {
     final (ex, plan) = await _crashedAtIntent();

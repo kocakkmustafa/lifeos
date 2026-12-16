@@ -8,6 +8,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:lifeos/core/services/mentor_notice_preferences.dart';
 import 'package:lifeos/domain/ai/memory_fact.dart';
+import 'package:lifeos/domain/insights/insight_confidence.dart';
 import 'package:lifeos/features/brain/domain/cell.dart';
 import 'package:lifeos/features/brain/domain/correlation_candidate.dart';
 import 'package:lifeos/features/brain/domain/insight_service.dart';
@@ -16,24 +17,37 @@ import 'package:lifeos/features/brain/domain/mentor_notice.dart';
 import 'package:lifeos/features/brain/presentation/insight_text.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
 
+/// FDR + gecikme kapısından geçmiş sonuç; kapısız ilişkiden olgu türetilmez.
+LagTestResult _gated(int n, int lag) => LagTestResult(
+  n: n,
+  lag: lag,
+  status: LagTestStatus.ok,
+  rho: 0.7,
+  p: 0.001,
+  q: 0.001,
+  level: InsightConfidence.high,
+);
+
 List<MemoryFact> _facts() => deriveInsightFacts(
   [
-    const CrossMetricInsight(
+    CrossMetricInsight(
       metricA: 'sleep',
       metricB: 'mood',
       r: 0.9,
-      n: 12,
+      n: 21,
       verdict: CorrelationVerdict.strong,
       note: '',
       lagDays: 1,
+      confidence: _gated(21, 1),
     ),
-    const CrossMetricInsight(
+    CrossMetricInsight(
       metricA: 'steps',
       metricB: 'mood',
       r: -0.7,
-      n: 9,
+      n: 18,
       verdict: CorrelationVerdict.candidate,
       note: '',
+      confidence: _gated(18, 0),
     ),
   ],
   domains: const {
@@ -164,7 +178,7 @@ void main() {
 
   test('kaynak gün sayısı kanonik içerikten okunur', () {
     final f = _facts().first;
-    expect(mentorNoticeSampleSize(f), 12);
+    expect(mentorNoticeSampleSize(f), 21);
     expect(
       mentorNoticeSampleSize(
         const MemoryFact(id: 'x', content: 'no source', addedAt: ''),
@@ -189,9 +203,9 @@ void main() {
       );
     }
 
-    expect(body('en'), contains('12 days'));
+    expect(body('en'), contains('21 days'));
     expect(body('en'), isNot(contains('sleep__mood')));
-    expect(body('tr'), contains('12 günlük'));
+    expect(body('tr'), contains('21 günlük'));
   });
 
   test('tercih: varsayılan günlük, değişiklik kalıcı', () async {

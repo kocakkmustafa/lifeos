@@ -37,3 +37,12 @@ abstract class BrainRepository {
 
   Future<int> cellCount();
 }
+
+/// LIFE-099c2b5: kayıt-silme kilidini ZATEN tutan çağıran için silme yolu.
+/// `removeCell` kayıt kilidini (guard) ister; KeyedFifoLock yeniden girişli
+/// değildir, kilit gövdesinden `removeCell` çağırmak kendini kilitler.
+abstract interface class BrainLockedRemoval {
+  /// `removeCell` ile aynı silme, indeks temizliği ve `erased` çağrısı; yalnız
+  /// guard (kayıt kilidi) yoktur. Çağıran aynı kimliğin kilidini tutmalıdır.
+  Future<void> removeCellLocked(String id);
+}

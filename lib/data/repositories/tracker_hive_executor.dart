@@ -21,6 +21,8 @@
 /// gider. Bu dilimde uygulamaya BAĞLI DEĞİLDİR.
 library;
 
+import 'package:flutter/foundation.dart';
+
 import 'package:lifeos/core/storage/hive_service.dart';
 import 'package:lifeos/data/repositories/hive_data_executor.dart';
 import 'package:lifeos/domain/write_gate/journal_entry.dart';
@@ -33,6 +35,10 @@ class TrackerHiveExecutor implements StoreExecutor {
   TrackerHiveExecutor({required StoreExecutor others}) : _others = others;
 
   final StoreExecutor _others;
+
+  /// Yalnız test: izci olmayan depoların gittiği yürütücü.
+  @visibleForTesting
+  StoreExecutor get others => _others;
 
   /// İzin kümesi: yalnız bu üç mantıksal kutu.
   static const Set<String> trackerBoxes = {
@@ -68,6 +74,12 @@ class TrackerHiveExecutor implements StoreExecutor {
     if (scope.contains('::') || id.contains('::')) {
       throw FormatException('izci hedefinde "::" olamaz: $target');
     }
+    // Gerçek Hive anahtarı '<kapsam>::<kimlik>' parseTarget'ın denetlediği
+    // 'kapsam/kimlik'ten 1 karakter uzundur; 255'i aşarsa put HiveError
+    // (Error) atar ve günlük intent'te kalır. Burada FormatException ver.
+    if ('$scope::$id'.length > 255) {
+      throw const FormatException('izci hedefi anahtarı 255 karakteri aşıyor');
+    }
     return (box, scope, id);
   }
 
@@ -99,6 +111,9 @@ class TrackerHiveExecutor implements StoreExecutor {
   Future<void> delete(StoreKind store, String target) async {
     final r = _route(store, target);
     if (r == null) return _others.delete(store, target);
+    // NOT: bu adım mezar taşı YAZMAZ (eski yol writeTombstone'u ayrı yazar).
+    // delete'i kapıya bağlayan dilim mezar taşını da kapsamalı; yoksa
+    // senkron silmeyi iletemez / eski cihaz kaydı geri getirebilir.
     await HiveService.deleteTrackerRecordInScope(r.$1, r.$2, r.$3);
   }
 

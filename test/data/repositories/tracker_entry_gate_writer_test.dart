@@ -168,19 +168,47 @@ void main() {
     },
   );
 
-  test('kapı bağlı ama Drift kapalı (güvenli silme/aktarım sonrası): ham '
-      'istisna kaydı düşürmez, doğrudan yol yazar', () async {
-    // Bellek içi Drift kapandıktan sonra yeniden açılır; kapalı üretim DB'si
-    // günlük okumasında fırlatır: bu davranış alt sınıfla taklit edilir.
-    TrackerEntryGateWriter.executor = _ClosedJournal(exec);
+  test('kapı bağlı, GERÇEK kapalı Drift (db.close): addEntry kaydı doğrudan '
+      'yolla yazar', () async {
+    // Bellek içi Drift kapanınca yeniden açılıp tabloları kurar; kapalı
+    // davranışı için dosya tabanlı DB kullanılır.
+    final fileDb = AppDatabase.forTesting(
+      NativeDatabase(File('${fixture.path}/closed.db')),
+    );
+    final fileExec = DriftJournalExecutor(
+      journal: DriftWriteJournalStore(fileDb),
+      data: TrackerHiveExecutor(others: FakeExecutor()),
+      inverseCipher: AesGcmInverseCipher(
+        () async => Uint8List.fromList(List<int>.generate(32, (i) => i + 9)),
+      ),
+    );
+    await fileExec.journalByStatus(JournalStatus.applied); // açık, çalışıyor
+    TrackerEntryGateWriter.executor = fileExec;
+    await fileDb.close();
     final id = await TrackerEntryWriter.addEntryWithId(
       trackerId: 'tr-1',
       occurredAt: DateTime(2026, 12, 15, 9),
-      valueNum: 6,
+      valueNum: 13,
     );
     final raw = HiveService.readEntry(id)!;
-    expect(raw['valueNum'], 6);
+    expect(raw['valueNum'], 13);
     expect(raw['localSyncCreated'], true);
+    expect(HiveService.readTrackerEntries(), hasLength(1));
+  });
+
+  test('kapı bağlı: getJournal HER ZAMAN FormatException atar, putJournal '
+      'hiç çağrılmaz → kayıt tam bir kez yazılır', () async {
+    final ex = _AlwaysUnreadable(exec);
+    TrackerEntryGateWriter.executor = ex;
+    final id = await TrackerEntryWriter.addEntryWithId(
+      trackerId: 'tr-1',
+      occurredAt: DateTime(2026, 12, 15, 9),
+      valueNum: 14,
+    );
+    expect(HiveService.readEntry(id)!['valueNum'], 14);
+    expect(HiveService.readTrackerEntries(), hasLength(1));
+    expect(ex.puts, 0);
+    expect(await applied(), isEmpty);
   });
 
   test('kapı bağlı, ters bilgi anahtarı yok (rejected): kapı hiçbir şey '
@@ -242,19 +270,211 @@ void main() {
     );
     expect(HiveService.readTrackerEntries(), isEmpty);
   });
+
+  test('kapı bağlı: ön koşul okuması fırlatır (failed, günlükte satır yok) → '
+      'doğrudan yol yazar', () async {
+    TrackerEntryGateWriter.executor = _ReadBoom(exec);
+    final id = await TrackerEntryWriter.addEntryWithId(
+      trackerId: 'tr-1',
+      occurredAt: DateTime(2026, 12, 15, 9),
+      valueNum: 11,
+    );
+    expect(HiveService.readEntry(id)!['valueNum'], 11);
+    expect(await exec.journalByStatus(JournalStatus.failed), isEmpty);
+  });
+
+  test('kapı bağlı: günlük okunamıyor (kapalı DB değil) → satırın varlığı '
+      'bilinmez, doğrudan yol İKİNCİ kez yazmaz, StateError', () async {
+    TrackerEntryGateWriter.executor = _UnreadableJournal(exec);
+    await expectLater(
+      TrackerEntryWriter.addEntryWithId(
+        trackerId: 'tr-1',
+        occurredAt: DateTime(2026, 12, 15, 9),
+        valueNum: 12,
+      ),
+      throwsStateError,
+    );
+  });
+
+  test('kapı bağlı: commit sırasında hesap değişse doğrudan yol PLANDAKİ '
+      'kapsama yazar', () async {
+    final scopeA = HiveService.currentScope();
+    TrackerEntryGateWriter.executor = _ReadBoom(
+      exec,
+      before: () => ScopeService.setCurrentUserId('user-b'),
+    );
+    const id = 'e-scope';
+    await TrackerEntryGateWriter.write(id, {
+      'id': id,
+      'trackerId': 'tr-1',
+      'occurredAtEpochMs': 1,
+      'valueNum': 3,
+    }, op: WriteOp.create);
+    expect(
+      HiveService.readTrackerRecordInScope('tracker_entries', scopeA, id),
+      isNotNull,
+    );
+    expect(HiveService.readEntry(id), isNull); // user-b kapsamı boş
+  });
+
+  // P2 (LIFE-099c2b4 karşıt inceleme): bayraklar commit'ten ÖNCE okunursa,
+  // commit içindeki await'ler sırasında değişen localSync* bayat geri yazılırdı.
+  Future<String> seedEntry() async {
+    final id = await TrackerEntryWriter.addEntryWithId(
+      trackerId: 'tr-1',
+      occurredAt: DateTime(2026, 12, 15, 9),
+      valueNum: 3,
+    );
+    expect(HiveService.readEntry(id)!['localSyncCreated'], true);
+    return id;
+  }
+
+  Future<void> updateTo(String id) => TrackerEntryWriter.updateEntry(
+    id: id,
+    trackerId: 'tr-1',
+    occurredAt: DateTime(2026, 12, 15, 10),
+    valueNum: 4,
+  );
+
+  test('commit penceresinde localSyncCreated kalkarsa (ack) yazım onu '
+      'diriltmez', () async {
+    final id = await seedEntry();
+    final scope = HiveService.currentScope();
+    TrackerEntryGateWriter.executor = _HookedJournal(exec, () async {
+      final cur = HiveService.readTrackerRecordInScope(
+        'tracker_entries',
+        scope,
+        id,
+      )!;
+      cur.remove('localSyncCreated');
+      await HiveService.putTrackerRecordInScope(
+        'tracker_entries',
+        scope,
+        id,
+        cur,
+      );
+    });
+    await updateTo(id);
+    final raw = HiveService.readEntry(id)!;
+    expect(raw['valueNum'], 4);
+    expect(raw['localSyncPending'], true);
+    expect(raw.containsKey('localSyncCreated'), false);
+  });
+
+  test(
+    'commit penceresinde eklenen localSyncCreateAttempted kaybolmaz',
+    () async {
+      final id = await seedEntry();
+      final scope = HiveService.currentScope();
+      TrackerEntryGateWriter.executor = _HookedJournal(exec, () async {
+        final cur = HiveService.readTrackerRecordInScope(
+          'tracker_entries',
+          scope,
+          id,
+        )!;
+        await HiveService.putTrackerRecordInScope(
+          'tracker_entries',
+          scope,
+          id,
+          {...cur, 'localSyncCreateAttempted': true},
+        );
+      });
+      await updateTo(id);
+      final raw = HiveService.readEntry(id)!;
+      expect(raw['valueNum'], 4);
+      expect(raw['localSyncCreated'], true);
+      expect(raw['localSyncCreateAttempted'], true);
+    },
+  );
+
+  test('commit içi geri alma prior değeri yazar (yeniden kurulan yük '
+      'yalnız ileri adımda)', () async {
+    final id = await seedEntry();
+    TrackerEntryGateWriter.executor = _MarkStepBoom(exec);
+    await expectLater(updateTo(id), throwsStateError);
+    final raw = HiveService.readEntry(id)!;
+    expect(raw['valueNum'], 3, reason: 'geri alma eski değeri yazdı');
+  });
 }
 
-/// Kapanmış Drift: günlük okuma/yazma StateError atar.
-class _ClosedJournal extends DriftJournalExecutor {
-  _ClosedJournal(DriftJournalExecutor e)
+/// Adım yazıldıktan sonra `markStepDone` Exception atar → commit içi geri
+/// alma (`compensate` → hedefe `prior` yazımı) aynı sarmalayıcıdan geçer.
+class _MarkStepBoom extends DriftJournalExecutor {
+  _MarkStepBoom(DriftJournalExecutor e)
     : super(journal: e.journal, data: e.data, inverseCipher: e.inverseCipher!);
 
   @override
-  Future<JournalEntry?> getJournal(String journalId) =>
-      throw StateError('database closed');
+  Future<void> markStepDone(String idempotencyKey, int stepNo) =>
+      throw Exception('adım işareti');
+}
+
+/// İlk günlük yazımından (intent) ÖNCE [hook] çalışır: commit penceresinde
+/// başka bir yolun kaydı değiştirmesini benzetir.
+class _HookedJournal extends DriftJournalExecutor {
+  _HookedJournal(DriftJournalExecutor e, this.hook)
+    : super(journal: e.journal, data: e.data, inverseCipher: e.inverseCipher!);
+  final Future<void> Function() hook;
+  bool _done = false;
+
   @override
-  Future<void> putJournal(JournalEntry entry) =>
-      throw StateError('database closed');
+  Future<void> putJournal(JournalEntry entry) async {
+    if (!_done) {
+      _done = true;
+      await hook();
+    }
+    return super.putJournal(entry);
+  }
+}
+
+/// Ön koşul okuması Exception atar → commit `failed`, günlükte satır yok.
+class _ReadBoom extends DriftJournalExecutor {
+  _ReadBoom(DriftJournalExecutor e, {this.before})
+    : super(journal: e.journal, data: e.data, inverseCipher: e.inverseCipher!);
+  final void Function()? before;
+
+  @override
+  Future<Map<String, Object?>?> read(StoreKind store, String target) {
+    before?.call();
+    throw Exception('okuma');
+  }
+}
+
+/// Adım sonrası commit hatası + günlük okuması StateError DEĞİL (bozuk satır).
+class _UnreadableJournal extends DriftJournalExecutor {
+  _UnreadableJournal(DriftJournalExecutor e)
+    : super(journal: e.journal, data: e.data, inverseCipher: e.inverseCipher!);
+
+  bool _put = false;
+
+  @override
+  Future<void> putJournal(JournalEntry entry) {
+    _put = true;
+    return super.putJournal(entry);
+  }
+
+  @override
+  Future<void> markStepDone(String idempotencyKey, int stepNo) =>
+      throw StateError('boom');
+  @override
+  Future<JournalEntry?> getJournal(String journalId) => _put
+      ? throw const FormatException('bozuk satır')
+      : super.getJournal(journalId);
+}
+
+/// getJournal her zaman FormatException; putJournal çağrıları sayılır.
+class _AlwaysUnreadable extends DriftJournalExecutor {
+  _AlwaysUnreadable(DriftJournalExecutor e)
+    : super(journal: e.journal, data: e.data, inverseCipher: e.inverseCipher!);
+  int puts = 0;
+
+  @override
+  Future<JournalEntry?> getJournal(String journalId) =>
+      throw const FormatException('bozuk satır');
+  @override
+  Future<void> putJournal(JournalEntry entry) {
+    puts++;
+    return super.putJournal(entry);
+  }
 }
 
 /// Adım yazıldıktan SONRA Error (intent satırı günlükte).
