@@ -27,7 +27,7 @@ run deno test --frozen --no-prompt --config "$F/google-rtdn/deno.json" "$F/googl
 run deno test --frozen --no-prompt --allow-read=supabase/migrations/20261214010000_delete_account_cleanup_rpc.sql --config "$F/delete-account/deno.json" "$F/delete-account/"
 run deno test --frozen --no-prompt --allow-read="$F/mcp/testdata" --config "$F/mcp/deno.json" "$F/mcp/"
 # _shared dizin olarak koşar: yeni *_test.ts dosyaları (import_pin, product_catalog, env_docs, service_headers…) kendiliğinden girer.
-run deno test --frozen --no-prompt --allow-read="$F,supabase/config.toml,supabase/local,docs/AI_GATEWAY.md" "$F/_shared/"
+run deno test --frozen --no-prompt --allow-read="$F,supabase/config.toml,supabase/local,docs/AI_GATEWAY.md,supabase/migrations/20261216100000_store_webhook_ledger_rpc.sql" "$F/_shared/"
 
 if [ "$FAIL" -ne 0 ]; then
   echo "❌ Edge Functions kapısı kırmızı" >&2
