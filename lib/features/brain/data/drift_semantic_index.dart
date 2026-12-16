@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:drift/drift.dart';
 
 import 'package:lifeos/features/brain/data/brain_database.dart';
+import 'package:lifeos/features/brain/data/brain_store.dart';
 import 'package:lifeos/features/brain/domain/semantic_index.dart';
 
 /// Kalıcı [SemanticIndex] — AYRI [Vectors] tablosu ile destekli (hücreden
@@ -12,7 +13,7 @@ import 'package:lifeos/features/brain/domain/semantic_index.dart';
 /// [put] o cellId'nin vektörünü upsert eder; hafif bir hücre OLUŞTURMAZ.
 /// [nearest] tüm vektörleri yükler, [cosineSimilarity] ile skorlar, azalan
 /// sıralar ve ilk [k]'yı döndürür.
-class DriftSemanticIndex implements SemanticIndex {
+class DriftSemanticIndex implements SemanticIndex, EnumerableSemanticIndex {
   DriftSemanticIndex(this._db);
 
   final BrainDatabase _db;
@@ -32,6 +33,12 @@ class DriftSemanticIndex implements SemanticIndex {
   @override
   Future<void> remove(String cellId) async {
     await (_db.delete(_db.vectors)..where((t) => t.cellId.equals(cellId))).go();
+  }
+
+  @override
+  Future<List<String>> vectorIds() async {
+    final query = _db.selectOnly(_db.vectors)..addColumns([_db.vectors.cellId]);
+    return [for (final row in await query.get()) row.read(_db.vectors.cellId)!];
   }
 
   @override
