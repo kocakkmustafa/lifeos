@@ -2778,6 +2778,121 @@ class AppLocalizationsKo extends AppLocalizations {
   String get healthReadinessLabel => '준비도';
 
   @override
+  String get healthStringsHealthTitle => 'Health';
+
+  @override
+  String get healthStringsHealthReadiness => 'Readiness · today';
+
+  @override
+  String get healthStringsHealthOutOf100 => '/ 100';
+
+  @override
+  String healthStringsHealthConfidence(int pct) {
+    return 'Confidence $pct%';
+  }
+
+  @override
+  String get healthStringsHealthNoScore =>
+      'No score yet. It is calculated as data builds up.';
+
+  @override
+  String get healthStringsAreaTraining => 'Training';
+
+  @override
+  String get healthStringsAreaTrainingSub => 'Sessions and body composition';
+
+  @override
+  String get healthStringsAreaNutrition => 'Nutrition';
+
+  @override
+  String get healthStringsAreaNutritionSub => 'Meals and macros';
+
+  @override
+  String get healthStringsAreaHydration => 'Hydration';
+
+  @override
+  String get healthStringsAreaHydrationSub => 'Today\'s water and target';
+
+  @override
+  String get healthStringsAreaSleep => 'Sleep';
+
+  @override
+  String get healthStringsAreaSleepSub => 'Duration and regularity';
+
+  @override
+  String get healthStringsAreaMeds => 'Medications';
+
+  @override
+  String get healthStringsAreaMedsSub => 'Today\'s schedule';
+
+  @override
+  String get healthStringsAreaBiology => 'Biology and vitals';
+
+  @override
+  String get healthStringsAreaBiologySub =>
+      'Heart rate, blood pressure, oxygen';
+
+  @override
+  String get healthStringsAreaBloodwork => 'Bloodwork';
+
+  @override
+  String get healthStringsAreaBloodworkSub => 'Markers and panels';
+
+  @override
+  String get healthStringsAreaBody => 'Body measurements';
+
+  @override
+  String get healthStringsAreaBodySub => 'Weight, fat, circumferences';
+
+  @override
+  String get healthStringsAreaStress => 'Stress and mind';
+
+  @override
+  String get healthStringsAreaStressSub => 'Stress level and breathing';
+
+  @override
+  String get healthStringsAreaChronic => 'Chronic care';
+
+  @override
+  String get healthStringsAreaChronicSub =>
+      'Meds, measurements and labs in one place';
+
+  @override
+  String get healthStringsAreaTimeline => 'Timeline';
+
+  @override
+  String get healthStringsAreaTimelineSub => 'Flow of health events';
+
+  @override
+  String get healthStringsAreaHealthAnalytics => 'Health analytics';
+
+  @override
+  String get healthStringsAreaHealthAnalyticsSub =>
+      'Trends and detailed analysis';
+
+  @override
+  String healthStringsSessionsValue(int n) {
+    return '$n sessions';
+  }
+
+  @override
+  String healthStringsActiveMedsValue(int n) {
+    return '$n active';
+  }
+
+  @override
+  String get healthStringsLoading => 'Loading';
+
+  @override
+  String get healthStringsLoadError => 'Could not load data.';
+
+  @override
+  String get healthStringsSeeAll => 'All measurements';
+
+  @override
+  String get healthStringsBloodworkLink => 'Bloodwork';
+
+  @override
   String get healthMetricMovement => '움직임';
 
   @override

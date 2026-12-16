@@ -5185,6 +5185,216 @@ abstract class AppLocalizations {
   /// **'READINESS'**
   String get healthReadinessLabel;
 
+  /// Health home: screen title.
+  ///
+  /// In en, this message translates to:
+  /// **'Health'**
+  String get healthStringsHealthTitle;
+
+  /// Health home: readiness score heading.
+  ///
+  /// In en, this message translates to:
+  /// **'Readiness · today'**
+  String get healthStringsHealthReadiness;
+
+  /// Health home: score scale suffix.
+  ///
+  /// In en, this message translates to:
+  /// **'/ 100'**
+  String get healthStringsHealthOutOf100;
+
+  /// Health home: score confidence percentage.
+  ///
+  /// In en, this message translates to:
+  /// **'Confidence {pct}%'**
+  String healthStringsHealthConfidence(int pct);
+
+  /// Health home: note shown when there is no score yet.
+  ///
+  /// In en, this message translates to:
+  /// **'No score yet. It is calculated as data builds up.'**
+  String get healthStringsHealthNoScore;
+
+  /// Health home: training area title.
+  ///
+  /// In en, this message translates to:
+  /// **'Training'**
+  String get healthStringsAreaTraining;
+
+  /// Health home: training area subtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sessions and body composition'**
+  String get healthStringsAreaTrainingSub;
+
+  /// Health home: nutrition area title.
+  ///
+  /// In en, this message translates to:
+  /// **'Nutrition'**
+  String get healthStringsAreaNutrition;
+
+  /// Health home: nutrition area subtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Meals and macros'**
+  String get healthStringsAreaNutritionSub;
+
+  /// Health home: hydration area title.
+  ///
+  /// In en, this message translates to:
+  /// **'Hydration'**
+  String get healthStringsAreaHydration;
+
+  /// Health home: hydration area subtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Today\'s water and target'**
+  String get healthStringsAreaHydrationSub;
+
+  /// Health home: sleep area title.
+  ///
+  /// In en, this message translates to:
+  /// **'Sleep'**
+  String get healthStringsAreaSleep;
+
+  /// Health home: sleep area subtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Duration and regularity'**
+  String get healthStringsAreaSleepSub;
+
+  /// Health home: medications area title.
+  ///
+  /// In en, this message translates to:
+  /// **'Medications'**
+  String get healthStringsAreaMeds;
+
+  /// Health home: medications area subtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Today\'s schedule'**
+  String get healthStringsAreaMedsSub;
+
+  /// Health home: biology and vitals area title.
+  ///
+  /// In en, this message translates to:
+  /// **'Biology and vitals'**
+  String get healthStringsAreaBiology;
+
+  /// Health home: biology and vitals area subtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Heart rate, blood pressure, oxygen'**
+  String get healthStringsAreaBiologySub;
+
+  /// Health home: bloodwork area title.
+  ///
+  /// In en, this message translates to:
+  /// **'Bloodwork'**
+  String get healthStringsAreaBloodwork;
+
+  /// Health home: bloodwork area subtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Markers and panels'**
+  String get healthStringsAreaBloodworkSub;
+
+  /// Health home: body measurements area title.
+  ///
+  /// In en, this message translates to:
+  /// **'Body measurements'**
+  String get healthStringsAreaBody;
+
+  /// Health home: body measurements area subtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Weight, fat, circumferences'**
+  String get healthStringsAreaBodySub;
+
+  /// Health home: stress and mind area title.
+  ///
+  /// In en, this message translates to:
+  /// **'Stress and mind'**
+  String get healthStringsAreaStress;
+
+  /// Health home: stress and mind area subtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Stress level and breathing'**
+  String get healthStringsAreaStressSub;
+
+  /// Health home: chronic care area title.
+  ///
+  /// In en, this message translates to:
+  /// **'Chronic care'**
+  String get healthStringsAreaChronic;
+
+  /// Health home: chronic care area subtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Meds, measurements and labs in one place'**
+  String get healthStringsAreaChronicSub;
+
+  /// Health home: timeline area title.
+  ///
+  /// In en, this message translates to:
+  /// **'Timeline'**
+  String get healthStringsAreaTimeline;
+
+  /// Health home: timeline area subtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Flow of health events'**
+  String get healthStringsAreaTimelineSub;
+
+  /// Health home: health analytics area title.
+  ///
+  /// In en, this message translates to:
+  /// **'Health analytics'**
+  String get healthStringsAreaHealthAnalytics;
+
+  /// Health home: health analytics area subtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Trends and detailed analysis'**
+  String get healthStringsAreaHealthAnalyticsSub;
+
+  /// Health home: training session count value.
+  ///
+  /// In en, this message translates to:
+  /// **'{n} sessions'**
+  String healthStringsSessionsValue(int n);
+
+  /// Health home: active medication count value.
+  ///
+  /// In en, this message translates to:
+  /// **'{n} active'**
+  String healthStringsActiveMedsValue(int n);
+
+  /// Health screens: loading label.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading'**
+  String get healthStringsLoading;
+
+  /// Health screens: data load error.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load data.'**
+  String get healthStringsLoadError;
+
+  /// Health screens: link to all measurements.
+  ///
+  /// In en, this message translates to:
+  /// **'All measurements'**
+  String get healthStringsSeeAll;
+
+  /// Health screens: link to bloodwork.
+  ///
+  /// In en, this message translates to:
+  /// **'Bloodwork'**
+  String get healthStringsBloodworkLink;
+
   /// No description provided for @healthMetricMovement.
   ///
   /// In en, this message translates to:
