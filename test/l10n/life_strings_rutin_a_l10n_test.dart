@@ -138,7 +138,7 @@ void main() {
       'description', () {
     final keys = en.keys.where(_old.containsKey).toSet();
     expect(keys, _old.keys.toSet());
-    expect(keys.length, 27);
+    expect(keys.length, 26);
     for (final k in keys) {
       expect((en['@$k'] as Map?)?['description'], isNotNull, reason: k);
     }
