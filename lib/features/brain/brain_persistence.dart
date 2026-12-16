@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/misc.dart';
 
 import 'package:lifeos/features/brain/brain_providers.dart';
 import 'package:lifeos/features/brain/data/brain_database.dart';
+import 'package:lifeos/features/brain/data/brain_legacy_claim.dart';
 import 'package:lifeos/features/brain/data/brain_store.dart';
 import 'package:lifeos/features/brain/data/drift_brain_repository.dart';
 import 'package:lifeos/features/brain/data/drift_semantic_index.dart';
@@ -115,6 +116,7 @@ List<Override> persistentBrainOverrides(
         repository: DriftBrainRepository(db),
         index: DriftSemanticIndex(db),
         erase: db.eraseAll,
+        legacyClaimant: BrainLegacyClaim.resolve,
       );
       ref.onDispose(store.dispose);
       return store;

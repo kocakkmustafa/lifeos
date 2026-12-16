@@ -385,7 +385,7 @@ class AccountDeletionService {
     final healthLogs = await purgeOwnerlessHealthLogs(db);
     final cells = await _ref
         .read(brainStoreProvider)
-        .purgeFinanceOwner(ownerRef);
+        .purgeOwner(ownerRef);
     return rows + healthLogs + cells;
   }
 

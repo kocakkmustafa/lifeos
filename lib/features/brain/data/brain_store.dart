@@ -1,5 +1,7 @@
 import 'package:lifeos/features/brain/domain/brain_review_batch.dart';
+
 import 'dart:async';
+
 import 'package:lifeos/core/services/scope_service.dart';
 import 'package:lifeos/core/storage/backup_lifecycle.dart';
 import 'package:lifeos/core/storage/record_erasure_hook.dart';
@@ -26,13 +28,20 @@ final class BrainStore {
     required BrainRepository repository,
     required SemanticIndex index,
     required Future<void> Function() erase,
-  }) => BrainStore._(repository, index, erase);
+    String? Function(String sessionOwnerRef)? legacyClaimant,
+  }) => BrainStore._(repository, index, erase, legacyClaimant);
 
-  BrainStore._(this._repository, this._index, this._erase);
+  BrainStore._(
+    this._repository,
+    this._index,
+    this._erase,
+    this._legacyClaimant,
+  );
 
   factory BrainStore.memory({
     InMemoryBrainRepository? repository,
     InMemorySemanticIndex? index,
+    String? Function(String sessionOwnerRef)? legacyClaimant,
   }) {
     final repo = repository ?? InMemoryBrainRepository();
     final vectors = index ?? InMemorySemanticIndex();
@@ -44,12 +53,17 @@ final class BrainStore {
         repo.clear();
         vectors.clear();
       },
+      legacyClaimant: legacyClaimant,
     );
   }
 
   final BrainRepository _repository;
   final SemanticIndex _index;
   final Future<void> Function() _erase;
+
+  /// Owner ref that may see cells written before per-account stamping
+  /// (null: they stay hidden from every session). See [BrainCellOwnership].
+  final String? Function(String sessionOwnerRef)? _legacyClaimant;
   final _active = <Completer<void>>{};
   int _generation = 0;
   bool _resetting = false;
@@ -96,7 +110,27 @@ final class BrainStore {
   /// run inside the lifecycle wipe barrier; it is a registered operation an
   /// erase drains. Other owners, the unclaimed archive and every non-finance
   /// cell are untouched. Returns the number of cells removed.
-  Future<int> purgeFinanceOwner(String ownerRef) async {
+  Future<int> purgeFinanceOwner(String ownerRef) => _purge(
+    ownerRef,
+    (cell) =>
+        BrainFinanceOwnership.isFinanceCell(cell) &&
+        cell.data[BrainFinanceOwnership.financeOwnerKey] == ownerRef,
+  );
+
+  /// YENI-78 account erasure: removes EVERY cell of [ownerRef] (finance and
+  /// the rest, plus legacy unstamped cells this owner claimed), with edges
+  /// and vectors. Other owners' cells are untouched.
+  Future<int> purgeOwner(String ownerRef) {
+    final claimant = _legacyClaimant?.call(ownerRef);
+    return _purge(
+      ownerRef,
+      (cell) =>
+          BrainCellOwnership.stampOf(cell) == ownerRef ||
+          (BrainCellOwnership.isLegacyClaimable(cell) && claimant == ownerRef),
+    );
+  }
+
+  Future<int> _purge(String ownerRef, bool Function(Cell) owned) async {
     if (_disposed) throw const BrainOperationCancelled();
     if (ownerRef.isEmpty) throw ArgumentError.value(ownerRef, 'ownerRef');
     final finished = Completer<void>();
@@ -104,8 +138,7 @@ final class BrainStore {
     try {
       var removed = 0;
       for (final cell in await _repository.queryCells()) {
-        if (BrainFinanceOwnership.isFinanceCell(cell) &&
-            cell.data[BrainFinanceOwnership.financeOwnerKey] == ownerRef) {
+        if (owned(cell)) {
           await _repository.removeCell(cell.id);
           await _index.remove(cell.id);
           removed++;
@@ -148,6 +181,34 @@ abstract final class BrainFinanceOwnership {
 
   static bool visibleTo(Cell cell, String ownerRef) =>
       !isFinanceCell(cell) || cell.data[financeOwnerKey] == ownerRef;
+}
+
+/// YENI-78 generalisation of the finance rule to every cell. A cell written
+/// through a session carries its owner ref in its payload (`ownerRef`;
+/// finance cells keep `financeOwnerRef`). A session sees only cells stamped
+/// with its own ref. A non-finance cell with no stamp predates this change:
+/// it is visible only to the single owner the device-level legacy claim names
+/// (see `BrainLegacyClaim`); unstamped finance cells stay hidden as before.
+abstract final class BrainCellOwnership {
+  static const ownerKey = 'ownerRef';
+
+  /// The owner stamped on [cell], or null when it carries none.
+  static String? stampOf(Cell cell) {
+    final value =
+        cell.data[BrainFinanceOwnership.financeOwnerKey] ?? cell.data[ownerKey];
+    return value is String ? value : null;
+  }
+
+  static bool isLegacyClaimable(Cell cell) =>
+      stampOf(cell) == null && !BrainFinanceOwnership.isFinanceCell(cell);
+
+  static bool visibleTo(Cell cell, String ownerRef, String? legacyClaimant) {
+    if (BrainFinanceOwnership.isFinanceCell(cell)) {
+      return BrainFinanceOwnership.visibleTo(cell, ownerRef);
+    }
+    final stamp = stampOf(cell);
+    return stamp == null ? legacyClaimant == ownerRef : stamp == ownerRef;
+  }
 }
 
 final class BrainSession {
@@ -198,7 +259,7 @@ final class _SessionRepository
     void Function()? checkCurrent,
   }) => session._run(
     () => _reviews.insertReview(
-      batch,
+      _stamped(batch),
       checkCurrent: () {
         session.checkCurrent();
         checkCurrent?.call();
@@ -211,7 +272,7 @@ final class _SessionRepository
     void Function()? checkCurrent,
   }) => session._run(
     () => _reviews.undoReview(
-      batch,
+      _stamped(batch),
       checkCurrent: () {
         session.checkCurrent();
         checkCurrent?.call();
@@ -221,13 +282,41 @@ final class _SessionRepository
 
   String get _owner => session._financeOwnerRef;
 
-  bool _visible(Cell? cell) =>
-      cell != null && BrainFinanceOwnership.visibleTo(cell, _owner);
+  /// Reviewed batches hold new cells: they are stamped like any other write,
+  /// on insert and on undo alike so the undo snapshot still matches storage.
+  BrainReviewBatch _stamped(BrainReviewBatch batch) => BrainReviewBatch(
+    cells: [
+      for (final c in batch.cells)
+        BrainFinanceOwnership.isFinanceCell(c)
+            ? c
+            : c.copyWith(
+                data: {...c.data, BrainCellOwnership.ownerKey: _owner},
+              ),
+    ],
+    edges: batch.edges,
+    vectors: batch.vectors,
+  );
+
+  String? get _claimant => session._store._legacyClaimant?.call(_owner);
+
+  bool _visible(Cell? cell, [String? claimant]) =>
+      cell != null &&
+      BrainCellOwnership.visibleTo(cell, _owner, claimant ?? _claimant);
 
   @override
   Future<void> upsertCell(Cell cell) => session._run(() async {
     if (!BrainFinanceOwnership.isFinanceCell(cell)) {
-      return _repo.upsertCell(cell);
+      final stamp = cell.data[BrainCellOwnership.ownerKey];
+      if (stamp != null && stamp != _owner) {
+        throw const FinanceOwnerMutationDenied();
+      }
+      // Ids are device-wide primary keys: a same-id write replaces the cell
+      // and its stamp (documented gap: needs an owner-aware key to coexist).
+      return _repo.upsertCell(
+        cell.copyWith(
+          data: {...cell.data, BrainCellOwnership.ownerKey: _owner},
+        ),
+      );
     }
     final stamped = cell.data[BrainFinanceOwnership.financeOwnerKey];
     if (stamped != null && stamped != _owner) {
@@ -262,7 +351,11 @@ final class _SessionRepository
     return _visible(cell) ? cell : null;
   });
   @override
-  Future<int> cellCount() => session._run(_repo.cellCount);
+  Future<int> cellCount() => session._run(() async {
+    final claimant = _claimant;
+    final cells = await _repo.queryCells();
+    return cells.where((c) => _visible(c, claimant)).length;
+  });
   @override
   Future<void> removeCell(String id) =>
       // LIFE-099c2b5: guard is OUTSIDE the session lease (a lock holder that
@@ -314,7 +407,8 @@ final class _SessionRepository
       since: since,
       until: until,
     );
-    return cells.where(_visible).toList();
+    final claimant = _claimant;
+    return cells.where((c) => _visible(c, claimant)).toList();
   });
   @override
   Future<List<Edge>> edgesOf(String cellId, {EdgeType? type}) =>
@@ -336,7 +430,8 @@ final class _SessionRepository
       session._run(() async {
         if (!_visible(await _repo.cellById(cellId))) return const <Cell>[];
         final cells = await _repo.neighbors(cellId, hops: hops, type: type);
-        return cells.where(_visible).toList();
+        final claimant = _claimant;
+        return cells.where((c) => _visible(c, claimant)).toList();
       });
 }
 
@@ -361,11 +456,13 @@ final class _SessionIndex implements SemanticIndex {
       session._run(() async {
         final repo = session._store._repository;
         final owner = session._financeOwnerRef;
+        final claimant = session._store._legacyClaimant?.call(owner);
         final candidates = await _index.nearest(query, k: k * 3 + 8);
         final visible = <ScoredId>[];
         for (final candidate in candidates) {
           final cell = await repo.cellById(candidate.id);
-          if (cell != null && !BrainFinanceOwnership.visibleTo(cell, owner)) {
+          if (cell != null &&
+              !BrainCellOwnership.visibleTo(cell, owner, claimant)) {
             continue;
           }
           visible.add(candidate);
