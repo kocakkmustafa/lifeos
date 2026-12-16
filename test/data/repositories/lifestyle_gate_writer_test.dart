@@ -10,6 +10,7 @@ import 'package:drift/native.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hive_ce/hive.dart';
+import 'package:lifeos/app/di/write_gate_runtime.dart' show recordEraseLocker;
 import 'package:lifeos/core/domain/lifestyle_activity.dart';
 import 'package:lifeos/core/services/device_id_service.dart';
 import 'package:lifeos/core/services/lifestyle_repository.dart';
@@ -127,12 +128,21 @@ void main() {
     await repo.save(factor(d));
     await repo.save(factor(d, cups: 5));
     expect(repo.getByDate(d)!.caffeineCups, 5);
+    Future<List<WriteJournalRow>> mine() async => [
+      for (final r in await db.select(db.writeJournals).get())
+        if (r.recordId == 'lf_2026-12-15') r,
+    ];
+    expect((await mine()).every((r) => r.inverseEnc.isNotEmpty), isTrue);
     await repo.delete(d);
     expect(repo.getByDate(d), isNull);
     expect((await rows()).map((r) => (r.recordId, r.op)), [
       ('lf_2026-12-15', WriteOp.create),
       ('lf_2026-12-15', WriteOp.update),
     ]);
+    // Sert silme: faktör silinince o kaydın günlük ters bilgisi boşalır.
+    final after = await mine();
+    expect(after, hasLength(2));
+    expect(after.every((r) => r.inverseEnc.isEmpty), isTrue);
   });
 
   test('kapı bağlı: hiç kaydedilmemiş günün silinmesi sessiz no-op, '
@@ -235,8 +245,8 @@ void main() {
     expect(after.every((r) => r.inverseEnc.isEmpty), isTrue);
   });
 
-  test('sert silme (b): takılı GÜNCELLEME niyeti varken silme, sonra Recovery '
-      '→ kayıt geri gelmez', () async {
+  test('sert silme (b): takılı GÜNCELLEME niyeti → silme → AYNI içerik yeniden '
+      'yazılır → Recovery: kayıt yeni değerde KALIR, satır failed', () async {
     final a = activity('Önce');
     TrackerEntryGateWriter.executor = exec;
     await LifestyleWriter.addActivity(a);
@@ -259,16 +269,50 @@ void main() {
       WriteGate.commit(plan, _CrashAfterStep(exec)),
       throwsA(isA<SimulatedCrash>()),
     );
-    expect(await exec.journalByStatus(JournalStatus.intent), hasLength(1));
+    final stuck = (await exec.journalByStatus(JournalStatus.intent)).single;
+    expect(stuck.inverseEnc, isNotEmpty);
     await LifestyleWriter.deleteActivity(a.id);
     expect(titles(), isEmpty);
-    await Recovery.run(exec, (_) async => null);
+    // Niyetin `written` yüküyle AYNI içerik doğrudan yeniden yazılır:
+    // current == written. Kanca ters bilgiyi boşaltmadıysa Recovery bunu
+    // 'Önce'ye (prior) geri alırdı.
+    final written = {...a.toMap(), 'title': 'Yarım'};
+    await HiveService.putTrackerRecordInScope(
+      'lifestyle',
+      scopeA,
+      a.id,
+      written,
+    );
+    expect(await Recovery.run(exec, (_) async => null), 1);
     expect(
       HiveService.readTrackerRecordInScope('lifestyle', scopeA, a.id),
-      isNull,
+      written,
     );
-    expect(titles(), isEmpty);
+    expect(titles(), ['Yarım']);
+    expect(
+      (await exec.getJournal(stuck.journalId))!.status,
+      JournalStatus.failed,
+    );
   });
+
+  test(
+    'silme guard\'ı ile eşzamanlı kapı yazımı serileşir (kilitlenme yok)',
+    () async {
+      RecordErasureHook.locker = recordEraseLocker;
+      addTearDown(() => RecordErasureHook.locker = null);
+      TrackerEntryGateWriter.executor = exec;
+      final a = activity('Yarış');
+      await LifestyleWriter.addActivity(a);
+      await Future.wait([
+        LifestyleWriter.deleteActivity(a.id),
+        LifestyleWriter.updateActivity(
+          LifestyleActivity.fromMap({...a.toMap(), 'title': 'Yarış2'}),
+        ),
+      ]).timeout(const Duration(seconds: 10));
+      // Sıra kilitle belirlenir; ikisi de tamamlanır, kayıt tutarlı kalır.
+      expect(titles().length, lessThanOrEqualTo(1));
+    },
+  );
 
   test('prior geri alma (c): kesilmiş intent + Recovery.run → satır kapanır, '
       'özgün kapsamdaki kayıt prior\'a döner (hesap değişse de)', () async {
