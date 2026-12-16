@@ -39,7 +39,7 @@ concurrency:
 
 jobs:
   # LIFE-CI-03: eski tek "Analyze + Test" işi (47-49 dk) bölündü:
-  #   analyze (hızlı) · test (3 shard, paralel) · apk_smoke (paralel) · coverage (birleştirme)
+  #   analyze (hızlı) · test (6 shard, dosya başına, paralel) · apk_smoke (paralel) · coverage (birleştirme)
   # `analyze_test` kimliği ve "Analyze + Test" adı KAPI olarak korunur: branch
   # protection zorunlu kontrol adı ve `needs: analyze_test` bağımlılıkları kırılmasın.
   analyze:
@@ -66,14 +66,19 @@ jobs:
       # tool/architecture_check.sh ayrı iş akışında (architecture.yml) koşar.
 
   test:
-    name: Test (shard ${{ matrix.shard }}/3)
+    name: Test (shard ${{ matrix.shard }}/${{ strategy.job-total }})
     runs-on: ubuntu-latest
-    # Tam koşu ~39 dk idi; 3 shard ile shard başı hedef ~13-16 dk.
-    timeout-minutes: 30
+    # Parçalama TEST DOSYASI başınadır: her `*_test.dart` tam olarak bir parçada koşar.
+    # Eski `--total-shards` test VAKASI başına böler; her parça ~715 dosyanın hemen
+    # hepsini yine derleyip yükler (3 parçada parça başı 22-29 dk, 30 dk sınırına takıldı).
+    # 6 parça, dosya başına: parça başı hedef ~10 dk; sınır gerçek bir emniyet sınırıdır.
+    # Parça sayısı yalnız matrix listesidir; toplam `strategy.job-total`'dan okunur ve
+    # `coverage` işi tüm parçaların dosya listelerinin birleşiminin tam olduğunu denetler.
+    timeout-minutes: 20
     strategy:
       fail-fast: false
       matrix:
-        shard: [1, 2, 3]
+        shard: [1, 2, 3, 4, 5, 6]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc # v2.24.0
@@ -82,27 +87,35 @@ jobs:
           cache: true
       - name: Flutter pub get
         run: flutter pub get --enforce-lockfile
-      - name: Test (shard ${{ matrix.shard }}/3)
+      - name: Test (shard ${{ matrix.shard }}/${{ strategy.job-total }})
+        env:
+          SHARD: ${{ matrix.shard }}
+          SHARD_TOTAL: ${{ strategy.job-total }}
         run: |
-          if [ -d test ]; then
-            set -o pipefail
-            # Flutter shard-index 0 tabanlıdır; matrix 1..3 -> 0..2.
-            flutter test --coverage --reporter compact \
-              --total-shards 3 --shard-index $(( ${{ matrix.shard }} - 1 )) 2>&1 | tee test.log
-          else
-            echo "No tests found; skipping."
-          fi
-      - name: Test + coverage summary (shard ${{ matrix.shard }}/3)
+          set -euo pipefail
+          # `flutter test` (argümansız) test/ altındaki tüm `*_test.dart` dosyalarını koşar;
+          # aynı liste, sabit sırada, parça (1 tabanlı) için (satır-1) mod toplam == parça-1.
+          find test -name '*_test.dart' -type f | LC_ALL=C sort > all_tests.txt
+          [ -s all_tests.txt ] || { echo "test dosyası bulunamadı" >&2; exit 1; }
+          awk -v n="$SHARD_TOTAL" -v i="$((SHARD - 1))" '(NR - 1) % n == i' all_tests.txt > shard_tests.txt
+          [ -s shard_tests.txt ] || { echo "parça $SHARD/$SHARD_TOTAL boş" >&2; exit 1; }
+          echo "parça $SHARD/$SHARD_TOTAL: $(wc -l < shard_tests.txt) / $(wc -l < all_tests.txt) test dosyası"
+          mapfile -t files < shard_tests.txt
+          flutter test --coverage --reporter compact "${files[@]}" 2>&1 | tee test.log
+      - name: Test + coverage summary (shard ${{ matrix.shard }}/${{ strategy.job-total }})
         if: always()
         run: |
-          echo "#### Shard ${{ matrix.shard }}/3" >> "$GITHUB_STEP_SUMMARY"
+          echo "#### Shard ${{ matrix.shard }}/${{ strategy.job-total }}" >> "$GITHUB_STEP_SUMMARY"
           bash tool/ci_test_summary.sh test.log coverage/lcov.info
       - name: Upload coverage artifact
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: lcov-shard-${{ matrix.shard }}
-          path: coverage/lcov.info
+          # İki yolun ortak kökü çalışma alanıdır: parça içinde coverage/lcov.info + shard_tests.txt.
+          path: |
+            coverage/lcov.info
+            shard_tests.txt
           if-no-files-found: ignore
           retention-days: 7
 
@@ -120,12 +133,26 @@ jobs:
         with:
           pattern: lcov-shard-*
           path: lcov-parts
+      # Parçalar dosya başına bölündüğü için birleşim tam ve kesişimsiz olmalı:
+      # her `*_test.dart` tam olarak bir parçanın listesinde. Eksik parça (yüklenmemiş
+      # artefakt) ya da kayan bölme burada düşer.
+      - name: Test dosyası birleşimi tam mı
+        run: |
+          set -euo pipefail
+          find test -name '*_test.dart' -type f | LC_ALL=C sort > /tmp/all_tests.txt
+          cat lcov-parts/*/shard_tests.txt | LC_ALL=C sort > /tmp/union_tests.txt
+          dups="$(uniq -d /tmp/union_tests.txt)"
+          [ -z "$dups" ] || { echo "birden çok parçada koşan dosya:" >&2; echo "$dups" >&2; exit 1; }
+          diff -u /tmp/all_tests.txt /tmp/union_tests.txt || { echo "parça birleşimi test/ listesine eşit değil" >&2; exit 1; }
+          echo "parça sayısı: $(ls -d lcov-parts/*/ | wc -l); test dosyası: $(wc -l < /tmp/all_tests.txt)"
       - name: Merge lcov
         run: |
           sudo apt-get install -y -qq lcov
           args=()
-          for f in lcov-parts/*/lcov.info; do args+=(-a "$f"); done
+          for f in lcov-parts/*/coverage/lcov.info; do args+=(-a "$f"); done
           [ "${#args[@]}" -gt 0 ] || { echo "lcov parçası yok"; exit 1; }
+          parts="$(ls -d lcov-parts/*/ | wc -l)"
+          [ "${#args[@]}" -eq "$parts" ] || { echo "lcov sayısı ${#args[@]} != parça $parts" >&2; exit 1; }
           mkdir -p coverage
           lcov "${args[@]}" -o coverage/lcov.info | tail -n 5
           bash tool/ci_test_summary.sh /dev/null coverage/lcov.info
