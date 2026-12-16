@@ -30,9 +30,23 @@ import {
 /** Safety margin subtracted from the verification's store-event stamp. */
 export const GOOGLE_CLOCK_MARGIN_MS = 60_000;
 
+/**
+ * LIFE-182, founder decision 2026-12-16 (option C, N = 10 min): a row a store
+ * notification wrote is protected from /verify only while it is FRESH, i.e.
+ * its store event time or its arrival time is less than this old. An older
+ * notification row is repaired from the store's current answer, which may
+ * close access (store says expired) but never overwrites newly arrived
+ * payment information.
+ */
+export const RESTORE_REPAIR_AFTER_MS = 10 * 60_000;
+
 export type ExistingGoogleRow = {
   user_id: string | null;
   last_notification_type?: string | null;
+  /** Store event time of the stored row (ordering mark). */
+  store_event_at?: string | null;
+  /** When the server received the notification that wrote the row. */
+  last_notification_at?: string | null;
   status?: string | null;
   tier?: string | null;
   period?: string | null;
@@ -78,6 +92,21 @@ export function statusFromGoogle(
     default:
       return null; // pending / unspecified: never grants
   }
+}
+
+/**
+ * True when either the stored store event time or the arrival time is less
+ * than RESTORE_REPAIR_AFTER_MS before `nowMs` (a time in the future counts as
+ * fresh). A row with neither readable time is not fresh: nothing shows newly
+ * arrived information, so it may be repaired (the trigger still orders it).
+ */
+export function isFresh(row: ExistingGoogleRow, nowMs: number): boolean {
+  for (const at of [row.store_event_at, row.last_notification_at]) {
+    if (typeof at !== "string") continue;
+    const t = Date.parse(at);
+    if (Number.isFinite(t) && nowMs - t < RESTORE_REPAIR_AFTER_MS) return true;
+  }
+  return false;
 }
 
 /** POST .../purchases/subscriptions/{productId}/tokens/{token}:acknowledge */
@@ -209,11 +238,15 @@ export function createGoogleVerifyHandler(deps: GoogleVerifyDependencies) {
     };
 
     // A row of this same user that a STORE NOTIFICATION wrote (its
-    // last_notification_type is an RTDN label, not CLIENT_VERIFY) is already
-    // bound and more current than a snapshot taken now; do not rewrite it.
+    // last_notification_type is an RTDN label, not CLIENT_VERIFY) is left
+    // alone while it is fresh (RESTORE_REPAIR_AFTER_MS): a snapshot taken now
+    // may lag behind it. An older one is a candidate for repair (a missed
+    // RTDN): it is rewritten from the store's answer, and the stale-row
+    // trigger still drops the write if the stored event time is newer.
     const alreadyBound = !!existing?.user_id &&
       !!existing.last_notification_type &&
-      existing.last_notification_type !== "CLIENT_VERIFY";
+      existing.last_notification_type !== "CLIENT_VERIFY" &&
+      isFresh(existing, now().getTime());
 
     if (!alreadyBound) {
       const { error } = await deps.upsertSubscription(row).catch((e) => ({
