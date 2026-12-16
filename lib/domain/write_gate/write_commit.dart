@@ -444,7 +444,22 @@ Future<WriteResult?> _preconditionConflict(
   final op = plan.journal.op;
   if (op == WriteOp.delete) return null;
   final drift = plan.steps.where((s) => s.store == StoreKind.drift);
-  if (drift.isEmpty) return null;
+  if (drift.isEmpty) {
+    // Hive-yalnız plan (planHive): yalnız create var olan kaydı ezemez.
+    // update/delete davranışı değişmez (revizyon denetimi yok).
+    final hive = plan.steps.where((s) => s.store == StoreKind.hive).toList();
+    if (op == WriteOp.create && hive.length == 1) {
+      final existing = await ex.read(StoreKind.hive, hive.first.target);
+      if (existing != null) {
+        return WriteResult(
+          status: WriteStatus.rejected,
+          journalId: plan.journal.journalId,
+          error: 'çakışma',
+        );
+      }
+    }
+    return null;
+  }
   final current = await ex.read(StoreKind.drift, drift.first.target);
   final bool ok;
   if (op == WriteOp.create) {
