@@ -12906,6 +12906,32 @@ class AppLocalizationsPl extends AppLocalizations {
   String get financeManualResumeButton => 'Wznów wpis';
 
   @override
+  String get settingsReauthTitle => 'Zaloguj się ponownie dla bezpieczeństwa';
+
+  @override
+  String get settingsReauthBody =>
+      'Aby usunąć konto, ostatnie logowanie musi pochodzić z ostatnich 10 minut. Zaloguj się ponownie na to konto. Konto nie zostało usunięte.';
+
+  @override
+  String get settingsReauthButton => 'Zaloguj się ponownie';
+
+  @override
+  String get settingsReauthButtonSemantics =>
+      'Zaloguj się ponownie, aby kontynuować usuwanie konta';
+
+  @override
+  String get settingsReauthCancelled =>
+      'Logowanie nie zostało ukończone. Konto nie zostało usunięte.';
+
+  @override
+  String get settingsReauthOtherAccount =>
+      'Zalogowano się na inne konto, więc usuwanie nie zostało kontynuowane. Żadne konto nie zostało usunięte.';
+
+  @override
+  String get settingsReauthStillRequired =>
+      'Nie udało się potwierdzić, że logowanie jest niedawne. Konto nie zostało usunięte. Spróbuj ponownie.';
+
+  @override
   String get settingsAccountOwnerDeletionUnavailable =>
       'Obecnie nie można potwierdzić bezpiecznego usunięcia danych wyłącznie tego konta. Konto ani lokalne zapisy nie zostały usunięte.';
 
@@ -14234,10 +14260,10 @@ class AppLocalizationsPl extends AppLocalizations {
   String get chatExampleSleep => 'slept 7 hours';
 
   @override
-  String get chatExampleExpense => '120 TL zakupy';
+  String get chatExampleExpense => '120 zł zakupy';
 
   @override
-  String get chatExampleIncome => '3000 TL salary';
+  String get chatExampleIncome => '3000 zł salary';
 
   @override
   String get chatExampleMood => 'mood 4';

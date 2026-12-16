@@ -12953,6 +12953,32 @@ class AppLocalizationsIt extends AppLocalizations {
   String get financeManualResumeButton => 'Riprendi registrazione';
 
   @override
+  String get settingsReauthTitle => 'Accedi di nuovo per la tua sicurezza';
+
+  @override
+  String get settingsReauthBody =>
+      'Per eliminare l\'account, l\'ultimo accesso deve risalire agli ultimi 10 minuti. Accedi di nuovo con questo account. L\'account non è stato eliminato.';
+
+  @override
+  String get settingsReauthButton => 'Accedi di nuovo';
+
+  @override
+  String get settingsReauthButtonSemantics =>
+      'Accedi di nuovo per continuare l\'eliminazione dell\'account';
+
+  @override
+  String get settingsReauthCancelled =>
+      'L\'accesso non è stato completato. L\'account non è stato eliminato.';
+
+  @override
+  String get settingsReauthOtherAccount =>
+      'Hai effettuato l\'accesso con un altro account, quindi l\'eliminazione non è proseguita. Nessun account è stato eliminato.';
+
+  @override
+  String get settingsReauthStillRequired =>
+      'Non è stato possibile confermare che l\'accesso sia recente. L\'account non è stato eliminato. Riprova.';
+
+  @override
   String get settingsAccountOwnerDeletionUnavailable =>
       'Al momento non è possibile verificare una cancellazione sicura limitata a questo account. L’account e i dati locali non sono stati eliminati.';
 
@@ -14260,10 +14286,10 @@ class AppLocalizationsIt extends AppLocalizations {
   String get chatExampleSleep => 'slept 7 hours';
 
   @override
-  String get chatExampleExpense => '120 TL spesa';
+  String get chatExampleExpense => '120 € spesa';
 
   @override
-  String get chatExampleIncome => '3000 TL salary';
+  String get chatExampleIncome => '3000 € salary';
 
   @override
   String get chatExampleMood => 'mood 4';

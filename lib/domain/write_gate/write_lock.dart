@@ -50,5 +50,9 @@ class KeyedFifoLock {
   }
 }
 
+/// Kayıt silme anahtarı: kalıcı silme (silme + `RecordErasureHook.erased`) ve
+/// Recovery'nin o kayda ait satırı işlemesi aynı anahtarla serileşir.
+String recordEraseLockKey(String recordId) => 'erase:$recordId';
+
 /// Süreç genelinde tek örnek (depo da süreç başına tektir).
 final KeyedFifoLock writeGateLock = KeyedFifoLock();

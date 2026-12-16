@@ -1,4 +1,4 @@
-import * as jose from "https://deno.land/x/jose@v5.9.6/index.ts";
+import * as jose from "npm:jose@5.9.6";
 import * as x509 from "npm:@peculiar/x509@1.12.3";
 import {
   APPLE_INTERMEDIATE_OID,

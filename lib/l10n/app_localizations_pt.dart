@@ -12912,6 +12912,32 @@ class AppLocalizationsPt extends AppLocalizations {
   String get financeManualResumeButton => 'Retomar registro';
 
   @override
+  String get settingsReauthTitle => 'Entre novamente para sua segurança';
+
+  @override
+  String get settingsReauthBody =>
+      'Para excluir sua conta, seu último login precisa ter sido feito nos últimos 10 minutos. Entre novamente com esta conta. Sua conta não foi excluída.';
+
+  @override
+  String get settingsReauthButton => 'Entrar novamente';
+
+  @override
+  String get settingsReauthButtonSemantics =>
+      'Entrar novamente para continuar a exclusão da sua conta';
+
+  @override
+  String get settingsReauthCancelled =>
+      'O login não foi concluído. Sua conta não foi excluída.';
+
+  @override
+  String get settingsReauthOtherAccount =>
+      'Você entrou com outra conta, então a exclusão não continuou. Nenhuma conta foi excluída.';
+
+  @override
+  String get settingsReauthStillRequired =>
+      'Não foi possível confirmar que seu login é recente. Sua conta não foi excluída. Tente novamente.';
+
+  @override
   String get settingsAccountOwnerDeletionUnavailable =>
       'Não é possível verificar uma exclusão segura específica desta conta no momento. A conta e os registros locais não foram excluídos.';
 
@@ -14219,10 +14245,10 @@ class AppLocalizationsPt extends AppLocalizations {
   String get chatExampleSleep => 'slept 7 hours';
 
   @override
-  String get chatExampleExpense => '120 TL mercado';
+  String get chatExampleExpense => 'R\$ 120 mercado';
 
   @override
-  String get chatExampleIncome => '3000 TL salary';
+  String get chatExampleIncome => 'R\$ 3000 salary';
 
   @override
   String get chatExampleMood => 'mood 4';
@@ -28232,6 +28258,32 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   String get financeManualResumeButton => 'Retomar registro';
 
   @override
+  String get settingsReauthTitle => 'Entre novamente para sua segurança';
+
+  @override
+  String get settingsReauthBody =>
+      'Para excluir sua conta, seu último login precisa ter sido feito nos últimos 10 minutos. Entre novamente com esta conta. Sua conta não foi excluída.';
+
+  @override
+  String get settingsReauthButton => 'Entrar novamente';
+
+  @override
+  String get settingsReauthButtonSemantics =>
+      'Entrar novamente para continuar a exclusão da sua conta';
+
+  @override
+  String get settingsReauthCancelled =>
+      'O login não foi concluído. Sua conta não foi excluída.';
+
+  @override
+  String get settingsReauthOtherAccount =>
+      'Você entrou com outra conta, então a exclusão não continuou. Nenhuma conta foi excluída.';
+
+  @override
+  String get settingsReauthStillRequired =>
+      'Não foi possível confirmar que seu login é recente. Sua conta não foi excluída. Tente novamente.';
+
+  @override
   String get settingsAccountOwnerDeletionUnavailable =>
       'Não é possível verificar uma exclusão segura específica desta conta no momento. A conta e os registros locais não foram excluídos.';
 
@@ -29539,10 +29591,10 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   String get chatExampleSleep => 'slept 7 hours';
 
   @override
-  String get chatExampleExpense => '120 TL mercado';
+  String get chatExampleExpense => 'R\$ 120 mercado';
 
   @override
-  String get chatExampleIncome => '3000 TL salary';
+  String get chatExampleIncome => 'R\$ 3000 salary';
 
   @override
   String get chatExampleMood => 'mood 4';

@@ -17,7 +17,78 @@ class AuthUser {
   final String id;
   final String email;
 
-  const AuthUser({required this.id, required this.email});
+  /// An anonymous account has no credentials to re-enter, so it is never
+  /// asked to sign in again (LIFE-181; the server exempts it too).
+  final bool isAnonymous;
+
+  const AuthUser({
+    required this.id,
+    required this.email,
+    this.isAnonymous = false,
+  });
+}
+
+/// LIFE-181: the server refused account deletion because the last sign-in is
+/// older than its limit (HTTP 403 `reauthentication_required`). Nothing was
+/// deleted remotely; the caller may ask the user to sign in again and retry.
+final class AccountReauthenticationRequired implements Exception {
+  const AccountReauthenticationRequired();
+
+  @override
+  String toString() => 'AccountReauthenticationRequired';
+}
+
+/// LIFE-181 server contract: HTTP 403 with
+/// `{"error":"reauthentication_required","max_auth_age_seconds":600}`.
+/// Any other status or body is not this case.
+@visibleForTesting
+bool isReauthenticationRequired(Object error) {
+  if (error is! FunctionException || error.status != 403) return false;
+  Object? details = error.details;
+  if (details is String) {
+    try {
+      details = jsonDecode(details);
+    } catch (_) {
+      return false;
+    }
+  }
+  return details is Map && details['error'] == 'reauthentication_required';
+}
+
+/// Seconds since the user last authenticated (the newest non-anonymous
+/// `amr[].timestamp` of the access token), or null when it cannot be read or
+/// the session is anonymous. `iat` is NOT used: it moves on every refresh.
+@visibleForTesting
+int? authAgeSecondsFromAccessToken(String token, int nowSeconds) {
+  try {
+    final segments = token.split('.');
+    if (segments.length != 3) return null;
+    final payload = jsonDecode(
+      utf8.decode(base64Url.decode(base64Url.normalize(segments[1]))),
+    );
+    if (payload is! Map || payload['is_anonymous'] == true) return null;
+    final amr = payload['amr'];
+    if (amr is! List) return null;
+    int? newest;
+    for (final entry in amr) {
+      if (entry is! Map || entry['method'] == 'anonymous') continue;
+      final ts = entry['timestamp'];
+      if (ts is int && (newest == null || ts > newest)) newest = ts;
+    }
+    if (newest == null) return null;
+    final age = nowSeconds - newest;
+    return age < 0 ? 0 : age;
+  } catch (_) {
+    return null;
+  }
+}
+
+/// Optional capability (LIFE-181): lets the deletion flow ask for a fresh
+/// sign-in BEFORE starting, so a stale session usually never reaches the
+/// server. The server's 403 stays the final word.
+abstract interface class RecentSignInAuthService {
+  /// Null when unknown (no session, unreadable token, anonymous).
+  int? authAgeSeconds();
 }
 
 /// With e-mail confirmation on, GoTrue answers a sign-up for an address that
@@ -234,7 +305,8 @@ class SupabaseAuthService
     implements
         AuthService,
         PasswordRecoveryAuthService,
-        SignOutReceiptAuthService {
+        SignOutReceiptAuthService,
+        RecentSignInAuthService {
   SupabaseAuthService({SupabaseClient? client}) : _clientOverride = client;
 
   final SupabaseClient? _clientOverride;
@@ -251,7 +323,22 @@ class SupabaseAuthService
 
   AuthUser? _fromUser(User? user) {
     if (user == null) return null;
-    return AuthUser(id: user.id, email: user.email ?? '');
+    return AuthUser(
+      id: user.id,
+      email: user.email ?? '',
+      isAnonymous: user.isAnonymous,
+    );
+  }
+
+  @override
+  int? authAgeSeconds() {
+    if (!_isReady) return null;
+    final session = _client.auth.currentSession;
+    if (session == null) return null;
+    return authAgeSecondsFromAccessToken(
+      session.accessToken,
+      DateTime.now().millisecondsSinceEpoch ~/ 1000,
+    );
   }
 
   @override
@@ -485,10 +572,21 @@ class SupabaseAuthService
     if (expectedUserId == null) {
       throw StateError('Remote account deletion unconfirmed');
     }
-    final response = await client.functions.invoke(
-      'delete-account',
-      body: idempotencyKey == null ? null : {'idempotencyKey': idempotencyKey},
-    );
+    final FunctionResponse response;
+    try {
+      response = await client.functions.invoke(
+        'delete-account',
+        body: idempotencyKey == null
+            ? null
+            : {'idempotencyKey': idempotencyKey},
+      );
+    } on FunctionException catch (error) {
+      // LIFE-181: a stale sign-in is the one refusal the user can fix.
+      if (isReauthenticationRequired(error)) {
+        throw const AccountReauthenticationRequired();
+      }
+      rethrow;
+    }
     requireConfirmedAccountDeletionResponse(
       response.data,
       expectedUserId: expectedUserId,

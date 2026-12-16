@@ -196,6 +196,9 @@ Future<void> _syncMentorMemory(
         if (f.isDerived) f.id,
     };
     final changed = await svc.syncDerived(derived);
+    // YENİ-61c: silmelerin 30 günlük süresi eşitleme sonunda da işler (günde
+    // en çok bir kez; açılıştaki çağrı zaten koştuysa bu atlanır).
+    unawaited(svc.purgeIfDue().then((_) {}, onError: (Object _) {}));
     if (changed > 0) {
       // FK4 / K3 şeffaflık: yeni eklenen olgular ekranda "geri al" ile görünür.
       final added = [

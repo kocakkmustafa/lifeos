@@ -12292,6 +12292,28 @@ class AppLocalizationsZh extends AppLocalizations {
   String get financeManualResumeButton => '继续处理记录';
 
   @override
+  String get settingsReauthTitle => '为了你的安全，请重新登录';
+
+  @override
+  String get settingsReauthBody =>
+      '要删除账户，你最近一次登录必须在过去 10 分钟内。请使用此账户重新登录。你的账户尚未删除。';
+
+  @override
+  String get settingsReauthButton => '重新登录';
+
+  @override
+  String get settingsReauthButtonSemantics => '重新登录以继续删除你的账户';
+
+  @override
+  String get settingsReauthCancelled => '登录未完成。你的账户尚未删除。';
+
+  @override
+  String get settingsReauthOtherAccount => '你使用了其他账户登录，因此删除未继续。没有删除任何账户。';
+
+  @override
+  String get settingsReauthStillRequired => '无法确认你的登录是最近进行的。你的账户尚未删除。请重试。';
+
+  @override
   String get settingsAccountOwnerDeletionUnavailable =>
       '目前无法确认能否安全地仅删除此账户。账户和本地记录均未删除。';
 
@@ -13538,10 +13560,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get chatExampleSleep => 'slept 7 hours';
 
   @override
-  String get chatExampleExpense => '买菜 120 TL';
+  String get chatExampleExpense => '买菜 120 元';
 
   @override
-  String get chatExampleIncome => '3000 TL salary';
+  String get chatExampleIncome => '3000 元 salary';
 
   @override
   String get chatExampleMood => 'mood 4';
@@ -26873,6 +26895,28 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get financeManualResumeButton => '继续处理记录';
 
   @override
+  String get settingsReauthTitle => '为了你的安全，请重新登录';
+
+  @override
+  String get settingsReauthBody =>
+      '要删除账户，你最近一次登录必须在过去 10 分钟内。请使用此账户重新登录。你的账户尚未删除。';
+
+  @override
+  String get settingsReauthButton => '重新登录';
+
+  @override
+  String get settingsReauthButtonSemantics => '重新登录以继续删除你的账户';
+
+  @override
+  String get settingsReauthCancelled => '登录未完成。你的账户尚未删除。';
+
+  @override
+  String get settingsReauthOtherAccount => '你使用了其他账户登录，因此删除未继续。没有删除任何账户。';
+
+  @override
+  String get settingsReauthStillRequired => '无法确认你的登录是最近进行的。你的账户尚未删除。请重试。';
+
+  @override
   String get settingsAccountOwnerDeletionUnavailable =>
       '目前无法确认能否安全地仅删除此账户。账户和本地记录均未删除。';
 
@@ -28119,10 +28163,10 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get chatExampleSleep => 'slept 7 hours';
 
   @override
-  String get chatExampleExpense => '买菜 120 TL';
+  String get chatExampleExpense => '买菜 120 元';
 
   @override
-  String get chatExampleIncome => '3000 TL salary';
+  String get chatExampleIncome => '3000 元 salary';
 
   @override
   String get chatExampleMood => 'mood 4';

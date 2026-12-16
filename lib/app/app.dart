@@ -17,7 +17,7 @@ import 'package:lifeos/core/services/subscription_service.dart';
 import 'package:lifeos/core/services/sync_service.dart';
 import 'package:lifeos/core/storage/hive_service.dart';
 import 'package:lifeos/core/storage/backup_lifecycle.dart';
-import 'package:lifeos/core/services/scope_service.dart';
+import 'package:lifeos/core/services/account_switch_barrier.dart';
 import 'package:lifeos/features/system/recovery/boot_screen.dart';
 import 'package:lifeos/shared/design/app_theme.dart';
 import 'package:lifeos/shared/design/aurora_glass.dart';
@@ -44,6 +44,15 @@ class _LifeOSAppState extends ConsumerState<LifeOSApp>
   AuthFailureKind? _pendingAuthFailure;
   Object? _lastAuthError;
   bool _authFeedbackScheduled = false;
+
+  /// Geçiş eşzamanlı uygulandıysa [then] hemen, beklediyse uygulanınca koşar.
+  static void _afterSwitch(FutureOr<void> switched, void Function() then) {
+    if (switched is Future<void>) {
+      unawaited(switched.then((_) => then()));
+    } else {
+      then();
+    }
+  }
 
   void _handleAuthError(Object error, StackTrace _) {
     if (!mounted ||
@@ -87,7 +96,11 @@ class _LifeOSAppState extends ConsumerState<LifeOSApp>
     SyncService.setOnDataChanged(_onDataChanged);
     HiveService.setOnDataChanged(_onDataChanged);
     final authService = ref.read(authServiceProvider);
-    ScopeService.setCurrentUserId(authService.currentUser?.id);
+    // YENİ-66a: açılışta süren silme yok → eşzamanlı uygulanır.
+    _afterSwitch(
+      AccountSwitchBarrier.switchTo(authService.currentUser?.id),
+      () {},
+    );
     // LIFEOS-P0-05: the legacy-entitlement adoption is deliberately NOT called
     // here. It was, and storage is not open yet at initState — BootScreen owns
     // HiveService.init() and is built in this widget's build(), afterwards. The
@@ -102,13 +115,17 @@ class _LifeOSAppState extends ConsumerState<LifeOSApp>
     );
     _authSub = authService.onAuthStateChange.listen((user) {
       if (!mounted || BackupLifecycle.isWiping) return;
-      ScopeService.setCurrentUserId(user?.id);
-      unawaited(widgetSync.onUserChanged(user?.id));
-      unawaited(PremiumService.adoptLegacyEntitlementForCurrentScope());
-      unawaited(HiveService.adoptLegacyProfileAndStreakForCurrentScope());
-      WidgetsBinding.instance.addPostFrameCallback((_) {
+      // YENİ-66a: süren kalıcı silme varsa geçiş onu bekler; kapsama bağlı
+      // sonraki işler geçiş UYGULANINCA koşar (yoksa aynı karede, bugünkü gibi).
+      _afterSwitch(AccountSwitchBarrier.switchTo(user?.id), () {
         if (!mounted || BackupLifecycle.isWiping) return;
-        ref.read(appRefreshProvider.notifier).bump();
+        unawaited(widgetSync.onUserChanged(user?.id));
+        unawaited(PremiumService.adoptLegacyEntitlementForCurrentScope());
+        unawaited(HiveService.adoptLegacyProfileAndStreakForCurrentScope());
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (!mounted || BackupLifecycle.isWiping) return;
+          ref.read(appRefreshProvider.notifier).bump();
+        });
       });
     }, onError: _handleAuthError);
     // Şifre sıfırlama deep link'i (io.supabase.lifeos://reset-password):

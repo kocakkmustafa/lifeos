@@ -26,13 +26,40 @@ import {
   type SubscriptionStatus,
   tierFromProductId,
 } from "../_shared/types.ts";
+import { googlePurchaseOwner } from "./account_owner.ts";
 
 /** Safety margin subtracted from the verification's store-event stamp. */
 export const GOOGLE_CLOCK_MARGIN_MS = 60_000;
 
+/**
+ * LIFE-182, founder decision 2026-12-16 (option C, N = 10 min): a row a store
+ * notification wrote is protected from /verify only while it is FRESH, i.e.
+ * its store event time or its arrival time is less than this old. An older
+ * notification row is repaired from the store's current answer, which may
+ * close access (store says expired) but never overwrites newly arrived
+ * payment information.
+ */
+export const RESTORE_REPAIR_AFTER_MS = 10 * 60_000;
+
+/**
+ * #585 P3: how far ahead of `now` a stored time is still trusted as fresh.
+ * Equal to the database's plausibility bound (`max_plausible = now() +
+ * interval '1 day'`, 20260821120000_distrust_stored_clock.sql): up to it the
+ * trigger still orders writes by the stored time, so a repair would be
+ * dropped silently while this route answered as if it had written; the row
+ * is reported as already bound instead. Beyond it the trigger ignores the
+ * stored time, so the row is repairable here too. Without this bound one
+ * implausible stamp kept the row "fresh" until that time passed.
+ */
+export const RESTORE_FUTURE_SKEW_MS = 24 * 60 * 60_000;
+
 export type ExistingGoogleRow = {
   user_id: string | null;
   last_notification_type?: string | null;
+  /** Store event time of the stored row (ordering mark). */
+  store_event_at?: string | null;
+  /** When the server received the notification that wrote the row. */
+  last_notification_at?: string | null;
   status?: string | null;
   tier?: string | null;
   period?: string | null;
@@ -47,7 +74,9 @@ export type GoogleVerifyDependencies = {
   findOwner(purchaseToken: string): Promise<ExistingGoogleRow | null>;
   upsertSubscription(
     row: SubscriptionRow,
-  ): Promise<{ error: { message: string } | null }>;
+  ): Promise<
+    { error: { message: string; kind?: string } | null }
+  >;
   /** purchases.subscriptions.acknowledge; throws on failure. */
   acknowledge(productId: string, purchaseToken: string): Promise<void>;
   now?: () => Date;
@@ -55,8 +84,6 @@ export type GoogleVerifyDependencies = {
 
 const MAX_BODY_BYTES = 8 * 1024;
 const TOKEN_RE = /^[A-Za-z0-9._~-]{1,4096}$/;
-const UUID_RE =
-  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const CATALOG = new Set<string>(Object.values(PRODUCT_IDS));
 
 export function statusFromGoogle(
@@ -78,6 +105,23 @@ export function statusFromGoogle(
     default:
       return null; // pending / unspecified: never grants
   }
+}
+
+/**
+ * True when either the stored store event time or the arrival time is less
+ * than RESTORE_REPAIR_AFTER_MS before `nowMs` (a time up to
+ * RESTORE_FUTURE_SKEW_MS in the future counts as fresh; one further ahead is
+ * ignored). A row with no such readable time is not fresh: nothing shows newly
+ * arrived information, so it may be repaired (the trigger still orders it).
+ */
+export function isFresh(row: ExistingGoogleRow, nowMs: number): boolean {
+  for (const at of [row.store_event_at, row.last_notification_at]) {
+    if (typeof at !== "string") continue;
+    const t = Date.parse(at);
+    if (!Number.isFinite(t) || t - nowMs > RESTORE_FUTURE_SKEW_MS) continue;
+    if (nowMs - t < RESTORE_REPAIR_AFTER_MS) return true;
+  }
+  return false;
 }
 
 /** POST .../purchases/subscriptions/{productId}/tokens/{token}:acknowledge */
@@ -163,12 +207,12 @@ export function createGoogleVerifyHandler(deps: GoogleVerifyDependencies) {
     const line = purchase.lineItems?.find((l) => l.productId === productId);
     if (!line) return jsonResponse({ error: "product_mismatch" }, 400);
 
-    const account = purchase.externalAccountIdentifiers
-      ?.obfuscatedExternalAccountId;
-    if (typeof account !== "string" || !UUID_RE.test(account)) {
+    // Same owner read as the RTDN webhook (YENI-68).
+    const account = googlePurchaseOwner(purchase);
+    if (account === null) {
       return jsonResponse({ error: "account_id_missing" }, 403);
     }
-    if (account.toLowerCase() !== userId) {
+    if (account !== userId) {
       return jsonResponse({ error: "account_id_mismatch" }, 403);
     }
 
@@ -209,16 +253,27 @@ export function createGoogleVerifyHandler(deps: GoogleVerifyDependencies) {
     };
 
     // A row of this same user that a STORE NOTIFICATION wrote (its
-    // last_notification_type is an RTDN label, not CLIENT_VERIFY) is already
-    // bound and more current than a snapshot taken now; do not rewrite it.
+    // last_notification_type is an RTDN label, not CLIENT_VERIFY) is left
+    // alone while it is fresh (RESTORE_REPAIR_AFTER_MS): a snapshot taken now
+    // may lag behind it. An older one is a candidate for repair (a missed
+    // RTDN): it is rewritten from the store's answer, and the stale-row
+    // trigger still drops the write if the stored event time is newer.
     const alreadyBound = !!existing?.user_id &&
       !!existing.last_notification_type &&
-      existing.last_notification_type !== "CLIENT_VERIFY";
+      existing.last_notification_type !== "CLIENT_VERIFY" &&
+      isFresh(existing, now().getTime());
 
     if (!alreadyBound) {
-      const { error } = await deps.upsertSubscription(row).catch((e) => ({
+      const { error } = await deps.upsertSubscription(row).catch((
+        e,
+      ): { error: { message: string; kind?: string } } => ({
         error: { message: e instanceof Error ? e.message : String(e) },
       }));
+      // YENI-74: another account bound the row after the read above; the
+      // write refused to move it (first owner wins), nothing was written.
+      if (error?.kind === "owner_conflict") {
+        return jsonResponse({ error: "owner_conflict" }, 403);
+      }
       if (error) {
         console.error("google-rtdn/verify: subscription write failed");
         return jsonResponse({ error: "db_write_failed" }, 500);

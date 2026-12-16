@@ -12861,6 +12861,32 @@ class AppLocalizationsId extends AppLocalizations {
   String get financeManualResumeButton => 'Lanjutkan catatan';
 
   @override
+  String get settingsReauthTitle => 'Masuk lagi demi keamanan Anda';
+
+  @override
+  String get settingsReauthBody =>
+      'Untuk menghapus akun, Anda harus sudah masuk dalam 10 menit terakhir. Masuk lagi dengan akun ini. Akun Anda belum dihapus.';
+
+  @override
+  String get settingsReauthButton => 'Masuk lagi';
+
+  @override
+  String get settingsReauthButtonSemantics =>
+      'Masuk lagi untuk melanjutkan penghapusan akun Anda';
+
+  @override
+  String get settingsReauthCancelled =>
+      'Proses masuk tidak selesai. Akun Anda belum dihapus.';
+
+  @override
+  String get settingsReauthOtherAccount =>
+      'Anda masuk dengan akun lain, jadi penghapusan tidak dilanjutkan. Tidak ada akun yang dihapus.';
+
+  @override
+  String get settingsReauthStillRequired =>
+      'Tidak dapat memastikan bahwa Anda baru saja masuk. Akun Anda belum dihapus. Silakan coba lagi.';
+
+  @override
   String get settingsAccountOwnerDeletionUnavailable =>
       'Penghapusan aman yang khusus untuk akun ini belum dapat diverifikasi saat ini. Akun dan catatan lokal belum dihapus.';
 
@@ -14166,10 +14192,10 @@ class AppLocalizationsId extends AppLocalizations {
   String get chatExampleSleep => 'slept 7 hours';
 
   @override
-  String get chatExampleExpense => '120 TL belanja';
+  String get chatExampleExpense => 'Rp 120 belanja';
 
   @override
-  String get chatExampleIncome => '3000 TL salary';
+  String get chatExampleIncome => 'Rp 3000 salary';
 
   @override
   String get chatExampleMood => 'mood 4';

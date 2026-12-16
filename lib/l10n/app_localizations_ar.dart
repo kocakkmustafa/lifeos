@@ -12815,6 +12815,32 @@ class AppLocalizationsAr extends AppLocalizations {
   String get financeManualResumeButton => 'استئناف السجل';
 
   @override
+  String get settingsReauthTitle => 'سجّل الدخول مجددًا لحمايتك';
+
+  @override
+  String get settingsReauthBody =>
+      'لحذف حسابك، يجب أن يكون آخر تسجيل دخول لك خلال آخر 10 دقائق. سجّل الدخول مجددًا بهذا الحساب. لم يُحذف حسابك.';
+
+  @override
+  String get settingsReauthButton => 'تسجيل الدخول مجددًا';
+
+  @override
+  String get settingsReauthButtonSemantics =>
+      'سجّل الدخول مجددًا لمتابعة حذف حسابك';
+
+  @override
+  String get settingsReauthCancelled =>
+      'لم يكتمل تسجيل الدخول. لم يُحذف حسابك.';
+
+  @override
+  String get settingsReauthOtherAccount =>
+      'سجّلت الدخول بحساب آخر، لذلك لم يستمر الحذف. لم يُحذف أي حساب.';
+
+  @override
+  String get settingsReauthStillRequired =>
+      'تعذّر التأكد من أن تسجيل دخولك حديث. لم يُحذف حسابك. يُرجى المحاولة مرة أخرى.';
+
+  @override
   String get settingsAccountOwnerDeletionUnavailable =>
       'يتعذّر حاليًا التحقق من إمكانية الحذف الآمن الخاص بهذا الحساب. لم يُحذف الحساب أو السجلات المحلية.';
 
@@ -14146,10 +14172,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String get chatExampleSleep => 'slept 7 hours';
 
   @override
-  String get chatExampleExpense => '120 TL بقالة';
+  String get chatExampleExpense => '120 \$ بقالة';
 
   @override
-  String get chatExampleIncome => '3000 TL salary';
+  String get chatExampleIncome => '3000 \$ salary';
 
   @override
   String get chatExampleMood => 'mood 4';

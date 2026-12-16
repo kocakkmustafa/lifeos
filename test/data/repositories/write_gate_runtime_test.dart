@@ -1,5 +1,7 @@
 // LIFE-099c2b1 — açılış bağlaması, kalıcı silmede ters bilgi temizliği,
 // Error'lu purge ve erase sonrası Recovery.
+import 'dart:async';
+
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lifeos/app/di/write_gate_runtime.dart';
@@ -7,10 +9,14 @@ import 'package:lifeos/core/storage/record_erasure_hook.dart';
 import 'package:lifeos/data/database/app_database.dart';
 import 'package:lifeos/data/repositories/aes_gcm_inverse_cipher.dart';
 import 'package:lifeos/data/repositories/drift_write_journal_store.dart';
+import 'package:lifeos/data/repositories/hive_data_executor.dart';
+import 'package:lifeos/data/repositories/tracker_entry_gate_writer.dart';
+import 'package:lifeos/data/repositories/tracker_hive_executor.dart';
 import 'package:lifeos/data/repositories/write_gate_startup.dart';
 import 'package:lifeos/domain/write_gate/journal_entry.dart';
 import 'package:lifeos/domain/write_gate/recovery.dart';
 import 'package:lifeos/domain/write_gate/write_gate.dart';
+import 'package:lifeos/domain/write_gate/write_lock.dart';
 import 'package:lifeos/domain/write_gate/write_types.dart';
 
 import '../../domain/write_gate/write_gate_test_support.dart';
@@ -65,6 +71,7 @@ void main() {
     expect(r, isNotNull);
     expect(WriteGateRuntime.current, same(rt));
     expect(RecordErasureHook.handler, isNotNull);
+    expect(TrackerEntryGateWriter.executor, same(rt.executor));
     expect(lines.single, startsWith('write_gate_startup: ok'));
     expect(
       await startWriteGateRuntime(db, runtimeOverride: rt, diag: lines.add),
@@ -197,6 +204,31 @@ void main() {
     );
   });
 
+  test('forDatabase bileşimi: veri yürütücüsü TrackerHiveExecutor '
+      '(LIFE-099c2b4)', () async {
+    final rt = WriteGateRuntime.forDatabase(db);
+    final dataEx = (rt.executor as DriftJournalExecutor).data;
+    expect(dataEx, isA<TrackerHiveExecutor>());
+    // izci hedefi (kapsam/kimlik eksik) izci yürütücüsünde yakalanır...
+    await expectLater(
+      dataEx.read(StoreKind.hive, 'tracker_entries/yalnizanahtar'),
+      throwsA(
+        isA<FormatException>().having(
+          (e) => e.message,
+          'message',
+          contains('izci'),
+        ),
+      ),
+    );
+    // ...izci olmayan depo `others`a (HiveDataExecutor: others'ı yok →
+    // UnsupportedError) gider; FakeExecutor ya da izci yolu olsaydı fırlamazdı.
+    await expectLater(
+      dataEx.read(StoreKind.drift, 'x/y'),
+      throwsA(isA<UnsupportedError>()),
+    );
+    expect((dataEx as TrackerHiveExecutor).others, isA<HiveDataExecutor>());
+  });
+
   test('forDatabase hatasından sonra sonraki çağrı yeniden dener', () async {
     final lines = <String>[];
     final first = await startWriteGateRuntime(
@@ -300,6 +332,41 @@ void main() {
     expect(data.data, isEmpty, reason: 'silinmiş kayıt geri yazılmamalı');
   });
 
+  test('DI\'nın kurduğu locker recordEraseLockKey anahtarlarıyla '
+      'writeGateLock\'u gerçekten tutar', () async {
+    await startWriteGateRuntime(
+      db,
+      runtimeOverride: WriteGateRuntime(
+        journal: store,
+        executor: exec(),
+        planFor: (_) async => null,
+      ),
+      clock: () => now,
+      diag: (_) {},
+    );
+    final inside = Completer<void>();
+    final release = Completer<void>();
+    final holder = RecordErasureHook.guard<void>(['rec-1', 'rec-2'], () async {
+      inside.complete();
+      await release.future;
+    });
+    await inside.future;
+    expect(writeGateLock.pendingKeyCount, greaterThanOrEqualTo(2));
+    final got = <String>[];
+    final waiters = [
+      for (final id in ['rec-1', 'rec-2'])
+        writeGateLock.synchronized([
+          recordEraseLockKey(id),
+        ], () async => got.add(id)),
+    ];
+    await Future<void>.delayed(const Duration(milliseconds: 30));
+    expect(got, isEmpty, reason: 'iki anahtar da tutulmalı');
+    release.complete();
+    await holder;
+    await Future.wait(waiters);
+    expect(got, unorderedEquals(['rec-1', 'rec-2']));
+  });
+
   test(
     'yeni DB için kurulum hatası: eski DB\'ye bağlı kanca/tutucu düşer',
     () async {
@@ -314,6 +381,8 @@ void main() {
         diag: (_) {},
       );
       expect(RecordErasureHook.handler, isNotNull);
+      expect(RecordErasureHook.locker, isNotNull);
+      expect(TrackerEntryGateWriter.executor, isNotNull);
       final db2 = AppDatabase.forTesting(NativeDatabase.memory());
       addTearDown(db2.close);
       await startWriteGateRuntime(
@@ -323,6 +392,9 @@ void main() {
       );
       expect(WriteGateRuntime.current, isNull);
       expect(RecordErasureHook.handler, isNull);
+      expect(RecordErasureHook.locker, isNull);
+      // LIFE-099c2b4: kapalı DB'nin yürütücüsüne izci yazımı gitmez.
+      expect(TrackerEntryGateWriter.executor, isNull);
     },
   );
 

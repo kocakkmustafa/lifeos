@@ -28,6 +28,27 @@ export const cleanupSteps = [
   { label: "ai-memory", table: "ai_memory_facts", column: "user_id" },
   { label: "subscriptions", table: "subscriptions", column: "user_id" },
   { label: "device-health-kit", table: "device_health_kit", column: "user_id" },
+  // YENI-72: the store-event ledger is kept (ON DELETE SET NULL on user_id is
+  // the refund/chargeback evidence), but its stored payloads carry the buyer's
+  // id. Before auth deletion nulls webhook_events.user_id, the rows that still
+  // point at this user lose the id from `detail` and `redrive_payload` (every
+  // occurrence, any case, becomes "[deleted-user]"; the redrive `user_id` key
+  // becomes JSON null, the same shape YENI-45 writes for a deleted owner).
+  // Rows of other users and rows already detached (user_id NULL) are not
+  // touched: older deletions are a separate, founder-gated cleanup.
+  {
+    label: "webhook-ledger-identity",
+    table: "webhook_events",
+    column: "user_id",
+    statement:
+      "update public.webhook_events set detail = regexp_replace(detail::text, p_user::text, '[deleted-user]', 'gi')::jsonb, redrive_payload = regexp_replace(redrive_payload::text, p_user::text, '[deleted-user]', 'gi')::jsonb, redrive_last_error = regexp_replace(redrive_last_error, p_user::text, '[deleted-user]', 'gi') where user_id = p_user; " +
+      "update public.webhook_events set redrive_payload = jsonb_set(redrive_payload, '{user_id}', 'null'::jsonb, false) where user_id = p_user and jsonb_typeof(redrive_payload) = 'object'; " +
+      // A still-queued failed write of a deleted user is given up, not
+      // replayed ownerless: before this step its replay failed the FK once
+      // auth was gone and ended in dead_letter anyway; ownerless it would
+      // recreate a purchase row for nobody and skip the owner_conflict guard.
+      "update public.webhook_events set outcome = 'dead_letter', redrive_last_error = 'account deleted' where user_id = p_user and outcome = 'error' and redrive_payload is not null;",
+  },
 ] as const;
 
 export type DeletionReceipt = {

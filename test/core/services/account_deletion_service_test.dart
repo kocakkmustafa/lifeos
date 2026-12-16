@@ -39,6 +39,7 @@ import 'package:lifeos/data/database/app_database.dart';
 import 'package:lifeos/features/finance/data/finance_prefs_store.dart';
 import 'package:lifeos/features/finance/data/repositories/finance_repository.dart';
 import 'package:lifeos/features/finance/domain/finance_owner_scope.dart';
+import 'package:lifeos/features/settings/account_deletion_flow.dart';
 
 /// Same fake-storage pattern as encryption_test.dart / sync_key_service_test
 /// — an in-memory stand-in for FlutterSecureStorage's platform channel.
@@ -168,6 +169,29 @@ final class EventAuthService extends FakeDeletableAuthService {
     events.add('auth-sign-out');
     await super.signOut();
   }
+}
+
+/// YENI-73: the production auth's sign-in age capability, scripted.
+final class AgedAuthService extends FakeDeletableAuthService
+    implements RecentSignInAuthService {
+  AgedAuthService({
+    required this.age,
+    this.anonymous = false,
+    super.throwOnDelete,
+  }) : super(currentUserId: 'user-a');
+
+  final int? age;
+  final bool anonymous;
+
+  @override
+  AuthUser? get currentUser {
+    final user = super.currentUser;
+    if (user == null || !anonymous) return user;
+    return AuthUser(id: user.id, email: '', isAnonymous: true);
+  }
+
+  @override
+  int? authAgeSeconds() => age;
 }
 
 List<ProviderDeletionReceipt> completeProviderReceipts() => [
@@ -1051,7 +1075,7 @@ void main() {
     });
   }
 
-  test('a failed remote deletion erases nothing local', () async {
+  test('a failed remote deletion erases no local record', () async {
     final run = await runAccountOperation(
       auth: FakeDeletableAuthService(
         currentUserId: 'user-a',
@@ -1110,6 +1134,178 @@ void main() {
       expect(run.after.hive, run.before.hive);
     },
   );
+
+  // LIFE-181: a stale sign-in refused by the server rolls back exactly like a
+  // remote failure, but the typed reason reaches the UI (it may ask for a
+  // fresh sign-in). No local record is erased and no boot wipe is left behind.
+  test('a reauthentication refusal withdraws the marker, erases no local '
+      'record and passes the typed reason up', () async {
+    String? markerAtRemoteCall;
+    final run = await runAccountOperation(
+      auth: FakeDeletableAuthService(
+        currentUserId: 'user-a',
+        throwOnDelete: const AccountReauthenticationRequired(),
+        onDelete: () async =>
+            markerAtRemoteCall = await FailureJournal.getWipeState(),
+      ),
+      operation: (service) => service.deleteAccountAndWipe(documentsDir: dbDir),
+    );
+    expect(run.outcome, isA<AccountReauthenticationRequired>());
+    // Known limit (unchanged LIFE-DEL order): provider credentials are removed
+    // BEFORE the remote call, so a SERVER refusal leaves them removed. Since
+    // YENI-73 the device checks the sign-in age first (tests below), so this
+    // remains only when that check cannot see the staleness (an auth without
+    // the age capability as here, a device clock running behind, or the
+    // request right after a fresh sign-in). Copy promises only that the
+    // account was not deleted.
+    expect(run.callbacks, ['provider-credentials']);
+    expect(markerAtRemoteCall, 'started');
+    expect(await FailureJournal.getWipeState(), 'aborted');
+    expect(await SecureWipeService.checkAndResumeWipe(), isFalse);
+    expect(run.auth.deleteCalls, 1);
+    expect(run.auth.signOutCalls, 0);
+    expect(run.after.sql, run.before.sql);
+    expect(run.after.hive, run.before.hive);
+    expect(run.after.syncKeys, run.before.syncKeys);
+    expect(run.after.dbKeys, run.before.dbKeys);
+    expect(run.erasureRevisionChanged, isFalse);
+  });
+
+  // YENI-73: the fresh sign-in rule is checked on the device BEFORE any local
+  // step, so a stale or unreadable sign-in keeps the provider keys and every
+  // other local datum, and the server is never called.
+  for (final age in <int?>[null, accountDeletionPrecheckAgeSeconds + 1, 5000]) {
+    test('a sign-in age of $age is refused before any local step '
+        '(provider keys kept)', () async {
+      final run = await runAccountOperation(
+        auth: AgedAuthService(
+          age: age,
+          throwOnDelete: const AccountReauthenticationRequired(),
+        ),
+        operation: (service) =>
+            service.deleteAccountAndWipe(documentsDir: dbDir),
+      );
+      expect(run.outcome, isA<AccountReauthenticationRequired>());
+      expectUntouched(run);
+      expect(await FailureJournal.getWipeState(), isNot('started'));
+    });
+  }
+
+  test('a fresh sign-in keeps today\'s order and result', () async {
+    final run = await runAccountOperation(
+      auth: AgedAuthService(age: accountDeletionPrecheckAgeSeconds),
+      operation: (service) => service.deleteAccountAndWipe(
+        idempotencyKeyOverride: 'synthetic-idempotency-key',
+        documentsDir: dbDir,
+      ),
+    );
+    expect(run.outcome, isA<AccountDeletionReceipt>());
+    final receipt = run.outcome! as AccountDeletionReceipt;
+    expect(receipt.remoteSucceeded, isTrue);
+    expect(
+      receipt.localWipe.providerCredentials,
+      hasLength(ProviderId.values.length),
+    );
+    expect(run.auth.deleteCalls, 1);
+    expect(run.auth.signOutCalls, 1);
+    expect(run.callbacks, [
+      'provider-credentials',
+      'cancel-notifications',
+      'clear-widget',
+    ]);
+    await expectDeviceWiped(run);
+  });
+
+  test('right after a fresh sign-in the server alone decides (a device clock '
+      'running ahead cannot block deletion)', () async {
+    final run = await runAccountOperation(
+      auth: AgedAuthService(age: 5000),
+      operation: (service) => service.deleteAccountAndWipe(
+        afterFreshSignIn: true,
+        documentsDir: dbDir,
+      ),
+    );
+    expect(run.outcome, isA<AccountDeletionReceipt>());
+    expect(run.auth.deleteCalls, 1);
+    expect(run.callbacks.first, 'provider-credentials');
+  });
+
+  test('right after a fresh sign-in an UNREADABLE sign-in time is still '
+      'refused before any local step (the server refuses it too)', () async {
+    final run = await runAccountOperation(
+      auth: AgedAuthService(
+        age: null,
+        throwOnDelete: const AccountReauthenticationRequired(),
+      ),
+      operation: (service) => service.deleteAccountAndWipe(
+        afterFreshSignIn: true,
+        documentsDir: dbDir,
+      ),
+    );
+    expect(run.outcome, isA<AccountReauthenticationRequired>());
+    expectUntouched(run);
+  });
+
+  test('an anonymous account is not asked for a sign-in age', () async {
+    final run = await runAccountOperation(
+      auth: AgedAuthService(age: null, anonymous: true),
+      operation: (service) => service.deleteAccountAndWipe(documentsDir: dbDir),
+    );
+    expect(run.outcome, isA<AccountDeletionReceipt>());
+    expect(run.auth.deleteCalls, 1);
+  });
+
+  test('flow + service: a stale sign-in whose fresh sign-in is CANCELLED '
+      'keeps the provider keys and every local datum', () async {
+    var signIns = 0;
+    // Unknown age: the flow's own pre-check does not fire; the service's
+    // check does, before any local step.
+    final auth = AgedAuthService(age: null);
+    final run = await runAccountOperation(
+      auth: auth,
+      operation: (service) => runAccountDeletionFlow(
+        auth: auth,
+        delete: ({required afterFreshSignIn}) => service.deleteAccountAndWipe(
+          afterFreshSignIn: afterFreshSignIn,
+          documentsDir: dbDir,
+        ),
+        reauthenticate: () async {
+          signIns++;
+          return false;
+        },
+      ),
+    );
+    expect(run.outcome, AccountDeletionFlowOutcome.reauthenticationCancelled);
+    expect(signIns, 1);
+    expectUntouched(run);
+  });
+
+  test('a retry after a reauthentication refusal is a NEW request '
+      '(new idempotency key)', () async {
+    final keys = <String?>[];
+    late final FakeDeletableAuthService auth;
+    auth = FakeDeletableAuthService(
+      currentUserId: 'user-a',
+      throwOnDelete: const AccountReauthenticationRequired(),
+      onDelete: () async => keys.add(auth.capturedIdempotencyKey),
+    );
+    final run = await runAccountOperation(
+      auth: auth,
+      operation: (service) async {
+        try {
+          await service.deleteAccountAndWipe(documentsDir: dbDir);
+        } on AccountReauthenticationRequired {
+          // The UI signs in again here, then retries once.
+        }
+        return service.deleteAccountAndWipe(documentsDir: dbDir);
+      },
+    );
+    expect(run.outcome, isA<AccountReauthenticationRequired>());
+    expect(keys, hasLength(2));
+    expect(keys, everyElement(isNotNull));
+    expect(keys.first, isNot(keys.last));
+    expect(run.after.hive, run.before.hive);
+  });
 
   test('a marker that cannot be written blocks the remote call and is '
       'withdrawn (the write may have reached the disk)', () async {

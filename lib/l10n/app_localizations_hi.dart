@@ -12842,6 +12842,32 @@ class AppLocalizationsHi extends AppLocalizations {
   String get financeManualResumeButton => 'प्रविष्टि आगे बढ़ाएँ';
 
   @override
+  String get settingsReauthTitle => 'अपनी सुरक्षा के लिए फिर से साइन इन करें';
+
+  @override
+  String get settingsReauthBody =>
+      'खाता मिटाने के लिए आपका पिछला साइन इन पिछले 10 मिनट के भीतर होना चाहिए। इसी खाते से फिर से साइन इन करें। आपका खाता नहीं मिटाया गया है।';
+
+  @override
+  String get settingsReauthButton => 'फिर से साइन इन करें';
+
+  @override
+  String get settingsReauthButtonSemantics =>
+      'खाता मिटाना जारी रखने के लिए फिर से साइन इन करें';
+
+  @override
+  String get settingsReauthCancelled =>
+      'साइन इन पूरा नहीं हुआ। आपका खाता नहीं मिटाया गया है।';
+
+  @override
+  String get settingsReauthOtherAccount =>
+      'आपने किसी दूसरे खाते से साइन इन किया, इसलिए मिटाना जारी नहीं रहा। कोई खाता नहीं मिटाया गया।';
+
+  @override
+  String get settingsReauthStillRequired =>
+      'यह पुष्टि नहीं हो सकी कि आपका साइन इन हाल का है। आपका खाता नहीं मिटाया गया है। कृपया फिर से कोशिश करें।';
+
+  @override
   String get settingsAccountOwnerDeletionUnavailable =>
       'फ़िलहाल यह पुष्टि नहीं की जा सकती कि केवल इस खाते को सुरक्षित रूप से हटाया जा सकता है। खाता और स्थानीय रिकॉर्ड नहीं हटाए गए हैं।';
 
@@ -14144,10 +14170,10 @@ class AppLocalizationsHi extends AppLocalizations {
   String get chatExampleSleep => 'slept 7 hours';
 
   @override
-  String get chatExampleExpense => '120 TL किराना';
+  String get chatExampleExpense => '₹120 किराना';
 
   @override
-  String get chatExampleIncome => '3000 TL salary';
+  String get chatExampleIncome => '₹3000 salary';
 
   @override
   String get chatExampleMood => 'mood 4';
