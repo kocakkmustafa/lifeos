@@ -465,12 +465,6 @@ abstract class AppLocalizations {
   /// **'Total'**
   String get rutinStringsInsightsStatTotal;
 
-  /// Routine insights: tag on an insight card.
-  ///
-  /// In en, this message translates to:
-  /// **'Insight'**
-  String get rutinStringsInsightTag;
-
   /// Routine insights: most completed routine sentence.
   ///
   /// In en, this message translates to:

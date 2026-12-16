@@ -114,8 +114,6 @@
   "@rutinStringsInsightsStatLast30": {"description": "Routine insights: last 30 days stat label."},
   "rutinStringsInsightsStatTotal": "Total",
   "@rutinStringsInsightsStatTotal": {"description": "Routine insights: total completions stat label."},
-  "rutinStringsInsightTag": "Insight",
-  "@rutinStringsInsightTag": {"description": "Routine insights: tag on an insight card."},
   "rutinStringsInsightTop": "Your most completed routine in the last 30 days: {name} ({n} days).",
   "@rutinStringsInsightTop": {"description": "Routine insights: most completed routine sentence.", "placeholders": {"name": {"type": "String"}, "n": {"type": "int"}}},
   "rutinStringsInsightWeekday": "Your strongest weekday: {day}.",

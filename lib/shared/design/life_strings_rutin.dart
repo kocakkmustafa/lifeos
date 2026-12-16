@@ -83,7 +83,6 @@ extension LifeStringsRutin on LifeStrings {
   String get insightsStatActive => l10n.rutinStringsInsightsStatActive;
   String get insightsStatLast30 => l10n.rutinStringsInsightsStatLast30;
   String get insightsStatTotal => l10n.rutinStringsInsightsStatTotal;
-  String get insightTag => l10n.rutinStringsInsightTag;
   String insightTop(String name, int n) => l10n.rutinStringsInsightTop(name, n);
   String insightWeekday(String day) => l10n.rutinStringsInsightWeekday(day);
   String get insightsModulesTitle => l10n.rutinStringsInsightsModulesTitle;

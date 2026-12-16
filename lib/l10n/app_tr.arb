@@ -92,7 +92,6 @@
   "rutinStringsInsightsStatActive": "Aktif rutin",
   "rutinStringsInsightsStatLast30": "Son 30 gün",
   "rutinStringsInsightsStatTotal": "Toplam",
-  "rutinStringsInsightTag": "İçgörü",
   "rutinStringsInsightTop": "Son 30 günde en çok tamamladığın rutin: {name} ({n} gün).",
   "rutinStringsInsightWeekday": "En çok tamamlama yaptığın gün: {day}.",
   "rutinStringsInsightsModulesTitle": "Alanlara göre",
