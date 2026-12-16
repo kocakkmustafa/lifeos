@@ -60,6 +60,32 @@ void main() {
     test('3 harften kısa parçalar atılır', () {
       expect(normalizeRelatedTokens('ab yoga'), ['yoga']);
     });
+
+    test('tırnak olarak kullanılan kesme kelimeyi silmez', () {
+      expect(normalizeRelatedTokens("'kahve' içtim"), ['kahve', 'ictim']);
+    });
+
+    test('kesmeden sonra uzun devam ek sayılmaz (O\'Connor)', () {
+      expect(normalizeRelatedTokens("O'Connor ve D’Angelo"), [
+        'connor',
+        'angelo',
+      ]);
+    });
+
+    test('rakam içeren karışık parçalar atılır', () {
+      expect(normalizeRelatedTokens('350TL 10km b12 vitamin'), ['vitamin']);
+    });
+
+    test('NFD birleşik işaretler katlanır, kelime bölünmez', () {
+      // "güzel şeker" NFD: u + U+0308, s + U+0327.
+      expect(normalizeRelatedTokens('güzel şeker'), ['guzel', 'seker']);
+      // Ayrık nokta: I + U+0307.
+      expect(normalizeRelatedTokens('İstanbul'), ['istanbul']);
+    });
+
+    test('şapkalı harfler katlanır', () {
+      expect(normalizeRelatedTokens('Kâğıt'), ['kagit']);
+    });
   });
 
   group('suggestRelatedRecords: eşleşme', () {
@@ -82,6 +108,52 @@ void main() {
         now: now,
       );
       expect(ids(s), ['a']);
+    });
+
+    test('ön ek her iki yönde: taslak kısa, aday uzun', () {
+      final s = suggestRelatedRecords(
+        draft: const RelatedRecordDraft(text: 'koşu'),
+        candidates: [c('a', 'koşuya gittim')],
+        now: now,
+      );
+      expect(ids(s), ['a']);
+    });
+
+    test('ön ekte uzunluk farkı sınırı: kahve ≁ kahverengi', () {
+      final s = suggestRelatedRecords(
+        draft: const RelatedRecordDraft(text: 'kahve'),
+        candidates: [c('a', 'kahverengi ceket'), c('b', 'kahveci')],
+        now: now,
+      );
+      expect(ids(s), ['b']);
+    });
+
+    test('eşit uzunlukta farklı kelime eşleşmez', () {
+      final s = suggestRelatedRecords(
+        draft: const RelatedRecordDraft(text: 'kahve'),
+        candidates: [c('a', 'kahva')],
+        now: now,
+      );
+      expect(s, isEmpty);
+    });
+
+    test('boş metin ve boş aday listesi boş döner', () {
+      expect(
+        suggestRelatedRecords(
+          draft: const RelatedRecordDraft(text: ''),
+          candidates: [c('a', 'kahve')],
+          now: now,
+        ),
+        isEmpty,
+      );
+      expect(
+        suggestRelatedRecords(
+          draft: const RelatedRecordDraft(text: 'kahve'),
+          candidates: const [],
+          now: now,
+        ),
+        isEmpty,
+      );
     });
 
     test('3 harflik parça ön ek sayılmaz (yalnız tam eşleşme)', () {
@@ -147,10 +219,11 @@ void main() {
       final s = suggestRelatedRecords(
         draft: const RelatedRecordDraft(text: 'kahve', categoryId: 'icecek'),
         candidates: [
-          c('z_old', 'kahve', at: now.subtract(const Duration(days: 9))),
-          c('y_new', 'kahve', at: now.subtract(const Duration(days: 1))),
+          // id sırası zamanla ve kategoriyle çelişir (a < b < z).
+          c('a_old', 'kahve', at: now.subtract(const Duration(days: 9))),
+          c('b_new', 'kahve', at: now.subtract(const Duration(days: 1))),
           c(
-            'x_cat',
+            'z_cat',
             'kahve',
             categoryId: 'icecek',
             at: now.subtract(const Duration(days: 20)),
@@ -158,7 +231,7 @@ void main() {
         ],
         now: now,
       );
-      expect(ids(s), ['x_cat', 'y_new', 'z_old']);
+      expect(ids(s), ['z_cat', 'b_new', 'a_old']);
       expect(s.first.sameCategory, isTrue);
       expect(s[1].sameCategory, isFalse);
     });
@@ -229,14 +302,102 @@ void main() {
       expect(ids(s), ['a', 'b']);
     });
 
-    test('parametreler değiştirilebilir (limit, en az eşleşme)', () {
+    test('limit parametresi tek başına uygulanır', () {
       final s = suggestRelatedRecords(
         draft: const RelatedRecordDraft(text: 'Ayşe kahve'),
         candidates: [c('one', 'kahve'), c('two', 'Ayşe kahve')],
         now: now,
-        params: const RelatedRecordParams(minMatchedTerms: 2, limit: 1),
+        params: const RelatedRecordParams(limit: 1),
       );
       expect(ids(s), ['two']);
+    });
+
+    test('limit 0 ve negatif boş döner (hata yok)', () {
+      for (final limit in [0, -1]) {
+        expect(
+          suggestRelatedRecords(
+            draft: const RelatedRecordDraft(text: 'kahve'),
+            candidates: [c('a', 'kahve')],
+            now: now,
+            params: RelatedRecordParams(limit: limit),
+          ),
+          isEmpty,
+        );
+      }
+    });
+
+    test('minMatchedTerms tek başına uygulanır', () {
+      final s = suggestRelatedRecords(
+        draft: const RelatedRecordDraft(text: 'Ayşe kahve'),
+        candidates: [
+          c('one', 'kahve', at: now.subtract(const Duration(days: 1))),
+          c('two', 'Ayşe kahve', at: now.subtract(const Duration(days: 5))),
+        ],
+        now: now,
+        params: const RelatedRecordParams(minMatchedTerms: 2),
+      );
+      expect(ids(s), ['two']);
+    });
+
+    test('matchedTerms alfabetik (taslak sırasından bağımsız)', () {
+      final s = suggestRelatedRecords(
+        draft: const RelatedRecordDraft(text: 'kahve Ayşe'),
+        candidates: [c('a', 'Ayşe kahve')],
+        now: now,
+      );
+      expect(s.single.matchedTerms, ['ayse', 'kahve']);
+    });
+
+    test('bir kelimenin çekimleri skoru şişirmez (birebir eşleme)', () {
+      final s = suggestRelatedRecords(
+        draft: const RelatedRecordDraft(text: 'koşu koşuya koşuyu'),
+        candidates: [c('a', 'Koşu')],
+        now: now,
+      );
+      expect(s.single.score, 1);
+      expect(
+        suggestRelatedRecords(
+          draft: const RelatedRecordDraft(text: 'koşu koşuya koşuyu'),
+          candidates: [c('a', 'Koşu')],
+          now: now,
+          params: const RelatedRecordParams(minMatchedTerms: 2),
+        ),
+        isEmpty,
+      );
+    });
+
+    test('9 uygun adayda süzgeç çalışmaz, 10da çalışır', () {
+      // 9 aday, "kahve" 3'üne uyar (%33): süzgeç yok → 3 öneri.
+      final nine = [
+        for (var i = 0; i < 3; i++) c('k$i', 'kahve'),
+        ...filler(6),
+      ];
+      expect(
+        suggestRelatedRecords(
+          draft: const RelatedRecordDraft(text: 'kahve'),
+          candidates: nine,
+          now: now,
+        ).length,
+        3,
+      );
+      expect(
+        suggestRelatedRecords(
+          draft: const RelatedRecordDraft(text: 'kahve'),
+          candidates: [...nine, ...filler(1)],
+          now: now,
+        ),
+        isEmpty,
+      );
+    });
+
+    test('taslak terim sınırı: ilk maxDraftTerms terim kullanılır', () {
+      final s = suggestRelatedRecords(
+        draft: const RelatedRecordDraft(text: 'elma armut kahve'),
+        candidates: [c('a', 'kahve')],
+        now: now,
+        params: const RelatedRecordParams(maxDraftTerms: 2),
+      );
+      expect(s, isEmpty);
     });
   });
 
@@ -252,12 +413,75 @@ void main() {
 
     test('düzenlenen kaydın kendisi önerilmez', () {
       final s = suggestRelatedRecords(
-        draft: const RelatedRecordDraft(text: 'kahve', editingId: 'a'),
-        candidates: [c('a', 'kahve'), c('b', 'kahve')],
+        draft: const RelatedRecordDraft(
+          text: 'kahve',
+          editing: RelatedRecordRef(RelatedRecordKind.entry, 'a'),
+        ),
+        candidates: [
+          c('a', 'kahve'),
+          c('b', 'kahve'),
+          // Aynı id başka türde: dışlanmaz.
+          c('a', 'kahve', kind: RelatedRecordKind.entity),
+        ],
         now: now,
       );
-      expect(ids(s), ['b']);
+      expect(
+        [for (final x in s) '${x.kind.name}:${x.id}'],
+        ['entry:b', 'entity:a'],
+      );
     });
+
+    test('aynı id ve her şey eşitse tür sırası deterministik', () {
+      final at = now.subtract(const Duration(days: 2));
+      final s = suggestRelatedRecords(
+        draft: const RelatedRecordDraft(text: 'kahve'),
+        candidates: [
+          c('a', 'kahve', at: at, kind: RelatedRecordKind.memoryFact),
+          c('a', 'kahve', at: at, kind: RelatedRecordKind.entry),
+        ],
+        now: now,
+      );
+      expect(
+        [for (final x in s) x.kind],
+        [RelatedRecordKind.entry, RelatedRecordKind.memoryFact],
+      );
+    });
+
+    test('kategorisiz taslakta kategorisiz aday sameCategory değildir', () {
+      final s = suggestRelatedRecords(
+        draft: const RelatedRecordDraft(text: 'kahve'),
+        candidates: [c('a', 'kahve')],
+        now: now,
+      );
+      expect(s.single.sameCategory, isFalse);
+    });
+
+    test(
+      'hassas, arşivli, gelecek ve düzenlenen aday süzgeç sayımına girmez',
+      () {
+        // Görünür 10 aday; 5'i dışlanır → kalan 5 < 10 → süzgeç yok.
+        final s = suggestRelatedRecords(
+          draft: const RelatedRecordDraft(
+            text: 'kahve',
+            editing: RelatedRecordRef(RelatedRecordKind.entry, 'e'),
+          ),
+          candidates: [
+            c('a', 'kahve'),
+            c('b', 'kahve'),
+            c('c', 'kahve'),
+            c('s', 'kahve', sensitive: true),
+            c('r', 'kahve', archived: true),
+            c('f', 'kahve', at: now.add(const Duration(days: 1))),
+            c('e', 'kahve'),
+            c('s2', 'kahve', sensitive: true),
+            c('x', 'su'),
+            c('y', 'çay'),
+          ],
+          now: now,
+        );
+        expect(ids(s), ['a', 'b', 'c']);
+      },
+    );
 
     test('gelecekteki kayıt önerilmez; tam şimdi olan önerilir', () {
       final s = suggestRelatedRecords(

@@ -6,9 +6,14 @@
 /// gömme (LIFE-103a) ve kayıtlar arası bağ kurma YOK. Bağlama ayrı, kullanıcının
 /// onayladığı sonraki adımdır.
 ///
-/// Eşleşme sözcükseldir: Türkçe katlamalı küçük harf, 3+ harfli parçalar,
-/// yalnız sayı ve durak kelimeleri atılır; 4+ harfte ön ek eşleşmesi (Türkçe
-/// ekler: "koşu" ~ "koşuya"). Aynı kategori yalnız eşitlik bozucudur.
+/// Eşleşme sözcükseldir: Türkçe katlamalı küçük harf, birleşik işaretler
+/// atılır, 3+ harfli ve rakamsız parçalar, durak kelimeleri atılır; 4+ harfte
+/// sınırlı ön ek eşleşmesi (Türkçe ekler: "koşu" ~ "koşuya"). Aynı kategori
+/// yalnız eşitlik bozucudur.
+///
+/// Maliyet: O(aday × taslak terimi × aday terimi); taslak en çok
+/// [RelatedRecordParams.maxDraftTerms] terimle sınırlıdır. Her tuş vuruşunda
+/// çağırma, aday metin önbelleği ve gecikme bağlama dilimindedir.
 enum RelatedRecordKind { entry, entity, memoryFact }
 
 /// Teknik varsayılanlar; hepsi değiştirilebilir.
@@ -17,6 +22,8 @@ class RelatedRecordParams {
     this.limit = kRelatedRecordDefaultLimit,
     this.minMatchedTerms = 1,
     this.minPrefixLength = 4,
+    this.maxPrefixExtra = 4,
+    this.maxDraftTerms = 32,
     this.commonTermMinCandidates = 10,
     this.commonTermMaxFraction = 0.2,
     this.includeSensitive = false,
@@ -26,11 +33,17 @@ class RelatedRecordParams {
   /// En çok öneri sayısı.
   final int limit;
 
-  /// Öneri için gereken en az farklı eşleşen taslak kelimesi.
+  /// Öneri için gereken en az eşleşme (taslak ve aday terimi birebir eşlenir).
   final int minMatchedTerms;
 
   /// Ön ek eşleşmesinde kısa kelimenin en az uzunluğu.
   final int minPrefixLength;
+
+  /// Ön ek eşleşmesinde uzun kelimenin kısadan en çok bu kadar fazla harfi.
+  final int maxPrefixExtra;
+
+  /// Taslaktan alınan en çok terim (ilk geçenler).
+  final int maxDraftTerms;
 
   /// Ortak kelime süzgeci en az bu kadar uygun adayda devreye girer.
   final int commonTermMinCandidates;
@@ -38,7 +51,7 @@ class RelatedRecordParams {
   /// Uygun adayların bu oranından FAZLASINA uyan taslak kelimesi yok sayılır.
   final double commonTermMaxFraction;
 
-  /// Hassas kategori kayıtları önerilsin mi (rıza bağlama dilimindedir).
+  /// Hassas kayıtlar önerilsin mi (rıza bağlama dilimindedir).
   final bool includeSensitive;
 
   /// Arşivli kayıtlar önerilsin mi.
@@ -47,21 +60,25 @@ class RelatedRecordParams {
 
 const int kRelatedRecordDefaultLimit = 3;
 
+/// Tür + id: türler arası id çakışmasına karşı kimlik.
+class RelatedRecordRef {
+  const RelatedRecordRef(this.kind, this.id);
+
+  final RelatedRecordKind kind;
+  final String id;
+}
+
 /// Kullanıcının yazmakta olduğu taslak.
 class RelatedRecordDraft {
-  const RelatedRecordDraft({
-    required this.text,
-    this.categoryId,
-    this.editingId,
-  });
+  const RelatedRecordDraft({required this.text, this.categoryId, this.editing});
 
   final String text;
 
   /// Taslağın kategorisi (biliniyorsa); yalnız eşitlik bozucu.
   final String? categoryId;
 
-  /// Düzenlenen kaydın id'si; kendisi önerilmez.
-  final String? editingId;
+  /// Düzenlenen kayıt; kendisi önerilmez.
+  final RelatedRecordRef? editing;
 }
 
 /// Öneri adayı; çağıran (sonraki bağlama dilimi) tek depodan doldurur.
@@ -71,8 +88,8 @@ class RelatedRecordCandidate {
     required this.kind,
     required this.text,
     required this.occurredAt,
+    required this.isSensitive,
     this.categoryId,
-    this.isSensitive = false,
     this.isArchived = false,
     this.isDeleted = false,
   });
@@ -86,6 +103,8 @@ class RelatedRecordCandidate {
 
   /// An (UTC ya da yerel; karşılaştırma an üzerinden).
   final DateTime occurredAt;
+
+  /// Hassas veri mi; varsayılanı yok, çağıran her aday için açıkça verir.
   final bool isSensitive;
   final bool isArchived;
   final bool isDeleted;
@@ -105,10 +124,10 @@ class RelatedRecordSuggestion {
   final String id;
   final RelatedRecordKind kind;
 
-  /// Eşleşen farklı taslak kelimesi sayısı.
+  /// Birebir eşlenen (taslak terimi, aday terimi) çifti sayısı.
   final int score;
 
-  /// Eşleşen taslak kelimeleri (katlanmış, sıralı).
+  /// Eşleşen taslak kelimeleri (katlanmış, alfabetik).
   final List<String> matchedTerms;
   final bool sameCategory;
 
@@ -126,11 +145,15 @@ const Set<String> _stopWords = {
   'bir', 've', 'ile', 'icin', 'bugun', 'dun', 'cok', 'daha', 'gibi', 'ama',
   'sonra', 'once', 'ben', 'sen', 'biz', 'siz', 'bu', 'su', 'o', 'de', 'da',
   'ki', 'mi', 'ne', 'var', 'yok', 'olan', 'oldu', 'kadar', 'her', 'hem',
-  'veya', 'yada', 'icinde', 'diye', 'gun', 'sey',
+  'veya', 'yada', 'icinde', 'diye', 'gun', 'sey', 'ona', 'onu', 'hic', 'ise',
+  'yani', 'bunu', 'bunun', 'sunu', 'onun',
   // EN
   'the', 'and', 'with', 'for', 'today', 'was', 'were', 'have', 'had', 'has',
-  'this', 'that', 'from', 'but', 'are', 'you', 'yesterday', 'just',
-  'some', 'very', 'about', 'then', 'into', 'did',
+  'this', 'that', 'from', 'but', 'are', 'you', 'yesterday', 'just', 'some',
+  'very', 'about', 'then', 'into', 'did', 'can', 'all', 'out', 'got', 'get',
+  'his', 'she', 'how', 'now', 'one',
+  // URL parçaları
+  'http', 'https', 'www', 'com',
 };
 
 const Map<String, String> _fold = {
@@ -145,40 +168,73 @@ const Map<String, String> _fold = {
   'û': 'u',
 };
 
+/// Birleşik işaretler (NFD aksanları, U+0307 noktası, harekeler).
+final RegExp _marks = RegExp(r'\p{M}', unicode: true);
+
+/// Harf ya da rakamdan SONRA gelen kesme + en çok 5 harf: Türkçe özel ad eki
+/// ("Ayşe'yle" → "Ayşe"). Tırnak olarak kullanılan baştaki kesme ve uzun
+/// devam ("O'Connor") korunur.
+final RegExp _apostropheSuffix = RegExp(
+  "(?<=[\\p{L}\\p{N}])['’]\\p{L}{1,5}(?!\\p{L})",
+  unicode: true,
+);
 final RegExp _splitter = RegExp(r'[^\p{L}\p{N}]+', unicode: true);
-final RegExp _apostropheSuffix = RegExp("['’]\\p{L}+", unicode: true);
-final RegExp _digitsOnly = RegExp(r'^\p{N}+$', unicode: true);
+final RegExp _hasDigit = RegExp(r'\p{N}', unicode: true);
 
 /// Metni katlanmış, sırası korunmuş, tekrarsız anlamlı parçalara böler.
 List<String> normalizeRelatedTokens(String text) {
   final lower = text
-      // Kesme işaretinden sonraki ek atılır ("Ayşe'yle" → "Ayşe").
       .replaceAll(_apostropheSuffix, '')
       .replaceAll('İ', 'i')
       .replaceAll('I', 'ı')
-      .toLowerCase()
-      .replaceAll('̇', '');
+      .toLowerCase();
   final buf = StringBuffer();
   for (final rune in lower.runes) {
     final ch = String.fromCharCode(rune);
     buf.write(_fold[ch] ?? ch);
   }
+  // Katlamadan sonra: NFD "s + U+0327" de "s" olur.
+  final folded = buf.toString().replaceAll(_marks, '');
   final out = <String>[];
   final seen = <String>{};
-  for (final part in buf.toString().split(_splitter)) {
+  for (final part in folded.split(_splitter)) {
     if (part.length < 3) continue;
-    if (_digitsOnly.hasMatch(part)) continue;
+    // Rakam içeren parça (tutar, tarih, "350tl", "10km") rastlantı eşleşir.
+    if (_hasDigit.hasMatch(part)) continue;
     if (_stopWords.contains(part)) continue;
     if (seen.add(part)) out.add(part);
   }
   return out;
 }
 
-bool _termsMatch(String a, String b, int minPrefix) {
+bool _termsMatch(String a, String b, RelatedRecordParams p) {
   if (a == b) return true;
-  final short = a.length <= b.length ? a : b;
-  final long = identical(short, a) ? b : a;
-  return short.length >= minPrefix && long.startsWith(short);
+  final aShort = a.length <= b.length;
+  final short = aShort ? a : b;
+  final long = aShort ? b : a;
+  return short.length >= p.minPrefixLength &&
+      long.length - short.length <= p.maxPrefixExtra &&
+      long.startsWith(short);
+}
+
+/// Taslak terimlerinden, her aday terimini en çok bir kez kullanarak eşlenenler.
+List<String> _matchTerms(
+  List<String> draftTerms,
+  List<String> candTerms,
+  RelatedRecordParams p,
+) {
+  final used = List<bool>.filled(candTerms.length, false);
+  final hit = <String>[];
+  for (final d in draftTerms) {
+    for (var j = 0; j < candTerms.length; j++) {
+      if (!used[j] && _termsMatch(d, candTerms[j], p)) {
+        used[j] = true;
+        hit.add(d);
+        break;
+      }
+    }
+  }
+  return hit;
 }
 
 DateTime _localDay(DateTime t) {
@@ -193,13 +249,18 @@ List<RelatedRecordSuggestion> suggestRelatedRecords({
   required DateTime now,
   RelatedRecordParams params = const RelatedRecordParams(),
 }) {
-  final draftTerms = normalizeRelatedTokens(draft.text);
+  final draftTerms = normalizeRelatedTokens(
+    draft.text,
+  ).take(params.maxDraftTerms).toList();
   if (draftTerms.isEmpty || params.limit <= 0) return const [];
 
+  final editing = draft.editing;
   final eligible = <RelatedRecordCandidate>[];
   for (final cand in candidates) {
     if (cand.isDeleted) continue;
-    if (draft.editingId != null && cand.id == draft.editingId) continue;
+    if (editing != null && cand.kind == editing.kind && cand.id == editing.id) {
+      continue;
+    }
     if (cand.occurredAt.isAfter(now)) continue;
     if (cand.isSensitive && !params.includeSensitive) continue;
     if (cand.isArchived && !params.includeArchived) continue;
@@ -207,15 +268,14 @@ List<RelatedRecordSuggestion> suggestRelatedRecords({
   }
   if (eligible.isEmpty) return const [];
 
-  // Aday başına hangi taslak kelimeleri eşleşiyor.
   final matches = <List<String>>[];
   final docFreq = <String, int>{};
   for (final cand in eligible) {
-    final candTerms = normalizeRelatedTokens(cand.text);
-    final hit = <String>[
-      for (final d in draftTerms)
-        if (candTerms.any((t) => _termsMatch(d, t, params.minPrefixLength))) d,
-    ];
+    final hit = _matchTerms(
+      draftTerms,
+      normalizeRelatedTokens(cand.text),
+      params,
+    );
     matches.add(hit);
     for (final d in hit) {
       docFreq[d] = (docFreq[d] ?? 0) + 1;
@@ -259,6 +319,8 @@ List<RelatedRecordSuggestion> suggestRelatedRecords({
     }
     final t = b.$2.compareTo(a.$2);
     if (t != 0) return t;
+    final k = a.$1.kind.index.compareTo(b.$1.kind.index);
+    if (k != 0) return k;
     return a.$1.id.compareTo(b.$1.id);
   });
 
