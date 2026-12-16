@@ -541,6 +541,93 @@ void main() {
       expect(_card, findsOneWidget);
     });
   });
+
+  group('rutin işaretleri (yalnız life hücreleri, sağlık kapalı)', () {
+    // Sağlık hücresi YOK: tek başına işaret kararı belirler. Bugünkü hücre
+    // işaret taşıyabilir; 'water' türü yalnız `life` alanındadır.
+    Future<void> pumpLife(
+      WidgetTester t, {
+      bool source = false,
+      bool routineId = false,
+      bool idPrefix = false,
+    }) async {
+      t.view.physicalSize = const Size(1200, 4000);
+      t.view.devicePixelRatio = 1;
+      addTearDown(t.view.resetPhysicalSize);
+      addTearDown(t.view.resetDevicePixelRatio);
+      SharedPreferences.setMockInitialValues({
+        MemoryCategoryPreferences.key('health'): false,
+      });
+      final r = InMemoryBrainRepository();
+      for (var i = 0; i <= 28; i++) {
+        final at = DateTime(_now.year, _now.month, _now.day - i, 8);
+        final marked = i == 0;
+        await r.upsertCell(
+          Cell(
+            id: marked && idPrefix ? 'rt:water-0' : 'w-$i',
+            family: CellFamily.measurement,
+            domain: LifeDomain.life,
+            kind: 'water',
+            label: 'water',
+            occurredAt: at,
+            recordedAt: at,
+            provenance: Provenance.userStated,
+            data: {
+              'value': i == 0 ? 40.0 : 6.0 + (i % 3),
+              if (marked && source) 'source': 'routine',
+              if (marked && routineId) 'routineId': 'r1',
+            },
+          ),
+        );
+      }
+      final ledger = _Ledger();
+      await t.pumpWidget(
+        ProviderScope(
+          overrides: [
+            brainRepositoryProvider.overrideWithValue(r),
+            smartQuestionNowProvider.overrideWithValue(() => _now),
+            smartQuestionAskedLoaderProvider.overrideWithValue(ledger.load),
+            smartQuestionAskedRecorderProvider.overrideWithValue(ledger.record),
+          ],
+          child: const MaterialApp(
+            locale: Locale('tr'),
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            home: BrainInsightsScreen(asTab: true),
+          ),
+        ),
+      );
+      await t.pump();
+      await _settle(t);
+    }
+
+    for (final c in <(String, bool, bool, bool)>[
+      ('yalnız source: routine', true, false, false),
+      ('yalnız routineId', false, true, false),
+      ('yalnız rt: kimlik öneki', false, false, true),
+    ]) {
+      testWidgets('${c.$1}: balon yok', (t) async {
+        await pumpLife(t, source: c.$2, routineId: c.$3, idPrefix: c.$4);
+        expect(_card, findsNothing);
+        // Ekranın kendi ölçüm listesi "Su" yazar; soru metni çıkmamalı.
+        expect(
+          find.textContaining(_tr.smartQuestionShift(_water)),
+          findsNothing,
+        );
+      });
+    }
+
+    testWidgets('işaret yok: aynı life hücreleri balon üretir (kontrol)', (
+      t,
+    ) async {
+      await pumpLife(t);
+      expect(_card, findsOneWidget);
+      expect(
+        find.textContaining(_tr.smartQuestionShift(_water)),
+        findsOneWidget,
+      );
+    });
+  });
 }
 
 /// Tercih okunamıyor.
