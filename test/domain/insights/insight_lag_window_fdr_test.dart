@@ -59,6 +59,39 @@ class _Tally {
   }
 }
 
+int _okCount(Map<String, LagTestResult> family) =>
+    family.values.where((r) => r.status == LagTestStatus.ok).length;
+
+/// BH üst sınırı (kuram, tohumdan bağımsız): [wide] ailesi [old] ailesinin üst
+/// kümesiyse her eski test için q_wide ≤ q_old · m_wide / m_old (m = durum ok
+/// test sayısı). Eski ailede q_old'u veren p* geniş ailede en az aynı sırada
+/// durur, payda büyümez, pay m_wide olur. Oranları döndürür (q_old > 0).
+List<double> _expectBhSupersetBound(
+  Map<String, LagTestResult> old,
+  Map<String, LagTestResult> wide,
+) {
+  final mOld = _okCount(old);
+  final mWide = _okCount(wide);
+  final bound = mWide / mOld;
+  final ratios = <double>[];
+  for (final e in old.entries) {
+    final qOld = e.value.q;
+    if (qOld == null) continue;
+    final qWide = wide[e.key]!.q;
+    expect(qWide, isNotNull, reason: 'eski ailede q olan test: ${e.key}');
+    expect(
+      qWide!,
+      lessThanOrEqualTo(qOld * bound + 1e-12),
+      reason: 'q_wide ≤ q_old·$mWide/$mOld çiğnendi: ${e.key}',
+    );
+    if (qOld > 0) ratios.add(qWide / qOld);
+  }
+  return ratios;
+}
+
+bool _gatedLate(Map<String, LagTestResult> family) =>
+    family.values.any((r) => r.lag >= 2 && confidenceWeight(r) != null);
+
 Future<InMemoryBrainRepository> _repoFrom(
   Map<String, Map<String, double>> series,
 ) async {
@@ -102,20 +135,20 @@ void main() {
       final newT = _Tally();
       for (var s = 0; s < scans; s++) {
         final series = _nullSeries(rng, days);
-        oldT.add(
-          BrainInsightService.confidenceFamilyForLags(
-            _kinds,
-            series,
-            _oldLags,
-          ).values,
+        final oldF = BrainInsightService.confidenceFamilyForLags(
+          _kinds,
+          series,
+          _oldLags,
         );
-        newT.add(
-          BrainInsightService.confidenceFamilyForLags(
-            _kinds,
-            series,
-            _newLags,
-          ).values,
+        final newF = BrainInsightService.confidenceFamilyForLags(
+          _kinds,
+          series,
+          _newLags,
         );
+        oldT.add(oldF.values);
+        newT.add(newF.values);
+        // Her taramada kuramsal BH sınırı (gevşek oran payından bağımsız).
+        _expectBhSupersetBound(oldF, newF);
       }
       final oldRate = oldT.anyGated / scans;
       final newRate = newT.anyGated / scans;
@@ -127,6 +160,7 @@ void main() {
         'lags[0-7]: scans>=1 gated=${newT.anyGated} ($newRate), tests gated='
         '${newT.gatedTests} (low ${newT.low}/med ${newT.medium}/high ${newT.high})',
       );
+      expect(oldRate, lessThanOrEqualTo(tol));
       expect(newRate, lessThanOrEqualTo(tol));
       expect(newRate, lessThanOrEqualTo(oldRate + 0.02));
     },
@@ -144,24 +178,46 @@ void main() {
         const s2 = 300;
         var scansWithLateCard = 0;
         var scansWithAnyCard = 0;
+        var scansWithGatedLate = 0;
         for (var s = 0; s < s2; s++) {
-          final repo = await _repoFrom(_nullSeries(rng, d));
+          final series = _nullSeries(rng, d);
+          // Aynı seriden bağımsız aile: kartın kapısı bununla karşılaştırılır.
+          final family = BrainInsightService.confidenceFamilyForLags(
+            _kinds,
+            series,
+            kInsightLags,
+          );
+          if (_gatedLate(family)) scansWithGatedLate++;
+          final repo = await _repoFrom(series);
           final scan = await BrainInsightService(repo).scanV2(_kinds);
           if (scan.insights.isNotEmpty) scansWithAnyCard++;
           final late = scan.insights.where((i) => i.lagDays >= 2).toList();
           if (late.isNotEmpty) scansWithLateCard++;
           for (final i in late) {
             expect(confidenceWeight(i.confidence), isNotNull);
+            final f =
+                family['${i.metricA}\u0000${i.metricB}\u0000${i.lagDays}'];
+            expect(confidenceWeight(f), isNotNull, reason: i.key);
+            expect(i.confidence!.q, f!.q, reason: i.key);
           }
         }
         final rate = scansWithLateCard / s2;
+        final gatedRate = scansWithGatedLate / s2;
         // ignore: avoid_print
         print(
           'NULL scanV2 days=$d S=$s2: scans with lag>=2 card='
-          '$scansWithLateCard ($rate), scans with any card (incl. unchanged '
-          'lag 0/1 gate)=$scansWithAnyCard',
+          '$scansWithLateCard ($rate), scans with gated lag>=2 test in family='
+          '$scansWithGatedLate ($gatedRate), scans with any card (incl. '
+          'unchanged lag 0/1 gate)=$scansWithAnyCard',
         );
-        expect(rate, lessThanOrEqualTo(0.10 + 3 * math.sqrt(0.09 / s2)));
+        final bound = 0.10 + 3 * math.sqrt(0.09 / s2);
+        // Kart oranı tek başına 42 günde boş geçer (|r| kapısı gürültüde
+        // nadiren açılır). BH katmanı ayrıca ölçülür: lag>=2 testlerinden
+        // en az biri kapıdan geçen tarama oranı da global null sınırında
+        // kalmalı ve kartlar bu taramaların alt kümesi olmalı.
+        expect(gatedRate, lessThanOrEqualTo(bound));
+        expect(scansWithLateCard, lessThanOrEqualTo(scansWithGatedLate));
+        expect(rate, lessThanOrEqualTo(bound));
       },
     );
   }
@@ -297,6 +353,10 @@ void main() {
       series,
       _newLags,
     );
+    // Tüm eski aile için kuramsal sınır: q_wide/q_old ≤ 90/30 = 3.
+    expect(_okCount(old), 30);
+    expect(_okCount(wide), 90);
+    _expectBhSupersetBound(old, wide);
     final ratios = <double>[];
     var oldGated = 0, newGated = 0;
     for (final e in old.entries) {
@@ -318,6 +378,13 @@ void main() {
       'max=${ratios.last.toStringAsFixed(3)} min=${ratios.first.toStringAsFixed(3)} '
       '(n tests=${ratios.length})',
     );
+    // Ölçüm artık sınanır: geniş aile lag 0/1 q'sunu tipik olarak kötüleştirir
+    // (ortanca ≥ 1), hiçbir test 3 katından fazla kötüleşmez (kuram), ve en az
+    // bir test gerçekten kötüleşir (ölçüm boş geçmesin).
+    expect(ratios, hasLength(18));
+    expect(median, greaterThanOrEqualTo(1.0));
+    expect(ratios.last, lessThanOrEqualTo(3.0 + 1e-12));
+    expect(ratios.last, greaterThan(1.0));
     // Güçlü gerçek ilişkiler geniş ailede de kapıdan geçer.
     expect(newGated, greaterThanOrEqualTo(2));
     expect(newGated, lessThanOrEqualTo(oldGated));
