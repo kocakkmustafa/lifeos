@@ -465,7 +465,10 @@ class _NehirOnayKartiState extends ConsumerState<NehirOnayKarti> {
         case NehirYazimSonucu.reddedildi:
           bekleyen.mesaj(t.id, b.rejectedWrite);
         case NehirYazimSonucu.paraBirimi:
-          final metinKodu = captureExplicitCurrencyCode(t.aday.raw);
+          final metinKodu = captureExplicitCurrencyCode(
+            t.aday.raw,
+            profileCurrency: profilKodu,
+          );
           bekleyen.mesaj(
             t.id,
             metinKodu == null || profilKodu == null
