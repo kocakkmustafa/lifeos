@@ -471,6 +471,10 @@ CapturedEntry _parseSegment(String raw) {
   // 3b) Gelir (TR/EN dışı diller) — Türkçe "su" ile çakışan "su salario"
   // (es/it "su") su sayılmasın diye su adımından önce, su sözcüğü yoksa.
   // Çarpan, çoklu sayı, vergi/ödeme ya da bilinmeyen sözcük → unknown.
+  // İki anlamlı sözcük ("vencimento", "수입") hiçbir türe düşmez.
+  if (quickCaptureAmbiguousIncomeWords.hasMatch(raw)) {
+    return CapturedEntry(type: CaptureType.unknown, raw: raw);
+  }
   if (quickCaptureIncomeWords.hasMatch(raw) &&
       !quickCaptureWaterWords.hasMatch(raw)) {
     final income = quickCaptureIncomeAmount(raw);

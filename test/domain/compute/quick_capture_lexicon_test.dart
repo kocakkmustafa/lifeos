@@ -97,7 +97,8 @@ void main() {
       ('2 szklanki wody', _water, 500),
     ],
     'ja': [
-      ('給料 300000円', _income, 300000),
+      // 円 ayrıştırıcıda para birimi değil (profil denetimi yok) → birimsiz.
+      ('給料 300000', _income, 300000),
       ('昨夜は8時間寝ました', _sleep, 8),
       ('水を500ml飲みました', _water, 500),
       ('2リットルの水を飲んだ', _water, 2000),
@@ -276,6 +277,32 @@ void main() {
         }
       },
     );
+
+    test('ikinci inceleme turu: virgüllü binlik, 円/원/rmb, iki anlamlı söz', () {
+      for (final text in [
+        // Virgüllü ya da 3+ haneli ayraç: binlik mi ondalık mı belirsiz.
+        '월급 300,000',
+        '工资 8,000',
+        'वेतन 25,000',
+        'راتب 5,000',
+        '給料 300,000円',
+        'salario 1,500',
+        'Gehalt 3,000 €',
+        'Gehalt 03.2025',
+        // Ayrıştırıcının para birimi saymadığı işaretler.
+        '給料 300000円',
+        '월급 3000원',
+        '工资 3000 rmb',
+        // İki anlamlı: ne gelir ne gider.
+        'Vencimento 1200 €',
+        '수입 5000 ₩',
+      ]) {
+        _expectNegative(text);
+      }
+      // Ondalık virgül (iki hane) ve ayraçsız tutar korunur.
+      _expectPositive(('Gehalt 3,5', _income, 3.5));
+      _expectPositive(('Gehalt 3000 €', _income, 3000));
+    });
 
     test('pt: tekil "vencimento" (fatura son tarihi) gelir değil', () {
       _expectNegative('Vencimento boleto 300');

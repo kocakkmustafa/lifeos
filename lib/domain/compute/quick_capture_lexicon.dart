@@ -332,6 +332,14 @@ final RegExp quickCaptureWaterWords = RegExp(
   caseSensitive: false,
 );
 
+/// Gelir de olabilen, başka anlamı da olan sözcükler: pt tekil "vencimento"
+/// (vade tarihi ya da maaş), ko "수입" (gelir ya da ithalat). Ne gelir ne gider
+/// sayılır → unknown ("Vencimento 1200 €" gider olarak kaydedilmez).
+final RegExp quickCaptureAmbiguousIncomeWords = RegExp(
+  '(?<![$_lt])(?:vencimento|수입(?:이|을|은)?)(?![$_lt])',
+  caseSensitive: false,
+);
+
 /// Metinde bu dillerden birinin uyku sözcüğü varsa `matched`; süre dakika
 /// (`minutes`), birimsiz tek sayıda null, tanınmayan bağlamda NaN.
 ({bool matched, double? minutes}) quickCaptureSleepMinutes(String raw) {
@@ -356,13 +364,16 @@ final _taxPay = RegExp(
   caseSensitive: false,
 );
 // Para birimi işaretleri/kodları: gelir adımında kalan sözcük sayılmaz.
+// 円, 원 ve rmb burada YOK: ayrıştırıcı bunları para birimi saymıyor, profil
+// denetimi çalışmaz; kalan sözcük olur → unknown.
 final _incomeCurrency = RegExp(
-  '(?<![$_lt])(?:tl|try|eur|usd|gbp|chf|pln|brl|jpy|cny|rmb|krw|idr|inr|rp|'
-  'zł|euros?|dollars?|dolar|dollar)(?![$_lt])|[₺\$€£¥₹₩円元원]',
+  '(?<![$_lt])(?:tl|try|eur|usd|gbp|chf|pln|brl|jpy|cny|krw|idr|inr|rp|'
+  'zł|euros?|dollars?|dolar|dollar)(?![$_lt])|[₺\$€£¥₹₩元]',
   caseSensitive: false,
 );
-// "3.000" / "5.000.000" noktalı binlik ve sayıya bitişik çarpan ("3k", "30万").
-final _thousands = RegExp(r'\d{1,3}(?:\.\d{3})+(?!\d)');
+// Ayraçtan sonra 3+ hane: "3.000", "300,000", "1,500", "03.2025". Binlik mi
+// ondalık mı belli değil → unknown. Sayıya bitişik çarpan: "3k", "30万".
+final _thousands = RegExp(r'\d[.,]\d{3,}');
 final _multiplier = RegExp(
   '\\d\\s*(?:[kKmM](?![a-zA-Z])|万|萬|億|亿|千|만|천|억|'
   '(?:juta|jt|ribu|rb|mil|mio|milh|mln|tys|million|milli)[a-z]*)',
