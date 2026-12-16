@@ -89,6 +89,7 @@ Set these via `supabase secrets set <NAME>=<VALUE>` before deploying.
 | `SUPABASE_SECRET_KEYS`            | auto-injected    | all five     | JSON object, name to `sb_secret_…` key; each function reads only its own entry (`_shared/service_key.ts`), else falls back to `SUPABASE_SERVICE_ROLE_KEY` (LIFE-192) |
 | `SUPABASE_ANON_KEY`               | auto-injected    | delete-account | `getUser` with the caller's JWT |
 | `ANTHROPIC_API_KEY`               | manual (secret)  | ai-gateway   | provider key; without it no provider is registered and the gateway stays closed |
+| `AI_TEXT_CLASS_DETECT`            | manual           | ai-gateway   | YENI-12 switch, default off: only `1` or `true` (any case, trimmed) makes the gateway also read health/finance classes from the request text (it can only raise the consent classes a request needs); off = task floor and client declaration only |
 | `RTDN_REQUIRE_OIDC`               | manual           | google-rtdn  | legacy flag: `index.ts` reads it and passes it on as `requireOidc`, but nothing branches on that field (`oidc.ts` only declares it); it cannot turn verification off (see Deploy) |
 
 ### Generating the Google service-account key
@@ -492,7 +493,7 @@ deno test --frozen --no-prompt --config supabase/functions/ai-gateway/deno.json 
 deno test --frozen --no-prompt --config supabase/functions/google-rtdn/deno.json supabase/functions/google-rtdn/
 deno test --frozen --no-prompt --allow-read=supabase/migrations --config supabase/functions/delete-account/deno.json supabase/functions/delete-account/
 deno test --frozen --no-prompt --allow-read=supabase/functions/mcp/testdata --config supabase/functions/mcp/deno.json supabase/functions/mcp/
-deno test --frozen --no-prompt --allow-read=supabase/functions,supabase/config.toml,supabase/local,docs/AI_GATEWAY.md,supabase/migrations/20261216100000_store_webhook_ledger_rpc.sql,supabase/migrations/20261216400000_store_subscription_lookup.sql supabase/functions/_shared/
+deno test --frozen --no-prompt --allow-read=supabase/functions,supabase/config.toml,supabase/local,docs/AI_GATEWAY.md,supabase/migrations/20261216100000_store_webhook_ledger_rpc.sql,supabase/migrations/20261216400000_store_subscription_lookup.sql,supabase/migrations/20261216700000_store_subscription_bind_owner.sql supabase/functions/_shared/
 ```
 
 ### Local stack probe

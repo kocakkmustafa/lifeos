@@ -18,6 +18,10 @@
 //!   Rust işlevi çağıramadığından katlanmış metin Dart tarafından `folded`
 //!   sütununa yazılır (bkz. `schema`).
 
+/// Katlama kuralının sürümü. `fold` ya da `search_tokens` davranışı değişirse
+/// artırılır; uygulama saklı sürüm farklıysa dizini baştan kurar (LIFE-103 B4).
+pub const SEARCH_FOLD_VERSION: u32 = 1;
+
 /// Arama için katlanmış metin.
 pub fn fold(input: &str) -> String {
     let mut out = String::with_capacity(input.len());

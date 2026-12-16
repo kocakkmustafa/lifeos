@@ -1,6 +1,7 @@
 import 'package:uuid/uuid.dart';
 
 import 'package:lifeos/core/storage/hive_service.dart';
+import 'package:lifeos/core/storage/record_write_lock.dart';
 
 class SelfCheckReport {
   final int categoriesChecked;
@@ -60,8 +61,11 @@ Future<SelfCheckReport> runSelfCheck({void Function()? checkCurrent}) async {
     if (id == null || id.isEmpty) {
       invalid++;
       issues.add('category missing id');
-      checkCurrent?.call();
-      await HiveService.deleteTrackerByStorageKey(record.storageKey);
+      await _lockedWrite(
+        record.storageKey,
+        checkCurrent,
+        () => HiveService.deleteTrackerByStorageKey(record.storageKey),
+      );
       continue;
     }
     trackerIds.add(id);
@@ -146,8 +150,11 @@ Future<SelfCheckReport> runSelfCheck({void Function()? checkCurrent}) async {
       changed = true;
     }
     if (changed) {
-      checkCurrent?.call();
-      await HiveService.writeTracker(id, map);
+      await _lockedWrite(
+        id,
+        checkCurrent,
+        () => HiveService.writeTracker(id, map),
+      );
     }
     if (title.toLowerCase() == 'uncategorized') {
       uncategorizedId = id;
@@ -161,10 +168,13 @@ Future<SelfCheckReport> runSelfCheck({void Function()? checkCurrent}) async {
     if (savedId != null && savedId.isNotEmpty) {
       uncategorizedId = savedId;
       if (!trackerIds.contains(savedId)) {
-        checkCurrent?.call();
-        await HiveService.writeTracker(
+        await _lockedWrite(
           savedId,
-          _defaultCategoryMap(savedId, deviceId, now),
+          checkCurrent,
+          () => HiveService.writeTracker(
+            savedId,
+            _defaultCategoryMap(savedId, deviceId, now),
+          ),
         );
         trackerIds.add(savedId);
         fixes.add('uncategorized created');
@@ -180,8 +190,11 @@ Future<SelfCheckReport> runSelfCheck({void Function()? checkCurrent}) async {
     if (id == null || id.isEmpty) {
       invalid++;
       issues.add('entry missing id');
-      checkCurrent?.call();
-      await HiveService.deleteEntryByStorageKey(record.storageKey);
+      await _lockedWrite(
+        record.storageKey,
+        checkCurrent,
+        () => HiveService.deleteEntryByStorageKey(record.storageKey),
+      );
       continue;
     }
     bool changed = false;
@@ -271,8 +284,11 @@ Future<SelfCheckReport> runSelfCheck({void Function()? checkCurrent}) async {
       changed = true;
     }
     if (changed) {
-      checkCurrent?.call();
-      await HiveService.writeTrackerEntry(id, map);
+      await _lockedWrite(
+        id,
+        checkCurrent,
+        () => HiveService.writeTrackerEntry(id, map),
+      );
     }
   }
 
@@ -284,8 +300,11 @@ Future<SelfCheckReport> runSelfCheck({void Function()? checkCurrent}) async {
     if (id == null || id.isEmpty) {
       invalid++;
       issues.add('plan missing id');
-      checkCurrent?.call();
-      await HiveService.deletePlanByStorageKey(record.storageKey);
+      await _lockedWrite(
+        record.storageKey,
+        checkCurrent,
+        () => HiveService.deletePlanByStorageKey(record.storageKey),
+      );
       continue;
     }
     bool changed = false;
@@ -326,8 +345,11 @@ Future<SelfCheckReport> runSelfCheck({void Function()? checkCurrent}) async {
       changed = true;
     }
     if (changed) {
-      checkCurrent?.call();
-      await HiveService.writeTrackerPlan(id, map);
+      await _lockedWrite(
+        id,
+        checkCurrent,
+        () => HiveService.writeTrackerPlan(id, map),
+      );
     }
   }
 
@@ -357,6 +379,19 @@ Future<SelfCheckReport> runSelfCheck({void Function()? checkCurrent}) async {
   return report;
 }
 
+/// Tek kayıt yazımı/silmesi: paylaşılan kayıt kilidi altında, hesap denetimi
+/// (`checkCurrent`) kilit İÇİNDE ve yazımdan hemen önce. Geri alma verisi yazmaz.
+Future<void> _lockedWrite(
+  String lockId,
+  void Function()? checkCurrent,
+  Future<void> Function() write,
+) {
+  return RecordWriteLock.run<void>([lockId], () async {
+    checkCurrent?.call();
+    await write();
+  });
+}
+
 Future<String?> _ensureUncategorized(
   Set<String> trackerIds,
   String deviceId,
@@ -375,18 +410,24 @@ Future<String?> _ensureUncategorized(
   final savedId = scopedMeta['uncategorizedCategoryId']?.toString();
   if (savedId != null && savedId.isNotEmpty) {
     if (!trackerIds.contains(savedId)) {
-      checkCurrent?.call();
-      await HiveService.writeTracker(
+      await _lockedWrite(
         savedId,
-        _defaultCategoryMap(savedId, deviceId, now),
+        checkCurrent,
+        () => HiveService.writeTracker(
+          savedId,
+          _defaultCategoryMap(savedId, deviceId, now),
+        ),
       );
       trackerIds.add(savedId);
     }
     return savedId;
   }
   final id = const Uuid().v4();
-  checkCurrent?.call();
-  await HiveService.writeTracker(id, _defaultCategoryMap(id, deviceId, now));
+  await _lockedWrite(
+    id,
+    checkCurrent,
+    () => HiveService.writeTracker(id, _defaultCategoryMap(id, deviceId, now)),
+  );
   checkCurrent?.call();
   await HiveService.updateScopedMeta({'uncategorizedCategoryId': id});
   trackerIds.add(id);

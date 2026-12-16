@@ -40,7 +40,7 @@ GATE-DRIFT	features/onboarding/domain/onboarding_v2_seeder.dart	1
 GATE-DRIFT	features/today/domain/ai_entry_apply_service.dart	4
 GATE-HIVE	core/health/data_self_check.dart	9
 GATE-HIVE	core/migrations/migration_runner.dart	4
-GATE-HIVE	core/services/lifestyle_repository.dart	3
+GATE-HIVE	core/services/lifestyle_repository.dart	1
 GATE-HIVE	core/services/streak_service.dart	2
 GATE-HIVE	core/services/sync_service.dart	15
 GATE-HIVE	core/services/tracker_erasure_service.dart	3
@@ -48,7 +48,7 @@ GATE-HIVE	core/sync/resync_backup_restore.dart	3
 GATE-HIVE	features/brain/data/people_store.dart	1
 GATE-HIVE	features/health/integrations/health_platform_service_impl.dart	1
 GATE-HIVE	features/journal/domain/providers/journal_provider.dart	2
-GATE-HIVE	features/today/data/repositories/lifestyle_repository.dart	2
+GATE-HIVE	features/today/data/repositories/lifestyle_repository.dart	1
 PRES-STORE	features/assets/screens/asset_detail_screen.dart	data/database/app_database.dart
 PRES-STORE	features/assets/screens/assets_list_screen.dart	data/database/app_database.dart
 PRES-STORE	features/brain/presentation/ai_report_sheet.dart	pkg:hive_ce

@@ -1,6 +1,7 @@
 // No provider SDK, prompt logging, retry, tool execution or background work.
 // Production and synthetic HTTP tests share this exact request boundary.
 import { readLimitedText } from "../_shared/body_limit.ts";
+import { detectClasses } from "./data_class.ts";
 
 export type Task =
   | "journal_extract"
@@ -37,8 +38,18 @@ export const TASK_FLOOR: Readonly<Record<Task, readonly Sensitivity[]>> = {
 export function requiredClasses(
   task: Task,
   declared: Sensitivity,
+  detected: readonly Sensitivity[] = [],
 ): Sensitivity[] {
-  return [...new Set<Sensitivity>(["normal", ...TASK_FLOOR[task], declared])];
+  // `detected` is the server's own reading of the text (data_class.ts, YENI-12):
+  // like the declaration it can only add classes, never remove any.
+  return [
+    ...new Set<Sensitivity>([
+      "normal",
+      ...TASK_FLOOR[task],
+      declared,
+      ...detected,
+    ]),
+  ];
 }
 export type ConsentState = { granted: boolean; scope: string[] };
 // Multi-turn mentor chat (owner decision 2026-11-04). The conversation lives
@@ -108,6 +119,10 @@ export class ModelOutputError extends Error {
 }
 export type Reservation = { outcome: string; lease?: string };
 export type Dependencies = {
+  // YENI-12: true = the server also reads health/finance classes from the text.
+  // Optional; absent or false = today's behaviour exactly (task floor and the
+  // client's declaration only).
+  classDetect?(): boolean;
   providerDeadlineMs?: number; // Test port may shorten; production maximum is 20s.
   authenticate(req: Request): Promise<Caller | null>;
   policy(): Promise<Policy>;
@@ -642,8 +657,9 @@ export function createAiGateway(deps: Dependencies) {
       ) throw new Error("shape");
       id = String(body.id);
       task = body.task as Task;
-      // Privacy class of what the text carries; an absent key means `normal`.
-      // The server never infers it from the text.
+      // Privacy class the client declares for the text; an absent key means
+      // `normal`. It can only add to the classes the server derives itself
+      // (task floor, and the text reading when AI_TEXT_CLASS_DETECT is on).
       if ("sensitivity" in body && !isSensitivity(body.sensitivity)) {
         throw new Error("shape");
       }
@@ -692,14 +708,31 @@ export function createAiGateway(deps: Dependencies) {
       const consent = checkedConsent(
         await deps.consentStatus(caller, CONSENT_VERSION),
       );
-      // The base class, the task's floor and the declared class: every one of
-      // them must be in the record (the declaration can only add to the set).
-      if (
-        !consent.granted ||
-        !requiredClasses(task, sensitivity).every((c) =>
-          consent.scope.includes(c)
-        )
-      ) return json(403, "consent_required");
+      // The base class, the task's floor, the declared class and (when on) the
+      // classes read from the text: every one of them must be in the record
+      // (the declaration and the text reading can only add to the set).
+      // The text reading (YENI-12) is operator-switched, default off: reading
+      // the switch can never fail a request (an error counts as off).
+      let readText = false;
+      try {
+        readText = deps.classDetect?.() === true;
+      } catch { /* off */ }
+      const needed = requiredClasses(
+        task,
+        sensitivity,
+        readText
+          ? detectClasses([text, ...(history ?? []).map((t) => t.text)])
+          : [],
+      );
+      const held = consent.granted ? consent.scope : [];
+      const missing = needed.filter((c) => !held.includes(c));
+      if (missing.length > 0) {
+        // Class names only: never the text or the term that matched.
+        return Response.json({ error: "consent_required", missing }, {
+          status: 403,
+          headers: { "Cache-Control": "no-store" },
+        });
+      }
     } catch {
       return json(503, "consent_unavailable");
     }

@@ -149,6 +149,198 @@ class AppLocalizationsIt extends AppLocalizations {
       'Riserva un blocco di concentrazione adatto alla tua giornata.';
 
   @override
+  String get rutinStringsRoutinesTitle => 'My routines';
+
+  @override
+  String get rutinStringsRoutineScreenTitle => 'Routine';
+
+  @override
+  String get rutinStringsRoutinesTodayLabel => 'Today';
+
+  @override
+  String get rutinStringsRoutinesTodayCaption => 'routines completed';
+
+  @override
+  String get rutinStringsRoutinesTodayNoRoutine => 'No routines for today';
+
+  @override
+  String get rutinStringsRoutineDoneToday => 'Done today';
+
+  @override
+  String get rutinStringsRoutineWaitingToday => 'Waiting today';
+
+  @override
+  String rutinStringsRoutineLast7(String pct) {
+    return 'last 7 days $pct';
+  }
+
+  @override
+  String get rutinStringsRoutineMarkDone => 'Complete today';
+
+  @override
+  String rutinStringsRoutineMarkDoneFor(String name) {
+    return 'Complete $name today';
+  }
+
+  @override
+  String get rutinStringsRoutineMarkedDone => 'Completed';
+
+  @override
+  String get rutinStringsRoutinesInsightsLink => 'Routine insights';
+
+  @override
+  String get rutinStringsRoutinesEmptyTitle => 'No routines yet';
+
+  @override
+  String get rutinStringsRoutinesEmptyBody =>
+      'You have no saved routines. They will be listed here once they exist.';
+
+  @override
+  String get rutinStringsRoutinesCountSuffix => 'routines';
+
+  @override
+  String get rutinStringsInsightsTitle => 'Routine insights';
+
+  @override
+  String get rutinStringsInsightsConsistency => 'Consistency';
+
+  @override
+  String get rutinStringsInsightsConsistencyCaption =>
+      'last 30 days, average per routine';
+
+  @override
+  String get rutinStringsInsightsStatActive => 'Active routines';
+
+  @override
+  String get rutinStringsInsightsStatLast30 => 'Last 30 days';
+
+  @override
+  String get rutinStringsInsightsStatTotal => 'Total';
+
+  @override
+  String get rutinStringsInsightTag => 'Insight';
+
+  @override
+  String rutinStringsInsightTop(String name, int n) {
+    return 'Your most completed routine in the last 30 days: $name ($n days).';
+  }
+
+  @override
+  String rutinStringsInsightWeekday(String day) {
+    return 'Your strongest weekday: $day.';
+  }
+
+  @override
+  String get rutinStringsInsightsModulesTitle => 'By area';
+
+  @override
+  String rutinStringsInsightsModuleValue(int count, String pct) {
+    return '$count completions · $pct';
+  }
+
+  @override
+  String get rutinStringsInsightsHealthTitle => 'Health data';
+
+  @override
+  String get rutinStringsRoutineStreakCaption => 'day streak';
+
+  @override
+  String get rutinStringsRoutineLongest => 'Longest';
+
+  @override
+  String get rutinStringsRoutineStrength => 'Habit strength';
+
+  @override
+  String get rutinStringsRoutineLast30 => 'Last 30 days';
+
+  @override
+  String rutinStringsRoutineDaysShort(int n) {
+    return '$n d';
+  }
+
+  @override
+  String get rutinStringsRoutineFreezeNote =>
+      'A grace day was used; the streak continues.';
+
+  @override
+  String get rutinStringsRoutineTodayTitle => 'Today';
+
+  @override
+  String get rutinStringsRoutineDetailsTitle => 'Details';
+
+  @override
+  String get rutinStringsRoutineKvArea => 'Area';
+
+  @override
+  String get rutinStringsRoutineKvFrequency => 'Frequency';
+
+  @override
+  String get rutinStringsRoutineKvStreakType => 'Streak type';
+
+  @override
+  String get rutinStringsRoutineKvCritical => 'Important';
+
+  @override
+  String get rutinStringsRoutineKvReminder => 'Reminder';
+
+  @override
+  String get rutinStringsRoutineKvTracking => 'Tracking';
+
+  @override
+  String get rutinStringsRoutineKvIdentity => 'Identity statement';
+
+  @override
+  String get rutinStringsRoutineKvTemplate => 'Template source';
+
+  @override
+  String get rutinStringsRoutineYes => 'Yes';
+
+  @override
+  String get rutinStringsHeatmapTitle => 'Last 12 weeks';
+
+  @override
+  String get rutinStringsHeatmapLegendDone => 'Done';
+
+  @override
+  String get rutinStringsHeatmapLegendSkipped => 'Skipped';
+
+  @override
+  String get rutinStringsHeatmapLegendNone => 'No record';
+
+  @override
+  String rutinStringsHeatmapSummary(int done, int skipped) {
+    return 'In the last 12 weeks: $done days done, $skipped skipped.';
+  }
+
+  @override
+  String get rutinStringsHeatmapStateDone => 'done';
+
+  @override
+  String get rutinStringsHeatmapStateSkipped => 'skipped';
+
+  @override
+  String get rutinStringsHeatmapStateNone => 'no record';
+
+  @override
+  String get rutinStringsWeeklyTitle => 'Weekly completion';
+
+  @override
+  String rutinStringsWeeklyChartLabel(String list) {
+    return 'Days done per week: $list';
+  }
+
+  @override
+  String rutinStringsWeeklySummary(int total, int best) {
+    return '$total days done in 12 weeks. Best week: $best days.';
+  }
+
+  @override
+  String get rutinStringsWeeklyEmpty => 'No completed days in this period.';
+
+  @override
+  String get rutinStringsRoutineNotesTitle => 'Notes';
+
+  @override
   String get routinesSuggestFinanceWeeklyHeadline =>
       'Domenica 20:00 — revisione settimanale';
 
@@ -3004,6 +3196,121 @@ class AppLocalizationsIt extends AppLocalizations {
   String get healthReadinessLabel => 'PRONTEZZA';
 
   @override
+  String get healthStringsHealthTitle => 'Health';
+
+  @override
+  String get healthStringsHealthReadiness => 'Readiness · today';
+
+  @override
+  String get healthStringsHealthOutOf100 => '/ 100';
+
+  @override
+  String healthStringsHealthConfidence(int pct) {
+    return 'Confidence $pct%';
+  }
+
+  @override
+  String get healthStringsHealthNoScore =>
+      'No score yet. It is calculated as data builds up.';
+
+  @override
+  String get healthStringsAreaTraining => 'Training';
+
+  @override
+  String get healthStringsAreaTrainingSub => 'Sessions and body composition';
+
+  @override
+  String get healthStringsAreaNutrition => 'Nutrition';
+
+  @override
+  String get healthStringsAreaNutritionSub => 'Meals and macros';
+
+  @override
+  String get healthStringsAreaHydration => 'Hydration';
+
+  @override
+  String get healthStringsAreaHydrationSub => 'Today\'s water and target';
+
+  @override
+  String get healthStringsAreaSleep => 'Sleep';
+
+  @override
+  String get healthStringsAreaSleepSub => 'Duration and regularity';
+
+  @override
+  String get healthStringsAreaMeds => 'Medications';
+
+  @override
+  String get healthStringsAreaMedsSub => 'Today\'s schedule';
+
+  @override
+  String get healthStringsAreaBiology => 'Biology and vitals';
+
+  @override
+  String get healthStringsAreaBiologySub =>
+      'Heart rate, blood pressure, oxygen';
+
+  @override
+  String get healthStringsAreaBloodwork => 'Bloodwork';
+
+  @override
+  String get healthStringsAreaBloodworkSub => 'Markers and panels';
+
+  @override
+  String get healthStringsAreaBody => 'Body measurements';
+
+  @override
+  String get healthStringsAreaBodySub => 'Weight, fat, circumferences';
+
+  @override
+  String get healthStringsAreaStress => 'Stress and mind';
+
+  @override
+  String get healthStringsAreaStressSub => 'Stress level and breathing';
+
+  @override
+  String get healthStringsAreaChronic => 'Chronic care';
+
+  @override
+  String get healthStringsAreaChronicSub =>
+      'Meds, measurements and labs in one place';
+
+  @override
+  String get healthStringsAreaTimeline => 'Timeline';
+
+  @override
+  String get healthStringsAreaTimelineSub => 'Flow of health events';
+
+  @override
+  String get healthStringsAreaHealthAnalytics => 'Health analytics';
+
+  @override
+  String get healthStringsAreaHealthAnalyticsSub =>
+      'Trends and detailed analysis';
+
+  @override
+  String healthStringsSessionsValue(int n) {
+    return '$n sessions';
+  }
+
+  @override
+  String healthStringsActiveMedsValue(int n) {
+    return '$n active';
+  }
+
+  @override
+  String get healthStringsLoading => 'Loading';
+
+  @override
+  String get healthStringsLoadError => 'Could not load data.';
+
+  @override
+  String get healthStringsSeeAll => 'All measurements';
+
+  @override
+  String get healthStringsBloodworkLink => 'Bloodwork';
+
+  @override
   String get healthMetricMovement => 'Movimento';
 
   @override
@@ -3405,6 +3712,102 @@ class AppLocalizationsIt extends AppLocalizations {
   String homeMetricStreak(Object days) {
     return 'Serie di $days giorni';
   }
+
+  @override
+  String get healthStringsTrainingSessions => 'Recent sessions';
+
+  @override
+  String get healthStringsTrainingEmpty => 'No training yet.';
+
+  @override
+  String get healthStringsBodyComposition => 'Body composition';
+
+  @override
+  String get healthStringsBodyEmpty => 'No body data yet.';
+
+  @override
+  String get healthStringsNutritionToday => 'Today\'s balance';
+
+  @override
+  String get healthStringsNutritionEmpty => 'No meals today.';
+
+  @override
+  String get healthStringsMeals => 'Meals';
+
+  @override
+  String get healthStringsCalories => 'Calories';
+
+  @override
+  String get healthStringsProtein => 'Protein';
+
+  @override
+  String get healthStringsCarbs => 'Carbs';
+
+  @override
+  String get healthStringsFat => 'Fat';
+
+  @override
+  String healthStringsCaloriesOfTarget(int target) {
+    return 'Target $target kcal';
+  }
+
+  @override
+  String get healthStringsVitals => 'Vitals';
+
+  @override
+  String get healthStringsVitalsEmpty => 'No vitals yet.';
+
+  @override
+  String get healthStringsMedsToday => 'Today\'s schedule';
+
+  @override
+  String get healthStringsMedsEmpty => 'No medications today.';
+
+  @override
+  String get healthStringsTaken => 'Taken';
+
+  @override
+  String get healthStringsPending => 'Pending';
+
+  @override
+  String get healthStringsSupplementStack => 'Supplement stack';
+
+  @override
+  String get healthStringsChronicTitle => 'Chronic care';
+
+  @override
+  String get healthStringsChronicIntro =>
+      'Your regular medication, measurement and lab tracking in one screen.';
+
+  @override
+  String get healthStringsBodyTitle => 'Body measurements';
+
+  @override
+  String get healthStringsBodyRecords => 'Records';
+
+  @override
+  String get healthStringsBodyNone => 'No measurements yet.';
+
+  @override
+  String get healthStringsScoreTitle => 'Health score';
+
+  @override
+  String get healthStringsComponents => 'Components';
+
+  @override
+  String get healthStringsHowTitle => 'How the score is calculated';
+
+  @override
+  String get healthStringsLowConfidence =>
+      'Confidence is low; the score rests on partial data.';
+
+  @override
+  String get healthStringsPssBody =>
+      'You answer PSS-10 in chat: I ask the 10 questions one by one and show the total for your approval at the end. To start, write \"let\'s do PSS-10\" in chat. This is not a diagnosis or medical interpretation.';
+
+  @override
+  String get healthStringsPssSafety =>
+      'If you feel overwhelmed or unsafe, write in chat and we will show support options. In an emergency call your local emergency number.';
 
   @override
   String homeMetricMinutesToday(Object minutes) {

@@ -149,6 +149,198 @@ class AppLocalizationsTr extends AppLocalizations {
       'Gününe uyan bir odaklanma aralığı ayır.';
 
   @override
+  String get rutinStringsRoutinesTitle => 'Rutinlerim';
+
+  @override
+  String get rutinStringsRoutineScreenTitle => 'Rutin';
+
+  @override
+  String get rutinStringsRoutinesTodayLabel => 'Bugün';
+
+  @override
+  String get rutinStringsRoutinesTodayCaption => 'rutin tamamlandı';
+
+  @override
+  String get rutinStringsRoutinesTodayNoRoutine => 'Bugün için rutin yok';
+
+  @override
+  String get rutinStringsRoutineDoneToday => 'Bugün tamam';
+
+  @override
+  String get rutinStringsRoutineWaitingToday => 'Bugün bekliyor';
+
+  @override
+  String rutinStringsRoutineLast7(String pct) {
+    return 'son 7 gün $pct';
+  }
+
+  @override
+  String get rutinStringsRoutineMarkDone => 'Bugün tamamla';
+
+  @override
+  String rutinStringsRoutineMarkDoneFor(String name) {
+    return '$name için bugün tamamla';
+  }
+
+  @override
+  String get rutinStringsRoutineMarkedDone => 'Tamamlandı';
+
+  @override
+  String get rutinStringsRoutinesInsightsLink => 'Rutin içgörüleri';
+
+  @override
+  String get rutinStringsRoutinesEmptyTitle => 'Henüz rutin yok';
+
+  @override
+  String get rutinStringsRoutinesEmptyBody =>
+      'Kayıtlı bir rutinin yok. Rutinlerin oluştuğunda burada listelenir.';
+
+  @override
+  String get rutinStringsRoutinesCountSuffix => 'rutin';
+
+  @override
+  String get rutinStringsInsightsTitle => 'Rutin içgörüleri';
+
+  @override
+  String get rutinStringsInsightsConsistency => 'Tutarlılık';
+
+  @override
+  String get rutinStringsInsightsConsistencyCaption =>
+      'son 30 gün, rutin başına ortalama';
+
+  @override
+  String get rutinStringsInsightsStatActive => 'Aktif rutin';
+
+  @override
+  String get rutinStringsInsightsStatLast30 => 'Son 30 gün';
+
+  @override
+  String get rutinStringsInsightsStatTotal => 'Toplam';
+
+  @override
+  String get rutinStringsInsightTag => 'İçgörü';
+
+  @override
+  String rutinStringsInsightTop(String name, int n) {
+    return 'Son 30 günde en çok tamamladığın rutin: $name ($n gün).';
+  }
+
+  @override
+  String rutinStringsInsightWeekday(String day) {
+    return 'En çok tamamlama yaptığın gün: $day.';
+  }
+
+  @override
+  String get rutinStringsInsightsModulesTitle => 'Alanlara göre';
+
+  @override
+  String rutinStringsInsightsModuleValue(int count, String pct) {
+    return '$count tamamlama · $pct';
+  }
+
+  @override
+  String get rutinStringsInsightsHealthTitle => 'Sağlık verisi';
+
+  @override
+  String get rutinStringsRoutineStreakCaption => 'gün seri';
+
+  @override
+  String get rutinStringsRoutineLongest => 'En uzun';
+
+  @override
+  String get rutinStringsRoutineStrength => 'Alışkanlık gücü';
+
+  @override
+  String get rutinStringsRoutineLast30 => 'Son 30 gün';
+
+  @override
+  String rutinStringsRoutineDaysShort(int n) {
+    return '$n gün';
+  }
+
+  @override
+  String get rutinStringsRoutineFreezeNote =>
+      'Esnek gün kullanıldı, seri sürüyor.';
+
+  @override
+  String get rutinStringsRoutineTodayTitle => 'Bugün';
+
+  @override
+  String get rutinStringsRoutineDetailsTitle => 'Ayrıntılar';
+
+  @override
+  String get rutinStringsRoutineKvArea => 'Alan';
+
+  @override
+  String get rutinStringsRoutineKvFrequency => 'Sıklık';
+
+  @override
+  String get rutinStringsRoutineKvStreakType => 'Seri türü';
+
+  @override
+  String get rutinStringsRoutineKvCritical => 'Önemli';
+
+  @override
+  String get rutinStringsRoutineKvReminder => 'Hatırlatma';
+
+  @override
+  String get rutinStringsRoutineKvTracking => 'Takip';
+
+  @override
+  String get rutinStringsRoutineKvIdentity => 'Kimlik cümlesi';
+
+  @override
+  String get rutinStringsRoutineKvTemplate => 'Şablon kaynağı';
+
+  @override
+  String get rutinStringsRoutineYes => 'Evet';
+
+  @override
+  String get rutinStringsHeatmapTitle => 'Son 12 hafta';
+
+  @override
+  String get rutinStringsHeatmapLegendDone => 'Tamam';
+
+  @override
+  String get rutinStringsHeatmapLegendSkipped => 'Atlandı';
+
+  @override
+  String get rutinStringsHeatmapLegendNone => 'Kayıt yok';
+
+  @override
+  String rutinStringsHeatmapSummary(int done, int skipped) {
+    return 'Son 12 haftada $done gün tamam, $skipped gün atlandı.';
+  }
+
+  @override
+  String get rutinStringsHeatmapStateDone => 'tamam';
+
+  @override
+  String get rutinStringsHeatmapStateSkipped => 'atlandı';
+
+  @override
+  String get rutinStringsHeatmapStateNone => 'kayıt yok';
+
+  @override
+  String get rutinStringsWeeklyTitle => 'Haftalık tamamlama';
+
+  @override
+  String rutinStringsWeeklyChartLabel(String list) {
+    return 'Haftalık tamamlanan gün sayısı: $list';
+  }
+
+  @override
+  String rutinStringsWeeklySummary(int total, int best) {
+    return 'Son 12 haftada toplam $total gün tamam. En yüksek hafta: $best gün.';
+  }
+
+  @override
+  String get rutinStringsWeeklyEmpty => 'Bu dönemde tamamlanan gün yok.';
+
+  @override
+  String get rutinStringsRoutineNotesTitle => 'Notlar';
+
+  @override
   String get routinesSuggestFinanceWeeklyHeadline =>
       'Pazar 20:00 — haftalık değerlendirme';
 
@@ -2965,6 +3157,119 @@ class AppLocalizationsTr extends AppLocalizations {
   String get healthReadinessLabel => 'HAZIRLIK';
 
   @override
+  String get healthStringsHealthTitle => 'Sağlık';
+
+  @override
+  String get healthStringsHealthReadiness => 'Hazırlık skoru · bugün';
+
+  @override
+  String get healthStringsHealthOutOf100 => '/ 100';
+
+  @override
+  String healthStringsHealthConfidence(int pct) {
+    return 'Güven %$pct';
+  }
+
+  @override
+  String get healthStringsHealthNoScore =>
+      'Henüz skor yok. Veri biriktikçe hesaplanır.';
+
+  @override
+  String get healthStringsAreaTraining => 'Antrenman';
+
+  @override
+  String get healthStringsAreaTrainingSub => 'Seanslar ve vücut kompozisyonu';
+
+  @override
+  String get healthStringsAreaNutrition => 'Beslenme';
+
+  @override
+  String get healthStringsAreaNutritionSub => 'Öğünler ve makrolar';
+
+  @override
+  String get healthStringsAreaHydration => 'Su';
+
+  @override
+  String get healthStringsAreaHydrationSub => 'Bugünkü su ve hedef';
+
+  @override
+  String get healthStringsAreaSleep => 'Uyku';
+
+  @override
+  String get healthStringsAreaSleepSub => 'Süre ve düzen';
+
+  @override
+  String get healthStringsAreaMeds => 'İlaçlar';
+
+  @override
+  String get healthStringsAreaMedsSub => 'Bugünün programı';
+
+  @override
+  String get healthStringsAreaBiology => 'Biyoloji ve vitaller';
+
+  @override
+  String get healthStringsAreaBiologySub => 'Nabız, tansiyon, oksijen';
+
+  @override
+  String get healthStringsAreaBloodwork => 'Kan tahlili';
+
+  @override
+  String get healthStringsAreaBloodworkSub => 'Belirteçler ve paneller';
+
+  @override
+  String get healthStringsAreaBody => 'Vücut ölçüleri';
+
+  @override
+  String get healthStringsAreaBodySub => 'Kilo, yağ, çevre ölçüleri';
+
+  @override
+  String get healthStringsAreaStress => 'Stres ve zihin';
+
+  @override
+  String get healthStringsAreaStressSub => 'Stres düzeyi ve nefes';
+
+  @override
+  String get healthStringsAreaChronic => 'Kronik takip';
+
+  @override
+  String get healthStringsAreaChronicSub => 'İlaç, ölçüm ve tahlil tek yerde';
+
+  @override
+  String get healthStringsAreaTimeline => 'Zaman çizelgesi';
+
+  @override
+  String get healthStringsAreaTimelineSub => 'Sağlık olaylarının akışı';
+
+  @override
+  String get healthStringsAreaHealthAnalytics => 'Sağlık analitiği';
+
+  @override
+  String get healthStringsAreaHealthAnalyticsSub =>
+      'Eğilimler ve ayrıntılı analiz';
+
+  @override
+  String healthStringsSessionsValue(int n) {
+    return '$n seans';
+  }
+
+  @override
+  String healthStringsActiveMedsValue(int n) {
+    return '$n aktif';
+  }
+
+  @override
+  String get healthStringsLoading => 'Yükleniyor';
+
+  @override
+  String get healthStringsLoadError => 'Veri yüklenemedi.';
+
+  @override
+  String get healthStringsSeeAll => 'Tüm ölçümler';
+
+  @override
+  String get healthStringsBloodworkLink => 'Kan tahlili';
+
+  @override
   String get healthMetricMovement => 'Hareket';
 
   @override
@@ -3362,6 +3667,102 @@ class AppLocalizationsTr extends AppLocalizations {
   String homeMetricStreak(Object days) {
     return 'Seri $days gün';
   }
+
+  @override
+  String get healthStringsTrainingSessions => 'Son seanslar';
+
+  @override
+  String get healthStringsTrainingEmpty => 'Henüz antrenman kaydı yok.';
+
+  @override
+  String get healthStringsBodyComposition => 'Vücut kompozisyonu';
+
+  @override
+  String get healthStringsBodyEmpty => 'Henüz vücut verisi yok.';
+
+  @override
+  String get healthStringsNutritionToday => 'Bugünün dengesi';
+
+  @override
+  String get healthStringsNutritionEmpty => 'Bugün öğün kaydı yok.';
+
+  @override
+  String get healthStringsMeals => 'Öğünler';
+
+  @override
+  String get healthStringsCalories => 'Kalori';
+
+  @override
+  String get healthStringsProtein => 'Protein';
+
+  @override
+  String get healthStringsCarbs => 'Karbonhidrat';
+
+  @override
+  String get healthStringsFat => 'Yağ';
+
+  @override
+  String healthStringsCaloriesOfTarget(int target) {
+    return 'Hedef $target kcal';
+  }
+
+  @override
+  String get healthStringsVitals => 'Vitaller';
+
+  @override
+  String get healthStringsVitalsEmpty => 'Henüz vital kaydı yok.';
+
+  @override
+  String get healthStringsMedsToday => 'Bugünün programı';
+
+  @override
+  String get healthStringsMedsEmpty => 'Bugün için ilaç yok.';
+
+  @override
+  String get healthStringsTaken => 'Alındı';
+
+  @override
+  String get healthStringsPending => 'Bekliyor';
+
+  @override
+  String get healthStringsSupplementStack => 'Takviye listesi';
+
+  @override
+  String get healthStringsChronicTitle => 'Kronik takip';
+
+  @override
+  String get healthStringsChronicIntro =>
+      'Düzenli ilaç, ölçüm ve tahlil takibin tek ekranda.';
+
+  @override
+  String get healthStringsBodyTitle => 'Vücut ölçüleri';
+
+  @override
+  String get healthStringsBodyRecords => 'Kayıtlar';
+
+  @override
+  String get healthStringsBodyNone => 'Henüz ölçüm yok.';
+
+  @override
+  String get healthStringsScoreTitle => 'Sağlık skoru';
+
+  @override
+  String get healthStringsComponents => 'Bileşenler';
+
+  @override
+  String get healthStringsHowTitle => 'Skor nasıl hesaplanıyor';
+
+  @override
+  String get healthStringsLowConfidence =>
+      'Güven düşük; skor eksik veriye dayanıyor.';
+
+  @override
+  String get healthStringsPssBody =>
+      'PSS-10\'u sohbette yanıtlarsın: 10 soruyu sırayla sorarım, sonda toplamı onayına sunarım. Başlatmak için sohbete \"PSS-10 yapalım\" yaz. Bu bir tanı ya da tıbbi yorum değildir.';
+
+  @override
+  String get healthStringsPssSafety =>
+      'Kendini çok bunalmış ya da güvende değil hissediyorsan sohbette yaz; destek yollarını gösteririz. Acil durumda yerel acil hattını ara.';
 
   @override
   String homeMetricMinutesToday(Object minutes) {

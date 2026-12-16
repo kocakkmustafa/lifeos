@@ -2,7 +2,8 @@
 ///
 /// Hedef adresleme: `target = '<kutu>/<kapsam>/<kimlik>'`. Kutu mantıksal
 /// izci kutularından biridir: `trackers`, `tracker_entries`, `tracker_plans`
-/// (iç kutu eşlemesi `HiveService`tedir). Kutu/anahtar ayrımı
+/// ve (LIFE-099c2d) yaşam tarzı kutusu `lifestyle` (iç kutu eşlemesi
+/// `HiveService`tedir; `lifestyle` mezar taşı denetimine tabi değildir). Kutu/anahtar ayrımı
 /// [HiveDataExecutor.parseTarget] ile yapılır; anahtar ilk `/` ile kapsam ve
 /// kimliğe bölünür. Kapsam ya da kimlik boşsa [FormatException] atılır.
 ///
@@ -16,7 +17,7 @@
 /// reddedilir ([PermanentlyErasedRecord], bir Exception: kapı hatayı
 /// WriteResult'a çevirir).
 ///
-/// Kapsam dışı: `StoreKind.hive` ama kutusu üç izci kutusundan biri olmayan
+/// Kapsam dışı: `StoreKind.hive` ama kutusu dört kutudan (üç izci + yaşam tarzı) biri olmayan
 /// hedefler, başka depolar ve günlük/adım yöntemleri [others] yürütücüsüne
 /// gider. Bu dilimde uygulamaya BAĞLI DEĞİLDİR.
 library;
@@ -40,11 +41,12 @@ class TrackerHiveExecutor implements StoreExecutor {
   @visibleForTesting
   StoreExecutor get others => _others;
 
-  /// İzin kümesi: yalnız bu üç mantıksal kutu.
+  /// İzin kümesi: yalnız bu dört mantıksal kutu (üç izci + yaşam tarzı).
   static const Set<String> trackerBoxes = {
     'trackers',
     'tracker_entries',
     'tracker_plans',
+    'lifestyle', // LIFE-099c2d: yaşam tarzı kutusu (LifestyleGateWriter)
   };
 
   /// `'<kutu>/<kapsam>/<kimlik>'` hedefini üretir.

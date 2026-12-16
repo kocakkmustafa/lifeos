@@ -86,14 +86,17 @@ void main() {
     },
   );
 
-  test('(2) harita localSync* dahil birebir geri okunur (üç kutu)', () async {
-    for (final box in TrackerHiveExecutor.trackerBoxes) {
-      final t = TrackerHiveExecutor.target(box, _scopeA, 'x-1');
-      final m = _entry(v: 7);
-      await ex.write(StoreKind.hive, t, m);
-      expect(await ex.read(StoreKind.hive, t), m, reason: box);
-    }
-  });
+  test(
+    '(2) harita localSync* dahil birebir geri okunur (dört kutu: yaşam tarzı dahil)',
+    () async {
+      for (final box in TrackerHiveExecutor.trackerBoxes) {
+        final t = TrackerHiveExecutor.target(box, _scopeA, 'x-1');
+        final m = _entry(v: 7);
+        await ex.write(StoreKind.hive, t, m);
+        expect(await ex.read(StoreKind.hive, t), m, reason: box);
+      }
+    },
+  );
 
   test('(3) izci dışı kutu, başka depo ve günlük others\'a gider', () async {
     await ex.write(StoreKind.hive, 'baska_kutu/anahtar', {'a': 1});
