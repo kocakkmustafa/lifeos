@@ -13,9 +13,14 @@
 // - Yalnız ASCII rakamlar okunur (٣ ya da ३ gibi yerel rakamlar unknown kalır).
 // Saf Dart; data/Drift importu yok.
 
+// Arapça ve Devanagari bloklarındaki noktalama (، ؛ ؟ ٪ ٫ ٬ ٭ ۔ । ॥) harf
+// sayılmaz; yoksa "نمت 7 ساعات." gibi cümle sonu sözcük sınırını bozar.
 const String _lt =
-    r'a-zA-ZÀ-ɏͰ-ϿЀ-ӿ؀-ۿ'
-    r'ऀ-ॿ가-힯ᄀ-ᇿ';
+    r'a-zA-ZÀ-ɏͰ-ϿЀ-ӿ'
+    r'؀-؋؍-ؚ؜-؞ؠ-٩ٮ-ۓ'
+    r'ە-ۿ'
+    r'ऀ-ॣ०-ॿ'
+    r'가-힯ᄀ-ᇿ';
 const String _han = r'一-鿿';
 const String _num = r'[+−-]?(?:\d+(?:[.,]\d+)?|[.,]\d+)';
 
@@ -161,7 +166,9 @@ final List<_Spec> _specs = [
   _Spec(
     sleepP: _w(r'dormi|dormiu|dormido|dormida|dormimos|dormir|dormindo'),
     waterP: _w('água|agua'),
-    incomeP: _w(r'salário|salario|renda|rendimentos?|vencimentos?|ganhei'),
+    // Tekil "vencimento" çoğunlukla vade tarihi demek; gelir sayılmaz.
+    // Çoğul "vencimentos" (maaş, pt-PT) gelir kalır.
+    incomeP: _w(r'salário|salario|renda|rendimentos?|vencimentos|ganhei'),
     hour: r'horas?|hrs?|h',
     minute: r'minutos?|mins?',
     ml: r'ml|mililitros?',
@@ -260,11 +267,12 @@ final List<_Spec> _specs = [
         '(?:수면시간|(?<![$_lt])(?:수면|잤(?:어요|습니다|어|다)|'
         '잠(?:을|은|이|도)?)(?![$_lt]))',
     waterP: '(?<![$_lt])(?:생수|물(?:을|은|이|도)?)(?![$_lt])',
-    incomeP: '(?<![$_lt])(?:월급|급여|수입|봉급|소득|연봉)(?:이|을|은|가)?(?![$_lt])',
+    // "수입" ithalat da demek; gelir sayılmaz.
+    incomeP: '(?<![$_lt])(?:월급|급여|봉급|소득|연봉)(?:이|을|은|가)?(?![$_lt])',
     hour: '시간',
     minute: '분',
     ml: 'ml|밀리리터|㎖',
-    liter: '리터|ℓ',
+    liter: '(?<!밀리)리터|ℓ',
     glass: '잔|컵',
     context:
         '어젯밤|지난밤|어제|오늘|나는|저는|약|대략|마셨어요|마셨습니다|마셨어|'
