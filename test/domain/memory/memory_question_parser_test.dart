@@ -234,6 +234,102 @@ void main() {
     });
   });
 
+  // YENI-70c: "yakında" sözcükleri 12 dilde. tr/en ile aynı sonuç: konu
+  // garanti + dönem `upcoming`. Konu sözcüğü yalnız tr/en/de/fr/pt'de tanınır;
+  // bu yüzden her dilin "yakında" sözcüğü İngilizce konu sözcüğüyle denenir.
+  group('yakında sözcükleri (YENI-70c)', () {
+    const soon = <String, List<String>>{
+      'de': ['bald', 'demnächst', 'bevorstehende', 'anstehende'],
+      'fr': ['bientôt', 'prochainement', 'à venir'],
+      'es': ['pronto', 'próximamente', 'por vencer'],
+      'pt': ['em breve', 'brevemente', 'a vencer', 'perto de vencer'],
+      'it': ['presto', 'a breve', 'prossimamente', 'in scadenza'],
+      'id': ['segera', 'akan datang', 'sebentar lagi'],
+      'pl': ['wkrótce', 'niedługo', 'nadchodzące', 'zbliżające się'],
+      'ja': ['もうすぐ', 'まもなく', '近日', '近日中', '間近'],
+      'ko': ['곧', '임박한', '머지않아', '다가오는'],
+      'zh': ['即将', '即將', '快要', '临近'],
+      'hi': ['जल्द', 'जल्दी ही', 'शीघ्र', 'आने वाले'],
+      'ar': ['قريبا', 'قريباً', 'وشيك', 'على وشك'],
+    };
+    soon.forEach((lang, words) {
+      test('$lang', () {
+        for (final w in words) {
+          final q = _p('warranty $w');
+          expect(q, isNotNull, reason: '$lang "$w"');
+          expect(q!.topic, MemoryTopic.warranty, reason: '$lang "$w"');
+          expect(
+            q.period.kind,
+            MemoryPeriodKind.upcoming,
+            reason: '$lang "$w"',
+          );
+          // Cümle sonunda/başında da aynı.
+          expect(_p('$w warranty')!.period.kind, MemoryPeriodKind.upcoming);
+        }
+      });
+    });
+
+    test('tr ve en ile aynı sonuç', () {
+      final tr = _p('yaklaşan garantiler')!;
+      final en = _p('warranties soon')!;
+      final de = _p('Garantie bald')!;
+      expect(en, tr);
+      expect(de, tr);
+    });
+
+    test('açık dönem yakında sözcüğünü yener (tr/en ile aynı)', () {
+      expect(
+        _p('warranty bald bu ay')!.period.kind,
+        MemoryPeriodKind.thisMonth,
+      );
+      expect(
+        _p('warranty 曲 bientôt bugün')!.period.kind,
+        MemoryPeriodKind.today,
+      );
+    });
+
+    test('sözcük yoksa dönem `all`', () {
+      expect(_p('warranty')!.period, MemoryPeriod.all);
+    });
+
+    test('Latin: alt dize tetiklemez', () {
+      for (final w in [
+        'baldrian',
+        'abald',
+        'prontosoccorso',
+        'prestos',
+        'segerat',
+        'wkrótcex',
+        'bientôtx',
+        'embreve',
+        'xem breve',
+      ]) {
+        expect(_p('warranty $w')!.period, MemoryPeriod.all, reason: w);
+      }
+    });
+
+    test('CJK: Han sözcüğü başka Han harfine bitişikse tetiklemez', () {
+      expect(_p('warranty 最近日本')!.period, MemoryPeriod.all);
+      expect(_p('warranty 近日本')!.period, MemoryPeriod.all);
+      expect(_p('warranty 時間近く')!.period, MemoryPeriod.all);
+      expect(_p('warranty 即使保修')!.period, MemoryPeriod.all);
+      expect(_p('warranty 곧은 선')!.period, MemoryPeriod.all);
+      expect(_p('warranty 곧바로')!.period, MemoryPeriod.all);
+    });
+
+    test('Devanagari/Arapça: sözcük sınırı', () {
+      expect(_p('warranty जल्दबाजी')!.period, MemoryPeriod.all);
+      expect(_p('warranty क जल्द')!.period.kind, MemoryPeriodKind.upcoming);
+      expect(_p('warranty قريبتي')!.period, MemoryPeriod.all);
+      expect(_p('warranty مقريبا')!.period, MemoryPeriod.all);
+    });
+
+    test('tr/en davranışı değişmedi', () {
+      expect(_p('garanti')!.period, MemoryPeriod.all);
+      expect(_p('warranty soon')!.period.kind, MemoryPeriodKind.upcoming);
+    });
+  });
+
   test('deterministik: aynı girdi aynı sorgu', () {
     expect(_p('Geçen ay faturalarım'), _p('Geçen ay faturalarım'));
   });

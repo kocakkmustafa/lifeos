@@ -36,7 +36,9 @@ class MemoryQuestionParser {
     final topic = _topic(s, tokens);
     if (topic == null) return null;
 
-    final period = _period(s);
+    // Diğer 12 dil: normalleştirme ASCII dışını attığı için "yakında" sözcükleri
+    // ham (yalnız küçük harfe çevrilmiş) metinde Unicode sınırlarıyla aranır.
+    final period = _period(s, _soonIntl.hasMatch(question.toLowerCase()));
     if (period == null) return null;
 
     final intent = _count.hasMatch(s)
@@ -92,10 +94,10 @@ class MemoryQuestionParser {
   }
 
   /// Dönem; tanınmayan/belirsiz ifadede `null` (çağıran soruyu reddeder).
-  static MemoryPeriod? _period(String s) {
+  static MemoryPeriod? _period(String s, [bool soonIntl = false]) {
     MemoryPeriod? explicit;
     var hits = 0;
-    var weakUpcoming = false;
+    var weakUpcoming = soonIntl;
 
     for (final m in _modPhrase.allMatches(s)) {
       final mod = m.group(1)!;
@@ -222,6 +224,48 @@ class MemoryQuestionParser {
   static final _today = RegExp(r'^(?:bugun|today)$');
   static final _weakUpcoming = RegExp(
     r'^(?:yaklasan\w*|upcoming|soon|yakinda|bitecek\w*|dolacak\w*|yaklasiyor|gelecek|gelecekte\w*|onumuzdeki|sonraki|next)$',
+  );
+
+  // YENI-70c: "yakında / yaklaşan" sözcükleri, tr/en dışındaki 12 dil. Latin,
+  // Hangul, Devanagari ve Arapçada sözcük sınırı Unicode harf/işaret/rakam
+  // bakışıyla kurulur ("baldrian", "जल्दबाजी", "قريبتي" eşleşmez). Han yazısında
+  // boşluk yoktur: ja'da Han sözcüğü yanındaki Han harfiyle birleşirse sayılmaz
+  // ("最近日本"); zh'de yalnız birleşik, tek başına anlamı kayan sözcükler
+  // (即将, 快要, 临近) alınır, "马上" gibi alt dize tuzağı olanlar alınmaz.
+  static const _lb = r'(?<![\p{L}\p{M}\p{N}])';
+  static const _rb = r'(?![\p{L}\p{M}\p{N}])';
+  static const _hanLb = r'(?<!\p{Script=Han})';
+  static const _hanRb = r'(?!\p{Script=Han})';
+  static final _soonIntl = RegExp(
+    '$_lb(?:'
+    // de
+    r'bald|demn[äa]chst|bevorstehend\p{L}*|anstehend\p{L}*'
+    // fr
+    r'|bient[ôo]t|prochainement|[àa] venir'
+    // es
+    r'|pronto|pr[óo]ximamente|por vencer'
+    // pt
+    r'|em breve|brevemente|a vencer|perto de vencer'
+    // it
+    r'|presto|a breve|prossimamente|in scadenza'
+    // id
+    r'|segera|akan datang|sebentar lagi'
+    // pl
+    r'|wkr[óo]tce|nied[łl]ugo|nadchodz[ąa]c\p{L}*|zbli[żz]aj[ąa]c\p{L}*'
+    // ko
+    r'|곧|임박\p{L}*|머지않아|다가오는'
+    // hi
+    r'|जल्द|जल्दी ही|शीघ्र|आने वाले'
+    // ar
+    r'|قريبا\u064B?|وشيك\p{L}*|على وشك'
+    ')$_rb'
+    // ja (kana: Japonca bitişik yazılır, sınır yok)
+    r'|もうすぐ|まもなく'
+    // ja (Han: yanında Han harfi varsa sayılmaz)
+    '|$_hanLb(?:近日中?|間近)$_hanRb'
+    // zh
+    r'|即将|即將|快要|临近|臨近',
+    unicode: true,
   );
 
   static final _count = RegExp(r' (?:kac|how many|number of) ');
