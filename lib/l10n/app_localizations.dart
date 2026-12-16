@@ -28472,6 +28472,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{water}, {amount} ml'**
   String onb2WaterCupSemantics(String water, String amount);
+
+  /// Insights: tag of the smart question card.
+  ///
+  /// In en, this message translates to:
+  /// **'A question for you'**
+  String get smartQuestionTitle;
+
+  /// Smart question: a metric looks different from usual today; neutral, no direction. {metric} is the metric's name.
+  ///
+  /// In en, this message translates to:
+  /// **'Today’s “{metric}” looks different from your usual. You can add a note in chat.'**
+  String smartQuestionShift(String metric);
+
+  /// Smart question: a metric the user usually records has no entry yet today. {metric} is the metric's name.
+  ///
+  /// In en, this message translates to:
+  /// **'You usually note “{metric}”, but not yet today. You can add it in chat.'**
+  String smartQuestionGap(String metric);
+
+  /// Smart question: button that opens the chat to answer.
+  ///
+  /// In en, this message translates to:
+  /// **'Open chat'**
+  String get smartQuestionAnswer;
+
+  /// Smart question: button that dismisses the question.
+  ///
+  /// In en, this message translates to:
+  /// **'Not now'**
+  String get smartQuestionDismiss;
 }
 
 class _AppLocalizationsDelegate

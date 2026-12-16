@@ -16343,4 +16343,23 @@ class AppLocalizationsDe extends AppLocalizations {
   String onb2WaterCupSemantics(String water, String amount) {
     return '$water, $amount ml';
   }
+
+  @override
+  String get smartQuestionTitle => 'Eine Frage';
+
+  @override
+  String smartQuestionShift(String metric) {
+    return 'Das heutige „$metric“ wirkt anders als sonst. Im Chat lässt sich eine Notiz ergänzen.';
+  }
+
+  @override
+  String smartQuestionGap(String metric) {
+    return '„$metric“ wurde heute noch nicht erfasst, an den meisten Tagen aber schon. Im Chat lässt es sich nachtragen.';
+  }
+
+  @override
+  String get smartQuestionAnswer => 'Chat öffnen';
+
+  @override
+  String get smartQuestionDismiss => 'Jetzt nicht';
 }

@@ -16317,6 +16317,25 @@ class AppLocalizationsPt extends AppLocalizations {
   String onb2WaterCupSemantics(String water, String amount) {
     return '$water, $amount ml';
   }
+
+  @override
+  String get smartQuestionTitle => 'Uma pergunta';
+
+  @override
+  String smartQuestionShift(String metric) {
+    return 'Hoje \"$metric\" parece diferente do habitual. Dá para adicionar uma nota no chat.';
+  }
+
+  @override
+  String smartQuestionGap(String metric) {
+    return 'Hoje ainda não há registro de \"$metric\", mas na maioria dos dias há. Dá para adicionar no chat.';
+  }
+
+  @override
+  String get smartQuestionAnswer => 'Abrir o chat';
+
+  @override
+  String get smartQuestionDismiss => 'Agora não';
 }
 
 /// The translations for Portuguese, as used in Brazil (`pt_BR`).
@@ -32632,4 +32651,23 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   String onb2WaterCupSemantics(String water, String amount) {
     return '$water, $amount ml';
   }
+
+  @override
+  String get smartQuestionTitle => 'Uma pergunta';
+
+  @override
+  String smartQuestionShift(String metric) {
+    return 'Hoje \"$metric\" parece diferente do habitual. Dá para adicionar uma nota no chat.';
+  }
+
+  @override
+  String smartQuestionGap(String metric) {
+    return 'Hoje ainda não há registro de \"$metric\", mas na maioria dos dias há. Dá para adicionar no chat.';
+  }
+
+  @override
+  String get smartQuestionAnswer => 'Abrir o chat';
+
+  @override
+  String get smartQuestionDismiss => 'Agora não';
 }

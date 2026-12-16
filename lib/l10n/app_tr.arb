@@ -6676,5 +6676,10 @@
     }
   },
   "appFailureRateLimitedActionAfter": "{seconds, plural, one{Yaklaşık {seconds} saniye sonra tekrar dene.} other{Yaklaşık {seconds} saniye sonra tekrar dene.}}",
-  "onb2WaterCupSemantics": "{water}, {amount} ml"
+  "onb2WaterCupSemantics": "{water}, {amount} ml",
+  "smartQuestionTitle": "Sana bir sorum var",
+  "smartQuestionShift": "Bugünkü “{metric}” her zamankinden farklı görünüyor. İstersen sohbette not ekleyebilirsin.",
+  "smartQuestionGap": "“{metric}” kaydını çoğu gün tutuyorsun ama bugün henüz yok. İstersen sohbette ekleyebilirsin.",
+  "smartQuestionAnswer": "Sohbeti aç",
+  "smartQuestionDismiss": "Şimdi değil"
 }

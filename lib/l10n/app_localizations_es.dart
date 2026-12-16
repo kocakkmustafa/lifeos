@@ -16339,6 +16339,25 @@ class AppLocalizationsEs extends AppLocalizations {
   String onb2WaterCupSemantics(String water, String amount) {
     return '$water, $amount ml';
   }
+
+  @override
+  String get smartQuestionTitle => 'Una pregunta';
+
+  @override
+  String smartQuestionShift(String metric) {
+    return 'Hoy “$metric” se ve distinto de lo habitual. Se puede añadir una nota en el chat.';
+  }
+
+  @override
+  String smartQuestionGap(String metric) {
+    return 'Hoy todavía no hay ningún registro de “$metric”, aunque casi todos los días lo hay. Se puede añadir en el chat.';
+  }
+
+  @override
+  String get smartQuestionAnswer => 'Abrir el chat';
+
+  @override
+  String get smartQuestionDismiss => 'Ahora no';
 }
 
 /// The translations for Spanish Castilian, as used in Latin America and the Caribbean (`es_419`).
@@ -32676,4 +32695,23 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
   String onb2WaterCupSemantics(String water, String amount) {
     return '$water, $amount ml';
   }
+
+  @override
+  String get smartQuestionTitle => 'Una pregunta';
+
+  @override
+  String smartQuestionShift(String metric) {
+    return 'Hoy “$metric” se ve distinto de lo habitual. Se puede añadir una nota en el chat.';
+  }
+
+  @override
+  String smartQuestionGap(String metric) {
+    return 'Hoy todavía no hay ningún registro de “$metric”, aunque casi todos los días lo hay. Se puede añadir en el chat.';
+  }
+
+  @override
+  String get smartQuestionAnswer => 'Abrir el chat';
+
+  @override
+  String get smartQuestionDismiss => 'Ahora no';
 }

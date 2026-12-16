@@ -6808,5 +6808,10 @@
     }
   },
   "appFailureRateLimitedActionAfter": "{seconds, plural, one{Réessayez dans environ 1 seconde.} other{Réessayez dans environ {seconds} secondes.}}",
-  "onb2WaterCupSemantics": "{water}, {amount} ml"
+  "onb2WaterCupSemantics": "{water}, {amount} ml",
+  "smartQuestionTitle": "Une question",
+  "smartQuestionShift": "« {metric} » semble différent de d'habitude aujourd'hui. Une note peut être ajoutée dans le chat.",
+  "smartQuestionGap": "Rien de noté aujourd'hui pour « {metric} », contrairement à la plupart des jours. Cela peut s'ajouter dans le chat.",
+  "smartQuestionAnswer": "Ouvrir le chat",
+  "smartQuestionDismiss": "Pas maintenant"
 }
