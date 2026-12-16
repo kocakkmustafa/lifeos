@@ -128,6 +128,15 @@ void main() {
       expect(ids(s), ['b']);
     });
 
+    test('ön ekte tam 4 harf fark kabul: kahve ~ kahveleri', () {
+      final s = suggestRelatedRecords(
+        draft: const RelatedRecordDraft(text: 'kahve'),
+        candidates: [c('a', 'kahveleri')],
+        now: now,
+      );
+      expect(ids(s), ['a']);
+    });
+
     test('eşit uzunlukta farklı kelime eşleşmez', () {
       final s = suggestRelatedRecords(
         draft: const RelatedRecordDraft(text: 'kahve'),
