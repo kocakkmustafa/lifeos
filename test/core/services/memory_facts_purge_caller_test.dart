@@ -19,7 +19,6 @@ class _Box extends Fake implements Box<Map> {
   @override
   bool get isOpen => true;
 
-  @override
   // YENI-80a: the service keys rows '<scope>::<id>' (guest scope in these
   // tests); `data` stays keyed by the plain id so the assertions read the same.
   static String _n(dynamic key) => key.toString().replaceFirst('guest::', '');
