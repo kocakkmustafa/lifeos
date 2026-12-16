@@ -27,6 +27,11 @@ String _key(DateTime d) =>
     '${d.year}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
 
 class CaptureWorld implements QuickCaptureSinks, CaptureEraseStores {
+  CaptureWorld({this.owner = captureOwner});
+
+  /// Owner reference stamped on candidates and erase specs written here.
+  final String owner;
+
   final health = <DailyEntry>[];
   final finance = <DailyFinanceEntry>[];
   final drift = <String>{};
@@ -181,16 +186,10 @@ class CaptureWorld implements QuickCaptureSinks, CaptureEraseStores {
       for (final c in parseCaptureCandidates(text, now: captureNow))
         c.canPersist ? c : c.confirm(captureNow),
     ];
-    final r =
-        await CaptureCommitService(
-          store: candidates,
-          legacy: QuickCaptureApplyService(this),
-        ).commit(
-          cands,
-          day: captureDay,
-          ownerRef: captureOwner,
-          currencyCode: 'TRY',
-        );
+    final r = await CaptureCommitService(
+      store: candidates,
+      legacy: QuickCaptureApplyService(this),
+    ).commit(cands, day: captureDay, ownerRef: owner, currencyCode: 'TRY');
     return [
       for (var i = 0; i < cands.length; i++)
         if (r.outcomes[i] == CandidateWriteOutcome.written)
@@ -200,7 +199,7 @@ class CaptureWorld implements QuickCaptureSinks, CaptureEraseStores {
             amount: cands[i].amount,
             raw: cands[i].raw,
             candidateId: r.ids[i],
-            ownerRef: captureOwner,
+            ownerRef: owner,
           ),
     ];
   }
