@@ -3325,6 +3325,216 @@ abstract class AppLocalizations {
   /// **'TODAY\'S ACTIVITY'**
   String get educationTaskDetailTodayActivity;
 
+  /// Sleep screen: title.
+  ///
+  /// In en, this message translates to:
+  /// **'Sleep details'**
+  String get saglikStringsSleepDetail;
+
+  /// Sleep screen: week range tab.
+  ///
+  /// In en, this message translates to:
+  /// **'Week'**
+  String get saglikStringsWeek;
+
+  /// Sleep screen: month range tab.
+  ///
+  /// In en, this message translates to:
+  /// **'Month'**
+  String get saglikStringsMonth;
+
+  /// Sleep screen: average label for the chosen range.
+  ///
+  /// In en, this message translates to:
+  /// **'Last {days} nights · average'**
+  String saglikStringsSleepAvgLabel(int days);
+
+  /// Sleep screen: best night label.
+  ///
+  /// In en, this message translates to:
+  /// **'Best'**
+  String get saglikStringsSleepBest;
+
+  /// Sleep screen: shortest night label.
+  ///
+  /// In en, this message translates to:
+  /// **'Shortest'**
+  String get saglikStringsSleepShortest;
+
+  /// Sleep screen: chart title for the chosen range.
+  ///
+  /// In en, this message translates to:
+  /// **'Last {days} nights'**
+  String saglikStringsSleepChartTitle(int days);
+
+  /// Sleep screen: chart target note (7 hours).
+  ///
+  /// In en, this message translates to:
+  /// **'target 7 h'**
+  String get saglikStringsSleepTarget7;
+
+  /// Sleep screen: last night heading.
+  ///
+  /// In en, this message translates to:
+  /// **'Last night'**
+  String get saglikStringsLastNight;
+
+  /// Sleep screen: total sleep label.
+  ///
+  /// In en, this message translates to:
+  /// **'Time asleep'**
+  String get saglikStringsSleepTotal;
+
+  /// Sleep screen: time in bed label.
+  ///
+  /// In en, this message translates to:
+  /// **'In bed'**
+  String get saglikStringsSleepInBed;
+
+  /// Sleep screen: awake time label.
+  ///
+  /// In en, this message translates to:
+  /// **'Awake'**
+  String get saglikStringsSleepAwake;
+
+  /// Sleep screen: date of the last record (day.month in Turkish, month/day in English).
+  ///
+  /// In en, this message translates to:
+  /// **'Last record · {month}/{day}'**
+  String saglikStringsLastRecordOf(int day, int month);
+
+  /// Sleep screen: sleep efficiency label.
+  ///
+  /// In en, this message translates to:
+  /// **'Efficiency'**
+  String get saglikStringsSleepEfficiency;
+
+  /// Sleep screen: empty state.
+  ///
+  /// In en, this message translates to:
+  /// **'No sleep records yet. You can tell the chat.'**
+  String get saglikStringsSleepEmpty;
+
+  /// Sleep screen: insight when average sleep is below the target.
+  ///
+  /// In en, this message translates to:
+  /// **'Your average sleep this period is {pct}% below your target.'**
+  String saglikStringsSleepInsightBelow(int pct);
+
+  /// Sleep screen: insight when average sleep meets the target.
+  ///
+  /// In en, this message translates to:
+  /// **'The average of {nights} recorded nights is at or above your target.'**
+  String saglikStringsSleepInsightMeets(int nights);
+
+  /// Short unit for hours.
+  ///
+  /// In en, this message translates to:
+  /// **'h'**
+  String get saglikStringsHourUnit;
+
+  /// Short unit for minutes.
+  ///
+  /// In en, this message translates to:
+  /// **'min'**
+  String get saglikStringsMinUnit;
+
+  /// Generic empty text: no data yet.
+  ///
+  /// In en, this message translates to:
+  /// **'No data yet.'**
+  String get saglikStringsNoData;
+
+  /// Stress screen: factors section label.
+  ///
+  /// In en, this message translates to:
+  /// **'Factors'**
+  String get saglikStringsStressFactors;
+
+  /// Stress screen: note on how the score handles missing inputs.
+  ///
+  /// In en, this message translates to:
+  /// **'The score uses data from your device and records only; missing factors count with a default value.'**
+  String get saglikStringsStressNoInputsNote;
+
+  /// Medication: taken status.
+  ///
+  /// In en, this message translates to:
+  /// **'Taken'**
+  String get saglikStringsMedsTaken;
+
+  /// Medication: pending status.
+  ///
+  /// In en, this message translates to:
+  /// **'Pending'**
+  String get saglikStringsMedsPending;
+
+  /// Medication screen: empty state.
+  ///
+  /// In en, this message translates to:
+  /// **'No medication or supplement plan for today.'**
+  String get saglikStringsMedsEmpty;
+
+  /// Nutrition screen: empty state.
+  ///
+  /// In en, this message translates to:
+  /// **'No meal plan for today.'**
+  String get saglikStringsMealsEmpty;
+
+  /// Water screen: hero label for today.
+  ///
+  /// In en, this message translates to:
+  /// **'Water · today'**
+  String get saglikStringsWaterToday;
+
+  /// Water screen: empty state.
+  ///
+  /// In en, this message translates to:
+  /// **'No water records for today yet.'**
+  String get saglikStringsWaterEmpty;
+
+  /// Water screen: heading of today's records.
+  ///
+  /// In en, this message translates to:
+  /// **'Today\'s records'**
+  String get saglikStringsWaterLogs;
+
+  /// Water screen: daily goal in millilitres.
+  ///
+  /// In en, this message translates to:
+  /// **'Goal {ml} ml'**
+  String saglikStringsWaterGoal(int ml);
+
+  /// Workout screen: rest day text.
+  ///
+  /// In en, this message translates to:
+  /// **'Today is a rest day.'**
+  String get saglikStringsWorkoutRest;
+
+  /// Workout screen: heading of today's program.
+  ///
+  /// In en, this message translates to:
+  /// **'Today\'s program'**
+  String get saglikStringsProgramToday;
+
+  /// Cardio screen: empty state.
+  ///
+  /// In en, this message translates to:
+  /// **'No cardio plan for today.'**
+  String get saglikStringsCardioEmpty;
+
+  /// Stretch screen: empty state.
+  ///
+  /// In en, this message translates to:
+  /// **'No stretch plan for today.'**
+  String get saglikStringsStretchEmpty;
+
+  /// Generic confirmation button label.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get saglikStringsDone;
+
   /// No description provided for @educationTaskDetailHistoryProgress.
   ///
   /// In en, this message translates to:
