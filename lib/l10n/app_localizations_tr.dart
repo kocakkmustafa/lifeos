@@ -242,6 +242,105 @@ class AppLocalizationsTr extends AppLocalizations {
   String get rutinStringsInsightsHealthTitle => 'Sağlık verisi';
 
   @override
+  String get rutinStringsRoutineStreakCaption => 'gün seri';
+
+  @override
+  String get rutinStringsRoutineLongest => 'En uzun';
+
+  @override
+  String get rutinStringsRoutineStrength => 'Alışkanlık gücü';
+
+  @override
+  String get rutinStringsRoutineLast30 => 'Son 30 gün';
+
+  @override
+  String rutinStringsRoutineDaysShort(int n) {
+    return '$n gün';
+  }
+
+  @override
+  String get rutinStringsRoutineFreezeNote =>
+      'Esnek gün kullanıldı, seri sürüyor.';
+
+  @override
+  String get rutinStringsRoutineTodayTitle => 'Bugün';
+
+  @override
+  String get rutinStringsRoutineDetailsTitle => 'Ayrıntılar';
+
+  @override
+  String get rutinStringsRoutineKvArea => 'Alan';
+
+  @override
+  String get rutinStringsRoutineKvFrequency => 'Sıklık';
+
+  @override
+  String get rutinStringsRoutineKvStreakType => 'Seri türü';
+
+  @override
+  String get rutinStringsRoutineKvCritical => 'Önemli';
+
+  @override
+  String get rutinStringsRoutineKvReminder => 'Hatırlatma';
+
+  @override
+  String get rutinStringsRoutineKvTracking => 'Takip';
+
+  @override
+  String get rutinStringsRoutineKvIdentity => 'Kimlik cümlesi';
+
+  @override
+  String get rutinStringsRoutineKvTemplate => 'Şablon kaynağı';
+
+  @override
+  String get rutinStringsRoutineYes => 'Evet';
+
+  @override
+  String get rutinStringsHeatmapTitle => 'Son 12 hafta';
+
+  @override
+  String get rutinStringsHeatmapLegendDone => 'Tamam';
+
+  @override
+  String get rutinStringsHeatmapLegendSkipped => 'Atlandı';
+
+  @override
+  String get rutinStringsHeatmapLegendNone => 'Kayıt yok';
+
+  @override
+  String rutinStringsHeatmapSummary(int done, int skipped) {
+    return 'Son 12 haftada $done gün tamam, $skipped gün atlandı.';
+  }
+
+  @override
+  String get rutinStringsHeatmapStateDone => 'tamam';
+
+  @override
+  String get rutinStringsHeatmapStateSkipped => 'atlandı';
+
+  @override
+  String get rutinStringsHeatmapStateNone => 'kayıt yok';
+
+  @override
+  String get rutinStringsWeeklyTitle => 'Haftalık tamamlama';
+
+  @override
+  String rutinStringsWeeklyChartLabel(String list) {
+    return 'Haftalık tamamlanan gün sayısı: $list';
+  }
+
+  @override
+  String rutinStringsWeeklySummary(int total, int best) {
+    return 'Son 12 haftada toplam $total gün tamam. En yüksek hafta: $best gün.';
+  }
+
+  @override
+  String get rutinStringsWeeklyEmpty => 'Bu dönemde tamamlanan gün yok.';
+
+  @override
+  String get rutinStringsRoutineNotesTitle => 'Notlar';
+
+  @override
   String get routinesSuggestFinanceWeeklyHeadline =>
       'Pazar 20:00 — haftalık değerlendirme';
 

@@ -242,6 +242,105 @@ class AppLocalizationsEs extends AppLocalizations {
   String get rutinStringsInsightsHealthTitle => 'Health data';
 
   @override
+  String get rutinStringsRoutineStreakCaption => 'day streak';
+
+  @override
+  String get rutinStringsRoutineLongest => 'Longest';
+
+  @override
+  String get rutinStringsRoutineStrength => 'Habit strength';
+
+  @override
+  String get rutinStringsRoutineLast30 => 'Last 30 days';
+
+  @override
+  String rutinStringsRoutineDaysShort(int n) {
+    return '$n d';
+  }
+
+  @override
+  String get rutinStringsRoutineFreezeNote =>
+      'A grace day was used; the streak continues.';
+
+  @override
+  String get rutinStringsRoutineTodayTitle => 'Today';
+
+  @override
+  String get rutinStringsRoutineDetailsTitle => 'Details';
+
+  @override
+  String get rutinStringsRoutineKvArea => 'Area';
+
+  @override
+  String get rutinStringsRoutineKvFrequency => 'Frequency';
+
+  @override
+  String get rutinStringsRoutineKvStreakType => 'Streak type';
+
+  @override
+  String get rutinStringsRoutineKvCritical => 'Important';
+
+  @override
+  String get rutinStringsRoutineKvReminder => 'Reminder';
+
+  @override
+  String get rutinStringsRoutineKvTracking => 'Tracking';
+
+  @override
+  String get rutinStringsRoutineKvIdentity => 'Identity statement';
+
+  @override
+  String get rutinStringsRoutineKvTemplate => 'Template source';
+
+  @override
+  String get rutinStringsRoutineYes => 'Yes';
+
+  @override
+  String get rutinStringsHeatmapTitle => 'Last 12 weeks';
+
+  @override
+  String get rutinStringsHeatmapLegendDone => 'Done';
+
+  @override
+  String get rutinStringsHeatmapLegendSkipped => 'Skipped';
+
+  @override
+  String get rutinStringsHeatmapLegendNone => 'No record';
+
+  @override
+  String rutinStringsHeatmapSummary(int done, int skipped) {
+    return 'In the last 12 weeks: $done days done, $skipped skipped.';
+  }
+
+  @override
+  String get rutinStringsHeatmapStateDone => 'done';
+
+  @override
+  String get rutinStringsHeatmapStateSkipped => 'skipped';
+
+  @override
+  String get rutinStringsHeatmapStateNone => 'no record';
+
+  @override
+  String get rutinStringsWeeklyTitle => 'Weekly completion';
+
+  @override
+  String rutinStringsWeeklyChartLabel(String list) {
+    return 'Days done per week: $list';
+  }
+
+  @override
+  String rutinStringsWeeklySummary(int total, int best) {
+    return '$total days done in 12 weeks. Best week: $best days.';
+  }
+
+  @override
+  String get rutinStringsWeeklyEmpty => 'No completed days in this period.';
+
+  @override
+  String get rutinStringsRoutineNotesTitle => 'Notes';
+
+  @override
   String get routinesSuggestFinanceWeeklyHeadline =>
       'Domingo 20:00 — revisión semanal';
 
@@ -15758,6 +15857,105 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
 
   @override
   String get rutinStringsInsightsHealthTitle => 'Health data';
+
+  @override
+  String get rutinStringsRoutineStreakCaption => 'day streak';
+
+  @override
+  String get rutinStringsRoutineLongest => 'Longest';
+
+  @override
+  String get rutinStringsRoutineStrength => 'Habit strength';
+
+  @override
+  String get rutinStringsRoutineLast30 => 'Last 30 days';
+
+  @override
+  String rutinStringsRoutineDaysShort(int n) {
+    return '$n d';
+  }
+
+  @override
+  String get rutinStringsRoutineFreezeNote =>
+      'A grace day was used; the streak continues.';
+
+  @override
+  String get rutinStringsRoutineTodayTitle => 'Today';
+
+  @override
+  String get rutinStringsRoutineDetailsTitle => 'Details';
+
+  @override
+  String get rutinStringsRoutineKvArea => 'Area';
+
+  @override
+  String get rutinStringsRoutineKvFrequency => 'Frequency';
+
+  @override
+  String get rutinStringsRoutineKvStreakType => 'Streak type';
+
+  @override
+  String get rutinStringsRoutineKvCritical => 'Important';
+
+  @override
+  String get rutinStringsRoutineKvReminder => 'Reminder';
+
+  @override
+  String get rutinStringsRoutineKvTracking => 'Tracking';
+
+  @override
+  String get rutinStringsRoutineKvIdentity => 'Identity statement';
+
+  @override
+  String get rutinStringsRoutineKvTemplate => 'Template source';
+
+  @override
+  String get rutinStringsRoutineYes => 'Yes';
+
+  @override
+  String get rutinStringsHeatmapTitle => 'Last 12 weeks';
+
+  @override
+  String get rutinStringsHeatmapLegendDone => 'Done';
+
+  @override
+  String get rutinStringsHeatmapLegendSkipped => 'Skipped';
+
+  @override
+  String get rutinStringsHeatmapLegendNone => 'No record';
+
+  @override
+  String rutinStringsHeatmapSummary(int done, int skipped) {
+    return 'In the last 12 weeks: $done days done, $skipped skipped.';
+  }
+
+  @override
+  String get rutinStringsHeatmapStateDone => 'done';
+
+  @override
+  String get rutinStringsHeatmapStateSkipped => 'skipped';
+
+  @override
+  String get rutinStringsHeatmapStateNone => 'no record';
+
+  @override
+  String get rutinStringsWeeklyTitle => 'Weekly completion';
+
+  @override
+  String rutinStringsWeeklyChartLabel(String list) {
+    return 'Days done per week: $list';
+  }
+
+  @override
+  String rutinStringsWeeklySummary(int total, int best) {
+    return '$total days done in 12 weeks. Best week: $best days.';
+  }
+
+  @override
+  String get rutinStringsWeeklyEmpty => 'No completed days in this period.';
+
+  @override
+  String get rutinStringsRoutineNotesTitle => 'Notes';
 
   @override
   String get routinesSuggestFinanceWeeklyHeadline =>
