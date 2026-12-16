@@ -79,6 +79,8 @@ function fixture(
     writeErrors?: number;
     /** Plain write errors fire BEFORE the FK check (first write fails non-FK). */
     errorFirst?: boolean;
+    /** After an owner_conflict answer, the next write fails (plain error). */
+    failAfterConflict?: boolean;
   } = {},
 ) {
   const rows: SubscriptionRow[] = [];
@@ -132,6 +134,7 @@ function fixture(
         db.set(row.original_transaction_id, { user_id: row.user_id });
       } else if (row.user_id) {
         if (cur.user_id && cur.user_id !== row.user_id) {
+          if (opts.failAfterConflict) writeErrors = 1;
           return Promise.resolve({ kind: "owner_conflict" as const });
         }
         cur.user_id = row.user_id;
@@ -368,7 +371,37 @@ Deno.test("a different token cannot stop a REFUND or REVOKE, and still cannot ta
     assert(f.upserts() === 1, `${type} applied`);
     assert(f.db.get("otid-1")!.user_id === OWNER, `${type}: owner kept`);
     assert(f.rows[0].user_id === null, `${type}: no owner claim in the write`);
+    assertNoOtherAccount(f.rows[0].raw_payload, type);
   }
+});
+
+/**
+ * YENI-75: the bound owner's row (readable by that owner) must not carry the
+ * other account's id; it is replaced by "[other-account]" (as google-rtdn).
+ */
+function assertNoOtherAccount(value: unknown, label: string, id = OTHER) {
+  const json = JSON.stringify(value);
+  assert(
+    !json.toLowerCase().includes(id.toLowerCase()),
+    `${label}: other account id persisted: ${json}`,
+  );
+  assert(json.includes('"[other-account]"'), `${label}: marker missing`);
+}
+
+Deno.test("a different token (any letter case) is redacted from the restrictive write's raw_payload", async () => {
+  const mixed = "AbCdEf00-0000-4000-8000-00000000aBcD";
+  const f = fixture({ user_id: OWNER, store_event_at: null });
+  const res = await f.send(
+    body({ type: "REFUND", tx: { appAccountToken: mixed } }),
+  );
+  assert(res.status === 200, `status ${res.status}`);
+  assert(f.upserts() === 1, "refund applied");
+  assert(f.db.get("otid-1")!.user_id === OWNER, "owner kept");
+  assertNoOtherAccount(f.rows[0].raw_payload, "mixed-case token", mixed);
+  const tx =
+    (f.rows[0].raw_payload as { transactionInfo: Record<string, unknown> })
+      .transactionInfo;
+  assert(tx.originalTransactionId === "otid-1", "rest of the payload kept");
 });
 
 Deno.test("a different token cannot restore access (SUBSCRIBED/REFUND_REVERSED)", async () => {
@@ -388,16 +421,69 @@ Deno.test("restrictive notification (token B) that loses the bind race to A stil
     const j = await res.json();
     assert(j.reason !== "owner_conflict", `${type}: not dropped as conflict`);
     assert(f.upserts() === 1, `${type}: applied once`);
-    assert(f.rows[0].user_id === null, `${type}: written without an owner claim`);
+    assert(
+      f.rows[0].user_id === null,
+      `${type}: written without an owner claim`,
+    );
     assert(f.rows[0].status !== "active", `${type}: entitlement removed`);
     assert(f.db.get("otid-1")!.user_id === OWNER, `${type}: owner stays A`);
     assert(f.gates.get("uuid-1") === "applied", `${type}: ledger applied`);
+    assertNoOtherAccount(f.rows[0].raw_payload, `${type} race`);
+  }
+});
+
+Deno.test("restrictive notification that loses the bind race and then fails: no other-account id in the error ledger", async () => {
+  const f = fixture(null, { boundBeforeWrite: OWNER, failAfterConflict: true });
+  const res = await f.send(
+    body({ type: "REFUND", tx: { appAccountToken: OTHER } }),
+  );
+  assert(res.status === 500, `status ${res.status}`);
+  const err = f.events.find((e) => e.id === "uuid-1:error");
+  assert(err, "error ledger row recorded");
+  assert(err.fields.userId == null, "no owner claim in the error ledger");
+  assertNoOtherAccount(err.fields.redrivePayload, "redrive payload");
+});
+
+Deno.test("a different token carried only by the renewal info is redacted too (read-time conflict and bind race)", async () => {
+  const renewal = jws({
+    originalTransactionId: "otid-1",
+    productId: "lifeos.premium.monthly",
+    autoRenewStatus: 0,
+    environment: "Production",
+    signedDate: 2000,
+    appAccountToken: OTHER,
+  });
+  const fixtures = [
+    ["read-time", fixture({ user_id: OWNER, store_event_at: null })],
+    ["race", fixture(null, { boundBeforeWrite: OWNER })],
+  ] as const;
+  for (const [label, f] of fixtures) {
+    const res = await f.send(
+      body({
+        type: "REFUND",
+        tx: { appAccountToken: undefined },
+        data: { signedRenewalInfo: renewal },
+      }),
+    );
+    assert(res.status === 200, `${label}: status ${res.status}`);
+    assert(f.upserts() === 1, `${label}: refund applied`);
+    assert(f.db.get("otid-1")!.user_id === OWNER, `${label}: owner kept`);
+    const payload = f.rows[0].raw_payload as {
+      renewalInfo: Record<string, unknown>;
+    };
+    assert(
+      payload.renewalInfo.appAccountToken === "[other-account]",
+      `${label}: renewal token redacted`,
+    );
+    assertNoOtherAccount(payload, label);
   }
 });
 
 Deno.test("non-restrictive notification (token B) that loses the bind race stays an owner_conflict", async () => {
   const f = fixture(null, { boundBeforeWrite: OWNER });
-  const res = await f.send(body({ type: "DID_RENEW", tx: { appAccountToken: OTHER } }));
+  const res = await f.send(
+    body({ type: "DID_RENEW", tx: { appAccountToken: OTHER } }),
+  );
   assert((await res.json()).reason === "owner_conflict", "conflict");
   assert(f.upserts() === 0, "no write");
   assert(f.gates.get("uuid-1") === "owner_conflict", "ledger");

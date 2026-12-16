@@ -4,6 +4,7 @@ import 'dart:math' as math;
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lifeos/domain/insights/insight_confidence.dart';
+import 'package:lifeos/features/brain/domain/insight_service.dart';
 
 /// Dart↔Rust ortak vektörleri (`test/fixtures/insights/confidence_vectors.json`).
 /// Biçim dosyanın `format` alanında belgelidir.
@@ -44,6 +45,7 @@ void main() {
   final shared = _m(doc['shared']);
   final cases = (doc['cases']! as List).map(_m).toList();
   final families = (doc['families']! as List).map(_m).toList();
+  final scanFamilies = (doc['scan_families']! as List).map(_m).toList();
 
   void expectNum(Object? expected, double? actual, double t, String what) {
     if (expected == null) {
@@ -90,9 +92,14 @@ void main() {
 
   test('vektör sayıları ve adların benzersizliği', () {
     expect(cases.length, greaterThanOrEqualTo(25));
-    expect(cases.length, 30);
-    expect(families.length, 5);
-    final names = [...cases, ...families].map((c) => c['name']).toList();
+    expect(cases.length, 34);
+    expect(families.length, 6);
+    expect(scanFamilies.length, 3);
+    final names = [
+      ...cases,
+      ...families,
+      ...scanFamilies,
+    ].map((c) => c['name']).toList();
     expect(names.toSet().length, names.length);
     expect(doc['tolerance'], 1e-9);
   });
@@ -103,7 +110,7 @@ void main() {
     expect(kHighConfidenceQ, 0.01);
     expect(kMediumConfidenceQ, 0.05);
     expect(kLowConfidenceQ, 0.10);
-    expect(kInsightLags, [0, 1, 2]);
+    expect(kInsightLags, [0, 1, 2, 3, 4, 5, 6, 7]);
   });
 
   for (final c in cases) {
@@ -136,6 +143,37 @@ void main() {
       expect(res.length, exp.length);
       for (var i = 0; i < res.length; i++) {
         expectResult(exp[i], res[i], '${f['name']}[$i]');
+      }
+    });
+  }
+
+  // LIFE-119b: aile BİLEŞİMİ (hangi testler, hangi sırayla) Rust ile aynı.
+  for (final (i, f) in scanFamilies.indexed) {
+    test('scan_family: ${f['name']}', () {
+      final kinds = (f['kinds']! as List).cast<String>();
+      final lags = (f['lags']! as List).cast<int>();
+      final sm = _m(f['series']);
+      final res = BrainInsightService.confidenceFamilyForLags(kinds, {
+        for (final k in kinds) k: _series(sm[k], shared),
+      }, lags);
+      final exp = (f['expected']! as List).map(_m).toList();
+      final k = kinds.length;
+      expect(exp.length, [45, 45, 30][i]);
+      expect(exp.length, k * (k - 1) ~/ 2 + k * (k - 1) * (lags.length - 1));
+      expect(res.length, exp.length, reason: 'sayı');
+      final entries = res.entries.toList();
+      for (var n = 0; n < exp.length; n++) {
+        final p = entries[n].key.split('\u0000');
+        final r = entries[n].value;
+        final e = exp[n];
+        final what = '${f['name']}[$n]';
+        expect(p[0], e['a'], reason: '$what a');
+        expect(p[1], e['b'], reason: '$what b');
+        expect(int.parse(p[2]), e['lag'], reason: '$what lag');
+        expect(r.n, e['n'], reason: '$what n');
+        expect(r.status.wireName, e['status'], reason: '$what status');
+        expectRel(e['q'], r.q, tol, '$what q');
+        expect(r.level.wireName, e['level'], reason: '$what level');
       }
     });
   }

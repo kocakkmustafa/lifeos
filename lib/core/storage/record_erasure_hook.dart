@@ -22,9 +22,11 @@ abstract final class RecordErasureHook {
   /// çağrılmaz (kilit yeniden girişli değildir).
   ///
   /// YENİ-66a: gövde hesap değişimi bariyerini tutar; bariyere kilitten ÖNCE
-  /// girilir. Kapı commit'i ve Recovery kilidi bariyersiz tutar: gövdeleri
-  /// guard çağırmamalı (çağırırsa geçiş bariyer süresi kadar gecikir ve silme
-  /// interrupted döner; YENİ-66b commitPlan'ı sayaca alınca yeniden bakılır).
+  /// girilir. YENİ-66b: kapı commit'i de bariyeri kilitten önce tutar (aynı
+  /// sıra; guard gövdesindeki commit bariyerde iç içe sayılır, ama AYNI
+  /// kimliğin `erase:` kilidinde takılır: gövde commit çağırmamalı). Recovery
+  /// kilidi bariyersiz tutar: gövdesi guard çağırmamalı (çağırırsa geçiş
+  /// bariyer süresi kadar gecikir ve silme interrupted döner).
   static Future<T> guard<T>(Iterable<String> ids, Future<T> Function() body) {
     final l = locker;
     return AccountSwitchBarrier.hold<T>(
