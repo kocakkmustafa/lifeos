@@ -1,5 +1,9 @@
 -- LIFE-186 PR-B: contract for the sync recovery registry
--- (20261203100000_sync_recovery_registry.sql).
+-- (20261203100000_sync_recovery_registry.sql), plus the LIFE-213 blocks that
+-- share its fixtures: D1 rotation columns (20261216500000) and D2 guard order
+-- (20261216600000). The D3 proof branch (20261216900000) has its own file,
+-- sync_recovery_proof_contract.sql; here a proof-bearing probe carries the
+-- right proof wherever it is meant to reach a later rule.
 -- Synthetic LOCAL disposable replay only. Never production. The whole file runs
 -- in one transaction that ends in ROLLBACK, so it leaves nothing behind.
 --
@@ -10,6 +14,9 @@
 --              search_path; purge is service-role only.
 --   WRAPPERS - owner CRUD limits, immutability (no UPDATE), uniqueness, format
 --              checks, the 8-row cap, cross-user invisibility and forged-owner insert.
+--   ROTATION - (LIFE-213 D1) verifier format, no UPDATE, the proof is never stored;
+--              (D2) the guard order: proof cleared first, verifier required,
+--              sequence before the cap, cap last, multi-row INSERT.
 --   SESSIONS - the pairing state machine in the database: server-decided lifetime,
 --              approve once, consume once (payload erased), no approval of an
 --              expired session, a different approving device, the live-session cap,
@@ -305,7 +312,11 @@ SELECT set_config('request.jwt.claims',
   '{"sub":"92100000-0000-0000-0000-000000000001","role":"authenticated"}', true);
 DO $rotation_a$
 DECLARE s record;
-  v text := repeat('v', 21) || '-_' || repeat('V', 20);  -- 43 base64url chars
+  -- Known-answer pair (computed outside Postgres): the proof is base64url of the
+  -- 32 bytes 0x00..0x1f; v is base64url(SHA-256("lifeos.option-c.rotation-
+  -- verifier.v1" || 0x00 || those bytes)). Synthetic test values.
+  kat_proof text := 'AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8';
+  v text := 'a-JzinMOVfsbIbYAeEGWtOQh0MMXw1ps3Q67Z8i_MK4';  -- 43 base64url chars, with '-' and '_'
 BEGIN
   INSERT INTO public.sync_recovery_wrappers(user_id, generation, key_version, wrapper_version, locator_b64, wrapper_b64, rotation_verifier_b64)
     VALUES (auth.uid(), 10, 1, 1, repeat('a', 22), 'eA==', v);
@@ -325,11 +336,12 @@ BEGIN
   -- Immutable: neither rotation column can be updated (no UPDATE grant, 42501).
   PERFORM _sr_probe.denied($q$UPDATE public.sync_recovery_wrappers SET rotation_verifier_b64 = NULL$q$, '42501');
   PERFORM _sr_probe.denied($q$UPDATE public.sync_recovery_wrappers SET rotation_proof_b64 = NULL$q$, '42501');
-  -- LIFE-213 D2 (K0): the guard reads the proof and clears it before anything
+  -- LIFE-213 D2 (K0): the guard takes the proof out of the row before anything
   -- else can fail, so a proof-bearing insert is stored with NULL (never the
-  -- secret). D3 will check the proof; D2 only clears it.
+  -- proof). D3 checks it against generation 10's verifier, so the probe sends
+  -- the matching proof.
   INSERT INTO public.sync_recovery_wrappers(user_id, generation, key_version, wrapper_version, locator_b64, wrapper_b64, rotation_verifier_b64, rotation_proof_b64)
-    VALUES (auth.uid(), 11, 1, 1, repeat('c', 22), 'eA==', v, repeat('p', 43));
+    VALUES (auth.uid(), 11, 1, 1, repeat('c', 22), 'eA==', v, kat_proof);
   SELECT * INTO s FROM public.sync_recovery_wrappers WHERE user_id = auth.uid() AND generation = 11;
   IF s.rotation_proof_b64 IS NOT NULL OR s.rotation_verifier_b64 IS DISTINCT FROM v THEN
     RAISE EXCEPTION 'D2: proof stored, or verifier changed';
@@ -337,7 +349,7 @@ BEGIN
 END
 $rotation_a$;
 RESET ROLE;
-\echo 'PASS ROTATION COLUMNS (D1): verifier stored as sent + format 23514, no UPDATE'
+\echo 'PASS ROTATION COLUMNS (D1): verifier stored as sent + format 23514, no UPDATE; (D2) a proof-bearing insert is stored with NULL'
 
 -- --------------------------------- GUARD ORDER (LIFE-213 D2) as user A
 -- Fixed order (design note §12.3): UPDATE 55000, lock, K0 clear the proof, K1
@@ -347,6 +359,10 @@ SELECT set_config('request.jwt.claims',
   '{"sub":"92100000-0000-0000-0000-000000000001","role":"authenticated"}', true);
 DO $guard_a$
 DECLARE n integer;
+  -- Same known-answer pair as above: generation 11 carries verifier v, so
+  -- kat_proof is the right proof for generation 12 (and for 15 after 14 below).
+  kat_proof text := 'AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8';
+  v text := 'a-JzinMOVfsbIbYAeEGWtOQh0MMXw1ps3Q67Z8i_MK4';
 BEGIN
   -- K1: no verifier → 22023, before the sequence rule (a wrong generation too).
   PERFORM _sr_probe.denied(format($q$INSERT INTO public.sync_recovery_wrappers(user_id,generation,key_version,wrapper_version,locator_b64,wrapper_b64)
@@ -357,10 +373,12 @@ BEGIN
     VALUES (%L,99,1,1,%L,'x')$q$, auth.uid(), repeat('d', 22)), '22023');
   -- K0 runs on every branch: a proof-bearing insert that then fails on another
   -- rule fails with THAT rule's code, never the proof CHECK (23514), so the
-  -- secret is gone before the row reaches any constraint. Repeated locator: 23505.
+  -- proof is gone before the row reaches any constraint. Repeated locator: 23505
+  -- (the proof is the right one, so the D3 check lets the row reach the index).
   PERFORM _sr_probe.denied(format($q$INSERT INTO public.sync_recovery_wrappers(user_id,generation,key_version,wrapper_version,locator_b64,wrapper_b64,rotation_verifier_b64,rotation_proof_b64)
-    VALUES (%L,12,1,1,%L,'x',repeat('v',43),repeat('p',43))$q$, auth.uid(), repeat('c', 22)), '23505');
-  -- Sequence before the cap: wrong generation with a proof → 55000.
+    VALUES (%L,12,1,1,%L,'x',repeat('v',43),%L)$q$, auth.uid(), repeat('c', 22), kat_proof), '23505');
+  -- Sequence before the proof check and the cap: wrong generation with a (wrong)
+  -- proof → 55000, not 28000.
   PERFORM _sr_probe.denied(format($q$INSERT INTO public.sync_recovery_wrappers(user_id,generation,key_version,wrapper_version,locator_b64,wrapper_b64,rotation_verifier_b64,rotation_proof_b64)
     VALUES (%L,13,1,1,%L,'x',repeat('v',43),repeat('p',43))$q$, auth.uid(), repeat('d', 22)), '55000');
   -- Multi-row INSERT: the BEFORE trigger of a later row sees the earlier rows of
@@ -375,15 +393,18 @@ BEGIN
   SELECT count(*) INTO n FROM public.sync_recovery_wrappers;
   IF n <> 7 THEN RAISE EXCEPTION 'D2: expected 7 rows (7..13), got %', n; END IF;
   INSERT INTO public.sync_recovery_wrappers(user_id, generation, key_version, wrapper_version, locator_b64, wrapper_b64, rotation_verifier_b64)
-    VALUES (auth.uid(), 14, 1, 1, repeat('i', 22), 'eA==', repeat('v', 43));
+    VALUES (auth.uid(), 14, 1, 1, repeat('i', 22), 'eA==', v);
   -- Full (8 rows: 7..14). The cap answers LAST: a caller who fails an earlier
-  -- rule sees that rule's code, not 54000.
+  -- rule sees that rule's code, not 54000 (D3: a wrong proof is 28000 even when
+  -- the table is full; only the right proof reaches the cap).
   PERFORM _sr_probe.denied(format($q$INSERT INTO public.sync_recovery_wrappers(user_id,generation,key_version,wrapper_version,locator_b64,wrapper_b64)
     VALUES (%L,15,1,1,%L,'x')$q$, auth.uid(), repeat('j', 22)), '22023');
   PERFORM _sr_probe.denied(format($q$INSERT INTO public.sync_recovery_wrappers(user_id,generation,key_version,wrapper_version,locator_b64,wrapper_b64,rotation_verifier_b64)
     VALUES (%L,99,1,1,%L,'x',repeat('v',43))$q$, auth.uid(), repeat('j', 22)), '55000');
   PERFORM _sr_probe.denied(format($q$INSERT INTO public.sync_recovery_wrappers(user_id,generation,key_version,wrapper_version,locator_b64,wrapper_b64,rotation_verifier_b64,rotation_proof_b64)
-    VALUES (%L,15,1,1,%L,'x',repeat('v',43),repeat('p',43))$q$, auth.uid(), repeat('j', 22)), '54000');
+    VALUES (%L,15,1,1,%L,'x',repeat('v',43),repeat('p',43))$q$, auth.uid(), repeat('j', 22)), '28000');
+  PERFORM _sr_probe.denied(format($q$INSERT INTO public.sync_recovery_wrappers(user_id,generation,key_version,wrapper_version,locator_b64,wrapper_b64,rotation_verifier_b64,rotation_proof_b64)
+    VALUES (%L,15,1,1,%L,'x',repeat('v',43),%L)$q$, auth.uid(), repeat('j', 22), kat_proof), '54000');
   SELECT count(*) INTO n FROM public.sync_recovery_wrappers WHERE rotation_proof_b64 IS NOT NULL;
   IF n <> 0 THEN RAISE EXCEPTION 'D2: % row(s) store a proof', n; END IF;
 END
