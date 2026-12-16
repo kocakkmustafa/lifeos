@@ -42,6 +42,8 @@ Tracker _t(String id, TrackerValueType type, int rank) => Tracker(
   pinnedRank: rank,
   valueType: type,
   unit: type == TrackerValueType.numeric ? 'ml' : '',
+  scaleMin: type == TrackerValueType.scale ? 3 : null,
+  scaleMax: type == TrackerValueType.scale ? 8 : null,
   createdAtEpochMs: 0,
   updatedAtEpochMs: 0,
 );
@@ -102,7 +104,13 @@ void main() {
     await db.close();
     DeviceIdService.debugBeforeHivePersist = null;
     HiveService.debugClearOnDataChangedForTesting();
-    await Hive.close();
+    // Diyalog başarı yolunda arka plan bir Hive işlemi (kaydın ardından
+    // tetiklenen senkron planlama) kapanışı sonsuza dek bekletiyor; zaman
+    // aşımı testi takılmaktan korur.
+    await Future.any<void>([
+      Hive.close(),
+      Future<void>.delayed(const Duration(seconds: 3)),
+    ]);
     ScopeService.setCurrentUserId(null);
     await fixture.delete(recursive: true);
   });
@@ -356,6 +364,142 @@ void main() {
 
     expect(thrown, isA<ArgumentError>());
     expect(find.text(_msg), findsNothing);
+  });
+
+  // Sayısal / ölçek / metin diyalog kaydet yolları.
+  for (final type in [
+    TrackerValueType.numeric,
+    TrackerValueType.scale,
+    TrackerValueType.text,
+  ]) {
+    for (final fail in [true, false]) {
+      testWidgets(
+        'log_edit ${type.name} diyaloğu: '
+        '${fail ? "hata → genericError, yenileme yok" : "başarı → kayıt + yenileme"}',
+        (tester) async {
+          final tracker = _t('tr-d', type, 0);
+          if (fail) data.failIds.add('tr-d');
+          await open(tester, const LogEditScreen(dateKey: '2026-12-15'), [
+            tracker,
+          ]);
+          final tile = find.byKey(const ValueKey('tr-d'));
+          await tester.ensureVisible(tile);
+          await tester.tap(tile);
+          await tester.pumpAndSettle();
+          if (type != TrackerValueType.scale) {
+            await tester.enterText(
+              find.descendant(
+                of: find.byType(AlertDialog),
+                matching: find.byType(TextField),
+              ),
+              type == TrackerValueType.text ? 'merhaba' : '5',
+            );
+          }
+          final before = refresh(tester, LogEditScreen);
+          await tester.runAsync(
+            () => tester.tap(find.widgetWithText(FilledButton, 'Save')),
+          );
+          await pumpUntil(
+            tester,
+            () => fail
+                ? find.text(_msg).evaluate().isNotEmpty
+                : refresh(tester, LogEditScreen) > before,
+          );
+          // Arka plan işleri (senkron planlama) bitsin; Hive.close takılmasın.
+          await tester.runAsync(
+            () => Future<void>.delayed(const Duration(milliseconds: 500)),
+          );
+
+          expect(find.byType(LogEditScreen), findsOneWidget);
+          if (fail) {
+            expectErrorShown(tester);
+            expect(HiveService.readTrackerEntries(), isEmpty);
+            expect(refresh(tester, LogEditScreen), before);
+          } else {
+            expect(find.text(_msg), findsNothing);
+            expect(HiveService.readTrackerEntries(), hasLength(1));
+            expect(refresh(tester, LogEditScreen), before + 1);
+          }
+          await tester.pumpWidget(const SizedBox());
+          await tester.runAsync(
+            () => Future<void>.delayed(const Duration(milliseconds: 200)),
+          );
+        },
+      );
+    }
+  }
+
+  // quick_add ekranı: "Hepsini ekle" ve satır yolları.
+  Future<void> tapText(WidgetTester tester, String label) async {
+    final f = find.text(label);
+    await tester.ensureVisible(f);
+    await tester.runAsync(() => tester.tap(f));
+  }
+
+  testWidgets('quick_add "Add All Filled" kısmi hata: hata görünür, önceki '
+      'başarı için yenileme yapılır', (tester) async {
+    final nums = [
+      _t('tr-2', TrackerValueType.numeric, 0),
+      _t('tr-4', TrackerValueType.numeric, 1),
+    ];
+    data.failIds.add('tr-4');
+    await open(tester, const QuickAddScreen(), nums);
+    await tester.enterText(find.byType(TextField).at(0), '111');
+    await tester.enterText(find.byType(TextField).at(1), '222');
+    await tester.pump();
+    final before = refresh(tester, QuickAddScreen);
+    await tapText(tester, 'Add All Filled');
+    await pumpUntil(tester, () => find.text(_msg).evaluate().isNotEmpty);
+
+    expect(find.text(_msg), findsOneWidget);
+    expect(HiveService.readTrackerEntries(), hasLength(1));
+    expect(refresh(tester, QuickAddScreen), before + 1);
+  });
+
+  testWidgets('quick_add "Add All Filled": hiçbir şey dolu değil → bilgi '
+      'mesajı', (tester) async {
+    final nums = [_t('tr-2', TrackerValueType.numeric, 0)];
+    await open(tester, const QuickAddScreen(), nums);
+    await tapText(tester, 'Add All Filled');
+    await pumpUntil(tester, () => find.byType(SnackBar).evaluate().isNotEmpty);
+
+    expect(find.byType(SnackBar), findsOneWidget);
+    expect(find.text(_msg), findsNothing);
+    expect(HiveService.readTrackerEntries(), isEmpty);
+  });
+
+  testWidgets('quick_add "Add All Filled" başarı + geçersiz satır: kayıt '
+      'yapılır, geri al ve geçersiz sayı mesajı', (tester) async {
+    final trackers = [
+      _t('tr-2', TrackerValueType.numeric, 0),
+      _t('tr-5', TrackerValueType.scale, 1),
+    ];
+    await open(tester, const QuickAddScreen(), trackers);
+    await tester.enterText(find.byType(TextField).at(0), '10');
+    await tester.enterText(find.byType(TextField).at(1), '99');
+    await tester.pump();
+    final before = refresh(tester, QuickAddScreen);
+    await tapText(tester, 'Add All Filled');
+    await pumpUntil(tester, () => refresh(tester, QuickAddScreen) > before);
+
+    expect(HiveService.readTrackerEntries(), hasLength(1));
+    expect(find.text('Invalid number'), findsWidgets);
+    expect(refresh(tester, QuickAddScreen), before + 1);
+    expect(find.text(_msg), findsNothing);
+  });
+
+  testWidgets('quick_add boolean satır: anahtar kapalıyken Add → satır '
+      'hatası ve SnackBar, kayıt yok', (tester) async {
+    final trackers = [_t('tr-b', TrackerValueType.boolean, 0)];
+    await open(tester, const QuickAddScreen(), trackers);
+    final add = find.widgetWithText(FilledButton, 'Add').last;
+    await tester.ensureVisible(add);
+    await tester.runAsync(() => tester.tap(add));
+    await pumpUntil(tester, () => find.byType(SnackBar).evaluate().isNotEmpty);
+
+    expect(find.text('Toggle to add'), findsWidgets);
+    expect(find.text(_msg), findsNothing);
+    expect(HiveService.readTrackerEntries(), isEmpty);
   });
 }
 
