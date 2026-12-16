@@ -89,7 +89,7 @@ Set these via `supabase secrets set <NAME>=<VALUE>` before deploying.
 | `SUPABASE_SECRET_KEYS`            | auto-injected    | all five     | JSON object, name to `sb_secret_…` key; each function reads only its own entry (`_shared/service_key.ts`), else falls back to `SUPABASE_SERVICE_ROLE_KEY` (LIFE-192) |
 | `SUPABASE_ANON_KEY`               | auto-injected    | delete-account | `getUser` with the caller's JWT |
 | `ANTHROPIC_API_KEY`               | manual (secret)  | ai-gateway   | provider key; without it no provider is registered and the gateway stays closed |
-| `AI_TEXT_CLASS_DETECT`            | manual           | ai-gateway   | YENI-12 switch, default off: only `1` or `true` makes the gateway also read health/finance classes from the request text (it can only raise the consent classes a request needs); off = task floor and client declaration only |
+| `AI_TEXT_CLASS_DETECT`            | manual           | ai-gateway   | YENI-12 switch, default off: only `1` or `true` (any case, trimmed) makes the gateway also read health/finance classes from the request text (it can only raise the consent classes a request needs); off = task floor and client declaration only |
 | `RTDN_REQUIRE_OIDC`               | manual           | google-rtdn  | legacy flag: `index.ts` reads it and passes it on as `requireOidc`, but nothing branches on that field (`oidc.ts` only declares it); it cannot turn verification off (see Deploy) |
 
 ### Generating the Google service-account key

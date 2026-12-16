@@ -219,18 +219,124 @@ Deno.test("ASCII spelling and double spaces are read", () => {
 });
 
 Deno.test("word start and ending: suffixes match, look-alikes do not", () => {
-  for (const ok of ["uykusuzum", "ilaçlarım", "doktoruma gittim", "my loans"]) {
+  for (
+    const ok of [
+      "uykusuzum",
+      "ilaçlarım",
+      "doktoruma gittim",
+      "doktora gittim",
+      "my loans",
+      "2200kalori",
+      "dün gece uyuyamadım",
+      "çok harcadım",
+      "başım ağrıyor",
+      "kiramı ödedim",
+      "param bitti",
+      "two salaries",
+      "therapies",
+      "a sleepless night",
+      "I was diagnosed",
+      "I saw my doctor",
+      "the rent is due",
+    ]
+  ) {
     assert(detectClasses([ok]).length === 1, ok);
   }
   for (
     const no of [
-      "doktora tezi yazıyorum",
       "Sloane called",
       "the sleeper train",
+      "bu paragrafı düzelt",
+      "paralel park",
+      "kiraz ağacı",
+      "beş kilometre yürüdüm",
+      "call a taxi",
+      "a soft pillow",
+      "the current plan",
     ]
   ) {
     assert(detectClasses([no]).length === 0, no);
   }
+});
+
+Deno.test("Unicode tricks do not hide a term", () => {
+  const cases: [string, string][] = [
+    ["bütçe".normalize("NFD"), "finance"], // decomposed letters
+    ["İLAÇ".normalize("NFD"), "health"],
+    ["ma​aşım", "finance"], // zero-width space
+    ["bo‍r‌ç", "finance"], // joiners
+    ["sal­ary", "finance"], // soft hyphen
+    ["ｓａｌａｒｙ", "finance"], // fullwidth
+    ["sаlаry", "finance"], // Cyrillic a
+    ["іlас", "health"], // Cyrillic i, a, c
+    ["САLОRIE", "health"], // Cyrillic capitals in CALORIE
+    ["dépression", "health"], // Latin diacritic
+  ];
+  for (const [text, cls] of cases) {
+    assert(detectClasses([text]).join() === cls, JSON.stringify(text));
+  }
+});
+
+Deno.test("the switch value: only 1 or true (any case, trimmed) is on", async () => {
+  const { switchOn } = await import("./data_class.ts");
+  for (const on of ["1", "true", "TRUE", " true ", "True"]) {
+    assert(switchOn(on), `on ${JSON.stringify(on)}`);
+  }
+  for (const off of [undefined, "", "0", "false", "yes", "on", "2", "tru"]) {
+    assert(!switchOn(off), `off ${JSON.stringify(off)}`);
+  }
+});
+
+Deno.test("switch off: the 403 body follows declaration and floor exactly, no-store", async () => {
+  for (
+    const [patch, missing] of [
+      [{ sensitivity: "health" }, '["health"]'],
+      [{ task: "journal_extract" }, '["health","finance"]'],
+      [{ text: "maaşım düştü, uyku düzenim bozuldu" }, null],
+    ] as const
+  ) {
+    const f = fixture(["normal"], false);
+    const res = await createAiGateway(f.deps)(f.request({ ...patch }));
+    if (missing === null) {
+      await res.body?.cancel();
+      assert(res.status !== 403 && f.state.reserves === 1, "text not read");
+      continue;
+    }
+    assert(res.status === 403, `status ${res.status}`);
+    assert(res.headers.get("cache-control") === "no-store", "no-store");
+    const body = await res.json();
+    assert(
+      JSON.stringify(body) ===
+        `{"error":"consent_required","missing":${missing}}`,
+      JSON.stringify(body),
+    );
+    assert(f.state.reserves === 0 && f.state.calls === 0, "cost");
+  }
+});
+
+Deno.test("a withdrawn record (granted false) lists every needed class, even scoped ones", async () => {
+  const f = fixture(["normal", "health", "finance"]);
+  const res = await createAiGateway({
+    ...f.deps,
+    consentStatus: () =>
+      Promise.resolve({ granted: false, scope: ["normal", "health"] }),
+  })(f.request({ text: "uyku düzenim" }));
+  assert(res.status === 403, `status ${res.status}`);
+  const body = await res.json();
+  assert(JSON.stringify(body.missing) === '["normal","health"]', "missing");
+  assert(f.state.reserves === 0 && f.state.calls === 0, "cost");
+});
+
+Deno.test("an assistant-only history turn raises the need too", async () => {
+  const r = await post(["normal"], {
+    text: "peki?",
+    history: [
+      { role: "user", text: "merhaba" },
+      { role: "assistant", text: "borcun ne kadar?" },
+    ],
+  });
+  assert(JSON.stringify(r.body.missing) === '["finance"]', `${r.status}`);
+  assert(r.state.reserves === 0 && r.state.calls === 0, "cost");
 });
 
 Deno.test("a term only in a history turn raises the need", async () => {

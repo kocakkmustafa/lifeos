@@ -1,4 +1,5 @@
 import { createAiGateway } from "./handler.ts";
+import { switchOn } from "./data_class.ts";
 import { supabasePorts } from "./transport.ts";
 import { serviceKeyFor } from "../_shared/service_key.ts";
 
@@ -17,10 +18,7 @@ try {
   handler = createAiGateway({
     ...supabasePorts(url, key, fetch, anthropicKey),
     // YENI-12 text reading: off unless the operator sets "1" or "true".
-    classDetect: () => {
-      const v = Deno.env.get("AI_TEXT_CLASS_DETECT");
-      return v === "1" || v === "true";
-    },
+    classDetect: () => switchOn(Deno.env.get("AI_TEXT_CLASS_DETECT")),
   });
 } catch { /* closed */ }
 Deno.serve(handler);

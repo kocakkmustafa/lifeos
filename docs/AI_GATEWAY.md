@@ -184,11 +184,15 @@ Rules the code and tests hold:
   source of scope. The server derives two things itself: a **floor per task type**
   (LIFE-194, below) and a conservative **reading of the text** (YENI-12,
   `ai-gateway/data_class.ts`: Turkish and English health/finance terms in the
-  message and the history turns; text and terms are folded to ASCII first, so
-  "maas ve borc" is read, and short terms match from a word start only).
+  message and the history turns, user and assistant; text and terms are folded
+  first: compatibility forms such as fullwidth letters become ASCII, accents and
+  other combining marks, zero-width and soft-hyphen characters are dropped, and
+  common Cyrillic/Greek look-alike letters read as Latin, so "maas ve borc" and
+  "sаlary" with a Cyrillic "а" are read; terms match from a word start).
   The text reading is **off by default**: it runs only when the operator sets the
-  Edge secret `AI_TEXT_CLASS_DETECT` to `1` or `true` (off = the task floor and the
-  declaration only, as before; an error reading the switch counts as off).
+  Edge secret `AI_TEXT_CLASS_DETECT` to `1` or `true` (any case, surrounding spaces
+  ignored; any other value or none = off, i.e. the task floor and the declaration
+  only, as before; an error reading the switch counts as off).
   When on, the request needs `normal`, every class of its
   task's floor, every class found in the text, and the declared class. The
   client's `sensitivity` and the text reading can only **raise** that set;
@@ -199,7 +203,10 @@ Rules the code and tests hold:
   never the text or the matched term. `relationships` and other
   languages are not read from the text: there the declaration and the floor still
   decide, and the client contract (LIFE-155/108) must label by the record's
-  class. The term list is a heuristic; a false positive refuses (safe direction).
+  class. The term list is a heuristic that catches common cases, **not a
+  guarantee**: words outside the list, terms spelled apart ("s-a-l-a-r-y") or
+  letters outside the look-alike table pass under the floor and the declaration,
+  which stay the real contract. A false positive refuses (safe direction).
 - Withdrawal stops the next request, not one already in flight: consent is read
   before `reserve`, and a provider call may run up to 20 s afterwards.
 - A client must send `PUT` and `DELETE` one after the other (await the first); the
@@ -277,8 +284,9 @@ Z-Report and the narrative path (the current client does not call `PUT`, sends n
 `sensitivity` and, until LIFE-193, turns every 403 into the paywall). `ask` is not
 affected by the task floor; with the text reading switched on (`AI_TEXT_CLASS_DETECT`,
 default off, YENI-12) an `ask` that carries health/finance terms needs the same
-class, and the current client shows that 403 as a generic "unavailable" message
-(client mapping and consent card: LIFE-218), so the switch stays off until then. `GET` reports the granted scope but not the floor, so the 2.0 client has
+class. The client reads `missing` and opens the contextual consent card on the
+chat, journal entry and Z-Report screens (LIFE-218, merged); the switch is turned
+on as an operator step (H1) once a build with that card has reached users. `GET` reports the granted scope but not the floor, so the 2.0 client has
 to hard-code "extraction = normal + health + finance" in its consent screen (contract
 line to LIFE-155/193). An optional, backward-compatible `taskFloor` field in the `GET`
 answer would remove that duplication; it is not part of this change.
