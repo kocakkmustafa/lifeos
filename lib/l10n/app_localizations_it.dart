@@ -149,6 +149,99 @@ class AppLocalizationsIt extends AppLocalizations {
       'Riserva un blocco di concentrazione adatto alla tua giornata.';
 
   @override
+  String get rutinStringsRoutinesTitle => 'My routines';
+
+  @override
+  String get rutinStringsRoutineScreenTitle => 'Routine';
+
+  @override
+  String get rutinStringsRoutinesTodayLabel => 'Today';
+
+  @override
+  String get rutinStringsRoutinesTodayCaption => 'routines completed';
+
+  @override
+  String get rutinStringsRoutinesTodayNoRoutine => 'No routines for today';
+
+  @override
+  String get rutinStringsRoutineDoneToday => 'Done today';
+
+  @override
+  String get rutinStringsRoutineWaitingToday => 'Waiting today';
+
+  @override
+  String rutinStringsRoutineLast7(String pct) {
+    return 'last 7 days $pct';
+  }
+
+  @override
+  String get rutinStringsRoutineMarkDone => 'Complete today';
+
+  @override
+  String rutinStringsRoutineMarkDoneFor(String name) {
+    return 'Complete $name today';
+  }
+
+  @override
+  String get rutinStringsRoutineMarkedDone => 'Completed';
+
+  @override
+  String get rutinStringsRoutinesInsightsLink => 'Routine insights';
+
+  @override
+  String get rutinStringsRoutinesEmptyTitle => 'No routines yet';
+
+  @override
+  String get rutinStringsRoutinesEmptyBody =>
+      'You have no saved routines. They will be listed here once they exist.';
+
+  @override
+  String get rutinStringsRoutinesCountSuffix => 'routines';
+
+  @override
+  String get rutinStringsInsightsTitle => 'Routine insights';
+
+  @override
+  String get rutinStringsInsightsConsistency => 'Consistency';
+
+  @override
+  String get rutinStringsInsightsConsistencyCaption =>
+      'last 30 days, average per routine';
+
+  @override
+  String get rutinStringsInsightsStatActive => 'Active routines';
+
+  @override
+  String get rutinStringsInsightsStatLast30 => 'Last 30 days';
+
+  @override
+  String get rutinStringsInsightsStatTotal => 'Total';
+
+  @override
+  String get rutinStringsInsightTag => 'Insight';
+
+  @override
+  String rutinStringsInsightTop(String name, int n) {
+    return 'Your most completed routine in the last 30 days: $name ($n days).';
+  }
+
+  @override
+  String rutinStringsInsightWeekday(String day) {
+    return 'Your strongest weekday: $day.';
+  }
+
+  @override
+  String get rutinStringsInsightsModulesTitle => 'By area';
+
+  @override
+  String rutinStringsInsightsModuleValue(int count, String pct) {
+    return '$count completions · $pct';
+  }
+
+  @override
+  String get rutinStringsInsightsHealthTitle => 'Health data';
+
+  @override
   String get routinesSuggestFinanceWeeklyHeadline =>
       'Domenica 20:00 — revisione settimanale';
 
