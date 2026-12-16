@@ -212,6 +212,45 @@ void main() {
     },
   );
 
+  test(
+    'yankı: lag 7 ilişkisi komşu gecikmelerde de görünse çift başına tek kart',
+    () async {
+      // Yavaş değişen (özilintili) x; y(d+7) = x(d). Komşu lag'ler de güçlü
+      // ilişkili çıkar; ekranda/bellekte çift için yalnız bir lag>=2 kartı.
+      final rng = math.Random(71);
+      const n = 60;
+      final x = <double>[];
+      var cur = 0.0;
+      for (var i = 0; i < n; i++) {
+        cur = 0.8 * cur + _gauss(rng);
+        x.add(cur);
+      }
+      final y = [
+        for (var i = 0; i < n; i++)
+          i < 7 ? _gauss(rng) : x[i - 7] + 0.2 * _gauss(rng),
+      ];
+      final repo = await _repoFrom({'x': _series(x), 'y': _series(y)});
+      final scan = await BrainInsightService(repo).scanV2(['x', 'y']);
+      final late = scan.insights.where((i) => i.lagDays >= 2).toList();
+      expect(late.length, lessThanOrEqualTo(1));
+    },
+  );
+
+  test(
+    'haftalık döngü: lag 0 kartı olan çifte lag 7 yankı kartı eklenmez',
+    () async {
+      final rng = math.Random(77);
+      const n = 56;
+      double week(int i) => i % 7 >= 5 ? 2.0 : 0.0;
+      final a = [for (var i = 0; i < n; i++) week(i) + 0.3 * _gauss(rng)];
+      final b = [for (var i = 0; i < n; i++) week(i) + 0.3 * _gauss(rng)];
+      final repo = await _repoFrom({'a': _series(a), 'b': _series(b)});
+      final scan = await BrainInsightService(repo).scanV2(['a', 'b']);
+      expect(scan.insights.where((i) => i.lagDays == 0), isNotEmpty);
+      expect(scan.insights.where((i) => i.lagDays >= 2), isEmpty);
+    },
+  );
+
   test('aile aynı kod yolundan: 0–7 ailesi 0–2 ailesinin üst kümesi', () {
     final rng = math.Random(5);
     final series = _nullSeries(rng, days);

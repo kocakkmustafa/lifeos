@@ -279,6 +279,8 @@ class BrainInsightService {
       }
     }
 
+    _dedupeLateLags(insights);
+
     insights.sort((x, y) {
       if (x.crossesFinance != y.crossesFinance) {
         return x.crossesFinance ? -1 : 1;
@@ -290,6 +292,36 @@ class BrainInsightService {
       insights: insights,
       pending: pending.take(maxPending).toList(),
     );
+  }
+
+  /// LIFE-119a: Gecikmeli (lag >= 2) kartlar aynı ilişkinin yankısı olmasın.
+  /// Sıralı olmayan çiftte lag 0/1 kartı varsa o çiftin lag >= 2 kartları
+  /// atılır (özilinti / haftalık döngü yankısı). Yoksa çift başına yalnız en
+  /// düşük q'lu (eşitlikte en büyük |r|) tek lag >= 2 kartı kalır. Lag 0/1
+  /// kartlarına dokunulmaz.
+  static void _dedupeLateLags(List<CrossMetricInsight> insights) {
+    String pair(CrossMetricInsight i) =>
+        ([i.metricA, i.metricB]..sort()).join('\u0000');
+    final early = {
+      for (final i in insights)
+        if (i.lagDays < 2) pair(i),
+    };
+    final best = <String, CrossMetricInsight>{};
+    for (final i in insights) {
+      if (i.lagDays < 2) continue;
+      final k = pair(i);
+      if (early.contains(k)) continue;
+      final cur = best[k];
+      if (cur == null) {
+        best[k] = i;
+        continue;
+      }
+      final qi = i.confidence?.q ?? double.infinity;
+      final qc = cur.confidence?.q ?? double.infinity;
+      if (qi < qc || (qi == qc && i.r.abs() > cur.r.abs())) best[k] = i;
+    }
+    final keep = best.values.toSet();
+    insights.removeWhere((i) => i.lagDays >= 2 && !keep.contains(i));
   }
 
   static String _familyKey(String a, String b, int lag) =>
