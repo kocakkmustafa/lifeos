@@ -282,6 +282,7 @@ class _QuickAddScreenState extends ConsumerState<QuickAddScreen> {
   }
 
   void _showWriteError(BuildContext context) {
+    ScaffoldMessenger.of(context).hideCurrentSnackBar();
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Semantics(

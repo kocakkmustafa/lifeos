@@ -63,6 +63,7 @@ class _EditForm extends ConsumerStatefulWidget {
 class _EditFormState extends ConsumerState<_EditForm> {
   late Map<String, bool> _values;
   final _searchController = TextEditingController();
+  bool _saving = false;
 
   @override
   void initState() {
@@ -200,29 +201,43 @@ class _EditFormState extends ConsumerState<_EditForm> {
             ),
           ),
           onPressed: () async {
-            final ok = await _tryWrite(() async {
-              for (final category in widget.categories) {
-                if (category.valueType == CategoryValueType.numeric ||
-                    category.valueType == CategoryValueType.scale ||
-                    category.valueType == CategoryValueType.text) {
-                  continue;
-                }
-                final value = _values[category.id] ?? false;
-                if (value) {
-                  await CategoryEntryWriter.addEntry(
-                    categoryId: category.id,
-                    date: date,
-                    value: 1.0,
-                    source: 'manual',
-                  );
-                } else {
-                  await CategoryEntryWriter.deleteEntry(
-                    categoryId: category.id,
-                    dateKey: widget.dateKey,
-                  );
-                }
-              }
-            });
+            if (_saving) return;
+            _saving = true;
+            var wrote = false;
+            final bool ok;
+            try {
+              ok = await _tryWrite(
+                () async {
+                  for (final category in widget.categories) {
+                    if (category.valueType == CategoryValueType.numeric ||
+                        category.valueType == CategoryValueType.scale ||
+                        category.valueType == CategoryValueType.text) {
+                      continue;
+                    }
+                    final value = _values[category.id] ?? false;
+                    if (value) {
+                      await CategoryEntryWriter.addEntry(
+                        categoryId: category.id,
+                        date: date,
+                        value: 1.0,
+                        source: 'manual',
+                      );
+                    } else {
+                      await CategoryEntryWriter.deleteEntry(
+                        categoryId: category.id,
+                        dateKey: widget.dateKey,
+                      );
+                    }
+                    wrote = true;
+                  }
+                },
+                onFail: () {
+                  if (wrote) ref.read(appRefreshProvider.notifier).bump();
+                },
+              );
+            } finally {
+              _saving = false;
+            }
             if (ok) widget.onSave();
           },
           child: Text(AppLocalizations.of(context)!.logEditSaveButton),
@@ -294,13 +309,23 @@ class _EditFormState extends ConsumerState<_EditForm> {
   /// Yazımı dener; hata atarsa (kapı StateError dahil) yutmaz: kullanıcıya
   /// genel hata gösterir ve false döner (çağıran başarı yoluna gitmez).
   /// İstisna ayrıntısı gösterilmez/loglanmaz; yalnız tür adı.
-  Future<bool> _tryWrite(Future<void> Function() write) async {
+  ///
+  /// Yalnız `StateError` ve `Exception` yakalanır; diğer `Error`'lar (TypeError
+  /// vb.) yeniden atılır (çökme raporlaması). [onFail] hata ekranından önce
+  /// çalışır (kısmi başarıda yenileme için).
+  Future<bool> _tryWrite(
+    Future<void> Function() write, {
+    VoidCallback? onFail,
+  }) async {
     try {
       await write();
       return true;
     } catch (e) {
+      if (e is! StateError && e is! Exception) rethrow;
       debugPrint('log_edit: save failed (${e.runtimeType})');
       if (mounted) {
+        onFail?.call();
+        ScaffoldMessenger.of(context).hideCurrentSnackBar();
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Semantics(

@@ -166,6 +166,8 @@ class QuickAddController extends Notifier<QuickAddState> {
     try {
       return await _addOne(tracker: tracker, date: date);
     } catch (e) {
+      // Yalnız StateError/Exception; diğer Error'lar (TypeError vb.) yayılır.
+      if (e is! StateError && e is! Exception) rethrow;
       // Ayrıntı/değer loglanmaz ve gösterilmez; yalnız tür adı.
       debugPrint('quick_add: write failed (${e.runtimeType})');
       return const QuickAddResult(
