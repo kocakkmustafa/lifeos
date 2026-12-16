@@ -24771,6 +24771,234 @@ abstract class AppLocalizations {
   /// **'Entries'**
   String get benStringsLogsEntriesSection;
 
+  /// Title of the gratitude journal screen.
+  ///
+  /// In en, this message translates to:
+  /// **'Gratitude journal'**
+  String get yasamStringsGratitudeScreenTitle;
+
+  /// Gratitude journal: label of the last-week strip.
+  ///
+  /// In en, this message translates to:
+  /// **'Last 7 days'**
+  String get yasamStringsGratitudeWeekLabel;
+
+  /// Gratitude journal: number of notes (no plural form, as before).
+  ///
+  /// In en, this message translates to:
+  /// **'{n} notes'**
+  String yasamStringsGratitudeNoteCount(int n);
+
+  /// Gratitude journal: day label for yesterday.
+  ///
+  /// In en, this message translates to:
+  /// **'Yesterday'**
+  String get yasamStringsGratitudeYesterday;
+
+  /// Gratitude journal: shown when there are no notes.
+  ///
+  /// In en, this message translates to:
+  /// **'No gratitude notes yet.'**
+  String get yasamStringsGratitudeEmpty;
+
+  /// Title of the meditation screen.
+  ///
+  /// In en, this message translates to:
+  /// **'Meditation'**
+  String get yasamStringsMeditationScreenTitle;
+
+  /// Title of the breathing screen.
+  ///
+  /// In en, this message translates to:
+  /// **'Breathing'**
+  String get yasamStringsBreathingScreenTitle;
+
+  /// Title of the lifestyle activities screen.
+  ///
+  /// In en, this message translates to:
+  /// **'Lifestyle activities'**
+  String get yasamStringsLifestyleActivitiesTitle;
+
+  /// Lifestyle activity status: not started.
+  ///
+  /// In en, this message translates to:
+  /// **'To do'**
+  String get yasamStringsStatusTodo;
+
+  /// Lifestyle activity status: in progress.
+  ///
+  /// In en, this message translates to:
+  /// **'In progress'**
+  String get yasamStringsStatusInProgress;
+
+  /// Lifestyle activity status: completed.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get yasamStringsStatusCompleted;
+
+  /// Lifestyle activity status: dropped.
+  ///
+  /// In en, this message translates to:
+  /// **'Dropped'**
+  String get yasamStringsStatusDropped;
+
+  /// Lifestyle journal: shown when today has no entry.
+  ///
+  /// In en, this message translates to:
+  /// **'No entry for today.'**
+  String get yasamStringsJournalNoEntry;
+
+  /// Lifestyle journal: section of recent entries.
+  ///
+  /// In en, this message translates to:
+  /// **'Recent entries'**
+  String get yasamStringsJournalRecent;
+
+  /// Lifestyle journal field: caffeine in cups.
+  ///
+  /// In en, this message translates to:
+  /// **'Caffeine (cups)'**
+  String get yasamStringsJournalCaffeine;
+
+  /// Lifestyle journal field: alcohol in units.
+  ///
+  /// In en, this message translates to:
+  /// **'Alcohol (units)'**
+  String get yasamStringsJournalAlcohol;
+
+  /// Lifestyle journal field: screen time.
+  ///
+  /// In en, this message translates to:
+  /// **'Screen time'**
+  String get yasamStringsJournalScreen;
+
+  /// Lifestyle journal field: time spent outdoors.
+  ///
+  /// In en, this message translates to:
+  /// **'Time outdoors'**
+  String get yasamStringsJournalOutdoor;
+
+  /// Lifestyle journal field: social contacts.
+  ///
+  /// In en, this message translates to:
+  /// **'Social contacts'**
+  String get yasamStringsJournalSocial;
+
+  /// Lifestyle journal field: stress level.
+  ///
+  /// In en, this message translates to:
+  /// **'Stress level'**
+  String get yasamStringsJournalStress;
+
+  /// Lifestyle journal field: free note.
+  ///
+  /// In en, this message translates to:
+  /// **'Note'**
+  String get yasamStringsJournalNotes;
+
+  /// Short duration under one hour.
+  ///
+  /// In en, this message translates to:
+  /// **'{m} min'**
+  String yasamStringsMinutesShort(int m);
+
+  /// Short duration in hours and remaining minutes.
+  ///
+  /// In en, this message translates to:
+  /// **'{h}h {r} min'**
+  String yasamStringsHoursMinutesShort(int h, int r);
+
+  /// Short duration in whole hours.
+  ///
+  /// In en, this message translates to:
+  /// **'{h}h'**
+  String yasamStringsHoursShort(int h);
+
+  /// Title of the character screen.
+  ///
+  /// In en, this message translates to:
+  /// **'Character'**
+  String get yasamStringsCharacterScreenTitle;
+
+  /// Title of the vision screen.
+  ///
+  /// In en, this message translates to:
+  /// **'Vision'**
+  String get yasamStringsVisionScreenTitle;
+
+  /// Vision screen: shown when no vision is written for the horizon.
+  ///
+  /// In en, this message translates to:
+  /// **'No vision written yet.'**
+  String get yasamStringsVisionEmpty;
+
+  /// Vision life area: health.
+  ///
+  /// In en, this message translates to:
+  /// **'Health'**
+  String get yasamStringsAreaHealth;
+
+  /// Vision life area: money.
+  ///
+  /// In en, this message translates to:
+  /// **'Money'**
+  String get yasamStringsAreaWealth;
+
+  /// Vision life area: relationships.
+  ///
+  /// In en, this message translates to:
+  /// **'Relationships'**
+  String get yasamStringsAreaRelationships;
+
+  /// Vision life area: personal growth.
+  ///
+  /// In en, this message translates to:
+  /// **'Growth'**
+  String get yasamStringsAreaGrowth;
+
+  /// Vision life area: contribution.
+  ///
+  /// In en, this message translates to:
+  /// **'Contribution'**
+  String get yasamStringsAreaContribution;
+
+  /// Vision life area: lifestyle.
+  ///
+  /// In en, this message translates to:
+  /// **'Lifestyle'**
+  String get yasamStringsAreaLifestyle;
+
+  /// Title of the project detail screen.
+  ///
+  /// In en, this message translates to:
+  /// **'Project'**
+  String get yasamStringsProjectScreenTitle;
+
+  /// Project detail: shown when the project has no steps.
+  ///
+  /// In en, this message translates to:
+  /// **'No steps yet.'**
+  String get yasamStringsProjectNoSteps;
+
+  /// Project detail: steps section label.
+  ///
+  /// In en, this message translates to:
+  /// **'Steps'**
+  String get yasamStringsProjectSteps;
+
+  /// Title of the freedom calculator screen.
+  ///
+  /// In en, this message translates to:
+  /// **'Freedom calculator'**
+  String get yasamStringsFreedomScreenTitle;
+
+  /// Template library: note that applying templates by chat is not available yet.
+  ///
+  /// In en, this message translates to:
+  /// **'Applying a template by chat is coming soon.'**
+  String get yasamStringsTemplatesChatHint;
+
   /// No description provided for @financeForecastTitle.
   ///
   /// In en, this message translates to:
