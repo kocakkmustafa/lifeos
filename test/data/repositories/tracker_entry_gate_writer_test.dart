@@ -500,6 +500,12 @@ void main() {
     );
     final copies = HiveService.readTrackerEntries().where((m) => m['id'] != id);
     expect(copies, isEmpty);
+    // Hata kaynaktan değil kapıdan: kaynak hâlâ silinmiş durumda ve kopyanın
+    // create satırı geri alınmış.
+    expect(HiveService.readEntry(id)!['isDeleted'], true);
+    final rolled = await exec.journalByStatus(JournalStatus.rolledBack);
+    expect(rolled.map((r) => r.op), [WriteOp.create]);
+    expect(rolled.single.recordId, isNot(id));
   });
 }
 
