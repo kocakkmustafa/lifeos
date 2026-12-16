@@ -266,4 +266,80 @@ void main() {
       expect(await applied(), isEmpty);
     });
   });
+
+  group('undo copy does not outlive the purge (real journal + real erase)', () {
+    Future<int> undoBytes(String id) async {
+      final rows = await (db.select(
+        db.writeJournals,
+      )..where((t) => t.recordId.equals(id))).get();
+      return rows.fold<int>(0, (n, r) => n + r.inverseEnc.length);
+    }
+
+    void realHandler() {
+      RecordErasureHook.handler = (id) async {
+        await DriftWriteJournalStore(db).eraseInverseForRecord(id);
+      };
+    }
+
+    test('(a) after a normal permanent delete the delete row undo bytes are '
+        'empty', () async {
+      realHandler();
+      TrackerEntryGateWriter.executor = exec;
+      await seed('tracker', 'tr-1');
+      await seed('entry', 'e-1');
+      await TrackerErasureService.deleteArchived(['tr-1']);
+      final rows = await db.select(db.writeJournals).get();
+      expect(rows.where((r) => r.op == WriteOp.delete.name), isNotEmpty);
+      expect(await undoBytes('tr-1'), 0);
+      expect(await undoBytes('e-1'), 0);
+    });
+
+    test('(b) crash window: applied delete row with undo bytes, Hive row '
+        'gone, marker present -> the next purge empties the bytes', () async {
+      realHandler();
+      TrackerEntryGateWriter.executor = exec;
+      await seed('entry', 'e-gone');
+      // Delete through the gate but never call erased (process died).
+      await TrackerErasureGateWriter.delete('entry', 'e-gone', scope: 'user-a');
+      await HiveService.writePermanentErasures({'e-gone': 'entry'});
+      expect(read('entry', 'e-gone'), isNull);
+      expect(await undoBytes('e-gone'), greaterThan(0));
+      await seed('tracker', 'tr-2');
+      await TrackerErasureService.deleteArchived(['tr-2']);
+      expect(await undoBytes('e-gone'), 0);
+    });
+
+    test('(c) marking the journal row fails: StateError, erased still '
+        'called for that id', () async {
+      realHandler();
+      final calls = <String>[];
+      final inner = RecordErasureHook.handler!;
+      RecordErasureHook.handler = (id) async {
+        calls.add(id);
+        await inner(id);
+      };
+      TrackerEntryGateWriter.executor = _FailApplied(exec);
+      await seed('tracker', 'tr-1');
+      await expectLater(
+        TrackerErasureService.deleteArchived(['tr-1']),
+        throwsA(isA<StateError>()),
+      );
+      expect(calls, contains('tr-1'));
+      expect(await undoBytes('tr-1'), 0);
+    });
+  });
+}
+
+/// Marking a journal row `applied` fails after the delete step was applied.
+class _FailApplied extends DriftJournalExecutor {
+  _FailApplied(DriftJournalExecutor e)
+    : super(journal: e.journal, data: e.data, inverseCipher: e.inverseCipher!);
+
+  @override
+  Future<void> putJournal(JournalEntry entry) {
+    if (entry.status == JournalStatus.applied) {
+      throw Exception('mark applied failed');
+    }
+    return super.putJournal(entry);
+  }
 }

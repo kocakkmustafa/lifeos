@@ -63,7 +63,9 @@ abstract final class TrackerErasureGateWriter {
       final ex = TrackerEntryGateWriter.executor;
       Future<void> direct() =>
           HiveService.deleteTrackerRecordInScope(box, scope, id);
-      if (ex == null) {
+      // Targets the gate would refuse (`::`, over-long key, empty id) keep the
+      // old direct delete: such a row must not block the purge forever.
+      if (ex == null || !_gateable(scope, id)) {
         return RecordWriteLock.run<void>([id], () async {
           check();
           await direct();
@@ -83,4 +85,12 @@ abstract final class TrackerErasureGateWriter {
       );
     });
   }
+
+  /// Mirrors `WriteGate.planHive` / `TrackerHiveExecutor` target rules.
+  static bool _gateable(String scope, String id) =>
+      scope.isNotEmpty &&
+      id.trim().isNotEmpty &&
+      !scope.contains('::') &&
+      !id.contains('::') &&
+      '$scope::$id'.length <= 255;
 }
