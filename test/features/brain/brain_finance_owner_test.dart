@@ -1,6 +1,7 @@
 // A/1 finance isolation inside the device-global brain graph. Synthetic only.
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lifeos/core/services/scope_service.dart';
+import 'package:lifeos/core/storage/record_erasure_hook.dart';
 import 'package:lifeos/domain/compute/quick_capture_parser.dart';
 import 'package:lifeos/features/brain/capture_brain_bridge.dart';
 import 'package:lifeos/features/brain/data/brain_store.dart';
@@ -103,6 +104,41 @@ void main() {
         ),
         throwsA(isA<FinanceOwnerMutationDenied>()),
       );
+    },
+  );
+
+  test(
+    'spending removeCell: foreign no-op without erased; own/stamped erases',
+    () async {
+      final erased = <String>[];
+      RecordErasureHook.handler = (id) async => erased.add(id);
+      addTearDown(() => RecordErasureHook.handler = null);
+      ScopeService.setCurrentUserId('synthetic-a');
+      await ingest(10);
+      const aId = 'spending:acct:synthetic-a:2026-10-21';
+      ScopeService.setCurrentUserId('synthetic-b');
+      final b = store.session.repository;
+      for (final id in [aId, 'spending:2026-10-21']) {
+        await b.removeCell(id);
+        expect(await repo.cellById(id), isNotNull);
+      }
+      expect(erased, isEmpty);
+      ScopeService.setCurrentUserId('synthetic-a');
+      await store.session.repository.removeCell(aId);
+      expect(await repo.cellById(aId), isNull);
+      expect(erased, [aId]);
+      // Damgalı ama kind'i spending olmayan kendi hücre de silinir.
+      const stamped = 'other:stamped';
+      await repo.upsertCell(
+        _cell(
+          stamped,
+          kind: 'spending',
+          data: {'value': 1, 'financeOwnerRef': 'acct:synthetic-a'},
+        ),
+      );
+      await store.session.repository.removeCell(stamped);
+      expect(await repo.cellById(stamped), isNull);
+      expect(erased, [aId, stamped]);
     },
   );
 
