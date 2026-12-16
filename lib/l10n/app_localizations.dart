@@ -2461,6 +2461,144 @@ abstract class AppLocalizations {
   /// **'TODAY\'S PHASE'**
   String get brainCycleTodaysPhase;
 
+  /// Blood test: caption with the date of the latest test.
+  ///
+  /// In en, this message translates to:
+  /// **'Latest test · {date}'**
+  String saglikDetayStringsBloodLastTest(String date);
+
+  /// Blood test: word after the count of values.
+  ///
+  /// In en, this message translates to:
+  /// **'values'**
+  String get saglikDetayStringsBloodValuesWord;
+
+  /// Blood test: reference range of a value.
+  ///
+  /// In en, this message translates to:
+  /// **'reference {low}–{high} {unit}'**
+  String saglikDetayStringsBloodReference(String low, String high, String unit);
+
+  /// Blood test: heading for the selected value.
+  ///
+  /// In en, this message translates to:
+  /// **'This value'**
+  String get saglikDetayStringsThisValue;
+
+  /// Blood test: tag advising to consult a doctor.
+  ///
+  /// In en, this message translates to:
+  /// **'Talk to a doctor'**
+  String get saglikDetayStringsConsultTag;
+
+  /// Recovery screen: hero label for today.
+  ///
+  /// In en, this message translates to:
+  /// **'Recovery · today'**
+  String get saglikDetayStringsRecoveryToday;
+
+  /// Recovery screen: factors section label.
+  ///
+  /// In en, this message translates to:
+  /// **'Factors'**
+  String get saglikDetayStringsFactors;
+
+  /// Recovery screen: empty state body.
+  ///
+  /// In en, this message translates to:
+  /// **'Recovery appears here once sleep, HRV or heart-rate data is available.'**
+  String get saglikDetayStringsRecoveryEmptyBody;
+
+  /// Stress screen: shown when there are no daily entries.
+  ///
+  /// In en, this message translates to:
+  /// **'No stress entries yet.'**
+  String get saglikDetayStringsStressDailyEmpty;
+
+  /// Health analysis: hero label.
+  ///
+  /// In en, this message translates to:
+  /// **'Analysis · latest'**
+  String get saglikDetayStringsAnalysisHeroLabel;
+
+  /// Health analysis: hero caption with performance and nutrition/metabolic insight counts.
+  ///
+  /// In en, this message translates to:
+  /// **'{perf} performance · {def} nutrition and metabolic'**
+  String saglikDetayStringsAnalysisHeroCaption(int perf, int def);
+
+  /// Health analysis: word after the insight count.
+  ///
+  /// In en, this message translates to:
+  /// **'insights'**
+  String get saglikDetayStringsAnalysisCountWord;
+
+  /// Insight severity: alert.
+  ///
+  /// In en, this message translates to:
+  /// **'Alert'**
+  String get saglikDetayStringsSeverityAlert;
+
+  /// Insight severity: warning.
+  ///
+  /// In en, this message translates to:
+  /// **'Attention'**
+  String get saglikDetayStringsSeverityWarning;
+
+  /// Insight severity: nudge.
+  ///
+  /// In en, this message translates to:
+  /// **'Suggestion'**
+  String get saglikDetayStringsSeverityNudge;
+
+  /// Insight severity: info.
+  ///
+  /// In en, this message translates to:
+  /// **'Info'**
+  String get saglikDetayStringsSeverityInfo;
+
+  /// My program: training tab.
+  ///
+  /// In en, this message translates to:
+  /// **'Training'**
+  String get saglikDetayStringsProgramTrainingTab;
+
+  /// My program: nutrition tab.
+  ///
+  /// In en, this message translates to:
+  /// **'Nutrition'**
+  String get saglikDetayStringsProgramNutritionTab;
+
+  /// My program: medication tab.
+  ///
+  /// In en, this message translates to:
+  /// **'Meds'**
+  String get saglikDetayStringsProgramMedsTab;
+
+  /// My program: routine tab.
+  ///
+  /// In en, this message translates to:
+  /// **'Routine'**
+  String get saglikDetayStringsProgramRoutineTab;
+
+  /// My program: note that the screen is read-only.
+  ///
+  /// In en, this message translates to:
+  /// **'This screen shows your saved program. Changing it by chat is coming soon.'**
+  String get saglikDetayStringsProgramReadOnlyNote;
+
+  /// My program: active status.
+  ///
+  /// In en, this message translates to:
+  /// **'Active'**
+  String get saglikDetayStringsProgramActive;
+
+  /// My program: paused status.
+  ///
+  /// In en, this message translates to:
+  /// **'Paused'**
+  String get saglikDetayStringsProgramPaused;
+
   /// No description provided for @brainCycleEdit.
   ///
   /// In en, this message translates to:
