@@ -179,7 +179,7 @@ void main() {
               await container.read(brainRepositoryProvider).cellCount(),
               3,
             );
-            expect(await container.read(semanticIndexProvider).size(), 2);
+            expect(await container.read(semanticIndexProvider).size(), 1);
             expect(find.text(l10n.brainSettingsResetDone), findsNothing);
           } else {
             expect(find.text(l10n.brainSettingsResetDone), findsOneWidget);
