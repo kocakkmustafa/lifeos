@@ -11,11 +11,38 @@
 library;
 
 import 'package:lifeos/core/storage/hive_service.dart';
+import 'package:lifeos/core/storage/record_write_lock.dart';
 import 'package:lifeos/data/repositories/tracker_entry_gate_writer.dart';
 import 'package:lifeos/domain/write_gate/write_types.dart';
 
 abstract final class TrackerPlanGateWriter {
   static const String kind = 'tracker_plan';
+
+  // Bu cihazda süren silmeler (kapsam::kimlik -> sayaç). `deletePlan` mezar
+  // taşını kilit DIŞINDA yazar; o pencerede gelen güncelleme süren silmeyi bayat
+  // mezar taşından ayıramaz. Silme başlamadan eklenir, `finally`'de çıkar.
+  static final Map<String, int> _deleting = {};
+
+  /// [body]'yi süren-silme işaretiyle çalıştırır (mezar taşı yazımından ÖNCE
+  /// çağrılmalı).
+  static Future<T> markDeleting<T>(
+    String scope,
+    String id,
+    Future<T> Function() body,
+  ) async {
+    final key = '$scope::$id';
+    _deleting[key] = (_deleting[key] ?? 0) + 1;
+    try {
+      return await body();
+    } finally {
+      final n = (_deleting[key] ?? 1) - 1;
+      if (n <= 0) {
+        _deleting.remove(key);
+      } else {
+        _deleting[key] = n;
+      }
+    }
+  }
 
   /// Plan silme (LIFE-099c2b9). Mezar taşını ÇAĞIRAN (`deletePlan`) önce
   /// yazar; bu yalnız içerik silmesidir. Kapı yokken eski yol
@@ -60,6 +87,37 @@ abstract final class TrackerPlanGateWriter {
     }
   }
 
+  /// LIFE-099c2b9 takip: plan HEM canlı HEM bizim cihazın mezar taşlı kalabilir
+  /// (silme hesap değişiminde düştü; mezar taşı yazıldıktan sonra süreç öldü;
+  /// yedekten geri yükleme ikisini birlikte yazdı). Kullanıcı planı DÜZENLİYOR:
+  /// son açık niyeti düzenlemedir; plan canlı görünür ve hiçbir veri
+  /// kaybedilmez, bu yüzden mezar taşı düşer ve plan yeniden düzenlenebilir olur.
+  /// Silinmiş (canlı satırı olmayan), kalıcı, başka cihazın ya da başka türün
+  /// mezar taşına DOKUNULMAZ (yazım eskisi gibi reddedilir). Kayıt kilidi
+  /// altında, hesap denetimi ve canlı satır/mezar taşı yeniden okuması kilit
+  /// İÇİNDE; hesap değiştiyse atlanır (yazım yine eskisi gibi reddedilir).
+  static Future<int?> _dropStaleOwnTombstone(String scope, String id) async {
+    final deviceId = await HiveService.getOrCreateDeviceId();
+    return RecordWriteLock.run<int?>([id], () async {
+      if (HiveService.currentScope() != scope) return null;
+      // Süren silme (mezar taşı yazıldı, kapı silmesi henüz değil) bayat
+      // sayılmaz: mezar taşı kalır, yazım eskisi gibi reddedilir.
+      if (_deleting.containsKey('$scope::$id')) return null;
+      final tomb = HiveService.readTombstoneInScope(scope, id);
+      if (tomb == null || tomb['permanent'] == true) return null;
+      if (tomb['entityType'] != kind || tomb['deviceId'] != deviceId) {
+        return null;
+      }
+      if (HiveService.readTrackerRecordInScope('tracker_plans', scope, id) ==
+          null) {
+        return null;
+      }
+      await HiveService.deleteTombstone(id);
+      final at = tomb['deletedAtEpochMs'];
+      return at is int ? at : null;
+    });
+  }
+
   /// [data] = `TrackerPlan.toMap()`. Kalıcı silinmiş kimlik/izci: StateError.
   static Future<void> write(
     String id,
@@ -89,6 +147,15 @@ abstract final class TrackerPlanGateWriter {
       trackerId: trackerId is String ? trackerId : null,
     )) {
       throw StateError('Record was permanently erased');
+    }
+    if (op == WriteOp.update) {
+      final droppedAt = await _dropStaleOwnTombstone(scope, id);
+      // Düşen mezar taşının bir kopyası zaten itilmiş olabilir: düzenleme ondan
+      // KESİN sonra damgalanır (LWW'de silmeyi yenmesi için).
+      final cur = data['updatedAtEpochMs'];
+      if (droppedAt != null && (cur is! int || cur <= droppedAt)) {
+        data = {...data, 'updatedAtEpochMs': droppedAt + 1};
+      }
     }
     // Giriş denetimi: günlük satırı açılmadan açık hata (kilit içi denetim de
     // ayrıca durur; bu yalnız erken ve temiz ret).
