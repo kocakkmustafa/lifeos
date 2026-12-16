@@ -343,21 +343,39 @@ export function createAppleHandler(deps: AppleDependencies) {
     const status = mapAppleStatus(payload.notificationType, payload.subtype);
     // A signed renewal info from another environment or another transaction
     // (or, if it names one, another bundle) can never supply the owner token.
-    const renewalTokenTrusted = !renewalInfo || (
-      renewalInfo.environment === data.environment &&
-      renewalInfo.originalTransactionId ===
-        transactionInfo.originalTransactionId &&
-      ((renewalInfo as { bundleId?: string }).bundleId === undefined ||
-        (renewalInfo as { bundleId?: string }).bundleId === deps.bundleId)
-    );
+    // YENI-76: such a renewal info is treated as absent: it supplies no
+    // grace period or auto-renew flag either, and it is not stored raw (it
+    // may carry a third account's token); only the rejection reasons are kept.
+    const renewalRejected: string[] = [];
+    if (renewalInfo) {
+      if (renewalInfo.environment !== data.environment) {
+        renewalRejected.push("environment");
+      }
+      if (
+        renewalInfo.originalTransactionId !==
+          transactionInfo.originalTransactionId
+      ) {
+        renewalRejected.push("original_transaction");
+      }
+      const renewalBundle = (renewalInfo as { bundleId?: string }).bundleId;
+      if (renewalBundle !== undefined && renewalBundle !== deps.bundleId) {
+        renewalRejected.push("bundle");
+      }
+    }
+    const renewalTrusted = renewalRejected.length === 0;
     const row = buildSubscriptionRow(
       payload,
       data.environment,
       transactionInfo,
-      renewalInfo,
+      renewalTrusted ? renewalInfo : null,
       status ?? "active",
-      renewalTokenTrusted,
     );
+    if (!renewalTrusted) {
+      row.raw_payload = {
+        ...(row.raw_payload as Record<string, unknown>),
+        renewalInfoRejected: renewalRejected,
+      };
+    }
 
     const seen = await deps.recordEvent(payload.notificationUUID, {
       userId: row.user_id,
