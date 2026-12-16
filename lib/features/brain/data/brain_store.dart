@@ -526,17 +526,26 @@ final class _SessionIndex implements SemanticIndex {
         final repo = session._store._repository;
         final owner = session._financeOwnerRef;
         final claimant = session._store._legacyClaimant?.call(owner);
-        final candidates = await _index.nearest(query, k: k * 3 + 8);
-        final visible = <ScoredId>[];
-        for (final candidate in candidates) {
-          final cell = await repo.cellById(candidate.id);
-          if (cell == null ||
-              !BrainCellOwnership.visibleTo(cell, owner, claimant)) {
-            continue;
+        // The raw index knows no owner, so its top candidates may all belong
+        // to other accounts (or be orphans). Widen the request until [k]
+        // visible results are found or the index has no more candidates:
+        // another account's vectors must neither hide this session's results
+        // nor show through the number of results returned.
+        var want = k * 3 + 8;
+        while (true) {
+          final candidates = await _index.nearest(query, k: want);
+          final visible = <ScoredId>[];
+          for (final candidate in candidates) {
+            final cell = await repo.cellById(candidate.id);
+            if (cell == null ||
+                !BrainCellOwnership.visibleTo(cell, owner, claimant)) {
+              continue;
+            }
+            visible.add(candidate);
+            if (visible.length == k) break;
           }
-          visible.add(candidate);
-          if (visible.length == k) break;
+          if (visible.length == k || candidates.length < want) return visible;
+          want *= 2;
         }
-        return visible;
       });
 }

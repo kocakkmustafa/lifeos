@@ -253,6 +253,20 @@ void main() {
       expect(await store.session.index.nearest([1, 0]), isEmpty);
     });
 
+    test('many closer vectors of A do not hide the result of B', () async {
+      ScopeService.setCurrentUserId('a');
+      // More than the first candidate window (k * 3 + 8 = 11 for k = 1).
+      for (var i = 0; i < 30; i++) {
+        await store.session.repository.upsertCell(_cell('habit:a$i'));
+        await store.session.index.put('habit:a$i', [1, 0]);
+      }
+      ScopeService.setCurrentUserId('b');
+      await store.session.repository.upsertCell(_cell('habit:b'));
+      await store.session.index.put('habit:b', [0.6, 0.8]);
+      final hits = await store.session.index.nearest([1, 0], k: 1);
+      expect(hits.map((c) => c.id).toList(), ['habit:b']);
+    });
+
     test(
       'purgeOwner removes owner vectors and orphans, keeps others',
       () async {
