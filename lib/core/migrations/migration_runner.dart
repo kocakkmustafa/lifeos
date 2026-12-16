@@ -3,6 +3,7 @@ import 'package:lifeos/core/domain/category_models.dart';
 import 'package:lifeos/core/health/data_self_check.dart';
 import 'package:lifeos/core/storage/hive_service.dart';
 import 'package:lifeos/core/storage/backup_lifecycle.dart';
+import 'package:lifeos/core/storage/record_write_lock.dart';
 
 class MigrationRunner {
   static const int CURRENT_SCHEMA_VERSION = 4;
@@ -143,8 +144,11 @@ class MigrationRunner {
         createdAtEpochMs: raw['createdAtEpochMs'] as int? ?? now,
         updatedAtEpochMs: raw['updatedAtEpochMs'] as int? ?? now,
       );
-      checkCurrent?.call();
-      await HiveService.writeTracker(id, tracker.toMap());
+      await _lockedWrite(
+        id,
+        checkCurrent,
+        () => HiveService.writeTracker(id, tracker.toMap()),
+      );
     }
 
     for (final raw in entries) {
@@ -173,8 +177,11 @@ class MigrationRunner {
         deviceId: raw['deviceId']?.toString(),
         isDeleted: raw['isDeleted'] as bool? ?? false,
       );
-      checkCurrent?.call();
-      await HiveService.writeTrackerEntry(id, entry.toMap());
+      await _lockedWrite(
+        id,
+        checkCurrent,
+        () => HiveService.writeTrackerEntry(id, entry.toMap()),
+      );
     }
   }
 
@@ -186,8 +193,7 @@ class MigrationRunner {
       final id = raw['id']?.toString();
       if (id == null) continue;
       final next = Map<String, dynamic>.from(raw)..['pinnedRank'] = null;
-      checkCurrent?.call();
-      await HiveService.writeTracker(id, next);
+      await _lockedWrite(id, checkCurrent, () => HiveService.writeTracker(id, next));
     }
   }
 
@@ -203,10 +209,20 @@ class MigrationRunner {
         next['targetDirection'] = 'atLeast';
       }
       if (!next.containsKey('aggregation')) next['aggregation'] = 'sum';
-      checkCurrent?.call();
-      await HiveService.writeTracker(id, next);
+      await _lockedWrite(id, checkCurrent, () => HiveService.writeTracker(id, next));
     }
   }
+
+  /// LIFE-099c2f1 (adlı muafiyet "göç"): kayıt kilidi + hesap denetimi kilit
+  /// İÇİNDE, yazımdan hemen önce; geri alma verisi yok.
+  static Future<void> _lockedWrite(
+    String id,
+    void Function()? checkCurrent,
+    Future<void> Function() write,
+  ) => RecordWriteLock.run<void>([id], () async {
+    checkCurrent?.call();
+    await write();
+  });
 
   static bool _isTrackerAlreadyMigrated(Map<String, dynamic> raw) {
     return raw.containsKey('sortOrder') ||
