@@ -302,6 +302,8 @@ void main() {
           'iOS dokunma hedefi': () => iOSTapTargetGuideline,
           'etiketli dokunma hedefi': () => labeledTapTargetGuideline,
           'metin karşıtlığı': () => stableTextContrastGuideline,
+          // Birleşmiş satırların (InkWell/ListTile) metinlerini de ölçer.
+          'tüm görünür metin karşıtlığı': () => allVisibleTextContrastGuideline,
         };
         for (final k in kilavuzlar.entries) {
           testWidgets(k.key, (t) async {
