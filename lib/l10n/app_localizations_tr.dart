@@ -3150,6 +3150,102 @@ class AppLocalizationsTr extends AppLocalizations {
   }
 
   @override
+  String get healthStringsTrainingSessions => 'Son seanslar';
+
+  @override
+  String get healthStringsTrainingEmpty => 'Henüz antrenman kaydı yok.';
+
+  @override
+  String get healthStringsBodyComposition => 'Vücut kompozisyonu';
+
+  @override
+  String get healthStringsBodyEmpty => 'Henüz vücut verisi yok.';
+
+  @override
+  String get healthStringsNutritionToday => 'Bugünün dengesi';
+
+  @override
+  String get healthStringsNutritionEmpty => 'Bugün öğün kaydı yok.';
+
+  @override
+  String get healthStringsMeals => 'Öğünler';
+
+  @override
+  String get healthStringsCalories => 'Kalori';
+
+  @override
+  String get healthStringsProtein => 'Protein';
+
+  @override
+  String get healthStringsCarbs => 'Karbonhidrat';
+
+  @override
+  String get healthStringsFat => 'Yağ';
+
+  @override
+  String healthStringsCaloriesOfTarget(int target) {
+    return 'Hedef $target kcal';
+  }
+
+  @override
+  String get healthStringsVitals => 'Vitaller';
+
+  @override
+  String get healthStringsVitalsEmpty => 'Henüz vital kaydı yok.';
+
+  @override
+  String get healthStringsMedsToday => 'Bugünün programı';
+
+  @override
+  String get healthStringsMedsEmpty => 'Bugün için ilaç yok.';
+
+  @override
+  String get healthStringsTaken => 'Alındı';
+
+  @override
+  String get healthStringsPending => 'Bekliyor';
+
+  @override
+  String get healthStringsSupplementStack => 'Takviye listesi';
+
+  @override
+  String get healthStringsChronicTitle => 'Kronik takip';
+
+  @override
+  String get healthStringsChronicIntro =>
+      'Düzenli ilaç, ölçüm ve tahlil takibin tek ekranda.';
+
+  @override
+  String get healthStringsBodyTitle => 'Vücut ölçüleri';
+
+  @override
+  String get healthStringsBodyRecords => 'Kayıtlar';
+
+  @override
+  String get healthStringsBodyNone => 'Henüz ölçüm yok.';
+
+  @override
+  String get healthStringsScoreTitle => 'Sağlık skoru';
+
+  @override
+  String get healthStringsComponents => 'Bileşenler';
+
+  @override
+  String get healthStringsHowTitle => 'Skor nasıl hesaplanıyor';
+
+  @override
+  String get healthStringsLowConfidence =>
+      'Güven düşük; skor eksik veriye dayanıyor.';
+
+  @override
+  String get healthStringsPssBody =>
+      'PSS-10\'u sohbette yanıtlarsın: 10 soruyu sırayla sorarım, sonda toplamı onayına sunarım. Başlatmak için sohbete \"PSS-10 yapalım\" yaz. Bu bir tanı ya da tıbbi yorum değildir.';
+
+  @override
+  String get healthStringsPssSafety =>
+      'Kendini çok bunalmış ya da güvende değil hissediyorsan sohbette yaz; destek yollarını gösteririz. Acil durumda yerel acil hattını ara.';
+
+  @override
   String homeMetricMinutesToday(Object minutes) {
     return '$minutes dk bugün';
   }
