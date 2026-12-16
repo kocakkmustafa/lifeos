@@ -18,6 +18,32 @@ import 'package:lifeos/domain/write_gate/write_types.dart';
 abstract final class TrackerPlanGateWriter {
   static const String kind = 'tracker_plan';
 
+  // Bu cihazda süren silmeler (kapsam::kimlik -> sayaç). `deletePlan` mezar
+  // taşını kilit DIŞINDA yazar; o pencerede gelen güncelleme süren silmeyi bayat
+  // mezar taşından ayıramaz. Silme başlamadan eklenir, `finally`'de çıkar.
+  static final Map<String, int> _deleting = {};
+
+  /// [body]'yi süren-silme işaretiyle çalıştırır (mezar taşı yazımından ÖNCE
+  /// çağrılmalı).
+  static Future<T> markDeleting<T>(
+    String scope,
+    String id,
+    Future<T> Function() body,
+  ) async {
+    final key = '$scope::$id';
+    _deleting[key] = (_deleting[key] ?? 0) + 1;
+    try {
+      return await body();
+    } finally {
+      final n = (_deleting[key] ?? 1) - 1;
+      if (n <= 0) {
+        _deleting.remove(key);
+      } else {
+        _deleting[key] = n;
+      }
+    }
+  }
+
   /// Plan silme (LIFE-099c2b9). Mezar taşını ÇAĞIRAN (`deletePlan`) önce
   /// yazar; bu yalnız içerik silmesidir. Kapı yokken eski yol
   /// (`HiveService.deleteTrackerPlan`, oturum kapsamı); bağlıyken günlüğe
@@ -70,18 +96,25 @@ abstract final class TrackerPlanGateWriter {
   /// mezar taşına DOKUNULMAZ (yazım eskisi gibi reddedilir). Kayıt kilidi
   /// altında, hesap denetimi ve canlı satır/mezar taşı yeniden okuması kilit
   /// İÇİNDE; hesap değiştiyse atlanır (yazım yine eskisi gibi reddedilir).
-  static Future<void> _dropStaleOwnTombstone(String scope, String id) async {
+  static Future<int?> _dropStaleOwnTombstone(String scope, String id) async {
     final deviceId = await HiveService.getOrCreateDeviceId();
-    await RecordWriteLock.run<void>([id], () async {
-      if (HiveService.currentScope() != scope) return;
+    return RecordWriteLock.run<int?>([id], () async {
+      if (HiveService.currentScope() != scope) return null;
+      // Süren silme (mezar taşı yazıldı, kapı silmesi henüz değil) bayat
+      // sayılmaz: mezar taşı kalır, yazım eskisi gibi reddedilir.
+      if (_deleting.containsKey('$scope::$id')) return null;
       final tomb = HiveService.readTombstoneInScope(scope, id);
-      if (tomb == null || tomb['permanent'] == true) return;
-      if (tomb['entityType'] != kind || tomb['deviceId'] != deviceId) return;
+      if (tomb == null || tomb['permanent'] == true) return null;
+      if (tomb['entityType'] != kind || tomb['deviceId'] != deviceId) {
+        return null;
+      }
       if (HiveService.readTrackerRecordInScope('tracker_plans', scope, id) ==
           null) {
-        return;
+        return null;
       }
       await HiveService.deleteTombstone(id);
+      final at = tomb['deletedAtEpochMs'];
+      return at is int ? at : null;
     });
   }
 
@@ -115,7 +148,15 @@ abstract final class TrackerPlanGateWriter {
     )) {
       throw StateError('Record was permanently erased');
     }
-    if (op == WriteOp.update) await _dropStaleOwnTombstone(scope, id);
+    if (op == WriteOp.update) {
+      final droppedAt = await _dropStaleOwnTombstone(scope, id);
+      // Düşen mezar taşının bir kopyası zaten itilmiş olabilir: düzenleme ondan
+      // KESİN sonra damgalanır (LWW'de silmeyi yenmesi için).
+      final cur = data['updatedAtEpochMs'];
+      if (droppedAt != null && (cur is! int || cur <= droppedAt)) {
+        data = {...data, 'updatedAtEpochMs': droppedAt + 1};
+      }
+    }
     // Giriş denetimi: günlük satırı açılmadan açık hata (kilit içi denetim de
     // ayrıca durur; bu yalnız erken ve temiz ret).
     if (HiveService.readTombstoneInScope(scope, id) != null) {

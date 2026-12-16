@@ -1,6 +1,7 @@
 // LIFE-099c2b6 — TrackerPlanWriter.upsertPlan tek yazma kapısından: kapı
 // bağlıyken günlük satırı `applied` olur ve plan doğru kapsamda kutuya yazılır;
 // kapı yokken eski doğrudan yol; rejected → doğrudan; rolledBack → StateError.
+import 'dart:async';
 import 'dart:io';
 import 'dart:typed_data';
 
@@ -469,6 +470,16 @@ void main() {
       await upsert(id: id, title: 'Düzenlendi');
       expect(HiveService.readTrackerPlan(id)!['title'], 'Düzenlendi');
       expect(HiveService.readTombstone(id), isNull);
+      expect(
+        (await applied()).any(
+          (r) =>
+              r.recordId == id &&
+              r.op == WriteOp.update &&
+              r.kind == TrackerPlanGateWriter.kind,
+        ),
+        isTrue,
+        reason: 'düzenleme kapıdan geçti (günlükte update/applied)',
+      );
     }
 
     test('durum 1: silme hesap değişiminde düştü (canlı plan + mezar taşı) → '
@@ -577,6 +588,62 @@ void main() {
       expect(HiveService.readTombstoneInScope('user-b', id), isNotNull);
       expect(HiveService.readTrackerPlan(id)!['title'], 'Plan');
     });
+
+    test(
+      'süren silme bayat sayılmaz: mezar taşı ile kapı silmesi arasında '
+      'gelen güncelleme reddedilir, mezar taşı kalır, silme tamamlanır',
+      () async {
+        TrackerEntryGateWriter.executor = exec;
+        final id = await seedPlan();
+        final gate = _GateDelete(exec);
+        TrackerEntryGateWriter.executor = gate;
+        final del = TrackerPlanWriter.deletePlan(id);
+        await gate.started.future; // mezar taşı yazıldı, satır hâlâ canlı
+        expect(HiveService.readTombstone(id), isNotNull);
+        expect(HiveService.readTrackerPlan(id), isNotNull);
+        await expectLater(upsert(id: id, title: 'Yarış'), throwsStateError);
+        expect(HiveService.readTombstone(id), isNotNull);
+        gate.release.complete();
+        await del;
+        expect(HiveService.readTrackerPlan(id), isNull);
+        expect(HiveService.readTombstone(id), isNotNull);
+      },
+    );
+
+    test('düzenleme düşen mezar taşından sonra damgalanır: gelecek damgalı '
+        'mezar taşı', () async {
+      TrackerEntryGateWriter.executor = exec;
+      final id = await seedPlan();
+      final future = DateTime.now().millisecondsSinceEpoch + 10 * 60 * 1000;
+      await HiveService.writeTombstoneRaw({
+        'id': id,
+        'entityType': 'tracker_plan',
+        'deletedAtEpochMs': future,
+        'deviceId': 'fixture-device',
+      });
+      await upsert(id: id, title: 'Sonra');
+      expect(HiveService.readTrackerPlan(id)!['updatedAtEpochMs'], future + 1);
+    });
+
+    test(
+      'düzenleme normal saati korur: mezar taşı eskiyse damga bumpsız',
+      () async {
+        TrackerEntryGateWriter.executor = exec;
+        final id = await seedPlan();
+        await HiveService.writeTombstoneRaw({
+          'id': id,
+          'entityType': 'tracker_plan',
+          'deletedAtEpochMs': 3,
+          'deviceId': 'fixture-device',
+        });
+        final before = DateTime.now().millisecondsSinceEpoch;
+        await upsert(id: id, title: 'Sonra');
+        expect(
+          HiveService.readTrackerPlan(id)!['updatedAtEpochMs'] as int,
+          greaterThanOrEqualTo(before),
+        );
+      },
+    );
 
     test('kapı yok (eski yol): mezar taşına dokunulmaz', () async {
       final id = await seedPlan();
@@ -761,5 +828,20 @@ class _SwitchThenDeleteBoom extends TrackerHiveExecutor {
     await super.delete(store, target);
     ScopeService.setCurrentUserId('user-b');
     throw Exception('boom');
+  }
+}
+
+/// Kapı silmesi [release] tamamlanana dek bekler ([started] önce tamamlanır).
+class _GateDelete extends DriftJournalExecutor {
+  _GateDelete(DriftJournalExecutor e)
+    : super(journal: e.journal, data: e.data, inverseCipher: e.inverseCipher!);
+  final started = Completer<void>();
+  final release = Completer<void>();
+
+  @override
+  Future<void> delete(StoreKind store, String target) async {
+    started.complete();
+    await release.future;
+    return super.delete(store, target);
   }
 }

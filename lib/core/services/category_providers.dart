@@ -665,7 +665,14 @@ class TrackerPlanWriter {
     SyncService.scheduleSync();
   }
 
-  static Future<void> deletePlan(String id) async {
+  static Future<void> deletePlan(String id) =>
+      TrackerPlanGateWriter.markDeleting(
+        HiveService.currentScope(),
+        id,
+        () => _deletePlan(id),
+      );
+
+  static Future<void> _deletePlan(String id) async {
     // Kapsam BAŞTA bir kez okunur: mezar taşı ve kapı silmesi aynı hesaba gider.
     final scope = HiveService.currentScope();
     final deviceId = await HiveService.getOrCreateDeviceId();
