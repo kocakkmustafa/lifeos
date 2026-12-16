@@ -385,3 +385,24 @@ List<LagTestResult> applyFdr(List<LagTestResult> tests) {
   }
   return out;
 }
+
+/// [InsightConfidence.high] düzeyinin sayısal ağırlığı.
+const double kHighConfidenceWeight = 0.9;
+
+/// [InsightConfidence.medium] düzeyinin sayısal ağırlığı.
+const double kMediumConfidenceWeight = 0.75;
+
+/// [InsightConfidence.low] düzeyinin sayısal ağırlığı.
+const double kLowConfidenceWeight = 0.6;
+
+/// LIFE-106 düzeyinin sayısal ağırlığı; kenar ve hafıza olgusunun ortak
+/// eşlemesi. null = ilişki FDR + gecikme kapısından geçmedi.
+double? confidenceWeight(LagTestResult? result) {
+  if (result == null || result.status != LagTestStatus.ok) return null;
+  return switch (result.level) {
+    InsightConfidence.high => kHighConfidenceWeight,
+    InsightConfidence.medium => kMediumConfidenceWeight,
+    InsightConfidence.low => kLowConfidenceWeight,
+    InsightConfidence.uncertain || InsightConfidence.insufficient => null,
+  };
+}

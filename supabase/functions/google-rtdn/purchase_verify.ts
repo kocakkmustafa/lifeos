@@ -250,12 +250,14 @@ export function createGoogleVerifyHandler(deps: GoogleVerifyDependencies) {
 
     if (alreadyBound && existing) {
       // `status` is always a SubscriptionStatus (same contract as the Apple
-      // route and the write path): the stored, notification-written one.
+      // route and the write path): the stored, notification-written one, or
+      // the store's current one if the stored row carries none.
+      const storedStatus = existing.status ?? status;
       return jsonResponse({
         ok: true,
-        status: existing.status ?? null,
+        status: storedStatus,
         already_bound: true,
-        subscription_status: existing.status ?? null,
+        subscription_status: storedStatus,
         tier: existing.tier ?? row.tier,
         period: existing.period ?? row.period,
         product_id: existing.product_id ?? productId,

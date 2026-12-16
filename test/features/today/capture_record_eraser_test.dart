@@ -923,6 +923,8 @@ class _GateBrain implements CaptureEraseStores {
   @override
   Future<void> removeBrainCell(String id) => _w.removeBrainCell(id);
   @override
+  Future<void> removeBrainCellLocked(String id) => _w.removeBrainCellLocked(id);
+  @override
   Future<void> removeCandidate(String id, String ownerRef) =>
       _w.removeCandidate(id, ownerRef);
   @override
@@ -971,6 +973,8 @@ class _FlakyBrain implements CaptureEraseStores {
   Future<Cell?> brainCell(String id) => _w.brainCell(id);
   @override
   Future<void> removeBrainCell(String id) => _w.removeBrainCell(id);
+  @override
+  Future<void> removeBrainCellLocked(String id) => _w.removeBrainCellLocked(id);
   @override
   Future<void> removeCandidate(String id, String ownerRef) =>
       _w.removeCandidate(id, ownerRef);

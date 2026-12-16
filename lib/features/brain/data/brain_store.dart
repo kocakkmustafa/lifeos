@@ -2,6 +2,7 @@ import 'package:lifeos/features/brain/domain/brain_review_batch.dart';
 import 'dart:async';
 import 'package:lifeos/core/services/scope_service.dart';
 import 'package:lifeos/core/storage/backup_lifecycle.dart';
+import 'package:lifeos/core/storage/record_erasure_hook.dart';
 import 'package:lifeos/features/finance/domain/finance_owner_guard.dart';
 import 'package:lifeos/features/finance/domain/finance_owner_scope.dart';
 
@@ -181,7 +182,7 @@ final class BrainSession {
 }
 
 final class _SessionRepository
-    implements BrainRepository, BrainReviewRepository {
+    implements BrainRepository, BrainReviewRepository, BrainLockedRemoval {
   _SessionRepository(this.session);
   final BrainSession session;
   BrainRepository get _repo => session._store._repository;
@@ -263,13 +264,41 @@ final class _SessionRepository
   @override
   Future<int> cellCount() => session._run(_repo.cellCount);
   @override
-  Future<void> removeCell(String id) => session._run(() async {
-    final cell = await _repo.cellById(id);
-    session.checkCurrent();
-    // Missing, unclaimed and foreign finance cells: the same no-op.
-    if (!_visible(cell)) return;
-    return _repo.removeCell(id);
-  });
+  Future<void> removeCell(String id) =>
+      // LIFE-099c2b5: guard is OUTSIDE the session lease (a lock holder that
+      // resets the brain drains leases: waiting inside would deadlock). A
+      // caller that ALREADY holds the erase lock for this id (the capture
+      // eraser's mood branch) must use [removeCellLocked]: the lock is not
+      // re-entrant, so re-asking for the same key here would wait forever.
+      RecordErasureHook.guard<void>([id], () => _removeUnguarded(id));
+
+  @override
+  Future<void> removeCellLocked(String id) => _removeUnguarded(id);
+
+  Future<void> _removeUnguarded(String id) async {
+    var removed = false;
+    try {
+      await session._run(() async {
+        final cell = await _repo.cellById(id);
+        session.checkCurrent();
+        // Missing, unclaimed and foreign finance cells: the same no-op.
+        if (!_visible(cell)) return;
+        await _repo.removeCell(id);
+        removed = true;
+        // Same lease as the delete: the vector is derived from this
+        // cell, so it goes even if the lease is cancelled right after
+        // (raw store index: no session check, id-scoped, idempotent).
+        try {
+          await session._store._index.remove(id);
+        } catch (_) {}
+      });
+    } finally {
+      // Removal happened: erased runs in every case (a lease cancelled
+      // after the delete must not leave the inverse for Recovery).
+      if (removed) await RecordErasureHook.erased(id);
+    }
+  }
+
   @override
   Future<List<Cell>> queryCells({
     LifeDomain? domain,

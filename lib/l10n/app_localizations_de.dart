@@ -11306,7 +11306,8 @@ class AppLocalizationsDe extends AppLocalizations {
       locale: localeName,
       other:
           'Bei dir könnten $count Vorsorgeuntersuchungen zur Terminvereinbarung anstehen.',
-      one: 'Bei dir könnte 1 Vorsorgeuntersuchung zur Terminvereinbarung anstehen.',
+      one:
+          'Bei dir könnte 1 Vorsorgeuntersuchung zur Terminvereinbarung anstehen.',
     );
     return '$_temp0';
   }
@@ -13859,27 +13860,27 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get importPdfFormatNote =>
-      'PDF statements with selectable text are read on your device too; scanned PDFs are not supported.';
+      'PDF-Kontoauszüge mit auswählbarem Text werden ebenfalls auf deinem Gerät gelesen; gescannte PDFs werden nicht unterstützt.';
 
   @override
   String get importPdfNoText =>
-      'No text found in this PDF. It may be a scan, and LifeOS does not do OCR.';
+      'In diesem PDF wurde kein Text gefunden. Es könnte ein Scan sein, und LifeOS führt keine OCR durch.';
 
   @override
   String get importPdfNoRows =>
-      'No lines with a date and an amount were found in this PDF.';
+      'In diesem PDF wurden keine Zeilen mit Datum und Betrag gefunden.';
 
   @override
   String get importPdfEncrypted =>
-      'This PDF is password-protected or encrypted; remove the protection and try again.';
+      'Dieses PDF ist passwortgeschützt oder verschlüsselt; entferne den Schutz und versuche es erneut.';
 
   @override
   String get importPdfUnreadable =>
-      'This PDF could not be read; the file may be damaged.';
+      'Dieses PDF konnte nicht gelesen werden; die Datei ist möglicherweise beschädigt.';
 
   @override
   String importPdfTooManyPages(int max) {
-    return 'This PDF has more than $max pages; split it and try again.';
+    return 'Dieses PDF hat mehr als $max Seiten; teile es auf und versuche es erneut.';
   }
 
   @override
@@ -14215,7 +14216,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get chatExampleSleep => 'slept 7 hours';
 
   @override
-  String get chatExampleExpense => '120 TL groceries';
+  String get chatExampleExpense => '120 TL Lebensmittel';
 
   @override
   String get chatExampleIncome => '3000 TL salary';

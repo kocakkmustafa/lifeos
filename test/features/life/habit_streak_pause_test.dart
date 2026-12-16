@@ -77,17 +77,48 @@ void main() {
     'açık duraklatma (bugün dahil): bugün işaretsiz olsa da seri sürer',
     () async {
       final habit = await repo.addHabit(Habit(name: 'Su', createdAt: ago(20)));
-      for (final n in [1, 2]) {
+      // YENİ-64 sonrası: bugün tek başına kırmaz; dünü de boş bırakıp
+      // duraklatmanın gerçekten fark yarattığı veri kullanılır.
+      for (final n in [3, 4]) {
         await repo.toggleHabit(habit.id, ago(n));
       }
       final h = (await repo.getHabits()).single;
       expect(repo.getStats(h, now: today).currentStreak, 0);
       final open = StreakPreferences(
-        pausedSince: _k(today),
+        pausedSince: _k(ago(2)),
       ).pausedPredicate(now: today);
       expect(repo.getStats(h, isPaused: open, now: today).currentStreak, 2);
     },
   );
+
+  group('YENİ-64: bugün işaretsizken dünkü seri korunur', () {
+    Future<Habit> seed(List<int> days) async {
+      final habit = await repo.addHabit(Habit(name: 'Su', createdAt: ago(20)));
+      for (final n in days) {
+        await repo.toggleHabit(habit.id, ago(n));
+      }
+      return (await repo.getHabits()).single;
+    }
+
+    test('bugün işaretsiz, dün + önceki gün işaretli → 2', () async {
+      final h = await seed([1, 2]);
+      expect(repo.getStats(h, now: today).currentStreak, 2);
+    });
+
+    test('bugün de işaretli → 3', () async {
+      final h = await seed([0, 1, 2]);
+      expect(repo.getStats(h, now: today).currentStreak, 3);
+    });
+
+    test(
+      'bugün ve dün işaretsiz, önceki gün işaretli → 1 (yumuşak boşluk)',
+      () async {
+        // YENİ-67: ana ekranla aynı D5 kuralı; tek kaçan gün affedilir.
+        final h = await seed([2]);
+        expect(repo.getStats(h, now: today).currentStreak, 1);
+      },
+    );
+  });
 
   test('günlük: duraklatılmış günün logu sayılmaz', () async {
     final habit = await repo.addHabit(Habit(name: 'Su', createdAt: ago(20)));

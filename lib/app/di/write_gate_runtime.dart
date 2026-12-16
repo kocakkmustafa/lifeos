@@ -70,6 +70,13 @@ class WriteGateRuntime {
   }
 }
 
+/// Silme kancasının kilitleyicisi: kayıt kimliklerinin `recordEraseLockKey`
+/// anahtarlarını `writeGateLock` ile tutar. DI ve testler aynı işlevi kullanır.
+Future<T> recordEraseLocker<T>(
+  Iterable<String> ids,
+  Future<T> Function() body,
+) => writeGateLock.synchronized(ids.map(recordEraseLockKey), body);
+
 /// Hive ve Drift açıldıktan SONRA bir kez çağrılır: tutucuyu kurar, silme
 /// kancasını bağlar, saklama + Recovery'yi ARKA PLANDA koşturur. Açılışı asla
 /// düşürmez ya da beklemez; hata yakalanır, değer içermeyen tanı satırı yazılır.
@@ -105,9 +112,7 @@ Future<WriteGateStartupResult?> startWriteGateRuntime(
     RecordErasureHook.handler = (id) async {
       await rt.journal.eraseInverseForRecord(id);
     };
-    RecordErasureHook.locker =
-        <T>(Iterable<String> ids, Future<T> Function() body) =>
-            writeGateLock.synchronized(ids.map(recordEraseLockKey), body);
+    RecordErasureHook.locker = recordEraseLocker;
     final r = await runWriteGateStartup(
       journal: rt.journal,
       executor: rt.executor,

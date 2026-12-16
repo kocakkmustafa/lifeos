@@ -565,7 +565,8 @@ class _UserProfileScreenState extends ConsumerState<UserProfileScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        _fieldLabel(label),
+        // Etiket aşağıdaki Semantics(label) ile okunur; çift okunmasın.
+        ExcludeSemantics(child: _fieldLabel(label)),
         const SizedBox(height: 6),
         Container(
           constraints: const BoxConstraints(minHeight: kLifeTouchTarget),
@@ -575,22 +576,26 @@ class _UserProfileScreenState extends ConsumerState<UserProfileScreen> {
             borderRadius: BorderRadius.circular(12),
             border: Border.all(color: p.line),
           ),
-          child: DropdownButtonHideUnderline(
-            child: DropdownButton<String>(
-              value: value,
-              isExpanded: true,
-              dropdownColor: p.bgElevated,
-              style: LifeType.body(context),
-              icon: Icon(
-                Icons.keyboard_arrow_down_rounded,
-                color: p.inkSecondary,
+          child: Semantics(
+            label: label,
+            child: DropdownButtonHideUnderline(
+              child: DropdownButton<String>(
+                value: value,
+                isExpanded: true,
+                dropdownColor: p.bgElevated,
+                style: LifeType.body(context),
+                icon: Icon(
+                  Icons.keyboard_arrow_down_rounded,
+                  color: p.inkSecondary,
+                ),
+                items: items
+                    .map(
+                      (item) =>
+                          DropdownMenuItem(value: item, child: Text(item)),
+                    )
+                    .toList(),
+                onChanged: onChanged,
               ),
-              items: items
-                  .map(
-                    (item) => DropdownMenuItem(value: item, child: Text(item)),
-                  )
-                  .toList(),
-              onChanged: onChanged,
             ),
           ),
         ),

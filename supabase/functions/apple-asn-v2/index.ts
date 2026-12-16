@@ -47,7 +47,10 @@ function client() {
 
 async function findExisting(originalTransactionId: string) {
   const { data, error } = await client().from("subscriptions")
-    .select("user_id, store_event_at")
+    // The webhook reads the first two; /verify also answers with the rest.
+    .select(
+      "user_id, store_event_at, status, tier, period, product_id, expires_at",
+    )
     .eq("store", "apple").eq("original_transaction_id", originalTransactionId)
     .maybeSingle();
   // Fail closed: if ownership cannot be read, do not write.
@@ -97,6 +100,7 @@ const verifyPurchase = createAppleVerifyHandler({
   verifyJws: (jws) => verifyAppleJws(jws),
   findExisting,
   writeSubscription,
+  bindOwner,
 });
 
 Deno.serve((req) => isVerifyPath(req) ? verifyPurchase(req) : webhook(req));
@@ -138,6 +142,27 @@ async function writeSubscription(
     kind: "error",
     message: "row_vanished",
   };
+}
+
+/**
+ * /verify on an UNOWNED row that holds newer store information: bind the
+ * owner and nothing else, in one atomic UPDATE whose WHERE matches only an
+ * unowned row or one already owned by this same user (another account that
+ * won a race matches zero rows → owner_conflict). The stored fields and the
+ * ordering mark are not touched, so the stale-row trigger lets it through.
+ * `userId` is UUID-validated by the handler, so the filter value is safe.
+ */
+async function bindOwner(
+  originalTransactionId: string,
+  userId: string,
+): Promise<"bound" | "owner_conflict"> {
+  const { data, error } = await client().from("subscriptions")
+    .update({ user_id: userId })
+    .eq("store", "apple").eq("original_transaction_id", originalTransactionId)
+    .or(`user_id.is.null,user_id.eq.${userId}`)
+    .select("original_transaction_id");
+  if (error) throw new Error(`owner_bind_failed: ${error.message}`);
+  return data && data.length > 0 ? "bound" : "owner_conflict";
 }
 
 /**

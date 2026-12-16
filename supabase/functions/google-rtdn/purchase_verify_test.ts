@@ -327,6 +327,64 @@ Deno.test("verify: a cancellation written by a store notification is not overwri
   assert(s.acks.length === 1 && body.acknowledged === true);
 });
 
+Deno.test("verify: a bound row read without a status still answers a SubscriptionStatus (never null)", async () => {
+  const rows = new Map<string, SubscriptionRow>();
+  rows.set(TOKEN, {
+    user_id: USER,
+    store: "google",
+    product_id: PRODUCT,
+    tier: "pro",
+    period: "monthly",
+    original_transaction_id: TOKEN,
+    last_notification_type: "SUBSCRIPTION_RENEWED",
+  } as SubscriptionRow);
+  const s = setup({ rows });
+  const res = await call(s.handler);
+  assert(res.status === 200);
+  const body = await res.json();
+  assert(body.already_bound === true);
+  assert(body.status === "active", `status: ${body.status}`);
+  assert(body.subscription_status === "active");
+});
+
+Deno.test("verify: a bound answer carries every field of the stored row, not the snapshot's", async () => {
+  const rows = new Map<string, SubscriptionRow>();
+  rows.set(TOKEN, {
+    user_id: USER,
+    store: "google",
+    product_id: "com.mustafakaankocak.lifeos.plus.yearly",
+    tier: "plus",
+    period: "yearly",
+    status: "in_grace_period",
+    original_transaction_id: TOKEN,
+    last_notification_type: "SUBSCRIPTION_IN_GRACE_PERIOD",
+    expires_at: "2027-12-10T10:00:00.000Z",
+  });
+  const s = setup({ rows });
+  const body = await (await call(s.handler)).json();
+  assert(body.already_bound === true);
+  assert(body.status === "in_grace_period", `status: ${body.status}`);
+  assert(body.tier === "plus" && body.period === "yearly");
+  assert(body.product_id === "com.mustafakaankocak.lifeos.plus.yearly");
+  assert(body.expires_at === "2027-12-10T10:00:00.000Z");
+  assert(rows.get(TOKEN)?.status === "in_grace_period", "row untouched");
+  assert(rows.get(TOKEN)?.last_notification_type !== "CLIENT_VERIFY");
+
+  // A stored row without an expiry (lifetime) answers null, never the
+  // snapshot's date.
+  rows.set(TOKEN, {
+    ...rows.get(TOKEN)!,
+    product_id: "com.mustafakaankocak.lifeos.pro.lifetime",
+    tier: "pro",
+    period: "lifetime",
+    status: "active",
+    expires_at: null,
+  });
+  const body2 = await (await call(s.handler)).json();
+  assert(body2.already_bound === true && body2.period === "lifetime");
+  assert(body2.expires_at === null, `lifetime expires: ${body2.expires_at}`);
+});
+
 Deno.test("ordering (trigger mimic): a cancellation with a newer event time written after /verify stays cancelled", async () => {
   const now = new Date("2026-12-10T10:00:00.000Z");
   const s = setup({ now });
