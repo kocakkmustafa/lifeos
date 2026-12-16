@@ -130,7 +130,7 @@ const verifyPurchase = createGoogleVerifyHandler({
     });
     const { data, error } = await supabase.from("subscriptions")
       .select(
-        "user_id, last_notification_type, status, tier, period, product_id, expires_at",
+        "user_id, last_notification_type, store_event_at, last_notification_at, status, tier, period, product_id, expires_at",
       )
       .eq("store", "google").eq("original_transaction_id", purchaseToken)
       .maybeSingle();

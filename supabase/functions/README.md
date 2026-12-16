@@ -431,15 +431,21 @@ answer 401 otherwise (`unauthorized`, `anonymous_user_not_allowed`, 503
 - Google ordering: the row's `store_event_at` is the clock read BEFORE the
   store call minus 60 s (never null; the margin covers server/Google clock
   difference and the safe side is the older stamp, because the webhook fetches
-  current state itself). If the row already belongs to the same user and a store
-  notification wrote it (its `last_notification_type` is not `CLIENT_VERIFY`),
-  `/verify` does not rewrite it and answers `200 {"ok": true, "status": <the
+  current state itself). If the row already belongs to the same user, a store
+  notification wrote it (its `last_notification_type` is not `CLIENT_VERIFY`)
+  and it is FRESH (its `store_event_at` or `last_notification_at` is less than
+  10 min old, `RESTORE_REPAIR_AFTER_MS`), `/verify` does not rewrite it and
+  answers `200 {"ok": true, "status": <the
   stored SubscriptionStatus>, "already_bound": true, "subscription_status", "tier",
   "period", "product_id", "expires_at", "acknowledged"}`; the acknowledge rule
   still runs on the live snapshot.
-- Design notes (deliberate, conservative): `/verify` does not rewrite a Google
-  row that a store notification wrote, so it does not repair a lost RTDN (the
-  next RTDN or a redrive does). If a row has no `user_id` and its stored
+- Repair (LIFE-182 option C, founder decision 2026-12-16): an OLDER
+  notification-written row (both times 10 min or more old, or unreadable) is
+  rewritten from the store's current answer, so a restore repairs a lost RTDN.
+  This may close access (the store says expired) but never overwrites newly
+  arrived payment information (the 10 min window), and the stale-row trigger
+  still drops it if the stored event time is newer.
+- Design notes: if a row has no `user_id` and its stored
   `store_event_at` is newer than the verification's stamp, the trigger drops the
   write and the row stays unbound (very rare; worth a monitoring query for
   Google rows with a null `user_id`).
