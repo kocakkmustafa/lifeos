@@ -3,15 +3,16 @@
 /// Bir ölçümde olağandışı kayma ya da bugün boşluk varsa TEK soru gösterir
 /// (LIFE-118a/b hesabı). Cihazdaki kayıtlardan hesaplanır; ağ, AI ve yazım
 /// yok. Hassas alanlar (sağlık, finans) hafıza kategori anahtarı kapalıyken
-/// ya da okunamazken hesaba hiç girmez; bilinmeyen alan sorulmaz. Kapatma ya
-/// da "Sohbette yanıtla" soruyu sorulmuş sayar (tekrar sınırı ve günde bir
-/// soru için kalıcı kayıt). Günlüğe hiçbir değer yazılmaz.
+/// hesaba hiç girmez; tercih ya da hesap kapsamı okunamazsa soru YOKTUR.
+/// Kapatma ya da "Sohbeti aç" soruyu sorulmuş sayar (tekrar sınırı ve günde
+/// bir soru için hesap başına kalıcı kayıt). Günlüğe hiçbir değer yazılmaz.
 library;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import 'package:lifeos/app/di/account_scope_provider.dart';
 import 'package:lifeos/core/services/memory_category_preferences.dart';
 import 'package:lifeos/domain/insights/smart_question.dart';
 import 'package:lifeos/domain/insights/smart_question_builder.dart';
@@ -19,6 +20,7 @@ import 'package:lifeos/features/brain/data/hidden_insights_store.dart';
 import 'package:lifeos/features/brain/domain/smart_question_feed.dart';
 import 'package:lifeos/features/brain/presentation/brain_insights_screen.dart'
     show brainCrossMetricInsightsProvider, brainMetricLabel;
+import 'package:lifeos/features/brain/presentation/insight_text.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/shared/design/life_kit.dart';
 
@@ -27,32 +29,41 @@ final smartQuestionNowProvider = Provider<DateTime Function()>(
   (_) => DateTime.now,
 );
 
-/// Sorulmuş sorular defteri; testler bellek içi karşılık verir.
+/// Sorulmuş sorular defteri (hesap kapsamı başına); testler bellek içi
+/// karşılık verir.
 final smartQuestionAskedLoaderProvider =
-    Provider<Future<List<AskedQuestion>> Function()>(
+    Provider<Future<List<AskedQuestion>> Function(String scope)>(
       (_) => loadSmartQuestionAsked,
     );
 final smartQuestionAskedRecorderProvider =
-    Provider<Future<void> Function(AskedQuestion)>(
+    Provider<Future<void> Function(String scope, AskedQuestion)>(
       (_) => persistSmartQuestionAsked,
     );
+
+/// Etiket kararı dilden bağımsızdır: kanonik etiket var mı, yoksa kayıtta
+/// saklanan etiket var mı. İkisi de yoksa ekranda ham anahtar görünürdü.
+final _enL10n = lookupAppLocalizations(const Locale('en'));
 
 /// Ekranın tek sorusu; yoksa (ya da hesaplanamazsa) null.
 final smartQuestionProvider = FutureProvider.autoDispose<SmartQuestion?>((
   ref,
 ) async {
-  Set<String> enabled;
+  final String scope;
+  final Set<String> enabled;
   try {
+    scope = ref.watch(accountScopeProvider).id;
     enabled = await ref.watch(memoryCategoryPreferencesProvider.future);
   } catch (_) {
-    // Okunamayan tercih: hassas kategoriler kapalı sayılır.
-    enabled = const <String>{};
+    return null;
   }
   final view = await ref.watch(brainCrossMetricInsightsProvider.future);
-  final asked = await ref.watch(smartQuestionAskedLoaderProvider)();
+  final asked = await ref.watch(smartQuestionAskedLoaderProvider)(scope);
   return computeScreenSmartQuestion(
     byKindDay: view.byKindDay,
-    domains: view.domains,
+    kindAreas: view.kindAreas,
+    routineKinds: view.routineKinds,
+    hasLabel: (k) =>
+        canonicalInsightLabel(_enL10n, k) != null || view.labels.containsKey(k),
     enabledSensitive: enabled,
     asked: asked,
     today: ref.watch(smartQuestionNowProvider)(),
@@ -70,12 +81,14 @@ class SmartQuestionCard extends ConsumerStatefulWidget {
 }
 
 class _SmartQuestionCardState extends ConsumerState<SmartQuestionCard> {
-  /// Bu oturumda kapatılanlar (kalıcı kayıt yazılamazsa da gizli kalır).
-  final Set<SmartQuestion> _closed = <SmartQuestion>{};
+  /// Bu oturumda kapatılanlar, hesap kapsamıyla (kalıcı kayıt yazılamazsa da
+  /// gizli kalır; başka hesabın kapatması bu hesabı etkilemez).
+  final Set<(String, SmartQuestion)> _closed = <(String, SmartQuestion)>{};
 
-  Future<void> _markAsked(SmartQuestion q) async {
-    setState(() => _closed.add(q));
+  Future<void> _markAsked(String scope, SmartQuestion q) async {
+    setState(() => _closed.add((scope, q)));
     await ref.read(smartQuestionAskedRecorderProvider)(
+      scope,
       q.asked(ref.read(smartQuestionNowProvider)()),
     );
     if (mounted) ref.invalidate(smartQuestionProvider);
@@ -84,7 +97,10 @@ class _SmartQuestionCardState extends ConsumerState<SmartQuestionCard> {
   @override
   Widget build(BuildContext context) {
     final q = ref.watch(smartQuestionProvider).asData?.value;
-    if (q == null || _closed.contains(q)) return const SizedBox.shrink();
+    final scope = ref.watch(accountScopeProvider).id;
+    if (q == null || _closed.contains((scope, q))) {
+      return const SizedBox.shrink();
+    }
     final l = AppLocalizations.of(context)!;
     final view = ref.watch(brainCrossMetricInsightsProvider).asData?.value;
     final metric = brainMetricLabel(
@@ -93,17 +109,13 @@ class _SmartQuestionCardState extends ConsumerState<SmartQuestionCard> {
       q.metricKey,
     );
     final text = switch (q) {
-      ShiftQuestion(direction: ShiftDirection.up) => l.smartQuestionShiftUp(
-        metric,
-      ),
-      ShiftQuestion() => l.smartQuestionShiftDown(metric),
+      ShiftQuestion() => l.smartQuestionShift(metric),
       GapQuestion() => l.smartQuestionGap(metric),
     };
     return Padding(
       padding: const EdgeInsets.only(bottom: 12),
       child: Semantics(
         container: true,
-        label: '${l.smartQuestionTitle}. $text',
         child: LifeInsightCard(
           key: const ValueKey('smart-question-card'),
           tag: l.smartQuestionTitle,
@@ -115,16 +127,15 @@ class _SmartQuestionCardState extends ConsumerState<SmartQuestionCard> {
               LifeChip(
                 key: const ValueKey('smart-question-answer'),
                 label: l.smartQuestionAnswer,
-                selected: true,
                 onTap: () {
-                  _markAsked(q);
+                  _markAsked(scope, q);
                   (widget.onAnswer ?? () => context.push('/chat'))();
                 },
               ),
               LifeChip(
                 key: const ValueKey('smart-question-dismiss'),
                 label: l.smartQuestionDismiss,
-                onTap: () => _markAsked(q),
+                onTap: () => _markAsked(scope, q),
               ),
             ],
           ),

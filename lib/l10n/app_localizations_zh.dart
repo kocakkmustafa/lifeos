@@ -1,6 +1,5 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
-
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -15580,22 +15579,17 @@ class AppLocalizationsZh extends AppLocalizations {
   String get smartQuestionTitle => '有个问题';
 
   @override
-  String smartQuestionShiftUp(String metric) {
-    return '今天“$metric”比平时高。有什么原因吗？';
-  }
-
-  @override
-  String smartQuestionShiftDown(String metric) {
-    return '今天“$metric”比平时低。有什么原因吗？';
+  String smartQuestionShift(String metric) {
+    return '今天的“$metric”和平时不太一样。可以在聊天中补充一条备注。';
   }
 
   @override
   String smartQuestionGap(String metric) {
-    return '你大多数天都会记录“$metric”，今天还没有。要补上吗？';
+    return '你大多数天都会记录“$metric”，今天还没有。可以在聊天中补上。';
   }
 
   @override
-  String get smartQuestionAnswer => '在聊天中回答';
+  String get smartQuestionAnswer => '打开聊天';
 
   @override
   String get smartQuestionDismiss => '暂时不用';
@@ -31176,22 +31170,17 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get smartQuestionTitle => '有个问题';
 
   @override
-  String smartQuestionShiftUp(String metric) {
-    return '今天“$metric”比平时高。有什么原因吗？';
-  }
-
-  @override
-  String smartQuestionShiftDown(String metric) {
-    return '今天“$metric”比平时低。有什么原因吗？';
+  String smartQuestionShift(String metric) {
+    return '今天的“$metric”和平时不太一样。可以在聊天中补充一条备注。';
   }
 
   @override
   String smartQuestionGap(String metric) {
-    return '你大多数天都会记录“$metric”，今天还没有。要补上吗？';
+    return '你大多数天都会记录“$metric”，今天还没有。可以在聊天中补上。';
   }
 
   @override
-  String get smartQuestionAnswer => '在聊天中回答';
+  String get smartQuestionAnswer => '打开聊天';
 
   @override
   String get smartQuestionDismiss => '暂时不用';

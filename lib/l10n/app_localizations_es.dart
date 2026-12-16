@@ -1,6 +1,5 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
-
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -16345,22 +16344,17 @@ class AppLocalizationsEs extends AppLocalizations {
   String get smartQuestionTitle => 'Una pregunta';
 
   @override
-  String smartQuestionShiftUp(String metric) {
-    return 'Hoy el valor de “$metric” es más alto de lo habitual. ¿Hay algún motivo?';
-  }
-
-  @override
-  String smartQuestionShiftDown(String metric) {
-    return 'Hoy el valor de “$metric” es más bajo de lo habitual. ¿Hay algún motivo?';
+  String smartQuestionShift(String metric) {
+    return 'Hoy “$metric” se ve distinto de lo habitual. Se puede añadir una nota en el chat.';
   }
 
   @override
   String smartQuestionGap(String metric) {
-    return 'Hoy todavía no hay ningún registro de “$metric”, aunque casi todos los días lo hay. ¿Quieres añadir uno?';
+    return 'Hoy todavía no hay ningún registro de “$metric”, aunque casi todos los días lo hay. Se puede añadir en el chat.';
   }
 
   @override
-  String get smartQuestionAnswer => 'Responder en el chat';
+  String get smartQuestionAnswer => 'Abrir el chat';
 
   @override
   String get smartQuestionDismiss => 'Ahora no';
@@ -32706,22 +32700,17 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
   String get smartQuestionTitle => 'Una pregunta';
 
   @override
-  String smartQuestionShiftUp(String metric) {
-    return 'Hoy el valor de “$metric” es más alto de lo habitual. ¿Hay algún motivo?';
-  }
-
-  @override
-  String smartQuestionShiftDown(String metric) {
-    return 'Hoy el valor de “$metric” es más bajo de lo habitual. ¿Hay algún motivo?';
+  String smartQuestionShift(String metric) {
+    return 'Hoy “$metric” se ve distinto de lo habitual. Se puede añadir una nota en el chat.';
   }
 
   @override
   String smartQuestionGap(String metric) {
-    return 'Hoy todavía no hay ningún registro de “$metric”, aunque casi todos los días lo hay. ¿Quieres añadir uno?';
+    return 'Hoy todavía no hay ningún registro de “$metric”, aunque casi todos los días lo hay. Se puede añadir en el chat.';
   }
 
   @override
-  String get smartQuestionAnswer => 'Responder en el chat';
+  String get smartQuestionAnswer => 'Abrir el chat';
 
   @override
   String get smartQuestionDismiss => 'Ahora no';

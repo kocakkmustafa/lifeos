@@ -1,6 +1,5 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
-
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -16323,22 +16322,17 @@ class AppLocalizationsPt extends AppLocalizations {
   String get smartQuestionTitle => 'Uma pergunta';
 
   @override
-  String smartQuestionShiftUp(String metric) {
-    return 'Hoje o valor de \"$metric\" está mais alto do que o normal. Há algum motivo?';
-  }
-
-  @override
-  String smartQuestionShiftDown(String metric) {
-    return 'Hoje o valor de \"$metric\" está mais baixo do que o normal. Há algum motivo?';
+  String smartQuestionShift(String metric) {
+    return 'Hoje \"$metric\" parece diferente do habitual. Dá para adicionar uma nota no chat.';
   }
 
   @override
   String smartQuestionGap(String metric) {
-    return 'Hoje ainda não há registro de \"$metric\", mas na maioria dos dias há. Quer adicionar?';
+    return 'Hoje ainda não há registro de \"$metric\", mas na maioria dos dias há. Dá para adicionar no chat.';
   }
 
   @override
-  String get smartQuestionAnswer => 'Responder no chat';
+  String get smartQuestionAnswer => 'Abrir o chat';
 
   @override
   String get smartQuestionDismiss => 'Agora não';
@@ -32662,22 +32656,17 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   String get smartQuestionTitle => 'Uma pergunta';
 
   @override
-  String smartQuestionShiftUp(String metric) {
-    return 'Hoje o valor de \"$metric\" está mais alto do que o normal. Há algum motivo?';
-  }
-
-  @override
-  String smartQuestionShiftDown(String metric) {
-    return 'Hoje o valor de \"$metric\" está mais baixo do que o normal. Há algum motivo?';
+  String smartQuestionShift(String metric) {
+    return 'Hoje \"$metric\" parece diferente do habitual. Dá para adicionar uma nota no chat.';
   }
 
   @override
   String smartQuestionGap(String metric) {
-    return 'Hoje ainda não há registro de \"$metric\", mas na maioria dos dias há. Quer adicionar?';
+    return 'Hoje ainda não há registro de \"$metric\", mas na maioria dos dias há. Dá para adicionar no chat.';
   }
 
   @override
-  String get smartQuestionAnswer => 'Responder no chat';
+  String get smartQuestionAnswer => 'Abrir o chat';
 
   @override
   String get smartQuestionDismiss => 'Agora não';

@@ -6810,9 +6810,8 @@
   "appFailureRateLimitedActionAfter": "{seconds, plural, one{約{seconds}秒後にもう一度お試しください。} other{約{seconds}秒後にもう一度お試しください。}}",
   "onb2WaterCupSemantics": "{water}、{amount} ml",
   "smartQuestionTitle": "ひとつ質問",
-  "smartQuestionShiftUp": "今日の「{metric}」は、いつもより高めです。何か理由はありますか？",
-  "smartQuestionShiftDown": "今日の「{metric}」は、いつもより低めです。何か理由はありますか？",
-  "smartQuestionGap": "「{metric}」はほとんどの日に記録していますが、今日はまだ記録がありません。追加しますか？",
-  "smartQuestionAnswer": "チャットで答える",
+  "smartQuestionShift": "今日の「{metric}」は、いつもと違って見えます。チャットでメモを追加できます。",
+  "smartQuestionGap": "「{metric}」はほとんどの日に記録していますが、今日はまだ記録がありません。チャットで追加できます。",
+  "smartQuestionAnswer": "チャットを開く",
   "smartQuestionDismiss": "今はしない"
 }

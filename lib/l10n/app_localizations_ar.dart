@@ -1,6 +1,5 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
-
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -16239,22 +16238,17 @@ class AppLocalizationsAr extends AppLocalizations {
   String get smartQuestionTitle => 'سؤال لك';
 
   @override
-  String smartQuestionShiftUp(String metric) {
-    return 'قيمة «$metric» اليوم أعلى من المعتاد. هل هناك سبب؟';
-  }
-
-  @override
-  String smartQuestionShiftDown(String metric) {
-    return 'قيمة «$metric» اليوم أقل من المعتاد. هل هناك سبب؟';
+  String smartQuestionShift(String metric) {
+    return 'تبدو قيمة «$metric» اليوم مختلفة عن المعتاد. يمكنك إضافة ملاحظة في الدردشة.';
   }
 
   @override
   String smartQuestionGap(String metric) {
-    return 'لم يُسجَّل «$metric» اليوم بعد، رغم تسجيله في معظم الأيام. هل تريد إضافته؟';
+    return 'لم يُسجَّل «$metric» اليوم بعد، رغم تسجيله في معظم الأيام. يمكن إضافته في الدردشة.';
   }
 
   @override
-  String get smartQuestionAnswer => 'أجب في الدردشة';
+  String get smartQuestionAnswer => 'افتح الدردشة';
 
   @override
   String get smartQuestionDismiss => 'ليس الآن';

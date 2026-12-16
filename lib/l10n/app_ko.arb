@@ -6810,9 +6810,8 @@
   "appFailureRateLimitedActionAfter": "{seconds, plural, one{약 {seconds}초 뒤에 다시 시도해 주세요.} other{약 {seconds}초 뒤에 다시 시도해 주세요.}}",
   "onb2WaterCupSemantics": "{water}, {amount}ml",
   "smartQuestionTitle": "질문 하나",
-  "smartQuestionShiftUp": "오늘 ‘{metric}’ 값이 평소보다 높습니다. 이유가 있나요?",
-  "smartQuestionShiftDown": "오늘 ‘{metric}’ 값이 평소보다 낮습니다. 이유가 있나요?",
-  "smartQuestionGap": "‘{metric}’ 기록은 대부분의 날에 있는데 오늘은 아직 없습니다. 추가하시겠어요?",
-  "smartQuestionAnswer": "채팅에서 답하기",
+  "smartQuestionShift": "오늘 ‘{metric}’은(는) 평소와 다르게 보입니다. 채팅에서 메모를 남길 수 있습니다.",
+  "smartQuestionGap": "‘{metric}’ 기록은 대부분의 날에 있는데 오늘은 아직 없습니다. 채팅에서 추가할 수 있습니다.",
+  "smartQuestionAnswer": "채팅 열기",
   "smartQuestionDismiss": "나중에"
 }

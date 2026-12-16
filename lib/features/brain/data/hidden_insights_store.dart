@@ -42,14 +42,16 @@ Future<void> persistHiddenInsightKey(String key) async {
 /// `a__b`, so the two never collide; [loadHiddenInsightKeys] skips the prefix.
 const String _smartAskedPrefix = 'smartq|';
 
-/// Loads the asked-question ledger. Best-effort: empty on failure.
-Future<List<AskedQuestion>> loadSmartQuestionAsked() async {
+/// Loads the asked-question ledger of one account [scope] (key layout
+/// `smartq|<scope>|<kind>|<metric>`). Best-effort: empty on failure.
+Future<List<AskedQuestion>> loadSmartQuestionAsked(String scope) async {
   try {
     final box = await _box();
+    final head = '$_smartAskedPrefix$scope|';
     final out = <AskedQuestion>[];
     for (final k in box.keys.whereType<String>()) {
-      if (!k.startsWith(_smartAskedPrefix)) continue;
-      final rest = k.substring(_smartAskedPrefix.length);
+      if (!k.startsWith(head)) continue;
+      final rest = k.substring(head.length);
       final cut = rest.indexOf('|');
       if (cut < 0) continue;
       final kind = SmartQuestionKind.values
@@ -66,11 +68,11 @@ Future<List<AskedQuestion>> loadSmartQuestionAsked() async {
 }
 
 /// Records that [q] was asked/dismissed (latest moment wins). Best-effort.
-Future<void> persistSmartQuestionAsked(AskedQuestion q) async {
+Future<void> persistSmartQuestionAsked(String scope, AskedQuestion q) async {
   try {
     final box = await _box();
     await box.put(
-      '$_smartAskedPrefix${q.kind.name}|${q.metricKey}',
+      '$_smartAskedPrefix$scope|${q.kind.name}|${q.metricKey}',
       q.askedAt.toUtc().toIso8601String(),
     );
   } catch (_) {

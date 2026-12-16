@@ -6810,9 +6810,8 @@
   "appFailureRateLimitedActionAfter": "{seconds, plural, one{Coba lagi sekitar {seconds} detik lagi.} other{Coba lagi sekitar {seconds} detik lagi.}}",
   "onb2WaterCupSemantics": "{water}, {amount} ml",
   "smartQuestionTitle": "Satu pertanyaan",
-  "smartQuestionShiftUp": "Hari ini nilai \"{metric}\" lebih tinggi dari biasanya. Ada penyebabnya?",
-  "smartQuestionShiftDown": "Hari ini nilai \"{metric}\" lebih rendah dari biasanya. Ada penyebabnya?",
-  "smartQuestionGap": "Hari ini belum ada catatan \"{metric}\", padahal biasanya dicatat hampir setiap hari. Mau menambahkannya?",
-  "smartQuestionAnswer": "Jawab di chat",
+  "smartQuestionShift": "\"{metric}\" hari ini tampak berbeda dari biasanya. Catatan bisa ditambahkan di chat.",
+  "smartQuestionGap": "Hari ini belum ada catatan \"{metric}\", padahal biasanya dicatat hampir setiap hari. Bisa ditambahkan di chat.",
+  "smartQuestionAnswer": "Buka chat",
   "smartQuestionDismiss": "Nanti saja"
 }

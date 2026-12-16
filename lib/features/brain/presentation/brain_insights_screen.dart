@@ -67,6 +67,13 @@ class BrainInsightsView {
   /// kind → ait olduğu yaşam alanı (nokta rengi için).
   final Map<String, LifeDomain> domains;
 
+  /// kind -> tüm hücrelerinin alanları (yalnız SON hücre değil). Akıllı soru
+  /// (LIFE-118c) kapalı-varsayılan kuralı bunu kullanır.
+  final Map<String, Set<LifeDomain>> kindAreas;
+
+  /// Rutin tamamlamasından gelen hücresi olan türler.
+  final Set<String> routineKinds;
+
   /// kind → günlük değer serisi (sparkline için, tarih ASC).
   final Map<String, List<double>> series;
 
@@ -80,6 +87,8 @@ class BrainInsightsView {
     required this.domains,
     required this.series,
     this.byKindDay = const {},
+    this.kindAreas = const {},
+    this.routineKinds = const {},
   });
 
   static const BrainInsightsView empty = BrainInsightsView(
@@ -117,7 +126,15 @@ final brainCrossMetricInsightsProvider = FutureProvider<BrainInsightsView>((
   // kayıt kazanır.
   final obsByKindDay = <String, Map<String, DailyObservation>>{};
 
+  final kindAreas = <String, Set<LifeDomain>>{};
+  final routineKinds = <String>{};
   for (final c in cells) {
+    (kindAreas[c.kind] ??= <LifeDomain>{}).add(c.domain);
+    if (c.data['source'] == 'routine' ||
+        c.data.containsKey('routineId') ||
+        c.id.startsWith('rt:')) {
+      routineKinds.add(c.kind);
+    }
     kinds.add(c.kind);
     if (c.label != c.kind) labels[c.kind] = c.label;
     domains[c.kind] = c.domain;
@@ -150,6 +167,8 @@ final brainCrossMetricInsightsProvider = FutureProvider<BrainInsightsView>((
     domains: domains,
     series: series,
     byKindDay: byKindDay,
+    kindAreas: kindAreas,
+    routineKinds: routineKinds,
   );
 });
 

@@ -6810,9 +6810,8 @@
   "appFailureRateLimitedActionAfter": "{seconds, plural, one{लगभग 1 सेकंड बाद फिर कोशिश करें।} other{लगभग {seconds} सेकंड बाद फिर कोशिश करें।}}",
   "onb2WaterCupSemantics": "{water}, {amount} मिली",
   "smartQuestionTitle": "आपके लिए एक सवाल",
-  "smartQuestionShiftUp": "आज “{metric}” का मान सामान्य से ज़्यादा है। क्या कोई वजह है?",
-  "smartQuestionShiftDown": "आज “{metric}” का मान सामान्य से कम है। क्या कोई वजह है?",
-  "smartQuestionGap": "“{metric}” ज़्यादातर दिन दर्ज होता है, पर आज अभी तक नहीं हुआ। क्या जोड़ना चाहेंगे?",
-  "smartQuestionAnswer": "चैट में जवाब दें",
+  "smartQuestionShift": "आज “{metric}” सामान्य से अलग दिख रहा है। चैट में नोट जोड़ा जा सकता है।",
+  "smartQuestionGap": "“{metric}” ज़्यादातर दिन दर्ज होता है, पर आज अभी तक नहीं हुआ। चैट में जोड़ा जा सकता है।",
+  "smartQuestionAnswer": "चैट खोलें",
   "smartQuestionDismiss": "अभी नहीं"
 }

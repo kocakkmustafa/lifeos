@@ -6810,9 +6810,8 @@
   "appFailureRateLimitedActionAfter": "{seconds, plural, one{Spróbuj ponownie za około 1 sekundę.} few{Spróbuj ponownie za około {seconds} sekundy.} many{Spróbuj ponownie za około {seconds} sekund.} other{Spróbuj ponownie za około {seconds} sekundy.}}",
   "onb2WaterCupSemantics": "{water}, {amount} ml",
   "smartQuestionTitle": "Pytanie",
-  "smartQuestionShiftUp": "Dziś wartość „{metric}” jest wyższa niż zwykle. Jest jakiś powód?",
-  "smartQuestionShiftDown": "Dziś wartość „{metric}” jest niższa niż zwykle. Jest jakiś powód?",
-  "smartQuestionGap": "Dziś nie ma jeszcze wpisu dla „{metric}”, a w większość dni jest. Chcesz go dodać?",
-  "smartQuestionAnswer": "Odpowiedz na czacie",
+  "smartQuestionShift": "Dzisiejsze „{metric}” wygląda inaczej niż zwykle. Na czacie można dodać notatkę.",
+  "smartQuestionGap": "Dziś nie ma jeszcze wpisu dla „{metric}”, a w większość dni jest. Na czacie można go dodać.",
+  "smartQuestionAnswer": "Otwórz czat",
   "smartQuestionDismiss": "Nie teraz"
 }

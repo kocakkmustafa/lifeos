@@ -1,32 +1,61 @@
 /// LIFE-118c: ekrandaki akıllı sorunun GİRDİSİ (saf hesap).
 ///
-/// LIFE-118b'nin [buildSmartQuestion] adımına ne verileceğini belirler:
-/// - Alanı bilinmeyen ölçüm sorulmaz.
-/// - Sağlık ve finans, kullanıcının hafıza/içgörü kategori anahtarı
-///   ([MemorySensitive]) kapalıyken sorulmaz. Süzme seriler KURULMADAN önce
-///   yapılır: kapalı kategorinin değerleri bu hesaba hiç girmez. Ölçüm
-///   alanlarından hiçbiri "ilişkiler"e eşlenmez; o kategori bu yüzden burada
-///   ayrıca bir ölçüm sınıfı değildir.
-/// - Süzme [periodSummaryAreaVisible] ile aynı kapalı `switch`tir
-///   (`sensitiveOfDomain` bilinmeyeni geçirdiği için kullanılmaz).
-/// Yazım yok, AI yok, ağ yok; günlük döküm yok.
+/// LIFE-118b'nin [buildSmartQuestion] adımına ne verileceğini belirler; kapalı
+/// varsayılan, TÜR bazında:
+/// - Bir tür ancak TÜM hücrelerinin alanı gösterilebilirse sorulur. Tek bir
+///   hücre bilinmeyen alandaysa ya da kapalı hassas kategorideyse (sağlık,
+///   finans; hafıza/içgörü anahtarı [MemorySensitive]) bütün tür dışarıdadır.
+///   Türün alanı "son hücrenin alanı" değildir: rutin tamamlamaları türü addan,
+///   alanı modülden alır ve aynı türe `life` yazabilir.
+/// - Rutinden gelen türler (kullanıcı ya da şablon adıyla) sağlık gibi ele
+///   alınır: yalnız sağlık anahtarı açıkken sorulur.
+/// - Yerelleştirilmiş ya da kayıtta saklanan etiketi olmayan tür sorulmaz
+///   (ham anahtar ekrana çıkmasın).
+/// Süzme seriler KURULMADAN önce yapılır: dışarıdaki türün değerleri bu
+/// hesaba hiç girmez. "İlişkiler" anahtarı hiçbir ölçüm alanına eşlenmez.
+/// Süzme [periodSummaryAreaVisible] ile aynı kapalı `switch`tir. Yazım yok,
+/// AI yok, ağ yok, günlük yok.
 library;
 
 import 'package:lifeos/domain/insights/daily_observation.dart';
 import 'package:lifeos/domain/insights/smart_question.dart';
 import 'package:lifeos/domain/insights/smart_question_builder.dart';
 import 'package:lifeos/features/brain/domain/cell.dart';
+import 'package:lifeos/features/brain/domain/memory_derivation.dart'
+    show MemorySensitive;
 import 'package:lifeos/features/brain/domain/period_summary.dart';
 
 /// Soru üretimine girebilecek ölçüm anahtarları.
 Set<String> askableMetricKeys({
   required Iterable<String> kinds,
-  required Map<String, LifeDomain> domains,
+  required Map<String, Set<LifeDomain>> kindAreas,
+  required Set<String> routineKinds,
+  required bool Function(String kind) hasLabel,
   required Set<String> enabledSensitive,
 }) => {
   for (final k in kinds)
-    if (periodSummaryAreaVisible(domains[k], enabledSensitive)) k,
+    if (_admitted(
+      kindAreas[k],
+      routineKinds.contains(k),
+      hasLabel(k),
+      enabledSensitive,
+    ))
+      k,
 };
+
+bool _admitted(
+  Set<LifeDomain>? areas,
+  bool fromRoutine,
+  bool labelled,
+  Set<String> enabled,
+) {
+  if (!labelled || areas == null || areas.isEmpty) return false;
+  for (final a in areas) {
+    if (!periodSummaryAreaVisible(a, enabled)) return false;
+  }
+  if (fromRoutine && !enabled.contains(MemorySensitive.health)) return false;
+  return true;
+}
 
 String _dayKey(DateTime d) =>
     '${d.year}-${d.month.toString().padLeft(2, '0')}-'
@@ -53,7 +82,9 @@ List<DailyObservation> dailySeriesEndingToday(
 /// [askableMetricKeys] içindeki türlerin serisi kurulur.
 SmartQuestion? computeScreenSmartQuestion({
   required Map<String, Map<String, double>> byKindDay,
-  required Map<String, LifeDomain> domains,
+  required Map<String, Set<LifeDomain>> kindAreas,
+  required Set<String> routineKinds,
+  required bool Function(String kind) hasLabel,
   required Set<String> enabledSensitive,
   required Iterable<AskedQuestion> asked,
   required DateTime today,
@@ -61,7 +92,9 @@ SmartQuestion? computeScreenSmartQuestion({
 }) {
   final askable = askableMetricKeys(
     kinds: byKindDay.keys,
-    domains: domains,
+    kindAreas: kindAreas,
+    routineKinds: routineKinds,
+    hasLabel: hasLabel,
     enabledSensitive: enabledSensitive,
   );
   if (askable.isEmpty) return null;

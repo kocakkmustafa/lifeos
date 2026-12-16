@@ -28479,28 +28479,22 @@ abstract class AppLocalizations {
   /// **'A question for you'**
   String get smartQuestionTitle;
 
-  /// Smart question: a metric is unusually high today. {metric} is the metric's name.
+  /// Smart question: a metric looks different from usual today; neutral, no direction. {metric} is the metric's name.
   ///
   /// In en, this message translates to:
-  /// **'“{metric}” is higher than usual today. Is there a reason?'**
-  String smartQuestionShiftUp(String metric);
-
-  /// Smart question: a metric is unusually low today. {metric} is the metric's name.
-  ///
-  /// In en, this message translates to:
-  /// **'“{metric}” is lower than usual today. Is there a reason?'**
-  String smartQuestionShiftDown(String metric);
+  /// **'Today’s “{metric}” looks different from your usual. You can add a note in chat.'**
+  String smartQuestionShift(String metric);
 
   /// Smart question: a metric the user usually records has no entry yet today. {metric} is the metric's name.
   ///
   /// In en, this message translates to:
-  /// **'You usually note “{metric}”, but not yet today. Want to add it?'**
+  /// **'You usually note “{metric}”, but not yet today. You can add it in chat.'**
   String smartQuestionGap(String metric);
 
   /// Smart question: button that opens the chat to answer.
   ///
   /// In en, this message translates to:
-  /// **'Answer in chat'**
+  /// **'Open chat'**
   String get smartQuestionAnswer;
 
   /// Smart question: button that dismisses the question.
