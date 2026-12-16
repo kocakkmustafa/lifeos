@@ -22841,6 +22841,48 @@ abstract class AppLocalizations {
   /// **'Resume entry'**
   String get financeManualResumeButton;
 
+  /// LIFE-181: title of the dialog shown when account deletion needs a fresh sign-in (the last sign-in is older than 10 minutes).
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in again for your security'**
+  String get settingsReauthTitle;
+
+  /// LIFE-181: body of the fresh sign-in dialog during account deletion. Keep the 10-minute limit; no account details.
+  ///
+  /// In en, this message translates to:
+  /// **'To delete your account, your last sign-in must be from the past 10 minutes. Sign in again with this account. Your account has not been deleted.'**
+  String get settingsReauthBody;
+
+  /// LIFE-181: button that opens the existing sign-in screen during account deletion.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in again'**
+  String get settingsReauthButton;
+
+  /// LIFE-181: screen-reader label of the sign-in-again button.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in again to continue deleting your account'**
+  String get settingsReauthButtonSemantics;
+
+  /// LIFE-181: message when the user closes the fresh sign-in; deletion did not continue.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign-in was not completed. Your account has not been deleted.'**
+  String get settingsReauthCancelled;
+
+  /// LIFE-181: message when the fresh sign-in used another account; deletion stopped.
+  ///
+  /// In en, this message translates to:
+  /// **'You signed in with a different account, so deletion did not continue. No account was deleted.'**
+  String get settingsReauthOtherAccount;
+
+  /// LIFE-181: message when the server still asks for a fresh sign-in after one; the app does not loop.
+  ///
+  /// In en, this message translates to:
+  /// **'Your sign-in could not be confirmed as recent. Your account has not been deleted. Please try again.'**
+  String get settingsReauthStillRequired;
+
   /// Only for AccountOwnerPurgeUnavailable preflight rejection before any account or local deletion starts. Do not use after partial/unknown operations. Generic, no account identity or archive-presence details.
   ///
   /// In en, this message translates to:
