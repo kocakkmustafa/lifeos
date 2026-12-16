@@ -60,6 +60,31 @@ insert into public.household_members(household_id, user_id, role) values
 insert into public.household_invitations(household_id, code, invited_by, consumed_by, consumed_at) values
   ('92100000-0000-0000-0000-000000000302', 'cleanup-surviving-invite', '92100000-0000-0000-0000-000000000002', '92100000-0000-0000-0000-000000000001', now()),
   ('92100000-0000-0000-0000-000000000302', 'cleanup-deleted-invite', '92100000-0000-0000-0000-000000000001', null, null);
+-- YENI-72 ledger fixtures. A1: A's error row with a replayable payload and the
+-- id inside an error message and a second payload field. A2: A's row with a
+-- non-object payload and no detail (must not make the step fail). B1: B's row
+-- (untouched). H1: a row already detached from its owner (user_id NULL) whose
+-- payload still names A, standing in for the history of earlier deletions
+-- (untouched: founder-gated). C1: user C, whose id has hex letters, stored in
+-- upper case (the redaction is case-insensitive).
+insert into auth.users(id, email) values
+  ('92100000-0000-0000-0000-0000000000cd', 'cleanup-c@example.test');
+insert into public.webhook_events(store, event_id, user_id, outcome, detail, redrive_payload) values
+  ('apple', 'yeni72-a1', '92100000-0000-0000-0000-000000000001', 'error',
+   '{"message": "Key (user_id)=(92100000-0000-0000-0000-000000000001) is not present", "subtype": "RENEW"}',
+   '{"user_id": "92100000-0000-0000-0000-000000000001", "store": "apple", "product_id": "p1", "original_transaction_id": "cleanup-rpc-a", "note": "92100000-0000-0000-0000-000000000001"}'),
+  ('google', 'yeni72-a2', '92100000-0000-0000-0000-000000000001', 'applied',
+   null,
+   '["92100000-0000-0000-0000-000000000001"]'),
+  ('apple', 'yeni72-b1', '92100000-0000-0000-0000-000000000002', 'error',
+   '{"message": "92100000-0000-0000-0000-000000000002"}',
+   '{"user_id": "92100000-0000-0000-0000-000000000002", "store": "apple"}'),
+  ('apple', 'yeni72-h1', null, 'applied',
+   null,
+   '{"user_id": "92100000-0000-0000-0000-000000000001", "store": "apple"}'),
+  ('google', 'yeni72-c1', '92100000-0000-0000-0000-0000000000cd', 'error',
+   '{"message": "owner 92100000-0000-0000-0000-0000000000CD missing"}',
+   '{"user_id": "92100000-0000-0000-0000-0000000000CD", "store": "google"}');
 do $fixtures$
 declare t text;
 begin
@@ -139,7 +164,7 @@ end
 $badchanged$;
 \echo 'PASS bad input: unknown step, null user, null step are 22023 and change nothing'
 
--- (c) service_role runs the 11 steps in cleanupSteps order.
+-- (c) service_role runs the 12 steps in cleanupSteps order.
 set local role service_role;
 select set_config('request.jwt.claims', '{"role":"service_role"}', true);
 select public.delete_account_cleanup_step('92100000-0000-0000-0000-000000000001', 'invitation-consumer');
@@ -162,14 +187,67 @@ declare s text;
 begin
   foreach s in array array['invitation-inviter', 'household-membership', 'owned-household',
     'tracker-entries', 'trackers', 'profile', 'weekly-insights', 'ai-memory', 'subscriptions',
-    'device-health-kit'] loop
+    'device-health-kit', 'webhook-ledger-identity'] loop
     perform public.delete_account_cleanup_step('92100000-0000-0000-0000-000000000001', s);
   end loop;
   -- Idempotent: a retry after success finds nothing and still succeeds.
   perform public.delete_account_cleanup_step('92100000-0000-0000-0000-000000000001', 'profile');
+  perform public.delete_account_cleanup_step('92100000-0000-0000-0000-000000000001', 'webhook-ledger-identity');
+  perform public.delete_account_cleanup_step('92100000-0000-0000-0000-0000000000cd', 'webhook-ledger-identity');
 end
 $steps$;
 reset role;
+
+-- YENI-72: the ledger rows stay, the deleted user's id leaves every payload
+-- field, nobody else's row changes, and detached (historical) rows stay as
+-- they were.
+do $ledger$
+declare a1 record; a2 record; b1 record; h1 record; c1 record;
+begin
+  select * into a1 from public.webhook_events where event_id = 'yeni72-a1';
+  select * into a2 from public.webhook_events where event_id = 'yeni72-a2';
+  select * into b1 from public.webhook_events where event_id = 'yeni72-b1';
+  select * into h1 from public.webhook_events where event_id = 'yeni72-h1';
+  select * into c1 from public.webhook_events where event_id = 'yeni72-c1';
+  if a1.id is null or a2.id is null or c1.id is null then
+    raise exception 'ledger rows were deleted';
+  end if;
+  if a1.user_id is distinct from '92100000-0000-0000-0000-000000000001'::uuid
+     or a1.outcome <> 'error' or a1.store <> 'apple' then
+    raise exception 'ledger row columns changed: %', row_to_json(a1);
+  end if;
+  if a1.detail::text ilike '%92100000-0000-0000-0000-000000000001%'
+     or a1.redrive_payload::text ilike '%92100000-0000-0000-0000-000000000001%'
+     or a2.redrive_payload::text ilike '%92100000-0000-0000-0000-000000000001%'
+     or c1.detail::text ilike '%92100000-0000-0000-0000-0000000000cd%'
+     or c1.redrive_payload::text ilike '%92100000-0000-0000-0000-0000000000cd%' then
+    raise exception 'deleted user id remains in the ledger: % % % %',
+      a1.detail, a1.redrive_payload, a2.redrive_payload, c1.redrive_payload;
+  end if;
+  if (a1.redrive_payload -> 'user_id') is distinct from 'null'::jsonb
+     or (c1.redrive_payload -> 'user_id') is distinct from 'null'::jsonb then
+    raise exception 'redrive user_id is not JSON null: % %', a1.redrive_payload, c1.redrive_payload;
+  end if;
+  if a1.redrive_payload ->> 'note' <> '[deleted-user]'
+     or a1.detail ->> 'message' <> 'Key (user_id)=([deleted-user]) is not present'
+     or a1.detail ->> 'subtype' <> 'RENEW'
+     or a1.redrive_payload ->> 'original_transaction_id' <> 'cleanup-rpc-a'
+     or a1.redrive_payload ->> 'product_id' <> 'p1' then
+    raise exception 'redaction changed more than the id: % %', a1.detail, a1.redrive_payload;
+  end if;
+  if a2.redrive_payload <> '["[deleted-user]"]'::jsonb or a2.detail is not null then
+    raise exception 'non-object payload handled wrongly: % %', a2.redrive_payload, a2.detail;
+  end if;
+  if b1.detail <> '{"message": "92100000-0000-0000-0000-000000000002"}'::jsonb
+     or b1.redrive_payload <> '{"user_id": "92100000-0000-0000-0000-000000000002", "store": "apple"}'::jsonb then
+    raise exception 'user B ledger row changed: % %', b1.detail, b1.redrive_payload;
+  end if;
+  if h1.redrive_payload <> '{"user_id": "92100000-0000-0000-0000-000000000001", "store": "apple"}'::jsonb then
+    raise exception 'a detached historical row changed: %', h1.redrive_payload;
+  end if;
+end
+$ledger$;
+\echo 'PASS webhook-ledger-identity: id redacted from detail and redrive_payload of the user''s rows only; rows kept; B and detached rows untouched'
 
 do $result$
 declare t text; n integer;
@@ -200,6 +278,6 @@ begin
   end if;
 end
 $result$;
-\echo 'PASS service_role: all 11 steps clear user A, user B and the other household stay intact'
+\echo 'PASS service_role: all 12 steps clear user A, user B and the other household stay intact'
 
 rollback;
