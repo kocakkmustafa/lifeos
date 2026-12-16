@@ -13,8 +13,10 @@ import 'package:lifeos/domain/ai/memory_fact.dart';
 ///
 /// Capacity is bounded so the prompt budget stays predictable — when the cap
 /// is exceeded the lowest-confidence, least-recently-used fact is evicted.
-/// Soft-deleted facts are retained for [_softDeleteRetention] days so the
-/// audit trail covers the user's right-to-be-forgotten request.
+/// Soft-deleted facts are retained for [_softDeleteRetention] days, counted
+/// from the deletion time (`deletedAt`), so the audit trail covers the user's
+/// right-to-be-forgotten request. Legacy tombstones without `deletedAt` get
+/// stamped on the first purge pass and expire 30 days after that.
 class MemoryFactsService {
   final _lifetime = PrivateDataLifetime();
   MemoryFactsService() : _readBox = HiveService.aiMemoryFactsBox;
@@ -32,10 +34,15 @@ class MemoryFactsService {
 
   /// Soft-delete retention before hard purge.
   static const Duration _softDeleteRetention = Duration(days: 30);
+  static const Duration _clockSkewTolerance = Duration(days: 1);
 
   static const _uuid = Uuid();
 
   Box<Map>? _box() => _lifetime.isCurrent ? _readBox() : null;
+
+  /// Soft-deleted copy of [f], stamped with the deletion time.
+  MemoryFact _tombstone(MemoryFact f) =>
+      f.copyWith(deleted: true, deletedAt: DateTime.now().toIso8601String());
 
   /// All non-deleted facts, sorted by `lastUsedAt` desc (most recently
   /// referenced first), tie-breaking by confidence desc.
@@ -139,25 +146,44 @@ class MemoryFactsService {
     if (raw == null) return false;
     final existing = MemoryFact.fromMap(raw);
     if (existing.deleted) return false;
-    await box.put(id, existing.copyWith(deleted: true).toMap());
+    await box.put(id, _tombstone(existing).toMap());
     return true;
   });
 
-  /// Hard-purges soft-deleted facts whose deletion is past the retention
-  /// window. Call from a maintenance / login hook.
+  /// Hard-purges soft-deleted facts whose deletion ([MemoryFact.deletedAt])
+  /// is past the retention window. Call from a maintenance / login hook.
+  ///
+  /// Legacy tombstones (deleted before `deletedAt` existed) have an unknown
+  /// deletion time. They are NOT purged on this pass; they are stamped with
+  /// now and purged once the retention passes from then. Purging early could
+  /// resurrect a rejected derived insight (see [syncDerived]).
   Future<int> purgeExpiredDeletions() => _lifetime.run(() async {
     final box = _box();
     if (box == null) return 0;
     final now = DateTime.now();
     final toRemove = <String>[];
+    final toStamp = <MemoryFact>[];
     for (final raw in box.values) {
       final fact = MemoryFact.fromMap(raw);
       if (!fact.deleted) continue;
-      final when = DateTime.tryParse(fact.lastUsedAt ?? fact.addedAt);
-      if (when == null) continue;
+      final when = fact.deletedAt == null
+          ? null
+          : DateTime.tryParse(fact.deletedAt!);
+      // A missing, unparseable or future deletedAt (clock skew, restore from
+      // another device) would never expire; re-stamp it with now instead.
+      if (when == null || when.isAfter(now.add(_clockSkewTolerance))) {
+        toStamp.add(fact);
+        continue;
+      }
       if (now.difference(when) > _softDeleteRetention) {
         toRemove.add(fact.id);
       }
+    }
+    for (final fact in toStamp) {
+      await box.put(
+        fact.id,
+        fact.copyWith(deletedAt: now.toIso8601String()).toMap(),
+      );
     }
     for (final id in toRemove) {
       await box.delete(id);
@@ -188,7 +214,9 @@ class MemoryFactsService {
   /// - Önceden türetilmiş olup artık [derived] içinde olmayan olgu KALICI
   ///   silinir: kaynağı silinmiş, değişmiş, kapıdan (FDR + gecikme)
   ///   geçmiyor ya da kategorisi kapatılmıştır. Mezar taşı bu yolda
-  ///   silinmez (süresi dolunca [purgeExpiredDeletions] siler).
+  ///   silinmez (silinme anından [MemoryFact.deletedAt] 30 gün sonra
+  ///   [purgeExpiredDeletions] siler; deletedAt'siz eski mezar taşı ilk
+  ///   geçişte damgalanır, 30 gün sonra gider).
   /// Kullanıcı olgularına dokunmaz. Kutu açık değilse 0 döner.
   Future<int> syncDerived(List<MemoryFact> derived) => _lifetime.run(() async {
     final box = _box();
@@ -262,7 +290,7 @@ class MemoryFactsService {
     if (box == null || !box.isOpen) return 0;
     var n = 0;
     for (final fact in _activeFacts(box)) {
-      await box.put(fact.id, fact.copyWith(deleted: true).toMap());
+      await box.put(fact.id, _tombstone(fact).toMap());
       n++;
     }
     return n;
@@ -286,7 +314,7 @@ class MemoryFactsService {
     // new fact and evict enough least-used old candidates to restore the cap.
     final candidates = active.reversed.where((fact) => fact.id != keepId);
     for (final candidate in candidates.take(excess)) {
-      await box.put(candidate.id, candidate.copyWith(deleted: true).toMap());
+      await box.put(candidate.id, _tombstone(candidate).toMap());
     }
   }
 }

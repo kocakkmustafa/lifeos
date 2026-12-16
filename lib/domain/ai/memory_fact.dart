@@ -34,6 +34,12 @@ class MemoryFact {
   /// without us losing the receipt that they did).
   final bool deleted;
 
+  /// ISO8601 timestamp the fact was soft-deleted. The 30-day purge window
+  /// is measured from this. null on a live fact, and on legacy tombstones
+  /// written before this field existed (their real deletion time is
+  /// unknown; the purge stamps them on first sight).
+  final String? deletedAt;
+
   /// F3.1 — türetilmiş olgu kimliği (ör. içgörü anahtarı). null = kullanıcı
   /// olgusu. Aynı anahtar yeniden türetilince güncellenir; kaynak artık bu
   /// olguyu üretmiyorsa olgu silinir (silme zinciri).
@@ -63,6 +69,7 @@ class MemoryFact {
     this.confidence = 1.0,
     this.lastUsedAt,
     this.deleted = false,
+    this.deletedAt,
     this.derivedKey,
     this.sourceRefs = const [],
     this.sensitive,
@@ -79,6 +86,7 @@ class MemoryFact {
       addedAt: raw['addedAt'] as String,
       lastUsedAt: raw['lastUsedAt'] as String?,
       deleted: (raw['deleted'] as bool?) ?? false,
+      deletedAt: raw['deletedAt'] as String?,
       derivedKey: raw['derivedKey'] as String?,
       sourceRefs: [
         for (final r in (raw['sourceRefs'] as List?) ?? const [])
@@ -98,6 +106,7 @@ class MemoryFact {
     'addedAt': addedAt,
     'lastUsedAt': lastUsedAt,
     'deleted': deleted,
+    if (deletedAt != null) 'deletedAt': deletedAt,
     if (derivedKey != null) 'derivedKey': derivedKey,
     if (sourceRefs.isNotEmpty) 'sourceRefs': sourceRefs,
     if (sensitive != null) 'sensitive': sensitive,
@@ -111,6 +120,7 @@ class MemoryFact {
     double? confidence,
     String? lastUsedAt,
     bool? deleted,
+    String? deletedAt,
   }) {
     return MemoryFact(
       id: id,
@@ -120,6 +130,7 @@ class MemoryFact {
       addedAt: addedAt,
       lastUsedAt: lastUsedAt ?? this.lastUsedAt,
       deleted: deleted ?? this.deleted,
+      deletedAt: deletedAt ?? this.deletedAt,
       derivedKey: derivedKey,
       sourceRefs: sourceRefs,
       sensitive: sensitive,
