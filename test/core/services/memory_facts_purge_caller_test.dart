@@ -1,0 +1,270 @@
+// YENİ-61c: purge has a real caller (once a day), memory operations run in one
+// queue, and a rejected derived insight leaves a content-free marker instead
+// of coming back after 30 days.
+import 'dart:async';
+import 'dart:io';
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:hive_ce/hive.dart';
+import 'package:lifeos/core/services/memory_facts_service.dart';
+import 'package:lifeos/domain/ai/memory_fact.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+class _Box extends Fake implements Box<Map> {
+  final data = <String, Map>{};
+
+  /// Lets a test hold a write open so another operation can try to interleave.
+  Future<void> Function(String key)? beforePut;
+
+  @override
+  bool get isOpen => true;
+
+  @override
+  Iterable<Map> get values => data.values.toList();
+
+  @override
+  Map? get(dynamic key, {Map? defaultValue}) => data[key] ?? defaultValue;
+
+  @override
+  Future<void> delete(dynamic key) async {
+    data.remove(key);
+  }
+
+  @override
+  Future<void> put(dynamic key, Map value) async {
+    await beforePut?.call(key as String);
+    data[key] = value;
+  }
+}
+
+String _ago(int days) =>
+    DateTime.now().subtract(Duration(days: days)).toIso8601String();
+
+MemoryFact _derived(String key, {bool deleted = false, String? deletedAt}) =>
+    MemoryFact(
+      id: 'derived-$key',
+      content: 'Sleep and mood move together ($key).',
+      addedAt: _ago(90),
+      category: 'health',
+      confidence: 0.8,
+      lastUsedAt: _ago(70),
+      deleted: deleted,
+      deletedAt: deletedAt,
+      derivedKey: key,
+      sourceRefs: const ['sleep', 'mood'],
+      sensitive: 'health',
+      lagDays: 1,
+      positive: true,
+    );
+
+void main() {
+  late _Box box;
+  late MemoryFactsService service;
+
+  setUp(() {
+    SharedPreferences.setMockInitialValues({});
+    box = _Box();
+    service = MemoryFactsService.forTesting(() => box);
+  });
+
+  group('one queue', () {
+    test('delete during topForPrompt stays deleted', () async {
+      for (final id in ['a', 'b']) {
+        box.data[id] = MemoryFact(
+          id: id,
+          content: 'Fact $id',
+          addedAt: '2026-09-01T00:00:00Z',
+        ).toMap();
+      }
+      final firstPut = Completer<void>();
+      final release = Completer<void>();
+      box.beforePut = (key) async {
+        if (!firstPut.isCompleted) {
+          firstPut.complete();
+          await release.future;
+        }
+      };
+      final prompt = service.topForPrompt();
+      await firstPut.future;
+      final deleted = service.delete('a');
+      final deletedB = service.delete('b');
+      await pumpEventQueue();
+      release.complete();
+      await prompt;
+      expect(await deleted, isTrue);
+      expect(await deletedB, isTrue);
+      expect(MemoryFact.fromMap(box.data['a']!).deleted, isTrue);
+      expect(MemoryFact.fromMap(box.data['b']!).deleted, isTrue);
+    });
+  });
+
+  test('purgeIfDue has real callers: app start and end of syncDerived', () {
+    final main = File('lib/main.dart').readAsStringSync();
+    expect(main, contains('.purgeIfDue()'));
+    final screen = File(
+      'lib/features/brain/presentation/brain_insights_screen.dart',
+    ).readAsStringSync();
+    final sync = screen.indexOf('svc.syncDerived(');
+    expect(sync, greaterThan(0));
+    expect(screen.indexOf('svc.purgeIfDue()', sync), greaterThan(sync));
+  });
+
+  group('purgeIfDue', () {
+    test('runs once per day and stamps the run', () async {
+      box.data['x'] = MemoryFact(
+        id: 'x',
+        content: 'Old',
+        addedAt: _ago(90),
+        deleted: true,
+        deletedAt: _ago(31),
+      ).toMap();
+      final now = DateTime.now();
+      expect(await service.purgeIfDue(now: now), 1);
+      expect(box.data.containsKey('x'), isFalse);
+      final prefs = await SharedPreferences.getInstance();
+      expect(prefs.getString(MemoryFactsService.purgeStampKey), isNotNull);
+
+      box.data['y'] = MemoryFact(
+        id: 'y',
+        content: 'Old',
+        addedAt: _ago(90),
+        deleted: true,
+        deletedAt: _ago(31),
+      ).toMap();
+      expect(
+        await service.purgeIfDue(now: now.add(const Duration(hours: 23))),
+        isNull,
+      );
+      expect(box.data.containsKey('y'), isTrue);
+      expect(
+        await service.purgeIfDue(now: now.add(const Duration(hours: 25))),
+        1,
+      );
+      expect(box.data.containsKey('y'), isFalse);
+    });
+
+    test('closed box: no run, no stamp', () async {
+      final closed = MemoryFactsService.forTesting(() => null);
+      expect(await closed.purgeIfDue(), isNull);
+      final prefs = await SharedPreferences.getInstance();
+      expect(prefs.getString(MemoryFactsService.purgeStampKey), isNull);
+      expect(await service.purgeIfDue(), 0);
+    });
+  });
+
+  group('rejected marker', () {
+    test(
+      'expired rejected derived tombstone becomes a content-free marker',
+      () async {
+        final f = _derived('k1', deleted: true, deletedAt: _ago(31));
+        box.data[f.id] = f.toMap();
+        expect(await service.purgeExpiredDeletions(), 0);
+        final raw = box.data[f.id]!;
+        final m = MemoryFact.fromMap(raw);
+        expect(m.rejectionMarker, isTrue);
+        expect(m.deleted, isTrue);
+        expect(m.derivedKey, 'k1');
+        expect(m.content, isEmpty);
+        expect(raw.keys.toSet(), {
+          'id',
+          'content',
+          'category',
+          'confidence',
+          'addedAt',
+          'lastUsedAt',
+          'deleted',
+          'deletedAt',
+          'derivedKey',
+          'rejectionMarker',
+        });
+        expect(raw['category'], isNull);
+        expect(raw['lastUsedAt'], isNull);
+        expect(raw.toString(), isNot(contains('Sleep')));
+
+        // The same insight derived again is not written back.
+        expect(await service.syncDerived([_derived('k1')]), 0);
+        expect(MemoryFact.fromMap(box.data[f.id]!).rejectionMarker, isTrue);
+        expect(service.all(), isEmpty);
+
+        // Markers are never purged, even long after.
+        box.data[f.id] = {...raw, 'deletedAt': _ago(400)};
+        expect(await service.purgeExpiredDeletions(), 0);
+        expect(box.data.containsKey(f.id), isTrue);
+      },
+    );
+
+    test(
+      'legacy derived tombstone (no deletedAt) also ends as a marker',
+      () async {
+        final f = _derived('k2', deleted: true);
+        box.data[f.id] = f.toMap();
+        expect(await service.purgeExpiredDeletions(), 0); // stamped
+        box.data[f.id] = {...box.data[f.id]!, 'deletedAt': _ago(31)};
+        expect(await service.purgeExpiredDeletions(), 0);
+        expect(MemoryFact.fromMap(box.data[f.id]!).rejectionMarker, isTrue);
+      },
+    );
+
+    test(
+      'evicted derived tombstone is hard-purged and may come back',
+      () async {
+        final f = _derived(
+          'k3',
+          deleted: true,
+          deletedAt: _ago(31),
+        ).copyWith(evicted: true);
+        box.data[f.id] = f.toMap();
+        expect(await service.purgeExpiredDeletions(), 1);
+        expect(box.data.containsKey(f.id), isFalse);
+        expect(await service.syncDerived([_derived('k3')]), 1);
+        expect(service.all().single.derivedKey, 'k3');
+      },
+    );
+
+    test('eviction stamps evicted on the tombstone', () async {
+      for (var i = 0; i < MemoryFactsService.maxFacts; i++) {
+        box.data['old-$i'] = MemoryFact(
+          id: 'old-$i',
+          content: 'Fact $i',
+          addedAt: '2026-09-01T00:00:00Z',
+        ).toMap();
+      }
+      await service.add(content: 'new one');
+      final evicted = box.data.values
+          .map(MemoryFact.fromMap)
+          .where((f) => f.deleted)
+          .toList();
+      expect(evicted, hasLength(1));
+      expect(evicted.single.evicted, isTrue);
+    });
+
+    test(
+      'category off: rejected tombstone becomes a marker, live fact goes',
+      () async {
+        final rejected = _derived('k4', deleted: true, deletedAt: _ago(2));
+        final live = _derived('k5');
+        box.data[rejected.id] = rejected.toMap();
+        box.data[live.id] = live.toMap();
+        expect(await service.removeDerivedWithSensitive('health'), 2);
+        expect(box.data.containsKey(live.id), isFalse);
+        final m = MemoryFact.fromMap(box.data[rejected.id]!);
+        expect(m.rejectionMarker, isTrue);
+        expect(m.content, isEmpty);
+        expect(await service.syncDerived([_derived('k4')]), 0);
+        expect(service.all(), isEmpty);
+      },
+    );
+
+    test('user fact tombstone is still hard-purged', () async {
+      box.data['u'] = MemoryFact(
+        id: 'u',
+        content: 'Mine',
+        addedAt: _ago(90),
+        deleted: true,
+        deletedAt: _ago(31),
+      ).toMap();
+      expect(await service.purgeExpiredDeletions(), 1);
+      expect(box.data, isEmpty);
+    });
+  });
+}

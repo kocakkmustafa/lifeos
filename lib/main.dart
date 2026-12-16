@@ -25,6 +25,7 @@ import 'package:lifeos/core/storage/backup_exclusion.dart';
 import 'package:lifeos/core/storage/backup_lifecycle.dart';
 import 'package:lifeos/core/services/connectivity_service.dart';
 import 'package:lifeos/core/services/home_widget_service.dart';
+import 'package:lifeos/core/services/memory_facts_service.dart';
 import 'package:lifeos/core/services/routine_notification_service.dart';
 import 'package:lifeos/core/services/supabase_service.dart';
 import 'package:lifeos/core/services/sync_service.dart';
@@ -257,6 +258,14 @@ Future<void> main() async {
     // LIFE-142: a plain backup folder written by an older build gets the
     // "not in the iPhone backup" flag too. Flag only: nothing is deleted.
     unawaited(_excludePlainBackupsFromDeviceBackup());
+    // YENİ-61c: silinen hafıza olgularının 30 günlük süresi (günde en çok
+    // bir kez). Hata açılışı düşürmez; sonraki açılışta yeniden denenir.
+    unawaited(
+      container
+          .read(memoryFactsServiceProvider)
+          .purgeIfDue()
+          .then((_) {}, onError: (Object _) {}),
+    );
     _listenQuickCapture(container);
     _listenSharedCapture(container);
 
