@@ -193,7 +193,11 @@ class MigrationRunner {
       final id = raw['id']?.toString();
       if (id == null) continue;
       final next = Map<String, dynamic>.from(raw)..['pinnedRank'] = null;
-      await _lockedWrite(id, checkCurrent, () => HiveService.writeTracker(id, next));
+      await _lockedWrite(
+        id,
+        checkCurrent,
+        () => HiveService.writeTracker(id, next),
+      );
     }
   }
 
@@ -209,7 +213,11 @@ class MigrationRunner {
         next['targetDirection'] = 'atLeast';
       }
       if (!next.containsKey('aggregation')) next['aggregation'] = 'sum';
-      await _lockedWrite(id, checkCurrent, () => HiveService.writeTracker(id, next));
+      await _lockedWrite(
+        id,
+        checkCurrent,
+        () => HiveService.writeTracker(id, next),
+      );
     }
   }
 

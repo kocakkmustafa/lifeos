@@ -42,7 +42,7 @@ void main() {
     runId: 'r',
     at: DateTime.fromMillisecondsSinceEpoch(1000),
     records: [
-      ResyncBackupRecord(
+      const ResyncBackupRecord(
         id: 't1',
         kind: ResyncKind.tracker,
         label: 'Su',
@@ -57,7 +57,8 @@ void main() {
     ],
   );
 
-  Future<void> settle() => Future<void>.delayed(const Duration(milliseconds: 50));
+  Future<void> settle() =>
+      Future<void>.delayed(const Duration(milliseconds: 50));
 
   group('Recovery yarışı: aynı kayıt kilidi tutulurken yazım bekler', () {
     test('geri yükleme', () async {
