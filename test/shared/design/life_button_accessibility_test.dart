@@ -1,8 +1,11 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lifeos/shared/design/app_theme.dart';
 import 'package:lifeos/shared/design/atoms.dart';
+import 'package:lifeos/shared/design/life_kit.dart';
 
 void main() {
   const label = 'Save the weekly study plan and course allocations';
@@ -222,7 +225,12 @@ void main() {
       final textRect = tester.getRect(find.text('Save'));
       // Existing padding 18 + border 1 on each side; no forced expansion.
       expect(buttonRect.width, closeTo(textRect.width + 38, .1));
-      expect(buttonRect.height, closeTo(textRect.height + 22, .1));
+      // LIFE-019: height never below the 48 dp touch target (kLifeTouchTarget);
+      // taller labels keep padding 10 + border 1 above and below.
+      expect(
+        buttonRect.height,
+        closeTo(math.max(kLifeTouchTarget, textRect.height + 22), .1),
+      );
       expect(buttonRect.width, lessThan(280));
       expect(tester.takeException(), isNull);
     });
