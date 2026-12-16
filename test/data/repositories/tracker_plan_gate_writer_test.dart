@@ -136,6 +136,17 @@ void main() {
     expect(HiveService.readTrackerPlans(), isEmpty);
   });
 
+  test('kapı bağlı: kalıcı silinmiş izciye plan StateError, günlük satırı '
+      'yok, plan yazılmaz', () async {
+    TrackerEntryGateWriter.executor = exec;
+    await HiveService.writePermanentErasures({'tr-1': 'tracker'});
+    await expectLater(upsert(), throwsStateError);
+    expect(HiveService.readTrackerPlans(), isEmpty);
+    for (final s in JournalStatus.values) {
+      expect(await exec.journalByStatus(s), isEmpty, reason: s.name);
+    }
+  });
+
   // #566 düzeltmesi ortak commitRecord'da: commit içi geri alma (compensate)
   // aynı sarmalayıcıdan geçer ve ESKİ değeri yazmalıdır (yeni değeri değil).
   test('plan: commit içi geri alma prior değeri yazar', () async {
