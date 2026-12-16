@@ -161,23 +161,32 @@ async function writeSubscription(
 
 /**
  * /verify on an UNOWNED row that holds newer store information: bind the
- * owner and nothing else, in one atomic UPDATE whose WHERE matches only an
- * unowned row or one already owned by this same user (another account that
- * won a race matches zero rows → owner_conflict). The stored fields and the
- * ordering mark are not touched, so the stale-row trigger lets it through.
- * `userId` is UUID-validated by the handler, so the filter value is safe.
+ * owner and nothing else. LIFE-192 slice 3a: one narrow RPC (migration
+ * 20261216700000), whose single UPDATE matches only an unowned row or one
+ * already owned by this same user (another account that won a race matches
+ * zero rows → false → owner_conflict). Only `true`/`false` are verdicts; any
+ * other answer throws (500, the client retries), never a 403.
  */
 async function bindOwner(
   originalTransactionId: string,
   userId: string,
 ): Promise<"bound" | "owner_conflict"> {
-  const { data, error } = await client().from("subscriptions")
-    .update({ user_id: userId })
-    .eq("store", "apple").eq("original_transaction_id", originalTransactionId)
-    .or(`user_id.is.null,user_id.eq.${userId}`)
-    .select("original_transaction_id");
-  if (error) throw new Error(`owner_bind_failed: ${error.message}`);
-  return data && data.length > 0 ? "bound" : "owner_conflict";
+  const { data, error } = await client().rpc("store_subscription_bind_owner", {
+    p_store: "apple",
+    p_otid: originalTransactionId,
+    p_user: userId,
+  });
+  if (error) {
+    if ((error as { code?: string }).code === "PGRST202") {
+      console.error(
+        "apple-asn-v2: bind RPC missing (PGRST202): apply migration 20261216700000_store_subscription_bind_owner first",
+      );
+    }
+    throw new Error(`owner_bind_failed: ${error.message}`);
+  }
+  if (data === true) return "bound";
+  if (data === false) return "owner_conflict";
+  throw new Error("owner_bind_failed: unexpected answer from the bind RPC");
 }
 
 /**
