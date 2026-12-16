@@ -492,7 +492,7 @@ deno test --frozen --no-prompt --config supabase/functions/ai-gateway/deno.json 
 deno test --frozen --no-prompt --config supabase/functions/google-rtdn/deno.json supabase/functions/google-rtdn/
 deno test --frozen --no-prompt --allow-read=supabase/migrations --config supabase/functions/delete-account/deno.json supabase/functions/delete-account/
 deno test --frozen --no-prompt --allow-read=supabase/functions/mcp/testdata --config supabase/functions/mcp/deno.json supabase/functions/mcp/
-deno test --frozen --no-prompt --allow-read=supabase/functions,supabase/config.toml,supabase/local,docs/AI_GATEWAY.md,supabase/migrations/20261216100000_store_webhook_ledger_rpc.sql,supabase/migrations/20261216400000_store_subscription_lookup.sql supabase/functions/_shared/
+deno test --frozen --no-prompt --allow-read=supabase/functions,supabase/config.toml,supabase/local,docs/AI_GATEWAY.md,supabase/migrations/20261216100000_store_webhook_ledger_rpc.sql,supabase/migrations/20261216400000_store_subscription_lookup.sql,supabase/migrations/20261216700000_store_subscription_bind_owner.sql supabase/functions/_shared/
 ```
 
 ### Local stack probe

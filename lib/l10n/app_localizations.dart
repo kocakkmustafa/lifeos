@@ -339,6 +339,168 @@ abstract class AppLocalizations {
   /// **'Reserve a focus block that works for your day.'**
   String get routinesSuggestFocusRationale;
 
+  /// Routines list: screen title.
+  ///
+  /// In en, this message translates to:
+  /// **'My routines'**
+  String get rutinStringsRoutinesTitle;
+
+  /// Routine screens: generic screen title.
+  ///
+  /// In en, this message translates to:
+  /// **'Routine'**
+  String get rutinStringsRoutineScreenTitle;
+
+  /// Routines list: today summary label.
+  ///
+  /// In en, this message translates to:
+  /// **'Today'**
+  String get rutinStringsRoutinesTodayLabel;
+
+  /// Routines list: caption under today's completed count.
+  ///
+  /// In en, this message translates to:
+  /// **'routines completed'**
+  String get rutinStringsRoutinesTodayCaption;
+
+  /// Routines list: shown when no routine is due today.
+  ///
+  /// In en, this message translates to:
+  /// **'No routines for today'**
+  String get rutinStringsRoutinesTodayNoRoutine;
+
+  /// Routines list: routine row state, completed today.
+  ///
+  /// In en, this message translates to:
+  /// **'Done today'**
+  String get rutinStringsRoutineDoneToday;
+
+  /// Routines list: routine row state, not yet completed today.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting today'**
+  String get rutinStringsRoutineWaitingToday;
+
+  /// Routines list: last 7 days completion; pct is a preformatted percentage such as 62%.
+  ///
+  /// In en, this message translates to:
+  /// **'last 7 days {pct}'**
+  String rutinStringsRoutineLast7(String pct);
+
+  /// Routines list: button to complete a routine today.
+  ///
+  /// In en, this message translates to:
+  /// **'Complete today'**
+  String get rutinStringsRoutineMarkDone;
+
+  /// Routines list: accessibility label to complete the named routine today.
+  ///
+  /// In en, this message translates to:
+  /// **'Complete {name} today'**
+  String rutinStringsRoutineMarkDoneFor(String name);
+
+  /// Routines list: confirmation after a routine is completed.
+  ///
+  /// In en, this message translates to:
+  /// **'Completed'**
+  String get rutinStringsRoutineMarkedDone;
+
+  /// Routines list: link to the routine insights screen.
+  ///
+  /// In en, this message translates to:
+  /// **'Routine insights'**
+  String get rutinStringsRoutinesInsightsLink;
+
+  /// Routines list: empty state title.
+  ///
+  /// In en, this message translates to:
+  /// **'No routines yet'**
+  String get rutinStringsRoutinesEmptyTitle;
+
+  /// Routines list: empty state body.
+  ///
+  /// In en, this message translates to:
+  /// **'You have no saved routines. They will be listed here once they exist.'**
+  String get rutinStringsRoutinesEmptyBody;
+
+  /// Routines list: unit word after the routine count.
+  ///
+  /// In en, this message translates to:
+  /// **'routines'**
+  String get rutinStringsRoutinesCountSuffix;
+
+  /// Routine insights: screen title.
+  ///
+  /// In en, this message translates to:
+  /// **'Routine insights'**
+  String get rutinStringsInsightsTitle;
+
+  /// Routine insights: consistency card title.
+  ///
+  /// In en, this message translates to:
+  /// **'Consistency'**
+  String get rutinStringsInsightsConsistency;
+
+  /// Routine insights: consistency card caption.
+  ///
+  /// In en, this message translates to:
+  /// **'last 30 days, average per routine'**
+  String get rutinStringsInsightsConsistencyCaption;
+
+  /// Routine insights: active routines stat label.
+  ///
+  /// In en, this message translates to:
+  /// **'Active routines'**
+  String get rutinStringsInsightsStatActive;
+
+  /// Routine insights: last 30 days stat label.
+  ///
+  /// In en, this message translates to:
+  /// **'Last 30 days'**
+  String get rutinStringsInsightsStatLast30;
+
+  /// Routine insights: total completions stat label.
+  ///
+  /// In en, this message translates to:
+  /// **'Total'**
+  String get rutinStringsInsightsStatTotal;
+
+  /// Routine insights: tag on an insight card.
+  ///
+  /// In en, this message translates to:
+  /// **'Insight'**
+  String get rutinStringsInsightTag;
+
+  /// Routine insights: most completed routine sentence.
+  ///
+  /// In en, this message translates to:
+  /// **'Your most completed routine in the last 30 days: {name} ({n} days).'**
+  String rutinStringsInsightTop(String name, int n);
+
+  /// Routine insights: strongest weekday sentence.
+  ///
+  /// In en, this message translates to:
+  /// **'Your strongest weekday: {day}.'**
+  String rutinStringsInsightWeekday(String day);
+
+  /// Routine insights: completions by area section title.
+  ///
+  /// In en, this message translates to:
+  /// **'By area'**
+  String get rutinStringsInsightsModulesTitle;
+
+  /// Routine insights: area row value; pct is a preformatted percentage such as 62%.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} completions · {pct}'**
+  String rutinStringsInsightsModuleValue(int count, String pct);
+
+  /// Routine insights: health data section title.
+  ///
+  /// In en, this message translates to:
+  /// **'Health data'**
+  String get rutinStringsInsightsHealthTitle;
+
   /// No description provided for @routinesSuggestFinanceWeeklyHeadline.
   ///
   /// In en, this message translates to:
@@ -5185,6 +5347,216 @@ abstract class AppLocalizations {
   /// **'READINESS'**
   String get healthReadinessLabel;
 
+  /// Health home: screen title.
+  ///
+  /// In en, this message translates to:
+  /// **'Health'**
+  String get healthStringsHealthTitle;
+
+  /// Health home: readiness score heading.
+  ///
+  /// In en, this message translates to:
+  /// **'Readiness · today'**
+  String get healthStringsHealthReadiness;
+
+  /// Health home: score scale suffix.
+  ///
+  /// In en, this message translates to:
+  /// **'/ 100'**
+  String get healthStringsHealthOutOf100;
+
+  /// Health home: score confidence percentage.
+  ///
+  /// In en, this message translates to:
+  /// **'Confidence {pct}%'**
+  String healthStringsHealthConfidence(int pct);
+
+  /// Health home: note shown when there is no score yet.
+  ///
+  /// In en, this message translates to:
+  /// **'No score yet. It is calculated as data builds up.'**
+  String get healthStringsHealthNoScore;
+
+  /// Health home: training area title.
+  ///
+  /// In en, this message translates to:
+  /// **'Training'**
+  String get healthStringsAreaTraining;
+
+  /// Health home: training area subtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sessions and body composition'**
+  String get healthStringsAreaTrainingSub;
+
+  /// Health home: nutrition area title.
+  ///
+  /// In en, this message translates to:
+  /// **'Nutrition'**
+  String get healthStringsAreaNutrition;
+
+  /// Health home: nutrition area subtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Meals and macros'**
+  String get healthStringsAreaNutritionSub;
+
+  /// Health home: hydration area title.
+  ///
+  /// In en, this message translates to:
+  /// **'Hydration'**
+  String get healthStringsAreaHydration;
+
+  /// Health home: hydration area subtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Today\'s water and target'**
+  String get healthStringsAreaHydrationSub;
+
+  /// Health home: sleep area title.
+  ///
+  /// In en, this message translates to:
+  /// **'Sleep'**
+  String get healthStringsAreaSleep;
+
+  /// Health home: sleep area subtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Duration and regularity'**
+  String get healthStringsAreaSleepSub;
+
+  /// Health home: medications area title.
+  ///
+  /// In en, this message translates to:
+  /// **'Medications'**
+  String get healthStringsAreaMeds;
+
+  /// Health home: medications area subtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Today\'s schedule'**
+  String get healthStringsAreaMedsSub;
+
+  /// Health home: biology and vitals area title.
+  ///
+  /// In en, this message translates to:
+  /// **'Biology and vitals'**
+  String get healthStringsAreaBiology;
+
+  /// Health home: biology and vitals area subtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Heart rate, blood pressure, oxygen'**
+  String get healthStringsAreaBiologySub;
+
+  /// Health home: bloodwork area title.
+  ///
+  /// In en, this message translates to:
+  /// **'Bloodwork'**
+  String get healthStringsAreaBloodwork;
+
+  /// Health home: bloodwork area subtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Markers and panels'**
+  String get healthStringsAreaBloodworkSub;
+
+  /// Health home: body measurements area title.
+  ///
+  /// In en, this message translates to:
+  /// **'Body measurements'**
+  String get healthStringsAreaBody;
+
+  /// Health home: body measurements area subtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Weight, fat, circumferences'**
+  String get healthStringsAreaBodySub;
+
+  /// Health home: stress and mind area title.
+  ///
+  /// In en, this message translates to:
+  /// **'Stress and mind'**
+  String get healthStringsAreaStress;
+
+  /// Health home: stress and mind area subtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Stress level and breathing'**
+  String get healthStringsAreaStressSub;
+
+  /// Health home: chronic care area title.
+  ///
+  /// In en, this message translates to:
+  /// **'Chronic care'**
+  String get healthStringsAreaChronic;
+
+  /// Health home: chronic care area subtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Meds, measurements and labs in one place'**
+  String get healthStringsAreaChronicSub;
+
+  /// Health home: timeline area title.
+  ///
+  /// In en, this message translates to:
+  /// **'Timeline'**
+  String get healthStringsAreaTimeline;
+
+  /// Health home: timeline area subtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Flow of health events'**
+  String get healthStringsAreaTimelineSub;
+
+  /// Health home: health analytics area title.
+  ///
+  /// In en, this message translates to:
+  /// **'Health analytics'**
+  String get healthStringsAreaHealthAnalytics;
+
+  /// Health home: health analytics area subtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Trends and detailed analysis'**
+  String get healthStringsAreaHealthAnalyticsSub;
+
+  /// Health home: training session count value.
+  ///
+  /// In en, this message translates to:
+  /// **'{n} sessions'**
+  String healthStringsSessionsValue(int n);
+
+  /// Health home: active medication count value.
+  ///
+  /// In en, this message translates to:
+  /// **'{n} active'**
+  String healthStringsActiveMedsValue(int n);
+
+  /// Health screens: loading label.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading'**
+  String get healthStringsLoading;
+
+  /// Health screens: data load error.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load data.'**
+  String get healthStringsLoadError;
+
+  /// Health screens: link to all measurements.
+  ///
+  /// In en, this message translates to:
+  /// **'All measurements'**
+  String get healthStringsSeeAll;
+
+  /// Health screens: link to bloodwork.
+  ///
+  /// In en, this message translates to:
+  /// **'Bloodwork'**
+  String get healthStringsBloodworkLink;
+
   /// No description provided for @healthMetricMovement.
   ///
   /// In en, this message translates to:
@@ -5904,6 +6276,186 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Streak {days} days'**
   String homeMetricStreak(Object days);
+
+  /// Health training: recent sessions heading.
+  ///
+  /// In en, this message translates to:
+  /// **'Recent sessions'**
+  String get healthStringsTrainingSessions;
+
+  /// Health training: empty state.
+  ///
+  /// In en, this message translates to:
+  /// **'No training yet.'**
+  String get healthStringsTrainingEmpty;
+
+  /// Health training: body composition heading.
+  ///
+  /// In en, this message translates to:
+  /// **'Body composition'**
+  String get healthStringsBodyComposition;
+
+  /// Health training: no body data empty state.
+  ///
+  /// In en, this message translates to:
+  /// **'No body data yet.'**
+  String get healthStringsBodyEmpty;
+
+  /// Health nutrition: today's balance heading.
+  ///
+  /// In en, this message translates to:
+  /// **'Today\'s balance'**
+  String get healthStringsNutritionToday;
+
+  /// Health nutrition: no meals empty state.
+  ///
+  /// In en, this message translates to:
+  /// **'No meals today.'**
+  String get healthStringsNutritionEmpty;
+
+  /// Health nutrition: meals heading.
+  ///
+  /// In en, this message translates to:
+  /// **'Meals'**
+  String get healthStringsMeals;
+
+  /// Health nutrition: calories label.
+  ///
+  /// In en, this message translates to:
+  /// **'Calories'**
+  String get healthStringsCalories;
+
+  /// Health nutrition: protein label.
+  ///
+  /// In en, this message translates to:
+  /// **'Protein'**
+  String get healthStringsProtein;
+
+  /// Health nutrition: carbohydrates label.
+  ///
+  /// In en, this message translates to:
+  /// **'Carbs'**
+  String get healthStringsCarbs;
+
+  /// Health nutrition: fat label.
+  ///
+  /// In en, this message translates to:
+  /// **'Fat'**
+  String get healthStringsFat;
+
+  /// Health nutrition: calorie target.
+  ///
+  /// In en, this message translates to:
+  /// **'Target {target} kcal'**
+  String healthStringsCaloriesOfTarget(int target);
+
+  /// Health biology: vitals heading.
+  ///
+  /// In en, this message translates to:
+  /// **'Vitals'**
+  String get healthStringsVitals;
+
+  /// Health biology: empty state.
+  ///
+  /// In en, this message translates to:
+  /// **'No vitals yet.'**
+  String get healthStringsVitalsEmpty;
+
+  /// Health medications: today's schedule heading.
+  ///
+  /// In en, this message translates to:
+  /// **'Today\'s schedule'**
+  String get healthStringsMedsToday;
+
+  /// Health medications: empty state.
+  ///
+  /// In en, this message translates to:
+  /// **'No medications today.'**
+  String get healthStringsMedsEmpty;
+
+  /// Health medications: taken status.
+  ///
+  /// In en, this message translates to:
+  /// **'Taken'**
+  String get healthStringsTaken;
+
+  /// Health medications: pending status.
+  ///
+  /// In en, this message translates to:
+  /// **'Pending'**
+  String get healthStringsPending;
+
+  /// Health medications: supplement list heading.
+  ///
+  /// In en, this message translates to:
+  /// **'Supplement stack'**
+  String get healthStringsSupplementStack;
+
+  /// Chronic care screen: title.
+  ///
+  /// In en, this message translates to:
+  /// **'Chronic care'**
+  String get healthStringsChronicTitle;
+
+  /// Chronic care screen: intro sentence.
+  ///
+  /// In en, this message translates to:
+  /// **'Your regular medication, measurement and lab tracking in one screen.'**
+  String get healthStringsChronicIntro;
+
+  /// Body measurements screen: title.
+  ///
+  /// In en, this message translates to:
+  /// **'Body measurements'**
+  String get healthStringsBodyTitle;
+
+  /// Body measurements screen: records heading.
+  ///
+  /// In en, this message translates to:
+  /// **'Records'**
+  String get healthStringsBodyRecords;
+
+  /// Body measurements screen: empty state.
+  ///
+  /// In en, this message translates to:
+  /// **'No measurements yet.'**
+  String get healthStringsBodyNone;
+
+  /// Score detail screen: title.
+  ///
+  /// In en, this message translates to:
+  /// **'Health score'**
+  String get healthStringsScoreTitle;
+
+  /// Score detail screen: components heading.
+  ///
+  /// In en, this message translates to:
+  /// **'Components'**
+  String get healthStringsComponents;
+
+  /// Score detail screen: how-it-is-calculated heading.
+  ///
+  /// In en, this message translates to:
+  /// **'How the score is calculated'**
+  String get healthStringsHowTitle;
+
+  /// Score detail screen: low confidence note.
+  ///
+  /// In en, this message translates to:
+  /// **'Confidence is low; the score rests on partial data.'**
+  String get healthStringsLowConfidence;
+
+  /// PSS-10 screen: how the chat questionnaire works.
+  ///
+  /// In en, this message translates to:
+  /// **'You answer PSS-10 in chat: I ask the 10 questions one by one and show the total for your approval at the end. To start, write \"let\'s do PSS-10\" in chat. This is not a diagnosis or medical interpretation.'**
+  String get healthStringsPssBody;
+
+  /// PSS-10 screen: safety note.
+  ///
+  /// In en, this message translates to:
+  /// **'If you feel overwhelmed or unsafe, write in chat and we will show support options. In an emergency call your local emergency number.'**
+  String get healthStringsPssSafety;
 
   /// No description provided for @homeMetricMinutesToday.
   ///

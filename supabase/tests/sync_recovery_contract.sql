@@ -95,6 +95,19 @@ BEGIN
       RAISE EXCEPTION 'sync_recovery_wrappers.% missing, not text, NOT NULL or has a default', p;
     END IF;
   END LOOP;
+  -- The two rotation CHECKs exist under their names with their rules (#642
+  -- review P3-2): renaming or loosening one fails here.
+  IF (SELECT pg_get_constraintdef(oid) FROM pg_constraint
+       WHERE conrelid = 'public.sync_recovery_wrappers'::regclass AND contype = 'c'
+         AND conname = 'sync_recovery_wrappers_rotation_proof_never_stored')
+     IS DISTINCT FROM 'CHECK ((rotation_proof_b64 IS NULL))' THEN
+    RAISE EXCEPTION 'proof CHECK sync_recovery_wrappers_rotation_proof_never_stored missing or changed';
+  END IF;
+  IF COALESCE((SELECT position($re$'^[A-Za-z0-9_-]{43}$'$re$ IN pg_get_constraintdef(oid)) FROM pg_constraint
+       WHERE conrelid = 'public.sync_recovery_wrappers'::regclass AND contype = 'c'
+         AND conname = 'sync_recovery_wrappers_rotation_verifier_format'), 0) = 0 THEN
+    RAISE EXCEPTION 'verifier CHECK sync_recovery_wrappers_rotation_verifier_format missing or changed';
+  END IF;
 
   -- Functions: invoker, pinned search_path; purge is backend-only.
   IF (SELECT count(*) FROM pg_proc WHERE pronamespace = 'public'::regnamespace
@@ -156,41 +169,44 @@ SELECT set_config('request.jwt.claims',
 DO $wrappers_a$
 DECLARE n integer; g integer;
 BEGIN
-  INSERT INTO public.sync_recovery_wrappers(user_id, generation, key_version, wrapper_version, locator_b64, wrapper_b64)
-    VALUES (auth.uid(), 1, 1, 1, repeat('L', 22), 'd3JhcHBlZA==');
+  -- LIFE-213 D2: every insert carries a rotation verifier (the guard refuses a
+  -- row without one, 22023), so each probe below names one and still reaches the
+  -- rule it measures.
+  INSERT INTO public.sync_recovery_wrappers(user_id, generation, key_version, wrapper_version, locator_b64, wrapper_b64, rotation_verifier_b64)
+    VALUES (auth.uid(), 1, 1, 1, repeat('L', 22), 'd3JhcHBlZA==', repeat('v', 43));
   SELECT count(*) INTO n FROM public.sync_recovery_wrappers WHERE user_id = auth.uid();
   IF n <> 1 THEN RAISE EXCEPTION 'owner wrapper SELECT positive failed: %', n; END IF;
 
   -- repeated generation (55000, the sequence guard fires before the unique
   -- constraint, which stays as a second layer) and repeated locator (23505)
-  PERFORM _sr_probe.denied(format($q$INSERT INTO public.sync_recovery_wrappers(user_id,generation,key_version,wrapper_version,locator_b64,wrapper_b64)
-    VALUES (%L,1,1,1,%L,'x')$q$, auth.uid(), repeat('M', 22)), '55000');  -- repeated generation: not "exactly the next one"
-  PERFORM _sr_probe.denied(format($q$INSERT INTO public.sync_recovery_wrappers(user_id,generation,key_version,wrapper_version,locator_b64,wrapper_b64)
-    VALUES (%L,2,1,1,%L,'x')$q$, auth.uid(), repeat('L', 22)), '23505');
+  PERFORM _sr_probe.denied(format($q$INSERT INTO public.sync_recovery_wrappers(user_id,generation,key_version,wrapper_version,locator_b64,wrapper_b64,rotation_verifier_b64)
+    VALUES (%L,1,1,1,%L,'x',repeat('v',43))$q$, auth.uid(), repeat('M', 22)), '55000');  -- repeated generation: not "exactly the next one"
+  PERFORM _sr_probe.denied(format($q$INSERT INTO public.sync_recovery_wrappers(user_id,generation,key_version,wrapper_version,locator_b64,wrapper_b64,rotation_verifier_b64)
+    VALUES (%L,2,1,1,%L,'x',repeat('v',43))$q$, auth.uid(), repeat('L', 22)), '23505');
   -- format checks (23514): locator too short / bad chars, payload charset;
   -- generation 0 is refused by the sequence guard first (55000), the CHECK >= 1 is
   -- only a second layer and is never reached through the trigger
-  PERFORM _sr_probe.denied(format($q$INSERT INTO public.sync_recovery_wrappers(user_id,generation,key_version,wrapper_version,locator_b64,wrapper_b64)
-    VALUES (%L,2,1,1,'short','x')$q$, auth.uid()), '23514');
-  PERFORM _sr_probe.denied(format($q$INSERT INTO public.sync_recovery_wrappers(user_id,generation,key_version,wrapper_version,locator_b64,wrapper_b64)
-    VALUES (%L,2,1,1,%L,'x')$q$, auth.uid(), repeat('!', 22)), '23514');
-  PERFORM _sr_probe.denied(format($q$INSERT INTO public.sync_recovery_wrappers(user_id,generation,key_version,wrapper_version,locator_b64,wrapper_b64)
-    VALUES (%L,0,1,1,%L,'x')$q$, auth.uid(), repeat('N', 22)), '55000');  -- below the next generation: the guard decides
-  PERFORM _sr_probe.denied(format($q$INSERT INTO public.sync_recovery_wrappers(user_id,generation,key_version,wrapper_version,locator_b64,wrapper_b64)
-    VALUES (%L,2,1,1,%L,'not base64 !')$q$, auth.uid(), repeat('P', 22)), '23514');
+  PERFORM _sr_probe.denied(format($q$INSERT INTO public.sync_recovery_wrappers(user_id,generation,key_version,wrapper_version,locator_b64,wrapper_b64,rotation_verifier_b64)
+    VALUES (%L,2,1,1,'short','x',repeat('v',43))$q$, auth.uid()), '23514');
+  PERFORM _sr_probe.denied(format($q$INSERT INTO public.sync_recovery_wrappers(user_id,generation,key_version,wrapper_version,locator_b64,wrapper_b64,rotation_verifier_b64)
+    VALUES (%L,2,1,1,%L,'x',repeat('v',43))$q$, auth.uid(), repeat('!', 22)), '23514');
+  PERFORM _sr_probe.denied(format($q$INSERT INTO public.sync_recovery_wrappers(user_id,generation,key_version,wrapper_version,locator_b64,wrapper_b64,rotation_verifier_b64)
+    VALUES (%L,0,1,1,%L,'x',repeat('v',43))$q$, auth.uid(), repeat('N', 22)), '55000');  -- below the next generation: the guard decides
+  PERFORM _sr_probe.denied(format($q$INSERT INTO public.sync_recovery_wrappers(user_id,generation,key_version,wrapper_version,locator_b64,wrapper_b64,rotation_verifier_b64)
+    VALUES (%L,2,1,1,%L,'not base64 !',repeat('v',43))$q$, auth.uid(), repeat('P', 22)), '23514');
   -- the client cannot choose created_at or id (column grants): 42501
-  PERFORM _sr_probe.denied(format($q$INSERT INTO public.sync_recovery_wrappers(user_id,generation,key_version,wrapper_version,locator_b64,wrapper_b64,created_at)
-    VALUES (%L,2,1,1,%L,'x',now() - interval '1 year')$q$, auth.uid(), repeat('Q', 22)), '42501');
+  PERFORM _sr_probe.denied(format($q$INSERT INTO public.sync_recovery_wrappers(user_id,generation,key_version,wrapper_version,locator_b64,wrapper_b64,rotation_verifier_b64,created_at)
+    VALUES (%L,2,1,1,%L,'x',repeat('v',43),now() - interval '1 year')$q$, auth.uid(), repeat('Q', 22)), '42501');
   -- immutable: no UPDATE privilege at all (42501), even on a harmless column
   PERFORM _sr_probe.denied($q$UPDATE public.sync_recovery_wrappers SET wrapper_b64 = 'x'$q$, '42501');
 
   -- cap: 8 rows per account; the 9th is refused with 54000
   FOR g IN 2..8 LOOP
-    INSERT INTO public.sync_recovery_wrappers(user_id, generation, key_version, wrapper_version, locator_b64, wrapper_b64)
-      VALUES (auth.uid(), g, 1, 1, repeat(chr(64 + g), 22), 'eA==');
+    INSERT INTO public.sync_recovery_wrappers(user_id, generation, key_version, wrapper_version, locator_b64, wrapper_b64, rotation_verifier_b64)
+      VALUES (auth.uid(), g, 1, 1, repeat(chr(64 + g), 22), 'eA==', repeat('v', 43));
   END LOOP;
-  PERFORM _sr_probe.denied(format($q$INSERT INTO public.sync_recovery_wrappers(user_id,generation,key_version,wrapper_version,locator_b64,wrapper_b64)
-    VALUES (%L,9,1,1,%L,'x')$q$, auth.uid(), repeat('Z', 22)), '54000');
+  PERFORM _sr_probe.denied(format($q$INSERT INTO public.sync_recovery_wrappers(user_id,generation,key_version,wrapper_version,locator_b64,wrapper_b64,rotation_verifier_b64)
+    VALUES (%L,9,1,1,%L,'x',repeat('v',43))$q$, auth.uid(), repeat('Z', 22)), '54000');
 
   -- Strictly sequential generations: no jump to a huge number, no gap, no retired
   -- number coming back (all 55000). Probed with room under the cap of 8 further down.
@@ -225,13 +241,13 @@ BEGIN
   IF n <> 0 THEN RAISE EXCEPTION 'cross-user wrapper DELETE removed % row(s)', n; END IF;
   -- B has no wrappers: the first generation must be exactly 1 (the CHECK >= 1 is a
   -- second layer behind the guard), and a first insert of 2 is refused too.
-  PERFORM _sr_probe.denied(format($q$INSERT INTO public.sync_recovery_wrappers(user_id,generation,key_version,wrapper_version,locator_b64,wrapper_b64)
-    VALUES (%L,0,1,1,%L,'x')$q$, auth.uid(), repeat('N', 22)), '55000');
-  PERFORM _sr_probe.denied(format($q$INSERT INTO public.sync_recovery_wrappers(user_id,generation,key_version,wrapper_version,locator_b64,wrapper_b64)
-    VALUES (%L,2,1,1,%L,'x')$q$, auth.uid(), repeat('N', 22)), '55000');
+  PERFORM _sr_probe.denied(format($q$INSERT INTO public.sync_recovery_wrappers(user_id,generation,key_version,wrapper_version,locator_b64,wrapper_b64,rotation_verifier_b64)
+    VALUES (%L,0,1,1,%L,'x',repeat('v',43))$q$, auth.uid(), repeat('N', 22)), '55000');
+  PERFORM _sr_probe.denied(format($q$INSERT INTO public.sync_recovery_wrappers(user_id,generation,key_version,wrapper_version,locator_b64,wrapper_b64,rotation_verifier_b64)
+    VALUES (%L,2,1,1,%L,'x',repeat('v',43))$q$, auth.uid(), repeat('N', 22)), '55000');
   -- forged owner: WITH CHECK refuses (42501)
-  PERFORM _sr_probe.denied($q$INSERT INTO public.sync_recovery_wrappers(user_id,generation,key_version,wrapper_version,locator_b64,wrapper_b64)
-    VALUES ('92100000-0000-0000-0000-000000000001',1,1,1,'RRRRRRRRRRRRRRRRRRRRRR','x')$q$, '42501');  -- generation 1: the guard (running as B, under RLS) sees no rows of A, so only WITH CHECK can refuse
+  PERFORM _sr_probe.denied($q$INSERT INTO public.sync_recovery_wrappers(user_id,generation,key_version,wrapper_version,locator_b64,wrapper_b64,rotation_verifier_b64)
+    VALUES ('92100000-0000-0000-0000-000000000001',1,1,1,'RRRRRRRRRRRRRRRRRRRRRR','x',repeat('v',43))$q$, '42501');  -- generation 1: the guard (running as B, under RLS) sees no rows of A, so only WITH CHECK can refuse
 END
 $wrappers_b$;
 RESET ROLE;
@@ -259,18 +275,18 @@ BEGIN
   IF n <> 2 OR g <> 7 THEN RAISE EXCEPTION 'generations 7 and 8 must survive: % row(s), min %', n, g; END IF;
   -- Strictly sequential generations (55000): a retired number, a repeat, a gap and
   -- the integer maximum (the "freeze rotation / delete the real wrapper" attack).
-  PERFORM _sr_probe.denied(format($q$INSERT INTO public.sync_recovery_wrappers(user_id,generation,key_version,wrapper_version,locator_b64,wrapper_b64)
-    VALUES (%L,3,1,1,%L,'x')$q$, auth.uid(), repeat('S', 22)), '55000');
-  PERFORM _sr_probe.denied(format($q$INSERT INTO public.sync_recovery_wrappers(user_id,generation,key_version,wrapper_version,locator_b64,wrapper_b64)
-    VALUES (%L,8,1,1,%L,'x')$q$, auth.uid(), repeat('U', 22)), '55000');
-  PERFORM _sr_probe.denied(format($q$INSERT INTO public.sync_recovery_wrappers(user_id,generation,key_version,wrapper_version,locator_b64,wrapper_b64)
-    VALUES (%L,10,1,1,%L,'x')$q$, auth.uid(), repeat('V', 22)), '55000');
-  PERFORM _sr_probe.denied(format($q$INSERT INTO public.sync_recovery_wrappers(user_id,generation,key_version,wrapper_version,locator_b64,wrapper_b64)
-    VALUES (%L,2147483647,1,1,%L,'x')$q$, auth.uid(), repeat('W', 22)), '55000');
+  PERFORM _sr_probe.denied(format($q$INSERT INTO public.sync_recovery_wrappers(user_id,generation,key_version,wrapper_version,locator_b64,wrapper_b64,rotation_verifier_b64)
+    VALUES (%L,3,1,1,%L,'x',repeat('v',43))$q$, auth.uid(), repeat('S', 22)), '55000');
+  PERFORM _sr_probe.denied(format($q$INSERT INTO public.sync_recovery_wrappers(user_id,generation,key_version,wrapper_version,locator_b64,wrapper_b64,rotation_verifier_b64)
+    VALUES (%L,8,1,1,%L,'x',repeat('v',43))$q$, auth.uid(), repeat('U', 22)), '55000');
+  PERFORM _sr_probe.denied(format($q$INSERT INTO public.sync_recovery_wrappers(user_id,generation,key_version,wrapper_version,locator_b64,wrapper_b64,rotation_verifier_b64)
+    VALUES (%L,10,1,1,%L,'x',repeat('v',43))$q$, auth.uid(), repeat('V', 22)), '55000');
+  PERFORM _sr_probe.denied(format($q$INSERT INTO public.sync_recovery_wrappers(user_id,generation,key_version,wrapper_version,locator_b64,wrapper_b64,rotation_verifier_b64)
+    VALUES (%L,2147483647,1,1,%L,'x',repeat('v',43))$q$, auth.uid(), repeat('W', 22)), '55000');
   -- Rotation works: exactly the next generation inserts; the older ones stay
   -- (not deletable until the new one is a week old).
-  INSERT INTO public.sync_recovery_wrappers(user_id, generation, key_version, wrapper_version, locator_b64, wrapper_b64)
-    VALUES (auth.uid(), 9, 1, 1, repeat('T', 22), 'eA==');
+  INSERT INTO public.sync_recovery_wrappers(user_id, generation, key_version, wrapper_version, locator_b64, wrapper_b64, rotation_verifier_b64)
+    VALUES (auth.uid(), 9, 1, 1, repeat('T', 22), 'eA==', repeat('v', 43));
   DELETE FROM public.sync_recovery_wrappers;
   GET DIAGNOSTICS n = ROW_COUNT;
   IF n <> 0 THEN RAISE EXCEPTION 'wrappers superseded only by fresh rows were deleted: %', n; END IF;
@@ -280,10 +296,10 @@ RESET ROLE;
 \echo 'PASS WRAPPERS (delete rules): newest + freshly superseded not deletable, blind DELETE keeps them, sequential generations, rotation'
 
 -- ------------------------------------- ROTATION COLUMNS (LIFE-213 D1) as user A
--- A holds generations 7, 8, 9 here (room under the cap). D1 is schema only: the
--- guard trigger is unchanged, so a row without a verifier still inserts (the
--- "verifier required" rule is D2) and a proof is refused by the column CHECK
--- (D2's trigger reads and clears it before the CHECK runs).
+-- A holds generations 7, 8, 9 when this block starts and 7..11 when it ends (10
+-- and 11 are inserted below; room under the cap). The proof column CHECK itself
+-- is probed with triggers bypassed further down: through the D2 guard a proof is
+-- cleared before the CHECK runs.
 SET LOCAL ROLE authenticated;
 SELECT set_config('request.jwt.claims',
   '{"sub":"92100000-0000-0000-0000-000000000001","role":"authenticated"}', true);
@@ -306,17 +322,83 @@ BEGIN
     VALUES (%L,11,1,1,%L,'x',%L)$q$, auth.uid(), repeat('b', 22), repeat('v', 42) || '+'), '23514');
   PERFORM _sr_probe.denied(format($q$INSERT INTO public.sync_recovery_wrappers(user_id,generation,key_version,wrapper_version,locator_b64,wrapper_b64,rotation_verifier_b64)
     VALUES (%L,11,1,1,%L,'x',%L)$q$, auth.uid(), repeat('b', 22), repeat('v', 42) || '='), '23514');
-  -- A proof is never stored (23514), even in a perfect format.
-  PERFORM _sr_probe.denied(format($q$INSERT INTO public.sync_recovery_wrappers(user_id,generation,key_version,wrapper_version,locator_b64,wrapper_b64,rotation_verifier_b64,rotation_proof_b64)
-    VALUES (%L,11,1,1,%L,'x',%L,%L)$q$, auth.uid(), repeat('b', 22), v, v), '23514');
   -- Immutable: neither rotation column can be updated (no UPDATE grant, 42501).
   PERFORM _sr_probe.denied($q$UPDATE public.sync_recovery_wrappers SET rotation_verifier_b64 = NULL$q$, '42501');
   PERFORM _sr_probe.denied($q$UPDATE public.sync_recovery_wrappers SET rotation_proof_b64 = NULL$q$, '42501');
-  -- A row without a verifier still inserts in D1 (old client shape unchanged).
-  INSERT INTO public.sync_recovery_wrappers(user_id, generation, key_version, wrapper_version, locator_b64, wrapper_b64)
-    VALUES (auth.uid(), 11, 1, 1, repeat('c', 22), 'eA==');
+  -- LIFE-213 D2 (K0): the guard reads the proof and clears it before anything
+  -- else can fail, so a proof-bearing insert is stored with NULL (never the
+  -- secret). D3 will check the proof; D2 only clears it.
+  INSERT INTO public.sync_recovery_wrappers(user_id, generation, key_version, wrapper_version, locator_b64, wrapper_b64, rotation_verifier_b64, rotation_proof_b64)
+    VALUES (auth.uid(), 11, 1, 1, repeat('c', 22), 'eA==', v, repeat('p', 43));
+  SELECT * INTO s FROM public.sync_recovery_wrappers WHERE user_id = auth.uid() AND generation = 11;
+  IF s.rotation_proof_b64 IS NOT NULL OR s.rotation_verifier_b64 IS DISTINCT FROM v THEN
+    RAISE EXCEPTION 'D2: proof stored, or verifier changed';
+  END IF;
 END
 $rotation_a$;
+RESET ROLE;
+\echo 'PASS ROTATION COLUMNS (D1): verifier stored as sent + format 23514, no UPDATE'
+
+-- --------------------------------- GUARD ORDER (LIFE-213 D2) as user A
+-- Fixed order (design note §12.3): UPDATE 55000, lock, K0 clear the proof, K1
+-- verifier required 22023, sequence 55000, cap 54000 LAST. A holds 7..11 here.
+SET LOCAL ROLE authenticated;
+SELECT set_config('request.jwt.claims',
+  '{"sub":"92100000-0000-0000-0000-000000000001","role":"authenticated"}', true);
+DO $guard_a$
+DECLARE n integer;
+BEGIN
+  -- K1: no verifier → 22023, before the sequence rule (a wrong generation too).
+  PERFORM _sr_probe.denied(format($q$INSERT INTO public.sync_recovery_wrappers(user_id,generation,key_version,wrapper_version,locator_b64,wrapper_b64)
+    VALUES (%L,12,1,1,%L,'x')$q$, auth.uid(), repeat('d', 22)), '22023');
+  PERFORM _sr_probe.denied(format($q$INSERT INTO public.sync_recovery_wrappers(user_id,generation,key_version,wrapper_version,locator_b64,wrapper_b64,rotation_verifier_b64)
+    VALUES (%L,12,1,1,%L,'x',NULL)$q$, auth.uid(), repeat('d', 22)), '22023');
+  PERFORM _sr_probe.denied(format($q$INSERT INTO public.sync_recovery_wrappers(user_id,generation,key_version,wrapper_version,locator_b64,wrapper_b64)
+    VALUES (%L,99,1,1,%L,'x')$q$, auth.uid(), repeat('d', 22)), '22023');
+  -- K0 runs on every branch: a proof-bearing insert that then fails on another
+  -- rule fails with THAT rule's code, never the proof CHECK (23514), so the
+  -- secret is gone before the row reaches any constraint. Repeated locator: 23505.
+  PERFORM _sr_probe.denied(format($q$INSERT INTO public.sync_recovery_wrappers(user_id,generation,key_version,wrapper_version,locator_b64,wrapper_b64,rotation_verifier_b64,rotation_proof_b64)
+    VALUES (%L,12,1,1,%L,'x',repeat('v',43),repeat('p',43))$q$, auth.uid(), repeat('c', 22)), '23505');
+  -- Sequence before the cap: wrong generation with a proof → 55000.
+  PERFORM _sr_probe.denied(format($q$INSERT INTO public.sync_recovery_wrappers(user_id,generation,key_version,wrapper_version,locator_b64,wrapper_b64,rotation_verifier_b64,rotation_proof_b64)
+    VALUES (%L,13,1,1,%L,'x',repeat('v',43),repeat('p',43))$q$, auth.uid(), repeat('d', 22)), '55000');
+  -- Multi-row INSERT: the BEFORE trigger of a later row sees the earlier rows of
+  -- the same statement, so two consecutive generations go in together, and a
+  -- repeated generation inside one statement is refused (55000, whole statement).
+  INSERT INTO public.sync_recovery_wrappers(user_id, generation, key_version, wrapper_version, locator_b64, wrapper_b64, rotation_verifier_b64)
+    VALUES (auth.uid(), 12, 1, 1, repeat('e', 22), 'eA==', repeat('v', 43)),
+           (auth.uid(), 13, 1, 1, repeat('f', 22), 'eA==', repeat('v', 43));
+  PERFORM _sr_probe.denied(format($q$INSERT INTO public.sync_recovery_wrappers(user_id,generation,key_version,wrapper_version,locator_b64,wrapper_b64,rotation_verifier_b64)
+    VALUES (%L,14,1,1,%L,'x',repeat('v',43)), (%L,14,1,1,%L,'x',repeat('v',43))$q$,
+    auth.uid(), repeat('g', 22), auth.uid(), repeat('h', 22)), '55000');
+  SELECT count(*) INTO n FROM public.sync_recovery_wrappers;
+  IF n <> 7 THEN RAISE EXCEPTION 'D2: expected 7 rows (7..13), got %', n; END IF;
+  INSERT INTO public.sync_recovery_wrappers(user_id, generation, key_version, wrapper_version, locator_b64, wrapper_b64, rotation_verifier_b64)
+    VALUES (auth.uid(), 14, 1, 1, repeat('i', 22), 'eA==', repeat('v', 43));
+  -- Full (8 rows: 7..14). The cap answers LAST: a caller who fails an earlier
+  -- rule sees that rule's code, not 54000.
+  PERFORM _sr_probe.denied(format($q$INSERT INTO public.sync_recovery_wrappers(user_id,generation,key_version,wrapper_version,locator_b64,wrapper_b64)
+    VALUES (%L,15,1,1,%L,'x')$q$, auth.uid(), repeat('j', 22)), '22023');
+  PERFORM _sr_probe.denied(format($q$INSERT INTO public.sync_recovery_wrappers(user_id,generation,key_version,wrapper_version,locator_b64,wrapper_b64,rotation_verifier_b64)
+    VALUES (%L,99,1,1,%L,'x',repeat('v',43))$q$, auth.uid(), repeat('j', 22)), '55000');
+  PERFORM _sr_probe.denied(format($q$INSERT INTO public.sync_recovery_wrappers(user_id,generation,key_version,wrapper_version,locator_b64,wrapper_b64,rotation_verifier_b64,rotation_proof_b64)
+    VALUES (%L,15,1,1,%L,'x',repeat('v',43),repeat('p',43))$q$, auth.uid(), repeat('j', 22)), '54000');
+  SELECT count(*) INTO n FROM public.sync_recovery_wrappers WHERE rotation_proof_b64 IS NOT NULL;
+  IF n <> 0 THEN RAISE EXCEPTION 'D2: % row(s) store a proof', n; END IF;
+END
+$guard_a$;
+RESET ROLE;
+\echo 'PASS GUARD ORDER (D2): proof cleared on every branch, verifier required 22023, sequence 55000 before cap 54000, multi-row'
+
+-- The proof column CHECK on its own (triggers bypassed; superuser; rolled back):
+-- any non-NULL value is refused, not only a 43-char one (#642 review P3-1).
+SET LOCAL session_replication_role = replica;
+SELECT _sr_probe.denied(format($q$INSERT INTO public.sync_recovery_wrappers(user_id,generation,key_version,wrapper_version,locator_b64,wrapper_b64,rotation_verifier_b64,rotation_proof_b64)
+  VALUES ('92100000-0000-0000-0000-000000000002',1,1,1,%L,'x',repeat('v',43),%L)$q$, repeat('k', 22), p), '23514')
+  FROM unnest(ARRAY['', repeat('p', 43), repeat('p', 44)]) p;
+SET LOCAL session_replication_role = origin;
+\echo 'PASS PROOF CHECK (D1): empty, 43- and 44-char proofs refused by the column CHECK itself'
 RESET ROLE;
 SET LOCAL ROLE authenticated;
 SELECT set_config('request.jwt.claims',
@@ -329,7 +411,7 @@ BEGIN
 END
 $rotation_b$;
 RESET ROLE;
-\echo 'PASS ROTATION COLUMNS (D1): verifier stored as sent + format 23514, proof never stored, no UPDATE, other user sees nothing'
+\echo 'PASS ROTATION COLUMNS (other user): no verifier of another account is visible'
 SET LOCAL ROLE anon;
 SELECT set_config('request.jwt.claims', '{}', true);
 SELECT _sr_probe.denied('SELECT 1 FROM public.sync_recovery_wrappers', '42501');

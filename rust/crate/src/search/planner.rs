@@ -19,6 +19,16 @@ pub const MAX_KINDS: usize = 32;
 pub const DEFAULT_LIMIT: u32 = 50;
 pub const MAX_LIMIT: u32 = 10_000;
 
+/// `search_docs.sensitive` bitleri (LIFE-103 B1). Dart `MemorySensitive`
+/// anahtarlarıyla eşleme ortak vektörlerdedir. Bir kayıt birden çok kategoride
+/// olabilir (ör. sağlık ve finans metriğinden türeyen içgörü): bitler VEYA'lanır.
+/// Kategori, hücrenin kendi alanından değil, dayandığı verinin alanlarından gelir
+/// (`memory_derivation.dart` kuralı); bunu yazan Dart belge kurucusudur (B3).
+pub const SENSITIVE_HEALTH: u32 = 1;
+pub const SENSITIVE_FINANCE: u32 = 2;
+pub const SENSITIVE_RELATIONSHIPS: u32 = 4;
+pub const SENSITIVE_ALL: u32 = SENSITIVE_HEALTH | SENSITIVE_FINANCE | SENSITIVE_RELATIONSHIPS;
+
 /// Metin niyeti.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 pub enum TextMode {
@@ -38,6 +48,17 @@ pub struct SearchIntent {
     pub mode: TextMode,
     /// Tür (kind) süzgeci; boşsa süzgeç yok, doluysa herhangi biri (VEYA).
     pub kinds: Vec<String>,
+    /// Hariç tutulan hassas kategoriler, bit maskesi ([`SENSITIVE_HEALTH`],
+    /// [`SENSITIVE_FINANCE`], [`SENSITIVE_RELATIONSHIPS`]); `(d.sensitive & m) = 0`,
+    /// LIMIT'ten önce. 0 = süzgeç yok. Yalnız mekanizma: hangi kategorinin dışarıda
+    /// kalacağı çağıranın (ürün) kararıdır. Süzgeç sayılmaz.
+    pub exclude_sensitive: u32,
+    /// Görünürlük kapsamı (LIFE-103 B1; `BrainFinanceOwnership` ile aynı kural):
+    /// `None` → yalnız sahipsiz satırlar (`d.owner IS NULL`); `Some(o)` → sahipsiz
+    /// satırlar + `o` sahibinin satırları. Boş sahip reddedilir; sahiplenilmemiş
+    /// finans arşivi `''` ile yazılır ve böylece hiçbir oturumda eşleşmez.
+    /// Her planda bulunur; süzgeç sayılmaz.
+    pub owner: Option<String>,
     /// Dahil alt sınır (sıralanabilir gün tamsayısı).
     pub from_day: Option<i64>,
     /// Dahil üst sınır.
@@ -68,6 +89,10 @@ pub enum PlanError {
     QueryTooLong,
     TooManyKinds,
     EmptyKind,
+    /// Maskede tanımsız bit var.
+    UnknownSensitiveBit,
+    /// `owner == Some("")`.
+    EmptyOwner,
     /// `from_day > to_day`.
     InvalidRange,
 }
@@ -96,6 +121,12 @@ pub fn plan_search(intent: &SearchIntent) -> Result<SearchPlan, PlanError> {
     if intent.kinds.iter().any(String::is_empty) {
         return Err(PlanError::EmptyKind);
     }
+    if intent.exclude_sensitive & !SENSITIVE_ALL != 0 {
+        return Err(PlanError::UnknownSensitiveBit);
+    }
+    if intent.owner.as_deref() == Some("") {
+        return Err(PlanError::EmptyOwner);
+    }
     if let (Some(a), Some(b)) = (intent.from_day, intent.to_day) {
         if a > b {
             return Err(PlanError::InvalidRange);
@@ -113,15 +144,29 @@ pub fn plan_search(intent: &SearchIntent) -> Result<SearchPlan, PlanError> {
     let mut sql;
     let order;
     if tokens.is_empty() {
-        sql = String::from("SELECT d.id FROM search_docs d WHERE 1 = 1");
+        sql = String::from("SELECT d.ref FROM search_docs d WHERE 1 = 1");
         order = " ORDER BY d.day DESC, d.id DESC";
     } else {
         params.push(Param::Text(match_expr(&tokens, intent.mode)));
         sql = String::from(
-            "SELECT d.id FROM search_fts JOIN search_docs d ON d.id = search_fts.rowid \
+            "SELECT d.ref FROM search_fts JOIN search_docs d ON d.id = search_fts.rowid \
              WHERE search_fts MATCH ?1",
         );
         order = " ORDER BY search_fts.rank, d.id";
+    }
+    match &intent.owner {
+        None => sql.push_str(" AND d.owner IS NULL"),
+        Some(o) => {
+            params.push(Param::Text(o.clone()));
+            sql.push_str(&format!(
+                " AND (d.owner IS NULL OR d.owner = ?{})",
+                params.len()
+            ));
+        }
+    }
+    if intent.exclude_sensitive != 0 {
+        params.push(Param::Int(i64::from(intent.exclude_sensitive)));
+        sql.push_str(&format!(" AND (d.sensitive & ?{}) = 0", params.len()));
     }
     if !intent.kinds.is_empty() {
         let mut holders = Vec::new();
