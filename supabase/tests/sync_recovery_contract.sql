@@ -42,7 +42,10 @@ GRANT EXECUTE ON FUNCTION _sr_probe.denied(text, text) TO anon, authenticated, s
 DO $catalog$
 DECLARE
   t text; r text; p text; c record; expected boolean;
-  w_ins text[] := ARRAY['user_id','generation','key_version','wrapper_version','locator_b64','wrapper_b64'];
+  -- LIFE-213 D1 (20261216500000): rotation_verifier_b64 and rotation_proof_b64
+  -- are insert-only for the owner (the proof is a write path; it is never stored).
+  w_ins text[] := ARRAY['user_id','generation','key_version','wrapper_version','locator_b64','wrapper_b64',
+                        'rotation_verifier_b64','rotation_proof_b64'];
   s_ins text[] := ARRAY['user_id','requester_device_id','requester_public_key_b64','requester_key_digest_b64'];
   s_upd text[] := ARRAY['approver_device_id','approver_public_key_b64','approved_wrapper_b64','consumed_at'];
   s_svc_sel text[] := ARRAY['id','expires_at','approved_at','consumed_at'];
@@ -80,6 +83,17 @@ BEGIN
         END LOOP;
       END LOOP;
     END LOOP;
+  END LOOP;
+
+  -- LIFE-213 D1: both rotation columns exist, are nullable and have NO default
+  -- (existing rows stay as they are: no backfill, no value invented for them).
+  FOREACH p IN ARRAY ARRAY['rotation_verifier_b64','rotation_proof_b64'] LOOP
+    IF NOT EXISTS (SELECT 1 FROM pg_attribute
+                    WHERE attrelid = 'public.sync_recovery_wrappers'::regclass
+                      AND attname = p AND NOT attisdropped
+                      AND atttypid = 'text'::regtype AND NOT attnotnull AND NOT atthasdef) THEN
+      RAISE EXCEPTION 'sync_recovery_wrappers.% missing, not text, NOT NULL or has a default', p;
+    END IF;
   END LOOP;
 
   -- Functions: invoker, pinned search_path; purge is backend-only.
@@ -264,6 +278,58 @@ END
 $wrappers_a2$;
 RESET ROLE;
 \echo 'PASS WRAPPERS (delete rules): newest + freshly superseded not deletable, blind DELETE keeps them, sequential generations, rotation'
+
+-- ------------------------------------- ROTATION COLUMNS (LIFE-213 D1) as user A
+-- A holds generations 7, 8, 9 here (room under the cap). D1 is schema only: the
+-- guard trigger is unchanged, so a row without a verifier still inserts (the
+-- "verifier required" rule is D2) and a proof is refused by the column CHECK
+-- (D2's trigger reads and clears it before the CHECK runs).
+SET LOCAL ROLE authenticated;
+SELECT set_config('request.jwt.claims',
+  '{"sub":"92100000-0000-0000-0000-000000000001","role":"authenticated"}', true);
+DO $rotation_a$
+DECLARE s record;
+  v text := repeat('v', 21) || '-_' || repeat('V', 20);  -- 43 base64url chars
+BEGIN
+  INSERT INTO public.sync_recovery_wrappers(user_id, generation, key_version, wrapper_version, locator_b64, wrapper_b64, rotation_verifier_b64)
+    VALUES (auth.uid(), 10, 1, 1, repeat('a', 22), 'eA==', v);
+  SELECT * INTO s FROM public.sync_recovery_wrappers WHERE user_id = auth.uid() AND generation = 10;
+  IF s.rotation_verifier_b64 IS DISTINCT FROM v OR s.rotation_proof_b64 IS NOT NULL THEN
+    RAISE EXCEPTION 'verifier not stored as sent, or a proof is stored';
+  END IF;
+  -- Verifier format (23514): 42 and 44 chars, standard-base64 '+' and '=' padding.
+  PERFORM _sr_probe.denied(format($q$INSERT INTO public.sync_recovery_wrappers(user_id,generation,key_version,wrapper_version,locator_b64,wrapper_b64,rotation_verifier_b64)
+    VALUES (%L,11,1,1,%L,'x',%L)$q$, auth.uid(), repeat('b', 22), repeat('v', 42)), '23514');
+  PERFORM _sr_probe.denied(format($q$INSERT INTO public.sync_recovery_wrappers(user_id,generation,key_version,wrapper_version,locator_b64,wrapper_b64,rotation_verifier_b64)
+    VALUES (%L,11,1,1,%L,'x',%L)$q$, auth.uid(), repeat('b', 22), repeat('v', 44)), '23514');
+  PERFORM _sr_probe.denied(format($q$INSERT INTO public.sync_recovery_wrappers(user_id,generation,key_version,wrapper_version,locator_b64,wrapper_b64,rotation_verifier_b64)
+    VALUES (%L,11,1,1,%L,'x',%L)$q$, auth.uid(), repeat('b', 22), repeat('v', 42) || '+'), '23514');
+  PERFORM _sr_probe.denied(format($q$INSERT INTO public.sync_recovery_wrappers(user_id,generation,key_version,wrapper_version,locator_b64,wrapper_b64,rotation_verifier_b64)
+    VALUES (%L,11,1,1,%L,'x',%L)$q$, auth.uid(), repeat('b', 22), repeat('v', 42) || '='), '23514');
+  -- A proof is never stored (23514), even in a perfect format.
+  PERFORM _sr_probe.denied(format($q$INSERT INTO public.sync_recovery_wrappers(user_id,generation,key_version,wrapper_version,locator_b64,wrapper_b64,rotation_verifier_b64,rotation_proof_b64)
+    VALUES (%L,11,1,1,%L,'x',%L,%L)$q$, auth.uid(), repeat('b', 22), v, v), '23514');
+  -- Immutable: neither rotation column can be updated (no UPDATE grant, 42501).
+  PERFORM _sr_probe.denied($q$UPDATE public.sync_recovery_wrappers SET rotation_verifier_b64 = NULL$q$, '42501');
+  PERFORM _sr_probe.denied($q$UPDATE public.sync_recovery_wrappers SET rotation_proof_b64 = NULL$q$, '42501');
+  -- A row without a verifier still inserts in D1 (old client shape unchanged).
+  INSERT INTO public.sync_recovery_wrappers(user_id, generation, key_version, wrapper_version, locator_b64, wrapper_b64)
+    VALUES (auth.uid(), 11, 1, 1, repeat('c', 22), 'eA==');
+END
+$rotation_a$;
+RESET ROLE;
+SET LOCAL ROLE authenticated;
+SELECT set_config('request.jwt.claims',
+  '{"sub":"92100000-0000-0000-0000-000000000002","role":"authenticated"}', true);
+DO $rotation_b$
+DECLARE n integer;
+BEGIN
+  SELECT count(*) INTO n FROM public.sync_recovery_wrappers WHERE rotation_verifier_b64 IS NOT NULL;
+  IF n <> 0 THEN RAISE EXCEPTION 'cross-user verifier SELECT leaked % row(s)', n; END IF;
+END
+$rotation_b$;
+RESET ROLE;
+\echo 'PASS ROTATION COLUMNS (D1): verifier stored as sent + format 23514, proof never stored, no UPDATE, other user sees nothing'
 SET LOCAL ROLE anon;
 SELECT set_config('request.jwt.claims', '{}', true);
 SELECT _sr_probe.denied('SELECT 1 FROM public.sync_recovery_wrappers', '42501');
