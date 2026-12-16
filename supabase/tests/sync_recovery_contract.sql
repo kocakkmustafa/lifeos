@@ -3,7 +3,9 @@
 -- share its fixtures: D1 rotation columns (20261216500000) and D2 guard order
 -- (20261216600000). The D3 proof branch (20261216900000) has its own file,
 -- sync_recovery_proof_contract.sql; here a proof-bearing probe carries the
--- right proof wherever it is meant to reach a later rule.
+-- right proof wherever it is meant to reach a later rule. The D4 step-up rule
+-- (20261217000000) is measured in sync_recovery_step_up_contract.sql; here the
+-- wrapper blocks run as a user who signed in 5 minutes ago.
 -- Synthetic LOCAL disposable replay only. Never production. The whole file runs
 -- in one transaction that ends in ROLLBACK, so it leaves nothing behind.
 --
@@ -407,7 +409,7 @@ BEGIN
   -- Full (8 rows: 7..14). The cap answers LAST: a caller who fails an earlier
   -- rule sees that rule's code, not 54000 (D3: a wrong proof is 28000 even when
   -- the table is full; a row with the right proof reaches the cap, and so does
-  -- a row without a proof until D4 asks it for step-up).
+  -- a row without a proof once it passed step-up, D4).
   PERFORM _sr_probe.denied(format($q$INSERT INTO public.sync_recovery_wrappers(user_id,generation,key_version,wrapper_version,locator_b64,wrapper_b64)
     VALUES (%L,15,1,1,%L,'x')$q$, auth.uid(), repeat('j', 22)), '22023');
   PERFORM _sr_probe.denied(format($q$INSERT INTO public.sync_recovery_wrappers(user_id,generation,key_version,wrapper_version,locator_b64,wrapper_b64,rotation_verifier_b64)

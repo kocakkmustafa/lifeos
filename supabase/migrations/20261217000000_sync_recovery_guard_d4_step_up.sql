@@ -104,7 +104,7 @@ begin
       using errcode = '55000';
   end if;
   -- Identity. After the sequence rule the predecessor is the row of
-  -- generation - 1 (the newest one; it can never be deleted).
+  -- generation - 1 (the newest one; no client can delete it).
   if v_proof is not null then
     if new.generation > 1 then
       select w.rotation_verifier_b64 into v_prev_verifier
@@ -120,8 +120,9 @@ begin
     -- K4. The shape is checked before decoding, so a malformed value can never
     -- reach decode() (which would answer with its own SQLSTATE). decode()
     -- ignores the two unused bits of the last character, so one 32-byte value
-    -- has four spellings; each of them still needs the value itself.
-    if v_proof !~ '^[A-Za-z0-9_-]{43}$' then
+    -- has four spellings; each of them still needs the value itself. The
+    -- length is looked at first, so an oversized value is not scanned.
+    if pg_catalog.length(v_proof) <> 43 or v_proof !~ '^[A-Za-z0-9_-]{43}$' then
       raise exception 'sync_recovery_wrappers rotation proof does not match'
         using errcode = '28000';
     end if;
