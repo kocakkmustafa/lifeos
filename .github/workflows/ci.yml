@@ -150,10 +150,15 @@ jobs:
           set -euo pipefail
           sudo apt-get install -y -qq lcov
           args=()
-          for f in lcov-parts/*/coverage/lcov.info; do args+=(-a "$f"); done
-          [ "${#args[@]}" -gt 0 ] || { echo "lcov parçası yok"; exit 1; }
+          count=0
+          for f in lcov-parts/*/coverage/lcov.info; do
+            [ -f "$f" ] || continue
+            args+=(-a "$f")
+            count=$((count + 1))
+          done
+          [ "$count" -gt 0 ] || { echo "lcov parçası yok"; exit 1; }
           parts="$(ls -d lcov-parts/*/ | wc -l)"
-          [ "${#args[@]}" -eq "$parts" ] || { echo "lcov sayısı ${#args[@]} != parça $parts" >&2; exit 1; }
+          [ "$count" -eq "$parts" ] || { echo "lcov sayısı $count != parça $parts" >&2; exit 1; }
           mkdir -p coverage
           lcov "${args[@]}" -o coverage/lcov.info | tail -n 5
           bash tool/ci_test_summary.sh /dev/null coverage/lcov.info
