@@ -118,28 +118,59 @@ function wired(
   opts: { state?: string; events?: Array<{ id: string; e: Row }> } = {},
 ) {
   let n = 0;
-  // Like index.ts: an owned write naming a user missing from auth.users fails
-  // with Postgres 23503 (subscriptions.user_id FK), mapped by upsertErrorFromDb.
+  // Like Postgres: a write that would STORE a user missing from auth.users
+  // fails with 23503 (subscriptions.user_id FK), mapped by upsertErrorFromDb.
+  // INSERT ... ON CONFLICT DO NOTHING on an existing row stores nothing (no
+  // FK check); a conditional UPDATE that matches no row stores nothing either.
+  const failed = {
+    error: { message: "fk violation", code: "23503" },
+    data: null,
+  };
+  const failing = {
+    // deno-lint-ignore no-explicit-any
+    then: (res: any, rej: any) => Promise.resolve(failed).then(res, rej),
+    select: (_c: string) => Promise.resolve(failed),
+  };
+  const isDeleted = (id: unknown) =>
+    typeof id === "string" && deleted.has(id.toLowerCase());
   const fkDb = {
     from: (t: "subscriptions") => {
       const table = f.db.from(t);
       return {
         ...table,
         upsert: (row: SubscriptionRow, opts: Row) => {
-          if (row.user_id && deleted.has(row.user_id.toLowerCase())) {
+          const exists = f.rows.has(
+            `${row.store}|${row.original_transaction_id}`,
+          );
+          if (isDeleted(row.user_id) && !(exists && opts.ignoreDuplicates)) {
             f.upserts.push({ row: { ...row }, opts });
-            const failed = {
-              error: { message: "fk violation", code: "23503" },
-              data: null,
-            };
-            return {
-              // deno-lint-ignore no-explicit-any
-              then: (res: any, rej: any) =>
-                Promise.resolve(failed).then(res, rej),
-              select: (_c: string) => Promise.resolve(failed),
-            };
+            return failing;
           }
           return table.upsert(row, opts as { onConflict: string });
+        },
+        update: (patch: Row) => {
+          if (!isDeleted(patch.user_id)) return table.update(patch);
+          const owner = String(patch.user_id).toLowerCase();
+          return {
+            eq: (_c1: string, _v1: string) => ({
+              eq: (_c2: string, v2: string) => ({
+                or: (_filter: string) => {
+                  const cur = f.rows.get(`google|${v2}`);
+                  const matches = cur !== undefined &&
+                    (cur.user_id == null ||
+                      String(cur.user_id).toLowerCase() === owner);
+                  if (matches) return failing;
+                  const none = { error: null, data: [] };
+                  return {
+                    // deno-lint-ignore no-explicit-any
+                    then: (res: any, rej: any) =>
+                      Promise.resolve(none).then(res, rej),
+                    select: (_c: string) => Promise.resolve(none),
+                  };
+                },
+              }),
+            }),
+          };
         },
       };
     },
@@ -291,6 +322,14 @@ Deno.test("YENI-74: an entitlement-removing state from another UUID still lands 
   const r = f.get()!;
   assert(r.user_id === BUYER, `owner moved: ${r.user_id}`);
   assert(r.status === "expired", `expiry not applied: ${r.status}`);
+  assert(
+    !JSON.stringify(r).toLowerCase().includes(OTHER),
+    "claimed id of another account stored in the bound owner's row",
+  );
+  assert(
+    JSON.stringify(r.raw_payload).includes("[other-account]"),
+    "claimed id replaced by a marker",
+  );
   const conflict = events.filter((x) => x.e.outcome === "owner_conflict");
   assert(
     conflict.length === 1,
@@ -456,7 +495,10 @@ Deno.test("writeSubscription: owned-row db error keeps its code (23503 passthrou
 
 const DELETED = "5d4c3b2a-aaaa-4bbb-8ccc-ddddeeeeffff";
 
-Deno.test("YENI-45 x YENI-62: deleted buyer on a row bound to a live user -> 200, live owner kept, deleted id absent", async () => {
+// YENI-74: on a row bound to a live user, INSERT ... DO NOTHING stores nothing
+// and the conditional UPDATE matches no row, so no FK check fires: it is an
+// owner conflict (another owner's active state is not applied), not 23503.
+Deno.test("YENI-45 x YENI-62 x YENI-74: deleted buyer on a row bound to a live user -> 200 owner_conflict, live owner and row kept, deleted id absent", async () => {
   const f = fakeDb([boundRow(OTHER)]);
   const res = await wired(
     f,
@@ -464,18 +506,31 @@ Deno.test("YENI-45 x YENI-62: deleted buyer on a row bound to a live user -> 200
     new Set([DELETED]),
   )();
   assert(res.status === 200, `status ${res.status}`);
+  assert((await res.json()).reason === "owner_conflict", "owner_conflict");
   const r = f.get()!;
   assert(r.user_id === OTHER, `live owner overwritten: ${r.user_id}`);
-  assert(r.status === "active", "status updated by the unowned retry");
+  assert(r.status === "expired", "another owner's active state not applied");
   assert(
     !JSON.stringify(r).toLowerCase().includes(DELETED),
     "deleted id stored in the row",
   );
+});
+
+Deno.test("YENI-45 x YENI-74: deleted buyer on an UNOWNED row -> update hits the FK, unowned retry writes, deleted id absent", async () => {
+  const f = fakeDb([boundRow(null)]);
+  const res = await wired(
+    f,
+    { obfuscatedExternalAccountId: DELETED },
+    new Set([DELETED]),
+  )();
+  assert(res.status === 200, `status ${res.status}`);
+  const r = f.get()!;
+  assert(r.user_id === null, `row owned: ${r.user_id}`);
+  assert(r.status === "active", "status written by the unowned retry");
   assert(
-    f.upserts.length === 2,
-    `owned try + unowned retry: ${f.upserts.length}`,
+    !JSON.stringify(r).toLowerCase().includes(DELETED),
+    "deleted id stored in the row",
   );
-  assert(f.upserts[1].row.user_id === null, "retry is unowned");
   assert(f.patches.every((p) => !("user_id" in p)), "patch has no user_id");
 });
 

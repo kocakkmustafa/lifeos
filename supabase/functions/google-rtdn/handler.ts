@@ -114,14 +114,15 @@ function withoutDeletedOwner<
 }
 
 /** Replaces every occurrence of a (deleted) user id inside a JSON-able value. */
-function redactUserId<T>(value: T, userId: string): T {
+function redactUserId<T>(
+  value: T,
+  userId: string,
+  marker = "[deleted-user]",
+): T {
   const needle = userId.toLowerCase();
   return JSON.parse(
     JSON.stringify(value),
-    (_k, v) =>
-      typeof v === "string" && v.toLowerCase() === needle
-        ? "[deleted-user]"
-        : v,
+    (_k, v) => typeof v === "string" && v.toLowerCase() === needle ? marker : v,
   ) as T;
 }
 export type LedgerEnvironment = "Sandbox" | "Production" | "Unknown";
@@ -355,7 +356,17 @@ async function handleSubscription(
     console.warn(
       `google-rtdn: owner conflict on otid=${row.original_transaction_id}`,
     );
+    // The claimed id belongs to another account: it is not written to the
+    // bound owner's row (readable by that owner) nor to a redrive payload.
+    const claimedUserId = row.user_id;
     row.user_id = null;
+    if (claimedUserId) {
+      row.raw_payload = redactUserId(
+        row.raw_payload,
+        claimedUserId,
+        "[other-account]",
+      );
+    }
     if (!RESTRICTIVE.includes(row.status)) {
       await deps.recordEvent(
         "google",
