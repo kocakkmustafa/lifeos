@@ -1,4 +1,9 @@
-import { authAgeSeconds, MAX_AUTH_AGE_SECONDS } from "./auth_age.ts";
+import {
+  authAgeSeconds,
+  bearerToken,
+  MAX_AUTH_AGE_SECONDS,
+  sessionFor,
+} from "./auth_age.ts";
 
 function assert(condition: unknown, message: string): asserts condition {
   if (!condition) throw new Error(message);
@@ -99,4 +104,55 @@ Deno.test("padding-free base64url with - and _ decodes", () => {
     amr: [{ method: "password", timestamp: NOW_S - 1 }],
   });
   assert(authAgeSeconds(jwt, NOW_MS) === 1, "1");
+});
+
+Deno.test("bearerToken: exactly one token after 'Bearer '", () => {
+  assert(bearerToken("Bearer abc.def.ghi") === "abc.def.ghi", "plain");
+  for (
+    const bad of [
+      "Bearer  abc.def.ghi",
+      "Bearer abc.def.ghi extra",
+      "Bearer a.b.c,d.e.f",
+      "Bearer ",
+      "bearer abc.def.ghi",
+      "abc.def.ghi",
+      "Bearer abc.def.ghi\n",
+    ]
+  ) {
+    assert(bearerToken(bad) === null, JSON.stringify(bad));
+  }
+});
+
+Deno.test("sessionFor: age from the header's JWT, anonymous flag from the user record", () => {
+  const stale = jwtWith({
+    amr: [{ method: "password", timestamp: NOW_S - 601 }],
+  });
+  const s = sessionFor(`Bearer ${stale}`, { id: "u1" }, NOW_MS);
+  assert(s.userId === "u1", "user id");
+  assert(s.authAgeSeconds === 601, `age ${s.authAgeSeconds}`);
+  assert(s.isAnonymous === false, "missing flag is not anonymous");
+  const anon = sessionFor(
+    `Bearer ${stale}`,
+    { id: "u2", is_anonymous: true },
+    NOW_MS,
+  );
+  assert(anon.isAnonymous === true, "anonymous from the user record");
+  // An anonymous amr claim alone never exempts: only the user record does.
+  const claim = jwtWith({
+    is_anonymous: true,
+    amr: [{ method: "anonymous", timestamp: NOW_S - 601 }],
+  });
+  const linked = sessionFor(
+    `Bearer ${claim}`,
+    { id: "u3", is_anonymous: false },
+    NOW_MS,
+  );
+  assert(linked.isAnonymous === false, "claim does not exempt");
+  assert(linked.authAgeSeconds === 601, "still aged");
+});
+
+Deno.test("sessionFor: a malformed header gives an unreadable age (fail closed)", () => {
+  const fresh = jwtWith({ amr: [{ method: "password", timestamp: NOW_S }] });
+  const s = sessionFor(`Bearer  ${fresh}`, { id: "u" }, NOW_MS);
+  assert(s.authAgeSeconds === null, `age ${s.authAgeSeconds}`);
 });

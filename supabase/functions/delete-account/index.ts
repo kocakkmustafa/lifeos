@@ -60,7 +60,7 @@ import {
   prepareOwnedDeletionIntent,
 } from "./deletion_contract.ts";
 import { createDeleteAccountHandler } from "./handler.ts";
-import { authAgeSeconds } from "./auth_age.ts";
+import { sessionFor } from "./auth_age.ts";
 import { serviceKeyFor } from "../_shared/service_key.ts";
 
 const allowedOrigins = (Deno.env.get("DELETE_ACCOUNT_ALLOWED_ORIGINS") ?? "")
@@ -79,14 +79,7 @@ Deno.serve(createDeleteAccountHandler({
       .getUser();
     if (userError || !user) return { error: userError?.message ?? null };
     // LIFE-181: sign-in age from the (already verified) JWT's amr claim.
-    return {
-      userId: user.id,
-      authAgeSeconds: authAgeSeconds(
-        authHeader.slice("Bearer ".length),
-        Date.now(),
-      ),
-      isAnonymous: user.is_anonymous === true,
-    };
+    return sessionFor(authHeader, user, Date.now());
   },
   prepareIntent: (userId, idempotencyKey) => {
     const adminClient = admin();

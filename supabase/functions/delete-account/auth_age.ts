@@ -14,6 +14,33 @@
 export const MAX_AUTH_AGE_SECONDS = 600;
 
 /**
+ * The single compact JWT (three base64url parts) of an
+ * `Authorization: Bearer <token>` header, or null.
+ */
+export function bearerToken(authHeader: string): string | null {
+  const m = /^Bearer ([\w-]+\.[\w-]+\.[\w-]+)$/.exec(authHeader);
+  return m ? m[1] : null;
+}
+
+/**
+ * The authenticate result for a user that auth.getUser accepted: the sign-in
+ * age comes from the same header's JWT, the anonymous flag from the user
+ * record (server data, not a token claim).
+ */
+export function sessionFor(
+  authHeader: string,
+  user: { id: string; is_anonymous?: boolean },
+  nowMs: number,
+): { userId: string; authAgeSeconds: number | null; isAnonymous: boolean } {
+  const token = bearerToken(authHeader);
+  return {
+    userId: user.id,
+    authAgeSeconds: token === null ? null : authAgeSeconds(token, nowMs),
+    isAnonymous: user.is_anonymous === true,
+  };
+}
+
+/**
  * Seconds since the most recent authentication recorded in the JWT's `amr`
  * claim, or null when `amr` is missing, empty or unreadable. A timestamp in
  * the future (clock skew) gives 0.
