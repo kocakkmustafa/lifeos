@@ -459,6 +459,99 @@ class AppLocalizationsTr extends AppLocalizations {
   String get brainInsightConfUncertain => 'Belirsiz';
 
   @override
+  String get periodSummaryTitle => 'Dönem özeti';
+
+  @override
+  String get periodSummaryComputedNote =>
+      'Bu cihazda kayıtlarından hesaplandı.';
+
+  @override
+  String get periodSummaryWeek => 'Bu hafta';
+
+  @override
+  String get periodSummaryMonth => 'Bu ay';
+
+  @override
+  String get periodSummaryWeekSoFar =>
+      'Bu hafta şimdiye kadar; geçen haftanın aynı süresiyle kıyaslandı.';
+
+  @override
+  String get periodSummaryMonthSoFar =>
+      'Bu ay şimdiye kadar; geçen ayın aynı süresiyle kıyaslandı.';
+
+  @override
+  String get periodSummaryEmpty => 'Bu dönemde bu alanda henüz kayıt yok.';
+
+  @override
+  String periodSummaryRecords(int count) {
+    return '$count kayıt';
+  }
+
+  @override
+  String periodSummaryDays(int count) {
+    return '$count günde';
+  }
+
+  @override
+  String periodSummaryMean(String mean, String min, String max) {
+    return 'Ortalama $mean (en düşük $min, en yüksek $max)';
+  }
+
+  @override
+  String periodSummarySingleValue(String value) {
+    return 'Tek değer: $value';
+  }
+
+  @override
+  String periodSummaryAbsent(int count) {
+    return '$count kayıt olmadı diye işaretli, 0 sayıldı';
+  }
+
+  @override
+  String get periodSummaryNoneThisPeriod => 'Bu dönemde kayıt yok';
+
+  @override
+  String periodSummaryPrevious(String records) {
+    return 'Önceki dönem: $records';
+  }
+
+  @override
+  String get periodSummaryNoPrevious =>
+      'Önceki dönemde kayıt yok; kıyas yapılmadı.';
+
+  @override
+  String periodSummaryMeanChange(String delta) {
+    return 'Ortalama farkı: $delta';
+  }
+
+  @override
+  String get periodSummaryMeanSame => 'Ortalama değişmedi';
+
+  @override
+  String get periodSummaryMeanTooLittle =>
+      'Ortalamaları kıyaslamak için değer az.';
+
+  @override
+  String get periodSummaryMeanNotComparable => 'Ortalamalar kıyaslanamadı.';
+
+  @override
+  String periodSummarySources(int count) {
+    return 'Kaynaklar: $count kayıt';
+  }
+
+  @override
+  String periodSummarySourcesMore(int count) {
+    return '$count kayıt daha listelenmedi';
+  }
+
+  @override
+  String get periodSummarySourceAbsent => 'olmadı';
+
+  @override
+  String get periodSummaryHiddenNote =>
+      'Hafıza ayarlarında kapalı kategorideki alanlar burada gösterilmez.';
+
+  @override
   String brainInsightConfDays(Object n) {
     return '$n gün veri';
   }

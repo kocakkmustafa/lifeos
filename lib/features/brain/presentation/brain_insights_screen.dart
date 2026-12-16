@@ -22,6 +22,7 @@ import 'package:lifeos/features/brain/domain/insight_service.dart';
 import 'package:lifeos/features/brain/domain/memory_derivation.dart';
 import 'package:lifeos/domain/ai/memory_fact.dart';
 import 'package:lifeos/features/brain/presentation/insight_text.dart';
+import 'package:lifeos/features/brain/presentation/period_summary_card.dart';
 import 'package:lifeos/core/services/memory_category_preferences.dart';
 import 'package:lifeos/core/services/memory_facts_service.dart';
 import 'package:lifeos/core/services/routine_notification_service.dart';
@@ -491,6 +492,9 @@ class _BrainInsightsScreenState extends ConsumerState<_BrainInsightsBody>
               ],
             ),
           ),
+          // LIFE-120d: alan + dönem özeti (hesaplanmış sayılar; AI yok).
+          const SizedBox(height: LifeTokens.space4),
+          const PeriodSummaryCard(),
           if (widget.asTab) ...[
             const SizedBox(height: LifeTokens.space4),
             LifeCard(

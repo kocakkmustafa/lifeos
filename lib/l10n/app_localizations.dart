@@ -897,6 +897,144 @@ abstract class AppLocalizations {
   /// **'Uncertain'**
   String get brainInsightConfUncertain;
 
+  /// Insights: period summary card title.
+  ///
+  /// In en, this message translates to:
+  /// **'Period summary'**
+  String get periodSummaryTitle;
+
+  /// Period summary: says the figures are computed from the user's records on the device (not AI).
+  ///
+  /// In en, this message translates to:
+  /// **'Calculated on this device from your records.'**
+  String get periodSummaryComputedNote;
+
+  /// Period summary: week period chip.
+  ///
+  /// In en, this message translates to:
+  /// **'This week'**
+  String get periodSummaryWeek;
+
+  /// Period summary: month period chip.
+  ///
+  /// In en, this message translates to:
+  /// **'This month'**
+  String get periodSummaryMonth;
+
+  /// Period summary: running week compared with the equal-length part of the previous week.
+  ///
+  /// In en, this message translates to:
+  /// **'This week so far, compared with the same part of last week.'**
+  String get periodSummaryWeekSoFar;
+
+  /// Period summary: running month compared with the equal-length part of the previous month.
+  ///
+  /// In en, this message translates to:
+  /// **'This month so far, compared with the same part of last month.'**
+  String get periodSummaryMonthSoFar;
+
+  /// Period summary: empty state, no numbers are shown.
+  ///
+  /// In en, this message translates to:
+  /// **'No records in this area for this period yet.'**
+  String get periodSummaryEmpty;
+
+  /// Period summary: number of records.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 record} other{{count} records}}'**
+  String periodSummaryRecords(int count);
+
+  /// Period summary: number of distinct days with records.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{on 1 day} other{on {count} days}}'**
+  String periodSummaryDays(int count);
+
+  /// Period summary: mean, minimum and maximum of the recorded values (already formatted numbers).
+  ///
+  /// In en, this message translates to:
+  /// **'Average {mean} (lowest {min}, highest {max})'**
+  String periodSummaryMean(String mean, String min, String max);
+
+  /// Period summary: only one value was recorded, so no average is shown.
+  ///
+  /// In en, this message translates to:
+  /// **'One value: {value}'**
+  String periodSummarySingleValue(String value);
+
+  /// Period summary: explicit 'did not happen' entries are counted as 0 in the figures.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 entry marked as did not happen, counted as 0} other{{count} entries marked as did not happen, counted as 0}}'**
+  String periodSummaryAbsent(int count);
+
+  /// Period summary: a metric recorded only in the previous period.
+  ///
+  /// In en, this message translates to:
+  /// **'No records this period'**
+  String get periodSummaryNoneThisPeriod;
+
+  /// Period summary: record count of the previous period; records is periodSummaryRecords.
+  ///
+  /// In en, this message translates to:
+  /// **'Previous period: {records}'**
+  String periodSummaryPrevious(String records);
+
+  /// Period summary: nothing to compare with.
+  ///
+  /// In en, this message translates to:
+  /// **'No records in the previous period, so no comparison.'**
+  String get periodSummaryNoPrevious;
+
+  /// Period summary: difference of the averages against the previous period (signed, formatted).
+  ///
+  /// In en, this message translates to:
+  /// **'Average change: {delta}'**
+  String periodSummaryMeanChange(String delta);
+
+  /// Period summary: averages of both periods are equal.
+  ///
+  /// In en, this message translates to:
+  /// **'Average unchanged'**
+  String get periodSummaryMeanSame;
+
+  /// Period summary: at least one period has fewer than two values.
+  ///
+  /// In en, this message translates to:
+  /// **'Too few values to compare averages.'**
+  String get periodSummaryMeanTooLittle;
+
+  /// Period summary: the difference of the averages cannot be represented.
+  ///
+  /// In en, this message translates to:
+  /// **'Averages could not be compared.'**
+  String get periodSummaryMeanNotComparable;
+
+  /// Period summary: expandable list of the records the figures were computed from.
+  ///
+  /// In en, this message translates to:
+  /// **'Sources: {count, plural, =1{1 record} other{{count} records}}'**
+  String periodSummarySources(int count);
+
+  /// Period summary: source list is capped; this many records are not listed.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 more record not listed} other{{count} more records not listed}}'**
+  String periodSummarySourcesMore(int count);
+
+  /// Period summary: a source entry explicitly marked as did not happen.
+  ///
+  /// In en, this message translates to:
+  /// **'did not happen'**
+  String get periodSummarySourceAbsent;
+
+  /// Period summary: sensitive areas (health, finance) are hidden while their switch is off.
+  ///
+  /// In en, this message translates to:
+  /// **'Areas whose category is turned off in memory settings are not shown here.'**
+  String get periodSummaryHiddenNote;
+
   /// Number of matched days of data behind a relationship (n). Shown on the insight card.
   ///
   /// In en, this message translates to:
