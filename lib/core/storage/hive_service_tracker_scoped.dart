@@ -79,3 +79,14 @@ abstract final class _TrackerScoped {
     HiveService._notifyDataChanged();
   }
 }
+
+/// LIFE-099c2f2 — kilit İÇİ yeniden okuma: `readTrackerRecords` /
+/// `readEntryRecords` / `readPlanRecords`'un verdiği TAM depolama anahtarıyla
+/// tek satır (salt okuma, O(1); oturum kapsamına BAKILMAZ). Adlı muafiyetler
+/// (göç, öz denetim) kilit dışında aldıkları satırı kilit içinde bununla
+/// yeniden okur. [box] mantıksal ad: `trackers` | `tracker_entries` |
+/// `tracker_plans`.
+Map<String, dynamic>? readRecordByStorageKey(String box, String storageKey) {
+  final v = _TrackerScoped._box(box).get(storageKey);
+  return v == null ? null : Map<String, dynamic>.from(v);
+}
