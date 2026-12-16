@@ -74,7 +74,9 @@ export type GoogleVerifyDependencies = {
   findOwner(purchaseToken: string): Promise<ExistingGoogleRow | null>;
   upsertSubscription(
     row: SubscriptionRow,
-  ): Promise<{ error: { message: string } | null }>;
+  ): Promise<
+    { error: { message: string; kind?: string } | null }
+  >;
   /** purchases.subscriptions.acknowledge; throws on failure. */
   acknowledge(productId: string, purchaseToken: string): Promise<void>;
   now?: () => Date;
@@ -262,9 +264,16 @@ export function createGoogleVerifyHandler(deps: GoogleVerifyDependencies) {
       isFresh(existing, now().getTime());
 
     if (!alreadyBound) {
-      const { error } = await deps.upsertSubscription(row).catch((e) => ({
+      const { error } = await deps.upsertSubscription(row).catch((
+        e,
+      ): { error: { message: string; kind?: string } } => ({
         error: { message: e instanceof Error ? e.message : String(e) },
       }));
+      // YENI-74: another account bound the row after the read above; the
+      // write refused to move it (first owner wins), nothing was written.
+      if (error?.kind === "owner_conflict") {
+        return jsonResponse({ error: "owner_conflict" }, 403);
+      }
       if (error) {
         console.error("google-rtdn/verify: subscription write failed");
         return jsonResponse({ error: "db_write_failed" }, 500);
