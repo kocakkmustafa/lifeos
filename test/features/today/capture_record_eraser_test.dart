@@ -895,6 +895,199 @@ void main() {
     expect(await eraser.erase(s.single), CaptureEraseOutcome.erased);
     expect(w.health.single.id, 'manual');
   });
+
+  // LIFE-099c2b5: hesap değişimiyle iptal. Depolar çağrı anındaki hesabın
+  // dünyasına çözülür (üretimdeki kapsam çözümü). Anahtar -1 = kayıt kilidi
+  // beklenirken; k >= 0 = k'inci yazma çağrısından hemen önce hesap değişir.
+  for (final kind in [
+    'water',
+    'sleep',
+    'expense',
+    'expense-ledgersiz',
+    'income',
+    'mood',
+    'lab',
+  ]) {
+    for (var k = -1; k < 4; k++) {
+      test(
+        'LIFE-099c2b5: hesap değişimiyle iptal ($kind, nokta $k): yeni '
+        'hesapta yeniden deneme notFound, eski hesap verisi birebir aynı',
+        () async {
+          final a = CaptureWorld();
+          final b = CaptureWorld();
+          ScopeService.setCurrentUserId('acct-a');
+          addTearDown(() {
+            ScopeService.setCurrentUserId(null);
+            RecordErasureHook.locker = null;
+          });
+          late CaptureRecordSpec spec;
+          switch (kind) {
+            case 'water':
+              spec = (await a.write('250 ml su içtim')).single;
+              await a.write('500 ml su içtim');
+            case 'sleep':
+              spec = (await a.write('7 saat uyudum')).single;
+            case 'expense' || 'expense-ledgersiz':
+              spec = (await a.write('market 450 ₺ harcadım')).single;
+              await a.write('taksi 120 ₺ harcadım');
+              if (kind == 'expense-ledgersiz') {
+                final c = (await a.brain.cellById(captureSpendingId))!;
+                await a.putBrainCell(
+                  c.copyWith(
+                    data: {
+                      for (final e in c.data.entries)
+                        if (e.key != 'contributions' && e.key != 'base')
+                          e.key: e.value,
+                    },
+                  ),
+                );
+              }
+            case 'income':
+              spec = (await a.write('maaş 30000 ₺ yattı')).single;
+            case 'mood':
+              spec = (await a.write('ruh halim 4')).single;
+            default:
+              a.labs['lab-1'] = {
+                'id': 'lab-1',
+                'markerId': 'hb',
+                'value': 13.5,
+              };
+              spec = CaptureRecordSpec(
+                kind: EraseKind.lab,
+                day: captureDay,
+                labId: 'lab-1',
+              );
+          }
+          final before = await _snapshot(a);
+          final stores = _ScopedStores({'acct-a': a, 'acct-b': b}, switchAt: k);
+          if (k < 0) {
+            RecordErasureHook.locker =
+                <T>(Iterable<String> ids, Future<T> Function() body) async {
+                  ScopeService.setCurrentUserId('acct-b');
+                  return body();
+                };
+          }
+          final e = CaptureRecordEraser(stores);
+          final first = await e.erase(spec);
+          if (k >= 0 && !stores.switched) return; // k yazma sayısını aşıyor
+          expect(ScopeService.currentUserId(), 'acct-b');
+          if (k < 0) expect(first, CaptureEraseOutcome.blocked);
+          RecordErasureHook.locker = null;
+          expect(
+            await e.erase(spec),
+            CaptureEraseOutcome.notFound,
+            reason: 'yeni hesapta kayıt yok',
+          );
+          ScopeService.setCurrentUserId('acct-a');
+          expect(
+            await _snapshot(a),
+            before,
+            reason: 'eski hesap verisi dokunulmadan kalmalı',
+          );
+        },
+      );
+    }
+  }
+}
+
+Future<String> _snapshot(CaptureWorld w) async {
+  final cells = <String>[];
+  for (final id in [
+    'water:$captureDayKey',
+    'sleep:$captureDayKey',
+    'mood:$captureDayKey',
+    captureSpendingId,
+  ]) {
+    final c = await w.brain.cellById(id);
+    if (c != null) cells.add('$id=${c.data}');
+  }
+  return [
+    'health=${[for (final e in w.health) '${e.id}:${e.trackerType}:${e.value}']}',
+    'fin=${[for (final e in w.finance) '${e.id}:${e.type}:${e.amount}']}',
+    'drift=${w.drift.toList()..sort()}',
+    'journal=${w.journal.toList()..sort()}',
+    'labs=${w.labs}',
+    'cand=${w.candidates.length}',
+    'brain=${await w.brainCount} $cells',
+  ].join('\n');
+}
+
+/// Çağrı anındaki hesabın dünyasına çözülen depolar; [switchAt]'inci yazma
+/// çağrısından hemen önce hesap 'acct-b'ye geçer.
+class _ScopedStores implements CaptureEraseStores {
+  _ScopedStores(this._worlds, {required this.switchAt});
+  final Map<String, CaptureWorld> _worlds;
+  final int switchAt;
+  int _writes = 0;
+  bool switched = false;
+
+  CaptureWorld get _w => _worlds[ScopeService.currentUserId()]!;
+
+  void _write() {
+    if (_writes++ == switchAt) {
+      switched = true;
+      ScopeService.setCurrentUserId('acct-b');
+    }
+  }
+
+  @override
+  Future<List<DailyEntry>> healthEntries(DateTime day) => _w.healthEntries(day);
+  @override
+  Future<void> deleteHealthEntry(String id, DateTime day) {
+    _write();
+    return _w.deleteHealthEntry(id, day);
+  }
+
+  @override
+  Future<List<DailyFinanceEntry>> financeEntries(DateTime day) =>
+      _w.financeEntries(day);
+  @override
+  Future<void> deleteFinanceEntry(
+    String id,
+    DateTime day, {
+    void Function()? beforeWrite,
+  }) {
+    _write();
+    return _w.deleteFinanceEntry(id, day, beforeWrite: beforeWrite);
+  }
+
+  @override
+  Future<bool> journalHas(String id) => _w.journalHas(id);
+  @override
+  String spendingCellId(DateTime day) => _w.spendingCellId(day);
+  @override
+  Future<Cell?> brainCell(String id) => _w.brainCell(id);
+  @override
+  Future<void> putBrainCell(Cell cell) {
+    _write();
+    return _w.putBrainCell(cell);
+  }
+
+  @override
+  Future<void> removeBrainCell(String id) {
+    _write();
+    return _w.removeBrainCell(id);
+  }
+
+  @override
+  Future<void> removeBrainCellLocked(String id) {
+    _write();
+    return _w.removeBrainCellLocked(id);
+  }
+
+  @override
+  Future<void> removeCandidate(String id, String ownerRef) {
+    _write();
+    return _w.removeCandidate(id, ownerRef);
+  }
+
+  @override
+  Future<bool> bloodworkExists(String id) => _w.bloodworkExists(id);
+  @override
+  Future<void> deleteBloodworkEntry(String id) {
+    _write();
+    return _w.deleteBloodworkEntry(id);
+  }
 }
 
 /// Beyin hücresi yazımı ([failPut] iken) fırlatan sarmalayıcı; gerisi dünyaya.
