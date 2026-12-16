@@ -8386,5 +8386,17 @@
         "type": "String"
       }
     }
-  }
+  },
+  "smartQuestionTitle": "A question for you",
+  "@smartQuestionTitle": {"description": "Insights: tag of the smart question card."},
+  "smartQuestionShiftUp": "“{metric}” is higher than usual today. Is there a reason?",
+  "@smartQuestionShiftUp": {"description": "Smart question: a metric is unusually high today. {metric} is the metric's name.", "placeholders": {"metric": {"type": "String"}}},
+  "smartQuestionShiftDown": "“{metric}” is lower than usual today. Is there a reason?",
+  "@smartQuestionShiftDown": {"description": "Smart question: a metric is unusually low today. {metric} is the metric's name.", "placeholders": {"metric": {"type": "String"}}},
+  "smartQuestionGap": "You usually note “{metric}”, but not yet today. Want to add it?",
+  "@smartQuestionGap": {"description": "Smart question: a metric the user usually records has no entry yet today. {metric} is the metric's name.", "placeholders": {"metric": {"type": "String"}}},
+  "smartQuestionAnswer": "Answer in chat",
+  "@smartQuestionAnswer": {"description": "Smart question: button that opens the chat to answer."},
+  "smartQuestionDismiss": "Not now",
+  "@smartQuestionDismiss": {"description": "Smart question: button that dismisses the question."}
 }

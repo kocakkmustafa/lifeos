@@ -6808,5 +6808,11 @@
     }
   },
   "appFailureRateLimitedActionAfter": "{seconds, plural, one{Inténtalo de nuevo en 1 segundo aproximadamente.} other{Inténtalo de nuevo en unos {seconds} segundos.}}",
-  "onb2WaterCupSemantics": "{water}, {amount} ml"
+  "onb2WaterCupSemantics": "{water}, {amount} ml",
+  "smartQuestionTitle": "Una pregunta",
+  "smartQuestionShiftUp": "Hoy el valor de “{metric}” es más alto de lo habitual. ¿Hay algún motivo?",
+  "smartQuestionShiftDown": "Hoy el valor de “{metric}” es más bajo de lo habitual. ¿Hay algún motivo?",
+  "smartQuestionGap": "Hoy todavía no hay ningún registro de “{metric}”, aunque casi todos los días lo hay. ¿Quieres añadir uno?",
+  "smartQuestionAnswer": "Responder en el chat",
+  "smartQuestionDismiss": "Ahora no"
 }

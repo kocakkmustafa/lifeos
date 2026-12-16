@@ -1,5 +1,6 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
+
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -16317,6 +16318,30 @@ class AppLocalizationsPt extends AppLocalizations {
   String onb2WaterCupSemantics(String water, String amount) {
     return '$water, $amount ml';
   }
+
+  @override
+  String get smartQuestionTitle => 'Uma pergunta';
+
+  @override
+  String smartQuestionShiftUp(String metric) {
+    return 'Hoje o valor de \"$metric\" está mais alto do que o normal. Há algum motivo?';
+  }
+
+  @override
+  String smartQuestionShiftDown(String metric) {
+    return 'Hoje o valor de \"$metric\" está mais baixo do que o normal. Há algum motivo?';
+  }
+
+  @override
+  String smartQuestionGap(String metric) {
+    return 'Hoje ainda não há registro de \"$metric\", mas na maioria dos dias há. Quer adicionar?';
+  }
+
+  @override
+  String get smartQuestionAnswer => 'Responder no chat';
+
+  @override
+  String get smartQuestionDismiss => 'Agora não';
 }
 
 /// The translations for Portuguese, as used in Brazil (`pt_BR`).
@@ -32632,4 +32657,28 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   String onb2WaterCupSemantics(String water, String amount) {
     return '$water, $amount ml';
   }
+
+  @override
+  String get smartQuestionTitle => 'Uma pergunta';
+
+  @override
+  String smartQuestionShiftUp(String metric) {
+    return 'Hoje o valor de \"$metric\" está mais alto do que o normal. Há algum motivo?';
+  }
+
+  @override
+  String smartQuestionShiftDown(String metric) {
+    return 'Hoje o valor de \"$metric\" está mais baixo do que o normal. Há algum motivo?';
+  }
+
+  @override
+  String smartQuestionGap(String metric) {
+    return 'Hoje ainda não há registro de \"$metric\", mas na maioria dos dias há. Quer adicionar?';
+  }
+
+  @override
+  String get smartQuestionAnswer => 'Responder no chat';
+
+  @override
+  String get smartQuestionDismiss => 'Agora não';
 }

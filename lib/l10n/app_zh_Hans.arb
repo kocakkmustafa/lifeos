@@ -6808,5 +6808,11 @@
     }
   },
   "appFailureRateLimitedActionAfter": "{seconds, plural, one{请约 {seconds} 秒后再试。} other{请约 {seconds} 秒后再试。}}",
-  "onb2WaterCupSemantics": "{water}，{amount} 毫升"
+  "onb2WaterCupSemantics": "{water}，{amount} 毫升",
+  "smartQuestionTitle": "有个问题",
+  "smartQuestionShiftUp": "今天“{metric}”比平时高。有什么原因吗？",
+  "smartQuestionShiftDown": "今天“{metric}”比平时低。有什么原因吗？",
+  "smartQuestionGap": "你大多数天都会记录“{metric}”，今天还没有。要补上吗？",
+  "smartQuestionAnswer": "在聊天中回答",
+  "smartQuestionDismiss": "暂时不用"
 }

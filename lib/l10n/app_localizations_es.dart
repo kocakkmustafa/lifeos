@@ -1,5 +1,6 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
+
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -16339,6 +16340,30 @@ class AppLocalizationsEs extends AppLocalizations {
   String onb2WaterCupSemantics(String water, String amount) {
     return '$water, $amount ml';
   }
+
+  @override
+  String get smartQuestionTitle => 'Una pregunta';
+
+  @override
+  String smartQuestionShiftUp(String metric) {
+    return 'Hoy el valor de “$metric” es más alto de lo habitual. ¿Hay algún motivo?';
+  }
+
+  @override
+  String smartQuestionShiftDown(String metric) {
+    return 'Hoy el valor de “$metric” es más bajo de lo habitual. ¿Hay algún motivo?';
+  }
+
+  @override
+  String smartQuestionGap(String metric) {
+    return 'Hoy todavía no hay ningún registro de “$metric”, aunque casi todos los días lo hay. ¿Quieres añadir uno?';
+  }
+
+  @override
+  String get smartQuestionAnswer => 'Responder en el chat';
+
+  @override
+  String get smartQuestionDismiss => 'Ahora no';
 }
 
 /// The translations for Spanish Castilian, as used in Latin America and the Caribbean (`es_419`).
@@ -32676,4 +32701,28 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
   String onb2WaterCupSemantics(String water, String amount) {
     return '$water, $amount ml';
   }
+
+  @override
+  String get smartQuestionTitle => 'Una pregunta';
+
+  @override
+  String smartQuestionShiftUp(String metric) {
+    return 'Hoy el valor de “$metric” es más alto de lo habitual. ¿Hay algún motivo?';
+  }
+
+  @override
+  String smartQuestionShiftDown(String metric) {
+    return 'Hoy el valor de “$metric” es más bajo de lo habitual. ¿Hay algún motivo?';
+  }
+
+  @override
+  String smartQuestionGap(String metric) {
+    return 'Hoy todavía no hay ningún registro de “$metric”, aunque casi todos los días lo hay. ¿Quieres añadir uno?';
+  }
+
+  @override
+  String get smartQuestionAnswer => 'Responder en el chat';
+
+  @override
+  String get smartQuestionDismiss => 'Ahora no';
 }

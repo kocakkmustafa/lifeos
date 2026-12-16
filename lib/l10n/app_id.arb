@@ -6808,5 +6808,11 @@
     }
   },
   "appFailureRateLimitedActionAfter": "{seconds, plural, one{Coba lagi sekitar {seconds} detik lagi.} other{Coba lagi sekitar {seconds} detik lagi.}}",
-  "onb2WaterCupSemantics": "{water}, {amount} ml"
+  "onb2WaterCupSemantics": "{water}, {amount} ml",
+  "smartQuestionTitle": "Satu pertanyaan",
+  "smartQuestionShiftUp": "Hari ini nilai \"{metric}\" lebih tinggi dari biasanya. Ada penyebabnya?",
+  "smartQuestionShiftDown": "Hari ini nilai \"{metric}\" lebih rendah dari biasanya. Ada penyebabnya?",
+  "smartQuestionGap": "Hari ini belum ada catatan \"{metric}\", padahal biasanya dicatat hampir setiap hari. Mau menambahkannya?",
+  "smartQuestionAnswer": "Jawab di chat",
+  "smartQuestionDismiss": "Nanti saja"
 }

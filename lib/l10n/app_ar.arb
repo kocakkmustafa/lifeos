@@ -6808,5 +6808,11 @@
     }
   },
   "appFailureRateLimitedActionAfter": "{seconds, plural, zero{حاول مرة أخرى بعد نحو {seconds} ثانية.} one{حاول مرة أخرى بعد نحو ثانية واحدة.} two{حاول مرة أخرى بعد نحو ثانيتين.} few{حاول مرة أخرى بعد نحو {seconds} ثوانٍ.} many{حاول مرة أخرى بعد نحو {seconds} ثانية.} other{حاول مرة أخرى بعد نحو {seconds} ثانية.}}",
-  "onb2WaterCupSemantics": "{water}، {amount} مل"
+  "onb2WaterCupSemantics": "{water}، {amount} مل",
+  "smartQuestionTitle": "سؤال لك",
+  "smartQuestionShiftUp": "قيمة «{metric}» اليوم أعلى من المعتاد. هل هناك سبب؟",
+  "smartQuestionShiftDown": "قيمة «{metric}» اليوم أقل من المعتاد. هل هناك سبب؟",
+  "smartQuestionGap": "لم يُسجَّل «{metric}» اليوم بعد، رغم تسجيله في معظم الأيام. هل تريد إضافته؟",
+  "smartQuestionAnswer": "أجب في الدردشة",
+  "smartQuestionDismiss": "ليس الآن"
 }

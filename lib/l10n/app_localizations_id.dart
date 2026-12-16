@@ -1,5 +1,6 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
+
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -11999,8 +12000,7 @@ class AppLocalizationsId extends AppLocalizations {
       locale: localeName,
       other:
           'Anda memiliki $count skrining pencegahan yang mungkin sudah perlu dijadwalkan.',
-      one:
-          'Anda memiliki 1 skrining pencegahan yang mungkin sudah perlu dijadwalkan.',
+      one: 'Anda memiliki 1 skrining pencegahan yang mungkin sudah perlu dijadwalkan.',
     );
     return '$_temp0';
   }
@@ -16260,4 +16260,28 @@ class AppLocalizationsId extends AppLocalizations {
   String onb2WaterCupSemantics(String water, String amount) {
     return '$water, $amount ml';
   }
+
+  @override
+  String get smartQuestionTitle => 'Satu pertanyaan';
+
+  @override
+  String smartQuestionShiftUp(String metric) {
+    return 'Hari ini nilai \"$metric\" lebih tinggi dari biasanya. Ada penyebabnya?';
+  }
+
+  @override
+  String smartQuestionShiftDown(String metric) {
+    return 'Hari ini nilai \"$metric\" lebih rendah dari biasanya. Ada penyebabnya?';
+  }
+
+  @override
+  String smartQuestionGap(String metric) {
+    return 'Hari ini belum ada catatan \"$metric\", padahal biasanya dicatat hampir setiap hari. Mau menambahkannya?';
+  }
+
+  @override
+  String get smartQuestionAnswer => 'Jawab di chat';
+
+  @override
+  String get smartQuestionDismiss => 'Nanti saja';
 }

@@ -1,5 +1,6 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
+
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -15740,4 +15741,28 @@ class AppLocalizationsJa extends AppLocalizations {
   String onb2WaterCupSemantics(String water, String amount) {
     return '$water、$amount ml';
   }
+
+  @override
+  String get smartQuestionTitle => 'ひとつ質問';
+
+  @override
+  String smartQuestionShiftUp(String metric) {
+    return '今日の「$metric」は、いつもより高めです。何か理由はありますか？';
+  }
+
+  @override
+  String smartQuestionShiftDown(String metric) {
+    return '今日の「$metric」は、いつもより低めです。何か理由はありますか？';
+  }
+
+  @override
+  String smartQuestionGap(String metric) {
+    return '「$metric」はほとんどの日に記録していますが、今日はまだ記録がありません。追加しますか？';
+  }
+
+  @override
+  String get smartQuestionAnswer => 'チャットで答える';
+
+  @override
+  String get smartQuestionDismiss => '今はしない';
 }
