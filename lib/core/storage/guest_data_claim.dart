@@ -65,12 +65,17 @@ class GuestDataClaim {
     ...HealthEntryStore.metaFlagKeys,
     metaKey,
     brainLegacyMetaKey,
+    memoryLegacyMetaKey,
   };
 
   /// YENI-78: who may see brain cells written before per-account stamping
   /// (`BrainLegacyClaim`). Describes the install like [metaKey]; it must live
   /// and die with it, so the decision is never recomputed with less data.
   static const String brainLegacyMetaKey = 'brainLegacyClaim';
+
+  /// YENI-80a: who may see AI memory facts written before per-account keys
+  /// (`MemoryFactsService`, rule of `LegacyScopeClaim`). Lives with the install.
+  static const String memoryLegacyMetaKey = 'memoryLegacyClaim';
 
   static Map<String, dynamic> _state(Map<String, dynamic> meta) {
     final raw = meta[metaKey];

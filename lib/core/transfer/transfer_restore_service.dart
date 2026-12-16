@@ -162,6 +162,10 @@ class HiveBoxTransferValidator implements TransferHiveValidator {
     // YENI-78: beyin eski-hücre sahiplik kararı; aynı gerekçe (kurulumu
     // anlatır, silmede korunur: `GuestDataClaim.installMetaKeys`).
     'brainLegacyClaim',
+    // YENI-80a: the same decision for AI memory facts written before
+    // per-account keys; describes the install, survives a wipe
+    // (`GuestDataClaim.installMetaKeys`).
+    'memoryLegacyClaim',
     // LIFE-249: günlük (`journal_entries`) sahiplenme işareti; aynı gerekçe
     // (kurulumu anlatır; `JournalStore.adopt` yazar, silmede korunur).
     'journalScopeAdopted',
