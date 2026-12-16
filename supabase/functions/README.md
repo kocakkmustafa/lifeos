@@ -291,6 +291,20 @@ not exist yet (every step errors, so the auth user is kept and the request
 answers 500). Rollback is safe: the table DML grants were not removed in this
 slice.
 
+YENI-72 adds a twelfth step, `webhook-ledger-identity`: before auth deletion,
+the user's id is redacted from `webhook_events.detail` and
+`webhook_events.redrive_payload` (and `redrive_last_error`) on the rows that
+still point at the user (the ledger rows themselves are kept); a still-queued
+failed write of that user becomes `dead_letter` ("account deleted") instead of
+replaying ownerless. Residual window: an event arriving between this step and
+auth deletion keeps the id in its payload. It is a new migration
+(`20261216000000_delete_account_cleanup_webhook_identity.sql`) that only
+redefines the function; applying it changes no rows. Deploy order is the same:
+migration first (H1), then `delete-account`; the function deployed alone sends
+an unknown step as its last data step, so the user's data is already deleted
+when the request answers 500 with the auth user kept. Rows
+of users deleted before this step are not touched (founder decision pending).
+
 What the test can and cannot see. It reads the call shapes the code uses
 today: `.from("t").op(`, `rpc("name"`, `.auth.admin`, with type arguments,
 line breaks and comments handled. It can still read `.from(<value>).op(` against
@@ -472,7 +486,7 @@ answer 401 otherwise (`unauthorized`, `anonymous_user_not_allowed`, 503
 deno check --frozen --config supabase/functions/apple-asn-v2/deno.json supabase/functions/apple-asn-v2/index.ts
 deno test --frozen --no-prompt --config supabase/functions/ai-gateway/deno.json supabase/functions/ai-gateway/
 deno test --frozen --no-prompt --config supabase/functions/google-rtdn/deno.json supabase/functions/google-rtdn/
-deno test --frozen --no-prompt --allow-read=supabase/migrations/20261214010000_delete_account_cleanup_rpc.sql --config supabase/functions/delete-account/deno.json supabase/functions/delete-account/
+deno test --frozen --no-prompt --allow-read=supabase/migrations --config supabase/functions/delete-account/deno.json supabase/functions/delete-account/
 deno test --frozen --no-prompt --allow-read=supabase/functions/mcp/testdata --config supabase/functions/mcp/deno.json supabase/functions/mcp/
 deno test --frozen --no-prompt --allow-read=supabase/functions,supabase/config.toml,supabase/local,docs/AI_GATEWAY.md supabase/functions/_shared/
 ```
