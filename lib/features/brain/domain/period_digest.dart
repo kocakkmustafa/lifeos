@@ -7,6 +7,7 @@
 library;
 
 import 'package:flutter/foundation.dart';
+import 'package:lifeos/domain/insights/daily_observation.dart';
 import 'package:lifeos/features/brain/domain/cell.dart';
 import 'package:lifeos/features/brain/domain/memory_derivation.dart'
     show sensitiveOfDomain;
@@ -76,6 +77,7 @@ class KindDigest {
     required this.first,
     required this.last,
     required this.valueCount,
+    required this.absentCount,
     required this.mean,
     required this.min,
     required this.max,
@@ -93,8 +95,13 @@ class KindDigest {
   final DateTime first;
   final DateTime last;
 
-  /// Yalnız ölçüm ailesinde sonlu sayısal `value` taşıyan kayıt sayısı.
+  /// Yalnız ölçüm ailesinde hesaba giren kayıt sayısı (E18): sonlu sayısal
+  /// `value` ya da açık "olmadı" (`absent: true`, 0 olarak). Ortalama kayıt
+  /// başınadır; gün başına toplam yoktur (kural tabanlı özet dilimi seçer).
   final int valueCount;
+
+  /// [valueCount] içindeki açık "olmadı" kayıtları.
+  final int absentCount;
 
   /// [valueCount] 0 ise null.
   final double? mean;
@@ -113,6 +120,7 @@ class KindDigest {
       other.first == first &&
       other.last == last &&
       other.valueCount == valueCount &&
+      other.absentCount == absentCount &&
       other.mean == mean &&
       other.min == min &&
       other.max == max &&
@@ -126,6 +134,7 @@ class KindDigest {
     first,
     last,
     valueCount,
+    absentCount,
     mean,
     min,
     max,
@@ -197,7 +206,8 @@ int _compareCells(Cell a, Cell b) {
 }
 
 /// Aynı id'nin hangi sürümü kalır: en son kaydedilen; eşitse en son an;
-/// eşitse tür ve etiket sırası (girdi sırasından bağımsız olsun diye).
+/// eşitse tür, etiket, alan, aile, köken ve yük metni sırası (girdi
+/// sırasından bağımsız olsun diye; depo id'yi tekil tutuyorsa hiç açılmaz).
 bool _prefer(Cell a, Cell b) {
   var c = a.recordedAt.compareTo(b.recordedAt);
   if (c != 0) return c > 0;
@@ -205,7 +215,15 @@ bool _prefer(Cell a, Cell b) {
   if (c != 0) return c > 0;
   c = a.kind.compareTo(b.kind);
   if (c != 0) return c > 0;
-  return a.label.compareTo(b.label) > 0;
+  c = a.label.compareTo(b.label);
+  if (c != 0) return c > 0;
+  c = a.domain.index.compareTo(b.domain.index);
+  if (c != 0) return c > 0;
+  c = a.family.index.compareTo(b.family.index);
+  if (c != 0) return c > 0;
+  c = a.provenance.index.compareTo(b.provenance.index);
+  if (c != 0) return c > 0;
+  return a.data.toString().compareTo(b.data.toString()) > 0;
 }
 
 int _localDay(DateTime at) {
@@ -214,13 +232,16 @@ int _localDay(DateTime at) {
       Duration.millisecondsPerDay;
 }
 
+/// E18: sayı → değer, açık "olmadı" (`absent: true`) → 0, yoksa dışarıda.
 double? _finiteValue(Cell c) {
   if (c.family != CellFamily.measurement) return null;
-  final v = c.data['value'];
-  if (v is! num) return null;
-  final d = v.toDouble();
-  return d.isFinite ? d : null;
+  final d = DailyObservation.fromData(c.data).observed;
+  return d != null && d.isFinite ? d : null;
 }
+
+bool _isAbsent(Cell c) =>
+    c.family == CellFamily.measurement &&
+    DailyObservation.fromData(c.data) is DidNotHappenDay;
 
 /// [cells] içinden [domain] alanının [window] dönemindeki kayıtlarını toplar.
 /// [now]'dan sonraki anlar ve türetilmiş hücreler kaynak olmaz.
@@ -281,6 +302,7 @@ PeriodDigest buildPeriodDigest(
         first: list.first.occurredAt,
         last: list.last.occurredAt,
         valueCount: values.length,
+        absentCount: list.where(_isAbsent).length,
         mean: mean,
         min: lo,
         max: hi,

@@ -59,12 +59,13 @@ void main() {
       // Avrupa'da 2026-03-29 Pazar yaz saatine geçiş; 2026-10-25 kışa.
       for (final anchor in [DateTime(2026, 3, 27), DateTime(2026, 10, 22)]) {
         final w = SummaryWindow.weekOf(anchor);
-        expect(w.end.difference(w.start).inDays, anyOf(6, 7));
+        // Süre saat cinsinden 167/168/169 olabilir (dilime göre); takvim
+        // sınırı aşağıdaki gün/saat iddialarıyla sınanır.
         expect(w.start.weekday, DateTime.monday);
         expect(w.start.hour, 0);
         expect(w.end.weekday, DateTime.monday);
         expect(w.end.hour, 0);
-        expect(w.end.day - w.start.day, 7);
+        expect(w.end, DateTime(w.start.year, w.start.month, w.start.day + 7));
       }
     });
 
@@ -118,6 +119,152 @@ void main() {
       expect(k.first, DateTime(2026, 12, 14));
       expect(k.last, DateTime(2026, 12, 16, 12));
       expect(k.sourceIds, ['in1', 'in2']);
+    });
+
+    test('yaz saati haftası: Pazar 23:30 dahil, Pazartesi 00:00 hariç', () {
+      // 2026-03-29 Pazar Avrupa'da yaz saatine geçiş günü.
+      final dst = SummaryWindow.weekOf(DateTime(2026, 3, 27));
+      final d = buildPeriodDigest(
+        [
+          _cell('in', DateTime(2026, 3, 29, 23, 30), value: 1),
+          _cell('next', DateTime(2026, 3, 30), value: 1),
+          _cell('prev', DateTime(2026, 3, 22, 23, 59), value: 1),
+          _cell('mon', DateTime(2026, 3, 23), value: 1),
+        ],
+        domain: LifeDomain.health,
+        window: dst,
+        now: DateTime(2026, 4, 10),
+      );
+      expect(d.sourceIds, ['mon', 'in']);
+    });
+
+    test('ay penceresi: ay sonu dahil, sonraki ayın ilk anı hariç', () {
+      final dec = SummaryWindow.monthOf(DateTime(2026, 12, 10));
+      final d = buildPeriodDigest(
+        [
+          _cell('first', DateTime(2026, 12)),
+          _cell('last', DateTime(2026, 12, 31, 23, 59)),
+          _cell('jan', DateTime(2027)),
+          _cell('nov', DateTime(2026, 11, 30, 23, 59)),
+        ],
+        domain: LifeDomain.health,
+        window: dec,
+        now: DateTime(2027, 2),
+      );
+      expect(d.sourceIds, ['first', 'last']);
+      expect(d.window.kind, SummaryPeriodKind.month);
+    });
+
+    test('min/max zaman sırasından bağımsız (karışık değerler)', () {
+      final d = buildPeriodDigest(
+        [
+          _cell('v1', DateTime(2026, 12, 14), value: 5),
+          _cell('v2', DateTime(2026, 12, 15), value: 2),
+          _cell('v3', DateTime(2026, 12, 16), value: 8),
+        ],
+        domain: LifeDomain.health,
+        window: week,
+        now: now,
+      );
+      final k = d.kinds.single;
+      expect(k.min, 2);
+      expect(k.max, 8);
+      expect(k.mean, 5);
+    });
+
+    test(
+      'aynı id, aynı recordedAt: daha geç an kazanır (sıradan bağımsız)',
+      () {
+        final rec = DateTime(2026, 12, 15, 3);
+        final a = _cell('y', DateTime(2026, 12, 14), value: 1, recordedAt: rec);
+        final b = _cell('y', DateTime(2026, 12, 15), value: 7, recordedAt: rec);
+        for (final cells in [
+          [a, b],
+          [b, a],
+        ]) {
+          final d = buildPeriodDigest(
+            cells,
+            domain: LifeDomain.health,
+            window: week,
+            now: now,
+          );
+          expect(d.kinds.single.mean, 7);
+          expect(d.kinds.single.first, DateTime(2026, 12, 15));
+        }
+      },
+    );
+
+    test('E18: açık "olmadı" 0 olarak girer ve ayrı sayılır', () {
+      Cell absent(String id, DateTime at) => Cell(
+        id: id,
+        family: CellFamily.measurement,
+        domain: LifeDomain.health,
+        kind: 'water',
+        label: 'water',
+        occurredAt: at,
+        recordedAt: at,
+        provenance: Provenance.userStated,
+        data: const {'absent': true},
+      );
+      final d = buildPeriodDigest(
+        [
+          _cell('w1', DateTime(2026, 12, 14), value: 2),
+          _cell('w2', DateTime(2026, 12, 15), value: 2),
+          _cell('w3', DateTime(2026, 12, 16), value: 2),
+          absent('a1', DateTime(2026, 12, 14, 9)),
+          absent('a2', DateTime(2026, 12, 15, 9)),
+          _cell('none', DateTime(2026, 12, 16, 1)), // bahsedilmedi: dışarıda
+        ],
+        domain: LifeDomain.health,
+        window: week,
+        now: now,
+      );
+      final k = d.kinds.single;
+      expect(k.count, 6);
+      expect(k.valueCount, 5);
+      expect(k.absentCount, 2);
+      expect(k.mean, closeTo(1.2, 1e-12));
+      expect(k.min, 0);
+      expect(k.max, 2);
+    });
+
+    test('aynı id, tüm zaman/tür/etiket eşit: sonuç sıradan bağımsız', () {
+      final rec = DateTime(2026, 12, 15, 3);
+      final a = _cell('z', DateTime(2026, 12, 15), value: 1, recordedAt: rec);
+      final b = _cell('z', DateTime(2026, 12, 15), value: 9, recordedAt: rec);
+      PeriodDigest run(List<Cell> cs) => buildPeriodDigest(
+        cs,
+        domain: LifeDomain.health,
+        window: week,
+        now: now,
+      );
+      expect(run([a, b]), run([b, a]));
+    });
+
+    test('eşitlik ve hashCode: farklı alan/pencere eşit değil', () {
+      final cells = [_cell('a', DateTime(2026, 12, 15), value: 1)];
+      PeriodDigest run(SummaryWindow w) => buildPeriodDigest(
+        cells,
+        domain: LifeDomain.health,
+        window: w,
+        now: now,
+      );
+      final a = run(week);
+      final b = run(SummaryWindow.weekOf(DateTime(2026, 12, 15)));
+      expect(a, b);
+      expect(a.hashCode, b.hashCode);
+      expect(a.kinds.single.hashCode, b.kinds.single.hashCode);
+      expect(run(SummaryWindow.monthOf(DateTime(2026, 12, 15))), isNot(a));
+      expect(
+        buildPeriodDigest(
+          cells,
+          domain: LifeDomain.life,
+          window: week,
+          now: now,
+        ),
+        isNot(a),
+      );
+      expect(week, isNot(SummaryWindow.weekOf(DateTime(2026, 12, 21))));
     });
 
     test('türetilmiş (inference) hücre kaynak olmaz, sayılır', () {
