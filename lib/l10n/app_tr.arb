@@ -92,7 +92,6 @@
   "rutinStringsInsightsStatActive": "Aktif rutin",
   "rutinStringsInsightsStatLast30": "Son 30 gün",
   "rutinStringsInsightsStatTotal": "Toplam",
-  "rutinStringsInsightTag": "İçgörü",
   "rutinStringsInsightTop": "Son 30 günde en çok tamamladığın rutin: {name} ({n} gün).",
   "rutinStringsInsightWeekday": "En çok tamamlama yaptığın gün: {day}.",
   "rutinStringsInsightsModulesTitle": "Alanlara göre",
@@ -6676,5 +6675,10 @@
     }
   },
   "appFailureRateLimitedActionAfter": "{seconds, plural, one{Yaklaşık {seconds} saniye sonra tekrar dene.} other{Yaklaşık {seconds} saniye sonra tekrar dene.}}",
-  "onb2WaterCupSemantics": "{water}, {amount} ml"
+  "onb2WaterCupSemantics": "{water}, {amount} ml",
+  "smartQuestionTitle": "Sana bir sorum var",
+  "smartQuestionShift": "Bugünkü “{metric}” her zamankinden farklı görünüyor. İstersen sohbette not ekleyebilirsin.",
+  "smartQuestionGap": "“{metric}” kaydını çoğu gün tutuyorsun ama bugün henüz yok. İstersen sohbette ekleyebilirsin.",
+  "smartQuestionAnswer": "Sohbeti aç",
+  "smartQuestionDismiss": "Şimdi değil"
 }

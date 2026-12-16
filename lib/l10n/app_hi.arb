@@ -93,7 +93,6 @@
   "rutinStringsInsightsStatActive": "Active routines",
   "rutinStringsInsightsStatLast30": "Last 30 days",
   "rutinStringsInsightsStatTotal": "Total",
-  "rutinStringsInsightTag": "Insight",
   "rutinStringsInsightTop": "Your most completed routine in the last 30 days: {name} ({n} days).",
   "rutinStringsInsightWeekday": "Your strongest weekday: {day}.",
   "rutinStringsInsightsModulesTitle": "By area",
@@ -6808,5 +6807,10 @@
     }
   },
   "appFailureRateLimitedActionAfter": "{seconds, plural, one{लगभग 1 सेकंड बाद फिर कोशिश करें।} other{लगभग {seconds} सेकंड बाद फिर कोशिश करें।}}",
-  "onb2WaterCupSemantics": "{water}, {amount} मिली"
+  "onb2WaterCupSemantics": "{water}, {amount} मिली",
+  "smartQuestionTitle": "आपके लिए एक सवाल",
+  "smartQuestionShift": "आज “{metric}” सामान्य से अलग दिख रहा है। चैट में नोट जोड़ा जा सकता है।",
+  "smartQuestionGap": "“{metric}” ज़्यादातर दिन दर्ज होता है, पर आज अभी तक नहीं हुआ। चैट में जोड़ा जा सकता है।",
+  "smartQuestionAnswer": "चैट खोलें",
+  "smartQuestionDismiss": "अभी नहीं"
 }

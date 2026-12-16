@@ -93,7 +93,6 @@
   "rutinStringsInsightsStatActive": "Active routines",
   "rutinStringsInsightsStatLast30": "Last 30 days",
   "rutinStringsInsightsStatTotal": "Total",
-  "rutinStringsInsightTag": "Insight",
   "rutinStringsInsightTop": "Your most completed routine in the last 30 days: {name} ({n} days).",
   "rutinStringsInsightWeekday": "Your strongest weekday: {day}.",
   "rutinStringsInsightsModulesTitle": "By area",
@@ -6808,5 +6807,10 @@
     }
   },
   "appFailureRateLimitedActionAfter": "{seconds, plural, one{약 {seconds}초 뒤에 다시 시도해 주세요.} other{약 {seconds}초 뒤에 다시 시도해 주세요.}}",
-  "onb2WaterCupSemantics": "{water}, {amount}ml"
+  "onb2WaterCupSemantics": "{water}, {amount}ml",
+  "smartQuestionTitle": "질문 하나",
+  "smartQuestionShift": "오늘 ‘{metric}’은(는) 평소와 다르게 보입니다. 채팅에서 메모를 남길 수 있습니다.",
+  "smartQuestionGap": "‘{metric}’ 기록은 대부분의 날에 있는데 오늘은 아직 없습니다. 채팅에서 추가할 수 있습니다.",
+  "smartQuestionAnswer": "채팅 열기",
+  "smartQuestionDismiss": "나중에"
 }

@@ -93,7 +93,6 @@
   "rutinStringsInsightsStatActive": "Active routines",
   "rutinStringsInsightsStatLast30": "Last 30 days",
   "rutinStringsInsightsStatTotal": "Total",
-  "rutinStringsInsightTag": "Insight",
   "rutinStringsInsightTop": "Your most completed routine in the last 30 days: {name} ({n} days).",
   "rutinStringsInsightWeekday": "Your strongest weekday: {day}.",
   "rutinStringsInsightsModulesTitle": "By area",
@@ -6808,5 +6807,10 @@
     }
   },
   "appFailureRateLimitedActionAfter": "{seconds, plural, one{Inténtalo de nuevo en 1 segundo aproximadamente.} other{Inténtalo de nuevo en unos {seconds} segundos.}}",
-  "onb2WaterCupSemantics": "{water}, {amount} ml"
+  "onb2WaterCupSemantics": "{water}, {amount} ml",
+  "smartQuestionTitle": "Una pregunta",
+  "smartQuestionShift": "Hoy “{metric}” se ve distinto de lo habitual. Se puede añadir una nota en el chat.",
+  "smartQuestionGap": "Hoy todavía no hay ningún registro de “{metric}”, aunque casi todos los días lo hay. Se puede añadir en el chat.",
+  "smartQuestionAnswer": "Abrir el chat",
+  "smartQuestionDismiss": "Ahora no"
 }

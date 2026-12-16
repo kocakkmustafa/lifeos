@@ -1,5 +1,6 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
+
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -196,9 +197,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get rutinStringsInsightsStatTotal => 'Total';
 
   @override
-  String get rutinStringsInsightTag => 'Insight';
-
-  @override
   String rutinStringsInsightTop(String name, int n) {
     return 'Your most completed routine in the last 30 days: $name ($n days).';
   }
@@ -15574,6 +15572,25 @@ class AppLocalizationsZh extends AppLocalizations {
   String onb2WaterCupSemantics(String water, String amount) {
     return '$water，$amount 毫升';
   }
+
+  @override
+  String get smartQuestionTitle => '有个问题';
+
+  @override
+  String smartQuestionShift(String metric) {
+    return '今天的“$metric”和平时不太一样。可以在聊天中补充一条备注。';
+  }
+
+  @override
+  String smartQuestionGap(String metric) {
+    return '你大多数天都会记录“$metric”，今天还没有。可以在聊天中补上。';
+  }
+
+  @override
+  String get smartQuestionAnswer => '打开聊天';
+
+  @override
+  String get smartQuestionDismiss => '暂时不用';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hans`).
@@ -15768,9 +15785,6 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get rutinStringsInsightsStatTotal => 'Total';
 
   @override
-  String get rutinStringsInsightTag => 'Insight';
-
-  @override
   String rutinStringsInsightTop(String name, int n) {
     return 'Your most completed routine in the last 30 days: $name ($n days).';
   }
@@ -31146,4 +31160,23 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String onb2WaterCupSemantics(String water, String amount) {
     return '$water，$amount 毫升';
   }
+
+  @override
+  String get smartQuestionTitle => '有个问题';
+
+  @override
+  String smartQuestionShift(String metric) {
+    return '今天的“$metric”和平时不太一样。可以在聊天中补充一条备注。';
+  }
+
+  @override
+  String smartQuestionGap(String metric) {
+    return '你大多数天都会记录“$metric”，今天还没有。可以在聊天中补上。';
+  }
+
+  @override
+  String get smartQuestionAnswer => '打开聊天';
+
+  @override
+  String get smartQuestionDismiss => '暂时不用';
 }

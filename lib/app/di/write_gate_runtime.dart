@@ -48,6 +48,7 @@ class WriteGateRuntime {
     _db = null;
     TrackerEntryGateWriter.executor = null;
     RecordErasureHook.handler = null;
+    RecordErasureHook.pendingFilter = null;
     RecordErasureHook.locker = null;
     RecordWriteLock.locker = null;
     WriteGateBarrier.hold = null;
@@ -103,6 +104,7 @@ Future<WriteGateStartupResult?> startWriteGateRuntime(
   WriteGateRuntime._db = null;
   TrackerEntryGateWriter.executor = null;
   RecordErasureHook.handler = null;
+  RecordErasureHook.pendingFilter = null;
   RecordErasureHook.locker = null;
   RecordWriteLock.locker = null;
   // YENİ-66b: kapı commit'i hesap değişimi bariyerini tutar. DB'ye bağlı
@@ -120,6 +122,7 @@ Future<WriteGateStartupResult?> startWriteGateRuntime(
     RecordErasureHook.handler = (id) async {
       await rt.journal.eraseInverseForRecord(id);
     };
+    RecordErasureHook.pendingFilter = rt.journal.recordIdsWithInverse;
     RecordErasureHook.locker = recordEraseLocker;
     RecordWriteLock.locker = recordEraseLocker;
     final r = await runWriteGateStartup(

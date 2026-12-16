@@ -1,5 +1,6 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
+
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -217,9 +218,6 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get rutinStringsInsightsStatTotal => 'Total';
-
-  @override
-  String get rutinStringsInsightTag => 'Insight';
 
   @override
   String rutinStringsInsightTop(String name, int n) {
@@ -12060,8 +12058,7 @@ class AppLocalizationsDe extends AppLocalizations {
       locale: localeName,
       other:
           'Bei dir könnten $count Vorsorgeuntersuchungen zur Terminvereinbarung anstehen.',
-      one:
-          'Bei dir könnte 1 Vorsorgeuntersuchung zur Terminvereinbarung anstehen.',
+      one: 'Bei dir könnte 1 Vorsorgeuntersuchung zur Terminvereinbarung anstehen.',
     );
     return '$_temp0';
   }
@@ -16343,4 +16340,23 @@ class AppLocalizationsDe extends AppLocalizations {
   String onb2WaterCupSemantics(String water, String amount) {
     return '$water, $amount ml';
   }
+
+  @override
+  String get smartQuestionTitle => 'Eine Frage';
+
+  @override
+  String smartQuestionShift(String metric) {
+    return 'Das heutige „$metric“ wirkt anders als sonst. Im Chat lässt sich eine Notiz ergänzen.';
+  }
+
+  @override
+  String smartQuestionGap(String metric) {
+    return '„$metric“ wurde heute noch nicht erfasst, an den meisten Tagen aber schon. Im Chat lässt es sich nachtragen.';
+  }
+
+  @override
+  String get smartQuestionAnswer => 'Chat öffnen';
+
+  @override
+  String get smartQuestionDismiss => 'Jetzt nicht';
 }

@@ -114,8 +114,6 @@
   "@rutinStringsInsightsStatLast30": {"description": "Routine insights: last 30 days stat label."},
   "rutinStringsInsightsStatTotal": "Total",
   "@rutinStringsInsightsStatTotal": {"description": "Routine insights: total completions stat label."},
-  "rutinStringsInsightTag": "Insight",
-  "@rutinStringsInsightTag": {"description": "Routine insights: tag on an insight card."},
   "rutinStringsInsightTop": "Your most completed routine in the last 30 days: {name} ({n} days).",
   "@rutinStringsInsightTop": {"description": "Routine insights: most completed routine sentence.", "placeholders": {"name": {"type": "String"}, "n": {"type": "int"}}},
   "rutinStringsInsightWeekday": "Your strongest weekday: {day}.",
@@ -8386,5 +8384,15 @@
         "type": "String"
       }
     }
-  }
+  },
+  "smartQuestionTitle": "A question for you",
+  "@smartQuestionTitle": {"description": "Insights: tag of the smart question card."},
+  "smartQuestionShift": "Today’s “{metric}” looks different from your usual. You can add a note in chat.",
+  "@smartQuestionShift": {"description": "Smart question: a metric looks different from usual today; neutral, no direction. {metric} is the metric's name.", "placeholders": {"metric": {"type": "String"}}},
+  "smartQuestionGap": "You usually note “{metric}”, but not yet today. You can add it in chat.",
+  "@smartQuestionGap": {"description": "Smart question: a metric the user usually records has no entry yet today. {metric} is the metric's name.", "placeholders": {"metric": {"type": "String"}}},
+  "smartQuestionAnswer": "Open chat",
+  "@smartQuestionAnswer": {"description": "Smart question: button that opens the chat to answer."},
+  "smartQuestionDismiss": "Not now",
+  "@smartQuestionDismiss": {"description": "Smart question: button that dismisses the question."}
 }
