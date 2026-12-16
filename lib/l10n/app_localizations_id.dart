@@ -3368,6 +3368,102 @@ class AppLocalizationsId extends AppLocalizations {
   }
 
   @override
+  String get healthStringsTrainingSessions => 'Recent sessions';
+
+  @override
+  String get healthStringsTrainingEmpty => 'No training yet.';
+
+  @override
+  String get healthStringsBodyComposition => 'Body composition';
+
+  @override
+  String get healthStringsBodyEmpty => 'No body data yet.';
+
+  @override
+  String get healthStringsNutritionToday => 'Today\'s balance';
+
+  @override
+  String get healthStringsNutritionEmpty => 'No meals today.';
+
+  @override
+  String get healthStringsMeals => 'Meals';
+
+  @override
+  String get healthStringsCalories => 'Calories';
+
+  @override
+  String get healthStringsProtein => 'Protein';
+
+  @override
+  String get healthStringsCarbs => 'Carbs';
+
+  @override
+  String get healthStringsFat => 'Fat';
+
+  @override
+  String healthStringsCaloriesOfTarget(int target) {
+    return 'Target $target kcal';
+  }
+
+  @override
+  String get healthStringsVitals => 'Vitals';
+
+  @override
+  String get healthStringsVitalsEmpty => 'No vitals yet.';
+
+  @override
+  String get healthStringsMedsToday => 'Today\'s schedule';
+
+  @override
+  String get healthStringsMedsEmpty => 'No medications today.';
+
+  @override
+  String get healthStringsTaken => 'Taken';
+
+  @override
+  String get healthStringsPending => 'Pending';
+
+  @override
+  String get healthStringsSupplementStack => 'Supplement stack';
+
+  @override
+  String get healthStringsChronicTitle => 'Chronic care';
+
+  @override
+  String get healthStringsChronicIntro =>
+      'Your regular medication, measurement and lab tracking in one screen.';
+
+  @override
+  String get healthStringsBodyTitle => 'Body measurements';
+
+  @override
+  String get healthStringsBodyRecords => 'Records';
+
+  @override
+  String get healthStringsBodyNone => 'No measurements yet.';
+
+  @override
+  String get healthStringsScoreTitle => 'Health score';
+
+  @override
+  String get healthStringsComponents => 'Components';
+
+  @override
+  String get healthStringsHowTitle => 'How the score is calculated';
+
+  @override
+  String get healthStringsLowConfidence =>
+      'Confidence is low; the score rests on partial data.';
+
+  @override
+  String get healthStringsPssBody =>
+      'You answer PSS-10 in chat: I ask the 10 questions one by one and show the total for your approval at the end. To start, write \"let\'s do PSS-10\" in chat. This is not a diagnosis or medical interpretation.';
+
+  @override
+  String get healthStringsPssSafety =>
+      'If you feel overwhelmed or unsafe, write in chat and we will show support options. In an emergency call your local emergency number.';
+
+  @override
   String homeMetricMinutesToday(Object minutes) {
     return '$minutes menit hari ini';
   }

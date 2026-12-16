@@ -6115,6 +6115,186 @@ abstract class AppLocalizations {
   /// **'Streak {days} days'**
   String homeMetricStreak(Object days);
 
+  /// Health training: recent sessions heading.
+  ///
+  /// In en, this message translates to:
+  /// **'Recent sessions'**
+  String get healthStringsTrainingSessions;
+
+  /// Health training: empty state.
+  ///
+  /// In en, this message translates to:
+  /// **'No training yet.'**
+  String get healthStringsTrainingEmpty;
+
+  /// Health training: body composition heading.
+  ///
+  /// In en, this message translates to:
+  /// **'Body composition'**
+  String get healthStringsBodyComposition;
+
+  /// Health training: no body data empty state.
+  ///
+  /// In en, this message translates to:
+  /// **'No body data yet.'**
+  String get healthStringsBodyEmpty;
+
+  /// Health nutrition: today's balance heading.
+  ///
+  /// In en, this message translates to:
+  /// **'Today\'s balance'**
+  String get healthStringsNutritionToday;
+
+  /// Health nutrition: no meals empty state.
+  ///
+  /// In en, this message translates to:
+  /// **'No meals today.'**
+  String get healthStringsNutritionEmpty;
+
+  /// Health nutrition: meals heading.
+  ///
+  /// In en, this message translates to:
+  /// **'Meals'**
+  String get healthStringsMeals;
+
+  /// Health nutrition: calories label.
+  ///
+  /// In en, this message translates to:
+  /// **'Calories'**
+  String get healthStringsCalories;
+
+  /// Health nutrition: protein label.
+  ///
+  /// In en, this message translates to:
+  /// **'Protein'**
+  String get healthStringsProtein;
+
+  /// Health nutrition: carbohydrates label.
+  ///
+  /// In en, this message translates to:
+  /// **'Carbs'**
+  String get healthStringsCarbs;
+
+  /// Health nutrition: fat label.
+  ///
+  /// In en, this message translates to:
+  /// **'Fat'**
+  String get healthStringsFat;
+
+  /// Health nutrition: calorie target.
+  ///
+  /// In en, this message translates to:
+  /// **'Target {target} kcal'**
+  String healthStringsCaloriesOfTarget(int target);
+
+  /// Health biology: vitals heading.
+  ///
+  /// In en, this message translates to:
+  /// **'Vitals'**
+  String get healthStringsVitals;
+
+  /// Health biology: empty state.
+  ///
+  /// In en, this message translates to:
+  /// **'No vitals yet.'**
+  String get healthStringsVitalsEmpty;
+
+  /// Health medications: today's schedule heading.
+  ///
+  /// In en, this message translates to:
+  /// **'Today\'s schedule'**
+  String get healthStringsMedsToday;
+
+  /// Health medications: empty state.
+  ///
+  /// In en, this message translates to:
+  /// **'No medications today.'**
+  String get healthStringsMedsEmpty;
+
+  /// Health medications: taken status.
+  ///
+  /// In en, this message translates to:
+  /// **'Taken'**
+  String get healthStringsTaken;
+
+  /// Health medications: pending status.
+  ///
+  /// In en, this message translates to:
+  /// **'Pending'**
+  String get healthStringsPending;
+
+  /// Health medications: supplement list heading.
+  ///
+  /// In en, this message translates to:
+  /// **'Supplement stack'**
+  String get healthStringsSupplementStack;
+
+  /// Chronic care screen: title.
+  ///
+  /// In en, this message translates to:
+  /// **'Chronic care'**
+  String get healthStringsChronicTitle;
+
+  /// Chronic care screen: intro sentence.
+  ///
+  /// In en, this message translates to:
+  /// **'Your regular medication, measurement and lab tracking in one screen.'**
+  String get healthStringsChronicIntro;
+
+  /// Body measurements screen: title.
+  ///
+  /// In en, this message translates to:
+  /// **'Body measurements'**
+  String get healthStringsBodyTitle;
+
+  /// Body measurements screen: records heading.
+  ///
+  /// In en, this message translates to:
+  /// **'Records'**
+  String get healthStringsBodyRecords;
+
+  /// Body measurements screen: empty state.
+  ///
+  /// In en, this message translates to:
+  /// **'No measurements yet.'**
+  String get healthStringsBodyNone;
+
+  /// Score detail screen: title.
+  ///
+  /// In en, this message translates to:
+  /// **'Health score'**
+  String get healthStringsScoreTitle;
+
+  /// Score detail screen: components heading.
+  ///
+  /// In en, this message translates to:
+  /// **'Components'**
+  String get healthStringsComponents;
+
+  /// Score detail screen: how-it-is-calculated heading.
+  ///
+  /// In en, this message translates to:
+  /// **'How the score is calculated'**
+  String get healthStringsHowTitle;
+
+  /// Score detail screen: low confidence note.
+  ///
+  /// In en, this message translates to:
+  /// **'Confidence is low; the score rests on partial data.'**
+  String get healthStringsLowConfidence;
+
+  /// PSS-10 screen: how the chat questionnaire works.
+  ///
+  /// In en, this message translates to:
+  /// **'You answer PSS-10 in chat: I ask the 10 questions one by one and show the total for your approval at the end. To start, write \"let\'s do PSS-10\" in chat. This is not a diagnosis or medical interpretation.'**
+  String get healthStringsPssBody;
+
+  /// PSS-10 screen: safety note.
+  ///
+  /// In en, this message translates to:
+  /// **'If you feel overwhelmed or unsafe, write in chat and we will show support options. In an emergency call your local emergency number.'**
+  String get healthStringsPssSafety;
+
   /// No description provided for @homeMetricMinutesToday.
   ///
   /// In en, this message translates to:
