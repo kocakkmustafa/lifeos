@@ -357,6 +357,13 @@ async function recordWebhookEvent(
       // Re-processing is safe because subscription writes are idempotent.
       return existing === "processed" ? "duplicate" : "unknown";
     }
+    // PGRST202: the ledger RPC does not exist, i.e. this function was
+    // deployed before its migration (LIFE-192; H1 order: migration first).
+    if ((error as { code?: string }).code === "PGRST202") {
+      console.error(
+        "google-rtdn: ledger RPC missing (PGRST202): apply migration 20261216100000_store_webhook_ledger_rpc first",
+      );
+    }
     console.warn("google-rtdn: webhook_events insert warning", error.message);
     return "unknown";
   } catch (err) {

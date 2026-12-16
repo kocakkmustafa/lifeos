@@ -96,6 +96,36 @@ Deno.test("every ledger rpc name in the two index.ts files is a function the mig
   );
 });
 
+// Review P2: PostgREST resolves an RPC by its argument NAMES; a misspelt key
+// is PGRST202 at run time and the ledger silently goes "unknown".
+Deno.test("every ledger rpc call passes exactly the migration's parameter names", async () => {
+  const expected: Record<string, string> = {};
+  for (const name of rpcNames) {
+    expected[name] = [...signatures[name].matchAll(/(p_\w+) \w+/g)]
+      .map((m) => m[1]).sort().join(",");
+  }
+  let calls = 0;
+  for (const f of indexFiles) {
+    const code = stripTsComments(
+      await Deno.readTextFile(new URL(`../${f}`, import.meta.url)),
+    );
+    for (
+      const m of code.matchAll(
+        /\.rpc\s*(?:<[^>]*>)?\(\s*["'](webhook_event_\w+)["']\s*(?:,\s*\{([^}]*)\})?/g,
+      )
+    ) {
+      calls++;
+      const keys = [...(m[2] ?? "").matchAll(/\b(\w+)\s*:/g)]
+        .map((k) => k[1]).sort().join(",");
+      assert(
+        keys === expected[m[1]],
+        `${f} ${m[1]} passes {${keys}}, migration expects {${expected[m[1]]}}`,
+      );
+    }
+  }
+  assert(calls === 8, `expected 8 ledger rpc calls, found ${calls}`);
+});
+
 Deno.test("the ledger RPCs are pinned-path definers, closed to clients, with 22023 for bad input", async () => {
   const sql = await Deno.readTextFile(migrationUrl);
   const norm = normalizeSql(sql);

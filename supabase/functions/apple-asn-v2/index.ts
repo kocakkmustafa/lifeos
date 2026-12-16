@@ -221,6 +221,13 @@ async function recordWebhookEvent(
         ? "duplicate"
         : "unknown";
     }
+    // PGRST202: the ledger RPC does not exist, i.e. this function was
+    // deployed before its migration (LIFE-192; H1 order: migration first).
+    if ((error as { code?: string }).code === "PGRST202") {
+      console.error(
+        "apple-asn-v2: ledger RPC missing (PGRST202): apply migration 20261216100000_store_webhook_ledger_rpc first",
+      );
+    }
     console.warn("apple-asn-v2: webhook_events insert warning", error.message);
     return "unknown";
   } catch (err) {
