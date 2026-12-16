@@ -226,8 +226,20 @@ class MemoryFactsService {
 
   /// Runs [purgeExpiredDeletions] at most once per [purgeInterval].
   /// null = not due, or the box is not open (then no stamp is written).
-  Future<int?> purgeIfDue({DateTime? now}) async {
-    final at = now ?? DateTime.now();
+  /// Overlapping calls (app start and insight sync) share one run.
+  Future<int?> purgeIfDue({DateTime? now}) {
+    final running = _purgeInFlight;
+    if (running != null) return running;
+    final run = _purgeIfDue(
+      now ?? DateTime.now(),
+    ).whenComplete(() => _purgeInFlight = null);
+    _purgeInFlight = run;
+    return run;
+  }
+
+  static Future<int?>? _purgeInFlight;
+
+  Future<int?> _purgeIfDue(DateTime at) async {
     final prefs = await SharedPreferences.getInstance();
     final last = DateTime.tryParse(prefs.getString(purgeStampKey) ?? '');
     // A stamp in the future (clock moved back) does not block the purge.
@@ -254,6 +266,8 @@ class MemoryFactsService {
     final raw = box.get(id);
     if (raw == null) return false;
     final existing = MemoryFact.fromMap(raw);
+    // A tombstone or rejection marker never gets content back.
+    if (existing.deleted) return false;
     await box.put(id, existing.copyWith(content: trimmed).toMap());
     return true;
   });
@@ -322,21 +336,18 @@ class MemoryFactsService {
   Future<int> removeDerivedWithSensitive(String sensitive) => _serial(() async {
     final box = _box();
     if (box == null || !box.isOpen) return 0;
-    final hits = [
+    // YENİ-61c: gizlilik önce. Kapatılan hassas kategorinin reddedilmiş
+    // olguları da iz bırakmadan silinir (işarete çevrilmez: anahtar metrik
+    // adlarını taşır); kategori yeniden açılırsa reddedilen içgörü dönebilir.
+    final ids = [
       for (final raw in box.values)
         if (raw['derivedKey'] != null && raw['sensitive'] == sensitive)
-          MemoryFact.fromMap(raw),
+          raw['id'],
     ];
-    for (final fact in hits) {
-      // YENİ-61c: a user rejection keeps its content-free marker, so the
-      // insight does not come back when the category is switched on.
-      if (fact.deleted && !fact.evicted) {
-        await box.put(fact.id, fact.toRejectionMarker().toMap());
-      } else {
-        await box.delete(fact.id);
-      }
+    for (final id in ids) {
+      await box.delete(id);
     }
-    return hits.length;
+    return ids.length;
   });
 
   /// "Hepsini sıfırla": bütün etkin olgular silinir. Kullanıcı olguları

@@ -258,14 +258,6 @@ Future<void> main() async {
     // LIFE-142: a plain backup folder written by an older build gets the
     // "not in the iPhone backup" flag too. Flag only: nothing is deleted.
     unawaited(_excludePlainBackupsFromDeviceBackup());
-    // YENİ-61c: silinen hafıza olgularının 30 günlük süresi (günde en çok
-    // bir kez). Hata açılışı düşürmez; sonraki açılışta yeniden denenir.
-    unawaited(
-      container
-          .read(memoryFactsServiceProvider)
-          .purgeIfDue()
-          .then((_) {}, onError: (Object _) {}),
-    );
     _listenQuickCapture(container);
     _listenSharedCapture(container);
 
@@ -425,6 +417,15 @@ Future<void> _rehydrateRoutineNotifications(ProviderContainer container) async {
         // v2 L9.2 — widget canlı kalsın: soğuk boot'ta bir kez ana ekran
         // widget'ını günceller (fire-and-forget, hatası burayı etkilemez).
         unawaited(container.read(homeWidgetServiceProvider).updateToday());
+        // YENİ-61c: silinen hafıza olgularının 30 günlük süresi (günde en çok
+        // bir kez). Hive ancak açılış başarılı olunca açıktır; hata açılışı
+        // düşürmez, sonraki açılışta yeniden denenir.
+        unawaited(
+          container
+              .read(memoryFactsServiceProvider)
+              .purgeIfDue()
+              .then((_) {}, onError: (Object _) {}),
+        );
         return;
       }
       final stillBooting =

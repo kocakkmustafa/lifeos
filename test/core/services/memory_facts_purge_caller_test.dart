@@ -99,8 +99,15 @@ void main() {
   });
 
   test('purgeIfDue has real callers: app start and end of syncDerived', () {
+    // Hive is open only after the boot succeeded; a call before that is a
+    // no-op (closed box), so the start caller must sit after the success wait.
     final main = File('lib/main.dart').readAsStringSync();
-    expect(main, contains('.purgeIfDue()'));
+    final booted = main.indexOf('if (status == DbBootStatus.success) {');
+    expect(booted, greaterThan(0));
+    final call = main.indexOf('.purgeIfDue()');
+    expect(call, greaterThan(booted));
+    expect(main.indexOf('.purgeIfDue()', call + 1), -1);
+    expect(main.indexOf('return;', booted), greaterThan(call));
     final screen = File(
       'lib/features/brain/presentation/brain_insights_screen.dart',
     ).readAsStringSync();
@@ -239,21 +246,31 @@ void main() {
     });
 
     test(
-      'category off: rejected tombstone becomes a marker, live fact goes',
+      'category off: live fact and rejected tombstone leave no trace',
       () async {
         final rejected = _derived('k4', deleted: true, deletedAt: _ago(2));
         final live = _derived('k5');
         box.data[rejected.id] = rejected.toMap();
         box.data[live.id] = live.toMap();
         expect(await service.removeDerivedWithSensitive('health'), 2);
-        expect(box.data.containsKey(live.id), isFalse);
-        final m = MemoryFact.fromMap(box.data[rejected.id]!);
-        expect(m.rejectionMarker, isTrue);
-        expect(m.content, isEmpty);
-        expect(await service.syncDerived([_derived('k4')]), 0);
-        expect(service.all(), isEmpty);
+        expect(box.data, isEmpty);
       },
     );
+
+    test('edit cannot put content back into a marker or tombstone', () async {
+      final f = _derived('k6', deleted: true, deletedAt: _ago(31));
+      box.data[f.id] = f.toMap();
+      await service.purgeExpiredDeletions();
+      expect(await service.edit(f.id, 'Back again'), isFalse);
+      expect(MemoryFact.fromMap(box.data[f.id]!).content, isEmpty);
+    });
+
+    test('overlapping purgeIfDue calls share one run', () async {
+      final a = service.purgeIfDue();
+      final b = service.purgeIfDue();
+      expect(identical(a, b), isTrue);
+      await a;
+    });
 
     test('user fact tombstone is still hard-purged', () async {
       box.data['u'] = MemoryFact(
