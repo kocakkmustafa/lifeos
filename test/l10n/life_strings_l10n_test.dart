@@ -34,8 +34,7 @@ const _parserInputExamples = {
 const _allowedSameAsEnglish = <String, Set<String>>{
   'tr': {
     'nehirWaterAdd250', 'nehirWaterAdd500', // "+250 ml"
-    'lifeLifestyleHubTitle', // "Lifestyle Hub" (özel ad, TR'de de böyle)
-    'lifeBreathingPatternBox', // "box" (nefes kalıbı adı; ürün kararı bekler)
+    // YENİ-69 (c): "Lifestyle Hub" ve "box" artık Türkçe (istisna değil).
   },
   'es_419': {
     'nehirWaterAdd250', 'nehirWaterAdd500', // "+250 ml"

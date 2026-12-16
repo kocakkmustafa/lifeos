@@ -2,8 +2,11 @@ import {
   type AppleDependencies,
   createAppleHandler,
   type ExistingSubscription,
+  insertLedgerRow,
   isTerminalOutcome,
   parseAllowedEnvironments,
+  type WebhookFields,
+  writeFailure,
 } from "./handler.ts";
 import type { SubscriptionRow } from "../_shared/types.ts";
 
@@ -57,6 +60,12 @@ function body(o: Over = {}) {
   return { signedPayload: o.outer ?? jws(payload) };
 }
 
+type LedgerRow = {
+  user_id: string | null;
+  redrive_payload: Record<string, unknown> | null;
+  detail: Record<string, unknown> | null;
+};
+
 function fixture(
   existing: ExistingSubscription = null,
   opts: {
@@ -64,9 +73,18 @@ function fixture(
     releaseFails?: boolean;
     /** The read sees an UNOWNED row, but this account binds it before the write. */
     boundBeforeWrite?: string;
+    /** Owners deleted from auth: writing them violates the FK (23503). */
+    deletedOwners?: string[];
+    /** Plain (non-FK) write failures to inject, consumed one per write. */
+    writeErrors?: number;
+    /** Plain write errors fire BEFORE the FK check (first write fails non-FK). */
+    errorFirst?: boolean;
   } = {},
 ) {
   const rows: SubscriptionRow[] = [];
+  const events: { id: string; fields: WebhookFields }[] = [];
+  const deleted = new Set(opts.deletedOwners ?? []);
+  let writeErrors = opts.writeErrors ?? 0;
   const gates = new Map<string, string>();
   let upserts = 0;
   // In-memory model of the subscriptions row; the conditional write mirrors
@@ -99,6 +117,16 @@ function fixture(
       );
     },
     writeSubscription: (row) => {
+      if (opts.errorFirst && writeErrors > 0) {
+        writeErrors--;
+        return Promise.resolve({ kind: "error" as const, message: "db boom" });
+      }
+      if (row.user_id && deleted.has(row.user_id)) {
+        return Promise.resolve({ kind: "fk_owner_missing" as const });
+      }
+      if (writeErrors-- > 0) {
+        return Promise.resolve({ kind: "error" as const, message: "db boom" });
+      }
       const cur = db.get(row.original_transaction_id);
       if (!cur) {
         db.set(row.original_transaction_id, { user_id: row.user_id });
@@ -112,16 +140,42 @@ function fixture(
       rows.push(row);
       return Promise.resolve({ kind: "written" as const });
     },
-    recordEvent: (id, fields) => {
+    // Mirrors index.ts: webhook_events.user_id is an FK to auth.users, so a
+    // deleted owner makes the insert fail with 23503 and insertLedgerRow
+    // re-writes it NULL. A failed insert means NO gate row ("unknown").
+    recordEvent: async (id, fields) => {
       if (gates.has(id)) {
-        return Promise.resolve(
-          isTerminalOutcome(gates.get(id))
-            ? "duplicate" as const
-            : "unknown" as const,
-        );
+        return isTerminalOutcome(gates.get(id))
+          ? "duplicate" as const
+          : "unknown" as const;
       }
+      let stored: WebhookFields = fields;
+      const { error } = await insertLedgerRow(
+        (r: LedgerRow) => {
+          if (r.user_id && deleted.has(r.user_id)) {
+            return Promise.resolve({
+              error: { code: "23503", message: "fk" },
+            });
+          }
+          // What was actually inserted (not the pre-redaction fields).
+          stored = {
+            ...fields,
+            userId: r.user_id,
+            redrivePayload: r.redrive_payload,
+            detail: r.detail,
+          };
+          return Promise.resolve({ error: null });
+        },
+        {
+          user_id: fields.userId ?? null,
+          redrive_payload: fields.redrivePayload ?? null,
+          detail: fields.detail ?? null,
+        },
+      );
+      if (error) return "unknown" as const;
+      events.push({ id, fields: stored });
       gates.set(id, fields.outcome);
-      return Promise.resolve("new" as const);
+      return "new" as const;
     },
     releaseEvent: (id) => {
       if (!releaseFails) gates.delete(id);
@@ -145,6 +199,7 @@ function fixture(
     send,
     handler,
     rows,
+    events,
     gates,
     db,
     upserts: () => upserts,
@@ -554,4 +609,153 @@ Deno.test("a write that throws releases the gate and answers 500", async () => {
   );
   assert(res.status === 500, `status ${res.status}`);
   assert(!f.gates.has("uuid-1"), "gate released");
+});
+
+Deno.test("YENI-45: deleted owner (FK 23503) -> unowned row, 200, no deleted id persisted", async () => {
+  const f = fixture(null, { deletedOwners: [OWNER] });
+  const res = await f.send(body());
+  assert(res.status === 200, `status ${res.status}`);
+  assert(f.rows.length === 1, "one NULL write");
+  assert(f.rows[0].user_id === null, "row is unowned");
+  assert(!JSON.stringify(f.rows[0]).includes(OWNER), "id absent from row");
+  assert(f.gates.get("uuid-1") === "unattributed", "settled terminal");
+  assert(
+    f.events.every((e) => e.fields.outcome !== "error"),
+    "no error ledger row",
+  );
+  // The "received" gate row exists (re-written NULL) and keeps no deleted id.
+  assert(f.events.length >= 1, "gate row created despite the FK");
+  assert(
+    !JSON.stringify(f.events).includes(OWNER),
+    "deleted id absent from ledger",
+  );
+});
+
+Deno.test("YENI-45: deleted owner + non-FK write failure -> 500, :error ledger row persists without the deleted id", async () => {
+  const f = fixture(null, {
+    deletedOwners: [OWNER],
+    writeErrors: 1,
+    errorFirst: true,
+  });
+  const res = await f.send(body());
+  assert(res.status === 500, `status ${res.status}`);
+  assert(!f.gates.has("uuid-1"), "gate released");
+  const err = f.events.find((e) => e.id === "uuid-1:error");
+  assert(!!err, ":error ledger row persisted");
+  assert(err.fields.userId === null, "ledger user_id null");
+  const dump = JSON.stringify(f.events).toLowerCase();
+  assert(!dump.includes(OWNER), "deleted id in no field of any ledger row");
+  assert(
+    (err.fields.redrivePayload as { user_id: unknown }).user_id === null,
+    "redrive_payload.user_id null",
+  );
+});
+
+Deno.test("YENI-45: insertLedgerRow redacts redrive_payload and detail on the NULL rewrite", async () => {
+  const upper = OWNER.toUpperCase();
+  const stored: Record<string, unknown>[] = [];
+  const res = await insertLedgerRow((r: Record<string, unknown>) => {
+    if (r.user_id) {
+      return Promise.resolve({ error: { code: "23503", message: "fk" } });
+    }
+    stored.push(r);
+    return Promise.resolve({ error: null });
+  }, {
+    user_id: OWNER as string | null,
+    redrive_payload: {
+      user_id: OWNER,
+      original_transaction_id: "otid-1",
+      raw_payload: { token: upper, nested: [OWNER] },
+    },
+    detail: { message: OWNER, n: 1 },
+  });
+  assert(res.error === null, "rewrite succeeded");
+  assert(stored.length === 1, "one stored row");
+  const row = stored[0] as {
+    user_id: unknown;
+    redrive_payload: { user_id: unknown; original_transaction_id: string };
+    detail: { n: number };
+  };
+  assert(row.user_id === null, "top-level null");
+  assert(row.redrive_payload.user_id === null, "redrive user_id null");
+  assert(row.redrive_payload.original_transaction_id === "otid-1", "kept");
+  assert(row.detail.n === 1, "unrelated detail kept");
+  assert(
+    !JSON.stringify(row).toLowerCase().includes(OWNER),
+    "deleted id (any case) in no field",
+  );
+});
+
+Deno.test("YENI-45: insertLedgerRow re-writes NULL once on 23503 only", async () => {
+  const seen: (string | null)[] = [];
+  const fkOnce = (r: { user_id: string | null }) => {
+    seen.push(r.user_id);
+    return Promise.resolve({
+      error: r.user_id ? { code: "23503", message: "fk" } : null,
+    });
+  };
+  const ok = await insertLedgerRow(fkOnce, { user_id: OWNER });
+  assert(ok.error === null, "second attempt succeeds");
+  assert(seen.length === 2 && seen[1] === null, "retried with user_id null");
+
+  const twice: (string | null)[] = [];
+  const res = await insertLedgerRow((r: { user_id: string | null }) => {
+    twice.push(r.user_id);
+    return Promise.resolve({ error: { code: "23503", message: "fk" } });
+  }, { user_id: OWNER });
+  assert(res.error?.code === "23503", "second 23503 is returned");
+  assert(twice.length === 2, "no third attempt");
+
+  let calls = 0;
+  const other = await insertLedgerRow((_r: { user_id: string | null }) => {
+    calls++;
+    return Promise.resolve({ error: { code: "23505", message: "dup" } });
+  }, { user_id: OWNER });
+  assert(other.error?.code === "23505" && calls === 1, "non-FK not retried");
+
+  assert(
+    writeFailure({ message: "m", code: "23503" }).kind === "fk_owner_missing",
+    "23503 maps to fk_owner_missing",
+  );
+  assert(
+    writeFailure({ message: "fk_owner_missing", code: "23505" }).kind ===
+      "error",
+    "other codes (even with a telling message) do not map",
+  );
+});
+
+Deno.test("YENI-45: redelivery for a deleted owner does not loop", async () => {
+  const f = fixture(null, { deletedOwners: [OWNER] });
+  assert((await f.send(body())).status === 200, "first");
+  const again = await f.send(body());
+  assert(again.status === 200, "second 200");
+  assert((await again.json()).duplicate === true, "deduplicated");
+  assert(f.rows.length === 1, "no second write");
+  // Gate lost: a different notification UUID rewrites the same NULL row.
+  assert((await f.send(body({ uuid: "uuid-2" }))).status === 200, "fresh uuid");
+  assert(f.rows.every((r) => r.user_id === null), "all unowned");
+});
+
+Deno.test("YENI-45: failing NULL retry -> 500 + release, deleted id never in ledger/redrive", async () => {
+  // First write FK-fails (no error consumed), the NULL retry hits a plain error.
+  const f = fixture(null, { deletedOwners: [OWNER], writeErrors: 1 });
+  const res = await f.send(body());
+  assert(res.status === 500, `status ${res.status}`);
+  assert(!f.gates.has("uuid-1"), "gate released");
+  const err = f.events.find((e) => e.fields.outcome === "error");
+  assert(!!err, "error ledger row");
+  assert(err.fields.userId === null, "ledger user_id null");
+  assert(
+    !JSON.stringify(err.fields.redrivePayload).includes(OWNER),
+    "redrive_payload free of deleted id",
+  );
+});
+
+Deno.test("YENI-45: non-FK failure keeps old behaviour (500, release, owner kept)", async () => {
+  const f = fixture(null, { writeErrors: 1 });
+  const res = await f.send(body());
+  assert(res.status === 500, `status ${res.status}`);
+  assert(!f.gates.has("uuid-1"), "gate released");
+  const err = f.events.find((e) => e.fields.outcome === "error");
+  assert(err?.fields.userId === OWNER, "owner retained on plain failure");
 });

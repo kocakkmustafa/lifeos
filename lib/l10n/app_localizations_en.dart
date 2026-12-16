@@ -12778,6 +12778,32 @@ class AppLocalizationsEn extends AppLocalizations {
   String get financeManualResumeButton => 'Resume entry';
 
   @override
+  String get settingsReauthTitle => 'Sign in again for your security';
+
+  @override
+  String get settingsReauthBody =>
+      'To delete your account, your last sign-in must be from the past 10 minutes. Sign in again with this account. Your account has not been deleted.';
+
+  @override
+  String get settingsReauthButton => 'Sign in again';
+
+  @override
+  String get settingsReauthButtonSemantics =>
+      'Sign in again to continue deleting your account';
+
+  @override
+  String get settingsReauthCancelled =>
+      'Sign-in was not completed. Your account has not been deleted.';
+
+  @override
+  String get settingsReauthOtherAccount =>
+      'You signed in with a different account, so deletion did not continue. No account was deleted.';
+
+  @override
+  String get settingsReauthStillRequired =>
+      'Your sign-in could not be confirmed as recent. Your account has not been deleted. Please try again.';
+
+  @override
   String get settingsAccountOwnerDeletionUnavailable =>
       'Safe deletion limited to this account cannot be verified right now. The account and local records have not been deleted.';
 
@@ -14078,10 +14104,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get chatExampleSleep => 'slept 7 hours';
 
   @override
-  String get chatExampleExpense => '120 TL groceries';
+  String get chatExampleExpense => '\$120 groceries';
 
   @override
-  String get chatExampleIncome => '3000 TL salary';
+  String get chatExampleIncome => '\$3000 salary';
 
   @override
   String get chatExampleMood => 'mood 4';
