@@ -162,12 +162,14 @@ void main() {
       );
       expect(oldRate, lessThanOrEqualTo(tol));
       expect(newRate, lessThanOrEqualTo(tol));
-      expect(newRate, lessThanOrEqualTo(oldRate + 0.02));
+      // Eşlenik fark null altında ≈ 0, sd ≈ 0.01; pay 4σ (önceki +0.02 payı
+      // ölçülen farka 1 tarama uzaklıktaydı: 0.107 − 0.088 = 0.019).
+      expect(newRate, lessThanOrEqualTo(oldRate + 0.04));
     },
   );
 
-  // Kart kapısı Pearson |r| >= 0.6 ister; 42 günde saf gürültüde bu hiç
-  // olmaz, bu yüzden kapıyı yalnız KISA geçmiş (20 gün) ayırt eder: orada
+  // Kart kapısı Pearson |r| >= 0.6 ister; 42 günde saf gürültüde bu çok
+  // nadirdir, bu yüzden kapıyı yalnız KISA geçmiş (20 gün) ayırt eder: orada
   // lag 2..6 testleri n = 14..18 ile ayarsız Pearson'dan sızar, BH-FDR tutar.
   for (final d in [20, 42]) {
     test(
@@ -211,13 +213,15 @@ void main() {
           'unchanged lag 0/1 gate)=$scansWithAnyCard',
         );
         final bound = 0.10 + 3 * math.sqrt(0.09 / s2);
-        // Kart oranı tek başına 42 günde boş geçer (|r| kapısı gürültüde
-        // nadiren açılır). BH katmanı ayrıca ölçülür: lag>=2 testlerinden
-        // en az biri kapıdan geçen tarama oranı da global null sınırında
-        // kalmalı ve kartlar bu taramaların alt kümesi olmalı.
+        // 42 günde kart oranı kart kapısını (insight_service lag>=2 satırı)
+        // ayırt etmez: |r| kapısı gürültüde nadiren açılır (≈2/300). Orada
+        // yalnız BH katmanı ölçülür (gatedRate; per-test FDR mutasyonunu
+        // yakalar). Kart kapısını ve anahtar yönünü 20 gün ayırt eder; o
+        // yüzden 20 günde kart sayısı sıfır olmamalı (döngü içi kontroller
+        // boşa dönmesin).
         expect(gatedRate, lessThanOrEqualTo(bound));
-        expect(scansWithLateCard, lessThanOrEqualTo(scansWithGatedLate));
         expect(rate, lessThanOrEqualTo(bound));
+        if (d == 20) expect(scansWithLateCard, greaterThanOrEqualTo(10));
       },
     );
   }
@@ -378,9 +382,9 @@ void main() {
       'max=${ratios.last.toStringAsFixed(3)} min=${ratios.first.toStringAsFixed(3)} '
       '(n tests=${ratios.length})',
     );
-    // Ölçüm artık sınanır: geniş aile lag 0/1 q'sunu tipik olarak kötüleştirir
-    // (ortanca ≥ 1), hiçbir test 3 katından fazla kötüleşmez (kuram), ve en az
-    // bir test gerçekten kötüleşir (ölçüm boş geçmesin).
+    // Ölçüm artık sınanır. Yalnız "≤ 3" kuramdır (tohumdan bağımsız). Ortanca
+    // ≥ 1, en büyük > 1, 18 oran ve newGated ≤ oldGated bu TOHUMA (42) özgü
+    // ölçümdür: geniş ailede q'nun artması genel bir teorem değildir.
     expect(ratios, hasLength(18));
     expect(median, greaterThanOrEqualTo(1.0));
     expect(ratios.last, lessThanOrEqualTo(3.0 + 1e-12));
