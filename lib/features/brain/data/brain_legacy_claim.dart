@@ -21,7 +21,7 @@ import 'package:lifeos/features/finance/domain/finance_owner_scope.dart';
 /// A decision with an account in it is persisted in `app_meta` and never
 /// changes, so two accounts can never both see the same legacy cell.
 abstract final class BrainLegacyClaim {
-  static const metaKey = 'brainLegacyClaim';
+  static const metaKey = GuestDataClaim.brainLegacyMetaKey;
   static const _ownerField = 'owner';
 
   /// Pure decision. Returns the claimant ref ('' = nobody) and whether it is
