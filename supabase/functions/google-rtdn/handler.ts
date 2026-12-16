@@ -21,6 +21,13 @@ import {
 // An RTDN envelope is a few hundred bytes; 64 KiB is generous headroom.
 const MAX_BODY_BYTES = 64 * 1024;
 
+/**
+ * States that take entitlement away; on an owner conflict (YENI-74) only these
+ * are applied, to the bound owner. Same list as apple-asn-v2 and the redrive
+ * SQL (20261211000000_redrive_owner_conflict.sql).
+ */
+const RESTRICTIVE: SubscriptionStatus[] = ["expired", "refunded", "revoked"];
+
 export type WebhookFields = {
   userId?: string | null;
   originalTransactionId?: string | null;
@@ -40,7 +47,10 @@ export type WebhookFields = {
  * `kind: "fk_owner_missing"` is set by index.ts from Postgres code 23503 (the
  * owner no longer exists in auth.users); the handler never parses messages.
  */
-export type UpsertError = { message: string; kind?: "fk_owner_missing" };
+export type UpsertError = {
+  message: string;
+  kind?: "fk_owner_missing" | "owner_conflict";
+};
 
 type DbError = { message: string; code?: string };
 
@@ -52,10 +62,16 @@ export function upsertErrorFromDb(error: DbError | null): UpsertError | null {
     : { message: error.message };
 }
 
-/** writeSubscription result → UpsertError. */
+/**
+ * writeSubscription result → UpsertError. A row bound to another user
+ * (YENI-74, first owner wins) becomes kind "owner_conflict".
+ */
 export function upsertErrorFromWrite(
-  out: { error: DbError | null },
+  out: { error: DbError | null; ownerConflict?: boolean },
 ): UpsertError | null {
+  if (out.ownerConflict) {
+    return { message: "owner_conflict", kind: "owner_conflict" };
+  }
   return upsertErrorFromDb(out.error);
 }
 
@@ -327,6 +343,44 @@ async function handleSubscription(
     }
   }
 
+  // YENI-74: the first verified owner of a purchase token stays the owner
+  // (same rule as apple-asn-v2, LIFE-170, and the redrive SQL). Play fixes
+  // obfuscatedExternalAccountId on a token at purchase time, so another owner
+  // for the same row is never a legitimate flow. Only a state that takes
+  // entitlement away is still applied, to the bound owner; anything else is
+  // acknowledged (200, no Pub/Sub retry loop) and recorded, without any id.
+  let ownerConflict = false;
+  if (error?.kind === "owner_conflict") {
+    ownerConflict = true;
+    console.warn(
+      `google-rtdn: owner conflict on otid=${row.original_transaction_id}`,
+    );
+    row.user_id = null;
+    if (!RESTRICTIVE.includes(row.status)) {
+      await deps.recordEvent(
+        "google",
+        `${n.purchaseToken}:owner_conflict:${storeEventAt ?? "na"}`,
+        {
+          userId: null,
+          originalTransactionId: row.original_transaction_id,
+          notificationType: String(n.notificationType),
+          outcome: "owner_conflict",
+          environment: row.environment ?? "Unknown",
+          detail: {
+            status: row.status,
+            productId: row.product_id,
+            applied: false,
+          },
+        },
+      );
+      return jsonResponse(
+        { ok: true, skipped: true, reason: "owner_conflict" },
+        200,
+      );
+    }
+    ({ error } = await deps.upsertSubscription(row));
+  }
+
   if (error) {
     console.error("google-rtdn: supabase upsert failed", error);
     // The request boundary keeps every failed delivery retryable.
@@ -355,9 +409,15 @@ async function handleSubscription(
       userId: row.user_id,
       originalTransactionId: row.original_transaction_id,
       notificationType: String(n.notificationType),
-      outcome: row.user_id ? "applied" : "unattributed",
+      outcome: ownerConflict
+        ? "owner_conflict"
+        : row.user_id
+        ? "applied"
+        : "unattributed",
       environment: row.environment ?? "Unknown",
-      detail: { status: row.status, productId: row.product_id },
+      detail: ownerConflict
+        ? { status: row.status, productId: row.product_id, applied: true }
+        : { status: row.status, productId: row.product_id },
     },
   );
 
