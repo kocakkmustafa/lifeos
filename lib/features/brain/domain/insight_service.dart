@@ -279,7 +279,7 @@ class BrainInsightService {
       }
     }
 
-    _dedupeLateLags(insights);
+    dedupeLateLags(insights);
 
     insights.sort((x, y) {
       if (x.crossesFinance != y.crossesFinance) {
@@ -295,16 +295,20 @@ class BrainInsightService {
   }
 
   /// LIFE-119a: Gecikmeli (lag >= 2) kartlar aynı ilişkinin yankısı olmasın.
-  /// Sıralı olmayan çiftte lag 0/1 kartı varsa o çiftin lag >= 2 kartları
+  /// Sıralı olmayan çiftte güven kapısından geçen (confidenceWeight != null)
+  /// lag 0/1 kartı varsa o çiftin lag >= 2 kartları
   /// atılır (özilinti / haftalık döngü yankısı). Yoksa çift başına yalnız en
   /// düşük q'lu (eşitlikte en büyük |r|) tek lag >= 2 kartı kalır. Lag 0/1
   /// kartlarına dokunulmaz.
-  static void _dedupeLateLags(List<CrossMetricInsight> insights) {
+  @visibleForTesting
+  static void dedupeLateLags(List<CrossMetricInsight> insights) {
     String pair(CrossMetricInsight i) =>
         ([i.metricA, i.metricB]..sort()).join('\u0000');
     final early = {
       for (final i in insights)
-        if (i.lagDays < 2) pair(i),
+        // Yalnız kapıdan geçen erken kart bastırır; belirsiz lag 0/1 kartı
+        // olgu üretmez, kapıdan geçmiş gecikmeli kartı da silmemeli.
+        if (i.lagDays < 2 && confidenceWeight(i.confidence) != null) pair(i),
     };
     final best = <String, CrossMetricInsight>{};
     for (final i in insights) {

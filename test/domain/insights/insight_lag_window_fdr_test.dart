@@ -232,7 +232,8 @@ void main() {
       final repo = await _repoFrom({'x': _series(x), 'y': _series(y)});
       final scan = await BrainInsightService(repo).scanV2(['x', 'y']);
       final late = scan.insights.where((i) => i.lagDays >= 2).toList();
-      expect(late.length, lessThanOrEqualTo(1));
+      expect(late, hasLength(1));
+      expect(late.single.lagDays, 7);
     },
   );
 
