@@ -14448,7 +14448,8 @@ class AppLocalizationsPt extends AppLocalizations {
   String get nehirExample2 => 'My bills in the next 14 days?';
 
   @override
-  String get nehirExample3 => 'Any device with a warranty ending soon?';
+  String get nehirExample3 =>
+      'Algum dispositivo com a garantia a expirar em breve?';
 
   @override
   String get nehirMood => 'Humor';
@@ -30779,7 +30780,8 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   String get nehirExample2 => 'My bills in the next 14 days?';
 
   @override
-  String get nehirExample3 => 'Any device with a warranty ending soon?';
+  String get nehirExample3 =>
+      'Algum aparelho com a garantia vencendo em breve?';
 
   @override
   String get nehirMood => 'Humor';

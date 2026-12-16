@@ -14465,7 +14465,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get nehirExample2 => 'My bills in the next 14 days?';
 
   @override
-  String get nehirExample3 => 'Any device with a warranty ending soon?';
+  String get nehirExample3 => 'Gibt es Geräte, deren Garantie bald abläuft?';
 
   @override
   String get nehirMood => 'Stimmung';
