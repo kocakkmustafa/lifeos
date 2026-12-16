@@ -339,6 +339,168 @@ abstract class AppLocalizations {
   /// **'Reserve a focus block that works for your day.'**
   String get routinesSuggestFocusRationale;
 
+  /// Routines list: screen title.
+  ///
+  /// In en, this message translates to:
+  /// **'My routines'**
+  String get rutinStringsRoutinesTitle;
+
+  /// Routine screens: generic screen title.
+  ///
+  /// In en, this message translates to:
+  /// **'Routine'**
+  String get rutinStringsRoutineScreenTitle;
+
+  /// Routines list: today summary label.
+  ///
+  /// In en, this message translates to:
+  /// **'Today'**
+  String get rutinStringsRoutinesTodayLabel;
+
+  /// Routines list: caption under today's completed count.
+  ///
+  /// In en, this message translates to:
+  /// **'routines completed'**
+  String get rutinStringsRoutinesTodayCaption;
+
+  /// Routines list: shown when no routine is due today.
+  ///
+  /// In en, this message translates to:
+  /// **'No routines for today'**
+  String get rutinStringsRoutinesTodayNoRoutine;
+
+  /// Routines list: routine row state, completed today.
+  ///
+  /// In en, this message translates to:
+  /// **'Done today'**
+  String get rutinStringsRoutineDoneToday;
+
+  /// Routines list: routine row state, not yet completed today.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting today'**
+  String get rutinStringsRoutineWaitingToday;
+
+  /// Routines list: last 7 days completion; pct is a preformatted percentage such as 62%.
+  ///
+  /// In en, this message translates to:
+  /// **'last 7 days {pct}'**
+  String rutinStringsRoutineLast7(String pct);
+
+  /// Routines list: button to complete a routine today.
+  ///
+  /// In en, this message translates to:
+  /// **'Complete today'**
+  String get rutinStringsRoutineMarkDone;
+
+  /// Routines list: accessibility label to complete the named routine today.
+  ///
+  /// In en, this message translates to:
+  /// **'Complete {name} today'**
+  String rutinStringsRoutineMarkDoneFor(String name);
+
+  /// Routines list: confirmation after a routine is completed.
+  ///
+  /// In en, this message translates to:
+  /// **'Completed'**
+  String get rutinStringsRoutineMarkedDone;
+
+  /// Routines list: link to the routine insights screen.
+  ///
+  /// In en, this message translates to:
+  /// **'Routine insights'**
+  String get rutinStringsRoutinesInsightsLink;
+
+  /// Routines list: empty state title.
+  ///
+  /// In en, this message translates to:
+  /// **'No routines yet'**
+  String get rutinStringsRoutinesEmptyTitle;
+
+  /// Routines list: empty state body.
+  ///
+  /// In en, this message translates to:
+  /// **'You have no saved routines. They will be listed here once they exist.'**
+  String get rutinStringsRoutinesEmptyBody;
+
+  /// Routines list: unit word after the routine count.
+  ///
+  /// In en, this message translates to:
+  /// **'routines'**
+  String get rutinStringsRoutinesCountSuffix;
+
+  /// Routine insights: screen title.
+  ///
+  /// In en, this message translates to:
+  /// **'Routine insights'**
+  String get rutinStringsInsightsTitle;
+
+  /// Routine insights: consistency card title.
+  ///
+  /// In en, this message translates to:
+  /// **'Consistency'**
+  String get rutinStringsInsightsConsistency;
+
+  /// Routine insights: consistency card caption.
+  ///
+  /// In en, this message translates to:
+  /// **'last 30 days, average per routine'**
+  String get rutinStringsInsightsConsistencyCaption;
+
+  /// Routine insights: active routines stat label.
+  ///
+  /// In en, this message translates to:
+  /// **'Active routines'**
+  String get rutinStringsInsightsStatActive;
+
+  /// Routine insights: last 30 days stat label.
+  ///
+  /// In en, this message translates to:
+  /// **'Last 30 days'**
+  String get rutinStringsInsightsStatLast30;
+
+  /// Routine insights: total completions stat label.
+  ///
+  /// In en, this message translates to:
+  /// **'Total'**
+  String get rutinStringsInsightsStatTotal;
+
+  /// Routine insights: tag on an insight card.
+  ///
+  /// In en, this message translates to:
+  /// **'Insight'**
+  String get rutinStringsInsightTag;
+
+  /// Routine insights: most completed routine sentence.
+  ///
+  /// In en, this message translates to:
+  /// **'Your most completed routine in the last 30 days: {name} ({n} days).'**
+  String rutinStringsInsightTop(String name, int n);
+
+  /// Routine insights: strongest weekday sentence.
+  ///
+  /// In en, this message translates to:
+  /// **'Your strongest weekday: {day}.'**
+  String rutinStringsInsightWeekday(String day);
+
+  /// Routine insights: completions by area section title.
+  ///
+  /// In en, this message translates to:
+  /// **'By area'**
+  String get rutinStringsInsightsModulesTitle;
+
+  /// Routine insights: area row value; pct is a preformatted percentage such as 62%.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} completions · {pct}'**
+  String rutinStringsInsightsModuleValue(int count, String pct);
+
+  /// Routine insights: health data section title.
+  ///
+  /// In en, this message translates to:
+  /// **'Health data'**
+  String get rutinStringsInsightsHealthTitle;
+
   /// No description provided for @routinesSuggestFinanceWeeklyHeadline.
   ///
   /// In en, this message translates to:

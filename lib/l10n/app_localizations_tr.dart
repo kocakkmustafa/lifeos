@@ -149,6 +149,99 @@ class AppLocalizationsTr extends AppLocalizations {
       'Gününe uyan bir odaklanma aralığı ayır.';
 
   @override
+  String get rutinStringsRoutinesTitle => 'Rutinlerim';
+
+  @override
+  String get rutinStringsRoutineScreenTitle => 'Rutin';
+
+  @override
+  String get rutinStringsRoutinesTodayLabel => 'Bugün';
+
+  @override
+  String get rutinStringsRoutinesTodayCaption => 'rutin tamamlandı';
+
+  @override
+  String get rutinStringsRoutinesTodayNoRoutine => 'Bugün için rutin yok';
+
+  @override
+  String get rutinStringsRoutineDoneToday => 'Bugün tamam';
+
+  @override
+  String get rutinStringsRoutineWaitingToday => 'Bugün bekliyor';
+
+  @override
+  String rutinStringsRoutineLast7(String pct) {
+    return 'son 7 gün $pct';
+  }
+
+  @override
+  String get rutinStringsRoutineMarkDone => 'Bugün tamamla';
+
+  @override
+  String rutinStringsRoutineMarkDoneFor(String name) {
+    return '$name için bugün tamamla';
+  }
+
+  @override
+  String get rutinStringsRoutineMarkedDone => 'Tamamlandı';
+
+  @override
+  String get rutinStringsRoutinesInsightsLink => 'Rutin içgörüleri';
+
+  @override
+  String get rutinStringsRoutinesEmptyTitle => 'Henüz rutin yok';
+
+  @override
+  String get rutinStringsRoutinesEmptyBody =>
+      'Kayıtlı bir rutinin yok. Rutinlerin oluştuğunda burada listelenir.';
+
+  @override
+  String get rutinStringsRoutinesCountSuffix => 'rutin';
+
+  @override
+  String get rutinStringsInsightsTitle => 'Rutin içgörüleri';
+
+  @override
+  String get rutinStringsInsightsConsistency => 'Tutarlılık';
+
+  @override
+  String get rutinStringsInsightsConsistencyCaption =>
+      'son 30 gün, rutin başına ortalama';
+
+  @override
+  String get rutinStringsInsightsStatActive => 'Aktif rutin';
+
+  @override
+  String get rutinStringsInsightsStatLast30 => 'Son 30 gün';
+
+  @override
+  String get rutinStringsInsightsStatTotal => 'Toplam';
+
+  @override
+  String get rutinStringsInsightTag => 'İçgörü';
+
+  @override
+  String rutinStringsInsightTop(String name, int n) {
+    return 'Son 30 günde en çok tamamladığın rutin: $name ($n gün).';
+  }
+
+  @override
+  String rutinStringsInsightWeekday(String day) {
+    return 'En çok tamamlama yaptığın gün: $day.';
+  }
+
+  @override
+  String get rutinStringsInsightsModulesTitle => 'Alanlara göre';
+
+  @override
+  String rutinStringsInsightsModuleValue(int count, String pct) {
+    return '$count tamamlama · $pct';
+  }
+
+  @override
+  String get rutinStringsInsightsHealthTitle => 'Sağlık verisi';
+
+  @override
   String get routinesSuggestFinanceWeeklyHeadline =>
       'Pazar 20:00 — haftalık değerlendirme';
 
