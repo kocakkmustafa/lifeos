@@ -319,7 +319,18 @@ async function recordWebhookEvent(
     });
     // webhook_events.user_id is an FK too: a deleted owner is re-written NULL.
     const { error } = await insertLedgerRow(
-      (r) => supabase.from("webhook_events").insert(r),
+      (r) =>
+        supabase.rpc("webhook_event_insert", {
+          p_store: r.store,
+          p_event_id: r.event_id,
+          p_user_id: r.user_id,
+          p_original_transaction_id: r.original_transaction_id,
+          p_notification_type: r.notification_type,
+          p_outcome: r.outcome,
+          p_environment: r.environment,
+          p_detail: r.detail,
+          p_redrive_payload: r.redrive_payload,
+        }),
       {
         store,
         event_id: eventId,
@@ -337,12 +348,14 @@ async function recordWebhookEvent(
     if ((error as { code?: string }).code === "23505") {
       if (fields) return "duplicate"; // audit lineage record, not delivery gate
       const { data: existing, error: readError } = await supabase
-        .from("webhook_events").select("outcome")
-        .eq("store", store).eq("event_id", eventId).maybeSingle();
+        .rpc("webhook_event_outcome", {
+          p_store: store,
+          p_event_id: eventId,
+        });
       if (readError) return "unknown";
       // Old NULL gates and in-flight/error gates did not prove completion.
       // Re-processing is safe because subscription writes are idempotent.
-      return existing?.outcome === "processed" ? "duplicate" : "unknown";
+      return existing === "processed" ? "duplicate" : "unknown";
     }
     console.warn("google-rtdn: webhook_events insert warning", error.message);
     return "unknown";
@@ -364,8 +377,10 @@ async function deleteWebhookEvent(
     const supabase = createClient(SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, {
       auth: { persistSession: false },
     });
-    const { error } = await supabase.from("webhook_events").delete()
-      .eq("store", store).eq("event_id", eventId);
+    const { error } = await supabase.rpc("webhook_event_release", {
+      p_store: store,
+      p_event_id: eventId,
+    });
     if (error) throw error;
   } catch (err) {
     // In-flight/failed gates remain retryable even if deletion is unavailable.
@@ -382,11 +397,11 @@ async function completeWebhookEvent(
     const supabase = createClient(SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, {
       auth: { persistSession: false },
     });
-    const { error } = await supabase.from("webhook_events")
-      .update({ outcome: "processed" }).eq("store", store).eq(
-        "event_id",
-        eventId,
-      );
+    const { error } = await supabase.rpc("webhook_event_settle", {
+      p_store: store,
+      p_event_id: eventId,
+      p_outcome: "processed",
+    });
     if (error) throw error;
   } catch (err) {
     // Entitlement already landed. A future duplicate will safely reprocess
