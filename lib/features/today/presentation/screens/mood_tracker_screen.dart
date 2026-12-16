@@ -11,6 +11,7 @@ import 'package:lifeos/features/brain/mood_brain_controller.dart';
 import 'package:lifeos/features/today/presentation/widgets/glass_screen_scaffold.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/shared/design/atoms.dart';
+import 'package:lifeos/shared/design/life_kit.dart' show kLifeTouchTarget;
 import 'package:lifeos/shared/design/tokens.dart';
 
 class MoodTrackerScreen extends StatefulWidget {
@@ -23,7 +24,8 @@ class MoodTrackerScreen extends StatefulWidget {
 // Each attempt holds only the subscriptions it created. Release detaches its
 // fields before closing, so a stale completion cannot close a newer attempt.
 Object? _closeMoodSubscriptions(
-    Iterable<ProviderSubscription<Object?>?> subscriptions) {
+  Iterable<ProviderSubscription<Object?>?> subscriptions,
+) {
   Object? firstError;
   for (final subscription in subscriptions) {
     try {
@@ -92,19 +94,24 @@ class _MoodTrackerRouteState extends State<MoodTrackerScreen> {
   bool _ready = false;
   bool _routeError = false;
 
-  bool _isOwner(_MoodRouteOwner owner) =>
-      mounted && identical(_owner, owner);
+  bool _isOwner(_MoodRouteOwner owner) => mounted && identical(_owner, owner);
 
   bool _owns(_MoodRouteOwner owner) =>
       _isOwner(owner) && !owner.failed && !owner.released;
 
   bool _ownsData(_MoodRouteOwner owner, _MoodRouteData data) =>
-      _owns(owner) && !data.released && identical(owner.data, data) &&
+      _owns(owner) &&
+      !data.released &&
+      identical(owner.data, data) &&
       _sessionEpoch == data.generation &&
-      identical(_sessionValue, data.session) && data.session.isCurrent;
+      identical(_sessionValue, data.session) &&
+      data.session.isCurrent;
 
-  void _ownedAction(_MoodRouteOwner owner, VoidCallback action,
-      {bool Function()? current}) {
+  void _ownedAction(
+    _MoodRouteOwner owner,
+    VoidCallback action, {
+    bool Function()? current,
+  }) {
     if (!_isOwner(owner) || (current != null && !current())) return;
     try {
       action();
@@ -113,8 +120,11 @@ class _MoodTrackerRouteState extends State<MoodTrackerScreen> {
     }
   }
 
-  void _outsideBuild(_MoodRouteOwner owner, VoidCallback action,
-      {bool Function()? current}) {
+  void _outsideBuild(
+    _MoodRouteOwner owner,
+    VoidCallback action, {
+    bool Function()? current,
+  }) {
     void run() => _ownedAction(owner, action, current: current);
     if (SchedulerBinding.instance.schedulerPhase ==
         SchedulerPhase.persistentCallbacks) {
@@ -220,7 +230,8 @@ class _MoodTrackerRouteState extends State<MoodTrackerScreen> {
     final generation = ++_sessionEpoch;
     _clearValues();
     final cleanupError = owner.closeData();
-    if (!_owns(owner) || _sessionEpoch != generation ||
+    if (!_owns(owner) ||
+        _sessionEpoch != generation ||
         !identical(_sessionValue, session)) {
       return;
     }
@@ -243,25 +254,33 @@ class _MoodTrackerRouteState extends State<MoodTrackerScreen> {
     var retained = false;
     try {
       if (!_ownsData(owner, data)) return;
-      data.today = owner.container.listen(moodTodayProvider, (_, value) {
-        _ownedAction(owner, () {
-          if (!_ownsData(owner, data)) return;
-          _todayValue = value;
-          _refreshData(owner, data);
-        }, current: () => _ownsData(owner, data));
-      }, onError: (_, _) {
-        if (_ownsData(owner, data)) _failOwner(owner);
-      });
+      data.today = owner.container.listen(
+        moodTodayProvider,
+        (_, value) {
+          _ownedAction(owner, () {
+            if (!_ownsData(owner, data)) return;
+            _todayValue = value;
+            _refreshData(owner, data);
+          }, current: () => _ownsData(owner, data));
+        },
+        onError: (_, _) {
+          if (_ownsData(owner, data)) _failOwner(owner);
+        },
+      );
       if (!_ownsData(owner, data)) return;
-      data.history = owner.container.listen(moodHistoryProvider, (_, value) {
-        _ownedAction(owner, () {
-          if (!_ownsData(owner, data)) return;
-          _historyValue = value;
-          _refreshData(owner, data);
-        }, current: () => _ownsData(owner, data));
-      }, onError: (_, _) {
-        if (_ownsData(owner, data)) _failOwner(owner);
-      });
+      data.history = owner.container.listen(
+        moodHistoryProvider,
+        (_, value) {
+          _ownedAction(owner, () {
+            if (!_ownsData(owner, data)) return;
+            _historyValue = value;
+            _refreshData(owner, data);
+          }, current: () => _ownsData(owner, data));
+        },
+        onError: (_, _) {
+          if (_ownsData(owner, data)) _failOwner(owner);
+        },
+      );
       if (!_ownsData(owner, data)) return;
       final today = data.today!.read();
       if (!_ownsData(owner, data)) return;
@@ -292,7 +311,9 @@ class _MoodTrackerRouteState extends State<MoodTrackerScreen> {
       if (!retained) {
         final wasCurrent = _ownsData(owner, data);
         data.close(); // Only this attempt's handles, even after a rebind.
-        if (data.cleanupError != null && wasCurrent && _owns(owner) &&
+        if (data.cleanupError != null &&
+            wasCurrent &&
+            _owns(owner) &&
             identical(owner.data, data) &&
             _sessionEpoch == data.generation) {
           _failOwner(owner);
@@ -336,7 +357,9 @@ class _MoodTrackerRouteState extends State<MoodTrackerScreen> {
             key: const ValueKey('mood-route-bind-error'),
             child: Row(
               children: [
-                Expanded(child: Text(l10n.error, style: LifeType.body(context))),
+                Expanded(
+                  child: Text(l10n.error, style: LifeType.body(context)),
+                ),
                 TextButton(
                   key: const ValueKey('mood-route-bind-retry'),
                   onPressed: () => _retry(owner),
@@ -501,8 +524,8 @@ class _MoodTrackerScreenState extends ConsumerState<_MoodTrackerBody>
     final loadState = _initialLoadComplete
         ? _MoodFormLoadState.ready
         : todayState.hasError && !todayState.isLoading
-            ? _MoodFormLoadState.error
-            : _MoodFormLoadState.loading;
+        ? _MoodFormLoadState.error
+        : _MoodFormLoadState.loading;
     return GlassScreenScaffold(
       title: AppLocalizations.of(context)!.todayMoodTitle,
       child: ListView(
@@ -510,9 +533,11 @@ class _MoodTrackerScreenState extends ConsumerState<_MoodTrackerBody>
         children: [
           if (loadState != _MoodFormLoadState.ready) ...[
             GlassSection(
-              key: ValueKey(loadState == _MoodFormLoadState.loading
-                  ? 'mood-form-loading'
-                  : 'mood-form-load-error'),
+              key: ValueKey(
+                loadState == _MoodFormLoadState.loading
+                    ? 'mood-form-loading'
+                    : 'mood-form-load-error',
+              ),
               child: Row(
                 children: [
                   if (loadState == _MoodFormLoadState.loading) ...[
@@ -593,13 +618,13 @@ class _MoodTrackerScreenState extends ConsumerState<_MoodTrackerBody>
               // A deliberate selection of the placeholder position (3) also
               // counts, even when Slider suppresses an unchanged onChanged.
               onChangeEnd: (v) {
-                if (_anxietyEditRevision == null || _anxietyLevel != v.round()) {
+                if (_anxietyEditRevision == null ||
+                    _anxietyLevel != v.round()) {
                   _edit(() => _anxietyLevel = v.round(), anxiety: true);
                 }
               },
-              semanticFormatter: (v) => _anxietyLevel == null && v == 3
-                  ? '—/10'
-                  : '${v.round()}/10',
+              semanticFormatter: (v) =>
+                  _anxietyLevel == null && v == 3 ? '—/10' : '${v.round()}/10',
             ),
           ),
           const SizedBox(height: 16),
@@ -616,7 +641,9 @@ class _MoodTrackerScreenState extends ConsumerState<_MoodTrackerBody>
                 const SizedBox(height: 12),
                 Wrap(
                   spacing: 8,
-                  runSpacing: 8,
+                  // Chips carry a 48 dp hit box around a ~34 dp pill, so the
+                  // visible gap between rows already comes from the box.
+                  runSpacing: 0,
                   children: _emotions
                       .map(
                         (e) => _buildChip(
@@ -652,7 +679,7 @@ class _MoodTrackerScreenState extends ConsumerState<_MoodTrackerBody>
                 const SizedBox(height: 12),
                 Wrap(
                   spacing: 8,
-                  runSpacing: 8,
+                  runSpacing: 0,
                   children: _triggers
                       .map(
                         (t) => _buildChip(
@@ -779,11 +806,16 @@ class _MoodTrackerScreenState extends ConsumerState<_MoodTrackerBody>
                       _saving
                           ? AppLocalizations.of(context)!.loading
                           : _saved
-                              ? AppLocalizations.of(context)!.todaySaved
-                              : AppLocalizations.of(context)!.todaySaveButton,
-                      style: LifeType.body(
-                        context,
-                      ).copyWith(fontWeight: FontWeight.w600),
+                          ? AppLocalizations.of(context)!.todaySaved
+                          : AppLocalizations.of(context)!.todaySaveButton,
+                      // LIFE-019b: düğmenin ön plan rengi (gövde yazısının koyu
+                      // mürekkebi accent zeminde 1.6:1 idi).
+                      style: LifeType.body(context).copyWith(
+                        fontWeight: FontWeight.w600,
+                        color: _saved
+                            ? LifePalette.of(context).inkSecondary
+                            : LifePalette.of(context).bgPrimary,
+                      ),
                     ),
                   ],
                 ),
@@ -1021,7 +1053,9 @@ class _MoodTrackerScreenState extends ConsumerState<_MoodTrackerBody>
                             const SizedBox(height: 2),
                             Text(
                               '${l10n.todayMoodAnxietyLevel}: ${e.anxiety}/10',
-                              key: ValueKey('mood-history-anxiety-${_dayKey(e.date)}'),
+                              key: ValueKey(
+                                'mood-history-anxiety-${_dayKey(e.date)}',
+                              ),
                               style: LifeType.body(context),
                             ),
                           ],
@@ -1078,41 +1112,50 @@ class _MoodTrackerScreenState extends ConsumerState<_MoodTrackerBody>
               children: List.generate(5, (i) {
                 final mood = i + 1;
                 final isSelected = _selectedMood == mood;
-                return GestureDetector(
-                  key: ValueKey('mood-form-mood-$mood'),
-                  onTap: () => _edit(() => _selectedMood = mood),
-                  child: AnimatedContainer(
-                    duration: const Duration(milliseconds: 200),
-                    padding: const EdgeInsets.all(8),
-                    decoration: BoxDecoration(
-                      color: isSelected
-                          ? _moodColors[i].withValues(alpha: 0.15)
-                          : Colors.transparent,
-                      borderRadius: BorderRadius.circular(10),
-                      border: isSelected
-                          ? Border.all(color: _moodColors[i], width: 2)
-                          : Border.all(color: Colors.transparent, width: 2),
-                    ),
-                    child: Column(
-                      children: [
-                        Text(
-                          _moodEmojis[i],
-                          style: TextStyle(fontSize: isSelected ? 36 : 28),
-                        ),
-                        const SizedBox(height: 4),
-                        Text(
-                          moodLabels[i],
-                          style: LifeType.caption(context).copyWith(
-                            color: isSelected
-                                ? _moodColors[i]
-                                : LifePalette.of(context).inkTertiary,
-                            fontSize: 10,
-                            fontWeight: isSelected
-                                ? FontWeight.w600
-                                : FontWeight.w400,
+                // LIFE-019b: announced as a button with its selected state;
+                // the emoji is decorative, the label names the mood.
+                return Semantics(
+                  container: true,
+                  button: true,
+                  selected: isSelected,
+                  child: GestureDetector(
+                    key: ValueKey('mood-form-mood-$mood'),
+                    onTap: () => _edit(() => _selectedMood = mood),
+                    child: AnimatedContainer(
+                      duration: const Duration(milliseconds: 200),
+                      padding: const EdgeInsets.all(8),
+                      decoration: BoxDecoration(
+                        color: isSelected
+                            ? _moodColors[i].withValues(alpha: 0.15)
+                            : Colors.transparent,
+                        borderRadius: BorderRadius.circular(10),
+                        border: isSelected
+                            ? Border.all(color: _moodColors[i], width: 2)
+                            : Border.all(color: Colors.transparent, width: 2),
+                      ),
+                      child: Column(
+                        children: [
+                          ExcludeSemantics(
+                            child: Text(
+                              _moodEmojis[i],
+                              style: TextStyle(fontSize: isSelected ? 36 : 28),
+                            ),
                           ),
-                        ),
-                      ],
+                          const SizedBox(height: 4),
+                          Text(
+                            moodLabels[i],
+                            style: LifeType.caption(context).copyWith(
+                              color: isSelected
+                                  ? _moodColors[i]
+                                  : LifePalette.of(context).inkTertiary,
+                              fontSize: 10,
+                              fontWeight: isSelected
+                                  ? FontWeight.w600
+                                  : FontWeight.w400,
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
                   ),
                 );
@@ -1156,7 +1199,10 @@ class _MoodTrackerScreenState extends ConsumerState<_MoodTrackerBody>
                 ).copyWith(fontSize: 15, fontWeight: FontWeight.w600),
               ),
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 10,
+                  vertical: 4,
+                ),
                 decoration: BoxDecoration(
                   color: activeColor.withValues(alpha: 0.12),
                   borderRadius: BorderRadius.circular(8),
@@ -1204,27 +1250,48 @@ class _MoodTrackerScreenState extends ConsumerState<_MoodTrackerBody>
     required VoidCallback onTap,
     required Color color,
   }) {
-    return GestureDetector(
-      onTap: onTap,
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 200),
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-        decoration: BoxDecoration(
-          color: selected
-              ? color.withValues(alpha: 0.15)
-              : LifePalette.of(context).bgInset,
-          borderRadius: BorderRadius.circular(20),
-          border: Border.all(
-            color: selected ? color : LifePalette.of(context).line,
-            width: 1,
+    // LIFE-019b: the chip is announced as a toggle button with its selected
+    // state, and the tap area is at least kLifeTouchTarget (48x48) while the
+    // visible pill keeps its size (centred inside the larger hit box).
+    return Semantics(
+      container: true,
+      button: true,
+      selected: selected,
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: onTap,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(
+            minWidth: kLifeTouchTarget,
+            minHeight: kLifeTouchTarget,
           ),
-        ),
-        child: Text(
-          label,
-          style: LifeType.caption(context).copyWith(
-            color: selected ? color : LifePalette.of(context).inkSecondary,
-            fontWeight: selected ? FontWeight.w600 : FontWeight.w400,
-            fontSize: 13,
+          child: Center(
+            widthFactor: 1,
+            heightFactor: 1,
+            child: AnimatedContainer(
+              duration: const Duration(milliseconds: 200),
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+              decoration: BoxDecoration(
+                color: selected
+                    ? color.withValues(alpha: 0.15)
+                    : LifePalette.of(context).bgInset,
+                borderRadius: BorderRadius.circular(20),
+                border: Border.all(
+                  color: selected ? color : LifePalette.of(context).line,
+                  width: 1,
+                ),
+              ),
+              child: Text(
+                label,
+                style: LifeType.caption(context).copyWith(
+                  color: selected
+                      ? color
+                      : LifePalette.of(context).inkSecondary,
+                  fontWeight: selected ? FontWeight.w600 : FontWeight.w400,
+                  fontSize: 13,
+                ),
+              ),
+            ),
           ),
         ),
       ),
@@ -1331,8 +1398,9 @@ class _MoodTrackerScreenState extends ConsumerState<_MoodTrackerBody>
       // null means untouched/preserve. A dirty empty string is a deliberate
       // deletion. Capture text once; editing during IO belongs to the next save.
       note: journalRevision == null ? null : _journalController.text.trim(),
-      gratitude:
-          gratitudeRevision == null ? null : _gratitudeController.text.trim(),
+      gratitude: gratitudeRevision == null
+          ? null
+          : _gratitudeController.text.trim(),
     );
     setState(() => _saving = true);
 
@@ -1348,11 +1416,13 @@ class _MoodTrackerScreenState extends ConsumerState<_MoodTrackerBody>
       setState(() {
         _saving = false;
         // Clear only the field edit that this snapshot actually committed.
-        if (_journalEditRevision == journalRevision) _journalEditRevision = null;
+        if (_journalEditRevision == journalRevision)
+          _journalEditRevision = null;
         if (_gratitudeEditRevision == gratitudeRevision) {
           _gratitudeEditRevision = null;
         }
-        if (_anxietyEditRevision == anxietyRevision) _anxietyEditRevision = null;
+        if (_anxietyEditRevision == anxietyRevision)
+          _anxietyEditRevision = null;
         _saved = _editRevision == revision;
       });
       // The snapshot was saved, but a newer draft is still pending. Do not
