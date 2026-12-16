@@ -244,13 +244,15 @@ Deno.test("non-string obfuscated id is unattributed", async () => {
   assert(f.get()!.user_id === null, "null owner");
 });
 
-Deno.test("externalAccountId valid UUID is used when obfuscated id is absent", async () => {
+// YENI-68: the webhook reads the owner as /verify does; externalAccountId is
+// never an owner (it used to be a fallback here, while /verify refused it).
+Deno.test("externalAccountId alone is unattributed (same as /verify)", async () => {
   const f = fakeDb();
   await wired(f, { externalAccountId: BUYER })();
-  assert(f.get()!.user_id === BUYER, "fallback UUID used");
+  assert(f.get()!.user_id === null, "externalAccountId not used");
 });
 
-Deno.test("empty obfuscated id does not fall back to externalAccountId (?? keeps '', pinned)", async () => {
+Deno.test("empty obfuscated id does not fall back to externalAccountId", async () => {
   const f = fakeDb();
   await wired(f, {
     obfuscatedExternalAccountId: "",
