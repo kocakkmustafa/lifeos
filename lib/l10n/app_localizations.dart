@@ -24657,6 +24657,108 @@ abstract class AppLocalizations {
   /// **'Suggestion'**
   String get lifeStringsSuggestionTag;
 
+  /// Life hub: label of the sections list.
+  ///
+  /// In en, this message translates to:
+  /// **'Sections'**
+  String get yasamStringsSections;
+
+  /// Life hub: accessibility label of today's alignment bar.
+  ///
+  /// In en, this message translates to:
+  /// **'Today\'s alignment'**
+  String get yasamStringsAlignmentBarLabel;
+
+  /// Goal setting screen: title saying goals are no longer set on this screen.
+  ///
+  /// In en, this message translates to:
+  /// **'Goal setting has left the screen'**
+  String get yasamStringsGoalIntroTitle;
+
+  /// Goal setting screen: explains that chat goal setting is not available yet.
+  ///
+  /// In en, this message translates to:
+  /// **'Setting goals by chat is coming soon. For now this screen shows your saved goals.'**
+  String get yasamStringsGoalIntroBody;
+
+  /// Goal setting screen: safety note. Keep the helpline and emergency guidance when translating.
+  ///
+  /// In en, this message translates to:
+  /// **'Setting a goal is not a medical or psychological assessment. If you are thinking of harming yourself, chat points you to a helpline; in an emergency call your local emergency number.'**
+  String get yasamStringsGoalSafetyNote;
+
+  /// Goal setting screen: saved goals section label.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved goals'**
+  String get yasamStringsGoalsSaved;
+
+  /// Goal setting screen: shown when no goal is saved.
+  ///
+  /// In en, this message translates to:
+  /// **'No saved goals yet.'**
+  String get yasamStringsGoalsNoneSaved;
+
+  /// Title of the habits screen.
+  ///
+  /// In en, this message translates to:
+  /// **'Your habits'**
+  String get yasamStringsHabitsTitle;
+
+  /// Habits screen: shown when there are no habits.
+  ///
+  /// In en, this message translates to:
+  /// **'No habits yet.'**
+  String get yasamStringsHabitsEmpty;
+
+  /// Habits screen: short streak length in days.
+  ///
+  /// In en, this message translates to:
+  /// **'{n} d'**
+  String yasamStringsStreakDays(int n);
+
+  /// Habits screen: state of a habit done today.
+  ///
+  /// In en, this message translates to:
+  /// **'Done today'**
+  String get yasamStringsHabitDoneToday;
+
+  /// Habits screen: state of a habit not done yet today.
+  ///
+  /// In en, this message translates to:
+  /// **'Not yet today'**
+  String get yasamStringsHabitNotYet;
+
+  /// Quarterly plan: current week out of 12.
+  ///
+  /// In en, this message translates to:
+  /// **'Week {w} / 12'**
+  String yasamStringsWeekOf(int w);
+
+  /// Quarterly plan: goals section label.
+  ///
+  /// In en, this message translates to:
+  /// **'Goals'**
+  String get yasamStringsQpGoals;
+
+  /// Quarterly plan: shown when the quarter has no plan.
+  ///
+  /// In en, this message translates to:
+  /// **'There is no plan for this quarter.'**
+  String get yasamStringsQpEmptyBody;
+
+  /// Quarterly plan: milestones section label.
+  ///
+  /// In en, this message translates to:
+  /// **'Milestones'**
+  String get yasamStringsQpTimeline;
+
+  /// Quarterly plan: shown when there are no milestones.
+  ///
+  /// In en, this message translates to:
+  /// **'No milestones yet.'**
+  String get yasamStringsQpNoMilestones;
+
   /// Title of the Me hub (settings root) screen.
   ///
   /// In en, this message translates to:

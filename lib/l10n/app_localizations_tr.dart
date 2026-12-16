@@ -13895,6 +13895,63 @@ class AppLocalizationsTr extends AppLocalizations {
   String get lifeStringsSuggestionTag => 'Öneri';
 
   @override
+  String get yasamStringsSections => 'Bölümler';
+
+  @override
+  String get yasamStringsAlignmentBarLabel => 'Bugünkü hizalama';
+
+  @override
+  String get yasamStringsGoalIntroTitle => 'Hedef kurma ekrandan kalktı';
+
+  @override
+  String get yasamStringsGoalIntroBody =>
+      'Hedefleri sohbetle kurma yakında. Şimdilik bu ekran kayıtlı hedeflerini gösterir.';
+
+  @override
+  String get yasamStringsGoalSafetyNote =>
+      'Hedef kurmak tıbbi ya da psikolojik bir değerlendirme değildir. Kendine zarar vermeyi düşünüyorsan sohbette yardım hattı yönlendirmesi çıkar; acildeysen 112\'yi ara.';
+
+  @override
+  String get yasamStringsGoalsSaved => 'Kayıtlı hedefler';
+
+  @override
+  String get yasamStringsGoalsNoneSaved => 'Henüz kayıtlı hedef yok.';
+
+  @override
+  String get yasamStringsHabitsTitle => 'Alışkanlıkların';
+
+  @override
+  String get yasamStringsHabitsEmpty => 'Henüz alışkanlık yok.';
+
+  @override
+  String yasamStringsStreakDays(int n) {
+    return '$n gün';
+  }
+
+  @override
+  String get yasamStringsHabitDoneToday => 'Bugün yapıldı';
+
+  @override
+  String get yasamStringsHabitNotYet => 'Bugün henüz yok';
+
+  @override
+  String yasamStringsWeekOf(int w) {
+    return 'Hafta $w / 12';
+  }
+
+  @override
+  String get yasamStringsQpGoals => 'Hedefler';
+
+  @override
+  String get yasamStringsQpEmptyBody => 'Bu çeyrek için plan yok.';
+
+  @override
+  String get yasamStringsQpTimeline => 'Kilometre taşları';
+
+  @override
+  String get yasamStringsQpNoMilestones => 'Henüz kilometre taşı yok.';
+
+  @override
   String get benStringsSettingsTitle => 'Ben';
 
   @override
