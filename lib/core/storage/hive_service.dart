@@ -2430,27 +2430,6 @@ class HiveService {
   /// assumes one scope per device and deletes device-global boxes wholesale.
   /// Returns how many keys were deleted; throws [HiveWipeIncomplete] if any
   /// of [scope]'s keys survived.
-  /// Legacy memory facts of [scope]: unscoped rows (key == id) when the
-  /// legacy rule ([LegacyScopeClaim]) names [scope] their owner. Hidden rows
-  /// (no owner) and another owner's rows are left alone.
-  static Future<int> _deleteClaimedLegacyMemoryFacts(String scope) async {
-    const name = _aiMemoryFactsBoxName;
-    if (!Hive.isBoxOpen(name) && !await Hive.boxExists(name)) return 0;
-    final owner = LegacyScopeClaim.resolve(
-      currentScope: scope,
-      metaKey: GuestDataClaim.memoryLegacyMetaKey,
-      tokenOf: (s) => s,
-    );
-    if (owner != scope) return 0;
-    final box = await PersonalBoxes.open(name);
-    final keys = [
-      for (final key in box.keys)
-        if (key is String && box.get(key)?['id'] == key) key,
-    ];
-    await box.deleteAll(keys);
-    return keys.length;
-  }
-
   static Future<int> clearScopeData(String scope) async {
     final progress = _HiveWipeProgress();
     var deleted = 0;
@@ -2474,17 +2453,13 @@ class HiveService {
       () async => deleted += await UserProfileStore.deleteScope(scope),
     );
     // Skipped if neither open nor on disk; opened with the ENCRYPTED opener.
-    for (final box in accountScopedPersonalBoxNames) {
-      if (box == UserProfileStore.boxName) continue;
+    for (final box in accountScopedPersonalBoxNames.skip(1)) {
       await progress.attempt(
         () async => deleted += await PersonalBoxes.deleteScopeKeys(box, scope),
       );
     }
-    // YENI-80a: memory facts written before per-account keys (key == id)
-    // that the legacy rule gave to this scope die with it; before the
-    // app-meta slice below goes, so the rule still sees this scope.
     await progress.attempt(
-      () async => deleted += await _deleteClaimedLegacyMemoryFacts(scope),
+      () async => deleted += await LegacyScopeClaim.wipeMemoryFacts(scope),
     );
     await progress.attempt(
       () async => deleted += await TodayFocusBox.clearScope(scope),

@@ -21,6 +21,19 @@ class PersonalBoxes {
     return ScopeKeyMove.deleteScope(await open(name), scope);
   }
 
+  /// Deletes the unscoped legacy rows of [name] (key == the row's `id`).
+  /// A box that is neither open nor on disk is skipped (0).
+  static Future<int> deleteLegacyRows(String name) async {
+    if (!Hive.isBoxOpen(name) && !await Hive.boxExists(name)) return 0;
+    final box = await open(name);
+    final keys = [
+      for (final key in box.keys)
+        if (key is String && box.get(key)?['id'] == key) key,
+    ];
+    await box.deleteAll(keys);
+    return keys.length;
+  }
+
   PersonalBoxes._();
 
   /// `HiveService._openAllBoxes` içinde açılan `Box<Map>` kutuları.

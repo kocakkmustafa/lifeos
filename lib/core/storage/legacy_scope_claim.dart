@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:lifeos/core/services/scope_service.dart';
 import 'package:lifeos/core/storage/guest_data_claim.dart';
 import 'package:lifeos/core/storage/hive_service.dart';
+import 'package:lifeos/core/storage/personal_boxes.dart';
 
 /// Who may see rows written before per-account stamping (YENI-78 brain cells,
 /// YENI-80a memory facts). One rule, parameterised by the `app_meta` key that
@@ -83,5 +84,19 @@ abstract final class LegacyScopeClaim {
       }
     }
     return decision.claimant.isEmpty ? null : decision.claimant;
+  }
+
+  /// YENI-80a, account deletion (`HiveService.clearScopeData`): deletes the
+  /// unscoped legacy memory facts (key == row id) when the rule names [scope]
+  /// their owner; rows nobody owns and another owner's rows stay. Runs before
+  /// the scope's `app_meta` slice is removed, so the rule still sees the scope.
+  static Future<int> wipeMemoryFacts(String scope) async {
+    final owner = resolve(
+      currentScope: scope,
+      metaKey: GuestDataClaim.memoryLegacyMetaKey,
+      tokenOf: (s) => s,
+    );
+    if (owner != scope) return 0;
+    return PersonalBoxes.deleteLegacyRows('ai_memory_facts');
   }
 }
