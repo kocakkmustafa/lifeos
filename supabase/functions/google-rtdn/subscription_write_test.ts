@@ -19,78 +19,64 @@ function assert(condition: unknown, message: string): asserts condition {
 
 type Row = Record<string, unknown>;
 
-// In-memory stand-in for the slice of supabase-js the helper uses. Rows are
-// keyed on store + original_transaction_id like the real unique index.
+// In-memory stand-in for public.store_subscription_write (LIFE-192 slice 3b,
+// migration 20261216800000; the real SQL is pinned by
+// supabase/tests/store_subscription_write_contract.sql). Rows are keyed on
+// store + original_transaction_id like the real unique index:
+//   - absent row → inserted (an absent auto_renew is the column default true);
+//   - present row → with an owner, only an unowned row or the same owner
+//     matches (else owner_conflict); the UPDATE writes the keys of p_row,
+//     without user_id when there is no owner (`patches` records it);
+//   - a write that would STORE a user in `deleted` fails with 23503 (FK); a
+//     conflicting owner matches no row, so no FK check fires.
+// `upserts` records every p_row sent (one per write call).
 function fakeDb(initial: Row[] = []) {
   const rows = new Map<string, Row>();
   const key = (r: Row) => `${r.store}|${r.original_transaction_id}`;
   for (const r of initial) rows.set(key(r), { ...r });
   const patches: Row[] = [];
-  const upserts: Array<{ row: Row; opts: Row }> = [];
-
-  const lazy = (run: () => Row[]) => {
-    let memo: { error: null; data: Row[] } | null = null;
-    const exec = () => memo ??= { error: null, data: run() };
-    return {
-      // deno-lint-ignore no-explicit-any
-      then: (res: any, rej: any) => Promise.resolve(exec()).then(res, rej),
-      select: (_cols: string) => Promise.resolve(exec()),
-    };
+  const upserts: Array<{ row: Row }> = [];
+  const deleted = new Set<string>();
+  const fk = {
+    data: null,
+    error: { message: "fk violation", code: "23503" },
   };
 
-  const db = {
-    from: (_table: "subscriptions") => ({
-      upsert: (row: SubscriptionRow, opts: Row) => {
-        upserts.push({ row: { ...row }, opts });
-        return lazy(() => {
-          const k = key(row as unknown as Row);
-          const existing = rows.get(k);
-          if (existing && opts.ignoreDuplicates) return [];
-          rows.set(k, { ...(existing ?? {}), ...row });
-          return [{ original_transaction_id: row.original_transaction_id }];
-        });
-      },
-      update: (patch: Row) => ({
-        eq: (c1: string, v1: string) => ({
-          eq: (c2: string, v2: string) => {
-            // `.or("user_id.is.null,user_id.eq.<id>")` (YENI-74): the update
-            // matches only an unowned row or one owned by <id>.
-            let onlyOwner: string | null = null;
-            const q = lazy(() => {
-              patches.push({ ...patch });
-              const k = `${c1 === "store" ? v1 : v2}|${
-                c1 === "store" ? v2 : v1
-              }`;
-              const existing = rows.get(k);
-              if (!existing) return [];
-              if (
-                onlyOwner !== null && existing.user_id != null &&
-                String(existing.user_id).toLowerCase() !== onlyOwner
-              ) return [];
-              rows.set(k, { ...existing, ...patch });
-              return [{
-                original_transaction_id: existing.original_transaction_id,
-              }];
-            });
-            return {
-              ...q,
-              or: (filter: string) => {
-                const m = /^user_id\.is\.null,user_id\.eq\.(.+)$/.exec(filter);
-                if (!m) throw new Error(`unexpected or-filter ${filter}`);
-                onlyOwner = m[1].toLowerCase();
-                return q;
-              },
-            };
-          },
-        }),
-      }),
-    }),
+  const apply = (p: Row) => {
+    const k = key(p);
+    const existing = rows.get(k);
+    const owner = p.user_id == null ? null : String(p.user_id).toLowerCase();
+    if (!existing) {
+      if (owner && deleted.has(owner)) return fk;
+      rows.set(k, { auto_renew: true, ...p });
+      return { data: "written", error: null };
+    }
+    if (
+      owner && existing.user_id != null &&
+      String(existing.user_id).toLowerCase() !== owner
+    ) return { data: "owner_conflict", error: null };
+    const { user_id: _owner, ...rest } = p;
+    const patch = owner ? p : rest;
+    if (owner && deleted.has(owner)) return fk;
+    patches.push({ ...patch });
+    rows.set(k, { ...existing, ...patch });
+    return { data: "written", error: null };
+  };
+
+  const db: SubscriptionsDb = {
+    rpc: (fn, args) => {
+      if (fn !== "store_subscription_write") throw new Error(`rpc ${fn}`);
+      const sent = JSON.parse(JSON.stringify(args.p_row)) as Row;
+      upserts.push({ row: sent });
+      return Promise.resolve(apply(sent));
+    },
   };
   return {
-    db: db as unknown as SubscriptionsDb,
+    db,
     rows,
     patches,
     upserts,
+    deleted,
     get: () => rows.get(`google|${TOKEN}`),
   };
 }
@@ -122,59 +108,7 @@ function wired(
   // fails with 23503 (subscriptions.user_id FK), mapped by upsertErrorFromDb.
   // INSERT ... ON CONFLICT DO NOTHING on an existing row stores nothing (no
   // FK check); a conditional UPDATE that matches no row stores nothing either.
-  const failed = {
-    error: { message: "fk violation", code: "23503" },
-    data: null,
-  };
-  const failing = {
-    // deno-lint-ignore no-explicit-any
-    then: (res: any, rej: any) => Promise.resolve(failed).then(res, rej),
-    select: (_c: string) => Promise.resolve(failed),
-  };
-  const isDeleted = (id: unknown) =>
-    typeof id === "string" && deleted.has(id.toLowerCase());
-  const fkDb = {
-    from: (t: "subscriptions") => {
-      const table = f.db.from(t);
-      return {
-        ...table,
-        upsert: (row: SubscriptionRow, opts: Row) => {
-          const exists = f.rows.has(
-            `${row.store}|${row.original_transaction_id}`,
-          );
-          if (isDeleted(row.user_id) && !(exists && opts.ignoreDuplicates)) {
-            f.upserts.push({ row: { ...row }, opts });
-            return failing;
-          }
-          return table.upsert(row, opts as { onConflict: string });
-        },
-        update: (patch: Row) => {
-          if (!isDeleted(patch.user_id)) return table.update(patch);
-          const owner = String(patch.user_id).toLowerCase();
-          return {
-            eq: (_c1: string, _v1: string) => ({
-              eq: (_c2: string, v2: string) => ({
-                or: (_filter: string) => {
-                  const cur = f.rows.get(`google|${v2}`);
-                  const matches = cur !== undefined &&
-                    (cur.user_id == null ||
-                      String(cur.user_id).toLowerCase() === owner);
-                  if (matches) return failing;
-                  const none = { error: null, data: [] };
-                  return {
-                    // deno-lint-ignore no-explicit-any
-                    then: (res: any, rej: any) =>
-                      Promise.resolve(none).then(res, rej),
-                    select: (_c: string) => Promise.resolve(none),
-                  };
-                },
-              }),
-            }),
-          };
-        },
-      };
-    },
-  } as unknown as SubscriptionsDb;
+  for (const id of deleted) f.deleted.add(id.toLowerCase());
   const handler = createRtdnHandler({
     packageName: "com.mustafakaankocak.lifeos",
     verifyPushOidc: async () => null,
@@ -190,7 +124,7 @@ function wired(
         }],
       }) as unknown as GooglePlaySubscriptionPurchaseV2,
     upsertSubscription: async (row) => ({
-      error: upsertErrorFromWrite(await writeSubscription(fkDb, row)),
+      error: upsertErrorFromWrite(await writeSubscription(f.db, row)),
     }),
     recordEvent: async (_store, id, e) => {
       if (e) opts.events?.push({ id, e: { ...e } as Row });
@@ -549,52 +483,129 @@ Deno.test("writeSubscription: null owner update patch has no user_id key", async
   assert(out.error === null, "no error");
   assert(f.patches.length === 1, "one update");
   assert(!("user_id" in f.patches[0]), "patch must not carry user_id");
+  // The RPC receives the explicit null (the SQL never takes user_id from the
+  // key rule; store_subscription_write_contract.sql).
+  assert(f.upserts.length === 1, "one write call");
+  assert(
+    "user_id" in f.upserts[0].row && f.upserts[0].row.user_id === null,
+    "p_row carries user_id: null",
+  );
   assert(f.get()!.user_id === BUYER, "owner kept");
 });
 
+/** A db whose RPC answers `out` and records what it was sent. */
+function answering(out: { data: unknown; error: unknown }) {
+  const calls: Array<{ fn: string; args: unknown }> = [];
+  const db = {
+    rpc: (fn: string, args: unknown) => {
+      calls.push({ fn, args: JSON.parse(JSON.stringify(args)) });
+      return Promise.resolve(out);
+    },
+  } as unknown as SubscriptionsDb;
+  return { db, calls };
+}
+
 Deno.test("writeSubscription: null owner with zero updated rows returns row_vanished", async () => {
-  const f = fakeDb();
-  // Insert reports a duplicate but the row is gone before the update.
-  const db = f.db.from("subscriptions");
-  const racing: SubscriptionsDb = {
-    from: () => ({
-      upsert: (row, opts) => {
-        const q = db.upsert(row, opts);
-        return opts.ignoreDuplicates
-          ? {
-            then: (res: never, rej: never) =>
-              Promise.resolve({ error: null, data: [] }).then(res, rej),
-            select: () => Promise.resolve({ error: null, data: [] }),
-          } as unknown as ReturnType<typeof db.upsert>
-          : q;
-      },
-      update: db.update,
-    }),
-  };
+  // The RPC's INSERT met a row that was gone before its UPDATE.
+  const { db } = answering({ data: "row_vanished", error: null });
   const out = await writeSubscription(
-    racing,
+    db,
     boundRow(null) as unknown as SubscriptionRow,
   );
   assert(out.error?.message === "row_vanished", `got ${out.error?.message}`);
+  assert(out.ownerConflict === undefined, "not an owner conflict");
 });
 
 Deno.test("writeSubscription: owned-row db error keeps its code (23503 passthrough)", async () => {
-  const failed = { error: { message: "fk violation", code: "23503" } };
-  const failing = {
-    from: () => ({
-      upsert: () => ({
-        // deno-lint-ignore no-explicit-any
-        then: (res: any, rej: any) => Promise.resolve(failed).then(res, rej),
-        select: () => Promise.resolve(failed),
-      }),
-    }),
-  } as unknown as SubscriptionsDb;
+  const { db } = answering({
+    data: null,
+    error: { message: "fk violation", code: "23503" },
+  });
   const out = await writeSubscription(
-    failing,
+    db,
     boundRow(BUYER) as unknown as SubscriptionRow,
   );
   assert(out.error?.message === "fk violation", "message kept");
   assert(out.error?.code === "23503", `code lost: ${out.error?.code}`);
+});
+
+// LIFE-192 slice 3b: one RPC call with exactly { p_row: row }, the row sent
+// key-for-key as built (what the old upsert/update sent), and only an answer
+// that fits the row is a verdict.
+Deno.test("LIFE-192 3b writeSubscription: one store_subscription_write call with the row unchanged", async () => {
+  const row = {
+    ...boundRow(BUYER),
+    grace_period_expires_at: null,
+  } as unknown as SubscriptionRow;
+  const { db, calls } = answering({ data: "written", error: null });
+  const out = await writeSubscription(db, row);
+  assert(out.error === null && out.ownerConflict === undefined, "written");
+  assert(calls.length === 1, `${calls.length} calls`);
+  assert(calls[0].fn === "store_subscription_write", calls[0].fn);
+  assert(
+    JSON.stringify(calls[0].args) === JSON.stringify({ p_row: row }),
+    `sent ${JSON.stringify(calls[0].args)}`,
+  );
+});
+
+Deno.test("LIFE-192 3b writeSubscription: owner_conflict only for an owned row; anything else that does not fit is an error, never a success or a conflict", async () => {
+  const owned = boundRow(BUYER) as unknown as SubscriptionRow;
+  const unowned = boundRow(null) as unknown as SubscriptionRow;
+  const conflict = await writeSubscription(
+    answering({ data: "owner_conflict", error: null }).db,
+    owned,
+  );
+  assert(
+    conflict.error === null && conflict.ownerConflict === true,
+    "owned row: owner_conflict",
+  );
+  const cases: Array<[unknown, SubscriptionRow]> = [
+    ["owner_conflict", unowned],
+    ["row_vanished", owned],
+    [null, owned],
+    [true, unowned],
+    ["WRITTEN", owned],
+    [["written"], owned],
+  ];
+  for (const [data, row] of cases) {
+    const out = await writeSubscription(
+      answering({ data, error: null }).db,
+      row,
+    );
+    assert(
+      out.error?.message === "unexpected answer from the write RPC" &&
+        out.ownerConflict === undefined,
+      `answer ${JSON.stringify(data)} for owner ${row.user_id}: ${
+        JSON.stringify(out)
+      }`,
+    );
+  }
+});
+
+Deno.test("LIFE-192 3b writeSubscription: a missing RPC (PGRST202) is an error with its code, logged with the migration to apply", async () => {
+  const logged: string[] = [];
+  const orig = console.error;
+  console.error = (...a: unknown[]) => logged.push(a.join(" "));
+  try {
+    const out = await writeSubscription(
+      answering({
+        data: null,
+        error: { message: "Could not find the function", code: "PGRST202" },
+      }).db,
+      boundRow(BUYER) as unknown as SubscriptionRow,
+    );
+    assert(out.error?.code === "PGRST202", `code ${out.error?.code}`);
+    assert(out.ownerConflict === undefined, "not a conflict");
+  } finally {
+    console.error = orig;
+  }
+  assert(
+    logged.some((l) =>
+      l.includes("google-rtdn") &&
+      l.includes("20261216800000_store_subscription_write")
+    ),
+    `log: ${logged}`,
+  );
 });
 
 // ─── YENİ-45 × YENİ-62: deleted owner meets the bound-row guard ─────────────
@@ -668,4 +679,259 @@ Deno.test("YENI-45 x YENI-62: non-UUID id never reaches the FK path (one unowned
   assert(f.upserts.length === 1, `writes: ${f.upserts.length}`);
   assert(f.upserts[0].row.user_id === null, "written unowned from the start");
   assert(f.get()!.user_id === OTHER, "bound owner kept");
+});
+
+// ─── LIFE-192 slice 3b: per call site, the RPC gets what the upsert got ─────
+//
+// Before 3b every call site's row went to PostgREST as the upsert body (and,
+// minus user_id when unowned, as the update body). Now it goes to
+// store_subscription_write as p_row. These tests pin, per call site, that
+// p_row is exactly the row the handler built (same keys, same values, absent
+// stays absent, null stays null), and the key set each site sends today.
+
+const ALL_KEYS = [
+  "auto_renew",
+  "environment",
+  "expires_at",
+  "grace_period_expires_at",
+  "last_notification_at",
+  "last_notification_subtype",
+  "last_notification_type",
+  "latest_transaction_id",
+  "original_transaction_id",
+  "period",
+  "product_id",
+  "raw_payload",
+  "status",
+  "store",
+  "store_event_at",
+  "tier",
+  "user_id",
+];
+
+/**
+ * Handler deps whose upsertSubscription records the row the handler built and
+ * then runs the real writeSubscription against the fake RPC.
+ */
+function recordingUpsert(f: ReturnType<typeof fakeDb>) {
+  const built: Row[] = [];
+  const upsertSubscription = async (row: SubscriptionRow) => {
+    built.push(JSON.parse(JSON.stringify(row)));
+    return {
+      error: upsertErrorFromWrite(await writeSubscription(f.db, row)),
+    };
+  };
+  return { built, upsertSubscription };
+}
+
+function samePerCall(built: Row[], sent: Array<{ row: Row }>, site: string) {
+  assert(
+    built.length === sent.length,
+    `${site}: ${built.length} built, ${sent.length} sent`,
+  );
+  built.forEach((b, i) => {
+    assert(
+      JSON.stringify(sent[i].row) === JSON.stringify(b),
+      `${site} write ${i}: p_row differs from the row the handler built`,
+    );
+  });
+}
+
+function rtdnRequest(data: unknown, id: string): Request {
+  return new Request("http://localhost/google-rtdn", {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({
+      message: { messageId: id, data: btoa(JSON.stringify(data)) },
+    }),
+  });
+}
+
+function rtdnHandler(
+  rec: ReturnType<typeof recordingUpsert>,
+  purchase: Row,
+) {
+  return createRtdnHandler({
+    packageName: "com.mustafakaankocak.lifeos",
+    verifyPushOidc: async () => null,
+    fetchPurchase: async () =>
+      purchase as unknown as GooglePlaySubscriptionPurchaseV2,
+    upsertSubscription: rec.upsertSubscription,
+    recordEvent: async () => "new",
+    releaseEvent: async () => {},
+    completeEvent: async () => {},
+  });
+}
+
+const subscriptionNote = (type: number) => ({
+  version: "1.0",
+  packageName: "com.mustafakaankocak.lifeos",
+  eventTimeMillis: "1790899200000",
+  subscriptionNotification: {
+    version: "1.0",
+    notificationType: type,
+    purchaseToken: TOKEN,
+    subscriptionId: "lifeos.premium.monthly",
+  },
+});
+
+Deno.test("LIFE-192 3b site G1 (RTDN subscription write): p_row = the built row, all 17 keys, explicit nulls kept", async () => {
+  const f = fakeDb();
+  const rec = recordingUpsert(f);
+  const res = await rtdnHandler(rec, {
+    subscriptionState: "SUBSCRIPTION_STATE_ACTIVE",
+    externalAccountIdentifiers: { obfuscatedExternalAccountId: BUYER },
+    latestOrderId: "order-a",
+    lineItems: [{
+      productId: "lifeos.premium.monthly",
+      expiryTime: "2099-01-01T00:00:00Z",
+      autoRenewingPlan: { autoRenewEnabled: false },
+    }],
+  })(rtdnRequest(subscriptionNote(4), "g1"));
+  assert(res.status === 200, `status ${res.status}`);
+  samePerCall(rec.built, f.upserts, "G1");
+  const p = f.upserts[0].row;
+  assert(
+    Object.keys(p).sort().join() === ALL_KEYS.join(),
+    `keys ${Object.keys(p)}`,
+  );
+  assert(p.user_id === BUYER && p.store === "google", "owner and store");
+  assert(p.grace_period_expires_at === null, "grace explicit null");
+  assert(p.last_notification_subtype === null, "subtype explicit null");
+  assert(p.auto_renew === false, "auto_renew as Play says");
+  assert(p.environment === "Production", "environment");
+  assert(
+    p.store_event_at === "2026-10-02T00:00:00.000Z",
+    `mark ${p.store_event_at}`,
+  );
+});
+
+Deno.test("LIFE-192 3b site G2 (owner deleted from auth): the unowned retry sends the same keys with user_id null", async () => {
+  const f = fakeDb();
+  f.deleted.add(DELETED);
+  const rec = recordingUpsert(f);
+  const res = await rtdnHandler(rec, {
+    subscriptionState: "SUBSCRIPTION_STATE_ACTIVE",
+    externalAccountIdentifiers: { obfuscatedExternalAccountId: DELETED },
+    lineItems: [{
+      productId: "lifeos.premium.monthly",
+      expiryTime: "2099-01-01T00:00:00Z",
+    }],
+  })(rtdnRequest(subscriptionNote(4), "g2"));
+  assert(res.status === 200, `status ${res.status}`);
+  samePerCall(rec.built, f.upserts, "G2");
+  assert(f.upserts.length === 2, `writes ${f.upserts.length}`);
+  assert(f.upserts[0].row.user_id === DELETED, "first write claims the owner");
+  assert(f.upserts[1].row.user_id === null, "retry is unowned");
+  for (const w of f.upserts) {
+    assert(Object.keys(w.row).sort().join() === ALL_KEYS.join(), "all keys");
+  }
+  assert(
+    f.upserts[1].row.auto_renew === true,
+    "auto_renew default of the handler (true)",
+  );
+});
+
+Deno.test("LIFE-192 3b site G3 (restrictive state after an owner conflict): the retry sends the same keys, user_id null, marker in raw_payload", async () => {
+  const f = fakeDb([{ ...boundRow(BUYER), status: "active" }]);
+  const rec = recordingUpsert(f);
+  const res = await rtdnHandler(rec, {
+    subscriptionState: "SUBSCRIPTION_STATE_EXPIRED",
+    externalAccountIdentifiers: { obfuscatedExternalAccountId: OTHER },
+    lineItems: [{
+      productId: "lifeos.premium.monthly",
+      expiryTime: "2020-02-01T00:00:00Z",
+    }],
+  })(rtdnRequest(subscriptionNote(13), "g3"));
+  assert(res.status === 200, `status ${res.status}`);
+  samePerCall(rec.built, f.upserts, "G3");
+  assert(f.upserts.length === 2, `writes ${f.upserts.length}`);
+  assert(f.upserts[0].row.user_id === OTHER, "first write claims OTHER");
+  assert(f.upserts[1].row.user_id === null, "retry is unowned");
+  assert(
+    Object.keys(f.upserts[1].row).sort().join() === ALL_KEYS.join(),
+    "all keys",
+  );
+  assert(f.get()!.user_id === BUYER, "bound owner kept");
+  assert(f.get()!.status === "expired", "expiry landed on the bound owner");
+});
+
+Deno.test("LIFE-192 3b site G4 (one-time product): p_row has NO grace_period_expires_at key, so a stored grace is kept", async () => {
+  const stored = {
+    ...boundRow(BUYER),
+    grace_period_expires_at: "2027-03-01T00:00:00Z",
+  };
+  const f = fakeDb([stored]);
+  const rec = recordingUpsert(f);
+  const res = await rtdnHandler(rec, {})(rtdnRequest({
+    version: "1.0",
+    packageName: "com.mustafakaankocak.lifeos",
+    eventTimeMillis: "1790899200000",
+    oneTimeProductNotification: {
+      version: "1.0",
+      notificationType: 2,
+      purchaseToken: TOKEN,
+      sku: "com.mustafakaankocak.lifeos.pro.lifetime",
+    },
+  }, "g4"));
+  assert(res.status === 200, `status ${res.status}`);
+  samePerCall(rec.built, f.upserts, "G4");
+  const p = f.upserts[0].row;
+  assert(
+    Object.keys(p).sort().join() ===
+      ALL_KEYS.filter((k) => k !== "grace_period_expires_at").join(),
+    `keys ${Object.keys(p).sort()}`,
+  );
+  assert(p.user_id === null, "unowned");
+  assert(p.environment === null && p.expires_at === null, "explicit nulls");
+  assert(p.auto_renew === false, "auto_renew false");
+  const r = f.get()!;
+  assert(r.user_id === BUYER, "owner kept");
+  assert(r.status === "refunded", `status ${r.status}`);
+  assert(
+    r.grace_period_expires_at === "2027-03-01T00:00:00Z",
+    "stored grace kept",
+  );
+});
+
+Deno.test("LIFE-192 3b site G5 (/verify): p_row = the built row, all 17 keys, CLIENT_VERIFY", async () => {
+  const f = fakeDb();
+  const rec = recordingUpsert(f);
+  const handler = createGoogleVerifyHandler({
+    getUser: () => Promise.resolve({ id: BUYER, isAnonymous: false }),
+    fetchPurchase: () =>
+      Promise.resolve({
+        subscriptionState: "SUBSCRIPTION_STATE_ACTIVE",
+        acknowledgementState: "ACKNOWLEDGEMENT_STATE_ACKNOWLEDGED",
+        externalAccountIdentifiers: { obfuscatedExternalAccountId: BUYER },
+        lineItems: [{
+          productId: "com.mustafakaankocak.lifeos.pro.monthly",
+          expiryTime: "2099-01-01T00:00:00Z",
+          autoRenewingPlan: { autoRenewEnabled: true },
+        }],
+      } as unknown as GooglePlaySubscriptionPurchaseV2),
+    findOwner: () => Promise.resolve(null),
+    upsertSubscription: rec.upsertSubscription,
+    acknowledge: () => Promise.resolve(),
+  });
+  const res = await handler(
+    new Request("https://x.test/google-rtdn/verify", {
+      method: "POST",
+      headers: { authorization: "Bearer user.jwt.value" },
+      body: JSON.stringify({
+        purchaseToken: TOKEN,
+        productId: "com.mustafakaankocak.lifeos.pro.monthly",
+      }),
+    }),
+  );
+  assert(res.status === 200, `status ${res.status}`);
+  samePerCall(rec.built, f.upserts, "G5");
+  const p = f.upserts[0].row;
+  assert(
+    Object.keys(p).sort().join() === ALL_KEYS.join(),
+    `keys ${Object.keys(p)}`,
+  );
+  assert(p.user_id === BUYER, "session user");
+  assert(p.last_notification_type === "CLIENT_VERIFY", "label");
+  assert(p.grace_period_expires_at === null, "grace explicit null");
 });

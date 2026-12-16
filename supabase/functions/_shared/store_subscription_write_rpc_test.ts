@@ -154,3 +154,74 @@ Deno.test("the write RPC inserts if absent, then updates only the given keys, us
     "no EXCEPTION block (SQLSTATE passes through)",
   );
 });
+
+// ─── Callers (slice 3b, functions) ──────────────────────────────────────────
+
+/** Comments out, so prose cannot satisfy or fail a scan. */
+function stripTsComments(src: string): string {
+  return src.replace(/\/\*[\s\S]*?\*\//g, "").replace(
+    /(^|[^:])\/\/.*$/gm,
+    "$1",
+  );
+}
+
+async function productionCode(dir: string): Promise<string> {
+  let all = "";
+  for await (const e of Deno.readDir(new URL(`../${dir}/`, import.meta.url))) {
+    if (e.isFile && e.name.endsWith(".ts") && !e.name.endsWith("_test.ts")) {
+      all += stripTsComments(
+        await Deno.readTextFile(
+          new URL(`../${dir}/${e.name}`, import.meta.url),
+        ),
+      );
+    }
+  }
+  return all;
+}
+
+const CALLERS = {
+  "apple-asn-v2": "apple-asn-v2/subscription_write.ts",
+  "google-rtdn": "google-rtdn/subscription_write.ts",
+};
+
+Deno.test("apple-asn-v2 and google-rtdn no longer touch public.subscriptions with table calls", async () => {
+  for (const dir of Object.keys(CALLERS)) {
+    const src = await productionCode(dir);
+    assert(
+      !/\.from\s*(?:<[^>]*>)?\(\s*["']subscriptions["']/.test(src),
+      `${dir} still calls .from("subscriptions")`,
+    );
+  }
+});
+
+// PostgREST resolves an RPC by its argument NAMES (slice-1 review P2): a
+// misspelt key is PGRST202 at run time and every write fails closed (500).
+Deno.test("each function calls store_subscription_write once, with { p_row: row } only", async () => {
+  for (const [dir, file] of Object.entries(CALLERS)) {
+    const all = await productionCode(dir);
+    const calls = [
+      ...all.matchAll(
+        /\.rpc\s*(?:<[^>]*>)?\(\s*["']store_subscription_write["']\s*,\s*\{([^}]*)\}/g,
+      ),
+    ];
+    assert(
+      calls.length === 1,
+      `${dir}: ${calls.length} write calls, expected 1`,
+    );
+    assert(
+      calls[0][1].replace(/\s+/g, "") === "p_row:row",
+      `${dir} passes {${calls[0][1]}}, expected { p_row: row }`,
+    );
+    const own = stripTsComments(
+      await Deno.readTextFile(new URL(`../${file}`, import.meta.url)),
+    );
+    assert(
+      own.includes('rpc("store_subscription_write"'),
+      `${file} must hold the call`,
+    );
+    assert(
+      own.includes("readStoreWriteAnswer("),
+      `${file} must read the answer with readStoreWriteAnswer`,
+    );
+  }
+});
