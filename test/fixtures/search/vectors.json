@@ -1,0 +1,68 @@
+{
+  "_comment": "LIFE-103 B1 arama köprüsü ortak vektörleri. Rust (rust/crate/src/api/search/tests.rs, CI'da cargo test) ve Dart köprü testi (rust/test/search_bridge_test.dart, CI'da analiz, yerelde dart test) aynı dosyayı okur. K-122 eşiği aşılır da arama Dart'a dönerse Dart karşılığı da bu dosyayı geçmek zorundadır (Yunanca son sigma, ß, ǅ gibi Türkçe dışı durumlar dahil: katlama karakter başına küçültür). Gün: YYYYMMDD tamsayı. Hata: kararlı kod. Planlar `d.ref` döndürür.",
+  "foldVersion": 1,
+  "sensitiveBits": { "health": 1, "finance": 2, "relationships": 4 },
+  "fold": [
+    { "in": "İSTANBUL", "out": "istanbul" },
+    { "in": "ISPANAK", "out": "ispanak" },
+    { "in": "ıspanak", "out": "ispanak" },
+    { "in": "Işık", "out": "isik" },
+    { "in": "ŞÇĞÜÖ şçğüö", "out": "scguo scguo" },
+    { "in": "Âşık Îmân Ûfuk", "out": "asik iman ufuk" },
+    { "in": "Café", "out": "café" },
+    { "in": "Café", "out": "cafe" },
+    { "in": "B12 5K", "out": "b12 5k" },
+    { "in": "ΟΔΟΣ", "out": "οδοσ" },
+    { "in": "Straße STRASSE", "out": "straße strasse" },
+    { "in": "ǅemal", "out": "ǆemal" },
+    { "in": "", "out": "" }
+  ],
+  "tokens": [
+    { "in": "Koşu 5k, B12!", "out": ["kosu", "5k", "b12"] },
+    { "in": "tansiyon 120/80", "out": ["tansiyon", "120", "80"] },
+    { "in": "ev", "out": ["ev"] },
+    { "in": "\"a\" OR b* NEAR(c) -d:e ^f", "out": ["a", "or", "b", "near", "c", "d", "e", "f"] },
+    { "in": "  ...  ", "out": [] },
+    { "in": "", "out": [] }
+  ],
+  "plans": [
+    {
+      "intent": { "text": "Koşu 5k", "mode": "free", "kinds": [], "excludeSensitive": 0, "owner": null, "fromDay": null, "toDay": null, "limit": 0 },
+      "sql": "SELECT d.ref FROM search_fts JOIN search_docs d ON d.id = search_fts.rowid WHERE search_fts MATCH ?1 AND d.owner IS NULL ORDER BY search_fts.rank, d.id LIMIT ?2",
+      "params": [{ "text": "\"kosu\" \"5k\"" }, { "int": 50 }]
+    },
+    {
+      "intent": { "text": "uyku kalitesi", "mode": "phrase", "kinds": [], "excludeSensitive": 0, "owner": "acc-1", "fromDay": null, "toDay": null, "limit": 10 },
+      "sql": "SELECT d.ref FROM search_fts JOIN search_docs d ON d.id = search_fts.rowid WHERE search_fts MATCH ?1 AND (d.owner IS NULL OR d.owner = ?2) ORDER BY search_fts.rank, d.id LIMIT ?3",
+      "params": [{ "text": "\"uyku kalitesi\"" }, { "text": "acc-1" }, { "int": 10 }]
+    },
+    {
+      "intent": { "text": "Kahv", "mode": "prefix", "kinds": ["water_intake", "note"], "excludeSensitive": 7, "owner": null, "fromDay": 20260101, "toDay": 20261231, "limit": 20000 },
+      "sql": "SELECT d.ref FROM search_fts JOIN search_docs d ON d.id = search_fts.rowid WHERE search_fts MATCH ?1 AND d.owner IS NULL AND (d.sensitive & ?2) = 0 AND d.kind IN (?3, ?4) AND d.day >= ?5 AND d.day <= ?6 ORDER BY search_fts.rank, d.id LIMIT ?7",
+      "params": [{ "text": "\"kahv\"*" }, { "int": 7 }, { "text": "water_intake" }, { "text": "note" }, { "int": 20260101 }, { "int": 20261231 }, { "int": 10000 }]
+    },
+    {
+      "intent": { "text": "", "mode": "free", "kinds": ["note"], "excludeSensitive": 1, "owner": "acc-2", "fromDay": null, "toDay": 20261216, "limit": 5 },
+      "sql": "SELECT d.ref FROM search_docs d WHERE 1 = 1 AND (d.owner IS NULL OR d.owner = ?1) AND (d.sensitive & ?2) = 0 AND d.kind IN (?3) AND d.day <= ?4 ORDER BY d.day DESC, d.id DESC LIMIT ?5",
+      "params": [{ "text": "acc-2" }, { "int": 1 }, { "text": "note" }, { "int": 20261216 }, { "int": 5 }]
+    },
+    {
+      "intent": { "text": "!!!", "mode": "free", "kinds": [], "excludeSensitive": 0, "owner": null, "fromDay": 20261201, "toDay": 20261201, "limit": 0 },
+      "sql": "SELECT d.ref FROM search_docs d WHERE 1 = 1 AND d.owner IS NULL AND d.day >= ?1 AND d.day <= ?2 ORDER BY d.day DESC, d.id DESC LIMIT ?3",
+      "params": [{ "int": 20261201 }, { "int": 20261201 }, { "int": 50 }]
+    }
+  ],
+  "errors": [
+    { "intent": { "text": "", "mode": "free", "kinds": [], "excludeSensitive": 0, "owner": null, "fromDay": null, "toDay": null, "limit": 0 }, "error": "empty_query" },
+    { "intent": { "text": " ?! ", "mode": "prefix", "kinds": [], "excludeSensitive": 0, "owner": null, "fromDay": null, "toDay": null, "limit": 0 }, "error": "empty_query" },
+    { "intent": { "text": "", "mode": "free", "kinds": [], "excludeSensitive": 3, "owner": "acc-1", "fromDay": null, "toDay": null, "limit": 0 }, "error": "empty_query" },
+    { "intent": { "text": "a", "mode": "free", "kinds": [""], "excludeSensitive": 0, "owner": null, "fromDay": null, "toDay": null, "limit": 0 }, "error": "empty_kind" },
+    { "intent": { "text": "a", "mode": "free", "kinds": [], "excludeSensitive": 8, "owner": null, "fromDay": null, "toDay": null, "limit": 0 }, "error": "unknown_sensitive_bit" },
+    { "intent": { "text": "a", "mode": "free", "kinds": [], "excludeSensitive": 0, "owner": "", "fromDay": null, "toDay": null, "limit": 0 }, "error": "empty_owner" },
+    { "intent": { "text": "a", "mode": "free", "kinds": [], "excludeSensitive": 0, "owner": null, "fromDay": 20261202, "toDay": 20261201, "limit": 0 }, "error": "invalid_range" }
+  ],
+  "generatedErrors": [
+    { "case": "text of 1025 characters 'a' (1024 is accepted)", "error": "query_too_long" },
+    { "case": "33 kinds 'k' (32 are accepted)", "error": "too_many_kinds" }
+  ]
+}

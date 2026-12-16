@@ -164,11 +164,19 @@ fn load(conn: &Connection, recs: &[Rec]) {
     }
     conn.execute_batch("BEGIN").unwrap();
     let mut st = conn
-        .prepare("INSERT INTO search_docs(id,kind,day,body,folded) VALUES (?1,?2,?3,?4,?5)")
+        .prepare("INSERT INTO search_docs(id,ref,kind,day,body,folded) VALUES (?1,?2,?3,?4,?5,?6)")
         .unwrap();
     for r in recs {
-        st.execute(params![r.id, r.kind, r.day, r.body, fold(&r.body)])
-            .unwrap();
+        // `ref` = id'nin metni: sonuçlar `d.ref` olarak döner, testler sayıya geri çevirir.
+        st.execute(params![
+            r.id,
+            r.id.to_string(),
+            r.kind,
+            r.day,
+            r.body,
+            fold(&r.body)
+        ])
+        .unwrap();
     }
     drop(st);
     conn.execute_batch("COMMIT").unwrap();
@@ -185,9 +193,9 @@ fn run(conn: &Connection, plan: &SearchPlan) -> Vec<i64> {
         .collect();
     let mut st = conn.prepare(&plan.sql).unwrap();
     let rows = st
-        .query_map(params_from_iter(vals), |r| r.get::<_, i64>(0))
+        .query_map(params_from_iter(vals), |r| r.get::<_, String>(0))
         .unwrap();
-    rows.map(|r| r.unwrap()).collect()
+    rows.map(|r| r.unwrap().parse::<i64>().unwrap()).collect()
 }
 
 fn intent(text: &str, mode: TextMode) -> SearchIntent {
@@ -666,7 +674,8 @@ fn filter_only_listing_and_incremental_triggers() {
     assert!(!ids.is_empty() && ids.len() <= 5);
     // tetikleyiciler: ekle, güncelle, sil
     conn.execute(
-        "INSERT INTO search_docs(id,kind,day,body,folded) VALUES (99999,'note',20250101,?1,?2)",
+        "INSERT INTO search_docs(id,ref,kind,day,body,folded) \
+         VALUES (99999,'99999','note',20250101,?1,?2)",
         params!["Zeytinyağı ŞEKER", fold("Zeytinyağı ŞEKER")],
     )
     .unwrap();
@@ -683,4 +692,157 @@ fn filter_only_listing_and_incremental_triggers() {
         .unwrap();
     assert!(q("badem").is_empty());
     conn.execute(REBUILD_SQL, []).unwrap();
+}
+
+// ---------- LIFE-103 B1: kimlik, sahip kapsamı, hassas maske ----------
+
+/// (ref, owner, sensitive, day, body)
+type Doc<'a> = (&'a str, Option<&'a str>, u32, i64, &'a str);
+
+fn scoped_db(docs: &[Doc<'_>]) -> Connection {
+    let conn = Connection::open_in_memory().unwrap();
+    for s in schema_statements() {
+        conn.execute(s, []).unwrap();
+    }
+    for (r, owner, sens, day, body) in docs {
+        conn.execute(
+            "INSERT INTO search_docs(ref,kind,sensitive,owner,day,body,folded) \
+             VALUES (?1,'note',?2,?3,?4,?5,?6)",
+            params![r, sens, owner, day, body, fold(body)],
+        )
+        .unwrap();
+    }
+    conn
+}
+
+fn refs(conn: &Connection, i: &SearchIntent) -> Vec<String> {
+    let plan = plan_search(i).unwrap();
+    let vals: Vec<Value> = plan
+        .params
+        .iter()
+        .map(|p| match p {
+            Param::Text(s) => Value::Text(s.clone()),
+            Param::Int(n) => Value::Integer(*n),
+        })
+        .collect();
+    let mut st = conn.prepare(&plan.sql).unwrap();
+    let rows = st
+        .query_map(params_from_iter(vals), |r| r.get::<_, String>(0))
+        .unwrap();
+    rows.map(|r| r.unwrap()).collect()
+}
+
+#[test]
+fn ref_is_returned_not_the_surrogate_id() {
+    let conn = scoped_db(&[("cell-b", None, 0, 20261201, "kahve")]);
+    let got = refs(&conn, &intent("kahve", TextMode::Free));
+    assert_eq!(got, vec!["cell-b".to_string()]);
+    // aynı ref ikinci kez yazılamaz (tekil)
+    let dup = conn.execute(
+        "INSERT INTO search_docs(ref,kind,day,body,folded) VALUES ('cell-b','note',1,'x','x')",
+        [],
+    );
+    assert!(dup.is_err());
+}
+
+#[test]
+fn owner_scope_matches_finance_ownership_rule() {
+    let conn = scoped_db(&[
+        ("shared", None, 0, 20261201, "kira"),
+        ("mine", Some("acc-1"), 2, 20261201, "kira"),
+        ("theirs", Some("acc-2"), 2, 20261201, "kira"),
+        ("archive", Some(""), 2, 20261201, "kira"),
+    ]);
+    let mut none = refs(&conn, &intent("kira", TextMode::Free));
+    none.sort();
+    assert_eq!(none, vec!["shared"]);
+    let mut mine = refs(
+        &conn,
+        &SearchIntent {
+            owner: Some("acc-1".into()),
+            ..intent("kira", TextMode::Free)
+        },
+    );
+    mine.sort();
+    assert_eq!(mine, vec!["mine", "shared"]);
+    // filtre-yalnız listede de kapsam geçerli
+    let mut listed = refs(
+        &conn,
+        &SearchIntent {
+            owner: Some("acc-2".into()),
+            kinds: vec!["note".into()],
+            ..Default::default()
+        },
+    );
+    listed.sort();
+    assert_eq!(listed, vec!["shared", "theirs"]);
+    assert_eq!(
+        plan_search(&SearchIntent {
+            owner: Some(String::new()),
+            ..intent("kira", TextMode::Free)
+        }),
+        Err(PlanError::EmptyOwner)
+    );
+}
+
+#[test]
+fn sensitive_mask_excludes_before_limit() {
+    // En yeni 3 kayıt hassas; LIMIT 2 ile süzgeç LIMIT'ten SONRA olsaydı boş dönerdi.
+    let conn = scoped_db(&[
+        ("h", None, SENSITIVE_HEALTH, 20261205, "not"),
+        ("f", None, SENSITIVE_FINANCE, 20261204, "not"),
+        (
+            "hf",
+            None,
+            SENSITIVE_HEALTH | SENSITIVE_FINANCE,
+            20261203,
+            "not",
+        ),
+        ("r", None, SENSITIVE_RELATIONSHIPS, 20261202, "not"),
+        ("plain1", None, 0, 20261201, "not"),
+        ("plain2", None, 0, 20261130, "not"),
+    ]);
+    let list = |mask: u32, limit: u32| {
+        refs(
+            &conn,
+            &SearchIntent {
+                kinds: vec!["note".into()],
+                exclude_sensitive: mask,
+                limit,
+                ..Default::default()
+            },
+        )
+    };
+    assert_eq!(list(SENSITIVE_ALL, 2), vec!["plain1", "plain2"]);
+    assert_eq!(
+        list(SENSITIVE_HEALTH, 10),
+        vec!["f", "r", "plain1", "plain2"]
+    );
+    assert_eq!(
+        list(SENSITIVE_FINANCE, 10),
+        vec!["h", "r", "plain1", "plain2"]
+    );
+    assert_eq!(list(0, 10).len(), 6);
+    let mut text = refs(
+        &conn,
+        &SearchIntent {
+            exclude_sensitive: SENSITIVE_HEALTH | SENSITIVE_RELATIONSHIPS,
+            ..intent("not", TextMode::Free)
+        },
+    );
+    text.sort();
+    assert_eq!(text, vec!["f", "plain1", "plain2"]);
+    assert_eq!(
+        plan_search(&SearchIntent {
+            exclude_sensitive: 8,
+            ..intent("not", TextMode::Free)
+        }),
+        Err(PlanError::UnknownSensitiveBit)
+    );
+}
+
+#[test]
+fn fold_version_is_pinned() {
+    // Katlama davranışı değişirse bu sürüm artırılmalı (dizin yeniden katlanır + kurulur).
+    assert_eq!(SEARCH_FOLD_VERSION, 1);
 }

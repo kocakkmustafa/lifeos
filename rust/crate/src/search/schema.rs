@@ -12,13 +12,23 @@
 //!   ek aramaları önek sorgusuyla (`TextMode::Prefix`) karşılanır.
 //! - `prefix='2 3 4'`: 2-4 harflik önek sorguları dizinden gelir (hızlı).
 //! - `day`: sıralanabilir tamsayı (ör. YYYYMMDD yerel gün); aralık süzgeci bununla.
+//! - LIFE-103 B1: `id` yalnız FTS5 için vekil tamsayıdır; kayda bağ `ref` (hücre
+//!   kimliği, TEXT, tekil). Planlayıcı `d.ref` döndürür; `cells.rowid` bağ olarak
+//!   KULLANILMAZ (INTEGER PK'siz tabloda VACUUM rowid'i yeniden numaralayabilir).
+//!   `sensitive` (bit maskesi) hariç tutma mekanizması, `owner` görünürlük kapsamı içindir (bkz.
+//!   `planner::SearchIntent`); ikisi de LIMIT'ten önce SQL'de süzülür.
+//! - Tablolar ham SQL ile kurulur (Drift tablosu değil): okunur ZIP dışa aktarımı
+//!   `allTables` üzerinden gider, düz `body`/`folded` metni oraya kopyalanmaz (B4).
 
 /// Sırayla ve ayrı ayrı çalıştırılacak şema deyimleri (her biri tek deyim).
 pub fn schema_statements() -> &'static [&'static str] {
     &[
         "CREATE TABLE IF NOT EXISTS search_docs (\
          id INTEGER PRIMARY KEY, \
+         ref TEXT NOT NULL UNIQUE, \
          kind TEXT NOT NULL, \
+         sensitive INTEGER NOT NULL DEFAULT 0, \
+         owner TEXT, \
          day INTEGER NOT NULL, \
          body TEXT NOT NULL, \
          folded TEXT NOT NULL)",
