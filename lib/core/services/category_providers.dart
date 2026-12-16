@@ -687,7 +687,7 @@ class TrackerPlanWriter {
     if (!tombstonePersisted) {
       throw StateError('Plan tombstone was rejected for $id');
     }
-    await HiveService.deleteTrackerPlan(id);
+    await TrackerPlanGateWriter.delete(id);
     SyncService.scheduleSync();
   }
 }
