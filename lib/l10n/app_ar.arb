@@ -1,5 +1,13 @@
 {
   "@@locale": "ar",
+  "ageGateTitle": "قبل أن نبدأ",
+  "ageGateIntro": "أخبرنا بسنة ميلادك وشهره. نحتفظ بنتيجة هذا الفحص فقط، ولا نحتفظ بتاريخ ميلادك أبدًا.",
+  "ageGateYearLabel": "سنة الميلاد",
+  "ageGateMonthLabel": "شهر الميلاد",
+  "ageGateContinue": "متابعة",
+  "ageGateLockedTitle": "LifeOS غير متاح لك الآن",
+  "ageGateLockedBody": "شكرًا لصراحتك. LifeOS مصمم للبالغين، لذلك لا يمكننا فتح التطبيق لك. لم يُحذف أي شيء على هذا الجهاز، ويمكنك تصدير بياناتك في أي وقت.",
+  "ageGateExportData": "تصدير بياناتي",
   "pendingWithdrawalBannerLabel": "إشعار الخصوصية",
   "pendingWithdrawalBannerClosed": "تم إيقاف بعض الأذونات لأجل أمانك.",
   "pendingWithdrawalBannerLoopStopped": "تعذّر إكمال إيقاف بعض الأذونات، فتوقفنا عن إعادة المحاولة.",
@@ -201,6 +209,13 @@
     }
   },
   "brainInsightNotCausation": "ارتباط وليس سببية — إشارة تستحق المتابعة، وليست تشخيصًا.",
+  "brainInsightConfHigh": "ثقة عالية",
+  "brainInsightConfMedium": "ثقة متوسطة",
+  "brainInsightConfLow": "ثقة منخفضة",
+  "brainInsightConfUncertain": "غير مؤكد",
+  "brainInsightConfDays": "بيانات {n} يومًا",
+  "brainInsightConfInsufficient": "بيانات غير كافية ({n} يومًا) — لا يُزعم وجود علاقة",
+  "brainInsightConfNotCausationShort": "علاقة وليست سببًا",
   "brainInsightSentenceLaggedPositive": "بعد يوم يكون فيه \"{a}\" أعلى، يميل \"{b}\" إلى الارتفاع في اليوم التالي.",
   "brainInsightSentenceLaggedNegative": "بعد يوم يكون فيه \"{a}\" أعلى، يميل \"{b}\" إلى الانخفاض في اليوم التالي.",
   "brainInsightDetailInterval": "نطاق 95% لمعامل r: من {low} إلى {high}.",
@@ -242,11 +257,11 @@
   "yourDataTitle": "بياناتك",
   "yourDataHero": "تسجيل محلي. الإدخالات اليدوية تعمل دون اتصال.",
   "yourDataWhereTitle": "مكان الحفظ",
-  "yourDataWhereBody": "يحتفظ LifeOS بالسجلات على هذا الجهاز. إذا فعّلت المزامنة السحابية، تُرسَل أيضًا سجلات المتتبّعات المدعومة إلى حسابك. تختلف حماية التخزين بحسب المنصة ونوع التخزين.",
+  "yourDataWhereBody": "يحتفظ LifeOS بالسجلات على هذا الجهاز. إذا فعّلت المزامنة السحابية، تُرسَل أيضًا سجلات القياسات المدعومة إلى حسابك. تختلف حماية التخزين بحسب المنصة ونوع التخزين.",
   "yourDataAiTitle": "ما يراه الذكاء الاصطناعي",
   "yourDataAiBody": "يتلقى الذكاء الاصطناعي عبر الإنترنت النص الظاهر فقط، بعد موافقة منفصلة لكل طلب، مع تاريخ مرجعي محلي عند الحاجة. توضّح شاشة الموافقة اسم المزوّد والنموذج. لا يُرفق سجلّك المحفوظ أو صورك أو صوتك تلقائيًا. يعمل التسجيل اليدوي دون اتصال ودون ذكاء اصطناعي.",
   "yourDataSyncTitle": "ما تتم مزامنته — عند تفعيلك له فقط",
-  "yourDataSyncBody": "تظل المزامنة السحابية معطّلة حتى تفعّلها لحساب مسجّل الدخول. تشمل المتتبّعات والسجلات المدعومة، وليست نسخة احتياطية كاملة لكل الأقسام. راجع تفاصيل الخصوصية قبل تفعيل المزامنة أو مصادر البيانات الخارجية.",
+  "yourDataSyncBody": "تظل المزامنة السحابية معطّلة حتى تفعّلها لحساب مسجّل الدخول. تشمل القياسات والسجلات المدعومة، وليست نسخة احتياطية كاملة لكل الأقسام. راجع تفاصيل الخصوصية قبل تفعيل المزامنة أو مصادر البيانات الخارجية.",
   "yourDataProofTitle": "تحقّق بنفسك",
   "yourDataProofBody": "يعمل التسجيل اليدوي والرؤى المحلية المتاحة دون اتصال. يحتاج الذكاء الاصطناعي الاختياري عبر الإنترنت إلى اتصال وخدمة متاحة وموافقتك على النص المحدّد في كل طلب. المزامنة السحابية خيار منفصل؛ ويظل الإدخال اليدوي متاحًا عند تعذّر الذكاء الاصطناعي.",
   "yourDataYoursTitle": "بياناتك لك ويمكنك أخذها",
@@ -748,8 +763,8 @@
       "percent": {}
     }
   },
-  "educationTrackerDetailAppBarFallback": "التعليم · المتتبّع",
-  "educationTrackerDetailNotFound": "لم يُعثَر على المتتبّع.",
+  "educationTrackerDetailAppBarFallback": "التعليم · القياس",
+  "educationTrackerDetailNotFound": "لم يُعثَر على القياس.",
   "educationTrackerDetailCurrentProgress": "التقدّم الحالي",
   "educationTrackerDetailThisWeek": "هذا الأسبوع",
   "educationTrackerDetailBehindByMinutes": "أقل من الهدف بـ {minutes} دقيقة",
@@ -763,7 +778,7 @@
   "educationTrackerDetailWeeklyGoal": "الهدف الأسبوعي",
   "educationTrackerDetailMonthlyGoal": "الهدف الشهري",
   "educationTrackerDetailDeadline": "الموعد النهائي",
-  "educationTrackerDetailHealthScore": "درجة حالة المتتبّع",
+  "educationTrackerDetailHealthScore": "درجة حالة القياس",
   "educationTrackerDetailScore": "الدرجة: {score}/100",
   "@educationTrackerDetailScore": {
     "placeholders": {
@@ -2104,7 +2119,7 @@
   "settingsSectionData": "البيانات",
   "settingsRowCategoriesTitle": "الفئات",
   "settingsRowCategoriesSub": "فئات التتبّع النشطة والمؤرشفة",
-  "settingsRowTrackersTitle": "متتبّعات مخصّصة",
+  "settingsRowTrackersTitle": "قياسات مخصّصة",
   "settingsRowTrackersSub": "تتبّع ما تشاء بمقاييسك اليومية الخاصة",
   "settingsRowTemplateLibraryTitle": "مكتبة القوالب",
   "settingsRowTemplateLibrarySub": "أكثر من 60 خطة جاهزة · التدريب والتغذية والمال والعادات",
@@ -2123,7 +2138,7 @@
   "syncBackupsRunTitle": "{when} · {count} سجلًا",
   "syncBackupsMore": "+{count} أخرى",
   "syncBackupsRestoreAction": "استعادة",
-  "syncBackupsRestored": "تمت استعادة {restored} سجلًا وتخطي {skipped} (محذوفة نهائيًا أو بلا متتبعها).",
+  "syncBackupsRestored": "تمت استعادة {restored} سجلًا وتخطي {skipped} (محذوفة نهائيًا أو بلا قياسها).",
   "syncBackupsConfirmBody": "ستؤدي الاستعادة إلى استبدال النسخة الحالية من هذه السجلات على هذا الجهاز، وبعد المزامنة على أجهزتك الأخرى. هل تتابع؟",
   "settingsSyncBackupsRowTitle": "نسخ المزامنة الاحتياطية",
   "settingsSyncBackupsRowSub": "سجلات حُفظت قبل إعادة المزامنة",
@@ -3319,7 +3334,7 @@
   "pw2RowQuickAdd": "إضافة سريعة",
   "pw2RowWeekly": "ملخّص أسبوعي",
   "pw2RowRoutines": "الروتينات النشطة",
-  "pw2RowTrackers": "متتبّعات مخصّصة",
+  "pw2RowTrackers": "قياسات مخصّصة",
   "pw2RowAiJournal": "تحليل اختياري لليوميات بالذكاء الاصطناعي عبر الإنترنت، عند إتاحته",
   "pw2RowCross": "ارتباطات عابرة للمجالات",
   "pw2RowHealth": "HealthKit / Health Connect",
@@ -3338,6 +3353,7 @@
   "pw2TrialCta": "جرّب مجانًا لمدة 14 يومًا",
   "pw2OfferConfirmationNote": "قبل التأكيد، يعرض المتجر السعر وشروط الفوترة وأي عرض متاح لك.",
   "pw2GoPro": "الترقية إلى Premium",
+  "pw2AlreadyPremium": "أنت بالفعل على Premium",
   "pw2GoPlus": "الترقية إلى Plus",
   "pw2PriceCaption": "{price}/شهر · يتجدّد تلقائيًا · الإلغاء في أي وقت",
   "pw2PriceCaptionYearly": "{price}/سنة · يتجدّد تلقائيًا · الإلغاء في أي وقت",
@@ -3638,7 +3654,7 @@
   "backupLoadingMessage": "جارٍ تحضير أدوات النسخ الاحتياطي...",
   "backupToolsUnavailable": "أدوات النسخ الاحتياطي غير متاحة",
   "backupSectionBackup": "نسخة احتياطية",
-  "backupPartialScopeNotice": "يشمل فقط فئات المتتبّعات وسجلاتها وخططها واليوميات وسجلات الحذف. لا يشمل قواعد بيانات الوحدات أو بيانات التطبيق الأخرى. هذه ليست نسخة احتياطية كاملة من LifeOS.",
+  "backupPartialScopeNotice": "يشمل فقط فئات القياسات وسجلاتها وخططها واليوميات وسجلات الحذف. لا يشمل قواعد بيانات الوحدات أو بيانات التطبيق الأخرى. هذه ليست نسخة احتياطية كاملة من LifeOS.",
   "@backupPartialScopeNotice": {
     "description": "Exact limited coverage of the existing Hive JSON backup; it does not include module databases or all app data."
   },
@@ -3748,7 +3764,7 @@
   "privacyYourDataBody2": "تُحفَظ السجلات والفئات والخطط والملاحظات محليًا باستخدام مساحة تخزين التطبيق.",
   "privacyYourDataBody3": "قد ترسل المزامنة الاختيارية والذكاء الاصطناعي عبر الإنترنت ومصادر البيانات الخارجية وتقارير الأعطال بيانات إلى مزوّديها وفق إعداداتها أو موافقاتها الخاصة.",
   "privacySyncTitle": "المزامنة (اختياري)",
-  "privacySyncBody1": "إذا فعّلت المزامنة السحابية لحساب مسجّل الدخول، تُنسَخ المتتبّعات والسجلات المدعومة إلى ذلك الحساب.",
+  "privacySyncBody1": "إذا فعّلت المزامنة السحابية لحساب مسجّل الدخول، تُنسَخ القياسات والسجلات المدعومة إلى ذلك الحساب.",
   "privacySyncBody2": "المزامنة ليست نسخة احتياطية كاملة. قد تستبدل التحديثات أو عمليات الحذف السجلات عبر الأجهزة.",
   "privacySyncBody3": "يمكنك استخدام LifeOS دون تفعيل المزامنة.",
   "privacyBackupTitle": "النسخ الاحتياطي والتصدير",
@@ -4066,12 +4082,12 @@
   "educationAnalyticsError": "تعذّر تحميل التحليلات.",
   "educationAnalyticsUnitHours": "س",
   "educationAnalyticsUnitDays": "أيام",
-  "trackersTitle": "المتتبّعات",
-  "trackersAddTooltip": "إضافة متتبّع",
+  "trackersTitle": "القياسات",
+  "trackersAddTooltip": "إضافة قياس",
   "trackersSegmentActive": "نشط",
   "trackersSegmentArchived": "مؤرشف",
-  "trackersEmptyActive": "لا توجد متتبّعات بعد.",
-  "trackersEmptyArchived": "لا توجد متتبّعات مؤرشفة.",
+  "trackersEmptyActive": "لا توجد قياسات بعد.",
+  "trackersEmptyArchived": "لا توجد قياسات مؤرشفة.",
   "trackersMenuEdit": "تعديل",
   "trackersMenuPin": "تثبيت",
   "trackersMenuUnpin": "إلغاء التثبيت",
@@ -4081,8 +4097,8 @@
   "trackersMenuUnarchive": "إزالة من الأرشيف",
   "trackersMaxPinned": "ستة عناصر مثبّتة كحد أقصى",
   "trackersInvalidTarget": "قيمة هدف غير صالحة",
-  "trackersSheetNewTitle": "متتبّع جديد",
-  "trackersSheetEditTitle": "تعديل المتتبّع",
+  "trackersSheetNewTitle": "قياس جديد",
+  "trackersSheetEditTitle": "تعديل القياس",
   "trackersFieldTitle": "العنوان",
   "trackersFieldValueType": "نوع القيمة",
   "trackersFieldUnit": "الوحدة (اختياري)",
@@ -4134,15 +4150,15 @@
   "trackerDetailDeletedEntriesTitle": "السجلات المحذوفة",
   "trackerDetailDeletedEntriesEmpty": "لا توجد سجلات محذوفة لاستعادتها.",
   "trackerDetailRestoreEntry": "استعادة",
-  "trackerDetailRestoreExplanation": "تعيد الاستعادة القيمة والتاريخ والملاحظة نفسها إلى هذا المتتبّع.",
-  "trackerDetailTitle": "متتبّع",
-  "trackerDetailNotFound": "لم يُعثَر على المتتبّع",
+  "trackerDetailRestoreExplanation": "تعيد الاستعادة القيمة والتاريخ والملاحظة نفسها إلى هذا القياس.",
+  "trackerDetailTitle": "قياس",
+  "trackerDetailNotFound": "لم يُعثَر على القياس",
   "trackerDetailAddEntryTooltip": "إضافة سجل",
   "trackerDetailEmptyEntries": "لا توجد سجلات بعد.",
   "trackerDetailMenuEdit": "تعديل",
   "trackerDetailMenuDelete": "حذف",
   "trackerDetailDeleteDialogTitle": "هل تريد حذف السجل؟",
-  "trackerDetailDeleteDialogBody": "سيُزيل هذا السجل من متتبّعك.",
+  "trackerDetailDeleteDialogBody": "سيُزيل هذا السجل من قياسك.",
   "trackerDetailButtonCancel": "إلغاء",
   "trackerDetailButtonDelete": "حذف",
   "trackerDetailButtonSave": "حفظ",
@@ -4238,7 +4254,7 @@
       }
     }
   },
-  "archiveDeleteOneBody": "لا يمكن التراجع عن هذا الإجراء. سيُحذف هذا المتتبّع وسجلاته وخططه. يتطلّب الحذف السحابي اتصالًا ويظل معلّقًا حتى تأكيده.",
+  "archiveDeleteOneBody": "لا يمكن التراجع عن هذا الإجراء. سيُحذف هذا القياس وسجلاته وخططه. يتطلّب الحذف السحابي اتصالًا ويظل معلّقًا حتى تأكيده.",
   "archiveDeleteManyTitle": "هل تريد حذف {count} من الفئات نهائيًا؟",
   "@archiveDeleteManyTitle": {
     "placeholders": {
@@ -4247,7 +4263,7 @@
       }
     }
   },
-  "archiveDeleteManyBody": "لا يمكن التراجع عن هذا الإجراء. ستُحذف هذه المتتبّعات وسجلاتها وخططها. يتطلّب الحذف السحابي اتصالًا ويظل معلّقًا حتى تأكيده.",
+  "archiveDeleteManyBody": "لا يمكن التراجع عن هذا الإجراء. ستُحذف هذه القياسات وسجلاتها وخططها. يتطلّب الحذف السحابي اتصالًا ويظل معلّقًا حتى تأكيده.",
   "archiveRemotePending": "لم يُؤكَّد الحذف السحابي بعد. اتصل بالإنترنت وأعِد المحاولة.",
   "archiveDeletedLocally": "حُذف من هذا الجهاز. الحذف السحابي معلّق.",
   "archiveRemoteConfirmed": "تم تأكيد الحذف السحابي.",
@@ -5108,7 +5124,7 @@
   "appShellOfflineBanner": "دون اتصال — تُحفَظ تغييراتك محليًا",
   "paywallLabelAiJournal": "يوميات الذكاء الاصطناعي",
   "lifeJournalSaveFailed": "تعذّر الحفظ؛ وما زال نصك في الحقل. حاول مجددًا.",
-  "paywallLabelTrackers": "المتتبّعات",
+  "paywallLabelTrackers": "القياسات",
   "paywallLabelCrossDomain": "رؤى عابرة للمجالات",
   "paywallLabelZReport": "Z-Report",
   "unitMinutesShort": "{value} د",
@@ -5279,7 +5295,7 @@
   "legalTermsS8Heading": "8. القانون الحاكم",
   "legalTermsS8P1": "تخضع هذه الشروط لقوانين جمهورية تركيا. وتختص محاكم إسطنبول بالنظر في المنازعات.",
   "routerMissingDateParam": "معامل التاريخ مفقود",
-  "routerMissingTrackerId": "معرّف المتتبّع مفقود",
+  "routerMissingTrackerId": "معرّف القياس مفقود",
   "routerMissingTaskId": "معرّف المهمة مفقود",
   "routerNotFoundTitle": "الصفحة غير موجودة",
   "routerNotFoundMessage": "تعذّر العثور على ما تبحث عنه.\n{location}",
@@ -5708,6 +5724,8 @@
   "aiAnswerUnsourcedAmountsNote": "المبالغ في هذه الإجابة لا تأتي من سجلاتك وقد لا تكون صحيحة. استخدم «اسأل سجلاتي» لبياناتك الخاصة.",
   "aiGatewayReviewRequired": "نتيجة طلب الذكاء الاصطناعي السابق غير معروفة. احتُفظ بنصك. تواصل مع الدعم للمراجعة قبل إرسال طلبات أخرى. ما زال بإمكانك إضافة السجلات يدويًا.",
   "aiGatewayNotRetryable": "نتيجة هذا النص السابقة غير معروفة؛ لذا لا يمكن إرساله مجددًا. احتُفظ بنصك. تواصل مع الدعم للمراجعة أو أضف السجل يدويًا.",
+  "aiGatewayModelRefused": "لم يردّ الذكاء الاصطناعي على هذا الطلب. احتُفظ بنصك.",
+  "aiGatewayModelOutputInvalid": "تعذّر استخدام ردّ الذكاء الاصطناعي. احتُفظ بنصك؛ يمكنك المحاولة مرة أخرى لاحقًا.",
   "supportSummaryTitle": "ملخص للدعم",
   "supportSummaryDescription": "راجع الملخص قبل نسخه. يتضمن إصدار التطبيق ورقم البنية، ونظام التشغيل، ووقت الإنشاء بتوقيت UTC، وإصدار مخطط البيانات، ورموز حالة المزامنة المحفوظة. تبقى القيم المفقودة غير معروفة. لا يتضمن السجلات أو المحتوى الشخصي. لا يُرسل أي شيء تلقائيًا.",
   "supportSummaryGenerate": "إنشاء ملخص",
@@ -5849,6 +5867,10 @@
   "memoryLimitWarrantyEnd": "يُعامل التاريخ المحفوظ للضمان على أنه تاريخ انتهائه.",
   "memorySourcesTitle": "السجلات المصدر",
   "memoryItemAmount": "المبلغ",
+  "settingsStreakShowTitle": "إظهار السلاسل",
+  "settingsStreakShowSub": "متوقفة افتراضيًا. يوم واحد فائت لا يكسر السلسلة.",
+  "settingsStreakPauseTitle": "إيقاف السلاسل مؤقتًا",
+  "settingsStreakPauseSub": "الأيام الموقوفة لا تكسر سلسلتك ولا تُحتسب. أوقف الخيار للاستئناف.",
   "todayFocusTitle": "محاور تركيز اليوم",
   "todayFocusSub": "اختر ما يظهر أولًا في اليوم",
   "todayFocusIntro": "اختر ما تريد أن يظهر أولًا في اليوم. إذا تركته فارغًا يُستخدم الترتيب العام.",
@@ -5859,12 +5881,12 @@
   "todayFocusSave": "حفظ",
   "todayFocusSaved": "تم حفظ محاور التركيز",
   "todayFocusOnbTitle": "ما الذي يجب أن يبرزه اليوم؟ (اختياري)",
-  "nehirAxisPast": "Past",
-  "nehirAxisNow": "Now",
-  "nehirAxisFuture": "Upcoming",
-  "nehirAxisDayEnd": "End of day",
-  "nehirAxisTimed": "Timed",
-  "nehirTomorrowRows": "Tomorrow · {n} items",
+  "nehirAxisPast": "الماضي",
+  "nehirAxisNow": "الآن",
+  "nehirAxisFuture": "القادم",
+  "nehirAxisDayEnd": "نهاية اليوم",
+  "nehirAxisTimed": "بوقت محدد",
+  "nehirTomorrowRows": "غدًا · {n} عناصر",
   "@nehirTomorrowRows": {
     "placeholders": {
       "n": {
@@ -5872,29 +5894,29 @@
       }
     }
   },
-  "nehirTomorrowNone": "Tomorrow · nothing planned",
-  "nehirEmptyPlan": "Nothing planned today.",
-  "nehirSaySomething": "You can say:",
+  "nehirTomorrowNone": "غدًا · لا شيء مخطط",
+  "nehirEmptyPlan": "لا شيء مخطط اليوم.",
+  "nehirSaySomething": "يمكنك أن تقول:",
   "nehirExample1": "I have a doctor appointment tomorrow",
   "nehirExample2": "My bills in the next 14 days?",
   "nehirExample3": "Any device with a warranty ending soon?",
-  "nehirMood": "Mood",
-  "nehirJournalHint": "Journal… what is on your mind?",
-  "nehirJournalSave": "Save",
-  "nehirJournalSaved": "Journal saved",
-  "nehirJournalReadOnly": "Journal can only be written today; this day is view-only.",
-  "nehirJournalNone": "No journal for this day.",
-  "nehirMore": "More",
-  "nehirArchive": "Archive — past days",
-  "nehirPrograms": "Programs",
-  "nehirAiJournal": "AI journal",
-  "nehirZReport": "Z-report",
-  "nehirQuickTooltip": "Quick entry",
-  "nehirQuickTitle": "Quick entry",
-  "nehirQuickNote": "Manual entry. Main way: Tell or ask.",
-  "nehirSummaryTitle": "Day summary",
-  "nehirSummaryNone": "Nothing recorded for this day.",
-  "nehirSummaryRoutines": "Routines: {done} of {total} done",
+  "nehirMood": "المزاج",
+  "nehirJournalHint": "اليوميات… ما الذي يدور في بالك؟",
+  "nehirJournalSave": "حفظ",
+  "nehirJournalSaved": "تم حفظ اليوميات",
+  "nehirJournalReadOnly": "تُكتب اليوميات اليوم فقط؛ هذا اليوم للعرض فقط.",
+  "nehirJournalNone": "لا توجد يوميات لهذا اليوم.",
+  "nehirMore": "المزيد",
+  "nehirArchive": "الأرشيف — الأيام الماضية",
+  "nehirPrograms": "البرامج",
+  "nehirAiJournal": "يوميات الذكاء الاصطناعي",
+  "nehirZReport": "تقرير Z",
+  "nehirQuickTooltip": "إدخال سريع",
+  "nehirQuickTitle": "إدخال سريع",
+  "nehirQuickNote": "إدخال يدوي. الطريقة الرئيسية: أخبر أو اسأل.",
+  "nehirSummaryTitle": "ملخص اليوم",
+  "nehirSummaryNone": "لا يوجد شيء مسجّل لهذا اليوم.",
+  "nehirSummaryRoutines": "الروتينات: اكتمل {done} من {total}",
   "@nehirSummaryRoutines": {
     "placeholders": {
       "done": {
@@ -5905,7 +5927,7 @@
       }
     }
   },
-  "nehirSummaryRecords": "Confirmed records: {n}",
+  "nehirSummaryRecords": "السجلات المؤكدة: {n}",
   "@nehirSummaryRecords": {
     "placeholders": {
       "n": {
@@ -5913,7 +5935,7 @@
       }
     }
   },
-  "nehirSummaryWater": "Water: {ml} ml",
+  "nehirSummaryWater": "الماء: {ml} مل",
   "@nehirSummaryWater": {
     "placeholders": {
       "ml": {
@@ -5921,27 +5943,27 @@
       }
     }
   },
-  "nehirWaterTitle": "Water",
-  "nehirWaterAdd250": "+250 ml",
-  "nehirWaterAdd500": "+500 ml",
-  "nehirWaterTodayOnly": "Water can only be added today.",
-  "nehirJumpTomorrow": "Tomorrow",
-  "nehirJumpNextWeek": "Next week",
-  "nehirJumpNextMonth": "Next month",
-  "nehirJumpClose": "Close",
-  "nehirPrevMonth": "Previous month",
-  "nehirNextMonth": "Next month",
-  "nehirPrevWeek": "Previous week",
-  "nehirNextWeek": "Next week",
-  "nehirWeeklySummary": "Weekly summary",
-  "nehirMonthlyDigest": "Monthly digest",
-  "nehirCellToday": "today",
-  "nehirAmendKeepsOld": "The old value stays in the edit history.",
-  "nehirAmendSaved": "Correction saved; the old value is in the history.",
-  "nehirAmendFailed": "Could not save the correction; the record is unchanged.",
-  "nehirAmendNotForKind": "Measurement and finance records are also written to other screens, so they can't be corrected here; edit them on the matching screen.",
-  "nehirAmendFuture": "A completed record (receipt) can't be moved to a future date.",
-  "nehirAreaFinanceToday": "{count, plural, =1{1 transaction today} other{{count} transactions today}}",
+  "nehirWaterTitle": "الماء",
+  "nehirWaterAdd250": "+250 مل",
+  "nehirWaterAdd500": "+500 مل",
+  "nehirWaterTodayOnly": "يمكن إضافة الماء اليوم فقط.",
+  "nehirJumpTomorrow": "غدًا",
+  "nehirJumpNextWeek": "الأسبوع القادم",
+  "nehirJumpNextMonth": "الشهر القادم",
+  "nehirJumpClose": "إغلاق",
+  "nehirPrevMonth": "الشهر السابق",
+  "nehirNextMonth": "الشهر التالي",
+  "nehirPrevWeek": "الأسبوع السابق",
+  "nehirNextWeek": "الأسبوع التالي",
+  "nehirWeeklySummary": "الملخص الأسبوعي",
+  "nehirMonthlyDigest": "الملخص الشهري",
+  "nehirCellToday": "اليوم",
+  "nehirAmendKeepsOld": "تبقى القيمة القديمة في سجل التعديلات.",
+  "nehirAmendSaved": "تم حفظ التصحيح؛ القيمة القديمة في السجل.",
+  "nehirAmendFailed": "تعذّر حفظ التصحيح؛ السجل لم يتغير.",
+  "nehirAmendNotForKind": "تُكتب سجلات القياسات والمالية في شاشات أخرى أيضًا، لذلك لا يمكن تصحيحها هنا؛ عدّلها في الشاشة المناسبة.",
+  "nehirAmendFuture": "لا يمكن نقل سجل مكتمل (إيصال) إلى تاريخ مستقبلي.",
+  "nehirAreaFinanceToday": "{count, plural, =1{معاملة واحدة اليوم} =2{معاملتان اليوم} few{{count} معاملات اليوم} many{{count} معاملة اليوم} other{{count} معاملة اليوم}}",
   "@nehirAreaFinanceToday": {
     "placeholders": {
       "count": {
@@ -5949,7 +5971,7 @@
       }
     }
   },
-  "nehirAreaHealthToday": "{count, plural, =1{1 health record today} other{{count} health records today}}",
+  "nehirAreaHealthToday": "{count, plural, =1{سجل صحي واحد اليوم} =2{سجلان صحيان اليوم} few{{count} سجلات صحية اليوم} many{{count} سجلًا صحيًا اليوم} other{{count} سجل صحي اليوم}}",
   "@nehirAreaHealthToday": {
     "placeholders": {
       "count": {
@@ -5957,7 +5979,7 @@
       }
     }
   },
-  "nehirAreaLifeRoutines": "{count, plural, =1{1 active routine} other{{count} active routines}}",
+  "nehirAreaLifeRoutines": "{count, plural, =1{روتين نشط واحد} =2{روتينان نشطان} few{{count} روتينات نشطة} many{{count} روتينًا نشطًا} other{{count} روتين نشط}}",
   "@nehirAreaLifeRoutines": {
     "placeholders": {
       "count": {
@@ -5965,13 +5987,13 @@
       }
     }
   },
-  "nehirAreasNote": "Opens the existing area screen; your records stay where they are.",
-  "importPdfFormatNote": "PDF statements with selectable text are read on your device too; scanned PDFs are not supported.",
-  "importPdfNoText": "No text found in this PDF. It may be a scan, and LifeOS does not do OCR.",
-  "importPdfNoRows": "No lines with a date and an amount were found in this PDF.",
-  "importPdfEncrypted": "This PDF is password-protected or encrypted; remove the protection and try again.",
-  "importPdfUnreadable": "This PDF could not be read; the file may be damaged.",
-  "importPdfTooManyPages": "This PDF has more than {max} pages; split it and try again.",
+  "nehirAreasNote": "يفتح شاشة المجال الحالية؛ تبقى سجلاتك في مكانها.",
+  "importPdfFormatNote": "تُقرأ أيضًا كشوف الحساب بصيغة PDF التي تحتوي على نص قابل للتحديد على جهازك؛ ملفات PDF الممسوحة ضوئيًا غير مدعومة.",
+  "importPdfNoText": "لم يُعثر على نص في ملف PDF هذا. ربما يكون ممسوحًا ضوئيًا، وLifeOS لا يجري OCR.",
+  "importPdfNoRows": "لم يُعثر في ملف PDF هذا على أسطر تحتوي على تاريخ ومبلغ.",
+  "importPdfEncrypted": "ملف PDF هذا محمي بكلمة مرور أو مشفّر؛ أزل الحماية وحاول مرة أخرى.",
+  "importPdfUnreadable": "تعذّرت قراءة ملف PDF هذا؛ ربما الملف تالف.",
+  "importPdfTooManyPages": "يحتوي ملف PDF هذا على أكثر من {max} صفحة؛ قسّمه وحاول مرة أخرى.",
   "@importPdfTooManyPages": {
     "placeholders": {
       "max": {
@@ -5979,11 +6001,11 @@
       }
     }
   },
-  "nehirChangesTitle": "Changes",
-  "nehirChangesPeriodLabel": "Time range",
-  "nehirChangesPeriodWeek": "Last week",
-  "nehirChangesPeriodMonth": "This month",
-  "nehirChangesRecordDays": "{count, plural, =1{1 day with records in this range} other{{count} days with records in this range}}",
+  "nehirChangesTitle": "التغييرات",
+  "nehirChangesPeriodLabel": "النطاق الزمني",
+  "nehirChangesPeriodWeek": "الأسبوع الماضي",
+  "nehirChangesPeriodMonth": "هذا الشهر",
+  "nehirChangesRecordDays": "{count, plural, =1{يوم واحد فيه سجلات ضمن هذا النطاق} =2{يومان فيهما سجلات ضمن هذا النطاق} few{{count} أيام فيها سجلات ضمن هذا النطاق} many{{count} يومًا فيها سجلات ضمن هذا النطاق} other{{count} يوم فيها سجلات ضمن هذا النطاق}}",
   "@nehirChangesRecordDays": {
     "placeholders": {
       "count": {
@@ -5991,8 +6013,8 @@
       }
     }
   },
-  "nehirChangesSourceRecords": "Source: measurement records",
-  "nehirChangesSourcePairDays": "{count, plural, =1{Source: 1 shared day} other{Source: {count} shared days}}",
+  "nehirChangesSourceRecords": "المصدر: سجلات القياسات",
+  "nehirChangesSourcePairDays": "{count, plural, =1{المصدر: يوم مشترك واحد} =2{المصدر: يومان مشتركان} few{المصدر: {count} أيام مشتركة} many{المصدر: {count} يومًا مشتركًا} other{المصدر: {count} يوم مشترك}}",
   "@nehirChangesSourcePairDays": {
     "placeholders": {
       "count": {
@@ -6000,13 +6022,38 @@
       }
     }
   },
-  "nehirChangesConfCounted": "Confidence: counted from records",
-  "nehirChangesConfStrong": "Confidence: high",
-  "nehirChangesConfCandidate": "Confidence: candidate",
-  "nehirChangesRelationLabel": "Possible relation (not causal)",
-  "nehirChangesNoDiff": "Comparison with the previous range is not available yet; only what can be counted from records is shown here.",
-  "nehirChangesEmpty": "No records to show in this range. They appear here as you add records.",
-  "nehirChangesMismatchLabel": "Inconsistency",
+  "nehirChangesConfCounted": "الثقة: محسوبة من السجلات",
+  "nehirChangesConfStrong": "الثقة: عالية",
+  "nehirChangesConfCandidate": "الثقة: مرشّحة",
+  "nehirChangesRelationLabel": "علاقة محتملة (ليست سببية)",
+  "nehirChangesNoDiff": "المقارنة مع النطاق السابق غير متاحة بعد؛ يظهر هنا فقط ما يمكن عدّه من السجلات.",
+  "nehirChangesEmpty": "لا توجد سجلات لعرضها في هذا النطاق. ستظهر هنا عند إضافة سجلات.",
+  "nehirChangesMismatchLabel": "تناقض",
+  "lifeStringsChatAdd": "أضف في الدردشة",
+  "lifeStringsChatReply": "ردّ في الدردشة",
+  "lifeStringsChatFix": "صحّح في الدردشة",
+  "lifeStringsChatAsk": "اسأل في الدردشة",
+  "lifeStringsNotMedical": "هذه ليست نصيحة طبية.",
+  "lifeStringsNotInvestment": "هذه ليست نصيحة استثمارية.",
+  "lifeStringsCorrelationNote": "الأنماط ارتباطات وليست أسبابًا. ليست تشخيصًا ولا نصيحة، بل إشارة تستحق المتابعة.",
+  "lifeStringsToday": "اليوم",
+  "lifeStringsGoalsLabel": "أهداف اليوم",
+  "lifeStringsSearch": "بحث",
+  "lifeStringsTasksProgress": "المهام المنجزة {pct}%",
+  "lifeStringsTasksName": "المهام اليومية",
+  "lifeStringsWaterName": "الماء",
+  "lifeStringsCaloriesIn": "السعرات المتناولة",
+  "lifeStringsTasksValue": "{done} / {total} مهام",
+  "lifeStringsRoutines": "الروتينات",
+  "lifeStringsRoutinesDone": "{done} / {total} مكتملة",
+  "lifeStringsRoutinesEmpty": "لا توجد روتينات بعد.",
+  "lifeStringsTasksTitle": "مهام اليوم",
+  "lifeStringsDiscover": "استكشف",
+  "lifeStringsAreaCount": "المجالات: {n}",
+  "lifeStringsInsights": "رؤى",
+  "lifeStringsPatternsTag": "نمط",
+  "lifeStringsInsightTag": "رؤية",
+  "lifeStringsSuggestionTag": "اقتراح",
   "financeForecastTitle": "الأيام الـ30/90 القادمة",
   "financeForecastRowSub": "تقدير من سجلاتك",
   "financeForecastRange30": "30 يومًا",
@@ -6093,7 +6140,7 @@
   "chatKindRecord": "سجل",
   "chatExampleWater": "drank 500 ml water",
   "chatExampleSleep": "slept 7 hours",
-  "chatExampleExpense": "120 TL groceries",
+  "chatExampleExpense": "120 TL بقالة",
   "chatExampleIncome": "3000 TL salary",
   "chatExampleMood": "mood 4",
   "chatAskAmount": "أحتاج إلى الكمية الدقيقة لتسجيل ذلك ({names}). لم أحفظ أي سجل؛ هل يمكنك كتابته مجددًا مع الكمية؟ مثال: {example}",
@@ -6336,11 +6383,142 @@
   "consentCardClassHealth": "الصحة",
   "consentCardClassFinance": "المالية",
   "consentCardClassRelationships": "العلاقات",
+  "settingsGroupAccount": "الحساب",
+  "settingsGroupMyData": "بياناتي",
+  "settingsGroupPrivacyConsent": "الخصوصية والموافقة",
+  "settingsGroupAppearanceLanguage": "المظهر واللغة",
+  "settingsGroupSubscription": "الاشتراك",
+  "nehirTabToday": "اليوم",
+  "nehirTabDiscover": "استكشف",
+  "nehirTabInsights": "رؤى",
+  "nehirTabMe": "أنا",
+  "nehirZoomLabel": "العرض",
+  "nehirZoomDay": "يوم",
+  "nehirZoomWeek": "أسبوع",
+  "nehirZoomMonth": "شهر",
+  "nehirTodayButton": "اليوم",
+  "nehirGoToDate": "الانتقال إلى تاريخ",
+  "nehirPastInfo": "يوم مضى: للعرض فقط. إكمال/تخطي متاح لليوم الحالي فقط.",
+  "nehirFutureInfo": "يوم قادم: للعرض فقط. إكمال/تخطي متاح لليوم الحالي فقط.",
+  "nehirStatusPlanned": "مخطَّط",
+  "nehirStatusDetected": "تم الرصد · بانتظار التأكيد",
+  "nehirStatusConfirmed": "مؤكَّد",
+  "nehirStatusDone": "تم",
+  "nehirStatusDevice": "من الجهاز",
+  "nehirStatusSkipped": "تم التخطي",
+  "nehirStatusPrefix": "الحالة",
+  "nehirComplete": "إكمال",
+  "nehirSkip": "تخطي",
+  "nehirGroupUntimed": "في أي وقت",
+  "nehirEmptyDay": "لا يوجد شيء مسجَّل لهذا اليوم",
+  "nehirEmptyDayHint": "سيظهر هنا عندما تضيف روتينًا أو تؤكد سجلًا.",
+  "nehirEmptyWeek": "لا يوجد شيء مسجَّل هذا الأسبوع",
+  "nehirLoadError": "تعذّرت قراءة السجلات",
+  "nehirSourceManual": "أدخلته بنفسك",
+  "nehirSourceImport": "مستورد",
+  "nehirSourceHealth": "بيانات صحية",
+  "nehirSourceCalendar": "التقويم",
+  "nehirSourcePhoto": "صورة",
+  "nehirSourceAi": "مستخرج من نص",
+  "nehirSourcePrefix": "المصدر",
+  "nehirRoutineSource": "روتين",
+  "nehirAreasTitle": "المجالات",
+  "nehirAreaFinance": "المال",
+  "nehirAreaHealth": "الصحة",
+  "nehirAreaEducation": "التعليم والعمل",
+  "nehirAreaLife": "الحياة",
+  "nehirAreaAssets": "الأصول",
+  "nehirKindExpense": "مصروف",
+  "nehirKindIncome": "دخل",
+  "nehirKindWater": "ماء",
+  "nehirKindSleep": "نوم",
+  "nehirKindCaffeine": "كافيين",
+  "nehirKindWorkout": "تمرين",
+  "nehirKindSteps": "خطوات",
+  "nehirKindMood": "مزاج",
+  "nehirKindBill": "فاتورة",
+  "nehirKindAppointment": "موعد",
+  "nehirKindWarranty": "ضمان",
+  "nehirKindReceipt": "إيصال",
+  "nehirKindUnknown": "غير مفهوم",
+  "nehirInputHint": "احكِ أو اسأل…",
+  "nehirSend": "إرسال",
+  "nehirNotUnderstood": "لم أفهم ذلك. اكتب سجلًا (مثال: \"450 TL at the market today\") أو سؤالًا (مثال: \"my bills in the next 14 days?\").",
+  "nehirOutOfScope": "لا أستطيع الإجابة عن ذلك من سجلاتك المحلية. يمكنك السؤال فقط عن الفواتير والمواعيد والضمانات المؤكَّدة.",
+  "nehirClose": "إغلاق",
+  "nehirAnswerSources": "السجلات المصدر",
+  "nehirAskedLabel": "سؤالك",
+  "nehirNoWriteNote": "لم يُحفظ السؤال.",
+  "nehirPendingTitle": "{n} بانتظار التأكيد",
+  "@nehirPendingTitle": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "nehirPendingNote": "المسودات ليست سجلات: ما لم تؤكدها لا تدخل في أي ملخص. وتبقى عند إغلاق التطبيق.",
+  "nehirUnderstood": "ما فهمته",
+  "nehirFieldKind": "النوع",
+  "nehirFieldAmount": "المبلغ",
+  "nehirFieldDate": "التاريخ",
+  "nehirDateMissing": "التاريخ؟ (لم يُختر)",
+  "nehirDateAskHint": "هذا النوع يحتاج إلى تاريخ؛ اختره عبر تصحيح.",
+  "nehirDateIsSelectedDay": "اليوم المحدد",
+  "nehirTimeNote": "لا يُحفظ الوقت بشكل منفصل؛ يبقى في النص الأصلي.",
+  "nehirConfirm": "تأكيد",
+  "nehirFix": "تصحيح",
+  "nehirDiscard": "تجاهل",
+  "nehirCheckedLabel": "راجعته وهو صحيح",
+  "nehirLowConfidence": "ثقة منخفضة: راجع المبلغ والتاريخ.",
+  "nehirDetectedNotDone": "تم رصده فقط؛ ليس سجلًا حتى تؤكده.",
+  "nehirTwinTitle": "يوجد سجل مشابه بالفعل.",
+  "nehirTwinAdd": "أضف على أي حال",
+  "nehirSavedDuplicate": "هذا السجل موجود مسبقًا؛ لم تتم كتابته مرة أخرى.",
+  "nehirRejectedWrite": "تعذّر الحفظ (قيمة غير صالحة). لم يُحفظ شيء.",
+  "nehirCurrencyMismatch": "العملة لا تطابق ملفك الشخصي؛ لم يُحفظ شيء.",
+  "nehirCurrencyUnclear": "لم يتم التعرف على العملة (المدعومة: TRY وUSD وEUR)؛ لن يُحفظ. استخدم تصحيح لتغيير النص.",
+  "nehirCurrencyMismatchDetail": "نصك يذكر {textCode} وملفك الشخصي {profileCode}؛ لن يُحفظ ما لم تتغير الوحدة. استخدم تصحيح لتغيير المبلغ أو النص.",
+  "@nehirCurrencyMismatchDetail": {
+    "placeholders": {
+      "textCode": {
+        "type": "String"
+      },
+      "profileCode": {
+        "type": "String"
+      }
+    }
+  },
+  "nehirWriteError": "حدث خطأ؛ تم التراجع عن السجل.",
+  "nehirSavedOk": "تم الحفظ.",
+  "nehirFutureMeasureNote": "لا سجلات في يوم قادم، بل خطط فقط: لا يُحفظ مصروف أو قياس فعلي في يوم قادم. اختر اليوم أو يومًا مضى.",
+  "nehirWillBeSavedOn": "سيُحفظ في {target}.",
+  "@nehirWillBeSavedOn": {
+    "placeholders": {
+      "target": {
+        "type": "String"
+      }
+    }
+  },
+  "nehirFixTitle": "تصحيح السجل",
+  "nehirAmountField": "المبلغ / القيمة",
+  "nehirPickDate": "اختر التاريخ",
+  "nehirSave": "حفظ",
+  "nehirInvalidAmount": "أدخل رقمًا صالحًا.",
+  "nehirDetailTitle": "تفاصيل السجل",
+  "nehirDetailRaw": "النص الأصلي",
+  "nehirDetailConfirmedAt": "وقت التأكيد",
+  "nehirDetailConfidence": "الثقة",
+  "nehirDetailEdits": "سجل التصحيحات",
+  "nehirDetailNoEdits": "لا تصحيحات",
+  "nehirCellRecords": "{count, plural, =0{لا سجلات} =1{سجل واحد} one{سجل واحد} two{سجلان} few{{count} سجلات} many{{count} سجلًا} other{{count} سجل}}",
   "@consentCardBody": {
     "placeholders": {
       "classes": {
         "type": "String"
       }
     }
-  }
+  },
+  "appFailureRateLimitedActionAfter": "{seconds, plural, zero{حاول مرة أخرى بعد نحو {seconds} ثانية.} one{حاول مرة أخرى بعد نحو ثانية واحدة.} two{حاول مرة أخرى بعد نحو ثانيتين.} few{حاول مرة أخرى بعد نحو {seconds} ثوانٍ.} many{حاول مرة أخرى بعد نحو {seconds} ثانية.} other{حاول مرة أخرى بعد نحو {seconds} ثانية.}}",
+  "onb2WaterCupSemantics": "{water}، {amount} مل"
 }

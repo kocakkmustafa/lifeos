@@ -1,5 +1,6 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
+
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -200,6 +201,32 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get nightThemeHelp => 'Sistem, cihazınızın görünümünü takip eder.';
+
+  @override
+  String get ageGateTitle => 'Başlamadan önce';
+
+  @override
+  String get ageGateIntro =>
+      'Doğum yılını ve ayını söyle. Bu kontrolün yalnız sonucunu saklarız, doğum tarihini asla.';
+
+  @override
+  String get ageGateYearLabel => 'Doğum yılı';
+
+  @override
+  String get ageGateMonthLabel => 'Doğum ayı';
+
+  @override
+  String get ageGateContinue => 'Devam';
+
+  @override
+  String get ageGateLockedTitle => 'LifeOS şu an senin için uygun değil';
+
+  @override
+  String get ageGateLockedBody =>
+      'Dürüst olduğun için teşekkürler. LifeOS yetişkinler için yapıldı, bu yüzden uygulamayı senin için açamıyoruz. Bu cihazdaki hiçbir şey silinmedi ve verilerini istediğin zaman dışa aktarabilirsin.';
+
+  @override
+  String get ageGateExportData => 'Verilerimi dışa aktar';
 
   @override
   String get health => 'Sağlık';
@@ -419,6 +446,31 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String get brainInsightNotCausation =>
       'Korelasyon, nedensellik değil — teşhis değil, izlemeye değer bir sinyal.';
+
+  @override
+  String get brainInsightConfHigh => 'Yüksek güven';
+
+  @override
+  String get brainInsightConfMedium => 'Orta güven';
+
+  @override
+  String get brainInsightConfLow => 'Düşük güven';
+
+  @override
+  String get brainInsightConfUncertain => 'Belirsiz';
+
+  @override
+  String brainInsightConfDays(Object n) {
+    return '$n gün veri';
+  }
+
+  @override
+  String brainInsightConfInsufficient(Object n) {
+    return 'Yetersiz veri ($n gün) — ilişki iddia edilmez';
+  }
+
+  @override
+  String get brainInsightConfNotCausationShort => 'İlişki, neden değil';
 
   @override
   String brainInsightSentenceLaggedPositive(Object a, Object b) {
@@ -1767,10 +1819,10 @@ class AppLocalizationsTr extends AppLocalizations {
   }
 
   @override
-  String get educationTrackerDetailAppBarFallback => 'Eğitim · Takipçi';
+  String get educationTrackerDetailAppBarFallback => 'Eğitim · Ölçüm';
 
   @override
-  String get educationTrackerDetailNotFound => 'Takipçi bulunamadı.';
+  String get educationTrackerDetailNotFound => 'Ölçüm bulunamadı.';
 
   @override
   String get educationTrackerDetailCurrentProgress => 'GÜNCEL İLERLEME';
@@ -1799,7 +1851,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get educationTrackerDetailDeadline => 'Son tarih';
 
   @override
-  String get educationTrackerDetailHealthScore => 'TAKİPÇİ SAĞLIK PUANI';
+  String get educationTrackerDetailHealthScore => 'ÖLÇÜM SAĞLIK PUANI';
 
   @override
   String educationTrackerDetailScore(Object score) {
@@ -5219,7 +5271,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get settingsRowCategoriesSub => 'Aktif + arşivli takip kategorileri';
 
   @override
-  String get settingsRowTrackersTitle => 'Özel izleyiciler';
+  String get settingsRowTrackersTitle => 'Özel ölçümler';
 
   @override
   String get settingsRowTrackersSub =>
@@ -5289,7 +5341,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String syncBackupsRestored(Object restored, Object skipped) {
-    return '$restored kayıt geri yüklendi, $skipped atlandı (kalıcı silinmiş ya da izleyicisi yok).';
+    return '$restored kayıt geri yüklendi, $skipped atlandı (kalıcı silinmiş ya da ölçümü yok).';
   }
 
   @override
@@ -7891,7 +7943,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get pw2RowRoutines => 'Aktif rutin';
 
   @override
-  String get pw2RowTrackers => 'Özel izleyici';
+  String get pw2RowTrackers => 'Özel ölçüm';
 
   @override
   String get pw2RowAiJournal =>
@@ -7954,6 +8006,9 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get pw2GoPro => 'Premium\'a geç';
+
+  @override
+  String get pw2AlreadyPremium => 'Zaten Premium\'sun';
 
   @override
   String get pw2GoPlus => 'Plus\'a geç';
@@ -9377,10 +9432,10 @@ class AppLocalizationsTr extends AppLocalizations {
   String get educationAnalyticsUnitDays => 'gün';
 
   @override
-  String get trackersTitle => 'İzleyiciler';
+  String get trackersTitle => 'Ölçümler';
 
   @override
-  String get trackersAddTooltip => 'İzleyici ekle';
+  String get trackersAddTooltip => 'Ölçüm ekle';
 
   @override
   String get trackersSegmentActive => 'Etkin';
@@ -9389,10 +9444,10 @@ class AppLocalizationsTr extends AppLocalizations {
   String get trackersSegmentArchived => 'Arşivlenmiş';
 
   @override
-  String get trackersEmptyActive => 'Henüz izleyici yok.';
+  String get trackersEmptyActive => 'Henüz ölçüm yok.';
 
   @override
-  String get trackersEmptyArchived => 'Arşivlenmiş izleyici yok.';
+  String get trackersEmptyArchived => 'Arşivlenmiş ölçüm yok.';
 
   @override
   String get trackersMenuEdit => 'Düzenle';
@@ -9422,10 +9477,10 @@ class AppLocalizationsTr extends AppLocalizations {
   String get trackersInvalidTarget => 'Geçersiz hedef değeri';
 
   @override
-  String get trackersSheetNewTitle => 'Yeni İzleyici';
+  String get trackersSheetNewTitle => 'Yeni Ölçüm';
 
   @override
-  String get trackersSheetEditTitle => 'İzleyiciyi Düzenle';
+  String get trackersSheetEditTitle => 'Ölçümü Düzenle';
 
   @override
   String get trackersFieldTitle => 'Başlık';
@@ -9564,13 +9619,13 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get trackerDetailRestoreExplanation =>
-      'Geri yükleme, aynı değer, tarih ve notu bu takipçiye yeniden ekler.';
+      'Geri yükleme, aynı değer, tarih ve notu bu ölçüme yeniden ekler.';
 
   @override
-  String get trackerDetailTitle => 'İzleyici';
+  String get trackerDetailTitle => 'Ölçüm';
 
   @override
-  String get trackerDetailNotFound => 'İzleyici bulunamadı';
+  String get trackerDetailNotFound => 'Ölçüm bulunamadı';
 
   @override
   String get trackerDetailAddEntryTooltip => 'Kayıt ekle';
@@ -9589,7 +9644,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get trackerDetailDeleteDialogBody =>
-      'Bu, kaydı izleyicinizden kaldıracak.';
+      'Bu, kaydı ölçümünüzden kaldıracak.';
 
   @override
   String get trackerDetailButtonCancel => 'İptal';
@@ -9727,7 +9782,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get archiveDeleteOneBody =>
-      'Bu işlem geri alınamaz. Bu izleyici, kayıtları ve planları silinecek. Buluttan silme bağlantı gerektirir ve doğrulanana kadar beklemede kalır.';
+      'Bu işlem geri alınamaz. Bu ölçüm, kayıtları ve planları silinecek. Buluttan silme bağlantı gerektirir ve doğrulanana kadar beklemede kalır.';
 
   @override
   String archiveDeleteManyTitle(int count) {
@@ -9736,7 +9791,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get archiveDeleteManyBody =>
-      'Bu işlem geri alınamaz. Bu izleyiciler, kayıtları ve planları silinecek. Buluttan silme bağlantı gerektirir ve doğrulanana kadar beklemede kalır.';
+      'Bu işlem geri alınamaz. Bu ölçümler, kayıtları ve planları silinecek. Buluttan silme bağlantı gerektirir ve doğrulanana kadar beklemede kalır.';
 
   @override
   String get archiveRemotePending =>
@@ -11318,7 +11373,7 @@ class AppLocalizationsTr extends AppLocalizations {
       'Kaydedilemedi — metnin kutuda duruyor, tekrar dene.';
 
   @override
-  String get paywallLabelTrackers => 'Takipçiler';
+  String get paywallLabelTrackers => 'Ölçümler';
 
   @override
   String get paywallLabelCrossDomain => 'Alanlar Arası İçgörüler';
@@ -11759,7 +11814,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get routerMissingDateParam => 'Eksik tarih parametresi';
 
   @override
-  String get routerMissingTrackerId => 'Eksik izleyici ID\'si';
+  String get routerMissingTrackerId => 'Eksik ölçüm kimliği';
 
   @override
   String get routerMissingTaskId => 'Eksik görev ID\'si';
@@ -12631,6 +12686,14 @@ class AppLocalizationsTr extends AppLocalizations {
       'Bu metnin önceki işlem sonucu bilinmediği için yeniden gönderilemez. Metniniz korundu. İnceleme için destekle iletişime geçin veya manuel kayıt ekleyin.';
 
   @override
+  String get aiGatewayModelRefused =>
+      'AI bu isteği yanıtlamadı. Metniniz korundu. Manuel giriş yapabilirsiniz.';
+
+  @override
+  String get aiGatewayModelOutputInvalid =>
+      'AI\'ın yanıtı kullanılamadı. Metniniz korundu. Daha sonra yeniden deneyebilir veya manuel giriş yapabilirsiniz.';
+
+  @override
   String get supportSummaryTitle => 'Destek özeti';
 
   @override
@@ -13369,6 +13432,20 @@ class AppLocalizationsTr extends AppLocalizations {
   String get memoryItemAmount => 'Tutar';
 
   @override
+  String get settingsStreakShowTitle => 'Serileri göster';
+
+  @override
+  String get settingsStreakShowSub =>
+      'Varsayılan olarak kapalı. Tek kaçırılan gün seriyi bozmaz.';
+
+  @override
+  String get settingsStreakPauseTitle => 'Serileri duraklat';
+
+  @override
+  String get settingsStreakPauseSub =>
+      'Duraklatılan günler seriyi ne bozar ne de sayılır. Sürdürmek için kapat.';
+
+  @override
   String get todayFocusTitle => 'Bugün odak alanları';
 
   @override
@@ -13684,6 +13761,90 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get nehirChangesMismatchLabel => 'Tutarsızlık';
+
+  @override
+  String get lifeStringsChatAdd => 'Sohbette ekle';
+
+  @override
+  String get lifeStringsChatReply => 'Sohbette yanıtla';
+
+  @override
+  String get lifeStringsChatFix => 'Sohbette düzelt';
+
+  @override
+  String get lifeStringsChatAsk => 'Sohbette sor';
+
+  @override
+  String get lifeStringsNotMedical => 'Bu bir tıbbi tavsiye değildir.';
+
+  @override
+  String get lifeStringsNotInvestment => 'Yatırım tavsiyesi değildir.';
+
+  @override
+  String get lifeStringsCorrelationNote =>
+      'Örüntüler korelasyondur, nedensellik değil. Teşhis ya da tavsiye değil, izlemeye değer bir sinyal.';
+
+  @override
+  String get lifeStringsToday => 'Bugün';
+
+  @override
+  String get lifeStringsGoalsLabel => 'Günün hedefleri';
+
+  @override
+  String get lifeStringsSearch => 'Ara';
+
+  @override
+  String lifeStringsTasksProgress(int pct) {
+    return 'İş tamamlama %$pct';
+  }
+
+  @override
+  String get lifeStringsTasksName => 'Günlük işler';
+
+  @override
+  String get lifeStringsWaterName => 'Su';
+
+  @override
+  String get lifeStringsCaloriesIn => 'Alınan kalori';
+
+  @override
+  String lifeStringsTasksValue(int done, int total) {
+    return '$done / $total iş';
+  }
+
+  @override
+  String get lifeStringsRoutines => 'Rutinler';
+
+  @override
+  String lifeStringsRoutinesDone(int done, int total) {
+    return '$done / $total tamam';
+  }
+
+  @override
+  String get lifeStringsRoutinesEmpty => 'Henüz rutin yok.';
+
+  @override
+  String get lifeStringsTasksTitle => 'Bugünün görevleri';
+
+  @override
+  String get lifeStringsDiscover => 'Keşfet';
+
+  @override
+  String lifeStringsAreaCount(int n) {
+    return '$n alan';
+  }
+
+  @override
+  String get lifeStringsInsights => 'İçgörü';
+
+  @override
+  String get lifeStringsPatternsTag => 'Örüntü';
+
+  @override
+  String get lifeStringsInsightTag => 'İçgörü';
+
+  @override
+  String get lifeStringsSuggestionTag => 'Öneri';
 
   @override
   String get financeForecastTitle => 'Önümüzdeki 30/90 gün';
@@ -14607,4 +14768,361 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get consentCardClassRelationships => 'ilişki';
+
+  @override
+  String get settingsGroupAccount => 'Hesap';
+
+  @override
+  String get settingsGroupMyData => 'Verilerim';
+
+  @override
+  String get settingsGroupPrivacyConsent => 'Gizlilik ve rıza';
+
+  @override
+  String get settingsGroupAppearanceLanguage => 'Görünüm ve dil';
+
+  @override
+  String get settingsGroupSubscription => 'Abonelik';
+
+  @override
+  String get nehirTabToday => 'Bugün';
+
+  @override
+  String get nehirTabDiscover => 'Keşfet';
+
+  @override
+  String get nehirTabInsights => 'İçgörü';
+
+  @override
+  String get nehirTabMe => 'Ben';
+
+  @override
+  String get nehirZoomLabel => 'Görünüm';
+
+  @override
+  String get nehirZoomDay => 'Gün';
+
+  @override
+  String get nehirZoomWeek => 'Hafta';
+
+  @override
+  String get nehirZoomMonth => 'Ay';
+
+  @override
+  String get nehirTodayButton => 'Bugün';
+
+  @override
+  String get nehirGoToDate => 'Tarihe git';
+
+  @override
+  String get nehirPastInfo =>
+      'Geçmiş gün: yalnız görüntüleme. Tamamla/Atla bugün için açıktır.';
+
+  @override
+  String get nehirFutureInfo =>
+      'Gelecek gün: yalnız görüntüleme. Tamamla/Atla bugün için açıktır.';
+
+  @override
+  String get nehirStatusPlanned => 'Planlanan';
+
+  @override
+  String get nehirStatusDetected => 'Algılandı · onay bekliyor';
+
+  @override
+  String get nehirStatusConfirmed => 'Onaylı';
+
+  @override
+  String get nehirStatusDone => 'Gerçekleşen';
+
+  @override
+  String get nehirStatusDevice => 'Cihazdan';
+
+  @override
+  String get nehirStatusSkipped => 'Atlandı';
+
+  @override
+  String get nehirStatusPrefix => 'Durum';
+
+  @override
+  String get nehirComplete => 'Tamamla';
+
+  @override
+  String get nehirSkip => 'Atla';
+
+  @override
+  String get nehirGroupUntimed => 'Gün içi';
+
+  @override
+  String get nehirEmptyDay => 'Bu gün için kayıt yok';
+
+  @override
+  String get nehirEmptyDayHint =>
+      'Bir rutin eklediğinde ya da bir kaydı onayladığında burada görünür.';
+
+  @override
+  String get nehirEmptyWeek => 'Bu hafta kayıt yok';
+
+  @override
+  String get nehirLoadError => 'Kayıtlar okunamadı';
+
+  @override
+  String get nehirSourceManual => 'Elle girildi';
+
+  @override
+  String get nehirSourceImport => 'İçe aktarıldı';
+
+  @override
+  String get nehirSourceHealth => 'Sağlık verisi';
+
+  @override
+  String get nehirSourceCalendar => 'Takvim';
+
+  @override
+  String get nehirSourcePhoto => 'Fotoğraf';
+
+  @override
+  String get nehirSourceAi => 'Metinden ayrıştırıldı';
+
+  @override
+  String get nehirSourcePrefix => 'Kaynak';
+
+  @override
+  String get nehirRoutineSource => 'Rutin';
+
+  @override
+  String get nehirAreasTitle => 'Alanlar';
+
+  @override
+  String get nehirAreaFinance => 'Finans';
+
+  @override
+  String get nehirAreaHealth => 'Sağlık';
+
+  @override
+  String get nehirAreaEducation => 'Eğitim ve İş';
+
+  @override
+  String get nehirAreaLife => 'Yaşam';
+
+  @override
+  String get nehirAreaAssets => 'Varlıklar';
+
+  @override
+  String get nehirKindExpense => 'Harcama';
+
+  @override
+  String get nehirKindIncome => 'Gelir';
+
+  @override
+  String get nehirKindWater => 'Su';
+
+  @override
+  String get nehirKindSleep => 'Uyku';
+
+  @override
+  String get nehirKindCaffeine => 'Kafein';
+
+  @override
+  String get nehirKindWorkout => 'Egzersiz';
+
+  @override
+  String get nehirKindSteps => 'Adım';
+
+  @override
+  String get nehirKindMood => 'Ruh hâli';
+
+  @override
+  String get nehirKindBill => 'Fatura';
+
+  @override
+  String get nehirKindAppointment => 'Randevu';
+
+  @override
+  String get nehirKindWarranty => 'Garanti';
+
+  @override
+  String get nehirKindReceipt => 'Dekont / fiş';
+
+  @override
+  String get nehirKindUnknown => 'Anlaşılamadı';
+
+  @override
+  String get nehirInputHint => 'Anlat ya da sor…';
+
+  @override
+  String get nehirSend => 'Gönder';
+
+  @override
+  String get nehirNotUnderstood =>
+      'Bunu anlayamadım. Bir kayıt (ör. \"bugün markete 450 TL\") ya da bir soru (ör. \"önümüzdeki 14 günde faturalarım?\") yazabilirsin.';
+
+  @override
+  String get nehirOutOfScope =>
+      'Bunu yerel kayıtlarından yanıtlayamıyorum. Yalnız onayladığın fatura, randevu ve garanti kayıtlarını sorabilirsin.';
+
+  @override
+  String get nehirClose => 'Kapat';
+
+  @override
+  String get nehirAnswerSources => 'Kaynak kayıtlar';
+
+  @override
+  String get nehirAskedLabel => 'Sorun';
+
+  @override
+  String get nehirNoWriteNote => 'Soru kayda dönüşmedi.';
+
+  @override
+  String nehirPendingTitle(int n) {
+    return 'Onay bekleyen $n';
+  }
+
+  @override
+  String get nehirPendingNote =>
+      'Taslaklar kayıt değildir; onaylayana kadar hiçbir özete girmez. Uygulama kapanınca kalır.';
+
+  @override
+  String get nehirUnderstood => 'Anladığım';
+
+  @override
+  String get nehirFieldKind => 'Tür';
+
+  @override
+  String get nehirFieldAmount => 'Tutar';
+
+  @override
+  String get nehirFieldDate => 'Tarih';
+
+  @override
+  String get nehirDateMissing => 'Tarih? (seçilmedi)';
+
+  @override
+  String get nehirDateAskHint => 'Bu tür için tarih gerekli; Düzelt ile seç.';
+
+  @override
+  String get nehirDateIsSelectedDay => 'seçili gün';
+
+  @override
+  String get nehirTimeNote => 'Saat ayrı saklanmaz; ham metinde kalır.';
+
+  @override
+  String get nehirConfirm => 'Onayla';
+
+  @override
+  String get nehirFix => 'Düzelt';
+
+  @override
+  String get nehirDiscard => 'Vazgeç';
+
+  @override
+  String get nehirCheckedLabel => 'Kontrol ettim, doğru';
+
+  @override
+  String get nehirLowConfidence => 'Düşük güven: tutarı ve tarihi kontrol et.';
+
+  @override
+  String get nehirDetectedNotDone =>
+      'Yalnız algılandı; onaylayana kadar kayıt değildir.';
+
+  @override
+  String get nehirTwinTitle => 'Benzer bir kayıt zaten var.';
+
+  @override
+  String get nehirTwinAdd => 'Yine de ekle';
+
+  @override
+  String get nehirSavedDuplicate => 'Bu kayıt zaten vardı; tekrar yazılmadı.';
+
+  @override
+  String get nehirRejectedWrite =>
+      'Kayıt yazılamadı (değer geçersiz). Hiçbir şey kaydedilmedi.';
+
+  @override
+  String get nehirCurrencyMismatch =>
+      'Para birimi profilindekiyle uyuşmuyor; kayıt yazılmadı.';
+
+  @override
+  String get nehirCurrencyUnclear =>
+      'Para birimi anlaşılamadı (desteklenen: TRY, USD, EUR); kayıt yazılmaz. Düzelt ile metni değiştir.';
+
+  @override
+  String nehirCurrencyMismatchDetail(String textCode, String profileCode) {
+    return 'Metinde $textCode, profilin $profileCode; birimi değiştirmeden kaydedilmez. Düzelt ile tutarı ya da metni değiştir.';
+  }
+
+  @override
+  String get nehirWriteError => 'Yazarken hata oldu; kayıt geri alındı.';
+
+  @override
+  String get nehirSavedOk => 'Kaydedildi.';
+
+  @override
+  String get nehirFutureMeasureNote =>
+      'Gelecek güne kayıt yok, yalnız plan: gerçekleşen harcama/ölçüm gelecek güne yazılmaz. Bugünü ya da geçmiş bir günü seç.';
+
+  @override
+  String nehirWillBeSavedOn(String target) {
+    return '$target gününe kaydedilecek.';
+  }
+
+  @override
+  String get nehirFixTitle => 'Kaydı düzelt';
+
+  @override
+  String get nehirAmountField => 'Tutar / değer';
+
+  @override
+  String get nehirPickDate => 'Tarih seç';
+
+  @override
+  String get nehirSave => 'Kaydet';
+
+  @override
+  String get nehirInvalidAmount => 'Geçerli bir sayı gir.';
+
+  @override
+  String get nehirDetailTitle => 'Kayıt ayrıntısı';
+
+  @override
+  String get nehirDetailRaw => 'Ham metin';
+
+  @override
+  String get nehirDetailConfirmedAt => 'Onay zamanı';
+
+  @override
+  String get nehirDetailConfidence => 'Güven';
+
+  @override
+  String get nehirDetailEdits => 'Düzeltme geçmişi';
+
+  @override
+  String get nehirDetailNoEdits => 'Düzeltme yok';
+
+  @override
+  String nehirCellRecords(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count kayıt',
+      one: '1 kayıt',
+      zero: 'kayıt yok',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String appFailureRateLimitedActionAfter(int seconds) {
+    String _temp0 = intl.Intl.pluralLogic(
+      seconds,
+      locale: localeName,
+      other: 'Yaklaşık $seconds saniye sonra tekrar dene.',
+      one: 'Yaklaşık $seconds saniye sonra tekrar dene.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String onb2WaterCupSemantics(String water, String amount) {
+    return '$water, $amount ml';
+  }
 }

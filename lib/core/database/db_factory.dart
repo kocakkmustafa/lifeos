@@ -20,7 +20,7 @@ import 'package:lifeos/core/error/error_handler.dart';
 
 /// Current Drift schema version (AppDatabase.schemaVersion); lives here so the
 /// pre-open migration guard can know the target without importing Drift.
-const appSchemaVersion = 24;
+const appSchemaVersion = 25;
 
 /// Single point of DB construction for the entire app.
 /// Returns a [LazyDatabase] that opens the encrypted SQLCipher DB.

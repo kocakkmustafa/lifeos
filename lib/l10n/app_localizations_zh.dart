@@ -1,5 +1,6 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
+
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -172,6 +173,31 @@ class AppLocalizationsZh extends AppLocalizations {
   String get nightThemeHelp => '跟随系统将使用设备的外观设置。';
 
   @override
+  String get ageGateTitle => '开始之前';
+
+  @override
+  String get ageGateIntro => '请告诉我们你的出生年份和月份。我们只保存这次核对的结果，绝不保存你的出生日期。';
+
+  @override
+  String get ageGateYearLabel => '出生年份';
+
+  @override
+  String get ageGateMonthLabel => '出生月份';
+
+  @override
+  String get ageGateContinue => '继续';
+
+  @override
+  String get ageGateLockedTitle => 'LifeOS 目前不适用于你';
+
+  @override
+  String get ageGateLockedBody =>
+      '感谢你的坦诚。LifeOS 面向成年人，所以我们无法为你打开应用。此设备上的任何内容都没有被删除，你可以随时导出自己的数据。';
+
+  @override
+  String get ageGateExportData => '导出我的数据';
+
+  @override
   String get health => '健康';
 
   @override
@@ -388,6 +414,31 @@ class AppLocalizationsZh extends AppLocalizations {
   String get brainInsightNotCausation => '这是相关性，而非因果关系——是值得观察的信号，不是诊断。';
 
   @override
+  String get brainInsightConfHigh => '置信度高';
+
+  @override
+  String get brainInsightConfMedium => '置信度中';
+
+  @override
+  String get brainInsightConfLow => '置信度低';
+
+  @override
+  String get brainInsightConfUncertain => '不确定';
+
+  @override
+  String brainInsightConfDays(Object n) {
+    return '$n天数据';
+  }
+
+  @override
+  String brainInsightConfInsufficient(Object n) {
+    return '数据不足（$n天）——不作关系判断';
+  }
+
+  @override
+  String get brainInsightConfNotCausationShort => '是关联，不是原因';
+
+  @override
   String brainInsightSentenceLaggedPositive(Object a, Object b) {
     return '“$a”较高的第二天，“$b”往往也较高。';
   }
@@ -527,7 +578,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get yourDataWhereBody =>
-      'LifeOS 将记录保存在此设备上。开启云端同步后，受支持的跟踪记录也会发送到你的账户。存储保护取决于平台和存储类型。';
+      'LifeOS 将记录保存在此设备上。开启云端同步后，受支持的测量记录也会发送到你的账户。存储保护取决于平台和存储类型。';
 
   @override
   String get yourDataAiTitle => 'AI 能看到什么';
@@ -541,7 +592,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get yourDataSyncBody =>
-      '在你为已登录账户开启之前，云端同步保持关闭。同步涵盖受支持的跟踪项目及记录，并非所有区域的完整备份。开启同步或外部数据源前，请先查看隐私详情。';
+      '在你为已登录账户开启之前，云端同步保持关闭。同步涵盖受支持的测量及记录，并非所有区域的完整备份。开启同步或外部数据源前，请先查看隐私详情。';
 
   @override
   String get yourDataProofTitle => '亲自查看';
@@ -1688,10 +1739,10 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get educationTrackerDetailAppBarFallback => '学习 · 跟踪项目';
+  String get educationTrackerDetailAppBarFallback => '学习 · 测量';
 
   @override
-  String get educationTrackerDetailNotFound => '未找到跟踪项目。';
+  String get educationTrackerDetailNotFound => '未找到测量。';
 
   @override
   String get educationTrackerDetailCurrentProgress => '当前进度';
@@ -1720,7 +1771,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get educationTrackerDetailDeadline => '截止日期';
 
   @override
-  String get educationTrackerDetailHealthScore => '跟踪项目健康评分';
+  String get educationTrackerDetailHealthScore => '测量健康评分';
 
   @override
   String educationTrackerDetailScore(Object score) {
@@ -5044,7 +5095,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settingsRowCategoriesSub => '使用中及已归档的追踪分类';
 
   @override
-  String get settingsRowTrackersTitle => '自定义追踪器';
+  String get settingsRowTrackersTitle => '自定义测量';
 
   @override
   String get settingsRowTrackersSub => '用自己的每日指标追踪任何事项';
@@ -5110,7 +5161,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String syncBackupsRestored(Object restored, Object skipped) {
-    return '已恢复 $restored 条记录，跳过 $skipped 条（已永久删除或缺少其追踪项）。';
+    return '已恢复 $restored 条记录，跳过 $skipped 条（已永久删除或缺少其测量）。';
   }
 
   @override
@@ -7634,7 +7685,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get pw2RowRoutines => '进行中的例行事项';
 
   @override
-  String get pw2RowTrackers => '自定义追踪器';
+  String get pw2RowTrackers => '自定义测量';
 
   @override
   String get pw2RowAiJournal => '可用时选择在线 AI 日记分析';
@@ -7695,6 +7746,9 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get pw2GoPro => '升级至 Premium';
+
+  @override
+  String get pw2AlreadyPremium => '你已是 Premium 用户';
 
   @override
   String get pw2GoPlus => '升级至 Plus';
@@ -8223,7 +8277,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get backupPartialScopeNotice =>
-      '仅包含追踪器分类、追踪器条目、追踪器计划、日记条目和删除记录。不包含模块数据库及其他应用数据。这不是完整的 LifeOS 备份。';
+      '仅包含测量分类、测量条目、测量计划、日记条目和删除记录。不包含模块数据库及其他应用数据。这不是完整的 LifeOS 备份。';
 
   @override
   String get backupLocalFileNotice =>
@@ -8347,7 +8401,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get privacySyncTitle => '同步（可选）';
 
   @override
-  String get privacySyncBody1 => '如果为已登录账户启用云同步，支持的追踪器和条目将复制到该账户。';
+  String get privacySyncBody1 => '如果为已登录账户启用云同步，支持的测量和条目将复制到该账户。';
 
   @override
   String get privacySyncBody2 => '同步并非完整备份。更新或删除可能替换各设备上的记录。';
@@ -9042,10 +9096,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get educationAnalyticsUnitDays => '天';
 
   @override
-  String get trackersTitle => '追踪器';
+  String get trackersTitle => '测量';
 
   @override
-  String get trackersAddTooltip => '添加追踪器';
+  String get trackersAddTooltip => '添加测量';
 
   @override
   String get trackersSegmentActive => '进行中';
@@ -9054,10 +9108,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get trackersSegmentArchived => '已归档';
 
   @override
-  String get trackersEmptyActive => '暂无追踪器。';
+  String get trackersEmptyActive => '暂无测量。';
 
   @override
-  String get trackersEmptyArchived => '没有已归档的追踪器。';
+  String get trackersEmptyArchived => '没有已归档的测量。';
 
   @override
   String get trackersMenuEdit => '编辑';
@@ -9087,10 +9141,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get trackersInvalidTarget => '无效目标值';
 
   @override
-  String get trackersSheetNewTitle => '新建追踪器';
+  String get trackersSheetNewTitle => '新建测量';
 
   @override
-  String get trackersSheetEditTitle => '编辑追踪器';
+  String get trackersSheetEditTitle => '编辑测量';
 
   @override
   String get trackersFieldTitle => '标题';
@@ -9227,13 +9281,13 @@ class AppLocalizationsZh extends AppLocalizations {
   String get trackerDetailRestoreEntry => '恢复';
 
   @override
-  String get trackerDetailRestoreExplanation => '恢复会将相同数值、日期和备注重新添加到此追踪器。';
+  String get trackerDetailRestoreExplanation => '恢复会将相同数值、日期和备注重新添加到此测量。';
 
   @override
-  String get trackerDetailTitle => '追踪器';
+  String get trackerDetailTitle => '测量';
 
   @override
-  String get trackerDetailNotFound => '未找到追踪器';
+  String get trackerDetailNotFound => '未找到测量';
 
   @override
   String get trackerDetailAddEntryTooltip => '添加记录';
@@ -9251,7 +9305,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get trackerDetailDeleteDialogTitle => '删除条目？';
 
   @override
-  String get trackerDetailDeleteDialogBody => '这将从追踪器中移除此条目。';
+  String get trackerDetailDeleteDialogBody => '这将从测量中移除此条目。';
 
   @override
   String get trackerDetailButtonCancel => '取消';
@@ -9388,7 +9442,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get archiveDeleteOneBody =>
-      '此操作无法撤销。此追踪器及其条目和计划将被删除。云端删除需要网络连接，确认前会保持待处理状态。';
+      '此操作无法撤销。此测量及其条目和计划将被删除。云端删除需要网络连接，确认前会保持待处理状态。';
 
   @override
   String archiveDeleteManyTitle(int count) {
@@ -9397,7 +9451,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get archiveDeleteManyBody =>
-      '此操作无法撤销。这些追踪器及其条目和计划将被删除。云端删除需要网络连接，确认前会保持待处理状态。';
+      '此操作无法撤销。这些测量及其条目和计划将被删除。云端删除需要网络连接，确认前会保持待处理状态。';
 
   @override
   String get archiveRemotePending => '云端删除尚未确认，请连接网络并重试。';
@@ -10901,7 +10955,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get lifeJournalSaveFailed => '无法保存，文本仍在输入框中，请重试。';
 
   @override
-  String get paywallLabelTrackers => '追踪器';
+  String get paywallLabelTrackers => '测量';
 
   @override
   String get paywallLabelCrossDomain => '跨领域洞察';
@@ -11320,7 +11374,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get routerMissingDateParam => '缺少日期参数';
 
   @override
-  String get routerMissingTrackerId => '缺少追踪器 ID';
+  String get routerMissingTrackerId => '缺少测量 ID';
 
   @override
   String get routerMissingTaskId => '缺少任务 ID';
@@ -12170,6 +12224,12 @@ class AppLocalizationsZh extends AppLocalizations {
       '此文本的上一次结果未知，因此无法再次发送。文本已保留。请联系支持核查，或手动添加记录。';
 
   @override
+  String get aiGatewayModelRefused => 'AI 未回应此请求。文本已保留。';
+
+  @override
+  String get aiGatewayModelOutputInvalid => 'AI 的回复无法使用。文本已保留，你可以稍后重试。';
+
+  @override
   String get supportSummaryTitle => '支持摘要';
 
   @override
@@ -12882,6 +12942,18 @@ class AppLocalizationsZh extends AppLocalizations {
   String get memoryItemAmount => '金额';
 
   @override
+  String get settingsStreakShowTitle => '显示连续记录';
+
+  @override
+  String get settingsStreakShowSub => '默认关闭。漏掉一天不会中断连续记录。';
+
+  @override
+  String get settingsStreakPauseTitle => '暂停连续记录';
+
+  @override
+  String get settingsStreakPauseSub => '暂停的日子既不会中断也不计入连续记录。关闭即可恢复。';
+
+  @override
   String get todayFocusTitle => '今日关注领域';
 
   @override
@@ -12912,33 +12984,33 @@ class AppLocalizationsZh extends AppLocalizations {
   String get todayFocusOnbTitle => '今日应优先显示什么？（可选）';
 
   @override
-  String get nehirAxisPast => 'Past';
+  String get nehirAxisPast => '过去';
 
   @override
-  String get nehirAxisNow => 'Now';
+  String get nehirAxisNow => '现在';
 
   @override
-  String get nehirAxisFuture => 'Upcoming';
+  String get nehirAxisFuture => '即将到来';
 
   @override
-  String get nehirAxisDayEnd => 'End of day';
+  String get nehirAxisDayEnd => '日终';
 
   @override
-  String get nehirAxisTimed => 'Timed';
+  String get nehirAxisTimed => '定时';
 
   @override
   String nehirTomorrowRows(int n) {
-    return 'Tomorrow · $n items';
+    return '明天 · $n 项';
   }
 
   @override
-  String get nehirTomorrowNone => 'Tomorrow · nothing planned';
+  String get nehirTomorrowNone => '明天 · 暂无安排';
 
   @override
-  String get nehirEmptyPlan => 'Nothing planned today.';
+  String get nehirEmptyPlan => '今天暂无安排。';
 
   @override
-  String get nehirSaySomething => 'You can say:';
+  String get nehirSaySomething => '你可以说：';
 
   @override
   String get nehirExample1 => 'I have a doctor appointment tomorrow';
@@ -12950,140 +13022,135 @@ class AppLocalizationsZh extends AppLocalizations {
   String get nehirExample3 => 'Any device with a warranty ending soon?';
 
   @override
-  String get nehirMood => 'Mood';
+  String get nehirMood => '心情';
 
   @override
-  String get nehirJournalHint => 'Journal… what is on your mind?';
+  String get nehirJournalHint => '日记…你在想什么？';
 
   @override
-  String get nehirJournalSave => 'Save';
+  String get nehirJournalSave => '保存';
 
   @override
-  String get nehirJournalSaved => 'Journal saved';
+  String get nehirJournalSaved => '日记已保存';
 
   @override
-  String get nehirJournalReadOnly =>
-      'Journal can only be written today; this day is view-only.';
+  String get nehirJournalReadOnly => '日记只能在当天书写；这一天仅可查看。';
 
   @override
-  String get nehirJournalNone => 'No journal for this day.';
+  String get nehirJournalNone => '这一天没有日记。';
 
   @override
-  String get nehirMore => 'More';
+  String get nehirMore => '更多';
 
   @override
-  String get nehirArchive => 'Archive — past days';
+  String get nehirArchive => '归档 — 过去的日子';
 
   @override
-  String get nehirPrograms => 'Programs';
+  String get nehirPrograms => '计划';
 
   @override
-  String get nehirAiJournal => 'AI journal';
+  String get nehirAiJournal => 'AI 日记';
 
   @override
-  String get nehirZReport => 'Z-report';
+  String get nehirZReport => 'Z 报表';
 
   @override
-  String get nehirQuickTooltip => 'Quick entry';
+  String get nehirQuickTooltip => '快速记录';
 
   @override
-  String get nehirQuickTitle => 'Quick entry';
+  String get nehirQuickTitle => '快速记录';
 
   @override
-  String get nehirQuickNote => 'Manual entry. Main way: Tell or ask.';
+  String get nehirQuickNote => '手动输入。主要方式：讲述或提问。';
 
   @override
-  String get nehirSummaryTitle => 'Day summary';
+  String get nehirSummaryTitle => '当日摘要';
 
   @override
-  String get nehirSummaryNone => 'Nothing recorded for this day.';
+  String get nehirSummaryNone => '这一天没有任何记录。';
 
   @override
   String nehirSummaryRoutines(int done, int total) {
-    return 'Routines: $done of $total done';
+    return '例行事项：已完成 $done / $total';
   }
 
   @override
   String nehirSummaryRecords(int n) {
-    return 'Confirmed records: $n';
+    return '已确认记录：$n';
   }
 
   @override
   String nehirSummaryWater(int ml) {
-    return 'Water: $ml ml';
+    return '饮水：$ml 毫升';
   }
 
   @override
-  String get nehirWaterTitle => 'Water';
+  String get nehirWaterTitle => '饮水';
 
   @override
-  String get nehirWaterAdd250 => '+250 ml';
+  String get nehirWaterAdd250 => '+250 毫升';
 
   @override
-  String get nehirWaterAdd500 => '+500 ml';
+  String get nehirWaterAdd500 => '+500 毫升';
 
   @override
-  String get nehirWaterTodayOnly => 'Water can only be added today.';
+  String get nehirWaterTodayOnly => '只能为今天添加饮水。';
 
   @override
-  String get nehirJumpTomorrow => 'Tomorrow';
+  String get nehirJumpTomorrow => '明天';
 
   @override
-  String get nehirJumpNextWeek => 'Next week';
+  String get nehirJumpNextWeek => '下周';
 
   @override
-  String get nehirJumpNextMonth => 'Next month';
+  String get nehirJumpNextMonth => '下个月';
 
   @override
-  String get nehirJumpClose => 'Close';
+  String get nehirJumpClose => '关闭';
 
   @override
-  String get nehirPrevMonth => 'Previous month';
+  String get nehirPrevMonth => '上个月';
 
   @override
-  String get nehirNextMonth => 'Next month';
+  String get nehirNextMonth => '下个月';
 
   @override
-  String get nehirPrevWeek => 'Previous week';
+  String get nehirPrevWeek => '上一周';
 
   @override
-  String get nehirNextWeek => 'Next week';
+  String get nehirNextWeek => '下一周';
 
   @override
-  String get nehirWeeklySummary => 'Weekly summary';
+  String get nehirWeeklySummary => '每周摘要';
 
   @override
-  String get nehirMonthlyDigest => 'Monthly digest';
+  String get nehirMonthlyDigest => '每月摘要';
 
   @override
-  String get nehirCellToday => 'today';
+  String get nehirCellToday => '今天';
 
   @override
-  String get nehirAmendKeepsOld => 'The old value stays in the edit history.';
+  String get nehirAmendKeepsOld => '旧值会保留在修改历史中。';
 
   @override
-  String get nehirAmendSaved =>
-      'Correction saved; the old value is in the history.';
+  String get nehirAmendSaved => '更正已保存；旧值在历史记录中。';
 
   @override
-  String get nehirAmendFailed =>
-      'Could not save the correction; the record is unchanged.';
+  String get nehirAmendFailed => '无法保存更正；记录未更改。';
 
   @override
-  String get nehirAmendNotForKind =>
-      'Measurement and finance records are also written to other screens, so they can\'t be corrected here; edit them on the matching screen.';
+  String get nehirAmendNotForKind => '测量和财务记录也会写入其他页面，因此无法在此更正；请到对应页面编辑。';
 
   @override
-  String get nehirAmendFuture =>
-      'A completed record (receipt) can\'t be moved to a future date.';
+  String get nehirAmendFuture => '已完成的记录（收据）不能移到未来的日期。';
 
   @override
   String nehirAreaFinanceToday(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count transactions today',
-      one: '1 transaction today',
+      other: '今天 $count 笔交易',
+      one: '今天 1 笔交易',
     );
     return '$_temp0';
   }
@@ -13093,8 +13160,8 @@ class AppLocalizationsZh extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count health records today',
-      one: '1 health record today',
+      other: '今天 $count 条健康记录',
+      one: '今天 1 条健康记录',
     );
     return '$_temp0';
   }
@@ -13104,100 +13171,175 @@ class AppLocalizationsZh extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count active routines',
-      one: '1 active routine',
+      other: '$count 个进行中的例行事项',
+      one: '1 个进行中的例行事项',
     );
     return '$_temp0';
   }
 
   @override
-  String get nehirAreasNote =>
-      'Opens the existing area screen; your records stay where they are.';
+  String get nehirAreasNote => '打开现有的领域页面；你的记录仍保留在原处。';
 
   @override
-  String get importPdfFormatNote =>
-      'PDF statements with selectable text are read on your device too; scanned PDFs are not supported.';
+  String get importPdfFormatNote => '包含可选中文本的 PDF 对账单也会在你的设备上读取；不支持扫描版 PDF。';
 
   @override
-  String get importPdfNoText =>
-      'No text found in this PDF. It may be a scan, and LifeOS does not do OCR.';
+  String get importPdfNoText => '此 PDF 中未找到文本。它可能是扫描件，而 LifeOS 不进行 OCR。';
 
   @override
-  String get importPdfNoRows =>
-      'No lines with a date and an amount were found in this PDF.';
+  String get importPdfNoRows => '此 PDF 中未找到包含日期和金额的行。';
 
   @override
-  String get importPdfEncrypted =>
-      'This PDF is password-protected or encrypted; remove the protection and try again.';
+  String get importPdfEncrypted => '此 PDF 受密码保护或已加密；请移除保护后重试。';
 
   @override
-  String get importPdfUnreadable =>
-      'This PDF could not be read; the file may be damaged.';
+  String get importPdfUnreadable => '无法读取此 PDF；文件可能已损坏。';
 
   @override
   String importPdfTooManyPages(int max) {
-    return 'This PDF has more than $max pages; split it and try again.';
+    return '此 PDF 超过 $max 页；请拆分后重试。';
   }
 
   @override
-  String get nehirChangesTitle => 'Changes';
+  String get nehirChangesTitle => '变化';
 
   @override
-  String get nehirChangesPeriodLabel => 'Time range';
+  String get nehirChangesPeriodLabel => '时间范围';
 
   @override
-  String get nehirChangesPeriodWeek => 'Last week';
+  String get nehirChangesPeriodWeek => '上周';
 
   @override
-  String get nehirChangesPeriodMonth => 'This month';
+  String get nehirChangesPeriodMonth => '本月';
 
   @override
   String nehirChangesRecordDays(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count days with records in this range',
-      one: '1 day with records in this range',
+      other: '此范围内有 $count 天有记录',
+      one: '此范围内有 1 天有记录',
     );
     return '$_temp0';
   }
 
   @override
-  String get nehirChangesSourceRecords => 'Source: measurement records';
+  String get nehirChangesSourceRecords => '来源：测量记录';
 
   @override
   String nehirChangesSourcePairDays(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'Source: $count shared days',
-      one: 'Source: 1 shared day',
+      other: '来源：$count 个共同日',
+      one: '来源：1 个共同日',
     );
     return '$_temp0';
   }
 
   @override
-  String get nehirChangesConfCounted => 'Confidence: counted from records';
+  String get nehirChangesConfCounted => '可信度：根据记录统计';
 
   @override
-  String get nehirChangesConfStrong => 'Confidence: high';
+  String get nehirChangesConfStrong => '可信度：高';
 
   @override
-  String get nehirChangesConfCandidate => 'Confidence: candidate';
+  String get nehirChangesConfCandidate => '可信度：候选';
 
   @override
-  String get nehirChangesRelationLabel => 'Possible relation (not causal)';
+  String get nehirChangesRelationLabel => '可能的关联（非因果）';
 
   @override
-  String get nehirChangesNoDiff =>
-      'Comparison with the previous range is not available yet; only what can be counted from records is shown here.';
+  String get nehirChangesNoDiff => '尚无与上一范围的对比；这里仅显示可从记录中统计的内容。';
 
   @override
-  String get nehirChangesEmpty =>
-      'No records to show in this range. They appear here as you add records.';
+  String get nehirChangesEmpty => '此范围内没有可显示的记录。添加记录后会显示在这里。';
 
   @override
-  String get nehirChangesMismatchLabel => 'Inconsistency';
+  String get nehirChangesMismatchLabel => '不一致';
+
+  @override
+  String get lifeStringsChatAdd => '在聊天中添加';
+
+  @override
+  String get lifeStringsChatReply => '在聊天中回复';
+
+  @override
+  String get lifeStringsChatFix => '在聊天中修正';
+
+  @override
+  String get lifeStringsChatAsk => '在聊天中提问';
+
+  @override
+  String get lifeStringsNotMedical => '这不是医疗建议。';
+
+  @override
+  String get lifeStringsNotInvestment => '这不是投资建议。';
+
+  @override
+  String get lifeStringsCorrelationNote => '规律只是相关性，不是因果关系。这不是诊断或建议，只是值得留意的信号。';
+
+  @override
+  String get lifeStringsToday => '今天';
+
+  @override
+  String get lifeStringsGoalsLabel => '今日目标';
+
+  @override
+  String get lifeStringsSearch => '搜索';
+
+  @override
+  String lifeStringsTasksProgress(int pct) {
+    return '任务完成 $pct%';
+  }
+
+  @override
+  String get lifeStringsTasksName => '每日任务';
+
+  @override
+  String get lifeStringsWaterName => '饮水';
+
+  @override
+  String get lifeStringsCaloriesIn => '摄入热量';
+
+  @override
+  String lifeStringsTasksValue(int done, int total) {
+    return '$done / $total 项任务';
+  }
+
+  @override
+  String get lifeStringsRoutines => '例行事项';
+
+  @override
+  String lifeStringsRoutinesDone(int done, int total) {
+    return '已完成 $done / $total';
+  }
+
+  @override
+  String get lifeStringsRoutinesEmpty => '暂无例行事项。';
+
+  @override
+  String get lifeStringsTasksTitle => '今日任务';
+
+  @override
+  String get lifeStringsDiscover => '发现';
+
+  @override
+  String lifeStringsAreaCount(int n) {
+    return '$n 个领域';
+  }
+
+  @override
+  String get lifeStringsInsights => '洞察';
+
+  @override
+  String get lifeStringsPatternsTag => '规律';
+
+  @override
+  String get lifeStringsInsightTag => '洞察';
+
+  @override
+  String get lifeStringsSuggestionTag => '建议';
 
   @override
   String get financeForecastTitle => '未来 30/90 天';
@@ -13374,7 +13516,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get chatExampleSleep => 'slept 7 hours';
 
   @override
-  String get chatExampleExpense => '120 TL groceries';
+  String get chatExampleExpense => '买菜 120 TL';
 
   @override
   String get chatExampleIncome => '3000 TL salary';
@@ -14071,6 +14213,354 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get consentCardClassRelationships => '人际关系';
+
+  @override
+  String get settingsGroupAccount => '账号';
+
+  @override
+  String get settingsGroupMyData => '我的数据';
+
+  @override
+  String get settingsGroupPrivacyConsent => '隐私与授权';
+
+  @override
+  String get settingsGroupAppearanceLanguage => '外观与语言';
+
+  @override
+  String get settingsGroupSubscription => '订阅';
+
+  @override
+  String get nehirTabToday => '今天';
+
+  @override
+  String get nehirTabDiscover => '发现';
+
+  @override
+  String get nehirTabInsights => '洞察';
+
+  @override
+  String get nehirTabMe => '我';
+
+  @override
+  String get nehirZoomLabel => '视图';
+
+  @override
+  String get nehirZoomDay => '日';
+
+  @override
+  String get nehirZoomWeek => '周';
+
+  @override
+  String get nehirZoomMonth => '月';
+
+  @override
+  String get nehirTodayButton => '今天';
+
+  @override
+  String get nehirGoToDate => '跳转到日期';
+
+  @override
+  String get nehirPastInfo => '过去的日期：仅可查看。“完成/跳过”只适用于今天。';
+
+  @override
+  String get nehirFutureInfo => '未来的日期：仅可查看。“完成/跳过”只适用于今天。';
+
+  @override
+  String get nehirStatusPlanned => '已计划';
+
+  @override
+  String get nehirStatusDetected => '已识别 · 待确认';
+
+  @override
+  String get nehirStatusConfirmed => '已确认';
+
+  @override
+  String get nehirStatusDone => '已完成';
+
+  @override
+  String get nehirStatusDevice => '来自设备';
+
+  @override
+  String get nehirStatusSkipped => '已跳过';
+
+  @override
+  String get nehirStatusPrefix => '状态';
+
+  @override
+  String get nehirComplete => '完成';
+
+  @override
+  String get nehirSkip => '跳过';
+
+  @override
+  String get nehirGroupUntimed => '全天';
+
+  @override
+  String get nehirEmptyDay => '这一天没有记录';
+
+  @override
+  String get nehirEmptyDayHint => '添加习惯或确认一条记录后，会显示在这里。';
+
+  @override
+  String get nehirEmptyWeek => '本周没有记录';
+
+  @override
+  String get nehirLoadError => '无法读取记录';
+
+  @override
+  String get nehirSourceManual => '手动输入';
+
+  @override
+  String get nehirSourceImport => '已导入';
+
+  @override
+  String get nehirSourceHealth => '健康数据';
+
+  @override
+  String get nehirSourceCalendar => '日历';
+
+  @override
+  String get nehirSourcePhoto => '照片';
+
+  @override
+  String get nehirSourceAi => '从文字中解析';
+
+  @override
+  String get nehirSourcePrefix => '来源';
+
+  @override
+  String get nehirRoutineSource => '习惯';
+
+  @override
+  String get nehirAreasTitle => '领域';
+
+  @override
+  String get nehirAreaFinance => '财务';
+
+  @override
+  String get nehirAreaHealth => '健康';
+
+  @override
+  String get nehirAreaEducation => '学习与工作';
+
+  @override
+  String get nehirAreaLife => '生活';
+
+  @override
+  String get nehirAreaAssets => '资产';
+
+  @override
+  String get nehirKindExpense => '支出';
+
+  @override
+  String get nehirKindIncome => '收入';
+
+  @override
+  String get nehirKindWater => '饮水';
+
+  @override
+  String get nehirKindSleep => '睡眠';
+
+  @override
+  String get nehirKindCaffeine => '咖啡因';
+
+  @override
+  String get nehirKindWorkout => '运动';
+
+  @override
+  String get nehirKindSteps => '步数';
+
+  @override
+  String get nehirKindMood => '心情';
+
+  @override
+  String get nehirKindBill => '账单';
+
+  @override
+  String get nehirKindAppointment => '预约';
+
+  @override
+  String get nehirKindWarranty => '保修';
+
+  @override
+  String get nehirKindReceipt => '收据';
+
+  @override
+  String get nehirKindUnknown => '无法识别';
+
+  @override
+  String get nehirInputHint => '说说看，或者提问…';
+
+  @override
+  String get nehirSend => '发送';
+
+  @override
+  String get nehirNotUnderstood =>
+      '我没看懂。请输入一条记录（例如\"450 TL at the market today\"）或一个问题（例如\"my bills in the next 14 days?\"）。';
+
+  @override
+  String get nehirOutOfScope => '我无法根据你的本地记录回答这个问题。你只能询问已确认的账单、预约和保修记录。';
+
+  @override
+  String get nehirClose => '关闭';
+
+  @override
+  String get nehirAnswerSources => '来源记录';
+
+  @override
+  String get nehirAskedLabel => '你的问题';
+
+  @override
+  String get nehirNoWriteNote => '该问题没有被保存。';
+
+  @override
+  String nehirPendingTitle(int n) {
+    return '$n 条待确认';
+  }
+
+  @override
+  String get nehirPendingNote => '草稿不是记录：确认之前不会计入任何汇总。关闭应用后草稿仍会保留。';
+
+  @override
+  String get nehirUnderstood => '我的理解';
+
+  @override
+  String get nehirFieldKind => '类型';
+
+  @override
+  String get nehirFieldAmount => '金额';
+
+  @override
+  String get nehirFieldDate => '日期';
+
+  @override
+  String get nehirDateMissing => '日期？（未选择）';
+
+  @override
+  String get nehirDateAskHint => '此类型需要日期；请用“修改”来选择。';
+
+  @override
+  String get nehirDateIsSelectedDay => '所选日期';
+
+  @override
+  String get nehirTimeNote => '时间不单独保存，保留在原始文字中。';
+
+  @override
+  String get nehirConfirm => '确认';
+
+  @override
+  String get nehirFix => '修改';
+
+  @override
+  String get nehirDiscard => '放弃';
+
+  @override
+  String get nehirCheckedLabel => '我已检查，没有问题';
+
+  @override
+  String get nehirLowConfidence => '可信度较低：请检查金额和日期。';
+
+  @override
+  String get nehirDetectedNotDone => '仅为识别结果；确认之前不算记录。';
+
+  @override
+  String get nehirTwinTitle => '已存在相似的记录。';
+
+  @override
+  String get nehirTwinAdd => '仍然添加';
+
+  @override
+  String get nehirSavedDuplicate => '这条记录已存在，没有重复写入。';
+
+  @override
+  String get nehirRejectedWrite => '无法保存（数值无效）。没有保存任何内容。';
+
+  @override
+  String get nehirCurrencyMismatch => '货币与你的个人资料不一致，没有保存任何内容。';
+
+  @override
+  String get nehirCurrencyUnclear => '无法识别货币（支持：TRY、USD、EUR），不会保存。请用“修改”更改文字。';
+
+  @override
+  String nehirCurrencyMismatchDetail(String textCode, String profileCode) {
+    return '文字中是 $textCode，你的资料是 $profileCode；不更改单位就不会保存。请用“修改”更改金额或文字。';
+  }
+
+  @override
+  String get nehirWriteError => '发生错误，记录已撤销。';
+
+  @override
+  String get nehirSavedOk => '已保存。';
+
+  @override
+  String get nehirFutureMeasureNote =>
+      '未来的日期不能记录，只能做计划：实际的支出或测量值不会保存到未来的日期。请选择今天或过去的日期。';
+
+  @override
+  String nehirWillBeSavedOn(String target) {
+    return '将保存到 $target。';
+  }
+
+  @override
+  String get nehirFixTitle => '修改记录';
+
+  @override
+  String get nehirAmountField => '金额 / 数值';
+
+  @override
+  String get nehirPickDate => '选择日期';
+
+  @override
+  String get nehirSave => '保存';
+
+  @override
+  String get nehirInvalidAmount => '请输入有效的数字。';
+
+  @override
+  String get nehirDetailTitle => '记录详情';
+
+  @override
+  String get nehirDetailRaw => '原始文字';
+
+  @override
+  String get nehirDetailConfirmedAt => '确认时间';
+
+  @override
+  String get nehirDetailConfidence => '可信度';
+
+  @override
+  String get nehirDetailEdits => '修改历史';
+
+  @override
+  String get nehirDetailNoEdits => '没有修改';
+
+  @override
+  String nehirCellRecords(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 条记录',
+      one: '1 条记录',
+      zero: '没有记录',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String appFailureRateLimitedActionAfter(int seconds) {
+    String _temp0 = intl.Intl.pluralLogic(
+      seconds,
+      locale: localeName,
+      other: '请约 $seconds 秒后再试。',
+      one: '请约 $seconds 秒后再试。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String onb2WaterCupSemantics(String water, String amount) {
+    return '$water，$amount 毫升';
+  }
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hans`).
@@ -14241,6 +14731,31 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get nightThemeHelp => '跟随系统将使用设备的外观设置。';
 
   @override
+  String get ageGateTitle => '开始之前';
+
+  @override
+  String get ageGateIntro => '请告诉我们你的出生年份和月份。我们只保存这次核对的结果，绝不保存你的出生日期。';
+
+  @override
+  String get ageGateYearLabel => '出生年份';
+
+  @override
+  String get ageGateMonthLabel => '出生月份';
+
+  @override
+  String get ageGateContinue => '继续';
+
+  @override
+  String get ageGateLockedTitle => 'LifeOS 目前不适用于你';
+
+  @override
+  String get ageGateLockedBody =>
+      '感谢你的坦诚。LifeOS 面向成年人，所以我们无法为你打开应用。此设备上的任何内容都没有被删除，你可以随时导出自己的数据。';
+
+  @override
+  String get ageGateExportData => '导出我的数据';
+
+  @override
   String get health => '健康';
 
   @override
@@ -14457,6 +14972,31 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get brainInsightNotCausation => '这是相关性，而非因果关系——是值得观察的信号，不是诊断。';
 
   @override
+  String get brainInsightConfHigh => '置信度高';
+
+  @override
+  String get brainInsightConfMedium => '置信度中';
+
+  @override
+  String get brainInsightConfLow => '置信度低';
+
+  @override
+  String get brainInsightConfUncertain => '不确定';
+
+  @override
+  String brainInsightConfDays(Object n) {
+    return '$n天数据';
+  }
+
+  @override
+  String brainInsightConfInsufficient(Object n) {
+    return '数据不足（$n天）——不作关系判断';
+  }
+
+  @override
+  String get brainInsightConfNotCausationShort => '是关联，不是原因';
+
+  @override
   String brainInsightSentenceLaggedPositive(Object a, Object b) {
     return '“$a”较高的第二天，“$b”往往也较高。';
   }
@@ -14596,7 +15136,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get yourDataWhereBody =>
-      'LifeOS 将记录保存在此设备上。开启云端同步后，受支持的跟踪记录也会发送到你的账户。存储保护取决于平台和存储类型。';
+      'LifeOS 将记录保存在此设备上。开启云端同步后，受支持的测量记录也会发送到你的账户。存储保护取决于平台和存储类型。';
 
   @override
   String get yourDataAiTitle => 'AI 能看到什么';
@@ -14610,7 +15150,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get yourDataSyncBody =>
-      '在你为已登录账户开启之前，云端同步保持关闭。同步涵盖受支持的跟踪项目及记录，并非所有区域的完整备份。开启同步或外部数据源前，请先查看隐私详情。';
+      '在你为已登录账户开启之前，云端同步保持关闭。同步涵盖受支持的测量及记录，并非所有区域的完整备份。开启同步或外部数据源前，请先查看隐私详情。';
 
   @override
   String get yourDataProofTitle => '亲自查看';
@@ -15757,10 +16297,10 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   }
 
   @override
-  String get educationTrackerDetailAppBarFallback => '学习 · 跟踪项目';
+  String get educationTrackerDetailAppBarFallback => '学习 · 测量';
 
   @override
-  String get educationTrackerDetailNotFound => '未找到跟踪项目。';
+  String get educationTrackerDetailNotFound => '未找到测量。';
 
   @override
   String get educationTrackerDetailCurrentProgress => '当前进度';
@@ -15789,7 +16329,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get educationTrackerDetailDeadline => '截止日期';
 
   @override
-  String get educationTrackerDetailHealthScore => '跟踪项目健康评分';
+  String get educationTrackerDetailHealthScore => '测量健康评分';
 
   @override
   String educationTrackerDetailScore(Object score) {
@@ -19113,7 +19653,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get settingsRowCategoriesSub => '使用中及已归档的追踪分类';
 
   @override
-  String get settingsRowTrackersTitle => '自定义追踪器';
+  String get settingsRowTrackersTitle => '自定义测量';
 
   @override
   String get settingsRowTrackersSub => '用自己的每日指标追踪任何事项';
@@ -19179,7 +19719,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String syncBackupsRestored(Object restored, Object skipped) {
-    return '已恢复 $restored 条记录，跳过 $skipped 条（已永久删除或缺少其追踪项）。';
+    return '已恢复 $restored 条记录，跳过 $skipped 条（已永久删除或缺少其测量）。';
   }
 
   @override
@@ -21703,7 +22243,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get pw2RowRoutines => '进行中的例行事项';
 
   @override
-  String get pw2RowTrackers => '自定义追踪器';
+  String get pw2RowTrackers => '自定义测量';
 
   @override
   String get pw2RowAiJournal => '可用时选择在线 AI 日记分析';
@@ -21764,6 +22304,9 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get pw2GoPro => '升级至 Premium';
+
+  @override
+  String get pw2AlreadyPremium => '你已是 Premium 用户';
 
   @override
   String get pw2GoPlus => '升级至 Plus';
@@ -22292,7 +22835,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get backupPartialScopeNotice =>
-      '仅包含追踪器分类、追踪器条目、追踪器计划、日记条目和删除记录。不包含模块数据库及其他应用数据。这不是完整的 LifeOS 备份。';
+      '仅包含测量分类、测量条目、测量计划、日记条目和删除记录。不包含模块数据库及其他应用数据。这不是完整的 LifeOS 备份。';
 
   @override
   String get backupLocalFileNotice =>
@@ -22416,7 +22959,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get privacySyncTitle => '同步（可选）';
 
   @override
-  String get privacySyncBody1 => '如果为已登录账户启用云同步，支持的追踪器和条目将复制到该账户。';
+  String get privacySyncBody1 => '如果为已登录账户启用云同步，支持的测量和条目将复制到该账户。';
 
   @override
   String get privacySyncBody2 => '同步并非完整备份。更新或删除可能替换各设备上的记录。';
@@ -23111,10 +23654,10 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get educationAnalyticsUnitDays => '天';
 
   @override
-  String get trackersTitle => '追踪器';
+  String get trackersTitle => '测量';
 
   @override
-  String get trackersAddTooltip => '添加追踪器';
+  String get trackersAddTooltip => '添加测量';
 
   @override
   String get trackersSegmentActive => '进行中';
@@ -23123,10 +23666,10 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get trackersSegmentArchived => '已归档';
 
   @override
-  String get trackersEmptyActive => '暂无追踪器。';
+  String get trackersEmptyActive => '暂无测量。';
 
   @override
-  String get trackersEmptyArchived => '没有已归档的追踪器。';
+  String get trackersEmptyArchived => '没有已归档的测量。';
 
   @override
   String get trackersMenuEdit => '编辑';
@@ -23156,10 +23699,10 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get trackersInvalidTarget => '无效目标值';
 
   @override
-  String get trackersSheetNewTitle => '新建追踪器';
+  String get trackersSheetNewTitle => '新建测量';
 
   @override
-  String get trackersSheetEditTitle => '编辑追踪器';
+  String get trackersSheetEditTitle => '编辑测量';
 
   @override
   String get trackersFieldTitle => '标题';
@@ -23296,13 +23839,13 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get trackerDetailRestoreEntry => '恢复';
 
   @override
-  String get trackerDetailRestoreExplanation => '恢复会将相同数值、日期和备注重新添加到此追踪器。';
+  String get trackerDetailRestoreExplanation => '恢复会将相同数值、日期和备注重新添加到此测量。';
 
   @override
-  String get trackerDetailTitle => '追踪器';
+  String get trackerDetailTitle => '测量';
 
   @override
-  String get trackerDetailNotFound => '未找到追踪器';
+  String get trackerDetailNotFound => '未找到测量';
 
   @override
   String get trackerDetailAddEntryTooltip => '添加记录';
@@ -23320,7 +23863,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get trackerDetailDeleteDialogTitle => '删除条目？';
 
   @override
-  String get trackerDetailDeleteDialogBody => '这将从追踪器中移除此条目。';
+  String get trackerDetailDeleteDialogBody => '这将从测量中移除此条目。';
 
   @override
   String get trackerDetailButtonCancel => '取消';
@@ -23457,7 +24000,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get archiveDeleteOneBody =>
-      '此操作无法撤销。此追踪器及其条目和计划将被删除。云端删除需要网络连接，确认前会保持待处理状态。';
+      '此操作无法撤销。此测量及其条目和计划将被删除。云端删除需要网络连接，确认前会保持待处理状态。';
 
   @override
   String archiveDeleteManyTitle(int count) {
@@ -23466,7 +24009,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get archiveDeleteManyBody =>
-      '此操作无法撤销。这些追踪器及其条目和计划将被删除。云端删除需要网络连接，确认前会保持待处理状态。';
+      '此操作无法撤销。这些测量及其条目和计划将被删除。云端删除需要网络连接，确认前会保持待处理状态。';
 
   @override
   String get archiveRemotePending => '云端删除尚未确认，请连接网络并重试。';
@@ -24970,7 +25513,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get lifeJournalSaveFailed => '无法保存，文本仍在输入框中，请重试。';
 
   @override
-  String get paywallLabelTrackers => '追踪器';
+  String get paywallLabelTrackers => '测量';
 
   @override
   String get paywallLabelCrossDomain => '跨领域洞察';
@@ -25389,7 +25932,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get routerMissingDateParam => '缺少日期参数';
 
   @override
-  String get routerMissingTrackerId => '缺少追踪器 ID';
+  String get routerMissingTrackerId => '缺少测量 ID';
 
   @override
   String get routerMissingTaskId => '缺少任务 ID';
@@ -26239,6 +26782,12 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
       '此文本的上一次结果未知，因此无法再次发送。文本已保留。请联系支持核查，或手动添加记录。';
 
   @override
+  String get aiGatewayModelRefused => 'AI 未回应此请求。文本已保留。';
+
+  @override
+  String get aiGatewayModelOutputInvalid => 'AI 的回复无法使用。文本已保留，你可以稍后重试。';
+
+  @override
   String get supportSummaryTitle => '支持摘要';
 
   @override
@@ -26951,6 +27500,18 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get memoryItemAmount => '金额';
 
   @override
+  String get settingsStreakShowTitle => '显示连续记录';
+
+  @override
+  String get settingsStreakShowSub => '默认关闭。漏掉一天不会中断连续记录。';
+
+  @override
+  String get settingsStreakPauseTitle => '暂停连续记录';
+
+  @override
+  String get settingsStreakPauseSub => '暂停的日子既不会中断也不计入连续记录。关闭即可恢复。';
+
+  @override
   String get todayFocusTitle => '今日关注领域';
 
   @override
@@ -26981,33 +27542,33 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get todayFocusOnbTitle => '今日应优先显示什么？（可选）';
 
   @override
-  String get nehirAxisPast => 'Past';
+  String get nehirAxisPast => '过去';
 
   @override
-  String get nehirAxisNow => 'Now';
+  String get nehirAxisNow => '现在';
 
   @override
-  String get nehirAxisFuture => 'Upcoming';
+  String get nehirAxisFuture => '即将到来';
 
   @override
-  String get nehirAxisDayEnd => 'End of day';
+  String get nehirAxisDayEnd => '日终';
 
   @override
-  String get nehirAxisTimed => 'Timed';
+  String get nehirAxisTimed => '定时';
 
   @override
   String nehirTomorrowRows(int n) {
-    return 'Tomorrow · $n items';
+    return '明天 · $n 项';
   }
 
   @override
-  String get nehirTomorrowNone => 'Tomorrow · nothing planned';
+  String get nehirTomorrowNone => '明天 · 暂无安排';
 
   @override
-  String get nehirEmptyPlan => 'Nothing planned today.';
+  String get nehirEmptyPlan => '今天暂无安排。';
 
   @override
-  String get nehirSaySomething => 'You can say:';
+  String get nehirSaySomething => '你可以说：';
 
   @override
   String get nehirExample1 => 'I have a doctor appointment tomorrow';
@@ -27019,140 +27580,135 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get nehirExample3 => 'Any device with a warranty ending soon?';
 
   @override
-  String get nehirMood => 'Mood';
+  String get nehirMood => '心情';
 
   @override
-  String get nehirJournalHint => 'Journal… what is on your mind?';
+  String get nehirJournalHint => '日记…你在想什么？';
 
   @override
-  String get nehirJournalSave => 'Save';
+  String get nehirJournalSave => '保存';
 
   @override
-  String get nehirJournalSaved => 'Journal saved';
+  String get nehirJournalSaved => '日记已保存';
 
   @override
-  String get nehirJournalReadOnly =>
-      'Journal can only be written today; this day is view-only.';
+  String get nehirJournalReadOnly => '日记只能在当天书写；这一天仅可查看。';
 
   @override
-  String get nehirJournalNone => 'No journal for this day.';
+  String get nehirJournalNone => '这一天没有日记。';
 
   @override
-  String get nehirMore => 'More';
+  String get nehirMore => '更多';
 
   @override
-  String get nehirArchive => 'Archive — past days';
+  String get nehirArchive => '归档 — 过去的日子';
 
   @override
-  String get nehirPrograms => 'Programs';
+  String get nehirPrograms => '计划';
 
   @override
-  String get nehirAiJournal => 'AI journal';
+  String get nehirAiJournal => 'AI 日记';
 
   @override
-  String get nehirZReport => 'Z-report';
+  String get nehirZReport => 'Z 报表';
 
   @override
-  String get nehirQuickTooltip => 'Quick entry';
+  String get nehirQuickTooltip => '快速记录';
 
   @override
-  String get nehirQuickTitle => 'Quick entry';
+  String get nehirQuickTitle => '快速记录';
 
   @override
-  String get nehirQuickNote => 'Manual entry. Main way: Tell or ask.';
+  String get nehirQuickNote => '手动输入。主要方式：讲述或提问。';
 
   @override
-  String get nehirSummaryTitle => 'Day summary';
+  String get nehirSummaryTitle => '当日摘要';
 
   @override
-  String get nehirSummaryNone => 'Nothing recorded for this day.';
+  String get nehirSummaryNone => '这一天没有任何记录。';
 
   @override
   String nehirSummaryRoutines(int done, int total) {
-    return 'Routines: $done of $total done';
+    return '例行事项：已完成 $done / $total';
   }
 
   @override
   String nehirSummaryRecords(int n) {
-    return 'Confirmed records: $n';
+    return '已确认记录：$n';
   }
 
   @override
   String nehirSummaryWater(int ml) {
-    return 'Water: $ml ml';
+    return '饮水：$ml 毫升';
   }
 
   @override
-  String get nehirWaterTitle => 'Water';
+  String get nehirWaterTitle => '饮水';
 
   @override
-  String get nehirWaterAdd250 => '+250 ml';
+  String get nehirWaterAdd250 => '+250 毫升';
 
   @override
-  String get nehirWaterAdd500 => '+500 ml';
+  String get nehirWaterAdd500 => '+500 毫升';
 
   @override
-  String get nehirWaterTodayOnly => 'Water can only be added today.';
+  String get nehirWaterTodayOnly => '只能为今天添加饮水。';
 
   @override
-  String get nehirJumpTomorrow => 'Tomorrow';
+  String get nehirJumpTomorrow => '明天';
 
   @override
-  String get nehirJumpNextWeek => 'Next week';
+  String get nehirJumpNextWeek => '下周';
 
   @override
-  String get nehirJumpNextMonth => 'Next month';
+  String get nehirJumpNextMonth => '下个月';
 
   @override
-  String get nehirJumpClose => 'Close';
+  String get nehirJumpClose => '关闭';
 
   @override
-  String get nehirPrevMonth => 'Previous month';
+  String get nehirPrevMonth => '上个月';
 
   @override
-  String get nehirNextMonth => 'Next month';
+  String get nehirNextMonth => '下个月';
 
   @override
-  String get nehirPrevWeek => 'Previous week';
+  String get nehirPrevWeek => '上一周';
 
   @override
-  String get nehirNextWeek => 'Next week';
+  String get nehirNextWeek => '下一周';
 
   @override
-  String get nehirWeeklySummary => 'Weekly summary';
+  String get nehirWeeklySummary => '每周摘要';
 
   @override
-  String get nehirMonthlyDigest => 'Monthly digest';
+  String get nehirMonthlyDigest => '每月摘要';
 
   @override
-  String get nehirCellToday => 'today';
+  String get nehirCellToday => '今天';
 
   @override
-  String get nehirAmendKeepsOld => 'The old value stays in the edit history.';
+  String get nehirAmendKeepsOld => '旧值会保留在修改历史中。';
 
   @override
-  String get nehirAmendSaved =>
-      'Correction saved; the old value is in the history.';
+  String get nehirAmendSaved => '更正已保存；旧值在历史记录中。';
 
   @override
-  String get nehirAmendFailed =>
-      'Could not save the correction; the record is unchanged.';
+  String get nehirAmendFailed => '无法保存更正；记录未更改。';
 
   @override
-  String get nehirAmendNotForKind =>
-      'Measurement and finance records are also written to other screens, so they can\'t be corrected here; edit them on the matching screen.';
+  String get nehirAmendNotForKind => '测量和财务记录也会写入其他页面，因此无法在此更正；请到对应页面编辑。';
 
   @override
-  String get nehirAmendFuture =>
-      'A completed record (receipt) can\'t be moved to a future date.';
+  String get nehirAmendFuture => '已完成的记录（收据）不能移到未来的日期。';
 
   @override
   String nehirAreaFinanceToday(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count transactions today',
-      one: '1 transaction today',
+      other: '今天 $count 笔交易',
+      one: '今天 1 笔交易',
     );
     return '$_temp0';
   }
@@ -27162,8 +27718,8 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count health records today',
-      one: '1 health record today',
+      other: '今天 $count 条健康记录',
+      one: '今天 1 条健康记录',
     );
     return '$_temp0';
   }
@@ -27173,100 +27729,175 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count active routines',
-      one: '1 active routine',
+      other: '$count 个进行中的例行事项',
+      one: '1 个进行中的例行事项',
     );
     return '$_temp0';
   }
 
   @override
-  String get nehirAreasNote =>
-      'Opens the existing area screen; your records stay where they are.';
+  String get nehirAreasNote => '打开现有的领域页面；你的记录仍保留在原处。';
 
   @override
-  String get importPdfFormatNote =>
-      'PDF statements with selectable text are read on your device too; scanned PDFs are not supported.';
+  String get importPdfFormatNote => '包含可选中文本的 PDF 对账单也会在你的设备上读取；不支持扫描版 PDF。';
 
   @override
-  String get importPdfNoText =>
-      'No text found in this PDF. It may be a scan, and LifeOS does not do OCR.';
+  String get importPdfNoText => '此 PDF 中未找到文本。它可能是扫描件，而 LifeOS 不进行 OCR。';
 
   @override
-  String get importPdfNoRows =>
-      'No lines with a date and an amount were found in this PDF.';
+  String get importPdfNoRows => '此 PDF 中未找到包含日期和金额的行。';
 
   @override
-  String get importPdfEncrypted =>
-      'This PDF is password-protected or encrypted; remove the protection and try again.';
+  String get importPdfEncrypted => '此 PDF 受密码保护或已加密；请移除保护后重试。';
 
   @override
-  String get importPdfUnreadable =>
-      'This PDF could not be read; the file may be damaged.';
+  String get importPdfUnreadable => '无法读取此 PDF；文件可能已损坏。';
 
   @override
   String importPdfTooManyPages(int max) {
-    return 'This PDF has more than $max pages; split it and try again.';
+    return '此 PDF 超过 $max 页；请拆分后重试。';
   }
 
   @override
-  String get nehirChangesTitle => 'Changes';
+  String get nehirChangesTitle => '变化';
 
   @override
-  String get nehirChangesPeriodLabel => 'Time range';
+  String get nehirChangesPeriodLabel => '时间范围';
 
   @override
-  String get nehirChangesPeriodWeek => 'Last week';
+  String get nehirChangesPeriodWeek => '上周';
 
   @override
-  String get nehirChangesPeriodMonth => 'This month';
+  String get nehirChangesPeriodMonth => '本月';
 
   @override
   String nehirChangesRecordDays(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count days with records in this range',
-      one: '1 day with records in this range',
+      other: '此范围内有 $count 天有记录',
+      one: '此范围内有 1 天有记录',
     );
     return '$_temp0';
   }
 
   @override
-  String get nehirChangesSourceRecords => 'Source: measurement records';
+  String get nehirChangesSourceRecords => '来源：测量记录';
 
   @override
   String nehirChangesSourcePairDays(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'Source: $count shared days',
-      one: 'Source: 1 shared day',
+      other: '来源：$count 个共同日',
+      one: '来源：1 个共同日',
     );
     return '$_temp0';
   }
 
   @override
-  String get nehirChangesConfCounted => 'Confidence: counted from records';
+  String get nehirChangesConfCounted => '可信度：根据记录统计';
 
   @override
-  String get nehirChangesConfStrong => 'Confidence: high';
+  String get nehirChangesConfStrong => '可信度：高';
 
   @override
-  String get nehirChangesConfCandidate => 'Confidence: candidate';
+  String get nehirChangesConfCandidate => '可信度：候选';
 
   @override
-  String get nehirChangesRelationLabel => 'Possible relation (not causal)';
+  String get nehirChangesRelationLabel => '可能的关联（非因果）';
 
   @override
-  String get nehirChangesNoDiff =>
-      'Comparison with the previous range is not available yet; only what can be counted from records is shown here.';
+  String get nehirChangesNoDiff => '尚无与上一范围的对比；这里仅显示可从记录中统计的内容。';
 
   @override
-  String get nehirChangesEmpty =>
-      'No records to show in this range. They appear here as you add records.';
+  String get nehirChangesEmpty => '此范围内没有可显示的记录。添加记录后会显示在这里。';
 
   @override
-  String get nehirChangesMismatchLabel => 'Inconsistency';
+  String get nehirChangesMismatchLabel => '不一致';
+
+  @override
+  String get lifeStringsChatAdd => '在聊天中添加';
+
+  @override
+  String get lifeStringsChatReply => '在聊天中回复';
+
+  @override
+  String get lifeStringsChatFix => '在聊天中修正';
+
+  @override
+  String get lifeStringsChatAsk => '在聊天中提问';
+
+  @override
+  String get lifeStringsNotMedical => '这不是医疗建议。';
+
+  @override
+  String get lifeStringsNotInvestment => '这不是投资建议。';
+
+  @override
+  String get lifeStringsCorrelationNote => '规律只是相关性，不是因果关系。这不是诊断或建议，只是值得留意的信号。';
+
+  @override
+  String get lifeStringsToday => '今天';
+
+  @override
+  String get lifeStringsGoalsLabel => '今日目标';
+
+  @override
+  String get lifeStringsSearch => '搜索';
+
+  @override
+  String lifeStringsTasksProgress(int pct) {
+    return '任务完成 $pct%';
+  }
+
+  @override
+  String get lifeStringsTasksName => '每日任务';
+
+  @override
+  String get lifeStringsWaterName => '饮水';
+
+  @override
+  String get lifeStringsCaloriesIn => '摄入热量';
+
+  @override
+  String lifeStringsTasksValue(int done, int total) {
+    return '$done / $total 项任务';
+  }
+
+  @override
+  String get lifeStringsRoutines => '例行事项';
+
+  @override
+  String lifeStringsRoutinesDone(int done, int total) {
+    return '已完成 $done / $total';
+  }
+
+  @override
+  String get lifeStringsRoutinesEmpty => '暂无例行事项。';
+
+  @override
+  String get lifeStringsTasksTitle => '今日任务';
+
+  @override
+  String get lifeStringsDiscover => '发现';
+
+  @override
+  String lifeStringsAreaCount(int n) {
+    return '$n 个领域';
+  }
+
+  @override
+  String get lifeStringsInsights => '洞察';
+
+  @override
+  String get lifeStringsPatternsTag => '规律';
+
+  @override
+  String get lifeStringsInsightTag => '洞察';
+
+  @override
+  String get lifeStringsSuggestionTag => '建议';
 
   @override
   String get financeForecastTitle => '未来 30/90 天';
@@ -27443,7 +28074,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get chatExampleSleep => 'slept 7 hours';
 
   @override
-  String get chatExampleExpense => '120 TL groceries';
+  String get chatExampleExpense => '买菜 120 TL';
 
   @override
   String get chatExampleIncome => '3000 TL salary';
@@ -28140,4 +28771,352 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get consentCardClassRelationships => '人际关系';
+
+  @override
+  String get settingsGroupAccount => '账号';
+
+  @override
+  String get settingsGroupMyData => '我的数据';
+
+  @override
+  String get settingsGroupPrivacyConsent => '隐私与授权';
+
+  @override
+  String get settingsGroupAppearanceLanguage => '外观与语言';
+
+  @override
+  String get settingsGroupSubscription => '订阅';
+
+  @override
+  String get nehirTabToday => '今天';
+
+  @override
+  String get nehirTabDiscover => '发现';
+
+  @override
+  String get nehirTabInsights => '洞察';
+
+  @override
+  String get nehirTabMe => '我';
+
+  @override
+  String get nehirZoomLabel => '视图';
+
+  @override
+  String get nehirZoomDay => '日';
+
+  @override
+  String get nehirZoomWeek => '周';
+
+  @override
+  String get nehirZoomMonth => '月';
+
+  @override
+  String get nehirTodayButton => '今天';
+
+  @override
+  String get nehirGoToDate => '跳转到日期';
+
+  @override
+  String get nehirPastInfo => '过去的日期：仅可查看。“完成/跳过”只适用于今天。';
+
+  @override
+  String get nehirFutureInfo => '未来的日期：仅可查看。“完成/跳过”只适用于今天。';
+
+  @override
+  String get nehirStatusPlanned => '已计划';
+
+  @override
+  String get nehirStatusDetected => '已识别 · 待确认';
+
+  @override
+  String get nehirStatusConfirmed => '已确认';
+
+  @override
+  String get nehirStatusDone => '已完成';
+
+  @override
+  String get nehirStatusDevice => '来自设备';
+
+  @override
+  String get nehirStatusSkipped => '已跳过';
+
+  @override
+  String get nehirStatusPrefix => '状态';
+
+  @override
+  String get nehirComplete => '完成';
+
+  @override
+  String get nehirSkip => '跳过';
+
+  @override
+  String get nehirGroupUntimed => '全天';
+
+  @override
+  String get nehirEmptyDay => '这一天没有记录';
+
+  @override
+  String get nehirEmptyDayHint => '添加习惯或确认一条记录后，会显示在这里。';
+
+  @override
+  String get nehirEmptyWeek => '本周没有记录';
+
+  @override
+  String get nehirLoadError => '无法读取记录';
+
+  @override
+  String get nehirSourceManual => '手动输入';
+
+  @override
+  String get nehirSourceImport => '已导入';
+
+  @override
+  String get nehirSourceHealth => '健康数据';
+
+  @override
+  String get nehirSourceCalendar => '日历';
+
+  @override
+  String get nehirSourcePhoto => '照片';
+
+  @override
+  String get nehirSourceAi => '从文字中解析';
+
+  @override
+  String get nehirSourcePrefix => '来源';
+
+  @override
+  String get nehirRoutineSource => '习惯';
+
+  @override
+  String get nehirAreasTitle => '领域';
+
+  @override
+  String get nehirAreaFinance => '财务';
+
+  @override
+  String get nehirAreaHealth => '健康';
+
+  @override
+  String get nehirAreaEducation => '学习与工作';
+
+  @override
+  String get nehirAreaLife => '生活';
+
+  @override
+  String get nehirAreaAssets => '资产';
+
+  @override
+  String get nehirKindExpense => '支出';
+
+  @override
+  String get nehirKindIncome => '收入';
+
+  @override
+  String get nehirKindWater => '饮水';
+
+  @override
+  String get nehirKindSleep => '睡眠';
+
+  @override
+  String get nehirKindCaffeine => '咖啡因';
+
+  @override
+  String get nehirKindWorkout => '运动';
+
+  @override
+  String get nehirKindSteps => '步数';
+
+  @override
+  String get nehirKindMood => '心情';
+
+  @override
+  String get nehirKindBill => '账单';
+
+  @override
+  String get nehirKindAppointment => '预约';
+
+  @override
+  String get nehirKindWarranty => '保修';
+
+  @override
+  String get nehirKindReceipt => '收据';
+
+  @override
+  String get nehirKindUnknown => '无法识别';
+
+  @override
+  String get nehirInputHint => '说说看，或者提问…';
+
+  @override
+  String get nehirSend => '发送';
+
+  @override
+  String get nehirNotUnderstood =>
+      '我没看懂。请输入一条记录（例如\"450 TL at the market today\"）或一个问题（例如\"my bills in the next 14 days?\"）。';
+
+  @override
+  String get nehirOutOfScope => '我无法根据你的本地记录回答这个问题。你只能询问已确认的账单、预约和保修记录。';
+
+  @override
+  String get nehirClose => '关闭';
+
+  @override
+  String get nehirAnswerSources => '来源记录';
+
+  @override
+  String get nehirAskedLabel => '你的问题';
+
+  @override
+  String get nehirNoWriteNote => '该问题没有被保存。';
+
+  @override
+  String nehirPendingTitle(int n) {
+    return '$n 条待确认';
+  }
+
+  @override
+  String get nehirPendingNote => '草稿不是记录：确认之前不会计入任何汇总。关闭应用后草稿仍会保留。';
+
+  @override
+  String get nehirUnderstood => '我的理解';
+
+  @override
+  String get nehirFieldKind => '类型';
+
+  @override
+  String get nehirFieldAmount => '金额';
+
+  @override
+  String get nehirFieldDate => '日期';
+
+  @override
+  String get nehirDateMissing => '日期？（未选择）';
+
+  @override
+  String get nehirDateAskHint => '此类型需要日期；请用“修改”来选择。';
+
+  @override
+  String get nehirDateIsSelectedDay => '所选日期';
+
+  @override
+  String get nehirTimeNote => '时间不单独保存，保留在原始文字中。';
+
+  @override
+  String get nehirConfirm => '确认';
+
+  @override
+  String get nehirFix => '修改';
+
+  @override
+  String get nehirDiscard => '放弃';
+
+  @override
+  String get nehirCheckedLabel => '我已检查，没有问题';
+
+  @override
+  String get nehirLowConfidence => '可信度较低：请检查金额和日期。';
+
+  @override
+  String get nehirDetectedNotDone => '仅为识别结果；确认之前不算记录。';
+
+  @override
+  String get nehirTwinTitle => '已存在相似的记录。';
+
+  @override
+  String get nehirTwinAdd => '仍然添加';
+
+  @override
+  String get nehirSavedDuplicate => '这条记录已存在，没有重复写入。';
+
+  @override
+  String get nehirRejectedWrite => '无法保存（数值无效）。没有保存任何内容。';
+
+  @override
+  String get nehirCurrencyMismatch => '货币与你的个人资料不一致，没有保存任何内容。';
+
+  @override
+  String get nehirCurrencyUnclear => '无法识别货币（支持：TRY、USD、EUR），不会保存。请用“修改”更改文字。';
+
+  @override
+  String nehirCurrencyMismatchDetail(String textCode, String profileCode) {
+    return '文字中是 $textCode，你的资料是 $profileCode；不更改单位就不会保存。请用“修改”更改金额或文字。';
+  }
+
+  @override
+  String get nehirWriteError => '发生错误，记录已撤销。';
+
+  @override
+  String get nehirSavedOk => '已保存。';
+
+  @override
+  String get nehirFutureMeasureNote =>
+      '未来的日期不能记录，只能做计划：实际的支出或测量值不会保存到未来的日期。请选择今天或过去的日期。';
+
+  @override
+  String nehirWillBeSavedOn(String target) {
+    return '将保存到 $target。';
+  }
+
+  @override
+  String get nehirFixTitle => '修改记录';
+
+  @override
+  String get nehirAmountField => '金额 / 数值';
+
+  @override
+  String get nehirPickDate => '选择日期';
+
+  @override
+  String get nehirSave => '保存';
+
+  @override
+  String get nehirInvalidAmount => '请输入有效的数字。';
+
+  @override
+  String get nehirDetailTitle => '记录详情';
+
+  @override
+  String get nehirDetailRaw => '原始文字';
+
+  @override
+  String get nehirDetailConfirmedAt => '确认时间';
+
+  @override
+  String get nehirDetailConfidence => '可信度';
+
+  @override
+  String get nehirDetailEdits => '修改历史';
+
+  @override
+  String get nehirDetailNoEdits => '没有修改';
+
+  @override
+  String nehirCellRecords(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 条记录',
+      one: '1 条记录',
+      zero: '没有记录',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String appFailureRateLimitedActionAfter(int seconds) {
+    String _temp0 = intl.Intl.pluralLogic(
+      seconds,
+      locale: localeName,
+      other: '请约 $seconds 秒后再试。',
+      one: '请约 $seconds 秒后再试。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String onb2WaterCupSemantics(String water, String amount) {
+    return '$water，$amount 毫升';
+  }
 }

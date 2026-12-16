@@ -20,8 +20,15 @@ import {
   writeFailure,
   type WriteResult,
 } from "./handler.ts";
+import { serviceKeyFor } from "../_shared/service_key.ts";
 import type { SubscriptionRow } from "../_shared/types.ts";
 import { verifyAppleJws } from "./verify.ts";
+import { isVerifyPath, sessionUserFrom } from "../_shared/user_auth.ts";
+import {
+  fetchAppleSubscriptionStatus,
+  fetchAppleTransactionInfo,
+} from "./app_store_api.ts";
+import { createAppleVerifyHandler } from "./purchase_verify.ts";
 
 const APPLE_BUNDLE_ID = Deno.env.get("APPLE_BUNDLE_ID") ??
   "com.mustafakaankocak.lifeos";
@@ -32,8 +39,7 @@ const APPLE_ALLOWED_ENVIRONMENTS = parseAllowedEnvironments(
   Deno.env.get("APPLE_ALLOWED_ENVIRONMENTS"),
 );
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL") ?? "";
-const SUPABASE_SERVICE_ROLE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ??
-  "";
+const SUPABASE_SERVICE_ROLE_KEY = serviceKeyFor("apple-asn-v2");
 
 function client() {
   return createClient(SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, {
@@ -41,24 +47,65 @@ function client() {
   });
 }
 
-Deno.serve(createAppleHandler({
+async function findExisting(originalTransactionId: string) {
+  const { data, error } = await client().from("subscriptions")
+    // The webhook reads the first two; /verify also answers with the rest.
+    .select(
+      "user_id, store_event_at, status, tier, period, product_id, expires_at",
+    )
+    .eq("store", "apple").eq("original_transaction_id", originalTransactionId)
+    .maybeSingle();
+  // Fail closed: if ownership cannot be read, do not write.
+  if (error) throw new Error(`existing_lookup_failed: ${error.message}`);
+  return data;
+}
+
+const webhook = createAppleHandler({
   bundleId: APPLE_BUNDLE_ID,
   allowedEnvironments: APPLE_ALLOWED_ENVIRONMENTS,
   verifyJws: (jws) => verifyAppleJws(jws),
-  findExisting: async (originalTransactionId) => {
-    const { data, error } = await client().from("subscriptions")
-      .select("user_id, store_event_at")
-      .eq("store", "apple").eq("original_transaction_id", originalTransactionId)
-      .maybeSingle();
-    // Fail closed: if ownership cannot be read, do not write.
-    if (error) throw new Error(`existing_lookup_failed: ${error.message}`);
-    return data;
-  },
+  findExisting,
   writeSubscription,
   recordEvent: recordWebhookEvent,
   releaseEvent: deleteWebhookEvent,
   settleEvent: markWebhookOutcome,
-}));
+});
+
+// LIFE-182: `<function url>/verify` is the signed-in user's purchase check. The
+// platform keeps verify_jwt=false (the webhook has no Supabase JWT), so this
+// route demands the user's session JWT in code (_shared/user_auth.ts).
+const appleApiCredentials = () => ({
+  keyId: Deno.env.get("APPLE_IAP_KEY_ID") ?? "",
+  issuerId: Deno.env.get("APPLE_IAP_ISSUER_ID") ?? "",
+  privateKeyPem: Deno.env.get("APPLE_IAP_PRIVATE_KEY") ?? "",
+  bundleId: APPLE_BUNDLE_ID,
+});
+
+const verifyPurchase = createAppleVerifyHandler({
+  bundleId: APPLE_BUNDLE_ID,
+  allowedEnvironments: APPLE_ALLOWED_ENVIRONMENTS,
+  getUser: async (jwt) => {
+    return sessionUserFrom(await client().auth.getUser(jwt));
+  },
+  fetchStatus: (transactionId) =>
+    fetchAppleSubscriptionStatus(
+      transactionId,
+      appleApiCredentials(),
+      APPLE_ALLOWED_ENVIRONMENTS,
+    ),
+  fetchTransactionInfo: (transactionId, environment) =>
+    fetchAppleTransactionInfo(
+      transactionId,
+      environment,
+      appleApiCredentials(),
+    ),
+  verifyJws: (jws) => verifyAppleJws(jws),
+  findExisting,
+  writeSubscription,
+  bindOwner,
+});
+
+Deno.serve((req) => isVerifyPath(req) ? verifyPurchase(req) : webhook(req));
 
 /**
  * First-owner-wins write in statements that are each atomic in Postgres
@@ -97,6 +144,27 @@ async function writeSubscription(
     kind: "error",
     message: "row_vanished",
   };
+}
+
+/**
+ * /verify on an UNOWNED row that holds newer store information: bind the
+ * owner and nothing else, in one atomic UPDATE whose WHERE matches only an
+ * unowned row or one already owned by this same user (another account that
+ * won a race matches zero rows → owner_conflict). The stored fields and the
+ * ordering mark are not touched, so the stale-row trigger lets it through.
+ * `userId` is UUID-validated by the handler, so the filter value is safe.
+ */
+async function bindOwner(
+  originalTransactionId: string,
+  userId: string,
+): Promise<"bound" | "owner_conflict"> {
+  const { data, error } = await client().from("subscriptions")
+    .update({ user_id: userId })
+    .eq("store", "apple").eq("original_transaction_id", originalTransactionId)
+    .or(`user_id.is.null,user_id.eq.${userId}`)
+    .select("original_transaction_id");
+  if (error) throw new Error(`owner_bind_failed: ${error.message}`);
+  return data && data.length > 0 ? "bound" : "owner_conflict";
 }
 
 /**

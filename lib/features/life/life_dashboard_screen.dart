@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import 'package:lifeos/core/services/streak_preferences.dart';
 import 'package:lifeos/core/services/streak_service.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/features/life/domain/models/quarterly_plan_models.dart';
@@ -463,14 +464,26 @@ class _LifeDashboardScreenState extends ConsumerState<LifeDashboardScreen> {
     final alignment = ref.watch(alignmentScoreProvider(date));
     final score = alignment.score ?? 0;
     final habitCount = ref.watch(habitProvider).habits.length;
-    // Toparlanma duyarlı genel seri: sağlık/eğitim/finans/günlük.
-    final streak = StreakService.computeOverallStreak().longestStreak;
+    // D5 (LIFE-130): seri yalnız tercih açıkken hesaplanıp gösterilir;
+    // yumuşak boşluk ve duraklatma motora verilir.
+    final prefs = ref.watch(streakPreferencesProvider).value;
+    String? caption;
+    if (prefs != null && prefs.enabled) {
+      final streak = StreakService.computeOverallStreak(
+        softGap: true,
+        pausedSince: prefs.pausedSince,
+        pausedRanges: prefs.pausedRanges,
+      ).currentStreak;
+      caption = AppLocalizations.of(
+        context,
+      )!.lifeDashboardGoalsStreak(habitCount, streak);
+    }
     final l10n = AppLocalizations.of(context)!;
 
     return LifeHeroCard(
       label: l10n.lifeHeroAlignmentThisMonth,
       value: '${alignment.scoreOutOfTenText} / 10',
-      caption: l10n.lifeDashboardGoalsStreak(habitCount, streak),
+      caption: caption,
       progress: (score / 100).clamp(0.0, 1.0),
     );
   }

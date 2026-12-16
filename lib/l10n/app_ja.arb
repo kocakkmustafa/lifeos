@@ -88,6 +88,14 @@
   "nightThemeDark": "ダーク",
   "nightThemeHelp": "システム設定を選ぶと、端末の外観設定に従います。",
   "@@locale": "ja",
+  "ageGateTitle": "はじめる前に",
+  "ageGateIntro": "生まれた年と月を教えてください。保存するのはこの確認の結果だけで、生年月日は保存しません。",
+  "ageGateYearLabel": "生まれた年",
+  "ageGateMonthLabel": "生まれた月",
+  "ageGateContinue": "続ける",
+  "ageGateLockedTitle": "現在、LifeOSはご利用いただけません",
+  "ageGateLockedBody": "正直にお答えいただきありがとうございます。LifeOSは成人向けのため、アプリを開くことができません。この端末のデータは何も削除されておらず、いつでもデータを書き出せます。",
+  "ageGateExportData": "データを書き出す",
   "health": "健康",
   "finance": "家計",
   "education": "学習",
@@ -201,6 +209,13 @@
     }
   },
   "brainInsightNotCausation": "相関であり、因果関係ではありません。注目する価値のある傾向であって、診断ではありません。",
+  "brainInsightConfHigh": "信頼度：高",
+  "brainInsightConfMedium": "信頼度：中",
+  "brainInsightConfLow": "信頼度：低",
+  "brainInsightConfUncertain": "不確実",
+  "brainInsightConfDays": "{n}日分のデータ",
+  "brainInsightConfInsufficient": "データ不足（{n}日）— 関係は主張しません",
+  "brainInsightConfNotCausationShort": "関係であり、原因ではありません",
   "brainInsightSentenceLaggedPositive": "「{a}」が高かった翌日は、「{b}」も高くなる傾向があります。",
   "brainInsightSentenceLaggedNegative": "「{a}」が高かった翌日は、「{b}」が低くなる傾向があります。",
   "brainInsightDetailInterval": "r の95%範囲：{low}〜{high}。",
@@ -242,11 +257,11 @@
   "yourDataTitle": "あなたのデータ",
   "yourDataHero": "端末に記録。手動入力はオフラインでも使えます。",
   "yourDataWhereTitle": "データの保存先",
-  "yourDataWhereBody": "LifeOSはこの端末に記録を保存します。クラウド同期を有効にすると、対応するトラッカーの記録がアカウントにも送信されます。保存データの保護は、プラットフォームと保存方式によって異なります。",
+  "yourDataWhereBody": "LifeOSはこの端末に記録を保存します。クラウド同期を有効にすると、対応する測定の記録がアカウントにも送信されます。保存データの保護は、プラットフォームと保存方式によって異なります。",
   "yourDataAiTitle": "AIに送られる情報",
   "yourDataAiBody": "オンラインAIに送られるのは、リクエストごとに別途表示され、承認したテキストのみです。必要な場合は、端末上の基準日も含まれます。承認画面には提供元とモデルが表示されます。保存済みの履歴、写真、音声が自動で添付されることはありません。手動の記録はAIなしでオフラインでも利用できます。",
   "yourDataSyncTitle": "有効にした場合のみ同期される内容",
-  "yourDataSyncBody": "ログイン済みのアカウントで有効にするまで、クラウド同期はオフです。対応するトラッカーと記録が対象で、すべての領域の完全なバックアップではありません。同期や外部データソースを有効にする前に、プライバシーの詳細を確認してください。",
+  "yourDataSyncBody": "ログイン済みのアカウントで有効にするまで、クラウド同期はオフです。対応する測定と記録が対象で、すべての領域の完全なバックアップではありません。同期や外部データソースを有効にする前に、プライバシーの詳細を確認してください。",
   "yourDataProofTitle": "自分で確かめる",
   "yourDataProofBody": "手動の記録と利用可能な端末内分析は、オフラインで使えます。任意のオンラインAIには、インターネット接続、利用可能なサービス、そしてリクエストごとの送信テキストへの承認が必要です。クラウド同期は別の選択肢であり、AIが使えなくても手動入力は利用できます。",
   "yourDataYoursTitle": "データを持ち出す",
@@ -748,8 +763,8 @@
       "percent": {}
     }
   },
-  "educationTrackerDetailAppBarFallback": "学習 · トラッカー",
-  "educationTrackerDetailNotFound": "トラッカーが見つかりません。",
+  "educationTrackerDetailAppBarFallback": "学習 · 測定",
+  "educationTrackerDetailNotFound": "測定が見つかりません。",
   "educationTrackerDetailCurrentProgress": "現在の進捗",
   "educationTrackerDetailThisWeek": "今週",
   "educationTrackerDetailBehindByMinutes": "目標まであと{minutes}分",
@@ -763,7 +778,7 @@
   "educationTrackerDetailWeeklyGoal": "週間目標",
   "educationTrackerDetailMonthlyGoal": "月間目標",
   "educationTrackerDetailDeadline": "締め切り",
-  "educationTrackerDetailHealthScore": "トラッカーの健全性スコア",
+  "educationTrackerDetailHealthScore": "測定の健全性スコア",
   "educationTrackerDetailScore": "スコア：{score}/100",
   "@educationTrackerDetailScore": {
     "placeholders": {
@@ -2104,7 +2119,7 @@
   "settingsSectionData": "データ",
   "settingsRowCategoriesTitle": "カテゴリ",
   "settingsRowCategoriesSub": "使用中・アーカイブ済みの記録カテゴリ",
-  "settingsRowTrackersTitle": "カスタムトラッカー",
+  "settingsRowTrackersTitle": "カスタム測定",
   "settingsRowTrackersSub": "自分の指標で、さまざまなことを毎日記録",
   "settingsRowTemplateLibraryTitle": "テンプレートライブラリ",
   "settingsRowTemplateLibrarySub": "60種類以上の既成プラン · 運動、栄養、家計、習慣",
@@ -2123,7 +2138,7 @@
   "syncBackupsRunTitle": "{when} · {count} 件",
   "syncBackupsMore": "他 {count} 件",
   "syncBackupsRestoreAction": "復元",
-  "syncBackupsRestored": "{restored} 件を復元、{skipped} 件をスキップ（完全に削除済み、またはトラッカーなし）。",
+  "syncBackupsRestored": "{restored} 件を復元、{skipped} 件をスキップ（完全に削除済み、または測定なし）。",
   "syncBackupsConfirmBody": "復元すると、これらのレコードの現在のバージョンがこの端末で、同期後は他の端末でも上書きされます。続けますか？",
   "settingsSyncBackupsRowTitle": "同期バックアップ",
   "settingsSyncBackupsRowSub": "再同期の前に保存されたレコード",
@@ -3319,7 +3334,7 @@
   "pw2RowQuickAdd": "クイック追加",
   "pw2RowWeekly": "週次まとめ",
   "pw2RowRoutines": "実施中のルーティン",
-  "pw2RowTrackers": "カスタムトラッカー",
+  "pw2RowTrackers": "カスタム測定",
   "pw2RowAiJournal": "利用可能時の任意のオンラインAI日記分析",
   "pw2RowCross": "分野をまたぐ相関",
   "pw2RowHealth": "HealthKit／Health Connect",
@@ -3338,6 +3353,7 @@
   "pw2TrialCta": "14日間無料で試す",
   "pw2OfferConfirmationNote": "確定する前に、ストアで価格、請求条件、利用可能な特典が表示されます。",
   "pw2GoPro": "Premiumにする",
+  "pw2AlreadyPremium": "すでにPremiumです",
   "pw2GoPlus": "Plusにする",
   "pw2PriceCaption": "{price}／月 · 自動更新 · いつでも解約可能",
   "pw2PriceCaptionYearly": "{price}／年 · 自動更新 · いつでも解約可能",
@@ -3638,7 +3654,7 @@
   "backupLoadingMessage": "バックアップツールを準備中…",
   "backupToolsUnavailable": "バックアップツールを利用できません",
   "backupSectionBackup": "バックアップ",
-  "backupPartialScopeNotice": "トラッカーのカテゴリ、記録、計画、日記、削除記録のみが含まれます。各モジュールのデータベースやその他のアプリデータは含まれません。LifeOS全体の完全なバックアップではありません。",
+  "backupPartialScopeNotice": "測定のカテゴリ、記録、計画、日記、削除記録のみが含まれます。各モジュールのデータベースやその他のアプリデータは含まれません。LifeOS全体の完全なバックアップではありません。",
   "@backupPartialScopeNotice": {
     "description": "Exact limited coverage of the existing Hive JSON backup; it does not include module databases or all app data."
   },
@@ -3748,7 +3764,7 @@
   "privacyYourDataBody2": "記録、カテゴリ、計画、メモは、アプリのストレージを使って端末内に保存されます。",
   "privacyYourDataBody3": "任意の同期、オンラインAI、外部データソース、クラッシュレポートは、それぞれの設定や承認に従って提供元にデータを送信する場合があります。",
   "privacySyncTitle": "同期（任意）",
-  "privacySyncBody1": "ログインしたアカウントでクラウド同期を有効にすると、対応するトラッカーと記録がそのアカウントにコピーされます。",
+  "privacySyncBody1": "ログインしたアカウントでクラウド同期を有効にすると、対応する測定と記録がそのアカウントにコピーされます。",
   "privacySyncBody2": "同期は完全なバックアップではありません。更新や削除によって、複数端末の記録が置き換えられる場合があります。",
   "privacySyncBody3": "同期を有効にせずにLifeOSを利用できます。",
   "privacyBackupTitle": "バックアップと書き出し",
@@ -4066,12 +4082,12 @@
   "educationAnalyticsError": "分析を読み込めませんでした。",
   "educationAnalyticsUnitHours": "時間",
   "educationAnalyticsUnitDays": "日",
-  "trackersTitle": "トラッカー",
-  "trackersAddTooltip": "トラッカーを追加",
+  "trackersTitle": "測定",
+  "trackersAddTooltip": "測定を追加",
   "trackersSegmentActive": "実施中",
   "trackersSegmentArchived": "アーカイブ済み",
-  "trackersEmptyActive": "トラッカーはまだありません。",
-  "trackersEmptyArchived": "アーカイブしたトラッカーはありません。",
+  "trackersEmptyActive": "測定はまだありません。",
+  "trackersEmptyArchived": "アーカイブした測定はありません。",
   "trackersMenuEdit": "編集",
   "trackersMenuPin": "ピン留め",
   "trackersMenuUnpin": "ピン留め解除",
@@ -4081,8 +4097,8 @@
   "trackersMenuUnarchive": "アーカイブ解除",
   "trackersMaxPinned": "ピン留めは最大6件です",
   "trackersInvalidTarget": "無効な目標値",
-  "trackersSheetNewTitle": "新しいトラッカー",
-  "trackersSheetEditTitle": "トラッカーを編集",
+  "trackersSheetNewTitle": "新しい測定",
+  "trackersSheetEditTitle": "測定を編集",
   "trackersFieldTitle": "タイトル",
   "trackersFieldValueType": "値の種類",
   "trackersFieldUnit": "単位（任意）",
@@ -4134,15 +4150,15 @@
   "trackerDetailDeletedEntriesTitle": "削除した記録",
   "trackerDetailDeletedEntriesEmpty": "復元できる削除済みの記録はありません。",
   "trackerDetailRestoreEntry": "記録を復元",
-  "trackerDetailRestoreExplanation": "復元すると、同じ値、日付、メモの記録がこのトラッカーに再び追加されます。",
-  "trackerDetailTitle": "トラッカー",
-  "trackerDetailNotFound": "トラッカーが見つかりません",
+  "trackerDetailRestoreExplanation": "復元すると、同じ値、日付、メモの記録がこの測定に再び追加されます。",
+  "trackerDetailTitle": "測定",
+  "trackerDetailNotFound": "測定が見つかりません",
   "trackerDetailAddEntryTooltip": "記録を追加",
   "trackerDetailEmptyEntries": "記録がまだありません。",
   "trackerDetailMenuEdit": "編集",
   "trackerDetailMenuDelete": "削除",
   "trackerDetailDeleteDialogTitle": "記録を削除しますか？",
-  "trackerDetailDeleteDialogBody": "この記録をトラッカーから削除します。",
+  "trackerDetailDeleteDialogBody": "この記録を測定から削除します。",
   "trackerDetailButtonCancel": "キャンセル",
   "trackerDetailButtonDelete": "削除",
   "trackerDetailButtonSave": "保存",
@@ -4238,7 +4254,7 @@
       }
     }
   },
-  "archiveDeleteOneBody": "この操作は取り消せません。このトラッカーと、その記録・計画が削除されます。クラウドでの削除には接続が必要で、確認されるまで保留になります。",
+  "archiveDeleteOneBody": "この操作は取り消せません。この測定と、その記録・計画が削除されます。クラウドでの削除には接続が必要で、確認されるまで保留になります。",
   "archiveDeleteManyTitle": "{count}件のカテゴリを完全に削除しますか？",
   "@archiveDeleteManyTitle": {
     "placeholders": {
@@ -4247,7 +4263,7 @@
       }
     }
   },
-  "archiveDeleteManyBody": "この操作は取り消せません。これらのトラッカーと、その記録・計画が削除されます。クラウドでの削除には接続が必要で、確認されるまで保留になります。",
+  "archiveDeleteManyBody": "この操作は取り消せません。これらの測定と、その記録・計画が削除されます。クラウドでの削除には接続が必要で、確認されるまで保留になります。",
   "archiveRemotePending": "クラウドでの削除はまだ確認されていません。インターネットに接続して再試行してください。",
   "archiveDeletedLocally": "この端末から削除しました。クラウドでの削除は保留中です。",
   "archiveRemoteConfirmed": "クラウドでの削除を確認しました。",
@@ -5108,7 +5124,7 @@
   "appShellOfflineBanner": "オフライン — 変更は端末内に保存されています",
   "paywallLabelAiJournal": "AI日記",
   "lifeJournalSaveFailed": "保存できませんでした。テキストは入力欄に残っています。再試行してください。",
-  "paywallLabelTrackers": "トラッカー",
+  "paywallLabelTrackers": "測定",
   "paywallLabelCrossDomain": "分野横断の分析",
   "paywallLabelZReport": "Z-Report",
   "unitMinutesShort": "{value}分",
@@ -5279,7 +5295,7 @@
   "legalTermsS8Heading": "8. 準拠法",
   "legalTermsS8P1": "本規約はトルコ共和国の法律に準拠します。紛争はイスタンブールの裁判所の管轄に属します。",
   "routerMissingDateParam": "日付パラメーターがありません",
-  "routerMissingTrackerId": "トラッカーIDがありません",
+  "routerMissingTrackerId": "測定IDがありません",
   "routerMissingTaskId": "タスクIDがありません",
   "routerNotFoundTitle": "ページが見つかりません",
   "routerNotFoundMessage": "お探しのページは見つかりませんでした。\n{location}",
@@ -5708,6 +5724,8 @@
   },
   "aiGatewayReviewRequired": "前回のAI処理の結果が不明です。テキストは保持されています。AIリクエストを追加する前に、サポートに確認を依頼してください。手動での記録は引き続き利用できます。",
   "aiGatewayNotRetryable": "このテキストの前回の処理結果が不明なため、再送信できません。テキストは保持されています。サポートに確認を依頼するか、手動で記録してください。",
+  "aiGatewayModelRefused": "AIはこのリクエストに応答しませんでした。テキストは保持されています。",
+  "aiGatewayModelOutputInvalid": "AIの応答を利用できませんでした。テキストは保持されています。後でもう一度お試しください。",
   "supportSummaryTitle": "サポート用の概要",
   "supportSummaryDescription": "コピーする前に内容を確認してください。アプリとビルドのバージョン、OS、UTCでの作成日時、データスキーマのバージョン、保存済みの同期ステータスコードが含まれます。取得できない値は不明のままです。ログや個人的な内容は含まれません。自動送信は行われません。",
   "supportSummaryGenerate": "概要を作成",
@@ -5849,6 +5867,10 @@
   "memoryLimitWarrantyEnd": "保証に保存された日付は、終了日として扱います。",
   "memorySourcesTitle": "元の記録",
   "memoryItemAmount": "金額",
+  "settingsStreakShowTitle": "連続記録を表示",
+  "settingsStreakShowSub": "初期設定ではオフです。1日休んでも連続記録は途切れません。",
+  "settingsStreakPauseTitle": "連続記録を一時停止",
+  "settingsStreakPauseSub": "一時停止中の日は連続記録を途切れさせず、カウントもされません。オフにすると再開します。",
   "todayFocusTitle": "今日のフォーカス",
   "todayFocusSub": "今日で先に表示するものを選ぶ",
   "todayFocusIntro": "今日で先に見たいものを選びます。選ばない場合は通常の並び順になります。",
@@ -5859,12 +5881,12 @@
   "todayFocusSave": "保存",
   "todayFocusSaved": "フォーカスを保存しました",
   "todayFocusOnbTitle": "今日で優先して表示するものは？（任意）",
-  "nehirAxisPast": "Past",
-  "nehirAxisNow": "Now",
-  "nehirAxisFuture": "Upcoming",
-  "nehirAxisDayEnd": "End of day",
-  "nehirAxisTimed": "Timed",
-  "nehirTomorrowRows": "Tomorrow · {n} items",
+  "nehirAxisPast": "過去",
+  "nehirAxisNow": "現在",
+  "nehirAxisFuture": "今後",
+  "nehirAxisDayEnd": "一日の終わり",
+  "nehirAxisTimed": "時刻あり",
+  "nehirTomorrowRows": "明日 · {n} 件",
   "@nehirTomorrowRows": {
     "placeholders": {
       "n": {
@@ -5872,29 +5894,29 @@
       }
     }
   },
-  "nehirTomorrowNone": "Tomorrow · nothing planned",
-  "nehirEmptyPlan": "Nothing planned today.",
-  "nehirSaySomething": "You can say:",
+  "nehirTomorrowNone": "明日 · 予定なし",
+  "nehirEmptyPlan": "今日の予定はありません。",
+  "nehirSaySomething": "こう話しかけられます：",
   "nehirExample1": "I have a doctor appointment tomorrow",
   "nehirExample2": "My bills in the next 14 days?",
   "nehirExample3": "Any device with a warranty ending soon?",
-  "nehirMood": "Mood",
-  "nehirJournalHint": "Journal… what is on your mind?",
-  "nehirJournalSave": "Save",
-  "nehirJournalSaved": "Journal saved",
-  "nehirJournalReadOnly": "Journal can only be written today; this day is view-only.",
-  "nehirJournalNone": "No journal for this day.",
-  "nehirMore": "More",
-  "nehirArchive": "Archive — past days",
-  "nehirPrograms": "Programs",
-  "nehirAiJournal": "AI journal",
-  "nehirZReport": "Z-report",
-  "nehirQuickTooltip": "Quick entry",
-  "nehirQuickTitle": "Quick entry",
-  "nehirQuickNote": "Manual entry. Main way: Tell or ask.",
-  "nehirSummaryTitle": "Day summary",
-  "nehirSummaryNone": "Nothing recorded for this day.",
-  "nehirSummaryRoutines": "Routines: {done} of {total} done",
+  "nehirMood": "気分",
+  "nehirJournalHint": "日記…今、何を考えていますか？",
+  "nehirJournalSave": "保存",
+  "nehirJournalSaved": "日記を保存しました",
+  "nehirJournalReadOnly": "日記は当日のみ書けます。この日は閲覧のみです。",
+  "nehirJournalNone": "この日の日記はありません。",
+  "nehirMore": "もっと見る",
+  "nehirArchive": "アーカイブ — 過去の日",
+  "nehirPrograms": "プログラム",
+  "nehirAiJournal": "AI日記",
+  "nehirZReport": "Zレポート",
+  "nehirQuickTooltip": "クイック入力",
+  "nehirQuickTitle": "クイック入力",
+  "nehirQuickNote": "手動入力。基本の方法：話すか、質問する。",
+  "nehirSummaryTitle": "1日のまとめ",
+  "nehirSummaryNone": "この日の記録はありません。",
+  "nehirSummaryRoutines": "ルーティン：{total}件中{done}件完了",
   "@nehirSummaryRoutines": {
     "placeholders": {
       "done": {
@@ -5905,7 +5927,7 @@
       }
     }
   },
-  "nehirSummaryRecords": "Confirmed records: {n}",
+  "nehirSummaryRecords": "確認済みの記録：{n}件",
   "@nehirSummaryRecords": {
     "placeholders": {
       "n": {
@@ -5913,7 +5935,7 @@
       }
     }
   },
-  "nehirSummaryWater": "Water: {ml} ml",
+  "nehirSummaryWater": "水分：{ml} ml",
   "@nehirSummaryWater": {
     "placeholders": {
       "ml": {
@@ -5921,27 +5943,27 @@
       }
     }
   },
-  "nehirWaterTitle": "Water",
+  "nehirWaterTitle": "水分",
   "nehirWaterAdd250": "+250 ml",
   "nehirWaterAdd500": "+500 ml",
-  "nehirWaterTodayOnly": "Water can only be added today.",
-  "nehirJumpTomorrow": "Tomorrow",
-  "nehirJumpNextWeek": "Next week",
-  "nehirJumpNextMonth": "Next month",
-  "nehirJumpClose": "Close",
-  "nehirPrevMonth": "Previous month",
-  "nehirNextMonth": "Next month",
-  "nehirPrevWeek": "Previous week",
-  "nehirNextWeek": "Next week",
-  "nehirWeeklySummary": "Weekly summary",
-  "nehirMonthlyDigest": "Monthly digest",
-  "nehirCellToday": "today",
-  "nehirAmendKeepsOld": "The old value stays in the edit history.",
-  "nehirAmendSaved": "Correction saved; the old value is in the history.",
-  "nehirAmendFailed": "Could not save the correction; the record is unchanged.",
-  "nehirAmendNotForKind": "Measurement and finance records are also written to other screens, so they can't be corrected here; edit them on the matching screen.",
-  "nehirAmendFuture": "A completed record (receipt) can't be moved to a future date.",
-  "nehirAreaFinanceToday": "{count, plural, =1{1 transaction today} other{{count} transactions today}}",
+  "nehirWaterTodayOnly": "水分は今日のみ追加できます。",
+  "nehirJumpTomorrow": "明日",
+  "nehirJumpNextWeek": "来週",
+  "nehirJumpNextMonth": "来月",
+  "nehirJumpClose": "閉じる",
+  "nehirPrevMonth": "前の月",
+  "nehirNextMonth": "次の月",
+  "nehirPrevWeek": "前の週",
+  "nehirNextWeek": "次の週",
+  "nehirWeeklySummary": "週のまとめ",
+  "nehirMonthlyDigest": "月のまとめ",
+  "nehirCellToday": "今日",
+  "nehirAmendKeepsOld": "以前の値は編集履歴に残ります。",
+  "nehirAmendSaved": "修正を保存しました。以前の値は履歴にあります。",
+  "nehirAmendFailed": "修正を保存できませんでした。記録は変更されていません。",
+  "nehirAmendNotForKind": "計測と家計の記録は他の画面にも書き込まれるため、ここでは修正できません。対応する画面で編集してください。",
+  "nehirAmendFuture": "完了した記録（レシート）は未来の日付に移せません。",
+  "nehirAreaFinanceToday": "{count, plural, =1{今日 1 件の取引} other{今日 {count} 件の取引}}",
   "@nehirAreaFinanceToday": {
     "placeholders": {
       "count": {
@@ -5949,7 +5971,7 @@
       }
     }
   },
-  "nehirAreaHealthToday": "{count, plural, =1{1 health record today} other{{count} health records today}}",
+  "nehirAreaHealthToday": "{count, plural, =1{今日 1 件の健康記録} other{今日 {count} 件の健康記録}}",
   "@nehirAreaHealthToday": {
     "placeholders": {
       "count": {
@@ -5957,7 +5979,7 @@
       }
     }
   },
-  "nehirAreaLifeRoutines": "{count, plural, =1{1 active routine} other{{count} active routines}}",
+  "nehirAreaLifeRoutines": "{count, plural, =1{1 件の有効なルーティン} other{{count} 件の有効なルーティン}}",
   "@nehirAreaLifeRoutines": {
     "placeholders": {
       "count": {
@@ -5965,13 +5987,13 @@
       }
     }
   },
-  "nehirAreasNote": "Opens the existing area screen; your records stay where they are.",
-  "importPdfFormatNote": "PDF statements with selectable text are read on your device too; scanned PDFs are not supported.",
-  "importPdfNoText": "No text found in this PDF. It may be a scan, and LifeOS does not do OCR.",
-  "importPdfNoRows": "No lines with a date and an amount were found in this PDF.",
-  "importPdfEncrypted": "This PDF is password-protected or encrypted; remove the protection and try again.",
-  "importPdfUnreadable": "This PDF could not be read; the file may be damaged.",
-  "importPdfTooManyPages": "This PDF has more than {max} pages; split it and try again.",
+  "nehirAreasNote": "既存の領域画面を開きます。記録はそのままの場所に残ります。",
+  "importPdfFormatNote": "テキストを選択できるPDFの明細も、お使いの端末上で読み取れます。スキャンしたPDFには対応していません。",
+  "importPdfNoText": "このPDFにはテキストが見つかりませんでした。スキャンされたものかもしれません。LifeOSはOCRを行いません。",
+  "importPdfNoRows": "このPDFには、日付と金額を含む行が見つかりませんでした。",
+  "importPdfEncrypted": "このPDFはパスワードで保護されているか、暗号化されています。保護を解除してもう一度お試しください。",
+  "importPdfUnreadable": "このPDFを読み取れませんでした。ファイルが破損している可能性があります。",
+  "importPdfTooManyPages": "このPDFは{max}ページを超えています。分割してもう一度お試しください。",
   "@importPdfTooManyPages": {
     "placeholders": {
       "max": {
@@ -5979,11 +6001,11 @@
       }
     }
   },
-  "nehirChangesTitle": "Changes",
-  "nehirChangesPeriodLabel": "Time range",
-  "nehirChangesPeriodWeek": "Last week",
-  "nehirChangesPeriodMonth": "This month",
-  "nehirChangesRecordDays": "{count, plural, =1{1 day with records in this range} other{{count} days with records in this range}}",
+  "nehirChangesTitle": "変化",
+  "nehirChangesPeriodLabel": "期間",
+  "nehirChangesPeriodWeek": "先週",
+  "nehirChangesPeriodMonth": "今月",
+  "nehirChangesRecordDays": "{count, plural, =1{この期間で記録のある日：1日} other{この期間で記録のある日：{count}日}}",
   "@nehirChangesRecordDays": {
     "placeholders": {
       "count": {
@@ -5991,8 +6013,8 @@
       }
     }
   },
-  "nehirChangesSourceRecords": "Source: measurement records",
-  "nehirChangesSourcePairDays": "{count, plural, =1{Source: 1 shared day} other{Source: {count} shared days}}",
+  "nehirChangesSourceRecords": "ソース：計測記録",
+  "nehirChangesSourcePairDays": "{count, plural, =1{ソース：共通の日 1日} other{ソース：共通の日 {count}日}}",
   "@nehirChangesSourcePairDays": {
     "placeholders": {
       "count": {
@@ -6000,13 +6022,38 @@
       }
     }
   },
-  "nehirChangesConfCounted": "Confidence: counted from records",
-  "nehirChangesConfStrong": "Confidence: high",
-  "nehirChangesConfCandidate": "Confidence: candidate",
-  "nehirChangesRelationLabel": "Possible relation (not causal)",
-  "nehirChangesNoDiff": "Comparison with the previous range is not available yet; only what can be counted from records is shown here.",
-  "nehirChangesEmpty": "No records to show in this range. They appear here as you add records.",
-  "nehirChangesMismatchLabel": "Inconsistency",
+  "nehirChangesConfCounted": "信頼度：記録から集計",
+  "nehirChangesConfStrong": "信頼度：高",
+  "nehirChangesConfCandidate": "信頼度：候補",
+  "nehirChangesRelationLabel": "考えられる関係（因果ではない）",
+  "nehirChangesNoDiff": "前の期間との比較はまだありません。ここには記録から集計できるものだけが表示されます。",
+  "nehirChangesEmpty": "この期間に表示できる記録はありません。記録を追加するとここに表示されます。",
+  "nehirChangesMismatchLabel": "不整合",
+  "lifeStringsChatAdd": "チャットで追加",
+  "lifeStringsChatReply": "チャットで返信",
+  "lifeStringsChatFix": "チャットで修正",
+  "lifeStringsChatAsk": "チャットで質問",
+  "lifeStringsNotMedical": "これは医療上のアドバイスではありません。",
+  "lifeStringsNotInvestment": "これは投資アドバイスではありません。",
+  "lifeStringsCorrelationNote": "パターンは相関であり、因果ではありません。診断やアドバイスではなく、注目する価値のあるシグナルです。",
+  "lifeStringsToday": "今日",
+  "lifeStringsGoalsLabel": "今日の目標",
+  "lifeStringsSearch": "検索",
+  "lifeStringsTasksProgress": "タスク完了 {pct}%",
+  "lifeStringsTasksName": "毎日のタスク",
+  "lifeStringsWaterName": "水分",
+  "lifeStringsCaloriesIn": "摂取カロリー",
+  "lifeStringsTasksValue": "{done} / {total} 件のタスク",
+  "lifeStringsRoutines": "ルーティン",
+  "lifeStringsRoutinesDone": "{done} / {total} 完了",
+  "lifeStringsRoutinesEmpty": "ルーティンはまだありません。",
+  "lifeStringsTasksTitle": "今日のタスク",
+  "lifeStringsDiscover": "発見",
+  "lifeStringsAreaCount": "{n} 個の領域",
+  "lifeStringsInsights": "インサイト",
+  "lifeStringsPatternsTag": "パターン",
+  "lifeStringsInsightTag": "インサイト",
+  "lifeStringsSuggestionTag": "提案",
   "financeForecastTitle": "今後30/90日",
   "financeForecastRowSub": "記録からの見込み",
   "financeForecastRange30": "30日",
@@ -6093,7 +6140,7 @@
   "chatKindRecord": "記録",
   "chatExampleWater": "drank 500 ml water",
   "chatExampleSleep": "slept 7 hours",
-  "chatExampleExpense": "120 TL groceries",
+  "chatExampleExpense": "食料品 120 TL",
   "chatExampleIncome": "3000 TL salary",
   "chatExampleMood": "mood 4",
   "chatAskAmount": "記録するには正確な数量が必要です（{names}）。何も保存していません。数量を付けて書き直してもらえますか？ 例：{example}",
@@ -6336,11 +6383,142 @@
   "consentCardClassHealth": "健康",
   "consentCardClassFinance": "お金",
   "consentCardClassRelationships": "人間関係",
+  "settingsGroupAccount": "アカウント",
+  "settingsGroupMyData": "自分のデータ",
+  "settingsGroupPrivacyConsent": "プライバシーと同意",
+  "settingsGroupAppearanceLanguage": "表示と言語",
+  "settingsGroupSubscription": "サブスクリプション",
+  "nehirTabToday": "今日",
+  "nehirTabDiscover": "見つける",
+  "nehirTabInsights": "インサイト",
+  "nehirTabMe": "自分",
+  "nehirZoomLabel": "表示",
+  "nehirZoomDay": "日",
+  "nehirZoomWeek": "週",
+  "nehirZoomMonth": "月",
+  "nehirTodayButton": "今日",
+  "nehirGoToDate": "日付へ移動",
+  "nehirPastInfo": "過去の日: 閲覧のみ。完了/スキップは今日だけ使えます。",
+  "nehirFutureInfo": "未来の日: 閲覧のみ。完了/スキップは今日だけ使えます。",
+  "nehirStatusPlanned": "予定",
+  "nehirStatusDetected": "検出済み · 確認待ち",
+  "nehirStatusConfirmed": "確認済み",
+  "nehirStatusDone": "完了済み",
+  "nehirStatusDevice": "端末から",
+  "nehirStatusSkipped": "スキップ済み",
+  "nehirStatusPrefix": "状態",
+  "nehirComplete": "完了",
+  "nehirSkip": "スキップ",
+  "nehirGroupUntimed": "時間指定なし",
+  "nehirEmptyDay": "この日の記録はありません",
+  "nehirEmptyDayHint": "ルーティンを追加するか記録を確認すると、ここに表示されます。",
+  "nehirEmptyWeek": "今週の記録はありません",
+  "nehirLoadError": "記録を読み込めませんでした",
+  "nehirSourceManual": "手入力",
+  "nehirSourceImport": "インポート",
+  "nehirSourceHealth": "ヘルスデータ",
+  "nehirSourceCalendar": "カレンダー",
+  "nehirSourcePhoto": "写真",
+  "nehirSourceAi": "テキストから解析",
+  "nehirSourcePrefix": "ソース",
+  "nehirRoutineSource": "ルーティン",
+  "nehirAreasTitle": "分野",
+  "nehirAreaFinance": "お金",
+  "nehirAreaHealth": "健康",
+  "nehirAreaEducation": "学びと仕事",
+  "nehirAreaLife": "暮らし",
+  "nehirAreaAssets": "資産",
+  "nehirKindExpense": "支出",
+  "nehirKindIncome": "収入",
+  "nehirKindWater": "水分",
+  "nehirKindSleep": "睡眠",
+  "nehirKindCaffeine": "カフェイン",
+  "nehirKindWorkout": "運動",
+  "nehirKindSteps": "歩数",
+  "nehirKindMood": "気分",
+  "nehirKindBill": "請求書",
+  "nehirKindAppointment": "予約",
+  "nehirKindWarranty": "保証",
+  "nehirKindReceipt": "領収書",
+  "nehirKindUnknown": "判別できません",
+  "nehirInputHint": "話すか、たずねてください…",
+  "nehirSend": "送信",
+  "nehirNotUnderstood": "理解できませんでした。記録（例: \"450 TL at the market today\"）か質問（例: \"my bills in the next 14 days?\"）を入力してください。",
+  "nehirOutOfScope": "端末内の記録からは答えられません。確認済みの請求書、予約、保証についてだけたずねられます。",
+  "nehirClose": "閉じる",
+  "nehirAnswerSources": "元の記録",
+  "nehirAskedLabel": "あなたの質問",
+  "nehirNoWriteNote": "質問は保存されませんでした。",
+  "nehirPendingTitle": "確認待ち {n} 件",
+  "@nehirPendingTitle": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "nehirPendingNote": "下書きは記録ではありません。確認するまでどの集計にも含まれません。アプリを閉じても残ります。",
+  "nehirUnderstood": "読み取った内容",
+  "nehirFieldKind": "種類",
+  "nehirFieldAmount": "金額",
+  "nehirFieldDate": "日付",
+  "nehirDateMissing": "日付は? (未選択)",
+  "nehirDateAskHint": "この種類には日付が必要です。修正で選んでください。",
+  "nehirDateIsSelectedDay": "選択中の日",
+  "nehirTimeNote": "時刻は別に保存されず、元のテキストに残ります。",
+  "nehirConfirm": "確認",
+  "nehirFix": "修正",
+  "nehirDiscard": "破棄",
+  "nehirCheckedLabel": "確認しました。正しいです",
+  "nehirLowConfidence": "信頼度が低めです。金額と日付を確認してください。",
+  "nehirDetectedNotDone": "検出されただけです。確認するまで記録にはなりません。",
+  "nehirTwinTitle": "似た記録がすでにあります。",
+  "nehirTwinAdd": "それでも追加",
+  "nehirSavedDuplicate": "この記録はすでにあるため、書き込みませんでした。",
+  "nehirRejectedWrite": "保存できませんでした（値が無効）。何も保存されていません。",
+  "nehirCurrencyMismatch": "通貨がプロフィールと一致しません。何も保存されていません。",
+  "nehirCurrencyUnclear": "通貨を認識できません（対応: TRY、USD、EUR）。保存されません。修正でテキストを変更してください。",
+  "nehirCurrencyMismatchDetail": "テキストは {textCode}、プロフィールは {profileCode} です。単位を変えないと保存されません。修正で金額かテキストを変更してください。",
+  "@nehirCurrencyMismatchDetail": {
+    "placeholders": {
+      "textCode": {
+        "type": "String"
+      },
+      "profileCode": {
+        "type": "String"
+      }
+    }
+  },
+  "nehirWriteError": "エラーが発生したため、記録を取り消しました。",
+  "nehirSavedOk": "保存しました。",
+  "nehirFutureMeasureNote": "未来の日には記録できず、予定のみです。実際の支出や測定値は未来の日に保存されません。今日か過去の日を選んでください。",
+  "nehirWillBeSavedOn": "{target} に保存されます。",
+  "@nehirWillBeSavedOn": {
+    "placeholders": {
+      "target": {
+        "type": "String"
+      }
+    }
+  },
+  "nehirFixTitle": "記録を修正",
+  "nehirAmountField": "金額 / 値",
+  "nehirPickDate": "日付を選ぶ",
+  "nehirSave": "保存",
+  "nehirInvalidAmount": "有効な数値を入力してください。",
+  "nehirDetailTitle": "記録の詳細",
+  "nehirDetailRaw": "元のテキスト",
+  "nehirDetailConfirmedAt": "確認日時",
+  "nehirDetailConfidence": "信頼度",
+  "nehirDetailEdits": "修正履歴",
+  "nehirDetailNoEdits": "修正なし",
+  "nehirCellRecords": "{count, plural, =0{記録なし} =1{1件} other{{count}件}}",
   "@consentCardBody": {
     "placeholders": {
       "classes": {
         "type": "String"
       }
     }
-  }
+  },
+  "appFailureRateLimitedActionAfter": "{seconds, plural, one{約{seconds}秒後にもう一度お試しください。} other{約{seconds}秒後にもう一度お試しください。}}",
+  "onb2WaterCupSemantics": "{water}、{amount} ml"
 }

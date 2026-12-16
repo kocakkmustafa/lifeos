@@ -27,8 +27,32 @@ class AiGatewayException implements Exception {
     this.stackTrace,
     this.outcomeUnknown = false,
     this.missing = const [],
+    this.retryAfter,
   });
   final String code;
+
+  /// LIFE-177g: how long the gateway asked us to wait (429 `rate_limit` /
+  /// `concurrent_limit` only, from the `Retry-After` header). Null when the
+  /// header is absent (e.g. `daily_limit`) or not a plain whole number of
+  /// seconds in [minRetryAfterSeconds]..[maxRetryAfterSeconds].
+  final Duration? retryAfter;
+  static const minRetryAfterSeconds = 1;
+
+  /// Above this the hint is dropped, not clamped: "try again in 4 hours" is
+  /// not a rate-limit wait, so the generic "wait a moment" text is the
+  /// honest one.
+  static const maxRetryAfterSeconds = 3600;
+
+  /// Accepts only decimal whole seconds (`30`). HTTP-date form, signs,
+  /// fractions, blanks and out-of-range values give null.
+  static Duration? parseRetryAfter(String? raw) {
+    if (raw == null) return null;
+    final v = raw.trim();
+    if (!RegExp(r'^[0-9]{1,5}$').hasMatch(v)) return null;
+    final s = int.parse(v);
+    if (s < minRetryAfterSeconds || s > maxRetryAfterSeconds) return null;
+    return Duration(seconds: s);
+  }
 
   /// LIFE-218: data classes the server says lack consent (403
   /// `consent_required` only). Known [AiDataClass] names only, no duplicates,
@@ -148,9 +172,16 @@ class AiGatewayClient {
   /// - 503 `consent_unavailable`: the consent record could not be read (or is
   ///   malformed); the gateway fails closed. Treated as a temporary error, not
   ///   a purchase decision.
+  /// - 422 `model_refused` / 502 `model_output_invalid` (YENI-46): the model
+  ///   refused, or its output was unusable; measured usage is settled, so the
+  ///   outcome is known (not `outcomeUnknown`). Never retried automatically
+  ///   (a new request is a new charge). Any other 422/502 body (e.g. the
+  ///   Supabase infrastructure's own 502) stays 'unavailable'.
   static const _bodyCodes = <int, Set<String>>{
     403: {'consent_required', 'entitlement_required'},
     409: {'review_required', 'request_not_retryable'},
+    422: {'model_refused'},
+    502: {'model_output_invalid'},
     503: {'consent_unavailable'},
   };
 
@@ -460,7 +491,15 @@ class AiGatewayClient {
             }
           }
         }
-        throw AiGatewayException(code, missing: missing);
+        throw AiGatewayException(
+          code,
+          missing: missing,
+          retryAfter: response.statusCode == 429
+              ? AiGatewayException.parseRetryAfter(
+                  response.headers['retry-after'],
+                )
+              : null,
+        );
       }
       final bytes = <int>[];
       await for (final chunk in response.stream.timeout(

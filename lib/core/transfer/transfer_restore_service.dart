@@ -6,6 +6,7 @@ import 'package:crypto/crypto.dart' as digest;
 import 'package:hive_ce/hive.dart';
 import 'package:path/path.dart' as p;
 
+import 'package:lifeos/core/database/db_factory.dart' show appSchemaVersion;
 import 'package:lifeos/core/database/encrypted_migration_guard.dart';
 import 'package:lifeos/core/security/hive_encryption_service.dart';
 import 'package:lifeos/core/transfer/transfer_database.dart';
@@ -163,6 +164,10 @@ class HiveBoxTransferValidator implements TransferHiveValidator {
     'journalScopeAdopted',
     'journalAdoptedBy',
     'medicalDisclaimerAccepted',
+    // LIFE-036: 18+ kapısı yalnız SONUCU ('adult'|'under18') saklar; kurulumun
+    // erişim durumunu anlatır, kişiyi değil (yaş/ay saklanmaz). Geri yüklemeden
+    // önce zorunlu olarak yazıldığı için "yerel veri var" sayılmamalı.
+    'ageDeclaration',
     'uiLocaleTag',
     'appearanceTheme',
     'reduceGlass',
@@ -510,9 +515,10 @@ class TransferRestoreService {
     required this.keyStore,
     required this.live,
     this.hiveValidator = const HiveBoxTransferValidator(),
-    // LIFE-230: main'in şeması 24 (AppDatabase.schemaVersion); 1.6.x'te 22'ydi.
+    // LIFE-230: main'in şeması = appSchemaVersion (AppDatabase.schemaVersion);
+    // 1.6.x'te 22'ydi. Sabit tekrar yazılmaz (LIFE-099b: 24 → 25 unutuldu).
     // "default schema constants match the real databases" testi bunu bekçiler.
-    this.appDbSchema = 24,
+    this.appDbSchema = appSchemaVersion,
     this.brainDbSchema = 1,
     DateTime Function()? now,
     void Function()? afterKeysWritten,

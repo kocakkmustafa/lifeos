@@ -21,7 +21,7 @@ jobs:
     timeout-minutes: 3
 
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Install ripgrep
         run: |
@@ -55,6 +55,9 @@ jobs:
       - name: Run honesty and legal page parity checks
         run: |
           bash tool/honesty_check.sh
+          # LIFE-090a: Y4/Y5/Y11 + banka dili politika denetimi (stdlib, ağ yok).
+          python3 -I tool/policy_check.py
+          PYTHONDONTWRITEBYTECODE=1 python3 -I tool/tests/test_policy_check.py
           # Use the runner's existing Node only. No setup/install/download fallback.
           command -v node >/dev/null || { echo "Node is required for legal parity" >&2; exit 1; }
           node -e "if (Number(process.versions.node.split('.')[0]) < 18) { console.error('Node >=18 is required'); process.exit(1); }"
@@ -74,9 +77,9 @@ jobs:
     timeout-minutes: 10
 
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-      - uses: denoland/setup-deno@v2
+      - uses: denoland/setup-deno@22d081ff2d3a40755e97629de92e3bcbfa7cf2ed # v2.0.5
         with:
           # Yerelde doğrulanan sürümle aynı; deno.lock biçimi sürüme bağlıdır.
           deno-version: 2.9.7

@@ -88,6 +88,38 @@
   "nightThemeDark": "Dark",
   "nightThemeHelp": "System follows your device appearance.",
   "@@locale": "en",
+  "ageGateTitle": "Before we begin",
+  "@ageGateTitle": {
+    "description": "Title of the one-time age declaration screen. Neutral; does not hint at any age threshold."
+  },
+  "ageGateIntro": "Tell us your birth year and month. We only keep the outcome of this check, never your birth date.",
+  "@ageGateIntro": {
+    "description": "Neutral explanation on the age declaration screen; states that the birth date itself is not stored."
+  },
+  "ageGateYearLabel": "Birth year",
+  "@ageGateYearLabel": {
+    "description": "Label/hint of the birth year picker on the age declaration screen."
+  },
+  "ageGateMonthLabel": "Birth month",
+  "@ageGateMonthLabel": {
+    "description": "Label/hint of the birth month picker on the age declaration screen."
+  },
+  "ageGateContinue": "Continue",
+  "@ageGateContinue": {
+    "description": "Continue button on the age declaration screen; disabled until both year and month are chosen."
+  },
+  "ageGateLockedTitle": "LifeOS isn't available for you",
+  "@ageGateLockedTitle": {
+    "description": "Title of the friendly lock view shown after an under-age declaration."
+  },
+  "ageGateLockedBody": "Thank you for being straightforward. LifeOS is made for adults, so we can't open the app for you. Nothing on this device has been deleted, and you can export your data at any time.",
+  "@ageGateLockedBody": {
+    "description": "Friendly refusal text on the lock view; reassures that no data was deleted and export remains possible."
+  },
+  "ageGateExportData": "Export my data",
+  "@ageGateExportData": {
+    "description": "Button on the lock view that opens the full data export screen."
+  },
   "health": "Health",
   "finance": "Finance",
   "education": "Education",
@@ -201,6 +233,25 @@
     }
   },
   "brainInsightNotCausation": "Correlation, not causation — a signal worth watching, not a diagnosis.",
+  "brainInsightConfHigh": "High confidence",
+  "brainInsightConfMedium": "Medium confidence",
+  "brainInsightConfLow": "Low confidence",
+  "brainInsightConfUncertain": "Uncertain",
+  "brainInsightConfDays": "{n} days of data",
+  "@brainInsightConfDays": {
+    "description": "Number of matched days of data behind a relationship (n). Shown on the insight card.",
+    "placeholders": {
+      "n": {}
+    }
+  },
+  "brainInsightConfInsufficient": "Not enough data ({n} days) — no relationship claimed",
+  "@brainInsightConfInsufficient": {
+    "description": "Shown instead of an insight sentence when fewer than 14 matched days exist. Must not claim a relationship.",
+    "placeholders": {
+      "n": {}
+    }
+  },
+  "brainInsightConfNotCausationShort": "A relationship, not a cause",
   "brainInsightSentenceLaggedPositive": "After a day with higher \"{a}\", \"{b}\" tends to be higher the next day.",
   "@brainInsightSentenceLaggedPositive": {
     "description": "Insight sentence for a next-day (lag 1) positive association. Never implies causation.",
@@ -296,11 +347,11 @@
   "yourDataTitle": "Your Data",
   "yourDataHero": "Local logging. Manual entries work offline.",
   "yourDataWhereTitle": "WHERE IT LIVES",
-  "yourDataWhereBody": "LifeOS keeps records on this device. If you enable cloud sync, supported tracker records are also sent to your account. Storage protection depends on the platform and storage type.",
+  "yourDataWhereBody": "LifeOS keeps records on this device. If you enable cloud sync, supported measurement records are also sent to your account. Storage protection depends on the platform and storage type.",
   "yourDataAiTitle": "WHAT THE AI SEES",
   "yourDataAiBody": "Online AI receives only the text shown in a separate approval for each request, including a local reference date when needed. The approval names the provider and model. Your saved history, photos and audio are not automatically attached. Manual logging works offline without AI.",
   "yourDataSyncTitle": "WHAT SYNCS — ONLY IF YOU TURN IT ON",
-  "yourDataSyncBody": "Cloud sync is off until you enable it for a signed-in account. It covers supported trackers and entries; it is not a complete backup of every area. Review the privacy details before enabling sync or external data sources.",
+  "yourDataSyncBody": "Cloud sync is off until you enable it for a signed-in account. It covers supported measurements and entries; it is not a complete backup of every area. Review the privacy details before enabling sync or external data sources.",
   "yourDataProofTitle": "SEE IT FOR YOURSELF",
   "yourDataProofBody": "Manual logging and available local insights work offline. Optional online AI needs a connection, an available service and your approval of the exact text for each request. Cloud sync is a separate choice; manual entry remains available when AI is unavailable.",
   "yourDataYoursTitle": "IT'S YOURS TO TAKE",
@@ -802,8 +853,8 @@
       "percent": {}
     }
   },
-  "educationTrackerDetailAppBarFallback": "Education · Tracker",
-  "educationTrackerDetailNotFound": "Tracker not found.",
+  "educationTrackerDetailAppBarFallback": "Education · Measurement",
+  "educationTrackerDetailNotFound": "Measurement not found.",
   "educationTrackerDetailCurrentProgress": "CURRENT PROGRESS",
   "educationTrackerDetailThisWeek": "This week",
   "educationTrackerDetailBehindByMinutes": "{minutes} minutes behind goal",
@@ -817,7 +868,7 @@
   "educationTrackerDetailWeeklyGoal": "Weekly goal",
   "educationTrackerDetailMonthlyGoal": "Monthly goal",
   "educationTrackerDetailDeadline": "Deadline",
-  "educationTrackerDetailHealthScore": "TRACKER HEALTH SCORE",
+  "educationTrackerDetailHealthScore": "MEASUREMENT HEALTH SCORE",
   "educationTrackerDetailScore": "Score: {score}/100",
   "@educationTrackerDetailScore": {
     "placeholders": {
@@ -2158,7 +2209,7 @@
   "settingsSectionData": "DATA",
   "settingsRowCategoriesTitle": "Categories",
   "settingsRowCategoriesSub": "Active + archived tracking categories",
-  "settingsRowTrackersTitle": "Custom trackers",
+  "settingsRowTrackersTitle": "Custom measurements",
   "settingsRowTrackersSub": "Track anything with your own daily metrics",
   "settingsRowTemplateLibraryTitle": "Template library",
   "settingsRowTemplateLibrarySub": "60+ ready-made plans · training, nutrition, finance, habits",
@@ -2177,7 +2228,7 @@
   "syncBackupsRunTitle": "{when} · {count} records",
   "syncBackupsMore": "+{count} more",
   "syncBackupsRestoreAction": "Restore",
-  "syncBackupsRestored": "{restored} records restored, {skipped} skipped (deleted for good or missing their tracker).",
+  "syncBackupsRestored": "{restored} records restored, {skipped} skipped (deleted for good or missing their measurement).",
   "syncBackupsConfirmBody": "Restoring overwrites the current version of these records on this device and, after sync, on your other devices. Continue?",
   "settingsSyncBackupsRowTitle": "Sync backups",
   "settingsSyncBackupsRowSub": "Records saved before re-syncing",
@@ -3500,7 +3551,7 @@
   "pw2RowQuickAdd": "Quick add",
   "pw2RowWeekly": "Weekly digest",
   "pw2RowRoutines": "Active routines",
-  "pw2RowTrackers": "Custom trackers",
+  "pw2RowTrackers": "Custom measurements",
   "pw2RowAiJournal": "Optional online AI journal analysis, when available",
   "pw2RowCross": "Cross-domain correlations",
   "pw2RowHealth": "HealthKit / Health Connect",
@@ -3519,6 +3570,7 @@
   "pw2TrialCta": "Try 14 days free",
   "pw2OfferConfirmationNote": "Before you confirm, the store shows the price, billing terms and any offer available to you.",
   "pw2GoPro": "Go Premium",
+  "pw2AlreadyPremium": "You're already Premium",
   "pw2GoPlus": "Go Plus",
   "pw2PriceCaption": "{price}/mo · renews automatically · cancel anytime",
   "pw2PriceCaptionYearly": "{price}/yr · renews automatically · cancel anytime",
@@ -3819,7 +3871,7 @@
   "backupLoadingMessage": "Preparing backup tools...",
   "backupToolsUnavailable": "Backup tools unavailable",
   "backupSectionBackup": "Backup",
-  "backupPartialScopeNotice": "Includes tracker categories, tracker entries, tracker plans, journal entries and deletion records only. Module databases and other app data are not included. This is not a complete LifeOS backup.",
+  "backupPartialScopeNotice": "Includes measurement categories, measurement entries, measurement plans, journal entries and deletion records only. Module databases and other app data are not included. This is not a complete LifeOS backup.",
   "@backupPartialScopeNotice": {
     "description": "Exact limited coverage of the existing Hive JSON backup; it does not include module databases or all app data."
   },
@@ -3929,7 +3981,7 @@
   "privacyYourDataBody2": "Entries, categories, plans, and notes are saved locally using app storage.",
   "privacyYourDataBody3": "Optional sync, online AI, external data sources and crash reporting can send data to their providers under their own settings or approvals.",
   "privacySyncTitle": "Sync (Optional)",
-  "privacySyncBody1": "If you enable cloud sync for a signed-in account, supported trackers and entries are copied to that account.",
+  "privacySyncBody1": "If you enable cloud sync for a signed-in account, supported measurements and entries are copied to that account.",
   "privacySyncBody2": "Sync is not a complete backup. Updates or deletions can replace records across devices.",
   "privacySyncBody3": "You can use LifeOS without enabling sync.",
   "privacyBackupTitle": "Backup & Export",
@@ -4262,12 +4314,12 @@
   "educationAnalyticsError": "Couldn't load analytics.",
   "educationAnalyticsUnitHours": "h",
   "educationAnalyticsUnitDays": "days",
-  "trackersTitle": "Trackers",
-  "trackersAddTooltip": "Add tracker",
+  "trackersTitle": "Measurements",
+  "trackersAddTooltip": "Add measurement",
   "trackersSegmentActive": "Active",
   "trackersSegmentArchived": "Archived",
-  "trackersEmptyActive": "No trackers yet.",
-  "trackersEmptyArchived": "No archived trackers.",
+  "trackersEmptyActive": "No measurements yet.",
+  "trackersEmptyArchived": "No archived measurements.",
   "trackersMenuEdit": "Edit",
   "trackersMenuPin": "Pin",
   "trackersMenuUnpin": "Unpin",
@@ -4277,8 +4329,8 @@
   "trackersMenuUnarchive": "Unarchive",
   "trackersMaxPinned": "Max 6 pinned",
   "trackersInvalidTarget": "Invalid target value",
-  "trackersSheetNewTitle": "New Tracker",
-  "trackersSheetEditTitle": "Edit Tracker",
+  "trackersSheetNewTitle": "New Measurement",
+  "trackersSheetEditTitle": "Edit Measurement",
   "trackersFieldTitle": "Title",
   "trackersFieldValueType": "Value type",
   "trackersFieldUnit": "Unit (optional)",
@@ -4330,15 +4382,15 @@
   "trackerDetailDeletedEntriesTitle": "Deleted entries",
   "trackerDetailDeletedEntriesEmpty": "No deleted entries to restore.",
   "trackerDetailRestoreEntry": "Restore",
-  "trackerDetailRestoreExplanation": "Restoring adds the same value, date and note back to this tracker.",
-  "trackerDetailTitle": "Tracker",
-  "trackerDetailNotFound": "Tracker not found",
+  "trackerDetailRestoreExplanation": "Restoring adds the same value, date and note back to this measurement.",
+  "trackerDetailTitle": "Measurement",
+  "trackerDetailNotFound": "Measurement not found",
   "trackerDetailAddEntryTooltip": "Add entry",
   "trackerDetailEmptyEntries": "No entries yet.",
   "trackerDetailMenuEdit": "Edit",
   "trackerDetailMenuDelete": "Delete",
   "trackerDetailDeleteDialogTitle": "Delete entry?",
-  "trackerDetailDeleteDialogBody": "This will remove the entry from your tracker.",
+  "trackerDetailDeleteDialogBody": "This will remove the entry from your measurement.",
   "trackerDetailButtonCancel": "Cancel",
   "trackerDetailButtonDelete": "Delete",
   "trackerDetailButtonSave": "Save",
@@ -4434,7 +4486,7 @@
       }
     }
   },
-  "archiveDeleteOneBody": "This action cannot be undone. This tracker, its entries and plans will be deleted. Cloud deletion requires a connection and will remain pending until confirmed.",
+  "archiveDeleteOneBody": "This action cannot be undone. This measurement, its entries and plans will be deleted. Cloud deletion requires a connection and will remain pending until confirmed.",
   "archiveDeleteManyTitle": "Delete {count} categories permanently?",
   "@archiveDeleteManyTitle": {
     "placeholders": {
@@ -4443,7 +4495,7 @@
       }
     }
   },
-  "archiveDeleteManyBody": "This action cannot be undone. These trackers, their entries and plans will be deleted. Cloud deletion requires a connection and will remain pending until confirmed.",
+  "archiveDeleteManyBody": "This action cannot be undone. These measurements, their entries and plans will be deleted. Cloud deletion requires a connection and will remain pending until confirmed.",
   "archiveRemotePending": "Cloud deletion is not yet confirmed. Connect to the internet and retry.",
   "archiveDeletedLocally": "Deleted from this device. Cloud deletion is pending.",
   "archiveRemoteConfirmed": "Cloud deletion confirmed.",
@@ -5318,7 +5370,7 @@
   "appShellOfflineBanner": "Offline — your changes are being saved locally",
   "paywallLabelAiJournal": "AI Journal",
   "lifeJournalSaveFailed": "Couldn't save — your text is still in the box, try again.",
-  "paywallLabelTrackers": "Trackers",
+  "paywallLabelTrackers": "Measurements",
   "paywallLabelCrossDomain": "Cross-Domain Insights",
   "paywallLabelZReport": "Z-Report",
   "unitMinutesShort": "{value} min",
@@ -5489,7 +5541,7 @@
   "legalTermsS8Heading": "8. Governing law",
   "legalTermsS8P1": "These terms are governed by the laws of the Republic of Türkiye. Disputes are subject to the jurisdiction of the Istanbul courts.",
   "routerMissingDateParam": "Missing date parameter",
-  "routerMissingTrackerId": "Missing tracker id",
+  "routerMissingTrackerId": "Missing measurement id",
   "routerMissingTaskId": "Missing task id",
   "routerNotFoundTitle": "Page not found",
   "routerNotFoundMessage": "We couldn't find what you were looking for.\n{location}",
@@ -5918,6 +5970,8 @@
   },
   "aiGatewayReviewRequired": "The previous AI result is unknown. Your text is kept. Contact support for a review before sending more AI requests. You can still add records manually.",
   "aiGatewayNotRetryable": "The previous result for this text is unknown, so it cannot be sent again. Your text is kept. Contact support for a review or add the record manually.",
+  "aiGatewayModelRefused": "AI did not answer this request. Your text is kept.",
+  "aiGatewayModelOutputInvalid": "The AI's reply could not be used. Your text is kept; you can try again later.",
   "supportSummaryTitle": "Support summary",
   "supportSummaryDescription": "Review the summary before copying. It includes app and build version, operating system, UTC generation time, data schema version and saved sync status codes. Missing values stay unknown. Logs and personal content are excluded. Nothing is sent automatically.",
   "supportSummaryGenerate": "Create summary",
@@ -6527,6 +6581,10 @@
       }
     }
   },
+  "settingsStreakShowTitle": "Show streaks",
+  "settingsStreakShowSub": "Off by default. A single missed day does not break a streak.",
+  "settingsStreakPauseTitle": "Pause streaks",
+  "settingsStreakPauseSub": "Paused days neither break nor count toward your streak. Turn off to resume.",
   "todayFocusTitle": "Today focus areas",
   "todayFocusSub": "Choose what Today puts first",
   "todayFocusIntro": "Pick what you want Today to put first. Leave it empty and Today keeps its general order.",
@@ -6685,6 +6743,90 @@
   "nehirChangesNoDiff": "Comparison with the previous range is not available yet; only what can be counted from records is shown here.",
   "nehirChangesEmpty": "No records to show in this range. They appear here as you add records.",
   "nehirChangesMismatchLabel": "Inconsistency",
+  "lifeStringsChatAdd": "Add in chat",
+  "@lifeStringsChatAdd": {"description": "Link line on screens that hands the user to the chat to add a record."},
+  "lifeStringsChatReply": "Reply in chat",
+  "@lifeStringsChatReply": {"description": "Link line that hands the user to the chat to reply."},
+  "lifeStringsChatFix": "Fix in chat",
+  "@lifeStringsChatFix": {"description": "Link line that hands the user to the chat to correct a record."},
+  "lifeStringsChatAsk": "Ask in chat",
+  "@lifeStringsChatAsk": {"description": "Link line that hands the user to the chat to ask a question."},
+  "lifeStringsNotMedical": "This is not medical advice.",
+  "@lifeStringsNotMedical": {"description": "Trust note shown under health content."},
+  "lifeStringsNotInvestment": "This is not investment advice.",
+  "@lifeStringsNotInvestment": {"description": "Trust note shown under finance content."},
+  "lifeStringsCorrelationNote": "Patterns are correlations, not causes. Not a diagnosis or advice, just a signal worth watching.",
+  "@lifeStringsCorrelationNote": {"description": "Trust note under pattern insights."},
+  "lifeStringsToday": "Today",
+  "@lifeStringsToday": {"description": "Title of the Today screen."},
+  "lifeStringsGoalsLabel": "Today's goals",
+  "@lifeStringsGoalsLabel": {"description": "Label above the goals of the day."},
+  "lifeStringsSearch": "Search",
+  "@lifeStringsSearch": {"description": "Search button label on the Today screen."},
+  "lifeStringsTasksProgress": "Tasks done {pct}%",
+  "@lifeStringsTasksProgress": {
+    "description": "Task completion progress; pct is a whole percentage.",
+    "placeholders": {
+      "pct": {
+        "type": "int"
+      }
+    }
+  },
+  "lifeStringsTasksName": "Daily tasks",
+  "@lifeStringsTasksName": {"description": "Name of the daily tasks metric."},
+  "lifeStringsWaterName": "Water",
+  "@lifeStringsWaterName": {"description": "Name of the water metric."},
+  "lifeStringsCaloriesIn": "Calories in",
+  "@lifeStringsCaloriesIn": {"description": "Name of the calories consumed metric."},
+  "lifeStringsTasksValue": "{done} / {total} tasks",
+  "@lifeStringsTasksValue": {
+    "description": "Tasks completed out of total.",
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "lifeStringsRoutines": "Routines",
+  "@lifeStringsRoutines": {"description": "Section title for routines on the Today screen."},
+  "lifeStringsRoutinesDone": "{done} / {total} done",
+  "@lifeStringsRoutinesDone": {
+    "description": "Routines completed out of total.",
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "lifeStringsRoutinesEmpty": "No routines yet.",
+  "@lifeStringsRoutinesEmpty": {"description": "Empty state for routines."},
+  "lifeStringsTasksTitle": "Today's tasks",
+  "@lifeStringsTasksTitle": {"description": "Section title for today's tasks."},
+  "lifeStringsDiscover": "Discover",
+  "@lifeStringsDiscover": {"description": "Title of the Discover screen."},
+  "lifeStringsAreaCount": "{n} areas",
+  "@lifeStringsAreaCount": {
+    "description": "Number of areas; languages with plural rules may use ICU plural.",
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "lifeStringsInsights": "Insights",
+  "@lifeStringsInsights": {"description": "Title of the Insights screen."},
+  "lifeStringsPatternsTag": "Pattern",
+  "@lifeStringsPatternsTag": {"description": "Tag on a pattern card."},
+  "lifeStringsInsightTag": "Insight",
+  "@lifeStringsInsightTag": {"description": "Tag on an insight card."},
+  "lifeStringsSuggestionTag": "Suggestion",
+  "@lifeStringsSuggestionTag": {"description": "Tag on a suggestion card."},
   "financeForecastTitle": "Next 30/90 days",
   "financeForecastRowSub": "Estimate from your records",
   "financeForecastRange30": "30 days",
@@ -7345,9 +7487,281 @@
   "consentCardClassHealth": "health",
   "consentCardClassFinance": "finance",
   "consentCardClassRelationships": "relationship",
+  "settingsGroupAccount": "Account",
+  "@settingsGroupAccount": {
+    "description": "Settings screen section label: account group."
+  },
+  "settingsGroupMyData": "My data",
+  "@settingsGroupMyData": {
+    "description": "Settings screen section label: the user's own data group."
+  },
+  "settingsGroupPrivacyConsent": "Privacy and consent",
+  "@settingsGroupPrivacyConsent": {
+    "description": "Settings screen section label: privacy and consent group."
+  },
+  "settingsGroupAppearanceLanguage": "Appearance and language",
+  "@settingsGroupAppearanceLanguage": {
+    "description": "Settings screen section label: appearance and language group."
+  },
+  "settingsGroupSubscription": "Subscription",
+  "@settingsGroupSubscription": {
+    "description": "Settings screen section label: subscription group."
+  },
+  "nehirTabToday": "Today",
+  "@nehirTabToday": {"description": "Day River bottom tab: today."},
+  "nehirTabDiscover": "Discover",
+  "@nehirTabDiscover": {"description": "Day River bottom tab and Areas entry: discover."},
+  "nehirTabInsights": "Insights",
+  "@nehirTabInsights": {"description": "Day River bottom tab: insights."},
+  "nehirTabMe": "Me",
+  "@nehirTabMe": {"description": "Day River bottom tab: profile/me."},
+  "nehirZoomLabel": "View",
+  "@nehirZoomLabel": {"description": "Label of the day/week/month zoom switch."},
+  "nehirZoomDay": "Day",
+  "@nehirZoomDay": {"description": "Zoom option: day view."},
+  "nehirZoomWeek": "Week",
+  "@nehirZoomWeek": {"description": "Zoom option: week view."},
+  "nehirZoomMonth": "Month",
+  "@nehirZoomMonth": {"description": "Zoom option: month view."},
+  "nehirTodayButton": "Today",
+  "@nehirTodayButton": {"description": "Button that jumps back to today."},
+  "nehirGoToDate": "Go to date",
+  "@nehirGoToDate": {"description": "Button that opens the date picker of the Day River."},
+  "nehirPastInfo": "Past day: view only. Complete/Skip is available for today.",
+  "@nehirPastInfo": {"description": "Info banner on a past day. Complete and Skip are the button labels."},
+  "nehirFutureInfo": "Future day: view only. Complete/Skip is available for today.",
+  "@nehirFutureInfo": {"description": "Info banner on a future day. Complete and Skip are the button labels."},
+  "nehirStatusPlanned": "Planned",
+  "@nehirStatusPlanned": {"description": "Row status: planned."},
+  "nehirStatusDetected": "Detected · awaiting confirmation",
+  "@nehirStatusDetected": {"description": "Row status and badge: detected from text, not yet confirmed by the user."},
+  "nehirStatusConfirmed": "Confirmed",
+  "@nehirStatusConfirmed": {"description": "Row status: confirmed."},
+  "nehirStatusDone": "Done",
+  "@nehirStatusDone": {"description": "Row status: done/happened."},
+  "nehirStatusDevice": "From device",
+  "@nehirStatusDevice": {"description": "Row status: value came from the device (health sensors)."},
+  "nehirStatusSkipped": "Skipped",
+  "@nehirStatusSkipped": {"description": "Row status: skipped."},
+  "nehirStatusPrefix": "Status",
+  "@nehirStatusPrefix": {"description": "Accessibility prefix before a row status."},
+  "nehirComplete": "Complete",
+  "@nehirComplete": {"description": "Button: mark a row as completed."},
+  "nehirSkip": "Skip",
+  "@nehirSkip": {"description": "Button: skip a row."},
+  "nehirGroupUntimed": "Any time",
+  "@nehirGroupUntimed": {"description": "Group heading for rows without a time."},
+  "nehirEmptyDay": "Nothing recorded for this day",
+  "@nehirEmptyDay": {"description": "Empty state title for a day."},
+  "nehirEmptyDayHint": "It shows up here when you add a routine or confirm an entry.",
+  "@nehirEmptyDayHint": {"description": "Empty state hint for a day."},
+  "nehirEmptyWeek": "Nothing recorded this week",
+  "@nehirEmptyWeek": {"description": "Empty state for the week view."},
+  "nehirLoadError": "Could not read records",
+  "@nehirLoadError": {"description": "Error shown when the records cannot be read."},
+  "nehirSourceManual": "Entered by you",
+  "@nehirSourceManual": {"description": "Record source: typed by the user."},
+  "nehirSourceImport": "Imported",
+  "@nehirSourceImport": {"description": "Record source: imported."},
+  "nehirSourceHealth": "Health data",
+  "@nehirSourceHealth": {"description": "Record source: health data."},
+  "nehirSourceCalendar": "Calendar",
+  "@nehirSourceCalendar": {"description": "Record source: calendar."},
+  "nehirSourcePhoto": "Photo",
+  "@nehirSourcePhoto": {"description": "Record source: photo."},
+  "nehirSourceAi": "Parsed from text",
+  "@nehirSourceAi": {"description": "Record source: parsed from free text on the device."},
+  "nehirSourcePrefix": "Source",
+  "@nehirSourcePrefix": {"description": "Prefix/label before a record source; also the detail row label."},
+  "nehirRoutineSource": "Routine",
+  "@nehirRoutineSource": {"description": "Record source: a routine."},
+  "nehirAreasTitle": "Areas",
+  "@nehirAreasTitle": {"description": "Title of the Areas sheet and its button."},
+  "nehirAreaFinance": "Finance",
+  "@nehirAreaFinance": {"description": "Area name: finance."},
+  "nehirAreaHealth": "Health",
+  "@nehirAreaHealth": {"description": "Area name: health."},
+  "nehirAreaEducation": "Education and work",
+  "@nehirAreaEducation": {"description": "Area name: education and work."},
+  "nehirAreaLife": "Life",
+  "@nehirAreaLife": {"description": "Area name: life."},
+  "nehirAreaAssets": "Assets",
+  "@nehirAreaAssets": {"description": "Area name: assets."},
+  "nehirKindExpense": "Expense",
+  "@nehirKindExpense": {"description": "Capture kind 0 (CandidateKind.expense)."},
+  "nehirKindIncome": "Income",
+  "@nehirKindIncome": {"description": "Capture kind 1 (CandidateKind.income)."},
+  "nehirKindWater": "Water",
+  "@nehirKindWater": {"description": "Capture kind 2 (CandidateKind.water)."},
+  "nehirKindSleep": "Sleep",
+  "@nehirKindSleep": {"description": "Capture kind 3 (CandidateKind.sleep)."},
+  "nehirKindCaffeine": "Caffeine",
+  "@nehirKindCaffeine": {"description": "Capture kind 4 (CandidateKind.caffeine)."},
+  "nehirKindWorkout": "Workout",
+  "@nehirKindWorkout": {"description": "Capture kind 5 (CandidateKind.workout)."},
+  "nehirKindSteps": "Steps",
+  "@nehirKindSteps": {"description": "Capture kind 6 (CandidateKind.steps)."},
+  "nehirKindMood": "Mood",
+  "@nehirKindMood": {"description": "Capture kind 7 (CandidateKind.mood)."},
+  "nehirKindBill": "Bill",
+  "@nehirKindBill": {"description": "Capture kind 8 (CandidateKind.bill)."},
+  "nehirKindAppointment": "Appointment",
+  "@nehirKindAppointment": {"description": "Capture kind 9 (CandidateKind.appointment)."},
+  "nehirKindWarranty": "Warranty",
+  "@nehirKindWarranty": {"description": "Capture kind 10 (CandidateKind.warranty)."},
+  "nehirKindReceipt": "Receipt",
+  "@nehirKindReceipt": {"description": "Capture kind 11 (CandidateKind.receipt)."},
+  "nehirKindUnknown": "Unknown",
+  "@nehirKindUnknown": {"description": "Capture kind 12 (CandidateKind.unknown): not understood."},
+  "nehirInputHint": "Tell or ask…",
+  "@nehirInputHint": {"description": "Hint of the Tell/Ask input field."},
+  "nehirSend": "Send",
+  "@nehirSend": {"description": "Button: send the typed text."},
+  "nehirNotUnderstood": "I did not understand that. Try an entry (e.g. \"450 TL at the market today\") or a question (e.g. \"my bills in the next 14 days?\").",
+  "@nehirNotUnderstood": {"description": "Reply when the typed text is neither an entry nor a question. The quoted examples are sample inputs."},
+  "nehirOutOfScope": "I cannot answer that from your local records. You can only ask about confirmed bills, appointments and warranties.",
+  "@nehirOutOfScope": {"description": "Reply when a question is outside what local records can answer."},
+  "nehirClose": "Close",
+  "@nehirClose": {"description": "Button: close the answer card."},
+  "nehirAnswerSources": "Source records",
+  "@nehirAnswerSources": {"description": "Heading above the records an answer is based on."},
+  "nehirAskedLabel": "Your question",
+  "@nehirAskedLabel": {"description": "Label above the question the user asked."},
+  "nehirNoWriteNote": "The question was not saved.",
+  "@nehirNoWriteNote": {"description": "Note that a question never becomes a record."},
+  "nehirPendingTitle": "{n} awaiting confirmation",
+  "@nehirPendingTitle": {
+    "description": "Strip title: number of drafts waiting for confirmation.",
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "nehirPendingNote": "Drafts are not records: until you confirm they appear in no summary. They stay when the app closes.",
+  "@nehirPendingNote": {"description": "Explains that drafts are not records until confirmed."},
+  "nehirUnderstood": "What I understood",
+  "@nehirUnderstood": {"description": "Heading of the confirmation card."},
+  "nehirFieldKind": "Type",
+  "@nehirFieldKind": {"description": "Field label: kind of the entry."},
+  "nehirFieldAmount": "Amount",
+  "@nehirFieldAmount": {"description": "Field label: amount."},
+  "nehirFieldDate": "Date",
+  "@nehirFieldDate": {"description": "Field label: date."},
+  "nehirDateMissing": "Date? (not chosen)",
+  "@nehirDateMissing": {"description": "Shown when a kind needs a date and none was found."},
+  "nehirDateAskHint": "This type needs a date; choose it with Fix.",
+  "@nehirDateAskHint": {"description": "Hint under the missing date. Fix is the button label (nehirFix)."},
+  "nehirDateIsSelectedDay": "selected day",
+  "@nehirDateIsSelectedDay": {"description": "Short note that the date is the day selected in the River (lowercase)."},
+  "nehirTimeNote": "Time is not stored separately; it stays in the raw text.",
+  "@nehirTimeNote": {"description": "Note that a time of day is kept only in the raw text."},
+  "nehirConfirm": "Confirm",
+  "@nehirConfirm": {"description": "Button: confirm the draft."},
+  "nehirFix": "Fix",
+  "@nehirFix": {"description": "Button: open the correction dialog."},
+  "nehirDiscard": "Discard",
+  "@nehirDiscard": {"description": "Button: drop the draft."},
+  "nehirCheckedLabel": "I checked it, it is right",
+  "@nehirCheckedLabel": {"description": "Checkbox the user ticks for a low-confidence draft."},
+  "nehirLowConfidence": "Low confidence: check the amount and date.",
+  "@nehirLowConfidence": {"description": "Warning for a low-confidence draft."},
+  "nehirDetectedNotDone": "Only detected; not a record until you confirm.",
+  "@nehirDetectedNotDone": {"description": "Explains that a detected row is not yet a record."},
+  "nehirTwinTitle": "A similar record already exists.",
+  "@nehirTwinTitle": {"description": "Duplicate warning title."},
+  "nehirTwinAdd": "Add anyway",
+  "@nehirTwinAdd": {"description": "Button: save even though a similar record exists."},
+  "nehirSavedDuplicate": "This record already existed; it was not written again.",
+  "@nehirSavedDuplicate": {"description": "Message after a duplicate save was skipped."},
+  "nehirRejectedWrite": "Could not save (invalid value). Nothing was saved.",
+  "@nehirRejectedWrite": {"description": "Message when the write was rejected."},
+  "nehirCurrencyMismatch": "The currency does not match your profile; nothing was saved.",
+  "@nehirCurrencyMismatch": {"description": "Message when the currency differs from the profile."},
+  "nehirCurrencyUnclear": "Currency not understood (supported: TRY, USD, EUR); it will not be saved. Use Fix to change the text.",
+  "@nehirCurrencyUnclear": {"description": "Message when the currency cannot be read. TRY, USD, EUR are ISO codes; Fix is the button label."},
+  "nehirCurrencyMismatchDetail": "Your text says {textCode}, your profile is {profileCode}; it is not saved unless the unit is changed. Use Fix to change the amount or text.",
+  "@nehirCurrencyMismatchDetail": {
+    "description": "Actionable currency mismatch message; codes are ISO (TRY/USD/EUR); Fix is the button label.",
+    "placeholders": {
+      "textCode": {
+        "type": "String"
+      },
+      "profileCode": {
+        "type": "String"
+      }
+    }
+  },
+  "nehirWriteError": "An error occurred; the entry was rolled back.",
+  "@nehirWriteError": {"description": "Message when writing failed and was rolled back."},
+  "nehirSavedOk": "Saved.",
+  "@nehirSavedOk": {"description": "Message after a successful save."},
+  "nehirFutureMeasureNote": "No entries on a future day, plans only: an actual expense/measurement is not saved on a future day. Pick today or a past day.",
+  "@nehirFutureMeasureNote": {"description": "Explains that actual measurements cannot be saved on a future day."},
+  "nehirWillBeSavedOn": "Will be saved on {target}.",
+  "@nehirWillBeSavedOn": {
+    "description": "Tells which day the entry will be saved on; target is a formatted date.",
+    "placeholders": {
+      "target": {
+        "type": "String"
+      }
+    }
+  },
+  "nehirFixTitle": "Fix the entry",
+  "@nehirFixTitle": {"description": "Title of the correction dialog."},
+  "nehirAmountField": "Amount / value",
+  "@nehirAmountField": {"description": "Label of the amount field in the correction dialog."},
+  "nehirPickDate": "Pick date",
+  "@nehirPickDate": {"description": "Button in the correction dialog: choose a date."},
+  "nehirSave": "Save",
+  "@nehirSave": {"description": "Button: save the correction."},
+  "nehirInvalidAmount": "Enter a valid number.",
+  "@nehirInvalidAmount": {"description": "Validation error for the amount field."},
+  "nehirDetailTitle": "Entry details",
+  "@nehirDetailTitle": {"description": "Title of the entry detail sheet."},
+  "nehirDetailRaw": "Raw text",
+  "@nehirDetailRaw": {"description": "Detail row: the original typed text."},
+  "nehirDetailConfirmedAt": "Confirmed at",
+  "@nehirDetailConfirmedAt": {"description": "Detail row: when the user confirmed."},
+  "nehirDetailConfidence": "Confidence",
+  "@nehirDetailConfidence": {"description": "Detail row: parser confidence."},
+  "nehirDetailEdits": "Edit history",
+  "@nehirDetailEdits": {"description": "Detail section: previous values after corrections."},
+  "nehirDetailNoEdits": "No edits",
+  "@nehirDetailNoEdits": {"description": "Shown when there are no corrections."},
+  "nehirCellRecords": "{count, plural, =0{no records} =1{1 record} other{{count} records}}",
+  "@nehirCellRecords": {
+    "description": "Calendar day cell accessibility text: record count for the day (lowercase, plural-aware, replaces unit-word concatenation).",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "@consentCardBody": {
     "placeholders": {
       "classes": {
+        "type": "String"
+      }
+    }
+  },
+  "appFailureRateLimitedActionAfter": "{seconds, plural, one{Try again in about 1 second.} other{Try again in about {seconds} seconds.}}",
+  "@appFailureRateLimitedActionAfter": {
+    "description": "Action line of the 'too many requests' message when the server said how long to wait (Retry-After), 1 to 3600 seconds.",
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "onb2WaterCupSemantics": "{water}, {amount} ml",
+  "@onb2WaterCupSemantics": {
+    "description": "Onboarding water step: screen reader label for a cup button. water is the localized word for water, amount is the already-formatted number of millilitres.",
+    "placeholders": {
+      "water": {
+        "type": "String"
+      },
+      "amount": {
         "type": "String"
       }
     }

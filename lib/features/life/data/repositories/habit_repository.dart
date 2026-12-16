@@ -1,5 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:hive_ce/hive.dart';
+import 'package:lifeos/core/services/streak_service.dart';
+import 'package:lifeos/core/utils/date_keys.dart';
 import 'package:lifeos/features/life/domain/models/habit_models.dart';
 import 'package:lifeos/core/security/encrypted_box_opener.dart';
 import 'package:lifeos/core/storage/private_data_lifetime.dart';
@@ -158,40 +160,48 @@ class HabitRepository {
 
   // ── STATS ────────────────────────────────────────────────────
 
-  HabitStats getStats(Habit habit) {
+  /// [isPaused] (LIFE-128): seri duraklatma yoklaması; null = duraklatma yok
+  /// (eski davranış). [now]: test için enjekte edilebilir saat.
+  HabitStats getStats(
+    Habit habit, {
+    bool Function(DateTime day)? isPaused,
+    DateTime? now,
+  }) {
     final logs = getLogsForHabit(habit.id);
     if (logs.isEmpty) return HabitStats(habit: habit);
 
-    final now = DateTime.now();
-    final today = DateTime(now.year, now.month, now.day);
+    final clock = now ?? DateTime.now();
+    final today = DateTime(clock.year, clock.month, clock.day);
 
-    // Current streak
-    int currentStreak = 0;
-    DateTime checkDate = today;
-    while (true) {
-      final key = '${habit.id}_${checkDate.toIso8601String().split('T').first}';
-      if (_logs.containsKey(key)) {
-        currentStreak++;
-        checkDate = checkDate.subtract(const Duration(days: 1));
-      } else {
-        break;
-      }
-    }
-
-    // Longest streak
-    int longestStreak = 0;
-    int tempStreak = 0;
-    DateTime? prevDate;
-    for (final log in logs) {
-      final logDay = DateTime(log.date.year, log.date.month, log.date.day);
-      if (prevDate != null && logDay.difference(prevDate).inDays == 1) {
-        tempStreak++;
-      } else {
-        tempStreak = 1;
-      }
-      if (tempStreak > longestStreak) longestStreak = tempStreak;
-      prevDate = logDay;
-    }
+    // YENİ-67: güncel ve en uzun seri ana ekranla AYNI D5 motorundan gelir
+    // (yumuşak boşluk + duraklatma + bugün beklemede); girdi farklıdır:
+    // yalnız bu alışkanlığın logları, dayStatuses boş (dinlenme/hasta beyanı
+    // alışkanlıkta yok). Yaşam kartı serisi başka kayıtları okur.
+    final earliest = logs
+        .map((l) => DateTime(l.date.year, l.date.month, l.date.day))
+        .reduce((a, b) => a.isBefore(b) ? a : b);
+    final spanDays =
+        DateTime.utc(today.year, today.month, today.day)
+            .difference(
+              DateTime.utc(earliest.year, earliest.month, earliest.day),
+            )
+            .inDays +
+        1;
+    final streak = StreakService.calculateStreak(
+      activities: [
+        for (final l in logs)
+          DayActivity(dateKey: dateKeyFromDate(l.date), hasActivity: true),
+      ],
+      dayStatuses: const {},
+      currentStatus: UserStatus.active,
+      now: clock,
+      softGap: true,
+      isPaused: isPaused,
+      maxDaysBack: spanDays < 1 ? 1 : spanDays,
+    );
+    // Güncel ve en uzun seri AYNI sonuçtan (motorda longest >= current).
+    final currentStreak = streak.currentStreak;
+    final longestStreak = streak.longestStreak;
 
     // Completion rate (last 30 days)
     final thirtyDaysAgo = today.subtract(const Duration(days: 30));
@@ -232,7 +242,18 @@ class HabitRepository {
     int weeklyStreak = 0;
     if (habit.frequency == HabitFrequency.flexible) {
       final target = habit.weeklyTarget.clamp(1, 7);
-      if (weekCompletions >= target) weeklyStreak++;
+      // LIFE-128: içinde duraklatılmış gün olan hafta NÖTR (sayılmaz, kırmaz).
+      bool weekPaused(DateTime start) {
+        if (isPaused == null) return false;
+        for (var i = 0; i < 7; i++) {
+          if (isPaused(DateTime(start.year, start.month, start.day + i))) {
+            return true;
+          }
+        }
+        return false;
+      }
+
+      if (!weekPaused(weekStart) && weekCompletions >= target) weeklyStreak++;
       var cursor = DateTime(weekStart.year, weekStart.month, weekStart.day - 7);
       // Alışkanlığın oluşturulmasından öncesine bakma.
       final createdDay = DateTime(
@@ -241,7 +262,9 @@ class HabitRepository {
         habit.createdAt.day,
       );
       while (!cursor.isBefore(createdDay)) {
-        if (completionsInWeek(cursor) >= target) {
+        if (weekPaused(cursor)) {
+          cursor = DateTime(cursor.year, cursor.month, cursor.day - 7);
+        } else if (completionsInWeek(cursor) >= target) {
           weeklyStreak++;
           cursor = DateTime(cursor.year, cursor.month, cursor.day - 7);
         } else {

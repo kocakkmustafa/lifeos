@@ -1331,6 +1331,10 @@ void main() {
       'user_profiles',
       'app_settings',
       'onboarding_states',
+      // LIFE-099b: yazım günlüğü (önceki değer baytları) veritabanı
+      // dosyasıyla birlikte silinir; ayrı sahip sütunu yok.
+      'write_journals',
+      'write_journal_steps',
     };
 
     test('every Drift table is classified exactly once', () async {

@@ -88,6 +88,14 @@
   "nightThemeDark": "Gelap",
   "nightThemeHelp": "Sistem mengikuti tampilan perangkat Anda.",
   "@@locale": "id",
+  "ageGateTitle": "Sebelum mulai",
+  "ageGateIntro": "Beri tahu kami tahun dan bulan lahir Anda. Kami hanya menyimpan hasil pemeriksaan ini, tidak pernah tanggal lahir Anda.",
+  "ageGateYearLabel": "Tahun lahir",
+  "ageGateMonthLabel": "Bulan lahir",
+  "ageGateContinue": "Lanjut",
+  "ageGateLockedTitle": "LifeOS tidak tersedia untuk Anda",
+  "ageGateLockedBody": "Terima kasih telah jujur. LifeOS dibuat untuk orang dewasa, jadi kami tidak dapat membuka aplikasi untuk Anda. Tidak ada yang dihapus dari perangkat ini, dan Anda dapat mengekspor data kapan saja.",
+  "ageGateExportData": "Ekspor data saya",
   "health": "Kesehatan",
   "finance": "Keuangan",
   "education": "Pendidikan",
@@ -201,6 +209,13 @@
     }
   },
   "brainInsightNotCausation": "Korelasi, bukan sebab akibat — sinyal yang layak diamati, bukan diagnosis.",
+  "brainInsightConfHigh": "Keyakinan tinggi",
+  "brainInsightConfMedium": "Keyakinan sedang",
+  "brainInsightConfLow": "Keyakinan rendah",
+  "brainInsightConfUncertain": "Belum pasti",
+  "brainInsightConfDays": "{n} hari data",
+  "brainInsightConfInsufficient": "Data belum cukup ({n} hari) — tidak ada hubungan yang diklaim",
+  "brainInsightConfNotCausationShort": "Hubungan, bukan sebab",
   "brainInsightSentenceLaggedPositive": "Setelah hari dengan \"{a}\" lebih tinggi, \"{b}\" cenderung lebih tinggi keesokan harinya.",
   "brainInsightSentenceLaggedNegative": "Setelah hari dengan \"{a}\" lebih tinggi, \"{b}\" cenderung lebih rendah keesokan harinya.",
   "brainInsightDetailInterval": "Rentang 95% untuk r: {low} hingga {high}.",
@@ -242,11 +257,11 @@
   "yourDataTitle": "Data Anda",
   "yourDataHero": "Pencatatan lokal. Entri manual berfungsi secara offline.",
   "yourDataWhereTitle": "TEMPAT PENYIMPANAN",
-  "yourDataWhereBody": "LifeOS menyimpan catatan di perangkat ini. Jika Anda mengaktifkan sinkronisasi cloud, catatan pelacak yang didukung juga dikirim ke akun Anda. Perlindungan penyimpanan bergantung pada platform dan jenis penyimpanannya.",
+  "yourDataWhereBody": "LifeOS menyimpan catatan di perangkat ini. Jika Anda mengaktifkan sinkronisasi cloud, catatan pengukuran yang didukung juga dikirim ke akun Anda. Perlindungan penyimpanan bergantung pada platform dan jenis penyimpanannya.",
   "yourDataAiTitle": "APA YANG DILIHAT AI",
   "yourDataAiBody": "AI daring hanya menerima teks yang ditampilkan dalam persetujuan terpisah untuk setiap permintaan, termasuk tanggal rujukan lokal bila diperlukan. Persetujuan tersebut menyebutkan penyedia dan modelnya. Riwayat tersimpan, foto, dan audio Anda tidak dilampirkan secara otomatis. Pencatatan manual dapat dilakukan secara luring tanpa AI.",
   "yourDataSyncTitle": "YANG DISINKRONKAN — HANYA JIKA ANDA MENGAKTIFKANNYA",
-  "yourDataSyncBody": "Sinkronisasi cloud tidak aktif sampai Anda mengaktifkannya untuk akun yang sudah masuk. Sinkronisasi mencakup pelacak dan entri yang didukung; ini bukan cadangan lengkap untuk setiap bagian. Tinjau rincian privasi sebelum mengaktifkan sinkronisasi atau sumber data eksternal.",
+  "yourDataSyncBody": "Sinkronisasi cloud tidak aktif sampai Anda mengaktifkannya untuk akun yang sudah masuk. Sinkronisasi mencakup pengukuran dan entri yang didukung; ini bukan cadangan lengkap untuk setiap bagian. Tinjau rincian privasi sebelum mengaktifkan sinkronisasi atau sumber data eksternal.",
   "yourDataProofTitle": "LIHAT SENDIRI",
   "yourDataProofBody": "Pencatatan manual dan wawasan lokal yang tersedia dapat digunakan secara luring. AI daring opsional memerlukan koneksi, layanan yang tersedia, dan persetujuan Anda atas teks persis untuk setiap permintaan. Sinkronisasi cloud adalah pilihan terpisah; entri manual tetap tersedia saat AI tidak tersedia.",
   "yourDataYoursTitle": "DATA INI MILIK ANDA UNTUK DIBAWA",
@@ -748,8 +763,8 @@
       "percent": {}
     }
   },
-  "educationTrackerDetailAppBarFallback": "Pendidikan · Pelacak",
-  "educationTrackerDetailNotFound": "Pelacak tidak ditemukan.",
+  "educationTrackerDetailAppBarFallback": "Pendidikan · Pengukuran",
+  "educationTrackerDetailNotFound": "Pengukuran tidak ditemukan.",
   "educationTrackerDetailCurrentProgress": "KEMAJUAN SAAT INI",
   "educationTrackerDetailThisWeek": "Minggu ini",
   "educationTrackerDetailBehindByMinutes": "Kurang {minutes} menit dari target",
@@ -763,7 +778,7 @@
   "educationTrackerDetailWeeklyGoal": "Target mingguan",
   "educationTrackerDetailMonthlyGoal": "Target bulanan",
   "educationTrackerDetailDeadline": "Tenggat",
-  "educationTrackerDetailHealthScore": "SKOR KESEHATAN PELACAK",
+  "educationTrackerDetailHealthScore": "SKOR KESEHATAN PENGUKURAN",
   "educationTrackerDetailScore": "Skor: {score}/100",
   "@educationTrackerDetailScore": {
     "placeholders": {
@@ -2104,7 +2119,7 @@
   "settingsSectionData": "DATA",
   "settingsRowCategoriesTitle": "Kategori",
   "settingsRowCategoriesSub": "Kategori pelacakan aktif + diarsipkan",
-  "settingsRowTrackersTitle": "Pelacak khusus",
+  "settingsRowTrackersTitle": "Pengukuran khusus",
   "settingsRowTrackersSub": "Lacak apa saja dengan metrik harian Anda sendiri",
   "settingsRowTemplateLibraryTitle": "Pustaka templat",
   "settingsRowTemplateLibrarySub": "60+ rencana siap pakai · latihan, nutrisi, keuangan, kebiasaan",
@@ -2123,7 +2138,7 @@
   "syncBackupsRunTitle": "{when} · {count} catatan",
   "syncBackupsMore": "+{count} lagi",
   "syncBackupsRestoreAction": "Pulihkan",
-  "syncBackupsRestored": "{restored} catatan dipulihkan, {skipped} dilewati (dihapus permanen atau pelacaknya tidak ada).",
+  "syncBackupsRestored": "{restored} catatan dipulihkan, {skipped} dilewati (dihapus permanen atau pengukurannya tidak ada).",
   "syncBackupsConfirmBody": "Pemulihan menimpa versi saat ini dari catatan ini di perangkat ini dan, setelah sinkronisasi, di perangkat Anda yang lain. Lanjutkan?",
   "settingsSyncBackupsRowTitle": "Cadangan sinkronisasi",
   "settingsSyncBackupsRowSub": "Catatan yang disimpan sebelum sinkronisasi ulang",
@@ -3319,7 +3334,7 @@
   "pw2RowQuickAdd": "Tambah cepat",
   "pw2RowWeekly": "Ringkasan mingguan",
   "pw2RowRoutines": "Rutinitas aktif",
-  "pw2RowTrackers": "Pelacak khusus",
+  "pw2RowTrackers": "Pengukuran khusus",
   "pw2RowAiJournal": "Analisis jurnal AI daring opsional, saat tersedia",
   "pw2RowCross": "Korelasi lintas bidang",
   "pw2RowHealth": "HealthKit / Health Connect",
@@ -3338,6 +3353,7 @@
   "pw2TrialCta": "Coba gratis 14 hari",
   "pw2OfferConfirmationNote": "Sebelum Anda mengonfirmasi, toko aplikasi menampilkan harga, ketentuan penagihan, dan penawaran yang tersedia bagi Anda.",
   "pw2GoPro": "Beralih ke Premium",
+  "pw2AlreadyPremium": "Kamu sudah Premium",
   "pw2GoPlus": "Beralih ke Plus",
   "pw2PriceCaption": "{price}/bln · diperpanjang otomatis · batalkan kapan saja",
   "pw2PriceCaptionYearly": "{price}/thn · diperpanjang otomatis · batalkan kapan saja",
@@ -3638,7 +3654,7 @@
   "backupLoadingMessage": "Menyiapkan alat pencadangan...",
   "backupToolsUnavailable": "Alat pencadangan tidak tersedia",
   "backupSectionBackup": "Cadangan",
-  "backupPartialScopeNotice": "Hanya mencakup kategori pelacak, entri pelacak, rencana pelacak, entri jurnal, dan catatan penghapusan. Database modul dan data aplikasi lainnya tidak disertakan. Ini bukan cadangan LifeOS lengkap.",
+  "backupPartialScopeNotice": "Hanya mencakup kategori pengukuran, entri pengukuran, rencana pengukuran, entri jurnal, dan catatan penghapusan. Database modul dan data aplikasi lainnya tidak disertakan. Ini bukan cadangan LifeOS lengkap.",
   "@backupPartialScopeNotice": {
     "description": "Exact limited coverage of the existing Hive JSON backup; it does not include module databases or all app data."
   },
@@ -3748,7 +3764,7 @@
   "privacyYourDataBody2": "Entri, kategori, rencana, dan catatan disimpan secara lokal menggunakan penyimpanan aplikasi.",
   "privacyYourDataBody3": "Sinkronisasi opsional, AI daring, sumber data eksternal, dan pelaporan kerusakan dapat mengirim data ke penyedianya sesuai pengaturan atau persetujuan masing-masing.",
   "privacySyncTitle": "Sinkronisasi (Opsional)",
-  "privacySyncBody1": "Jika Anda mengaktifkan sinkronisasi cloud untuk akun yang sudah masuk, pelacak dan entri yang didukung disalin ke akun tersebut.",
+  "privacySyncBody1": "Jika Anda mengaktifkan sinkronisasi cloud untuk akun yang sudah masuk, pengukuran dan entri yang didukung disalin ke akun tersebut.",
   "privacySyncBody2": "Sinkronisasi bukan cadangan lengkap. Pembaruan atau penghapusan dapat mengganti catatan di seluruh perangkat.",
   "privacySyncBody3": "Anda dapat menggunakan LifeOS tanpa mengaktifkan sinkronisasi.",
   "privacyBackupTitle": "Cadangan & Ekspor",
@@ -4066,12 +4082,12 @@
   "educationAnalyticsError": "Tidak dapat memuat analitik.",
   "educationAnalyticsUnitHours": "j",
   "educationAnalyticsUnitDays": "hari",
-  "trackersTitle": "Pelacak",
-  "trackersAddTooltip": "Tambah pelacak",
+  "trackersTitle": "Pengukuran",
+  "trackersAddTooltip": "Tambah pengukuran",
   "trackersSegmentActive": "Aktif",
   "trackersSegmentArchived": "Diarsipkan",
-  "trackersEmptyActive": "Belum ada pelacak.",
-  "trackersEmptyArchived": "Tidak ada pelacak diarsipkan.",
+  "trackersEmptyActive": "Belum ada pengukuran.",
+  "trackersEmptyArchived": "Tidak ada pengukuran diarsipkan.",
   "trackersMenuEdit": "Edit",
   "trackersMenuPin": "Sematkan",
   "trackersMenuUnpin": "Lepas sematan",
@@ -4081,8 +4097,8 @@
   "trackersMenuUnarchive": "Pulihkan dari arsip",
   "trackersMaxPinned": "Maksimal 6 sematan",
   "trackersInvalidTarget": "Nilai target tidak valid",
-  "trackersSheetNewTitle": "Pelacak Baru",
-  "trackersSheetEditTitle": "Edit Pelacak",
+  "trackersSheetNewTitle": "Pengukuran Baru",
+  "trackersSheetEditTitle": "Edit Pengukuran",
   "trackersFieldTitle": "Judul",
   "trackersFieldValueType": "Jenis nilai",
   "trackersFieldUnit": "Satuan (opsional)",
@@ -4134,15 +4150,15 @@
   "trackerDetailDeletedEntriesTitle": "Entri dihapus",
   "trackerDetailDeletedEntriesEmpty": "Tidak ada entri terhapus untuk dipulihkan.",
   "trackerDetailRestoreEntry": "Pulihkan",
-  "trackerDetailRestoreExplanation": "Pemulihan menambahkan kembali nilai, tanggal, dan catatan yang sama ke pelacak ini.",
-  "trackerDetailTitle": "Pelacak",
-  "trackerDetailNotFound": "Pelacak tidak ditemukan",
+  "trackerDetailRestoreExplanation": "Pemulihan menambahkan kembali nilai, tanggal, dan catatan yang sama ke pengukuran ini.",
+  "trackerDetailTitle": "Pengukuran",
+  "trackerDetailNotFound": "Pengukuran tidak ditemukan",
   "trackerDetailAddEntryTooltip": "Tambah entri",
   "trackerDetailEmptyEntries": "Belum ada entri.",
   "trackerDetailMenuEdit": "Edit",
   "trackerDetailMenuDelete": "Hapus",
   "trackerDetailDeleteDialogTitle": "Hapus entri?",
-  "trackerDetailDeleteDialogBody": "Ini akan menghapus entri dari pelacak Anda.",
+  "trackerDetailDeleteDialogBody": "Ini akan menghapus entri dari pengukuran Anda.",
   "trackerDetailButtonCancel": "Batal",
   "trackerDetailButtonDelete": "Hapus",
   "trackerDetailButtonSave": "Simpan",
@@ -4238,7 +4254,7 @@
       }
     }
   },
-  "archiveDeleteOneBody": "Tindakan ini tidak dapat dibatalkan. Pelacak ini, beserta entri dan rencananya, akan dihapus. Penghapusan cloud memerlukan koneksi dan tetap tertunda sampai dikonfirmasi.",
+  "archiveDeleteOneBody": "Tindakan ini tidak dapat dibatalkan. Pengukuran ini, beserta entri dan rencananya, akan dihapus. Penghapusan cloud memerlukan koneksi dan tetap tertunda sampai dikonfirmasi.",
   "archiveDeleteManyTitle": "Hapus {count} kategori secara permanen?",
   "@archiveDeleteManyTitle": {
     "placeholders": {
@@ -4247,7 +4263,7 @@
       }
     }
   },
-  "archiveDeleteManyBody": "Tindakan ini tidak dapat dibatalkan. Pelacak-pelacak ini, beserta entri dan rencananya, akan dihapus. Penghapusan cloud memerlukan koneksi dan tetap tertunda sampai dikonfirmasi.",
+  "archiveDeleteManyBody": "Tindakan ini tidak dapat dibatalkan. Pengukuran-pengukuran ini, beserta entri dan rencananya, akan dihapus. Penghapusan cloud memerlukan koneksi dan tetap tertunda sampai dikonfirmasi.",
   "archiveRemotePending": "Penghapusan cloud belum dikonfirmasi. Hubungkan ke internet dan coba lagi.",
   "archiveDeletedLocally": "Dihapus dari perangkat ini. Penghapusan cloud tertunda.",
   "archiveRemoteConfirmed": "Penghapusan cloud dikonfirmasi.",
@@ -5108,7 +5124,7 @@
   "appShellOfflineBanner": "Luring — perubahan Anda sedang disimpan secara lokal",
   "paywallLabelAiJournal": "Jurnal AI",
   "lifeJournalSaveFailed": "Tidak dapat menyimpan — teks Anda masih di kotak, coba lagi.",
-  "paywallLabelTrackers": "Pelacak",
+  "paywallLabelTrackers": "Pengukuran",
   "paywallLabelCrossDomain": "Wawasan Lintas Bidang",
   "paywallLabelZReport": "Z-Report",
   "unitMinutesShort": "{value} menit",
@@ -5279,7 +5295,7 @@
   "legalTermsS8Heading": "8. Hukum yang berlaku",
   "legalTermsS8P1": "Ketentuan ini diatur oleh hukum Republik Türkiye. Sengketa berada di bawah yurisdiksi pengadilan Istanbul.",
   "routerMissingDateParam": "Parameter tanggal tidak ada",
-  "routerMissingTrackerId": "ID pelacak tidak ada",
+  "routerMissingTrackerId": "ID pengukuran tidak ada",
   "routerMissingTaskId": "ID tugas tidak ada",
   "routerNotFoundTitle": "Halaman tidak ditemukan",
   "routerNotFoundMessage": "Kami tidak menemukan yang Anda cari.\n{location}",
@@ -5708,6 +5724,8 @@
   },
   "aiGatewayReviewRequired": "Hasil AI sebelumnya tidak diketahui. Teks Anda dipertahankan. Hubungi dukungan untuk ditinjau sebelum mengirim permintaan AI lainnya. Anda tetap dapat menambahkan catatan secara manual.",
   "aiGatewayNotRetryable": "Hasil sebelumnya untuk teks ini tidak diketahui, sehingga tidak dapat dikirim lagi. Teks Anda dipertahankan. Hubungi dukungan untuk ditinjau atau tambahkan catatan secara manual.",
+  "aiGatewayModelRefused": "AI tidak menjawab permintaan ini. Teks Anda dipertahankan.",
+  "aiGatewayModelOutputInvalid": "Jawaban AI tidak dapat digunakan. Teks Anda dipertahankan; Anda dapat mencoba lagi nanti.",
   "supportSummaryTitle": "Ringkasan dukungan",
   "supportSummaryDescription": "Tinjau ringkasan sebelum menyalin. Ringkasan memuat versi aplikasi dan build, sistem operasi, waktu pembuatan UTC, versi skema data, dan kode status sinkronisasi tersimpan. Nilai yang tidak ada tetap tidak diketahui. Log dan konten pribadi tidak disertakan. Tidak ada yang dikirim otomatis.",
   "supportSummaryGenerate": "Buat ringkasan",
@@ -5849,6 +5867,10 @@
   "memoryLimitWarrantyEnd": "Tanggal garansi yang tersimpan dianggap sebagai tanggal berakhirnya.",
   "memorySourcesTitle": "Catatan sumber",
   "memoryItemAmount": "Jumlah",
+  "settingsStreakShowTitle": "Tampilkan streak",
+  "settingsStreakShowSub": "Nonaktif secara default. Satu hari terlewat tidak memutus streak.",
+  "settingsStreakPauseTitle": "Jeda streak",
+  "settingsStreakPauseSub": "Hari yang dijeda tidak memutus dan tidak dihitung dalam streak. Matikan untuk melanjutkan.",
   "todayFocusTitle": "Fokus Hari Ini",
   "todayFocusSub": "Pilih apa yang tampil lebih dulu",
   "todayFocusIntro": "Pilih apa yang ingin ditampilkan lebih dulu di Hari Ini. Jika kosong, urutan umum dipakai.",
@@ -5859,12 +5881,12 @@
   "todayFocusSave": "Simpan",
   "todayFocusSaved": "Fokus disimpan",
   "todayFocusOnbTitle": "Apa yang perlu diutamakan Hari Ini? (opsional)",
-  "nehirAxisPast": "Past",
-  "nehirAxisNow": "Now",
-  "nehirAxisFuture": "Upcoming",
-  "nehirAxisDayEnd": "End of day",
-  "nehirAxisTimed": "Timed",
-  "nehirTomorrowRows": "Tomorrow · {n} items",
+  "nehirAxisPast": "Lalu",
+  "nehirAxisNow": "Sekarang",
+  "nehirAxisFuture": "Akan datang",
+  "nehirAxisDayEnd": "Akhir hari",
+  "nehirAxisTimed": "Berjam",
+  "nehirTomorrowRows": "Besok · {n} item",
   "@nehirTomorrowRows": {
     "placeholders": {
       "n": {
@@ -5872,29 +5894,29 @@
       }
     }
   },
-  "nehirTomorrowNone": "Tomorrow · nothing planned",
-  "nehirEmptyPlan": "Nothing planned today.",
-  "nehirSaySomething": "You can say:",
+  "nehirTomorrowNone": "Besok · tidak ada rencana",
+  "nehirEmptyPlan": "Tidak ada rencana hari ini.",
+  "nehirSaySomething": "Anda bisa bilang:",
   "nehirExample1": "I have a doctor appointment tomorrow",
   "nehirExample2": "My bills in the next 14 days?",
   "nehirExample3": "Any device with a warranty ending soon?",
-  "nehirMood": "Mood",
-  "nehirJournalHint": "Journal… what is on your mind?",
-  "nehirJournalSave": "Save",
-  "nehirJournalSaved": "Journal saved",
-  "nehirJournalReadOnly": "Journal can only be written today; this day is view-only.",
-  "nehirJournalNone": "No journal for this day.",
-  "nehirMore": "More",
-  "nehirArchive": "Archive — past days",
-  "nehirPrograms": "Programs",
-  "nehirAiJournal": "AI journal",
-  "nehirZReport": "Z-report",
-  "nehirQuickTooltip": "Quick entry",
-  "nehirQuickTitle": "Quick entry",
-  "nehirQuickNote": "Manual entry. Main way: Tell or ask.",
-  "nehirSummaryTitle": "Day summary",
-  "nehirSummaryNone": "Nothing recorded for this day.",
-  "nehirSummaryRoutines": "Routines: {done} of {total} done",
+  "nehirMood": "Suasana hati",
+  "nehirJournalHint": "Jurnal… apa yang sedang Anda pikirkan?",
+  "nehirJournalSave": "Simpan",
+  "nehirJournalSaved": "Jurnal disimpan",
+  "nehirJournalReadOnly": "Jurnal hanya bisa ditulis pada hari ini; hari yang dipilih hanya bisa dilihat.",
+  "nehirJournalNone": "Tidak ada jurnal untuk hari tersebut.",
+  "nehirMore": "Lainnya",
+  "nehirArchive": "Arsip — hari-hari lalu",
+  "nehirPrograms": "Program",
+  "nehirAiJournal": "Jurnal AI",
+  "nehirZReport": "Laporan Z",
+  "nehirQuickTooltip": "Entri cepat",
+  "nehirQuickTitle": "Entri cepat",
+  "nehirQuickNote": "Entri manual. Cara utama: Ceritakan atau tanyakan.",
+  "nehirSummaryTitle": "Ringkasan hari",
+  "nehirSummaryNone": "Tidak ada yang tercatat untuk hari tersebut.",
+  "nehirSummaryRoutines": "Rutinitas: {done} dari {total} selesai",
   "@nehirSummaryRoutines": {
     "placeholders": {
       "done": {
@@ -5905,7 +5927,7 @@
       }
     }
   },
-  "nehirSummaryRecords": "Confirmed records: {n}",
+  "nehirSummaryRecords": "Catatan terkonfirmasi: {n}",
   "@nehirSummaryRecords": {
     "placeholders": {
       "n": {
@@ -5913,7 +5935,7 @@
       }
     }
   },
-  "nehirSummaryWater": "Water: {ml} ml",
+  "nehirSummaryWater": "Air: {ml} ml",
   "@nehirSummaryWater": {
     "placeholders": {
       "ml": {
@@ -5921,27 +5943,27 @@
       }
     }
   },
-  "nehirWaterTitle": "Water",
+  "nehirWaterTitle": "Air",
   "nehirWaterAdd250": "+250 ml",
   "nehirWaterAdd500": "+500 ml",
-  "nehirWaterTodayOnly": "Water can only be added today.",
-  "nehirJumpTomorrow": "Tomorrow",
-  "nehirJumpNextWeek": "Next week",
-  "nehirJumpNextMonth": "Next month",
-  "nehirJumpClose": "Close",
-  "nehirPrevMonth": "Previous month",
-  "nehirNextMonth": "Next month",
-  "nehirPrevWeek": "Previous week",
-  "nehirNextWeek": "Next week",
-  "nehirWeeklySummary": "Weekly summary",
-  "nehirMonthlyDigest": "Monthly digest",
-  "nehirCellToday": "today",
-  "nehirAmendKeepsOld": "The old value stays in the edit history.",
-  "nehirAmendSaved": "Correction saved; the old value is in the history.",
-  "nehirAmendFailed": "Could not save the correction; the record is unchanged.",
-  "nehirAmendNotForKind": "Measurement and finance records are also written to other screens, so they can't be corrected here; edit them on the matching screen.",
-  "nehirAmendFuture": "A completed record (receipt) can't be moved to a future date.",
-  "nehirAreaFinanceToday": "{count, plural, =1{1 transaction today} other{{count} transactions today}}",
+  "nehirWaterTodayOnly": "Air hanya bisa ditambahkan hari ini.",
+  "nehirJumpTomorrow": "Besok",
+  "nehirJumpNextWeek": "Minggu depan",
+  "nehirJumpNextMonth": "Bulan depan",
+  "nehirJumpClose": "Tutup",
+  "nehirPrevMonth": "Bulan sebelumnya",
+  "nehirNextMonth": "Bulan berikutnya",
+  "nehirPrevWeek": "Minggu sebelumnya",
+  "nehirNextWeek": "Minggu berikutnya",
+  "nehirWeeklySummary": "Ringkasan mingguan",
+  "nehirMonthlyDigest": "Ringkasan bulanan",
+  "nehirCellToday": "hari ini",
+  "nehirAmendKeepsOld": "Nilai lama tetap ada di riwayat perubahan.",
+  "nehirAmendSaved": "Koreksi disimpan; nilai lama ada di riwayat.",
+  "nehirAmendFailed": "Koreksi tidak dapat disimpan; catatan tidak berubah.",
+  "nehirAmendNotForKind": "Catatan pengukuran dan keuangan juga ditulis ke layar lain, sehingga tidak bisa dikoreksi di sini; ubah di layar yang sesuai.",
+  "nehirAmendFuture": "Catatan yang sudah selesai (struk) tidak dapat dipindahkan ke tanggal mendatang.",
+  "nehirAreaFinanceToday": "{count, plural, =1{1 transaksi hari ini} other{{count} transaksi hari ini}}",
   "@nehirAreaFinanceToday": {
     "placeholders": {
       "count": {
@@ -5949,7 +5971,7 @@
       }
     }
   },
-  "nehirAreaHealthToday": "{count, plural, =1{1 health record today} other{{count} health records today}}",
+  "nehirAreaHealthToday": "{count, plural, =1{1 catatan kesehatan hari ini} other{{count} catatan kesehatan hari ini}}",
   "@nehirAreaHealthToday": {
     "placeholders": {
       "count": {
@@ -5957,7 +5979,7 @@
       }
     }
   },
-  "nehirAreaLifeRoutines": "{count, plural, =1{1 active routine} other{{count} active routines}}",
+  "nehirAreaLifeRoutines": "{count, plural, =1{1 rutinitas aktif} other{{count} rutinitas aktif}}",
   "@nehirAreaLifeRoutines": {
     "placeholders": {
       "count": {
@@ -5965,13 +5987,13 @@
       }
     }
   },
-  "nehirAreasNote": "Opens the existing area screen; your records stay where they are.",
-  "importPdfFormatNote": "PDF statements with selectable text are read on your device too; scanned PDFs are not supported.",
-  "importPdfNoText": "No text found in this PDF. It may be a scan, and LifeOS does not do OCR.",
-  "importPdfNoRows": "No lines with a date and an amount were found in this PDF.",
-  "importPdfEncrypted": "This PDF is password-protected or encrypted; remove the protection and try again.",
-  "importPdfUnreadable": "This PDF could not be read; the file may be damaged.",
-  "importPdfTooManyPages": "This PDF has more than {max} pages; split it and try again.",
+  "nehirAreasNote": "Membuka layar area yang sudah ada; catatan Anda tetap di tempatnya.",
+  "importPdfFormatNote": "Rekening koran PDF dengan teks yang dapat dipilih juga dibaca di perangkat Anda; PDF hasil pindai tidak didukung.",
+  "importPdfNoText": "Tidak ada teks yang ditemukan di PDF ini. Mungkin berupa hasil pindai, dan LifeOS tidak melakukan OCR.",
+  "importPdfNoRows": "Tidak ditemukan baris yang berisi tanggal dan jumlah di PDF ini.",
+  "importPdfEncrypted": "PDF ini dilindungi kata sandi atau dienkripsi; hapus perlindungannya lalu coba lagi.",
+  "importPdfUnreadable": "PDF ini tidak dapat dibaca; file mungkin rusak.",
+  "importPdfTooManyPages": "PDF ini memiliki lebih dari {max} halaman; pisahkan lalu coba lagi.",
   "@importPdfTooManyPages": {
     "placeholders": {
       "max": {
@@ -5979,11 +6001,11 @@
       }
     }
   },
-  "nehirChangesTitle": "Changes",
-  "nehirChangesPeriodLabel": "Time range",
-  "nehirChangesPeriodWeek": "Last week",
-  "nehirChangesPeriodMonth": "This month",
-  "nehirChangesRecordDays": "{count, plural, =1{1 day with records in this range} other{{count} days with records in this range}}",
+  "nehirChangesTitle": "Perubahan",
+  "nehirChangesPeriodLabel": "Rentang waktu",
+  "nehirChangesPeriodWeek": "Minggu lalu",
+  "nehirChangesPeriodMonth": "Bulan ini",
+  "nehirChangesRecordDays": "{count, plural, =1{1 hari dengan catatan dalam rentang ini} other{{count} hari dengan catatan dalam rentang ini}}",
   "@nehirChangesRecordDays": {
     "placeholders": {
       "count": {
@@ -5991,8 +6013,8 @@
       }
     }
   },
-  "nehirChangesSourceRecords": "Source: measurement records",
-  "nehirChangesSourcePairDays": "{count, plural, =1{Source: 1 shared day} other{Source: {count} shared days}}",
+  "nehirChangesSourceRecords": "Sumber: catatan pengukuran",
+  "nehirChangesSourcePairDays": "{count, plural, =1{Sumber: 1 hari bersama} other{Sumber: {count} hari bersama}}",
   "@nehirChangesSourcePairDays": {
     "placeholders": {
       "count": {
@@ -6000,13 +6022,38 @@
       }
     }
   },
-  "nehirChangesConfCounted": "Confidence: counted from records",
-  "nehirChangesConfStrong": "Confidence: high",
-  "nehirChangesConfCandidate": "Confidence: candidate",
-  "nehirChangesRelationLabel": "Possible relation (not causal)",
-  "nehirChangesNoDiff": "Comparison with the previous range is not available yet; only what can be counted from records is shown here.",
-  "nehirChangesEmpty": "No records to show in this range. They appear here as you add records.",
-  "nehirChangesMismatchLabel": "Inconsistency",
+  "nehirChangesConfCounted": "Keyakinan: dihitung dari catatan",
+  "nehirChangesConfStrong": "Keyakinan: tinggi",
+  "nehirChangesConfCandidate": "Keyakinan: kandidat",
+  "nehirChangesRelationLabel": "Kemungkinan hubungan (bukan sebab-akibat)",
+  "nehirChangesNoDiff": "Perbandingan dengan rentang sebelumnya belum tersedia; di sini hanya ditampilkan yang dapat dihitung dari catatan.",
+  "nehirChangesEmpty": "Tidak ada catatan untuk ditampilkan dalam rentang ini. Catatan akan muncul di sini saat Anda menambahkannya.",
+  "nehirChangesMismatchLabel": "Ketidakkonsistenan",
+  "lifeStringsChatAdd": "Tambah di chat",
+  "lifeStringsChatReply": "Balas di chat",
+  "lifeStringsChatFix": "Perbaiki di chat",
+  "lifeStringsChatAsk": "Tanya di chat",
+  "lifeStringsNotMedical": "Ini bukan saran medis.",
+  "lifeStringsNotInvestment": "Ini bukan saran investasi.",
+  "lifeStringsCorrelationNote": "Pola adalah korelasi, bukan sebab. Bukan diagnosis atau saran, hanya sinyal yang layak dipantau.",
+  "lifeStringsToday": "Hari Ini",
+  "lifeStringsGoalsLabel": "Target hari ini",
+  "lifeStringsSearch": "Cari",
+  "lifeStringsTasksProgress": "Tugas selesai {pct}%",
+  "lifeStringsTasksName": "Tugas harian",
+  "lifeStringsWaterName": "Air",
+  "lifeStringsCaloriesIn": "Kalori masuk",
+  "lifeStringsTasksValue": "{done} / {total} tugas",
+  "lifeStringsRoutines": "Rutinitas",
+  "lifeStringsRoutinesDone": "{done} / {total} selesai",
+  "lifeStringsRoutinesEmpty": "Belum ada rutinitas.",
+  "lifeStringsTasksTitle": "Tugas hari ini",
+  "lifeStringsDiscover": "Jelajahi",
+  "lifeStringsAreaCount": "{n} area",
+  "lifeStringsInsights": "Wawasan",
+  "lifeStringsPatternsTag": "Pola",
+  "lifeStringsInsightTag": "Wawasan",
+  "lifeStringsSuggestionTag": "Saran",
   "financeForecastTitle": "30/90 hari ke depan",
   "financeForecastRowSub": "Perkiraan dari catatanmu",
   "financeForecastRange30": "30 hari",
@@ -6093,7 +6140,7 @@
   "chatKindRecord": "catatan",
   "chatExampleWater": "drank 500 ml water",
   "chatExampleSleep": "slept 7 hours",
-  "chatExampleExpense": "120 TL groceries",
+  "chatExampleExpense": "120 TL belanja",
   "chatExampleIncome": "3000 TL salary",
   "chatExampleMood": "mood 4",
   "chatAskAmount": "Aku butuh jumlah yang tepat untuk mencatatnya ({names}). Belum ada catatan yang disimpan; bisa tulis ulang dengan jumlahnya? Contoh: {example}",
@@ -6336,11 +6383,142 @@
   "consentCardClassHealth": "kesehatan",
   "consentCardClassFinance": "keuangan",
   "consentCardClassRelationships": "hubungan",
+  "settingsGroupAccount": "Akun",
+  "settingsGroupMyData": "Data saya",
+  "settingsGroupPrivacyConsent": "Privasi dan persetujuan",
+  "settingsGroupAppearanceLanguage": "Tampilan dan bahasa",
+  "settingsGroupSubscription": "Langganan",
+  "nehirTabToday": "Hari Ini",
+  "nehirTabDiscover": "Jelajahi",
+  "nehirTabInsights": "Wawasan",
+  "nehirTabMe": "Saya",
+  "nehirZoomLabel": "Tampilan",
+  "nehirZoomDay": "Hari",
+  "nehirZoomWeek": "Minggu",
+  "nehirZoomMonth": "Bulan",
+  "nehirTodayButton": "Hari ini",
+  "nehirGoToDate": "Buka tanggal",
+  "nehirPastInfo": "Hari yang lalu: hanya lihat. Selesaikan/Lewati hanya tersedia untuk hari ini.",
+  "nehirFutureInfo": "Hari mendatang: hanya lihat. Selesaikan/Lewati hanya tersedia untuk hari ini.",
+  "nehirStatusPlanned": "Direncanakan",
+  "nehirStatusDetected": "Terdeteksi · menunggu konfirmasi",
+  "nehirStatusConfirmed": "Dikonfirmasi",
+  "nehirStatusDone": "Selesai",
+  "nehirStatusDevice": "Dari perangkat",
+  "nehirStatusSkipped": "Dilewati",
+  "nehirStatusPrefix": "Status",
+  "nehirComplete": "Selesaikan",
+  "nehirSkip": "Lewati",
+  "nehirGroupUntimed": "Kapan saja",
+  "nehirEmptyDay": "Belum ada catatan untuk hari ini",
+  "nehirEmptyDayHint": "Akan muncul di sini saat kamu menambahkan rutinitas atau mengonfirmasi catatan.",
+  "nehirEmptyWeek": "Belum ada catatan minggu ini",
+  "nehirLoadError": "Catatan tidak dapat dibaca",
+  "nehirSourceManual": "Kamu masukkan sendiri",
+  "nehirSourceImport": "Diimpor",
+  "nehirSourceHealth": "Data kesehatan",
+  "nehirSourceCalendar": "Kalender",
+  "nehirSourcePhoto": "Foto",
+  "nehirSourceAi": "Diurai dari teks",
+  "nehirSourcePrefix": "Sumber",
+  "nehirRoutineSource": "Rutinitas",
+  "nehirAreasTitle": "Bidang",
+  "nehirAreaFinance": "Keuangan",
+  "nehirAreaHealth": "Kesehatan",
+  "nehirAreaEducation": "Pendidikan dan pekerjaan",
+  "nehirAreaLife": "Kehidupan",
+  "nehirAreaAssets": "Aset",
+  "nehirKindExpense": "Pengeluaran",
+  "nehirKindIncome": "Pemasukan",
+  "nehirKindWater": "Air",
+  "nehirKindSleep": "Tidur",
+  "nehirKindCaffeine": "Kafein",
+  "nehirKindWorkout": "Olahraga",
+  "nehirKindSteps": "Langkah",
+  "nehirKindMood": "Suasana hati",
+  "nehirKindBill": "Tagihan",
+  "nehirKindAppointment": "Janji temu",
+  "nehirKindWarranty": "Garansi",
+  "nehirKindReceipt": "Bukti pembayaran",
+  "nehirKindUnknown": "Tidak dikenali",
+  "nehirInputHint": "Ceritakan atau tanyakan…",
+  "nehirSend": "Kirim",
+  "nehirNotUnderstood": "Aku tidak mengerti. Tulis catatan (mis. \"450 TL at the market today\") atau pertanyaan (mis. \"my bills in the next 14 days?\").",
+  "nehirOutOfScope": "Aku tidak bisa menjawab itu dari catatan lokalmu. Kamu hanya bisa menanyakan tagihan, janji temu, dan garansi yang sudah dikonfirmasi.",
+  "nehirClose": "Tutup",
+  "nehirAnswerSources": "Catatan sumber",
+  "nehirAskedLabel": "Pertanyaanmu",
+  "nehirNoWriteNote": "Pertanyaan tidak disimpan.",
+  "nehirPendingTitle": "{n} menunggu konfirmasi",
+  "@nehirPendingTitle": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "nehirPendingNote": "Draf bukan catatan: sebelum kamu konfirmasi, draf tidak masuk ke ringkasan mana pun. Draf tetap ada saat aplikasi ditutup.",
+  "nehirUnderstood": "Yang kupahami",
+  "nehirFieldKind": "Jenis",
+  "nehirFieldAmount": "Jumlah",
+  "nehirFieldDate": "Tanggal",
+  "nehirDateMissing": "Tanggal? (belum dipilih)",
+  "nehirDateAskHint": "Jenis ini butuh tanggal; pilih lewat Perbaiki.",
+  "nehirDateIsSelectedDay": "hari yang dipilih",
+  "nehirTimeNote": "Jam tidak disimpan terpisah; tetap ada di teks asli.",
+  "nehirConfirm": "Konfirmasi",
+  "nehirFix": "Perbaiki",
+  "nehirDiscard": "Buang",
+  "nehirCheckedLabel": "Sudah kuperiksa, sudah benar",
+  "nehirLowConfidence": "Keyakinan rendah: periksa jumlah dan tanggal.",
+  "nehirDetectedNotDone": "Baru terdeteksi; bukan catatan sampai kamu konfirmasi.",
+  "nehirTwinTitle": "Catatan serupa sudah ada.",
+  "nehirTwinAdd": "Tetap tambahkan",
+  "nehirSavedDuplicate": "Catatan ini sudah ada; tidak ditulis ulang.",
+  "nehirRejectedWrite": "Tidak dapat menyimpan (nilai tidak valid). Tidak ada yang disimpan.",
+  "nehirCurrencyMismatch": "Mata uang tidak cocok dengan profilmu; tidak ada yang disimpan.",
+  "nehirCurrencyUnclear": "Mata uang tidak dikenali (didukung: TRY, USD, EUR); tidak akan disimpan. Ubah teks lewat Perbaiki.",
+  "nehirCurrencyMismatchDetail": "Teksmu menyebut {textCode}, profilmu {profileCode}; tidak disimpan kecuali satuannya diubah. Ubah jumlah atau teks lewat Perbaiki.",
+  "@nehirCurrencyMismatchDetail": {
+    "placeholders": {
+      "textCode": {
+        "type": "String"
+      },
+      "profileCode": {
+        "type": "String"
+      }
+    }
+  },
+  "nehirWriteError": "Terjadi kesalahan; catatan dibatalkan.",
+  "nehirSavedOk": "Tersimpan.",
+  "nehirFutureMeasureNote": "Tidak ada catatan di hari mendatang, hanya rencana: pengeluaran atau pengukuran nyata tidak disimpan di hari mendatang. Pilih hari ini atau hari yang lalu.",
+  "nehirWillBeSavedOn": "Akan disimpan pada {target}.",
+  "@nehirWillBeSavedOn": {
+    "placeholders": {
+      "target": {
+        "type": "String"
+      }
+    }
+  },
+  "nehirFixTitle": "Perbaiki catatan",
+  "nehirAmountField": "Jumlah / nilai",
+  "nehirPickDate": "Pilih tanggal",
+  "nehirSave": "Simpan",
+  "nehirInvalidAmount": "Masukkan angka yang valid.",
+  "nehirDetailTitle": "Detail catatan",
+  "nehirDetailRaw": "Teks asli",
+  "nehirDetailConfirmedAt": "Dikonfirmasi pada",
+  "nehirDetailConfidence": "Keyakinan",
+  "nehirDetailEdits": "Riwayat perbaikan",
+  "nehirDetailNoEdits": "Tidak ada perbaikan",
+  "nehirCellRecords": "{count, plural, =0{tidak ada catatan} =1{1 catatan} other{{count} catatan}}",
   "@consentCardBody": {
     "placeholders": {
       "classes": {
         "type": "String"
       }
     }
-  }
+  },
+  "appFailureRateLimitedActionAfter": "{seconds, plural, one{Coba lagi sekitar {seconds} detik lagi.} other{Coba lagi sekitar {seconds} detik lagi.}}",
+  "onb2WaterCupSemantics": "{water}, {amount} ml"
 }

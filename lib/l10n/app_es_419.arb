@@ -88,6 +88,14 @@
   "nightThemeDark": "Oscuro",
   "nightThemeHelp": "La opción Sistema sigue la apariencia de tu dispositivo.",
   "@@locale": "es_419",
+  "ageGateTitle": "Antes de empezar",
+  "ageGateIntro": "Indícanos tu año y mes de nacimiento. Solo guardamos el resultado de esta comprobación, nunca tu fecha de nacimiento.",
+  "ageGateYearLabel": "Año de nacimiento",
+  "ageGateMonthLabel": "Mes de nacimiento",
+  "ageGateContinue": "Continuar",
+  "ageGateLockedTitle": "LifeOS no está disponible para ti",
+  "ageGateLockedBody": "Gracias por tu sinceridad. LifeOS está hecho para personas adultas, así que no podemos abrir la app para ti. No se borró nada de este dispositivo y puedes exportar tus datos en cualquier momento.",
+  "ageGateExportData": "Exportar mis datos",
   "health": "Salud",
   "finance": "Finanzas",
   "education": "Educación",
@@ -201,6 +209,13 @@
     }
   },
   "brainInsightNotCausation": "Correlación, no causalidad: una señal que vale la pena observar, no un diagnóstico.",
+  "brainInsightConfHigh": "Confianza alta",
+  "brainInsightConfMedium": "Confianza media",
+  "brainInsightConfLow": "Confianza baja",
+  "brainInsightConfUncertain": "Incierto",
+  "brainInsightConfDays": "{n} días de datos",
+  "brainInsightConfInsufficient": "Datos insuficientes ({n} días): no se afirma ninguna relación",
+  "brainInsightConfNotCausationShort": "Una relación, no una causa",
   "brainInsightSentenceLaggedPositive": "Tras un día con \"{a}\" más alto, \"{b}\" tiende a ser más alto al día siguiente.",
   "brainInsightSentenceLaggedNegative": "Tras un día con \"{a}\" más alto, \"{b}\" tiende a ser más bajo al día siguiente.",
   "brainInsightDetailInterval": "Rango del 95 % para r: de {low} a {high}.",
@@ -242,11 +257,11 @@
   "yourDataTitle": "Tus datos",
   "yourDataHero": "Registro local. Las entradas manuales funcionan sin conexión.",
   "yourDataWhereTitle": "DÓNDE SE GUARDAN",
-  "yourDataWhereBody": "LifeOS guarda los registros en este dispositivo. Si activas la sincronización en la nube, también se envían a tu cuenta los registros de seguimiento compatibles. La protección depende de la plataforma y del tipo de almacenamiento.",
+  "yourDataWhereBody": "LifeOS guarda los registros en este dispositivo. Si activas la sincronización en la nube, también se envían a tu cuenta los registros de medición compatibles. La protección depende de la plataforma y del tipo de almacenamiento.",
   "yourDataAiTitle": "QUÉ VE LA IA",
   "yourDataAiBody": "La IA en línea recibe únicamente el texto que se muestra en una autorización separada para cada solicitud, incluida una fecha de referencia local cuando sea necesaria. La autorización indica el proveedor y el modelo. Tu historial, fotos y audios guardados no se adjuntan automáticamente. El registro manual funciona sin conexión y sin IA.",
   "yourDataSyncTitle": "QUÉ SE SINCRONIZA, SOLO SI LO ACTIVAS",
-  "yourDataSyncBody": "La sincronización en la nube está desactivada hasta que la habilitas con una cuenta iniciada. Incluye los seguimientos y registros compatibles; no es una copia de seguridad completa de todas las áreas. Revisa los detalles de privacidad antes de activar la sincronización o las fuentes de datos externas.",
+  "yourDataSyncBody": "La sincronización en la nube está desactivada hasta que la habilitas con una cuenta iniciada. Incluye las mediciones y registros compatibles; no es una copia de seguridad completa de todas las áreas. Revisa los detalles de privacidad antes de activar la sincronización o las fuentes de datos externas.",
   "yourDataProofTitle": "COMPRUÉBALO",
   "yourDataProofBody": "El registro manual y los análisis locales disponibles funcionan sin conexión. La IA en línea opcional necesita conexión, un servicio disponible y tu autorización del texto exacto en cada solicitud. La sincronización en la nube es una decisión aparte; el registro manual sigue disponible cuando no hay IA.",
   "yourDataYoursTitle": "TUS DATOS TE PERTENECEN",
@@ -748,8 +763,8 @@
       "percent": {}
     }
   },
-  "educationTrackerDetailAppBarFallback": "Educación · Seguimiento",
-  "educationTrackerDetailNotFound": "No se encontró el seguimiento.",
+  "educationTrackerDetailAppBarFallback": "Educación · Medición",
+  "educationTrackerDetailNotFound": "No se encontró la medición.",
   "educationTrackerDetailCurrentProgress": "PROGRESO ACTUAL",
   "educationTrackerDetailThisWeek": "Esta semana",
   "educationTrackerDetailBehindByMinutes": "{minutes} minutos por debajo del objetivo",
@@ -763,7 +778,7 @@
   "educationTrackerDetailWeeklyGoal": "Meta semanal",
   "educationTrackerDetailMonthlyGoal": "Meta mensual",
   "educationTrackerDetailDeadline": "Fecha límite",
-  "educationTrackerDetailHealthScore": "PUNTUACIÓN DE SALUD DEL SEGUIMIENTO",
+  "educationTrackerDetailHealthScore": "PUNTUACIÓN DE SALUD DE LA MEDICIÓN",
   "educationTrackerDetailScore": "Puntuación: {score}/100",
   "@educationTrackerDetailScore": {
     "placeholders": {
@@ -2104,7 +2119,7 @@
   "settingsSectionData": "DATOS",
   "settingsRowCategoriesTitle": "Categorías",
   "settingsRowCategoriesSub": "Categorías de seguimiento activas y archivadas",
-  "settingsRowTrackersTitle": "Seguimientos personalizados",
+  "settingsRowTrackersTitle": "Mediciones personalizadas",
   "settingsRowTrackersSub": "Registra lo que quieras con tus propias métricas diarias",
   "settingsRowTemplateLibraryTitle": "Biblioteca de plantillas",
   "settingsRowTemplateLibrarySub": "Más de 60 planes listos: entrenamiento, nutrición, finanzas y hábitos",
@@ -2123,7 +2138,7 @@
   "syncBackupsRunTitle": "{when} · {count} registros",
   "syncBackupsMore": "+{count} más",
   "syncBackupsRestoreAction": "Restaurar",
-  "syncBackupsRestored": "{restored} registros restaurados, {skipped} omitidos (eliminados definitivamente o sin su seguimiento).",
+  "syncBackupsRestored": "{restored} registros restaurados, {skipped} omitidos (eliminados definitivamente o sin su medición).",
   "syncBackupsConfirmBody": "Al restaurar se sobrescribe la versión actual de estos registros en este dispositivo y, tras sincronizar, en tus otros dispositivos. ¿Continuar?",
   "settingsSyncBackupsRowTitle": "Copias de sincronización",
   "settingsSyncBackupsRowSub": "Registros guardados antes de volver a sincronizar",
@@ -3319,7 +3334,7 @@
   "pw2RowQuickAdd": "Ingreso rápido",
   "pw2RowWeekly": "Resumen semanal",
   "pw2RowRoutines": "Rutinas activas",
-  "pw2RowTrackers": "Seguimientos personalizados",
+  "pw2RowTrackers": "Mediciones personalizadas",
   "pw2RowAiJournal": "Análisis opcional del diario con IA en línea, cuando esté disponible",
   "pw2RowCross": "Correlaciones entre áreas",
   "pw2RowHealth": "HealthKit / Health Connect",
@@ -3338,6 +3353,7 @@
   "pw2TrialCta": "Probar 14 días gratis",
   "pw2OfferConfirmationNote": "Antes de confirmar, la tienda muestra el precio, las condiciones de cobro y cualquier oferta disponible para ti.",
   "pw2GoPro": "Obtener Premium",
+  "pw2AlreadyPremium": "Ya tienes Premium",
   "pw2GoPlus": "Obtener Plus",
   "pw2PriceCaption": "{price}/mes · renovación automática · cancela cuando quieras",
   "pw2PriceCaptionYearly": "{price}/año · renovación automática · cancela cuando quieras",
@@ -3638,7 +3654,7 @@
   "backupLoadingMessage": "Preparando herramientas de respaldo...",
   "backupToolsUnavailable": "Herramientas de respaldo no disponibles",
   "backupSectionBackup": "Copia de seguridad",
-  "backupPartialScopeNotice": "Solo incluye categorías, entradas y planes de seguimiento, entradas del diario y registros de eliminación. No incluye las bases de datos de los módulos ni otros datos de la app. No es una copia de seguridad completa de LifeOS.",
+  "backupPartialScopeNotice": "Solo incluye categorías, entradas y planes de medición, entradas del diario y registros de eliminación. No incluye las bases de datos de los módulos ni otros datos de la app. No es una copia de seguridad completa de LifeOS.",
   "@backupPartialScopeNotice": {
     "description": "Exact limited coverage of the existing Hive JSON backup; it does not include module databases or all app data."
   },
@@ -3748,7 +3764,7 @@
   "privacyYourDataBody2": "Las entradas, categorías, planes y notas se guardan localmente en el almacenamiento de la app.",
   "privacyYourDataBody3": "La sincronización opcional, la IA en línea, las fuentes externas y los reportes de fallos pueden enviar datos a sus proveedores según sus propias opciones o autorizaciones.",
   "privacySyncTitle": "Sincronización (opcional)",
-  "privacySyncBody1": "Si activas la sincronización en la nube con una cuenta iniciada, los seguimientos y entradas compatibles se copian a esa cuenta.",
+  "privacySyncBody1": "Si activas la sincronización en la nube con una cuenta iniciada, las mediciones y entradas compatibles se copian a esa cuenta.",
   "privacySyncBody2": "La sincronización no es una copia de seguridad completa. Las actualizaciones o eliminaciones pueden reemplazar registros entre dispositivos.",
   "privacySyncBody3": "Puedes usar LifeOS sin activar la sincronización.",
   "privacyBackupTitle": "Copia de seguridad y exportación",
@@ -4066,12 +4082,12 @@
   "educationAnalyticsError": "No se pudieron cargar los análisis.",
   "educationAnalyticsUnitHours": "h",
   "educationAnalyticsUnitDays": "días",
-  "trackersTitle": "Seguimientos",
-  "trackersAddTooltip": "Agregar seguimiento",
+  "trackersTitle": "Mediciones",
+  "trackersAddTooltip": "Agregar medición",
   "trackersSegmentActive": "Activo",
   "trackersSegmentArchived": "Archivados",
-  "trackersEmptyActive": "Aún no hay seguimientos.",
-  "trackersEmptyArchived": "No hay seguimientos archivados.",
+  "trackersEmptyActive": "Aún no hay mediciones.",
+  "trackersEmptyArchived": "No hay mediciones archivadas.",
   "trackersMenuEdit": "Editar",
   "trackersMenuPin": "Fijar",
   "trackersMenuUnpin": "Desfijar",
@@ -4081,8 +4097,8 @@
   "trackersMenuUnarchive": "Desarchivar",
   "trackersMaxPinned": "Máximo 6 elementos fijados",
   "trackersInvalidTarget": "Valor objetivo inválido",
-  "trackersSheetNewTitle": "Nuevo seguimiento",
-  "trackersSheetEditTitle": "Editar seguimiento",
+  "trackersSheetNewTitle": "Nueva medición",
+  "trackersSheetEditTitle": "Editar medición",
   "trackersFieldTitle": "Título",
   "trackersFieldValueType": "Tipo de valor",
   "trackersFieldUnit": "Unidad (opcional)",
@@ -4134,15 +4150,15 @@
   "trackerDetailDeletedEntriesTitle": "Entradas eliminadas",
   "trackerDetailDeletedEntriesEmpty": "No hay entradas eliminadas para restaurar.",
   "trackerDetailRestoreEntry": "Restaurar",
-  "trackerDetailRestoreExplanation": "Restaurar vuelve a agregar el mismo valor, fecha y nota a este seguimiento.",
-  "trackerDetailTitle": "Seguimiento",
-  "trackerDetailNotFound": "No se encontró el seguimiento",
+  "trackerDetailRestoreExplanation": "Restaurar vuelve a agregar el mismo valor, fecha y nota a esta medición.",
+  "trackerDetailTitle": "Medición",
+  "trackerDetailNotFound": "No se encontró la medición",
   "trackerDetailAddEntryTooltip": "Agregar registro",
   "trackerDetailEmptyEntries": "Aún no hay entradas.",
   "trackerDetailMenuEdit": "Editar",
   "trackerDetailMenuDelete": "Eliminar",
   "trackerDetailDeleteDialogTitle": "¿Eliminar entrada?",
-  "trackerDetailDeleteDialogBody": "Esto quitará la entrada de tu seguimiento.",
+  "trackerDetailDeleteDialogBody": "Esto quitará la entrada de tu medición.",
   "trackerDetailButtonCancel": "Cancelar",
   "trackerDetailButtonDelete": "Eliminar",
   "trackerDetailButtonSave": "Guardar",
@@ -4238,7 +4254,7 @@
       }
     }
   },
-  "archiveDeleteOneBody": "Esta acción no se puede deshacer. Se eliminarán este seguimiento, sus entradas y sus planes. La eliminación en la nube requiere conexión y quedará pendiente hasta que se confirme.",
+  "archiveDeleteOneBody": "Esta acción no se puede deshacer. Se eliminarán esta medición, sus entradas y sus planes. La eliminación en la nube requiere conexión y quedará pendiente hasta que se confirme.",
   "archiveDeleteManyTitle": "¿Eliminar {count} categorías permanentemente?",
   "@archiveDeleteManyTitle": {
     "placeholders": {
@@ -4247,7 +4263,7 @@
       }
     }
   },
-  "archiveDeleteManyBody": "Esta acción no se puede deshacer. Se eliminarán estos seguimientos, sus entradas y sus planes. La eliminación en la nube requiere conexión y quedará pendiente hasta que se confirme.",
+  "archiveDeleteManyBody": "Esta acción no se puede deshacer. Se eliminarán estas mediciones, sus entradas y sus planes. La eliminación en la nube requiere conexión y quedará pendiente hasta que se confirme.",
   "archiveRemotePending": "La eliminación en la nube aún no está confirmada. Conéctate a internet y reinténtalo.",
   "archiveDeletedLocally": "Eliminado de este dispositivo. La eliminación en la nube está pendiente.",
   "archiveRemoteConfirmed": "Eliminación en la nube confirmada.",
@@ -5108,7 +5124,7 @@
   "appShellOfflineBanner": "Sin conexión: tus cambios se guardan localmente",
   "paywallLabelAiJournal": "Diario con IA",
   "lifeJournalSaveFailed": "No se pudo guardar: tu texto sigue en el cuadro. Inténtalo de nuevo.",
-  "paywallLabelTrackers": "Seguimientos",
+  "paywallLabelTrackers": "Mediciones",
   "paywallLabelCrossDomain": "Análisis entre áreas",
   "paywallLabelZReport": "Z-Report",
   "unitMinutesShort": "{value} min",
@@ -5279,7 +5295,7 @@
   "legalTermsS8Heading": "8. Ley aplicable",
   "legalTermsS8P1": "Estos términos se rigen por las leyes de la República de Türkiye. Las controversias están sujetas a la jurisdicción de los tribunales de Estambul.",
   "routerMissingDateParam": "Falta el parámetro de fecha",
-  "routerMissingTrackerId": "Falta el ID del seguimiento",
+  "routerMissingTrackerId": "Falta el ID de la medición",
   "routerMissingTaskId": "Falta el ID de la tarea",
   "routerNotFoundTitle": "Página no encontrada",
   "routerNotFoundMessage": "No encontramos lo que buscabas.\n{location}",
@@ -5708,6 +5724,8 @@
   },
   "aiGatewayReviewRequired": "Se desconoce el resultado anterior de la IA. Tu texto se conserva. Contacta a soporte para una revisión antes de enviar más solicitudes de IA. Puedes seguir agregando registros manualmente.",
   "aiGatewayNotRetryable": "Se desconoce el resultado anterior de este texto, por lo que no se puede reenviar. Tu texto se conserva. Contacta a soporte para una revisión o agrega el registro manualmente.",
+  "aiGatewayModelRefused": "La IA no respondió a esta solicitud. Tu texto se conservó.",
+  "aiGatewayModelOutputInvalid": "No se pudo usar la respuesta de la IA. Tu texto se conservó; puedes intentarlo de nuevo más tarde.",
   "supportSummaryTitle": "Resumen para soporte",
   "supportSummaryDescription": "Revisa el resumen antes de copiarlo. Incluye la versión de la aplicación y de la compilación, el sistema operativo, la fecha y hora de generación en UTC, la versión del esquema de datos y los códigos de estado de sincronización guardados. Los valores faltantes quedan como desconocidos. Se excluyen los registros y el contenido personal. No se envía nada automáticamente.",
   "supportSummaryGenerate": "Crear resumen",
@@ -5849,6 +5867,10 @@
   "memoryLimitWarrantyEnd": "La fecha guardada de una garantía se trata como su fecha de fin.",
   "memorySourcesTitle": "Registros de origen",
   "memoryItemAmount": "Importe",
+  "settingsStreakShowTitle": "Mostrar rachas",
+  "settingsStreakShowSub": "Desactivado por defecto. Un solo día perdido no rompe una racha.",
+  "settingsStreakPauseTitle": "Pausar rachas",
+  "settingsStreakPauseSub": "Los días en pausa ni rompen ni cuentan para tu racha. Desactiva para reanudar.",
   "todayFocusTitle": "Prioridades de Hoy",
   "todayFocusSub": "Elige qué va primero en Hoy",
   "todayFocusIntro": "Elige qué quieres ver primero en Hoy. Si lo dejas vacío, Hoy usa el orden general.",
@@ -5859,12 +5881,12 @@
   "todayFocusSave": "Guardar",
   "todayFocusSaved": "Prioridades guardadas",
   "todayFocusOnbTitle": "¿Qué debe destacar Hoy? (opcional)",
-  "nehirAxisPast": "Past",
-  "nehirAxisNow": "Now",
-  "nehirAxisFuture": "Upcoming",
-  "nehirAxisDayEnd": "End of day",
-  "nehirAxisTimed": "Timed",
-  "nehirTomorrowRows": "Tomorrow · {n} items",
+  "nehirAxisPast": "Pasado",
+  "nehirAxisNow": "Ahora",
+  "nehirAxisFuture": "Próximamente",
+  "nehirAxisDayEnd": "Fin del día",
+  "nehirAxisTimed": "Con hora",
+  "nehirTomorrowRows": "Mañana · {n} elementos",
   "@nehirTomorrowRows": {
     "placeholders": {
       "n": {
@@ -5872,29 +5894,29 @@
       }
     }
   },
-  "nehirTomorrowNone": "Tomorrow · nothing planned",
-  "nehirEmptyPlan": "Nothing planned today.",
-  "nehirSaySomething": "You can say:",
+  "nehirTomorrowNone": "Mañana · nada planificado",
+  "nehirEmptyPlan": "Nada planificado para hoy.",
+  "nehirSaySomething": "Puedes decir:",
   "nehirExample1": "I have a doctor appointment tomorrow",
   "nehirExample2": "My bills in the next 14 days?",
   "nehirExample3": "Any device with a warranty ending soon?",
-  "nehirMood": "Mood",
-  "nehirJournalHint": "Journal… what is on your mind?",
-  "nehirJournalSave": "Save",
-  "nehirJournalSaved": "Journal saved",
-  "nehirJournalReadOnly": "Journal can only be written today; this day is view-only.",
-  "nehirJournalNone": "No journal for this day.",
-  "nehirMore": "More",
-  "nehirArchive": "Archive — past days",
-  "nehirPrograms": "Programs",
-  "nehirAiJournal": "AI journal",
-  "nehirZReport": "Z-report",
-  "nehirQuickTooltip": "Quick entry",
-  "nehirQuickTitle": "Quick entry",
-  "nehirQuickNote": "Manual entry. Main way: Tell or ask.",
-  "nehirSummaryTitle": "Day summary",
-  "nehirSummaryNone": "Nothing recorded for this day.",
-  "nehirSummaryRoutines": "Routines: {done} of {total} done",
+  "nehirMood": "Estado de ánimo",
+  "nehirJournalHint": "Diario… ¿qué tienes en mente?",
+  "nehirJournalSave": "Guardar",
+  "nehirJournalSaved": "Diario guardado",
+  "nehirJournalReadOnly": "El diario solo se escribe hoy; este día es de solo lectura.",
+  "nehirJournalNone": "No hay diario para este día.",
+  "nehirMore": "Más",
+  "nehirArchive": "Archivo — días pasados",
+  "nehirPrograms": "Programas",
+  "nehirAiJournal": "Diario con IA",
+  "nehirZReport": "Informe Z",
+  "nehirQuickTooltip": "Registro rápido",
+  "nehirQuickTitle": "Registro rápido",
+  "nehirQuickNote": "Entrada manual. Vía principal: cuenta o pregunta.",
+  "nehirSummaryTitle": "Resumen del día",
+  "nehirSummaryNone": "No hay nada registrado este día.",
+  "nehirSummaryRoutines": "Rutinas: {done} de {total} completadas",
   "@nehirSummaryRoutines": {
     "placeholders": {
       "done": {
@@ -5905,7 +5927,7 @@
       }
     }
   },
-  "nehirSummaryRecords": "Confirmed records: {n}",
+  "nehirSummaryRecords": "Registros confirmados: {n}",
   "@nehirSummaryRecords": {
     "placeholders": {
       "n": {
@@ -5913,7 +5935,7 @@
       }
     }
   },
-  "nehirSummaryWater": "Water: {ml} ml",
+  "nehirSummaryWater": "Agua: {ml} ml",
   "@nehirSummaryWater": {
     "placeholders": {
       "ml": {
@@ -5921,27 +5943,27 @@
       }
     }
   },
-  "nehirWaterTitle": "Water",
+  "nehirWaterTitle": "Agua",
   "nehirWaterAdd250": "+250 ml",
   "nehirWaterAdd500": "+500 ml",
-  "nehirWaterTodayOnly": "Water can only be added today.",
-  "nehirJumpTomorrow": "Tomorrow",
-  "nehirJumpNextWeek": "Next week",
-  "nehirJumpNextMonth": "Next month",
-  "nehirJumpClose": "Close",
-  "nehirPrevMonth": "Previous month",
-  "nehirNextMonth": "Next month",
-  "nehirPrevWeek": "Previous week",
-  "nehirNextWeek": "Next week",
-  "nehirWeeklySummary": "Weekly summary",
-  "nehirMonthlyDigest": "Monthly digest",
-  "nehirCellToday": "today",
-  "nehirAmendKeepsOld": "The old value stays in the edit history.",
-  "nehirAmendSaved": "Correction saved; the old value is in the history.",
-  "nehirAmendFailed": "Could not save the correction; the record is unchanged.",
-  "nehirAmendNotForKind": "Measurement and finance records are also written to other screens, so they can't be corrected here; edit them on the matching screen.",
-  "nehirAmendFuture": "A completed record (receipt) can't be moved to a future date.",
-  "nehirAreaFinanceToday": "{count, plural, =1{1 transaction today} other{{count} transactions today}}",
+  "nehirWaterTodayOnly": "El agua solo se puede añadir hoy.",
+  "nehirJumpTomorrow": "Mañana",
+  "nehirJumpNextWeek": "Próxima semana",
+  "nehirJumpNextMonth": "Próximo mes",
+  "nehirJumpClose": "Cerrar",
+  "nehirPrevMonth": "Mes anterior",
+  "nehirNextMonth": "Mes siguiente",
+  "nehirPrevWeek": "Semana anterior",
+  "nehirNextWeek": "Semana siguiente",
+  "nehirWeeklySummary": "Resumen semanal",
+  "nehirMonthlyDigest": "Resumen mensual",
+  "nehirCellToday": "hoy",
+  "nehirAmendKeepsOld": "El valor anterior queda en el historial de ediciones.",
+  "nehirAmendSaved": "Corrección guardada; el valor anterior está en el historial.",
+  "nehirAmendFailed": "No se pudo guardar la corrección; el registro no cambió.",
+  "nehirAmendNotForKind": "Los registros de mediciones y finanzas también se escriben en otras pantallas, por eso no se pueden corregir aquí; edítalos en la pantalla correspondiente.",
+  "nehirAmendFuture": "Un registro completado (recibo) no se puede mover a una fecha futura.",
+  "nehirAreaFinanceToday": "{count, plural, =1{1 transacción hoy} other{{count} transacciones hoy}}",
   "@nehirAreaFinanceToday": {
     "placeholders": {
       "count": {
@@ -5949,7 +5971,7 @@
       }
     }
   },
-  "nehirAreaHealthToday": "{count, plural, =1{1 health record today} other{{count} health records today}}",
+  "nehirAreaHealthToday": "{count, plural, =1{1 registro de salud hoy} other{{count} registros de salud hoy}}",
   "@nehirAreaHealthToday": {
     "placeholders": {
       "count": {
@@ -5957,7 +5979,7 @@
       }
     }
   },
-  "nehirAreaLifeRoutines": "{count, plural, =1{1 active routine} other{{count} active routines}}",
+  "nehirAreaLifeRoutines": "{count, plural, =1{1 rutina activa} other{{count} rutinas activas}}",
   "@nehirAreaLifeRoutines": {
     "placeholders": {
       "count": {
@@ -5965,13 +5987,13 @@
       }
     }
   },
-  "nehirAreasNote": "Opens the existing area screen; your records stay where they are.",
-  "importPdfFormatNote": "PDF statements with selectable text are read on your device too; scanned PDFs are not supported.",
-  "importPdfNoText": "No text found in this PDF. It may be a scan, and LifeOS does not do OCR.",
-  "importPdfNoRows": "No lines with a date and an amount were found in this PDF.",
-  "importPdfEncrypted": "This PDF is password-protected or encrypted; remove the protection and try again.",
-  "importPdfUnreadable": "This PDF could not be read; the file may be damaged.",
-  "importPdfTooManyPages": "This PDF has more than {max} pages; split it and try again.",
+  "nehirAreasNote": "Abre la pantalla del área existente; tus registros se quedan donde están.",
+  "importPdfFormatNote": "Los estados de cuenta en PDF con texto seleccionable también se leen en tu dispositivo; los PDF escaneados no son compatibles.",
+  "importPdfNoText": "No se encontró texto en este PDF. Puede ser un escaneo, y LifeOS no hace OCR.",
+  "importPdfNoRows": "No se encontraron líneas con fecha y monto en este PDF.",
+  "importPdfEncrypted": "Este PDF está protegido con contraseña o cifrado; quita la protección e inténtalo de nuevo.",
+  "importPdfUnreadable": "No se pudo leer este PDF; el archivo podría estar dañado.",
+  "importPdfTooManyPages": "Este PDF tiene más de {max} páginas; divídelo e inténtalo de nuevo.",
   "@importPdfTooManyPages": {
     "placeholders": {
       "max": {
@@ -5979,11 +6001,11 @@
       }
     }
   },
-  "nehirChangesTitle": "Changes",
-  "nehirChangesPeriodLabel": "Time range",
-  "nehirChangesPeriodWeek": "Last week",
-  "nehirChangesPeriodMonth": "This month",
-  "nehirChangesRecordDays": "{count, plural, =1{1 day with records in this range} other{{count} days with records in this range}}",
+  "nehirChangesTitle": "Cambios",
+  "nehirChangesPeriodLabel": "Rango de tiempo",
+  "nehirChangesPeriodWeek": "Última semana",
+  "nehirChangesPeriodMonth": "Este mes",
+  "nehirChangesRecordDays": "{count, plural, =1{1 día con registros en este rango} other{{count} días con registros en este rango}}",
   "@nehirChangesRecordDays": {
     "placeholders": {
       "count": {
@@ -5991,8 +6013,8 @@
       }
     }
   },
-  "nehirChangesSourceRecords": "Source: measurement records",
-  "nehirChangesSourcePairDays": "{count, plural, =1{Source: 1 shared day} other{Source: {count} shared days}}",
+  "nehirChangesSourceRecords": "Fuente: registros de mediciones",
+  "nehirChangesSourcePairDays": "{count, plural, =1{Fuente: 1 día compartido} other{Fuente: {count} días compartidos}}",
   "@nehirChangesSourcePairDays": {
     "placeholders": {
       "count": {
@@ -6000,13 +6022,38 @@
       }
     }
   },
-  "nehirChangesConfCounted": "Confidence: counted from records",
-  "nehirChangesConfStrong": "Confidence: high",
-  "nehirChangesConfCandidate": "Confidence: candidate",
-  "nehirChangesRelationLabel": "Possible relation (not causal)",
-  "nehirChangesNoDiff": "Comparison with the previous range is not available yet; only what can be counted from records is shown here.",
-  "nehirChangesEmpty": "No records to show in this range. They appear here as you add records.",
-  "nehirChangesMismatchLabel": "Inconsistency",
+  "nehirChangesConfCounted": "Confianza: contada a partir de registros",
+  "nehirChangesConfStrong": "Confianza: alta",
+  "nehirChangesConfCandidate": "Confianza: candidata",
+  "nehirChangesRelationLabel": "Posible relación (no causal)",
+  "nehirChangesNoDiff": "Aún no hay comparación con el rango anterior; aquí solo se muestra lo que se puede contar a partir de los registros.",
+  "nehirChangesEmpty": "No hay registros para mostrar en este rango. Aparecen aquí a medida que añades registros.",
+  "nehirChangesMismatchLabel": "Inconsistencia",
+  "lifeStringsChatAdd": "Añadir en el chat",
+  "lifeStringsChatReply": "Responder en el chat",
+  "lifeStringsChatFix": "Corregir en el chat",
+  "lifeStringsChatAsk": "Preguntar en el chat",
+  "lifeStringsNotMedical": "Esto no es un consejo médico.",
+  "lifeStringsNotInvestment": "Esto no es un consejo de inversión.",
+  "lifeStringsCorrelationNote": "Los patrones son correlaciones, no causas. No es un diagnóstico ni un consejo, solo una señal que vale la pena observar.",
+  "lifeStringsToday": "Hoy",
+  "lifeStringsGoalsLabel": "Metas de hoy",
+  "lifeStringsSearch": "Buscar",
+  "lifeStringsTasksProgress": "Tareas completadas: {pct} %",
+  "lifeStringsTasksName": "Tareas diarias",
+  "lifeStringsWaterName": "Agua",
+  "lifeStringsCaloriesIn": "Calorías consumidas",
+  "lifeStringsTasksValue": "{done} / {total} tareas",
+  "lifeStringsRoutines": "Rutinas",
+  "lifeStringsRoutinesDone": "{done} / {total} completadas",
+  "lifeStringsRoutinesEmpty": "Aún no hay rutinas.",
+  "lifeStringsTasksTitle": "Tareas de hoy",
+  "lifeStringsDiscover": "Descubrir",
+  "lifeStringsAreaCount": "{n} áreas",
+  "lifeStringsInsights": "Perspectivas",
+  "lifeStringsPatternsTag": "Patrón",
+  "lifeStringsInsightTag": "Perspectiva",
+  "lifeStringsSuggestionTag": "Sugerencia",
   "financeForecastTitle": "Próximos 30/90 días",
   "financeForecastRowSub": "Estimación a partir de tus registros",
   "financeForecastRange30": "30 días",
@@ -6093,7 +6140,7 @@
   "chatKindRecord": "registro",
   "chatExampleWater": "drank 500 ml water",
   "chatExampleSleep": "slept 7 hours",
-  "chatExampleExpense": "120 TL groceries",
+  "chatExampleExpense": "120 TL supermercado",
   "chatExampleIncome": "3000 TL salary",
   "chatExampleMood": "mood 4",
   "chatAskAmount": "Necesito la cantidad exacta para registrarlo ({names}). No se guardó ningún registro; ¿puedes escribirlo de nuevo con la cantidad? Ejemplo: {example}",
@@ -6336,11 +6383,142 @@
   "consentCardClassHealth": "salud",
   "consentCardClassFinance": "finanzas",
   "consentCardClassRelationships": "relaciones",
+  "settingsGroupAccount": "Cuenta",
+  "settingsGroupMyData": "Mis datos",
+  "settingsGroupPrivacyConsent": "Privacidad y consentimiento",
+  "settingsGroupAppearanceLanguage": "Apariencia e idioma",
+  "settingsGroupSubscription": "Suscripción",
+  "nehirTabToday": "Hoy",
+  "nehirTabDiscover": "Descubrir",
+  "nehirTabInsights": "Análisis",
+  "nehirTabMe": "Yo",
+  "nehirZoomLabel": "Vista",
+  "nehirZoomDay": "Día",
+  "nehirZoomWeek": "Semana",
+  "nehirZoomMonth": "Mes",
+  "nehirTodayButton": "Hoy",
+  "nehirGoToDate": "Ir a la fecha",
+  "nehirPastInfo": "Día pasado: solo lectura. Completar/Omitir solo está disponible para hoy.",
+  "nehirFutureInfo": "Día futuro: solo lectura. Completar/Omitir solo está disponible para hoy.",
+  "nehirStatusPlanned": "Planificado",
+  "nehirStatusDetected": "Detectado · pendiente de confirmación",
+  "nehirStatusConfirmed": "Confirmado",
+  "nehirStatusDone": "Hecho",
+  "nehirStatusDevice": "Del dispositivo",
+  "nehirStatusSkipped": "Omitido",
+  "nehirStatusPrefix": "Estado",
+  "nehirComplete": "Completar",
+  "nehirSkip": "Omitir",
+  "nehirGroupUntimed": "Cualquier hora",
+  "nehirEmptyDay": "No hay nada registrado para este día",
+  "nehirEmptyDayHint": "Aparece aquí cuando añades una rutina o confirmas un registro.",
+  "nehirEmptyWeek": "No hay nada registrado esta semana",
+  "nehirLoadError": "No se pudieron leer los registros",
+  "nehirSourceManual": "Introducido por ti",
+  "nehirSourceImport": "Importado",
+  "nehirSourceHealth": "Datos de salud",
+  "nehirSourceCalendar": "Calendario",
+  "nehirSourcePhoto": "Foto",
+  "nehirSourceAi": "Extraído del texto",
+  "nehirSourcePrefix": "Origen",
+  "nehirRoutineSource": "Rutina",
+  "nehirAreasTitle": "Áreas",
+  "nehirAreaFinance": "Finanzas",
+  "nehirAreaHealth": "Salud",
+  "nehirAreaEducation": "Estudios y trabajo",
+  "nehirAreaLife": "Vida",
+  "nehirAreaAssets": "Bienes",
+  "nehirKindExpense": "Gasto",
+  "nehirKindIncome": "Ingreso",
+  "nehirKindWater": "Agua",
+  "nehirKindSleep": "Sueño",
+  "nehirKindCaffeine": "Cafeína",
+  "nehirKindWorkout": "Entrenamiento",
+  "nehirKindSteps": "Pasos",
+  "nehirKindMood": "Ánimo",
+  "nehirKindBill": "Factura",
+  "nehirKindAppointment": "Cita",
+  "nehirKindWarranty": "Garantía",
+  "nehirKindReceipt": "Recibo",
+  "nehirKindUnknown": "No reconocido",
+  "nehirInputHint": "Cuenta o pregunta…",
+  "nehirSend": "Enviar",
+  "nehirNotUnderstood": "No lo he entendido. Escribe un registro (p. ej. \"450 TL at the market today\") o una pregunta (p. ej. \"my bills in the next 14 days?\").",
+  "nehirOutOfScope": "No puedo responder eso con tus registros locales. Solo puedes preguntar por facturas, citas y garantías confirmadas.",
+  "nehirClose": "Cerrar",
+  "nehirAnswerSources": "Registros de origen",
+  "nehirAskedLabel": "Tu pregunta",
+  "nehirNoWriteNote": "La pregunta no se guardó.",
+  "nehirPendingTitle": "{n} pendientes de confirmación",
+  "@nehirPendingTitle": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "nehirPendingNote": "Los borradores no son registros: hasta que los confirmes, no entran en ningún resumen. Se conservan al cerrar la app.",
+  "nehirUnderstood": "Lo que entendí",
+  "nehirFieldKind": "Tipo",
+  "nehirFieldAmount": "Importe",
+  "nehirFieldDate": "Fecha",
+  "nehirDateMissing": "¿Fecha? (sin elegir)",
+  "nehirDateAskHint": "Este tipo necesita una fecha; elígela con Corregir.",
+  "nehirDateIsSelectedDay": "día seleccionado",
+  "nehirTimeNote": "La hora no se guarda por separado; queda en el texto original.",
+  "nehirConfirm": "Confirmar",
+  "nehirFix": "Corregir",
+  "nehirDiscard": "Descartar",
+  "nehirCheckedLabel": "Lo revisé, es correcto",
+  "nehirLowConfidence": "Confianza baja: revisa el importe y la fecha.",
+  "nehirDetectedNotDone": "Solo detectado; no es un registro hasta que lo confirmes.",
+  "nehirTwinTitle": "Ya existe un registro similar.",
+  "nehirTwinAdd": "Añadir de todos modos",
+  "nehirSavedDuplicate": "Este registro ya existía; no se volvió a escribir.",
+  "nehirRejectedWrite": "No se pudo guardar (valor no válido). No se guardó nada.",
+  "nehirCurrencyMismatch": "La moneda no coincide con tu perfil; no se guardó nada.",
+  "nehirCurrencyUnclear": "Moneda no reconocida (admitidas: TRY, USD, EUR); no se guardará. Usa Corregir para cambiar el texto.",
+  "nehirCurrencyMismatchDetail": "Tu texto dice {textCode} y tu perfil usa {profileCode}; no se guarda sin cambiar la unidad. Usa Corregir para cambiar el importe o el texto.",
+  "@nehirCurrencyMismatchDetail": {
+    "placeholders": {
+      "textCode": {
+        "type": "String"
+      },
+      "profileCode": {
+        "type": "String"
+      }
+    }
+  },
+  "nehirWriteError": "Ocurrió un error; el registro se revirtió.",
+  "nehirSavedOk": "Guardado.",
+  "nehirFutureMeasureNote": "No hay registros en un día futuro, solo planes: un gasto o una medición real no se guarda en un día futuro. Elige hoy o un día pasado.",
+  "nehirWillBeSavedOn": "Se guardará el {target}.",
+  "@nehirWillBeSavedOn": {
+    "placeholders": {
+      "target": {
+        "type": "String"
+      }
+    }
+  },
+  "nehirFixTitle": "Corregir el registro",
+  "nehirAmountField": "Importe / valor",
+  "nehirPickDate": "Elegir fecha",
+  "nehirSave": "Guardar",
+  "nehirInvalidAmount": "Introduce un número válido.",
+  "nehirDetailTitle": "Detalles del registro",
+  "nehirDetailRaw": "Texto original",
+  "nehirDetailConfirmedAt": "Confirmado el",
+  "nehirDetailConfidence": "Confianza",
+  "nehirDetailEdits": "Historial de correcciones",
+  "nehirDetailNoEdits": "Sin correcciones",
+  "nehirCellRecords": "{count, plural, =0{sin registros} =1{1 registro} other{{count} registros}}",
   "@consentCardBody": {
     "placeholders": {
       "classes": {
         "type": "String"
       }
     }
-  }
+  },
+  "appFailureRateLimitedActionAfter": "{seconds, plural, one{Inténtalo de nuevo en 1 segundo aproximadamente.} other{Inténtalo de nuevo en unos {seconds} segundos.}}",
+  "onb2WaterCupSemantics": "{water}, {amount} ml"
 }

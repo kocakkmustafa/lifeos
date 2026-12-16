@@ -129,6 +129,8 @@ step_gates() {
   command -v rg >/dev/null 2>&1 || { echo "ripgrep (rg) gerekli: CI'daki gibi mimari kapı onu kullanır" >&2; return 1; }
   bash tool/architecture_check.sh || rc=1
   bash tool/honesty_check.sh || rc=1
+  python3 -I tool/policy_check.py || rc=1
+  PYTHONDONTWRITEBYTECODE=1 python3 -I tool/tests/test_policy_check.py || rc=1
   if command -v node >/dev/null 2>&1; then
     node --test tool/legal_site_parity.test.mjs tool/startup_measurement_contract.test.mjs || rc=1
   else

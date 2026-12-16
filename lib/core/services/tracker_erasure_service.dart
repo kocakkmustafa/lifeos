@@ -7,6 +7,7 @@ import 'package:lifeos/core/services/scope_service.dart';
 import 'package:lifeos/core/services/supabase_service.dart';
 import 'package:lifeos/core/storage/backup_lifecycle.dart';
 import 'package:lifeos/core/storage/hive_service.dart';
+import 'package:lifeos/core/storage/record_erasure_hook.dart';
 import 'package:lifeos/core/storage/tracker_mutations.dart';
 import 'package:lifeos/core/sync/encrypted_sync_repository.dart';
 
@@ -97,6 +98,8 @@ abstract final class TrackerErasureService {
           await HiveService.deleteTracker(id);
       }
       lease.checkCurrent();
+      // Dayanak §3: kalıcı silme ilgili günlük ters bilgisini de siler.
+      await RecordErasureHook.erased(id);
     }
   }
 

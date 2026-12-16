@@ -6,19 +6,17 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:lifeos/domain/capture/capture_candidate.dart';
 import 'package:lifeos/features/nehir/nehir_anlat_sor.dart';
-import 'package:lifeos/features/nehir/nehir_b_strings.dart';
 import 'package:lifeos/features/nehir/nehir_model.dart';
 import 'package:lifeos/features/nehir/nehir_providers.dart';
 import 'package:lifeos/features/nehir/nehir_satir_karti.dart';
-import 'package:lifeos/features/nehir/nehir_strings.dart';
 import 'package:lifeos/features/nehir/nehir_taslak.dart';
 import 'package:lifeos/features/today/domain/providers/health_entry_providers.dart';
 import 'package:lifeos/features/today/domain/quick_capture_providers.dart';
 
 import 'nehir_test_harness.dart';
 
-const _s = NehirStrings.tr;
-const _b = NehirB(true);
+final _s = nehirTr;
+final _b = nehirBTr;
 
 DateTime _gun(int fark) {
   final b = nehirBugun();
