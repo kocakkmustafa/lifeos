@@ -79,8 +79,9 @@ class SecureWipeService {
             throw StateError('Recovery session erasure was not confirmed');
           }
         }
-        // YENİ-66a: süren kalıcı silme bitene (en çok bariyer süresi) dek bekler.
-        await AccountSwitchBarrier.switchTo(null);
+        // YENİ-66a: güvenli silme beklemez (depolar kapandı, veri tümden
+        // siliniyor); kuyruktaki eski hesap geçişleri düşer.
+        AccountSwitchBarrier.switchTo(null, force: true);
         await BackupLifecycle.deleteManagedFiles(documentsDir: documentsDir);
         // 1. Delete DB files (main Drift + Brain — see DatabaseFileWipe for
         // why this list lives in one shared place).

@@ -77,6 +77,70 @@ void main() {
     never.complete();
   });
 
+  test('takılı hold zaman aşımından sonra terk edilir: sonraki geçiş '
+      'eşzamanlı, geç biten hold sayacı bozmaz', () async {
+    AccountSwitchBarrier.timeout = const Duration(milliseconds: 30);
+    AccountSwitchBarrier.switchTo('a');
+    final stuck = Completer<void>();
+    final h = AccountSwitchBarrier.hold(() => stuck.future);
+    await Future<void>.delayed(Duration.zero);
+    await AccountSwitchBarrier.switchTo('b');
+    expect(AccountSwitchBarrier.timeoutCount, 1);
+    expect(AccountSwitchBarrier.activeCount, 0);
+    expect(AccountSwitchBarrier.switchTo('a'), isNot(isA<Future<void>>()));
+    expect(ScopeService.currentUserId(), 'a');
+    stuck.complete();
+    await h;
+    expect(AccountSwitchBarrier.activeCount, 0);
+    final release = Completer<void>();
+    final h2 = AccountSwitchBarrier.hold(() => release.future);
+    await Future<void>.delayed(Duration.zero);
+    expect(AccountSwitchBarrier.activeCount, 1);
+    release.complete();
+    await h2;
+    expect(AccountSwitchBarrier.timeoutCount, 1);
+  });
+
+  test('force geçiş beklemez ve kuyruktaki eski geçişleri düşürür', () async {
+    AccountSwitchBarrier.switchTo('a');
+    final release = Completer<void>();
+    final h = AccountSwitchBarrier.hold(() => release.future);
+    await Future<void>.delayed(Duration.zero);
+    final queued = AccountSwitchBarrier.switchTo('b');
+    final forced = AccountSwitchBarrier.switchTo(null, force: true);
+    expect(forced, isNot(isA<Future<void>>()));
+    expect(ScopeService.currentUserId(), isNull);
+    release.complete();
+    await h;
+    await queued;
+    expect(ScopeService.currentUserId(), isNull, reason: 'eski geçiş düştü');
+    expect(AccountSwitchBarrier.timeoutCount, 0);
+  });
+
+  test('hold bittikten sonra bölgesinde koşan iş içeride sayılmaz', () async {
+    AccountSwitchBarrier.switchTo('a');
+    late Zone leaked;
+    await AccountSwitchBarrier.hold(() async => leaked = Zone.current);
+    // Hold bölgesinde başlamış (unawaited/Timer) iş, hold bittikten sonra koşar.
+    Object? error;
+    leaked.run(() {
+      try {
+        AccountSwitchBarrier.switchTo('b');
+      } catch (e) {
+        error = e;
+      }
+    });
+    expect(error, isNull, reason: 'bitmiş hold bölgesi switchTo engellemez');
+    expect(ScopeService.currentUserId(), 'b');
+    // Bitmiş bölgedeki guard yeniden sayılır (bariyeri atlamaz).
+    final release = Completer<void>();
+    final h = leaked.run(() => AccountSwitchBarrier.hold(() => release.future));
+    await Future<void>.delayed(Duration.zero);
+    expect(AccountSwitchBarrier.activeCount, 1);
+    release.complete();
+    await h;
+  });
+
   test('iç içe hold kapı kapanırken kilitlenmez', () async {
     AccountSwitchBarrier.switchTo('a');
     final release = Completer<void>();
