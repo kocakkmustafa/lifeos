@@ -1368,6 +1368,87 @@ class AppLocalizationsTr extends AppLocalizations {
   String get brainCycleTodaysPhase => 'BUGÜNKÜ FAZ';
 
   @override
+  String saglikDetayStringsBloodLastTest(String date) {
+    return 'Son tahlil · $date';
+  }
+
+  @override
+  String get saglikDetayStringsBloodValuesWord => 'değer';
+
+  @override
+  String saglikDetayStringsBloodReference(
+    String low,
+    String high,
+    String unit,
+  ) {
+    return 'referans $low–$high $unit';
+  }
+
+  @override
+  String get saglikDetayStringsThisValue => 'Bu değer';
+
+  @override
+  String get saglikDetayStringsConsultTag => 'Doktora danış';
+
+  @override
+  String get saglikDetayStringsRecoveryToday => 'Toparlanma · bugün';
+
+  @override
+  String get saglikDetayStringsFactors => 'Etkenler';
+
+  @override
+  String get saglikDetayStringsRecoveryEmptyBody =>
+      'Uyku, HRV ya da nabız verisi eklendiğinde toparlanma burada görünür.';
+
+  @override
+  String get saglikDetayStringsStressDailyEmpty => 'Henüz stres kaydı yok.';
+
+  @override
+  String get saglikDetayStringsAnalysisHeroLabel => 'Analiz · son durum';
+
+  @override
+  String saglikDetayStringsAnalysisHeroCaption(int perf, int def) {
+    return '$perf performans · $def beslenme ve metabolik';
+  }
+
+  @override
+  String get saglikDetayStringsAnalysisCountWord => 'içgörü';
+
+  @override
+  String get saglikDetayStringsSeverityAlert => 'Uyarı';
+
+  @override
+  String get saglikDetayStringsSeverityWarning => 'Dikkat';
+
+  @override
+  String get saglikDetayStringsSeverityNudge => 'Öneri';
+
+  @override
+  String get saglikDetayStringsSeverityInfo => 'Bilgi';
+
+  @override
+  String get saglikDetayStringsProgramTrainingTab => 'Antrenman';
+
+  @override
+  String get saglikDetayStringsProgramNutritionTab => 'Beslenme';
+
+  @override
+  String get saglikDetayStringsProgramMedsTab => 'İlaç';
+
+  @override
+  String get saglikDetayStringsProgramRoutineTab => 'Rutin';
+
+  @override
+  String get saglikDetayStringsProgramReadOnlyNote =>
+      'Bu ekran kayıtlı programını gösterir. Program değişikliğini sohbetle yapma yakında.';
+
+  @override
+  String get saglikDetayStringsProgramActive => 'Etkin';
+
+  @override
+  String get saglikDetayStringsProgramPaused => 'Duraklatıldı';
+
+  @override
   String get brainCycleEdit => 'Düzenle';
 
   @override
