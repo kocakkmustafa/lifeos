@@ -444,6 +444,41 @@ Deno.test("restrictive notification that loses the bind race and then fails: no 
   assertNoOtherAccount(err.fields.redrivePayload, "redrive payload");
 });
 
+Deno.test("a different token carried only by the renewal info is redacted too (read-time conflict and bind race)", async () => {
+  const renewal = jws({
+    originalTransactionId: "otid-1",
+    productId: "lifeos.premium.monthly",
+    autoRenewStatus: 0,
+    environment: "Production",
+    signedDate: 2000,
+    appAccountToken: OTHER,
+  });
+  const fixtures = [
+    ["read-time", fixture({ user_id: OWNER, store_event_at: null })],
+    ["race", fixture(null, { boundBeforeWrite: OWNER })],
+  ] as const;
+  for (const [label, f] of fixtures) {
+    const res = await f.send(
+      body({
+        type: "REFUND",
+        tx: { appAccountToken: undefined },
+        data: { signedRenewalInfo: renewal },
+      }),
+    );
+    assert(res.status === 200, `${label}: status ${res.status}`);
+    assert(f.upserts() === 1, `${label}: refund applied`);
+    assert(f.db.get("otid-1")!.user_id === OWNER, `${label}: owner kept`);
+    const payload = f.rows[0].raw_payload as {
+      renewalInfo: Record<string, unknown>;
+    };
+    assert(
+      payload.renewalInfo.appAccountToken === "[other-account]",
+      `${label}: renewal token redacted`,
+    );
+    assertNoOtherAccount(payload, label);
+  }
+});
+
 Deno.test("non-restrictive notification (token B) that loses the bind race stays an owner_conflict", async () => {
   const f = fixture(null, { boundBeforeWrite: OWNER });
   const res = await f.send(
