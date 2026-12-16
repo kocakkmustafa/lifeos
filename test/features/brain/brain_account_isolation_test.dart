@@ -174,4 +174,10 @@ void main() {
       expect(await index.size(), 0);
     },
   );
+
+  test('claim resolver fails closed without readable app_meta', () {
+    // Hive is not initialised in unit tests: hidden, nothing written, no throw.
+    expect(BrainLegacyClaim.resolve('acct:a'), isNull);
+    expect(BrainLegacyClaim.resolve('guest'), isNull);
+  });
 }

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:lifeos/core/services/scope_service.dart';
 import 'package:lifeos/core/storage/guest_data_claim.dart';
 import 'package:lifeos/core/storage/hive_service.dart';
@@ -49,16 +51,28 @@ abstract final class BrainLegacyClaim {
   /// Production resolver: reads/persists in `app_meta`. [sessionOwnerRef] is
   /// the asking session's owner ref (only its scope matters here).
   static String? resolve(String sessionOwnerRef) {
-    final meta = HiveService.readAppMeta() ?? <String, dynamic>{};
+    // Fail closed: no readable app_meta (not initialised, box missing) means
+    // "hidden" and nothing is written, so a decision is never computed from
+    // less information than the device really has.
+    final meta = HiveService.readAppMeta();
+    if (meta == null) return null;
     final scope = sessionOwnerRef.startsWith('acct:')
         ? sessionOwnerRef.substring(5)
         : ScopeService.guestScope;
     final decision = decide(meta: meta, currentScope: scope);
     if (decision.final_) {
-      HiveService.writeAppMeta({
-        ...meta,
-        metaKey: {_ownerField: decision.claimant},
-      });
+      // Whole map preserved (spread), only this key added. A failed write
+      // leaves the decision unmade and the cells hidden.
+      try {
+        unawaited(
+          HiveService.writeAppMeta({
+            ...meta,
+            metaKey: {_ownerField: decision.claimant},
+          }).catchError((Object _) {}),
+        );
+      } on Object {
+        return null;
+      }
     }
     return decision.claimant.isEmpty ? null : decision.claimant;
   }
