@@ -174,6 +174,51 @@ void main() {
     expect(usd.unit, 'usd');
   });
 
+  group('karşıt inceleme: CJK sözcüğündeki 元 birim değil', () {
+    for (final raw in ['单元 3 market', '公元2026 market', '3 元素 market']) {
+      test(raw, () {
+        expect(captureExplicitCurrencyCode(raw), isNull);
+        expect(captureNeedsCurrencyContext(_one(raw)), isFalse);
+      });
+    }
+  });
+
+  group(r'karşıt inceleme: harf önekli $ USD değil', () {
+    for (final raw in [r'BR$ 50 market', r'MX$ 50', r'S$ 50', r'AU$ 50']) {
+      test(raw, () {
+        expect(_one(raw).type, CaptureType.unknown);
+        expect(captureExplicitCurrencyCode(raw), isNull);
+      });
+    }
+  });
+
+  test('Rp. biçimi', () {
+    expect(captureExplicitCurrencyCode('Rp. 5000 belanja'), 'IDR');
+    expect(_one('Rp. 5000 belanja').amount, 5000);
+  });
+
+  group('belge adayında yeni birimde ayraçlı tutar uydurulmaz', () {
+    final now = DateTime(2026, 11, 9, 10);
+    for (final raw in ['fatura ₹1,50,000', 'fatura ¥1,500', 'dekont ₩15.000']) {
+      test(raw, () {
+        final c = parseCaptureCandidates(raw, now: now).single;
+        expect(c.amount, isNull);
+        expect(c.provenance.confidence, lessThanOrEqualTo(0.5));
+      });
+    }
+    test('tarih ayracı tutarı belirsiz yapmaz: fatura ¥1500 12.11.2026', () {
+      final c = parseCaptureCandidates(
+        'fatura ¥1500 12.11.2026',
+        now: now,
+      ).single;
+      expect(c.amount, 1500);
+    });
+    test('eski birimde davranış aynı: fatura 1.500 TL', () {
+      final c = parseCaptureCandidates('fatura 1.500 TL', now: now).single;
+      expect(c.amount, 1500);
+    });
+  });
+
   test('eski üç birim değişmedi', () {
     expect(captureExplicitCurrencyCode('kahve 10 TL'), 'TRY');
     expect(captureExplicitCurrencyCode(r'coffee 10$'), 'USD');

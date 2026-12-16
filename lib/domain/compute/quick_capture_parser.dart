@@ -118,8 +118,11 @@ final _currency = RegExp(
   'jpy|krw|inr|brl|idr|pln|cny)(?![$_ltr])|'
   r'(?<![a-zA-Z])R\$|'
   '(?<![$_ltr])zł(?![$_ltr])|'
-  // 元 "元気", "单元" gibi sözcüklerde de geçer: yalnız sayıya bitişikse.
-  r'(?<=\d)\s*元|元\s*(?=\d)|'
+  // 元 "元気", "单元", "元素", "公元" gibi sözcüklerde de geçer: yalnız sayıya
+  // bitişikse ve öbür yanında CJK/kana harfi yoksa ("120 元", "120元",
+  // "元120"; "单元 3", "3 元素", "公元2026" değil).
+  r'(?<=\d)\s*元(?![぀-ヿ㐀-鿿])|'
+  r'(?<![぀-ヿ㐀-鿿])元(?=\d)|'
   '[₺\$€¥￥₩₹]',
   caseSensitive: false,
 );
@@ -134,7 +137,9 @@ bool _hasCurrency(String raw) =>
 final _unsupportedCurrency = RegExp(
   '(?<![$_ltr])(gbp|chf|cad|aud|sek|nok|dkk|czk|huf|ron|'
   'mxn|zar|sgd|hkd|nzd|aed|sar|rub)(?![$_ltr])|[£]|'
-  r'(?<![a-zA-Z])(C|A|NZ|HK|SG)\$',
+  // Harf önekli dolarlar USD değildir ("BR$" de: "R$" ancak önünde harf
+  // yoksa BRL).
+  r'(?<![a-zA-Z])(C|A|NZ|HK|SG|S|BR|MX|CA|AU|NT)\$',
   caseSensitive: false,
 );
 
@@ -203,6 +208,12 @@ bool captureCurrencyMatches(CapturedEntry entry, String? currencyCode) {
   if (codes.length != 1 || currencyCode == null) return false;
   return _resolveYen(codes.single, currencyCode) == currencyCode.toUpperCase();
 }
+
+/// Metindeki tek açık birim YENİ-70a birimlerinden biriyse ve tutar ayraç
+/// yüzünden belirsizse true. Belge adayı yolu tarih ve saati ayıkladıktan
+/// sonra kalan metni [amountToken] olarak verir (tarih ayraçları sayılmaz).
+bool captureAmountSeparatorAmbiguous(String raw, {String? amountToken}) =>
+    _ambiguousSeparator(amountToken ?? raw, _explicitCurrencyCodes(raw));
 
 /// Yeni birimlerde ayraçlı tutar belirsiz mi (bkz. [_zeroDecimalCodes]).
 bool _ambiguousSeparator(String raw, Set<String> codes) {

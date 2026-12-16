@@ -507,7 +507,11 @@ CaptureCandidate _documentCandidate(
   if (kind == CandidateKind.bill || kind == CandidateKind.receipt) {
     final rest = scan.rest.replaceAll(_timePat, ' ').replaceAll(_notMoney, ' ');
     final toks = _moneyTok.allMatches(rest).map((m) => m.group(0)!).toList();
-    if (toks.length == 1) {
+    if (toks.length == 1 &&
+        captureAmountSeparatorAmbiguous(raw, amountToken: rest)) {
+      // YENİ-70a: "₹1,50,000", "¥1,500": tutar uydurulmaz, sorulur.
+      lower(0.5);
+    } else if (toks.length == 1) {
       final money = _parseMoney(toks.single);
       if (money.value != null && money.value!.isFinite && money.value! > 0) {
         amount = money.value;
