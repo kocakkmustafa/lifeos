@@ -182,8 +182,10 @@ void main() {
           'deleted',
           'deletedAt',
           'derivedKey',
+          'sensitive',
           'rejectionMarker',
         });
+        expect(raw['sensitive'], 'health');
         expect(raw['category'], isNull);
         expect(raw['lastUsedAt'], isNull);
         expect(raw.toString(), isNot(contains('Sleep')));
@@ -256,6 +258,15 @@ void main() {
         expect(box.data, isEmpty);
       },
     );
+
+    test('category off after purge also deletes the marker', () async {
+      final f = _derived('k7', deleted: true, deletedAt: _ago(31));
+      box.data[f.id] = f.toMap();
+      await service.purgeExpiredDeletions();
+      expect(MemoryFact.fromMap(box.data[f.id]!).rejectionMarker, isTrue);
+      expect(await service.removeDerivedWithSensitive('health'), 1);
+      expect(box.data, isEmpty);
+    });
 
     test('edit cannot put content back into a marker or tombstone', () async {
       final f = _derived('k6', deleted: true, deletedAt: _ago(31));
