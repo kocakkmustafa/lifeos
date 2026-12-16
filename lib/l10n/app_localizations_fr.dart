@@ -12952,6 +12952,32 @@ class AppLocalizationsFr extends AppLocalizations {
   String get financeManualResumeButton => 'Reprendre l’entrée';
 
   @override
+  String get settingsReauthTitle => 'Reconnectez-vous pour votre sécurité';
+
+  @override
+  String get settingsReauthBody =>
+      'Pour supprimer votre compte, votre dernière connexion doit dater de moins de 10 minutes. Reconnectez-vous avec ce compte. Votre compte n’a pas été supprimé.';
+
+  @override
+  String get settingsReauthButton => 'Se reconnecter';
+
+  @override
+  String get settingsReauthButtonSemantics =>
+      'Se reconnecter pour poursuivre la suppression de votre compte';
+
+  @override
+  String get settingsReauthCancelled =>
+      'La connexion n’a pas été effectuée. Votre compte n’a pas été supprimé.';
+
+  @override
+  String get settingsReauthOtherAccount =>
+      'Vous vous êtes connecté avec un autre compte, la suppression n’a donc pas continué. Aucun compte n’a été supprimé.';
+
+  @override
+  String get settingsReauthStillRequired =>
+      'Votre connexion n’a pas pu être confirmée comme récente. Votre compte n’a pas été supprimé. Veuillez réessayer.';
+
+  @override
   String get settingsAccountOwnerDeletionUnavailable =>
       'La suppression sécurisée des seules données de ce compte ne peut pas être vérifiée pour le moment. Le compte et les données locales n’ont pas été supprimés.';
 
@@ -14268,10 +14294,10 @@ class AppLocalizationsFr extends AppLocalizations {
   String get chatExampleSleep => 'slept 7 hours';
 
   @override
-  String get chatExampleExpense => '120 TL courses';
+  String get chatExampleExpense => '120 € courses';
 
   @override
-  String get chatExampleIncome => '3000 TL salary';
+  String get chatExampleIncome => '3000 € salary';
 
   @override
   String get chatExampleMood => 'mood 4';

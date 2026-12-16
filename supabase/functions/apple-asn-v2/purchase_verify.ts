@@ -311,7 +311,10 @@ export function createAppleVerifyHandler(deps: AppleVerifyDependencies) {
     if (written.kind === "owner_conflict") {
       return jsonResponse({ error: "owner_conflict" }, 403);
     }
-    if (written.kind === "error") {
+    // Anything but "written" is a failed write: an fk_owner_missing (YENİ-45:
+    // the session user was deleted from auth before the write) must not be
+    // answered 200 with a summary of a row that was never stored.
+    if (written.kind !== "written") {
       console.error("apple-asn-v2/verify: subscription write failed");
       return jsonResponse({ error: "db_write_failed" }, 500);
     }

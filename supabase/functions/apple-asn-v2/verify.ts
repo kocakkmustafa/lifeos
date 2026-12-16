@@ -18,7 +18,7 @@
 //
 // Any failure throws → the caller does not upsert (fail-closed).
 
-import * as jose from "https://deno.land/x/jose@v5.9.6/index.ts";
+import * as jose from "npm:jose@5.9.6";
 // npm specifier: integrity comes from the npm registry, not from a CDN rebuild
 // (LIFE-241: esm.sh served a transitive module whose hash no longer matched).
 import * as x509 from "npm:@peculiar/x509@1.12.3";

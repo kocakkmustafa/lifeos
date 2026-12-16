@@ -13,9 +13,11 @@ import { createClient } from "npm:@supabase/supabase-js@2.45.4";
 
 import {
   createAppleHandler,
+  insertLedgerRow,
   isTerminalOutcome,
   parseAllowedEnvironments,
   type WebhookFields,
+  writeFailure,
   type WriteResult,
 } from "./handler.ts";
 import { serviceKeyFor } from "../_shared/service_key.ts";
@@ -126,7 +128,7 @@ async function writeSubscription(
       ignoreDuplicates: true,
     })
     .select("original_transaction_id");
-  if (inserted.error) return { kind: "error", message: inserted.error.message };
+  if (inserted.error) return writeFailure(inserted.error);
   if (inserted.data && inserted.data.length > 0) return { kind: "written" };
 
   const { user_id: owner, ...rest } = row;
@@ -136,7 +138,7 @@ async function writeSubscription(
     .eq("original_transaction_id", row.original_transaction_id);
   if (owner) q = q.or(`user_id.is.null,user_id.eq.${owner}`);
   const updated = await q.select("original_transaction_id");
-  if (updated.error) return { kind: "error", message: updated.error.message };
+  if (updated.error) return writeFailure(updated.error);
   if (updated.data && updated.data.length > 0) return { kind: "written" };
   return owner ? { kind: "owner_conflict" } : {
     kind: "error",
@@ -176,16 +178,21 @@ async function recordWebhookEvent(
   fields: WebhookFields,
 ): Promise<"new" | "duplicate" | "unknown"> {
   try {
-    const { error } = await client().from("webhook_events").insert({
-      store: "apple",
-      event_id: eventId,
-      user_id: fields.userId ?? null,
-      original_transaction_id: fields.originalTransactionId ?? null,
-      notification_type: fields.notificationType ?? null,
-      outcome: fields.outcome,
-      detail: fields.detail ?? null,
-      redrive_payload: fields.redrivePayload ?? null,
-    });
+    const db = client();
+    // webhook_events.user_id is an FK too: a deleted owner is re-written NULL.
+    const { error } = await insertLedgerRow(
+      (r) => db.from("webhook_events").insert(r),
+      {
+        store: "apple",
+        event_id: eventId,
+        user_id: fields.userId ?? null,
+        original_transaction_id: fields.originalTransactionId ?? null,
+        notification_type: fields.notificationType ?? null,
+        outcome: fields.outcome,
+        detail: fields.detail ?? null,
+        redrive_payload: fields.redrivePayload ?? null,
+      },
+    );
     if (!error) return "new";
     // 23505 = unique_violation → Apple is retrying a notification we have a
     // gate row for. It is a duplicate ONLY if that delivery reached a final

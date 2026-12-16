@@ -221,8 +221,9 @@ const _wipeMarkerAborted = 'aborted';
 
 /// Remote deletion could not be confirmed (or, LIFE-DEL-04, the recovery marker
 /// that must precede it could not be persisted, so no remote call was made).
-/// Nothing local was erased; the account and every on-device record are
-/// unchanged and the user can retry.
+/// No local record was erased and the user can retry. Provider credentials
+/// were already removed before the remote call (they are removed first, as
+/// sign-out does); they are not restored.
 final class AccountRemoteDeletionFailed implements Exception {
   const AccountRemoteDeletionFailed();
   @override
@@ -599,8 +600,15 @@ class AccountDeletionService {
     }
     try {
       await auth.deleteAccount(idempotencyKey: idempotencyKey);
+    } on AccountReauthenticationRequired {
+      // LIFE-181: the server refused before any side effect; same rollback as
+      // any remote failure, but the typed reason goes up so the UI can ask
+      // for a fresh sign-in.
+      await _withdrawWipeMarker();
+      rethrow;
     } catch (_) {
-      // Nothing local was erased; the account may still exist remotely.
+      // No local record was erased (provider credentials already were); the
+      // account may still exist remotely.
       await _withdrawWipeMarker();
       throw const AccountRemoteDeletionFailed();
     }

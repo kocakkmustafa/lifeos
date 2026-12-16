@@ -1,4 +1,4 @@
-import { createRtdnHandler } from "./handler.ts";
+import { createRtdnHandler, upsertErrorFromDb } from "./handler.ts";
 import {
   type SubscriptionsDb,
   writeSubscription,
@@ -93,8 +93,38 @@ type Ids = Record<string, unknown>;
 
 // Handler wired to the real helper + fake db; Play returns an active purchase
 // with the given externalAccountIdentifiers.
-function wired(f: ReturnType<typeof fakeDb>, ids: Ids) {
+function wired(
+  f: ReturnType<typeof fakeDb>,
+  ids: Ids,
+  deleted: Set<string> = new Set(),
+) {
   let n = 0;
+  // Like index.ts: an owned write naming a user missing from auth.users fails
+  // with Postgres 23503 (subscriptions.user_id FK), mapped by upsertErrorFromDb.
+  const fkDb = {
+    from: (t: "subscriptions") => {
+      const table = f.db.from(t);
+      return {
+        ...table,
+        upsert: (row: SubscriptionRow, opts: Row) => {
+          if (row.user_id && deleted.has(row.user_id.toLowerCase())) {
+            f.upserts.push({ row: { ...row }, opts });
+            const failed = {
+              error: { message: "fk violation", code: "23503" },
+              data: null,
+            };
+            return {
+              // deno-lint-ignore no-explicit-any
+              then: (res: any, rej: any) =>
+                Promise.resolve(failed).then(res, rej),
+              select: (_c: string) => Promise.resolve(failed),
+            };
+          }
+          return table.upsert(row, opts as { onConflict: string });
+        },
+      };
+    },
+  } as unknown as SubscriptionsDb;
   const handler = createRtdnHandler({
     packageName: "com.mustafakaankocak.lifeos",
     verifyPushOidc: async () => null,
@@ -109,7 +139,9 @@ function wired(f: ReturnType<typeof fakeDb>, ids: Ids) {
           autoRenewingPlan: { autoRenewEnabled: true },
         }],
       }) as unknown as GooglePlaySubscriptionPurchaseV2,
-    upsertSubscription: (row) => writeSubscription(f.db, row),
+    upsertSubscription: async (row) => ({
+      error: upsertErrorFromDb((await writeSubscription(fkDb, row)).error),
+    }),
     recordEvent: async () => "new",
     releaseEvent: async () => {},
     completeEvent: async () => {},
@@ -212,13 +244,15 @@ Deno.test("non-string obfuscated id is unattributed", async () => {
   assert(f.get()!.user_id === null, "null owner");
 });
 
-Deno.test("externalAccountId valid UUID is used when obfuscated id is absent", async () => {
+// YENI-68: the webhook reads the owner as /verify does; externalAccountId is
+// never an owner (it used to be a fallback here, while /verify refused it).
+Deno.test("externalAccountId alone is unattributed (same as /verify)", async () => {
   const f = fakeDb();
   await wired(f, { externalAccountId: BUYER })();
-  assert(f.get()!.user_id === BUYER, "fallback UUID used");
+  assert(f.get()!.user_id === null, "externalAccountId not used");
 });
 
-Deno.test("empty obfuscated id does not fall back to externalAccountId (?? keeps '', pinned)", async () => {
+Deno.test("empty obfuscated id does not fall back to externalAccountId", async () => {
   const f = fakeDb();
   await wired(f, {
     obfuscatedExternalAccountId: "",
@@ -281,4 +315,61 @@ Deno.test("writeSubscription: owned-row db error keeps its code (23503 passthrou
   );
   assert(out.error?.message === "fk violation", "message kept");
   assert(out.error?.code === "23503", `code lost: ${out.error?.code}`);
+});
+
+// ─── YENİ-45 × YENİ-62: deleted owner meets the bound-row guard ─────────────
+
+const DELETED = "5d4c3b2a-aaaa-4bbb-8ccc-ddddeeeeffff";
+
+Deno.test("YENI-45 x YENI-62: deleted buyer on a row bound to a live user -> 200, live owner kept, deleted id absent", async () => {
+  const f = fakeDb([boundRow(OTHER)]);
+  const res = await wired(
+    f,
+    { obfuscatedExternalAccountId: DELETED },
+    new Set([DELETED]),
+  )();
+  assert(res.status === 200, `status ${res.status}`);
+  const r = f.get()!;
+  assert(r.user_id === OTHER, `live owner overwritten: ${r.user_id}`);
+  assert(r.status === "active", "status updated by the unowned retry");
+  assert(
+    !JSON.stringify(r).toLowerCase().includes(DELETED),
+    "deleted id stored in the row",
+  );
+  assert(
+    f.upserts.length === 2,
+    `owned try + unowned retry: ${f.upserts.length}`,
+  );
+  assert(f.upserts[1].row.user_id === null, "retry is unowned");
+  assert(f.patches.every((p) => !("user_id" in p)), "patch has no user_id");
+});
+
+Deno.test("YENI-45 x YENI-62: deleted buyer (upper-case UUID) with no row -> 200, unowned row inserted", async () => {
+  const f = fakeDb();
+  const res = await wired(
+    f,
+    { obfuscatedExternalAccountId: DELETED.toUpperCase() },
+    new Set([DELETED]),
+  )();
+  assert(res.status === 200, `status ${res.status}`);
+  const r = f.get()!;
+  assert(r.user_id === null, `row owned: ${r.user_id}`);
+  assert(
+    !JSON.stringify(r).toLowerCase().includes(DELETED),
+    "deleted id stored in the row",
+  );
+});
+
+Deno.test("YENI-45 x YENI-62: non-UUID id never reaches the FK path (one unowned write, bound owner kept)", async () => {
+  const f = fakeDb([boundRow(OTHER)]);
+  // Even if such a value were 'deleted', it must be dropped before any write.
+  const res = await wired(
+    f,
+    { obfuscatedExternalAccountId: "buyer-a" },
+    new Set(["buyer-a"]),
+  )();
+  assert(res.status === 200, `status ${res.status}`);
+  assert(f.upserts.length === 1, `writes: ${f.upserts.length}`);
+  assert(f.upserts[0].row.user_id === null, "written unowned from the start");
+  assert(f.get()!.user_id === OTHER, "bound owner kept");
 });
