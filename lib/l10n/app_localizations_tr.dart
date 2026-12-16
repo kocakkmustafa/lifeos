@@ -2638,6 +2638,119 @@ class AppLocalizationsTr extends AppLocalizations {
   String get healthReadinessLabel => 'HAZIRLIK';
 
   @override
+  String get healthStringsHealthTitle => 'Sağlık';
+
+  @override
+  String get healthStringsHealthReadiness => 'Hazırlık skoru · bugün';
+
+  @override
+  String get healthStringsHealthOutOf100 => '/ 100';
+
+  @override
+  String healthStringsHealthConfidence(int pct) {
+    return 'Güven %$pct';
+  }
+
+  @override
+  String get healthStringsHealthNoScore =>
+      'Henüz skor yok. Veri biriktikçe hesaplanır.';
+
+  @override
+  String get healthStringsAreaTraining => 'Antrenman';
+
+  @override
+  String get healthStringsAreaTrainingSub => 'Seanslar ve vücut kompozisyonu';
+
+  @override
+  String get healthStringsAreaNutrition => 'Beslenme';
+
+  @override
+  String get healthStringsAreaNutritionSub => 'Öğünler ve makrolar';
+
+  @override
+  String get healthStringsAreaHydration => 'Su';
+
+  @override
+  String get healthStringsAreaHydrationSub => 'Bugünkü su ve hedef';
+
+  @override
+  String get healthStringsAreaSleep => 'Uyku';
+
+  @override
+  String get healthStringsAreaSleepSub => 'Süre ve düzen';
+
+  @override
+  String get healthStringsAreaMeds => 'İlaçlar';
+
+  @override
+  String get healthStringsAreaMedsSub => 'Bugünün programı';
+
+  @override
+  String get healthStringsAreaBiology => 'Biyoloji ve vitaller';
+
+  @override
+  String get healthStringsAreaBiologySub => 'Nabız, tansiyon, oksijen';
+
+  @override
+  String get healthStringsAreaBloodwork => 'Kan tahlili';
+
+  @override
+  String get healthStringsAreaBloodworkSub => 'Belirteçler ve paneller';
+
+  @override
+  String get healthStringsAreaBody => 'Vücut ölçüleri';
+
+  @override
+  String get healthStringsAreaBodySub => 'Kilo, yağ, çevre ölçüleri';
+
+  @override
+  String get healthStringsAreaStress => 'Stres ve zihin';
+
+  @override
+  String get healthStringsAreaStressSub => 'Stres düzeyi ve nefes';
+
+  @override
+  String get healthStringsAreaChronic => 'Kronik takip';
+
+  @override
+  String get healthStringsAreaChronicSub => 'İlaç, ölçüm ve tahlil tek yerde';
+
+  @override
+  String get healthStringsAreaTimeline => 'Zaman çizelgesi';
+
+  @override
+  String get healthStringsAreaTimelineSub => 'Sağlık olaylarının akışı';
+
+  @override
+  String get healthStringsAreaHealthAnalytics => 'Sağlık analitiği';
+
+  @override
+  String get healthStringsAreaHealthAnalyticsSub =>
+      'Eğilimler ve ayrıntılı analiz';
+
+  @override
+  String healthStringsSessionsValue(int n) {
+    return '$n seans';
+  }
+
+  @override
+  String healthStringsActiveMedsValue(int n) {
+    return '$n aktif';
+  }
+
+  @override
+  String get healthStringsLoading => 'Yükleniyor';
+
+  @override
+  String get healthStringsLoadError => 'Veri yüklenemedi.';
+
+  @override
+  String get healthStringsSeeAll => 'Tüm ölçümler';
+
+  @override
+  String get healthStringsBloodworkLink => 'Kan tahlili';
+
+  @override
   String get healthMetricMovement => 'Hareket';
 
   @override
