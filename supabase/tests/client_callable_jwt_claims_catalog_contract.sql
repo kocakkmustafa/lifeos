@@ -34,12 +34,12 @@
 -- exists in the covered schemas.
 --
 -- SCAN 2 (every function and procedure of the repo's own schemas, regardless of grants; claims writes only:
--- set_config, SET request.*, RESET). A client reaches non-granted functions through DML (trigger functions, see
+-- set_config, SET request.*, RESET, plus the dynamic EXECUTE rule of scan 1). A client reaches non-granted functions through DML (trigger functions, see
 -- pg_trigger.tgfoid) or as helpers inside an RPC. Schemas: public, ai_gateway_private, mcp_private, i.e. the
 -- schemas the migrations create (grep "create schema" supabase/migrations: ai_gateway_private, mcp_private;
--- everything else is public). Canaries: a trigger function and a non-granted helper.
+-- everything else is public). Canaries: a trigger function, a non-granted helper and a non-granted dynamic-EXECUTE helper.
 --
--- There is deliberately NO allowlist: on main nothing matches. If a legitimate function ever must match, add an
+-- There is deliberately NO allowlist: on main nothing matches (checked against the migrated local database). If a legitimate function ever must match, add an
 -- exact-signature allowlist with a one-line reason and make the test fail when an entry no longer exists or no
 -- longer matches. Do not exclude by pattern. Regex false positives (a word in a comment) fail closed.
 -- The count of examined functions fails only on zero; a canary self-test proves the detectors work.
@@ -47,7 +47,8 @@
 -- What this does NOT prove: it is a static text check, not a proof. It does not follow indirection (a callable
 -- function calling a helper that is not in a scanned schema), does not read extension code (e.g. behind
 -- graphql.resolve, or functions pg_graphql may reach through `extensions` on the search path) or schemas that
--- are not exposed/not the repo's, does not catch quoted or commented forms such as SET "request"."jwt"... split
+-- are not exposed/not the repo's, does not catch a GUC written through UPDATE pg_settings ... WHERE name = 'request.jwt.claims' (matches no rule
+-- in either scan), does not catch quoted or commented forms such as SET "request"."jwt"... split
 -- across comments, unicode-escaped names (U&"..."), or query_to_xml-style indirection, and C/internal functions
 -- are only rejected by language. It reads the freshly migrated local database, not the live one.
 \set ON_ERROR_STOP on
@@ -104,6 +105,10 @@ CREATE FUNCTION _s9.scan_all() RETURNS TABLE (sig text, reasons text[])
 LANGUAGE sql STABLE AS $f$
   SELECT format('%I.%I(%s)', n.nspname, p.proname, pg_get_function_identity_arguments(p.oid)),
          _s9.claims_rules(lower(coalesce(p.prosrc, '') || E'\n' || pg_get_functiondef(p.oid)))
+         || array_remove(ARRAY[
+              CASE WHEN lower(coalesce(p.prosrc, '') || E'\n' || pg_get_functiondef(p.oid)) ~ '\mexecute\M'
+                   THEN 'dynamic execute' END
+            ], NULL)
     FROM pg_proc p JOIN pg_namespace n ON n.oid = p.pronamespace
    WHERE n.nspname = ANY (_s9.repo_schemas()) AND p.prokind IN ('f', 'p', 'w')
 $f$;
@@ -168,12 +173,14 @@ $f$ BEGIN SET LOCAL   "request" .jwt.claims = '{}'; END $f$;
 CREATE FUNCTION public._s9_c_trig() RETURNS trigger LANGUAGE plpgsql AS
 $f$ BEGIN PERFORM set_config('request.jwt.claims', '{}', true); RETURN NEW; END $f$;
 CREATE FUNCTION public._s9_c_helper() RETURNS void LANGUAGE sql AS $f$ RESET request.jwt.claims $f$;
+CREATE FUNCTION public._s9_c_dyn() RETURNS void LANGUAGE plpgsql AS
+$f$ BEGIN EXECUTE 'select set_' || 'config(''request.jwt.claims'', ''{}'', true)'; END $f$;
 CREATE FUNCTION public._s9_c_clean() RETURNS integer LANGUAGE sql AS $f$ SELECT 1 $f$;
 
 REVOKE ALL ON FUNCTION public._s9_c_setcfg(), public._s9_c_exec(), public._s9_c_sqlcfg(),
   public._s9_c_setlocal(), public._s9_c_atomic(), public._s9_c_alter(),
   public._s9_c_public(), public._s9_c_service(), public._s9_c_clean(), public._s9_c_reset(),
-  public._s9_c_quoted(), public._s9_c_trig(), public._s9_c_helper()
+  public._s9_c_quoted(), public._s9_c_trig(), public._s9_c_helper(), public._s9_c_dyn()
   FROM PUBLIC, anon, authenticated, service_role;
 GRANT EXECUTE ON FUNCTION public._s9_c_setcfg(), public._s9_c_exec(),
   public._s9_c_atomic(), public._s9_c_clean(), public._s9_c_reset() TO authenticated;
@@ -197,14 +204,16 @@ BEGIN
       RAISE EXCEPTION 'S9 self-test: % was not flagged as % (got %)', want[i][1], want[i][2], got;
     END IF;
   END LOOP;
-  IF EXISTS (SELECT 1 FROM _s9.scan() WHERE sig IN ('public._s9_c_trig()', 'public._s9_c_helper()')) THEN
+  IF EXISTS (SELECT 1 FROM _s9.scan() WHERE sig IN ('public._s9_c_trig()', 'public._s9_c_helper()', 'public._s9_c_dyn()')) THEN
     RAISE EXCEPTION 'S9 self-test: non-granted canaries must not be in scan 1';
   END IF;
-  IF (SELECT count(*) FROM _s9.scan_all() WHERE cardinality(reasons) > 0 AND sig ~ '_s9_c_') <> 11 THEN
+  -- 13 = the 11 literal-text canaries + _s9_c_exec (granted, but scan 2 ignores grants) + _s9_c_dyn.
+  IF (SELECT count(*) FROM _s9.scan_all() WHERE cardinality(reasons) > 0 AND sig ~ '_s9_c_') <> 13 THEN
     RAISE EXCEPTION 'S9 self-test: scan 2 did not flag the trigger and helper canaries';
   END IF;
   IF NOT EXISTS (SELECT 1 FROM _s9.scan_all() WHERE sig = 'public._s9_c_trig()' AND cardinality(reasons) > 0)
-     OR NOT EXISTS (SELECT 1 FROM _s9.scan_all() WHERE sig = 'public._s9_c_helper()' AND 'reset' = ANY (reasons)) THEN
+     OR NOT EXISTS (SELECT 1 FROM _s9.scan_all() WHERE sig = 'public._s9_c_helper()' AND 'reset' = ANY (reasons))
+     OR NOT EXISTS (SELECT 1 FROM _s9.scan_all() WHERE sig = 'public._s9_c_dyn()' AND 'dynamic execute' = ANY (reasons)) THEN
     RAISE EXCEPTION 'S9 self-test: scan 2 missed the trigger or helper canary';
   END IF;
   IF EXISTS (SELECT 1 FROM _s9.scan() WHERE sig = 'public._s9_c_service()') THEN
