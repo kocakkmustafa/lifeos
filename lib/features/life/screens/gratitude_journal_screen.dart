@@ -114,11 +114,13 @@ class _GratitudeJournalScreenState extends State<GratitudeJournalScreen> {
     if (_failed) {
       children.add(
         LifeCard(
-          child: Row(
+          // LIFE-019: Wrap, so a long localized retry label at large text
+          // scale moves to the next line instead of overflowing the row.
+          child: Wrap(
+            alignment: WrapAlignment.spaceBetween,
+            crossAxisAlignment: WrapCrossAlignment.center,
             children: [
-              Expanded(
-                child: Text(l10n.genericError, style: LifeType.body(context)),
-              ),
+              Text(l10n.genericError, style: LifeType.body(context)),
               TextButton(
                 onPressed: () {
                   setState(() {

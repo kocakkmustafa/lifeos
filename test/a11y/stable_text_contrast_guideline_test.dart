@@ -168,4 +168,42 @@ void main() {
       expect(result.passed, isTrue);
     });
   });
+
+  group('birleşmiş satır (LIFE-019 ekranlar-3)', () {
+    // Dokunulabilir satır başlık + alt başlığı tek anlam düğümünde birleştirir
+    // (etiket "Başlık\nSoluk alt satır"); alt satırın karşıtlığı düşük.
+    Future<(Evaluation, Evaluation)> evaluate(WidgetTester tester) async {
+      final h = tester.ensureSemantics();
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            backgroundColor: Colors.white,
+            body: ListTile(
+              onTap: () {},
+              title: const Text(
+                'Başlık',
+                style: TextStyle(color: Color(0xFF15171C), fontSize: 14),
+              ),
+              subtitle: const Text(
+                'Soluk alt satır',
+                style: TextStyle(color: Color(0xFFAAAAAA), fontSize: 14),
+              ),
+            ),
+          ),
+        ),
+      );
+      final eski = await stableTextContrastGuideline.evaluate(tester);
+      final yeni = await allVisibleTextContrastGuideline.evaluate(tester);
+      h.dispose();
+      return (eski, yeni);
+    }
+
+    testWidgets('anlam ağacı denetimi birleşmiş satırı atlar, tüm-metin '
+        'denetimi yakalar', (tester) async {
+      final (eski, yeni) = await evaluate(tester);
+      expect(eski.passed, isTrue, reason: 'bilinen boşluk: satır ölçülmez');
+      expect(yeni.passed, isFalse);
+      expect(yeni.reason, contains('Expected contrast ratio of at least 4.5'));
+    });
+  });
 }

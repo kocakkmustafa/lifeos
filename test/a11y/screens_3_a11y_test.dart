@@ -3,7 +3,10 @@
 // erişilebilirlik kılavuzları ve 2x metin ölçeğinde taşma yok. Ağ yok; sahte
 // güvenli depolama, sohbet yolu için iki duraklı yönlendirici. Karşıtlıkta
 // deponun kararlı denetimi (stableTextContrastGuideline) kullanılır.
+import 'dart:collection';
+
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -19,10 +22,16 @@ import 'package:lifeos/features/life/screens/project_detail_screen.dart';
 import 'package:lifeos/features/life/screens/vision_detail_screen.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/shared/design/app_theme.dart';
+import 'package:lifeos/shared/design/life_kit.dart';
 
 import '../support/stable_text_contrast_guideline.dart';
 
-Widget _uygulama(Widget home, {required bool koyu, required double olcek}) {
+Widget _uygulama(
+  Widget home, {
+  required bool koyu,
+  required double olcek,
+  Locale dil = const Locale('tr'),
+}) {
   // Ekran ikinci rotadadır: `showBack` geri düğmesi (canPop) çizilir ve
   // kılavuzlara girer.
   final router = GoRouter(
@@ -46,7 +55,7 @@ Widget _uygulama(Widget home, {required bool koyu, required double olcek}) {
       theme: buildAppTheme(
         brightness: koyu ? Brightness.dark : Brightness.light,
       ),
-      locale: const Locale('tr'),
+      locale: dil,
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
       builder: (context, child) => MediaQuery(
@@ -65,7 +74,24 @@ typedef _Pompa =
       WidgetTester t, {
       required bool koyu,
       required double olcek,
+      Locale dil,
     });
+
+/// Şükran deposunun okuması hata verir (FlutterSecureStorage sahte haritası).
+class _BozukHarita extends MapBase<String, String> {
+  @override
+  String? operator [](Object? key) =>
+      throw PlatformException(code: 'a11y-okuma-hatasi');
+  @override
+  void operator []=(String key, String value) =>
+      throw PlatformException(code: 'a11y-yazma-hatasi');
+  @override
+  void clear() {}
+  @override
+  Iterable<String> get keys => const [];
+  @override
+  String? remove(Object? key) => null;
+}
 
 Future<void> _bekle(WidgetTester t) async {
   for (var i = 0; i < 10; i++) {
@@ -83,17 +109,42 @@ Future<void> _bosalt(WidgetTester t) async {
 /// Ekranlar tembel ListView; tüm içerik çizilsin diye uzun yüzey kullanılır.
 Size _yuzeyBoyutu(double olcek) => Size(390, olcek > 1 ? 9000 : 3500);
 
-/// [kanit]: asıl içeriğin çizildiğini iddia eder.
-_Pompa _ekran(Widget Function() ekran, void Function() kanit) =>
-    (t, {required koyu, required olcek}) async {
-      t.view.physicalSize = _yuzeyBoyutu(olcek);
-      t.view.devicePixelRatio = 1;
-      addTearDown(t.view.reset);
-      await t.pumpWidget(_uygulama(ekran(), koyu: koyu, olcek: olcek));
-      await _bekle(t);
-      expect(find.byType(IconButton), findsWidgets, reason: 'geri düğmesi');
-      kanit();
-    };
+/// [kanit]: asıl içeriğin çizildiğini iddia eder. [hazirla] pompadan önce
+/// (ör. bozuk depo), [sonra] ekran çizildikten sonra (ör. alt sayfayı aç)
+/// koşar; [kanit] en sonda.
+_Pompa _ekran(
+  Widget Function() ekran,
+  void Function() kanit, {
+  void Function()? hazirla,
+  Future<void> Function(WidgetTester t)? sonra,
+}) => (t, {required koyu, required olcek, dil = const Locale('tr')}) async {
+  hazirla?.call();
+  t.view.physicalSize = _yuzeyBoyutu(olcek);
+  t.view.devicePixelRatio = 1;
+  addTearDown(t.view.reset);
+  await t.pumpWidget(_uygulama(ekran(), koyu: koyu, olcek: olcek, dil: dil));
+  await _bekle(t);
+  expect(find.byType(IconButton), findsWidgets, reason: 'geri düğmesi');
+  if (sonra != null) {
+    await sonra(t);
+    await _bekle(t);
+  }
+  // İçerik kanıtları Türkçe metinle yazıldı; de koşusunda dilin gerçekten
+  // değiştiği doğrulanır (alt sayfa ve hata durumu kanıtları iki dilde de
+  // geçerli olduğundan onlar her koşuda denetlenir).
+  if (dil.languageCode == 'tr' || sonra != null || hazirla != null) {
+    kanit();
+  }
+  expect(Localizations.localeOf(t.element(find.byType(Scaffold).last)), dil);
+};
+
+/// Meditasyon listesinin ilk programına dokunur; alt sayfa açılır.
+Future<void> _ilkProgramiAc(WidgetTester t) async {
+  await t.tap(find.byType(LifeRow).hitTestable().first);
+}
+
+final _trL10n = lookupAppLocalizations(const Locale('tr'));
+final _deL10n = lookupAppLocalizations(const Locale('de'));
 
 final _vizyon = LifeVision(
   id: 'a11y-v',
@@ -119,6 +170,23 @@ final _ekranlar = <String, _Pompa>{
     expect(find.textContaining('7 Günlük Mindfulness'), findsWidgets);
     expect(find.textContaining('Vipassana (Insight)'), findsWidgets);
   }),
+  'Meditasyon alt sayfası': _ekran(() => const MeditationProgramsScreen(), () {
+    // Alt sayfa açık: oturum başlığı ve taslak notu çizildi (tr ya da de).
+    expect(find.byType(BottomSheet), findsOneWidget);
+    expect(
+      find.text(_trL10n.lifeMeditationOutlineNote).evaluate().length +
+          find.text(_deL10n.lifeMeditationOutlineNote).evaluate().length,
+      1,
+    );
+  }, sonra: _ilkProgramiAc),
+  'Şükran hata durumu': _ekran(() => const GratitudeJournalScreen(), () {
+    expect(
+      find.text(_trL10n.retry).evaluate().length +
+          find.text(_deL10n.retry).evaluate().length,
+      1,
+    );
+    expect(find.text('kendi sözlerim'), findsNothing);
+  }, hazirla: () => FlutterSecureStorage.setMockInitialValues(_BozukHarita())),
   'Vizyon ayrıntısı': _ekran(
     () => VisionDetailScreen(vision: _vizyon),
     () => expect(find.text('Düzenli uyuyan biri.'), findsOneWidget),
@@ -161,6 +229,10 @@ void main() {
           'iOS dokunma hedefi': () => iOSTapTargetGuideline,
           'etiketli dokunma hedefi': () => labeledTapTargetGuideline,
           'metin karşıtlığı': () => stableTextContrastGuideline,
+          // Birleşmiş satırlar (LifeRow: başlık + alt satır tek düğüm)
+          // yukarıdaki denetimde ölçülmez; bu denetim her görünür Text'i ölçer.
+          'metin karşıtlığı (birleşmiş satırlar dahil)': () =>
+              allVisibleTextContrastGuideline,
         };
         for (final k in kilavuzlar.entries) {
           testWidgets(k.key, (t) async {
@@ -174,14 +246,19 @@ void main() {
             }
           });
         }
-        testWidgets('2x metin ölçeği: taşma yok', (t) async {
-          try {
-            await e.value(t, koyu: koyu, olcek: 2);
-            expect(t.takeException(), isNull);
-          } finally {
-            await _bosalt(t);
-          }
-        });
+        // Uzun yerel (de) metinler de 2x'te taşmamalı.
+        for (final dil in const [Locale('tr'), Locale('de')]) {
+          testWidgets('2x metin ölçeği (${dil.languageCode}): taşma yok', (
+            t,
+          ) async {
+            try {
+              await e.value(t, koyu: koyu, olcek: 2, dil: dil);
+              expect(t.takeException(), isNull);
+            } finally {
+              await _bosalt(t);
+            }
+          });
+        }
       });
     }
   }
