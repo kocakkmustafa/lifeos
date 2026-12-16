@@ -5,6 +5,9 @@
 import 'package:flutter/widgets.dart';
 
 import 'package:lifeos/domain/capture/capture_candidate.dart';
+import 'package:lifeos/domain/capture/capture_candidate_parser.dart';
+import 'package:lifeos/domain/compute/quick_capture_parser.dart'
+    show captureExplicitCurrencyCode;
 import 'package:lifeos/features/nehir/nehir_strings.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
 
@@ -101,6 +104,13 @@ class NehirB {
     final a = c.amount;
     if (a == null) return '';
     final n = a == a.roundToDouble() ? '${a.toInt()}' : a.toStringAsFixed(2);
+    // YENİ-70a: metinde açık para birimi varsa onun kodu gösterilir (aday
+    // birimi finans için hep 'tl'dir); belirsizse (¥) birim yazılmaz.
+    if (captureCandidateNeedsCurrencyContext(c)) {
+      final code = captureExplicitCurrencyCode(c.raw);
+      if (code == null) return n;
+      return '$n ${code == 'TRY' ? 'TL' : code}';
+    }
     final raw = (c.unit ?? '').trim();
     final u = switch (raw.toLowerCase()) {
       'tl' => 'TL',

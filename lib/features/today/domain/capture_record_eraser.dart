@@ -13,6 +13,7 @@
 //   ruh hâli   → beyin ruh hâli hücresi + aday
 //   tahlil     → tahlil kutusu satırı
 // Önce TÜM engeller denetlenir; engel varsa hiçbir depoya dokunulmaz.
+import 'package:lifeos/core/services/account_switch_barrier.dart';
 import 'package:lifeos/core/services/scope_service.dart';
 import 'package:lifeos/core/storage/record_erasure_hook.dart';
 import 'package:lifeos/domain/capture/capture_candidate.dart';
@@ -385,16 +386,20 @@ class CaptureRecordEraser {
   /// K2(c): her depo yazması, erase başında yakalanan nesille YAZMADAN hemen
   /// önce karşılaştırılır ([_GuardedStores]). İlk yazmadan önce uyuşmazlık
   /// [CaptureEraseOutcome.blocked], sonra [CaptureEraseOutcome.interrupted].
-  Future<CaptureEraseOutcome> erase(CaptureRecordSpec spec) async {
-    final g = _GuardedStores(_s);
-    try {
-      return await CaptureRecordEraser(g)._erase(spec, g);
-    } on _Interrupted {
-      return CaptureEraseOutcome.interrupted;
-    } on _BlockedByScope {
-      return CaptureEraseOutcome.blocked;
-    }
-  }
+  /// YENİ-66a: gövdenin TAMAMI (ilk okuma → aday silme) hesap değişimi
+  /// bariyerini tutar; nesil bariyer içinde alınır, böylece geçiş beklerken
+  /// başlayan silme yeni hesapta başlar.
+  Future<CaptureEraseOutcome> erase(CaptureRecordSpec spec) =>
+      AccountSwitchBarrier.hold(() async {
+        final g = _GuardedStores(_s);
+        try {
+          return await CaptureRecordEraser(g)._erase(spec, g);
+        } on _Interrupted {
+          return CaptureEraseOutcome.interrupted;
+        } on _BlockedByScope {
+          return CaptureEraseOutcome.blocked;
+        }
+      });
 
   Future<CaptureEraseOutcome> _erase(
     CaptureRecordSpec spec,

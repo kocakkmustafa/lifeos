@@ -2,7 +2,10 @@
 // depoda kalmıyor". Yazma GERÇEK CaptureCommitService + QuickCaptureApplyService
 // ile yapılır; sink'ler üretimdeki biçimi (Hive girişi, Drift işlemi, AD-06
 // günlüğü, beyin hücreleri) aynı bellek dünyasına yazar.
+import 'dart:async';
+
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lifeos/core/services/account_switch_barrier.dart';
 import 'package:lifeos/core/services/scope_service.dart';
 import 'package:lifeos/core/storage/record_erasure_hook.dart';
 import 'package:lifeos/domain/write_gate/write_lock.dart';
@@ -432,6 +435,43 @@ void main() {
       (await w.brain.cellById('water:$captureDayKey'))!.data['value'],
       100,
     );
+  });
+
+  // ── YENİ-66a: bariyer üzerinden geçiş süren silmeyi bekler ──
+  test('YENİ-66a: silme sürerken bariyerden hesap geçişi silmeyi bekler, '
+      'eski hesapta silme tam biter', () async {
+    final a = await w.write('250 ml su içtim');
+    await w.write('500 ml su içtim');
+    final before = ScopeService.currentUserId();
+    addTearDown(() {
+      AccountSwitchBarrier.debugReset();
+      ScopeService.setCurrentUserId(before);
+    });
+    FutureOr<void> switched;
+    String? scopeAtSwitchCall;
+    final g = _GateBrain(w)
+      ..afterDeleteHealth = () {
+        // Auth dinleyicisi kök bölgede koşar (silmenin bariyer bölgesi dışı).
+        Zone.root.run(() {
+          switched = AccountSwitchBarrier.switchTo('other-owner');
+          scopeAtSwitchCall = ScopeService.currentUserId();
+        });
+      };
+    final r = await CaptureRecordEraser(
+      g,
+    ).erase(a.single).timeout(const Duration(seconds: 5));
+    expect(scopeAtSwitchCall, before, reason: 'geçiş silme bitene dek bekler');
+    expect(r, CaptureEraseOutcome.erased);
+    expect(w.health, hasLength(1));
+    expect(
+      (await w.brain.cellById('water:$captureDayKey'))!.data['value'],
+      500,
+      reason: 'gün hücresi eski hesapta yeniden hesaplandı',
+    );
+    expect(w.candidates, hasLength(1), reason: 'aday silindi');
+    await switched;
+    expect(ScopeService.currentUserId(), 'other-owner');
+    expect(AccountSwitchBarrier.timeoutCount, 0);
   });
 
   // ── K2(c): ilk yazmadan sonra hesap değişirse yazılmaz (interrupted) ──
