@@ -431,9 +431,19 @@ Set<String> _lockKeys(WritePlan plan) => {
 /// (b) delete'te revizyon/varlık, ownerRef/kind denetimi YOKTUR (bilinçli:
 /// silme idempotenttir; plan yalnız türün sözlükte ve sahibin boş olmadığını
 /// denetler). (c) Saat geri alınırsa (yeni recordedAt < saklı) update
-/// reddedilir; eşitlik kabul edilir.
-Future<WriteResult> commitPlan(WritePlan plan, StoreExecutor ex) =>
-    writeGateLock.synchronized(_lockKeys(plan), () => _commitLocked(plan, ex));
+/// reddedilir; eşitlik kabul edilir. (d) YENİ-66b: commit'in tamamı hesap
+/// değişimi bariyerini tutar ([WriteGateBarrier]; kilitten ÖNCE): süren commit
+/// bitmeden kapsam değişmez, kapı kapalıyken gelen commit geçiş uygulanınca
+/// başlar. Plan hedefleri kapsamı açıkça taşıdığından bekleyen commit planın
+/// kapsamına yazar (etkin hesaba değil). Recovery bariyere girmez.
+Future<WriteResult> commitPlan(WritePlan plan, StoreExecutor ex) {
+  Future<WriteResult> locked() => writeGateLock.synchronized(
+    _lockKeys(plan),
+    () => _commitLocked(plan, ex),
+  );
+  final hold = WriteGateBarrier.hold;
+  return hold == null ? locked() : hold<WriteResult>(locked);
+}
 
 /// Kilit içinde: depodaki güncel revizyon planın beklediğiyle uyuşmalı
 /// (create: kayıt yok; update: revizyon eşit). Uyuşmazsa hiçbir şey yazılmaz.

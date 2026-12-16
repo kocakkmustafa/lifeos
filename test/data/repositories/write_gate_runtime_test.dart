@@ -383,6 +383,8 @@ void main() {
       expect(RecordErasureHook.handler, isNotNull);
       expect(RecordErasureHook.locker, isNotNull);
       expect(TrackerEntryGateWriter.executor, isNotNull);
+      // YENİ-66b: commit bariyeri DB'ye bağlı değil; kurulum düşse de kalır.
+      expect(WriteGateBarrier.hold, isNotNull);
       final db2 = AppDatabase.forTesting(NativeDatabase.memory());
       addTearDown(db2.close);
       await startWriteGateRuntime(
@@ -395,6 +397,9 @@ void main() {
       expect(RecordErasureHook.locker, isNull);
       // LIFE-099c2b4: kapalı DB'nin yürütücüsüne izci yazımı gitmez.
       expect(TrackerEntryGateWriter.executor, isNull);
+      expect(WriteGateBarrier.hold, isNotNull);
+      WriteGateRuntime.resetForTest();
+      expect(WriteGateBarrier.hold, isNull);
     },
   );
 
