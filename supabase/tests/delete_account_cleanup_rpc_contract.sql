@@ -84,7 +84,14 @@ insert into public.webhook_events(store, event_id, user_id, outcome, detail, red
    '{"user_id": "92100000-0000-0000-0000-000000000001", "store": "apple"}'),
   ('google', 'yeni72-c1', '92100000-0000-0000-0000-0000000000cd', 'error',
    '{"message": "owner 92100000-0000-0000-0000-0000000000CD missing"}',
-   '{"user_id": "92100000-0000-0000-0000-0000000000CD", "store": "google"}');
+   '{"user_id": "92100000-0000-0000-0000-0000000000CD", "store": "google"}'),
+  -- A3: A's already given-up row whose last error text names A.
+  ('google', 'yeni72-a3', '92100000-0000-0000-0000-000000000001', 'dead_letter',
+   null,
+   '{"user_id": "92100000-0000-0000-0000-000000000001", "store": "google"}');
+update public.webhook_events
+   set redrive_last_error = 'fk: owner 92100000-0000-0000-0000-000000000001 missing'
+ where event_id = 'yeni72-a3';
 do $fixtures$
 declare t text;
 begin
@@ -202,8 +209,14 @@ reset role;
 -- field, nobody else's row changes, and detached (historical) rows stay as
 -- they were.
 do $ledger$
-declare a1 record; a2 record; b1 record; h1 record; c1 record;
+declare a1 record; a2 record; a3 record; b1 record; h1 record; c1 record;
 begin
+  select * into a3 from public.webhook_events where event_id = 'yeni72-a3';
+  if a3.id is null or a3.outcome <> 'dead_letter'
+     or a3.redrive_last_error <> 'fk: owner [deleted-user] missing'
+     or (a3.redrive_payload -> 'user_id') is distinct from 'null'::jsonb then
+    raise exception 'given-up row handled wrongly: % % %', a3.outcome, a3.redrive_last_error, a3.redrive_payload;
+  end if;
   select * into a1 from public.webhook_events where event_id = 'yeni72-a1';
   select * into a2 from public.webhook_events where event_id = 'yeni72-a2';
   select * into b1 from public.webhook_events where event_id = 'yeni72-b1';
@@ -213,8 +226,21 @@ begin
     raise exception 'ledger rows were deleted';
   end if;
   if a1.user_id is distinct from '92100000-0000-0000-0000-000000000001'::uuid
-     or a1.outcome <> 'error' or a1.store <> 'apple' then
+     or a1.store <> 'apple' or a1.event_id <> 'yeni72-a1' then
     raise exception 'ledger row columns changed: %', row_to_json(a1);
+  end if;
+  -- Queued failed writes of the deleted user are given up, not replayed
+  -- ownerless; the applied row keeps its outcome; B's queued row stays queued.
+  if a1.outcome <> 'dead_letter' or a1.redrive_last_error <> 'account deleted'
+     or c1.outcome <> 'dead_letter' or a2.outcome <> 'applied' or b1.outcome <> 'error' then
+    raise exception 'outcomes wrong: a1=% (%), c1=%, a2=%, b1=%',
+      a1.outcome, a1.redrive_last_error, c1.outcome, a2.outcome, b1.outcome;
+  end if;
+  if exists (select 1 from public.webhook_events
+              where outcome = 'error' and redrive_payload is not null
+                and (user_id = '92100000-0000-0000-0000-000000000001'
+                     or user_id = '92100000-0000-0000-0000-0000000000cd')) then
+    raise exception 'a deleted user still has a replayable queued write';
   end if;
   if a1.detail::text ilike '%92100000-0000-0000-0000-000000000001%'
      or a1.redrive_payload::text ilike '%92100000-0000-0000-0000-000000000001%'

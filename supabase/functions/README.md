@@ -293,12 +293,16 @@ slice.
 
 YENI-72 adds a twelfth step, `webhook-ledger-identity`: before auth deletion,
 the user's id is redacted from `webhook_events.detail` and
-`webhook_events.redrive_payload` on the rows that still point at the user (the
-ledger rows themselves are kept). It is a new migration
+`webhook_events.redrive_payload` (and `redrive_last_error`) on the rows that
+still point at the user (the ledger rows themselves are kept); a still-queued
+failed write of that user becomes `dead_letter` ("account deleted") instead of
+replaying ownerless. Residual window: an event arriving between this step and
+auth deletion keeps the id in its payload. It is a new migration
 (`20261216000000_delete_account_cleanup_webhook_identity.sql`) that only
 redefines the function; applying it changes no rows. Deploy order is the same:
 migration first (H1), then `delete-account`; the function deployed alone sends
-an unknown step and every deletion answers 500 with the auth user kept. Rows
+an unknown step as its last data step, so the user's data is already deleted
+when the request answers 500 with the auth user kept. Rows
 of users deleted before this step are not touched (founder decision pending).
 
 What the test can and cannot see. It reads the call shapes the code uses

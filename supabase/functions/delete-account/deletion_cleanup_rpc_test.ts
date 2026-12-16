@@ -169,7 +169,7 @@ Deno.test("YENI-72: the ledger step only touches the deleted user's rows and eve
   // Before auth deletion: it must run while webhook_events.user_id still
   // names the user, i.e. it is a data step (all data steps precede auth).
   const parts = step.statement.split("; ").map((s) => s.replace(/;$/, ""));
-  assert(parts.length === 2, "two statements");
+  assert(parts.length === 3, "three statements");
   for (const p of parts) {
     assert(
       p.startsWith("update public.webhook_events set "),
@@ -189,6 +189,19 @@ Deno.test("YENI-72: the ledger step only touches the deleted user's rows and eve
         "redrive_payload = regexp_replace(redrive_payload::text, p_user::text, '[deleted-user]', 'gi')::jsonb",
       ),
     "both stored payloads are redacted, case-insensitively",
+  );
+  assert(
+    parts[0].includes(
+      "redrive_last_error = regexp_replace(redrive_last_error, p_user::text, '[deleted-user]', 'gi')",
+    ),
+    "the last redrive error text is redacted too",
+  );
+  assert(
+    parts[2] ===
+      "update public.webhook_events set outcome = 'dead_letter', redrive_last_error = 'account deleted' where user_id = p_user and outcome = 'error' and redrive_payload is not null",
+    `a queued failed write of the deleted user is given up, not replayed ownerless: ${
+      parts[2]
+    }`,
   );
   assert(
     parts[1].includes(

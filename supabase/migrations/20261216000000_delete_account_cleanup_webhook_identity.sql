@@ -17,19 +17,31 @@
 --
 -- The step, run before auth deletion while webhook_events.user_id still names
 -- the user:
---   1. every occurrence of the id (any case) in `detail` and `redrive_payload`
---      becomes "[deleted-user]" (the id is hex and dashes, so the JSON text
---      stays valid);
+--   1. every occurrence of the id (any case) in `detail`, `redrive_payload`
+--      and `redrive_last_error` becomes "[deleted-user]" (the id is hex and
+--      dashes, so the JSON text stays valid);
 --   2. where `redrive_payload` is an object, its `user_id` key becomes JSON
---      null: the same shape YENI-45 writes for a deleted owner, so a pending
---      redrive replays ownerless instead of failing a uuid cast.
+--      null: the same shape YENI-45 writes for a deleted owner;
+--   3. a still-queued failed write (outcome 'error' with a payload) becomes
+--      'dead_letter' with redrive_last_error 'account deleted'. Before this
+--      step such a replay failed the subscriptions FK once auth was gone and
+--      ended in dead_letter anyway; replayed ownerless it would recreate a
+--      purchase row for nobody and bypass the owner_conflict guard.
 -- Rows of other users and rows already detached (user_id NULL, i.e. users
 -- deleted before this step existed) are not touched; cleaning those is a
 -- separate, irreversible live-data decision waiting for the founder.
 --
+-- Known residual window: a store event that arrives after this step and
+-- before auth deletion (separate requests, milliseconds to seconds) is written
+-- with user_id = the user and keeps the id in its payload once auth deletion
+-- nulls the column. Events after auth deletion are handled by YENI-45
+-- (withoutDeletedOwner in the webhook handlers).
+--
 -- Deploy order (H1): this migration first, then `delete-account`. The new
--- function deployed alone calls an unknown step: every deletion answers 500
--- and keeps the auth user (safe, but deletion is down until the migration).
+-- function deployed alone calls an unknown step as its LAST data step: steps
+-- 1-11 have already deleted the user's data, then the request answers 500 and
+-- keeps the auth user (a retry is idempotent but fails the same way until the
+-- migration lands, so deletion is down meanwhile).
 -- CREATE OR REPLACE keeps the owner and ACL; the revoke/grant below restate
 -- them so a later DROP + CREATE cannot silently reopen EXECUTE.
 
@@ -75,11 +87,17 @@ begin
     when 'webhook-ledger-identity' then
       update public.webhook_events
          set detail = regexp_replace(detail::text, p_user::text, '[deleted-user]', 'gi')::jsonb,
-             redrive_payload = regexp_replace(redrive_payload::text, p_user::text, '[deleted-user]', 'gi')::jsonb
+             redrive_payload = regexp_replace(redrive_payload::text, p_user::text, '[deleted-user]', 'gi')::jsonb,
+             redrive_last_error = regexp_replace(redrive_last_error, p_user::text, '[deleted-user]', 'gi')
        where user_id = p_user;
       update public.webhook_events
          set redrive_payload = jsonb_set(redrive_payload, '{user_id}', 'null'::jsonb, false)
        where user_id = p_user and jsonb_typeof(redrive_payload) = 'object';
+      -- A queued failed write of a deleted user is given up, not replayed
+      -- ownerless (see header).
+      update public.webhook_events
+         set outcome = 'dead_letter', redrive_last_error = 'account deleted'
+       where user_id = p_user and outcome = 'error' and redrive_payload is not null;
     else
       raise exception 'delete_account_cleanup_step: unknown step'
         using errcode = '22023';
