@@ -923,6 +923,17 @@ void main() {
     'mood': 2,
     'lab': 1,
   };
+  // State of the old account after the barrier timeout forces the switch in
+  // the middle of the k-th write (observed on main, pinned as a limit).
+  const limitStates = {
+    'water': ['half', 'half', 'complete'],
+    'sleep': ['half', 'half', 'complete'],
+    'expense': ['half', 'half', 'half'],
+    'expense-ledgersiz': ['half', 'half', 'half'],
+    'income': ['untouched', 'complete'],
+    'mood': ['half', 'complete'],
+    'lab': ['complete'],
+  };
   for (final kind in writesOf.keys) {
     Future<CaptureRecordSpec> seed(CaptureWorld w) async {
       switch (kind) {
@@ -1071,6 +1082,82 @@ void main() {
         },
       );
     }
+
+    // DOCUMENTED LIMIT (YENI-66c is not on main): the barrier timeout fires
+    // while a store write is still in flight, so the switch is applied in the
+    // middle of the erase. Main then stops the erase (`interrupted`) and leaves
+    // the old account half deleted. This case pins that behaviour as it is; it
+    // is NOT an "all good" claim. When the convergence slice lands, the final
+    // expectation (half deleted) is expected to change to a complete erase.
+    for (var k = 0; k < writesOf[kind]!; k++) {
+      test(
+        'YENI-66 documented limit (YENI-66c): bariyer süresi yazma ortasında '
+        'dolar ($kind, yazma $k): interrupted, eski hesap yarım silinmiş '
+        'kalabilir',
+        () async {
+          final ownerA = FinanceOwnerRefs.forScope('acct-a');
+          final ownerB = FinanceOwnerRefs.forScope('acct-b');
+          ScopeService.setCurrentUserId('acct-a');
+          addTearDown(() {
+            AccountSwitchBarrier.debugReset();
+            ScopeService.setCurrentUserId(null);
+          });
+          final c = CaptureWorld(owner: ownerA);
+          expect(
+            await CaptureRecordEraser(c).erase(await seed(c)),
+            CaptureEraseOutcome.erased,
+          );
+          final erasedClean = await _snapshot(c);
+
+          final a = CaptureWorld(owner: ownerA);
+          final b = CaptureWorld(owner: ownerB);
+          final spec = await seed(a);
+          final before = await _snapshot(a);
+          AccountSwitchBarrier.timeout = const Duration(milliseconds: 1);
+          final stores = _ScopedStores(
+            {'acct-a': a, 'acct-b': b},
+            switchAt: k,
+            stall: const Duration(milliseconds: 30),
+          );
+          final first = await CaptureRecordEraser(
+            stores,
+          ).erase(spec).timeout(const Duration(seconds: 5));
+          stores.armed = false;
+          await stores.applied;
+
+          expect(stores.requested, isTrue);
+          expect(
+            stores.scopeAfterRequest,
+            'acct-a',
+            reason: 'the request itself does not change the account',
+          );
+          expect(
+            AccountSwitchBarrier.timeoutCount,
+            1,
+            reason: 'the switch was forced through by the barrier timeout',
+          );
+          expect(ScopeService.currentUserId(), 'acct-b');
+          expect(first, CaptureEraseOutcome.interrupted);
+          expect(await b.empty, isTrue, reason: 'new account untouched');
+          final after = await _snapshot(a);
+          final state = after == before
+              ? 'untouched'
+              : after == erasedClean
+              ? 'complete'
+              : 'half';
+          expect(
+            state,
+            limitStates[kind]![k],
+            reason:
+                'state of the old account when the switch is forced in '
+                'write $k. "half" is the known limit (YENI-66c); '
+                '"complete" means the data was fully erased but the caller '
+                'still got interrupted; "untouched" means the in-flight '
+                'finance write was stopped by its own guard first.',
+          );
+        },
+      );
+    }
   }
 }
 
@@ -1100,9 +1187,17 @@ Future<String> _snapshot(CaptureWorld w) async {
 /// Right before the [switchAt]-th write call (while [armed]) the switch to
 /// 'acct-b' is requested from the barrier ([requestSwitch]).
 class _ScopedStores implements CaptureEraseStores {
-  _ScopedStores(this._worlds, {required this.switchAt});
+  _ScopedStores(
+    this._worlds, {
+    required this.switchAt,
+    this.stall = Duration.zero,
+  });
   final Map<String, CaptureWorld> _worlds;
   final int switchAt;
+
+  /// How long the write that requests the switch stays in flight. Longer than
+  /// the barrier timeout, the switch is applied in the middle of that write.
+  final Duration stall;
 
   /// Write calls counted while [armed].
   int writes = 0;
@@ -1129,17 +1224,21 @@ class _ScopedStores implements CaptureEraseStores {
     return applied;
   }
 
-  void _write() {
+  Future<void> _write() async {
     if (!armed) return;
-    if (writes++ == switchAt) requestSwitch();
+    if (writes++ == switchAt) {
+      requestSwitch();
+      if (stall > Duration.zero) await Future<void>.delayed(stall);
+    }
   }
 
   @override
   Future<List<DailyEntry>> healthEntries(DateTime day) => _w.healthEntries(day);
   @override
-  Future<void> deleteHealthEntry(String id, DateTime day) {
-    _write();
-    return _w.deleteHealthEntry(id, day);
+  Future<void> deleteHealthEntry(String id, DateTime day) async {
+    final w = _w;
+    await _write();
+    return w.deleteHealthEntry(id, day);
   }
 
   @override
@@ -1150,9 +1249,10 @@ class _ScopedStores implements CaptureEraseStores {
     String id,
     DateTime day, {
     void Function()? beforeWrite,
-  }) {
-    _write();
-    return _w.deleteFinanceEntry(id, day, beforeWrite: beforeWrite);
+  }) async {
+    final w = _w;
+    await _write();
+    return w.deleteFinanceEntry(id, day, beforeWrite: beforeWrite);
   }
 
   @override
@@ -1162,35 +1262,40 @@ class _ScopedStores implements CaptureEraseStores {
   @override
   Future<Cell?> brainCell(String id) => _w.brainCell(id);
   @override
-  Future<void> putBrainCell(Cell cell) {
-    _write();
-    return _w.putBrainCell(cell);
+  Future<void> putBrainCell(Cell cell) async {
+    final w = _w;
+    await _write();
+    return w.putBrainCell(cell);
   }
 
   @override
-  Future<void> removeBrainCell(String id) {
-    _write();
-    return _w.removeBrainCell(id);
+  Future<void> removeBrainCell(String id) async {
+    final w = _w;
+    await _write();
+    return w.removeBrainCell(id);
   }
 
   @override
-  Future<void> removeBrainCellLocked(String id) {
-    _write();
-    return _w.removeBrainCellLocked(id);
+  Future<void> removeBrainCellLocked(String id) async {
+    final w = _w;
+    await _write();
+    return w.removeBrainCellLocked(id);
   }
 
   @override
-  Future<void> removeCandidate(String id, String ownerRef) {
-    _write();
-    return _w.removeCandidate(id, ownerRef);
+  Future<void> removeCandidate(String id, String ownerRef) async {
+    final w = _w;
+    await _write();
+    return w.removeCandidate(id, ownerRef);
   }
 
   @override
   Future<bool> bloodworkExists(String id) => _w.bloodworkExists(id);
   @override
-  Future<void> deleteBloodworkEntry(String id) {
-    _write();
-    return _w.deleteBloodworkEntry(id);
+  Future<void> deleteBloodworkEntry(String id) async {
+    final w = _w;
+    await _write();
+    return w.deleteBloodworkEntry(id);
   }
 }
 
