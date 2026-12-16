@@ -68,8 +68,8 @@ void main() {
       expect(await b.repository.neighbors('habit:1'), isEmpty);
       expect(await b.index.nearest([1, 0]), isEmpty);
       await b.repository.upsertCell(_cell('habit:b'));
-      expect(
-        () => b.repository.upsertEdge(_edge('e2', 'habit:b', 'habit:1')),
+      await expectLater(
+        b.repository.upsertEdge(_edge('e2', 'habit:b', 'habit:1')),
         throwsA(anything),
       );
       await b.repository.removeCell('habit:1');
