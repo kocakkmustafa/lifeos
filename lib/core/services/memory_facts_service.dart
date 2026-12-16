@@ -34,6 +34,7 @@ class MemoryFactsService {
 
   /// Soft-delete retention before hard purge.
   static const Duration _softDeleteRetention = Duration(days: 30);
+  static const Duration _clockSkewTolerance = Duration(days: 1);
 
   static const _uuid = Uuid();
 
@@ -168,7 +169,9 @@ class MemoryFactsService {
       final when = fact.deletedAt == null
           ? null
           : DateTime.tryParse(fact.deletedAt!);
-      if (when == null) {
+      // A missing, unparseable or future deletedAt (clock skew, restore from
+      // another device) would never expire; re-stamp it with now instead.
+      if (when == null || when.isAfter(now.add(_clockSkewTolerance))) {
         toStamp.add(fact);
         continue;
       }

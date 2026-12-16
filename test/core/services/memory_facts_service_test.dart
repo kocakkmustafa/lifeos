@@ -231,6 +231,23 @@ void main() {
       },
     );
 
+    test('future deletedAt (clock skew) is re-stamped to now', () async {
+      final f = MemoryFact(
+        id: 'x',
+        content: 'Skewed',
+        addedAt: ago(90),
+        deleted: true,
+        deletedAt: DateTime(9999).toIso8601String(),
+      );
+      box.data['x'] = f.toMap();
+      expect(await service.purgeExpiredDeletions(), 0);
+      final stamped = MemoryFact.fromMap(box.data['x']!);
+      expect(
+        DateTime.now().difference(DateTime.parse(stamped.deletedAt!)).inDays,
+        0,
+      );
+    });
+
     test('delete() and resetAll() stamp deletedAt', () async {
       box.data['a'] = _fact('a').toMap();
       box.data['b'] = _fact('b').toMap();
