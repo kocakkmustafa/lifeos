@@ -9,13 +9,18 @@ function assert(condition: unknown, message: string): asserts condition {
 
 const USER = "11111111-1111-1111-1111-111111111111";
 
-function setup(allowedOrigins: string[] = []) {
-  const calls = { cleanup: 0, intent: 0 };
+type Session = { authAgeSeconds: number | null; isAnonymous: boolean };
+
+function setup(
+  allowedOrigins: string[] = [],
+  session: Session = { authAgeSeconds: 30, isAnonymous: false },
+) {
+  const calls = { cleanup: 0, intent: 0, receipt: 0 };
   const deps: DeleteAccountDependencies = {
     allowedOrigins,
     authenticate: (h) =>
       Promise.resolve(
-        h === "Bearer good" ? { userId: USER } : { error: "bad" },
+        h === "Bearer good" ? { userId: USER, ...session } : { error: "bad" },
       ),
     prepareIntent: () => {
       calls.intent++;
@@ -25,7 +30,10 @@ function setup(allowedOrigins: string[] = []) {
       calls.cleanup++;
       return Promise.resolve({ completed: true as const, tablesProcessed: 3 });
     },
-    completeReceipt: () => Promise.resolve(true),
+    completeReceipt: () => {
+      calls.receipt++;
+      return Promise.resolve(true);
+    },
   };
   const handler = createDeleteAccountHandler(deps);
   const post = (body: BodyInit | null, headers: Record<string, string> = {}) =>
@@ -195,4 +203,79 @@ Deno.test("CORS: a '*' allowlist entry is never honoured, even for Origin: *", a
     ok.headers.get("access-control-allow-origin") === "https://app.example",
     "exact origin still echoed",
   );
+});
+
+// LIFE-181: deletion needs a sign-in no older than 10 minutes.
+const KEYED = JSON.stringify({ idempotencyKey: "abcdefgh1234" });
+
+async function assertReauth(res: Response, f: ReturnType<typeof setup>) {
+  assert(res.status === 403, `status ${res.status}`);
+  const body = await res.json();
+  assert(body.error === "reauthentication_required", `error ${body.error}`);
+  assert(body.max_auth_age_seconds === 600, `max ${body.max_auth_age_seconds}`);
+  assert(
+    f.calls.intent === 0 && f.calls.cleanup === 0 && f.calls.receipt === 0,
+    `no side effect ${JSON.stringify(f.calls)}`,
+  );
+}
+
+Deno.test("LIFE-181: sign-in 9 min 59 s ago → deletion proceeds", async () => {
+  const f = setup([], { authAgeSeconds: 599, isAnonymous: false });
+  const res = await f.post(KEYED);
+  assert(res.status === 200, `status ${res.status}`);
+  assert(f.calls.cleanup === 1 && f.calls.receipt === 1, "deleted");
+});
+
+Deno.test("LIFE-181: sign-in exactly 10 min ago → deletion proceeds", async () => {
+  const f = setup([], { authAgeSeconds: 600, isAnonymous: false });
+  assert((await f.post(KEYED)).status === 200, "600 s is still fresh");
+});
+
+Deno.test("LIFE-181: sign-in 10 min 1 s ago → 403, no receipt, no RPC, no auth delete", async () => {
+  const f = setup([], { authAgeSeconds: 601, isAnonymous: false });
+  await assertReauth(await f.post(KEYED), f);
+});
+
+Deno.test("LIFE-181: stale session without a key (old client) → 403 too", async () => {
+  const f = setup([], { authAgeSeconds: 3600, isAnonymous: false });
+  await assertReauth(await f.post(null), f);
+});
+
+Deno.test("LIFE-181: unreadable sign-in age (no amr) → 403 (fail closed)", async () => {
+  const f = setup([], { authAgeSeconds: null, isAnonymous: false });
+  await assertReauth(await f.post(KEYED), f);
+});
+
+Deno.test("LIFE-181: freshness is checked before the body is read (oversize → 403, not 413)", async () => {
+  const f = setup([], { authAgeSeconds: 601, isAnonymous: false });
+  await assertReauth(await f.post("x".repeat(5000)), f);
+});
+
+Deno.test("LIFE-181: the 403 carries the same CORS policy", async () => {
+  const f = setup(["https://app.example"], {
+    authAgeSeconds: 601,
+    isAnonymous: false,
+  });
+  const res = await f.post(KEYED, { origin: "https://app.example" });
+  assert(
+    res.headers.get("access-control-allow-origin") === "https://app.example",
+    "403 echoes origin",
+  );
+  await assertReauth(res, f);
+});
+
+Deno.test("LIFE-181: an anonymous user is exempt, even with an old or unreadable age", async () => {
+  for (const age of [601, 86_400, null]) {
+    const f = setup([], { authAgeSeconds: age, isAnonymous: true });
+    const res = await f.post(KEYED);
+    assert(res.status === 200, `age ${age}: status ${res.status}`);
+    assert(f.calls.cleanup === 1, `age ${age}: deleted`);
+  }
+});
+
+Deno.test("LIFE-181: an invalid token is still 401, not 403", async () => {
+  const f = setup([], { authAgeSeconds: 601, isAnonymous: false });
+  const res = await f.post(KEYED, { authorization: "Bearer bad" });
+  assert(res.status === 401, `status ${res.status}`);
+  assert(f.calls.cleanup === 0, "no deletion");
 });

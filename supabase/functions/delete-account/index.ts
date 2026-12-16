@@ -5,6 +5,9 @@
 //
 // FLOW:
 //   1. İstemci JWT'sini doğrula (Supabase auth)
+//   1b. Taze giriş (LIFE-181): JWT `amr` zamanı 600 sn'den eskiyse ya da
+//       okunamıyorsa 403 {"error":"reauthentication_required",
+//       "max_auth_age_seconds":600}; anonim kullanıcı muaf (auth_age.ts).
 //   2. (varsa) idempotencyKey ile önceki-tamamlanmış-mı kontrolü — LIFEOS-P0-03
 //   3. Kullanıcı verisini dar SECURITY DEFINER RPC ile temizle
 //      (delete_account_cleanup_step; tablo DML'i service_role'de değil)
@@ -44,6 +47,9 @@
 //   Ters sıra RPC yokluğundan hesap silmeyi kırar (her adım hata → auth
 //   silinmez → 500). Geri alma güvenli: tablo DML yetkileri bu dilimde
 //   kaldırılmadı.
+//   LIFE-181 SIRASI (H1): bu sürüm, 403 reauthentication_required yanıtını
+//   işleyen istemci sürümü mağazada yayındayken dağıtılır; önce dağıtılırsa
+//   eski istemcide 10 dk'dan eski oturumla silme genel hata verir.
 //   (verify_jwt = true supabase/config.toml'dan gelir; bayrak elle verilmez.
 //   JWT doğrulaması zorunlu — anon access yasak)
 
@@ -54,6 +60,7 @@ import {
   prepareOwnedDeletionIntent,
 } from "./deletion_contract.ts";
 import { createDeleteAccountHandler } from "./handler.ts";
+import { authAgeSeconds } from "./auth_age.ts";
 import { serviceKeyFor } from "../_shared/service_key.ts";
 
 const allowedOrigins = (Deno.env.get("DELETE_ACCOUNT_ALLOWED_ORIGINS") ?? "")
@@ -71,7 +78,15 @@ Deno.serve(createDeleteAccountHandler({
     const { data: { user }, error: userError } = await userClient.auth
       .getUser();
     if (userError || !user) return { error: userError?.message ?? null };
-    return { userId: user.id };
+    // LIFE-181: sign-in age from the (already verified) JWT's amr claim.
+    return {
+      userId: user.id,
+      authAgeSeconds: authAgeSeconds(
+        authHeader.slice("Bearer ".length),
+        Date.now(),
+      ),
+      isAnonymous: user.is_anonymous === true,
+    };
   },
   prepareIntent: (userId, idempotencyKey) => {
     const adminClient = admin();
