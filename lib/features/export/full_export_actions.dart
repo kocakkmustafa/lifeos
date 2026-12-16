@@ -10,6 +10,7 @@ import 'package:share_plus/share_plus.dart';
 import 'package:lifeos/core/database/database_provider.dart';
 import 'package:lifeos/core/export/full_export_service.dart';
 import 'package:lifeos/core/transfer/transfer_runtime.dart';
+import 'package:lifeos/features/brain/data/brain_export_filter.dart';
 import 'package:lifeos/features/brain/brain_persistence.dart';
 import 'package:lifeos/features/finance/data/finance_export_owner_scope.dart';
 
@@ -110,6 +111,7 @@ final fullExportActionsProvider = Provider<FullExportActions>((ref) {
         appVersion: appVersion,
         readmeText: readme,
         financeScope: FinanceExportOwnerScope.capture,
+        brainCellIds: visibleBrainCellIds,
       ).buildZip();
     },
   );

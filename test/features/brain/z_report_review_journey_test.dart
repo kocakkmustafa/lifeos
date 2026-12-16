@@ -66,7 +66,13 @@ class _Fixture {
   _Fixture(this.embedder) {
     repo = DriftBrainRepository(db);
     index = DriftSemanticIndex(db);
-    store = BrainStore(repository: repo, index: index, erase: db.eraseAll);
+    // Cells are seeded raw (unstamped): a single-account device after upgrade.
+    store = BrainStore(
+      repository: repo,
+      index: index,
+      erase: db.eraseAll,
+      legacyClaimant: (owner) => owner,
+    );
     container = ProviderContainer(
       overrides: [
         brainStoreProvider.overrideWithValue(store),

@@ -112,6 +112,7 @@ void main() {
     appVersion: '9.9.9',
     pageSize: pageSize,
     clock: () => DateTime.utc(2026, 12, 11),
+    brainCellIds: (_) async => null, // synthetic rows: explicitly unfiltered
   );
 
   test(

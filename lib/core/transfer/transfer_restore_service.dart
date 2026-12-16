@@ -159,6 +159,9 @@ class HiveBoxTransferValidator implements TransferHiveValidator {
     // kaydı (sahip kapsamı + birim durumları); kurulumu anlatır, kişiyi değil;
     // aynı gerekçeyle silmede korunur (`_appMetaKeysSurvivingWipe`).
     'guestDataClaim',
+    // YENI-78: beyin eski-hücre sahiplik kararı; aynı gerekçe (kurulumu
+    // anlatır, silmede korunur: `GuestDataClaim.installMetaKeys`).
+    'brainLegacyClaim',
     // LIFE-249: günlük (`journal_entries`) sahiplenme işareti; aynı gerekçe
     // (kurulumu anlatır; `JournalStore.adopt` yazar, silmede korunur).
     'journalScopeAdopted',

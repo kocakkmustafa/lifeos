@@ -373,6 +373,11 @@ class AccountDeletionService {
     return List.unmodifiable(receipts);
   }
 
+  /// Runs the real owner purge (finance rows, health logs, brain cells).
+  @visibleForTesting
+  Future<int> purgeOwnerRecordsForTest(String ownerRef) =>
+      _purgeFinanceOwner(ownerRef);
+
   Future<int> _purgeFinanceOwner(String ownerRef) async {
     final override = _purgeFinanceOwnerOverride;
     if (override != null) return override(ownerRef);
@@ -383,9 +388,7 @@ class AccountDeletionService {
     // per owner. The local database belongs to this device's single user, so
     // account erasure empties the whole table.
     final healthLogs = await purgeOwnerlessHealthLogs(db);
-    final cells = await _ref
-        .read(brainStoreProvider)
-        .purgeFinanceOwner(ownerRef);
+    final cells = await _ref.read(brainStoreProvider).purgeOwner(ownerRef);
     return rows + healthLogs + cells;
   }
 

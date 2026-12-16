@@ -44,6 +44,7 @@ class FullExportService {
     Future<Box<dynamic>?> Function(String name)? boxOpener,
     DateTime Function()? clock,
     ExportFinanceOwnerScope Function()? financeScope,
+    this.brainCellIds,
   }) : _injectedOpener = boxOpener,
        _clock = clock ?? DateTime.now,
        _financeScope = financeScope ?? (() => const NoFinanceOwnerScope());
@@ -60,6 +61,12 @@ class FullExportService {
   final String? readmeText;
   final Future<Box<dynamic>?> Function(String name)? _injectedOpener;
   final DateTime Function() _clock;
+
+  /// YENI-78: ids of the brain cells the current owner may see. Brain rows
+  /// (cells, edges, vectors) are exported only for those ids. Not given:
+  /// the brain tables come out empty (fail closed). A callback returning
+  /// null means "unfiltered" (tests only).
+  final Future<Set<String>?> Function(GeneratedDatabase brain)? brainCellIds;
 
   /// Finans sahibi süzgeci; verilmezse sahip yok sayılır (finans boş çıkar).
   final ExportFinanceOwnerScope Function() _financeScope;
@@ -316,11 +323,17 @@ class FullExportService {
             (financeRollbackTables.contains(name) ||
                 await _hasOwnerRef(e.value, name));
         try {
+          final brainFiltered =
+              e.key == 'brain_database' && _brainTables.contains(name);
+          final ids = brainFiltered ? await brainCellIds?.call(e.value) : null;
           final dump = await dumpTable(
             e.value,
             name,
             ownerScoped: scoped,
             ownerRef: ownerRef,
+            keep: !brainFiltered || (brainCellIds != null && ids == null)
+                ? null
+                : _brainKeep(name, ids ?? const <String>{}),
           );
           add('db/$name.json', dump.json);
           files.add({
@@ -331,6 +344,8 @@ class FullExportService {
             'unserializable_values': dump.unserializable,
             'redacted_keys': dump.redacted,
             if (scoped) ...ownerNote(dump.excluded),
+            if (brainFiltered && dump.excluded > 0)
+              'owner_excluded_rows': dump.excluded,
           });
         } catch (err) {
           // Tablo ZIP'e girmez; yalnız hata TİPİ kaydedilir (mesaj/veri yok).
@@ -417,11 +432,13 @@ class FullExportService {
     String table, {
     bool ownerScoped = false,
     String? ownerRef,
+    bool Function(Map<String, Object?> row)? keep,
   }) async {
     final codec = ExportValueCodec();
     final buf = StringBuffer('[');
     var rows = 0;
     var excluded = 0;
+    var scanned = 0;
     if (ownerScoped) {
       final total = await db
           .customSelect('SELECT COUNT(*) AS n FROM "$table"')
@@ -439,11 +456,13 @@ class FullExportService {
             variables: [
               if (ownerScoped) Variable.withString(ownerRef!),
               Variable.withInt(pageSize),
-              Variable.withInt(rows),
+              Variable.withInt(scanned),
             ],
           )
           .get();
       for (final r in page) {
+        scanned++;
+        if (keep != null && !keep(r.data)) continue;
         if (rows > 0 && buf.length > 1) buf.write(',');
         buf.write(jsonEncode(codec.encode(r.data)));
         rows++;
@@ -456,9 +475,22 @@ class FullExportService {
       rows: rows,
       unserializable: codec.unserializable,
       redacted: codec.redacted,
-      excluded: excluded - rows,
+      excluded: keep != null ? scanned - rows : excluded - rows,
     );
   }
+
+  static const _brainTables = {'cells', 'edges', 'vectors'};
+
+  /// Row predicate keeping only graph rows whose cells the owner may see.
+  static bool Function(Map<String, Object?>) _brainKeep(
+    String table,
+    Set<String> ids,
+  ) => switch (table) {
+    'cells' => (r) => ids.contains(r['id']),
+    'edges' =>
+      (r) => ids.contains(r['from_cell_id']) && ids.contains(r['to_cell_id']),
+    _ => (r) => ids.contains(r['cell_id']),
+  };
 
   /// Finans Hive kutuları: satır kutularında sahip zarfı, anahtarlı kutularda
   /// sahip önekli anahtar aranır (finance_owner_purge ile aynı kurallar).
