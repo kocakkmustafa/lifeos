@@ -928,11 +928,38 @@ void main() {
   const limitStates = {
     'water': ['half', 'half', 'complete'],
     'sleep': ['half', 'half', 'complete'],
-    'expense': ['half', 'half', 'half'],
-    'expense-ledgersiz': ['half', 'half', 'half'],
+    'expense': ['half', 'half', 'complete'],
+    'expense-ledgersiz': ['untouched', 'half', 'complete'],
     'income': ['untouched', 'complete'],
     'mood': ['half', 'complete'],
     'lab': ['complete'],
+  };
+  // Exact old-account damage of every "half" case (health | finance |
+  // candidates | brain cells), observed on main.
+  const spend = 'spending:acct:acct-a:2026-11-08';
+  const halfShapes = {
+    'water 0':
+        'health=[h-1:hydration_ml:500.0] | fin=[] | cand=2 | '
+        'brain=1 [water:2026-11-08={value: 750.0, source: quick_capture}]',
+    'water 1':
+        'health=[h-1:hydration_ml:500.0] | fin=[] | cand=2 | '
+        'brain=1 [water:2026-11-08={value: 500.0, source: quick_capture}]',
+    'sleep 0':
+        'health=[] | fin=[] | cand=1 | '
+        'brain=1 [sleep:2026-11-08={value: 7.0, source: quick_capture}]',
+    'sleep 1': 'health=[] | fin=[] | cand=1 | brain=0 []',
+    'expense 0':
+        'health=[] | fin=[fin-0:expense:450.0, fin-1:expense:120.0] | '
+        'cand=2 | brain=1 [$spend={value: 120.0, source: quick_capture, '
+        'base: 0.0, contributions: {fin-1: 120.0}}]',
+    'expense 1':
+        'health=[] | fin=[fin-0:expense:450.0, fin-1:expense:120.0] | '
+        'cand=2 | brain=1 [$spend={value: 120.0, source: quick_capture, '
+        'base: 0.0, contributions: {fin-1: 120.0}}]',
+    'expense-ledgersiz 1':
+        'health=[] | fin=[fin-1:expense:120.0] | cand=2 | '
+        'brain=1 [$spend={value: 120.0, source: quick_capture}]',
+    'mood 0': 'health=[] | fin=[] | cand=1 | brain=0 []',
   };
   for (final kind in writesOf.keys) {
     Future<CaptureRecordSpec> seed(CaptureWorld w) async {
@@ -1139,6 +1166,9 @@ void main() {
           expect(ScopeService.currentUserId(), 'acct-b');
           expect(first, CaptureEraseOutcome.interrupted);
           expect(await b.empty, isTrue, reason: 'new account untouched');
+          // _snapshot reads scope-qualified cell ids: look at the old account
+          // from its own scope.
+          ScopeService.setCurrentUserId('acct-a');
           final after = await _snapshot(a);
           final state = after == before
               ? 'untouched'
@@ -1155,6 +1185,26 @@ void main() {
                 'still got interrupted; "untouched" means the in-flight '
                 'finance write was stopped by its own guard first.',
           );
+          final exact = halfShapes['$kind $k'];
+          if (state == 'half') {
+            // The exact damage, so that worse damage can not hide as "half".
+            expect(exact, isNotNull, reason: 'a half case needs its shape');
+            expect(
+              after
+                  .split('\n')
+                  .where(
+                    (l) =>
+                        l.startsWith('health=') ||
+                        l.startsWith('fin=') ||
+                        l.startsWith('cand=') ||
+                        l.startsWith('brain='),
+                  )
+                  .join(' | '),
+              exact,
+            );
+          } else {
+            expect(exact, isNull);
+          }
         },
       );
     }
