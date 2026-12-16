@@ -142,31 +142,27 @@ void main() {
 
   test('öz denetim: kimliksiz bozuk satır silme kilit altında', () async {
     await HiveService.writeTracker('bad', {'title': 'kimliksiz'});
-    final guarded = <String>[];
-    var inside = false;
-    var deletedInside = false;
+    final badKey = HiveService.readTrackerRecords()
+        .singleWhere((r) => r.value['id'] == null)
+        .storageKey;
+    bool exists() =>
+        HiveService.readTrackerRecords().any((r) => r.storageKey == badKey);
+    final calls = <({bool before, bool after})>[];
     RecordWriteLock.locker =
         <T>(Iterable<String> ids, Future<T> Function() body) async {
-          guarded.addAll(ids);
-          inside = true;
-          try {
-            return await body();
-          } finally {
-            inside = false;
+          if (ids.length == 1 && ids.single == badKey) {
+            final before = exists();
+            final result = await body();
+            calls.add((before: before, after: exists()));
+            return result;
           }
+          return body();
         };
-    final before = HiveService.readTrackerRecords()
-        .where((r) => r.value['id'] == null)
-        .length;
-    expect(before, 1);
+    expect(exists(), isTrue);
     await runSelfCheck();
-    deletedInside = guarded.any((k) => k.contains('bad'));
-    expect(inside, isFalse);
-    expect(deletedInside, isTrue);
-    expect(
-      HiveService.readTrackerRecords().where((r) => r.value['id'] == null),
-      isEmpty,
-    );
+    // Silme kilit GÖVDESİ içinde koştu: gövdeden önce var, sonra yok.
+    expect(calls, [(before: true, after: false)]);
+    expect(exists(), isFalse);
   });
 
   test('öz denetim: girdi/plan onarımı, kimliksiz girdi/plan silme ve '
@@ -176,16 +172,49 @@ void main() {
     await HiveService.writeTrackerEntry('e1', {'id': 'e1'});
     await HiveService.writeTrackerPlan('pBad', {'title': 'kimliksiz'});
     await HiveService.writeTrackerPlan('p1', {'id': 'p1'});
+    final eBadKey = HiveService.readEntryRecords()
+        .singleWhere((r) => r.value['id'] == null)
+        .storageKey;
+    final pBadKey = HiveService.readPlanRecords()
+        .singleWhere((r) => r.value['id'] == null)
+        .storageKey;
+    final probes = <String, bool Function()>{
+      eBadKey: () =>
+          HiveService.readEntryRecords().any((r) => r.storageKey == eBadKey),
+      pBadKey: () =>
+          HiveService.readPlanRecords().any((r) => r.storageKey == pBadKey),
+      'e1': () => HiveService.readTrackerEntries()
+          .singleWhere((e) => e['id'] == 'e1')
+          .containsKey('occurredAtEpochMs'),
+      'p1': () => HiveService.readTrackerPlan('p1')!['cadence'] != null,
+    };
     final guarded = <String>[];
+    final calls = <String, List<({bool before, bool after})>>{};
     RecordWriteLock.locker =
-        <T>(Iterable<String> ids, Future<T> Function() body) {
+        <T>(Iterable<String> ids, Future<T> Function() body) async {
           guarded.addAll(ids);
-          return body();
+          final probe = ids.length == 1 ? probes[ids.single] : null;
+          if (probe == null) return body();
+          final before = probe();
+          final result = await body();
+          calls.putIfAbsent(ids.single, () => []).add((
+            before: before,
+            after: probe(),
+          ));
+          return result;
         };
+    expect(probes['e1']!(), isFalse);
+    expect(probes['p1']!(), isFalse);
     await runSelfCheck();
     expect(guarded, containsAll(<String>['u-saved', 'e1', 'p1']));
-    expect(guarded.where((k) => k.contains('eBad')), hasLength(1));
-    expect(guarded.where((k) => k.contains('pBad')), hasLength(1));
+    expect(guarded.where((k) => k == eBadKey), hasLength(1));
+    expect(guarded.where((k) => k == pBadKey), hasLength(1));
+    // Silmeler gövde içinde: önce var, sonra yok.
+    expect(calls[eBadKey], [(before: true, after: false)]);
+    expect(calls[pBadKey], [(before: true, after: false)]);
+    // Onarım yazımları gövde içinde: önce onarılmamış, sonra onarılmış.
+    expect(calls['e1'], [(before: false, after: true)]);
+    expect(calls['p1'], [(before: false, after: true)]);
     expect(HiveService.readTracker('u-saved'), isNotNull);
     expect(
       HiveService.readEntryRecords().where((r) => r.value['id'] == null),
