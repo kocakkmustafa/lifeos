@@ -191,6 +191,7 @@ void main() {
       test('no gate: legacy direct path under the record lock, scope checked '
           'inside the lock', () async {
         await seed(type, 'r-5');
+        await seed(type, 'r-5', scope: 'user-b');
         final locked = <String>[];
         RecordWriteLock.locker =
             <T>(Iterable<String> ids, Future<T> Function() body) {
@@ -200,6 +201,7 @@ void main() {
         await TrackerErasureGateWriter.delete(type, 'r-5', scope: 'user-a');
         expect(locked, ['r-5']);
         expect(read(type, 'r-5'), isNull);
+        expect(read(type, 'r-5', 'user-b'), isNotNull);
 
         await seed(type, 'r-6');
         RecordWriteLock.locker =
@@ -264,6 +266,82 @@ void main() {
       expect(read('tracker', 'tr-1', 'user-b'), isNotNull);
       expect(read('tracker', 'tr-1'), isNotNull);
       expect(await applied(), isEmpty);
+    });
+  });
+
+  group('service level: refusals, gate-refused targets, the gap', () {
+    test(
+      'account changes INSIDE the purge (between the first and the second '
+      'delete): rows of the same ids in BOTH accounts stay consistent',
+      () async {
+        TrackerEntryGateWriter.executor = exec;
+        await seed('tracker', 'tr-1');
+        await seed('entry', 'e-1');
+        await seed('entry', 'e-2');
+        await seed('tracker', 'tr-1', scope: 'user-b');
+        await seed('entry', 'e-1', scope: 'user-b');
+        await seed('entry', 'e-2', scope: 'user-b');
+        var deletes = 0;
+        final sub = Hive.box<Map>('lifeos_category_entries').watch().listen((e) {
+          if (e.deleted && ++deletes == 1)
+            ScopeService.setCurrentUserId('user-b');
+        });
+        addTearDown(sub.cancel);
+        await expectLater(
+          TrackerErasureService.deleteArchived(['tr-1']),
+          throwsA(isA<BackupOperationCancelled>()),
+        );
+        // Account B: nothing deleted, nothing journaled for it.
+        for (final id in ['e-1', 'e-2']) {
+          expect(read('entry', id, 'user-b'), isNotNull);
+        }
+        expect(read('tracker', 'tr-1', 'user-b'), isNotNull);
+        // Account A: the intent stays; the root tracker was NOT deleted.
+        expect(read('tracker', 'tr-1'), isNotNull);
+        final del = (await applied()).where((r) => r.op == WriteOp.delete);
+        expect(del.length, lessThanOrEqualTo(1));
+      },
+    );
+
+    test('gate-refused target (id with ::) is deleted directly; later rows '
+        'and the root tracker are deleted too', () async {
+      TrackerEntryGateWriter.executor = exec;
+      await seed('tracker', 'tr-1');
+      await seed('entry', 'bad::id');
+      await seed('entry', 'e-2');
+      await seed('plan', 'p-1');
+      final r = await TrackerErasureService.deleteArchived(['tr-1']);
+      expect(r.deletedCount, 1);
+      expect(HiveService.readTrackerEntries(), isEmpty);
+      expect(HiveService.readTrackerPlans(), isEmpty);
+      expect(HiveService.readTrackers(), isEmpty);
+    });
+
+    test('the gap between the delete and erased: the erasure marker refuses a '
+        're-write of that record', () async {
+      TrackerEntryGateWriter.executor = exec;
+      await seed('entry', 'e-gap');
+      await HiveService.writePermanentErasures({'e-gap': 'entry'});
+      await TrackerErasureGateWriter.delete('entry', 'e-gap', scope: 'user-a');
+      // erased() has not run yet; a late write must still be refused.
+      await expectLater(
+        TrackerEntryGateWriter.write('e-gap', {
+          'id': 'e-gap',
+          'trackerId': 'tr-1',
+          'value': 2,
+        }, op: WriteOp.create),
+        throwsA(isA<StateError>()),
+      );
+      await expectLater(
+        HiveService.putTrackerRecordInScope(
+          'tracker_entries',
+          'user-a',
+          'e-gap',
+          {'id': 'e-gap', 'value': 3},
+        ),
+        throwsA(isA<PermanentlyErasedRecord>()),
+      );
+      expect(read('entry', 'e-gap'), isNull);
     });
   });
 

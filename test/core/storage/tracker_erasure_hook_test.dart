@@ -63,32 +63,37 @@ void main() {
     expect(erased, contains('tracker-a'));
   });
 
-  test('LIFE-099c2b2: silme + kanca kayıt kilidi altında çalışır', () async {
-    await seed('tracker-g', archived: true);
-    final guarded = <String>[];
-    var inside = false;
-    var hookInside = false;
-    var storedGoneInside = false;
-    RecordErasureHook.locker =
-        <T>(Iterable<String> ids, Future<T> Function() body) async {
-          guarded.addAll(ids);
-          inside = true;
-          try {
-            return await body();
-          } finally {
-            inside = false;
-          }
-        };
-    RecordErasureHook.handler = (id) async {
-      hookInside = inside;
-      storedGoneInside = !HiveService.readTrackers().any((m) => m['id'] == id);
-    };
-    addTearDown(() => RecordErasureHook.locker = null);
-    await TrackerErasureService.deleteArchived(['tracker-g']);
-    expect(guarded, ['tracker-g']);
-    expect(hookInside, isTrue);
-    expect(storedGoneInside, isTrue);
-  });
+  test(
+    'LIFE-099c2b2: erased kancası kayıt kilidi altında ve silmeden SONRA çalışır (silme kendi kilidini alır)',
+    () async {
+      await seed('tracker-g', archived: true);
+      final guarded = <String>[];
+      var inside = false;
+      var hookInside = false;
+      var storedGoneInside = false;
+      RecordErasureHook.locker =
+          <T>(Iterable<String> ids, Future<T> Function() body) async {
+            guarded.addAll(ids);
+            inside = true;
+            try {
+              return await body();
+            } finally {
+              inside = false;
+            }
+          };
+      RecordErasureHook.handler = (id) async {
+        hookInside = inside;
+        storedGoneInside = !HiveService.readTrackers().any(
+          (m) => m['id'] == id,
+        );
+      };
+      addTearDown(() => RecordErasureHook.locker = null);
+      await TrackerErasureService.deleteArchived(['tracker-g']);
+      expect(guarded, ['tracker-g']);
+      expect(hookInside, isTrue);
+      expect(storedGoneInside, isTrue);
+    },
+  );
 
   test(
     'LIFE-099c2b2: kilit beklerken hesap değişirse yeni hesabın kaydı silinmez',
