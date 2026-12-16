@@ -171,10 +171,11 @@ BEGIN
 
   -- Methods that never count, fresh, alone and on top of a stale real sign-in
   -- (a refreshed token must not look like a sign-in): token_refresh, anonymous;
+  -- totp (a second factor; a stolen session could enrol its own);
   -- email_change and invite (out until the H1 check); names Supabase Auth has
   -- but the list does not; near misses of allowed names (exact match only).
   FOREACH m IN ARRAY ARRAY[
-    'token_refresh', 'anonymous', 'email_change', 'invite',
+    'token_refresh', 'anonymous', 'totp', 'email_change', 'invite',
     'phone', 'mfa/phone', 'mfa/webauthn', 'mfa/recovery_code', 'passkey',
     'oauth_provider/authorization_code',
     'PASSWORD', 'Password', ' password', 'password ', '', 'pass', 'otp2', 'sso', 'saml',
@@ -192,16 +193,30 @@ BEGIN
     PERFORM _su_probe.login(p_user, _su_probe.amr('password', age));
     PERFORM _su_probe.denied(q, 'LS401');
   END LOOP;
+  -- Too far ahead: more than 300 s in the future is not counted as a sign-in
+  -- (fail closed): 301 s, an hour, a year, a millisecond-scale value (what a
+  -- future Auth version might write), and a huge one. Also on top of a stale
+  -- real sign-in; the far-future entry must not mask it, and next to a fresh one
+  -- it is skipped, not poisonous.
+  FOREACH age IN ARRAY ARRAY[-301, -3600, -31536000, -t * 1000, -t * 1000000, -1e15] LOOP
+    PERFORM _su_probe.login(p_user, _su_probe.amr('password', age));
+    PERFORM _su_probe.denied(q, 'LS401');
+    PERFORM _su_probe.login(p_user, jsonb_build_array(_su_probe.e('password', age), stale));
+    PERFORM _su_probe.denied(q, 'LS401');
+    PERFORM _su_probe.login(p_user, jsonb_build_array(_su_probe.e('password', age), fresh));
+    PERFORM _su_probe.would_accept(q);
+  END LOOP;
 
   -- Inside the window: exactly 600 s, 599 s, 5 minutes, half a second less
-  -- (a fractional timestamp), now, and a timestamp in the future (age 0).
-  FOREACH age IN ARRAY ARRAY[600, 599, 300, 299.5, 0, -1, -3600] LOOP
+  -- (a fractional timestamp), now, and a timestamp up to 300 s in the future
+  -- (a clock difference; age 0), 300 s ahead exactly being the last one.
+  FOREACH age IN ARRAY ARRAY[600, 599, 300, 299.5, 0, -1, -60, -299, -300] LOOP
     PERFORM _su_probe.login(p_user, _su_probe.amr('password', age));
     PERFORM _su_probe.would_accept(q);
   END LOOP;
   -- Every allowed sign-in method, 5 minutes old.
   FOREACH m IN ARRAY ARRAY['password', 'otp', 'magiclink', 'oauth', 'email/signup',
-                           'recovery', 'sso/saml', 'totp', 'web3'] LOOP
+                           'recovery', 'sso/saml', 'web3'] LOOP
     PERFORM _su_probe.login(p_user, _su_probe.amr(m, 300));
     PERFORM _su_probe.would_accept(q);
   END LOOP;
@@ -234,6 +249,19 @@ BEGIN
   PERFORM _su_probe.denied(q, 'LS401');
   PERFORM _su_probe.login(p_user, _su_probe.amr('anonymous', 60), '{"is_anonymous":false}');
   PERFORM _su_probe.denied(q, 'LS401');
+
+  -- Multi-row INSERT: one statement with two rows (this generation and the next)
+  -- gets the same answer as the single row. The first row decides: no step-up →
+  -- LS401 and nothing is kept; an anonymous session → LS401 even with a fresh
+  -- allowed sign-in.
+  PERFORM _su_probe.stale(p_user);
+  PERFORM _su_probe.denied(_su_probe.ins(
+    _su_probe.tuple(p_gen, _su_probe.verifier('s8m1'), NULL, p_user),
+    _su_probe.tuple(p_gen + 1, _su_probe.verifier('s8m2'), NULL, p_user)), 'LS401');
+  PERFORM _su_probe.login(p_user, jsonb_build_array(fresh), '{"is_anonymous":true}');
+  PERFORM _su_probe.denied(_su_probe.ins(
+    _su_probe.tuple(p_gen, _su_probe.verifier('s8m1'), NULL, p_user),
+    _su_probe.tuple(p_gen + 1, _su_probe.verifier('s8m2'), NULL, p_user)), 'LS401');
 
   -- The whole claim set missing, empty or not an object: no error. There is no
   -- sub either, so under RLS the guard sees no row of the account: for it the
@@ -497,8 +525,8 @@ BEGIN
   -- residual risk §12.5): step-up lets it add generation 3 with its own verifier.
   PERFORM _su_probe.fresh(u);
   PERFORM _su_probe.ok(_su_probe.ins(_su_probe.tuple(3, _su_probe.verifier('evil-3'))));
-  -- It cannot delete the real generation 2 (its only newer sibling is minutes
-  -- old) nor its own generation 3 (the newest is never deletable).
+  -- It cannot delete the real generation 2 (its only newer sibling was created
+  -- in this transaction, so it is seconds old) nor its own generation 3 (the newest is never deletable).
   DELETE FROM public.sync_recovery_wrappers WHERE generation = 2;
   GET DIAGNOSTICS n = ROW_COUNT;
   IF n <> 0 THEN RAISE EXCEPTION 'S6: the real newest generation was deleted (% rows)', n; END IF;
@@ -521,7 +549,7 @@ BEGIN
   PERFORM _su_probe.denied(_su_probe.ins(_su_probe.tuple(4, _su_probe.verifier('b1-4'))), 'LS401');
   PERFORM _su_probe.fresh(u);
   PERFORM _su_probe.ok(_su_probe.ins(_su_probe.tuple(4, _su_probe.verifier('b1-4'))));
-  -- Still nothing of 2..4 is deletable: every newer sibling is minutes old.
+  -- Still nothing of 2..4 is deletable: every newer sibling is only seconds old (this transaction).
   DELETE FROM public.sync_recovery_wrappers;
   GET DIAGNOSTICS n = ROW_COUNT;
   IF n <> 0 THEN RAISE EXCEPTION 'S6: rows superseded only by fresh rows were deleted (%)', n; END IF;

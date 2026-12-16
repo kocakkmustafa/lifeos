@@ -36,21 +36,34 @@
 --   a. the JWT claim amr is a JSON array;
 --   b. only entries count that are JSON objects with a JSON-number timestamp
 --      and a method from the allowed sign-in methods below;
---   c. floor(now) minus the largest counted timestamp is at most 600 seconds
---      (a timestamp in the future counts as age 0), the same ten minutes as
---      account deletion (LIFE-181).
+--   c. floor(now) minus the largest counted timestamp is at most 600 seconds,
+--      the same ten minutes as account deletion (LIFE-181). The comparison is on
+--      whole seconds: a DELIBERATE deviation from the unrounded
+--      extract(epoch from now()) of design 12.2 item 3 (the window can reach
+--      600.999 s, negligible), decided 2026-12-16;
+--   d. a timestamp up to 300 seconds ahead of floor(now) counts as fresh (clock
+--      difference); one MORE than 300 seconds ahead is not counted as a
+--      sign-in at all (fail closed, so a future Auth version or hook that wrote
+--      milliseconds could not make every stale token fresh for ever).
 -- Anything unreadable counts as "no step-up" (LS401), never as an error: the
 -- number cast runs only after the type checks.
 --
 -- Allowed methods, as named by Supabase Auth's AuthenticationMethod:
---   password, otp, magiclink, oauth, email/signup, recovery, sso/saml, totp, web3.
+--   password, otp, magiclink, oauth, email/signup, recovery, sso/saml, web3.
 -- Never counted: token_refresh (a refreshed token must not look like a fresh
--- sign-in) and anonymous. Not counted until the H1 check settles them:
--- email_change, invite. The design list also names "phone"; Supabase Auth has
--- no method of that name (a phone one-time code signs in as "otp"; the MFA
--- phone factor is "mfa/phone"), so it is not in the list. Also not in the
--- list, for the design owner to decide after H1: mfa/phone, mfa/webauthn,
--- mfa/recovery_code, passkey, oauth_provider/authorization_code.
+-- sign-in) and anonymous. totp is NOT counted (decided 2026-12-16): it is a
+-- second factor, and a stolen session could enrol its own TOTP factor and so
+-- mint a fresh amr entry; the real user's primary method is in amr anyway.
+-- Not counted until the H1 check settles them: email_change, invite. The
+-- design list also names "phone"; it stays OUT (decided 2026-12-16): Supabase
+-- Auth has no sign-in method of that name (a phone one-time code signs in as
+-- "otp"; the MFA phone factor is "mfa/phone"). Also not in the list:
+-- mfa/phone, mfa/webauthn, mfa/recovery_code, passkey,
+-- oauth_provider/authorization_code.
+--
+-- With no claims at all (service role, direct SQL, no request.jwt.claims) a row
+-- without a proof gets LS401: no sign-in can be shown. No other writer exists
+-- today.
 --
 -- The claims come from auth.jwt(): PostgREST sets request.jwt.claims from the
 -- verified JWT, the same source auth.uid() and the RLS policies already trust.
@@ -59,7 +72,20 @@
 -- timestamp of the real sign-in, what updateUser / MFA / e-mail change add to
 -- amr, the live secure_password_change / double_confirm_changes / anonymous
 -- settings, and that is_anonymous arrives as a JSON boolean were NOT checked
--- against the live project. Not live before that check.
+-- against the live project. Not live before that check. The check must also
+-- cover: a phone change followed by an OTP sign-in with the attacker's own code,
+-- and an e-mail change followed by an OTP / magic-link sign-in; and the live
+-- project must require double confirmation of changes and secure password
+-- change before this goes live.
+--
+-- D5 (design S9) is a second condition for going live: the catalog test that no
+-- exposed function can write request.jwt.claims. Until it exists, "the claims
+-- are the verified JWT" is an assumption, not a tested fact.
+--
+-- Test note: the contract's "claims are not JSON" probe expects 22P02 from
+-- auth.jwt(). That code is outside the acceptance list, cannot be reached
+-- through PostgREST (it only sets verified JSON) and depends on the local
+-- Supabase version.
 --
 -- Local stack only until the owner applies it to live (APPLY = USER).
 
@@ -148,8 +174,12 @@ begin
                     and pg_catalog.jsonb_typeof(e.entry -> 'method') = 'string'
                     and (e.entry ->> 'method') in (
                           'password', 'otp', 'magiclink', 'oauth', 'email/signup',
-                          'recovery', 'sso/saml', 'totp', 'web3')
-                   then (e.entry -> 'timestamp')::numeric
+                          'recovery', 'sso/saml', 'web3')
+                   then case
+                          when (e.entry -> 'timestamp')::numeric
+                               <= pg_catalog.floor(extract(epoch from pg_catalog.now()))::numeric + 300
+                          then (e.entry -> 'timestamp')::numeric
+                        end
                  end)
         into v_latest
         from pg_catalog.jsonb_array_elements(v_claims -> 'amr') as e(entry);
@@ -177,7 +207,7 @@ comment on function public.sync_recovery_wrappers_guard() is
   'LIFE-186 PR-B guard + LIFE-213 D2 order + D3 proof + D4 step-up: immutable, '
   'lock, take and clear proof, verifier required (22023), anonymous refused '
   '(LS401), next generation (55000), right proof (else 28000; 22023 where no '
-  'verifier exists) or a sign-in within 600 s (else LS401), cap of 8 last (54000).';
+  'verifier exists) or a sign-in within 600 s (else LS401; not counted: totp, a timestamp over 300 s ahead), cap of 8 last (54000).';
 
 -- Trigger functions are never called by clients (unchanged boundary; repeated so
 -- the replaced function cannot carry a wider EXECUTE).
