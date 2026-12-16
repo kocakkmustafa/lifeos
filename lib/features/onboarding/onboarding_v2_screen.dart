@@ -781,8 +781,12 @@ class _OnboardingV2State extends ConsumerState<OnboardingV2Screen> {
                       button: true,
                       enabled: !_savingWater && !_waterLogged,
                       selected: i == _cups,
-                      label:
-                          '${l10n.water}, ${MaterialLocalizations.of(context).formatDecimal(i * 250)} ml',
+                      label: l10n.onb2WaterCupSemantics(
+                        l10n.water,
+                        MaterialLocalizations.of(
+                          context,
+                        ).formatDecimal(i * 250),
+                      ),
                       child: GestureDetector(
                         onTap: _savingWater || _waterLogged
                             ? null
@@ -955,7 +959,9 @@ class _OnboardingV2State extends ConsumerState<OnboardingV2Screen> {
         Text(l10n.onb2PaywallSub, style: LifeType.caption(context)),
         const SizedBox(height: 20),
         _MiniPlanCard(
-          name: 'Free',
+          // YENİ-69 (a): plan adı "Free" her dilde çevrilir; "Premium"
+          // marka olarak İngilizce kalır.
+          name: l10n.miscPaywallFree,
           price: l10n.miscPaywallFree,
           features: l10n.onb2FreeFeatures,
           highlighted: false,

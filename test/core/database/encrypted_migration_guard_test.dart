@@ -1,6 +1,6 @@
 // YENI-11: generic encrypted backup + preflight + rollback around any Drift
 // schema upgrade (generalises finance_owner_migration_rollback_test.dart).
-// Real upgrade under test: v21 -> v24 (AppDatabase.schemaVersion == 24).
+// Real upgrade under test: v21 -> v25 (AppDatabase.schemaVersion == 25).
 // Synthetic data only; SQLCipher (sqlite3mc) files in a temp dir.
 import 'dart:io';
 

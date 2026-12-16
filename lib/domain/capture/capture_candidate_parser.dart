@@ -452,7 +452,9 @@ String? _unitOf(String folded, String original) {
       original.contains('₺')) {
     codes.add('tl');
   }
-  if (RegExp('$_b(usd)$_e').hasMatch(folded) || original.contains(r'$')) {
+  // YENİ-70a: "R$" (BRL) USD sayılmaz; birim etiketi verilmez.
+  if (RegExp('$_b(usd)$_e').hasMatch(folded) ||
+      RegExp(r'(?<![rR])\$').hasMatch(original)) {
     codes.add('usd');
   }
   if (RegExp('$_b(eur)$_e').hasMatch(folded) || original.contains('€')) {
@@ -505,7 +507,11 @@ CaptureCandidate _documentCandidate(
   if (kind == CandidateKind.bill || kind == CandidateKind.receipt) {
     final rest = scan.rest.replaceAll(_timePat, ' ').replaceAll(_notMoney, ' ');
     final toks = _moneyTok.allMatches(rest).map((m) => m.group(0)!).toList();
-    if (toks.length == 1) {
+    if (toks.length == 1 &&
+        captureAmountSeparatorAmbiguous(raw, amountToken: rest)) {
+      // YENİ-70a: "₹1,50,000", "¥1,500": tutar uydurulmaz, sorulur.
+      lower(0.5);
+    } else if (toks.length == 1) {
       final money = _parseMoney(toks.single);
       if (money.value != null && money.value!.isFinite && money.value! > 0) {
         amount = money.value;

@@ -40,7 +40,6 @@ GATE-DRIFT	features/onboarding/domain/onboarding_v2_seeder.dart	1
 GATE-DRIFT	features/today/domain/ai_entry_apply_service.dart	4
 GATE-HIVE	core/health/data_self_check.dart	9
 GATE-HIVE	core/migrations/migration_runner.dart	4
-GATE-HIVE	core/services/category_providers.dart	10
 GATE-HIVE	core/services/lifestyle_repository.dart	3
 GATE-HIVE	core/services/streak_service.dart	2
 GATE-HIVE	core/services/sync_service.dart	15

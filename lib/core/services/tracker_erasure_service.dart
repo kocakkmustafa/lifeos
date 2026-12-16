@@ -7,6 +7,7 @@ import 'package:lifeos/core/services/scope_service.dart';
 import 'package:lifeos/core/services/supabase_service.dart';
 import 'package:lifeos/core/storage/backup_lifecycle.dart';
 import 'package:lifeos/core/storage/hive_service.dart';
+import 'package:lifeos/core/storage/record_erasure_hook.dart';
 import 'package:lifeos/core/storage/tracker_mutations.dart';
 import 'package:lifeos/core/sync/encrypted_sync_repository.dart';
 
@@ -88,15 +89,26 @@ abstract final class TrackerErasureService {
       final id = record['id'] as String;
       if (!selected.containsKey(id)) continue;
       lease.checkCurrent();
-      switch (type) {
-        case 'entry':
-          await HiveService.deleteTrackerEntry(id);
-        case 'plan':
-          await HiveService.deleteTrackerPlan(id);
-        case 'tracker':
-          await HiveService.deleteTracker(id);
-      }
-      lease.checkCurrent();
+      // Silme + kanca aynı kayıt kilidi altında: Recovery araya girip
+      // silinmiş kaydı geri yazamaz (LIFE-099 c2b2).
+      await RecordErasureHook.guard([id], () async {
+        // Kilit beklenirken hesap değişmiş olabilir: silme çağrıları o anki
+        // kapsamı çözer, bu yüzden kira silmeden önce yeniden denetlenir.
+        lease.checkCurrent();
+        switch (type) {
+          case 'entry':
+            await HiveService.deleteTrackerEntry(id);
+          case 'plan':
+            await HiveService.deleteTrackerPlan(id);
+          case 'tracker':
+            await HiveService.deleteTracker(id);
+        }
+        // Dayanak §3: kalıcı silme ilgili günlük ters bilgisini de siler.
+        // Silme gerçekleştiyse erased HER durumda çağrılır (kira iptali
+        // ters bilgiyi günlükte bırakıp Recovery'ye diriltme fırsatı vermez).
+        await RecordErasureHook.erased(id);
+        lease.checkCurrent();
+      });
     }
   }
 

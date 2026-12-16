@@ -70,7 +70,94 @@ export type WebhookFields = {
 export type WriteResult =
   | { kind: "written" }
   | { kind: "owner_conflict" }
+  // The owner column points at a user that no longer exists in auth (Postgres
+  // 23503, mapped by index.ts from the error CODE, never from message text).
+  | { kind: "fk_owner_missing" }
   | { kind: "error"; message: string };
+
+/** Postgres error → WriteResult. 23503 (foreign_key_violation) by CODE only. */
+export function writeFailure(
+  error: { message: string; code?: string },
+): WriteResult {
+  return error.code === "23503"
+    ? { kind: "fk_owner_missing" }
+    : { kind: "error", message: error.message };
+}
+
+type DbError = { message: string; code?: string };
+
+/**
+ * Inserts a webhook_events row. webhook_events.user_id also references
+ * auth.users, so a deleted owner makes the insert fail with 23503 and the gate
+ * row would never exist. On that code the SAME row is written once more with
+ * user_id null (the deleted id is never kept). Any other error, or a second
+ * 23503, is returned unchanged.
+ */
+export async function insertLedgerRow<R extends { user_id: string | null }>(
+  insert: (row: R) => PromiseLike<{ error: DbError | null }>,
+  row: R,
+): Promise<{ error: DbError | null }> {
+  const first = await insert(row);
+  if (first.error?.code === "23503" && row.user_id) {
+    return await insert(withoutDeletedOwner(row, row.user_id));
+  }
+  return first;
+}
+
+/**
+ * Copy of a ledger row with the deleted owner removed from EVERY field: the
+ * top-level and redrive_payload `user_id` become null, any other exact-match
+ * string (raw_payload, detail, ...) becomes "[deleted-user]".
+ */
+function withoutDeletedOwner<
+  R extends { user_id: string | null; redrive_payload?: unknown },
+>(row: R, deletedUserId: string): R {
+  const clean = redactUserId(row, deletedUserId) as R;
+  clean.user_id = null;
+  const redrive = row.redrive_payload as
+    | Record<string, unknown>
+    | null
+    | undefined;
+  if (redrive && typeof redrive === "object" && "user_id" in redrive) {
+    (clean.redrive_payload as Record<string, unknown>).user_id = null;
+  }
+  return clean;
+}
+
+/**
+ * Replaces every occurrence of a user id inside a JSON-able value with
+ * `marker` ("[deleted-user]" for a deleted owner, "[other-account]" for a
+ * claimed id that is not the bound owner).
+ */
+function redactUserId<T>(
+  value: T,
+  userId: string,
+  marker = "[deleted-user]",
+): T {
+  const needle = userId.toLowerCase();
+  return JSON.parse(
+    JSON.stringify(value),
+    (_k, v) => typeof v === "string" && v.toLowerCase() === needle ? marker : v,
+  ) as T;
+}
+
+/**
+ * YENI-75: a restrictive write lands on the bound owner WITHOUT the claimed
+ * owner; the claimed id belongs to another account and is not written to the
+ * owner's row (readable by that owner) nor to a redrive payload. Same marker
+ * as google-rtdn (YENI-74).
+ */
+function withoutClaimedOwner(row: SubscriptionRow): void {
+  const claimedUserId = row.user_id;
+  row.user_id = null;
+  if (claimedUserId) {
+    row.raw_payload = redactUserId(
+      row.raw_payload,
+      claimedUserId,
+      "[other-account]",
+    );
+  }
+}
 
 export type AppleDependencies = {
   bundleId: string;
@@ -256,21 +343,54 @@ export function createAppleHandler(deps: AppleDependencies) {
     const status = mapAppleStatus(payload.notificationType, payload.subtype);
     // A signed renewal info from another environment or another transaction
     // (or, if it names one, another bundle) can never supply the owner token.
-    const renewalTokenTrusted = !renewalInfo || (
-      renewalInfo.environment === data.environment &&
-      renewalInfo.originalTransactionId ===
-        transactionInfo.originalTransactionId &&
-      ((renewalInfo as { bundleId?: string }).bundleId === undefined ||
-        (renewalInfo as { bundleId?: string }).bundleId === deps.bundleId)
-    );
+    // YENI-76: such a renewal info is treated as absent: it supplies no
+    // grace period or auto-renew flag either, and it is not stored raw (it
+    // may carry a third account's token); only the rejection reasons are kept.
+    // A renewal info WITHOUT an environment (older payloads) is not rejected:
+    // its grace period and auto-renew flag still apply (dropping them would
+    // end a paying user's grace period), but, as before, it supplies no owner
+    // token, and that token is not stored.
+    const renewalRejected: string[] = [];
+    let renewalUsed = renewalInfo;
+    if (renewalInfo) {
+      const renewalEnvironment =
+        (renewalInfo as { environment?: string }).environment;
+      if (renewalEnvironment === undefined || renewalEnvironment === null) {
+        renewalUsed = { ...renewalInfo, appAccountToken: undefined };
+      } else if (renewalEnvironment !== data.environment) {
+        renewalRejected.push("environment");
+      }
+      if (
+        renewalInfo.originalTransactionId !==
+          transactionInfo.originalTransactionId
+      ) {
+        renewalRejected.push("original_transaction");
+      }
+      const renewalBundle = (renewalInfo as { bundleId?: string }).bundleId;
+      if (renewalBundle !== undefined && renewalBundle !== deps.bundleId) {
+        renewalRejected.push("bundle");
+      }
+    }
+    const renewalTrusted = renewalRejected.length === 0;
     const row = buildSubscriptionRow(
       payload,
       data.environment,
       transactionInfo,
-      renewalInfo,
+      renewalTrusted ? renewalUsed : null,
       status ?? "active",
-      renewalTokenTrusted,
     );
+    if (renewalTrusted && renewalUsed !== renewalInfo) {
+      row.raw_payload = {
+        ...(row.raw_payload as Record<string, unknown>),
+        renewalInfoTokenIgnored: "environment_missing",
+      };
+    }
+    if (!renewalTrusted) {
+      row.raw_payload = {
+        ...(row.raw_payload as Record<string, unknown>),
+        renewalInfoRejected: renewalRejected,
+      };
+    }
 
     const seen = await deps.recordEvent(payload.notificationUUID, {
       userId: row.user_id,
@@ -318,7 +438,6 @@ export function createAppleHandler(deps: AppleDependencies) {
     //  - a DIFFERENT token    → ownership never moves. Only a notification
     //    that takes entitlement away (expired/refunded/revoked) is applied,
     //    to the existing owner; anything else is recorded as owner_conflict.
-    let ownerClaim = row.user_id;
     if (existing?.user_id && row.user_id && row.user_id !== existing.user_id) {
       if (!RESTRICTIVE.includes(row.status)) {
         console.warn(
@@ -330,9 +449,8 @@ export function createAppleHandler(deps: AppleDependencies) {
           200,
         );
       }
-      ownerClaim = null;
+      withoutClaimedOwner(row);
     }
-    row.user_id = ownerClaim;
 
     if (
       existing && row.store_event_at && existing.store_event_at &&
@@ -361,12 +479,43 @@ export function createAppleHandler(deps: AppleDependencies) {
       };
     }
 
+    // The token names a user that was deleted from auth: the store keeps
+    // notifying, and a 500 would loop its retries forever. Record the purchase
+    // WITHOUT an owner claim (user_id NULL) and acknowledge; the deleted id is
+    // never persisted (not as owner, not in the ledger, not in redrive).
+    let deletedUserId: string | null = null;
+    if (result.kind === "fk_owner_missing") {
+      deletedUserId = row.user_id;
+      console.warn(
+        `apple-asn-v2: owner no longer exists; writing otid=${row.original_transaction_id} unowned`,
+      );
+      row.user_id = null;
+      if (deletedUserId) {
+        row.raw_payload = redactUserId(row.raw_payload, deletedUserId);
+      }
+      try {
+        result = await deps.writeSubscription(row);
+      } catch (err) {
+        result = {
+          kind: "error",
+          message: err instanceof Error ? err.message : String(err),
+        };
+      }
+      if (result.kind === "fk_owner_missing") {
+        result = { kind: "error", message: "fk_owner_missing_after_null" };
+      }
+    }
+
+    // The row is owned (by someone else) even though our claim was removed.
+    let boundToOtherOwner = false;
     if (result.kind === "owner_conflict" && RESTRICTIVE.includes(row.status)) {
       // A concurrent bind (A) beat our unowned read. A refund/revoke/expiry
       // must still land on the (now known) owner: retry WITHOUT an owner
       // claim, so the conditional write matches whoever owns the row.
+      withoutClaimedOwner(row);
+      boundToOtherOwner = true;
       try {
-        result = await deps.writeSubscription({ ...row, user_id: null });
+        result = await deps.writeSubscription(row);
       } catch (err) {
         result = {
           kind: "error",
@@ -400,7 +549,9 @@ export function createAppleHandler(deps: AppleDependencies) {
 
     await deps.settleEvent(
       payload.notificationUUID,
-      row.user_id || existing?.user_id ? "applied" : "unattributed",
+      row.user_id || existing?.user_id || boundToOtherOwner
+        ? "applied"
+        : "unattributed",
     );
     return jsonResponse(
       {

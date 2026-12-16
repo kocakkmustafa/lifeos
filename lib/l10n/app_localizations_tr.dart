@@ -511,6 +511,29 @@ class AppLocalizationsTr extends AppLocalizations {
   }
 
   @override
+  String brainInsightSentenceLaterPositive(Object a, Object b, int days) {
+    return '\"$a\" yüksek olan günden $days gün sonra \"$b\" da yüksek olma eğiliminde.';
+  }
+
+  @override
+  String brainInsightSentenceLaterNegative(Object a, Object b, int days) {
+    return '\"$a\" yüksek olan günden $days gün sonra \"$b\" düşük olma eğiliminde.';
+  }
+
+  @override
+  String brainInsightDetailSplitLater(
+    Object a,
+    Object b,
+    int days,
+    Object highDays,
+    Object highMean,
+    Object lowDays,
+    Object lowMean,
+  ) {
+    return '\"$a\" yüksek günlerden $days gün sonra (n=$highDays): \"$b\" ortalaması $highMean · düşük günlerden $days gün sonra (n=$lowDays): $lowMean.';
+  }
+
+  @override
   String brainInsightPendingNote(Object a, Object b, Object days) {
     return '\"$a\" × \"$b\": henüz yeterli ortak gün yok — gereken ek gün: $days.';
   }
@@ -1345,6 +1368,87 @@ class AppLocalizationsTr extends AppLocalizations {
   String get brainCycleTodaysPhase => 'BUGÜNKÜ FAZ';
 
   @override
+  String saglikDetayStringsBloodLastTest(String date) {
+    return 'Son tahlil · $date';
+  }
+
+  @override
+  String get saglikDetayStringsBloodValuesWord => 'değer';
+
+  @override
+  String saglikDetayStringsBloodReference(
+    String low,
+    String high,
+    String unit,
+  ) {
+    return 'referans $low–$high $unit';
+  }
+
+  @override
+  String get saglikDetayStringsThisValue => 'Bu değer';
+
+  @override
+  String get saglikDetayStringsConsultTag => 'Doktora danış';
+
+  @override
+  String get saglikDetayStringsRecoveryToday => 'Toparlanma · bugün';
+
+  @override
+  String get saglikDetayStringsFactors => 'Etkenler';
+
+  @override
+  String get saglikDetayStringsRecoveryEmptyBody =>
+      'Uyku, HRV ya da nabız verisi eklendiğinde toparlanma burada görünür.';
+
+  @override
+  String get saglikDetayStringsStressDailyEmpty => 'Henüz stres kaydı yok.';
+
+  @override
+  String get saglikDetayStringsAnalysisHeroLabel => 'Analiz · son durum';
+
+  @override
+  String saglikDetayStringsAnalysisHeroCaption(int perf, int def) {
+    return '$perf performans · $def beslenme ve metabolik';
+  }
+
+  @override
+  String get saglikDetayStringsAnalysisCountWord => 'içgörü';
+
+  @override
+  String get saglikDetayStringsSeverityAlert => 'Uyarı';
+
+  @override
+  String get saglikDetayStringsSeverityWarning => 'Dikkat';
+
+  @override
+  String get saglikDetayStringsSeverityNudge => 'Öneri';
+
+  @override
+  String get saglikDetayStringsSeverityInfo => 'Bilgi';
+
+  @override
+  String get saglikDetayStringsProgramTrainingTab => 'Antrenman';
+
+  @override
+  String get saglikDetayStringsProgramNutritionTab => 'Beslenme';
+
+  @override
+  String get saglikDetayStringsProgramMedsTab => 'İlaç';
+
+  @override
+  String get saglikDetayStringsProgramRoutineTab => 'Rutin';
+
+  @override
+  String get saglikDetayStringsProgramReadOnlyNote =>
+      'Bu ekran kayıtlı programını gösterir. Program değişikliğini sohbetle yapma yakında.';
+
+  @override
+  String get saglikDetayStringsProgramActive => 'Etkin';
+
+  @override
+  String get saglikDetayStringsProgramPaused => 'Duraklatıldı';
+
+  @override
   String get brainCycleEdit => 'Düzenle';
 
   @override
@@ -1806,6 +1910,126 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get educationTaskDetailTodayActivity => 'BUGÜNKÜ ETKİNLİK';
+
+  @override
+  String get saglikStringsSleepDetail => 'Uyku ayrıntısı';
+
+  @override
+  String get saglikStringsWeek => 'Hafta';
+
+  @override
+  String get saglikStringsMonth => 'Ay';
+
+  @override
+  String saglikStringsSleepAvgLabel(int days) {
+    return 'Son $days gece · ortalama';
+  }
+
+  @override
+  String get saglikStringsSleepBest => 'En iyi';
+
+  @override
+  String get saglikStringsSleepShortest => 'En kısa';
+
+  @override
+  String saglikStringsSleepChartTitle(int days) {
+    return 'Son $days gece';
+  }
+
+  @override
+  String get saglikStringsSleepTarget7 => 'hedef 7 sa';
+
+  @override
+  String get saglikStringsLastNight => 'Dün gece';
+
+  @override
+  String get saglikStringsSleepTotal => 'Toplam uyku';
+
+  @override
+  String get saglikStringsSleepInBed => 'Yatakta';
+
+  @override
+  String get saglikStringsSleepAwake => 'Uyanık';
+
+  @override
+  String saglikStringsLastRecordOf(int day, int month) {
+    return 'Son kayıt · $day.$month';
+  }
+
+  @override
+  String get saglikStringsSleepEfficiency => 'Verimlilik';
+
+  @override
+  String get saglikStringsSleepEmpty =>
+      'Henüz uyku kaydı yok. Sohbette söyleyebilirsin.';
+
+  @override
+  String saglikStringsSleepInsightBelow(int pct) {
+    return 'Bu dönemde ortalama uykun hedefin %$pct altında.';
+  }
+
+  @override
+  String saglikStringsSleepInsightMeets(int nights) {
+    return '$nights kayıtlı gecenin ortalaması hedefin üzerinde.';
+  }
+
+  @override
+  String get saglikStringsHourUnit => 'sa';
+
+  @override
+  String get saglikStringsMinUnit => 'dk';
+
+  @override
+  String get saglikStringsNoData => 'Henüz veri yok.';
+
+  @override
+  String get saglikStringsStressFactors => 'Etkenler';
+
+  @override
+  String get saglikStringsStressNoInputsNote =>
+      'Skor yalnız cihazdan ve kayıtlardan gelen verilerle hesaplanır; eksik etkenler varsayılan değerle sayılır.';
+
+  @override
+  String get saglikStringsMedsTaken => 'Alındı';
+
+  @override
+  String get saglikStringsMedsPending => 'Bekliyor';
+
+  @override
+  String get saglikStringsMedsEmpty =>
+      'Bugün için ilaç ya da takviye planı yok.';
+
+  @override
+  String get saglikStringsMealsEmpty => 'Bugün için öğün planı yok.';
+
+  @override
+  String get saglikStringsWaterToday => 'Su · bugün';
+
+  @override
+  String get saglikStringsWaterEmpty => 'Bugün henüz su kaydı yok.';
+
+  @override
+  String get saglikStringsWaterLogs => 'Bugünün kayıtları';
+
+  @override
+  String saglikStringsWaterGoal(int ml) {
+    return 'Hedef $ml ml';
+  }
+
+  @override
+  String get saglikStringsWorkoutRest => 'Bugün dinlenme günü.';
+
+  @override
+  String get saglikStringsProgramToday => 'Bugünün programı';
+
+  @override
+  String get saglikStringsCardioEmpty => 'Bugün için kardiyo planı yok.';
+
+  @override
+  String get saglikStringsStretchEmpty => 'Bugün için esneme planı yok.';
+
+  @override
+  String get saglikStringsDone => 'Tamam';
 
   @override
   String educationTaskDetailHistoryProgress(Object percent, Object minutes) {
@@ -3630,7 +3854,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get lifeGoalCreated => 'Hedef oluşturuldu';
 
   @override
-  String get lifeLifestyleHubTitle => 'Lifestyle Hub';
+  String get lifeLifestyleHubTitle => 'Yaşam Tarzı';
 
   @override
   String get lifeLifestyleTabWatch => 'İzleme';
@@ -3682,7 +3906,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get lifeBreathingRhythm => 'RİTİM';
 
   @override
-  String get lifeBreathingPatternBox => 'box';
+  String get lifeBreathingPatternBox => 'kutu';
 
   @override
   String get lifeBreathingPatternCalm => 'sakin';
@@ -5258,7 +5482,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get settingsRowPlansTitle => 'Planlar / Yükselt';
 
   @override
-  String get settingsRowPlansSub => 'Free / Premium — mağaza seçenekleri';
+  String get settingsRowPlansSub => 'Ücretsiz / Premium — mağaza seçenekleri';
 
   @override
   String get settingsSectionData => 'VERİ';
@@ -7872,7 +8096,7 @@ class AppLocalizationsTr extends AppLocalizations {
       'Daha fazla rutin · alanlar arası örüntüler · aylık özetler';
 
   @override
-  String get onb2ContinueFree => 'Free ile devam et';
+  String get onb2ContinueFree => 'Ücretsiz devam et';
 
   @override
   String get onb2TryPro => 'Premium\'u incele';
@@ -8039,7 +8263,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get pw2NoTrialNote =>
-      'Deneme bu üründe yok — ama Free her zaman tam ve süresiz. İstersen önce onu yaşa.';
+      'Deneme bu üründe yok — ama Ücretsiz plan her zaman tam ve süresiz. İstersen önce onu yaşa.';
 
   @override
   String get pw2StoreFailMsg =>
@@ -8050,7 +8274,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get pw2FreeWorks =>
-      'Free her zaman tam ve süresiz çalışır — fiyat yüklenemese bile.';
+      'Ücretsiz plan her zaman tam ve süresiz çalışır — fiyat yüklenemese bile.';
 
   @override
   String get pw2FreePrice => '₺0';
@@ -12685,6 +12909,14 @@ class AppLocalizationsTr extends AppLocalizations {
       'Bu metnin önceki işlem sonucu bilinmediği için yeniden gönderilemez. Metniniz korundu. İnceleme için destekle iletişime geçin veya manuel kayıt ekleyin.';
 
   @override
+  String get aiGatewayModelRefused =>
+      'AI bu isteği yanıtlamadı. Metniniz korundu. Manuel giriş yapabilirsiniz.';
+
+  @override
+  String get aiGatewayModelOutputInvalid =>
+      'AI\'ın yanıtı kullanılamadı. Metniniz korundu. Daha sonra yeniden deneyebilir veya manuel giriş yapabilirsiniz.';
+
+  @override
   String get supportSummaryTitle => 'Destek özeti';
 
   @override
@@ -12724,6 +12956,32 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get financeManualResumeButton => 'Kayda devam et';
+
+  @override
+  String get settingsReauthTitle => 'Güvenliğin için yeniden giriş yap';
+
+  @override
+  String get settingsReauthBody =>
+      'Hesabını silmek için en son girişin son 10 dakika içinde yapılmış olmalı. Bu hesapla yeniden giriş yap. Hesabın silinmedi.';
+
+  @override
+  String get settingsReauthButton => 'Yeniden giriş yap';
+
+  @override
+  String get settingsReauthButtonSemantics =>
+      'Hesabını silmeye devam etmek için yeniden giriş yap';
+
+  @override
+  String get settingsReauthCancelled =>
+      'Giriş tamamlanmadı. Hesabın silinmedi.';
+
+  @override
+  String get settingsReauthOtherAccount =>
+      'Başka bir hesapla giriş yaptın, bu yüzden silme sürmedi. Hiçbir hesap silinmedi.';
+
+  @override
+  String get settingsReauthStillRequired =>
+      'Girişinin yakın zamanda yapıldığı doğrulanamadı. Hesabın silinmedi. Lütfen yeniden dene.';
 
   @override
   String get settingsAccountOwnerDeletionUnavailable =>
@@ -13423,6 +13681,20 @@ class AppLocalizationsTr extends AppLocalizations {
   String get memoryItemAmount => 'Tutar';
 
   @override
+  String get settingsStreakShowTitle => 'Serileri göster';
+
+  @override
+  String get settingsStreakShowSub =>
+      'Varsayılan olarak kapalı. Tek kaçırılan gün seriyi bozmaz.';
+
+  @override
+  String get settingsStreakPauseTitle => 'Serileri duraklat';
+
+  @override
+  String get settingsStreakPauseSub =>
+      'Duraklatılan günler seriyi ne bozar ne de sayılır. Sürdürmek için kapat.';
+
+  @override
   String get todayFocusTitle => 'Bugün odak alanları';
 
   @override
@@ -13738,6 +14010,327 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get nehirChangesMismatchLabel => 'Tutarsızlık';
+
+  @override
+  String get lifeStringsChatAdd => 'Sohbette ekle';
+
+  @override
+  String get lifeStringsChatReply => 'Sohbette yanıtla';
+
+  @override
+  String get lifeStringsChatFix => 'Sohbette düzelt';
+
+  @override
+  String get lifeStringsChatAsk => 'Sohbette sor';
+
+  @override
+  String get lifeStringsNotMedical => 'Bu bir tıbbi tavsiye değildir.';
+
+  @override
+  String get lifeStringsNotInvestment => 'Yatırım tavsiyesi değildir.';
+
+  @override
+  String get lifeStringsCorrelationNote =>
+      'Örüntüler korelasyondur, nedensellik değil. Teşhis ya da tavsiye değil, izlemeye değer bir sinyal.';
+
+  @override
+  String get lifeStringsToday => 'Bugün';
+
+  @override
+  String get lifeStringsGoalsLabel => 'Günün hedefleri';
+
+  @override
+  String get lifeStringsSearch => 'Ara';
+
+  @override
+  String lifeStringsTasksProgress(int pct) {
+    return 'İş tamamlama %$pct';
+  }
+
+  @override
+  String get lifeStringsTasksName => 'Günlük işler';
+
+  @override
+  String get lifeStringsWaterName => 'Su';
+
+  @override
+  String get lifeStringsCaloriesIn => 'Alınan kalori';
+
+  @override
+  String lifeStringsTasksValue(int done, int total) {
+    return '$done / $total iş';
+  }
+
+  @override
+  String get lifeStringsRoutines => 'Rutinler';
+
+  @override
+  String lifeStringsRoutinesDone(int done, int total) {
+    return '$done / $total tamam';
+  }
+
+  @override
+  String get lifeStringsRoutinesEmpty => 'Henüz rutin yok.';
+
+  @override
+  String get lifeStringsTasksTitle => 'Bugünün görevleri';
+
+  @override
+  String get lifeStringsDiscover => 'Keşfet';
+
+  @override
+  String lifeStringsAreaCount(int n) {
+    return '$n alan';
+  }
+
+  @override
+  String get lifeStringsInsights => 'İçgörü';
+
+  @override
+  String get lifeStringsPatternsTag => 'Örüntü';
+
+  @override
+  String get lifeStringsInsightTag => 'İçgörü';
+
+  @override
+  String get lifeStringsSuggestionTag => 'Öneri';
+
+  @override
+  String get yasamStringsSections => 'Bölümler';
+
+  @override
+  String get yasamStringsAlignmentBarLabel => 'Bugünkü hizalama';
+
+  @override
+  String get yasamStringsGoalIntroTitle => 'Hedef kurma ekrandan kalktı';
+
+  @override
+  String get yasamStringsGoalIntroBody =>
+      'Hedefleri sohbetle kurma yakında. Şimdilik bu ekran kayıtlı hedeflerini gösterir.';
+
+  @override
+  String get yasamStringsGoalSafetyNote =>
+      'Hedef kurmak tıbbi ya da psikolojik bir değerlendirme değildir. Kendine zarar vermeyi düşünüyorsan sohbette yardım hattı yönlendirmesi çıkar; acildeysen 112\'yi ara.';
+
+  @override
+  String get yasamStringsGoalsSaved => 'Kayıtlı hedefler';
+
+  @override
+  String get yasamStringsGoalsNoneSaved => 'Henüz kayıtlı hedef yok.';
+
+  @override
+  String get yasamStringsHabitsTitle => 'Alışkanlıkların';
+
+  @override
+  String get yasamStringsHabitsEmpty => 'Henüz alışkanlık yok.';
+
+  @override
+  String yasamStringsStreakDays(int n) {
+    return '$n gün';
+  }
+
+  @override
+  String get yasamStringsHabitDoneToday => 'Bugün yapıldı';
+
+  @override
+  String get yasamStringsHabitNotYet => 'Bugün henüz yok';
+
+  @override
+  String yasamStringsWeekOf(int w) {
+    return 'Hafta $w / 12';
+  }
+
+  @override
+  String get yasamStringsQpGoals => 'Hedefler';
+
+  @override
+  String get yasamStringsQpEmptyBody => 'Bu çeyrek için plan yok.';
+
+  @override
+  String get yasamStringsQpTimeline => 'Kilometre taşları';
+
+  @override
+  String get yasamStringsQpNoMilestones => 'Henüz kilometre taşı yok.';
+
+  @override
+  String get benStringsSettingsTitle => 'Ben';
+
+  @override
+  String get benStringsForget => 'Unut';
+
+  @override
+  String get benStringsAddFact => 'Ekle';
+
+  @override
+  String get benStringsSelected => 'Seçili';
+
+  @override
+  String get benStringsProfileSummaryLabel => 'Profil özeti';
+
+  @override
+  String get benStringsSaving => 'Kaydediliyor';
+
+  @override
+  String get benStringsPlanSelected => 'seçili';
+
+  @override
+  String get benStringsPlanNotSelected => 'seçili değil';
+
+  @override
+  String get benStringsLastBackup => 'Son yedek';
+
+  @override
+  String get benStringsNoBackupYet => 'Henüz yedek yok';
+
+  @override
+  String get benStringsOnThisDevice => 'Bu cihazda';
+
+  @override
+  String get benStringsDays7 => '7 gün';
+
+  @override
+  String get benStringsDays30 => '30 gün';
+
+  @override
+  String get benStringsArchivedSection => 'Arşivlenenler';
+
+  @override
+  String get benStringsSupportSection => 'Destek';
+
+  @override
+  String get benStringsExportSection => 'Dışa aktarma';
+
+  @override
+  String get benStringsLogsLevelSection => 'Düzey';
+
+  @override
+  String get benStringsLogsActionsSection => 'İşlemler';
+
+  @override
+  String get benStringsLogsEntriesSection => 'Kayıtlar';
+
+  @override
+  String get yasamStringsGratitudeScreenTitle => 'Şükran günlüğü';
+
+  @override
+  String get yasamStringsGratitudeWeekLabel => 'Son 7 gün';
+
+  @override
+  String yasamStringsGratitudeNoteCount(int n) {
+    return '$n not';
+  }
+
+  @override
+  String get yasamStringsGratitudeYesterday => 'Dün';
+
+  @override
+  String get yasamStringsGratitudeEmpty => 'Henüz şükran notu yok.';
+
+  @override
+  String get yasamStringsMeditationScreenTitle => 'Meditasyon';
+
+  @override
+  String get yasamStringsBreathingScreenTitle => 'Nefes';
+
+  @override
+  String get yasamStringsLifestyleActivitiesTitle => 'Yaşam tarzı';
+
+  @override
+  String get yasamStringsStatusTodo => 'Sırada';
+
+  @override
+  String get yasamStringsStatusInProgress => 'Sürüyor';
+
+  @override
+  String get yasamStringsStatusCompleted => 'Bitti';
+
+  @override
+  String get yasamStringsStatusDropped => 'Bırakıldı';
+
+  @override
+  String get yasamStringsJournalNoEntry => 'Bugün için kayıt yok.';
+
+  @override
+  String get yasamStringsJournalRecent => 'Son kayıtlar';
+
+  @override
+  String get yasamStringsJournalCaffeine => 'Kafein (fincan)';
+
+  @override
+  String get yasamStringsJournalAlcohol => 'Alkol (birim)';
+
+  @override
+  String get yasamStringsJournalScreen => 'Ekran süresi';
+
+  @override
+  String get yasamStringsJournalOutdoor => 'Dışarıda geçen süre';
+
+  @override
+  String get yasamStringsJournalSocial => 'Sosyal temas';
+
+  @override
+  String get yasamStringsJournalStress => 'Stres düzeyi';
+
+  @override
+  String get yasamStringsJournalNotes => 'Not';
+
+  @override
+  String yasamStringsMinutesShort(int m) {
+    return '$m dk';
+  }
+
+  @override
+  String yasamStringsHoursMinutesShort(int h, int r) {
+    return '$h sa $r dk';
+  }
+
+  @override
+  String yasamStringsHoursShort(int h) {
+    return '$h sa';
+  }
+
+  @override
+  String get yasamStringsCharacterScreenTitle => 'Karakter';
+
+  @override
+  String get yasamStringsVisionScreenTitle => 'Vizyon';
+
+  @override
+  String get yasamStringsVisionEmpty => 'Bu ufuk için henüz vizyon yazılmadı.';
+
+  @override
+  String get yasamStringsAreaHealth => 'Sağlık';
+
+  @override
+  String get yasamStringsAreaWealth => 'Para';
+
+  @override
+  String get yasamStringsAreaRelationships => 'İlişkiler';
+
+  @override
+  String get yasamStringsAreaGrowth => 'Gelişim';
+
+  @override
+  String get yasamStringsAreaContribution => 'Katkı';
+
+  @override
+  String get yasamStringsAreaLifestyle => 'Yaşam tarzı';
+
+  @override
+  String get yasamStringsProjectScreenTitle => 'Proje';
+
+  @override
+  String get yasamStringsProjectNoSteps => 'Henüz adım yok.';
+
+  @override
+  String get yasamStringsProjectSteps => 'Adımlar';
+
+  @override
+  String get yasamStringsFreedomScreenTitle => 'Özgürlük hesabı';
+
+  @override
+  String get yasamStringsTemplatesChatHint =>
+      'Şablonu sohbetle uygulama yakında.';
 
   @override
   String get financeForecastTitle => 'Önümüzdeki 30/90 gün';
@@ -14676,4 +15269,346 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get settingsGroupSubscription => 'Abonelik';
+
+  @override
+  String get nehirTabToday => 'Bugün';
+
+  @override
+  String get nehirTabDiscover => 'Keşfet';
+
+  @override
+  String get nehirTabInsights => 'İçgörü';
+
+  @override
+  String get nehirTabMe => 'Ben';
+
+  @override
+  String get nehirZoomLabel => 'Görünüm';
+
+  @override
+  String get nehirZoomDay => 'Gün';
+
+  @override
+  String get nehirZoomWeek => 'Hafta';
+
+  @override
+  String get nehirZoomMonth => 'Ay';
+
+  @override
+  String get nehirTodayButton => 'Bugün';
+
+  @override
+  String get nehirGoToDate => 'Tarihe git';
+
+  @override
+  String get nehirPastInfo =>
+      'Geçmiş gün: yalnız görüntüleme. Tamamla/Atla bugün için açıktır.';
+
+  @override
+  String get nehirFutureInfo =>
+      'Gelecek gün: yalnız görüntüleme. Tamamla/Atla bugün için açıktır.';
+
+  @override
+  String get nehirStatusPlanned => 'Planlanan';
+
+  @override
+  String get nehirStatusDetected => 'Algılandı · onay bekliyor';
+
+  @override
+  String get nehirStatusConfirmed => 'Onaylı';
+
+  @override
+  String get nehirStatusDone => 'Gerçekleşen';
+
+  @override
+  String get nehirStatusDevice => 'Cihazdan';
+
+  @override
+  String get nehirStatusSkipped => 'Atlandı';
+
+  @override
+  String get nehirStatusPrefix => 'Durum';
+
+  @override
+  String get nehirComplete => 'Tamamla';
+
+  @override
+  String get nehirSkip => 'Atla';
+
+  @override
+  String get nehirGroupUntimed => 'Gün içi';
+
+  @override
+  String get nehirEmptyDay => 'Bu gün için kayıt yok';
+
+  @override
+  String get nehirEmptyDayHint =>
+      'Bir rutin eklediğinde ya da bir kaydı onayladığında burada görünür.';
+
+  @override
+  String get nehirEmptyWeek => 'Bu hafta kayıt yok';
+
+  @override
+  String get nehirLoadError => 'Kayıtlar okunamadı';
+
+  @override
+  String get nehirSourceManual => 'Elle girildi';
+
+  @override
+  String get nehirSourceImport => 'İçe aktarıldı';
+
+  @override
+  String get nehirSourceHealth => 'Sağlık verisi';
+
+  @override
+  String get nehirSourceCalendar => 'Takvim';
+
+  @override
+  String get nehirSourcePhoto => 'Fotoğraf';
+
+  @override
+  String get nehirSourceAi => 'Metinden ayrıştırıldı';
+
+  @override
+  String get nehirSourcePrefix => 'Kaynak';
+
+  @override
+  String get nehirRoutineSource => 'Rutin';
+
+  @override
+  String get nehirAreasTitle => 'Alanlar';
+
+  @override
+  String get nehirAreaFinance => 'Finans';
+
+  @override
+  String get nehirAreaHealth => 'Sağlık';
+
+  @override
+  String get nehirAreaEducation => 'Eğitim ve İş';
+
+  @override
+  String get nehirAreaLife => 'Yaşam';
+
+  @override
+  String get nehirAreaAssets => 'Varlıklar';
+
+  @override
+  String get nehirKindExpense => 'Harcama';
+
+  @override
+  String get nehirKindIncome => 'Gelir';
+
+  @override
+  String get nehirKindWater => 'Su';
+
+  @override
+  String get nehirKindSleep => 'Uyku';
+
+  @override
+  String get nehirKindCaffeine => 'Kafein';
+
+  @override
+  String get nehirKindWorkout => 'Egzersiz';
+
+  @override
+  String get nehirKindSteps => 'Adım';
+
+  @override
+  String get nehirKindMood => 'Ruh hâli';
+
+  @override
+  String get nehirKindBill => 'Fatura';
+
+  @override
+  String get nehirKindAppointment => 'Randevu';
+
+  @override
+  String get nehirKindWarranty => 'Garanti';
+
+  @override
+  String get nehirKindReceipt => 'Dekont / fiş';
+
+  @override
+  String get nehirKindUnknown => 'Anlaşılamadı';
+
+  @override
+  String get nehirInputHint => 'Anlat ya da sor…';
+
+  @override
+  String get nehirSend => 'Gönder';
+
+  @override
+  String get nehirNotUnderstood =>
+      'Bunu anlayamadım. Bir kayıt (ör. \"bugün markete 450 TL\") ya da bir soru (ör. \"önümüzdeki 14 günde faturalarım?\") yazabilirsin.';
+
+  @override
+  String get nehirOutOfScope =>
+      'Bunu yerel kayıtlarından yanıtlayamıyorum. Yalnız onayladığın fatura, randevu ve garanti kayıtlarını sorabilirsin.';
+
+  @override
+  String get nehirClose => 'Kapat';
+
+  @override
+  String get nehirAnswerSources => 'Kaynak kayıtlar';
+
+  @override
+  String get nehirAskedLabel => 'Sorun';
+
+  @override
+  String get nehirNoWriteNote => 'Soru kayda dönüşmedi.';
+
+  @override
+  String nehirPendingTitle(int n) {
+    return 'Onay bekleyen $n';
+  }
+
+  @override
+  String get nehirPendingNote =>
+      'Taslaklar kayıt değildir; onaylayana kadar hiçbir özete girmez. Uygulama kapanınca kalır.';
+
+  @override
+  String get nehirUnderstood => 'Anladığım';
+
+  @override
+  String get nehirFieldKind => 'Tür';
+
+  @override
+  String get nehirFieldAmount => 'Tutar';
+
+  @override
+  String get nehirFieldDate => 'Tarih';
+
+  @override
+  String get nehirDateMissing => 'Tarih? (seçilmedi)';
+
+  @override
+  String get nehirDateAskHint => 'Bu tür için tarih gerekli; Düzelt ile seç.';
+
+  @override
+  String get nehirDateIsSelectedDay => 'seçili gün';
+
+  @override
+  String get nehirTimeNote => 'Saat ayrı saklanmaz; ham metinde kalır.';
+
+  @override
+  String get nehirConfirm => 'Onayla';
+
+  @override
+  String get nehirFix => 'Düzelt';
+
+  @override
+  String get nehirDiscard => 'Vazgeç';
+
+  @override
+  String get nehirCheckedLabel => 'Kontrol ettim, doğru';
+
+  @override
+  String get nehirLowConfidence => 'Düşük güven: tutarı ve tarihi kontrol et.';
+
+  @override
+  String get nehirDetectedNotDone =>
+      'Yalnız algılandı; onaylayana kadar kayıt değildir.';
+
+  @override
+  String get nehirTwinTitle => 'Benzer bir kayıt zaten var.';
+
+  @override
+  String get nehirTwinAdd => 'Yine de ekle';
+
+  @override
+  String get nehirSavedDuplicate => 'Bu kayıt zaten vardı; tekrar yazılmadı.';
+
+  @override
+  String get nehirRejectedWrite =>
+      'Kayıt yazılamadı (değer geçersiz). Hiçbir şey kaydedilmedi.';
+
+  @override
+  String get nehirCurrencyMismatch =>
+      'Para birimi profilindekiyle uyuşmuyor; kayıt yazılmadı.';
+
+  @override
+  String get nehirCurrencyUnclear =>
+      'Para birimi anlaşılamadı (desteklenen: TRY, USD, EUR); kayıt yazılmaz. Düzelt ile metni değiştir.';
+
+  @override
+  String nehirCurrencyMismatchDetail(String textCode, String profileCode) {
+    return 'Metinde $textCode, profilin $profileCode; birimi değiştirmeden kaydedilmez. Düzelt ile tutarı ya da metni değiştir.';
+  }
+
+  @override
+  String get nehirWriteError => 'Yazarken hata oldu; kayıt geri alındı.';
+
+  @override
+  String get nehirSavedOk => 'Kaydedildi.';
+
+  @override
+  String get nehirFutureMeasureNote =>
+      'Gelecek güne kayıt yok, yalnız plan: gerçekleşen harcama/ölçüm gelecek güne yazılmaz. Bugünü ya da geçmiş bir günü seç.';
+
+  @override
+  String nehirWillBeSavedOn(String target) {
+    return '$target gününe kaydedilecek.';
+  }
+
+  @override
+  String get nehirFixTitle => 'Kaydı düzelt';
+
+  @override
+  String get nehirAmountField => 'Tutar / değer';
+
+  @override
+  String get nehirPickDate => 'Tarih seç';
+
+  @override
+  String get nehirSave => 'Kaydet';
+
+  @override
+  String get nehirInvalidAmount => 'Geçerli bir sayı gir.';
+
+  @override
+  String get nehirDetailTitle => 'Kayıt ayrıntısı';
+
+  @override
+  String get nehirDetailRaw => 'Ham metin';
+
+  @override
+  String get nehirDetailConfirmedAt => 'Onay zamanı';
+
+  @override
+  String get nehirDetailConfidence => 'Güven';
+
+  @override
+  String get nehirDetailEdits => 'Düzeltme geçmişi';
+
+  @override
+  String get nehirDetailNoEdits => 'Düzeltme yok';
+
+  @override
+  String nehirCellRecords(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count kayıt',
+      one: '1 kayıt',
+      zero: 'kayıt yok',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String appFailureRateLimitedActionAfter(int seconds) {
+    String _temp0 = intl.Intl.pluralLogic(
+      seconds,
+      locale: localeName,
+      other: 'Yaklaşık $seconds saniye sonra tekrar dene.',
+      one: 'Yaklaşık $seconds saniye sonra tekrar dene.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String onb2WaterCupSemantics(String water, String amount) {
+    return '$water, $amount ml';
+  }
 }

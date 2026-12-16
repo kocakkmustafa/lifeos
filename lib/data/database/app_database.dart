@@ -17,6 +17,7 @@ import 'package:lifeos/data/database/tables/today_tables.dart';
 import 'package:lifeos/data/database/tables/summary_tables.dart';
 import 'package:lifeos/data/database/tables/alignment_tables.dart';
 import 'package:lifeos/data/database/tables/capture_tables.dart';
+import 'package:lifeos/data/database/tables/write_journal_tables.dart';
 
 part 'app_database.g.dart';
 
@@ -66,6 +67,8 @@ part 'app_database.g.dart';
     AlignmentDays,
     CaptureCandidates,
     PendingCaptureDrafts,
+    WriteJournals,
+    WriteJournalSteps,
   ],
 )
 class AppDatabase extends _$AppDatabase {
@@ -493,6 +496,17 @@ class AppDatabase extends _$AppDatabase {
       // dokunulmaz. Geri alma = tabloyu bırakıp sürümü 23'e çekmek.
       if (from < 24) {
         await m.createTable(pendingCaptureDrafts);
+      }
+      // v24 → v25: kalıcı yazım günlüğü (LIFE-099b; write_journal_tables.dart).
+      // Pure additive: yeni tablolar + durum indeksi, mevcut hiçbir satıra
+      // dokunulmaz. Geri alma = tabloları bırakıp sürümü 24'e çekmek.
+      if (from < 25) {
+        await m.createTable(writeJournals);
+        await m.createTable(writeJournalSteps);
+        await customStatement(
+          'CREATE INDEX IF NOT EXISTS idx_write_journals_status '
+          'ON write_journals (status)',
+        );
       }
     },
     beforeOpen: (details) async {

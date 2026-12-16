@@ -105,7 +105,7 @@ class StableTextContrastGuideline extends MinimumTextContrastGuideline {
   }
 
   Evaluation _evaluateElement(
-    SemanticsNode node,
+    SemanticsNode? node,
     Element element,
     ByteData data,
     int width,
@@ -128,17 +128,21 @@ class StableTextContrastGuideline extends MinimumTextContrastGuideline {
       rootTransform,
       renderBox.paintBounds,
     );
-    Rect nodeBounds = node.rect;
-    SemanticsNode? current = node;
-    while (current != null) {
-      final Matrix4? transform = current.transform;
-      if (transform != null) {
-        nodeBounds = MatrixUtils.transformRect(transform, nodeBounds);
+    if (node != null) {
+      Rect nodeBounds = node.rect;
+      SemanticsNode? current = node;
+      while (current != null) {
+        final Matrix4? transform = current.transform;
+        if (transform != null) {
+          nodeBounds = MatrixUtils.transformRect(transform, nodeBounds);
+        }
+        current = current.parent;
       }
-      current = current.parent;
-    }
-    final Rect intersection = nodeBounds.intersect(screenBounds);
-    if (intersection.width <= 0 || intersection.height <= 0) {
+      final Rect intersection = nodeBounds.intersect(screenBounds);
+      if (intersection.width <= 0 || intersection.height <= 0) {
+        return const Evaluation.pass();
+      }
+    } else if (screenBounds.width <= 0 || screenBounds.height <= 0) {
       return const Evaluation.pass();
     }
 
@@ -170,7 +174,7 @@ class StableTextContrastGuideline extends MinimumTextContrastGuideline {
     final double target = targetContrastRatio(fontSize, bold: isBold);
     if (ratio - target >= -0.01) return const Evaluation.pass();
     return Evaluation.fail(
-      '$node:\n'
+      '${node ?? element.widget}:\n'
       'Expected contrast ratio of at least $target but found '
       '${ratio.toStringAsFixed(2)} for a font size of $fontSize.\n'
       'The computed colors was:\n'
@@ -298,3 +302,65 @@ BucketedContrast? bucketedContrast(Iterable<int> rgbaPixels) {
 /// Paylaşılan örnek; [textContrastGuideline] yerine kullanılır.
 const AccessibilityGuideline stableTextContrastGuideline =
     StableTextContrastGuideline();
+
+/// LIFE-019 (ekranlar-3): [StableTextContrastGuideline] anlam ağacını gezer ve
+/// düğüm etiketini `find.text` ile arar. Birleşmiş satırlarda (LifeRow,
+/// ListTile, düğme: etiket "başlık\nalt başlık") hiçbir tek Text bu etiketle
+/// eşleşmez, yani o satırların yazısı ÖLÇÜLMEZ. Bu denetim anlam ağacına
+/// bakmadan ekranda görünen (hit-testable) her [Text]'i aynı kovalı ölçüm ve
+/// aynı eşiklerle sınar. Gizli/etkisiz düğüm ayrımı yoktur.
+class AllVisibleTextContrastGuideline extends StableTextContrastGuideline {
+  const AllVisibleTextContrastGuideline();
+
+  @override
+  String get description =>
+      'Every visible Text meets WCAG contrast (merged rows included)';
+
+  @override
+  Future<Evaluation> evaluate(WidgetTester tester) async {
+    var result = const Evaluation.pass();
+    for (final RenderView renderView in tester.binding.renderViews) {
+      final layer = renderView.debugLayer! as OffsetLayer;
+      late int width;
+      late int height;
+      final ByteData? byteData = await tester.binding.runAsync<ByteData?>(
+        () async {
+          final double ratio = 1 / renderView.flutterView.devicePixelRatio;
+          final ui.Image image = await layer.toImage(
+            renderView.paintBounds,
+            pixelRatio: ratio,
+          );
+          width = image.width;
+          height = image.height;
+          final ByteData? data = await image.toByteData();
+          image.dispose();
+          return data;
+        },
+      );
+      var olculen = 0;
+      for (final element in find.byType(Text).hitTestable().evaluate()) {
+        if ((element.widget as Text).data?.trim().isEmpty ?? false) continue;
+        olculen++;
+        result += _evaluateElement(
+          null,
+          element,
+          byteData!,
+          width,
+          height,
+          renderView,
+        );
+      }
+      // Hiç metin ölçülmeden geçmek sahte güven verir.
+      if (olculen == 0) {
+        result += const Evaluation.fail(
+          'AllVisibleTextContrastGuideline: no visible Text was measured',
+        );
+      }
+    }
+    return result;
+  }
+}
+
+/// Paylaşılan örnek: birleşmiş satırlar dahil her görünür metin.
+const AccessibilityGuideline allVisibleTextContrastGuideline =
+    AllVisibleTextContrastGuideline();

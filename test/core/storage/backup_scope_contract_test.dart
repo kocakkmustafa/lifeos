@@ -86,7 +86,15 @@ const Map<String, Decision> _mainTables = {
   'AlignmentDays': _viaTransfer,
   'CaptureCandidates': _viaTransfer,
   'PendingCaptureDrafts': _viaTransfer,
+  // LIFE-099b: yazım günlüğü YALNIZ YEREL. Dosya kopyası (taşıma) ile aynı
+  // şifreli veritabanında gider; tam dışa aktarımda ve eşitlemede YOKTUR
+  // (FullExportService.excludedTables; aşağıdaki test doğrular).
+  'WriteJournals': _viaTransfer,
+  'WriteJournalSteps': _viaTransfer,
 };
+
+/// Yalnız yerel günlük tabloları: dışa aktarım/eşitleme dışı olmak ZORUNDA.
+const Set<String> _localOnlyTables = {'write_journals', 'write_journal_steps'};
 
 /// BrainDatabase (brain.sqlite) tabloları.
 const Map<String, Decision> _brainTables = {
@@ -754,6 +762,32 @@ void main() {
       expect(r.trim(), isNotEmpty);
     }
   });
+
+  test(
+    'G3 yazım günlüğü yalnız yerel: dışa aktarım ve eşitlemede yok',
+    () async {
+      expect(
+        FullExportService.excludedTables.keys.toSet().containsAll(
+          _localOnlyTables,
+        ),
+        isTrue,
+      );
+      final main = AppDatabase.forTesting(NativeDatabase.memory());
+      addTearDown(main.close);
+      final planned = FullExportService(
+        databases: {'app_database': main},
+        appVersion: 'test',
+      ).plannedTables().map((t) => t.table).toSet();
+      expect(planned.intersection(_localOnlyTables), isEmpty);
+      // Eşitleme Drift tablolarını okumaz ve günlüğe değinmez.
+      for (final f in _dartFiles('lib/core/sync')) {
+        final src = f.readAsStringSync();
+        expect(src.contains('AppDatabase'), isFalse, reason: f.path);
+        expect(src.contains('write_journal'), isFalse, reason: f.path);
+        expect(src.contains('WriteJournal'), isFalse, reason: f.path);
+      }
+    },
+  );
 
   test(
     'kalıcı dizin kullanan dosyalar sözleşmede (ek dizini sızıntısı yok)',

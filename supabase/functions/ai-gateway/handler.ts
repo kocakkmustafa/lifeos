@@ -192,10 +192,23 @@ const positive = (x: unknown): x is number =>
   Number.isSafeInteger(x) && Number(x) > 0;
 const count = (x: unknown): x is number =>
   Number.isSafeInteger(x) && Number(x) >= 0;
-const json = (status: number, error: string) =>
+// Retry-After seconds (LIFE-011). The edge function is stateless: there is no
+// server-side queue; the "queue" is the client retrying after this delay.
+// concurrent_limit: a slot frees when an in-flight call (typically a few
+// seconds, hard cap 20 s provider deadline) settles, so retry soon: 3 s.
+// rate_limit: the per-user window is 60 s (ai_gateway_reserve), so 60 s.
+export const RETRY_AFTER_CONCURRENT_SECONDS = 3;
+export const RETRY_AFTER_RATE_SECONDS = 60;
+
+const json = (status: number, error: string, retryAfterSeconds?: number) =>
   Response.json({ error }, {
     status,
-    headers: { "Cache-Control": "no-store" },
+    headers: retryAfterSeconds === undefined
+      ? { "Cache-Control": "no-store" }
+      : {
+        "Cache-Control": "no-store",
+        "Retry-After": String(retryAfterSeconds),
+      },
   });
 
 function validPolicy(p: Policy): boolean {
@@ -223,7 +236,7 @@ function validPolicy(p: Policy): boolean {
     count(p.estimate_padding_tokens) && p.estimate_padding_tokens! <= 4096 &&
     p.max_input_bytes! <= 16384 && p.max_input_estimate_tokens! <= 32768 &&
     p.input_context_ceiling_tokens! <= 1048576 &&
-    p.global_concurrent_requests! <= 4 &&
+    p.global_concurrent_requests! <= 64 &&
     p.max_output_tokens! <= 4096 && p.max_output_bytes! <= 32768 &&
     positive(estimatedReserve(p)) &&
     (!(p.provider === "anthropic" && p.model === "claude-haiku-5-5") ||
@@ -357,7 +370,12 @@ function validNarrative(v: Record<string, unknown>): boolean {
   return v.items.every((raw: unknown) => {
     if (!raw || typeof raw !== "object" || Array.isArray(raw)) return false;
     const a = raw as Record<string, unknown>;
-    const spec = narrativeKinds[String(a.kind)];
+    // Own keys only: an inherited name ("constructor", "__proto__") is no kind.
+    // A string only: String(["x"]) === "x" would let an array through.
+    const spec = typeof a.kind === "string" &&
+        Object.hasOwn(narrativeKinds, a.kind)
+      ? narrativeKinds[a.kind]
+      : undefined;
     if (
       !spec ||
       Object.keys(a).some((k) =>
@@ -418,7 +436,10 @@ function validAction(value: unknown): boolean {
     life_alignment: ["alignment_score", "note"],
     unknown: ["reason"],
   };
-  const keys = sets[String(a.type)];
+  // Own keys only: an inherited name would throw below, not fail the schema.
+  const keys = typeof a.type === "string" && Object.hasOwn(sets, a.type)
+    ? sets[a.type]
+    : undefined;
   if (
     !keys || Object.keys(a).some((k) => !["type", "date", ...keys].includes(k))
   ) return false;
@@ -727,6 +748,12 @@ export function createAiGateway(deps: Dependencies) {
       const denied = reservation?.outcome;
       if (["review_required", "request_not_retryable"].includes(denied)) {
         return json(409, denied);
+      }
+      if (denied === "concurrent_limit") {
+        return json(429, denied, RETRY_AFTER_CONCURRENT_SECONDS);
+      }
+      if (denied === "rate_limit") {
+        return json(429, denied, RETRY_AFTER_RATE_SECONDS);
       }
       if (
         [

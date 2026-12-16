@@ -125,6 +125,7 @@ GATE_HIVE_APIS = (
     "deleteTrackerByStorageKey", "deleteEntryByStorageKey", "deletePlanByStorageKey",
     "writeJournalEntries", "writeLifestyleActivity", "deleteLifestyleActivity",
     "writeHealthEntry", "writeStreakDayStatus", "removeStreakDayStatus",
+    "putTrackerRecordInScope", "deleteTrackerRecordInScope",  # izci ham yazımı (kapı yürütücüsü)
     "writeBox",  # genel kutu yazımı (günlük, kişi kartları): kayıt yazar, kapı arkasına girer
 )
 # Kapsam DIŞI sınıflar (kural bunları saymaz; gerekçe):

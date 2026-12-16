@@ -24,8 +24,10 @@ Reproducibility (LIFE-173): every remote import names an exact version, every
 function directory has a `deno.json`, and a function that imports remote code
 has a `deno.lock` that records the digests of that function's remote tree for
 local runs (`deno test`, `deno check`). `ai-gateway` and `mcp` import nothing
-remote, so they need no lock file. `_shared/import_pin_test.ts` fails when an
-import is unpinned, a function has no `deno.json`, a function that imports
+remote, so they need no lock file. Remote code comes only from `npm:` or
+`jsr:` (YENI-23; the lock holds one integrity hash per package version), never
+from an `https://` URL. `_shared/import_pin_test.ts` fails when an
+import is unpinned or is a URL, a function has no `deno.json`, a function that imports
 remote code has no `deno.lock`, or a function has no `verify_jwt` entry in
 `supabase/config.toml`. CI runs Deno (LIFE-195): the `edge-functions` job in
 `.github/workflows/architecture.yml` and `tool/ci_local.sh` both run
@@ -74,6 +76,9 @@ Set these via `supabase secrets set <NAME>=<VALUE>` before deploying.
 |-----------------------------------|------------------|--------------|-------|
 | `APPLE_BUNDLE_ID`                 | manual           | apple-asn-v2 | `com.mustafakaankocak.lifeos` |
 | `APPLE_ALLOWED_ENVIRONMENTS`      | manual           | apple-asn-v2 | default `Production` only; comma list, e.g. `Production,Sandbox` for TestFlight/App Review (LIFE-170) |
+| `APPLE_IAP_KEY_ID`                | manual (secret)  | apple-asn-v2 | App Store Connect API key id for the `/verify` route (LIFE-182; value entered at LIFE-182a) |
+| `APPLE_IAP_ISSUER_ID`             | manual (secret)  | apple-asn-v2 | App Store Connect issuer id for the `/verify` route (LIFE-182) |
+| `APPLE_IAP_PRIVATE_KEY`           | manual (secret)  | apple-asn-v2 | PKCS#8 PEM text of that API key (ES256), used only to sign the App Store Server API token (LIFE-182) |
 | `DELETE_ACCOUNT_ALLOWED_ORIGINS`  | manual           | delete-account | empty = no CORS headers (native app only); comma list of exact origins (YENI-6) |
 | `GOOGLE_PLAY_PACKAGE_NAME`        | manual           | google-rtdn  | `com.mustafakaankocak.lifeos` |
 | `GOOGLE_PLAY_SERVICE_ACCOUNT_KEY` | GCP / Play Cons. | google-rtdn  | JSON key or base64-encoded JSON for a service account with the `androidpublisher` scope |
@@ -178,6 +183,7 @@ verified here; do not find out on the live project).
 |---|---|---|
 | `apple-asn-v2` | `false` | Apple sends a signed JWS, not a Supabase JWT; the x5c chain, root pin and signature are verified in code, and the bundle id is compared when the payload carries one. The environment is recorded, not compared (LIFE-170) |
 | `google-rtdn` | `false` | Google Pub/Sub push carries a Google OIDC token, verified in code (`oidc.ts`) |
+| `apple-asn-v2/verify`, `google-rtdn/verify` | `false` (same functions) | LIFE-182 purchase check: platform check stays off because of the webhook, so the `/verify` path requires the user's session JWT in code (`_shared/user_auth.ts`: `auth.getUser`, anonymous = 401) |
 | `delete-account` | `true` | a signed-in user's own JWT; the function also calls `auth.getUser` with it |
 | `ai-gateway` | `true` | a signed-in, non-anonymous user's JWT; re-validated through Auth and SQL |
 | `mcp` | `false` | callers hold a user-issued `lmcp_…` token, not a JWT; the token digest is resolved in SQL with scope, expiry and revocation |
@@ -288,6 +294,20 @@ not exist yet (every step errors, so the auth user is kept and the request
 answers 500). Rollback is safe: the table DML grants were not removed in this
 slice.
 
+YENI-72 adds a twelfth step, `webhook-ledger-identity`: before auth deletion,
+the user's id is redacted from `webhook_events.detail` and
+`webhook_events.redrive_payload` (and `redrive_last_error`) on the rows that
+still point at the user (the ledger rows themselves are kept); a still-queued
+failed write of that user becomes `dead_letter` ("account deleted") instead of
+replaying ownerless. Residual window: an event arriving between this step and
+auth deletion keeps the id in its payload. It is a new migration
+(`20261216000000_delete_account_cleanup_webhook_identity.sql`) that only
+redefines the function; applying it changes no rows. Deploy order is the same:
+migration first (H1), then `delete-account`; the function deployed alone sends
+an unknown step as its last data step, so the user's data is already deleted
+when the request answers 500 with the auth user kept. Rows
+of users deleted before this step are not touched (founder decision pending).
+
 What the test can and cannot see. It reads the call shapes the code uses
 today: `.from("t").op(`, `rpc("name"`, `.auth.admin`, with type arguments,
 line breaks and comments handled. It can still read `.from(<value>).op(` against
@@ -390,6 +410,79 @@ https://<project-ref>.supabase.co/functions/v1/google-rtdn
    (`projects/<gcp-project>/topics/play-rtdn-lifeos`).
 5. Click *Send a test notification* in Play Console to confirm.
 
+## Purchase verification (LIFE-182, server side)
+
+Two routes on the existing functions. The webhook path (function URL itself)
+is unchanged; the verification path is `<function url>/verify`. Both need
+`Authorization: Bearer <signed-in, non-anonymous user's session JWT>` and
+answer 401 otherwise (`unauthorized`, `anonymous_user_not_allowed`, 503
+`auth_unavailable`). The webhook body is never accepted on `/verify`.
+
+- `POST apple-asn-v2/verify` body `{"transactionId": "<digits>"}` (or
+  `originalTransactionId`). The server asks the App Store Server API, verifies
+  the JWS (`verify.ts`), checks bundle id, environment
+  (`APPLE_ALLOWED_ENVIRONMENTS`) and the product catalogue, and requires
+  `appAccountToken` to equal the session user (else 403
+  `account_token_mismatch` / `account_token_missing` / `owner_conflict`).
+  A transactionId that is an older renewal (neither the original nor the
+  latest) is resolved through Get Transaction Info
+  (`GET /inApps/v1/transactions/{id}`), verified like the rest; unknown id is
+  404 `transaction_not_found`.
+- `POST google-rtdn/verify` body `{"purchaseToken": "...", "productId": "..."}`.
+  The server reads `purchases.subscriptionsv2.get`, requires
+  `obfuscatedExternalAccountId` to equal the session user (403
+  `account_id_mismatch` / `account_id_missing` / `owner_conflict`), writes,
+  then acknowledges a pending purchase (502 `acknowledge_failed` with `entitlement_written: true`;
+  409 `purchase_pending` writes nothing).
+- Success: `200 {"ok": true, "status", "tier", "period", "product_id",
+  "expires_at"}` (Apple adds `"stale": true` when newer information is already
+  stored, and then the fields are the STORED row's, the one that stays in
+  force, not the older snapshot's; Google adds `"acknowledged"`). Other codes: `invalid_json`,
+  `invalid_transaction_id`, `invalid_purchase_token`, `unknown_product`,
+  `bundle_id_mismatch`, `environment_mismatch`, `product_mismatch`,
+  `transaction_not_found` (404), `store_api_failed` (502),
+  `invalid_signature` (502), `db_write_failed` (500).
+- Writes use the webhook's own path (Apple: first owner wins, older store time
+  never replaces newer; Google: the same upsert, stale rows discarded by the
+  database trigger). Restore is the same call again and is idempotent.
+- Google ordering: the row's `store_event_at` is the clock read BEFORE the
+  store call minus 60 s (never null; the margin covers server/Google clock
+  difference and the safe side is the older stamp, because the webhook fetches
+  current state itself). If the row already belongs to the same user, a store
+  notification wrote it (its `last_notification_type` is not `CLIENT_VERIFY`)
+  and it is FRESH (its `store_event_at` or `last_notification_at` is less than
+  10 min old, `RESTORE_REPAIR_AFTER_MS`; a time up to 1 day ahead also counts,
+  `RESTORE_FUTURE_SKEW_MS`, the same bound as the trigger's `max_plausible`;
+  one further ahead is ignored), `/verify` does not rewrite it and
+  answers `200 {"ok": true, "status": <the
+  stored SubscriptionStatus>, "already_bound": true, "subscription_status", "tier",
+  "period", "product_id", "expires_at", "acknowledged"}`; the acknowledge rule
+  still runs on the live snapshot.
+- Repair (LIFE-182 option C, founder decision 2026-12-16): an OLDER
+  notification-written row (both times 10 min or more old, or unreadable) is
+  rewritten from the store's current answer, so a restore repairs a lost RTDN.
+  This may close access (the store says expired) but never overwrites newly
+  arrived payment information (the 10 min window), and the stale-row trigger
+  still drops it if the stored event time is newer.
+- Design notes: if a row has no `user_id` and its stored
+  `store_event_at` is newer than the verification's stamp, the trigger drops the
+  write and the row stays unbound (very rare; worth a monitoring query for
+  Google rows with a null `user_id`).
+- Limits: every store call has an 8 s limit (`_shared/store_http.ts`); a
+  timeout is the normal error branch (502 `store_api_failed` on `/verify`).
+  Google also refuses a row already owned by another account (403
+  `owner_conflict`) and acknowledges only an entitled purchase (active, grace
+  period, or cancelled but not yet expired).
+- Old Apple purchases made without an `appAccountToken` cannot be bound
+  through `/verify` (403 `account_token_missing`); the webhook path still
+  handles them as before. `/verify` has no per-user rate limit yet (later).
+- Environment names (values never in the repo): Apple `APPLE_IAP_KEY_ID`,
+  `APPLE_IAP_ISSUER_ID`, `APPLE_IAP_PRIVATE_KEY`; Google reuses
+  `GOOGLE_PLAY_SERVICE_ACCOUNT_KEY` and `GOOGLE_PLAY_PACKAGE_NAME`.
+- Deploy: on H1 only; order: first the live migration (if any), then the
+  function, after the LIFE-182a secret step. The Flutter client call is not part
+  of this change.
+
 ## Local sanity-check
 
 ```bash
@@ -398,9 +491,9 @@ https://<project-ref>.supabase.co/functions/v1/google-rtdn
 deno check --frozen --config supabase/functions/apple-asn-v2/deno.json supabase/functions/apple-asn-v2/index.ts
 deno test --frozen --no-prompt --config supabase/functions/ai-gateway/deno.json supabase/functions/ai-gateway/
 deno test --frozen --no-prompt --config supabase/functions/google-rtdn/deno.json supabase/functions/google-rtdn/
-deno test --frozen --no-prompt --allow-read=supabase/migrations/20261214010000_delete_account_cleanup_rpc.sql --config supabase/functions/delete-account/deno.json supabase/functions/delete-account/
+deno test --frozen --no-prompt --allow-read=supabase/migrations --config supabase/functions/delete-account/deno.json supabase/functions/delete-account/
 deno test --frozen --no-prompt --allow-read=supabase/functions/mcp/testdata --config supabase/functions/mcp/deno.json supabase/functions/mcp/
-deno test --frozen --no-prompt --allow-read=supabase/functions,supabase/config.toml,docs/AI_GATEWAY.md supabase/functions/_shared/
+deno test --frozen --no-prompt --allow-read=supabase/functions,supabase/config.toml,supabase/local,docs/AI_GATEWAY.md,supabase/migrations/20261216100000_store_webhook_ledger_rpc.sql,supabase/migrations/20261216400000_store_subscription_lookup.sql supabase/functions/_shared/
 ```
 
 ### Local stack probe

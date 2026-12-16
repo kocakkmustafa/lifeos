@@ -1,0 +1,212 @@
+/// LIFE-099b — yazım günlüğünün Drift deposu (StoreExecutor'ın günlük
+/// yöntemleri). Veri yöntemleri (read/write/delete) bu dilimde YOK; veri
+/// yürütücüsüyle birleştirme [DriftJournalExecutor] ile yapılır.
+library;
+
+import 'package:drift/drift.dart';
+import 'package:flutter/foundation.dart' show visibleForTesting;
+
+import 'package:lifeos/data/database/app_database.dart';
+import 'package:lifeos/domain/write_gate/inverse_cipher.dart';
+import 'package:lifeos/domain/write_gate/journal_entry.dart';
+import 'package:lifeos/domain/write_gate/store_executor.dart';
+import 'package:lifeos/domain/write_gate/write_types.dart';
+
+class DriftWriteJournalStore {
+  DriftWriteJournalStore(this._db);
+
+  final AppDatabase _db;
+
+  Future<void> putJournal(JournalEntry e) => _db.transaction(() async {
+    // Silinmiş (boş) ters bilgi geri yazılmaz: Recovery arka planda bellekteki
+    // eski satırla durum güncellerken araya giren kalıcı silme kaybolmasın.
+    final existing = await (_db.select(
+      _db.writeJournals,
+    )..where((t) => t.journalId.equals(e.journalId))).getSingleOrNull();
+    final inverse = existing != null && existing.inverseEnc.isEmpty
+        ? Uint8List(0)
+        : e.inverseEnc;
+    await _db
+        .into(_db.writeJournals)
+        .insertOnConflictUpdate(
+          WriteJournalsCompanion.insert(
+            journalId: e.journalId,
+            ts: e.ts,
+            source: e.source.name,
+            origin: e.origin.name,
+            kind: e.kind,
+            op: e.op.name,
+            recordId: e.recordId,
+            occurredAt: e.occurredAt,
+            status: e.status.name,
+            stepCount: e.stepCount,
+            schemaVersion: e.schemaVersion,
+            inverseEnc: inverse,
+          ),
+        );
+  });
+
+  Future<JournalEntry?> getJournal(String journalId) async {
+    final row = await (_db.select(
+      _db.writeJournals,
+    )..where((t) => t.journalId.equals(journalId))).getSingleOrNull();
+    return row == null ? null : _fromRow(row);
+  }
+
+  Future<List<JournalEntry>> journalByStatus(JournalStatus status) async {
+    final rows =
+        await (_db.select(_db.writeJournals)
+              ..where((t) => t.status.equals(status.name))
+              ..orderBy([
+                (t) => OrderingTerm.asc(t.ts),
+                (t) => OrderingTerm.asc(t.journalId),
+              ]))
+            .get();
+    // Bozuk/ileri sürüm satırı (bilinmeyen source/origin/op) atlanır; tek
+    // satır tüm Recovery'yi düşürmesin. Satır silinmez, değer yazılmaz.
+    final out = <JournalEntry>[];
+    for (final r in rows) {
+      try {
+        out.add(_fromRow(r));
+      } on FormatException {
+        continue;
+      }
+    }
+    return out;
+  }
+
+  Future<bool> isStepDone(String idempotencyKey, int stepNo) async {
+    final row =
+        await (_db.select(_db.writeJournalSteps)..where(
+              (t) =>
+                  t.idempotencyKey.equals(idempotencyKey) &
+                  t.stepNo.equals(stepNo),
+            ))
+            .getSingleOrNull();
+    return row != null;
+  }
+
+  Future<void> markStepDone(String idempotencyKey, int stepNo) async {
+    await _db
+        .into(_db.writeJournalSteps)
+        .insertOnConflictUpdate(
+          WriteJournalStepsCompanion.insert(
+            idempotencyKey: idempotencyKey,
+            stepNo: stepNo,
+          ),
+        );
+  }
+
+  /// Saklama (LIFE-099 yol satırı): süresi dolan uygulanmış/geri alınmış/
+  /// başarısız satırların `inverseEnc` baytı boşaltılır. Satır meta (kimlik,
+  /// durum, zaman) KALIR: denetim izi sürer, yalnız önceki değer gider.
+  /// `intent`/`compensating` satırlarına dokunulmaz. Boşaltılan satır sayısı.
+  Future<int> purgeInverseOlderThan(Duration maxAge, {required DateTime now}) {
+    final cutoff = now.millisecondsSinceEpoch - maxAge.inMilliseconds;
+    return (_db.update(_db.writeJournals)..where(
+          (t) =>
+              t.ts.isSmallerThanValue(cutoff) &
+              t.status.isIn([
+                JournalStatus.applied.name,
+                JournalStatus.rolledBack.name,
+                JournalStatus.failed.name,
+              ]) &
+              t.inverseEnc.equals(Uint8List(0)).not(),
+        ))
+        .write(WriteJournalsCompanion(inverseEnc: Value(Uint8List(0))));
+  }
+
+  /// Kayıt kalıcı silinince o kaydın bütün günlük satırlarının `inverseEnc`
+  /// baytı (her durumda) aynı işlemde boşaltılır.
+  Future<int> eraseInverseForRecord(String recordId) =>
+      (_db.update(_db.writeJournals)..where((t) => t.recordId.equals(recordId)))
+          .write(WriteJournalsCompanion(inverseEnc: Value(Uint8List(0))));
+
+  static T _by<T extends Enum>(List<T> values, String n) => values.firstWhere(
+    (v) => v.name == n,
+    orElse: () => throw FormatException('bilinmeyen değer: $n'),
+  );
+
+  static JournalEntry _fromRow(WriteJournalRow r) => JournalEntry(
+    journalId: r.journalId,
+    ts: r.ts,
+    source: _by(WriteSource.values, r.source),
+    origin: _by(WriteOrigin.values, r.origin),
+    kind: r.kind,
+    op: _by(WriteOp.values, r.op),
+    recordId: r.recordId,
+    occurredAt: r.occurredAt,
+    status: _by(JournalStatus.values, r.status),
+    stepCount: r.stepCount,
+    schemaVersion: r.schemaVersion,
+    inverseEnc: r.inverseEnc,
+  );
+}
+
+/// Günlük yöntemleri [journal] deposuna, veri yöntemleri [data] yürütücüsüne
+/// giden bileşik yürütücü. Gerçek veri yürütücüleri sonraki dilimdedir.
+class DriftJournalExecutor implements StoreExecutor, InverseCipherHolder {
+  /// Üretim kurucusu: şifre ZORUNLU (null verilemez).
+  DriftJournalExecutor({
+    required this.journal,
+    required this.data,
+    required InverseCipher this.inverseCipher,
+    this.onJournalMutation,
+  });
+
+  /// Şifresiz eski yol: YALNIZ testte.
+  @visibleForTesting
+  DriftJournalExecutor.unsealedForTest({
+    required this.journal,
+    required this.data,
+    this.onJournalMutation,
+  }) : inverseCipher = null;
+
+  @override
+  final InverseCipher? inverseCipher;
+
+  final DriftWriteJournalStore journal;
+  final StoreExecutor data;
+
+  /// Test kancası: her günlük/adım yazımından ÖNCE çağrılır (çökme enjeksiyonu).
+  final void Function()? onJournalMutation;
+
+  @override
+  Future<Map<String, Object?>?> read(StoreKind store, String target) =>
+      data.read(store, target);
+
+  @override
+  Future<void> write(
+    StoreKind store,
+    String target,
+    Map<String, Object?> payload,
+  ) => data.write(store, target, payload);
+
+  @override
+  Future<void> delete(StoreKind store, String target) =>
+      data.delete(store, target);
+
+  @override
+  Future<void> putJournal(JournalEntry entry) {
+    onJournalMutation?.call();
+    return journal.putJournal(entry);
+  }
+
+  @override
+  Future<JournalEntry?> getJournal(String journalId) =>
+      journal.getJournal(journalId);
+
+  @override
+  Future<List<JournalEntry>> journalByStatus(JournalStatus status) =>
+      journal.journalByStatus(status);
+
+  @override
+  Future<bool> isStepDone(String idempotencyKey, int stepNo) =>
+      journal.isStepDone(idempotencyKey, stepNo);
+
+  @override
+  Future<void> markStepDone(String idempotencyKey, int stepNo) {
+    onJournalMutation?.call();
+    return journal.markStepDone(idempotencyKey, stepNo);
+  }
+}

@@ -1,4 +1,10 @@
-import { createRtdnHandler, type RtdnDependencies } from "./handler.ts";
+import {
+  createRtdnHandler,
+  insertLedgerRow,
+  type RtdnDependencies,
+  upsertErrorFromDb,
+  type WebhookFields,
+} from "./handler.ts";
 import type {
   GooglePlaySubscriptionPurchaseV2,
   SubscriptionRow,
@@ -8,12 +14,27 @@ function assert(condition: unknown, message: string): asserts condition {
   if (!condition) throw new Error(message);
 }
 
+type LedgerRow = {
+  user_id: string | null;
+  redrive_payload: Record<string, unknown> | null;
+  detail: Record<string, unknown> | null;
+};
+
+const BUYER = "3f2b8c1e-4d5a-4b6c-8e7f-0a1b2c3d4e5f";
+
 function fixture() {
+  let accountId: string | undefined = BUYER;
+  let identifiers:
+    | GooglePlaySubscriptionPurchaseV2["externalAccountIdentifiers"]
+    | null = null;
   const gates = new Map<string, boolean>();
   const rows: SubscriptionRow[] = [];
+  const deletedUsers = new Set<string>();
+  const events: { id: string; outcome?: string; fields: WebhookFields }[] = [];
   let verificationFailures = 0;
   let verificationCalls = 0;
   let dbFailures = 0;
+  let dbErrorFirst = false;
   let unauthorized = false;
   let releaseFails = false;
   let modernOrder = false;
@@ -26,7 +47,8 @@ function fixture() {
       if (verificationFailures-- > 0) throw new Error("fixture Play 503");
       return {
         subscriptionState: state,
-        externalAccountIdentifiers: { obfuscatedExternalAccountId: "buyer-a" },
+        externalAccountIdentifiers: identifiers ??
+          { obfuscatedExternalAccountId: accountId },
         latestOrderId: modernOrder ? undefined : "order-a",
         lineItems: [{
           productId: "lifeos.premium.monthly",
@@ -39,11 +61,55 @@ function fixture() {
       } as GooglePlaySubscriptionPurchaseV2;
     },
     upsertSubscription: async (row) => {
+      if (dbErrorFirst && dbFailures > 0) {
+        dbFailures--;
+        return { error: { message: "fixture db failure" } };
+      }
+      // Model of subscriptions.user_id -> auth.users FK (Postgres 23503).
+      if (row.user_id && deletedUsers.has(row.user_id)) {
+        return { error: { message: "fk", kind: "fk_owner_missing" as const } };
+      }
       if (dbFailures-- > 0) return { error: { message: "fixture db failure" } };
       rows.push(row);
       return { error: null };
     },
-    recordEvent: async (_store, id) => {
+    // Mirrors index.ts: webhook_events.user_id is an FK to auth.users, so a
+    // deleted owner is re-written NULL by insertLedgerRow; a failed insert
+    // stores nothing and reports "unknown".
+    recordEvent: async (_store, id, fields) => {
+      if (fields) {
+        let stored: WebhookFields = fields;
+        const { error } = await insertLedgerRow(
+          (r: LedgerRow) => {
+            if (r.user_id && deletedUsers.has(r.user_id)) {
+              return Promise.resolve({
+                error: { code: "23503", message: "fk" },
+              });
+            }
+            // What was actually inserted (not the pre-redaction fields).
+            stored = {
+              ...fields,
+              userId: r.user_id,
+              redrivePayload: r.redrive_payload,
+              detail: r.detail,
+            };
+            return Promise.resolve({ error: null });
+          },
+          {
+            user_id: fields.userId ?? null,
+            redrive_payload: fields.redrivePayload ?? null,
+            detail: fields.detail ?? null,
+          },
+        );
+        if (error) return "unknown";
+        events.push({
+          id,
+          outcome: stored.outcome ?? undefined,
+          fields: stored,
+        });
+      } else {
+        events.push({ id, fields: {} as WebhookFields });
+      }
       if (gates.has(id)) return gates.get(id) ? "duplicate" : "unknown";
       gates.set(id, false);
       return "new";
@@ -100,11 +166,26 @@ function fixture() {
     request,
     gates,
     rows,
+    events,
+    deleteUser: (id: string) => deletedUsers.add(id),
+    setAccountId: (v: string | undefined) => {
+      accountId = v;
+    },
+    setIdentifiers: (
+      v: GooglePlaySubscriptionPurchaseV2["externalAccountIdentifiers"],
+    ) => {
+      identifiers = v ?? {};
+    },
     failVerification: () => {
       verificationFailures = 1;
     },
-    failDb: () => {
+    failDb: (n = 1) => {
+      dbFailures = n;
+    },
+    /** A plain (non-FK) failure fires BEFORE the FK check. */
+    failDbFirst: () => {
       dbFailures = 1;
+      dbErrorFirst = true;
     },
     failRelease: () => {
       releaseFails = true;
@@ -131,7 +212,7 @@ Deno.test("Play verification failure leaves the same message retryable; success 
   const second = await f.handler(f.request());
   assert(second.status === 200, "successful verification acknowledges retry");
   assert(Number(f.rows.length) === 1, "retry must reach the upsert");
-  assert(f.rows[0].user_id === "buyer-a", "verified owner retained");
+  assert(f.rows[0].user_id === BUYER, "verified owner retained");
   const duplicate = await f.handler(f.request());
   assert(
     (await duplicate.json()).reason === "duplicate",
@@ -244,6 +325,161 @@ Deno.test("an uncleared failed gate cannot silently acknowledge the next deliver
   );
 });
 
+Deno.test("YENI-45: deleted buyer (FK 23503) -> unowned row, 200, no deleted id persisted", async () => {
+  const f = fixture();
+  f.deleteUser(BUYER);
+  const res = await f.handler(f.request());
+  assert(res.status === 200, `status ${res.status}`);
+  assert(f.rows.length === 1, "one row written");
+  assert(f.rows[0].user_id === null, "row is unowned");
+  assert(
+    !JSON.stringify(f.rows[0]).includes(BUYER),
+    "deleted id absent from stored row",
+  );
+  assert(
+    !JSON.stringify(f.events).includes(BUYER),
+    "deleted id absent from ledger",
+  );
+  assert(
+    f.events.every((e) => e.fields.outcome !== "error"),
+    "no error ledger row",
+  );
+});
+
+Deno.test("YENI-45: deleted buyer + non-FK write failure -> 500, :error ledger row persists without the deleted id", async () => {
+  const f = fixture();
+  f.deleteUser(BUYER);
+  f.failDbFirst();
+  const res = await f.handler(f.request());
+  assert(res.status === 500, `status ${res.status}`);
+  assert(!f.gates.has("message-a"), "gate released");
+  const err = f.events.find((e) => e.id === "purchase-a:error");
+  assert(!!err, ":error ledger row persisted");
+  assert(err.fields.userId === null, "ledger user_id null");
+  assert(
+    !JSON.stringify(f.events).toLowerCase().includes(BUYER),
+    "deleted id in no field of any ledger row",
+  );
+  assert(
+    (err.fields.redrivePayload as { user_id: unknown }).user_id === null,
+    "redrive_payload.user_id null",
+  );
+});
+
+Deno.test("YENI-45: insertLedgerRow redacts redrive_payload and detail on the NULL rewrite", async () => {
+  const id = "11111111-1111-1111-1111-111111111111";
+  const stored: Record<string, unknown>[] = [];
+  const res = await insertLedgerRow((r: Record<string, unknown>) => {
+    if (r.user_id) {
+      return Promise.resolve({ error: { code: "23503", message: "fk" } });
+    }
+    stored.push(r);
+    return Promise.resolve({ error: null });
+  }, {
+    user_id: id as string | null,
+    redrive_payload: {
+      user_id: id,
+      original_transaction_id: "tok-1",
+      raw_payload: { token: id.toUpperCase(), nested: [id] },
+    },
+    detail: { message: id, n: 1 },
+  });
+  assert(res.error === null, "rewrite succeeded");
+  assert(stored.length === 1, "one stored row");
+  const row = stored[0] as {
+    user_id: unknown;
+    redrive_payload: { user_id: unknown; original_transaction_id: string };
+    detail: { n: number };
+  };
+  assert(row.user_id === null, "top-level null");
+  assert(row.redrive_payload.user_id === null, "redrive user_id null");
+  assert(row.redrive_payload.original_transaction_id === "tok-1", "kept");
+  assert(row.detail.n === 1, "unrelated detail kept");
+  assert(
+    !JSON.stringify(row).toLowerCase().includes(id),
+    "deleted id (any case) in no field",
+  );
+});
+
+Deno.test("YENI-45: insertLedgerRow re-writes NULL once on 23503 only", async () => {
+  const seen: (string | null)[] = [];
+  const ok = await insertLedgerRow((r: { user_id: string | null }) => {
+    seen.push(r.user_id);
+    return Promise.resolve({
+      error: r.user_id ? { code: "23503", message: "fk" } : null,
+    });
+  }, { user_id: "buyer-a" });
+  assert(ok.error === null, "second attempt succeeds");
+  assert(seen.length === 2 && seen[1] === null, "retried with user_id null");
+
+  let n = 0;
+  const twice = await insertLedgerRow((_r: { user_id: string | null }) => {
+    n++;
+    return Promise.resolve({ error: { code: "23503", message: "fk" } });
+  }, { user_id: "buyer-a" });
+  assert(twice.error?.code === "23503" && n === 2, "second 23503 returned");
+
+  let m = 0;
+  const other = await insertLedgerRow((_r: { user_id: string | null }) => {
+    m++;
+    return Promise.resolve({ error: { code: "23505", message: "dup" } });
+  }, { user_id: "buyer-a" });
+  assert(other.error?.code === "23505" && m === 1, "non-FK not retried");
+
+  assert(
+    upsertErrorFromDb({ message: "m", code: "23503" })?.kind ===
+      "fk_owner_missing",
+    "23503 maps to fk_owner_missing",
+  );
+  assert(
+    upsertErrorFromDb({ message: "fk_owner_missing", code: "23505" })?.kind ===
+      undefined,
+    "other codes do not map",
+  );
+  assert(upsertErrorFromDb(null) === null, "no error stays null");
+});
+
+Deno.test("YENI-45: redelivery of a deleted buyer's message does not loop", async () => {
+  const f = fixture();
+  f.deleteUser(BUYER);
+  assert((await f.handler(f.request())).status === 200, "first delivery");
+  const again = await f.handler(f.request());
+  assert(again.status === 200, "second delivery 200");
+  assert((await again.json()).reason === "duplicate", "deduplicated");
+  // Even with the gate lost (new message id) the NULL write is idempotent.
+  assert(
+    (await f.handler(f.request("message-b"))).status === 200,
+    "fresh message id 200",
+  );
+  assert(f.rows.every((r) => r.user_id === null), "all writes unowned");
+});
+
+Deno.test("YENI-45: failing NULL retry keeps 500 + release and never records the deleted id", async () => {
+  const f = fixture();
+  f.deleteUser(BUYER);
+  f.failDb();
+  const res = await f.handler(f.request());
+  assert(res.status === 500, `status ${res.status}`);
+  assert(!f.gates.has("message-a"), "gate released for store retry");
+  const err = f.events.find((e) => e.fields.outcome === "error");
+  assert(!!err, "error ledger row written");
+  assert(err.fields.userId === null, "ledger user_id null");
+  assert(
+    !JSON.stringify(err.fields.redrivePayload).includes(BUYER),
+    "redrive_payload free of deleted id",
+  );
+});
+
+Deno.test("YENI-45: non-FK failure keeps old behaviour (500, release, owner kept)", async () => {
+  const f = fixture();
+  f.failDb();
+  const res = await f.handler(f.request());
+  assert(res.status === 500, `status ${res.status}`);
+  assert(!f.gates.has("message-a"), "gate released");
+  const err = f.events.find((e) => e.fields.outcome === "error");
+  assert(err?.fields.userId === BUYER, "owner retained on plain failure");
+});
+
 Deno.test("current SubscriptionPurchaseV2 preserves its line-item successful order for restore", async () => {
   const f = fixture();
   f.useModernOrder();
@@ -259,4 +495,63 @@ Deno.test("current SubscriptionPurchaseV2 preserves its line-item successful ord
     f.rows[0].original_transaction_id === "purchase-a",
     "purchase token lineage preserved",
   );
+});
+
+Deno.test("non-UUID account id is unattributed: 200, null user_id, no retry loop", async () => {
+  for (const bad of ["buyer-a", "'; drop table subscriptions; --"]) {
+    const f = fixture();
+    f.setAccountId(bad);
+    const response = await f.handler(f.request());
+    assert(response.status === 200, `${bad} must not cause a 500`);
+    assert(f.rows.length === 1, "entitlement row still written");
+    assert(f.rows[0].user_id === null, `${bad} must not become user_id`);
+    assert(
+      f.events.some((e) => e.outcome === "unattributed"),
+      "event recorded as unattributed",
+    );
+    assert(
+      !f.events.some((e) => e.outcome === "applied"),
+      "never recorded as applied",
+    );
+  }
+});
+
+// YENI-68: the webhook reads the owner exactly as /verify does
+// (googlePurchaseOwner): obfuscatedExternalAccountId only, lower-cased.
+Deno.test("valid UUID account id is applied and lower-cased (same as /verify)", async () => {
+  for (const good of [BUYER, BUYER.toUpperCase()]) {
+    const f = fixture();
+    f.setAccountId(good);
+    const response = await f.handler(f.request());
+    assert(response.status === 200, "verified event");
+    assert(f.rows[0].user_id === BUYER, "owner lower-cased");
+    assert(
+      f.events.some((e) => e.outcome === "applied"),
+      "event recorded as applied",
+    );
+  }
+});
+
+Deno.test("YENI-68: externalAccountId alone does not attribute the purchase (/verify refuses it too)", async () => {
+  const f = fixture();
+  f.setIdentifiers({ externalAccountId: BUYER });
+  const response = await f.handler(f.request());
+  assert(response.status === 200, "no retry loop");
+  assert(f.rows.length === 1, "entitlement row still written");
+  assert(f.rows[0].user_id === null, "externalAccountId is not an owner");
+  assert(
+    f.events.some((e) => e.outcome === "unattributed"),
+    "event recorded as unattributed",
+  );
+});
+
+Deno.test("YENI-68: obfuscatedExternalAccountId wins over a different externalAccountId", async () => {
+  const other = "9a8b7c6d-5e4f-4a3b-8c2d-1e0f9a8b7c6d";
+  const f = fixture();
+  f.setIdentifiers({
+    obfuscatedExternalAccountId: BUYER.toUpperCase(),
+    externalAccountId: other,
+  });
+  await f.handler(f.request());
+  assert(f.rows[0].user_id === BUYER, "obfuscated id, lower-cased");
 });

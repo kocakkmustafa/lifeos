@@ -39,6 +39,7 @@ class _InjectedLegacyResult extends Fake implements AccountDeletionService {
 
   @override
   Future<AccountDeletionReceipt> deleteAccountAndWipe({
+    bool afterFreshSignIn = false,
     String? idempotencyKeyOverride,
     Directory? documentsDir,
   }) async {

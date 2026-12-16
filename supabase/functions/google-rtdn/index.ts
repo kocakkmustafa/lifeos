@@ -22,12 +22,27 @@
 //   - Service auth:    https://developers.google.com/identity/protocols/oauth2/service-account
 
 import { createClient } from "npm:@supabase/supabase-js@2.45.4";
-import * as jose from "https://deno.land/x/jose@v5.9.6/index.ts";
+import * as jose from "npm:jose@5.9.6";
 
 import { serviceKeyFor } from "../_shared/service_key.ts";
 import type { GoogleServiceAccountKey } from "../_shared/types.ts";
-import { createRtdnHandler } from "./handler.ts";
+import {
+  createRtdnHandler,
+  insertLedgerRow,
+  upsertErrorFromWrite,
+} from "./handler.ts";
 import { createPushOidcVerifier } from "./oidc.ts";
+import {
+  type SubscriptionsDb,
+  writeSubscription,
+} from "./subscription_write.ts";
+import { isVerifyPath, sessionUserFrom } from "../_shared/user_auth.ts";
+import { storeTimeout } from "../_shared/store_http.ts";
+import {
+  acknowledgeSubscription,
+  createGoogleVerifyHandler,
+  type ExistingGoogleRow,
+} from "./purchase_verify.ts";
 
 const GOOGLE_PLAY_PACKAGE_NAME = Deno.env.get("GOOGLE_PLAY_PACKAGE_NAME") ??
   "com.mustafakaankocak.lifeos";
@@ -73,29 +88,85 @@ const verifyPushOidc = createPushOidcVerifier({
 
 // ─── HTTP entry point ────────────────────────────────────────────────────────
 
-Deno.serve(createRtdnHandler({
+const fetchPurchase = async (purchaseToken: string) => {
+  const accessToken = await getGoogleAccessToken();
+  return await fetchSubscriptionPurchaseV2(
+    accessToken,
+    GOOGLE_PLAY_PACKAGE_NAME,
+    purchaseToken,
+  );
+};
+const upsertSubscription = async (
+  row: import("../_shared/types.ts").SubscriptionRow,
+) => {
+  const supabase = createClient(SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, {
+    auth: { persistSession: false },
+  });
+  // writeSubscription passes the Postgres error through with its `code`; a
+  // 23503 (owner deleted from auth) becomes kind "fk_owner_missing" (YENİ-45);
+  // a row bound to another user becomes kind "owner_conflict" (YENI-74).
+  const out = await writeSubscription(
+    supabase as unknown as SubscriptionsDb,
+    row,
+  );
+  return { error: upsertErrorFromWrite(out) };
+};
+
+const webhook = createRtdnHandler({
   packageName: GOOGLE_PLAY_PACKAGE_NAME,
   verifyPushOidc,
-  fetchPurchase: async (purchaseToken) => {
-    const accessToken = await getGoogleAccessToken();
-    return await fetchSubscriptionPurchaseV2(
-      accessToken,
-      GOOGLE_PLAY_PACKAGE_NAME,
-      purchaseToken,
-    );
-  },
-  upsertSubscription: async (row) => {
-    const supabase = createClient(SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, {
-      auth: { persistSession: false },
-    });
-    const { error } = await supabase.from("subscriptions")
-      .upsert(row, { onConflict: "store,original_transaction_id" });
-    return { error };
-  },
+  fetchPurchase,
+  upsertSubscription,
   recordEvent: recordWebhookEvent,
   releaseEvent: deleteWebhookEvent,
   completeEvent: completeWebhookEvent,
-}));
+});
+
+// LIFE-182: `<function url>/verify` is the signed-in user's purchase check. The
+// platform keeps verify_jwt=false (the Pub/Sub push has no Supabase JWT), so
+// this route demands the user's session JWT in code (_shared/user_auth.ts).
+const verifyPurchase = createGoogleVerifyHandler({
+  getUser: async (jwt) => {
+    const supabase = createClient(SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, {
+      auth: { persistSession: false },
+    });
+    return sessionUserFrom(await supabase.auth.getUser(jwt));
+  },
+  fetchPurchase,
+  findOwner: async (purchaseToken) => {
+    const supabase = createClient(SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, {
+      auth: { persistSession: false },
+    });
+    // LIFE-192 slice 2: one read-only RPC (migration 20261216400000), not a
+    // table SELECT; it returns the same nine columns this read selected.
+    const { data, error } = await supabase
+      .rpc("store_subscription_lookup", {
+        p_store: "google",
+        p_otid: purchaseToken,
+      })
+      .maybeSingle<ExistingGoogleRow>();
+    // Fail closed: if ownership cannot be read, do not write.
+    if (error) {
+      if ((error as { code?: string }).code === "PGRST202") {
+        console.error(
+          "google-rtdn: lookup RPC missing (PGRST202): apply migration 20261216400000_store_subscription_lookup first",
+        );
+      }
+      throw new Error(`existing_lookup_failed: ${error.message}`);
+    }
+    return data;
+  },
+  upsertSubscription,
+  acknowledge: async (productId, purchaseToken) =>
+    acknowledgeSubscription(
+      await getGoogleAccessToken(),
+      GOOGLE_PLAY_PACKAGE_NAME,
+      productId,
+      purchaseToken,
+    ),
+});
+
+Deno.serve((req) => isVerifyPath(req) ? verifyPurchase(req) : webhook(req));
 
 // ─── Google Play Developer API ───────────────────────────────────────────────
 
@@ -142,6 +213,7 @@ async function getGoogleAccessToken(): Promise<string> {
       grant_type: "urn:ietf:params:oauth:grant-type:jwt-bearer",
       assertion: jwt,
     }),
+    signal: storeTimeout(),
   });
 
   if (!res.ok) {
@@ -196,6 +268,7 @@ async function fetchSubscriptionPurchaseV2(
 
   const res = await fetch(url, {
     headers: { authorization: `Bearer ${accessToken}` },
+    signal: storeTimeout(),
   });
 
   if (!res.ok) {
@@ -255,28 +328,52 @@ async function recordWebhookEvent(
     const supabase = createClient(SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, {
       auth: { persistSession: false },
     });
-    const { error } = await supabase.from("webhook_events").insert({
-      store,
-      event_id: eventId,
-      user_id: fields?.userId ?? null,
-      original_transaction_id: fields?.originalTransactionId ?? null,
-      notification_type: fields?.notificationType ?? null,
-      outcome: fields?.outcome ?? "processing",
-      environment: fields?.environment ?? null,
-      detail: fields?.detail ?? null,
-      redrive_payload: fields?.redrivePayload ?? null,
-    });
+    // webhook_events.user_id is an FK too: a deleted owner is re-written NULL.
+    const { error } = await insertLedgerRow(
+      (r) =>
+        supabase.rpc("webhook_event_insert", {
+          p_store: r.store,
+          p_event_id: r.event_id,
+          p_user_id: r.user_id,
+          p_original_transaction_id: r.original_transaction_id,
+          p_notification_type: r.notification_type,
+          p_outcome: r.outcome,
+          p_environment: r.environment,
+          p_detail: r.detail,
+          p_redrive_payload: r.redrive_payload,
+        }),
+      {
+        store,
+        event_id: eventId,
+        user_id: fields?.userId ?? null,
+        original_transaction_id: fields?.originalTransactionId ?? null,
+        notification_type: fields?.notificationType ?? null,
+        outcome: fields?.outcome ?? "processing",
+        environment: fields?.environment ?? null,
+        detail: fields?.detail ?? null,
+        redrive_payload: fields?.redrivePayload ?? null,
+      },
+    );
     if (!error) return "new";
     // 23505 = unique_violation → already seen.
     if ((error as { code?: string }).code === "23505") {
       if (fields) return "duplicate"; // audit lineage record, not delivery gate
       const { data: existing, error: readError } = await supabase
-        .from("webhook_events").select("outcome")
-        .eq("store", store).eq("event_id", eventId).maybeSingle();
+        .rpc("webhook_event_outcome", {
+          p_store: store,
+          p_event_id: eventId,
+        });
       if (readError) return "unknown";
       // Old NULL gates and in-flight/error gates did not prove completion.
       // Re-processing is safe because subscription writes are idempotent.
-      return existing?.outcome === "processed" ? "duplicate" : "unknown";
+      return existing === "processed" ? "duplicate" : "unknown";
+    }
+    // PGRST202: the ledger RPC does not exist, i.e. this function was
+    // deployed before its migration (LIFE-192; H1 order: migration first).
+    if ((error as { code?: string }).code === "PGRST202") {
+      console.error(
+        "google-rtdn: ledger RPC missing (PGRST202): apply migration 20261216100000_store_webhook_ledger_rpc first",
+      );
     }
     console.warn("google-rtdn: webhook_events insert warning", error.message);
     return "unknown";
@@ -298,8 +395,10 @@ async function deleteWebhookEvent(
     const supabase = createClient(SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, {
       auth: { persistSession: false },
     });
-    const { error } = await supabase.from("webhook_events").delete()
-      .eq("store", store).eq("event_id", eventId);
+    const { error } = await supabase.rpc("webhook_event_release", {
+      p_store: store,
+      p_event_id: eventId,
+    });
     if (error) throw error;
   } catch (err) {
     // In-flight/failed gates remain retryable even if deletion is unavailable.
@@ -316,11 +415,11 @@ async function completeWebhookEvent(
     const supabase = createClient(SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, {
       auth: { persistSession: false },
     });
-    const { error } = await supabase.from("webhook_events")
-      .update({ outcome: "processed" }).eq("store", store).eq(
-        "event_id",
-        eventId,
-      );
+    const { error } = await supabase.rpc("webhook_event_settle", {
+      p_store: store,
+      p_event_id: eventId,
+      p_outcome: "processed",
+    });
     if (error) throw error;
   } catch (err) {
     // Entitlement already landed. A future duplicate will safely reprocess

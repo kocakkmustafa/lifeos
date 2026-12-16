@@ -2,6 +2,7 @@ import 'package:meta/meta.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/legacy.dart';
 import 'package:hive_ce/hive.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:uuid/uuid.dart';
 
 import 'package:lifeos/core/storage/hive_service.dart';
@@ -13,8 +14,11 @@ import 'package:lifeos/domain/ai/memory_fact.dart';
 ///
 /// Capacity is bounded so the prompt budget stays predictable — when the cap
 /// is exceeded the lowest-confidence, least-recently-used fact is evicted.
-/// Soft-deleted facts are retained for [_softDeleteRetention] days so the
-/// audit trail covers the user's right-to-be-forgotten request.
+/// Soft-deleted facts are retained for [_softDeleteRetention] days, counted
+/// from the deletion time (`deletedAt`), so the audit trail covers the user's
+/// right-to-be-forgotten request. Legacy tombstones without `deletedAt` get
+/// stamped on the first purge pass and expire 30 days after that. A rejected
+/// derived insight leaves a content-free marker instead (YENİ-61c).
 class MemoryFactsService {
   final _lifetime = PrivateDataLifetime();
   MemoryFactsService() : _readBox = HiveService.aiMemoryFactsBox;
@@ -32,10 +36,27 @@ class MemoryFactsService {
 
   /// Soft-delete retention before hard purge.
   static const Duration _softDeleteRetention = Duration(days: 30);
+  static const Duration _clockSkewTolerance = Duration(days: 1);
 
   static const _uuid = Uuid();
 
   Box<Map>? _box() => _lifetime.isCurrent ? _readBox() : null;
+
+  /// YENİ-61c: every mutation of the memory box runs in this one FIFO queue
+  /// (shared by all instances), so a delete cannot land between the snapshot
+  /// and the writes of another operation and be overwritten. A queued body
+  /// must never call another queued method (it would wait for itself).
+  static Future<void> _queueTail = Future<void>.value();
+
+  Future<T> _serial<T>(Future<T> Function() action) {
+    final result = _queueTail.then((_) => _lifetime.run(action));
+    _queueTail = result.then<void>((_) {}, onError: (Object _) {});
+    return result;
+  }
+
+  /// Soft-deleted copy of [f], stamped with the deletion time.
+  MemoryFact _tombstone(MemoryFact f) =>
+      f.copyWith(deleted: true, deletedAt: DateTime.now().toIso8601String());
 
   /// All non-deleted facts, sorted by `lastUsedAt` desc (most recently
   /// referenced first), tie-breaking by confidence desc.
@@ -66,24 +87,23 @@ class MemoryFactsService {
 
   /// Top [promptInjectionLimit] facts to inject into a Gemini prompt.
   /// Bumps `lastUsedAt` so eviction prefers stale entries.
-  Future<List<MemoryFact>> topForPrompt({int? limit}) =>
-      _lifetime.run(() async {
-        final box = _box();
-        if (box == null) return const [];
-        final picked = all().take(limit ?? promptInjectionLimit).toList();
-        final now = DateTime.now().toIso8601String();
-        for (final fact in picked) {
-          await box.put(fact.id, fact.copyWith(lastUsedAt: now).toMap());
-        }
-        return picked;
-      });
+  Future<List<MemoryFact>> topForPrompt({int? limit}) => _serial(() async {
+    final box = _box();
+    if (box == null) return const [];
+    final picked = all().take(limit ?? promptInjectionLimit).toList();
+    final now = DateTime.now().toIso8601String();
+    for (final fact in picked) {
+      await box.put(fact.id, fact.copyWith(lastUsedAt: now).toMap());
+    }
+    return picked;
+  });
 
   /// Adds (or merges by exact content match) a fact.
   Future<MemoryFact> add({
     required String content,
     String? category,
     double confidence = 1.0,
-  }) => _lifetime.run(() async {
+  }) => _serial(() async {
     final trimmed = content.trim();
     if (trimmed.isEmpty) {
       throw ArgumentError('Memory fact content cannot be empty.');
@@ -132,32 +152,67 @@ class MemoryFactsService {
   /// v2 L-087: dönüş YAZMANIN sonucudur — yok sayan çağıran, silinmemiş
   /// bir kaydı 'silindi' gösterir (KVKK silme hakkı sahte onaya döner).
   @useResult
-  Future<bool> delete(String id) => _lifetime.run(() async {
+  Future<bool> delete(String id) => _serial(() async {
     final box = _box();
     if (box == null) return false;
     final raw = box.get(id);
     if (raw == null) return false;
     final existing = MemoryFact.fromMap(raw);
     if (existing.deleted) return false;
-    await box.put(id, existing.copyWith(deleted: true).toMap());
+    await box.put(id, _tombstone(existing).toMap());
     return true;
   });
 
-  /// Hard-purges soft-deleted facts whose deletion is past the retention
-  /// window. Call from a maintenance / login hook.
-  Future<int> purgeExpiredDeletions() => _lifetime.run(() async {
+  /// Hard-purges soft-deleted facts whose deletion ([MemoryFact.deletedAt])
+  /// is past the retention window. Called through [purgeIfDue] (app start and
+  /// end of the insight sync).
+  ///
+  /// Legacy tombstones (deleted before `deletedAt` existed) have an unknown
+  /// deletion time. They are NOT purged on this pass; they are stamped with
+  /// now and purged once the retention passes from then. A missing, unparseable
+  /// or more than 1 day future `deletedAt` is re-stamped the same way.
+  ///
+  /// YENİ-61c: an expired derived tombstone that is not an eviction (user
+  /// delete, memory reset, legacy) is not deleted but rewritten to a
+  /// content-free rejection marker, so [syncDerived] does not bring the
+  /// rejected insight back. Markers are never purged.
+  Future<int> purgeExpiredDeletions() => _serial(() async {
     final box = _box();
     if (box == null) return 0;
     final now = DateTime.now();
     final toRemove = <String>[];
+    final toStamp = <MemoryFact>[];
+    final toMark = <MemoryFact>[];
     for (final raw in box.values) {
       final fact = MemoryFact.fromMap(raw);
-      if (!fact.deleted) continue;
-      final when = DateTime.tryParse(fact.lastUsedAt ?? fact.addedAt);
-      if (when == null) continue;
-      if (now.difference(when) > _softDeleteRetention) {
-        toRemove.add(fact.id);
+      if (!fact.deleted || fact.rejectionMarker) continue;
+      final when = fact.deletedAt == null
+          ? null
+          : DateTime.tryParse(fact.deletedAt!);
+      // A missing, unparseable or future deletedAt (clock skew, restore from
+      // another device) would never expire; re-stamp it with now instead.
+      if (when == null || when.isAfter(now.add(_clockSkewTolerance))) {
+        toStamp.add(fact);
+        continue;
       }
+      if (now.difference(when) > _softDeleteRetention) {
+        // A rejected derived insight keeps a content-free marker so it is
+        // not derived again; an evicted one may come back.
+        if (fact.isDerived && !fact.evicted) {
+          toMark.add(fact);
+        } else {
+          toRemove.add(fact.id);
+        }
+      }
+    }
+    for (final fact in toMark) {
+      await box.put(fact.id, fact.toRejectionMarker().toMap());
+    }
+    for (final fact in toStamp) {
+      await box.put(
+        fact.id,
+        fact.copyWith(deletedAt: now.toIso8601String()).toMap(),
+      );
     }
     for (final id in toRemove) {
       await box.delete(id);
@@ -165,8 +220,43 @@ class MemoryFactsService {
     return toRemove.length;
   });
 
+  /// SharedPreferences key of the last [purgeIfDue] run (a timestamp only).
+  static const String purgeStampKey = 'memory_facts.last_purge_at';
+  static const Duration purgeInterval = Duration(days: 1);
+
+  /// Runs [purgeExpiredDeletions] at most once per [purgeInterval].
+  /// null = not due, or the box is not open (then no stamp is written).
+  /// Overlapping calls (app start and insight sync) share one run.
+  Future<int?> purgeIfDue({DateTime? now}) {
+    final running = _purgeInFlight;
+    if (running != null) return running;
+    final run = _purgeIfDue(
+      now ?? DateTime.now(),
+    ).whenComplete(() => _purgeInFlight = null);
+    _purgeInFlight = run;
+    return run;
+  }
+
+  static Future<int?>? _purgeInFlight;
+
+  Future<int?> _purgeIfDue(DateTime at) async {
+    final prefs = await SharedPreferences.getInstance();
+    final last = DateTime.tryParse(prefs.getString(purgeStampKey) ?? '');
+    // A stamp in the future (clock moved back) does not block the purge.
+    if (last != null &&
+        !last.isAfter(at) &&
+        at.difference(last) < purgeInterval) {
+      return null;
+    }
+    final box = _box();
+    if (box == null || !box.isOpen) return null;
+    final purged = await purgeExpiredDeletions();
+    await prefs.setString(purgeStampKey, at.toIso8601String());
+    return purged;
+  }
+
   /// Updates the content of an existing fact.
-  Future<bool> edit(String id, String newContent) => _lifetime.run(() async {
+  Future<bool> edit(String id, String newContent) => _serial(() async {
     final trimmed = newContent.trim();
     if (trimmed.isEmpty) {
       throw ArgumentError('Memory fact content cannot be empty.');
@@ -176,6 +266,8 @@ class MemoryFactsService {
     final raw = box.get(id);
     if (raw == null) return false;
     final existing = MemoryFact.fromMap(raw);
+    // A tombstone or rejection marker never gets content back.
+    if (existing.deleted) return false;
     await box.put(id, existing.copyWith(content: trimmed).toMap());
     return true;
   });
@@ -186,9 +278,13 @@ class MemoryFactsService {
   /// - Kullanıcının sildiği türetilmiş olgu (soft-delete mezar taşı) geri
   ///   getirilmez.
   /// - Önceden türetilmiş olup artık [derived] içinde olmayan olgu KALICI
-  ///   silinir: kaynağı silinmiş, değişmiş ya da kategorisi kapatılmıştır.
+  ///   silinir: kaynağı silinmiş, değişmiş, kapıdan (FDR + gecikme)
+  ///   geçmiyor ya da kategorisi kapatılmıştır. Mezar taşı bu yolda
+  ///   silinmez (silinme anından [MemoryFact.deletedAt] 30 gün sonra
+  ///   [purgeExpiredDeletions] içeriksiz "reddedildi" işaretine çevirir;
+  ///   işaret kalıcıdır, olgu yeniden yazılmaz).
   /// Kullanıcı olgularına dokunmaz. Kutu açık değilse 0 döner.
-  Future<int> syncDerived(List<MemoryFact> derived) => _lifetime.run(() async {
+  Future<int> syncDerived(List<MemoryFact> derived) => _serial(() async {
     final box = _box();
     if (box == null || !box.isOpen) return 0;
     var changes = 0;
@@ -201,7 +297,8 @@ class MemoryFactsService {
         final existing = MemoryFact.fromMap(raw);
         if (existing.deleted) continue; // kullanıcı reddetti
         if (existing.content == fact.content &&
-            existing.sensitive == fact.sensitive) {
+            existing.sensitive == fact.sensitive &&
+            existing.confidence == fact.confidence) {
           continue;
         }
         await box.put(
@@ -217,9 +314,15 @@ class MemoryFactsService {
       }
       changes++;
     }
+    // Mezar taşı (kullanıcı reddi) burada silinmez: ilişki geçici olarak
+    // kapı dışına düşüp sonra geri gelirse reddedilen olgu yeniden
+    // yazılmasın. Süresi dolan mezar taşı içeriksiz işarete döner (YENİ-61c).
     final stale = [
       for (final raw in box.values)
-        if (raw['derivedKey'] != null && !keep.contains(raw['id'])) raw['id'],
+        if (raw['derivedKey'] != null &&
+            !keep.contains(raw['id']) &&
+            !MemoryFact.fromMap(raw).deleted)
+          raw['id'],
     ];
     for (final id in stale) {
       await box.delete(id);
@@ -230,30 +333,32 @@ class MemoryFactsService {
 
   /// Bir kategori kapatılınca o kategorinin türetilmiş olguları hemen ve
   /// kalıcı silinir (kategori kapalıyken yeniden türetilmez).
-  Future<int> removeDerivedWithSensitive(String sensitive) =>
-      _lifetime.run(() async {
-        final box = _box();
-        if (box == null || !box.isOpen) return 0;
-        final ids = [
-          for (final raw in box.values)
-            if (raw['derivedKey'] != null && raw['sensitive'] == sensitive)
-              raw['id'],
-        ];
-        for (final id in ids) {
-          await box.delete(id);
-        }
-        return ids.length;
-      });
+  Future<int> removeDerivedWithSensitive(String sensitive) => _serial(() async {
+    final box = _box();
+    if (box == null || !box.isOpen) return 0;
+    // YENİ-61c: gizlilik önce. Kapatılan hassas kategorinin reddedilmiş
+    // olguları da iz bırakmadan silinir (işarete çevrilmez: anahtar metrik
+    // adlarını taşır); kategori yeniden açılırsa reddedilen içgörü dönebilir.
+    final ids = [
+      for (final raw in box.values)
+        if (raw['derivedKey'] != null && raw['sensitive'] == sensitive)
+          raw['id'],
+    ];
+    for (final id in ids) {
+      await box.delete(id);
+    }
+    return ids.length;
+  });
 
   /// "Hepsini sıfırla": bütün etkin olgular silinir. Kullanıcı olguları
   /// mevcut soft-delete düzeniyle; türetilmiş olgular mezar taşıyla
   /// işaretlenir ki aynı içgörü kendiliğinden geri gelmesin.
-  Future<int> resetAll() => _lifetime.run(() async {
+  Future<int> resetAll() => _serial(() async {
     final box = _box();
     if (box == null || !box.isOpen) return 0;
     var n = 0;
     for (final fact in _activeFacts(box)) {
-      await box.put(fact.id, fact.copyWith(deleted: true).toMap());
+      await box.put(fact.id, _tombstone(fact).toMap());
       n++;
     }
     return n;
@@ -277,7 +382,11 @@ class MemoryFactsService {
     // new fact and evict enough least-used old candidates to restore the cap.
     final candidates = active.reversed.where((fact) => fact.id != keepId);
     for (final candidate in candidates.take(excess)) {
-      await box.put(candidate.id, candidate.copyWith(deleted: true).toMap());
+      // Not a user rejection: purged after the window, may be derived again.
+      await box.put(
+        candidate.id,
+        _tombstone(candidate).copyWith(evicted: true).toMap(),
+      );
     }
   }
 }

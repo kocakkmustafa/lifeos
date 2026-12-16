@@ -7,6 +7,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:lifeos/core/services/memory_category_preferences.dart';
 import 'package:lifeos/core/services/memory_facts_service.dart';
 import 'package:lifeos/domain/ai/memory_fact.dart';
+import 'package:lifeos/domain/insights/insight_confidence.dart';
 import 'package:lifeos/features/brain/domain/cell.dart';
 import 'package:lifeos/features/brain/domain/correlation_candidate.dart';
 import 'package:lifeos/features/brain/domain/insight_service.dart';
@@ -36,7 +37,8 @@ CrossMetricInsight _ins(
   String b, {
   double r = 0.9,
   int lag = 0,
-  int n = 12,
+  int n = 30,
+  LagTestResult? confidence = _gatedHigh,
 }) => CrossMetricInsight(
   metricA: a,
   metricB: b,
@@ -47,6 +49,28 @@ CrossMetricInsight _ins(
       : CorrelationVerdict.candidate,
   note: '',
   lagDays: lag,
+  confidence: confidence,
+);
+
+/// FDR + gecikme kapısından geçmiş varsayılan sonuç (olgu türetilir).
+const _gatedHigh = LagTestResult(
+  n: 30,
+  lag: 0,
+  status: LagTestStatus.ok,
+  rho: 0.7,
+  p: 0.001,
+  q: 0.001,
+  level: InsightConfidence.high,
+);
+
+LagTestResult _lagRes(InsightConfidence level) => LagTestResult(
+  n: 30,
+  lag: 0,
+  status: LagTestStatus.ok,
+  rho: 0.7,
+  p: 0.001,
+  q: 0.001,
+  level: level,
 );
 
 const _domains = {
@@ -72,7 +96,15 @@ List<MemoryFact> _derive(
 void main() {
   group('deriveInsightFacts', () {
     test('kaynağa bağlı, kanonik İngilizce içerik, kararlı kimlik', () {
-      final f = _derive([_ins('sleep', 'mood', lag: 1, r: -0.88)]).single;
+      final f = _derive([
+        _ins(
+          'sleep',
+          'mood',
+          lag: 1,
+          r: -0.88,
+          confidence: _lagRes(InsightConfidence.high),
+        ),
+      ]).single;
       expect(f.id, 'derived:sleep__mood__lag1');
       expect(f.derivedKey, 'sleep__mood__lag1');
       expect(f.sourceRefs, ['sleep', 'mood']);
@@ -82,6 +114,50 @@ void main() {
       expect(f.content, contains('the next day'));
       expect(f.content, contains('Correlation, not causation'));
       expect(f.confidence, 0.9);
+    });
+
+    test('güven LIFE-106 düzeyinden gelir; ham verdict 0.9 vermez', () {
+      double conf(LagTestResult? c) =>
+          _derive([_ins('sleep', 'mood', confidence: c)]).single.confidence;
+
+      expect(conf(_lagRes(InsightConfidence.high)), 0.9);
+      expect(conf(_lagRes(InsightConfidence.medium)), 0.75);
+      expect(conf(_lagRes(InsightConfidence.low)), 0.6);
+    });
+
+    test('kapıdan geçmeyen ilişkiden olgu türetilmez', () {
+      List<MemoryFact> derive(LagTestResult? c) =>
+          _derive([_ins('sleep', 'mood', confidence: c)]);
+
+      // (a) verdict strong ama FDR sonrası belirsiz.
+      final strongIns = _ins(
+        'sleep',
+        'mood',
+        confidence: _lagRes(InsightConfidence.uncertain),
+      );
+      expect(strongIns.verdict, CorrelationVerdict.strong);
+      expect(_derive([strongIns]), isEmpty);
+      // (b) yetersiz veri.
+      expect(derive(_lagRes(InsightConfidence.insufficient)), isEmpty);
+      // (c) hesaplanmamış güven.
+      expect(derive(null), isEmpty);
+      // (d) status != ok → düzey high olsa da kapıdan geçmez.
+      const bad = LagTestResult(
+        n: 30,
+        lag: 0,
+        status: LagTestStatus.constantSeries,
+        level: InsightConfidence.high,
+      );
+      expect(confidenceWeight(bad), isNull);
+      expect(derive(bad), isEmpty);
+      // Kapıdan geçen yanındaki ilişki yine türetilir.
+      expect(
+        _derive([
+          _ins('steps', 'mood', confidence: null),
+          _ins('sleep', 'mood'),
+        ]).map((f) => f.derivedKey),
+        ['sleep__mood'],
+      );
     });
 
     test('K3: hassas kategoriler varsayılan açık; kapalı kategori atlanır', () {
@@ -143,12 +219,99 @@ void main() {
       },
     );
 
+    test('artık kapıdan geçmeyen ilişkinin eski olgusu eşitlemede kalkar; '
+        'kullanıcı olgusu kalır', () async {
+      await svc.add(content: 'Sleeps better after walks.', category: 'insight');
+      await svc.syncDerived(
+        _derive([_ins('sleep', 'mood'), _ins('steps', 'mood')]),
+      );
+      // Eski sürümün (kapısız, 0.7) yazdığı olgu da kutuda.
+      box.data['derived:study__mood'] = MemoryFact(
+        id: 'derived:study__mood',
+        content: 'old ungated fact',
+        category: 'insight',
+        confidence: 0.7,
+        addedAt: _now.toIso8601String(),
+        derivedKey: 'study__mood',
+        sourceRefs: const ['study', 'mood'],
+      ).toMap();
+      expect(svc.all(), hasLength(4));
+
+      // steps × mood artık FDR sonrası belirsiz; study × mood kapısız.
+      final n = await svc.syncDerived(
+        _derive([
+          _ins('sleep', 'mood'),
+          _ins(
+            'steps',
+            'mood',
+            confidence: _lagRes(InsightConfidence.uncertain),
+          ),
+          _ins('study', 'mood', r: 0.75, confidence: null),
+        ]),
+      );
+      expect(n, 2);
+      expect(svc.all().map((f) => f.derivedKey ?? f.content).toSet(), {
+        'sleep__mood',
+        'Sleeps better after walks.',
+      });
+    });
+
+    test(
+      'mezar taşı, ilişki geçici olarak kapı dışına düşünce silinmez; '
+      'ilişki geri gelince olgu geri gelmez',
+      () async {
+        await svc.syncDerived(_derive([_ins('sleep', 'mood')]));
+        expect(await svc.delete('derived:sleep__mood'), isTrue);
+        // Aile büyüdü, q kötüleşti → bu taramada kapı dışı.
+        await svc.syncDerived(
+          _derive([
+            _ins(
+              'sleep',
+              'mood',
+              confidence: _lagRes(InsightConfidence.uncertain),
+            ),
+          ]),
+        );
+        expect(box.data.containsKey('derived:sleep__mood'), isTrue);
+        // Sonraki taramada yeniden geçiyor.
+        expect(await svc.syncDerived(_derive([_ins('sleep', 'mood')])), 0);
+        expect(svc.all(), isEmpty);
+      },
+    );
+
     test('kullanıcının sildiği türetilmiş olgu geri gelmez', () async {
       await svc.syncDerived(_derive([_ins('sleep', 'mood')]));
       expect(await svc.delete('derived:sleep__mood'), isTrue);
       await svc.syncDerived(_derive([_ins('sleep', 'mood', r: 0.95)]));
       expect(svc.all(), isEmpty);
     });
+
+    test(
+      'aynı içerik + farklı güven → yeniden yazılır; aynı güven → 0',
+      () async {
+        final low = _lagRes(InsightConfidence.low);
+        final high = _lagRes(InsightConfidence.high);
+        await svc.syncDerived(
+          _derive([_ins('sleep', 'mood', confidence: low)]),
+        );
+        final addedAt = svc.all().single.addedAt;
+        expect(svc.all().single.confidence, 0.6);
+        expect(
+          await svc.syncDerived(
+            _derive([_ins('sleep', 'mood', confidence: low)]),
+          ),
+          0,
+        );
+        expect(
+          await svc.syncDerived(
+            _derive([_ins('sleep', 'mood', confidence: high)]),
+          ),
+          1,
+        );
+        expect(svc.all().single.confidence, 0.9);
+        expect(svc.all().single.addedAt, addedAt);
+      },
+    );
 
     test('değişmeyen olgu yeniden yazılmaz; değişen güncellenir', () async {
       await svc.syncDerived(_derive([_ins('sleep', 'mood')]));

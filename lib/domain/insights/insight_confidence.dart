@@ -10,7 +10,7 @@
 ///
 /// Kurallar (Rust ile aynı; tek doğruluk kaynağı bu sabitler ve açıklamalar):
 /// - İki seri yerel gün anahtarıyla (`YYYY-MM-DD`) hizalanır. Gecikme
-///   L ∈ {0,1,2}: x'in günü d ile y'nin günü d+L eşleşir; yalnız iki
+///   L ∈ {0,…,7}: x'in günü d ile y'nin günü d+L eşleşir; yalnız iki
 ///   seride de gözlem olan günler sayılır (n = eşleşen gün sayısı).
 /// - n < [kMinConfidenceDays] → "yetersiz veri": ρ/p/q/güven YOK, yalnız n.
 /// - Eşleşen serilerden biri sabitse (sıralar eşit) ρ tanımsızdır →
@@ -42,8 +42,8 @@ const double kHighConfidenceQ = 0.01;
 const double kMediumConfidenceQ = 0.05;
 const double kLowConfidenceQ = 0.10;
 
-/// Taranan gecikmeler (gün).
-const List<int> kInsightLags = <int>[0, 1, 2];
+/// Taranan gecikmeler (gün): aynı gün + 7 güne kadar (LIFE-119).
+const List<int> kInsightLags = <int>[0, 1, 2, 3, 4, 5, 6, 7];
 
 enum InsightConfidence {
   insufficient('insufficient'),
@@ -384,4 +384,25 @@ List<LagTestResult> applyFdr(List<LagTestResult> tests) {
     out[okIdx[k]] = tests[okIdx[k]]._withQ(qs[k]);
   }
   return out;
+}
+
+/// [InsightConfidence.high] düzeyinin sayısal ağırlığı.
+const double kHighConfidenceWeight = 0.9;
+
+/// [InsightConfidence.medium] düzeyinin sayısal ağırlığı.
+const double kMediumConfidenceWeight = 0.75;
+
+/// [InsightConfidence.low] düzeyinin sayısal ağırlığı.
+const double kLowConfidenceWeight = 0.6;
+
+/// LIFE-106 düzeyinin sayısal ağırlığı; kenar ve hafıza olgusunun ortak
+/// eşlemesi. null = ilişki FDR + gecikme kapısından geçmedi.
+double? confidenceWeight(LagTestResult? result) {
+  if (result == null || result.status != LagTestStatus.ok) return null;
+  return switch (result.level) {
+    InsightConfidence.high => kHighConfidenceWeight,
+    InsightConfidence.medium => kMediumConfidenceWeight,
+    InsightConfidence.low => kLowConfidenceWeight,
+    InsightConfidence.uncertain || InsightConfidence.insufficient => null,
+  };
 }

@@ -959,6 +959,32 @@ abstract class AppLocalizations {
     Object lowMean,
   );
 
+  /// Insight sentence for a lagged (2 to 7 days later) positive association. Never implies causation.
+  ///
+  /// In en, this message translates to:
+  /// **'After a day with higher \"{a}\", \"{b}\" tends to be higher {days} days later.'**
+  String brainInsightSentenceLaterPositive(Object a, Object b, int days);
+
+  /// Insight sentence for a lagged (2 to 7 days later) negative association. Never implies causation.
+  ///
+  /// In en, this message translates to:
+  /// **'After a day with higher \"{a}\", \"{b}\" tends to be lower {days} days later.'**
+  String brainInsightSentenceLaterNegative(Object a, Object b, int days);
+
+  /// Median split for a lagged pattern 2 to 7 days later: earlier-day a vs later-day b.
+  ///
+  /// In en, this message translates to:
+  /// **'After higher \"{a}\" days (n={highDays}): \"{b}\" {days} days later averaged {highMean} · after lower days (n={lowDays}): {lowMean}.'**
+  String brainInsightDetailSplitLater(
+    Object a,
+    Object b,
+    int days,
+    Object highDays,
+    Object highMean,
+    Object lowDays,
+    Object lowMean,
+  );
+
   /// Honest insufficient-data note: how many more shared days a candidate pair needs. No insight is claimed.
   ///
   /// In en, this message translates to:
@@ -2435,6 +2461,144 @@ abstract class AppLocalizations {
   /// **'TODAY\'S PHASE'**
   String get brainCycleTodaysPhase;
 
+  /// Blood test: caption with the date of the latest test.
+  ///
+  /// In en, this message translates to:
+  /// **'Latest test · {date}'**
+  String saglikDetayStringsBloodLastTest(String date);
+
+  /// Blood test: word after the count of values.
+  ///
+  /// In en, this message translates to:
+  /// **'values'**
+  String get saglikDetayStringsBloodValuesWord;
+
+  /// Blood test: reference range of a value.
+  ///
+  /// In en, this message translates to:
+  /// **'reference {low}–{high} {unit}'**
+  String saglikDetayStringsBloodReference(String low, String high, String unit);
+
+  /// Blood test: heading for the selected value.
+  ///
+  /// In en, this message translates to:
+  /// **'This value'**
+  String get saglikDetayStringsThisValue;
+
+  /// Blood test: tag advising to consult a doctor.
+  ///
+  /// In en, this message translates to:
+  /// **'Talk to a doctor'**
+  String get saglikDetayStringsConsultTag;
+
+  /// Recovery screen: hero label for today.
+  ///
+  /// In en, this message translates to:
+  /// **'Recovery · today'**
+  String get saglikDetayStringsRecoveryToday;
+
+  /// Recovery screen: factors section label.
+  ///
+  /// In en, this message translates to:
+  /// **'Factors'**
+  String get saglikDetayStringsFactors;
+
+  /// Recovery screen: empty state body.
+  ///
+  /// In en, this message translates to:
+  /// **'Recovery appears here once sleep, HRV or heart-rate data is available.'**
+  String get saglikDetayStringsRecoveryEmptyBody;
+
+  /// Stress screen: shown when there are no daily entries.
+  ///
+  /// In en, this message translates to:
+  /// **'No stress entries yet.'**
+  String get saglikDetayStringsStressDailyEmpty;
+
+  /// Health analysis: hero label.
+  ///
+  /// In en, this message translates to:
+  /// **'Analysis · latest'**
+  String get saglikDetayStringsAnalysisHeroLabel;
+
+  /// Health analysis: hero caption with performance and nutrition/metabolic insight counts.
+  ///
+  /// In en, this message translates to:
+  /// **'{perf} performance · {def} nutrition and metabolic'**
+  String saglikDetayStringsAnalysisHeroCaption(int perf, int def);
+
+  /// Health analysis: word after the insight count.
+  ///
+  /// In en, this message translates to:
+  /// **'insights'**
+  String get saglikDetayStringsAnalysisCountWord;
+
+  /// Insight severity: alert.
+  ///
+  /// In en, this message translates to:
+  /// **'Alert'**
+  String get saglikDetayStringsSeverityAlert;
+
+  /// Insight severity: warning.
+  ///
+  /// In en, this message translates to:
+  /// **'Attention'**
+  String get saglikDetayStringsSeverityWarning;
+
+  /// Insight severity: nudge.
+  ///
+  /// In en, this message translates to:
+  /// **'Suggestion'**
+  String get saglikDetayStringsSeverityNudge;
+
+  /// Insight severity: info.
+  ///
+  /// In en, this message translates to:
+  /// **'Info'**
+  String get saglikDetayStringsSeverityInfo;
+
+  /// My program: training tab.
+  ///
+  /// In en, this message translates to:
+  /// **'Training'**
+  String get saglikDetayStringsProgramTrainingTab;
+
+  /// My program: nutrition tab.
+  ///
+  /// In en, this message translates to:
+  /// **'Nutrition'**
+  String get saglikDetayStringsProgramNutritionTab;
+
+  /// My program: medication tab.
+  ///
+  /// In en, this message translates to:
+  /// **'Meds'**
+  String get saglikDetayStringsProgramMedsTab;
+
+  /// My program: routine tab.
+  ///
+  /// In en, this message translates to:
+  /// **'Routine'**
+  String get saglikDetayStringsProgramRoutineTab;
+
+  /// My program: note that the screen is read-only.
+  ///
+  /// In en, this message translates to:
+  /// **'This screen shows your saved program. Changing it by chat is coming soon.'**
+  String get saglikDetayStringsProgramReadOnlyNote;
+
+  /// My program: active status.
+  ///
+  /// In en, this message translates to:
+  /// **'Active'**
+  String get saglikDetayStringsProgramActive;
+
+  /// My program: paused status.
+  ///
+  /// In en, this message translates to:
+  /// **'Paused'**
+  String get saglikDetayStringsProgramPaused;
+
   /// No description provided for @brainCycleEdit.
   ///
   /// In en, this message translates to:
@@ -3298,6 +3462,216 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'TODAY\'S ACTIVITY'**
   String get educationTaskDetailTodayActivity;
+
+  /// Sleep screen: title.
+  ///
+  /// In en, this message translates to:
+  /// **'Sleep details'**
+  String get saglikStringsSleepDetail;
+
+  /// Sleep screen: week range tab.
+  ///
+  /// In en, this message translates to:
+  /// **'Week'**
+  String get saglikStringsWeek;
+
+  /// Sleep screen: month range tab.
+  ///
+  /// In en, this message translates to:
+  /// **'Month'**
+  String get saglikStringsMonth;
+
+  /// Sleep screen: average label for the chosen range.
+  ///
+  /// In en, this message translates to:
+  /// **'Last {days} nights · average'**
+  String saglikStringsSleepAvgLabel(int days);
+
+  /// Sleep screen: best night label.
+  ///
+  /// In en, this message translates to:
+  /// **'Best'**
+  String get saglikStringsSleepBest;
+
+  /// Sleep screen: shortest night label.
+  ///
+  /// In en, this message translates to:
+  /// **'Shortest'**
+  String get saglikStringsSleepShortest;
+
+  /// Sleep screen: chart title for the chosen range.
+  ///
+  /// In en, this message translates to:
+  /// **'Last {days} nights'**
+  String saglikStringsSleepChartTitle(int days);
+
+  /// Sleep screen: chart target note (7 hours).
+  ///
+  /// In en, this message translates to:
+  /// **'target 7 h'**
+  String get saglikStringsSleepTarget7;
+
+  /// Sleep screen: last night heading.
+  ///
+  /// In en, this message translates to:
+  /// **'Last night'**
+  String get saglikStringsLastNight;
+
+  /// Sleep screen: total sleep label.
+  ///
+  /// In en, this message translates to:
+  /// **'Time asleep'**
+  String get saglikStringsSleepTotal;
+
+  /// Sleep screen: time in bed label.
+  ///
+  /// In en, this message translates to:
+  /// **'In bed'**
+  String get saglikStringsSleepInBed;
+
+  /// Sleep screen: awake time label.
+  ///
+  /// In en, this message translates to:
+  /// **'Awake'**
+  String get saglikStringsSleepAwake;
+
+  /// Sleep screen: date of the last record (day.month in Turkish, month/day in English).
+  ///
+  /// In en, this message translates to:
+  /// **'Last record · {month}/{day}'**
+  String saglikStringsLastRecordOf(int day, int month);
+
+  /// Sleep screen: sleep efficiency label.
+  ///
+  /// In en, this message translates to:
+  /// **'Efficiency'**
+  String get saglikStringsSleepEfficiency;
+
+  /// Sleep screen: empty state.
+  ///
+  /// In en, this message translates to:
+  /// **'No sleep records yet. You can tell the chat.'**
+  String get saglikStringsSleepEmpty;
+
+  /// Sleep screen: insight when average sleep is below the target.
+  ///
+  /// In en, this message translates to:
+  /// **'Your average sleep this period is {pct}% below your target.'**
+  String saglikStringsSleepInsightBelow(int pct);
+
+  /// Sleep screen: insight when average sleep meets the target.
+  ///
+  /// In en, this message translates to:
+  /// **'The average of {nights} recorded nights is at or above your target.'**
+  String saglikStringsSleepInsightMeets(int nights);
+
+  /// Short unit for hours.
+  ///
+  /// In en, this message translates to:
+  /// **'h'**
+  String get saglikStringsHourUnit;
+
+  /// Short unit for minutes.
+  ///
+  /// In en, this message translates to:
+  /// **'min'**
+  String get saglikStringsMinUnit;
+
+  /// Generic empty text: no data yet.
+  ///
+  /// In en, this message translates to:
+  /// **'No data yet.'**
+  String get saglikStringsNoData;
+
+  /// Stress screen: factors section label.
+  ///
+  /// In en, this message translates to:
+  /// **'Factors'**
+  String get saglikStringsStressFactors;
+
+  /// Stress screen: note on how the score handles missing inputs.
+  ///
+  /// In en, this message translates to:
+  /// **'The score uses data from your device and records only; missing factors count with a default value.'**
+  String get saglikStringsStressNoInputsNote;
+
+  /// Medication: taken status.
+  ///
+  /// In en, this message translates to:
+  /// **'Taken'**
+  String get saglikStringsMedsTaken;
+
+  /// Medication: pending status.
+  ///
+  /// In en, this message translates to:
+  /// **'Pending'**
+  String get saglikStringsMedsPending;
+
+  /// Medication screen: empty state.
+  ///
+  /// In en, this message translates to:
+  /// **'No medication or supplement plan for today.'**
+  String get saglikStringsMedsEmpty;
+
+  /// Nutrition screen: empty state.
+  ///
+  /// In en, this message translates to:
+  /// **'No meal plan for today.'**
+  String get saglikStringsMealsEmpty;
+
+  /// Water screen: hero label for today.
+  ///
+  /// In en, this message translates to:
+  /// **'Water · today'**
+  String get saglikStringsWaterToday;
+
+  /// Water screen: empty state.
+  ///
+  /// In en, this message translates to:
+  /// **'No water records for today yet.'**
+  String get saglikStringsWaterEmpty;
+
+  /// Water screen: heading of today's records.
+  ///
+  /// In en, this message translates to:
+  /// **'Today\'s records'**
+  String get saglikStringsWaterLogs;
+
+  /// Water screen: daily goal in millilitres.
+  ///
+  /// In en, this message translates to:
+  /// **'Goal {ml} ml'**
+  String saglikStringsWaterGoal(int ml);
+
+  /// Workout screen: rest day text.
+  ///
+  /// In en, this message translates to:
+  /// **'Today is a rest day.'**
+  String get saglikStringsWorkoutRest;
+
+  /// Workout screen: heading of today's program.
+  ///
+  /// In en, this message translates to:
+  /// **'Today\'s program'**
+  String get saglikStringsProgramToday;
+
+  /// Cardio screen: empty state.
+  ///
+  /// In en, this message translates to:
+  /// **'No cardio plan for today.'**
+  String get saglikStringsCardioEmpty;
+
+  /// Stretch screen: empty state.
+  ///
+  /// In en, this message translates to:
+  /// **'No stretch plan for today.'**
+  String get saglikStringsStretchEmpty;
+
+  /// Generic confirmation button label.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get saglikStringsDone;
 
   /// No description provided for @educationTaskDetailHistoryProgress.
   ///
@@ -22757,6 +23131,18 @@ abstract class AppLocalizations {
   /// **'The previous result for this text is unknown, so it cannot be sent again. Your text is kept. Contact support for a review or add the record manually.'**
   String get aiGatewayNotRetryable;
 
+  /// No description provided for @aiGatewayModelRefused.
+  ///
+  /// In en, this message translates to:
+  /// **'AI did not answer this request. Your text is kept.'**
+  String get aiGatewayModelRefused;
+
+  /// No description provided for @aiGatewayModelOutputInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'The AI\'s reply could not be used. Your text is kept; you can try again later.'**
+  String get aiGatewayModelOutputInvalid;
+
   /// No description provided for @supportSummaryTitle.
   ///
   /// In en, this message translates to:
@@ -22828,6 +23214,48 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Resume entry'**
   String get financeManualResumeButton;
+
+  /// LIFE-181: title of the dialog shown when account deletion needs a fresh sign-in (the last sign-in is older than 10 minutes).
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in again for your security'**
+  String get settingsReauthTitle;
+
+  /// LIFE-181: body of the fresh sign-in dialog during account deletion. Keep the 10-minute limit; no account details.
+  ///
+  /// In en, this message translates to:
+  /// **'To delete your account, your last sign-in must be from the past 10 minutes. Sign in again with this account. Your account has not been deleted.'**
+  String get settingsReauthBody;
+
+  /// LIFE-181: button that opens the existing sign-in screen during account deletion.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in again'**
+  String get settingsReauthButton;
+
+  /// LIFE-181: screen-reader label of the sign-in-again button.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in again to continue deleting your account'**
+  String get settingsReauthButtonSemantics;
+
+  /// LIFE-181: message when the user closes the fresh sign-in; deletion did not continue.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign-in was not completed. Your account has not been deleted.'**
+  String get settingsReauthCancelled;
+
+  /// LIFE-181: message when the fresh sign-in used another account; deletion stopped.
+  ///
+  /// In en, this message translates to:
+  /// **'You signed in with a different account, so deletion did not continue. No account was deleted.'**
+  String get settingsReauthOtherAccount;
+
+  /// LIFE-181: message when the server still asks for a fresh sign-in after one; the app does not loop.
+  ///
+  /// In en, this message translates to:
+  /// **'Your sign-in could not be confirmed as recent. Your account has not been deleted. Please try again.'**
+  String get settingsReauthStillRequired;
 
   /// Only for AccountOwnerPurgeUnavailable preflight rejection before any account or local deletion starts. Do not use after partial/unknown operations. Generic, no account identity or archive-presence details.
   ///
@@ -23893,6 +24321,30 @@ abstract class AppLocalizations {
   /// **'Amount'**
   String get memoryItemAmount;
 
+  /// No description provided for @settingsStreakShowTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Show streaks'**
+  String get settingsStreakShowTitle;
+
+  /// No description provided for @settingsStreakShowSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Off by default. A single missed day does not break a streak.'**
+  String get settingsStreakShowSub;
+
+  /// No description provided for @settingsStreakPauseTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Pause streaks'**
+  String get settingsStreakPauseTitle;
+
+  /// No description provided for @settingsStreakPauseSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Paused days neither break nor count toward your streak. Turn off to resume.'**
+  String get settingsStreakPauseSub;
+
   /// No description provided for @todayFocusTitle.
   ///
   /// In en, this message translates to:
@@ -24403,6 +24855,600 @@ abstract class AppLocalizations {
   /// **'Inconsistency'**
   String get nehirChangesMismatchLabel;
 
+  /// Link line on screens that hands the user to the chat to add a record.
+  ///
+  /// In en, this message translates to:
+  /// **'Add in chat'**
+  String get lifeStringsChatAdd;
+
+  /// Link line that hands the user to the chat to reply.
+  ///
+  /// In en, this message translates to:
+  /// **'Reply in chat'**
+  String get lifeStringsChatReply;
+
+  /// Link line that hands the user to the chat to correct a record.
+  ///
+  /// In en, this message translates to:
+  /// **'Fix in chat'**
+  String get lifeStringsChatFix;
+
+  /// Link line that hands the user to the chat to ask a question.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask in chat'**
+  String get lifeStringsChatAsk;
+
+  /// Trust note shown under health content.
+  ///
+  /// In en, this message translates to:
+  /// **'This is not medical advice.'**
+  String get lifeStringsNotMedical;
+
+  /// Trust note shown under finance content.
+  ///
+  /// In en, this message translates to:
+  /// **'This is not investment advice.'**
+  String get lifeStringsNotInvestment;
+
+  /// Trust note under pattern insights.
+  ///
+  /// In en, this message translates to:
+  /// **'Patterns are correlations, not causes. Not a diagnosis or advice, just a signal worth watching.'**
+  String get lifeStringsCorrelationNote;
+
+  /// Title of the Today screen.
+  ///
+  /// In en, this message translates to:
+  /// **'Today'**
+  String get lifeStringsToday;
+
+  /// Label above the goals of the day.
+  ///
+  /// In en, this message translates to:
+  /// **'Today\'s goals'**
+  String get lifeStringsGoalsLabel;
+
+  /// Search button label on the Today screen.
+  ///
+  /// In en, this message translates to:
+  /// **'Search'**
+  String get lifeStringsSearch;
+
+  /// Task completion progress; pct is a whole percentage.
+  ///
+  /// In en, this message translates to:
+  /// **'Tasks done {pct}%'**
+  String lifeStringsTasksProgress(int pct);
+
+  /// Name of the daily tasks metric.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily tasks'**
+  String get lifeStringsTasksName;
+
+  /// Name of the water metric.
+  ///
+  /// In en, this message translates to:
+  /// **'Water'**
+  String get lifeStringsWaterName;
+
+  /// Name of the calories consumed metric.
+  ///
+  /// In en, this message translates to:
+  /// **'Calories in'**
+  String get lifeStringsCaloriesIn;
+
+  /// Tasks completed out of total.
+  ///
+  /// In en, this message translates to:
+  /// **'{done} / {total} tasks'**
+  String lifeStringsTasksValue(int done, int total);
+
+  /// Section title for routines on the Today screen.
+  ///
+  /// In en, this message translates to:
+  /// **'Routines'**
+  String get lifeStringsRoutines;
+
+  /// Routines completed out of total.
+  ///
+  /// In en, this message translates to:
+  /// **'{done} / {total} done'**
+  String lifeStringsRoutinesDone(int done, int total);
+
+  /// Empty state for routines.
+  ///
+  /// In en, this message translates to:
+  /// **'No routines yet.'**
+  String get lifeStringsRoutinesEmpty;
+
+  /// Section title for today's tasks.
+  ///
+  /// In en, this message translates to:
+  /// **'Today\'s tasks'**
+  String get lifeStringsTasksTitle;
+
+  /// Title of the Discover screen.
+  ///
+  /// In en, this message translates to:
+  /// **'Discover'**
+  String get lifeStringsDiscover;
+
+  /// Number of areas; languages with plural rules may use ICU plural.
+  ///
+  /// In en, this message translates to:
+  /// **'{n} areas'**
+  String lifeStringsAreaCount(int n);
+
+  /// Title of the Insights screen.
+  ///
+  /// In en, this message translates to:
+  /// **'Insights'**
+  String get lifeStringsInsights;
+
+  /// Tag on a pattern card.
+  ///
+  /// In en, this message translates to:
+  /// **'Pattern'**
+  String get lifeStringsPatternsTag;
+
+  /// Tag on an insight card.
+  ///
+  /// In en, this message translates to:
+  /// **'Insight'**
+  String get lifeStringsInsightTag;
+
+  /// Tag on a suggestion card.
+  ///
+  /// In en, this message translates to:
+  /// **'Suggestion'**
+  String get lifeStringsSuggestionTag;
+
+  /// Life hub: label of the sections list.
+  ///
+  /// In en, this message translates to:
+  /// **'Sections'**
+  String get yasamStringsSections;
+
+  /// Life hub: accessibility label of today's alignment bar.
+  ///
+  /// In en, this message translates to:
+  /// **'Today\'s alignment'**
+  String get yasamStringsAlignmentBarLabel;
+
+  /// Goal setting screen: title saying goals are no longer set on this screen.
+  ///
+  /// In en, this message translates to:
+  /// **'Goal setting has left the screen'**
+  String get yasamStringsGoalIntroTitle;
+
+  /// Goal setting screen: explains that chat goal setting is not available yet.
+  ///
+  /// In en, this message translates to:
+  /// **'Setting goals by chat is coming soon. For now this screen shows your saved goals.'**
+  String get yasamStringsGoalIntroBody;
+
+  /// Goal setting screen: safety note. Keep the helpline and emergency guidance when translating.
+  ///
+  /// In en, this message translates to:
+  /// **'Setting a goal is not a medical or psychological assessment. If you are thinking of harming yourself, chat points you to a helpline; in an emergency call your local emergency number.'**
+  String get yasamStringsGoalSafetyNote;
+
+  /// Goal setting screen: saved goals section label.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved goals'**
+  String get yasamStringsGoalsSaved;
+
+  /// Goal setting screen: shown when no goal is saved.
+  ///
+  /// In en, this message translates to:
+  /// **'No saved goals yet.'**
+  String get yasamStringsGoalsNoneSaved;
+
+  /// Title of the habits screen.
+  ///
+  /// In en, this message translates to:
+  /// **'Your habits'**
+  String get yasamStringsHabitsTitle;
+
+  /// Habits screen: shown when there are no habits.
+  ///
+  /// In en, this message translates to:
+  /// **'No habits yet.'**
+  String get yasamStringsHabitsEmpty;
+
+  /// Habits screen: short streak length in days.
+  ///
+  /// In en, this message translates to:
+  /// **'{n} d'**
+  String yasamStringsStreakDays(int n);
+
+  /// Habits screen: state of a habit done today.
+  ///
+  /// In en, this message translates to:
+  /// **'Done today'**
+  String get yasamStringsHabitDoneToday;
+
+  /// Habits screen: state of a habit not done yet today.
+  ///
+  /// In en, this message translates to:
+  /// **'Not yet today'**
+  String get yasamStringsHabitNotYet;
+
+  /// Quarterly plan: current week out of 12.
+  ///
+  /// In en, this message translates to:
+  /// **'Week {w} / 12'**
+  String yasamStringsWeekOf(int w);
+
+  /// Quarterly plan: goals section label.
+  ///
+  /// In en, this message translates to:
+  /// **'Goals'**
+  String get yasamStringsQpGoals;
+
+  /// Quarterly plan: shown when the quarter has no plan.
+  ///
+  /// In en, this message translates to:
+  /// **'There is no plan for this quarter.'**
+  String get yasamStringsQpEmptyBody;
+
+  /// Quarterly plan: milestones section label.
+  ///
+  /// In en, this message translates to:
+  /// **'Milestones'**
+  String get yasamStringsQpTimeline;
+
+  /// Quarterly plan: shown when there are no milestones.
+  ///
+  /// In en, this message translates to:
+  /// **'No milestones yet.'**
+  String get yasamStringsQpNoMilestones;
+
+  /// Title of the Me hub (settings root) screen.
+  ///
+  /// In en, this message translates to:
+  /// **'Me'**
+  String get benStringsSettingsTitle;
+
+  /// Accessibility label of the button that forgets one remembered fact.
+  ///
+  /// In en, this message translates to:
+  /// **'Forget'**
+  String get benStringsForget;
+
+  /// Accessibility label of the button that adds a remembered fact.
+  ///
+  /// In en, this message translates to:
+  /// **'Add'**
+  String get benStringsAddFact;
+
+  /// Marker on the selected mentor persona.
+  ///
+  /// In en, this message translates to:
+  /// **'Selected'**
+  String get benStringsSelected;
+
+  /// Accessibility label of the profile summary card.
+  ///
+  /// In en, this message translates to:
+  /// **'Profile summary'**
+  String get benStringsProfileSummaryLabel;
+
+  /// Profile save button label while saving.
+  ///
+  /// In en, this message translates to:
+  /// **'Saving'**
+  String get benStringsSaving;
+
+  /// Screen reader state of the selected subscription plan card (lower case).
+  ///
+  /// In en, this message translates to:
+  /// **'selected'**
+  String get benStringsPlanSelected;
+
+  /// Screen reader state of an unselected subscription plan card (lower case).
+  ///
+  /// In en, this message translates to:
+  /// **'not selected'**
+  String get benStringsPlanNotSelected;
+
+  /// Backup screen: label of the last backup time.
+  ///
+  /// In en, this message translates to:
+  /// **'Last backup'**
+  String get benStringsLastBackup;
+
+  /// Backup screen: shown when no backup exists.
+  ///
+  /// In en, this message translates to:
+  /// **'No backup yet'**
+  String get benStringsNoBackupYet;
+
+  /// Backup screen: where the backup is stored.
+  ///
+  /// In en, this message translates to:
+  /// **'On this device'**
+  String get benStringsOnThisDevice;
+
+  /// Export screen: range option of the last 7 days.
+  ///
+  /// In en, this message translates to:
+  /// **'7 days'**
+  String get benStringsDays7;
+
+  /// Export screen: range option of the last 30 days.
+  ///
+  /// In en, this message translates to:
+  /// **'30 days'**
+  String get benStringsDays30;
+
+  /// Archive screen: section label (shown upper case).
+  ///
+  /// In en, this message translates to:
+  /// **'Archived'**
+  String get benStringsArchivedSection;
+
+  /// Diagnostics screen: section label (shown upper case).
+  ///
+  /// In en, this message translates to:
+  /// **'Support'**
+  String get benStringsSupportSection;
+
+  /// Diagnostics screen: section label (shown upper case).
+  ///
+  /// In en, this message translates to:
+  /// **'Export'**
+  String get benStringsExportSection;
+
+  /// App logs screen: log level section label (shown upper case).
+  ///
+  /// In en, this message translates to:
+  /// **'Level'**
+  String get benStringsLogsLevelSection;
+
+  /// App logs screen: actions section label (shown upper case).
+  ///
+  /// In en, this message translates to:
+  /// **'Actions'**
+  String get benStringsLogsActionsSection;
+
+  /// App logs screen: log entries section label (shown upper case).
+  ///
+  /// In en, this message translates to:
+  /// **'Entries'**
+  String get benStringsLogsEntriesSection;
+
+  /// Title of the gratitude journal screen.
+  ///
+  /// In en, this message translates to:
+  /// **'Gratitude journal'**
+  String get yasamStringsGratitudeScreenTitle;
+
+  /// Gratitude journal: label of the last-week strip.
+  ///
+  /// In en, this message translates to:
+  /// **'Last 7 days'**
+  String get yasamStringsGratitudeWeekLabel;
+
+  /// Gratitude journal: number of notes (no plural form, as before).
+  ///
+  /// In en, this message translates to:
+  /// **'{n} notes'**
+  String yasamStringsGratitudeNoteCount(int n);
+
+  /// Gratitude journal: day label for yesterday.
+  ///
+  /// In en, this message translates to:
+  /// **'Yesterday'**
+  String get yasamStringsGratitudeYesterday;
+
+  /// Gratitude journal: shown when there are no notes.
+  ///
+  /// In en, this message translates to:
+  /// **'No gratitude notes yet.'**
+  String get yasamStringsGratitudeEmpty;
+
+  /// Title of the meditation screen.
+  ///
+  /// In en, this message translates to:
+  /// **'Meditation'**
+  String get yasamStringsMeditationScreenTitle;
+
+  /// Title of the breathing screen.
+  ///
+  /// In en, this message translates to:
+  /// **'Breathing'**
+  String get yasamStringsBreathingScreenTitle;
+
+  /// Title of the lifestyle activities screen.
+  ///
+  /// In en, this message translates to:
+  /// **'Lifestyle activities'**
+  String get yasamStringsLifestyleActivitiesTitle;
+
+  /// Lifestyle activity status: not started.
+  ///
+  /// In en, this message translates to:
+  /// **'To do'**
+  String get yasamStringsStatusTodo;
+
+  /// Lifestyle activity status: in progress.
+  ///
+  /// In en, this message translates to:
+  /// **'In progress'**
+  String get yasamStringsStatusInProgress;
+
+  /// Lifestyle activity status: completed.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get yasamStringsStatusCompleted;
+
+  /// Lifestyle activity status: dropped.
+  ///
+  /// In en, this message translates to:
+  /// **'Dropped'**
+  String get yasamStringsStatusDropped;
+
+  /// Lifestyle journal: shown when today has no entry.
+  ///
+  /// In en, this message translates to:
+  /// **'No entry for today.'**
+  String get yasamStringsJournalNoEntry;
+
+  /// Lifestyle journal: section of recent entries.
+  ///
+  /// In en, this message translates to:
+  /// **'Recent entries'**
+  String get yasamStringsJournalRecent;
+
+  /// Lifestyle journal field: caffeine in cups.
+  ///
+  /// In en, this message translates to:
+  /// **'Caffeine (cups)'**
+  String get yasamStringsJournalCaffeine;
+
+  /// Lifestyle journal field: alcohol in units.
+  ///
+  /// In en, this message translates to:
+  /// **'Alcohol (units)'**
+  String get yasamStringsJournalAlcohol;
+
+  /// Lifestyle journal field: screen time.
+  ///
+  /// In en, this message translates to:
+  /// **'Screen time'**
+  String get yasamStringsJournalScreen;
+
+  /// Lifestyle journal field: time spent outdoors.
+  ///
+  /// In en, this message translates to:
+  /// **'Time outdoors'**
+  String get yasamStringsJournalOutdoor;
+
+  /// Lifestyle journal field: social contacts.
+  ///
+  /// In en, this message translates to:
+  /// **'Social contacts'**
+  String get yasamStringsJournalSocial;
+
+  /// Lifestyle journal field: stress level.
+  ///
+  /// In en, this message translates to:
+  /// **'Stress level'**
+  String get yasamStringsJournalStress;
+
+  /// Lifestyle journal field: free note.
+  ///
+  /// In en, this message translates to:
+  /// **'Note'**
+  String get yasamStringsJournalNotes;
+
+  /// Short duration under one hour.
+  ///
+  /// In en, this message translates to:
+  /// **'{m} min'**
+  String yasamStringsMinutesShort(int m);
+
+  /// Short duration in hours and remaining minutes.
+  ///
+  /// In en, this message translates to:
+  /// **'{h}h {r} min'**
+  String yasamStringsHoursMinutesShort(int h, int r);
+
+  /// Short duration in whole hours.
+  ///
+  /// In en, this message translates to:
+  /// **'{h}h'**
+  String yasamStringsHoursShort(int h);
+
+  /// Title of the character screen.
+  ///
+  /// In en, this message translates to:
+  /// **'Character'**
+  String get yasamStringsCharacterScreenTitle;
+
+  /// Title of the vision screen.
+  ///
+  /// In en, this message translates to:
+  /// **'Vision'**
+  String get yasamStringsVisionScreenTitle;
+
+  /// Vision screen: shown when no vision is written for the horizon.
+  ///
+  /// In en, this message translates to:
+  /// **'No vision written yet.'**
+  String get yasamStringsVisionEmpty;
+
+  /// Vision life area: health.
+  ///
+  /// In en, this message translates to:
+  /// **'Health'**
+  String get yasamStringsAreaHealth;
+
+  /// Vision life area: money.
+  ///
+  /// In en, this message translates to:
+  /// **'Money'**
+  String get yasamStringsAreaWealth;
+
+  /// Vision life area: relationships.
+  ///
+  /// In en, this message translates to:
+  /// **'Relationships'**
+  String get yasamStringsAreaRelationships;
+
+  /// Vision life area: personal growth.
+  ///
+  /// In en, this message translates to:
+  /// **'Growth'**
+  String get yasamStringsAreaGrowth;
+
+  /// Vision life area: contribution.
+  ///
+  /// In en, this message translates to:
+  /// **'Contribution'**
+  String get yasamStringsAreaContribution;
+
+  /// Vision life area: lifestyle.
+  ///
+  /// In en, this message translates to:
+  /// **'Lifestyle'**
+  String get yasamStringsAreaLifestyle;
+
+  /// Title of the project detail screen.
+  ///
+  /// In en, this message translates to:
+  /// **'Project'**
+  String get yasamStringsProjectScreenTitle;
+
+  /// Project detail: shown when the project has no steps.
+  ///
+  /// In en, this message translates to:
+  /// **'No steps yet.'**
+  String get yasamStringsProjectNoSteps;
+
+  /// Project detail: steps section label.
+  ///
+  /// In en, this message translates to:
+  /// **'Steps'**
+  String get yasamStringsProjectSteps;
+
+  /// Title of the freedom calculator screen.
+  ///
+  /// In en, this message translates to:
+  /// **'Freedom calculator'**
+  String get yasamStringsFreedomScreenTitle;
+
+  /// Template library: note that applying templates by chat is not available yet.
+  ///
+  /// In en, this message translates to:
+  /// **'Applying a template by chat is coming soon.'**
+  String get yasamStringsTemplatesChatHint;
+
   /// No description provided for @financeForecastTitle.
   ///
   /// In en, this message translates to:
@@ -24730,13 +25776,13 @@ abstract class AppLocalizations {
   /// No description provided for @chatExampleExpense.
   ///
   /// In en, this message translates to:
-  /// **'120 TL groceries'**
+  /// **'\$120 groceries'**
   String get chatExampleExpense;
 
   /// No description provided for @chatExampleIncome.
   ///
   /// In en, this message translates to:
-  /// **'3000 TL salary'**
+  /// **'\$3000 salary'**
   String get chatExampleIncome;
 
   /// No description provided for @chatExampleMood.
@@ -25938,6 +26984,618 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Subscription'**
   String get settingsGroupSubscription;
+
+  /// Day River bottom tab: today.
+  ///
+  /// In en, this message translates to:
+  /// **'Today'**
+  String get nehirTabToday;
+
+  /// Day River bottom tab and Areas entry: discover.
+  ///
+  /// In en, this message translates to:
+  /// **'Discover'**
+  String get nehirTabDiscover;
+
+  /// Day River bottom tab: insights.
+  ///
+  /// In en, this message translates to:
+  /// **'Insights'**
+  String get nehirTabInsights;
+
+  /// Day River bottom tab: profile/me.
+  ///
+  /// In en, this message translates to:
+  /// **'Me'**
+  String get nehirTabMe;
+
+  /// Label of the day/week/month zoom switch.
+  ///
+  /// In en, this message translates to:
+  /// **'View'**
+  String get nehirZoomLabel;
+
+  /// Zoom option: day view.
+  ///
+  /// In en, this message translates to:
+  /// **'Day'**
+  String get nehirZoomDay;
+
+  /// Zoom option: week view.
+  ///
+  /// In en, this message translates to:
+  /// **'Week'**
+  String get nehirZoomWeek;
+
+  /// Zoom option: month view.
+  ///
+  /// In en, this message translates to:
+  /// **'Month'**
+  String get nehirZoomMonth;
+
+  /// Button that jumps back to today.
+  ///
+  /// In en, this message translates to:
+  /// **'Today'**
+  String get nehirTodayButton;
+
+  /// Button that opens the date picker of the Day River.
+  ///
+  /// In en, this message translates to:
+  /// **'Go to date'**
+  String get nehirGoToDate;
+
+  /// Info banner on a past day. Complete and Skip are the button labels.
+  ///
+  /// In en, this message translates to:
+  /// **'Past day: view only. Complete/Skip is available for today.'**
+  String get nehirPastInfo;
+
+  /// Info banner on a future day. Complete and Skip are the button labels.
+  ///
+  /// In en, this message translates to:
+  /// **'Future day: view only. Complete/Skip is available for today.'**
+  String get nehirFutureInfo;
+
+  /// Row status: planned.
+  ///
+  /// In en, this message translates to:
+  /// **'Planned'**
+  String get nehirStatusPlanned;
+
+  /// Row status and badge: detected from text, not yet confirmed by the user.
+  ///
+  /// In en, this message translates to:
+  /// **'Detected · awaiting confirmation'**
+  String get nehirStatusDetected;
+
+  /// Row status: confirmed.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirmed'**
+  String get nehirStatusConfirmed;
+
+  /// Row status: done/happened.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get nehirStatusDone;
+
+  /// Row status: value came from the device (health sensors).
+  ///
+  /// In en, this message translates to:
+  /// **'From device'**
+  String get nehirStatusDevice;
+
+  /// Row status: skipped.
+  ///
+  /// In en, this message translates to:
+  /// **'Skipped'**
+  String get nehirStatusSkipped;
+
+  /// Accessibility prefix before a row status.
+  ///
+  /// In en, this message translates to:
+  /// **'Status'**
+  String get nehirStatusPrefix;
+
+  /// Button: mark a row as completed.
+  ///
+  /// In en, this message translates to:
+  /// **'Complete'**
+  String get nehirComplete;
+
+  /// Button: skip a row.
+  ///
+  /// In en, this message translates to:
+  /// **'Skip'**
+  String get nehirSkip;
+
+  /// Group heading for rows without a time.
+  ///
+  /// In en, this message translates to:
+  /// **'Any time'**
+  String get nehirGroupUntimed;
+
+  /// Empty state title for a day.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing recorded for this day'**
+  String get nehirEmptyDay;
+
+  /// Empty state hint for a day.
+  ///
+  /// In en, this message translates to:
+  /// **'It shows up here when you add a routine or confirm an entry.'**
+  String get nehirEmptyDayHint;
+
+  /// Empty state for the week view.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing recorded this week'**
+  String get nehirEmptyWeek;
+
+  /// Error shown when the records cannot be read.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not read records'**
+  String get nehirLoadError;
+
+  /// Record source: typed by the user.
+  ///
+  /// In en, this message translates to:
+  /// **'Entered by you'**
+  String get nehirSourceManual;
+
+  /// Record source: imported.
+  ///
+  /// In en, this message translates to:
+  /// **'Imported'**
+  String get nehirSourceImport;
+
+  /// Record source: health data.
+  ///
+  /// In en, this message translates to:
+  /// **'Health data'**
+  String get nehirSourceHealth;
+
+  /// Record source: calendar.
+  ///
+  /// In en, this message translates to:
+  /// **'Calendar'**
+  String get nehirSourceCalendar;
+
+  /// Record source: photo.
+  ///
+  /// In en, this message translates to:
+  /// **'Photo'**
+  String get nehirSourcePhoto;
+
+  /// Record source: parsed from free text on the device.
+  ///
+  /// In en, this message translates to:
+  /// **'Parsed from text'**
+  String get nehirSourceAi;
+
+  /// Prefix/label before a record source; also the detail row label.
+  ///
+  /// In en, this message translates to:
+  /// **'Source'**
+  String get nehirSourcePrefix;
+
+  /// Record source: a routine.
+  ///
+  /// In en, this message translates to:
+  /// **'Routine'**
+  String get nehirRoutineSource;
+
+  /// Title of the Areas sheet and its button.
+  ///
+  /// In en, this message translates to:
+  /// **'Areas'**
+  String get nehirAreasTitle;
+
+  /// Area name: finance.
+  ///
+  /// In en, this message translates to:
+  /// **'Finance'**
+  String get nehirAreaFinance;
+
+  /// Area name: health.
+  ///
+  /// In en, this message translates to:
+  /// **'Health'**
+  String get nehirAreaHealth;
+
+  /// Area name: education and work.
+  ///
+  /// In en, this message translates to:
+  /// **'Education and work'**
+  String get nehirAreaEducation;
+
+  /// Area name: life.
+  ///
+  /// In en, this message translates to:
+  /// **'Life'**
+  String get nehirAreaLife;
+
+  /// Area name: assets.
+  ///
+  /// In en, this message translates to:
+  /// **'Assets'**
+  String get nehirAreaAssets;
+
+  /// Capture kind 0 (CandidateKind.expense).
+  ///
+  /// In en, this message translates to:
+  /// **'Expense'**
+  String get nehirKindExpense;
+
+  /// Capture kind 1 (CandidateKind.income).
+  ///
+  /// In en, this message translates to:
+  /// **'Income'**
+  String get nehirKindIncome;
+
+  /// Capture kind 2 (CandidateKind.water).
+  ///
+  /// In en, this message translates to:
+  /// **'Water'**
+  String get nehirKindWater;
+
+  /// Capture kind 3 (CandidateKind.sleep).
+  ///
+  /// In en, this message translates to:
+  /// **'Sleep'**
+  String get nehirKindSleep;
+
+  /// Capture kind 4 (CandidateKind.caffeine).
+  ///
+  /// In en, this message translates to:
+  /// **'Caffeine'**
+  String get nehirKindCaffeine;
+
+  /// Capture kind 5 (CandidateKind.workout).
+  ///
+  /// In en, this message translates to:
+  /// **'Workout'**
+  String get nehirKindWorkout;
+
+  /// Capture kind 6 (CandidateKind.steps).
+  ///
+  /// In en, this message translates to:
+  /// **'Steps'**
+  String get nehirKindSteps;
+
+  /// Capture kind 7 (CandidateKind.mood).
+  ///
+  /// In en, this message translates to:
+  /// **'Mood'**
+  String get nehirKindMood;
+
+  /// Capture kind 8 (CandidateKind.bill).
+  ///
+  /// In en, this message translates to:
+  /// **'Bill'**
+  String get nehirKindBill;
+
+  /// Capture kind 9 (CandidateKind.appointment).
+  ///
+  /// In en, this message translates to:
+  /// **'Appointment'**
+  String get nehirKindAppointment;
+
+  /// Capture kind 10 (CandidateKind.warranty).
+  ///
+  /// In en, this message translates to:
+  /// **'Warranty'**
+  String get nehirKindWarranty;
+
+  /// Capture kind 11 (CandidateKind.receipt).
+  ///
+  /// In en, this message translates to:
+  /// **'Receipt'**
+  String get nehirKindReceipt;
+
+  /// Capture kind 12 (CandidateKind.unknown): not understood.
+  ///
+  /// In en, this message translates to:
+  /// **'Unknown'**
+  String get nehirKindUnknown;
+
+  /// Hint of the Tell/Ask input field.
+  ///
+  /// In en, this message translates to:
+  /// **'Tell or ask…'**
+  String get nehirInputHint;
+
+  /// Button: send the typed text.
+  ///
+  /// In en, this message translates to:
+  /// **'Send'**
+  String get nehirSend;
+
+  /// Reply when the typed text is neither an entry nor a question. The quoted examples are sample inputs.
+  ///
+  /// In en, this message translates to:
+  /// **'I did not understand that. Try an entry (e.g. \"450 TL at the market today\") or a question (e.g. \"my bills in the next 14 days?\").'**
+  String get nehirNotUnderstood;
+
+  /// Reply when a question is outside what local records can answer.
+  ///
+  /// In en, this message translates to:
+  /// **'I cannot answer that from your local records. You can only ask about confirmed bills, appointments and warranties.'**
+  String get nehirOutOfScope;
+
+  /// Button: close the answer card.
+  ///
+  /// In en, this message translates to:
+  /// **'Close'**
+  String get nehirClose;
+
+  /// Heading above the records an answer is based on.
+  ///
+  /// In en, this message translates to:
+  /// **'Source records'**
+  String get nehirAnswerSources;
+
+  /// Label above the question the user asked.
+  ///
+  /// In en, this message translates to:
+  /// **'Your question'**
+  String get nehirAskedLabel;
+
+  /// Note that a question never becomes a record.
+  ///
+  /// In en, this message translates to:
+  /// **'The question was not saved.'**
+  String get nehirNoWriteNote;
+
+  /// Strip title: number of drafts waiting for confirmation.
+  ///
+  /// In en, this message translates to:
+  /// **'{n} awaiting confirmation'**
+  String nehirPendingTitle(int n);
+
+  /// Explains that drafts are not records until confirmed.
+  ///
+  /// In en, this message translates to:
+  /// **'Drafts are not records: until you confirm they appear in no summary. They stay when the app closes.'**
+  String get nehirPendingNote;
+
+  /// Heading of the confirmation card.
+  ///
+  /// In en, this message translates to:
+  /// **'What I understood'**
+  String get nehirUnderstood;
+
+  /// Field label: kind of the entry.
+  ///
+  /// In en, this message translates to:
+  /// **'Type'**
+  String get nehirFieldKind;
+
+  /// Field label: amount.
+  ///
+  /// In en, this message translates to:
+  /// **'Amount'**
+  String get nehirFieldAmount;
+
+  /// Field label: date.
+  ///
+  /// In en, this message translates to:
+  /// **'Date'**
+  String get nehirFieldDate;
+
+  /// Shown when a kind needs a date and none was found.
+  ///
+  /// In en, this message translates to:
+  /// **'Date? (not chosen)'**
+  String get nehirDateMissing;
+
+  /// Hint under the missing date. Fix is the button label (nehirFix).
+  ///
+  /// In en, this message translates to:
+  /// **'This type needs a date; choose it with Fix.'**
+  String get nehirDateAskHint;
+
+  /// Short note that the date is the day selected in the River (lowercase).
+  ///
+  /// In en, this message translates to:
+  /// **'selected day'**
+  String get nehirDateIsSelectedDay;
+
+  /// Note that a time of day is kept only in the raw text.
+  ///
+  /// In en, this message translates to:
+  /// **'Time is not stored separately; it stays in the raw text.'**
+  String get nehirTimeNote;
+
+  /// Button: confirm the draft.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm'**
+  String get nehirConfirm;
+
+  /// Button: open the correction dialog.
+  ///
+  /// In en, this message translates to:
+  /// **'Fix'**
+  String get nehirFix;
+
+  /// Button: drop the draft.
+  ///
+  /// In en, this message translates to:
+  /// **'Discard'**
+  String get nehirDiscard;
+
+  /// Checkbox the user ticks for a low-confidence draft.
+  ///
+  /// In en, this message translates to:
+  /// **'I checked it, it is right'**
+  String get nehirCheckedLabel;
+
+  /// Warning for a low-confidence draft.
+  ///
+  /// In en, this message translates to:
+  /// **'Low confidence: check the amount and date.'**
+  String get nehirLowConfidence;
+
+  /// Explains that a detected row is not yet a record.
+  ///
+  /// In en, this message translates to:
+  /// **'Only detected; not a record until you confirm.'**
+  String get nehirDetectedNotDone;
+
+  /// Duplicate warning title.
+  ///
+  /// In en, this message translates to:
+  /// **'A similar record already exists.'**
+  String get nehirTwinTitle;
+
+  /// Button: save even though a similar record exists.
+  ///
+  /// In en, this message translates to:
+  /// **'Add anyway'**
+  String get nehirTwinAdd;
+
+  /// Message after a duplicate save was skipped.
+  ///
+  /// In en, this message translates to:
+  /// **'This record already existed; it was not written again.'**
+  String get nehirSavedDuplicate;
+
+  /// Message when the write was rejected.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not save (invalid value). Nothing was saved.'**
+  String get nehirRejectedWrite;
+
+  /// Message when the currency differs from the profile.
+  ///
+  /// In en, this message translates to:
+  /// **'The currency does not match your profile; nothing was saved.'**
+  String get nehirCurrencyMismatch;
+
+  /// Message when the currency cannot be read. TRY, USD, EUR are ISO codes; Fix is the button label.
+  ///
+  /// In en, this message translates to:
+  /// **'Currency not understood (supported: TRY, USD, EUR); it will not be saved. Use Fix to change the text.'**
+  String get nehirCurrencyUnclear;
+
+  /// Actionable currency mismatch message; codes are ISO (TRY/USD/EUR); Fix is the button label.
+  ///
+  /// In en, this message translates to:
+  /// **'Your text says {textCode}, your profile is {profileCode}; it is not saved unless the unit is changed. Use Fix to change the amount or text.'**
+  String nehirCurrencyMismatchDetail(String textCode, String profileCode);
+
+  /// Message when writing failed and was rolled back.
+  ///
+  /// In en, this message translates to:
+  /// **'An error occurred; the entry was rolled back.'**
+  String get nehirWriteError;
+
+  /// Message after a successful save.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved.'**
+  String get nehirSavedOk;
+
+  /// Explains that actual measurements cannot be saved on a future day.
+  ///
+  /// In en, this message translates to:
+  /// **'No entries on a future day, plans only: an actual expense/measurement is not saved on a future day. Pick today or a past day.'**
+  String get nehirFutureMeasureNote;
+
+  /// Tells which day the entry will be saved on; target is a formatted date.
+  ///
+  /// In en, this message translates to:
+  /// **'Will be saved on {target}.'**
+  String nehirWillBeSavedOn(String target);
+
+  /// Title of the correction dialog.
+  ///
+  /// In en, this message translates to:
+  /// **'Fix the entry'**
+  String get nehirFixTitle;
+
+  /// Label of the amount field in the correction dialog.
+  ///
+  /// In en, this message translates to:
+  /// **'Amount / value'**
+  String get nehirAmountField;
+
+  /// Button in the correction dialog: choose a date.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick date'**
+  String get nehirPickDate;
+
+  /// Button: save the correction.
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get nehirSave;
+
+  /// Validation error for the amount field.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a valid number.'**
+  String get nehirInvalidAmount;
+
+  /// Title of the entry detail sheet.
+  ///
+  /// In en, this message translates to:
+  /// **'Entry details'**
+  String get nehirDetailTitle;
+
+  /// Detail row: the original typed text.
+  ///
+  /// In en, this message translates to:
+  /// **'Raw text'**
+  String get nehirDetailRaw;
+
+  /// Detail row: when the user confirmed.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirmed at'**
+  String get nehirDetailConfirmedAt;
+
+  /// Detail row: parser confidence.
+  ///
+  /// In en, this message translates to:
+  /// **'Confidence'**
+  String get nehirDetailConfidence;
+
+  /// Detail section: previous values after corrections.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit history'**
+  String get nehirDetailEdits;
+
+  /// Shown when there are no corrections.
+  ///
+  /// In en, this message translates to:
+  /// **'No edits'**
+  String get nehirDetailNoEdits;
+
+  /// Calendar day cell accessibility text: record count for the day (lowercase, plural-aware, replaces unit-word concatenation).
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{no records} =1{1 record} other{{count} records}}'**
+  String nehirCellRecords(int count);
+
+  /// Action line of the 'too many requests' message when the server said how long to wait (Retry-After), 1 to 3600 seconds.
+  ///
+  /// In en, this message translates to:
+  /// **'{seconds, plural, one{Try again in about 1 second.} other{Try again in about {seconds} seconds.}}'**
+  String appFailureRateLimitedActionAfter(int seconds);
+
+  /// Onboarding water step: screen reader label for a cup button. water is the localized word for water, amount is the already-formatted number of millilitres.
+  ///
+  /// In en, this message translates to:
+  /// **'{water}, {amount} ml'**
+  String onb2WaterCupSemantics(String water, String amount);
 }
 
 class _AppLocalizationsDelegate

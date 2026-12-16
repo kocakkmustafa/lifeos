@@ -142,6 +142,11 @@ class FullExportService {
   /// Kapsam dışı Drift tabloları (SQL adı) ve gerekçeleri.
   static const Map<String, String> excludedTables = {
     'vectors': 'derived: embedding vectors, regenerated from the notes',
+    // LIFE-099b: yazım günlüğü YALNIZ YEREL (Dayanak §3); önceki değer
+    // baytları içerir, dışa aktarıma ve eşitlemeye girmez.
+    'write_journals': 'local only: write-ahead journal, never exported/synced',
+    'write_journal_steps':
+        'local only: write-ahead journal step marks, never exported/synced',
   };
 
   /// Zaten açıksa açık olanı döner (ikinci kez AÇMAZ). `boxExists` beklerken
@@ -585,6 +590,15 @@ class FullExportService {
           !JournalStore.ownedBy(ScopeService.currentScope(), key)) {
         excluded++;
         continue;
+      }
+      // YENİ-61c: reddedilen türetilmiş içgörünün içeriksiz "reddedildi"
+      // işareti kullanıcı verisi değil; dışa aktarıma girmez.
+      if (name == 'ai_memory_facts') {
+        final value = box.get(key);
+        if (value is Map && value['rejectionMarker'] == true) {
+          excluded++;
+          continue;
+        }
       }
       if (codec.isSensitiveKey(key)) {
         codec.redacted++;

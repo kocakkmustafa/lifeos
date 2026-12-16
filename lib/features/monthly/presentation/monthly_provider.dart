@@ -4,6 +4,7 @@ import 'package:lifeos/core/services/app_refresh.dart';
 import 'package:lifeos/core/utils/date_keys.dart';
 import 'package:lifeos/core/domain/category_models.dart';
 import 'package:lifeos/core/services/category_providers.dart';
+import 'package:lifeos/core/services/streak_preferences.dart';
 
 class MonthDay {
   final DateTime date;
@@ -47,8 +48,9 @@ class MonthCursor extends Notifier<DateTime> {
   void next() => state = DateTime(state.year, state.month + 1, 1);
 }
 
-final monthCursorProvider =
-    NotifierProvider<MonthCursor, DateTime>(MonthCursor.new);
+final monthCursorProvider = NotifierProvider<MonthCursor, DateTime>(
+  MonthCursor.new,
+);
 
 int _bestStreak(List<bool> valuesOldestToNewest) {
   int best = 0;
@@ -85,9 +87,16 @@ final monthlyProvider = Provider<MonthState>((ref) {
     entriesByDate.putIfAbsent(entry.dateKey, () => []).add(entry);
   }
 
+  // Seri ekseni: duraklatılmış günler (LIFE-128) buradan çıkarılır (nötr);
+  // toplam sayım ayrı tutulur. Tercih yüklenirken/hatada null → duraklatma yok.
+  final isPaused = ref
+      .watch(streakPreferencesProvider)
+      .value
+      ?.pausedPredicate();
   final valuesByCategory = {
     for (final category in categories) category.id: <bool>[],
   };
+  final countByCategory = {for (final category in categories) category.id: 0};
 
   for (int d = 1; d <= daysInMonth; d++) {
     final dt = DateTime(year, month, d);
@@ -102,28 +111,35 @@ final monthlyProvider = Provider<MonthState>((ref) {
       }
     }
 
+    final dayPaused = isPaused != null && isPaused(dt);
     for (final category in categories) {
-      valuesByCategory[category.id]!.add(completed[category.id] ?? false);
+      final v = completed[category.id] ?? false;
+      if (v) countByCategory[category.id] = countByCategory[category.id]! + 1;
+      if (!dayPaused) valuesByCategory[category.id]!.add(v);
     }
 
-    days.add(MonthDay(
-      date: dt,
-      key: key,
-      hasData: dayEntries.isNotEmpty,
-      completedByCategoryId: completed,
-    ));
+    days.add(
+      MonthDay(
+        date: dt,
+        key: key,
+        hasData: dayEntries.isNotEmpty,
+        completedByCategoryId: completed,
+      ),
+    );
   }
 
   final summaries = <CategoryMonthlySummary>[];
   for (final category in categories) {
     final valuesOldestToNewest = valuesByCategory[category.id] ?? const [];
-    final count = valuesOldestToNewest.where((v) => v).length;
+    final count = countByCategory[category.id] ?? 0;
     final best = _bestStreak(valuesOldestToNewest);
-    summaries.add(CategoryMonthlySummary(
-      category: category,
-      count: count,
-      bestStreak: best,
-    ));
+    summaries.add(
+      CategoryMonthlySummary(
+        category: category,
+        count: count,
+        bestStreak: best,
+      ),
+    );
   }
   summaries.sort((a, b) => a.category.title.compareTo(b.category.title));
 

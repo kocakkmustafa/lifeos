@@ -34,6 +34,12 @@ class MemoryFact {
   /// without us losing the receipt that they did).
   final bool deleted;
 
+  /// ISO8601 timestamp the fact was soft-deleted. The 30-day purge window
+  /// is measured from this. null on a live fact, and on legacy tombstones
+  /// written before this field existed (their real deletion time is
+  /// unknown; the purge stamps them on first sight).
+  final String? deletedAt;
+
   /// F3.1 — türetilmiş olgu kimliği (ör. içgörü anahtarı). null = kullanıcı
   /// olgusu. Aynı anahtar yeniden türetilince güncellenir; kaynak artık bu
   /// olguyu üretmiyorsa olgu silinir (silme zinciri).
@@ -53,6 +59,15 @@ class MemoryFact {
   final int? lagDays;
   final bool? positive;
 
+  /// YENİ-61c: tombstone written by cap eviction, not by the user. Not a
+  /// rejection: it is hard-purged after the retention window.
+  final bool evicted;
+
+  /// YENİ-61c: content-free "rejected" marker of a derived fact. Keeps only
+  /// [id], [derivedKey] and the deletion time so the same insight is not
+  /// derived again; never shown, never purged, removed by a full wipe.
+  final bool rejectionMarker;
+
   bool get isDerived => derivedKey != null;
 
   const MemoryFact({
@@ -63,12 +78,32 @@ class MemoryFact {
     this.confidence = 1.0,
     this.lastUsedAt,
     this.deleted = false,
+    this.deletedAt,
     this.derivedKey,
     this.sourceRefs = const [],
     this.sensitive,
     this.lagDays,
     this.positive,
+    this.evicted = false,
+    this.rejectionMarker = false,
   });
+
+  /// The content-free marker that replaces a rejected derived tombstone.
+  MemoryFact toRejectionMarker() {
+    final at = deletedAt ?? addedAt;
+    return MemoryFact(
+      id: id,
+      content: '',
+      addedAt: at,
+      deleted: true,
+      deletedAt: at,
+      derivedKey: derivedKey,
+      // Category label only (no content): switching the category off must
+      // still find and delete the marker.
+      sensitive: sensitive,
+      rejectionMarker: true,
+    );
+  }
 
   factory MemoryFact.fromMap(Map<dynamic, dynamic> raw) {
     return MemoryFact(
@@ -79,6 +114,7 @@ class MemoryFact {
       addedAt: raw['addedAt'] as String,
       lastUsedAt: raw['lastUsedAt'] as String?,
       deleted: (raw['deleted'] as bool?) ?? false,
+      deletedAt: raw['deletedAt'] as String?,
       derivedKey: raw['derivedKey'] as String?,
       sourceRefs: [
         for (final r in (raw['sourceRefs'] as List?) ?? const [])
@@ -87,6 +123,8 @@ class MemoryFact {
       sensitive: raw['sensitive'] as String?,
       lagDays: raw['lagDays'] as int?,
       positive: raw['positive'] as bool?,
+      evicted: (raw['evicted'] as bool?) ?? false,
+      rejectionMarker: (raw['rejectionMarker'] as bool?) ?? false,
     );
   }
 
@@ -98,11 +136,14 @@ class MemoryFact {
     'addedAt': addedAt,
     'lastUsedAt': lastUsedAt,
     'deleted': deleted,
+    if (deletedAt != null) 'deletedAt': deletedAt,
     if (derivedKey != null) 'derivedKey': derivedKey,
     if (sourceRefs.isNotEmpty) 'sourceRefs': sourceRefs,
     if (sensitive != null) 'sensitive': sensitive,
     if (lagDays != null) 'lagDays': lagDays,
     if (positive != null) 'positive': positive,
+    if (evicted) 'evicted': true,
+    if (rejectionMarker) 'rejectionMarker': true,
   };
 
   MemoryFact copyWith({
@@ -111,6 +152,8 @@ class MemoryFact {
     double? confidence,
     String? lastUsedAt,
     bool? deleted,
+    String? deletedAt,
+    bool? evicted,
   }) {
     return MemoryFact(
       id: id,
@@ -120,11 +163,14 @@ class MemoryFact {
       addedAt: addedAt,
       lastUsedAt: lastUsedAt ?? this.lastUsedAt,
       deleted: deleted ?? this.deleted,
+      deletedAt: deletedAt ?? this.deletedAt,
       derivedKey: derivedKey,
       sourceRefs: sourceRefs,
       sensitive: sensitive,
       lagDays: lagDays,
       positive: positive,
+      evicted: evicted ?? this.evicted,
+      rejectionMarker: rejectionMarker,
     );
   }
 }

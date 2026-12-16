@@ -1,5 +1,7 @@
+import 'package:lifeos/features/settings/account_deletion_flow.dart';
 import 'package:lifeos/features/settings/domain/mcp_connect_service.dart';
 import 'package:lifeos/features/settings/language_controls.dart';
+import 'package:lifeos/features/settings/streak_controls.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -42,7 +44,13 @@ import 'package:lifeos/core/security/app_lock.dart';
 /// (>=56 dp).
 /// Mevcut hiçbir rota kaldırılmadı; koşullu satırlar aynı koşulla durur.
 class SettingsScreen extends ConsumerWidget {
-  const SettingsScreen({super.key});
+  const SettingsScreen({super.key, this.openSignInForAccountDeletion});
+
+  /// LIFE-181 test seam: replaces opening the existing sign-in screen
+  /// (`/auth`) during account deletion. Resolves true when the user signed in.
+  @visibleForTesting
+  final Future<bool> Function(BuildContext context)?
+  openSignInForAccountDeletion;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -372,6 +380,7 @@ class SettingsScreen extends ConsumerWidget {
               l10n.todayFocusSub,
               () => context.push('/settings/today-focus'),
             ),
+            (d) => StreakControls(divider: d),
           ]),
 
           // ── 5 · Abonelik ─────────────────────────────────
@@ -793,47 +802,102 @@ class SettingsScreen extends ConsumerWidget {
     );
 
     if (confirmed != true) return;
-    void showFailure({bool ownerPurgeUnavailable = false}) {
+    void showMessage(String text) {
       if (!context.mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            ownerPurgeUnavailable
-                ? l10n.settingsAccountOwnerDeletionUnavailable
-                : l10n.settingsAccountDeleteFailedSnack(l10n.genericError),
-          ),
-        ),
+        SnackBar(content: Semantics(liveRegion: true, child: Text(text))),
       );
     }
 
-    try {
-      // LIFE-DEL-02: remote deletion first, then ALL local data of this device
-      // (guest area and other accounts included; single-user device). The app
-      // restarts from onboarding. The dialog copy (ARB, 17 languages) still
-      // says "kapsam içi veriler"; it is vaguer than the behaviour, not false.
-      final receipt = await ref
+    // LIFE-DEL-02: remote deletion first, then ALL local data of this device
+    // (guest area and other accounts included; single-user device). The app
+    // restarts from onboarding. The dialog copy (ARB, 17 languages) still
+    // says "kapsam içi veriler"; it is vaguer than the behaviour, not false.
+    // LIFE-181: a stale sign-in asks for ONE fresh sign-in, then retries once.
+    final outcome = await runAccountDeletionFlow(
+      auth: ref.read(authServiceProvider),
+      delete: ({required afterFreshSignIn}) => ref
           .read(accountDeletionServiceProvider)
-          .deleteAccountAndWipe();
-      if (!context.mounted) return;
-      if (receipt.remoteSucceeded) {
+          .deleteAccountAndWipe(afterFreshSignIn: afterFreshSignIn),
+      reauthenticate: () => _reauthenticateForDeletion(context),
+    );
+    if (!context.mounted) return;
+    switch (outcome) {
+      case AccountDeletionFlowOutcome.deleted:
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(content: Text(l10n.settingsAccountDeletedSnack)),
         );
         await Future.delayed(const Duration(seconds: 1));
         if (context.mounted) context.go('/');
-        return;
-      }
-      showFailure();
-    } on AccountOwnerPurgeUnavailable {
-      // Preflight guarantees that no remote/local deletion was started. Only
-      // this typed rejection may promise that the account/records were retained.
-      showFailure(ownerPurgeUnavailable: true);
-    } on AccountRemoteDeletionFailed {
-      // Remote deletion unconfirmed: nothing local was erased; retry later.
-      showFailure();
-    } catch (_) {
-      showFailure();
+      case AccountDeletionFlowOutcome.ownerUnavailable:
+        // Preflight guarantees that no remote/local deletion was started. Only
+        // this typed rejection may promise that the account/records were
+        // retained.
+        showMessage(l10n.settingsAccountOwnerDeletionUnavailable);
+      case AccountDeletionFlowOutcome.reauthenticationCancelled:
+        showMessage(l10n.settingsReauthCancelled);
+      case AccountDeletionFlowOutcome.reauthenticatedAsOtherAccount:
+        showMessage(l10n.settingsReauthOtherAccount);
+      case AccountDeletionFlowOutcome.reauthenticationStillRequired:
+        showMessage(l10n.settingsReauthStillRequired);
+      case AccountDeletionFlowOutcome.failed:
+        // Remote deletion unconfirmed: no local record was erased (provider
+        // credentials were removed first); retry later.
+        showMessage(l10n.settingsAccountDeleteFailedSnack(l10n.genericError));
     }
+  }
+
+  /// LIFE-181: explains why, then opens the EXISTING sign-in screen. True
+  /// only when the user went through it and signed in.
+  Future<bool> _reauthenticateForDeletion(BuildContext context) async {
+    if (!context.mounted) return false;
+    final l10n = AppLocalizations.of(context)!;
+    final palette = LifePalette.of(context);
+    final proceed = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        backgroundColor: palette.bgPrimary,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+        title: Semantics(
+          header: true,
+          child: Text(l10n.settingsReauthTitle, style: LifeType.h2(ctx)),
+        ),
+        content: Text(
+          l10n.settingsReauthBody,
+          style: LifeType.body(ctx).copyWith(fontSize: 14),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: Text(
+              l10n.settingsCancelButton,
+              style: LifeType.body(ctx).copyWith(color: palette.inkTertiary),
+            ),
+          ),
+          Semantics(
+            button: true,
+            label: l10n.settingsReauthButtonSemantics,
+            excludeSemantics: true,
+            child: ElevatedButton(
+              style: ElevatedButton.styleFrom(
+                backgroundColor: palette.accent,
+                foregroundColor: palette.bgPrimary,
+                elevation: 0,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(8),
+                ),
+              ),
+              onPressed: () => Navigator.pop(ctx, true),
+              child: Text(l10n.settingsReauthButton),
+            ),
+          ),
+        ],
+      ),
+    );
+    if (proceed != true || !context.mounted) return false;
+    final open = openSignInForAccountDeletion;
+    if (open != null) return open(context);
+    return await context.push<bool>('/auth') == true;
   }
 }
 

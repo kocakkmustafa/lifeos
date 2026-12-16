@@ -1,0 +1,139 @@
+/// LIFE-099c2b1 — tek yazma kapısının çalışma zamanı tutucusu ve açılış
+/// bağlaması. Üretim nesneleri (günlük deposu, yürütücü bileşimi, plan arama)
+/// burada örneklenir; sonraki dilim (c2b2) buradan okur. Örnekleme yalnız
+/// kompozisyon kökündedir (domain data'yı import etmez).
+library;
+
+import 'package:flutter/foundation.dart';
+
+import 'package:lifeos/core/security/encrypted_box_opener.dart';
+import 'package:lifeos/core/services/account_switch_barrier.dart';
+import 'package:lifeos/core/storage/record_erasure_hook.dart';
+import 'package:lifeos/data/database/app_database.dart';
+import 'package:lifeos/data/repositories/aes_gcm_inverse_cipher.dart';
+import 'package:lifeos/data/repositories/drift_write_journal_store.dart';
+import 'package:lifeos/data/repositories/hive_data_executor.dart';
+import 'package:lifeos/data/repositories/tracker_entry_gate_writer.dart';
+import 'package:lifeos/data/repositories/tracker_hive_executor.dart';
+import 'package:lifeos/data/repositories/write_gate_startup.dart';
+import 'package:lifeos/domain/write_gate/recovery.dart';
+import 'package:lifeos/domain/write_gate/store_executor.dart';
+import 'package:lifeos/domain/write_gate/write_lock.dart';
+
+class WriteGateRuntime {
+  WriteGateRuntime({
+    required this.journal,
+    required this.executor,
+    required this.planFor,
+  });
+
+  final DriftWriteJournalStore journal;
+  final StoreExecutor executor;
+
+  /// Kalıcı yeniden-deneme kuyruğu henüz yok: plan bulunamaz → Recovery
+  /// yarım satırı günlükteki ters bilgiyle geri alır.
+  final PendingPlanLookup planFor;
+
+  /// Açılışta bağlanır; null = henüz açılmadı (test/erken açılış).
+  static WriteGateRuntime? current;
+
+  /// Tutucunun bağlı olduğu veritabanı örneği. Hesap silme/yerel sıfırlama/
+  /// taşıma geri yüklemesi örneği kapatıp yenisini açar; başlatma örneğe bağlıdır.
+  static AppDatabase? _db;
+
+  @visibleForTesting
+  static void resetForTest() {
+    current = null;
+    _db = null;
+    TrackerEntryGateWriter.executor = null;
+    RecordErasureHook.handler = null;
+    RecordErasureHook.locker = null;
+    WriteGateBarrier.hold = null;
+  }
+
+  /// Üretim bileşimi: Hive veri yürütücüsü (şifreli kutu açıcı) + Drift günlüğü
+  /// + AES-GCM ters bilgi şifresi. Drift/brain veri yürütücüleri sonraki dilim.
+  static WriteGateRuntime forDatabase(AppDatabase db) {
+    final journal = DriftWriteJournalStore(db);
+    final executor = DriftJournalExecutor(
+      journal: journal,
+      // LIFE-099c2b4: izci kutuları (kapsamlı hedef) TrackerHiveExecutor'da;
+      // geri kalan hive hedefleri HiveDataExecutor'a devredilir.
+      data: TrackerHiveExecutor(
+        others: HiveDataExecutor(openBox: EncryptedBoxOpener.open<String>),
+      ),
+      inverseCipher: AesGcmInverseCipher.fromLocalDataKey(),
+    );
+    return WriteGateRuntime(
+      journal: journal,
+      executor: executor,
+      planFor: (_) async => null,
+    );
+  }
+}
+
+/// Silme kancasının kilitleyicisi: kayıt kimliklerinin `recordEraseLockKey`
+/// anahtarlarını `writeGateLock` ile tutar. DI ve testler aynı işlevi kullanır.
+Future<T> recordEraseLocker<T>(
+  Iterable<String> ids,
+  Future<T> Function() body,
+) => writeGateLock.synchronized(ids.map(recordEraseLockKey), body);
+
+/// Hive ve Drift açıldıktan SONRA bir kez çağrılır: tutucuyu kurar, silme
+/// kancasını bağlar, saklama + Recovery'yi ARKA PLANDA koşturur. Açılışı asla
+/// düşürmez ya da beklemez; hata yakalanır, değer içermeyen tanı satırı yazılır.
+/// Dönen Future yalnız testin beklemesi içindir; üretimde `unawaited`.
+Future<WriteGateStartupResult?> startWriteGateRuntime(
+  AppDatabase db, {
+  WriteGateRuntime? runtimeOverride,
+  @visibleForTesting WriteGateRuntime Function(AppDatabase db)? build,
+  DateTime Function()? clock,
+  void Function(String line)? diag,
+}) async {
+  // Aynı örnek için bir kez; yeni örnekte yeniden kurulur ve Recovery koşar.
+  if (identical(db, WriteGateRuntime._db) && WriteGateRuntime.current != null) {
+    return null;
+  }
+  final log = diag ?? (String l) => debugPrint(l);
+  // Yeni örnek: eski (kapanmış olabilecek) DB'ye bağlı tutucu ve kanca düşer;
+  // kurulum fırlatırsa kanca kapalı DB'ye gitmez.
+  WriteGateRuntime.current = null;
+  WriteGateRuntime._db = null;
+  TrackerEntryGateWriter.executor = null;
+  RecordErasureHook.handler = null;
+  RecordErasureHook.locker = null;
+  // YENİ-66b: kapı commit'i hesap değişimi bariyerini tutar. DB'ye bağlı
+  // değildir (süreç içi sayaç); kurulum düşse de bağlı kalır.
+  WriteGateBarrier.hold = AccountSwitchBarrier.hold;
+  try {
+    // Bağlama başarıdan ÖNCE kalıcı olmaz: forDatabase fırlatırsa sonraki
+    // çağrı yeniden dener.
+    final rt = runtimeOverride ?? (build ?? WriteGateRuntime.forDatabase)(db);
+    WriteGateRuntime._db = db;
+    WriteGateRuntime.current = rt;
+    // İzci kaydı yazımı bu andan itibaren kapıdan (Recovery ile eşzamanlı
+    // olabilir: aynı kilit kümesi `writeGateLock` sıralar).
+    TrackerEntryGateWriter.executor = rt.executor;
+    RecordErasureHook.handler = (id) async {
+      await rt.journal.eraseInverseForRecord(id);
+    };
+    RecordErasureHook.locker = recordEraseLocker;
+    final r = await runWriteGateStartup(
+      journal: rt.journal,
+      executor: rt.executor,
+      planFor: rt.planFor,
+      now: (clock ?? DateTime.now)(),
+    );
+    log(
+      'write_gate_startup: ok purged=${r.purgedRows} '
+      'processed=${r.processedRows} skipped=${r.skippedRows}'
+      '${r.skipTypes.isEmpty ? '' : ' (${r.skipTypes.join(',')})'} '
+      'purgeFailed=${r.purgeFailed}',
+    );
+    return r;
+  } catch (e) {
+    // Yalnız tür adı: değer, kimlik ya da ileti yok.
+    log('write_gate_startup: hata ${e.runtimeType}');
+    return null;
+  }
+}

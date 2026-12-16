@@ -513,6 +513,29 @@ class AppLocalizationsIt extends AppLocalizations {
   }
 
   @override
+  String brainInsightSentenceLaterPositive(Object a, Object b, int days) {
+    return 'Dopo un giorno con \"$a\" più alto, \"$b\" tende a essere più alto $days giorni dopo.';
+  }
+
+  @override
+  String brainInsightSentenceLaterNegative(Object a, Object b, int days) {
+    return 'Dopo un giorno con \"$a\" più alto, \"$b\" tende a essere più basso $days giorni dopo.';
+  }
+
+  @override
+  String brainInsightDetailSplitLater(
+    Object a,
+    Object b,
+    int days,
+    Object highDays,
+    Object highMean,
+    Object lowDays,
+    Object lowMean,
+  ) {
+    return 'Dopo giorni con \"$a\" più alto (n=$highDays): \"$b\" $days giorni dopo in media $highMean · dopo giorni più bassi (n=$lowDays): $lowMean.';
+  }
+
+  @override
   String brainInsightPendingNote(Object a, Object b, Object days) {
     return '\"$a\" × \"$b\": non ci sono ancora abbastanza giorni in comune — ne servono ancora: $days.';
   }
@@ -1357,6 +1380,87 @@ class AppLocalizationsIt extends AppLocalizations {
   String get brainCycleTodaysPhase => 'FASE DI OGGI';
 
   @override
+  String saglikDetayStringsBloodLastTest(String date) {
+    return 'Latest test · $date';
+  }
+
+  @override
+  String get saglikDetayStringsBloodValuesWord => 'values';
+
+  @override
+  String saglikDetayStringsBloodReference(
+    String low,
+    String high,
+    String unit,
+  ) {
+    return 'reference $low–$high $unit';
+  }
+
+  @override
+  String get saglikDetayStringsThisValue => 'This value';
+
+  @override
+  String get saglikDetayStringsConsultTag => 'Talk to a doctor';
+
+  @override
+  String get saglikDetayStringsRecoveryToday => 'Recovery · today';
+
+  @override
+  String get saglikDetayStringsFactors => 'Factors';
+
+  @override
+  String get saglikDetayStringsRecoveryEmptyBody =>
+      'Recovery appears here once sleep, HRV or heart-rate data is available.';
+
+  @override
+  String get saglikDetayStringsStressDailyEmpty => 'No stress entries yet.';
+
+  @override
+  String get saglikDetayStringsAnalysisHeroLabel => 'Analysis · latest';
+
+  @override
+  String saglikDetayStringsAnalysisHeroCaption(int perf, int def) {
+    return '$perf performance · $def nutrition and metabolic';
+  }
+
+  @override
+  String get saglikDetayStringsAnalysisCountWord => 'insights';
+
+  @override
+  String get saglikDetayStringsSeverityAlert => 'Alert';
+
+  @override
+  String get saglikDetayStringsSeverityWarning => 'Attention';
+
+  @override
+  String get saglikDetayStringsSeverityNudge => 'Suggestion';
+
+  @override
+  String get saglikDetayStringsSeverityInfo => 'Info';
+
+  @override
+  String get saglikDetayStringsProgramTrainingTab => 'Training';
+
+  @override
+  String get saglikDetayStringsProgramNutritionTab => 'Nutrition';
+
+  @override
+  String get saglikDetayStringsProgramMedsTab => 'Meds';
+
+  @override
+  String get saglikDetayStringsProgramRoutineTab => 'Routine';
+
+  @override
+  String get saglikDetayStringsProgramReadOnlyNote =>
+      'This screen shows your saved program. Changing it by chat is coming soon.';
+
+  @override
+  String get saglikDetayStringsProgramActive => 'Active';
+
+  @override
+  String get saglikDetayStringsProgramPaused => 'Paused';
+
+  @override
   String get brainCycleEdit => 'Modifica';
 
   @override
@@ -1828,6 +1932,126 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get educationTaskDetailTodayActivity => 'ATTIVITÀ DI OGGI';
+
+  @override
+  String get saglikStringsSleepDetail => 'Sleep details';
+
+  @override
+  String get saglikStringsWeek => 'Week';
+
+  @override
+  String get saglikStringsMonth => 'Month';
+
+  @override
+  String saglikStringsSleepAvgLabel(int days) {
+    return 'Last $days nights · average';
+  }
+
+  @override
+  String get saglikStringsSleepBest => 'Best';
+
+  @override
+  String get saglikStringsSleepShortest => 'Shortest';
+
+  @override
+  String saglikStringsSleepChartTitle(int days) {
+    return 'Last $days nights';
+  }
+
+  @override
+  String get saglikStringsSleepTarget7 => 'target 7 h';
+
+  @override
+  String get saglikStringsLastNight => 'Last night';
+
+  @override
+  String get saglikStringsSleepTotal => 'Time asleep';
+
+  @override
+  String get saglikStringsSleepInBed => 'In bed';
+
+  @override
+  String get saglikStringsSleepAwake => 'Awake';
+
+  @override
+  String saglikStringsLastRecordOf(int day, int month) {
+    return 'Last record · $month/$day';
+  }
+
+  @override
+  String get saglikStringsSleepEfficiency => 'Efficiency';
+
+  @override
+  String get saglikStringsSleepEmpty =>
+      'No sleep records yet. You can tell the chat.';
+
+  @override
+  String saglikStringsSleepInsightBelow(int pct) {
+    return 'Your average sleep this period is $pct% below your target.';
+  }
+
+  @override
+  String saglikStringsSleepInsightMeets(int nights) {
+    return 'The average of $nights recorded nights is at or above your target.';
+  }
+
+  @override
+  String get saglikStringsHourUnit => 'h';
+
+  @override
+  String get saglikStringsMinUnit => 'min';
+
+  @override
+  String get saglikStringsNoData => 'No data yet.';
+
+  @override
+  String get saglikStringsStressFactors => 'Factors';
+
+  @override
+  String get saglikStringsStressNoInputsNote =>
+      'The score uses data from your device and records only; missing factors count with a default value.';
+
+  @override
+  String get saglikStringsMedsTaken => 'Taken';
+
+  @override
+  String get saglikStringsMedsPending => 'Pending';
+
+  @override
+  String get saglikStringsMedsEmpty =>
+      'No medication or supplement plan for today.';
+
+  @override
+  String get saglikStringsMealsEmpty => 'No meal plan for today.';
+
+  @override
+  String get saglikStringsWaterToday => 'Water · today';
+
+  @override
+  String get saglikStringsWaterEmpty => 'No water records for today yet.';
+
+  @override
+  String get saglikStringsWaterLogs => 'Today\'s records';
+
+  @override
+  String saglikStringsWaterGoal(int ml) {
+    return 'Goal $ml ml';
+  }
+
+  @override
+  String get saglikStringsWorkoutRest => 'Today is a rest day.';
+
+  @override
+  String get saglikStringsProgramToday => 'Today\'s program';
+
+  @override
+  String get saglikStringsCardioEmpty => 'No cardio plan for today.';
+
+  @override
+  String get saglikStringsStretchEmpty => 'No stretch plan for today.';
+
+  @override
+  String get saglikStringsDone => 'Done';
 
   @override
   String educationTaskDetailHistoryProgress(Object percent, Object minutes) {
@@ -12880,6 +13104,14 @@ class AppLocalizationsIt extends AppLocalizations {
       'L\'esito precedente per questo testo è sconosciuto, quindi non può essere inviato di nuovo. Il testo è conservato. Contatta l\'assistenza per una verifica oppure aggiungi la registrazione manualmente.';
 
   @override
+  String get aiGatewayModelRefused =>
+      'L\'IA non ha risposto a questa richiesta. Il testo è stato conservato.';
+
+  @override
+  String get aiGatewayModelOutputInvalid =>
+      'La risposta dell\'IA non è utilizzabile. Il testo è stato conservato; puoi riprovare più tardi.';
+
+  @override
   String get supportSummaryTitle => 'Riepilogo per l\'assistenza';
 
   @override
@@ -12920,6 +13152,32 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get financeManualResumeButton => 'Riprendi registrazione';
+
+  @override
+  String get settingsReauthTitle => 'Accedi di nuovo per la tua sicurezza';
+
+  @override
+  String get settingsReauthBody =>
+      'Per eliminare l\'account, l\'ultimo accesso deve risalire agli ultimi 10 minuti. Accedi di nuovo con questo account. L\'account non è stato eliminato.';
+
+  @override
+  String get settingsReauthButton => 'Accedi di nuovo';
+
+  @override
+  String get settingsReauthButtonSemantics =>
+      'Accedi di nuovo per continuare l\'eliminazione dell\'account';
+
+  @override
+  String get settingsReauthCancelled =>
+      'L\'accesso non è stato completato. L\'account non è stato eliminato.';
+
+  @override
+  String get settingsReauthOtherAccount =>
+      'Hai effettuato l\'accesso con un altro account, quindi l\'eliminazione non è proseguita. Nessun account è stato eliminato.';
+
+  @override
+  String get settingsReauthStillRequired =>
+      'Non è stato possibile confermare che l\'accesso sia recente. L\'account non è stato eliminato. Riprova.';
 
   @override
   String get settingsAccountOwnerDeletionUnavailable =>
@@ -13620,6 +13878,20 @@ class AppLocalizationsIt extends AppLocalizations {
   String get memoryItemAmount => 'Importo';
 
   @override
+  String get settingsStreakShowTitle => 'Mostra le serie';
+
+  @override
+  String get settingsStreakShowSub =>
+      'Disattivato per impostazione predefinita. Un solo giorno saltato non interrompe una serie.';
+
+  @override
+  String get settingsStreakPauseTitle => 'Metti in pausa le serie';
+
+  @override
+  String get settingsStreakPauseSub =>
+      'I giorni in pausa non interrompono la serie e non vengono contati. Disattiva per riprendere.';
+
+  @override
   String get todayFocusTitle => 'Priorità di Oggi';
 
   @override
@@ -13653,33 +13925,33 @@ class AppLocalizationsIt extends AppLocalizations {
       'Cosa deve mettere in evidenza Oggi? (facoltativo)';
 
   @override
-  String get nehirAxisPast => 'Past';
+  String get nehirAxisPast => 'Passato';
 
   @override
-  String get nehirAxisNow => 'Now';
+  String get nehirAxisNow => 'Adesso';
 
   @override
-  String get nehirAxisFuture => 'Upcoming';
+  String get nehirAxisFuture => 'In arrivo';
 
   @override
-  String get nehirAxisDayEnd => 'End of day';
+  String get nehirAxisDayEnd => 'Fine giornata';
 
   @override
-  String get nehirAxisTimed => 'Timed';
+  String get nehirAxisTimed => 'Con orario';
 
   @override
   String nehirTomorrowRows(int n) {
-    return 'Tomorrow · $n items';
+    return 'Domani · $n elementi';
   }
 
   @override
-  String get nehirTomorrowNone => 'Tomorrow · nothing planned';
+  String get nehirTomorrowNone => 'Domani · niente in programma';
 
   @override
-  String get nehirEmptyPlan => 'Nothing planned today.';
+  String get nehirEmptyPlan => 'Niente in programma oggi.';
 
   @override
-  String get nehirSaySomething => 'You can say:';
+  String get nehirSaySomething => 'Puoi dire:';
 
   @override
   String get nehirExample1 => 'I have a doctor appointment tomorrow';
@@ -13691,71 +13963,72 @@ class AppLocalizationsIt extends AppLocalizations {
   String get nehirExample3 => 'Any device with a warranty ending soon?';
 
   @override
-  String get nehirMood => 'Mood';
+  String get nehirMood => 'Umore';
 
   @override
-  String get nehirJournalHint => 'Journal… what is on your mind?';
+  String get nehirJournalHint => 'Diario… cosa ti passa per la mente?';
 
   @override
-  String get nehirJournalSave => 'Save';
+  String get nehirJournalSave => 'Salva';
 
   @override
-  String get nehirJournalSaved => 'Journal saved';
+  String get nehirJournalSaved => 'Diario salvato';
 
   @override
   String get nehirJournalReadOnly =>
-      'Journal can only be written today; this day is view-only.';
+      'Il diario si scrive solo oggi; questo giorno è in sola lettura.';
 
   @override
-  String get nehirJournalNone => 'No journal for this day.';
+  String get nehirJournalNone => 'Nessun diario per questo giorno.';
 
   @override
-  String get nehirMore => 'More';
+  String get nehirMore => 'Altro';
 
   @override
-  String get nehirArchive => 'Archive — past days';
+  String get nehirArchive => 'Archivio — giorni passati';
 
   @override
-  String get nehirPrograms => 'Programs';
+  String get nehirPrograms => 'Programmi';
 
   @override
-  String get nehirAiJournal => 'AI journal';
+  String get nehirAiJournal => 'Diario IA';
 
   @override
-  String get nehirZReport => 'Z-report';
+  String get nehirZReport => 'Rapporto Z';
 
   @override
-  String get nehirQuickTooltip => 'Quick entry';
+  String get nehirQuickTooltip => 'Inserimento rapido';
 
   @override
-  String get nehirQuickTitle => 'Quick entry';
+  String get nehirQuickTitle => 'Inserimento rapido';
 
   @override
-  String get nehirQuickNote => 'Manual entry. Main way: Tell or ask.';
+  String get nehirQuickNote =>
+      'Inserimento manuale. Via principale: racconta o chiedi.';
 
   @override
-  String get nehirSummaryTitle => 'Day summary';
+  String get nehirSummaryTitle => 'Riepilogo del giorno';
 
   @override
-  String get nehirSummaryNone => 'Nothing recorded for this day.';
+  String get nehirSummaryNone => 'Niente di registrato per questo giorno.';
 
   @override
   String nehirSummaryRoutines(int done, int total) {
-    return 'Routines: $done of $total done';
+    return 'Routine: $done di $total completate';
   }
 
   @override
   String nehirSummaryRecords(int n) {
-    return 'Confirmed records: $n';
+    return 'Registrazioni confermate: $n';
   }
 
   @override
   String nehirSummaryWater(int ml) {
-    return 'Water: $ml ml';
+    return 'Acqua: $ml ml';
   }
 
   @override
-  String get nehirWaterTitle => 'Water';
+  String get nehirWaterTitle => 'Acqua';
 
   @override
   String get nehirWaterAdd250 => '+250 ml';
@@ -13764,67 +14037,68 @@ class AppLocalizationsIt extends AppLocalizations {
   String get nehirWaterAdd500 => '+500 ml';
 
   @override
-  String get nehirWaterTodayOnly => 'Water can only be added today.';
+  String get nehirWaterTodayOnly => 'L’acqua si può aggiungere solo oggi.';
 
   @override
-  String get nehirJumpTomorrow => 'Tomorrow';
+  String get nehirJumpTomorrow => 'Domani';
 
   @override
-  String get nehirJumpNextWeek => 'Next week';
+  String get nehirJumpNextWeek => 'Prossima settimana';
 
   @override
-  String get nehirJumpNextMonth => 'Next month';
+  String get nehirJumpNextMonth => 'Prossimo mese';
 
   @override
-  String get nehirJumpClose => 'Close';
+  String get nehirJumpClose => 'Chiudi';
 
   @override
-  String get nehirPrevMonth => 'Previous month';
+  String get nehirPrevMonth => 'Mese precedente';
 
   @override
-  String get nehirNextMonth => 'Next month';
+  String get nehirNextMonth => 'Mese successivo';
 
   @override
-  String get nehirPrevWeek => 'Previous week';
+  String get nehirPrevWeek => 'Settimana precedente';
 
   @override
-  String get nehirNextWeek => 'Next week';
+  String get nehirNextWeek => 'Settimana successiva';
 
   @override
-  String get nehirWeeklySummary => 'Weekly summary';
+  String get nehirWeeklySummary => 'Riepilogo settimanale';
 
   @override
-  String get nehirMonthlyDigest => 'Monthly digest';
+  String get nehirMonthlyDigest => 'Riepilogo mensile';
 
   @override
-  String get nehirCellToday => 'today';
+  String get nehirCellToday => 'oggi';
 
   @override
-  String get nehirAmendKeepsOld => 'The old value stays in the edit history.';
+  String get nehirAmendKeepsOld =>
+      'Il vecchio valore resta nella cronologia delle modifiche.';
 
   @override
   String get nehirAmendSaved =>
-      'Correction saved; the old value is in the history.';
+      'Correzione salvata; il vecchio valore è nella cronologia.';
 
   @override
   String get nehirAmendFailed =>
-      'Could not save the correction; the record is unchanged.';
+      'Impossibile salvare la correzione; la registrazione non è cambiata.';
 
   @override
   String get nehirAmendNotForKind =>
-      'Measurement and finance records are also written to other screens, so they can\'t be corrected here; edit them on the matching screen.';
+      'Le registrazioni di misure e finanze vengono scritte anche in altre schermate, quindi qui non si possono correggere; modificale nella schermata corrispondente.';
 
   @override
   String get nehirAmendFuture =>
-      'A completed record (receipt) can\'t be moved to a future date.';
+      'Una registrazione completata (ricevuta) non può essere spostata a una data futura.';
 
   @override
   String nehirAreaFinanceToday(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count transactions today',
-      one: '1 transaction today',
+      other: '$count transazioni oggi',
+      one: '1 transazione oggi',
     );
     return '$_temp0';
   }
@@ -13834,8 +14108,8 @@ class AppLocalizationsIt extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count health records today',
-      one: '1 health record today',
+      other: '$count registrazioni di salute oggi',
+      one: '1 registrazione di salute oggi',
     );
     return '$_temp0';
   }
@@ -13845,100 +14119,423 @@ class AppLocalizationsIt extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count active routines',
-      one: '1 active routine',
+      other: '$count routine attive',
+      one: '1 routine attiva',
     );
     return '$_temp0';
   }
 
   @override
   String get nehirAreasNote =>
-      'Opens the existing area screen; your records stay where they are.';
+      'Apre la schermata dell’area esistente; le tue registrazioni restano dove sono.';
 
   @override
   String get importPdfFormatNote =>
-      'PDF statements with selectable text are read on your device too; scanned PDFs are not supported.';
+      'Anche gli estratti conto in PDF con testo selezionabile vengono letti sul tuo dispositivo; i PDF scansionati non sono supportati.';
 
   @override
   String get importPdfNoText =>
-      'No text found in this PDF. It may be a scan, and LifeOS does not do OCR.';
+      'Nessun testo trovato in questo PDF. Potrebbe essere una scansione, e LifeOS non fa OCR.';
 
   @override
   String get importPdfNoRows =>
-      'No lines with a date and an amount were found in this PDF.';
+      'In questo PDF non sono state trovate righe con una data e un importo.';
 
   @override
   String get importPdfEncrypted =>
-      'This PDF is password-protected or encrypted; remove the protection and try again.';
+      'Questo PDF è protetto da password o cifrato; rimuovi la protezione e riprova.';
 
   @override
   String get importPdfUnreadable =>
-      'This PDF could not be read; the file may be damaged.';
+      'Impossibile leggere questo PDF; il file potrebbe essere danneggiato.';
 
   @override
   String importPdfTooManyPages(int max) {
-    return 'This PDF has more than $max pages; split it and try again.';
+    return 'Questo PDF ha più di $max pagine; dividilo e riprova.';
   }
 
   @override
-  String get nehirChangesTitle => 'Changes';
+  String get nehirChangesTitle => 'Cambiamenti';
 
   @override
-  String get nehirChangesPeriodLabel => 'Time range';
+  String get nehirChangesPeriodLabel => 'Intervallo di tempo';
 
   @override
-  String get nehirChangesPeriodWeek => 'Last week';
+  String get nehirChangesPeriodWeek => 'Ultima settimana';
 
   @override
-  String get nehirChangesPeriodMonth => 'This month';
+  String get nehirChangesPeriodMonth => 'Questo mese';
 
   @override
   String nehirChangesRecordDays(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count days with records in this range',
-      one: '1 day with records in this range',
+      other: '$count giorni con registrazioni in questo intervallo',
+      one: '1 giorno con registrazioni in questo intervallo',
     );
     return '$_temp0';
   }
 
   @override
-  String get nehirChangesSourceRecords => 'Source: measurement records';
+  String get nehirChangesSourceRecords => 'Fonte: registrazioni di misure';
 
   @override
   String nehirChangesSourcePairDays(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'Source: $count shared days',
-      one: 'Source: 1 shared day',
+      other: 'Fonte: $count giorni condivisi',
+      one: 'Fonte: 1 giorno condiviso',
     );
     return '$_temp0';
   }
 
   @override
-  String get nehirChangesConfCounted => 'Confidence: counted from records';
+  String get nehirChangesConfCounted =>
+      'Affidabilità: calcolata dalle registrazioni';
 
   @override
-  String get nehirChangesConfStrong => 'Confidence: high';
+  String get nehirChangesConfStrong => 'Affidabilità: alta';
 
   @override
-  String get nehirChangesConfCandidate => 'Confidence: candidate';
+  String get nehirChangesConfCandidate => 'Affidabilità: candidata';
 
   @override
-  String get nehirChangesRelationLabel => 'Possible relation (not causal)';
+  String get nehirChangesRelationLabel => 'Possibile relazione (non causale)';
 
   @override
   String get nehirChangesNoDiff =>
-      'Comparison with the previous range is not available yet; only what can be counted from records is shown here.';
+      'Il confronto con l’intervallo precedente non è ancora disponibile; qui compare solo ciò che si può contare dalle registrazioni.';
 
   @override
   String get nehirChangesEmpty =>
-      'No records to show in this range. They appear here as you add records.';
+      'Nessuna registrazione da mostrare in questo intervallo. Compaiono qui man mano che ne aggiungi.';
 
   @override
-  String get nehirChangesMismatchLabel => 'Inconsistency';
+  String get nehirChangesMismatchLabel => 'Incoerenza';
+
+  @override
+  String get lifeStringsChatAdd => 'Aggiungi in chat';
+
+  @override
+  String get lifeStringsChatReply => 'Rispondi in chat';
+
+  @override
+  String get lifeStringsChatFix => 'Correggi in chat';
+
+  @override
+  String get lifeStringsChatAsk => 'Chiedi in chat';
+
+  @override
+  String get lifeStringsNotMedical => 'Questo non è un parere medico.';
+
+  @override
+  String get lifeStringsNotInvestment =>
+      'Questo non è un consiglio di investimento.';
+
+  @override
+  String get lifeStringsCorrelationNote =>
+      'Gli schemi sono correlazioni, non cause. Non è una diagnosi né un consiglio, solo un segnale da tenere d’occhio.';
+
+  @override
+  String get lifeStringsToday => 'Oggi';
+
+  @override
+  String get lifeStringsGoalsLabel => 'Obiettivi di oggi';
+
+  @override
+  String get lifeStringsSearch => 'Cerca';
+
+  @override
+  String lifeStringsTasksProgress(int pct) {
+    return 'Attività completate: $pct%';
+  }
+
+  @override
+  String get lifeStringsTasksName => 'Attività quotidiane';
+
+  @override
+  String get lifeStringsWaterName => 'Acqua';
+
+  @override
+  String get lifeStringsCaloriesIn => 'Calorie assunte';
+
+  @override
+  String lifeStringsTasksValue(int done, int total) {
+    return '$done / $total attività';
+  }
+
+  @override
+  String get lifeStringsRoutines => 'Routine';
+
+  @override
+  String lifeStringsRoutinesDone(int done, int total) {
+    return '$done / $total completate';
+  }
+
+  @override
+  String get lifeStringsRoutinesEmpty => 'Ancora nessuna routine.';
+
+  @override
+  String get lifeStringsTasksTitle => 'Attività di oggi';
+
+  @override
+  String get lifeStringsDiscover => 'Scopri';
+
+  @override
+  String lifeStringsAreaCount(int n) {
+    return '$n aree';
+  }
+
+  @override
+  String get lifeStringsInsights => 'Approfondimenti';
+
+  @override
+  String get lifeStringsPatternsTag => 'Schema';
+
+  @override
+  String get lifeStringsInsightTag => 'Approfondimento';
+
+  @override
+  String get lifeStringsSuggestionTag => 'Suggerimento';
+
+  @override
+  String get yasamStringsSections => 'Sections';
+
+  @override
+  String get yasamStringsAlignmentBarLabel => 'Today\'s alignment';
+
+  @override
+  String get yasamStringsGoalIntroTitle => 'Goal setting has left the screen';
+
+  @override
+  String get yasamStringsGoalIntroBody =>
+      'Setting goals by chat is coming soon. For now this screen shows your saved goals.';
+
+  @override
+  String get yasamStringsGoalSafetyNote =>
+      'Setting a goal is not a medical or psychological assessment. If you are thinking of harming yourself, chat points you to a helpline; in an emergency call your local emergency number.';
+
+  @override
+  String get yasamStringsGoalsSaved => 'Saved goals';
+
+  @override
+  String get yasamStringsGoalsNoneSaved => 'No saved goals yet.';
+
+  @override
+  String get yasamStringsHabitsTitle => 'Your habits';
+
+  @override
+  String get yasamStringsHabitsEmpty => 'No habits yet.';
+
+  @override
+  String yasamStringsStreakDays(int n) {
+    return '$n d';
+  }
+
+  @override
+  String get yasamStringsHabitDoneToday => 'Done today';
+
+  @override
+  String get yasamStringsHabitNotYet => 'Not yet today';
+
+  @override
+  String yasamStringsWeekOf(int w) {
+    return 'Week $w / 12';
+  }
+
+  @override
+  String get yasamStringsQpGoals => 'Goals';
+
+  @override
+  String get yasamStringsQpEmptyBody => 'There is no plan for this quarter.';
+
+  @override
+  String get yasamStringsQpTimeline => 'Milestones';
+
+  @override
+  String get yasamStringsQpNoMilestones => 'No milestones yet.';
+
+  @override
+  String get benStringsSettingsTitle => 'Me';
+
+  @override
+  String get benStringsForget => 'Forget';
+
+  @override
+  String get benStringsAddFact => 'Add';
+
+  @override
+  String get benStringsSelected => 'Selected';
+
+  @override
+  String get benStringsProfileSummaryLabel => 'Profile summary';
+
+  @override
+  String get benStringsSaving => 'Saving';
+
+  @override
+  String get benStringsPlanSelected => 'selected';
+
+  @override
+  String get benStringsPlanNotSelected => 'not selected';
+
+  @override
+  String get benStringsLastBackup => 'Last backup';
+
+  @override
+  String get benStringsNoBackupYet => 'No backup yet';
+
+  @override
+  String get benStringsOnThisDevice => 'On this device';
+
+  @override
+  String get benStringsDays7 => '7 days';
+
+  @override
+  String get benStringsDays30 => '30 days';
+
+  @override
+  String get benStringsArchivedSection => 'Archived';
+
+  @override
+  String get benStringsSupportSection => 'Support';
+
+  @override
+  String get benStringsExportSection => 'Export';
+
+  @override
+  String get benStringsLogsLevelSection => 'Level';
+
+  @override
+  String get benStringsLogsActionsSection => 'Actions';
+
+  @override
+  String get benStringsLogsEntriesSection => 'Entries';
+
+  @override
+  String get yasamStringsGratitudeScreenTitle => 'Gratitude journal';
+
+  @override
+  String get yasamStringsGratitudeWeekLabel => 'Last 7 days';
+
+  @override
+  String yasamStringsGratitudeNoteCount(int n) {
+    return '$n notes';
+  }
+
+  @override
+  String get yasamStringsGratitudeYesterday => 'Yesterday';
+
+  @override
+  String get yasamStringsGratitudeEmpty => 'No gratitude notes yet.';
+
+  @override
+  String get yasamStringsMeditationScreenTitle => 'Meditation';
+
+  @override
+  String get yasamStringsBreathingScreenTitle => 'Breathing';
+
+  @override
+  String get yasamStringsLifestyleActivitiesTitle => 'Lifestyle activities';
+
+  @override
+  String get yasamStringsStatusTodo => 'To do';
+
+  @override
+  String get yasamStringsStatusInProgress => 'In progress';
+
+  @override
+  String get yasamStringsStatusCompleted => 'Done';
+
+  @override
+  String get yasamStringsStatusDropped => 'Dropped';
+
+  @override
+  String get yasamStringsJournalNoEntry => 'No entry for today.';
+
+  @override
+  String get yasamStringsJournalRecent => 'Recent entries';
+
+  @override
+  String get yasamStringsJournalCaffeine => 'Caffeine (cups)';
+
+  @override
+  String get yasamStringsJournalAlcohol => 'Alcohol (units)';
+
+  @override
+  String get yasamStringsJournalScreen => 'Screen time';
+
+  @override
+  String get yasamStringsJournalOutdoor => 'Time outdoors';
+
+  @override
+  String get yasamStringsJournalSocial => 'Social contacts';
+
+  @override
+  String get yasamStringsJournalStress => 'Stress level';
+
+  @override
+  String get yasamStringsJournalNotes => 'Note';
+
+  @override
+  String yasamStringsMinutesShort(int m) {
+    return '$m min';
+  }
+
+  @override
+  String yasamStringsHoursMinutesShort(int h, int r) {
+    return '${h}h $r min';
+  }
+
+  @override
+  String yasamStringsHoursShort(int h) {
+    return '${h}h';
+  }
+
+  @override
+  String get yasamStringsCharacterScreenTitle => 'Character';
+
+  @override
+  String get yasamStringsVisionScreenTitle => 'Vision';
+
+  @override
+  String get yasamStringsVisionEmpty => 'No vision written yet.';
+
+  @override
+  String get yasamStringsAreaHealth => 'Health';
+
+  @override
+  String get yasamStringsAreaWealth => 'Money';
+
+  @override
+  String get yasamStringsAreaRelationships => 'Relationships';
+
+  @override
+  String get yasamStringsAreaGrowth => 'Growth';
+
+  @override
+  String get yasamStringsAreaContribution => 'Contribution';
+
+  @override
+  String get yasamStringsAreaLifestyle => 'Lifestyle';
+
+  @override
+  String get yasamStringsProjectScreenTitle => 'Project';
+
+  @override
+  String get yasamStringsProjectNoSteps => 'No steps yet.';
+
+  @override
+  String get yasamStringsProjectSteps => 'Steps';
+
+  @override
+  String get yasamStringsFreedomScreenTitle => 'Freedom calculator';
+
+  @override
+  String get yasamStringsTemplatesChatHint =>
+      'Applying a template by chat is coming soon.';
 
   @override
   String get financeForecastTitle => 'Prossimi 30/90 giorni';
@@ -14127,10 +14724,10 @@ class AppLocalizationsIt extends AppLocalizations {
   String get chatExampleSleep => 'slept 7 hours';
 
   @override
-  String get chatExampleExpense => '120 TL groceries';
+  String get chatExampleExpense => '120 € spesa';
 
   @override
-  String get chatExampleIncome => '3000 TL salary';
+  String get chatExampleIncome => '3000 € salary';
 
   @override
   String get chatExampleMood => 'mood 4';
@@ -14886,4 +15483,351 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get settingsGroupSubscription => 'Abbonamento';
+
+  @override
+  String get nehirTabToday => 'Oggi';
+
+  @override
+  String get nehirTabDiscover => 'Scopri';
+
+  @override
+  String get nehirTabInsights => 'Approfondimenti';
+
+  @override
+  String get nehirTabMe => 'Io';
+
+  @override
+  String get nehirZoomLabel => 'Vista';
+
+  @override
+  String get nehirZoomDay => 'Giorno';
+
+  @override
+  String get nehirZoomWeek => 'Settimana';
+
+  @override
+  String get nehirZoomMonth => 'Mese';
+
+  @override
+  String get nehirTodayButton => 'Oggi';
+
+  @override
+  String get nehirGoToDate => 'Vai alla data';
+
+  @override
+  String get nehirPastInfo =>
+      'Giorno passato: sola visualizzazione. Completa/Salta è disponibile solo per oggi.';
+
+  @override
+  String get nehirFutureInfo =>
+      'Giorno futuro: sola visualizzazione. Completa/Salta è disponibile solo per oggi.';
+
+  @override
+  String get nehirStatusPlanned => 'Pianificato';
+
+  @override
+  String get nehirStatusDetected => 'Rilevato · in attesa di conferma';
+
+  @override
+  String get nehirStatusConfirmed => 'Confermato';
+
+  @override
+  String get nehirStatusDone => 'Fatto';
+
+  @override
+  String get nehirStatusDevice => 'Dal dispositivo';
+
+  @override
+  String get nehirStatusSkipped => 'Saltato';
+
+  @override
+  String get nehirStatusPrefix => 'Stato';
+
+  @override
+  String get nehirComplete => 'Completa';
+
+  @override
+  String get nehirSkip => 'Salta';
+
+  @override
+  String get nehirGroupUntimed => 'In qualsiasi momento';
+
+  @override
+  String get nehirEmptyDay => 'Niente registrato per questo giorno';
+
+  @override
+  String get nehirEmptyDayHint =>
+      'Compare qui quando aggiungi una routine o confermi una voce.';
+
+  @override
+  String get nehirEmptyWeek => 'Niente registrato questa settimana';
+
+  @override
+  String get nehirLoadError => 'Impossibile leggere i registri';
+
+  @override
+  String get nehirSourceManual => 'Inserito da te';
+
+  @override
+  String get nehirSourceImport => 'Importato';
+
+  @override
+  String get nehirSourceHealth => 'Dati di salute';
+
+  @override
+  String get nehirSourceCalendar => 'Calendario';
+
+  @override
+  String get nehirSourcePhoto => 'Foto';
+
+  @override
+  String get nehirSourceAi => 'Ricavato dal testo';
+
+  @override
+  String get nehirSourcePrefix => 'Fonte';
+
+  @override
+  String get nehirRoutineSource => 'Abitudine';
+
+  @override
+  String get nehirAreasTitle => 'Aree';
+
+  @override
+  String get nehirAreaFinance => 'Finanze';
+
+  @override
+  String get nehirAreaHealth => 'Salute';
+
+  @override
+  String get nehirAreaEducation => 'Studio e lavoro';
+
+  @override
+  String get nehirAreaLife => 'Vita';
+
+  @override
+  String get nehirAreaAssets => 'Beni';
+
+  @override
+  String get nehirKindExpense => 'Spesa';
+
+  @override
+  String get nehirKindIncome => 'Entrata';
+
+  @override
+  String get nehirKindWater => 'Acqua';
+
+  @override
+  String get nehirKindSleep => 'Sonno';
+
+  @override
+  String get nehirKindCaffeine => 'Caffeina';
+
+  @override
+  String get nehirKindWorkout => 'Allenamento';
+
+  @override
+  String get nehirKindSteps => 'Passi';
+
+  @override
+  String get nehirKindMood => 'Umore';
+
+  @override
+  String get nehirKindBill => 'Bolletta';
+
+  @override
+  String get nehirKindAppointment => 'Appuntamento';
+
+  @override
+  String get nehirKindWarranty => 'Garanzia';
+
+  @override
+  String get nehirKindReceipt => 'Ricevuta';
+
+  @override
+  String get nehirKindUnknown => 'Non riconosciuto';
+
+  @override
+  String get nehirInputHint => 'Racconta o chiedi…';
+
+  @override
+  String get nehirSend => 'Invia';
+
+  @override
+  String get nehirNotUnderstood =>
+      'Non ho capito. Scrivi una voce (es. \"450 TL at the market today\") o una domanda (es. \"my bills in the next 14 days?\").';
+
+  @override
+  String get nehirOutOfScope =>
+      'Non posso rispondere con i tuoi registri locali. Puoi chiedere solo di bollette, appuntamenti e garanzie confermati.';
+
+  @override
+  String get nehirClose => 'Chiudi';
+
+  @override
+  String get nehirAnswerSources => 'Registri di origine';
+
+  @override
+  String get nehirAskedLabel => 'La tua domanda';
+
+  @override
+  String get nehirNoWriteNote => 'La domanda non è stata salvata.';
+
+  @override
+  String nehirPendingTitle(int n) {
+    return '$n in attesa di conferma';
+  }
+
+  @override
+  String get nehirPendingNote =>
+      'Le bozze non sono registri: finché non le confermi, non entrano in nessun riepilogo. Restano alla chiusura dell’app.';
+
+  @override
+  String get nehirUnderstood => 'Cosa ho capito';
+
+  @override
+  String get nehirFieldKind => 'Tipo';
+
+  @override
+  String get nehirFieldAmount => 'Importo';
+
+  @override
+  String get nehirFieldDate => 'Data';
+
+  @override
+  String get nehirDateMissing => 'Data? (non scelta)';
+
+  @override
+  String get nehirDateAskHint =>
+      'Questo tipo richiede una data; sceglila con Correggi.';
+
+  @override
+  String get nehirDateIsSelectedDay => 'giorno selezionato';
+
+  @override
+  String get nehirTimeNote =>
+      'L’ora non viene salvata a parte; resta nel testo originale.';
+
+  @override
+  String get nehirConfirm => 'Conferma';
+
+  @override
+  String get nehirFix => 'Correggi';
+
+  @override
+  String get nehirDiscard => 'Scarta';
+
+  @override
+  String get nehirCheckedLabel => 'Ho controllato, è giusto';
+
+  @override
+  String get nehirLowConfidence =>
+      'Bassa affidabilità: controlla importo e data.';
+
+  @override
+  String get nehirDetectedNotDone =>
+      'Solo rilevato; non è un registro finché non confermi.';
+
+  @override
+  String get nehirTwinTitle => 'Esiste già un registro simile.';
+
+  @override
+  String get nehirTwinAdd => 'Aggiungi comunque';
+
+  @override
+  String get nehirSavedDuplicate =>
+      'Questo registro esisteva già; non è stato scritto di nuovo.';
+
+  @override
+  String get nehirRejectedWrite =>
+      'Impossibile salvare (valore non valido). Non è stato salvato nulla.';
+
+  @override
+  String get nehirCurrencyMismatch =>
+      'La valuta non corrisponde al tuo profilo; non è stato salvato nulla.';
+
+  @override
+  String get nehirCurrencyUnclear =>
+      'Valuta non riconosciuta (supportate: TRY, USD, EUR); non verrà salvato. Usa Correggi per cambiare il testo.';
+
+  @override
+  String nehirCurrencyMismatchDetail(String textCode, String profileCode) {
+    return 'Il testo indica $textCode, il tuo profilo è $profileCode; senza cambiare l’unità non viene salvato. Usa Correggi per cambiare importo o testo.';
+  }
+
+  @override
+  String get nehirWriteError =>
+      'Si è verificato un errore; la voce è stata annullata.';
+
+  @override
+  String get nehirSavedOk => 'Salvato.';
+
+  @override
+  String get nehirFutureMeasureNote =>
+      'Nessuna voce in un giorno futuro, solo piani: una spesa o una misurazione reale non si salva in un giorno futuro. Scegli oggi o un giorno passato.';
+
+  @override
+  String nehirWillBeSavedOn(String target) {
+    return 'Verrà salvato il $target.';
+  }
+
+  @override
+  String get nehirFixTitle => 'Correggi la voce';
+
+  @override
+  String get nehirAmountField => 'Importo / valore';
+
+  @override
+  String get nehirPickDate => 'Scegli la data';
+
+  @override
+  String get nehirSave => 'Salva';
+
+  @override
+  String get nehirInvalidAmount => 'Inserisci un numero valido.';
+
+  @override
+  String get nehirDetailTitle => 'Dettagli della voce';
+
+  @override
+  String get nehirDetailRaw => 'Testo originale';
+
+  @override
+  String get nehirDetailConfirmedAt => 'Confermato il';
+
+  @override
+  String get nehirDetailConfidence => 'Affidabilità';
+
+  @override
+  String get nehirDetailEdits => 'Cronologia delle correzioni';
+
+  @override
+  String get nehirDetailNoEdits => 'Nessuna correzione';
+
+  @override
+  String nehirCellRecords(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count registri',
+      one: '1 registro',
+      zero: 'nessun registro',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String appFailureRateLimitedActionAfter(int seconds) {
+    String _temp0 = intl.Intl.pluralLogic(
+      seconds,
+      locale: localeName,
+      other: 'Riprova tra circa $seconds secondi.',
+      one: 'Riprova tra circa 1 secondo.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String onb2WaterCupSemantics(String water, String amount) {
+    return '$water, $amount ml';
+  }
 }

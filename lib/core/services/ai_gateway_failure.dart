@@ -13,7 +13,10 @@ extension AiGatewayExceptionFailure on AiGatewayException {
   /// Null for consent and account codes (`consent_required`,
   /// `consent_unavailable` (503, consent record unreadable: fails closed),
   /// `consent_off`, `consent_changed`, `owner_changed`,
-  /// `entitlement_required`): they are not
+  /// `entitlement_required`) and for the settled model outcomes
+  /// `model_refused` / `model_output_invalid` (YENI-46; outcome known, text
+  /// kept, own copy via `aiGatewayMessage`, never retried automatically):
+  /// they are not
   /// failures of the session, so no [AppFailure] subtype fits (a consent card
   /// is LIFE-218). The caller keeps its existing handling for them.
   AppFailure? toAppFailure() {
@@ -27,7 +30,11 @@ extension AiGatewayExceptionFailure on AiGatewayException {
       return OutcomeUnknownFailure(cause: c ?? this, stackTrace: st);
     }
     return switch (code) {
-      'limit' => RateLimitedFailure(cause: this, stackTrace: st),
+      'limit' => RateLimitedFailure(
+        cause: this,
+        stackTrace: st,
+        retryAfter: retryAfter,
+      ),
       'request_conflict' => ConflictFailure(cause: this, stackTrace: st),
       'consent_required' ||
       'consent_unavailable' ||
@@ -35,6 +42,8 @@ extension AiGatewayExceptionFailure on AiGatewayException {
       'consent_off' ||
       'consent_changed' ||
       'owner_changed' ||
+      'model_refused' ||
+      'model_output_invalid' ||
       // AI switched off on this device, or a non-transport 5xx: the text is
       // kept; the old "AI unavailable, your text was kept" copy is the right
       // one (not "unexpected problem, restart the app").

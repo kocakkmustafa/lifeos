@@ -53,6 +53,7 @@ class RoutineComputeService {
     required String frequencyType,
     required String specificDaysJson,
     DateTime? today,
+    bool Function(DateTime day)? isPaused,
   }) {
     // 1) Tamamlanan gerçek günler.
     final completedDays = <int>{};
@@ -102,10 +103,23 @@ class RoutineComputeService {
     final marked = <DateTime>{};
     DateTime? axisAnchor;
     var idx = 0;
+    var pausedBeforeAnchor = false;
     for (var i = 0; i < _lookbackDays; i++) {
       final day = anchor.subtract(Duration(days: i));
       if (weekdays != null && !weekdays.contains(day.weekday)) continue;
       if (skippedDays.contains(_dayKey(day))) continue; // bilinçli atlama
+      // Duraklatılmış gün (LIFE-128): nötr, eksen dışı; etkinliği de sayılmaz.
+      if (isPaused != null && isPaused(day)) {
+        if (axisAnchor == null) pausedBeforeAnchor = true;
+        continue;
+      }
+      // Bekleyen-gün hoşgörüsü yalnız GERÇEK bugün içindir: bugün (ya da çıpa
+      // ile bugün arasındaki günler) duraklatılmışsa eksene işaretsiz sanal
+      // bir çıpa yuvası konur; ilk duraklatılmamış gün normal değerlendirilir.
+      if (axisAnchor == null && pausedBeforeAnchor) {
+        axisAnchor = base.add(Duration(days: _lookbackDays - idx));
+        idx++;
+      }
       final synthetic = base.add(Duration(days: _lookbackDays - idx));
       axisAnchor ??= synthetic; // en yakın programlı gün = eksen "bugün"ü
       if (completedDays.contains(_dayKey(day))) marked.add(synthetic);
@@ -132,14 +146,15 @@ class RoutineComputeService {
     required String frequencyType,
     required String specificDaysJson,
     DateTime? today,
-  }) =>
-      computeRoutineStreak(
-        logs: logs,
-        streakType: streakType,
-        frequencyType: frequencyType,
-        specificDaysJson: specificDaysJson,
-        today: today,
-      ).current;
+    bool Function(DateTime day)? isPaused,
+  }) => computeRoutineStreak(
+    logs: logs,
+    streakType: streakType,
+    frequencyType: frequencyType,
+    specificDaysJson: specificDaysJson,
+    today: today,
+    isPaused: isPaused,
+  ).current;
 
   /// Calculate the longest streak ever from logs.
   int getLongestStreak({
@@ -148,14 +163,15 @@ class RoutineComputeService {
     required String frequencyType,
     required String specificDaysJson,
     DateTime? today,
-  }) =>
-      computeRoutineStreak(
-        logs: logs,
-        streakType: streakType,
-        frequencyType: frequencyType,
-        specificDaysJson: specificDaysJson,
-        today: today,
-      ).longest;
+    bool Function(DateTime day)? isPaused,
+  }) => computeRoutineStreak(
+    logs: logs,
+    streakType: streakType,
+    frequencyType: frequencyType,
+    specificDaysJson: specificDaysJson,
+    today: today,
+    isPaused: isPaused,
+  ).longest;
 
   /// Yerel takvim gününü gün-anahtarına çevirir (saat/DST etkisiz).
   static int _dayKey(DateTime d) =>

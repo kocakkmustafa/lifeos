@@ -9,6 +9,10 @@ import 'package:lifeos/core/services/app_refresh.dart';
 import 'package:lifeos/core/services/premium_service.dart';
 import 'package:lifeos/core/storage/backup_lifecycle.dart';
 import 'package:lifeos/core/storage/tracker_mutations.dart';
+import 'package:lifeos/data/repositories/tracker_entry_gate_writer.dart';
+import 'package:lifeos/data/repositories/tracker_gate_writer.dart';
+import 'package:lifeos/data/repositories/tracker_plan_gate_writer.dart';
+import 'package:lifeos/domain/write_gate/write_types.dart';
 
 final trackersProvider = Provider<List<Tracker>>((ref) {
   ref.watch(appRefreshProvider);
@@ -202,9 +206,11 @@ class TrackerEntryWriter {
       deviceId: deviceId,
       isDeleted: false,
     );
-    await HiveService.writeTrackerEntry(
+    // LIFE-099c2b4: tek yazma kapısından (kapı yoksa eski doğrudan yol).
+    await TrackerEntryGateWriter.write(
       entry.id,
       entry.toMap(),
+      op: WriteOp.create,
       pendingSync: true,
       locallyCreated: true,
     );
@@ -245,7 +251,12 @@ class TrackerEntryWriter {
       deviceId: deviceId,
       isDeleted: false,
     );
-    await HiveService.writeTrackerEntry(id, updated.toMap(), pendingSync: true);
+    await TrackerEntryGateWriter.write(
+      id,
+      updated.toMap(),
+      op: WriteOp.update,
+      pendingSync: true,
+    );
     await SyncService.scheduleSync();
   }
 
@@ -315,9 +326,11 @@ class TrackerEntryWriter {
         deviceId: deviceId,
         isDeleted: false,
       );
-      await HiveService.writeTrackerEntry(
+      // LIFE-099c2b7: yeni kimlikli kopya tek yazma kapısından (create).
+      await TrackerEntryGateWriter.write(
         restored.id,
         restored.toMap(),
+        op: WriteOp.create,
         pendingSync: true,
         locallyCreated: true,
       );
@@ -348,9 +361,11 @@ class TrackerEntryWriter {
       deviceId: deviceId,
       isDeleted: true,
     );
-    await HiveService.writeTrackerEntry(
+    // LIFE-099c2b7: yumuşak silme bir güncellemedir; tek yazma kapısından.
+    await TrackerEntryGateWriter.write(
       entry.id,
       updated.toMap(),
+      op: WriteOp.update,
       pendingSync: true,
     );
     await SyncService.scheduleSync();
@@ -397,9 +412,13 @@ class TrackerWriter {
               freeActiveLimit) {
         throw const TrackerLimitReached();
       }
-      await HiveService.writeTrackers({
-        for (final tracker in updated) tracker.id: tracker.toMap(),
-      });
+      // LIFE-099c2b8: izci kaydı yazımı tek yazma kapısından (kapı yoksa eski
+      // toplu yol).
+      await TrackerGateWriter.writeAll(
+        {for (final tracker in updated) tracker.id: tracker.toMap()},
+        existingIds: current.keys.toSet(),
+        beforeEach: lease.checkCurrent,
+      );
       lease.checkCurrent();
       return updated;
     });
@@ -514,22 +533,7 @@ class TrackerWriter {
         .where((e) => e.trackerId == id && !e.isDeleted)
         .toList();
     for (final entry in entries) {
-      final updatedEntry = TrackerEntry(
-        id: entry.id,
-        trackerId: entry.trackerId,
-        occurredAt: entry.occurredAt,
-        entryDate: entry.entryDate,
-        valueNum: entry.valueNum,
-        valueBool: entry.valueBool,
-        valueText: entry.valueText,
-        note: entry.note,
-        meta: entry.meta,
-        createdAtEpochMs: entry.createdAtEpochMs,
-        updatedAtEpochMs: DateTime.now().millisecondsSinceEpoch,
-        deviceId: deviceId,
-        isDeleted: true,
-      );
-      await HiveService.writeTrackerEntry(entry.id, updatedEntry.toMap());
+      // LIFE-099c2b8: yumuşak silme zaten deleteEntry ile kapıdan yazılır.
       await TrackerEntryWriter.deleteEntry(entry.id);
     }
     final updated = Tracker(
@@ -547,7 +551,7 @@ class TrackerWriter {
       createdAtEpochMs: existing.createdAtEpochMs,
       updatedAtEpochMs: DateTime.now().millisecondsSinceEpoch,
     );
-    await HiveService.writeTracker(id, updated.toMap());
+    await TrackerGateWriter.write(id, updated.toMap(), op: WriteOp.update);
     await SyncService.scheduleSync();
   }
 
@@ -637,7 +641,11 @@ class TrackerPlanWriter {
         createdAtEpochMs: createdAt,
         updatedAtEpochMs: now,
       );
-      await HiveService.writeTrackerPlan(id, updated.toMap());
+      await TrackerPlanGateWriter.write(
+        id,
+        updated.toMap(),
+        op: WriteOp.update,
+      );
       SyncService.scheduleSync();
       return;
     }
@@ -653,12 +661,19 @@ class TrackerPlanWriter {
       createdAtEpochMs: now,
       updatedAtEpochMs: now,
     );
-    await HiveService.writeTrackerPlan(newId, plan.toMap());
+    await TrackerPlanGateWriter.write(newId, plan.toMap(), op: WriteOp.create);
     SyncService.scheduleSync();
   }
 
   static Future<void> deletePlan(String id) async {
+    // Kapsam BAŞTA bir kez okunur: mezar taşı ve kapı silmesi aynı hesaba gider.
+    final scope = HiveService.currentScope();
     final deviceId = await HiveService.getOrCreateDeviceId();
+    if (HiveService.currentScope() != scope) {
+      // Henüz hiçbir şey yazılmadı; mezar taşı API'si oturum kapsamına yazar.
+      throw StateError('Account changed while deleting plan $id');
+    }
+    final priorTombstone = HiveService.readTombstoneInScope(scope, id);
     final livePlan = HiveService.readTrackerPlan(id);
     final liveUpdatedAt = livePlan?['updatedAtEpochMs'];
     if (livePlan != null && liveUpdatedAt is! int) {
@@ -679,7 +694,40 @@ class TrackerPlanWriter {
     if (!tombstonePersisted) {
       throw StateError('Plan tombstone was rejected for $id');
     }
-    await HiveService.deleteTrackerPlan(id);
+    try {
+      await TrackerPlanGateWriter.delete(id, scope: scope);
+    } on Object catch (e, st) {
+      // Silme başarısız: plan HÂLÂ canlıysa ve mezar taşı hâlâ bizim
+      // yazdığımızsa (deletedAt + deviceId) çağrıdan önceki hâline döner (canlı
+      // plan mezar taşıyla kalmasın). Plan silinmişse (sonuç belirsiz/uygulandı)
+      // ya da başkası (sync/başka cihaz) mezar taşını değiştirmişse DOKUNULMAZ.
+      // Bu API'ler oturum kapsamına yazar: hesap değiştiyse geri alma atlanır
+      // (bilinen sınır). Koşullar ve yazım aynı senkron dilimde (await yok).
+      if (HiveService.currentScope() == scope) {
+        final live = HiveService.readTrackerRecordInScope(
+          'tracker_plans',
+          scope,
+          id,
+        );
+        final cur = HiveService.readTombstoneInScope(scope, id);
+        final ours =
+            cur != null &&
+            cur['deletedAtEpochMs'] == deletedAtEpochMs &&
+            cur['deviceId'] == deviceId;
+        if (live != null && ours) {
+          try {
+            if (priorTombstone == null) {
+              await HiveService.deleteTombstone(id);
+            } else {
+              await HiveService.writeTombstoneRaw(priorTombstone);
+            }
+          } on Object {
+            // Geri alma başarısızsa asıl hata görünür kalır.
+          }
+        }
+      }
+      Error.throwWithStackTrace(e, st);
+    }
     SyncService.scheduleSync();
   }
 }

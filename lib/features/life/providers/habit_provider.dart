@@ -1,5 +1,9 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart' show AppLifecycleListener;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:lifeos/core/services/streak_preferences.dart';
 import 'package:lifeos/features/life/data/repositories/habit_repository.dart';
 import 'package:lifeos/features/life/domain/models/habit_models.dart';
 
@@ -8,6 +12,33 @@ import 'package:lifeos/features/life/domain/models/habit_models.dart';
 final habitRepositoryProvider = Provider<HabitRepository>((ref) {
   return HabitRepository();
 });
+
+/// Test için enjekte edilebilir saat (gece yarısı yenilemesi bunu okur).
+final habitClockProvider = Provider<DateTime Function()>((ref) {
+  return DateTime.now;
+});
+
+/// Test için enjekte edilebilir zamanlayıcı üreticisi (varsayılan `Timer.new`).
+final habitMidnightTimerProvider =
+    Provider<Timer Function(Duration, void Function())>((ref) {
+      return Timer.new;
+    });
+
+/// Uygulama ön plana dönünce çağrılacak geri aramayı kaydeder; dönen işlev
+/// kaydı kaldırır. iOS arka planda Timer'ı askıya alır, bu yüzden gün
+/// değişimi resume'da da denetlenir. Test için enjekte edilebilir; binding
+/// yoksa (saf birim testi) kayıt yapılmaz.
+final habitResumeHookProvider =
+    Provider<void Function() Function(void Function() onResume)>((ref) {
+      return (onResume) {
+        try {
+          final l = AppLifecycleListener(onResume: onResume);
+          return l.dispose;
+        } catch (_) {
+          return () {};
+        }
+      };
+    });
 
 // ─── State ──────────────────────────────────────────────────────
 
@@ -53,24 +84,76 @@ class HabitNotifier extends Notifier<HabitState> {
   // yazar (invalidate/addHabit yarışında eski sonuç yenisini ezmez).
   int _loadSeq = 0;
 
+  // Seri duraklatma yoklaması (LIFE-128). Yüklenirken/hatada null → duraklatma
+  // yok. Her çağrıda TAZE üretilir (gece yarısından sonra bayat "bugün" olmaz).
+  bool Function(DateTime day)? get _isPaused =>
+      ref.read(streakPreferencesProvider).value?.pausedPredicate();
+
+  static String? _pauseKey(AsyncValue<StreakPreferences> a) {
+    final p = a.value;
+    if (p == null) return null;
+    return '${p.pausedSince}|${p.pausedRanges.map((r) => '${r.start}-${r.end}').join(',')}';
+  }
+
   @override
   HabitState build() {
+    // Yalnız duraklatma verisi değişince yeniden kur (enabled değişimi sıfırlamaz).
+    ref.watch(streakPreferencesProvider.select(_pauseKey));
+    // build() invalidate'te yeniden çalışır: eski zamanlayıcı/dinleyici
+    // _scheduleMidnightRefresh içinde iptal edilir, ikincisi burada kapanır.
+    ref.onDispose(() => _midnightTimer?.cancel());
+    final unhook = ref.read(habitResumeHookProvider)(_onResume);
+    ref.onDispose(unhook);
     _loadHabits();
+    _scheduleMidnightRefresh();
     return const HabitState();
+  }
+
+  // Gün dönümü: bir sonraki yerel gece yarısında todayStatus/stats yeniden
+  // hesaplanır (uygulama gece yarısını açık geçerse dünün işareti kalmasın).
+  Timer? _midnightTimer;
+
+  // Son yüklemenin yerel günü (yyyy-m-d); resume'da bayatlık denetimi için.
+  String? _loadedDay;
+
+  DateTime _now() => ref.read(habitClockProvider)();
+
+  static String _dayKey(DateTime d) => '${d.year}-${d.month}-${d.day}';
+
+  void _onResume() {
+    if (!ref.mounted) return;
+    // Aynı gün resume'da gereksiz yükleme yok; gün değiştiyse yenile.
+    if (_loadedDay != _dayKey(_now())) _loadHabits();
+    _scheduleMidnightRefresh();
+  }
+
+  void _scheduleMidnightRefresh() {
+    _midnightTimer?.cancel();
+    final now = _now();
+    final next = DateTime(now.year, now.month, now.day + 1);
+    _midnightTimer = ref.read(habitMidnightTimerProvider)(
+      next.difference(now),
+      () {
+        if (!ref.mounted) return;
+        _loadHabits();
+        _scheduleMidnightRefresh();
+      },
+    );
   }
 
   Future<void> _loadHabits() async {
     final seq = ++_loadSeq;
+    _loadedDay = _dayKey(_now());
     try {
       await _repo.ensureBoxOpen();
       final habits = await _repo.getHabits();
-      final now = DateTime.now();
+      final now = _now();
       final todayStatus = <String, bool>{};
       final stats = <String, HabitStats>{};
 
       for (final habit in habits) {
         todayStatus[habit.id] = _repo.isHabitDone(habit.id, now);
-        stats[habit.id] = _repo.getStats(habit);
+        stats[habit.id] = _repo.getStats(habit, isPaused: _isPaused, now: now);
       }
 
       if (!ref.mounted || seq != _loadSeq) return;
@@ -94,7 +177,7 @@ class HabitNotifier extends Notifier<HabitState> {
   }
 
   Future<void> toggleHabit(String habitId) async {
-    final now = DateTime.now();
+    final now = _now();
     await _repo.toggleHabit(habitId, now);
     if (!ref.mounted) return;
 
@@ -112,7 +195,7 @@ class HabitNotifier extends Notifier<HabitState> {
       return;
     }
     final newStats = Map<String, HabitStats>.from(state.stats);
-    newStats[habitId] = _repo.getStats(habit);
+    newStats[habitId] = _repo.getStats(habit, isPaused: _isPaused, now: now);
     state = state.copyWith(stats: newStats);
   }
 
