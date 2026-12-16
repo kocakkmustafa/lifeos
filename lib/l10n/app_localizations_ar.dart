@@ -1,6 +1,5 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
-
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -502,6 +501,47 @@ class AppLocalizationsAr extends AppLocalizations {
     Object lowMean,
   ) {
     return 'بعد أيام \"$a\" الأعلى (n=$highDays): متوسط \"$b\" في اليوم التالي $highMean · بعد الأيام الأدنى (n=$lowDays): $lowMean.';
+  }
+
+  @override
+  String brainInsightSentenceLaterPositive(Object a, Object b, int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'بعد $days أيام',
+      two: 'بعد يومين',
+    );
+    return 'بعد يوم يكون فيه \"$a\" أعلى، يميل \"$b\" إلى الارتفاع $_temp0.';
+  }
+
+  @override
+  String brainInsightSentenceLaterNegative(Object a, Object b, int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'بعد $days أيام',
+      two: 'بعد يومين',
+    );
+    return 'بعد يوم يكون فيه \"$a\" أعلى، يميل \"$b\" إلى الانخفاض $_temp0.';
+  }
+
+  @override
+  String brainInsightDetailSplitLater(
+    Object a,
+    Object b,
+    int days,
+    Object highDays,
+    Object highMean,
+    Object lowDays,
+    Object lowMean,
+  ) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'بعد $days أيام',
+      two: 'بعد يومين',
+    );
+    return 'بعد أيام \"$a\" الأعلى (n=$highDays): متوسط \"$b\" $_temp0 $highMean · بعد الأيام الأدنى (n=$lowDays): $lowMean.';
   }
 
   @override

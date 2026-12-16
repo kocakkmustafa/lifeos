@@ -1,6 +1,5 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
-
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -511,6 +510,29 @@ class AppLocalizationsEs extends AppLocalizations {
     Object lowMean,
   ) {
     return 'Tras días con \"$a\" más alto (n=$highDays): \"$b\" al día siguiente promedió $highMean · tras días más bajos (n=$lowDays): $lowMean.';
+  }
+
+  @override
+  String brainInsightSentenceLaterPositive(Object a, Object b, int days) {
+    return 'Tras un día con \"$a\" más alto, \"$b\" tiende a ser más alto $days días después.';
+  }
+
+  @override
+  String brainInsightSentenceLaterNegative(Object a, Object b, int days) {
+    return 'Tras un día con \"$a\" más alto, \"$b\" tiende a ser más bajo $days días después.';
+  }
+
+  @override
+  String brainInsightDetailSplitLater(
+    Object a,
+    Object b,
+    int days,
+    Object highDays,
+    Object highMean,
+    Object lowDays,
+    Object lowMean,
+  ) {
+    return 'Tras días con \"$a\" más alto (n=$highDays): \"$b\" $days días después promedió $highMean · tras días más bajos (n=$lowDays): $lowMean.';
   }
 
   @override
@@ -15830,6 +15852,29 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
     Object lowMean,
   ) {
     return 'Tras días con \"$a\" más alto (n=$highDays): \"$b\" al día siguiente promedió $highMean · tras días más bajos (n=$lowDays): $lowMean.';
+  }
+
+  @override
+  String brainInsightSentenceLaterPositive(Object a, Object b, int days) {
+    return 'Tras un día con \"$a\" más alto, \"$b\" tiende a ser más alto $days días después.';
+  }
+
+  @override
+  String brainInsightSentenceLaterNegative(Object a, Object b, int days) {
+    return 'Tras un día con \"$a\" más alto, \"$b\" tiende a ser más bajo $days días después.';
+  }
+
+  @override
+  String brainInsightDetailSplitLater(
+    Object a,
+    Object b,
+    int days,
+    Object highDays,
+    Object highMean,
+    Object lowDays,
+    Object lowMean,
+  ) {
+    return 'Tras días con \"$a\" más alto (n=$highDays): \"$b\" $days días después promedió $highMean · tras días más bajos (n=$lowDays): $lowMean.';
   }
 
   @override

@@ -339,6 +339,9 @@ void main() {
       for (final k in [
         'brainInsightSentencePositive',
         'brainInsightSentenceLaggedNegative',
+        'brainInsightSentenceLaterPositive',
+        'brainInsightSentenceLaterNegative',
+        'brainInsightDetailSplitLater',
         'brainInsightNotCausation',
         'brainCorrelationFootnote',
         'brainInsightDetailRange',

@@ -1,6 +1,5 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
-
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -507,6 +506,29 @@ class AppLocalizationsId extends AppLocalizations {
     Object lowMean,
   ) {
     return 'Setelah hari dengan \"$a\" lebih tinggi (n=$highDays): rata-rata \"$b\" keesokan harinya $highMean · setelah hari lebih rendah (n=$lowDays): $lowMean.';
+  }
+
+  @override
+  String brainInsightSentenceLaterPositive(Object a, Object b, int days) {
+    return 'Setelah hari dengan \"$a\" lebih tinggi, \"$b\" cenderung lebih tinggi $days hari kemudian.';
+  }
+
+  @override
+  String brainInsightSentenceLaterNegative(Object a, Object b, int days) {
+    return 'Setelah hari dengan \"$a\" lebih tinggi, \"$b\" cenderung lebih rendah $days hari kemudian.';
+  }
+
+  @override
+  String brainInsightDetailSplitLater(
+    Object a,
+    Object b,
+    int days,
+    Object highDays,
+    Object highMean,
+    Object lowDays,
+    Object lowMean,
+  ) {
+    return 'Setelah hari dengan \"$a\" lebih tinggi (n=$highDays): rata-rata \"$b\" $days hari kemudian $highMean · setelah hari lebih rendah (n=$lowDays): $lowMean.';
   }
 
   @override

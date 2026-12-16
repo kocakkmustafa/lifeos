@@ -959,6 +959,32 @@ abstract class AppLocalizations {
     Object lowMean,
   );
 
+  /// Insight sentence for a lagged (2 to 7 days later) positive association. Never implies causation.
+  ///
+  /// In en, this message translates to:
+  /// **'After a day with higher \"{a}\", \"{b}\" tends to be higher {days} days later.'**
+  String brainInsightSentenceLaterPositive(Object a, Object b, int days);
+
+  /// Insight sentence for a lagged (2 to 7 days later) negative association. Never implies causation.
+  ///
+  /// In en, this message translates to:
+  /// **'After a day with higher \"{a}\", \"{b}\" tends to be lower {days} days later.'**
+  String brainInsightSentenceLaterNegative(Object a, Object b, int days);
+
+  /// Median split for a lagged pattern 2 to 7 days later: earlier-day a vs later-day b.
+  ///
+  /// In en, this message translates to:
+  /// **'After higher \"{a}\" days (n={highDays}): \"{b}\" {days} days later averaged {highMean} · after lower days (n={lowDays}): {lowMean}.'**
+  String brainInsightDetailSplitLater(
+    Object a,
+    Object b,
+    int days,
+    Object highDays,
+    Object highMean,
+    Object lowDays,
+    Object lowMean,
+  );
+
   /// Honest insufficient-data note: how many more shared days a candidate pair needs. No insight is claimed.
   ///
   /// In en, this message translates to:
