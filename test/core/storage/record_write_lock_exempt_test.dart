@@ -168,4 +168,80 @@ void main() {
       isEmpty,
     );
   });
+
+  test('öz denetim: girdi/plan onarımı, kimliksiz girdi/plan silme ve '
+      'kayıtlı Uncategorized yazımı kilit altında', () async {
+    await HiveService.updateScopedMeta({'uncategorizedCategoryId': 'u-saved'});
+    await HiveService.writeTrackerEntry('eBad', {'note': 'kimliksiz'});
+    await HiveService.writeTrackerEntry('e1', {'id': 'e1'});
+    await HiveService.writeTrackerPlan('pBad', {'title': 'kimliksiz'});
+    await HiveService.writeTrackerPlan('p1', {'id': 'p1'});
+    final guarded = <String>[];
+    RecordWriteLock.locker =
+        <T>(Iterable<String> ids, Future<T> Function() body) {
+          guarded.addAll(ids);
+          return body();
+        };
+    await runSelfCheck();
+    expect(guarded, containsAll(<String>['u-saved', 'e1', 'p1']));
+    expect(guarded.where((k) => k.contains('eBad')), hasLength(1));
+    expect(guarded.where((k) => k.contains('pBad')), hasLength(1));
+    expect(HiveService.readTracker('u-saved'), isNotNull);
+    expect(
+      HiveService.readEntryRecords().where((r) => r.value['id'] == null),
+      isEmpty,
+    );
+    expect(
+      HiveService.readPlanRecords().where((r) => r.value['id'] == null),
+      isEmpty,
+    );
+  });
+
+  test(
+    'öz denetim: plan onarımı aynı kayıt kilidi bırakılana kadar bekler',
+    () async {
+      await HiveService.writeTrackerPlan('p1', {'id': 'p1'});
+      RecordWriteLock.locker = recordEraseLocker;
+      final release = Completer<void>();
+      final holder = writeGateLock.synchronized([
+        recordEraseLockKey('p1'),
+      ], () => release.future);
+      final check = runSelfCheck();
+      await settle();
+      expect(HiveService.readTrackerPlan('p1')!['cadence'], isNull);
+      release.complete();
+      await holder;
+      await check;
+      expect(HiveService.readTrackerPlan('p1')!['cadence'], 'daily');
+    },
+  );
+
+  test('göç: eski biçim girdi yazımı kilit altında', () async {
+    await HiveService.writeTracker('m1', {
+      'id': 'm1',
+      'title': 'x',
+      'orderIndex': 0,
+    });
+    await HiveService.writeTrackerEntry('e1', {
+      'id': 'e1',
+      'categoryId': 'm1',
+      'dateEpochMs': 1000,
+      'value': 1.0,
+    });
+    await HiveService.writeSchemaVersion(1);
+    final guarded = <String>[];
+    RecordWriteLock.locker =
+        <T>(Iterable<String> ids, Future<T> Function() body) {
+          guarded.addAll(ids);
+          return body();
+        };
+    await MigrationRunner.ensureUpToDate();
+    expect(guarded, contains('e1'));
+    expect(
+      HiveService.readTrackerEntries().singleWhere(
+        (e) => e['id'] == 'e1',
+      )['trackerId'],
+      'm1',
+    );
+  });
 }
