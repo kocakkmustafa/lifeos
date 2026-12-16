@@ -104,13 +104,7 @@ void main() {
     await db.close();
     DeviceIdService.debugBeforeHivePersist = null;
     HiveService.debugClearOnDataChangedForTesting();
-    // Diyalog başarı yolunda arka plan bir Hive işlemi (kaydın ardından
-    // tetiklenen senkron planlama) kapanışı sonsuza dek bekletiyor; zaman
-    // aşımı testi takılmaktan korur.
-    await Future.any<void>([
-      Hive.close(),
-      Future<void>.delayed(const Duration(seconds: 3)),
-    ]);
+    await Hive.close();
     ScopeService.setCurrentUserId(null);
     await fixture.delete(recursive: true);
   });
@@ -405,9 +399,12 @@ void main() {
                 ? find.text(_msg).evaluate().isNotEmpty
                 : refresh(tester, LogEditScreen) > before,
           );
-          // Arka plan işleri (senkron planlama) bitsin; Hive.close takılmasın.
+          // Diyalog kapanınca kayıt, testin sahte (fake async) bölgesinde
+          // başlar; kutunun dosya yazımı o bölgede bekler ve tearDown'daki
+          // Hive.close() sonsuza dek takılır. Yazımı gerçek bölgede boşalt
+          // (aynı kutuya flush, yazım kilidini sırayla bekler).
           await tester.runAsync(
-            () => Future<void>.delayed(const Duration(milliseconds: 500)),
+            () => Hive.box<Map>('lifeos_category_entries').flush(),
           );
 
           expect(find.byType(LogEditScreen), findsOneWidget);
