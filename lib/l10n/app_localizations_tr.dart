@@ -13952,6 +13952,129 @@ class AppLocalizationsTr extends AppLocalizations {
   String get benStringsLogsEntriesSection => 'Kayıtlar';
 
   @override
+  String get yasamStringsGratitudeScreenTitle => 'Şükran günlüğü';
+
+  @override
+  String get yasamStringsGratitudeWeekLabel => 'Son 7 gün';
+
+  @override
+  String yasamStringsGratitudeNoteCount(int n) {
+    return '$n not';
+  }
+
+  @override
+  String get yasamStringsGratitudeYesterday => 'Dün';
+
+  @override
+  String get yasamStringsGratitudeEmpty => 'Henüz şükran notu yok.';
+
+  @override
+  String get yasamStringsMeditationScreenTitle => 'Meditasyon';
+
+  @override
+  String get yasamStringsBreathingScreenTitle => 'Nefes';
+
+  @override
+  String get yasamStringsLifestyleActivitiesTitle => 'Yaşam tarzı';
+
+  @override
+  String get yasamStringsStatusTodo => 'Sırada';
+
+  @override
+  String get yasamStringsStatusInProgress => 'Sürüyor';
+
+  @override
+  String get yasamStringsStatusCompleted => 'Bitti';
+
+  @override
+  String get yasamStringsStatusDropped => 'Bırakıldı';
+
+  @override
+  String get yasamStringsJournalNoEntry => 'Bugün için kayıt yok.';
+
+  @override
+  String get yasamStringsJournalRecent => 'Son kayıtlar';
+
+  @override
+  String get yasamStringsJournalCaffeine => 'Kafein (fincan)';
+
+  @override
+  String get yasamStringsJournalAlcohol => 'Alkol (birim)';
+
+  @override
+  String get yasamStringsJournalScreen => 'Ekran süresi';
+
+  @override
+  String get yasamStringsJournalOutdoor => 'Dışarıda geçen süre';
+
+  @override
+  String get yasamStringsJournalSocial => 'Sosyal temas';
+
+  @override
+  String get yasamStringsJournalStress => 'Stres düzeyi';
+
+  @override
+  String get yasamStringsJournalNotes => 'Not';
+
+  @override
+  String yasamStringsMinutesShort(int m) {
+    return '$m dk';
+  }
+
+  @override
+  String yasamStringsHoursMinutesShort(int h, int r) {
+    return '$h sa $r dk';
+  }
+
+  @override
+  String yasamStringsHoursShort(int h) {
+    return '$h sa';
+  }
+
+  @override
+  String get yasamStringsCharacterScreenTitle => 'Karakter';
+
+  @override
+  String get yasamStringsVisionScreenTitle => 'Vizyon';
+
+  @override
+  String get yasamStringsVisionEmpty => 'Bu ufuk için henüz vizyon yazılmadı.';
+
+  @override
+  String get yasamStringsAreaHealth => 'Sağlık';
+
+  @override
+  String get yasamStringsAreaWealth => 'Para';
+
+  @override
+  String get yasamStringsAreaRelationships => 'İlişkiler';
+
+  @override
+  String get yasamStringsAreaGrowth => 'Gelişim';
+
+  @override
+  String get yasamStringsAreaContribution => 'Katkı';
+
+  @override
+  String get yasamStringsAreaLifestyle => 'Yaşam tarzı';
+
+  @override
+  String get yasamStringsProjectScreenTitle => 'Proje';
+
+  @override
+  String get yasamStringsProjectNoSteps => 'Henüz adım yok.';
+
+  @override
+  String get yasamStringsProjectSteps => 'Adımlar';
+
+  @override
+  String get yasamStringsFreedomScreenTitle => 'Özgürlük hesabı';
+
+  @override
+  String get yasamStringsTemplatesChatHint =>
+      'Şablonu sohbetle uygulama yakında.';
+
+  @override
   String get financeForecastTitle => 'Önümüzdeki 30/90 gün';
 
   @override

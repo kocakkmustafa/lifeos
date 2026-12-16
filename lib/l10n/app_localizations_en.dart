@@ -13998,6 +13998,129 @@ class AppLocalizationsEn extends AppLocalizations {
   String get benStringsLogsEntriesSection => 'Entries';
 
   @override
+  String get yasamStringsGratitudeScreenTitle => 'Gratitude journal';
+
+  @override
+  String get yasamStringsGratitudeWeekLabel => 'Last 7 days';
+
+  @override
+  String yasamStringsGratitudeNoteCount(int n) {
+    return '$n notes';
+  }
+
+  @override
+  String get yasamStringsGratitudeYesterday => 'Yesterday';
+
+  @override
+  String get yasamStringsGratitudeEmpty => 'No gratitude notes yet.';
+
+  @override
+  String get yasamStringsMeditationScreenTitle => 'Meditation';
+
+  @override
+  String get yasamStringsBreathingScreenTitle => 'Breathing';
+
+  @override
+  String get yasamStringsLifestyleActivitiesTitle => 'Lifestyle activities';
+
+  @override
+  String get yasamStringsStatusTodo => 'To do';
+
+  @override
+  String get yasamStringsStatusInProgress => 'In progress';
+
+  @override
+  String get yasamStringsStatusCompleted => 'Done';
+
+  @override
+  String get yasamStringsStatusDropped => 'Dropped';
+
+  @override
+  String get yasamStringsJournalNoEntry => 'No entry for today.';
+
+  @override
+  String get yasamStringsJournalRecent => 'Recent entries';
+
+  @override
+  String get yasamStringsJournalCaffeine => 'Caffeine (cups)';
+
+  @override
+  String get yasamStringsJournalAlcohol => 'Alcohol (units)';
+
+  @override
+  String get yasamStringsJournalScreen => 'Screen time';
+
+  @override
+  String get yasamStringsJournalOutdoor => 'Time outdoors';
+
+  @override
+  String get yasamStringsJournalSocial => 'Social contacts';
+
+  @override
+  String get yasamStringsJournalStress => 'Stress level';
+
+  @override
+  String get yasamStringsJournalNotes => 'Note';
+
+  @override
+  String yasamStringsMinutesShort(int m) {
+    return '$m min';
+  }
+
+  @override
+  String yasamStringsHoursMinutesShort(int h, int r) {
+    return '${h}h $r min';
+  }
+
+  @override
+  String yasamStringsHoursShort(int h) {
+    return '${h}h';
+  }
+
+  @override
+  String get yasamStringsCharacterScreenTitle => 'Character';
+
+  @override
+  String get yasamStringsVisionScreenTitle => 'Vision';
+
+  @override
+  String get yasamStringsVisionEmpty => 'No vision written yet.';
+
+  @override
+  String get yasamStringsAreaHealth => 'Health';
+
+  @override
+  String get yasamStringsAreaWealth => 'Money';
+
+  @override
+  String get yasamStringsAreaRelationships => 'Relationships';
+
+  @override
+  String get yasamStringsAreaGrowth => 'Growth';
+
+  @override
+  String get yasamStringsAreaContribution => 'Contribution';
+
+  @override
+  String get yasamStringsAreaLifestyle => 'Lifestyle';
+
+  @override
+  String get yasamStringsProjectScreenTitle => 'Project';
+
+  @override
+  String get yasamStringsProjectNoSteps => 'No steps yet.';
+
+  @override
+  String get yasamStringsProjectSteps => 'Steps';
+
+  @override
+  String get yasamStringsFreedomScreenTitle => 'Freedom calculator';
+
+  @override
+  String get yasamStringsTemplatesChatHint =>
+      'Applying a template by chat is coming soon.';
+
+  @override
   String get financeForecastTitle => 'Next 30/90 days';
 
   @override
