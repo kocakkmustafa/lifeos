@@ -88,6 +88,7 @@ abstract final class TrackerErasureService {
     }
     await HiveService.writePermanentErasures(selected);
     lease.checkCurrent();
+    final done = <String>{};
     // Children first, root last: a partial failure remains visible/retryable.
     for (final (type, record) in records) {
       final id = record['id'] as String;
@@ -97,20 +98,49 @@ abstract final class TrackerErasureService {
       // (journal row, record lock, account barrier + scope check). `scope` is
       // the account the erasure intent was written for; a switch refuses the
       // delete instead of touching the new account's row.
-      await TrackerErasureGateWriter.delete(
-        type,
-        id,
-        scope: scope,
-        verify: lease.checkCurrent,
-      );
+      try {
+        await TrackerErasureGateWriter.delete(
+          type,
+          id,
+          scope: scope,
+          verify: lease.checkCurrent,
+        );
+      } on StateError {
+        // The delete may have been applied while marking its journal row
+        // failed (the erasure marker stops compensation): the undo copy must
+        // not outlive the purge. A refusal (`BackupOperationCancelled`) or a
+        // pre-write error does not reach here and clears nothing.
+        await _eraseUndo(id);
+        rethrow;
+      }
       // Dayanak §3: permanent erasure also removes the journal inverse data.
       // Called whenever the delete happened (a cancelled lease must not leave
       // the inverse behind for Recovery to resurrect). The delete commit has
-      // released its lock; this runs under the same record lock Recovery uses.
-      await RecordErasureHook.guard([id], () => RecordErasureHook.erased(id));
+      // released its lock; the erasure marker (written before) refuses any
+      // re-write of this record in the gap between the two locks.
+      await _eraseUndo(id);
+      done.add(id);
+      lease.checkCurrent();
+    }
+    // Crash window / swallowed hook error: a record that already carries a
+    // permanent-erasure marker in this account may be gone from Hive while its
+    // sealed undo copy is still in the journal. Idempotent and cheap.
+    lease.checkCurrent();
+    if (HiveService.currentScope() != scope) {
+      throw const BackupOperationCancelled();
+    }
+    for (final m in HiveService.readTombstones()) {
+      final id = m['id'];
+      if (m['permanent'] != true || id is! String || done.contains(id)) {
+        continue;
+      }
+      await _eraseUndo(id);
       lease.checkCurrent();
     }
   }
+
+  static Future<void> _eraseUndo(String id) =>
+      RecordErasureHook.guard([id], () => RecordErasureHook.erased(id));
 
   /// Runs before ordinary sync, or from the explicit pending-erasure action.
   /// Never enables sync, uploads live content, changes auth, or uses service role.
