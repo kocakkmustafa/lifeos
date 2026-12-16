@@ -176,8 +176,9 @@ void main() {
       'aynı id, aynı recordedAt: daha geç an kazanır (sıradan bağımsız)',
       () {
         final rec = DateTime(2026, 12, 15, 3);
-        final a = _cell('y', DateTime(2026, 12, 14), value: 1, recordedAt: rec);
-        final b = _cell('y', DateTime(2026, 12, 15), value: 7, recordedAt: rec);
+        // Geç ana KÜÇÜK değer: yük metni yedeği tek başına aynı sonucu vermez.
+        final a = _cell('y', DateTime(2026, 12, 14), value: 7, recordedAt: rec);
+        final b = _cell('y', DateTime(2026, 12, 15), value: 1, recordedAt: rec);
         for (final cells in [
           [a, b],
           [b, a],
@@ -188,7 +189,7 @@ void main() {
             window: week,
             now: now,
           );
-          expect(d.kinds.single.mean, 7);
+          expect(d.kinds.single.mean, 1);
           expect(d.kinds.single.first, DateTime(2026, 12, 15));
         }
       },
