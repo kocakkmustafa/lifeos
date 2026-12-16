@@ -25,6 +25,11 @@ class _Box extends Fake implements Box<Map> {
   Map? get(dynamic key, {Map? defaultValue}) => data[key] ?? defaultValue;
 
   @override
+  Future<void> delete(dynamic key) async {
+    data.remove(key);
+  }
+
+  @override
   Future<void> put(dynamic key, Map value) async {
     writes.add(key as String);
     if (failPut?.call(key, value) ?? false) {
@@ -167,6 +172,84 @@ void main() {
         expect(service.all().map((fact) => fact.id).toSet(), originalIds);
       },
     );
+  });
+
+  group('soft-delete retention measured from deletedAt', () {
+    late _Box box;
+    late MemoryFactsService service;
+    setUp(() {
+      box = _Box();
+      service = MemoryFactsService.forTesting(() => box);
+    });
+
+    String ago(int days) =>
+        DateTime.now().subtract(Duration(days: days)).toIso8601String();
+
+    test('old fact deleted now is not purged', () async {
+      final old = MemoryFact(id: 'x', content: 'Old', addedAt: ago(60));
+      box.data['x'] = old.toMap();
+      expect(await service.delete('x'), isTrue);
+      expect(await service.purgeExpiredDeletions(), 0);
+      expect(box.data.containsKey('x'), isTrue);
+    });
+
+    test('deletedAt 31 days ago is purged', () async {
+      final f = MemoryFact(
+        id: 'x',
+        content: 'Old',
+        addedAt: ago(90),
+        deleted: true,
+        deletedAt: ago(31),
+      );
+      box.data['x'] = f.toMap();
+      expect(await service.purgeExpiredDeletions(), 1);
+      expect(box.data.containsKey('x'), isFalse);
+    });
+
+    test(
+      'legacy tombstone is stamped, kept, then purged after window',
+      () async {
+        final legacy = MemoryFact(
+          id: 'x',
+          content: 'Rejected',
+          addedAt: ago(90),
+          lastUsedAt: ago(80),
+          deleted: true,
+        );
+        box.data['x'] = legacy.toMap();
+        expect(await service.purgeExpiredDeletions(), 0);
+        final stamped = MemoryFact.fromMap(box.data['x']!);
+        expect(stamped.deletedAt, isNotNull);
+        expect(
+          DateTime.now().difference(DateTime.parse(stamped.deletedAt!)).inDays,
+          0,
+        );
+        // Stamped time moves past the retention window.
+        box.data['x'] = stamped.copyWith(deletedAt: ago(31)).toMap();
+        expect(await service.purgeExpiredDeletions(), 1);
+        expect(box.data.containsKey('x'), isFalse);
+      },
+    );
+
+    test('delete() and resetAll() stamp deletedAt', () async {
+      box.data['a'] = _fact('a').toMap();
+      box.data['b'] = _fact('b').toMap();
+      expect(await service.delete('a'), isTrue);
+      expect(MemoryFact.fromMap(box.data['a']!).deletedAt, isNotNull);
+      expect(await service.resetAll(), 1);
+      final b = MemoryFact.fromMap(box.data['b']!);
+      expect(b.deleted, isTrue);
+      expect(b.deletedAt, isNotNull);
+    });
+
+    test('fromMap tolerates missing deletedAt; round trip keeps it', () {
+      final m = _fact('a').toMap();
+      expect(MemoryFact.fromMap(m).deletedAt, isNull);
+      final f = _fact(
+        'a',
+      ).copyWith(deleted: true, deletedAt: '2026-12-01T00:00:00Z');
+      expect(MemoryFact.fromMap(f.toMap()).deletedAt, '2026-12-01T00:00:00Z');
+    });
   });
 
   group('notifier mutation receipts', () {
