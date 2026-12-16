@@ -65,10 +65,14 @@ insert into ai_gateway_private.requests(user_id, request_id, session_id, digest,
   ('09700000-0000-4000-8000-000000000001','09700000-0000-4000-8000-0000000000a1','09700000-0000-4000-8000-0000000000b1',
     repeat('1',64), gen_random_uuid(), 'ask', '{}'::jsonb, gen_random_uuid(), 1000, 'succeeded', 500,
     now() - interval '41 days', now() - interval '41 days', null, null),
-  -- a2 succeeded, 40 days old: deleted.
+  -- a2 succeeded, created 40 days ago, settled 1 day ago: deleted (age = created_at).
   ('09700000-0000-4000-8000-000000000001','09700000-0000-4000-8000-0000000000a2','09700000-0000-4000-8000-0000000000b1',
     repeat('2',64), gen_random_uuid(), 'journal_extract', '{}'::jsonb, gen_random_uuid(), 1000, 'succeeded', 700,
-    now() - interval '40 days', now() - interval '40 days', null, null),
+    now() - interval '40 days', now() - interval '1 day', null, null),
+  -- a10 succeeded, created 20 days ago, settled 40 days ago: kept (age = created_at).
+  ('09700000-0000-4000-8000-000000000001','09700000-0000-4000-8000-000000000a10','09700000-0000-4000-8000-0000000000b1',
+    repeat('0',64), gen_random_uuid(), 'ask', '{}'::jsonb, gen_random_uuid(), 1000, 'succeeded', 500,
+    now() - interval '20 days', now() - interval '40 days', null, null),
   -- a3 succeeded, 1 day old: kept (inside retention).
   ('09700000-0000-4000-8000-000000000001','09700000-0000-4000-8000-0000000000a3','09700000-0000-4000-8000-0000000000b1',
     repeat('3',64), gen_random_uuid(), 'ask', '{}'::jsonb, gen_random_uuid(), 1000, 'succeeded', 500,
@@ -127,7 +131,7 @@ begin
     ('09700000-0000-4000-8000-0000000000a3','09700000-0000-4000-8000-0000000000a4',
      '09700000-0000-4000-8000-0000000000a5','09700000-0000-4000-8000-0000000000a6',
      '09700000-0000-4000-8000-0000000000a7','09700000-0000-4000-8000-0000000000a8',
-     '09700000-0000-4000-8000-0000000000a9')) = 7,
+     '09700000-0000-4000-8000-0000000000a9','09700000-0000-4000-8000-000000000a10')) = 8,
     '(c) a new, pending, uncertain or audited row was deleted';
   assert (select count(*) from ai_gateway_private.manual_reviews) = 2, '(c) a review row was deleted';
   assert (select count(*) from ai_gateway_private.terminal_receipts) = 2, '(c) a receipt row was deleted';
@@ -140,18 +144,23 @@ begin
 end $$;
 reset role;
 
--- (d) Batch limit, oldest first.
+-- (d) Batch limit, oldest first. Inserted newest first, so heap/insert order
+-- would pick the wrong rows if the ORDER BY were missing.
+insert into ai_gateway_private.requests(user_id, request_id, session_id, digest, policy_version,
+  task, billing_snapshot, lease, reserved_nano_usd, state, cost_nano_usd, created_at, settled_at) values
+  ('09700000-0000-4000-8000-000000000001','09700000-0000-4000-8000-0000000000d3','09700000-0000-4000-8000-0000000000b1',
+    repeat('c',64), gen_random_uuid(), 'ask', '{}'::jsonb, gen_random_uuid(), 1000, 'succeeded', 500,
+    now() - interval '45 days', now() - interval '45 days');
+insert into ai_gateway_private.requests(user_id, request_id, session_id, digest, policy_version,
+  task, billing_snapshot, lease, reserved_nano_usd, state, cost_nano_usd, created_at, settled_at) values
+  ('09700000-0000-4000-8000-000000000001','09700000-0000-4000-8000-0000000000d2','09700000-0000-4000-8000-0000000000b1',
+    repeat('b',64), gen_random_uuid(), 'ask', '{}'::jsonb, gen_random_uuid(), 1000, 'succeeded', 500,
+    now() - interval '50 days', now() - interval '50 days');
 insert into ai_gateway_private.requests(user_id, request_id, session_id, digest, policy_version,
   task, billing_snapshot, lease, reserved_nano_usd, state, cost_nano_usd, created_at, settled_at) values
   ('09700000-0000-4000-8000-000000000001','09700000-0000-4000-8000-0000000000d1','09700000-0000-4000-8000-0000000000b1',
     repeat('a',64), gen_random_uuid(), 'ask', '{}'::jsonb, gen_random_uuid(), 1000, 'succeeded', 500,
-    now() - interval '60 days', now() - interval '60 days'),
-  ('09700000-0000-4000-8000-000000000001','09700000-0000-4000-8000-0000000000d2','09700000-0000-4000-8000-0000000000b1',
-    repeat('b',64), gen_random_uuid(), 'ask', '{}'::jsonb, gen_random_uuid(), 1000, 'succeeded', 500,
-    now() - interval '50 days', now() - interval '50 days'),
-  ('09700000-0000-4000-8000-000000000001','09700000-0000-4000-8000-0000000000d3','09700000-0000-4000-8000-0000000000b1',
-    repeat('c',64), gen_random_uuid(), 'ask', '{}'::jsonb, gen_random_uuid(), 1000, 'succeeded', 500,
-    now() - interval '45 days', now() - interval '45 days');
+    now() - interval '60 days', now() - interval '60 days');
 set local role service_role;
 do $$
 declare n int;
@@ -173,6 +182,8 @@ declare
     'select public.ai_gateway_purge_expired_requests(null)',
     'select public.ai_gateway_purge_expired_requests(interval ''7 days 23:59:59'')',
     'select public.ai_gateway_purge_expired_requests(interval ''-30 days'')',
+    -- Compares as 8 days (year = 360 days) but cuts only 2-3 calendar days back.
+    'select public.ai_gateway_purge_expired_requests(interval ''-1 year 368 days'')',
     'select public.ai_gateway_purge_expired_requests(interval ''30 days'', 0)',
     'select public.ai_gateway_purge_expired_requests(interval ''30 days'', 50001)',
     'select public.ai_gateway_purge_expired_requests(interval ''30 days'', null)'];

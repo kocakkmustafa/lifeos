@@ -22,7 +22,10 @@
 -- Batch: at most p_max_rows (1..50000, default 5000) per call, oldest first,
 -- FOR UPDATE SKIP LOCKED so a concurrent settle/reserve is never waited on.
 -- totals (held/spent money) are never recomputed from rows, so deleting rows
--- does not change the budget counters.
+-- does not change the budget counters. The all-time view
+-- ai_gateway_private.v_request_counters_by_plan does shrink after a purge (it
+-- sums rows); totals stays the source for lifetime spend. See
+-- docs/AI_GATEWAY_REQUEST_PURGE.md.
 
 create function public.ai_gateway_purge_expired_requests(
   p_retention interval,
@@ -42,6 +45,13 @@ begin
       using errcode = '22023';
   end if;
   v_cutoff := clock_timestamp() - p_retention;
+  -- The interval comparison above counts a month as 30 days, while the
+  -- subtraction uses calendar months: check the real cutoff as well
+  -- (e.g. '-1 year 368 days' compares as 8 days but cuts only ~2 days back).
+  if v_cutoff > clock_timestamp() - interval '8 days' then
+    raise exception 'retention must be at least 8 days'
+      using errcode = '22023';
+  end if;
 
   with victims as (
     select r.user_id, r.request_id
