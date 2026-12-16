@@ -184,6 +184,26 @@ void main() {
     }
   });
 
+  // Tek düğüme birleştirme davranışı değiştirmez: anahtara ve satıra dokunmak
+  // aynı filtreyi açıp kapatır.
+  testWidgets('Dışa aktar: anahtar ve satır arşiv filtresini değiştirir', (
+    t,
+  ) async {
+    try {
+      await _ekranlar['Dışa aktar']!(t, koyu: false, olcek: 1);
+      bool deger() => t.widget<Switch>(find.byType(Switch)).value;
+      final ilk = deger();
+      await t.tap(find.byType(Switch));
+      await t.pump();
+      expect(deger(), !ilk);
+      await t.tap(find.text(_tr.exportIncludeArchived));
+      await t.pump();
+      expect(deger(), ilk);
+    } finally {
+      await _bosalt(t);
+    }
+  });
+
   for (final e in _ekranlar.entries) {
     for (final koyu in [false, true]) {
       group('${e.key} (${koyu ? 'koyu' : 'açık'})', () {
