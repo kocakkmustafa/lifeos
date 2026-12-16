@@ -484,12 +484,24 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String periodSummaryRecords(int count) {
-    return '$count kayıt';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count kayıt',
+      one: '1 kayıt',
+    );
+    return '$_temp0';
   }
 
   @override
   String periodSummaryDays(int count) {
-    return '$count günde';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count günde',
+      one: '1 günde',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -504,7 +516,13 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String periodSummaryAbsent(int count) {
-    return '$count kayıt olmadı diye işaretli, 0 sayıldı';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count kayıt olmadı diye işaretli, 0 sayıldı',
+      one: '1 kayıt olmadı diye işaretli, 0 sayıldı',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -536,12 +554,24 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String periodSummarySources(int count) {
-    return 'Kaynaklar: $count kayıt';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count kayıt',
+      one: '1 kayıt',
+    );
+    return 'Kaynaklar: $_temp0';
   }
 
   @override
   String periodSummarySourcesMore(int count) {
-    return '$count kayıt daha listelenmedi';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count kayıt daha listelenmedi',
+      one: '1 kayıt daha listelenmedi',
+    );
+    return '$_temp0';
   }
 
   @override
