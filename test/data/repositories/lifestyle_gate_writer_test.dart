@@ -21,6 +21,8 @@ import 'package:lifeos/data/repositories/drift_write_journal_store.dart';
 import 'package:lifeos/data/repositories/tracker_entry_gate_writer.dart';
 import 'package:lifeos/data/repositories/tracker_hive_executor.dart';
 import 'package:lifeos/domain/write_gate/journal_entry.dart';
+import 'package:lifeos/domain/write_gate/recovery.dart';
+import 'package:lifeos/domain/write_gate/write_gate.dart';
 import 'package:lifeos/domain/write_gate/write_types.dart';
 import 'package:lifeos/features/today/data/repositories/lifestyle_repository.dart'
     as factors;
@@ -176,8 +178,106 @@ void main() {
     expect(await applied(), isEmpty);
   });
 
-  test('kapı ham istisna (günlüksüz): doğrudan yol PLANDAKİ kapsama yazar, '
-      'hesap değişse de', () async {
+  test('kapı ham istisna (getJournal Error, günlüğe yazılmadan): doğrudan yol '
+      'PLANDAKİ kapsama yazar, hesap değişse de', () async {
+    final scopeA = HiveService.currentScope();
+    TrackerEntryGateWriter.executor = _RawBoom(
+      exec,
+      before: () => ScopeService.setCurrentUserId('user-b'),
+    );
+    await LifestyleWriter.addActivity(activity('Ham'));
+    expect(await applied(), isEmpty);
+    expect(HiveService.readLifestyleActivities(), isEmpty); // user-b boş
+    ScopeService.setCurrentUserId('user-a');
+    expect(HiveService.currentScope(), scopeA);
+    expect(titles(), ['Ham']);
+  });
+
+  test('prior geri alma (a): var olan etkinlik update, ileri adımdan sonra '
+      'işaretleme hatası → eski değer geri gelir', () async {
+    final a = activity('Eski');
+    TrackerEntryGateWriter.executor = exec;
+    await LifestyleWriter.addActivity(a);
+    TrackerEntryGateWriter.executor = _MarkBoom(exec);
+    await expectLater(
+      LifestyleWriter.updateActivity(
+        LifestyleActivity.fromMap({...a.toMap(), 'title': 'Yeni'}),
+      ),
+      throwsStateError,
+    );
+    expect(titles(), ['Eski']);
+  });
+
+  test('prior geri alma (b): var olan kaydın delete\'i, işaretleme hatası → '
+      'kayıt geri gelir', () async {
+    final a = activity('Kalmalı');
+    TrackerEntryGateWriter.executor = exec;
+    await LifestyleWriter.addActivity(a);
+    TrackerEntryGateWriter.executor = _MarkBoom(exec);
+    await expectLater(LifestyleWriter.deleteActivity(a.id), throwsStateError);
+    expect(titles(), ['Kalmalı']);
+    expect(
+      HiveService.readTrackerRecordInScope(
+        'lifestyle',
+        HiveService.currentScope(),
+        a.id,
+      ),
+      a.toMap(),
+    );
+  });
+
+  test('prior geri alma (c): kesilmiş intent + Recovery.run → satır kapanır, '
+      'özgün kapsamdaki kayıt prior\'a döner (hesap değişse de)', () async {
+    final a = activity('Önce');
+    TrackerEntryGateWriter.executor = exec;
+    await LifestyleWriter.addActivity(a);
+    final scopeA = HiveService.currentScope();
+    final prior = HiveService.readTrackerRecordInScope(
+      'lifestyle',
+      scopeA,
+      a.id,
+    );
+    final target = TrackerHiveExecutor.target('lifestyle', scopeA, a.id);
+    final plan = WriteGate.planHive(
+      HiveWriteRequest(
+        target: target,
+        op: WriteOp.update,
+        recordId: a.id,
+        payload: {...a.toMap(), 'title': 'Yarım'},
+        kind: 'lifestyle',
+        source: WriteSource.ui,
+        origin: WriteOrigin.confirmed,
+        occurredAt: 1,
+        idempotencyKey: 'k-life-crash',
+      ),
+      kCtx,
+    ).plan!;
+    await expectLater(
+      WriteGate.commit(plan, _CrashAfterStep(exec)),
+      throwsA(isA<SimulatedCrash>()),
+    );
+    expect(titles(), ['Yarım']);
+
+    ScopeService.setCurrentUserId('user-b');
+    final other = {'id': a.id, 'title': 'B-hesabı'};
+    await HiveService.putTrackerRecordInScope(
+      'lifestyle',
+      HiveService.currentScope(),
+      a.id,
+      other,
+    );
+    expect(await Recovery.run(exec, (_) async => null), 1);
+    expect(
+      HiveService.readTrackerRecordInScope('lifestyle', scopeA, a.id),
+      prior,
+    );
+    expect(titles(), ['B-hesabı']); // user-b dokunulmadı
+    final j = await exec.getJournal(plan.journal.journalId);
+    expect(j!.status, JournalStatus.rolledBack);
+  });
+
+  test('kapı okuma hatası (günlüksüz failed): doğrudan yol PLANDAKİ kapsama '
+      'yazar, hesap değişse de', () async {
     final scopeA = HiveService.currentScope();
     TrackerEntryGateWriter.executor = _ReadBoom(
       exec,
@@ -247,6 +347,39 @@ class _ReadBoom extends DriftJournalExecutor {
     before?.call();
     throw Exception('okuma');
   }
+}
+
+/// Günlüğe hiç yazılmadan commit başında ham Error (getJournal); [before] önce.
+class _RawBoom extends DriftJournalExecutor {
+  _RawBoom(DriftJournalExecutor e, {this.before})
+    : super(journal: e.journal, data: e.data, inverseCipher: e.inverseCipher!);
+  final void Function()? before;
+
+  @override
+  Future<JournalEntry?> getJournal(String journalId) {
+    before?.call();
+    throw StateError('ham');
+  }
+}
+
+/// İleri adımdan sonra işaretleme Exception atar; kapı telafi eder.
+class _MarkBoom extends DriftJournalExecutor {
+  _MarkBoom(DriftJournalExecutor e)
+    : super(journal: e.journal, data: e.data, inverseCipher: e.inverseCipher!);
+
+  @override
+  Future<void> markStepDone(String idempotencyKey, int stepNo) =>
+      throw Exception('işaretleme');
+}
+
+/// İleri adımdan sonra süreç çöker (SimulatedCrash); satır intent'te kalır.
+class _CrashAfterStep extends DriftJournalExecutor {
+  _CrashAfterStep(DriftJournalExecutor e)
+    : super(journal: e.journal, data: e.data, inverseCipher: e.inverseCipher!);
+
+  @override
+  Future<void> markStepDone(String idempotencyKey, int stepNo) =>
+      throw SimulatedCrash();
 }
 
 /// Adım yazıldıktan SONRA Error (intent satırı günlükte).

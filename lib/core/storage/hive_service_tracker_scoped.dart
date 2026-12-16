@@ -4,7 +4,8 @@
 /// olduğundan özel kutulara erişir. `HiveService.readTrackerRecordInScope`,
 /// `putTrackerRecordInScope`, `deleteTrackerRecordInScope` buraya bağlanır.
 ///
-/// Mantıksal kutu adı: `trackers` | `tracker_entries` | `tracker_plans`;
+/// Mantıksal kutu adı: `trackers` | `tracker_entries` | `tracker_plans` |
+/// `lifestyle` (LIFE-099c2d; mezar taşı denetimi yok);
 /// başka ad [ArgumentError]. Oturum kapsamına BAKILMAZ; kapsam çağırandandır.
 /// Put haritayı OLDUĞU GİBİ yazar (localSync* alanları dahil, ayıklama yok);
 /// kalıcı silinmiş kimlik reddedilir (`writeTracker`/`writeTrackerEntry`/
