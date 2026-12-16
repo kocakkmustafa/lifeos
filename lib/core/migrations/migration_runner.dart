@@ -115,122 +115,141 @@ class MigrationRunner {
 
   static Future<void> _migrationV2({void Function()? checkCurrent}) async {
     checkCurrent?.call();
-    final trackers = HiveService.readTrackers();
-    final entries = HiveService.readTrackerEntries();
+    final trackers = HiveService.readTrackerRecords();
+    final entries = HiveService.readEntryRecords();
     final now = DateTime.now().millisecondsSinceEpoch;
 
-    for (final raw in trackers) {
-      if (_isTrackerAlreadyMigrated(raw)) continue;
-      final id = raw['id']?.toString();
-      if (id == null) continue;
-      final tracker = Tracker(
-        id: id,
-        title: raw['title']?.toString() ?? '',
-        icon: raw['icon']?.toString() ?? 'category',
-        colorHex: raw['colorHex']?.toString() ?? '#5B8DEF',
-        sortOrder: raw['orderIndex'] as int? ?? 0,
-        isArchived:
-            (raw['isDeleted'] as bool? ?? false) ||
-            !(raw['isActive'] as bool? ?? true),
-        pinnedRank: null,
-        targetValue: null,
-        targetDirection: 'atLeast',
-        aggregation: 'sum',
-        valueType: _mapValueType(raw['valueType']?.toString()),
-        unit: raw['unit']?.toString() ?? '',
-        scaleMin: null,
-        scaleMax: null,
-        deviceId: raw['deviceId']?.toString(),
-        createdAtEpochMs: raw['createdAtEpochMs'] as int? ?? now,
-        updatedAtEpochMs: raw['updatedAtEpochMs'] as int? ?? now,
-      );
-      await _lockedWrite(
-        id,
+    for (final record in trackers) {
+      await _lockedRewrite(
+        'trackers',
+        record,
         checkCurrent,
-        () => HiveService.writeTracker(id, tracker.toMap()),
+        (raw, id) => _isTrackerAlreadyMigrated(raw)
+            ? null
+            : _v2Tracker(raw, id, now).toMap(),
+        HiveService.writeTracker,
       );
     }
 
-    for (final raw in entries) {
-      if (_isEntryAlreadyMigrated(raw)) continue;
-      final id = raw['id']?.toString();
-      if (id == null) continue;
-      final dateEpochMs = raw['dateEpochMs'] as int? ?? 0;
-      final occurredAt = DateTime.fromMillisecondsSinceEpoch(dateEpochMs);
-      final entryDate = DateTime(
-        occurredAt.year,
-        occurredAt.month,
-        occurredAt.day,
-      );
-      final entry = TrackerEntry(
-        id: id,
-        trackerId: raw['categoryId']?.toString() ?? '',
-        occurredAt: occurredAt,
-        entryDate: entryDate,
-        valueNum: (raw['value'] as num?)?.toDouble(),
-        valueBool: null,
-        valueText: null,
-        note: raw['note'] as String?,
-        meta: raw['source'] != null ? {'source': raw['source']} : null,
-        createdAtEpochMs: raw['createdAtEpochMs'] as int? ?? now,
-        updatedAtEpochMs: raw['updatedAtEpochMs'] as int? ?? now,
-        deviceId: raw['deviceId']?.toString(),
-        isDeleted: raw['isDeleted'] as bool? ?? false,
-      );
-      await _lockedWrite(
-        id,
+    for (final record in entries) {
+      await _lockedRewrite(
+        'tracker_entries',
+        record,
         checkCurrent,
-        () => HiveService.writeTrackerEntry(id, entry.toMap()),
+        (raw, id) => _isEntryAlreadyMigrated(raw)
+            ? null
+            : _v2Entry(raw, id, now).toMap(),
+        HiveService.writeTrackerEntry,
       );
     }
   }
 
+  static Tracker _v2Tracker(Map<String, dynamic> raw, String id, int now) {
+    return Tracker(
+      id: id,
+      title: raw['title']?.toString() ?? '',
+      icon: raw['icon']?.toString() ?? 'category',
+      colorHex: raw['colorHex']?.toString() ?? '#5B8DEF',
+      sortOrder: raw['orderIndex'] as int? ?? 0,
+      isArchived:
+          (raw['isDeleted'] as bool? ?? false) ||
+          !(raw['isActive'] as bool? ?? true),
+      pinnedRank: null,
+      targetValue: null,
+      targetDirection: 'atLeast',
+      aggregation: 'sum',
+      valueType: _mapValueType(raw['valueType']?.toString()),
+      unit: raw['unit']?.toString() ?? '',
+      scaleMin: null,
+      scaleMax: null,
+      deviceId: raw['deviceId']?.toString(),
+      createdAtEpochMs: raw['createdAtEpochMs'] as int? ?? now,
+      updatedAtEpochMs: raw['updatedAtEpochMs'] as int? ?? now,
+    );
+  }
+
+  static TrackerEntry _v2Entry(Map<String, dynamic> raw, String id, int now) {
+    final dateEpochMs = raw['dateEpochMs'] as int? ?? 0;
+    final occurredAt = DateTime.fromMillisecondsSinceEpoch(dateEpochMs);
+    final entryDate = DateTime(
+      occurredAt.year,
+      occurredAt.month,
+      occurredAt.day,
+    );
+    return TrackerEntry(
+      id: id,
+      trackerId: raw['categoryId']?.toString() ?? '',
+      occurredAt: occurredAt,
+      entryDate: entryDate,
+      valueNum: (raw['value'] as num?)?.toDouble(),
+      valueBool: null,
+      valueText: null,
+      note: raw['note'] as String?,
+      meta: raw['source'] != null ? {'source': raw['source']} : null,
+      createdAtEpochMs: raw['createdAtEpochMs'] as int? ?? now,
+      updatedAtEpochMs: raw['updatedAtEpochMs'] as int? ?? now,
+      deviceId: raw['deviceId']?.toString(),
+      isDeleted: raw['isDeleted'] as bool? ?? false,
+    );
+  }
+
   static Future<void> _migrationV3({void Function()? checkCurrent}) async {
     checkCurrent?.call();
-    final trackers = HiveService.readTrackers();
-    for (final raw in trackers) {
-      if (raw.containsKey('pinnedRank')) continue;
-      final id = raw['id']?.toString();
-      if (id == null) continue;
-      final next = Map<String, dynamic>.from(raw)..['pinnedRank'] = null;
-      await _lockedWrite(
-        id,
+    for (final record in HiveService.readTrackerRecords()) {
+      await _lockedRewrite(
+        'trackers',
+        record,
         checkCurrent,
-        () => HiveService.writeTracker(id, next),
+        (raw, id) => raw.containsKey('pinnedRank')
+            ? null
+            : (Map<String, dynamic>.from(raw)..['pinnedRank'] = null),
+        HiveService.writeTracker,
       );
     }
   }
 
   static Future<void> _migrationV4({void Function()? checkCurrent}) async {
     checkCurrent?.call();
-    final trackers = HiveService.readTrackers();
-    for (final raw in trackers) {
-      final id = raw['id']?.toString();
-      if (id == null) continue;
-      final next = Map<String, dynamic>.from(raw);
-      if (!next.containsKey('targetValue')) next['targetValue'] = null;
-      if (!next.containsKey('targetDirection')) {
-        next['targetDirection'] = 'atLeast';
-      }
-      if (!next.containsKey('aggregation')) next['aggregation'] = 'sum';
-      await _lockedWrite(
-        id,
-        checkCurrent,
-        () => HiveService.writeTracker(id, next),
-      );
+    for (final record in HiveService.readTrackerRecords()) {
+      await _lockedRewrite('trackers', record, checkCurrent, (raw, id) {
+        final next = Map<String, dynamic>.from(raw);
+        if (!next.containsKey('targetValue')) next['targetValue'] = null;
+        if (!next.containsKey('targetDirection')) {
+          next['targetDirection'] = 'atLeast';
+        }
+        if (!next.containsKey('aggregation')) next['aggregation'] = 'sum';
+        return next;
+      }, HiveService.writeTracker);
     }
   }
 
   /// LIFE-099c2f1 (adlı muafiyet "göç"): kayıt kilidi + hesap denetimi kilit
   /// İÇİNDE, yazımdan hemen önce; geri alma verisi yok.
-  static Future<void> _lockedWrite(
-    String id,
+  ///
+  /// LIFE-099c2f2: [snapshot] kilitten ÖNCE okunmuştur ve yalnız ön eleme
+  /// içindir (yapacak işi olmayan satır için kilit alınmaz). Belirleyici okuma
+  /// kilit İÇİNDE, aynı depolama anahtarıyla yeniden yapılır ve yazılacak
+  /// harita [build] ile O okumadan kurulur: beklerken değişen satırın yeni
+  /// içeriği korunur; silinen ya da başka kayıtla değişen satır yazılmaz
+  /// (diriltme yok). [build] `null` = bu satırda iş yok.
+  static Future<void> _lockedRewrite(
+    String box,
+    ({String storageKey, Map<String, dynamic> value}) snapshot,
     void Function()? checkCurrent,
-    Future<void> Function() write,
-  ) => RecordWriteLock.run<void>([id], () async {
-    checkCurrent?.call();
-    await write();
-  });
+    Map<String, dynamic>? Function(Map<String, dynamic> raw, String id) build,
+    Future<void> Function(String id, Map<String, dynamic> next) write,
+  ) async {
+    final id = snapshot.value['id']?.toString();
+    if (id == null || build(snapshot.value, id) == null) return;
+    await RecordWriteLock.run<void>([id], () async {
+      checkCurrent?.call();
+      final fresh = readRecordByStorageKey(box, snapshot.storageKey);
+      if (fresh == null || fresh['id']?.toString() != id) return;
+      final next = build(fresh, id);
+      if (next == null) return;
+      await write(id, next);
+    });
+  }
 
   static bool _isTrackerAlreadyMigrated(Map<String, dynamic> raw) {
     return raw.containsKey('sortOrder') ||

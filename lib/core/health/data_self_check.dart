@@ -64,6 +64,7 @@ Future<SelfCheckReport> runSelfCheck({void Function()? checkCurrent}) async {
       await _lockedWrite(
         record.storageKey,
         checkCurrent,
+        () => _unchanged('trackers', record),
         () => HiveService.deleteTrackerByStorageKey(record.storageKey),
       );
       continue;
@@ -74,7 +75,6 @@ Future<SelfCheckReport> runSelfCheck({void Function()? checkCurrent}) async {
     if (title.isEmpty) {
       map['title'] = 'Untitled';
       changed = true;
-      fixes.add('category:$id title defaulted');
     }
     if ((map['colorHex']?.toString().trim().isEmpty ?? true)) {
       map['colorHex'] = '#5B8DEF';
@@ -150,11 +150,15 @@ Future<SelfCheckReport> runSelfCheck({void Function()? checkCurrent}) async {
       changed = true;
     }
     if (changed) {
-      await _lockedWrite(
+      final written = await _lockedWrite(
         id,
         checkCurrent,
+        () => _unchanged('trackers', record),
         () => HiveService.writeTracker(id, map),
       );
+      if (written && title.isEmpty) {
+        fixes.add('category:$id title defaulted');
+      }
     }
     if (title.toLowerCase() == 'uncategorized') {
       uncategorizedId = id;
@@ -168,16 +172,17 @@ Future<SelfCheckReport> runSelfCheck({void Function()? checkCurrent}) async {
     if (savedId != null && savedId.isNotEmpty) {
       uncategorizedId = savedId;
       if (!trackerIds.contains(savedId)) {
-        await _lockedWrite(
+        final written = await _lockedWrite(
           savedId,
           checkCurrent,
+          () => !_trackerStored(savedId),
           () => HiveService.writeTracker(
             savedId,
             _defaultCategoryMap(savedId, deviceId, now),
           ),
         );
         trackerIds.add(savedId);
-        fixes.add('uncategorized created');
+        if (written) fixes.add('uncategorized created');
       }
     }
   }
@@ -193,6 +198,7 @@ Future<SelfCheckReport> runSelfCheck({void Function()? checkCurrent}) async {
       await _lockedWrite(
         record.storageKey,
         checkCurrent,
+        () => _unchanged('tracker_entries', record),
         () => HiveService.deleteEntryByStorageKey(record.storageKey),
       );
       continue;
@@ -201,6 +207,9 @@ Future<SelfCheckReport> runSelfCheck({void Function()? checkCurrent}) async {
     String? trackerId =
         map['trackerId']?.toString().trim() ??
         map['categoryId']?.toString().trim();
+    // Yetim kararı izci anlık görüntüsüne dayanır; kilit içinde yeniden bakılır.
+    final statedParent = trackerId;
+    var orphanFixed = false;
     if (trackerId == null ||
         trackerId.isEmpty ||
         !trackerIds.contains(trackerId)) {
@@ -217,7 +226,7 @@ Future<SelfCheckReport> runSelfCheck({void Function()? checkCurrent}) async {
         map['trackerId'] = trackerId;
         map['categoryId'] = trackerId;
         changed = true;
-        issues.add('entry:$id orphaned tracker fixed');
+        orphanFixed = true;
       }
     }
     final occurredAt =
@@ -284,11 +293,17 @@ Future<SelfCheckReport> runSelfCheck({void Function()? checkCurrent}) async {
       changed = true;
     }
     if (changed) {
-      await _lockedWrite(
+      final written = await _lockedWrite(
         id,
         checkCurrent,
+        () =>
+            _unchanged('tracker_entries', record) &&
+            !(orphanFixed && _trackerStored(statedParent)),
         () => HiveService.writeTrackerEntry(id, map),
       );
+      if (written && orphanFixed) {
+        issues.add('entry:$id orphaned tracker fixed');
+      }
     }
   }
 
@@ -303,6 +318,7 @@ Future<SelfCheckReport> runSelfCheck({void Function()? checkCurrent}) async {
       await _lockedWrite(
         record.storageKey,
         checkCurrent,
+        () => _unchanged('tracker_plans', record),
         () => HiveService.deletePlanByStorageKey(record.storageKey),
       );
       continue;
@@ -348,6 +364,7 @@ Future<SelfCheckReport> runSelfCheck({void Function()? checkCurrent}) async {
       await _lockedWrite(
         id,
         checkCurrent,
+        () => _unchanged('tracker_plans', record),
         () => HiveService.writeTrackerPlan(id, map),
       );
     }
@@ -381,15 +398,57 @@ Future<SelfCheckReport> runSelfCheck({void Function()? checkCurrent}) async {
 
 /// Tek kayıt yazımı/silmesi: paylaşılan kayıt kilidi altında, hesap denetimi
 /// (`checkCurrent`) kilit İÇİNDE ve yazımdan hemen önce. Geri alma verisi yazmaz.
-Future<void> _lockedWrite(
+///
+/// LIFE-099c2f2: karar kilitten ÖNCE alınmış anlık görüntüye dayanır;
+/// [stillValid] belirleyici okumayı kilit İÇİNDE yeniden yapar. `false` ise
+/// (satır beklerken değişti/silindi) yazım ATLANIR ve `false` döner; sıradaki
+/// öz denetim güncel satırı yeniden değerlendirir. Okuma ile yazım arasında
+/// `await` yoktur.
+Future<bool> _lockedWrite(
   String lockId,
   void Function()? checkCurrent,
+  bool Function() stillValid,
   Future<void> Function() write,
 ) {
-  return RecordWriteLock.run<void>([lockId], () async {
+  return RecordWriteLock.run<bool>([lockId], () async {
     checkCurrent?.call();
+    if (!stillValid()) return false;
     await write();
+    return true;
   });
+}
+
+/// Kilit içi yeniden okuma: [record] depolama anahtarındaki satır hâlâ kilitten
+/// önce okunan içerikle birebir aynı mı ([box]: `readRecordByStorageKey` adı).
+bool _unchanged(
+  String box,
+  ({String storageKey, Map<String, dynamic> value}) record,
+) => _sameValue(readRecordByStorageKey(box, record.storageKey), record.value);
+
+/// Kilit içi yeniden okuma: [id] anahtarında, gövde kimliği de [id] olan bir
+/// izci satırı şu an var mı (`trackerIds` anlık görüntüsünün güncel karşılığı).
+bool _trackerStored(String? id) =>
+    id != null &&
+    id.isNotEmpty &&
+    HiveService.readTracker(id)?['id']?.toString().trim() == id;
+
+bool _sameValue(Object? a, Object? b) {
+  if (identical(a, b)) return true;
+  if (a is Map && b is Map) {
+    if (a.length != b.length) return false;
+    for (final key in a.keys) {
+      if (!b.containsKey(key) || !_sameValue(a[key], b[key])) return false;
+    }
+    return true;
+  }
+  if (a is List && b is List) {
+    if (a.length != b.length) return false;
+    for (var i = 0; i < a.length; i++) {
+      if (!_sameValue(a[i], b[i])) return false;
+    }
+    return true;
+  }
+  return a == b;
 }
 
 Future<String?> _ensureUncategorized(
@@ -413,6 +472,7 @@ Future<String?> _ensureUncategorized(
       await _lockedWrite(
         savedId,
         checkCurrent,
+        () => !_trackerStored(savedId),
         () => HiveService.writeTracker(
           savedId,
           _defaultCategoryMap(savedId, deviceId, now),
@@ -423,9 +483,12 @@ Future<String?> _ensureUncategorized(
     return savedId;
   }
   final id = const Uuid().v4();
+  // Yeni üretilmiş kimlik: kilitten önce okunmuş satır yok, kilit içinde yalnız
+  // "bu anahtar boş" doğrulanır.
   await _lockedWrite(
     id,
     checkCurrent,
+    () => HiveService.readTracker(id) == null,
     () => HiveService.writeTracker(id, _defaultCategoryMap(id, deviceId, now)),
   );
   checkCurrent?.call();
