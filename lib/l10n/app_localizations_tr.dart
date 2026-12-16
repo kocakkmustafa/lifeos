@@ -582,6 +582,9 @@ class AppLocalizationsTr extends AppLocalizations {
       'Hafıza ayarlarında kapalı kategorideki alanlar burada gösterilmez.';
 
   @override
+  String get periodSummaryNearZero => 'neredeyse 0';
+
+  @override
   String brainInsightConfDays(Object n) {
     return '$n gün veri';
   }
