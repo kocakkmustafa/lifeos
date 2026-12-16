@@ -160,7 +160,9 @@ Deno.test("verify: purchase with no account id is 403", async () => {
 // YENI-68: same owner read as the RTDN webhook (googlePurchaseOwner).
 Deno.test("YENI-68 verify: externalAccountId alone is account_id_missing", async () => {
   const s = setup({
-    purchase: purchase({ externalAccountIdentifiers: { externalAccountId: USER } }),
+    purchase: purchase({
+      externalAccountIdentifiers: { externalAccountId: USER },
+    }),
   });
   const res = await call(s.handler);
   assert(res.status === 403 && s.rows.size === 0);

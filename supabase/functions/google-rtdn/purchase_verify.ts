@@ -26,6 +26,7 @@ import {
   type SubscriptionStatus,
   tierFromProductId,
 } from "../_shared/types.ts";
+import { googlePurchaseOwner } from "./account_owner.ts";
 
 /** Safety margin subtracted from the verification's store-event stamp. */
 export const GOOGLE_CLOCK_MARGIN_MS = 60_000;
@@ -69,8 +70,6 @@ export type GoogleVerifyDependencies = {
 
 const MAX_BODY_BYTES = 8 * 1024;
 const TOKEN_RE = /^[A-Za-z0-9._~-]{1,4096}$/;
-const UUID_RE =
-  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const CATALOG = new Set<string>(Object.values(PRODUCT_IDS));
 
 export function statusFromGoogle(
@@ -192,12 +191,12 @@ export function createGoogleVerifyHandler(deps: GoogleVerifyDependencies) {
     const line = purchase.lineItems?.find((l) => l.productId === productId);
     if (!line) return jsonResponse({ error: "product_mismatch" }, 400);
 
-    const account = purchase.externalAccountIdentifiers
-      ?.obfuscatedExternalAccountId;
-    if (typeof account !== "string" || !UUID_RE.test(account)) {
+    // Same owner read as the RTDN webhook (YENI-68).
+    const account = googlePurchaseOwner(purchase);
+    if (account === null) {
       return jsonResponse({ error: "account_id_missing" }, 403);
     }
-    if (account.toLowerCase() !== userId) {
+    if (account !== userId) {
       return jsonResponse({ error: "account_id_mismatch" }, 403);
     }
 

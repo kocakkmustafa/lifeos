@@ -17,6 +17,7 @@ import {
   SubscriptionStatus,
   tierFromProductId,
 } from "../_shared/types.ts";
+import { googlePurchaseOwner } from "./account_owner.ts";
 
 // An RTDN envelope is a few hundred bytes; 64 KiB is generous headroom.
 const MAX_BODY_BYTES = 64 * 1024;
@@ -446,11 +447,6 @@ async function handleOneTimeProduct(
 
 // ─── Notification → row mapping ──────────────────────────────────────────────
 
-// A non-UUID owner would hit Postgres 22P02 on the user_id column, turning
-// into a 500 and a Pub/Sub retry loop. Such a value is treated as unattributed.
-const UUID_RE =
-  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-
 function buildSubscriptionRow(
   n: GoogleSubscriptionNotification,
   purchase: GooglePlaySubscriptionPurchaseV2,
@@ -466,15 +462,9 @@ function buildSubscriptionRow(
   const status = mapGoogleState(purchase.subscriptionState);
   if (!status) return null;
 
-  // obfuscatedExternalAccountId is the user-supplied opaque ID we set on the
-  // Flutter client at purchase time — when the client sets it to the
-  // Supabase auth.users.id, this becomes our linkage.
-  const rawOwner =
-    purchase?.externalAccountIdentifiers?.obfuscatedExternalAccountId ??
-      purchase?.externalAccountIdentifiers?.externalAccountId ?? null;
-  const userId = typeof rawOwner === "string" && UUID_RE.test(rawOwner)
-    ? rawOwner
-    : null;
+  // Same owner read as /verify (YENI-68): obfuscatedExternalAccountId only,
+  // lower-cased; a missing or non-UUID value is unattributed.
+  const userId = googlePurchaseOwner(purchase);
 
   return {
     user_id: userId,

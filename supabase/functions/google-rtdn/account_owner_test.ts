@@ -14,9 +14,14 @@ const p = (
 ) => ({ externalAccountIdentifiers: ids }) as GooglePlaySubscriptionPurchaseV2;
 
 Deno.test("googlePurchaseOwner: obfuscated UUID, lower-cased", () => {
-  assert(googlePurchaseOwner(p({ obfuscatedExternalAccountId: ID })) === ID, "lower");
   assert(
-    googlePurchaseOwner(p({ obfuscatedExternalAccountId: ID.toUpperCase() })) ===
+    googlePurchaseOwner(p({ obfuscatedExternalAccountId: ID })) === ID,
+    "lower",
+  );
+  assert(
+    googlePurchaseOwner(
+      p({ obfuscatedExternalAccountId: ID.toUpperCase() }),
+    ) ===
       ID,
     "upper is lower-cased",
   );
