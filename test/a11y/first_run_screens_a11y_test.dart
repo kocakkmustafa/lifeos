@@ -33,6 +33,8 @@ import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/shared/design/app_theme.dart';
 import 'package:lifeos/shared/design/atoms.dart';
 
+import '../support/stable_text_contrast_guideline.dart';
+
 class _Auth extends Fake implements AuthService {
   @override
   AuthUser? get currentUser =>
@@ -157,7 +159,7 @@ final _ekranlar = <String, _Pompa>{
       ),
     ],
     // Vaat sayfası sonuna kadar çizildi: örnek içgörü kartı etiketiyle.
-    () => expect(find.text('ÖRNEK İÇGÖRÜ'), findsOneWidget),
+    () => expect(find.text(_tr.onboardingAhaExampleTag), findsOneWidget),
   ),
   'E-posta doğrulama': _ekran(
     () => const CheckEmailScreen(email: 'fixture@example.test'),
@@ -216,7 +218,11 @@ void main() {
   // olarak duyurmalı, pasifken "devre dışı" demeli; etkinken dokunma hedefi
   // en az 48 dp olmalı.
   group('LifeButton', () {
-    Widget kap(VoidCallback? onPressed, {bool koyu = false}) => MaterialApp(
+    Widget kap(
+      VoidCallback? onPressed, {
+      bool koyu = false,
+      LifeButtonStyle stil = LifeButtonStyle.primary,
+    }) => MaterialApp(
       theme: buildAppTheme(
         brightness: koyu ? Brightness.dark : Brightness.light,
       ),
@@ -226,6 +232,7 @@ void main() {
             key: const Key('btn'),
             label: 'Devam',
             onPressed: onPressed,
+            style: stil,
           ),
         ),
       ),
@@ -259,19 +266,23 @@ void main() {
       h.dispose();
     });
 
-    for (final koyu in [false, true]) {
-      for (final k in <String, AccessibilityGuideline>{
-        'Android dokunma hedefi': androidTapTargetGuideline,
-        'iOS dokunma hedefi': iOSTapTargetGuideline,
-        'etiketli dokunma hedefi': labeledTapTargetGuideline,
-        'metin karşıtlığı': textContrastGuideline,
-      }.entries) {
-        testWidgets('etkin (${koyu ? 'koyu' : 'açık'}): ${k.key}', (t) async {
-          final h = t.ensureSemantics();
-          await t.pumpWidget(kap(() {}, koyu: koyu));
-          await expectLater(t, meetsGuideline(k.value));
-          h.dispose();
-        });
+    // Her stil (primary, accent, ghost, danger) kendi renk çiftiyle.
+    for (final stil in LifeButtonStyle.values) {
+      for (final koyu in [false, true]) {
+        for (final k in <String, AccessibilityGuideline>{
+          'Android dokunma hedefi': androidTapTargetGuideline,
+          'iOS dokunma hedefi': iOSTapTargetGuideline,
+          'etiketli dokunma hedefi': labeledTapTargetGuideline,
+          'metin karşıtlığı': stableTextContrastGuideline,
+        }.entries) {
+          testWidgets('${stil.name} etkin (${koyu ? 'koyu' : 'açık'}): '
+              '${k.key}', (t) async {
+            final h = t.ensureSemantics();
+            await t.pumpWidget(kap(() {}, koyu: koyu, stil: stil));
+            await expectLater(t, meetsGuideline(k.value));
+            h.dispose();
+          });
+        }
       }
     }
   });
@@ -283,7 +294,9 @@ void main() {
           'Android dokunma hedefi': () => androidTapTargetGuideline,
           'iOS dokunma hedefi': () => iOSTapTargetGuideline,
           'etiketli dokunma hedefi': () => labeledTapTargetGuideline,
-          'metin karşıtlığı': () => textContrastGuideline,
+          // LIFE-240: Aurora degrade zeminde (karşılama, şifre sıfırlama)
+          // platformdan bağımsız kararlı karşıtlık denetimi; eşikler aynı.
+          'metin karşıtlığı': () => stableTextContrastGuideline,
         };
         for (final k in kilavuzlar.entries) {
           testWidgets(k.key, (t) async {
