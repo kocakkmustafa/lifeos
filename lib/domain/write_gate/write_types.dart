@@ -87,6 +87,35 @@ class WriteRequest {
   );
 }
 
+/// Hive hedefine tek adımlı yazma isteği (LIFE-099 c2b3; izci kayıtları).
+/// Registry zarfı yoktur: [payload] hedefe OLDUĞU GİBİ yazılır. [kind] yalnız
+/// günlük etiketidir (doğrulanmaz). Hedef `'<kutu>/<anahtar>'` biçimindedir.
+class HiveWriteRequest {
+  final String target;
+  final WriteOp op;
+  final String recordId;
+  final Map<String, Object?> payload;
+  final String kind;
+  final WriteSource source;
+  final WriteOrigin origin;
+
+  /// UTC epoch ms: olayın olduğu an.
+  final int occurredAt;
+  final String idempotencyKey;
+
+  const HiveWriteRequest({
+    required this.target,
+    required this.op,
+    required this.recordId,
+    this.payload = const {},
+    required this.kind,
+    required this.source,
+    required this.origin,
+    required this.occurredAt,
+    required this.idempotencyKey,
+  });
+}
+
 /// Bir deponun tek adımı: `put` (create/update) ya da `delete`.
 class WriteStep {
   final int stepNo;

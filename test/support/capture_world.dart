@@ -137,9 +137,19 @@ class CaptureWorld implements QuickCaptureSinks, CaptureEraseStores {
       if (e.date == DateTime(day.year, day.month, day.day)) e,
   ];
   @override
-  Future<void> deleteFinanceEntry(String id, DateTime day) async {
-    finance.removeWhere((e) => e.id == id);
+  Future<void> deleteFinanceEntry(
+    String id,
+    DateTime day, {
+    void Function()? beforeWrite,
+  }) async {
+    // Üretimle aynı sıra: Drift, Hive, günlük; her alt yazmadan önce kanca.
+    beforeWrite?.call();
     drift.remove(id);
+    await Future<void>.value();
+    beforeWrite?.call();
+    finance.removeWhere((e) => e.id == id);
+    await Future<void>.value();
+    beforeWrite?.call();
     journal.remove(id);
   }
 
@@ -155,6 +165,8 @@ class CaptureWorld implements QuickCaptureSinks, CaptureEraseStores {
   Future<void> putBrainCell(Cell cell) => brain.upsertCell(cell);
   @override
   Future<void> removeBrainCell(String id) => brain.removeCell(id);
+  @override
+  Future<void> removeBrainCellLocked(String id) => brain.removeCell(id);
   @override
   Future<void> removeCandidate(String id, String ownerRef) =>
       candidates.remove(id, ownerRef: ownerRef);

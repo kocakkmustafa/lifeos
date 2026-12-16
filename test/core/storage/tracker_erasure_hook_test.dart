@@ -9,6 +9,7 @@ import 'package:lifeos/core/domain/category_models.dart';
 import 'package:lifeos/core/services/device_id_service.dart';
 import 'package:lifeos/core/services/scope_service.dart';
 import 'package:lifeos/core/services/tracker_erasure_service.dart';
+import 'package:lifeos/core/storage/backup_lifecycle.dart';
 import 'package:lifeos/core/storage/hive_service.dart';
 import 'package:lifeos/core/storage/record_erasure_hook.dart';
 
@@ -60,6 +61,73 @@ void main() {
     await TrackerErasureService.deleteArchived(['tracker-a']);
     expect(erased, contains('tracker-a'));
   });
+
+  test('LIFE-099c2b2: silme + kanca kayıt kilidi altında çalışır', () async {
+    await seed('tracker-g', archived: true);
+    final guarded = <String>[];
+    var inside = false;
+    var hookInside = false;
+    var storedGoneInside = false;
+    RecordErasureHook.locker =
+        <T>(Iterable<String> ids, Future<T> Function() body) async {
+          guarded.addAll(ids);
+          inside = true;
+          try {
+            return await body();
+          } finally {
+            inside = false;
+          }
+        };
+    RecordErasureHook.handler = (id) async {
+      hookInside = inside;
+      storedGoneInside = !HiveService.readTrackers().any((m) => m['id'] == id);
+    };
+    addTearDown(() => RecordErasureHook.locker = null);
+    await TrackerErasureService.deleteArchived(['tracker-g']);
+    expect(guarded, ['tracker-g']);
+    expect(hookInside, isTrue);
+    expect(storedGoneInside, isTrue);
+  });
+
+  test(
+    'LIFE-099c2b2: kilit beklerken hesap değişirse yeni hesabın kaydı silinmez',
+    () async {
+      await seed('tracker-x', archived: true);
+      RecordErasureHook.locker =
+          <T>(Iterable<String> ids, Future<T> Function() body) async {
+            // Recovery kilidi bırakana dek beklerken hesap değişir; yeni
+            // hesapta aynı kimlikli bir kayıt vardır.
+            ScopeService.setCurrentUserId('other-owner');
+            await seed('tracker-x', archived: true);
+            return body();
+          };
+      addTearDown(() => RecordErasureHook.locker = null);
+      await expectLater(
+        TrackerErasureService.deleteArchived(['tracker-x']),
+        throwsA(isA<BackupOperationCancelled>()),
+      );
+      expect(HiveService.readTracker('tracker-x'), isNotNull);
+      expect(erased, isEmpty);
+    },
+  );
+
+  test(
+    'LIFE-099c2b2: silmeden sonra kira iptal olsa da erased çağrılır',
+    () async {
+      await seed('tracker-l', archived: true);
+      // Silme olayı gelir gelmez hesap değişir: silmeden SONRAki kira
+      // denetimi fırlatır; ters bilgi yine de boşaltılmalıdır.
+      final sub = Hive.box<Map>('lifeos_categories').watch().listen((e) {
+        if (e.deleted) ScopeService.setCurrentUserId('other-owner');
+      });
+      addTearDown(sub.cancel);
+      await expectLater(
+        TrackerErasureService.deleteArchived(['tracker-l']),
+        throwsA(isA<BackupOperationCancelled>()),
+      );
+      expect(erased, contains('tracker-l'));
+    },
+  );
 
   test('arşivde olmayan izci silinmez: kanca çağrılmaz', () async {
     await seed('tracker-live', archived: false);

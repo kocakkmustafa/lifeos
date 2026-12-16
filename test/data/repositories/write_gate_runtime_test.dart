@@ -1,5 +1,7 @@
 // LIFE-099c2b1 — açılış bağlaması, kalıcı silmede ters bilgi temizliği,
 // Error'lu purge ve erase sonrası Recovery.
+import 'dart:async';
+
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lifeos/app/di/write_gate_runtime.dart';
@@ -11,6 +13,7 @@ import 'package:lifeos/data/repositories/write_gate_startup.dart';
 import 'package:lifeos/domain/write_gate/journal_entry.dart';
 import 'package:lifeos/domain/write_gate/recovery.dart';
 import 'package:lifeos/domain/write_gate/write_gate.dart';
+import 'package:lifeos/domain/write_gate/write_lock.dart';
 import 'package:lifeos/domain/write_gate/write_types.dart';
 
 import '../../domain/write_gate/write_gate_test_support.dart';
@@ -300,6 +303,41 @@ void main() {
     expect(data.data, isEmpty, reason: 'silinmiş kayıt geri yazılmamalı');
   });
 
+  test('DI\'nın kurduğu locker recordEraseLockKey anahtarlarıyla '
+      'writeGateLock\'u gerçekten tutar', () async {
+    await startWriteGateRuntime(
+      db,
+      runtimeOverride: WriteGateRuntime(
+        journal: store,
+        executor: exec(),
+        planFor: (_) async => null,
+      ),
+      clock: () => now,
+      diag: (_) {},
+    );
+    final inside = Completer<void>();
+    final release = Completer<void>();
+    final holder = RecordErasureHook.guard<void>(['rec-1', 'rec-2'], () async {
+      inside.complete();
+      await release.future;
+    });
+    await inside.future;
+    expect(writeGateLock.pendingKeyCount, greaterThanOrEqualTo(2));
+    final got = <String>[];
+    final waiters = [
+      for (final id in ['rec-1', 'rec-2'])
+        writeGateLock.synchronized([
+          recordEraseLockKey(id),
+        ], () async => got.add(id)),
+    ];
+    await Future<void>.delayed(const Duration(milliseconds: 30));
+    expect(got, isEmpty, reason: 'iki anahtar da tutulmalı');
+    release.complete();
+    await holder;
+    await Future.wait(waiters);
+    expect(got, unorderedEquals(['rec-1', 'rec-2']));
+  });
+
   test(
     'yeni DB için kurulum hatası: eski DB\'ye bağlı kanca/tutucu düşer',
     () async {
@@ -314,6 +352,7 @@ void main() {
         diag: (_) {},
       );
       expect(RecordErasureHook.handler, isNotNull);
+      expect(RecordErasureHook.locker, isNotNull);
       final db2 = AppDatabase.forTesting(NativeDatabase.memory());
       addTearDown(db2.close);
       await startWriteGateRuntime(
@@ -323,6 +362,7 @@ void main() {
       );
       expect(WriteGateRuntime.current, isNull);
       expect(RecordErasureHook.handler, isNull);
+      expect(RecordErasureHook.locker, isNull);
     },
   );
 

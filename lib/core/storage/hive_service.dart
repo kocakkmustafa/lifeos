@@ -30,6 +30,8 @@ import 'package:lifeos/core/storage/profile_streak_adoption.dart';
 import 'package:lifeos/core/storage/scope_key_move.dart';
 import 'package:lifeos/core/storage/user_profile_store.dart';
 
+part 'hive_service_tracker_scoped.dart';
+
 final class HiveWipeIncomplete implements Exception {
   const HiveWipeIncomplete(this.failedSteps);
   final int failedSteps;
@@ -1116,6 +1118,12 @@ class HiveService {
     await _plansBox.delete(_scopedKey(_scope(), id));
     _notifyDataChanged();
   }
+
+  // LIFE-099 c2b3: kapsamı açık ham izci yöntemleri (hive_service_tracker_scoped.dart).
+  static String currentScope() => _scope();
+  static const readTrackerRecordInScope = _TrackerScoped.read;
+  static const putTrackerRecordInScope = _TrackerScoped.put;
+  static const deleteTrackerRecordInScope = _TrackerScoped.delete;
 
   static Future<void> deletePlansByTrackerId(String trackerId) async {
     final scope = _scope();
