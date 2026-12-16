@@ -338,6 +338,110 @@ Deno.test("YENI-74: an entitlement-removing state from another UUID still lands 
   assert(conflict[0].e.userId == null, "ledger carries no owner id");
 });
 
+// YENI-74 review P3: when the entitlement-removing rewrite after an owner
+// conflict fails, the :error ledger row keeps a redrive payload. That payload
+// is written for the bound owner's row, so the claimed id of the other
+// account must not be in it, in any letter case or field.
+Deno.test("YENI-74: a failed restrictive rewrite after an owner conflict leaves no other-account id in the redrive payload", async () => {
+  for (const claimed of [OTHER, OTHER.toUpperCase()]) {
+    const events: Array<{ id: string; e: Row }> = [];
+    const writes: SubscriptionRow[] = [];
+    const handler = createRtdnHandler({
+      packageName: "com.mustafakaankocak.lifeos",
+      verifyPushOidc: async () => null,
+      fetchPurchase: async () =>
+        ({
+          subscriptionState: "SUBSCRIPTION_STATE_EXPIRED",
+          externalAccountIdentifiers: {
+            obfuscatedExternalAccountId: claimed,
+            obfuscatedExternalProfileId: claimed,
+          },
+          latestOrderId: "order-a",
+          lineItems: [{
+            productId: "lifeos.premium.monthly",
+            expiryTime: "2020-02-01T00:00:00Z",
+            autoRenewingPlan: { autoRenewEnabled: false },
+          }],
+        }) as unknown as GooglePlaySubscriptionPurchaseV2,
+      // First write: the row is bound to BUYER (owner conflict). The unowned
+      // rewrite then fails with a transient database error.
+      upsertSubscription: async (row) => {
+        writes.push(JSON.parse(JSON.stringify(row)));
+        return writes.length === 1
+          ? { error: { message: "owner_conflict", kind: "owner_conflict" } }
+          : { error: { message: "connection reset" } };
+      },
+      recordEvent: async (_store, id, e) => {
+        if (e) events.push({ id, e: JSON.parse(JSON.stringify(e)) as Row });
+        return "new";
+      },
+      releaseEvent: async () => {},
+      completeEvent: async () => {},
+    });
+    const res = await handler(
+      new Request("http://localhost/google-rtdn", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({
+          message: {
+            messageId: "m-redrive",
+            data: btoa(JSON.stringify({
+              version: "1.0",
+              packageName: "com.mustafakaankocak.lifeos",
+              eventTimeMillis: "1790899200000",
+              subscriptionNotification: {
+                version: "1.0",
+                notificationType: 13,
+                purchaseToken: TOKEN,
+                subscriptionId: "lifeos.premium.monthly",
+              },
+            })),
+          },
+        }),
+      }),
+    );
+    assert(res.status === 500, `status ${res.status}`);
+    assert(writes.length === 2, `writes: ${writes.length}`);
+    assert(
+      String(writes[0].user_id).toLowerCase() === OTHER,
+      "first write carries the claimed owner",
+    );
+    assert(writes[1].user_id === null, "rewrite is unowned");
+    assert(
+      !JSON.stringify(writes[1]).toLowerCase().includes(OTHER),
+      "claimed id in the rewrite",
+    );
+    const errors = events.filter((x) => x.e.outcome === "error");
+    assert(errors.length === 1, `error ledger rows: ${errors.length}`);
+    const ledger = errors[0];
+    assert(ledger.e.userId == null, "error ledger row carries no owner id");
+    assert(
+      !JSON.stringify(ledger).toLowerCase().includes(OTHER),
+      `claimed id in the error ledger row (${claimed})`,
+    );
+    const redrive = ledger.e.redrivePayload as Row;
+    assert(redrive !== undefined && redrive !== null, "redrive payload kept");
+    assert(redrive.user_id === null, "redrive user_id is null");
+    assert(
+      JSON.stringify(redrive.raw_payload).includes("[other-account]"),
+      "claimed id replaced by a marker in the redrive raw_payload",
+    );
+    // Fields the redrive SQL (20261211000000) reads are still present.
+    assert(redrive.store === "google", "store");
+    assert(
+      redrive.original_transaction_id === TOKEN,
+      "original_transaction_id",
+    );
+    assert(redrive.status === "expired", `status ${redrive.status}`);
+    assert(redrive.product_id === "lifeos.premium.monthly", "product_id");
+    assert(typeof redrive.store_event_at === "string", "store_event_at");
+    assert(
+      !events.some((x) => x.e.outcome === "owner_conflict"),
+      "restrictive state is not recorded as skipped",
+    );
+  }
+});
+
 Deno.test("YENI-74: the same owner (any letter case) still updates its row", async () => {
   const f = fakeDb([boundRow(BUYER)]);
   const res = await wired(f, {

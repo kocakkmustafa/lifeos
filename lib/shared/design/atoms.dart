@@ -802,39 +802,50 @@ class LifeButton extends StatelessWidget {
       ),
     };
 
-    return Opacity(
-      opacity: disabled ? 0.5 : 1,
-      child: Material(
-        color: bg,
-        borderRadius: BorderRadius.circular(LifeTokens.radiusPill),
-        child: InkWell(
-          onTap: onPressed,
+    // LIFE-019: ekran okuyucu düğme ve etkin/pasif durumunu duyurur; dokunma
+    // hedefi en az kLifeTouchTarget (48 dp).
+    return Semantics(
+      container: true,
+      button: true,
+      enabled: !disabled,
+      child: Opacity(
+        opacity: disabled ? 0.5 : 1,
+        child: Material(
+          color: bg,
           borderRadius: BorderRadius.circular(LifeTokens.radiusPill),
-          child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(LifeTokens.radiusPill),
-              border: Border.all(color: border),
-            ),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                if (icon != null) ...[
-                  Icon(icon, size: 16, color: fg),
-                  const SizedBox(width: 8),
-                ],
-                Flexible(
-                  fit: FlexFit.loose,
-                  child: Text(
-                    label,
-                    style: LifeType.body(context).copyWith(
-                      fontSize: 13,
-                      color: fg,
-                      fontWeight: FontWeight.w500,
+          child: InkWell(
+            onTap: onPressed,
+            borderRadius: BorderRadius.circular(LifeTokens.radiusPill),
+            child: Container(
+              constraints: const BoxConstraints(
+                minHeight: kLifeTouchTarget,
+                minWidth: kLifeTouchTarget,
+              ),
+              padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(LifeTokens.radiusPill),
+                border: Border.all(color: border),
+              ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  if (icon != null) ...[
+                    Icon(icon, size: 16, color: fg),
+                    const SizedBox(width: 8),
+                  ],
+                  Flexible(
+                    fit: FlexFit.loose,
+                    child: Text(
+                      label,
+                      style: LifeType.body(context).copyWith(
+                        fontSize: 13,
+                        color: fg,
+                        fontWeight: FontWeight.w500,
+                      ),
                     ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
         ),
