@@ -41,6 +41,7 @@ import { storeTimeout } from "../_shared/store_http.ts";
 import {
   acknowledgeSubscription,
   createGoogleVerifyHandler,
+  type ExistingGoogleRow,
 } from "./purchase_verify.ts";
 
 const GOOGLE_PLAY_PACKAGE_NAME = Deno.env.get("GOOGLE_PLAY_PACKAGE_NAME") ??
@@ -136,14 +137,23 @@ const verifyPurchase = createGoogleVerifyHandler({
     const supabase = createClient(SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, {
       auth: { persistSession: false },
     });
-    const { data, error } = await supabase.from("subscriptions")
-      .select(
-        "user_id, last_notification_type, store_event_at, last_notification_at, status, tier, period, product_id, expires_at",
-      )
-      .eq("store", "google").eq("original_transaction_id", purchaseToken)
-      .maybeSingle();
+    // LIFE-192 slice 2: one read-only RPC (migration 20261216400000), not a
+    // table SELECT; it returns the same nine columns this read selected.
+    const { data, error } = await supabase
+      .rpc("store_subscription_lookup", {
+        p_store: "google",
+        p_otid: purchaseToken,
+      })
+      .maybeSingle<ExistingGoogleRow>();
     // Fail closed: if ownership cannot be read, do not write.
-    if (error) throw new Error(`existing_lookup_failed: ${error.message}`);
+    if (error) {
+      if ((error as { code?: string }).code === "PGRST202") {
+        console.error(
+          "google-rtdn: lookup RPC missing (PGRST202): apply migration 20261216400000_store_subscription_lookup first",
+        );
+      }
+      throw new Error(`existing_lookup_failed: ${error.message}`);
+    }
     return data;
   },
   upsertSubscription,

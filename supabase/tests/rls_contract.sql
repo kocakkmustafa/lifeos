@@ -260,7 +260,30 @@ BEGIN
                           -- clients (store_webhook_ledger_rpc_contract.sql and
                           -- measured just below).
                           'webhook_event_insert', 'webhook_event_outcome',
-                          'webhook_event_release', 'webhook_event_settle');
+                          'webhook_event_release', 'webhook_event_settle',
+                          -- LIFE-192 slice 2: read-only lookup of one store row;
+                          -- called only by apple-asn-v2 / google-rtdn with the
+                          -- service role; fixed single SELECT, EXECUTE revoked
+                          -- from clients (store_subscription_lookup_contract.sql
+                          -- and measured just below).
+                          'store_subscription_lookup');
+
+  -- The store_subscription_lookup claim is measured, like the ledger below.
+  IF (SELECT count(*) FROM pg_proc p JOIN pg_namespace ns ON ns.oid = p.pronamespace
+       WHERE ns.nspname = 'public' AND p.proname = 'store_subscription_lookup') <> 1 THEN
+    RAISE EXCEPTION 'expected exactly 1 store_subscription_lookup function in public; update this allowlist with the migration';
+  END IF;
+  IF EXISTS (
+    SELECT 1
+      FROM pg_proc p
+      JOIN pg_namespace ns ON ns.oid = p.pronamespace
+     WHERE ns.nspname = 'public'
+       AND p.proname = 'store_subscription_lookup'
+       AND (has_function_privilege('anon', p.oid, 'EXECUTE')
+            OR has_function_privilege('authenticated', p.oid, 'EXECUTE'))
+  ) THEN
+    RAISE EXCEPTION 'store_subscription_lookup (SECURITY DEFINER, service-role only) is EXECUTE-able by anon/authenticated';
+  END IF;
 
   -- The webhook_event_* claim is measured, like the re-drive below.
   IF (SELECT count(*) FROM pg_proc p JOIN pg_namespace ns ON ns.oid = p.pronamespace
