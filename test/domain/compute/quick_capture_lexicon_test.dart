@@ -48,7 +48,6 @@ void _expectNegative(String text, [CaptureType type = CaptureType.unknown]) {
 const _income = CaptureType.income;
 const _sleep = CaptureType.sleep;
 const _water = CaptureType.water;
-
 void main() {
   final positives = <String, List<_Case>>{
     'de': [
@@ -238,6 +237,69 @@ void main() {
       _expectNegative('Salario 0');
       _expectNegative('Ich habe geschlafen');
       _expectNegative('Ich habe 8 Stunden 30 Minuten 5 geschlafen');
+    });
+  });
+
+  group('düzeltme turu (PR #609)', () {
+    test('id: tek başına "air" İngilizce sözcüğü yutmaz', () {
+      // Lexicon öncesi sonuç korunur: unknown (kalan sözcük "air"/"squats"/
+      // "fresh" egzersiz kuralında tanınmaz); su ya da başka tür DEĞİL.
+      _expectNegative('20 min walk in fresh air');
+      _expectNegative('air squats 10 min');
+      _expectNegative('air 500');
+      _expectPositive(('Saya minum 500 ml air hari ini', _water, 500));
+      _expectPositive(('2 gelas air', _water, 500));
+    });
+
+    test('ja/ko: "ミリリットル"/"밀리리터" içindeki "リットル"/"리터" litre sayılmaz', () {
+      _expectPositive(('水を500ミリリットル飲みました', _water, 500));
+      _expectPositive(('물 500밀리리터 마셨어요', _water, 500));
+    });
+
+    test(
+      'gelir adımı: çarpan, çoklu sayı, vergi/ödeme ve bilinmeyen sözcük',
+      () {
+        for (final text in [
+          '給料 30万円',
+          '월급 300만원',
+          'Gaji 5 juta',
+          'Gaji 5.000.000',
+          'Gehalt 3000 Prämie 500',
+          'Impôt sur le revenu 500 €',
+          'Imposto de renda 500 €',
+          'Pajak penghasilan 500000',
+          'Gehalt Putzfrau bezahlt 200 €',
+          'Gehalt 3 k',
+          'Steuer Gehalt 3000',
+        ]) {
+          _expectNegative(text);
+        }
+      },
+    );
+
+    test('pt: tekil "vencimento" (fatura son tarihi) gelir değil', () {
+      _expectNegative('Vencimento boleto 300');
+      _expectPositive(('Vencimentos 3000', _income, 3000));
+    });
+
+    test('cümle sonu noktalaması harf sayılmaz', () {
+      _expectPositive(('我昨晚睡了8小时。', _sleep, 8));
+      _expectPositive(('8時間寝ました。', _sleep, 8));
+      _expectPositive(('आज 8 घंटे सोया।', _sleep, 8));
+      _expectPositive(('نمت 8 ساعات؟', _sleep, 8));
+      _expectPositive(('شربت 500 مل، ماء', _water, 500));
+      _expectPositive(('今天喝了3杯水、', _water, 750));
+    });
+
+    test('çift anlamlı sözcükler: hi "सोना" (altın), ko "수입" (ithalat)', () {
+      _expectNegative('수입 맥주 5000');
+      _expectNegative('सोना 8');
+    });
+
+    test('Arapça-Hint / Devanagari / tam genişlik rakamlar unknown kalır', () {
+      _expectNegative('نمت ٨ ساعات');
+      _expectNegative('आज ८ घंटे सोया');
+      _expectNegative('我昨晚睡了８小时');
     });
   });
 

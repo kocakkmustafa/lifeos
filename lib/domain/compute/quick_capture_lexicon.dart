@@ -20,7 +20,8 @@ const String _han = r'一-鿿';
 const String _num = r'[+−-]?(?:\d+(?:[.,]\d+)?|[.,]\d+)';
 
 final _numbers = RegExp(_num);
-final _filler = RegExp(r'[\s.!?]');
+// Cümle sonu/ara noktalaması: . ! ? 。 、 ， ！ ？ । ॥ ، ؛ ؟ ۔
+final _filler = RegExp('[\\s.!?。、，！？।॥،؛؟۔]');
 
 /// Boşlukla ayrılan yazılar için sözcük sınırı.
 String _w(String alts) => '(?<![$_lt])(?:$alts)(?![$_lt])';
@@ -209,7 +210,10 @@ final List<_Spec> _specs = [
   ),
   _Spec(
     sleepP: '(?<![$_lt])(?<!kamar\\s)(?<!tempat\\s)(?:tidurku|tidur)(?![$_lt])',
-    waterP: _w('air putih|air mineral|air'),
+    // Tek başına "air" İngilizce sözcüktür ("fresh air"); yalnız bağlamlı biçim.
+    waterP:
+        '(?<![$_lt])(?:air putih|air mineral|'
+        '(?<=(?:minum|ml|mililiter|liter|gelas)\\s)air)(?![$_lt])',
     incomeP: _w('gaji|pendapatan|penghasilan|upah'),
     hour: 'jam',
     minute: 'menit',
@@ -244,7 +248,7 @@ final List<_Spec> _specs = [
     hour: '時間',
     minute: '分間|分',
     ml: r'ml|ミリリットル|ｍｌ',
-    liter: 'リットル|ℓ',
+    liter: '(?<!ミリ)リットル|ℓ',
     glass: '杯|コップ',
     context:
         '昨夜|昨日|今日|今夜|今朝|私|約|ほど|くらい|ぐらい|飲みました|飲んだ|'
@@ -281,7 +285,7 @@ final List<_Spec> _specs = [
         '我|约|共|了|个|的|喝|晚上|夜里',
   ),
   _Spec(
-    sleepP: _w('सोया|सोयी|सोई|सोए|नींद|सोना|सोता|सोती'),
+    sleepP: _w('सोया|सोयी|सोई|सोए|नींद|सोता|सोती'),
     waterP: _w('पानी'),
     incomeP: _w('वेतन|तनख्वाह|तनख़्वाह|सैलरी|कमाई|आमदनी|आय'),
     hour: 'घंटे|घंटा|घण्टे|घण्टा|घंटों|h|hrs?',
@@ -331,6 +335,54 @@ final RegExp quickCaptureWaterWords = RegExp(
     if (m == null || !m.isNaN) return (matched: true, minutes: m);
   }
   return (matched: matched, minutes: matched ? double.nan : null);
+}
+
+// Vergi / ödeme sözcükleri: gelir değil, harcama ya da belirsiz.
+final _taxPay = RegExp(
+  '(?<![$_lt])(?:impôt|impot|impôts|impots|imposto|impostos|impuestos?|'
+  'steuer|steuern|pajak|tasse|imposta|imposte|podatek|podatki|podatku|'
+  'bezahlt|bezahle|gezahlt|zahlte|pagué|pague|pagado|paguei|pago|pagou|payé|'
+  'paye|payer|pagato|pagati|zapłaciłem|zapłaciłam|zapłacone|bayar|dibayar|'
+  'membayar|dibayarkan|tax|税金|税|纳税|納税|세금|कर|ضريبة|ضرائب)(?![$_lt])|'
+  '支払|払った|付了|支付|지불|भुगतान|دفعت',
+  caseSensitive: false,
+);
+// Para birimi işaretleri/kodları: gelir adımında kalan sözcük sayılmaz.
+final _incomeCurrency = RegExp(
+  '(?<![$_lt])(?:tl|try|eur|usd|gbp|chf|pln|brl|jpy|cny|rmb|krw|idr|inr|rp|'
+  'zł|euros?|dollars?|dolar|dollar)(?![$_lt])|[₺\$€£¥₹₩円元원]',
+  caseSensitive: false,
+);
+// "3.000" / "5.000.000" noktalı binlik ve sayıya bitişik çarpan ("3k", "30万").
+final _thousands = RegExp(r'\d{1,3}(?:\.\d{3})+(?!\d)');
+final _multiplier = RegExp(
+  '\\d\\s*(?:[kKmM](?![a-zA-Z])|万|萬|億|亿|千|만|천|억|'
+  '(?:juta|jt|ribu|rb|mil|mio|milh|mln|tys|million|milli)[a-z]*)',
+  caseSensitive: false,
+);
+final _incomeContext = RegExp(
+  '(?<![$_lt])(?:su|mi|mein|mon|mio)(?![$_lt])',
+  caseSensitive: false,
+);
+
+/// 3b gelir adımı: bir gelir sözcüğü, TEK düz sayı ve (isteğe bağlı) para
+/// birimi dışında hiçbir şey yoksa tutar; aksi hâlde null (unknown).
+double? quickCaptureIncomeAmount(String raw) {
+  final numbers = _numbers.allMatches(raw).toList();
+  if (numbers.length != 1) return null;
+  if (_taxPay.hasMatch(raw) ||
+      _thousands.hasMatch(raw) ||
+      _multiplier.hasMatch(raw)) {
+    return null;
+  }
+  final remainder = raw
+      .replaceAll(quickCaptureIncomeWords, ' ')
+      .replaceAll(_numbers, ' ')
+      .replaceAll(_incomeCurrency, ' ')
+      .replaceAll(_incomeContext, ' ');
+  if (remainder.replaceAll(_filler, '').isNotEmpty) return null;
+  final v = double.tryParse(numbers.single.group(0)!.replaceAll(',', '.'));
+  return v != null && v.isFinite && v > 0 ? v : null;
 }
 
 /// Bu dillerden birinin su sözcüğü varsa `matched`; `ml` yalnız sözcük, birim
