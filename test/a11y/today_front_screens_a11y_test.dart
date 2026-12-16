@@ -276,8 +276,10 @@ void main() {
   });
 
   // LIFE-019b (kurucu kararı 2026-12-16): seçili duygu/tetikleyici çipinin
-  // yazısı açık temada en az 4.5 karşıtlıkta; çip zemini (rengin %15'i) en
-  // koyu olası kart zemini (bgInset) üstünde hesaplanır.
+  // yazısı açık temada en az 4.5 karşıtlıkta. Hesap: çip zemini (rengin %15'i)
+  // bgInset üstünde (temsilî kart zemini; aurora ışımasının tepesinde kart
+  // biraz daha koyu olabilir, en kötü hesap ~4.87). Gerçek zemin sondaki
+  // piksel ölçümüyle (stableTextContrastGuideline) ayrıca denetlenir.
   testWidgets('Ruh hâli: seçili çip yazısı açık temada en az 4.5 karşıtlık', (
     t,
   ) async {
