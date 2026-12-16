@@ -3631,7 +3631,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get lifeGoalCreated => 'Hedef oluşturuldu';
 
   @override
-  String get lifeLifestyleHubTitle => 'Lifestyle Hub';
+  String get lifeLifestyleHubTitle => 'Yaşam Tarzı';
 
   @override
   String get lifeLifestyleTabWatch => 'İzleme';
@@ -3683,7 +3683,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get lifeBreathingRhythm => 'RİTİM';
 
   @override
-  String get lifeBreathingPatternBox => 'box';
+  String get lifeBreathingPatternBox => 'kutu';
 
   @override
   String get lifeBreathingPatternCalm => 'sakin';
@@ -5259,7 +5259,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get settingsRowPlansTitle => 'Planlar / Yükselt';
 
   @override
-  String get settingsRowPlansSub => 'Free / Premium — mağaza seçenekleri';
+  String get settingsRowPlansSub => 'Ücretsiz / Premium — mağaza seçenekleri';
 
   @override
   String get settingsSectionData => 'VERİ';
@@ -7873,7 +7873,7 @@ class AppLocalizationsTr extends AppLocalizations {
       'Daha fazla rutin · alanlar arası örüntüler · aylık özetler';
 
   @override
-  String get onb2ContinueFree => 'Free ile devam et';
+  String get onb2ContinueFree => 'Ücretsiz devam et';
 
   @override
   String get onb2TryPro => 'Premium\'u incele';
@@ -8040,7 +8040,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get pw2NoTrialNote =>
-      'Deneme bu üründe yok — ama Free her zaman tam ve süresiz. İstersen önce onu yaşa.';
+      'Deneme bu üründe yok — ama Ücretsiz plan her zaman tam ve süresiz. İstersen önce onu yaşa.';
 
   @override
   String get pw2StoreFailMsg =>
@@ -8051,7 +8051,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get pw2FreeWorks =>
-      'Free her zaman tam ve süresiz çalışır — fiyat yüklenemese bile.';
+      'Ücretsiz plan her zaman tam ve süresiz çalışır — fiyat yüklenemese bile.';
 
   @override
   String get pw2FreePrice => '₺0';

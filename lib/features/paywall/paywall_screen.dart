@@ -33,7 +33,7 @@ Future<void> showPaywall(
 /// `/paywall` — V2 (Claude Design Brief C, handoff 2026-06-11).
 ///
 /// İlke: fiyat HER ZAMAN mağazadan (sabit fiyat yok); Free dürüst
-/// (küçümseme dili yok); "Free ile devam et" primary CTA ile EŞİT görünür;
+/// (küçümseme dili yok); "Ücretsiz devam et" primary CTA ile EŞİT görünür;
 /// dark pattern yok (sahte sayaç/suçlayıcı vazgeçme yasak).
 ///
 /// Prices and applicable offers are confirmed by the store.
@@ -369,7 +369,7 @@ class _PaywallScreenState extends ConsumerState<PaywallScreen> {
         ),
       const SizedBox(height: 22),
 
-      // ── CTA yığını — "Free ile devam et" EŞİT görünür ──
+      // ── CTA yığını — "Ücretsiz devam et" EŞİT görünür ──
       SizedBox(
         width: double.infinity,
         height: 48,
@@ -635,7 +635,8 @@ class _ComparisonTable extends StatelessWidget {
                 const Expanded(flex: 5, child: SizedBox()),
                 _planHeader(
                   context,
-                  'Free',
+                  // YENİ-69 (a): plan adı çevrilir; "Premium" İngilizce kalır.
+                  l10n.miscPaywallFree,
                   // Biçimli sıfır DEĞİL, kelime. Eskiden
                   // `NumberFormat.simpleCurrency().format(0)` kullanılıyordu:
                   // o CİHAZ locale'ine göre biçimlenirken (TR'de "TL0,00")

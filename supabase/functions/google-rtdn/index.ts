@@ -26,7 +26,11 @@ import * as jose from "https://deno.land/x/jose@v5.9.6/index.ts";
 
 import { serviceKeyFor } from "../_shared/service_key.ts";
 import type { GoogleServiceAccountKey } from "../_shared/types.ts";
-import { createRtdnHandler } from "./handler.ts";
+import {
+  createRtdnHandler,
+  insertLedgerRow,
+  upsertErrorFromDb,
+} from "./handler.ts";
 import { createPushOidcVerifier } from "./oidc.ts";
 import {
   type SubscriptionsDb,
@@ -97,10 +101,13 @@ const upsertSubscription = async (
   const supabase = createClient(SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, {
     auth: { persistSession: false },
   });
-  return await writeSubscription(
+  // writeSubscription passes the Postgres error through with its `code`; a
+  // 23503 (owner deleted from auth) becomes kind "fk_owner_missing" (YENİ-45).
+  const { error } = await writeSubscription(
     supabase as unknown as SubscriptionsDb,
     row,
   );
+  return { error: upsertErrorFromDb(error) };
 };
 
 const webhook = createRtdnHandler({
@@ -130,7 +137,7 @@ const verifyPurchase = createGoogleVerifyHandler({
     });
     const { data, error } = await supabase.from("subscriptions")
       .select(
-        "user_id, last_notification_type, status, tier, period, product_id, expires_at",
+        "user_id, last_notification_type, store_event_at, last_notification_at, status, tier, period, product_id, expires_at",
       )
       .eq("store", "google").eq("original_transaction_id", purchaseToken)
       .maybeSingle();
@@ -310,17 +317,21 @@ async function recordWebhookEvent(
     const supabase = createClient(SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, {
       auth: { persistSession: false },
     });
-    const { error } = await supabase.from("webhook_events").insert({
-      store,
-      event_id: eventId,
-      user_id: fields?.userId ?? null,
-      original_transaction_id: fields?.originalTransactionId ?? null,
-      notification_type: fields?.notificationType ?? null,
-      outcome: fields?.outcome ?? "processing",
-      environment: fields?.environment ?? null,
-      detail: fields?.detail ?? null,
-      redrive_payload: fields?.redrivePayload ?? null,
-    });
+    // webhook_events.user_id is an FK too: a deleted owner is re-written NULL.
+    const { error } = await insertLedgerRow(
+      (r) => supabase.from("webhook_events").insert(r),
+      {
+        store,
+        event_id: eventId,
+        user_id: fields?.userId ?? null,
+        original_transaction_id: fields?.originalTransactionId ?? null,
+        notification_type: fields?.notificationType ?? null,
+        outcome: fields?.outcome ?? "processing",
+        environment: fields?.environment ?? null,
+        detail: fields?.detail ?? null,
+        redrive_payload: fields?.redrivePayload ?? null,
+      },
+    );
     if (!error) return "new";
     // 23505 = unique_violation → already seen.
     if ((error as { code?: string }).code === "23505") {

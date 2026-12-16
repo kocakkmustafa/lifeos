@@ -674,6 +674,18 @@ Deno.test("verify: a failed owner bind is 500 db_write_failed, not ok", async ()
   assert(store.rows.get("2000000000001")?.user_id === null);
 });
 
+Deno.test("YENI-45 x LIFE-182: session user deleted before the write (fk_owner_missing) is 500 db_write_failed, never ok", async () => {
+  const store = makeStore();
+  store.writeSubscription = () => Promise.resolve({ kind: "fk_owner_missing" });
+  const s = setup({ store });
+  const res = await call(s.handler);
+  assert(res.status === 500, `status ${res.status}`);
+  const body = await res.json();
+  assert(body.error === "db_write_failed", `body ${JSON.stringify(body)}`);
+  assert(!body.ok, "must not claim an entitlement that was not stored");
+  assert(!store.rows.has("2000000000001"), "nothing stored");
+});
+
 Deno.test("api client: Production 404 falls back to Sandbox only when allowed", async () => {
   const pem = await throwawayKeyPem();
   const creds = {

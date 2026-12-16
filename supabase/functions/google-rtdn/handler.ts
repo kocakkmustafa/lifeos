@@ -36,6 +36,71 @@ export type WebhookFields = {
   detail?: Record<string, unknown> | null;
   redrivePayload?: Record<string, unknown> | null;
 };
+/**
+ * `kind: "fk_owner_missing"` is set by index.ts from Postgres code 23503 (the
+ * owner no longer exists in auth.users); the handler never parses messages.
+ */
+export type UpsertError = { message: string; kind?: "fk_owner_missing" };
+
+type DbError = { message: string; code?: string };
+
+/** Postgres error → UpsertError. 23503 (foreign_key_violation) by CODE only. */
+export function upsertErrorFromDb(error: DbError | null): UpsertError | null {
+  if (!error) return null;
+  return error.code === "23503"
+    ? { message: error.message, kind: "fk_owner_missing" }
+    : { message: error.message };
+}
+
+/**
+ * Inserts a webhook_events row. webhook_events.user_id also references
+ * auth.users, so a deleted owner makes the insert fail with 23503 and the gate
+ * row would never exist. On that code the SAME row is written once more with
+ * user_id null (the deleted id is never kept). Any other error, or a second
+ * 23503, is returned unchanged.
+ */
+export async function insertLedgerRow<R extends { user_id: string | null }>(
+  insert: (row: R) => PromiseLike<{ error: DbError | null }>,
+  row: R,
+): Promise<{ error: DbError | null }> {
+  const first = await insert(row);
+  if (first.error?.code === "23503" && row.user_id) {
+    return await insert(withoutDeletedOwner(row, row.user_id));
+  }
+  return first;
+}
+
+/**
+ * Copy of a ledger row with the deleted owner removed from EVERY field: the
+ * top-level and redrive_payload `user_id` become null, any other exact-match
+ * string (raw_payload, detail, ...) becomes "[deleted-user]".
+ */
+function withoutDeletedOwner<
+  R extends { user_id: string | null; redrive_payload?: unknown },
+>(row: R, deletedUserId: string): R {
+  const clean = redactUserId(row, deletedUserId) as R;
+  clean.user_id = null;
+  const redrive = row.redrive_payload as
+    | Record<string, unknown>
+    | null
+    | undefined;
+  if (redrive && typeof redrive === "object" && "user_id" in redrive) {
+    (clean.redrive_payload as Record<string, unknown>).user_id = null;
+  }
+  return clean;
+}
+
+/** Replaces every occurrence of a (deleted) user id inside a JSON-able value. */
+function redactUserId<T>(value: T, userId: string): T {
+  const needle = userId.toLowerCase();
+  return JSON.parse(
+    JSON.stringify(value),
+    (_k, v) =>
+      typeof v === "string" && v.toLowerCase() === needle
+        ? "[deleted-user]"
+        : v,
+  ) as T;
+}
 export type LedgerEnvironment = "Sandbox" | "Production" | "Unknown";
 export type RtdnDependencies = {
   packageName: string;
@@ -43,7 +108,7 @@ export type RtdnDependencies = {
   fetchPurchase(token: string): Promise<GooglePlaySubscriptionPurchaseV2>;
   upsertSubscription(
     row: SubscriptionRow,
-  ): Promise<{ error: { message: string } | null }>;
+  ): Promise<{ error: UpsertError | null }>;
   recordEvent(
     store: string,
     eventId: string,
@@ -235,7 +300,25 @@ async function handleSubscription(
     );
   }
 
-  const { error } = await deps.upsertSubscription(row);
+  let { error } = await deps.upsertSubscription(row);
+
+  // The buyer id names a user deleted from auth: a 500 would loop Pub/Sub
+  // retries forever. Write the purchase unowned (user_id NULL) and acknowledge;
+  // the deleted id is not persisted as owner, in the ledger, or in redrive.
+  if (error?.kind === "fk_owner_missing") {
+    const deletedUserId = row.user_id;
+    console.warn(
+      `google-rtdn: owner no longer exists; writing otid=${row.original_transaction_id} unowned`,
+    );
+    row.user_id = null;
+    if (deletedUserId) {
+      row.raw_payload = redactUserId(row.raw_payload, deletedUserId);
+    }
+    ({ error } = await deps.upsertSubscription(row));
+    if (error?.kind === "fk_owner_missing") {
+      error = { message: "fk_owner_missing_after_null" };
+    }
+  }
 
   if (error) {
     console.error("google-rtdn: supabase upsert failed", error);
