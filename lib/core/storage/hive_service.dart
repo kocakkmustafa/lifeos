@@ -2381,6 +2381,7 @@ class HiveService {
     UserProfileStore.boxName,
     _streakDayStatusesBoxName,
     _streakUserStatusBoxName,
+    _aiMemoryFactsBoxName,
   };
 
   /// Dışa aktarımın `<scope>::` anahtarıyla süzdüğü tüm hesap kapsamlı kutular.
@@ -2451,16 +2452,12 @@ class HiveService {
     await progress.attempt(
       () async => deleted += await UserProfileStore.deleteScope(scope),
     );
-    // Kutu ne açık ne diskte ise atlanır; diskte varsa ŞİFRELİ açıcıyla
-    // açılıp silinir (anahtarsız/kurtarmalı düz açma kutuyu kırpabilir).
-    Future<void> purgeStreak(String box) async {
-      if (!Hive.isBoxOpen(box) && !await Hive.boxExists(box)) return;
-      final b = await PersonalBoxes.open(box);
-      deleted += await ScopeKeyMove.deleteScope(b, scope);
+    // Skipped if neither open nor on disk; opened with the ENCRYPTED opener.
+    for (final box in accountScopedPersonalBoxNames.skip(1)) {
+      await progress.attempt(
+        () async => deleted += await PersonalBoxes.deleteScopeKeys(box, scope),
+      );
     }
-
-    await progress.attempt(() => purgeStreak(_streakDayStatusesBoxName));
-    await progress.attempt(() => purgeStreak(_streakUserStatusBoxName));
     await progress.attempt(
       () async => deleted += await TodayFocusBox.clearScope(scope),
     );

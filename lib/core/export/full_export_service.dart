@@ -12,7 +12,9 @@ import 'package:lifeos/core/export/export_finance_scope.dart';
 import 'package:lifeos/core/security/encrypted_box_opener.dart';
 import 'package:lifeos/core/services/scope_service.dart';
 import 'package:lifeos/core/storage/backup_lifecycle.dart';
+import 'package:lifeos/core/storage/guest_data_claim.dart';
 import 'package:lifeos/core/storage/hive_service.dart';
+import 'package:lifeos/core/storage/legacy_scope_claim.dart';
 import 'package:lifeos/core/storage/journal_store.dart';
 import 'package:lifeos/core/storage/resync_backup_store.dart';
 import 'package:lifeos/core/storage/today_focus_box.dart';
@@ -527,6 +529,25 @@ class FullExportService {
       ? scope.ownsKey(key)
       : scope.ownsRow(value);
 
+  /// YENI-80a: an unscoped legacy memory fact (key == id) is exported only to
+  /// the one scope the legacy rule gives it to.
+  static bool _isOwnLegacyMemoryFact(
+    String box,
+    Object? key,
+    Object? value,
+    String accountScope,
+  ) {
+    if (box != 'ai_memory_facts' || value is! Map || value['id'] != key) {
+      return false;
+    }
+    return LegacyScopeClaim.resolve(
+          currentScope: accountScope,
+          metaKey: GuestDataClaim.memoryLegacyMetaKey,
+          tokenOf: (s) => s,
+        ) ==
+        accountScope;
+  }
+
   Future<
     ({
       String json,
@@ -612,7 +633,8 @@ class FullExportService {
       // kayıtlar, planlar, profil, seri...): yalnız geçerli hesabın kaydı;
       // kapsamsız, misafir ve başka hesap kaydı dökülmez.
       if (HiveService.allAccountScopedBoxNames.contains(name) &&
-          !key.toString().startsWith('$accountScope::')) {
+          !key.toString().startsWith('$accountScope::') &&
+          !_isOwnLegacyMemoryFact(name, key, box.get(key), accountScope)) {
         excluded++;
         continue;
       }

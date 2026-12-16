@@ -1,6 +1,7 @@
 import 'package:hive_ce/hive.dart';
 
 import 'package:lifeos/core/security/encrypted_box_opener.dart';
+import 'package:lifeos/core/storage/scope_key_move.dart';
 
 /// YENİ-10 dilim 2: kişisel Hive kutuları şifreli deftere alınır.
 ///
@@ -13,6 +14,13 @@ import 'package:lifeos/core/security/encrypted_box_opener.dart';
 /// Taşınan kutuların hepsi `HiveService.init` içinde, anahtar hazır olduktan
 /// sonra açılır; hiçbiri anahtar hazır olmadan eşzamanlı okunmaz.
 class PersonalBoxes {
+  /// Deletes only [scope]'s `<scope>::` keys of [name] (encrypted opener).
+  /// A box that is neither open nor on disk is skipped (0).
+  static Future<int> deleteScopeKeys(String name, String scope) async {
+    if (!Hive.isBoxOpen(name) && !await Hive.boxExists(name)) return 0;
+    return ScopeKeyMove.deleteScope(await open(name), scope);
+  }
+
   PersonalBoxes._();
 
   /// `HiveService._openAllBoxes` içinde açılan `Box<Map>` kutuları.
