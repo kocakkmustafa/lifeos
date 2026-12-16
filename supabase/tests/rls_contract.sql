@@ -273,7 +273,32 @@ BEGIN
                           -- single UPDATE, EXECUTE revoked from clients
                           -- (store_subscription_bind_owner_contract.sql and
                           -- measured just below).
-                          'store_subscription_bind_owner');
+                          'store_subscription_bind_owner',
+                          -- LIFE-192 slice 3b: writes a store row (insert if
+                          -- absent, else the given keys; first owner stays);
+                          -- called only by apple-asn-v2 and google-rtdn with
+                          -- the service role; fixed INSERT + UPDATE, EXECUTE
+                          -- revoked from clients
+                          -- (store_subscription_write_contract.sql and
+                          -- measured just below).
+                          'store_subscription_write');
+
+  -- The store_subscription_write claim is measured, like the bind below.
+  IF (SELECT count(*) FROM pg_proc p JOIN pg_namespace ns ON ns.oid = p.pronamespace
+       WHERE ns.nspname = 'public' AND p.proname = 'store_subscription_write') <> 1 THEN
+    RAISE EXCEPTION 'expected exactly 1 store_subscription_write function in public; update this allowlist with the migration';
+  END IF;
+  IF EXISTS (
+    SELECT 1
+      FROM pg_proc p
+      JOIN pg_namespace ns ON ns.oid = p.pronamespace
+     WHERE ns.nspname = 'public'
+       AND p.proname = 'store_subscription_write'
+       AND (has_function_privilege('anon', p.oid, 'EXECUTE')
+            OR has_function_privilege('authenticated', p.oid, 'EXECUTE'))
+  ) THEN
+    RAISE EXCEPTION 'store_subscription_write (SECURITY DEFINER, service-role only) is EXECUTE-able by anon/authenticated';
+  END IF;
 
   -- The store_subscription_bind_owner claim is measured, like the lookup below.
   IF (SELECT count(*) FROM pg_proc p JOIN pg_namespace ns ON ns.oid = p.pronamespace

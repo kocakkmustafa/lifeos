@@ -17,9 +17,10 @@ import {
   isTerminalOutcome,
   parseAllowedEnvironments,
   type WebhookFields,
-  writeFailure,
   type WriteResult,
 } from "./handler.ts";
+import { writeSubscription as writeSubscriptionRow } from "./subscription_write.ts";
+import type { StoreSubscriptionWriteDb } from "../_shared/store_subscription_write.ts";
 import { serviceKeyFor } from "../_shared/service_key.ts";
 import type { SubscriptionRow } from "../_shared/types.ts";
 import { verifyAppleJws } from "./verify.ts";
@@ -121,42 +122,14 @@ const verifyPurchase = createAppleVerifyHandler({
 Deno.serve((req) => isVerifyPath(req) ? verifyPurchase(req) : webhook(req));
 
 /**
- * First-owner-wins write in statements that are each atomic in Postgres
- * (LIFE-170), instead of a read followed by an upsert that could overwrite
- * `user_id` when two deliveries race:
- *   1. INSERT ... ON CONFLICT DO NOTHING — creates the row only if absent.
- *   2. Otherwise a conditional UPDATE. With an owner in the row, its WHERE
- *      matches only an unowned row or one already owned by that same user, so
- *      a different owner matches zero rows (→ owner_conflict). Without an
- *      owner the `user_id` column is not part of the update at all.
- * `row.user_id` is UUID-validated by the handler, so the filter value is safe.
+ * First-owner-wins write (LIFE-170) through one narrow RPC (LIFE-192 slice
+ * 3b, subscription_write.ts, migration 20261216800000).
  */
-async function writeSubscription(
-  row: SubscriptionRow,
-): Promise<WriteResult> {
-  const db = client();
-  const inserted = await db.from("subscriptions")
-    .upsert(row, {
-      onConflict: "store,original_transaction_id",
-      ignoreDuplicates: true,
-    })
-    .select("original_transaction_id");
-  if (inserted.error) return writeFailure(inserted.error);
-  if (inserted.data && inserted.data.length > 0) return { kind: "written" };
-
-  const { user_id: owner, ...rest } = row;
-  let q = db.from("subscriptions")
-    .update(owner ? row : rest)
-    .eq("store", row.store)
-    .eq("original_transaction_id", row.original_transaction_id);
-  if (owner) q = q.or(`user_id.is.null,user_id.eq.${owner}`);
-  const updated = await q.select("original_transaction_id");
-  if (updated.error) return writeFailure(updated.error);
-  if (updated.data && updated.data.length > 0) return { kind: "written" };
-  return owner ? { kind: "owner_conflict" } : {
-    kind: "error",
-    message: "row_vanished",
-  };
+function writeSubscription(row: SubscriptionRow): Promise<WriteResult> {
+  return writeSubscriptionRow(
+    client() as unknown as StoreSubscriptionWriteDb,
+    row,
+  );
 }
 
 /**

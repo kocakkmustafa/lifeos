@@ -142,8 +142,17 @@ Future<ResyncRestoreResult> restoreResyncBackup(
     try {
       // LIFE-099c2f1 (adlı muafiyet "yedekten geri yükleme"): kayıt kilidi +
       // hesap denetimi KİLİT İÇİNDE, yazımdan hemen önce; geri alma verisi yok.
+      // LIFE-099c2f2: ebeveyn tracker okuması da kilit İÇİNDE (eskiden kilitten
+      // önceydi): kilit beklenirken silinen ebeveynin altına yetim yazılmaz.
       return await RecordWriteLock.run<bool>([r.id], () async {
         if (!sameAccount()) return false;
+        if (r.kind != ResyncKind.tracker) {
+          final parent = (r.raw['trackerId'] ?? r.raw['categoryId'])
+              ?.toString();
+          if (parent == null || HiveService.readTracker(parent) == null) {
+            return false;
+          }
+        }
         switch (r.kind) {
           case ResyncKind.tracker:
             await HiveService.writeTracker(r.id, data);
@@ -174,13 +183,6 @@ Future<ResyncRestoreResult> restoreResyncBackup(
     if (!sameAccount()) {
       skipped += ordered.length - i;
       break;
-    }
-    if (r.kind != ResyncKind.tracker) {
-      final parent = (r.raw['trackerId'] ?? r.raw['categoryId'])?.toString();
-      if (parent == null || HiveService.readTracker(parent) == null) {
-        skipped++;
-        continue;
-      }
     }
     if (await put(r)) {
       restored++;
