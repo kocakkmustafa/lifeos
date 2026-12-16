@@ -562,6 +562,9 @@ void main() {
       TrackerEntryGateWriter.executor = exec;
       final id = await seedPlan();
       await _tombstone(id);
+      ScopeService.setCurrentUserId('user-b');
+      await _tombstone(id); // user-b'nin aynı kimlikli kendi mezar taşı
+      ScopeService.setCurrentUserId('user-a');
       RecordWriteLock.locker = <T>(ids, body) {
         ScopeService.setCurrentUserId('user-b');
         return body();
@@ -571,6 +574,7 @@ void main() {
       RecordWriteLock.locker = null;
       ScopeService.setCurrentUserId('user-a');
       expect(HiveService.readTombstoneInScope(scopeA, id), isNotNull);
+      expect(HiveService.readTombstoneInScope('user-b', id), isNotNull);
       expect(HiveService.readTrackerPlan(id)!['title'], 'Plan');
     });
 
