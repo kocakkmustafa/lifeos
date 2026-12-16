@@ -5,7 +5,6 @@ import 'dart:collection';
 
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:lifeos/core/services/memory_category_preferences.dart';
 import 'package:lifeos/domain/insights/daily_observation.dart';
 import 'package:lifeos/domain/insights/smart_question.dart';
 import 'package:lifeos/domain/insights/smart_question_builder.dart';
