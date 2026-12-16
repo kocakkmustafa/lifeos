@@ -23,6 +23,7 @@ import 'package:lifeos/features/brain/domain/memory_derivation.dart';
 import 'package:lifeos/domain/ai/memory_fact.dart';
 import 'package:lifeos/features/brain/presentation/insight_text.dart';
 import 'package:lifeos/features/brain/presentation/period_summary_card.dart';
+import 'package:lifeos/features/brain/presentation/smart_question_card.dart';
 import 'package:lifeos/core/services/memory_category_preferences.dart';
 import 'package:lifeos/core/services/memory_facts_service.dart';
 import 'package:lifeos/core/services/routine_notification_service.dart';
@@ -245,7 +246,8 @@ String insightFactSentence(
 String? _canonicalLabel(BuildContext context, String kind) =>
     canonicalInsightLabel(AppLocalizations.of(context)!, kind);
 
-String _metricLabel(
+/// Ölçüm adı: yerelleştirilmiş kanonik etiket > kayıtta saklanan etiket.
+String brainMetricLabel(
   BuildContext context,
   Map<String, String> labels,
   String kind,
@@ -470,6 +472,8 @@ class _BrainInsightsScreenState extends ConsumerState<_BrainInsightsBody>
             ),
             data: (view) => Column(
               children: [
+                // LIFE-118c: en çok bir akıllı soru (cihazda hesaplanır).
+                const SmartQuestionCard(),
                 if (ref.watch(onThisDayProvider).asData?.value
                     case final memory?)
                   OnThisDayCard(memory: memory, view: view),
@@ -607,8 +611,8 @@ class _InsightsSection extends StatelessWidget {
     final p = view.pending.first;
     return Text(
       AppLocalizations.of(context)!.brainInsightPendingNote(
-        _metricLabel(context, view.labels, p.metricA),
-        _metricLabel(context, view.labels, p.metricB),
+        brainMetricLabel(context, view.labels, p.metricA),
+        brainMetricLabel(context, view.labels, p.metricB),
         p.daysNeeded,
       ),
       style: LifeType.caption(
@@ -695,8 +699,8 @@ class _InsightsSection extends StatelessWidget {
             _InsightRow(
               degisimler: degisimler,
               insight: ins,
-              labelA: _metricLabel(context, view.labels, ins.metricA),
-              labelB: _metricLabel(context, view.labels, ins.metricB),
+              labelA: brainMetricLabel(context, view.labels, ins.metricA),
+              labelB: brainMetricLabel(context, view.labels, ins.metricB),
               colorA: _domainColor(context, view.domains[ins.metricA]),
               colorB: _domainColor(context, view.domains[ins.metricB]),
               seriesA: view.series[ins.metricA] ?? const [],
