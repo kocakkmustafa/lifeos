@@ -40,11 +40,16 @@ class _ScriptedDeletion extends Fake implements AccountDeletionService {
   final List<Object> results;
   int calls = 0;
 
+  /// YENI-73: the flag each request carried (true only after a sign-in).
+  final List<bool> afterFreshSignIn = [];
+
   @override
   Future<AccountDeletionReceipt> deleteAccountAndWipe({
+    bool afterFreshSignIn = false,
     String? idempotencyKeyOverride,
     Directory? documentsDir,
   }) async {
+    this.afterFreshSignIn.add(afterFreshSignIn);
     final result = results[calls++];
     if (result is AccountDeletionReceipt) return result;
     throw result;
@@ -215,6 +220,8 @@ void main() {
     }
     expect(signIns, 1);
     expect(service.calls, 2);
+    // YENI-73: only the request after the sign-in skips the device check.
+    expect(service.afterFreshSignIn, [false, true]);
     expect(deleted, findsOneWidget);
     await tester.pump(const Duration(seconds: 1));
     await _frames(tester, 10);
