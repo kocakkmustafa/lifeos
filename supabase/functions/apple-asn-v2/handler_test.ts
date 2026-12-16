@@ -638,10 +638,70 @@ Deno.test("YENI-76: an untrusted renewal info in a failed write leaves no third-
     "third-account token in the redrive payload",
   );
   for (
-    const k of ["store", "status", "original_transaction_id", "auto_renew"]
+    const k of [
+      "store",
+      "status",
+      "original_transaction_id",
+      "store_event_at",
+      "grace_period_expires_at",
+      "raw_payload",
+    ]
   ) {
     assert(k in redrive, `redrive field ${k} kept`);
   }
+  assert(redrive.auto_renew === false, "redrive auto_renew written false");
+  const raw = redrive.raw_payload as Record<string, unknown>;
+  assert(raw.renewalInfo === null, "redrive raw renewalInfo dropped");
+  assert(
+    JSON.stringify(raw.renewalInfoRejected) ===
+      JSON.stringify(["original_transaction"]),
+    `redrive reasons ${JSON.stringify(raw.renewalInfoRejected)}`,
+  );
+});
+
+// Adversarial review of #620 (P2): a renewal info without an environment
+// (older payloads) must not lose a paying user's grace period. As before it
+// supplies no owner token, and that token is not stored.
+Deno.test("YENI-76: a renewal info without an environment keeps grace and auto-renew but supplies and stores no token", async () => {
+  const f = fixture();
+  const res = await f.send(
+    body({
+      type: "DID_FAIL_TO_RENEW",
+      subtype: "GRACE_PERIOD",
+      tx: { appAccountToken: undefined },
+      data: {
+        signedRenewalInfo: jws({
+          originalTransactionId: "otid-1",
+          productId: "lifeos.premium.monthly",
+          autoRenewStatus: 1,
+          gracePeriodExpiresDate: 4102444800000,
+          signedDate: 2000,
+          appAccountToken: OTHER,
+        }),
+      },
+    }),
+  );
+  assert(res.status === 200, `status ${res.status}`);
+  const row = f.rows[0];
+  assert(row.user_id === null, `owner from renewal token: ${row.user_id}`);
+  assert(row.grace_period_expires_at !== null, "grace kept");
+  assert(row.auto_renew === true, "auto_renew kept");
+  const stored = JSON.parse(JSON.stringify(row));
+  assert(
+    !JSON.stringify(stored).toLowerCase().includes(OTHER),
+    "renewal token stored",
+  );
+  const raw = stored.raw_payload as Record<string, unknown>;
+  assert(
+    (raw.renewalInfo as Record<string, unknown>).gracePeriodExpiresDate ===
+      4102444800000,
+    "rest of the renewal info stored",
+  );
+  assert(
+    raw.renewalInfoTokenIgnored === "environment_missing",
+    "marker for the ignored token",
+  );
+  assert(!("renewalInfoRejected" in raw), "not rejected");
 });
 
 Deno.test("concurrent first deliveries with different tokens: exactly one owner, the other is a conflict", async () => {

@@ -346,9 +346,18 @@ export function createAppleHandler(deps: AppleDependencies) {
     // YENI-76: such a renewal info is treated as absent: it supplies no
     // grace period or auto-renew flag either, and it is not stored raw (it
     // may carry a third account's token); only the rejection reasons are kept.
+    // A renewal info WITHOUT an environment (older payloads) is not rejected:
+    // its grace period and auto-renew flag still apply (dropping them would
+    // end a paying user's grace period), but, as before, it supplies no owner
+    // token, and that token is not stored.
     const renewalRejected: string[] = [];
+    let renewalUsed = renewalInfo;
     if (renewalInfo) {
-      if (renewalInfo.environment !== data.environment) {
+      const renewalEnvironment =
+        (renewalInfo as { environment?: string }).environment;
+      if (renewalEnvironment === undefined || renewalEnvironment === null) {
+        renewalUsed = { ...renewalInfo, appAccountToken: undefined };
+      } else if (renewalEnvironment !== data.environment) {
         renewalRejected.push("environment");
       }
       if (
@@ -367,9 +376,15 @@ export function createAppleHandler(deps: AppleDependencies) {
       payload,
       data.environment,
       transactionInfo,
-      renewalTrusted ? renewalInfo : null,
+      renewalTrusted ? renewalUsed : null,
       status ?? "active",
     );
+    if (renewalTrusted && renewalUsed !== renewalInfo) {
+      row.raw_payload = {
+        ...(row.raw_payload as Record<string, unknown>),
+        renewalInfoTokenIgnored: "environment_missing",
+      };
+    }
     if (!renewalTrusted) {
       row.raw_payload = {
         ...(row.raw_payload as Record<string, unknown>),
