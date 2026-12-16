@@ -199,14 +199,19 @@ final _ekranlar = <String, _Pompa>{
     () => CharacterDetailScreen(
       trait: CharacterTrait(id: 'a11y-c', name: 'Sabır', description: 'd'),
     ),
-    () => expect(find.text('Karakter'), findsWidgets),
+    // Gövde kartı (üst çubuk başlığı değil) çizilmiş olmalı.
+    () => expect(find.text(_trL10n.lifeCharacterEmptyMessage), findsOneWidget),
   ),
   'Özgürlük simülatörü': _ekran(
     () => FreedomSimulatorScreen(
       freedomScore: LifeMetric(label: 'x', value: 0),
       currentRunway: 0,
     ),
-    () => expect(find.text('Özgürlük hesabı'), findsWidgets),
+    // Gövde kartı ve alt not (üst çubuk başlığı değil) çizilmiş olmalı.
+    () {
+      expect(find.text(_trL10n.lifeFreedomEmptyMessage), findsOneWidget);
+      expect(find.text(_trL10n.lifeFreedomDisclaimer), findsOneWidget);
+    },
   ),
 };
 
