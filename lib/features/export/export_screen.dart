@@ -109,11 +109,14 @@ class _ExportScreenState extends ConsumerState<ExportScreen> {
               onTap: () => ref
                   .read(exportFiltersProvider.notifier)
                   .setIncludeArchived(!filters.includeArchived),
-              trailing: Switch(
-                value: filters.includeArchived,
-                onChanged: (value) => ref
-                    .read(exportFiltersProvider.notifier)
-                    .setIncludeArchived(value),
+              trailing: Semantics(
+                label: l10n.exportIncludeArchived,
+                child: Switch(
+                  value: filters.includeArchived,
+                  onChanged: (value) => ref
+                      .read(exportFiltersProvider.notifier)
+                      .setIncludeArchived(value),
+                ),
               ),
             ),
           ),
