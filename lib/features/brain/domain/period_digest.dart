@@ -4,6 +4,8 @@
 /// verir (hücre listesinin sırası önemsiz). Kural tabanlı özet metni, AI
 /// özeti, "AI üretimi" etiketi, saklama ve rıza denetimi sonraki dilimlerdir
 /// (tasarım: scratch/2026-12-15-lifeos-devam/tasarim-life-120-adim1.md).
+/// LIFE-120b: taşmayan ortalama, enjekte edilebilir duvar saati ([WallClock])
+/// ve önceki dönemle karşılaştırma ([comparePeriodDigests]).
 library;
 
 import 'package:flutter/foundation.dart';
@@ -15,56 +17,103 @@ import 'package:lifeos/features/brain/domain/memory_derivation.dart'
 /// Özet dönemi türü.
 enum SummaryPeriodKind { week, month }
 
-/// Yerel takvim günüyle yarı açık pencere: [start] dahil, [end] hariç.
+/// Bir anı yerel DUVAR SAATİNE çevirir: dönen değer UTC işaretlidir ama
+/// alanları (yıl..mikrosaniye) yerel takvim ve saattir. Takvim hesabı bu
+/// alanlarla yapılır; böylece saat dilimi enjekte edilebilir ve testler ortamın
+/// saat diliminden (CI'da TZ=UTC) bağımsız olarak ayırt edicidir (LIFE-120b).
+typedef WallClock = DateTime Function(DateTime at);
+
+/// Varsayılan duvar saati: cihazın saat dilimi (`toLocal()`).
+DateTime systemWallClock(DateTime at) {
+  final l = at.toLocal();
+  return DateTime.utc(
+    l.year,
+    l.month,
+    l.day,
+    l.hour,
+    l.minute,
+    l.second,
+    l.millisecond,
+    l.microsecond,
+  );
+}
+
+/// Yerel takvim günüyle yarı açık pencere: [startDay] dahil, [endDay] hariç.
 /// Hafta ISO'dur (Pazartesi–Pazar); ay takvim ayıdır.
 @immutable
 class SummaryWindow {
-  const SummaryWindow._(this.kind, this.start, this.end);
+  const SummaryWindow._(this.kind, this.startDay, this.endDay);
 
   /// [anchor]'ın yerel gününü içeren hafta.
-  factory SummaryWindow.weekOf(DateTime anchor) {
-    final a = anchor.toLocal();
-    final start = DateTime(a.year, a.month, a.day - (a.weekday - 1));
-    final end = DateTime(start.year, start.month, start.day + 7);
+  factory SummaryWindow.weekOf(
+    DateTime anchor, {
+    WallClock clock = systemWallClock,
+  }) {
+    final a = clock(anchor);
+    final start = DateTime.utc(a.year, a.month, a.day - (a.weekday - 1));
+    final end = DateTime.utc(start.year, start.month, start.day + 7);
     return SummaryWindow._(SummaryPeriodKind.week, start, end);
   }
 
   /// [anchor]'ın yerel gününü içeren takvim ayı.
-  factory SummaryWindow.monthOf(DateTime anchor) {
-    final a = anchor.toLocal();
+  factory SummaryWindow.monthOf(
+    DateTime anchor, {
+    WallClock clock = systemWallClock,
+  }) {
+    final a = clock(anchor);
     return SummaryWindow._(
       SummaryPeriodKind.month,
-      DateTime(a.year, a.month),
-      DateTime(a.year, a.month + 1),
+      DateTime.utc(a.year, a.month),
+      DateTime.utc(a.year, a.month + 1),
     );
   }
 
   final SummaryPeriodKind kind;
 
-  /// Yerel gece yarısı, dahil.
-  final DateTime start;
+  /// İlk yerel takvim günü (dahil), UTC işaretli tarih olarak (saat 00:00).
+  final DateTime startDay;
 
-  /// Yerel gece yarısı, hariç.
-  final DateTime end;
+  /// Pencereden sonraki ilk yerel takvim günü (hariç), aynı biçimde.
+  final DateTime endDay;
 
-  /// [at] (UTC ya da yerel) yerel saatte pencerede mi.
-  bool contains(DateTime at) {
-    final l = at.toLocal();
-    return !l.isBefore(start) && l.isBefore(end);
+  /// [startDay]'in cihaz saat dilimindeki gece yarısı (kolaylık).
+  DateTime get start => DateTime(startDay.year, startDay.month, startDay.day);
+
+  /// [endDay]'in cihaz saat dilimindeki gece yarısı (kolaylık).
+  DateTime get end => DateTime(endDay.year, endDay.month, endDay.day);
+
+  /// Hemen önceki aynı türden dönem (önceki hafta ya da önceki takvim ayı).
+  SummaryWindow get previous => switch (kind) {
+    SummaryPeriodKind.week => SummaryWindow._(
+      kind,
+      DateTime.utc(startDay.year, startDay.month, startDay.day - 7),
+      startDay,
+    ),
+    SummaryPeriodKind.month => SummaryWindow._(
+      kind,
+      DateTime.utc(startDay.year, startDay.month - 1),
+      startDay,
+    ),
+  };
+
+  /// [at] (UTC ya da yerel) [clock]'un yerel saatinde pencerede mi.
+  bool contains(DateTime at, {WallClock clock = systemWallClock}) {
+    final w = clock(at);
+    return !w.isBefore(startDay) && w.isBefore(endDay);
   }
 
   @override
   bool operator ==(Object other) =>
       other is SummaryWindow &&
       other.kind == kind &&
-      other.start == start &&
-      other.end == end;
+      other.startDay == startDay &&
+      other.endDay == endDay;
 
   @override
-  int get hashCode => Object.hash(kind, start, end);
+  int get hashCode => Object.hash(kind, startDay, endDay);
 
   @override
-  String toString() => 'SummaryWindow($kind, $start..$end)';
+  String toString() => 'SummaryWindow($kind, $startDay..$endDay)';
 }
 
 /// Bir türün dönem içindeki dökümü.
@@ -226,10 +275,29 @@ bool _prefer(Cell a, Cell b) {
   return a.data.toString().compareTo(b.data.toString()) > 0;
 }
 
-int _localDay(DateTime at) {
-  final l = at.toLocal();
-  return DateTime.utc(l.year, l.month, l.day).millisecondsSinceEpoch ~/
+int _localDay(DateTime at, WallClock clock) {
+  final w = clock(at);
+  return DateTime.utc(w.year, w.month, w.day).millisecondsSinceEpoch ~/
       Duration.millisecondsPerDay;
+}
+
+/// Taşmayan ortalama (LIFE-120b). Olağan yolda düz toplam / n (sonuç önceki
+/// sürümle bit bit aynı). Toplam sonlu değilse (çok büyük sonlu değerler)
+/// her terim önce n'e bölünür: |Σ v/n| ≤ max|v| olduğundan sonuç sonludur;
+/// yuvarlama payı [lo, hi] aralığına kırpılır (gerçek ortalama oradadır).
+/// Sonlu olmayan sonucu "yok" saymak gerçek veriyi gizlerdi; seçilmedi.
+double _mean(List<double> values, double lo, double hi) {
+  final n = values.length;
+  var sum = 0.0;
+  for (final v in values) {
+    sum += v;
+  }
+  if (sum.isFinite) return sum / n;
+  var scaled = 0.0;
+  for (final v in values) {
+    scaled += v / n;
+  }
+  return scaled.clamp(lo, hi);
 }
 
 /// E18: sayı → değer, açık "olmadı" (`absent: true`) → 0, yoksa dışarıda.
@@ -244,12 +312,15 @@ bool _isAbsent(Cell c) =>
     DailyObservation.fromData(c.data) is DidNotHappenDay;
 
 /// [cells] içinden [domain] alanının [window] dönemindeki kayıtlarını toplar.
-/// [now]'dan sonraki anlar ve türetilmiş hücreler kaynak olmaz.
+/// [now]'dan sonraki anlar ve türetilmiş hücreler kaynak olmaz. [clock]
+/// pencere üyeliği ve gün sayısı için yerel takvimi verir; [window] aynı
+/// saatle kurulmalıdır.
 PeriodDigest buildPeriodDigest(
   Iterable<Cell> cells, {
   required LifeDomain domain,
   required SummaryWindow window,
   required DateTime now,
+  WallClock clock = systemWallClock,
 }) {
   final byId = <String, Cell>{};
   for (final c in cells) {
@@ -260,7 +331,9 @@ PeriodDigest buildPeriodDigest(
   var future = 0;
   final kept = <Cell>[];
   for (final c in byId.values) {
-    if (c.domain != domain || !window.contains(c.occurredAt)) continue;
+    if (c.domain != domain || !window.contains(c.occurredAt, clock: clock)) {
+      continue;
+    }
     if (c.family == CellFamily.inference) {
       derived++;
       continue;
@@ -284,21 +357,21 @@ PeriodDigest buildPeriodDigest(
     final values = [for (final c in list) ?_finiteValue(c)];
     double? mean, lo, hi;
     if (values.isNotEmpty) {
-      var sum = 0.0;
-      lo = values.first;
-      hi = values.first;
+      var l = values.first;
+      var h = values.first;
       for (final v in values) {
-        sum += v;
-        if (v < lo!) lo = v;
-        if (v > hi!) hi = v;
+        if (v < l) l = v;
+        if (v > h) h = v;
       }
-      mean = sum / values.length;
+      lo = l;
+      hi = h;
+      mean = _mean(values, l, h);
     }
     kinds.add(
       KindDigest(
         kind: k,
         count: list.length,
-        days: {for (final c in list) _localDay(c.occurredAt)}.length,
+        days: {for (final c in list) _localDay(c.occurredAt, clock)}.length,
         first: list.first.occurredAt,
         last: list.last.occurredAt,
         valueCount: values.length,
@@ -320,4 +393,90 @@ PeriodDigest buildPeriodDigest(
     derivedExcluded: derived,
     futureExcluded: future,
   );
+}
+
+/// Bir türün önceki döneme göre değişimi (LIFE-120b, kural tabanlı özetin
+/// saf girdisi; metin yok). Yüzde yok: sıfır tabanda tanımsızdır ve hangi
+/// oranın gösterileceği metin dilimindedir.
+@immutable
+class KindChange {
+  const KindChange({
+    required this.kind,
+    required this.currentCount,
+    required this.previousCount,
+    required this.currentMean,
+    required this.previousMean,
+    required this.meanDelta,
+  });
+
+  final String kind;
+  final int currentCount;
+  final int previousCount;
+  int get countDelta => currentCount - previousCount;
+  final double? currentMean;
+  final double? previousMean;
+
+  /// currentMean - previousMean; biri yoksa ya da fark sonlu bir sayıyla
+  /// temsil edilemiyorsa (çok büyük zıt işaretli ortalamalar) null.
+  final double? meanDelta;
+
+  @override
+  bool operator ==(Object other) =>
+      other is KindChange &&
+      other.kind == kind &&
+      other.currentCount == currentCount &&
+      other.previousCount == previousCount &&
+      other.currentMean == currentMean &&
+      other.previousMean == previousMean &&
+      other.meanDelta == meanDelta;
+
+  @override
+  int get hashCode => Object.hash(
+    kind,
+    currentCount,
+    previousCount,
+    currentMean,
+    previousMean,
+    meanDelta,
+  );
+}
+
+/// [current] ile hemen önceki dönem [previous]'u tür bazında karşılaştırır.
+/// Türler iki dönemin birleşimidir, ada göre sıralı. [previous] aynı alanın
+/// `current.window.previous` dönemi değilse [ArgumentError].
+List<KindChange> comparePeriodDigests(
+  PeriodDigest current,
+  PeriodDigest previous,
+) {
+  if (previous.domain != current.domain) {
+    throw ArgumentError.value(previous.domain, 'previous', 'farklı alan');
+  }
+  if (previous.window != current.window.previous) {
+    throw ArgumentError.value(
+      previous.window,
+      'previous',
+      'önceki dönem değil',
+    );
+  }
+  final cur = {for (final k in current.kinds) k.kind: k};
+  final prev = {for (final k in previous.kinds) k.kind: k};
+  final names = {...cur.keys, ...prev.keys}.toList()..sort();
+  return [
+    for (final name in names)
+      () {
+        final c = cur[name];
+        final p = prev[name];
+        final cm = c?.mean;
+        final pm = p?.mean;
+        final d = cm != null && pm != null ? cm - pm : null;
+        return KindChange(
+          kind: name,
+          currentCount: c?.count ?? 0,
+          previousCount: p?.count ?? 0,
+          currentMean: cm,
+          previousMean: pm,
+          meanDelta: d != null && d.isFinite ? d : null,
+        );
+      }(),
+  ];
 }
