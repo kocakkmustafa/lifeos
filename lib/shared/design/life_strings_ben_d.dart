@@ -1,9 +1,10 @@
 // LIFE-UI-07 / D — Yedek, Dışa/İçe aktar, Arşiv, Tanılama ve Uygulama
 // günlükleri ekranlarının yeni metinleri (tuval Ben5 / Ben6).
 //
-// ARB'ye YAZILMAZ; TR varsayılan, EN yedek. Mevcut ARB metinleri (yedek,
-// dışa aktarma, arşiv, tanılama) olduğu gibi kullanılmaya devam eder; burada
-// yalnız tuvalle gelen yeni bölüm etiketleri ve kısa etiketler vardır.
+// Metinler ARB'dedir (`benStrings*`, LIFE-019 life_strings dilim 1). Mevcut
+// ARB metinleri (yedek, dışa aktarma, arşiv, tanılama) olduğu gibi kullanılmaya
+// devam eder; burada yalnız tuvalle gelen yeni bölüm etiketleri ve kısa
+// etiketler vardır.
 //
 // DÜRÜSTLÜK: bu ekranlar sohbetin yazabildiği bir veri türünü okumaz; bu
 // yüzden "Sohbette ..." bağlantısı ya da vaadi yoktur.
@@ -12,28 +13,26 @@ import 'package:lifeos/shared/design/life_strings.dart';
 import 'package:lifeos/shared/design/tokens.dart';
 
 extension LifeStringsBenD on LifeStrings {
-  String _bd(String t, String e) => tr ? t : e;
-
   // Yedek
-  String get dLastBackup => _bd('Son yedek', 'Last backup');
-  String get dNoBackupYet => _bd('Henüz yedek yok', 'No backup yet');
-  String get dOnThisDevice => _bd('Bu cihazda', 'On this device');
+  String get dLastBackup => l10n.benStringsLastBackup;
+  String get dNoBackupYet => l10n.benStringsNoBackupYet;
+  String get dOnThisDevice => l10n.benStringsOnThisDevice;
 
   // Dışa aktar
-  String get dDays7 => _bd('7 gün', '7 days');
-  String get dDays30 => _bd('30 gün', '30 days');
+  String get dDays7 => l10n.benStringsDays7;
+  String get dDays30 => l10n.benStringsDays30;
 
   // Arşiv
-  String get dArchivedSection => _bd('Arşivlenenler', 'Archived');
+  String get dArchivedSection => l10n.benStringsArchivedSection;
 
   // Tanılama
-  String get dSupportSection => _bd('Destek', 'Support');
-  String get dExportSection => _bd('Dışa aktarma', 'Export');
+  String get dSupportSection => l10n.benStringsSupportSection;
+  String get dExportSection => l10n.benStringsExportSection;
 
   // Uygulama günlükleri
-  String get dLogsLevelSection => _bd('Düzey', 'Level');
-  String get dLogsActionsSection => _bd('İşlemler', 'Actions');
-  String get dLogsEntriesSection => _bd('Kayıtlar', 'Entries');
+  String get dLogsLevelSection => l10n.benStringsLogsLevelSection;
+  String get dLogsActionsSection => l10n.benStringsLogsActionsSection;
+  String get dLogsEntriesSection => l10n.benStringsLogsEntriesSection;
 }
 
 /// Dolu (birincil) düğme: erik zemin, >=48 dp.
