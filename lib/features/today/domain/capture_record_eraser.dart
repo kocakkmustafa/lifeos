@@ -13,10 +13,12 @@
 //   ruh hâli   → beyin ruh hâli hücresi + aday
 //   tahlil     → tahlil kutusu satırı
 // Önce TÜM engeller denetlenir; engel varsa hiçbir depoya dokunulmaz.
+import 'package:lifeos/core/services/scope_service.dart';
 import 'package:lifeos/core/storage/record_erasure_hook.dart';
 import 'package:lifeos/domain/capture/capture_candidate.dart';
 import 'package:lifeos/features/brain/domain/cell.dart';
 import 'package:lifeos/features/finance/data/models/finance_models.dart';
+import 'package:lifeos/features/finance/domain/finance_owner_scope.dart';
 import 'package:lifeos/features/today/data/models/daily_entry.dart';
 
 enum EraseKind { water, sleep, expense, income, mood, lab }
@@ -60,7 +62,104 @@ enum CaptureEraseOutcome {
   notFound,
 
   /// Silmek kullanıcının başka verisini de götürürdü: hiçbir şeye dokunulmadı.
+  /// Kayıt kilidi beklenirken hesap değişirse de bu döner.
   blocked,
+
+  /// İlk yazmadan SONRA hesap değişti: kalan adımlar yazılmadı (yeni hesabın
+  /// verisine dokunulmadı), eski hesapta silme yarım kalmış olabilir.
+  interrupted,
+}
+
+/// Erase başında yakalanan nesil, ilk yazmadan sonra değişti.
+class _Interrupted implements Exception {
+  const _Interrupted();
+}
+
+/// İlk yazmadan ÖNCE nesil değişti: hiçbir şeye dokunulmadı (blocked).
+class _BlockedByScope implements Exception {
+  const _BlockedByScope();
+}
+
+/// Kapsamı çağrı anında çözen depo yazmalarını, erase başında yakalanan nesille
+/// karşılaştırır. Denetim ile depo çağrısı aynı eşzamanlı adımdadır (arada
+/// await yok). Okumalar denetlenmez.
+class _GuardedStores implements CaptureEraseStores {
+  _GuardedStores(this._s) : gen = ScopeService.generation;
+  final CaptureEraseStores _s;
+  final int gen;
+
+  /// En az bir yazma denendi (ilk yazmadan sonra uyuşmazlık = interrupted).
+  bool wrote = false;
+
+  bool get changed => ScopeService.generation != gen;
+
+  /// Yazmadan hemen önce çağrılır.
+  void check() {
+    if (changed) {
+      throw wrote ? const _Interrupted() : const _BlockedByScope();
+    }
+    wrote = true;
+  }
+
+  @override
+  Future<List<DailyEntry>> healthEntries(DateTime day) => _s.healthEntries(day);
+  @override
+  Future<void> deleteHealthEntry(String id, DateTime day) async {
+    check();
+    await _s.deleteHealthEntry(id, day);
+    if (changed) throw const _Interrupted();
+  }
+
+  @override
+  Future<List<DailyFinanceEntry>> financeEntries(DateTime day) =>
+      _s.financeEntries(day);
+  @override
+  Future<void> deleteFinanceEntry(
+    String id,
+    DateTime day, {
+    void Function()? beforeWrite,
+  }) async {
+    check();
+    // Depo, kapsamı ayrı ayrı çözen her alt yazmadan hemen önce denetler.
+    await _s.deleteFinanceEntry(id, day, beforeWrite: check);
+    if (changed) throw const _Interrupted();
+  }
+
+  @override
+  Future<bool> journalHas(String id) => _s.journalHas(id);
+  @override
+  String spendingCellId(DateTime day) => _s.spendingCellId(day);
+  @override
+  Future<Cell?> brainCell(String id) => _s.brainCell(id);
+  @override
+  Future<void> putBrainCell(Cell cell) async {
+    check();
+    await _s.putBrainCell(cell);
+    if (changed) throw const _Interrupted();
+  }
+
+  @override
+  Future<void> removeBrainCell(String id) async {
+    check();
+    await _s.removeBrainCell(id);
+    if (changed) throw const _Interrupted();
+  }
+
+  @override
+  Future<void> removeCandidate(String id, String ownerRef) async {
+    check();
+    await _s.removeCandidate(id, ownerRef);
+    if (changed) throw const _Interrupted();
+  }
+
+  @override
+  Future<bool> bloodworkExists(String id) => _s.bloodworkExists(id);
+  @override
+  Future<void> deleteBloodworkEntry(String id) async {
+    check();
+    await _s.deleteBloodworkEntry(id);
+    if (changed) throw const _Interrupted();
+  }
 }
 
 /// Silmenin dokunduğu depolar. Üretimde Riverpod'a bağlanır; testte bellekte.
@@ -70,8 +169,14 @@ abstract interface class CaptureEraseStores {
 
   Future<List<DailyFinanceEntry>> financeEntries(DateTime day);
 
-  /// Hive girişi + Drift işlemi + AD-06 günlük satırı birlikte.
-  Future<void> deleteFinanceEntry(String id, DateTime day);
+  /// Hive girişi + Drift işlemi + AD-06 günlük satırı birlikte. Kapsamı ayrı
+  /// ayrı çözen HER alt yazmadan hemen önce (arada await yok) [beforeWrite]
+  /// çağrılır; fırlatırsa o ve sonraki alt yazmalar yapılmaz.
+  Future<void> deleteFinanceEntry(
+    String id,
+    DateTime day, {
+    void Function()? beforeWrite,
+  });
 
   /// AD-06 günlük satırı var mı (yalnız sohbet/hızlı kayıt harcaması taşır;
   /// elle girilen harcama taşımaz).
@@ -88,6 +193,8 @@ abstract interface class CaptureEraseStores {
   Future<bool> bloodworkExists(String id);
   Future<void> deleteBloodworkEntry(String id);
 }
+
+enum _Sel { none, deleted, blocked }
 
 class CaptureRecordEraser {
   const CaptureRecordEraser(this._s);
@@ -158,35 +265,46 @@ class CaptureRecordEraser {
   /// Su gün hücresini KALAN hızlı-kayıt girişlerinden yeniden hesaplar
   /// (idempotent: yeniden denemede çift düşme olmaz). Hücre yoksa ya da
   /// hızlı-kayıt kaynaklı değilse dokunmaz.
-  Future<void> _recomputeWater(DateTime day) async {
-    final c = await _s.brainCell('water:${_key(day)}');
-    if (c == null || c.data['source'] != _qc) return;
-    final sum = (await _quickEntries(
-      day,
-      TrackerTypes.hydrationMl,
-    )).fold<double>(0, (t, e) => t + e.value);
-    if (sum <= 1e-6) {
-      await _s.removeBrainCell(c.id);
-    } else if (!_eq(sum, _val(c))) {
-      await _s.putBrainCell(c.copyWith(data: {...c.data, 'value': sum}));
-    }
-  }
+  Future<void> _recomputeWater(DateTime day) =>
+      _cellLocked('water:${_key(day)}', () async {
+        final c = await _s.brainCell('water:${_key(day)}');
+        if (c == null || c.data['source'] != _qc) return;
+        final sum = (await _quickEntries(
+          day,
+          TrackerTypes.hydrationMl,
+        )).fold<double>(0, (t, e) => t + e.value);
+        if (sum <= 1e-6) {
+          await _s.removeBrainCell(c.id);
+        } else if (!_eq(sum, _val(c))) {
+          await _s.putBrainCell(c.copyWith(data: {...c.data, 'value': sum}));
+        }
+      });
+
+  /// Paylaşılan beyin gün hücresinin oku-değiştir-yaz adımını (okuma → hesap →
+  /// put/remove) hücre anahtarıyla serileştirir. Anahtar `cell:<kimlik>`: hücre
+  /// kimliğinin kendisi DEĞİL, çünkü beyin deposunun removeCell'i hücre
+  /// kimliğiyle guard alır (aynı anahtar iç içe = kilitlenme). Kilit sırası
+  /// sabit: kayıt kilidi → hücre kilidi; hücre kilidi içindeyken kayıt kilidi
+  /// ALINMAZ (ters sıra alan yol yok) ve hücre kilidi iç içe alınmaz.
+  Future<void> _cellLocked(String cellId, Future<void> Function() body) =>
+      RecordErasureHook.guard<void>(['cell:$cellId'], body);
 
   /// Uyku gün hücresi: kalan hızlı-kayıt girişi varsa EN YENİSİNİN değeri
   /// (son beyan günü belirler), yoksa hücre silinir.
-  Future<void> _recomputeSleep(DateTime day) async {
-    final c = await _s.brainCell('sleep:${_key(day)}');
-    if (c == null || c.data['source'] != _qc) return;
-    final left = await _quickEntries(day, TrackerTypes.sleepTstMin);
-    if (left.isEmpty) {
-      await _s.removeBrainCell(c.id);
-    } else {
-      final h = left.last.value / 60;
-      if (!_eq(h, _val(c))) {
-        await _s.putBrainCell(c.copyWith(data: {...c.data, 'value': h}));
-      }
-    }
-  }
+  Future<void> _recomputeSleep(DateTime day) =>
+      _cellLocked('sleep:${_key(day)}', () async {
+        final c = await _s.brainCell('sleep:${_key(day)}');
+        if (c == null || c.data['source'] != _qc) return;
+        final left = await _quickEntries(day, TrackerTypes.sleepTstMin);
+        if (left.isEmpty) {
+          await _s.removeBrainCell(c.id);
+        } else {
+          final h = left.last.value / 60;
+          if (!_eq(h, _val(c))) {
+            await _s.putBrainCell(c.copyWith(data: {...c.data, 'value': h}));
+          }
+        }
+      });
 
   Future<void> _dropCandidate(CaptureRecordSpec spec) async {
     final cid = spec.candidateId;
@@ -252,79 +370,212 @@ class CaptureRecordEraser {
   /// Kayıt bulunamazsa ([CaptureEraseOutcome.notFound]) türev hücre yine
   /// gerçek duruma göre düzeltilir ve yetim aday satırı silinir; engelde
   /// ([CaptureEraseOutcome.blocked]) hiçbir şeye dokunulmaz.
+  ///
+  /// K2(c): her depo yazması, erase başında yakalanan nesille YAZMADAN hemen
+  /// önce karşılaştırılır ([_GuardedStores]). İlk yazmadan önce uyuşmazlık
+  /// [CaptureEraseOutcome.blocked], sonra [CaptureEraseOutcome.interrupted].
   Future<CaptureEraseOutcome> erase(CaptureRecordSpec spec) async {
+    final g = _GuardedStores(_s);
+    try {
+      return await CaptureRecordEraser(g)._erase(spec, g);
+    } on _Interrupted {
+      return CaptureEraseOutcome.interrupted;
+    } on _BlockedByScope {
+      return CaptureEraseOutcome.blocked;
+    }
+  }
+
+  Future<CaptureEraseOutcome> _erase(
+    CaptureRecordSpec spec,
+    _GuardedStores g,
+  ) async {
     final day = _d(spec.day);
     final a = spec.amount ?? 0;
     var found = true;
+    // Kayıt kilidi beklenirken hesap değişirse silme çağrıları YENİ hesabın
+    // kapsamını çözer; bu yüzden nesil her guard gövdesinde yeniden denetlenir
+    // ve değişmişse silme + sonraki adımlar atlanır (bool: silindi mi).
+    // Kilit sırası SABİT: kayıt kilidi → hücre kilidi. Hücre kilidi içindeyken
+    // hiçbir kayıt kilidi alınmaz.
+    Future<bool> lockedBody(String id, Future<void> Function() body) {
+      return RecordErasureHook.guard<bool>([id], () async {
+        if (g.changed) {
+          // Yazma olduysa yarım kesildi; olmadıysa hiçbir şeye dokunulmadı.
+          if (g.wrote) throw const _Interrupted();
+          return false;
+        }
+        await body();
+        return true;
+      });
+    }
+
+    // Kilit, KİLİT DIŞINDA seçilen girişin kimliğine alınır; gövdede hedef
+    // yeniden bulunur. Aynı değerli iki kayıt (h1, h2) iki kartta aynı anda
+    // silinirse ikisi de h1'i seçer: ilk gövde h1'i siler, ikinci gövde h1'i
+    // yok bulur ve kalan eşdeğer girişi (h2) seçip DIŞ DÖNGÜDE onun kilidiyle
+    // yeniden dener (iç içe kilit yok). Hiç eşleşme kalmadıysa [_Sel.none].
+    Future<_Sel> eraseSelected<E>(
+      Future<E?> Function() find,
+      String Function(E) idOf,
+      Future<void> Function(E) act,
+    ) async {
+      for (;;) {
+        final first = await find();
+        if (first == null) return _Sel.none;
+        final id = idOf(first);
+        var retry = false;
+        var deleted = false;
+        if (!await lockedBody(id, () async {
+          final cur = await find();
+          if (cur == null) return;
+          if (idOf(cur) != id) {
+            retry = true;
+            return;
+          }
+          await act(cur);
+          deleted = true;
+        })) {
+          return _Sel.blocked;
+        }
+        if (retry) continue;
+        return deleted ? _Sel.deleted : _Sel.none;
+      }
+    }
+
+    Future<_Sel> eraseHealth(String tracker, double value) => eraseSelected(
+      () => _health(spec, tracker, value),
+      (e) => e.id,
+      (e) async {
+        await _s.deleteHealthEntry(e.id, day);
+        await RecordErasureHook.erased(e.id);
+      },
+    );
+
+    // Hesap A'nın kartı ekranda kalıp B aktifken "sil" basılırsa B'nin aynı
+    // gün/değer kaydı silinmesin: sahip güncel hesapla eşleşmiyorsa blocked.
+    if (spec.ownerRef.isNotEmpty &&
+        spec.ownerRef !=
+            FinanceOwnerRefs.forScope(ScopeService.currentScope())) {
+      return CaptureEraseOutcome.blocked;
+    }
+
     switch (spec.kind) {
       case EraseKind.water:
         // Önce ana kayıt, sonra türev: türev kalan girişlerden yeniden
         // hesaplanır, yeniden deneme çift düşme üretmez.
-        final e = await _health(spec, TrackerTypes.hydrationMl, a);
-        if (e != null) {
-          await _s.deleteHealthEntry(e.id, day);
-          await RecordErasureHook.erased(e.id);
-        }
+        final r = await eraseHealth(TrackerTypes.hydrationMl, a);
+        if (r == _Sel.blocked) return CaptureEraseOutcome.blocked;
+        if (g.wrote && g.changed) throw const _Interrupted();
         await _recomputeWater(day);
-        found = e != null;
+        found = r == _Sel.deleted;
       case EraseKind.sleep:
-        final e = await _health(spec, TrackerTypes.sleepTstMin, a * 60);
-        if (e != null) {
-          await _s.deleteHealthEntry(e.id, day);
-          await RecordErasureHook.erased(e.id);
-        }
+        final r = await eraseHealth(TrackerTypes.sleepTstMin, a * 60);
+        if (r == _Sel.blocked) return CaptureEraseOutcome.blocked;
+        if (g.wrote && g.changed) throw const _Interrupted();
         await _recomputeSleep(day);
-        found = e != null;
+        found = r == _Sel.deleted;
       case EraseKind.expense:
-        final f = (await _finance(spec, 'expense')).entry;
-        if (f == null) {
-          found = false;
-        } else {
-          await _removeSpending(day, f);
-          await _s.deleteFinanceEntry(f.id, day);
-          await RecordErasureHook.erased(f.id);
-        }
+        // Kayıt yoksa katkıya dokunulmaz (tutar eşleşmesiyle katkı silinmez;
+        // katkı kimliğe bağlıdır, kayıt silinmeden önce düşülür).
+        final r = await eraseSelected<DailyFinanceEntry>(
+          () async => (await _finance(spec, 'expense')).entry,
+          (f) => f.id,
+          (f) async {
+            // Katkı defteri finans KİMLİĞİYLE tutulur: katkı düşümü kimlikle
+            // idempotenttir. Sıra, KAYIT KİLİDİ İÇİNDE: nesil denetimi → katkı
+            // düşümü → kayıt silme. Silme fırlatırsa kayıt durur, yeniden
+            // denemede aynı kimlik no-op düşer ve silme tamamlanır (yetim/çift
+            // düşme yok). Kilit beklerken hesap değişirse gövde hiç çalışmaz.
+            // Beyin hücresi depoları kayıt kilidini almaz: iç içe kilit yok.
+            // Eski (deftersiz, toplamlı) hücrede düşüm kimlikle idempotent
+            // olamaz: sıra yine kilit GÖVDESİNDE, nesil denetiminden sonra:
+            // önce kayıt silinir, sonra aynı gövdede düşülür; düşüm fırlatırsa
+            // hata yükselir. Defter kararı gövde içinde yeniden okunur.
+            // Kabul edilen risk: deftersiz eski hücrede silme sonrası düşüm
+            // çökerse toplam fazla kalır (yeniden denemede kayıt yok → düşüm
+            // tekrarlanmaz; çift düşmeye tercih edilen daha zararsız yön).
+            // Deftersiz dalda giriş gövdede yeniden okunur (eşzamanlı ikinci silme
+            // girişi çoktan silmişse düşüm yapılmaz) ve `erased` düşümden ÖNCE
+            // çağrılır (düşüm çökse de kanca atlanmaz).
+            // Hedef gövdede yeniden bulunur (eraseSelected): başka silme girişi
+            // çoktan götürdüyse düşüm yapılmaz.
+            if (await _hasLedger(day)) {
+              await _removeSpending(day, f.id, f.amount);
+              await _s.deleteFinanceEntry(f.id, day);
+              await RecordErasureHook.erased(f.id);
+            } else {
+              await _s.deleteFinanceEntry(f.id, day);
+              await RecordErasureHook.erased(f.id);
+              await _removeSpending(day, f.id, f.amount);
+            }
+          },
+        );
+        if (r == _Sel.blocked) return CaptureEraseOutcome.blocked;
+        found = r == _Sel.deleted;
       case EraseKind.income:
-        final r = await _finance(spec, 'income');
-        if (r.ambiguous) return CaptureEraseOutcome.blocked;
-        if (r.entry == null) {
-          found = false;
-        } else {
-          await _s.deleteFinanceEntry(r.entry!.id, day);
-          await RecordErasureHook.erased(r.entry!.id);
-        }
+        var ambiguous = false;
+        final r = await eraseSelected<DailyFinanceEntry>(
+          () async {
+            final x = await _finance(spec, 'income');
+            ambiguous = x.ambiguous;
+            return x.entry;
+          },
+          (f) => f.id,
+          (f) async {
+            await _s.deleteFinanceEntry(f.id, day);
+            await RecordErasureHook.erased(f.id);
+          },
+        );
+        if (r == _Sel.blocked || ambiguous) return CaptureEraseOutcome.blocked;
+        found = r == _Sel.deleted;
       case EraseKind.mood:
-        final c = await _s.brainCell('mood:${_key(day)}');
-        // mood_checkin ile yazılmış kullanıcı check-in'i bizim kaydımız değil.
-        if (c == null || c.data['source'] != _qc || !_eq(_val(c), a)) {
-          found = false;
-          break;
-        }
-        final d = c.data;
-        bool filled(Object? v) =>
-            v is String ? v.trim().isNotEmpty : v is List && v.isNotEmpty;
-        // Aynı gün hücresinde kullanıcının notu/şükrü/faktörü varsa onu da
-        // götürürdük: dokunma.
-        if (filled(d['note']) ||
-            filled(d['gratitude']) ||
-            filled(d['factors'])) {
+        // Okuma + silme kilit ve nesil denetimli gövdede (hesap değişirse
+        // yeni hesabın hücresi silinmez).
+        var userData = false;
+        final mid = 'mood:${_key(day)}';
+        if (!await lockedBody(mid, () async {
+          final c = await _s.brainCell(mid);
+          // mood_checkin ile yazılmış kullanıcı check-in'i bizim kaydımız değil.
+          if (c == null || c.data['source'] != _qc || !_eq(_val(c), a)) {
+            found = false;
+            return;
+          }
+          final d = c.data;
+          bool filled(Object? v) =>
+              v is String ? v.trim().isNotEmpty : v is List && v.isNotEmpty;
+          // Aynı gün hücresinde kullanıcının notu/şükrü/faktörü varsa onu da
+          // götürürdük: dokunma.
+          if (filled(d['note']) ||
+              filled(d['gratitude']) ||
+              filled(d['factors'])) {
+            userData = true;
+            return;
+          }
+          await _s.removeBrainCell(c.id);
+        })) {
           return CaptureEraseOutcome.blocked;
         }
-        await _s.removeBrainCell(c.id);
+        if (userData) return CaptureEraseOutcome.blocked;
       case EraseKind.lab:
-        final id = spec.labId;
-        if (id == null || !await _s.bloodworkExists(id)) {
-          found = false;
-        } else {
-          await _s.deleteBloodworkEntry(id);
-          await RecordErasureHook.erased(id);
-        }
+        final lid = spec.labId;
+        final r = await eraseSelected<String>(
+          () async => lid != null && await _s.bloodworkExists(lid) ? lid : null,
+          (x) => x,
+          (x) async {
+            await _s.deleteBloodworkEntry(x);
+            await RecordErasureHook.erased(x);
+          },
+        );
+        if (r == _Sel.blocked) return CaptureEraseOutcome.blocked;
+        found = r == _Sel.deleted;
     }
     await _dropCandidate(spec);
     return found ? CaptureEraseOutcome.erased : CaptureEraseOutcome.notFound;
   }
 
   /// Toplanan gün hücresinden [amount] düşer; kalan 0 ise hücre silinir.
+  /// YALNIZ hücre kilidi içinden çağrılır ([_removeSpending]); kendisi kilit
+  /// almaz (kilit yeniden girişli değil).
   Future<void> _subtractAdditive(String id, double amount) async {
     final c = await _s.brainCell(id);
     if (c == null) return;
@@ -336,30 +587,42 @@ class CaptureRecordEraser {
     }
   }
 
+  /// Harcama hücresi finans kimliğiyle katkı defteri taşıyor mu.
+  Future<bool> _hasLedger(DateTime day) async {
+    final c = await _s.brainCell(_s.spendingCellId(day));
+    return c != null && c.data['contributions'] is Map;
+  }
+
   /// AD-06: katkı defteri varsa o girdinin katkısı düşülür, yoksa tutar.
-  Future<void> _removeSpending(DateTime day, DailyFinanceEntry f) async {
+  Future<void> _removeSpending(DateTime day, String entryId, double amount) {
     final id = _s.spendingCellId(day);
-    final c = await _s.brainCell(id);
-    if (c == null) return;
-    final raw = c.data['contributions'];
-    if (raw is! Map) {
-      await _subtractAdditive(id, f.amount);
-      return;
-    }
-    if (!raw.containsKey(f.id)) return;
-    final contrib = <String, double>{
-      for (final e in raw.entries)
-        if ('${e.key}' != f.id) '${e.key}': (e.value as num).toDouble(),
-    };
-    final base = (c.data['base'] as num?)?.toDouble() ?? 0;
-    final total = base + contrib.values.fold<double>(0, (s, v) => s + v);
-    if (contrib.isEmpty && base <= 1e-6) {
-      await _s.removeBrainCell(id);
-    } else {
-      await _s.putBrainCell(
-        c.copyWith(data: {...c.data, 'value': total, 'contributions': contrib}),
-      );
-    }
+    // İki farklı harcama aynı gün hücresini paylaşır: oku-değiştir-yaz hücre
+    // kilidi altında (kayıt kilidi → hücre kilidi sırası).
+    return _cellLocked(id, () async {
+      final c = await _s.brainCell(id);
+      if (c == null) return;
+      final raw = c.data['contributions'];
+      if (raw is! Map) {
+        await _subtractAdditive(id, amount);
+        return;
+      }
+      if (!raw.containsKey(entryId)) return;
+      final contrib = <String, double>{
+        for (final e in raw.entries)
+          if ('${e.key}' != entryId) '${e.key}': (e.value as num).toDouble(),
+      };
+      final base = (c.data['base'] as num?)?.toDouble() ?? 0;
+      final total = base + contrib.values.fold<double>(0, (s, v) => s + v);
+      if (contrib.isEmpty && base <= 1e-6) {
+        await _s.removeBrainCell(id);
+      } else {
+        await _s.putBrainCell(
+          c.copyWith(
+            data: {...c.data, 'value': total, 'contributions': contrib},
+          ),
+        );
+      }
+    });
   }
 }
 

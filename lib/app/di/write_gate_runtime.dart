@@ -15,6 +15,7 @@ import 'package:lifeos/data/repositories/hive_data_executor.dart';
 import 'package:lifeos/data/repositories/write_gate_startup.dart';
 import 'package:lifeos/domain/write_gate/recovery.dart';
 import 'package:lifeos/domain/write_gate/store_executor.dart';
+import 'package:lifeos/domain/write_gate/write_lock.dart';
 
 class WriteGateRuntime {
   WriteGateRuntime({
@@ -42,6 +43,7 @@ class WriteGateRuntime {
     current = null;
     _db = null;
     RecordErasureHook.handler = null;
+    RecordErasureHook.locker = null;
   }
 
   /// Üretim bileşimi: Hive veri yürütücüsü (şifreli kutu açıcı) + Drift günlüğü
@@ -82,6 +84,7 @@ Future<WriteGateStartupResult?> startWriteGateRuntime(
   WriteGateRuntime.current = null;
   WriteGateRuntime._db = null;
   RecordErasureHook.handler = null;
+  RecordErasureHook.locker = null;
   try {
     // Bağlama başarıdan ÖNCE kalıcı olmaz: forDatabase fırlatırsa sonraki
     // çağrı yeniden dener.
@@ -91,6 +94,9 @@ Future<WriteGateStartupResult?> startWriteGateRuntime(
     RecordErasureHook.handler = (id) async {
       await rt.journal.eraseInverseForRecord(id);
     };
+    RecordErasureHook.locker =
+        <T>(Iterable<String> ids, Future<T> Function() body) =>
+            writeGateLock.synchronized(ids.map(recordEraseLockKey), body);
     final r = await runWriteGateStartup(
       journal: rt.journal,
       executor: rt.executor,

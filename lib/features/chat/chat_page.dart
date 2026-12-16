@@ -966,7 +966,10 @@ class _ChatPageState extends ConsumerState<ChatPage> {
                     _writes.remove(w);
                     return false;
                   }
-                  if (out == CaptureEraseOutcome.blocked) {
+                  // interrupted (hesap değişti, silme yarıda kesildi) başarı
+                  // sayılmaz: blocked gibi ele alınır.
+                  if (out == CaptureEraseOutcome.blocked ||
+                      out == CaptureEraseOutcome.interrupted) {
                     if (mounted) _add(_Msg.text(_Who.assistant, s.editBlocked));
                     return false;
                   }

@@ -4,7 +4,8 @@
 /// (2) adımlar idempotencyKey+adımNo ile idempotent, (3) `applied`. Adım
 /// hatasında ters plan uygulanır, günlük `rolledBack` (telafi de patlarsa
 /// `failed`). `Error` (ör. süreç çökmesi benzetimi) yakalanmaz: yarım kalan
-/// `intent` satırını `Recovery.run` kapatır. Recovery kilit almaz; araya yeni
+/// `intent` satırını `Recovery.run` kapatır. Recovery yalnız `journal:` ve
+/// kayıt silme kilidini alır (`rec:` hedef kilidini almaz); araya yeni
 /// yazım girmişse geri alma o hedefe dokunmaz (koşullu geri alma, aşağıda).
 /// Sürdürme yalnız günlüğe birebir uyan planla yapılır; uymayan plan çalışmaz,
 /// günlük plansız geri alınır.
@@ -155,9 +156,9 @@ Future<_TargetState> _classify(StoreExecutor ex, Map<String, Object?> e) async {
 /// hedefleri okuyup sınıflar; araya girilmiş hedeflerin listesini döner
 /// (boş = temiz). Hep-ya-hiç: tek hedef bile araya girilmişse çağıranlar
 /// HİÇBİR hedefe yazmaz.
-/// Sınırlar (belgeli): (1) Recovery kilitsizdir, okuma ile yazma arasında
-/// başka yazım girebilir (TOCTOU); açılışta commit'lerden önce tek başına
-/// çalıştığı varsayılır. (2) Drift parmak izi revision+recordedAt+id'dir:
+/// Sınırlar (belgeli): (1) Recovery `rec:` hedef kilidini almaz, okuma ile
+/// yazma arasında başka bir commit'in yazımı girebilir (TOCTOU); kalıcı silme
+/// ise kayıt silme kilidiyle serileşir (LIFE-099 c2b2). (2) Drift parmak izi revision+recordedAt+id'dir:
 /// aynı ms'de sil+yeniden oluştur (revision 1) ayırt edilemez. (3) brain yükü
 /// yalnız {kind, localDay}'dir; aynı değeri yazan araya giren yazım ayırt
 /// edilemez, bu yüzden denetim hedefler arası hep-ya-hiçtir.
@@ -223,9 +224,9 @@ Future<void> compensate(StoreExecutor ex, JournalEntry stale) async {
   // adımlı) depoya HİÇBİR ŞEY yazılmaz, satır kalıcı failed olur (silinmiş
   // veri `prior` ile dirilmez). Satır yoksa (günlük satırı silinmez; yalnız
   // bayt boşaltılır) dokunulmaz: bayat satırla yeniden oluşturup geri almayız.
-  // BİLİNEN SINIR (DÜŞÜK): yeniden okuma ile `rollbackFromInverse` arasına
-  // giren kalıcı silmeyi bu denetim yakalamaz (Recovery kilitsiz); kapatılması
-  // erase ile Recovery'nin ortak kilidi ister (LIFE-099c2b2 kararı).
+  // Recovery çağrısında bu yol kayıt silme kilidi altındadır (LIFE-099 c2b2);
+  // silme + kanca aynı kilitle serileştiği için yeniden okuma ile geri alma
+  // arasına kalıcı silme giremez.
   final j = await ex.getJournal(stale.journalId);
   if (j == null) {
     throw const FormatException('geri alınamaz: günlük satırı yok');
@@ -407,8 +408,12 @@ Future<WriteResult> runSteps(
 }
 
 /// Kilit anahtarları: günlük kimliği (aynı idempotencyKey) ve her adımın
-/// hedefi (aynı kayıt). Sıralı alım KeyedFifoLock içindedir.
+/// hedefi (aynı kayıt). Sıralı alım KeyedFifoLock içindedir. `erase:` anahtarı
+/// kalıcı silmeyle (silme + ters bilgi boşaltma) commit'i serileştirir; silinmiş
+/// içerikli ters bilgi günlüğe yazılıp kayıt yeniden oluşturulamaz. Silme guard
+/// gövdeleri commit çağırmaz (kilit yeniden girişli değildir).
 Set<String> _lockKeys(WritePlan plan) => {
+  recordEraseLockKey(plan.journal.recordId),
   'journal:${plan.journal.journalId}',
   for (final s in plan.steps) 'rec:${s.store.name}/${s.target}',
 };
@@ -417,7 +422,8 @@ Set<String> _lockKeys(WritePlan plan) => {
 /// çağrıda plan günlükle uyuşmazsa sonuç `rolledBack` ('plan günlükle
 /// uyuşmuyor') olur; sonraki denemeler `duplicate rolledBack` alır ve çağıran
 /// bunu YENİ idempotency anahtarıyla yeniden gönderme sinyali sayar
-/// (bkz. [runSteps]). Notlar: (a) `Recovery.run` kilit ALMAZ; telafi/işaret
+/// (bkz. [runSteps]). Notlar: (a) `Recovery.run` satır başına `journal:<id>` + kayıt silme kilidini alır
+/// (`rec:` hedef kilidini ALMAZ) ve satırı kilitte yeniden okur; telafi/işaret
 /// yazılamayıp satırı intent/compensating kalmış bir commit'in ardından aynı
 /// hedefe başka bir commit başarılı olabilir. Bu yüzden geri alma koşulludur
 /// (bkz. [rollbackFromInverse]): hedef `prior` ya da planın yazdığı durumda

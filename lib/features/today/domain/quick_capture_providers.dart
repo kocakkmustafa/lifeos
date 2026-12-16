@@ -113,10 +113,19 @@ class _RiverpodEraseStores implements CaptureEraseStores {
   }
 
   @override
-  Future<void> deleteFinanceEntry(String id, DateTime day) async {
+  Future<void> deleteFinanceEntry(
+    String id,
+    DateTime day, {
+    void Function()? beforeWrite,
+  }) async {
     // Önce Drift (koruma kancası bekleyen manuel niyeti iptal eder), sonra Hive.
+    // Her alt yazma kapsamı kendi çözer: denetim yazmadan hemen önce, arada
+    // await olmadan (`_ref.read` ve çağrı aynı eşzamanlı adımda).
+    beforeWrite?.call();
     await _ref.read(financeWriteRepositoryProvider).softDeleteTransaction(id);
+    beforeWrite?.call();
     await _ref.read(financeEntriesProvider(day).notifier).deleteEntry(id);
+    beforeWrite?.call();
     await FinanceBridgeJournal().remove(id, FinanceOwner.capture());
   }
 
