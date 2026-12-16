@@ -238,6 +238,10 @@ Deno.test("word start and ending: suffixes match, look-alikes do not", () => {
       "I was diagnosed",
       "I saw my doctor",
       "the rent is due",
+      "my therapist said",
+      "sağlığım iyi değil",
+      "I spent too much",
+      "monthly income",
     ]
   ) {
     assert(detectClasses([ok]).length === 1, ok);
@@ -271,6 +275,10 @@ Deno.test("Unicode tricks do not hide a term", () => {
     ["іlас", "health"], // Cyrillic i, a, c
     ["САLОRIE", "health"], // Cyrillic capitals in CALORIE
     ["dépression", "health"], // Latin diacritic
+    ["ΙΝSULIN", "health"], // Greek capitals I, N
+    ["SALARΥ", "finance"], // Greek capital Upsilon
+    ["ΒANK", "finance"], // Greek capital Beta
+    ["LΟΑΝ", "finance"], // Greek O, A, N
   ];
   for (const [text, cls] of cases) {
     assert(detectClasses([text]).join() === cls, JSON.stringify(text));

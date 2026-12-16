@@ -50,6 +50,25 @@ const FOLD: Record<string, string> = {
   "χ": "x",
 };
 const FOLD_RE = new RegExp(`[${Object.keys(FOLD).join("")}]`, "gu");
+// Upper-case Greek look-alikes, mapped before lower-casing: their lower-case
+// forms (ν, η, μ...) read as other Latin letters.
+const UPPER: Record<string, string> = {
+  "Α": "A",
+  "Β": "B",
+  "Ε": "E",
+  "Ζ": "Z",
+  "Η": "H",
+  "Ι": "I",
+  "Κ": "K",
+  "Μ": "M",
+  "Ν": "N",
+  "Ο": "O",
+  "Ρ": "P",
+  "Τ": "T",
+  "Υ": "Y",
+  "Χ": "X",
+};
+const UPPER_RE = new RegExp(`[${Object.keys(UPPER).join("")}]`, "gu");
 
 /**
  * Compatibility-decompose (fullwidth and similar forms become ASCII, "ş"
@@ -60,6 +79,7 @@ const FOLD_RE = new RegExp(`[${Object.keys(FOLD).join("")}]`, "gu");
 export function fold(s: string): string {
   return s.normalize("NFKD")
     .replace(/[\p{M}\p{Cf}]/gu, "")
+    .replace(UPPER_RE, (c) => UPPER[c])
     .toLowerCase()
     .replace(FOLD_RE, (c) => FOLD[c])
     .replace(/\s+/g, " ");
@@ -116,7 +136,12 @@ const HEALTH = new RegExp(
     en("diagnose"),
     en("symptom"),
     en("heart rate"),
+    tr("sağlı"), // sağlık, sağlığım
+
     en("therapy"),
+    en("therapist"),
+    en("medical"),
+    en("drug"),
     en("depression"),
     en("depressed"),
     en("anxiety"),
@@ -156,6 +181,11 @@ const FINANCE = new RegExp(
     en("bank"),
     en("tax"),
     en("credit card"),
+    en("spend"),
+    en("spent"),
+    en("payment"),
+    en("paid"),
+    en("income"),
   ].join("|"),
   "u",
 );
