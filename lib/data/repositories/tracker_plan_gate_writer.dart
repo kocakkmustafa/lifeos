@@ -11,6 +11,7 @@
 library;
 
 import 'package:lifeos/core/storage/hive_service.dart';
+import 'package:lifeos/core/storage/record_write_lock.dart';
 import 'package:lifeos/data/repositories/tracker_entry_gate_writer.dart';
 import 'package:lifeos/domain/write_gate/write_types.dart';
 
@@ -60,6 +61,30 @@ abstract final class TrackerPlanGateWriter {
     }
   }
 
+  /// LIFE-099c2b9 takip: plan HEM canlı HEM bizim cihazın mezar taşlı kalabilir
+  /// (silme hesap değişiminde düştü; mezar taşı yazıldıktan sonra süreç öldü;
+  /// yedekten geri yükleme ikisini birlikte yazdı). Kullanıcı planı DÜZENLİYOR:
+  /// son açık niyeti düzenlemedir; plan canlı görünür ve hiçbir veri
+  /// kaybedilmez, bu yüzden mezar taşı düşer ve plan yeniden düzenlenebilir olur.
+  /// Silinmiş (canlı satırı olmayan), kalıcı, başka cihazın ya da başka türün
+  /// mezar taşına DOKUNULMAZ (yazım eskisi gibi reddedilir). Kayıt kilidi
+  /// altında, hesap denetimi ve canlı satır/mezar taşı yeniden okuması kilit
+  /// İÇİNDE; hesap değiştiyse atlanır (yazım yine eskisi gibi reddedilir).
+  static Future<void> _dropStaleOwnTombstone(String scope, String id) async {
+    final deviceId = await HiveService.getOrCreateDeviceId();
+    await RecordWriteLock.run<void>([id], () async {
+      if (HiveService.currentScope() != scope) return;
+      final tomb = HiveService.readTombstoneInScope(scope, id);
+      if (tomb == null || tomb['permanent'] == true) return;
+      if (tomb['entityType'] != kind || tomb['deviceId'] != deviceId) return;
+      if (HiveService.readTrackerRecordInScope('tracker_plans', scope, id) ==
+          null) {
+        return;
+      }
+      await HiveService.deleteTombstone(id);
+    });
+  }
+
   /// [data] = `TrackerPlan.toMap()`. Kalıcı silinmiş kimlik/izci: StateError.
   static Future<void> write(
     String id,
@@ -90,6 +115,7 @@ abstract final class TrackerPlanGateWriter {
     )) {
       throw StateError('Record was permanently erased');
     }
+    if (op == WriteOp.update) await _dropStaleOwnTombstone(scope, id);
     // Giriş denetimi: günlük satırı açılmadan açık hata (kilit içi denetim de
     // ayrıca durur; bu yalnız erken ve temiz ret).
     if (HiveService.readTombstoneInScope(scope, id) != null) {

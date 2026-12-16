@@ -13,6 +13,7 @@ import 'package:lifeos/core/services/category_providers.dart';
 import 'package:lifeos/core/services/device_id_service.dart';
 import 'package:lifeos/core/services/scope_service.dart';
 import 'package:lifeos/core/storage/hive_service.dart';
+import 'package:lifeos/core/storage/record_write_lock.dart';
 import 'package:lifeos/data/database/app_database.dart';
 import 'package:lifeos/data/repositories/aes_gcm_inverse_cipher.dart';
 import 'package:lifeos/data/repositories/drift_write_journal_store.dart';
@@ -457,6 +458,129 @@ void main() {
       expect(HiveService.readTrackerPlan(id)!['title'], 'Eski yol');
     });
   });
+
+  group('canlı plan + mezar taşı yakınsar (LIFE-099c2b9 takip)', () {
+    Future<String> seedPlan() async {
+      await upsert();
+      return HiveService.readTrackerPlans().single['id'] as String;
+    }
+
+    Future<void> expectEditable(String id) async {
+      await upsert(id: id, title: 'Düzenlendi');
+      expect(HiveService.readTrackerPlan(id)!['title'], 'Düzenlendi');
+      expect(HiveService.readTombstone(id), isNull);
+    }
+
+    test('durum 1: silme hesap değişiminde düştü (canlı plan + mezar taşı) → '
+        'düzenlenebilir', () async {
+      final scopeA = HiveService.currentScope();
+      final id = await seedPlan();
+      TrackerEntryGateWriter.executor = _SwitchThenDeleteBoom(id);
+      await expectLater(TrackerPlanWriter.deletePlan(id), throwsStateError);
+      ScopeService.setCurrentUserId('user-a');
+      expect(
+        HiveService.readTombstoneInScope(scopeA, id),
+        isNotNull,
+        reason: 'önkoşul: durum üretildi (mezar taşı kaldı)',
+      );
+      expect(HiveService.readTrackerPlan(id), isNotNull);
+      TrackerEntryGateWriter.executor = exec;
+      await expectEditable(id);
+    });
+
+    test('durum 2: mezar taşı yazıldı, süreç öldü (silme hiç başlamadı) → '
+        'düzenlenebilir', () async {
+      TrackerEntryGateWriter.executor = exec;
+      final id = await seedPlan();
+      await _tombstone(id);
+      expect(HiveService.readTrackerPlan(id), isNotNull);
+      await expectEditable(id);
+    });
+
+    test('durum 3: yedekten geri yükleme planı VE mezar taşını yazdı → '
+        'düzenlenebilir', () async {
+      TrackerEntryGateWriter.executor = exec;
+      final id = 'restored-plan';
+      await HiveService.putTrackerRecordInScope(
+        'tracker_plans',
+        HiveService.currentScope(),
+        id,
+        {
+          'id': id,
+          'trackerId': 'tr-1',
+          'cadence': PlanCadence.values.first.name,
+          'title': 'Yedek',
+          'deviceId': 'fixture-device',
+          'createdAtEpochMs': 1,
+          'updatedAtEpochMs': 2,
+        },
+      );
+      await HiveService.writeTombstoneRaw({
+        'id': id,
+        'entityType': 'tracker_plan',
+        'deletedAtEpochMs': 3,
+        'deviceId': 'fixture-device',
+      });
+      await expectEditable(id);
+    });
+
+    test('başka cihazın mezar taşı: eskisi gibi reddedilir, mezar taşı '
+        'kalır', () async {
+      TrackerEntryGateWriter.executor = exec;
+      final id = await seedPlan();
+      await HiveService.writeTombstoneRaw({
+        'id': id,
+        'entityType': 'tracker_plan',
+        'deletedAtEpochMs': 5,
+        'deviceId': 'other-device',
+      });
+      await expectLater(upsert(id: id, title: 'X'), throwsStateError);
+      expect(HiveService.readTombstone(id)!['deviceId'], 'other-device');
+      expect(HiveService.readTrackerPlan(id)!['title'], 'Plan');
+    });
+
+    test('kalıcı silinmiş kimlik: mezar taşı düşmez', () async {
+      TrackerEntryGateWriter.executor = exec;
+      final id = await seedPlan();
+      await _tombstone(id);
+      await Hive.box<Map>(
+        'lifeos_tombstones',
+      ).put('${HiveService.currentScope()}::$id', {
+        'id': id,
+        'entityType': 'tracker_plan',
+        'deletedAtEpochMs': 1,
+        'deviceId': 'fixture-device',
+        'permanent': true,
+      });
+      await expectLater(upsert(id: id, title: 'X'), throwsStateError);
+      expect(HiveService.readTombstone(id), isNotNull);
+    });
+
+    test('kilit alınırken hesap değişir: mezar taşı düşmez (hesap denetimi '
+        'kilit içinde), yazım eskisi gibi reddedilir', () async {
+      final scopeA = HiveService.currentScope();
+      TrackerEntryGateWriter.executor = exec;
+      final id = await seedPlan();
+      await _tombstone(id);
+      RecordWriteLock.locker = <T>(ids, body) {
+        ScopeService.setCurrentUserId('user-b');
+        return body();
+      };
+      addTearDown(() => RecordWriteLock.locker = null);
+      await expectLater(upsert(id: id, title: 'X'), throwsStateError);
+      RecordWriteLock.locker = null;
+      ScopeService.setCurrentUserId('user-a');
+      expect(HiveService.readTombstoneInScope(scopeA, id), isNotNull);
+      expect(HiveService.readTrackerPlan(id)!['title'], 'Plan');
+    });
+
+    test('kapı yok (eski yol): mezar taşına dokunulmaz', () async {
+      final id = await seedPlan();
+      await _tombstone(id);
+      await upsert(id: id, title: 'Eski yol');
+      expect(HiveService.readTombstone(id), isNotNull);
+    });
+  });
 }
 
 /// Ön koşul okumasından önce [hook] çalışır, sonra normal okur.
@@ -620,4 +744,18 @@ class _BoomData extends TrackerHiveExecutor {
   @override
   Future<void> write(StoreKind store, String target, Map<String, Object?> p) =>
       throw Exception('boom');
+}
+
+/// Silme adımından önce hesap user-b'ye geçer, sonra silme çöker: kapı planı
+/// özgün kapsamda geri yazar, mezar taşı geri alınmaz (hesap değişti).
+class _SwitchThenDeleteBoom extends TrackerHiveExecutor {
+  _SwitchThenDeleteBoom(this.id) : super(others: FakeExecutor());
+  final String id;
+
+  @override
+  Future<void> delete(StoreKind store, String target) async {
+    await super.delete(store, target);
+    ScopeService.setCurrentUserId('user-b');
+    throw Exception('boom');
+  }
 }
