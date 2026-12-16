@@ -10,6 +10,7 @@ import 'package:lifeos/core/storage/hive_service.dart';
 import 'package:lifeos/core/storage/record_erasure_hook.dart';
 import 'package:lifeos/core/storage/tracker_mutations.dart';
 import 'package:lifeos/core/sync/encrypted_sync_repository.dart';
+import 'package:lifeos/data/repositories/tracker_erasure_gate_writer.dart';
 
 class TrackerErasureResult {
   const TrackerErasureResult(this.deletedCount, {this.remotePending = false});
@@ -66,6 +67,9 @@ abstract final class TrackerErasureService {
   /// Mark every local descendant before deleting any of its content. Repeating
   /// this after an interrupted disk write finishes the same intent safely.
   static Future<void> _purge(BackupOperation lease) async {
+    // Account the erasure intent belongs to; read in the same sync slice as
+    // the records below.
+    final scope = HiveService.currentScope();
     final records = [
       for (final m in HiveService.readTrackerEntries()) ('entry', m),
       for (final m in HiveService.readTrackerPlans()) ('plan', m),
@@ -89,26 +93,22 @@ abstract final class TrackerErasureService {
       final id = record['id'] as String;
       if (!selected.containsKey(id)) continue;
       lease.checkCurrent();
-      // Silme + kanca aynı kayıt kilidi altında: Recovery araya girip
-      // silinmiş kaydı geri yazamaz (LIFE-099 c2b2).
-      await RecordErasureHook.guard([id], () async {
-        // Kilit beklenirken hesap değişmiş olabilir: silme çağrıları o anki
-        // kapsamı çözer, bu yüzden kira silmeden önce yeniden denetlenir.
-        lease.checkCurrent();
-        switch (type) {
-          case 'entry':
-            await HiveService.deleteTrackerEntry(id);
-          case 'plan':
-            await HiveService.deleteTrackerPlan(id);
-          case 'tracker':
-            await HiveService.deleteTracker(id);
-        }
-        // Dayanak §3: kalıcı silme ilgili günlük ters bilgisini de siler.
-        // Silme gerçekleştiyse erased HER durumda çağrılır (kira iptali
-        // ters bilgiyi günlükte bırakıp Recovery'ye diriltme fırsatı vermez).
-        await RecordErasureHook.erased(id);
-        lease.checkCurrent();
-      });
+      // LIFE-099c2c1: content deletion goes through the single write gate
+      // (journal row, record lock, account barrier + scope check). `scope` is
+      // the account the erasure intent was written for; a switch refuses the
+      // delete instead of touching the new account's row.
+      await TrackerErasureGateWriter.delete(
+        type,
+        id,
+        scope: scope,
+        verify: lease.checkCurrent,
+      );
+      // Dayanak §3: permanent erasure also removes the journal inverse data.
+      // Called whenever the delete happened (a cancelled lease must not leave
+      // the inverse behind for Recovery to resurrect). The delete commit has
+      // released its lock; this runs under the same record lock Recovery uses.
+      await RecordErasureHook.guard([id], () => RecordErasureHook.erased(id));
+      lease.checkCurrent();
     }
   }
 
