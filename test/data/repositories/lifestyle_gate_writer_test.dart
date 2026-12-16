@@ -15,6 +15,7 @@ import 'package:lifeos/core/services/device_id_service.dart';
 import 'package:lifeos/core/services/lifestyle_repository.dart';
 import 'package:lifeos/core/services/scope_service.dart';
 import 'package:lifeos/core/storage/hive_service.dart';
+import 'package:lifeos/core/storage/record_erasure_hook.dart';
 import 'package:lifeos/data/database/app_database.dart';
 import 'package:lifeos/data/repositories/aes_gcm_inverse_cipher.dart';
 import 'package:lifeos/data/repositories/drift_write_journal_store.dart';
@@ -69,6 +70,10 @@ void main() {
       cipher: HiveAesCipher(List.generate(32, (i) => (i * 7 + 5) % 256)),
     );
     db = AppDatabase.forTesting(NativeDatabase.memory());
+    // Üretimdeki bağ (write_gate_runtime.dart): kalıcı silme ters bilgiyi boşaltır.
+    RecordErasureHook.handler = (id) async {
+      await DriftWriteJournalStore(db).eraseInverseForRecord(id);
+    };
     exec = DriftJournalExecutor(
       journal: DriftWriteJournalStore(db),
       data: TrackerHiveExecutor(others: FakeExecutor()),
@@ -79,6 +84,7 @@ void main() {
   });
   tearDown(() async {
     TrackerEntryGateWriter.executor = null;
+    RecordErasureHook.handler = null;
     await db.close();
     HiveService.debugClearOnDataChangedForTesting();
     await Hive.close();
@@ -106,10 +112,10 @@ void main() {
     expect(titles(), ['Roman']);
     await LifestyleWriter.deleteActivity(a.id);
     expect(titles(), isEmpty);
+    // Silme kapıdan GEÇMEZ (sert silme: silinen değer günlükte kalmasın).
     expect((await rows()).map((r) => (r.recordId, r.op)), [
       (a.id, WriteOp.create),
       (a.id, WriteOp.update),
-      (a.id, WriteOp.delete),
     ]);
   });
 
@@ -126,7 +132,6 @@ void main() {
     expect((await rows()).map((r) => (r.recordId, r.op)), [
       ('lf_2026-12-15', WriteOp.create),
       ('lf_2026-12-15', WriteOp.update),
-      ('lf_2026-12-15', WriteOp.delete),
     ]);
   });
 
@@ -208,22 +213,61 @@ void main() {
     expect(titles(), ['Eski']);
   });
 
-  test('prior geri alma (b): var olan kaydın delete\'i, işaretleme hatası → '
-      'kayıt geri gelir', () async {
-    final a = activity('Kalmalı');
+  test('sert silme (a): create+update kapıdan, sonra silme → o kaydın hiçbir '
+      'günlük satırında ters bilgi kalmaz', () async {
+    TrackerEntryGateWriter.executor = exec;
+    final a = activity('Gizli');
+    await LifestyleWriter.addActivity(a);
+    await LifestyleWriter.updateActivity(
+      LifestyleActivity.fromMap({...a.toMap(), 'title': 'Gizli2'}),
+    );
+    Future<List<WriteJournalRow>> mine() async => [
+      for (final r in await db.select(db.writeJournals).get())
+        if (r.recordId == a.id) r,
+    ];
+    final before = await mine();
+    expect(before, hasLength(2));
+    expect(before.every((r) => r.inverseEnc.isNotEmpty), isTrue);
+    await LifestyleWriter.deleteActivity(a.id);
+    expect(titles(), isEmpty);
+    final after = await mine();
+    expect(after, hasLength(2)); // satır meta kalır
+    expect(after.every((r) => r.inverseEnc.isEmpty), isTrue);
+  });
+
+  test('sert silme (b): takılı GÜNCELLEME niyeti varken silme, sonra Recovery '
+      '→ kayıt geri gelmez', () async {
+    final a = activity('Önce');
     TrackerEntryGateWriter.executor = exec;
     await LifestyleWriter.addActivity(a);
-    TrackerEntryGateWriter.executor = _MarkBoom(exec);
-    await expectLater(LifestyleWriter.deleteActivity(a.id), throwsStateError);
-    expect(titles(), ['Kalmalı']);
-    expect(
-      HiveService.readTrackerRecordInScope(
-        'lifestyle',
-        HiveService.currentScope(),
-        a.id,
+    final scopeA = HiveService.currentScope();
+    final plan = WriteGate.planHive(
+      HiveWriteRequest(
+        target: TrackerHiveExecutor.target('lifestyle', scopeA, a.id),
+        op: WriteOp.update,
+        recordId: a.id,
+        payload: {...a.toMap(), 'title': 'Yarım'},
+        kind: 'lifestyle',
+        source: WriteSource.ui,
+        origin: WriteOrigin.confirmed,
+        occurredAt: 1,
+        idempotencyKey: 'k-life-stuck',
       ),
-      a.toMap(),
+      kCtx,
+    ).plan!;
+    await expectLater(
+      WriteGate.commit(plan, _CrashAfterStep(exec)),
+      throwsA(isA<SimulatedCrash>()),
     );
+    expect(await exec.journalByStatus(JournalStatus.intent), hasLength(1));
+    await LifestyleWriter.deleteActivity(a.id);
+    expect(titles(), isEmpty);
+    await Recovery.run(exec, (_) async => null);
+    expect(
+      HiveService.readTrackerRecordInScope('lifestyle', scopeA, a.id),
+      isNull,
+    );
+    expect(titles(), isEmpty);
   });
 
   test('prior geri alma (c): kesilmiş intent + Recovery.run → satır kapanır, '

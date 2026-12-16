@@ -2,13 +2,17 @@
 /// `lf_<tarih>` faktörleri) yazımlarının tek yazma kapısı girişi. Akış
 /// [TrackerEntryGateWriter.commitRecord] ile ORTAKTIR (aynı yürütücü
 /// `TrackerEntryGateWriter.executor`, mantıksal kutu `lifestyle`): kapı yokken
-/// eski doğrudan yol (`HiveService.writeLifestyleActivity` /
-/// `deleteLifestyleActivity`); kapı bağlıyken rejected/ham istisna ya da
-/// günlüğe yazılmadan failed → plandaki kapsama doğrudan yazım, günlüğe
-/// yazılmış rolledBack/failed → StateError.
+/// eski doğrudan yol (`HiveService.writeLifestyleActivity`); kapı bağlıyken
+/// rejected/ham istisna ya da günlüğe yazılmadan failed → plandaki kapsama
+/// doğrudan yazım, günlüğe yazılmış rolledBack/failed → StateError.
 ///
-/// Silme: var olmayan kayıt günlükte delete satırı olur, Hive silmesi sessiz
-/// no-op'tur (eski davranış). Bu kutu senkron edilmez, mezar taşı yoktur.
+/// Silme BU kapıdan GEÇMEZ (sert silme): kapıdaki delete satırı silinen
+/// değeri günlüğün geri alma verisinde bırakırdı. Çağıranlar
+/// (`LifestyleWriter.deleteActivity`, günlük faktör `delete`) doğrudan
+/// `HiveService.deleteLifestyleActivity` çağırır ve onu
+/// `RecordErasureHook.guard([id], ...)` içinde `RecordErasureHook.erased(id)`
+/// ile sarar: kayıt kilidi altında silinir, kaydın bütün günlük satırlarının
+/// ters bilgisi boşaltılır. Bu kutu senkron edilmez, mezar taşı yoktur.
 library;
 
 import 'package:lifeos/core/storage/hive_service.dart';
@@ -33,19 +37,6 @@ abstract final class LifestyleGateWriter {
       exists ? WriteOp.update : WriteOp.create,
       data,
       () => HiveService.putTrackerRecordInScope(_box, scope, id, data),
-    );
-  }
-
-  static Future<void> delete(String id) async {
-    final ex = TrackerEntryGateWriter.executor;
-    if (ex == null) return HiveService.deleteLifestyleActivity(id);
-    final scope = HiveService.currentScope();
-    return _commit(
-      scope,
-      id,
-      WriteOp.delete,
-      const {},
-      () => HiveService.deleteTrackerRecordInScope(_box, scope, id),
     );
   }
 
