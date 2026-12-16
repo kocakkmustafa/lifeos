@@ -266,7 +266,31 @@ BEGIN
                           -- service role; fixed single SELECT, EXECUTE revoked
                           -- from clients (store_subscription_lookup_contract.sql
                           -- and measured just below).
-                          'store_subscription_lookup');
+                          'store_subscription_lookup',
+                          -- LIFE-192 slice 3a: binds the owner of an unowned
+                          -- store row (first owner stays); called only by
+                          -- apple-asn-v2 /verify with the service role; fixed
+                          -- single UPDATE, EXECUTE revoked from clients
+                          -- (store_subscription_bind_owner_contract.sql and
+                          -- measured just below).
+                          'store_subscription_bind_owner');
+
+  -- The store_subscription_bind_owner claim is measured, like the lookup below.
+  IF (SELECT count(*) FROM pg_proc p JOIN pg_namespace ns ON ns.oid = p.pronamespace
+       WHERE ns.nspname = 'public' AND p.proname = 'store_subscription_bind_owner') <> 1 THEN
+    RAISE EXCEPTION 'expected exactly 1 store_subscription_bind_owner function in public; update this allowlist with the migration';
+  END IF;
+  IF EXISTS (
+    SELECT 1
+      FROM pg_proc p
+      JOIN pg_namespace ns ON ns.oid = p.pronamespace
+     WHERE ns.nspname = 'public'
+       AND p.proname = 'store_subscription_bind_owner'
+       AND (has_function_privilege('anon', p.oid, 'EXECUTE')
+            OR has_function_privilege('authenticated', p.oid, 'EXECUTE'))
+  ) THEN
+    RAISE EXCEPTION 'store_subscription_bind_owner (SECURITY DEFINER, service-role only) is EXECUTE-able by anon/authenticated';
+  END IF;
 
   -- The store_subscription_lookup claim is measured, like the ledger below.
   IF (SELECT count(*) FROM pg_proc p JOIN pg_namespace ns ON ns.oid = p.pronamespace

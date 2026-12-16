@@ -6,6 +6,7 @@
       "subscriptions": ["update", "upsert"]
     },
     "rpc": [
+      "store_subscription_bind_owner",
       "store_subscription_lookup",
       "webhook_event_insert",
       "webhook_event_outcome",
