@@ -283,8 +283,6 @@
   "@periodSummarySourceAbsent": {"description": "Period summary: a source entry explicitly marked as did not happen."},
   "periodSummaryHiddenNote": "Areas whose category is turned off in memory settings are not shown here.",
   "@periodSummaryHiddenNote": {"description": "Period summary: sensitive areas (health, finance) are hidden while their switch is off."},
-  "periodSummaryNearZero": "almost 0",
-  "@periodSummaryNearZero": {"description": "Period summary: a non-zero value too small to show with six decimals."},
   "brainInsightConfDays": "{n} days of data",
   "@brainInsightConfDays": {
     "description": "Number of matched days of data behind a relationship (n). Shown on the insight card.",

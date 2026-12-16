@@ -32,17 +32,15 @@ void main() {
     test('yalnız artımlılar toplanır', () {
       final r = reconcileMetric([
         MetricObservation(
-          value: 1,
-          kind: ObservationKind.increment,
-          provenance: Provenance.userStated,
-          at: morning,
-        ),
+            value: 1,
+            kind: ObservationKind.increment,
+            provenance: Provenance.userStated,
+            at: morning),
         MetricObservation(
-          value: 1.5,
-          kind: ObservationKind.increment,
-          provenance: Provenance.userStated,
-          at: noon,
-        ),
+            value: 1.5,
+            kind: ObservationKind.increment,
+            provenance: Provenance.userStated,
+            at: noon),
       ]);
       expect(r.value, 2.5);
       expect(r.needsConfirmation, isFalse);
@@ -51,17 +49,15 @@ void main() {
     test('toplam < artımlı-toplam → ÇAKIŞMA, kullanıcı onayı', () {
       final r = reconcileMetric([
         MetricObservation(
-          value: 3,
-          kind: ObservationKind.increment,
-          provenance: Provenance.userStated,
-          at: morning,
-        ),
+            value: 3,
+            kind: ObservationKind.increment,
+            provenance: Provenance.userStated,
+            at: morning),
         MetricObservation(
-          value: 2,
-          kind: ObservationKind.total,
-          provenance: Provenance.aiInferred,
-          at: evening,
-        ),
+            value: 2,
+            kind: ObservationKind.total,
+            provenance: Provenance.aiInferred,
+            at: evening),
       ]);
       expect(r.needsConfirmation, isTrue);
     });
@@ -69,17 +65,15 @@ void main() {
     test('survivorship: manuel-onaylı toplam, ses-toplamı yener', () {
       final r = reconcileMetric([
         MetricObservation(
-          value: 2,
-          kind: ObservationKind.total,
-          provenance: Provenance.aiInferred, // ses
-          at: noon,
-        ),
+            value: 2,
+            kind: ObservationKind.total,
+            provenance: Provenance.aiInferred, // ses
+            at: noon),
         MetricObservation(
-          value: 3,
-          kind: ObservationKind.total,
-          provenance: Provenance.userStated, // manuel onay (daha yetkili)
-          at: morning,
-        ),
+            value: 3,
+            kind: ObservationKind.total,
+            provenance: Provenance.userStated, // manuel onay (daha yetkili)
+            at: morning),
       ]);
       expect(r.value, 3); // daha erken olsa da manuel kazanır
       expect(r.needsConfirmation, isFalse);
@@ -88,17 +82,15 @@ void main() {
     test('temkinli dedup: 60sn içinde birebir aynı = tek olay', () {
       final r = reconcileMetric([
         MetricObservation(
-          value: 2,
-          kind: ObservationKind.increment,
-          provenance: Provenance.userStated,
-          at: noon,
-        ),
+            value: 2,
+            kind: ObservationKind.increment,
+            provenance: Provenance.userStated,
+            at: noon),
         MetricObservation(
-          value: 2,
-          kind: ObservationKind.increment,
-          provenance: Provenance.userStated,
-          at: noon.add(const Duration(seconds: 20)),
-        ),
+            value: 2,
+            kind: ObservationKind.increment,
+            provenance: Provenance.userStated,
+            at: noon.add(const Duration(seconds: 20))),
       ]);
       expect(r.value, 2); // 4 DEĞİL — çift kayıt elendi
     });
@@ -106,17 +98,15 @@ void main() {
     test('aynı değer ama pencere dışında = iki ayrı olay (deduplenmez)', () {
       final r = reconcileMetric([
         MetricObservation(
-          value: 2,
-          kind: ObservationKind.increment,
-          provenance: Provenance.userStated,
-          at: morning,
-        ),
+            value: 2,
+            kind: ObservationKind.increment,
+            provenance: Provenance.userStated,
+            at: morning),
         MetricObservation(
-          value: 2,
-          kind: ObservationKind.increment,
-          provenance: Provenance.userStated,
-          at: evening,
-        ), // saatler sonra
+            value: 2,
+            kind: ObservationKind.increment,
+            provenance: Provenance.userStated,
+            at: evening), // saatler sonra
       ]);
       expect(r.value, 4);
     });
@@ -130,17 +120,15 @@ void main() {
     test('audit izi her zaman dolu (geri-alma/şeffaflık)', () {
       final r = reconcileMetric([
         MetricObservation(
-          value: 2,
-          kind: ObservationKind.increment,
-          provenance: Provenance.userStated,
-          at: noon,
-        ),
+            value: 2,
+            kind: ObservationKind.increment,
+            provenance: Provenance.userStated,
+            at: noon),
         MetricObservation(
-          value: 3,
-          kind: ObservationKind.total,
-          provenance: Provenance.aiInferred,
-          at: evening,
-        ),
+            value: 3,
+            kind: ObservationKind.total,
+            provenance: Provenance.aiInferred,
+            at: evening),
       ]);
       expect(r.audit, isNotEmpty);
     });

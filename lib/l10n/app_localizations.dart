@@ -1035,12 +1035,6 @@ abstract class AppLocalizations {
   /// **'Areas whose category is turned off in memory settings are not shown here.'**
   String get periodSummaryHiddenNote;
 
-  /// Period summary: a non-zero value too small to show with six decimals.
-  ///
-  /// In en, this message translates to:
-  /// **'almost 0'**
-  String get periodSummaryNearZero;
-
   /// Number of matched days of data behind a relationship (n). Shown on the insight card.
   ///
   /// In en, this message translates to:

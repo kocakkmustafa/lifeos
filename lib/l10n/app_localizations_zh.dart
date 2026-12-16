@@ -550,9 +550,6 @@ class AppLocalizationsZh extends AppLocalizations {
       'Areas whose category is turned off in memory settings are not shown here.';
 
   @override
-  String get periodSummaryNearZero => 'almost 0';
-
-  @override
   String brainInsightConfDays(Object n) {
     return '$n天数据';
   }
@@ -15717,9 +15714,6 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   @override
   String get periodSummaryHiddenNote =>
       'Areas whose category is turned off in memory settings are not shown here.';
-
-  @override
-  String get periodSummaryNearZero => 'almost 0';
 
   @override
   String brainInsightConfDays(Object n) {

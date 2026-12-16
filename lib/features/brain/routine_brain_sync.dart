@@ -72,9 +72,7 @@ class RoutineBrainSync {
       );
 
       await brain.repo.upsertCell(cell);
-      await brain.indexAndLink(
-        cell,
-      ); // model yoksa no-op (deterministik akış sürer)
+      await brain.indexAndLink(cell); // model yoksa no-op (deterministik akış sürer)
       return cell;
     } catch (_) {
       return null; // köprü ASLA rutin tamamlama akışını bozmaz

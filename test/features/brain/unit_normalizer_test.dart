@@ -4,10 +4,7 @@ import 'package:lifeos/features/brain/domain/unit_normalizer.dart';
 void main() {
   group('normalizeQuantity — sıvı (L)', () {
     test('"2 bardak su" → 0.5 L (2 × 0.25)', () {
-      expect(
-        normalizeQuantity('2 bardak su'),
-        const NormalizedQuantity(0.5, 'L'),
-      );
+      expect(normalizeQuantity('2 bardak su'), const NormalizedQuantity(0.5, 'L'));
     });
 
     test('"yarım bardak" → 0.125 L', () {
@@ -18,10 +15,7 @@ void main() {
     });
 
     test('"yarım litre" → 0.5 L (özel kalıp, çarpan değil)', () {
-      expect(
-        normalizeQuantity('yarım litre'),
-        const NormalizedQuantity(0.5, 'L'),
-      );
+      expect(normalizeQuantity('yarım litre'), const NormalizedQuantity(0.5, 'L'));
     });
 
     test('"500 ml" → 0.5 L', () {
@@ -29,17 +23,11 @@ void main() {
     });
 
     test('"2,5 litre" → 2.5 L (virgül ondalık)', () {
-      expect(
-        normalizeQuantity('2,5 litre'),
-        const NormalizedQuantity(2.5, 'L'),
-      );
+      expect(normalizeQuantity('2,5 litre'), const NormalizedQuantity(2.5, 'L'));
     });
 
     test('"3 litre su" → 3.0 L (nokta/düz sayı)', () {
-      expect(
-        normalizeQuantity('3 litre su'),
-        const NormalizedQuantity(3.0, 'L'),
-      );
+      expect(normalizeQuantity('3 litre su'), const NormalizedQuantity(3.0, 'L'));
     });
 
     test('"şişe su" → 0.5 L (sayısız varsayılan)', () {
@@ -53,24 +41,15 @@ void main() {
 
   group('normalizeQuantity — süre (min)', () {
     test('"30 dakika" → 30 min', () {
-      expect(
-        normalizeQuantity('30 dakika'),
-        const NormalizedQuantity(30, 'min'),
-      );
+      expect(normalizeQuantity('30 dakika'), const NormalizedQuantity(30, 'min'));
     });
 
     test('"yarım saat" → 30 min (özel kalıp)', () {
-      expect(
-        normalizeQuantity('yarım saat'),
-        const NormalizedQuantity(30, 'min'),
-      );
+      expect(normalizeQuantity('yarım saat'), const NormalizedQuantity(30, 'min'));
     });
 
     test('"1.5 saat" → 90 min (nokta ondalık × 60)', () {
-      expect(
-        normalizeQuantity('1.5 saat'),
-        const NormalizedQuantity(90, 'min'),
-      );
+      expect(normalizeQuantity('1.5 saat'), const NormalizedQuantity(90, 'min'));
     });
 
     test('"çeyrek saat" → 15 min (özel kalıp)', () {
@@ -118,10 +97,7 @@ void main() {
     });
 
     test('"12 tekrar" → 12 rep', () {
-      expect(
-        normalizeQuantity('12 tekrar'),
-        const NormalizedQuantity(12, 'rep'),
-      );
+      expect(normalizeQuantity('12 tekrar'), const NormalizedQuantity(12, 'rep'));
     });
 
     test('"500 kalori" → 500 kcal', () {
@@ -138,10 +114,7 @@ void main() {
 
   group('normalizeQuantity — kelime sayıları & ölçek', () {
     test('"iki bardak" → 0.5 L (kelime sayı)', () {
-      expect(
-        normalizeQuantity('iki bardak'),
-        const NormalizedQuantity(0.5, 'L'),
-      );
+      expect(normalizeQuantity('iki bardak'), const NormalizedQuantity(0.5, 'L'));
     });
 
     test('"bin adım" → 1000 steps (yalın bin)', () {
@@ -161,10 +134,7 @@ void main() {
 
   group('normalizeQuantity — büyük/küçük harf & boşluk', () {
     test('"30 DAKİKA" → 30 min (Türkçe büyük harf normalize)', () {
-      expect(
-        normalizeQuantity('30 DAKİKA'),
-        const NormalizedQuantity(30, 'min'),
-      );
+      expect(normalizeQuantity('30 DAKİKA'), const NormalizedQuantity(30, 'min'));
     });
 
     test('baş/son ve iç boşluklar normalize edilir', () {

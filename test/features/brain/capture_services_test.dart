@@ -20,9 +20,8 @@ void main() {
       expect(await s.current(), isNull);
       expect(await s.places(), isEmpty);
       expect(await s.visitsSince(DateTime(2026, 5, 1)), isEmpty);
-      await s.markPlace(
-        const PlaceMarker(id: 'gym', name: 'Salon', center: GeoPoint(41, 29)),
-      );
+      await s.markPlace(const PlaceMarker(
+          id: 'gym', name: 'Salon', center: GeoPoint(41, 29)));
     });
   });
 

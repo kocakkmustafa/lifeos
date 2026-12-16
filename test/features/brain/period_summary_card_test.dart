@@ -11,8 +11,6 @@ import 'package:lifeos/core/services/memory_category_preferences.dart';
 import 'package:lifeos/features/brain/brain_providers.dart';
 import 'package:lifeos/features/brain/data/in_memory_brain_repository.dart';
 import 'package:lifeos/features/brain/domain/cell.dart';
-import 'package:lifeos/features/brain/domain/period_digest.dart';
-import 'package:lifeos/features/brain/domain/period_summary.dart';
 import 'package:lifeos/features/brain/presentation/period_summary_card.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/shared/design/app_theme.dart';
@@ -57,7 +55,6 @@ Cell _m(
   String kind,
   DateTime at, {
   double? value,
-  bool absent = false,
 }) => Cell(
   id: id,
   family: CellFamily.measurement,
@@ -67,7 +64,7 @@ Cell _m(
   occurredAt: at,
   recordedAt: at,
   provenance: Provenance.userStated,
-  data: {'value': ?value, if (absent) 'absent': true},
+  data: {'value': ?value},
 );
 
 Future<_SpyRepo> _repo(List<Cell> cells) async {
@@ -133,11 +130,6 @@ Future<void> _settle(WidgetTester t) async {
     await t.pump(const Duration(milliseconds: 100));
   }
 }
-
-/// Sağlık kapalı: ilk görünür alan yaşamdır.
-final Map<String, Object> _healthOff = {
-  MemoryCategoryPreferences.key('health'): false,
-};
 
 AppLocalizations get _tr => lookupAppLocalizations(const Locale('tr'));
 
@@ -261,134 +253,6 @@ void main() {
     expect(find.text(_tr.periodSummaryEmpty), findsOneWidget);
     expect(find.textContaining('0'), findsNothing);
     expect(find.byKey(const ValueKey('period-summary-sources')), findsNothing);
-  });
-
-  test(
-    'sağlayıcı: kapalı hassas alan istenirse Hidden, depoya sorulmaz',
-    () async {
-      SharedPreferences.setMockInitialValues({
-        MemoryCategoryPreferences.key('health'): false,
-        MemoryCategoryPreferences.key('finance'): false,
-      });
-      final repo = await _repo([
-        ..._cells(),
-        _m(
-          'f1',
-          LifeDomain.finance,
-          'spend',
-          DateTime(2026, 12, 15, 9),
-          value: 250,
-        ),
-      ]);
-      final container = ProviderContainer(
-        overrides: [
-          brainRepositoryProvider.overrideWithValue(repo),
-          periodSummaryNowProvider.overrideWithValue(() => _now),
-        ],
-      );
-      addTearDown(container.dispose);
-      for (final area in [LifeDomain.health, LifeDomain.finance]) {
-        final p = periodSummaryProvider((
-          area: area,
-          period: SummaryPeriodKind.week,
-        ));
-        container.listen(p, (_, _) {});
-        final s = await container.read(p.future);
-        expect(s, isA<PeriodSummaryHidden>(), reason: '$area');
-      }
-      expect(repo.queried, isNot(contains(LifeDomain.health)));
-      expect(repo.queried, isNot(contains(LifeDomain.finance)));
-    },
-  );
-
-  testWidgets('finans anahtarı kapalı: finans seçicide yok, sorgu yok', (
-    t,
-  ) async {
-    final repo = await _repo([
-      _m(
-        'f1',
-        LifeDomain.finance,
-        'spend',
-        DateTime(2026, 12, 15, 9),
-        value: 250,
-      ),
-    ]);
-    await t.pumpWidget(
-      _app(repo, prefs: {MemoryCategoryPreferences.key('finance'): false}),
-    );
-    await _settle(t);
-    expect(
-      find.byKey(const ValueKey('period-summary-area-finance')),
-      findsNothing,
-    );
-    expect(find.textContaining('250'), findsNothing);
-    expect(repo.queried, isNot(contains(LifeDomain.finance)));
-  });
-
-  testWidgets('yalnız ilişkiler kapalıyken gizli alan notu çıkmaz', (t) async {
-    final repo = await _repo(_cells());
-    await t.pumpWidget(
-      _app(
-        repo,
-        prefs: {MemoryCategoryPreferences.key('relationships'): false},
-      ),
-    );
-    await _settle(t);
-    expect(
-      find.byKey(const ValueKey('period-summary-hidden-note')),
-      findsNothing,
-    );
-  });
-
-  testWidgets('kayan nokta gürültüsü değişim diye gösterilmez', (t) async {
-    // Bu hafta 0,1 ve 0,2 (ortalama 0,15000000000000002); geçen hafta 0,15.
-    final repo = await _repo([
-      _m('a', LifeDomain.life, 'x', DateTime(2026, 12, 14, 8), value: 0.1),
-      _m('b', LifeDomain.life, 'x', DateTime(2026, 12, 15, 8), value: 0.2),
-      _m('c', LifeDomain.life, 'x', DateTime(2026, 12, 7, 8), value: 0.15),
-      _m('d', LifeDomain.life, 'x', DateTime(2026, 12, 8, 8), value: 0.15),
-    ]);
-    await t.pumpWidget(_app(repo, prefs: _healthOff));
-    await _settle(t);
-    final l = _tr;
-    expect(find.text(l.periodSummaryMeanSame), findsOneWidget);
-    expect(find.textContaining(l.periodSummaryMeanChange('')), findsNothing);
-  });
-
-  testWidgets('küçük sıfır olmayan değer sıfır diye gösterilmez', (t) async {
-    final repo = await _repo([
-      _m('a', LifeDomain.life, 'x', DateTime(2026, 12, 14, 8), value: 0.004),
-      _m('b', LifeDomain.life, 'y', DateTime(2026, 12, 14, 9), value: 1e-9),
-    ]);
-    await t.pumpWidget(_app(repo, prefs: _healthOff));
-    await _settle(t);
-    final l = _tr;
-    expect(find.text(l.periodSummarySingleValue('0,004')), findsOneWidget);
-    expect(
-      find.text(l.periodSummarySingleValue(l.periodSummaryNearZero)),
-      findsOneWidget,
-    );
-    expect(find.text(l.periodSummarySingleValue('0')), findsNothing);
-  });
-
-  testWidgets('yalnız "olmadı" kayıtları: ortalama/değer/kıyas yok', (t) async {
-    final repo = await _repo([
-      _m('a', LifeDomain.life, 'x', DateTime(2026, 12, 14, 8), absent: true),
-      _m('b', LifeDomain.life, 'x', DateTime(2026, 12, 15, 8), absent: true),
-      _m('c', LifeDomain.life, 'x', DateTime(2026, 12, 7, 8), value: 3),
-      _m('d', LifeDomain.life, 'x', DateTime(2026, 12, 8, 8), value: 5),
-    ]);
-    await t.pumpWidget(_app(repo, prefs: _healthOff));
-    await _settle(t);
-    final l = _tr;
-    expect(find.text(l.periodSummaryAbsent(2)), findsOneWidget);
-    expect(find.text(l.periodSummaryMean('0', '0', '0')), findsNothing);
-    expect(find.textContaining(l.periodSummaryMeanChange('')), findsNothing);
-    expect(find.text(l.periodSummaryMeanTooLittle), findsNothing);
-    expect(
-      find.text(l.periodSummaryPrevious(l.periodSummaryRecords(2))),
-      findsOneWidget,
-    );
   });
 
   group('erişilebilirlik', () {

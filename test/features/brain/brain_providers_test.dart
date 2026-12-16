@@ -18,12 +18,6 @@ void main() {
   test('aynı container içinde repo singleton (cache)', () {
     final c = ProviderContainer();
     addTearDown(c.dispose);
-    expect(
-      identical(
-        c.read(brainRepositoryProvider),
-        c.read(brainRepositoryProvider),
-      ),
-      isTrue,
-    );
+    expect(identical(c.read(brainRepositoryProvider), c.read(brainRepositoryProvider)), isTrue);
   });
 }

@@ -10,13 +10,11 @@ import 'package:flutter_test/flutter_test.dart';
 // checks in fresh processes instead of faking timestamps or the conversion.
 void main() {
   final config = File('.dart_tool/package_config.json').absolute;
-  final packages =
-      (jsonDecode(config.readAsStringSync())
-              as Map<String, dynamic>)['packages']
-          as List<dynamic>;
+  final packages = (jsonDecode(config.readAsStringSync())
+      as Map<String, dynamic>)['packages'] as List<dynamic>;
   final flutter = packages.cast<Map<String, dynamic>>().singleWhere(
-    (entry) => entry['name'] == 'flutter',
-  );
+        (entry) => entry['name'] == 'flutter',
+      );
   final sdk = Directory.fromUri(
     config.uri.resolve(flutter['rootUri'] as String),
   ).parent.parent;
@@ -26,24 +24,20 @@ void main() {
   for (final zone in {'UTC': 0, 'Etc/GMT-3': 3, 'Etc/GMT+5': -5}.entries) {
     test('local insight day survives Drift roundtrip in ${zone.key}', () async {
       final runId = '$pid-${zone.key}-${DateTime.now().microsecondsSinceEpoch}';
-      final process = await Process.start(
-        'python3',
-        [
-          'test/fixtures/run_owned_timezone_case.py',
-          dart,
-          runner,
-          'test',
-          '--no-pub',
-          '--concurrency=1',
-          '--reporter=expanded',
-          'test/fixtures/brain_insight_local_day_case.dart',
-        ],
-        environment: {
-          'LIFEOS_TEST_RUN_ID': runId,
-          'TZ': zone.key,
-          'LIFEOS_TEST_OFFSET_HOURS': '${zone.value}',
-        },
-      );
+      final process = await Process.start('python3', [
+        'test/fixtures/run_owned_timezone_case.py',
+        dart,
+        runner,
+        'test',
+        '--no-pub',
+        '--concurrency=1',
+        '--reporter=expanded',
+        'test/fixtures/brain_insight_local_day_case.dart',
+      ], environment: {
+        'LIFEOS_TEST_RUN_ID': runId,
+        'TZ': zone.key,
+        'LIFEOS_TEST_OFFSET_HOURS': '${zone.value}',
+      });
       final stdout = process.stdout.transform(utf8.decoder).join();
       final stderr = process.stderr.transform(utf8.decoder).join();
       final exit = process.exitCode;
@@ -58,12 +52,11 @@ void main() {
         // ignore: avoid_print
         print(output);
         expect(code, 0, reason: '${zone.key}:\n$output');
-        final line = output
-            .split('\n')
-            .singleWhere((line) => line.startsWith('LIFEOS_GROUP_TERMINAL='));
-        final receipt =
-            jsonDecode(line.substring('LIFEOS_GROUP_TERMINAL='.length))
-                as Map<String, dynamic>;
+        final line = output.split('\n').singleWhere(
+              (line) => line.startsWith('LIFEOS_GROUP_TERMINAL='),
+            );
+        final receipt = jsonDecode(line.substring('LIFEOS_GROUP_TERMINAL='.length))
+            as Map<String, dynamic>;
         expect(receipt['run_id'], runId);
         expect(receipt['leader'], process.pid);
         expect(receipt['pgid'], process.pid);
