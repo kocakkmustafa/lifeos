@@ -11,6 +11,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/l10n/app_localizations_de.dart';
+import 'package:lifeos/l10n/app_localizations_tr.dart';
 import 'package:lifeos/shared/design/life_strings.dart';
 import 'package:lifeos/shared/design/life_strings_ben_a.dart';
 import 'package:lifeos/shared/design/life_strings_ben_b.dart';
@@ -122,8 +123,11 @@ void main() {
 
   test('wrapper reads the given localization (generated l10n)', () {
     final de = _getters(LifeStrings(false, AppLocalizationsDe()));
+    // Bayrak EN derken verilen TR yerelleştirmesi kazanır: `loc` yolu gerçek.
+    final trLoc = _getters(LifeStrings(false, AppLocalizationsTr()));
     for (final k in _old.keys) {
       expect(de[k], arbs['de']![k], reason: k);
+      expect(trLoc[k], _old[k]!.$1, reason: k);
     }
   });
 
@@ -132,7 +136,7 @@ void main() {
       final src = File(
         'lib/shared/design/life_strings_ben_$f.dart',
       ).readAsStringSync();
-      expect(src.contains(RegExp(r'\btr \?')), isFalse, reason: 'ben_$f');
+      expect(src.contains(RegExp(r'\btr\s*\?')), isFalse, reason: 'ben_$f');
     }
   });
 
