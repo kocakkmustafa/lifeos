@@ -120,8 +120,8 @@ Future<InMemoryBrainRepository> _repoFrom(
 }
 
 void main() {
-  // S = 1000: eski/yeni oranlar aynı serilerde eşlenik ölçülür; S = 300'de
-  // eşlenik fark gürültüsü (≈ ±0.015) +0.02 payını aşabiliyordu.
+  // S = 1000: eski/yeni oranlar aynı serilerde eşlenik ölçülür (fark sd
+  // ≈ 0.01; eşlenik pay aşağıda 0.04).
   const scans = 1000;
   const days = 42;
   final tol = 0.10 + 3 * math.sqrt(0.09 / scans);
