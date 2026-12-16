@@ -74,7 +74,9 @@ BEGIN
     IF SQLSTATE <> p_state THEN
       RAISE EXCEPTION 'expected SQLSTATE % but got % (%): %', p_state, SQLSTATE, m, p_sql;
     END IF;
-    IF p_forbidden <> '' AND position(p_forbidden IN concat_ws(' ', m, d, h)) > 0 THEN
+    -- (values shorter than 8 characters, such as '' or a blank, are not looked
+    -- for: they would match ordinary words of the message)
+    IF length(p_forbidden) >= 8 AND position(p_forbidden IN concat_ws(' ', m, d, h)) > 0 THEN
       RAISE EXCEPTION 'the error text of SQLSTATE % repeats the proof', p_state;
     END IF;
     RETURN;
@@ -140,6 +142,13 @@ BEGIN
   -- The proof variable is never interpolated into a RAISE.
   IF f.prosrc ~* 'raise[^;]*v_proof' THEN
     RAISE EXCEPTION 'guard raises with the proof in its text';
+  END IF;
+  -- The per-account lock is taken before the first read of the table (no
+  -- single-transaction file can run two rotations at once, so the order of the
+  -- source is what is pinned here).
+  IF position('pg_advisory_xact_lock' IN f.prosrc) = 0
+     OR position('pg_advisory_xact_lock' IN f.prosrc) > position('from public.sync_recovery_wrappers' IN f.prosrc) THEN
+    RAISE EXCEPTION 'guard reads the table before taking the per-account lock';
   END IF;
   -- Still the one row trigger, enabled, before INSERT OR UPDATE.
   IF (SELECT count(*) FROM pg_trigger t
@@ -215,7 +224,7 @@ BEGIN
     left(p2, 42) || '+', left(p2, 42) || '/', left(p2, 21) || '=' || right(p2, 21),
     left(p2, 42) || 'é', repeat('!', 43), repeat('A', 4096)]
   LOOP
-    PERFORM _sp_probe.denied(_sp_probe.ins(_sp_probe.tuple(3, _sp_probe.verifier('a3'), bad)), '28000');
+    PERFORM _sp_probe.denied(_sp_probe.ins(_sp_probe.tuple(3, _sp_probe.verifier('a3'), bad)), '28000', bad);
   END LOOP;
   SELECT count(*) INTO n FROM public.sync_recovery_wrappers;
   IF n <> 2 THEN RAISE EXCEPTION 'K4: a refused proof left a row behind (% rows)', n; END IF;
@@ -308,13 +317,19 @@ BEGIN
   PERFORM _sp_probe.denied(_sp_probe.ins(_sp_probe.tuple(2, _sp_probe.verifier('b2'), translate(kat_proof, '-_', '+/'))), '28000');
   PERFORM _sp_probe.denied(_sp_probe.ins(_sp_probe.tuple(2, _sp_probe.verifier('b2'), _sp_probe.proof('a8'))), '28000');
   PERFORM _sp_probe.denied(_sp_probe.ins(_sp_probe.tuple(2, _sp_probe.verifier('b2'), 'AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8')), '28000');
-  PERFORM _sp_probe.ok(_sp_probe.ins(_sp_probe.tuple(2, _sp_probe.verifier('b2'), kat_proof)));
+  -- Generation 2 carries pair 1's verifier, so pair 1's proof proves it below.
+  PERFORM _sp_probe.ok(_sp_probe.ins(_sp_probe.tuple(2, 'a-JzinMOVfsbIbYAeEGWtOQh0MMXw1ps3Q67Z8i_MK4', kat_proof)));
   SELECT * INTO s FROM public.sync_recovery_wrappers WHERE generation = 2;
   IF s.rotation_proof_b64 IS NOT NULL THEN RAISE EXCEPTION 'pair 2: the proof is stored'; END IF;
+  -- Pinned behaviour: decode() ignores the two unused bits of the last
+  -- character, so "...Hh9" spells the same 32 bytes as pair 1's "...Hh8" and is
+  -- the same proof (a different value in that position, "...Hg8", is not).
+  PERFORM _sp_probe.denied(_sp_probe.ins(_sp_probe.tuple(3, _sp_probe.verifier('b3'), 'AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHg8')), '28000');
+  PERFORM _sp_probe.ok(_sp_probe.ins(_sp_probe.tuple(3, _sp_probe.verifier('b3'), 'AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh9')));
 END
 $user_b$;
 RESET ROLE;
-\echo 'PASS FORGED OWNER + KAT through the guard: another account is refused (42501 / 55000 / 22023); pair 2 accepted'
+\echo 'PASS FORGED OWNER + KAT through the guard: another account is refused (42501 / 55000 / 22023); pairs 1 and 2 accepted'
 
 -- ------------------------------ user C: K3 (predecessor without a verifier)
 SET LOCAL ROLE authenticated;
@@ -354,8 +369,8 @@ BEGIN
   IF (SELECT array_agg(c ORDER BY u) FROM (
         SELECT user_id u, count(*) c FROM public.sync_recovery_wrappers
          WHERE user_id::text LIKE '92130000-%' GROUP BY user_id) t)
-     IS DISTINCT FROM ARRAY[8, 2, 3]::bigint[] THEN
-    RAISE EXCEPTION 'row counts of the three accounts are not 8, 2, 3';
+     IS DISTINCT FROM ARRAY[8, 3, 3]::bigint[] THEN
+    RAISE EXCEPTION 'row counts of the three accounts are not 8, 3, 3';
   END IF;
   IF NOT EXISTS (SELECT 1 FROM public.sync_recovery_wrappers
                   WHERE user_id = '92130000-0000-0000-0000-0000000000a3' AND generation = 1
