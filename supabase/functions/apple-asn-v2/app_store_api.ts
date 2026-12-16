@@ -4,7 +4,7 @@
 // The ES256 API key is read by the CALLER from an environment variable and
 // passed in; this file never logs or stores it. Responses are returned as-is:
 // the signed JWS inside them is verified by verify.ts, not trusted here.
-import * as jose from "https://deno.land/x/jose@v5.9.6/index.ts";
+import * as jose from "npm:jose@5.9.6";
 import { storeTimeout } from "../_shared/store_http.ts";
 
 export type AppleApiEnvironment = "Sandbox" | "Production";
