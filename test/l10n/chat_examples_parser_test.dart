@@ -8,11 +8,11 @@ import 'package:lifeos/domain/capture/capture_candidate_parser.dart';
 import 'package:lifeos/domain/compute/quick_capture_parser.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
 
-/// YENİ-69 (b): örnek tutarların para birimi dile uygun. Ayrıştırıcı yalnız
-/// TRY/USD/EUR tanıdığından ¥/₩/₹/R$/Rp/zł/元 dillerinde örnek TL kalır
-/// (YENİ-70). es-419 ve ar: "$" (bölgede ortak gösterim; uygulamanın
-/// varsayılan profil para birimi de USD). es ve pt, es-419 ve pt-BR'nin
-/// birebir türetilmiş takma adlarıdır (shipped_locales_test); onları izler.
+/// YENİ-69 (b) + YENİ-70a: örnek tutarların para birimi dile uygun.
+/// es-419 ve ar: "$" (bölgede ortak gösterim; uygulamanın varsayılan profil
+/// para birimi de USD). es ve pt, es-419 ve pt-BR'nin birebir türetilmiş
+/// takma adlarıdır (shipped_locales_test); onları izler. ja "¥" belirsizdir
+/// (JPY/CNY): JPY profiliyle JPY'dir.
 const _exampleCurrency = <String, String>{
   'en': 'USD',
   'es-419': 'USD',
@@ -21,6 +21,15 @@ const _exampleCurrency = <String, String>{
   'de': 'EUR',
   'fr': 'EUR',
   'it': 'EUR',
+  'ja': 'JPY',
+  'ko': 'KRW',
+  'hi': 'INR',
+  'zh': 'CNY',
+  'zh-Hans': 'CNY',
+  'pt-BR': 'BRL',
+  'pt': 'BRL',
+  'id': 'IDR',
+  'pl': 'PLN',
 };
 
 void main() {
@@ -33,8 +42,21 @@ void main() {
 
     test('örnek tutarların para birimi dile uygun: $tag', () {
       final want = _exampleCurrency[tag] ?? 'TRY';
-      expect(captureExplicitCurrencyCode(t.chatExampleExpense), want);
-      expect(captureExplicitCurrencyCode(t.chatExampleIncome), want);
+      for (final text in [t.chatExampleExpense, t.chatExampleIncome]) {
+        expect(
+          captureExplicitCurrencyCode(text, profileCurrency: want),
+          want,
+          reason: '$tag "$text"',
+        );
+        // Profil birimiyle kaydedilebilir, başka birimle reddedilir.
+        final entry = parseQuickCapture(text).single;
+        expect(captureCurrencyMatches(entry, want), isTrue, reason: text);
+        expect(
+          captureCurrencyMatches(entry, want == 'TRY' ? 'USD' : 'TRY'),
+          isFalse,
+          reason: text,
+        );
+      }
     });
 
     // Dürüst not: gider örneği, çevrilmiş kelime anlaşıldığı için değil,
