@@ -1,6 +1,8 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hive_ce/hive.dart';
 import 'package:lifeos/core/services/memory_facts_service.dart';
+import 'package:lifeos/core/services/scope_service.dart';
 import 'package:lifeos/core/storage/legacy_scope_claim.dart';
 
 class _Box extends Fake implements Box<Map> {
@@ -133,6 +135,66 @@ void main() {
     expect(svc.all(), isEmpty);
     await svc.add(content: 'new');
     expect(box.data.containsKey('legacy-2'), isTrue);
+  });
+
+  test('guest edits legacy rows in place and never adopts them; the first '
+      'account then claims them', () async {
+    box.data['legacy-1'] = {
+      'id': 'legacy-1',
+      'content': 'old row',
+      'addedAt': '2026-01-01T00:00:00Z',
+    };
+    scope = 'guest';
+    legacyOwner = 'guest';
+    expect(svc.all().single.content, 'old row');
+    expect(await svc.edit('legacy-1', 'edited by guest'), isTrue);
+    expect((await svc.topForPrompt()).single.id, 'legacy-1');
+    await svc.purgeExpiredDeletions();
+    await svc.add(content: 'written by guest');
+    // Still under the plain key: nothing was moved to `guest::`.
+    expect(box.data.keys.where((k) => !k.startsWith('guest::')), ['legacy-1']);
+    expect(box.data.containsKey('guest::legacy-1'), isFalse);
+    expect(box.data['legacy-1']!['content'], 'edited by guest');
+    // The first account appears: the rule names it, it sees and adopts the row.
+    scope = 'A';
+    legacyOwner = 'A';
+    expect(svc.all().single.content, 'edited by guest');
+    expect(await svc.delete('legacy-1'), isTrue);
+    expect(box.data.containsKey('legacy-1'), isFalse);
+    expect(box.data.containsKey('A::legacy-1'), isTrue);
+  });
+
+  test('guest can delete a legacy row in place', () async {
+    box.data['legacy-1'] = {
+      'id': 'legacy-1',
+      'content': 'old row',
+      'addedAt': '2026-01-01T00:00:00Z',
+    };
+    scope = 'guest';
+    legacyOwner = 'guest';
+    expect(await svc.delete('legacy-1'), isTrue);
+    expect(svc.all(), isEmpty);
+    expect(box.data.keys, ['legacy-1']);
+    expect(box.data['legacy-1']!['deleted'], isTrue);
+  });
+
+  test('the facts list is rebuilt on an account switch', () async {
+    addTearDown(() => ScopeService.setCurrentUserId(null));
+    ScopeService.setCurrentUserId('user-a');
+    final container = ProviderContainer(
+      overrides: [
+        memoryFactsServiceProvider.overrideWithValue(
+          MemoryFactsService.forTesting(() => box, legacyOwner: (_) => null),
+        ),
+      ],
+    );
+    addTearDown(container.dispose);
+    await container.read(memoryFactsServiceProvider).add(content: 'A tea');
+    expect(container.read(memoryFactsProvider).single.content, 'A tea');
+    ScopeService.setCurrentUserId('user-b');
+    expect(container.read(memoryFactsProvider), isEmpty);
+    ScopeService.setCurrentUserId('user-a');
+    expect(container.read(memoryFactsProvider).single.content, 'A tea');
   });
 
   group('LegacyScopeClaim.decide', () {

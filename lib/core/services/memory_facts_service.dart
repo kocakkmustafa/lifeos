@@ -78,9 +78,27 @@ class MemoryFactsService {
     return out;
   }
 
+  /// Key under which [scope] reads and writes the row [id]: `<scope>::<id>`,
+  /// or the plain legacy key while the guest area still holds that row
+  /// unadopted (see [_adoptLegacy]).
+  String _rowKey(Box<Map> box, String scope, String id) {
+    final scoped = _key(scope, id);
+    if (scope != ScopeService.guestScope || box.containsKey(scoped)) {
+      return scoped;
+    }
+    final legacy = box.get(id);
+    if (legacy == null || legacy['id'] != id) return scoped;
+    return _legacyOwnerOf(scope) == scope ? id : scoped;
+  }
+
   /// Moves this scope's claimed legacy rows to `<scope>::<id>` (once). A
   /// scoped row that already exists wins; the legacy row is then dropped.
+  ///
+  /// The guest area never adopts: its claim is not final (the first account
+  /// that appears claims the legacy rows), so the guest reads and edits them
+  /// in place ([_rowKey]) and they stay claimable.
   Future<void> _adoptLegacy(Box<Map> box, String scope) async {
+    if (scope == ScopeService.guestScope) return;
     if (_legacyOwnerOf(scope) != scope) return;
     for (final key in box.keys.toList()) {
       if (key is! String) continue;
@@ -157,11 +175,14 @@ class MemoryFactsService {
     final scope = _scope();
     if (box == null || scope == null) return const [];
     await _adoptLegacy(box, scope);
-    final picked = all().take(limit ?? promptInjectionLimit).toList();
+    final picked = _activeFacts(
+      box,
+      scope,
+    ).take(limit ?? promptInjectionLimit).toList();
     final now = DateTime.now().toIso8601String();
     for (final fact in picked) {
       await box.put(
-        _key(scope, fact.id),
+        _rowKey(box, scope, fact.id),
         fact.copyWith(lastUsedAt: now).toMap(),
       );
     }
@@ -199,7 +220,7 @@ class MemoryFactsService {
               .toDouble(),
           category: existing.category ?? category,
         );
-        await box.put(_key(scope, existing.id), merged.toMap());
+        await box.put(_rowKey(box, scope, existing.id), merged.toMap());
         await _maybeEvict(box, scope, keepId: existing.id);
         return merged;
       }
@@ -212,7 +233,7 @@ class MemoryFactsService {
       confidence: confidence,
       addedAt: DateTime.now().toIso8601String(),
     );
-    await box.put(_key(scope, fact.id), fact.toMap());
+    await box.put(_rowKey(box, scope, fact.id), fact.toMap());
     // Never evict an existing fact before the new write is confirmed.
     // These are sequential writes, not a transaction: if eviction fails,
     // the new fact may exist above the cap and the error must propagate.
@@ -229,11 +250,11 @@ class MemoryFactsService {
     final scope = _scope();
     if (box == null || scope == null) return false;
     await _adoptLegacy(box, scope);
-    final raw = box.get(_key(scope, id));
+    final raw = box.get(_rowKey(box, scope, id));
     if (raw == null) return false;
     final existing = MemoryFact.fromMap(raw);
     if (existing.deleted) return false;
-    await box.put(_key(scope, id), _tombstone(existing).toMap());
+    await box.put(_rowKey(box, scope, id), _tombstone(existing).toMap());
     return true;
   });
 
@@ -282,16 +303,19 @@ class MemoryFactsService {
       }
     }
     for (final fact in toMark) {
-      await box.put(_key(scope, fact.id), fact.toRejectionMarker().toMap());
+      await box.put(
+        _rowKey(box, scope, fact.id),
+        fact.toRejectionMarker().toMap(),
+      );
     }
     for (final fact in toStamp) {
       await box.put(
-        _key(scope, fact.id),
+        _rowKey(box, scope, fact.id),
         fact.copyWith(deletedAt: now.toIso8601String()).toMap(),
       );
     }
     for (final id in toRemove) {
-      await box.delete(_key(scope, id));
+      await box.delete(_rowKey(box, scope, id));
     }
     return toRemove.length;
   });
@@ -306,8 +330,9 @@ class MemoryFactsService {
   Future<int?> purgeIfDue({DateTime? now}) {
     final running = _purgeInFlight;
     if (running != null) return running;
-    final run = _purgeIfDue(now ?? DateTime.now())
-        .whenComplete(() => _purgeInFlight = null);
+    final run = _purgeIfDue(
+      now ?? DateTime.now(),
+    ).whenComplete(() => _purgeInFlight = null);
     _purgeInFlight = run;
     return run;
   }
@@ -340,12 +365,15 @@ class MemoryFactsService {
     final scope = _scope();
     if (box == null || scope == null) return false;
     await _adoptLegacy(box, scope);
-    final raw = box.get(_key(scope, id));
+    final raw = box.get(_rowKey(box, scope, id));
     if (raw == null) return false;
     final existing = MemoryFact.fromMap(raw);
     // A tombstone or rejection marker never gets content back.
     if (existing.deleted) return false;
-    await box.put(_key(scope, id), existing.copyWith(content: trimmed).toMap());
+    await box.put(
+      _rowKey(box, scope, id),
+      existing.copyWith(content: trimmed).toMap(),
+    );
     return true;
   });
 
@@ -371,7 +399,7 @@ class MemoryFactsService {
     for (final fact in derived) {
       assert(fact.isDerived, 'syncDerived only accepts derived facts');
       keep.add(fact.id);
-      final raw = box.get(_key(scope, fact.id));
+      final raw = box.get(_rowKey(box, scope, fact.id));
       if (raw != null) {
         final existing = MemoryFact.fromMap(raw);
         if (existing.deleted) continue; // kullanıcı reddetti
@@ -381,7 +409,7 @@ class MemoryFactsService {
           continue;
         }
         await box.put(
-          _key(scope, fact.id),
+          _rowKey(box, scope, fact.id),
           MemoryFact.fromMap({
             ...fact.toMap(),
             'addedAt': existing.addedAt,
@@ -389,7 +417,7 @@ class MemoryFactsService {
           }).toMap(),
         );
       } else {
-        await box.put(_key(scope, fact.id), fact.toMap());
+        await box.put(_rowKey(box, scope, fact.id), fact.toMap());
       }
       changes++;
     }
@@ -404,7 +432,7 @@ class MemoryFactsService {
           raw['id'],
     ];
     for (final id in stale) {
-      await box.delete(_key(scope, id as String));
+      await box.delete(_rowKey(box, scope, id as String));
       changes++;
     }
     return changes;
@@ -426,7 +454,7 @@ class MemoryFactsService {
           raw['id'],
     ];
     for (final id in ids) {
-      await box.delete(_key(scope, id as String));
+      await box.delete(_rowKey(box, scope, id as String));
     }
     return ids.length;
   });
@@ -441,7 +469,7 @@ class MemoryFactsService {
     await _adoptLegacy(box, scope);
     var n = 0;
     for (final fact in _activeFacts(box, scope)) {
-      await box.put(_key(scope, fact.id), _tombstone(fact).toMap());
+      await box.put(_rowKey(box, scope, fact.id), _tombstone(fact).toMap());
       n++;
     }
     return n;
@@ -471,7 +499,7 @@ class MemoryFactsService {
     for (final candidate in candidates.take(excess)) {
       // Not a user rejection: purged after the window, may be derived again.
       await box.put(
-        _key(scope, candidate.id),
+        _rowKey(box, scope, candidate.id),
         _tombstone(candidate).copyWith(evicted: true).toMap(),
       );
     }
@@ -485,6 +513,12 @@ final memoryFactsServiceProvider = Provider<MemoryFactsService>((_) {
 
 final memoryFactsProvider =
     StateNotifierProvider<MemoryFactsNotifier, List<MemoryFact>>((ref) {
+      // YENI-80a: the list and the notifier's pending-delete sets belong to
+      // one account. An account switch rebuilds the notifier, so the facts of
+      // the previous account never stay in memory or on screen.
+      void onScopeChange() => ref.invalidateSelf();
+      ScopeService.changes.addListener(onScopeChange);
+      ref.onDispose(() => ScopeService.changes.removeListener(onScopeChange));
       return MemoryFactsNotifier(ref.read(memoryFactsServiceProvider));
     });
 

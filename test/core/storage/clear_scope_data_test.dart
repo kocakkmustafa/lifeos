@@ -75,6 +75,31 @@ void main() {
     expect(box.keys, ['scope-b::2']);
   });
 
+  // YENI-80a: legacy memory facts (key == id) die with the account the
+  // legacy rule gave them to, and only with that one.
+  test('clears the legacy memory facts the scope claimed', () async {
+    final box = await EncryptedBoxOpener.open<Map>('ai_memory_facts');
+    await box.put('old-1', {'id': 'old-1', 'content': 'legacy'});
+    await box.put('guest::3', {'id': '3', 'content': 'g'});
+    await HiveService.writeAppMeta({
+      ...HiveService.readAppMeta()!,
+      'memoryLegacyClaim': {'owner': 'scope-a'},
+    });
+    await HiveService.clearScopeData('scope-b');
+    expect(box.keys, ['guest::3', 'old-1'], reason: 'another owner: kept');
+    await HiveService.clearScopeData('scope-a');
+    expect(box.keys, ['guest::3']);
+  });
+
+  test('legacy memory facts that nobody owns are kept', () async {
+    final box = await EncryptedBoxOpener.open<Map>('ai_memory_facts');
+    await box.put('old-1', {'id': 'old-1', 'content': 'legacy'});
+    // Two account scopes are known: the rule hides the row from both.
+    await HiveService.clearScopeData('scope-a');
+    await HiveService.clearScopeData('scope-b');
+    expect(box.keys, ['old-1']);
+  });
+
   // LIFE-DEL-01: secure_settings closed is safe only when no file is on disk.
   test('closed secure_settings with a file on disk fails closed', () async {
     await HiveService.writeSecureSetting(
