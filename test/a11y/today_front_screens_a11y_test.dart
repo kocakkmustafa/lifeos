@@ -341,6 +341,69 @@ void main() {
     }
   });
 
+  // LIFE-019b (Üst kararı 2026-12-16, çip kararının aynı ilkesi): 5'li ruh hâli
+  // seçicisinde seçili yazı açık temada en az 4.5 karşıtlıkta; koyu temada
+  // yazı kendi renginde (çerçeve rengiyle aynı) kalır. Zemin hesabı çip
+  // testindeki gibi bgInset üstünde rengin %15'i.
+  for (final koyu in [false, true]) {
+    testWidgets(
+      'Ruh hâli: seçili seçici yazısı (${koyu ? 'koyu: renk aynı' : 'açık: en az 4.5'})',
+      (t) async {
+        final h = t.ensureSemantics();
+        try {
+          await _ekranlar['Ruh hâli']!(t, koyu: koyu, olcek: 1);
+          final zemin = (koyu ? LifePalette.dark : LifePalette.light).bgInset;
+          for (var mood = 1; mood <= 5; mood++) {
+            final hedef = find.byKey(ValueKey('mood-form-mood-$mood'));
+            await t.ensureVisible(hedef);
+            await t.tap(hedef);
+            await _bekle(t);
+            final yazi = t
+                .widget<Text>(
+                  find.descendant(
+                    of: hedef,
+                    matching: find.byWidgetPredicate(
+                      (w) =>
+                          w is Text &&
+                          w is! RichText &&
+                          w.data != null &&
+                          w.style?.fontSize == 10,
+                    ),
+                  ),
+                )
+                .style!
+                .color!;
+            final kutu = t.widget<AnimatedContainer>(
+              find.descendant(
+                of: hedef,
+                matching: find.byType(AnimatedContainer),
+              ),
+            );
+            final dekor = kutu.decoration! as BoxDecoration;
+            final cerceve = (dekor.border! as Border).top.color;
+            if (koyu) {
+              expect(yazi, cerceve, reason: 'mood $mood');
+              continue;
+            }
+            final arka = Color.alphaBlend(dekor.color!, zemin);
+            final a = yazi.computeLuminance();
+            final b = arka.computeLuminance();
+            final oran = (math.max(a, b) + 0.05) / (math.min(a, b) + 0.05);
+            expect(
+              oran,
+              greaterThanOrEqualTo(4.5),
+              reason: 'mood $mood: $oran',
+            );
+          }
+          await expectLater(t, meetsGuideline(stableTextContrastGuideline));
+        } finally {
+          await _bosalt(t);
+          h.dispose();
+        }
+      },
+    );
+  }
+
   for (final e in _ekranlar.entries) {
     for (final koyu in [false, true]) {
       group('${e.key} (${koyu ? 'koyu' : 'açık'})', () {
