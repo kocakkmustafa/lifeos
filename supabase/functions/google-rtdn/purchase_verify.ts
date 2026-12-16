@@ -41,13 +41,16 @@ export const GOOGLE_CLOCK_MARGIN_MS = 60_000;
 export const RESTORE_REPAIR_AFTER_MS = 10 * 60_000;
 
 /**
- * #585 P3: how far ahead of `now` a stored time is still trusted as fresh
- * (clock skew between the store, the database and this function). A time
- * further ahead is ignored for freshness; otherwise one implausible stamp
- * (the database accepts up to now + 1 day) would keep the row "fresh", and so
- * unrepairable by /verify, until that time passes.
+ * #585 P3: how far ahead of `now` a stored time is still trusted as fresh.
+ * Equal to the database's plausibility bound (`max_plausible = now() +
+ * interval '1 day'`, 20260821120000_distrust_stored_clock.sql): up to it the
+ * trigger still orders writes by the stored time, so a repair would be
+ * dropped silently while this route answered as if it had written; the row
+ * is reported as already bound instead. Beyond it the trigger ignores the
+ * stored time, so the row is repairable here too. Without this bound one
+ * implausible stamp kept the row "fresh" until that time passed.
  */
-export const RESTORE_FUTURE_SKEW_MS = 60 * 60_000;
+export const RESTORE_FUTURE_SKEW_MS = 24 * 60 * 60_000;
 
 export type ExistingGoogleRow = {
   user_id: string | null;
