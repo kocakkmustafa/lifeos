@@ -1912,6 +1912,126 @@ class AppLocalizationsTr extends AppLocalizations {
   String get educationTaskDetailTodayActivity => 'BUGÜNKÜ ETKİNLİK';
 
   @override
+  String get saglikStringsSleepDetail => 'Uyku ayrıntısı';
+
+  @override
+  String get saglikStringsWeek => 'Hafta';
+
+  @override
+  String get saglikStringsMonth => 'Ay';
+
+  @override
+  String saglikStringsSleepAvgLabel(int days) {
+    return 'Son $days gece · ortalama';
+  }
+
+  @override
+  String get saglikStringsSleepBest => 'En iyi';
+
+  @override
+  String get saglikStringsSleepShortest => 'En kısa';
+
+  @override
+  String saglikStringsSleepChartTitle(int days) {
+    return 'Son $days gece';
+  }
+
+  @override
+  String get saglikStringsSleepTarget7 => 'hedef 7 sa';
+
+  @override
+  String get saglikStringsLastNight => 'Dün gece';
+
+  @override
+  String get saglikStringsSleepTotal => 'Toplam uyku';
+
+  @override
+  String get saglikStringsSleepInBed => 'Yatakta';
+
+  @override
+  String get saglikStringsSleepAwake => 'Uyanık';
+
+  @override
+  String saglikStringsLastRecordOf(int day, int month) {
+    return 'Son kayıt · $day.$month';
+  }
+
+  @override
+  String get saglikStringsSleepEfficiency => 'Verimlilik';
+
+  @override
+  String get saglikStringsSleepEmpty =>
+      'Henüz uyku kaydı yok. Sohbette söyleyebilirsin.';
+
+  @override
+  String saglikStringsSleepInsightBelow(int pct) {
+    return 'Bu dönemde ortalama uykun hedefin %$pct altında.';
+  }
+
+  @override
+  String saglikStringsSleepInsightMeets(int nights) {
+    return '$nights kayıtlı gecenin ortalaması hedefin üzerinde.';
+  }
+
+  @override
+  String get saglikStringsHourUnit => 'sa';
+
+  @override
+  String get saglikStringsMinUnit => 'dk';
+
+  @override
+  String get saglikStringsNoData => 'Henüz veri yok.';
+
+  @override
+  String get saglikStringsStressFactors => 'Etkenler';
+
+  @override
+  String get saglikStringsStressNoInputsNote =>
+      'Skor yalnız cihazdan ve kayıtlardan gelen verilerle hesaplanır; eksik etkenler varsayılan değerle sayılır.';
+
+  @override
+  String get saglikStringsMedsTaken => 'Alındı';
+
+  @override
+  String get saglikStringsMedsPending => 'Bekliyor';
+
+  @override
+  String get saglikStringsMedsEmpty =>
+      'Bugün için ilaç ya da takviye planı yok.';
+
+  @override
+  String get saglikStringsMealsEmpty => 'Bugün için öğün planı yok.';
+
+  @override
+  String get saglikStringsWaterToday => 'Su · bugün';
+
+  @override
+  String get saglikStringsWaterEmpty => 'Bugün henüz su kaydı yok.';
+
+  @override
+  String get saglikStringsWaterLogs => 'Bugünün kayıtları';
+
+  @override
+  String saglikStringsWaterGoal(int ml) {
+    return 'Hedef $ml ml';
+  }
+
+  @override
+  String get saglikStringsWorkoutRest => 'Bugün dinlenme günü.';
+
+  @override
+  String get saglikStringsProgramToday => 'Bugünün programı';
+
+  @override
+  String get saglikStringsCardioEmpty => 'Bugün için kardiyo planı yok.';
+
+  @override
+  String get saglikStringsStretchEmpty => 'Bugün için esneme planı yok.';
+
+  @override
+  String get saglikStringsDone => 'Tamam';
+
+  @override
   String educationTaskDetailHistoryProgress(Object percent, Object minutes) {
     return '$percent% · $minutes dk çalışıldı';
   }
