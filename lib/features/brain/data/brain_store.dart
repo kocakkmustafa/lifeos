@@ -53,7 +53,10 @@ final class BrainStore {
         repo.clear();
         vectors.clear();
       },
-      legacyClaimant: legacyClaimant,
+      // An in-memory store holds no pre-stamping data, so there is nothing
+      // to hide: by default the asking session owns its unstamped cells. The
+      // persistent constructor above stays fail-closed (null: all hidden).
+      legacyClaimant: legacyClaimant ?? (owner) => owner,
     );
   }
 
