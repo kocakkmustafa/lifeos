@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lifeos/core/domain/lifestyle_activity.dart';
 import 'package:lifeos/core/storage/hive_service.dart';
 import 'package:lifeos/core/services/app_refresh.dart';
+import 'package:lifeos/data/repositories/lifestyle_gate_writer.dart';
 
 /// Reactive read-only provider for lifestyle activities.
 final lifestyleActivitiesProvider = Provider<List<LifestyleActivity>>((ref) {
@@ -22,15 +23,12 @@ final lifestyleActivitiesProvider = Provider<List<LifestyleActivity>>((ref) {
 
 /// Writer class for lifestyle CRUD – mirrors TrackerWriter / CategoryWriter.
 class LifestyleWriter {
-  static Future<void> addActivity(LifestyleActivity activity) async {
-    await HiveService.writeLifestyleActivity(activity.id, activity.toMap());
-  }
+  static Future<void> addActivity(LifestyleActivity activity) =>
+      LifestyleGateWriter.write(activity.id, activity.toMap());
 
-  static Future<void> updateActivity(LifestyleActivity activity) async {
-    await HiveService.writeLifestyleActivity(activity.id, activity.toMap());
-  }
+  static Future<void> updateActivity(LifestyleActivity activity) =>
+      LifestyleGateWriter.write(activity.id, activity.toMap());
 
-  static Future<void> deleteActivity(String id) async {
-    await HiveService.deleteLifestyleActivity(id);
-  }
+  static Future<void> deleteActivity(String id) =>
+      LifestyleGateWriter.delete(id);
 }

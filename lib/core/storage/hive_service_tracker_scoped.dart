@@ -29,6 +29,8 @@ abstract final class _TrackerScoped {
     'trackers' => HiveService._categoriesBox,
     'tracker_entries' => HiveService._entriesBox,
     'tracker_plans' => HiveService._plansBox,
+    // LIFE-099c2d: yaşam tarzı kutusu (etkinlik + `lf_<tarih>` faktörü).
+    'lifestyle' => HiveService._lifestyleBox,
     _ => throw ArgumentError.value(box, 'box', 'bilinmeyen izci kutusu'),
   };
 
@@ -50,12 +52,15 @@ abstract final class _TrackerScoped {
     Map<String, dynamic> stored,
   ) async {
     final b = _box(box);
-    final parent = box == 'trackers'
+    // Yaşam tarzı kutusu senkron/mezar taşı kapsamı dışı: eski yol da denetlemez.
+    final tracked = box != 'lifestyle';
+    final parent = box == 'trackers' || !tracked
         ? null
         : stored['trackerId'] ?? stored['categoryId'];
     // Mezar taşı HEDEF kapsamda okunur (oturum kapsamında değil): hesap
     // değişse de özgün hesabın kalıcı silmesi geri yazımı durdurur.
-    if (_erased(scope, id) || (parent is String && _erased(scope, parent))) {
+    if (tracked &&
+        (_erased(scope, id) || (parent is String && _erased(scope, parent)))) {
       throw PermanentlyErasedRecord(id);
     }
     await b.put(HiveService._scopedKey(scope, id), stored);

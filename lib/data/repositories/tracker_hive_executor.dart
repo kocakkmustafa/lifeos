@@ -45,6 +45,7 @@ class TrackerHiveExecutor implements StoreExecutor {
     'trackers',
     'tracker_entries',
     'tracker_plans',
+    'lifestyle', // LIFE-099c2d: yaşam tarzı kutusu (LifestyleGateWriter)
   };
 
   /// `'<kutu>/<kapsam>/<kimlik>'` hedefini üretir.
