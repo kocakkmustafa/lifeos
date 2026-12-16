@@ -13,7 +13,6 @@ import 'package:go_router/go_router.dart';
 import 'package:hive_ce/hive.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import 'package:lifeos/app/di/ai_gateway_providers.dart';
 import 'package:lifeos/core/database/database_provider.dart';
 import 'package:lifeos/core/security/encrypted_box_opener.dart';
 import 'package:lifeos/core/services/premium_service.dart';
