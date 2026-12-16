@@ -505,6 +505,78 @@ BEGIN
     RAISE EXCEPTION 'IMPLAUSIBLE CLOCK APPLIED: a payload we refuse to trust the timing of still overwrote a live subscription (status=%)', got;
   END IF;
 
+  -- YENİ-77: an owner conflict that is APPLIED (an entitlement-removing
+  -- status from another account) must not copy that account's raw store
+  -- payload onto the bound owner's row. The row is readable by its owner, and
+  -- the payload carries the other account's id (Apple appAccountToken, Google
+  -- obfuscatedExternalAccountId). The live path redacts on conflict; the
+  -- redrive only learns of the conflict here, in SQL. Reachable when the first
+  -- write failed transiently while the row was unowned and A bound it before
+  -- the replay.
+  INSERT INTO public.subscriptions (
+    user_id, store, product_id, tier, period, status,
+    original_transaction_id, store_event_at, raw_payload)
+  VALUES (uid, 'apple', 'pro_monthly', 'pro', 'monthly', 'active',
+          'otid-conflict-raw', '2026-08-20T10:00:00Z',
+          '{"owner": "kept"}'::jsonb);
+
+  INSERT INTO public.webhook_events (
+    store, event_id, user_id, original_transaction_id,
+    notification_type, outcome, redrive_payload)
+  VALUES ('apple', 'evt-conflict-raw', NULL, 'otid-conflict-raw', 'EXPIRED',
+          'error',
+          jsonb_build_object(
+            'user_id', uid2, 'store', 'apple', 'product_id', 'pro_monthly',
+            'tier', 'free', 'period', 'monthly', 'status', 'expired',
+            'original_transaction_id', 'otid-conflict-raw',
+            'store_event_at', '2026-08-20T18:00:00Z',
+            'raw_payload', jsonb_build_object(
+              'transactionInfo', jsonb_build_object(
+                'appAccountToken', upper(uid2::text)),
+              'renewalInfo', jsonb_build_object(
+                'appAccountToken', uid2::text))));
+
+  PERFORM public.redrive_failed_subscription_writes();
+
+  DECLARE
+    r public.subscriptions%ROWTYPE;
+  BEGIN
+    SELECT * INTO r FROM public.subscriptions
+     WHERE original_transaction_id = 'otid-conflict-raw';
+    -- The removal itself must still land (positive half of the 20261211 rule).
+    IF r.status IS DISTINCT FROM 'expired' OR r.user_id IS DISTINCT FROM uid THEN
+      RAISE EXCEPTION 'an entitlement-removing redrive under an owner conflict did not apply to the bound owner (status=% user_id=%)', r.status, r.user_id;
+    END IF;
+    IF position(lower(uid2::text) IN lower(r.raw_payload::text)) > 0 THEN
+      RAISE EXCEPTION 'OTHER ACCOUNT ID LEAKED: the redrive copied another account''s raw store payload onto the bound owner''s row under an owner conflict (raw_payload=%)', r.raw_payload;
+    END IF;
+    IF r.raw_payload IS DISTINCT FROM '{"owner": "kept"}'::jsonb THEN
+      RAISE EXCEPTION 'under an owner conflict the bound owner''s raw_payload must be kept as it was (raw_payload=%)', r.raw_payload;
+    END IF;
+  END;
+
+  -- ...and the SAME owner's replay still refreshes raw_payload (positive
+  -- control: the fix must not degrade into "never write raw_payload").
+  INSERT INTO public.webhook_events (
+    store, event_id, user_id, original_transaction_id,
+    notification_type, outcome, redrive_payload)
+  VALUES ('apple', 'evt-same-owner-raw', uid, 'otid-conflict-raw', 'DID_RENEW',
+          'error',
+          jsonb_build_object(
+            'user_id', uid, 'store', 'apple', 'product_id', 'pro_monthly',
+            'tier', 'pro', 'period', 'monthly', 'status', 'active',
+            'original_transaction_id', 'otid-conflict-raw',
+            'store_event_at', '2026-08-20T19:00:00Z',
+            'raw_payload', '{"owner": "refreshed"}'::jsonb));
+
+  PERFORM public.redrive_failed_subscription_writes();
+
+  IF (SELECT raw_payload FROM public.subscriptions
+       WHERE original_transaction_id = 'otid-conflict-raw')
+     IS DISTINCT FROM '{"owner": "refreshed"}'::jsonb THEN
+    RAISE EXCEPTION 'a same-owner redrive no longer refreshes raw_payload — the owner-conflict guard swallowed the normal path';
+  END IF;
+
   -- A drain that nothing calls drains nothing. This is the same defect the
   -- P0-05 review found in isEntitlementVerified — correct code, zero
   -- consumers — so the schedule is asserted, not assumed.
