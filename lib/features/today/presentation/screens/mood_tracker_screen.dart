@@ -781,9 +781,14 @@ class _MoodTrackerScreenState extends ConsumerState<_MoodTrackerBody>
                           : _saved
                               ? AppLocalizations.of(context)!.todaySaved
                               : AppLocalizations.of(context)!.todaySaveButton,
-                      style: LifeType.body(
-                        context,
-                      ).copyWith(fontWeight: FontWeight.w600),
+                      // LIFE-019b: düğmenin ön plan rengi (gövde yazısının koyu
+                      // mürekkebi accent zeminde 1.6:1 idi).
+                      style: LifeType.body(context).copyWith(
+                        fontWeight: FontWeight.w600,
+                        color: _saved
+                            ? LifePalette.of(context).inkSecondary
+                            : LifePalette.of(context).bgPrimary,
+                      ),
                     ),
                   ],
                 ),
