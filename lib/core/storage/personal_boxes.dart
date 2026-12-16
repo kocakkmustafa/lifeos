@@ -31,6 +31,8 @@ class PersonalBoxes {
         if (key is String && box.get(key)?['id'] == key) key,
     ];
     await box.deleteAll(keys);
+    // Erasure: the deleted rows must not linger in the append-only file.
+    if (keys.isNotEmpty) await box.compact();
     return keys.length;
   }
 
