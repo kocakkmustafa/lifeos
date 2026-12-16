@@ -12839,6 +12839,32 @@ class AppLocalizationsId extends AppLocalizations {
   String get financeManualResumeButton => 'Lanjutkan catatan';
 
   @override
+  String get settingsReauthTitle => 'Masuk lagi demi keamanan Anda';
+
+  @override
+  String get settingsReauthBody =>
+      'Untuk menghapus akun, login terakhir Anda harus dalam 10 menit terakhir. Masuk lagi dengan akun ini. Akun Anda belum dihapus.';
+
+  @override
+  String get settingsReauthButton => 'Masuk lagi';
+
+  @override
+  String get settingsReauthButtonSemantics =>
+      'Masuk lagi untuk melanjutkan penghapusan akun Anda';
+
+  @override
+  String get settingsReauthCancelled =>
+      'Proses masuk tidak selesai. Akun Anda belum dihapus.';
+
+  @override
+  String get settingsReauthOtherAccount =>
+      'Anda masuk dengan akun lain, jadi penghapusan tidak dilanjutkan. Tidak ada akun yang dihapus.';
+
+  @override
+  String get settingsReauthStillRequired =>
+      'Tidak dapat dipastikan bahwa login Anda baru saja dilakukan. Akun Anda belum dihapus. Silakan coba lagi.';
+
+  @override
   String get settingsAccountOwnerDeletionUnavailable =>
       'Penghapusan aman yang khusus untuk akun ini belum dapat diverifikasi saat ini. Akun dan catatan lokal belum dihapus.';
 

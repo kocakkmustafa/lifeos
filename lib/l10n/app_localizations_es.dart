@@ -12907,6 +12907,32 @@ class AppLocalizationsEs extends AppLocalizations {
   String get financeManualResumeButton => 'Reanudar registro';
 
   @override
+  String get settingsReauthTitle => 'Vuelve a iniciar sesión por tu seguridad';
+
+  @override
+  String get settingsReauthBody =>
+      'Para eliminar tu cuenta, tu último inicio de sesión debe ser de los últimos 10 minutos. Vuelve a iniciar sesión con esta cuenta. Tu cuenta no se eliminó.';
+
+  @override
+  String get settingsReauthButton => 'Volver a iniciar sesión';
+
+  @override
+  String get settingsReauthButtonSemantics =>
+      'Volver a iniciar sesión para continuar con la eliminación de tu cuenta';
+
+  @override
+  String get settingsReauthCancelled =>
+      'No se completó el inicio de sesión. Tu cuenta no se eliminó.';
+
+  @override
+  String get settingsReauthOtherAccount =>
+      'Iniciaste sesión con otra cuenta, así que la eliminación no continuó. No se eliminó ninguna cuenta.';
+
+  @override
+  String get settingsReauthStillRequired =>
+      'No se pudo confirmar que tu inicio de sesión sea reciente. Tu cuenta no se eliminó. Vuelve a intentarlo.';
+
+  @override
   String get settingsAccountOwnerDeletionUnavailable =>
       'En este momento no se puede verificar una eliminación segura y específica de esta cuenta. No se han eliminado la cuenta ni los registros locales.';
 
@@ -28224,6 +28250,32 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
 
   @override
   String get financeManualResumeButton => 'Reanudar registro';
+
+  @override
+  String get settingsReauthTitle => 'Vuelve a iniciar sesión por tu seguridad';
+
+  @override
+  String get settingsReauthBody =>
+      'Para eliminar tu cuenta, tu último inicio de sesión debe ser de los últimos 10 minutos. Vuelve a iniciar sesión con esta cuenta. Tu cuenta no se eliminó.';
+
+  @override
+  String get settingsReauthButton => 'Volver a iniciar sesión';
+
+  @override
+  String get settingsReauthButtonSemantics =>
+      'Volver a iniciar sesión para continuar con la eliminación de tu cuenta';
+
+  @override
+  String get settingsReauthCancelled =>
+      'No se completó el inicio de sesión. Tu cuenta no se eliminó.';
+
+  @override
+  String get settingsReauthOtherAccount =>
+      'Iniciaste sesión con otra cuenta, así que la eliminación no continuó. No se eliminó ninguna cuenta.';
+
+  @override
+  String get settingsReauthStillRequired =>
+      'No se pudo confirmar que tu inicio de sesión sea reciente. Tu cuenta no se eliminó. Vuelve a intentarlo.';
 
   @override
   String get settingsAccountOwnerDeletionUnavailable =>

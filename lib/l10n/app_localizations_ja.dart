@@ -12399,6 +12399,30 @@ class AppLocalizationsJa extends AppLocalizations {
   String get financeManualResumeButton => '記録の処理を再開';
 
   @override
+  String get settingsReauthTitle => '安全のため、もう一度ログインしてください';
+
+  @override
+  String get settingsReauthBody =>
+      'アカウントを削除するには、最後のログインが10分以内である必要があります。このアカウントでもう一度ログインしてください。アカウントは削除されていません。';
+
+  @override
+  String get settingsReauthButton => 'もう一度ログイン';
+
+  @override
+  String get settingsReauthButtonSemantics => 'アカウントの削除を続けるため、もう一度ログイン';
+
+  @override
+  String get settingsReauthCancelled => 'ログインが完了しませんでした。アカウントは削除されていません。';
+
+  @override
+  String get settingsReauthOtherAccount =>
+      '別のアカウントでログインしたため、削除は続行されませんでした。アカウントは削除されていません。';
+
+  @override
+  String get settingsReauthStillRequired =>
+      '最近ログインしたことを確認できませんでした。アカウントは削除されていません。もう一度お試しください。';
+
+  @override
   String get settingsAccountOwnerDeletionUnavailable =>
       '現在、このアカウントだけを安全に削除できることを確認できません。アカウントと端末内の記録は削除されていません。';
 

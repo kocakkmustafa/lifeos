@@ -599,6 +599,12 @@ class AccountDeletionService {
     }
     try {
       await auth.deleteAccount(idempotencyKey: idempotencyKey);
+    } on AccountReauthenticationRequired {
+      // LIFE-181: the server refused before any side effect; same rollback as
+      // any remote failure, but the typed reason goes up so the UI can ask
+      // for a fresh sign-in.
+      await _withdrawWipeMarker();
+      rethrow;
     } catch (_) {
       // Nothing local was erased; the account may still exist remotely.
       await _withdrawWipeMarker();

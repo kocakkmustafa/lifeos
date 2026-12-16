@@ -12735,6 +12735,32 @@ class AppLocalizationsTr extends AppLocalizations {
   String get financeManualResumeButton => 'Kayda devam et';
 
   @override
+  String get settingsReauthTitle => 'Güvenliğin için yeniden giriş yap';
+
+  @override
+  String get settingsReauthBody =>
+      'Hesabını silmek için son girişin son 10 dakika içinde yapılmış olmalı. Bu hesapla yeniden giriş yap. Hesabın silinmedi.';
+
+  @override
+  String get settingsReauthButton => 'Yeniden giriş yap';
+
+  @override
+  String get settingsReauthButtonSemantics =>
+      'Hesabını silmeye devam etmek için yeniden giriş yap';
+
+  @override
+  String get settingsReauthCancelled =>
+      'Giriş tamamlanmadı. Hesabın silinmedi.';
+
+  @override
+  String get settingsReauthOtherAccount =>
+      'Başka bir hesapla giriş yaptın, bu yüzden silme sürmedi. Hiçbir hesap silinmedi.';
+
+  @override
+  String get settingsReauthStillRequired =>
+      'Girişinin yeni olduğu doğrulanamadı. Hesabın silinmedi. Lütfen yeniden dene.';
+
+  @override
   String get settingsAccountOwnerDeletionUnavailable =>
       'Hesaba özel güvenli silme şu anda doğrulanamıyor. Hesap veya yerel kayıtlar silinmedi.';
 

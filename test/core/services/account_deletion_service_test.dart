@@ -1111,6 +1111,61 @@ void main() {
     },
   );
 
+  // LIFE-181: a stale sign-in refused by the server rolls back exactly like a
+  // remote failure, but the typed reason reaches the UI (it may ask for a
+  // fresh sign-in). Nothing local is erased and no boot wipe is left behind.
+  test('a reauthentication refusal withdraws the marker, erases nothing '
+      'local and passes the typed reason up', () async {
+    String? markerAtRemoteCall;
+    final run = await runAccountOperation(
+      auth: FakeDeletableAuthService(
+        currentUserId: 'user-a',
+        throwOnDelete: const AccountReauthenticationRequired(),
+        onDelete: () async =>
+            markerAtRemoteCall = await FailureJournal.getWipeState(),
+      ),
+      operation: (service) => service.deleteAccountAndWipe(documentsDir: dbDir),
+    );
+    expect(run.outcome, isA<AccountReauthenticationRequired>());
+    expect(markerAtRemoteCall, 'started');
+    expect(await FailureJournal.getWipeState(), 'aborted');
+    expect(await SecureWipeService.checkAndResumeWipe(), isFalse);
+    expect(run.auth.deleteCalls, 1);
+    expect(run.auth.signOutCalls, 0);
+    expect(run.after.sql, run.before.sql);
+    expect(run.after.hive, run.before.hive);
+    expect(run.after.syncKeys, run.before.syncKeys);
+    expect(run.after.dbKeys, run.before.dbKeys);
+    expect(run.erasureRevisionChanged, isFalse);
+  });
+
+  test('a retry after a reauthentication refusal is a NEW request '
+      '(new idempotency key)', () async {
+    final keys = <String?>[];
+    late final FakeDeletableAuthService auth;
+    auth = FakeDeletableAuthService(
+      currentUserId: 'user-a',
+      throwOnDelete: const AccountReauthenticationRequired(),
+      onDelete: () async => keys.add(auth.capturedIdempotencyKey),
+    );
+    final run = await runAccountOperation(
+      auth: auth,
+      operation: (service) async {
+        try {
+          await service.deleteAccountAndWipe(documentsDir: dbDir);
+        } on AccountReauthenticationRequired {
+          // The UI signs in again here, then retries once.
+        }
+        return service.deleteAccountAndWipe(documentsDir: dbDir);
+      },
+    );
+    expect(run.outcome, isA<AccountReauthenticationRequired>());
+    expect(keys, hasLength(2));
+    expect(keys, everyElement(isNotNull));
+    expect(keys.first, isNot(keys.last));
+    expect(run.after.hive, run.before.hive);
+  });
+
   test('a marker that cannot be written blocks the remote call and is '
       'withdrawn (the write may have reached the disk)', () async {
     final writes = <String>[];
