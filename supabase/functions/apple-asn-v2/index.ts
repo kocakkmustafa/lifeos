@@ -181,7 +181,18 @@ async function recordWebhookEvent(
     const db = client();
     // webhook_events.user_id is an FK too: a deleted owner is re-written NULL.
     const { error } = await insertLedgerRow(
-      (r) => db.from("webhook_events").insert(r),
+      (r) =>
+        db.rpc("webhook_event_insert", {
+          p_store: r.store,
+          p_event_id: r.event_id,
+          p_user_id: r.user_id,
+          p_original_transaction_id: r.original_transaction_id,
+          p_notification_type: r.notification_type,
+          p_outcome: r.outcome,
+          p_environment: null,
+          p_detail: r.detail,
+          p_redrive_payload: r.redrive_payload,
+        }),
       {
         store: "apple",
         event_id: eventId,
@@ -201,10 +212,21 @@ async function recordWebhookEvent(
     // idempotent). If the outcome cannot be read, process rather than drop.
     if ((error as { code?: string }).code === "23505") {
       const { data: prior, error: readError } = await client()
-        .from("webhook_events").select("outcome")
-        .eq("store", "apple").eq("event_id", eventId).maybeSingle();
+        .rpc("webhook_event_outcome", {
+          p_store: "apple",
+          p_event_id: eventId,
+        });
       if (readError) return "unknown";
-      return isTerminalOutcome(prior?.outcome) ? "duplicate" : "unknown";
+      return isTerminalOutcome(prior as string | null)
+        ? "duplicate"
+        : "unknown";
+    }
+    // PGRST202: the ledger RPC does not exist, i.e. this function was
+    // deployed before its migration (LIFE-192; H1 order: migration first).
+    if ((error as { code?: string }).code === "PGRST202") {
+      console.error(
+        "apple-asn-v2: ledger RPC missing (PGRST202): apply migration 20261216100000_store_webhook_ledger_rpc first",
+      );
     }
     console.warn("apple-asn-v2: webhook_events insert warning", error.message);
     return "unknown";
@@ -217,8 +239,10 @@ async function recordWebhookEvent(
 /** Removes a replay-gate row so the store's retry can reprocess. */
 async function deleteWebhookEvent(eventId: string): Promise<void> {
   try {
-    await client().from("webhook_events").delete()
-      .eq("store", "apple").eq("event_id", eventId);
+    await client().rpc("webhook_event_release", {
+      p_store: "apple",
+      p_event_id: eventId,
+    });
   } catch (err) {
     console.warn("apple-asn-v2: could not clear replay gate", err);
   }
@@ -230,8 +254,11 @@ async function markWebhookOutcome(
   outcome: string,
 ): Promise<void> {
   try {
-    await client().from("webhook_events").update({ outcome })
-      .eq("store", "apple").eq("event_id", eventId);
+    await client().rpc("webhook_event_settle", {
+      p_store: "apple",
+      p_event_id: eventId,
+      p_outcome: outcome,
+    });
   } catch (err) {
     console.warn("apple-asn-v2: could not settle webhook outcome", err);
   }

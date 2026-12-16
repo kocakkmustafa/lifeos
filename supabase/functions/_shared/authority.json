@@ -3,19 +3,27 @@
   "apple-asn-v2": {
     "secretKeyName": "apple_asn_v2",
     "tables": {
-      "subscriptions": ["select", "update", "upsert"],
-      "webhook_events": ["delete", "insert", "select", "update"]
+      "subscriptions": ["select", "update", "upsert"]
     },
-    "rpc": [],
+    "rpc": [
+      "webhook_event_insert",
+      "webhook_event_outcome",
+      "webhook_event_release",
+      "webhook_event_settle"
+    ],
     "authAdmin": false
   },
   "google-rtdn": {
     "secretKeyName": "google_rtdn",
     "tables": {
-      "subscriptions": ["select", "update", "upsert"],
-      "webhook_events": ["delete", "insert", "select", "update"]
+      "subscriptions": ["select", "update", "upsert"]
     },
-    "rpc": [],
+    "rpc": [
+      "webhook_event_insert",
+      "webhook_event_outcome",
+      "webhook_event_release",
+      "webhook_event_settle"
+    ],
     "authAdmin": false
   },
   "delete-account": {
