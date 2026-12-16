@@ -581,6 +581,9 @@ class AppLocalizationsPl extends AppLocalizations {
       'Areas whose category is turned off in memory settings are not shown here.';
 
   @override
+  String get periodSummaryNearZero => 'almost 0';
+
+  @override
   String brainInsightConfDays(Object n) {
     return '$n dni danych';
   }

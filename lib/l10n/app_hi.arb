@@ -236,6 +236,7 @@
   "periodSummarySourcesMore": "{count, plural, =1{1 more record not listed} other{{count} more records not listed}}",
   "periodSummarySourceAbsent": "did not happen",
   "periodSummaryHiddenNote": "Areas whose category is turned off in memory settings are not shown here.",
+  "periodSummaryNearZero": "almost 0",
   "brainInsightConfDays": "{n} दिन का डेटा",
   "brainInsightConfInsufficient": "डेटा अपर्याप्त ({n} दिन) — कोई संबंध नहीं बताया जा रहा",
   "brainInsightConfNotCausationShort": "संबंध है, कारण नहीं",

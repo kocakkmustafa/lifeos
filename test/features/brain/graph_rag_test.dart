@@ -6,23 +6,23 @@ import 'package:lifeos/features/brain/domain/graph_rag.dart';
 import 'package:lifeos/features/brain/domain/semantic_index.dart';
 
 Cell _c(String id, DateTime at) => Cell(
-      id: id,
-      family: CellFamily.event,
-      domain: LifeDomain.health,
-      kind: 'k',
-      label: id,
-      occurredAt: at,
-      recordedAt: at,
-      provenance: Provenance.userStated,
-    );
+  id: id,
+  family: CellFamily.event,
+  domain: LifeDomain.health,
+  kind: 'k',
+  label: id,
+  occurredAt: at,
+  recordedAt: at,
+  provenance: Provenance.userStated,
+);
 
 Edge _e(String id, String from, String to) => Edge(
-      id: id,
-      fromCellId: from,
-      toCellId: to,
-      type: EdgeType.semantic,
-      provenance: Provenance.deterministic,
-    );
+  id: id,
+  fromCellId: from,
+  toCellId: to,
+  type: EdgeType.semantic,
+  provenance: Provenance.deterministic,
+);
 
 void main() {
   group('cosineSimilarity', () {
@@ -71,7 +71,11 @@ void main() {
     });
 
     test('tohum + komşuluk toplanır; komşu sönümlü skor devralır', () async {
-      final ctx = await rag.retrieve(queryVector: [1.0, 0.0], seedK: 1, hops: 1);
+      final ctx = await rag.retrieve(
+        queryVector: [1.0, 0.0],
+        seedK: 1,
+        hops: 1,
+      );
       final ids = ctx.cells.map((c) => c.id).toList();
       expect(ids, contains('seed')); // semantic tohum
       expect(ids, contains('n1')); // tohumun komşusu (graph genişlemesi)
@@ -82,13 +86,20 @@ void main() {
 
     test('maxCells bağlamı kırpar', () async {
       final ctx = await rag.retrieve(
-          queryVector: [1.0, 0.0], seedK: 1, hops: 1, maxCells: 1);
+        queryVector: [1.0, 0.0],
+        seedK: 1,
+        hops: 1,
+        maxCells: 1,
+      );
       expect(ctx.cells.length, 1);
       expect(ctx.cells.single.id, 'seed'); // en yüksek skorlu kalır
     });
 
     test('boş indeks → boş bağlam', () async {
-      final empty = GraphRagRetriever(InMemoryBrainRepository(), InMemorySemanticIndex());
+      final empty = GraphRagRetriever(
+        InMemoryBrainRepository(),
+        InMemorySemanticIndex(),
+      );
       final ctx = await empty.retrieve(queryVector: [1.0, 0.0]);
       expect(ctx.isEmpty, isTrue);
     });

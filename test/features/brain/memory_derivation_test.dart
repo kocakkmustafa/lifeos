@@ -256,28 +256,25 @@ void main() {
       });
     });
 
-    test(
-      'mezar taşı, ilişki geçici olarak kapı dışına düşünce silinmez; '
-      'ilişki geri gelince olgu geri gelmez',
-      () async {
-        await svc.syncDerived(_derive([_ins('sleep', 'mood')]));
-        expect(await svc.delete('derived:sleep__mood'), isTrue);
-        // Aile büyüdü, q kötüleşti → bu taramada kapı dışı.
-        await svc.syncDerived(
-          _derive([
-            _ins(
-              'sleep',
-              'mood',
-              confidence: _lagRes(InsightConfidence.uncertain),
-            ),
-          ]),
-        );
-        expect(box.data.containsKey('derived:sleep__mood'), isTrue);
-        // Sonraki taramada yeniden geçiyor.
-        expect(await svc.syncDerived(_derive([_ins('sleep', 'mood')])), 0);
-        expect(svc.all(), isEmpty);
-      },
-    );
+    test('mezar taşı, ilişki geçici olarak kapı dışına düşünce silinmez; '
+        'ilişki geri gelince olgu geri gelmez', () async {
+      await svc.syncDerived(_derive([_ins('sleep', 'mood')]));
+      expect(await svc.delete('derived:sleep__mood'), isTrue);
+      // Aile büyüdü, q kötüleşti → bu taramada kapı dışı.
+      await svc.syncDerived(
+        _derive([
+          _ins(
+            'sleep',
+            'mood',
+            confidence: _lagRes(InsightConfidence.uncertain),
+          ),
+        ]),
+      );
+      expect(box.data.containsKey('derived:sleep__mood'), isTrue);
+      // Sonraki taramada yeniden geçiyor.
+      expect(await svc.syncDerived(_derive([_ins('sleep', 'mood')])), 0);
+      expect(svc.all(), isEmpty);
+    });
 
     test('kullanıcının sildiği türetilmiş olgu geri gelmez', () async {
       await svc.syncDerived(_derive([_ins('sleep', 'mood')]));

@@ -233,6 +233,7 @@
   "periodSummarySourcesMore": "{count, plural, =1{1 kayıt daha listelenmedi} other{{count} kayıt daha listelenmedi}}",
   "periodSummarySourceAbsent": "olmadı",
   "periodSummaryHiddenNote": "Hafıza ayarlarında kapalı kategorideki alanlar burada gösterilmez.",
+  "periodSummaryNearZero": "neredeyse 0",
   "brainInsightConfDays": "{n} gün veri",
   "brainInsightConfInsufficient": "Yetersiz veri ({n} gün) — ilişki iddia edilmez",
   "brainInsightConfNotCausationShort": "İlişki, neden değil",

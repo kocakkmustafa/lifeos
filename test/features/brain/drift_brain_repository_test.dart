@@ -36,14 +36,13 @@ Edge _edge(
   String to, {
   EdgeType type = EdgeType.structural,
   Provenance provenance = Provenance.deterministic,
-}) =>
-    Edge(
-      id: id,
-      fromCellId: from,
-      toCellId: to,
-      type: type,
-      provenance: provenance,
-    );
+}) => Edge(
+  id: id,
+  fromCellId: from,
+  toCellId: to,
+  type: type,
+  provenance: provenance,
+);
 
 void main() {
   late BrainDatabase db;
@@ -76,12 +75,30 @@ void main() {
   });
 
   test('queryCells filters: domain / family / kind', () async {
-    await repo.upsertCell(_cell('h',
-        domain: LifeDomain.health, family: CellFamily.measurement, kind: 'water'));
-    await repo.upsertCell(_cell('f',
-        domain: LifeDomain.finance, family: CellFamily.entity, kind: 'asset'));
-    await repo.upsertCell(_cell('h2',
-        domain: LifeDomain.health, family: CellFamily.event, kind: 'workout'));
+    await repo.upsertCell(
+      _cell(
+        'h',
+        domain: LifeDomain.health,
+        family: CellFamily.measurement,
+        kind: 'water',
+      ),
+    );
+    await repo.upsertCell(
+      _cell(
+        'f',
+        domain: LifeDomain.finance,
+        family: CellFamily.entity,
+        kind: 'asset',
+      ),
+    );
+    await repo.upsertCell(
+      _cell(
+        'h2',
+        domain: LifeDomain.health,
+        family: CellFamily.event,
+        kind: 'workout',
+      ),
+    );
 
     final byDomain = await repo.queryCells(domain: LifeDomain.health);
     expect(byDomain.map((c) => c.id).toSet(), {'h', 'h2'});
@@ -92,28 +109,32 @@ void main() {
     final byKind = await repo.queryCells(kind: 'workout');
     expect(byKind.map((c) => c.id), ['h2']);
 
-    final combined =
-        await repo.queryCells(domain: LifeDomain.health, kind: 'water');
+    final combined = await repo.queryCells(
+      domain: LifeDomain.health,
+      kind: 'water',
+    );
     expect(combined.map((c) => c.id), ['h']);
   });
 
-  test('queryCells time window: since inclusive, until exclusive, sorted asc',
-      () async {
-    await repo.upsertCell(_cell('t1', at: DateTime.utc(2026, 1, 1)));
-    await repo.upsertCell(_cell('t2', at: DateTime.utc(2026, 1, 2)));
-    await repo.upsertCell(_cell('t3', at: DateTime.utc(2026, 1, 3)));
+  test(
+    'queryCells time window: since inclusive, until exclusive, sorted asc',
+    () async {
+      await repo.upsertCell(_cell('t1', at: DateTime.utc(2026, 1, 1)));
+      await repo.upsertCell(_cell('t2', at: DateTime.utc(2026, 1, 2)));
+      await repo.upsertCell(_cell('t3', at: DateTime.utc(2026, 1, 3)));
 
-    final window = await repo.queryCells(
-      since: DateTime.utc(2026, 1, 2),
-      until: DateTime.utc(2026, 1, 3),
-    );
-    // since (Jan 2) included, until (Jan 3) excluded → only t2.
-    expect(window.map((c) => c.id), ['t2']);
+      final window = await repo.queryCells(
+        since: DateTime.utc(2026, 1, 2),
+        until: DateTime.utc(2026, 1, 3),
+      );
+      // since (Jan 2) included, until (Jan 3) excluded → only t2.
+      expect(window.map((c) => c.id), ['t2']);
 
-    final all = await repo.queryCells();
-    // ascending by occurredAt.
-    expect(all.map((c) => c.id), ['t1', 't2', 't3']);
-  });
+      final all = await repo.queryCells();
+      // ascending by occurredAt.
+      expect(all.map((c) => c.id), ['t1', 't2', 't3']);
+    },
+  );
 
   test('edgesOf returns both directions and filters by type', () async {
     await repo.upsertCell(_cell('a'));
@@ -215,41 +236,45 @@ void main() {
     expect(read.data['flagged'], true);
   });
 
-  test('edge round-trip: optional fields (rationale, validity) survive',
-      () async {
-    await repo.upsertCell(_cell('a'));
-    await repo.upsertCell(_cell('b'));
-    final from = DateTime.utc(2026, 1, 1);
-    final to = DateTime.utc(2026, 2, 1);
-    await repo.upsertEdge(Edge(
-      id: 'e',
-      fromCellId: 'a',
-      toCellId: 'b',
-      type: EdgeType.inferred,
-      provenance: Provenance.aiInferred,
-      weight: 0.8,
-      confidence: 0.6,
-      rationale: 'days you train, you sleep better',
-      validFrom: from,
-      validTo: to,
-    ));
+  test(
+    'edge round-trip: optional fields (rationale, validity) survive',
+    () async {
+      await repo.upsertCell(_cell('a'));
+      await repo.upsertCell(_cell('b'));
+      final from = DateTime.utc(2026, 1, 1);
+      final to = DateTime.utc(2026, 2, 1);
+      await repo.upsertEdge(
+        Edge(
+          id: 'e',
+          fromCellId: 'a',
+          toCellId: 'b',
+          type: EdgeType.inferred,
+          provenance: Provenance.aiInferred,
+          weight: 0.8,
+          confidence: 0.6,
+          rationale: 'days you train, you sleep better',
+          validFrom: from,
+          validTo: to,
+        ),
+      );
 
-    final edges = await repo.edgesOf('a');
-    expect(edges, hasLength(1));
-    final e = edges.first;
-    expect(e.type, EdgeType.inferred);
-    expect(e.provenance, Provenance.aiInferred);
-    expect(e.weight, 0.8);
-    expect(e.confidence, 0.6);
-    expect(e.rationale, 'days you train, you sleep better');
-    expect(e.validFrom, from);
-    expect(e.validTo, to);
+      final edges = await repo.edgesOf('a');
+      expect(edges, hasLength(1));
+      final e = edges.first;
+      expect(e.type, EdgeType.inferred);
+      expect(e.provenance, Provenance.aiInferred);
+      expect(e.weight, 0.8);
+      expect(e.confidence, 0.6);
+      expect(e.rationale, 'days you train, you sleep better');
+      expect(e.validFrom, from);
+      expect(e.validTo, to);
 
-    // upsert edge by id updates in place.
-    await repo.upsertEdge(_edge('e', 'a', 'b', type: EdgeType.structural));
-    final updated = (await repo.edgesOf('a')).first;
-    expect(updated.type, EdgeType.structural);
-    expect(updated.rationale, isNull);
-    expect(updated.validFrom, isNull);
-  });
+      // upsert edge by id updates in place.
+      await repo.upsertEdge(_edge('e', 'a', 'b', type: EdgeType.structural));
+      final updated = (await repo.edgesOf('a')).first;
+      expect(updated.type, EdgeType.structural);
+      expect(updated.rationale, isNull);
+      expect(updated.validFrom, isNull);
+    },
+  );
 }

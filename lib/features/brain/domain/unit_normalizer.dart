@@ -87,10 +87,7 @@ NormalizedQuantity? normalizeQuantity(String raw) {
 /// Dart'ın varsayılan `toLowerCase()` 'I' harfini Türkçe kurallarına göre
 /// dönüştürmez; bu yüzden 'İ'→'i', 'I'→'ı' eşlemesini elle yaparız.
 String _normalizeText(String raw) {
-  final lowered = raw
-      .replaceAll('İ', 'i')
-      .replaceAll('I', 'ı')
-      .toLowerCase();
+  final lowered = raw.replaceAll('İ', 'i').replaceAll('I', 'ı').toLowerCase();
   // Tüm boşluk dizilerini tek boşluğa indir, baş/son boşlukları at.
   return lowered.replaceAll(RegExp(r'\s+'), ' ').trim();
 }
@@ -240,12 +237,7 @@ class _UnitFamily {
   /// `null` ise sayısız girdi çözülmez.
   final double? defaultCount;
 
-  const _UnitFamily(
-    this.keywords,
-    this.unit,
-    this.factor, {
-    this.defaultCount,
-  });
+  const _UnitFamily(this.keywords, this.unit, this.factor, {this.defaultCount});
 }
 
 /// Anahtar kelime → kanonik birim tablosu.

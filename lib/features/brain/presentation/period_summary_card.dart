@@ -18,6 +18,8 @@ import 'package:lifeos/features/brain/brain_providers.dart';
 import 'package:lifeos/features/brain/domain/cell.dart';
 import 'package:lifeos/features/brain/domain/period_digest.dart';
 import 'package:lifeos/features/brain/domain/period_summary.dart';
+import 'package:lifeos/features/brain/presentation/brain_insights_screen.dart'
+    show brainCrossMetricInsightsProvider;
 import 'package:lifeos/features/brain/presentation/insight_text.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/shared/design/life_kit.dart';
@@ -47,6 +49,10 @@ final periodSummaryProvider = FutureProvider.autoDispose
       if (!periodSummaryAreaVisible(req.area, enabled)) {
         return const PeriodSummaryHidden();
       }
+      // Yeni kayıttan sonra içgörü görünümünü yenileyen yerler (sohbet,
+      // Nehir, içe aktarma) bu özeti de yeniler: aynı sinyale abone olunur.
+      // Değeri kullanılmaz; hatası özete taşınmaz.
+      ref.watch(brainCrossMetricInsightsProvider);
       final now = ref.watch(periodSummaryNowProvider)();
       final window = switch (req.period) {
         SummaryPeriodKind.week => SummaryWindow.weekOf(now),
@@ -99,8 +105,10 @@ class _PeriodSummaryCardState extends ConsumerState<PeriodSummaryCard> {
     final area = areas.contains(_area)
         ? _area!
         : (areas.isEmpty ? null : areas.first);
-    final anyOff = MemoryCategoryPreferences.categories.any(
-      (c) => !enabled.contains(c),
+    // Not yalnız gerçekten gizlenen bir alan varken (ilişkiler bir alana
+    // eşlenmez; yalnız onun kapalı olması bir alanı gizlemez).
+    final anyOff = LifeDomain.values.any(
+      (d) => !periodSummaryAreaVisible(d, enabled),
     );
 
     return LifeCard(
@@ -198,16 +206,27 @@ class _SummaryBody extends ConsumerWidget {
   }
 }
 
-/// Sayı biçimi: en çok iki ondalık. Sıfır olmayan bir değer yuvarlanınca
-/// "0" görünecekse bilimsel gösterime geçilir (sıfır olmayanı sıfır diye
-/// göstermemek için).
-String _num(String locale, double v) {
+/// Sayı biçimi: en çok iki ondalık. Sıfır olmayan küçük bir değer iki
+/// ondalıkta "0" görünecekse altı ondalığa kadar yazılır; yine "0" ise
+/// "neredeyse 0" denir (sıfır olmayanı sıfır diye göstermemek için).
+String _num(AppLocalizations l, double v) {
+  final locale = l.localeName;
   final f = NumberFormat.decimalPattern(locale)..maximumFractionDigits = 2;
-  final s = f.format(v.abs());
-  final body = v != 0 && s == f.format(0)
-      ? NumberFormat.scientificPattern(locale).format(v.abs())
-      : s;
-  return v < 0 ? '-$body' : body;
+  final zero = f.format(0);
+  var s = f.format(v.abs());
+  if (v != 0 && s == zero) {
+    final fine = NumberFormat.decimalPattern(locale)..maximumFractionDigits = 6;
+    s = fine.format(v.abs());
+    if (s == fine.format(0)) return l.periodSummaryNearZero;
+  }
+  return v < 0 ? '-$s' : s;
+}
+
+/// İki ortalamanın farkı kayan nokta gürültüsünden büyük mü. 0,1 + 0,2 gibi
+/// toplamlar tam sayıya inmez; "+3E-17" gibi bir değişim gösterilmez.
+bool _realChange(double delta, double a, double b) {
+  final scale = [1.0, a.abs(), b.abs()].reduce((x, y) => x > y ? x : y);
+  return delta.abs() > scale * 1e-9;
 }
 
 class _ReadyView extends StatelessWidget {
@@ -226,7 +245,6 @@ class _ReadyView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final locale = l.localeName;
     final s = summary;
     if (s.isEmpty) {
       return Text(
@@ -249,7 +267,7 @@ class _ReadyView extends StatelessWidget {
         _KindBlock(
           key: ValueKey('period-summary-kind-${c.kind}'),
           title: _label(c.kind),
-          lines: _kindLines(locale, c),
+          lines: _kindLines(c),
         ),
       );
     }
@@ -260,26 +278,33 @@ class _ReadyView extends StatelessWidget {
     );
   }
 
-  List<String> _kindLines(String locale, KindChange c) {
+  List<String> _kindLines(KindChange c) {
     final cur = summary.currentKind(c.kind);
     final prev = summary.previousKind(c.kind);
     final lines = <String>[];
+    final allAbsent =
+        cur != null && cur.valueCount > 0 && cur.absentCount == cur.valueCount;
     if (cur == null) {
       lines.add(l.periodSummaryNoneThisPeriod);
     } else {
       lines.add(
         '${l.periodSummaryRecords(cur.count)} · ${l.periodSummaryDays(cur.days)}',
       );
-      if (cur.valueCount >= kPeriodSummaryMinValuesForMean) {
+      // Yalnız "olmadı" kayıtları varsa (hepsi 0 sayılır) ortalama, tek değer
+      // ve kıyas satırı gösterilmez: hesaplanmış bir sıfır sonuç gibi
+      // okunmasın; yalnız "olmadı" sayısı söylenir.
+      if (allAbsent) {
+        // boş
+      } else if (cur.valueCount >= kPeriodSummaryMinValuesForMean) {
         lines.add(
           l.periodSummaryMean(
-            _num(locale, cur.mean!),
-            _num(locale, cur.min!),
-            _num(locale, cur.max!),
+            _num(l, cur.mean!),
+            _num(l, cur.min!),
+            _num(l, cur.max!),
           ),
         );
       } else if (cur.valueCount == 1) {
-        lines.add(l.periodSummarySingleValue(_num(locale, cur.min!)));
+        lines.add(l.periodSummarySingleValue(_num(l, cur.min!)));
       }
       if (cur.absentCount > 0) {
         lines.add(l.periodSummaryAbsent(cur.absentCount));
@@ -290,15 +315,13 @@ class _ReadyView extends StatelessWidget {
       return lines;
     }
     lines.add(l.periodSummaryPrevious(l.periodSummaryRecords(prev.count)));
-    if (cur == null) return lines;
+    if (cur == null || allAbsent) return lines;
     if (summary.meanDeltaShown(c)) {
       final d = c.meanDelta!;
       lines.add(
-        d == 0
+        !_realChange(d, c.currentMean!, c.previousMean!)
             ? l.periodSummaryMeanSame
-            : l.periodSummaryMeanChange(
-                d > 0 ? '+${_num(locale, d)}' : _num(locale, d),
-              ),
+            : l.periodSummaryMeanChange(d > 0 ? '+${_num(l, d)}' : _num(l, d)),
       );
     } else if (c.meanDeltaStatus == MeanDeltaStatus.notRepresentable) {
       lines.add(l.periodSummaryMeanNotComparable);
@@ -354,7 +377,7 @@ class _Sources extends StatelessWidget {
     final o = DailyObservation.fromData(c.data);
     if (o is DidNotHappenDay) return '$base · ${l.periodSummarySourceAbsent}';
     final v = o.observed;
-    return v != null && v.isFinite ? '$base · ${_num(locale, v)}' : base;
+    return v != null && v.isFinite ? '$base · ${_num(l, v)}' : base;
   }
 
   @override

@@ -60,8 +60,9 @@ TaskPlan planTask({
   required DateTime deadline,
   double minDailyEffort = 0,
 }) {
-  final remaining =
-      (totalEffort - doneEffort) < 0 ? 0.0 : totalEffort - doneEffort;
+  final remaining = (totalEffort - doneEffort) < 0
+      ? 0.0
+      : totalEffort - doneEffort;
 
   if (remaining == 0) {
     return TaskPlan(
@@ -81,7 +82,8 @@ TaskPlan planTask({
       daysLeft: 0,
       remaining: remaining,
       status: TaskStatus.overdue,
-      note: 'Süre doldu ve $remaining birim kaldı. Bugün bitir ya da yeni bir '
+      note:
+          'Süre doldu ve $remaining birim kaldı. Bugün bitir ya da yeni bir '
           'son tarih belirle.',
     );
   }
@@ -102,15 +104,18 @@ TaskPlan planTask({
   String note;
   if (daysLeft <= 1) {
     status = TaskStatus.atRisk;
-    note = 'Son ${daysLeft + 1} gün — günde ${dailyEffort.toStringAsFixed(1)} '
+    note =
+        'Son ${daysLeft + 1} gün — günde ${dailyEffort.toStringAsFixed(1)} '
         'birim gerekiyor. Sıkışık, önceliklendir.';
   } else if (doneEffort + 1e-9 < expectedDone) {
     status = TaskStatus.behind;
-    note = 'Plandan gerisindesin; tempo güncellendi → günde '
+    note =
+        'Plandan gerisindesin; tempo güncellendi → günde '
         '${dailyEffort.toStringAsFixed(1)} birim ($daysLeft gün kaldı).';
   } else {
     status = TaskStatus.onTrack;
-    note = 'Yolundasın — günde ${dailyEffort.toStringAsFixed(1)} birim ile '
+    note =
+        'Yolundasın — günde ${dailyEffort.toStringAsFixed(1)} birim ile '
         'zamanında biter.';
   }
 

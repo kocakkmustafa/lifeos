@@ -6,10 +6,8 @@ import 'package:lifeos/features/brain/data/in_memory_semantic_index.dart';
 import 'package:lifeos/features/brain/domain/cell.dart';
 import 'package:lifeos/features/brain/mood_brain_controller.dart';
 
-BrainService _brain(InMemoryBrainRepository repo) => BrainService(
-  repo: repo,
-  index: InMemorySemanticIndex(),
-);
+BrainService _brain(InMemoryBrainRepository repo) =>
+    BrainService(repo: repo, index: InMemorySemanticIndex());
 
 void main() {
   group('MoodBrainController', () {

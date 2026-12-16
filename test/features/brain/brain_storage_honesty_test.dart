@@ -17,14 +17,14 @@ import 'package:lifeos/features/brain/presentation/brain_settings_screen.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
 
 Widget _harness({required BrainStorageMode mode}) => ProviderScope(
-      overrides: [brainStorageModeProvider.overrideWithValue(mode)],
-      child: const MaterialApp(
-        locale: Locale('tr'),
-        localizationsDelegates: AppLocalizations.localizationsDelegates,
-        supportedLocales: AppLocalizations.supportedLocales,
-        home: BrainSettingsScreen(),
-      ),
-    );
+  overrides: [brainStorageModeProvider.overrideWithValue(mode)],
+  child: const MaterialApp(
+    locale: Locale('tr'),
+    localizationsDelegates: AppLocalizations.localizationsDelegates,
+    supportedLocales: AppLocalizations.supportedLocales,
+    home: BrainSettingsScreen(),
+  ),
+);
 
 void main() {
   late AppLocalizations l10n;
@@ -50,22 +50,28 @@ void main() {
     // iddiası kurulmaz (denetim bulgusu).
     final implicit = ProviderContainer(overrides: persistentBrainOverrides(db));
     addTearDown(implicit.dispose);
-    expect(implicit.read(brainStorageModeProvider),
-        BrainStorageMode.inMemoryFallback);
+    expect(
+      implicit.read(brainStorageModeProvider),
+      BrainStorageMode.inMemoryFallback,
+    );
 
     final ok = ProviderContainer(
-        overrides:
-            persistentBrainOverrides(db, mode: BrainStorageMode.encrypted));
+      overrides: persistentBrainOverrides(db, mode: BrainStorageMode.encrypted),
+    );
     addTearDown(ok.dispose);
     expect(ok.read(brainStorageModeProvider), BrainStorageMode.encrypted);
 
     final degraded = ProviderContainer(
-      overrides: persistentBrainOverrides(db,
-          mode: BrainStorageMode.inMemoryFallback),
+      overrides: persistentBrainOverrides(
+        db,
+        mode: BrainStorageMode.inMemoryFallback,
+      ),
     );
     addTearDown(degraded.dispose);
-    expect(degraded.read(brainStorageModeProvider),
-        BrainStorageMode.inMemoryFallback);
+    expect(
+      degraded.read(brainStorageModeProvider),
+      BrainStorageMode.inMemoryFallback,
+    );
   });
 
   testWidgets('şifreli açılışta gizlilik iddiası kurulur', (tester) async {
@@ -76,13 +82,17 @@ void main() {
     expect(find.text(l10n.brainStorageFallbackWarning), findsNothing);
   });
 
-  testWidgets('bellek-içi düşüşte "şifreli" DENMEZ, uyarı gösterilir',
-      (tester) async {
+  testWidgets('bellek-içi düşüşte "şifreli" DENMEZ, uyarı gösterilir', (
+    tester,
+  ) async {
     await tester.pumpWidget(_harness(mode: BrainStorageMode.inMemoryFallback));
     await tester.pump();
 
-    expect(find.text(l10n.brainSettingsPrivacyCard), findsNothing,
-        reason: 'kanıtlanmamış şifreleme iddiası kurulamaz');
+    expect(
+      find.text(l10n.brainSettingsPrivacyCard),
+      findsNothing,
+      reason: 'kanıtlanmamış şifreleme iddiası kurulamaz',
+    );
     expect(find.text(l10n.brainStorageFallbackWarning), findsOneWidget);
   });
 }
