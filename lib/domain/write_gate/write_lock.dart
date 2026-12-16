@@ -56,3 +56,14 @@ String recordEraseLockKey(String recordId) => 'erase:$recordId';
 
 /// Süreç genelinde tek örnek (depo da süreç başına tektir).
 final KeyedFifoLock writeGateLock = KeyedFifoLock();
+
+/// YENİ-66b — `commitPlan`'ın hesap değişimi bariyeri kancası. Domain core'u
+/// bilmez: kompozisyon kökü (`lib/app/di`) `AccountSwitchBarrier.hold`'u bağlar.
+/// null = bariyer yok (test, erken açılış): commit doğrudan kilide gider.
+/// Bariyere kilitten ÖNCE girilir (`RecordErasureHook.guard` ile aynı sıra):
+/// geçiş beklerken kapıda bekleyen commit hiçbir kilit tutmaz. Recovery bu
+/// kancayı kullanmaz (`runSteps`/`compensate` doğrudan; uzun Recovery geçişi
+/// geciktirmez, kendi kapsam denetimine dayanır).
+abstract final class WriteGateBarrier {
+  static Future<T> Function<T>(Future<T> Function() body)? hold;
+}

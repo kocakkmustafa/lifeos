@@ -209,6 +209,46 @@ void main() {
     expect(ScopeService.currentUserId(), 'b');
   });
 
+  test('whenApplied: süren iş yokken aynı karede, yeni kapsamla koşar', () {
+    String? seen;
+    AccountSwitchBarrier.whenApplied(
+      AccountSwitchBarrier.switchTo('a'),
+      () => seen = ScopeService.currentUserId(),
+    );
+    expect(seen, 'a', reason: 'açılış: eşzamanlı, bekleme yok');
+  });
+
+  test('whenApplied: geçiş beklerken işi geçiş uygulanınca koşar', () async {
+    AccountSwitchBarrier.switchTo('a');
+    final release = Completer<void>();
+    final h = AccountSwitchBarrier.hold(() => release.future);
+    final seen = <String?>[];
+    final sw = AccountSwitchBarrier.switchTo('b');
+    AccountSwitchBarrier.whenApplied(
+      sw,
+      () => seen.add(ScopeService.currentUserId()),
+    );
+    await Future<void>.delayed(const Duration(milliseconds: 20));
+    expect(seen, isEmpty, reason: 'eski kapsamda koşmaz');
+    release.complete();
+    await h;
+    await sw;
+    await Future<void>.delayed(Duration.zero);
+    expect(seen, ['b']);
+  });
+
+  test('app.dart oturum geçişlerini whenApplied ile sıralar', () {
+    final src = File('lib/app/app.dart').readAsStringSync();
+    final calls = RegExp(
+      r'_afterSwitch\(\s*AccountSwitchBarrier\.switchTo\(',
+    ).allMatches(src);
+    expect(calls.length, 2, reason: 'açılış + auth dinleyicisi');
+    expect(
+      src.contains('AccountSwitchBarrier.whenApplied(switched, then)'),
+      isTrue,
+    );
+  });
+
   test('mimari: lib içinde setCurrentUserId yalnız bariyerden çağrılır', () {
     const allowed = {
       'lib/core/services/scope_service.dart',

@@ -46,13 +46,8 @@ class _LifeOSAppState extends ConsumerState<LifeOSApp>
   bool _authFeedbackScheduled = false;
 
   /// Geçiş eşzamanlı uygulandıysa [then] hemen, beklediyse uygulanınca koşar.
-  static void _afterSwitch(FutureOr<void> switched, void Function() then) {
-    if (switched is Future<void>) {
-      unawaited(switched.then((_) => then()));
-    } else {
-      then();
-    }
-  }
+  static void _afterSwitch(FutureOr<void> switched, void Function() then) =>
+      AccountSwitchBarrier.whenApplied(switched, then);
 
   void _handleAuthError(Object error, StackTrace _) {
     if (!mounted ||
