@@ -560,20 +560,30 @@ class AccountDeletionService {
   /// as the server: the newest non-anonymous `amr` time; unknown counts as
   /// stale. Anonymous users and auth services without the capability are not
   /// checked (the server exempts anonymous users too).
-  void _requireRecentSignIn(AuthService auth) {
+  ///
+  /// [afterFreshSignIn] skips only the AGE comparison (a device clock running
+  /// ahead must not block deletion forever); an unreadable sign-in time is
+  /// still refused, because the server refuses it too and no clock is
+  /// involved.
+  void _requireRecentSignIn(
+    AuthService auth, {
+    required bool afterFreshSignIn,
+  }) {
     if (auth is! RecentSignInAuthService) return;
     final user = auth.currentUser;
     if (user == null || user.isAnonymous) return;
     final age = (auth as RecentSignInAuthService).authAgeSeconds();
-    if (age == null || age > accountDeletionPrecheckAgeSeconds) {
+    if (age == null ||
+        (!afterFreshSignIn && age > accountDeletionPrecheckAgeSeconds)) {
       throw const AccountReauthenticationRequired();
     }
   }
 
   /// [afterFreshSignIn]: the caller confirmed a fresh sign-in of the same
   /// account just before this request (see `runAccountDeletionFlow`). Only
-  /// then is the device-side sign-in age check skipped and the server alone
+  /// then is the device-side age comparison skipped and the server alone
   /// decides; a device clock running ahead must not block deletion forever.
+  /// An unreadable sign-in time is refused either way.
   Future<AccountDeletionReceipt> deleteAccountAndWipe({
     bool afterFreshSignIn = false,
     @visibleForTesting String? idempotencyKeyOverride,
@@ -606,7 +616,7 @@ class AccountDeletionService {
     await Future<void>.value();
     plan.checkBeforeIrreversible();
     // YENI-73: before the first local step (provider keys).
-    if (!afterFreshSignIn) _requireRecentSignIn(auth);
+    _requireRecentSignIn(auth, afterFreshSignIn: afterFreshSignIn);
     final providerCredentials = await _requireProviderCredentialsRemoved();
     plan.checkBeforeIrreversible();
     final idempotencyKey = idempotencyKeyOverride ?? _uuid.v4();

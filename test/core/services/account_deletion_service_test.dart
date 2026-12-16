@@ -1230,6 +1230,22 @@ void main() {
     expect(run.callbacks.first, 'provider-credentials');
   });
 
+  test('right after a fresh sign-in an UNREADABLE sign-in time is still '
+      'refused before any local step (the server refuses it too)', () async {
+    final run = await runAccountOperation(
+      auth: AgedAuthService(
+        age: null,
+        throwOnDelete: const AccountReauthenticationRequired(),
+      ),
+      operation: (service) => service.deleteAccountAndWipe(
+        afterFreshSignIn: true,
+        documentsDir: dbDir,
+      ),
+    );
+    expect(run.outcome, isA<AccountReauthenticationRequired>());
+    expectUntouched(run);
+  });
+
   test('an anonymous account is not asked for a sign-in age', () async {
     final run = await runAccountOperation(
       auth: AgedAuthService(age: null, anonymous: true),
