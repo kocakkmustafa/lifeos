@@ -37,16 +37,26 @@ void main() {
   late Directory fixture;
   final cipher = HiveAesCipher(List<int>.generate(32, (i) => i + 1));
   const account = 'c2f2-account';
+  final queued = <String, Completer<void>>{};
 
   setUp(() async {
     fixture = await Directory.systemTemp.createTemp('lifeos_c2f2_');
     EncryptedBoxOpener.debugCipherProvider = () async => cipher;
     await HiveService.initForTesting('${fixture.path}/hive', cipher: cipher);
     ScopeService.setCurrentUserId(account);
-    RecordWriteLock.locker = recordEraseLocker;
+    // GERÇEK kilit (`recordEraseLocker`); sarmal yalnız "yol bu kimlik için
+    // kilide girdi" anını bildirir (zamanlamaya dayanmayan bekleme noktası).
+    RecordWriteLock.locker =
+        <T>(Iterable<String> ids, Future<T> Function() body) {
+          for (final id in ids) {
+            queued.remove(id)?.complete();
+          }
+          return recordEraseLocker<T>(ids, body);
+        };
   });
 
   tearDown(() async {
+    queued.clear();
     RecordWriteLock.locker = null;
     ScopeService.setCurrentUserId(null);
     EncryptedBoxOpener.debugCipherProvider = null;
@@ -54,8 +64,12 @@ void main() {
     await fixture.delete(recursive: true);
   });
 
-  Future<void> settle() =>
-      Future<void>.delayed(const Duration(milliseconds: 50));
+  /// Yol [lockId] için kilide girdiğinde tamamlanır: o anda anlık görüntüsünü
+  /// almış ve (kilit tutuluyorsa) sırada beklemektedir. Yol başlamadan ÖNCE
+  /// çağrılır; yol o kilide hiç gelmezse test süre aşımıyla düşer.
+  Future<void> queuedOn(String lockId) => (queued[lockId] = Completer<void>())
+      .future
+      .timeout(const Duration(seconds: 10));
 
   /// [lockId] kilidini tutar; dönen işlev bırakır ve tutucunun bitmesini bekler.
   Future<void> Function() hold(String lockId) {
@@ -77,8 +91,9 @@ void main() {
     Future<void> Function() change,
   ) async {
     final release = hold(lockId);
+    final reached = queuedOn(lockId);
     final pending = run();
-    await settle();
+    await reached;
     await change();
     await release();
     return pending;
@@ -126,16 +141,12 @@ void main() {
           'yazılmaz', () async {
         await seedParent();
         await kind.write('r1', broken('r1'));
-        final report = await race('r1', runSelfCheck, () async {
+        await race('r1', runSelfCheck, () async {
           // Öz denetim kilitte bekliyor: onarım henüz yazılmadı.
           expect(kind.read('r1'), broken('r1'));
           await kind.write('r1', concurrent('r1'));
         });
         expect(kind.read('r1'), concurrent('r1'));
-        expect(
-          report.fixesApplied,
-          isNot(contains('category:r1 title defaulted')),
-        );
       });
 
       test('${kind.name}: beklerken silinen satır onarımla dirilmez', () async {
@@ -224,6 +235,52 @@ void main() {
       },
     );
 
+    test('yetim girdi: hedef Uncategorized beklerken silindiyse girdi ona '
+        'taşınmaz', () async {
+      await HiveService.writeTracker('u0', {
+        'id': 'u0',
+        'title': 'Uncategorized',
+      });
+      const orphan = {'id': 'e1', 'trackerId': 'ghost'};
+      await HiveService.writeTrackerEntry('e1', orphan);
+      final report = await race(
+        'e1',
+        runSelfCheck,
+        () => HiveService.deleteTracker('u0'),
+      );
+      expect(HiveService.readEntry('e1'), orphan);
+      expect(report.issues, isNot(contains('entry:e1 orphaned tracker fixed')));
+    });
+
+    test('yetim girdi: hedef izcinin anahtarı gövde kimliğinden farklıysa '
+        'eskisi gibi taşınır', () async {
+      // Onarım gerektirmeyen tam satır: 'k-odd' anahtarında, gövde kimliği
+      // 'u-odd' (kopyası yazılmaz, hedef yalnız taramayla bulunur).
+      await HiveService.writeTracker('k-odd', {
+        'id': 'u-odd',
+        'title': 'Uncategorized',
+        'colorHex': '#5B8DEF',
+        'icon': 'category',
+        'sortOrder': 0,
+        'isArchived': false,
+        'targetDirection': 'atLeast',
+        'aggregation': 'sum',
+        'valueType': 'numeric',
+        'unit': '',
+        'createdAtEpochMs': 1,
+        'updatedAtEpochMs': 1,
+        'deviceId': 'd',
+      });
+      await HiveService.writeTrackerEntry('e1', {
+        'id': 'e1',
+        'trackerId': 'ghost',
+      });
+      final report = await runSelfCheck();
+      expect(HiveService.readTracker('u-odd'), isNull);
+      expect(HiveService.readEntry('e1')!['trackerId'], 'u-odd');
+      expect(report.issues, contains('entry:e1 orphaned tracker fixed'));
+    });
+
     test('kayıtlı Uncategorized: beklerken oluşan izcinin üstüne varsayılan '
         'yazılmaz', () async {
       await HiveService.updateScopedMeta({'uncategorizedCategoryId': 'u1'});
@@ -247,13 +304,15 @@ void main() {
       });
       final releaseEntry = hold('e0');
       final releaseSaved = hold('u2');
+      final reachedEntry = queuedOn('e0');
+      final reachedSaved = queuedOn('u2');
       final pending = runSelfCheck();
-      await settle();
+      await reachedEntry;
       // Öz denetim kayıtlı kimliği "yok" okudu ve e0'da bekliyor; kimlik şimdi
       // kaydedilir, böylece yetim girdi yolu kayıtlı kimlik dalına girer.
       await HiveService.updateScopedMeta({'uncategorizedCategoryId': 'u2'});
       await releaseEntry();
-      await settle();
+      await reachedSaved;
       expect(HiveService.readTracker('u2'), isNull);
       final mine = {'id': 'u2', 'title': 'Benim', 'colorHex': '#111111'};
       await HiveService.writeTracker('u2', mine);

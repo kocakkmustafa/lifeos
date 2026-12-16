@@ -298,7 +298,8 @@ Future<SelfCheckReport> runSelfCheck({void Function()? checkCurrent}) async {
         checkCurrent,
         () =>
             _unchanged('tracker_entries', record) &&
-            !(orphanFixed && _trackerStored(statedParent)),
+            !(orphanFixed && _trackerStored(statedParent)) &&
+            (!orphanFixed || _trackerPresent(trackerId)),
         () => HiveService.writeTrackerEntry(id, map),
       );
       if (written && orphanFixed) {
@@ -431,6 +432,18 @@ bool _trackerStored(String? id) =>
     id != null &&
     id.isNotEmpty &&
     HiveService.readTracker(id)?['id']?.toString().trim() == id;
+
+/// Kilit içi yeniden okuma: yetim girdinin taşınacağı hedef izci (anlık
+/// görüntüden gelen Uncategorized kimliği) şu an var mı. Önce O(1) anahtar
+/// okuması; yalnız o bulamazsa (hedef silinmiş ya da satırın anahtarı gövde
+/// kimliğinden farklı) izci satırları `trackerIds` ile aynı kuralla taranır.
+bool _trackerPresent(String? id) =>
+    id != null &&
+    id.isNotEmpty &&
+    (_trackerStored(id) ||
+        HiveService.readTrackerRecords().any(
+          (r) => r.value['id']?.toString().trim() == id,
+        ));
 
 bool _sameValue(Object? a, Object? b) {
   if (identical(a, b)) return true;
