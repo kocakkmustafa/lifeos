@@ -124,16 +124,39 @@ function withoutDeletedOwner<
   return clean;
 }
 
-/** Replaces every occurrence of a (deleted) user id inside a JSON-able value. */
-function redactUserId<T>(value: T, userId: string): T {
+/**
+ * Replaces every occurrence of a user id inside a JSON-able value with
+ * `marker` ("[deleted-user]" for a deleted owner, "[other-account]" for a
+ * claimed id that is not the bound owner).
+ */
+function redactUserId<T>(
+  value: T,
+  userId: string,
+  marker = "[deleted-user]",
+): T {
   const needle = userId.toLowerCase();
   return JSON.parse(
     JSON.stringify(value),
-    (_k, v) =>
-      typeof v === "string" && v.toLowerCase() === needle
-        ? "[deleted-user]"
-        : v,
+    (_k, v) => typeof v === "string" && v.toLowerCase() === needle ? marker : v,
   ) as T;
+}
+
+/**
+ * YENI-75: a restrictive write lands on the bound owner WITHOUT the claimed
+ * owner; the claimed id belongs to another account and is not written to the
+ * owner's row (readable by that owner) nor to a redrive payload. Same marker
+ * as google-rtdn (YENI-74).
+ */
+function withoutClaimedOwner(row: SubscriptionRow): void {
+  const claimedUserId = row.user_id;
+  row.user_id = null;
+  if (claimedUserId) {
+    row.raw_payload = redactUserId(
+      row.raw_payload,
+      claimedUserId,
+      "[other-account]",
+    );
+  }
 }
 
 export type AppleDependencies = {
@@ -382,7 +405,6 @@ export function createAppleHandler(deps: AppleDependencies) {
     //  - a DIFFERENT token    → ownership never moves. Only a notification
     //    that takes entitlement away (expired/refunded/revoked) is applied,
     //    to the existing owner; anything else is recorded as owner_conflict.
-    let ownerClaim = row.user_id;
     if (existing?.user_id && row.user_id && row.user_id !== existing.user_id) {
       if (!RESTRICTIVE.includes(row.status)) {
         console.warn(
@@ -394,9 +416,8 @@ export function createAppleHandler(deps: AppleDependencies) {
           200,
         );
       }
-      ownerClaim = null;
+      withoutClaimedOwner(row);
     }
-    row.user_id = ownerClaim;
 
     if (
       existing && row.store_event_at && existing.store_event_at &&
@@ -452,12 +473,16 @@ export function createAppleHandler(deps: AppleDependencies) {
       }
     }
 
+    // The row is owned (by someone else) even though our claim was removed.
+    let boundToOtherOwner = false;
     if (result.kind === "owner_conflict" && RESTRICTIVE.includes(row.status)) {
       // A concurrent bind (A) beat our unowned read. A refund/revoke/expiry
       // must still land on the (now known) owner: retry WITHOUT an owner
       // claim, so the conditional write matches whoever owns the row.
+      withoutClaimedOwner(row);
+      boundToOtherOwner = true;
       try {
-        result = await deps.writeSubscription({ ...row, user_id: null });
+        result = await deps.writeSubscription(row);
       } catch (err) {
         result = {
           kind: "error",
@@ -491,7 +516,9 @@ export function createAppleHandler(deps: AppleDependencies) {
 
     await deps.settleEvent(
       payload.notificationUUID,
-      row.user_id || existing?.user_id ? "applied" : "unattributed",
+      row.user_id || existing?.user_id || boundToOtherOwner
+        ? "applied"
+        : "unattributed",
     );
     return jsonResponse(
       {
