@@ -12,12 +12,18 @@ import 'package:lifeos/features/education/education_screen.dart';
 import 'package:lifeos/features/education/providers/courses_providers.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/shared/design/app_theme.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
   late AppDatabase db;
   late CoursesRepository repo;
   late ProviderContainer container;
   setUp(() async {
+    // `educationRangeStatsProvider` watches the streak preferences, which read
+    // `SharedPreferences`. Without a mock the plugin channel has no handler and
+    // the read fails with `MissingPluginException` whenever it lands inside a
+    // test body (timing-dependent, seen on CI).
+    SharedPreferences.setMockInitialValues(<String, Object>{});
     db = AppDatabase.forTesting(NativeDatabase.memory());
     await db.customStatement('PRAGMA foreign_keys = ON');
     repo = CoursesRepository(db);
