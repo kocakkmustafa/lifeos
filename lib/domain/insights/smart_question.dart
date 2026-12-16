@@ -51,6 +51,11 @@ class SmartQuestionCandidate {
     required this.kind,
     required this.score,
     this.direction,
+    this.value,
+    this.baselineMedian,
+    this.baselineDays,
+    this.observedDays,
+    this.windowDays,
   });
 
   final String metricKey;
@@ -61,6 +66,22 @@ class SmartQuestionCandidate {
 
   /// Yalnız kaymada dolu.
   final ShiftDirection? direction;
+
+  /// Yalnız kaymada dolu: değerlendirilen günün gözlenen değeri.
+  final double? value;
+
+  /// Yalnız kaymada dolu: tabanın median'ı.
+  final double? baselineMedian;
+
+  /// Yalnız kaymada dolu: tabanda gerçekten kullanılan gözlenen gün sayısı
+  /// (pencere uzunluğu değil).
+  final int? baselineDays;
+
+  /// Yalnız boşlukta dolu: penceredeki gözlenen gün.
+  final int? observedDays;
+
+  /// Yalnız boşlukta dolu: bakılan pencere ([SmartQuestionParams.gapWindow]).
+  final int? windowDays;
 }
 
 /// Daha önce sorulmuş soru (tekrar sınırı için).
@@ -117,6 +138,9 @@ SmartQuestionCandidate? detectShift(
     kind: SmartQuestionKind.shift,
     score: z.abs(),
     direction: z > 0 ? ShiftDirection.up : ShiftDirection.down,
+    value: x,
+    baselineMedian: med,
+    baselineDays: baseline.length,
   );
 }
 
@@ -139,18 +163,20 @@ SmartQuestionCandidate? detectGap(
     metricKey: metricKey,
     kind: SmartQuestionKind.gap,
     score: observed / params.gapWindow,
+    observedDays: observed,
+    windowDays: params.gapWindow,
   );
 }
 
 /// Yerel takvim günü (UTC saklanmış an önce yerele çevrilir); fark UTC
 /// tarihlerle alınır, yaz saati geçişi gün sayısını bozmaz.
-DateTime _calendarDay(DateTime t) {
+DateTime localCalendarDay(DateTime t) {
   final l = t.toLocal();
   return DateTime.utc(l.year, l.month, l.day);
 }
 
 int _daysBetween(DateTime earlier, DateTime later) =>
-    _calendarDay(later).difference(_calendarDay(earlier)).inDays;
+    localCalendarDay(later).difference(localCalendarDay(earlier)).inDays;
 
 /// Günün tek sorusu: bugün (yerel takvim günü) zaten soru sorulduysa null.
 /// Aynı ölçüm + tür [SmartQuestionParams.cooldownDays] takvim günü içinde
