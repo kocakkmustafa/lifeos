@@ -119,13 +119,15 @@ String _gunAnahtari(DateTime d) =>
     '${d.day.toString().padLeft(2, '0')}';
 
 List<RoutineLog> _rutinKayitlari(String rutinId) => [
-  for (var i = 0; i < 12; i += 2)
+  // Bugün (i = 0) kayıt yok: ayrıntı ve listede "Tamamla" etkin kalır, dokunma
+  // hedefi ve karşıtlık kılavuzları devre dışı düğmeyi değil etkin olanı ölçer.
+  for (var i = 1; i < 12; i += 2)
     RoutineLog(
       id: '$rutinId-$i',
       routineId: rutinId,
       date: _gunAnahtari(_simdi.subtract(Duration(days: i))),
       completed: true,
-      note: i == 0 ? 'Yoğun gün' : null,
+      note: i == 1 ? 'Yoğun gün' : null,
       createdAt: _simdi,
       updatedAt: _simdi,
     ),
@@ -272,7 +274,11 @@ final _ekranlar = <String, _Pompa>{
     // kayıt kartı çizilmiş olmalı (gerçek rutin yüklendi).
     () {
       expect(find.byType(RoutineHeatmap), findsOneWidget);
-      expect(find.byType(FilledButton), findsWidgets);
+      // Bugün kayıt yok: "Tamamla" düğmesi etkin, kılavuzlar onu da ölçer.
+      expect(
+        find.byWidgetPredicate((w) => w is FilledButton && w.onPressed != null),
+        findsWidgets,
+      );
     },
   ),
   'Rutin içgörüleri': _ekran(
