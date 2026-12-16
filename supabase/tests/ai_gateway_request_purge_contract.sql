@@ -138,9 +138,13 @@ begin
   -- A second run finds nothing more.
   n := public.ai_gateway_purge_expired_requests(interval '30 days');
   assert n = 0, '(c) second run deleted ' || n;
-  -- The floor itself is accepted; a3 (1 day old) stays.
+  -- The floor itself is accepted: a10 (20 days old) goes, a3 (1 day old) stays.
   n := public.ai_gateway_purge_expired_requests(interval '8 days');
-  assert n = 0, '(c) 8-day run deleted ' || n;
+  assert n = 1, '(c) 8-day run deleted ' || n;
+  assert not exists (select 1 from ai_gateway_private.requests
+    where request_id = '09700000-0000-4000-8000-000000000a10'), '(c) 8-day run kept a10';
+  assert exists (select 1 from ai_gateway_private.requests
+    where request_id = '09700000-0000-4000-8000-0000000000a3'), '(c) 8-day run deleted a3';
 end $$;
 reset role;
 
