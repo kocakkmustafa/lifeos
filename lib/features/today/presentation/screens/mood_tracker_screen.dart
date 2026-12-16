@@ -1284,8 +1284,17 @@ class _MoodTrackerScreenState extends ConsumerState<_MoodTrackerBody>
               child: Text(
                 label,
                 style: LifeType.caption(context).copyWith(
+                  // LIFE-019b (founder decision 2026-12-16): in the light
+                  // theme the selected text is darkened slightly towards ink
+                  // so it reaches at least 4.5 contrast on the tinted pill.
                   color: selected
-                      ? color
+                      ? (LifePalette.of(context).isDark
+                            ? color
+                            : Color.lerp(
+                                color,
+                                LifePalette.of(context).inkPrimary,
+                                0.3,
+                              )!)
                       : LifePalette.of(context).inkSecondary,
                   fontWeight: selected ? FontWeight.w600 : FontWeight.w400,
                   fontSize: 13,
