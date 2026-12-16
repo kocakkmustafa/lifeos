@@ -1,11 +1,8 @@
 import 'package:lifeos/core/services/account_deletion_service.dart';
 import 'package:lifeos/core/services/auth_service.dart';
 
-/// LIFE-181: the server refuses account deletion when the last sign-in is
-/// older than 600 s. The flow asks for a fresh sign-in a little earlier so a
-/// session that is about to expire does not reach the server.
-const int accountDeletionMaxAuthAgeSeconds = 600;
-const int accountDeletionPrecheckAgeSeconds = 540;
+export 'package:lifeos/core/services/account_deletion_service.dart'
+    show accountDeletionMaxAuthAgeSeconds, accountDeletionPrecheckAgeSeconds;
 
 enum AccountDeletionFlowOutcome {
   /// Remote deletion confirmed (the local wipe ran inside the service).
@@ -34,9 +31,19 @@ enum AccountDeletionFlowOutcome {
 /// one being deleted. Each [delete] call makes its own idempotency key, so a
 /// retry after a sign-in is a NEW request. Anonymous (and signed-out) users
 /// are never asked to sign in again.
+///
+/// YENI-73: [delete] receives `afterFreshSignIn: true` only for the request
+/// made right after a confirmed fresh sign-in in this flow. Without it the
+/// service checks the sign-in age itself BEFORE any local step (provider keys
+/// included) and refuses with [AccountReauthenticationRequired]; with it the
+/// server alone decides, so a device clock that runs ahead cannot block
+/// deletion forever.
 Future<AccountDeletionFlowOutcome> runAccountDeletionFlow({
   required AuthService auth,
-  required Future<AccountDeletionReceipt> Function() delete,
+  required Future<AccountDeletionReceipt> Function({
+    required bool afterFreshSignIn,
+  })
+  delete,
   required Future<bool> Function() reauthenticate,
 }) async {
   final user = auth.currentUser;
@@ -69,7 +76,7 @@ Future<AccountDeletionFlowOutcome> runAccountDeletionFlow({
 
   for (;;) {
     try {
-      final receipt = await delete();
+      final receipt = await delete(afterFreshSignIn: reauthenticated);
       return receipt.remoteSucceeded
           ? AccountDeletionFlowOutcome.deleted
           : AccountDeletionFlowOutcome.failed;

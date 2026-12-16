@@ -49,7 +49,11 @@ class _Delete {
   final List<Object> results;
   int calls = 0;
 
-  Future<AccountDeletionReceipt> call() async {
+  /// YENI-73: the flag each request carried.
+  final List<bool> afterFreshSignIn = [];
+
+  Future<AccountDeletionReceipt> call({required bool afterFreshSignIn}) async {
+    this.afterFreshSignIn.add(afterFreshSignIn);
     final result = results[calls++];
     if (result is AccountDeletionReceipt) return result;
     throw result;
@@ -79,6 +83,8 @@ void main() {
       expect(outcome, AccountDeletionFlowOutcome.deleted);
       expect(signIns, 1);
       expect(delete.calls, 2);
+      // YENI-73: only the retry after the sign-in carries the flag.
+      expect(delete.afterFreshSignIn, [false, true]);
     },
   );
 
@@ -132,6 +138,7 @@ void main() {
     );
     expect(outcome, AccountDeletionFlowOutcome.reauthenticationCancelled);
     expect(delete.calls, 1);
+    expect(delete.afterFreshSignIn, [false]);
   });
 
   test('an anonymous user is never asked to sign in again', () async {
@@ -164,9 +171,9 @@ void main() {
     final delete = _Delete([const AccountReauthenticationRequired()]);
     final outcome = await runAccountDeletionFlow(
       auth: _Auth(_userA, age: accountDeletionPrecheckAgeSeconds + 1),
-      delete: () {
+      delete: ({required afterFreshSignIn}) {
         order.add('delete');
-        return delete.call();
+        return delete.call(afterFreshSignIn: afterFreshSignIn);
       },
       reauthenticate: () async {
         order.add('sign-in');
@@ -175,6 +182,8 @@ void main() {
     );
     expect(order, ['sign-in', 'delete']);
     expect(outcome, AccountDeletionFlowOutcome.reauthenticationStillRequired);
+    // YENI-73: the request right after the pre-check sign-in says so.
+    expect(delete.afterFreshSignIn, [true]);
   });
 
   test('a sign-in screen that throws counts as cancelled', () async {

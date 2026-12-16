@@ -1,6 +1,5 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
-
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -483,6 +482,29 @@ class AppLocalizationsKo extends AppLocalizations {
     Object lowMean,
   ) {
     return '\"$a\"이(가) 높은 날의 다음 날(n=$highDays): \"$b\" 평균 $highMean · 낮은 날의 다음 날(n=$lowDays): $lowMean.';
+  }
+
+  @override
+  String brainInsightSentenceLaterPositive(Object a, Object b, int days) {
+    return '\"$a\"이(가) 높았던 날의 $days일 후에는 \"$b\"도 높은 경향이 있습니다.';
+  }
+
+  @override
+  String brainInsightSentenceLaterNegative(Object a, Object b, int days) {
+    return '\"$a\"이(가) 높았던 날의 $days일 후에는 \"$b\"이(가) 낮은 경향이 있습니다.';
+  }
+
+  @override
+  String brainInsightDetailSplitLater(
+    Object a,
+    Object b,
+    int days,
+    Object highDays,
+    Object highMean,
+    Object lowDays,
+    Object lowMean,
+  ) {
+    return '\"$a\"이(가) 높은 날의 $days일 후(n=$highDays): \"$b\" 평균 $highMean · 낮은 날의 $days일 후(n=$lowDays): $lowMean.';
   }
 
   @override

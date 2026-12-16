@@ -90,8 +90,8 @@ void main() {
 
   test('vektör sayıları ve adların benzersizliği', () {
     expect(cases.length, greaterThanOrEqualTo(25));
-    expect(cases.length, 30);
-    expect(families.length, 5);
+    expect(cases.length, 34);
+    expect(families.length, 6);
     final names = [...cases, ...families].map((c) => c['name']).toList();
     expect(names.toSet().length, names.length);
     expect(doc['tolerance'], 1e-9);
@@ -103,7 +103,7 @@ void main() {
     expect(kHighConfidenceQ, 0.01);
     expect(kMediumConfidenceQ, 0.05);
     expect(kLowConfidenceQ, 0.10);
-    expect(kInsightLags, [0, 1, 2]);
+    expect(kInsightLags, [0, 1, 2, 3, 4, 5, 6, 7]);
   });
 
   for (final c in cases) {

@@ -7,7 +7,7 @@
 //! değeri geçirir; n, durum, düzey, işaret uyuşmazlığı birebir). Uygulamaya köprülü değildir
 //! (bağlama LIFE-204). Yalnız ilişkinin güvenilirliğini söyler; nedensellik iddia etmez.
 //!
-//! Kurallar: yerel gün anahtarı `YYYY-MM-DD`; gecikme L ∈ {0,1,2}: x(gün d) ↔ y(gün d+L),
+//! Kurallar: yerel gün anahtarı `YYYY-MM-DD`; gecikme L ∈ {0,…,7}: x(gün d) ↔ y(gün d+L),
 //! yalnız iki seride de gözlem olan günler (n). n < 14 → yetersiz veri (ρ/p/q/düzey yok).
 //! Sabit seri → ρ tanımsız (`ConstantSeries`), NaN üretilmez; düzey `Insufficient` kalır
 //! (sıralar ancak değerler sabitse sabittir, bu durumda Pearson da tanımsızdır ve içgörü
@@ -33,8 +33,8 @@ pub const HIGH_CONFIDENCE_DAYS: usize = 28;
 pub const HIGH_CONFIDENCE_Q: f64 = 0.01;
 pub const MEDIUM_CONFIDENCE_Q: f64 = 0.05;
 pub const LOW_CONFIDENCE_Q: f64 = 0.10;
-/// Taranan gecikmeler (gün).
-pub const INSIGHT_LAGS: [u8; 3] = [0, 1, 2];
+/// Taranan gecikmeler (gün): aynı gün + 7 güne kadar (LIFE-119).
+pub const INSIGHT_LAGS: [u8; 8] = [0, 1, 2, 3, 4, 5, 6, 7];
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Confidence {

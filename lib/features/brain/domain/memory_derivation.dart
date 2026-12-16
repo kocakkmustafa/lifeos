@@ -58,7 +58,11 @@ List<MemoryFact> deriveInsightFacts(
     final primary = cats.contains(MemorySensitive.finance)
         ? MemorySensitive.finance
         : (cats.isEmpty ? null : cats.first);
-    final when = ins.lagDays > 0 ? ', the next day' : '';
+    final when = switch (ins.lagDays) {
+      <= 0 => '',
+      1 => ', the next day',
+      final n => ', $n days later',
+    };
     final dir = ins.r >= 0 ? 'higher' : 'lower';
     out.add(
       MemoryFact(

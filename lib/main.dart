@@ -25,6 +25,7 @@ import 'package:lifeos/core/storage/backup_exclusion.dart';
 import 'package:lifeos/core/storage/backup_lifecycle.dart';
 import 'package:lifeos/core/services/connectivity_service.dart';
 import 'package:lifeos/core/services/home_widget_service.dart';
+import 'package:lifeos/core/services/memory_facts_service.dart';
 import 'package:lifeos/core/services/routine_notification_service.dart';
 import 'package:lifeos/core/services/supabase_service.dart';
 import 'package:lifeos/core/services/sync_service.dart';
@@ -416,6 +417,15 @@ Future<void> _rehydrateRoutineNotifications(ProviderContainer container) async {
         // v2 L9.2 — widget canlı kalsın: soğuk boot'ta bir kez ana ekran
         // widget'ını günceller (fire-and-forget, hatası burayı etkilemez).
         unawaited(container.read(homeWidgetServiceProvider).updateToday());
+        // YENİ-61c: silinen hafıza olgularının 30 günlük süresi (günde en çok
+        // bir kez). Hive ancak açılış başarılı olunca açıktır; hata açılışı
+        // düşürmez, sonraki açılışta yeniden denenir.
+        unawaited(
+          container
+              .read(memoryFactsServiceProvider)
+              .purgeIfDue()
+              .then((_) {}, onError: (Object _) {}),
+        );
         return;
       }
       final stillBooting =
