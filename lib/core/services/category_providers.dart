@@ -325,9 +325,11 @@ class TrackerEntryWriter {
         deviceId: deviceId,
         isDeleted: false,
       );
-      await HiveService.writeTrackerEntry(
+      // LIFE-099c2b7: yeni kimlikli kopya tek yazma kapısından (create).
+      await TrackerEntryGateWriter.write(
         restored.id,
         restored.toMap(),
+        op: WriteOp.create,
         pendingSync: true,
         locallyCreated: true,
       );
@@ -358,9 +360,11 @@ class TrackerEntryWriter {
       deviceId: deviceId,
       isDeleted: true,
     );
-    await HiveService.writeTrackerEntry(
+    // LIFE-099c2b7: yumuşak silme bir güncellemedir; tek yazma kapısından.
+    await TrackerEntryGateWriter.write(
       entry.id,
       updated.toMap(),
+      op: WriteOp.update,
       pendingSync: true,
     );
     await SyncService.scheduleSync();

@@ -395,6 +395,112 @@ void main() {
     final raw = HiveService.readEntry(id)!;
     expect(raw['valueNum'], 3, reason: 'geri alma eski değeri yazdı');
   });
+
+  // LIFE-099c2b7 — yumuşak silme ve geri getirme de kapıdan.
+  test('kapı bağlı: deleteEntry günlükte update/applied; isDeleted ve '
+      'yerel-yaratım bayrakları korunur', () async {
+    TrackerEntryGateWriter.executor = exec;
+    final id = await TrackerEntryWriter.addEntryWithId(
+      trackerId: 'tr-1',
+      occurredAt: DateTime(2026, 12, 15, 9),
+      valueNum: 3,
+    );
+    await TrackerEntryWriter.deleteEntry(id);
+    final rows = await applied();
+    expect(rows.map((r) => (r.recordId, r.op)), [
+      (id, WriteOp.create),
+      (id, WriteOp.update),
+    ]);
+    final raw = HiveService.readEntry(id)!;
+    expect(raw['isDeleted'], true);
+    expect(raw['valueNum'], 3);
+    expect(raw['localSyncPending'], true);
+    expect(raw['localSyncCreated'], true);
+  });
+
+  test('kapı bağlı: deleteEntry adımı düşerse kayıt silinmiş görünmez '
+      '(eski doğrudan yol çalışmaz)', () async {
+    final id = await seedEntry();
+    TrackerEntryGateWriter.executor = DriftJournalExecutor(
+      journal: exec.journal,
+      data: _BoomData(),
+      inverseCipher: exec.inverseCipher!,
+    );
+    await expectLater(TrackerEntryWriter.deleteEntry(id), throwsStateError);
+    expect(HiveService.readEntry(id)!['isDeleted'], isNot(true));
+  });
+
+  test(
+    'kapı yokken deleteEntry eski doğrudan yol (günlük satırı yok)',
+    () async {
+      final id = await seedEntry();
+      await TrackerEntryWriter.deleteEntry(id);
+      expect(HiveService.readEntry(id)!['isDeleted'], true);
+      expect(await applied(), isEmpty);
+    },
+  );
+
+  test('kapı bağlı: restoreEntry yeni kimliği günlükte create/applied; '
+      'ikinci çağrı aynı kopyayı döner, yeni satır yazmaz', () async {
+    final trackerId = await TrackerWriter.createTracker(
+      title: 'Synthetic gate tracker',
+    );
+    TrackerEntryGateWriter.executor = exec;
+    final id = await TrackerEntryWriter.addEntryWithId(
+      trackerId: trackerId,
+      occurredAt: DateTime(2026, 12, 15, 9),
+      valueNum: 5,
+    );
+    await TrackerEntryWriter.deleteEntry(id);
+    final restoredId = await TrackerEntryWriter.restoreEntry(
+      id: id,
+      trackerId: trackerId,
+    );
+    expect(restoredId, isNot(id));
+    final rows = await applied();
+    expect(rows.map((r) => (r.recordId, r.op)), [
+      (id, WriteOp.create),
+      (id, WriteOp.update),
+      (restoredId, WriteOp.create),
+    ]);
+    final raw = HiveService.readEntry(restoredId)!;
+    expect(raw['isDeleted'], false);
+    expect(raw['valueNum'], 5);
+    expect(raw['meta'][trackerEntryRestoreSourceKey], id);
+    expect(raw['localSyncPending'], true);
+    expect(raw['localSyncCreated'], true);
+    expect(HiveService.readEntry(id)!['isDeleted'], true, reason: 'kaynak');
+
+    final again = await TrackerEntryWriter.restoreEntry(
+      id: id,
+      trackerId: trackerId,
+    );
+    expect(again, restoredId);
+    expect((await applied()).length, 3);
+  });
+
+  test('kapı bağlı: restoreEntry adımı düşerse kopya yazılmaz', () async {
+    final trackerId = await TrackerWriter.createTracker(
+      title: 'Synthetic gate tracker',
+    );
+    final id = await TrackerEntryWriter.addEntryWithId(
+      trackerId: trackerId,
+      occurredAt: DateTime(2026, 12, 15, 9),
+      valueNum: 5,
+    );
+    await TrackerEntryWriter.deleteEntry(id);
+    TrackerEntryGateWriter.executor = DriftJournalExecutor(
+      journal: exec.journal,
+      data: _BoomData(),
+      inverseCipher: exec.inverseCipher!,
+    );
+    await expectLater(
+      TrackerEntryWriter.restoreEntry(id: id, trackerId: trackerId),
+      throwsStateError,
+    );
+    final copies = HiveService.readTrackerEntries().where((m) => m['id'] != id);
+    expect(copies, isEmpty);
+  });
 }
 
 /// Adım yazıldıktan sonra `markStepDone` Exception atar → commit içi geri
