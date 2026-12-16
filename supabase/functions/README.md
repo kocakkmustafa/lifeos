@@ -24,8 +24,10 @@ Reproducibility (LIFE-173): every remote import names an exact version, every
 function directory has a `deno.json`, and a function that imports remote code
 has a `deno.lock` that records the digests of that function's remote tree for
 local runs (`deno test`, `deno check`). `ai-gateway` and `mcp` import nothing
-remote, so they need no lock file. `_shared/import_pin_test.ts` fails when an
-import is unpinned, a function has no `deno.json`, a function that imports
+remote, so they need no lock file. Remote code comes only from `npm:` or
+`jsr:` (YENI-23; the lock holds one integrity hash per package version), never
+from an `https://` URL. `_shared/import_pin_test.ts` fails when an
+import is unpinned or is a URL, a function has no `deno.json`, a function that imports
 remote code has no `deno.lock`, or a function has no `verify_jwt` entry in
 `supabase/config.toml`. CI runs Deno (LIFE-195): the `edge-functions` job in
 `.github/workflows/architecture.yml` and `tool/ci_local.sh` both run
