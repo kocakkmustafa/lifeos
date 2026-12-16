@@ -303,5 +303,47 @@ class WriteGateTests(unittest.TestCase):
             self.assertIn("giderildi", out)
 
 
+class GateExemptNamedTests(unittest.TestCase):
+    """LIFE-099c2f1: adlı muafiyet dosyaları kayıt kilidini çağırmak zorunda; liste en çok dört."""
+
+    SELF_CHECK = "core/health/data_self_check.dart"
+
+    def exempt(self, text):
+        with make_repo({self.SELF_CHECK: text}) as root:
+            f, _s, _c, _n = AR.collect(root)
+            return {(r, a, b) for r, a, b in f if r == "GATE-EXEMPT"}
+
+    def test_list_is_four_named_entries(self):
+        self.assertEqual(len(AR.GATE_EXEMPT_NAMED), 4)
+        self.assertEqual(AR.GATE_EXEMPT_MAX, 4)
+        self.assertEqual(
+            {n for n, _f in AR.GATE_EXEMPT_NAMED},
+            {"onarım", "göç", "yedekten geri yükleme", "öz denetim: kimliksiz bozuk satır silme"},
+        )
+        # muafiyet sayımı bastırmaz: dosyalar izin listesinde değil
+        for _n, f in AR.GATE_EXEMPT_NAMED:
+            self.assertFalse(AR.gate_allowed(f), f)
+
+    def test_locked_exempt_file_passes_and_is_still_counted(self):
+        text = "await RecordWriteLock.run<void>([id], () async {\n  " + HIVE_CALL + "});\n"
+        self.assertEqual(self.exempt(text), set())
+        with make_repo({self.SELF_CHECK: text}) as root:
+            f, _s, _c, _n = AR.collect(root)
+            self.assertIn(("GATE-HIVE", self.SELF_CHECK, "1"), f)
+
+    def test_unlocked_or_comment_only_lock_fails(self):
+        for text in (HIVE_CALL, "// RecordWriteLock.run\n" + HIVE_CALL, "final s = 'RecordWriteLock.run';\n"):
+            self.assertEqual(self.exempt(text), {("GATE-EXEMPT", self.SELF_CHECK, "kilitsiz")}, text)
+
+    def test_fifth_entry_is_a_violation(self):
+        saved = AR.GATE_EXEMPT_NAMED
+        try:
+            AR.GATE_EXEMPT_NAMED = saved + (("beşinci", "core/x.dart"),)
+            got = self.exempt("await RecordWriteLock.run(a, b);\n")
+            self.assertIn(("GATE-EXEMPT", "-", "liste 5 > 4"), got)
+        finally:
+            AR.GATE_EXEMPT_NAMED = saved
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)

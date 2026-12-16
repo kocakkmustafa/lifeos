@@ -132,7 +132,8 @@ void main() {
         MigrationRunner.ensureUpToDate(checkCurrent: check),
         throwsA(isA<BackupOperationCancelled>()),
       );
-      expect(HiveService.readTracker('m1')!.containsKey('pinnedRank'), isFalse);
+      // Öteki hesabın kapsamına hiçbir şey yazılmadı.
+      expect(HiveService.readTracker('m1'), isNull);
       ScopeService.setCurrentUserId(account);
       expect(HiveService.readTracker('m1')!.containsKey('pinnedRank'), isFalse);
     });
