@@ -120,6 +120,7 @@ abstract final class AccountSwitchBarrier {
       try {
         await drained.future.timeout(timeout);
       } on TimeoutException {
+        if (epoch != _switchEpoch) return; // force/sıfırlama sonrası bayat
         // Takılı hold'lar terk edilir: sonraki geçişler onları yeniden
         // beklemez (süre geçiş başına değil, takılı iş başına bir kez).
         _timeouts++;
