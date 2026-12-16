@@ -505,24 +505,12 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String brainInsightSentenceLaterPositive(Object a, Object b, int days) {
-    String _temp0 = intl.Intl.pluralLogic(
-      days,
-      locale: localeName,
-      other: 'بعد $days أيام',
-      two: 'بعد يومين',
-    );
-    return 'بعد يوم يكون فيه \"$a\" أعلى، يميل \"$b\" إلى الارتفاع $_temp0.';
+    return 'بعد يوم يكون فيه \"$a\" أعلى، يميل \"$b\" إلى الارتفاع بعد $days أيام.';
   }
 
   @override
   String brainInsightSentenceLaterNegative(Object a, Object b, int days) {
-    String _temp0 = intl.Intl.pluralLogic(
-      days,
-      locale: localeName,
-      other: 'بعد $days أيام',
-      two: 'بعد يومين',
-    );
-    return 'بعد يوم يكون فيه \"$a\" أعلى، يميل \"$b\" إلى الانخفاض $_temp0.';
+    return 'بعد يوم يكون فيه \"$a\" أعلى، يميل \"$b\" إلى الانخفاض بعد $days أيام.';
   }
 
   @override
@@ -535,13 +523,7 @@ class AppLocalizationsAr extends AppLocalizations {
     Object lowDays,
     Object lowMean,
   ) {
-    String _temp0 = intl.Intl.pluralLogic(
-      days,
-      locale: localeName,
-      other: 'بعد $days أيام',
-      two: 'بعد يومين',
-    );
-    return 'بعد أيام \"$a\" الأعلى (n=$highDays): متوسط \"$b\" $_temp0 $highMean · بعد الأيام الأدنى (n=$lowDays): $lowMean.';
+    return 'بعد أيام \"$a\" الأعلى (n=$highDays): متوسط \"$b\" بعد $days أيام $highMean · بعد الأيام الأدنى (n=$lowDays): $lowMean.';
   }
 
   @override
