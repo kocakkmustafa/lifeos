@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:lifeos/core/services/scope_service.dart';
 import 'package:lifeos/core/services/sync_service.dart';
 import 'package:lifeos/core/storage/hive_service.dart';
+import 'package:lifeos/core/storage/record_write_lock.dart';
 import 'package:lifeos/core/storage/resync_backup_store.dart';
 import 'package:lifeos/core/sync/sync_resync.dart';
 
@@ -139,20 +140,25 @@ Future<ResyncRestoreResult> restoreResyncBackup(
   Future<bool> put(ResyncBackupRecord r) async {
     final data = Map<String, dynamic>.from(r.raw)..['updatedAtEpochMs'] = now;
     try {
-      switch (r.kind) {
-        case ResyncKind.tracker:
-          await HiveService.writeTracker(r.id, data);
-        case ResyncKind.plan:
-          await HiveService.writeTrackerPlan(r.id, data);
-        case ResyncKind.entry:
-          await HiveService.writeTrackerEntry(
-            r.id,
-            data,
-            pendingSync: true,
-            locallyCreated: true,
-          );
-      }
-      return true;
+      // LIFE-099c2f1 (adlı muafiyet "yedekten geri yükleme"): kayıt kilidi +
+      // hesap denetimi KİLİT İÇİNDE, yazımdan hemen önce; geri alma verisi yok.
+      return await RecordWriteLock.run<bool>([r.id], () async {
+        if (!sameAccount()) return false;
+        switch (r.kind) {
+          case ResyncKind.tracker:
+            await HiveService.writeTracker(r.id, data);
+          case ResyncKind.plan:
+            await HiveService.writeTrackerPlan(r.id, data);
+          case ResyncKind.entry:
+            await HiveService.writeTrackerEntry(
+              r.id,
+              data,
+              pendingSync: true,
+              locallyCreated: true,
+            );
+        }
+        return true;
+      });
     } on StateError {
       return false; // kalıcı silinmiş
     }

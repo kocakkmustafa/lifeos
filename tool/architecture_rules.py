@@ -98,7 +98,7 @@ RULES = [
      lambda s, k, t: is_presentation(s)
      and ((k == "pkg" and t in STORE_PACKAGES) or (_lib(k) and t.startswith(STORE_PATH_PREFIXES)))),
 ]
-RULE_IDS = [r[0] for r in RULES] + ["EMPTY-CATCH", "CYCLE", "SIZE", "GATE-HIVE", "GATE-DRIFT"]
+RULE_IDS = [r[0] for r in RULES] + ["EMPTY-CATCH", "CYCLE", "SIZE", "GATE-HIVE", "GATE-DRIFT", "GATE-EXEMPT"]
 
 # LIFE-099 M1 — tek yazma kapısı. Çağrı SAYISI dosya başına sayılır (satır:sayı değil; kayma taban kırmasın).
 # İzinli çağıranlar (kapı ve yürütücüleri): lib/domain/write_gate/**, lib/data/** (repository/yürütücü),
@@ -114,6 +114,18 @@ GATE_ALLOWED_FILES = {
     "core/migration/migration_copier.dart",
     "core/integrity/secure_wipe_service.dart",
 }
+# LIFE-099c2f1 — adıyla yazılı kapı muafiyetleri (kurucu kararı 2026-12-16 10:00). İzin listesi DEĞİLDİR:
+# sayımı bastırmaz, dosyalar GATE-HIVE tabanında kalır ve sayı yalnız düşer. Her girdinin dosyası ortak kayıt
+# kilidini (`RecordWriteLock.run`; hesap denetimi kilit içinde, geri alma verisi yok) çağırmak ZORUNDA, yoksa
+# GATE-EXEMPT ihlali. Liste en çok DÖRT girdidir; beşinci girdi kurucuya yeniden sorulur.
+GATE_EXEMPT_NAMED = (
+    ("onarım", "core/health/data_self_check.dart"),
+    ("göç", "core/migrations/migration_runner.dart"),
+    ("yedekten geri yükleme", "core/sync/resync_backup_restore.dart"),
+    ("öz denetim: kimliksiz bozuk satır silme", "core/health/data_self_check.dart"),
+)
+GATE_EXEMPT_MAX = 4
+GATE_EXEMPT_LOCK_RE = re.compile(r"\bRecordWriteLock\s*\.\s*run\b")
 # Kayıt yazan/silen HiveService public API'leri (hive_service.dart'tan TÜMÜ; Dayanak §4 + takma adlar).
 GATE_HIVE_APIS = (
     "addSupplement", "addDailyLog", "deleteDailyLog", "clearDailyLogsForDate",
@@ -304,6 +316,16 @@ def collect(root):
             found.add(("GATE-HIVE", src, str(hive)))
         if drift:
             found.add(("GATE-DRIFT", src, str(drift)))
+    if len(GATE_EXEMPT_NAMED) > GATE_EXEMPT_MAX:
+        found.add(("GATE-EXEMPT", "-", "liste %d > %d" % (len(GATE_EXEMPT_NAMED), GATE_EXEMPT_MAX)))
+    for _name, src in GATE_EXEMPT_NAMED:
+        path = os.path.join(lib_dir, src)
+        if not os.path.exists(path):
+            continue
+        with open(path, encoding="utf-8", errors="replace") as fh:
+            code = GATE_STRIP_RE.sub(_gate_strip, fh.read())
+        if not GATE_EXEMPT_LOCK_RE.search(code):
+            found.add(("GATE-EXEMPT", src, "kilitsiz"))
     sizes = {src: n for src, (n, _e) in files.items() if not is_generated(src) and n > SIZE_CEILING}
     cycles = find_cycles(files)
     return found, sizes, cycles, len(files)
