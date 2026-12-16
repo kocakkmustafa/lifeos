@@ -9,6 +9,8 @@ import 'package:lifeos/core/services/app_refresh.dart';
 import 'package:lifeos/core/services/premium_service.dart';
 import 'package:lifeos/core/storage/backup_lifecycle.dart';
 import 'package:lifeos/core/storage/tracker_mutations.dart';
+import 'package:lifeos/data/repositories/tracker_entry_gate_writer.dart';
+import 'package:lifeos/domain/write_gate/write_types.dart';
 
 final trackersProvider = Provider<List<Tracker>>((ref) {
   ref.watch(appRefreshProvider);
@@ -202,9 +204,11 @@ class TrackerEntryWriter {
       deviceId: deviceId,
       isDeleted: false,
     );
-    await HiveService.writeTrackerEntry(
+    // LIFE-099c2b4: tek yazma kapısından (kapı yoksa eski doğrudan yol).
+    await TrackerEntryGateWriter.write(
       entry.id,
       entry.toMap(),
+      op: WriteOp.create,
       pendingSync: true,
       locallyCreated: true,
     );
@@ -245,7 +249,12 @@ class TrackerEntryWriter {
       deviceId: deviceId,
       isDeleted: false,
     );
-    await HiveService.writeTrackerEntry(id, updated.toMap(), pendingSync: true);
+    await TrackerEntryGateWriter.write(
+      id,
+      updated.toMap(),
+      op: WriteOp.update,
+      pendingSync: true,
+    );
     await SyncService.scheduleSync();
   }
 

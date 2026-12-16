@@ -9,6 +9,9 @@ import 'package:lifeos/core/storage/record_erasure_hook.dart';
 import 'package:lifeos/data/database/app_database.dart';
 import 'package:lifeos/data/repositories/aes_gcm_inverse_cipher.dart';
 import 'package:lifeos/data/repositories/drift_write_journal_store.dart';
+import 'package:lifeos/data/repositories/hive_data_executor.dart';
+import 'package:lifeos/data/repositories/tracker_entry_gate_writer.dart';
+import 'package:lifeos/data/repositories/tracker_hive_executor.dart';
 import 'package:lifeos/data/repositories/write_gate_startup.dart';
 import 'package:lifeos/domain/write_gate/journal_entry.dart';
 import 'package:lifeos/domain/write_gate/recovery.dart';
@@ -68,6 +71,7 @@ void main() {
     expect(r, isNotNull);
     expect(WriteGateRuntime.current, same(rt));
     expect(RecordErasureHook.handler, isNotNull);
+    expect(TrackerEntryGateWriter.executor, same(rt.executor));
     expect(lines.single, startsWith('write_gate_startup: ok'));
     expect(
       await startWriteGateRuntime(db, runtimeOverride: rt, diag: lines.add),
@@ -198,6 +202,31 @@ void main() {
       (await store2.getJournal(plan.journal.journalId))!.inverseEnc,
       isEmpty,
     );
+  });
+
+  test('forDatabase bileşimi: veri yürütücüsü TrackerHiveExecutor '
+      '(LIFE-099c2b4)', () async {
+    final rt = WriteGateRuntime.forDatabase(db);
+    final dataEx = (rt.executor as DriftJournalExecutor).data;
+    expect(dataEx, isA<TrackerHiveExecutor>());
+    // izci hedefi (kapsam/kimlik eksik) izci yürütücüsünde yakalanır...
+    await expectLater(
+      dataEx.read(StoreKind.hive, 'tracker_entries/yalnizanahtar'),
+      throwsA(
+        isA<FormatException>().having(
+          (e) => e.message,
+          'message',
+          contains('izci'),
+        ),
+      ),
+    );
+    // ...izci olmayan depo `others`a (HiveDataExecutor: others'ı yok →
+    // UnsupportedError) gider; FakeExecutor ya da izci yolu olsaydı fırlamazdı.
+    await expectLater(
+      dataEx.read(StoreKind.drift, 'x/y'),
+      throwsA(isA<UnsupportedError>()),
+    );
+    expect((dataEx as TrackerHiveExecutor).others, isA<HiveDataExecutor>());
   });
 
   test('forDatabase hatasından sonra sonraki çağrı yeniden dener', () async {
@@ -353,6 +382,7 @@ void main() {
       );
       expect(RecordErasureHook.handler, isNotNull);
       expect(RecordErasureHook.locker, isNotNull);
+      expect(TrackerEntryGateWriter.executor, isNotNull);
       final db2 = AppDatabase.forTesting(NativeDatabase.memory());
       addTearDown(db2.close);
       await startWriteGateRuntime(
@@ -363,6 +393,8 @@ void main() {
       expect(WriteGateRuntime.current, isNull);
       expect(RecordErasureHook.handler, isNull);
       expect(RecordErasureHook.locker, isNull);
+      // LIFE-099c2b4: kapalı DB'nin yürütücüsüne izci yazımı gitmez.
+      expect(TrackerEntryGateWriter.executor, isNull);
     },
   );
 
