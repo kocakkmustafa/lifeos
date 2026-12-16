@@ -651,6 +651,132 @@ class AppLocalizationsTr extends AppLocalizations {
   String get brainInsightConfUncertain => 'Belirsiz';
 
   @override
+  String get periodSummaryTitle => 'Dönem özeti';
+
+  @override
+  String get periodSummaryComputedNote =>
+      'Bu cihazda kayıtlarından hesaplandı.';
+
+  @override
+  String get periodSummaryWeek => 'Bu hafta';
+
+  @override
+  String get periodSummaryMonth => 'Bu ay';
+
+  @override
+  String get periodSummaryWeekSoFar =>
+      'Bu hafta şimdiye kadar; geçen haftanın aynı süresiyle kıyaslandı.';
+
+  @override
+  String get periodSummaryMonthSoFar =>
+      'Bu ay şimdiye kadar; geçen ayın aynı süresiyle kıyaslandı.';
+
+  @override
+  String get periodSummaryEmpty => 'Bu dönemde bu alanda henüz kayıt yok.';
+
+  @override
+  String periodSummaryRecords(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count kayıt',
+      one: '1 kayıt',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String periodSummaryDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count günde',
+      one: '1 günde',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String periodSummaryMean(String mean, String min, String max) {
+    return 'Ortalama $mean (en düşük $min, en yüksek $max)';
+  }
+
+  @override
+  String periodSummarySingleValue(String value) {
+    return 'Tek değer: $value';
+  }
+
+  @override
+  String periodSummaryAbsent(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count kayıt olmadı diye işaretli, 0 sayıldı',
+      one: '1 kayıt olmadı diye işaretli, 0 sayıldı',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get periodSummaryNoneThisPeriod => 'Bu dönemde kayıt yok';
+
+  @override
+  String periodSummaryPrevious(String records) {
+    return 'Önceki dönem: $records';
+  }
+
+  @override
+  String get periodSummaryNoPrevious =>
+      'Önceki dönemde kayıt yok; kıyas yapılmadı.';
+
+  @override
+  String periodSummaryMeanChange(String delta) {
+    return 'Ortalama farkı: $delta';
+  }
+
+  @override
+  String get periodSummaryMeanSame => 'Ortalama değişmedi';
+
+  @override
+  String get periodSummaryMeanTooLittle =>
+      'Ortalamaları kıyaslamak için değer az.';
+
+  @override
+  String get periodSummaryMeanNotComparable => 'Ortalamalar kıyaslanamadı.';
+
+  @override
+  String periodSummarySources(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count kayıt',
+      one: '1 kayıt',
+    );
+    return 'Kaynaklar: $_temp0';
+  }
+
+  @override
+  String periodSummarySourcesMore(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count kayıt daha listelenmedi',
+      one: '1 kayıt daha listelenmedi',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get periodSummarySourceAbsent => 'olmadı';
+
+  @override
+  String get periodSummaryHiddenNote =>
+      'Hafıza ayarlarında kapalı kategorideki alanlar burada gösterilmez.';
+
+  @override
+  String get periodSummaryNearZero => 'neredeyse 0';
+
+  @override
   String brainInsightConfDays(Object n) {
     return '$n gün veri';
   }

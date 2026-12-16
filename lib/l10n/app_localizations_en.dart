@@ -649,6 +649,134 @@ class AppLocalizationsEn extends AppLocalizations {
   String get brainInsightConfUncertain => 'Uncertain';
 
   @override
+  String get periodSummaryTitle => 'Period summary';
+
+  @override
+  String get periodSummaryComputedNote =>
+      'Calculated on this device from your records.';
+
+  @override
+  String get periodSummaryWeek => 'This week';
+
+  @override
+  String get periodSummaryMonth => 'This month';
+
+  @override
+  String get periodSummaryWeekSoFar =>
+      'This week so far, compared with the same part of last week.';
+
+  @override
+  String get periodSummaryMonthSoFar =>
+      'This month so far, compared with the same part of last month.';
+
+  @override
+  String get periodSummaryEmpty =>
+      'No records in this area for this period yet.';
+
+  @override
+  String periodSummaryRecords(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count records',
+      one: '1 record',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String periodSummaryDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'on $count days',
+      one: 'on 1 day',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String periodSummaryMean(String mean, String min, String max) {
+    return 'Average $mean (lowest $min, highest $max)';
+  }
+
+  @override
+  String periodSummarySingleValue(String value) {
+    return 'One value: $value';
+  }
+
+  @override
+  String periodSummaryAbsent(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count entries marked as did not happen, counted as 0',
+      one: '1 entry marked as did not happen, counted as 0',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get periodSummaryNoneThisPeriod => 'No records this period';
+
+  @override
+  String periodSummaryPrevious(String records) {
+    return 'Previous period: $records';
+  }
+
+  @override
+  String get periodSummaryNoPrevious =>
+      'No records in the previous period, so no comparison.';
+
+  @override
+  String periodSummaryMeanChange(String delta) {
+    return 'Average change: $delta';
+  }
+
+  @override
+  String get periodSummaryMeanSame => 'Average unchanged';
+
+  @override
+  String get periodSummaryMeanTooLittle =>
+      'Too few values to compare averages.';
+
+  @override
+  String get periodSummaryMeanNotComparable =>
+      'Averages could not be compared.';
+
+  @override
+  String periodSummarySources(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count records',
+      one: '1 record',
+    );
+    return 'Sources: $_temp0';
+  }
+
+  @override
+  String periodSummarySourcesMore(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count more records not listed',
+      one: '1 more record not listed',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get periodSummarySourceAbsent => 'did not happen';
+
+  @override
+  String get periodSummaryHiddenNote =>
+      'Areas whose category is turned off in memory settings are not shown here.';
+
+  @override
+  String get periodSummaryNearZero => 'almost 0';
+
+  @override
   String brainInsightConfDays(Object n) {
     return '$n days of data';
   }

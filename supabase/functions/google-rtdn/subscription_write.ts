@@ -4,79 +4,52 @@
 // out of the update.
 //
 // YENI-74: with an owner, first verified owner wins (same rule as
-// apple-asn-v2's writeSubscription, LIFE-170, and the redrive SQL), in
-// statements that are each atomic in Postgres:
+// apple-asn-v2's writeSubscription, LIFE-170, and the redrive SQL):
 //   1. INSERT ... ON CONFLICT DO NOTHING creates the row only if absent;
 //   2. otherwise a conditional UPDATE whose WHERE matches only an unowned row
 //      or one already owned by this same user. Zero rows → ownerConflict.
-// The caller (handler.ts) must have UUID-validated `row.user_id`, so the
-// filter value is safe.
+//
+// LIFE-192 slice 3b: both steps run in one narrow RPC,
+// public.store_subscription_write (migration 20261216800000), instead of a
+// PostgREST upsert + update held by the service key. The row is sent
+// unchanged; the RPC writes a key that is present (explicit null = NULL),
+// keeps the stored value for an absent key (the one-time product row has no
+// grace_period_expires_at) and treats user_id only by the rule above.
 
 import type { SubscriptionRow } from "../_shared/types.ts";
-
-const ON_CONFLICT = "store,original_transaction_id";
-
-// The database error is passed through untouched, `code` included: callers
-// (e.g. a 23503 foreign-key mapping) match on it.
-type DbError = { message: string; code?: string };
-
-type WriteResult = {
-  error: DbError | null;
-  data?: Array<{ original_transaction_id: string }> | null;
-};
-
-type Selectable = PromiseLike<WriteResult> & {
-  select(columns: string): PromiseLike<WriteResult>;
-};
-
-type Filterable = Selectable & {
-  or(filter: string): Selectable;
-};
+import {
+  readStoreWriteAnswer,
+  type StoreDbError,
+  type StoreSubscriptionWriteDb,
+} from "../_shared/store_subscription_write.ts";
 
 /** The small slice of the supabase-js client this module needs. */
-export type SubscriptionsDb = {
-  from(table: "subscriptions"): {
-    upsert(
-      row: SubscriptionRow,
-      options: { onConflict: string; ignoreDuplicates?: boolean },
-    ): Selectable;
-    update(patch: Partial<SubscriptionRow>): {
-      eq(column: string, value: string): {
-        eq(column: string, value: string): Filterable;
-      };
-    };
-  };
-};
+export type SubscriptionsDb = StoreSubscriptionWriteDb;
 
 /**
  * `ownerConflict`: the row is bound to another user and nothing was written
- * (only set when `row.user_id` is present).
+ * (only set when `row.user_id` is present). The database error is passed
+ * through untouched, `code` included: callers (e.g. a 23503 foreign-key
+ * mapping) match on it.
  */
-export type WriteOutcome = { error: DbError | null; ownerConflict?: true };
+export type WriteOutcome = { error: StoreDbError | null; ownerConflict?: true };
 
 export async function writeSubscription(
   db: SubscriptionsDb,
   row: SubscriptionRow,
 ): Promise<WriteOutcome> {
-  const inserted = await db.from("subscriptions")
-    .upsert(row, { onConflict: ON_CONFLICT, ignoreDuplicates: true })
-    .select("original_transaction_id");
-  if (inserted.error) return { error: inserted.error };
-
-  if (inserted.data && inserted.data.length > 0) return { error: null };
-
-  const { user_id: owner, ...rest } = row;
-  let q: Selectable = db.from("subscriptions")
-    .update(owner ? row : rest)
-    .eq("store", row.store)
-    .eq("original_transaction_id", row.original_transaction_id);
-  if (owner) {
-    q = (q as Filterable).or(`user_id.is.null,user_id.eq.${owner}`);
+  const out = await db.rpc("store_subscription_write", { p_row: row });
+  const answer = readStoreWriteAnswer("google-rtdn", row, out);
+  switch (answer.kind) {
+    case "written":
+      return { error: null };
+    case "owner_conflict":
+      return { error: null, ownerConflict: true };
+    case "row_vanished":
+      return { error: { message: "row_vanished" } };
+    case "db_error":
+      return { error: answer.error };
+    default:
+      return { error: { message: "unexpected answer from the write RPC" } };
   }
-  const updated = await q.select("original_transaction_id");
-  if (updated.error) return { error: updated.error };
-  if (updated.data && updated.data.length > 0) return { error: null };
-  return owner
-    ? { error: null, ownerConflict: true }
-    : { error: { message: "row_vanished" } };
 }

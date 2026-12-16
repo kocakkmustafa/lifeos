@@ -287,7 +287,22 @@ delete-account's user-data cleanup goes through one narrow SECURITY DEFINER RPC,
 `delete_account_cleanup_step` (service_role only), instead of table DML; its
 step list is kept equal to `deletion_contract.ts` by
 `delete-account/deletion_cleanup_rpc_test.ts`. A per-function database role is
-a later slice (YENI-50). Deploy order for this slice: first the migration
+a later slice (YENI-50).
+
+apple-asn-v2 and google-rtdn touch `public.subscriptions` only through narrow
+SECURITY DEFINER RPCs (LIFE-192): `store_subscription_lookup` (read, slice 2),
+`store_subscription_bind_owner` (apple /verify owner bind, slice 3a) and
+`store_subscription_write` (every row write, slice 3b; migration
+`20261216800000`). The write RPC is the SQL twin of the PostgREST
+upsert + update it replaces: insert if absent; otherwise a key present in the
+row is written and an absent key keeps the stored value; `user_id` only by the
+first-owner rule. `google-rtdn/subscription_write_local_test.ts` compares the two
+on the local stack (see "Local stack probe"). Deploy order: migration first
+(H1), then both functions; the reverse order makes every subscription write
+fail (PGRST202, 500, the stores retry). The `subscriptions` table privileges of
+service_role are revoked in a later slice.
+
+Deploy order for the delete-account slice: first the migration
 `20261214010000` (H1, live migration), then `supabase functions deploy
 delete-account`; the reverse order breaks account deletion because the RPC does
 not exist yet (every step errors, so the auth user is kept and the request
@@ -493,14 +508,17 @@ deno test --frozen --no-prompt --config supabase/functions/ai-gateway/deno.json 
 deno test --frozen --no-prompt --config supabase/functions/google-rtdn/deno.json supabase/functions/google-rtdn/
 deno test --frozen --no-prompt --allow-read=supabase/migrations --config supabase/functions/delete-account/deno.json supabase/functions/delete-account/
 deno test --frozen --no-prompt --allow-read=supabase/functions/mcp/testdata --config supabase/functions/mcp/deno.json supabase/functions/mcp/
-deno test --frozen --no-prompt --allow-read=supabase/functions,supabase/config.toml,supabase/local,docs/AI_GATEWAY.md,supabase/migrations/20261216100000_store_webhook_ledger_rpc.sql,supabase/migrations/20261216400000_store_subscription_lookup.sql,supabase/migrations/20261216700000_store_subscription_bind_owner.sql supabase/functions/_shared/
+deno test --frozen --no-prompt --allow-read=supabase/functions,supabase/config.toml,supabase/local,docs/AI_GATEWAY.md,supabase/migrations/20261216100000_store_webhook_ledger_rpc.sql,supabase/migrations/20261216400000_store_subscription_lookup.sql,supabase/migrations/20261216700000_store_subscription_bind_owner.sql,supabase/migrations/20261216800000_store_subscription_write.sql supabase/functions/_shared/
 ```
 
 ### Local stack probe
 
-Two test files make real calls with `sb_secret_…` keys against the local stack
-(LIFE-013, API on port 3110): `ai-gateway/secret_key_local_test.ts` and
-`delete-account/supabase_secret_key_local_test.ts`. Without the three names
+Three test files make real calls with `sb_secret_…` keys against the local stack
+(LIFE-013, API on port 3110): `ai-gateway/secret_key_local_test.ts`,
+`delete-account/supabase_secret_key_local_test.ts` and
+`google-rtdn/subscription_write_local_test.ts` (LIFE-192 3b: the old PostgREST
+subscription write and `store_subscription_write` on twin rows give the same
+rows and answers; needs migration `20261216800000` on the stack). Without the three names
 below the tests are reported as ignored, so the commands above stay as they are.
 They create one disposable account on the local stack and remove it again.
 `_shared/local_stack.ts` refuses any URL that is not plain http on `127.0.0.1` or
