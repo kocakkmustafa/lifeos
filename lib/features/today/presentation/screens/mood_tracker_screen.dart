@@ -641,7 +641,9 @@ class _MoodTrackerScreenState extends ConsumerState<_MoodTrackerBody>
                 const SizedBox(height: 12),
                 Wrap(
                   spacing: 8,
-                  runSpacing: 8,
+                  // Chips carry a 48 dp hit box around a ~34 dp pill, so the
+                  // visible gap between rows already comes from the box.
+                  runSpacing: 0,
                   children: _emotions
                       .map(
                         (e) => _buildChip(
@@ -677,7 +679,7 @@ class _MoodTrackerScreenState extends ConsumerState<_MoodTrackerBody>
                 const SizedBox(height: 12),
                 Wrap(
                   spacing: 8,
-                  runSpacing: 8,
+                  runSpacing: 0,
                   children: _triggers
                       .map(
                         (t) => _buildChip(
@@ -1110,41 +1112,50 @@ class _MoodTrackerScreenState extends ConsumerState<_MoodTrackerBody>
               children: List.generate(5, (i) {
                 final mood = i + 1;
                 final isSelected = _selectedMood == mood;
-                return GestureDetector(
-                  key: ValueKey('mood-form-mood-$mood'),
-                  onTap: () => _edit(() => _selectedMood = mood),
-                  child: AnimatedContainer(
-                    duration: const Duration(milliseconds: 200),
-                    padding: const EdgeInsets.all(8),
-                    decoration: BoxDecoration(
-                      color: isSelected
-                          ? _moodColors[i].withValues(alpha: 0.15)
-                          : Colors.transparent,
-                      borderRadius: BorderRadius.circular(10),
-                      border: isSelected
-                          ? Border.all(color: _moodColors[i], width: 2)
-                          : Border.all(color: Colors.transparent, width: 2),
-                    ),
-                    child: Column(
-                      children: [
-                        Text(
-                          _moodEmojis[i],
-                          style: TextStyle(fontSize: isSelected ? 36 : 28),
-                        ),
-                        const SizedBox(height: 4),
-                        Text(
-                          moodLabels[i],
-                          style: LifeType.caption(context).copyWith(
-                            color: isSelected
-                                ? _moodColors[i]
-                                : LifePalette.of(context).inkTertiary,
-                            fontSize: 10,
-                            fontWeight: isSelected
-                                ? FontWeight.w600
-                                : FontWeight.w400,
+                // LIFE-019b: announced as a button with its selected state;
+                // the emoji is decorative, the label names the mood.
+                return Semantics(
+                  container: true,
+                  button: true,
+                  selected: isSelected,
+                  child: GestureDetector(
+                    key: ValueKey('mood-form-mood-$mood'),
+                    onTap: () => _edit(() => _selectedMood = mood),
+                    child: AnimatedContainer(
+                      duration: const Duration(milliseconds: 200),
+                      padding: const EdgeInsets.all(8),
+                      decoration: BoxDecoration(
+                        color: isSelected
+                            ? _moodColors[i].withValues(alpha: 0.15)
+                            : Colors.transparent,
+                        borderRadius: BorderRadius.circular(10),
+                        border: isSelected
+                            ? Border.all(color: _moodColors[i], width: 2)
+                            : Border.all(color: Colors.transparent, width: 2),
+                      ),
+                      child: Column(
+                        children: [
+                          ExcludeSemantics(
+                            child: Text(
+                              _moodEmojis[i],
+                              style: TextStyle(fontSize: isSelected ? 36 : 28),
+                            ),
                           ),
-                        ),
-                      ],
+                          const SizedBox(height: 4),
+                          Text(
+                            moodLabels[i],
+                            style: LifeType.caption(context).copyWith(
+                              color: isSelected
+                                  ? _moodColors[i]
+                                  : LifePalette.of(context).inkTertiary,
+                              fontSize: 10,
+                              fontWeight: isSelected
+                                  ? FontWeight.w600
+                                  : FontWeight.w400,
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
                   ),
                 );

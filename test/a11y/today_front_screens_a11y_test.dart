@@ -202,6 +202,11 @@ void main() {
     final h = t.ensureSemantics();
     try {
       await _ekranlar['Ruh hâli']!(t, koyu: false, olcek: 1);
+      // İlk hâlde (karşıtlık kılavuzu testlerinin ölçtüğü hâl) Kaydet etkin;
+      // yani yeni Kaydet yazı rengi o testlerde gerçekten ölçülür.
+      final kaydet = find.widgetWithText(ElevatedButton, _tr.todaySaveButton);
+      expect(kaydet, findsOneWidget);
+      expect(t.widget<ElevatedButton>(kaydet).onPressed, isNotNull);
       final etiket = find.text(_tr.todayMoodEmotionHappy);
       expect(etiket, findsOneWidget);
       expect(
@@ -232,6 +237,38 @@ void main() {
           hasTapAction: true,
         ),
       );
+
+      // Stres tetikleyici çipi aynı anlamı taşır.
+      final tetik = find.text(_tr.todayMoodTriggerWork);
+      expect(tetik, findsOneWidget);
+      expect(
+        t.getSemantics(tetik),
+        matchesSemantics(
+          label: _tr.todayMoodTriggerWork,
+          isButton: true,
+          hasSelectedState: true,
+          isSelected: false,
+          hasTapAction: true,
+        ),
+      );
+
+      // 5'li ruh hâli seçici: düğme + seçili durum; emoji okunmaz.
+      final secici = find.byKey(const ValueKey('mood-form-mood-4'));
+      await t.ensureVisible(secici);
+      await t.tap(secici);
+      await _bekle(t);
+      expect(
+        t.getSemantics(secici),
+        matchesSemantics(
+          label: _tr.todayMoodLabelGood,
+          isButton: true,
+          hasSelectedState: true,
+          isSelected: true,
+          hasTapAction: true,
+        ),
+      );
+      // Bilinen açık (LIFE-019b P3): seçili çip ve seçici yazısı kendi renginde
+      // (ör. yeşil) açık temada ~4.08 karşıtlıkta; renk tasarım kararı, ayrı iş.
     } finally {
       await _bosalt(t);
       h.dispose();
