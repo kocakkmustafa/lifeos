@@ -12444,6 +12444,30 @@ class AppLocalizationsKo extends AppLocalizations {
   String get financeManualResumeButton => '기록 처리 재개';
 
   @override
+  String get settingsReauthTitle => '보안을 위해 다시 로그인하세요';
+
+  @override
+  String get settingsReauthBody =>
+      '계정을 삭제하려면 마지막 로그인이 최근 10분 이내여야 합니다. 이 계정으로 다시 로그인하세요. 계정은 삭제되지 않았습니다.';
+
+  @override
+  String get settingsReauthButton => '다시 로그인';
+
+  @override
+  String get settingsReauthButtonSemantics => '계정 삭제를 계속하려면 다시 로그인';
+
+  @override
+  String get settingsReauthCancelled => '로그인이 완료되지 않았습니다. 계정은 삭제되지 않았습니다.';
+
+  @override
+  String get settingsReauthOtherAccount =>
+      '다른 계정으로 로그인하여 삭제가 계속되지 않았습니다. 삭제된 계정은 없습니다.';
+
+  @override
+  String get settingsReauthStillRequired =>
+      '최근 로그인임을 확인할 수 없습니다. 계정은 삭제되지 않았습니다. 다시 시도하세요.';
+
+  @override
   String get settingsAccountOwnerDeletionUnavailable =>
       '현재 이 계정에 한정된 안전한 삭제를 확인할 수 없습니다. 계정과 기기의 기록은 삭제되지 않았습니다.';
 

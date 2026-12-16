@@ -5993,6 +5993,34 @@
   "@financeManualResumeButton": {
     "description": "Explicitly resume the existing manual finance entry ID. Opening the page must not replay it automatically."
   },
+  "settingsReauthTitle": "Sign in again for your security",
+  "@settingsReauthTitle": {
+    "description": "LIFE-181: title of the dialog shown when account deletion needs a fresh sign-in (the last sign-in is older than 10 minutes)."
+  },
+  "settingsReauthBody": "To delete your account, your last sign-in must be from the past 10 minutes. Sign in again with this account. Your account has not been deleted.",
+  "@settingsReauthBody": {
+    "description": "LIFE-181: body of the fresh sign-in dialog during account deletion. Keep the 10-minute limit; no account details."
+  },
+  "settingsReauthButton": "Sign in again",
+  "@settingsReauthButton": {
+    "description": "LIFE-181: button that opens the existing sign-in screen during account deletion."
+  },
+  "settingsReauthButtonSemantics": "Sign in again to continue deleting your account",
+  "@settingsReauthButtonSemantics": {
+    "description": "LIFE-181: screen-reader label of the sign-in-again button."
+  },
+  "settingsReauthCancelled": "Sign-in was not completed. Your account has not been deleted.",
+  "@settingsReauthCancelled": {
+    "description": "LIFE-181: message when the user closes the fresh sign-in; deletion did not continue."
+  },
+  "settingsReauthOtherAccount": "You signed in with a different account, so deletion did not continue. No account was deleted.",
+  "@settingsReauthOtherAccount": {
+    "description": "LIFE-181: message when the fresh sign-in used another account; deletion stopped."
+  },
+  "settingsReauthStillRequired": "Your sign-in could not be confirmed as recent. Your account has not been deleted. Please try again.",
+  "@settingsReauthStillRequired": {
+    "description": "LIFE-181: message when the server still asks for a fresh sign-in after one; the app does not loop."
+  },
   "settingsAccountOwnerDeletionUnavailable": "Safe deletion limited to this account cannot be verified right now. The account and local records have not been deleted.",
   "@settingsAccountOwnerDeletionUnavailable": {
     "description": "Only for AccountOwnerPurgeUnavailable preflight rejection before any account or local deletion starts. Do not use after partial/unknown operations. Generic, no account identity or archive-presence details."

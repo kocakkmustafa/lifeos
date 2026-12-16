@@ -21,6 +21,8 @@
 /// gider. Bu dilimde uygulamaya BAĞLI DEĞİLDİR.
 library;
 
+import 'package:flutter/foundation.dart';
+
 import 'package:lifeos/core/storage/hive_service.dart';
 import 'package:lifeos/data/repositories/hive_data_executor.dart';
 import 'package:lifeos/domain/write_gate/journal_entry.dart';
@@ -33,6 +35,10 @@ class TrackerHiveExecutor implements StoreExecutor {
   TrackerHiveExecutor({required StoreExecutor others}) : _others = others;
 
   final StoreExecutor _others;
+
+  /// Yalnız test: izci olmayan depoların gittiği yürütücü.
+  @visibleForTesting
+  StoreExecutor get others => _others;
 
   /// İzin kümesi: yalnız bu üç mantıksal kutu.
   static const Set<String> trackerBoxes = {
