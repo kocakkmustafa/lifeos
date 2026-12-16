@@ -207,6 +207,51 @@ void main() {
       expect(HiveService.readTracker('tr-9')!['title'], 'Doğrudan');
     },
   );
+
+  Map<String, Map<String, dynamic>> two() => {
+    'w-1': {'id': 'w-1', 'title': 'Bir', 'updatedAtEpochMs': 1},
+    'w-2': {'id': 'w-2', 'title': 'İki', 'updatedAtEpochMs': 2},
+  };
+
+  test('writeAll: beforeEach her kayıttan önce; ikincide istisna → birinci '
+      'yazılmış, ikincisi yazılmamış, istisna çağırana ulaşır', () async {
+    TrackerEntryGateWriter.executor = exec;
+    var calls = 0;
+    await expectLater(
+      TrackerGateWriter.writeAll(
+        two(),
+        existingIds: {},
+        beforeEach: () {
+          if (++calls == 2) throw const FormatException('iptal');
+        },
+      ),
+      throwsFormatException,
+    );
+    expect(calls, 2);
+    expect((await trackerRows()).map((r) => r.recordId), ['w-1']);
+    expect(HiveService.readTracker('w-1'), isNotNull);
+    expect(HiveService.readTracker('w-2'), isNull);
+  });
+
+  test('writeAll known limit: ortada kalıcı silinmiş kimlik → StateError, '
+      'birincisi yazılmış kalır', () async {
+    TrackerEntryGateWriter.executor = exec;
+    await HiveService.writePermanentErasures({'w-2': 'tracker'});
+    await expectLater(
+      TrackerGateWriter.writeAll(two(), existingIds: {}),
+      throwsStateError,
+    );
+    expect((await trackerRows()).map((r) => r.recordId), ['w-1']);
+    expect(HiveService.readTracker('w-1'), isNotNull);
+    expect(HiveService.readTracker('w-2'), isNull);
+  });
+
+  test('writeAll: existingIds dışı → create, içindeki → update', () async {
+    TrackerEntryGateWriter.executor = exec;
+    await TrackerGateWriter.writeAll(two(), existingIds: {'w-2'});
+    final ops = {for (final r in await trackerRows()) r.recordId: r.op};
+    expect(ops, {'w-1': WriteOp.create, 'w-2': WriteOp.update});
+  });
 }
 
 /// Ön koşul okuması fırlatır (günlüğe yazılmadan `failed`); [before] önce.
