@@ -7,7 +7,7 @@
 //! değeri geçirir; n, durum, düzey, işaret uyuşmazlığı birebir). Uygulamaya köprülü değildir
 //! (bağlama LIFE-204). Yalnız ilişkinin güvenilirliğini söyler; nedensellik iddia etmez.
 //!
-//! Kurallar: yerel gün anahtarı `YYYY-MM-DD`; gecikme L ∈ {0,1,2}: x(gün d) ↔ y(gün d+L),
+//! Kurallar: yerel gün anahtarı `YYYY-MM-DD`; gecikme L ∈ {0,…,7}: x(gün d) ↔ y(gün d+L),
 //! yalnız iki seride de gözlem olan günler (n). n < 14 → yetersiz veri (ρ/p/q/düzey yok).
 //! Sabit seri → ρ tanımsız (`ConstantSeries`), NaN üretilmez; düzey `Insufficient` kalır
 //! (sıralar ancak değerler sabitse sabittir, bu durumda Pearson da tanımsızdır ve içgörü
@@ -33,8 +33,8 @@ pub const HIGH_CONFIDENCE_DAYS: usize = 28;
 pub const HIGH_CONFIDENCE_Q: f64 = 0.01;
 pub const MEDIUM_CONFIDENCE_Q: f64 = 0.05;
 pub const LOW_CONFIDENCE_Q: f64 = 0.10;
-/// Taranan gecikmeler (gün).
-pub const INSIGHT_LAGS: [u8; 3] = [0, 1, 2];
+/// Taranan gecikmeler (gün): aynı gün + 7 güne kadar (LIFE-119).
+pub const INSIGHT_LAGS: [u8; 8] = [0, 1, 2, 3, 4, 5, 6, 7];
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Confidence {
@@ -189,6 +189,41 @@ pub fn assess_lag(x: &BTreeMap<String, f64>, y: &BTreeMap<String, f64>, lag: u8)
             }
         }
     }
+}
+
+/// Taramanın BH-FDR ailesi (Dart `_confidenceFamily` ile birebir sıra ve bileşim):
+/// i != j türleri, her `lag` için; `lag == 0 && i > j` atlanır (aynı-gün çifti bir kez);
+/// x = `kinds[i]` serisi, y = `kinds[j]` serisi. Sonda `apply_fdr` tüm aileye uygulanır.
+/// Dönüş: (a, b, lag, test) aile sırasında. Serisi olmayan tür boş seri sayılır.
+pub fn confidence_family(
+    kinds: &[&str],
+    series: &BTreeMap<String, BTreeMap<String, f64>>,
+    lags: &[u8],
+) -> Vec<(String, String, u8, LagTest)> {
+    let empty = BTreeMap::new();
+    let mut keys: Vec<(String, String, u8)> = Vec::new();
+    let mut tests: Vec<LagTest> = Vec::new();
+    for (i, a) in kinds.iter().enumerate() {
+        for (j, b) in kinds.iter().enumerate() {
+            if i == j {
+                continue;
+            }
+            for &lag in lags {
+                if lag == 0 && i > j {
+                    continue;
+                }
+                let x = series.get(*a).unwrap_or(&empty);
+                let y = series.get(*b).unwrap_or(&empty);
+                keys.push(((*a).to_string(), (*b).to_string(), lag));
+                tests.push(assess_lag(x, y, lag));
+            }
+        }
+    }
+    apply_fdr(&mut tests);
+    keys.into_iter()
+        .zip(tests)
+        .map(|((a, b, lag), t)| (a, b, lag, t))
+        .collect()
 }
 
 /// Aynı taramadaki testlere BH-FDR uygular (yerinde); yalnız `Ok` testler m'ye girer.

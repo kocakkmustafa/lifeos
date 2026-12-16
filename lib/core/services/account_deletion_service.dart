@@ -124,6 +124,12 @@ final providerSignOutServiceProvider = Provider<ProviderSignOutService>(
   (ref) => ProviderSignOutService(ref),
 );
 
+/// LIFE-181: the server refuses account deletion when the last sign-in is
+/// older than 600 s. The client asks for a fresh sign-in a little earlier so a
+/// session that is about to expire does not reach the server.
+const int accountDeletionMaxAuthAgeSeconds = 600;
+const int accountDeletionPrecheckAgeSeconds = 540;
+
 final class AccountDeletionBlocked implements Exception {
   const AccountDeletionBlocked(this.providerCredentials);
 
@@ -292,7 +298,9 @@ final class _OwnerPurgePlan {
 /// the temp cache. The app then boots from first-run onboarding. The wipe
 /// keeps a durable "started" marker, so a kill mid-way resumes at next boot.
 ///
-/// Order: target captured synchronously → provider credentials removed (as
+/// Order: target captured synchronously → fresh sign-in check (YENI-73; a
+/// stale or unreadable sign-in stops here with every local datum, provider
+/// keys included, untouched) → provider credentials removed (as
 /// sign-out does) → remote deletion (any failure stops here, nothing local
 /// erased) → local device wipe under the lifecycle wipe barrier → sign-out. A
 /// local or sign-out failure after remote success keeps the private UI
@@ -545,7 +553,39 @@ class AccountDeletionService {
     );
   }
 
+  /// YENI-73: the server's fresh sign-in rule (LIFE-181), checked on the
+  /// device BEFORE any local step. The server's 403 comes only after the
+  /// provider keys are removed (they go first, fail closed), so without this
+  /// check a refused or cancelled deletion left the keys deleted. Same inputs
+  /// as the server: the newest non-anonymous `amr` time; unknown counts as
+  /// stale. Anonymous users and auth services without the capability are not
+  /// checked (the server exempts anonymous users too).
+  ///
+  /// [afterFreshSignIn] skips only the AGE comparison (a device clock running
+  /// ahead must not block deletion forever); an unreadable sign-in time is
+  /// still refused, because the server refuses it too and no clock is
+  /// involved.
+  void _requireRecentSignIn(
+    AuthService auth, {
+    required bool afterFreshSignIn,
+  }) {
+    if (auth is! RecentSignInAuthService) return;
+    final user = auth.currentUser;
+    if (user == null || user.isAnonymous) return;
+    final age = (auth as RecentSignInAuthService).authAgeSeconds();
+    if (age == null ||
+        (!afterFreshSignIn && age > accountDeletionPrecheckAgeSeconds)) {
+      throw const AccountReauthenticationRequired();
+    }
+  }
+
+  /// [afterFreshSignIn]: the caller confirmed a fresh sign-in of the same
+  /// account just before this request (see `runAccountDeletionFlow`). Only
+  /// then is the device-side age comparison skipped and the server alone
+  /// decides; a device clock running ahead must not block deletion forever.
+  /// An unreadable sign-in time is refused either way.
   Future<AccountDeletionReceipt> deleteAccountAndWipe({
+    bool afterFreshSignIn = false,
     @visibleForTesting String? idempotencyKeyOverride,
     @visibleForTesting Directory? documentsDir,
   }) {
@@ -561,18 +601,22 @@ class AccountDeletionService {
       plan,
       idempotencyKeyOverride,
       documentsDir,
+      afterFreshSignIn: afterFreshSignIn,
     ).whenComplete(() => _accountPending = null);
   }
 
   Future<AccountDeletionReceipt> _deleteAccount(
     _OwnerPurgePlan plan,
     String? idempotencyKeyOverride,
-    Directory? documentsDir,
-  ) async {
+    Directory? documentsDir, {
+    required bool afterFreshSignIn,
+  }) async {
     final auth = _ref.read(authServiceProvider);
     // Recheck after one async boundary, before ANY side effect.
     await Future<void>.value();
     plan.checkBeforeIrreversible();
+    // YENI-73: before the first local step (provider keys).
+    _requireRecentSignIn(auth, afterFreshSignIn: afterFreshSignIn);
     final providerCredentials = await _requireProviderCredentialsRemoved();
     plan.checkBeforeIrreversible();
     final idempotencyKey = idempotencyKeyOverride ?? _uuid.v4();

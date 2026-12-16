@@ -816,8 +816,9 @@ class SettingsScreen extends ConsumerWidget {
     // LIFE-181: a stale sign-in asks for ONE fresh sign-in, then retries once.
     final outcome = await runAccountDeletionFlow(
       auth: ref.read(authServiceProvider),
-      delete: () =>
-          ref.read(accountDeletionServiceProvider).deleteAccountAndWipe(),
+      delete: ({required afterFreshSignIn}) => ref
+          .read(accountDeletionServiceProvider)
+          .deleteAccountAndWipe(afterFreshSignIn: afterFreshSignIn),
       reauthenticate: () => _reauthenticateForDeletion(context),
     );
     if (!context.mounted) return;

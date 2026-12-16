@@ -120,11 +120,13 @@ fn check(e: &Value, r: &LagTest, name: &str) {
 #[test]
 fn vector_counts_and_names() {
     assert!(list("cases").len() >= 25);
-    assert_eq!(list("cases").len(), 30);
-    assert_eq!(list("families").len(), 5);
+    assert_eq!(list("cases").len(), 34);
+    assert_eq!(list("families").len(), 6);
+    assert_eq!(list("scan_families").len(), 3);
     let names: Vec<&str> = list("cases")
         .iter()
         .chain(list("families").iter())
+        .chain(list("scan_families").iter())
         .map(|c| c["name"].as_str().unwrap())
         .collect();
     assert_eq!(names.iter().collect::<BTreeSet<_>>().len(), names.len());
@@ -138,7 +140,7 @@ fn constants_match_dart() {
     assert_eq!(HIGH_CONFIDENCE_Q, 0.01);
     assert_eq!(MEDIUM_CONFIDENCE_Q, 0.05);
     assert_eq!(LOW_CONFIDENCE_Q, 0.10);
-    assert_eq!(INSIGHT_LAGS, [0, 1, 2]);
+    assert_eq!(INSIGHT_LAGS, [0, 1, 2, 3, 4, 5, 6, 7]);
 }
 
 #[test]
@@ -155,6 +157,64 @@ fn cases_match_vectors() {
             assert!(!v.is_nan(), "{name}: NaN sızdı");
         }
     }
+}
+
+#[test]
+fn scan_families_match_vectors() {
+    let expected_counts = [45usize, 45, 30];
+    for (f, want) in list("scan_families").iter().zip(expected_counts) {
+        let name = f["name"].as_str().unwrap();
+        let kinds: Vec<&str> = f["kinds"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|k| k.as_str().unwrap())
+            .collect();
+        let by_kind: BTreeMap<String, BTreeMap<String, f64>> = kinds
+            .iter()
+            .map(|k| ((*k).to_string(), series(&f["series"][*k])))
+            .collect();
+        let lags: Vec<u8> = f["lags"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|l| l.as_u64().unwrap() as u8)
+            .collect();
+        let res = confidence_family(&kinds, &by_kind, &lags);
+        let exp = f["expected"].as_array().unwrap();
+        let k = kinds.len();
+        assert_eq!(exp.len(), want, "{name} beklenen sayı");
+        assert_eq!(exp.len(), k * (k - 1) / 2 + k * (k - 1) * (lags.len() - 1));
+        assert_eq!(res.len(), exp.len(), "{name} sayı");
+        for (i, (r, e)) in res.iter().zip(exp).enumerate() {
+            let what = format!("{name}[{i}]");
+            assert_eq!(r.0, e["a"].as_str().unwrap(), "{what} a");
+            assert_eq!(r.1, e["b"].as_str().unwrap(), "{what} b");
+            assert_eq!(u64::from(r.2), e["lag"].as_u64().unwrap(), "{what} lag");
+            assert_eq!(r.3.n as u64, e["n"].as_u64().unwrap(), "{what} n");
+            assert_eq!(
+                r.3.status.as_str(),
+                e["status"].as_str().unwrap(),
+                "{what} status"
+            );
+            close_rel(&e["q"], r.3.q, tol(), &format!("{what} q"));
+            assert_eq!(
+                r.3.level.as_str(),
+                e["level"].as_str().unwrap(),
+                "{what} level"
+            );
+        }
+    }
+    // Varsayılan lag listesi = INSIGHT_LAGS.
+    let f = &list("scan_families")[0];
+    let by_kind: BTreeMap<String, BTreeMap<String, f64>> = ["alfa", "beta", "gama"]
+        .iter()
+        .map(|k| ((*k).to_string(), series(&f["series"][*k])))
+        .collect();
+    assert_eq!(
+        confidence_family(&["alfa", "beta", "gama"], &by_kind, &INSIGHT_LAGS).len(),
+        45
+    );
 }
 
 #[test]

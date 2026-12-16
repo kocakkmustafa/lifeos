@@ -59,6 +59,15 @@ class MemoryFact {
   final int? lagDays;
   final bool? positive;
 
+  /// YENİ-61c: tombstone written by cap eviction, not by the user. Not a
+  /// rejection: it is hard-purged after the retention window.
+  final bool evicted;
+
+  /// YENİ-61c: content-free "rejected" marker of a derived fact. Keeps only
+  /// [id], [derivedKey] and the deletion time so the same insight is not
+  /// derived again; never shown, never purged, removed by a full wipe.
+  final bool rejectionMarker;
+
   bool get isDerived => derivedKey != null;
 
   const MemoryFact({
@@ -75,7 +84,26 @@ class MemoryFact {
     this.sensitive,
     this.lagDays,
     this.positive,
+    this.evicted = false,
+    this.rejectionMarker = false,
   });
+
+  /// The content-free marker that replaces a rejected derived tombstone.
+  MemoryFact toRejectionMarker() {
+    final at = deletedAt ?? addedAt;
+    return MemoryFact(
+      id: id,
+      content: '',
+      addedAt: at,
+      deleted: true,
+      deletedAt: at,
+      derivedKey: derivedKey,
+      // Category label only (no content): switching the category off must
+      // still find and delete the marker.
+      sensitive: sensitive,
+      rejectionMarker: true,
+    );
+  }
 
   factory MemoryFact.fromMap(Map<dynamic, dynamic> raw) {
     return MemoryFact(
@@ -95,6 +123,8 @@ class MemoryFact {
       sensitive: raw['sensitive'] as String?,
       lagDays: raw['lagDays'] as int?,
       positive: raw['positive'] as bool?,
+      evicted: (raw['evicted'] as bool?) ?? false,
+      rejectionMarker: (raw['rejectionMarker'] as bool?) ?? false,
     );
   }
 
@@ -112,6 +142,8 @@ class MemoryFact {
     if (sensitive != null) 'sensitive': sensitive,
     if (lagDays != null) 'lagDays': lagDays,
     if (positive != null) 'positive': positive,
+    if (evicted) 'evicted': true,
+    if (rejectionMarker) 'rejectionMarker': true,
   };
 
   MemoryFact copyWith({
@@ -121,6 +153,7 @@ class MemoryFact {
     String? lastUsedAt,
     bool? deleted,
     String? deletedAt,
+    bool? evicted,
   }) {
     return MemoryFact(
       id: id,
@@ -136,6 +169,8 @@ class MemoryFact {
       sensitive: sensitive,
       lagDays: lagDays,
       positive: positive,
+      evicted: evicted ?? this.evicted,
+      rejectionMarker: rejectionMarker,
     );
   }
 }
