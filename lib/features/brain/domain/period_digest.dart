@@ -282,10 +282,13 @@ int _localDay(DateTime at, WallClock clock) {
 }
 
 /// Taşmayan ortalama (LIFE-120b). Olağan yolda düz toplam / n (sonuç önceki
-/// sürümle bit bit aynı). Toplam sonlu değilse (çok büyük sonlu değerler)
-/// her terim önce n'e bölünür: |Σ v/n| ≤ max|v| olduğundan sonuç sonludur;
-/// yuvarlama payı [lo, hi] aralığına kırpılır (gerçek ortalama oradadır).
-/// Sonlu olmayan sonucu "yok" saymak gerçek veriyi gizlerdi; seçilmedi.
+/// sürümle bit bit aynı; bu yolda kırpma yoktur, sonuç yuvarlamayla [lo, hi]
+/// dışına bir ulp kadar düşebilir). Toplam sonlu değilse (çok büyük sonlu
+/// değerler) her terim önce n'e bölünür: gerçek Σ v/n ≤ max|v|'dir ama
+/// kayan noktada yuvarlama yine taşabilir (ör. [maxFinite ×3] → sonsuz).
+/// Bu yüzden sonuç [lo, hi]'ye kırpılır; kırpma yük taşıyıcıdır, sonsuzu da
+/// sınıra çeker (gerçek ortalama bu aralıktadır). Sonlu olmayan sonucu "yok"
+/// saymak gerçek veriyi gizlerdi; seçilmedi.
 double _mean(List<double> values, double lo, double hi) {
   final n = values.length;
   var sum = 0.0;

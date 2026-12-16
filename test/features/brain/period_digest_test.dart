@@ -515,7 +515,7 @@ void main() {
       expect(neg.mean, closeTo(-m / 3, m * 1e-12));
     });
 
-    test('ortalama her zaman [min, max] içinde', () {
+    test('taşma yolunda ortalama sonlu ve [min, max] içinde', () {
       const m = double.maxFinite;
       for (final vs in [
         [m, m],
