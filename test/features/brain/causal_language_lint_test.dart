@@ -339,6 +339,9 @@ void main() {
       for (final k in [
         'brainInsightSentencePositive',
         'brainInsightSentenceLaggedNegative',
+        'brainInsightSentenceLaterPositive',
+        'brainInsightSentenceLaterNegative',
+        'brainInsightDetailSplitLater',
         'brainInsightNotCausation',
         'brainCorrelationFootnote',
         'brainInsightDetailRange',
@@ -511,7 +514,7 @@ void main() {
         final l10n = await AppLocalizations.delegate.load(locale);
         final la = insightLabelFor(l10n, 'sleep');
         final lb = insightLabelFor(l10n, 'mood');
-        for (final lag in [0, 1]) {
+        for (final lag in [0, 1, 2, 7]) {
           for (final pos in [true, false]) {
             final s = insightSentenceFor(
               l10n,
@@ -522,6 +525,10 @@ void main() {
             );
             expect(s, contains(la), reason: '$locale lag=$lag');
             expect(s, contains(lb), reason: '$locale lag=$lag');
+            if (lag >= 2) {
+              expect(s, contains('$lag'), reason: '$locale lag=$lag "$s"');
+              expect(s, isNot(contains('{days')), reason: '$locale "$s"');
+            }
             final lang = locale.languageCode;
             expect(causalHits(lang, s), isEmpty, reason: '$locale "$s"');
           }

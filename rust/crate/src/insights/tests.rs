@@ -120,8 +120,8 @@ fn check(e: &Value, r: &LagTest, name: &str) {
 #[test]
 fn vector_counts_and_names() {
     assert!(list("cases").len() >= 25);
-    assert_eq!(list("cases").len(), 30);
-    assert_eq!(list("families").len(), 5);
+    assert_eq!(list("cases").len(), 34);
+    assert_eq!(list("families").len(), 6);
     let names: Vec<&str> = list("cases")
         .iter()
         .chain(list("families").iter())
@@ -138,7 +138,7 @@ fn constants_match_dart() {
     assert_eq!(HIGH_CONFIDENCE_Q, 0.01);
     assert_eq!(MEDIUM_CONFIDENCE_Q, 0.05);
     assert_eq!(LOW_CONFIDENCE_Q, 0.10);
-    assert_eq!(INSIGHT_LAGS, [0, 1, 2]);
+    assert_eq!(INSIGHT_LAGS, [0, 1, 2, 3, 4, 5, 6, 7]);
 }
 
 #[test]
