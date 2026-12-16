@@ -1,5 +1,6 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
+
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -216,9 +217,6 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get rutinStringsInsightsStatTotal => 'Total';
-
-  @override
-  String get rutinStringsInsightTag => 'Insight';
 
   @override
   String rutinStringsInsightTop(String name, int n) {
@@ -16550,9 +16548,6 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String get rutinStringsInsightsStatTotal => 'Total';
-
-  @override
-  String get rutinStringsInsightTag => 'Insight';
 
   @override
   String rutinStringsInsightTop(String name, int n) {

@@ -60,7 +60,6 @@ const _old = <String, (String, String)>{
   'rutinStringsInsightsStatActive': ('Aktif rutin', 'Active routines'),
   'rutinStringsInsightsStatLast30': ('Son 30 gün', 'Last 30 days'),
   'rutinStringsInsightsStatTotal': ('Toplam', 'Total'),
-  'rutinStringsInsightTag': ('İçgörü', 'Insight'),
   'rutinStringsInsightTop': (
     'Son 30 günde en çok tamamladığın rutin: {name} ({n} gün).',
     'Your most completed routine in the last 30 days: {name} ({n} days).',
@@ -111,9 +110,6 @@ Map<String, String> _getters(LifeStrings s) => {
   'rutinStringsInsightsStatActive': s.insightsStatActive,
   'rutinStringsInsightsStatLast30': s.insightsStatLast30,
   'rutinStringsInsightsStatTotal': s.insightsStatTotal,
-  // `LifeStrings.insightTag` (sınıf üyesi) uzantıdakini gölgeler; uzantı
-  // getter'ı açıkça çağrılır.
-  'rutinStringsInsightTag': LifeStringsRutin(s).insightTag,
   'rutinStringsInsightTop': s.insightTop('Yoga', 12),
   'rutinStringsInsightWeekday': s.insightWeekday('Salı'),
   'rutinStringsInsightsModulesTitle': s.insightsModulesTitle,
@@ -142,7 +138,7 @@ void main() {
       'description', () {
     final keys = en.keys.where(_old.containsKey).toSet();
     expect(keys, _old.keys.toSet());
-    expect(keys.length, 27);
+    expect(keys.length, 26);
     for (final k in keys) {
       expect((en['@$k'] as Map?)?['description'], isNotNull, reason: k);
     }
