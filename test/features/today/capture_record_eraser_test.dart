@@ -11,6 +11,7 @@ import 'package:lifeos/core/storage/record_erasure_hook.dart';
 import 'package:lifeos/domain/write_gate/write_lock.dart';
 import 'package:lifeos/features/brain/domain/cell.dart';
 import 'package:lifeos/features/finance/data/models/finance_models.dart';
+import 'package:lifeos/features/finance/domain/finance_owner_scope.dart';
 import 'package:lifeos/features/today/data/models/daily_entry.dart';
 import 'package:lifeos/features/today/domain/capture_record_eraser.dart';
 
@@ -895,6 +896,457 @@ void main() {
     expect(await eraser.erase(s.single), CaptureEraseOutcome.erased);
     expect(w.health.single.id, 'manual');
   });
+
+  // LIFE-099c2b5 / YENİ-66: account switch while an erase is running, on two
+  // separate worlds (stores resolve the account at call time, as production
+  // does). The switch goes through AccountSwitchBarrier, the only place where
+  // production changes the identity; the auth listener runs in the root zone.
+  //   point -1: the erase waits for the record lock longer than the barrier
+  //     timeout, so the switch is applied while it still waits. The erase is
+  //     cancelled: blocked, the old account is byte-identical.
+  //   point k >= 0: the switch is requested right before the k-th store
+  //     write. The barrier defers it until the erase has finished, so the old
+  //     account holds a complete erase, never a half-finished one.
+  // In both, the new account stays empty and a retry there finds nothing.
+  // The cards are owned by the account that wrote them (the owner check in
+  // erase would otherwise stop the erase before any lock or write).
+  //
+  // Store write calls of one complete erase, per kind. A point at or past the
+  // count has no switch; the count is asserted so that a case can not pass
+  // without reaching its switch point.
+  const writesOf = {
+    'water': 3,
+    'sleep': 3,
+    'expense': 3,
+    'expense-ledgersiz': 3,
+    'income': 2,
+    'mood': 2,
+    'lab': 1,
+  };
+  // State of the old account after the barrier timeout forces the switch in
+  // the middle of the k-th write (observed on main, pinned as a limit).
+  const limitStates = {
+    'water': ['half', 'half', 'complete'],
+    'sleep': ['half', 'half', 'complete'],
+    'expense': ['half', 'half', 'complete'],
+    'expense-ledgersiz': ['untouched', 'half', 'complete'],
+    'income': ['untouched', 'complete'],
+    'mood': ['half', 'complete'],
+    'lab': ['complete'],
+  };
+  // Exact old-account damage of every "half" case (health | finance |
+  // candidates | brain cells), observed on main.
+  const spend = 'spending:acct:acct-a:2026-11-08';
+  const halfShapes = {
+    'water 0':
+        'health=[h-1:hydration_ml:500.0] | fin=[] | cand=2 | '
+        'brain=1 [water:2026-11-08={value: 750.0, source: quick_capture}]',
+    'water 1':
+        'health=[h-1:hydration_ml:500.0] | fin=[] | cand=2 | '
+        'brain=1 [water:2026-11-08={value: 500.0, source: quick_capture}]',
+    'sleep 0':
+        'health=[] | fin=[] | cand=1 | '
+        'brain=1 [sleep:2026-11-08={value: 7.0, source: quick_capture}]',
+    'sleep 1': 'health=[] | fin=[] | cand=1 | brain=0 []',
+    'expense 0':
+        'health=[] | fin=[fin-0:expense:450.0, fin-1:expense:120.0] | '
+        'cand=2 | brain=1 [$spend={value: 120.0, source: quick_capture, '
+        'base: 0.0, contributions: {fin-1: 120.0}}]',
+    'expense 1':
+        'health=[] | fin=[fin-0:expense:450.0, fin-1:expense:120.0] | '
+        'cand=2 | brain=1 [$spend={value: 120.0, source: quick_capture, '
+        'base: 0.0, contributions: {fin-1: 120.0}}]',
+    'expense-ledgersiz 1':
+        'health=[] | fin=[fin-1:expense:120.0] | cand=2 | '
+        'brain=1 [$spend={value: 120.0, source: quick_capture}]',
+    'mood 0': 'health=[] | fin=[] | cand=1 | brain=0 []',
+  };
+  for (final kind in writesOf.keys) {
+    Future<CaptureRecordSpec> seed(CaptureWorld w) async {
+      switch (kind) {
+        case 'water':
+          final s = (await w.write('250 ml su içtim')).single;
+          await w.write('500 ml su içtim');
+          return s;
+        case 'sleep':
+          return (await w.write('7 saat uyudum')).single;
+        case 'expense' || 'expense-ledgersiz':
+          final s = (await w.write('market 450 ₺ harcadım')).single;
+          await w.write('taksi 120 ₺ harcadım');
+          if (kind == 'expense-ledgersiz') {
+            final c = (await w.brain.cellById(captureSpendingId))!;
+            await w.putBrainCell(
+              c.copyWith(
+                data: {
+                  for (final e in c.data.entries)
+                    if (e.key != 'contributions' && e.key != 'base')
+                      e.key: e.value,
+                },
+              ),
+            );
+          }
+          return s;
+        case 'income':
+          return (await w.write('maaş 30000 ₺ yattı')).single;
+        case 'mood':
+          return (await w.write('ruh halim 4')).single;
+        default:
+          w.labs['lab-1'] = {'id': 'lab-1', 'markerId': 'hb', 'value': 13.5};
+          return CaptureRecordSpec(
+            kind: EraseKind.lab,
+            day: captureDay,
+            labId: 'lab-1',
+          );
+      }
+    }
+
+    for (var k = -1; k < 4; k++) {
+      test(
+        'LIFE-099c2b5: hesap değişimiyle iptal ($kind, nokta $k): yeni '
+        'hesapta yeniden deneme notFound, eski hesap '
+        '${k < 0 ? 'verisi birebir aynı' : 'yarım silinmiş kalmaz'}',
+        () async {
+          final ownerA = FinanceOwnerRefs.forScope('acct-a');
+          final ownerB = FinanceOwnerRefs.forScope('acct-b');
+          ScopeService.setCurrentUserId('acct-a');
+          addTearDown(() {
+            RecordErasureHook.locker = null;
+            AccountSwitchBarrier.debugReset();
+            ScopeService.setCurrentUserId(null);
+          });
+          // Control: the same erase in the same account with no switch.
+          final c = CaptureWorld(owner: ownerA);
+          expect(
+            await CaptureRecordEraser(c).erase(await seed(c)),
+            CaptureEraseOutcome.erased,
+          );
+          final erasedClean = await _snapshot(c);
+
+          final a = CaptureWorld(owner: ownerA);
+          final b = CaptureWorld(owner: ownerB);
+          final spec = await seed(a);
+          final before = await _snapshot(a);
+          expect(before, isNot(erasedClean));
+          final stores = _ScopedStores({'acct-a': a, 'acct-b': b}, switchAt: k);
+          if (k < 0) {
+            AccountSwitchBarrier.timeout = const Duration(milliseconds: 1);
+            RecordErasureHook.locker =
+                <T>(Iterable<String> ids, Future<T> Function() body) async {
+                  await stores.requestSwitch();
+                  return body();
+                };
+          }
+          final e = CaptureRecordEraser(stores);
+          final first = await e.erase(spec).timeout(const Duration(seconds: 5));
+          stores.armed = false;
+          RecordErasureHook.locker = null;
+          if (k < 0) {
+            expect(first, CaptureEraseOutcome.blocked);
+            expect(stores.writes, 0);
+            expect(
+              AccountSwitchBarrier.timeoutCount,
+              1,
+              reason:
+                  'the lock wait is inside the barrier: only the timeout '
+                  'lets the switch through',
+            );
+          } else {
+            expect(
+              first,
+              CaptureEraseOutcome.erased,
+              reason: 'the switch waits; the erase finishes in the old account',
+            );
+            expect(stores.writes, writesOf[kind]);
+            expect(stores.requested, k < writesOf[kind]!);
+            if (!stores.requested) {
+              // No switch point: a plain complete erase.
+              expect(ScopeService.currentUserId(), 'acct-a');
+              expect(await _snapshot(a), erasedClean);
+              expect(await b.empty, isTrue);
+              return;
+            }
+            await stores.applied;
+            expect(AccountSwitchBarrier.timeoutCount, 0);
+          }
+          expect(
+            stores.scopeAfterRequest,
+            'acct-a',
+            reason: 'the switch is not applied while the erase is in flight',
+          );
+          expect(ScopeService.currentUserId(), 'acct-b');
+          // The old account's card, still on screen in the new account.
+          expect(
+            await e.erase(spec),
+            spec.ownerRef.isEmpty
+                ? CaptureEraseOutcome.notFound
+                : CaptureEraseOutcome.blocked,
+            reason: 'the old card deletes nothing in the new account',
+          );
+          // The same card content owned by the new account.
+          final inB = CaptureRecordSpec(
+            kind: spec.kind,
+            day: spec.day,
+            amount: spec.amount,
+            raw: spec.raw,
+            candidateId: spec.candidateId,
+            ownerRef: spec.ownerRef.isEmpty ? '' : ownerB,
+            labId: spec.labId,
+          );
+          expect(
+            await e.erase(inB),
+            CaptureEraseOutcome.notFound,
+            reason: 'yeni hesapta kayıt yok',
+          );
+          expect(await b.empty, isTrue, reason: 'new account untouched');
+          ScopeService.setCurrentUserId('acct-a');
+          expect(
+            await _snapshot(a),
+            k < 0 ? before : erasedClean,
+            reason: k < 0
+                ? 'eski hesap verisi dokunulmadan kalmalı'
+                : 'the old account holds the complete erase, not a half one',
+          );
+        },
+      );
+    }
+
+    // DOCUMENTED LIMIT (YENI-66c is not on main): the barrier timeout fires
+    // while a store write is still in flight, so the switch is applied in the
+    // middle of the erase. Main then stops the erase (`interrupted`) and leaves
+    // the old account half deleted. This case pins that behaviour as it is; it
+    // is NOT an "all good" claim. When the convergence slice lands, the final
+    // expectation (half deleted) is expected to change to a complete erase.
+    for (var k = 0; k < writesOf[kind]!; k++) {
+      test(
+        'YENI-66 documented limit (YENI-66c): bariyer süresi yazma ortasında '
+        'dolar ($kind, yazma $k): interrupted, eski hesap yarım silinmiş '
+        'kalabilir',
+        () async {
+          final ownerA = FinanceOwnerRefs.forScope('acct-a');
+          final ownerB = FinanceOwnerRefs.forScope('acct-b');
+          ScopeService.setCurrentUserId('acct-a');
+          addTearDown(() {
+            AccountSwitchBarrier.debugReset();
+            ScopeService.setCurrentUserId(null);
+          });
+          final c = CaptureWorld(owner: ownerA);
+          expect(
+            await CaptureRecordEraser(c).erase(await seed(c)),
+            CaptureEraseOutcome.erased,
+          );
+          final erasedClean = await _snapshot(c);
+
+          final a = CaptureWorld(owner: ownerA);
+          final b = CaptureWorld(owner: ownerB);
+          final spec = await seed(a);
+          final before = await _snapshot(a);
+          AccountSwitchBarrier.timeout = const Duration(milliseconds: 1);
+          final stores = _ScopedStores(
+            {'acct-a': a, 'acct-b': b},
+            switchAt: k,
+            stall: const Duration(milliseconds: 30),
+          );
+          final first = await CaptureRecordEraser(
+            stores,
+          ).erase(spec).timeout(const Duration(seconds: 5));
+          stores.armed = false;
+          await stores.applied;
+
+          expect(stores.requested, isTrue);
+          expect(
+            stores.scopeAfterRequest,
+            'acct-a',
+            reason: 'the request itself does not change the account',
+          );
+          expect(
+            AccountSwitchBarrier.timeoutCount,
+            1,
+            reason: 'the switch was forced through by the barrier timeout',
+          );
+          expect(ScopeService.currentUserId(), 'acct-b');
+          expect(first, CaptureEraseOutcome.interrupted);
+          expect(await b.empty, isTrue, reason: 'new account untouched');
+          // _snapshot reads scope-qualified cell ids: look at the old account
+          // from its own scope.
+          ScopeService.setCurrentUserId('acct-a');
+          final after = await _snapshot(a);
+          final state = after == before
+              ? 'untouched'
+              : after == erasedClean
+              ? 'complete'
+              : 'half';
+          expect(
+            state,
+            limitStates[kind]![k],
+            reason:
+                'state of the old account when the switch is forced in '
+                'write $k. "half" is the known limit (YENI-66c); '
+                '"complete" means the data was fully erased but the caller '
+                'still got interrupted; "untouched" means the in-flight '
+                'finance write was stopped by its own guard first.',
+          );
+          final exact = halfShapes['$kind $k'];
+          if (state == 'half') {
+            // The exact damage, so that worse damage can not hide as "half".
+            expect(exact, isNotNull, reason: 'a half case needs its shape');
+            expect(
+              after
+                  .split('\n')
+                  .where(
+                    (l) =>
+                        l.startsWith('health=') ||
+                        l.startsWith('fin=') ||
+                        l.startsWith('cand=') ||
+                        l.startsWith('brain='),
+                  )
+                  .join(' | '),
+              exact,
+            );
+          } else {
+            expect(exact, isNull);
+          }
+        },
+      );
+    }
+  }
+}
+
+Future<String> _snapshot(CaptureWorld w) async {
+  final cells = <String>[];
+  for (final id in [
+    'water:$captureDayKey',
+    'sleep:$captureDayKey',
+    'mood:$captureDayKey',
+    captureSpendingId,
+  ]) {
+    final c = await w.brain.cellById(id);
+    if (c != null) cells.add('$id=${c.data}');
+  }
+  return [
+    'health=${[for (final e in w.health) '${e.id}:${e.trackerType}:${e.value}']}',
+    'fin=${[for (final e in w.finance) '${e.id}:${e.type}:${e.amount}']}',
+    'drift=${w.drift.toList()..sort()}',
+    'journal=${w.journal.toList()..sort()}',
+    'labs=${w.labs}',
+    'cand=${w.candidates.length}',
+    'brain=${await w.brainCount} $cells',
+  ].join('\n');
+}
+
+/// Stores that resolve to the world of the account current at call time.
+/// Right before the [switchAt]-th write call (while [armed]) the switch to
+/// 'acct-b' is requested from the barrier ([requestSwitch]).
+class _ScopedStores implements CaptureEraseStores {
+  _ScopedStores(
+    this._worlds, {
+    required this.switchAt,
+    this.stall = Duration.zero,
+  });
+  final Map<String, CaptureWorld> _worlds;
+  final int switchAt;
+
+  /// How long the write that requests the switch stays in flight. Longer than
+  /// the barrier timeout, the switch is applied in the middle of that write.
+  final Duration stall;
+
+  /// Write calls counted while [armed].
+  int writes = 0;
+  bool armed = true;
+  bool requested = false;
+
+  /// The account right after the switch request returned.
+  String? scopeAfterRequest;
+
+  /// Completes when the requested switch has been applied.
+  FutureOr<void> applied;
+
+  CaptureWorld get _w => _worlds[ScopeService.currentUserId()]!;
+
+  /// Requests the switch once. The auth listener runs in the root zone,
+  /// outside the barrier zone of the erase.
+  FutureOr<void> requestSwitch() {
+    if (requested) return applied;
+    requested = true;
+    Zone.root.run(() {
+      applied = AccountSwitchBarrier.switchTo('acct-b');
+      scopeAfterRequest = ScopeService.currentUserId();
+    });
+    return applied;
+  }
+
+  Future<void> _write() async {
+    if (!armed) return;
+    if (writes++ == switchAt) {
+      requestSwitch();
+      if (stall > Duration.zero) await Future<void>.delayed(stall);
+    }
+  }
+
+  @override
+  Future<List<DailyEntry>> healthEntries(DateTime day) => _w.healthEntries(day);
+  @override
+  Future<void> deleteHealthEntry(String id, DateTime day) async {
+    final w = _w;
+    await _write();
+    return w.deleteHealthEntry(id, day);
+  }
+
+  @override
+  Future<List<DailyFinanceEntry>> financeEntries(DateTime day) =>
+      _w.financeEntries(day);
+  @override
+  Future<void> deleteFinanceEntry(
+    String id,
+    DateTime day, {
+    void Function()? beforeWrite,
+  }) async {
+    final w = _w;
+    await _write();
+    return w.deleteFinanceEntry(id, day, beforeWrite: beforeWrite);
+  }
+
+  @override
+  Future<bool> journalHas(String id) => _w.journalHas(id);
+  @override
+  String spendingCellId(DateTime day) => _w.spendingCellId(day);
+  @override
+  Future<Cell?> brainCell(String id) => _w.brainCell(id);
+  @override
+  Future<void> putBrainCell(Cell cell) async {
+    final w = _w;
+    await _write();
+    return w.putBrainCell(cell);
+  }
+
+  @override
+  Future<void> removeBrainCell(String id) async {
+    final w = _w;
+    await _write();
+    return w.removeBrainCell(id);
+  }
+
+  @override
+  Future<void> removeBrainCellLocked(String id) async {
+    final w = _w;
+    await _write();
+    return w.removeBrainCellLocked(id);
+  }
+
+  @override
+  Future<void> removeCandidate(String id, String ownerRef) async {
+    final w = _w;
+    await _write();
+    return w.removeCandidate(id, ownerRef);
+  }
+
+  @override
+  Future<bool> bloodworkExists(String id) => _w.bloodworkExists(id);
+  @override
+  Future<void> deleteBloodworkEntry(String id) async {
+    final w = _w;
+    await _write();
+    return w.deleteBloodworkEntry(id);
+  }
 }
 
 /// Beyin hücresi yazımı ([failPut] iken) fırlatan sarmalayıcı; gerisi dünyaya.
