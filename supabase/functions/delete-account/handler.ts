@@ -13,16 +13,25 @@ import {
   tooLargeResponse,
 } from "../_shared/body_limit.ts";
 import type { DeletionOutcome, IntentOutcome } from "./deletion_contract.ts";
+import { MAX_AUTH_AGE_SECONDS } from "./auth_age.ts";
 
 // The body is at most `{ "idempotencyKey": "<=128 chars>" }`.
 export const MAX_BODY_BYTES = 4 * 1024;
 
 export type DeleteAccountDependencies = {
   allowedOrigins: string[];
-  /** Resolves the caller from the Authorization header, or says why not. */
+  /**
+   * Resolves the caller from the Authorization header, or says why not.
+   * `authAgeSeconds` is the age of the sign-in (null when unreadable);
+   * `isAnonymous` exempts an anonymous user from the freshness rule.
+   */
   authenticate(
     authHeader: string,
-  ): Promise<{ userId: string } | { error: string | null }>;
+  ): Promise<
+    { userId: string; authAgeSeconds: number | null; isAnonymous: boolean } | {
+      error: string | null;
+    }
+  >;
   prepareIntent(userId: string, idempotencyKey: string): Promise<IntentOutcome>;
   deleteDataThenAuth(userId: string): Promise<DeletionOutcome>;
   /** True only when the receipt row was actually marked completed. */
@@ -82,6 +91,22 @@ export function createDeleteAccountHandler(deps: DeleteAccountDependencies) {
       );
     }
     const userId = auth.userId;
+
+    // 1b. Fresh sign-in (LIFE-181), before ANY side effect (body read,
+    // receipt row, cleanup RPC, auth deletion). 403, not 401: a client that
+    // refreshes its token on 401 and retries would loop, since a refresh does
+    // not change `amr`. Anonymous users have no credential to re-enter and
+    // are exempt. An unreadable age fails closed.
+    if (
+      !auth.isAnonymous &&
+      (auth.authAgeSeconds === null ||
+        auth.authAgeSeconds > MAX_AUTH_AGE_SECONDS)
+    ) {
+      return reply({
+        error: "reauthentication_required",
+        max_auth_age_seconds: MAX_AUTH_AGE_SECONDS,
+      }, 403);
+    }
 
     // 2. Optional idempotency key — backward compatible (an absent, non-JSON
     // or invalid body means the old no-key behaviour). Only an OVERSIZE body
