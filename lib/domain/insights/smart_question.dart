@@ -73,7 +73,6 @@ class AskedQuestion {
 }
 
 const double _madScale = 0.6745;
-const double _meanAdScale = 1.253314;
 
 double _median(List<double> sorted) {
   final n = sorted.length;
@@ -83,8 +82,13 @@ double _median(List<double> sorted) {
 
 /// Olağandışı kayma: değerlendirilen gün gözlenmiş olmalı; taban önceki
 /// [SmartQuestionParams.baselineWindow] gündeki gözlenen değerler (en az
-/// [SmartQuestionParams.minBaselineDays]). MAD 0 ise ortalama mutlak sapma
-/// yedeği; o da 0 ise (sabit taban) soru yok.
+/// [SmartQuestionParams.minBaselineDays]). Sonlu olmayan değer (NaN, sonsuz)
+/// gözlenmemiş sayılır.
+///
+/// MAD 0 ise (tabanın yarısından çoğu aynı değer: ikili, sıfır ağırlıklı ya
+/// da neredeyse sabit ölçüm) soru YOK: sağlam ölçek yok ve ortalama mutlak
+/// sapma yedeği bu ölçümlerde her farklı günü "olağandışı" sayar (temkinli
+/// taraf: az soru).
 SmartQuestionCandidate? detectShift(
   String metricKey,
   List<DailyObservation> days, {
@@ -92,27 +96,22 @@ SmartQuestionCandidate? detectShift(
 }) {
   if (days.isEmpty) return null;
   final x = days.last.observed;
-  if (x == null) return null;
+  if (x == null || !x.isFinite) return null;
   final start = days.length - 1 - params.baselineWindow;
   final baseline = <double>[
     for (var i = start < 0 ? 0 : start; i < days.length - 1; i++)
-      if (days[i].observed != null) days[i].observed!,
+      if (days[i].observed case final b? when b.isFinite) b,
   ];
-  if (baseline.length < params.minBaselineDays) return null;
+  if (baseline.isEmpty || baseline.length < params.minBaselineDays) {
+    return null;
+  }
   baseline.sort();
   final med = _median(baseline);
   final deviations = [for (final b in baseline) (b - med).abs()]..sort();
   final mad = _median(deviations);
-  final double z;
-  if (mad > 0) {
-    z = _madScale * (x - med) / mad;
-  } else {
-    final meanAd =
-        deviations.fold<double>(0, (s, d) => s + d) / deviations.length;
-    if (meanAd <= 0) return null;
-    z = (x - med) / (_meanAdScale * meanAd);
-  }
-  if (z.abs() < params.shiftThreshold) return null;
+  if (!(mad > 0)) return null;
+  final z = _madScale * (x - med) / mad;
+  if (!(z.abs() >= params.shiftThreshold)) return null;
   return SmartQuestionCandidate(
     metricKey: metricKey,
     kind: SmartQuestionKind.shift,
@@ -129,7 +128,7 @@ SmartQuestionCandidate? detectGap(
   List<DailyObservation> days, {
   SmartQuestionParams params = const SmartQuestionParams(),
 }) {
-  if (days.length < params.gapWindow + 1) return null;
+  if (params.gapWindow <= 0 || days.length < params.gapWindow + 1) return null;
   if (days.last.observed != null) return null;
   var observed = 0;
   for (var i = days.length - 1 - params.gapWindow; i < days.length - 1; i++) {
@@ -143,21 +142,31 @@ SmartQuestionCandidate? detectGap(
   );
 }
 
-DateTime _calendarDay(DateTime t) => DateTime.utc(t.year, t.month, t.day);
+/// Yerel takvim günü (UTC saklanmış an önce yerele çevrilir); fark UTC
+/// tarihlerle alınır, yaz saati geçişi gün sayısını bozmaz.
+DateTime _calendarDay(DateTime t) {
+  final l = t.toLocal();
+  return DateTime.utc(l.year, l.month, l.day);
+}
 
 int _daysBetween(DateTime earlier, DateTime later) =>
     _calendarDay(later).difference(_calendarDay(earlier)).inDays;
 
-/// Günün tek sorusu: bugün zaten soru sorulduysa null. Aynı ölçüm + tür
-/// [SmartQuestionParams.cooldownDays] takvim günü içinde sorulduysa aday
-/// atlanır. Sıra: kayma boşluktan önce, sonra büyük skor, sonra ölçüm anahtarı.
+/// Günün tek sorusu: bugün (yerel takvim günü) zaten soru sorulduysa null.
+/// Aynı ölçüm + tür [SmartQuestionParams.cooldownDays] takvim günü içinde
+/// sorulduysa aday atlanır. [today]'den sonraki güne tarihli kayıtlar (saat
+/// sapması) yok sayılır: ileri alınmış saat soruları süresiz kilitlemesin.
+/// Sıra: kayma boşluktan önce, sonra büyük skor, sonra ölçüm anahtarı.
 SmartQuestionCandidate? selectSmartQuestion({
   required Map<String, List<DailyObservation>> metrics,
   required DateTime today,
   required Iterable<AskedQuestion> asked,
   SmartQuestionParams params = const SmartQuestionParams(),
 }) {
-  final askedList = asked.toList(growable: false);
+  final askedList = [
+    for (final a in asked)
+      if (_daysBetween(a.askedAt, today) >= 0) a,
+  ];
   if (askedList.any((a) => _daysBetween(a.askedAt, today) == 0)) return null;
 
   bool coolingDown(SmartQuestionCandidate c) => askedList.any(
