@@ -40,6 +40,15 @@ export const GOOGLE_CLOCK_MARGIN_MS = 60_000;
  */
 export const RESTORE_REPAIR_AFTER_MS = 10 * 60_000;
 
+/**
+ * #585 P3: how far ahead of `now` a stored time is still trusted as fresh
+ * (clock skew between the store, the database and this function). A time
+ * further ahead is ignored for freshness; otherwise one implausible stamp
+ * (the database accepts up to now + 1 day) would keep the row "fresh", and so
+ * unrepairable by /verify, until that time passes.
+ */
+export const RESTORE_FUTURE_SKEW_MS = 60 * 60_000;
+
 export type ExistingGoogleRow = {
   user_id: string | null;
   last_notification_type?: string | null;
@@ -96,15 +105,17 @@ export function statusFromGoogle(
 
 /**
  * True when either the stored store event time or the arrival time is less
- * than RESTORE_REPAIR_AFTER_MS before `nowMs` (a time in the future counts as
- * fresh). A row with neither readable time is not fresh: nothing shows newly
+ * than RESTORE_REPAIR_AFTER_MS before `nowMs` (a time up to
+ * RESTORE_FUTURE_SKEW_MS in the future counts as fresh; one further ahead is
+ * ignored). A row with no such readable time is not fresh: nothing shows newly
  * arrived information, so it may be repaired (the trigger still orders it).
  */
 export function isFresh(row: ExistingGoogleRow, nowMs: number): boolean {
   for (const at of [row.store_event_at, row.last_notification_at]) {
     if (typeof at !== "string") continue;
     const t = Date.parse(at);
-    if (Number.isFinite(t) && nowMs - t < RESTORE_REPAIR_AFTER_MS) return true;
+    if (!Number.isFinite(t) || t - nowMs > RESTORE_FUTURE_SKEW_MS) continue;
+    if (nowMs - t < RESTORE_REPAIR_AFTER_MS) return true;
   }
   return false;
 }

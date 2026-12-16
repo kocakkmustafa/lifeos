@@ -4,6 +4,7 @@ import {
   createGoogleVerifyHandler,
   GOOGLE_CLOCK_MARGIN_MS,
   isFresh,
+  RESTORE_FUTURE_SKEW_MS,
   RESTORE_REPAIR_AFTER_MS,
 } from "./purchase_verify.ts";
 import type {
@@ -602,6 +603,44 @@ Deno.test("LIFE-182 C: window edge is exactly 10 minutes; unreadable/missing tim
   assert(
     isFresh({ user_id: USER, store_event_at: ago(-5 * 60_000) }, nowMs),
     "a future stamp (clock skew) is fresh",
+  );
+  // #585 P3: a stamp far in the future must not keep a row "fresh" for good.
+  assert(RESTORE_FUTURE_SKEW_MS === 60 * 60_000, "future skew bound = 1 h");
+  assert(
+    isFresh(
+      { user_id: USER, store_event_at: ago(-RESTORE_FUTURE_SKEW_MS) },
+      nowMs,
+    ),
+    "exactly 1 h ahead is still trusted (fresh)",
+  );
+  assert(
+    !isFresh(
+      { user_id: USER, store_event_at: ago(-RESTORE_FUTURE_SKEW_MS - 1) },
+      nowMs,
+    ),
+    "more than 1 h ahead is not trusted: repairable",
+  );
+  assert(
+    !isFresh(
+      {
+        user_id: USER,
+        store_event_at: ago(-24 * 60 * 60_000),
+        last_notification_at: ago(-2 * 60 * 60_000),
+      },
+      nowMs,
+    ),
+    "both stamps implausibly ahead: repairable",
+  );
+  assert(
+    isFresh(
+      {
+        user_id: USER,
+        store_event_at: ago(-24 * 60 * 60_000),
+        last_notification_at: ago(60_000),
+      },
+      nowMs,
+    ),
+    "an implausible event stamp does not hide a fresh arrival",
   );
   assert(!isFresh({ user_id: USER }, nowMs), "no times: repairable");
   assert(
