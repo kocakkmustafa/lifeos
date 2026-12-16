@@ -51,6 +51,11 @@ String insightSentenceFor(
 }) {
   final la = insightLabelFor(l10n, a);
   final lb = insightLabelFor(l10n, b);
+  if (lagDays >= 2) {
+    return positive
+        ? l10n.brainInsightSentenceLaterPositive(la, lb, lagDays)
+        : l10n.brainInsightSentenceLaterNegative(la, lb, lagDays);
+  }
   if (lagDays > 0) {
     return positive
         ? l10n.brainInsightSentenceLaggedPositive(la, lb)

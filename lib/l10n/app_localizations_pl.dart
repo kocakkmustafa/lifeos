@@ -1,6 +1,5 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
-
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -506,6 +505,29 @@ class AppLocalizationsPl extends AppLocalizations {
     Object lowMean,
   ) {
     return 'Po dniach z wyższym „$a” (n=$highDays): „$b” następnego dnia średnio $highMean · po dniach niższych (n=$lowDays): $lowMean.';
+  }
+
+  @override
+  String brainInsightSentenceLaterPositive(Object a, Object b, int days) {
+    return 'Po dniu z wyższym „$a” „$b” $days dni później bywa zwykle wyższe.';
+  }
+
+  @override
+  String brainInsightSentenceLaterNegative(Object a, Object b, int days) {
+    return 'Po dniu z wyższym „$a” „$b” $days dni później bywa zwykle niższe.';
+  }
+
+  @override
+  String brainInsightDetailSplitLater(
+    Object a,
+    Object b,
+    int days,
+    Object highDays,
+    Object highMean,
+    Object lowDays,
+    Object lowMean,
+  ) {
+    return 'Po dniach z wyższym „$a” (n=$highDays): „$b” $days dni później średnio $highMean · po dniach niższych (n=$lowDays): $lowMean.';
   }
 
   @override
@@ -14238,10 +14260,10 @@ class AppLocalizationsPl extends AppLocalizations {
   String get chatExampleSleep => 'slept 7 hours';
 
   @override
-  String get chatExampleExpense => '120 TL zakupy';
+  String get chatExampleExpense => '120 zł zakupy';
 
   @override
-  String get chatExampleIncome => '3000 TL salary';
+  String get chatExampleIncome => '3000 zł salary';
 
   @override
   String get chatExampleMood => 'mood 4';

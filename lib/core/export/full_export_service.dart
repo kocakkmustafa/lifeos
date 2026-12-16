@@ -591,6 +591,15 @@ class FullExportService {
         excluded++;
         continue;
       }
+      // YENİ-61c: reddedilen türetilmiş içgörünün içeriksiz "reddedildi"
+      // işareti kullanıcı verisi değil; dışa aktarıma girmez.
+      if (name == 'ai_memory_facts') {
+        final value = box.get(key);
+        if (value is Map && value['rejectionMarker'] == true) {
+          excluded++;
+          continue;
+        }
+      }
       if (codec.isSensitiveKey(key)) {
         codec.redacted++;
         continue;

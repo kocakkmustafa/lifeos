@@ -22,14 +22,14 @@
 //   - Service auth:    https://developers.google.com/identity/protocols/oauth2/service-account
 
 import { createClient } from "npm:@supabase/supabase-js@2.45.4";
-import * as jose from "https://deno.land/x/jose@v5.9.6/index.ts";
+import * as jose from "npm:jose@5.9.6";
 
 import { serviceKeyFor } from "../_shared/service_key.ts";
 import type { GoogleServiceAccountKey } from "../_shared/types.ts";
 import {
   createRtdnHandler,
   insertLedgerRow,
-  upsertErrorFromDb,
+  upsertErrorFromWrite,
 } from "./handler.ts";
 import { createPushOidcVerifier } from "./oidc.ts";
 import {
@@ -102,12 +102,13 @@ const upsertSubscription = async (
     auth: { persistSession: false },
   });
   // writeSubscription passes the Postgres error through with its `code`; a
-  // 23503 (owner deleted from auth) becomes kind "fk_owner_missing" (YENİ-45).
-  const { error } = await writeSubscription(
+  // 23503 (owner deleted from auth) becomes kind "fk_owner_missing" (YENİ-45);
+  // a row bound to another user becomes kind "owner_conflict" (YENI-74).
+  const out = await writeSubscription(
     supabase as unknown as SubscriptionsDb,
     row,
   );
-  return { error: upsertErrorFromDb(error) };
+  return { error: upsertErrorFromWrite(out) };
 };
 
 const webhook = createRtdnHandler({

@@ -1,6 +1,5 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
-
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -475,6 +474,29 @@ class AppLocalizationsZh extends AppLocalizations {
     Object lowMean,
   ) {
     return '“$a”较高的日子之后（n=$highDays）：次日“$b”平均 $highMean · 较低的日子之后（n=$lowDays）：$lowMean。';
+  }
+
+  @override
+  String brainInsightSentenceLaterPositive(Object a, Object b, int days) {
+    return '“$a”较高的$days天后，“$b”往往也较高。';
+  }
+
+  @override
+  String brainInsightSentenceLaterNegative(Object a, Object b, int days) {
+    return '“$a”较高的$days天后，“$b”往往较低。';
+  }
+
+  @override
+  String brainInsightDetailSplitLater(
+    Object a,
+    Object b,
+    int days,
+    Object highDays,
+    Object highMean,
+    Object lowDays,
+    Object lowMean,
+  ) {
+    return '“$a”较高的日子之后（n=$highDays）：$days天后“$b”平均 $highMean · 较低的日子之后（n=$lowDays）：$lowMean。';
   }
 
   @override
@@ -13538,10 +13560,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get chatExampleSleep => 'slept 7 hours';
 
   @override
-  String get chatExampleExpense => '买菜 120 TL';
+  String get chatExampleExpense => '买菜 120 元';
 
   @override
-  String get chatExampleIncome => '3000 TL salary';
+  String get chatExampleIncome => '3000 元 salary';
 
   @override
   String get chatExampleMood => 'mood 4';
@@ -15058,6 +15080,29 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   }
 
   @override
+  String brainInsightSentenceLaterPositive(Object a, Object b, int days) {
+    return '“$a”较高的$days天后，“$b”往往也较高。';
+  }
+
+  @override
+  String brainInsightSentenceLaterNegative(Object a, Object b, int days) {
+    return '“$a”较高的$days天后，“$b”往往较低。';
+  }
+
+  @override
+  String brainInsightDetailSplitLater(
+    Object a,
+    Object b,
+    int days,
+    Object highDays,
+    Object highMean,
+    Object lowDays,
+    Object lowMean,
+  ) {
+    return '“$a”较高的日子之后（n=$highDays）：$days天后“$b”平均 $highMean · 较低的日子之后（n=$lowDays）：$lowMean。';
+  }
+
+  @override
   String brainInsightPendingNote(Object a, Object b, Object days) {
     return '“$a” × “$b”：共同记录的天数还不够——还需要：$days。';
   }
@@ -28118,10 +28163,10 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get chatExampleSleep => 'slept 7 hours';
 
   @override
-  String get chatExampleExpense => '买菜 120 TL';
+  String get chatExampleExpense => '买菜 120 元';
 
   @override
-  String get chatExampleIncome => '3000 TL salary';
+  String get chatExampleIncome => '3000 元 salary';
 
   @override
   String get chatExampleMood => 'mood 4';

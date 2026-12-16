@@ -196,6 +196,9 @@ Future<void> _syncMentorMemory(
         if (f.isDerived) f.id,
     };
     final changed = await svc.syncDerived(derived);
+    // YENİ-61c: silmelerin 30 günlük süresi eşitleme sonunda da işler (günde
+    // en çok bir kez; açılıştaki çağrı zaten koştuysa bu atlanır).
+    unawaited(svc.purgeIfDue().then((_) {}, onError: (Object _) {}));
     if (changed > 0) {
       // FK4 / K3 şeffaflık: yeni eklenen olgular ekranda "geri al" ile görünür.
       final added = [
@@ -286,6 +289,11 @@ String _insightSentence(
   String b,
 ) {
   final l10n = AppLocalizations.of(context)!;
+  if (ins.lagDays >= 2) {
+    return ins.r >= 0
+        ? l10n.brainInsightSentenceLaterPositive(a, b, ins.lagDays)
+        : l10n.brainInsightSentenceLaterNegative(a, b, ins.lagDays);
+  }
   if (ins.lagDays > 0) {
     return ins.r >= 0
         ? l10n.brainInsightSentenceLaggedPositive(a, b)
@@ -921,7 +929,7 @@ class _InsightRowState extends State<_InsightRow> {
             ins.meanBWhenALow != null &&
             ins.highDays != null &&
             ins.lowDays != null)
-        ? '\n${(ins.lagDays > 0 ? l10n.brainInsightDetailSplitLagged : l10n.brainInsightDetailSplit)(widget.labelA, widget.labelB, ins.highDays!, fmt.format(ins.meanBWhenAHigh), ins.lowDays!, fmt.format(ins.meanBWhenALow))}'
+        ? '\n${ins.lagDays >= 2 ? l10n.brainInsightDetailSplitLater(widget.labelA, widget.labelB, ins.lagDays, ins.highDays!, fmt.format(ins.meanBWhenAHigh), ins.lowDays!, fmt.format(ins.meanBWhenALow)) : (ins.lagDays > 0 ? l10n.brainInsightDetailSplitLagged : l10n.brainInsightDetailSplit)(widget.labelA, widget.labelB, ins.highDays!, fmt.format(ins.meanBWhenAHigh), ins.lowDays!, fmt.format(ins.meanBWhenALow))}'
         : '';
     return Padding(
       padding: const EdgeInsets.only(left: 24, top: 12),

@@ -24,8 +24,10 @@ Reproducibility (LIFE-173): every remote import names an exact version, every
 function directory has a `deno.json`, and a function that imports remote code
 has a `deno.lock` that records the digests of that function's remote tree for
 local runs (`deno test`, `deno check`). `ai-gateway` and `mcp` import nothing
-remote, so they need no lock file. `_shared/import_pin_test.ts` fails when an
-import is unpinned, a function has no `deno.json`, a function that imports
+remote, so they need no lock file. Remote code comes only from `npm:` or
+`jsr:` (YENI-23; the lock holds one integrity hash per package version), never
+from an `https://` URL. `_shared/import_pin_test.ts` fails when an
+import is unpinned or is a URL, a function has no `deno.json`, a function that imports
 remote code has no `deno.lock`, or a function has no `verify_jwt` entry in
 `supabase/config.toml`. CI runs Deno (LIFE-195): the `edge-functions` job in
 `.github/workflows/architecture.yml` and `tool/ci_local.sh` both run
@@ -291,6 +293,20 @@ not exist yet (every step errors, so the auth user is kept and the request
 answers 500). Rollback is safe: the table DML grants were not removed in this
 slice.
 
+YENI-72 adds a twelfth step, `webhook-ledger-identity`: before auth deletion,
+the user's id is redacted from `webhook_events.detail` and
+`webhook_events.redrive_payload` (and `redrive_last_error`) on the rows that
+still point at the user (the ledger rows themselves are kept); a still-queued
+failed write of that user becomes `dead_letter` ("account deleted") instead of
+replaying ownerless. Residual window: an event arriving between this step and
+auth deletion keeps the id in its payload. It is a new migration
+(`20261216000000_delete_account_cleanup_webhook_identity.sql`) that only
+redefines the function; applying it changes no rows. Deploy order is the same:
+migration first (H1), then `delete-account`; the function deployed alone sends
+an unknown step as its last data step, so the user's data is already deleted
+when the request answers 500 with the auth user kept. Rows
+of users deleted before this step are not touched (founder decision pending).
+
 What the test can and cannot see. It reads the call shapes the code uses
 today: `.from("t").op(`, `rpc("name"`, `.auth.admin`, with type arguments,
 line breaks and comments handled. It can still read `.from(<value>).op(` against
@@ -434,7 +450,9 @@ answer 401 otherwise (`unauthorized`, `anonymous_user_not_allowed`, 503
   current state itself). If the row already belongs to the same user, a store
   notification wrote it (its `last_notification_type` is not `CLIENT_VERIFY`)
   and it is FRESH (its `store_event_at` or `last_notification_at` is less than
-  10 min old, `RESTORE_REPAIR_AFTER_MS`), `/verify` does not rewrite it and
+  10 min old, `RESTORE_REPAIR_AFTER_MS`; a time up to 1 day ahead also counts,
+  `RESTORE_FUTURE_SKEW_MS`, the same bound as the trigger's `max_plausible`;
+  one further ahead is ignored), `/verify` does not rewrite it and
   answers `200 {"ok": true, "status": <the
   stored SubscriptionStatus>, "already_bound": true, "subscription_status", "tier",
   "period", "product_id", "expires_at", "acknowledged"}`; the acknowledge rule
@@ -472,7 +490,7 @@ answer 401 otherwise (`unauthorized`, `anonymous_user_not_allowed`, 503
 deno check --frozen --config supabase/functions/apple-asn-v2/deno.json supabase/functions/apple-asn-v2/index.ts
 deno test --frozen --no-prompt --config supabase/functions/ai-gateway/deno.json supabase/functions/ai-gateway/
 deno test --frozen --no-prompt --config supabase/functions/google-rtdn/deno.json supabase/functions/google-rtdn/
-deno test --frozen --no-prompt --allow-read=supabase/migrations/20261214010000_delete_account_cleanup_rpc.sql --config supabase/functions/delete-account/deno.json supabase/functions/delete-account/
+deno test --frozen --no-prompt --allow-read=supabase/migrations --config supabase/functions/delete-account/deno.json supabase/functions/delete-account/
 deno test --frozen --no-prompt --allow-read=supabase/functions/mcp/testdata --config supabase/functions/mcp/deno.json supabase/functions/mcp/
 deno test --frozen --no-prompt --allow-read=supabase/functions,supabase/config.toml,supabase/local,docs/AI_GATEWAY.md supabase/functions/_shared/
 ```

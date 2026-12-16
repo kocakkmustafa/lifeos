@@ -130,7 +130,8 @@ void main() {
         'income 10€ USD',
         'kahve 10₺ USD',
         'coffee 10 GBP',
-        'income 500 JPY',
+        // YENİ-70a: JPY artık tanınır; çelişen iki birim yine anlaşılmadı.
+        'income 500 JPY TL',
         r'coffee 10 C$',
         'income 10£',
         'coffee 10 USD GBP',

@@ -1,6 +1,5 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
-
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -510,6 +509,29 @@ class AppLocalizationsPt extends AppLocalizations {
     Object lowMean,
   ) {
     return 'Depois de dias com \"$a\" mais alto (n=$highDays): \"$b\" no dia seguinte teve média $highMean · depois de dias mais baixos (n=$lowDays): $lowMean.';
+  }
+
+  @override
+  String brainInsightSentenceLaterPositive(Object a, Object b, int days) {
+    return 'Depois de um dia com \"$a\" mais alto, \"$b\" tende a ser mais alto $days dias depois.';
+  }
+
+  @override
+  String brainInsightSentenceLaterNegative(Object a, Object b, int days) {
+    return 'Depois de um dia com \"$a\" mais alto, \"$b\" tende a ser mais baixo $days dias depois.';
+  }
+
+  @override
+  String brainInsightDetailSplitLater(
+    Object a,
+    Object b,
+    int days,
+    Object highDays,
+    Object highMean,
+    Object lowDays,
+    Object lowMean,
+  ) {
+    return 'Depois de dias com \"$a\" mais alto (n=$highDays): \"$b\" $days dias depois teve média $highMean · depois de dias mais baixos (n=$lowDays): $lowMean.';
   }
 
   @override
@@ -14223,10 +14245,10 @@ class AppLocalizationsPt extends AppLocalizations {
   String get chatExampleSleep => 'slept 7 hours';
 
   @override
-  String get chatExampleExpense => '120 TL mercado';
+  String get chatExampleExpense => 'R\$ 120 mercado';
 
   @override
-  String get chatExampleIncome => '3000 TL salary';
+  String get chatExampleIncome => 'R\$ 3000 salary';
 
   @override
   String get chatExampleMood => 'mood 4';
@@ -15836,6 +15858,29 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   }
 
   @override
+  String brainInsightSentenceLaterPositive(Object a, Object b, int days) {
+    return 'Depois de um dia com \"$a\" mais alto, \"$b\" tende a ser mais alto $days dias depois.';
+  }
+
+  @override
+  String brainInsightSentenceLaterNegative(Object a, Object b, int days) {
+    return 'Depois de um dia com \"$a\" mais alto, \"$b\" tende a ser mais baixo $days dias depois.';
+  }
+
+  @override
+  String brainInsightDetailSplitLater(
+    Object a,
+    Object b,
+    int days,
+    Object highDays,
+    Object highMean,
+    Object lowDays,
+    Object lowMean,
+  ) {
+    return 'Depois de dias com \"$a\" mais alto (n=$highDays): \"$b\" $days dias depois teve média $highMean · depois de dias mais baixos (n=$lowDays): $lowMean.';
+  }
+
+  @override
   String brainInsightPendingNote(Object a, Object b, Object days) {
     return '\"$a\" × \"$b\": ainda não há dias em comum suficientes — faltam: $days.';
   }
@@ -29546,10 +29591,10 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   String get chatExampleSleep => 'slept 7 hours';
 
   @override
-  String get chatExampleExpense => '120 TL mercado';
+  String get chatExampleExpense => 'R\$ 120 mercado';
 
   @override
-  String get chatExampleIncome => '3000 TL salary';
+  String get chatExampleIncome => 'R\$ 3000 salary';
 
   @override
   String get chatExampleMood => 'mood 4';

@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:lifeos/domain/insights/daily_observation.dart';
 import 'package:lifeos/domain/insights/insight_confidence.dart';
 import 'package:lifeos/features/brain/domain/brain_repository.dart';
@@ -23,7 +24,7 @@ class CrossMetricInsight {
   final DateTime? firstDay;
   final DateTime? lastDay;
 
-  /// 0 = aynı gün; 1 = [metricA] ÖNCEKİ günün değeri, [metricB] o günün.
+  /// 0 = aynı gün; N (1–7) = [metricA] N gün ÖNCEKİ günün değeri, [metricB] o günün.
   final int lagDays;
 
   /// %95 güven aralığı (Fisher z); [BrainInsightService.scanV2] doldurur.
@@ -235,6 +236,11 @@ class BrainInsightService {
       }
       final ci = fisherInterval95(res.r, res.n);
       if (!intervalExcludesZero(ci)) return;
+      // LIFE-119: lag 0 ve 1 eskisi gibi; lag >= 2 yeni pencerede kart, ancak
+      // BH-FDR kapısından geçen güvenle çıkar (ayarsız Pearson yanlış pozitifi
+      // ekrana sızmasın).
+      final confidence = family[_familyKey(a, b, lag)];
+      if (lag >= 2 && confidenceWeight(confidence) == null) return;
       final split = _medianSplit(xs, ys);
       final finA = domains[a] == LifeDomain.finance;
       final finB = domains[b] == LifeDomain.finance;
@@ -256,7 +262,7 @@ class BrainInsightService {
           highDays: split?.highDays,
           lowDays: split?.lowDays,
           crossesFinance: finA != finB,
-          confidence: family[_familyKey(a, b, lag)],
+          confidence: confidence,
         ),
       );
     }
@@ -266,10 +272,14 @@ class BrainInsightService {
         if (i == j) continue;
         final a = metricKinds[i];
         final b = metricKinds[j];
-        if (i < j) consider(a, b, 0);
-        consider(a, b, 1);
+        for (final lag in kInsightLags) {
+          if (lag == 0 && i > j) continue;
+          consider(a, b, lag);
+        }
       }
     }
+
+    dedupeLateLags(insights);
 
     insights.sort((x, y) {
       if (x.crossesFinance != y.crossesFinance) {
@@ -284,22 +294,65 @@ class BrainInsightService {
     );
   }
 
+  /// LIFE-119a: Gecikmeli (lag >= 2) kartlar aynı ilişkinin yankısı olmasın.
+  /// Sıralı olmayan çiftte güven kapısından geçen (confidenceWeight != null)
+  /// lag 0/1 kartı varsa o çiftin lag >= 2 kartları
+  /// atılır (özilinti / haftalık döngü yankısı). Yoksa çift başına yalnız en
+  /// düşük q'lu (eşitlikte en büyük |r|) tek lag >= 2 kartı kalır. Lag 0/1
+  /// kartlarına dokunulmaz.
+  @visibleForTesting
+  static void dedupeLateLags(List<CrossMetricInsight> insights) {
+    String pair(CrossMetricInsight i) =>
+        ([i.metricA, i.metricB]..sort()).join('\u0000');
+    final early = {
+      for (final i in insights)
+        // Yalnız kapıdan geçen erken kart bastırır; belirsiz lag 0/1 kartı
+        // olgu üretmez, kapıdan geçmiş gecikmeli kartı da silmemeli.
+        if (i.lagDays < 2 && confidenceWeight(i.confidence) != null) pair(i),
+    };
+    final best = <String, CrossMetricInsight>{};
+    for (final i in insights) {
+      if (i.lagDays < 2) continue;
+      final k = pair(i);
+      if (early.contains(k)) continue;
+      final cur = best[k];
+      if (cur == null) {
+        best[k] = i;
+        continue;
+      }
+      final qi = i.confidence?.q ?? double.infinity;
+      final qc = cur.confidence?.q ?? double.infinity;
+      if (qi < qc || (qi == qc && i.r.abs() > cur.r.abs())) best[k] = i;
+    }
+    final keep = best.values.toSet();
+    insights.removeWhere((i) => i.lagDays >= 2 && !keep.contains(i));
+  }
+
   static String _familyKey(String a, String b, int lag) =>
       '$a\u0000$b\u0000$lag';
 
-  /// LIFE-106: taramadaki TÜM (çift × gecikme 0–2) testlerine Spearman + BH-FDR
+  /// Testler için açık gecikme listesiyle aile (yalnız karşılaştırma testleri).
+  @visibleForTesting
+  static Map<String, LagTestResult> confidenceFamilyForLags(
+    List<String> kinds,
+    Map<String, Map<String, double>> seriesByKind,
+    List<int> lags,
+  ) => _confidenceFamily(kinds, seriesByKind, lags);
+
+  /// LIFE-106: taramadaki TÜM (çift × gecikme 0–7) testlerine Spearman + BH-FDR
   /// uygular (çoklu karşılaştırma payı tek ailede). Aynı-gün çifti bir kez
   /// (i<j), gecikmeli çiftler iki yönde; x = [a] günü d, y = [b] günü d+lag.
   static Map<String, LagTestResult> _confidenceFamily(
     List<String> kinds,
-    Map<String, Map<String, double>> seriesByKind,
-  ) {
+    Map<String, Map<String, double>> seriesByKind, [
+    List<int> lags = kInsightLags,
+  ]) {
     final keys = <String>[];
     final tests = <LagTestResult>[];
     for (var i = 0; i < kinds.length; i++) {
       for (var j = 0; j < kinds.length; j++) {
         if (i == j) continue;
-        for (final lag in kInsightLags) {
+        for (final lag in lags) {
           if (lag == 0 && i > j) continue;
           keys.add(_familyKey(kinds[i], kinds[j], lag));
           tests.add(

@@ -24,6 +24,9 @@ const BUYER = "3f2b8c1e-4d5a-4b6c-8e7f-0a1b2c3d4e5f";
 
 function fixture() {
   let accountId: string | undefined = BUYER;
+  let identifiers:
+    | GooglePlaySubscriptionPurchaseV2["externalAccountIdentifiers"]
+    | null = null;
   const gates = new Map<string, boolean>();
   const rows: SubscriptionRow[] = [];
   const deletedUsers = new Set<string>();
@@ -44,7 +47,8 @@ function fixture() {
       if (verificationFailures-- > 0) throw new Error("fixture Play 503");
       return {
         subscriptionState: state,
-        externalAccountIdentifiers: { obfuscatedExternalAccountId: accountId },
+        externalAccountIdentifiers: identifiers ??
+          { obfuscatedExternalAccountId: accountId },
         latestOrderId: modernOrder ? undefined : "order-a",
         lineItems: [{
           productId: "lifeos.premium.monthly",
@@ -166,6 +170,11 @@ function fixture() {
     deleteUser: (id: string) => deletedUsers.add(id),
     setAccountId: (v: string | undefined) => {
       accountId = v;
+    },
+    setIdentifiers: (
+      v: GooglePlaySubscriptionPurchaseV2["externalAccountIdentifiers"],
+    ) => {
+      identifiers = v ?? {};
     },
     failVerification: () => {
       verificationFailures = 1;
@@ -507,16 +516,42 @@ Deno.test("non-UUID account id is unattributed: 200, null user_id, no retry loop
   }
 });
 
-Deno.test("valid UUID account id is kept verbatim (case preserved) and applied", async () => {
+// YENI-68: the webhook reads the owner exactly as /verify does
+// (googlePurchaseOwner): obfuscatedExternalAccountId only, lower-cased.
+Deno.test("valid UUID account id is applied and lower-cased (same as /verify)", async () => {
   for (const good of [BUYER, BUYER.toUpperCase()]) {
     const f = fixture();
     f.setAccountId(good);
     const response = await f.handler(f.request());
     assert(response.status === 200, "verified event");
-    assert(f.rows[0].user_id === good, "owner kept as-is");
+    assert(f.rows[0].user_id === BUYER, "owner lower-cased");
     assert(
       f.events.some((e) => e.outcome === "applied"),
       "event recorded as applied",
     );
   }
+});
+
+Deno.test("YENI-68: externalAccountId alone does not attribute the purchase (/verify refuses it too)", async () => {
+  const f = fixture();
+  f.setIdentifiers({ externalAccountId: BUYER });
+  const response = await f.handler(f.request());
+  assert(response.status === 200, "no retry loop");
+  assert(f.rows.length === 1, "entitlement row still written");
+  assert(f.rows[0].user_id === null, "externalAccountId is not an owner");
+  assert(
+    f.events.some((e) => e.outcome === "unattributed"),
+    "event recorded as unattributed",
+  );
+});
+
+Deno.test("YENI-68: obfuscatedExternalAccountId wins over a different externalAccountId", async () => {
+  const other = "9a8b7c6d-5e4f-4a3b-8c2d-1e0f9a8b7c6d";
+  const f = fixture();
+  f.setIdentifiers({
+    obfuscatedExternalAccountId: BUYER.toUpperCase(),
+    externalAccountId: other,
+  });
+  await f.handler(f.request());
+  assert(f.rows[0].user_id === BUYER, "obfuscated id, lower-cased");
 });

@@ -104,6 +104,53 @@ Deno.test("every remote import in the Edge Functions names an exact version", as
   );
 });
 
+// YENI-23: remote code comes only from a package registry (`npm:` / `jsr:`),
+// whose lock entries carry an integrity hash per package version. A bare
+// https URL (deno.land/x, esm.sh, ...) is a mutable host serving files.
+export const registryImport = /^(npm|jsr):/;
+
+Deno.test("YENI-23: every remote import in the Edge Functions is npm: or jsr:, never an https URL", async () => {
+  const urlImports: string[] = [];
+  let seen = 0;
+  for (const name of await scannedDirs()) {
+    for (const file of await tsFiles(new URL(`${name}/`, functionsDir))) {
+      if (file.pathname.endsWith("/import_pin_test.ts")) continue;
+      for (const m of (await Deno.readTextFile(file)).matchAll(remoteImport)) {
+        seen++;
+        if (!registryImport.test(m[1])) {
+          urlImports.push(`${label(name, file)}: ${m[1]}`);
+        }
+      }
+    }
+  }
+  assert(seen > 0, "scanner found no remote import at all");
+  assert(
+    urlImports.length === 0,
+    `URL imports (move them to npm: or jsr:):\n${urlImports.join("\n")}`,
+  );
+});
+
+Deno.test("YENI-23: the registry rule accepts npm:/jsr: and rejects URL hosts", () => {
+  const spec = (s: string) => [...s.matchAll(remoteImport)][0][1];
+  for (
+    const ok of [
+      `import * as j from "npm:jose@5.9.6";`,
+      `import a from "jsr:@std/path@1.0.0";`,
+    ]
+  ) {
+    assert(registryImport.test(spec(ok)), `must pass: ${ok}`);
+  }
+  for (
+    const no of [
+      `import * as j from "https://deno.land/x/jose@v5.9.6/index.ts";`,
+      `import a from "https://esm.sh/pkg@1.2.3";`,
+      `import a from "http://example.test/npm:x@1.0.0";`,
+    ]
+  ) {
+    assert(!registryImport.test(spec(no)), `must be rejected: ${no}`);
+  }
+});
+
 Deno.test("the scanner itself flags what it must and passes what it may", () => {
   const spec = (s: string) => [...s.matchAll(remoteImport)][0][1];
   const bad = (s: string, why: string) =>

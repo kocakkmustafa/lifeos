@@ -17,9 +17,17 @@ import {
   SubscriptionStatus,
   tierFromProductId,
 } from "../_shared/types.ts";
+import { googlePurchaseOwner } from "./account_owner.ts";
 
 // An RTDN envelope is a few hundred bytes; 64 KiB is generous headroom.
 const MAX_BODY_BYTES = 64 * 1024;
+
+/**
+ * States that take entitlement away; on an owner conflict (YENI-74) only these
+ * are applied, to the bound owner. Same list as apple-asn-v2 and the redrive
+ * SQL (20261211000000_redrive_owner_conflict.sql).
+ */
+const RESTRICTIVE: SubscriptionStatus[] = ["expired", "refunded", "revoked"];
 
 export type WebhookFields = {
   userId?: string | null;
@@ -40,7 +48,10 @@ export type WebhookFields = {
  * `kind: "fk_owner_missing"` is set by index.ts from Postgres code 23503 (the
  * owner no longer exists in auth.users); the handler never parses messages.
  */
-export type UpsertError = { message: string; kind?: "fk_owner_missing" };
+export type UpsertError = {
+  message: string;
+  kind?: "fk_owner_missing" | "owner_conflict";
+};
 
 type DbError = { message: string; code?: string };
 
@@ -50,6 +61,19 @@ export function upsertErrorFromDb(error: DbError | null): UpsertError | null {
   return error.code === "23503"
     ? { message: error.message, kind: "fk_owner_missing" }
     : { message: error.message };
+}
+
+/**
+ * writeSubscription result → UpsertError. A row bound to another user
+ * (YENI-74, first owner wins) becomes kind "owner_conflict".
+ */
+export function upsertErrorFromWrite(
+  out: { error: DbError | null; ownerConflict?: boolean },
+): UpsertError | null {
+  if (out.ownerConflict) {
+    return { message: "owner_conflict", kind: "owner_conflict" };
+  }
+  return upsertErrorFromDb(out.error);
 }
 
 /**
@@ -91,14 +115,15 @@ function withoutDeletedOwner<
 }
 
 /** Replaces every occurrence of a (deleted) user id inside a JSON-able value. */
-function redactUserId<T>(value: T, userId: string): T {
+function redactUserId<T>(
+  value: T,
+  userId: string,
+  marker = "[deleted-user]",
+): T {
   const needle = userId.toLowerCase();
   return JSON.parse(
     JSON.stringify(value),
-    (_k, v) =>
-      typeof v === "string" && v.toLowerCase() === needle
-        ? "[deleted-user]"
-        : v,
+    (_k, v) => typeof v === "string" && v.toLowerCase() === needle ? marker : v,
   ) as T;
 }
 export type LedgerEnvironment = "Sandbox" | "Production" | "Unknown";
@@ -320,6 +345,54 @@ async function handleSubscription(
     }
   }
 
+  // YENI-74: the first verified owner of a purchase token stays the owner
+  // (same rule as apple-asn-v2, LIFE-170, and the redrive SQL). Play fixes
+  // obfuscatedExternalAccountId on a token at purchase time, so another owner
+  // for the same row is never a legitimate flow. Only a state that takes
+  // entitlement away is still applied, to the bound owner; anything else is
+  // acknowledged (200, no Pub/Sub retry loop) and recorded, without any id.
+  let ownerConflict = false;
+  if (error?.kind === "owner_conflict") {
+    ownerConflict = true;
+    console.warn(
+      `google-rtdn: owner conflict on otid=${row.original_transaction_id}`,
+    );
+    // The claimed id belongs to another account: it is not written to the
+    // bound owner's row (readable by that owner) nor to a redrive payload.
+    const claimedUserId = row.user_id;
+    row.user_id = null;
+    if (claimedUserId) {
+      row.raw_payload = redactUserId(
+        row.raw_payload,
+        claimedUserId,
+        "[other-account]",
+      );
+    }
+    if (!RESTRICTIVE.includes(row.status)) {
+      await deps.recordEvent(
+        "google",
+        `${n.purchaseToken}:owner_conflict:${storeEventAt ?? "na"}`,
+        {
+          userId: null,
+          originalTransactionId: row.original_transaction_id,
+          notificationType: String(n.notificationType),
+          outcome: "owner_conflict",
+          environment: row.environment ?? "Unknown",
+          detail: {
+            status: row.status,
+            productId: row.product_id,
+            applied: false,
+          },
+        },
+      );
+      return jsonResponse(
+        { ok: true, skipped: true, reason: "owner_conflict" },
+        200,
+      );
+    }
+    ({ error } = await deps.upsertSubscription(row));
+  }
+
   if (error) {
     console.error("google-rtdn: supabase upsert failed", error);
     // The request boundary keeps every failed delivery retryable.
@@ -348,9 +421,15 @@ async function handleSubscription(
       userId: row.user_id,
       originalTransactionId: row.original_transaction_id,
       notificationType: String(n.notificationType),
-      outcome: row.user_id ? "applied" : "unattributed",
+      outcome: ownerConflict
+        ? "owner_conflict"
+        : row.user_id
+        ? "applied"
+        : "unattributed",
       environment: row.environment ?? "Unknown",
-      detail: { status: row.status, productId: row.product_id },
+      detail: ownerConflict
+        ? { status: row.status, productId: row.product_id, applied: true }
+        : { status: row.status, productId: row.product_id },
     },
   );
 
@@ -446,11 +525,6 @@ async function handleOneTimeProduct(
 
 // ─── Notification → row mapping ──────────────────────────────────────────────
 
-// A non-UUID owner would hit Postgres 22P02 on the user_id column, turning
-// into a 500 and a Pub/Sub retry loop. Such a value is treated as unattributed.
-const UUID_RE =
-  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-
 function buildSubscriptionRow(
   n: GoogleSubscriptionNotification,
   purchase: GooglePlaySubscriptionPurchaseV2,
@@ -466,15 +540,9 @@ function buildSubscriptionRow(
   const status = mapGoogleState(purchase.subscriptionState);
   if (!status) return null;
 
-  // obfuscatedExternalAccountId is the user-supplied opaque ID we set on the
-  // Flutter client at purchase time — when the client sets it to the
-  // Supabase auth.users.id, this becomes our linkage.
-  const rawOwner =
-    purchase?.externalAccountIdentifiers?.obfuscatedExternalAccountId ??
-      purchase?.externalAccountIdentifiers?.externalAccountId ?? null;
-  const userId = typeof rawOwner === "string" && UUID_RE.test(rawOwner)
-    ? rawOwner
-    : null;
+  // Same owner read as /verify (YENI-68): obfuscatedExternalAccountId only,
+  // lower-cased; a missing or non-UUID value is unattributed.
+  const userId = googlePurchaseOwner(purchase);
 
   return {
     user_id: userId,

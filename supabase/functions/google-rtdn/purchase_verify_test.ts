@@ -4,6 +4,7 @@ import {
   createGoogleVerifyHandler,
   GOOGLE_CLOCK_MARGIN_MS,
   isFresh,
+  RESTORE_FUTURE_SKEW_MS,
   RESTORE_REPAIR_AFTER_MS,
 } from "./purchase_verify.ts";
 import type {
@@ -44,11 +45,13 @@ function purchase(
  * (20260821120000_distrust_stored_clock.sql) for an UPSERT in the fake store:
  * a NULL incoming store_event_at takes the stored one (and the row IS
  * written); an incoming stamp older than the stored one leaves the row as it
- * was; otherwise the row is replaced.
+ * was; otherwise the row is replaced. A stored stamp beyond the database
+ * clock + 1 day (max_plausible) is treated as absent, as the trigger does.
  */
 function triggerWrite(
   rows: Map<string, SubscriptionRow>,
   incoming: SubscriptionRow,
+  dbNowMs: number = Date.now(),
 ): void {
   const key = incoming.original_transaction_id;
   const old = rows.get(key);
@@ -56,7 +59,10 @@ function triggerWrite(
     rows.set(key, incoming);
     return;
   }
-  const oldAt = old.store_event_at ?? null;
+  const storedAt = old.store_event_at ?? null;
+  const oldAt = storedAt && Date.parse(storedAt) > dbNowMs + 24 * 3600_000
+    ? null
+    : storedAt;
   const next = {
     ...incoming,
     store_event_at: incoming.store_event_at ?? oldAt,
@@ -94,7 +100,7 @@ function setup(opts: {
     },
     upsertSubscription: (row) => {
       if (opts.dbFails) return Promise.resolve({ error: { message: "db" } });
-      triggerWrite(rows, row);
+      triggerWrite(rows, row, (opts.now ?? new Date()).getTime());
       return Promise.resolve({ error: null });
     },
     now: opts.now ? () => opts.now! : undefined,
@@ -155,6 +161,31 @@ Deno.test("verify: another account's purchase is 403, no write, no acknowledge",
 Deno.test("verify: purchase with no account id is 403", async () => {
   const s = setup({ purchase: purchase({ externalAccountIdentifiers: {} }) });
   assert((await call(s.handler)).status === 403 && s.rows.size === 0);
+});
+
+// YENI-68: same owner read as the RTDN webhook (googlePurchaseOwner).
+Deno.test("YENI-68 verify: externalAccountId alone is account_id_missing", async () => {
+  const s = setup({
+    purchase: purchase({
+      externalAccountIdentifiers: { externalAccountId: USER },
+    }),
+  });
+  const res = await call(s.handler);
+  assert(res.status === 403 && s.rows.size === 0);
+  assert((await res.json()).error === "account_id_missing");
+});
+
+Deno.test("YENI-68 verify: upper-case own id is accepted and written lower-case", async () => {
+  const s = setup({
+    purchase: purchase({
+      externalAccountIdentifiers: {
+        obfuscatedExternalAccountId: USER.toUpperCase(),
+      },
+    }),
+  });
+  const res = await call(s.handler);
+  assert(res.status === 200, `status ${res.status}`);
+  assert(s.rows.get(TOKEN)?.user_id === USER);
 });
 
 Deno.test("verify: product not in the catalogue is 400; product not on the purchase is 400", async () => {
@@ -603,6 +634,56 @@ Deno.test("LIFE-182 C: window edge is exactly 10 minutes; unreadable/missing tim
     isFresh({ user_id: USER, store_event_at: ago(-5 * 60_000) }, nowMs),
     "a future stamp (clock skew) is fresh",
   );
+  // #585 P3: a stamp far in the future must not keep a row "fresh" for good.
+  // Same bound as the database trigger's max_plausible (now + 1 day): inside
+  // it the trigger would drop a repair silently, so the row stays fresh.
+  assert(
+    RESTORE_FUTURE_SKEW_MS === 24 * 60 * 60_000,
+    "future skew bound = the DB's 1 day",
+  );
+  assert(
+    isFresh(
+      { user_id: USER, store_event_at: ago(-3 * 60 * 60_000) },
+      nowMs,
+    ),
+    "3 h ahead: the trigger still trusts it, so not repaired here",
+  );
+  assert(
+    isFresh(
+      { user_id: USER, store_event_at: ago(-RESTORE_FUTURE_SKEW_MS) },
+      nowMs,
+    ),
+    "exactly 1 day ahead is still trusted (fresh)",
+  );
+  assert(
+    !isFresh(
+      { user_id: USER, store_event_at: ago(-RESTORE_FUTURE_SKEW_MS - 1) },
+      nowMs,
+    ),
+    "more than 1 day ahead is not trusted: repairable",
+  );
+  assert(
+    !isFresh(
+      {
+        user_id: USER,
+        store_event_at: ago(-30 * 60 * 60_000),
+        last_notification_at: ago(-26 * 60 * 60_000),
+      },
+      nowMs,
+    ),
+    "both stamps implausibly ahead: repairable",
+  );
+  assert(
+    isFresh(
+      {
+        user_id: USER,
+        store_event_at: ago(-30 * 60 * 60_000),
+        last_notification_at: ago(60_000),
+      },
+      nowMs,
+    ),
+    "an implausible event stamp does not hide a fresh arrival",
+  );
   assert(!isFresh({ user_id: USER }, nowMs), "no times: repairable");
   assert(
     !isFresh({
@@ -624,4 +705,32 @@ Deno.test("LIFE-182 C: a repair never beats a newer stored event time (trigger s
   const s = setup({ rows, now: C_NOW, purchase: expiredPurchase() });
   await call(s.handler);
   assert(rows.get(TOKEN)?.status === "active", "newer stored info kept");
+});
+
+Deno.test("#585 P3: a stamp up to 1 day ahead answers bound (the trigger would drop a repair); beyond 1 day the row is repaired", async () => {
+  // 3 h ahead: the DB trigger still trusts it, so a repair would be dropped
+  // silently; the route must say so (already_bound, stored status), not
+  // answer the store's status as if written.
+  const near = rtdnRow({
+    store_event_at: ago(-3 * 3600_000),
+    last_notification_at: ago(30 * 60_000),
+  });
+  const s1 = setup({ rows: near, now: C_NOW, purchase: expiredPurchase() });
+  const b1 = await (await call(s1.handler)).json();
+  assert(b1.already_bound === true, "within the DB bound: bound");
+  assert(b1.status === "active", `answer is the stored status: ${b1.status}`);
+  assert(near.get(TOKEN)?.status === "active", "row untouched");
+
+  // 2 days ahead: the trigger ignores the stored stamp, the repair lands and
+  // the answer matches what was written.
+  const far = rtdnRow({
+    store_event_at: ago(-2 * 24 * 3600_000),
+    last_notification_at: ago(30 * 60_000),
+  });
+  const s2 = setup({ rows: far, now: C_NOW, purchase: expiredPurchase() });
+  const b2 = await (await call(s2.handler)).json();
+  assert(b2.already_bound !== true, "beyond the DB bound: repaired");
+  assert(b2.status === "expired", `answer ${b2.status}`);
+  assert(far.get(TOKEN)?.status === "expired", "row repaired");
+  assert(far.get(TOKEN)?.last_notification_type === "CLIENT_VERIFY");
 });

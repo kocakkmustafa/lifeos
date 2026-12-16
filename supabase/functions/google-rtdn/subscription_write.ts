@@ -1,11 +1,16 @@
 // YENİ-62: an unattributed RTDN (no owner id, or a non-UUID one that the
 // handler turned into user_id = null) must not overwrite the owner of a row
-// that was already bound to a user. With an owner the write stays a plain
-// upsert (unchanged); without one the owner column is left out of the update.
+// that was already bound to a user. Without an owner the owner column is left
+// out of the update.
 //
-// Not shared with apple-asn-v2's writeSubscription: Apple rejects a different
-// owner (owner_conflict) while Google keeps today's overwrite, and that file is
-// being changed by open PRs (#570/#574).
+// YENI-74: with an owner, first verified owner wins (same rule as
+// apple-asn-v2's writeSubscription, LIFE-170, and the redrive SQL), in
+// statements that are each atomic in Postgres:
+//   1. INSERT ... ON CONFLICT DO NOTHING creates the row only if absent;
+//   2. otherwise a conditional UPDATE whose WHERE matches only an unowned row
+//      or one already owned by this same user. Zero rows → ownerConflict.
+// The caller (handler.ts) must have UUID-validated `row.user_id`, so the
+// filter value is safe.
 
 import type { SubscriptionRow } from "../_shared/types.ts";
 
@@ -24,6 +29,10 @@ type Selectable = PromiseLike<WriteResult> & {
   select(columns: string): PromiseLike<WriteResult>;
 };
 
+type Filterable = Selectable & {
+  or(filter: string): Selectable;
+};
+
 /** The small slice of the supabase-js client this module needs. */
 export type SubscriptionsDb = {
   from(table: "subscriptions"): {
@@ -33,22 +42,22 @@ export type SubscriptionsDb = {
     ): Selectable;
     update(patch: Partial<SubscriptionRow>): {
       eq(column: string, value: string): {
-        eq(column: string, value: string): Selectable;
+        eq(column: string, value: string): Filterable;
       };
     };
   };
 };
 
+/**
+ * `ownerConflict`: the row is bound to another user and nothing was written
+ * (only set when `row.user_id` is present).
+ */
+export type WriteOutcome = { error: DbError | null; ownerConflict?: true };
+
 export async function writeSubscription(
   db: SubscriptionsDb,
   row: SubscriptionRow,
-): Promise<{ error: DbError | null }> {
-  if (row.user_id) {
-    const { error } = await db.from("subscriptions")
-      .upsert(row, { onConflict: ON_CONFLICT });
-    return { error };
-  }
-
+): Promise<WriteOutcome> {
   const inserted = await db.from("subscriptions")
     .upsert(row, { onConflict: ON_CONFLICT, ignoreDuplicates: true })
     .select("original_transaction_id");
@@ -56,13 +65,18 @@ export async function writeSubscription(
 
   if (inserted.data && inserted.data.length > 0) return { error: null };
 
-  const { user_id: _owner, ...rest } = row;
-  const updated = await db.from("subscriptions")
-    .update(rest)
+  const { user_id: owner, ...rest } = row;
+  let q: Selectable = db.from("subscriptions")
+    .update(owner ? row : rest)
     .eq("store", row.store)
-    .eq("original_transaction_id", row.original_transaction_id)
-    .select("original_transaction_id");
+    .eq("original_transaction_id", row.original_transaction_id);
+  if (owner) {
+    q = (q as Filterable).or(`user_id.is.null,user_id.eq.${owner}`);
+  }
+  const updated = await q.select("original_transaction_id");
   if (updated.error) return { error: updated.error };
   if (updated.data && updated.data.length > 0) return { error: null };
-  return { error: { message: "row_vanished" } };
+  return owner
+    ? { error: null, ownerConflict: true }
+    : { error: { message: "row_vanished" } };
 }

@@ -112,44 +112,94 @@ const String _ltr = r'a-zA-ZçğıiİöşüÇĞIÖŞÜ';
 RegExp _kw(String alts) =>
     RegExp('(?<![$_ltr])(?:$alts)(?![$_ltr])', caseSensitive: false);
 
+// YENİ-70a: ¥ ₩ ₹ R$ 元 zł (ve kodları) da açık para birimidir. "R$", tek
+// başına "$"tan önce denenir ki USD sayılmasın. "Rp" ayrı ve büyük/küçük
+// harfe duyarlıdır (aşağıda [_rupiah]).
 final _currency = RegExp(
-  '(?<![$_ltr])(tl|lira|try|usd|eur|dolar[$_ltr]*|dollars?|euro[$_ltr]*)(?![$_ltr])|[₺\$€]',
+  '(?<![$_ltr])(tl|lira|try|usd|eur|dolar[$_ltr]*|dollars?|euro[$_ltr]*|'
+  'jpy|krw|inr|brl|idr|pln|cny)(?![$_ltr])|'
+  r'(?<![a-zA-Z])R\$|'
+  '(?<![$_ltr])zł(?![$_ltr])|'
+  // 元 "元気", "单元", "元素", "公元" gibi sözcüklerde de geçer: yalnız sayıya
+  // bitişikse ve öbür yanında CJK/kana harfi yoksa ("120 元", "120元",
+  // "元120"; "单元 3", "3 元素", "公元2026" değil).
+  r'(?<=\d)\s*元(?![぀-ヿ㐀-鿿])|'
+  r'(?<![぀-ヿ㐀-鿿])元(?=\d)|'
+  '[₺\$€¥￥₩₹]',
   caseSensitive: false,
 );
-// Known currency markers outside the parser's TRY/USD/EUR vocabulary must
-// not fall through to a bare amount or a caffeine count.
+// "Rp" yalnız bir sayıya bitişik ya da boşlukla ayrılmışsa para birimidir
+// ("Rp 50000", "50000 Rp", "Rp50.000"); metin içindeki başka "Rp" sayılmaz.
+final _rupiah = RegExp(r'(?<![a-zA-Z])Rp\.?\s*(?=\d)|(?<=\d)\s*Rp(?![a-zA-Z])');
+bool _hasCurrency(String raw) =>
+    _currency.hasMatch(raw) || _rupiah.hasMatch(raw);
+
+// Known currency markers outside the parser's vocabulary must not fall
+// through to a bare amount or a caffeine count.
 final _unsupportedCurrency = RegExp(
-  '(?<![$_ltr])(gbp|jpy|chf|cad|aud|sek|nok|dkk|pln|czk|huf|ron|inr|cny|'
-  'krw|brl|mxn|zar|sgd|hkd|nzd|aed|sar|rub)(?![$_ltr])|[£¥₹₩]|'
-  r'(?<![a-zA-Z])(C|A|R|NZ|HK|SG)\$',
+  '(?<![$_ltr])(gbp|chf|cad|aud|sek|nok|dkk|czk|huf|ron|'
+  'mxn|zar|sgd|hkd|nzd|aed|sar|rub)(?![$_ltr])|[£]|'
+  // Harf önekli dolarlar USD değildir ("BR$" de: "R$" ancak önünde harf
+  // yoksa BRL).
+  r'(?<![a-zA-Z])(C|A|NZ|HK|SG|S|BR|MX|CA|AU|NT)\$',
   caseSensitive: false,
 );
+
+// ¥ hem JPY hem CNY için kullanılır: profil bu ikisinden biriyse o alınır,
+// değilse eşleşmez (YENİ-70 tasarım notu §4).
+const _yenOrYuan = 'JPY|CNY';
+
+// Sıfır ondalıklı birimler: ayraçlı sayı ("¥1,500", "₩15.000") binlik mi
+// ondalık mı bilinemez; tutar uydurulmaz, parça anlaşılmadı kalır.
+const _zeroDecimalCodes = {'JPY', 'KRW', 'IDR', _yenOrYuan};
+// Yeni birimlerde binlik görünümlü sayı ("R$ 1.234", "₹1,500") de belirsizdir.
+const _newCodes = {'JPY', 'KRW', 'INR', 'BRL', 'IDR', 'PLN', 'CNY', _yenOrYuan};
+final _anySeparatedNumber = RegExp(r'\d[.,]\d');
+final _groupedNumber = RegExp(r'\d[.,]\d{3}(?!\d)');
+
 // Explicit currency is still present in raw text until persistence. Validate
 // its identity rather than interpreting every marker as the profile currency.
 Set<String> _explicitCurrencyCodes(String raw) => {
   for (final match in _currency.allMatches(raw))
-    switch (match.group(0)!.toLowerCase()) {
+    switch (match.group(0)!.trim().toLowerCase()) {
       'tl' || 'lira' || 'try' || '₺' => 'TRY',
       'usd' || 'dollar' || 'dollars' || r'$' => 'USD',
       'eur' || '€' => 'EUR',
+      'jpy' => 'JPY',
+      'krw' || '₩' => 'KRW',
+      'inr' || '₹' => 'INR',
+      'brl' || r'r$' => 'BRL',
+      'idr' => 'IDR',
+      'pln' || 'zł' => 'PLN',
+      'cny' || '元' => 'CNY',
+      '¥' || '￥' => _yenOrYuan,
       final w when w.startsWith('dolar') => 'USD',
       final w when w.startsWith('euro') => 'EUR',
       _ => throw StateError('Unrecognized currency regex match'),
     },
+  if (_rupiah.hasMatch(raw)) 'IDR',
 };
 
-/// Metinde TEK ve desteklenen bir açık para birimi varsa ISO kodu (TRY/USD/EUR),
-/// yoksa (işaret yok, çelişen çoklu işaret ya da desteklenmeyen birim) null.
+/// Metinde TEK ve desteklenen bir açık para birimi varsa ISO kodu, yoksa
+/// (işaret yok, çelişen çoklu işaret ya da desteklenmeyen birim) null.
+/// ¥ belirsizdir: [profileCurrency] JPY ya da CNY ise o döner, değilse null.
 /// Yalnız gösterim içindir; tutar dönüştürülmez.
-String? captureExplicitCurrencyCode(String raw) {
+String? captureExplicitCurrencyCode(String raw, {String? profileCurrency}) {
   if (_unsupportedCurrency.hasMatch(raw)) return null;
   final codes = _explicitCurrencyCodes(raw);
-  return codes.length == 1 ? codes.single : null;
+  if (codes.length != 1) return null;
+  return _resolveYen(codes.single, profileCurrency);
+}
+
+String? _resolveYen(String code, String? profileCurrency) {
+  if (code != _yenOrYuan) return code;
+  final profile = profileCurrency?.toUpperCase();
+  return profile == 'JPY' || profile == 'CNY' ? profile : null;
 }
 
 bool captureNeedsCurrencyContext(CapturedEntry entry) =>
     (entry.type == CaptureType.expense || entry.type == CaptureType.income) &&
-    (_currency.hasMatch(entry.raw) || _unsupportedCurrency.hasMatch(entry.raw));
+    (_hasCurrency(entry.raw) || _unsupportedCurrency.hasMatch(entry.raw));
 
 /// Bare finance values keep the selected-profile convention. Explicit markers
 /// require a known, matching profile code; no amount conversion is performed.
@@ -157,9 +207,24 @@ bool captureCurrencyMatches(CapturedEntry entry, String? currencyCode) {
   if (!captureNeedsCurrencyContext(entry)) return true;
   if (_unsupportedCurrency.hasMatch(entry.raw)) return false;
   final codes = _explicitCurrencyCodes(entry.raw);
-  return codes.length == 1 &&
-      currencyCode != null &&
-      codes.single == currencyCode.toUpperCase();
+  if (codes.length != 1 || currencyCode == null) return false;
+  return _resolveYen(codes.single, currencyCode) == currencyCode.toUpperCase();
+}
+
+/// Metindeki tek açık birim YENİ-70a birimlerinden biriyse ve tutar ayraç
+/// yüzünden belirsizse true. Belge adayı yolu tarih ve saati ayıkladıktan
+/// sonra kalan metni [amountToken] olarak verir (tarih ayraçları sayılmaz).
+bool captureAmountSeparatorAmbiguous(String raw, {String? amountToken}) =>
+    _ambiguousSeparator(amountToken ?? raw, _explicitCurrencyCodes(raw));
+
+/// Yeni birimlerde ayraçlı tutar belirsiz mi (bkz. [_zeroDecimalCodes]).
+bool _ambiguousSeparator(String raw, Set<String> codes) {
+  if (codes.length != 1) return false;
+  final code = codes.single;
+  if (_zeroDecimalCodes.contains(code)) {
+    return _anySeparatedNumber.hasMatch(raw);
+  }
+  return _newCodes.contains(code) && _groupedNumber.hasMatch(raw);
 }
 
 final _incomeWords = _kw(r'gelir|maaş|maas|income|salary|kazandım|kazandim');
@@ -329,7 +394,7 @@ CapturedEntry _parseSegment(String raw) {
   if (n != null && !n.isFinite) {
     return CapturedEntry(type: CaptureType.unknown, raw: raw);
   }
-  final hasCurrency = _currency.hasMatch(raw);
+  final hasCurrency = _hasCurrency(raw);
   // Saat aralığı "-" içerir; işaretli sayı korumasından ÖNCE ele alınır.
   if (_sleepWords.hasMatch(raw) && !hasCurrency && _clockRange.hasMatch(raw)) {
     final hours = _sleepRangeHours(raw);
@@ -342,8 +407,10 @@ CapturedEntry _parseSegment(String raw) {
             raw: raw,
           );
   }
+  final explicitCodes = _explicitCurrencyCodes(raw);
   if (_unsupportedCurrency.hasMatch(raw) ||
-      _explicitCurrencyCodes(raw).length > 1) {
+      explicitCodes.length > 1 ||
+      _ambiguousSeparator(raw, explicitCodes)) {
     return CapturedEntry(type: CaptureType.unknown, raw: raw);
   }
   // A signed or zero quantity must not become a positive measurement (or
