@@ -396,7 +396,8 @@ BEGIN
     VALUES (auth.uid(), 14, 1, 1, repeat('i', 22), 'eA==', v);
   -- Full (8 rows: 7..14). The cap answers LAST: a caller who fails an earlier
   -- rule sees that rule's code, not 54000 (D3: a wrong proof is 28000 even when
-  -- the table is full; only the right proof reaches the cap).
+  -- the table is full; a row with the right proof reaches the cap, and so does
+  -- a row without a proof until D4 asks it for step-up).
   PERFORM _sr_probe.denied(format($q$INSERT INTO public.sync_recovery_wrappers(user_id,generation,key_version,wrapper_version,locator_b64,wrapper_b64)
     VALUES (%L,15,1,1,%L,'x')$q$, auth.uid(), repeat('j', 22)), '22023');
   PERFORM _sr_probe.denied(format($q$INSERT INTO public.sync_recovery_wrappers(user_id,generation,key_version,wrapper_version,locator_b64,wrapper_b64,rotation_verifier_b64)
