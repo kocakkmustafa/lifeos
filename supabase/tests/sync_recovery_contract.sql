@@ -3,7 +3,9 @@
 -- share its fixtures: D1 rotation columns (20261216500000) and D2 guard order
 -- (20261216600000). The D3 proof branch (20261216900000) has its own file,
 -- sync_recovery_proof_contract.sql; here a proof-bearing probe carries the
--- right proof wherever it is meant to reach a later rule.
+-- right proof wherever it is meant to reach a later rule. The D4 step-up rule
+-- (20261217000000) is measured in sync_recovery_step_up_contract.sql; here the
+-- wrapper blocks run as a user who signed in 5 minutes ago.
 -- Synthetic LOCAL disposable replay only. Never production. The whole file runs
 -- in one transaction that ends in ROLLBACK, so it leaves nothing behind.
 --
@@ -44,6 +46,16 @@ BEGIN
 END
 $f$;
 GRANT EXECUTE ON FUNCTION _sr_probe.denied(text, text) TO anon, authenticated, service_role;
+-- LIFE-213 D4: an insert without a proof needs a recent real sign-in (JWT amr,
+-- at most 600 s old). The wrapper blocks below measure the older rules, so they
+-- run with the claims of a user who signed in with a password 5 minutes ago.
+-- The step-up rule itself is measured in sync_recovery_step_up_contract.sql.
+CREATE FUNCTION _sr_probe.signed_in(p_sub uuid) RETURNS text LANGUAGE sql STABLE AS $f$
+  SELECT jsonb_build_object('sub', p_sub, 'role', 'authenticated',
+    'amr', jsonb_build_array(jsonb_build_object('method', 'password',
+      'timestamp', floor(extract(epoch FROM now()))::bigint - 300)))::text
+$f$;
+GRANT EXECUTE ON FUNCTION _sr_probe.signed_in(uuid) TO authenticated;
 
 -- ---------------------------------------------------------------- CATALOG
 DO $catalog$
@@ -172,7 +184,7 @@ SET LOCAL session_replication_role = origin;
 -- ------------------------------------------------------ WRAPPERS as user A
 SET LOCAL ROLE authenticated;
 SELECT set_config('request.jwt.claims',
-  '{"sub":"92100000-0000-0000-0000-000000000001","role":"authenticated"}', true);
+  _sr_probe.signed_in('92100000-0000-0000-0000-000000000001'), true);
 DO $wrappers_a$
 DECLARE n integer; g integer;
 BEGIN
@@ -234,7 +246,7 @@ SET LOCAL session_replication_role = origin;
 -- ------------------------------------------------------ WRAPPERS as user B
 SET LOCAL ROLE authenticated;
 SELECT set_config('request.jwt.claims',
-  '{"sub":"92100000-0000-0000-0000-000000000002","role":"authenticated"}', true);
+  _sr_probe.signed_in('92100000-0000-0000-0000-000000000002'), true);
 DO $wrappers_b$
 DECLARE n integer;
 BEGIN
@@ -262,7 +274,7 @@ RESET ROLE;
 -- ------------------------------------------------ WRAPPERS as user A (delete)
 SET LOCAL ROLE authenticated;
 SELECT set_config('request.jwt.claims',
-  '{"sub":"92100000-0000-0000-0000-000000000001","role":"authenticated"}', true);
+  _sr_probe.signed_in('92100000-0000-0000-0000-000000000001'), true);
 DO $wrappers_a2$
 DECLARE n integer; g integer;
 BEGIN
@@ -309,7 +321,7 @@ RESET ROLE;
 -- cleared before the CHECK runs.
 SET LOCAL ROLE authenticated;
 SELECT set_config('request.jwt.claims',
-  '{"sub":"92100000-0000-0000-0000-000000000001","role":"authenticated"}', true);
+  _sr_probe.signed_in('92100000-0000-0000-0000-000000000001'), true);
 DO $rotation_a$
 DECLARE s record;
   -- Known-answer pair (computed outside Postgres): the proof is base64url of the
@@ -356,7 +368,7 @@ RESET ROLE;
 -- verifier required 22023, sequence 55000, cap 54000 LAST. A holds 7..11 here.
 SET LOCAL ROLE authenticated;
 SELECT set_config('request.jwt.claims',
-  '{"sub":"92100000-0000-0000-0000-000000000001","role":"authenticated"}', true);
+  _sr_probe.signed_in('92100000-0000-0000-0000-000000000001'), true);
 DO $guard_a$
 DECLARE n integer;
   -- Same known-answer pair as above: generation 11 carries verifier v, so
@@ -397,7 +409,7 @@ BEGIN
   -- Full (8 rows: 7..14). The cap answers LAST: a caller who fails an earlier
   -- rule sees that rule's code, not 54000 (D3: a wrong proof is 28000 even when
   -- the table is full; a row with the right proof reaches the cap, and so does
-  -- a row without a proof until D4 asks it for step-up).
+  -- a row without a proof once it passed step-up, D4).
   PERFORM _sr_probe.denied(format($q$INSERT INTO public.sync_recovery_wrappers(user_id,generation,key_version,wrapper_version,locator_b64,wrapper_b64)
     VALUES (%L,15,1,1,%L,'x')$q$, auth.uid(), repeat('j', 22)), '22023');
   PERFORM _sr_probe.denied(format($q$INSERT INTO public.sync_recovery_wrappers(user_id,generation,key_version,wrapper_version,locator_b64,wrapper_b64,rotation_verifier_b64)

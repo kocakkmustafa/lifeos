@@ -85,9 +85,16 @@ BEGIN
 END
 $f$;
 -- The claims of a signed-in user (set like PostgREST does, for this transaction).
-CREATE FUNCTION _sp_probe.login(p_user uuid) RETURNS void LANGUAGE sql AS $f$
+-- LIFE-213 D4: by default the last real sign-in is two days old, so every proof
+-- cell in this file is measured WITHOUT step-up (the right proof needs none; a
+-- wrong one is not rescued). p_recent = a password sign-in 5 minutes ago, used
+-- only where a row is inserted without a proof.
+CREATE FUNCTION _sp_probe.login(p_user uuid, p_recent boolean DEFAULT false) RETURNS void LANGUAGE sql AS $f$
   SELECT set_config('request.jwt.claims',
-                    jsonb_build_object('sub', p_user, 'role', 'authenticated')::text, true)
+    jsonb_build_object('sub', p_user, 'role', 'authenticated',
+      'amr', jsonb_build_array(jsonb_build_object('method', 'password',
+        'timestamp', floor(extract(epoch FROM now()))::bigint
+                     - CASE WHEN p_recent THEN 300 ELSE 172800 END)))::text, true)
 $f$;
 GRANT USAGE ON SCHEMA _sp_probe TO authenticated;
 GRANT USAGE ON SEQUENCE _sp_probe.loc_seq TO authenticated;
@@ -182,8 +189,11 @@ BEGIN
   END LOOP;
   SELECT count(*) INTO n FROM public.sync_recovery_wrappers;
   IF n <> 0 THEN RAISE EXCEPTION 'K2: a refused first generation left % row(s)', n; END IF;
-  -- First generation without a proof. (D4 puts step-up in front of this cell.)
+  -- First generation without a proof: D4 asks for step-up (LS401 without it).
+  PERFORM _sp_probe.denied(_sp_probe.ins(_sp_probe.tuple(1, _sp_probe.verifier('a1'))), 'LS401');
+  PERFORM _sp_probe.login(auth.uid(), true);
   PERFORM _sp_probe.ok(_sp_probe.ins(_sp_probe.tuple(1, _sp_probe.verifier('a1'))));
+  PERFORM _sp_probe.login(auth.uid());
 
   -- K4, right proof: generation 2 proves generation 1.
   PERFORM _sp_probe.ok(_sp_probe.ins(_sp_probe.tuple(2, _sp_probe.verifier('a2'), _sp_probe.proof('a1'))));
@@ -245,9 +255,12 @@ BEGIN
     _sp_probe.tuple(4, _sp_probe.verifier('a4'), _sp_probe.proof('a3')),
     _sp_probe.tuple(5, _sp_probe.verifier('a5'), _sp_probe.proof('a4'))));
 
-  -- A rotation WITHOUT a proof still passes in D3: this is the cell that D4
-  -- turns into "step-up or LS401", and the reason D3 must not go live alone.
+  -- A rotation WITHOUT a proof: D4 made this cell "step-up or LS401" (in D3
+  -- alone it passed, the reason D3 never goes live alone).
+  PERFORM _sp_probe.denied(_sp_probe.ins(_sp_probe.tuple(6, _sp_probe.verifier('a6'))), 'LS401');
+  PERFORM _sp_probe.login(auth.uid(), true);
   PERFORM _sp_probe.ok(_sp_probe.ins(_sp_probe.tuple(6, _sp_probe.verifier('a6'))));
+  PERFORM _sp_probe.login(auth.uid());
   PERFORM _sp_probe.ok(_sp_probe.ins(_sp_probe.tuple(7, _sp_probe.verifier('a7'), _sp_probe.proof('a6'))));
   PERFORM _sp_probe.ok(_sp_probe.ins(_sp_probe.tuple(8, _sp_probe.verifier('a8'), _sp_probe.proof('a7'))));
 
@@ -281,17 +294,24 @@ BEGIN
   IF n <> 0 THEN RAISE EXCEPTION 'cross-user SELECT leaked % row(s) (verifiers included)', n; END IF;
   -- Insert into ANOTHER user's chain. The guard runs as B under RLS and sees
   -- none of A's rows, so for it A's next generation is 1:
-  --   no proof, generation 1            → only WITH CHECK can refuse: 42501
+  --   no proof, generation 1            → LS401 without step-up (D4); with it
+  --                                       only WITH CHECK can refuse: 42501
   --   A's real next generation + proof  → 55000 (sequence, before the proof)
   --   generation 1 + a proof            → 22023 (K2)
   -- None of them writes; A's right proof (a8) buys B nothing.
+  PERFORM _sp_probe.denied(_sp_probe.ins(_sp_probe.tuple(1, _sp_probe.verifier('x1'), NULL, a)), 'LS401');
+  PERFORM _sp_probe.login(auth.uid(), true);
   PERFORM _sp_probe.denied(_sp_probe.ins(_sp_probe.tuple(1, _sp_probe.verifier('x1'), NULL, a)), '42501');
+  PERFORM _sp_probe.denied(_sp_probe.ins(_sp_probe.tuple(9, _sp_probe.verifier('x9'), NULL, a)), '55000');
+  PERFORM _sp_probe.login(auth.uid());
   PERFORM _sp_probe.denied(_sp_probe.ins(_sp_probe.tuple(9, _sp_probe.verifier('x9'), _sp_probe.proof('a8'), a)), '55000', _sp_probe.proof('a8'));
   PERFORM _sp_probe.denied(_sp_probe.ins(_sp_probe.tuple(1, _sp_probe.verifier('x1'), _sp_probe.proof('a8'), a)), '22023', _sp_probe.proof('a8'));
 
   -- B's own chain starts with known-answer pair 2 (computed outside Postgres):
   -- the guard itself, not only the helper, is held to the formula.
+  PERFORM _sp_probe.login(auth.uid(), true);
   PERFORM _sp_probe.ok(_sp_probe.ins(_sp_probe.tuple(1, kat_verifier)));
+  PERFORM _sp_probe.login(auth.uid());
   -- The same bytes in standard base64 letters ('+', '/') are malformed; A's
   -- newest proof and pair 1's proof are valid values of other chains: 28000.
   PERFORM _sp_probe.denied(_sp_probe.ins(_sp_probe.tuple(2, _sp_probe.verifier('b2'), translate(kat_proof, '-_', '+/'))), '28000');
@@ -324,8 +344,11 @@ BEGIN
   END LOOP;
   SELECT count(*) INTO n FROM public.sync_recovery_wrappers;
   IF n <> 1 THEN RAISE EXCEPTION 'K3: a refused insert left a row behind (% rows)', n; END IF;
-  -- Without a proof the chain starts here. (D4 puts step-up in front of this cell.)
+  -- Without a proof the chain starts here: D4 asks for step-up (LS401 without it).
+  PERFORM _sp_probe.denied(_sp_probe.ins(_sp_probe.tuple(2, _sp_probe.verifier('c2'))), 'LS401');
+  PERFORM _sp_probe.login(auth.uid(), true);
   PERFORM _sp_probe.ok(_sp_probe.ins(_sp_probe.tuple(2, _sp_probe.verifier('c2'))));
+  PERFORM _sp_probe.login(auth.uid());
   -- From now on the chain is proved: K4.
   PERFORM _sp_probe.denied(_sp_probe.ins(_sp_probe.tuple(3, _sp_probe.verifier('c3'), _sp_probe.proof('c1'))), '28000');
   PERFORM _sp_probe.ok(_sp_probe.ins(_sp_probe.tuple(3, _sp_probe.verifier('c3'), _sp_probe.proof('c2'))));
