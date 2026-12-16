@@ -263,6 +263,81 @@ void main() {
       );
       await expectLater(TrackerPlanWriter.deletePlan(id), throwsStateError);
       expect(HiveService.readTrackerPlan(id), isNotNull);
+      expect(
+        HiveService.readTombstone(id),
+        isNull,
+        reason: 'önceden mezar taşı yoktu: yazılan geri alınır',
+      );
+    });
+
+    test('silme başarısız: önceden var olan mezar taşı eski değerine '
+        'döner', () async {
+      final id = await seedPlan();
+      await HiveService.writeTombstoneRaw({
+        'id': id,
+        'entityType': 'tracker_plan',
+        'deletedAtEpochMs': 111,
+        'deviceId': 'old-device',
+      });
+      TrackerEntryGateWriter.executor = DriftJournalExecutor(
+        journal: DriftWriteJournalStore(db),
+        data: _DeleteBoomData(),
+        inverseCipher: AesGcmInverseCipher(
+          () async => Uint8List.fromList(List<int>.generate(32, (i) => i + 9)),
+        ),
+      );
+      await expectLater(TrackerPlanWriter.deletePlan(id), throwsStateError);
+      final t = HiveService.readTombstone(id)!;
+      expect(t['deletedAtEpochMs'], 111);
+      expect(t['deviceId'], 'old-device');
+    });
+
+    test('mezar taşı ile silme arasında hesap değişir: silme ÖZGÜN kapsama '
+        'gider', () async {
+      final scopeA = HiveService.currentScope();
+      final id = await seedPlan();
+      TrackerEntryGateWriter.executor = _ReadHook(
+        exec,
+        () => ScopeService.setCurrentUserId('user-b'),
+      );
+      await TrackerPlanWriter.deletePlan(id);
+      expect(
+        HiveService.readTrackerRecordInScope('tracker_plans', scopeA, id),
+        isNull,
+      );
+      expect(HiveService.readTombstoneInScope(scopeA, id), isNotNull);
+      ScopeService.setCurrentUserId('user-a');
+    });
+
+    test('plan yazımı rollback adımı korumadan etkilenmez: ileri yazımdan '
+        'sonra mezar taşı yazılıp adım çökerse prior geri yazılır', () async {
+      TrackerEntryGateWriter.executor = exec;
+      final id = await seedPlan();
+      final wrapper = _TombstoneThenMarkBoom(exec, id);
+      TrackerEntryGateWriter.executor = wrapper;
+      await expectLater(upsert(id: id, title: 'Yeni'), throwsStateError);
+      expect(HiveService.readTrackerPlan(id)!['title'], 'Plan');
+      final rolled = await exec.journalByStatus(JournalStatus.rolledBack);
+      expect(rolled, isNotEmpty);
+    });
+
+    test('doğrudan yol: günlüksüz çökmede mezar taşı varsa upsert StateError, '
+        'plan yazılmaz', () async {
+      TrackerEntryGateWriter.executor = _TombstoneThenReadBoom(exec);
+      await expectLater(upsert(), throwsStateError);
+      expect(HiveService.readTrackerPlans(), isEmpty);
+    });
+
+    test('giriş denetimi: mezar taşı varken günlük satırı açılmaz', () async {
+      TrackerEntryGateWriter.executor = exec;
+      final id = await seedPlan();
+      await TrackerPlanWriter.deletePlan(id);
+      final before = (await applied()).length;
+      await expectLater(upsert(id: id), throwsStateError);
+      for (final s in [JournalStatus.intent, JournalStatus.rolledBack]) {
+        expect(await exec.journalByStatus(s), isEmpty, reason: s.name);
+      }
+      expect((await applied()).length, before);
     });
 
     test('mezar taşı silmeden ÖNCE yazılır ve silme sonrası korunur', () async {
@@ -301,6 +376,51 @@ void main() {
       expect(HiveService.readTrackerPlan(id)!['title'], 'Eski yol');
     });
   });
+}
+
+/// Ön koşul okumasından önce [hook] çalışır, sonra normal okur.
+class _ReadHook extends DriftJournalExecutor {
+  _ReadHook(DriftJournalExecutor e, this.hook)
+    : super(journal: e.journal, data: e.data, inverseCipher: e.inverseCipher!);
+  final void Function() hook;
+
+  @override
+  Future<Map<String, Object?>?> read(StoreKind store, String target) {
+    hook();
+    return super.read(store, target);
+  }
+}
+
+Future<void> _tombstone(String id) => HiveService.writeTombstoneRaw({
+  'id': id,
+  'entityType': 'tracker_plan',
+  'deletedAtEpochMs': DateTime.now().millisecondsSinceEpoch,
+  'deviceId': 'fixture-device',
+});
+
+/// İleri yazımdan sonra (markStepDone öncesi) mezar taşı yazar ve çöker.
+class _TombstoneThenMarkBoom extends DriftJournalExecutor {
+  _TombstoneThenMarkBoom(DriftJournalExecutor e, this.id)
+    : super(journal: e.journal, data: e.data, inverseCipher: e.inverseCipher!);
+  final String id;
+
+  @override
+  Future<void> markStepDone(String idempotencyKey, int stepNo) async {
+    await _tombstone(id);
+    throw Exception('adım işareti');
+  }
+}
+
+/// Ön koşul okumasında mezar taşı yazar ve çöker (günlüksüz failed).
+class _TombstoneThenReadBoom extends DriftJournalExecutor {
+  _TombstoneThenReadBoom(DriftJournalExecutor e)
+    : super(journal: e.journal, data: e.data, inverseCipher: e.inverseCipher!);
+
+  @override
+  Future<Map<String, Object?>?> read(StoreKind store, String target) async {
+    await _tombstone(target.split('/').last);
+    throw Exception('okuma');
+  }
 }
 
 /// Silme adımı Exception atar; kapı telafi eder (rolledBack).

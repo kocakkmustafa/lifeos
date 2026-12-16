@@ -23,33 +23,39 @@ abstract final class TrackerPlanGateWriter {
   /// `tracker_plan`/delete girer, kapsam ÇAĞRI anındaki oturum kapsamıdır ve
   /// ret/çökme/günlüksüz failed'da doğrudan silme AYNI kapsama gider.
   /// `deleteTrackerRecordInScope` eski yol gibi veri-değişti bildirimi yapar.
-  static Future<void> delete(String id) async {
+  /// [scope] verilirse (ör. `deletePlan` başta okur) silme O kapsamda yapılır;
+  /// verilmezse çağrı anındaki oturum kapsamı.
+  static Future<void> delete(String id, {String? scope}) async {
     final ex = TrackerEntryGateWriter.executor;
-    if (ex == null) return HiveService.deleteTrackerPlan(id);
-    final scope = HiveService.currentScope();
+    final target = scope ?? HiveService.currentScope();
+    if (ex == null) {
+      return target == HiveService.currentScope()
+          ? HiveService.deleteTrackerPlan(id)
+          : HiveService.deleteTrackerRecordInScope('tracker_plans', target, id);
+    }
     return TrackerEntryGateWriter.commitRecord(
       ex,
       box: 'tracker_plans',
       kind: kind,
       label: 'tracker plan delete',
-      scope: scope,
+      scope: target,
       id: id,
       stored: const {},
       op: WriteOp.delete,
       occurredAt: null,
       direct: () =>
-          HiveService.deleteTrackerRecordInScope('tracker_plans', scope, id),
+          HiveService.deleteTrackerRecordInScope('tracker_plans', target, id),
     );
   }
 
   /// Diriltme kapanışı: kimlik için mezar taşı (kalıcı olsun olmasın) varsa
   /// plan yazılmaz. Kapı yolunda kilit içinde ileri adımda ([guardForward]);
   /// doğrudan yolda da uygulanır (ret/çökme sonrası yedek yazım silmeyle
-  /// yarışıp planı geri getirmesin). Mezar taşı oturum kapsamında okunur
-  /// (hedef kapsam API'si yok): hesap değişmişse bu denetim korumaz (bilinen
-  /// sınır). Kapısız eski yol bilerek değişmedi.
-  static void _refuseIfTombstoned(String id) {
-    if (HiveService.readTombstone(id) != null) {
+  /// yarışıp planı geri getirmesin). Mezar taşı HEDEF kapsamda okunur
+  /// (`readTombstoneInScope`), oturum kapsamında değil. Kapısız eski yol
+  /// bilerek değişmedi.
+  static void _refuseIfTombstoned(String scope, String id) {
+    if (HiveService.readTombstoneInScope(scope, id) != null) {
       throw _PlanTombstoned(id);
     }
   }
@@ -66,7 +72,7 @@ abstract final class TrackerPlanGateWriter {
     // Doğrudan yol PLANDAKİ kapsama yazar (girdi yazıcısıyla aynı): arada
     // hesap değişse de plan yanlış hesaba gitmez.
     Future<void> direct() {
-      if (HiveService.readTombstone(id) != null) {
+      if (HiveService.readTombstoneInScope(scope, id) != null) {
         throw StateError('Plan was deleted (tombstone present)');
       }
       return HiveService.putTrackerRecordInScope(
@@ -84,6 +90,11 @@ abstract final class TrackerPlanGateWriter {
     )) {
       throw StateError('Record was permanently erased');
     }
+    // Giriş denetimi: günlük satırı açılmadan açık hata (kilit içi denetim de
+    // ayrıca durur; bu yalnız erken ve temiz ret).
+    if (HiveService.readTombstoneInScope(scope, id) != null) {
+      throw StateError('Plan was deleted (tombstone present)');
+    }
     final updatedAt = data['updatedAtEpochMs'];
     return TrackerEntryGateWriter.commitRecord(
       ex,
@@ -96,7 +107,7 @@ abstract final class TrackerPlanGateWriter {
       op: op,
       occurredAt: updatedAt is int ? updatedAt : null,
       direct: direct,
-      guardForward: () => _refuseIfTombstoned(id),
+      guardForward: () => _refuseIfTombstoned(scope, id),
     );
   }
 }

@@ -666,7 +666,14 @@ class TrackerPlanWriter {
   }
 
   static Future<void> deletePlan(String id) async {
+    // Kapsam BAŞTA bir kez okunur: mezar taşı ve kapı silmesi aynı hesaba gider.
+    final scope = HiveService.currentScope();
     final deviceId = await HiveService.getOrCreateDeviceId();
+    if (HiveService.currentScope() != scope) {
+      // Henüz hiçbir şey yazılmadı; mezar taşı API'si oturum kapsamına yazar.
+      throw StateError('Account changed while deleting plan $id');
+    }
+    final priorTombstone = HiveService.readTombstoneInScope(scope, id);
     final livePlan = HiveService.readTrackerPlan(id);
     final liveUpdatedAt = livePlan?['updatedAtEpochMs'];
     if (livePlan != null && liveUpdatedAt is! int) {
@@ -687,7 +694,26 @@ class TrackerPlanWriter {
     if (!tombstonePersisted) {
       throw StateError('Plan tombstone was rejected for $id');
     }
-    await TrackerPlanGateWriter.delete(id);
+    try {
+      await TrackerPlanGateWriter.delete(id, scope: scope);
+    } on Object catch (e, st) {
+      // Silme başarısız: canlı plan mezar taşsız kalmalı (aksi halde sync
+      // canlı planı siler/yarışır). Mezar taşı çağrıdan önceki hâline döner.
+      // Bu API'ler oturum kapsamına yazar: hesap değiştiyse geri alma
+      // atlanır (bilinen sınır).
+      if (HiveService.currentScope() == scope) {
+        try {
+          if (priorTombstone == null) {
+            await HiveService.deleteTombstone(id);
+          } else {
+            await HiveService.writeTombstoneRaw(priorTombstone);
+          }
+        } on Object {
+          // Geri alma başarısızsa asıl hata görünür kalır.
+        }
+      }
+      Error.throwWithStackTrace(e, st);
+    }
     SyncService.scheduleSync();
   }
 }
