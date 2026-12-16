@@ -157,6 +157,29 @@ Deno.test("verify: purchase with no account id is 403", async () => {
   assert((await call(s.handler)).status === 403 && s.rows.size === 0);
 });
 
+// YENI-68: same owner read as the RTDN webhook (googlePurchaseOwner).
+Deno.test("YENI-68 verify: externalAccountId alone is account_id_missing", async () => {
+  const s = setup({
+    purchase: purchase({ externalAccountIdentifiers: { externalAccountId: USER } }),
+  });
+  const res = await call(s.handler);
+  assert(res.status === 403 && s.rows.size === 0);
+  assert((await res.json()).error === "account_id_missing");
+});
+
+Deno.test("YENI-68 verify: upper-case own id is accepted and written lower-case", async () => {
+  const s = setup({
+    purchase: purchase({
+      externalAccountIdentifiers: {
+        obfuscatedExternalAccountId: USER.toUpperCase(),
+      },
+    }),
+  });
+  const res = await call(s.handler);
+  assert(res.status === 200, `status ${res.status}`);
+  assert(s.rows.get(TOKEN)?.user_id === USER);
+});
+
 Deno.test("verify: product not in the catalogue is 400; product not on the purchase is 400", async () => {
   const s = setup();
   assert(
