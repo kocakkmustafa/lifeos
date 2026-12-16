@@ -114,7 +114,7 @@ Size _yuzeyBoyutu(double olcek) => Size(390, olcek > 1 ? 9000 : 3500);
 /// koşar; [kanit] en sonda.
 _Pompa _ekran(
   Widget Function() ekran,
-  void Function() kanit, {
+  void Function(AppLocalizations l) kanit, {
   void Function()? hazirla,
   Future<void> Function(WidgetTester t)? sonra,
 }) => (t, {required koyu, required olcek, dil = const Locale('tr')}) async {
@@ -129,12 +129,9 @@ _Pompa _ekran(
     await sonra(t);
     await _bekle(t);
   }
-  // İçerik kanıtları Türkçe metinle yazıldı; de koşusunda dilin gerçekten
-  // değiştiği doğrulanır (alt sayfa ve hata durumu kanıtları iki dilde de
-  // geçerli olduğundan onlar her koşuda denetlenir).
-  if (dil.languageCode == 'tr' || sonra != null || hazirla != null) {
-    kanit();
-  }
+  // İçerik kanıtı her dilde koşar: metinler o koşunun yerelleştirmesinden
+  // ya da dilden bağımsız sahte veriden gelir.
+  kanit(lookupAppLocalizations(dil));
   expect(Localizations.localeOf(t.element(find.byType(Scaffold).last)), dil);
 };
 
@@ -142,9 +139,6 @@ _Pompa _ekran(
 Future<void> _ilkProgramiAc(WidgetTester t) async {
   await t.tap(find.byType(LifeRow).hitTestable().first);
 }
-
-final _trL10n = lookupAppLocalizations(const Locale('tr'));
-final _deL10n = lookupAppLocalizations(const Locale('de'));
 
 final _vizyon = LifeVision(
   id: 'a11y-v',
@@ -163,44 +157,38 @@ final _proje = LifeProject(
 final _ekranlar = <String, _Pompa>{
   'Şükran günlüğü': _ekran(
     () => const GratitudeJournalScreen(),
-    () => expect(find.text('kendi sözlerim'), findsOneWidget),
+    (_) => expect(find.text('kendi sözlerim'), findsOneWidget),
   ),
-  'Meditasyon programları': _ekran(() => const MeditationProgramsScreen(), () {
+  'Meditasyon programları': _ekran(() => const MeditationProgramsScreen(), (l) {
     // İlk ve son program satırı çizilmiş olmalı.
-    expect(find.textContaining('7 Günlük Mindfulness'), findsWidgets);
-    expect(find.textContaining('Vipassana (Insight)'), findsWidgets);
+    expect(find.textContaining(l.meditationProg1Title), findsWidgets);
+    expect(find.textContaining(l.meditationProg6Title), findsWidgets);
   }),
-  'Meditasyon alt sayfası': _ekran(() => const MeditationProgramsScreen(), () {
-    // Alt sayfa açık: oturum başlığı ve taslak notu çizildi (tr ya da de).
+  'Meditasyon alt sayfası': _ekran(() => const MeditationProgramsScreen(), (l) {
+    // Alt sayfa açık: ilk programın ilk oturumu ve taslak notu çizildi.
     expect(find.byType(BottomSheet), findsOneWidget);
-    expect(
-      find.text(_trL10n.lifeMeditationOutlineNote).evaluate().length +
-          find.text(_deL10n.lifeMeditationOutlineNote).evaluate().length,
-      1,
-    );
+    expect(find.textContaining(l.meditationProg1S1), findsOneWidget);
+    expect(find.text(l.lifeMeditationOutlineNote), findsOneWidget);
   }, sonra: _ilkProgramiAc),
-  'Şükran hata durumu': _ekran(() => const GratitudeJournalScreen(), () {
-    expect(
-      find.text(_trL10n.retry).evaluate().length +
-          find.text(_deL10n.retry).evaluate().length,
-      1,
-    );
+  'Şükran hata durumu': _ekran(() => const GratitudeJournalScreen(), (l) {
+    expect(find.text(l.genericError), findsOneWidget);
+    expect(find.text(l.retry), findsOneWidget);
     expect(find.text('kendi sözlerim'), findsNothing);
   }, hazirla: () => FlutterSecureStorage.setMockInitialValues(_BozukHarita())),
   'Vizyon ayrıntısı': _ekran(
     () => VisionDetailScreen(vision: _vizyon),
-    () => expect(find.text('Düzenli uyuyan biri.'), findsOneWidget),
+    (_) => expect(find.text('Düzenli uyuyan biri.'), findsOneWidget),
   ),
   'Proje ayrıntısı': _ekran(
     () => ProjectDetailScreen(project: _proje),
-    () => expect(find.text('Fikir ve kapsam'), findsOneWidget),
+    (_) => expect(find.text('Fikir ve kapsam'), findsOneWidget),
   ),
   'Karakter ayrıntısı': _ekran(
     () => CharacterDetailScreen(
       trait: CharacterTrait(id: 'a11y-c', name: 'Sabır', description: 'd'),
     ),
     // Gövde kartı (üst çubuk başlığı değil) çizilmiş olmalı.
-    () => expect(find.text(_trL10n.lifeCharacterEmptyMessage), findsOneWidget),
+    (l) => expect(find.text(l.lifeCharacterEmptyMessage), findsOneWidget),
   ),
   'Özgürlük simülatörü': _ekran(
     () => FreedomSimulatorScreen(
@@ -208,9 +196,9 @@ final _ekranlar = <String, _Pompa>{
       currentRunway: 0,
     ),
     // Gövde kartı ve alt not (üst çubuk başlığı değil) çizilmiş olmalı.
-    () {
-      expect(find.text(_trL10n.lifeFreedomEmptyMessage), findsOneWidget);
-      expect(find.text(_trL10n.lifeFreedomDisclaimer), findsOneWidget);
+    (l) {
+      expect(find.text(l.lifeFreedomEmptyMessage), findsOneWidget);
+      expect(find.text(l.lifeFreedomDisclaimer), findsOneWidget);
     },
   ),
 };
@@ -225,6 +213,34 @@ void main() {
       'gratitude_${gun}_l2': 'kendi sözlerim',
     });
   });
+
+  // Taşma düzeltmesi olağan düzeni değiştirmez: 1x'te "Tekrar Dene" hata
+  // metniyle aynı satırda, sağda; de 2x'te kart içinde kalır.
+  for (final (dil, olcek) in const [(Locale('tr'), 1.0), (Locale('de'), 2.0)]) {
+    testWidgets('Şükran hata kartı düzeni (${dil.languageCode} ${olcek}x)', (
+      t,
+    ) async {
+      try {
+        await _ekranlar['Şükran hata durumu']!(
+          t,
+          koyu: false,
+          olcek: olcek,
+          dil: dil,
+        );
+        final l = lookupAppLocalizations(dil);
+        final metin = t.getRect(find.text(l.genericError));
+        final dugme = t.getRect(find.widgetWithText(TextButton, l.retry));
+        final kart = t.getRect(find.byType(LifeCard).first);
+        expect(dugme.left, greaterThanOrEqualTo(metin.right));
+        expect(dugme.center.dy, closeTo(metin.center.dy, metin.height));
+        expect(dugme.right, lessThanOrEqualTo(kart.right));
+        expect(dugme.height, greaterThanOrEqualTo(48));
+        expect(t.takeException(), isNull);
+      } finally {
+        await _bosalt(t);
+      }
+    });
+  }
 
   for (final e in _ekranlar.entries) {
     for (final koyu in [false, true]) {

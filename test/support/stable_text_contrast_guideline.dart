@@ -337,8 +337,10 @@ class AllVisibleTextContrastGuideline extends StableTextContrastGuideline {
           return data;
         },
       );
+      var olculen = 0;
       for (final element in find.byType(Text).hitTestable().evaluate()) {
         if ((element.widget as Text).data?.trim().isEmpty ?? false) continue;
+        olculen++;
         result += _evaluateElement(
           null,
           element,
@@ -346,6 +348,12 @@ class AllVisibleTextContrastGuideline extends StableTextContrastGuideline {
           width,
           height,
           renderView,
+        );
+      }
+      // Hiç metin ölçülmeden geçmek sahte güven verir.
+      if (olculen == 0) {
+        result += const Evaluation.fail(
+          'AllVisibleTextContrastGuideline: no visible Text was measured',
         );
       }
     }

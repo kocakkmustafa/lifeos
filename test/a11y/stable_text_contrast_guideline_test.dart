@@ -205,5 +205,16 @@ void main() {
       expect(yeni.passed, isFalse);
       expect(yeni.reason, contains('Expected contrast ratio of at least 4.5'));
     });
+
+    testWidgets('tüm-metin denetimi hiç metin ölçmezse düşer', (tester) async {
+      final h = tester.ensureSemantics();
+      await tester.pumpWidget(
+        const MaterialApp(home: ColoredBox(color: Colors.white)),
+      );
+      final sonuc = await allVisibleTextContrastGuideline.evaluate(tester);
+      h.dispose();
+      expect(sonuc.passed, isFalse);
+      expect(sonuc.reason, contains('no visible Text was measured'));
+    });
   });
 }

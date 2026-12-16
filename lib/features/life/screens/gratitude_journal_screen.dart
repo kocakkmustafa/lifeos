@@ -114,28 +114,38 @@ class _GratitudeJournalScreenState extends State<GratitudeJournalScreen> {
     if (_failed) {
       children.add(
         LifeCard(
-          // LIFE-019: Wrap, so a long localized retry label at large text
-          // scale moves to the next line instead of overflowing the row.
-          child: Wrap(
-            alignment: WrapAlignment.spaceBetween,
-            crossAxisAlignment: WrapCrossAlignment.center,
-            children: [
-              Text(l10n.genericError, style: LifeType.body(context)),
-              TextButton(
-                onPressed: () {
-                  setState(() {
-                    _failed = false;
-                    _loading = true;
-                  });
-                  _load();
-                },
-                style: TextButton.styleFrom(
-                  minimumSize: const Size(kLifeTouchTarget, kLifeTouchTarget),
-                  foregroundColor: p.accentText,
+          // LIFE-019: the retry button may take at most half of the row, so a
+          // long localized label at large text scale wraps inside the button
+          // instead of overflowing; the usual layout (message left, button
+          // right) is unchanged.
+          child: LayoutBuilder(
+            builder: (context, box) => Row(
+              children: [
+                Expanded(
+                  child: Text(l10n.genericError, style: LifeType.body(context)),
                 ),
-                child: Text(l10n.retry),
-              ),
-            ],
+                ConstrainedBox(
+                  constraints: BoxConstraints(maxWidth: box.maxWidth / 2),
+                  child: TextButton(
+                    onPressed: () {
+                      setState(() {
+                        _failed = false;
+                        _loading = true;
+                      });
+                      _load();
+                    },
+                    style: TextButton.styleFrom(
+                      minimumSize: const Size(
+                        kLifeTouchTarget,
+                        kLifeTouchTarget,
+                      ),
+                      foregroundColor: p.accentText,
+                    ),
+                    child: Text(l10n.retry, textAlign: TextAlign.center),
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
       );
