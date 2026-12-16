@@ -282,9 +282,12 @@ void main() {
         await seed('entry', 'e-1', scope: 'user-b');
         await seed('entry', 'e-2', scope: 'user-b');
         var deletes = 0;
-        final sub = Hive.box<Map>('lifeos_category_entries').watch().listen((e) {
-          if (e.deleted && ++deletes == 1)
+        final sub = Hive.box<Map>('lifeos_category_entries').watch().listen((
+          e,
+        ) {
+          if (e.deleted && ++deletes == 1) {
             ScopeService.setCurrentUserId('user-b');
+          }
         });
         addTearDown(sub.cancel);
         await expectLater(
