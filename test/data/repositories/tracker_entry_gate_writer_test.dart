@@ -428,6 +428,20 @@ void main() {
     );
     await expectLater(TrackerEntryWriter.deleteEntry(id), throwsStateError);
     expect(HiveService.readEntry(id)!['isDeleted'], isNot(true));
+    final rolled = await exec.journalByStatus(JournalStatus.rolledBack);
+    expect(rolled.map((r) => (r.recordId, r.op)), [(id, WriteOp.update)]);
+  });
+
+  test('kapı bağlı: deleteEntry commit penceresinde kalıcı silme araya '
+      'girerse kayıt dirilmez', () async {
+    final id = await seedEntry();
+    TrackerEntryGateWriter.executor = _HookedJournal(exec, () async {
+      await HiveService.writePermanentErasures({id: 'entry'});
+      await HiveService.deleteTrackerEntry(id);
+    });
+    await expectLater(TrackerEntryWriter.deleteEntry(id), throwsA(anything));
+    expect(HiveService.readEntry(id), isNull);
+    expect(await applied(), isEmpty);
   });
 
   test(
