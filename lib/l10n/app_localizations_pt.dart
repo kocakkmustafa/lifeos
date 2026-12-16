@@ -14059,6 +14059,63 @@ class AppLocalizationsPt extends AppLocalizations {
   String get lifeStringsSuggestionTag => 'Sugestão';
 
   @override
+  String get benStringsSettingsTitle => 'Me';
+
+  @override
+  String get benStringsForget => 'Forget';
+
+  @override
+  String get benStringsAddFact => 'Add';
+
+  @override
+  String get benStringsSelected => 'Selected';
+
+  @override
+  String get benStringsProfileSummaryLabel => 'Profile summary';
+
+  @override
+  String get benStringsSaving => 'Saving';
+
+  @override
+  String get benStringsPlanSelected => 'selected';
+
+  @override
+  String get benStringsPlanNotSelected => 'not selected';
+
+  @override
+  String get benStringsLastBackup => 'Last backup';
+
+  @override
+  String get benStringsNoBackupYet => 'No backup yet';
+
+  @override
+  String get benStringsOnThisDevice => 'On this device';
+
+  @override
+  String get benStringsDays7 => '7 days';
+
+  @override
+  String get benStringsDays30 => '30 days';
+
+  @override
+  String get benStringsArchivedSection => 'Archived';
+
+  @override
+  String get benStringsSupportSection => 'Support';
+
+  @override
+  String get benStringsExportSection => 'Export';
+
+  @override
+  String get benStringsLogsLevelSection => 'Level';
+
+  @override
+  String get benStringsLogsActionsSection => 'Actions';
+
+  @override
+  String get benStringsLogsEntriesSection => 'Entries';
+
+  @override
   String get financeForecastTitle => 'Próximos 30/90 dias';
 
   @override
@@ -29403,6 +29460,63 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String get lifeStringsSuggestionTag => 'Sugestão';
+
+  @override
+  String get benStringsSettingsTitle => 'Me';
+
+  @override
+  String get benStringsForget => 'Forget';
+
+  @override
+  String get benStringsAddFact => 'Add';
+
+  @override
+  String get benStringsSelected => 'Selected';
+
+  @override
+  String get benStringsProfileSummaryLabel => 'Profile summary';
+
+  @override
+  String get benStringsSaving => 'Saving';
+
+  @override
+  String get benStringsPlanSelected => 'selected';
+
+  @override
+  String get benStringsPlanNotSelected => 'not selected';
+
+  @override
+  String get benStringsLastBackup => 'Last backup';
+
+  @override
+  String get benStringsNoBackupYet => 'No backup yet';
+
+  @override
+  String get benStringsOnThisDevice => 'On this device';
+
+  @override
+  String get benStringsDays7 => '7 days';
+
+  @override
+  String get benStringsDays30 => '30 days';
+
+  @override
+  String get benStringsArchivedSection => 'Archived';
+
+  @override
+  String get benStringsSupportSection => 'Support';
+
+  @override
+  String get benStringsExportSection => 'Export';
+
+  @override
+  String get benStringsLogsLevelSection => 'Level';
+
+  @override
+  String get benStringsLogsActionsSection => 'Actions';
+
+  @override
+  String get benStringsLogsEntriesSection => 'Entries';
 
   @override
   String get financeForecastTitle => 'Próximos 30/90 dias';
