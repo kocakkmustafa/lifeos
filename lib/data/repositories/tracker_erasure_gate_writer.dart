@@ -16,7 +16,7 @@
 /// Reddedilen silme başka hesabın satırına HİÇ dokunmaz; satır ve mezar taşı
 /// özgün hesapta kalır. Oturumlu hesap yeniden açılınca (`synchronize` →
 /// `_purge`) aynı niyet tamamlanır (silme idempotenttir). Misafir kapsamında
-/// `synchronize` oturumsuz çalışmaz: kkendiliğinden hiçbir şey tamamlanmaz,
+/// `synchronize` oturumsuz çalışmaz: kendiliğinden hiçbir şey tamamlanmaz,
 /// kullanıcı silmeyi yeniden yapar. Ayrıca kapı hedefi reddedecekse (`::`,
 /// aşırı uzun anahtar, boş kimlik) silme eski doğrudan yoldan yapılır.
 library;
