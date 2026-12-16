@@ -520,6 +520,130 @@ Deno.test("a signed renewal info from another environment or transaction cannot 
   assert((await run(renewal({ bundleId: "com.evil" }))) === null, "bundle");
 });
 
+// YENI-76: an untrusted renewal info is treated as absent: its token, grace
+// period and auto-renew flag are not used, and it is not stored raw (it may
+// carry a third account's token); only the rejection reasons are kept.
+Deno.test("YENI-76: an untrusted renewal info is not stored raw and does not set grace or auto-renew", async () => {
+  const GRACE = 4102444800000;
+  const renewal = (o: Record<string, unknown>) =>
+    jws({
+      originalTransactionId: "otid-1",
+      productId: "lifeos.premium.monthly",
+      autoRenewStatus: 1,
+      gracePeriodExpiresDate: GRACE,
+      environment: "Production",
+      signedDate: 2000,
+      appAccountToken: OTHER,
+      ...o,
+    });
+  const cases: Array<[string, Record<string, unknown>, string[]]> = [
+    ["env", { environment: "Sandbox" }, ["environment"]],
+    ["transaction", { originalTransactionId: "otid-x" }, [
+      "original_transaction",
+    ]],
+    ["bundle", { bundleId: "com.evil" }, ["bundle"]],
+    ["all", {
+      environment: "Sandbox",
+      originalTransactionId: "otid-x",
+      bundleId: "com.evil",
+    }, ["environment", "original_transaction", "bundle"]],
+  ];
+  for (const [label, over, reasons] of cases) {
+    for (const existing of [null, { user_id: OWNER, store_event_at: null }]) {
+      const f = fixture(existing);
+      const res = await f.send(
+        body({ data: { signedRenewalInfo: renewal(over) } }),
+      );
+      assert(res.status === 200, `${label}: status ${res.status}`);
+      assert(f.upserts() === 1, `${label}: written`);
+      const row = f.rows[0];
+      assert(row.user_id === OWNER, `${label}: owner from the transaction`);
+      assert(
+        !JSON.stringify(row).toLowerCase().includes(OTHER),
+        `${label}: third-account token stored: ${JSON.stringify(row)}`,
+      );
+      const payload = row.raw_payload as Record<string, unknown>;
+      assert(payload.renewalInfo === null, `${label}: renewalInfo dropped`);
+      assert(
+        JSON.stringify(payload.renewalInfoRejected) ===
+          JSON.stringify(reasons),
+        `${label}: reasons ${JSON.stringify(payload.renewalInfoRejected)}`,
+      );
+      assert(
+        (payload.transactionInfo as Record<string, unknown>)
+          .originalTransactionId === "otid-1",
+        `${label}: transactionInfo kept`,
+      );
+      assert(
+        row.grace_period_expires_at === null,
+        `${label}: grace from untrusted renewal`,
+      );
+      assert(row.auto_renew === false, `${label}: auto_renew from untrusted`);
+    }
+  }
+});
+
+Deno.test("YENI-76: a trusted renewal info is still stored and still sets grace and auto-renew", async () => {
+  const f = fixture();
+  const res = await f.send(
+    body({
+      data: {
+        signedRenewalInfo: jws({
+          originalTransactionId: "otid-1",
+          productId: "lifeos.premium.monthly",
+          autoRenewStatus: 1,
+          gracePeriodExpiresDate: 4102444800000,
+          environment: "Production",
+          signedDate: 2000,
+          appAccountToken: OWNER,
+        }),
+      },
+    }),
+  );
+  assert(res.status === 200, `status ${res.status}`);
+  const row = f.rows[0];
+  const payload = row.raw_payload as Record<string, unknown>;
+  assert(
+    (payload.renewalInfo as Record<string, unknown>).appAccountToken === OWNER,
+    "trusted renewal stored",
+  );
+  assert(!("renewalInfoRejected" in payload), "no rejection marker");
+  assert(row.grace_period_expires_at !== null, "grace kept");
+  assert(row.auto_renew === true, "auto_renew kept");
+});
+
+Deno.test("YENI-76: an untrusted renewal info in a failed write leaves no third-account token in the redrive payload", async () => {
+  const f = fixture(null, { writeErrors: 1 });
+  const res = await f.send(
+    body({
+      type: "EXPIRED",
+      data: {
+        signedRenewalInfo: jws({
+          originalTransactionId: "otid-x",
+          productId: "lifeos.premium.monthly",
+          autoRenewStatus: 0,
+          environment: "Production",
+          signedDate: 2000,
+          appAccountToken: OTHER,
+        }),
+      },
+    }),
+  );
+  assert(res.status === 500, `status ${res.status}`);
+  const err = f.events.find((e) => e.id === "uuid-1:error");
+  assert(err, "error ledger row recorded");
+  const redrive = err.fields.redrivePayload as Record<string, unknown>;
+  assert(
+    !JSON.stringify(redrive).toLowerCase().includes(OTHER),
+    "third-account token in the redrive payload",
+  );
+  for (
+    const k of ["store", "status", "original_transaction_id", "auto_renew"]
+  ) {
+    assert(k in redrive, `redrive field ${k} kept`);
+  }
+});
+
 Deno.test("concurrent first deliveries with different tokens: exactly one owner, the other is a conflict", async () => {
   const f = fixture();
   const [a, b] = await Promise.all([
