@@ -292,6 +292,87 @@ void main() {
       expect(t['deviceId'], 'old-device');
     });
 
+    test('silme uygulandı ama telafi de çöktü: mezar taşı KALIR', () async {
+      final id = await seedPlan();
+      TrackerEntryGateWriter.executor = DriftJournalExecutor(
+        journal: DriftWriteJournalStore(db),
+        data: _DeleteAppliedRollbackBoom(),
+        inverseCipher: AesGcmInverseCipher(
+          () async => Uint8List.fromList(List<int>.generate(32, (i) => i + 9)),
+        ),
+      );
+      await expectLater(TrackerPlanWriter.deletePlan(id), throwsStateError);
+      expect(HiveService.readTrackerPlan(id), isNull);
+      expect(HiveService.readTombstone(id), isNotNull);
+    });
+
+    test(
+      'mezar taşı arada başkasınca değişti: geri yazılmaz/silinmez',
+      () async {
+        final id = await seedPlan();
+        TrackerEntryGateWriter.executor = DriftJournalExecutor(
+          journal: DriftWriteJournalStore(db),
+          data: _ChangeTombstoneThenBoom(id),
+          inverseCipher: AesGcmInverseCipher(
+            () async =>
+                Uint8List.fromList(List<int>.generate(32, (i) => i + 9)),
+          ),
+        );
+        await expectLater(TrackerPlanWriter.deletePlan(id), throwsStateError);
+        expect(HiveService.readTrackerPlan(id), isNotNull);
+        final t = HiveService.readTombstone(id)!;
+        expect(t['deletedAtEpochMs'], 999);
+        expect(t['deviceId'], 'other-device');
+      },
+    );
+
+    test('mezar taşı yazımından hemen sonra hesap değişir: silme özgün '
+        'kapsama gider, user-b planı korunur', () async {
+      final scopeA = HiveService.currentScope();
+      final id = await seedPlan();
+      await HiveService.putTrackerRecordInScope('tracker_plans', 'user-b', id, {
+        'id': id,
+        'trackerId': 'tr-1',
+        'title': 'B',
+      });
+      TrackerEntryGateWriter.executor = exec;
+      final sub = Hive.box<Map>(
+        'lifeos_tombstones',
+      ).watch().listen((_) => ScopeService.setCurrentUserId('user-b'));
+      await TrackerPlanWriter.deletePlan(id);
+      await sub.cancel();
+      expect(
+        ScopeService.currentUserId(),
+        'user-b',
+        reason: 'hesap değişmişti',
+      );
+      expect(
+        HiveService.readTrackerRecordInScope('tracker_plans', scopeA, id),
+        isNull,
+      );
+      expect(
+        HiveService.readTrackerRecordInScope('tracker_plans', 'user-b', id),
+        isNotNull,
+      );
+    });
+
+    test('deviceId beklerken hesap değişir: StateError, hiçbir şey '
+        'yazılmaz', () async {
+      final scopeA = HiveService.currentScope();
+      final id = await seedPlan();
+      TrackerEntryGateWriter.executor = exec;
+      final f = TrackerPlanWriter.deletePlan(id);
+      ScopeService.setCurrentUserId('user-b');
+      await expectLater(f, throwsStateError);
+      expect(HiveService.readTombstoneInScope(scopeA, id), isNull);
+      expect(HiveService.readTombstoneInScope('user-b', id), isNull);
+      expect(
+        HiveService.readTrackerRecordInScope('tracker_plans', scopeA, id),
+        isNotNull,
+      );
+      expect(await applied(), isEmpty); // seed kapısız yazıldı; silme yok
+    });
+
     test('mezar taşı ile silme arasında hesap değişir: silme ÖZGÜN kapsama '
         'gider', () async {
       final scopeA = HiveService.currentScope();
@@ -420,6 +501,38 @@ class _TombstoneThenReadBoom extends DriftJournalExecutor {
   Future<Map<String, Object?>?> read(StoreKind store, String target) async {
     await _tombstone(target.split('/').last);
     throw Exception('okuma');
+  }
+}
+
+/// Silme uygulanır, sonra hata; geri alma (prior) yazımı da çöker.
+class _DeleteAppliedRollbackBoom extends TrackerHiveExecutor {
+  _DeleteAppliedRollbackBoom() : super(others: FakeExecutor());
+
+  @override
+  Future<void> delete(StoreKind store, String target) async {
+    await super.delete(store, target);
+    throw Exception('boom');
+  }
+
+  @override
+  Future<void> write(StoreKind store, String target, Map<String, Object?> p) =>
+      throw Exception('rollback boom');
+}
+
+/// Silme çökmeden önce başka biri mezar taşını değiştirir (plan silinmez).
+class _ChangeTombstoneThenBoom extends TrackerHiveExecutor {
+  _ChangeTombstoneThenBoom(this.id) : super(others: FakeExecutor());
+  final String id;
+
+  @override
+  Future<void> delete(StoreKind store, String target) async {
+    await HiveService.writeTombstoneRaw({
+      'id': id,
+      'entityType': 'tracker_plan',
+      'deletedAtEpochMs': 999,
+      'deviceId': 'other-device',
+    });
+    throw Exception('boom');
   }
 }
 

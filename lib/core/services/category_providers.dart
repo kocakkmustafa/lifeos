@@ -697,19 +697,33 @@ class TrackerPlanWriter {
     try {
       await TrackerPlanGateWriter.delete(id, scope: scope);
     } on Object catch (e, st) {
-      // Silme başarısız: canlı plan mezar taşsız kalmalı (aksi halde sync
-      // canlı planı siler/yarışır). Mezar taşı çağrıdan önceki hâline döner.
-      // Bu API'ler oturum kapsamına yazar: hesap değiştiyse geri alma
-      // atlanır (bilinen sınır).
+      // Silme başarısız: plan HÂLÂ canlıysa ve mezar taşı hâlâ bizim
+      // yazdığımızsa (deletedAt + deviceId) çağrıdan önceki hâline döner (canlı
+      // plan mezar taşıyla kalmasın). Plan silinmişse (sonuç belirsiz/uygulandı)
+      // ya da başkası (sync/başka cihaz) mezar taşını değiştirmişse DOKUNULMAZ.
+      // Bu API'ler oturum kapsamına yazar: hesap değiştiyse geri alma atlanır
+      // (bilinen sınır). Koşullar ve yazım aynı senkron dilimde (await yok).
       if (HiveService.currentScope() == scope) {
-        try {
-          if (priorTombstone == null) {
-            await HiveService.deleteTombstone(id);
-          } else {
-            await HiveService.writeTombstoneRaw(priorTombstone);
+        final live = HiveService.readTrackerRecordInScope(
+          'tracker_plans',
+          scope,
+          id,
+        );
+        final cur = HiveService.readTombstoneInScope(scope, id);
+        final ours =
+            cur != null &&
+            cur['deletedAtEpochMs'] == deletedAtEpochMs &&
+            cur['deviceId'] == deviceId;
+        if (live != null && ours) {
+          try {
+            if (priorTombstone == null) {
+              await HiveService.deleteTombstone(id);
+            } else {
+              await HiveService.writeTombstoneRaw(priorTombstone);
+            }
+          } on Object {
+            // Geri alma başarısızsa asıl hata görünür kalır.
           }
-        } on Object {
-          // Geri alma başarısızsa asıl hata görünür kalır.
         }
       }
       Error.throwWithStackTrace(e, st);
