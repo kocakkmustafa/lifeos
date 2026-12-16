@@ -7,6 +7,7 @@ library;
 import 'package:flutter/foundation.dart';
 
 import 'package:lifeos/core/security/encrypted_box_opener.dart';
+import 'package:lifeos/core/services/account_switch_barrier.dart';
 import 'package:lifeos/core/storage/record_erasure_hook.dart';
 import 'package:lifeos/data/database/app_database.dart';
 import 'package:lifeos/data/repositories/aes_gcm_inverse_cipher.dart';
@@ -47,6 +48,7 @@ class WriteGateRuntime {
     TrackerEntryGateWriter.executor = null;
     RecordErasureHook.handler = null;
     RecordErasureHook.locker = null;
+    WriteGateBarrier.hold = null;
   }
 
   /// Üretim bileşimi: Hive veri yürütücüsü (şifreli kutu açıcı) + Drift günlüğü
@@ -100,6 +102,9 @@ Future<WriteGateStartupResult?> startWriteGateRuntime(
   TrackerEntryGateWriter.executor = null;
   RecordErasureHook.handler = null;
   RecordErasureHook.locker = null;
+  // YENİ-66b: kapı commit'i hesap değişimi bariyerini tutar. DB'ye bağlı
+  // değildir (süreç içi sayaç); kurulum düşse de bağlı kalır.
+  WriteGateBarrier.hold = AccountSwitchBarrier.hold;
   try {
     // Bağlama başarıdan ÖNCE kalıcı olmaz: forDatabase fırlatırsa sonraki
     // çağrı yeniden dener.

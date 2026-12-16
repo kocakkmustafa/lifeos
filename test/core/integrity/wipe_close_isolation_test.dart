@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:drift/drift.dart';
@@ -10,6 +11,8 @@ import 'package:lifeos/core/database/database_provider.dart';
 import 'package:lifeos/core/database/db_factory.dart';
 import 'package:lifeos/core/integrity/failure_journal.dart';
 import 'package:lifeos/core/integrity/secure_wipe_service.dart';
+import 'package:lifeos/core/services/account_switch_barrier.dart';
+import 'package:lifeos/core/services/scope_service.dart';
 import 'package:lifeos/core/storage/private_data_lifetime.dart';
 import 'package:lifeos/data/database/app_database.dart';
 import 'package:lifeos/features/brain/brain_persistence.dart';
@@ -136,6 +139,34 @@ void main() {
       expect(good.reopens, 1, reason: 'başarılı silmeden sonra yeniden açılır');
     },
   );
+
+  test('YENİ-66a: güvenli silme süren hold\'u beklemeden kapsamı boşaltır, '
+      'kuyruktaki eski geçiş düşer', () async {
+    AccountSwitchBarrier.debugReset();
+    addTearDown(() {
+      AccountSwitchBarrier.debugReset();
+      ScopeService.setCurrentUserId(null);
+    });
+    AccountSwitchBarrier.timeout = const Duration(minutes: 5);
+    AccountSwitchBarrier.switchTo('a');
+    final stuck = Completer<void>();
+    final h = AccountSwitchBarrier.hold(() => stuck.future);
+    final queued = AccountSwitchBarrier.switchTo('b');
+    expect(queued, isA<Future<void>>());
+
+    await wipe().timeout(const Duration(seconds: 20));
+
+    expect(ScopeService.currentUserId(), equals(null));
+    expect(AccountSwitchBarrier.timeoutCount, 0, reason: 'beklemedi');
+    stuck.complete();
+    await h;
+    await queued;
+    expect(
+      ScopeService.currentUserId(),
+      equals(null),
+      reason: 'silmeden sonra eski hesaba dönülmez',
+    );
+  });
 
   test('anahtar silinip silme başarısız olursa reopenAll DENENMEZ', () async {
     final probe = _Probe();
