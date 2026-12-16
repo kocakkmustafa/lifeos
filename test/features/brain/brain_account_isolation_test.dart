@@ -199,4 +199,24 @@ void main() {
     expect(BrainLegacyClaim.resolve('acct:a'), isNull);
     expect(BrainLegacyClaim.resolve('guest'), isNull);
   });
+
+  test('first-owner purge also removes hidden legacy cells', () async {
+    await repo.upsertCell(_cell('habit:old'));
+    await repo.upsertCell(_cell('habit:old2'));
+    await repo.upsertEdge(_edge('eo', 'habit:old', 'habit:old2'));
+    await index.put('habit:old', [1, 0]);
+    ScopeService.setCurrentUserId('b');
+    await store.session.repository.upsertCell(_cell('habit:b'));
+    expect(await store.purgeOwner('acct:a'), 0);
+    final first = BrainStore.memory(
+      repository: repo,
+      index: index,
+      legacyClaimant: (_) => null,
+      deletesUnclaimed: (ref) => ref == 'acct:a',
+    );
+    expect(await first.purgeOwner('acct:a'), 2);
+    expect((await repo.queryCells()).map((c) => c.id), ['habit:b']);
+    expect(await repo.edgesOf('habit:old'), isEmpty);
+    expect(await index.size(), 0);
+  });
 }

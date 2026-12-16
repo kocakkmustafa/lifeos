@@ -65,6 +65,16 @@ abstract final class BrainLegacyClaim {
     return (claimant: FinanceOwnerRefs.guest, final_: false);
   }
 
+  /// True when [ownerRef] is the device's first owner and the legacy decision
+  /// is "nobody": its deletion also removes the unclaimed old cells.
+  static bool deletesUnclaimed(String ownerRef) {
+    final meta = HiveService.readAppMeta();
+    if (meta == null || !ownerRef.startsWith('acct:')) return false;
+    final scope = ownerRef.substring(5);
+    if (GuestDataClaim.ownerOf(meta) != scope) return false;
+    return decide(meta: meta, currentScope: scope).claimant.isEmpty;
+  }
+
   /// Production resolver: reads/persists in `app_meta`. [sessionOwnerRef] is
   /// the asking session's owner ref (only its scope matters here).
   static String? resolve(String sessionOwnerRef) {

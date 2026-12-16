@@ -29,19 +29,23 @@ final class BrainStore {
     required SemanticIndex index,
     required Future<void> Function() erase,
     String? Function(String sessionOwnerRef)? legacyClaimant,
-  }) => BrainStore._(repository, index, erase, legacyClaimant);
+    bool Function(String ownerRef)? deletesUnclaimed,
+  }) =>
+      BrainStore._(repository, index, erase, legacyClaimant, deletesUnclaimed);
 
   BrainStore._(
     this._repository,
     this._index,
     this._erase,
     this._legacyClaimant,
+    this._deletesUnclaimed,
   );
 
   factory BrainStore.memory({
     InMemoryBrainRepository? repository,
     InMemorySemanticIndex? index,
     String? Function(String sessionOwnerRef)? legacyClaimant,
+    bool Function(String ownerRef)? deletesUnclaimed,
   }) {
     final repo = repository ?? InMemoryBrainRepository();
     final vectors = index ?? InMemorySemanticIndex();
@@ -57,6 +61,7 @@ final class BrainStore {
       // to hide: by default the asking session owns its unstamped cells. The
       // persistent constructor above stays fail-closed (null: all hidden).
       legacyClaimant: legacyClaimant ?? (owner) => owner,
+      deletesUnclaimed: deletesUnclaimed,
     );
   }
 
@@ -67,6 +72,9 @@ final class BrainStore {
   /// Owner ref that may see cells written before per-account stamping
   /// (null: they stay hidden from every session). See [BrainCellOwnership].
   final String? Function(String sessionOwnerRef)? _legacyClaimant;
+
+  /// True when erasing this owner must also erase the unclaimed old cells.
+  final bool Function(String ownerRef)? _deletesUnclaimed;
   final _active = <Completer<void>>{};
   int _generation = 0;
   bool _resetting = false;
@@ -123,13 +131,19 @@ final class BrainStore {
   /// YENI-78 account erasure: removes EVERY cell of [ownerRef] (finance and
   /// the rest, plus legacy unstamped cells this owner claimed), with edges
   /// and vectors. Other owners' cells are untouched.
+  ///
+  /// With the store's `deletesUnclaimed` rule: the device's first owner is leaving while the legacy
+  /// decision was "nobody": the unclaimed old cells go too (nobody else can
+  /// ever see them).
   Future<int> purgeOwner(String ownerRef) {
     final claimant = _legacyClaimant?.call(ownerRef);
+    final includeUnclaimed = _deletesUnclaimed?.call(ownerRef) ?? false;
     return _purge(
       ownerRef,
       (cell) =>
           BrainCellOwnership.stampOf(cell) == ownerRef ||
-          (BrainCellOwnership.isLegacyClaimable(cell) && claimant == ownerRef),
+          (BrainCellOwnership.isLegacyClaimable(cell) &&
+              (claimant == ownerRef || includeUnclaimed)),
     );
   }
 

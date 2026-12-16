@@ -117,6 +117,7 @@ List<Override> persistentBrainOverrides(
         index: DriftSemanticIndex(db),
         erase: db.eraseAll,
         legacyClaimant: BrainLegacyClaim.resolve,
+        deletesUnclaimed: BrainLegacyClaim.deletesUnclaimed,
       );
       ref.onDispose(store.dispose);
       return store;

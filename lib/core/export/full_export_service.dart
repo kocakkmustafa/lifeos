@@ -44,9 +44,8 @@ class FullExportService {
     Future<Box<dynamic>?> Function(String name)? boxOpener,
     DateTime Function()? clock,
     ExportFinanceOwnerScope Function()? financeScope,
-    Future<Set<String>?> Function(GeneratedDatabase brain)? brainCellIds,
-  }) : _brainCellIds = brainCellIds,
-       _injectedOpener = boxOpener,
+    this.brainCellIds,
+  }) : _injectedOpener = boxOpener,
        _clock = clock ?? DateTime.now,
        _financeScope = financeScope ?? (() => const NoFinanceOwnerScope());
 
@@ -67,7 +66,7 @@ class FullExportService {
   /// (cells, edges, vectors) are exported only for those ids. Not given:
   /// the brain tables come out empty (fail closed). A callback returning
   /// null means "unfiltered" (tests only).
-  final Future<Set<String>?> Function(GeneratedDatabase brain)? _brainCellIds;
+  final Future<Set<String>?> Function(GeneratedDatabase brain)? brainCellIds;
 
   /// Finans sahibi süzgeci; verilmezse sahip yok sayılır (finans boş çıkar).
   final ExportFinanceOwnerScope Function() _financeScope;
@@ -326,13 +325,13 @@ class FullExportService {
         try {
           final brainFiltered =
               e.key == 'brain_database' && _brainTables.contains(name);
-          final ids = brainFiltered ? await _brainCellIds?.call(e.value) : null;
+          final ids = brainFiltered ? await brainCellIds?.call(e.value) : null;
           final dump = await dumpTable(
             e.value,
             name,
             ownerScoped: scoped,
             ownerRef: ownerRef,
-            keep: !brainFiltered || (_brainCellIds != null && ids == null)
+            keep: !brainFiltered || (brainCellIds != null && ids == null)
                 ? null
                 : _brainKeep(name, ids ?? const <String>{}),
           );
