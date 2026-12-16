@@ -53,7 +53,7 @@ class MindfulnessTemplates {
         ),
       ],
       caveat:
-          'Genel yavaş nefes kanıtı güçlü; ancak spesifik 4-4-4-4 "box" protokolünü doğrudan test eden bağımsız RKÇ yoktur — fayda büyük ölçüde yavaş nefes mekanizmasına atfedilir.',
+          'Genel yavaş nefes kanıtı güçlü; ancak spesifik 4-4-4-4 "kutu nefes" protokolünü doğrudan test eden bağımsız RKÇ yoktur — fayda büyük ölçüde yavaş nefes mekanizmasına atfedilir.',
     ),
     items: [
       TemplateItem(name: '1. Nefes al', detail: '4 sn burundan'),

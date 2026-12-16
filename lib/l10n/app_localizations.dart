@@ -24916,13 +24916,13 @@ abstract class AppLocalizations {
   /// No description provided for @chatExampleExpense.
   ///
   /// In en, this message translates to:
-  /// **'120 TL groceries'**
+  /// **'\$120 groceries'**
   String get chatExampleExpense;
 
   /// No description provided for @chatExampleIncome.
   ///
   /// In en, this message translates to:
-  /// **'3000 TL salary'**
+  /// **'\$3000 salary'**
   String get chatExampleIncome;
 
   /// No description provided for @chatExampleMood.

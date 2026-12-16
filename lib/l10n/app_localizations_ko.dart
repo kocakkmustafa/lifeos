@@ -4094,7 +4094,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String miscPaywallLockedTitle(Object domain) {
-    return '$domain은(는) 프리미엄 기능입니다';
+    return '$domain은(는) Premium 기능입니다';
   }
 
   @override
@@ -5143,7 +5143,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get settingsRowPlansTitle => '요금제 / 업그레이드';
 
   @override
-  String get settingsRowPlansSub => '무료 / 프리미엄 — 스토어 옵션';
+  String get settingsRowPlansSub => '무료 / Premium — 스토어 옵션';
 
   @override
   String get settingsSectionData => '데이터';
@@ -7690,7 +7690,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get onb2PaywallTitle => '세 가지를 한 앱에서?';
 
   @override
-  String get onb2PaywallSub => '건강, 재정, 학습을 한곳에서. 무료로 시작하고 프리미엄 옵션을 살펴보세요.';
+  String get onb2PaywallSub => '건강, 재정, 학습을 한곳에서. 무료로 시작하고 Premium 옵션을 살펴보세요.';
 
   @override
   String get onb2FreeFeatures => '5개 영역 · 빠른 추가 · 주간 요약 · 활성 루틴 5개';
@@ -7706,7 +7706,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get onb2ContinueFree => '무료로 계속';
 
   @override
-  String get onb2TryPro => '프리미엄 살펴보기';
+  String get onb2TryPro => 'Premium 살펴보기';
 
   @override
   String get todayNowKickerRoutine => '지금 · 루틴';
@@ -7754,7 +7754,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get pw2Hero => '건강, 재정, 학습을 하나의 트윈으로.';
 
   @override
-  String get pw2HeroSub => '무료 등급은 계속 이용할 수 있습니다. 프리미엄에는 분석 및 연결 기능이 추가됩니다.';
+  String get pw2HeroSub => '무료 등급은 계속 이용할 수 있습니다. Premium에는 분석 및 연결 기능이 추가됩니다.';
 
   @override
   String get pw2TableTitle => '솔직한 비교';
@@ -7833,10 +7833,10 @@ class AppLocalizationsKo extends AppLocalizations {
       '확정하기 전에 스토어에서 가격, 결제 조건 및 이용 가능한 혜택을 보여드립니다.';
 
   @override
-  String get pw2GoPro => '프리미엄 이용';
+  String get pw2GoPro => 'Premium 이용';
 
   @override
-  String get pw2AlreadyPremium => '이미 프리미엄입니다';
+  String get pw2AlreadyPremium => '이미 Premium입니다';
 
   @override
   String get pw2GoPlus => 'Plus 이용';
@@ -11080,7 +11080,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String paywallFeaturePremiumLabel(String label) {
-    return '$label · 프리미엄';
+    return '$label · Premium';
   }
 
   @override

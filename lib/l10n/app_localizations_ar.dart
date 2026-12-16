@@ -14124,10 +14124,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String get chatExampleSleep => 'slept 7 hours';
 
   @override
-  String get chatExampleExpense => '120 TL بقالة';
+  String get chatExampleExpense => '120 \$ بقالة';
 
   @override
-  String get chatExampleIncome => '3000 TL salary';
+  String get chatExampleIncome => '3000 \$ salary';
 
   @override
   String get chatExampleMood => 'mood 4';
