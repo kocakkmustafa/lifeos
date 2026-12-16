@@ -1,4 +1,5 @@
-import { createRtdnHandler, upsertErrorFromDb } from "./handler.ts";
+import { createRtdnHandler, upsertErrorFromWrite } from "./handler.ts";
+import { createGoogleVerifyHandler } from "./purchase_verify.ts";
 import {
   type SubscriptionsDb,
   writeSubscription,
@@ -51,19 +52,36 @@ function fakeDb(initial: Row[] = []) {
       },
       update: (patch: Row) => ({
         eq: (c1: string, v1: string) => ({
-          eq: (c2: string, v2: string) =>
-            lazy(() => {
+          eq: (c2: string, v2: string) => {
+            // `.or("user_id.is.null,user_id.eq.<id>")` (YENI-74): the update
+            // matches only an unowned row or one owned by <id>.
+            let onlyOwner: string | null = null;
+            const q = lazy(() => {
               patches.push({ ...patch });
               const k = `${c1 === "store" ? v1 : v2}|${
                 c1 === "store" ? v2 : v1
               }`;
               const existing = rows.get(k);
               if (!existing) return [];
+              if (
+                onlyOwner !== null && existing.user_id != null &&
+                String(existing.user_id).toLowerCase() !== onlyOwner
+              ) return [];
               rows.set(k, { ...existing, ...patch });
               return [{
                 original_transaction_id: existing.original_transaction_id,
               }];
-            }),
+            });
+            return {
+              ...q,
+              or: (filter: string) => {
+                const m = /^user_id\.is\.null,user_id\.eq\.(.+)$/.exec(filter);
+                if (!m) throw new Error(`unexpected or-filter ${filter}`);
+                onlyOwner = m[1].toLowerCase();
+                return q;
+              },
+            };
+          },
         }),
       }),
     }),
@@ -97,6 +115,7 @@ function wired(
   f: ReturnType<typeof fakeDb>,
   ids: Ids,
   deleted: Set<string> = new Set(),
+  opts: { state?: string; events?: Array<{ id: string; e: Row }> } = {},
 ) {
   let n = 0;
   // Like index.ts: an owned write naming a user missing from auth.users fails
@@ -130,7 +149,7 @@ function wired(
     verifyPushOidc: async () => null,
     fetchPurchase: async () =>
       ({
-        subscriptionState: "SUBSCRIPTION_STATE_ACTIVE",
+        subscriptionState: opts.state ?? "SUBSCRIPTION_STATE_ACTIVE",
         externalAccountIdentifiers: ids,
         latestOrderId: "order-a",
         lineItems: [{
@@ -140,9 +159,12 @@ function wired(
         }],
       }) as unknown as GooglePlaySubscriptionPurchaseV2,
     upsertSubscription: async (row) => ({
-      error: upsertErrorFromDb((await writeSubscription(fkDb, row)).error),
+      error: upsertErrorFromWrite(await writeSubscription(fkDb, row)),
     }),
-    recordEvent: async () => "new",
+    recordEvent: async (_store, id, e) => {
+      if (e) opts.events?.push({ id, e: { ...e } as Row });
+      return "new";
+    },
     releaseEvent: async () => {},
     completeEvent: async () => {},
   });
@@ -216,17 +238,130 @@ Deno.test("valid UUID writes the row with that owner and binds an unowned row", 
     "unowned 200",
   );
   assert(unowned.get()!.user_id === BUYER, "unowned row bound to UUID");
+  assert(unowned.get()!.status === "active", "unowned row updated");
+});
+
+// YENI-74: first verified owner wins, as in apple-asn-v2 (LIFE-170) and the
+// redrive SQL (20261211000000). Play fixes obfuscatedExternalAccountId on a
+// purchase token at purchase time, so no legitimate flow sends another owner
+// for the same row (scratch note tasarim-google-ilk-sahip.md).
+Deno.test("YENI-74: a different valid UUID never moves the bound owner: 200 skipped, row untouched, ledger owner_conflict without the id", async () => {
+  const f = fakeDb([boundRow(BUYER)]);
+  const events: Array<{ id: string; e: Row }> = [];
+  const res = await wired(
+    f,
+    { obfuscatedExternalAccountId: OTHER },
+    new Set(),
+    { events },
+  )();
+  assert(res.status === 200, `status ${res.status}`);
+  const body = await res.json();
+  assert(body.skipped === true, "skipped");
+  assert(body.reason === "owner_conflict", `reason ${body.reason}`);
+  const r = f.get()!;
+  assert(r.user_id === BUYER, `owner moved: ${r.user_id}`);
+  assert(r.status === "expired", "active state of another owner not applied");
+  assert(r.last_notification_type === "OLD", "row untouched");
+  const conflict = events.filter((x) => x.e.outcome === "owner_conflict");
   assert(
-    unowned.upserts.every((u) => u.opts.ignoreDuplicates === undefined),
-    "valid owner uses the plain upsert",
+    conflict.length === 1,
+    `owner_conflict ledger rows: ${conflict.length}`,
+  );
+  assert(conflict[0].e.userId == null, "ledger carries no owner id");
+  assert(
+    !JSON.stringify(conflict[0]).toLowerCase().includes(OTHER),
+    "claimed id in the ledger row",
+  );
+  assert(
+    !events.some((x) => x.e.outcome === "applied"),
+    "no applied lineage",
   );
 });
 
-Deno.test("a different valid UUID overwrites the bound owner (current behaviour, pinned)", async () => {
-  const f = fakeDb([boundRow(BUYER)]);
-  const res = await wired(f, { obfuscatedExternalAccountId: OTHER })();
+Deno.test("YENI-74: an entitlement-removing state from another UUID still lands on the bound owner", async () => {
+  const f = fakeDb([{ ...boundRow(BUYER), status: "active" }]);
+  const events: Array<{ id: string; e: Row }> = [];
+  const res = await wired(
+    f,
+    { obfuscatedExternalAccountId: OTHER },
+    new Set(),
+    { state: "SUBSCRIPTION_STATE_EXPIRED", events },
+  )();
   assert(res.status === 200, `status ${res.status}`);
-  assert(f.get()!.user_id === OTHER, "owner overwritten with OTHER");
+  const r = f.get()!;
+  assert(r.user_id === BUYER, `owner moved: ${r.user_id}`);
+  assert(r.status === "expired", `expiry not applied: ${r.status}`);
+  const conflict = events.filter((x) => x.e.outcome === "owner_conflict");
+  assert(
+    conflict.length === 1,
+    `owner_conflict ledger rows: ${conflict.length}`,
+  );
+  assert(conflict[0].e.userId == null, "ledger carries no owner id");
+});
+
+Deno.test("YENI-74: the same owner (any letter case) still updates its row", async () => {
+  const f = fakeDb([boundRow(BUYER)]);
+  const res = await wired(f, {
+    obfuscatedExternalAccountId: BUYER.toUpperCase(),
+  })();
+  assert(res.status === 200, `status ${res.status}`);
+  assert(f.get()!.status === "active", "own row updated");
+  assert(
+    String(f.get()!.user_id).toLowerCase() === BUYER,
+    `owner ${f.get()!.user_id}`,
+  );
+});
+
+Deno.test("YENI-74 writeSubscription: an owned write on a row bound to another user reports ownerConflict and changes nothing", async () => {
+  const f = fakeDb([boundRow(BUYER)]);
+  const out = await writeSubscription(f.db, {
+    ...boundRow(OTHER),
+    status: "active",
+  } as unknown as SubscriptionRow);
+  assert(out.error === null, `error ${out.error?.message}`);
+  assert(out.ownerConflict === true, "ownerConflict expected");
+  assert(f.get()!.user_id === BUYER, "owner kept");
+  assert(f.get()!.status === "expired", "row unchanged");
+});
+
+Deno.test("YENI-74 /verify: a different owner bound between the read and the write is 403 owner_conflict", async () => {
+  const f = fakeDb();
+  const handler = createGoogleVerifyHandler({
+    getUser: () => Promise.resolve({ id: OTHER, isAnonymous: false }),
+    fetchPurchase: () =>
+      Promise.resolve({
+        subscriptionState: "SUBSCRIPTION_STATE_ACTIVE",
+        acknowledgementState: "ACKNOWLEDGEMENT_STATE_ACKNOWLEDGED",
+        externalAccountIdentifiers: { obfuscatedExternalAccountId: OTHER },
+        lineItems: [{
+          productId: "com.mustafakaankocak.lifeos.pro.monthly",
+          expiryTime: "2099-01-01T00:00:00Z",
+          autoRenewingPlan: { autoRenewEnabled: true },
+        }],
+      } as unknown as GooglePlaySubscriptionPurchaseV2),
+    // The read sees no row; BUYER binds it before the write (race).
+    findOwner: () => {
+      f.rows.set(`google|${TOKEN}`, boundRow(BUYER));
+      return Promise.resolve(null);
+    },
+    upsertSubscription: async (row) => ({
+      error: upsertErrorFromWrite(await writeSubscription(f.db, row)),
+    }),
+    acknowledge: () => Promise.resolve(),
+  });
+  const res = await handler(
+    new Request("https://x.test/google-rtdn/verify", {
+      method: "POST",
+      headers: { authorization: "Bearer user.jwt.value" },
+      body: JSON.stringify({
+        purchaseToken: TOKEN,
+        productId: "com.mustafakaankocak.lifeos.pro.monthly",
+      }),
+    }),
+  );
+  assert(res.status === 403, `status ${res.status}`);
+  assert((await res.json()).error === "owner_conflict", "owner_conflict");
+  assert(f.get()!.user_id === BUYER, "owner kept");
 });
 
 Deno.test("empty-string obfuscated id is unattributed and keeps the bound owner", async () => {
@@ -299,12 +434,14 @@ Deno.test("writeSubscription: null owner with zero updated rows returns row_vani
 });
 
 Deno.test("writeSubscription: owned-row db error keeps its code (23503 passthrough)", async () => {
+  const failed = { error: { message: "fk violation", code: "23503" } };
   const failing = {
     from: () => ({
-      upsert: () =>
-        Promise.resolve({
-          error: { message: "fk violation", code: "23503" },
-        }),
+      upsert: () => ({
+        // deno-lint-ignore no-explicit-any
+        then: (res: any, rej: any) => Promise.resolve(failed).then(res, rej),
+        select: () => Promise.resolve(failed),
+      }),
     }),
   } as unknown as SubscriptionsDb;
   const out = await writeSubscription(

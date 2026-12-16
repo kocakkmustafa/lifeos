@@ -52,6 +52,13 @@ export function upsertErrorFromDb(error: DbError | null): UpsertError | null {
     : { message: error.message };
 }
 
+/** writeSubscription result → UpsertError. */
+export function upsertErrorFromWrite(
+  out: { error: DbError | null },
+): UpsertError | null {
+  return upsertErrorFromDb(out.error);
+}
+
 /**
  * Inserts a webhook_events row. webhook_events.user_id also references
  * auth.users, so a deleted owner makes the insert fail with 23503 and the gate
