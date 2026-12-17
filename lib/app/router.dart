@@ -22,6 +22,7 @@ import 'package:lifeos/features/transfer/presentation/transfer_restore_view.dart
 import 'package:lifeos/features/onboarding/recommendation_screen.dart';
 import 'package:lifeos/features/routines/routine_insights_screen.dart';
 import 'package:lifeos/features/templates/screens/template_player_screen.dart';
+import 'package:lifeos/core/auth/auth_link.dart';
 import 'package:lifeos/core/storage/hive_service.dart';
 
 import 'package:lifeos/features/trackers/trackers_screen.dart';
@@ -73,6 +74,12 @@ GoRouter buildAppRouter({
       _RouteNotFoundScreen(location: state.uri.toString()),
   redirect: (context, state) {
     final path = state.uri.path;
+
+    // LIFE-239: doğrulanmış https bağlantısı (`/lifeos/auth/...`) uygulamayı
+    // açınca yol buraya düşer. Hata sayfasına DÜŞMEZ; sorgusuz '/'a gider
+    // (token_hash hedefte, günlükte ya da Sentry kırıntısında kalmaz). Dilim 2
+    // bunu verifyOTP işleyicisine bağlar. Hive kapısından ÖNCE denetlenir.
+    if (isAuthLinkPath(path)) return '/';
 
     // 0. If Hive is not yet initialized, skip redirect — BootScreen blocks UI
     if (!HiveService.isInitialized) return null;
