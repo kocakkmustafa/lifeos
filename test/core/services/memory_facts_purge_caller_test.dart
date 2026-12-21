@@ -19,21 +19,31 @@ class _Box extends Fake implements Box<Map> {
   @override
   bool get isOpen => true;
 
+  // YENI-80a: the service keys rows '<scope>::<id>' (guest scope in these
+  // tests); `data` stays keyed by the plain id so the assertions read the same.
+  static String _n(dynamic key) => key.toString().replaceFirst('guest::', '');
+
+  @override
+  Iterable<dynamic> get keys => data.keys.map((k) => 'guest::$k').toList();
+
+  @override
+  bool containsKey(dynamic key) => data.containsKey(_n(key));
+
   @override
   Iterable<Map> get values => data.values.toList();
 
   @override
-  Map? get(dynamic key, {Map? defaultValue}) => data[key] ?? defaultValue;
+  Map? get(dynamic key, {Map? defaultValue}) => data[_n(key)] ?? defaultValue;
 
   @override
   Future<void> delete(dynamic key) async {
-    data.remove(key);
+    data.remove(_n(key));
   }
 
   @override
   Future<void> put(dynamic key, Map value) async {
-    await beforePut?.call(key as String);
-    data[key] = value;
+    await beforePut?.call(_n(key));
+    data[_n(key)] = value;
   }
 }
 
@@ -64,7 +74,7 @@ void main() {
   setUp(() {
     SharedPreferences.setMockInitialValues({});
     box = _Box();
-    service = MemoryFactsService.forTesting(() => box);
+    service = MemoryFactsService.forTesting(() => box, legacyOwner: (s) => s);
   });
 
   group('one queue', () {

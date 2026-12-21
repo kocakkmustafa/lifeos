@@ -26,8 +26,8 @@ import 'package:lifeos/core/storage/today_focus_box.dart';
 import 'package:lifeos/core/storage/guest_data_claim.dart';
 import 'package:lifeos/core/storage/health_entry_store.dart';
 import 'package:lifeos/core/storage/journal_store.dart';
+import 'package:lifeos/core/storage/legacy_scope_claim.dart';
 import 'package:lifeos/core/storage/profile_streak_adoption.dart';
-import 'package:lifeos/core/storage/scope_key_move.dart';
 import 'package:lifeos/core/storage/user_profile_store.dart';
 
 part 'hive_service_tracker_scoped.dart';
@@ -2381,6 +2381,7 @@ class HiveService {
     UserProfileStore.boxName,
     _streakDayStatusesBoxName,
     _streakUserStatusBoxName,
+    _aiMemoryFactsBoxName,
   };
 
   /// Dışa aktarımın `<scope>::` anahtarıyla süzdüğü tüm hesap kapsamlı kutular.
@@ -2451,16 +2452,15 @@ class HiveService {
     await progress.attempt(
       () async => deleted += await UserProfileStore.deleteScope(scope),
     );
-    // Kutu ne açık ne diskte ise atlanır; diskte varsa ŞİFRELİ açıcıyla
-    // açılıp silinir (anahtarsız/kurtarmalı düz açma kutuyu kırpabilir).
-    Future<void> purgeStreak(String box) async {
-      if (!Hive.isBoxOpen(box) && !await Hive.boxExists(box)) return;
-      final b = await PersonalBoxes.open(box);
-      deleted += await ScopeKeyMove.deleteScope(b, scope);
+    // Skipped if neither open nor on disk; opened with the ENCRYPTED opener.
+    for (final box in accountScopedPersonalBoxNames.skip(1)) {
+      await progress.attempt(
+        () async => deleted += await PersonalBoxes.deleteScopeKeys(box, scope),
+      );
     }
-
-    await progress.attempt(() => purgeStreak(_streakDayStatusesBoxName));
-    await progress.attempt(() => purgeStreak(_streakUserStatusBoxName));
+    await progress.attempt(
+      () async => deleted += await LegacyScopeClaim.wipeMemoryFacts(scope),
+    );
     await progress.attempt(
       () async => deleted += await TodayFocusBox.clearScope(scope),
     );

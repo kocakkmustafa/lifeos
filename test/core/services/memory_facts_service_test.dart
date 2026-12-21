@@ -19,24 +19,35 @@ class _Box extends Fake implements Box<Map> {
   bool get isOpen => true;
 
   @override
+  Iterable<dynamic> get keys => data.keys.map((k) => 'guest::$k').toList();
+
+  // YENI-80a: the service keys rows '<scope>::<id>' (guest scope here);
+  // `data` stays keyed by the plain id so the assertions read the same.
+  static String _n(dynamic key) => key.toString().replaceFirst('guest::', '');
+
+  @override
+  bool containsKey(dynamic key) => data.containsKey(_n(key));
+
+  @override
   Iterable<Map> get values => data.values;
 
   @override
-  Map? get(dynamic key, {Map? defaultValue}) => data[key] ?? defaultValue;
+  Map? get(dynamic key, {Map? defaultValue}) => data[_n(key)] ?? defaultValue;
 
   @override
   Future<void> delete(dynamic key) async {
-    data.remove(key);
+    data.remove(_n(key));
   }
 
   @override
   Future<void> put(dynamic key, Map value) async {
-    writes.add(key as String);
-    if (failPut?.call(key, value) ?? false) {
-      if (mutateBeforeFailure) data[key] = value;
+    final k = _n(key);
+    writes.add(k);
+    if (failPut?.call(k, value) ?? false) {
+      if (mutateBeforeFailure) data[k] = value;
       throw StateError('test write failed');
     }
-    data[key] = value;
+    data[k] = value;
   }
 }
 
@@ -73,7 +84,7 @@ void main() {
         final fact = _fact('old-$i');
         box.data[fact.id] = fact.toMap();
       }
-      service = MemoryFactsService.forTesting(() => box);
+      service = MemoryFactsService.forTesting(() => box, legacyOwner: (s) => s);
     });
 
     for (final mutationBeforeError in [false, true]) {
@@ -179,7 +190,7 @@ void main() {
     late MemoryFactsService service;
     setUp(() {
       box = _Box();
-      service = MemoryFactsService.forTesting(() => box);
+      service = MemoryFactsService.forTesting(() => box, legacyOwner: (s) => s);
     });
 
     String ago(int days) =>

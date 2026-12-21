@@ -5,7 +5,10 @@ import 'package:hive_ce/hive.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:uuid/uuid.dart';
 
+import 'package:lifeos/core/services/scope_service.dart';
+import 'package:lifeos/core/storage/guest_data_claim.dart';
 import 'package:lifeos/core/storage/hive_service.dart';
+import 'package:lifeos/core/storage/legacy_scope_claim.dart';
 import 'package:lifeos/core/storage/private_data_lifetime.dart';
 import 'package:lifeos/domain/ai/memory_fact.dart';
 
@@ -21,12 +24,91 @@ import 'package:lifeos/domain/ai/memory_fact.dart';
 /// derived insight leaves a content-free marker instead (YENİ-61c).
 class MemoryFactsService {
   final _lifetime = PrivateDataLifetime();
-  MemoryFactsService() : _readBox = HiveService.aiMemoryFactsBox;
+  MemoryFactsService()
+    : _readBox = HiveService.aiMemoryFactsBox,
+      _scopeOf = ScopeService.currentScope,
+      _legacyOwnerOf = _resolveLegacyOwner;
 
+  /// [scope] and [legacyOwner] default to the real scope and the shared
+  /// legacy rule ([LegacyScopeClaim]).
   @visibleForTesting
-  MemoryFactsService.forTesting(this._readBox);
+  MemoryFactsService.forTesting(
+    this._readBox, {
+    String Function()? scope,
+    String? Function(String scope)? legacyOwner,
+  }) : _scopeOf = scope ?? ScopeService.currentScope,
+       _legacyOwnerOf = legacyOwner ?? _resolveLegacyOwner;
 
   final Box<Map>? Function() _readBox;
+  final String Function() _scopeOf;
+  final String? Function(String scope) _legacyOwnerOf;
+
+  /// YENI-80a: rows written before per-account keys (key == plain id) go to
+  /// the one account the device knows, else stay hidden from everyone.
+  static String? _resolveLegacyOwner(String scope) => LegacyScopeClaim.resolve(
+    currentScope: scope,
+    metaKey: GuestDataClaim.memoryLegacyMetaKey,
+    tokenOf: (s) => s,
+  );
+
+  /// Current scope; null (fail closed: read and write nothing) if unknown.
+  String? _scope() {
+    final scope = _scopeOf();
+    return scope.isEmpty ? null : scope;
+  }
+
+  static String _key(String scope, String id) => '$scope::$id';
+
+  /// Rows this scope owns: its `<scope>::<id>` rows, plus unscoped legacy
+  /// rows (key == id) when the legacy rule gives them to this scope.
+  /// Key -> raw row. Never contains another scope's or hidden legacy rows.
+  Map<String, Map> _mine(Box<Map> box, String scope) {
+    final legacyVisible = _legacyOwnerOf(scope) == scope;
+    final out = <String, Map>{};
+    for (final key in box.keys) {
+      if (key is! String) continue;
+      final raw = box.get(key);
+      if (raw == null) continue;
+      final id = raw['id'];
+      if (id is! String) continue;
+      if (key == _key(scope, id) || (legacyVisible && key == id)) {
+        out[key] = raw;
+      }
+    }
+    return out;
+  }
+
+  /// Key under which [scope] reads and writes the row [id]: `<scope>::<id>`,
+  /// or the plain legacy key while the guest area still holds that row
+  /// unadopted (see [_adoptLegacy]).
+  String _rowKey(Box<Map> box, String scope, String id) {
+    final scoped = _key(scope, id);
+    if (scope != ScopeService.guestScope || box.containsKey(scoped)) {
+      return scoped;
+    }
+    final legacy = box.get(id);
+    if (legacy == null || legacy['id'] != id) return scoped;
+    return _legacyOwnerOf(scope) == scope ? id : scoped;
+  }
+
+  /// Moves this scope's claimed legacy rows to `<scope>::<id>` (once). A
+  /// scoped row that already exists wins; the legacy row is then dropped.
+  ///
+  /// The guest area never adopts: its claim is not final (the first account
+  /// that appears claims the legacy rows), so the guest reads and edits them
+  /// in place ([_rowKey]) and they stay claimable.
+  Future<void> _adoptLegacy(Box<Map> box, String scope) async {
+    if (scope == ScopeService.guestScope) return;
+    if (_legacyOwnerOf(scope) != scope) return;
+    for (final key in box.keys.toList()) {
+      if (key is! String) continue;
+      final raw = box.get(key);
+      if (raw == null || raw['id'] != key) continue;
+      final scoped = _key(scope, key);
+      if (!box.containsKey(scoped)) await box.put(scoped, raw);
+      await box.delete(key);
+    }
+  }
 
   /// Hard cap on stored (non-deleted) facts. ~50 sentences ≈ ~500 tokens.
   static const int maxFacts = 50;
@@ -66,12 +148,13 @@ class MemoryFactsService {
   /// UI refreshes must retain their last known items in that case.
   List<MemoryFact>? snapshotIfAvailable() {
     final box = _box();
-    if (box == null || !box.isOpen) return null;
-    return _activeFacts(box);
+    final scope = _scope();
+    if (box == null || !box.isOpen || scope == null) return null;
+    return _activeFacts(box, scope);
   }
 
-  List<MemoryFact> _activeFacts(Box<Map> box) {
-    final facts = box.values
+  List<MemoryFact> _activeFacts(Box<Map> box, String scope) {
+    final facts = _mine(box, scope).values
         .map((raw) => MemoryFact.fromMap(raw))
         .where((f) => !f.deleted)
         .toList();
@@ -89,11 +172,19 @@ class MemoryFactsService {
   /// Bumps `lastUsedAt` so eviction prefers stale entries.
   Future<List<MemoryFact>> topForPrompt({int? limit}) => _serial(() async {
     final box = _box();
-    if (box == null) return const [];
-    final picked = all().take(limit ?? promptInjectionLimit).toList();
+    final scope = _scope();
+    if (box == null || scope == null) return const [];
+    await _adoptLegacy(box, scope);
+    final picked = _activeFacts(
+      box,
+      scope,
+    ).take(limit ?? promptInjectionLimit).toList();
     final now = DateTime.now().toIso8601String();
     for (final fact in picked) {
-      await box.put(fact.id, fact.copyWith(lastUsedAt: now).toMap());
+      await box.put(
+        _rowKey(box, scope, fact.id),
+        fact.copyWith(lastUsedAt: now).toMap(),
+      );
     }
     return picked;
   });
@@ -112,13 +203,15 @@ class MemoryFactsService {
       throw ArgumentError('Confidence must be in [0, 1].');
     }
     final box = _box();
-    if (box == null) {
+    final scope = _scope();
+    if (box == null || scope == null) {
       throw StateError('Memory facts box is not open.');
     }
+    await _adoptLegacy(box, scope);
 
     // Merge: if a non-deleted fact has identical content, bump its confidence
     // toward 1.0 instead of duplicating.
-    for (final raw in box.values) {
+    for (final raw in _mine(box, scope).values) {
       final existing = MemoryFact.fromMap(raw);
       if (!existing.deleted && existing.content == trimmed) {
         final merged = existing.copyWith(
@@ -127,8 +220,8 @@ class MemoryFactsService {
               .toDouble(),
           category: existing.category ?? category,
         );
-        await box.put(existing.id, merged.toMap());
-        await _maybeEvict(box, keepId: existing.id);
+        await box.put(_rowKey(box, scope, existing.id), merged.toMap());
+        await _maybeEvict(box, scope, keepId: existing.id);
         return merged;
       }
     }
@@ -140,11 +233,11 @@ class MemoryFactsService {
       confidence: confidence,
       addedAt: DateTime.now().toIso8601String(),
     );
-    await box.put(fact.id, fact.toMap());
+    await box.put(_rowKey(box, scope, fact.id), fact.toMap());
     // Never evict an existing fact before the new write is confirmed.
     // These are sequential writes, not a transaction: if eviction fails,
     // the new fact may exist above the cap and the error must propagate.
-    await _maybeEvict(box, keepId: fact.id);
+    await _maybeEvict(box, scope, keepId: fact.id);
     return fact;
   });
 
@@ -154,12 +247,14 @@ class MemoryFactsService {
   @useResult
   Future<bool> delete(String id) => _serial(() async {
     final box = _box();
-    if (box == null) return false;
-    final raw = box.get(id);
+    final scope = _scope();
+    if (box == null || scope == null) return false;
+    await _adoptLegacy(box, scope);
+    final raw = box.get(_rowKey(box, scope, id));
     if (raw == null) return false;
     final existing = MemoryFact.fromMap(raw);
     if (existing.deleted) return false;
-    await box.put(id, _tombstone(existing).toMap());
+    await box.put(_rowKey(box, scope, id), _tombstone(existing).toMap());
     return true;
   });
 
@@ -178,12 +273,14 @@ class MemoryFactsService {
   /// rejected insight back. Markers are never purged.
   Future<int> purgeExpiredDeletions() => _serial(() async {
     final box = _box();
-    if (box == null) return 0;
+    final scope = _scope();
+    if (box == null || scope == null) return 0;
+    await _adoptLegacy(box, scope);
     final now = DateTime.now();
     final toRemove = <String>[];
     final toStamp = <MemoryFact>[];
     final toMark = <MemoryFact>[];
-    for (final raw in box.values) {
+    for (final raw in _mine(box, scope).values) {
       final fact = MemoryFact.fromMap(raw);
       if (!fact.deleted || fact.rejectionMarker) continue;
       final when = fact.deletedAt == null
@@ -206,16 +303,19 @@ class MemoryFactsService {
       }
     }
     for (final fact in toMark) {
-      await box.put(fact.id, fact.toRejectionMarker().toMap());
+      await box.put(
+        _rowKey(box, scope, fact.id),
+        fact.toRejectionMarker().toMap(),
+      );
     }
     for (final fact in toStamp) {
       await box.put(
-        fact.id,
+        _rowKey(box, scope, fact.id),
         fact.copyWith(deletedAt: now.toIso8601String()).toMap(),
       );
     }
     for (final id in toRemove) {
-      await box.delete(id);
+      await box.delete(_rowKey(box, scope, id));
     }
     return toRemove.length;
   });
@@ -249,7 +349,7 @@ class MemoryFactsService {
       return null;
     }
     final box = _box();
-    if (box == null || !box.isOpen) return null;
+    if (box == null || !box.isOpen || _scope() == null) return null;
     final purged = await purgeExpiredDeletions();
     await prefs.setString(purgeStampKey, at.toIso8601String());
     return purged;
@@ -262,13 +362,18 @@ class MemoryFactsService {
       throw ArgumentError('Memory fact content cannot be empty.');
     }
     final box = _box();
-    if (box == null) return false;
-    final raw = box.get(id);
+    final scope = _scope();
+    if (box == null || scope == null) return false;
+    await _adoptLegacy(box, scope);
+    final raw = box.get(_rowKey(box, scope, id));
     if (raw == null) return false;
     final existing = MemoryFact.fromMap(raw);
     // A tombstone or rejection marker never gets content back.
     if (existing.deleted) return false;
-    await box.put(id, existing.copyWith(content: trimmed).toMap());
+    await box.put(
+      _rowKey(box, scope, id),
+      existing.copyWith(content: trimmed).toMap(),
+    );
     return true;
   });
 
@@ -286,13 +391,15 @@ class MemoryFactsService {
   /// Kullanıcı olgularına dokunmaz. Kutu açık değilse 0 döner.
   Future<int> syncDerived(List<MemoryFact> derived) => _serial(() async {
     final box = _box();
-    if (box == null || !box.isOpen) return 0;
+    final scope = _scope();
+    if (box == null || !box.isOpen || scope == null) return 0;
+    await _adoptLegacy(box, scope);
     var changes = 0;
     final keep = <String>{};
     for (final fact in derived) {
       assert(fact.isDerived, 'syncDerived only accepts derived facts');
       keep.add(fact.id);
-      final raw = box.get(fact.id);
+      final raw = box.get(_rowKey(box, scope, fact.id));
       if (raw != null) {
         final existing = MemoryFact.fromMap(raw);
         if (existing.deleted) continue; // kullanıcı reddetti
@@ -302,7 +409,7 @@ class MemoryFactsService {
           continue;
         }
         await box.put(
-          fact.id,
+          _rowKey(box, scope, fact.id),
           MemoryFact.fromMap({
             ...fact.toMap(),
             'addedAt': existing.addedAt,
@@ -310,7 +417,7 @@ class MemoryFactsService {
           }).toMap(),
         );
       } else {
-        await box.put(fact.id, fact.toMap());
+        await box.put(_rowKey(box, scope, fact.id), fact.toMap());
       }
       changes++;
     }
@@ -318,14 +425,14 @@ class MemoryFactsService {
     // kapı dışına düşüp sonra geri gelirse reddedilen olgu yeniden
     // yazılmasın. Süresi dolan mezar taşı içeriksiz işarete döner (YENİ-61c).
     final stale = [
-      for (final raw in box.values)
+      for (final raw in _mine(box, scope).values)
         if (raw['derivedKey'] != null &&
             !keep.contains(raw['id']) &&
             !MemoryFact.fromMap(raw).deleted)
           raw['id'],
     ];
     for (final id in stale) {
-      await box.delete(id);
+      await box.delete(_rowKey(box, scope, id as String));
       changes++;
     }
     return changes;
@@ -335,17 +442,19 @@ class MemoryFactsService {
   /// kalıcı silinir (kategori kapalıyken yeniden türetilmez).
   Future<int> removeDerivedWithSensitive(String sensitive) => _serial(() async {
     final box = _box();
-    if (box == null || !box.isOpen) return 0;
+    final scope = _scope();
+    if (box == null || !box.isOpen || scope == null) return 0;
+    await _adoptLegacy(box, scope);
     // YENİ-61c: gizlilik önce. Kapatılan hassas kategorinin reddedilmiş
     // olguları da iz bırakmadan silinir (işarete çevrilmez: anahtar metrik
     // adlarını taşır); kategori yeniden açılırsa reddedilen içgörü dönebilir.
     final ids = [
-      for (final raw in box.values)
+      for (final raw in _mine(box, scope).values)
         if (raw['derivedKey'] != null && raw['sensitive'] == sensitive)
           raw['id'],
     ];
     for (final id in ids) {
-      await box.delete(id);
+      await box.delete(_rowKey(box, scope, id as String));
     }
     return ids.length;
   });
@@ -355,10 +464,12 @@ class MemoryFactsService {
   /// işaretlenir ki aynı içgörü kendiliğinden geri gelmesin.
   Future<int> resetAll() => _serial(() async {
     final box = _box();
-    if (box == null || !box.isOpen) return 0;
+    final scope = _scope();
+    if (box == null || !box.isOpen || scope == null) return 0;
+    await _adoptLegacy(box, scope);
     var n = 0;
-    for (final fact in _activeFacts(box)) {
-      await box.put(fact.id, _tombstone(fact).toMap());
+    for (final fact in _activeFacts(box, scope)) {
+      await box.put(_rowKey(box, scope, fact.id), _tombstone(fact).toMap());
       n++;
     }
     return n;
@@ -374,8 +485,12 @@ class MemoryFactsService {
     return '\n\nUSER MEMORY (long-term facts):\n$lines\n';
   }
 
-  Future<void> _maybeEvict(Box<Map> box, {required String keepId}) async {
-    final active = _activeFacts(box);
+  Future<void> _maybeEvict(
+    Box<Map> box,
+    String scope, {
+    required String keepId,
+  }) async {
+    final active = _activeFacts(box, scope);
     final excess = active.length - maxFacts;
     if (excess <= 0) return;
     // A prior failed eviction may have left overflow. Keep this confirmed
@@ -384,7 +499,7 @@ class MemoryFactsService {
     for (final candidate in candidates.take(excess)) {
       // Not a user rejection: purged after the window, may be derived again.
       await box.put(
-        candidate.id,
+        _rowKey(box, scope, candidate.id),
         _tombstone(candidate).copyWith(evicted: true).toMap(),
       );
     }
@@ -398,6 +513,12 @@ final memoryFactsServiceProvider = Provider<MemoryFactsService>((_) {
 
 final memoryFactsProvider =
     StateNotifierProvider<MemoryFactsNotifier, List<MemoryFact>>((ref) {
+      // YENI-80a: the list and the notifier's pending-delete sets belong to
+      // one account. An account switch rebuilds the notifier, so the facts of
+      // the previous account never stay in memory or on screen.
+      void onScopeChange() => ref.invalidateSelf();
+      ScopeService.changes.addListener(onScopeChange);
+      ref.onDispose(() => ScopeService.changes.removeListener(onScopeChange));
       return MemoryFactsNotifier(ref.read(memoryFactsServiceProvider));
     });
 

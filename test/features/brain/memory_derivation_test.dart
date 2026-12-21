@@ -19,17 +19,27 @@ class _Box extends Fake implements Box<Map> {
   @override
   bool get isOpen => true;
 
+  // YENI-80a: the service keys rows '<scope>::<id>' (guest scope here);
+  // `data` stays keyed by the plain id so the assertions read the same.
+  static String _n(dynamic key) => key.toString().replaceFirst('guest::', '');
+
+  @override
+  Iterable<dynamic> get keys => data.keys.map((k) => 'guest::$k').toList();
+
+  @override
+  bool containsKey(dynamic key) => data.containsKey(_n(key));
+
   @override
   Iterable<Map> get values => data.values.toList();
 
   @override
-  Map? get(dynamic key, {Map? defaultValue}) => data[key] ?? defaultValue;
+  Map? get(dynamic key, {Map? defaultValue}) => data[_n(key)] ?? defaultValue;
 
   @override
-  Future<void> put(dynamic key, Map value) async => data[key as String] = value;
+  Future<void> put(dynamic key, Map value) async => data[_n(key)] = value;
 
   @override
-  Future<void> delete(dynamic key) async => data.remove(key);
+  Future<void> delete(dynamic key) async => data.remove(_n(key));
 }
 
 CrossMetricInsight _ins(
@@ -190,7 +200,7 @@ void main() {
     late MemoryFactsService svc;
     setUp(() {
       box = _Box();
-      svc = MemoryFactsService.forTesting(() => box);
+      svc = MemoryFactsService.forTesting(() => box, legacyOwner: (s) => s);
     });
 
     test('kullanıcı olgularına dokunmaz; yeni olgular yazılır', () async {
@@ -256,28 +266,25 @@ void main() {
       });
     });
 
-    test(
-      'mezar taşı, ilişki geçici olarak kapı dışına düşünce silinmez; '
-      'ilişki geri gelince olgu geri gelmez',
-      () async {
-        await svc.syncDerived(_derive([_ins('sleep', 'mood')]));
-        expect(await svc.delete('derived:sleep__mood'), isTrue);
-        // Aile büyüdü, q kötüleşti → bu taramada kapı dışı.
-        await svc.syncDerived(
-          _derive([
-            _ins(
-              'sleep',
-              'mood',
-              confidence: _lagRes(InsightConfidence.uncertain),
-            ),
-          ]),
-        );
-        expect(box.data.containsKey('derived:sleep__mood'), isTrue);
-        // Sonraki taramada yeniden geçiyor.
-        expect(await svc.syncDerived(_derive([_ins('sleep', 'mood')])), 0);
-        expect(svc.all(), isEmpty);
-      },
-    );
+    test('mezar taşı, ilişki geçici olarak kapı dışına düşünce silinmez; '
+        'ilişki geri gelince olgu geri gelmez', () async {
+      await svc.syncDerived(_derive([_ins('sleep', 'mood')]));
+      expect(await svc.delete('derived:sleep__mood'), isTrue);
+      // Aile büyüdü, q kötüleşti → bu taramada kapı dışı.
+      await svc.syncDerived(
+        _derive([
+          _ins(
+            'sleep',
+            'mood',
+            confidence: _lagRes(InsightConfidence.uncertain),
+          ),
+        ]),
+      );
+      expect(box.data.containsKey('derived:sleep__mood'), isTrue);
+      // Sonraki taramada yeniden geçiyor.
+      expect(await svc.syncDerived(_derive([_ins('sleep', 'mood')])), 0);
+      expect(svc.all(), isEmpty);
+    });
 
     test('kullanıcının sildiği türetilmiş olgu geri gelmez', () async {
       await svc.syncDerived(_derive([_ins('sleep', 'mood')]));
