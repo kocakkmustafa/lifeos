@@ -45,7 +45,7 @@ dependencies:
   hive_ce: ^2.24.0
   hive_ce_flutter: ^2.6.0
   uuid: ^4.7.0
-  supabase_flutter: ^2.18.3
+  supabase_flutter: ^2.18.5
   flutter_secure_storage: ^11.2.0
   # Alt sınır (LIFE-003 bağlamı): Darwin eklentisi 0.4.3'ün altına düşmesin.
   # Kilit dosyasındaki sürüm zaten 0.4.3; yalnız doğrudan bağımlılık olarak sabitlenir.
