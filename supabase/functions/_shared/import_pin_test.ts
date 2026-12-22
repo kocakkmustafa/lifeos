@@ -6,8 +6,8 @@
 // - every function directory has a deno.json;
 // - every function has a deno.lock next to it, also one that imports nothing
 //   remote yet (with --frozen its first remote import fails until it is locked);
-// - every package in a lock has an integrity hash, and the lock names exactly
-//   the versions the imports name;
+// - every package in a lock has an integrity hash, and every remote import of the
+//   function stands in its lock with that version and a package entry;
 // - every function directory has an explicit `verify_jwt = true|false` entry in
 //   supabase/config.toml, and config.toml names no function that does not exist.
 // Needs read access:
@@ -298,6 +298,14 @@ export function lockProblems(lock: Lock, imports: Iterable<string>): string[] {
   for (const spec of new Set(imports)) {
     const version = spec.slice(spec.lastIndexOf("@") + 1);
     if (lock.specifiers?.[spec] !== version) out.push(`${spec} is not locked`);
+    const [registry, name] = [spec.slice(0, 3), spec.slice(4)];
+    const entries = registry === "npm" ? lock.npm : lock.jsr;
+    // A peer choice may follow the version: "name@1.2.3_peer@4.5.6".
+    if (
+      !Object.keys(entries ?? {}).some((k) =>
+        k === name || k.startsWith(`${name}_`)
+      )
+    ) out.push(`${spec} has no package entry`);
   }
   return out;
 }
@@ -346,6 +354,7 @@ Deno.test("the lock reader names a missing hash, a missing package and a URL", (
     const bad of [
       { ...good, npm: { "jose@5.9.6": {} } },
       { ...good, npm: { "jose@5.9.6": { integrity: "sha1-x" } } },
+      { ...good, npm: {} },
       { ...good, specifiers: {} },
       { ...good, specifiers: { [spec]: "5.9.7" } },
       { ...good, remote: { "https://esm.sh/x": "ab" } },

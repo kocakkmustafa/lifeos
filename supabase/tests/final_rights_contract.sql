@@ -32,6 +32,7 @@ CREATE TEMP TABLE _expected (line text PRIMARY KEY) ON COMMIT DROP;
 INSERT INTO _expected (line)
 SELECT btrim(l) FROM regexp_split_to_table($list$
 columns ai_gateway_private.policy service_role=w (singleton)
+columns ai_gateway_private.totals service_role=w (admission_stopped,held_nano_usd,spent_nano_usd)
 columns public.account_deletion_receipts service_role=a (idempotency_key,user_id)
 columns public.account_deletion_receipts service_role=r (completed_at,idempotency_key,tables_processed,user_id,warnings)
 columns public.account_deletion_receipts service_role=w (completed_at,tables_processed,warnings)
@@ -166,7 +167,7 @@ table ai_gateway_private.manual_reviews service_role=ra
 table ai_gateway_private.policy service_role=r
 table ai_gateway_private.requests service_role=rawd
 table ai_gateway_private.terminal_receipts service_role=ra
-table ai_gateway_private.totals service_role=rw
+table ai_gateway_private.totals service_role=r
 table mcp_private.access_log service_role=r
 table mcp_private.snapshots service_role=rd
 table mcp_private.tokens service_role=rd

@@ -110,7 +110,7 @@ Deno.test("REQUIRED_ENV has every function, and each required name is read by it
 
 // What would take a whole body into memory before its size is known.
 const wholeBody =
-  /\b(?:req|request)\s*(?:\.clone\(\)\s*)?\.\s*(?:json|text|arrayBuffer|bytes|blob|formData)\s*\(/;
+  /\b(?:req|request)\s*(?:\.clone\(\)\s*)?\.\s*(?:(?:json|text|arrayBuffer|bytes|blob|formData)\s*\(|body\b(?!\s*\?\.\s*(?:getReader|cancel)\())/;
 
 Deno.test("no function reads a request body except through a capped reader", async () => {
   for (const fn of Object.keys(REQUIRED_ENV)) {
@@ -126,7 +126,30 @@ Deno.test("no function reads a request body except through a capped reader", asy
   assert(
     wholeBody.test("await req.json()") &&
       wholeBody.test("request.clone().text()") &&
+      wholeBody.test("await new Response(req.body).text()") &&
+      !wholeBody.test("await req.body?.cancel()") &&
       !wholeBody.test("await res.json()"),
     "the pattern itself",
   );
+});
+
+Deno.test("functions/README.md names per route exactly what the route needs", async () => {
+  const readme = await Deno.readTextFile(new URL("README.md", functionsDir));
+  // Set by the platform for every function, or said above the table.
+  const given = ["SUPABASE_URL"];
+  for (const { fn, route, names } of cases) {
+    const label = route === "verify" ? `${fn}/verify` : fn;
+    const row = readme.split("\n").find((line) =>
+      line.startsWith(`| \`${label}\` |`) && line.split("|").length === 4
+    );
+    assert(row, `no row for ${label}`);
+    // What stands after "nothing" is not a condition for the start.
+    const need = row.split("|")[2].split("nothing")[0];
+    const listed = [...need.matchAll(/`([A-Z][A-Z0-9_]+)`/g)].map((m) => m[1]);
+    const wanted = names.filter((n) => !given.includes(n));
+    assert(
+      listed.sort().join() === [...wanted].sort().join(),
+      `${label}: README lists ${listed}, the code needs ${wanted}`,
+    );
+  }
 });

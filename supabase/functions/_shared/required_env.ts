@@ -4,8 +4,8 @@
 // route. A value that is missing or blank answers every request with 503 before
 // the caller, the body or a store is looked at. There is no built-in default
 // for any of these names: a default would make a test deployment act with the
-// identity of the live app. The stores send a notification again after a 503,
-// so nothing is lost while a value is being entered.
+// identity of the live app. Set the names BEFORE the deploy: a store repeats a
+// notification after a 503 only for a limited time.
 //
 // Checked once, when the function starts, because the entry points read their
 // values once as well. The log line carries names only, never a value.
@@ -46,8 +46,8 @@ export const REQUIRED_ENV = {
     ],
   },
   "delete-account": { main: ["SUPABASE_URL", "SUPABASE_ANON_KEY"] },
-  // Without ANTHROPIC_API_KEY the gateway answers no model request, but an
-  // account can still read and withdraw its consent (transport.ts).
+  // Without ANTHROPIC_API_KEY the gateway answers no model request and shows no
+  // policy, but an account can still give and withdraw its consent (handler.ts).
   "ai-gateway": { main: ["SUPABASE_URL"] },
   "mcp": { main: ["SUPABASE_URL"] },
 } as const satisfies Record<

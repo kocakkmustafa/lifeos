@@ -36,7 +36,8 @@ fonksiyon veritabanında varsa. Aynı kanıt CI'da "Gate extras · sql" işinde 
 
 ### İşlev denemesi
 
-Hiçbir sağlayıcı anahtarı verilmez (`--env-file` boş bir dosyadır; `supabase/functions/.env` okunmaz); beklenen yanıt
+Hiçbir sağlayıcı anahtarı verilmez (`--env-file` yalnız uydurma değerler taşır, çünkü ayarı eksik işlev 503 ile kapalı
+kalır; `supabase/functions/.env` okunmaz); beklenen yanıt
 belgelenmiş reddir (`store_api_failed`, `provider_unconfigured`). Başarılı mağaza doğrulaması, geçerli Apple/Google
 imzası ve model yanıtı bu yüzden yerelde denenmez.
 
@@ -49,7 +50,7 @@ yalnız bu iki porttur. Bu ikisi için platformun `verify_jwt` denetimiyle işle
 
 - Yetki matrisinin doğru olduğunu: şema dökümü yalnız iki tur arasında karşılaştırılır, onaylı bir listeyle değil.
 - İstemci rollerinin HTTP düzeyindeki yetkilerini (`tool/api_contract_check.sh` ayrı koşar) ve başarılı bir mağaza yazmasını.
-- Google push imzasını: `RTDN_PUSH_*` ayarı olmadığı için her çağrı daha imza okunmadan reddedilir.
+- Google push imzasını: `RTDN_PUSH_*` uydurma olduğu için her çağrı daha imza okunmadan reddedilir.
 - Canlıyla eşitliği. Aynı project_id ve portlar her çalışma ağacında ortaktır; aynı anda tek oturum kullanır.
 
 ### Fonksiyon hakları

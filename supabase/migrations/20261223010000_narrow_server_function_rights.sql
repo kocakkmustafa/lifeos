@@ -39,9 +39,9 @@ grant insert (idempotency_key, user_id) on public.account_deletion_receipts to s
 grant update (completed_at, tables_processed, warnings) on public.account_deletion_receipts to service_role;
 
 -- 4. External access: mcp_resolve and mcp_log run with the owner's rights. The
---    job role reads the log for admin_health_summary and may only read and
---    remove ended tokens and snapshots; it cannot create a token, widen a scope
---    or change a log line.
+--    job role reads the log for admin_health_summary. It cannot create a token,
+--    widen or revive one, or change a log line. It may still read and delete
+--    tokens and snapshots, for a clean-up of ended ones.
 revoke insert, update, delete on mcp_private.access_log from service_role;
 revoke all on sequence mcp_private.access_log_id_seq from service_role;
 revoke insert, update on mcp_private.tokens, mcp_private.snapshots from service_role;
@@ -49,7 +49,11 @@ revoke insert, update on mcp_private.tokens, mcp_private.snapshots from service_
 -- 5. The gateway's policy (on or off, prices, limits, budget) is set by the
 --    database owner. The gateway reads it and locks its single row, and a row
 --    lock asks for UPDATE on at least one column: `singleton`, which can hold
---    nothing but true. The single row of totals is counted, never made or removed.
+--    nothing but true (such an update still gives the policy a new version). The
+--    single row of totals is counted in its three amounts by RPCs that run with
+--    the caller's rights, so the role can set those, but never make or remove it.
 revoke insert, update, delete on ai_gateway_private.policy from service_role;
 grant update (singleton) on ai_gateway_private.policy to service_role;
-revoke insert, delete on ai_gateway_private.totals from service_role;
+revoke insert, update, delete on ai_gateway_private.totals from service_role;
+grant update (held_nano_usd, spent_nano_usd, admission_stopped)
+  on ai_gateway_private.totals to service_role;

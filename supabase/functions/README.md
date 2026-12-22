@@ -77,7 +77,9 @@ request with `503 {"error":"unavailable"}` and logs the missing names, never a
 value. `_shared/required_env.ts` holds the list per function and route. None of
 those names has a built-in default, so a test deployment never acts with the
 identity of the live app. A secret entered later counts from the next start of
-the function. Needed for:
+the function. Enter the names **before** the deploy (compare
+`supabase secrets list`, names only, with this table): a store repeats a
+notification after a 503 only for a limited time. Needed for:
 
 | Route | Needs, besides `SUPABASE_URL` and the service key |
 |---|---|
@@ -86,7 +88,7 @@ the function. Needed for:
 | `google-rtdn` | `GOOGLE_PLAY_PACKAGE_NAME`, `GOOGLE_PLAY_SERVICE_ACCOUNT_KEY`, `RTDN_PUSH_AUDIENCE`, `RTDN_PUSH_SA_EMAIL` |
 | `google-rtdn/verify` | `GOOGLE_PLAY_PACKAGE_NAME`, `GOOGLE_PLAY_SERVICE_ACCOUNT_KEY` |
 | `delete-account` | `SUPABASE_ANON_KEY` |
-| `ai-gateway` | nothing to start; without `ANTHROPIC_API_KEY` it answers no model request, consent can still be read and withdrawn |
+| `ai-gateway` | nothing to start; without `ANTHROPIC_API_KEY` it answers no model request and shows no policy, consent can still be given and withdrawn |
 | `mcp` | nothing more |
 
 Optional, and closed on that point when empty: `APPLE_ALLOWED_ENVIRONMENTS`
@@ -326,10 +328,23 @@ The table rights the functions no longer need are gone since slice 4 (L2-110,
 migration `20261223010000`): the job role has no direct access to the tables of
 an account, to `webhook_events` or to `subscriptions` (except the seven columns
 `ai_gateway_reserve` reads), writes a deletion receipt only once, and cannot
-change the gateway policy or an external access token. **This migration comes
-last:** deploy the functions first; a version from before the RPCs still uses
-the tables and would be refused. To deploy such a version again, run
-`supabase/rollbacks/20261223010000_narrow_server_function_rights.sql` first.
+change a value of the gateway policy or an external access token.
+
+Order for a project that still runs older functions. `supabase db push` applies
+every pending file at once, so it does not fit here; apply the files one by one
+and record each version.
+1. Migrations up to `20261223000000`.
+2. The secrets of the table above, for the functions that will be deployed.
+3. Deploy the functions, one call each to see that they answer. `ai-gateway` and
+   `mcp` carry a lock file for the first time: deploy one of them first.
+4. `20261223010000`. A version from before the RPCs still uses the tables and is
+   refused from here on.
+
+Way back to such a version: first
+`supabase/rollbacks/20261223010000_narrow_server_function_rights.sql`, then the
+old function. The migration stays recorded as applied, so no later push narrows
+the rights again: once the new functions are back, run the migration file itself
+once more (it can be repeated).
 `wideKeyReason` in `authority.json` says why each function needs the key.
 
 Deploy order for the delete-account slice: first the migration
@@ -387,7 +402,7 @@ What the table is not:
   function is meant to do; it does not enforce it at the database. For
   delete-account the narrow `SECURITY DEFINER` RPC now replaces direct table
   access, the store functions have theirs, and migration `20261223010000` took
-  the unused table rights away; per-function database roles remain open work (LIFE-192 decision A). Per-function `sb_secret_…` keys would separate rotation only:
+  the unused table rights away; database roles per function are a separate step (LIFE-192 decision A). Per-function `sb_secret_…` keys would separate rotation only:
   the docs map every secret key to the built-in `service_role` role
   ("Secret keys authorize access to your project's data through the built-in
   `service_role` Postgres role.", api-keys page).
@@ -548,7 +563,8 @@ Three test files make real calls with `sb_secret_…` keys against the local sta
 `delete-account/supabase_secret_key_local_test.ts` and
 `google-rtdn/subscription_write_local_test.ts` (LIFE-192 3b: the old PostgREST
 subscription write and `store_subscription_write` on twin rows give the same
-rows and answers; needs migration `20261216800000` on the stack). Without the three names
+rows and answers; needs migration `20261216800000` on the stack and not yet
+`20261223010000`, see its header). Without the three names
 below the tests are reported as ignored, so the commands above stay as they are.
 They create one disposable account on the local stack and remove it again.
 `_shared/local_stack.ts` refuses any URL that is not plain http on `127.0.0.1` or

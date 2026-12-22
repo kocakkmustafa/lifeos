@@ -18,7 +18,7 @@ export function completeEnv(
     if (only && route !== only) continue;
     for (const name of names) env[name] = "synthetic";
   }
-  env.SUPABASE_URL = "https://local.invalid";
+  env.SUPABASE_URL = "https://synthetic.invalid";
   return env;
 }
 

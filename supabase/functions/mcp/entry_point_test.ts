@@ -2,6 +2,7 @@
 // (503) while a value is missing, and with all of them it goes on to its own
 // checks.
 import { completeEnv, expectAnswers } from "../_shared/entry_point_check.ts";
+import { LEGACY_KEY_NAME } from "../_shared/service_key.ts";
 
 Deno.test("mcp: closed without its environment", () =>
   expectAnswers({}, () => import("./index.ts?empty"), {
@@ -12,3 +13,12 @@ Deno.test("mcp: a complete environment opens it to its own checks", () =>
   expectAnswers(completeEnv("mcp"), () => import("./index.ts?complete"), {
     main: { path: "/mcp", status: 401 },
   }));
+
+Deno.test("mcp: a blank service key keeps it closed", () =>
+  expectAnswers(
+    { ...completeEnv("mcp"), [LEGACY_KEY_NAME]: "  " },
+    () => import("./index.ts?blank"),
+    {
+      main: { path: "/mcp", status: 503 },
+    },
+  ));

@@ -8,7 +8,10 @@
 //   deno test --frozen --no-prompt --allow-net=127.0.0.1:3110 \
 //     --allow-env=LIFEOS_LOCAL_API_URL,LIFEOS_LOCAL_SECRET_KEY,LIFEOS_LOCAL_PUBLISHABLE_KEY \
 //     --config supabase/functions/google-rtdn/deno.json supabase/functions/google-rtdn/subscription_write_local_test.ts
-// Needs migration 20261216800000 applied to the local stack. The hosted
+// Needs migration 20261216800000 applied to the local stack, and NOT yet
+// 20261223010000 (L2-110): the old write and the fixtures use the table
+// directly. `supabase db reset --local --version 20261223000000` gives that
+// state; a plain reset afterwards brings the stack back. The hosted
 // platform is never contacted (readLocalStack refuses any non-local URL).
 import { createClient } from "npm:@supabase/supabase-js@2.45.4";
 import {

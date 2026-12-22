@@ -44,19 +44,30 @@ BEGIN
   PERFORM pg_temp.refused($s$DELETE FROM public.account_deletion_receipts$s$);
 END
 $receipt$;
-\echo 'PASS receipt: written once, completed once, never moved to another account or removed'
+\echo 'PASS receipt: written and completed, never moved to another account or removed'
 
--- The gateway reads its policy, locks it and counts; it cannot change it.
+-- The gateway reads its policy, locks it, reserves and counts; it cannot change
+-- a value of the policy. Reserving also reads the plan of the account.
 DO $gateway$
-DECLARE answer jsonb;
+DECLARE
+  answer jsonb;
+  who uuid := 'a1100000-0000-4000-8000-000000000001';
+  request uuid := 'a1100000-0000-4000-8000-000000000021';
+  held bigint;
+  spent bigint;
 BEGIN
   IF public.ai_gateway_policy() IS NULL THEN RAISE EXCEPTION 'the policy cannot be read'; END IF;
   PERFORM 1 FROM ai_gateway_private.policy WHERE singleton FOR UPDATE;
-  -- Consent and plan decide the answer; a missing right would be an error here.
-  answer := public.ai_gateway_reserve('a1100000-0000-4000-8000-000000000001', 'a1100000-0000-4000-8000-000000000011',
-    'a1100000-0000-4000-8000-000000000021', repeat('a', 64),
-    (public.ai_gateway_policy() ->> 'version')::uuid, 'brain_answer');
-  IF answer IS NULL THEN RAISE EXCEPTION 'reserve gave no answer'; END IF;
+  SELECT held_nano_usd, spent_nano_usd INTO held, spent FROM ai_gateway_private.totals;
+  answer := public.ai_gateway_reserve(who, 'a1100000-0000-4000-8000-000000000011', request, repeat('a', 64),
+    (public.ai_gateway_policy() ->> 'version')::uuid, 'ask');
+  IF answer ->> 'outcome' IS DISTINCT FROM 'reserved' THEN RAISE EXCEPTION 'reserve: %', answer; END IF;
+  IF NOT public.ai_gateway_settle_usage(who, request, (answer ->> 'lease')::uuid,
+      '{"inputTokens": 10, "outputTokens": 10}') THEN
+    RAISE EXCEPTION 'a reserved request cannot be settled';
+  END IF;
+  PERFORM 1 FROM ai_gateway_private.totals WHERE held_nano_usd = held AND spent_nano_usd > spent;
+  IF NOT FOUND THEN RAISE EXCEPTION 'the use was not counted'; END IF;
 
   PERFORM pg_temp.refused('UPDATE ai_gateway_private.policy SET enabled = true');
   PERFORM pg_temp.refused('UPDATE ai_gateway_private.policy SET total_budget_nano_usd = 1');
@@ -65,7 +76,7 @@ BEGIN
   PERFORM pg_temp.refused('INSERT INTO ai_gateway_private.totals (singleton) VALUES (true)');
 END
 $gateway$;
-\echo 'PASS gateway: reads, locks and counts, but cannot switch itself on or raise its budget'
+\echo 'PASS gateway: reserves, settles and counts, but changes no value of its policy'
 
 -- External access: no token made, widened or revived, no log line changed.
 DO $access$

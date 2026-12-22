@@ -26,4 +26,5 @@ grant insert, update on mcp_private.tokens, mcp_private.snapshots to service_rol
 
 revoke update (singleton) on ai_gateway_private.policy from service_role;
 grant insert, update, delete on ai_gateway_private.policy to service_role;
-grant insert, delete on ai_gateway_private.totals to service_role;
+revoke update on ai_gateway_private.totals from service_role;
+grant insert, update, delete on ai_gateway_private.totals to service_role;
