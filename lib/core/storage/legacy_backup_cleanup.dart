@@ -39,15 +39,26 @@ final class LegacyBackupDeletionConsent {
 }
 
 abstract final class LegacyBackupCleanup {
-  /// Yönetilen yedek klasöründeki (bağlantı izlenmeden) düz dosyaları sayar.
+  /// Yönetilen yedek klasöründeki (bağlantı izlenmeden) düz dosyaları ve eski
+  /// sürümün kenara aldığı düz veri tabanını (L2-026) sayar.
   /// Hiçbir şeyi değiştirmez. Mobil olmayan ortamda ve klasör yoksa boştur.
   static Future<LegacyBackupSummary> scan({Directory? documentsDir}) async {
     final root = await _root(documentsDir);
     if (root == null) return LegacyBackupSummary.none;
-    final type = await FileSystemEntity.type(root.path, followLinks: false);
-    if (type != FileSystemEntityType.directory) return LegacyBackupSummary.none;
     var count = 0;
     var bytes = 0;
+    final copy = BackupLifecycle.openDatabaseCopy(root.parent);
+    if (await FileSystemEntity.type(copy.path, followLinks: false) ==
+        FileSystemEntityType.file) {
+      count++;
+      try {
+        bytes += await copy.length();
+      } catch (_) {}
+    }
+    final type = await FileSystemEntity.type(root.path, followLinks: false);
+    if (type != FileSystemEntityType.directory) {
+      return LegacyBackupSummary(fileCount: count, bytes: bytes);
+    }
     try {
       await for (final entity in root.list(
         recursive: true,

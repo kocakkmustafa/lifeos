@@ -9,7 +9,6 @@ import 'package:path/path.dart' as p;
 import 'package:sqlite3/sqlite3.dart';
 
 import 'package:lifeos/core/database/encryption_key_manager.dart';
-import 'package:lifeos/core/database/encrypted_db_migrator.dart';
 import 'package:lifeos/core/database/db_instance_guard.dart';
 import 'package:lifeos/core/database/encrypted_migration_guard.dart';
 import 'package:lifeos/core/database/finance_rollback_point.dart';
@@ -17,6 +16,7 @@ import 'package:lifeos/core/database/sqlcipher_key_escape.dart';
 import 'package:lifeos/core/security/local_data_key_missing.dart';
 
 import 'package:lifeos/core/error/error_handler.dart';
+import 'package:lifeos/core/migration/migration_orchestrator.dart';
 
 /// Current Drift schema version (AppDatabase.schemaVersion); lives here so the
 /// pre-open migration guard can know the target without importing Drift.
@@ -90,7 +90,6 @@ Future<QueryExecutor> _openDatabaseWithRetry(
     attempts++;
     try {
       final dbFolder = await getApplicationDocumentsDirectory();
-      final plaintextFile = File(p.join(dbFolder.path, 'lifeos_drift.sqlite'));
       final encryptedFile = File(
         p.join(dbFolder.path, FinanceRollbackPoint.mainFileName),
       );
@@ -102,13 +101,10 @@ Future<QueryExecutor> _openDatabaseWithRetry(
             encryptedFile.existsSync() && encryptedFile.lengthSync() > 0,
       );
 
-      // 2. Perform plaintext → encrypted migration if needed
-      final migrator = EncryptedDbMigrator(
-        plaintextFile: plaintextFile,
-        encryptedFile: encryptedFile,
-        encryptionKey: key,
-      );
-      await migrator.migrateIfNeeded();
+      // 2. Plaintext → encrypted migration if the start has not done it yet.
+      // L2-026: the same verified run as at the start; it leaves no readable
+      // copy behind.
+      await MigrationOrchestrator.ensureMigrated();
 
       // 2b. lifeos-03: before the v22 finance owner migration first runs,
       // take and verify an encrypted rollback point with no connection open.

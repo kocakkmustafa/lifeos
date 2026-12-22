@@ -68,12 +68,13 @@ class _LegacyBackupCardState extends ConsumerState<LegacyBackupCard> {
     );
     if (ok != true || !mounted) return;
     setState(() => _busy = true);
+    // Silme sürerken ekran kapanabilir: afiş yine tazelensin.
+    final container = ProviderScope.containerOf(context, listen: false);
     try {
       await ref
           .read(legacyBackupGatewayProvider)
           .deleteWithConsent(const LegacyBackupDeletionConsent.userConfirmed());
       if (!mounted) return;
-      ref.invalidate(legacyBackupNoticeProvider);
       setState(() {
         _summary = LegacyBackupSummary.none;
         _busy = false;
@@ -89,6 +90,8 @@ class _LegacyBackupCardState extends ConsumerState<LegacyBackupCard> {
       ).showSnackBar(SnackBar(content: Text(l10n.xferLegacyDeleteFailed)));
       // Bir kısmı silinmiş olabilir: kart kalan sayıyı göstersin.
       await _load();
+    } finally {
+      container.invalidate(legacyBackupNoticeProvider);
     }
   }
 

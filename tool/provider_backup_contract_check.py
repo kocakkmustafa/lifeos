@@ -6,7 +6,7 @@ import sys
 import xml.etree.ElementTree as ET
 
 ANDROID = "http://schemas.android.com/apk/res/android"
-REQUIRED_DOMAINS = {"database", "sharedpref", "file"}
+REQUIRED_DOMAINS = {"database", "sharedpref", "file", "root", "external"}
 
 
 def fail(message: str) -> None:

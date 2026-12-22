@@ -12,8 +12,10 @@ import 'package:lifeos/core/storage/backup_lifecycle.dart';
 /// protected app).
 ///
 /// iOS marks the folder with `NSURLIsExcludedFromBackupKey`; files inside
-/// inherit it. Android needs nothing here: `allowBackup="false"` and the XML
-/// rules already close the app's backup (AndroidManifest.xml).
+/// inherit it. L2-026: the readable main database of versions before the
+/// encryption, and the copy they set aside, get the same flag. Android needs
+/// nothing here: `allowBackup="false"` and the XML rules, which leave out every
+/// storage area of the app, close backup and device transfer.
 ///
 /// This does NOT delete anything and does NOT change what is written. It only
 /// sets a flag. Old iCloud backups taken before the flag cannot be reached
@@ -29,6 +31,14 @@ class BackupExclusion {
   @visibleForTesting
   static MethodChannel get debugChannel => _channel;
 
+  /// Readable files next to the folder (see AppDelegate.swift, same list).
+  static const List<String> _openDatabaseFiles = [
+    'lifeos_drift.sqlite',
+    'lifeos_drift.sqlite-wal',
+    'lifeos_drift.sqlite-shm',
+    'lifeos_drift.sqlite.backup',
+  ];
+
   static bool _isIos(String? operatingSystem) =>
       (operatingSystem ?? Platform.operatingSystem) == 'ios';
 
@@ -43,15 +53,22 @@ class BackupExclusion {
     if (!_isIos(operatingSystem)) return true;
     final root = BackupLifecycle.managedDirectory(documents);
     if (p.basename(root.path) != 'lifeos_backups') return false;
+    var done = await _exclude(root.path, FileSystemEntityType.directory);
+    for (final name in _openDatabaseFiles) {
+      final path = p.join(documents.path, name);
+      done = await _exclude(path, FileSystemEntityType.file) && done;
+    }
+    return done;
+  }
+
+  static Future<bool> _exclude(String path, FileSystemEntityType kind) async {
     try {
       // Never follow a substituted link out of Documents.
-      final type = await FileSystemEntity.type(root.path, followLinks: false);
+      final type = await FileSystemEntity.type(path, followLinks: false);
       if (type == FileSystemEntityType.notFound) return true;
-      if (type != FileSystemEntityType.directory) return false;
-      final ok = await _channel.invokeMethod<bool>('exclude', {
-        'path': root.path,
-      });
-      return ok == true;
+      if (type != kind) return false;
+      return await _channel.invokeMethod<bool>('exclude', {'path': path}) ==
+          true;
     } on PlatformException catch (error) {
       debugPrint('[BackupExclusion] iOS refused: ${error.code}');
       return false;

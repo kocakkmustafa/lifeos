@@ -6,6 +6,7 @@ import 'package:lifeos/core/services/scope_service.dart';
 import 'package:lifeos/core/storage/backup_lifecycle.dart';
 import 'package:lifeos/core/storage/hive_service.dart';
 import 'package:lifeos/core/storage/legacy_backup_cleanup.dart';
+import 'package:lifeos/core/storage/legacy_backup_keep.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/shared/design/tokens.dart';
 
@@ -35,41 +36,6 @@ final legacyBackupGatewayProvider = Provider<LegacyBackupGateway>(
   (ref) => const RealLegacyBackupGateway(),
 );
 
-/// L2-026: "Şimdilik kalsın" kararı. Kararı verenin kendi alanında durur
-/// (hesap silinince gider), başka hesap adına konuşmaz ve [period] dolunca
-/// biter. O günden beri bu telefondan bir hesap silindiyse de biter: kalan
-/// dosyalar artık silinen kişinin olabilir, kalan kişiye yeniden sorulur.
-abstract final class LegacyBackupKeep {
-  static const String metaKey = 'legacyBackupKeep';
-  static const Duration period = Duration(days: 30);
-
-  static int _scopeCount() {
-    final scopes = HiveService.readAppMeta()?['scopes'];
-    return scopes is Map ? scopes.length : 0;
-  }
-
-  static bool isActive(DateTime now) {
-    final record = HiveService.readScopedMeta()[metaKey];
-    if (record is! Map) return false;
-    final at = record['atMs'];
-    final scopes = record['scopes'];
-    if (at is! int || scopes is! int) return false;
-    final age = now.millisecondsSinceEpoch - at;
-    // Saat geri alınmışsa karar geçersiz: sormak susmaktan güvenlidir.
-    return age >= 0 && age < period.inMilliseconds && _scopeCount() >= scopes;
-  }
-
-  static Future<void> record(DateTime now) async {
-    // İlk kayıt bu alanı kendisi açar; sayı onu da içersin.
-    if (HiveService.readScopedMeta().isEmpty) {
-      await HiveService.updateScopedMeta({metaKey: null});
-    }
-    await HiveService.updateScopedMeta({
-      metaKey: {'atMs': now.millisecondsSinceEpoch, 'scopes': _scopeCount()},
-    });
-  }
-}
-
 /// Uygulama kabuğunun göstereceği eski açık yedekler; karar verilmişse boş.
 /// Hesap değişince ve bir silme bitince yeniden bakılır.
 final legacyBackupNoticeProvider = FutureProvider<LegacyBackupSummary>((
@@ -86,20 +52,30 @@ final legacyBackupNoticeProvider = FutureProvider<LegacyBackupSummary>((
   try {
     // Önce tarama: karar "kalsın" olsa da klasör cihaz yedeği dışında kalır.
     final summary = await ref.read(legacyBackupGatewayProvider).scan();
-    return LegacyBackupKeep.isActive(DateTime.now())
-        ? LegacyBackupSummary.none
-        : summary;
+    return !summary.isEmpty && _kept() ? LegacyBackupSummary.none : summary;
   } catch (_) {
     return LegacyBackupSummary.none;
   }
 });
+
+/// Karar okunamıyorsa karar yok sayılır: sormak susmaktan güvenlidir.
+bool _kept() {
+  try {
+    return LegacyBackupKeep.isActive(
+      HiveService.readScopedMeta(),
+      DateTime.now(),
+    );
+  } catch (_) {
+    return false;
+  }
+}
 
 /// Kullanıcı "Şimdilik kalsın" dedi.
 Future<void> keepLegacyBackups(WidgetRef ref) async {
   // Kaydı beklerken ekran kapanabilir: kap önce alınır.
   final container = ProviderScope.containerOf(ref.context, listen: false);
   try {
-    await LegacyBackupKeep.record(DateTime.now());
+    await HiveService.updateScopedMeta(LegacyBackupKeep.record(DateTime.now()));
   } catch (_) {
     // Kayıt yazılamadı: sonraki bakışta yeniden sorulur, hiçbir şey silinmez.
   }
@@ -124,7 +100,8 @@ class LegacyBackupBanner extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context)!;
     final palette = LifePalette.of(context);
-    final body = l10n.xferLegacyBody(summary.fileCount);
+    final body =
+        '${l10n.xferLegacyBody(summary.fileCount)} ${l10n.xferLegacyShared}';
     final button = TextButton.styleFrom(foregroundColor: palette.onAccent);
     return Semantics(
       container: true,

@@ -142,12 +142,19 @@ abstract final class BackupLifecycle {
   static Directory managedDirectory(Directory documents) =>
       Directory(p.join(documents.path, 'lifeos_backups'));
 
+  /// L2-026: readable main database that older versions set aside after its
+  /// rows had been copied into the encrypted one.
+  static File openDatabaseCopy(Directory documents) =>
+      File(p.join(documents.path, 'lifeos_drift.sqlite.backup'));
+
   /// Only mobile exports belong to the app. macOS output is an explicit user
   /// file in Documents/Downloads/HOME and is never selected for deletion.
   /// An injected directory lets tests exercise cleanup without a mobile host.
   static Future<void> deleteManagedFiles({Directory? documentsDir}) async {
     if (documentsDir == null && !Platform.isIOS && !Platform.isAndroid) return;
     final documents = documentsDir ?? await getApplicationDocumentsDirectory();
+    final copy = openDatabaseCopy(documents);
+    if (await FileSystemEntity.isFile(copy.path)) await copy.delete();
     final root = managedDirectory(documents);
     final type = await FileSystemEntity.type(root.path, followLinks: false);
     if (type == FileSystemEntityType.notFound) return;

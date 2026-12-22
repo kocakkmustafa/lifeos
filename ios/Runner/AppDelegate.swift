@@ -323,8 +323,9 @@ struct LifeOSAppShortcuts: AppShortcutsProvider {
 /// LIFE-142 — `Documents/lifeos_backups` içindeki düz JSON yedekler iPhone'un
 /// iCloud/bilgisayar yedeğine girmesin diye klasörü yedekten hariç işaretler
 /// (`isExcludedFromBackup`; içindeki dosyalar da hariç sayılır). Yalnız bu
-/// bayrağı koyar/okur: dosya yazmaz, silmez, taşımaz. Yol yalnız `lifeos_backups`
-/// adlı, Documents'ın doğrudan altındaki gerçek klasör olabilir.
+/// bayrağı koyar/okur: dosya yazmaz, silmez, taşımaz. Yol yalnız Documents'ın
+/// doğrudan altındaki gerçek `lifeos_backups` klasörü ya da (L2-026) şifreleme
+/// öncesi sürümün veri tabanı dosyaları olabilir (`backup_exclusion.dart`).
 private final class BackupExclusionBridge: NSObject, FlutterPlugin {
   static func register(with registrar: FlutterPluginRegistrar) {
     let channel = FlutterMethodChannel(
@@ -339,7 +340,7 @@ private final class BackupExclusionBridge: NSObject, FlutterPlugin {
     }
     guard let args = call.arguments as? [String: Any],
       let path = args["path"] as? String,
-      var url = Self.managedFolder(path)
+      var url = Self.managedItem(path)
     else {
       result(FlutterError(code: "invalid_path", message: nil, details: nil))
       return
@@ -359,21 +360,28 @@ private final class BackupExclusionBridge: NSObject, FlutterPlugin {
     }
   }
 
-  /// Documents/lifeos_backups, gerçek klasör (bağlantı değil); başka yol reddedilir.
-  private static func managedFolder(_ path: String) -> URL? {
+  private static let openDatabaseFiles: Set<String> = [
+    "lifeos_drift.sqlite", "lifeos_drift.sqlite-wal", "lifeos_drift.sqlite-shm",
+    "lifeos_drift.sqlite.backup",
+  ]
+
+  /// Gerçek klasör ya da dosya (bağlantı değil); başka yol reddedilir.
+  private static func managedItem(_ path: String) -> URL? {
     guard
       let documents = FileManager.default.urls(
         for: .documentDirectory, in: .userDomainMask
       ).first
     else { return nil }
-    let url = URL(fileURLWithPath: path, isDirectory: true)
-    guard url.lastPathComponent == "lifeos_backups",
+    let name = (path as NSString).lastPathComponent
+    let isFolder = name == "lifeos_backups"
+    let url = URL(fileURLWithPath: path, isDirectory: isFolder)
+    guard isFolder || openDatabaseFiles.contains(name),
       url.deletingLastPathComponent().resolvingSymlinksInPath().path
         == documents.resolvingSymlinksInPath().path
     else { return nil }
     var isDir: ObjCBool = false
     guard FileManager.default.fileExists(atPath: url.path, isDirectory: &isDir),
-      isDir.boolValue,
+      isDir.boolValue == isFolder,
       (try? FileManager.default.destinationOfSymbolicLink(atPath: url.path)) == nil
     else { return nil }
     return url
