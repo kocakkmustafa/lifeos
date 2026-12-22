@@ -71,6 +71,10 @@ final consentRemoteProvider = Provider<ConsentRemote>(
   (ref) => const DisabledConsentRemote(),
 );
 
+/// Kararların sunucudaki kaydı. Varsayılan yok; gerçeği
+/// `lib/app/di/consent_providers.dart`ta takılır.
+final consentDecisionsProvider = Provider<ConsentDecisions?>((ref) => null);
+
 /// İzin sonuçları. Varsayılan yalnız çökme raporu etkisini yapar; sağlık ve
 /// dış erişim etkileri `lib/app/di/consent_providers.dart`ta takılır.
 final consentEffectsProvider = Provider<ConsentEffects>(
@@ -82,6 +86,7 @@ final consentServiceProvider = Provider<ConsentService>((ref) {
     store: ref.watch(consentStoreProvider),
     remote: ref.watch(consentRemoteProvider),
     effects: ref.watch(consentEffectsProvider),
+    decisions: ref.watch(consentDecisionsProvider),
     accountId: () => ref.read(consentAccountIdProvider),
     onSnapshot: (s) => ref.read(consentSnapshotProvider.notifier).replace(s),
   );
