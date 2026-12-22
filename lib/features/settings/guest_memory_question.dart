@@ -27,13 +27,21 @@ class GuestMemoryQuestion extends ConsumerStatefulWidget {
 class _GuestMemoryQuestionState extends ConsumerState<GuestMemoryQuestion> {
   bool _open = false;
 
+  /// Answered in this run. An answer that could not be stored must not bring
+  /// the question back at once; it returns at the next start.
+  String? _answeredScope;
+
   Future<void> _ask(GuestMemoryOffer offer) async {
     if (_open || !mounted || offer.scope != ScopeService.currentScope()) return;
     _open = true;
     try {
-      await askGuestMemory(context, ref, offer);
+      if (await askGuestMemory(context, ref, offer)) {
+        _answeredScope = offer.scope;
+      }
     } finally {
       _open = false;
+      // An offer for the next account may have arrived meanwhile.
+      if (mounted) setState(() {});
     }
   }
 
@@ -42,15 +50,20 @@ class _GuestMemoryQuestionState extends ConsumerState<GuestMemoryQuestion> {
     final offer = ref.watch(guestMemoryOfferProvider).value;
     // Not over the sign-in page: closing that page would close the question.
     final onTop = ModalRoute.isCurrentOf(context) ?? true;
-    if (offer != null && !offer.answered && onTop && !_open) {
+    if (offer != null &&
+        !offer.answered &&
+        offer.scope != _answeredScope &&
+        onTop &&
+        !_open) {
       WidgetsBinding.instance.addPostFrameCallback((_) => _ask(offer));
     }
     return const SizedBox.shrink();
   }
 }
 
-/// Shows the question for [offer] and carries the answer out.
-Future<void> askGuestMemory(
+/// Shows the question for [offer] and carries the answer out. False: the
+/// account changed meanwhile, nothing was answered.
+Future<bool> askGuestMemory(
   BuildContext context,
   WidgetRef ref,
   GuestMemoryOffer offer,
@@ -76,9 +89,13 @@ Future<void> askGuestMemory(
   } finally {
     ScopeService.changes.removeListener(onAccountChange);
   }
-  if (offer.scope != ScopeService.currentScope()) return;
-  if (yes != true) return move.decline(offer.scope);
-  _tell(messenger, l10n, await move.accept(offer.scope));
+  if (offer.scope != ScopeService.currentScope()) return false;
+  if (yes == true) {
+    _tell(messenger, l10n, await move.accept(offer.scope));
+  } else {
+    await move.decline(offer.scope);
+  }
+  return true;
 }
 
 void _tell(
