@@ -33,6 +33,11 @@ class _ReadOnlyRoutines implements RoutineRepository {
       throw StateError('Unexpected write: ${invocation.memberName}');
 }
 
+class _FailingRoutines implements RoutineRepository {
+  @override
+  dynamic noSuchMethod(Invocation invocation) => throw StateError('no write');
+}
+
 Widget _app(
   Widget home, {
   RoutineRepository? routines,
@@ -172,6 +177,25 @@ void main() {
     expect(find.byIcon(Icons.flag), findsNothing);
     expect(find.text(tr.templatesUseCta), findsNothing);
     expect(find.text(tr.templatesCustomizeFirst), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('tapping "use" reports a save that failed', (tester) async {
+    _tall(tester);
+    await tester.pumpWidget(
+      _app(
+        const TemplatePreviewScreen(templateId: 'magnesium'),
+        routines: _FailingRoutines(),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(tr.templatesUseCta));
+    await tester.pump();
+    expect(find.byType(SnackBar), findsOneWidget);
+    expect(
+      find.text(tr.templatesAddedToList('Magnezyum Takibi')),
+      findsNothing,
+    );
     expect(tester.takeException(), isNull);
   });
 
