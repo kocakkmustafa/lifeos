@@ -16286,7 +16286,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get guestMemoryRecordsHere =>
-      'الملف الشخصي واليوميات وسجلات الصحة من منطقة الضيف تابعة لهذا الحساب بالفعل.';
+      'إذا كان في منطقة الضيف ملف شخصي أو يوميات أو سجلات صحة، فهي تابعة لهذا الحساب بالفعل.';
 
   @override
   String get guestMemoryRecordsStay =>

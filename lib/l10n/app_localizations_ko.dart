@@ -15849,7 +15849,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get guestMemoryRecordsHere =>
-      '게스트 영역의 프로필, 일기, 건강 기록은 이미 이 계정에 속해 있습니다.';
+      '게스트 영역에 프로필, 일기, 건강 기록이 있었다면 이미 이 계정에 속해 있습니다.';
 
   @override
   String get guestMemoryRecordsStay => '게스트 영역의 프로필, 일기, 건강 기록은 게스트 영역에 남습니다.';

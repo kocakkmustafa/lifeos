@@ -16397,7 +16397,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get guestMemoryRecordsHere =>
-      'Profil, Tagebuch und Gesundheitseinträge aus dem Gastbereich gehören bereits zu diesem Konto.';
+      'Falls es im Gastbereich ein Profil, Tagebuch oder Gesundheitseinträge gab, gehören sie bereits zu diesem Konto.';
 
   @override
   String get guestMemoryRecordsStay =>

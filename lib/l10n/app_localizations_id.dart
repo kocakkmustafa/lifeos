@@ -16314,7 +16314,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get guestMemoryRecordsHere =>
-      'Profil, jurnal, dan entri kesehatan dari area tamu sudah menjadi milik akun ini.';
+      'Jika area tamu memiliki profil, jurnal, atau entri kesehatan, semuanya sudah menjadi milik akun ini.';
 
   @override
   String get guestMemoryRecordsStay =>

@@ -16188,11 +16188,11 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get guestMemoryMoneyStays =>
-      'Para kayıtları her durumda misafir alanında kalır. Hafızadaki parayla ilgili bilgiler hafızayla birlikte taşınır.';
+      'Para kayıtları her durumda misafir alanında kalır. Hafızada yer alan, parayla ilgili bilgiler de hafızayla birlikte taşınır.';
 
   @override
   String get guestMemoryRecordsHere =>
-      'Misafir alanındaki profil, günlük ve sağlık kayıtları zaten bu hesaba ait.';
+      'Misafir alanında profil, günlük ya da sağlık kaydı vardıysa bunlar zaten bu hesaba ait.';
 
   @override
   String get guestMemoryRecordsStay =>

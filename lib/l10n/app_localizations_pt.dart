@@ -16373,7 +16373,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get guestMemoryRecordsHere =>
-      'O perfil, o diário e os registros de saúde da área de convidado já pertencem a esta conta.';
+      'Se havia perfil, diário ou registros de saúde na área de convidado, eles já pertencem a esta conta.';
 
   @override
   String get guestMemoryRecordsStay =>
@@ -32770,7 +32770,7 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String get guestMemoryRecordsHere =>
-      'O perfil, o diário e os registros de saúde da área de convidado já pertencem a esta conta.';
+      'Se havia perfil, diário ou registros de saúde na área de convidado, eles já pertencem a esta conta.';
 
   @override
   String get guestMemoryRecordsStay =>

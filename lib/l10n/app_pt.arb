@@ -6821,7 +6821,7 @@
   "guestMemoryYesMeans": "Se você mover, eles pertencerão só a esta conta e sairão da área de convidado. Não é possível desfazer.",
   "guestMemoryNoMeans": "Se você mantiver separados, nada muda. Você pode mover depois em Configurações, em “{screen}”.",
   "guestMemoryMoneyStays": "Os registros de dinheiro ficam na área de convidado nos dois casos. As informações sobre dinheiro que estão na memória vão junto com ela.",
-  "guestMemoryRecordsHere": "O perfil, o diário e os registros de saúde da área de convidado já pertencem a esta conta.",
+  "guestMemoryRecordsHere": "Se havia perfil, diário ou registros de saúde na área de convidado, eles já pertencem a esta conta.",
   "guestMemoryRecordsStay": "O perfil, o diário e os registros de saúde da área de convidado continuam lá.",
   "guestMemoryKeep": "Manter separados",
   "guestMemoryMove": "Mover para minha conta",

@@ -6821,7 +6821,7 @@
   "guestMemoryYesMeans": "Wenn du sie verschiebst, gehören sie nur noch zu diesem Konto und verlassen den Gastbereich. Das lässt sich nicht rückgängig machen.",
   "guestMemoryNoMeans": "Wenn du sie getrennt lässt, ändert sich nichts. Du kannst sie später in den Einstellungen unter „{screen}“ verschieben.",
   "guestMemoryMoneyStays": "Geldeinträge bleiben in jedem Fall im Gastbereich. Fakten über Geld im Gedächtnis werden mit verschoben.",
-  "guestMemoryRecordsHere": "Profil, Tagebuch und Gesundheitseinträge aus dem Gastbereich gehören bereits zu diesem Konto.",
+  "guestMemoryRecordsHere": "Falls es im Gastbereich ein Profil, Tagebuch oder Gesundheitseinträge gab, gehören sie bereits zu diesem Konto.",
   "guestMemoryRecordsStay": "Profil, Tagebuch und Gesundheitseinträge des Gastbereichs bleiben im Gastbereich.",
   "guestMemoryKeep": "Getrennt lassen",
   "guestMemoryMove": "In mein Konto verschieben",

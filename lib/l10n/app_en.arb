@@ -8412,7 +8412,7 @@
   "@guestMemoryNoMeans": {"description": "Guest memory question: what saying no means; {screen} is the name of the memory row in Settings.", "placeholders": {"screen": {"type": "String"}}},
   "guestMemoryMoneyStays": "Money records stay in the guest area either way. Facts about money in the memory move with it.",
   "@guestMemoryMoneyStays": {"description": "Guest memory question: money records never move."},
-  "guestMemoryRecordsHere": "The guest area’s profile, journal and health entries already belong to this account.",
+  "guestMemoryRecordsHere": "If the guest area had a profile, journal or health entries, they already belong to this account.",
   "@guestMemoryRecordsHere": {"description": "Guest memory question: the guest area's other records were already taken over by this account."},
   "guestMemoryRecordsStay": "The guest area’s profile, journal and health entries stay in the guest area.",
   "@guestMemoryRecordsStay": {"description": "Guest memory question: the guest area's other records are not part of this account."},

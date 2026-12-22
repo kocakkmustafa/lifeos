@@ -6821,7 +6821,7 @@
   "guestMemoryYesMeans": "移动后，它们只属于此账户，并从访客区域移除。此操作无法撤销。",
   "guestMemoryNoMeans": "如果保持分开，一切不变。你以后可以在设置的“{screen}”中移动。",
   "guestMemoryMoneyStays": "无论如何选择，财务记录都会留在访客区域。记忆中关于钱的信息会随记忆一起移动。",
-  "guestMemoryRecordsHere": "访客区域的个人资料、日记和健康记录已经属于此账户。",
+  "guestMemoryRecordsHere": "如果访客区域曾有个人资料、日记或健康记录，它们已经属于此账户。",
   "guestMemoryRecordsStay": "访客区域的个人资料、日记和健康记录会留在访客区域。",
   "guestMemoryKeep": "保持分开",
   "guestMemoryMove": "移到我的账户",

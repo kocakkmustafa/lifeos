@@ -6821,7 +6821,7 @@
   "guestMemoryYesMeans": "移すと、このアカウントだけのものになり、ゲスト領域からはなくなります。元に戻すことはできません。",
   "guestMemoryNoMeans": "分けたままにすると、何も変わりません。あとから設定の「{screen}」で移すこともできます。",
   "guestMemoryMoneyStays": "お金の記録は、どちらの場合もゲスト領域に残ります。メモリーにあるお金についての情報は、メモリーと一緒に移ります。",
-  "guestMemoryRecordsHere": "ゲスト領域のプロフィール、日記、健康の記録は、すでにこのアカウントのものです。",
+  "guestMemoryRecordsHere": "ゲスト領域にプロフィール、日記、健康の記録があった場合、それらはすでにこのアカウントのものです。",
   "guestMemoryRecordsStay": "ゲスト領域のプロフィール、日記、健康の記録は、ゲスト領域に残ります。",
   "guestMemoryKeep": "分けたままにする",
   "guestMemoryMove": "アカウントに移す",

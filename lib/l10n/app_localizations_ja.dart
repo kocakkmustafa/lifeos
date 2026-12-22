@@ -15794,7 +15794,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get guestMemoryRecordsHere =>
-      'ゲスト領域のプロフィール、日記、健康の記録は、すでにこのアカウントのものです。';
+      'ゲスト領域にプロフィール、日記、健康の記録があった場合、それらはすでにこのアカウントのものです。';
 
   @override
   String get guestMemoryRecordsStay => 'ゲスト領域のプロフィール、日記、健康の記録は、ゲスト領域に残ります。';

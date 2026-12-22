@@ -16425,7 +16425,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String guestMemoryStaying(int count) {
-    return 'Éléments qui restent dans l’espace invité, car votre compte a déjà le sien pour la même chose ou sa mémoire est pleine : $count.';
+    return 'Éléments qui restent dans l’espace invité, car votre compte a déjà les siens pour la même chose ou sa mémoire est pleine : $count.';
   }
 
   @override
@@ -16451,7 +16451,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get guestMemoryRecordsHere =>
-      'Le profil, le journal et les données de santé de l’espace invité appartiennent déjà à ce compte.';
+      'Si l’espace invité contenait un profil, un journal ou des données de santé, ils appartiennent déjà à ce compte.';
 
   @override
   String get guestMemoryRecordsStay =>

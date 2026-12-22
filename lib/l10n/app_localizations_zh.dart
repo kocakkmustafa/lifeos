@@ -15625,7 +15625,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get guestMemoryMoneyStays => '无论如何选择，财务记录都会留在访客区域。记忆中关于钱的信息会随记忆一起移动。';
 
   @override
-  String get guestMemoryRecordsHere => '访客区域的个人资料、日记和健康记录已经属于此账户。';
+  String get guestMemoryRecordsHere => '如果访客区域曾有个人资料、日记或健康记录，它们已经属于此账户。';
 
   @override
   String get guestMemoryRecordsStay => '访客区域的个人资料、日记和健康记录会留在访客区域。';
@@ -31270,7 +31270,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get guestMemoryMoneyStays => '无论如何选择，财务记录都会留在访客区域。记忆中关于钱的信息会随记忆一起移动。';
 
   @override
-  String get guestMemoryRecordsHere => '访客区域的个人资料、日记和健康记录已经属于此账户。';
+  String get guestMemoryRecordsHere => '如果访客区域曾有个人资料、日记或健康记录，它们已经属于此账户。';
 
   @override
   String get guestMemoryRecordsStay => '访客区域的个人资料、日记和健康记录会留在访客区域。';

@@ -6821,7 +6821,7 @@
   "guestMemoryYesMeans": "Si los mueves, pertenecerán solo a esta cuenta y saldrán del espacio de invitado. Esto no se puede deshacer.",
   "guestMemoryNoMeans": "Si los mantienes separados, nada cambia. Puedes moverlos más tarde en Configuración, en “{screen}”.",
   "guestMemoryMoneyStays": "Los registros de dinero se quedan en el espacio de invitado en ambos casos. Los datos sobre dinero que están en la memoria se mueven con ella.",
-  "guestMemoryRecordsHere": "El perfil, el diario y los registros de salud del espacio de invitado ya pertenecen a esta cuenta.",
+  "guestMemoryRecordsHere": "Si en el espacio de invitado había un perfil, un diario o registros de salud, ya pertenecen a esta cuenta.",
   "guestMemoryRecordsStay": "El perfil, el diario y los registros de salud del espacio de invitado se quedan ahí.",
   "guestMemoryKeep": "Mantener separados",
   "guestMemoryMove": "Mover a mi cuenta",

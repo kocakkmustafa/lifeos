@@ -16243,7 +16243,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get guestMemoryRecordsHere =>
-      'The guest area’s profile, journal and health entries already belong to this account.';
+      'If the guest area had a profile, journal or health entries, they already belong to this account.';
 
   @override
   String get guestMemoryRecordsStay =>

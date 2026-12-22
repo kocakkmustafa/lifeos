@@ -16292,7 +16292,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get guestMemoryRecordsHere =>
-      'अतिथि क्षेत्र की प्रोफ़ाइल, डायरी और सेहत की प्रविष्टियाँ पहले से इसी खाते की हैं।';
+      'अगर अतिथि क्षेत्र में प्रोफ़ाइल, डायरी या सेहत की प्रविष्टियाँ थीं, तो वे पहले से इसी खाते की हैं।';
 
   @override
   String get guestMemoryRecordsStay =>

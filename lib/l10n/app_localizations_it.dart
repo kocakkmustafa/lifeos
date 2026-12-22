@@ -16391,7 +16391,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String guestMemoryStaying(int count) {
-    return 'Elementi che restano nell\'area ospite, perché il tuo account ha già il proprio per la stessa cosa o la sua memoria è piena: $count.';
+    return 'Elementi che restano nell\'area ospite, perché il tuo account ha già i propri per le stesse cose o la sua memoria è piena: $count.';
   }
 
   @override
@@ -16417,7 +16417,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get guestMemoryRecordsHere =>
-      'Il profilo, il diario e i dati sulla salute dell\'area ospite appartengono già a questo account.';
+      'Se nell\'area ospite c\'erano un profilo, un diario o dati sulla salute, appartengono già a questo account.';
 
   @override
   String get guestMemoryRecordsStay =>

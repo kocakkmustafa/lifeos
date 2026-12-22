@@ -6821,7 +6821,7 @@
   "guestMemoryYesMeans": "Po przeniesieniu będą należeć tylko do tego konta i znikną z obszaru gościa. Tego nie można cofnąć.",
   "guestMemoryNoMeans": "Jeśli zostawisz je osobno, nic się nie zmieni. Możesz przenieść je później w Ustawieniach, w sekcji „{screen}”.",
   "guestMemoryMoneyStays": "Zapisy o pieniądzach w każdym przypadku zostają w obszarze gościa. Informacje o pieniądzach zawarte w pamięci są przenoszone razem z nią.",
-  "guestMemoryRecordsHere": "Profil, dziennik i wpisy o zdrowiu z obszaru gościa już należą do tego konta.",
+  "guestMemoryRecordsHere": "Jeśli w obszarze gościa był profil, dziennik lub wpisy o zdrowiu, należą już do tego konta.",
   "guestMemoryRecordsStay": "Profil, dziennik i wpisy o zdrowiu z obszaru gościa zostają w obszarze gościa.",
   "guestMemoryKeep": "Zostaw osobno",
   "guestMemoryMove": "Przenieś na moje konto",

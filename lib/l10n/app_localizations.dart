@@ -28548,7 +28548,7 @@ abstract class AppLocalizations {
   /// Guest memory question: the guest area's other records were already taken over by this account.
   ///
   /// In en, this message translates to:
-  /// **'The guest area’s profile, journal and health entries already belong to this account.'**
+  /// **'If the guest area had a profile, journal or health entries, they already belong to this account.'**
   String get guestMemoryRecordsHere;
 
   /// Guest memory question: the guest area's other records are not part of this account.

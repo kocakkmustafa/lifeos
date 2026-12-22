@@ -16392,7 +16392,7 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get guestMemoryRecordsHere =>
-      'Profil, dziennik i wpisy o zdrowiu z obszaru gościa już należą do tego konta.';
+      'Jeśli w obszarze gościa był profil, dziennik lub wpisy o zdrowiu, należą już do tego konta.';
 
   @override
   String get guestMemoryRecordsStay =>
