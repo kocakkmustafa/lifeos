@@ -232,6 +232,12 @@ void main() {
       expect(HiveService.encryptedBoxDataPresent(dir.path), isFalse);
     });
 
+    test('only the diagnostics log is filled: no user data to lose', () {
+      touch('hive_encryption_migration.hive', bytes: 20);
+      touch('app_health_logs.hive', bytes: 64);
+      expect(HiveService.encryptedBoxDataPresent(dir.path), isFalse);
+    });
+
     test('old box still in plain text: no key was lost; one encrypted box '
         'next to it: lost', () async {
       touch('hive_encryption_migration.hive', bytes: 20);

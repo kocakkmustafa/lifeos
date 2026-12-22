@@ -13,6 +13,7 @@ import 'package:lifeos/core/database/database_file_wipe.dart';
 import 'package:lifeos/core/export/full_export_service.dart';
 import 'package:lifeos/core/security/hive_key_cross_guard.dart';
 import 'package:lifeos/core/storage/personal_boxes.dart';
+import 'package:lifeos/core/transfer/transfer_restore_service.dart';
 
 const Set<String> _encryptedBoxes = {
   'ai_feedback',
@@ -357,6 +358,13 @@ void main() {
 
   test('anahtar kaybı denetiminin düz kutu listesi aynı', () {
     expect(HiveKeyCrossGuard.plainBoxNames, _plainBoxes.keys.toSet());
+  });
+
+  test('içeriksiz sayılan kutular taşımada da sistem kutusudur', () {
+    expect(
+      HiveBoxTransferValidator.systemBoxes,
+      containsAll(HiveKeyCrossGuard.contentFreeBoxNames),
+    );
   });
 
   test('her veri tabanı dosyası tam silme listesinde', () {

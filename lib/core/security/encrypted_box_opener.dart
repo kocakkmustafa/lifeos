@@ -184,7 +184,7 @@ class EncryptedBoxOpener {
         case HiveKeyProbe.matches:
           return false;
         case HiveKeyProbe.mismatch:
-          contradicted = true;
+          contradicted |= !HiveKeyCrossGuard.contentFreeBoxNames.contains(name);
         case HiveKeyProbe.plain || HiveKeyProbe.unknown:
       }
     }

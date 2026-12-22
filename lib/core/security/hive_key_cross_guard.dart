@@ -74,6 +74,13 @@ class HiveKeyCrossGuard {
     'lifeos_snapshots',
   };
 
+  /// Her açılışta kendiliğinden yazılan, kullanıcı verisi taşımayan şifreli
+  /// kutular (`HiveBoxTransferValidator.systemBoxes` ile aynı ölçüt). Yalnız
+  /// bunlar doluysa Hive tarafında kaybedilecek veri yoktur: anahtar kaybı veri
+  /// tabanı açılışına bırakılır (LIFE-228, «Yedeğim var») ve yeni üretilmiş
+  /// anahtar "yanlış" sayılmaz.
+  static const Set<String> contentFreeBoxNames = {'app_health_logs'};
+
   /// L2-025: ŞİFRELİ yazılmış herhangi bir kutu dosyası dolu mu? Yalnız
   /// HiveService'in hassas listesine bakmak, veri tek bir açıcı kutusundayken
   /// (ör. kan tahlili) anahtar kaybını temiz kurulum sayıyordu. İlk satırı düz
@@ -85,6 +92,7 @@ class HiveKeyCrossGuard {
         (f) =>
             const {'.hive', '.hivec'}.contains(p.extension(f.path)) &&
             !plainBoxNames.contains(p.basenameWithoutExtension(f.path)) &&
+            !contentFreeBoxNames.contains(p.basenameWithoutExtension(f.path)) &&
             f.lengthSync() > 0 &&
             HiveFileKeyProbe.checkFile(f) != HiveKeyProbe.plain,
       );
