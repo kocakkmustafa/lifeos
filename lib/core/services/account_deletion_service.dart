@@ -513,20 +513,25 @@ class AccountDeletionService {
   }
 
   /// Files outside the owner-scoped stores, once the owner's records are gone.
-  /// They carry no owner, so what could be another account's only copy (a
-  /// set-aside folder without a completion record, the old backup folder) goes
-  /// only when no other account has data on this phone. Temporary files and
+  /// They carry no owner. A set-aside folder without a completion record may be
+  /// somebody's only copy: it always stays, and the old backup folder goes only
+  /// when no other account has data on this phone. Temporary files and
   /// set-aside folders that cannot be deleted are tried again at every start.
   Future<void> _eraseLeftoverFiles(
     _OwnerPurgePlan plan,
     Directory? documentsDir,
   ) async {
-    final othersHaveData = await _othersHaveData(plan);
+    final support = _supportDirOverride ?? documentsDir;
+    final othersHaveData =
+        await SetAsideFolders.anyUnproven(
+          documentsDir: documentsDir,
+          supportDir: support,
+        ) ||
+        await _othersHaveData(plan);
     await AppTempFiles.eraseListed(cacheDir: _tempDirFor(documentsDir));
     await SetAsideFolders.eraseForOwner(
-      keepUnproven: othersHaveData,
       documentsDir: documentsDir,
-      supportDir: _supportDirOverride ?? documentsDir,
+      supportDir: support,
     );
     if (!othersHaveData) {
       await BackupLifecycle.deleteManagedFiles(documentsDir: documentsDir);

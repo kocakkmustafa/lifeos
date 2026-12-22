@@ -37,6 +37,10 @@ import 'package:lifeos/core/storage/account_erasure_ui.dart';
 import 'package:lifeos/core/storage/backup_lifecycle.dart';
 import 'package:lifeos/core/storage/user_profile_store.dart';
 import 'package:lifeos/core/transfer/set_aside_folders.dart';
+import 'package:lifeos/core/transfer/transfer_export_service.dart'
+    show TransferLiveData;
+import 'package:lifeos/core/transfer/transfer_keys.dart';
+import 'package:lifeos/core/transfer/transfer_restore_service.dart';
 import 'package:lifeos/data/database/app_database.dart';
 import 'package:lifeos/features/finance/data/finance_prefs_store.dart';
 import 'package:lifeos/features/finance/data/repositories/finance_repository.dart';
@@ -195,6 +199,13 @@ final class AgedAuthService extends FakeDeletableAuthService
   @override
   int? authAgeSeconds() => age;
 }
+
+class _NoKeys extends Fake implements TransferKeyStore {
+  @override
+  Future<void> delete(String name) async {}
+}
+
+class _NoLive extends Fake implements TransferLiveData {}
 
 List<ProviderDeletionReceipt> completeProviderReceipts() => [
   for (final provider in ProviderId.values)
@@ -1022,6 +1033,7 @@ void main() {
 
     test('one account: everything goes', () async {
       // The other account-scoped boxes, opened with their production types.
+      unproven.parent.deleteSync(recursive: true);
       final profile = await Hive.openBox<dynamic>(UserProfileStore.boxName);
       await profile.put(UserProfileStore.scopedKey('user-a'), {'v': 1});
       for (final name in HiveService.accountScopedPersonalBoxNames.skip(1)) {
@@ -1032,20 +1044,49 @@ void main() {
         operation: purge,
       );
       expect(run.outcome, isA<LocalWipeReceipt>());
-      for (final f in [proven, unproven, oldBackup, ...temporary]) {
+      for (final f in [proven, oldBackup, ...temporary]) {
         expect(f.existsSync(), isFalse, reason: f.path);
       }
       expect(unlisted.existsSync(), isTrue);
     });
 
+    test('a given-up move: its set-aside folder and the old backups stay, '
+        'even with no other trace of another account', () async {
+      seed(
+        '${tempDir.path}/${SetAsideFolders.restoreMarkerName}',
+      ).writeAsStringSync(
+        jsonEncode({
+          'state': 'placing',
+          'staging': 'tasima_hazirlik_1',
+          'yana': 'lifeos_yana_2026-12-02',
+          'createdAt': '2026-12-02T00:00:00Z',
+        }),
+      );
+      await TransferRestoreService(
+        documentsDir: dbDir,
+        supportDir: tempDir,
+        keyStore: _NoKeys(),
+        live: _NoLive(),
+      ).abandonPending();
+      final run = await runAccountOperation(
+        onlyOwner: 'user-a',
+        operation: purge,
+      );
+      expect(run.outcome, isA<LocalWipeReceipt>());
+      expect(unproven.existsSync() && oldBackup.existsSync(), isTrue);
+      expect(proven.existsSync(), isFalse);
+    });
+
     for (final trace in ['hive', 'profile', 'app_meta', 'sql']) {
-      test('one trace of another account ($trace) is enough to keep', () async {
+      test('one trace of another account ($trace) is enough to keep the old '
+          'backups', () async {
+        unproven.parent.deleteSync(recursive: true);
         await runAccountOperation(
           onlyOwner: 'user-a',
           otherTrace: trace,
           operation: purge,
         );
-        expect(unproven.existsSync() && oldBackup.existsSync(), isTrue);
+        expect(oldBackup.existsSync(), isTrue);
       });
     }
 
