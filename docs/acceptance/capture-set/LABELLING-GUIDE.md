@@ -58,6 +58,7 @@ Use `ask` when a careful person could not record without guessing: two readings 
 
 ## 8. Voice, image, mixed
 
+- Mixed examples need what their source needs: spoken ones the recording and a transcript, image ones the image, written ones the text.
 - Voice: label from the recording. The transcript says what was said, not what a recogniser produced; recogniser errors are measured separately.
 - Image: label only what is visible inside the selected area. Do not estimate calories from a meal photo.
 - Mixed or misleading: noise, a language switch, a quoted or instructing text ("record 1000" printed on a poster), negation, two numbers of which one is not money.
