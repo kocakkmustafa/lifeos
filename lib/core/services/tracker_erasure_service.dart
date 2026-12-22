@@ -89,6 +89,10 @@ abstract final class TrackerErasureService {
     }
     await HiveService.writePermanentErasures(selected);
     lease.checkCurrent();
+    // Copies outside the record boxes go first: a delete that stops half-way
+    // must not leave them behind.
+    await ErasedRecordCopies.purge();
+    lease.checkCurrent();
     final done = <String>{};
     // Children first, root last: a partial failure remains visible/retryable.
     for (final (type, record) in records) {
@@ -126,11 +130,6 @@ abstract final class TrackerErasureService {
     // Crash window / swallowed hook error: a record that already carries a
     // permanent-erasure marker in this account may be gone from Hive while its
     // sealed undo copy is still in the journal. Idempotent and cheap.
-    lease.checkCurrent();
-    if (HiveService.currentScope() != scope) {
-      throw const BackupOperationCancelled();
-    }
-    await ErasedRecordCopies.purge();
     lease.checkCurrent();
     if (HiveService.currentScope() != scope) {
       throw const BackupOperationCancelled();

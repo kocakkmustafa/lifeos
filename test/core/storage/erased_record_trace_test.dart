@@ -11,6 +11,7 @@ import 'package:lifeos/app/di/write_gate_runtime.dart';
 import 'package:lifeos/core/security/encrypted_box_opener.dart';
 import 'package:lifeos/core/services/scope_service.dart';
 import 'package:lifeos/core/services/tracker_erasure_service.dart';
+import 'package:lifeos/core/storage/erased_record_copies.dart';
 import 'package:lifeos/core/storage/hive_service.dart';
 import 'package:lifeos/core/storage/record_erasure_hook.dart';
 import 'package:lifeos/core/storage/record_write_lock.dart';
@@ -214,6 +215,47 @@ void main() {
     expect(jsonEncode(audits), isNot(contains('t-gone')));
   });
 
+  Map<String, dynamic> backupOf(String id, String parent) => {
+    'at': 1,
+    'records': {
+      id: {'kind': 'entry', 'record': entry(id, parent)},
+    },
+  };
+
+  test('temizlik sürerken hesap değişirse yeni hesaba yazılmaz', () async {
+    await HiveService.writePermanentErasures({'e-gone': 'entry'});
+    await ResyncBackupStore.write({
+      'gone': backupOf('e-gone', 't-1'),
+      'stay': backupOf('e-stay', 't-1'),
+    });
+    final cleaning = ErasedRecordCopies.purge();
+    ScopeService.setCurrentUserId('user-b');
+    await cleaning;
+    expect(ResyncBackupStore.read(), isNull);
+    ScopeService.setCurrentUserId('user-a');
+    expect((ResyncBackupStore.read()! as Map).keys, contains('stay'));
+  });
+
+  test('silme yarıda kalsa da kopyalar önce gitmiştir', () async {
+    await seed();
+    await ResyncBackupStore.write({
+      'gone': backupOf('e-gone', 't-gone'),
+      'stay': backupOf('e-stay', 't-stay'),
+    });
+    TrackerEntryGateWriter.executor = DriftJournalExecutor(
+      journal: _RefusingJournal(db),
+      data: TrackerHiveExecutor(others: FakeExecutor()),
+      inverseCipher: AesGcmInverseCipher(
+        () async => Uint8List.fromList(List<int>.generate(32, (i) => i + 9)),
+      ),
+    );
+    await expectLater(
+      TrackerErasureService.deleteArchived(['t-gone']),
+      throwsA(anything),
+    );
+    expect((ResyncBackupStore.read()! as Map).keys, ['stay']);
+  });
+
   test('başka hesabın yedeğine dokunulmaz', () async {
     await seed();
     final other = {
@@ -231,4 +273,10 @@ void main() {
     ScopeService.setCurrentUserId('user-b');
     expect(ResyncBackupStore.read(), other);
   });
+}
+
+class _RefusingJournal extends DriftWriteJournalStore {
+  _RefusingJournal(super.db);
+  @override
+  Future<void> putJournal(JournalEntry e) => throw StateError('fixture');
 }

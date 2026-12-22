@@ -39,13 +39,21 @@ abstract final class ErasedRecordCopies {
   static Future<void> _purgeBackups() async {
     final runs = ResyncBackupStore.read();
     if (runs is! Map) return;
+    final current = {for (final e in runs.entries) e.key.toString(): e.value};
+    if (identical(withoutErased(current), current)) return;
+    await ResyncBackupStore.update(withoutErased);
+  }
+
+  /// [runs] yedek haritasının kalıcı silinmiş kayıtlardan arınmış hâli;
+  /// ayıklanacak bir şey yoksa [runs]'ın kendisi. Yedeğe her yazan bunu
+  /// uygular: elindeki eski kopya silineni geri getirmez.
+  static Map<String, dynamic> withoutErased(Map<String, dynamic> runs) {
     var changed = false;
     final next = <String, dynamic>{};
-    for (final run in runs.entries) {
-      final value = run.value;
+    for (final MapEntry(:key, :value) in runs.entries) {
       final records = value is Map ? value['records'] : null;
       if (records is! Map) {
-        next[run.key.toString()] = value;
+        next[key] = value;
         continue;
       }
       final kept = {
@@ -54,16 +62,14 @@ abstract final class ErasedRecordCopies {
             r.key: r.value,
       };
       if (kept.length == records.length) {
-        next[run.key.toString()] = value;
+        next[key] = value;
         continue;
       }
       changed = true;
       // Boş kalan çalıştırmanın geri yüklenecek kaydı yoktur.
-      if (kept.isNotEmpty) {
-        next[run.key.toString()] = {...value as Map, 'records': kept};
-      }
+      if (kept.isNotEmpty) next[key] = {...value as Map, 'records': kept};
     }
-    if (changed) await ResyncBackupStore.write(next);
+    return changed ? next : runs;
   }
 
   /// Çakışma kaydı üç kopya taşır (yerel, uzak, birleşik).
