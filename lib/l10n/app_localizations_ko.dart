@@ -15823,7 +15823,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String guestMemoryStaying(int count) {
-    return '계정에 이미 있거나 계정의 기억이 가득 차서 게스트 영역에 남는 항목: $count개.';
+    return '계정에 같은 것에 대한 별도의 기록이 있거나 계정의 기억이 가득 차서 게스트 영역에 남는 항목: $count개.';
   }
 
   @override
@@ -15844,7 +15844,8 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
-  String get guestMemoryMoneyStays => '돈 기록은 어느 쪽을 선택해도 게스트 영역에 남습니다.';
+  String get guestMemoryMoneyStays =>
+      '돈 기록은 어느 쪽을 선택해도 게스트 영역에 남습니다. 기억에 있는 돈에 관한 정보는 기억과 함께 옮겨집니다.';
 
   @override
   String get guestMemoryRecordsHere =>

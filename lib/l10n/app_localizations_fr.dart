@@ -16425,7 +16425,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String guestMemoryStaying(int count) {
-    return 'Restent dans l’espace invité, car votre compte les a déjà ou sa mémoire est pleine : $count.';
+    return 'Éléments qui restent dans l’espace invité, car votre compte a déjà le sien pour la même chose ou sa mémoire est pleine : $count.';
   }
 
   @override
@@ -16447,7 +16447,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get guestMemoryMoneyStays =>
-      'Les données d’argent restent dans l’espace invité dans tous les cas.';
+      'Les données d’argent restent dans l’espace invité dans tous les cas. Les informations sur l’argent gardées en mémoire sont déplacées avec elle.';
 
   @override
   String get guestMemoryRecordsHere =>

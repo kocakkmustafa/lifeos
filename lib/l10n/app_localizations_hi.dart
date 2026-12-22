@@ -16266,7 +16266,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String guestMemoryStaying(int count) {
-    return 'अतिथि क्षेत्र में रहने वाली प्रविष्टियाँ, क्योंकि वे आपके खाते में पहले से हैं या उसकी याददाश्त भर चुकी है: $count।';
+    return 'अतिथि क्षेत्र में रहने वाली प्रविष्टियाँ, क्योंकि आपके खाते में उसी चीज़ की अपनी प्रविष्टि है या उसकी याददाश्त भर चुकी है: $count।';
   }
 
   @override
@@ -16283,12 +16283,12 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String guestMemoryNoMeans(String screen) {
-    return 'अलग रखने पर कुछ नहीं बदलता। आप इन्हें बाद में सेटिंग्स में “$screen” से ले जा सकते हैं।';
+    return 'अलग रखने पर कुछ नहीं बदलता। आप इन्हें बाद में सेटिंग में “$screen” से ले जा सकते हैं।';
   }
 
   @override
   String get guestMemoryMoneyStays =>
-      'पैसों के रिकॉर्ड दोनों ही स्थितियों में अतिथि क्षेत्र में रहते हैं।';
+      'पैसों के रिकॉर्ड दोनों ही स्थितियों में अतिथि क्षेत्र में रहते हैं। याददाश्त में मौजूद पैसों की बातें उसके साथ जाती हैं।';
 
   @override
   String get guestMemoryRecordsHere =>
@@ -16314,7 +16314,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get guestMemoryNotMoved =>
-      'कुछ भी नहीं ले जाया गया। आप सेटिंग्स में फिर से कोशिश कर सकते हैं।';
+      'कुछ भी नहीं ले जाया गया। आप सेटिंग में फिर से कोशिश कर सकते हैं।';
 
   @override
   String get guestMemoryCardTitle => 'अतिथि क्षेत्र की याददाश्त';

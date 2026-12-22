@@ -16368,7 +16368,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String guestMemoryStaying(int count) {
-    return 'Se quedan en el espacio de invitado porque tu cuenta ya los tiene o su memoria está llena: $count.';
+    return 'Elementos que se quedan en el espacio de invitado porque tu cuenta ya tiene su propio registro de lo mismo o su memoria está llena: $count.';
   }
 
   @override
@@ -16390,7 +16390,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get guestMemoryMoneyStays =>
-      'Los registros de dinero se quedan en el espacio de invitado en ambos casos.';
+      'Los registros de dinero se quedan en el espacio de invitado en ambos casos. Los datos sobre dinero que están en la memoria se mueven con ella.';
 
   @override
   String get guestMemoryRecordsHere =>
@@ -32786,7 +32786,7 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
 
   @override
   String guestMemoryStaying(int count) {
-    return 'Se quedan en el espacio de invitado porque tu cuenta ya los tiene o su memoria está llena: $count.';
+    return 'Elementos que se quedan en el espacio de invitado porque tu cuenta ya tiene su propio registro de lo mismo o su memoria está llena: $count.';
   }
 
   @override
@@ -32808,7 +32808,7 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
 
   @override
   String get guestMemoryMoneyStays =>
-      'Los registros de dinero se quedan en el espacio de invitado en ambos casos.';
+      'Los registros de dinero se quedan en el espacio de invitado en ambos casos. Los datos sobre dinero que están en la memoria se mueven con ella.';
 
   @override
   String get guestMemoryRecordsHere =>

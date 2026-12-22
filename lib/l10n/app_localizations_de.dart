@@ -16362,7 +16362,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get guestMemoryWhat =>
-      'Während du dieses Handy ohne Anmeldung genutzt hast, hat LifeOS im Gastbereich ein Gedächtnis aufgebaut: Notizen aus deinen Einträgen, ihre Verbindungen sowie Fakten und Erkenntnisse über dich.';
+      'Während du dieses Telefon ohne Anmeldung genutzt hast, hat LifeOS im Gastbereich ein Gedächtnis aufgebaut: Notizen aus deinen Einträgen, ihre Verbindungen sowie Fakten und Erkenntnisse über dich.';
 
   @override
   String guestMemoryCount(int count) {
@@ -16371,7 +16371,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String guestMemoryStaying(int count) {
-    return 'Im Gastbereich bleiben, weil dein Konto sie schon hat oder sein Gedächtnis voll ist: $count.';
+    return 'Einträge, die im Gastbereich bleiben, weil dein Konto dafür schon einen eigenen Eintrag hat oder sein Gedächtnis voll ist: $count.';
   }
 
   @override
@@ -16393,7 +16393,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get guestMemoryMoneyStays =>
-      'Geldeinträge bleiben in jedem Fall im Gastbereich.';
+      'Geldeinträge bleiben in jedem Fall im Gastbereich. Fakten über Geld im Gedächtnis werden mit verschoben.';
 
   @override
   String get guestMemoryRecordsHere =>

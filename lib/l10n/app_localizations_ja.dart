@@ -15768,7 +15768,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String guestMemoryStaying(int count) {
-    return 'アカウントにすでにあるか、アカウントのメモリーがいっぱいのため、ゲスト領域に残る項目：$count件。';
+    return 'アカウントに同じ内容についての別の記録があるか、アカウントのメモリーがいっぱいのため、ゲスト領域に残る項目：$count件。';
   }
 
   @override
@@ -15789,7 +15789,8 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String get guestMemoryMoneyStays => 'お金の記録は、どちらの場合もゲスト領域に残ります。';
+  String get guestMemoryMoneyStays =>
+      'お金の記録は、どちらの場合もゲスト領域に残ります。メモリーにあるお金についての情報は、メモリーと一緒に移ります。';
 
   @override
   String get guestMemoryRecordsHere =>

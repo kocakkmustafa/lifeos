@@ -16366,7 +16366,7 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String guestMemoryStaying(int count) {
-    return 'Zostają w obszarze gościa, bo Twoje konto już je ma lub jego pamięć jest pełna: $count.';
+    return 'Elementy, które zostają w obszarze gościa, bo Twoje konto ma już własny wpis o tym samym lub jego pamięć jest pełna: $count.';
   }
 
   @override
@@ -16388,7 +16388,7 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get guestMemoryMoneyStays =>
-      'Zapisy o pieniądzach w każdym przypadku zostają w obszarze gościa.';
+      'Zapisy o pieniądzach w każdym przypadku zostają w obszarze gościa. Informacje o pieniądzach zawarte w pamięci są przenoszone razem z nią.';
 
   @override
   String get guestMemoryRecordsHere =>

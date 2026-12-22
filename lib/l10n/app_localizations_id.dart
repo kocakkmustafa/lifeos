@@ -16288,7 +16288,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String guestMemoryStaying(int count) {
-    return 'Tetap di area tamu karena sudah ada di akun Anda atau memorinya penuh: $count.';
+    return 'Entri yang tetap di area tamu karena akun Anda sudah punya entri sendiri untuk hal yang sama atau memorinya penuh: $count.';
   }
 
   @override
@@ -16310,7 +16310,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get guestMemoryMoneyStays =>
-      'Catatan uang tetap berada di area tamu, apa pun pilihan Anda.';
+      'Catatan uang tetap berada di area tamu, apa pun pilihan Anda. Fakta tentang uang di dalam memori ikut dipindahkan.';
 
   @override
   String get guestMemoryRecordsHere =>
@@ -16321,7 +16321,7 @@ class AppLocalizationsId extends AppLocalizations {
       'Profil, jurnal, dan entri kesehatan area tamu tetap berada di area tamu.';
 
   @override
-  String get guestMemoryKeep => 'Tetap pisahkan';
+  String get guestMemoryKeep => 'Biarkan terpisah';
 
   @override
   String get guestMemoryMove => 'Pindahkan ke akun saya';

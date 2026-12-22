@@ -16391,7 +16391,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String guestMemoryStaying(int count) {
-    return 'Restano nell\'area ospite, perché il tuo account li ha già o la sua memoria è piena: $count.';
+    return 'Elementi che restano nell\'area ospite, perché il tuo account ha già il proprio per la stessa cosa o la sua memoria è piena: $count.';
   }
 
   @override
@@ -16413,7 +16413,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get guestMemoryMoneyStays =>
-      'I dati sul denaro restano comunque nell\'area ospite.';
+      'I dati sul denaro restano comunque nell\'area ospite. Le informazioni sul denaro presenti nella memoria si spostano con essa.';
 
   @override
   String get guestMemoryRecordsHere =>

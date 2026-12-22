@@ -16260,7 +16260,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String guestMemoryStaying(int count) {
-    return 'عدد العناصر التي تبقى في منطقة الضيف لأنها موجودة في حسابك بالفعل أو لأن ذاكرته ممتلئة: $count.';
+    return 'عدد العناصر التي تبقى في منطقة الضيف لأن لدى حسابك سجلًا خاصًا به للشيء نفسه أو لأن ذاكرته ممتلئة: $count.';
   }
 
   @override
@@ -16282,7 +16282,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get guestMemoryMoneyStays =>
-      'تبقى سجلات المال في منطقة الضيف في كلتا الحالتين.';
+      'تبقى سجلات المال في منطقة الضيف في كلتا الحالتين. أما المعلومات عن المال الموجودة في الذاكرة فتنتقل معها.';
 
   @override
   String get guestMemoryRecordsHere =>

@@ -28512,7 +28512,7 @@ abstract class AppLocalizations {
   /// Guest memory question and result: how many entries stay in the guest area even after a yes.
   ///
   /// In en, this message translates to:
-  /// **'Staying in the guest area, because your account already has them or its memory is full: {count}.'**
+  /// **'Staying in the guest area, because your account has its own entry for the same thing or its memory is full: {count}.'**
   String guestMemoryStaying(int count);
 
   /// Guest memory question: target when the account has no e-mail address.
@@ -28542,7 +28542,7 @@ abstract class AppLocalizations {
   /// Guest memory question: money records never move.
   ///
   /// In en, this message translates to:
-  /// **'Money records stay in the guest area either way.'**
+  /// **'Money records stay in the guest area either way. Facts about money in the memory move with it.'**
   String get guestMemoryMoneyStays;
 
   /// Guest memory question: the guest area's other records were already taken over by this account.

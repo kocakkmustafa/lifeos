@@ -16166,7 +16166,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String guestMemoryStaying(int count) {
-    return 'Hesabında zaten olduğu ya da hesabının hafızası dolu olduğu için misafir alanında kalan kayıt: $count.';
+    return 'Hesabında aynı şey için ayrı bir kayıt olduğu ya da hesabının hafızası dolu olduğu için misafir alanında kalan kayıt: $count.';
   }
 
   @override
@@ -16188,7 +16188,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get guestMemoryMoneyStays =>
-      'Para kayıtları her durumda misafir alanında kalır.';
+      'Para kayıtları her durumda misafir alanında kalır. Hafızadaki parayla ilgili bilgiler hafızayla birlikte taşınır.';
 
   @override
   String get guestMemoryRecordsHere =>

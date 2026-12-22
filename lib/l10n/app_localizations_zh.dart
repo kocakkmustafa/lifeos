@@ -15602,7 +15602,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String guestMemoryStaying(int count) {
-    return '因你的账户中已有或账户记忆已满而留在访客区域的条目：$count 条。';
+    return '因你的账户中已有同一事项的记录或账户记忆已满而留在访客区域的条目：$count 条。';
   }
 
   @override
@@ -15622,7 +15622,7 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get guestMemoryMoneyStays => '无论如何选择，财务记录都会留在访客区域。';
+  String get guestMemoryMoneyStays => '无论如何选择，财务记录都会留在访客区域。记忆中关于钱的信息会随记忆一起移动。';
 
   @override
   String get guestMemoryRecordsHere => '访客区域的个人资料、日记和健康记录已经属于此账户。';
@@ -31247,7 +31247,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String guestMemoryStaying(int count) {
-    return '因你的账户中已有或账户记忆已满而留在访客区域的条目：$count 条。';
+    return '因你的账户中已有同一事项的记录或账户记忆已满而留在访客区域的条目：$count 条。';
   }
 
   @override
@@ -31267,7 +31267,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   }
 
   @override
-  String get guestMemoryMoneyStays => '无论如何选择，财务记录都会留在访客区域。';
+  String get guestMemoryMoneyStays => '无论如何选择，财务记录都会留在访客区域。记忆中关于钱的信息会随记忆一起移动。';
 
   @override
   String get guestMemoryRecordsHere => '访客区域的个人资料、日记和健康记录已经属于此账户。';

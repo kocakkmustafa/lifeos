@@ -16347,7 +16347,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String guestMemoryStaying(int count) {
-    return 'Ficam na área de convidado porque sua conta já os tem ou a memória dela está cheia: $count.';
+    return 'Itens que ficam na área de convidado porque sua conta já tem o próprio registro da mesma coisa ou a memória dela está cheia: $count.';
   }
 
   @override
@@ -16369,7 +16369,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get guestMemoryMoneyStays =>
-      'Os registros de dinheiro ficam na área de convidado nos dois casos.';
+      'Os registros de dinheiro ficam na área de convidado nos dois casos. As informações sobre dinheiro que estão na memória vão junto com ela.';
 
   @override
   String get guestMemoryRecordsHere =>
@@ -32744,7 +32744,7 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String guestMemoryStaying(int count) {
-    return 'Ficam na área de convidado porque sua conta já os tem ou a memória dela está cheia: $count.';
+    return 'Itens que ficam na área de convidado porque sua conta já tem o próprio registro da mesma coisa ou a memória dela está cheia: $count.';
   }
 
   @override
@@ -32766,7 +32766,7 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String get guestMemoryMoneyStays =>
-      'Os registros de dinheiro ficam na área de convidado nos dois casos.';
+      'Os registros de dinheiro ficam na área de convidado nos dois casos. As informações sobre dinheiro que estão na memória vão junto com ela.';
 
   @override
   String get guestMemoryRecordsHere =>
