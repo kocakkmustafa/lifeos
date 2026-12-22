@@ -3365,7 +3365,6 @@
   "onboardingMedicationFreqPlaceholder": "Fréquence (ex. : 1×/jour)",
   "onboardingSupplementsLabel": "Compléments",
   "onboardingSupplementNamePlaceholder": "Nom du complément",
-  "onboardingSupplementDosePlaceholder": "Dose (ex. : 1 000 UI)",
   "onboardingSupplementFreqPlaceholder": "Fréquence (ex. : chaque jour)",
   "onboardingAllergiesLabel": "Allergies",
   "onboardingAllergiesHint": "Ex. : arachides, pénicilline",

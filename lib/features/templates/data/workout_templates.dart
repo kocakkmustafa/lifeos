@@ -362,7 +362,6 @@ class WorkoutTemplates {
         _dailySteps,
         _perimenopauseStrength,
         _cyclePhaseStrength,
-        _pmsAerobic,
       ];
 
   static final _stronglifts5x5 = const PresetTemplate(
@@ -599,8 +598,8 @@ class WorkoutTemplates {
         'Push-up, Squat, Lunge, Plank, Pull-up. Ekipman: sadece kapı barı '
         '(opsiyonel). 6 hafta sonra spora geçiş için hazır olursun.',
     rationale:
-        'Salon korkusu / pandemic koşulları için. Vücut ağırlığı temeli güçlü '
-        'hareket kalıbı oluşturur. Calisthenics geçişi için ideal başlangıç.',
+        'Vücut ağırlığı temeli güçlü hareket kalıbı oluşturur. Calisthenics '
+        'geçişi için ideal başlangıç.',
     icon: Icons.fitness_center,
     domain: TemplateDomain.workout,
     difficulty: TemplateDifficulty.beginner,
@@ -638,37 +637,25 @@ class WorkoutTemplates {
         'Hiç koşmamış birinden 5K\'ya. Hafta 1: 1 dk koş / 90 sn yürü × 8. '
         'Hafta 9: 30 dk kesintisiz koş. 3 gün haftada.',
     rationale:
-        'İngiltere Ulusal Sağlık Servisi tarafından klinik olarak '
-        'doğrulanmış. 9 haftada >85% tamamlama oranı. Yaralanma riskini '
-        'minimize ederek aerobik kapasiteyi sistematik geliştirir.',
+        '9 haftada >85% tamamlama oranı. Yaralanma riskini minimize ederek '
+        'aerobik kapasiteyi sistematik geliştirir.',
     icon: Icons.directions_run,
     domain: TemplateDomain.cardio,
     difficulty: TemplateDifficulty.beginner,
     duration: '9 hafta',
     metadata: {'daysPerWeek': 3, 'sessionMinutes': 30, 'goal': '5K nonstop'},
-    evidence: EvidenceCard(
-      level: EvidenceLevel.systematicReview,
-      citations: [
-        Citation(
-          source:
-              'Bull FC et al. (2020) — British Journal of Sports Medicine (WHO 2020)',
-          level: EvidenceLevel.systematicReview,
-          finding:
-              'WHO: haftada 150-300 dk orta yoğunluklu aerobik aktivite kardiyometabolik, kanser ve mental sağlık sonuçlarını iyileştirir (GRADE).',
-          url: 'https://pubmed.ncbi.nlm.nih.gov/33239350/',
-        ),
-      ],
-      caveat:
-          'Kademeli artış yaralanma riskini düşürür; C25K bu yüzden koş/yürü oranını yavaşça artırır.',
-      safety:
-          'Kontrolsüz hipertansiyon veya yakın kardiyak olay geçmişinde başlamadan önce tıbbi onay alın.',
-    ),
     items: [
       TemplateItem(name: 'Hafta 1-2', detail: '1 dk koş / 90 sn yürü × 8'),
       TemplateItem(name: 'Hafta 3-4', detail: '3 dk koş / 90 sn yürü × 5'),
       TemplateItem(name: 'Hafta 5-6', detail: '5-8 dk koş / 3 dk yürü × 3'),
       TemplateItem(name: 'Hafta 7-8', detail: '20-25 dk kesintisiz koş'),
       TemplateItem(name: 'Hafta 9', detail: '30 dk kesintisiz koş (5K)'),
+      TemplateItem(
+        name: 'Dikkat',
+        detail:
+            'Kontrolsüz hipertansiyon veya yakın kardiyak olay geçmişinde '
+            'başlamadan önce tıbbi onay alın.',
+      ),
     ],
   );
 
@@ -752,13 +739,6 @@ class WorkoutTemplates {
       level: EvidenceLevel.cohort,
       citations: [
         Citation(
-          source: 'Paluch AE et al. (2022) — Lancet Public Health',
-          level: EvidenceLevel.metaAnalysis,
-          finding:
-              '15 kohort (n=47.471): düzenli orta yoğunluklu aerobik aktivite kardiyovasküler mortaliteyi belirgin azalttı.',
-          url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC9289978/',
-        ),
-        Citation(
           source: 'Storoschuk KL et al. (2025) — Sports Medicine',
           level: EvidenceLevel.systematicReview,
           finding:
@@ -776,14 +756,12 @@ class WorkoutTemplates {
   static final _mictCardio = const PresetTemplate(
     id: 'mict_cardio',
     title: 'Orta Yoğunluklu Sürekli Kardiyo (MICT)',
-    subtitle: 'HIIT alternatifi · kalp dostu',
+    subtitle: 'HIIT alternatifi',
     description:
         'Haftada 3-5 gün, 30-60 dk sürekli orta yoğunlukta (%60-75 maks. '
-        'nabız) tempolu yürüyüş, yüzme veya bisiklet. HIIT tolere '
-        'edemeyenler ve kardiyak rehabilitasyon için uygun.',
+        'nabız) tempolu yürüyüş, yüzme veya bisiklet.',
     rationale:
-        'Sürekli orta yoğunluklu egzersiz, HIIT ile yaşam kalitesi ve mental '
-        'sağlıkta benzer fayda sağlar ve uyum oranı yüksektir.',
+        'Günlük hayata kolayca eklenen bir hareket hedefi.',
     icon: Icons.pool_outlined,
     domain: TemplateDomain.cardio,
     difficulty: TemplateDifficulty.beginner,
@@ -795,15 +773,8 @@ class WorkoutTemplates {
       TemplateItem(name: 'Sıklık', detail: 'Haftada 3-5 gün'),
     ],
     evidence: EvidenceCard(
-      level: EvidenceLevel.metaAnalysis,
+      level: EvidenceLevel.systematicReview,
       citations: [
-        Citation(
-          source: 'Yu H et al. (2023) — Scientific Reports',
-          level: EvidenceLevel.metaAnalysis,
-          finding:
-              '25 çalışma: MICT ile HIIT yaşam kalitesi ve mental sağlıkta benzer etki; her ikisinde de %70+ uyum.',
-          url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC10457360/',
-        ),
         Citation(
           source:
               'Bull FC et al. (2020) — British Journal of Sports Medicine (WHO)',
@@ -823,14 +794,13 @@ class WorkoutTemplates {
   static final _dailySteps = const PresetTemplate(
     id: 'daily_steps',
     title: 'Günlük Adım Hedefi',
-    subtitle: '7.000-10.000 adım · mortalite azaltımı',
+    subtitle: '7.000-10.000 adım',
     description:
         'Günde en az 7.000 adım hedefle. 60 yaş altı için 8.000-10.000, '
         '60 yaş üstü için 6.000-8.000 adım optimal. Telefonun veya saatin '
         'adımsayarı yeterli.',
     rationale:
-        'Adım sayısı düşük eşikli ve ölçmesi kolay bir günlük aktivite '
-        'hedefidir; mortalite faydası yaklaşık 7-10 bin adımda platoya ulaşır.',
+        'Günlük hayata kolayca eklenen bir hareket hedefi.',
     icon: Icons.directions_walk_outlined,
     domain: TemplateDomain.cardio,
     difficulty: TemplateDifficulty.beginner,
@@ -850,13 +820,6 @@ class WorkoutTemplates {
     evidence: EvidenceCard(
       level: EvidenceLevel.metaAnalysis,
       citations: [
-        Citation(
-          source: 'Paluch AE et al. (2022) — Lancet Public Health',
-          level: EvidenceLevel.metaAnalysis,
-          finding:
-              '15 kohort: 7.000-10.000 adım tüm-nedenli mortaliteyi en düşük çeyreğe göre ~%40-53 azalttı; 10.000 üzerinde ek fayda gözlenmedi.',
-          url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC9289978/',
-        ),
         Citation(
           source:
               'Jayedi A et al. (2023) — European Journal of Preventive Cardiology',
@@ -878,16 +841,13 @@ class WorkoutTemplates {
   static final _perimenopauseStrength = const PresetTemplate(
     id: 'perimenopause_resistance',
     title: 'Perimenopozda Direnç Antrenmanı',
-    subtitle: 'Kas + kemik koruma · haftada 2-3×',
+    subtitle: 'Kademeli kuvvet · haftada 2-3×',
     description:
-        'Perimenopoz veya menopoz sonrası dönemde kas kitlesi ve kemik '
-        'yoğunluğunu korumak için haftada 2-3 kez, ≥%70 1RM yüklerde, tüm '
-        'büyük kas gruplarını hedef alan kademeli direnç antrenmanı. En az '
-        '48 hafta sürdür; günlük 1.2-1.6 g/kg protein ile destekle.',
+        'Haftada 2-3 kez, ≥%70 1RM yüklerde, tüm büyük kas gruplarını hedef '
+        'alan kademeli direnç antrenmanı. En az 48 hafta sürdür; günlük '
+        '1.2-1.6 g/kg protein ile destekle.',
     rationale:
-        'Östrojen düşüşü kemik kaybını hızlandırır; yeterince zorlu '
-        '(≥%70 1RM) direnç antrenmanı kemik mineral yoğunluğunu artırır ve '
-        'kas kaybını yavaşlatır.',
+        'Yükü kademeli olarak artırırsın.',
     icon: Icons.fitness_center,
     domain: TemplateDomain.workout,
     difficulty: TemplateDifficulty.intermediate,
@@ -902,26 +862,17 @@ class WorkoutTemplates {
       TemplateItem(
           name: 'Sıklık', detail: 'Haftada 2-3 gün · tüm büyük kas grupları'),
       TemplateItem(
-          name: 'Süre', detail: 'En az 48 hafta (kemik adaptasyonu yavaştır)'),
+          name: 'Süre', detail: 'En az 48 hafta'),
       TemplateItem(name: 'Destek', detail: 'Günlük 1.2-1.6 g/kg protein'),
+      TemplateItem(
+        name: 'Dikkat',
+        detail:
+            'Osteoporoz/eklem sorununda daha düşük yoğunlukla başla. '
+            'Tanısız osteoporoz veya kemik kırılganlığı şüphesinde ≥%70 '
+            '1RM\'e başlamadan önce DEXA taraması yaptır. Kontrolsüz '
+            'hipertansiyon/KVH\'da program tıbbi gözetimde uyarlanmalı.',
+      ),
     ],
-    evidence: EvidenceCard(
-      level: EvidenceLevel.systematicReview,
-      citations: [
-        Citation(
-          source:
-              'Zhao R et al. (2025) — Journal of Orthopaedic Surgery and Research',
-          level: EvidenceLevel.systematicReview,
-          finding:
-              '17 RKÇ (690 kişi): ≥%70 1RM, 3×/hafta, ≥48 hafta direnç antrenmanı lomber/femoral/kalça kemik yoğunluğunu anlamlı artırdı (ES 0.30-0.89).',
-          url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC12107943/',
-        ),
-      ],
-      caveat:
-          'Kanıtın büyük bölümü menopoz SONRASI kadınlardan; perimenopoza özgü RKÇ daha sınırlı. Osteoporoz/eklem sorununda daha düşük yoğunlukla başla.',
-      safety:
-          'Tanısız osteoporoz veya kemik kırılganlığı şüphesinde ≥%70 1RM\'e başlamadan önce DEXA taraması yaptır. Kontrolsüz hipertansiyon/KVH\'da program tıbbi gözetimde uyarlanmalı.',
-    ),
   );
 
   static final _cyclePhaseStrength = const PresetTemplate(
@@ -975,49 +926,4 @@ class WorkoutTemplates {
   );
 
   // ── PMS için aerobik egzersiz ──────────────────────────────────────────
-  static final _pmsAerobic = const PresetTemplate(
-    id: 'pms_aerobic',
-    title: 'PMS için Aerobik Egzersiz',
-    subtitle: 'Haftada 3-5 gün · 30 dk',
-    description:
-        'Haftada 3-5 gün, 30 dakika orta yoğunlukta aerobik egzersiz (tempolu '
-        'yürüyüş, hafif koşu, yüzme, bisiklet) yap ve bunu tüm döngü boyunca '
-        'süreklilik gerektiren bir rutin olarak sürdür. Premenstrüel (luteal) '
-        'günlerde ruh hali/fiziksel semptom skorunu egzersizle birlikte '
-        'günlüğe işle.',
-    rationale:
-        'Düzenli aerobik egzersiz genel PMS semptom yükünü (psikolojik, '
-        'fiziksel, davranışsal) kontrol gruplarına göre azaltır. DÜRÜST not: '
-        'çalışmaların çoğu yüksek yanlılık riskli ve heterojen, etki abartılı '
-        'olabilir — yine de düşük riskli, genel sağlığa faydalı bir müdahale.',
-    icon: Icons.directions_run,
-    domain: TemplateDomain.workout,
-    difficulty: TemplateDifficulty.beginner,
-    duration: 'Sürekli (haftada 3-5)',
-    metadata: {'phase': 'all'},
-    evidence: EvidenceCard(
-      level: EvidenceLevel.rct,
-      citations: [
-        Citation(
-          source: 'Pearce E et al. (2020) — BJGP Open 4(3)',
-          level: EvidenceLevel.systematicReview,
-          finding:
-              '7 RKÇ (n=265) meta-analizi: egzersiz global PMS skorunu azalttı (SMD -1.08). Ancak %87 yüksek yanlılık riski, I²=%87.',
-          url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC7465566/',
-        ),
-      ],
-      caveat:
-          'Seviye DÜRÜSTÇE rct\'ye çekildi: kanıt bir sistematik derlemeden gelse de çalışmaların %87\'si yüksek yanlılık riskli ve heterojenite çok yüksek (I²=%87); gerçek etki daha küçük olabilir.',
-      safety:
-          'Şiddetli ruh hali bozukluğu, işleve engel olan PMDD belirtileri (yoğun depresyon, intihar düşüncesi) varsa egzersiz tek başına yeterli değildir; hekime başvur. Hormonal kontraseptifler PMS/PMDD\'yi değiştirebilir.',
-    ),
-    items: [
-      TemplateItem(name: 'Haftada 3-5 gün', detail: '30 dk orta yoğunluk'),
-      TemplateItem(name: 'Tüm döngü boyunca', detail: 'Sadece luteal değil'),
-      TemplateItem(
-        name: 'Semptomu günlüğe işle',
-        detail: 'Luteal günlerde ruh hali',
-      ),
-    ],
-  );
 }
