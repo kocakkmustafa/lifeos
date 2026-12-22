@@ -174,7 +174,7 @@ fn vectors_cover_every_violation_code() {
 
 #[test]
 fn decisions_match_shared_vectors_and_records_come_back_unchanged() {
-    assert_eq!(list("decisions").len(), 30);
+    assert_eq!(list("decisions").len(), 38);
     for item in list("decisions") {
         let name = &item["name"];
         let text = item["text"].as_str().unwrap();

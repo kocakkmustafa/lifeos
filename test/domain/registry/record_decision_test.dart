@@ -17,8 +17,8 @@ void main() {
   final decisions = list('decisions');
 
   test('number of examples is fixed, names are unique', () {
-    expect(decisions, hasLength(30));
-    expect(decisions.map((d) => d['name']).toSet(), hasLength(30));
+    expect(decisions, hasLength(38));
+    expect(decisions.map((d) => d['name']).toSet(), hasLength(38));
     expect(
       decisions.map((d) => d['access']).toSet(),
       RecordAccess.values.map((a) => a.name).toSet(),
