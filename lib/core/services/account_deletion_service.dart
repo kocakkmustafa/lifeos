@@ -415,21 +415,27 @@ class AccountDeletionService {
   /// out only when such an account still holds the session. Never throws: what
   /// fails keeps the marker for the next start.
   Future<void> resumeInterruptedPurge() async {
+    // One waiting time for all targets, so a start is delayed only once.
+    final waited = Stopwatch();
     for (final userId in await AccountPurgeMarker.readAll()) {
-      await _resumePurge(userId);
+      await _resumePurge(userId, waited);
     }
   }
 
-  Future<bool> _waitForSession() async {
-    final waited = Stopwatch()..start();
-    while (!_sessionReady()) {
-      if (waited.elapsed >= sessionWait) return false;
-      await Future<void>.delayed(const Duration(milliseconds: 50));
+  Future<bool> _waitForSession(Stopwatch waited) async {
+    waited.start();
+    try {
+      while (!_sessionReady()) {
+        if (waited.elapsed >= sessionWait) return false;
+        await Future<void>.delayed(const Duration(milliseconds: 50));
+      }
+      return true;
+    } finally {
+      waited.stop();
     }
-    return true;
   }
 
-  Future<void> _resumePurge(String userId) async {
+  Future<void> _resumePurge(String userId, Stopwatch waited) async {
     try {
       var purged = false;
       try {
@@ -438,7 +444,7 @@ class AccountDeletionService {
       } catch (error) {
         debugPrint('Account purge: not finished (${error.runtimeType})');
       }
-      final sessionLoaded = await _waitForSession();
+      final sessionLoaded = await _waitForSession(waited);
       final auth = _ref.read(authServiceProvider);
       if (auth.currentUser?.id == userId) {
         try {

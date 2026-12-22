@@ -94,6 +94,7 @@ abstract final class SetAsideFolders {
   ) async {
     try {
       final left = <String>{};
+      var unread = false;
       final roots = [
         supportDir ?? await getApplicationSupportDirectory(),
         documentsDir ?? await getApplicationDocumentsDirectory(),
@@ -109,10 +110,13 @@ abstract final class SetAsideFolders {
             }
           }
         } catch (error) {
+          unread = true;
           debugPrint('[Wipe] Set-aside root unread: ${error.runtimeType}');
         }
       }
       final prefs = await SharedPreferences.getInstance();
+      // Okunamayan kökte ne kaldığı bilinmez: önceki liste korunur.
+      if (unread) left.addAll(prefs.getStringList(_pendingKey) ?? const []);
       if (left.isEmpty) {
         await prefs.remove(_pendingKey);
       } else {
