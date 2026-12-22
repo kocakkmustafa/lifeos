@@ -11467,6 +11467,18 @@ class AppLocalizationsId extends AppLocalizations {
       'Aplikasi tidak dapat mengakses kunci keamanan data Anda saat ini. Coba lagi saat penyimpanan aman tersedia, atau hubungi dukungan. Mereset data lokal tidak akan memulihkan akses kunci.';
 
   @override
+  String get sysRecoveryTemporaryFault =>
+      'Data Anda masih ada di ponsel ini. Kosongkan ruang penyimpanan atau tunggu sebentar, lalu coba lagi. Jika masalah berlanjut, hubungi dukungan.';
+
+  @override
+  String get sysRecoveryResetUnfinished =>
+      'Reset belum selesai. Sebagian data mungkin sudah terhapus. Jika dilanjutkan, sisanya akan dihapus.';
+
+  @override
+  String get sysRecoveryFaultPersists =>
+      'Aplikasi tidak dapat membuka data Anda pada beberapa kali mulai. Data masih ada di ponsel ini. Mulai ulang ponsel terlebih dahulu, perbarui aplikasi, lalu coba lagi. Jika tidak membantu, hubungi dukungan, atau reset dan mulai dari awal.';
+
+  @override
   String sysRecoveryKeyMissingBody(String feature) {
     return 'Data Anda masih ada di ponsel ini, tetapi kunci keamanannya tidak ikut terbawa saat ponsel dicadangkan atau diganti.\n\nDi ponsel lama Anda, perbarui aplikasi lalu buat file pemindahan dengan “$feature” di Pengaturan. Atau siapkan ulang ponsel ini dari cadangan komputer yang terenkripsi.\n\nJika Anda tidak lagi memiliki ponsel lama, data ini tidak dapat dibuka. Anda dapat mengatur ulang dan memulai dari awal.';
   }

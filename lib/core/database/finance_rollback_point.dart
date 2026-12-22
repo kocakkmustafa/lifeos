@@ -89,6 +89,12 @@ abstract final class FinanceRollbackPoint {
   static const _ownerSchemaVersion = 22;
   static const _sqliteMagic = 'SQLite format 3\u0000';
 
+  /// Type and SQLite code only (no path, no statement): the recovery screen
+  /// tells a full disk (13) from a damaged file (11, 26) by the code.
+  static String _cause(Object e) => e is SqliteException
+      ? 'SqliteException(${e.extendedResultCode})'
+      : '${e.runtimeType}';
+
   static void _openKeyed(Database db, String key) {
     db.execute("PRAGMA cipher = 'sqlcipher'");
     db.execute('PRAGMA legacy = 4');
@@ -125,7 +131,7 @@ abstract final class FinanceRollbackPoint {
     try {
       source = sqlite3.open(mainDb.path);
     } catch (e) {
-      throw FinanceRollbackPointUnavailable('open: ${e.runtimeType}');
+      throw FinanceRollbackPointUnavailable('open: ${_cause(e)}');
     }
     Map<String, String> expected;
     int version;
@@ -133,9 +139,7 @@ abstract final class FinanceRollbackPoint {
       _openKeyed(source, key);
       version = _userVersion(source);
       if (version == 0 || version >= _ownerSchemaVersion) return null;
-      if (point.existsSync() && _verify(point, key, version, null)) {
-        return point;
-      }
+      if (point.existsSync() && _usable(point, key, version)) return point;
       // Fold the WAL into the main file so a single-file copy is complete.
       source.execute('PRAGMA wal_checkpoint(TRUNCATE)');
       expected = financeDigests(source);
@@ -147,7 +151,7 @@ abstract final class FinanceRollbackPoint {
           e.message.toLowerCase().contains('not a database')) {
         rethrow;
       }
-      throw FinanceRollbackPointUnavailable('read: ${e.runtimeType}');
+      throw FinanceRollbackPointUnavailable('read: ${_cause(e)}');
     } finally {
       source.close();
     }
@@ -167,7 +171,17 @@ abstract final class FinanceRollbackPoint {
     } catch (e) {
       if (temp.existsSync()) temp.deleteSync();
       if (e is FinanceRollbackPointUnavailable) rethrow;
-      throw FinanceRollbackPointUnavailable('copy: ${e.runtimeType}');
+      throw FinanceRollbackPointUnavailable('copy: ${_cause(e)}');
+    }
+  }
+
+  /// An older copy that cannot be read is simply replaced: it must not keep a
+  /// healthy database from opening.
+  static bool _usable(File point, String key, int version) {
+    try {
+      return _verify(point, key, version, null);
+    } catch (_) {
+      return false;
     }
   }
 
@@ -190,6 +204,12 @@ abstract final class FinanceRollbackPoint {
       if (expected == null) return true;
       final actual = financeDigests(db);
       return expected.keys.every((t) => expected[t] == actual[t]);
+    } on SqliteException catch (e) {
+      // L2-013: could not be read right now is not "the copy is damaged".
+      if (const {5, 6, 7, 10, 13, 14}.contains(e.resultCode)) {
+        throw FinanceRollbackPointUnavailable('verification: ${_cause(e)}');
+      }
+      return false;
     } catch (_) {
       return false;
     } finally {

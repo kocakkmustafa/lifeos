@@ -11393,6 +11393,18 @@ class AppLocalizationsTr extends AppLocalizations {
       'Uygulama şu anda verilerinizin güvenlik anahtarına erişemiyor. Güvenli depolama erişimi geri geldiğinde yeniden deneyin veya destek alın. Yerel verileri sıfırlamak anahtar erişimini geri getirmez.';
 
   @override
+  String get sysRecoveryTemporaryFault =>
+      'Verileriniz hâlâ bu telefonda. Depolama alanı açın ya da biraz bekleyin, sonra tekrar deneyin. Sorun sürerse destek alın.';
+
+  @override
+  String get sysRecoveryResetUnfinished =>
+      'Sıfırlama bitmedi. Bazı veriler silinmiş olabilir. Devam ederseniz kalanlar da silinir.';
+
+  @override
+  String get sysRecoveryFaultPersists =>
+      'Uygulama birkaç açılışta verilerinizi açamadı. Veriler hâlâ bu telefonda. Önce telefonu yeniden başlatın, uygulamayı güncelleyin ve tekrar deneyin. Bu işe yaramazsa destek alın ya da sıfırlayıp yeniden başlayın.';
+
+  @override
   String sysRecoveryKeyMissingBody(String feature) {
     return 'Verileriniz hâlâ bu telefonda, ancak güvenlik anahtarı telefon yedeklenirken ya da değiştirilirken birlikte aktarılmadı.\n\nEski telefonunuzda uygulamayı güncelleyin ve Ayarlar\'daki “$feature” ile taşıma dosyası oluşturun. Ya da bu telefonu şifreli bir bilgisayar yedeğinden yeniden kurun.\n\nEski telefonunuz artık elinizde değilse bu veriler açılamaz. Sıfırlayıp yeniden başlayabilirsiniz.';
   }

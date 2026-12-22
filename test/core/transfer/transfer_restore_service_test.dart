@@ -6,6 +6,8 @@ import 'dart:typed_data';
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hive_ce/hive.dart';
+import 'package:lifeos/core/integrity/failure_journal.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:lifeos/core/database/sqlcipher_key_escape.dart';
 import 'package:lifeos/core/transfer/transfer_code.dart';
 import 'package:lifeos/core/transfer/transfer_export_service.dart';
@@ -709,6 +711,25 @@ void main() {
         );
       },
     );
+
+    test('a restore refuses to start while a reset is unfinished', () async {
+      SharedPreferences.setMockInitialValues({
+        FailureJournal.wipeStatePreferenceKey: 'started',
+      });
+      addTearDown(() => SharedPreferences.setMockInitialValues({}));
+      final before = support.listSync().map((e) => e.path).toSet();
+      await expectLater(
+        service().restore(package: package, code: code),
+        throwsA(
+          isA<TransferRestoreException>().having(
+            (e) => e.failure,
+            'failure',
+            TransferRestoreFailure.resumePending,
+          ),
+        ),
+      );
+      expect(support.listSync().map((e) => e.path).toSet(), before);
+    });
 
     test('a new restore refuses to start while one is pending', () async {
       final failing = _Keys()..failWriteAt = 1;
