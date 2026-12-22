@@ -39,9 +39,8 @@ String syncContentKey(TrackerEntry e) => syncContentKeyFromMap(e.toMap());
 ///     and valueText 'aa|bb' + note 'cc' produced the same key. JSON is
 ///     unambiguous by construction.
 ///
-/// Neither of the last two was reachable today (the per-field merge rules
-/// absorb them first), but a tiebreak whose correctness depends on other code
-/// getting there first is not a tiebreak worth keeping.
+/// The later version counts as a whole, so nothing after this key would catch
+/// such a collision.
 ///
 /// The excluded fields are bookkeeping about the sync attempt, not the record:
 /// `updatedAtEpochMs` is the value being tied on, `deviceId` was already
