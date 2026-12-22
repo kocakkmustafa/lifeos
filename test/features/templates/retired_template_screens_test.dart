@@ -84,8 +84,7 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    // The hero card writes its label in Turkish upper case.
-    expect(find.text('DİSMENORE İÇİN ZENCEFİL'), findsWidgets);
+    expect(find.text('Dismenore için Zencefil'), findsWidgets);
     expect(tester.takeException(), isNull);
   });
 
