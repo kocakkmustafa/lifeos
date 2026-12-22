@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
@@ -24,6 +25,10 @@ class FakeTransferActions implements TransferActions {
   TransferRestoreResult? restoreResult;
   Object? restoreError;
   File? picked;
+
+  /// Verilirse seçici / geri yükleme bunlar tamamlanana dek açık kalır.
+  Completer<File?>? pickGate;
+  Completer<void>? restoreGate;
   Object? shareError;
   bool pendingResume;
 
@@ -49,7 +54,8 @@ class FakeTransferActions implements TransferActions {
   }
 
   @override
-  Future<File?> pickPackageFile() async => picked;
+  Future<File?> pickPackageFile() async =>
+      pickGate == null ? picked : await pickGate!.future;
 
   @override
   Future<void> discardOutput() async => discarded++;
@@ -57,6 +63,7 @@ class FakeTransferActions implements TransferActions {
   @override
   Future<TransferRestoreResult?> restore(File package, String codeText) async {
     restoreCalls.add((package.path, codeText));
+    await restoreGate?.future;
     final error = restoreError;
     if (error != null) throw error;
     return restoreResult;

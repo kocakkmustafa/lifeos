@@ -570,7 +570,9 @@ class AccountDeletionService {
           return true;
         }
       }
-      if (Hive.isBoxOpen('lifeos') &&
+      final mainOpen = Hive.isBoxOpen('lifeos');
+      if (!mainOpen && await Hive.boxExists('lifeos')) return true;
+      if (mainOpen &&
           Hive.box<dynamic>('lifeos').keys.whereType<String>().any(
             (k) =>
                 k.endsWith('::${JournalStore.baseKey}') && !k.startsWith(own),
@@ -581,10 +583,11 @@ class AccountDeletionService {
       // A store that is not open throws here instead of answering null, which
       // would pass for "no other account"; the catch below keeps the files.
       final scopes = HiveService.readAppMeta(orThrow: true)?['scopes'];
-      if (scopes is Map &&
-          scopes.keys.any(
-            (k) => k != plan.scope && k != ScopeService.guestScope,
-          )) {
+      if (scopes != null &&
+          (scopes is! Map ||
+              scopes.keys.any(
+                (k) => k != plan.scope && k != ScopeService.guestScope,
+              ))) {
         return true;
       }
       final db = _ref.read(appDatabaseProvider);
