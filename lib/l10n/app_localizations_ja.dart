@@ -14789,7 +14789,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String chatHabitDoneRow(String name) {
-    return '習慣を達成：$name · 日付：今日';
+    return '習慣を達成：$name';
   }
 
   @override

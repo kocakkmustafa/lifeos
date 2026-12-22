@@ -6452,7 +6452,7 @@
   "chatHabitFreqWeekly": "每周 {n} 天",
   "chatHabitAddRow": "新习惯：{name} · {freq}",
   "chatHabitExists": "习惯“{name}”已存在，未重复添加。",
-  "chatHabitDoneRow": "习惯已完成：{name} · 日期：今天",
+  "chatHabitDoneRow": "习惯已完成：{name}",
   "chatHabitAlreadyDone": "{name} 今天已打卡；我没有写入任何内容。",
   "chatGoalRow": "新目标：{title} · 目标值：{target} · 领域：生活",
   "chatGoalExists": "目标“{title}”已在计划中，未重复添加。",

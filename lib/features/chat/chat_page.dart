@@ -1247,10 +1247,18 @@ class _ChatPageState extends ConsumerState<ChatPage> {
 
   Future<void> _pickPhoto({required bool gallery}) async {
     final svc = ref.read(photoCaptureServiceProvider);
+    final epoch = _epoch;
+    final owner = currentCaptureOwnerRef();
     final path = gallery ? await svc.pickFromGallery() : await svc.takePhoto();
     if (path == null) return;
+    // Seçici açıkken hesap değiştiyse fotoğraf yeni hesabın sohbetine girmez.
+    if (!mounted ||
+        epoch != _epoch ||
+        owner != currentCaptureOwnerRef() ||
+        BackupLifecycle.isWiping) {
+      return deletePickedPhoto(path);
+    }
     _photos.add(path);
-    if (!mounted) return _deletePhotos();
     _add(_Msg.image(path));
     _add(_Msg.text(_Who.assistant, ChatStrings.of(context).photoReceived));
   }

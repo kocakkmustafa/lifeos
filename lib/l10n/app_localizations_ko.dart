@@ -14840,7 +14840,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String chatHabitDoneRow(String name) {
-    return '습관 완료: $name · 날짜: 오늘';
+    return '습관 완료: $name';
   }
 
   @override

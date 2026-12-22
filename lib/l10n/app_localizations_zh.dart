@@ -14635,7 +14635,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String chatHabitDoneRow(String name) {
-    return '习惯已完成：$name · 日期：今天';
+    return '习惯已完成：$name';
   }
 
   @override
@@ -30223,7 +30223,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String chatHabitDoneRow(String name) {
-    return '习惯已完成：$name · 日期：今天';
+    return '习惯已完成：$name';
   }
 
   @override

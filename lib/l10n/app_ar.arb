@@ -6452,7 +6452,7 @@
   "chatHabitFreqWeekly": "{n} أيام في الأسبوع",
   "chatHabitAddRow": "عادة جديدة: {name} · {freq}",
   "chatHabitExists": "العادة {name} موجودة بالفعل؛ لم تُضف مرة أخرى.",
-  "chatHabitDoneRow": "تمت العادة: {name} · التاريخ: اليوم",
+  "chatHabitDoneRow": "تمت العادة: {name}",
   "chatHabitAlreadyDone": "{name} مُعلَّمة بالفعل اليوم؛ لم أكتب شيئًا.",
   "chatGoalRow": "هدف جديد: {title} · القيمة المستهدفة: {target} · المجال: الحياة",
   "chatGoalExists": "الهدف {title} موجود بالفعل في الخطة؛ لم يُضف مرة أخرى.",

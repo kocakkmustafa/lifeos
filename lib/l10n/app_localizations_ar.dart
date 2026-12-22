@@ -15248,7 +15248,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String chatHabitDoneRow(String name) {
-    return 'تمت العادة: $name · التاريخ: اليوم';
+    return 'تمت العادة: $name';
   }
 
   @override

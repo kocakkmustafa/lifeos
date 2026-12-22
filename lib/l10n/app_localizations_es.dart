@@ -15340,7 +15340,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String chatHabitDoneRow(String name) {
-    return 'Hábito cumplido: $name · fecha: hoy';
+    return 'Hábito cumplido: $name';
   }
 
   @override
@@ -31693,7 +31693,7 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
 
   @override
   String chatHabitDoneRow(String name) {
-    return 'Hábito cumplido: $name · fecha: hoy';
+    return 'Hábito cumplido: $name';
   }
 
   @override

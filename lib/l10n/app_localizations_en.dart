@@ -15202,7 +15202,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String chatHabitDoneRow(String name) {
-    return 'Habit done: $name · date: today';
+    return 'Habit done: $name';
   }
 
   @override

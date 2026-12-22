@@ -15267,7 +15267,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String chatHabitDoneRow(String name) {
-    return 'Kebiasaan selesai: $name · tanggal: hari ini';
+    return 'Kebiasaan selesai: $name';
   }
 
   @override

@@ -6320,7 +6320,7 @@
   "chatHabitFreqWeekly": "haftada {n} gün",
   "chatHabitAddRow": "Yeni alışkanlık: {name} · {freq}",
   "chatHabitExists": "{name} alışkanlığı zaten var; yeniden eklenmedi.",
-  "chatHabitDoneRow": "Alışkanlık yapıldı: {name} · tarih: bugün",
+  "chatHabitDoneRow": "Alışkanlık yapıldı: {name}",
   "chatHabitAlreadyDone": "{name} bugün zaten işaretli; bir şey yazmadım.",
   "chatGoalRow": "Yeni hedef: {title} · hedef değer: {target} · alan: yaşam",
   "chatGoalExists": "{title} hedefi planda zaten var; yeniden eklenmedi.",

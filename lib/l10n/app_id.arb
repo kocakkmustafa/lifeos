@@ -6452,7 +6452,7 @@
   "chatHabitFreqWeekly": "{n} hari seminggu",
   "chatHabitAddRow": "Kebiasaan baru: {name} · {freq}",
   "chatHabitExists": "Kebiasaan {name} sudah ada; tidak ditambahkan lagi.",
-  "chatHabitDoneRow": "Kebiasaan selesai: {name} · tanggal: hari ini",
+  "chatHabitDoneRow": "Kebiasaan selesai: {name}",
   "chatHabitAlreadyDone": "{name} sudah ditandai hari ini; aku tidak menulis apa pun.",
   "chatGoalRow": "Target baru: {title} · nilai target: {target} · bidang: kehidupan",
   "chatGoalExists": "Target {title} sudah ada di rencana; tidak ditambahkan lagi.",

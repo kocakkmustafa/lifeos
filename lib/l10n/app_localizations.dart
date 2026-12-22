@@ -26802,7 +26802,7 @@ abstract class AppLocalizations {
   /// No description provided for @chatHabitDoneRow.
   ///
   /// In en, this message translates to:
-  /// **'Habit done: {name} · date: today'**
+  /// **'Habit done: {name}'**
   String chatHabitDoneRow(String name);
 
   /// No description provided for @chatHabitAlreadyDone.

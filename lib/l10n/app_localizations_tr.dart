@@ -15151,7 +15151,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String chatHabitDoneRow(String name) {
-    return 'Alışkanlık yapıldı: $name · tarih: bugün';
+    return 'Alışkanlık yapıldı: $name';
   }
 
   @override

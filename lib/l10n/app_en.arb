@@ -7691,7 +7691,7 @@
       }
     }
   },
-  "chatHabitDoneRow": "Habit done: {name} · date: today",
+  "chatHabitDoneRow": "Habit done: {name}",
   "@chatHabitDoneRow": {
     "placeholders": {
       "name": {

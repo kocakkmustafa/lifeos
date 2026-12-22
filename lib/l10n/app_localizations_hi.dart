@@ -15247,7 +15247,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String chatHabitDoneRow(String name) {
-    return 'आदत पूरी हुई: $name · तारीख: आज';
+    return 'आदत पूरी हुई: $name';
   }
 
   @override

@@ -6452,7 +6452,7 @@
   "chatHabitFreqWeekly": "{n} Tage pro Woche",
   "chatHabitAddRow": "Neue Gewohnheit: {name} · {freq}",
   "chatHabitExists": "Die Gewohnheit {name} existiert bereits; nicht erneut hinzugefügt.",
-  "chatHabitDoneRow": "Gewohnheit erledigt: {name} · Datum: heute",
+  "chatHabitDoneRow": "Gewohnheit erledigt: {name}",
   "chatHabitAlreadyDone": "{name} ist heute schon abgehakt; ich habe nichts geschrieben.",
   "chatGoalRow": "Neues Ziel: {title} · Zielwert: {target} · Bereich: Leben",
   "chatGoalExists": "Das Ziel {title} ist bereits im Plan; nicht erneut hinzugefügt.",

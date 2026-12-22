@@ -6452,7 +6452,7 @@
   "chatHabitFreqWeekly": "주 {n}일",
   "chatHabitAddRow": "새 습관: {name} · {freq}",
   "chatHabitExists": "습관 {name}은(는) 이미 있어 다시 추가하지 않았습니다.",
-  "chatHabitDoneRow": "습관 완료: {name} · 날짜: 오늘",
+  "chatHabitDoneRow": "습관 완료: {name}",
   "chatHabitAlreadyDone": "{name}은(는) 오늘 이미 체크되어 있어 아무것도 쓰지 않았습니다.",
   "chatGoalRow": "새 목표: {title} · 목표 값: {target} · 영역: 생활",
   "chatGoalExists": "목표 {title}은(는) 이미 계획에 있어 다시 추가하지 않았습니다.",

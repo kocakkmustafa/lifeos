@@ -224,6 +224,7 @@ extension _ChatLocalLife on _ChatPageState {
     final parsed = parseLocalLife(
       text,
       habits: [for (final h in habits) HabitInfo(h.id, h.name)],
+      dayOf: (raw, {sleep = false}) => _dayOf(raw, sleep: sleep),
     );
     if (!parsed.recognized) return false;
     if (parsed.mixed.isNotEmpty) {
@@ -349,6 +350,7 @@ extension _ChatLocalLife on _ChatPageState {
             original: text,
             day: day,
             health: _HealthItem(
+              showDay: true,
               rows: [
                 s.habitDoneRow(d),
                 s.rawLine(d.raw),

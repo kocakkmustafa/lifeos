@@ -6452,7 +6452,7 @@
   "chatHabitFreqWeekly": "{n} días a la semana",
   "chatHabitAddRow": "Nuevo hábito: {name} · {freq}",
   "chatHabitExists": "El hábito {name} ya existe; no se añadió de nuevo.",
-  "chatHabitDoneRow": "Hábito cumplido: {name} · fecha: hoy",
+  "chatHabitDoneRow": "Hábito cumplido: {name}",
   "chatHabitAlreadyDone": "{name} ya está marcado hoy; no escribí nada.",
   "chatGoalRow": "Nueva meta: {title} · valor objetivo: {target} · área: vida",
   "chatGoalExists": "La meta {title} ya está en el plan; no se añadió de nuevo.",

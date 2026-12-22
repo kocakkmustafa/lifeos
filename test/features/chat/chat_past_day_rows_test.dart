@@ -1,5 +1,6 @@
 // L2-036-R1 — geçmiş günün ruh hâli sorulmadan değişmez, geri alma eskisini
 // getirir; tahlil değeri söylenen güne yazılır. Beyin yolu üretimdekiyle aynı.
+import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
@@ -9,6 +10,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:lifeos/app/di/ai_gateway_providers.dart';
 import 'package:lifeos/app/di/repository_providers.dart';
 import 'package:lifeos/application/providers/clock_provider.dart';
+import 'package:lifeos/core/storage/backup_lifecycle.dart';
 import 'package:lifeos/domain/core/clock.dart';
 import 'package:lifeos/domain/repositories/write/health_write_repository.dart';
 import 'package:lifeos/features/brain/brain_service.dart';
@@ -117,7 +119,7 @@ Future<void> _tap(WidgetTester tester, String label) async {
 
 class _Photos implements PhotoCaptureService {
   _Photos(this.path);
-  final String path;
+  final FutureOr<String> path;
   @override
   Future<bool> isAvailable() async => true;
   @override
@@ -147,6 +149,41 @@ void main() {
     await tester.pumpAndSettle();
     expect(file.existsSync(), isTrue, reason: 'sohbette hâlâ görünür');
     await tester.pumpWidget(const SizedBox());
+    await tester.runAsync(() async {
+      for (var i = 0; i < 100 && file.existsSync(); i++) {
+        await Future<void>.delayed(const Duration(milliseconds: 20));
+      }
+    });
+    expect(file.existsSync(), isFalse);
+  });
+
+  testWidgets('seçici açıkken hesap değişti: fotoğraf görünmez, silinir', (
+    tester,
+  ) async {
+    final dir = Directory.systemTemp.createTempSync('chat_photo');
+    addTearDown(() {
+      if (dir.existsSync()) dir.deleteSync(recursive: true);
+    });
+    final file = File('${dir.path}/a.jpg')..writeAsBytesSync([1]);
+    final picked = Completer<String>();
+    await _pump(
+      tester,
+      overrides: [
+        photoCaptureServiceProvider.overrideWithValue(_Photos(picked.future)),
+      ],
+    );
+    await tester.tap(find.byKey(const ValueKey('chat-plus')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byIcon(Icons.photo_library_outlined));
+    await tester.pumpAndSettle();
+    await BackupLifecycle.wipe(() async {});
+    await tester.pumpAndSettle();
+    picked.complete(file.path);
+    await tester.pumpAndSettle();
+    expect(
+      find.byWidgetPredicate((w) => w is Image && w.image is FileImage),
+      findsNothing,
+    );
     await tester.runAsync(() async {
       for (var i = 0; i < 100 && file.existsSync(); i++) {
         await Future<void>.delayed(const Duration(milliseconds: 20));

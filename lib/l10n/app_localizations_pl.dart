@@ -15337,7 +15337,7 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String chatHabitDoneRow(String name) {
-    return 'Nawyk wykonany: $name · data: dziś';
+    return 'Nawyk wykonany: $name';
   }
 
   @override
