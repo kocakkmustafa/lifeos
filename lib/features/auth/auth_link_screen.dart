@@ -104,10 +104,10 @@ class _AuthLinkScreenState extends ConsumerState<AuthLinkScreen> {
     _sendError = null;
     _captchaToken = null;
     _arrivals++;
-    unawaited(_open(arrival.link));
+    unawaited(_openLink(arrival.link));
   }
 
-  Future<void> _open(AuthLink? link) async {
+  Future<void> _openLink(AuthLink? link) async {
     final inbox = widget.inbox!;
     _link = link;
     if (link == null) {
@@ -195,7 +195,7 @@ class _AuthLinkScreenState extends ConsumerState<AuthLinkScreen> {
       _succeed(user, link.type);
     } else if (failure == AuthFailureKind.sessionChanged) {
       // Somebody signed in or out in between: nothing was sent, ask again.
-      await _open(link);
+      await _openLink(link);
     } else {
       _fail(failure);
     }
@@ -379,7 +379,7 @@ class _AuthLinkScreenState extends ConsumerState<AuthLinkScreen> {
       if (_canRetry) ...[
         FilledButton(
           key: const Key('auth_link_retry'),
-          onPressed: () => _open(_link),
+          onPressed: () => _openLink(_link),
           child: Text(l10n.sysRecoveryRetry),
         ),
         const SizedBox(height: 24),
