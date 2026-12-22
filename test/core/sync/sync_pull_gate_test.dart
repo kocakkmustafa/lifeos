@@ -208,6 +208,30 @@ void main() {
     },
   );
 
+  test('silme sürerken daha yeni silme izi gelirse o kalır', () async {
+    await HiveService.writeTrackerPlan('p1', plan(50, title: 'Eski'));
+    beforeWrite = () async {
+      // Yazımın kendi kararından sonra, iz yazılmadan önce.
+      RecordWriteLock.locker = <T>(ids, run) async {
+        RecordWriteLock.locker = null;
+        final result = await run();
+        await HiveService.writeTombstoneRaw({
+          'id': 'p1',
+          'entityType': 'tracker_plan',
+          'deletedAtEpochMs': 300,
+          'deviceId': 'device-c',
+        });
+        return result;
+      };
+    };
+    await pullDelete(100);
+    // Kapı kilidi kullanmadıysa kanca kalır; iz yine en yeni olandır.
+    if (RecordWriteLock.locker == null) {
+      expect(HiveService.readTombstone('p1')!['deletedAtEpochMs'], 300);
+    }
+    expect(HiveService.readTrackerPlan('p1'), isNull);
+  });
+
   for (final box in [
     TrackerSyncGateWriter.trackers,
     TrackerSyncGateWriter.entries,
@@ -263,6 +287,32 @@ void main() {
           expect(row()!['updatedAtEpochMs'], 100);
           expect(then, 1);
         });
+
+        if (box != TrackerSyncGateWriter.plans) {
+          test('araya yerel silme girerse satır geri gelmez', () async {
+            await seed(50);
+            var then = 0;
+            interrupt(
+              () => HiveService.deleteTrackerRecordInScope(
+                box,
+                HiveService.currentScope(),
+                'p1',
+              ),
+            );
+            expect(
+              await TrackerSyncGateWriter.apply(
+                box,
+                'p1',
+                verify: () {},
+                decide: newer,
+                then: () async => then++,
+              ),
+              isFalse,
+            );
+            expect(row(), isNull);
+            expect(then, 0);
+          });
+        }
 
         test('araya yerel düzenleme girerse o kalır', () async {
           await seed(10);
