@@ -930,6 +930,9 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'evening_stack.item.4.name': 'Consulta a tu médico o farmacéutico',
     'evening_stack.item.4.note':
         'Es aún más importante si estás embarazada, amamantas, tienes alguna enfermedad o tomas medicamentos.',
+    'evening_stack.item.5.detail':
+        'Si tienes una enfermedad renal o autoinmune, estás embarazada o tomas medicación tiroidea, sedantes o inmunosupresores, no los tomes sin consultar a tu médico. Si aparece ictericia, deja de tomarlos de inmediato y ve al médico.',
+    'evening_stack.item.5.name': 'Precaución',
     'evening_stack.rationale':
         'Si anotas lo que tomas, podrás dar información correcta a tu médico y a tu farmacéutico.',
     'evening_stack.subtitle': 'Para lo que ya tomas',
@@ -1084,6 +1087,9 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'foundational.item.3.name': 'Consulta a tu médico o farmacéutico',
     'foundational.item.3.note':
         'Es aún más importante si estás embarazada, amamantas, tienes alguna enfermedad o tomas medicamentos.',
+    'foundational.item.4.detail':
+        'Si tienes una enfermedad renal, calcio alto o antecedentes de fibrilación auricular, o tomas anticoagulantes, no los tomes sin consultar a tu médico.',
+    'foundational.item.4.name': 'Precaución',
     'foundational.rationale':
         'Si anotas lo que tomas, podrás dar información correcta a tu médico y a tu farmacéutico.',
     'foundational.subtitle': 'Para lo que ya tomas',
@@ -1224,7 +1230,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'keto.evidence.caveat':
         'La evidencia es principalmente a corto o mediano plazo, de semanas a 24 meses. Faltan datos de más de 5 años sobre infarto o muerte, y la calidad GRADE es baja o muy baja en la mayoría de resultados. El efecto sobre LDL varía: controlar los lípidos individualmente es esencial. No está probada su SUPERIORIDAD a largo plazo frente a la mediterránea o baja en carbohidratos equilibrada; el beneficio depende sobre todo de bajar de peso y mantenerla.',
     'keto.evidence.safety':
-        'No debe iniciarse sin consultar al médico en diabetes tipo 1 por cetoacidosis; uso de SGLT2, insulina o sulfonilureas por cetoacidosis euglucémica y necesidad de ajuste médico; embarazo o lactancia; pancreatitis aguda; enfermedad hepática o renal avanzada; hipercolesterolemia familiar; antecedentes de trastorno alimentario. En diabetes tipo 2, las dosis pueden cambiar rápido: no la apliques por tu cuenta.',
+        'No debe iniciarse sin consultar al médico en diabetes tipo 1 por cetoacidosis; uso de SGLT2, insulina o sulfonilureas por cetoacidosis euglucémica y necesidad de ajuste médico; embarazo o lactancia; pancreatitis aguda; enfermedad hepática o renal avanzada; hipercolesterolemia familiar; antecedentes de trastorno alimentario. En diabetes tipo 2, las dosis pueden cambiar rápido: no la apliques por tu cuenta. Controla los lípidos en sangre al inicio y a las 8-12 semanas; pueden aparecer cálculos renales y falta de fibra, potasio, magnesio y vitamina D.',
     'keto.item.0.detail': 'Aguacate, aceite de oliva y frutos secos',
     'keto.item.0.name': 'Grasas 70%',
     'keto.item.1.detail': 'Carne, pescado y huevos',
@@ -1325,6 +1331,9 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'magnesium.item.1.name': 'Consulta a tu médico o farmacéutico',
     'magnesium.item.1.note':
         'Es aún más importante si estás embarazada, amamantas, tienes alguna enfermedad o tomas medicamentos.',
+    'magnesium.item.2.detail':
+        'Si tienes una enfermedad renal o tomas antibióticos, bifosfonatos o medicación tiroidea, no lo tomes sin consultar a tu médico.',
+    'magnesium.item.2.name': 'Precaución',
     'magnesium.rationale':
         'Si anotas lo que tomas, podrás dar información correcta a tu médico y a tu farmacéutico.',
     'magnesium.subtitle': 'Para lo que ya tomas',
@@ -1526,6 +1535,9 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'morning_stack.item.4.name': 'Consulta a tu médico o farmacéutico',
     'morning_stack.item.4.note':
         'Es aún más importante si estás embarazada, amamantas, tienes alguna enfermedad o tomas medicamentos.',
+    'morning_stack.item.5.detail':
+        'Si tienes una enfermedad renal, no lo tomes sin consultar a tu médico.',
+    'morning_stack.item.5.name': 'Precaución',
     'morning_stack.rationale':
         'Si anotas lo que tomas, podrás dar información correcta a tu médico y a tu farmacéutico.',
     'morning_stack.subtitle': 'Para lo que ya tomas',
@@ -1596,6 +1608,9 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'omega3.item.1.name': 'Consulta a tu médico o farmacéutico',
     'omega3.item.1.note':
         'Es aún más importante si estás embarazada, amamantas, tienes alguna enfermedad o tomas medicamentos.',
+    'omega3.item.2.detail':
+        'Si has tenido fibrilación auricular, tomas anticoagulantes o tienes una cirugía prevista, no lo tomes sin consultar a tu médico. Con alergia al pescado, evita el aceite de pescado.',
+    'omega3.item.2.name': 'Precaución',
     'omega3.rationale':
         'Si anotas lo que tomas, podrás dar información correcta a tu médico y a tu farmacéutico.',
     'omega3.subtitle': 'Para lo que ya tomas',
@@ -1645,7 +1660,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'perimenopause_resistance.item.3.detail': '1.2-1.6 g/kg de proteína al día',
     'perimenopause_resistance.item.3.name': 'Apoyo',
     'perimenopause_resistance.item.4.detail':
-        'Con osteoporosis no diagnosticada o posible fragilidad ósea, hazte DEXA antes de empezar con ≥70% de 1RM. Con hipertensión no controlada o enfermedad cardiovascular, adapta el programa con supervisión médica.',
+        'Con osteoporosis o problemas articulares, empieza más suave. Con osteoporosis no diagnosticada o posible fragilidad ósea, hazte DEXA antes de empezar con ≥70% de 1RM. Con hipertensión no controlada o enfermedad cardiovascular, adapta el programa con supervisión médica.',
     'perimenopause_resistance.item.4.name': 'Precaución',
     'perimenopause_resistance.rationale':
         'Una meta de movimiento fácil de incluir en la vida diaria.',
@@ -1809,6 +1824,9 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'pre_workout.item.4.name': 'Consulta a tu médico o farmacéutico',
     'pre_workout.item.4.note':
         'Es aún más importante si estás embarazada, amamantas, tienes alguna enfermedad o tomas medicamentos.',
+    'pre_workout.item.5.detail':
+        'Si tienes una enfermedad renal, no lo tomes sin consultar a tu médico.',
+    'pre_workout.item.5.name': 'Precaución',
     'pre_workout.rationale':
         'Si anotas lo que tomas, podrás dar información correcta a tu médico y a tu farmacéutico.',
     'pre_workout.subtitle': 'Para lo que ya tomas',
@@ -1823,6 +1841,9 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'prebiotic_fiber.item.1.name': 'Consulta a tu médico o farmacéutico',
     'prebiotic_fiber.item.1.note':
         'Es aún más importante si estás embarazada, amamantas, tienes alguna enfermedad o tomas medicamentos.',
+    'prebiotic_fiber.item.2.detail':
+        'No la tomes si tienes sobrecrecimiento bacteriano del intestino delgado (SIBO). Con síndrome de intestino irritable, consulta antes a tu médico.',
+    'prebiotic_fiber.item.2.name': 'Precaución',
     'prebiotic_fiber.rationale':
         'Si anotas lo que tomas, podrás dar información correcta a tu médico y a tu farmacéutico.',
     'prebiotic_fiber.subtitle': 'Para lo que ya tomas',
@@ -2307,6 +2328,9 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'vegan.item.6.name': 'Consulta a tu médico o farmacéutico',
     'vegan.item.6.note':
         'Es aún más importante si estás embarazada, amamantas, tienes alguna enfermedad o tomas medicamentos.',
+    'vegan.item.7.detail':
+        'Con neuropatía óptica hereditaria de Leber, no tomes cianocobalamina; consulta a tu médico.',
+    'vegan.item.7.name': 'Precaución',
     'vegan.rationale':
         'Si anotas lo que tomas, podrás dar información correcta a tu médico y a tu farmacéutico.',
     'vegan.subtitle': 'Para lo que ya tomas',
@@ -2337,6 +2361,9 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'vitamin_d3.item.1.name': 'Consulta a tu médico o farmacéutico',
     'vitamin_d3.item.1.note':
         'Es aún más importante si estás embarazada, amamantas, tienes alguna enfermedad o tomas medicamentos.',
+    'vitamin_d3.item.2.detail':
+        'Si has tenido cálculos renales, calcio alto, enfermedad paratiroidea, sarcoidosis o linfoma, o tomas tiazidas o digoxina, no la tomes sin consultar a tu médico. Si notas sed excesiva, náuseas, estreñimiento, debilidad o confusión, deja de tomarla y ve al médico.',
+    'vitamin_d3.item.2.name': 'Precaución',
     'vitamin_d3.rationale':
         'Si anotas lo que tomas, podrás dar información correcta a tu médico y a tu farmacéutico.',
     'vitamin_d3.subtitle': 'Para lo que ya tomas',
@@ -3389,6 +3416,9 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'evening_stack.item.4.name': 'Consulte seu médico ou farmacêutico',
     'evening_stack.item.4.note':
         'Isso é ainda mais importante se você está grávida, amamenta, tem alguma doença ou toma medicamentos.',
+    'evening_stack.item.5.detail':
+        'Se você tem doença renal ou autoimune, está grávida ou usa remédio para a tireoide, sedativos ou imunossupressores, não tome sem falar com seu médico. Se notar icterícia, pare imediatamente e procure um médico.',
+    'evening_stack.item.5.name': 'Atenção',
     'evening_stack.rationale':
         'Anotar o que você toma ajuda a passar informações corretas ao seu médico e ao farmacêutico.',
     'evening_stack.subtitle': 'Para o que você já toma',
@@ -3540,6 +3570,9 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'foundational.item.3.name': 'Consulte seu médico ou farmacêutico',
     'foundational.item.3.note':
         'Isso é ainda mais importante se você está grávida, amamenta, tem alguma doença ou toma medicamentos.',
+    'foundational.item.4.detail':
+        'Se você tem doença renal, cálcio alto ou histórico de fibrilação atrial, ou usa anticoagulantes, não tome sem falar com seu médico.',
+    'foundational.item.4.name': 'Atenção',
     'foundational.rationale':
         'Anotar o que você toma ajuda a passar informações corretas ao seu médico e ao farmacêutico.',
     'foundational.subtitle': 'Para o que você já toma',
@@ -3676,7 +3709,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'keto.evidence.caveat':
         'A evidência é sobretudo de curto/médio prazo (semanas-24 meses); dados de desfechos graves após 5 anos (infarto/morte) são insuficientes e a qualidade GRADE é baixa/muito baixa para a maioria. O LDL varia entre pessoas — monitoramento individual é essencial. A SUPERIORIDADE de longo prazo sobre mediterrânea/baixo carboidrato equilibrado não está comprovada; o benefício depende de perda de peso + adesão.',
     'keto.evidence.safety':
-        'Não iniciar sem médico: diabetes tipo 1 (cetoacidose), uso de inibidores SGLT2/insulina/sulfonilureias (cetoacidose euglicêmica — ajuste médico de dose), gravidez/amamentação, pancreatite aguda, doença hepática/renal avançada, hipercolesterolemia familiar, histórico de transtorno alimentar. No diabetes tipo 2, doses mudam rápido; não faça por conta própria.',
+        'Não iniciar sem médico: diabetes tipo 1 (cetoacidose), uso de inibidores SGLT2/insulina/sulfonilureias (cetoacidose euglicêmica — ajuste médico de dose), gravidez/amamentação, pancreatite aguda, doença hepática/renal avançada, hipercolesterolemia familiar, histórico de transtorno alimentar. No diabetes tipo 2, doses mudam rápido; não faça por conta própria. Verifique os lípides no sangue no início e em 8-12 semanas; podem ocorrer cálculos renais e falta de fibras, potássio, magnésio e vitamina D.',
     'keto.item.0.detail': 'Abacate, azeite, castanhas',
     'keto.item.0.name': 'Gordura 70%',
     'keto.item.1.detail': 'Carne, peixe, ovos',
@@ -3776,6 +3809,9 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'magnesium.item.1.name': 'Consulte seu médico ou farmacêutico',
     'magnesium.item.1.note':
         'Isso é ainda mais importante se você está grávida, amamenta, tem alguma doença ou toma medicamentos.',
+    'magnesium.item.2.detail':
+        'Se você tem doença renal ou usa antibióticos, bisfosfonatos ou remédio para a tireoide, não tome sem falar com seu médico.',
+    'magnesium.item.2.name': 'Atenção',
     'magnesium.rationale':
         'Anotar o que você toma ajuda a passar informações corretas ao seu médico e ao farmacêutico.',
     'magnesium.subtitle': 'Para o que você já toma',
@@ -3973,6 +4009,9 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'morning_stack.item.4.name': 'Consulte seu médico ou farmacêutico',
     'morning_stack.item.4.note':
         'Isso é ainda mais importante se você está grávida, amamenta, tem alguma doença ou toma medicamentos.',
+    'morning_stack.item.5.detail':
+        'Se você tem doença renal, não tome sem falar com seu médico.',
+    'morning_stack.item.5.name': 'Atenção',
     'morning_stack.rationale':
         'Anotar o que você toma ajuda a passar informações corretas ao seu médico e ao farmacêutico.',
     'morning_stack.subtitle': 'Para o que você já toma',
@@ -4042,6 +4081,9 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'omega3.item.1.name': 'Consulte seu médico ou farmacêutico',
     'omega3.item.1.note':
         'Isso é ainda mais importante se você está grávida, amamenta, tem alguma doença ou toma medicamentos.',
+    'omega3.item.2.detail':
+        'Se você já teve fibrilação atrial, usa anticoagulantes ou tem cirurgia marcada, não tome sem falar com seu médico. Com alergia a peixe, evite óleo de peixe.',
+    'omega3.item.2.name': 'Atenção',
     'omega3.rationale':
         'Anotar o que você toma ajuda a passar informações corretas ao seu médico e ao farmacêutico.',
     'omega3.subtitle': 'Para o que você já toma',
@@ -4093,7 +4135,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'perimenopause_resistance.item.3.detail': '1,2-1,6 g/kg de proteína diária',
     'perimenopause_resistance.item.3.name': 'Apoio',
     'perimenopause_resistance.item.4.detail':
-        'Osteoporose não diagnosticada ou suspeita de fragilidade: faça DEXA antes de ≥70% de 1RM. Hipertensão não controlada/doença cardiovascular exigem programa adaptado com médico.',
+        'Com osteoporose/problemas articulares, comece mais leve. Osteoporose não diagnosticada ou suspeita de fragilidade: faça DEXA antes de ≥70% de 1RM. Hipertensão não controlada/doença cardiovascular exigem programa adaptado com médico.',
     'perimenopause_resistance.item.4.name': 'Atenção',
     'perimenopause_resistance.rationale':
         'Uma meta de movimento fácil de incluir no dia a dia.',
@@ -4254,6 +4296,9 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'pre_workout.item.4.name': 'Consulte seu médico ou farmacêutico',
     'pre_workout.item.4.note':
         'Isso é ainda mais importante se você está grávida, amamenta, tem alguma doença ou toma medicamentos.',
+    'pre_workout.item.5.detail':
+        'Se você tem doença renal, não tome sem falar com seu médico.',
+    'pre_workout.item.5.name': 'Atenção',
     'pre_workout.rationale':
         'Anotar o que você toma ajuda a passar informações corretas ao seu médico e ao farmacêutico.',
     'pre_workout.subtitle': 'Para o que você já toma',
@@ -4267,6 +4312,9 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'prebiotic_fiber.item.1.name': 'Consulte seu médico ou farmacêutico',
     'prebiotic_fiber.item.1.note':
         'Isso é ainda mais importante se você está grávida, amamenta, tem alguma doença ou toma medicamentos.',
+    'prebiotic_fiber.item.2.detail':
+        'Não tome se você tem supercrescimento bacteriano no intestino delgado (SIBO). Com síndrome do intestino irritável, fale antes com seu médico.',
+    'prebiotic_fiber.item.2.name': 'Atenção',
     'prebiotic_fiber.rationale':
         'Anotar o que você toma ajuda a passar informações corretas ao seu médico e ao farmacêutico.',
     'prebiotic_fiber.subtitle': 'Para o que você já toma',
@@ -4744,6 +4792,9 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'vegan.item.6.name': 'Consulte seu médico ou farmacêutico',
     'vegan.item.6.note':
         'Isso é ainda mais importante se você está grávida, amamenta, tem alguma doença ou toma medicamentos.',
+    'vegan.item.7.detail':
+        'Com neuropatia óptica hereditária de Leber, não tome cianocobalamina; fale com seu médico.',
+    'vegan.item.7.name': 'Atenção',
     'vegan.rationale':
         'Anotar o que você toma ajuda a passar informações corretas ao seu médico e ao farmacêutico.',
     'vegan.subtitle': 'Para o que você já toma',
@@ -4775,6 +4826,9 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'vitamin_d3.item.1.name': 'Consulte seu médico ou farmacêutico',
     'vitamin_d3.item.1.note':
         'Isso é ainda mais importante se você está grávida, amamenta, tem alguma doença ou toma medicamentos.',
+    'vitamin_d3.item.2.detail':
+        'Se você já teve cálculo renal, cálcio alto, doença da paratireoide, sarcoidose ou linfoma, ou usa tiazídico ou digoxina, não tome sem falar com seu médico. Se notar sede excessiva, náusea, constipação, fraqueza ou confusão, pare e procure um médico.',
+    'vitamin_d3.item.2.name': 'Atenção',
     'vitamin_d3.rationale':
         'Anotar o que você toma ajuda a passar informações corretas ao seu médico e ao farmacêutico.',
     'vitamin_d3.subtitle': 'Para o que você já toma',
@@ -5833,6 +5887,9 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'evening_stack.item.4.name': 'Frag in der Arztpraxis oder Apotheke nach',
     'evening_stack.item.4.note':
         'Das ist besonders wichtig, wenn du schwanger bist, stillst, eine Erkrankung hast oder Medikamente nimmst.',
+    'evening_stack.item.5.detail':
+        'Wenn du eine Nieren- oder Autoimmunerkrankung hast, schwanger bist oder Schilddrüsenmedikamente, Beruhigungsmittel oder Immunsuppressiva nimmst, nimm sie nicht ohne ärztliche Rücksprache. Bei Gelbsucht sofort absetzen und ärztlich abklären lassen.',
+    'evening_stack.item.5.name': 'Vorsicht',
     'evening_stack.rationale':
         'Wenn du aufschreibst, was du nimmst, kannst du in der Arztpraxis und Apotheke genaue Angaben machen.',
     'evening_stack.subtitle': 'Für das, was du bereits nimmst',
@@ -5986,6 +6043,9 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'foundational.item.3.name': 'Frag in der Arztpraxis oder Apotheke nach',
     'foundational.item.3.note':
         'Das ist besonders wichtig, wenn du schwanger bist, stillst, eine Erkrankung hast oder Medikamente nimmst.',
+    'foundational.item.4.detail':
+        'Wenn du eine Nierenerkrankung, einen hohen Kalziumwert oder schon Vorhofflimmern hattest oder Blutverdünner nimmst, nimm sie nicht ohne ärztliche Rücksprache.',
+    'foundational.item.4.name': 'Vorsicht',
     'foundational.rationale':
         'Wenn du aufschreibst, was du nimmst, kannst du in der Arztpraxis und Apotheke genaue Angaben machen.',
     'foundational.subtitle': 'Für das, was du bereits nimmst',
@@ -6129,7 +6189,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'keto.evidence.caveat':
         'Die Evidenz ist überwiegend kurz- bis mittelfristig (Wochen bis 24 Monate); Daten zu harten Endpunkten (Herzinfarkt/Tod) über mindestens 5 Jahre sind unzureichend, die GRADE-Qualität ist für die meisten Ergebnisse niedrig/sehr niedrig. Der LDL-Effekt variiert individuell — persönliche Lipidkontrollen sind wesentlich. Eine langfristige ÜBERLEGENHEIT gegenüber mediterraner/ausgewogen kohlenhydratarmer Ernährung ist nicht belegt; der Nutzen hängt wesentlich von Gewichtsverlust + Einhaltung ab.',
     'keto.evidence.safety':
-        'Nicht ohne ärztliche Rücksprache beginnen: Typ-1-Diabetes (Ketoazidose), Einnahme von SGLT2-Hemmern/Insulin/Sulfonylharnstoffen (euglykämische DKA — Dosis muss ärztlich angepasst werden), Schwangerschaft/Stillzeit, akute Pankreatitis, fortgeschrittene Leber-/Nierenerkrankung, familiäre Hypercholesterinämie, frühere Essstörung. Bei Typ-2-Diabetes können sich Medikamentendosen schnell ändern, daher nicht eigenständig anwenden.',
+        'Nicht ohne ärztliche Rücksprache beginnen: Typ-1-Diabetes (Ketoazidose), Einnahme von SGLT2-Hemmern/Insulin/Sulfonylharnstoffen (euglykämische DKA — Dosis muss ärztlich angepasst werden), Schwangerschaft/Stillzeit, akute Pankreatitis, fortgeschrittene Leber-/Nierenerkrankung, familiäre Hypercholesterinämie, frühere Essstörung. Bei Typ-2-Diabetes können sich Medikamentendosen schnell ändern, daher nicht eigenständig anwenden. Blutfette zu Beginn und nach 8–12 Wochen ärztlich kontrollieren lassen; Nierensteine sowie zu wenig Ballaststoffe, Kalium, Magnesium und Vitamin D können vorkommen.',
     'keto.item.0.detail': 'Avocado, Olivenöl, Nüsse',
     'keto.item.0.name': 'Fett 70 %',
     'keto.item.1.detail': 'Fleisch, Fisch, Eier',
@@ -6229,6 +6289,9 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'magnesium.item.1.name': 'Frag in der Arztpraxis oder Apotheke nach',
     'magnesium.item.1.note':
         'Das ist besonders wichtig, wenn du schwanger bist, stillst, eine Erkrankung hast oder Medikamente nimmst.',
+    'magnesium.item.2.detail':
+        'Wenn du eine Nierenerkrankung hast oder Antibiotika, Bisphosphonate oder Schilddrüsenmedikamente nimmst, nimm es nicht ohne ärztliche Rücksprache.',
+    'magnesium.item.2.name': 'Vorsicht',
     'magnesium.rationale':
         'Wenn du aufschreibst, was du nimmst, kannst du in der Arztpraxis und Apotheke genaue Angaben machen.',
     'magnesium.subtitle': 'Für das, was du bereits nimmst',
@@ -6429,6 +6492,9 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'morning_stack.item.4.name': 'Frag in der Arztpraxis oder Apotheke nach',
     'morning_stack.item.4.note':
         'Das ist besonders wichtig, wenn du schwanger bist, stillst, eine Erkrankung hast oder Medikamente nimmst.',
+    'morning_stack.item.5.detail':
+        'Wenn du eine Nierenerkrankung hast, nimm es nicht ohne ärztliche Rücksprache.',
+    'morning_stack.item.5.name': 'Vorsicht',
     'morning_stack.rationale':
         'Wenn du aufschreibst, was du nimmst, kannst du in der Arztpraxis und Apotheke genaue Angaben machen.',
     'morning_stack.subtitle': 'Für das, was du bereits nimmst',
@@ -6499,6 +6565,9 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'omega3.item.1.name': 'Frag in der Arztpraxis oder Apotheke nach',
     'omega3.item.1.note':
         'Das ist besonders wichtig, wenn du schwanger bist, stillst, eine Erkrankung hast oder Medikamente nimmst.',
+    'omega3.item.2.detail':
+        'Wenn du schon Vorhofflimmern hattest, Blutverdünner nimmst oder eine Operation geplant ist, nimm es nicht ohne ärztliche Rücksprache. Bei Fischallergie Fischöl vermeiden.',
+    'omega3.item.2.name': 'Vorsicht',
     'omega3.rationale':
         'Wenn du aufschreibst, was du nimmst, kannst du in der Arztpraxis und Apotheke genaue Angaben machen.',
     'omega3.subtitle': 'Für das, was du bereits nimmst',
@@ -6551,7 +6620,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'perimenopause_resistance.item.3.detail': 'Täglich 1,2–1,6 g/kg Eiweiß',
     'perimenopause_resistance.item.3.name': 'Unterstützung',
     'perimenopause_resistance.item.4.detail':
-        'Bei nicht abgeklärter Osteoporose oder Verdacht auf Knochenbrüchigkeit vor ≥70 % 1RM einen DEXA-Scan durchführen lassen. Bei unkontrolliertem Bluthochdruck/Herz-Kreislauf-Erkrankung muss das Programm ärztlich begleitet angepasst werden.',
+        'Bei Osteoporose/Gelenkproblemen mit niedrigerer Intensität beginnen. Bei nicht abgeklärter Osteoporose oder Verdacht auf Knochenbrüchigkeit vor ≥70 % 1RM einen DEXA-Scan durchführen lassen. Bei unkontrolliertem Bluthochdruck/Herz-Kreislauf-Erkrankung muss das Programm ärztlich begleitet angepasst werden.',
     'perimenopause_resistance.item.4.name': 'Vorsicht',
     'perimenopause_resistance.rationale':
         'Ein Bewegungsziel, das leicht in den Alltag passt.',
@@ -6717,6 +6786,9 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'pre_workout.item.4.name': 'Frag in der Arztpraxis oder Apotheke nach',
     'pre_workout.item.4.note':
         'Das ist besonders wichtig, wenn du schwanger bist, stillst, eine Erkrankung hast oder Medikamente nimmst.',
+    'pre_workout.item.5.detail':
+        'Wenn du eine Nierenerkrankung hast, nimm es nicht ohne ärztliche Rücksprache.',
+    'pre_workout.item.5.name': 'Vorsicht',
     'pre_workout.rationale':
         'Wenn du aufschreibst, was du nimmst, kannst du in der Arztpraxis und Apotheke genaue Angaben machen.',
     'pre_workout.subtitle': 'Für das, was du bereits nimmst',
@@ -6731,6 +6803,9 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'prebiotic_fiber.item.1.name': 'Frag in der Arztpraxis oder Apotheke nach',
     'prebiotic_fiber.item.1.note':
         'Das ist besonders wichtig, wenn du schwanger bist, stillst, eine Erkrankung hast oder Medikamente nimmst.',
+    'prebiotic_fiber.item.2.detail':
+        'Nicht nehmen bei bakterieller Fehlbesiedlung des Dünndarms (SIBO). Bei Reizdarmsyndrom vorher ärztlich nachfragen.',
+    'prebiotic_fiber.item.2.name': 'Vorsicht',
     'prebiotic_fiber.rationale':
         'Wenn du aufschreibst, was du nimmst, kannst du in der Arztpraxis und Apotheke genaue Angaben machen.',
     'prebiotic_fiber.subtitle': 'Für das, was du bereits nimmst',
@@ -7210,6 +7285,9 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'vegan.item.6.name': 'Frag in der Arztpraxis oder Apotheke nach',
     'vegan.item.6.note':
         'Das ist besonders wichtig, wenn du schwanger bist, stillst, eine Erkrankung hast oder Medikamente nimmst.',
+    'vegan.item.7.detail':
+        'Bei Leberscher hereditärer Optikusneuropathie kein Cyanocobalamin nehmen; ärztlich nachfragen.',
+    'vegan.item.7.name': 'Vorsicht',
     'vegan.rationale':
         'Wenn du aufschreibst, was du nimmst, kannst du in der Arztpraxis und Apotheke genaue Angaben machen.',
     'vegan.subtitle': 'Für das, was du bereits nimmst',
@@ -7242,6 +7320,9 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'vitamin_d3.item.1.name': 'Frag in der Arztpraxis oder Apotheke nach',
     'vitamin_d3.item.1.note':
         'Das ist besonders wichtig, wenn du schwanger bist, stillst, eine Erkrankung hast oder Medikamente nimmst.',
+    'vitamin_d3.item.2.detail':
+        'Wenn du schon Nierensteine hattest, einen hohen Kalziumwert, eine Nebenschilddrüsenerkrankung, Sarkoidose oder ein Lymphom hast oder Thiazide oder Digoxin nimmst, nimm es nicht ohne ärztliche Rücksprache. Bei starkem Durst, Übelkeit, Verstopfung, Schwäche oder Verwirrtheit absetzen und ärztlich abklären lassen.',
+    'vitamin_d3.item.2.name': 'Vorsicht',
     'vitamin_d3.rationale':
         'Wenn du aufschreibst, was du nimmst, kannst du in der Arztpraxis und Apotheke genaue Angaben machen.',
     'vitamin_d3.subtitle': 'Für das, was du bereits nimmst',
@@ -8316,6 +8397,9 @@ const Map<String, Map<String, String>> _catalogLocales = {
         'Demandez conseil à votre médecin ou à votre pharmacien',
     'evening_stack.item.4.note':
         'C’est encore plus important en cas de grossesse, d’allaitement, de maladie ou de prise de médicaments.',
+    'evening_stack.item.5.detail':
+        'En cas de maladie rénale ou auto-immune, de grossesse, ou si vous prenez un médicament pour la thyroïde, des sédatifs ou des immunosuppresseurs, n’en prenez pas sans demander à votre médecin. En cas de jaunisse, arrêtez aussitôt et consultez un médecin.',
+    'evening_stack.item.5.name': 'Attention',
     'evening_stack.rationale':
         'Noter ce que vous prenez vous aide à donner des informations exactes à votre médecin et à votre pharmacien.',
     'evening_stack.subtitle': 'Pour ce que vous prenez déjà',
@@ -8471,6 +8555,9 @@ const Map<String, Map<String, String>> _catalogLocales = {
         'Demandez conseil à votre médecin ou à votre pharmacien',
     'foundational.item.3.note':
         'C’est encore plus important en cas de grossesse, d’allaitement, de maladie ou de prise de médicaments.',
+    'foundational.item.4.detail':
+        'En cas de maladie rénale, de calcium élevé ou d’antécédent de fibrillation auriculaire, ou si vous prenez des anticoagulants, n’en prenez pas sans demander à votre médecin.',
+    'foundational.item.4.name': 'Attention',
     'foundational.rationale':
         'Noter ce que vous prenez vous aide à donner des informations exactes à votre médecin et à votre pharmacien.',
     'foundational.subtitle': 'Pour ce que vous prenez déjà',
@@ -8610,7 +8697,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'keto.evidence.caveat':
         'Les preuves concernent surtout quelques semaines à 24 mois. Les données sur les infarctus ou décès après plus de 5 ans sont insuffisantes ; la qualité GRADE est faible ou très faible pour la plupart des critères. L’effet sur le LDL varie : un suivi lipidique individuel est essentiel. Aucune SUPÉRIORITÉ durable sur les régimes méditerranéen ou équilibré pauvre en glucides n’est démontrée. Le bénéfice dépend surtout de la perte de poids et de l’adhésion.',
     'keto.evidence.safety':
-        'Ne pas commencer sans avis médical en cas de diabète de type 1 (acidocétose), de traitement par inhibiteur SGLT2, insuline ou sulfamide (acidocétose euglycémique, dose à ajuster), de grossesse/allaitement, pancréatite aiguë, maladie hépatique ou rénale avancée, hypercholestérolémie familiale ou antécédent de trouble alimentaire. Dans le diabète de type 2, les doses peuvent changer rapidement : pas d’application autonome.',
+        'Ne pas commencer sans avis médical en cas de diabète de type 1 (acidocétose), de traitement par inhibiteur SGLT2, insuline ou sulfamide (acidocétose euglycémique, dose à ajuster), de grossesse/allaitement, pancréatite aiguë, maladie hépatique ou rénale avancée, hypercholestérolémie familiale ou antécédent de trouble alimentaire. Dans le diabète de type 2, les doses peuvent changer rapidement : pas d’application autonome. Faites contrôler vos lipides sanguins au départ puis à 8–12 semaines ; des calculs rénaux et un manque de fibres, de potassium, de magnésium et de vitamine D peuvent survenir.',
     'keto.item.0.detail': 'Avocat, huile d’olive et noix',
     'keto.item.0.name': 'Lipides 70%',
     'keto.item.1.detail': 'Viande, poisson et œufs',
@@ -8712,6 +8799,9 @@ const Map<String, Map<String, String>> _catalogLocales = {
         'Demandez conseil à votre médecin ou à votre pharmacien',
     'magnesium.item.1.note':
         'C’est encore plus important en cas de grossesse, d’allaitement, de maladie ou de prise de médicaments.',
+    'magnesium.item.2.detail':
+        'En cas de maladie rénale ou si vous prenez des antibiotiques, des bisphosphonates ou un médicament pour la thyroïde, n’en prenez pas sans demander à votre médecin.',
+    'magnesium.item.2.name': 'Attention',
     'magnesium.rationale':
         'Noter ce que vous prenez vous aide à donner des informations exactes à votre médecin et à votre pharmacien.',
     'magnesium.subtitle': 'Pour ce que vous prenez déjà',
@@ -8916,6 +9006,9 @@ const Map<String, Map<String, String>> _catalogLocales = {
         'Demandez conseil à votre médecin ou à votre pharmacien',
     'morning_stack.item.4.note':
         'C’est encore plus important en cas de grossesse, d’allaitement, de maladie ou de prise de médicaments.',
+    'morning_stack.item.5.detail':
+        'En cas de maladie rénale, n’en prenez pas sans demander à votre médecin.',
+    'morning_stack.item.5.name': 'Attention',
     'morning_stack.rationale':
         'Noter ce que vous prenez vous aide à donner des informations exactes à votre médecin et à votre pharmacien.',
     'morning_stack.subtitle': 'Pour ce que vous prenez déjà',
@@ -8988,6 +9081,9 @@ const Map<String, Map<String, String>> _catalogLocales = {
         'Demandez conseil à votre médecin ou à votre pharmacien',
     'omega3.item.1.note':
         'C’est encore plus important en cas de grossesse, d’allaitement, de maladie ou de prise de médicaments.',
+    'omega3.item.2.detail':
+        'Si vous avez déjà eu une fibrillation auriculaire, prenez des anticoagulants ou devez être opéré, n’en prenez pas sans demander à votre médecin. En cas d’allergie au poisson, évitez l’huile de poisson.',
+    'omega3.item.2.name': 'Attention',
     'omega3.rationale':
         'Noter ce que vous prenez vous aide à donner des informations exactes à votre médecin et à votre pharmacien.',
     'omega3.subtitle': 'Pour ce que vous prenez déjà',
@@ -9040,7 +9136,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
         '1,2 à 1,6 g/kg de protéines par jour',
     'perimenopause_resistance.item.3.name': 'Soutien',
     'perimenopause_resistance.item.4.detail':
-        'Avec ostéoporose non diagnostiquée ou fragilité osseuse suspectée, faites une DEXA avant de débuter à ≥70% du 1RM. En cas d’hypertension ou de maladie cardiovasculaire non contrôlée, adaptez sous contrôle médical.',
+        'Avec ostéoporose ou problèmes articulaires, commencez plus doucement. Avec ostéoporose non diagnostiquée ou fragilité osseuse suspectée, faites une DEXA avant de débuter à ≥70% du 1RM. En cas d’hypertension ou de maladie cardiovasculaire non contrôlée, adaptez sous contrôle médical.',
     'perimenopause_resistance.item.4.name': 'Attention',
     'perimenopause_resistance.rationale':
         'Un objectif de mouvement facile à intégrer au quotidien.',
@@ -9207,6 +9303,9 @@ const Map<String, Map<String, String>> _catalogLocales = {
         'Demandez conseil à votre médecin ou à votre pharmacien',
     'pre_workout.item.4.note':
         'C’est encore plus important en cas de grossesse, d’allaitement, de maladie ou de prise de médicaments.',
+    'pre_workout.item.5.detail':
+        'En cas de maladie rénale, n’en prenez pas sans demander à votre médecin.',
+    'pre_workout.item.5.name': 'Attention',
     'pre_workout.rationale':
         'Noter ce que vous prenez vous aide à donner des informations exactes à votre médecin et à votre pharmacien.',
     'pre_workout.subtitle': 'Pour ce que vous prenez déjà',
@@ -9222,6 +9321,9 @@ const Map<String, Map<String, String>> _catalogLocales = {
         'Demandez conseil à votre médecin ou à votre pharmacien',
     'prebiotic_fiber.item.1.note':
         'C’est encore plus important en cas de grossesse, d’allaitement, de maladie ou de prise de médicaments.',
+    'prebiotic_fiber.item.2.detail':
+        'N’en prenez pas en cas de prolifération bactérienne de l’intestin grêle (SIBO). En cas de syndrome de l’intestin irritable, demandez d’abord à votre médecin.',
+    'prebiotic_fiber.item.2.name': 'Attention',
     'prebiotic_fiber.rationale':
         'Noter ce que vous prenez vous aide à donner des informations exactes à votre médecin et à votre pharmacien.',
     'prebiotic_fiber.subtitle': 'Pour ce que vous prenez déjà',
@@ -9707,6 +9809,9 @@ const Map<String, Map<String, String>> _catalogLocales = {
         'Demandez conseil à votre médecin ou à votre pharmacien',
     'vegan.item.6.note':
         'C’est encore plus important en cas de grossesse, d’allaitement, de maladie ou de prise de médicaments.',
+    'vegan.item.7.detail':
+        'En cas de neuropathie optique héréditaire de Leber, ne prenez pas de cyanocobalamine ; demandez à votre médecin.',
+    'vegan.item.7.name': 'Attention',
     'vegan.rationale':
         'Noter ce que vous prenez vous aide à donner des informations exactes à votre médecin et à votre pharmacien.',
     'vegan.subtitle': 'Pour ce que vous prenez déjà',
@@ -9739,6 +9844,9 @@ const Map<String, Map<String, String>> _catalogLocales = {
         'Demandez conseil à votre médecin ou à votre pharmacien',
     'vitamin_d3.item.1.note':
         'C’est encore plus important en cas de grossesse, d’allaitement, de maladie ou de prise de médicaments.',
+    'vitamin_d3.item.2.detail':
+        'Si vous avez déjà eu des calculs rénaux, avez un taux de calcium élevé, une maladie parathyroïdienne, une sarcoïdose ou un lymphome, ou prenez un thiazidique ou de la digoxine, n’en prenez pas sans demander à votre médecin. En cas de soif excessive, nausées, constipation, faiblesse ou confusion, arrêtez et consultez un médecin.',
+    'vitamin_d3.item.2.name': 'Attention',
     'vitamin_d3.rationale':
         'Noter ce que vous prenez vous aide à donner des informations exactes à votre médecin et à votre pharmacien.',
     'vitamin_d3.subtitle': 'Pour ce que vous prenez déjà',
@@ -10728,6 +10836,9 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'evening_stack.item.4.detail': '始める前、変える前、やめる前に',
     'evening_stack.item.4.name': '医師または薬剤師に相談する',
     'evening_stack.item.4.note': '妊娠中、授乳中、持病がある場合、薬を使用している場合は、特に大切です。',
+    'evening_stack.item.5.detail':
+        '腎臓病や自己免疫疾患がある場合、妊娠中の場合、甲状腺の薬、鎮静薬、免疫抑制薬を使用している場合は、医師に相談せずに摂らないでください。黄疸が出たら、すぐに中止して医師の診察を受けてください。',
+    'evening_stack.item.5.name': '注意',
     'evening_stack.rationale': '摂っているものを書き留めておくと、医師や薬剤師に正確に伝えられます。',
     'evening_stack.subtitle': 'すでに摂っているもののために',
     'evening_stack.title': '夜のサプリメント',
@@ -10869,6 +10980,9 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'foundational.item.3.detail': '始める前、変える前、やめる前に',
     'foundational.item.3.name': '医師または薬剤師に相談する',
     'foundational.item.3.note': '妊娠中、授乳中、持病がある場合、薬を使用している場合は、特に大切です。',
+    'foundational.item.4.detail':
+        '腎臓病、高カルシウム、心房細動の既往がある場合や、血液を固まりにくくする薬を使用している場合は、医師に相談せずに摂らないでください。',
+    'foundational.item.4.name': '注意',
     'foundational.rationale': '摂っているものを書き留めておくと、医師や薬剤師に正確に伝えられます。',
     'foundational.subtitle': 'すでに摂っているもののために',
     'foundational.title': 'マイサプリメントリスト',
@@ -10994,7 +11108,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'keto.evidence.caveat':
         '根拠の多くは短～中期（数週間～24か月）です。5年以上の心筋梗塞や死亡などのデータは不十分で、大半の結果のGRADEは低いか非常に低い評価です。LDLへの影響には個人差があり、個別の脂質測定が不可欠です。地中海食やバランスのよい低炭水化物食に対する長期的な優位性は証明されていません。利点の多くは減量と継続に左右されます。',
     'keto.evidence.safety':
-        '医師に相談せず始めないでください。対象は1型糖尿病（ケトアシドーシス）、SGLT2阻害薬・インスリン・スルホニル尿素薬の使用中（正常血糖DKA、医師による用量調整が必要）、妊娠・授乳中、急性膵炎、進行した肝臓・腎臓疾患、家族性高コレステロール血症、摂食障害の既往です。2型糖尿病では薬の量が急に変わるため、自己判断で行うべきではありません。',
+        '医師に相談せず始めないでください。対象は1型糖尿病（ケトアシドーシス）、SGLT2阻害薬・インスリン・スルホニル尿素薬の使用中（正常血糖DKA、医師による用量調整が必要）、妊娠・授乳中、急性膵炎、進行した肝臓・腎臓疾患、家族性高コレステロール血症、摂食障害の既往です。2型糖尿病では薬の量が急に変わるため、自己判断で行うべきではありません。開始時と8～12週に医師のもとで血中脂質を確認してください。腎結石や、食物繊維、カリウム、マグネシウム、ビタミンDの不足が起こることがあります。',
     'keto.item.0.detail': 'アボカド、オリーブ油、ナッツ',
     'keto.item.0.name': '脂質70%',
     'keto.item.1.detail': '肉、魚、卵',
@@ -11087,6 +11201,9 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'magnesium.item.1.detail': '始める前、変える前、やめる前に',
     'magnesium.item.1.name': '医師または薬剤師に相談する',
     'magnesium.item.1.note': '妊娠中、授乳中、持病がある場合、薬を使用している場合は、特に大切です。',
+    'magnesium.item.2.detail':
+        '腎臓病がある場合や、抗菌薬、ビスホスホネート、甲状腺の薬を使用している場合は、医師に相談せずに摂らないでください。',
+    'magnesium.item.2.name': '注意',
     'magnesium.rationale': '摂っているものを書き留めておくと、医師や薬剤師に正確に伝えられます。',
     'magnesium.subtitle': 'すでに摂っているもののために',
     'magnesium.title': 'マグネシウムの記録',
@@ -11267,6 +11384,8 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'morning_stack.item.4.detail': '始める前、変える前、やめる前に',
     'morning_stack.item.4.name': '医師または薬剤師に相談する',
     'morning_stack.item.4.note': '妊娠中、授乳中、持病がある場合、薬を使用している場合は、特に大切です。',
+    'morning_stack.item.5.detail': '腎臓病がある場合は、医師に相談せずに摂らないでください。',
+    'morning_stack.item.5.name': '注意',
     'morning_stack.rationale': '摂っているものを書き留めておくと、医師や薬剤師に正確に伝えられます。',
     'morning_stack.subtitle': 'すでに摂っているもののために',
     'morning_stack.title': '朝のサプリメント',
@@ -11330,6 +11449,9 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'omega3.item.1.detail': '始める前、変える前、やめる前に',
     'omega3.item.1.name': '医師または薬剤師に相談する',
     'omega3.item.1.note': '妊娠中、授乳中、持病がある場合、薬を使用している場合は、特に大切です。',
+    'omega3.item.2.detail':
+        '心房細動の既往がある場合、血液を固まりにくくする薬を使用している場合、手術の予定がある場合は、医師に相談せずに摂らないでください。魚アレルギーがある場合は、魚油を避けてください。',
+    'omega3.item.2.name': '注意',
     'omega3.rationale': '摂っているものを書き留めておくと、医師や薬剤師に正確に伝えられます。',
     'omega3.subtitle': 'すでに摂っているもののために',
     'omega3.title': 'オメガ3の記録',
@@ -11374,7 +11496,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'perimenopause_resistance.item.3.detail': '毎日たんぱく質1.2～1.6 g/kg',
     'perimenopause_resistance.item.3.name': '栄養の支え',
     'perimenopause_resistance.item.4.detail':
-        '未診断の骨粗しょう症や骨の弱さが疑われる場合、1RMの70%以上で始める前にDEXAを受けてください。管理されていない高血圧や心血管疾患では、医療管理下でプログラムを調整する必要があります。',
+        '骨粗しょう症や関節の問題があれば、より低い強度から始めてください。未診断の骨粗しょう症や骨の弱さが疑われる場合、1RMの70%以上で始める前にDEXAを受けてください。管理されていない高血圧や心血管疾患では、医療管理下でプログラムを調整する必要があります。',
     'perimenopause_resistance.item.4.name': '注意',
     'perimenopause_resistance.rationale': '毎日の生活に取り入れやすい運動の目標です。',
     'perimenopause_resistance.subtitle': '漸進的な筋力トレーニング · 週2～3回',
@@ -11521,6 +11643,8 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'pre_workout.item.4.detail': '始める前、変える前、やめる前に',
     'pre_workout.item.4.name': '医師または薬剤師に相談する',
     'pre_workout.item.4.note': '妊娠中、授乳中、持病がある場合、薬を使用している場合は、特に大切です。',
+    'pre_workout.item.5.detail': '腎臓病がある場合は、医師に相談せずに摂らないでください。',
+    'pre_workout.item.5.name': '注意',
     'pre_workout.rationale': '摂っているものを書き留めておくと、医師や薬剤師に正確に伝えられます。',
     'pre_workout.subtitle': 'すでに摂っているもののために',
     'pre_workout.title': '運動する日のサプリメント',
@@ -11532,6 +11656,9 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'prebiotic_fiber.item.1.detail': '始める前、変える前、やめる前に',
     'prebiotic_fiber.item.1.name': '医師または薬剤師に相談する',
     'prebiotic_fiber.item.1.note': '妊娠中、授乳中、持病がある場合、薬を使用している場合は、特に大切です。',
+    'prebiotic_fiber.item.2.detail':
+        '小腸内細菌異常増殖（SIBO）がある場合は摂らないでください。過敏性腸症候群の場合は、先に医師に相談してください。',
+    'prebiotic_fiber.item.2.name': '注意',
     'prebiotic_fiber.rationale': '摂っているものを書き留めておくと、医師や薬剤師に正確に伝えられます。',
     'prebiotic_fiber.subtitle': 'すでに摂っているもののために',
     'prebiotic_fiber.title': 'プレバイオティクス食物繊維の記録',
@@ -11979,6 +12106,8 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'vegan.item.6.detail': '始める前、変える前、やめる前に',
     'vegan.item.6.name': '医師または薬剤師に相談する',
     'vegan.item.6.note': '妊娠中、授乳中、持病がある場合、薬を使用している場合は、特に大切です。',
+    'vegan.item.7.detail': 'レーベル遺伝性視神経症がある場合は、シアノコバラミンを摂らず、医師に相談してください。',
+    'vegan.item.7.name': '注意',
     'vegan.rationale': '摂っているものを書き留めておくと、医師や薬剤師に正確に伝えられます。',
     'vegan.subtitle': 'すでに摂っているもののために',
     'vegan.title': 'ヴィーガン・ベジタリアンのサプリメントリスト',
@@ -12007,6 +12136,9 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'vitamin_d3.item.1.detail': '始める前、変える前、やめる前に',
     'vitamin_d3.item.1.name': '医師または薬剤師に相談する',
     'vitamin_d3.item.1.note': '妊娠中、授乳中、持病がある場合、薬を使用している場合は、特に大切です。',
+    'vitamin_d3.item.2.detail':
+        '腎結石の既往、高カルシウム、副甲状腺の病気、サルコイドーシス、リンパ腫がある場合や、サイアザイドまたはジゴキシンを使用している場合は、医師に相談せずに摂らないでください。強いのどの渇き、吐き気、便秘、脱力、混乱があれば、中止して医師の診察を受けてください。',
+    'vitamin_d3.item.2.name': '注意',
     'vitamin_d3.rationale': '摂っているものを書き留めておくと、医師や薬剤師に正確に伝えられます。',
     'vitamin_d3.subtitle': 'すでに摂っているもののために',
     'vitamin_d3.title': 'ビタミンD（D3）の記録',
@@ -13030,6 +13162,9 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'evening_stack.item.4.name': 'استشر طبيبك أو الصيدلي',
     'evening_stack.item.4.note':
         'يزداد ذلك أهمية أثناء الحمل أو الرضاعة، أو عند وجود حالة صحية أو استخدام أدوية.',
+    'evening_stack.item.5.detail':
+        'إن كان لديك مرض في الكلى أو مرض مناعي ذاتي أو كنتِ حاملًا، أو كنت تستخدم دواء للغدة الدرقية أو مهدئات أو مثبطات المناعة، فلا تستخدمها دون سؤال طبيبك. إذا ظهر اليرقان، فتوقف فورًا وراجع الطبيب.',
+    'evening_stack.item.5.name': 'تنبيه',
     'evening_stack.rationale':
         'تدوين ما تستخدمه يساعدك على إعطاء طبيبك والصيدلي معلومات دقيقة.',
     'evening_stack.subtitle': 'لما تستخدمه بالفعل',
@@ -13178,6 +13313,9 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'foundational.item.3.name': 'استشر طبيبك أو الصيدلي',
     'foundational.item.3.note':
         'يزداد ذلك أهمية أثناء الحمل أو الرضاعة، أو عند وجود حالة صحية أو استخدام أدوية.',
+    'foundational.item.4.detail':
+        'إن كان لديك مرض في الكلى أو ارتفاع في الكالسيوم أو سبق أن أُصبت بالرجفان الأذيني، أو كنت تستخدم مميعات الدم، فلا تستخدمها دون سؤال طبيبك.',
+    'foundational.item.4.name': 'تنبيه',
     'foundational.rationale':
         'تدوين ما تستخدمه يساعدك على إعطاء طبيبك والصيدلي معلومات دقيقة.',
     'foundational.subtitle': 'لما تستخدمه بالفعل',
@@ -13310,7 +13448,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'keto.evidence.caveat':
         'الأدلة غالبًا قصيرة إلى متوسطة الأمد (أسابيع إلى 24 شهرًا)؛ ولا تكفي بيانات 5 سنوات أو أكثر للنتائج الحاسمة (النوبات القلبية/الوفاة)، وجودة GRADE منخفضة أو منخفضة جدًا لمعظم النتائج. يختلف أثر LDL بين الأشخاص؛ فالمراقبة الفردية للدهون ضرورية. لم تثبت أفضليتها الطويلة على حميات المتوسط أو قليلة الكربوهيدرات المتوازنة؛ وتعتمد الفائدة بدرجة كبيرة على خسارة الوزن والالتزام.',
     'keto.evidence.safety':
-        'لا تبدأ دون استشارة طبيب: السكري النوع 1 (الحماض الكيتوني)، ومستخدمو مثبطات SGLT2 أو الإنسولين أو السلفونيل يوريا (حماض كيتوني بسكر طبيعي؛ يضبط الطبيب الجرعة)، والحمل والرضاعة، والتهاب البنكرياس الحاد، ومرض الكبد أو الكلى المتقدم، وفرط كوليسترول الدم العائلي، وتاريخ اضطراب الأكل. قد تتغير جرعات أدوية السكري النوع 2 سريعًا؛ فلا تُطبَّق ذاتيًا.',
+        'لا تبدأ دون استشارة طبيب: السكري النوع 1 (الحماض الكيتوني)، ومستخدمو مثبطات SGLT2 أو الإنسولين أو السلفونيل يوريا (حماض كيتوني بسكر طبيعي؛ يضبط الطبيب الجرعة)، والحمل والرضاعة، والتهاب البنكرياس الحاد، ومرض الكبد أو الكلى المتقدم، وفرط كوليسترول الدم العائلي، وتاريخ اضطراب الأكل. قد تتغير جرعات أدوية السكري النوع 2 سريعًا؛ فلا تُطبَّق ذاتيًا. افحص دهون الدم لدى الطبيب عند البدء وبعد 8-12 أسبوعًا؛ فقد تظهر حصوات الكلى ونقص الألياف والبوتاسيوم والمغنيسيوم وفيتامين D.',
     'keto.item.0.detail': 'أفوكادو وزيت زيتون ومكسرات',
     'keto.item.0.name': 'دهون 70%',
     'keto.item.1.detail': 'لحم وسمك وبيض',
@@ -13408,6 +13546,9 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'magnesium.item.1.name': 'استشر طبيبك أو الصيدلي',
     'magnesium.item.1.note':
         'يزداد ذلك أهمية أثناء الحمل أو الرضاعة، أو عند وجود حالة صحية أو استخدام أدوية.',
+    'magnesium.item.2.detail':
+        'إن كنت مصابًا بمرض في الكلى أو تستخدم مضادات حيوية أو بيسفوسفونات أو دواء للغدة الدرقية، فلا تستخدمه دون سؤال طبيبك.',
+    'magnesium.item.2.name': 'تنبيه',
     'magnesium.rationale':
         'تدوين ما تستخدمه يساعدك على إعطاء طبيبك والصيدلي معلومات دقيقة.',
     'magnesium.subtitle': 'لما تستخدمه بالفعل',
@@ -13601,6 +13742,9 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'morning_stack.item.4.name': 'استشر طبيبك أو الصيدلي',
     'morning_stack.item.4.note':
         'يزداد ذلك أهمية أثناء الحمل أو الرضاعة، أو عند وجود حالة صحية أو استخدام أدوية.',
+    'morning_stack.item.5.detail':
+        'إن كنت مصابًا بمرض في الكلى، فلا تستخدمه دون سؤال طبيبك.',
+    'morning_stack.item.5.name': 'تنبيه',
     'morning_stack.rationale':
         'تدوين ما تستخدمه يساعدك على إعطاء طبيبك والصيدلي معلومات دقيقة.',
     'morning_stack.subtitle': 'لما تستخدمه بالفعل',
@@ -13671,6 +13815,9 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'omega3.item.1.name': 'استشر طبيبك أو الصيدلي',
     'omega3.item.1.note':
         'يزداد ذلك أهمية أثناء الحمل أو الرضاعة، أو عند وجود حالة صحية أو استخدام أدوية.',
+    'omega3.item.2.detail':
+        'إن سبق أن أُصبت بالرجفان الأذيني أو كنت تستخدم مميعات الدم أو لديك جراحة قريبة، فلا تستخدمه دون سؤال طبيبك. ومع حساسية السمك، تجنّب زيت السمك.',
+    'omega3.item.2.name': 'تنبيه',
     'omega3.rationale':
         'تدوين ما تستخدمه يساعدك على إعطاء طبيبك والصيدلي معلومات دقيقة.',
     'omega3.subtitle': 'لما تستخدمه بالفعل',
@@ -13718,7 +13865,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'perimenopause_resistance.item.3.detail': '1.2-1.6 g/kg بروتين يوميًا',
     'perimenopause_resistance.item.3.name': 'الدعم',
     'perimenopause_resistance.item.4.detail':
-        'مع هشاشة عظام غير مشخّصة أو اشتباه هشاشة بنيوية، أجري فحص DEXA قبل البدء بـ≥70% 1RM. ومع ضغط غير مضبوط أو مرض قلبي، يجب تكييف البرنامج بإشراف طبي.',
+        'مع هشاشة العظام أو مشكلات المفاصل، ابدأ بشدة أقل. مع هشاشة عظام غير مشخّصة أو اشتباه هشاشة بنيوية، أجري فحص DEXA قبل البدء بـ≥70% 1RM. ومع ضغط غير مضبوط أو مرض قلبي، يجب تكييف البرنامج بإشراف طبي.',
     'perimenopause_resistance.item.4.name': 'تنبيه',
     'perimenopause_resistance.rationale':
         'هدف حركة يسهل إدخاله في الحياة اليومية.',
@@ -13877,6 +14024,9 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'pre_workout.item.4.name': 'استشر طبيبك أو الصيدلي',
     'pre_workout.item.4.note':
         'يزداد ذلك أهمية أثناء الحمل أو الرضاعة، أو عند وجود حالة صحية أو استخدام أدوية.',
+    'pre_workout.item.5.detail':
+        'إن كنت مصابًا بمرض في الكلى، فلا تستخدمه دون سؤال طبيبك.',
+    'pre_workout.item.5.name': 'تنبيه',
     'pre_workout.rationale':
         'تدوين ما تستخدمه يساعدك على إعطاء طبيبك والصيدلي معلومات دقيقة.',
     'pre_workout.subtitle': 'لما تستخدمه بالفعل',
@@ -13890,6 +14040,9 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'prebiotic_fiber.item.1.name': 'استشر طبيبك أو الصيدلي',
     'prebiotic_fiber.item.1.note':
         'يزداد ذلك أهمية أثناء الحمل أو الرضاعة، أو عند وجود حالة صحية أو استخدام أدوية.',
+    'prebiotic_fiber.item.2.detail':
+        'لا تستخدمها مع فرط نمو البكتيريا في الأمعاء الدقيقة (SIBO). ومع متلازمة القولون العصبي، اسأل طبيبك أولًا.',
+    'prebiotic_fiber.item.2.name': 'تنبيه',
     'prebiotic_fiber.rationale':
         'تدوين ما تستخدمه يساعدك على إعطاء طبيبك والصيدلي معلومات دقيقة.',
     'prebiotic_fiber.subtitle': 'لما تستخدمه بالفعل',
@@ -14355,6 +14508,9 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'vegan.item.6.name': 'استشر طبيبك أو الصيدلي',
     'vegan.item.6.note':
         'يزداد ذلك أهمية أثناء الحمل أو الرضاعة، أو عند وجود حالة صحية أو استخدام أدوية.',
+    'vegan.item.7.detail':
+        'مع اعتلال ليبر العصبي البصري الوراثي، لا تستخدم سيانوكوبالامين؛ اسأل طبيبك.',
+    'vegan.item.7.name': 'تنبيه',
     'vegan.rationale':
         'تدوين ما تستخدمه يساعدك على إعطاء طبيبك والصيدلي معلومات دقيقة.',
     'vegan.subtitle': 'لما تستخدمه بالفعل',
@@ -14386,6 +14542,9 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'vitamin_d3.item.1.name': 'استشر طبيبك أو الصيدلي',
     'vitamin_d3.item.1.note':
         'يزداد ذلك أهمية أثناء الحمل أو الرضاعة، أو عند وجود حالة صحية أو استخدام أدوية.',
+    'vitamin_d3.item.2.detail':
+        'إن سبق أن أُصبت بحصوات الكلى أو لديك ارتفاع في الكالسيوم أو مرض في الغدة جار الدرقية أو ساركويد أو لمفوما، أو كنت تستخدم الثيازيد أو الديجوكسين، فلا تستخدمه دون سؤال طبيبك. إذا شعرت بعطش شديد أو غثيان أو إمساك أو ضعف أو تشوش، فتوقف وراجع الطبيب.',
+    'vitamin_d3.item.2.name': 'تنبيه',
     'vitamin_d3.rationale':
         'تدوين ما تستخدمه يساعدك على إعطاء طبيبك والصيدلي معلومات دقيقة.',
     'vitamin_d3.subtitle': 'لما تستخدمه بالفعل',
@@ -15447,6 +15606,9 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'evening_stack.item.4.name': 'Chiedi al tuo medico o farmacista',
     'evening_stack.item.4.note':
         'È ancora più importante se sei incinta, allatti, hai una malattia o prendi farmaci.',
+    'evening_stack.item.5.detail':
+        'Se hai una malattia renale o autoimmune, sei in gravidanza o prendi farmaci per la tiroide, sedativi o immunosoppressori, non prenderli senza chiedere al tuo medico. In caso di ittero, smetti subito e vai dal medico.',
+    'evening_stack.item.5.name': 'Attenzione',
     'evening_stack.rationale':
         'Annotare ciò che prendi ti aiuta a dare informazioni corrette al medico e al farmacista.',
     'evening_stack.subtitle': 'Per ciò che prendi già',
@@ -15599,6 +15761,9 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'foundational.item.3.name': 'Chiedi al tuo medico o farmacista',
     'foundational.item.3.note':
         'È ancora più importante se sei incinta, allatti, hai una malattia o prendi farmaci.',
+    'foundational.item.4.detail':
+        'Se hai una malattia renale, calcio alto o precedenti di fibrillazione atriale, o prendi anticoagulanti, non prenderli senza chiedere al tuo medico.',
+    'foundational.item.4.name': 'Attenzione',
     'foundational.rationale':
         'Annotare ciò che prendi ti aiuta a dare informazioni corrette al medico e al farmacista.',
     'foundational.subtitle': 'Per ciò che prendi già',
@@ -15742,7 +15907,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'keto.evidence.caveat':
         'Le evidenze riguardano soprattutto breve e medio termine (settimane-24 mesi); i dati su esiti clinici definitivi (infarto/morte) a 5+ anni sono insufficienti e la qualità GRADE è bassa o molto bassa per la maggior parte degli esiti. L\'effetto sull\'LDL varia da persona a persona: il monitoraggio individuale dei lipidi è essenziale. La SUPERIORITÀ a lungo termine rispetto a diete mediterranee o equilibrate a pochi carboidrati non è dimostrata; il beneficio dipende soprattutto da perdita di peso e aderenza.',
     'keto.evidence.safety':
-        'Non iniziare senza consultare un medico: diabete di tipo 1 (chetoacidosi), uso di inibitori SGLT2/insulina/sulfoniluree (DKA euglicemica: il medico deve adattare le dosi), gravidanza/allattamento, pancreatite acuta, malattia epatica/renale avanzata, ipercolesterolemia familiare, precedenti disturbi alimentari. Nel diabete di tipo 2, le dosi dei farmaci possono cambiare rapidamente: non va applicata autonomamente.',
+        'Non iniziare senza consultare un medico: diabete di tipo 1 (chetoacidosi), uso di inibitori SGLT2/insulina/sulfoniluree (DKA euglicemica: il medico deve adattare le dosi), gravidanza/allattamento, pancreatite acuta, malattia epatica/renale avanzata, ipercolesterolemia familiare, precedenti disturbi alimentari. Nel diabete di tipo 2, le dosi dei farmaci possono cambiare rapidamente: non va applicata autonomamente. Fai controllare i lipidi nel sangue all’inizio e a 8-12 settimane; possono comparire calcoli renali e una mancanza di fibre, potassio, magnesio e vitamina D.',
     'keto.item.0.detail': 'Avocado, olio d\'oliva, frutta secca',
     'keto.item.0.name': 'Grassi 70%',
     'keto.item.1.detail': 'Carne, pesce, uova',
@@ -15842,6 +16007,9 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'magnesium.item.1.name': 'Chiedi al tuo medico o farmacista',
     'magnesium.item.1.note':
         'È ancora più importante se sei incinta, allatti, hai una malattia o prendi farmaci.',
+    'magnesium.item.2.detail':
+        'Se hai una malattia renale o prendi antibiotici, bifosfonati o farmaci per la tiroide, non prenderlo senza chiedere al tuo medico.',
+    'magnesium.item.2.name': 'Attenzione',
     'magnesium.rationale':
         'Annotare ciò che prendi ti aiuta a dare informazioni corrette al medico e al farmacista.',
     'magnesium.subtitle': 'Per ciò che prendi già',
@@ -16043,6 +16211,9 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'morning_stack.item.4.name': 'Chiedi al tuo medico o farmacista',
     'morning_stack.item.4.note':
         'È ancora più importante se sei incinta, allatti, hai una malattia o prendi farmaci.',
+    'morning_stack.item.5.detail':
+        'Se hai una malattia renale, non prenderlo senza chiedere al tuo medico.',
+    'morning_stack.item.5.name': 'Attenzione',
     'morning_stack.rationale':
         'Annotare ciò che prendi ti aiuta a dare informazioni corrette al medico e al farmacista.',
     'morning_stack.subtitle': 'Per ciò che prendi già',
@@ -16112,6 +16283,9 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'omega3.item.1.name': 'Chiedi al tuo medico o farmacista',
     'omega3.item.1.note':
         'È ancora più importante se sei incinta, allatti, hai una malattia o prendi farmaci.',
+    'omega3.item.2.detail':
+        'Se hai avuto fibrillazione atriale, prendi anticoagulanti o hai un intervento in programma, non prenderlo senza chiedere al tuo medico. Con allergia al pesce, evita l’olio di pesce.',
+    'omega3.item.2.name': 'Attenzione',
     'omega3.rationale':
         'Annotare ciò che prendi ti aiuta a dare informazioni corrette al medico e al farmacista.',
     'omega3.subtitle': 'Per ciò che prendi già',
@@ -16162,7 +16336,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
         '1,2-1,6 g/kg di proteine al giorno',
     'perimenopause_resistance.item.3.name': 'Supporto',
     'perimenopause_resistance.item.4.detail':
-        'Con osteoporosi non diagnosticata o sospetta fragilità ossea, esegui una DEXA prima di iniziare ≥70% 1RM. Con ipertensione non controllata o malattia cardiovascolare, il programma va adattato sotto supervisione medica.',
+        'Con osteoporosi o problemi articolari, inizia a intensità inferiore. Con osteoporosi non diagnosticata o sospetta fragilità ossea, esegui una DEXA prima di iniziare ≥70% 1RM. Con ipertensione non controllata o malattia cardiovascolare, il programma va adattato sotto supervisione medica.',
     'perimenopause_resistance.item.4.name': 'Attenzione',
     'perimenopause_resistance.rationale':
         'Un obiettivo di movimento facile da inserire nella vita quotidiana.',
@@ -16327,6 +16501,9 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'pre_workout.item.4.name': 'Chiedi al tuo medico o farmacista',
     'pre_workout.item.4.note':
         'È ancora più importante se sei incinta, allatti, hai una malattia o prendi farmaci.',
+    'pre_workout.item.5.detail':
+        'Se hai una malattia renale, non prenderlo senza chiedere al tuo medico.',
+    'pre_workout.item.5.name': 'Attenzione',
     'pre_workout.rationale':
         'Annotare ciò che prendi ti aiuta a dare informazioni corrette al medico e al farmacista.',
     'pre_workout.subtitle': 'Per ciò che prendi già',
@@ -16340,6 +16517,9 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'prebiotic_fiber.item.1.name': 'Chiedi al tuo medico o farmacista',
     'prebiotic_fiber.item.1.note':
         'È ancora più importante se sei incinta, allatti, hai una malattia o prendi farmaci.',
+    'prebiotic_fiber.item.2.detail':
+        'Non prenderla se hai una sovracrescita batterica dell’intestino tenue (SIBO). Con sindrome dell’intestino irritabile, chiedi prima al tuo medico.',
+    'prebiotic_fiber.item.2.name': 'Attenzione',
     'prebiotic_fiber.rationale':
         'Annotare ciò che prendi ti aiuta a dare informazioni corrette al medico e al farmacista.',
     'prebiotic_fiber.subtitle': 'Per ciò che prendi già',
@@ -16827,6 +17007,9 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'vegan.item.6.name': 'Chiedi al tuo medico o farmacista',
     'vegan.item.6.note':
         'È ancora più importante se sei incinta, allatti, hai una malattia o prendi farmaci.',
+    'vegan.item.7.detail':
+        'Con neuropatia ottica ereditaria di Leber, non prendere cianocobalamina; chiedi al tuo medico.',
+    'vegan.item.7.name': 'Attenzione',
     'vegan.rationale':
         'Annotare ciò che prendi ti aiuta a dare informazioni corrette al medico e al farmacista.',
     'vegan.subtitle': 'Per ciò che prendi già',
@@ -16858,6 +17041,9 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'vitamin_d3.item.1.name': 'Chiedi al tuo medico o farmacista',
     'vitamin_d3.item.1.note':
         'È ancora più importante se sei incinta, allatti, hai una malattia o prendi farmaci.',
+    'vitamin_d3.item.2.detail':
+        'Se hai avuto calcoli renali, hai calcio alto, una malattia delle paratiroidi, sarcoidosi o linfoma, o prendi tiazidici o digossina, non prenderla senza chiedere al tuo medico. In caso di sete eccessiva, nausea, stitichezza, debolezza o confusione, smetti e vai dal medico.',
+    'vitamin_d3.item.2.name': 'Attenzione',
     'vitamin_d3.rationale':
         'Annotare ciò che prendi ti aiuta a dare informazioni corrette al medico e al farmacista.',
     'vitamin_d3.subtitle': 'Per ciò che prendi già',
@@ -17858,6 +18044,9 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'evening_stack.item.4.detail': '시작하거나 바꾸거나 중단하기 전에',
     'evening_stack.item.4.name': '의사나 약사에게 상담하기',
     'evening_stack.item.4.note': '임신 또는 수유 중이거나, 질환이 있거나, 약을 복용 중이라면 더욱 중요합니다.',
+    'evening_stack.item.5.detail':
+        '신장 질환이나 자가면역 질환이 있거나 임신 중이거나 갑상선 약, 진정제, 면역억제제를 복용 중이라면 의사와 상의하지 않고 섭취하지 마세요. 황달이 나타나면 즉시 중단하고 의사에게 가세요.',
+    'evening_stack.item.5.name': '주의',
     'evening_stack.rationale': '섭취하는 것을 적어 두면 의사와 약사에게 정확히 알려 줄 수 있습니다.',
     'evening_stack.subtitle': '이미 섭취 중인 보충제용',
     'evening_stack.title': '내 저녁 보충제',
@@ -18002,6 +18191,9 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'foundational.item.3.detail': '시작하거나 바꾸거나 중단하기 전에',
     'foundational.item.3.name': '의사나 약사에게 상담하기',
     'foundational.item.3.note': '임신 또는 수유 중이거나, 질환이 있거나, 약을 복용 중이라면 더욱 중요합니다.',
+    'foundational.item.4.detail':
+        '신장 질환, 높은 칼슘 수치, 심방세동 병력이 있거나 혈액 응고를 막는 약을 복용 중이라면 의사와 상의하지 않고 섭취하지 마세요.',
+    'foundational.item.4.name': '주의',
     'foundational.rationale': '섭취하는 것을 적어 두면 의사와 약사에게 정확히 알려 줄 수 있습니다.',
     'foundational.subtitle': '이미 섭취 중인 보충제용',
     'foundational.title': '내 보충제 목록',
@@ -18129,7 +18321,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'keto.evidence.caveat':
         '근거는 주로 단기~중기(수 주~24개월)입니다. 5년 이상의 심근경색·사망 같은 최종 결과 자료가 부족하며 대부분 결과의 GRADE 질이 낮거나 매우 낮습니다. LDL 반응은 개인마다 달라 개인별 지질 관찰이 필수입니다. 지중해식이나 균형 잡힌 저탄수화물 식단에 대한 장기적 우수성은 입증되지 않았고, 이점은 체중 감소와 지속적인 실천에 크게 달려 있습니다.',
     'keto.evidence.safety':
-        '다음 경우 의사와 상담하지 않고 시작해서는 안 됩니다. 제1형 당뇨병(케톤산증), SGLT2 억제제·인슐린·설포닐우레아 복용(정상혈당성 DKA — 의사가 용량을 조정해야 함), 임신/수유, 급성 췌장염, 진행된 간/신장 질환, 가족성 고콜레스테롤혈증, 섭식 장애 병력. 제2형 당뇨병에서는 약물 용량이 빠르게 바뀔 수 있어 스스로 적용해서는 안 됩니다.',
+        '다음 경우 의사와 상담하지 않고 시작해서는 안 됩니다. 제1형 당뇨병(케톤산증), SGLT2 억제제·인슐린·설포닐우레아 복용(정상혈당성 DKA — 의사가 용량을 조정해야 함), 임신/수유, 급성 췌장염, 진행된 간/신장 질환, 가족성 고콜레스테롤혈증, 섭식 장애 병력. 제2형 당뇨병에서는 약물 용량이 빠르게 바뀔 수 있어 스스로 적용해서는 안 됩니다. 시작할 때와 8-12주에 의사에게 혈중 지질 검사를 받으세요. 신장 결석과 식이섬유, 칼륨, 마그네슘, 비타민 D 부족이 생길 수 있습니다.',
     'keto.item.0.detail': '아보카도, 올리브유, 견과류',
     'keto.item.0.name': '지방 70%',
     'keto.item.1.detail': '고기, 생선, 달걀',
@@ -18221,6 +18413,9 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'magnesium.item.1.detail': '시작하거나 바꾸거나 중단하기 전에',
     'magnesium.item.1.name': '의사나 약사에게 상담하기',
     'magnesium.item.1.note': '임신 또는 수유 중이거나, 질환이 있거나, 약을 복용 중이라면 더욱 중요합니다.',
+    'magnesium.item.2.detail':
+        '신장 질환이 있거나 항생제, 비스포스포네이트, 갑상선 약을 복용 중이라면 의사와 상의하지 않고 섭취하지 마세요.',
+    'magnesium.item.2.name': '주의',
     'magnesium.rationale': '섭취하는 것을 적어 두면 의사와 약사에게 정확히 알려 줄 수 있습니다.',
     'magnesium.subtitle': '이미 섭취 중인 보충제용',
     'magnesium.title': '마그네슘 기록',
@@ -18405,6 +18600,8 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'morning_stack.item.4.detail': '시작하거나 바꾸거나 중단하기 전에',
     'morning_stack.item.4.name': '의사나 약사에게 상담하기',
     'morning_stack.item.4.note': '임신 또는 수유 중이거나, 질환이 있거나, 약을 복용 중이라면 더욱 중요합니다.',
+    'morning_stack.item.5.detail': '신장 질환이 있다면 의사와 상의하지 않고 섭취하지 마세요.',
+    'morning_stack.item.5.name': '주의',
     'morning_stack.rationale': '섭취하는 것을 적어 두면 의사와 약사에게 정확히 알려 줄 수 있습니다.',
     'morning_stack.subtitle': '이미 섭취 중인 보충제용',
     'morning_stack.title': '내 아침 보충제',
@@ -18468,6 +18665,9 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'omega3.item.1.detail': '시작하거나 바꾸거나 중단하기 전에',
     'omega3.item.1.name': '의사나 약사에게 상담하기',
     'omega3.item.1.note': '임신 또는 수유 중이거나, 질환이 있거나, 약을 복용 중이라면 더욱 중요합니다.',
+    'omega3.item.2.detail':
+        '심방세동 병력이 있거나 혈액 응고를 막는 약을 복용 중이거나 수술 예정이라면 의사와 상의하지 않고 섭취하지 마세요. 생선 알레르기가 있다면 어유를 피하세요.',
+    'omega3.item.2.name': '주의',
     'omega3.rationale': '섭취하는 것을 적어 두면 의사와 약사에게 정확히 알려 줄 수 있습니다.',
     'omega3.subtitle': '이미 섭취 중인 보충제용',
     'omega3.title': '오메가-3 기록',
@@ -18512,7 +18712,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'perimenopause_resistance.item.3.detail': '매일 단백질 1.2-1.6 g/kg',
     'perimenopause_resistance.item.3.name': '보조',
     'perimenopause_resistance.item.4.detail':
-        '진단되지 않은 골다공증이나 골취약성이 의심되면 1RM 70% 이상으로 시작하기 전에 DEXA 검사를 받으세요. 조절되지 않는 고혈압/심혈관 질환에서는 의료진 감독하에 프로그램을 조정해야 합니다.',
+        '골다공증이나 관절 문제가 있으면 더 낮은 강도로 시작하세요. 진단되지 않은 골다공증이나 골취약성이 의심되면 1RM 70% 이상으로 시작하기 전에 DEXA 검사를 받으세요. 조절되지 않는 고혈압/심혈관 질환에서는 의료진 감독하에 프로그램을 조정해야 합니다.',
     'perimenopause_resistance.item.4.name': '주의',
     'perimenopause_resistance.rationale': '일상생활에 쉽게 넣을 수 있는 움직임 목표입니다.',
     'perimenopause_resistance.subtitle': '점진적 근력 운동 · 주 2-3회',
@@ -18662,6 +18862,8 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'pre_workout.item.4.detail': '시작하거나 바꾸거나 중단하기 전에',
     'pre_workout.item.4.name': '의사나 약사에게 상담하기',
     'pre_workout.item.4.note': '임신 또는 수유 중이거나, 질환이 있거나, 약을 복용 중이라면 더욱 중요합니다.',
+    'pre_workout.item.5.detail': '신장 질환이 있다면 의사와 상의하지 않고 섭취하지 마세요.',
+    'pre_workout.item.5.name': '주의',
     'pre_workout.rationale': '섭취하는 것을 적어 두면 의사와 약사에게 정확히 알려 줄 수 있습니다.',
     'pre_workout.subtitle': '이미 섭취 중인 보충제용',
     'pre_workout.title': '운동하는 날의 보충제',
@@ -18674,6 +18876,9 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'prebiotic_fiber.item.1.name': '의사나 약사에게 상담하기',
     'prebiotic_fiber.item.1.note':
         '임신 또는 수유 중이거나, 질환이 있거나, 약을 복용 중이라면 더욱 중요합니다.',
+    'prebiotic_fiber.item.2.detail':
+        '소장 세균 과증식(SIBO)이 있다면 섭취하지 마세요. 과민대장증후군이 있다면 먼저 의사와 상의하세요.',
+    'prebiotic_fiber.item.2.name': '주의',
     'prebiotic_fiber.rationale': '섭취하는 것을 적어 두면 의사와 약사에게 정확히 알려 줄 수 있습니다.',
     'prebiotic_fiber.subtitle': '이미 섭취 중인 보충제용',
     'prebiotic_fiber.title': '프리바이오틱 식이섬유 기록',
@@ -19125,6 +19330,8 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'vegan.item.6.detail': '시작하거나 바꾸거나 중단하기 전에',
     'vegan.item.6.name': '의사나 약사에게 상담하기',
     'vegan.item.6.note': '임신 또는 수유 중이거나, 질환이 있거나, 약을 복용 중이라면 더욱 중요합니다.',
+    'vegan.item.7.detail': '레베르 유전성 시신경병증이 있다면 시아노코발라민을 섭취하지 말고 의사와 상의하세요.',
+    'vegan.item.7.name': '주의',
     'vegan.rationale': '섭취하는 것을 적어 두면 의사와 약사에게 정확히 알려 줄 수 있습니다.',
     'vegan.subtitle': '이미 섭취 중인 보충제용',
     'vegan.title': '비건/채식 보충제 목록',
@@ -19152,6 +19359,9 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'vitamin_d3.item.1.detail': '시작하거나 바꾸거나 중단하기 전에',
     'vitamin_d3.item.1.name': '의사나 약사에게 상담하기',
     'vitamin_d3.item.1.note': '임신 또는 수유 중이거나, 질환이 있거나, 약을 복용 중이라면 더욱 중요합니다.',
+    'vitamin_d3.item.2.detail':
+        '신장 결석 병력, 높은 칼슘 수치, 부갑상선 질환, 사르코이드증, 림프종이 있거나 티아지드 또는 디곡신을 복용 중이라면 의사와 상의하지 않고 섭취하지 마세요. 심한 갈증, 메스꺼움, 변비, 무력감, 혼란이 나타나면 중단하고 의사에게 가세요.',
+    'vitamin_d3.item.2.name': '주의',
     'vitamin_d3.rationale': '섭취하는 것을 적어 두면 의사와 약사에게 정확히 알려 줄 수 있습니다.',
     'vitamin_d3.subtitle': '이미 섭취 중인 보충제용',
     'vitamin_d3.title': '비타민 D(D3) 기록',
@@ -20200,6 +20410,9 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'evening_stack.item.4.name': 'Tanyakan kepada dokter atau apoteker',
     'evening_stack.item.4.note':
         'Ini makin penting jika Anda hamil, menyusui, punya penyakit, atau sedang minum obat.',
+    'evening_stack.item.5.detail':
+        'Jika Anda memiliki penyakit ginjal atau autoimun, sedang hamil, atau menggunakan obat tiroid, obat penenang, atau imunosupresan, jangan mengonsumsinya tanpa bertanya kepada dokter. Jika muncul penyakit kuning, segera hentikan dan temui dokter.',
+    'evening_stack.item.5.name': 'Perhatian',
     'evening_stack.rationale':
         'Dengan mencatat apa yang Anda konsumsi, Anda bisa memberi informasi yang tepat kepada dokter dan apoteker.',
     'evening_stack.subtitle': 'Untuk yang sudah Anda konsumsi',
@@ -20350,6 +20563,9 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'foundational.item.3.name': 'Tanyakan kepada dokter atau apoteker',
     'foundational.item.3.note':
         'Ini makin penting jika Anda hamil, menyusui, punya penyakit, atau sedang minum obat.',
+    'foundational.item.4.detail':
+        'Jika Anda memiliki penyakit ginjal, kalsium tinggi, atau riwayat fibrilasi atrium, atau menggunakan pengencer darah, jangan mengonsumsinya tanpa bertanya kepada dokter.',
+    'foundational.item.4.name': 'Perhatian',
     'foundational.rationale':
         'Dengan mencatat apa yang Anda konsumsi, Anda bisa memberi informasi yang tepat kepada dokter dan apoteker.',
     'foundational.subtitle': 'Untuk yang sudah Anda konsumsi',
@@ -20484,7 +20700,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'keto.evidence.caveat':
         'Bukti terutama jangka pendek hingga menengah (minggu-24 bulan); data hasil klinis keras (serangan jantung/kematian) minimal 5 tahun tidak cukup dan kualitas GRADE rendah/sangat rendah untuk kebanyakan hasil. Dampak LDL berbeda antarorang — pemantauan lipid individual esensial. KEUNGGULAN jangka panjang dibanding pola seperti Mediterania/rendah karbohidrat seimbang belum terbukti; manfaat terutama bergantung pada penurunan berat + kepatuhan.',
     'keto.evidence.safety':
-        'Tidak boleh dimulai tanpa berkonsultasi dengan dokter: diabetes tipe 1 (ketoasidosis), pengguna inhibitor SGLT2/insulin/sulfonilurea (DKA euglikemik — dosis harus disesuaikan dokter), hamil/menyusui, pankreatitis akut, penyakit hati/ginjal lanjut, hiperkolesterolemia familial, riwayat gangguan makan. Pada diabetes tipe 2, dosis obat dapat berubah cepat, jadi tidak boleh diterapkan sendiri.',
+        'Tidak boleh dimulai tanpa berkonsultasi dengan dokter: diabetes tipe 1 (ketoasidosis), pengguna inhibitor SGLT2/insulin/sulfonilurea (DKA euglikemik — dosis harus disesuaikan dokter), hamil/menyusui, pankreatitis akut, penyakit hati/ginjal lanjut, hiperkolesterolemia familial, riwayat gangguan makan. Pada diabetes tipe 2, dosis obat dapat berubah cepat, jadi tidak boleh diterapkan sendiri. Periksakan lemak darah Anda ke dokter di awal dan pada 8-12 minggu; batu ginjal serta kekurangan serat, kalium, magnesium, dan vitamin D dapat terjadi.',
     'keto.item.0.detail': 'Alpukat, minyak zaitun, kacang',
     'keto.item.0.name': 'Lemak 70%',
     'keto.item.1.detail': 'Daging, ikan, telur',
@@ -20582,6 +20798,9 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'magnesium.item.1.name': 'Tanyakan kepada dokter atau apoteker',
     'magnesium.item.1.note':
         'Ini makin penting jika Anda hamil, menyusui, punya penyakit, atau sedang minum obat.',
+    'magnesium.item.2.detail':
+        'Jika Anda memiliki penyakit ginjal atau menggunakan antibiotik, bifosfonat, atau obat tiroid, jangan mengonsumsinya tanpa bertanya kepada dokter.',
+    'magnesium.item.2.name': 'Perhatian',
     'magnesium.rationale':
         'Dengan mencatat apa yang Anda konsumsi, Anda bisa memberi informasi yang tepat kepada dokter dan apoteker.',
     'magnesium.subtitle': 'Untuk yang sudah Anda konsumsi',
@@ -20778,6 +20997,9 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'morning_stack.item.4.name': 'Tanyakan kepada dokter atau apoteker',
     'morning_stack.item.4.note':
         'Ini makin penting jika Anda hamil, menyusui, punya penyakit, atau sedang minum obat.',
+    'morning_stack.item.5.detail':
+        'Jika Anda memiliki penyakit ginjal, jangan mengonsumsinya tanpa bertanya kepada dokter.',
+    'morning_stack.item.5.name': 'Perhatian',
     'morning_stack.rationale':
         'Dengan mencatat apa yang Anda konsumsi, Anda bisa memberi informasi yang tepat kepada dokter dan apoteker.',
     'morning_stack.subtitle': 'Untuk yang sudah Anda konsumsi',
@@ -20847,6 +21069,9 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'omega3.item.1.name': 'Tanyakan kepada dokter atau apoteker',
     'omega3.item.1.note':
         'Ini makin penting jika Anda hamil, menyusui, punya penyakit, atau sedang minum obat.',
+    'omega3.item.2.detail':
+        'Jika Anda pernah mengalami fibrilasi atrium, menggunakan pengencer darah, atau akan menjalani operasi, jangan mengonsumsinya tanpa bertanya kepada dokter. Jika alergi ikan, hindari minyak ikan.',
+    'omega3.item.2.name': 'Perhatian',
     'omega3.rationale':
         'Dengan mencatat apa yang Anda konsumsi, Anda bisa memberi informasi yang tepat kepada dokter dan apoteker.',
     'omega3.subtitle': 'Untuk yang sudah Anda konsumsi',
@@ -20896,7 +21121,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
         'Protein 1,2-1,6 g/kg setiap hari',
     'perimenopause_resistance.item.3.name': 'Dukungan',
     'perimenopause_resistance.item.4.detail':
-        'Dengan osteoporosis belum didiagnosis atau dugaan kerapuhan tulang, lakukan pemindaian DEXA sebelum mulai ≥70% 1RM. Dengan hipertensi/CVD tidak terkontrol, program harus disesuaikan di bawah pengawasan medis.',
+        'Dengan osteoporosis/masalah sendi, mulai pada intensitas lebih rendah. Dengan osteoporosis belum didiagnosis atau dugaan kerapuhan tulang, lakukan pemindaian DEXA sebelum mulai ≥70% 1RM. Dengan hipertensi/CVD tidak terkontrol, program harus disesuaikan di bawah pengawasan medis.',
     'perimenopause_resistance.item.4.name': 'Perhatian',
     'perimenopause_resistance.rationale':
         'Target gerak yang mudah dimasukkan ke kehidupan sehari-hari.',
@@ -21057,6 +21282,9 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'pre_workout.item.4.name': 'Tanyakan kepada dokter atau apoteker',
     'pre_workout.item.4.note':
         'Ini makin penting jika Anda hamil, menyusui, punya penyakit, atau sedang minum obat.',
+    'pre_workout.item.5.detail':
+        'Jika Anda memiliki penyakit ginjal, jangan mengonsumsinya tanpa bertanya kepada dokter.',
+    'pre_workout.item.5.name': 'Perhatian',
     'pre_workout.rationale':
         'Dengan mencatat apa yang Anda konsumsi, Anda bisa memberi informasi yang tepat kepada dokter dan apoteker.',
     'pre_workout.subtitle': 'Untuk yang sudah Anda konsumsi',
@@ -21070,6 +21298,9 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'prebiotic_fiber.item.1.name': 'Tanyakan kepada dokter atau apoteker',
     'prebiotic_fiber.item.1.note':
         'Ini makin penting jika Anda hamil, menyusui, punya penyakit, atau sedang minum obat.',
+    'prebiotic_fiber.item.2.detail':
+        'Jangan mengonsumsinya jika Anda memiliki pertumbuhan bakteri berlebih di usus halus (SIBO). Dengan sindrom iritasi usus besar, tanyakan dulu kepada dokter.',
+    'prebiotic_fiber.item.2.name': 'Perhatian',
     'prebiotic_fiber.rationale':
         'Dengan mencatat apa yang Anda konsumsi, Anda bisa memberi informasi yang tepat kepada dokter dan apoteker.',
     'prebiotic_fiber.subtitle': 'Untuk yang sudah Anda konsumsi',
@@ -21547,6 +21778,9 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'vegan.item.6.name': 'Tanyakan kepada dokter atau apoteker',
     'vegan.item.6.note':
         'Ini makin penting jika Anda hamil, menyusui, punya penyakit, atau sedang minum obat.',
+    'vegan.item.7.detail':
+        'Dengan neuropati optik herediter Leber, jangan mengonsumsi sianokobalamin; tanyakan kepada dokter.',
+    'vegan.item.7.name': 'Perhatian',
     'vegan.rationale':
         'Dengan mencatat apa yang Anda konsumsi, Anda bisa memberi informasi yang tepat kepada dokter dan apoteker.',
     'vegan.subtitle': 'Untuk yang sudah Anda konsumsi',
@@ -21578,6 +21812,9 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'vitamin_d3.item.1.name': 'Tanyakan kepada dokter atau apoteker',
     'vitamin_d3.item.1.note':
         'Ini makin penting jika Anda hamil, menyusui, punya penyakit, atau sedang minum obat.',
+    'vitamin_d3.item.2.detail':
+        'Jika Anda pernah mengalami batu ginjal, memiliki kalsium tinggi, penyakit paratiroid, sarkoidosis, atau limfoma, atau menggunakan tiazid atau digoksin, jangan mengonsumsinya tanpa bertanya kepada dokter. Jika muncul haus berlebihan, mual, sembelit, lemah, atau bingung, hentikan dan temui dokter.',
+    'vitamin_d3.item.2.name': 'Perhatian',
     'vitamin_d3.rationale':
         'Dengan mencatat apa yang Anda konsumsi, Anda bisa memberi informasi yang tepat kepada dokter dan apoteker.',
     'vitamin_d3.subtitle': 'Untuk yang sudah Anda konsumsi',
@@ -22633,6 +22870,9 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'evening_stack.item.4.name': 'Zapytaj lekarza lub farmaceutę',
     'evening_stack.item.4.note':
         'To jeszcze ważniejsze w ciąży, podczas karmienia piersią, przy chorobie lub przyjmowaniu leków.',
+    'evening_stack.item.5.detail':
+        'Przy chorobie nerek lub autoimmunologicznej, w ciąży albo jeśli przyjmujesz leki na tarczycę, uspokajające lub immunosupresyjne, nie przyjmuj ich bez pytania lekarza. Przy żółtaczce natychmiast przerwij i idź do lekarza.',
+    'evening_stack.item.5.name': 'Uwaga',
     'evening_stack.rationale':
         'Zapisując, co przyjmujesz, łatwiej przekażesz lekarzowi i farmaceucie dokładne informacje.',
     'evening_stack.subtitle': 'Dla tego, co już przyjmujesz',
@@ -22786,6 +23026,9 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'foundational.item.3.name': 'Zapytaj lekarza lub farmaceutę',
     'foundational.item.3.note':
         'To jeszcze ważniejsze w ciąży, podczas karmienia piersią, przy chorobie lub przyjmowaniu leków.',
+    'foundational.item.4.detail':
+        'Przy chorobie nerek, wysokim wapniu, przebytym migotaniu przedsionków lub jeśli przyjmujesz leki przeciwzakrzepowe, nie przyjmuj ich bez pytania lekarza.',
+    'foundational.item.4.name': 'Uwaga',
     'foundational.rationale':
         'Zapisując, co przyjmujesz, łatwiej przekażesz lekarzowi i farmaceucie dokładne informacje.',
     'foundational.subtitle': 'Dla tego, co już przyjmujesz',
@@ -22925,7 +23168,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'keto.evidence.caveat':
         'Dowody dotyczą głównie krótkiego i średniego okresu (tygodnie–24 miesiące); dane o twardych punktach końcowych (zawał, śmierć) po co najmniej 5 latach są niewystarczające, a jakość GRADE dla większości wyników jest niska lub bardzo niska. Wpływ na LDL różni się między osobami — niezbędna jest indywidualna kontrola lipidów. Nie udowodniono długoterminowej PRZEWAGI nad dietą śródziemnomorską lub zbilansowaną niskowęglowodanową; korzyści zależą głównie od utraty masy i przestrzegania diety.',
     'keto.evidence.safety':
-        'Nie rozpoczynać bez konsultacji z lekarzem: cukrzyca typu 1 (kwasica ketonowa), przyjmowanie inhibitorów SGLT2, insuliny lub pochodnych sulfonylomocznika (euglikemiczna DKA — dawkę musi dostosować lekarz), ciąża lub karmienie piersią, ostre zapalenie trzustki, zaawansowana choroba wątroby lub nerek, hipercholesterolemia rodzinna, historia zaburzeń odżywiania. W cukrzycy typu 2 dawki leków mogą szybko się zmieniać, więc nie należy stosować diety samodzielnie.',
+        'Nie rozpoczynać bez konsultacji z lekarzem: cukrzyca typu 1 (kwasica ketonowa), przyjmowanie inhibitorów SGLT2, insuliny lub pochodnych sulfonylomocznika (euglikemiczna DKA — dawkę musi dostosować lekarz), ciąża lub karmienie piersią, ostre zapalenie trzustki, zaawansowana choroba wątroby lub nerek, hipercholesterolemia rodzinna, historia zaburzeń odżywiania. W cukrzycy typu 2 dawki leków mogą szybko się zmieniać, więc nie należy stosować diety samodzielnie. Zbadaj z lekarzem lipidy we krwi na początku i po 8–12 tygodniach; mogą wystąpić kamienie nerkowe oraz brak błonnika, potasu, magnezu i witaminy D.',
     'keto.item.0.detail': 'Awokado, oliwa, orzechy',
     'keto.item.0.name': 'Tłuszcz 70%',
     'keto.item.1.detail': 'Mięso, ryby, jaja',
@@ -23024,6 +23267,9 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'magnesium.item.1.name': 'Zapytaj lekarza lub farmaceutę',
     'magnesium.item.1.note':
         'To jeszcze ważniejsze w ciąży, podczas karmienia piersią, przy chorobie lub przyjmowaniu leków.',
+    'magnesium.item.2.detail':
+        'Przy chorobie nerek lub jeśli przyjmujesz antybiotyki, bisfosfoniany albo leki na tarczycę, nie przyjmuj tego bez pytania lekarza.',
+    'magnesium.item.2.name': 'Uwaga',
     'magnesium.rationale':
         'Zapisując, co przyjmujesz, łatwiej przekażesz lekarzowi i farmaceucie dokładne informacje.',
     'magnesium.subtitle': 'Dla tego, co już przyjmujesz',
@@ -23222,6 +23468,9 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'morning_stack.item.4.name': 'Zapytaj lekarza lub farmaceutę',
     'morning_stack.item.4.note':
         'To jeszcze ważniejsze w ciąży, podczas karmienia piersią, przy chorobie lub przyjmowaniu leków.',
+    'morning_stack.item.5.detail':
+        'Przy chorobie nerek nie przyjmuj tego bez pytania lekarza.',
+    'morning_stack.item.5.name': 'Uwaga',
     'morning_stack.rationale':
         'Zapisując, co przyjmujesz, łatwiej przekażesz lekarzowi i farmaceucie dokładne informacje.',
     'morning_stack.subtitle': 'Dla tego, co już przyjmujesz',
@@ -23292,6 +23541,9 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'omega3.item.1.name': 'Zapytaj lekarza lub farmaceutę',
     'omega3.item.1.note':
         'To jeszcze ważniejsze w ciąży, podczas karmienia piersią, przy chorobie lub przyjmowaniu leków.',
+    'omega3.item.2.detail':
+        'Jeśli w przeszłości wystąpiło u ciebie migotanie przedsionków, przyjmujesz leki przeciwzakrzepowe lub czeka cię operacja, nie przyjmuj tego bez pytania lekarza. Przy alergii na ryby unikaj oleju rybiego.',
+    'omega3.item.2.name': 'Uwaga',
     'omega3.rationale':
         'Zapisując, co przyjmujesz, łatwiej przekażesz lekarzowi i farmaceucie dokładne informacje.',
     'omega3.subtitle': 'Dla tego, co już przyjmujesz',
@@ -23342,7 +23594,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'perimenopause_resistance.item.3.detail': 'Codziennie 1,2–1,6 g/kg białka',
     'perimenopause_resistance.item.3.name': 'Wsparcie',
     'perimenopause_resistance.item.4.detail':
-        'Przy niezdiagnozowanej osteoporozie lub podejrzeniu kruchości kości wykonaj DEXA przed rozpoczęciem ≥70% 1RM. Przy niekontrolowanym nadciśnieniu lub CVD program trzeba dostosować pod nadzorem lekarza.',
+        'Przy osteoporozie lub problemach stawowych zacznij od niższej intensywności. Przy niezdiagnozowanej osteoporozie lub podejrzeniu kruchości kości wykonaj DEXA przed rozpoczęciem ≥70% 1RM. Przy niekontrolowanym nadciśnieniu lub CVD program trzeba dostosować pod nadzorem lekarza.',
     'perimenopause_resistance.item.4.name': 'Uwaga',
     'perimenopause_resistance.rationale':
         'Cel ruchowy, który łatwo włączyć do codziennego życia.',
@@ -23506,6 +23758,9 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'pre_workout.item.4.name': 'Zapytaj lekarza lub farmaceutę',
     'pre_workout.item.4.note':
         'To jeszcze ważniejsze w ciąży, podczas karmienia piersią, przy chorobie lub przyjmowaniu leków.',
+    'pre_workout.item.5.detail':
+        'Przy chorobie nerek nie przyjmuj tego bez pytania lekarza.',
+    'pre_workout.item.5.name': 'Uwaga',
     'pre_workout.rationale':
         'Zapisując, co przyjmujesz, łatwiej przekażesz lekarzowi i farmaceucie dokładne informacje.',
     'pre_workout.subtitle': 'Dla tego, co już przyjmujesz',
@@ -23520,6 +23775,9 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'prebiotic_fiber.item.1.name': 'Zapytaj lekarza lub farmaceutę',
     'prebiotic_fiber.item.1.note':
         'To jeszcze ważniejsze w ciąży, podczas karmienia piersią, przy chorobie lub przyjmowaniu leków.',
+    'prebiotic_fiber.item.2.detail':
+        'Nie przyjmuj tego przy przeroście bakteryjnym jelita cienkiego (SIBO). Przy zespole jelita drażliwego najpierw zapytaj lekarza.',
+    'prebiotic_fiber.item.2.name': 'Uwaga',
     'prebiotic_fiber.rationale':
         'Zapisując, co przyjmujesz, łatwiej przekażesz lekarzowi i farmaceucie dokładne informacje.',
     'prebiotic_fiber.subtitle': 'Dla tego, co już przyjmujesz',
@@ -24000,6 +24258,9 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'vegan.item.6.name': 'Zapytaj lekarza lub farmaceutę',
     'vegan.item.6.note':
         'To jeszcze ważniejsze w ciąży, podczas karmienia piersią, przy chorobie lub przyjmowaniu leków.',
+    'vegan.item.7.detail':
+        'Przy dziedzicznej neuropatii wzrokowej Lebera nie przyjmuj cyjanokobalaminy; zapytaj lekarza.',
+    'vegan.item.7.name': 'Uwaga',
     'vegan.rationale':
         'Zapisując, co przyjmujesz, łatwiej przekażesz lekarzowi i farmaceucie dokładne informacje.',
     'vegan.subtitle': 'Dla tego, co już przyjmujesz',
@@ -24032,6 +24293,9 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'vitamin_d3.item.1.name': 'Zapytaj lekarza lub farmaceutę',
     'vitamin_d3.item.1.note':
         'To jeszcze ważniejsze w ciąży, podczas karmienia piersią, przy chorobie lub przyjmowaniu leków.',
+    'vitamin_d3.item.2.detail':
+        'Jeśli w przeszłości wystąpiły u ciebie kamienie nerkowe, masz wysoki wapń, chorobę przytarczyc, sarkoidozę lub chłoniaka albo przyjmujesz tiazydy lub digoksynę, nie przyjmuj tego bez pytania lekarza. Przy silnym pragnieniu, nudnościach, zaparciach, osłabieniu lub splątaniu przerwij i idź do lekarza.',
+    'vitamin_d3.item.2.name': 'Uwaga',
     'vitamin_d3.rationale':
         'Zapisując, co przyjmujesz, łatwiej przekażesz lekarzowi i farmaceucie dokładne informacje.',
     'vitamin_d3.subtitle': 'Dla tego, co już przyjmujesz',
@@ -25069,6 +25333,9 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'evening_stack.item.4.name': 'डॉक्टर या फ़ार्मासिस्ट से पूछें',
     'evening_stack.item.4.note':
         'गर्भावस्था, स्तनपान, किसी बीमारी या दवा लेने की स्थिति में यह और भी ज़रूरी है।',
+    'evening_stack.item.5.detail':
+        'अगर आपको गुर्दे की या ऑटोइम्यून बीमारी है, आप गर्भवती हैं या थायरॉइड की दवा, शामक या प्रतिरक्षा दबाने वाली दवा लेते हैं, तो डॉक्टर से पूछे बिना इन्हें न लें। पीलिया दिखे, तो तुरंत बंद करें और डॉक्टर को दिखाएँ।',
+    'evening_stack.item.5.name': 'सावधानी',
     'evening_stack.rationale':
         'आप क्या लेते हैं, यह लिखकर रखने से आप डॉक्टर और फ़ार्मासिस्ट को सही जानकारी दे पाते हैं।',
     'evening_stack.subtitle': 'जो आप पहले से लेते हैं, उसके लिए',
@@ -25218,6 +25485,9 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'foundational.item.3.name': 'डॉक्टर या फ़ार्मासिस्ट से पूछें',
     'foundational.item.3.note':
         'गर्भावस्था, स्तनपान, किसी बीमारी या दवा लेने की स्थिति में यह और भी ज़रूरी है।',
+    'foundational.item.4.detail':
+        'अगर आपको गुर्दे की बीमारी है, कैल्शियम अधिक है, पहले एट्रियल फ़िब्रिलेशन हुआ है या आप खून पतला करने की दवा लेते हैं, तो डॉक्टर से पूछे बिना इन्हें न लें।',
+    'foundational.item.4.name': 'सावधानी',
     'foundational.rationale':
         'आप क्या लेते हैं, यह लिखकर रखने से आप डॉक्टर और फ़ार्मासिस्ट को सही जानकारी दे पाते हैं।',
     'foundational.subtitle': 'जो आप पहले से लेते हैं, उसके लिए',
@@ -25350,7 +25620,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'keto.evidence.caveat':
         'साक्ष्य मुख्यतः छोटी-मध्यम अवधि (हफ्तों–24 महीने) के हैं; 5 या अधिक साल के ठोस परिणाम (हृदयाघात/मृत्यु) अपर्याप्त हैं और अधिकतर के लिए GRADE कम/बहुत कम है। LDL असर व्यक्ति से बदलता है — निजी लिपिड निगरानी ज़रूरी। भूमध्यसागरीय/संतुलित कम कार्ब जैसे आहारों पर लंबे समय की श्रेष्ठता सिद्ध नहीं; लाभ अधिकतर वज़न घटने + पालन पर निर्भर है।',
     'keto.evidence.safety':
-        'डॉक्टर से पूछे बिना शुरू न करें: टाइप-1 मधुमेह (कीटोएसिडोसिस), SGLT2 अवरोधक/इंसुलिन/सल्फ़ोनिलयूरिया लेने वाले (सामान्य ग्लूकोज़ वाला DKA — खुराक डॉक्टर बदलें), गर्भवती/स्तनपान, तीव्र अग्नाशयशोथ, उन्नत यकृत/गुर्दा रोग, पारिवारिक हाइपरकोलेस्ट्रोलेमिया, खानपान विकार का इतिहास। टाइप-2 मधुमेह में दवा की खुराक जल्दी बदल सकती है, इसलिए खुद लागू न करें।',
+        'डॉक्टर से पूछे बिना शुरू न करें: टाइप-1 मधुमेह (कीटोएसिडोसिस), SGLT2 अवरोधक/इंसुलिन/सल्फ़ोनिलयूरिया लेने वाले (सामान्य ग्लूकोज़ वाला DKA — खुराक डॉक्टर बदलें), गर्भवती/स्तनपान, तीव्र अग्नाशयशोथ, उन्नत यकृत/गुर्दा रोग, पारिवारिक हाइपरकोलेस्ट्रोलेमिया, खानपान विकार का इतिहास। टाइप-2 मधुमेह में दवा की खुराक जल्दी बदल सकती है, इसलिए खुद लागू न करें। शुरुआत में और 8–12 सप्ताह पर डॉक्टर से रक्त लिपिड की जाँच कराएँ; गुर्दे की पथरी और फ़ाइबर, पोटैशियम, मैग्नीशियम व विटामिन D की कमी हो सकती है।',
     'keto.item.0.detail': 'एवोकाडो, जैतून तेल, मेवे',
     'keto.item.0.name': 'वसा 70%',
     'keto.item.1.detail': 'मांस, मछली, अंडे',
@@ -25446,6 +25716,9 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'magnesium.item.1.name': 'डॉक्टर या फ़ार्मासिस्ट से पूछें',
     'magnesium.item.1.note':
         'गर्भावस्था, स्तनपान, किसी बीमारी या दवा लेने की स्थिति में यह और भी ज़रूरी है।',
+    'magnesium.item.2.detail':
+        'अगर आपको गुर्दे की बीमारी है या आप एंटीबायोटिक, बिसफ़ॉस्फ़ोनेट या थायरॉइड की दवा लेते हैं, तो डॉक्टर से पूछे बिना इसे न लें।',
+    'magnesium.item.2.name': 'सावधानी',
     'magnesium.rationale':
         'आप क्या लेते हैं, यह लिखकर रखने से आप डॉक्टर और फ़ार्मासिस्ट को सही जानकारी दे पाते हैं।',
     'magnesium.subtitle': 'जो आप पहले से लेते हैं, उसके लिए',
@@ -25641,6 +25914,9 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'morning_stack.item.4.name': 'डॉक्टर या फ़ार्मासिस्ट से पूछें',
     'morning_stack.item.4.note':
         'गर्भावस्था, स्तनपान, किसी बीमारी या दवा लेने की स्थिति में यह और भी ज़रूरी है।',
+    'morning_stack.item.5.detail':
+        'अगर आपको गुर्दे की बीमारी है, तो डॉक्टर से पूछे बिना इसे न लें।',
+    'morning_stack.item.5.name': 'सावधानी',
     'morning_stack.rationale':
         'आप क्या लेते हैं, यह लिखकर रखने से आप डॉक्टर और फ़ार्मासिस्ट को सही जानकारी दे पाते हैं।',
     'morning_stack.subtitle': 'जो आप पहले से लेते हैं, उसके लिए',
@@ -25710,6 +25986,9 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'omega3.item.1.name': 'डॉक्टर या फ़ार्मासिस्ट से पूछें',
     'omega3.item.1.note':
         'गर्भावस्था, स्तनपान, किसी बीमारी या दवा लेने की स्थिति में यह और भी ज़रूरी है।',
+    'omega3.item.2.detail':
+        'अगर आपको पहले एट्रियल फ़िब्रिलेशन हुआ है, आप खून पतला करने की दवा लेते हैं या आपकी सर्जरी होने वाली है, तो डॉक्टर से पूछे बिना इसे न लें। मछली से एलर्जी हो, तो मछली के तेल से बचें।',
+    'omega3.item.2.name': 'सावधानी',
     'omega3.rationale':
         'आप क्या लेते हैं, यह लिखकर रखने से आप डॉक्टर और फ़ार्मासिस्ट को सही जानकारी दे पाते हैं।',
     'omega3.subtitle': 'जो आप पहले से लेते हैं, उसके लिए',
@@ -25758,7 +26037,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'perimenopause_resistance.item.3.detail': 'रोज़ 1.2–1.6 g/kg प्रोटीन',
     'perimenopause_resistance.item.3.name': 'समर्थन',
     'perimenopause_resistance.item.4.detail':
-        'बिना निदान ऑस्टियोपोरोसिस या हड्डी नाज़ुकता के संदेह में ≥70% 1RM से पहले DEXA जाँच लें। अनियंत्रित उच्च रक्तचाप/CVD में चिकित्सा निगरानी में कार्यक्रम बदलें।',
+        'ऑस्टियोपोरोसिस/जोड़ समस्या में कम तीव्रता से शुरू करें। बिना निदान ऑस्टियोपोरोसिस या हड्डी नाज़ुकता के संदेह में ≥70% 1RM से पहले DEXA जाँच लें। अनियंत्रित उच्च रक्तचाप/CVD में चिकित्सा निगरानी में कार्यक्रम बदलें।',
     'perimenopause_resistance.item.4.name': 'सावधानी',
     'perimenopause_resistance.rationale':
         'रोज़मर्रा के जीवन में आसानी से जुड़ने वाला गतिविधि लक्ष्य।',
@@ -25918,6 +26197,9 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'pre_workout.item.4.name': 'डॉक्टर या फ़ार्मासिस्ट से पूछें',
     'pre_workout.item.4.note':
         'गर्भावस्था, स्तनपान, किसी बीमारी या दवा लेने की स्थिति में यह और भी ज़रूरी है।',
+    'pre_workout.item.5.detail':
+        'अगर आपको गुर्दे की बीमारी है, तो डॉक्टर से पूछे बिना इसे न लें।',
+    'pre_workout.item.5.name': 'सावधानी',
     'pre_workout.rationale':
         'आप क्या लेते हैं, यह लिखकर रखने से आप डॉक्टर और फ़ार्मासिस्ट को सही जानकारी दे पाते हैं।',
     'pre_workout.subtitle': 'जो आप पहले से लेते हैं, उसके लिए',
@@ -25931,6 +26213,9 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'prebiotic_fiber.item.1.name': 'डॉक्टर या फ़ार्मासिस्ट से पूछें',
     'prebiotic_fiber.item.1.note':
         'गर्भावस्था, स्तनपान, किसी बीमारी या दवा लेने की स्थिति में यह और भी ज़रूरी है।',
+    'prebiotic_fiber.item.2.detail':
+        'छोटी आँत में बैक्टीरिया की अधिक वृद्धि (SIBO) हो, तो इसे न लें। इरिटेबल बाउल सिंड्रोम हो, तो पहले डॉक्टर से पूछें।',
+    'prebiotic_fiber.item.2.name': 'सावधानी',
     'prebiotic_fiber.rationale':
         'आप क्या लेते हैं, यह लिखकर रखने से आप डॉक्टर और फ़ार्मासिस्ट को सही जानकारी दे पाते हैं।',
     'prebiotic_fiber.subtitle': 'जो आप पहले से लेते हैं, उसके लिए',
@@ -26401,6 +26686,9 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'vegan.item.6.name': 'डॉक्टर या फ़ार्मासिस्ट से पूछें',
     'vegan.item.6.note':
         'गर्भावस्था, स्तनपान, किसी बीमारी या दवा लेने की स्थिति में यह और भी ज़रूरी है।',
+    'vegan.item.7.detail':
+        'लेबर वंशानुगत ऑप्टिक न्यूरोपैथी हो, तो सायनोकोबालामिन न लें; डॉक्टर से पूछें।',
+    'vegan.item.7.name': 'सावधानी',
     'vegan.rationale':
         'आप क्या लेते हैं, यह लिखकर रखने से आप डॉक्टर और फ़ार्मासिस्ट को सही जानकारी दे पाते हैं।',
     'vegan.subtitle': 'जो आप पहले से लेते हैं, उसके लिए',
@@ -26431,6 +26719,9 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'vitamin_d3.item.1.name': 'डॉक्टर या फ़ार्मासिस्ट से पूछें',
     'vitamin_d3.item.1.note':
         'गर्भावस्था, स्तनपान, किसी बीमारी या दवा लेने की स्थिति में यह और भी ज़रूरी है।',
+    'vitamin_d3.item.2.detail':
+        'अगर आपको पहले गुर्दे की पथरी हुई है, कैल्शियम अधिक है, पैराथायरॉइड रोग, सारकॉइडोसिस या लिंफ़ोमा है, या आप थायाज़ाइड या डिगॉक्सिन लेते हैं, तो डॉक्टर से पूछे बिना इसे न लें। बहुत प्यास, मतली, कब्ज़, कमज़ोरी या भ्रम हो, तो बंद करें और डॉक्टर को दिखाएँ।',
+    'vitamin_d3.item.2.name': 'सावधानी',
     'vitamin_d3.rationale':
         'आप क्या लेते हैं, यह लिखकर रखने से आप डॉक्टर और फ़ार्मासिस्ट को सही जानकारी दे पाते हैं।',
     'vitamin_d3.subtitle': 'जो आप पहले से लेते हैं, उसके लिए',
@@ -27368,6 +27659,9 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'evening_stack.item.4.detail': '在开始、更改或停止之前',
     'evening_stack.item.4.name': '咨询医生或药剂师',
     'evening_stack.item.4.note': '如果你怀孕、哺乳、患有疾病或正在用药，这一点尤其重要。',
+    'evening_stack.item.5.detail':
+        '如果你有肾病或自身免疫病、处于孕期，或正在使用甲状腺药物、镇静药或免疫抑制剂，未咨询医生请勿服用。若出现黄疸，请立即停用并就医。',
+    'evening_stack.item.5.name': '注意',
     'evening_stack.rationale': '记下你在服用什么，便于向医生和药剂师提供准确信息。',
     'evening_stack.subtitle': '用于你已在服用的补充剂',
     'evening_stack.title': '我的晚间补充剂',
@@ -27498,6 +27792,8 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'foundational.item.3.detail': '在开始、更改或停止之前',
     'foundational.item.3.name': '咨询医生或药剂师',
     'foundational.item.3.note': '如果你怀孕、哺乳、患有疾病或正在用药，这一点尤其重要。',
+    'foundational.item.4.detail': '如果你有肾病、血钙偏高或心房颤动史，或正在使用抗凝药，未咨询医生请勿服用。',
+    'foundational.item.4.name': '注意',
     'foundational.rationale': '记下你在服用什么，便于向医生和药剂师提供准确信息。',
     'foundational.subtitle': '用于你已在服用的补充剂',
     'foundational.title': '我的补充剂清单',
@@ -27613,7 +27909,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'keto.evidence.caveat':
         '证据主要为短中期（数周至 24 个月），5 年以上心梗或死亡硬终点数据不足，多数结果 GRADE 低或极低。LDL 反应因人而异，需个人血脂监测。未证实长期优于地中海或均衡低碳饮食，益处主要依赖减重和坚持。',
     'keto.evidence.safety':
-        '以下情况开始前须咨询医生：1 型糖尿病（酮症酸中毒）、使用 SGLT2 抑制剂 / 胰岛素 / 磺脲类（正常血糖 DKA，需医生调药）、孕哺期、急性胰腺炎、严重肝肾病、家族高胆固醇、进食障碍史。2 型糖尿病药量可快速变化，不应自行实施。',
+        '以下情况开始前须咨询医生：1 型糖尿病（酮症酸中毒）、使用 SGLT2 抑制剂 / 胰岛素 / 磺脲类（正常血糖 DKA，需医生调药）、孕哺期、急性胰腺炎、严重肝肾病、家族高胆固醇、进食障碍史。2 型糖尿病药量可快速变化，不应自行实施。开始时及 8–12 周请医生检查血脂；可能出现肾结石，以及膳食纤维、钾、镁和维生素 D 不足。',
     'keto.item.0.detail': '牛油果、橄榄油、坚果',
     'keto.item.0.name': '脂肪 70%',
     'keto.item.1.detail': '肉、鱼、蛋',
@@ -27701,6 +27997,8 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'magnesium.item.1.detail': '在开始、更改或停止之前',
     'magnesium.item.1.name': '咨询医生或药剂师',
     'magnesium.item.1.note': '如果你怀孕、哺乳、患有疾病或正在用药，这一点尤其重要。',
+    'magnesium.item.2.detail': '如果你有肾病，或正在使用抗生素、双膦酸盐或甲状腺药物，未咨询医生请勿服用。',
+    'magnesium.item.2.name': '注意',
     'magnesium.rationale': '记下你在服用什么，便于向医生和药剂师提供准确信息。',
     'magnesium.subtitle': '用于你已在服用的补充剂',
     'magnesium.title': '镁记录',
@@ -27869,6 +28167,8 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'morning_stack.item.4.detail': '在开始、更改或停止之前',
     'morning_stack.item.4.name': '咨询医生或药剂师',
     'morning_stack.item.4.note': '如果你怀孕、哺乳、患有疾病或正在用药，这一点尤其重要。',
+    'morning_stack.item.5.detail': '如果你有肾病，未咨询医生请勿服用。',
+    'morning_stack.item.5.name': '注意',
     'morning_stack.rationale': '记下你在服用什么，便于向医生和药剂师提供准确信息。',
     'morning_stack.subtitle': '用于你已在服用的补充剂',
     'morning_stack.title': '我的晨间补充剂',
@@ -27928,6 +28228,8 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'omega3.item.1.detail': '在开始、更改或停止之前',
     'omega3.item.1.name': '咨询医生或药剂师',
     'omega3.item.1.note': '如果你怀孕、哺乳、患有疾病或正在用药，这一点尤其重要。',
+    'omega3.item.2.detail': '如果你有心房颤动史、正在使用抗凝药或即将手术，未咨询医生请勿服用。对鱼过敏者请避免鱼油。',
+    'omega3.item.2.name': '注意',
     'omega3.rationale': '记下你在服用什么，便于向医生和药剂师提供准确信息。',
     'omega3.subtitle': '用于你已在服用的补充剂',
     'omega3.title': 'Omega-3 记录',
@@ -27971,7 +28273,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'perimenopause_resistance.item.3.detail': '每天蛋白质 1.2–1.6 g/kg',
     'perimenopause_resistance.item.3.name': '支持',
     'perimenopause_resistance.item.4.detail':
-        '未确诊骨质疏松或疑骨脆弱者，开始 ≥70% 1RM 前做 DEXA。未控制高血压、心血管疾病者须在医疗监督下调整方案。',
+        '骨质疏松、关节问题者从低强度开始。未确诊骨质疏松或疑骨脆弱者，开始 ≥70% 1RM 前做 DEXA。未控制高血压、心血管疾病者须在医疗监督下调整方案。',
     'perimenopause_resistance.item.4.name': '注意',
     'perimenopause_resistance.rationale': '容易融入日常生活的活动目标。',
     'perimenopause_resistance.subtitle': '渐进力量训练 · 每周 2–3 次',
@@ -28104,6 +28406,8 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'pre_workout.item.4.detail': '在开始、更改或停止之前',
     'pre_workout.item.4.name': '咨询医生或药剂师',
     'pre_workout.item.4.note': '如果你怀孕、哺乳、患有疾病或正在用药，这一点尤其重要。',
+    'pre_workout.item.5.detail': '如果你有肾病，未咨询医生请勿服用。',
+    'pre_workout.item.5.name': '注意',
     'pre_workout.rationale': '记下你在服用什么，便于向医生和药剂师提供准确信息。',
     'pre_workout.subtitle': '用于你已在服用的补充剂',
     'pre_workout.title': '我的训练日补充剂',
@@ -28114,6 +28418,8 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'prebiotic_fiber.item.1.detail': '在开始、更改或停止之前',
     'prebiotic_fiber.item.1.name': '咨询医生或药剂师',
     'prebiotic_fiber.item.1.note': '如果你怀孕、哺乳、患有疾病或正在用药，这一点尤其重要。',
+    'prebiotic_fiber.item.2.detail': '如有小肠细菌过度生长（SIBO），请勿服用。患有肠易激综合征者，请先咨询医生。',
+    'prebiotic_fiber.item.2.name': '注意',
     'prebiotic_fiber.rationale': '记下你在服用什么，便于向医生和药剂师提供准确信息。',
     'prebiotic_fiber.subtitle': '用于你已在服用的补充剂',
     'prebiotic_fiber.title': '益生元纤维记录',
@@ -28531,6 +28837,8 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'vegan.item.6.detail': '在开始、更改或停止之前',
     'vegan.item.6.name': '咨询医生或药剂师',
     'vegan.item.6.note': '如果你怀孕、哺乳、患有疾病或正在用药，这一点尤其重要。',
+    'vegan.item.7.detail': '患有 Leber 遗传性视神经病变者，请勿服用氰钴胺；请咨询医生。',
+    'vegan.item.7.name': '注意',
     'vegan.rationale': '记下你在服用什么，便于向医生和药剂师提供准确信息。',
     'vegan.subtitle': '用于你已在服用的补充剂',
     'vegan.title': '我的纯素/素食补充剂清单',
@@ -28556,6 +28864,9 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'vitamin_d3.item.1.detail': '在开始、更改或停止之前',
     'vitamin_d3.item.1.name': '咨询医生或药剂师',
     'vitamin_d3.item.1.note': '如果你怀孕、哺乳、患有疾病或正在用药，这一点尤其重要。',
+    'vitamin_d3.item.2.detail':
+        '如果你有肾结石史、血钙偏高、甲状旁腺疾病、结节病或淋巴瘤，或正在使用噻嗪类药物或地高辛，未咨询医生请勿服用。若出现极度口渴、恶心、便秘、乏力或意识混乱，请停用并就医。',
+    'vitamin_d3.item.2.name': '注意',
     'vitamin_d3.rationale': '记下你在服用什么，便于向医生和药剂师提供准确信息。',
     'vitamin_d3.subtitle': '用于你已在服用的补充剂',
     'vitamin_d3.title': '维生素 D（D3）记录',

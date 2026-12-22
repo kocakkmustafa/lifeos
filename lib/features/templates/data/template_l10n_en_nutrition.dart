@@ -115,7 +115,7 @@ const Map<String, String> _enContentNutrition = {
   'keto.citation.2.finding': 'In healthy young women, a ketogenic LCHF diet significantly raised LDL cholesterol (a harmful lipid profile).',
   'keto.evidence.caveat':
       'The evidence is mostly short-to-medium term (weeks-24 months); 5+ year hard-endpoint (heart attack/death) data is insufficient and the GRADE quality is low/very low for most outcomes. The LDL effect varies person to person — individual lipid monitoring is essential. Its long-term SUPERIORITY over diets like Mediterranean/balanced low-carb is not proven; the benefit depends largely on weight loss + adherence.',
-  'keto.evidence.safety': 'Should not be started without consulting a doctor: Type-1 diabetes (ketoacidosis), those on SGLT2 inhibitors/insulin/sulfonylureas (euglycemic DKA — dose must be adjusted by a physician), pregnant/breastfeeding, acute pancreatitis, advanced liver/kidney disease, familial hypercholesterolemia, a history of eating disorder. In type-2 diabetes, drug doses can change rapidly, so it should not be self-applied.',
+  'keto.evidence.safety': 'Should not be started without consulting a doctor: Type-1 diabetes (ketoacidosis), those on SGLT2 inhibitors/insulin/sulfonylureas (euglycemic DKA — dose must be adjusted by a physician), pregnant/breastfeeding, acute pancreatitis, advanced liver/kidney disease, familial hypercholesterolemia, a history of eating disorder. In type-2 diabetes, drug doses can change rapidly, so it should not be self-applied. Have your blood lipids checked at the start and at 8-12 weeks; kidney stones and a lack of fiber, potassium, magnesium and vitamin D can occur.',
 
   // ── intermittent_fasting ──
   'intermittent_fasting.description':

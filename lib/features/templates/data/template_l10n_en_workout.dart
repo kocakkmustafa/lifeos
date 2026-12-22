@@ -254,7 +254,7 @@ const Map<String, String> _enContentWorkout = {
   'perimenopause_resistance.item.3.name': 'Support',
   'perimenopause_resistance.item.3.detail': '1.2-1.6 g/kg of protein daily',
   'perimenopause_resistance.item.4.name': 'Caution',
-  'perimenopause_resistance.item.4.detail': 'With undiagnosed osteoporosis or suspected bone fragility, get a DEXA scan before starting ≥70% 1RM. With uncontrolled hypertension/CVD, the program must be adapted under medical supervision.',
+  'perimenopause_resistance.item.4.detail': 'With osteoporosis/joint problems, start at a lower intensity. With undiagnosed osteoporosis or suspected bone fragility, get a DEXA scan before starting ≥70% 1RM. With uncontrolled hypertension/CVD, the program must be adapted under medical supervision.',
 
   // ── cycle_phase_strength ──
   'cycle_phase_strength.description':

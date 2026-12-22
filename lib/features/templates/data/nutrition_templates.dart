@@ -218,7 +218,10 @@ class NutritionTemplates {
           'doz hekimce ayarlanmalı), gebe/emziren, akut pankreatit, ileri '
           'karaciğer/böbrek hastalığı, ailesel hiperkolesterolemi, yeme '
           'bozukluğu öyküsü. Tip-2 diyabette ilaç dozları hızla '
-          'değişebileceğinden kendi kendine uygulanmamalı.',
+          'değişebileceğinden kendi kendine uygulanmamalı. '
+          'Başlangıçta ve 8-12. haftada kan yağlarını kontrol ettir; '
+          'böbrek taşı ile lif, potasyum, magnezyum ve D vitamini '
+          'eksikliği görülebilir.',
     ),
     items: [
       TemplateItem(name: 'Yağ %70', detail: 'Avokado, zeytin yağı, kuruyemiş'),

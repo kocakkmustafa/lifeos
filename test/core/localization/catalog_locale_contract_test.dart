@@ -150,11 +150,11 @@ void _checkEnums(Locale locale, Map<String, String> expected) {
 
 void main() {
   for (final variant in _variants.entries) {
-    test('template1836 lookup and enum contract ${variant.key}', () {
+    test('template1854 lookup and enum contract ${variant.key}', () {
       final expected = _read(
         'lib/features/templates/data/l10n/template_${variant.key}.json',
       );
-      expect(expected, hasLength(1836));
+      expect(expected, hasLength(1854));
       expect(
         expected.keys.where((key) => key.startsWith('@enum.')),
         hasLength(31),

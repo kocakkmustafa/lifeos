@@ -19,6 +19,9 @@ const Map<String, String> _enContentSupplement = {
   'foundational.item.3.detail': 'Before you start, change or stop',
   'foundational.item.3.note':
       'This matters even more if you are pregnant, breastfeeding, have a health condition or take medication.',
+  'foundational.item.4.name': 'Caution',
+  'foundational.item.4.detail':
+      'If you have kidney disease, high calcium or a history of atrial fibrillation, or take blood thinners, do not take these without asking your doctor.',
   // ── morning_stack ──
   'morning_stack.description':
       'This list helps you keep track of supplements you already take. It is not a recommendation; skip anything you do not take.',
@@ -36,6 +39,9 @@ const Map<String, String> _enContentSupplement = {
   'morning_stack.item.4.detail': 'Before you start, change or stop',
   'morning_stack.item.4.note':
       'This matters even more if you are pregnant, breastfeeding, have a health condition or take medication.',
+  'morning_stack.item.5.name': 'Caution',
+  'morning_stack.item.5.detail':
+      'If you have kidney disease, do not take this without asking your doctor.',
   // ── evening_stack ──
   'evening_stack.description':
       'This list helps you keep track of supplements you already take. It is not a recommendation; skip anything you do not take.',
@@ -53,6 +59,9 @@ const Map<String, String> _enContentSupplement = {
   'evening_stack.item.4.detail': 'Before you start, change or stop',
   'evening_stack.item.4.note':
       'This matters even more if you are pregnant, breastfeeding, have a health condition or take medication.',
+  'evening_stack.item.5.name': 'Caution',
+  'evening_stack.item.5.detail':
+      'If you have kidney or autoimmune disease, are pregnant, or take thyroid medication, sedatives or immunosuppressants, do not take these without asking your doctor. If you notice jaundice, stop at once and see a doctor.',
   // ── pre_workout ──
   'pre_workout.description':
       'This list helps you keep track of supplements you already take. It is not a recommendation; skip anything you do not take.',
@@ -70,6 +79,9 @@ const Map<String, String> _enContentSupplement = {
   'pre_workout.item.4.detail': 'Before you start, change or stop',
   'pre_workout.item.4.note':
       'This matters even more if you are pregnant, breastfeeding, have a health condition or take medication.',
+  'pre_workout.item.5.name': 'Caution',
+  'pre_workout.item.5.detail':
+      'If you have kidney disease, do not take this without asking your doctor.',
   // ── vegan ──
   'vegan.description':
       'This list helps you keep track of supplements you already take. It is not a recommendation; skip anything you do not take.',
@@ -91,6 +103,9 @@ const Map<String, String> _enContentSupplement = {
   'vegan.item.6.detail': 'Before you start, change or stop',
   'vegan.item.6.note':
       'This matters even more if you are pregnant, breastfeeding, have a health condition or take medication.',
+  'vegan.item.7.name': 'Caution',
+  'vegan.item.7.detail':
+      'With Leber hereditary optic neuropathy, do not take cyanocobalamin; ask your doctor.',
   // ── prebiotic_fiber ──
   'prebiotic_fiber.description':
       'This template helps you keep track of a supplement you already take. It is not a recommendation to start taking it.',
@@ -102,6 +117,9 @@ const Map<String, String> _enContentSupplement = {
   'prebiotic_fiber.item.1.detail': 'Before you start, change or stop',
   'prebiotic_fiber.item.1.note':
       'This matters even more if you are pregnant, breastfeeding, have a health condition or take medication.',
+  'prebiotic_fiber.item.2.name': 'Caution',
+  'prebiotic_fiber.item.2.detail':
+      'Do not take this if you have small intestinal bacterial overgrowth (SIBO). With irritable bowel syndrome, ask your doctor first.',
   // ── vitamin_d3 ──
   'vitamin_d3.description':
       'This template helps you keep track of a supplement you already take. It is not a recommendation to start taking it.',
@@ -113,6 +131,9 @@ const Map<String, String> _enContentSupplement = {
   'vitamin_d3.item.1.detail': 'Before you start, change or stop',
   'vitamin_d3.item.1.note':
       'This matters even more if you are pregnant, breastfeeding, have a health condition or take medication.',
+  'vitamin_d3.item.2.name': 'Caution',
+  'vitamin_d3.item.2.detail':
+      'If you have a history of kidney stones, high calcium, parathyroid disease, sarcoidosis or lymphoma, or take a thiazide or digoxin, do not take this without asking your doctor. If you notice excessive thirst, nausea, constipation, weakness or confusion, stop and see a doctor.',
   // ── magnesium ──
   'magnesium.description':
       'This template helps you keep track of a supplement you already take. It is not a recommendation to start taking it.',
@@ -124,6 +145,9 @@ const Map<String, String> _enContentSupplement = {
   'magnesium.item.1.detail': 'Before you start, change or stop',
   'magnesium.item.1.note':
       'This matters even more if you are pregnant, breastfeeding, have a health condition or take medication.',
+  'magnesium.item.2.name': 'Caution',
+  'magnesium.item.2.detail':
+      'If you have kidney disease or take antibiotics, bisphosphonates or thyroid medication, do not take this without asking your doctor.',
   // ── omega3 ──
   'omega3.description':
       'This template helps you keep track of a supplement you already take. It is not a recommendation to start taking it.',
@@ -135,6 +159,9 @@ const Map<String, String> _enContentSupplement = {
   'omega3.item.1.detail': 'Before you start, change or stop',
   'omega3.item.1.note':
       'This matters even more if you are pregnant, breastfeeding, have a health condition or take medication.',
+  'omega3.item.2.name': 'Caution',
+  'omega3.item.2.detail':
+      'If you have a history of atrial fibrillation, take blood thinners or have surgery planned, do not take this without asking your doctor. With a fish allergy, avoid fish oil.',
   // ── longevity ──
   'longevity.description':
       'We removed this template because it contained health advice. Routines you created earlier stay exactly as they are.',
