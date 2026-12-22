@@ -235,13 +235,19 @@ extension _ChatPageView on _ChatPageState {
     final today = DateUtils.dateOnly(c.day);
     final picked = await showDatePicker(
       context: context,
-      initialDate: c.aiPicked[aiRow] ?? c.candidates?.first.date ?? today,
+      initialDate:
+          c.aiPicked[aiRow] ?? c.recordDay ?? c.candidates?.first.date ?? today,
       firstDate: DateTime(2000),
       lastDate: today,
     );
     if (picked == null || !mounted || c.state != _CardState.idle) return;
     final ai = c.ai;
     _setCard(() {
+      c.moodSwap = null;
+      if (c.health != null) {
+        c.recordDay = picked;
+        return;
+      }
       if (ai != null && aiRow != null) {
         c.aiPicked[aiRow] = picked;
         c.ai = AiParseResult(
@@ -272,7 +278,10 @@ extension _ChatPageView on _ChatPageState {
     if (c.health != null) {
       return [
         ...c.health!.rows,
-        if (c.health!.showDay) _dayText(context, c.day),
+        if (c.dayMissing)
+          l10n.captureSheetDateNeeded
+        else if (c.health!.showDay)
+          _dayText(context, c.recordDay ?? c.day),
       ];
     }
     if (c.ai != null) {
@@ -291,6 +300,14 @@ extension _ChatPageView on _ChatPageState {
       ];
     }
     return [
+      if (c.moodSwap case final m?) ...[
+        s.editFixTitle,
+        l10n.chatFixRow(
+          '${NehirB.of(context).kindLabel(CandidateKind.mood)} ${m.from} · '
+              '${_dayText(context, m.day)}',
+          '${m.to}',
+        ),
+      ],
       for (final x in c.candidates!)
         [
           x.raw,
@@ -374,7 +391,9 @@ extension _ChatPageView on _ChatPageState {
                   ),
                 _pill(
                   context,
-                  c.health?.confirmLabel ?? s.approve,
+                  c.moodSwap != null
+                      ? s.confirmFix
+                      : c.health?.confirmLabel ?? s.approve,
                   c.state == _CardState.busy || c.count == 0 || c.dayMissing
                       ? null
                       : () => _approve(c),

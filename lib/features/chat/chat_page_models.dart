@@ -61,6 +61,7 @@ class _HealthItem {
     required this.rows,
     required this.write,
     this.track,
+    this.trackOn,
     this.edit = false,
     this.showDay = false,
     this.title,
@@ -75,6 +76,9 @@ class _HealthItem {
 
   /// Başarılı yazımdan sonra oturum günlüğüne eklenir (düzelt/sil adayı).
   final ChatWrite? track;
+
+  /// Günü kartta seçilebilen kayıt için [track]'in yerine geçer.
+  final ChatWrite Function(DateTime day)? trackOn;
 
   /// LIFE-UI-08e: silme/düzeltme kartı (başlık, düğme ve sonuç metni özel).
   final bool edit;
@@ -101,6 +105,7 @@ class _Card {
     this.health,
     this.note,
     this.aiAsk = const {},
+    this.recordDay,
     bool askDay = false,
     required this.day,
   }) : askDay = askDay || aiAsk.isNotEmpty;
@@ -120,11 +125,20 @@ class _Card {
   /// Günü kullanıcı seçince tarihli hâliyle değişir ([askDay]).
   List<CaptureCandidate>? candidates;
 
+  /// Tahlil değerinin günü; null = gün söylenmedi (bugün) ya da soruluyor.
+  DateTime? recordDay;
+
+  /// Geçmiş günün ruh hâli değişecek: ikinci onayda [replaceMood] ile yazılır.
+  MoodReplaceNeeded? moodSwap;
+
   /// Metindeki gün çözülemedi: kart gün seçtirir, seçilmeden onaylanamaz.
   final bool askDay;
   bool get dayMissing =>
       aiAsk.any((i) => !aiPicked.containsKey(i)) ||
-      (askDay && (candidates?.any((x) => x.date == null) ?? false));
+      (askDay &&
+          (health != null
+              ? recordDay == null
+              : candidates?.any((x) => x.date == null) ?? false));
   final _HealthItem? health;
   final String? pendingId;
   final DateTime day;

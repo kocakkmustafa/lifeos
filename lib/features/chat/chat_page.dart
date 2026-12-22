@@ -19,9 +19,14 @@ import 'package:lifeos/features/chat/chat_draft.dart';
 import 'package:lifeos/features/today/domain/quick_capture_launch.dart';
 import 'package:lifeos/features/today/domain/shared_capture_inbox.dart';
 import 'package:lifeos/domain/capture/capture_candidate.dart';
+import 'package:lifeos/domain/capture/capture_candidate_days.dart';
 import 'package:lifeos/domain/capture/capture_candidate_parser.dart';
 import 'package:lifeos/domain/compute/quick_capture_parser.dart'
-    show captureExplicitCurrencyCode;
+    show
+        CaptureDay,
+        captureDayOf,
+        captureExplicitCurrencyCode,
+        splitCaptureSegments;
 import 'package:lifeos/domain/compute/receipt_parser.dart';
 import 'package:lifeos/features/nehir/nehir_b_strings.dart';
 import 'package:lifeos/features/brain/domain/crisis_signal.dart';
@@ -360,12 +365,14 @@ class _ChatPageState extends ConsumerState<ChatPage> {
         if (!mounted) return;
         if (await _handleLocalLifestyle(text, s)) return;
         if (!mounted) return;
-        final rest = _handleLocalHealth(text, s);
-        if (rest == null) {
+        final lab = _handleLocalHealth(text, s);
+        final rest = lab?.rest;
+        if (lab == null || rest == null) {
           await _localCapture(text, s, dayFirst);
         } else if (rest.isNotEmpty) {
           // Tahlil parçası çıkarıldı; kalan metin kaybolmaz (08a yolu).
-          await _localCapture(rest, s, dayFirst, whole: text);
+          if (_dayOf(rest).dateOnly) return; // yalnız tahlilin günü
+          await _localCapture(rest, s, dayFirst, whole: lab.dayText);
         }
         return;
       }
@@ -583,6 +590,14 @@ class _ChatPageState extends ConsumerState<ChatPage> {
             ? (c.health?.okText ?? s.applied(n))
             : (c.health?.edit == true ? s.editNotDone : s.nothingApplied);
       });
+    } on MoodReplaceNeeded catch (e) {
+      // Hiçbir şey yazılmadı: geçmiş ruh hâli yalnız ayrı onayla değişir.
+      if (stale()) return _revoke(c);
+      setState(() {
+        c.applyStarted = false;
+        c.moodSwap = e;
+        c.state = _CardState.idle;
+      });
     } on CaptureCurrencyChanged {
       if (stale()) return _revoke(c);
       final profile = ref.read(currencyCodeProvider).asData?.value;
@@ -620,7 +635,8 @@ class _ChatPageState extends ConsumerState<ChatPage> {
     final ok = await c.health!.write();
     if (ok) {
       container.invalidate(bloodworkEntriesProvider);
-      final t = c.health!.track;
+      final t =
+          c.health!.trackOn?.call(c.recordDay ?? c.day) ?? c.health!.track;
       if (mounted && !_flowStale) {
         if (t != null) _writes.add(t);
         if (!c.health!.edit) _lastWriteKind = t?.kind ?? EditKind.multi;
@@ -996,60 +1012,6 @@ class _ChatPageState extends ConsumerState<ChatPage> {
     );
   }
 
-  /// LIFE-UI-08b: tahlil değeri. null = tahlil tanınmadı (yerel yola devam);
-  /// aksi hâlde kartlar/sorular eklendi ve dönen değer işlenmemiş KALAN metindir
-  /// ('' = kalan yok).
-  String? _handleLocalHealth(String text, ChatStrings s) {
-    final parsed = parseLocalHealth(
-      text,
-      markers: {
-        for (final m in kBloodMarkers)
-          m.id: LabMarkerInfo(m.id, m.name, m.unit),
-      },
-    );
-    if (!parsed.recognized) return null;
-    for (final lab in parsed.labs) {
-      final labId = const Uuid().v4();
-      _add(
-        _Msg.card(
-          _Card(
-            original: text,
-            day: DateTime.now(),
-            health: _HealthItem(
-              track: ChatWrite(
-                kind: EditKind.lab,
-                id: labId,
-                label: '${lab.markerId} ${_num(lab.value)}',
-                amount: lab.value,
-                day: _ymd(DateTime.now()),
-              ),
-              rows: [
-                s.labRow(lab, _num(lab.value)),
-                s.rawLine(lab.raw),
-                if (lab.hedged) s.hedgeNote,
-              ],
-              write: () async {
-                await ref
-                    .read(healthWriteRepositoryProvider)
-                    .saveBloodworkEntry({
-                      'id': labId,
-                      'markerId': lab.markerId,
-                      'value': lab.value,
-                      'date': DateTime.now().toIso8601String(),
-                    });
-                return true;
-              },
-            ),
-          ),
-        ),
-      );
-    }
-    if (parsed.labAsks.isNotEmpty) {
-      _add(_Msg.text(_Who.assistant, s.askLab(parsed.labAsks)));
-    }
-    return parsed.rest;
-  }
-
   Future<int> _applyAi(_Card c) async {
     final container = ProviderScope.containerOf(context, listen: false);
     final parse = ref.read(aiParseServiceProvider);
@@ -1100,6 +1062,7 @@ class _ChatPageState extends ConsumerState<ChatPage> {
       day: c.day,
       ownerRef: owner,
       currencyCode: code,
+      replaceMood: c.moodSwap != null,
     );
     if (r.heldTwins.isNotEmpty && r.written == 0 && mounted) {
       _add(_Msg.text(_Who.assistant, ChatStrings.of(context).twinSkipped));

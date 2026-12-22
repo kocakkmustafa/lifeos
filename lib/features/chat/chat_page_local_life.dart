@@ -13,6 +13,95 @@ extension _ChatLocalLife on _ChatPageState {
     return [...d.MONTHS, ...d.STANDALONEMONTHS, ...d.SHORTMONTHS];
   }
 
+  CaptureDay _dayOf(String raw, {bool sleep = false, DateTime? now}) =>
+      captureDayOf(
+        raw,
+        now: now ?? ref.read(clockProvider).now(),
+        dayFirst: _language != 'en',
+        sleep: sleep,
+        languageCode: _language,
+        monthNames: _monthNames,
+      );
+
+  /// Tahlil değerlerinin günü, `LabCandidate.slot` sırasında.
+  List<({DateTime? date, bool ask})> _labDays(String dayText, DateTime now) {
+    final parts = splitCaptureSegments(dayText, englishAnd: true);
+    final days = resolveCaptureDays(
+      [
+        for (final p in parts)
+          (raw: p, record: p.contains('¤'), document: false, sleep: false),
+      ],
+      now: now,
+      dayOf: (raw, {sleep = false}) => _dayOf(raw, sleep: sleep, now: now),
+    );
+    return [
+      for (final (i, p) in parts.indexed)
+        for (var n = '¤'.allMatches(p).length; n > 0; n--) days[i],
+    ];
+  }
+
+  /// LIFE-UI-08b: tahlil değeri. null = tahlil tanınmadı (yerel yola devam);
+  /// aksi hâlde kartlar/sorular eklendi; [LocalHealthParse.rest] işlenmemiş
+  /// KALAN metindir ('' = kalan yok).
+  LocalHealthParse? _handleLocalHealth(String text, ChatStrings s) {
+    final parsed = parseLocalHealth(
+      text,
+      markers: {
+        for (final m in kBloodMarkers)
+          m.id: LabMarkerInfo(m.id, m.name, m.unit),
+      },
+    );
+    if (!parsed.recognized) return null;
+    final now = ref.read(clockProvider).now();
+    final days = _labDays(parsed.dayText, now);
+    for (final lab in parsed.labs) {
+      final said = days.elementAtOrNull(lab.slot);
+      late final _Card card;
+      DateTime day() => card.recordDay ?? now;
+      final labId = const Uuid().v4();
+      _add(
+        _Msg.card(
+          card = _Card(
+            original: text,
+            day: now,
+            recordDay: said?.date,
+            askDay: said?.ask ?? false,
+            health: _HealthItem(
+              showDay: true,
+              trackOn: (d) => ChatWrite(
+                kind: EditKind.lab,
+                id: labId,
+                label: '${lab.markerId} ${_ChatPageState._num(lab.value)}',
+                amount: lab.value,
+                day: _ChatPageState._ymd(d),
+              ),
+              rows: [
+                s.labRow(lab, _ChatPageState._num(lab.value)),
+                s.rawLine(lab.raw),
+                if (lab.hedged) s.hedgeNote,
+              ],
+              write: () async {
+                await ref
+                    .read(healthWriteRepositoryProvider)
+                    .saveBloodworkEntry({
+                      'id': labId,
+                      'markerId': lab.markerId,
+                      'value': lab.value,
+                      'date': day().toIso8601String(),
+                    });
+                return true;
+              },
+            ),
+          ),
+        ),
+      );
+    }
+    if (parsed.labAsks.isNotEmpty) {
+      _add(_Msg.text(_Who.assistant, s.askLab(parsed.labAsks)));
+    }
+    return parsed;
+  }
+
   /// LIFE-UI-08a: cihazda kural tabanlı tanıma; tanınmayan metin bekleyen nota.
   /// [whole]: [text] bir parçaysa mesajın tamamı (günü orada geçebilir).
   Future<void> _localCapture(

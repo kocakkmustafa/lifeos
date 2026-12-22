@@ -1,0 +1,206 @@
+// L2-036-R1 — geçmiş günün ruh hâli sorulmadan değişmez, geri alma eskisini
+// getirir; tahlil değeri söylenen güne yazılır. Beyin yolu üretimdekiyle aynı.
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:lifeos/app/di/ai_gateway_providers.dart';
+import 'package:lifeos/app/di/repository_providers.dart';
+import 'package:lifeos/application/providers/clock_provider.dart';
+import 'package:lifeos/domain/core/clock.dart';
+import 'package:lifeos/domain/repositories/write/health_write_repository.dart';
+import 'package:lifeos/features/brain/brain_service.dart';
+import 'package:lifeos/features/brain/data/in_memory_brain_repository.dart';
+import 'package:lifeos/features/brain/data/in_memory_semantic_index.dart';
+import 'package:lifeos/features/brain/mood_brain_controller.dart';
+import 'package:lifeos/features/chat/chat_page.dart';
+import 'package:lifeos/features/chat/chat_pending_store.dart';
+import 'package:lifeos/features/finance/providers/finance_planning_providers.dart';
+import 'package:lifeos/l10n/app_localizations.dart';
+import 'package:lifeos/shared/design/app_theme.dart';
+
+import '../../support/capture_world.dart';
+
+const _yesterday = '2026-12-21';
+const _today = '2026-12-22';
+const _ask = 'Şu değişikliği yapmamı onaylıyor musun?';
+
+class _Labs implements HealthWriteRepository {
+  final entries = <Map<String, dynamic>>[];
+  @override
+  Future<void> saveBloodworkEntry(Map<String, dynamic> entry) async =>
+      entries.add(entry);
+  @override
+  Future<List<Map<String, dynamic>>> getBloodworkEntries() async => entries;
+  @override
+  dynamic noSuchMethod(Invocation i) => super.noSuchMethod(i);
+}
+
+class _Env {
+  final brain = InMemoryBrainRepository();
+  final labs = _Labs();
+  Object? notes;
+
+  late final moods = MoodBrainController(
+    BrainService(repo: brain, index: InMemorySemanticIndex()),
+  );
+
+  Future<Object?> mood(String day) async =>
+      (await brain.cellById('mood:$day'))?.data['value'];
+  String day(int i) => '${labs.entries[i]['date']}'.substring(0, 10);
+}
+
+Future<_Env> _pump(WidgetTester tester) async {
+  final env = _Env();
+  final container = ProviderContainer(
+    overrides: [
+      clockProvider.overrideWithValue(
+        FixedClock(DateTime(2026, 12, 22, 14, 30)),
+      ),
+      aiAvailableProvider.overrideWith((ref) async => false),
+      currencySymbolProvider.overrideWith((ref) async => '₺'),
+      currencyCodeProvider.overrideWith((ref) async => 'TRY'),
+      brainServiceProvider.overrideWithValue(
+        BrainService(repo: env.brain, index: InMemorySemanticIndex()),
+      ),
+      captureCandidateStoreProvider.overrideWithValue(
+        CaptureWorld().candidates,
+      ),
+      healthWriteRepositoryProvider.overrideWithValue(env.labs),
+      chatPendingStoreProvider.overrideWithValue(
+        ChatPendingStore(
+          read: (_) => env.notes,
+          write: (_, v) async => env.notes = v,
+        ),
+      ),
+    ],
+  );
+  addTearDown(container.dispose);
+  await tester.pumpWidget(
+    UncontrolledProviderScope(
+      container: container,
+      child: MaterialApp(
+        theme: buildAppTheme(brightness: Brightness.light),
+        locale: const Locale('tr'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: const ChatPage(),
+      ),
+    ),
+  );
+  await tester.pumpAndSettle();
+  return env;
+}
+
+Future<void> _send(WidgetTester tester, String text) async {
+  await tester.enterText(find.byKey(const ValueKey('chat-input')), text);
+  await tester.pump();
+  await tester.tap(find.byKey(const ValueKey('chat-send')));
+  await tester.pumpAndSettle();
+}
+
+Future<void> _tap(WidgetTester tester, String label) async {
+  final f = find.text(label).first;
+  await tester.ensureVisible(f);
+  await tester.pumpAndSettle();
+  await tester.tap(f);
+  await tester.pumpAndSettle();
+}
+
+void main() {
+  group('geçmiş günün ruh hâli', () {
+    testWidgets('sorulmadan değişmez; geri alma eskisini getirir', (
+      tester,
+    ) async {
+      final env = await _pump(tester);
+      await env.moods.submit(
+        MoodEntry(
+          mood: 4,
+          energy: 3,
+          date: DateTime(2026, 12, 21),
+          factors: const ['iş'],
+          note: 'iyi gündü',
+        ),
+      );
+      final old = (await env.brain.cellById('mood:$_yesterday'))!.data;
+
+      await _send(tester, 'dün ruh halim 2');
+      await _tap(tester, 'Onayla');
+      expect(await env.mood(_yesterday), 4, reason: 'önce sorulur');
+      expect(find.text(_ask), findsOneWidget);
+      expect(find.textContaining('→ 2'), findsOneWidget);
+
+      await _tap(tester, 'Değiştir');
+      expect(await env.mood(_yesterday), 2);
+      expect(
+        (await env.brain.cellById('mood:$_yesterday'))!.data['note'],
+        'iyi gündü',
+      );
+
+      await _send(tester, 'son ruh hâli kaydını sil');
+      await _tap(tester, 'Sil');
+      expect((await env.brain.cellById('mood:$_yesterday'))!.data, old);
+    });
+
+    testWidgets('eski kayıt yoksa ya da değer aynıysa sorulmaz', (
+      tester,
+    ) async {
+      final env = await _pump(tester);
+      await _send(tester, 'dün ruh halim 4');
+      await _tap(tester, 'Onayla');
+      expect(await env.mood(_yesterday), 4);
+      await _send(tester, 'dün ruh halim 4');
+      await _tap(tester, 'Onayla');
+      expect(find.text(_ask), findsNothing);
+      expect(await env.mood(_yesterday), 4);
+    });
+
+    testWidgets('bugün: sorulmadan güncellenir, geri alma eskisini getirir', (
+      tester,
+    ) async {
+      final env = await _pump(tester);
+      await _send(tester, 'ruh halim 4');
+      await _tap(tester, 'Onayla');
+      await _send(tester, 'ruh halim 2');
+      await _tap(tester, 'Onayla');
+      expect(find.text(_ask), findsNothing);
+      expect(await env.mood(_today), 2);
+      await _send(tester, 'son ruh hâli kaydını sil');
+      await _tap(tester, 'Sil');
+      expect(await env.mood(_today), 4);
+    });
+  });
+
+  group('tahlil değeri', () {
+    for (final (text, day) in [
+      ('dün hemoglobin 13,5', _yesterday),
+      ('dün, hemoglobin 13,5', _yesterday),
+      ('3 gün önce HbA1c 5.7', '2026-12-19'),
+      ('HbA1c 5.7', _today),
+      ('hemoglobin 13,5', _today),
+    ]) {
+      testWidgets('"$text" → $day', (tester) async {
+        final env = await _pump(tester);
+        await _send(tester, text);
+        if (day == _yesterday) {
+          expect(find.textContaining('21 Ara 2026'), findsOneWidget);
+        }
+        await _tap(tester, 'Onayla');
+        expect(env.day(0), day);
+        expect(env.notes, isNull, reason: 'gün sözcüğü nota düşmez');
+      });
+    }
+
+    testWidgets('çözülemeyen gün sorulur', (tester) async {
+      final env = await _pump(tester);
+      await _send(tester, 'geçen hafta hemoglobin 13,5');
+      expect(find.textContaining('tarih gerekli'), findsOneWidget);
+      await _tap(tester, 'Onayla');
+      expect(env.labs.entries, isEmpty);
+      await _tap(tester, 'Tarih seçin');
+      await tester.tap(find.text('15'));
+      await _tap(tester, 'Tamam');
+      await _tap(tester, 'Onayla');
+      expect(env.day(0), '2026-12-15');
+    });
+  });
+}

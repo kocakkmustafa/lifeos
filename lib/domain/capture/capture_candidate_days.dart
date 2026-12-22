@@ -1,0 +1,50 @@
+import 'package:lifeos/domain/capture/capture_candidate.dart';
+import 'package:lifeos/domain/compute/quick_capture_parser.dart';
+
+typedef CaptureDayReader = CaptureDay Function(String raw, {bool sleep});
+
+/// Mesajın bir parçası. [record]: günü aranan kayıt; [document]: vadesi olan
+/// belge (vadesi kaydın günü değildir, yalnız geçmiş günü sayılır).
+typedef CaptureDayPart = ({String raw, bool record, bool document, bool sleep});
+
+/// Parçaların günü, girişle aynı sırada. Sıra: parçanın kendi günü; ondan önce
+/// tek başına söylenen gün ("dün, 50 lira"); mesaj başka bir günden söz
+/// ediyorsa ya da gün çözülemediyse [ask] (sessizce bugün SAYILMAZ). Gün hiç
+/// geçmiyorsa [date] null, [ask] false.
+List<({DateTime? date, bool ask})> resolveCaptureDays(
+  List<CaptureDayPart> parts, {
+  required DateTime now,
+  required CaptureDayReader dayOf,
+}) {
+  final elsewhere = parts.any((p) {
+    final d = dayOf(p.raw, sleep: p.sleep);
+    return p.document ? d.past : d.elsewhere;
+  });
+  final today = captureDaysBefore(now, 0);
+  String? carried;
+  return [
+    for (final p in parts)
+      () {
+        var day = dayOf(p.raw, sleep: p.sleep);
+        if (!p.record) {
+          if (!p.document && day.dateOnly) carried = p.raw;
+          return (date: null, ask: false);
+        }
+        if (!day.mentioned && carried != null) {
+          day = dayOf(carried!, sleep: p.sleep);
+        }
+        if (day.open || (!day.mentioned && elsewhere)) {
+          return (date: null, ask: true);
+        }
+        return (date: day.mentioned ? day.date ?? today : null, ask: false);
+      }(),
+  ];
+}
+
+/// Miktar yorumu güvenli mi. `parseCaptureCandidates` günü bilinmeyen satırın
+/// güvenini de düşürür; günü kendisi okuyan yüzey onu saymaz.
+bool captureAmountSure(CaptureCandidate c) {
+  if (c.provenance.confidence >= CaptureCandidate.reviewThreshold) return true;
+  final parts = parseQuickCapture(c.raw);
+  return parts.length == 1 && parts.single.confident;
+}

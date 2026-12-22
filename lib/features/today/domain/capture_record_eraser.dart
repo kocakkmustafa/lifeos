@@ -18,6 +18,7 @@ import 'package:lifeos/core/services/scope_service.dart';
 import 'package:lifeos/core/storage/record_erasure_hook.dart';
 import 'package:lifeos/domain/capture/capture_candidate.dart';
 import 'package:lifeos/features/brain/domain/cell.dart';
+import 'package:lifeos/features/brain/domain/mood_replacement.dart';
 import 'package:lifeos/features/finance/data/models/finance_models.dart';
 import 'package:lifeos/features/finance/domain/finance_owner_scope.dart';
 import 'package:lifeos/features/today/data/models/daily_entry.dart';
@@ -553,20 +554,25 @@ class CaptureRecordEraser {
         final mid = 'mood:${_key(day)}';
         if (!await lockedBody(mid, () async {
           final c = await _s.brainCell(mid);
-          // mood_checkin ile yazılmış kullanıcı check-in'i bizim kaydımız değil.
-          if (c == null || c.data['source'] != _qc || !_eq(_val(c), a)) {
+          if (c == null) {
             found = false;
             return;
           }
-          final d = c.data;
-          bool filled(Object? v) =>
-              v is String ? v.trim().isNotEmpty : v is List && v.isNotEmpty;
-          // Aynı gün hücresinde kullanıcının notu/şükrü/faktörü varsa onu da
-          // götürürdük: dokunma.
-          if (filled(d['note']) ||
-              filled(d['gratitude']) ||
-              filled(d['factors'])) {
-            userData = true;
+          // mood_checkin ile yazılmış kullanıcı check-in'i bizim kaydımız
+          // değil. Yerine geçtiği eski ruh hâli varsa o geri gelir.
+          final undo = undoMood(
+            c,
+            (x) => x.data['source'] == _qc && _eq(_val(x), a),
+          );
+          if (undo.state != MoodUndo.done) {
+            found = false;
+            // Kullanıcının notu/şükrü/faktörü de giderdi: dokunma.
+            userData = undo.state == MoodUndo.userText;
+            return;
+          }
+          final restored = undo.cell;
+          if (restored != null) {
+            await _s.putBrainCell(restored);
             return;
           }
           // Kayıt kilidi (erase:mood:<gün>) bu gövdede tutuluyor: guard'lı

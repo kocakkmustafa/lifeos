@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lifeos/application/providers/clock_provider.dart';
 import 'package:lifeos/features/brain/brain_service.dart';
 import 'package:lifeos/features/brain/domain/cell.dart';
+import 'package:lifeos/features/brain/domain/mood_replacement.dart';
 
 /// Günlük ruh hali + enerji girdisi (1..5). [factors] etkileyen faktör etiketleri.
 ///
@@ -118,12 +119,19 @@ class MoodBrainController {
     return old.isEmpty ? null : old;
   }
 
+  /// [day] gününün kayıtlı ruh hâli; yoksa null.
+  Future<int?> moodOn(DateTime day) async {
+    final cell = await _brain.repo.cellById('mood:${_dayKey(day)}');
+    return (cell?.data['value'] as num?)?.toInt();
+  }
+
   /// v2 L3 — yalnız mood yazımı (hızlı-kayıt "mood 4"). Energy CELL'İ
   /// YAZILMAZ: kullanıcı beyan etmediği bir enerji değerini uydurmak
   /// dürüstlük ihlali olur; check-in ekranı iki değeri de sormaya devam eder.
   ///
   /// v2 L-034 — [note] Daylio içe aktarımının günlük metnini taşır (hızlı
   /// kayıt yolunda null). Not verilmezse o günün mevcut metni KORUNUR.
+  /// Günün eski ruh hâli hücrede saklanır; geri alma onu geri getirir.
   Future<void> submitMoodOnly(int mood, DateTime date, {String? note}) async {
     final occurredAt = DateTime(date.year, date.month, date.day);
     final day = _dayKey(date);
@@ -143,14 +151,14 @@ class MoodBrainController {
       recordedAt: DateTime.now(),
       provenance: Provenance.userStated,
       confidence: 1.0,
-      data: <String, Object?>{
+      data: moodDataReplacing(existing, <String, Object?>{
         'value': mood.clamp(1, 5),
         'note': ?keptNote,
         'gratitude': ?keptGratitude,
         if (keptFactors is List && keptFactors.isNotEmpty)
           'factors': keptFactors,
         'source': 'quick_capture',
-      },
+      }),
     );
     await _brain.repo.upsertCell(cell);
     await _brain.indexAndLink(cell);

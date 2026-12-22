@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:lifeos/app/di/repository_providers.dart';
+import 'package:lifeos/application/providers/clock_provider.dart';
 import 'package:lifeos/core/services/scope_service.dart';
 import 'package:lifeos/domain/compute/quick_capture_parser.dart';
 import 'package:lifeos/features/brain/brain_service.dart';
@@ -212,6 +213,10 @@ final captureCommitProvider = Provider<CaptureCommitService>(
   (ref) => CaptureCommitService(
     store: ref.watch(captureCandidateStoreProvider),
     legacy: ref.watch(quickCaptureApplyProvider),
+    pastMood: (day) async =>
+        day.isBefore(captureDaysBefore(ref.read(clockProvider).now(), 0))
+        ? await ref.read(moodBrainControllerProvider).moodOn(day)
+        : null,
   ),
 );
 
