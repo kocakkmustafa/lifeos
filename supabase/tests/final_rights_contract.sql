@@ -7,6 +7,10 @@
 -- has another right. Adding a line is the moment to decide who may use the
 -- object and to write its own negative test.
 --
+-- Out of its sight: what somebody puts into a schema of the platform (auth,
+-- storage, cron ...). Only triggers there that call a function of ours, file
+-- buckets, file policies and jobs are read.
+--
 -- Not repeated here, because it is proven elsewhere:
 --   rls_contract.sql                  one account against the rows of another, blind and forged writes
 --   sync_recovery_contract.sql, tracker_erasure_contract.sql, mcp_readonly_contract.sql,
@@ -186,15 +190,15 @@ table public.user_entries authenticated=rawd
 table public.user_profiles service_role=d
 table public.webhook_events service_role=rawd
 table public.weekly_insights service_role=d
-trigger ai_gateway_private.policy policy_version_changed ai_gateway_private.bump_policy_version
-trigger public.encrypted_sync_records lifeos_erasure_guard public.lifeos_guard_erased_tracker_record
-trigger public.encrypted_sync_records trg_encrypted_sync_records_forbid_user_id_change public.encrypted_sync_records_forbid_user_id_change
-trigger public.subscriptions subscriptions_reject_stale_notification public.subscriptions_reject_stale_notification
-trigger public.sync_pairing_sessions trg_sync_pairing_sessions_guard public.sync_pairing_sessions_guard
-trigger public.sync_recovery_wrappers trg_sync_recovery_wrappers_guard public.sync_recovery_wrappers_guard
-trigger public.tracker_entries lifeos_erasure_guard public.lifeos_guard_erased_tracker_record
-trigger public.tracker_erasure_markers lifeos_erasure_guard public.lifeos_guard_erased_tracker_record
-trigger public.trackers lifeos_erasure_guard public.lifeos_guard_erased_tracker_record
+trigger lifeos_erasure_guard BEFORE INSERT OR UPDATE ON public.encrypted_sync_records FOR EACH ROW EXECUTE FUNCTION public.lifeos_guard_erased_tracker_record()
+trigger lifeos_erasure_guard BEFORE INSERT OR UPDATE ON public.tracker_entries FOR EACH ROW EXECUTE FUNCTION public.lifeos_guard_erased_tracker_record()
+trigger lifeos_erasure_guard BEFORE INSERT OR UPDATE ON public.tracker_erasure_markers FOR EACH ROW EXECUTE FUNCTION public.lifeos_guard_erased_tracker_record()
+trigger lifeos_erasure_guard BEFORE INSERT OR UPDATE ON public.trackers FOR EACH ROW EXECUTE FUNCTION public.lifeos_guard_erased_tracker_record()
+trigger policy_version_changed BEFORE UPDATE ON ai_gateway_private.policy FOR EACH ROW EXECUTE FUNCTION ai_gateway_private.bump_policy_version()
+trigger subscriptions_reject_stale_notification BEFORE UPDATE ON public.subscriptions FOR EACH ROW EXECUTE FUNCTION public.subscriptions_reject_stale_notification()
+trigger trg_encrypted_sync_records_forbid_user_id_change BEFORE UPDATE ON public.encrypted_sync_records FOR EACH ROW EXECUTE FUNCTION public.encrypted_sync_records_forbid_user_id_change()
+trigger trg_sync_pairing_sessions_guard BEFORE INSERT OR UPDATE ON public.sync_pairing_sessions FOR EACH ROW EXECUTE FUNCTION public.sync_pairing_sessions_guard()
+trigger trg_sync_recovery_wrappers_guard BEFORE INSERT OR UPDATE ON public.sync_recovery_wrappers FOR EACH ROW EXECUTE FUNCTION public.sync_recovery_wrappers_guard()
 view ai_gateway_private.v_request_counters_by_plan
 view public.admin_health_summary service_role=r
 view public.v_subscribers_by_environment
@@ -246,7 +250,7 @@ SELECT c.oid, format('%I.%I', o.nspname, c.relname) AS name, c.relkind, c.relrow
 
 -- Rights as they work, with everything that comes through PUBLIC. The letters
 -- are PostgreSQL's own: r read, a insert, w update, d delete, D truncate,
--- x references, t trigger, m maintain, U use.
+-- x references, t trigger, m maintain, U use, * may pass it on.
 INSERT INTO _actual
 SELECT CASE t.relkind WHEN 'S' THEN 'sequence' WHEN 'v' THEN 'view' WHEN 'm' THEN 'matview'
                       WHEN 'f' THEN 'foreign' ELSE 'table' END
@@ -259,7 +263,10 @@ SELECT CASE t.relkind WHEN 'S' THEN 'sequence' WHEN 'v' THEN 'view' WHEN 'm' THE
     SELECT string_agg(' ' || r.role || '=' || x.p, '' ORDER BY r.pos)
       FROM _roles r
      CROSS JOIN LATERAL (
-       SELECT string_agg(v.letter, '' ORDER BY v.pos) AS p
+       SELECT string_agg(v.letter || CASE
+                WHEN t.relkind = 'S' AND has_sequence_privilege(r.role, t.oid, v.name || ' WITH GRANT OPTION') THEN '*'
+                WHEN t.relkind <> 'S' AND has_table_privilege(r.role, t.oid, v.name || ' WITH GRANT OPTION') THEN '*'
+                ELSE '' END, '' ORDER BY v.pos) AS p
          FROM (VALUES (1, 'r', 'SELECT'), (2, 'a', 'INSERT'), (3, 'w', 'UPDATE'), (4, 'd', 'DELETE'),
                       (5, 'D', 'TRUNCATE'), (6, 'x', 'REFERENCES'), (7, 't', 'TRIGGER'),
                       (8, 'm', 'MAINTAIN'), (9, 'U', 'USAGE')) v(pos, letter, name)
@@ -276,12 +283,12 @@ INSERT INTO _actual
 SELECT format('columns %s %s=%s (%s)', t.name,
               CASE a.grantee WHEN 0 THEN 'PUBLIC' ELSE pg_get_userbyid(a.grantee)::text END,
               CASE a.privilege_type WHEN 'SELECT' THEN 'r' WHEN 'INSERT' THEN 'a' WHEN 'UPDATE' THEN 'w'
-                                    ELSE a.privilege_type END,
+                                    ELSE a.privilege_type END || CASE WHEN a.is_grantable THEN '*' ELSE '' END,
               string_agg(c.attname::text, ',' ORDER BY c.attname::text COLLATE "C"))
   FROM _relations t
   JOIN pg_catalog.pg_attribute c ON c.attrelid = t.oid AND c.attnum > 0 AND NOT c.attisdropped
  CROSS JOIN LATERAL aclexplode(c.attacl) a
- GROUP BY t.name, a.grantee, a.privilege_type;
+ GROUP BY t.name, a.grantee, a.privilege_type, a.is_grantable;
 
 CREATE TEMP TABLE _functions ON COMMIT DROP AS
 SELECT p.oid, format('%I.%I', o.nspname, p.proname) AS name, p.proargtypes::oid[] AS args, p.prosecdef,
@@ -297,7 +304,9 @@ SELECT format('function %s(%s) %s%s%s', f.name,
               CASE WHEN f.prosecdef THEN 'owner-rights' ELSE 'caller-rights' END,
               CASE WHEN EXISTS (SELECT 1 FROM unnest(f.proconfig) c WHERE c = 'search_path=""')
                    THEN '' ELSE ' OPEN-SEARCH-PATH' END,
-              (SELECT coalesce(string_agg(' ' || r.role, '' ORDER BY r.pos), '')
+              (SELECT coalesce(string_agg(' ' || r.role || CASE
+                        WHEN has_function_privilege(r.role, f.oid, 'EXECUTE WITH GRANT OPTION') THEN '*' ELSE '' END,
+                        '' ORDER BY r.pos), '')
                  FROM _roles r WHERE has_function_privilege(r.role, f.oid, 'EXECUTE')))
   FROM _functions f;
 
@@ -309,20 +318,29 @@ SELECT format('policy %I.%I %s %s%s %s using %s check %s', p.schemaname, p.table
  WHERE p.schemaname IN (SELECT nspname FROM _ours) OR p.schemaname = 'storage';
 
 INSERT INTO _actual
-SELECT format('trigger %s %s %s%s', t.name, g.tgname, g.tgfoid::regproc,
+SELECT format('trigger %s%s', substr(pg_get_triggerdef(g.oid), length('CREATE TRIGGER ') + 1),
               CASE g.tgenabled WHEN 'O' THEN '' ELSE ' DISABLED-OR-CHANGED' END)
-  FROM _relations t JOIN pg_catalog.pg_trigger g ON g.tgrelid = t.oid AND NOT g.tgisinternal;
+  FROM pg_catalog.pg_trigger g
+ WHERE NOT g.tgisinternal
+   AND (g.tgrelid IN (SELECT oid FROM _relations) OR g.tgfoid IN (SELECT oid FROM _functions));
+
+INSERT INTO _actual
+SELECT format('rule %s on %s', w.rulename, t.name)
+  FROM _relations t JOIN pg_catalog.pg_rewrite w ON w.ev_class = t.oid AND w.rulename <> '_RETURN';
 
 -- A right for any other role than the three above.
 INSERT INTO _actual
 SELECT DISTINCT 'other role ' || pg_get_userbyid(a.grantee) || ' on ' || x.name
   FROM (SELECT name, relacl AS acl, oid, 'pg_class' AS kind FROM _relations
-        UNION ALL SELECT name, proacl, oid, 'pg_proc' FROM _functions) x
+        UNION ALL SELECT name, proacl, oid, 'pg_proc' FROM _functions
+        UNION ALL SELECT 'schema ' || o.nspname, n.nspacl, o.oid, 'pg_namespace'
+                    FROM _ours o JOIN pg_catalog.pg_namespace n USING (oid)) x
  CROSS JOIN LATERAL aclexplode(x.acl) a
  WHERE a.grantee <> 0
-   AND pg_get_userbyid(a.grantee) <> ALL (ARRAY['postgres', 'anon', 'authenticated', 'service_role']);
+   AND pg_get_userbyid(a.grantee) <> ALL (ARRAY['postgres', 'pg_database_owner', 'anon', 'authenticated', 'service_role']);
 
--- What the next table or sequence would start with. (Functions: function_execute_contract.sql.)
+-- What the next table or sequence would start with. A new function is caught by its own line
+-- above; what functions start with is not listed.
 INSERT INTO _actual
 SELECT format('default %s %s=%s', CASE d.defaclobjtype WHEN 'r' THEN 'tables' ELSE 'sequences' END,
               CASE a.grantee WHEN 0 THEN 'PUBLIC' ELSE pg_get_userbyid(a.grantee)::text END, a.privilege_type)
@@ -345,10 +363,11 @@ BEGIN
   -- pg_cron is not everywhere (the replay has none). Where it is, the jobs are exact.
   IF to_regclass('cron.job') IS NOT NULL THEN
     INSERT INTO _expected VALUES
-      ('job purge-sync-pairing-sessions as postgres: SELECT public.purge_sync_pairing_sessions();'),
-      ('job redrive-failed-subscription-writes as postgres: SELECT public.redrive_failed_subscription_writes();');
+      ('job purge-sync-pairing-sessions as postgres at 17 * * * *: select public.purge_sync_pairing_sessions();'),
+      ('job redrive-failed-subscription-writes as postgres at */5 * * * *: select public.redrive_failed_subscription_writes();');
     INSERT INTO _actual
-    SELECT format('job %s as %s: %s', j.jobname, j.username, btrim(j.command)) FROM cron.job j;
+    SELECT format('job %s as %s%s at %s: %s', j.jobname, j.username, CASE WHEN j.active THEN '' ELSE ' SWITCHED-OFF' END,
+                  j.schedule, btrim(j.command)) FROM cron.job j;
   END IF;
 END
 $files_and_jobs$;
@@ -374,7 +393,9 @@ $compare$;
 \echo 'PASS catalogue: every schema, table, view, sequence, column right, function, policy, trigger, bucket and job is listed'
 
 -- The same rights once more, by trying: whatever a role may not do is really
--- refused, by name of the error and not by an empty result.
+-- refused, by name of the error and not by an empty result. The attempts are
+-- drawn from the missing rights: a right that is too wide shows in the list
+-- above, not here.
 CREATE TEMP TABLE _attempts ON COMMIT DROP AS
 SELECT r.role, a.statement
   FROM _roles r
@@ -412,6 +433,7 @@ DECLARE
   statements text[];
   statement text;
   tried int := 0;
+  circle int := 0;
   accepted text[] := '{}';
 BEGIN
   FOREACH as_role IN ARRAY ARRAY['anon', 'authenticated', 'service_role'] LOOP
@@ -431,8 +453,11 @@ BEGIN
           -- The household policies refer to each other in a circle, so the
           -- statement ends before rights are looked at (rls_contract.sql,
           -- _excluded). Refused as well; the missing right is in the list.
-          CONTINUE WHEN SQLSTATE = '42P17' AND statement LIKE '%public.household%';
-          accepted := accepted || (as_role || ': ' || statement || ' (' || SQLERRM || ')');
+          IF SQLSTATE = '42P17' AND statement LIKE '%public.household%' THEN
+            circle := circle + 1;
+          ELSE
+            accepted := accepted || (as_role || ': ' || statement || ' (' || SQLERRM || ')');
+          END IF;
       END;
       tried := tried + 1;
     END LOOP;
@@ -441,8 +466,10 @@ BEGIN
   IF accepted <> '{}' THEN
     RAISE EXCEPTION E'not refused for want of a right:\n  %', array_to_string(accepted, E'\n  ');
   END IF;
-  IF tried < 300 THEN RAISE EXCEPTION 'only % attempts were made', tried; END IF;
-  RAISE NOTICE '% attempts without a right, all refused', tried;
+  -- Two roles, three tables, read and write: no more may end that way.
+  IF circle > 12 THEN RAISE EXCEPTION '% attempts ended in a policy circle, 12 are known', circle; END IF;
+  IF tried - circle < 300 THEN RAISE EXCEPTION 'only % attempts were made', tried; END IF;
+  RAISE NOTICE '% attempts without a right, all refused (% by the policy circle)', tried, circle;
 END
 $attempts$;
 \echo 'PASS attempts: guest, signed-in account and job role are refused everything they hold no right to'
@@ -478,6 +505,8 @@ BEGIN
       'DELETE FROM storage.objects',
       format('INSERT INTO storage.objects (bucket_id, name) VALUES (''l2-107'', ''%s/new.txt'')', coalesce(who.id, a)),
       'INSERT INTO storage.buckets (id, name) VALUES (''l2-107-new'', ''l2-107-new'')'] LOOP
+      -- The platform may refuse a direct DELETE of files to everyone; what
+      -- proves the closed door there is the list above (no file policy).
       BEGIN
         EXECUTE statement;
         GET DIAGNOSTICS n = ROW_COUNT;

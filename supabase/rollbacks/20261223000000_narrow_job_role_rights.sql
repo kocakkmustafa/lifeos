@@ -1,6 +1,8 @@
--- Way back of 20261223000000_narrow_job_role_rights.sql: the rights it took, no
--- more. Rights only, no row changes. The last part gives the job role EXECUTE
--- on the four owner functions, as on a project where functions start open.
+-- Way back of 20261223000000_narrow_job_role_rights.sql. Rights only, no row
+-- changes. It restores the state of a project whose tables, sequences and
+-- functions start open (the hosted default until 2026). On one that starts
+-- closed it gives the job role and the defaults more than they had before:
+-- there, compare with a dump of the rights taken before the migration.
 do $$
 declare
   t record;
