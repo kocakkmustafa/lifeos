@@ -25,6 +25,10 @@ end $$;
 select pg_temp.as_user('11111111-1111-1111-1111-111111111111');
 set local role authenticated;
 
+-- Dış erişim rızası olmadan kayıt da çözme de yok (L2-112).
+select public.consent_record(auth.uid(), jsonb_build_array(jsonb_build_object('purpose', 'external_access',
+  'granted', true, 'textVersion', 'external-v1', 'scopeVersion', 1, 'decidedAt', now())));
+
 -- Kayıt: sahibi auth.uid().
 select public.mcp_register(repeat('a', 32), repeat('0', 64), array['health','life'], 'Claude',
   now() + interval '30 days', 'bm9uY2Vub25jZW5vbmNl', 'Y2lwaGVy');
