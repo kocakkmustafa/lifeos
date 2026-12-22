@@ -26,6 +26,7 @@ import 'package:lifeos/features/settings/appearance_preferences.dart';
 import 'package:lifeos/app/router.dart';
 
 import 'package:lifeos/core/error/global_error_notifier.dart';
+import 'package:lifeos/core/privacy/start_network_gate.dart';
 import 'package:lifeos/features/system/presentation/safe_recovery_screen.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
 
@@ -141,6 +142,9 @@ class _LifeOSAppState extends ConsumerState<LifeOSApp>
     // Fire-and-forget: mağaza yoksa sessiz no-op, boot'u asla bloklamaz.
     unawaited(() async {
       try {
+        // L2-024: mağaza bağlantısı da izin kayıtları okunduktan sonra.
+        await StartNetworkGate.opened;
+        if (!mounted) return;
         await ref.read(subscriptionServiceProvider).initialize();
       } catch (_) {
         // IAP başlatılamazsa boot devam eder — paywall açılınca tekrar dener.
@@ -168,7 +172,10 @@ class _LifeOSAppState extends ConsumerState<LifeOSApp>
       // ASLA okumuyordu; yerel yetki yalnız satın-alma anındaki önbellekti.
       // Fail-safe tasarımı gereği (belirsiz okumada düşürmez) her devam
       // edişte fırsatçı çağrılması güvenlidir.
-      unawaited(const PremiumService().reconcileFromServer());
+      // Kapı kapalıyken atlanır; bekleyen istekler birikmesin.
+      if (StartNetworkGate.isOpen) {
+        unawaited(const PremiumService().reconcileFromServer());
+      }
     }
   }
 
