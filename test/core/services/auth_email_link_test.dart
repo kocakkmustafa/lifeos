@@ -9,6 +9,7 @@ import 'package:supabase_flutter/supabase_flutter.dart' hide AuthUser;
 import 'package:lifeos/core/auth/auth_link.dart';
 import 'package:lifeos/core/services/auth_failure.dart';
 import 'package:lifeos/core/services/auth_service.dart';
+import 'package:lifeos/core/services/supabase_service.dart';
 import 'package:lifeos/core/storage/backup_lifecycle.dart';
 
 import '../../support/auth_sdk_fixture.dart';
@@ -129,6 +130,18 @@ void main() {
       expect(fixture.client.auth.currentSession, isNull);
     });
   }
+
+  test('a stored session that could not be read blocks every link', () async {
+    // The SDK client exists already, exactly as after a failed keychain read.
+    expect(await fixture.service.prepareEmailLinks(), isTrue);
+    await expectLater(
+      SupabaseService.trackSessionRead(() async => throw StateError('keys')),
+      throwsStateError,
+    );
+    expect(await fixture.service.prepareEmailLinks(), isFalse);
+    await SupabaseService.trackSessionRead(() async => null);
+    expect(await fixture.service.prepareEmailLinks(), isTrue);
+  });
 
   test('offline is not a dead link', () async {
     await signOut();

@@ -201,7 +201,8 @@ abstract interface class PasswordRecoveryAuthService {
 /// Optional capability (L2-118): turns the one-time token of an e-mail link
 /// (sign-up confirmation, password reset) into a session.
 abstract interface class EmailLinkAuthService {
-  /// Waits until a stored session is known. False when there is no backend.
+  /// Waits until the stored session was read. False when there is no backend or
+  /// the read failed: "nobody is signed in" is not known then.
   Future<bool> prepareEmailLinks();
 
   /// Spends [link]. [replacing] is the account the user agreed to leave (null:
@@ -323,9 +324,14 @@ class SupabaseAuthService
         SignOutReceiptAuthService,
         RecentSignInAuthService,
         EmailLinkAuthService {
-  SupabaseAuthService({SupabaseClient? client}) : _clientOverride = client;
+  SupabaseAuthService({
+    SupabaseClient? client,
+    Future<bool> Function() sessionReady = SupabaseService.sessionReady,
+  }) : _clientOverride = client,
+       _sessionReady = sessionReady;
 
   final SupabaseClient? _clientOverride;
+  final Future<bool> Function() _sessionReady;
   SupabaseClient get _client => _clientOverride ?? Supabase.instance.client;
 
   bool get _isReady {
@@ -475,16 +481,7 @@ class SupabaseAuthService
   }
 
   @override
-  Future<bool> prepareEmailLinks() async {
-    if (!_isReady) {
-      try {
-        await SupabaseService.initialize();
-      } catch (_) {
-        // Not ready is the answer; the error text stays here.
-      }
-    }
-    return _isReady;
-  }
+  Future<bool> prepareEmailLinks() => _sessionReady();
 
   @override
   Future<AuthUser> openEmailLink(
@@ -516,6 +513,10 @@ class SupabaseAuthService
       try {
         await _client.auth.signOut(scope: SignOutScope.local);
       } catch (_) {}
+      throw const AuthFailure(AuthFailureKind.sessionChanged);
+    }
+    // Another sign-in finished right after ours: do not name the wrong account.
+    if (currentUser?.id != user.id) {
       throw const AuthFailure(AuthFailureKind.sessionChanged);
     }
     return user;

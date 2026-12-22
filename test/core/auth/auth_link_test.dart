@@ -158,6 +158,28 @@ void main() {
       ], kAuthLinkOpenPath);
     });
 
+    test('bağlantı sayfasının düğmesi de bağlantı ekranını açar', () {
+      const uri =
+          'io.supabase.lifeos://login-callback?token_hash=x&type=signup';
+      hepsi(const [uri], kAuthLinkOpenPath);
+      final link = parseAuthLink(Uri.parse(uri))!;
+      expect((link.tokenHash, link.type), ('x', 'signup'));
+      // SDK bu adresi işlemez: jeton tek yerde harcanır.
+      expect(isAuthCallbackLink(Uri.parse(uri)), isFalse);
+      // SDK'nın kendi dönüşleri ve başka konaklar bugünkü gibi kalır.
+      hepsi(const [
+        'io.supabase.lifeos://login-callback?code=x',
+        'io.supabase.lifeos://reset-password',
+        'io.supabase.lifeos://baska?token_hash=x&type=signup',
+      ], null);
+      expect(
+        parseAuthLink(
+          Uri.parse('io.supabase.lifeos://baska?token_hash=x&type=signup'),
+        ),
+        isNull,
+      );
+    });
+
     test('yabancı ya da önek dışı bağlantı reddedilir', () {
       hepsi(const [
         'https://evil.com/lifeos/auth/confirm?token_hash=x&type=signup',

@@ -30,6 +30,7 @@ void main() {
     'https://links.yulalab.com/lifeos/auth/confirm?token_hash=GIZLI&type=recovery',
     'https://LINKS.YULALAB.COM/lifeos/auth/confirm?token_hash=GIZLI&type=signup',
     'https://links.yulalab.com/lifeos/auth/confirm?token_hash=%FFGIZLI',
+    'io.supabase.lifeos://login-callback?token_hash=GIZLI&type=signup',
     '/lifeos/auth/bilinmeyen',
     '/lifeos/auth/confirm',
   ]) {
@@ -44,7 +45,7 @@ void main() {
         expect(m.isError, isFalse);
         expect(m.uri.toString(), kAuthLinkOpenPath);
         // Jeton yalnız kutuda ve yalnız adres tam bizimse; geri kalanı bozuk.
-        final gecerli = yol.startsWith('https') && !yol.contains('%FF');
+        final gecerli = !yol.startsWith('/') && !yol.contains('%FF');
         expect(kutu.take()!.link?.tokenHash, gecerli ? 'GIZLI' : null);
       });
     }
