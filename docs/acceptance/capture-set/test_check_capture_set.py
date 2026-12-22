@@ -2,11 +2,14 @@
 import copy
 import hashlib
 import json
+import sys
 import tempfile
 import unittest
 from pathlib import Path
 
-import check_capture_set as checker
+# `python3 -I` does not put the script folder on the path.
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import check_capture_set as checker  # noqa: E402
 
 TEMPLATES = Path(__file__).resolve().parent / "templates"
 
