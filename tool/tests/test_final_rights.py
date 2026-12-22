@@ -93,6 +93,38 @@ CASES = {
         "create schema graphql_public; create function graphql_public.extra() returns setof public.trackers"
         " language sql security definer set search_path = '' as 'select * from public.trackers'",
         "drop schema graphql_public cascade", "platform function graphql_public.extra() owner-rights"),
+    "our rows behind the API, named without their schema": (
+        "create schema graphql_public; create function graphql_public.extra() returns bigint language plpgsql"
+        " security definer set search_path = public as 'begin return (select count(*) from trackers); end'",
+        "drop schema graphql_public cascade", "platform function graphql_public.extra() owner-rights"),
+    "any function behind the API": (
+        "create schema graphql_public; create function graphql_public.extra() returns int language sql as 'select 1'",
+        "drop schema graphql_public cascade", "platform function graphql_public.extra()"),
+    "the platform's own function with its owner's rights": (
+        "create schema graphql_public; create function graphql_public.graphql() returns int language sql"
+        " security definer as 'select 1'",
+        "drop schema graphql_public cascade", "platform function graphql_public.graphql() owner-rights"),
+    "owner-rights function elsewhere, named without schema": (
+        "create function storage.extra() returns bigint language plpgsql security definer set search_path = public"
+        " as 'begin return (select count(*) from trackers); end'",
+        "drop function storage.extra()", "platform function storage.extra() owner-rights"),
+    "account list through a function in auth": (
+        "create function auth.extra() returns bigint language sql security definer set search_path = auth"
+        " as 'select count(*) from users'",
+        "drop function auth.extra()", "platform function auth.extra() owner-rights"),
+    "account list through a function elsewhere": (
+        "create function storage.extra() returns bigint language sql security definer set search_path = ''"
+        " as 'select count(*) from auth.users'",
+        "drop function storage.extra()", "platform function storage.extra() owner-rights"),
+    "copy of our rows behind the API": (
+        "create schema graphql_public; create table graphql_public.extra as select * from public.trackers",
+        "drop schema graphql_public cascade", "platform table graphql_public.extra"),
+    "table of the platform opened to guests": (
+        "create schema net; create table net.extra(id int); grant select on net.extra to anon",
+        "drop schema net cascade", "platform table net.extra anon=SELECT"),
+    "table of the platform opened to everyone": (
+        "create schema net; create table net.extra(id int); grant select on net.extra to public",
+        "drop schema net cascade", "platform table net.extra PUBLIC=SELECT"),
     "view on our rows in a schema of the platform": (
         "create view storage.extra as select * from public.trackers", "drop view storage.extra",
         "platform view storage.extra"),
@@ -107,6 +139,19 @@ CASES = {
         "alter role authenticated bypassrls", "alter role authenticated nobypassrls", "role authenticated BYPASSRLS"),
     "new login inside the job role": (
         "create role extra_login login in role service_role", "drop role extra_login", "member extra_login of service_role"),
+    "new login inside the owner": (
+        "create role extra_login login in role postgres", "drop role extra_login", "member extra_login of postgres"),
+    "new login that reads everything": (
+        "create role extra_login login bypassrls in role pg_read_all_data", "drop role extra_login",
+        "member extra_login of pg_read_all_data"),
+    "new role that passes the row rules": (
+        "create role extra_login bypassrls", "drop role extra_login", "role extra_login BYPASSRLS"),
+    "guest that may log in": ("alter role anon login", "alter role anon nologin", "role anon LOGIN"),
+    "guest that may copy the server": (
+        "alter role anon replication", "alter role anon noreplication", "role anon REPLICATION"),
+    "schema right that may be passed on": (
+        "grant usage on schema mcp_private to service_role with grant option",
+        "revoke grant option for usage on schema mcp_private from service_role", "schema mcp_private service_role=U*"),
     "right that may be passed on": (
         "grant select on public.trackers to authenticated with grant option",
         "revoke grant option for select on public.trackers from authenticated", "authenticated=r*awd"),
