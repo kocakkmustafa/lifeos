@@ -93,14 +93,11 @@ class GuestMemoryMove {
 
   /// The guest's unfinished erases as a rule for its cells. Null: they cannot
   /// be read completely, so a row being erased could slip through.
-  BrainPendingErase? _pendingErase() {
+  Future<BrainPendingErase?> _pendingErase() async {
     const guest = ScopeService.guestScope;
     final intents = CaptureEraseIntents.pendingNow(guest);
     if (intents == null) return null;
-    final stored = CaptureEraseIntents.keysOf(
-      Hive.box<dynamic>('secure_settings'),
-      guest,
-    );
+    final stored = await const CaptureEraseIntents().pending(guest);
     if (stored.length != intents.length) return null;
     final rows = <String, Map<dynamic, dynamic>>{};
     if (intents.any((x) => x.kind == 'water' || x.kind == 'sleep')) {
@@ -126,7 +123,7 @@ class GuestMemoryMove {
       // Decides who has the guest's other records; safe to repeat.
       await HiveService.adoptLegacyProfileAndStreakForCurrentScope();
       await _releaseLegacyRule(scope);
-      final erase = _pendingErase();
+      final erase = await _pendingErase();
       final state = _facts.guestMemoryState(scope);
       final meta = HiveService.readAppMeta();
       if (erase == null || state == null || meta == null) return null;
@@ -163,7 +160,7 @@ class GuestMemoryMove {
         if (scope == ScopeService.guestScope ||
             scope != ScopeService.currentScope() ||
             !_brainLasts ||
-            _pendingErase() == null) {
+            await _pendingErase() == null) {
           return GuestMemoryMoveResult.notStarted;
         }
         final resumed = _facts.guestMemoryState(scope)?.job?.isMoving ?? false;
@@ -215,7 +212,7 @@ class GuestMemoryMove {
     final lease = BackupLifecycle.begin();
     try {
       if (!job.brainDone) {
-        final erase = _pendingErase();
+        final erase = await _pendingErase();
         if (erase == null) return false;
         await _ref
             .read(brainStoreProvider)

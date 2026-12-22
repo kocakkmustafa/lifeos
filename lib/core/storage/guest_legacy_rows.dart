@@ -71,11 +71,12 @@ abstract final class GuestLegacyRows {
       GuestDataClaim.memoryLegacyMetaKey,
     );
     if (!brain && !facts) return;
-    _write({
+    final write = HiveService.writeAppMeta({
       ...meta,
       if (brain) GuestDataClaim.brainLegacyMetaKey: guest,
       if (facts) GuestDataClaim.memoryLegacyMetaKey: guest,
     });
+    unawaited(write.catchError((Object _) {}));
   }
 
   /// Nothing unstamped is left, so the guest has nothing to keep: from now on
@@ -99,13 +100,11 @@ abstract final class GuestLegacyRows {
     final brain = brainEmpty && guests(GuestDataClaim.brainLegacyMetaKey);
     final facts = factsEmpty && guests(GuestDataClaim.memoryLegacyMetaKey);
     if (!brain && !facts) return;
-    _write({
+    final write = HiveService.writeAppMeta({
       ...meta,
       if (brain) GuestDataClaim.brainLegacyMetaKey: {'owner': brainToken},
       if (facts) GuestDataClaim.memoryLegacyMetaKey: {'owner': scope},
     });
+    unawaited(write.catchError((Object _) {}));
   }
-
-  static void _write(Map<String, dynamic> meta) =>
-      unawaited(HiveService.writeAppMeta(meta).catchError((Object _) {}));
 }
