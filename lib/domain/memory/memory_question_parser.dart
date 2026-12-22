@@ -38,6 +38,12 @@ class MemoryQuestionParser {
       return null;
     }
 
+    // YENI-70d: garantisi olmayan / bitmiş soruları bütün dillerde yanıtsız.
+    if ((warrantyIntl || tokens.any(_warranty.hasMatch)) &&
+        (_noWarranty.hasMatch(s) || _noWarrantyIntl.hasMatch(lower))) {
+      return null;
+    }
+
     final topic = _topic(s, tokens, warrantyIntl);
     if (topic == null) return null;
 
@@ -258,7 +264,7 @@ class MemoryQuestionParser {
     // it
     r'|presto|a breve|prossimamente|in scadenza'
     // id
-    r'|segera|akan datang|sebentar lagi'
+    r'|segera|akan (?:datang|berakhir|habis|kedaluwarsa)|sebentar lagi'
     // pl
     r'|wkr[óo]tce|nied[łl]ugo|nadchodz[ąa]c\p{L}*|zbli[żz]aj[ąa]c\p{L}*'
     // ko
@@ -295,9 +301,62 @@ class MemoryQuestionParser {
     r'|(?:وال|بال|لل|ال)?ضمان(?:ات)?'
     ')'
     // ja (Han: yanında Han harfi varsa sayılmaz)
-    '|$_hanLb保証(?:期間|書)?$_hanRb'
+    '|$_hanLb保証(?:期間|書|一覧)?$_hanRb'
     // zh
     r'|保修|保固|质保|質保',
+    unicode: true,
+  );
+
+  // YENI-70d: garantisi olmayan ya da bitmiş (yalnız garanti sorusunda
+  // uygulanır). tr/en, normalleştirilmiş metin; genel kurallar yukarıda.
+  static final _noWarranty = RegExp(
+    r' (?:garantisiz\w*|yok|olmayan\w*|kalmayan\w*|kalmadi|doldu|gecmis\w*'
+    r'|sona er(?:en|mis|di)\w*'
+    r'|without|lapsed|void|out of|no longer|(?:isn|aren|wasn|weren|hasn|won|can) t) ',
+  );
+
+  // Diğer diller, ham metin. "Yakında biter" biçimleri (vence, scadenza,
+  // expire, wygasa, berakhir, 끝나는, 切れる, 即将到期, जल्द खत्म, ينتهي) bilerek
+  // dışarıda. Boşluklu yazılarda iki yanda sınır aranır: "nie" ≠ "niedługo"
+  // (yakında), "لا" ≠ "لابتوب". ko/ja/zh bitişik yazılır, sınır yok.
+  static final _noWarrantyIntl = RegExp(
+    '$_lb(?:'
+    // de
+    r'ohne|kein\p{L}*|nicht|abgelaufen\p{L}*|ausgelaufen\p{L}*|erloschen\p{L}*'
+    // fr ("expire/termine" şimdiki zaman: sayılmaz)
+    r"|sans|pas|aucun\p{L}*|hors|expirée?s?|expirees?|terminée?s?|échue?s?"
+    // pt
+    r'|sem|n[ãa]o|nenhum\p{L}*|fora d[ae]|venceu|venceram|expirou|acabou|terminou'
+    // es
+    r'|sin|ning[úu]n\p{L}*|fuera de|vencid\p{L}*|venci[óo]|vencieron'
+    r'|caducad\p{L}*|caduc[óo]|expirad\p{L}*|expir[óo]|terminad\p{L}*|termin[óo]'
+    // it
+    r'|senza|non|privo|nessun\p{L}*|fuori|scadut\p{L}*|terminat\p{L}*'
+    r'|esaurit\p{L}*|finit[aeio]'
+    // id
+    r'|tanpa|tidak|belum|bukan|di luar|(?:sudah|telah|udah) (?:berakhir|lewat)'
+    r'|(?<!akan )(?<!segera )(?:habis|k[ea]dalu(?:w)?arsa)'
+    // pl
+    r'|nie|bez|brak\p{L}*|niewa[żz]n\p{L}*|wygas[łl]\p{L}*|min[ęe][łl]\p{L}*'
+    r'|przeterminowan\p{L}*|sko[ńn]cz(?:on|y[łl])\p{L}*|up[łl]yn[ęe][łl]\p{L}*'
+    r'|po gwarancji'
+    // hi
+    r'|नहीं|नही|बिना|बगैर|बाहर|चुक[ीा]|चुके|एक्सपायर्ड'
+    r'|(?:खत्म|ख़त्म|समाप्त) (?:हो (?:गई|गया|गयी|गए)|हुई|हुआ|हुए)'
+    // ar
+    r'|لا|لم|لن|بدون|بلا|ليس\p{L}*|غير|دون|خارج'
+    r'|(?:وال|بال|لل|ال)?منته(?:ي\p{L}*|\u064D)|[اإ]نتهى|[اإ]نتهت'
+    r'|[اإ]نقض[ىيت]\p{L}*'
+    ')$_rb'
+    // ko
+    r'|없|(?<!머지)않|아닌|만료(?:된|됐|되었)|끝난|끝났|지난|종료(?:된|됐|되었)'
+    // ja ("切れます" gelecek: sayılmaz)
+    r'|ない|無い|なし|無し|ません|切れた|切れて|切れました|期限切れ|失効'
+    r'|過ぎ[たて]|終わった|終わりました|終了し[たて]|対象外'
+    // zh ("有没有" soru; "即将/快要 到期" yaklaşan: sayılmaz)
+    r'|(?<!有)[没沒]|[无無未]保|不保|不在保|无需|失效|过保|過保|脱保|脫保|已超'
+    r'|已结束|已結束|已(?:经|經)?到期|到期了|(?<![即将將快要会會])到期的'
+    r'|(?<![即将將快要会會])[过過]期',
     unicode: true,
   );
 

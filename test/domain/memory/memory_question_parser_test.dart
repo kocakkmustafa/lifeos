@@ -404,6 +404,104 @@ void main() {
       }
     });
 
+    test('olumsuz ve bitmiş garanti → null (tr/en ile aynı)', () {
+      const bad = <String, List<String>>{
+        'es': ['sin garantía', 'garantías vencidas', 'garantía venció'],
+        'it': ['senza garanzia', 'garanzia scaduta'],
+        'id': ['tanpa garansi', 'garansi sudah berakhir', 'garansi habis'],
+        'pl': ['bez gwarancji', 'gwarancja wygasła'],
+        'ja': ['保証がない機器', '保証が切れた機器'],
+        'ko': ['보증이 없는 기기', '보증이 끝난 기기'],
+        'zh': ['没有保修的设备', '保修已过期的设备'],
+        'hi': ['बिना वारंटी के डिवाइस', 'वारंटी खत्म हो चुकी'],
+        'ar': ['أجهزة بدون ضمان', 'ضمان منتهي'],
+      };
+      bad.forEach((lang, qs) {
+        for (final q in qs) {
+          expect(_p(q), isNull, reason: '$lang "$q"');
+        }
+      });
+    });
+
+    test('"yakında biter" olumsuz/bitmiş sayılmaz', () {
+      for (final q in [
+        'もうすぐ保証が切れる機器',
+        '有没有保修即将到期的设备',
+        'garantía por vencer',
+        'garansi akan kedaluwarsa',
+        'gwarancja wkrótce wygasa',
+        '곧 보증이 끝나는 기기',
+        'ضمان ينتهي قريبا',
+      ]) {
+        final r = _p(q);
+        expect(r?.topic, MemoryTopic.warranty, reason: q);
+        expect(r?.period.kind, MemoryPeriodKind.upcoming, reason: q);
+      }
+    });
+
+    test('olumsuz ve bitmiş garanti → null (bitişik, ekli, diğer diller)', () {
+      const bad = <String, List<String>>{
+        'tr': [
+          'garantisiz cihazlar',
+          'garantisi olmayan cihazlar',
+          'garantim yok',
+          'garantisi doldu',
+          'garantisi sona ermiş cihazlar',
+          'süresi geçmiş garantiler',
+        ],
+        'en': [
+          'devices without warranty',
+          'out of warranty devices',
+          "devices that aren't under warranty",
+          'lapsed warranties',
+        ],
+        'de': [
+          'Geräte ohne Garantie',
+          'keine Garantie',
+          'abgelaufene Garantie',
+        ],
+        'fr': ['sans garantie', 'garantie expirée', 'appareils hors garantie'],
+        'pt': ['sem garantia', 'garantia venceu', 'garantias expiradas'],
+        'es': ['fuera de garantía', 'garantía terminada'],
+        'it': ['fuori garanzia', 'garanzie finite'],
+        'id': ['garansi kadaluarsa', 'di luar garansi'],
+        'pl': ['gwarancja skończyła się', 'gwarancja nieważna', 'po gwarancji'],
+        'ja': ['保証が切れました', '保証が終わった機器', '保証 対象外'],
+        'ko': ['보증없는 기기', '보증만료된 기기'],
+        'zh': ['保修到期的设备', '已经脱保 保修', '保修已经到期'],
+        'hi': ['वारंटी से बाहर', 'वारंटी समाप्त हुई'],
+        'ar': ['الأجهزة المنتهية الضمان', 'خارج الضمان', 'الضمان المنتهي'],
+      };
+      bad.forEach((lang, qs) {
+        for (final q in qs) {
+          expect(_p(q), isNull, reason: '$lang "$q"');
+        }
+      });
+    });
+
+    test('olumsuzluk sözcüğü başka sözcüğün parçasıysa sayılmaz', () {
+      for (final q in [
+        'gwarancja niedługo wygasa', // nie + długo = yakında
+        'ضمان لابتوب ينتهي قريبا', // لا + بتوب = dizüstü
+        'ضمان بلايستيشن ينتهي قريبا',
+        'もうすぐ保証が切れますか',
+        'garantie expire bientôt',
+        'Garantie läuft bald ab',
+        'garantia a vencer',
+        'garantisi yakında dolacak',
+        'garantisi yakında sona erecek',
+      ]) {
+        final r = _p(q);
+        expect(r?.topic, MemoryTopic.warranty, reason: q);
+        expect(r?.period.kind, MemoryPeriodKind.upcoming, reason: q);
+      }
+    });
+
+    test('garanti dışındaki konularda yeni kural uygulanmaz', () {
+      expect(_p('bills without a date')?.topic, MemoryTopic.bill);
+      expect(_p('sans bills')?.topic, MemoryTopic.bill);
+    });
+
     test('tr/en davranışı değişmedi', () {
       expect(_p('garanti')!.topic, MemoryTopic.warranty);
       expect(_p('warranty soon')!.period.kind, MemoryPeriodKind.upcoming);

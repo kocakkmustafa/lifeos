@@ -52,7 +52,10 @@ const _soruObekleri = [
 
 /// Metin soru gibi mi (soru işareti ya da soru sözcüğü)?
 bool nehirSoruIpucu(String text) {
-  if (text.contains('?')) return true;
+  // ASCII ?, tam genişlik ？ (ja/zh) ve Arapça ؟
+  if (text.contains('?') || text.contains('？') || text.contains('؟')) {
+    return true;
+  }
   final norm = MemoryQuestionParser.normalize(text);
   final padded = ' $norm ';
   if (_soruObekleri.any(padded.contains)) return true;
