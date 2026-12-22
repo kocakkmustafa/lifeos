@@ -20,7 +20,7 @@ Suara adalah data pribadi dan dapat mengenali orang yang berbicara. Sebagian kal
 
 Contoh disimpan di cakram terenkripsi di Türkiye, bukan di layanan cloud. Hanya pendiri yang membuka cakram itu.
 
-Orang yang memberi label pada contoh menerima salinan yang namanya saya diganti dengan kode (misalnya p-017). Masing-masing menandatangani pernyataan singkat untuk menjaga kerahasiaan dan menghapus salinan setelah pekerjaan selesai.
+Orang yang memberi label pada contoh menerima salinan dengan nama saya diganti kode (misalnya p-017). Masing-masing menandatangani pernyataan singkat untuk menjaga kerahasiaan dan menghapus salinan setelah pekerjaan selesai.
 
 ### A4. Apakah dikirim ke luar negeri atau ke perusahaan AI?
 

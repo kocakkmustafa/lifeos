@@ -15,7 +15,7 @@ In this order:
 1. **Form ready.** Fill the placeholders (trade name and address; the address for sending back in the invitation) and set up the encrypted disk. The register of signed forms and the name-to-code list stay on that disk, apart from the data.
 2. **Invitations.** Send the invitation with the form.
 3. **Samples.** Accept a sample only with both signatures. Keep samples outside the repository (`README.md`).
-4. **Labels.** Two labellers and one adjudicator per language, as in `LABELLING-GUIDE.md`; each signs the pledge first; none of them contributes the examples they label.
+4. **Labels.** Two labellers and one adjudicator per language, as in `LABELLING-GUIDE.md`; each signs the pledge first; none of them contributes the examples they label. Labellers who live outside Türkiye wait for the transfer contract, because the form promises that nothing leaves Türkiye. The form also says only you open the disk: if another named person does, change sentence A3 first.
 
 Split of the 20 per language: 7 text, 7 voice, 3 image, 3 mixed, the full set's 2:2:1:1 rounded to 20. Each person is asked for 6 (2, 2, 1, 1), so four people per language cover it with 4 spares.
 

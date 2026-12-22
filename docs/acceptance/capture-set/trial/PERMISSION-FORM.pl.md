@@ -32,7 +32,7 @@ Najwyżej 12 miesięcy, potem zostaje usunięte.
 
 ### A6. Moje prawa i wycofanie zgody
 
-W każdej chwili, bez podawania powodu, mogę wycofać zgodę, pisząc na support@yulalab.com. Moje próbki zostaną wtedy od razu usunięte z dysku roboczego, a z wszystkich kopii zapasowych w ciągu 30 dni. Mogę też zapytać, co o mnie przechowywane, żądać sprostowania i złożyć skargę do organu ochrony danych w moim kraju.
+W każdej chwili, bez podawania powodu, mogę wycofać zgodę, pisząc na support@yulalab.com. Moje próbki zostaną wtedy od razu usunięte z dysku roboczego, a z wszystkich kopii zapasowych w ciągu 30 dni. Mogę też zapytać, co jest o mnie przechowywane, żądać sprostowania i złożyć skargę do organu ochrony danych w moim kraju.
 
 Jeśli mieszkam w Unii Europejskiej: podstawą prawną jest moja zgoda (część B); mogę ją w każdej chwili wycofać, a wycofanie nie wpływa na zgodność z prawem wcześniejszego przetwarzania.
 

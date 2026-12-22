@@ -1,4 +1,4 @@
-> Machine-written draft. No native speaker has checked this text.
+> मशीन से लिखा मसौदा। किसी हिंदी मातृभाषी ने इस पाठ को नहीं जाँचा।
 
 # क्या आप LifeOS को परखने में हमारी मदद करेंगे?
 
