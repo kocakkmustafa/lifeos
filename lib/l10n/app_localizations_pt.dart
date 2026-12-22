@@ -8240,9 +8240,6 @@ class AppLocalizationsPt extends AppLocalizations {
   String get onboardingSupplementNamePlaceholder => 'Nome do suplemento';
 
   @override
-  String get onboardingSupplementDosePlaceholder => 'Dose (ex.: 1000 UI)';
-
-  @override
   String get onboardingSupplementFreqPlaceholder =>
       'Frequência (ex.: diariamente)';
 
@@ -24570,9 +24567,6 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String get onboardingSupplementNamePlaceholder => 'Nome do suplemento';
-
-  @override
-  String get onboardingSupplementDosePlaceholder => 'Dose (ex.: 1000 UI)';
 
   @override
   String get onboardingSupplementFreqPlaceholder =>

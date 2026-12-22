@@ -7,6 +7,7 @@ import 'package:lifeos/features/templates/data/mindfulness_templates.dart';
 import 'package:lifeos/features/templates/data/study_templates.dart';
 import 'package:lifeos/features/templates/data/finance_templates.dart';
 import 'package:lifeos/features/templates/data/misc_templates.dart';
+import 'package:lifeos/features/templates/data/retired_templates.dart';
 
 /// Tüm preset şablon kütüphanelerinin tek giriş noktası.
 ///
@@ -25,6 +26,13 @@ class TemplateRegistry {
         ...MiscTemplates.goalFrameworks,
       ];
 
+  /// Listeden kaldırılan şablonlar (L2-197-R1). Kütüphanede görünmezler;
+  /// eski rutin ve bağlantılardaki id'ler [byId] ile çözülmeye devam eder.
+  static List<PresetTemplate> get retired => RetiredTemplates.all;
+
+  /// Kaldırılmış bir şablon mu? Öyleyse yeni rutin oluşturmaya sunulmaz.
+  static bool isRetired(String id) => retired.any((t) => t.id == id);
+
   /// Belirli bir domain için şablonlar.
   static List<PresetTemplate> byDomain(TemplateDomain domain) {
     return all.where((t) => t.domain == domain).toList();
@@ -33,7 +41,7 @@ class TemplateRegistry {
   /// ID ile spesifik şablon.
   static PresetTemplate? byId(String id) {
     try {
-      return all.firstWhere((t) => t.id == id);
+      return [...all, ...retired].firstWhere((t) => t.id == id);
     } catch (_) {
       return null;
     }

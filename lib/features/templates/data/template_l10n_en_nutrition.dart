@@ -26,8 +26,7 @@ const Map<String, String> _enContentNutrition = {
       '49 RCTs (1,863 people): no extra muscle/strength gain was found above ~1.62 g/kg protein (95% CI 1.03-2.20).',
   'cutting_diet.evidence.caveat':
       'The template\'s 2.0-2.4 g/kg target comes from the upper bound of the confidence interval; ~1.6 g/kg is enough for most people (the upper end may be preferred to preserve muscle in a cut). 1.0-1.2 g/kg for those over 65.',
-  'cutting_diet.evidence.safety':
-      'In chronic kidney disease (stage 3-5), high protein can accelerate GFR decline → restrict to 0.6-0.8 g/kg; doctor approval is mandatory. Contraindicated in amino-acid metabolism disorders (e.g. phenylketonuria).',
+  'cutting_diet.evidence.safety': 'If you have kidney disease, set your protein amount with your doctor. Contraindicated in amino-acid metabolism disorders (e.g. phenylketonuria).',
 
   // ── bulking_diet ──
   'bulking_diet.description':
@@ -51,17 +50,14 @@ const Map<String, String> _enContentNutrition = {
       'No extra gain above ~1.62 g/kg protein; the daily total is more decisive than "anabolic window" timing.',
   'bulking_diet.evidence.caveat':
       'A slight calorie surplus (+5-10%) limits fat gain; an excessive surplus is mostly stored as fat.',
-  'bulking_diet.evidence.safety':
-      'In chronic kidney disease, high protein intake requires doctor approval.',
+  'bulking_diet.evidence.safety': 'If you have kidney disease, set your protein amount with your doctor.',
 
   // ── maintain_diet ──
   'maintain_diet.description':
       'Focused on food quality. Calories balanced, macros optimal. Ideal for body '
           'recomp (losing fat and gaining muscle at the same time).',
   'maintain_diet.rationale':
-      'Constant cut/bulk is tiring. Body recomp works especially for beginners, '
-          'returning athletes or female athletes. Stable performance + hormonal '
-          'balance.',
+      'Constant cut/bulk is tiring. Body recomp works especially for beginners, returning athletes or female athletes.',
   'maintain_diet.item.0.name': 'Calories',
   'maintain_diet.item.0.detail': 'TDEE (e.g. 2500 kcal)',
   'maintain_diet.item.1.name': 'Protein',
@@ -74,17 +70,13 @@ const Map<String, String> _enContentNutrition = {
       '49 RCTs: ~1.6 g/kg protein is enough for muscle/strength; no extra benefit above it.',
   'maintain_diet.evidence.caveat':
       'Prioritize daily total protein intake; the importance of meal distribution (even vs uneven) is still debated in the literature.',
-  'maintain_diet.evidence.safety':
-      'In chronic kidney disease, protein should be limited to 0.6-0.8 g/kg (doctor supervision).',
+  'maintain_diet.evidence.safety': 'If you have kidney disease, set your protein amount with your doctor.',
 
   // ── mediterranean ──
   'mediterranean.description':
       'Olive oil, fish, vegetables, whole grains, nuts, legumes. Red meat 1-2 a '
           'week. Moderate wine (optional). Sugar minimal.',
-  'mediterranean.rationale':
-      'The PREDIMED study (n=7447): a 30% reduction in heart attacks. Lancet 2021: '
-          '33% lower Alzheimer\'s risk. Among longevity diets, the strongest clinical '
-          'evidence.',
+  'mediterranean.rationale': 'A varied way of eating built on everyday foods that are easy to find.',
   'mediterranean.item.0.name': 'Olive oil',
   'mediterranean.item.0.detail': 'The main daily fat source',
   'mediterranean.item.1.name': 'Fish',
@@ -99,21 +91,12 @@ const Map<String, String> _enContentNutrition = {
   'mediterranean.item.5.detail': '1 handful/day',
   'mediterranean.item.6.name': 'Red meat',
   'mediterranean.item.6.detail': '1-2 a week max',
-  'mediterranean.citation.0.finding':
-      '238 RCTs + 18 meta-analyses: the Mediterranean diet reduced cardiovascular mortality by 10-67%.',
-  'mediterranean.citation.1.finding':
-      '76 studies (2.23M people): a healthy plant-forward pattern reduced T2D risk by 21%, CVD by 15%, mortality by 16%.',
-  'mediterranean.evidence.caveat':
-      'Although it is the dietary pattern with the strongest evidence, 84% of the meta-analyses are of low/very-low quality (Hareer 2024) and the data is largely observational — causation should be interpreted cautiously.',
 
   // ── keto ──
   'keto.description':
       'Carbs <50 g/day → glucose depletes → the body uses ketones. Fat 70%, Protein '
           '25%, Carbs 5%. "Keto flu" possible in the first 2 weeks.',
-  'keto.rationale':
-      'Clinical evidence: epilepsy, PCOS, Type 2 diabetes management. Fast water '
-          'loss + appetite suppression. Low long-term sustainability (50% annual '
-          'drop-off). Lifting performance can fall.',
+  'keto.rationale': 'Fast water loss + appetite suppression. Low long-term sustainability (50% annual drop-off). Lifting performance can fall.',
   'keto.item.0.name': 'Fat 70%',
   'keto.item.0.detail': 'Avocado, olive oil, nuts',
   'keto.item.1.name': 'Protein 25%',
@@ -121,30 +104,22 @@ const Map<String, String> _enContentNutrition = {
   'keto.item.2.name': 'Carbs 5%',
   'keto.item.2.detail': 'Green leafy vegetables only',
   'keto.item.3.name': 'Electrolytes',
-  'keto.item.3.detail': 'Na 5g, K 3g, Mg 400mg/day',
+  'keto.item.3.detail': 'Sodium, potassium and magnesium from food',
   'keto.item.4.name': 'Forbidden',
   'keto.item.4.detail': 'Sugar, bread, pasta, fruit',
   'keto.citation.0.finding':
       '12 months+ VLCKD: slightly more weight loss than low-fat (-0.91 kg) + a fall in TG/rise in HDL; BUT LDL also rose (+0.12 mmol/L).',
-  'keto.citation.1.finding':
-      'In type-2 diabetes HbA1c -0.29%, TG -18 mg/dL; the LDL rise was not significant. For most outcomes the evidence quality is low/very low.',
-  'keto.citation.2.finding':
-      '609 people: at 12 months there was NO weight difference between low-carb and low-fat; <10% of participants could sustain the keto criterion.',
-  'keto.citation.3.finding':
-      'In healthy young women, a ketogenic LCHF diet significantly raised LDL cholesterol (a harmful lipid profile).',
+  'keto.citation.1.finding': '609 people: at 12 months there was NO weight difference between low-carb and low-fat; <10% of participants could sustain the keto criterion.',
+  'keto.citation.2.finding': 'In healthy young women, a ketogenic LCHF diet significantly raised LDL cholesterol (a harmful lipid profile).',
   'keto.evidence.caveat':
       'The evidence is mostly short-to-medium term (weeks-24 months); 5+ year hard-endpoint (heart attack/death) data is insufficient and the GRADE quality is low/very low for most outcomes. The LDL effect varies person to person — individual lipid monitoring is essential. Its long-term SUPERIORITY over diets like Mediterranean/balanced low-carb is not proven; the benefit depends largely on weight loss + adherence.',
-  'keto.evidence.safety':
-      'Should not be started without consulting a doctor: Type-1 diabetes (ketoacidosis), those on SGLT2 inhibitors/insulin/sulfonylureas (euglycemic DKA — dose must be adjusted by a physician), pregnant/breastfeeding, acute pancreatitis, advanced liver/kidney disease, familial hypercholesterolemia, a history of eating disorder. Have a lipid panel checked at baseline and at 8-12 weeks; plenty of water for kidney stones (~5.9%); watch for fiber/potassium/magnesium/vitamin D deficiency. In type-2 diabetes, drug doses can change rapidly, so it should not be self-applied.',
+  'keto.evidence.safety': 'Should not be started without consulting a doctor: Type-1 diabetes (ketoacidosis), those on SGLT2 inhibitors/insulin/sulfonylureas (euglycemic DKA — dose must be adjusted by a physician), pregnant/breastfeeding, acute pancreatitis, advanced liver/kidney disease, familial hypercholesterolemia, a history of eating disorder. In type-2 diabetes, drug doses can change rapidly, so it should not be self-applied. Have your blood lipids checked at the start and at 8-12 weeks; kidney stones and a lack of fiber, potassium, magnesium and vitamin D can occur.',
 
   // ── intermittent_fasting ──
   'intermittent_fasting.description':
       'The most common IF protocol. Usually a 13:00-21:00 eating window. Skip '
           'breakfast, start in the afternoon. In the morning only water/coffee/tea.',
-  'intermittent_fasting.rationale':
-      'Krista Varady\'s research: little extra benefit beyond calorie control, but '
-          'appetite management and insulin sensitivity improve. Easy to integrate into '
-          'social life. The window should include your workout.',
+  'intermittent_fasting.rationale': 'Easy to integrate into social life. The window should include your workout.',
   'intermittent_fasting.item.0.name': '21:00 - 13:00',
   'intermittent_fasting.item.0.detail': 'Fast (water, coffee, tea OK)',
   'intermittent_fasting.item.1.name': '13:00',
@@ -153,54 +128,40 @@ const Map<String, String> _enContentNutrition = {
   'intermittent_fasting.item.2.detail': 'Snack or workout',
   'intermittent_fasting.item.3.name': '20:30',
   'intermittent_fasting.item.3.detail': 'Last meal — carbohydrate forward',
-  'intermittent_fasting.citation.0.finding':
-      '41 RCTs (2,287 people): early time-restricted eating reduced weight and fasting insulin more than a late window (high certainty).',
-  'intermittent_fasting.citation.1.finding':
-      '9 RCTs: TRE reduced weight by -1.28 kg, fat mass by -0.72 kg; no significant effect on fasting glucose.',
+  'intermittent_fasting.citation.0.finding': '9 RCTs: TRE reduced weight by -1.28 kg, fat mass by -0.72 kg; no significant effect on fasting glucose.',
   'intermittent_fasting.evidence.caveat':
-      'Much of the benefit may come from calorie restriction (Chang 2024); there may be no effect on HbA1c. Safety data beyond 12 months is limited. An early window (e.g. 08:00-18:00) is superior to a late window.',
+      'Much of the benefit may come from calorie restriction (Chang 2024); there may be no effect on HbA1c. Safety data beyond 12 months is limited.',
   'intermittent_fasting.evidence.safety':
       'Contraindicated in pregnancy/breastfeeding. In diabetics on insulin or sulfonylureas, a serious hypoglycemia risk (medication timing under medical supervision). It increases risk with a history of eating disorder; not recommended for children/adolescents.',
 
   // ── plant_based ──
   'plant_based.description':
       'No/minimal animal protein. Legumes, tofu, tempeh, seitan, nuts as the main '
-          'protein. B12, D3, Omega-3 supplements mandatory.',
-  'plant_based.rationale':
-      'The EPIC-Oxford study: 30% lower type 2 diabetes, 20% lower heart disease '
-          'risk. The diet with the lowest environmental footprint. With planned '
-          'protein, no deficiency.',
+          'protein. Ask your doctor about B12, D3 and omega-3.',
+  'plant_based.rationale': 'The diet with the lowest environmental footprint.',
   'plant_based.item.0.name': 'Protein',
   'plant_based.item.0.detail': 'Lentils, chickpeas, tofu, tempeh, seitan',
   'plant_based.item.1.name': 'Carbs',
   'plant_based.item.1.detail': 'Whole grains, quinoa, sweet potato',
   'plant_based.item.2.name': 'Fat',
   'plant_based.item.2.detail': 'Avocado, olive oil, walnut',
-  'plant_based.item.3.name': 'Mandatory supplements',
-  'plant_based.item.3.detail': 'B12 1000mcg, D3 2000 IU, Algae Omega-3',
+  'plant_based.item.3.name': 'Ask your doctor or pharmacist',
+  'plant_based.item.3.detail': 'B12, D3, omega-3',
   'plant_based.item.4.name': 'Watch',
   'plant_based.item.4.detail': 'Iron, zinc, calcium, iodine',
-  'plant_based.citation.0.finding':
-      '76 studies (2.23M people): a HEALTHY plant-based diet reduced T2D risk by 21%, CVD by 15%, mortality by 16%.',
-  'plant_based.evidence.caveat':
-      'The benefit is specific to a "healthy" plant-based pattern; processed vegan products do not provide it. The evidence is observational (confounder risk).',
-  'plant_based.evidence.safety':
-      'B12, vitamin D, omega-3, iron and zinc should be monitored/supplemented. In chronic kidney disease, high-potassium foods carry a hyperkalemia risk (planned intake, doctor supervision).',
+  'plant_based.item.4.note': 'Ask your doctor about B12, vitamin D, omega-3, iron and zinc. In chronic kidney disease, high-potassium foods carry a hyperkalemia risk (planned intake, doctor supervision).',
 
   // ── carnivore ──
   'carnivore.description':
       'Only meat, fish, eggs, dairy. No vegetables/fruit/grains. Usually used as a '
           '30-90 day elimination.',
-  'carnivore.rationale':
-      'Scientific evidence is limited. An elimination approach that works for some '
-          'people in autoimmune conditions (Crohn\'s, rheumatoid). Fiber deficiency and '
-          'microbiome change are debated long-term.',
+  'carnivore.rationale': 'Scientific evidence is limited. Fiber deficiency and microbiome change are debated long-term.',
   'carnivore.item.0.name': 'Allowed',
   'carnivore.item.0.detail': 'Beef, lamb, fish, eggs, butter',
   'carnivore.item.1.name': 'Dairy',
   'carnivore.item.1.detail': 'If tolerated, cheese, butter, sour cream',
   'carnivore.item.2.name': 'Salt + water',
-  'carnivore.item.2.detail': 'High sodium + electrolytes',
+  'carnivore.item.2.detail': 'As you usually do',
   'carnivore.item.3.name': 'Forbidden',
   'carnivore.item.3.detail': 'Grains, legumes, vegetables, fruit, sugar',
   'carnivore.item.4.name': 'Duration',
@@ -266,45 +227,20 @@ const Map<String, String> _enContentNutrition = {
   'fermented_foods.description':
       'Eat 1-6 servings of fermented food a day (yogurt, kefir, kimchi, sauerkraut, '
           'kombucha). Variety matters more than eating a lot of one product.',
-  'fermented_foods.rationale':
-      'A high-fermented-food diet increased microbiome diversity and lowered '
-          'inflammatory markers in a small trial — but the finding is not yet '
-          'independently confirmed.',
+  'fermented_foods.rationale': 'In a small trial microbiome diversity increased; the finding is not yet independently confirmed.',
   'fermented_foods.item.0.name': 'Varied products',
   'fermented_foods.item.0.detail': 'A mix, not a single type',
   'fermented_foods.item.1.name': 'Look for live cultures',
   'fermented_foods.item.1.detail': 'Not pasteurized/heat-treated',
   'fermented_foods.item.2.name': '1-6 servings a day',
   'fermented_foods.item.2.detail': 'Start gradually',
-  'fermented_foods.citation.0.finding':
-      'A 10-week RCT (n=36): a high fermented-food diet increased microbiota alpha diversity and lowered 19 inflammatory cytokines.',
+  'fermented_foods.citation.0.finding': 'A 10-week RCT (n=36): microbiota alpha diversity increased.',
   'fermented_foods.evidence.caveat':
       'The primary RCT is small (18 people/arm) and a larger replication has so far been unable to confirm the finding. Shelf products labeled "fermented" may not contain live cultures (pasteurized kombucha, heat-treated pickles). Individual responses vary widely.',
   'fermented_foods.evidence.safety':
       'Immunocompromised individuals (transplant, chemotherapy, advanced HIV) should avoid unpasteurized fermented products (bacteremia/fungemia). In SIBO, kombucha/yeasty ferments, and in histamine intolerance, high-histamine products, can cause symptoms.',
 
   // ── period_omega3 ──
-  'period_omega3.description':
-      'A longer-term, anti-inflammatory approach: for 2-3 months, eat a diet rich in '
-          'omega-3 (EPA+DHA) or take fish oil (300-1800 mg/day of long-chain omega-3 in '
-          'studies). Link this to a continuous weekly eating habit, not to the cycle; '
-          'track the effect with a monthly pain/painkiller diary.',
-  'period_omega3.rationale':
-      'Meta-analysis (12 studies, n=881): 2-3 months of omega-3 use reduced '
-          'dysmenorrhea pain (d=-1.02) and lowered the need for painkillers in 86% of '
-          'studies. The mechanism is anti-inflammatory eicosanoid balance. HONEST note: '
-          '83% of the studies are of "neutral" quality, the effect may be inflated.',
-  'period_omega3.item.0.name': '300-1800 mg/day EPA+DHA',
-  'period_omega3.item.0.detail': 'Fish oil or oily fish',
-  'period_omega3.item.1.name': '2-3 months continuous',
-  'period_omega3.item.1.detail': 'Link to weekly diet, not the cycle',
-  'period_omega3.item.1.note': 'The effect is over weeks-months; not for acute pain.',
-  'period_omega3.item.2.name': 'Monthly diary',
-  'period_omega3.item.2.detail': 'Track pain/painkillers',
-  'period_omega3.citation.0.finding':
-      'A review of 12 studies (n=881): omega-3 reduced pain (Cohen d -1.02); a reduction in 86% of the studies that measured analgesic use.',
-  'period_omega3.evidence.caveat':
-      'Most of the included studies are of "neutral" quality and some are uncontrolled placebo-free pre-post designs; the effect size may be inflated. The effect is expected over weeks-months, not days, and is not suited to acute pain.',
-  'period_omega3.evidence.safety':
-      'High-dose fish oil can prolong bleeding time and interact with anticoagulants; in a bleeding disorder/before surgery or with blood-thinner use, consult a doctor. For severe, progressive or new-onset dysmenorrhea, a gynecological evaluation is needed for secondary causes.',
+  'period_omega3.description': 'We removed this template because it contained health advice. Routines you created earlier stay exactly as they are.',
+  'period_omega3.rationale': 'Ask your doctor or pharmacist if you have questions about your health.',
 };

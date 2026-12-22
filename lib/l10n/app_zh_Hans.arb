@@ -4399,7 +4399,6 @@
   "onboardingMedicationFreqPlaceholder": "频率（例如：每天 1 次）",
   "onboardingSupplementsLabel": "补充剂",
   "onboardingSupplementNamePlaceholder": "补充剂名称",
-  "onboardingSupplementDosePlaceholder": "剂量（例如：1000 IU）",
   "onboardingSupplementFreqPlaceholder": "频率（例如：每天）",
   "onboardingAllergiesLabel": "过敏",
   "onboardingAllergiesHint": "例如：花生、青霉素",
