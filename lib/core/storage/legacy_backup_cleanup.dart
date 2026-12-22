@@ -108,8 +108,9 @@ abstract final class LegacyBackupCleanup {
     }
   }
 
-  /// L2-026: kopya ancak asıl şifreli veri tabanı dururken "eski yedek"tir;
-  /// o yoksa tek kopya olabilir: ne sayılır ne silinir. Bağlantı sayılmaz.
+  /// L2-026: kopya, asıl şifreli veri tabanı yokken ne sayılır ne silinir.
+  /// Veri tabanı ilk açılışta yeniden yaratıldıktan sonra bu ayrım yapılamaz;
+  /// o zaman tek koruma kullanıcının onayıdır. Bağlantı sayılmaz.
   static Future<bool> _isLeftover(File copy) async =>
       await FileSystemEntity.type(copy.path, followLinks: false) ==
           FileSystemEntityType.file &&
