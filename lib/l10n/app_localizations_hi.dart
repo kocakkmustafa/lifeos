@@ -1,6 +1,5 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
-
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -859,8 +858,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get appLockTitle => 'LifeOS लॉक है';
 
   @override
-  String get appLockSubtitle =>
-      'आपका डेटा इस डिवाइस पर एन्क्रिप्टेड रहता है। जारी रखने के लिए अनलॉक करें।';
+  String get appLockSubtitle => 'जारी रखने के लिए अनलॉक करें।';
 
   @override
   String get appLockUnlock => 'अनलॉक करें';
@@ -1239,23 +1237,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get brainSettingsPrivacySection => '🔒 गोपनीयता';
 
   @override
-  String get brainSettingsAiModelSection => '🧩 AI मॉडल की स्थिति';
-
-  @override
   String get brainSettingsPreparing => 'तैयार हो रहा है…';
-
-  @override
-  String get brainSettingsDownloadAi => 'ब्रेन AI डाउनलोड करें';
-
-  @override
-  String get brainModelDownloadConfirmTitle => 'AI मॉडल डाउनलोड करें?';
-
-  @override
-  String get brainModelDownloadConfirmBody =>
-      'डिवाइस पर चलने वाले AI मॉडल का डाउनलोड बड़ा है (~2.4 GB)। वाई-फ़ाई इस्तेमाल करने की सलाह है — मोबाइल डेटा पर शुल्क लग सकता है। यह वैकल्पिक है: इसके बिना भी LifeOS की बाकी सुविधाएँ काम करती हैं और आपका डेटा कभी डिवाइस से बाहर नहीं जाता।';
-
-  @override
-  String get brainModelDownloadConfirmCta => 'डाउनलोड करें';
 
   @override
   String get brainSettingsCycleSection => '🩸 मासिक धर्म / चक्र ट्रैकिंग';
@@ -1276,7 +1258,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get brainSettingsReportDesc =>
-      'डिवाइस पर चलने वाले AI का कोई जवाब गलत या अनुचित लगा? उसे चिह्नित करें — आपकी रिपोर्ट इसी डिवाइस पर निजी रहती है।';
+      'AI का कोई जवाब गलत या अनुचित लगा? उसे चिह्नित करें — आपकी रिपोर्ट इसी डिवाइस पर निजी रहती है।';
 
   @override
   String get aiReportTitle => 'AI के जवाब की रिपोर्ट करें';
@@ -1337,10 +1319,6 @@ class AppLocalizationsHi extends AppLocalizations {
       'इस डिवाइस पर एन्क्रिप्टेड ब्रेन डेटाबेस खुल नहीं सका, इसलिए ब्रेन अस्थायी मेमोरी में चल रहा है: इस सत्र में लिखी गई कोई भी जानकारी सहेजी नहीं जाती और ऐप बंद करने पर मिट जाएगी। आम तौर पर ऐप फिर शुरू करने से यह ठीक हो जाता है।';
 
   @override
-  String get brainSettingsModelNotDownloaded =>
-      'AI ब्रेन अभी डाउनलोड नहीं हुआ है। डाउनलोड करने के बाद यह आपके दिनों की जानकारी अपने आप व्यवस्थित करता है और आप ब्रेन से निजी सवाल पूछ सकते हैं। तब तक ब्रेन केवल आपके हाथ से दर्ज की गई जानकारी में पैटर्न ढूँढ़ता है।';
-
-  @override
   String get brainSettingsModelLabel => 'मॉडल';
 
   @override
@@ -1351,12 +1329,6 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get brainSettingsStatusLoaded => 'लोड हो गया';
-
-  @override
-  String get brainSettingsStatusDownloaded => 'डाउनलोड हो गया';
-
-  @override
-  String get brainSettingsStatusNotDownloaded => 'डाउनलोड नहीं हुआ';
 
   @override
   String get brainSettingsCapabilitiesLabel => 'क्षमताएँ';
@@ -1396,14 +1368,6 @@ class AppLocalizationsHi extends AppLocalizations {
   String brainSettingsCellCount(Object count) {
     return 'आपके ब्रेन में $count जानकारी वाले सेल हैं।';
   }
-
-  @override
-  String get brainSettingsDownloadSnack =>
-      'AI मॉडल डाउनलोड/लोड हो रहा है… पहला मॉडल बड़ा है (~2.4GB) — वाई-फ़ाई इस्तेमाल करने की सलाह है। पूरा होने पर स्थिति अपडेट होगी।';
-
-  @override
-  String get brainSettingsDownloadSuccess =>
-      'AI ब्रेन तैयार है ✅ — अब सुझाव डिवाइस पर तैयार होंगे।';
 
   @override
   String get brainSettingsDownloadFailed =>
@@ -1550,7 +1514,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get brainZReportPhotosNotAnalyzed =>
-      'आपकी तस्वीरों का विश्लेषण नहीं हो सका: डिवाइस पर चलने वाला AI तैयार नहीं है (या यह मॉडल तस्वीरें नहीं पढ़ सकता)। उन्हें आज की रिपोर्ट में नहीं जोड़ा गया।';
+      'आपकी तस्वीरों का विश्लेषण नहीं हुआ: तस्वीरों का विश्लेषण अभी उपलब्ध नहीं है। उन्हें आज की रिपोर्ट में नहीं जोड़ा गया।';
 
   @override
   String get brainZReportAbsentValue => 'नहीं हुआ';
@@ -1601,7 +1565,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get brainZReportNoMetrics =>
-      'इस रिपोर्ट से अभी कोई मापने योग्य जानकारी नहीं निकाली जा सकी। AI ब्रेन डाउनलोड होने पर यह आपके दिन की जानकारी अपने आप व्यवस्थित करता है।';
+      'इस रिपोर्ट से अभी कोई मापने योग्य जानकारी नहीं निकाली जा सकी।';
 
   @override
   String brainZReportResultProcessed(Object count) {
@@ -5972,8 +5936,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get settingsRowBrainSettingsTitle => 'ब्रेन सेटिंग';
 
   @override
-  String get settingsRowBrainSettingsSub =>
-      'मॉडल की स्थिति + डाउनलोड + गोपनीयता + ब्रेन रीसेट';
+  String get settingsRowBrainSettingsSub => 'गोपनीयता + ब्रेन रीसेट';
 
   @override
   String get settingsRowProgramsTitle => 'कार्यक्रम';
@@ -6324,12 +6287,8 @@ class AppLocalizationsHi extends AppLocalizations {
       'मिटाए जाने की पुष्टि नहीं हो सकी।';
 
   @override
-  String get settingsMemoryAddPreviewAi =>
-      'मैं इसे आपके डिवाइस पर श्रेणी में रखूँगा और प्राप्त भरोसे के स्कोर के साथ नोट सहेजूँगा।';
-
-  @override
   String get settingsMemoryAddPreviewNoAi =>
-      'डिवाइस पर चलने वाला AI तैयार नहीं है। मैं इसे आपके लिखे अनुसार, बिना श्रेणी के सहेजूँगा।';
+      'मैं इसे आपके लिखे अनुसार, बिना श्रेणी के सहेजूँगा।';
 
   @override
   String settingsMemoryFilterAll(Object count) {
@@ -9627,10 +9586,6 @@ class AppLocalizationsHi extends AppLocalizations {
   @override
   String get healthConnectPreferManualDescription =>
       'दोनों होने पर हाथ से दर्ज प्रविष्टियाँ स्वचालित डेटा की जगह लेती हैं।';
-
-  @override
-  String get healthConnectPrivacyNote =>
-      'आपका स्वास्थ्य डेटा डिवाइस पर स्थानीय रूप से रखा जाता है और किसी भी क्लाउड सिंक से पहले एन्क्रिप्ट किया जाता है। हम आपका स्वास्थ्य डेटा तीसरे पक्ष के साथ साझा नहीं करते। एकमात्र अपवाद ऑनलाइन AI है, अगर आप इसका इस्तेमाल चुनते हैं: हर अनुरोध के लिए केवल वही टेक्स्ट AI प्रदाता को भेजा जाता है जिसकी आप अनुमति देते हैं।';
 
   @override
   String get healthConnectMetricSteps => 'कदम';

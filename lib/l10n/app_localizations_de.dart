@@ -1,6 +1,5 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
-
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -863,8 +862,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get appLockTitle => 'LifeOS ist gesperrt';
 
   @override
-  String get appLockSubtitle =>
-      'Deine Daten bleiben verschlüsselt auf diesem Gerät. Entsperre, um fortzufahren.';
+  String get appLockSubtitle => 'Entsperre, um fortzufahren.';
 
   @override
   String get appLockUnlock => 'Entsperren';
@@ -1247,23 +1245,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get brainSettingsPrivacySection => '🔒 DATENSCHUTZ';
 
   @override
-  String get brainSettingsAiModelSection => '🧩 STATUS DES KI-MODELLS';
-
-  @override
   String get brainSettingsPreparing => 'Wird vorbereitet…';
-
-  @override
-  String get brainSettingsDownloadAi => 'Brain-KI herunterladen';
-
-  @override
-  String get brainModelDownloadConfirmTitle => 'KI-Modell herunterladen?';
-
-  @override
-  String get brainModelDownloadConfirmBody =>
-      'Das KI-Modell für dieses Gerät ist ein großer Download (~2,4 GB). WLAN wird empfohlen — bei Mobilfunk können Kosten entstehen. Es ist optional: Alles andere in LifeOS funktioniert auch ohne das Modell, und deine Daten verlassen das Gerät nicht.';
-
-  @override
-  String get brainModelDownloadConfirmCta => 'Herunterladen';
 
   @override
   String get brainSettingsCycleSection => '🩸 PERIODEN- / ZYKLUSERFASSUNG';
@@ -1284,7 +1266,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get brainSettingsReportDesc =>
-      'Hat die lokale KI etwas falsch oder unangemessen dargestellt? Markiere es — deine Meldung bleibt privat auf diesem Gerät.';
+      'Hat die KI etwas falsch oder unangemessen dargestellt? Markiere es — deine Meldung bleibt privat auf diesem Gerät.';
 
   @override
   String get aiReportTitle => 'KI-Antwort melden';
@@ -1345,10 +1327,6 @@ class AppLocalizationsDe extends AppLocalizations {
       'Die verschlüsselte Brain-Datenbank konnte auf diesem Gerät nicht geöffnet werden. Brain läuft deshalb im temporären Arbeitsspeicher: Alles, was du in dieser Sitzung schreibst, wird NICHT gespeichert und geht beim Schließen der App verloren. Ein Neustart der App behebt dies meistens.';
 
   @override
-  String get brainSettingsModelNotDownloaded =>
-      'Das KI-Brain wurde noch nicht heruntergeladen. Nach dem Download strukturiert es deine Tage automatisch, und du kannst Brain persönliche Fragen stellen. Bis dahin findet Brain nur Muster in den Informationen, die du manuell eingibst.';
-
-  @override
   String get brainSettingsModelLabel => 'Modell';
 
   @override
@@ -1359,12 +1337,6 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get brainSettingsStatusLoaded => 'Geladen';
-
-  @override
-  String get brainSettingsStatusDownloaded => 'Heruntergeladen';
-
-  @override
-  String get brainSettingsStatusNotDownloaded => 'Nicht heruntergeladen';
 
   @override
   String get brainSettingsCapabilitiesLabel => 'Funktionen';
@@ -1404,14 +1376,6 @@ class AppLocalizationsDe extends AppLocalizations {
   String brainSettingsCellCount(Object count) {
     return 'Dein Brain hat $count Wissenszellen.';
   }
-
-  @override
-  String get brainSettingsDownloadSnack =>
-      'KI-Modell wird heruntergeladen/geladen… Das erste Modell ist groß (~2,4GB) — WLAN empfohlen. Der Status wird nach Abschluss aktualisiert.';
-
-  @override
-  String get brainSettingsDownloadSuccess =>
-      'KI-Brain bereit ✅ — Vorschläge werden jetzt auf dem Gerät erzeugt.';
 
   @override
   String get brainSettingsDownloadFailed =>
@@ -1560,7 +1524,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get brainZReportPhotosNotAnalyzed =>
-      'Deine Fotos konnten nicht analysiert werden: Die lokale KI ist nicht bereit, oder dieses Modell kann keine Bilder lesen. Sie wurden dem heutigen Bericht nicht hinzugefügt.';
+      'Deine Fotos wurden nicht analysiert: Die Fotoanalyse ist derzeit nicht verfügbar. Sie wurden dem heutigen Bericht nicht hinzugefügt.';
 
   @override
   String get brainZReportAbsentValue => 'ist nicht passiert';
@@ -1611,7 +1575,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get brainZReportNoMetrics =>
-      'Aus diesem Bericht ließ sich noch nichts Messbares entnehmen. Nach dem Download deines KI-Brains wird dein Tag automatisch strukturiert.';
+      'Aus diesem Bericht ließ sich noch nichts Messbares entnehmen.';
 
   @override
   String brainZReportResultProcessed(Object count) {
@@ -6001,7 +5965,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get settingsRowBrainSettingsSub =>
-      'Modellstatus, Download, Datenschutz und Brain zurücksetzen';
+      'Datenschutz und Brain zurücksetzen';
 
   @override
   String get settingsRowProgramsTitle => 'Programme';
@@ -6357,12 +6321,8 @@ class AppLocalizationsDe extends AppLocalizations {
       'Die Löschung konnte nicht bestätigt werden.';
 
   @override
-  String get settingsMemoryAddPreviewAi =>
-      'Ich kategorisiere dies auf deinem Gerät und speichere die Notiz mit dem ermittelten Sicherheitswert.';
-
-  @override
   String get settingsMemoryAddPreviewNoAi =>
-      'Die lokale KI ist nicht bereit. Ich speichere deine Notiz unverändert und ohne Kategorie.';
+      'Ich speichere deine Notiz unverändert und ohne Kategorie.';
 
   @override
   String settingsMemoryFilterAll(Object count) {
@@ -9681,10 +9641,6 @@ class AppLocalizationsDe extends AppLocalizations {
       'Manuelle Einträge ersetzen automatische Daten, wenn beide vorhanden sind.';
 
   @override
-  String get healthConnectPrivacyNote =>
-      'Deine Gesundheitsdaten werden lokal auf deinem Gerät gespeichert und vor jeder Cloud-Synchronisierung verschlüsselt. Wir geben deine Gesundheitsdaten nicht an Dritte weiter. Einzige Ausnahme ist Online-KI, wenn du sie nutzt: Nur der Text, den du für die jeweilige Anfrage freigibst, wird an den KI-Anbieter gesendet.';
-
-  @override
   String get healthConnectMetricSteps => 'Schritte';
 
   @override
@@ -12067,7 +12023,8 @@ class AppLocalizationsDe extends AppLocalizations {
       locale: localeName,
       other:
           'Bei dir könnten $count Vorsorgeuntersuchungen zur Terminvereinbarung anstehen.',
-      one: 'Bei dir könnte 1 Vorsorgeuntersuchung zur Terminvereinbarung anstehen.',
+      one:
+          'Bei dir könnte 1 Vorsorgeuntersuchung zur Terminvereinbarung anstehen.',
     );
     return '$_temp0';
   }

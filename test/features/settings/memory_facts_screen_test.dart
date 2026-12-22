@@ -171,7 +171,10 @@ void main() {
           // The phone runs no model (LIFE-093): the bubble never promises
           // on-device categorising, even when the online gateway is available.
           expect(find.text(l10n.settingsMemoryAddPreviewNoAi), findsOneWidget);
-          expect(find.text(l10n.settingsMemoryAddPreviewAi), findsNothing);
+          expect(
+            l10n.settingsMemoryAddPreviewNoAi,
+            isNot(matches(RegExp('device|cihaz|AI', caseSensitive: false))),
+          );
           // Whitespace-only draft shows no bubble.
           await tester.enterText(find.byType(TextField), '   ');
           await tester.pump();

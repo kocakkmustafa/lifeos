@@ -1,6 +1,5 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
-
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -858,8 +857,7 @@ class AppLocalizationsId extends AppLocalizations {
   String get appLockTitle => 'LifeOS terkunci';
 
   @override
-  String get appLockSubtitle =>
-      'Datamu tetap terenkripsi di perangkat ini. Buka kunci untuk melanjutkan.';
+  String get appLockSubtitle => 'Buka kunci untuk melanjutkan.';
 
   @override
   String get appLockUnlock => 'Buka kunci';
@@ -1240,23 +1238,7 @@ class AppLocalizationsId extends AppLocalizations {
   String get brainSettingsPrivacySection => '🔒 PRIVASI';
 
   @override
-  String get brainSettingsAiModelSection => '🧩 STATUS MODEL AI';
-
-  @override
   String get brainSettingsPreparing => 'Menyiapkan…';
-
-  @override
-  String get brainSettingsDownloadAi => 'Unduh AI Otak';
-
-  @override
-  String get brainModelDownloadConfirmTitle => 'Unduh model AI?';
-
-  @override
-  String get brainModelDownloadConfirmBody =>
-      'Model AI di perangkat memerlukan unduhan besar (~2,4 GB). Wi-Fi disarankan — data seluler dapat dikenai biaya. Ini opsional: semua fitur LifeOS lainnya tetap berfungsi tanpanya, dan data Anda tidak pernah meninggalkan perangkat.';
-
-  @override
-  String get brainModelDownloadConfirmCta => 'Unduh';
 
   @override
   String get brainSettingsCycleSection => '🩸 PELACAKAN MENSTRUASI / SIKLUS';
@@ -1277,7 +1259,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get brainSettingsReportDesc =>
-      'Ada respons AI di perangkat yang salah atau tidak pantas? Tandai — laporan Anda tetap privat di perangkat ini.';
+      'Ada respons AI yang salah atau tidak pantas? Tandai — laporan Anda tetap privat di perangkat ini.';
 
   @override
   String get aiReportTitle => 'Laporkan respons AI';
@@ -1338,10 +1320,6 @@ class AppLocalizationsId extends AppLocalizations {
       'Database Otak terenkripsi tidak dapat dibuka di perangkat ini, sehingga Otak berjalan di memori sementara: apa pun yang ditulis dalam sesi ini TIDAK disimpan dan akan hilang saat Anda menutup aplikasi. Memulai ulang aplikasi biasanya mengatasinya.';
 
   @override
-  String get brainSettingsModelNotDownloaded =>
-      'AI Otak belum diunduh. Setelah diunduh, AI menyusun hari-hari Anda secara otomatis dan Anda dapat mengajukan pertanyaan pribadi kepada Otak. Sampai saat itu, Otak hanya menemukan pola dari informasi yang Anda masukkan secara manual.';
-
-  @override
   String get brainSettingsModelLabel => 'Model';
 
   @override
@@ -1352,12 +1330,6 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get brainSettingsStatusLoaded => 'Dimuat';
-
-  @override
-  String get brainSettingsStatusDownloaded => 'Diunduh';
-
-  @override
-  String get brainSettingsStatusNotDownloaded => 'Belum diunduh';
 
   @override
   String get brainSettingsCapabilitiesLabel => 'Kemampuan';
@@ -1397,14 +1369,6 @@ class AppLocalizationsId extends AppLocalizations {
   String brainSettingsCellCount(Object count) {
     return 'Otak Anda memiliki $count sel pengetahuan.';
   }
-
-  @override
-  String get brainSettingsDownloadSnack =>
-      'Mengunduh/memuat model AI… Model pertama berukuran besar (~2,4GB) — Wi-Fi disarankan. Status akan diperbarui setelah selesai.';
-
-  @override
-  String get brainSettingsDownloadSuccess =>
-      'AI Otak siap ✅ — saran kini akan dibuat di perangkat.';
 
   @override
   String get brainSettingsDownloadFailed =>
@@ -1552,7 +1516,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get brainZReportPhotosNotAnalyzed =>
-      'Foto Anda tidak dapat dianalisis: AI di perangkat belum siap (atau model ini tidak dapat membaca gambar). Foto tidak ditambahkan ke laporan hari ini.';
+      'Foto Anda tidak dianalisis: analisis foto belum tersedia saat ini. Foto tidak ditambahkan ke laporan hari ini.';
 
   @override
   String get brainZReportAbsentValue => 'tidak terjadi';
@@ -1603,7 +1567,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get brainZReportNoMetrics =>
-      'Belum ada hal terukur yang dapat diekstrak dari laporan ini. Setelah AI Otak diunduh, AI menyusun hari Anda secara otomatis.';
+      'Belum ada hal terukur yang dapat diekstrak dari laporan ini.';
 
   @override
   String brainZReportResultProcessed(Object count) {
@@ -5976,8 +5940,7 @@ class AppLocalizationsId extends AppLocalizations {
   String get settingsRowBrainSettingsTitle => 'Pengaturan Otak';
 
   @override
-  String get settingsRowBrainSettingsSub =>
-      'Status model + unduh + privasi + reset Otak';
+  String get settingsRowBrainSettingsSub => 'Privasi + reset Otak';
 
   @override
   String get settingsRowProgramsTitle => 'Program';
@@ -6332,12 +6295,8 @@ class AppLocalizationsId extends AppLocalizations {
       'Kami tidak dapat memastikan penghapusan.';
 
   @override
-  String get settingsMemoryAddPreviewAi =>
-      'Saya akan mengategorikan ini di perangkat Anda dan menyimpan catatan beserta skor keyakinannya.';
-
-  @override
   String get settingsMemoryAddPreviewNoAi =>
-      'AI di perangkat belum siap. Saya akan menyimpannya sesuai tulisan Anda, tanpa kategori.';
+      'Saya akan menyimpannya sesuai tulisan Anda, tanpa kategori.';
 
   @override
   String settingsMemoryFilterAll(Object count) {
@@ -9637,10 +9596,6 @@ class AppLocalizationsId extends AppLocalizations {
       'Entri manual mengesampingkan data otomatis ketika keduanya tersedia.';
 
   @override
-  String get healthConnectPrivacyNote =>
-      'Data kesehatan Anda disimpan secara lokal di perangkat Anda dan dienkripsi sebelum sinkronisasi cloud apa pun. Kami tidak membagikan data kesehatan Anda kepada pihak ketiga. Satu-satunya pengecualian adalah AI daring jika Anda memilih menggunakannya: hanya teks yang Anda setujui untuk setiap permintaan yang dikirim ke penyedia AI.';
-
-  @override
   String get healthConnectMetricSteps => 'Langkah';
 
   @override
@@ -12006,7 +11961,8 @@ class AppLocalizationsId extends AppLocalizations {
       locale: localeName,
       other:
           'Anda memiliki $count skrining pencegahan yang mungkin sudah perlu dijadwalkan.',
-      one: 'Anda memiliki 1 skrining pencegahan yang mungkin sudah perlu dijadwalkan.',
+      one:
+          'Anda memiliki 1 skrining pencegahan yang mungkin sudah perlu dijadwalkan.',
     );
     return '$_temp0';
   }

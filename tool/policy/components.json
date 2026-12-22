@@ -1,0 +1,213 @@
+{
+  "version": 1,
+  "_comment": "Y11: permission record for every shipped component that is not a Dart package or a Cargo crate (those: tool/license_check.py, rust/crate/deny.toml). Read by tool/component_check.py. A component without a record, a licence outside allowed_licences without a reasoned 'exception', a changed asset or a record nobody uses fails CI. Write the licence only after reading it in the component itself.",
+  "allowed_licences": [
+    "MIT",
+    "MIT-0",
+    "Apache-2.0",
+    "BSD-2-Clause",
+    "BSD-3-Clause",
+    "0BSD",
+    "ISC",
+    "Zlib",
+    "Unlicense",
+    "CC0-1.0",
+    "OFL-1.1",
+    "Own work"
+  ],
+  "swift": {
+    "cwlcatchexception": {
+      "licence": "ISC",
+      "used_by": "speech_to_text"
+    },
+    "iosawncore": {
+      "licence": "Apache-2.0",
+      "used_by": "awesome_notifications"
+    },
+    "sentry-apple-binaries": {
+      "licence": "MIT",
+      "used_by": "sentry_flutter"
+    }
+  },
+  "pods": {},
+  "hooks": {
+    "sqlite3:sqlite3mc": { "licence": "MIT", "used_by": "sqlite3 (SQLite3 Multiple Ciphers; SQLite itself is public domain)" }
+  },
+  "functions": {
+    "@peculiar/asn1-cms": {
+      "licence": "MIT"
+    },
+    "@peculiar/asn1-csr": {
+      "licence": "MIT"
+    },
+    "@peculiar/asn1-ecc": {
+      "licence": "MIT"
+    },
+    "@peculiar/asn1-pfx": {
+      "licence": "MIT"
+    },
+    "@peculiar/asn1-pkcs8": {
+      "licence": "MIT"
+    },
+    "@peculiar/asn1-pkcs9": {
+      "licence": "MIT"
+    },
+    "@peculiar/asn1-rsa": {
+      "licence": "MIT"
+    },
+    "@peculiar/asn1-schema": {
+      "licence": "MIT"
+    },
+    "@peculiar/asn1-x509": {
+      "licence": "MIT"
+    },
+    "@peculiar/asn1-x509-attr": {
+      "licence": "MIT"
+    },
+    "@peculiar/utils": {
+      "licence": "MIT"
+    },
+    "@peculiar/x509": {
+      "licence": "MIT"
+    },
+    "@supabase/auth-js": {
+      "licence": "MIT"
+    },
+    "@supabase/functions-js": {
+      "licence": "MIT"
+    },
+    "@supabase/node-fetch": {
+      "licence": "MIT"
+    },
+    "@supabase/postgrest-js": {
+      "licence": "MIT"
+    },
+    "@supabase/realtime-js": {
+      "licence": "MIT"
+    },
+    "@supabase/storage-js": {
+      "licence": "MIT"
+    },
+    "@supabase/supabase-js": {
+      "licence": "MIT"
+    },
+    "@types/node": {
+      "licence": "MIT"
+    },
+    "@types/phoenix": {
+      "licence": "MIT"
+    },
+    "@types/ws": {
+      "licence": "MIT"
+    },
+    "asn1js": {
+      "licence": "BSD-3-Clause"
+    },
+    "jose": {
+      "licence": "MIT"
+    },
+    "pvtsutils": {
+      "licence": "MIT"
+    },
+    "pvutils": {
+      "licence": "MIT"
+    },
+    "reflect-metadata": {
+      "licence": "Apache-2.0"
+    },
+    "tr46": {
+      "licence": "MIT"
+    },
+    "tslib": {
+      "licence": "0BSD"
+    },
+    "tsyringe": {
+      "licence": "MIT"
+    },
+    "undici-types": {
+      "licence": "MIT"
+    },
+    "webidl-conversions": {
+      "licence": "BSD-2-Clause"
+    },
+    "whatwg-url": {
+      "licence": "MIT"
+    },
+    "ws": {
+      "licence": "MIT"
+    }
+  },
+  "assets": {
+    "assets/brand/aurora-dark-l-master.png": {
+      "licence": "Own work",
+      "sha256": "b4bee9802cfd3fe817d77f5953997487c280b99562761123ce67de8e06071f55"
+    },
+    "assets/brand/README.md": {
+      "licence": "Own work",
+      "sha256": "5ff2d07590af95f503197d845ec75ca7174b648e920a48b8df25d56676f86c2f"
+    },
+    "assets/fonts/NotoSans-Medium.ttf": {
+      "licence": "OFL-1.1",
+      "source": "Noto Sans 2.008; the font file carries the licence text",
+      "sha256": "7bbe267354704c6ad18bde24b1dbc756c8e4380ca1c3f3c25c45ec5c4471510b"
+    },
+    "assets/fonts/NotoSans-Regular.ttf": {
+      "licence": "OFL-1.1",
+      "source": "Noto Sans 2.008; the font file carries the licence text",
+      "sha256": "b85c38ecea8a7cfb39c24e395a4007474fa5a4fc864f6ee33309eb4948d232d5"
+    }
+  },
+  "gradle": {
+    "androidx.*": {"licence": "Apache-2.0", "used_by": "AndroidX group"},
+    "androidx.datastore:datastore-preferences-external-protobuf": {"licence": "BSD-3-Clause", "used_by": "protobuf copy inside AndroidX"},
+    "androidx.glance:glance-appwidget-external-protobuf": {"licence": "BSD-3-Clause", "used_by": "protobuf copy inside AndroidX"},
+    "androidx.health.connect:connect-client-external-protobuf": {"licence": "BSD-3-Clause", "used_by": "protobuf copy inside AndroidX"},
+    "com.abovevacant:epitaph": {"licence": "MIT", "used_by": "sentry-android-core"},
+    "com.android.billingclient:billing": {"licence": "Android-SDK", "used_by": "in_app_purchase", "exception": "Android SDK licence (Google): free use in an app, no copyleft. The only way to sell a subscription on Google Play."},
+    "com.getkeepsafe.relinker:relinker": {"licence": "Apache-2.0", "used_by": "awesome_notifications"},
+    "com.google.android.datatransport:transport-api": {"licence": "Apache-2.0", "used_by": "ML Kit, Play Billing"},
+    "com.google.android.datatransport:transport-backend-cct": {"licence": "Apache-2.0", "used_by": "ML Kit, Play Billing"},
+    "com.google.android.datatransport:transport-runtime": {"licence": "Apache-2.0", "used_by": "ML Kit, Play Billing"},
+    "com.google.android.gms:play-services-base": {"licence": "Android-SDK", "used_by": "ML Kit, Play Billing", "exception": "Android SDK licence (Google): free use in an app, no copyleft. Base code of the Google libraries."},
+    "com.google.android.gms:play-services-basement": {"licence": "Android-SDK", "used_by": "ML Kit, Play Billing", "exception": "Android SDK licence (Google): free use in an app, no copyleft. Base code of the Google libraries."},
+    "com.google.android.gms:play-services-location": {"licence": "Android-SDK", "used_by": "Play Billing", "exception": "Android SDK licence (Google): free use in an app, no copyleft. Comes with Play Billing; the app asks for no location permission (tool/policy/device_access.json)."},
+    "com.google.android.gms:play-services-mlkit-text-recognition": {"licence": "ML-Kit-Terms", "used_by": "receipt scan", "exception": "Google ML Kit terms: free use in an app, no copyleft. Reads the text of a receipt photo on the device."},
+    "com.google.android.gms:play-services-mlkit-text-recognition-common": {"licence": "ML-Kit-Terms", "used_by": "receipt scan", "exception": "Google ML Kit terms: free use in an app, no copyleft. Reads the text of a receipt photo on the device."},
+    "com.google.android.gms:play-services-places-placereport": {"licence": "Android-SDK", "used_by": "Play Billing", "exception": "Android SDK licence (Google): free use in an app, no copyleft. Comes with Play Billing; the app asks for no location permission (tool/policy/device_access.json)."},
+    "com.google.android.gms:play-services-tasks": {"licence": "Android-SDK", "used_by": "ML Kit, Play Billing", "exception": "Android SDK licence (Google): free use in an app, no copyleft. Base code of the Google libraries."},
+    "com.google.android.material:material": {"licence": "Apache-2.0", "used_by": "plugins"},
+    "com.google.android.odml:image": {"licence": "Android-SDK", "used_by": "ML Kit", "exception": "Android SDK licence (Google): free use in an app, no copyleft. Image type of ML Kit."},
+    "com.google.android.play:core-common": {"licence": "Play-Core-Terms", "used_by": "in_app_review", "exception": "Play Core terms (Google): free use in an app, no copyleft. Store review prompt."},
+    "com.google.android.play:review": {"licence": "Play-Core-Terms", "used_by": "in_app_review", "exception": "Play Core terms (Google): free use in an app, no copyleft. Store review prompt."},
+    "com.google.android.play:review-ktx": {"licence": "Play-Core-Terms", "used_by": "in_app_review", "exception": "Play Core terms (Google): free use in an app, no copyleft. Store review prompt."},
+    "com.google.code.findbugs:jsr305": {"licence": "Apache-2.0", "used_by": "annotations"},
+    "com.google.code.gson:gson": {"licence": "Apache-2.0", "used_by": "plugins"},
+    "com.google.crypto.tink:tink-android": {"licence": "Apache-2.0", "used_by": "flutter_secure_storage"},
+    "com.google.errorprone:error_prone_annotations": {"licence": "Apache-2.0", "used_by": "annotations"},
+    "com.google.firebase:firebase-annotations": {"licence": "Apache-2.0", "used_by": "ML Kit helper code; no Firebase product"},
+    "com.google.firebase:firebase-components": {"licence": "Apache-2.0", "used_by": "ML Kit helper code; no Firebase product"},
+    "com.google.firebase:firebase-encoders": {"licence": "Apache-2.0", "used_by": "ML Kit helper code; no Firebase product"},
+    "com.google.firebase:firebase-encoders-json": {"licence": "Apache-2.0", "used_by": "ML Kit helper code; no Firebase product"},
+    "com.google.firebase:firebase-encoders-proto": {"licence": "Apache-2.0", "used_by": "ML Kit helper code; no Firebase product"},
+    "com.google.guava:failureaccess": {"licence": "Apache-2.0", "used_by": "Guava"},
+    "com.google.guava:guava": {"licence": "Apache-2.0", "used_by": "Guava"},
+    "com.google.guava:listenablefuture": {"licence": "Apache-2.0", "used_by": "Guava"},
+    "com.google.j2objc:j2objc-annotations": {"licence": "Apache-2.0", "used_by": "Guava"},
+    "com.google.mlkit:common": {"licence": "ML-Kit-Terms", "used_by": "receipt scan", "exception": "Google ML Kit terms: free use in an app, no copyleft. Reads the text of a receipt photo on the device."},
+    "com.google.mlkit:text-recognition": {"licence": "ML-Kit-Terms", "used_by": "receipt scan", "exception": "Google ML Kit terms: free use in an app, no copyleft. Reads the text of a receipt photo on the device."},
+    "com.google.mlkit:text-recognition-bundled-common": {"licence": "ML-Kit-Terms", "used_by": "receipt scan", "exception": "Google ML Kit terms: free use in an app, no copyleft. Reads the text of a receipt photo on the device."},
+    "com.google.mlkit:vision-common": {"licence": "ML-Kit-Terms", "used_by": "receipt scan", "exception": "Google ML Kit terms: free use in an app, no copyleft. Reads the text of a receipt photo on the device."},
+    "com.google.mlkit:vision-interfaces": {"licence": "ML-Kit-Terms", "used_by": "receipt scan", "exception": "Google ML Kit terms: free use in an app, no copyleft. Reads the text of a receipt photo on the device."},
+    "com.squareup.okio:okio": {"licence": "Apache-2.0", "used_by": "AndroidX DataStore"},
+    "com.squareup.okio:okio-jvm": {"licence": "Apache-2.0", "used_by": "AndroidX DataStore"},
+    "io.flutter:*": {"licence": "BSD-3-Clause", "used_by": "Flutter engine; licence read in the SDK's LICENSE, the POM has none"},
+    "io.sentry:*": {"licence": "MIT", "used_by": "sentry_flutter (crash reports, only with consent)"},
+    "javax.inject:javax.inject": {"licence": "Apache-2.0", "used_by": "Google libraries"},
+    "me.carda:AndroidAwnCore": {"licence": "Apache-2.0", "used_by": "awesome_notifications"},
+    "me.leolin:ShortcutBadger": {"licence": "Apache-2.0", "used_by": "awesome_notifications"},
+    "org.jetbrains.kotlin:*": {"licence": "Apache-2.0", "used_by": "Kotlin standard library"},
+    "org.jetbrains.kotlinx:*": {"licence": "Apache-2.0", "used_by": "Kotlin coroutines and serialization"},
+    "org.jetbrains:annotations": {"licence": "Apache-2.0", "used_by": "Kotlin"},
+    "org.jspecify:jspecify": {"licence": "Apache-2.0", "used_by": "Guava, AndroidX"}
+  }
+}

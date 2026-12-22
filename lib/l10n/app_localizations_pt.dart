@@ -860,8 +860,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get appLockTitle => 'O LifeOS está bloqueado';
 
   @override
-  String get appLockSubtitle =>
-      'Seus dados continuam criptografados neste dispositivo. Desbloqueie para continuar.';
+  String get appLockSubtitle => 'Desbloqueie para continuar.';
 
   @override
   String get appLockUnlock => 'Desbloquear';
@@ -1241,23 +1240,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get brainSettingsPrivacySection => '🔒 PRIVACIDADE';
 
   @override
-  String get brainSettingsAiModelSection => '🧩 STATUS DO MODELO DE IA';
-
-  @override
   String get brainSettingsPreparing => 'Preparando…';
-
-  @override
-  String get brainSettingsDownloadAi => 'Baixar a IA do Brain';
-
-  @override
-  String get brainModelDownloadConfirmTitle => 'Baixar o modelo de IA?';
-
-  @override
-  String get brainModelDownloadConfirmBody =>
-      'O modelo de IA no dispositivo é um download grande (~2,4 GB). Recomendamos Wi-Fi — o uso de dados móveis pode gerar cobranças. É opcional: todo o restante do LifeOS funciona sem ele, e seus dados nunca saem do dispositivo.';
-
-  @override
-  String get brainModelDownloadConfirmCta => 'Baixar';
 
   @override
   String get brainSettingsCycleSection =>
@@ -1279,7 +1262,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get brainSettingsReportDesc =>
-      'Viu algo incorreto ou inadequado na IA do dispositivo? Sinalize — seu relato fica privado neste dispositivo.';
+      'Viu algo incorreto ou inadequado na IA? Sinalize — seu relato fica privado neste dispositivo.';
 
   @override
   String get aiReportTitle => 'Relatar uma resposta da IA';
@@ -1340,10 +1323,6 @@ class AppLocalizationsPt extends AppLocalizations {
       'Não foi possível abrir o banco de dados criptografado do Brain neste dispositivo, então ele está funcionando na memória temporária: tudo o que for escrito nesta sessão NÃO será salvo e será perdido ao fechar o app. Reiniciar o app geralmente resolve.';
 
   @override
-  String get brainSettingsModelNotDownloaded =>
-      'A IA do Brain ainda não foi baixada. Depois de baixá-la, ela organiza seus dias automaticamente e você pode fazer perguntas pessoais ao Brain. Até lá, o Brain apenas encontra padrões nas informações que você insere manualmente.';
-
-  @override
   String get brainSettingsModelLabel => 'Modelo';
 
   @override
@@ -1354,12 +1333,6 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get brainSettingsStatusLoaded => 'Carregado';
-
-  @override
-  String get brainSettingsStatusDownloaded => 'Baixado';
-
-  @override
-  String get brainSettingsStatusNotDownloaded => 'Não baixado';
 
   @override
   String get brainSettingsCapabilitiesLabel => 'Recursos';
@@ -1399,14 +1372,6 @@ class AppLocalizationsPt extends AppLocalizations {
   String brainSettingsCellCount(Object count) {
     return 'Seu Brain tem $count células de conhecimento.';
   }
-
-  @override
-  String get brainSettingsDownloadSnack =>
-      'Baixando/carregando o modelo de IA… O primeiro modelo é grande (~2,4GB) — recomendamos Wi-Fi. O status será atualizado ao concluir.';
-
-  @override
-  String get brainSettingsDownloadSuccess =>
-      'IA do Brain pronta ✅ — as sugestões agora serão geradas no dispositivo.';
 
   @override
   String get brainSettingsDownloadFailed =>
@@ -1555,7 +1520,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get brainZReportPhotosNotAnalyzed =>
-      'Não foi possível analisar suas fotos: a IA no dispositivo não está pronta (ou este modelo não lê imagens). Elas não foram adicionadas ao relatório de hoje.';
+      'Suas fotos não foram analisadas: a análise de fotos não está disponível no momento. Elas não foram adicionadas ao relatório de hoje.';
 
   @override
   String get brainZReportAbsentValue => 'não aconteceu';
@@ -1606,7 +1571,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get brainZReportNoMetrics =>
-      'Ainda não foi possível extrair algo mensurável deste relato. Depois que a IA do Brain for baixada, ela organizará seu dia automaticamente.';
+      'Ainda não foi possível extrair algo mensurável deste relato.';
 
   @override
   String brainZReportResultProcessed(Object count) {
@@ -5992,8 +5957,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get settingsRowBrainSettingsTitle => 'Configurações do Brain';
 
   @override
-  String get settingsRowBrainSettingsSub =>
-      'Status do modelo + download + privacidade + redefinir Brain';
+  String get settingsRowBrainSettingsSub => 'Privacidade + redefinir Brain';
 
   @override
   String get settingsRowProgramsTitle => 'Programas';
@@ -6349,12 +6313,8 @@ class AppLocalizationsPt extends AppLocalizations {
       'Não foi possível confirmar a exclusão.';
 
   @override
-  String get settingsMemoryAddPreviewAi =>
-      'Vou categorizar isso no seu dispositivo e salvar a nota com a pontuação de confiança resultante.';
-
-  @override
   String get settingsMemoryAddPreviewNoAi =>
-      'A IA no dispositivo não está pronta. Vou salvar como você escreveu, sem categoria.';
+      'Vou salvar como você escreveu, sem categoria.';
 
   @override
   String settingsMemoryFilterAll(Object count) {
@@ -9672,10 +9632,6 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get healthConnectPreferManualDescription =>
       'Os registros manuais prevalecem sobre os dados automáticos quando ambos existem.';
-
-  @override
-  String get healthConnectPrivacyNote =>
-      'Seus dados de saúde são armazenados localmente no dispositivo e criptografados antes de qualquer sincronização na nuvem. Não compartilhamos seus dados de saúde com terceiros. A única exceção é a IA online, se você optar por usá-la: somente o texto que você aprova em cada solicitação é enviado ao provedor de IA.';
 
   @override
   String get healthConnectMetricSteps => 'Passos';
@@ -17201,8 +17157,7 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   String get appLockTitle => 'O LifeOS está bloqueado';
 
   @override
-  String get appLockSubtitle =>
-      'Seus dados continuam criptografados neste dispositivo. Desbloqueie para continuar.';
+  String get appLockSubtitle => 'Desbloqueie para continuar.';
 
   @override
   String get appLockUnlock => 'Desbloquear';
@@ -17582,23 +17537,7 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   String get brainSettingsPrivacySection => '🔒 PRIVACIDADE';
 
   @override
-  String get brainSettingsAiModelSection => '🧩 STATUS DO MODELO DE IA';
-
-  @override
   String get brainSettingsPreparing => 'Preparando…';
-
-  @override
-  String get brainSettingsDownloadAi => 'Baixar a IA do Brain';
-
-  @override
-  String get brainModelDownloadConfirmTitle => 'Baixar o modelo de IA?';
-
-  @override
-  String get brainModelDownloadConfirmBody =>
-      'O modelo de IA no dispositivo é um download grande (~2,4 GB). Recomendamos Wi-Fi — o uso de dados móveis pode gerar cobranças. É opcional: todo o restante do LifeOS funciona sem ele, e seus dados nunca saem do dispositivo.';
-
-  @override
-  String get brainModelDownloadConfirmCta => 'Baixar';
 
   @override
   String get brainSettingsCycleSection =>
@@ -17620,7 +17559,7 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String get brainSettingsReportDesc =>
-      'Viu algo incorreto ou inadequado na IA do dispositivo? Sinalize — seu relato fica privado neste dispositivo.';
+      'Viu algo incorreto ou inadequado na IA? Sinalize — seu relato fica privado neste dispositivo.';
 
   @override
   String get aiReportTitle => 'Relatar uma resposta da IA';
@@ -17681,10 +17620,6 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
       'Não foi possível abrir o banco de dados criptografado do Brain neste dispositivo, então ele está funcionando na memória temporária: tudo o que for escrito nesta sessão NÃO será salvo e será perdido ao fechar o app. Reiniciar o app geralmente resolve.';
 
   @override
-  String get brainSettingsModelNotDownloaded =>
-      'A IA do Brain ainda não foi baixada. Depois de baixá-la, ela organiza seus dias automaticamente e você pode fazer perguntas pessoais ao Brain. Até lá, o Brain apenas encontra padrões nas informações que você insere manualmente.';
-
-  @override
   String get brainSettingsModelLabel => 'Modelo';
 
   @override
@@ -17695,12 +17630,6 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String get brainSettingsStatusLoaded => 'Carregado';
-
-  @override
-  String get brainSettingsStatusDownloaded => 'Baixado';
-
-  @override
-  String get brainSettingsStatusNotDownloaded => 'Não baixado';
 
   @override
   String get brainSettingsCapabilitiesLabel => 'Recursos';
@@ -17740,14 +17669,6 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   String brainSettingsCellCount(Object count) {
     return 'Seu Brain tem $count células de conhecimento.';
   }
-
-  @override
-  String get brainSettingsDownloadSnack =>
-      'Baixando/carregando o modelo de IA… O primeiro modelo é grande (~2,4GB) — recomendamos Wi-Fi. O status será atualizado ao concluir.';
-
-  @override
-  String get brainSettingsDownloadSuccess =>
-      'IA do Brain pronta ✅ — as sugestões agora serão geradas no dispositivo.';
 
   @override
   String get brainSettingsDownloadFailed =>
@@ -17896,7 +17817,7 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String get brainZReportPhotosNotAnalyzed =>
-      'Não foi possível analisar suas fotos: a IA no dispositivo não está pronta (ou este modelo não lê imagens). Elas não foram adicionadas ao relatório de hoje.';
+      'Suas fotos não foram analisadas: a análise de fotos não está disponível no momento. Elas não foram adicionadas ao relatório de hoje.';
 
   @override
   String get brainZReportAbsentValue => 'não aconteceu';
@@ -17947,7 +17868,7 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String get brainZReportNoMetrics =>
-      'Ainda não foi possível extrair algo mensurável deste relato. Depois que a IA do Brain for baixada, ela organizará seu dia automaticamente.';
+      'Ainda não foi possível extrair algo mensurável deste relato.';
 
   @override
   String brainZReportResultProcessed(Object count) {
@@ -22333,8 +22254,7 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   String get settingsRowBrainSettingsTitle => 'Configurações do Brain';
 
   @override
-  String get settingsRowBrainSettingsSub =>
-      'Status do modelo + download + privacidade + redefinir Brain';
+  String get settingsRowBrainSettingsSub => 'Privacidade + redefinir Brain';
 
   @override
   String get settingsRowProgramsTitle => 'Programas';
@@ -22690,12 +22610,8 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
       'Não foi possível confirmar a exclusão.';
 
   @override
-  String get settingsMemoryAddPreviewAi =>
-      'Vou categorizar isso no seu dispositivo e salvar a nota com a pontuação de confiança resultante.';
-
-  @override
   String get settingsMemoryAddPreviewNoAi =>
-      'A IA no dispositivo não está pronta. Vou salvar como você escreveu, sem categoria.';
+      'Vou salvar como você escreveu, sem categoria.';
 
   @override
   String settingsMemoryFilterAll(Object count) {
@@ -26013,10 +25929,6 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   @override
   String get healthConnectPreferManualDescription =>
       'Os registros manuais prevalecem sobre os dados automáticos quando ambos existem.';
-
-  @override
-  String get healthConnectPrivacyNote =>
-      'Seus dados de saúde são armazenados localmente no dispositivo e criptografados antes de qualquer sincronização na nuvem. Não compartilhamos seus dados de saúde com terceiros. A única exceção é a IA online, se você optar por usá-la: somente o texto que você aprova em cada solicitação é enviado ao provedor de IA.';
 
   @override
   String get healthConnectMetricSteps => 'Passos';

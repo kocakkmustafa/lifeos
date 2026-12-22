@@ -20,6 +20,10 @@ const Map<McpCategory, String> kMcpSensitiveKey = {
   McpCategory.relationships: 'relationships',
 };
 
+/// Hiçbir kategoride özete girmeyen metrikler. Döngü ekranı "cihazından hiç
+/// çıkmaz" der (`brainCycleOptInPrivacy`); sağlık seçilse de paylaşılmaz.
+const Set<String> kMcpNeverShared = {'cycle_phase'};
+
 /// Seçilebilir kategoriler: hassas olanlar yalnız K3'te açıksa.
 Set<McpCategory> allowedMcpCategories(Set<String> enabledSensitive) => {
   for (final c in McpCategory.values)
@@ -161,6 +165,7 @@ Map<String, Object?> buildMcpSnapshot({
   for (final kind in byKindDay.keys.toList()..sort()) {
     final category = mcpCategoryOfDomain(domains[kind]);
     if (category == null || !categories.contains(category)) continue;
+    if (kMcpNeverShared.contains(kind)) continue;
     final days = <String, double>{
       for (final e in byKindDay[kind]!.entries)
         if (e.key.compareTo(from) >= 0 && e.key.compareTo(to) <= 0)
