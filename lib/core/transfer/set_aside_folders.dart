@@ -132,12 +132,16 @@ abstract final class SetAsideFolders {
         supportDir ?? await getApplicationSupportDirectory(),
         documentsDir ?? await getApplicationDocumentsDirectory(),
       ];
+      final prefs = await SharedPreferences.getInstance();
+      final pending = prefs.getStringList(_pendingKey) ?? const [];
       for (final entity in _entries(roots)) {
         final name = p.basename(entity.path);
-        if (!selects(entity, name, folder: entity is Directory)) continue;
-        if (!_delete(entity)) left.add(name);
+        if (selects(entity, name, folder: entity is Directory)) {
+          if (!_delete(entity)) left.add(name);
+        } else if (pending.contains(name)) {
+          left.add(name); // önceki bir silmenin borcu unutulmaz
+        }
       }
-      final prefs = await SharedPreferences.getInstance();
       if (left.isEmpty) {
         await prefs.remove(_pendingKey);
       } else {
