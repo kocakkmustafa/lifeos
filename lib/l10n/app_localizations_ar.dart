@@ -14133,6 +14133,17 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get xferLegacyDeleted => 'حُذفت ملفات النسخ الاحتياطي القديمة.';
+  @override
+  String get xferLegacyShared =>
+      'قد تحتوي هذه الملفات أيضًا على سجلات أشخاص آخرين استخدموا التطبيق على هذا الهاتف.';
+
+  @override
+  String get xferLegacyReview => 'عرض';
+
+  @override
+  String get xferLegacyDeleteFailed =>
+      'تعذّر حذف ملفات النسخ الاحتياطي القديمة. يُرجى المحاولة مرة أخرى.';
+
 
   @override
   String xferBackupNotice(String feature) {

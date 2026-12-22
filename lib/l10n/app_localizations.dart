@@ -24981,6 +24981,24 @@ abstract class AppLocalizations {
   /// **'Old backup files deleted.'**
   String get xferLegacyDeleted;
 
+  /// No description provided for @xferLegacyShared.
+  ///
+  /// In en, this message translates to:
+  /// **'These files may also hold entries of other people who used the app on this phone.'**
+  String get xferLegacyShared;
+
+  /// No description provided for @xferLegacyReview.
+  ///
+  /// In en, this message translates to:
+  /// **'Review'**
+  String get xferLegacyReview;
+
+  /// No description provided for @xferLegacyDeleteFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The old backup files could not be deleted. Please try again.'**
+  String get xferLegacyDeleteFailed;
+
   /// No description provided for @xferBackupNotice.
   ///
   /// In en, this message translates to:

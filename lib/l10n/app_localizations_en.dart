@@ -14108,6 +14108,17 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get xferLegacyDeleted => 'Old backup files deleted.';
+  @override
+  String get xferLegacyShared =>
+      'These files may also hold entries of other people who used the app on this phone.';
+
+  @override
+  String get xferLegacyReview => 'Review';
+
+  @override
+  String get xferLegacyDeleteFailed =>
+      'The old backup files could not be deleted. Please try again.';
+
 
   @override
   String xferBackupNotice(String feature) {

@@ -14170,6 +14170,17 @@ class AppLocalizationsId extends AppLocalizations {
   String get xferLegacyDeleted => 'File cadangan lama dihapus.';
 
   @override
+  String get xferLegacyShared =>
+      'File ini mungkin juga berisi entri orang lain yang pernah memakai aplikasi di ponsel ini.';
+
+  @override
+  String get xferLegacyReview => 'Tinjau';
+
+  @override
+  String get xferLegacyDeleteFailed =>
+      'File cadangan lama tidak dapat dihapus. Silakan coba lagi.';
+
+  @override
   String xferBackupNotice(String feature) {
     return 'Cadangan teks biasa yang baru tidak lagi dibuat. Untuk mencadangkan atau memindahkan data Anda, gunakan “$feature” di Pengaturan.';
   }

@@ -14239,6 +14239,17 @@ class AppLocalizationsDe extends AppLocalizations {
   String get xferLegacyDeleted => 'Alte Sicherungsdateien gelöscht.';
 
   @override
+  String get xferLegacyShared =>
+      'Diese Dateien können auch Einträge anderer Personen enthalten, die die App auf diesem Telefon verwendet haben.';
+
+  @override
+  String get xferLegacyReview => 'Ansehen';
+
+  @override
+  String get xferLegacyDeleteFailed =>
+      'Die alten Sicherungsdateien konnten nicht gelöscht werden. Bitte versuchen Sie es erneut.';
+
+  @override
   String xferBackupNotice(String feature) {
     return 'Neue Klartext-Sicherungen werden nicht mehr erstellt. Um Ihre Daten zu sichern oder zu übertragen, nutzen Sie „$feature“ in den Einstellungen.';
   }

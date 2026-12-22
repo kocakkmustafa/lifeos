@@ -14151,6 +14151,17 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get xferLegacyDeleted => 'पुरानी बैकअप फ़ाइलें मिटा दी गईं।';
+  @override
+  String get xferLegacyShared =>
+      'इन फ़ाइलों में उन दूसरे लोगों की प्रविष्टियाँ भी हो सकती हैं जिन्होंने इस फ़ोन पर ऐप इस्तेमाल किया है।';
+
+  @override
+  String get xferLegacyReview => 'देखें';
+
+  @override
+  String get xferLegacyDeleteFailed =>
+      'पुरानी बैकअप फ़ाइलें मिटाई नहीं जा सकीं। कृपया फिर से कोशिश करें।';
+
 
   @override
   String xferBackupNotice(String feature) {

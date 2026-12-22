@@ -14062,6 +14062,17 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get xferLegacyDeleted => 'Eski yedek dosyaları silindi.';
+  @override
+  String get xferLegacyShared =>
+      'Bu dosyalarda, uygulamayı bu telefonda kullanan başka kişilerin kayıtları da olabilir.';
+
+  @override
+  String get xferLegacyReview => 'Göz at';
+
+  @override
+  String get xferLegacyDeleteFailed =>
+      'Eski yedek dosyaları silinemedi. Lütfen yeniden deneyin.';
+
 
   @override
   String xferBackupNotice(String feature) {

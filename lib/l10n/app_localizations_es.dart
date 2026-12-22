@@ -14242,6 +14242,17 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get xferLegacyDeleted =>
       'Archivos de copia de seguridad antiguos eliminados.';
+  @override
+  String get xferLegacyShared =>
+      'Estos archivos también pueden contener registros de otras personas que hayan usado la aplicación en este teléfono.';
+
+  @override
+  String get xferLegacyReview => 'Revisar';
+
+  @override
+  String get xferLegacyDeleteFailed =>
+      'No se pudieron eliminar los archivos de copia de seguridad antiguos. Inténtelo de nuevo.';
+
 
   @override
   String xferBackupNotice(String feature) {
@@ -30592,6 +30603,17 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
   @override
   String get xferLegacyDeleted =>
       'Archivos de copia de seguridad antiguos eliminados.';
+  @override
+  String get xferLegacyShared =>
+      'Estos archivos también pueden contener registros de otras personas que hayan usado la aplicación en este teléfono.';
+
+  @override
+  String get xferLegacyReview => 'Revisar';
+
+  @override
+  String get xferLegacyDeleteFailed =>
+      'No se pudieron eliminar los archivos de copia de seguridad antiguos. Inténtelo de nuevo.';
+
 
   @override
   String xferBackupNotice(String feature) {

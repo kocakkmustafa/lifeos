@@ -13764,6 +13764,16 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get xferLegacyDeleted => '이전 백업 파일을 삭제했어요.';
+  @override
+  String get xferLegacyShared =>
+      '이 파일에는 이 휴대전화에서 앱을 사용한 다른 사람의 기록도 들어 있을 수 있어요.';
+
+  @override
+  String get xferLegacyReview => '살펴보기';
+
+  @override
+  String get xferLegacyDeleteFailed => '이전 백업 파일을 삭제하지 못했어요. 다시 시도해 주세요.';
+
 
   @override
   String xferBackupNotice(String feature) {

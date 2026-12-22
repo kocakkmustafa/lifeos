@@ -14222,6 +14222,17 @@ class AppLocalizationsPl extends AppLocalizations {
   @override
   String get xferLegacyDeleted =>
       'Stare pliki kopii zapasowych zostały usunięte.';
+  @override
+  String get xferLegacyShared =>
+      'Te pliki mogą zawierać także wpisy innych osób, które korzystały z aplikacji na tym telefonie.';
+
+  @override
+  String get xferLegacyReview => 'Zobacz';
+
+  @override
+  String get xferLegacyDeleteFailed =>
+      'Nie udało się usunąć starych plików kopii zapasowych. Spróbuj ponownie.';
+
 
   @override
   String xferBackupNotice(String feature) {

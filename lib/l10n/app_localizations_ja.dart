@@ -13718,6 +13718,16 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get xferLegacyDeleted => '古いバックアップファイルを削除しました。';
+  @override
+  String get xferLegacyShared =>
+      'これらのファイルには、この端末でアプリを使ったほかの人の記録も含まれている可能性があります。';
+
+  @override
+  String get xferLegacyReview => '確認する';
+
+  @override
+  String get xferLegacyDeleteFailed => '古いバックアップファイルを削除できませんでした。もう一度お試しください。';
+
 
   @override
   String xferBackupNotice(String feature) {

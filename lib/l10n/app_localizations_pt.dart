@@ -14223,6 +14223,17 @@ class AppLocalizationsPt extends AppLocalizations {
   String get xferLegacyDeleted => 'Arquivos de backup antigos excluídos.';
 
   @override
+  String get xferLegacyShared =>
+      'Esses arquivos também podem conter registros de outras pessoas que usaram o aplicativo neste celular.';
+
+  @override
+  String get xferLegacyReview => 'Ver';
+
+  @override
+  String get xferLegacyDeleteFailed =>
+      'Não foi possível excluir os arquivos de backup antigos. Tente novamente.';
+
+  @override
   String xferBackupNotice(String feature) {
     return 'Novos backups em texto simples não são mais criados. Para fazer backup ou levar seus dados, use “$feature” em Configurações.';
   }
@@ -30550,6 +30561,17 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String get xferLegacyDeleted => 'Arquivos de backup antigos excluídos.';
+
+  @override
+  String get xferLegacyShared =>
+      'Esses arquivos também podem conter registros de outras pessoas que usaram o aplicativo neste celular.';
+
+  @override
+  String get xferLegacyReview => 'Ver';
+
+  @override
+  String get xferLegacyDeleteFailed =>
+      'Não foi possível excluir os arquivos de backup antigos. Tente novamente.';
 
   @override
   String xferBackupNotice(String feature) {

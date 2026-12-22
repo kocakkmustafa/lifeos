@@ -13577,6 +13577,15 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get xferLegacyDeleted => '旧的备份文件已删除。';
+  @override
+  String get xferLegacyShared => '这些文件中也可能包含在这部手机上使用过本应用的其他人的记录。';
+
+  @override
+  String get xferLegacyReview => '查看';
+
+  @override
+  String get xferLegacyDeleteFailed => '无法删除旧的备份文件。请重试。';
+
 
   @override
   String xferBackupNotice(String feature) {
@@ -29162,6 +29171,15 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get xferLegacyDeleted => '旧的备份文件已删除。';
+  @override
+  String get xferLegacyShared => '这些文件中也可能包含在这部手机上使用过本应用的其他人的记录。';
+
+  @override
+  String get xferLegacyReview => '查看';
+
+  @override
+  String get xferLegacyDeleteFailed => '无法删除旧的备份文件。请重试。';
+
 
   @override
   String xferBackupNotice(String feature) {
