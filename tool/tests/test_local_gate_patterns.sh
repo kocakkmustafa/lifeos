@@ -131,19 +131,34 @@ done
 # The per-file loop (`psql -X ... -f <file>`) is only reached when `select 1`
 # succeeds, so a second fake psql answers 0 to every call. The step must then
 # run 1 probe + one call per supabase/tests/*.sql file, every one with -X.
+# L2-106: before the loop the step compares the applied migration list with the
+# files, so this fake answers the history query with the repository's own list
+# (one more call; the per-draft object lookups are counted out).
 mkdir -p "$WORK/bin3"
-printf '#!/usr/bin/env bash\necho "$*" >> "%s/psql3.log"\nexit 0\n' \
-  "$WORK" > "$WORK/bin3/psql"
+printf '#!/usr/bin/env bash\necho "$*" >> "%s/psql3.log"\ncase "$*" in *schema_migrations*) cat "%s/applied.txt" ;; esac\nexit 0\n' \
+  "$WORK" "$WORK" > "$WORK/bin3/psql"
 chmod +x "$WORK/bin3/psql"
 sql_files=$(find "$HERE/supabase/tests" -maxdepth 1 -name '*.sql' | wc -l | tr -d ' ')
-rm -f "$WORK/psql3.log"
-rc=0
-env -u PGHOSTADDR -u PGSERVICE -u PGSERVICEFILE \
-  PATH="$WORK/bin3:$PATH" SUPABASE_DB_URL="$default_url" \
-  bash "$HERE/tool/ci_local_extra.sh" sql >/dev/null 2>&1 || rc=$?
-check "extra sql loop run exit" 0 "$rc"
-check "extra sql loop psql call count" "$((sql_files + 1))" \
-  "$(wc -l < "$WORK/psql3.log" | tr -d ' ')"
+extra_sql_loop() {
+  local rc=0
+  rm -f "$WORK/psql3.log"
+  env -u PGHOSTADDR -u PGSERVICE -u PGSERVICEFILE \
+    PATH="$WORK/bin3:$PATH" SUPABASE_DB_URL="$default_url" \
+    bash "$HERE/tool/ci_local_extra.sh" sql >/dev/null 2>&1 || rc=$?
+  echo "$rc"
+}
+: > "$WORK/applied.txt"
+check "extra sql fails when no migration is applied" 1 "$(extra_sql_loop)"
+for f in "$HERE"/supabase/migrations/*.sql; do
+  basename "$f" .sql | sed 's/_/|/'
+done > "$WORK/applied.txt"
+# Without PostgreSQL server tools the replay step is UNRUN (77), not a failure of the loop.
+want_rc=0
+python3 -I -c 'import runpy, sys; sys.exit(0 if runpy.run_path(sys.argv[1])["server_tools"]() else 1)' \
+  "$HERE/supabase/local/replay.py" || want_rc=77
+check "extra sql loop run exit" "$want_rc" "$(extra_sql_loop)"
+check "extra sql loop psql call count" "$((sql_files + 2))" \
+  "$(grep -vc 'pg_proc\|pg_class' "$WORK/psql3.log" || true)"
 check "extra sql loop -f calls" "$sql_files" \
   "$(grep -c ' -f ' "$WORK/psql3.log" || true)"
 check "extra sql loop every call has -X" 0 \
@@ -207,6 +222,10 @@ payload zipsrc/key.txt "sk-an""t-api03-${mixed}" >/dev/null
 check "zip hides the token from the outer scan" 1 \
   "$(python3 -I -c 'import sys; sys.exit(0 if b"api03" in open(sys.argv[1], "rb").read() else 1)' "$WORK/bundle.zip" && echo 0 || echo 1)"
 check "Anthropic key inside deflated zip flagged" 1 "$(scan "$WORK/bundle.zip")"
+
+# --- 3. local stack scripts (L2-106): guards, migration proof, function probe -
+ROOT="$HERE"
+python3 -I "$ROOT/tool/tests/test_lifeos_local_stack.py" || fail=$((fail + 1))
 
 echo "test_local_gate_patterns: $pass passed, $fail failed"
 [ "$fail" -eq 0 ]
