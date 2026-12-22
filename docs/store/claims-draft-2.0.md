@@ -5,7 +5,7 @@ Source read: main `a560e866`, 2026-12-22. Store facts: the read-only L2-005 stor
 
 States: **works** = a reachable screen on main with a test; **narrow** = works, but only within the stated limit, so the text may not be widened; **flag** = behind a build flag that is off; **do not use yet** = no screen on main or not proven.
 
-No state below is device proof. No screenshot, signed package, real microphone or store readback was part of this draft. Re-check every row against the release candidate (L2-204, L2-208).
+The test files in the Evidence column name what covers each row; **they were not run for this draft**. No state below is device proof. No screenshot, signed package, real microphone or store readback was part of this draft. Re-check every row against the release candidate (L2-204, L2-208).
 
 ## 1. Claims
 
