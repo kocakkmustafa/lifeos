@@ -90,9 +90,14 @@ def validate(value, schema, path="$"):
     return errors
 
 
+def same_number(value):
+    """6.0 is 6; true stays apart from 1."""
+    return int(value) if isinstance(value, float) and value.is_integer() else value
+
+
 def comparable(answer):
     """Answer without free text and without event order, for agreement."""
-    events = sorted(json.dumps({k: v for k, v in e.items() if k != "quote"}, sort_keys=True)
+    events = sorted(json.dumps({k: same_number(v) for k, v in e.items() if k != "quote"}, sort_keys=True)
                     for e in answer["events"])
     return answer["decision"], events, sorted(answer.get("ask_about", []))
 
