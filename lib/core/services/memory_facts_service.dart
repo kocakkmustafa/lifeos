@@ -234,21 +234,24 @@ class MemoryFactsService {
     return box.keys.any((key) => key is String && box.get(key)?['id'] == key);
   }
 
-  /// Writes the "move" answer of [scope]. An unfinished job is returned as it
-  /// is; null while another account's move is unfinished.
-  Future<GuestMemoryJob?> beginGuestMove(String scope) => _serial(() async {
-    final box = _guestMoveBox(scope);
-    for (final job in GuestMemoryJob.unfinished(box)) {
-      return job.scope == scope ? job : null;
-    }
-    final job = GuestMemoryJob(
-      scope: scope,
-      answer: GuestMemoryAnswer.moving,
-      at: DateTime.now(),
-    );
-    await job.save(box);
-    return job;
-  });
+  /// Writes the "move" answer of [scope], about the brain cells [cells]. An
+  /// unfinished job is returned as it is; null while another account's move is
+  /// unfinished.
+  Future<GuestMemoryJob?> beginGuestMove(String scope, {Set<String>? cells}) =>
+      _serial(() async {
+        final box = _guestMoveBox(scope);
+        for (final job in GuestMemoryJob.unfinished(box)) {
+          return job.scope == scope ? job : null;
+        }
+        final job = GuestMemoryJob(
+          scope: scope,
+          answer: GuestMemoryAnswer.moving,
+          at: DateTime.now(),
+          cells: cells,
+        );
+        await job.save(box);
+        return job;
+      });
 
   /// Writes the "keep apart" answer. A move already begun is not undone.
   Future<void> declineGuestMove(String scope) => _serial(() async {

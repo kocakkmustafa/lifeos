@@ -71,6 +71,9 @@ class _DyingBox extends Fake implements Box<Map> {
   int steps = 0;
   bool dead = false;
 
+  /// Listing the rows fails as soon as a finished move is on record.
+  bool failOnceMoved = false;
+
   void _tick() {
     if (dead || steps == dieAt) {
       dead = true;
@@ -82,7 +85,10 @@ class _DyingBox extends Fake implements Box<Map> {
   @override
   bool get isOpen => real.isOpen;
   @override
-  Iterable<dynamic> get keys => real.keys;
+  Iterable<dynamic> get keys =>
+      failOnceMoved && real.values.any((row) => row['answer'] == 'moved')
+      ? throw const _Died()
+      : real.keys;
   @override
   bool containsKey(dynamic key) => real.containsKey(key);
   @override
@@ -298,22 +304,42 @@ void main() {
     await signIn('a');
     await move().accept('a');
     expect(await signIn('b'), isNull);
-    expect(await move().accept('b'), GuestMemoryMoveResult.moved);
+    expect(await move().accept('b'), GuestMemoryMoveResult.notStarted);
     expect(await cellsOf('b'), isEmpty);
     expect(factsOf('b'), isEmpty);
     await expectAllWith('a');
   });
 
-  test('after a no of the first account the second may be asked', () async {
+  for (final answered in [true, false]) {
+    test('a later account is never asked and cannot take it, the first still '
+        'can (${answered ? 'after its no' : 'without an answer'})', () async {
+      await seedGuest();
+      final first = (await signIn('a'))!;
+      expect(first.tookGuestRecords, isNull, reason: 'there are none');
+      if (answered) await move().decline('a');
+      ScopeService.setCurrentUserId(null);
+      await restart();
+      expect(await signIn('b'), isNull);
+      expect(await move().accept('b'), GuestMemoryMoveResult.notStarted);
+      expect(await cellsOf('b'), isEmpty);
+      expect(factsOf('b'), isEmpty);
+      expect(await cellsOf(null), guestCells);
+      expect(factsOf(null), guestFacts);
+      expect(GuestMemoryJob.read(box.real, 'b'), isNull);
+      final later = (await signIn('a'))!;
+      expect((later.total, later.answered), (5, answered));
+      expect(await move().accept('a'), GuestMemoryMoveResult.moved);
+      await expectAllWith('a');
+    });
+  }
+
+  test('while the first account is not known nobody is asked', () async {
     await seedGuest();
-    await signIn('a');
-    await move().decline('a');
-    final offer = (await signIn('b'))!;
-    expect((offer.total, offer.answered), (5, false));
-    expect(offer.tookGuestRecords, isNull, reason: 'there are no such records');
-    await move().accept('b');
-    await expectAllWith('b');
-    expect(await cellsOf('a'), isEmpty);
+    ScopeService.setCurrentUserId('a');
+    expect(GuestDataClaim.ownerOf(HiveService.readAppMeta() ?? {}), isNull);
+    expect(await move().accept('a'), GuestMemoryMoveResult.notStarted);
+    expect(await cellsOf(null), guestCells);
+    expect(factsOf(null), guestFacts);
   });
 
   test('says "already yours" about the other guest records only while none is '
@@ -357,11 +383,8 @@ void main() {
     expect((await signIn('a'))!.tookGuestRecords, isFalse);
     await profiles.delete('guest::profile');
 
-    // The second account: they are with the first, not in the guest area.
-    await move().decline('a');
-    expect((await signIn('b'))!.tookGuestRecords, isNull);
     await record('third');
-    expect((await signIn('b'))!.tookGuestRecords, isFalse);
+    expect((await signIn('a'))!.tookGuestRecords, isFalse);
     // An unfinished erase leaves copies behind: say nothing.
     await const CaptureEraseIntents().begin(
       'guest',
@@ -371,7 +394,7 @@ void main() {
         entryId: 'gone',
       ),
     );
-    expect((await signIn('b'))!.tookGuestRecords, isNull);
+    expect((await signIn('a'))!.tookGuestRecords, isNull);
   });
 
   test('an account with its own records: those of the guest stay', () async {
@@ -391,6 +414,35 @@ void main() {
       ..steps = 0
       ..dieAt = 1; // the answer is put, its flush fails
     expect(await move().accept('a'), GuestMemoryMoveResult.unfinished);
+  });
+
+  test('a finished move is called moved, also when what follows it '
+      'fails', () async {
+    await seedGuest();
+    await signIn('a');
+    box.failOnceMoved = true;
+    expect(await move().accept('a'), GuestMemoryMoveResult.moved);
+    box.failOnceMoved = false;
+    await expectAllWith('a');
+  });
+
+  test('a day report written after the yes stays with the guest, although it '
+      'is dated to the start of its day', () async {
+    await seedGuest();
+    await signIn('a');
+    box
+      ..steps = 0
+      ..dieAt = 1; // the answer is put, the brain has not moved
+    expect(await move().accept('a'), GuestMemoryMoveResult.unfinished);
+    await restart();
+    ScopeService.setCurrentUserId(null);
+    final brain = container.read(brainStoreProvider).session.repository;
+    await brain.upsertCell(_cell('zr:2026-12-01:sleep')); // recorded: _day
+    ScopeService.setCurrentUserId('b');
+    await move().resume();
+    expect(await cellsOf('a'), guestCells);
+    expect(await cellsOf(null), {'zr:2026-12-01:sleep'});
+    expect(GuestMemoryJob.read(box.real, 'a')!.cells, isNull);
   });
 
   test('in the guest area an interrupted move waits: the guest may be '

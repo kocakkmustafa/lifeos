@@ -111,10 +111,11 @@ void main() {
         'cells, relations, insights and vectors change owner once',
         () async {
           await seedGuest();
+          final a = as('a'); // opened before the move
           final first = await store.moveOwner(from: _guest, to: _a);
           expect(first.cells, hasLength(3));
+          expect(a.isCurrent, isTrue, reason: 'a move revokes no session');
 
-          final a = as('a');
           expect(await idsOf('a'), {'habit:1', 'mood:1', 'insight:1'});
           final a2 = as('a');
           expect((await a2.repository.edgesOf('habit:1')).single.id, 'e1');
@@ -123,7 +124,6 @@ void main() {
             'mood:1',
           );
           expect((await a2.index.nearest([1, 0])).single.id, 'habit:1');
-          expect(a.isCurrent, isTrue, reason: 'a move revokes no session');
 
           final g = as(null);
           expect(await g.repository.queryCells(), isEmpty);

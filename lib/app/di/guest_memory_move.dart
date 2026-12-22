@@ -1,5 +1,7 @@
 /// L2-022: the guest area's memory (brain cells, their relations, memory facts
-/// and insights) moves to an account only when the person says so.
+/// and insights) moves to an account only when the person says so, and only to
+/// the account that owns the guest's other records (`GuestDataClaim.ownerOf`,
+/// the first one of the phone). No later account is asked or can take it.
 ///
 /// Order of a move: the answer is stored, the brain moves in one database step,
 /// the facts move row by row, the answer is closed. Cut anywhere, [resume]
@@ -121,6 +123,13 @@ class GuestMemoryMove {
     return guestPendingErase(intents, rows);
   }
 
+  /// Is [scope] the account the guest's other records belong to? Not known
+  /// counts as no: nothing is offered until it is.
+  static bool _isFirstAccount(String scope) {
+    final meta = HiveService.readAppMeta();
+    return meta != null && GuestDataClaim.ownerOf(meta) == scope;
+  }
+
   /// Does [scope] have a profile, journal or health record?
   Future<bool> _hasRecords(String scope) async {
     bool has(Box<dynamic> box) =>
@@ -139,6 +148,7 @@ class GuestMemoryMove {
     try {
       // Decides who has the guest's other records; safe to repeat.
       await HiveService.adoptLegacyProfileAndStreakForCurrentScope();
+      if (!_isFirstAccount(scope)) return null;
       await _releaseLegacyRule(scope);
       final erase = await _pendingErase();
       final state = _facts.guestMemoryState(scope);
@@ -182,19 +192,33 @@ class GuestMemoryMove {
   });
 
   /// "Yes" for the account the question named. If somebody else is signed in
-  /// by now, nothing moves.
+  /// by now, or it is not the first account, nothing moves.
   Future<GuestMemoryMoveResult> accept(String scope) => _alone(() async {
+    var begun = false;
     try {
       return await AccountSwitchBarrier.hold(() async {
         if (scope == ScopeService.guestScope ||
             scope != ScopeService.currentScope() ||
             !_brainLasts ||
-            await _pendingErase() == null) {
+            !_isFirstAccount(scope)) {
           return GuestMemoryMoveResult.notStarted;
         }
+        final erase = await _pendingErase();
+        if (erase == null) return GuestMemoryMoveResult.notStarted;
+        final plan = await _ref
+            .read(brainStoreProvider)
+            .previewOwnerMove(
+              from: _guest,
+              to: _owner(scope),
+              pendingErase: erase,
+            );
         final resumed = _facts.guestMemoryState(scope)?.job?.isMoving ?? false;
-        final job = await _facts.beginGuestMove(scope);
+        final job = await _facts.beginGuestMove(
+          scope,
+          cells: plan.cells.keys.toSet(),
+        );
         if (job == null) return GuestMemoryMoveResult.notStarted;
+        begun = true;
         return await _finish(job, resumed: resumed)
             ? GuestMemoryMoveResult.moved
             : GuestMemoryMoveResult.unfinished;
@@ -202,7 +226,7 @@ class GuestMemoryMove {
     } catch (e) {
       debugPrint('Guest memory: move interrupted (${e.runtimeType})');
       // Also when only the write of the answer reported an error.
-      return _facts.guestMemoryState(scope)?.job?.isMoving ?? false
+      return begun || (_facts.guestMemoryState(scope)?.job?.isMoving ?? false)
           ? GuestMemoryMoveResult.unfinished
           : GuestMemoryMoveResult.notStarted;
     } finally {
@@ -257,7 +281,9 @@ class GuestMemoryMove {
               to: _owner(job.scope),
               pendingErase: erase,
               eligible: resumed
-                  ? (cell) => !cell.recordedAt.isAfter(job.at)
+                  ? (cell) =>
+                        !cell.recordedAt.isAfter(job.at) &&
+                        (job.cells?.contains(cell.id) ?? true)
                   : null,
             );
       }
@@ -265,7 +291,12 @@ class GuestMemoryMove {
     } finally {
       lease.close();
     }
-    await _releaseLegacyRule(job.scope);
+    try {
+      await _releaseLegacyRule(job.scope);
+    } catch (e) {
+      // Everything has moved; the next offer releases the rule.
+      debugPrint('Guest memory: old rule stays (${e.runtimeType})');
+    }
     return true;
   }
 

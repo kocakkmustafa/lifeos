@@ -25,6 +25,7 @@ final class GuestMemoryJob {
     required this.scope,
     required this.answer,
     required this.at,
+    this.cells,
     this.brainDone = false,
     this.factsDone = false,
   });
@@ -35,6 +36,11 @@ final class GuestMemoryJob {
   /// When the person answered. A move resumed later leaves cells recorded
   /// after this moment alone: they were not part of the question.
   final DateTime at;
+
+  /// Stored ids of the brain cells the answer was about, until the brain part
+  /// is done. [at] alone does not tell: a day report is dated to its day, not
+  /// to the moment it was written. Null: not noted.
+  final Set<String>? cells;
   final bool brainDone;
   final bool factsDone;
 
@@ -49,6 +55,7 @@ final class GuestMemoryJob {
       scope: scope,
       answer: b && f ? GuestMemoryAnswer.moved : answer,
       at: at,
+      cells: b ? null : cells,
       brainDone: b,
       factsDone: f,
     );
@@ -76,6 +83,7 @@ final class GuestMemoryJob {
       'v': _version,
       'answer': answer.name,
       'at': at.millisecondsSinceEpoch,
+      'cells': ?cells?.toList(),
       'brain': brainDone,
       'facts': factsDone,
       'rejectionMarker': true,
@@ -87,11 +95,13 @@ final class GuestMemoryJob {
     if (raw == null || raw['v'] != _version) return null;
     final answer = GuestMemoryAnswer.values.asNameMap()[raw['answer']];
     final at = raw['at'];
+    final cells = raw['cells'];
     if (answer == null || at is! int) return null;
     return GuestMemoryJob(
       scope: scope,
       answer: answer,
       at: DateTime.fromMillisecondsSinceEpoch(at),
+      cells: cells is List ? cells.whereType<String>().toSet() : null,
       brainDone: raw['brain'] == true,
       factsDone: raw['facts'] == true,
     );
