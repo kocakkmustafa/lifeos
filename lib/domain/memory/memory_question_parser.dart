@@ -38,18 +38,21 @@ class MemoryQuestionParser {
       return null;
     }
 
-    // YENI-70d: garantisi olmayan / bitmiş soruları bütün dillerde yanıtsız.
-    if ((warrantyIntl || tokens.any(_warranty.hasMatch)) &&
-        (_noWarranty.hasMatch(s) || _noWarrantyIntl.hasMatch(lower))) {
-      return null;
-    }
-
     final topic = _topic(s, tokens, warrantyIntl);
     if (topic == null) return null;
 
+    // YENI-70d: garantisi olmayan / bitmiş soruları bütün dillerde yanıtsız.
+    if (topic == MemoryTopic.warranty && _asksNoWarranty(s, lower)) {
+      return null;
+    }
+
     // Diğer 12 dil: normalleştirme ASCII dışını attığı için "yakında" sözcükleri
     // ham (yalnız küçük harfe çevrilmiş) metinde Unicode sınırlarıyla aranır.
-    final period = _period(s, _soonIntl.hasMatch(lower));
+    // es "son" (…dır) tr "son" (geçen) değildir.
+    final periodText = _garantia.hasMatch(lower)
+        ? s.replaceAll(' son ', ' ')
+        : s;
+    final period = _period(periodText, _soonIntl.hasMatch(lower));
     if (period == null) return null;
 
     final intent = _count.hasMatch(s)
@@ -296,68 +299,137 @@ class MemoryQuestionParser {
     // ko (보증금/보증인 = depozito/kefil: sayılmaz)
     r'|(?:품질)?보증(?!금|인)|워런티|워렌티'
     // hi
-    r'|वारंटी|गारंटी'
+    r'|वारंटी|वॉरंटी|गारंटी'
     // ar
-    r'|(?:وال|بال|لل|ال)?ضمان(?:ات)?'
+    r'|(?:وال|بال|لل|ال|ب)?ضمان(?:ات)?'
     ')'
     // ja (Han: yanında Han harfi varsa sayılmaz)
-    '|$_hanLb保証(?:期間|書|一覧)?$_hanRb'
+    '|$_hanLb保証(?:期間|期限|書|一覧)?$_hanRb'
     // zh
     r'|保修|保固|质保|質保',
     unicode: true,
   );
 
-  // YENI-70d: garantisi olmayan ya da bitmiş (yalnız garanti sorusunda
-  // uygulanır). tr/en, normalleştirilmiş metin; genel kurallar yukarıda.
-  static final _noWarranty = RegExp(
-    r' (?:garantisiz\w*|yok|olmayan\w*|kalmayan\w*|kalmadi|doldu|gecmis\w*'
+  // YENI-70d: garantisi olmayan ya da bitmiş mi? Her dilin olumsuzları YALNIZ
+  // o dilin garanti sözcüğü geçerse aranır: it "terminat…" en "terminate"e, pl
+  // "brak…" en "brake"e uygulanmaz. "Yakında biter" biçimleri bilerek dışarıda.
+  static bool _asksNoWarranty(String s, String lower) {
+    if (_noWarrantyTrEn.hasMatch(s)) return true;
+    for (final (word, gone) in _noWarrantyIntl) {
+      if (word.hasMatch(lower) && gone.hasMatch(lower)) return true;
+    }
+    // id "habis/kedaluwarsa", zh "过期/到期": zamanı ancak yanındaki sözcük
+    // belirler; gelecek işareti yoksa bitmiş sayılır.
+    return _maybeExpired.hasMatch(lower) && !_futureMark.hasMatch(lower);
+  }
+
+  // tr/en, normalleştirilmiş metin; genel kurallar yukarıda.
+  static final _noWarrantyTrEn = RegExp(
+    r' (?:garantisiz\w*|yok|olmayan\w*|bulunmayan\w*|kalma(?:yan|mis|di)\w*'
+    r'|bitenler\w*|dolanlar\w*|doldu|gecmis\w*|disi|disinda\w*'
     r'|sona er(?:en|mis|di)\w*'
-    r'|without|lapsed|void|out of|no longer|(?:isn|aren|wasn|weren|hasn|won|can) t) ',
+    r'|without|lapsed|void|out of|outside|no longer|(?<!to )r[au]n out'
+    r'|(?:isn|aren|wasn|weren|hasn|haven|won|can) t) ',
   );
 
-  // Diğer diller, ham metin. "Yakında biter" biçimleri (vence, scadenza,
-  // expire, wygasa, berakhir, 끝나는, 切れる, 即将到期, जल्द खत्म, ينتهي) bilerek
-  // dışarıda. Boşluklu yazılarda iki yanda sınır aranır: "nie" ≠ "niedługo"
-  // (yakında), "لا" ≠ "لابتوب". ko/ja/zh bitişik yazılır, sınır yok.
-  static final _noWarrantyIntl = RegExp(
-    '$_lb(?:'
-    // de
-    r'ohne|kein\p{L}*|nicht|abgelaufen\p{L}*|ausgelaufen\p{L}*|erloschen\p{L}*'
-    // fr ("expire/termine" şimdiki zaman: sayılmaz)
-    r"|sans|pas|aucun\p{L}*|hors|expirée?s?|expirees?|terminée?s?|échue?s?"
-    // pt
-    r'|sem|n[ãa]o|nenhum\p{L}*|fora d[ae]|venceu|venceram|expirou|acabou|terminou'
-    // es
-    r'|sin|ning[úu]n\p{L}*|fuera de|vencid\p{L}*|venci[óo]|vencieron'
-    r'|caducad\p{L}*|caduc[óo]|expirad\p{L}*|expir[óo]|terminad\p{L}*|termin[óo]'
-    // it
-    r'|senza|non|privo|nessun\p{L}*|fuori|scadut\p{L}*|terminat\p{L}*'
-    r'|esaurit\p{L}*|finit[aeio]'
-    // id
-    r'|tanpa|tidak|belum|bukan|di luar|(?:sudah|telah|udah) (?:berakhir|lewat)'
-    r'|(?<!akan )(?<!segera )(?:habis|k[ea]dalu(?:w)?arsa)'
-    // pl
-    r'|nie|bez|brak\p{L}*|niewa[żz]n\p{L}*|wygas[łl]\p{L}*|min[ęe][łl]\p{L}*'
-    r'|przeterminowan\p{L}*|sko[ńn]cz(?:on|y[łl])\p{L}*|up[łl]yn[ęe][łl]\p{L}*'
-    r'|po gwarancji'
-    // hi
-    r'|नहीं|नही|बिना|बगैर|बाहर|चुक[ीा]|चुके|एक्सपायर्ड'
-    r'|(?:खत्म|ख़त्म|समाप्त) (?:हो (?:गई|गया|गयी|गए)|हुई|हुआ|हुए)'
-    // ar
-    r'|لا|لم|لن|بدون|بلا|ليس\p{L}*|غير|دون|خارج'
-    r'|(?:وال|بال|لل|ال)?منته(?:ي\p{L}*|\u064D)|[اإ]نتهى|[اإ]نتهت'
-    r'|[اإ]نقض[ىيت]\p{L}*'
-    ')$_rb'
-    // ko
-    r'|없|(?<!머지)않|아닌|만료(?:된|됐|되었)|끝난|끝났|지난|종료(?:된|됐|되었)'
-    // ja ("切れます" gelecek: sayılmaz)
-    r'|ない|無い|なし|無し|ません|切れた|切れて|切れました|期限切れ|失効'
-    r'|過ぎ[たて]|終わった|終わりました|終了し[たて]|対象外'
-    // zh ("有没有" soru; "即将/快要 到期" yaklaşan: sayılmaz)
-    r'|(?<!有)[没沒]|[无無未]保|不保|不在保|无需|失效|过保|過保|脱保|脫保|已超'
-    r'|已结束|已結束|已(?:经|經)?到期|到期了|(?<![即将將快要会會])到期的'
-    r'|(?<![即将將快要会會])[过過]期',
-    unicode: true,
+  static RegExp _intl(String pattern) => RegExp(pattern, unicode: true);
+  // İki yanda sınır: "nie" ≠ "niedługo" (yakında), "لا" ≠ "لابتوب".
+  static RegExp _words(String alternatives) =>
+      _intl('$_lb(?:$alternatives)$_rb');
+
+  static final _garantia = _intl('${_lb}garant[íi]a');
+
+  static final List<(RegExp, RegExp)> _noWarrantyIntl = [
+    // de, fr (ortak "Garantie/garantie"; fr "expire" şimdiki zaman: sayılmaz)
+    (
+      _intl('${_lb}garantie'),
+      _words(
+        r'ohne|kein\p{L}*|nicht|(?:ab|aus)gelaufen\p{L}*|erloschen\p{L}*'
+        r'|verfallen\p{L}*|au(?:ß|ss)erhalb|vorbei'
+        r"|sans|pas|n(?:e |['’])(?:\p{L}+ ){1,3}plus|aucun\p{L}*|hors"
+        r'|expirée?s?|expirees?|terminée?s?|échue?s?|p[ée]rim[ée]e?s?',
+      ),
+    ),
+    // es, pt (ortak "garantía/garantia")
+    (
+      _garantia,
+      _words(
+        r'sin|ning[úu]n\p{L}*|fuera de\p{L}?|sem|n[ãa]o|nenhum\p{L}*|fora d[aeo]'
+        r'|vencid\p{L}*|venci[óo]|vencieron|venceu|venceram|agotad\p{L}*'
+        r'|esgotad\p{L}*|(?:caduc|expir|acab|termin)(?:ad\p{L}*|[óo]|aron|ou|aram)',
+      ),
+    ),
+    (
+      _intl('${_lb}garanz'),
+      _words(
+        r'senza|non|priv[oaie]|nessun\p{L}*|fuori|scadut\p{L}*|terminat\p{L}*'
+        r'|esaurit\p{L}*|finit[aeio]',
+      ),
+    ),
+    (
+      _intl('${_lb}garansi'),
+      _words(
+        r'tanpa|tidak|belum|bukan|di luar'
+        r'|(?:sudah|telah|udah) (?:berakhir|lewat|habis|k[ea]dalu?w?arsa)',
+      ),
+    ),
+    (
+      _intl('${_lb}gwarancj'),
+      _words(
+        r'nie|bez|brak\p{L}*|poza|po gwarancji|niewa[żz]n\p{L}*|wygas[łl]\p{L}*'
+        r'|min[ąęe][łl]\p{L}*|up[łl]yn[ąęe][łl]\p{L}*|przeterminowan\p{L}*'
+        r'|(?:sko|zako)[ńn]cz(?:on|y[łl])\p{L}*|straci[łl]\p{L}*',
+      ),
+    ),
+    (
+      _intl('वारंटी|वॉरंटी|गारंटी'),
+      _words(
+        r'नहीं|नही|बिना|बगैर|बाहर|चुक[ीा]|चुके|एक्सपायर्ड'
+        r'|(?:खत्म|ख़त्म|समाप्त|एक्सपायर) (?:हो (?:गई|गया|गयी|गए)|हुई|हुआ|हुए)',
+      ),
+    ),
+    (
+      _intl('ضمان'),
+      _words(
+        r'لا|لم|لن|بدون|بلا|ليس\p{L}*|غير|دون|خارج|ما (?:عند|ل)\p{L}+'
+        r'|(?:وال|بال|لل|ال)?منته(?:ي\p{L}*|\u064D)|[اإ]نتهى|[اإ]نتهت'
+        r'|[اإ]نقض[ىيت]\p{L}*',
+      ),
+    ),
+    // ko, ja, zh bitişik yazılır: sınır yok.
+    // ko: "머지않아" ve "얼마 남지 않은" yakında demek; "지난달" geçen ay.
+    (
+      _intl('보증|워런티|워렌티'),
+      _intl(
+        r'없|(?<!머지|얼마 ?남지 ?)않|아닌|만료(?:된|됐|되었)|끝난|끝났|지났'
+        r'|지난(?! ?[달주해번년])|종료(?:된|됐|되었)',
+      ),
+    ),
+    // ja: "切れます" gelecek, "少ない" az, "はありませんか" kibar soru.
+    (
+      _intl('保証'),
+      _intl(
+        r'(?<!少)ない|無い|なし|無し|(?<!はあり)ません|ません(?!か)'
+        r'|切れた|切れて|切れました|期限切れ|失効|過ぎ[たて]|終わった|終わりました'
+        r'|終了し[たて]|満了(?:し[たて]|しました|済)|対象外',
+      ),
+    ),
+    // zh: "有没有" soru.
+    (
+      _intl('保修|保固|质保|質保'),
+      _intl(
+        r'(?<!有)[没沒]|[无無未]保|不保|不在保|无需|失效|[过過]保|脱保|脫保'
+        r'|[过過]了|已(?:经|經)?(?:[过過]期|到期|超|结束|結束)',
+      ),
+    ),
+  ];
+
+  static final _maybeExpired = _intl(
+    '(?:$_lb(?:habis|k[ea]dalu?w?arsa)$_rb)|[过過]期|到期[了的]',
+  );
+  static final _futureMark = _intl(
+    '(?:$_lb(?:akan|segera|hampir|kapan|mau|sebentar lagi)$_rb)'
+    '|[即快将將会會]|(?<!需)要|什么时候|什麼時候|何时|何時',
   );
 
   static final _count = RegExp(r' (?:kac|how many|number of) ');

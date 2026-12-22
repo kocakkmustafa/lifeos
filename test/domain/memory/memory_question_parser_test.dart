@@ -497,6 +497,74 @@ void main() {
       }
     });
 
+    test('inceleme: garantisi olmayan / bitmiş cümleler → null', () {
+      for (final q in [
+        'Garanti dışı cihazlarım hangileri?',
+        'Garantisi bitenler hangileri?',
+        'Garantisi kalmamış cihazlar',
+        'Garantisi bulunmayan cihazlar',
+        'Which warranties have run out?',
+        'Quels appareils ne sont plus sous garantie ?',
+        "Cet appareil n'est plus sous garantie ?",
+        'garantie périmée',
+        '¿Qué garantías ya caducaron?',
+        '¿Qué garantías ya expiraron?',
+        'Quais garantias já expiraram?',
+        'Quais garantias já acabaram?',
+        'Aparelhos fora do prazo de garantia',
+        'Geräte außerhalb der Garantie',
+        'Garantie vorbei',
+        'Dispositivi privi di garanzia',
+        'Urządzenia, którym minął okres gwarancji',
+        'Urządzenia, którym upłynął okres gwarancji',
+        'Urządzenia poza gwarancją',
+        'gwarancja się zakończyła',
+        'garansi laptop habis',
+        'garansi sudah habis',
+        '哪些设备保修期过了？',
+        '哪些设备过了保修期？',
+        '保修已经结束的设备',
+        '保修过期的设备',
+        '보증 기간이 지났나요?',
+        '보증 기간이 지난 기기',
+        '보증이 남지 않은 기기',
+        '保証期間が満了した製品は？',
+        'किन डिवाइस की वारंटी एक्सपायर हो गई है?',
+        'ما عندها ضمان',
+      ]) {
+        expect(_p(q), isNull, reason: q);
+      }
+    });
+
+    test('inceleme: olağan garanti soruları yanıtlanır', () {
+      for (final q in [
+        '哪些设备的保修快到期了？',
+        '我的保修什么时候过期？',
+        'Kapan garansi laptop saya habis?',
+        'Garansi mana yang hampir habis?',
+        '보증이 얼마 남지 않은 기기가 있나요?',
+        '지난달에 산 노트북 보증',
+        '保証期間が残り少ない機器は？',
+        '保証期限がもうすぐ切れる機器は？',
+        'もうすぐ保証が切れる機器はありませんか？',
+        '¿Cuáles son mis garantías?',
+        'When does my warranty terminate?',
+        'Is my brake warranty still valid?',
+        'non-stick pan warranty',
+        'मेरी वॉरंटी',
+        'أجهزة بضمان',
+      ]) {
+        expect(_p(q)?.topic, MemoryTopic.warranty, reason: q);
+      }
+    });
+
+    test('garanti + tutar sorusu finans kalır', () {
+      expect(
+        _p('garantisi olmayan cihazlara ne kadar harcadım')?.topic,
+        MemoryTopic.finance,
+      );
+    });
+
     test('garanti dışındaki konularda yeni kural uygulanmaz', () {
       expect(_p('bills without a date')?.topic, MemoryTopic.bill);
       expect(_p('sans bills')?.topic, MemoryTopic.bill);
