@@ -1,6 +1,5 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
-
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -16410,4 +16409,67 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get smartQuestionDismiss => 'Pas maintenant';
+
+  @override
+  String get guestMemoryTitle =>
+      'Déplacer la mémoire de l’espace invité vers votre compte ?';
+
+  @override
+  String get guestMemoryWhat =>
+      'Pendant que vous utilisiez ce téléphone sans vous connecter, LifeOS a constitué une mémoire dans l’espace invité : des notes issues de vos saisies, les liens entre elles, ainsi que des informations et des observations sur vous.';
+
+  @override
+  String guestMemoryCount(int count) {
+    return 'Éléments pouvant être déplacés : $count';
+  }
+
+  @override
+  String get guestMemoryToThisAccount => 'Vers : ce compte';
+
+  @override
+  String guestMemoryToAccount(String account) {
+    return 'Vers : $account';
+  }
+
+  @override
+  String get guestMemoryYesMeans =>
+      'Si vous les déplacez, ils n’appartiennent plus qu’à ce compte et quittent l’espace invité. Cette action est irréversible.';
+
+  @override
+  String guestMemoryNoMeans(String screen) {
+    return 'Si vous les gardez séparés, rien ne change. Vous pourrez les déplacer plus tard dans les Réglages, sous « $screen ».';
+  }
+
+  @override
+  String get guestMemoryMoneyStays =>
+      'Les données d’argent restent dans l’espace invité dans tous les cas.';
+
+  @override
+  String get guestMemoryRecordsHere =>
+      'Le profil, le journal et les données de santé de l’espace invité appartiennent déjà à ce compte.';
+
+  @override
+  String get guestMemoryRecordsStay =>
+      'Le profil, le journal et les données de santé de l’espace invité y restent.';
+
+  @override
+  String get guestMemoryKeep => 'Garder séparés';
+
+  @override
+  String get guestMemoryMove => 'Déplacer vers mon compte';
+
+  @override
+  String get guestMemoryMoved =>
+      'La mémoire de l’espace invité est maintenant dans votre compte.';
+
+  @override
+  String get guestMemoryUnfinished =>
+      'Le déplacement n’est pas encore terminé. LifeOS le terminera tout seul.';
+
+  @override
+  String get guestMemoryNotMoved =>
+      'Rien n’a été déplacé. Vous pouvez réessayer dans les Réglages.';
+
+  @override
+  String get guestMemoryCardTitle => 'Mémoire de l’espace invité';
 }

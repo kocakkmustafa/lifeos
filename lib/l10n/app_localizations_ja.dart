@@ -1,6 +1,5 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
-
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -15754,4 +15753,61 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get smartQuestionDismiss => '今はしない';
+
+  @override
+  String get guestMemoryTitle => 'ゲスト領域のメモリーをアカウントに移しますか？';
+
+  @override
+  String get guestMemoryWhat =>
+      'ログインせずにこの端末を使っていた間に、LifeOSはゲスト領域にメモリーを作りました。記録から作られたメモ、そのつながり、あなたについての情報や分析です。';
+
+  @override
+  String guestMemoryCount(int count) {
+    return '移せる項目：$count件';
+  }
+
+  @override
+  String get guestMemoryToThisAccount => '移動先：このアカウント';
+
+  @override
+  String guestMemoryToAccount(String account) {
+    return '移動先：$account';
+  }
+
+  @override
+  String get guestMemoryYesMeans =>
+      '移すと、このアカウントだけのものになり、ゲスト領域からはなくなります。元に戻すことはできません。';
+
+  @override
+  String guestMemoryNoMeans(String screen) {
+    return '分けたままにすると、何も変わりません。あとから設定の「$screen」で移すこともできます。';
+  }
+
+  @override
+  String get guestMemoryMoneyStays => 'お金の記録は、どちらの場合もゲスト領域に残ります。';
+
+  @override
+  String get guestMemoryRecordsHere =>
+      'ゲスト領域のプロフィール、日記、健康の記録は、すでにこのアカウントのものです。';
+
+  @override
+  String get guestMemoryRecordsStay => 'ゲスト領域のプロフィール、日記、健康の記録は、ゲスト領域に残ります。';
+
+  @override
+  String get guestMemoryKeep => '分けたままにする';
+
+  @override
+  String get guestMemoryMove => 'アカウントに移す';
+
+  @override
+  String get guestMemoryMoved => 'ゲスト領域のメモリーをアカウントに移しました。';
+
+  @override
+  String get guestMemoryUnfinished => '移動はまだ終わっていません。LifeOSが自動で完了します。';
+
+  @override
+  String get guestMemoryNotMoved => '何も移されていません。設定からもう一度試せます。';
+
+  @override
+  String get guestMemoryCardTitle => 'ゲスト領域のメモリー';
 }

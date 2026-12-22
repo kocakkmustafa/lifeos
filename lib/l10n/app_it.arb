@@ -6811,5 +6811,21 @@
   "smartQuestionShift": "Oggi «{metric}» sembra diverso dal solito. In chat si può aggiungere una nota.",
   "smartQuestionGap": "Oggi non c'è ancora nessuna registrazione di «{metric}», mentre nella maggior parte dei giorni c'è. In chat si può aggiungere.",
   "smartQuestionAnswer": "Apri la chat",
-  "smartQuestionDismiss": "Non ora"
+  "smartQuestionDismiss": "Non ora",
+  "guestMemoryTitle": "Spostare la memoria dell'area ospite nel tuo account?",
+  "guestMemoryWhat": "Mentre usavi questo telefono senza accedere, LifeOS ha creato una memoria nell'area ospite: note ricavate dalle tue voci, i collegamenti tra loro e informazioni e analisi su di te.",
+  "guestMemoryCount": "Elementi che si possono spostare: {count}",
+  "guestMemoryToThisAccount": "Destinazione: questo account",
+  "guestMemoryToAccount": "Destinazione: {account}",
+  "guestMemoryYesMeans": "Se li sposti, apparterranno solo a questo account e lasceranno l'area ospite. L'operazione non si può annullare.",
+  "guestMemoryNoMeans": "Se li tieni separati, non cambia nulla. Potrai spostarli più tardi nelle Impostazioni, in “{screen}”.",
+  "guestMemoryMoneyStays": "I dati sul denaro restano comunque nell'area ospite.",
+  "guestMemoryRecordsHere": "Il profilo, il diario e i dati sulla salute dell'area ospite appartengono già a questo account.",
+  "guestMemoryRecordsStay": "Il profilo, il diario e i dati sulla salute dell'area ospite restano nell'area ospite.",
+  "guestMemoryKeep": "Tieni separati",
+  "guestMemoryMove": "Sposta nel mio account",
+  "guestMemoryMoved": "La memoria dell'area ospite ora è nel tuo account.",
+  "guestMemoryUnfinished": "Lo spostamento non è ancora finito. LifeOS lo completerà da solo.",
+  "guestMemoryNotMoved": "Non è stato spostato nulla. Puoi riprovare nelle Impostazioni.",
+  "guestMemoryCardTitle": "Memoria nell'area ospite"
 }

@@ -16331,6 +16331,69 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get smartQuestionDismiss => 'Agora não';
+
+  @override
+  String get guestMemoryTitle =>
+      'Mover a memória da área de convidado para sua conta?';
+
+  @override
+  String get guestMemoryWhat =>
+      'Enquanto você usava este celular sem entrar em uma conta, o LifeOS criou uma memória na área de convidado: notas dos seus registros, as ligações entre elas e informações e análises sobre você.';
+
+  @override
+  String guestMemoryCount(int count) {
+    return 'Itens que podem ser movidos: $count';
+  }
+
+  @override
+  String get guestMemoryToThisAccount => 'Destino: esta conta';
+
+  @override
+  String guestMemoryToAccount(String account) {
+    return 'Destino: $account';
+  }
+
+  @override
+  String get guestMemoryYesMeans =>
+      'Se você mover, eles pertencerão só a esta conta e sairão da área de convidado. Não é possível desfazer.';
+
+  @override
+  String guestMemoryNoMeans(String screen) {
+    return 'Se você mantiver separados, nada muda. Você pode mover depois em Configurações, em “$screen”.';
+  }
+
+  @override
+  String get guestMemoryMoneyStays =>
+      'Os registros de dinheiro ficam na área de convidado nos dois casos.';
+
+  @override
+  String get guestMemoryRecordsHere =>
+      'O perfil, o diário e os registros de saúde da área de convidado já pertencem a esta conta.';
+
+  @override
+  String get guestMemoryRecordsStay =>
+      'O perfil, o diário e os registros de saúde da área de convidado continuam lá.';
+
+  @override
+  String get guestMemoryKeep => 'Manter separados';
+
+  @override
+  String get guestMemoryMove => 'Mover para minha conta';
+
+  @override
+  String get guestMemoryMoved =>
+      'A memória da área de convidado agora está na sua conta.';
+
+  @override
+  String get guestMemoryUnfinished =>
+      'A mudança ainda não terminou. O LifeOS vai concluí-la sozinho.';
+
+  @override
+  String get guestMemoryNotMoved =>
+      'Nada foi movido. Você pode tentar de novo em Configurações.';
+
+  @override
+  String get guestMemoryCardTitle => 'Memória na área de convidado';
 }
 
 /// The translations for Portuguese, as used in Brazil (`pt_BR`).
@@ -32660,4 +32723,67 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String get smartQuestionDismiss => 'Agora não';
+
+  @override
+  String get guestMemoryTitle =>
+      'Mover a memória da área de convidado para sua conta?';
+
+  @override
+  String get guestMemoryWhat =>
+      'Enquanto você usava este celular sem entrar em uma conta, o LifeOS criou uma memória na área de convidado: notas dos seus registros, as ligações entre elas e informações e análises sobre você.';
+
+  @override
+  String guestMemoryCount(int count) {
+    return 'Itens que podem ser movidos: $count';
+  }
+
+  @override
+  String get guestMemoryToThisAccount => 'Destino: esta conta';
+
+  @override
+  String guestMemoryToAccount(String account) {
+    return 'Destino: $account';
+  }
+
+  @override
+  String get guestMemoryYesMeans =>
+      'Se você mover, eles pertencerão só a esta conta e sairão da área de convidado. Não é possível desfazer.';
+
+  @override
+  String guestMemoryNoMeans(String screen) {
+    return 'Se você mantiver separados, nada muda. Você pode mover depois em Configurações, em “$screen”.';
+  }
+
+  @override
+  String get guestMemoryMoneyStays =>
+      'Os registros de dinheiro ficam na área de convidado nos dois casos.';
+
+  @override
+  String get guestMemoryRecordsHere =>
+      'O perfil, o diário e os registros de saúde da área de convidado já pertencem a esta conta.';
+
+  @override
+  String get guestMemoryRecordsStay =>
+      'O perfil, o diário e os registros de saúde da área de convidado continuam lá.';
+
+  @override
+  String get guestMemoryKeep => 'Manter separados';
+
+  @override
+  String get guestMemoryMove => 'Mover para minha conta';
+
+  @override
+  String get guestMemoryMoved =>
+      'A memória da área de convidado agora está na sua conta.';
+
+  @override
+  String get guestMemoryUnfinished =>
+      'A mudança ainda não terminou. O LifeOS vai concluí-la sozinho.';
+
+  @override
+  String get guestMemoryNotMoved =>
+      'Nada foi movido. Você pode tentar de novo em Configurações.';
+
+  @override
+  String get guestMemoryCardTitle => 'Memória na área de convidado';
 }

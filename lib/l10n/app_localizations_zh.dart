@@ -1,6 +1,5 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
-
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -15588,6 +15587,61 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get smartQuestionDismiss => '暂时不用';
+
+  @override
+  String get guestMemoryTitle => '要把访客区域的记忆移到你的账户吗？';
+
+  @override
+  String get guestMemoryWhat =>
+      '在你未登录使用这部手机期间，LifeOS 在访客区域建立了记忆：来自你记录的笔记、它们之间的关联，以及关于你的信息和洞察。';
+
+  @override
+  String guestMemoryCount(int count) {
+    return '可移动的条目：$count 条';
+  }
+
+  @override
+  String get guestMemoryToThisAccount => '移到：此账户';
+
+  @override
+  String guestMemoryToAccount(String account) {
+    return '移到：$account';
+  }
+
+  @override
+  String get guestMemoryYesMeans => '移动后，它们只属于此账户，并从访客区域移除。此操作无法撤销。';
+
+  @override
+  String guestMemoryNoMeans(String screen) {
+    return '如果保持分开，一切不变。你以后可以在设置的“$screen”中移动。';
+  }
+
+  @override
+  String get guestMemoryMoneyStays => '无论如何选择，财务记录都会留在访客区域。';
+
+  @override
+  String get guestMemoryRecordsHere => '访客区域的个人资料、日记和健康记录已经属于此账户。';
+
+  @override
+  String get guestMemoryRecordsStay => '访客区域的个人资料、日记和健康记录会留在访客区域。';
+
+  @override
+  String get guestMemoryKeep => '保持分开';
+
+  @override
+  String get guestMemoryMove => '移到我的账户';
+
+  @override
+  String get guestMemoryMoved => '访客区域的记忆现在已在你的账户中。';
+
+  @override
+  String get guestMemoryUnfinished => '移动尚未完成。LifeOS 会自动完成。';
+
+  @override
+  String get guestMemoryNotMoved => '没有移动任何内容。你可以在设置中重试。';
+
+  @override
+  String get guestMemoryCardTitle => '访客区域的记忆';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hans`).
@@ -31173,4 +31227,59 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get smartQuestionDismiss => '暂时不用';
+
+  @override
+  String get guestMemoryTitle => '要把访客区域的记忆移到你的账户吗？';
+
+  @override
+  String get guestMemoryWhat =>
+      '在你未登录使用这部手机期间，LifeOS 在访客区域建立了记忆：来自你记录的笔记、它们之间的关联，以及关于你的信息和洞察。';
+
+  @override
+  String guestMemoryCount(int count) {
+    return '可移动的条目：$count 条';
+  }
+
+  @override
+  String get guestMemoryToThisAccount => '移到：此账户';
+
+  @override
+  String guestMemoryToAccount(String account) {
+    return '移到：$account';
+  }
+
+  @override
+  String get guestMemoryYesMeans => '移动后，它们只属于此账户，并从访客区域移除。此操作无法撤销。';
+
+  @override
+  String guestMemoryNoMeans(String screen) {
+    return '如果保持分开，一切不变。你以后可以在设置的“$screen”中移动。';
+  }
+
+  @override
+  String get guestMemoryMoneyStays => '无论如何选择，财务记录都会留在访客区域。';
+
+  @override
+  String get guestMemoryRecordsHere => '访客区域的个人资料、日记和健康记录已经属于此账户。';
+
+  @override
+  String get guestMemoryRecordsStay => '访客区域的个人资料、日记和健康记录会留在访客区域。';
+
+  @override
+  String get guestMemoryKeep => '保持分开';
+
+  @override
+  String get guestMemoryMove => '移到我的账户';
+
+  @override
+  String get guestMemoryMoved => '访客区域的记忆现在已在你的账户中。';
+
+  @override
+  String get guestMemoryUnfinished => '移动尚未完成。LifeOS 会自动完成。';
+
+  @override
+  String get guestMemoryNotMoved => '没有移动任何内容。你可以在设置中重试。';
+
+  @override
+  String get guestMemoryCardTitle => '访客区域的记忆';
 }

@@ -1,6 +1,5 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
-
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -12055,7 +12054,8 @@ class AppLocalizationsDe extends AppLocalizations {
       locale: localeName,
       other:
           'Bei dir könnten $count Vorsorgeuntersuchungen zur Terminvereinbarung anstehen.',
-      one: 'Bei dir könnte 1 Vorsorgeuntersuchung zur Terminvereinbarung anstehen.',
+      one:
+          'Bei dir könnte 1 Vorsorgeuntersuchung zur Terminvereinbarung anstehen.',
     );
     return '$_temp0';
   }
@@ -16356,4 +16356,66 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get smartQuestionDismiss => 'Jetzt nicht';
+
+  @override
+  String get guestMemoryTitle => 'Gast-Gedächtnis in dein Konto verschieben?';
+
+  @override
+  String get guestMemoryWhat =>
+      'Während du dieses Handy ohne Anmeldung genutzt hast, hat LifeOS im Gastbereich ein Gedächtnis aufgebaut: Notizen aus deinen Einträgen, ihre Verbindungen sowie Fakten und Erkenntnisse über dich.';
+
+  @override
+  String guestMemoryCount(int count) {
+    return 'Einträge, die verschoben werden können: $count';
+  }
+
+  @override
+  String get guestMemoryToThisAccount => 'Ziel: dieses Konto';
+
+  @override
+  String guestMemoryToAccount(String account) {
+    return 'Ziel: $account';
+  }
+
+  @override
+  String get guestMemoryYesMeans =>
+      'Wenn du sie verschiebst, gehören sie nur noch zu diesem Konto und verlassen den Gastbereich. Das lässt sich nicht rückgängig machen.';
+
+  @override
+  String guestMemoryNoMeans(String screen) {
+    return 'Wenn du sie getrennt lässt, ändert sich nichts. Du kannst sie später in den Einstellungen unter „$screen“ verschieben.';
+  }
+
+  @override
+  String get guestMemoryMoneyStays =>
+      'Geldeinträge bleiben in jedem Fall im Gastbereich.';
+
+  @override
+  String get guestMemoryRecordsHere =>
+      'Profil, Tagebuch und Gesundheitseinträge aus dem Gastbereich gehören bereits zu diesem Konto.';
+
+  @override
+  String get guestMemoryRecordsStay =>
+      'Profil, Tagebuch und Gesundheitseinträge des Gastbereichs bleiben im Gastbereich.';
+
+  @override
+  String get guestMemoryKeep => 'Getrennt lassen';
+
+  @override
+  String get guestMemoryMove => 'In mein Konto verschieben';
+
+  @override
+  String get guestMemoryMoved =>
+      'Das Gast-Gedächtnis ist jetzt in deinem Konto.';
+
+  @override
+  String get guestMemoryUnfinished =>
+      'Das Verschieben ist noch nicht fertig. LifeOS schließt es von selbst ab.';
+
+  @override
+  String get guestMemoryNotMoved =>
+      'Es wurde nichts verschoben. Du kannst es in den Einstellungen erneut versuchen.';
+
+  @override
+  String get guestMemoryCardTitle => 'Gedächtnis im Gastbereich';
 }

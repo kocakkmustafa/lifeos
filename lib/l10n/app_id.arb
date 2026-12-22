@@ -6811,5 +6811,21 @@
   "smartQuestionShift": "\"{metric}\" hari ini tampak berbeda dari biasanya. Catatan bisa ditambahkan di chat.",
   "smartQuestionGap": "Hari ini belum ada catatan \"{metric}\", padahal biasanya dicatat hampir setiap hari. Bisa ditambahkan di chat.",
   "smartQuestionAnswer": "Buka chat",
-  "smartQuestionDismiss": "Nanti saja"
+  "smartQuestionDismiss": "Nanti saja",
+  "guestMemoryTitle": "Pindahkan memori area tamu ke akun Anda?",
+  "guestMemoryWhat": "Saat Anda memakai ponsel ini tanpa masuk, LifeOS membuat memori di area tamu: catatan dari entri Anda, hubungan di antaranya, serta fakta dan wawasan tentang Anda.",
+  "guestMemoryCount": "Entri yang dapat dipindahkan: {count}",
+  "guestMemoryToThisAccount": "Tujuan: akun ini",
+  "guestMemoryToAccount": "Tujuan: {account}",
+  "guestMemoryYesMeans": "Jika dipindahkan, semuanya hanya menjadi milik akun ini dan keluar dari area tamu. Tindakan ini tidak dapat dibatalkan.",
+  "guestMemoryNoMeans": "Jika tetap dipisahkan, tidak ada yang berubah. Anda dapat memindahkannya nanti di Pengaturan, pada “{screen}”.",
+  "guestMemoryMoneyStays": "Catatan uang tetap berada di area tamu, apa pun pilihan Anda.",
+  "guestMemoryRecordsHere": "Profil, jurnal, dan entri kesehatan dari area tamu sudah menjadi milik akun ini.",
+  "guestMemoryRecordsStay": "Profil, jurnal, dan entri kesehatan area tamu tetap berada di area tamu.",
+  "guestMemoryKeep": "Tetap pisahkan",
+  "guestMemoryMove": "Pindahkan ke akun saya",
+  "guestMemoryMoved": "Memori area tamu kini ada di akun Anda.",
+  "guestMemoryUnfinished": "Pemindahan belum selesai. LifeOS akan menyelesaikannya sendiri.",
+  "guestMemoryNotMoved": "Tidak ada yang dipindahkan. Anda dapat mencoba lagi di Pengaturan.",
+  "guestMemoryCardTitle": "Memori di area tamu"
 }

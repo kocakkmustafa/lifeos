@@ -1,6 +1,5 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
-
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -16203,4 +16202,65 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get smartQuestionDismiss => 'Not now';
+
+  @override
+  String get guestMemoryTitle => 'Move the guest memory to your account?';
+
+  @override
+  String get guestMemoryWhat =>
+      'While you used this phone without signing in, LifeOS built a memory in the guest area: notes from your entries, the links between them, and facts and insights about you.';
+
+  @override
+  String guestMemoryCount(int count) {
+    return 'Entries that can move: $count';
+  }
+
+  @override
+  String get guestMemoryToThisAccount => 'To: this account';
+
+  @override
+  String guestMemoryToAccount(String account) {
+    return 'To: $account';
+  }
+
+  @override
+  String get guestMemoryYesMeans =>
+      'If you move them, they belong only to this account and leave the guest area. This can’t be undone.';
+
+  @override
+  String guestMemoryNoMeans(String screen) {
+    return 'If you keep them separate, nothing changes. You can still move them later in Settings, under “$screen”.';
+  }
+
+  @override
+  String get guestMemoryMoneyStays =>
+      'Money records stay in the guest area either way.';
+
+  @override
+  String get guestMemoryRecordsHere =>
+      'The guest area’s profile, journal and health entries already belong to this account.';
+
+  @override
+  String get guestMemoryRecordsStay =>
+      'The guest area’s profile, journal and health entries stay in the guest area.';
+
+  @override
+  String get guestMemoryKeep => 'Keep separate';
+
+  @override
+  String get guestMemoryMove => 'Move to my account';
+
+  @override
+  String get guestMemoryMoved => 'The guest memory is now in your account.';
+
+  @override
+  String get guestMemoryUnfinished =>
+      'The move isn’t finished yet. LifeOS will complete it by itself.';
+
+  @override
+  String get guestMemoryNotMoved =>
+      'Nothing was moved. You can try again in Settings.';
+
+  @override
+  String get guestMemoryCardTitle => 'Memory in the guest area';
 }

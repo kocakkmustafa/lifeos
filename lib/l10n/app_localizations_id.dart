@@ -1,6 +1,5 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
-
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -11994,7 +11993,8 @@ class AppLocalizationsId extends AppLocalizations {
       locale: localeName,
       other:
           'Anda memiliki $count skrining pencegahan yang mungkin sudah perlu dijadwalkan.',
-      one: 'Anda memiliki 1 skrining pencegahan yang mungkin sudah perlu dijadwalkan.',
+      one:
+          'Anda memiliki 1 skrining pencegahan yang mungkin sudah perlu dijadwalkan.',
     );
     return '$_temp0';
   }
@@ -16273,4 +16273,65 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get smartQuestionDismiss => 'Nanti saja';
+
+  @override
+  String get guestMemoryTitle => 'Pindahkan memori area tamu ke akun Anda?';
+
+  @override
+  String get guestMemoryWhat =>
+      'Saat Anda memakai ponsel ini tanpa masuk, LifeOS membuat memori di area tamu: catatan dari entri Anda, hubungan di antaranya, serta fakta dan wawasan tentang Anda.';
+
+  @override
+  String guestMemoryCount(int count) {
+    return 'Entri yang dapat dipindahkan: $count';
+  }
+
+  @override
+  String get guestMemoryToThisAccount => 'Tujuan: akun ini';
+
+  @override
+  String guestMemoryToAccount(String account) {
+    return 'Tujuan: $account';
+  }
+
+  @override
+  String get guestMemoryYesMeans =>
+      'Jika dipindahkan, semuanya hanya menjadi milik akun ini dan keluar dari area tamu. Tindakan ini tidak dapat dibatalkan.';
+
+  @override
+  String guestMemoryNoMeans(String screen) {
+    return 'Jika tetap dipisahkan, tidak ada yang berubah. Anda dapat memindahkannya nanti di Pengaturan, pada “$screen”.';
+  }
+
+  @override
+  String get guestMemoryMoneyStays =>
+      'Catatan uang tetap berada di area tamu, apa pun pilihan Anda.';
+
+  @override
+  String get guestMemoryRecordsHere =>
+      'Profil, jurnal, dan entri kesehatan dari area tamu sudah menjadi milik akun ini.';
+
+  @override
+  String get guestMemoryRecordsStay =>
+      'Profil, jurnal, dan entri kesehatan area tamu tetap berada di area tamu.';
+
+  @override
+  String get guestMemoryKeep => 'Tetap pisahkan';
+
+  @override
+  String get guestMemoryMove => 'Pindahkan ke akun saya';
+
+  @override
+  String get guestMemoryMoved => 'Memori area tamu kini ada di akun Anda.';
+
+  @override
+  String get guestMemoryUnfinished =>
+      'Pemindahan belum selesai. LifeOS akan menyelesaikannya sendiri.';
+
+  @override
+  String get guestMemoryNotMoved =>
+      'Tidak ada yang dipindahkan. Anda dapat mencoba lagi di Pengaturan.';
+
+  @override
+  String get guestMemoryCardTitle => 'Memori di area tamu';
 }

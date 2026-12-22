@@ -1,6 +1,5 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
-
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -15809,4 +15808,61 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get smartQuestionDismiss => '나중에';
+
+  @override
+  String get guestMemoryTitle => '게스트 영역의 기억을 내 계정으로 옮길까요?';
+
+  @override
+  String get guestMemoryWhat =>
+      '로그인하지 않고 이 휴대폰을 사용하는 동안 LifeOS가 게스트 영역에 기억을 만들었습니다. 기록에서 나온 메모, 메모 사이의 연결, 나에 관한 정보와 분석입니다.';
+
+  @override
+  String guestMemoryCount(int count) {
+    return '옮길 수 있는 항목: $count개';
+  }
+
+  @override
+  String get guestMemoryToThisAccount => '옮길 곳: 이 계정';
+
+  @override
+  String guestMemoryToAccount(String account) {
+    return '옮길 곳: $account';
+  }
+
+  @override
+  String get guestMemoryYesMeans =>
+      '옮기면 이 계정에만 속하고 게스트 영역에서는 사라집니다. 되돌릴 수 없습니다.';
+
+  @override
+  String guestMemoryNoMeans(String screen) {
+    return '따로 두면 아무것도 바뀌지 않습니다. 나중에 설정의 ‘$screen’에서 옮길 수 있습니다.';
+  }
+
+  @override
+  String get guestMemoryMoneyStays => '돈 기록은 어느 쪽을 선택해도 게스트 영역에 남습니다.';
+
+  @override
+  String get guestMemoryRecordsHere =>
+      '게스트 영역의 프로필, 일기, 건강 기록은 이미 이 계정에 속해 있습니다.';
+
+  @override
+  String get guestMemoryRecordsStay => '게스트 영역의 프로필, 일기, 건강 기록은 게스트 영역에 남습니다.';
+
+  @override
+  String get guestMemoryKeep => '따로 두기';
+
+  @override
+  String get guestMemoryMove => '내 계정으로 옮기기';
+
+  @override
+  String get guestMemoryMoved => '게스트 영역의 기억을 내 계정으로 옮겼습니다.';
+
+  @override
+  String get guestMemoryUnfinished => '아직 다 옮기지 못했습니다. LifeOS가 알아서 마무리합니다.';
+
+  @override
+  String get guestMemoryNotMoved => '아무것도 옮기지 않았습니다. 설정에서 다시 시도할 수 있습니다.';
+
+  @override
+  String get guestMemoryCardTitle => '게스트 영역의 기억';
 }
