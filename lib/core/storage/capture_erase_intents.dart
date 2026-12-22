@@ -113,6 +113,17 @@ class CaptureEraseIntents {
       Hive.isBoxOpen(_boxName) &&
       keysOf(Hive.box<dynamic>(_boxName), scope).isNotEmpty;
 
+  /// Eşzamanlı: [scope]'ta silmesi başlamış ve bitmemiş ana kayıt kimlikleri
+  /// (listeleme süzgeci). Kutu kapalıysa boş.
+  static Set<String> pendingEntryIds(String scope) {
+    if (!Hive.isBoxOpen(_boxName)) return const {};
+    final box = Hive.box<dynamic>(_boxName);
+    return {
+      for (final k in keysOf(box, scope))
+        ?CaptureEraseIntent.parse(box.get(k))?.entryId,
+    };
+  }
+
   Future<Box<dynamic>> _box() async => Hive.isBoxOpen(_boxName)
       ? Hive.box<dynamic>(_boxName)
       : await EncryptedBoxOpener.open<dynamic>(_boxName);

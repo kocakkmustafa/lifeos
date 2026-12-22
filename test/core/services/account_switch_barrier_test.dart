@@ -218,6 +218,34 @@ void main() {
     expect(seen, 'a', reason: 'açılış: eşzamanlı, bekleme yok');
   });
 
+  test('YENİ-66c onSwitched: iş yoksa geçiş eşzamanlı kalır; varsa sonraki iş '
+      'onu bekler, takılırsa süre dolunca koşar; kapsam değişmezse ve güvenli '
+      'silmede çağrılmaz', () async {
+    AccountSwitchBarrier.timeout = const Duration(milliseconds: 30);
+    final calls = <String?>[];
+    Completer<void>? work;
+    AccountSwitchBarrier.onSwitched = () {
+      calls.add(ScopeService.currentUserId());
+      return work?.future;
+    };
+    expect(AccountSwitchBarrier.switchTo('a'), isNot(isA<Future<void>>()));
+    AccountSwitchBarrier.switchTo('a'); // belirteç yenileme
+    AccountSwitchBarrier.switchTo(null, force: true);
+    expect(calls, ['a']);
+
+    work = Completer<void>();
+    var then = false;
+    final sw = AccountSwitchBarrier.switchTo('b');
+    AccountSwitchBarrier.whenApplied(sw, () => then = true);
+    expect(ScopeService.currentUserId(), 'b');
+    await Future<void>.delayed(Duration.zero);
+    expect(then, isFalse, reason: 'tamamlama sürüyor');
+    await sw; // hiç bitmeyen iş: süre dolar
+    await Future<void>.delayed(Duration.zero);
+    expect(then, isTrue);
+    expect(calls, ['a', 'b']);
+  });
+
   test('whenApplied: geçiş beklerken işi geçiş uygulanınca koşar', () async {
     AccountSwitchBarrier.switchTo('a');
     final release = Completer<void>();
