@@ -171,4 +171,22 @@ class Edge {
     this.validFrom,
     this.validTo,
   });
+
+  /// Same edge under other ids.
+  Edge withIds({
+    required String id,
+    required String fromCellId,
+    required String toCellId,
+  }) => Edge(
+    id: id,
+    fromCellId: fromCellId,
+    toCellId: toCellId,
+    type: type,
+    provenance: provenance,
+    weight: weight,
+    confidence: confidence,
+    rationale: rationale,
+    validFrom: validFrom,
+    validTo: validTo,
+  );
 }

@@ -350,28 +350,34 @@ final class _SessionRepository
   Future<void> insertReview(
     BrainReviewBatch batch, {
     void Function()? checkCurrent,
-  }) => session._run(
-    () => _reviews.insertReview(
-      _stamped(batch),
+  }) => session._write(() async {
+    final view = session._view();
+    final stored = await view.toPhysical(_stamped(batch));
+    for (final slot in stored.ids) {
+      await session._dropStaleVector(view, slot);
+    }
+    await _reviews.insertReview(
+      stored,
       checkCurrent: () {
         session.checkCurrent();
         checkCurrent?.call();
       },
-    ),
-  );
+    );
+  });
   @override
   Future<void> undoReview(
     BrainReviewBatch batch, {
     void Function()? checkCurrent,
-  }) => session._run(
-    () => _reviews.undoReview(
-      _stamped(batch),
+  }) => session._write(() async {
+    final stored = await session._view().toPhysical(_stamped(batch));
+    await _reviews.undoReview(
+      stored,
       checkCurrent: () {
         session.checkCurrent();
         checkCurrent?.call();
       },
-    ),
-  );
+    );
+  });
 
   String get _owner => session._financeOwnerRef;
 
@@ -380,21 +386,19 @@ final class _SessionRepository
   BrainReviewBatch _stamped(BrainReviewBatch batch) => BrainReviewBatch(
     cells: [
       for (final c in batch.cells)
-        BrainFinanceOwnership.isFinanceCell(c)
-            ? c
-            : c.copyWith(
-                data: {...c.data, BrainCellOwnership.ownerKey: _owner},
-              ),
+        c.copyWith(
+          data: {
+            ...c.data,
+            BrainFinanceOwnership.isFinanceCell(c)
+                    ? BrainFinanceOwnership.financeOwnerKey
+                    : BrainCellOwnership.ownerKey:
+                _owner,
+          },
+        ),
     ],
     edges: batch.edges,
     vectors: batch.vectors,
   );
-
-  String? get _claimant => session._store._legacyClaimant?.call(_owner);
-
-  bool _visible(Cell? cell, [String? claimant]) =>
-      cell != null &&
-      BrainCellOwnership.visibleTo(cell, _owner, claimant ?? _claimant);
 
   @override
   Future<void> upsertCell(Cell cell) => session._write(() async {
@@ -416,15 +420,22 @@ final class _SessionRepository
     );
   });
   @override
-  Future<void> upsertEdge(Edge edge) => session._run(() async {
-    // An edge may only touch cells this session can see.
-    final from = await _repo.cellById(edge.fromCellId);
-    final to = await _repo.cellById(edge.toCellId);
-    session.checkCurrent();
-    if ((from != null && !_visible(from)) || (to != null && !_visible(to))) {
-      throw const FinanceOwnerMutationDenied();
+  Future<void> upsertEdge(Edge edge) => session._write(() async {
+    final view = session._view();
+    // An edge may only touch cells this session can see: an id that names
+    // only a hidden cell is refused.
+    for (final id in [edge.fromCellId, edge.toCellId]) {
+      if (await view.current(id) == null && await view.row(id) != null) {
+        throw const FinanceOwnerMutationDenied();
+      }
     }
-    return _repo.upsertEdge(edge);
+    return _repo.upsertEdge(
+      edge.withIds(
+        id: await view.edgeSlot(edge.id),
+        fromCellId: await view.endpoint(edge.fromCellId),
+        toCellId: await view.endpoint(edge.toCellId),
+      ),
+    );
   });
   @override
   Future<Cell?> cellById(String id) => session._run(() async {
@@ -494,27 +505,12 @@ final class _SessionRepository
   });
   @override
   Future<List<Edge>> edgesOf(String cellId, {EdgeType? type}) =>
-      session._run(() async {
-        if (!_visible(await _repo.cellById(cellId))) return const <Edge>[];
-        final edges = await _repo.edgesOf(cellId, type: type);
-        final visible = <Edge>[];
-        for (final edge in edges) {
-          final other = edge.fromCellId == cellId
-              ? edge.toCellId
-              : edge.fromCellId;
-          final cell = await _repo.cellById(other);
-          if (cell == null || _visible(cell)) visible.add(edge);
-        }
-        return visible;
-      });
+      session._run(() => session._view().edgesOf(cellId, type: type));
   @override
   Future<List<Cell>> neighbors(String cellId, {int hops = 1, EdgeType? type}) =>
-      session._run(() async {
-        if (!_visible(await _repo.cellById(cellId))) return const <Cell>[];
-        final cells = await _repo.neighbors(cellId, hops: hops, type: type);
-        final claimant = _claimant;
-        return cells.where((c) => _visible(c, claimant)).toList();
-      });
+      session._run(
+        () => session._view().neighbors(cellId, hops: hops, type: type),
+      );
 }
 
 /// A [SemanticIndex] that can list the cell ids it holds vectors for
