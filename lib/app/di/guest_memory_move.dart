@@ -24,6 +24,8 @@ import 'package:lifeos/core/storage/guest_legacy_rows.dart';
 import 'package:lifeos/core/storage/guest_memory_job.dart';
 import 'package:lifeos/core/storage/health_entry_store.dart';
 import 'package:lifeos/core/storage/hive_service.dart';
+import 'package:lifeos/core/storage/journal_store.dart';
+import 'package:lifeos/core/storage/user_profile_store.dart';
 import 'package:lifeos/features/brain/brain_persistence.dart';
 import 'package:lifeos/features/brain/brain_providers.dart';
 import 'package:lifeos/features/brain/data/brain_owner_move.dart';
@@ -38,6 +40,7 @@ class GuestMemoryOffer {
     required this.cells,
     required this.facts,
     required this.answered,
+    this.staying = 0,
     this.unfinished = false,
     this.tookGuestRecords,
   });
@@ -47,6 +50,10 @@ class GuestMemoryOffer {
   /// Brain cells and visible facts that would move now.
   final int cells;
   final int facts;
+
+  /// Cells and visible facts that stay in the guest area even after a yes: the
+  /// account has the same one already, or no room for more facts.
+  final int staying;
 
   /// The person has answered before: do not ask again, offer it in Settings.
   final bool answered;
@@ -114,6 +121,17 @@ class GuestMemoryMove {
     return guestPendingErase(intents, rows);
   }
 
+  /// Is there a profile, journal or health record in the guest area?
+  Future<bool> _guestHasRecords() async {
+    const guest = ScopeService.guestScope;
+    bool has(Box<dynamic> box) =>
+        box.keys.any((k) => '$k'.startsWith('$guest::'));
+    final journal = HiveService.readBox(JournalStore.key(guest));
+    return (journal is List && journal.isNotEmpty) ||
+        has(Hive.box<Map>(HealthEntryStore.boxName)) ||
+        has(await UserProfileStore.open());
+  }
+
   /// What the signed-in account may take over now. Null: nothing to offer, or
   /// it cannot be told.
   Future<GuestMemoryOffer?> offer() => _alone(() async {
@@ -135,14 +153,26 @@ class GuestMemoryMove {
             to: _owner(scope),
             pendingErase: erase,
           );
+      final guestHasRecords = await _guestHasRecords();
+      // Next to an unfinished erase the claim leaves copies behind on purpose.
+      final tookRecords =
+          guestHasRecords &&
+              CaptureEraseIntents.hasPending(ScopeService.guestScope)
+          ? null
+          : GuestDataClaim.tookGuestRecords(
+              meta,
+              scope,
+              guestHasRecords: guestHasRecords,
+            );
       if (scope != ScopeService.currentScope()) return null;
       final offer = GuestMemoryOffer(
         scope: scope,
         cells: plan.cells.length,
         facts: state.facts,
+        staying: plan.keptCells + state.staying,
         answered: state.job != null,
         unfinished: state.job?.isMoving ?? false,
-        tookGuestRecords: GuestDataClaim.tookGuestRecords(meta, scope),
+        tookGuestRecords: tookRecords,
       );
       return offer.total > 0 || offer.unfinished ? offer : null;
     } catch (e) {

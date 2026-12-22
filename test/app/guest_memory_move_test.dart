@@ -313,6 +313,54 @@ void main() {
     expect(await cellsOf('a'), isEmpty);
   });
 
+  test('says "already yours" about the other guest records only while none is '
+      'left in the guest area', () async {
+    Future<void> record(String id) async {
+      ScopeService.setCurrentUserId(null);
+      await Hive.box<Map>('health_daily_entries').put('guest::$id', {
+        'id': id,
+        'trackerType': 'steps',
+        'value': 10.0,
+        'date': '2026-12-01T00:00:00.000',
+      });
+    }
+
+    await seedGuest();
+    await record('before');
+    final first = (await signIn('a'))!;
+    expect(Hive.box<Map>('health_daily_entries').keys, ['a::before']);
+    expect((first.tookGuestRecords, first.staying), (true, 0));
+
+    // Signed out, the guest writes on; the claim does not run again.
+    await record('after');
+    expect((await signIn('a'))!.tookGuestRecords, isFalse);
+    expect(
+      Hive.box<Map>('health_daily_entries').keys,
+      unorderedEquals(['a::before', 'guest::after']),
+    );
+    await Hive.box<Map>('health_daily_entries').delete('guest::after');
+    expect((await move().offer())!.tookGuestRecords, isTrue);
+
+    ScopeService.setCurrentUserId(null);
+    await HiveService.writeBox('guest::journal_entries', [
+      {'date': '2026-12-02', 'content': 'later'},
+    ]);
+    expect((await signIn('a'))!.tookGuestRecords, isFalse);
+  });
+
+  test('main.dart settles old rows before anybody can sign in', () {
+    final main = File('lib/main.dart').readAsStringSync();
+    final call = main.indexOf('GuestLegacyRows.listen();');
+    expect(call, greaterThan(0));
+    expect(main.indexOf('runApp(', call), greaterThan(call));
+    expect(main.indexOf('GuestLegacyRows.listen();', call + 1), -1);
+    // Not after the app has started: the only start of the full app follows.
+    expect(
+      main.lastIndexOf("StartupTracker.mark('T4: before runApp')"),
+      greaterThan(call),
+    );
+  });
+
   test('cut at every step, the move ends complete after a restart, and no '
       'row is ever in two accounts or in none', () async {
     // How many durable steps does a whole move take?
@@ -445,6 +493,7 @@ void main() {
     await seedGuest();
     final offer = (await signIn('a'))!;
     expect((offer.cells, offer.facts), (1, 1), reason: 'room for one fact');
+    expect(offer.staying, 3, reason: 'habit:1, "Likes tea" and the insight');
     await move().accept('a');
     expect(factsOf('a'), hasLength(MemoryFactsService.maxFacts));
     expect(factsOf('a'), contains('Runs on Sundays'));

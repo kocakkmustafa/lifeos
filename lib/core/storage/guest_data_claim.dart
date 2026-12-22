@@ -112,17 +112,25 @@ class GuestDataClaim {
     return units.any((u) => state[u] != true);
   }
 
-  /// L2-022: did [scope] take the guest's profile, journal and health records?
-  /// Null while that is not decided yet. The memory question tells the person,
-  /// so both read as one decision.
-  static bool? tookGuestRecords(Map<String, dynamic> meta, String scope) {
+  /// L2-022: does [scope] have the guest's profile, journal and health
+  /// records? The memory question tells the person, so both read as one
+  /// decision. [guestHasRecords]: such records are in the guest area now.
+  /// After a finished claim they were made later and stay there: the claim
+  /// runs once. Null while it is not decided or not finished.
+  static bool? tookGuestRecords(
+    Map<String, dynamic> meta,
+    String scope, {
+    required bool guestHasRecords,
+  }) {
     final owner = ownerOf(meta);
     if (owner != null && owner != scope) return false;
-    return switch (_state(meta)[decisionField]) {
-      move => true,
-      keep => false,
-      _ => null,
-    };
+    final state = _state(meta);
+    if (state[decisionField] == keep) return false;
+    const units = [profileUnit, journalUnit, healthUnit];
+    if (state[decisionField] != move || units.any((u) => state[u] != true)) {
+      return null;
+    }
+    return !guestHasRecords;
   }
 
   static bool _has(Box<dynamic> box, String scope) =>

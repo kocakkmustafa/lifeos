@@ -91,7 +91,7 @@ Future<bool> askGuestMemory(
   }
   if (offer.scope != ScopeService.currentScope()) return false;
   if (yes == true) {
-    _tell(messenger, l10n, await move.accept(offer.scope));
+    _tell(messenger, l10n, await move.accept(offer.scope), offer.staying);
   } else {
     await move.decline(offer.scope);
   }
@@ -102,12 +102,16 @@ void _tell(
   ScaffoldMessengerState? messenger,
   AppLocalizations l10n,
   GuestMemoryMoveResult result,
+  int staying,
 ) {
   if (messenger == null || !messenger.mounted) return;
   messenger.showSnackBar(
     SnackBar(
       content: Text(switch (result) {
-        GuestMemoryMoveResult.moved => l10n.guestMemoryMoved,
+        GuestMemoryMoveResult.moved =>
+          staying == 0
+              ? l10n.guestMemoryMoved
+              : '${l10n.guestMemoryMoved} ${l10n.guestMemoryStaying(staying)}',
         GuestMemoryMoveResult.unfinished => l10n.guestMemoryUnfinished,
         GuestMemoryMoveResult.notStarted => l10n.guestMemoryNotMoved,
       }),
@@ -149,6 +153,7 @@ class _GuestMemoryDialog extends ConsumerWidget {
         children: [
           line(l10n.guestMemoryWhat),
           line(l10n.guestMemoryCount(offer.total), strong: true),
+          if (offer.staying > 0) line(l10n.guestMemoryStaying(offer.staying)),
           line(
             email.isEmpty
                 ? l10n.guestMemoryToThisAccount
@@ -200,7 +205,7 @@ class _GuestMemoryCardState extends ConsumerState<GuestMemoryCard> {
         final messenger = ScaffoldMessenger.maybeOf(context);
         final l10n = AppLocalizations.of(context)!;
         final move = ref.read(guestMemoryMoveProvider);
-        _tell(messenger, l10n, await move.accept(offer.scope));
+        _tell(messenger, l10n, await move.accept(offer.scope), offer.staying);
       } else {
         await askGuestMemory(context, ref, offer);
       }

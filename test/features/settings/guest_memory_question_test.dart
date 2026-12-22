@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lifeos/app/di/ai_gateway_providers.dart';
 import 'package:lifeos/app/di/guest_memory_move.dart';
+import 'package:lifeos/core/services/auth_service.dart';
 import 'package:lifeos/core/services/scope_service.dart';
 import 'package:lifeos/features/settings/guest_memory_question.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
@@ -12,11 +13,20 @@ import 'package:lifeos/l10n/app_localizations_en.dart';
 
 final _en = AppLocalizationsEn();
 
+class _SignedIn extends Fake implements AuthService {
+  _SignedIn(this.email);
+  final String email;
+
+  @override
+  AuthUser get currentUser => AuthUser(id: 'a', email: email);
+}
+
 /// Answers like the coordinator, without a store behind it.
 class _Move extends GuestMemoryMove {
   _Move(super.ref);
 
   int cells = 3;
+  int staying = 0;
   bool answered = false;
   bool unfinished = false;
   bool? tookGuestRecords;
@@ -36,6 +46,7 @@ class _Move extends GuestMemoryMove {
       scope: scope,
       cells: cells,
       facts: 2,
+      staying: staying,
       answered: answered,
       unfinished: unfinished,
       tookGuestRecords: tookGuestRecords,
@@ -66,11 +77,13 @@ Future<_Move> _pump(
   Widget child, {
   String locale = 'en',
   double textScale = 1,
+  String email = '',
   void Function(_Move move)? before,
 }) async {
   _container = ProviderContainer(
     overrides: [
       guestMemoryMoveProvider.overrideWith(_Move.new),
+      authServiceProvider.overrideWithValue(_SignedIn(email)),
       aiAvailableProvider.overrideWith((_) async => false),
     ],
   );
@@ -119,8 +132,36 @@ void main() {
         findsOneWidget,
       );
       expect(find.text(_en.guestMemoryMoneyStays), findsOneWidget);
+      expect(find.text(_en.guestMemoryStaying(0)), findsNothing);
       expect(find.text(_en.guestMemoryRecordsHere), findsNothing);
       expect(find.text(_en.guestMemoryRecordsStay), findsNothing);
+    });
+
+    testWidgets('names the account, what moves and what yes means', (
+      tester,
+    ) async {
+      const email = 'someone@example.com';
+      await _pump(tester, const GuestMemoryQuestion(), email: email);
+      expect(_en.guestMemoryToAccount(email), contains(email));
+      expect(find.text(_en.guestMemoryToAccount(email)), findsOneWidget);
+      expect(find.text(_en.guestMemoryToThisAccount), findsNothing);
+      expect(find.text(_en.guestMemoryWhat), findsOneWidget);
+      expect(find.text(_en.guestMemoryYesMeans), findsOneWidget);
+    });
+
+    testWidgets('tells what stays behind, before and after the yes', (
+      tester,
+    ) async {
+      await _pump(
+        tester,
+        const GuestMemoryQuestion(),
+        before: (m) => m.staying = 3,
+      );
+      final text = _en.guestMemoryStaying(3);
+      expect(find.text(text), findsOneWidget);
+      await tester.tap(_yes);
+      await tester.pumpAndSettle();
+      expect(find.text('${_en.guestMemoryMoved} $text'), findsOneWidget);
     });
 
     for (final (took, text) in [

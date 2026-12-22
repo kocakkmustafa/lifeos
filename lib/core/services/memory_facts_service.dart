@@ -196,16 +196,21 @@ class MemoryFactsService {
     return done;
   }
 
-  /// [scope]'s answer, how many visible guest facts could move to it and
-  /// whether another account's move is unfinished. Null: storage unavailable.
-  ({GuestMemoryJob? job, int facts, bool otherUnfinished})? guestMemoryState(
-    String scope,
-  ) {
+  /// [scope]'s answer, how many visible guest facts could move to it, how many
+  /// would stay ([_movable]) and whether another account's move is unfinished. Null: storage unavailable.
+  ({GuestMemoryJob? job, int facts, int staying, bool otherUnfinished})?
+  guestMemoryState(String scope) {
     final box = _box();
     if (box == null || !box.isOpen) return null;
+    final facts = _movable(box, scope).where((row) => row.active).length;
+    final visible = _mine(
+      box,
+      ScopeService.guestScope,
+    ).values.where((raw) => raw['deleted'] != true).length;
     return (
       job: GuestMemoryJob.read(box, scope),
-      facts: _movable(box, scope).where((row) => row.active).length,
+      facts: facts,
+      staying: visible > facts ? visible - facts : 0,
       otherUnfinished: GuestMemoryJob.unfinished(
         box,
       ).any((job) => job.scope != scope),
