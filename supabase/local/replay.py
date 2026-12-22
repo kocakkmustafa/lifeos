@@ -15,6 +15,7 @@ import os
 import pathlib
 import re
 import shutil
+import signal
 import subprocess
 import sys
 import tempfile
@@ -97,12 +98,19 @@ class Replay:
         return names
 
 
+def stop(*_):
+    """SIGTERM ends like an error, so that __exit__ stops the server and removes the folder."""
+    signal.signal(signal.SIGTERM, signal.SIG_IGN)
+    sys.exit(143)
+
+
 def main(argv):
     tools = server_tools()
     if tools is None:
         print("UNRUN(initdb/pg_ctl yok)")
         return 77
     folder = pathlib.Path(argv[1]) if len(argv) > 1 else MIGRATIONS
+    signal.signal(signal.SIGTERM, stop)
     try:
         with Replay(tools) as db:
             names = db.migrate(folder)

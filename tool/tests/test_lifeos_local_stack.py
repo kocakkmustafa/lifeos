@@ -6,10 +6,13 @@ tool/tests/test_local_gate_patterns.sh içinden koşar. Kullanım: python3 -I to
 import importlib.util
 import os
 import pathlib
+import shutil
+import signal
 import socket
 import subprocess
 import sys
 import tempfile
+import time
 import unittest
 
 sys.dont_write_bytecode = True
@@ -305,6 +308,42 @@ class HostedDefaultRights(unittest.TestCase):
         found = self.check(("closed()", "revoke all on function public.closed() from public, anon, authenticated"))
         self.assertNotIn("closed", found)
         self.assertIn("listed function right(s) missing", found)  # liste iki yönlü
+
+
+@unittest.skipUnless(replay.server_tools(), "initdb/pg_ctl yok")
+class ReplayStopped(unittest.TestCase):
+    def test_sigterm_stops_the_server_and_removes_the_folder(self):
+        # /tmp: the socket path must stay short.
+        work = pathlib.Path(tempfile.mkdtemp(prefix="l2-106-", dir="/tmp"))
+        self.addCleanup(shutil.rmtree, work, ignore_errors=True)
+        (work / "sql").mkdir()
+        started = work / "started"
+        (work / "sql/20260101_slow.sql").write_text(
+            f"\\! touch {started}\nselect pg_sleep(60);\n", encoding="utf-8")
+        run = subprocess.Popen(
+            [sys.executable, "-I", str(ROOT / "supabase/local/replay.py"), str(work / "sql")],
+            env={**os.environ, "TMPDIR": str(work)}, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        self.addCleanup(run.kill)
+        for _ in range(600):
+            if started.exists() or run.poll() is not None:
+                break
+            time.sleep(0.1)
+        self.assertTrue(started.exists(), "the slow migration never started")
+        folder = next(work.glob("lifeos-replay-*"))
+        server = int((folder / "pg/postmaster.pid").read_text().split()[0])
+        self.addCleanup(self.kill, server)
+        run.send_signal(signal.SIGTERM)
+        self.assertEqual(run.wait(timeout=60), 143)
+        self.assertEqual(list(work.glob("lifeos-replay-*")), [])
+        with self.assertRaises(ProcessLookupError):
+            os.kill(server, 0)
+
+    @staticmethod
+    def kill(pid):
+        try:
+            os.kill(pid, signal.SIGQUIT)
+        except ProcessLookupError:
+            pass
 
 
 class FunctionsProbe(unittest.TestCase):

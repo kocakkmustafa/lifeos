@@ -152,7 +152,11 @@ check "extra sql fails when no migration is applied" 1 "$(extra_sql_loop)"
 for f in "$HERE"/supabase/migrations/*.sql; do
   basename "$f" .sql | sed 's/_/|/'
 done > "$WORK/applied.txt"
-check "extra sql loop run exit" 0 "$(extra_sql_loop)"
+# Without PostgreSQL server tools the replay step is UNRUN (77), not a failure of the loop.
+want_rc=0
+python3 -I -c 'import runpy, sys; sys.exit(0 if runpy.run_path(sys.argv[1])["server_tools"]() else 1)' \
+  "$HERE/supabase/local/replay.py" || want_rc=77
+check "extra sql loop run exit" "$want_rc" "$(extra_sql_loop)"
 check "extra sql loop psql call count" "$((sql_files + 2))" \
   "$(grep -vc 'pg_proc\|pg_class' "$WORK/psql3.log" || true)"
 check "extra sql loop -f calls" "$sql_files" \
