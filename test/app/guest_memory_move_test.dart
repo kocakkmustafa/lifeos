@@ -589,6 +589,8 @@ void main() {
             provenance: later.provenance,
           ),
         );
+    // In the guest area the move waits; it goes on at the next sign-in.
+    ScopeService.setCurrentUserId('b');
     await move().resume();
     expect(await cellsOf(null), {'habit:later'});
     expect(await cellsOf('a'), guestCells);

@@ -24,7 +24,6 @@ import 'package:lifeos/core/storage/capture_erase_intents.dart';
 import 'package:lifeos/core/storage/guest_data_claim.dart';
 import 'package:lifeos/core/storage/guest_legacy_rows.dart';
 import 'package:lifeos/core/storage/guest_memory_job.dart';
-import 'package:lifeos/core/storage/health_entry_store.dart';
 import 'package:lifeos/core/storage/hive_service.dart';
 import 'package:lifeos/core/storage/journal_store.dart';
 import 'package:lifeos/core/storage/user_profile_store.dart';
@@ -82,6 +81,10 @@ enum GuestMemoryMoveResult {
 class GuestMemoryMove {
   GuestMemoryMove(this._ref);
 
+  /// `HealthEntryStore.boxName`, spelled out: the backup scope test reads box
+  /// names from the file that opens them.
+  static const String _healthBox = 'health_daily_entries';
+
   final Ref _ref;
   Future<void> _tail = Future<void>.value();
 
@@ -110,8 +113,8 @@ class GuestMemoryMove {
     if (stored.length != intents.length) return null;
     final rows = <String, Map<dynamic, dynamic>>{};
     if (intents.any((x) => x.kind == 'water' || x.kind == 'sleep')) {
-      if (!Hive.isBoxOpen(HealthEntryStore.boxName)) return null;
-      final box = Hive.box<Map>(HealthEntryStore.boxName);
+      if (!Hive.isBoxOpen(_healthBox)) return null;
+      final box = Hive.box<Map>(_healthBox);
       const prefix = '$guest::';
       for (final key in box.keys) {
         if (key is! String || !key.startsWith(prefix)) continue;
@@ -136,7 +139,7 @@ class GuestMemoryMove {
         box.keys.any((k) => '$k'.startsWith('$scope::'));
     final journal = HiveService.readBox(JournalStore.key(scope));
     return (journal is List && journal.isNotEmpty) ||
-        has(Hive.box<Map>(HealthEntryStore.boxName)) ||
+        has(Hive.box<Map>(_healthBox)) ||
         has(await UserProfileStore.open());
   }
 
