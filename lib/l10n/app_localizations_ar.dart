@@ -8168,10 +8168,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get onboardingSupplementNamePlaceholder => 'اسم المكمّل';
 
   @override
-  String get onboardingSupplementDosePlaceholder =>
-      'الجرعة (مثل 1000 وحدة دولية)';
-
-  @override
   String get onboardingSupplementFreqPlaceholder => 'التكرار (مثل يوميًا)';
 
   @override

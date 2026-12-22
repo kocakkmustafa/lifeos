@@ -8151,9 +8151,6 @@ class AppLocalizationsTr extends AppLocalizations {
   String get onboardingSupplementNamePlaceholder => 'Takviye adı';
 
   @override
-  String get onboardingSupplementDosePlaceholder => 'Doz (örn. 1000 IU)';
-
-  @override
   String get onboardingSupplementFreqPlaceholder => 'Sıklık (örn. her gün)';
 
   @override

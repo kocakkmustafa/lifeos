@@ -14731,12 +14731,6 @@ abstract class AppLocalizations {
   /// **'Supplement name'**
   String get onboardingSupplementNamePlaceholder;
 
-  /// No description provided for @onboardingSupplementDosePlaceholder.
-  ///
-  /// In en, this message translates to:
-  /// **'Dose (e.g. 1000 IU)'**
-  String get onboardingSupplementDosePlaceholder;
-
   /// No description provided for @onboardingSupplementFreqPlaceholder.
   ///
   /// In en, this message translates to:
