@@ -129,19 +129,21 @@ class CaptureEraseIntents {
       ?x.entryId,
   };
 
-  /// Silinen ana kayıtların kutuları. Hive silmeyi diske BASMADAN döner:
+  /// Silinen ana kayıtların kutularını diske basar. Hive silmeyi diske BASMADAN döner:
   /// ilerleme ya da niyetin kalkması onlardan önce kalıcı olursa, güç
   /// kesintisinde satır geri gelir ve onu silecek niyet kalmaz.
-  static const _erasedFrom = [
-    'health_daily_entries',
-    'finance_daily_entries',
-    'finance_bridge_journal',
-    'bloodwork_entries',
-  ];
-
   static Future<void> _flushErased() async {
-    for (final name in _erasedFrom) {
-      if (Hive.isBoxOpen(name)) await Hive.box<Map>(name).flush();
+    if (Hive.isBoxOpen('health_daily_entries')) {
+      await Hive.box<Map>('health_daily_entries').flush();
+    }
+    if (Hive.isBoxOpen('finance_daily_entries')) {
+      await Hive.box<Map>('finance_daily_entries').flush();
+    }
+    if (Hive.isBoxOpen('finance_bridge_journal')) {
+      await Hive.box<Map>('finance_bridge_journal').flush();
+    }
+    if (Hive.isBoxOpen('bloodwork_entries')) {
+      await Hive.box<Map>('bloodwork_entries').flush();
     }
   }
 
