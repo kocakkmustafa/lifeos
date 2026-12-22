@@ -13852,7 +13852,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
         'تمارين مقاومة تدريجية 2-3 مرات أسبوعيًا بحمل ≥70% من 1RM لكل المجموعات العضلية الكبرى. استمر 48 أسبوعًا على الأقل، مع 1.2-1.6 g/kg من البروتين يوميًا.',
     'perimenopause_resistance.duration': 'مرتان إلى ثلاث × 48 أسبوعًا فأكثر',
     'perimenopause_resistance.item.0.detail': '≥70% 1RM، زيادة متدرجة',
-    'perimenopause_resistance.item.0.name': 'الحمل',
+    'perimenopause_resistance.item.0.name': 'الوزن',
     'perimenopause_resistance.item.1.detail':
         '2-3 أيام أسبوعيًا ·جميع المجموعات الرئيسية',
     'perimenopause_resistance.item.1.name': 'التكرار',
@@ -13863,7 +13863,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'perimenopause_resistance.item.4.detail':
         'مع هشاشة العظام أو مشكلات المفاصل، ابدأ بشدة أقل. مع هشاشة عظام غير مشخّصة أو اشتباه هشاشة بنيوية، أجري فحص DEXA قبل البدء بـ≥70% 1RM. ومع ضغط غير مضبوط أو مرض قلبي، يجب تكييف البرنامج بإشراف طبي.',
     'perimenopause_resistance.item.4.name': 'تنبيه',
-    'perimenopause_resistance.rationale': 'تزيد الحمل تدريجيًا.',
+    'perimenopause_resistance.rationale': 'تزيد الأوزان تدريجيًا.',
     'perimenopause_resistance.subtitle': 'قوة تدريجية · 2-3× أسبوعيًا',
     'perimenopause_resistance.title': 'تمارين المقاومة قبل انقطاع الطمث',
     'period_ginger.description':
