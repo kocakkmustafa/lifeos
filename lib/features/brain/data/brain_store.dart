@@ -8,6 +8,8 @@ import 'package:lifeos/core/storage/record_erasure_hook.dart';
 import 'package:lifeos/features/finance/domain/finance_owner_guard.dart';
 import 'package:lifeos/features/finance/domain/finance_owner_scope.dart';
 
+import 'package:lifeos/features/brain/data/brain_id_scope.dart';
+import 'package:lifeos/features/brain/data/brain_owner_view.dart';
 import 'package:lifeos/features/brain/data/in_memory_brain_repository.dart';
 import 'package:lifeos/features/brain/data/in_memory_semantic_index.dart';
 import 'package:lifeos/features/brain/domain/brain_repository.dart';
@@ -64,6 +66,11 @@ final class BrainStore {
       deletesUnclaimed: deletesUnclaimed,
     );
   }
+
+  static BrainPhysicalLookup lookupOf(BrainRepository repository) =>
+      repository is BrainPhysicalLookup
+      ? repository as BrainPhysicalLookup
+      : throw UnsupportedError('Owner-scoped brain ids unavailable');
 
   final BrainRepository _repository;
   final SemanticIndex _index;
@@ -151,7 +158,7 @@ final class BrainStore {
   ///
   /// With the store's `deletesUnclaimed` rule: the device's first owner is leaving while the legacy
   /// decision was "nobody": the unclaimed old cells go too (nobody else can
-  /// ever see them).
+  /// ever see them). Rows are matched by stamp, whatever form their id has.
   Future<int> purgeOwner(String ownerRef) {
     final claimant = _legacyClaimant?.call(ownerRef);
     final includeUnclaimed = _deletesUnclaimed?.call(ownerRef) ?? false;
@@ -161,25 +168,36 @@ final class BrainStore {
           BrainCellOwnership.stampOf(cell) == ownerRef ||
           (BrainCellOwnership.isLegacyClaimable(cell) &&
               (claimant == ownerRef || includeUnclaimed)),
+      // Edges of this owner that never got their cells.
+      after: () => lookupOf(
+        _repository,
+      ).removeEdgesWithPrefix(BrainIdScope.prefixOf(ownerRef)),
     );
   }
 
-  Future<int> _purge(String ownerRef, bool Function(Cell) owned) async {
+  Future<int> _purge(
+    String ownerRef,
+    bool Function(Cell) owned, {
+    Future<void> Function()? after,
+  }) async {
     if (_disposed) throw const BrainOperationCancelled();
     if (ownerRef.isEmpty) throw ArgumentError.value(ownerRef, 'ownerRef');
     final finished = Completer<void>();
     _active.add(finished);
     try {
-      var removed = 0;
-      for (final cell in await _repository.queryCells()) {
-        if (owned(cell)) {
-          await _repository.removeCell(cell.id);
-          await _index.remove(cell.id);
-          removed++;
+      return await _serial(() async {
+        var removed = 0;
+        for (final cell in await _repository.queryCells()) {
+          if (owned(cell)) {
+            await _repository.removeCell(cell.id);
+            await _index.remove(cell.id);
+            removed++;
+          }
         }
-      }
-      await _purgeOrphanVectors();
-      return removed;
+        await after?.call();
+        await _purgeOrphanVectors();
+        return removed;
+      });
     } finally {
       _active.remove(finished);
       finished.complete();
@@ -291,6 +309,23 @@ final class BrainSession {
 
   Future<T> _run<T>(Future<T> Function() action) => _store._run(this, action);
 
+  BrainOwnerView _view() => BrainOwnerView(
+    _store._repository,
+    _financeOwnerRef,
+    _store._legacyClaimant?.call(_financeOwnerRef),
+    checkCurrent,
+  );
+
+  /// A slot without a cell row may still hold a vector whose own removal
+  /// failed: it is nobody's and must not become the new cell's vector.
+  Future<void> _dropStaleVector(BrainOwnerView view, String slot) async {
+    if (await view.row(slot) != null) return;
+    try {
+      await _store._index.remove(slot);
+    } catch (_) {}
+    checkCurrent();
+  }
+
   /// Like [_run], one write at a time across all sessions of the store.
   Future<T> _write<T>(Future<T> Function() action) => _run(
     () => _store._serial(() {
@@ -363,38 +398,21 @@ final class _SessionRepository
 
   @override
   Future<void> upsertCell(Cell cell) => session._write(() async {
-    if (!BrainFinanceOwnership.isFinanceCell(cell)) {
-      final stamp = cell.data[BrainCellOwnership.ownerKey];
-      if (stamp != null && stamp != _owner) {
-        throw const FinanceOwnerMutationDenied();
-      }
-      // Ids are device-wide primary keys: never replace a row this session
-      // cannot see (another owner's, or an unclaimed old one).
-      final existing = await _repo.cellById(cell.id);
-      session.checkCurrent();
-      if (existing != null && !_visible(existing)) {
-        throw const FinanceOwnerMutationDenied();
-      }
-      return _repo.upsertCell(
-        cell.copyWith(
-          data: {...cell.data, BrainCellOwnership.ownerKey: _owner},
-        ),
-      );
-    }
-    final stamped = cell.data[BrainFinanceOwnership.financeOwnerKey];
-    if (stamped != null && stamped != _owner) {
+    final finance = BrainFinanceOwnership.isFinanceCell(cell);
+    final key = finance
+        ? BrainFinanceOwnership.financeOwnerKey
+        : BrainCellOwnership.ownerKey;
+    final stamp = cell.data[key];
+    if (stamp != null && stamp != _owner) {
       throw const FinanceOwnerMutationDenied();
     }
-    // Never overwrite another owner's or an unclaimed cell with the same ID.
-    final existing = await _repo.cellById(cell.id);
-    session.checkCurrent();
-    if (existing != null && !_visible(existing)) {
-      throw const FinanceOwnerMutationDenied();
-    }
+    // Ids are device-wide primary keys: the slot is never one whose row this
+    // session cannot see (another owner's, or an unclaimed old one).
+    final view = session._view();
+    final slot = await view.cellSlot(cell.id, denyForeign: finance);
+    await session._dropStaleVector(view, slot);
     return _repo.upsertCell(
-      cell.copyWith(
-        data: {...cell.data, BrainFinanceOwnership.financeOwnerKey: _owner},
-      ),
+      cell.withId(slot).copyWith(data: {...cell.data, key: _owner}),
     );
   });
   @override
@@ -410,14 +428,14 @@ final class _SessionRepository
   });
   @override
   Future<Cell?> cellById(String id) => session._run(() async {
-    final cell = await _repo.cellById(id);
-    return _visible(cell) ? cell : null;
+    final view = session._view();
+    final cell = await view.current(id);
+    return cell == null ? null : view.toLogical(cell);
   });
   @override
   Future<int> cellCount() => session._run(() async {
-    final claimant = _claimant;
     final cells = await _repo.queryCells();
-    return cells.where((c) => _visible(c, claimant)).length;
+    return (await session._view().visible(cells)).length;
   });
   @override
   Future<void> removeCell(String id) =>
@@ -434,23 +452,24 @@ final class _SessionRepository
   Future<void> _removeUnguarded(String id) async {
     var removed = false;
     try {
-      await session._run(() async {
-        final cell = await _repo.cellById(id);
-        session.checkCurrent();
-        // Missing, unclaimed and foreign finance cells: the same no-op.
-        if (!_visible(cell)) return;
-        await _repo.removeCell(id);
-        removed = true;
-        // Same lease as the delete: the vector is derived from this
-        // cell, so it goes even if the lease is cancelled right after
-        // (raw store index: no session check, id-scoped, idempotent).
-        try {
-          await session._store._index.remove(id);
-        } catch (_) {}
+      await session._write(() async {
+        // Missing, unclaimed and foreign cells: the same no-op. An old row
+        // shadowed by the current one goes too, or it would reappear.
+        for (final cell in await session._view().forms(id)) {
+          await _repo.removeCell(cell.id);
+          removed = true;
+          // Same lease as the delete: the vector is derived from this
+          // cell, so it goes even if the lease is cancelled right after
+          // (raw store index: no session check, id-scoped, idempotent).
+          try {
+            await session._store._index.remove(cell.id);
+          } catch (_) {}
+        }
       });
     } finally {
       // Removal happened: erased runs in every case (a lease cancelled
-      // after the delete must not leave the inverse for Recovery).
+      // after the delete must not leave the inverse for Recovery). Hook and
+      // record lock both use the logical id: it is the one callers lock.
       if (removed) await RecordErasureHook.erased(id);
     }
   }
@@ -470,8 +489,8 @@ final class _SessionRepository
       since: since,
       until: until,
     );
-    final claimant = _claimant;
-    return cells.where((c) => _visible(c, claimant)).toList();
+    final view = session._view();
+    return (await view.visible(cells)).map(view.toLogical).toList();
   });
   @override
   Future<List<Edge>> edgesOf(String cellId, {EdgeType? type}) =>
@@ -509,29 +528,27 @@ final class _SessionIndex implements SemanticIndex {
   final BrainSession session;
   SemanticIndex get _index => session._store._index;
 
-  bool _sees(Cell? cell) =>
-      cell != null &&
-      BrainCellOwnership.visibleTo(
-        cell,
-        session._financeOwnerRef,
-        session._store._legacyClaimant?.call(session._financeOwnerRef),
-      );
-
   /// Only a cell this session sees may get a vector; the cell row is always
   /// written before its vector, so the owner's own flow is unchanged.
   @override
   Future<void> put(String cellId, List<double> vector) =>
-      session._run(() async {
-        final cell = await session._store._repository.cellById(cellId);
-        if (_sees(cell)) await _index.put(cellId, vector);
+      session._write(() async {
+        final cell = await session._view().current(cellId);
+        if (cell != null) await _index.put(cell.id, vector);
       });
 
   /// A vector of a cell another account owns is left alone. A vector with no
   /// cell row is an orphan (nobody's) and may be dropped.
   @override
-  Future<void> remove(String cellId) => session._run(() async {
-    final cell = await session._store._repository.cellById(cellId);
-    if (cell == null || _sees(cell)) await _index.remove(cellId);
+  Future<void> remove(String cellId) => session._write(() async {
+    final view = session._view();
+    for (final slot in {
+      view.scoped(cellId),
+      if (!BrainIdScope.looksScoped(cellId)) cellId,
+    }) {
+      final cell = await view.row(slot);
+      if (cell == null || view.sees(cell)) await _index.remove(slot);
+    }
   });
 
   @override
@@ -541,11 +558,12 @@ final class _SessionIndex implements SemanticIndex {
   });
 
   Future<int> _countSeen(EnumerableSemanticIndex index) async {
-    var count = 0;
+    final view = session._view();
+    final rows = <Cell>[];
     for (final id in await index.vectorIds()) {
-      if (_sees(await session._store._repository.cellById(id))) count++;
+      if (await view.row(id) case final cell?) rows.add(cell);
     }
-    return count;
+    return (await view.visible(rows)).length;
   }
 
   /// Hidden finance cells are removed from candidates; the index is asked
@@ -553,9 +571,7 @@ final class _SessionIndex implements SemanticIndex {
   @override
   Future<List<ScoredId>> nearest(List<double> query, {int k = 8}) =>
       session._run(() async {
-        final repo = session._store._repository;
-        final owner = session._financeOwnerRef;
-        final claimant = session._store._legacyClaimant?.call(owner);
+        final view = session._view();
         // The raw index knows no owner, so its top candidates may all belong
         // to other accounts (or be orphans). Widen the request until [k]
         // visible results are found or the index has no more candidates:
@@ -564,16 +580,19 @@ final class _SessionIndex implements SemanticIndex {
         var want = k * 3 + 8;
         while (true) {
           final candidates = await _index.nearest(query, k: want);
-          final visible = <ScoredId>[];
+          final rows = <Cell>[];
           for (final candidate in candidates) {
-            final cell = await repo.cellById(candidate.id);
-            if (cell == null ||
-                !BrainCellOwnership.visibleTo(cell, owner, claimant)) {
-              continue;
-            }
-            visible.add(candidate);
-            if (visible.length == k) break;
+            if (await view.row(candidate.id) case final cell?) rows.add(cell);
           }
+          final seen = {for (final cell in await view.visible(rows)) cell.id};
+          final visible = [
+            for (final candidate in candidates)
+              if (seen.contains(candidate.id))
+                ScoredId(
+                  BrainIdScope.logical(view.owner, candidate.id),
+                  candidate.score,
+                ),
+          ].take(k).toList();
           if (visible.length == k || candidates.length < want) return visible;
           want *= 2;
         }
