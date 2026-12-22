@@ -39,7 +39,17 @@ void main(List<String> args) async {
     if (!_wanted(input)) return;
     await FlutterRustBridgeNativeAssetsBuilder(
       cratePath: 'crate',
+      extraCargoBuildArgs: const ['--locked'],
       extraCargoEnvironmentVariables: _androidPageSizeEnv(input.config.code),
     ).run(input: input, output: output);
+    // Paket yalnız kaynak dosyaları bildirir; bunlar değişince de yeniden derlensin.
+    output.dependencies.addAll([
+      for (final file in const [
+        'Cargo.toml',
+        'Cargo.lock',
+        'rust-toolchain.toml',
+      ])
+        input.packageRoot.resolve('crate/$file'),
+    ]);
   });
 }

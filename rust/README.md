@@ -22,7 +22,7 @@ cd rust && dart test                                 # köprü + hata testleri
 ## Kurallar
 - Üretilmiş kod değişmeden commit'lenmez: `generate` sonrası `git diff` boş olmalıdır.
 - `panic = "abort"` YOK: panik Dart istisnasına döner (`crate/tests/gate.rs` ayarı denetler).
-- Bir işlevin sonucu değişip imzası aynı kalırsa `Cargo.toml` sürümü ile `kRustCoreVersion` birlikte artar; imza değişikliğini köprünün içerik özeti yakalar.
+- Bir işlevin sonucu, imzası ya da taşıdığı tür değişirse `Cargo.toml` sürümü ile `kRustCoreVersion` birlikte artar. Köprünün içerik özeti yalnız işlev adlarını kapsar (codegen 2.13.0); eklenen, silinen ya da adı değişen işlevi yakalar.
 - Sır, ağ, dosya erişimi ve yan etki yok; işlevler saf. Denetim: `crate/clippy.toml` ve `crate/tests/gate.rs`.
 - Hedefe bağlı kod (`#[cfg(target_os = …)]`) kendi kaynağımızda yok; kapı düşürür.
 - Yeni gönderilen bağımlılık `crate/deny-shipped.toml` listesine bilerek eklenir.

@@ -8,11 +8,12 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lifeos/core/services/app_health_logger.dart';
 import 'package:lifeos/core/storage/backup_lifecycle.dart';
+import 'package:lifeos/core/storage/hive_service.dart';
 import 'package:lifeos_rust/lifeos_rust.dart';
 
 /// `version` in `rust/crate/Cargo.toml` (kept equal by `rust/crate/tests/gate.rs`).
-/// Raise both when a Rust result changes while the bridge functions stay the same;
-/// a changed function is found by the bridge's own content hash.
+/// Raise both when a bridge function changes its result, its signature or a type
+/// it carries. The bridge's own content hash covers the function names only.
 const String kRustCoreVersion = '0.1.0';
 
 enum RustCoreState {
@@ -69,6 +70,8 @@ class RustCore {
 
   /// The result of [rust] when the core is ready. The result of [dart] when it
   /// is not, or when [rust] throws (a Rust panic arrives as an exception).
+  /// Only for synchronous bridge functions: a later error of a `Future` would
+  /// pass by unseen.
   T use<T>({required T Function() rust, required T Function() dart}) {
     if (_state != RustCoreState.ready) return dart();
     try {
@@ -157,8 +160,11 @@ class RustCoreException implements Exception {
 /// it returns, so a hanging library would freeze the screen even from a helper
 /// isolate (measured: 4.3 s for a library that needs 4 s). A call through FFI
 /// does not.
+///
+/// Returns whether the system loaded it, for the test only: a refusal here must
+/// not switch off a library that the bridge could still open.
 @visibleForTesting
-void preloadLibrary(String library) {
+bool preloadLibrary(String library) {
   final process = DynamicLibrary.process();
   final malloc = process
       .lookupFunction<
@@ -178,20 +184,44 @@ void preloadLibrary(String library) {
   const lazy = 1; // RTLD_LAZY, the same value on iOS, Android, macOS and Linux
   final path = utf8.encode(library);
   final name = malloc(path.length + 1);
-  if (name == nullptr) return;
+  if (name == nullptr) return false;
   name.asTypedList(path.length + 1)
     ..setAll(0, path)
     ..[path.length] = 0;
-  dlopen(name, lazy);
+  final handle = dlopen(name, lazy);
   free(name);
+  return handle != nullptr;
 }
 
-final rustCoreProvider = Provider<RustCore>(
-  (ref) => RustCore(
+/// How often a waiting reason looks whether the health log is open.
+const Duration kRustCoreLogRetry = Duration(seconds: 1);
+
+/// The core starts while the storage is still closed, and a closed health log
+/// drops entries without a word. A reason therefore waits until it can be kept.
+final rustCoreProvider = Provider<RustCore>((ref) {
+  final waiting = <String>[];
+  Timer? timer;
+
+  void flush() {
+    // Do not write into, or create, a log that is being erased.
+    if (!HiveService.isInitialized || BackupLifecycle.isWiping) return;
+    timer?.cancel();
+    timer = null;
+    final logger = ref.read(appHealthLoggerProvider);
+    for (final message in waiting) {
+      logger.logWarn('rust_core', message);
+    }
+    waiting.clear();
+  }
+
+  ref.onDispose(() => timer?.cancel());
+  return RustCore(
     log: (message) {
-      // Do not write into, or create, a log that is being erased.
-      if (BackupLifecycle.isWiping) return;
-      ref.read(appHealthLoggerProvider).logWarn('rust_core', message);
+      waiting.add(message);
+      flush();
+      if (waiting.isNotEmpty) {
+        timer ??= Timer.periodic(kRustCoreLogRetry, (_) => flush());
+      }
     },
-  ),
-);
+  );
+});
