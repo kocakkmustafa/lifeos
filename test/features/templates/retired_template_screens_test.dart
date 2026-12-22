@@ -111,7 +111,7 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(find.text('Magnezyum Takibi'), findsOneWidget);
-    expect(find.text('Kullanıyorsan kendi miktarını yaz'), findsOneWidget);
+    expect(find.text('Yalnızca zaten kullanıyorsan'), findsOneWidget);
     expect(find.text('Doktoruna ya da eczacına danış'), findsOneWidget);
     expect(find.text(tr.templatesUseCta), findsOneWidget);
 
@@ -119,7 +119,7 @@ void main() {
       _app(const TemplatePlayerScreen(templateId: 'magnesium')),
     );
     await tester.pumpAndSettle();
-    expect(find.text('Kullanıyorsan kendi miktarını yaz'), findsOneWidget);
+    expect(find.text('Yalnızca zaten kullanıyorsan'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
