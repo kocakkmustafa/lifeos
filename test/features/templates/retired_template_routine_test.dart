@@ -74,4 +74,26 @@ void main() {
     expect(source['templateRationale'], 'Eski gerekçe: 750-2000 mg/gün');
     expect(source['dose'], '750-2000mg');
   });
+
+  test('a program day never turns a retired template into a routine', () async {
+    final db = AppDatabase.forTesting(NativeDatabase.memory());
+    addTearDown(db.close);
+    final programs = ProgramsRepository(db);
+    await programs.seedDefaultsIfEmpty();
+    await db.customStatement(
+      'UPDATE program_days SET suggested_template_ids = ? '
+      "WHERE program_id = 'seed.habit-formation-66' AND day_number = 1",
+      [
+        jsonEncode(['period_ginger', 'tiny_habits']),
+      ],
+    );
+    final created = await programs.activateSuggestedTemplates(
+      programId: 'seed.habit-formation-66',
+      dayNumber: 1,
+      routineRepository: RoutineRepository(db),
+    );
+    expect(created, 1);
+    final routine = (await db.select(db.routines).get()).single;
+    expect(routine.metadataJson, contains('tiny_habits'));
+  });
 }
