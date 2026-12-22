@@ -1,0 +1,351 @@
+{
+  "format": "What a captured sentence means as a record (L2-036). said[]: the sentence, said at the local time `now` with the offset `nowOffsetMinutes`, becomes exactly the text `record`, and that record is editable. wrong[]: records that a wrong reading would make; both cores refuse them with `violations`. Read by test/domain/registry/capture_meaning_test.dart and rust/crate/src/registry/tests.rs.",
+  "nowMs": 1800000000000,
+  "said": [
+    {
+      "name": "yesterday_at_midnight",
+      "said": "dün 50 TL market",
+      "now": "2026-12-22T00:00:00",
+      "nowOffsetMinutes": 180,
+      "record": "{\"id\":\"11111111-1111-4111-8111-111111111111\",\"ownerRef\":\"guest\",\"kind\":\"movement\",\"kindVersion\":1,\"occurredAt\":1797800400000,\"recordedAt\":1797886800000,\"localDay\":\"2026-12-21\",\"utcOffsetMinutes\":180,\"source\":\"userStated\",\"revision\":1,\"deletedAt\":null,\"visible\":true,\"group\":null,\"payload\":{\"amountMinor\":5000,\"currency\":\"TRY\",\"direction\":\"out\"}}"
+    },
+    {
+      "name": "yesterday_last_second",
+      "said": "dün 50 TL market",
+      "now": "2026-12-22T23:59:59",
+      "nowOffsetMinutes": 180,
+      "record": "{\"id\":\"11111111-1111-4111-8111-111111111111\",\"ownerRef\":\"guest\",\"kind\":\"movement\",\"kindVersion\":1,\"occurredAt\":1797800400000,\"recordedAt\":1797973199000,\"localDay\":\"2026-12-21\",\"utcOffsetMinutes\":180,\"source\":\"userStated\",\"revision\":1,\"deletedAt\":null,\"visible\":true,\"group\":null,\"payload\":{\"amountMinor\":5000,\"currency\":\"TRY\",\"direction\":\"out\"}}"
+    },
+    {
+      "name": "today_at_midnight",
+      "said": "50 TL market",
+      "now": "2026-12-22T00:00:00",
+      "nowOffsetMinutes": 180,
+      "record": "{\"id\":\"11111111-1111-4111-8111-111111111111\",\"ownerRef\":\"guest\",\"kind\":\"movement\",\"kindVersion\":1,\"occurredAt\":1797886800000,\"recordedAt\":1797886800000,\"localDay\":\"2026-12-22\",\"utcOffsetMinutes\":180,\"source\":\"userStated\",\"revision\":1,\"deletedAt\":null,\"visible\":true,\"group\":null,\"payload\":{\"amountMinor\":5000,\"currency\":\"TRY\",\"direction\":\"out\"}}"
+    },
+    {
+      "name": "today_last_second",
+      "said": "50 TL market",
+      "now": "2026-12-22T23:59:59",
+      "nowOffsetMinutes": 180,
+      "record": "{\"id\":\"11111111-1111-4111-8111-111111111111\",\"ownerRef\":\"guest\",\"kind\":\"movement\",\"kindVersion\":1,\"occurredAt\":1797886800000,\"recordedAt\":1797973199000,\"localDay\":\"2026-12-22\",\"utcOffsetMinutes\":180,\"source\":\"userStated\",\"revision\":1,\"deletedAt\":null,\"visible\":true,\"group\":null,\"payload\":{\"amountMinor\":5000,\"currency\":\"TRY\",\"direction\":\"out\"}}"
+    },
+    {
+      "name": "yesterday_over_new_year",
+      "said": "dün 50 TL market",
+      "now": "2027-01-01T00:00:01",
+      "nowOffsetMinutes": 180,
+      "record": "{\"id\":\"11111111-1111-4111-8111-111111111111\",\"ownerRef\":\"guest\",\"kind\":\"movement\",\"kindVersion\":1,\"occurredAt\":1798664400000,\"recordedAt\":1798750801000,\"localDay\":\"2026-12-31\",\"utcOffsetMinutes\":180,\"source\":\"userStated\",\"revision\":1,\"deletedAt\":null,\"visible\":true,\"group\":null,\"payload\":{\"amountMinor\":5000,\"currency\":\"TRY\",\"direction\":\"out\"}}"
+    },
+    {
+      "name": "yesterday_is_leap_day",
+      "said": "dün 50 TL market",
+      "now": "2024-03-01T00:05:00",
+      "nowOffsetMinutes": 180,
+      "record": "{\"id\":\"11111111-1111-4111-8111-111111111111\",\"ownerRef\":\"guest\",\"kind\":\"movement\",\"kindVersion\":1,\"occurredAt\":1709154000000,\"recordedAt\":1709240700000,\"localDay\":\"2024-02-29\",\"utcOffsetMinutes\":180,\"source\":\"userStated\",\"revision\":1,\"deletedAt\":null,\"visible\":true,\"group\":null,\"payload\":{\"amountMinor\":5000,\"currency\":\"TRY\",\"direction\":\"out\"}}"
+    },
+    {
+      "name": "last_night_after_midnight",
+      "said": "dün gece 7 saat uyudum",
+      "now": "2026-12-22T00:01:00",
+      "nowOffsetMinutes": 180,
+      "record": "{\"id\":\"11111111-1111-4111-8111-111111111111\",\"ownerRef\":\"guest\",\"kind\":\"measurement\",\"kindVersion\":1,\"occurredAt\":1797886800000,\"recordedAt\":1797886860000,\"localDay\":\"2026-12-22\",\"utcOffsetMinutes\":180,\"source\":\"userStated\",\"revision\":1,\"deletedAt\":null,\"visible\":true,\"group\":null,\"payload\":{\"metric\":\"sleep_hours\",\"unit\":\"h\",\"value\":7}}"
+    },
+    {
+      "name": "berlin_short_day",
+      "said": "dün su 500 ml",
+      "now": "2026-03-30T00:30:00",
+      "nowOffsetMinutes": 120,
+      "record": "{\"id\":\"11111111-1111-4111-8111-111111111111\",\"ownerRef\":\"guest\",\"kind\":\"measurement\",\"kindVersion\":1,\"occurredAt\":1774738800000,\"recordedAt\":1774823400000,\"localDay\":\"2026-03-29\",\"utcOffsetMinutes\":60,\"source\":\"userStated\",\"revision\":1,\"deletedAt\":null,\"visible\":true,\"group\":null,\"payload\":{\"metric\":\"water_ml\",\"unit\":\"ml\",\"value\":500}}"
+    },
+    {
+      "name": "berlin_long_day",
+      "said": "dün su 500 ml",
+      "now": "2026-10-26T00:30:00",
+      "nowOffsetMinutes": 60,
+      "record": "{\"id\":\"11111111-1111-4111-8111-111111111111\",\"ownerRef\":\"guest\",\"kind\":\"measurement\",\"kindVersion\":1,\"occurredAt\":1792879200000,\"recordedAt\":1792971000000,\"localDay\":\"2026-10-25\",\"utcOffsetMinutes\":120,\"source\":\"userStated\",\"revision\":1,\"deletedAt\":null,\"visible\":true,\"group\":null,\"payload\":{\"metric\":\"water_ml\",\"unit\":\"ml\",\"value\":500}}"
+    },
+    {
+      "name": "new_york_short_day",
+      "said": "dün su 500 ml",
+      "now": "2026-03-09T00:30:00",
+      "nowOffsetMinutes": -240,
+      "record": "{\"id\":\"11111111-1111-4111-8111-111111111111\",\"ownerRef\":\"guest\",\"kind\":\"measurement\",\"kindVersion\":1,\"occurredAt\":1772946000000,\"recordedAt\":1773030600000,\"localDay\":\"2026-03-08\",\"utcOffsetMinutes\":-300,\"source\":\"userStated\",\"revision\":1,\"deletedAt\":null,\"visible\":true,\"group\":null,\"payload\":{\"metric\":\"water_ml\",\"unit\":\"ml\",\"value\":500}}"
+    },
+    {
+      "name": "new_york_long_day",
+      "said": "dün su 500 ml",
+      "now": "2026-11-02T23:30:00",
+      "nowOffsetMinutes": -300,
+      "record": "{\"id\":\"11111111-1111-4111-8111-111111111111\",\"ownerRef\":\"guest\",\"kind\":\"measurement\",\"kindVersion\":1,\"occurredAt\":1793505600000,\"recordedAt\":1793680200000,\"localDay\":\"2026-11-01\",\"utcOffsetMinutes\":-240,\"source\":\"userStated\",\"revision\":1,\"deletedAt\":null,\"visible\":true,\"group\":null,\"payload\":{\"metric\":\"water_ml\",\"unit\":\"ml\",\"value\":500}}"
+    },
+    {
+      "name": "cairo_day_without_midnight",
+      "said": "dün su 500 ml",
+      "now": "2026-04-25T00:30:00",
+      "nowOffsetMinutes": 180,
+      "record": "{\"id\":\"11111111-1111-4111-8111-111111111111\",\"ownerRef\":\"guest\",\"kind\":\"measurement\",\"kindVersion\":1,\"occurredAt\":1776981600000,\"recordedAt\":1777066200000,\"localDay\":\"2026-04-24\",\"utcOffsetMinutes\":120,\"source\":\"userStated\",\"revision\":1,\"deletedAt\":null,\"visible\":true,\"group\":null,\"payload\":{\"metric\":\"water_ml\",\"unit\":\"ml\",\"value\":500}}"
+    },
+    {
+      "name": "cairo_long_day",
+      "said": "dün su 500 ml",
+      "now": "2026-10-30T00:30:00",
+      "nowOffsetMinutes": 120,
+      "record": "{\"id\":\"11111111-1111-4111-8111-111111111111\",\"ownerRef\":\"guest\",\"kind\":\"measurement\",\"kindVersion\":1,\"occurredAt\":1793221200000,\"recordedAt\":1793313000000,\"localDay\":\"2026-10-29\",\"utcOffsetMinutes\":180,\"source\":\"userStated\",\"revision\":1,\"deletedAt\":null,\"visible\":true,\"group\":null,\"payload\":{\"metric\":\"water_ml\",\"unit\":\"ml\",\"value\":500}}"
+    },
+    {
+      "name": "grouped_amount",
+      "said": "1.500 TL market",
+      "now": "2026-12-22T12:00:00",
+      "nowOffsetMinutes": 180,
+      "record": "{\"id\":\"11111111-1111-4111-8111-111111111111\",\"ownerRef\":\"guest\",\"kind\":\"movement\",\"kindVersion\":1,\"occurredAt\":1797886800000,\"recordedAt\":1797930000000,\"localDay\":\"2026-12-22\",\"utcOffsetMinutes\":180,\"source\":\"userStated\",\"revision\":1,\"deletedAt\":null,\"visible\":true,\"group\":null,\"payload\":{\"amountMinor\":150000,\"currency\":\"TRY\",\"direction\":\"out\"}}"
+    },
+    {
+      "name": "income",
+      "said": "maaş 5000 TL",
+      "now": "2026-12-22T12:00:00",
+      "nowOffsetMinutes": 180,
+      "record": "{\"id\":\"11111111-1111-4111-8111-111111111111\",\"ownerRef\":\"guest\",\"kind\":\"movement\",\"kindVersion\":1,\"occurredAt\":1797886800000,\"recordedAt\":1797930000000,\"localDay\":\"2026-12-22\",\"utcOffsetMinutes\":180,\"source\":\"userStated\",\"revision\":1,\"deletedAt\":null,\"visible\":true,\"group\":null,\"payload\":{\"amountMinor\":500000,\"currency\":\"TRY\",\"direction\":\"in\"}}"
+    },
+    {
+      "name": "fraction",
+      "said": "7,5 saat uyudum",
+      "now": "2026-12-22T12:00:00",
+      "nowOffsetMinutes": 180,
+      "record": "{\"id\":\"11111111-1111-4111-8111-111111111111\",\"ownerRef\":\"guest\",\"kind\":\"measurement\",\"kindVersion\":1,\"occurredAt\":1797886800000,\"recordedAt\":1797930000000,\"localDay\":\"2026-12-22\",\"utcOffsetMinutes\":180,\"source\":\"userStated\",\"revision\":1,\"deletedAt\":null,\"visible\":true,\"group\":null,\"payload\":{\"metric\":\"sleep_hours\",\"unit\":\"h\",\"value\":7.5}}"
+    },
+    {
+      "name": "steps",
+      "said": "5000 adım",
+      "now": "2026-12-22T12:00:00",
+      "nowOffsetMinutes": 180,
+      "record": "{\"id\":\"11111111-1111-4111-8111-111111111111\",\"ownerRef\":\"guest\",\"kind\":\"measurement\",\"kindVersion\":1,\"occurredAt\":1797886800000,\"recordedAt\":1797930000000,\"localDay\":\"2026-12-22\",\"utcOffsetMinutes\":180,\"source\":\"userStated\",\"revision\":1,\"deletedAt\":null,\"visible\":true,\"group\":null,\"payload\":{\"metric\":\"steps\",\"unit\":\"count\",\"value\":5000}}"
+    },
+    {
+      "name": "workout",
+      "said": "30 dk koşu",
+      "now": "2026-12-22T12:00:00",
+      "nowOffsetMinutes": 180,
+      "record": "{\"id\":\"11111111-1111-4111-8111-111111111111\",\"ownerRef\":\"guest\",\"kind\":\"measurement\",\"kindVersion\":1,\"occurredAt\":1797886800000,\"recordedAt\":1797930000000,\"localDay\":\"2026-12-22\",\"utcOffsetMinutes\":180,\"source\":\"userStated\",\"revision\":1,\"deletedAt\":null,\"visible\":true,\"group\":null,\"payload\":{\"metric\":\"workout_minutes\",\"unit\":\"min\",\"value\":30}}"
+    },
+    {
+      "name": "mood",
+      "said": "mood 3",
+      "now": "2026-12-22T12:00:00",
+      "nowOffsetMinutes": 180,
+      "record": "{\"id\":\"11111111-1111-4111-8111-111111111111\",\"ownerRef\":\"guest\",\"kind\":\"measurement\",\"kindVersion\":1,\"occurredAt\":1797886800000,\"recordedAt\":1797930000000,\"localDay\":\"2026-12-22\",\"utcOffsetMinutes\":180,\"source\":\"userStated\",\"revision\":1,\"deletedAt\":null,\"visible\":true,\"group\":null,\"payload\":{\"metric\":\"mood_score\",\"unit\":\"score5\",\"value\":3}}"
+    },
+    {
+      "name": "coffee_without_number_is_one",
+      "said": "kahve",
+      "now": "2026-12-22T12:00:00",
+      "nowOffsetMinutes": 180,
+      "record": "{\"id\":\"11111111-1111-4111-8111-111111111111\",\"ownerRef\":\"guest\",\"kind\":\"measurement\",\"kindVersion\":1,\"occurredAt\":1797886800000,\"recordedAt\":1797930000000,\"localDay\":\"2026-12-22\",\"utcOffsetMinutes\":180,\"source\":\"userStated\",\"revision\":1,\"deletedAt\":null,\"visible\":true,\"group\":null,\"payload\":{\"metric\":\"caffeine_count\",\"unit\":\"count\",\"value\":1}}"
+    },
+    {
+      "name": "negative_expense",
+      "said": "-50 TL market",
+      "now": "2026-12-22T12:00:00",
+      "nowOffsetMinutes": 180,
+      "record": "{\"id\":\"11111111-1111-4111-8111-111111111111\",\"ownerRef\":\"guest\",\"kind\":\"capture_input\",\"kindVersion\":1,\"occurredAt\":1797886800000,\"recordedAt\":1797930000000,\"localDay\":\"2026-12-22\",\"utcOffsetMinutes\":180,\"source\":\"userStated\",\"revision\":1,\"deletedAt\":null,\"visible\":true,\"group\":null,\"payload\":{\"rawText\":\"-50 TL market\",\"channel\":\"text\"}}"
+    },
+    {
+      "name": "negative_expense_minus_sign",
+      "said": "market −50 TL",
+      "now": "2026-12-22T12:00:00",
+      "nowOffsetMinutes": 180,
+      "record": "{\"id\":\"11111111-1111-4111-8111-111111111111\",\"ownerRef\":\"guest\",\"kind\":\"capture_input\",\"kindVersion\":1,\"occurredAt\":1797886800000,\"recordedAt\":1797930000000,\"localDay\":\"2026-12-22\",\"utcOffsetMinutes\":180,\"source\":\"userStated\",\"revision\":1,\"deletedAt\":null,\"visible\":true,\"group\":null,\"payload\":{\"rawText\":\"market −50 TL\",\"channel\":\"text\"}}"
+    },
+    {
+      "name": "zero_expense",
+      "said": "market 0 TL",
+      "now": "2026-12-22T12:00:00",
+      "nowOffsetMinutes": 180,
+      "record": "{\"id\":\"11111111-1111-4111-8111-111111111111\",\"ownerRef\":\"guest\",\"kind\":\"capture_input\",\"kindVersion\":1,\"occurredAt\":1797886800000,\"recordedAt\":1797930000000,\"localDay\":\"2026-12-22\",\"utcOffsetMinutes\":180,\"source\":\"userStated\",\"revision\":1,\"deletedAt\":null,\"visible\":true,\"group\":null,\"payload\":{\"rawText\":\"market 0 TL\",\"channel\":\"text\"}}"
+    },
+    {
+      "name": "negative_income",
+      "said": "maaş -5000 TL",
+      "now": "2026-12-22T12:00:00",
+      "nowOffsetMinutes": 180,
+      "record": "{\"id\":\"11111111-1111-4111-8111-111111111111\",\"ownerRef\":\"guest\",\"kind\":\"capture_input\",\"kindVersion\":1,\"occurredAt\":1797886800000,\"recordedAt\":1797930000000,\"localDay\":\"2026-12-22\",\"utcOffsetMinutes\":180,\"source\":\"userStated\",\"revision\":1,\"deletedAt\":null,\"visible\":true,\"group\":null,\"payload\":{\"rawText\":\"maaş -5000 TL\",\"channel\":\"text\"}}"
+    },
+    {
+      "name": "negative_water",
+      "said": "su -500 ml",
+      "now": "2026-12-22T12:00:00",
+      "nowOffsetMinutes": 180,
+      "record": "{\"id\":\"11111111-1111-4111-8111-111111111111\",\"ownerRef\":\"guest\",\"kind\":\"capture_input\",\"kindVersion\":1,\"occurredAt\":1797886800000,\"recordedAt\":1797930000000,\"localDay\":\"2026-12-22\",\"utcOffsetMinutes\":180,\"source\":\"userStated\",\"revision\":1,\"deletedAt\":null,\"visible\":true,\"group\":null,\"payload\":{\"rawText\":\"su -500 ml\",\"channel\":\"text\"}}"
+    },
+    {
+      "name": "zero_water",
+      "said": "0 ml su içtim",
+      "now": "2026-12-22T12:00:00",
+      "nowOffsetMinutes": 180,
+      "record": "{\"id\":\"11111111-1111-4111-8111-111111111111\",\"ownerRef\":\"guest\",\"kind\":\"capture_input\",\"kindVersion\":1,\"occurredAt\":1797886800000,\"recordedAt\":1797930000000,\"localDay\":\"2026-12-22\",\"utcOffsetMinutes\":180,\"source\":\"userStated\",\"revision\":1,\"deletedAt\":null,\"visible\":true,\"group\":null,\"payload\":{\"rawText\":\"0 ml su içtim\",\"channel\":\"text\"}}"
+    },
+    {
+      "name": "negative_sleep",
+      "said": "-8 saat uyudum",
+      "now": "2026-12-22T12:00:00",
+      "nowOffsetMinutes": 180,
+      "record": "{\"id\":\"11111111-1111-4111-8111-111111111111\",\"ownerRef\":\"guest\",\"kind\":\"capture_input\",\"kindVersion\":1,\"occurredAt\":1797886800000,\"recordedAt\":1797930000000,\"localDay\":\"2026-12-22\",\"utcOffsetMinutes\":180,\"source\":\"userStated\",\"revision\":1,\"deletedAt\":null,\"visible\":true,\"group\":null,\"payload\":{\"rawText\":\"-8 saat uyudum\",\"channel\":\"text\"}}"
+    },
+    {
+      "name": "zero_sleep",
+      "said": "0 saat uyudum",
+      "now": "2026-12-22T12:00:00",
+      "nowOffsetMinutes": 180,
+      "record": "{\"id\":\"11111111-1111-4111-8111-111111111111\",\"ownerRef\":\"guest\",\"kind\":\"capture_input\",\"kindVersion\":1,\"occurredAt\":1797886800000,\"recordedAt\":1797930000000,\"localDay\":\"2026-12-22\",\"utcOffsetMinutes\":180,\"source\":\"userStated\",\"revision\":1,\"deletedAt\":null,\"visible\":true,\"group\":null,\"payload\":{\"rawText\":\"0 saat uyudum\",\"channel\":\"text\"}}"
+    },
+    {
+      "name": "negative_steps",
+      "said": "-500 adım",
+      "now": "2026-12-22T12:00:00",
+      "nowOffsetMinutes": 180,
+      "record": "{\"id\":\"11111111-1111-4111-8111-111111111111\",\"ownerRef\":\"guest\",\"kind\":\"capture_input\",\"kindVersion\":1,\"occurredAt\":1797886800000,\"recordedAt\":1797930000000,\"localDay\":\"2026-12-22\",\"utcOffsetMinutes\":180,\"source\":\"userStated\",\"revision\":1,\"deletedAt\":null,\"visible\":true,\"group\":null,\"payload\":{\"rawText\":\"-500 adım\",\"channel\":\"text\"}}"
+    },
+    {
+      "name": "negative_workout",
+      "said": "-30 dk koşu",
+      "now": "2026-12-22T12:00:00",
+      "nowOffsetMinutes": 180,
+      "record": "{\"id\":\"11111111-1111-4111-8111-111111111111\",\"ownerRef\":\"guest\",\"kind\":\"capture_input\",\"kindVersion\":1,\"occurredAt\":1797886800000,\"recordedAt\":1797930000000,\"localDay\":\"2026-12-22\",\"utcOffsetMinutes\":180,\"source\":\"userStated\",\"revision\":1,\"deletedAt\":null,\"visible\":true,\"group\":null,\"payload\":{\"rawText\":\"-30 dk koşu\",\"channel\":\"text\"}}"
+    },
+    {
+      "name": "negative_mood",
+      "said": "mood -3",
+      "now": "2026-12-22T12:00:00",
+      "nowOffsetMinutes": 180,
+      "record": "{\"id\":\"11111111-1111-4111-8111-111111111111\",\"ownerRef\":\"guest\",\"kind\":\"capture_input\",\"kindVersion\":1,\"occurredAt\":1797886800000,\"recordedAt\":1797930000000,\"localDay\":\"2026-12-22\",\"utcOffsetMinutes\":180,\"source\":\"userStated\",\"revision\":1,\"deletedAt\":null,\"visible\":true,\"group\":null,\"payload\":{\"rawText\":\"mood -3\",\"channel\":\"text\"}}"
+    },
+    {
+      "name": "zero_mood",
+      "said": "mood 0",
+      "now": "2026-12-22T12:00:00",
+      "nowOffsetMinutes": 180,
+      "record": "{\"id\":\"11111111-1111-4111-8111-111111111111\",\"ownerRef\":\"guest\",\"kind\":\"capture_input\",\"kindVersion\":1,\"occurredAt\":1797886800000,\"recordedAt\":1797930000000,\"localDay\":\"2026-12-22\",\"utcOffsetMinutes\":180,\"source\":\"userStated\",\"revision\":1,\"deletedAt\":null,\"visible\":true,\"group\":null,\"payload\":{\"rawText\":\"mood 0\",\"channel\":\"text\"}}"
+    },
+    {
+      "name": "negative_coffee",
+      "said": "-2 kahve",
+      "now": "2026-12-22T12:00:00",
+      "nowOffsetMinutes": 180,
+      "record": "{\"id\":\"11111111-1111-4111-8111-111111111111\",\"ownerRef\":\"guest\",\"kind\":\"capture_input\",\"kindVersion\":1,\"occurredAt\":1797886800000,\"recordedAt\":1797930000000,\"localDay\":\"2026-12-22\",\"utcOffsetMinutes\":180,\"source\":\"userStated\",\"revision\":1,\"deletedAt\":null,\"visible\":true,\"group\":null,\"payload\":{\"rawText\":\"-2 kahve\",\"channel\":\"text\"}}"
+    },
+    {
+      "name": "missing_water",
+      "said": "su içtim",
+      "now": "2026-12-22T12:00:00",
+      "nowOffsetMinutes": 180,
+      "record": "{\"id\":\"11111111-1111-4111-8111-111111111111\",\"ownerRef\":\"guest\",\"kind\":\"capture_input\",\"kindVersion\":1,\"occurredAt\":1797886800000,\"recordedAt\":1797930000000,\"localDay\":\"2026-12-22\",\"utcOffsetMinutes\":180,\"source\":\"userStated\",\"revision\":1,\"deletedAt\":null,\"visible\":true,\"group\":null,\"payload\":{\"rawText\":\"su içtim\",\"channel\":\"text\"}}"
+    },
+    {
+      "name": "missing_sleep",
+      "said": "uyudum",
+      "now": "2026-12-22T12:00:00",
+      "nowOffsetMinutes": 180,
+      "record": "{\"id\":\"11111111-1111-4111-8111-111111111111\",\"ownerRef\":\"guest\",\"kind\":\"capture_input\",\"kindVersion\":1,\"occurredAt\":1797886800000,\"recordedAt\":1797930000000,\"localDay\":\"2026-12-22\",\"utcOffsetMinutes\":180,\"source\":\"userStated\",\"revision\":1,\"deletedAt\":null,\"visible\":true,\"group\":null,\"payload\":{\"rawText\":\"uyudum\",\"channel\":\"text\"}}"
+    },
+    {
+      "name": "missing_workout",
+      "said": "koşu yaptım",
+      "now": "2026-12-22T12:00:00",
+      "nowOffsetMinutes": 180,
+      "record": "{\"id\":\"11111111-1111-4111-8111-111111111111\",\"ownerRef\":\"guest\",\"kind\":\"capture_input\",\"kindVersion\":1,\"occurredAt\":1797886800000,\"recordedAt\":1797930000000,\"localDay\":\"2026-12-22\",\"utcOffsetMinutes\":180,\"source\":\"userStated\",\"revision\":1,\"deletedAt\":null,\"visible\":true,\"group\":null,\"payload\":{\"rawText\":\"koşu yaptım\",\"channel\":\"text\"}}"
+    },
+    {
+      "name": "missing_expense",
+      "said": "market harcadım",
+      "now": "2026-12-22T12:00:00",
+      "nowOffsetMinutes": 180,
+      "record": "{\"id\":\"11111111-1111-4111-8111-111111111111\",\"ownerRef\":\"guest\",\"kind\":\"capture_input\",\"kindVersion\":1,\"occurredAt\":1797886800000,\"recordedAt\":1797930000000,\"localDay\":\"2026-12-22\",\"utcOffsetMinutes\":180,\"source\":\"userStated\",\"revision\":1,\"deletedAt\":null,\"visible\":true,\"group\":null,\"payload\":{\"rawText\":\"market harcadım\",\"channel\":\"text\"}}"
+    },
+    {
+      "name": "missing_income",
+      "said": "maaş yattı",
+      "now": "2026-12-22T12:00:00",
+      "nowOffsetMinutes": 180,
+      "record": "{\"id\":\"11111111-1111-4111-8111-111111111111\",\"ownerRef\":\"guest\",\"kind\":\"capture_input\",\"kindVersion\":1,\"occurredAt\":1797886800000,\"recordedAt\":1797930000000,\"localDay\":\"2026-12-22\",\"utcOffsetMinutes\":180,\"source\":\"userStated\",\"revision\":1,\"deletedAt\":null,\"visible\":true,\"group\":null,\"payload\":{\"rawText\":\"maaş yattı\",\"channel\":\"text\"}}"
+    },
+    {
+      "name": "two_amounts",
+      "said": "market 50 TL 70 TL",
+      "now": "2026-12-22T12:00:00",
+      "nowOffsetMinutes": 180,
+      "record": "{\"id\":\"11111111-1111-4111-8111-111111111111\",\"ownerRef\":\"guest\",\"kind\":\"capture_input\",\"kindVersion\":1,\"occurredAt\":1797886800000,\"recordedAt\":1797930000000,\"localDay\":\"2026-12-22\",\"utcOffsetMinutes\":180,\"source\":\"userStated\",\"revision\":1,\"deletedAt\":null,\"visible\":true,\"group\":null,\"payload\":{\"rawText\":\"market 50 TL 70 TL\",\"channel\":\"text\"}}"
+    },
+    {
+      "name": "split_number",
+      "said": "market 1 250 TL",
+      "now": "2026-12-22T12:00:00",
+      "nowOffsetMinutes": 180,
+      "record": "{\"id\":\"11111111-1111-4111-8111-111111111111\",\"ownerRef\":\"guest\",\"kind\":\"capture_input\",\"kindVersion\":1,\"occurredAt\":1797886800000,\"recordedAt\":1797930000000,\"localDay\":\"2026-12-22\",\"utcOffsetMinutes\":180,\"source\":\"userStated\",\"revision\":1,\"deletedAt\":null,\"visible\":true,\"group\":null,\"payload\":{\"rawText\":\"market 1 250 TL\",\"channel\":\"text\"}}"
+    },
+    {
+      "name": "negative_expense_yesterday",
+      "said": "dün -50 TL market",
+      "now": "2026-12-22T12:00:00",
+      "nowOffsetMinutes": 180,
+      "record": "{\"id\":\"11111111-1111-4111-8111-111111111111\",\"ownerRef\":\"guest\",\"kind\":\"capture_input\",\"kindVersion\":1,\"occurredAt\":1797800400000,\"recordedAt\":1797930000000,\"localDay\":\"2026-12-21\",\"utcOffsetMinutes\":180,\"source\":\"userStated\",\"revision\":1,\"deletedAt\":null,\"visible\":true,\"group\":null,\"payload\":{\"rawText\":\"dün -50 TL market\",\"channel\":\"text\"}}"
+    }
+  ],
+  "wrong": [
+    {
+      "name": "day_of_saying_instead_of_day_meant",
+      "record": "{\"id\":\"11111111-1111-4111-8111-111111111111\",\"ownerRef\":\"guest\",\"kind\":\"movement\",\"kindVersion\":1,\"occurredAt\":1797800400000,\"recordedAt\":1797886800000,\"localDay\":\"2026-12-22\",\"utcOffsetMinutes\":180,\"source\":\"userStated\",\"revision\":1,\"deletedAt\":null,\"visible\":true,\"group\":null,\"payload\":{\"amountMinor\":5000,\"currency\":\"TRY\",\"direction\":\"out\"}}",
+      "violations": [
+        "localDayMismatch"
+      ]
+    },
+    {
+      "name": "offset_of_today_after_clock_change",
+      "record": "{\"id\":\"11111111-1111-4111-8111-111111111111\",\"ownerRef\":\"guest\",\"kind\":\"measurement\",\"kindVersion\":1,\"occurredAt\":1792879200000,\"recordedAt\":1792971000000,\"localDay\":\"2026-10-25\",\"utcOffsetMinutes\":60,\"source\":\"userStated\",\"revision\":1,\"deletedAt\":null,\"visible\":true,\"group\":null,\"payload\":{\"metric\":\"water_ml\",\"unit\":\"ml\",\"value\":500}}",
+      "violations": [
+        "localDayMismatch"
+      ]
+    },
+    {
+      "name": "minus_24_hours_over_short_day",
+      "record": "{\"id\":\"11111111-1111-4111-8111-111111111111\",\"ownerRef\":\"guest\",\"kind\":\"measurement\",\"kindVersion\":1,\"occurredAt\":1774735200000,\"recordedAt\":1774823400000,\"localDay\":\"2026-03-29\",\"utcOffsetMinutes\":60,\"source\":\"userStated\",\"revision\":1,\"deletedAt\":null,\"visible\":true,\"group\":null,\"payload\":{\"metric\":\"water_ml\",\"unit\":\"ml\",\"value\":500}}",
+      "violations": [
+        "localDayMismatch"
+      ]
+    },
+    {
+      "name": "negative_expense_as_money",
+      "record": "{\"id\":\"11111111-1111-4111-8111-111111111111\",\"ownerRef\":\"guest\",\"kind\":\"movement\",\"kindVersion\":1,\"occurredAt\":1797886800000,\"recordedAt\":1797930000000,\"localDay\":\"2026-12-22\",\"utcOffsetMinutes\":180,\"source\":\"userStated\",\"revision\":1,\"deletedAt\":null,\"visible\":true,\"group\":null,\"payload\":{\"amountMinor\":-5000,\"currency\":\"TRY\",\"direction\":\"out\"}}",
+      "violations": [
+        "invalidMoney"
+      ]
+    },
+    {
+      "name": "zero_expense_as_money",
+      "record": "{\"id\":\"11111111-1111-4111-8111-111111111111\",\"ownerRef\":\"guest\",\"kind\":\"movement\",\"kindVersion\":1,\"occurredAt\":1797886800000,\"recordedAt\":1797930000000,\"localDay\":\"2026-12-22\",\"utcOffsetMinutes\":180,\"source\":\"userStated\",\"revision\":1,\"deletedAt\":null,\"visible\":true,\"group\":null,\"payload\":{\"amountMinor\":0,\"currency\":\"TRY\",\"direction\":\"out\"}}",
+      "violations": [
+        "invalidMoney"
+      ]
+    },
+    {
+      "name": "negative_water_as_value",
+      "record": "{\"id\":\"11111111-1111-4111-8111-111111111111\",\"ownerRef\":\"guest\",\"kind\":\"measurement\",\"kindVersion\":1,\"occurredAt\":1797886800000,\"recordedAt\":1797930000000,\"localDay\":\"2026-12-22\",\"utcOffsetMinutes\":180,\"source\":\"userStated\",\"revision\":1,\"deletedAt\":null,\"visible\":true,\"group\":null,\"payload\":{\"metric\":\"water_ml\",\"unit\":\"ml\",\"value\":-500}}",
+      "violations": [
+        "invalidPayload"
+      ]
+    },
+    {
+      "name": "zero_mood_as_value",
+      "record": "{\"id\":\"11111111-1111-4111-8111-111111111111\",\"ownerRef\":\"guest\",\"kind\":\"measurement\",\"kindVersion\":1,\"occurredAt\":1797886800000,\"recordedAt\":1797930000000,\"localDay\":\"2026-12-22\",\"utcOffsetMinutes\":180,\"source\":\"userStated\",\"revision\":1,\"deletedAt\":null,\"visible\":true,\"group\":null,\"payload\":{\"metric\":\"mood_score\",\"unit\":\"score5\",\"value\":0}}",
+      "violations": [
+        "invalidPayload"
+      ]
+    },
+    {
+      "name": "missing_sleep_as_null",
+      "record": "{\"id\":\"11111111-1111-4111-8111-111111111111\",\"ownerRef\":\"guest\",\"kind\":\"measurement\",\"kindVersion\":1,\"occurredAt\":1797886800000,\"recordedAt\":1797930000000,\"localDay\":\"2026-12-22\",\"utcOffsetMinutes\":180,\"source\":\"userStated\",\"revision\":1,\"deletedAt\":null,\"visible\":true,\"group\":null,\"payload\":{\"metric\":\"sleep_hours\",\"unit\":\"h\",\"value\":null}}",
+      "violations": [
+        "invalidPayload"
+      ]
+    }
+  ]
+}

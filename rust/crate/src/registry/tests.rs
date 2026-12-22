@@ -16,6 +16,7 @@ use serde_json::{json, Map, Value};
 use super::*;
 
 const VECTORS_JSON: &str = include_str!("../../../../test/fixtures/registry/vectors.json");
+const CAPTURE_JSON: &str = include_str!("../../../../test/fixtures/registry/capture_meaning.json");
 const SCHEMA_JSON: &str = include_str!("../../../../assets/registry/kinds.schema.json");
 
 const EXPECTED_VALID: usize = 33;
@@ -186,6 +187,33 @@ fn decisions_match_shared_vectors_and_records_come_back_unchanged() {
             let record: Value = serde_json::from_str(text).unwrap();
             assert_eq!(Value::Object(parse(&record).to_json()), record, "{name}");
         }
+    }
+}
+
+/// L2-036: the records a captured sentence becomes, and those a wrong reading would make.
+/// Dart (`capture_meaning_test.dart`) builds the same texts from the sentences.
+#[test]
+fn captured_sentences_keep_their_day_and_value() {
+    let doc: Value = serde_json::from_str(CAPTURE_JSON).unwrap();
+    let now = doc["nowMs"].as_i64().unwrap();
+    let said = doc["said"].as_array().unwrap();
+    let wrong = doc["wrong"].as_array().unwrap();
+    assert_eq!((said.len(), wrong.len()), (41, 8));
+    for row in said {
+        let name = &row["name"];
+        let text = row["record"].as_str().unwrap();
+        let got = decide_record(text, now);
+        assert_eq!(got.access, RecordAccess::Editable, "{name}");
+        assert!(got.violations.is_empty(), "{name}");
+        let record: Value = serde_json::from_str(text).unwrap();
+        assert_eq!(Value::Object(parse(&record).to_json()), record, "{name}");
+    }
+    for row in wrong {
+        let name = &row["name"];
+        let got = decide_record(row["record"].as_str().unwrap(), now);
+        assert_eq!(got.access, RecordAccess::Rejected, "{name}");
+        let codes: Vec<&str> = got.violations.iter().map(|v| v.as_str()).collect();
+        assert_eq!(json!(codes), row["violations"], "{name}");
     }
 }
 
