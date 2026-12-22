@@ -6,6 +6,7 @@
 // Static analysis wrongly picks the IO variant, thus ignore this
 // ignore_for_file: argument_type_not_assignable
 
+import 'api/registry.dart';
 import 'api/search.dart';
 import 'api/simple.dart';
 import 'dart:async';
@@ -50,6 +51,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   PlatformInt64? dco_decode_opt_box_autoadd_i_64(dynamic raw);
+
+  @protected
+  RegistryAccess dco_decode_registry_access(dynamic raw);
+
+  @protected
+  RegistryDecisionDto dco_decode_registry_decision_dto(dynamic raw);
 
   @protected
   SearchIntentDto dco_decode_search_intent_dto(dynamic raw);
@@ -106,6 +113,14 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   PlatformInt64? sse_decode_opt_box_autoadd_i_64(SseDeserializer deserializer);
+
+  @protected
+  RegistryAccess sse_decode_registry_access(SseDeserializer deserializer);
+
+  @protected
+  RegistryDecisionDto sse_decode_registry_decision_dto(
+    SseDeserializer deserializer,
+  );
 
   @protected
   SearchIntentDto sse_decode_search_intent_dto(SseDeserializer deserializer);
@@ -178,6 +193,18 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   @protected
   void sse_encode_opt_box_autoadd_i_64(
     PlatformInt64? self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_registry_access(
+    RegistryAccess self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_registry_decision_dto(
+    RegistryDecisionDto self,
     SseSerializer serializer,
   );
 
