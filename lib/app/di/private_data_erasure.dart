@@ -48,6 +48,25 @@ final class PrivateDataErasure implements PrivateDataResource {
     await _container.read(brainPersistenceOwnerProvider)?.reopen();
   }
 
+  /// L2-013-R1: beyin deposu `main()`de, anahtar yokken bellek içine düşer.
+  /// Kurtarma ekranından sonra ana veri tabanı açıldıysa depo yeniden denenir;
+  /// uygulama henüz görünmediği için bellek içi depoda kullanıcı kaydı yoktur.
+  /// Kalıcı depoya dokunmaz. Yine açılamazsa bellek içi kalır (eskisi gibi).
+  Future<void> retryBrainPersistence() async {
+    final owner = _container.read(brainPersistenceOwnerProvider);
+    if (owner == null || owner.mode == BrainStorageMode.encrypted) return;
+    try {
+      if (_container.exists(brainStoreProvider)) {
+        await _container.read(brainStoreProvider).close();
+      }
+      await owner.close();
+      await owner.reopen();
+    } finally {
+      _container.invalidate(brainStoreProvider);
+      _container.invalidate(brainStorageModeProvider);
+    }
+  }
+
   @override
   Future<void> reopenAfterErasure() => reopenBrain();
 

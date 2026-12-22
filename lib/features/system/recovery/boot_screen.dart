@@ -9,6 +9,7 @@ import 'package:lifeos/core/database/database_boot_manager.dart';
 import 'package:lifeos/core/database/database_provider.dart';
 import 'package:lifeos/core/integrity/db_open_guard.dart';
 import 'package:lifeos/core/utils/startup_tracker.dart';
+import 'package:lifeos/app/di/private_data_erasure.dart';
 import 'package:lifeos/app/router.dart' as app_router;
 import 'package:lifeos/features/system/recovery/boot_preparation.dart';
 import 'package:lifeos/features/system/recovery/recovery_screen.dart';
@@ -26,7 +27,10 @@ class BootScreen extends ConsumerStatefulWidget {
   ConsumerState<BootScreen> createState() => _BootScreenState();
 }
 
-class _BootScreenState extends ConsumerState<BootScreen> {
+class _BootScreenState extends ConsumerState<BootScreen>
+    with WidgetsBindingObserver {
+  final _recoveryNavigator = GlobalKey<NavigatorState>();
+
   DbBootStatus _status = DbBootStatus.idle;
   Object? _error;
   bool _didRefreshRouter = false;
@@ -38,8 +42,22 @@ class _BootScreenState extends ConsumerState<BootScreen> {
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     _initializeApp();
   }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  /// Sistem geri tuşu: yönlendirici henüz ağaçta olmadığından açık onay
+  /// penceresini burası kapatır (vazgeçme sayılır). Pencere yoksa ya da ekran
+  /// kurtarma ekranı değilse karışılmaz.
+  @override
+  Future<bool> didPopRoute() async =>
+      await _recoveryNavigator.currentState?.maybePop() ?? false;
 
   Future<void> _initializeApp() async {
     StartupTracker.mark('T1.5: BootScreen initialization started');
@@ -117,6 +135,14 @@ class _BootScreenState extends ConsumerState<BootScreen> {
 
     if (status == DbBootStatus.success) {
       StartupTracker.mark('T3: DB open complete');
+      if (_retryBusy && mounted) {
+        try {
+          await ref.read(privateDataErasureProvider).retryBrainPersistence();
+        } catch (e) {
+          // Beyin deposu açılışı engellemez; bellek içi kalır.
+          debugPrint('BootScreen: brain reopen failed: ${e.runtimeType}');
+        }
+      }
     }
 
     if (mounted) {
@@ -126,6 +152,26 @@ class _BootScreenState extends ConsumerState<BootScreen> {
           _error = DatabaseBootManager.lastError;
         }
       });
+    }
+  }
+
+  bool _retryBusy = false;
+
+  /// Kurtarma ekranındaki «Tekrar dene» ve sıfırlamadan sonraki yeniden deneme
+  /// (L2-013-R1; main'de #398). Her durumda TAM açılış koşar: silme Hive'ı da
+  /// kapatır, yarım kalmış silme ancak `BootPreparation.run` içinde sürdürülür.
+  /// Çift dokunuş iki açılış koşturmaz.
+  Future<void> _retryFullBoot() async {
+    if (_retryBusy || !mounted) return;
+    _retryBusy = true;
+    try {
+      setState(() {
+        _status = DbBootStatus.loading;
+        _error = null;
+      });
+      await _initializeApp();
+    } finally {
+      _retryBusy = false;
     }
   }
 
@@ -293,12 +339,25 @@ class _BootScreenState extends ConsumerState<BootScreen> {
       );
     }
 
-    return RecoveryScreen(
-      status: _status,
-      error: _error,
-      onRetry: _status == DbBootStatus.failedStorageInit
-          ? _initializeApp
-          : _tryBootstrap,
+    // L2-013-R1: `LifeOSApp` bu ekranı `MaterialApp.router(builder:)` içinde,
+    // uygulamanın Navigator'ının ÜSTÜNDE kurar. Sıfırlama onayları (`showDialog`)
+    // ve metin alanı menüleri bir Navigator/Overlay ister; burada yalnız kurtarma
+    // ekranına ait olanı verilir. `none`: uygulamanın Hero denetleyicisi buna
+    // bağlanmaz. Sayfa her çizimde güncellenir, ekranın durumu korunur.
+    return HeroControllerScope.none(
+      child: Navigator(
+        key: _recoveryNavigator,
+        onDidRemovePage: (_) {},
+        pages: [
+          MaterialPage<void>(
+            child: RecoveryScreen(
+              status: _status,
+              error: _error,
+              onRetry: _retryFullBoot,
+            ),
+          ),
+        ],
+      ),
     );
   }
 }
