@@ -274,20 +274,21 @@ def split_library(toks):
     return parts, toks[pos:]
 
 
-READ_BEFORE = {("op", t) for t in ("...", "...?", "=>", "=", "??", ":", "${", "==", "!=", "&&", "||", "!")} | {
+READ_BEFORE = {("op", t) for t in ("...", "...?", "=>", "=", "??", "${", "==", "!=", "&&", "||", "!")} | {
     ("id", t) for t in ("return", "in", "await", "yield", "throw")}
-READ_AFTER = {("op", t) for t in ("[", ".", "?.")}
-VALUE_END = {("op", t) for t in (";", ",", ")", "]", "}", "$}", "??", "==", "!=", "&&", "||", "!")} | READ_AFTER
-FUNCTION_BODY = {("op", "=>"), ("op", "{"), ("id", "async"), ("id", "sync")}
+VALUE_END = {("op", t) for t in (";", ",", ")", "]", "}", "$}", "??", "==", "!=", "&&", "||", "!", "[", ".", "?.")}
+MEMBER = {("op", t) for t in (".", "?.", "..", "?..", "#")}
 
 
 def name_read(name, toks):
-    """Ad kodda KESİN olarak okunuyor mu? Üye adı (.x), etiket (x:) ve simge okuma değildir. Aynı adla ikinci bir
-    tanım ya da parametre varsa hangi değerin okunduğu bilinemez → False."""
+    """Ad kodda KESİN olarak okunuyor mu? Üye adı (`x.ad`) ve simge (`#ad`) atlanır; adın geçtiği öteki HER yer kesin
+    okuma olmalıdır. Biri bile değilse (ikinci tanım, parametre, enum değeri, desen, etiket, tanınmayan biçim) hangi
+    değerin okunduğu bilinemez → False. Kesin okuma: değer yerindeki ad (`= ad;`, `...ad,`, `return ad.x`) ya da
+    değer yerindeki çağrının argümanı (`=> f(ad)`)."""
     close, stack, holder = {}, [], {}
     for i, (kind, text) in enumerate(toks):
         if (kind, text) == ("id", name):
-            holder[i] = stack[-1] if stack else None
+            holder[i] = tuple(stack)
         if kind != "op":
             continue
         if text in CLOSE:
@@ -298,28 +299,25 @@ def name_read(name, toks):
             close[stack.pop()] = i
     if stack:
         raise Unreadable("dengesiz ayraç")
-    pad = ("op", ";")
 
     def tok(i):
-        return toks[i] if 0 <= i < len(toks) else pad
+        return toks[i] if 0 <= i < len(toks) else ("op", ";")
 
     found = False
-    for i, box in holder.items():
+    for i, boxes in holder.items():
         prev, nxt = tok(i - 1), tok(i + 1)
-        if prev in {("op", t) for t in (".", "?.", "..", "?..", "#")}:
+        if prev in MEMBER:
+            if tok(i - 2) in (("id", "this"), ("id", "super")):
+                return False  # `A(super.ad) : x = ad`: ad burada parametredir
             continue
-        if nxt == ("op", "=") or prev in (("op", ">"), ("op", "?")) or (prev[0] == "id" and prev not in READ_BEFORE):
+        # `[a, ...ad] = x` ve `for (final (a, ad) in x)`: ayraç bir desendir, adı tanımlar.
+        if any(tok(close[b] + 1) in (("op", "="), ("id", "in")) for b in boxes):
             return False
-        control = box is not None and tok(box - 1) in {("id", t) for t in ("for", "if", "while", "switch")}
-        if box is not None and toks[box][1] == "(" and not control and tok(close[box] + 1) in FUNCTION_BODY:
+        argument = (prev in (("op", "("), ("op", ",")) and boxes and toks[boxes[-1]][1] == "("
+                    and tok(boxes[-1] - 1)[0] == "id" and tok(boxes[-1] - 2) in READ_BEFORE)
+        if nxt not in VALUE_END or not (prev in READ_BEFORE or argument):
             return False
-        if nxt in READ_AFTER or (prev in READ_BEFORE and nxt in VALUE_END):
-            found = True
-        elif box is not None and toks[box][1] == "(" and prev in (("op", "("), ("op", ",")) and nxt in VALUE_END:
-            # Çağrı argümanı: `f(ad)`. Gövdesiz bildirim (`void f(ad);`) ve kayıt/desen ayraçları sayılmaz.
-            callee, before = tok(box - 1), tok(box - 2)
-            if callee[0] == "id" and (before in READ_BEFORE or before in {("op", t) for t in (";", "{", "}", ".", "(", ",")}):
-                found = True
+        found = True
     return found
 
 
@@ -358,6 +356,8 @@ def _text(read, path):
     text = read(path)
     if text is None:
         raise Unreadable(f"okunamadı: {path}")
+    if re.search(r"\r(?!\n)", text):
+        raise Unreadable("tek başına satır başı karakteri")  # Dart'ta // yorumunu bitirir
     return text
 
 
