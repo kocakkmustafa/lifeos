@@ -57,9 +57,7 @@ const Map<String, String> _enContentNutrition = {
       'Focused on food quality. Calories balanced, macros optimal. Ideal for body '
           'recomp (losing fat and gaining muscle at the same time).',
   'maintain_diet.rationale':
-      'Constant cut/bulk is tiring. Body recomp works especially for beginners, '
-          'returning athletes or female athletes. Stable performance + hormonal '
-          'balance.',
+      'Constant cut/bulk is tiring. Body recomp works especially for beginners, returning athletes or female athletes.',
   'maintain_diet.item.0.name': 'Calories',
   'maintain_diet.item.0.detail': 'TDEE (e.g. 2500 kcal)',
   'maintain_diet.item.1.name': 'Protein',
@@ -132,7 +130,7 @@ const Map<String, String> _enContentNutrition = {
   'intermittent_fasting.item.3.detail': 'Last meal — carbohydrate forward',
   'intermittent_fasting.citation.0.finding': '9 RCTs: TRE reduced weight by -1.28 kg, fat mass by -0.72 kg; no significant effect on fasting glucose.',
   'intermittent_fasting.evidence.caveat':
-      'Much of the benefit may come from calorie restriction (Chang 2024); there may be no effect on HbA1c. Safety data beyond 12 months is limited. An early window (e.g. 08:00-18:00) is superior to a late window.',
+      'Much of the benefit may come from calorie restriction (Chang 2024); there may be no effect on HbA1c. Safety data beyond 12 months is limited.',
   'intermittent_fasting.evidence.safety':
       'Contraindicated in pregnancy/breastfeeding. In diabetics on insulin or sulfonylureas, a serious hypoglycemia risk (medication timing under medical supervision). It increases risk with a history of eating disorder; not recommended for children/adolescents.',
 

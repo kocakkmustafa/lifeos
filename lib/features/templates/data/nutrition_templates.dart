@@ -113,9 +113,8 @@ class NutritionTemplates {
         'Yeme kalitesi odaklı. Kalori dengeli, makrolar optimum. Body recomp '
         '(aynı anda kas + yağ kayb) için ideal.',
     rationale:
-        'Sürekli cut/bulk yorucu. Body recomp özellikle yeni başlayan, eski '
-        'sporcu veya bayan sporcular için işe yarar. Stabil performans + '
-        'hormon dengesi.',
+        'Sürekli cut/bulk yorucu. Body recomp özellikle yeni başlayan, '
+        'eski sporcu veya bayan sporcular için işe yarar.',
     icon: Icons.balance,
     domain: TemplateDomain.nutrition,
     difficulty: TemplateDifficulty.beginner,
@@ -259,7 +258,9 @@ class NutritionTemplates {
         ),
       ],
       caveat:
-          'Faydanın büyük kısmı kalori kısıtlamasından gelebilir (Chang 2024); HbA1c üzerinde etki olmayabilir. >12 ay güvenlik verisi sınırlı. Erken pencere (ör. 08:00-18:00) geç pencereden üstün.',
+          'Faydanın büyük kısmı kalori kısıtlamasından gelebilir (Chang '
+          '2024); HbA1c üzerinde etki olmayabilir. >12 ay güvenlik verisi '
+          'sınırlı.',
       safety:
           'Gebelik/emzirmede kontrendike. İnsülin veya sülfonilüre kullanan diyabetlilerde ciddi hipoglisemi riski (ilaç zamanlaması tıbbi gözetimle). Yeme bozukluğu öyküsünde riski artırır; çocuk/ergenlerde önerilmez.',
     ),

@@ -847,7 +847,7 @@ class WorkoutTemplates {
         'alan kademeli direnç antrenmanı. En az 48 hafta sürdür; günlük '
         '1.2-1.6 g/kg protein ile destekle.',
     rationale:
-        'Günlük hayata kolayca eklenen bir hareket hedefi.',
+        'Yükü kademeli olarak artırırsın.',
     icon: Icons.fitness_center,
     domain: TemplateDomain.workout,
     difficulty: TemplateDifficulty.intermediate,

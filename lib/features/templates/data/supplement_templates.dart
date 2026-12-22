@@ -59,9 +59,9 @@ class SupplementTemplates {
       TemplateItem(
         name: 'Dikkat',
         detail:
-            'Böbrek hastalığı, yüksek kalsiyum veya atriyal fibrilasyon '
-            'öykün varsa ya da kan sulandırıcı kullanıyorsan doktoruna '
-            'sormadan kullanma.',
+            'Böbrek hastalığın, yüksek kalsiyumun, paratiroit hastalığın, '
+            'sarkoidozun veya atriyal fibrilasyon öykün varsa ya da kan '
+            'sulandırıcı kullanıyorsan doktoruna sormadan kullanma.',
       ),
     ],
   );
@@ -84,7 +84,7 @@ class SupplementTemplates {
       _askFirst,
       TemplateItem(
         name: 'Dikkat',
-        detail: 'Böbrek hastalığın varsa doktoruna sormadan kullanma.',
+        detail: 'Böbrek hastalığın varsa kreatini doktoruna sormadan kullanma.',
       ),
     ],
   );
@@ -134,7 +134,7 @@ class SupplementTemplates {
       _askFirst,
       TemplateItem(
         name: 'Dikkat',
-        detail: 'Böbrek hastalığın varsa doktoruna sormadan kullanma.',
+        detail: 'Böbrek hastalığın varsa kreatini doktoruna sormadan kullanma.',
       ),
     ],
   );
@@ -251,9 +251,10 @@ class SupplementTemplates {
       TemplateItem(
         name: 'Dikkat',
         detail:
-            'Atriyal fibrilasyon öykün varsa, kan sulandırıcı kullanıyorsan '
-            'veya ameliyat olacaksan doktoruna sormadan kullanma. Balık '
-            'alerjin varsa balık yağından kaçın.',
+            'Yüksek LDL\'n varsa doktoruna sormadan kullanma. Atriyal '
+            'fibrilasyon öykün varsa, kan sulandırıcı kullanıyorsan veya '
+            'ameliyat olacaksan doktoruna sormadan kullanma. Balık alerjin '
+            'varsa balık yağından kaçın.',
       ),
     ],
   );
