@@ -69,6 +69,12 @@ case "$step" in
       psql -X "$DB_URL" -v ON_ERROR_STOP=1 -q -f "$f" || { echo "❌ düştü: $f" >&2; rc=1; }
     done
     echo "sql: $n dosya koşuldu"
+    # L2-106: aynı fonksiyon hakları, sunucunun varsayılan haklarıyla kurulan boş bir kümede (kendi geçici
+    # PostgreSQL'i; stack'e dokunmaz). initdb yoksa adım UNRUN olur, sessizce geçmez.
+    replay=0
+    python3 -I supabase/local/replay.py || replay=$?
+    [ "$replay" -eq 77 ] && [ "$rc" -eq 0 ] && unrun "initdb/pg_ctl yok"
+    [ "$replay" -eq 0 ] || rc=1
     exit $rc
     ;;
 

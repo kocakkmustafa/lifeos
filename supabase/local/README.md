@@ -52,6 +52,14 @@ yalnız bu iki porttur. Bu ikisi için platformun `verify_jwt` denetimiyle işle
 - Google push imzasını: `RTDN_PUSH_*` ayarı olmadığı için her çağrı daha imza okunmadan reddedilir.
 - Canlıyla eşitliği. Aynı project_id ve portlar her çalışma ağacında ortaktır; aynı anda tek oturum kullanır.
 
+### Fonksiyon hakları
+
+`supabase/tests/function_execute_contract.sql`, public, anon ya da authenticated rolünün çağırabildiği bütün fonksiyonları
+adıyla listeler (yalnız SECURITY DEFINER olanları değil). İki yerde koşar: yerel stack'te ve `replay.py` içinde. İkincisi
+bütün migration'ları, postgres'in açtığı her fonksiyonun anon ve authenticated'a kendiliğinden açık geldiği boş bir
+PostgreSQL'de uygular (Supabase'in sunucu varsayılanı; `config.toml` bunu yerelde kapatır). Orada yalnız
+`REVOKE ... FROM PUBLIC` yetmez. `replay.py` kapsayıcı istemez: kendi geçici kümesini açar, Unix soketinden konuşur, siler.
+
 ## Ayarlar
 
 - **Portlar (LifeOS 3100–3199):** API 3110 · DB 3111 · shadow 3114 · pooler 3115 (kapalı) · işlev denemesi 3120–3121. Yerel DB: `postgresql://postgres:postgres@127.0.0.1:3111/postgres` (yalnız yerel, atılabilir parola; sır değildir).
@@ -64,7 +72,8 @@ yalnız bu iki porttur. Bu ikisi için platformun `verify_jwt` denetimiyle işle
 
 `lifeos-local-stack.sh` her komutta `guard_local_only` çalıştırır: `SUPABASE_DB_URL` 127.0.0.1/localhost değilse çıkış kodu 3 ile durur;
 ardından çevredeki bütün `SUPABASE_*` değişkenleri silinir (`SUPABASE_PROJECT_ID` dahil: CLI'a başka stack'i hedefletirdi) ve
-DB adresi sabit yerel adrese çekilir. Docker hedefi yerel bir soket değilse (tcp://, ssh://) yine 3 ile durur. `up`/`prove` 3110 ya da 3111
+DB adresi sabit yerel adrese çekilir. Depo kökünde, `supabase/` ya da `supabase/functions/` altında `SUPABASE_*` tanımlayan bir
+`.env*` dosyası varsa (`.env.example` hariç) `down` dışındaki her komut 7 ile durur: CLI bu dosyaları kendisi yükler. Docker hedefi yerel bir soket değilse (tcp://, ssh://) yine 3 ile durur. `up`/`prove` 3110 ya da 3111
 başka bir servisteyse, veritabanını kullanan her komut da kapsayıcımız 3111'de değilse 6 ile durur. `down` yalnız `lifeos-local` projesini durdurur.
 Betik canlı bağlantı bilgisi okumaz, `supabase link` / `db push` çağırmaz.
 Bu kurallar kapsayıcısız test edilir: `tool/tests/test_lifeos_local_stack.py`.

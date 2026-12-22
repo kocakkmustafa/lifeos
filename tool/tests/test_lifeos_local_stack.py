@@ -25,18 +25,19 @@ def load(name):
     return module
 
 
-proof, probe = load("migration_proof"), load("functions_probe")
+proof, probe, replay = load("migration_proof"), load("functions_probe"), load("replay")
 
 FAKES = {
     # FAKE_DB: yes = LifeOS veritabanı ayakta · no = değil · once = yalnız ilk soruda ayakta
     "docker": """
 case "$1 $2" in
-  "port "*) echo "0.0.0.0:${FAKE_PORT:-3111}" ;;
+  "port supabase_db"*) echo "0.0.0.0:${FAKE_PORT:-3111}" ;;
+  "port supabase_kong"*) echo "0.0.0.0:${FAKE_API_PORT:-3110}" ;;
   "context inspect") echo "${FAKE_CONTEXT_HOST:-unix:///fake.sock}" ;;
   "ps --format")
     echo supabase_db_someone-else
     case "${FAKE_DB:-yes}" in
-      yes) echo supabase_db_lifeos-local ;;
+      yes) echo supabase_db_lifeos-local; [ -n "${FAKE_NO_API:-}" ] || echo supabase_kong_lifeos-local ;;
       once) [ -e "$FAKE/asked" ] || echo supabase_db_lifeos-local; : > "$FAKE/asked" ;;
     esac ;;
   "exec "*) echo "\\\\restrict $RANDOM$RANDOM"; echo "CREATE TABLE a;" ;;
@@ -75,10 +76,10 @@ class Stack(unittest.TestCase):
         path.write_text(f'#!/usr/bin/env bash\necho "{name} $*" >> "$FAKE/log"\n{body}\nexit 0\n', encoding="utf-8")
         path.chmod(0o755)
 
-    def run_stack(self, command, **env):
+    def run_stack(self, command, script=SCRIPT, **env):
         (self.dir / "log").write_text("")
         clean = {k: v for k, v in os.environ.items() if not k.startswith(("SUPABASE_", "PG", "DOCKER_", "LIFEOS_"))}
-        done = subprocess.run(["bash", str(SCRIPT), command], capture_output=True, text=True, timeout=60,
+        done = subprocess.run(["bash", str(script), command], capture_output=True, text=True, timeout=60,
                               env={**clean, "PATH": f"{self.dir}:{os.environ['PATH']}", "FAKE": str(self.dir),
                                    "TMPDIR": str(self.dir), **env})
         self.log = (self.dir / "log").read_text(encoding="utf-8")
@@ -135,6 +136,56 @@ class Stack(unittest.TestCase):
                 pass  # port zaten dolu: sonuç aynı olmalı
             self.assertEqual(self.run_stack("up", FAKE_DB="no").returncode, 6)
         self.assertEqual(self.calls("supabase"), [])
+
+    def test_the_api_port_is_checked_while_our_database_is_up(self):
+        for command in ("up", "functions"):
+            with self.subTest(command=command):
+                self.assertEqual(self.run_stack(command, FAKE_API_PORT="55321").returncode, 6)
+                self.assertEqual(self.calls("supabase"), [])
+        with socket.socket() as busy:  # veritabanı bizim, API kapımız kapalı, 3110 başkasında
+            busy.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+            try:
+                busy.bind(("127.0.0.1", 3110))
+                busy.listen()
+            except OSError:
+                pass
+            self.assertEqual(self.run_stack("up", FAKE_NO_API="1").returncode, 6)
+        self.assertEqual(self.calls("supabase"), [])
+
+    def copy_of_the_stack(self):
+        root = self.dir / "copy"
+        (root / "supabase/local").mkdir(parents=True)
+        for name in ("supabase/config.toml", "supabase/local/lifeos-local-stack.sh"):
+            (root / name).write_bytes((ROOT / name).read_bytes())
+        return root
+
+    def test_an_env_file_that_sets_supabase_names_stops_every_start(self):
+        root, value = self.copy_of_the_stack(), "do-not-print-me"
+        script = root / "supabase/local/lifeos-local-stack.sh"
+        for place in (".env", ".env.local", "supabase/.env", "supabase/.env.development", "supabase/functions/.env"):
+            for line in (f"SUPABASE_PROJECT_ID={value}", f"  export SUPABASE_URL = {value}", f"SUPABASE_X: {value}",
+                         f"A=1\r\nSUPABASE_URL={value}\r\n"):
+                (root / place).parent.mkdir(exist_ok=True)
+                (root / place).write_text(line, encoding="utf-8", newline="")
+                with self.subTest(place=place, line=line):
+                    done = self.run_stack("up", script=script)
+                    self.assertEqual(done.returncode, 7)
+                    self.assertIn(place, done.stderr)
+                    self.assertNotIn(value, done.stdout + done.stderr)
+                    self.assertEqual(self.log, "")
+                (root / place).unlink()
+        (root / ".env").write_text(f"SUPABASE_URL={value}")
+        for command in COMMANDS:
+            with self.subTest(command=command):
+                # `down` hedefini --project-id ile verir; durdurma engellenmez.
+                self.assertEqual(self.run_stack(command, script=script).returncode, 0 if command == "down" else 7)
+
+    def test_env_files_without_supabase_names_and_the_example_do_not_stop_it(self):
+        root = self.copy_of_the_stack()
+        (root / ".env.example").write_text("SUPABASE_URL=x")
+        (root / "supabase/.env.example").write_text("SUPABASE_URL=x")
+        (root / ".env").write_text("# SUPABASE_URL=x\nOTHER=SUPABASE_URL=x\nMY_SUPABASE_URL=x\n")
+        self.assertEqual(self.run_stack("status", script=root / "supabase/local/lifeos-local-stack.sh").returncode, 0)
 
     def test_commands_that_need_our_database_do_not_run_without_it(self):
         for command in ("migrations", "test", "functions"):
@@ -231,6 +282,29 @@ class MigrationProof(unittest.TestCase):
         active = {o for p in folder.glob("*.sql") for o in read(p)}
         for draft in folder.glob("*.pending"):
             self.assertTrue(read(draft) - active, draft.name)
+
+
+@unittest.skipUnless(replay.server_tools(), "initdb/pg_ctl yok")
+class HostedDefaultRights(unittest.TestCase):
+    """Sunucu varsayılanı: postgres'in açtığı fonksiyonu anon ve authenticated çağırabilir."""
+
+    def check(self, migration):
+        with replay.Replay(replay.server_tools()) as db:
+            db.sql("create function public.%s returns int language sql as 'select 1'; %s" % migration)
+            try:
+                db.file(ROOT / "supabase/tests/function_execute_contract.sql")
+            except replay.Failed as error:
+                return str(error)
+        return ""
+
+    def test_revoke_from_public_alone_is_not_enough(self):
+        found = self.check(("left_open()", "revoke all on function public.left_open() from public"))
+        self.assertIn("anon -> public.left_open(); authenticated -> public.left_open()", found)
+
+    def test_revoke_by_name_closes_it(self):
+        found = self.check(("closed()", "revoke all on function public.closed() from public, anon, authenticated"))
+        self.assertNotIn("closed", found)
+        self.assertIn("listed function right(s) missing", found)  # liste iki yönlü
 
 
 class FunctionsProbe(unittest.TestCase):

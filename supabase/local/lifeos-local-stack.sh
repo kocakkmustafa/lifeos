@@ -45,6 +45,29 @@ guard_local_only() {
   export SUPABASE_DB_URL="$LOCAL_DB_URL"
 }
 
+# Kabuk temizlense de CLI .env dosyalarını kendisi yükler ve oradaki SUPABASE_* yine config.toml'u
+# ezer. Böyle bir dosya varsa stack başlamaz. Yalnız dosya ve anahtar adı yazılır, değer asla.
+refuse_env_files() {
+  local f keys rc found=0
+  for f in "$ROOT"/.env* "$ROOT"/supabase/.env* "$ROOT"/supabase/functions/.env*; do
+    [ -e "$f" ] || [ -L "$f" ] || continue
+    case "$f" in */.env.example) continue ;; esac
+    rc=0
+    keys="$(grep -aoE '^[[:space:]]*(export[[:space:]]+)?SUPABASE_[A-Za-z0-9_]*[[:space:]]*[=:]' "$f" 2>/dev/null)" || rc=$?
+    [ "$rc" -eq 1 ] && continue # eşleşme yok
+    found=1
+    if [ "$rc" -eq 0 ]; then
+      echo "❌ ${f#"$ROOT"/}: $(printf '%s\n' "$keys" | grep -oE 'SUPABASE_[A-Za-z0-9_]*' | sort -u | tr '\n' ' ')" >&2
+    else
+      echo "❌ ${f#"$ROOT"/}: okunamadı" >&2
+    fi
+  done
+  if [ "$found" -ne 0 ]; then
+    echo "   Bu dosyalar yerel stack'i başka bir hedefe çevirebilir; .env'siz bir çalışma ağacında koş. Durduruldu." >&2
+    exit 7
+  fi
+}
+
 # --- Docker hedefi: yalnız bu makinedeki soket --------------------------------------------------
 # Uzak bir Docker'a (tcp://, ssh://) stack kurulmaz. Adres DOCKER_HOST ile yalnız bu sürece verilir.
 local_docker() {
@@ -82,25 +105,35 @@ need_docker() {
   exit 2
 }
 
-own_db_running() { docker ps --format '{{.Names}}' | grep -x "supabase_db_$PROJECT" >/dev/null; }
+own_running() { docker ps --format '{{.Names}}' | grep -x "supabase_$1_$PROJECT" >/dev/null; }
 
-need_own_db() {
-  own_db_running || { echo "❌ LifeOS yerel veritabanı ayakta değil; önce: $0 up" >&2; exit 2; }
-  # Kapsayıcımız başka porttaysa 3111'de dinleyen bizim veritabanımız değildir.
-  docker port "supabase_db_$PROJECT" 5432 | grep -E ':3111$' >/dev/null \
-    || { echo "❌ supabase_db_$PROJECT 3111 portunda değil; durduruldu." >&2; exit 6; }
+# Kapsayıcımız beklenen porttan yayınlamıyorsa orada dinleyen bizim servisimiz değildir.
+own_port() { # servis iç-port dış-port
+  docker port "supabase_$1_$PROJECT" "$2" | grep -E ":$3\$" >/dev/null \
+    || { echo "❌ supabase_$1_$PROJECT $3 portunda değil; durduruldu." >&2; exit 6; }
 }
 
-# Bizim stack kapalıyken portlarımız doluysa orada başkasının servisi vardır: ona bağlanılmaz.
+need_own_db() {
+  own_running db || { echo "❌ LifeOS yerel veritabanı ayakta değil; önce: $0 up" >&2; exit 2; }
+  own_port db 5432 3111
+}
+
+need_own_api() {
+  own_running kong || { echo "❌ LifeOS yerel API kapısı ayakta değil; önce: $0 up" >&2; exit 2; }
+  own_port kong 8000 3110
+}
+
+port_free() {
+  if (exec 3<>"/dev/tcp/127.0.0.1/$1") 2>/dev/null; then
+    echo "❌ port $1 dolu ve LifeOS stack'ine ait değil; durduruldu." >&2
+    exit 6
+  fi
+}
+
+# Servisimiz ayaktaysa portu onun olmalı, değilse port boş olmalı: başkasının servisine bağlanılmaz.
 check_ports() {
-  own_db_running && return 0
-  local port
-  for port in 3110 3111; do
-    if (exec 3<>"/dev/tcp/127.0.0.1/$port") 2>/dev/null; then
-      echo "❌ port $port dolu ve LifeOS stack'ine ait değil; durduruldu." >&2
-      exit 6
-    fi
-  done
+  if own_running db; then own_port db 5432 3111; else port_free 3111; fi
+  if own_running kong; then own_port kong 8000 3110; else port_free 3110; fi
 }
 
 check_config() {
@@ -135,6 +168,7 @@ run_up() {
 # $1: sonuç satırlarının yazılacağı dosya (isteğe bağlı)
 run_functions() (
   need_own_db
+  need_own_api
   work="$(mktemp -d "${TMPDIR:-/tmp}/lifeos-functions.XXXXXX")"
   pid=""
   finish() {
@@ -191,31 +225,31 @@ cmd="${1:-}"
 cd "$ROOT"
 case "$cmd" in
   up)
-    guard_local_only; check_config; need_docker
+    guard_local_only; refuse_env_files; check_config; need_docker
     start=$(date +%s)
     run_up
     echo "süre: $(( $(date +%s) - start )) sn"
     ;;
   migrations)
-    guard_local_only; need_docker; need_own_db
+    guard_local_only; refuse_env_files; need_docker; need_own_db
     prove_migrations
     ;;
   test)
-    guard_local_only; need_docker; need_own_db
+    guard_local_only; refuse_env_files; need_docker; need_own_db
     bash "$ROOT/tool/rls_contract_check.sh"
     ;;
   functions)
-    guard_local_only; check_config; need_docker
+    guard_local_only; refuse_env_files; check_config; need_docker
     run_functions
     ;;
   prove)
-    guard_local_only; check_config; need_docker
+    guard_local_only; refuse_env_files; check_config; need_docker
     start=$(date +%s)
     run_prove
     echo "süre: $(( $(date +%s) - start )) sn"
     ;;
   status)
-    guard_local_only; check_config; need_docker; supabase status
+    guard_local_only; refuse_env_files; check_config; need_docker; supabase status
     ;;
   down)
     guard_local_only; local_docker
