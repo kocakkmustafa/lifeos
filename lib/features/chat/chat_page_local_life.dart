@@ -3,6 +3,80 @@ part of 'chat_page.dart';
 /// YENİ-18: yerel yaşam akışları ([ChatPage] durumundan taşındı; davranış
 /// aynı). İlaç/alışkanlık/hedef/plan/şükran ile izlenen/okunan/oynanan.
 extension _ChatLocalLife on _ChatPageState {
+  String get _language => Localizations.localeOf(context).languageCode;
+
+  /// Arayüz dilinin ay adları ("3 de noviembre"); intl verisi, 12'nin katı.
+  List<String> get _monthNames {
+    final d = DateFormat.MMMM(
+      Localizations.localeOf(context).toLanguageTag(),
+    ).dateSymbols;
+    return [...d.MONTHS, ...d.STANDALONEMONTHS, ...d.SHORTMONTHS];
+  }
+
+  /// LIFE-UI-08a: cihazda kural tabanlı tanıma; tanınmayan metin bekleyen nota.
+  /// [whole]: [text] bir parçaysa mesajın tamamı (günü orada geçebilir).
+  Future<void> _localCapture(
+    String text,
+    ChatStrings s,
+    bool dayFirst, {
+    String? whole,
+  }) async {
+    final now = ref.read(clockProvider).now();
+    LocalChatParse parse(String? before) => parseLocalChat(
+      text,
+      now: now,
+      dayFirst: dayFirst,
+      languageCode: _language,
+      monthNames: _monthNames,
+      context: [?before, ?whole].join('\n'),
+    );
+    var local = parse(null);
+    final before = _openDay;
+    final kinds = {for (final c in local.ready) c.kind, ...local.askedKinds};
+    final follows = before != null && kinds.any(before.kinds.contains);
+    if (follows) local = parse(before.text);
+    if (local.elsewhere && local.askedKinds.isNotEmpty) {
+      _openDay = (
+        text: follows ? before.text : whole ?? text,
+        kinds: {...local.askedKinds, if (follows) ...before.kinds},
+      );
+    } else if (kinds.isNotEmpty) {
+      _openDay = null;
+    }
+    if (local.recognized) {
+      // Her aday kendi kartında: kısmi yazma hatasında diğer adayın yeniden
+      // onayı çift yazım üretmez.
+      for (final cand in local.ready) {
+        _add(_Msg.card(_Card(original: text, candidates: [cand], day: now)));
+      }
+      for (final cand in local.needDay) {
+        _add(
+          _Msg.card(
+            _Card(original: text, candidates: [cand], askDay: true, day: now),
+          ),
+        );
+      }
+      if (local.needAmount.isNotEmpty) {
+        _add(_Msg.text(_Who.assistant, s.askAmount(local.needAmount)));
+      }
+      if (local.leftover.isNotEmpty) {
+        final ok = await ref
+            .read(chatPendingNotesProvider.notifier)
+            .add(local.leftover.join('; '));
+        if (mounted && !ok) _add(_Msg.text(_Who.assistant, s.saveFailed));
+      }
+      return;
+    }
+    final ok = await ref.read(chatPendingNotesProvider.notifier).add(text);
+    if (!mounted) return;
+    if (ok) {
+      _add(_Msg.aiOff());
+    } else {
+      _ctrl.text = text;
+      _add(_Msg.text(_Who.assistant, s.saveFailed));
+    }
+  }
+
   /// LIFE-UI-08c: ilaç/takviye planı + alışkanlık. true = tanındı (kart ve/veya
   /// soru eklendi); yazma YALNIZ onayda.
   Future<bool> _handleLocalLife(String text, ChatStrings s) async {

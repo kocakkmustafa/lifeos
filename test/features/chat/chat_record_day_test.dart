@@ -1,10 +1,13 @@
 // L2-036-R1 — sohbet kaydı söylenen güne yazılır: "dün" bugüne yazılmaz, onay
 // kartı günü gösterir, çözülemeyen gün sessizce bugün sayılmaz (kullanıcı seçer).
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/intl.dart';
 import 'package:lifeos/app/di/ai_gateway_providers.dart';
+import 'package:lifeos/app/di/today_providers.dart';
 import 'package:lifeos/application/providers/clock_provider.dart';
 import 'package:lifeos/domain/core/clock.dart';
 import 'package:lifeos/domain/compute/quick_capture_parser.dart';
@@ -12,6 +15,7 @@ import 'package:lifeos/domain/capture/capture_candidate.dart';
 import 'package:lifeos/features/chat/chat_page.dart';
 import 'package:lifeos/features/chat/chat_pending_store.dart';
 import 'package:lifeos/features/finance/providers/finance_planning_providers.dart';
+import 'package:lifeos/features/today/domain/ai_entry_apply_service.dart';
 import 'package:lifeos/features/today/domain/ai_parse_service.dart';
 import 'package:lifeos/features/today/domain/ai_providers.dart';
 import 'package:lifeos/features/today/domain/capture_commit_service.dart';
@@ -49,20 +53,38 @@ class _AiParse implements AiParseService {
   );
 }
 
+/// AI yazımının gününü kaydeder.
+class _AiApply implements AiEntryApplyService {
+  final dates = <String>[];
+  @override
+  Future<int> apply(
+    AiParseResult result, {
+    void Function()? checkCurrent,
+  }) async {
+    dates.addAll([for (final a in result.actions) a.date]);
+    return result.actions.length;
+  }
+}
+
+Object? _notes;
+
 Future<CaptureWorld> _pump(
   WidgetTester tester, {
   DateTime? now,
   String lang = 'tr',
   String code = 'TRY',
   AiParseService? ai,
+  _AiApply? aiApply,
 }) async {
   final world = CaptureWorld();
-  Object? notes;
+  _notes = null;
   final container = ProviderContainer(
     overrides: [
       clockProvider.overrideWithValue(FixedClock(now ?? _now)),
       aiAvailableProvider.overrideWith((ref) async => ai != null),
       if (ai != null) aiParseServiceProvider.overrideWithValue(ai),
+      if (aiApply != null)
+        aiEntryApplyServiceProvider.overrideWithValue(aiApply),
       currencySymbolProvider.overrideWith((ref) async => '₺'),
       currencyCodeProvider.overrideWith((ref) async => code),
       captureCommitProvider.overrideWithValue(
@@ -73,7 +95,10 @@ Future<CaptureWorld> _pump(
       ),
       captureRecordEraserProvider.overrideWithValue(CaptureRecordEraser(world)),
       chatPendingStoreProvider.overrideWithValue(
-        ChatPendingStore(read: (_) => notes, write: (_, v) async => notes = v),
+        ChatPendingStore(
+          read: (_) => _notes,
+          write: (_, v) async => _notes = v,
+        ),
       ),
     ],
   );
@@ -351,9 +376,152 @@ void main() {
     },
   );
 
-  testWidgets('AI kartı bugünden farklı günü gösterir', (tester) async {
-    await _pump(tester, ai: _AiParse(yesterday));
-    await _send(tester, 'dün 500 ml su içtim');
-    expect(find.textContaining('21 Ara 2026'), findsOneWidget);
+  // İkinci inceleme (2026-12-22): kayıt yolu.
+  for (final text in [
+    'dün 300 TL fatura ödedim ve 50 lira harcadım',
+    'geçen salı 300 TL fatura ödedim, 50 lira harcadım',
+  ]) {
+    testWidgets('fatura parçasındaki geçmiş gün saklanmaz: $text', (
+      tester,
+    ) async {
+      final w = await _pump(tester);
+      await _send(tester, text);
+      expect(find.textContaining('tarih gerekli'), findsOneWidget);
+      await _tap(tester, 'Onayla');
+      expect(await w.empty, isTrue);
+    });
+  }
+
+  testWidgets('fatura vadesi kaydın günü değildir', (tester) async {
+    final w = await _pump(tester);
+    await _send(tester, 'cuma günü 300 TL fatura var, 50 lira harcadım');
+    await _tap(tester, 'Onayla');
+    expect(await _days(w), {today});
+  });
+
+  group('gün sorusu yanıtlanana kadar açık kalır', () {
+    testWidgets('Düzelt ve yeniden gönder', (tester) async {
+      final w = await _pump(tester);
+      await _send(tester, 'dün biraz su içtim');
+      await _send(tester, '500 ml su içtim');
+      await _tap(tester, 'Düzelt');
+      await tester.tap(find.byKey(const ValueKey('chat-send')));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('tarih gerekli'), findsNWidgets(2));
+      await _tap(tester, 'Onayla', last: true);
+      expect(await w.empty, isTrue);
+    });
+
+    testWidgets('araya giren kısa yanıt', (tester) async {
+      final w = await _pump(tester);
+      await _send(tester, 'dün biraz su içtim');
+      await _send(tester, '500 ml');
+      await _send(tester, '500 ml su içtim');
+      expect(find.textContaining('tarih gerekli'), findsOneWidget);
+      await _tap(tester, 'Onayla');
+      expect(await w.empty, isTrue);
+    });
+
+    testWidgets('gün seçilince kapanır; yeni kayıt bugüne yazılır', (
+      tester,
+    ) async {
+      final w = await _pump(tester);
+      await _send(tester, 'dün biraz su içtim');
+      await _send(tester, '500 ml su içtim');
+      await _tap(tester, 'Tarih seçin');
+      await tester.tap(find.text('21'));
+      await _tap(tester, 'Tamam');
+      await _tap(tester, 'Onayla');
+      expect(await _days(w), {yesterday});
+      await _send(tester, '200 ml su içtim');
+      await _tap(tester, 'Onayla');
+      expect(_k(w.health.last.date), today);
+    });
+
+    testWidgets('açıkça başka kayıt: sorulmaz', (tester) async {
+      final w = await _pump(tester);
+      await _send(tester, 'dün biraz su içtim');
+      await _send(tester, '50 lira harcadım');
+      await _tap(tester, 'Onayla');
+      expect(await _days(w), {today});
+    });
+  });
+
+  testWidgets('kalan not gününü taşır', (tester) async {
+    await _pump(tester);
+    await _send(tester, 'dün 50 lira harcadım ve kahve 45');
+    expect('$_notes', contains('dün kahve 45'));
+  });
+
+  group('AI kartı', () {
+    testWidgets('günü her zaman gösterir, bugünü de', (tester) async {
+      final apply = _AiApply();
+      await _pump(tester, ai: _AiParse(today), aiApply: apply);
+      await _send(tester, '500 ml su içtim');
+      expect(find.textContaining('22 Ara 2026'), findsOneWidget);
+      await _tap(tester, 'Onayla');
+      expect(apply.dates, [today]);
+    });
+
+    testWidgets('metinle aynı gün: onaylanır', (tester) async {
+      final apply = _AiApply();
+      await _pump(tester, ai: _AiParse(yesterday), aiApply: apply);
+      await _send(tester, 'dün 500 ml su içtim');
+      expect(find.textContaining('21 Ara 2026'), findsOneWidget);
+      await _tap(tester, 'Onayla');
+      expect(apply.dates, [yesterday]);
+    });
+
+    for (final text in ['dün 500 ml su içtim', 'geçen salı 500 ml su içtim']) {
+      testWidgets('model bugün dedi, metin demedi: sorulur ($text)', (
+        tester,
+      ) async {
+        final apply = _AiApply();
+        await _pump(tester, ai: _AiParse(today), aiApply: apply);
+        await _send(tester, text);
+        expect(find.textContaining('tarih gerekli'), findsOneWidget);
+        await _tap(tester, 'Onayla');
+        expect(apply.dates, isEmpty, reason: 'gün seçilmeden yazılmaz');
+        await _tap(tester, 'Tarih seçin');
+        await tester.tap(find.text('15'));
+        await _tap(tester, 'Tamam');
+        expect(find.textContaining('15 Ara 2026'), findsOneWidget);
+        await _tap(tester, 'Onayla');
+        expect(apply.dates, ['2026-12-15']);
+      });
+    }
+  });
+
+  // Yaz saati olmayan bir dilimde (İstanbul, UTC) "eksi 24 saat" da aynı sonucu
+  // verir; bu yüzden gün hesabının kaynağı da denetlenir. Geçiş günleri ayrıca
+  // TZ=Europe/Berlin ile koşulur.
+  test('gün hesabı takvimledir: "eksi 24 saat" yok', () {
+    for (final f in [
+      'lib/domain/compute/quick_capture_parser.dart',
+      'lib/features/chat/local_chat_intent.dart',
+      'lib/features/chat/chat_page.dart',
+      'lib/features/chat/chat_page_view.dart',
+      'lib/features/chat/chat_page_local_life.dart',
+      'lib/features/today/domain/capture_commit_service.dart',
+      'lib/features/today/domain/quick_capture_apply_service.dart',
+    ]) {
+      expect(
+        File(f).readAsStringSync(),
+        isNot(
+          matches(
+            RegExp(
+              r'\.(?:subtract|add)\(\s*(?:const\s+)?Duration\((?:days|hours)',
+            ),
+          ),
+        ),
+        reason: f,
+      );
+    }
+    expect(
+      captureDaysBefore(DateTime(2026, 3, 30, 0, 5), 1),
+      DateTime(2026, 3, 29),
+    );
+    expect(captureDaysBefore(DateTime(2026, 3, 1), 1), DateTime(2026, 2, 28));
+    expect(captureDaysBefore(DateTime(2027, 1, 1), 1), DateTime(2026, 12, 31));
   });
 }

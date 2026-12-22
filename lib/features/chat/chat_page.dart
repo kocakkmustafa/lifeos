@@ -135,9 +135,10 @@ class _ChatPageState extends ConsumerState<ChatPage> {
   /// ruh hâli, tahlil…) için [EditKind.multi]. Düzelt/sil bunu DEĞİŞTİRMEZ.
   EditKind? _lastWriteKind;
 
-  /// Miktarı sorulan ve bugünden başka gün söyleyen son mesaj ("dün su içtim"):
-  /// hemen ardından gelen günsüz miktar sessizce bugüne yazılmaz.
-  String? _askedText;
+  /// Yanıt bekleyen gün: bugünden başka gün söyleyip miktarı ya da günü sorulan
+  /// mesaj ("dün su içtim"). Aynı türden günsüz kayıt, gün yanıtlanana kadar
+  /// sessizce bugüne yazılmaz; başka türden kayıt bunu kapatır.
+  ({String text, Set<CandidateKind> kinds})? _openDay;
 
   @override
   void initState() {
@@ -180,7 +181,7 @@ class _ChatPageState extends ConsumerState<ChatPage> {
       _pendingEdit = null;
       _writes.clear();
       _lastWriteKind = null;
-      _askedText = null;
+      _openDay = null;
       _promptShown = false;
     });
     // Sürmekte olan dikte de kapanır; metni yeni hesaba yazılmaz.
@@ -390,15 +391,32 @@ class _ChatPageState extends ConsumerState<ChatPage> {
         _add(_Msg.text(_Who.assistant, s.noRecords, deleteId: pendingId));
         return;
       }
+      final day = ref.read(clockProvider).now();
+      final said = saidDays(
+        text,
+        now: input.createdAt,
+        dayFirst: dayFirst,
+        languageCode: _language,
+        monthNames: _monthNames,
+      );
       _add(
         _Msg.card(
           _Card(
             original: text,
             ai: result,
+            // Modelin günü kullanıcının yazdığı günle tutmuyorsa sorulur.
+            aiAsk: {
+              for (final (i, a) in result.actions.indexed)
+                if (a.type != 'unknown' &&
+                    (said.open ||
+                        (said.days.isNotEmpty &&
+                            !said.days.contains(DateTime.tryParse(a.date)))))
+                  i,
+            },
             input: input,
             grant: grant,
             pendingId: pendingId,
-            day: ref.read(clockProvider).now(),
+            day: day,
           ),
         ),
       );
@@ -547,6 +565,7 @@ class _ChatPageState extends ConsumerState<ChatPage> {
         await ref.read(chatPendingNotesProvider.notifier).remove(c.pendingId!);
       }
       setState(() {
+        if (n > 0 && c.askDay) _openDay = null;
         c.state = n > 0 ? _CardState.done : _CardState.idle;
         c.result = n > 0
             ? (c.health?.okText ?? s.applied(n))
@@ -596,60 +615,6 @@ class _ChatPageState extends ConsumerState<ChatPage> {
       }
     }
     return ok ? 1 : 0;
-  }
-
-  /// LIFE-UI-08a: cihazda kural tabanlı tanıma; tanınmayan metin bekleyen nota.
-  /// [whole]: [text] bir parçaysa mesajın tamamı (günü orada geçebilir).
-  Future<void> _localCapture(
-    String text,
-    ChatStrings s,
-    bool dayFirst, {
-    String? whole,
-  }) async {
-    final now = ref.read(clockProvider).now();
-    final asked = _askedText;
-    final local = parseLocalChat(
-      text,
-      now: now,
-      dayFirst: dayFirst,
-      languageCode: Localizations.localeOf(context).languageCode,
-      context: [?asked, ?whole].join('\n'),
-    );
-    _askedText = local.needAmount.isEmpty
-        ? null
-        : [?asked, whole ?? text].join('\n');
-    if (local.recognized) {
-      // Her aday kendi kartında: kısmi yazma hatasında diğer adayın yeniden
-      // onayı çift yazım üretmez.
-      for (final cand in local.ready) {
-        _add(_Msg.card(_Card(original: text, candidates: [cand], day: now)));
-      }
-      for (final cand in local.needDay) {
-        _add(
-          _Msg.card(
-            _Card(original: text, candidates: [cand], askDay: true, day: now),
-          ),
-        );
-      }
-      if (local.needAmount.isNotEmpty) {
-        _add(_Msg.text(_Who.assistant, s.askAmount(local.needAmount)));
-      }
-      if (local.leftover.isNotEmpty) {
-        final ok = await ref
-            .read(chatPendingNotesProvider.notifier)
-            .add(local.leftover.join('; '));
-        if (mounted && !ok) _add(_Msg.text(_Who.assistant, s.saveFailed));
-      }
-      return;
-    }
-    final ok = await ref.read(chatPendingNotesProvider.notifier).add(text);
-    if (!mounted) return;
-    if (ok) {
-      _add(_Msg.aiOff());
-    } else {
-      _ctrl.text = text;
-      _add(_Msg.text(_Who.assistant, s.saveFailed));
-    }
   }
 
   // ── LIFE-UI-08e: düzelt / sil ────────────────────────────────────

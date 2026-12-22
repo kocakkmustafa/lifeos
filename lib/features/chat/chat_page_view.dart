@@ -228,25 +228,36 @@ extension _ChatPageView on _ChatPageState {
     Localizations.localeOf(context).toLanguageTag(),
   ).format(d);
 
-  /// AI eylemi kartın gününden başka bir güne yazılacaksa o gün; değilse null.
-  String? _aiDayText(BuildContext context, _Card c, AiAction a) {
-    final d = DateTime.tryParse(a.date);
-    if (d == null || DateUtils.isSameDay(d, c.day)) return null;
-    return _dayText(context, d);
-  }
-
   /// Günü çözülemeyen kayıt için kullanıcıya gün seçtirir (gelecek gün yok).
   Future<void> _pickDay(_Card c) async {
     if (c.state != _CardState.idle || !c.askDay) return;
     final today = DateUtils.dateOnly(c.day);
     final picked = await showDatePicker(
       context: context,
-      initialDate: c.candidates!.first.date ?? today,
+      initialDate: c.candidates?.first.date ?? today,
       firstDate: DateTime(2000),
       lastDate: today,
     );
     if (picked == null || !mounted || c.state != _CardState.idle) return;
+    final ai = c.ai;
     _setCard(() {
+      if (ai != null) {
+        c.ai = AiParseResult(
+          confidence: ai.confidence,
+          actions: [
+            for (final (i, a) in ai.actions.indexed)
+              c.aiAsk.contains(i)
+                  ? AiAction(
+                      type: a.type,
+                      date: _ChatPageState._ymd(picked),
+                      data: a.data,
+                    )
+                  : a,
+          ],
+        );
+        c.aiAsk = const {};
+        return;
+      }
       c.candidates = [
         for (final x in c.candidates!) x.edited(date: picked, at: c.day),
       ];
@@ -260,13 +271,16 @@ extension _ChatPageView on _ChatPageState {
     if (c.health != null) return c.health!.rows;
     if (c.ai != null) {
       return [
-        for (final a in c.ai!.actions)
+        for (final (i, a) in c.ai!.actions.indexed)
           if (a.type == 'unknown')
             '${s.unknownRow}: ${a.reason ?? '—'}'
           else
             [
               aiActionSummary(l10n, a, currencySymbol: symbol),
-              ?_aiDayText(context, c, a),
+              // Yazılacak gün her zaman görünür.
+              c.aiAsk.contains(i)
+                  ? l10n.captureSheetDateNeeded
+                  : _dayText(context, DateTime.tryParse(a.date) ?? c.day),
             ].join(' · '),
       ];
     }

@@ -96,14 +96,18 @@ class _Card {
     this.pendingId,
     this.health,
     this.note,
-    this.askDay = false,
+    this.aiAsk = const {},
+    bool askDay = false,
     required this.day,
-  });
+  }) : askDay = askDay || aiAsk.isNotEmpty;
   final String original;
 
   /// Kartın altında gösterilen açıklama (örn. fiş tarihi, görüntü saklanmadı).
   final String? note;
-  final AiParseResult? ai;
+  AiParseResult? ai;
+
+  /// Günü kullanıcının metniyle tutmayan AI eylemleri; gün seçilince boşalır.
+  Set<int> aiAsk;
   final AiInput? input;
   final AiTextGrant? grant;
 
@@ -113,7 +117,8 @@ class _Card {
   /// Metindeki gün çözülemedi: kart gün seçtirir, seçilmeden onaylanamaz.
   final bool askDay;
   bool get dayMissing =>
-      askDay && (candidates?.any((x) => x.date == null) ?? false);
+      aiAsk.isNotEmpty ||
+      (askDay && (candidates?.any((x) => x.date == null) ?? false));
   final _HealthItem? health;
   final String? pendingId;
   final DateTime day;
