@@ -5,7 +5,12 @@ extension _ChatErase on _ChatPageState {
   /// Başlamış (ya da şu an süren) bir silme vazgeçmekle durmaz: "hiçbir şeyi
   /// değiştirmedim" denmez.
   String _cancelText(Iterable<ChatWrite?> of, ChatStrings s) =>
-      of.any((w) => w != null && (w.eraseStarted || w.running != null))
+      of.any(
+        (w) =>
+            w != null &&
+            (w.eraseStarted ||
+                (w.running != null && kRecordKinds.contains(w.kind))),
+      )
       ? s.eraseUnfinished
       : s.editCancelled;
 
