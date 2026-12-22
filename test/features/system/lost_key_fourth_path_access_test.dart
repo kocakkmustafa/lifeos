@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter/foundation.dart';
@@ -17,6 +18,11 @@ import 'package:lifeos/core/database/encryption_key_manager.dart';
 import 'package:lifeos/core/integrity/failure_journal.dart';
 import 'package:lifeos/core/security/hive_encryption_service.dart';
 import 'package:lifeos/core/security/local_data_key_missing.dart';
+import 'package:lifeos/app/app.dart';
+import 'package:lifeos/core/error/error_handler.dart';
+import 'package:lifeos/core/error/global_error_notifier.dart';
+import 'package:lifeos/core/integrity/db_open_guard.dart';
+import 'package:lifeos/core/services/subscription_service.dart';
 import 'package:lifeos/core/storage/backup_lifecycle.dart';
 import 'package:lifeos/core/storage/hive_service.dart';
 import 'package:lifeos/features/brain/brain_persistence.dart';
@@ -35,9 +41,13 @@ import 'package:lifeos/l10n/app_localizations.dart';
 // açılışla varabiliyor mu ve varınca #400'ün söz verdikleri tutuyor mu?
 //
 // Gerçek `BootScreen` + `BootPreparation` + `DbOpenGuard` + `appDatabaseProvider`
-// + beyin açıcısı + `SecureWipeService` gerçek dizinlerde koşar. Taklit yalnız
-// platform sınırındadır: güvenli depo kanalı, yol sağlayıcı, SharedPreferences.
-// Durum elle kurulmaz: gerçek ilk açılış yapılır, sonra anahtar deposu boşalır.
+// + beyin açıcısı + `SecureWipeService` gerçek dizinlerde koşar. Taklitler:
+// güvenli depo kanalı, yol sağlayıcı, SharedPreferences, mağaza; taşıma kapısı
+// boş durumdaki yanıtını (`proceed`) sabit verir. Durum elle kurulmaz: gerçek
+// ilk açılış yapılır, sonra anahtar deposu boşalır.
+//
+// DİKKAT: sıfırlama testleri `BootScreen`i Navigator ALTINDA kurar. Gerçek
+// uygulamada (`LifeOSApp`) o Navigator yoktur; bkz. «GERÇEK KÖK» testi.
 
 const _activeId = 'lifeos_db_active_key_id';
 const _dbKeyPrefix = 'lifeos_db_key_';
@@ -45,6 +55,11 @@ const _hiveKey = 'lifeos_hive_encryption_key';
 
 /// Gerçek IO beklemelerinin sınırı; koşul sağlanınca bekleme hemen biter.
 const _budget = Duration(seconds: 60);
+
+class _IdleSubscription extends Fake implements SubscriptionService {
+  @override
+  Future<void> initialize() async {}
+}
 
 class _Paths extends PathProviderPlatform {
   _Paths(this.documents, this.cache, this.support);
@@ -180,8 +195,9 @@ void main() {
   }
 
   /// Uygulamayı gerçek kökle (`main.dart`) aynı sırada açar: önce beyin
-  /// açıcısı, sonra silme köprüsü, sonra gerçek `BootScreen`.
-  Future<void> launch(WidgetTester tester) async {
+  /// açıcısı, sonra silme köprüsü, sonra gerçek `BootScreen`. [realRoot]:
+  /// `BootScreen`i uygulamanın kendi kökü (`LifeOSApp`) kurar.
+  Future<void> launch(WidgetTester tester, {bool realRoot = false}) async {
     tester.view.physicalSize = const Size(900, 2400);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
@@ -197,18 +213,24 @@ void main() {
           transferBootGateProvider.overrideWithValue(
             () async => TransferGateOutcome.proceed,
           ),
+          subscriptionServiceProvider.overrideWithValue(_IdleSubscription()),
         ],
       );
       scope.read(privateDataErasureProvider);
       await tester.pumpWidget(
         UncontrolledProviderScope(
           container: scope,
-          child: const MaterialApp(
-            locale: Locale('en'),
-            localizationsDelegates: AppLocalizations.localizationsDelegates,
-            supportedLocales: AppLocalizations.supportedLocales,
-            home: BootScreen(child: Scaffold(body: Text('ready-fixture'))),
-          ),
+          child: realRoot
+              ? const LifeOSApp()
+              : const MaterialApp(
+                  locale: Locale('en'),
+                  localizationsDelegates:
+                      AppLocalizations.localizationsDelegates,
+                  supportedLocales: AppLocalizations.supportedLocales,
+                  home: BootScreen(
+                    child: Scaffold(body: Text('ready-fixture')),
+                  ),
+                ),
         ),
       );
     });
@@ -281,8 +303,11 @@ void main() {
 
   /// Soğuk açılış kurtarma ekranına varır; hata gerçekten veri tabanı kolunda
   /// ve nedeni kayıp anahtardır.
-  Future<void> expectFourthPath(WidgetTester tester) async {
-    await launch(tester);
+  Future<void> expectFourthPath(
+    WidgetTester tester, {
+    bool realRoot = false,
+  }) async {
+    await launch(tester, realRoot: realRoot);
     await pumpUntil(
       tester,
       () => recovery.evaluate().isNotEmpty,
@@ -366,52 +391,63 @@ void main() {
     ('yalnız veri tabanı anahtarı yok', true),
     ('anahtar deposu tümden boş (P5-9)', false),
   ]) {
-    appTest(
-      'erişim · $name: kurtarma ekranı çıkar; «Tekrar dene» ve vazgeçilen '
-      'sıfırlama DB anahtarı üretmez, hiçbir şey silmez',
-      (tester) async {
-        await firstLaunchWithData(tester);
-        final oldFiles = _bytes(support).keys.toSet();
-        final oldDatabases = _bytes(documents);
-        hiveKeyKept ? loseDbKeyOnly() : secure.clear();
+    appTest('erişim · $name: kurtarma ekranı çıkar; «Tekrar dene» ve vazgeçilen '
+        'sıfırlama DB anahtarı üretmez, hiçbir şey silmez', (tester) async {
+      await firstLaunchWithData(tester);
+      final oldBoxes = _bytes(support);
+      final oldDatabases = _bytes(documents);
+      final oldErasure = BackupLifecycle.erasureRevision;
+      hiveKeyKept ? loseDbKeyOnly() : secure.clear();
 
-        await expectFourthPath(tester);
+      await expectFourthPath(tester);
+      // Sayaç bu nedeni saysaydı 4. açılış genel hataya düşerdi (sınır 3).
+      for (var i = 0; i < DbOpenGuard.maxRetries + 1; i++) {
         await tapRetry(tester);
-        await tapRetry(tester);
-        expect(recovery, findsOneWidget);
-        expect(
-          tester.widget<RecoveryScreen>(recovery).error,
-          isA<LocalDataKeyMissingException>(),
-          reason: 'yeniden deneme nedeni örtmez, sayaç genel hataya düşürmez',
-        );
+      }
+      expect(await tester.runAsync(FailureJournal.getRetryCount), 0);
+      expect(recovery, findsOneWidget);
+      expect(
+        tester.widget<RecoveryScreen>(recovery).error,
+        isA<LocalDataKeyMissingException>(),
+        reason: 'yeniden deneme nedeni örtmez, sayaç genel hataya düşürmez',
+      );
 
-        // Vazgeçme: ilk soruda, yazarak onayda, ve yanlış sözcükle.
-        await openResetDialog(tester);
-        await tester.tap(find.text(l10n.sysRecoveryCancel));
-        await tester.pump(const Duration(milliseconds: 300));
-        await openTypedConfirmation(tester);
-        await tester.tap(find.text(l10n.sysRecoveryCancel).last);
-        await tester.pump(const Duration(milliseconds: 300));
-        await openTypedConfirmation(tester);
-        await tester.enterText(find.byType(TextField), 'reset');
-        await tester.tap(find.text(l10n.sysRecoveryConfirm));
-        await tester.pump(const Duration(milliseconds: 300));
+      // Vazgeçme: ilk soruda, yazarak onayda, ve yanlış sözcükle.
+      await openResetDialog(tester);
+      await tester.tap(find.text(l10n.sysRecoveryCancel));
+      await tester.pump(const Duration(milliseconds: 300));
+      await openTypedConfirmation(tester);
+      await tester.tap(find.text(l10n.sysRecoveryCancel).last);
+      await tester.pump(const Duration(milliseconds: 300));
+      await openTypedConfirmation(tester);
+      await tester.enterText(find.byType(TextField), 'reset');
+      await tester.tap(find.text(l10n.sysRecoveryConfirm));
+      await tester.pump(const Duration(milliseconds: 300));
 
-        expect(recovery, findsOneWidget);
-        // Bilinen sınır (LIFE-227): depo tümden boş VE hassas Hive kutuları da
-        // boşken Hive kendi anahtarını yeniden üretir; DB anahtarı üretilmez.
-        expect(writes, hiveKeyKept ? isEmpty : [_hiveKey]);
-        expect(secure.keys.where(_isDbKey), isEmpty);
-        expect(deletes, isEmpty, reason: 'güvenli depodan silme yok');
-        final databases = _bytes(documents);
-        expect(databases.keys.toSet(), oldDatabases.keys.toSet());
-        for (final entry in oldDatabases.entries) {
-          expect(databases[entry.key], entry.value, reason: entry.key);
+      expect(recovery, findsOneWidget);
+      // Bilinen sınır (LIFE-227): depo tümden boş VE hassas Hive kutuları da
+      // boşken Hive kendi anahtarını yeniden üretir; DB anahtarı üretilmez.
+      expect(writes, hiveKeyKept ? isEmpty : [_hiveKey]);
+      expect(secure.keys.where(_isDbKey), isEmpty);
+      expect(deletes, isEmpty, reason: 'güvenli depodan silme yok');
+      final databases = _bytes(documents);
+      expect(databases.keys.toSet(), oldDatabases.keys.toSet());
+      for (final entry in oldDatabases.entries) {
+        expect(databases[entry.key], entry.value, reason: entry.key);
+      }
+      expect(BackupLifecycle.erasureRevision, oldErasure, reason: 'silme yok');
+      // Açılışın kendi günlüğü iki sistem kutusunu yazar; öbürleri aynı kalır.
+      final boxes = _bytes(support);
+      expect(boxes.keys, containsAll(oldBoxes.keys));
+      for (final entry in oldBoxes.entries) {
+        if (entry.key == '/app_meta.hive' ||
+            entry.key == '/app_health_logs.hive') {
+          continue;
         }
-        expect(_bytes(support).keys, containsAll(oldFiles));
-        expect(await tester.runAsync(FailureJournal.getWipeState), isNull);
-      },
-    );
+        expect(boxes[entry.key], entry.value, reason: entry.key);
+      }
+      expect(await tester.runAsync(FailureJournal.getWipeState), isNull);
+    });
   }
 
   appTest('«Tekrar dene» · anahtar geri gelince eski veri açılır', (
@@ -428,6 +464,39 @@ void main() {
     expect(ready, findsOneWidget, reason: 'önbellekteki ölü örnek kullanılmaz');
     expect(await probeRows(tester), ['old-data']);
     expect(writes, isEmpty);
+    expect(deletes, isEmpty);
+    // KARAKTERİZASYON: beyin deposu `main()`de açılır, yeniden deneme onu
+    // açmaz; bu oturumda bellek içi (kalıcı değil) kalır.
+    expect(
+      container!.read(brainPersistenceOwnerProvider)!.mode,
+      BrainStorageMode.inMemoryFallback,
+    );
+  });
+
+  // KARAKTERİZASYON (L2-010 bulgusu, düzeltme L2-013): `LifeOSApp`, `BootScreen`i
+  // `MaterialApp.router(builder:)` içinde, yani Navigator'ın ÜSTÜNDE kurar.
+  // `_handleReset` içindeki `showDialog` Navigator bulamaz ve fırlatır: onay
+  // penceresi hiç çıkmaz, sıfırlama başlatılamaz. Hata ölümcül sayılmadığı için
+  // `SafeRecoveryScreen` de gelmez. «Tekrar dene» gerçek kökte de çalışır.
+  appTest('GERÇEK KÖK · KARAKTERİZASYON · kurtarma ekranı çıkar ve «Tekrar '
+      'dene» çalışır, ama sıfırlama onayı açılmaz', (tester) async {
+    await firstLaunchWithData(tester);
+    loseDbKeyOnly();
+    final oldErasure = BackupLifecycle.erasureRevision;
+    await expectFourthPath(tester, realRoot: true);
+    await tapRetry(tester);
+    expect(recovery, findsOneWidget);
+
+    // `onPressed` beklenmeyen bir Future döndürür: hata bölgeye (zone) düşer.
+    Object? error;
+    await runZonedGuarded(() => openResetDialog(tester), (e, _) => error = e);
+    expect(error, isA<FlutterError>());
+    expect('$error', contains('does not include a Navigator'));
+    ErrorHandler.handle(error!, null);
+    expect(GlobalErrorNotifier.isFatalError.value, isFalse);
+    expect(find.byType(AlertDialog), findsNothing);
+    expect(recovery, findsOneWidget);
+    expect(BackupLifecycle.erasureRevision, oldErasure);
     expect(deletes, isEmpty);
   });
 
