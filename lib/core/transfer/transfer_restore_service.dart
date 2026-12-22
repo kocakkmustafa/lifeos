@@ -6,6 +6,7 @@ import 'package:crypto/crypto.dart' as digest;
 import 'package:hive_ce/hive.dart';
 import 'package:path/path.dart' as p;
 
+import 'package:lifeos/core/integrity/secure_wipe_service.dart';
 import 'package:lifeos/core/security/hive_encryption_service.dart';
 import 'package:lifeos/core/transfer/transfer_database.dart';
 import 'package:lifeos/core/transfer/transfer_export_service.dart'
@@ -571,7 +572,10 @@ class TransferRestoreService {
     required File package,
     required List<int> code,
   }) async {
-    if (_marker.existsSync()) {
+    // L2-013-R1: yarım kalmış sıfırlama sonraki açılışta her şeyi siler; geri
+    // yüklenen veri de giderdi. (Ekran bu sırada geri yükleme zaten önermez.)
+    if (_marker.existsSync() ||
+        await SecureWipeService.isResetPending() == true) {
       throw const TransferRestoreException(
         TransferRestoreFailure.resumePending,
       );

@@ -10639,6 +10639,14 @@ class AppLocalizationsEn extends AppLocalizations {
       'Resetting permanently deletes the data stored on this phone. It cannot be undone.';
 
   @override
+  String get sysRecoveryTemporaryFault =>
+      'Your data is still on this phone. Free up storage or wait a moment, then try again.';
+
+  @override
+  String get sysRecoveryResetUnfinished =>
+      'The reset is not finished. Some data may already be deleted. Continuing deletes the rest.';
+
+  @override
   String get sysRecoveryRetry => 'Try again';
 
   @override

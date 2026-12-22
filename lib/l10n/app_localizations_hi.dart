@@ -10676,6 +10676,14 @@ class AppLocalizationsHi extends AppLocalizations {
       'रीसेट करने से इस फ़ोन का डेटा हमेशा के लिए मिट जाता है। इसे वापस नहीं किया जा सकता।';
 
   @override
+  String get sysRecoveryTemporaryFault =>
+      'आपका डेटा अब भी इस फ़ोन पर है। स्टोरेज खाली करें या थोड़ा इंतज़ार करें, फिर दोबारा कोशिश करें।';
+
+  @override
+  String get sysRecoveryResetUnfinished =>
+      'रीसेट पूरा नहीं हुआ है। कुछ डेटा पहले ही मिट चुका हो सकता है। जारी रखने पर बाकी डेटा भी मिट जाएगा।';
+
+  @override
   String get sysRecoveryRetry => 'फिर कोशिश करें';
 
   @override

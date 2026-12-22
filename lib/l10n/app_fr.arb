@@ -4831,6 +4831,8 @@
   "sysRecoveryKeyMissingBody": "Vos données sont toujours sur ce téléphone, mais leur clé de sécurité n’a pas suivi lors de la sauvegarde ou du changement de téléphone.\n\nSur votre ancien téléphone, mettez à jour l’application et créez un fichier de transfert avec « {feature} » dans les Réglages. Ou reconfigurez ce téléphone à partir d’une sauvegarde chiffrée de l’ordinateur.\n\nSi vous n’avez plus l’ancien téléphone, ces données ne peuvent pas être ouvertes. Vous pouvez réinitialiser et repartir de zéro.",
   "sysRecoveryKeyMissingBodyAndroid": "Vos données sont toujours sur ce téléphone, mais leur clé de sécurité n’a pas suivi lors de la sauvegarde ou du changement de téléphone.\n\nSur votre ancien téléphone, mettez à jour l’application et créez un fichier de transfert avec « {feature} » dans les Réglages.\n\nSi vous n’avez plus l’ancien téléphone, ces données ne peuvent pas être ouvertes. Vous pouvez réinitialiser et repartir de zéro.",
   "sysRecoveryKeyMissingResetNote": "La réinitialisation supprime définitivement les données de ce téléphone. Cette action est irréversible.",
+  "sysRecoveryTemporaryFault": "Vos données sont toujours sur ce téléphone. Libérez de l’espace ou patientez un instant, puis réessayez.",
+  "sysRecoveryResetUnfinished": "La réinitialisation n’est pas terminée. Certaines données sont peut-être déjà supprimées. Continuer supprime le reste.",
   "sysRecoveryRetry": "Réessayer",
   "sysRecoveryResetLocalDestructive": "Réinitialiser les données locales (destructif)",
   "sysRecoveryResetTitle": "Réinitialiser toutes les données locales ?",

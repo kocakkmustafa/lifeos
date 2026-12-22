@@ -10397,6 +10397,14 @@ class AppLocalizationsKo extends AppLocalizations {
       '초기화하면 이 휴대전화의 데이터가 영구적으로 삭제되며 되돌릴 수 없습니다.';
 
   @override
+  String get sysRecoveryTemporaryFault =>
+      '데이터는 아직 이 휴대전화에 있습니다. 저장 공간을 확보하거나 잠시 기다린 후 다시 시도하세요.';
+
+  @override
+  String get sysRecoveryResetUnfinished =>
+      '초기화가 끝나지 않았습니다. 일부 데이터가 이미 삭제되었을 수 있습니다. 계속하면 나머지도 삭제됩니다.';
+
+  @override
   String get sysRecoveryRetry => '다시 시도';
 
   @override

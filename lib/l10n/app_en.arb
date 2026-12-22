@@ -5009,6 +5009,8 @@
     }
   },
   "sysRecoveryKeyMissingResetNote": "Resetting permanently deletes the data stored on this phone. It cannot be undone.",
+  "sysRecoveryTemporaryFault": "Your data is still on this phone. Free up storage or wait a moment, then try again.",
+  "sysRecoveryResetUnfinished": "The reset is not finished. Some data may already be deleted. Continuing deletes the rest.",
   "sysRecoveryRetry": "Try again",
   "sysRecoveryResetLocalDestructive": "Reset local data (destructive)",
   "sysRecoveryResetTitle": "Reset All Local Data?",

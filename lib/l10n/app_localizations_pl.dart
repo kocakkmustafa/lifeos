@@ -10712,6 +10712,14 @@ class AppLocalizationsPl extends AppLocalizations {
       'Reset trwale usuwa dane z tego telefonu. Tej operacji nie można cofnąć.';
 
   @override
+  String get sysRecoveryTemporaryFault =>
+      'Dane nadal są na tym telefonie. Proszę zwolnić miejsce lub odczekać chwilę, a potem spróbować ponownie.';
+
+  @override
+  String get sysRecoveryResetUnfinished =>
+      'Reset nie został ukończony. Część danych mogła już zostać usunięta. Kontynuowanie usunie resztę.';
+
+  @override
   String get sysRecoveryRetry => 'Spróbuj ponownie';
 
   @override

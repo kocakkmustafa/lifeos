@@ -19175,6 +19175,18 @@ abstract class AppLocalizations {
   /// **'Resetting permanently deletes the data stored on this phone. It cannot be undone.'**
   String get sysRecoveryKeyMissingResetNote;
 
+  /// No description provided for @sysRecoveryTemporaryFault.
+  ///
+  /// In en, this message translates to:
+  /// **'Your data is still on this phone. Free up storage or wait a moment, then try again.'**
+  String get sysRecoveryTemporaryFault;
+
+  /// No description provided for @sysRecoveryResetUnfinished.
+  ///
+  /// In en, this message translates to:
+  /// **'The reset is not finished. Some data may already be deleted. Continuing deletes the rest.'**
+  String get sysRecoveryResetUnfinished;
+
   /// No description provided for @sysRecoveryRetry.
   ///
   /// In en, this message translates to:

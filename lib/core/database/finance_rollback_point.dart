@@ -86,6 +86,12 @@ abstract final class FinanceRollbackPoint {
   static const _ownerSchemaVersion = 22;
   static const _sqliteMagic = 'SQLite format 3\u0000';
 
+  /// Type and SQLite code only (no path, no statement): the recovery screen
+  /// tells a full disk (13) from a damaged file (11, 26) by the code.
+  static String _cause(Object e) => e is SqliteException
+      ? 'SqliteException(${e.extendedResultCode})'
+      : '${e.runtimeType}';
+
   static void _openKeyed(Database db, String key) {
     db.execute("PRAGMA cipher = 'sqlcipher'");
     db.execute('PRAGMA legacy = 4');
@@ -122,7 +128,7 @@ abstract final class FinanceRollbackPoint {
     try {
       source = sqlite3.open(mainDb.path);
     } catch (e) {
-      throw FinanceRollbackPointUnavailable('open: ${e.runtimeType}');
+      throw FinanceRollbackPointUnavailable('open: ${_cause(e)}');
     }
     Map<String, String> expected;
     int version;
@@ -138,7 +144,7 @@ abstract final class FinanceRollbackPoint {
       expected = financeDigests(source);
     } catch (e) {
       if (e is FinanceRollbackPointUnavailable) rethrow;
-      throw FinanceRollbackPointUnavailable('read: ${e.runtimeType}');
+      throw FinanceRollbackPointUnavailable('read: ${_cause(e)}');
     } finally {
       source.close();
     }
@@ -158,7 +164,7 @@ abstract final class FinanceRollbackPoint {
     } catch (e) {
       if (temp.existsSync()) temp.deleteSync();
       if (e is FinanceRollbackPointUnavailable) rethrow;
-      throw FinanceRollbackPointUnavailable('copy: ${e.runtimeType}');
+      throw FinanceRollbackPointUnavailable('copy: ${_cause(e)}');
     }
   }
 
