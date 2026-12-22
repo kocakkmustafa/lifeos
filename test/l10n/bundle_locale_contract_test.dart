@@ -610,8 +610,10 @@ void main() {
     expect(claims['version'], '1.6.0');
     expect(_storeLocalizations(), {'tr'});
     expect(claims.containsKey('readback'), isFalse);
-    // Preserve the original live snapshot hash. Current local languages and
-    // later dated draft observations are separate evidence, not live updates.
+    // Preserve the live snapshot hash. Current local languages and later dated
+    // draft observations are separate evidence, not live updates. Re-pinned on
+    // 2026-12-22 for one edit: the privacy entry of `urls` now names the address
+    // the app opens. Every other snapshot field is unchanged.
     final historical =
         <String, dynamic>{
             ...claims,
@@ -625,7 +627,7 @@ void main() {
         .toString();
     expect(
       historicalHash,
-      '1b4b3b8a5bcf10bfda226b9ae155bb906ca177ff7f78f45e84a12897f963065f',
+      'b746ca718316f3a8e7b66e6b6bfa5c292499cd22032a59516d116d67a92d6010',
     );
   });
 

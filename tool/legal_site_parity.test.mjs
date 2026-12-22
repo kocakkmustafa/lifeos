@@ -111,7 +111,18 @@ test('legacy anchors/alias config and external YULA runtime URLs are unchanged',
   for (const id of ['tr', 'en']) assert.ok(pages['delete-account.html'].includes(`id="${id}"`));
   const urls = read('lib/core/config/legal_urls.dart');
   for (const value of ["'https://yulalab.com'", "'$_base/privacy/lifeos'", "'$_base/terms'"]) assert.ok(urls.includes(value));
-  for (const html of Object.values(pages)) assert.match(html, /href="https:\/\/lifeos-legal\.vercel\.app"/);
+  for (const html of Object.values(pages)) assert.match(html, /href="https:\/\/yulalab\.com\/privacy\/lifeos"/);
+});
+
+test('generated pages and store claims never name the retired legal address', () => {
+  const sources = {'tool/store_claims.json': read('tool/store_claims.json')};
+  for (const file of Object.keys(pages)) {
+    sources[`generated ${file}`] = pages[file];
+    sources[`docs/legal/${file}`] = inputs.templates[file];
+  }
+  for (const [name, text] of Object.entries(sources)) {
+    assert.doesNotMatch(text, /lifeos-legal\.vercel\.app/i, name);
+  }
 });
 
 test('all fixed official support/store URLs and both deletion mail subjects survive', () => {
