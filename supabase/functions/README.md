@@ -15,20 +15,20 @@ supabase/functions/
 ├── apple-asn-v2/             Apple ASN V2 webhook          (deno.json, deno.lock)
 ├── google-rtdn/              Google RTDN (Pub/Sub push)    (deno.json, deno.lock)
 ├── delete-account/           signed-in user deletes the account (deno.json, deno.lock)
-├── ai-gateway/               AI gateway (docs/AI_GATEWAY.md) (deno.json; no remote imports)
-├── mcp/                      read-only external AI access   (deno.json; no remote imports)
+├── ai-gateway/               AI gateway (docs/AI_GATEWAY.md) (deno.json, deno.lock; no remote imports)
+├── mcp/                      read-only external AI access   (deno.json, deno.lock; no remote imports)
 └── README.md                 this file
 ```
 
 Reproducibility (LIFE-173): every remote import names an exact version, every
-function directory has a `deno.json`, and a function that imports remote code
-has a `deno.lock` that records the digests of that function's remote tree for
-local runs (`deno test`, `deno check`). `ai-gateway` and `mcp` import nothing
-remote, so they need no lock file. Remote code comes only from `npm:` or
+function directory has a `deno.json` and a `deno.lock` that records the
+digests of that function's remote tree for local runs (`deno test`,
+`deno check`). `ai-gateway` and `mcp` import nothing remote; their locks are
+empty, so a first remote import fails under `--frozen` until it is locked (L2-110). Remote code comes only from `npm:` or
 `jsr:` (YENI-23; the lock holds one integrity hash per package version), never
 from an `https://` URL. `_shared/import_pin_test.ts` fails when an
-import is unpinned or is a URL, a function has no `deno.json`, a function that imports
-remote code has no `deno.lock`, or a function has no `verify_jwt` entry in
+import is unpinned or is a URL, a function has no `deno.json` or no `deno.lock`,
+a locked package has no integrity hash, or a function has no `verify_jwt` entry in
 `supabase/config.toml`. CI runs Deno (LIFE-195): the `edge-functions` job in
 `.github/workflows/architecture.yml` and `tool/ci_local.sh` both run
 `tool/edge_functions_check.sh`, the single list of the commands below (Deno pinned to the
@@ -71,6 +71,29 @@ subscriber prices and entitlements are not migrated by this catalogue change.
 ## Environment variables
 
 Set these via `supabase secrets set <NAME>=<VALUE>` before deploying.
+
+A function without a value it needs stays closed (L2-110): it answers every
+request with `503 {"error":"unavailable"}` and logs the missing names, never a
+value. `_shared/required_env.ts` holds the list per function and route. None of
+those names has a built-in default, so a test deployment never acts with the
+identity of the live app. A secret entered later counts from the next start of
+the function. Enter the names **before** the deploy (compare
+`supabase secrets list`, names only, with this table): a store repeats a
+notification after a 503 only for a limited time. Needed for:
+
+| Route | Needs, besides `SUPABASE_URL` and the service key |
+|---|---|
+| `apple-asn-v2` | `APPLE_BUNDLE_ID` |
+| `apple-asn-v2/verify` | `APPLE_BUNDLE_ID`, `APPLE_IAP_KEY_ID`, `APPLE_IAP_ISSUER_ID`, `APPLE_IAP_PRIVATE_KEY` |
+| `google-rtdn` | `GOOGLE_PLAY_PACKAGE_NAME`, `GOOGLE_PLAY_SERVICE_ACCOUNT_KEY`, `RTDN_PUSH_AUDIENCE`, `RTDN_PUSH_SA_EMAIL` |
+| `google-rtdn/verify` | `GOOGLE_PLAY_PACKAGE_NAME`, `GOOGLE_PLAY_SERVICE_ACCOUNT_KEY` |
+| `delete-account` | `SUPABASE_ANON_KEY` |
+| `ai-gateway` | nothing to start; without `ANTHROPIC_API_KEY` it answers no model request and shows no policy, consent can still be given and withdrawn |
+| `mcp` | nothing more |
+
+Optional, and closed on that point when empty: `APPLE_ALLOWED_ENVIRONMENTS`
+(production purchases only), `DELETE_ACCOUNT_ALLOWED_ORIGINS` (no browser),
+`AI_TEXT_CLASS_DETECT` (off), `RTDN_REQUIRE_OIDC` (no effect).
 
 | Name                              | Source           | Used by      | Notes |
 |-----------------------------------|------------------|--------------|-------|
@@ -299,15 +322,37 @@ row is written and an absent key keeps the stored value; `user_id` only by the
 first-owner rule. `google-rtdn/subscription_write_local_test.ts` compares the two
 on the local stack (see "Local stack probe"). Deploy order: migration first
 (H1), then both functions; the reverse order makes every subscription write
-fail (PGRST202, 500, the stores retry). The `subscriptions` table privileges of
-service_role are revoked in a later slice.
+fail (PGRST202, 500, the stores retry).
+
+The table rights the functions no longer need are gone since slice 4 (L2-110,
+migration `20261223010000`): the job role has no direct access to the tables of
+an account, to `webhook_events` or to `subscriptions` (except the seven columns
+`ai_gateway_reserve` reads), writes a deletion receipt only once, and cannot
+change a value of the gateway policy or an external access token.
+
+Order for a project that still runs older functions. `supabase db push` applies
+every pending file at once, so it does not fit here; apply the files one by one
+and record each version.
+1. Migrations up to `20261223000000`.
+2. The secrets of the table above, for the functions that will be deployed.
+3. Deploy the functions, one call each to see that they answer. `ai-gateway` and
+   `mcp` carry a lock file for the first time: deploy one of them first.
+4. `20261223010000`. A version from before the RPCs still uses the tables and is
+   refused from here on.
+
+Way back to such a version: first
+`supabase/rollbacks/20261223010000_narrow_server_function_rights.sql`, then the
+old function. The migration stays recorded as applied, so no later push narrows
+the rights again: once the new functions are back, run the migration file itself
+once more (it can be repeated).
+`wideKeyReason` in `authority.json` says why each function needs the key.
 
 Deploy order for the delete-account slice: first the migration
 `20261214010000` (H1, live migration), then `supabase functions deploy
 delete-account`; the reverse order breaks account deletion because the RPC does
 not exist yet (every step errors, so the auth user is kept and the request
-answers 500). Rollback is safe: the table DML grants were not removed in this
-slice.
+answers 500). An older version of the function needs its table rights back first
+(slice 4, above).
 
 YENI-72 adds a twelfth step, `webhook-ledger-identity`: before auth deletion,
 the user's id is redacted from `webhook_events.detail` and
@@ -356,8 +401,8 @@ What the table is not:
   same `service_role` key, and even afterwards the table records what each
   function is meant to do; it does not enforce it at the database. For
   delete-account the narrow `SECURITY DEFINER` RPC now replaces direct table
-  access; for the other functions that work, and the per-function roles and
-  `GRANT` migration, remain open work (LIFE-192 decision A). Per-function `sb_secret_…` keys would separate rotation only:
+  access, the store functions have theirs, and migration `20261223010000` took
+  the unused table rights away; database roles per function are a separate step (LIFE-192 decision A). Per-function `sb_secret_…` keys would separate rotation only:
   the docs map every secret key to the built-in `service_role` role
   ("Secret keys authorize access to your project's data through the built-in
   `service_role` Postgres role.", api-keys page).
@@ -518,7 +563,8 @@ Three test files make real calls with `sb_secret_…` keys against the local sta
 `delete-account/supabase_secret_key_local_test.ts` and
 `google-rtdn/subscription_write_local_test.ts` (LIFE-192 3b: the old PostgREST
 subscription write and `store_subscription_write` on twin rows give the same
-rows and answers; needs migration `20261216800000` on the stack). Without the three names
+rows and answers; needs migration `20261216800000` on the stack and not yet
+`20261223010000`, see its header). Without the three names
 below the tests are reported as ignored, so the commands above stay as they are.
 They create one disposable account on the local stack and remove it again.
 `_shared/local_stack.ts` refuses any URL that is not plain http on `127.0.0.1` or

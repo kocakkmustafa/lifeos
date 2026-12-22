@@ -113,6 +113,7 @@ const Set<String> _noUserFiles = {
   'in_app_review',
   'intl',
   'json_annotation',
+  'lifeos_rust',
   'local_auth',
   'logging',
   'meta',

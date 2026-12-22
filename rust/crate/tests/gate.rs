@@ -95,11 +95,27 @@ fn bridge_version_is_identical_in_rust_and_dart() {
         "köprünün iki yarısı farklı üretimden"
     );
 
-    // Uygulama köprüye henüz bağlı değil; bağlandığında (LIFE-204) onun kilidi de aynı sürümde olmalı.
+    // Uygulamanın kendi kilidi (LIFE-204).
     let app_lock = read("../../pubspec.lock");
-    if app_lock.contains("\n  flutter_rust_bridge:\n") {
-        assert_eq!(pub_lock_version(&app_lock, "flutter_rust_bridge"), pinned);
-    }
+    assert_eq!(pub_lock_version(&app_lock, "flutter_rust_bridge"), pinned);
+}
+
+/// Uygulama, sürümü farklı kitaplığı reddeder; iki sayı ayrışırsa Rust sessizce hiç kullanılmaz.
+#[test]
+fn app_expects_this_crate_version() {
+    let app = read("../../lib/core/rust/rust_core.dart");
+    assert_eq!(
+        between(&app, "const String kRustCoreVersion = '", "'"),
+        between(&read("Cargo.toml"), "\nversion = \"", "\""),
+    );
+}
+
+/// `abort` olursa Rust paniği Dart istisnasına dönmez, uygulamayı kapatır.
+#[test]
+fn panic_unwinds_into_the_bridge() {
+    let manifest = read("Cargo.toml");
+    let (_, release) = manifest.split_once("\n[profile.release]\n").unwrap();
+    assert!(release.lines().any(|line| line == "panic = \"unwind\""));
 }
 
 #[test]
@@ -208,14 +224,12 @@ fn own_source_has_no_target_dependent_code() {
     assert!(hidden_code(&compact("#[cfg(test)]\nmod tests;\n// cfg(unix)")).is_empty());
 }
 
-/// Yasağı susturmaya izinli iki yer, bağlı oldukları öğeyle birlikte.
+/// Yasağı susturmaya izinli tek yer, bağlı olduğu öğeyle birlikte.
 const ALLOWED_SILENCERS: &[(&str, &str)] = &[
     (
         "lib.rs",
         "#[allow(unsafe_code,clippy::unwrap_used,clippy::expect_used,clippy::indexing_slicing,clippy::panic)]modfrb_generated;",
     ),
-    // R-00 panik denemesi; işlev kalkınca (LIFE-204) bu satır da kalkar.
-    ("api/simple.rs", "#[allow(clippy::panic)]pubfnpanic_probe()"),
 ];
 
 /// `denied` içindeki bir kuralı susturan özniteliklerin listeleri.
