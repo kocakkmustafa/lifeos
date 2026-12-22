@@ -1,14 +1,25 @@
+import 'dart:convert';
 import 'dart:io';
 
+import 'package:flutter/foundation.dart';
 import 'package:path/path.dart' as p;
+import 'package:path_provider/path_provider.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 /// Taşıma geri yüklemesinin telefonda bıraktığı klasörler (L2-021): yana
 /// alınanlar (`lifeos_yana_<tarih>`), hazırlık klasörü ve sürdürme işareti.
 ///
 /// Yana alınan klasör, başarısız bir geri yüklemenin dönüş yoludur; burada
-/// yalnız kullanıcının istediği SİLME işlemleri vardır.
+/// yalnız kullanıcının istediği SİLME işlemleri ve onların açılışta süren
+/// kısmı vardır. Silinemeyen klasör adıyla hatırlanır, işlem hata ATMAZ.
 abstract final class SetAsideFolders {
   static const String restoreMarkerName = 'tasima_geri_yukleme.json';
+
+  /// Sonuna kadar biten geri yüklemenin klasöre yazılan kaydı.
+  static const String completedName = 'geri_yukleme_tamam.json';
+
+  /// Silinmesi istenmiş ama silinememiş adlar (içerik değil, tarihli ad).
+  static const String _pendingKey = 'lifeos_set_aside_erase_pending';
 
   static final RegExp folderPattern = RegExp(
     r'^lifeos_yana_\d{4}-\d{2}-\d{2}(_\d{1,3})?$',
@@ -20,52 +31,151 @@ abstract final class SetAsideFolders {
     r'^(lifeos_encrypted\.sqlite|brain\.sqlite|.+\.hive|tasima_geri_yukleme\.json)\.tmp$',
   );
 
-  /// Tam silme: işaret, yana alınanlar, hazırlık klasörleri ve kesilmiş
-  /// kopyalar. İşaret ÖNCE silinir; yoksa yarıda kesilen bir silmeden sonraki
-  /// açılış, silinen veriyi geri yüklemeyi sürdürürdü. Hata atar.
-  static Future<void> eraseAll({
-    required Directory documentsDir,
-    required Directory supportDir,
-  }) async {
-    final marker = File(p.join(supportDir.path, restoreMarkerName));
-    if (await marker.exists()) await marker.delete();
-    await _erase(
-      [supportDir, documentsDir],
-      (name, {required folder}) => folder
-          ? folderPattern.hasMatch(name) || _stagingPattern.hasMatch(name)
-          : _partialPattern.hasMatch(name),
-    );
+  static bool _isStaging(String name, {required bool folder}) =>
+      (folder ? _stagingPattern : _partialPattern).hasMatch(name);
+
+  /// Süren (işaretli) bir geri yükleme var mı?
+  static bool restorePending(Directory supportDir) =>
+      File(p.join(supportDir.path, restoreMarkerName)).existsSync();
+
+  /// Geri yükleme bitti: kaydı klasörlerin içine yazar. Yazılamazsa klasör
+  /// "kanıtsız" sayılır (güvenli taraf).
+  static void markCompleted(Iterable<Directory> folders, DateTime now) {
+    for (final folder in folders) {
+      try {
+        final record = File(p.join(folder.path, completedName));
+        if (!folder.existsSync() || record.existsSync()) continue;
+        record.writeAsStringSync(
+          jsonEncode({'completedAt': now.toUtc().toIso8601String()}),
+          flush: true,
+        );
+      } catch (_) {}
+    }
   }
 
-  /// Hesap silme (öbür hesapların canlı verisi kalır): yalnız yana alınan
-  /// klasörler. Geri yükleme sürüyorsa klasör hâlâ dönüş yoludur: dokunulmaz,
-  /// hata atılır (silme "tamam" sayılmaz).
+  /// Tam silmenin ilk adımı: sürdürme işareti kalkar, sonraki açılış yarım
+  /// geri yüklemeyi değil silmeyi sürdürür. Hata atmaz; [eraseAll] yine dener.
+  static Future<void> dropRestoreMarker({Directory? supportDir}) async {
+    try {
+      final support = supportDir ?? await getApplicationSupportDirectory();
+      final marker = File(p.join(support.path, restoreMarkerName));
+      if (marker.existsSync()) marker.deleteSync();
+    } catch (_) {}
+  }
+
+  /// Tam silmenin son adımı (canlı veri ve anahtarlar silindikten sonra):
+  /// işaret, yana alınanlar, hazırlık klasörleri ve kesilmiş kopyalar.
+  static Future<void> eraseAll({
+    Directory? documentsDir,
+    Directory? supportDir,
+  }) => _eraseAndRemember(
+    documentsDir,
+    supportDir,
+    (entity, name, {required folder}) =>
+        name == restoreMarkerName ||
+        (folder && folderPattern.hasMatch(name)) ||
+        _isStaging(name, folder: folder),
+  );
+
+  /// Hesap silme. [keepUnproven]: telefonda başka hesabın verisi varsa bitiş
+  /// kaydı olmayan klasör kalır; onun tek kopyası olabilir. Çağıran, süren
+  /// geri yüklemeyi ([restorePending]) ilk silmeden ÖNCE denetler.
+  static Future<void> eraseForOwner({
+    required bool keepUnproven,
+    Directory? documentsDir,
+    Directory? supportDir,
+  }) => _eraseAndRemember(
+    documentsDir,
+    supportDir,
+    (entity, name, {required folder}) => folder && folderPattern.hasMatch(name)
+        ? !keepUnproven || File(p.join(entity.path, completedName)).existsSync()
+        : _isStaging(name, folder: folder),
+  );
+
+  /// Hesap silme: yalnız yana alınan klasörler.
   static Future<void> eraseSetAside({
     required Directory documentsDir,
     required Directory supportDir,
   }) async {
-    if (await File(p.join(supportDir.path, restoreMarkerName)).exists()) {
+    if (restorePending(supportDir)) {
       throw StateError('A transfer restore is still pending');
     }
-    await _erase([
-      supportDir,
-      documentsDir,
-    ], (name, {required folder}) => folder && folderPattern.hasMatch(name));
+    await eraseForOwner(
+      keepUnproven: false,
+      documentsDir: documentsDir,
+      supportDir: supportDir,
+    );
   }
 
-  static Future<void> _erase(
-    List<Directory> roots,
-    bool Function(String name, {required bool folder}) selects,
-  ) async {
-    for (final root in roots) {
-      if (!await root.exists()) continue;
-      for (final entity in await root.list(followLinks: false).toList()) {
-        if (!selects(p.basename(entity.path), folder: entity is Directory)) {
-          continue;
-        }
-        // Belgeler ve destek klasörü testlerde aynı olabilir.
-        if (await entity.exists()) await entity.delete(recursive: true);
+  /// Açılışta, geri yükleme kapısından ÖNCE: silinmesi istenmiş ama kalmış
+  /// adlar yeniden denenir; süren geri yükleme yoksa sahipsiz hazırlık
+  /// klasörleri ve kesilmiş kopyalar silinir. Hata açılışı durdurmaz.
+  static Future<void> sweepAtStart({
+    Directory? documentsDir,
+    Directory? supportDir,
+  }) async {
+    try {
+      final support = supportDir ?? await getApplicationSupportDirectory();
+      final documents =
+          documentsDir ?? await getApplicationDocumentsDirectory();
+      final prefs = await SharedPreferences.getInstance();
+      final pending = prefs.getStringList(_pendingKey) ?? const [];
+      if (pending.isNotEmpty) {
+        await _eraseAndRemember(
+          documents,
+          support,
+          (_, name, {required folder}) => pending.contains(name),
+        );
       }
+      if (restorePending(support)) return;
+      for (final entity in _entries([support, documents])) {
+        final name = p.basename(entity.path);
+        if (_isStaging(name, folder: entity is Directory)) _delete(entity);
+      }
+    } catch (_) {}
+  }
+
+  static Future<void> _eraseAndRemember(
+    Directory? documentsDir,
+    Directory? supportDir,
+    bool Function(FileSystemEntity, String name, {required bool folder})
+    selects,
+  ) async {
+    try {
+      final left = <String>{};
+      final roots = [
+        supportDir ?? await getApplicationSupportDirectory(),
+        documentsDir ?? await getApplicationDocumentsDirectory(),
+      ];
+      for (final entity in _entries(roots)) {
+        final name = p.basename(entity.path);
+        if (!selects(entity, name, folder: entity is Directory)) continue;
+        if (!_delete(entity)) left.add(name);
+      }
+      final prefs = await SharedPreferences.getInstance();
+      if (left.isEmpty) {
+        await prefs.remove(_pendingKey);
+      } else {
+        debugPrint('[Wipe] Set-aside entries left: ${left.length}');
+        await prefs.setStringList(_pendingKey, left.toList());
+      }
+    } catch (error) {
+      debugPrint('[Wipe] Set-aside clean-up deferred: ${error.runtimeType}');
+    }
+  }
+
+  static List<FileSystemEntity> _entries(List<Directory> roots) => [
+    for (final root in roots)
+      if (root.existsSync()) ...root.listSync(followLinks: false),
+  ];
+
+  static bool _delete(FileSystemEntity entity) {
+    try {
+      entity.deleteSync(recursive: true);
+      return true;
+    } catch (_) {
+      return FileSystemEntity.typeSync(entity.path, followLinks: false) ==
+          FileSystemEntityType.notFound;
     }
   }
 }

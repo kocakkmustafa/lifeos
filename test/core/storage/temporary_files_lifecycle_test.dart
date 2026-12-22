@@ -15,11 +15,13 @@ import 'package:sqlite3/sqlite3.dart';
 import 'package:lifeos/core/database/db_instance_guard.dart';
 import 'package:lifeos/core/database/encryption_key_manager.dart';
 import 'package:lifeos/core/database/sqlcipher_key_escape.dart';
+import 'package:lifeos/core/integrity/failure_journal.dart';
 import 'package:lifeos/core/integrity/secure_wipe_service.dart';
 import 'package:lifeos/core/localization/locale_preferences.dart';
 import 'package:lifeos/core/security/hive_encryption_service.dart';
 import 'package:lifeos/core/storage/app_temp_files.dart';
 import 'package:lifeos/core/storage/hive_service.dart';
+import 'package:lifeos/core/transfer/set_aside_folders.dart';
 import 'package:lifeos/core/transfer/transfer_code.dart';
 import 'package:lifeos/core/transfer/transfer_export_service.dart';
 import 'package:lifeos/core/transfer/transfer_keys.dart';
@@ -30,9 +32,8 @@ import 'package:lifeos/features/transfer/transfer_boot_gate.dart';
 
 // L2-021 · geçici dosyaların ve yana alınan klasörlerin yaşam döngüsü.
 //
-// Klasör düzeni iki platformun düzeniyle kurulur; eklentilerin yazdığı adlar
-// `pubspec.lock` sürümlerinin kaynağından alınmıştır. Gerçek cihaz klasörleri
-// burada DENENMEZ (cihaz denetim listesi).
+// Klasörler iki platformun düzeniyle kurulur; eklentilerin yazdığı adlar
+// `pubspec.lock` sürümlerinin kaynağından alınmıştır.
 
 class _Paths extends PathProviderPlatform {
   _Paths(this.documents, this.cache, this.support);
@@ -238,6 +239,10 @@ void main() {
     expect(result.setAside, contains('app_meta.hive'));
     expect(result.setAside, contains('lifeos_encrypted.sqlite'));
     expect(readable(support), hasLength(1), reason: 'kurulum: kutu yanda');
+    for (final dir in [result.yanaDocuments!, result.yanaSupport!]) {
+      final record = File(p.join(dir.path, SetAsideFolders.completedName));
+      expect(record.existsSync(), isTrue, reason: 'bitiş kaydı');
+    }
 
     await SecureWipeService.wipeAllData();
 
@@ -296,7 +301,136 @@ void main() {
     expect(AppTempFiles.iosTmp(cache), isNull);
   });
 
+  group('silinemeyen girdi', () {
+    /// İçi silinemeyen klasör (izin 0555); [release] geri açar.
+    late List<String> locked;
+    void chmod(String mode, String path) =>
+        expect(Process.runSync('chmod', [mode, path]).exitCode, 0);
+    void lock(Directory dir) {
+      locked.add(dir.path);
+      chmod('555', dir.path);
+    }
+
+    void release() {
+      for (final path in locked) {
+        if (Directory(path).existsSync()) chmod('755', path);
+      }
+      locked = [];
+    }
+
+    setUp(() => locked = []);
+    tearDown(release);
+
+    test('tam silme yine tamamlanır; listedeki sonraki açılışta silinir, '
+        'yabancı girdi hata sayılmaz', () async {
+      layout(TargetPlatform.iOS);
+      final db = old(documents, 'lifeos_encrypted.sqlite');
+      final box = old(support, 'app_meta.hive');
+      final listed = old(tmp, 'com.example.app-Inbox/ekstre.csv');
+      final fresh = File(p.join(cache.path, 'share', 'lifeos-rapor.pdf'))
+        ..createSync(recursive: true)
+        ..writeAsStringSync(_sentinel);
+      final foreign = old(tmp, 'sistem/durum');
+      final aside = old(support, 'lifeos_yana_2026-12-01/app_meta.hive');
+      final other = old(tmp, 'image_picker_1.jpg');
+      secure['lifeos_db_key_v1'] = 'synthetic';
+      for (final f in [listed, fresh, foreign, aside]) {
+        lock(f.parent);
+      }
+
+      await SecureWipeService.wipeAllData();
+
+      expect(await FailureJournal.getWipeState(), 'completed');
+      expect(db.existsSync() || box.existsSync(), isFalse);
+      expect(secure, isEmpty);
+      expect(other.existsSync(), isFalse, reason: 'hatadan sonra sürer');
+      expect(listed.existsSync() && aside.existsSync(), isTrue);
+
+      await nextStart(); // hâlâ silinemiyor: açılış yine tamamlanır
+      expect(listed.existsSync() && aside.existsSync(), isTrue);
+
+      release();
+      await nextStart();
+      expect(listed.existsSync(), isFalse);
+      expect(fresh.existsSync(), isFalse, reason: 'silme süreyi beklemez');
+      expect(aside.existsSync(), isFalse);
+      expect(foreign.existsSync(), isTrue, reason: 'listede değil');
+      final prefs = await SharedPreferences.getInstance();
+      expect(
+        prefs.getKeys().where((k) => k.contains('erase')),
+        isEmpty,
+        reason: 'iş bitince hatırlanan bir şey kalmaz',
+      );
+    });
+
+    test('tek klasör silinemezse öbür yana alınanlar yine silinir', () async {
+      layout(TargetPlatform.android);
+      final stuck = old(support, 'lifeos_yana_2026-12-01/app_meta.hive');
+      final free = [
+        old(support, 'lifeos_yana_2026-12-02/app_meta.hive'),
+        old(documents, 'lifeos_yana_2026-12-01/brain.sqlite'),
+      ];
+      lock(stuck.parent);
+      await SecureWipeService.wipeAllData();
+      expect(stuck.existsSync(), isTrue);
+      expect(free.where((f) => f.existsSync()), isEmpty);
+
+      // Silmeden sonraki yeni bir geri yüklemenin klasörü hatırlananlardan
+      // değildir.
+      final later = old(support, 'lifeos_yana_2026-12-01_2/app_meta.hive');
+      release();
+      await nextStart();
+      expect(stuck.existsSync(), isFalse);
+      expect(later.existsSync(), isTrue);
+    });
+  });
+
+  test('canlı veride kesilen silme sonraki açılışta biter', () async {
+    layout(TargetPlatform.android);
+    // Veri tabanı adında bir klasör silmeyi durdurur (kesinti).
+    old(documents, 'brain.sqlite/x');
+    final aside = old(support, 'lifeos_yana_2026-12-01/app_meta.hive');
+    final marker = old(support, SetAsideFolders.restoreMarkerName);
+    await expectLater(SecureWipeService.wipeAllData(), throwsA(anything));
+    expect(await FailureJournal.getWipeState(), 'started');
+    expect(marker.existsSync(), isFalse, reason: 'geri yükleme sürmez');
+    expect(aside.existsSync(), isTrue, reason: 'canlı veriden sonra gelir');
+
+    Directory(
+      p.join(documents.path, 'brain.sqlite'),
+    ).deleteSync(recursive: true);
+    await nextStart();
+    expect(aside.existsSync(), isFalse);
+    expect(await FailureJournal.getWipeState(), 'completed');
+  });
+
   group('sonraki açılış', () {
+    test('kesilmiş geri yüklemenin hazırlık klasörü gider; işareti varsa '
+        'kalır', () async {
+      layout(TargetPlatform.android);
+      final marker = old(support, SetAsideFolders.restoreMarkerName);
+      final staging = old(support, 'tasima_hazirlik_1/lifeos.hive');
+      final partial = old(documents, 'lifeos_encrypted.sqlite.tmp');
+      await nextStart();
+      expect(staging.existsSync() && partial.existsSync(), isTrue);
+      marker.deleteSync();
+      await nextStart();
+      expect(staging.existsSync() || partial.existsSync(), isFalse);
+    });
+
+    test('saat yarım saat geri alınınca taze paylaşım kopyası kalır', () async {
+      layout(TargetPlatform.android);
+      final file = old(cache, 'share/a.pdf')
+        ..setLastModifiedSync(DateTime.now());
+      final back = DateTime.now().subtract(const Duration(minutes: 31));
+      await AppTempFiles.sweepAtStart(now: back);
+      expect(file.existsSync(), isTrue);
+      await AppTempFiles.sweepAtStart(
+        now: DateTime.now().subtract(const Duration(days: 2)),
+      );
+      expect(file.existsSync(), isFalse);
+    });
+
     test('az önce paylaşılan kopya kalır, süresi dolunca gider', () async {
       layout(TargetPlatform.android);
       for (final name in ['share_plus/a.zip', 'share/b.pdf']) {
