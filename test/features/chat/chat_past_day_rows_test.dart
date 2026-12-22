@@ -22,11 +22,14 @@ import 'package:lifeos/features/brain/mood_brain_controller.dart';
 import 'package:lifeos/features/chat/chat_page.dart';
 import 'package:lifeos/features/chat/chat_pending_store.dart';
 import 'package:lifeos/features/finance/providers/finance_planning_providers.dart';
+import 'package:lifeos/features/today/domain/capture_record_eraser.dart';
+import 'package:lifeos/features/today/domain/quick_capture_providers.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/shared/design/app_theme.dart';
 import 'package:path_provider_platform_interface/path_provider_platform_interface.dart';
 
 import '../../support/capture_world.dart';
+import '../../support/memory_erase_intents.dart';
 
 const _yesterday = '2026-12-21';
 const _today = '2026-12-22';
@@ -78,6 +81,13 @@ Future<_Env> _pump(
         CaptureWorld().candidates,
       ),
       healthWriteRepositoryProvider.overrideWithValue(env.labs),
+      // Depolar üretimdeki; yalnız kalıcı niyet (şifreli kutu) bellekte.
+      captureRecordEraserProvider.overrideWith(
+        (ref) => CaptureRecordEraser(
+          ref.watch(captureEraseStoresProvider),
+          intents: MemoryEraseIntents(),
+        ),
+      ),
       chatPendingStoreProvider.overrideWithValue(
         ChatPendingStore(
           read: (_) => env.notes,

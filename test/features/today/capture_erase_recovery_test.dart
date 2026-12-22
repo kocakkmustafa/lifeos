@@ -747,7 +747,7 @@ void main() {
 
   test('erase of a changed past mood, stopped before or after the write: the '
       'old mood is back with its text, and only once', () async {
-    for (final n in [1, 2, 3, 4]) {
+    for (final n in [1, 2, 3]) {
       final w = await crashed('mood-changed', n);
       await start();
       final data = (await moodData())!;

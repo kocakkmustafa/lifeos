@@ -9,6 +9,7 @@ import 'package:lifeos/features/today/domain/quick_capture_apply_service.dart';
 import 'package:lifeos/features/today/domain/quick_capture_providers.dart';
 import 'package:lifeos/features/today/domain/capture_record_eraser.dart';
 import '../../support/capture_world.dart';
+import '../../support/memory_erase_intents.dart';
 import 'package:lifeos/app/di/ai_gateway_providers.dart';
 import 'package:lifeos/core/services/scope_service.dart';
 import 'package:lifeos/core/storage/capture_erase_intents.dart';
@@ -135,31 +136,6 @@ class _FaultyWorld extends CaptureWorld {
     if (candidateFails) throw StateError('aday deposu');
     await super.removeCandidate(id, ownerRef);
   }
-}
-
-/// Bellekte kalıcı niyet; [locked]: niyet yazılamıyor (silme başlayamaz).
-class _MemIntents extends CaptureEraseIntents {
-  final rows = <String, CaptureEraseIntent>{};
-  bool locked = false;
-  @override
-  Future<String> begin(String scope, CaptureEraseIntent intent) async {
-    if (locked) throw StateError('kilitli');
-    final key = '$scope::${rows.length}';
-    rows[key] = intent;
-    return key;
-  }
-
-  @override
-  Future<void> advance(String key, int step) async {}
-  @override
-  Future<void> clear(String key) async => rows.remove(key);
-  @override
-  Future<List<String>> pending(String scope) async => [
-    for (final k in rows.keys)
-      if (k.startsWith('$scope::')) k,
-  ];
-  @override
-  Future<CaptureEraseIntent?> read(String key) async => rows[key];
 }
 
 class _Env {
@@ -515,9 +491,9 @@ void main() {
       }
     }
 
-    Future<(_FaultyWorld, _MemIntents)> card(WidgetTester tester) async {
+    Future<(_FaultyWorld, MemoryEraseIntents)> card(WidgetTester tester) async {
       final w = _FaultyWorld();
-      final i = _MemIntents();
+      final i = MemoryEraseIntents();
       await _pump(tester, stores: w, intents: i);
       await _send(tester, '250 ml su içtim');
       await _approve(tester, 'Onayla');
@@ -547,16 +523,15 @@ void main() {
       await _send(tester, 'ruh halim 4');
       await _approve(tester, 'Onayla');
       final id = 'mood:$_today';
-      final cell = (await e.world.brain.cellById('mood:$captureDayKey'))!;
+      final cell = (await e.world.brain.cellById(id))!;
       await e.world.brain.upsertCell(
         cell.copyWith(data: {...cell.data, 'note': 'zor gündü'}),
       );
-      expect(await e.world.brain.cellById(id), isNull);
       await _send(tester, 'son ruh hâli kaydını sil');
       await _approve(tester, 'Sil');
       expect(find.textContaining('senin kendi notun'), findsOneWidget);
       expect(find.textContaining('artık yok'), findsNothing);
-      expect(await e.world.brain.cellById('mood:$captureDayKey'), isNotNull);
+      expect(await e.world.brain.cellById(id), isNotNull);
     });
 
     testWidgets('başlamadan hata: kayıt duruyor, yeniden denenir', (
