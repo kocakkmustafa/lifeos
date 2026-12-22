@@ -23,6 +23,34 @@ extension _ChatLocalLife on _ChatPageState {
         monthNames: _monthNames,
       );
 
+  /// "Düzelt" kutuya ne yazar? Mesajdan başka kart da çıktıysa yalnız bu
+  /// kaydın parçası: onaylanmış (ya da hâlâ açık) öbür kayıt yeniden
+  /// gönderilip ikinci kez yazılmasın. Parça gününü yanında taşır.
+  String _fixText(_Card c) {
+    final siblings = _msgs.where((m) => m.card?.turn == c.turn).length;
+    final cand = c.candidates?.length == 1 ? c.candidates!.single : null;
+    final part = c.part ?? cand?.raw;
+    if (siblings < 2 || part == null || c.original.isEmpty) return c.original;
+    final day = c.recordDay ?? cand?.date;
+    final sleep = cand?.kind == CandidateKind.sleep;
+    if (_dayOf(part, sleep: sleep).mentioned) return part;
+    // Günü sorulan kayıt mesajın gün sözcüğünü taşır ("dün"), yoksa yeniden
+    // gönderilince sessizce bugüne yazılırdı.
+    final said = day != null
+        ? _ChatPageState._ymd(day)
+        : c.askDay
+        ? _dayOf(c.original).phrase
+        : '';
+    return '$said $part'.trim();
+  }
+
+  /// Tahliller dışında mesajda yalnız gün mü kaldı ("dün … ve …")?
+  bool _onlyLabDay(String dayText) =>
+      splitCaptureSegments(dayText, englishAnd: true).every((p) {
+        final left = p.replaceAll('¤', ' ').trim();
+        return left.isEmpty || _dayOf(left).dateOnly;
+      });
+
   /// Tahlil değerlerinin günü, `LabCandidate.slot` sırasında.
   List<({DateTime? date, bool ask})> _labDays(String dayText, DateTime now) {
     final parts = splitCaptureSegments(dayText, englishAnd: true);
@@ -63,6 +91,7 @@ extension _ChatLocalLife on _ChatPageState {
         _Msg.card(
           card = _Card(
             original: text,
+            part: lab.part,
             day: now,
             recordDay: said?.date,
             askDay: said?.ask ?? false,

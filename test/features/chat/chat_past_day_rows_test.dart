@@ -190,6 +190,15 @@ void main() {
       });
     }
 
+    testWidgets('iki değer, tek gün: gün sözcüğü nota düşmez', (tester) async {
+      final env = await _pump(tester);
+      await _send(tester, 'dün, hemoglobin 13,5 ve ferritin 40');
+      await _tap(tester, 'Onayla');
+      await _tap(tester, 'Onayla');
+      expect([env.day(0), env.day(1)], [_yesterday, _yesterday]);
+      expect(env.notes, isNull);
+    });
+
     testWidgets('çözülemeyen gün sorulur', (tester) async {
       final env = await _pump(tester);
       await _send(tester, 'geçen hafta hemoglobin 13,5');
@@ -201,6 +210,53 @@ void main() {
       await _tap(tester, 'Tamam');
       await _tap(tester, 'Onayla');
       expect(env.day(0), '2026-12-15');
+    });
+  });
+
+  // L2-054-R1 — "Düzelt" mesajın tamamını geri yazınca onaylanmış kayıt ikinci
+  // kez yazılabiliyordu.
+  group('Düzelt onaylanmış kaydı yeniden göndermez', () {
+    for (final (text, box) in [
+      ('dün ruh halim 4 ve hemoglobin 13,5', 'dün hemoglobin 13,5'),
+      ('dün hemoglobin 13,5 ve ferritin 40', 'dün ferritin 40'),
+      ('dün, hemoglobin 13,5 ve ferritin 40', '2026-12-21 ferritin 40'),
+    ]) {
+      testWidgets(text, (tester) async {
+        final env = await _pump(tester);
+        await _send(tester, text);
+        final moodFirst = text.contains('ruh');
+        // Düzeltilecek kart dışındakini onayla.
+        final approve = find.text('Onayla');
+        await tester.ensureVisible(approve.at(moodFirst ? 1 : 0));
+        await tester.pumpAndSettle();
+        await tester.tap(approve.at(moodFirst ? 1 : 0));
+        await tester.pumpAndSettle();
+        await _tap(tester, 'Düzelt');
+        final field = tester.widget<TextField>(
+          find.byKey(const ValueKey('chat-input')),
+        );
+        expect(field.controller!.text, box);
+
+        await tester.tap(find.byKey(const ValueKey('chat-send')));
+        await tester.pumpAndSettle();
+        expect(find.text('Onayla'), findsOneWidget);
+        expect(
+          env.labs.entries.where((e) => e['markerId'] == 'hgb'),
+          hasLength(moodFirst ? 0 : 1),
+        );
+      });
+    }
+
+    testWidgets('tek kayıtlı mesaj eskisi gibi tamamıyla döner', (
+      tester,
+    ) async {
+      await _pump(tester);
+      await _send(tester, 'hemoglobin 13,5 ölçtüm');
+      await _tap(tester, 'Düzelt');
+      final field = tester.widget<TextField>(
+        find.byKey(const ValueKey('chat-input')),
+      );
+      expect(field.controller!.text, 'hemoglobin 13,5 ölçtüm');
     });
   });
 }

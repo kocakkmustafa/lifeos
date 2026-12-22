@@ -47,6 +47,7 @@ class LabCandidate {
     required this.raw,
     required this.hedged,
     required this.slot,
+    required this.part,
   });
   final String markerId;
   final String markerName;
@@ -62,6 +63,9 @@ class LabCandidate {
 
   /// [LocalHealthParse.dayText] içindeki kaçıncı '¤' bu değerin yeridir.
   final int slot;
+
+  /// Yalnız bu değerin metni ("hemoglobin 13,5").
+  final String part;
 }
 
 enum LabAskReason { noValue, ambiguousNumber, unitMismatch }
@@ -313,6 +317,9 @@ LocalHealthParse parseLocalHealth(
         raw: text.trim(),
         hedged: hedged,
         slot: slot,
+        part: (text.length == f.length ? text : f)
+            .substring(h.start, end)
+            .trim(),
       ),
     );
   }

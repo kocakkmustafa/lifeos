@@ -106,10 +106,17 @@ class _Card {
     this.note,
     this.aiAsk = const {},
     this.recordDay,
+    this.part,
     bool askDay = false,
     required this.day,
   }) : askDay = askDay || aiAsk.isNotEmpty;
   final String original;
+
+  /// Kartın kaydına ait metin parçası; [original] mesajın tamamıdır.
+  final String? part;
+
+  /// Kartı doğuran gönderim; aynı mesajın kartları aynı sayıyı taşır.
+  int turn = 0;
 
   /// Kartın altında gösterilen açıklama (örn. fiş tarihi, görüntü saklanmadı).
   final String? note;

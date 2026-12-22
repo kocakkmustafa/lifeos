@@ -273,8 +273,12 @@ class _ChatPageState extends ConsumerState<ChatPage> {
   /// Kart durumunu değiştirir (görünüm uzantısı `setState` çağıramaz).
   void _setCard(VoidCallback change) => setState(change);
 
+  /// Gönderim sayacı ([_Card.turn]).
+  int _turn = 0;
+
   void _add(_Msg m) {
     if (!mounted || _flowStale) return;
+    m.card?.turn = _turn;
     setState(() => _msgs.add(m));
     final spoken = m.text;
     // Uygulama kilitliyken (AppLockGate: Offstage + TickerMode kapalı +
@@ -328,6 +332,7 @@ class _ChatPageState extends ConsumerState<ChatPage> {
     String? pendingId,
     DateTime? refDate,
   }) async {
+    _turn++;
     final s = ChatStrings.of(context);
     final l10n = AppLocalizations.of(context)!;
     final dayFirst = Localizations.localeOf(context).languageCode != 'en';
@@ -371,7 +376,9 @@ class _ChatPageState extends ConsumerState<ChatPage> {
           await _localCapture(text, s, dayFirst);
         } else if (rest.isNotEmpty) {
           // Tahlil parçası çıkarıldı; kalan metin kaybolmaz (08a yolu).
-          if (_dayOf(rest).dateOnly) return; // yalnız tahlilin günü
+          if (_onlyLabDay(lab.dayText)) {
+            return; // yalnız tahlilin günü
+          }
           await _localCapture(rest, s, dayFirst, whole: lab.dayText);
         }
         return;
@@ -1156,7 +1163,7 @@ class _ChatPageState extends ConsumerState<ChatPage> {
     setState(() {
       c.state = _CardState.dismissed;
       if (canRestore) {
-        _ctrl.text = c.original;
+        _ctrl.text = _fixText(c);
         _ctrl.selection = TextSelection.collapsed(offset: _ctrl.text.length);
       }
     });
