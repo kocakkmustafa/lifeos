@@ -124,8 +124,7 @@ void main() {
       expect(cell.data['value'], 5);
       expect(cell.data['note'], 'yeni');
       // Yeni kaydın altında silinen 4 yok: geri alınca da dönmez.
-      final undo = undoMood(cell, (m) => m.data['value'] == 5);
-      expect(undo.cell?.data['value'], isNot(4));
+      expect(replacedMood(cell), isNull);
     });
   }
 }

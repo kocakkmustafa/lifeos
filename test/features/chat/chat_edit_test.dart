@@ -516,8 +516,11 @@ void main() {
       await _approve(tester, 'Sil');
       expect(find.textContaining('kayıt artık yok'), findsOneWidget);
       expect(find.textContaining(unfinished), findsNothing);
-      // Kalan izi silindi: "değişiklik yapılmadı" denmez.
+      // Kalan izi silindi: "değişiklik yapılmadı" denmez, kart da kapanır.
       expect(await w.empty, isTrue);
+      expect(find.text('Sil'), findsNothing);
+      expect(find.text('Vazgeç'), findsNothing);
+      await _send(tester, 'iptal');
       noDenial();
     });
 
@@ -644,6 +647,43 @@ void main() {
       await _send(tester, 'vazgeç');
       expect(find.textContaining(unfinished), findsNothing);
       expect(w.health, hasLength(1));
+    });
+
+    testWidgets('yarım kalan silmeyi öteki kart bitirince eski kart "bitmedi" '
+        'demez', (tester) async {
+      final (w, _) = await card(tester);
+      await _send(tester, 'son su kaydını sil');
+      w.candidateFails = true;
+      await tester.tap(find.text('Sil').first);
+      await tester.pumpAndSettle();
+      expect(find.textContaining(unfinished), findsOneWidget);
+      w.candidateFails = false;
+      await tester.tap(find.text('Sil').last);
+      await tester.pumpAndSettle();
+      expect(find.text('Silindi.'), findsOneWidget);
+      expect(find.textContaining(unfinished), findsNothing);
+      expect(find.text('Sil'), findsNothing);
+      noDenial();
+    });
+
+    testWidgets('iki karta art arda basmak eş değerli ikinci kaydı silmez', (
+      tester,
+    ) async {
+      final (w, _) = await card(tester);
+      await _send(tester, 'son su kaydını sil');
+      await w.write('250 ml su içtim');
+      expect(w.health, hasLength(2));
+      final both = find.text('Sil');
+      final first = tester.getCenter(both.first);
+      final second = tester.getCenter(both.last);
+      await tester.tapAt(first);
+      await tester.tapAt(second); // arada ekran çizilmeden
+      await tester.pumpAndSettle();
+      expect(w.health, hasLength(1));
+      expect(find.text('Silindi.'), findsOneWidget);
+      expect(find.textContaining('artık yok'), findsOneWidget);
+      expect(find.text('Sil'), findsNothing);
+      noDenial();
     });
 
     testWidgets('yarıda hesap değişti: yeni hesap ne kartı ne yanlış sözü '

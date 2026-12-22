@@ -43,6 +43,9 @@ class ChatWrite {
 
   /// Silmesi başladı ama bitmedi: kalanı sonraki açılışta silinir.
   bool eraseStarted = false;
+
+  /// Süren düzelt/sil onayı; sonraki onay onu bekler.
+  Future<void>? running;
 }
 
 /// En yeni önce. Bir günün tek ruh hâli vardır: üzerine yazılmış olan aday

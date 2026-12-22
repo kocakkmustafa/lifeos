@@ -98,6 +98,7 @@ import 'package:lifeos/shared/design/tokens.dart';
 import 'package:lifeos/shared/widgets/ai_text_sharing.dart';
 import 'package:lifeos/shared/widgets/consent_required_card.dart';
 
+part 'chat_page_erase.dart';
 part 'chat_page_local_life.dart';
 part 'chat_page_models.dart';
 part 'chat_page_view.dart';
@@ -610,8 +611,12 @@ class _ChatPageState extends ConsumerState<ChatPage> {
       });
     } on _EraseNotDone catch (e) {
       if (stale()) return _revoke(c);
+      final w = c.health?.edits;
       setState(() {
-        c.state = _CardState.idle;
+        // Kayıt bittiyse kart da biter; vazgeçilecek bir şey kalmadı.
+        c.state = w == null || _writes.contains(w)
+            ? _CardState.idle
+            : _CardState.dismissed;
         c.result = e.text;
       });
     } on CaptureCurrencyChanged {
@@ -671,28 +676,6 @@ class _ChatPageState extends ConsumerState<ChatPage> {
         _cancelText([c.health?.edits], ChatStrings.of(context)),
       ),
     );
-  }
-
-  /// Başlamış bir silme vazgeçmekle durmaz: "hiçbir şeyi değiştirmedim" denmez.
-  String _cancelText(Iterable<ChatWrite?> of, ChatStrings s) =>
-      of.any((w) => w?.eraseStarted ?? false)
-      ? s.eraseUnfinished
-      : s.editCancelled;
-
-  /// Kayıt bitti: günlükten düşer, aynı kayda açık öteki kartlar kapanır.
-  /// Silme değere göre seçer; açık kalan kart eş değerli başka kaydı silerdi.
-  void _closeWrite(ChatWrite w) {
-    _writes.remove(w);
-    w.eraseStarted = false;
-    if (!mounted) return;
-    setState(() {
-      for (final m in _msgs) {
-        final c = m.card;
-        if (c?.health?.edits == w && c!.state == _CardState.idle) {
-          c.state = _CardState.dismissed;
-        }
-      }
-    });
   }
 
   bool _hasOpenEditCard() => _msgs.any(
@@ -887,11 +870,6 @@ class _ChatPageState extends ConsumerState<ChatPage> {
     LocalEditIntent intent,
     ChatStrings s,
   ) async {
-    // Seçim beklerken başka karttan silinmiş olabilir.
-    if (!_writes.contains(w)) {
-      _add(_Msg.text(_Who.assistant, s.editChanged));
-      return;
-    }
     Object? cur;
     try {
       // Yarım kalmış silmede ana kayıt gitmiş olabilir; kalanı yine silinir.
@@ -901,7 +879,8 @@ class _ChatPageState extends ConsumerState<ChatPage> {
       return;
     }
     if (!mounted) return;
-    if (cur == null) {
+    // Bu arada başka karttan silinmiş de olabilir.
+    if (cur == null || !_writes.contains(w)) {
       _writes.remove(w);
       _add(_Msg.text(_Who.assistant, s.editChanged));
       return;
@@ -950,8 +929,7 @@ class _ChatPageState extends ConsumerState<ChatPage> {
             confirmLabel: del ? s.confirmDelete : s.confirmFix,
             okText: del ? s.deletedOk : s.fixedOk,
             rows: rows,
-            write: () async {
-              if (!_writes.contains(w)) return false;
+            write: () => _oneAtATime(w, s, () async {
               // Onay anında yeniden doğrula: hâlâ var mı, değişmemiş mi.
               final fresh = w.eraseStarted ? w : await _lookupWrite(w);
               if (fresh == null) {
@@ -1040,58 +1018,10 @@ class _ChatPageState extends ConsumerState<ChatPage> {
                   _writes.remove(w);
                 default:
                   if (!del || !kRecordKinds.contains(w.kind)) return false;
-                  void refresh() {
-                    invalidateFinanceProviders(container.invalidate);
-                    container.invalidate(moodTodayProvider);
-                    container.invalidate(moodHistoryProvider);
-                    container.invalidate(sleepEntriesProvider);
-                    container.invalidate(brainCrossMetricInsightsProvider);
-                    container.invalidate(todayPriorityCardsProvider);
-                    container.invalidate(bloodworkEntriesProvider);
-                  }
-
-                  final CaptureEraseOutcome out;
-                  try {
-                    out = await ref
-                        .read(captureRecordEraserProvider)
-                        .erase(
-                          _specOf(w),
-                          onUnfinished: () => w.eraseStarted = true,
-                        );
-                  } catch (_) {
-                    if (!w.eraseStarted) {
-                      throw _EraseNotDone(s.eraseNotStarted);
-                    }
-                    refresh(); // ana kayıt gitmiş olabilir
-                    throw _EraseNotDone(s.eraseUnfinished);
-                  }
-                  switch (out) {
-                    case CaptureEraseOutcome.erased:
-                      _closeWrite(w);
-                      refresh();
-                    case CaptureEraseOutcome.notFound:
-                      // Yarım kalan silme arkada bitmişse kayıt silinmiştir;
-                      // değilse kayıt yoktu, yalnız kalan izi temizlendi.
-                      final ours = w.eraseStarted;
-                      _closeWrite(w);
-                      refresh();
-                      if (!ours) throw _EraseNotDone(s.eraseGone);
-                    case CaptureEraseOutcome.blocked:
-                      if (!w.eraseStarted) {
-                        throw _EraseNotDone(s.editBlocked);
-                      }
-                      // Silme arkada bitti; günde duran yeni bir kayıttır.
-                      _closeWrite(w);
-                      refresh();
-                      throw _EraseNotDone(s.eraseGone);
-                    case CaptureEraseOutcome.interrupted:
-                      // Hesap değişti: kalanı o hesaba dönülünce silinir.
-                      w.eraseStarted = true;
-                      throw _EraseNotDone(s.eraseUnfinished);
-                  }
+                  await _eraseRecord(w, s, container);
               }
               return true;
-            },
+            }),
           ),
         ),
       ),
