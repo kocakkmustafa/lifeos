@@ -152,9 +152,7 @@ class EncryptedBoxOpener {
     }
     final proven = [
       for (final name in probe.boxNames())
-        if (!name.endsWith('__enc') &&
-            probe.check(name, cipher) == HiveKeyProbe.matches)
-          name,
+        if (!name.endsWith('__enc') && _provenBy(cipher, probe, name)) name,
     ];
     TornBoxRepair.deleteOrphanCopies(directory);
     if (proven.isEmpty) return;
@@ -176,20 +174,42 @@ class EncryptedBoxOpener {
 
   /// Diskteki dolu şifreli kutular bu anahtarı yalanlıyor mu? Biri bile
   /// açılıyorsa hayır. Deftere bakılmaz: o da eksik olabilir. Düz ya da boş
-  /// dosya kanıt değildir.
+  /// dosya kanıt değildir. Okunamayan dosya, başka bir kutu anahtarı
+  /// kanıtlamıyorsa "bilinmiyor" sayılmaz: dosya hatası yükselir.
   static bool _keyContradicted(HiveAesCipher cipher, HiveFileKeyProbe probe) {
     var contradicted = false;
+    FileSystemException? unreadable;
     for (final name in probe.boxNames()) {
       if (HiveKeyCrossGuard.isNoKeyEvidence(name)) continue;
-      switch (probe.check(name, cipher)) {
-        case HiveKeyProbe.matches:
-          return false;
-        case HiveKeyProbe.mismatch:
-          contradicted = true;
-        case HiveKeyProbe.plain || HiveKeyProbe.unknown:
+      try {
+        switch (probe.check(name, cipher)) {
+          case HiveKeyProbe.matches:
+            return false;
+          case HiveKeyProbe.mismatch:
+            contradicted = true;
+          case HiveKeyProbe.plain || HiveKeyProbe.unknown:
+        }
+      } on FileSystemException catch (e) {
+        unreadable = e;
       }
     }
+    if (!contradicted && unreadable != null) throw unreadable;
     return contradicted;
+  }
+
+  /// Okunamayan kutu kanıtlanmış sayılmaz ve açılışı durdurmaz; gerekiyorsa
+  /// kendi açılışı hatasını verir.
+  static bool _provenBy(
+    HiveAesCipher cipher,
+    HiveFileKeyProbe probe,
+    String name,
+  ) {
+    try {
+      return probe.check(name, cipher) == HiveKeyProbe.matches;
+    } on FileSystemException catch (e) {
+      debugPrint('EncryptedBoxOpener: "$name" not readable: ${e.osError}');
+      return false;
+    }
   }
 
   /// `HiveService` gibi kutularını KENDİ açan katmanlar, şifreli açtıkları

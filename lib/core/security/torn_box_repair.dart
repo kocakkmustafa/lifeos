@@ -42,7 +42,7 @@ abstract final class TornBoxRepair {
     final end = _headerEnd(bytes);
     if (end == bytes.length) {
       if (end > 0 && copy.existsSync() && _allValid(bytes, end, keyCrc)) {
-        copy.deleteSync();
+        _tryDelete(copy);
       }
       return false;
     }
@@ -84,12 +84,15 @@ abstract final class TornBoxRepair {
         final box = File(path);
         return box.existsSync() && box.lengthSync() > 0;
       });
-      if (alive) continue;
-      try {
-        copy.deleteSync();
-      } on FileSystemException catch (e) {
-        debugPrint('TornBoxRepair: copy not removed: ${e.osError}');
-      }
+      if (!alive) _tryDelete(copy);
+    }
+  }
+
+  static void _tryDelete(File copy) {
+    try {
+      copy.deleteSync();
+    } on FileSystemException catch (e) {
+      debugPrint('TornBoxRepair: copy not removed: ${e.osError}');
     }
   }
 

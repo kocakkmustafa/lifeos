@@ -214,6 +214,51 @@ void main() {
     });
   });
 
+  group('dosya hatası', () {
+    void chmod(String mode, String path) =>
+        expect(Process.runSync('chmod', [mode, path]).exitCode, 0);
+
+    test('okunamayan tek özellik kutusu, anahtarı başka kutu kanıtlıyor: '
+        'açılış sürer', () async {
+      final path = file('bloodwork_entries.hive').path;
+      chmod('000', path);
+      try {
+        await boot(right);
+        expect(await read('vehicles_data'), rows('vehicles_data'));
+      } finally {
+        chmod('600', path);
+      }
+    });
+
+    test('okunamayan kutu dışında kanıt yok: anahtar kabul edilmez, hiçbir '
+        'dosya değişmez', () async {
+      for (final f in dir.listSync().whereType<File>()) {
+        if (!f.path.endsWith('/bloodwork_entries.hive')) f.deleteSync();
+      }
+      final before = snapshot();
+      final path = file('bloodwork_entries.hive').path;
+      chmod('000', path);
+      try {
+        await expectLater(boot(wrong), throwsA(isA<FileSystemException>()));
+      } finally {
+        chmod('600', path);
+      }
+      expect(snapshot(), before);
+    });
+
+    test('sağlam kutunun eski kopyası silinemiyor: hata yükselmez', () {
+      final box = file('vehicles_data.hive');
+      final copy = copyOf('vehicles_data')..writeAsBytesSync([1]);
+      chmod('500', dir.path);
+      try {
+        expect(TornBoxRepair.run(box, right.calculateKeyCrc()), isFalse);
+      } finally {
+        chmod('700', dir.path);
+      }
+      expect(copy.existsSync(), isTrue);
+    });
+  });
+
   group('defter eksikse kutunun kendisi kanıttır', () {
     for (final (label, breakLedger) in <(String, void Function(File))>[
       ('yok', (f) => f.deleteSync()),
