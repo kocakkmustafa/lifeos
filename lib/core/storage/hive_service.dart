@@ -17,6 +17,7 @@ import 'package:lifeos/core/services/device_id_service.dart';
 import 'package:lifeos/core/services/scope_service.dart';
 import 'package:lifeos/features/today/domain/models/daily_models.dart';
 import 'package:lifeos/core/storage/backup_models.dart';
+import 'package:lifeos/core/storage/app_meta_profile_migration.dart';
 import 'package:lifeos/core/storage/backup_lifecycle.dart';
 import 'package:lifeos/core/storage/capture_erase_intents.dart';
 import 'package:lifeos/core/storage/legacy_plain_migration.dart';
@@ -1457,16 +1458,12 @@ class HiveService {
   static Future<void> writeUserProfile(Map<String, dynamic> profile) =>
       UserProfileStore.write(profile);
 
-  /// YENİ-10a: eski `app_meta.userProfile` → şifreli `user_profile` kutusu.
-  static Future<void> _migrateUserProfile() => UserProfileStore.migrateFrom(
-    readLegacy: _legacyUserProfileRaw,
-    adoptedBy: _profileOwner,
-    deleteLegacy: () async {
-      final cur = readAppMeta() ?? {};
-      final rest = Map<String, dynamic>.of(cur)..remove('userProfile');
-      await writeAppMeta(rest);
-      await _metaBox.compact(); // düz baytlar dosyadan da gitsin
-    },
+  /// YENİ-10a, L2-018: `app_meta` içindeki profiller → `user_profile` kutusu.
+  static Future<void> _migrateUserProfile() => AppMetaProfileMigration.run(
+    readMeta: readAppMeta,
+    writeMeta: writeAppMeta,
+    compactMeta: () => _metaBox.compact(),
+    topLevelOwner: _profileOwner,
   );
 
   /// Veri anahtarı hazır mı (anahtarsızken şifreli kutuya yazılmaz).
@@ -2472,10 +2469,10 @@ class HiveService {
     );
     await progress.attempt(() async {
       final meta = readAppMeta() ?? {};
-      final rawScopes = meta['scopes'];
-      if (rawScopes is! Map || !rawScopes.containsKey(scope)) return;
-      final scopes = Map<String, dynamic>.from(rawScopes)..remove(scope);
-      await writeAppMeta({...meta, 'scopes': scopes});
+      final rest = AppMetaProfileMigration.withoutAccount(meta, scope);
+      if (rest == null) return;
+      await writeAppMeta(rest);
+      await _compactSafely(_metaBox, progress);
       deleted++;
     });
     // LIFE-DEL-01, YENI-66c: `secure_settings` is device-global: only this

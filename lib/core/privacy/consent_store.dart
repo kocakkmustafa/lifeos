@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:flutter/foundation.dart' show debugPrint, visibleForTesting;
 import 'package:lifeos/core/privacy/consent_queue.dart';
 import 'package:lifeos/core/privacy/pending_withdrawal.dart';
+import 'package:lifeos/core/privacy/start_network_gate.dart';
 import 'package:lifeos/core/services/supabase_service.dart';
 import 'package:lifeos/core/storage/hive_service.dart';
 import 'package:lifeos/domain/consent/consent.dart';
@@ -138,7 +139,11 @@ class SecureSettingsConsentStore implements ConsentStore {
   /// bellekte her açılışta sürer (güvenli yön). `true`: yazıldı ya da gerek yok.
   /// Depo kapalıyken bellekte kalmış geri çekme de burada diske işlenir.
   /// Kararlarla aynı sırada koşar: eski görüntüyle yeni bir izni ezmez.
+  ///
+  /// Açılışın izin kayıtlarını okuduğu yer burasıdır (`onConsentReadable`):
+  /// ikisi de okunabildiyse ağ kapısı açılır (L2-024).
   static Future<bool> persistBootClosure() async {
+    StartNetworkGate.openAfterRead();
     if (!PendingWithdrawalFlag.carriedOver && !hasUnsavedWithdrawal) {
       return true;
     }
