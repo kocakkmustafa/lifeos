@@ -77,18 +77,41 @@ abstract final class SetAsideFolders {
         _isStaging(name, folder: folder),
   );
 
-  /// Hesap silme. [keepUnproven]: telefonda başka hesabın verisi varsa bitiş
-  /// kaydı olmayan klasör kalır; onun tek kopyası olabilir. Çağıran, süren
-  /// geri yüklemeyi ([restorePending]) ilk silmeden ÖNCE denetler.
+  /// Bitiş kaydı olmayan (ör. bırakılmış geri yüklemeden kalan) klasör var mı?
+  /// İçindekinin kimin olduğu bilinemez. Okunamazsa "var" sayılır.
+  static Future<bool> anyUnproven({
+    Directory? documentsDir,
+    Directory? supportDir,
+  }) async {
+    try {
+      return _entries([
+        supportDir ?? await getApplicationSupportDirectory(),
+        documentsDir ?? await getApplicationDocumentsDirectory(),
+      ]).any(
+        (entity) =>
+            entity is Directory &&
+            folderPattern.hasMatch(p.basename(entity.path)) &&
+            !_isProven(entity),
+      );
+    } catch (_) {
+      return true;
+    }
+  }
+
+  static bool _isProven(FileSystemEntity folder) =>
+      File(p.join(folder.path, completedName)).existsSync();
+
+  /// Hesap silme: yalnız bitiş kaydı olan klasörler; kaydı olmayan, bir
+  /// hesabın tek kopyası olabilir ve kalır. Çağıran, süren geri yüklemeyi
+  /// ([restorePending]) ilk silmeden ÖNCE denetler.
   static Future<void> eraseForOwner({
-    required bool keepUnproven,
     Directory? documentsDir,
     Directory? supportDir,
   }) => _eraseAndRemember(
     documentsDir,
     supportDir,
     (entity, name, {required folder}) => folder && folderPattern.hasMatch(name)
-        ? !keepUnproven || File(p.join(entity.path, completedName)).existsSync()
+        ? _isProven(entity)
         : _isStaging(name, folder: folder),
   );
 

@@ -396,7 +396,7 @@ void main() {
       if (aside.parent.existsSync()) chmod('755');
     });
     await SecureWipeService.wipeAllData();
-    await SetAsideFolders.eraseForOwner(keepUnproven: true);
+    await SetAsideFolders.eraseForOwner();
     expect(aside.existsSync(), isTrue);
     chmod('755');
     await nextStart();
