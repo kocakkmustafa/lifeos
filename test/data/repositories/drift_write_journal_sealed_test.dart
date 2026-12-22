@@ -303,15 +303,23 @@ void main() {
       },
     );
 
-    test('eraseInverseForRecord sonrası sentinel yok', () async {
+    test('eraseRecordTrace sonrası sentinel ve kimlik yok', () async {
       await seedTwo();
       await store.putJournal(row('other', 1, JournalStatus.applied, kRecId2));
-      await store.eraseInverseForRecord(kRecId);
+      final erased = {
+        for (final r in await db.select(db.writeJournals).get())
+          if (r.recordId == kRecId) r.journalId,
+      };
+      expect(erased, isNotEmpty);
+      expect(await store.eraseRecordTrace(kRecId), erased.length);
       for (final r in await db.select(db.writeJournals).get()) {
-        if (r.recordId == kRecId) {
+        if (erased.contains(r.journalId)) {
           expect(r.inverseEnc, isEmpty);
+          expect(r.recordId, isEmpty);
+          expect(r.occurredAt, 0);
         } else {
           expect(r.inverseEnc, isNotEmpty);
+          expect(r.recordId, kRecId2);
         }
       }
     });

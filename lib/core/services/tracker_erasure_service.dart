@@ -6,6 +6,7 @@ import 'package:lifeos/core/domain/category_models.dart';
 import 'package:lifeos/core/services/scope_service.dart';
 import 'package:lifeos/core/services/supabase_service.dart';
 import 'package:lifeos/core/storage/backup_lifecycle.dart';
+import 'package:lifeos/core/storage/erased_record_copies.dart';
 import 'package:lifeos/core/storage/hive_service.dart';
 import 'package:lifeos/core/storage/record_erasure_hook.dart';
 import 'package:lifeos/core/storage/tracker_mutations.dart';
@@ -129,7 +130,12 @@ abstract final class TrackerErasureService {
     if (HiveService.currentScope() != scope) {
       throw const BackupOperationCancelled();
     }
-    // Bounded: only markers whose record still holds undo bytes in the
+    await ErasedRecordCopies.purge();
+    lease.checkCurrent();
+    if (HiveService.currentScope() != scope) {
+      throw const BackupOperationCancelled();
+    }
+    // Bounded: only markers whose record still has a row in the
     // journal are touched (one read, no per-marker update otherwise).
     final markers = <String>{
       for (final m in HiveService.readTombstones())

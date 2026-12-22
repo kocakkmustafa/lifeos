@@ -73,7 +73,7 @@ void main() {
     db = AppDatabase.forTesting(NativeDatabase.memory());
     // Üretimdeki bağ (write_gate_runtime.dart): kalıcı silme ters bilgiyi boşaltır.
     RecordErasureHook.handler = (id) async {
-      await DriftWriteJournalStore(db).eraseInverseForRecord(id);
+      await DriftWriteJournalStore(db).eraseRecordTrace(id);
     };
     exec = DriftJournalExecutor(
       journal: DriftWriteJournalStore(db),
@@ -111,12 +111,17 @@ void main() {
       LifestyleActivity.fromMap({...a.toMap(), 'title': 'Roman'}),
     );
     expect(titles(), ['Roman']);
-    await LifestyleWriter.deleteActivity(a.id);
-    expect(titles(), isEmpty);
-    // Silme kapıdan GEÇMEZ (sert silme: silinen değer günlükte kalmasın).
     expect((await rows()).map((r) => (r.recordId, r.op)), [
       (a.id, WriteOp.create),
       (a.id, WriteOp.update),
+    ]);
+    await LifestyleWriter.deleteActivity(a.id);
+    expect(titles(), isEmpty);
+    // Silme kapıdan GEÇMEZ (sert silme: silinen değer ve kimlik günlükte
+    // kalmasın).
+    expect((await rows()).map((r) => (r.recordId, r.op)), [
+      ('', WriteOp.create),
+      ('', WriteOp.update),
     ]);
   });
 
@@ -133,15 +138,21 @@ void main() {
         if (r.recordId == 'lf_2026-12-15') r,
     ];
     expect((await mine()).every((r) => r.inverseEnc.isNotEmpty), isTrue);
-    await repo.delete(d);
-    expect(repo.getByDate(d), isNull);
     expect((await rows()).map((r) => (r.recordId, r.op)), [
       ('lf_2026-12-15', WriteOp.create),
       ('lf_2026-12-15', WriteOp.update),
     ]);
-    // Sert silme: faktör silinince o kaydın günlük ters bilgisi boşalır.
-    final after = await mine();
+    await repo.delete(d);
+    expect(repo.getByDate(d), isNull);
+    expect((await rows()).map((r) => (r.recordId, r.op)), [
+      ('', WriteOp.create),
+      ('', WriteOp.update),
+    ]);
+    // Sert silme: faktör silinince o kaydın günlük ters bilgisi ve kimliği
+    // (içinde tarih vardır) boşalır.
+    final after = await db.select(db.writeJournals).get();
     expect(after, hasLength(2));
+    expect(after.every((r) => r.occurredAt == 0), isTrue);
     expect(after.every((r) => r.inverseEnc.isEmpty), isTrue);
   });
 
@@ -240,9 +251,15 @@ void main() {
     expect(before.every((r) => r.inverseEnc.isNotEmpty), isTrue);
     await LifestyleWriter.deleteActivity(a.id);
     expect(titles(), isEmpty);
-    final after = await mine();
-    expect(after, hasLength(2)); // satır meta kalır
+    expect(await mine(), isEmpty); // kimlik de gider
+    final ids = before.map((r) => r.journalId).toSet();
+    final after = [
+      for (final r in await db.select(db.writeJournals).get())
+        if (ids.contains(r.journalId)) r,
+    ];
+    expect(after, hasLength(2)); // satırın kendisi kalır
     expect(after.every((r) => r.inverseEnc.isEmpty), isTrue);
+    expect(after.every((r) => r.recordId.isEmpty), isTrue);
   });
 
   test('sert silme (b): takılı GÜNCELLEME niyeti → silme → AYNI içerik yeniden '
