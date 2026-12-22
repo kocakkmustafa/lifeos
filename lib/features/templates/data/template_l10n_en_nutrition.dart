@@ -110,10 +110,7 @@ const Map<String, String> _enContentNutrition = {
   'keto.description':
       'Carbs <50 g/day → glucose depletes → the body uses ketones. Fat 70%, Protein '
           '25%, Carbs 5%. "Keto flu" possible in the first 2 weeks.',
-  'keto.rationale':
-      'Clinical evidence: epilepsy, PCOS, Type 2 diabetes management. Fast water '
-          'loss + appetite suppression. Low long-term sustainability (50% annual '
-          'drop-off). Lifting performance can fall.',
+  'keto.rationale': 'Fast water loss + appetite suppression. Low long-term sustainability (50% annual drop-off). Lifting performance can fall.',
   'keto.item.0.name': 'Fat 70%',
   'keto.item.0.detail': 'Avocado, olive oil, nuts',
   'keto.item.1.name': 'Protein 25%',
@@ -126,12 +123,8 @@ const Map<String, String> _enContentNutrition = {
   'keto.item.4.detail': 'Sugar, bread, pasta, fruit',
   'keto.citation.0.finding':
       '12 months+ VLCKD: slightly more weight loss than low-fat (-0.91 kg) + a fall in TG/rise in HDL; BUT LDL also rose (+0.12 mmol/L).',
-  'keto.citation.1.finding':
-      'In type-2 diabetes HbA1c -0.29%, TG -18 mg/dL; the LDL rise was not significant. For most outcomes the evidence quality is low/very low.',
-  'keto.citation.2.finding':
-      '609 people: at 12 months there was NO weight difference between low-carb and low-fat; <10% of participants could sustain the keto criterion.',
-  'keto.citation.3.finding':
-      'In healthy young women, a ketogenic LCHF diet significantly raised LDL cholesterol (a harmful lipid profile).',
+  'keto.citation.1.finding': '609 people: at 12 months there was NO weight difference between low-carb and low-fat; <10% of participants could sustain the keto criterion.',
+  'keto.citation.2.finding': 'In healthy young women, a ketogenic LCHF diet significantly raised LDL cholesterol (a harmful lipid profile).',
   'keto.evidence.caveat':
       'The evidence is mostly short-to-medium term (weeks-24 months); 5+ year hard-endpoint (heart attack/death) data is insufficient and the GRADE quality is low/very low for most outcomes. The LDL effect varies person to person — individual lipid monitoring is essential. Its long-term SUPERIORITY over diets like Mediterranean/balanced low-carb is not proven; the benefit depends largely on weight loss + adherence.',
   'keto.evidence.safety':
@@ -166,10 +159,7 @@ const Map<String, String> _enContentNutrition = {
   'plant_based.description':
       'No/minimal animal protein. Legumes, tofu, tempeh, seitan, nuts as the main '
           'protein. Ask your doctor about B12, D3 and omega-3.',
-  'plant_based.rationale':
-      'The EPIC-Oxford study: 30% lower type 2 diabetes, 20% lower heart disease '
-          'risk. The diet with the lowest environmental footprint. With planned '
-          'protein, no deficiency.',
+  'plant_based.rationale': 'The diet with the lowest environmental footprint.',
   'plant_based.item.0.name': 'Protein',
   'plant_based.item.0.detail': 'Lentils, chickpeas, tofu, tempeh, seitan',
   'plant_based.item.1.name': 'Carbs',
@@ -180,12 +170,7 @@ const Map<String, String> _enContentNutrition = {
   'plant_based.item.3.detail': 'B12, D3, omega-3',
   'plant_based.item.4.name': 'Watch',
   'plant_based.item.4.detail': 'Iron, zinc, calcium, iodine',
-  'plant_based.citation.0.finding':
-      '76 studies (2.23M people): a HEALTHY plant-based diet reduced T2D risk by 21%, CVD by 15%, mortality by 16%.',
-  'plant_based.evidence.caveat':
-      'The benefit is specific to a "healthy" plant-based pattern; processed vegan products do not provide it. The evidence is observational (confounder risk).',
-  'plant_based.evidence.safety':
-      'Ask your doctor about B12, vitamin D, omega-3, iron and zinc. In chronic kidney disease, high-potassium foods carry a hyperkalemia risk (planned intake, doctor supervision).',
+  'plant_based.item.4.note': 'Ask your doctor about B12, vitamin D, omega-3, iron and zinc. In chronic kidney disease, high-potassium foods carry a hyperkalemia risk (planned intake, doctor supervision).',
 
   // ── carnivore ──
   'carnivore.description':
@@ -200,7 +185,7 @@ const Map<String, String> _enContentNutrition = {
   'carnivore.item.1.name': 'Dairy',
   'carnivore.item.1.detail': 'If tolerated, cheese, butter, sour cream',
   'carnivore.item.2.name': 'Salt + water',
-  'carnivore.item.2.detail': 'High sodium + electrolytes',
+  'carnivore.item.2.detail': 'As you usually do',
   'carnivore.item.3.name': 'Forbidden',
   'carnivore.item.3.detail': 'Grains, legumes, vegetables, fruit, sugar',
   'carnivore.item.4.name': 'Duration',

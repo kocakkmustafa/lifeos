@@ -372,7 +372,7 @@ class HabitTemplates {
     items: [
       TemplateItem(name: '06:30 Uyanış', detail: 'Alarm dışarıda — kalkmak için yürümeli'),
       TemplateItem(name: '06:35 Güneş ışığı', detail: '10 dk dışarı (Huberman protokolü)'),
-      TemplateItem(name: '06:45 1 bardak su', detail: 'Sodyum + limon ops.'),
+      TemplateItem(name: '06:45 1 bardak su', detail: 'Limon isteğe bağlı'),
       TemplateItem(name: '06:50 Hareket', detail: '15 dk yoga/yürüyüş/mobility'),
       TemplateItem(name: '07:05 Duş + giyinme', detail: 'Soğuk duş ops. (Huberman)'),
       TemplateItem(name: '07:20 Kahvaltı', detail: 'Protein + lif ağırlıklı'),

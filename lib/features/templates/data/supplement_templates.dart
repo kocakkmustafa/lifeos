@@ -4,8 +4,7 @@ import 'package:lifeos/features/templates/models/preset_template.dart';
 /// Takviye takip şablonları (L2-197-R1, kural Y6).
 ///
 /// Şablonlar kullanıcının zaten kullandığı takviyeyi not etmesi içindir. Miktar,
-/// sıklık, süre ve "şuna iyi gelir" iddiası yazılmaz; miktarı kullanıcı kendisi
-/// girer. Koruma: `test/features/templates/template_dose_guard_test.dart`.
+/// sıklık, süre ve "şuna iyi gelir" iddiası yazılmaz. Koruma: `test/features/templates/template_dose_guard_test.dart`.
 class SupplementTemplates {
   static List<PresetTemplate> get all => [
     _foundationalStack,
@@ -23,14 +22,14 @@ class SupplementTemplates {
   static const _subtitle = 'Zaten kullandıkların için';
   static const _listDescription =
       'Bu liste, zaten kullandığın takviyeleri takip etmen için. Bir '
-      'öneri değildir; kullanmadıklarını atla. Miktarı sen yazarsın.';
+      'öneri değildir; kullanmadıklarını atla.';
   static const _singleDescription =
       'Bu şablon, zaten kullandığın takviyeyi takip etmen için. '
-      'Kullanmaya başlaman için bir öneri değildir. Miktarı sen yazarsın.';
+      'Kullanmaya başlaman için bir öneri değildir.';
   static const _rationale =
       'Ne kullandığını yazılı tutarsan doktoruna ve eczacına doğru bilgi '
       'verirsin.';
-  static const _ownAmount = 'Kullanıyorsan kendi miktarını yaz';
+  static const _ownAmount = 'Yalnızca zaten kullanıyorsan';
 
   static const _askFirst = TemplateItem(
     name: 'Doktoruna ya da eczacına danış',
