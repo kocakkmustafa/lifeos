@@ -189,8 +189,13 @@ void main() {
         // Kapatma ayrı bir temizlik evresidir: kendi 60 sn'si (gövde bütçesi
         // aşılmış olsa da kapanış denenir; gövdeye ek süre VERMEZ).
         budget = Stopwatch()..start();
-        if (appLive) await kill(tester);
-        debugDefaultTargetPlatformOverride = null;
+        final held = heldClose?.release;
+        if (held != null && !held.isCompleted) held.complete();
+        try {
+          if (appLive) await kill(tester);
+        } finally {
+          debugDefaultTargetPlatformOverride = null;
+        }
       }
     });
   }
@@ -418,8 +423,8 @@ void main() {
   /// Diskteki dosyalar ve (taklit) anahtar deposu kalır.
   ///
   /// L2-013: gerçek süreç ölünce açık dosyası kalmaz. Burada sağlayıcı yok
-  /// edilirken veri tabanının kapanışı BAŞLAR ama beklenmez, drift de arka
-  /// plandaki dosya kapanmadan döner. Bu yüzden önce kapanış, sonra SQLite'ın
+  /// edilirken veri tabanının kapanışı BAŞLAR ama beklenmez; drift de döndüğünde
+  /// arka plandaki dosyanın kapandığını garanti etmez. Bu yüzden önce kapanış, sonra SQLite'ın
   /// kendi işareti beklenir: son bağlantı kapanınca `-wal` ve `-shm` silinir.
   /// Beklenmezse sonraki açılışın dosya karşılaştırması eski bağlantıyı görür.
   Future<void> killProcess(
