@@ -4,6 +4,7 @@ import 'dart:convert';
 import 'package:drift/drift.dart';
 
 import 'package:lifeos/features/brain/data/brain_database.dart';
+import 'package:lifeos/features/brain/data/brain_id_scope.dart';
 import 'package:lifeos/features/brain/domain/brain_repository.dart';
 import 'package:lifeos/features/brain/domain/cell.dart';
 
@@ -13,7 +14,8 @@ import 'package:lifeos/features/brain/domain/cell.dart';
 ///
 /// Enum'lar `.name` (TEXT) olarak saklanır, `.values.byName` ile çözülür.
 /// `data` Map'i ve embedding List'i JSON string olarak tutulur (dart:convert).
-class DriftBrainRepository implements BrainRepository, BrainReviewRepository {
+class DriftBrainRepository
+    implements BrainRepository, BrainReviewRepository, BrainPhysicalLookup {
   DriftBrainRepository(this._db);
 
   final BrainDatabase _db;
@@ -105,6 +107,37 @@ class DriftBrainRepository implements BrainRepository, BrainReviewRepository {
         );
   }
 
+  Future<void> _deleteEdges(Expression<bool> Function($EdgesTable) where) =>
+      (_db.delete(_db.edges)..where(where)).go();
+
+  @override
+  Future<Edge?> edgeById(String id) async {
+    final row = await (_db.select(
+      _db.edges,
+    )..where((e) => e.id.equals(id))).getSingleOrNull();
+    return row == null ? null : _edgeFromRow(row);
+  }
+
+  Expression<bool> _hasPrefix(Expression<String> id, String prefix) =>
+      id.isBiggerOrEqualValue(prefix) &
+      id.isSmallerThanValue(BrainIdScope.prefixEnd(prefix));
+
+  @override
+  Future<Set<String>> cellIdsWithPrefix(String prefix) async {
+    final query = _db.selectOnly(_db.cells)
+      ..addColumns([_db.cells.id])
+      ..where(_hasPrefix(_db.cells.id, prefix));
+    return {for (final row in await query.get()) row.read(_db.cells.id)!};
+  }
+
+  @override
+  Future<void> removeEdgesWithPrefix(String prefix) => _deleteEdges(
+    (e) =>
+        _hasPrefix(e.id, prefix) |
+        _hasPrefix(e.fromCellId, prefix) |
+        _hasPrefix(e.toCellId, prefix),
+  );
+
   @override
   bool get storesReviewVectors => true;
 
@@ -179,9 +212,7 @@ class DriftBrainRepository implements BrainRepository, BrainReviewRepository {
     final vectors = await _reviewVectors(batch.ids);
     checkCurrent?.call();
     batch.validateUndo(cells, edges, vectors);
-    await (_db.delete(
-      _db.edges,
-    )..where((e) => e.id.isIn(batch.edges.map((e) => e.id)))).go();
+    await _deleteEdges((e) => e.id.isIn(batch.edges.map((e) => e.id)));
     checkCurrent?.call();
     await (_db.delete(
       _db.vectors,
@@ -307,9 +338,9 @@ class DriftBrainRepository implements BrainRepository, BrainReviewRepository {
   Future<void> removeCell(String id) async {
     await _db.transaction(() async {
       await (_db.delete(_db.cells)..where((t) => t.id.equals(id))).go();
-      await (_db.delete(
-        _db.edges,
-      )..where((t) => t.fromCellId.equals(id) | t.toCellId.equals(id))).go();
+      await _deleteEdges(
+        (t) => t.fromCellId.equals(id) | t.toCellId.equals(id),
+      );
     });
   }
 }

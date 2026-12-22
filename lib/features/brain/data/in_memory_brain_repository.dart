@@ -1,3 +1,4 @@
+import 'package:lifeos/features/brain/data/brain_id_scope.dart';
 import 'package:lifeos/features/brain/domain/brain_review_batch.dart';
 import 'package:lifeos/features/brain/domain/brain_repository.dart';
 import 'package:lifeos/features/brain/domain/cell.dart';
@@ -6,7 +7,7 @@ import 'package:lifeos/features/brain/domain/cell.dart';
 /// gerçek DB olmadan doğrulamak için. Kalıcı (Drift+ObjectBox) implementasyon
 /// AYNI arayüzü uygular, böylece üst katman hiç değişmez.
 class InMemoryBrainRepository
-    implements BrainRepository, BrainReviewRepository {
+    implements BrainRepository, BrainReviewRepository, BrainPhysicalLookup {
   final Map<String, Cell> _cells = {};
   final Map<String, Edge> _edges = {};
   final Map<String, List<double>> _reviewVectors = {};
@@ -16,6 +17,21 @@ class InMemoryBrainRepository
     _edges.clear();
     _reviewVectors.clear();
   }
+
+  @override
+  Future<Edge?> edgeById(String id) async => _edges[id];
+
+  @override
+  Future<Set<String>> cellIdsWithPrefix(String prefix) async =>
+      _cells.keys.where((id) => id.startsWith(prefix)).toSet();
+
+  @override
+  Future<void> removeEdgesWithPrefix(String prefix) async => _edges.removeWhere(
+    (id, e) =>
+        id.startsWith(prefix) ||
+        e.fromCellId.startsWith(prefix) ||
+        e.toCellId.startsWith(prefix),
+  );
 
   @override
   bool get storesReviewVectors => false; // Separate in-memory search cache.
