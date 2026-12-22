@@ -6,6 +6,7 @@ import 'package:lifeos/core/privacy/consent_queue.dart';
 import 'package:lifeos/core/privacy/consent_store.dart';
 import 'package:lifeos/core/privacy/crash_reporting_gate.dart';
 import 'package:lifeos/core/privacy/pending_purge.dart';
+import 'package:lifeos/core/privacy/pending_withdrawal.dart';
 import 'package:lifeos/core/services/crash_reporting_runtime.dart';
 import 'package:lifeos/core/storage/hive_service.dart';
 import 'package:lifeos/domain/consent/consent.dart';
@@ -203,6 +204,22 @@ class ConsentService {
   static void debugResetQueues() {
     ConsentQueue.records.reset();
     ConsentQueue.server.reset();
+    _unsavedMarks.clear();
+  }
+
+  /// Sunucuya istek gitti ama izi saklanamadı: bu süreçte bu hesabın sunucu
+  /// durumu BELİRSİZDİR; depodaki eski iz "eşit" saydırmaz.
+  static final _unsavedMarks = <String>{};
+
+  Future<bool> _mark(String account, String value) async {
+    var ok = false;
+    try {
+      ok = await store.writeSyncedScope(account, value);
+    } catch (_) {
+      // Atan yazım "saklanamadı"dır.
+    }
+    ok ? _unsavedMarks.remove(account) : _unsavedMarks.add(account);
+    return ok;
   }
 
   /// Güncel kayıt: geri çekme kararı depoya YAZILAMADIYSA, depo bellekteki
@@ -216,6 +233,7 @@ class ConsentService {
   /// hesabın yerelde bir R1 kararı varsa durum BELİRSİZDİR (`?`): eşitleme
   /// haritası bozuk/okunamıyorsa geri çekme DELETE'siz "eşit" sayılmaz.
   String _confirmed(String account, ConsentSnapshot snap) {
+    if (_unsavedMarks.contains(account)) return _unknown;
     final raw = store.readSyncedScope(account);
     if (raw != null) return _settling(raw)?.$2 ?? raw;
     return snap.entry(ConsentPurpose.aiTransfer, accountId: account) != null
@@ -304,20 +322,21 @@ class ConsentService {
     // etkiler. Sunucuyu BEKLEMEZ.
     final r = await _local<Object?>(() async {
       final before = _current();
+      // Okunamayan depoda [before] boş görünür: ondan türetilen kayıt
+      // yazılırsa diskteki bütün kararları ezerdi (L2-023).
+      final readable = store.isReadable;
+      final signedOut = purpose.accountBound && account == null;
+      if (grant && !readable && !signedOut) {
+        return ConsentResult(ConsentOutcome.storageFailed, before);
+      }
       final aiScope = scope(
         before.isGranted(purpose, accountId: account)
             ? before.entry(purpose, accountId: account)!.aiScope
             : null,
       );
       if (aiScope == null) return null;
-      if (grant && purpose.accountBound && account == null) {
+      if (grant && signedOut) {
         return ConsentResult(ConsentOutcome.signedOut, before);
-      }
-      // Okunamayan depoda [before] boş görünür: ondan türetilen kayıt
-      // yazılırsa diskteki bütün kararları ezerdi (L2-023).
-      final readable = store.isReadable;
-      if (grant && !readable) {
-        return ConsentResult(ConsentOutcome.storageFailed, before);
       }
       final at = _clock();
       var next = grant
@@ -388,9 +407,11 @@ class ConsentService {
   }) async {
     // Etkiler cihaz genelidir. Karar sırada beklerken oturum, aynı izni AÇIK
     // olan başka bir hesaba geçtiyse eski hesabın geri çekmesi onunkini
-    // kapatmaz; eski hesabın kapısı kendi kaydıyla zaten kapalıdır.
+    // kapatmaz; eski hesabın kapısı kendi kaydıyla zaten kapalıdır. Dış
+    // erişim ayrıdır: belirteçler hesap taşımaz, atlanan iptal açık kalırdı.
     final now = accountId();
     if (!enabled &&
+        purpose != ConsentPurpose.externalAccess &&
         now != account &&
         _current().isGranted(purpose, accountId: now)) {
       return;
@@ -439,13 +460,27 @@ class ConsentService {
       _confirmed(account, snap);
 
   /// [account] için sunucudaki kaydı GÜNCEL yerel karara eşitler (sunucu
-  /// kuyruğunda, çalışırken okur). Eşitse ağa gitmez. İstekten ÖNCE `?`
-  /// (belirsiz) yazılır: istek gitmiş ama sonucu görülmediyse ya da uygulama
+  /// kuyruğunda, çalışırken okur). Eşitse ağa gitmez. İstekten ÖNCE `?late`
+  /// (yanıtsız) yazılır: istek gitmiş ama sonucu görülmediyse ya da uygulama
   /// arada öldüyse sonraki deneme yeniden eşitler. İz saklanamıyorsa PUT
   /// gitmez: sonraki geri çekme sunucuda kayıt olduğunu bilemezdi.
   Future<bool> _reconcile(String account) => _server<bool>(() async {
-    if (accountId() != account || !store.isReadable) return false;
+    if (accountId() != account) return false;
     final snap = _current();
+    if (!store.isReadable) {
+      // Diskteki izin ve iz okunamaz: PUT ya da "eşit" yok. Bellekteki açık geri
+      // çekme yine bildirilir; iz saklanamadığından sonraki deneme yineler.
+      if (snap.entry(ConsentPurpose.aiTransfer, accountId: account)?.granted ==
+          false) {
+        _unsavedMarks.add(account);
+        try {
+          await remote.delete(account: account);
+        } catch (_) {
+          // Depo açılınca yeniden denenir.
+        }
+      }
+      return false;
+    }
     final want = snap.serverScopeWire(accountId: account);
     final wantKey = want.join(',');
     final resend = _resendDue(account);
@@ -453,10 +488,9 @@ class ConsentService {
     // Yanıtsız istek hâlâ yolda olabilir mi (yeniden gönderimde artık değil).
     final raw = store.readSyncedScope(account) ?? '';
     final settling = !resend && (raw == _unanswered || _settling(raw) != null);
-    final marked = await store.writeSyncedScope(
-      account,
-      settling ? _unanswered : _unknown,
-    );
+    // Yanıt gelene dek "yanıtsız": uygulama istek yoldayken kapanırsa sonraki
+    // açılış bunu bilir.
+    final marked = await _mark(account, _unanswered);
     if (!marked && want.isNotEmpty) return false;
     try {
       if (want.isEmpty) {
@@ -477,6 +511,8 @@ class ConsentService {
       await _recordSynced(account, _unanswered);
       return false;
     } catch (_) {
+      // Sunucu bu isteği reddetti (yolda değil); önceki yanıtsız istek sürer.
+      if (!settling) await _recordSynced(account, _unknown);
       return false;
     }
   });
@@ -486,7 +522,7 @@ class ConsentService {
   Future<void> _recordSynced(String account, String value) =>
       _local<void>(() async {
         if (store.readSyncedScope(account) == null) return;
-        await store.writeSyncedScope(account, value);
+        await _mark(account, value);
       });
 
   /// Hesap silinince o hesabın rıza geçmişini (tüm olaylar + eşitleme kaydı)
@@ -504,6 +540,7 @@ class ConsentService {
       ok = false;
     }
     if (ok) {
+      _unsavedMarks.remove(account);
       await PendingPurgeQueue.remove(PendingPurgeQueue.digest(account));
     } else {
       await PendingPurgeQueue.add(account, at: _clock());
@@ -548,10 +585,15 @@ class ConsentService {
               ? const <ConsentEntry>[]
               : [
                   for (final e in store.read().log)
-                    if (e.accountId == a && e.decidedAt.isAfter(queuedAt)) e,
+                    // Açılış kapatması kullanıcının yeni kararı değildir.
+                    if (e.accountId == a &&
+                        e.source != PendingWithdrawalFlag.recoverySource &&
+                        e.decidedAt.isAfter(queuedAt))
+                      e,
                 ];
           if (fresh.isEmpty) {
             ok = await store.purgeAccount(a) && ok;
+            _unsavedMarks.remove(a);
           } else {
             // Eşitleme kaydı da kalır: yeni karara aittir.
             final keep = [

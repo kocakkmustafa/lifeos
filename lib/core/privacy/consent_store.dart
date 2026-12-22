@@ -198,7 +198,8 @@ class SecureSettingsConsentStore implements ConsentStore {
   Future<bool> writeSyncedScope(String account, String scope) async {
     final json = jsonEncode({..._synced(), account: scope});
     await secureWriter(syncedKey, json);
-    return HiveService.readSecureSetting(syncedKey) == json;
+    // Yalnız bu hesabın izi: o arada başka hesabınki değişmiş olabilir.
+    return _synced()[account] == scope;
   }
 
   @override
