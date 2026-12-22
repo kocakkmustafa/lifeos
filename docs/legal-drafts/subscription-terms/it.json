@@ -26,7 +26,7 @@
     "cancel-separate": "Rimuovere l'app o eliminare il tuo account LifeOS non annulla l'abbonamento. Annullalo separatamente nello store.",
     "refund-title": "6. Rimborsi e diritto di recesso",
     "refund-store": "Chiedi il rimborso allo store in cui hai acquistato, che decide secondo le proprie regole. Apple: https://support.apple.com/118223. Google Play: https://support.google.com/googleplay/answer/2479637. Per gli acquisti su Google Play puoi anche scriverci.",
-    "withdrawal": "Premium inizia subito dopo l'acquisto, come richiedi nella schermata di acquisto. Nei casi previsti dalla legge, il diritto di recesso può non essere più applicabile dopo che il servizio è iniziato con il tuo consenso preventivo. Se la legge ti riconosce un diritto di recesso, lo conservi.",
+    "withdrawal": "Premium inizia subito dopo l'acquisto, come richiedi nella schermata di acquisto. Nei casi previsti dalla legge, il diritto di recesso può non essere più applicabile dopo che ne sei stato informato e il servizio è iniziato con il tuo consenso preventivo. Se la legge ti riconosce un diritto di recesso, lo conservi.",
     "earlier-title": "7. Piani precedenti",
     "earlier-plans": "I piani non più in vendita, come il piano annuale, possono ancora essere ripristinati. Se ne hai uno, conservi i diritti che hai pagato fino alla fine del periodo pagato. Il tuo store mostra se il piano si rinnova.",
     "support-title": "8. Ripristino e assistenza",
@@ -40,7 +40,7 @@
   "purchase_screen": {
     "price-period": "{price} al mese",
     "renewal": "Si rinnova automaticamente ogni mese finché non annulli.",
-    "trial-end": "Se lo store ti offre una prova gratuita, al termine diventa un abbonamento mensile a pagamento, a meno che tu non annulli almeno 24 ore prima.",
+    "trial-end": "Se lo store ti offre una prova gratuita, al termine diventa un abbonamento mensile a pagamento, a meno che tu non annulli in tempo: almeno 24 ore prima della fine su App Store, prima della fine su Google Play.",
     "cancel": "Puoi annullare in qualsiasi momento in Abbonamenti, su App Store o Google Play. Rimuovere l'app non annulla l'abbonamento.",
     "immediate-start": "Con l'acquisto chiedi che Premium inizi subito. Nei casi previsti dalla legge, potresti non poter più esercitare in seguito il diritto di recesso. Restano salvi i tuoi diritti inderogabili."
   }

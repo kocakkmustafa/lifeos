@@ -26,7 +26,7 @@
     "cancel-separate": "Desinstalar la app o eliminar tu cuenta de LifeOS no cancela la suscripción. Cancélala por separado en la tienda.",
     "refund-title": "6. Reembolsos y derecho de desistimiento",
     "refund-store": "Solicita el reembolso en la tienda donde compraste; ella decide según sus propias reglas. Apple: https://support.apple.com/118223. Google Play: https://support.google.com/googleplay/answer/2479637. Para compras en Google Play también puedes escribirnos.",
-    "withdrawal": "Premium comienza inmediatamente después de la compra, tal como lo solicitas en la pantalla de compra. En los casos previstos por la ley, es posible que el derecho de desistimiento ya no se aplique una vez que el servicio haya comenzado con tu consentimiento previo. Si la ley te da un derecho de desistimiento, lo conservas.",
+    "withdrawal": "Premium comienza inmediatamente después de la compra, tal como lo solicitas en la pantalla de compra. En los casos previstos por la ley, es posible que el derecho de desistimiento ya no se aplique una vez que el servicio haya comenzado con tu consentimiento previo y después de que se te haya informado de ello. Si la ley te da un derecho de desistimiento, lo conservas.",
     "earlier-title": "7. Planes anteriores",
     "earlier-plans": "Los planes que ya no se venden, como el plan anual, todavía se pueden restaurar. Si tienes uno, conservas los derechos que pagaste hasta el final del período pagado. Tu tienda muestra si el plan se renueva.",
     "support-title": "8. Restauración y soporte",
@@ -40,7 +40,7 @@
   "purchase_screen": {
     "price-period": "{price} al mes",
     "renewal": "Se renueva automáticamente cada mes hasta que canceles.",
-    "trial-end": "Si la tienda te ofrece una prueba gratuita, al terminar pasa a ser una suscripción mensual de pago, salvo que canceles al menos 24 horas antes.",
+    "trial-end": "Si la tienda te ofrece una prueba gratuita, al terminar pasa a ser una suscripción mensual de pago, salvo que canceles a tiempo: al menos 24 horas antes del final en App Store, o antes del final en Google Play.",
     "cancel": "Puedes cancelar en cualquier momento en Suscripciones, en App Store o Google Play. Desinstalar la app no cancela la suscripción.",
     "immediate-start": "Al comprar, pides que Premium comience de inmediato. En los casos previstos por la ley, es posible que después ya no puedas ejercer el derecho de desistimiento. Quedan a salvo tus derechos imperativos."
   }

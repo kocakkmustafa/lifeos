@@ -26,22 +26,22 @@
     "cancel-separate": "Wenn du die App entfernst oder dein LifeOS-Konto löschst, ist das Abonnement damit nicht gekündigt. Kündige es gesondert im Store.",
     "refund-title": "6. Erstattung und Widerrufsrecht",
     "refund-store": "Beantrage eine Erstattung in dem Store, in dem du gekauft hast; er entscheidet nach seinen eigenen Regeln. Apple: https://support.apple.com/118223. Google Play: https://support.google.com/googleplay/answer/2479637. Bei Käufen über Google Play kannst du auch uns schreiben.",
-    "withdrawal": "Premium beginnt sofort nach dem Kauf, wie du es auf der Kaufseite verlangst. Soweit das Gesetz es vorsieht, kann das Widerrufsrecht entfallen, sobald die Leistung mit deiner vorherigen Zustimmung begonnen hat. Ein gesetzliches Widerrufsrecht bleibt dir erhalten.",
+    "withdrawal": "Premium beginnt sofort nach dem Kauf, wie du es auf der Kaufseite verlangst. Soweit das Gesetz es vorsieht, kann das Widerrufsrecht entfallen, sobald die Leistung mit deiner vorherigen Zustimmung begonnen hat und du zuvor darüber informiert wurdest. Ein gesetzliches Widerrufsrecht bleibt dir erhalten.",
     "earlier-title": "7. Frühere Abonnements",
     "earlier-plans": "Nicht mehr verkaufte Abonnements, etwa das Jahresabonnement, lassen sich weiterhin wiederherstellen. Wenn du eines hast, behältst du die bezahlten Rechte bis zum Ende des bezahlten Zeitraums. Ob es sich verlängert, zeigt dir dein Store.",
     "support-title": "8. Wiederherstellung und Support",
     "restore": "Wähle auf einem neuen Gerät auf der Premium-Seite „Wiederherstellen“. Verwende dasselbe Store-Konto und, falls du beim Kauf angemeldet warst, dasselbe LifeOS-Konto.",
     "support": "Bei Fragen und Beschwerden schreibe an support@yulalab.com. Schicke uns niemals dein Passwort oder deine vollständige Kartennummer.",
     "liability-title": "9. Haftung",
-    "liability": "Nichts in diesen Bedingungen beschränkt unsere Haftung für Vorsatz und grobe Fahrlässigkeit, für Schäden an Leben, Körper oder Gesundheit oder in Fällen, in denen das Gesetz keine Beschränkung zulässt. Im Übrigen ist unsere Haftung nur beschränkt, soweit das Gesetz es erlaubt. Deine zwingenden Verbraucherrechte bleiben vorbehalten.",
+    "liability": "Nichts in diesen Bedingungen beschränkt unsere Haftung für Vorsatz und grobe Fahrlässigkeit, für Schäden an Leben, Körper oder Gesundheit oder in Fällen, in denen das Gesetz keine Beschränkung zulässt. Im Übrigen ist unsere Haftung nur beschränkt, soweit das Gesetz es erlaubt. Deine zwingenden Verbraucherrechte bleiben unberührt.",
     "law-title": "10. Anwendbares Recht und Streitigkeiten",
     "law": "Es gilt das Recht der Republik Türkiye. Als Verbraucherin oder Verbraucher behältst du außerdem den zwingenden Schutz des Rechts des Landes, in dem du lebst. Du kannst dich an die Verbraucherschlichtungsstelle und an das Gericht wenden, die für deinen Wohnort zuständig sind."
   },
   "purchase_screen": {
     "price-period": "{price} pro Monat",
     "renewal": "Verlängert sich automatisch jeden Monat, bis du kündigst.",
-    "trial-end": "Bietet dir der Store einen kostenlosen Testzeitraum an, wird daraus nach dem Ende ein kostenpflichtiges Monatsabonnement, wenn du nicht mindestens 24 Stunden vorher kündigst.",
+    "trial-end": "Bietet dir der Store einen kostenlosen Testzeitraum an, wird daraus nach dem Ende ein kostenpflichtiges Monatsabonnement, wenn du nicht rechtzeitig kündigst: im App Store mindestens 24 Stunden vor dem Ende, bei Google Play vor dem Ende.",
     "cancel": "Du kannst jederzeit unter „Abonnements“ im App Store oder bei Google Play kündigen. Das Entfernen der App kündigt das Abonnement nicht.",
-    "immediate-start": "Mit dem Kauf verlangst du, dass Premium sofort beginnt. Soweit das Gesetz es vorsieht, kann dein Widerrufsrecht danach entfallen. Deine zwingenden Rechte bleiben vorbehalten."
+    "immediate-start": "Mit dem Kauf verlangst du, dass Premium sofort beginnt. Soweit das Gesetz es vorsieht, kann dein Widerrufsrecht danach entfallen. Deine zwingenden Rechte bleiben unberührt."
   }
 }

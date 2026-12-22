@@ -26,7 +26,7 @@
     "cancel-separate": "Menghapus aplikasi atau menghapus akun LifeOS tidak membatalkan langganan. Batalkan secara terpisah di toko aplikasi.",
     "refund-title": "6. Pengembalian dana dan hak penarikan diri",
     "refund-store": "Ajukan pengembalian dana ke toko aplikasi tempat Anda membeli; toko memutuskan menurut aturannya sendiri. Apple: https://support.apple.com/118223. Google Play: https://support.google.com/googleplay/answer/2479637. Untuk pembelian di Google Play, Anda juga dapat menulis kepada kami.",
-    "withdrawal": "Premium dimulai segera setelah pembelian, sesuai permintaan Anda di layar pembelian. Dalam hal yang diatur undang-undang, hak penarikan diri mungkin tidak berlaku lagi setelah layanan dimulai dengan persetujuan Anda sebelumnya. Jika undang-undang memberi Anda hak penarikan diri, hak itu tetap Anda miliki.",
+    "withdrawal": "Premium dimulai segera setelah pembelian, sesuai permintaan Anda di layar pembelian. Dalam hal yang diatur undang-undang, hak penarikan diri mungkin tidak berlaku lagi setelah Anda diberi tahu tentang hal ini dan layanan dimulai dengan persetujuan Anda sebelumnya. Jika undang-undang memberi Anda hak penarikan diri, hak itu tetap Anda miliki.",
     "earlier-title": "7. Paket sebelumnya",
     "earlier-plans": "Paket yang tidak lagi dijual, seperti paket tahunan, masih dapat dipulihkan. Jika Anda memilikinya, hak yang sudah Anda bayar tetap berlaku sampai akhir periode yang dibayar. Toko aplikasi Anda menampilkan apakah paket itu diperpanjang.",
     "support-title": "8. Pemulihan dan dukungan",
@@ -40,7 +40,7 @@
   "purchase_screen": {
     "price-period": "{price} per bulan",
     "renewal": "Diperpanjang otomatis setiap bulan sampai Anda membatalkannya.",
-    "trial-end": "Jika toko aplikasi menawarkan uji coba gratis, saat berakhir uji coba menjadi langganan bulanan berbayar kecuali Anda membatalkan paling lambat 24 jam sebelumnya.",
+    "trial-end": "Jika toko aplikasi menawarkan uji coba gratis, saat berakhir uji coba menjadi langganan bulanan berbayar kecuali Anda membatalkan tepat waktu: paling lambat 24 jam sebelum berakhir di App Store, sebelum berakhir di Google Play.",
     "cancel": "Anda dapat membatalkan kapan saja di bagian Langganan di App Store atau Google Play. Menghapus aplikasi tidak membatalkan langganan.",
     "immediate-start": "Dengan membeli, Anda meminta Premium segera dimulai. Dalam hal yang diatur undang-undang, setelah itu hak penarikan diri mungkin tidak dapat digunakan lagi. Hak wajib Anda tetap berlaku."
   }

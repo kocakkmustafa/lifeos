@@ -21,7 +21,7 @@ Check on that day, against the version being released:
 
 1. Both values are filled in. `price-reference` is for the web page only; the text shown inside the app leaves that line out.
 2. The app offers the monthly plan only; earlier plans can be restored.
-3. PDF and CSV export are free; the doctor report is Premium.
+3. PDF and CSV export are free from every screen that offers them; the doctor report is Premium. If the version has a further Premium feature, `plan-content` names it.
 4. The app shows the daily limit of the AI features, if that version has them.
 5. The purchase screen shows the `purchase_screen` wording before the button, including the request for an immediate start.
 6. The store shows the same period, renewal and trial as the text.

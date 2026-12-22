@@ -26,7 +26,7 @@
     "cancel-separate": "Remover o app ou excluir sua conta LifeOS não cancela a assinatura. Cancele-a separadamente na loja.",
     "refund-title": "6. Reembolso e direito de arrependimento",
     "refund-store": "Peça o reembolso à loja em que comprou; ela decide de acordo com as próprias regras. Apple: https://support.apple.com/118223. Google Play: https://support.google.com/googleplay/answer/2479637. Para compras no Google Play, você também pode escrever para nós.",
-    "withdrawal": "O Premium começa imediatamente após a compra, conforme você solicita na tela de compra. Nos casos previstos em lei, o direito de arrependimento pode deixar de se aplicar depois que o serviço começa com o seu consentimento prévio. Se a lei garante a você o direito de arrependimento, ele é mantido.",
+    "withdrawal": "O Premium começa imediatamente após a compra, conforme você solicita na tela de compra. Nos casos previstos em lei, o direito de arrependimento pode deixar de se aplicar depois que o serviço começa com o seu consentimento prévio e após você ter sido informado disso. Se a lei garante a você o direito de arrependimento, ele é mantido.",
     "earlier-title": "7. Planos anteriores",
     "earlier-plans": "Planos que não são mais vendidos, como o plano anual, ainda podem ser restaurados. Se você tem um deles, mantém os direitos pelos quais pagou até o fim do período pago. A sua loja mostra se o plano será renovado.",
     "support-title": "8. Restauração e suporte",
@@ -40,7 +40,7 @@
   "purchase_screen": {
     "price-period": "{price} por mês",
     "renewal": "Renovação automática todo mês até você cancelar.",
-    "trial-end": "Se a loja oferecer um teste gratuito, ao terminar ele se torna uma assinatura mensal paga, a menos que você cancele pelo menos 24 horas antes.",
+    "trial-end": "Se a loja oferecer um teste gratuito, ao terminar ele se torna uma assinatura mensal paga, a menos que você cancele a tempo: pelo menos 24 horas antes do fim na App Store ou antes do fim no Google Play.",
     "cancel": "Você pode cancelar a qualquer momento em Assinaturas, na App Store ou no Google Play. Remover o app não cancela a assinatura.",
     "immediate-start": "Ao comprar, você pede que o Premium comece imediatamente. Nos casos previstos em lei, talvez você não possa mais exercer o direito de arrependimento depois disso. Ficam ressalvados seus direitos imperativos."
   }

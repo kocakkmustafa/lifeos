@@ -26,7 +26,7 @@
     "cancel-separate": "Désinstaller l’application ou supprimer votre compte LifeOS ne résilie pas l’abonnement. Résiliez-le séparément dans la boutique.",
     "refund-title": "6. Remboursement et droit de rétractation",
     "refund-store": "Demandez le remboursement à la boutique où vous avez acheté ; elle décide selon ses propres règles. Apple : https://support.apple.com/118223. Google Play : https://support.google.com/googleplay/answer/2479637. Pour les achats sur Google Play, vous pouvez aussi nous écrire.",
-    "withdrawal": "Premium commence immédiatement après l’achat, comme vous le demandez sur l’écran d’achat. Dans les cas prévus par la loi, le droit de rétractation peut ne plus s’appliquer une fois que le service a commencé avec votre accord préalable. Si la loi vous accorde un droit de rétractation, vous le conservez.",
+    "withdrawal": "Premium commence immédiatement après l’achat, comme vous le demandez sur l’écran d’achat. Dans les cas prévus par la loi, le droit de rétractation peut ne plus s’appliquer une fois que le service a commencé avec votre accord préalable et après que vous en avez été informé. Si la loi vous accorde un droit de rétractation, vous le conservez.",
     "earlier-title": "7. Formules antérieures",
     "earlier-plans": "Les formules qui ne sont plus vendues, comme la formule annuelle, peuvent toujours être restaurées. Si vous en avez une, vous conservez les droits que vous avez payés jusqu’à la fin de la période payée. Votre boutique indique si la formule se renouvelle.",
     "support-title": "8. Restauration et assistance",
@@ -40,7 +40,7 @@
   "purchase_screen": {
     "price-period": "{price} par mois",
     "renewal": "Renouvellement automatique chaque mois jusqu’à la résiliation.",
-    "trial-end": "Si la boutique vous propose un essai gratuit, il devient à la fin un abonnement mensuel payant, sauf si vous résiliez au moins 24 heures avant.",
+    "trial-end": "Si la boutique vous propose un essai gratuit, il devient à la fin un abonnement mensuel payant, sauf si vous résiliez à temps : au moins 24 heures avant la fin sur l’App Store, avant la fin sur Google Play.",
     "cancel": "Vous pouvez résilier à tout moment dans Abonnements, sur l’App Store ou Google Play. Désinstaller l’application ne résilie pas l’abonnement.",
     "immediate-start": "En achetant, vous demandez que Premium commence immédiatement. Dans les cas prévus par la loi, il se peut que vous ne puissiez plus exercer ensuite votre droit de rétractation. Vos droits impératifs sont réservés."
   }

@@ -41,6 +41,7 @@ const _textExtensions = {
   'arb',
   'dart',
   'html',
+  'js',
   'json',
   'md',
   'plist',
@@ -51,7 +52,7 @@ const _textExtensions = {
 };
 
 final _link = RegExp(r'legal-drafts|subscription-terms');
-final _placeholder = RegExp(r'\{\{\s*(PREMIUM_MONTHLY_PRICE|PROVIDER)\s*\}\}');
+final _placeholder = RegExp(r'\{\{\s*PROVIDER\s*\}\}|PREMIUM_MONTHLY_PRICE');
 final _anyPlaceholder = RegExp(r'\{\{[^}]*\}\}');
 final _url = RegExp(r'https://[A-Za-z0-9./]*[A-Za-z0-9]');
 
@@ -61,8 +62,14 @@ Map<String, dynamic> _json(String path) =>
 Map<String, String> _part(String tag, String part) =>
     (_json('$_draftDir/$tag.json')[part] as Map).cast<String, String>();
 
-/// Same text regardless of HTML entities, tags, JSON escapes and spacing.
+/// Same text regardless of HTML entities, tags, JSON escapes, spacing and
+/// Dart strings split over several lines.
 String _plain(String source) => source
+    .replaceAll(RegExp(r"""(['"])\s*\n\s*\1"""), '')
+    .replaceAllMapped(
+      RegExp(r'\\u([0-9a-fA-F]{4})'),
+      (m) => String.fromCharCode(int.parse(m[1]!, radix: 16)),
+    )
     .replaceAll(RegExp('<[^>]+>'), '')
     .replaceAll('&quot;', '"')
     .replaceAll('&#39;', "'")
@@ -75,18 +82,24 @@ String _plain(String source) => source
 
 /// Draft sentences long enough to be recognised, without store links (the
 /// published terms name the same pages). Headings are left out: words such as
-/// "Price" are allowed anywhere. The purchase screen wording is left out as
-/// well, the app may already use it.
+/// "Subscription terms" are allowed anywhere. Sentences of the purchase screen
+/// wording are left out as well, the app may already use them.
 Set<String> _draftSentences() => {
   for (final tag in _locales.keys)
-    for (final text in _part(tag, 'terms').values)
-      for (final sentence in _plain(
-        text.replaceAll(_url, '\u0000'),
-      ).split(RegExp(r'\u0000|(?<=[.;。।])\s*')))
-        if (sentence.trim().length >= (_dense.contains(tag) ? 14 : 25) &&
-            !_anyPlaceholder.hasMatch(sentence))
-          sentence.trim(),
+    for (final MapEntry(:key, value: text) in _part(tag, 'terms').entries)
+      if (!_isHeading(key))
+        for (final sentence in _plain(
+          text.replaceAll(_url, '\u0000'),
+        ).split(RegExp(r'\u0000|(?<=[.;。।])\s*')))
+          if (sentence.trim().length >= (_dense.contains(tag) ? 14 : 25) &&
+              !_anyPlaceholder.hasMatch(sentence) &&
+              !_part(tag, 'purchase_screen').values.any(
+                (allowed) => _plain(allowed).contains(sentence.trim()),
+              ))
+            sentence.trim(),
 };
+
+bool _isHeading(String key) => key == 'title' || key.endsWith('-title');
 
 /// Languages that say the same in far fewer characters.
 const _dense = {'ja', 'ko', 'zh-Hans'};
@@ -110,6 +123,9 @@ List<String> _leaks(String root, Set<String> sentences) {
       final source = file.readAsStringSync();
       if (_link.hasMatch(source)) leaks.add('$name: link to a draft');
       if (_placeholder.hasMatch(source)) leaks.add('$name: placeholder');
+      if (published == 'docs/legal' && source.contains('{price}')) {
+        leaks.add('$name: price not filled in');
+      }
       final plain = _plain(source);
       if (sentences.any(plain.contains)) leaks.add('$name: draft text');
     }
@@ -177,6 +193,57 @@ void main() {
       expect(leaksWith('lib/l10n/app_ja.arb', jsonEncode({'x': text})), [
         'lib/l10n/app_ja.arb: draft text',
       ]);
+    });
+
+    test('draft text split over two Dart strings', () {
+      final sentence = english['plan-content']!.split('. ').first;
+      final cut = sentence.indexOf(' ', 30) + 1;
+      final head = sentence.substring(0, cut);
+      final tail = sentence.substring(cut);
+      expect(leaksWith('lib/t.dart', "const t =\n  '$head'\n  '$tail.';"), [
+        'lib/t.dart: draft text',
+      ]);
+    });
+
+    test('draft text written with unicode escapes', () {
+      final escaped = [
+        for (final unit in _part('ar', 'terms')['cancel-separate']!.codeUnits)
+          unit < 128
+              ? String.fromCharCode(unit)
+              : '\\u${unit.toRadixString(16).padLeft(4, '0')}',
+      ].join();
+      expect(leaksWith('docs/legal/copy/x.json', '{"x": "$escaped"}'), [
+        'docs/legal/copy/x.json: draft text',
+      ]);
+    });
+
+    test('the values file on a page', () {
+      final values = File('$_draftDir/values.json').readAsStringSync();
+      expect(leaksWith('docs/legal/values.json', values), [
+        'docs/legal/values.json: placeholder',
+      ]);
+    });
+
+    test('an unfilled store price on a page', () {
+      final price = _part('en', 'purchase_screen')['price-period']!;
+      expect(leaksWith('docs/legal/terms.html', price), [
+        'docs/legal/terms.html: price not filled in',
+      ]);
+    });
+
+    test('no heading and no purchase screen wording in the app', () {
+      for (final tag in _locales.keys) {
+        final allowed = {
+          for (final MapEntry(:key, :value) in _part(tag, 'terms').entries)
+            if (_isHeading(key)) key: value,
+          ..._part(tag, 'purchase_screen'),
+        };
+        expect(
+          leaksWith('lib/l10n/app_$tag.arb', jsonEncode(allowed)),
+          isEmpty,
+          reason: tag,
+        );
+      }
     });
 
     test('nothing in unrelated text', () {

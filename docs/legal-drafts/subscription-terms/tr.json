@@ -26,7 +26,7 @@
     "cancel-separate": "Uygulamayı kaldırmak ya da LifeOS hesabınızı silmek aboneliği iptal etmez. Aboneliği mağazada ayrıca iptal edin.",
     "refund-title": "6. İade ve cayma hakkı",
     "refund-store": "İadeyi satın aldığınız mağazadan isteyin; mağaza kendi kurallarına göre karar verir. Apple: https://support.apple.com/118223. Google Play: https://support.google.com/googleplay/answer/2479637. Google Play'den yaptığınız satın almalar için bize de yazabilirsiniz.",
-    "withdrawal": "Premium, satın alma ekranındaki isteğiniz üzerine satın almadan hemen sonra başlar. Hizmet önceden verdiğiniz onayla başladığında, yasanın öngördüğü durumlarda cayma hakkı kullanılamayabilir. Yasanın size tanıdığı cayma hakkı saklıdır.",
+    "withdrawal": "Premium, satın alma ekranındaki isteğiniz üzerine satın almadan hemen sonra başlar. Bu konuda önceden bilgilendirilmeniz ve onay vermeniz üzerine hizmet başladığında, yasanın öngördüğü durumlarda cayma hakkı kullanılamayabilir. Yasanın size tanıdığı cayma hakkı saklıdır.",
     "earlier-title": "7. Önceki planlar",
     "earlier-plans": "Yıllık plan gibi artık satılmayan planlar geri yüklenebilir. Böyle bir planınız varsa ödediğiniz haklar, ücreti ödenmiş dönemin sonuna kadar sürer. Planın yenilenip yenilenmeyeceğini mağazanız gösterir.",
     "support-title": "8. Geri yükleme ve destek",
@@ -40,7 +40,7 @@
   "purchase_screen": {
     "price-period": "Ayda {price}",
     "renewal": "Siz iptal edene kadar her ay otomatik yenilenir.",
-    "trial-end": "Mağaza size ücretsiz deneme sunuyorsa, bitişinden en az 24 saat önce iptal etmezseniz deneme sonunda ücretli aylık aboneliğe dönüşür.",
+    "trial-end": "Mağaza size ücretsiz deneme sunuyorsa, zamanında iptal etmezseniz deneme sonunda ücretli aylık aboneliğe dönüşür. App Store'da bitişten en az 24 saat önce, Google Play'de bitişten önce iptal edin.",
     "cancel": "App Store ya da Google Play'deki Abonelikler bölümünden istediğiniz zaman iptal edebilirsiniz. Uygulamayı kaldırmak aboneliği iptal etmez.",
     "immediate-start": "Satın alarak Premium'un hemen başlamasını istersiniz. Yasanın öngördüğü durumlarda bundan sonra cayma hakkınızı kullanamayabilirsiniz. Emredici haklarınız saklıdır."
   }
