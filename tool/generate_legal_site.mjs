@@ -130,7 +130,7 @@ export function buildPages({runtimeSource, arbs, copies, templates}) {
       [`index.html#${documentId('privacy', tag)}`, value(tag, 'legalPrivacyTitle')],
       [`terms.html#${documentId('terms', tag)}`, value(tag, 'legalTermsTitle')],
       [`delete-account.html#${tag}`, copy.labels['page-title']],
-      ['https://lifeos-legal.vercel.app', copy.labels.home],
+      ['https://yulalab.com/privacy/lifeos', copy.labels.home],
     ];
     return `<nav aria-label="${escapeHtml(copy.labels['legal-navigation'])}">${links.map(([href, label]) => `<a href="${escapeHtml(href)}">${escapeHtml(label)}</a>`).join('\n')}</nav>`;
   };
