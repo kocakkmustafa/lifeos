@@ -16365,6 +16365,11 @@ class AppLocalizationsPl extends AppLocalizations {
   }
 
   @override
+  String guestMemoryStaying(int count) {
+    return 'Zostają w obszarze gościa, bo Twoje konto już je ma lub jego pamięć jest pełna: $count.';
+  }
+
+  @override
   String get guestMemoryToThisAccount => 'Dokąd: to konto';
 
   @override

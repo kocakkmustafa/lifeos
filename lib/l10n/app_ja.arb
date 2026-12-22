@@ -6815,6 +6815,7 @@
   "guestMemoryTitle": "ゲスト領域のメモリーをアカウントに移しますか？",
   "guestMemoryWhat": "ログインせずにこの端末を使っていた間に、LifeOSはゲスト領域にメモリーを作りました。記録から作られたメモ、そのつながり、あなたについての情報や分析です。",
   "guestMemoryCount": "移せる項目：{count}件",
+  "guestMemoryStaying": "アカウントにすでにあるか、アカウントのメモリーがいっぱいのため、ゲスト領域に残る項目：{count}件。",
   "guestMemoryToThisAccount": "移動先：このアカウント",
   "guestMemoryToAccount": "移動先：{account}",
   "guestMemoryYesMeans": "移すと、このアカウントだけのものになり、ゲスト領域からはなくなります。元に戻すことはできません。",

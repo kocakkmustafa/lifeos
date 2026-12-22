@@ -16265,6 +16265,11 @@ class AppLocalizationsHi extends AppLocalizations {
   }
 
   @override
+  String guestMemoryStaying(int count) {
+    return 'अतिथि क्षेत्र में रहने वाली प्रविष्टियाँ, क्योंकि वे आपके खाते में पहले से हैं या उसकी याददाश्त भर चुकी है: $count।';
+  }
+
+  @override
   String get guestMemoryToThisAccount => 'कहाँ: यह खाता';
 
   @override

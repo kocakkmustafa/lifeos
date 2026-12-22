@@ -16346,6 +16346,11 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
+  String guestMemoryStaying(int count) {
+    return 'Ficam na área de convidado porque sua conta já os tem ou a memória dela está cheia: $count.';
+  }
+
+  @override
   String get guestMemoryToThisAccount => 'Destino: esta conta';
 
   @override
@@ -32735,6 +32740,11 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   @override
   String guestMemoryCount(int count) {
     return 'Itens que podem ser movidos: $count';
+  }
+
+  @override
+  String guestMemoryStaying(int count) {
+    return 'Ficam na área de convidado porque sua conta já os tem ou a memória dela está cheia: $count.';
   }
 
   @override

@@ -8400,6 +8400,8 @@
   "@guestMemoryWhat": {"description": "Guest memory question: what would move."},
   "guestMemoryCount": "Entries that can move: {count}",
   "@guestMemoryCount": {"description": "Guest memory question: how many entries can move.", "placeholders": {"count": {"type": "int"}}},
+  "guestMemoryStaying": "Staying in the guest area, because your account already has them or its memory is full: {count}.",
+  "@guestMemoryStaying": {"description": "Guest memory question and result: how many entries stay in the guest area even after a yes.", "placeholders": {"count": {"type": "int"}}},
   "guestMemoryToThisAccount": "To: this account",
   "@guestMemoryToThisAccount": {"description": "Guest memory question: target when the account has no e-mail address."},
   "guestMemoryToAccount": "To: {account}",

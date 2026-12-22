@@ -15767,6 +15767,11 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
+  String guestMemoryStaying(int count) {
+    return 'アカウントにすでにあるか、アカウントのメモリーがいっぱいのため、ゲスト領域に残る項目：$count件。';
+  }
+
+  @override
   String get guestMemoryToThisAccount => '移動先：このアカウント';
 
   @override

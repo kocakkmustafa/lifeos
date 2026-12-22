@@ -16259,6 +16259,11 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String guestMemoryStaying(int count) {
+    return 'عدد العناصر التي تبقى في منطقة الضيف لأنها موجودة في حسابك بالفعل أو لأن ذاكرته ممتلئة: $count.';
+  }
+
+  @override
   String get guestMemoryToThisAccount => 'الوجهة: هذا الحساب';
 
   @override

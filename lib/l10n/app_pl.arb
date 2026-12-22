@@ -6815,6 +6815,7 @@
   "guestMemoryTitle": "Przenieść pamięć z obszaru gościa na Twoje konto?",
   "guestMemoryWhat": "Gdy używano tego telefonu bez logowania, LifeOS utworzył pamięć w obszarze gościa: notatki z Twoich wpisów, powiązania między nimi oraz informacje i spostrzeżenia o Tobie.",
   "guestMemoryCount": "Elementy, które można przenieść: {count}",
+  "guestMemoryStaying": "Zostają w obszarze gościa, bo Twoje konto już je ma lub jego pamięć jest pełna: {count}.",
   "guestMemoryToThisAccount": "Dokąd: to konto",
   "guestMemoryToAccount": "Dokąd: {account}",
   "guestMemoryYesMeans": "Po przeniesieniu będą należeć tylko do tego konta i znikną z obszaru gościa. Tego nie można cofnąć.",

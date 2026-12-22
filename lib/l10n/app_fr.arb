@@ -6815,6 +6815,7 @@
   "guestMemoryTitle": "Déplacer la mémoire de l’espace invité vers votre compte ?",
   "guestMemoryWhat": "Pendant que vous utilisiez ce téléphone sans vous connecter, LifeOS a constitué une mémoire dans l’espace invité : des notes issues de vos saisies, les liens entre elles, ainsi que des informations et des observations sur vous.",
   "guestMemoryCount": "Éléments pouvant être déplacés : {count}",
+  "guestMemoryStaying": "Restent dans l’espace invité, car votre compte les a déjà ou sa mémoire est pleine : {count}.",
   "guestMemoryToThisAccount": "Vers : ce compte",
   "guestMemoryToAccount": "Vers : {account}",
   "guestMemoryYesMeans": "Si vous les déplacez, ils n’appartiennent plus qu’à ce compte et quittent l’espace invité. Cette action est irréversible.",

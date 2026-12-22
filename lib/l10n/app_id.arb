@@ -6815,6 +6815,7 @@
   "guestMemoryTitle": "Pindahkan memori area tamu ke akun Anda?",
   "guestMemoryWhat": "Saat Anda memakai ponsel ini tanpa masuk, LifeOS membuat memori di area tamu: catatan dari entri Anda, hubungan di antaranya, serta fakta dan wawasan tentang Anda.",
   "guestMemoryCount": "Entri yang dapat dipindahkan: {count}",
+  "guestMemoryStaying": "Tetap di area tamu karena sudah ada di akun Anda atau memorinya penuh: {count}.",
   "guestMemoryToThisAccount": "Tujuan: akun ini",
   "guestMemoryToAccount": "Tujuan: {account}",
   "guestMemoryYesMeans": "Jika dipindahkan, semuanya hanya menjadi milik akun ini dan keluar dari area tamu. Tindakan ini tidak dapat dibatalkan.",

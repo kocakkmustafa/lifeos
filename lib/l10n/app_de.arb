@@ -6815,6 +6815,7 @@
   "guestMemoryTitle": "Gast-Gedächtnis in dein Konto verschieben?",
   "guestMemoryWhat": "Während du dieses Handy ohne Anmeldung genutzt hast, hat LifeOS im Gastbereich ein Gedächtnis aufgebaut: Notizen aus deinen Einträgen, ihre Verbindungen sowie Fakten und Erkenntnisse über dich.",
   "guestMemoryCount": "Einträge, die verschoben werden können: {count}",
+  "guestMemoryStaying": "Im Gastbereich bleiben, weil dein Konto sie schon hat oder sein Gedächtnis voll ist: {count}.",
   "guestMemoryToThisAccount": "Ziel: dieses Konto",
   "guestMemoryToAccount": "Ziel: {account}",
   "guestMemoryYesMeans": "Wenn du sie verschiebst, gehören sie nur noch zu diesem Konto und verlassen den Gastbereich. Das lässt sich nicht rückgängig machen.",

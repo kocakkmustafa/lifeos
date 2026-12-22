@@ -16165,6 +16165,11 @@ class AppLocalizationsTr extends AppLocalizations {
   }
 
   @override
+  String guestMemoryStaying(int count) {
+    return 'Hesabında zaten olduğu ya da hesabının hafızası dolu olduğu için misafir alanında kalan kayıt: $count.';
+  }
+
+  @override
   String get guestMemoryToThisAccount => 'Hedef: bu hesap';
 
   @override

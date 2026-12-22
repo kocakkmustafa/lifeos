@@ -16216,6 +16216,11 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String guestMemoryStaying(int count) {
+    return 'Staying in the guest area, because your account already has them or its memory is full: $count.';
+  }
+
+  @override
   String get guestMemoryToThisAccount => 'To: this account';
 
   @override

@@ -6815,6 +6815,7 @@
   "guestMemoryTitle": "Mover a memória da área de convidado para sua conta?",
   "guestMemoryWhat": "Enquanto você usava este celular sem entrar em uma conta, o LifeOS criou uma memória na área de convidado: notas dos seus registros, as ligações entre elas e informações e análises sobre você.",
   "guestMemoryCount": "Itens que podem ser movidos: {count}",
+  "guestMemoryStaying": "Ficam na área de convidado porque sua conta já os tem ou a memória dela está cheia: {count}.",
   "guestMemoryToThisAccount": "Destino: esta conta",
   "guestMemoryToAccount": "Destino: {account}",
   "guestMemoryYesMeans": "Se você mover, eles pertencerão só a esta conta e sairão da área de convidado. Não é possível desfazer.",

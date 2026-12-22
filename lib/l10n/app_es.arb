@@ -6815,6 +6815,7 @@
   "guestMemoryTitle": "¿Mover la memoria del espacio de invitado a tu cuenta?",
   "guestMemoryWhat": "Mientras usabas este teléfono sin iniciar sesión, LifeOS creó una memoria en el espacio de invitado: notas de tus registros, los vínculos entre ellas, y datos y análisis sobre ti.",
   "guestMemoryCount": "Elementos que se pueden mover: {count}",
+  "guestMemoryStaying": "Se quedan en el espacio de invitado porque tu cuenta ya los tiene o su memoria está llena: {count}.",
   "guestMemoryToThisAccount": "Destino: esta cuenta",
   "guestMemoryToAccount": "Destino: {account}",
   "guestMemoryYesMeans": "Si los mueves, pertenecerán solo a esta cuenta y saldrán del espacio de invitado. Esto no se puede deshacer.",

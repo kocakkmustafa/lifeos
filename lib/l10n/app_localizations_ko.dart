@@ -15822,6 +15822,11 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
+  String guestMemoryStaying(int count) {
+    return '계정에 이미 있거나 계정의 기억이 가득 차서 게스트 영역에 남는 항목: $count개.';
+  }
+
+  @override
   String get guestMemoryToThisAccount => '옮길 곳: 이 계정';
 
   @override

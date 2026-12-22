@@ -15601,6 +15601,11 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
+  String guestMemoryStaying(int count) {
+    return '因你的账户中已有或账户记忆已满而留在访客区域的条目：$count 条。';
+  }
+
+  @override
   String get guestMemoryToThisAccount => '移到：此账户';
 
   @override
@@ -31238,6 +31243,11 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   @override
   String guestMemoryCount(int count) {
     return '可移动的条目：$count 条';
+  }
+
+  @override
+  String guestMemoryStaying(int count) {
+    return '因你的账户中已有或账户记忆已满而留在访客区域的条目：$count 条。';
   }
 
   @override

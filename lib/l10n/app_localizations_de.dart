@@ -16370,6 +16370,11 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
+  String guestMemoryStaying(int count) {
+    return 'Im Gastbereich bleiben, weil dein Konto sie schon hat oder sein Gedächtnis voll ist: $count.';
+  }
+
+  @override
   String get guestMemoryToThisAccount => 'Ziel: dieses Konto';
 
   @override

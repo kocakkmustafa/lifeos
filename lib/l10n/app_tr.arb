@@ -6683,6 +6683,7 @@
   "guestMemoryTitle": "Misafir hafızası hesabına taşınsın mı?",
   "guestMemoryWhat": "Bu telefonu giriş yapmadan kullanırken LifeOS misafir alanında bir hafıza oluşturdu: kayıtlarından çıkan notlar, aralarındaki bağlantılar, seninle ilgili gerçekler ve içgörüler.",
   "guestMemoryCount": "Taşınabilecek kayıt: {count}",
+  "guestMemoryStaying": "Hesabında zaten olduğu ya da hesabının hafızası dolu olduğu için misafir alanında kalan kayıt: {count}.",
   "guestMemoryToThisAccount": "Hedef: bu hesap",
   "guestMemoryToAccount": "Hedef: {account}",
   "guestMemoryYesMeans": "Taşırsan yalnız bu hesaba ait olurlar ve misafir alanından çıkarlar. Bu işlem geri alınamaz.",

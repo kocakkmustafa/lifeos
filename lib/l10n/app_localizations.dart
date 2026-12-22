@@ -28509,6 +28509,12 @@ abstract class AppLocalizations {
   /// **'Entries that can move: {count}'**
   String guestMemoryCount(int count);
 
+  /// Guest memory question and result: how many entries stay in the guest area even after a yes.
+  ///
+  /// In en, this message translates to:
+  /// **'Staying in the guest area, because your account already has them or its memory is full: {count}.'**
+  String guestMemoryStaying(int count);
+
   /// Guest memory question: target when the account has no e-mail address.
   ///
   /// In en, this message translates to:

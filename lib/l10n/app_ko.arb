@@ -6815,6 +6815,7 @@
   "guestMemoryTitle": "게스트 영역의 기억을 내 계정으로 옮길까요?",
   "guestMemoryWhat": "로그인하지 않고 이 휴대폰을 사용하는 동안 LifeOS가 게스트 영역에 기억을 만들었습니다. 기록에서 나온 메모, 메모 사이의 연결, 나에 관한 정보와 분석입니다.",
   "guestMemoryCount": "옮길 수 있는 항목: {count}개",
+  "guestMemoryStaying": "계정에 이미 있거나 계정의 기억이 가득 차서 게스트 영역에 남는 항목: {count}개.",
   "guestMemoryToThisAccount": "옮길 곳: 이 계정",
   "guestMemoryToAccount": "옮길 곳: {account}",
   "guestMemoryYesMeans": "옮기면 이 계정에만 속하고 게스트 영역에서는 사라집니다. 되돌릴 수 없습니다.",

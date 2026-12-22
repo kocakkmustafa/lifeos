@@ -16287,6 +16287,11 @@ class AppLocalizationsId extends AppLocalizations {
   }
 
   @override
+  String guestMemoryStaying(int count) {
+    return 'Tetap di area tamu karena sudah ada di akun Anda atau memorinya penuh: $count.';
+  }
+
+  @override
   String get guestMemoryToThisAccount => 'Tujuan: akun ini';
 
   @override

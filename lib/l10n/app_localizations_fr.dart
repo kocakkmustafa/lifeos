@@ -16424,6 +16424,11 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
+  String guestMemoryStaying(int count) {
+    return 'Restent dans l’espace invité, car votre compte les a déjà ou sa mémoire est pleine : $count.';
+  }
+
+  @override
   String get guestMemoryToThisAccount => 'Vers : ce compte';
 
   @override
