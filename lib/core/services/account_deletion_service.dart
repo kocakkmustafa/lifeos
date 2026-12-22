@@ -2,14 +2,20 @@ import 'dart:io';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:path_provider/path_provider.dart';
 import 'package:uuid/uuid.dart';
 
 import 'package:lifeos/core/crypto/sync_key_service.dart';
 import 'package:lifeos/core/database/database_provider.dart';
 import 'package:lifeos/core/services/scope_service.dart';
+import 'package:lifeos/core/services/supabase_service.dart';
 import 'package:lifeos/core/storage/account_erasure_ui.dart';
+import 'package:lifeos/core/storage/account_purge_marker.dart';
+import 'package:lifeos/core/storage/app_temp_files.dart';
 import 'package:lifeos/core/storage/backup_lifecycle.dart';
 import 'package:lifeos/core/storage/hive_service.dart';
+import 'package:lifeos/core/transfer/set_aside_folders.dart';
+import 'package:lifeos/features/brain/brain_persistence.dart';
 import 'package:lifeos/features/brain/brain_providers.dart';
 import 'package:lifeos/features/finance/data/finance_owner_purge.dart';
 import 'package:lifeos/features/finance/domain/finance_owner_scope.dart';
@@ -267,12 +273,20 @@ final class _OwnerPurgePlan {
 /// the private UI detached and offers a retry that repeats only the missing
 /// local work for the SAME target, never the remote call.
 ///
+/// If the app ends after the server's answer, [AccountPurgeMarker] still names
+/// the target and `resumeInterruptedPurge` finishes the same work at the next
+/// start. Temporary files carry no owner and hold no stored record: they go
+/// with the purge. Set-aside restore folders and the old backup files may be
+/// another account's only copy and always stay.
+///
 /// `wipeLocalDevice` is the same local purge without the remote call, for the
 /// current scope only (an account or the guest area); it does not sign out.
 class AccountDeletionService {
   AccountDeletionService(
     this._ref, {
     @visibleForTesting DeleteProviderCredentials? deleteProviderCredentials,
+    @visibleForTesting bool Function()? sessionReady,
+    @visibleForTesting this.sessionWait = const Duration(seconds: 10),
     // Former device-global seams are kept for source compatibility and are
     // never invoked: account-only erasure must not close/unlink the shared
     // database, reset shared keys, clear the widget, cancel every
@@ -286,10 +300,15 @@ class AccountDeletionService {
     @visibleForTesting WipeHiveScope? wipeHiveScope,
     @visibleForTesting PurgeFinanceOwner? purgeFinanceOwner,
     @visibleForTesting PurgeScopeData? purgeScopeData,
+    @visibleForTesting Directory? supportDir,
+    @visibleForTesting Directory? tempDir,
   }) : _deleteProviderCredentialsOverride = deleteProviderCredentials,
        _deleteSyncKeysOverride = deleteSyncKeys,
        _purgeFinanceOwnerOverride = purgeFinanceOwner,
-       _purgeScopeDataOverride = purgeScopeData;
+       _purgeScopeDataOverride = purgeScopeData,
+       _sessionReady = sessionReady ?? _clientSessionLoaded,
+       _supportDirOverride = supportDir,
+       _tempDirOverride = tempDir;
 
   final Ref _ref;
   static const _uuid = Uuid();
@@ -297,6 +316,13 @@ class AccountDeletionService {
   final DeleteSyncKeys? _deleteSyncKeysOverride;
   final PurgeFinanceOwner? _purgeFinanceOwnerOverride;
   final PurgeScopeData? _purgeScopeDataOverride;
+  final bool Function() _sessionReady;
+
+  /// How long a start waits for the stored session before it moves on.
+  @visibleForTesting
+  final Duration sessionWait;
+  final Directory? _supportDirOverride;
+  final Directory? _tempDirOverride;
   // Process-wide: a rebuilt provider or a second instance joins the running
   // request instead of issuing a second remote deletion.
   static Future<AccountDeletionReceipt>? _accountPending;
@@ -350,8 +376,94 @@ class AccountDeletionService {
         removed += await _purgeScopeData(plan.scope);
         final userId = plan.userId;
         if (userId != null) await _deleteSyncKeys(userId);
+        await AppTempFiles.eraseListed(cacheDir: _tempDirOverride);
         return removed;
       });
+
+  /// A pending transfer restore still needs its files and would bring records
+  /// back: checked BEFORE the first deletion, so a refusal changes nothing.
+  /// An unreadable folder cannot be judged and does not block.
+  Future<void> _requireNoPendingRestore() async {
+    final bool pending;
+    try {
+      pending = SetAsideFolders.restorePending(
+        _supportDirOverride ?? await getApplicationSupportDirectory(),
+      );
+    } catch (_) {
+      return;
+    }
+    if (pending) throw const AccountOwnerPurgeUnavailable();
+  }
+
+  /// The purge is only proven when the brain store on disk was reached: a
+  /// start whose brain fell back to memory keeps the marker and the next start
+  /// repeats the (idempotent) purge.
+  Future<void> _clearMarkerIfProven(String userId) async {
+    if (_ref.read(brainStorageModeProvider) == BrainStorageMode.encrypted) {
+      await AccountPurgeMarker.clear(userId);
+    }
+  }
+
+  /// The client starts beside the app: until it is up, "nobody is signed in"
+  /// is not an answer.
+  static bool _clientSessionLoaded() =>
+      !SupabaseService.isConfigured || SupabaseService.isReady;
+
+  /// Finishes an account deletion that the server had confirmed but this
+  /// device had not completed. Runs at every start once the stores are open
+  /// and before any screen reads them. Erases only the marked accounts; signs
+  /// out only when such an account still holds the session. Never throws: what
+  /// fails keeps the marker for the next start.
+  Future<void> resumeInterruptedPurge() async {
+    // One waiting time for all targets, so a start is delayed only once.
+    final waited = Stopwatch();
+    for (final userId in await AccountPurgeMarker.readAll()) {
+      await _resumePurge(userId, waited);
+    }
+  }
+
+  Future<bool> _waitForSession(Stopwatch waited) async {
+    waited.start();
+    try {
+      while (!_sessionReady()) {
+        if (waited.elapsed >= sessionWait) return false;
+        await Future<void>.delayed(const Duration(milliseconds: 50));
+      }
+      return true;
+    } finally {
+      waited.stop();
+    }
+  }
+
+  Future<void> _resumePurge(String userId, Stopwatch waited) async {
+    try {
+      var purged = false;
+      try {
+        await _purgeLocal(_OwnerPurgePlan._(userId, BackupLifecycle.revision));
+        purged = true;
+      } catch (error) {
+        debugPrint('Account purge: not finished (${error.runtimeType})');
+      }
+      final sessionLoaded = await _waitForSession(waited);
+      final auth = _ref.read(authServiceProvider);
+      if (auth.currentUser?.id == userId) {
+        try {
+          await auth.signOut().timeout(const Duration(seconds: 10));
+        } catch (_) {
+          // The session below is the measure, not the network answer.
+        }
+      }
+      final signedOut = auth.currentUser?.id != userId;
+      if (signedOut && ScopeService.currentUserId() == userId) {
+        ScopeService.setCurrentUserId(auth.currentUser?.id);
+      }
+      if (purged && sessionLoaded && signedOut) {
+        await _clearMarkerIfProven(userId);
+      }
+    } catch (error) {
+      debugPrint('Account purge: resume failed (${error.runtimeType})');
+    }
+  }
 
   Future<AccountDeletionReceipt> deleteAccountAndWipe({
     @visibleForTesting String? idempotencyKeyOverride,
@@ -379,6 +491,8 @@ class AccountDeletionService {
     // Recheck after one async boundary, before ANY side effect.
     await Future<void>.value();
     plan.checkBeforeIrreversible();
+    await _requireNoPendingRestore();
+    plan.checkBeforeIrreversible();
     final providerCredentials = await _requireProviderCredentialsRemoved();
     plan.checkBeforeIrreversible();
     final idempotencyKey = idempotencyKeyOverride ?? _uuid.v4();
@@ -394,6 +508,7 @@ class AccountDeletionService {
     AccountErasureUi.hold();
     try {
       AccountErasureUi.recordRemoteDeletionResult(succeeded: true);
+      await AccountPurgeMarker.write(plan.userId!);
       var localDone = false;
       var signedOut = false;
       var removed = 0;
@@ -406,6 +521,7 @@ class AccountDeletionService {
           await auth.signOut();
           signedOut = true;
         }
+        await _clearMarkerIfProven(plan.userId!);
       }
 
       Future<void>? retryPending;
@@ -466,6 +582,8 @@ class AccountDeletionService {
     }
     return _localPending = () async {
       await Future<void>.value();
+      plan.checkBeforeIrreversible();
+      await _requireNoPendingRestore();
       plan.checkBeforeIrreversible();
       final providerCredentials = await _requireProviderCredentialsRemoved();
       plan.checkBeforeIrreversible();

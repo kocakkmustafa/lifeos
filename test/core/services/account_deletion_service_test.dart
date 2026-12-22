@@ -28,8 +28,11 @@ import 'package:lifeos/core/storage/hive_service.dart';
 import 'package:lifeos/core/services/auth_service.dart';
 import 'package:lifeos/core/services/scope_service.dart';
 import 'package:lifeos/core/storage/account_erasure_ui.dart';
+import 'package:lifeos/core/storage/account_purge_marker.dart';
 import 'package:lifeos/core/storage/backup_lifecycle.dart';
+import 'package:lifeos/core/transfer/set_aside_folders.dart';
 import 'package:lifeos/data/database/app_database.dart';
+import 'package:lifeos/features/brain/brain_persistence.dart';
 import 'package:lifeos/features/finance/data/finance_prefs_store.dart';
 import 'package:lifeos/features/finance/data/repositories/finance_repository.dart';
 import 'package:lifeos/features/finance/domain/finance_owner_scope.dart';
@@ -132,6 +135,42 @@ class FakeDeletableAuthService implements AuthService {
     deleteCalls++;
     capturedIdempotencyKey = idempotencyKey;
     if (throwOnDelete != null) throw throwOnDelete!;
+  }
+}
+
+/// A session that really ends with sign-out.
+final class _SessionAuth extends FakeDeletableAuthService {
+  _SessionAuth(String user) : _user = user, super(currentUserId: user);
+  String? _user;
+
+  @override
+  AuthUser? get currentUser => _user == null ? null : super.currentUser;
+
+  @override
+  Future<void> signOut() async {
+    await super.signOut();
+    _user = null;
+  }
+}
+
+/// The stored session appears only after the client has loaded it.
+final class _LoadingAuth extends _SessionAuth {
+  _LoadingAuth(super.user);
+
+  bool loaded = false;
+
+  @override
+  AuthUser? get currentUser => loaded ? super.currentUser : null;
+}
+
+final class _RemoteProbeAuth extends FakeDeletableAuthService {
+  _RemoteProbeAuth(this.probe) : super(currentUserId: 'user-a');
+  final void Function() probe;
+
+  @override
+  Future<void> deleteAccount({String? idempotencyKey}) {
+    probe();
+    return super.deleteAccount(idempotencyKey: idempotencyKey);
   }
 }
 
@@ -381,6 +420,9 @@ void main() {
     String providerMode = 'complete',
     int failScopePurges = 0,
     void Function()? duringProviderRemoval,
+    BrainStorageMode brainMode = BrainStorageMode.encrypted,
+    void Function()? atScopePurge,
+    bool Function()? sessionReady,
   }) async {
     final fixtureAuth =
         auth ?? FakeDeletableAuthService(currentUserId: 'user-a');
@@ -398,6 +440,7 @@ void main() {
     final container = ProviderContainer(
       overrides: [
         authServiceProvider.overrideWithValue(fixtureAuth),
+        brainStorageModeProvider.overrideWithValue(brainMode),
         privateDataErasureProvider.overrideWith((ref) {
           callbacks.add('private-resource-access');
           throw StateError('Account-only erasure must not close resources');
@@ -410,6 +453,8 @@ void main() {
         accountDeletionServiceProvider.overrideWith(
           (ref) => AccountDeletionService(
             ref,
+            sessionReady: sessionReady ?? () => true,
+            sessionWait: const Duration(milliseconds: 300),
             deleteProviderCredentials: () async {
               callbacks.add('provider-credentials');
               duringProviderRemoval?.call();
@@ -444,12 +489,15 @@ void main() {
             // Real owner-targeted purges, with an optional injected failure.
             purgeScopeData: (scope) async {
               callbacks.add('scope-purge:$scope');
+              atScopePurge?.call();
               if (scopeFailuresLeft > 0) {
                 scopeFailuresLeft--;
                 throw StateError('synthetic-private-scope-purge-error');
               }
               return HiveService.clearScopeData(scope);
             },
+            supportDir: tempDir,
+            tempDir: Directory('${tempDir.path}/purge_cache'),
           ),
         ),
       ],
@@ -752,6 +800,8 @@ void main() {
       );
       expect(run.outcome, isA<StateError>());
       expect(run.auth.deleteCalls, 1);
+      // The target stays stored until the last step is done.
+      expect(run.after.prefs.remove(AccountPurgeMarker.key), 'user-a');
       expectOnlyOwnerErased(run, ownerRef: 'acct:user-a', scope: 'user-a');
       final state = AccountErasureUi.state.value;
       expect(state.failed, isTrue);
@@ -762,6 +812,7 @@ void main() {
       expect(run.callbacks.where((c) => c.startsWith('scope-purge')), [
         'scope-purge:user-a',
       ]);
+      expect(await AccountPurgeMarker.readAll(), isEmpty);
       expect(AccountErasureUi.state.value.failed, isFalse);
       expect(AccountErasureUi.state.value.retry, isNull);
     },
@@ -824,6 +875,242 @@ void main() {
       expect(run.after.syncKeys, run.before.syncKeys);
     });
   }
+
+  group('L2-021: files and an interrupted deletion', () {
+    late List<File> temporary;
+    late List<File> kept;
+
+    File seed(String path) => File(path)
+      ..createSync(recursive: true)
+      ..writeAsStringSync('synthetic');
+
+    setUp(() {
+      final cache = '${tempDir.path}/purge_cache';
+      temporary = [
+        seed('$cache/share/lifeos-health-report.pdf'),
+        seed('$cache/share_plus/lifeos-veri-2026-12-01.zip'),
+        seed('$cache/zreport_1.m4a'),
+      ];
+      kept = [
+        // Set-aside folders of a restore and old backups: owner unknown.
+        seed('${tempDir.path}/lifeos_yana_2026-12-01/app_meta.hive'),
+        seed('${dbDir.path}/lifeos_yana_2026-12-02_1/brain.sqlite'),
+        seed('${dbDir.path}/lifeos_backups/backup.json'),
+        seed('$cache/WebView/state'),
+      ];
+    });
+
+    String? marker(_Observation run) =>
+        run.after.prefs[AccountPurgeMarker.key] as String?;
+
+    void expectFiles() {
+      expect(temporary.where((f) => f.existsSync()), isEmpty);
+      for (final f in kept) {
+        expect(f.existsSync(), isTrue, reason: f.path);
+      }
+    }
+
+    test('account deletion removes temporary files and keeps what may be '
+        'another account\'s only copy', () async {
+      final run = await runAccountOperation(
+        operation: (service) => service.deleteAccountAndWipe(),
+      );
+      expect(run.outcome, isA<AccountDeletionReceipt>());
+      expectFiles();
+      expectOnlyOwnerErased(run, ownerRef: 'acct:user-a', scope: 'user-a');
+    });
+
+    test('the target is stored after the server answer and before the local '
+        'purge', () async {
+      final prefs = await SharedPreferences.getInstance();
+      Object? atRemote = 'not called';
+      Object? atPurge = 'not called';
+      final run = await runAccountOperation(
+        auth: _RemoteProbeAuth(
+          () => atRemote = prefs.get(AccountPurgeMarker.key),
+        ),
+        atScopePurge: () => atPurge = prefs.get(AccountPurgeMarker.key),
+        operation: (service) => service.deleteAccountAndWipe(),
+      );
+      expect(run.outcome, isA<AccountDeletionReceipt>());
+      expect(atRemote, isNull);
+      expect(atPurge, 'user-a');
+      expect(marker(run), isNull);
+    });
+
+    test('a failed remote deletion stores nothing', () async {
+      final run = await runAccountOperation(
+        auth: FakeDeletableAuthService(
+          currentUserId: 'user-a',
+          throwOnDelete: Exception('synthetic'),
+        ),
+        operation: (service) => service.deleteAccountAndWipe(),
+      );
+      expect(run.outcome, isA<AccountRemoteDeletionFailed>());
+      expect(marker(run), isNull);
+      expect(temporary.every((f) => f.existsSync()), isTrue);
+    });
+
+    test('an app that ended after the server answer: the next start erases '
+        'only that account and signs it out', () async {
+      await AccountPurgeMarker.write('user-a');
+      final auth = _SessionAuth('user-a');
+      final run = await runAccountOperation(
+        auth: auth,
+        operation: (service) => service.resumeInterruptedPurge(),
+      );
+      expect(run.outcome, isNull);
+      expect(auth.deleteCalls, 0, reason: 'remote is never repeated');
+      expect(auth.signOutCalls, 1);
+      expect(ScopeService.currentUserId(), isNull);
+      expectFiles();
+      expect(marker(run), isNull);
+      run.before.prefs.remove(AccountPurgeMarker.key);
+      expectOnlyOwnerErased(run, ownerRef: 'acct:user-a', scope: 'user-a');
+    });
+
+    test('another account holds the session: it stays signed in and keeps '
+        'every record', () async {
+      await AccountPurgeMarker.write('user-a');
+      ScopeService.setCurrentUserId('user-b');
+      final auth = _SessionAuth('user-b');
+      final run = await runAccountOperation(
+        auth: auth,
+        operation: (service) => service.resumeInterruptedPurge(),
+      );
+      expect(auth.signOutCalls, 0);
+      expect(ScopeService.currentUserId(), 'user-b');
+      expect(marker(run), isNull);
+      run.before.prefs.remove(AccountPurgeMarker.key);
+      expectOnlyOwnerErased(run, ownerRef: 'acct:user-a', scope: 'user-a');
+    });
+
+    test('a purge that fails again keeps the target for the next start and '
+        'does not throw', () async {
+      await AccountPurgeMarker.write('user-a');
+      final run = await runAccountOperation(
+        auth: _SessionAuth('user-a'),
+        failScopePurges: 1,
+        operation: (service) => service.resumeInterruptedPurge(),
+      );
+      expect(run.outcome, isNull);
+      expect(marker(run), 'user-a');
+      expect(ScopeService.currentUserId(), isNull);
+      await run.service.resumeInterruptedPurge();
+      expect(await AccountPurgeMarker.readAll(), isEmpty);
+      expect(
+        Hive.box<Map>('lifeos_categories').containsKey('user-a::row-1'),
+        isFalse,
+      );
+    });
+
+    test('a session that cannot be closed keeps the target', () async {
+      await AccountPurgeMarker.write('user-a');
+      final run = await runAccountOperation(
+        auth: _SessionAuth('user-a')..signOutFailuresRemaining = 1,
+        operation: (service) => service.resumeInterruptedPurge(),
+      );
+      expect(run.outcome, isNull);
+      expect(marker(run), 'user-a');
+    });
+
+    test('a session that is still loading: the start waits for it and then '
+        'closes it', () async {
+      await AccountPurgeMarker.write('user-a');
+      final auth = _LoadingAuth('user-a');
+      var reads = 0;
+      final run = await runAccountOperation(
+        auth: auth,
+        sessionReady: () => auth.loaded = ++reads > 2,
+        operation: (service) => service.resumeInterruptedPurge(),
+      );
+      expect(run.outcome, isNull);
+      expect(auth.signOutCalls, 1);
+      expect(marker(run), isNull);
+    });
+
+    test('a session that does not load in time keeps the target', () async {
+      await AccountPurgeMarker.write('user-a');
+      final auth = _LoadingAuth('user-a');
+      final run = await runAccountOperation(
+        auth: auth,
+        sessionReady: () => false,
+        operation: (service) => service.resumeInterruptedPurge(),
+      );
+      expect(run.outcome, isNull);
+      expect(marker(run), 'user-a');
+      expect(
+        Hive.box<Map>('lifeos_categories').containsKey('user-a::row-1'),
+        isFalse,
+      );
+    });
+
+    test('a second account deletion keeps the target of the first', () async {
+      await AccountPurgeMarker.write('user-z');
+      final run = await runAccountOperation(
+        operation: (service) => service.deleteAccountAndWipe(),
+      );
+      expect(run.outcome, isA<AccountDeletionReceipt>());
+      expect(await AccountPurgeMarker.readAll(), ['user-z']);
+    });
+
+    test('every stored target is finished by one start', () async {
+      await AccountPurgeMarker.write('user-a');
+      await AccountPurgeMarker.write('user-b');
+      await AccountPurgeMarker.write('user-a');
+      expect(await AccountPurgeMarker.readAll(), ['user-a', 'user-b']);
+      await runAccountOperation(
+        auth: _SessionAuth('user-b'),
+        operation: (service) => service.resumeInterruptedPurge(),
+      );
+      expect(await AccountPurgeMarker.readAll(), isEmpty);
+      final rows = Hive.box<Map>('lifeos_categories');
+      expect(rows.containsKey('user-a::row-1'), isFalse);
+      expect(rows.containsKey('user-b::row-1'), isFalse);
+    });
+
+    test('the guest space is never a target', () async {
+      SharedPreferences.setMockInitialValues({
+        AccountPurgeMarker.key: ScopeService.guestScope,
+      });
+      expect(await AccountPurgeMarker.readAll(), isEmpty);
+    });
+
+    test('brain store only in memory: the target stays for a start that '
+        'reaches the store on disk', () async {
+      await AccountPurgeMarker.write('user-a');
+      final run = await runAccountOperation(
+        auth: _SessionAuth('user-a'),
+        brainMode: BrainStorageMode.inMemoryFallback,
+        operation: (service) => service.resumeInterruptedPurge(),
+      );
+      expect(marker(run), 'user-a');
+    });
+
+    test('no stored target: a start changes nothing', () async {
+      final run = await runAccountOperation(
+        operation: (service) => service.resumeInterruptedPurge(),
+      );
+      expect(run.outcome, isNull);
+      expectUntouched(run);
+      expect(temporary.every((f) => f.existsSync()), isTrue);
+    });
+
+    for (final (name, operation)
+        in <(String, Future<Object?> Function(AccountDeletionService))>[
+          ('account deletion', (s) => s.deleteAccountAndWipe()),
+          ('local purge', (s) => s.wipeLocalDevice(userId: 'user-a')),
+        ]) {
+      test('a pending transfer restore refuses the $name before any '
+          'work', () async {
+        seed('${tempDir.path}/${SetAsideFolders.restoreMarkerName}');
+        final run = await runAccountOperation(operation: operation);
+        expect(run.outcome, isA<AccountOwnerPurgeUnavailable>());
+        expectUntouched(run);
+        expect(temporary.every((f) => f.existsSync()), isTrue);
+      });
+    }
+  });
 
   test('a running lifecycle wipe rejects both entry points', () async {
     final release = Completer<void>();

@@ -8,6 +8,7 @@ import 'package:path/path.dart' as p;
 
 import 'package:lifeos/core/integrity/secure_wipe_service.dart';
 import 'package:lifeos/core/security/hive_encryption_service.dart';
+import 'package:lifeos/core/transfer/set_aside_folders.dart';
 import 'package:lifeos/core/transfer/transfer_database.dart';
 import 'package:lifeos/core/transfer/transfer_export_service.dart'
     show TransferLiveData;
@@ -497,7 +498,7 @@ class TransferRestoreService {
   final Future<void> Function(List<String> names) _refusalLog;
   List<String> _fullReasons = const [];
 
-  static const String markerName = 'tasima_geri_yukleme.json';
+  static const String markerName = SetAsideFolders.restoreMarkerName;
   static const String stagingPrefix = 'tasima_hazirlik_';
   static const String pendingKeysName = 'lifeos_transfer_pending_keys';
   static const String mainDbName = 'lifeos_encrypted.sqlite';

@@ -9,6 +9,7 @@ import 'package:lifeos/core/database/database_boot_manager.dart';
 import 'package:lifeos/core/database/database_provider.dart';
 import 'package:lifeos/core/integrity/db_open_guard.dart';
 import 'package:lifeos/core/integrity/secure_wipe_service.dart';
+import 'package:lifeos/core/services/account_deletion_service.dart';
 import 'package:lifeos/core/services/subscription_service.dart';
 import 'package:lifeos/core/storage/backup_lifecycle.dart';
 import 'package:lifeos/core/utils/startup_tracker.dart';
@@ -154,6 +155,12 @@ class _BootScreenState extends ConsumerState<BootScreen>
           );
         }
       }
+    }
+
+    // L2-021: yarım kalmış bir hesap silme, ekran o hesabın kaydını okumadan
+    // önce tamamlanır. Hata atmaz; bitmezse sonraki açılış yeniden dener.
+    if (status == DbBootStatus.success && mounted) {
+      await ref.read(accountDeletionServiceProvider).resumeInterruptedPurge();
     }
 
     if (status != DbBootStatus.success) {
