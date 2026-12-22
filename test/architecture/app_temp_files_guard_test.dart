@@ -114,7 +114,6 @@ const Set<String> _noUserFiles = {
   'local_auth',
   'logging',
   'meta',
-  'package_info_plus',
   'path',
   'path_provider',
   'pdf',

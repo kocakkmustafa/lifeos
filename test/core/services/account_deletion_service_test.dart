@@ -787,6 +787,8 @@ void main() {
       );
       expect(run.outcome, isA<StateError>());
       expect(run.auth.deleteCalls, 1);
+      // The target stays stored until the last step is done.
+      expect(run.after.prefs.remove(AccountPurgeMarker.key), 'user-a');
       expectOnlyOwnerErased(run, ownerRef: 'acct:user-a', scope: 'user-a');
       final state = AccountErasureUi.state.value;
       expect(state.failed, isTrue);
@@ -797,6 +799,7 @@ void main() {
       expect(run.callbacks.where((c) => c.startsWith('scope-purge')), [
         'scope-purge:user-a',
       ]);
+      expect(await AccountPurgeMarker.read(), isNull);
       expect(AccountErasureUi.state.value.failed, isFalse);
       expect(AccountErasureUi.state.value.retry, isNull);
     },
