@@ -21,7 +21,7 @@
 | `ci.yml:test` | `test` | Uzak: 6 parça, dosya başına. Yerel: tek koşu, iki aşama (`nested-flutter` ayrı). Parça kapsam özeti yalnız rapordur. |
 | `ci.yml:coverage` | `test` `diff_cov` | Aynı betik ve eşik (%80). "Parça birleşimi tam mı" adımı yalnız parçalı koşuya özgüdür. Yerel kapsama macOS golden'larını da içerir. |
 | `ci.yml:goldens` | `test` | Yerel `test` macOS'ta golden'ları da koşar; macOS dışında atlanır. Uzak atlamayı yasaklar, yerel saymaz. |
-| `ci.yml:apk_smoke` | `apk_smoke` | Aynı komut; yerelde disk temizliği ve SDK kurulumu yok. |
+| `ci.yml:apk_smoke` | `apk_smoke` | Aynı komut; yerelde disk temizliği ve SDK kurulumu yok. Uzakta Gradle bağımlılık önbelleği var (yalnız main yazar; `android_release_smoke` ve `android-smoke.yml` de okur). |
 | `ci.yml:analyze_test` | `analyze` `test` `apk_smoke` `diff_cov` | Kapı işi (`Analyze + Test`); yereldeki karşılığı makbuz sonucudur. |
 | `ci.yml:android_release_smoke` | `aab_release` `elf_16kib` | Yalnız `--main` profili. Uzakta PR'da atlanır; main push, `v*` etiketi ve elle koşuda çalışır. |
 | `ci.yml:macos_build` | YOK | Yerel kapıda karşılığı yok. Yalnız `v*` etiketi ya da elle koşu (`build_apple`) ile çalışır. |
