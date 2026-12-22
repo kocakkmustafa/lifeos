@@ -14129,7 +14129,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String xferLegacyBody(int count) {
-    return 'Archivos de copia de seguridad antiguos de versiones anteriores: $count. Están guardados en este teléfono sin cifrado y contienen sus registros como texto sin formato.';
+    return 'Archivos de copia de seguridad antiguos de versiones anteriores: $count. Están guardados en este teléfono sin cifrado y contienen registros como texto sin formato.';
   }
 
   @override
@@ -30490,7 +30490,7 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
 
   @override
   String xferLegacyBody(int count) {
-    return 'Archivos de copia de seguridad antiguos de versiones anteriores: $count. Están guardados en este teléfono sin cifrado y contienen sus registros como texto sin formato.';
+    return 'Archivos de copia de seguridad antiguos de versiones anteriores: $count. Están guardados en este teléfono sin cifrado y contienen registros como texto sin formato.';
   }
 
   @override

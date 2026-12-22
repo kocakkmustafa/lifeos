@@ -6576,7 +6576,7 @@
   "xferResumeFailedBody": "LifeOS non è riuscito a completare il trasferimento dei suoi dati. Non è stato eliminato nulla. Può riprovare oppure rinunciare a questo trasferimento e aprire l'app normalmente.",
   "xferResumeAbandon": "Rinuncia a questo trasferimento",
   "xferLegacyTitle": "Vecchi backup non crittografati",
-  "xferLegacyBody": "Vecchi file di backup delle versioni precedenti: {count}. Sono salvati su questo telefono senza crittografia e contengono le sue voci come testo normale.",
+  "xferLegacyBody": "Vecchi file di backup delle versioni precedenti: {count}. Sono salvati su questo telefono senza crittografia e contengono voci come testo normale.",
   "xferLegacyHint": "Desidera conservare una copia? Prima crei un file crittografato con “{feature}”.",
   "xferLegacyDelete": "Elimina",
   "xferLegacyKeep": "Mantieni per ora",

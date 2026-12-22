@@ -14152,7 +14152,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String xferLegacyBody(int count) {
-    return 'Vecchi file di backup delle versioni precedenti: $count. Sono salvati su questo telefono senza crittografia e contengono le sue voci come testo normale.';
+    return 'Vecchi file di backup delle versioni precedenti: $count. Sono salvati su questo telefono senza crittografia e contengono voci come testo normale.';
   }
 
   @override

@@ -6576,7 +6576,7 @@
   "xferResumeFailedBody": "O LifeOS não conseguiu terminar de mover seus dados. Nada foi excluído. Você pode tentar novamente ou desistir desta transferência e abrir o app normalmente.",
   "xferResumeAbandon": "Desistir desta transferência",
   "xferLegacyTitle": "Backups antigos sem criptografia",
-  "xferLegacyBody": "Arquivos de backup antigos de versões anteriores: {count}. Eles estão guardados neste celular sem criptografia e contêm seus registros em texto simples.",
+  "xferLegacyBody": "Arquivos de backup antigos de versões anteriores: {count}. Eles estão guardados neste celular sem criptografia e contêm registros em texto simples.",
   "xferLegacyHint": "Quer guardar uma cópia? Primeiro crie um arquivo criptografado com “{feature}”.",
   "xferLegacyDelete": "Excluir",
   "xferLegacyKeep": "Manter por enquanto",

@@ -13951,7 +13951,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String xferLegacyBody(int count) {
-    return 'Önceki sürümlerden kalan yedek dosyaları: $count. Bu telefonda şifresiz duruyor ve kayıtlarınızı düz metin olarak içeriyor.';
+    return 'Önceki sürümlerden kalan yedek dosyaları: $count. Bu telefonda şifresiz duruyor ve kayıtları düz metin olarak içeriyor.';
   }
 
   @override

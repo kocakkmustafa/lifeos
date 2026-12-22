@@ -14057,7 +14057,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String xferLegacyBody(int count) {
-    return 'File cadangan lama dari versi sebelumnya: $count. File ini disimpan di ponsel ini tanpa enkripsi dan berisi entri Anda sebagai teks biasa.';
+    return 'File cadangan lama dari versi sebelumnya: $count. File ini disimpan di ponsel ini tanpa enkripsi dan berisi entri sebagai teks biasa.';
   }
 
   @override

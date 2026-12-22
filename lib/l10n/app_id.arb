@@ -6576,7 +6576,7 @@
   "xferResumeFailedBody": "LifeOS tidak dapat menyelesaikan pemindahan data Anda. Tidak ada yang dihapus. Anda dapat mencoba lagi, atau membatalkan pemindahan ini dan membuka aplikasi seperti biasa.",
   "xferResumeAbandon": "Batalkan pemindahan ini",
   "xferLegacyTitle": "Cadangan lama yang tidak terenkripsi",
-  "xferLegacyBody": "File cadangan lama dari versi sebelumnya: {count}. File ini disimpan di ponsel ini tanpa enkripsi dan berisi entri Anda sebagai teks biasa.",
+  "xferLegacyBody": "File cadangan lama dari versi sebelumnya: {count}. File ini disimpan di ponsel ini tanpa enkripsi dan berisi entri sebagai teks biasa.",
   "xferLegacyHint": "Ingin menyimpan salinan? Buat dulu file terenkripsi dengan “{feature}”.",
   "xferLegacyDelete": "Hapus",
   "xferLegacyKeep": "Simpan dulu",

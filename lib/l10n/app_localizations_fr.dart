@@ -14174,7 +14174,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String xferLegacyBody(int count) {
-    return 'Anciens fichiers de sauvegarde issus de versions précédentes : $count. Ils sont stockés sur ce téléphone sans chiffrement et contiennent vos entrées en texte brut.';
+    return 'Anciens fichiers de sauvegarde issus de versions précédentes : $count. Ils sont stockés sur ce téléphone sans chiffrement et contiennent des entrées en texte brut.';
   }
 
   @override

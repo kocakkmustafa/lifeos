@@ -6576,7 +6576,7 @@
   "xferResumeFailedBody": "LifeOS 未能完成数据迁移。未删除任何内容。您可以重试，也可以放弃本次迁移并正常打开应用。",
   "xferResumeAbandon": "放弃本次迁移",
   "xferLegacyTitle": "旧的未加密备份",
-  "xferLegacyBody": "早期版本留下的旧备份文件：{count} 个。它们未经加密存放在这部手机上，并以纯文本形式包含您的记录。",
+  "xferLegacyBody": "早期版本留下的旧备份文件：{count} 个。它们未经加密存放在这部手机上，并以纯文本形式包含记录。",
   "xferLegacyHint": "想保留一份副本吗？请先用“{feature}”创建一个加密文件。",
   "xferLegacyDelete": "删除",
   "xferLegacyKeep": "暂时保留",

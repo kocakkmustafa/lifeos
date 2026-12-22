@@ -6576,7 +6576,7 @@
   "xferResumeFailedBody": "LifeOS konnte die Übertragung Ihrer Daten nicht abschließen. Es wurde nichts gelöscht. Sie können es erneut versuchen oder diese Übertragung abbrechen und die App normal öffnen.",
   "xferResumeAbandon": "Diese Übertragung abbrechen",
   "xferLegacyTitle": "Alte unverschlüsselte Sicherungen",
-  "xferLegacyBody": "Alte Sicherungsdateien aus früheren Versionen: {count}. Sie liegen unverschlüsselt auf diesem Telefon und enthalten Ihre Einträge als Klartext.",
+  "xferLegacyBody": "Alte Sicherungsdateien aus früheren Versionen: {count}. Sie liegen unverschlüsselt auf diesem Telefon und enthalten Einträge als Klartext.",
   "xferLegacyHint": "Möchten Sie eine Kopie behalten? Erstellen Sie zuerst mit „{feature}“ eine verschlüsselte Datei.",
   "xferLegacyDelete": "Löschen",
   "xferLegacyKeep": "Vorerst behalten",

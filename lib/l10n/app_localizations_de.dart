@@ -14126,7 +14126,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String xferLegacyBody(int count) {
-    return 'Alte Sicherungsdateien aus früheren Versionen: $count. Sie liegen unverschlüsselt auf diesem Telefon und enthalten Ihre Einträge als Klartext.';
+    return 'Alte Sicherungsdateien aus früheren Versionen: $count. Sie liegen unverschlüsselt auf diesem Telefon und enthalten Einträge als Klartext.';
   }
 
   @override

@@ -14009,7 +14009,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String xferLegacyBody(int count) {
-    return 'ملفات النسخ الاحتياطي القديمة من الإصدارات السابقة: $count. وهي مخزّنة على هذا الهاتف دون تشفير وتحتوي على سجلاتك كنص عادي.';
+    return 'ملفات النسخ الاحتياطي القديمة من الإصدارات السابقة: $count. وهي مخزّنة على هذا الهاتف دون تشفير وتحتوي على سجلات كنص عادي.';
   }
 
   @override

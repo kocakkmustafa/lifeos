@@ -6883,7 +6883,7 @@
   "xferResumeFailedBody": "LifeOS could not finish moving your data. Nothing was deleted. You can try again, or give up this move and open the app normally.",
   "xferResumeAbandon": "Give up this move",
   "xferLegacyTitle": "Old unencrypted backups",
-  "xferLegacyBody": "Old backup files from earlier versions: {count}. They are stored on this phone without encryption and hold your entries as plain text.",
+  "xferLegacyBody": "Old backup files from earlier versions: {count}. They are stored on this phone without encryption and contain entries as plain text.",
   "@xferLegacyBody": {
     "placeholders": {
       "count": {

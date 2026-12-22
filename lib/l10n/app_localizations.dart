@@ -24822,7 +24822,7 @@ abstract class AppLocalizations {
   /// No description provided for @xferLegacyBody.
   ///
   /// In en, this message translates to:
-  /// **'Old backup files from earlier versions: {count}. They are stored on this phone without encryption and hold your entries as plain text.'**
+  /// **'Old backup files from earlier versions: {count}. They are stored on this phone without encryption and contain entries as plain text.'**
   String xferLegacyBody(int count);
 
   /// No description provided for @todayPriorityTitle.

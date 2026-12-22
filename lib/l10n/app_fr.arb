@@ -6576,7 +6576,7 @@
   "xferResumeFailedBody": "LifeOS n’a pas pu terminer le transfert de vos données. Rien n’a été supprimé. Vous pouvez réessayer, ou abandonner ce transfert et ouvrir l’application normalement.",
   "xferResumeAbandon": "Abandonner ce transfert",
   "xferLegacyTitle": "Anciennes sauvegardes non chiffrées",
-  "xferLegacyBody": "Anciens fichiers de sauvegarde issus de versions précédentes : {count}. Ils sont stockés sur ce téléphone sans chiffrement et contiennent vos entrées en texte brut.",
+  "xferLegacyBody": "Anciens fichiers de sauvegarde issus de versions précédentes : {count}. Ils sont stockés sur ce téléphone sans chiffrement et contiennent des entrées en texte brut.",
   "xferLegacyHint": "Vous voulez garder une copie ? Créez d’abord un fichier chiffré avec « {feature} ».",
   "xferLegacyDelete": "Les supprimer",
   "xferLegacyKeep": "Garder pour l’instant",

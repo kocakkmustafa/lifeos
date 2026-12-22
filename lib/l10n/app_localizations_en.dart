@@ -13997,7 +13997,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String xferLegacyBody(int count) {
-    return 'Old backup files from earlier versions: $count. They are stored on this phone without encryption and hold your entries as plain text.';
+    return 'Old backup files from earlier versions: $count. They are stored on this phone without encryption and contain entries as plain text.';
   }
 
   @override

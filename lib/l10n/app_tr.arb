@@ -6444,7 +6444,7 @@
   "xferResumeFailedBody": "LifeOS verilerinizin taşınmasını bitiremedi. Hiçbir şey silinmedi. Yeniden deneyebilir ya da bu taşımayı bırakıp uygulamayı normal açabilirsiniz.",
   "xferResumeAbandon": "Bu taşımayı bırak",
   "xferLegacyTitle": "Eski şifresiz yedekler",
-  "xferLegacyBody": "Önceki sürümlerden kalan yedek dosyaları: {count}. Bu telefonda şifresiz duruyor ve kayıtlarınızı düz metin olarak içeriyor.",
+  "xferLegacyBody": "Önceki sürümlerden kalan yedek dosyaları: {count}. Bu telefonda şifresiz duruyor ve kayıtları düz metin olarak içeriyor.",
   "xferLegacyHint": "Bir kopya saklamak ister misiniz? Önce “{feature}” ile şifreli bir dosya oluşturun.",
   "xferLegacyDelete": "Sil",
   "xferLegacyKeep": "Şimdilik kalsın",

@@ -14110,7 +14110,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String xferLegacyBody(int count) {
-    return 'Arquivos de backup antigos de versões anteriores: $count. Eles estão guardados neste celular sem criptografia e contêm seus registros em texto simples.';
+    return 'Arquivos de backup antigos de versões anteriores: $count. Eles estão guardados neste celular sem criptografia e contêm registros em texto simples.';
   }
 
   @override
@@ -30450,7 +30450,7 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String xferLegacyBody(int count) {
-    return 'Arquivos de backup antigos de versões anteriores: $count. Eles estão guardados neste celular sem criptografia e contêm seus registros em texto simples.';
+    return 'Arquivos de backup antigos de versões anteriores: $count. Eles estão guardados neste celular sem criptografia e contêm registros em texto simples.';
   }
 
   @override

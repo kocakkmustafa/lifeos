@@ -6576,7 +6576,7 @@
   "xferResumeFailedBody": "LifeOS no pudo terminar de trasladar sus datos. No se eliminó nada. Puede intentarlo de nuevo, o abandonar este traslado y abrir la app normalmente.",
   "xferResumeAbandon": "Abandonar este traslado",
   "xferLegacyTitle": "Copias de seguridad antiguas sin cifrar",
-  "xferLegacyBody": "Archivos de copia de seguridad antiguos de versiones anteriores: {count}. Están guardados en este teléfono sin cifrado y contienen sus registros como texto sin formato.",
+  "xferLegacyBody": "Archivos de copia de seguridad antiguos de versiones anteriores: {count}. Están guardados en este teléfono sin cifrado y contienen registros como texto sin formato.",
   "xferLegacyHint": "¿Quiere conservar una copia? Primero cree un archivo cifrado con “{feature}”.",
   "xferLegacyDelete": "Eliminarlos",
   "xferLegacyKeep": "Conservar por ahora",
