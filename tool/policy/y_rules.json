@@ -56,7 +56,7 @@
     "Y11": { "title": "Rights: every dependency and shipped asset has a licence record", "guards": [
       { "file": "tool/license_check.py", "ci": ".github/workflows/gate-extras.yml", "via": "tool/ci_local_extra.sh license" },
       { "file": "tool/component_check.py", "ci": ".github/workflows/gate-extras.yml", "via": "tool/ci_local_extra.sh license" },
-      { "file": "tool/android_components.sh", "ci": ".github/workflows/ci.yml" },
+      { "file": "tool/component_check.py", "ci": ".github/workflows/ci.yml", "via": "tool/android_components.sh" },
       { "file": "tool/policy_check.py", "ci": ".github/workflows/architecture.yml" }
     ] },
     "Y12": { "title": "A fitting voice: tone and frequency are chosen, a closed question does not come back", "guards": [

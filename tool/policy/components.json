@@ -30,6 +30,9 @@
     }
   },
   "pods": {},
+  "hooks": {
+    "sqlite3:sqlite3mc": { "licence": "MIT", "used_by": "sqlite3 (SQLite3 Multiple Ciphers; SQLite itself is public domain)" }
+  },
   "functions": {
     "@peculiar/asn1-cms": {
       "licence": "MIT"

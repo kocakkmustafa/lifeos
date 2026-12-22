@@ -502,7 +502,7 @@ def strip_line_comments(text, mark):
 
 def dart_tests(text):
     """[(ad, atlanmış mı)]; bitişik dizgeler birleşir, yorum satırındaki test sayılmaz."""
-    code = strip_line_comments(text, "//")
+    code = strip_line_comments(re.sub(r"^\s*/\*.*?\*/", "", text, flags=re.M | re.S), "//")
     ms = DART_TEST.finditer(code)
     skip = re.compile(r"\bskip:\s*(?!false\b|null\b)")
     whole = re.search(r"^@Skip\b", code, re.M) is not None or skip.search(code) is not None  # grup atlaması da sayılır
@@ -518,6 +518,29 @@ def runs(text, command):
     """Yorum olmayan bir satır komutu koşuyor ve sonucunu yutmuyor (`|| true`)."""
     pat = re.compile(re.escape(command) + r"(?![\w.-])")
     return any(pat.search(ln) and not re.search(r"\|\|\s*(?:true|:)(?:\s|$)", ln) for ln in strip_line_comments(text, "#").splitlines())
+
+
+def ci_runs(text, command):
+    """İş akışı, PR'da koşulsuz bir işin koşulsuz adımında tam bu komutu koşuyor mu; sonuç yutulmuyor mu.
+
+    Bilerek dar: `if:`, `continue-on-error`, yol süzgeci ya da komuta eklenen her şey (`|| x`, `; exit 0`) sayılmaz."""
+    text = "\n".join(re.sub(r"\s+#.*$", "", ln) for ln in strip_line_comments(text, "#").splitlines()) + "\n"
+    on = re.search(r"^on:\s*\n((?:[ \t]+.*\n|\n)*)", text, re.M)
+    pr = re.search(r"^  pull_request:[^\n]*\n((?:   .*\n|\n)*)", on.group(1), re.M) if on else None
+    if not pr or re.search(r"^\s*(?:paths|paths-ignore|types|branches-ignore):", pr.group(1), re.M):
+        return False
+    branches = re.search(r"branches:\s*\[([^\]]*)\]", pr.group(1))
+    if "branches:" in pr.group(1) and not (branches and "main" in re.split(r"[\s,'\"]+", branches.group(1))):
+        return False
+    call = re.compile(r"(?:-\s+)?(?:run:\s*)?(?:PYTHONDONTWRITEBYTECODE=1\s+)?(?:bash|python3 -I)\s+" + re.escape(command))
+    unsafe = re.compile(r"^(?:      - |        )(?:if|continue-on-error|shell):|\bexit\s+0\b|\bset\s+\+|<<", re.M)
+    for job in re.split(r"^(?=  [\w-]+:\s*$)", text.split("\njobs:\n", 1)[-1], flags=re.M):
+        head, *steps = re.split(r"^(?=      - )", job, flags=re.M)
+        if re.search(r"^    (?:if|continue-on-error):", job, re.M):
+            continue
+        if any(not unsafe.search(s) and any(call.fullmatch(ln.strip()) for ln in s.splitlines()) for s in steps):
+            return True
+    return False
 
 
 def check_y_map(root, rules, state):
@@ -549,10 +572,9 @@ def check_y_map(root, rules, state):
                     bad(g["file"], "%s: guard test is skipped: %s" % (rid, g["test"]))
             else:
                 # "via": "betik argüman" — iş akışı tam bu komutu, betik de koruyanı koşmalı.
-                steps = [(g["ci"], g.get("via", g["file"]))] + ([(g["via"].split()[0], g["file"])] if "via" in g else [])
-                for host, needle in steps:
-                    text = read_text(os.path.join(root, host)) or ""
-                    if not runs(text, needle) or re.search(r"^\s*continue-on-error:\s*true", text, re.M):
+                steps = [(g["ci"], g.get("via", g["file"]), ci_runs)] + ([(g["via"].split()[0], g["file"], runs)] if "via" in g else [])
+                for host, needle, check in steps:
+                    if not check(read_text(os.path.join(root, host)) or "", needle):
                         bad(host, "%s: does not run %s" % (rid, needle))
     return found
 

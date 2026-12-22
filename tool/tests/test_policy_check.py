@@ -423,6 +423,8 @@ class EncryptionClaimTests(Base):
         for text in ("End-to-end encrypted sync.", "Your data has end-to-end cloud encryption.", "E2EE backup.", "Zero-knowledge cloud.",
                      "Uçtan uca şifreli eşitleme.", "Ende-zu-Ende-verschlüsselt.", "Chiffré de bout en bout.", "Cifrado de extremo a extremo.",
                      "Criptografia de ponta a ponta.", "Dienkripsi ujung ke ujung.", "端到端加密", "エンドツーエンド暗号化", "종단간 암호화",
+                     "Your data is encrypted end-to-end.", "Everything is encrypted end to end.", "End-to-End-Verschlüsselung für alles.",
+                     "Szyfrowanie end-to-end.", "Dati crittografati end-to-end.", "Cifrado end-to-end.",
                      "एंड-टू-एंड एन्क्रिप्टेड", "تشفير من طرف إلى طرف"):
             r = self.run_policy({"lib/l10n/app_de.arb": json.dumps({"k": text})})
             self.assertEqual(self.rules_of(r), ["Y5-ENCRYPT"], text)
@@ -560,6 +562,38 @@ class RealTreeBreaks(unittest.TestCase):
         self.assertEqual(self.details(PC.check_y_map), "")
         self.change(flow, "      - name: lisans denetimi\n", "      - name: lisans denetimi\n        continue-on-error: true\n")
         self.assertIn("Y11: does not run", self.details(PC.check_y_map))
+
+    def test_guard_step_that_does_not_really_run(self):
+        flow, step = ".github/workflows/gate-extras.yml", "        run: bash tool/ci_local_extra.sh license"
+        cases = [
+            ("  license:\n", "  license:\n    if: false\n"),
+            ("  license:\n", "  license:\n    continue-on-error: true\n"),
+            (step, "        if: github.ref == 'refs/heads/main'\n" + step),
+            (step, step + ' || echo "::warning::x"'),
+            (step, step + "; exit 0"),
+            (step, step.replace("bash", "echo bash")),
+            (step, "        run: |\n          exit 0\n          bash tool/ci_local_extra.sh license"),
+            ("  pull_request:\n    branches: [main, develop]\n", "  workflow_dispatch:\n"),
+            ("  pull_request:\n    branches: [main, develop]\n", "  pull_request:\n    branches: [develop]\n"),
+            ("  pull_request:\n", "  pull_request:\n    paths: [docs/**]\n"),
+        ]
+        for old, new in cases:
+            with self.subTest(new):
+                self.change(flow, old, new)
+                self.assertIn("Y11: does not run tool/ci_local_extra.sh license", self.details(PC.check_y_map))
+                self.change(flow, new, old)
+                self.assertEqual(self.details(PC.check_y_map), "")
+        self.change(".github/workflows/ci.yml", "        run: bash tool/android_components.sh", "        if: false\n        run: bash tool/android_components.sh")
+        self.assertIn("Y11: does not run tool/android_components.sh", self.details(PC.check_y_map))
+
+    def test_guard_inside_block_comment_is_missing(self):
+        self.change(self.GUARD, "  group('Y7: ödeme", "  /*\n  group('Y7: ödeme")
+        self.change(self.GUARD, "  group('Y10: uygulama", "  */\n  group('Y10: uygulama")
+        self.assertIn("Y7: guard test not found", self.details(PC.check_y_map))
+
+    def test_real_rule_files_are_switched_on(self):
+        for name, rules in self.rules.items():
+            self.assertIs(rules["complete"], True, name)
 
     def test_guard_step_taken_out_of_ci(self):
         self.change(".github/workflows/architecture.yml", "python3 -I tool/policy_check.py", "# python3 -I tool/policy_check.py")

@@ -64,6 +64,25 @@ IMPORT = re.compile(r"""(?:\bfrom\s*|\bimport\s*\(?\s*)["'`](npm:|jsr:|https?://
 SCRIPTS = {".ts", ".tsx", ".mts", ".js", ".jsx", ".mjs"}
 
 
+def hooks(root):
+    """pubspec `hooks: user_defines:` seçimleri → {paket:kaynak}; derleme kancası yerel kitaplığı buna göre indirir."""
+    text = "\n".join(ln for ln in (root / "pubspec.yaml").read_text(encoding="utf-8").splitlines() if not ln.lstrip().startswith("#"))
+    block = re.search(r"^hooks:[^\n]*\n((?:[ \t]+.*(?:\n|\Z)|\n)*)", text, re.M)
+    if not block:
+        return set()
+    out, pkg = set(), None
+    for ln in block.group(1).splitlines():
+        if not ln.strip() or ln.strip() == "user_defines:":
+            continue
+        if m := re.match(r"^    ([\w-]+):\s*$", ln):
+            pkg = m.group(1)
+        elif pkg and (m := re.match(r"^      source:\s*[\"']?([\w.-]+)[\"']?\s*(?:#.*)?$", ln)):
+            out.add(f"{pkg}:{m.group(1)}")
+        else:
+            raise ValueError(f"pubspec hooks satırı okunamadı: {ln.strip()}")
+    return out
+
+
 def functions(root):
     """Edge Functions: kilit dosyalarındaki HER paket (dolaylılar dahil) ve test dışı içe aktarmalar."""
     out = set()
@@ -188,7 +207,7 @@ def main():
     allowed = set(reg["allowed_licences"])
 
     readers = {"gradle": lambda: gradle(Path(a.gradle).read_text(encoding="utf-8"))} if a.gradle else {
-        "swift": lambda: swift_pins(root), "pods": lambda: pods(root),
+        "swift": lambda: swift_pins(root), "pods": lambda: pods(root), "hooks": lambda: hooks(root),
         "functions": lambda: functions(root), "assets": lambda: assets(root)}
     out, counts = [], []
     for kind, reader in readers.items():
@@ -198,7 +217,7 @@ def main():
             out.append(f"{kind}: okunamadı: {e}")
             continue
         counts.append(f"{kind}={len(found)}")
-        out += judge(kind, found, reg[kind], allowed, deny)
+        out += judge(kind, found, reg.get(kind, {}), allowed, deny)
     for line in out:
         print(f"BİLEŞEN {line}")
     print(f"bileşen denetimi: {' '.join(counts)} bulgu={len(out)}")

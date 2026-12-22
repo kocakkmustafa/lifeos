@@ -331,7 +331,7 @@ class License(unittest.TestCase):
         args += ["--allow", str(allow)]
         return subprocess.run(args, capture_output=True, text=True)
 
-    def test_copyleft_denied_dev_skipped_allowlist(self):
+    def test_copyleft_denied_also_for_dev_entries_allowlist(self):
         with tempfile.TemporaryDirectory() as d:
             cache = Path(d, "hosted", "pub.dev")
             for name, ver, text in (("good", "1.0.0", "BSD 3-Clause License\nRedistribution and use..."),
@@ -344,8 +344,8 @@ class License(unittest.TestCase):
             r = self.run_cli(Path(d), lock)
             self.assertEqual(r.returncode, 1, r.stdout)
             self.assertIn("YASAK lisans: bad 2.0.0 → GPL", r.stdout)
-            self.assertNotIn("devonly", r.stdout)
-            allow = Path(d, "allow.txt"); allow.write_text("# gerekçe\nbad\nmpl MPL-2.0\nlocalpkg\n")
+            self.assertIn("YASAK lisans: devonly 3.0.0 → GPL", r.stdout)  # çalışma zamanı paketi de `direct dev` görünebilir
+            allow = Path(d, "allow.txt"); allow.write_text("# gerekçe\nbad\ndevonly\nmpl MPL-2.0\nlocalpkg\n")
             self.assertEqual(self.run_cli(Path(d), lock, allow).returncode, 0)
 
     def test_unchecked_packages_make_step_unrun_and_counts_printed(self):
@@ -356,10 +356,12 @@ class License(unittest.TestCase):
             (cache / "bad-2.0.0").mkdir(parents=True)          # lisans dosyası yok
             (cache / "mpl-1.0.0").mkdir(parents=True)
             (cache / "mpl-1.0.0" / "LICENSE").write_text("Mozilla Public License Version 2.0")
-            lock = Path(d, "pubspec.lock"); lock.write_text(self.LOCK)   # devonly önbellekte yok ama dev → atlanır
+            (cache / "devonly-3.0.0").mkdir(parents=True)
+            (cache / "devonly-3.0.0" / "LICENSE").write_text("MIT License")
+            lock = Path(d, "pubspec.lock"); lock.write_text(self.LOCK)
             r = self.run_cli(Path(d), lock)
             self.assertEqual(r.returncode, 77, r.stdout + r.stderr)
-            self.assertIn("okunan=2 lisanssiz=1 onbellekte-yok=0 yasakli=0", r.stdout)
+            self.assertIn("okunan=3 lisanssiz=1 onbellekte-yok=0 yasakli=0", r.stdout)
             (cache / "bad-2.0.0" / "LICENSE").write_text("MIT")
             self.assertEqual(self.run_cli(Path(d), lock).returncode, 0)
             import shutil
@@ -503,7 +505,7 @@ class Components(unittest.TestCase):
         return self.check("--gradle", str(p))
 
     def test_registered_components_pass(self):
-        self.assertIn("swift=1 pods=1 functions=3 assets=2 bulgu=0", self.check())
+        self.assertIn("swift=1 pods=1 hooks=0 functions=3 assets=2 bulgu=0", self.check())
         self.assertIn("gradle=4 bulgu=0", self.tree(self.TREE))
 
     def test_unregistered_component_fails(self):
@@ -520,6 +522,16 @@ class Components(unittest.TestCase):
             self.assertIn(line, out)
         out = self.tree(self.TREE + "\\--- org.other:thing:1.0\n")
         self.assertIn("gradle: org.other:thing: izin kaydı yok", out)
+
+    def test_native_library_chosen_by_a_build_hook_needs_a_record(self):
+        spec = (self.root / "pubspec.yaml").read_text(encoding="utf-8")
+        self.write("pubspec.yaml", spec + "\nhooks:\n  user_defines:\n    sqlite3:\n      source: other\n")
+        self.assertIn("hooks: sqlite3:other: izin kaydı yok", self.check())
+        self.reg["hooks"] = {"sqlite3:other": {"licence": "MIT"}}
+        self.assertIn("hooks=1", self.check())
+        self.assertNotIn("BİLEŞEN", self.check())
+        self.write("pubspec.yaml", spec + "\nhooks:\n  user_defines:\n    sqlite3:\n      path: x.so\n")
+        self.assertIn("hooks: okunamadı", self.check())
 
     def test_framework_resolution_copy_and_script_imports_are_seen(self):
         self.write("ios/Frameworks/Ads.xcframework/ios-arm64/Ads.framework/Ads", "x")

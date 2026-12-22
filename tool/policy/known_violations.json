@@ -6,6 +6,6 @@
     {"rule": "Y5-CLAIM", "file": "docs/privacy_policy.md", "match": "cihazdan çıkmaz", "ticket": "LIFE-093a"},
     {"rule": "Y5-CLAIM", "file": "docs/privacy_policy.md", "match": "AI analizi cihazda", "ticket": "LIFE-093a"},
     {"rule": "Y5-CLAIM", "file": "docs/terms_of_service.md", "match": "Cihaz-İçi AI", "ticket": "LIFE-093a"},
-    {"rule": "Y5-ENCRYPT", "file": "docs/privacy_policy.md", "match": "end-to-end şifre", "ticket": "LIFE-093a"}
+    {"rule": "Y5-ENCRYPT", "file": "docs/privacy_policy.md", "match": "şifrelenecektir (end-to-end", "ticket": "LIFE-093a"}
   ]
 }

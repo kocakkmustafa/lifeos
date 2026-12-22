@@ -140,7 +140,8 @@ def main():
 
     bad, nolic, checked, missing = [], [], 0, 0
     for p in parse_lock(lock.read_text(encoding="utf-8")):
-        if p.get("dependency") == "direct dev" or p["name"] in allow:
+        # `direct dev` de okunur: aynı paket bir çalışma zamanı paketinin de bağımlılığı olabilir, kilit bunu göstermez.
+        if p["name"] in allow:
             continue
         d = cache / f"{p['name']}-{p['version']}"
         if not d.is_dir():
