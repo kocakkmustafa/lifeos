@@ -881,8 +881,8 @@ class _ChatPageState extends ConsumerState<ChatPage> {
     if (!mounted) return;
     // Bu arada başka karttan silinmiş de olabilir.
     if (cur == null || !_writes.contains(w)) {
-      _writes.remove(w);
-      _add(_Msg.text(_Who.assistant, s.editChanged));
+      final known = _writes.remove(w);
+      _add(_Msg.text(_Who.assistant, known ? s.editChanged : s.eraseGone));
       return;
     }
     final del = intent.op == EditOp.delete;

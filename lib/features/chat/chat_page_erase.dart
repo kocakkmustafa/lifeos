@@ -2,9 +2,10 @@ part of 'chat_page.dart';
 
 /// L2-036: sohbette yazılmış kaydın silinmesi. Söylenen söz, olan bitenle aynı.
 extension _ChatErase on _ChatPageState {
-  /// Başlamış bir silme vazgeçmekle durmaz: "hiçbir şeyi değiştirmedim" denmez.
+  /// Başlamış (ya da şu an süren) bir silme vazgeçmekle durmaz: "hiçbir şeyi
+  /// değiştirmedim" denmez.
   String _cancelText(Iterable<ChatWrite?> of, ChatStrings s) =>
-      of.any((w) => w?.eraseStarted ?? false)
+      of.any((w) => w != null && (w.eraseStarted || w.running != null))
       ? s.eraseUnfinished
       : s.editCancelled;
 
@@ -39,6 +40,7 @@ extension _ChatErase on _ChatPageState {
       if (!_writes.contains(w)) throw _EraseNotDone(s.eraseGone);
       return await body();
     } finally {
+      if (w.running == done.future) w.running = null;
       done.complete();
     }
   }

@@ -686,6 +686,22 @@ void main() {
       noDenial();
     });
 
+    testWidgets('seçim beklerken öteki karttan silinen kayıt: "dokunmadım" '
+        'denmez', (tester) async {
+      final (w, _) = await card(tester);
+      await _send(tester, '300 ml su içtim');
+      await _approve(tester, 'Onayla');
+      await _send(tester, 'su kaydını sil');
+      expect(find.textContaining('hangisini'), findsOneWidget);
+      await _approve(tester, 'Sil');
+      expect(w.health, hasLength(1));
+      await _send(tester, '2'); // en yeni önce: 250 ml ikinci
+      expect(find.textContaining('artık yok'), findsOneWidget);
+      expect(find.text('Sil'), findsNothing);
+      expect(w.health, hasLength(1));
+      noDenial();
+    });
+
     testWidgets('yarıda hesap değişti: yeni hesap ne kartı ne yanlış sözü '
         'görür', (tester) async {
       addTearDown(() => ScopeService.setCurrentUserId(null));
