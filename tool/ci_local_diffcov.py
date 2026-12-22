@@ -6,10 +6,15 @@ yalnız lib/**/*.dart içinde EKLENEN/DEĞİŞEN ve lcov'da ölçülen (DA kayd�
 Üretilmiş dosyalar (*.g.dart, *.freezed.dart, lib/l10n/app_localizations*.dart) hariç.
 Birden çok lcov dosyası birleştirilir (aynı satır için en yüksek isabet).
 
+lcov kaydı OLMAYAN değişen dosya kapsanmamış sayılır. Tek istisna (L2-197) sabit veri `part` dosyasıdır: Dart yalnız
+sabit tutan dosyaya kayıt yazmaz, veri kitaplığın koşan satırlarından okunur. Koşulların hepsi aranır (leave_out);
+kesin tanınmayan her şey eskisi gibi sayılır. Dışarıda bırakılan her dosya çıktıda adıyla yazılır.
+
 Kullanım: ci_local_diffcov.py --lcov A.info [--lcov B.info] [--base main] [--min 80] [--repo .]
 Çıkış: 0 eşik sağlandı (ya da ölçülen değişen satır yok) · 1 eşik altı · 77 lcov yok/taban yok (UNRUN) · 64 kullanım.
 """
 import argparse
+import posixpath
 import re
 import subprocess
 import sys
@@ -95,6 +100,273 @@ def evaluate(cov, changed, repo=".", minimum=80.0):
     return measured, hit, pct, missing
 
 
+class Unreadable(Exception):
+    """Dart metni kesin olarak okunamadı → dosya dışarıda bırakılmaz."""
+
+
+IDENT = re.compile(r"[A-Za-z_$][A-Za-z0-9_$]*")
+NUMBER = re.compile(r"0[xX][0-9a-fA-F]+|[0-9]+(?:\.[0-9]+)?(?:[eE][+-]?[0-9]+)?")
+COMMENT_EDGE = re.compile(r"/\*|\*/")
+OPERATORS = ("...?", "...", "??=", "?..", "=>", "==", "!=", "<=", "??", "?.", "..", "&&", "||", "+=", "-=", "*=", "/=", "|=", "&=")
+SYMBOLS = "()[]{}<>;:,.=+-*/%&|^~!?@#"
+CLOSE = {"(": ")", "[": "]", "{": "}", "${": "$}"}
+
+
+def lex(src, i=0, nested=False):
+    """Dart metni → ([(tür, metin)], son konum). Türler: id, num, op, str (düz dizge), istr (içinde $ olan dizge;
+    içindeki kod ardından `${` … `$}` arasında gelir). Yorumlar atlanır; tanınmayan her şey Unreadable."""
+    out, depth, n = [], 0, len(src)
+    while i < n:
+        c = src[i]
+        if c in " \t\r\n":
+            i += 1
+        elif src.startswith("//", i):
+            end = src.find("\n", i)
+            i = n if end < 0 else end
+        elif src.startswith("/*", i):
+            i, level = i + 2, 1
+            while level:
+                m = COMMENT_EDGE.search(src, i)
+                if not m:
+                    raise Unreadable("kapanmayan yorum")
+                level += 1 if m.group() == "/*" else -1
+                i = m.end()
+        elif c in "'\"" or (c == "r" and src[i + 1:i + 2] in ("'", '"')):
+            i = _lex_string(src, i, out)
+        elif m := IDENT.match(src, i):
+            out.append(("id", m.group()))
+            i = m.end()
+        elif m := NUMBER.match(src, i):
+            out.append(("num", m.group()))
+            i = m.end()
+        else:
+            if nested and c == "}" and depth == 0:
+                return out, i
+            op = next((o for o in OPERATORS if src.startswith(o, i)), c)
+            if op == c and c not in SYMBOLS:
+                raise Unreadable(f"tanınmayan karakter: {c!r}")
+            depth += (op == "{") - (op == "}")
+            out.append(("op", op))
+            i += len(op)
+    if nested:
+        raise Unreadable("kapanmayan ${")
+    return out, i
+
+
+def _lex_string(src, i, out):
+    raw = src[i] == "r"
+    i += raw
+    quote = src[i] * 3 if src.startswith(src[i] * 3, i) else src[i]
+    i += len(quote)
+    start, code = i, []
+    while not src.startswith(quote, i):
+        if i >= len(src) or (len(quote) == 1 and src[i] == "\n"):
+            raise Unreadable("kapanmayan dizge")
+        if raw or src[i] not in "\\$":
+            i += 1
+        elif src[i] == "\\":
+            i += 2
+        elif src.startswith("${", i):
+            inner, i = lex(src, i + 2, nested=True)
+            code += [("op", "${"), *inner, ("op", "$}")]
+            i += 1
+        else:
+            m = re.compile(r"[A-Za-z_][A-Za-z0-9_]*").match(src, i + 1)
+            if not m:
+                raise Unreadable("tek başına $")
+            code += [("op", "${"), ("id", m.group()), ("op", "$}")]
+            i = m.end()
+    out.append(("istr" if code else "str", src[start:i]))
+    out.extend(code)
+    return i + len(quote)
+
+
+class ConstPart:
+    """Yalnız TEK `part of '<yol>';` ve üst düzey `const <ad> = <düz veri>;` tutan dosyayı okur; yoksa Unreadable.
+
+    Düz veri: $ içermeyen dizge, sayı, true/false/null ve bunların liste, küme ve haritaları. Kurucu çağrısı, başka ada
+    başvuru, işlev, getter, final, sınıf ve tanınmayan her şey reddedilir."""
+
+    def __init__(self, src):
+        self.toks, self.pos, self.names = [*lex(src)[0], ("eof", "")], 0, []
+        self.take("part")
+        self.take("of")
+        self.path = self.take(kind="str")
+        self.take(";")
+        while self.toks[self.pos][0] != "eof":
+            self.take("const")
+            if self.toks[self.pos + 1] != ("op", "="):
+                self.type_name()
+            self.names.append(self.take(kind="id"))
+            self.take("=")
+            self.value()
+            self.take(";")
+        if not self.names:
+            raise Unreadable("sabit yok")
+
+    def at(self, text):
+        return self.toks[self.pos] in (("op", text), ("id", text))
+
+    def take(self, text=None, kind=None):
+        tok = self.toks[self.pos]
+        if (text is not None and not self.at(text)) or (kind is not None and tok[0] != kind) or tok[0] == "eof":
+            raise Unreadable(f"beklenmeyen: {tok[1][:40]!r}")
+        self.pos += 1
+        return tok[1]
+
+    def type_name(self):
+        if self.take(kind="id") in ("final", "late", "var", "get", "set", "static", "external", "const"):
+            raise Unreadable("tür değil")
+        if self.at("<"):
+            self.type_args()
+        if self.at("?"):
+            self.take()
+
+    def type_args(self):
+        self.take("<")
+        self.type_name()
+        while self.at(","):
+            self.take()
+            self.type_name()
+        self.take(">")
+
+    def value(self):
+        kind, text = self.toks[self.pos]
+        if kind == "str":
+            while self.toks[self.pos][0] == "str":
+                self.take()
+        elif kind == "num" or (kind == "id" and text in ("true", "false", "null")):
+            self.take()
+        elif self.at("-"):
+            self.take()
+            self.take(kind="num")
+        else:
+            if self.at("const"):
+                self.take()
+            if self.at("<"):
+                self.type_args()
+            if not (self.at("[") or self.at("{")):
+                raise Unreadable(f"düz veri değil: {self.toks[self.pos][1][:40]!r}")
+            opener = self.take()
+            while not self.at(CLOSE[opener]):
+                self.value()
+                if opener == "{" and self.at(":"):
+                    self.take()
+                    self.value()
+                if not self.at(CLOSE[opener]):
+                    self.take(",")
+            self.take()
+
+
+def split_library(toks):
+    """Kitaplığın baştaki yönergeleri → (`part '<yol>';` yolları, geri kalan kod). Parça dosyası kitaplık sayılmaz."""
+    parts, pos = [], 0
+    while pos < len(toks) and toks[pos] in (("id", "library"), ("id", "import"), ("id", "export"), ("id", "part")):
+        try:
+            end = toks.index(("op", ";"), pos)
+        except ValueError:
+            raise Unreadable("kapanmayan yönerge") from None
+        if toks[pos][1] == "part":
+            if end != pos + 2 or toks[pos + 1][0] != "str":
+                raise Unreadable("part yönergesi okunamadı")
+            parts.append(toks[pos + 1][1])
+        pos = end + 1
+    return parts, toks[pos:]
+
+
+READ_BEFORE = {("op", t) for t in ("...", "...?", "=>", "=", "??", "${", "==", "!=", "&&", "||", "!")} | {
+    ("id", t) for t in ("return", "in", "await", "yield", "throw")}
+VALUE_END = {("op", t) for t in (";", ",", ")", "]", "}", "$}", "??", "==", "!=", "&&", "||", "!", "[", ".", "?.")}
+MEMBER = {("op", t) for t in (".", "?.", "..", "?..", "#")}
+
+
+def name_read(name, toks):
+    """Ad kodda KESİN olarak okunuyor mu? Üye adı (`x.ad`) ve simge (`#ad`) atlanır; adın geçtiği öteki HER yer kesin
+    okuma olmalıdır. Biri bile değilse (ikinci tanım, parametre, enum değeri, desen, etiket, tanınmayan biçim) hangi
+    değerin okunduğu bilinemez → False. Kesin okuma: değer yerindeki ad (`= ad;`, `...ad,`, `return ad.x`) ya da
+    değer yerindeki çağrının argümanı (`=> f(ad)`)."""
+    close, stack, holder = {}, [], {}
+    for i, (kind, text) in enumerate(toks):
+        if (kind, text) == ("id", name):
+            holder[i] = tuple(stack)
+        if kind != "op":
+            continue
+        if text in CLOSE:
+            stack.append(i)
+        elif text in CLOSE.values():
+            if not stack or CLOSE[toks[stack[-1]][1]] != text:
+                raise Unreadable("dengesiz ayraç")
+            close[stack.pop()] = i
+    if stack:
+        raise Unreadable("dengesiz ayraç")
+
+    def tok(i):
+        return toks[i] if 0 <= i < len(toks) else ("op", ";")
+
+    found = False
+    for i, boxes in holder.items():
+        prev, nxt = tok(i - 1), tok(i + 1)
+        if prev in MEMBER:
+            if tok(i - 2) in (("id", "this"), ("id", "super")):
+                return False  # `A(super.ad) : x = ad`: ad burada parametredir
+            continue
+        # `[a, ...ad] = x` ve `for (final (a, ad) in x)`: ayraç bir desendir, adı tanımlar.
+        if any(tok(close[b] + 1) in (("op", "="), ("id", "in")) for b in boxes):
+            return False
+        argument = (prev in (("op", "("), ("op", ",")) and boxes and toks[boxes[-1]][1] == "("
+                    and tok(boxes[-1] - 1)[0] == "id" and tok(boxes[-1] - 2) in READ_BEFORE)
+        if nxt not in VALUE_END or not (prev in READ_BEFORE or argument):
+            return False
+        found = True
+    return found
+
+
+def leave_out(cov, changed, read):
+    """Kapsama kaydı üretemeyen sabit veri `part` dosyaları: {dosya: kitaplığı}. `read(yol)` metni ya da None verir.
+
+    Koşullar: kayıt yok · yalnız sabit veri (ConstPart) · kitaplık var, dosyayı `part` ile sayıyor ve koşmuş satırı var ·
+    dosyadaki HER sabit adı kitaplığın kodunda ya da öteki parçalarında okunuyor."""
+    out = {}
+    for f in sorted(changed):
+        if f in cov:
+            continue
+        try:
+            part = ConstPart(_text(read, f))
+            lib = _resolve(f, part.path)
+            if not any(hits > 0 for hits in cov.get(lib, {}).values()):
+                raise Unreadable("kitaplığın koşmuş satırı yok")
+            listed, code = split_library(lex(_text(read, lib))[0])
+            listed = [_resolve(lib, p) for p in listed]
+            if f not in listed:
+                raise Unreadable("kitaplık dosyayı saymıyor")
+            for other in listed:
+                if other != f:
+                    toks = lex(_text(read, other))[0]
+                    if toks[:2] != [("id", "part"), ("id", "of")] or toks[3:4] != [("op", ";")]:
+                        raise Unreadable(f"parça okunamadı: {other}")
+                    code = [*code, ("op", ";"), *toks[4:]]
+            if all(name_read(name, code) for name in part.names):
+                out[f] = lib
+        except Unreadable:
+            continue
+    return out
+
+
+def _text(read, path):
+    text = read(path)
+    if text is None:
+        raise Unreadable(f"okunamadı: {path}")
+    if re.search(r"\r(?!\n)", text):
+        raise Unreadable("tek başına satır başı karakteri")  # Dart'ta // yorumunu bitirir
+    return text
+
+
+def _resolve(base, path):
+    if ":" in path or "\\" in path or path.startswith("/") or not path.endswith(".dart"):
+        raise Unreadable("göreli yol değil")
+    return posixpath.normpath(posixpath.join(posixpath.dirname(base), path))
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--lcov", action="append", default=[])
@@ -116,7 +388,21 @@ def main():
     if diff.returncode != 0:
         print("git diff düştü", file=sys.stderr)
         return 1
-    measured, hit, pct, missing = evaluate(parse_lcov(files), parse_diff(diff.stdout), a.repo, a.min)
+
+    def read(path):
+        # Fark HEAD'e göre alınır; metin de HEAD'den okunur (çalışma ağacındaki değişiklik sonucu etkilemez).
+        r = subprocess.run(["git", "-C", a.repo, "show", f"HEAD:{path}"], capture_output=True)
+        try:
+            return r.stdout.decode("utf-8") if r.returncode == 0 else None
+        except UnicodeDecodeError:
+            return None
+
+    cov = {normalize(k, a.repo): v for k, v in parse_lcov(files).items()}
+    changed = parse_diff(diff.stdout)
+    for f, lib in leave_out(cov, changed, read).items():
+        print(f"  dışarıda bırakıldı (yalnız sabit veri, kapsama kaydı üretmez; kitaplığı koştu: {lib}): {f}")
+        del changed[f]
+    measured, hit, pct, missing = evaluate(cov, changed, a.repo, a.min)
     if pct is None:
         print("değişen ölçülebilir satır yok (lib/ dışı ya da yalnız yorum/üretilmiş dosya) → kapı geçer")
         return 0
