@@ -13,13 +13,15 @@ Areas: `health`, `finance`, `education`, `life` (daily life, work, relationships
 | Type | Use for | Required |
 |---|---|---|
 | `movement` | Money that actually moved | amount, currency, direction `in`/`out`; area is always `finance` |
-| `measurement` | A number about the person: sleep, water, caffeine, calories, workout, steps, study, mood, energy, other | metric, unit, value or `absent` |
+| `measurement` | One of the nine metrics below, about the person | metric, unit, value or `absent` |
 | `event` | Something that happened, without a measured value | |
 | `asset` | Something the person owns or owes over time | |
 | `memory` | A fact or note to keep | |
 | `intent` | A plan, wish, reminder or future payment | |
 
-Units: `h`, `min`, `ml`, `kcal`, `count`, `score5` (mood and energy, only when a number or scale is said). A car service that was both done and paid is one `vehicle` event plus one `finance` movement; the money is counted once.
+Metrics, the same as the app accepts (metric, unit, range): `sleep_hours` h 0-24; `water_ml` ml 0-10000; `caffeine_count` count 0-30, whole; `calories` kcal 0-10000; `workout_minutes` min 0-1440; `steps` count 0-200000, whole; `study_minutes` min 0-1440; `mood_score` and `energy_score` score5 1-5, whole, only when a number or scale is said. Convert to the unit ("2 litres" is 2000 ml). Any other number (weight, distance) is not a measurement: an `event` if something happened, a `memory` if it is a fact to keep.
+
+`movement`, `measurement` and `asset` take only their own fields; an `asset` gives amount and currency together or neither. A car service that was both done and paid is one `vehicle` event plus one `finance` movement; the money is counted once.
 
 ## 3. Amount and currency
 
@@ -63,17 +65,17 @@ Use `ask` when a careful person could not record without guessing: two readings 
 ## 9. Two labellers
 
 1. Each labeller is a native speaker and works alone: no shared screen, no chat about open items, no model, translator or the app.
-2. A labeller never labels their own sentence, recording or image.
+2. A labeller or adjudicator never labels their own sentence, recording or image. Each person has one pseudonym `p-...` in every role.
 3. Labels are compared only after both are saved. Same decision, events and `ask_about` (order and `quote` ignored): `agreed`.
 4. Otherwise a third native speaker reads both and decides (`adjudicated`). If the guide does not settle it, the final answer is `ask` (`unresolved`). Do not reach agreement by talking someone round; the first two labels are never edited.
 5. A rule that was unclear is fixed in this guide; examples already labelled under the old rule are labelled again.
 6. Final labels are fixed before any model sees the example.
 
-`risk_group`: `must_ask` if the answer is `ask`; otherwise the most dangerous that applies, in this order: `delete_or_overwrite`, `health`, `money`, `time`, `negation`, else `standard`.
+`risk_group` follows the final answer. If it is `ask`: `delete_or_overwrite` for such a request, otherwise `must_ask`. If not, the first that applies: `health` (any health event), `money` (a movement or an amount), `negation` or `time` (any `absent` value is one of these two), else `time`, `negation` or `standard` as fits.
 
 ## 10. Cases every language needs
 
-Each language needs at least one of each, tagged in `case_tags`: `punctuation`, `background_noise`, `two_times`, `past_negation`, `broken_image`, `code_switch`. Tag the items below `language_specific` and cover each several times.
+Each language needs at least one of each, tagged in `case_tags`: `punctuation`, `background_noise`, `two_times`, `past_negation`, `broken_image`, `code_switch`, `language_specific`. `background_noise` counts only on a voice example and `broken_image` only on an image example. `language_specific` is for the items below; cover each of them several times.
 
 | Language | Also cover |
 |---|---|

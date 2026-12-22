@@ -8,15 +8,16 @@
   "source": {"origin": "written_by_contributor", "permission_id": "perm-synthetic-1", "collected_on": "2000-01-02"},
   "context": {"captured_at": "2000-01-02T10:00+00:00", "time_zone": "Etc/UTC", "region": "GB"},
   "input": {"text": "SYNTHETIC placeholder, qq 12 xx"},
+  "first_model_run_at": "never",
   "case_tags": [],
   "risk_group": "money",
   "labeller_1": {
-    "labeller_id": "l-a",
+    "labeller_id": "p-labellera",
     "labelled_at": "2000-01-03T10:00Z",
     "answer": {"decision": "record", "events": [{"area": "finance", "type": "movement", "amount_minor": 1200, "currency": "GBP", "direction": "out", "when": {"precision": "day", "date": "2000-01-02"}}]}
   },
   "labeller_2": {
-    "labeller_id": "l-b",
+    "labeller_id": "p-labellerb",
     "labelled_at": "2000-01-03T11:00Z",
     "answer": {"decision": "record", "events": [{"area": "finance", "type": "movement", "amount_minor": 1200, "currency": "GBP", "direction": "out", "when": {"precision": "day", "date": "2000-01-02"}}]}
   },

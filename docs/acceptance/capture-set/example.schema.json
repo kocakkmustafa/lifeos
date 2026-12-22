@@ -3,7 +3,7 @@
   "title": "LifeOS capture acceptance example (L2-089)",
   "type": "object",
   "additionalProperties": false,
-  "required": ["id", "synthetic", "language", "channel", "person_id", "event_family", "source", "context", "input", "risk_group", "labeller_1", "labeller_2", "final"],
+  "required": ["id", "synthetic", "language", "channel", "person_id", "event_family", "source", "context", "input", "risk_group", "labeller_1", "labeller_2", "final", "first_model_run_at"],
   "properties": {
     "id": {"type": "string", "pattern": "^ex-[a-z0-9-]+$"},
     "synthetic": {"type": "boolean"},
@@ -59,12 +59,12 @@
         "answer": {"$ref": "#/$defs/answer"}
       }
     },
-    "first_model_run_at": {"$ref": "#/$defs/instant"}
+    "first_model_run_at": {"type": "string", "pattern": "^(never|\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}Z)$"}
   },
   "$defs": {
     "date": {"type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$"},
     "instant": {"type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}Z$"},
-    "labellerId": {"type": "string", "pattern": "^l-[a-z0-9]+$"},
+    "labellerId": {"type": "string", "pattern": "^p-[a-z0-9]+$"},
     "label": {
       "type": "object",
       "additionalProperties": false,
@@ -92,7 +92,7 @@
       "properties": {
         "area": {"enum": ["health", "finance", "education", "life", "vehicle"]},
         "type": {"enum": ["event", "measurement", "movement", "asset", "memory", "intent"]},
-        "metric": {"enum": ["sleep_hours", "water_ml", "caffeine_count", "calories", "workout_minutes", "steps", "study_minutes", "mood_score", "energy_score", "other"]},
+        "metric": {"enum": ["sleep_hours", "water_ml", "caffeine_count", "calories", "workout_minutes", "steps", "study_minutes", "mood_score", "energy_score"]},
         "value": {"type": "number"},
         "unit": {"type": "string", "minLength": 1},
         "absent": {"type": "boolean"},

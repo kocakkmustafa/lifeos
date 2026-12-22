@@ -14,7 +14,7 @@ The blind set behind roadmap section 4.3: 14 languages, at least 300 examples ea
 
 ## The data stays outside the repository
 
-A set that developers or coding assistants can read is not blind. Keep it in a private folder with named access only. Nothing from it is committed, pasted into a chat or sent to a model before its label is fixed.
+A set that developers or coding assistants can read is not blind. Keep it in a private folder with named access only, outside every git checkout. Nothing from it is committed, pasted into a chat or sent to a model before its label is fixed.
 
 Run from this folder:
 
@@ -24,7 +24,7 @@ python3 check_capture_set.py <data folder> --development-list <dev.json>
 python3 -B -m unittest test_check_capture_set
 ```
 
-`--init` creates `examples/<language>/<channel>.jsonl`, `media/<language>/` and `permissions.json`. `<dev.json>` lists the `person_ids` and `event_families` used in development (start from `templates/development-list.json`). Exit code: 0 complete, 1 violations, 2 no violation but incomplete.
+`--init` creates `examples/<language>/<channel>.jsonl`, `media/<language>/` and `permissions.json`. `<dev.json>` lists the `person_ids` and `event_families` used in development (start from `templates/development-list.json`); while either list is empty or the file is missing, the set is never complete. Every example states `first_model_run_at`: the time, or `never` if no model has seen it. Exit code: 0 complete, 1 violations, 2 no violation but incomplete.
 
 Examples marked `synthetic: true` are checked but never counted. Never clear that mark on a fixture.
 
@@ -32,4 +32,4 @@ Examples marked `synthetic: true` are checked but never counted. Never clear tha
 
 - That a person really wrote, spoke or signed anything, or that two labellers worked apart.
 - That the development list is complete.
-- Near-duplicates by meaning or across languages: it compares character trigrams (similarity 0.8 or more, digit values ignored) with strings of at least 8 characters in `lib`, `test`, `integration_test`, the Rust sources and tests, and Supabase functions. Voice and image are compared through their transcript only.
+- Near-duplicates by meaning or across languages: it compares character trigrams (similarity 0.8 or more, digit values ignored; strings under 8 characters exactly) with each other and with strings in `lib`, `test`, `integration_test`, the Rust sources and tests, and Supabase functions. Voice and image are compared through their transcript only.
