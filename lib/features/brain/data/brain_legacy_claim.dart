@@ -1,5 +1,6 @@
 import 'package:lifeos/core/services/scope_service.dart';
 import 'package:lifeos/core/storage/guest_data_claim.dart';
+import 'package:lifeos/core/storage/guest_legacy_rows.dart';
 import 'package:lifeos/core/storage/hive_service.dart';
 import 'package:lifeos/core/storage/legacy_scope_claim.dart';
 import 'package:lifeos/features/finance/domain/finance_owner_scope.dart';
@@ -47,6 +48,7 @@ abstract final class BrainLegacyClaim {
   /// Production resolver: reads/persists in `app_meta`. [sessionOwnerRef] is
   /// the asking session's owner ref (only its scope matters here).
   static String? resolve(String sessionOwnerRef) {
+    GuestLegacyRows.settleWaiting();
     final scope = sessionOwnerRef.startsWith('acct:')
         ? sessionOwnerRef.substring(5)
         : ScopeService.guestScope;

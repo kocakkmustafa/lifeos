@@ -174,7 +174,7 @@ granted/withdrawn times; **no content**) and checks it on every inference.
 Rules the code and tests hold:
 - The account always comes from the verified session, never from request JSON; the
   body of `PUT` can name only version and scope (extra keys are `400`).
-- Consent is checked before `ai_gateway_reserve`, so a refused request consumes no
+- Consent is checked before and with `ai_gateway_reserve`, so a refused request consumes no
   quota or budget. `ai_gateway_reserve` itself is not redefined by this change.
 - The body's `consentVersion` on `POST` is only an echo; with no record it is not
   consent (negative test). A new consent text version needs a new `PUT`.
@@ -183,32 +183,24 @@ Rules the code and tests hold:
   class names are the record `sensitivity` of LIFE-108; the gateway reads no other
   source of scope. The server derives two things itself: a **floor per task type**
   (LIFE-194, below) and a conservative **reading of the text** (YENI-12,
-  `ai-gateway/data_class.ts`: Turkish and English health/finance terms in the
-  message and the history turns, user and assistant; text and terms are folded
-  first: compatibility forms such as fullwidth letters become ASCII, accents and
-  other combining marks, zero-width and soft-hyphen characters are dropped, and
-  common Cyrillic/Greek look-alike letters read as Latin, so "maas ve borc" and
-  "sаlary" with a Cyrillic "а" are read; terms match from a word start).
-  The text reading is **off by default**: it runs only when the operator sets the
-  Edge secret `AI_TEXT_CLASS_DETECT` to `1` or `true` (any case, surrounding spaces
-  ignored; any other value or none = off, i.e. the task floor and the declaration
-  only, as before; an error reading the switch counts as off).
-  When on, the request needs `normal`, every class of its
-  task's floor, every class found in the text, and the declared class. The
-  client's `sensitivity` and the text reading can only **raise** that set;
-  declaring `normal` (or nothing) does not lower it. A health/finance `ask` sent
-  unlabeled is then refused (`403 consent_required`) unless the record covers the
-  class found; mixed health+finance text needs both. The `403` body is
-  `{"error":"consent_required","missing":["health", ...]}`: class names only,
-  never the text or the matched term. `relationships` and other
-  languages are not read from the text: there the declaration and the floor still
-  decide, and the client contract (LIFE-155/108) must label by the record's
-  class. The term list is a heuristic that catches common cases, **not a
-  guarantee**: words outside the list, terms spelled apart ("s-a-l-a-r-y") or
-  letters outside the look-alike table pass under the floor and the declaration,
-  which stay the real contract. A false positive refuses (safe direction).
+  `ai-gateway/data_class.ts`), always on: health, finance and relationship terms
+  of the app's 14 languages in the message and the history turns, user and
+  assistant. Text and terms are folded first (fullwidth letters, accents, zero-width
+  characters, common Cyrillic/Greek look-alikes). A text in a script the lists do
+  not cover counts as all three classes.
+  The request needs `normal`, every class of its task's floor, every class found
+  in the text, and the declared class. The declaration can only **raise** that set;
+  declaring `normal`, or nothing, does not lower it, and an unknown class name is
+  `400`. The `403` body is `{"error":"consent_required","missing":["health", ...]}`:
+  class names only, never the text or the matched term. The lists are a heuristic
+  that catches common cases, **not a guarantee**: words outside them and terms
+  spelled apart ("s-a-l-a-r-y") pass under the floor and the declaration. A false
+  positive refuses (safe direction).
+- The reservation checks the record once more, in its own transaction
+  (`ai_gateway_reserve_consented`): a withdrawal that lands after the first read
+  leaves no row, no held amount and no provider call.
 - Withdrawal stops the next request, not one already in flight: consent is read
-  before `reserve`, and a provider call may run up to 20 s afterwards.
+  with `reserve`, and a provider call may run up to 20 s afterwards.
 - A client must send `PUT` and `DELETE` one after the other (await the first); the
   server cannot repair a reordered pair (a `DELETE` with no record yet is a no-op).
 - The record is deleted with the account (FK cascade; SQL contract test).
@@ -282,14 +274,37 @@ for 1.6.1 users in between (LIFE-142 decides). The live step is the main account
 one extra class, gets `403 consent_required` on the journal entry screen, the
 Z-Report and the narrative path (the current client does not call `PUT`, sends no
 `sensitivity` and, until LIFE-193, turns every 403 into the paywall). `ask` is not
-affected by the task floor; with the text reading switched on (`AI_TEXT_CLASS_DETECT`,
-default off, YENI-12) an `ask` that carries health/finance terms needs the same
+affected by the task floor, but an `ask` that carries health/finance terms needs the same
 class. The client reads `missing` and opens the contextual consent card on the
-chat, journal entry and Z-Report screens (LIFE-218, merged); the switch is turned
-on as an operator step (H1) once a build with that card has reached users. `GET` reports the granted scope but not the floor, so the 2.0 client has
+chat, journal entry and Z-Report screens (LIFE-218, merged);
+this gateway goes live only once a build with that card has reached users. `GET` reports the granted scope but not the floor, so the 2.0 client has
 to hard-code "extraction = normal + health + finance" in its consent screen (contract
 line to LIFE-155/193). An optional, backward-compatible `taskFloor` field in the `GET`
 answer would remove that duplication; it is not part of this change.
+
+### Consent decisions of every purpose (L2-112)
+
+`consent_record` keeps each decision an account makes on the device: purpose, text
+version, time of the decision, time of arrival; no content. The account writes its
+own through its session. Who decides without an account keeps the record on the
+device only, and signing in later sends none of it. The app repeats the call until it
+arrives; the same decision is stored once. External access is open on the server while
+a grant for today's text has no withdrawal after it, by arrival or by the time of the
+decision; a grant from a device whose clock is far behind can therefore stay closed.
+The gateway does not use these rows: for AI text the `consents` record above decides.
+For health and crash reports they are the record of the decision; no server function
+handles that content.
+
+| Function | Handles content | Consent on the server |
+|---|---|---|
+| `ai-gateway` `POST` | text for the model | `consents` record: version, classes, not withdrawn; read before and with the reservation |
+| `ai-gateway` `GET`, `PUT`, `DELETE` | no | sets or shows the record itself |
+| `mcp` | sealed snapshot, opened per request | `mcp_resolve` answers only while `external_access` is open |
+| `mcp_register`, `mcp_refresh` (RPC) | store the sealed snapshot | `consent_required` unless `external_access` is open |
+| `delete-account`, `apple-asn-v2`, `google-rtdn` | no | none needed: erasure and purchase records |
+
+Rollout: the migration first, then the gateway. The other way round the gateway
+answers `503` and reserves nothing.
 
 Manual records, omitted health fields and row identity remain preserved. Legacy
 local-model (Gemma) files/adapters and user data remain intact; production startup does not initialize

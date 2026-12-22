@@ -28454,6 +28454,108 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Not now'**
   String get smartQuestionDismiss;
+
+  /// Title of the question after sign-in when the guest area has a memory.
+  ///
+  /// In en, this message translates to:
+  /// **'Move the guest memory to your account?'**
+  String get guestMemoryTitle;
+
+  /// Guest memory question: what would move.
+  ///
+  /// In en, this message translates to:
+  /// **'While you used this phone without signing in, LifeOS built a memory in the guest area: notes from your entries, the links between them, and facts and insights about you.'**
+  String get guestMemoryWhat;
+
+  /// Guest memory question: how many entries can move.
+  ///
+  /// In en, this message translates to:
+  /// **'Entries that can move: {count}'**
+  String guestMemoryCount(int count);
+
+  /// Guest memory question and result: how many entries stay in the guest area even after a yes.
+  ///
+  /// In en, this message translates to:
+  /// **'Staying in the guest area, because your account has its own entry for the same thing or its memory is full: {count}.'**
+  String guestMemoryStaying(int count);
+
+  /// Guest memory question: target when the account has no e-mail address.
+  ///
+  /// In en, this message translates to:
+  /// **'To: this account'**
+  String get guestMemoryToThisAccount;
+
+  /// Guest memory question: target account; {account} is its e-mail address.
+  ///
+  /// In en, this message translates to:
+  /// **'To: {account}'**
+  String guestMemoryToAccount(String account);
+
+  /// Guest memory question: what moving means.
+  ///
+  /// In en, this message translates to:
+  /// **'If you move them, they belong only to this account and leave the guest area. This can’t be undone.'**
+  String get guestMemoryYesMeans;
+
+  /// Guest memory question: what saying no means; {screen} is the name of the memory row in Settings.
+  ///
+  /// In en, this message translates to:
+  /// **'If you keep them separate, nothing changes. You can still move them later in Settings, under “{screen}”.'**
+  String guestMemoryNoMeans(String screen);
+
+  /// Guest memory question: money records never move.
+  ///
+  /// In en, this message translates to:
+  /// **'Money records stay in the guest area either way. Facts about money in the memory move with it.'**
+  String get guestMemoryMoneyStays;
+
+  /// Guest memory question: the guest area's other records were already taken over by this account.
+  ///
+  /// In en, this message translates to:
+  /// **'If the guest area had a profile, journal or health entries, they already belong to this account.'**
+  String get guestMemoryRecordsHere;
+
+  /// Guest memory question: the guest area's other records are not part of this account.
+  ///
+  /// In en, this message translates to:
+  /// **'The guest area’s profile, journal and health entries stay in the guest area.'**
+  String get guestMemoryRecordsStay;
+
+  /// Guest memory question: button that leaves everything where it is.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep separate'**
+  String get guestMemoryKeep;
+
+  /// Guest memory question and memory screen: button that moves the memory.
+  ///
+  /// In en, this message translates to:
+  /// **'Move to my account'**
+  String get guestMemoryMove;
+
+  /// Shown after the guest memory has moved.
+  ///
+  /// In en, this message translates to:
+  /// **'The guest memory is now in your account.'**
+  String get guestMemoryMoved;
+
+  /// Shown when the move was interrupted; the app finishes it by itself.
+  ///
+  /// In en, this message translates to:
+  /// **'The move isn’t finished yet. LifeOS will complete it by itself.'**
+  String get guestMemoryUnfinished;
+
+  /// Shown when the move could not start.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing was moved. You can try again in Settings.'**
+  String get guestMemoryNotMoved;
+
+  /// Title of the card on the memory screen while the guest memory can still move.
+  ///
+  /// In en, this message translates to:
+  /// **'Memory in the guest area'**
+  String get guestMemoryCardTitle;
 }
 
 class _AppLocalizationsDelegate

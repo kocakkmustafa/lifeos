@@ -16130,4 +16130,70 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get smartQuestionDismiss => 'Şimdi değil';
+
+  @override
+  String get guestMemoryTitle => 'Misafir hafızası hesabına taşınsın mı?';
+
+  @override
+  String get guestMemoryWhat =>
+      'Bu telefonu giriş yapmadan kullanırken LifeOS misafir alanında bir hafıza oluşturdu: kayıtlarından çıkan notlar, aralarındaki bağlantılar, seninle ilgili gerçekler ve içgörüler.';
+
+  @override
+  String guestMemoryCount(int count) {
+    return 'Taşınabilecek kayıt: $count';
+  }
+
+  @override
+  String guestMemoryStaying(int count) {
+    return 'Hesabında aynı şey için ayrı bir kayıt olduğu ya da hesabının hafızası dolu olduğu için misafir alanında kalan kayıt: $count.';
+  }
+
+  @override
+  String get guestMemoryToThisAccount => 'Hedef: bu hesap';
+
+  @override
+  String guestMemoryToAccount(String account) {
+    return 'Hedef: $account';
+  }
+
+  @override
+  String get guestMemoryYesMeans =>
+      'Taşırsan yalnız bu hesaba ait olurlar ve misafir alanından çıkarlar. Bu işlem geri alınamaz.';
+
+  @override
+  String guestMemoryNoMeans(String screen) {
+    return 'Ayrı tutarsan hiçbir şey değişmez. İstersen sonra Ayarlar’daki “$screen” bölümünden taşıyabilirsin.';
+  }
+
+  @override
+  String get guestMemoryMoneyStays =>
+      'Para kayıtları her durumda misafir alanında kalır. Hafızada yer alan, parayla ilgili bilgiler de hafızayla birlikte taşınır.';
+
+  @override
+  String get guestMemoryRecordsHere =>
+      'Misafir alanında profil, günlük ya da sağlık kaydı vardıysa bunlar zaten bu hesaba ait.';
+
+  @override
+  String get guestMemoryRecordsStay =>
+      'Misafir alanındaki profil, günlük ve sağlık kayıtları misafir alanında kalır.';
+
+  @override
+  String get guestMemoryKeep => 'Ayrı tut';
+
+  @override
+  String get guestMemoryMove => 'Hesabıma taşı';
+
+  @override
+  String get guestMemoryMoved => 'Misafir hafızası artık hesabında.';
+
+  @override
+  String get guestMemoryUnfinished =>
+      'Taşıma henüz bitmedi. LifeOS bunu kendiliğinden tamamlayacak.';
+
+  @override
+  String get guestMemoryNotMoved =>
+      'Hiçbir şey taşınmadı. Ayarlar’dan yeniden deneyebilirsin.';
+
+  @override
+  String get guestMemoryCardTitle => 'Misafir alanındaki hafıza';
 }

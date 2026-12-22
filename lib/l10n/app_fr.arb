@@ -6805,5 +6805,22 @@
   "smartQuestionShift": "« {metric} » semble différent de d'habitude aujourd'hui. Une note peut être ajoutée dans le chat.",
   "smartQuestionGap": "Rien de noté aujourd'hui pour « {metric} », contrairement à la plupart des jours. Cela peut s'ajouter dans le chat.",
   "smartQuestionAnswer": "Ouvrir le chat",
-  "smartQuestionDismiss": "Pas maintenant"
+  "smartQuestionDismiss": "Pas maintenant",
+  "guestMemoryTitle": "Déplacer la mémoire de l’espace invité vers votre compte ?",
+  "guestMemoryWhat": "Pendant que vous utilisiez ce téléphone sans vous connecter, LifeOS a constitué une mémoire dans l’espace invité : des notes issues de vos saisies, les liens entre elles, ainsi que des informations et des observations sur vous.",
+  "guestMemoryCount": "Éléments pouvant être déplacés : {count}",
+  "guestMemoryStaying": "Éléments qui restent dans l’espace invité, car votre compte a déjà les siens pour la même chose ou sa mémoire est pleine : {count}.",
+  "guestMemoryToThisAccount": "Vers : ce compte",
+  "guestMemoryToAccount": "Vers : {account}",
+  "guestMemoryYesMeans": "Si vous les déplacez, ils n’appartiennent plus qu’à ce compte et quittent l’espace invité. Cette action est irréversible.",
+  "guestMemoryNoMeans": "Si vous les gardez séparés, rien ne change. Vous pourrez les déplacer plus tard dans les Réglages, sous « {screen} ».",
+  "guestMemoryMoneyStays": "Les données d’argent restent dans l’espace invité dans tous les cas. Les informations sur l’argent gardées en mémoire sont déplacées avec elle.",
+  "guestMemoryRecordsHere": "Si l’espace invité contenait un profil, un journal ou des données de santé, ils appartiennent déjà à ce compte.",
+  "guestMemoryRecordsStay": "Le profil, le journal et les données de santé de l’espace invité y restent.",
+  "guestMemoryKeep": "Garder séparés",
+  "guestMemoryMove": "Déplacer vers mon compte",
+  "guestMemoryMoved": "La mémoire de l’espace invité est maintenant dans votre compte.",
+  "guestMemoryUnfinished": "Le déplacement n’est pas encore terminé. LifeOS le terminera tout seul.",
+  "guestMemoryNotMoved": "Rien n’a été déplacé. Vous pouvez réessayer dans les Réglages.",
+  "guestMemoryCardTitle": "Mémoire de l’espace invité"
 }

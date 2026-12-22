@@ -16253,4 +16253,70 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get smartQuestionDismiss => 'Nanti saja';
+
+  @override
+  String get guestMemoryTitle => 'Pindahkan memori area tamu ke akun Anda?';
+
+  @override
+  String get guestMemoryWhat =>
+      'Saat Anda memakai ponsel ini tanpa masuk, LifeOS membuat memori di area tamu: catatan dari entri Anda, hubungan di antaranya, serta fakta dan wawasan tentang Anda.';
+
+  @override
+  String guestMemoryCount(int count) {
+    return 'Entri yang dapat dipindahkan: $count';
+  }
+
+  @override
+  String guestMemoryStaying(int count) {
+    return 'Entri yang tetap di area tamu karena akun Anda sudah punya entri sendiri untuk hal yang sama atau memorinya penuh: $count.';
+  }
+
+  @override
+  String get guestMemoryToThisAccount => 'Tujuan: akun ini';
+
+  @override
+  String guestMemoryToAccount(String account) {
+    return 'Tujuan: $account';
+  }
+
+  @override
+  String get guestMemoryYesMeans =>
+      'Jika dipindahkan, semuanya hanya menjadi milik akun ini dan keluar dari area tamu. Tindakan ini tidak dapat dibatalkan.';
+
+  @override
+  String guestMemoryNoMeans(String screen) {
+    return 'Jika tetap dipisahkan, tidak ada yang berubah. Anda dapat memindahkannya nanti di Pengaturan, pada “$screen”.';
+  }
+
+  @override
+  String get guestMemoryMoneyStays =>
+      'Catatan uang tetap berada di area tamu, apa pun pilihan Anda. Fakta tentang uang di dalam memori ikut dipindahkan.';
+
+  @override
+  String get guestMemoryRecordsHere =>
+      'Jika area tamu memiliki profil, jurnal, atau entri kesehatan, semuanya sudah menjadi milik akun ini.';
+
+  @override
+  String get guestMemoryRecordsStay =>
+      'Profil, jurnal, dan entri kesehatan area tamu tetap berada di area tamu.';
+
+  @override
+  String get guestMemoryKeep => 'Biarkan terpisah';
+
+  @override
+  String get guestMemoryMove => 'Pindahkan ke akun saya';
+
+  @override
+  String get guestMemoryMoved => 'Memori area tamu kini ada di akun Anda.';
+
+  @override
+  String get guestMemoryUnfinished =>
+      'Pemindahan belum selesai. LifeOS akan menyelesaikannya sendiri.';
+
+  @override
+  String get guestMemoryNotMoved =>
+      'Tidak ada yang dipindahkan. Anda dapat mencoba lagi di Pengaturan.';
+
+  @override
+  String get guestMemoryCardTitle => 'Memori di area tamu';
 }

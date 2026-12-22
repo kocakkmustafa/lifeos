@@ -6805,5 +6805,22 @@
   "smartQuestionShift": "今天的“{metric}”和平时不太一样。可以在聊天中补充一条备注。",
   "smartQuestionGap": "你大多数天都会记录“{metric}”，今天还没有。可以在聊天中补上。",
   "smartQuestionAnswer": "打开聊天",
-  "smartQuestionDismiss": "暂时不用"
+  "smartQuestionDismiss": "暂时不用",
+  "guestMemoryTitle": "要把访客区域的记忆移到你的账户吗？",
+  "guestMemoryWhat": "在你未登录使用这部手机期间，LifeOS 在访客区域建立了记忆：来自你记录的笔记、它们之间的关联，以及关于你的信息和洞察。",
+  "guestMemoryCount": "可移动的条目：{count} 条",
+  "guestMemoryStaying": "因你的账户中已有同一事项的记录或账户记忆已满而留在访客区域的条目：{count} 条。",
+  "guestMemoryToThisAccount": "移到：此账户",
+  "guestMemoryToAccount": "移到：{account}",
+  "guestMemoryYesMeans": "移动后，它们只属于此账户，并从访客区域移除。此操作无法撤销。",
+  "guestMemoryNoMeans": "如果保持分开，一切不变。你以后可以在设置的“{screen}”中移动。",
+  "guestMemoryMoneyStays": "无论如何选择，财务记录都会留在访客区域。记忆中关于钱的信息会随记忆一起移动。",
+  "guestMemoryRecordsHere": "如果访客区域曾有个人资料、日记或健康记录，它们已经属于此账户。",
+  "guestMemoryRecordsStay": "访客区域的个人资料、日记和健康记录会留在访客区域。",
+  "guestMemoryKeep": "保持分开",
+  "guestMemoryMove": "移到我的账户",
+  "guestMemoryMoved": "访客区域的记忆现在已在你的账户中。",
+  "guestMemoryUnfinished": "移动尚未完成。LifeOS 会自动完成。",
+  "guestMemoryNotMoved": "没有移动任何内容。你可以在设置中重试。",
+  "guestMemoryCardTitle": "访客区域的记忆"
 }

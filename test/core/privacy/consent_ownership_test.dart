@@ -11,6 +11,7 @@ import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:lifeos/core/privacy/ai_gateway_consent_remote.dart';
+import 'package:lifeos/core/privacy/consent_process_memory.dart';
 import 'package:lifeos/core/privacy/consent_providers.dart';
 import 'package:lifeos/core/privacy/consent_service.dart';
 import 'package:lifeos/core/privacy/consent_store.dart';
@@ -296,6 +297,94 @@ void main() {
       expect(store.readSyncedScope(a), 'normal');
     });
 
+    test('kapalı depoda yanıtsız kalan DELETE sonradan işlenebilir: depo '
+        'açılınca verilen izin bir kez daha yazılır', () async {
+      final s = make(store);
+      await s.grant(r1, source: 's');
+      await closeBox();
+      remote.failures.add(const ConsentRemoteOutcomeUnknown());
+      await s.withdraw(r1, source: 's');
+      await openBox();
+      expect((await s.grant(r1, source: 's')).outcome, ConsentOutcome.done);
+      remote.calls.clear();
+      now = t0.add(const Duration(minutes: 11));
+      expect(await s.retryPending(), isTrue);
+      expect(remote.calls, ['PUT $a normal']);
+      expect(await s.retryPending(), isTrue);
+      expect(remote.calls, hasLength(1), reason: 'yalnız bir kez');
+    });
+
+    test('kapalı depoda açıkça reddedilen DELETE fazladan istek '
+        'doğurmaz', () async {
+      final s = make(store);
+      await s.grant(r1, source: 's');
+      await closeBox();
+      remote.failures.add(StateError('401'));
+      await s.withdraw(r1, source: 's');
+      await openBox();
+      await s.grant(r1, source: 's');
+      remote.calls.clear();
+      now = t0.add(const Duration(minutes: 11));
+      expect(await s.retryPending(), isTrue);
+      expect(remote.calls, isEmpty);
+    });
+
+    test('tam cihaz silmesinden sonra hesap kimliği bellekte kalmaz; yoldaki '
+        'istek de geri yazmaz', () async {
+      final s = make(store);
+      await s.grant(r1, source: 's');
+      await closeBox();
+      await s.withdraw(r1, source: 's');
+      expect(ConsentProcessMemory.accounts, {a});
+      remote.gate = Completer<void>();
+      final running = s.retryPending();
+      await Future<void>.delayed(const Duration(milliseconds: 10));
+      SecureSettingsConsentStore.forgetPendingAfterErasure();
+      expect(ConsentProcessMemory.accounts, isEmpty);
+      remote.gate!.complete();
+      await running;
+      expect(ConsentProcessMemory.accounts, isEmpty);
+    });
+
+    test('kapalı depoda yoldaki DELETE, bu arada silinen hesabın kimliğini '
+        'belleğe geri yazmaz', () async {
+      final s = make(store);
+      await s.grant(r1, source: 's');
+      await closeBox();
+      remote.gate = Completer<void>();
+      final withdraw = s.withdraw(r1, source: 's');
+      await Future<void>.delayed(const Duration(milliseconds: 20));
+      expect(remote.calls.last, 'DELETE $a');
+      await openBox();
+      expect(await s.purgeAccount(a), isTrue);
+      expect(ConsentProcessMemory.accounts, isEmpty);
+      remote.gate!.complete();
+      await withdraw;
+      expect(ConsentProcessMemory.accounts, isEmpty);
+      expect(store.knownAccounts(), isNot(contains(a)));
+    });
+
+    test('hesap silme süren bir yazımla karşılaşır: silinen hesabın izi geri '
+        'gelmez, öteki hesabınki kaybolmaz', () async {
+      await store.writeSyncedScope(a, 'normal');
+      final gate = Completer<void>();
+      var first = true;
+      SecureSettingsConsentStore.secureWriter = (key, value) async {
+        if (key == SecureSettingsConsentStore.syncedKey && first) {
+          first = false;
+          await gate.future;
+        }
+        await HiveService.writeSecureSetting(key, value);
+      };
+      final write = store.writeSyncedScope(b, '?');
+      final purge = store.purgeAccount(a);
+      await Future<void>.delayed(const Duration(milliseconds: 20));
+      gate.complete();
+      expect(await Future.wait([write, purge]), [isTrue, isTrue]);
+      expect(store.readSyncedScope(a), isNull);
+      expect(store.readSyncedScope(b), '?');
+    });
+
     group('R3 yerel bayrağı', () {
       setUp(() async {
         CrashReportingRuntime.debugReset();
@@ -404,8 +493,8 @@ void main() {
     expect(store.read().isGranted(r3, accountId: b), isFalse);
   });
 
-  test('ayar anahtarı son isteği gösterir: hızlı ikinci dokunuş '
-      '"kapat" olur', () async {
+  test('ayar anahtarı yalnız kayıtlı durumu gösterir: kayıt sürerken ikinci '
+      'dokunuş isteği geri alır', () async {
     final gate = Completer<void>();
     final store = _SlowStore(gate.future)..slow = true;
     final container = ProviderContainer(
@@ -420,11 +509,38 @@ void main() {
         .read(crashReportingEnabledProvider.notifier)
         .setEnabled(!container.read(crashReportingEnabledProvider));
     final one = tap();
+    expect(
+      container.read(crashReportingEnabledProvider),
+      isFalse,
+      reason: 'henüz saklanmadı',
+    );
     final two = tap();
     gate.complete();
     await Future.wait([one, two]);
     expect(store.read().status(r3, accountId: a), ConsentStatus.withdrawn);
     expect(container.read(crashReportingEnabledProvider), isFalse);
+  });
+
+  test('ayar anahtarı: art arda gelen "kapat" hiçbir zaman izne '
+      'dönmez', () async {
+    final gate = Completer<void>();
+    final store = _SlowStore(gate.future);
+    final container = ProviderContainer(
+      overrides: [
+        consentAccountIdProvider.overrideWith((ref) => account),
+        consentServiceProvider.overrideWithValue(make(store)),
+      ],
+    );
+    addTearDown(container.dispose);
+    await make(store).grant(r3, source: 's');
+    store.slow = true;
+    final toggle = container.read(crashReportingEnabledProvider.notifier);
+    toggle.state = true;
+    final all = [toggle.setEnabled(false), toggle.setEnabled(false)];
+    gate.complete();
+    await Future.wait(all);
+    expect(store.read().status(r3, accountId: a), ConsentStatus.withdrawn);
+    expect(store.read().history(r3, accountId: a), hasLength(2));
   });
 
   group('iki hızlı dokunuş: R1 kapsamı', () {

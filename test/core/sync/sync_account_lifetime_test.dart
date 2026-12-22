@@ -23,7 +23,9 @@ import 'package:lifeos/core/sync/encrypted_sync_repository.dart';
 import 'package:lifeos/core/sync/resync_backup_restore.dart';
 import 'package:lifeos/core/sync/sync_offline_guard.dart';
 import 'package:lifeos/core/storage/backup_lifecycle.dart';
+import 'package:lifeos/core/storage/erased_record_copies.dart';
 import 'package:lifeos/core/storage/hive_service.dart';
+import 'package:lifeos/core/storage/resync_backup_store.dart';
 import 'package:lifeos/data/database/app_database.dart';
 import 'package:lifeos/data/repositories/aes_gcm_inverse_cipher.dart';
 import 'package:lifeos/data/repositories/drift_write_journal_store.dart';
@@ -1237,6 +1239,44 @@ void main() {
       );
     });
   }
+
+  test('yeniden eşitleme sürerken kalıcı silinen kaydın kopyası yedeğe geri '
+      'yazılmaz', () async {
+    heldTable = 'none';
+    release.complete();
+    final entry = TrackerEntryDto.fromRow(remoteEntry()).toLocal().toMap();
+    for (final id in ['e-gone', 'e-stay']) {
+      await HiveService.writeTrackerEntry(id, {...entry, 'id': id});
+    }
+    final inner = responder;
+    var erased = false;
+    // Sondaki eşitleme kopyayı yeniden temizler: her yazım tek tek izlenir.
+    final written = <String>[];
+    StreamSubscription<BoxEvent>? watch;
+    addTearDown(() => watch?.cancel());
+    responder = (request) async {
+      if (!erased && request.url.pathSegments.last == kEncryptedSyncTable) {
+        erased = true;
+        expect(jsonEncode(ResyncBackupStore.read()), contains('e-gone'));
+        await HiveService.writePermanentErasures({'e-gone': 'entry'});
+        await ErasedRecordCopies.purge();
+        expect(jsonEncode(ResyncBackupStore.read()), isNot(contains('e-gone')));
+        await pumpEventQueue();
+        watch = Hive.box<dynamic>(
+          ResyncBackupStore.boxName,
+        ).watch().listen((event) => written.add(jsonEncode(event.value)));
+      }
+      return inner(request);
+    };
+    expect(await SyncService.resync(), isNotNull);
+    expect(erased, isTrue);
+    await pumpEventQueue();
+    expect(written, isNotEmpty);
+    expect(written.join(), isNot(contains('e-gone')));
+    final backup = jsonEncode(ResyncBackupStore.read());
+    expect(backup, contains('e-stay'));
+    expect(backup, isNot(contains('e-gone')));
+  });
 }
 
 class _HookedJournal extends DriftWriteJournalStore {

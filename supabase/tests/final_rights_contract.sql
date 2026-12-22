@@ -46,6 +46,9 @@ columns public.sync_pairing_sessions service_role=r (approved_at,consumed_at,exp
 columns public.sync_recovery_wrappers authenticated=a (generation,key_version,locator_b64,rotation_proof_b64,rotation_verifier_b64,user_id,wrapper_b64,wrapper_version)
 function ai_gateway_private.actual_usage_cost(jsonb,integer,integer) caller-rights service_role
 function ai_gateway_private.bump_policy_version() caller-rights
+function ai_gateway_private.consent_active(uuid,text) caller-rights
+function ai_gateway_private.consent_is_current(text,text,integer) caller-rights
+function ai_gateway_private.consent_lock(uuid) caller-rights
 function ai_gateway_private.estimated_reserve(jsonb,integer) caller-rights service_role
 function public.ai_gateway_admission_stopped() caller-rights service_role
 function public.ai_gateway_consent_grant(uuid,uuid,text,text[]) caller-rights service_role
@@ -58,10 +61,12 @@ function public.ai_gateway_purge_expired_requests(interval,integer) caller-right
 function public.ai_gateway_quarantine(uuid,uuid,uuid,uuid) caller-rights service_role
 function public.ai_gateway_reconcile(uuid,uuid,uuid,jsonb) caller-rights service_role
 function public.ai_gateway_reserve(uuid,uuid,uuid,text,uuid,text) caller-rights service_role
+function public.ai_gateway_reserve_consented(uuid,uuid,uuid,text,uuid,text,text,text[]) caller-rights service_role
 function public.ai_gateway_review_status(uuid) caller-rights service_role
 function public.ai_gateway_settle(uuid,uuid,uuid,bigint,text) caller-rights service_role
 function public.ai_gateway_settle_usage(uuid,uuid,uuid,jsonb) caller-rights service_role
 function public.ai_gateway_uncertain_review_queue() caller-rights service_role
+function public.consent_record(uuid,jsonb) owner-rights authenticated
 function public.consume_household_invitation(text) owner-rights authenticated service_role
 function public.delete_account_cleanup_step(uuid,text) owner-rights service_role
 function public.encrypted_sync_records_forbid_user_id_change() caller-rights anon authenticated service_role
@@ -163,7 +168,9 @@ role service_role BYPASSRLS
 schema ai_gateway_private service_role=U
 schema mcp_private service_role=U
 schema public anon=U authenticated=U service_role=U
+sequence ai_gateway_private.consent_decisions_id_seq
 sequence mcp_private.access_log_id_seq
+table ai_gateway_private.consent_decisions
 table ai_gateway_private.consents service_role=raw
 table ai_gateway_private.manual_reviews service_role=ra
 table ai_gateway_private.policy service_role=r

@@ -23,6 +23,8 @@ import 'package:lifeos/core/services/scope_service.dart';
 import 'package:lifeos/core/services/app_health_logger.dart';
 import 'package:lifeos/core/storage/backup_exclusion.dart';
 import 'package:lifeos/core/storage/backup_lifecycle.dart';
+import 'package:lifeos/core/services/auth_service.dart';
+import 'package:lifeos/core/storage/guest_legacy_rows.dart';
 import 'package:lifeos/core/services/connectivity_service.dart';
 import 'package:lifeos/core/services/home_widget_service.dart';
 import 'package:lifeos/core/services/memory_facts_service.dart';
@@ -135,6 +137,8 @@ Future<void> main() async {
 
     // ── Init local storage (Deferred to BootScreen) ──
     // ── Init Supabase (deferred to prevent blocking cold start) ──
+    // Only the stored session is read here; its first request waits until
+    // the consent records were read (StartNetworkGate, L2-024).
     unawaited(
       Future(() async {
         if (!kE2E) {
@@ -271,6 +275,11 @@ Future<void> main() async {
     container
         .read(performanceLoggerProvider.notifier)
         .logDuration('Bootstrap before runApp', initDuration);
+
+    // L2-022: before anybody can sign in.
+    GuestLegacyRows.listen(
+      authEvents: container.read(authServiceProvider).onAuthStateChange,
+    );
 
     StartupTracker.mark('T4: before runApp');
     runApp(

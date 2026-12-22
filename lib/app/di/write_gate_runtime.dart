@@ -120,9 +120,9 @@ Future<WriteGateStartupResult?> startWriteGateRuntime(
     // olabilir: aynı kilit kümesi `writeGateLock` sıralar).
     TrackerEntryGateWriter.executor = rt.executor;
     RecordErasureHook.handler = (id) async {
-      await rt.journal.eraseInverseForRecord(id);
+      await rt.journal.eraseRecordTrace(id);
     };
-    RecordErasureHook.pendingFilter = rt.journal.recordIdsWithInverse;
+    RecordErasureHook.pendingFilter = rt.journal.recordIdsInJournal;
     RecordErasureHook.locker = recordEraseLocker;
     RecordWriteLock.locker = recordEraseLocker;
     final r = await runWriteGateStartup(

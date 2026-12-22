@@ -13,6 +13,7 @@ import 'package:lifeos/domain/ai/memory_fact.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/features/settings/appearance_preferences.dart'
     show lifeSwitchTheme;
+import 'package:lifeos/features/settings/guest_memory_question.dart';
 import 'package:lifeos/shared/design/life_kit.dart';
 import 'package:lifeos/shared/design/life_strings.dart';
 import 'package:lifeos/shared/design/life_strings_ben_a.dart';
@@ -167,6 +168,7 @@ class _MemoryFactsScreenState extends ConsumerState<MemoryFactsScreen> {
             ),
           ),
           const SizedBox(height: 16),
+          const GuestMemoryCard(),
 
           // Composer
           Row(

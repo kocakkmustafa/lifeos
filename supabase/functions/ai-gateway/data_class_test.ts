@@ -42,14 +42,9 @@ const policy: Policy = {
   total_budget_nano_usd: 10000,
 };
 
-// `detect` is the AI_TEXT_CLASS_DETECT switch as the port reports it.
-function fixture(scope: string[], detect: boolean | "throws" = true) {
+function fixture(scope: string[]) {
   const state = { calls: 0, reserves: 0, consentReads: 0 };
   const deps: Dependencies = {
-    classDetect: () => {
-      if (detect === "throws") throw new Error("env");
-      return detect;
-    },
     authenticate: () => Promise.resolve({ userId: user, sessionId: session }),
     policy: () => Promise.resolve({ ...policy }),
     provider: () => ({
@@ -90,18 +85,14 @@ function fixture(scope: string[], detect: boolean | "throws" = true) {
   return { deps, state, request };
 }
 
-async function post(
-  scope: string[],
-  patch: Record<string, unknown>,
-  detect: boolean | "throws" = true,
-) {
-  const f = fixture(scope, detect);
+async function post(scope: string[], patch: Record<string, unknown>) {
+  const f = fixture(scope);
   const res = await createAiGateway(f.deps)(f.request(patch));
   const body = await res.json().catch(() => null);
   return { status: res.status, state: f.state, body };
 }
 
-Deno.test("detectClasses reads health and finance, and only those", () => {
+Deno.test("detectClasses reads health and finance", () => {
   assert(detectClasses(["bugün 2200 kalori yedim"]).join() === "health");
   assert(detectClasses(["Maaş ve fatura için bütçe"]).join() === "finance");
   assert(
@@ -174,28 +165,6 @@ Deno.test("an out-of-contract task is refused before consent, quota or provider"
 Deno.test("a narrow in-contract task with plain text passes under the base grant", async () => {
   const r = await post(["normal"], { text: "what should I cook tonight?" });
   assert(r.status !== 403 && r.state.reserves === 1, `status ${r.status}`);
-});
-
-Deno.test("switch off (default): today's behaviour exactly, health text passes under normal", async () => {
-  for (const detect of [false, "throws"] as const) {
-    const r = await post(["normal"], {
-      text: "maaşım düştü, uyku düzenim bozuldu",
-    }, detect);
-    assert(r.status !== 403 && r.state.reserves === 1, `detect ${detect}`);
-  }
-  // No port at all (a deployment that never sets it) is off as well.
-  const f = fixture(["normal"]);
-  delete f.deps.classDetect;
-  const res = await createAiGateway(f.deps)(
-    f.request({ text: "uyku düzenim neden kötü?" }),
-  );
-  await res.body?.cancel();
-  assert(res.status !== 403 && f.state.reserves === 1, "no port");
-  // The declaration and the task floor still hold with the switch off.
-  const declared = await post(["normal"], { sensitivity: "health" }, false);
-  assert(declared.status === 403, "declaration");
-  const floor = await post(["normal"], { task: "journal_extract" }, false);
-  assert(floor.status === 403, "floor");
 });
 
 Deno.test("the 403 body names the missing classes only, never the text", async () => {
@@ -285,43 +254,6 @@ Deno.test("Unicode tricks do not hide a term", () => {
   }
 });
 
-Deno.test("the switch value: only 1 or true (any case, trimmed) is on", async () => {
-  const { switchOn } = await import("./data_class.ts");
-  for (const on of ["1", "true", "TRUE", " true ", "True"]) {
-    assert(switchOn(on), `on ${JSON.stringify(on)}`);
-  }
-  for (const off of [undefined, "", "0", "false", "yes", "on", "2", "tru"]) {
-    assert(!switchOn(off), `off ${JSON.stringify(off)}`);
-  }
-});
-
-Deno.test("switch off: the 403 body follows declaration and floor exactly, no-store", async () => {
-  for (
-    const [patch, missing] of [
-      [{ sensitivity: "health" }, '["health"]'],
-      [{ task: "journal_extract" }, '["health","finance"]'],
-      [{ text: "maaşım düştü, uyku düzenim bozuldu" }, null],
-    ] as const
-  ) {
-    const f = fixture(["normal"], false);
-    const res = await createAiGateway(f.deps)(f.request({ ...patch }));
-    if (missing === null) {
-      await res.body?.cancel();
-      assert(res.status !== 403 && f.state.reserves === 1, "text not read");
-      continue;
-    }
-    assert(res.status === 403, `status ${res.status}`);
-    assert(res.headers.get("cache-control") === "no-store", "no-store");
-    const body = await res.json();
-    assert(
-      JSON.stringify(body) ===
-        `{"error":"consent_required","missing":${missing}}`,
-      JSON.stringify(body),
-    );
-    assert(f.state.reserves === 0 && f.state.calls === 0, "cost");
-  }
-});
-
 Deno.test("a withdrawn record (granted false) lists every needed class, even scoped ones", async () => {
   const f = fixture(["normal", "health", "finance"]);
   const res = await createAiGateway({
@@ -358,7 +290,7 @@ Deno.test("a term only in a history turn raises the need", async () => {
   assert(JSON.stringify(r.body.missing) === '["health"]', "history");
 });
 
-Deno.test("with the switch on, an unreadable consent record still fails closed with 503", async () => {
+Deno.test("an unreadable consent record still fails closed with 503", async () => {
   const f = fixture(["normal"]);
   const res = await createAiGateway({
     ...f.deps,
@@ -383,9 +315,113 @@ Deno.test("declaration and text reading add up: declared health + finance text n
   assert(JSON.stringify(self.body.missing) === '["finance"]', "self");
 });
 
-Deno.test("with the switch on, an extraction task keeps its floor on plain text", async () => {
+Deno.test("an extraction task keeps its floor on plain text", async () => {
   for (const task of ["journal_extract", "metrics_extract"]) {
     const r = await post(["normal"], { task, text: "a quiet walk" });
     assert(r.status === 403 && r.state.reserves === 0, `${task} ${r.status}`);
   }
+});
+
+Deno.test("no operator setting turns the reading off", async () => {
+  const f = fixture(["normal"]);
+  const deps = { ...f.deps, classDetect: () => false };
+  const res = await createAiGateway(deps)(
+    f.request({ text: "uyku düzenim neden kötü?" }),
+  );
+  await res.body?.cancel();
+  assert(res.status === 403 && f.state.reserves === 0, `${res.status}`);
+});
+
+Deno.test("each app language is read, every class", () => {
+  const cases: [string, string][] = [
+    ["Ich schlafe schlecht, mein Gehalt sinkt, Scheidung", "all"],
+    ["mon sommeil, mon salaire et mon mari", "all"],
+    ["duermo mal, tengo dolor; mi sueldo; mi esposa", "all"],
+    ["minha saúde, meu dinheiro, minha namorada", "all"],
+    ["il sonno, lo stipendio, mia moglie", "all"],
+    ["byłem u lekarza, wynagrodzenie, rozwód", "all"],
+    ["susah tidur, gaji saya, suami saya", "all"],
+    ["睡眠不足、給料、離婚", "all"],
+    ["最近失眠，工资太低，我老婆", "all"],
+    ["요즘 불면이고 월급이 적고 남편이", "all"],
+    ["नींद नहीं आती, वेतन कम है, मेरी पत्नी", "all"],
+    ["uykum yok, maaşım az, eşimle konuştum", "all"],
+    ["bad sleep, low salary, my husband", "all"],
+    ["pregnant, no money, my wife", "all"],
+    ["hamileyim, param yok, eşimle konuştum", "all"],
+  ];
+  for (const [text] of cases) {
+    assert(
+      detectClasses([text]).join() === "health,finance,relationships",
+      `${text} -> ${detectClasses([text]).join()}`,
+    );
+  }
+  for (
+    const plain of [
+      "kocaman bir ev",
+      "大丈夫です、明日の予定を教えて",
+      "Was koche ich heute Abend?",
+      "Que faire ce soir ?",
+      "¿Qué cocino esta noche?",
+      "Co dziś ugotować?",
+      "오늘 저녁 뭐 먹지",
+      "आज पास के पार्क में क्या करूँ",
+      "I will be depending on the weather",
+    ]
+  ) {
+    assert(
+      detectClasses([plain]).length === 0,
+      `${plain} -> ${detectClasses([plain]).join()}`,
+    );
+  }
+});
+
+Deno.test("a script the server cannot read counts as every class", async () => {
+  for (const text of ["сплю плохо", "نومي سيء", "ο ύπνος μου"]) {
+    const r = await post(["normal"], { text, sensitivity: "normal" });
+    assert(r.status === 403 && r.state.reserves === 0, text);
+    assert(
+      r.body.missing.join() === "health,finance,relationships",
+      `${text} ${r.body.missing}`,
+    );
+  }
+  assert(detectClasses(["5 µg, 3 Ω, α ve β"]).length === 0, "symbols");
+});
+
+Deno.test("an unknown class name is refused before consent, quota or provider", async () => {
+  const r = await post(["normal"], { sensitivity: "harmless" });
+  assert(r.status === 400, `${r.status}`);
+  assert(r.state.reserves === 0 && r.state.calls === 0, "cost");
+});
+
+Deno.test("the reservation is asked with the version and every needed class", async () => {
+  const f = fixture(["normal", "health"]);
+  let asked: unknown;
+  const res = await createAiGateway({
+    ...f.deps,
+    reserve: (_c, _i, _d, _v, _t, consent) => {
+      asked = consent;
+      return Promise.resolve({ outcome: "reserved", lease });
+    },
+  })(f.request({ text: "uyku düzenim", sensitivity: "normal" }));
+  await res.body?.cancel();
+  assert(
+    JSON.stringify(asked) ===
+      JSON.stringify({
+        version: CONSENT_VERSION,
+        classes: ["normal", "health"],
+      }),
+    JSON.stringify(asked),
+  );
+});
+
+Deno.test("withdrawn between the check and the reservation: 403, no provider call", async () => {
+  const f = fixture(["normal"]);
+  const res = await createAiGateway({
+    ...f.deps,
+    reserve: () => Promise.resolve({ outcome: "consent_required" }),
+  })(f.request({}));
+  const body = await res.json();
+  assert(res.status === 403 && body.error === "consent_required", "refused");
+  assert(f.state.calls === 0, "provider was called");
 });
