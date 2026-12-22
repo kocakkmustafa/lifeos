@@ -211,7 +211,9 @@ void main() {
     await boot();
     await HiveService.writeAppMeta(
       from162({
-        'bozuk': {7: 'x'},
+        'bozuk': {
+          'userProfile': {7: 'x'},
+        },
         own: {'userProfile': profile},
       }),
     );
