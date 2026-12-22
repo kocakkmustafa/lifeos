@@ -100,6 +100,34 @@ void main() {
     }
   });
 
+  test('L2-026: şifreli veri tabanı yoksa düz kopya tek kopya olabilir: '
+      'yedek diye sunulmaz, klasörle birlikte silinmez', () async {
+    final copy = BackupLifecycle.openDatabaseCopy(documents)
+      ..writeAsStringSync('plain rows');
+    final summary = await LegacyBackupCleanup.scan(documentsDir: documents);
+    expect(summary.fileCount, 2);
+    await LegacyBackupCleanup.deleteWithConsent(
+      const LegacyBackupDeletionConsent.userConfirmed(),
+      documentsDir: documents,
+    );
+    expect(managed.existsSync(), isFalse);
+    expect(copy.readAsStringSync(), 'plain rows');
+  });
+
+  test('L2-026: klasör silinemese de kopya silinir, hata yükselir', () async {
+    managed
+      ..deleteSync(recursive: true)
+      ..parent.createSync(recursive: true);
+    File(managed.path).writeAsStringSync('klasör değil');
+    final copy = BackupLifecycle.openDatabaseCopy(documents)
+      ..writeAsStringSync('plain rows');
+    await expectLater(
+      BackupLifecycle.deleteManagedFiles(documentsDir: documents),
+      throwsA(isA<FileSystemException>()),
+    );
+    expect(copy.existsSync(), isFalse);
+  });
+
   test('bağlantı olan yönetilen kök izlenmez: hedef silinmez', () async {
     final target = Directory.systemTemp.createTempSync('lifeos_legacy_target_');
     addTearDown(() => target.deleteSync(recursive: true));

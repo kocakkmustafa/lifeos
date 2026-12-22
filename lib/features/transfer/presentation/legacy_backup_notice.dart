@@ -100,13 +100,14 @@ class LegacyBackupBanner extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context)!;
     final palette = LifePalette.of(context);
-    final body =
-        '${l10n.xferLegacyBody(summary.fileCount)} ${l10n.xferLegacyShared}';
+    // Kısa: dar ekranda ve büyük yazıda sayfa ve düğmeler görünür kalsın.
+    // Ayrıntıyı ve başkasının kaydı olabileceğini "Göz at" sonrası kart söyler.
+    final text = '${l10n.xferLegacyTitle}: ${summary.fileCount}';
     final button = TextButton.styleFrom(foregroundColor: palette.onAccent);
     return Semantics(
       container: true,
       liveRegion: true,
-      label: '${l10n.xferLegacyTitle}. $body',
+      label: text,
       child: Material(
         key: const ValueKey('legacy-backup-banner'),
         color: palette.warning.withValues(alpha: 0.95),
@@ -120,7 +121,7 @@ class LegacyBackupBanner extends ConsumerWidget {
               children: [
                 ExcludeSemantics(
                   child: Text(
-                    body,
+                    text,
                     style: TextStyle(color: palette.onAccent, fontSize: 13),
                   ),
                 ),

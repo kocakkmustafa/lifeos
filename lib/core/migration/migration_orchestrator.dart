@@ -101,9 +101,14 @@ class MigrationOrchestrator {
   static Future<bool>? _running;
 
   /// For whoever opens the main database: the same verified migration the
-  /// start runs, before the first connection. Leaves no readable copy.
+  /// start runs, or the rest of an interrupted one, before the first
+  /// connection. A row written in between would no longer match the source.
   static Future<void> ensureMigrated() async {
-    if (_running == null && !await needsMigration()) return;
+    if (_running == null &&
+        !await needsMigration() &&
+        !await MigrationJournal.exists()) {
+      return;
+    }
     await MigrationOrchestrator().run();
   }
 

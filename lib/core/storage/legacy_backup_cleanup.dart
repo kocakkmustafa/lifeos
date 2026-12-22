@@ -48,8 +48,7 @@ abstract final class LegacyBackupCleanup {
     var count = 0;
     var bytes = 0;
     final copy = BackupLifecycle.openDatabaseCopy(root.parent);
-    if (await FileSystemEntity.type(copy.path, followLinks: false) ==
-        FileSystemEntityType.file) {
+    if (await _isLeftover(copy)) {
       count++;
       try {
         bytes += await copy.length();
@@ -85,8 +84,8 @@ abstract final class LegacyBackupCleanup {
     await BackupExclusion.applyTo(documents);
   }
 
-  /// Yalnız kullanıcı onayıyla. Yönetilen klasörü (ve içindeki her şeyi)
-  /// siler; "son yedek" kaydını temizler. Başka hiçbir yere dokunmaz.
+  /// Yalnız kullanıcı onayıyla. Yönetilen klasörü (ve içindeki her şeyi) ve
+  /// sayılan düz veri tabanı kopyasını siler; "son yedek" kaydını temizler. Başka hiçbir yere dokunmaz.
   static Future<void> deleteWithConsent(
     LegacyBackupDeletionConsent consent, {
     Directory? documentsDir,
@@ -95,6 +94,9 @@ abstract final class LegacyBackupCleanup {
     if (root == null) return;
     await BackupLifecycle.deleteManagedFiles(
       documentsDir: documentsDir ?? root.parent,
+      withDatabaseCopy: await _isLeftover(
+        BackupLifecycle.openDatabaseCopy(root.parent),
+      ),
     );
     try {
       await HiveService.updateScopedMeta({
@@ -105,6 +107,13 @@ abstract final class LegacyBackupCleanup {
       // Kayıt temizliği dosyaların silinmesini geri almaz.
     }
   }
+
+  /// L2-026: kopya ancak asıl şifreli veri tabanı dururken "eski yedek"tir;
+  /// o yoksa tek kopya olabilir: ne sayılır ne silinir. Bağlantı sayılmaz.
+  static Future<bool> _isLeftover(File copy) async =>
+      await FileSystemEntity.type(copy.path, followLinks: false) ==
+          FileSystemEntityType.file &&
+      await File(p.join(copy.parent.path, 'lifeos_encrypted.sqlite')).exists();
 
   static Future<Directory?> _documents() async {
     if (!Platform.isIOS && !Platform.isAndroid) return null;

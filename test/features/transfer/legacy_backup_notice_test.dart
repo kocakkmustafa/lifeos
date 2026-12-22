@@ -301,7 +301,7 @@ void main() {
       // Afiş de eski sayıda kalmaz.
       GoRouter.of(t.element(find.byType(Scaffold).first)).go('/today');
       await t.pumpAndSettle();
-      expect(find.textContaining(l10n.xferLegacyBody(1)), findsOneWidget);
+      expect(find.text('${l10n.xferLegacyTitle}: 1'), findsOneWidget);
     });
 
     testWidgets('afişteki "Şimdilik kalsın" afişi kapatır, dosya kalır', (
