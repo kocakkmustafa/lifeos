@@ -1,8 +1,10 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:cryptography/cryptography.dart';
+import 'package:drift/native.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hive_ce/hive.dart';
@@ -20,6 +22,14 @@ import 'package:lifeos/core/crypto/sync_key_service.dart';
 import 'package:lifeos/core/sync/encrypted_sync_repository.dart';
 import 'package:lifeos/core/storage/backup_lifecycle.dart';
 import 'package:lifeos/core/storage/hive_service.dart';
+import 'package:lifeos/data/database/app_database.dart';
+import 'package:lifeos/data/repositories/aes_gcm_inverse_cipher.dart';
+import 'package:lifeos/data/repositories/drift_write_journal_store.dart';
+import 'package:lifeos/data/repositories/tracker_entry_gate_writer.dart';
+import 'package:lifeos/data/repositories/tracker_hive_executor.dart';
+import 'package:lifeos/domain/write_gate/journal_entry.dart';
+
+import '../../domain/write_gate/write_gate_test_support.dart';
 
 void main() {
   // Senkron motoru testleri: yayında kapalı olan bulut senkronu burada açık.
@@ -897,4 +907,48 @@ void main() {
       expect(HiveService.readScopedMeta()['syncStatus'], 'success');
     },
   );
+
+  for (final table in ['trackers', 'tracker_entries']) {
+    test(
+      '$table: aynı satır yeniden çekilince günlüğe satır eklenmez',
+      () async {
+        heldTable = table;
+        release.complete();
+        final db = AppDatabase.forTesting(NativeDatabase.memory());
+        final journal = DriftWriteJournalStore(db);
+        TrackerEntryGateWriter.executor = DriftJournalExecutor(
+          journal: journal,
+          data: TrackerHiveExecutor(others: FakeExecutor()),
+          inverseCipher: AesGcmInverseCipher(
+            () async =>
+                Uint8List.fromList(List<int>.generate(32, (i) => i + 9)),
+          ),
+        );
+        addTearDown(() async {
+          TrackerEntryGateWriter.executor = null;
+          await db.close();
+        });
+        // İlk çekiş satırı yazar; sabitleme ve hedef yalnız bu cihazdadır.
+        await SyncService.syncNow();
+        Future<int> rows() async =>
+            (await journal.journalByStatus(JournalStatus.applied)).length;
+        expect(await rows(), 1);
+        if (table == 'trackers') {
+          await HiveService.writeTracker('remote-tracker', {
+            ...HiveService.readTracker('remote-tracker')!,
+            'pinnedRank': 1,
+            'targetValue': 8.0,
+          });
+        }
+        await SyncService.syncNow();
+        await SyncService.syncNow();
+        expect(HiveService.readScopedMeta()['syncStatus'], 'success');
+        expect(await rows(), 1);
+        if (table == 'trackers') {
+          final row = HiveService.readTracker('remote-tracker')!;
+          expect((row['pinnedRank'], row['targetValue']), (1, 8.0));
+        }
+      },
+    );
+  }
 }

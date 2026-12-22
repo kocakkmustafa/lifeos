@@ -869,9 +869,11 @@ class SyncService {
             ),
           );
         case 'entry':
+          final entry = models.TrackerEntry.fromMap(record.payload);
           await lifetime.local(
-            () => _applyRemoteEncryptedEntry(
-              models.TrackerEntry.fromMap(record.payload),
+            () => _pullEntry(
+              entry,
+              entry.updatedAtEpochMs,
               record.meta.deviceId,
               localDeviceId,
               lastSync,
@@ -946,23 +948,6 @@ class SyncService {
       },
     );
   }
-
-  static Future<void> _applyRemoteEncryptedEntry(
-    models.TrackerEntry remote,
-    String remoteDeviceId,
-    String localDeviceId,
-    int lastSync,
-    SyncConflictStats stats,
-    void Function() checkCurrent,
-  ) => _pullEntry(
-    remote,
-    remote.updatedAtEpochMs,
-    remoteDeviceId,
-    localDeviceId,
-    lastSync,
-    stats,
-    checkCurrent,
-  );
 
   /// Ortak girdi çekişi; çakışma birleştirmesi de yazım anındaki satırla.
   static Future<void> _pullEntry(
