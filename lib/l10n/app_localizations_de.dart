@@ -11525,6 +11525,18 @@ class AppLocalizationsDe extends AppLocalizations {
       'Die App kann gerade nicht auf den Sicherheitsschlüssel deiner Daten zugreifen. Versuche es erneut, sobald der sichere Speicher verfügbar ist, oder kontaktiere den Support. Das Zurücksetzen lokaler Daten stellt den Schlüsselzugriff nicht wieder her.';
 
   @override
+  String get sysRecoveryTemporaryFault =>
+      'Ihre Daten sind noch auf diesem Telefon. Geben Sie Speicherplatz frei oder warten Sie einen Moment und versuchen Sie es dann erneut.';
+
+  @override
+  String get sysRecoveryResetUnfinished =>
+      'Das Zurücksetzen ist nicht abgeschlossen. Einige Daten sind möglicherweise schon gelöscht. Wenn Sie fortfahren, wird der Rest gelöscht.';
+
+  @override
+  String get sysRecoveryFaultPersists =>
+      'Die App konnte Ihre Daten bei mehreren Starts nicht öffnen. Die Daten sind noch auf diesem Telefon. Starten Sie zuerst das Telefon neu, aktualisieren Sie die App und versuchen Sie es erneut. Wenn das nicht hilft, wenden Sie sich an den Support oder setzen Sie die App zurück und beginnen Sie neu.';
+
+  @override
   String sysRecoveryKeyMissingBody(String feature) {
     return 'Ihre Daten befinden sich weiterhin auf diesem Telefon, aber der zugehörige Sicherheitsschlüssel wurde beim Sichern oder Wechseln des Telefons nicht mit übertragen.\n\nAktualisieren Sie auf Ihrem alten Telefon die App und erstellen Sie in den Einstellungen mit „$feature“ eine Übertragungsdatei. Oder richten Sie dieses Telefon aus einer verschlüsselten Computer-Sicherung neu ein.\n\nWenn Sie das alte Telefon nicht mehr haben, lassen sich diese Daten nicht öffnen. Sie können zurücksetzen und neu beginnen.';
   }
