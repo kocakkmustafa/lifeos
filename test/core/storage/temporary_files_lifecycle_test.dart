@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 import 'dart:math';
@@ -19,6 +20,12 @@ import 'package:lifeos/core/integrity/failure_journal.dart';
 import 'package:lifeos/core/integrity/secure_wipe_service.dart';
 import 'package:lifeos/core/localization/locale_preferences.dart';
 import 'package:lifeos/core/security/hive_encryption_service.dart';
+import 'package:lifeos/core/services/account_deletion_service.dart';
+import 'package:lifeos/core/services/auth_service.dart';
+import 'package:lifeos/core/services/provider_credential_service.dart';
+import 'package:lifeos/core/services/provider_credential_store.dart';
+import 'package:lifeos/core/services/scope_service.dart';
+import 'package:lifeos/core/storage/account_erasure_ui.dart';
 import 'package:lifeos/core/storage/app_temp_files.dart';
 import 'package:lifeos/core/storage/hive_service.dart';
 import 'package:lifeos/core/transfer/set_aside_folders.dart';
@@ -66,6 +73,17 @@ class _Keys implements TransferKeyStore {
   Future<void> write(String name, String value) async => map[name] = value;
   @override
   Future<void> delete(String name) async => map.remove(name);
+}
+
+/// Silmeyi onaylayan sunucu.
+class _Auth extends Fake implements AuthService {
+  int deleted = 0;
+  @override
+  AuthUser? get currentUser =>
+      const AuthUser(id: 'user-a', email: 'fake@example.com');
+  @override
+  Future<void> deleteAccount({String? idempotencyKey}) async =>
+      deleted++;
 }
 
 const _sentinel = 'ornek-profil-adi-123';
@@ -401,6 +419,63 @@ void main() {
     chmod('755');
     await nextStart();
     expect(aside.existsSync(), isFalse);
+  });
+
+  test('sunucu yanıtından sonra kesilen hesap silme sonraki açılışta '
+      'telefonda biter', () async {
+    layout(TargetPlatform.android);
+    final db = old(documents, 'lifeos_encrypted.sqlite');
+    final box = old(support, 'app_meta.hive');
+    final shared = old(cache, 'share/lifeos-health-report.pdf');
+    secure['lifeos_db_key_v1'] = 'synthetic';
+    ScopeService.setCurrentUserId('user-a');
+    addTearDown(() {
+      ScopeService.setCurrentUserId(null);
+      AccountErasureUi.resetForTesting();
+    });
+    // Süreç, sunucu yanıtından sonraki ilk yerel adımda durur.
+    final stopped = Completer<void>();
+    final auth = _Auth();
+    final container = ProviderContainer(
+      overrides: [
+        authServiceProvider.overrideWithValue(auth),
+        accountDeletionServiceProvider.overrideWith(
+          (ref) => AccountDeletionService(
+            ref,
+            deleteProviderCredentials: () async => [
+              for (final provider in ProviderId.values)
+                ProviderDeletionReceipt(
+                  provider: provider,
+                  localDenyDurable: true,
+                  runtimeDenied: true,
+                  secureBytesRemoved: true,
+                  bindingRemoved: true,
+                  retryFrom: ProviderDeletionPhase.complete,
+                ),
+            ],
+            cancelNotifications: () {
+              stopped.complete();
+              return Completer<void>().future;
+            },
+          ),
+        ),
+      ],
+    );
+    addTearDown(container.dispose);
+    unawaited(
+      container.read(accountDeletionServiceProvider).deleteAccountAndWipe(),
+    );
+    await stopped.future;
+    expect(auth.deleted, 1);
+    expect(db.existsSync() && box.existsSync(), isTrue);
+
+    await nextStart();
+
+    expect(await FailureJournal.getWipeState(), 'completed');
+    expect(db.existsSync() || readable(support).isNotEmpty, isFalse);
+    expect(shared.existsSync(), isFalse);
+    expect(secure.containsKey('lifeos_db_key_v1'), isFalse);
+    expect(auth.deleted, 1, reason: 'sunucuya ikinci istek gitmez');
   });
 
   test('canlı veride kesilen silme sonraki açılışta biter', () async {
