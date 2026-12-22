@@ -8011,9 +8011,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get onboardingSupplementNamePlaceholder => '보충제 이름';
 
   @override
-  String get onboardingSupplementDosePlaceholder => '복용량(예: 1000 IU)';
-
-  @override
   String get onboardingSupplementFreqPlaceholder => '빈도(예: 매일)';
 
   @override
