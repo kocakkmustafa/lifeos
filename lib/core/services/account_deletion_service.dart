@@ -578,10 +578,9 @@ class AccountDeletionService {
         return true;
       }
       // The guest slice of app_meta exists on every phone; accounts count.
-      // Before the store is ready readAppMeta() also answers null, which must
-      // not pass for "no other account".
-      if (!HiveService.isInitialized) return true;
-      final scopes = HiveService.readAppMeta()?['scopes'];
+      // A store that is not open throws here instead of answering null, which
+      // would pass for "no other account"; the catch below keeps the files.
+      final scopes = HiveService.readAppMeta(orThrow: true)?['scopes'];
       if (scopes is Map &&
           scopes.keys.any(
             (k) => k != plan.scope && k != ScopeService.guestScope,
