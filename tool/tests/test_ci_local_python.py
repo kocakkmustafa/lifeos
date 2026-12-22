@@ -327,7 +327,7 @@ class License(unittest.TestCase):
         args = [sys.executable, "-I", str(TOOL / "license_check.py"), "--lock", str(lock), "--cache", str(cache)]
         if not allow:  # örnek MPL paketi gerçek kayıttaki gibi gerekçeli istisnadır (L2-197)
             allow = Path(lock).with_name("allow_mpl.txt")
-            allow.write_text("mpl MPL-2.0  # gerekçe\n")
+            allow.write_text("mpl MPL-2.0  # gerekçe\nlocalpkg\n")
         args += ["--allow", str(allow)]
         return subprocess.run(args, capture_output=True, text=True)
 
@@ -345,7 +345,7 @@ class License(unittest.TestCase):
             self.assertEqual(r.returncode, 1, r.stdout)
             self.assertIn("YASAK lisans: bad 2.0.0 → GPL", r.stdout)
             self.assertNotIn("devonly", r.stdout)
-            allow = Path(d, "allow.txt"); allow.write_text("# gerekçe\nbad\nmpl MPL-2.0\n")
+            allow = Path(d, "allow.txt"); allow.write_text("# gerekçe\nbad\nmpl MPL-2.0\nlocalpkg\n")
             self.assertEqual(self.run_cli(Path(d), lock, allow).returncode, 0)
 
     def test_unchecked_packages_make_step_unrun_and_counts_printed(self):
@@ -407,7 +407,7 @@ class License(unittest.TestCase):
             with self.subTest(text):
                 code, out = self.one(text)
                 self.assertEqual(code, 1, out)
-                self.assertIn("good 1.0.0 → TANINMAYAN", out)
+                self.assertRegex(out, r"good 1\.0\.0 → (KISITLI|TANINMAYAN)" if "redistribute" in text else r"good 1\.0\.0 → TANINMAYAN")
         for text in ("Permission is hereby granted, free of\ncharge, to any person", "Apache License\n   Version 2.0, January 2004",
                      "Permission to use, copy, modify, and/or distribute this software"):
             self.assertEqual(self.one(text)[0], 0, text)
@@ -420,6 +420,26 @@ class License(unittest.TestCase):
                 self.assertEqual(self.one(text, f"good {label}  # gerekçe\n")[0], 0)
         # İstisna yalnız yazılı lisansı bağışlar: paket GPL'e geçerse düşer.
         self.assertEqual(self.one("GNU GENERAL PUBLIC LICENSE", "good MPL-2.0\n")[0], 1)
+
+    def test_restriction_behind_a_permissive_phrase_fails(self):
+        for text in ("Redistribution and use are permitted for non-commercial purposes only", "MIT License\nYou may not redistribute.",
+                     "Permission is hereby granted, free of charge, for NON-COMMERCIAL use", "Licensed under GPL-3.0.\nRedistribution and use"):
+            self.assertEqual(self.one(text)[0], 1, text)
+
+    def test_package_from_git_or_path_fails(self):
+        with tempfile.TemporaryDirectory() as d:
+            pkg = Path(d, "hosted", "pub.dev", "good-1.0.0")
+            pkg.mkdir(parents=True)
+            (pkg / "LICENSE").write_text("Apache License, Version 2.0")
+            good = self.LOCK.split("  bad:")[0]
+            lock = Path(d, "pubspec.lock")
+            for source in ("git", "path"):
+                lock.write_text(good + f'  fork:\n    dependency: "direct main"\n    source: {source}\n    version: "1.0.0"\n')
+                r = self.run_cli(Path(d), lock)
+                self.assertEqual(r.returncode, 1, r.stdout)
+                self.assertIn("YASAK lisans: fork", r.stdout)
+            allow = Path(d, "allow.txt"); allow.write_text("fork  # gerekçe\n")
+            self.assertEqual(self.run_cli(Path(d), lock, allow).returncode, 0)
 
     def test_copyleft_behind_a_permissive_text_fails(self):
         mit = "Permission is hereby granted, free of charge\n"
@@ -500,6 +520,14 @@ class Components(unittest.TestCase):
             self.assertIn(line, out)
         out = self.tree(self.TREE + "\\--- org.other:thing:1.0\n")
         self.assertIn("gradle: org.other:thing: izin kaydı yok", out)
+
+    def test_framework_resolution_copy_and_script_imports_are_seen(self):
+        self.write("ios/Frameworks/Ads.xcframework/ios-arm64/Ads.framework/Ads", "x")
+        self.write("assets/brand/2.0x/logo.png", "x")
+        self.write("supabase/functions/b/x.js", 'import "npm:left@1";\nawait import(`npm:right@1`);\n')
+        out = self.check()
+        for line in ("Ads.framework/Ads: izin", "assets/brand/2.0x/logo.png: izin", "functions: left: izin", "functions: right: izin"):
+            self.assertIn(line, out)
 
     def test_copyleft_unknown_or_unreasoned_licence_fails(self):
         for lic, extra, bad in (("GPL-3.0", {}, True), ("UNKNOWN", {}, True), ("", {}, True), ("UNKNOWN", {"exception": "gerekçe"}, True),

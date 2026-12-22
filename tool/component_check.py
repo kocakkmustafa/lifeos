@@ -60,7 +60,8 @@ def npm_name(spec):
     return m.group(1)
 
 
-IMPORT = re.compile(r"""(?:\bfrom\s*|\bimport\s*\(?\s*)["'](npm:|jsr:|https?://)([^"']+)["']""")
+IMPORT = re.compile(r"""(?:\bfrom\s*|\bimport\s*\(?\s*)["'`](npm:|jsr:|https?://)([^"'`]+)["'`]""")
+SCRIPTS = {".ts", ".tsx", ".mts", ".js", ".jsx", ".mjs"}
 
 
 def functions(root):
@@ -72,8 +73,8 @@ def functions(root):
         out |= {npm_name(k) for k in data.get("npm", {})}
         out |= {"jsr:" + npm_name(k) for k in data.get("jsr", {})}
         out |= {re.sub(r"^https?://", "", k).split("/")[0] for k in data.get("remote", {})}
-    for p in sorted(base.rglob("*.ts")):
-        if p.name.endswith("_test.ts"):
+    for p in sorted(x for x in base.rglob("*") if x.suffix in SCRIPTS and x.is_file()):
+        if p.stem.endswith("_test"):
             continue
         for kind, rest in IMPORT.findall(p.read_text(encoding="utf-8")):
             out.add(npm_name(rest.lstrip("/")) if kind == "npm:" else
@@ -82,7 +83,8 @@ def functions(root):
 
 
 def assets(root):
-    """Uygulamaya giren varlık dosyaları → {yol: sha256}. Klasör girdisi Flutter gibi yalnız bir düzey okunur."""
+    """Uygulamaya giren varlık dosyaları → {yol: sha256}. Klasör girdisi Flutter gibi bir düzey okunur; `2.0x/` gibi
+    çözünürlük kopyaları da pakete girer."""
     lines = (root / "pubspec.yaml").read_text(encoding="utf-8").splitlines()
     out, inside = {}, False
     paths = []
@@ -103,7 +105,12 @@ def assets(root):
         p = root / rel
         if not p.exists():
             raise ValueError(f"pubspec varlığı yok: {rel}")
-        for f in ([p] if p.is_file() else sorted(x for x in p.iterdir() if x.is_file() and x.name != ".DS_Store")):
+        folder = p.parent if p.is_file() else p
+        copies = [x for d in folder.iterdir() if d.is_dir() and re.fullmatch(r"\d+(\.\d+)?x", d.name) for x in d.iterdir()
+                  if x.is_file() and (p.is_dir() or x.name == p.name)]
+        for f in sorted(copies + ([p] if p.is_file() else [x for x in p.iterdir() if x.is_file()])):
+            if f.name == ".DS_Store":
+                continue
             out[f.relative_to(root).as_posix()] = hashlib.sha256(f.read_bytes()).hexdigest()
     for top in ("ios", "android", "assets"):
         for dp, dns, fns in os.walk(root / top):
@@ -111,7 +118,8 @@ def assets(root):
             for fn in fns:
                 f = Path(dp, fn)
                 rel = f.relative_to(root).as_posix()
-                if f.suffix.lower() in NATIVE_FILES and rel not in NOT_SHIPPED:
+                framework = any(x.endswith((".framework", ".xcframework")) for x in f.relative_to(root).parts[:-1])
+                if (framework or f.suffix.lower() in NATIVE_FILES) and rel not in NOT_SHIPPED:
                     out[rel] = hashlib.sha256(f.read_bytes()).hexdigest()
     return out
 

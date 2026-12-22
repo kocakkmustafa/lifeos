@@ -124,6 +124,12 @@ class Y4Tests(Base):
         self.assertEqual(self.rules_of(r), ["Y4-NEW"])
 
 
+    def test_rust_bridge_lock_is_checked_too(self):
+        r = self.run_policy({"rust/pubspec.lock": lock("flutter", "firebase_analytics", "brand_new_pkg")})
+        self.assertEqual(self.rules_of(r), ["Y4-DENY", "Y4-NEW"])
+        self.assertEqual(self.rules_of(self.run_policy({"rust/pubspec.yaml": "name: x\n"})), ["SCAN-MISSING"])
+
+
 class Y5Tests(Base):
     CLAIM = "Privacy first: all AI inference runs on device.\n"
 
@@ -185,6 +191,10 @@ class Y5PatternTests(Base):
         ("en", "The AI assistant: it stays on your phone."),
         ("en", "The AI assistant: everything never leaves your phone."),
         ("en", "The AI runs locally and is private."),
+        ("en", "Once your AI brain is downloaded, it structures your day."),
+        ("en", "Model status + privacy"),
+        ("tr", "AI beynin indirildiğinde gününü yapılandırır."),
+        ("tr", "Model durumu + gizlilik"),
         ("tr", "Bunu cihazında kategorileyip kaydedeceğim."),
         ("tr", "Bunu cihazınızda analiz eder, yapay zeka önerir."),
         ("tr", "Telefonunda öneri üretir; yapay zeka verini dışarı çıkarmaz."),
@@ -427,7 +437,7 @@ class RealTreeBreaks(unittest.TestCase):
             files.update(e["file"] for e in d[kind].values())
         for rule in self.rules["y_rules"]["rules"].values():
             for g in rule["guards"]:
-                files.update(g[k] for k in ("file", "ci", "via") if k in g)
+                files.update(g[k].split()[0] for k in ("file", "ci", "via") if k in g)
         for rel in files:
             os.makedirs(os.path.dirname(os.path.join(self.root, rel)), exist_ok=True)
             shutil.copy(os.path.join(REPO, rel), os.path.join(self.root, rel))
@@ -465,6 +475,15 @@ class RealTreeBreaks(unittest.TestCase):
     def test_new_ios_permission(self):
         self.change(self.PLIST, "<key>NSCameraUsageDescription</key>", "<key>NSLocalNetworkUsageDescription</key>\n\t<string>x</string>\n\t<key>NSCameraUsageDescription</key>")
         self.assertIn("without a recorded reason: NSLocalNetworkUsageDescription", self.details(PC.check_device_access))
+
+    def test_permission_in_another_source_set_or_without_ns_prefix(self):
+        os.makedirs(os.path.join(self.root, "android/app/src/release"))
+        with open(os.path.join(self.root, "android/app/src/release/AndroidManifest.xml"), "w", encoding="utf-8") as fh:
+            fh.write('<manifest xmlns:android="http://schemas.android.com/apk/res/android"><uses-permission android:name="x.y.Z"/></manifest>')
+        self.change(self.PLIST, "<key>NSCameraUsageDescription</key>", "<key>NFCReaderUsageDescription</key>\n\t<string>x</string>\n\t<key>NSCameraUsageDescription</key>")
+        out = self.details(PC.check_device_access)
+        self.assertIn("without a recorded reason: x.y.Z", out)
+        self.assertIn("without a recorded reason: NFCReaderUsageDescription", out)
 
     def test_translated_text_without_permission(self):
         with open(os.path.join(self.root, "ios/Runner/tr.lproj/InfoPlist.strings"), "a", encoding="utf-8") as fh:
@@ -509,6 +528,20 @@ class RealTreeBreaks(unittest.TestCase):
         self.assertIn("Y7: guard test is skipped", self.details(PC.check_y_map))
         os.remove(os.path.join(self.root, self.GUARD))
         self.assertIn("Y3: guard file is missing", self.details(PC.check_y_map))
+
+    def test_skipped_group_counts(self):
+        self.change(self.GUARD, "group('Y7: ödeme ekranında yapay geri sayım yok', () {", "group('Y7: ödeme ekranında yapay geri sayım yok', skip: true, () {")
+        self.assertIn("Y7: guard test is skipped", self.details(PC.check_y_map))
+
+    def test_licence_step_replaced_or_swallowed(self):
+        flow = ".github/workflows/gate-extras.yml"
+        for bad in ("run: bash tool/ci_local_extra.sh osv", "run: bash tool/ci_local_extra.sh license || true"):
+            self.change(flow, "run: bash tool/ci_local_extra.sh license", bad)
+            self.assertIn("Y11: does not run tool/ci_local_extra.sh license", self.details(PC.check_y_map))
+            self.change(flow, "      - name: lisans denetimi\n        " + bad, "      - name: lisans denetimi\n        run: bash tool/ci_local_extra.sh license")
+        self.assertEqual(self.details(PC.check_y_map), "")
+        self.change(flow, "      - name: lisans denetimi\n", "      - name: lisans denetimi\n        continue-on-error: true\n")
+        self.assertIn("Y11: does not run", self.details(PC.check_y_map))
 
     def test_guard_step_taken_out_of_ci(self):
         self.change(".github/workflows/architecture.yml", "python3 -I tool/policy_check.py", "# python3 -I tool/policy_check.py")

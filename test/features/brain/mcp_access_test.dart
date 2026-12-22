@@ -18,11 +18,13 @@ Map<String, Object?> _snapshot(Set<McpCategory> categories) => buildMcpSnapshot(
     'sleep': {'2026-11-01': 7, '2026-07-01': 6},
     'expense': {'2026-11-01': 85},
     'reading': {'2026-10-30': 20},
+    'cycle_phase': {'2026-11-01': 2},
   },
   domains: const {
     'sleep': LifeDomain.health,
     'expense': LifeDomain.finance,
     'reading': LifeDomain.education,
+    'cycle_phase': LifeDomain.health,
   },
   labels: const {'sleep': 'Uyku'},
   insights: const [
@@ -39,6 +41,12 @@ Map<String, Object?> _snapshot(Set<McpCategory> categories) => buildMcpSnapshot(
 );
 
 void main() {
+  test('döngü bilgisi sağlık seçilse de özete girmez', () {
+    final json = jsonEncode(_snapshot(McpCategory.values.toSet()));
+    expect(json, contains('sleep'));
+    expect(json, isNot(contains('cycle')));
+  });
+
   group('token', () {
     test('üret → metin → ayrıştır aynı sırrı verir', () {
       final s = McpTokenSecret.generate(Random(1));

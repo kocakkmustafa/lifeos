@@ -173,6 +173,15 @@ def check_y4(root, rules, state):
     baseline = set(base["packages"])
     lock_rel = "pubspec.lock"
     names = []
+    rust_rel = "rust/pubspec.lock"  # köprü paketinin kendi kilidi; adları aynı listelerden geçer
+    rust = read_text(os.path.join(root, rust_rel))
+    if rust is None and os.path.isfile(os.path.join(root, "rust/pubspec.yaml")):
+        found.append(finding("SCAN-MISSING", "violation", rust_rel, 0, "rust/pubspec.yaml has no lock file; its packages were not checked"))
+    for n in lock_names(rust or ""):
+        if n in deny_pub:
+            found.append(finding("Y4-DENY", "violation", rust_rel, 0, "ad/analytics package: %s" % n))
+        elif n not in allowed and n not in baseline:
+            found.append(finding("Y4-NEW", "violation", rust_rel, 0, "package outside baseline and allow list, needs a reviewed entry: %s" % n))
     text = read_text(os.path.join(root, lock_rel))
     if text is not None:
         names = lock_names(text)
@@ -441,14 +450,19 @@ def check_device_access(root, rules, state):
     if plist is None:
         bad(d["ios_plist"], "missing or unreadable")
     else:
-        usage = {k for k in plist if re.match(r"NS\w+UsageDescription$", k)}
+        usage = {k for k in plist if re.search(r"UsageDescription$", k)}
+        for rel in glob_files(root, "ios/*/Info.plist"):  # uzantıların izni de aynı kayda tabidir
+            usage |= {k for k in read_plist(root, rel) or {} if re.search(r"UsageDescription$", k)}
         compare(d["ios_plist"], usage, d["ios_usage"], "iOS permission text")
         for rel in glob_files(root, d["ios_strings"]):
-            names = set(re.findall(r"^\s*\"?(NS\w+UsageDescription)\"?\s*=", read_text(os.path.join(root, rel)) or "", re.M))
+            names = set(re.findall(r"^\s*\"?(\w+UsageDescription)\"?\s*=", read_text(os.path.join(root, rel)) or "", re.M))
             for n in sorted(names - usage):
                 bad(rel, "translated permission text without a permission: %s" % n)
     try:
         perms = android_permissions(read_text(os.path.join(root, d["android_manifest"])) or "")
+        for rel in glob_files(root, "android/app/src/*/AndroidManifest.xml"):
+            if rel.split("/")[3] not in ("debug", "profile", "test", "androidTest"):  # yayına girmeyen kaynak kümeleri
+                perms |= android_permissions(read_text(os.path.join(root, rel)) or "")
     except ET.ParseError:
         perms = None
     if perms is None:
@@ -483,15 +497,21 @@ def strip_line_comments(text, mark):
 def dart_tests(text):
     """[(ad, atlanmış mı)]; bitişik dizgeler birleşir, yorum satırındaki test sayılmaz."""
     code = strip_line_comments(text, "//")
-    ms = list(DART_TEST.finditer(code))
-    whole = re.search(r"^@Skip\b", code, re.M) is not None
+    ms = DART_TEST.finditer(code)
+    skip = re.compile(r"\bskip:\s*(?!false\b|null\b)")
+    whole = re.search(r"^@Skip\b", code, re.M) is not None or skip.search(code) is not None  # grup atlaması da sayılır
     out = []
-    for i, m in enumerate(ms):
+    for m in ms:
         parts = re.findall(r"'((?:[^'\\\n]|\\.)*)'|\"((?:[^\"\\\n]|\\.)*)\"", m.group(1))
         name = re.sub(r"\\(.)", r"\1", "".join(a or b for a, b in parts))
-        body = code[m.end():ms[i + 1].start() if i + 1 < len(ms) else len(code)]
-        out.append((name, whole or re.search(r"\bskip:\s*(?!false\b|null\b)", body) is not None))
+        out.append((name, whole))
     return out
+
+
+def runs(text, command):
+    """Yorum olmayan bir satır komutu koşuyor ve sonucunu yutmuyor (`|| true`)."""
+    pat = re.compile(re.escape(command) + r"(?![\w.-])")
+    return any(pat.search(ln) and not re.search(r"\|\|\s*(?:true|:)(?:\s|$)", ln) for ln in strip_line_comments(text, "#").splitlines())
 
 
 def check_y_map(root, rules, state):
@@ -522,9 +542,11 @@ def check_y_map(root, rules, state):
                 elif any(hits):
                     bad(g["file"], "%s: guard test is skipped: %s" % (rid, g["test"]))
             else:
-                chain = [g["ci"]] + ([g["via"]] if "via" in g else [])
-                for host, needle in zip(chain, chain[1:] + [g["file"]]):
-                    if needle not in strip_line_comments(read_text(os.path.join(root, host)) or "", "#"):
+                # "via": "betik argüman" — iş akışı tam bu komutu, betik de koruyanı koşmalı.
+                steps = [(g["ci"], g.get("via", g["file"]))] + ([(g["via"].split()[0], g["file"])] if "via" in g else [])
+                for host, needle in steps:
+                    text = read_text(os.path.join(root, host)) or ""
+                    if not runs(text, needle) or re.search(r"^\s*continue-on-error:\s*true", text, re.M):
                         bad(host, "%s: does not run %s" % (rid, needle))
     return found
 

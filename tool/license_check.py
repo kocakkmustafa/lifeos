@@ -35,6 +35,8 @@ DENY_OWN = [
     (re.compile(r"Attribution[-\s]+Share-?Alike", re.I), "CC-BY-SA"),
     (re.compile(r"Attribution[-\s]+No-?Deriv", re.I), "CC-ND"),
     (re.compile(r"Open\s+Software\s+License", re.I), "OSL"),
+    (re.compile(r"\b[AL]?GPL[-\s]?(?:v|version\s*)?[23]", re.I), "GPL-ADI"),
+    (re.compile(r"non-?commercial\s+(?:use|purposes?)|(?:may|must)\s+not\s+(?:re)?distribute", re.I), "KISITLI"),
     (re.compile(r"PolyForm|Elastic\s+License|Functional\s+Source\s+License", re.I), "SOURCE-AVAILABLE"),
 ]
 KNOWN = [
@@ -51,8 +53,8 @@ LICENCE_FILE = re.compile(r"(?i)^(licen[sc]e|copying|unlicense)")
 NOT_PACKAGED = {"example", "test", "integration_test", ".dart_tool", "build"}
 
 
-def parse_lock(text):
-    """pubspec.lock'tan (ad, sürüm, bağımlılık türü) — yalnız `source: hosted`."""
+def packages(text):
+    """pubspec.lock'taki her paket: ad, sürüm, kaynak, bağımlılık türü."""
     pkgs, cur = [], None
     for line in text.splitlines():
         m = re.match(r"^  ([A-Za-z0-9_]+):\s*$", line)
@@ -65,7 +67,17 @@ def parse_lock(text):
         m = re.match(r'^    (dependency|source|version):\s*"?([^"\n]+)"?\s*$', line)
         if m:
             cur[m.group(1)] = m.group(2).strip()
-    return [p for p in pkgs if p.get("source") == "hosted" and "version" in p]
+    return pkgs
+
+
+def parse_lock(text):
+    """pubspec.lock'tan (ad, sürüm, bağımlılık türü) — yalnız `source: hosted`."""
+    return [p for p in packages(text) if p.get("source") == "hosted" and "version" in p]
+
+
+def foreign(text):
+    """pub.dev ve Flutter SDK dışından gelen (git, path, okunamayan) paket adları: lisansı okunamaz, sessizce geçmez."""
+    return [p["name"] for p in packages(text) if p.get("source") not in ("hosted", "sdk") or "version" not in p]
 
 
 def first(rules, text):
@@ -143,6 +155,9 @@ def main():
         if label and allow_only.get(p["name"]) != label:
             bad.append((p["name"], p["version"], label))
 
+    for n in foreign(lock.read_text(encoding="utf-8")):
+        if n not in allow:
+            bad.append((n, "?", "KAYNAK (git/path; pub.dev dışı paketin lisansı okunamaz)"))
     for n, v, lab in bad:
         print(f"YASAK lisans: {n} {v} → {lab}")
     for n in nolic:

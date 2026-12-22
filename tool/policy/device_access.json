@@ -32,12 +32,12 @@
     "android.permission.health.READ_MENSTRUATION": { "why": "Cycle update, asked for separately when the user starts it.", "file": "lib/features/health/integrations/health_platform_service_impl.dart", "text": "_resolveFirst(['MENSTRUATION_FLOW'])" }
   },
   "collected_types": {
-    "NSPrivacyCollectedDataTypeHealth": { "why": "Health categories the user shares through a connected client.", "file": "lib/features/brain/domain/mcp_access.dart", "text": "health" },
-    "NSPrivacyCollectedDataTypeFitness": { "why": "Activity values in the same shared summary.", "file": "lib/features/brain/domain/mcp_access.dart", "text": "health" },
+    "NSPrivacyCollectedDataTypeHealth": { "why": "Daily values of the health category, only if the user shares it with a connected client.", "file": "lib/features/brain/domain/mcp_access.dart", "text": "McpCategory.health: 'health'" },
+    "NSPrivacyCollectedDataTypeFitness": { "why": "Activity values are part of the same shared category.", "file": "lib/features/brain/domain/mcp_access.dart", "text": "LifeDomain.health => McpCategory.health" },
     "NSPrivacyCollectedDataTypeEmailAddress": { "why": "Optional account.", "file": "lib/core/services/auth_service.dart", "text": "email: email" },
     "NSPrivacyCollectedDataTypeUserID": { "why": "Optional account.", "file": "lib/core/services/sync_service.dart", "text": "'user_id', userId" },
     "NSPrivacyCollectedDataTypeDeviceID": { "why": "Random installation id used by the optional sync.", "file": "lib/core/services/sync_service.dart", "text": "getOrCreateDeviceId" },
     "NSPrivacyCollectedDataTypePurchaseHistory": { "why": "Subscription check.", "file": "lib/core/services/premium_service.dart", "text": "from('subscriptions')" },
-    "NSPrivacyCollectedDataTypeOtherUserContent": { "why": "Records of the optional sync.", "file": "lib/core/services/sync_service.dart", "text": "'tracker_entries'" }
+    "NSPrivacyCollectedDataTypeOtherUserContent": { "why": "Records of the optional sync, and text the user approves for an online AI request.", "file": "lib/core/services/sync_service.dart", "text": "'tracker_entries'" }
   }
 }

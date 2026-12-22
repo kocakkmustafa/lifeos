@@ -3,6 +3,7 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hive_ce/hive.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -13,14 +14,25 @@ import 'package:lifeos/core/storage/hive_service.dart';
 import 'package:lifeos/domain/ai/memory_fact.dart';
 import 'package:lifeos/features/brain/data/people_store.dart';
 import 'package:lifeos/features/brain/domain/people_suggest.dart';
+import 'package:lifeos/l10n/app_localizations.dart';
 
 /// Yapay aciliyet: geri sayım ya da "son şans" dili. Deneme bitiş tarihi
 /// ("{date} · 2 gün kaldı") mağazadaki gerçek tarihtir, aciliyet sayılmaz.
 final _urgencyText = RegExp(
   r'only today|today only|last chance|limited[- ]time|hurry|act now|'
-  r"don.t miss|offer (?:ends|expires)|"
+  r"don.t miss|offer (?:ends|expires)|limited offer|ends in \d|"
   r'son şans|son fırsat|sınırlı süre|bugüne özel|acele et|fırsatı kaçırma|'
-  r'teklif bitiyor',
+  r'teklif bitiyor|\bson \d+ (?:saniye|dakika|saat|gün)|'
+  r'letzte chance|nur heute|zeitlich begrenzt|begrenztes angebot|'
+  r'dernière chance|offre limitée|durée limitée|'
+  r'última oportunidad|oferta limitada|tiempo limitado|solo hoy|'
+  r'última chance|tempo limitado|só hoje|'
+  r'ultima occasione|offerta limitata|tempo limitato|solo oggi|'
+  r'kesempatan terakhir|waktu terbatas|hanya hari ini|'
+  r'ostatnia szansa|ograniczona oferta|tylko dziś|'
+  r'期間限定|本日限り|ラストチャンス|기간 한정|한정 기간|오늘만|마지막 기회|'
+  r'限时|最后机会|仅限今天|सीमित समय|आखिरी मौका|केवल आज|'
+  r'لفترة محدودة|الفرصة الأخيرة|اليوم فقط',
   caseSensitive: false,
 );
 
@@ -31,7 +43,7 @@ final _urgencyCode = RegExp(
 );
 
 final _paywallKey = RegExp(
-  r'^(pw\d*[A-Z]|paywall|onb2Pro|premium|subscription)',
+  r'^(pw\d*[A-Z]|paywall|miscPaywall|onb2Pro|premium|subscription)',
 );
 
 void main() {
@@ -111,10 +123,15 @@ void main() {
           for (final m in _urgencyCode.allMatches(f.readAsStringSync()))
             '${f.path}: ${m[0]}',
       ];
-      for (final lang in ['en', 'tr']) {
-        final arb =
-            jsonDecode(File('lib/l10n/app_$lang.arb').readAsStringSync())
-                as Map<String, dynamic>;
+      final arbs = Directory('lib/l10n')
+          .listSync()
+          .whereType<File>()
+          .where((f) => f.path.endsWith('.arb'))
+          .toList();
+      expect(arbs, hasLength(17));
+      for (final file in arbs) {
+        final lang = file.path.split('app_').last;
+        final arb = jsonDecode(file.readAsStringSync()) as Map<String, dynamic>;
         final texts = arb.entries.where((e) => _paywallKey.hasMatch(e.key));
         expect(texts.length, greaterThan(20), reason: lang);
         hits.addAll([
@@ -133,6 +150,12 @@ void main() {
         'Offer ends in 09:59',
         'Son şans!',
         'Sınırlı süre için indirim',
+        'Limited offer',
+        'Ends in 09:59',
+        'Son 10 dakika',
+        'Letzte Chance',
+        'Offre limitée',
+        '期間限定',
       ]) {
         expect(_urgencyText.hasMatch(bad), isTrue, reason: bad);
       }
@@ -185,8 +208,12 @@ void main() {
         await HiveService.initForTesting(dir.path);
         expect(MentorPersonaService.currentSync(), p);
       }
+      // Tonun kullanıcıya ulaştığı yer: hatırlatma metinleri farklıdır.
+      final l10n = lookupAppLocalizations(const Locale('tr'));
       expect({
-        for (final p in MentorPersona.values) p.systemPromptPrefix,
+        l10n.routineReminderBodyCalm,
+        l10n.routineReminderBodyTough,
+        l10n.routineReminderBodyStoic,
       }, hasLength(MentorPersona.values.length));
     });
   });

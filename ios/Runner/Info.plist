@@ -4,7 +4,6 @@
 <dict>
 	<key>CADisableMinimumFrameDurationOnPhone</key>
 	<true/>
-	<!-- Optional AI inference services may be configured on the device or local network. -->
 	<!-- Export-compliance declarations remain a manual legal/store gate. This
 	     existing binary setting is not, by itself, a legal sign-off. -->
 	<key>ITSAppUsesNonExemptEncryption</key>

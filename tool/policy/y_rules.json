@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "_comment": "Product limits Y1-Y12 -> the guards that hold them. 'test' is the exact start of a test name in 'file' and the test may not be skipped; 'ci' is a workflow that runs 'file' in a line that is not a comment. A guard that is renamed, removed, skipped or no longer run fails the policy check.",
+  "_comment": "Product limits Y1-Y12 -> the guards that hold them. 'test' is the exact start of a test name in 'file' and the test may not be skipped; 'ci' is a workflow that runs 'file' (or the script and argument in 'via', which runs 'file') and does not swallow its result. A guard that is renamed, removed, skipped or no longer run fails the policy check.",
   "complete": true,
   "rules": {
     "Y1": { "title": "Only what was said: nothing is written without approval; unclear, deleting or bulk requests stop", "guards": [
@@ -12,6 +12,7 @@
     ] },
     "Y2": { "title": "Ready structure: no category or schema is needed for the first record", "guards": [
       { "file": "test/features/onboarding/onboarding_focus_areas_test.dart", "test": "seçim yapmadan Devam: odak yazılmaz (boş = genel sıralama)" },
+      { "file": "test/features/chat/chat_local_life_test.dart", "test": "alışkanlık ekle → gerçek depoda görünür, TEK kayıt" },
       { "file": "test/features/onboarding/onboarding_v2_completion_contract_test.dart", "test": "REGRESYON: \"Şimdilik geç\" ile bitirmek" }
     ] },
     "Y3": { "title": "One real record: deleting a summary keeps the base record", "guards": [
@@ -36,6 +37,7 @@
     "Y7": { "title": "Honest payment: real price and trial, visible close, no artificial countdown", "guards": [
       { "file": "test/features/paywall/no_hardcoded_price_test.dart", "test": "no hard-coded price or currency literal reaches the paywall UI" },
       { "file": "test/features/paywall/paywall_screen_test.dart", "test": "unknown offer eligibility never promises a trial ($locale)" },
+      { "file": "test/features/paywall/paywall_restore_feedback_test.dart", "test": "$language width=$width scale=$scale localized48dp close really pops" },
       { "file": "test/architecture/product_rules_guard_test.dart", "test": "kaynakta zamanlayıcı, metinde aciliyet dili yok" }
     ] },
     "Y8": { "title": "No pressure: a skipped day is not punished, no reward mechanics", "guards": [
@@ -52,8 +54,8 @@
       { "file": "test/domain/migration/legacy_kind_map_test.dart", "test": "her @HiveType tipi tabloda tam bir kez; fazla/eksik yok" }
     ] },
     "Y11": { "title": "Rights: every dependency and shipped asset has a licence record", "guards": [
-      { "file": "tool/license_check.py", "ci": ".github/workflows/gate-extras.yml", "via": "tool/ci_local_extra.sh" },
-      { "file": "tool/component_check.py", "ci": ".github/workflows/gate-extras.yml", "via": "tool/ci_local_extra.sh" },
+      { "file": "tool/license_check.py", "ci": ".github/workflows/gate-extras.yml", "via": "tool/ci_local_extra.sh license" },
+      { "file": "tool/component_check.py", "ci": ".github/workflows/gate-extras.yml", "via": "tool/ci_local_extra.sh license" },
       { "file": "tool/android_components.sh", "ci": ".github/workflows/ci.yml" },
       { "file": "tool/policy_check.py", "ci": ".github/workflows/architecture.yml" }
     ] },
