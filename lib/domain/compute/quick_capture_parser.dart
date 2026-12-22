@@ -1257,10 +1257,11 @@ CapturedEntry _parseUndated(String raw) {
   }
 
   // 2) Adım — "8000 adım" / "steps 12000".
-  if (_stepsWords.hasMatch(raw) && n != null && n >= 1) {
+  final steps = _stepsWords.hasMatch(raw) ? readStepCount(raw) : null;
+  if (steps != null && steps >= 1) {
     return CapturedEntry(
       type: CaptureType.steps,
-      amount: n,
+      amount: steps,
       unit: 'adım',
       raw: raw,
     );

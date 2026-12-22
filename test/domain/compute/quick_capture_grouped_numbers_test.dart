@@ -29,6 +29,12 @@ void main() {
           ('tr', 'maaş 85.000 TL', CaptureType.income, 85000),
           (null, '2.000 adım', CaptureType.steps, 2000),
           (null, 'adım 12.500', CaptureType.steps, 12500),
+          (null, '5.200 km 7.000 adım yürüdüm', CaptureType.steps, 7000),
+          (null, '7.000 adım 5.200 km yürüdüm', CaptureType.steps, 7000),
+          (null, '5,2 km yürüdüm adım: 7.000', CaptureType.steps, 7000),
+          (null, 'walked 3.100 miles 7,000 steps', CaptureType.steps, 7000),
+          (null, '40 dakikada 5000 adım', CaptureType.steps, 5000),
+          (null, 'bugünkü adım sayım 8.000', CaptureType.steps, 8000),
           (null, '2,000 steps', CaptureType.steps, 2000),
           (null, '1.500 ml su', CaptureType.water, 1500),
           (null, 'su 1.500 ml', CaptureType.water, 1500),
@@ -66,6 +72,10 @@ void main() {
         expect(e.confident, isFalse);
       });
     }
+
+    test('adım sözcüğü ölçü biriminin sayısını almaz', () {
+      expect(one('5.200 km adım attım', 'tr').type, CaptureType.unknown);
+    });
 
     test('"1.500 kg", "2.500 km" miktara çevrilmez', () {
       for (final s in ['1.500 kg elma', '2.500 km']) {

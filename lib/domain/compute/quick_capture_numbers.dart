@@ -24,10 +24,42 @@ final _steps = RegExp(
 // Üç haneli ondalığın olağan olduğu birimler: sayı olduğu gibi kalır.
 final _measureAfter = RegExp(
   r'^\s*(?:kg|kilo\p{L}*|km|lt?|lit(?:re|er)s?|gr?|gram|m|saat|sa|hours?|hrs?|'
-  r'h|dakika|dk|minutes?|mins?|%)(?!\p{L})',
+  r'h|dakika\p{L}*|dk|minutes?|mins?|miles?|mi|%)(?!\p{L})',
   unicode: true,
   caseSensitive: false,
 );
+
+final _number = RegExp(r'\d+(?:[.,]\d+)*');
+final _stepsBefore = RegExp(
+  r'(?<!\p{L})(?:ad[ıi]m\p{L}*|steps?)\s*[:=]?\s*$',
+  unicode: true,
+  caseSensitive: false,
+);
+final _stepsAfter = RegExp(
+  r'^\s*(?:ad[ıi]m|steps?(?!\p{L}))',
+  unicode: true,
+  caseSensitive: false,
+);
+
+/// Adım sayısı: "adım"ın yanındaki sayı ("5,2 km 7000 adım" → 7000); yanında
+/// yoksa başka birimin olmayan ilk sayı. O da yoksa null: uydurulmaz.
+/// [text]: [readGroupedNumbers] çıktısı.
+double? readStepCount(String text) {
+  final free = [
+    for (final m in _number.allMatches(text))
+      if (!_measureAfter.hasMatch(text.substring(m.end))) m,
+  ];
+  if (free.isEmpty) return null;
+  final m =
+      free
+          .where((m) => _stepsAfter.hasMatch(text.substring(m.end)))
+          .firstOrNull ??
+      free
+          .where((m) => _stepsBefore.hasMatch(text.substring(0, m.start)))
+          .firstOrNull ??
+      free.first;
+  return double.tryParse(m[0]!.replaceAll(',', '.'));
+}
 
 /// Binliği nokta / virgülle yazan diller.
 const _dotLanguages = {'tr', 'de', 'es', 'it', 'id', 'pt'};
@@ -56,10 +88,9 @@ const _commaLanguages = {'en', 'ja', 'ko', 'zh', 'hi'};
     if (m[1]!.startsWith('0')) return number; // 0.750
     if (!_single.hasMatch(number)) return plain;
     final after = raw.substring((m as RegExpMatch).end);
-    if (_countAfter.hasMatch(after) || (code == null && _steps.hasMatch(raw))) {
-      return plain;
-    }
+    if (_countAfter.hasMatch(after)) return plain;
     if (_measureAfter.hasMatch(after)) return number;
+    if (code == null && _steps.hasMatch(raw)) return plain;
     final dot = _dotLanguages.contains(languageCode);
     final comma = _commaLanguages.contains(languageCode);
     final thousands = sep == '.'
