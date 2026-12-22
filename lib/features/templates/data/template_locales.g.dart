@@ -8,7 +8,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     '4_7_8_breathing.citation.0.finding':
         'La respiración lenta con exhalación larga aumenta la actividad parasimpática o vagal.',
     '4_7_8_breathing.description':
-        'Inhala 4 s, mantén 7 s y exhala 8 s. 4 repeticiones = 1 serie. En la cama, antes de dormir. Dr. Andrew Weil: “un tranquilizante natural para la ansiedad”.',
+        'Inhala 4 s, mantén 7 s y exhala 8 s. 4 repeticiones = 1 serie. En la cama, antes de dormir.',
     '4_7_8_breathing.duration': '60 segundos',
     '4_7_8_breathing.evidence.caveat':
         'El mecanismo calmante de exhalar largo es plausible, pero no hay ensayos independientes que prueben directamente el protocolo 4-7-8.',
@@ -21,7 +21,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     '4_7_8_breathing.item.3.detail': '4 veces',
     '4_7_8_breathing.item.3.name': 'Repite',
     '4_7_8_breathing.rationale':
-        'Exhalar 8 s favorece el predominio parasimpático. El pequeño aumento de CO2 por la exhalación larga acelera el inicio del sueño. Eficaz desde la primera sesión para la mayoría.',
+        'Exhalar 8 s favorece el predominio parasimpático.',
     '4_7_8_breathing.subtitle': 'Para iniciar el sueño · 60 segundos',
     '4_7_8_breathing.title': 'Respiración 4-7-8 (Dr. Weil)',
     '52_17.citation.0.finding':
@@ -379,7 +379,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'body_scan.item.3.detail': 'Todo el cuerpo como un conjunto',
     'body_scan.item.3.name': 'Finalizar',
     'body_scan.rationale':
-        'Técnica principal de MBSR, reducción del estrés basada en atención plena. Estudios clínicos de Jon Kabat-Zinn: evidencia para dolor crónico, ansiedad y trastornos del sueño.',
+        'Técnica principal de MBSR, reducción del estrés basada en atención plena.',
     'body_scan.subtitle': 'Yoga Nidra · relajación profunda',
     'body_scan.title': 'Recorrido corporal',
     'bodyweight_beginner.citation.0.finding':
@@ -398,7 +398,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'bodyweight_beginner.item.3.detail': 'Banda → Excéntrica → Clásica',
     'bodyweight_beginner.item.3.name': 'Progresión de dominadas',
     'bodyweight_beginner.rationale':
-        'Para ansiedad por el gimnasio o condiciones de pandemia. Una base con peso corporal construye patrones de movimiento sólidos. Inicio ideal para pasar a calistenia.',
+        'Una base con peso corporal construye patrones de movimiento sólidos. Inicio ideal para pasar a calistenia.',
     'bodyweight_beginner.subtitle': 'Sin gimnasio: empieza en casa',
     'bodyweight_beginner.title': 'Principiante con peso corporal',
     'box_breathing.citation.0.finding':
@@ -420,7 +420,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'box_breathing.item.4.name': 'Repite',
     'box_breathing.rationale':
         'Activa el nervio vago y favorece el modo parasimpático. Los SEAL lo usan antes del combate. La frecuencia cardíaca baja 5-10 latidos y se reduce el cortisol.',
-    'box_breathing.subtitle': 'Navy SEAL · control de la ansiedad',
+    'box_breathing.subtitle': 'Navy SEAL · cuatro pasos iguales',
     'box_breathing.title': 'Respiración cuadrada (4-4-4-4)',
     'budget_50_30_20.citation.0.finding':
         'La regla deriva de un análisis observacional de miles de quiebras en EE. UU.: los costos fijos superiores a ~50% se asocian con dificultades financieras.',
@@ -455,7 +455,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'bulking_diet.evidence.caveat':
         'Un pequeño superávit (+5-10%) limita la ganancia de grasa; uno excesivo se almacena principalmente como grasa.',
     'bulking_diet.evidence.safety':
-        'Con enfermedad renal crónica, el consumo alto de proteínas requiere autorización médica.',
+        'Si tienes una enfermedad renal, define la cantidad de proteína con tu médico.',
     'bulking_diet.item.0.detail': 'GETD + 250 (p. ej., 2750 kcal)',
     'bulking_diet.item.0.name': 'Calorías',
     'bulking_diet.item.1.detail': '1.8-2.0 g/kg (p. ej., 140 g)',
@@ -519,7 +519,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'carnivore.item.4.detail': 'Eliminación de 30 días → evaluar',
     'carnivore.item.4.name': 'Duración',
     'carnivore.rationale':
-        'La evidencia científica es limitada. Un enfoque de eliminación que funciona en algunas personas con enfermedades autoinmunes como Crohn o artritis reumatoide. Se debate la falta de fibra y el cambio del microbioma a largo plazo.',
+        'La evidencia científica es limitada. Se debate la falta de fibra y el cambio del microbioma a largo plazo.',
     'carnivore.subtitle': 'Solo alimentos animales · protocolo de eliminación',
     'carnivore.title': 'Dieta carnívora',
     'classic_pomodoro.citation.0.finding':
@@ -591,20 +591,12 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'coherent_breathing.item.3.detail': 'Sin detenerte',
     'coherent_breathing.item.3.name': 'De 5 a 20 min continuos',
     'coherent_breathing.rationale':
-        'Investigación de Stephen Elliott: 5-6 respiraciones por minuto favorecen el tono vagal óptimo. Protocolo básico de clínicas de biorretroalimentación de VFC. Con evidencia para ansiedad, depresión e hipertensión.',
+        'Investigación de Stephen Elliott: 5-6 respiraciones por minuto favorecen el tono vagal óptimo.',
     'coherent_breathing.subtitle': 'Aumenta la VFC · preparación para meditar',
     'coherent_breathing.title': 'Respiración coherente (5.5/5.5)',
-    'consistent_sleep_schedule.citation.0.finding':
-        '60,977 participantes de UK Biobank: la regularidad del sueño predijo mejor la mortalidad por todas las causas que su duración (riesgo 20-48% menor).',
-    'consistent_sleep_schedule.citation.1.finding':
-        'Panel experto de National Sleep Foundation: los horarios constantes se asocian con salud cardiovascular, metabólica y mental.',
     'consistent_sleep_schedule.description':
         'Mantén la hora de acostarte y despertar dentro de ±30-60 minutos cada día, también en fines de semana. Prioriza fijar la hora de DESPERTAR: es el ancla de tu ritmo circadiano.',
     'consistent_sleep_schedule.duration': 'Continuo',
-    'consistent_sleep_schedule.evidence.caveat':
-        'Diseño de cohorte: no establece causalidad; edad media de 62.8, por lo que no es plenamente generalizable a adultos jóvenes.',
-    'consistent_sleep_schedule.evidence.safety':
-        'Un horario fijo estricto puede ser contraproducente con turnos laborales o desfase horario; en esos casos, consulta a un especialista en sueño circadiano.',
     'consistent_sleep_schedule.item.0.detail':
         '±30 min, también en fines de semana',
     'consistent_sleep_schedule.item.0.name': 'Fija tu hora de despertar',
@@ -614,8 +606,11 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'consistent_sleep_schedule.item.1.name': 'Fija tu hora de acostarte',
     'consistent_sleep_schedule.item.2.detail': '10-30 min de luz diurna',
     'consistent_sleep_schedule.item.2.name': 'Recibe luz al despertar',
+    'consistent_sleep_schedule.item.3.detail':
+        'Un horario fijo estricto puede ser contraproducente con turnos laborales o desfase horario; en esos casos, consulta a un especialista en sueño circadiano.',
+    'consistent_sleep_schedule.item.3.name': 'Precaución',
     'consistent_sleep_schedule.rationale':
-        'La regularidad del sueño resultó ser un predictor de mortalidad más fuerte que su DURACIÓN. Hora fija de despertar y luz matutina estabilizan el ritmo.',
+        'Hora fija de despertar y luz matutina estabilizan el ritmo.',
     'consistent_sleep_schedule.subtitle':
         'Misma hora de dormir y despertar · regla n.º 1 del sueño',
     'consistent_sleep_schedule.title': 'Horario de sueño constante',
@@ -644,15 +639,9 @@ const Map<String, Map<String, String>> _catalogLocales = {
         'Una tasa más baja, como una reducción ilustrativa del 25% al 12-15%, puede reducir los intereses, pero el plazo y las comisiones afectan el total a pagar. Un solo pago puede facilitar el seguimiento; sigue existiendo el riesgo de contraer nuevas deudas.',
     'consolidation.subtitle': 'Un solo préstamo a bajo interés',
     'consolidation.title': 'Consolidación de deudas',
-    'couch_to_5k.citation.0.finding':
-        'WHO: 150-300 min semanales de actividad aeróbica moderada mejoran resultados cardiometabólicos, de cáncer y salud mental (GRADE).',
     'couch_to_5k.description':
         'De no haber corrido nunca a 5K. Semana 1: correr 1 min y caminar 90 s × 8. Semana 9: correr 30 min sin parar. 3 días semanales.',
     'couch_to_5k.duration': '9 semanas',
-    'couch_to_5k.evidence.caveat':
-        'La progresión gradual reduce lesiones; por eso C25K aumenta lentamente la proporción entre correr y caminar.',
-    'couch_to_5k.evidence.safety':
-        'Con hipertensión no controlada o un evento cardíaco reciente, pide autorización médica antes de comenzar.',
     'couch_to_5k.item.0.detail': 'Correr 1 min / caminar 90 s × 8',
     'couch_to_5k.item.0.name': 'Semanas 1-2',
     'couch_to_5k.item.1.detail': 'Correr 3 min / caminar 90 s × 5',
@@ -663,8 +652,11 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'couch_to_5k.item.3.name': 'Semanas 7-8',
     'couch_to_5k.item.4.detail': 'Correr 30 min sin parar (5K)',
     'couch_to_5k.item.4.name': 'Semana 9',
+    'couch_to_5k.item.5.detail':
+        'Con hipertensión no controlada o un evento cardíaco reciente, pide autorización médica antes de comenzar.',
+    'couch_to_5k.item.5.name': 'Precaución',
     'couch_to_5k.rationale':
-        'Validado clínicamente por UK National Health Service. Más de 85% de finalización en 9 semanas. Desarrolla sistemáticamente capacidad aeróbica minimizando el riesgo de lesión.',
+        'Más de 85% de finalización en 9 semanas. Desarrolla sistemáticamente capacidad aeróbica minimizando el riesgo de lesión.',
     'couch_to_5k.subtitle': 'NHS · de sedentario a corredor',
     'couch_to_5k.title': 'Del sofá a correr 5K (C25K)',
     'cutting_diet.citation.0.finding':
@@ -675,7 +667,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'cutting_diet.evidence.caveat':
         'La meta de 2.0-2.4 g/kg proviene del límite superior del intervalo de confianza; para la mayoría basta ~1.6 g/kg, aunque el extremo alto puede preferirse para conservar músculo en definición. Para mayores de 65, 1.0-1.2 g/kg.',
     'cutting_diet.evidence.safety':
-        'Con enfermedad renal crónica en etapas 3-5, la proteína alta puede acelerar la caída de filtración glomerular: limitar a 0.6-0.8 g/kg; autorización médica obligatoria. Contraindicada en trastornos del metabolismo de aminoácidos, como fenilcetonuria.',
+        'Si tienes una enfermedad renal, define la cantidad de proteína con tu médico. Contraindicada en trastornos del metabolismo de aminoácidos, como fenilcetonuria.',
     'cutting_diet.item.0.detail': 'GETD − 500 (p. ej., 2000 kcal)',
     'cutting_diet.item.0.name': 'Calorías',
     'cutting_diet.item.1.detail': '2.0-2.4 g/kg (p. ej., 155 g)',
@@ -714,8 +706,6 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'cycle_phase_strength.title':
         'Fuerza según la fase del ciclo (exploratorio)',
     'daily_steps.citation.0.finding':
-        '15 cohortes: 7,000-10,000 pasos redujeron la mortalidad por todas las causas ~40-53% frente al cuartil más bajo; sin beneficio extra sobre 10,000.',
-    'daily_steps.citation.1.finding':
         'El óptimo depende de la edad: ~6-8 mil en mayores y ~8-10 mil en jóvenes.',
     'daily_steps.description':
         'Busca al menos 7,000 pasos al día. Es óptimo 8,000-10,000 en menores de 60 y 6,000-8,000 en mayores de 60. Basta el contador del teléfono o reloj.',
@@ -733,8 +723,8 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'daily_steps.item.2.detail': 'Contador de pasos de teléfono o reloj',
     'daily_steps.item.2.name': 'Medición',
     'daily_steps.rationale':
-        'Los pasos son una meta diaria accesible y fácil de medir; el beneficio sobre mortalidad se estabiliza en torno a 7-10 mil pasos.',
-    'daily_steps.subtitle': '7,000-10,000 pasos · reducción de mortalidad',
+        'Una meta de movimiento fácil de incluir en la vida diaria.',
+    'daily_steps.subtitle': '7,000-10,000 pasos',
     'daily_steps.title': 'Meta diaria de pasos',
     'dca.citation.0.finding':
         'MSCI World 1976-2022: invertir todo de una vez superó a DCA en RENTABILIDAD ~68% de las veces (mediana ~2.2% superior).',
@@ -807,36 +797,31 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'digital_detox.item.2.detail':
         'La concentración y el sueño empiezan a mejorar',
     'digital_detox.item.2.name': 'Días 4-5',
-    'digital_detox.item.3.detail': 'Mente despejada. Se rompe la dependencia.',
+    'digital_detox.item.3.detail': 'Mente despejada.',
     'digital_detox.item.3.name': 'Días 6-7',
     'digital_detox.item.4.detail': 'Pon reglas cuando recuperes las apps',
     'digital_detox.item.4.name': 'Después',
     'digital_detox.item.4.note':
         'Un horario específico, cuenta solo en computadora, etc.',
     'digital_detox.rationale':
-        'Cal Newport (Digital Minimalism): aunque propone 30 días, incluso 7 bastan para reajustar el nivel base de dopamina. Se reportaron mejoras de ~40% en ansiedad y concentración (estudios de Stanford).',
-    'digital_detox.subtitle': 'Rompe la dependencia de las redes sociales',
+        'Cal Newport (Digital Minimalism): aunque propone 30 días, incluso 7 bastan para reajustar el nivel base de dopamina.',
+    'digital_detox.subtitle': '7 días sin redes sociales',
     'digital_detox.title': 'Desconexión digital — 7 días',
-    'dry_january.citation.0.finding':
-        'Un mes de abstinencia (n=94): 25% menos resistencia a la insulina, reducción de GGT/ALT/AST y presión arterial ~5 mmHg menor.',
-    'dry_january.citation.1.finding':
-        '16 estudios: entre quienes completaron el programa, bajaron las puntuaciones AUDIT en 1-6 meses y mejoró 10% la calidad del sueño.',
     'dry_january.description':
-        'No bebas alcohol durante al menos 28 días. Registra el inicio y marca cada día sin beber. Las mejoras en enzimas hepáticas, resistencia a la insulina y presión arterial suelen hacerse claras cerca de la semana 4.',
+        'No bebas alcohol durante al menos 28 días. Registra el inicio y marca cada día sin beber.',
     'dry_january.duration': '28 días',
-    'dry_january.evidence.caveat':
-        'Solo 1 de los 16 estudios fue aleatorizado; los demás fueron observacionales con voluntarios motivados, con sesgo de supervivencia. El umbral de “semana 4” no aparece referenciado directamente; reducir parcialmente también puede ayudar.',
-    'dry_january.evidence.safety':
-        'CRÍTICO: con trastorno por consumo de alcohol, dejarlo bruscamente sin supervisión implica riesgo de crisis de abstinencia; se requiere atención médica. Quienes tienen AUDIT ≥15 deben derivarse a un profesional clínico.',
     'dry_january.item.0.detail': 'Registra la fecha',
     'dry_january.item.0.name': 'Comenzar',
     'dry_january.item.1.detail': 'Márcalo y construye la racha',
     'dry_january.item.1.name': 'Cada día sin beber',
-    'dry_january.item.2.detail': 'Mejoras cerca de la semana 4',
+    'dry_january.item.2.detail': 'Anota la fecha de fin',
     'dry_january.item.2.name': 'Completa 28 días',
+    'dry_january.item.3.detail':
+        'CRÍTICO: con trastorno por consumo de alcohol, dejarlo bruscamente sin supervisión implica riesgo de crisis de abstinencia; se requiere atención médica. Quienes tienen AUDIT ≥15 deben derivarse a un profesional clínico.',
+    'dry_january.item.3.name': 'Precaución',
     'dry_january.rationale':
-        'Un mes de abstinencia mejora la resistencia a la insulina, las enzimas hepáticas y la presión arterial; la mayoría bebe menos incluso 6 meses después.',
-    'dry_january.subtitle': 'Más de 28 días sin alcohol · reajuste biológico',
+        'Un mes de pausa es una oportunidad para observar tus propios hábitos con el alcohol.',
+    'dry_january.subtitle': 'Más de 28 días sin alcohol',
     'dry_january.title': 'Abstinencia temporal (Dry January)',
     'earmark_partition.citation.0.finding':
         'Un ensayo de campo aleatorizado con trabajadores de bajos ingresos: etiquetar y dividir el dinero en dos sobres aumentó el ahorro ~72% frente a uno solo.',
@@ -887,15 +872,9 @@ const Map<String, Map<String, String>> _catalogLocales = {
         'Separar el dinero en sobres o cuentas puede hacer más visibles los límites de cada categoría. El efecto sobre el gasto varía; también se puede usar un sistema de sobres digital.',
     'envelope.subtitle': 'Disciplina clásica con efectivo',
     'envelope.title': 'Método de los sobres',
-    'ergonomic_setup.citation.0.finding':
-        '24 ensayos: las intervenciones ergonómicas de varios componentes redujeron el dolor cervical (OR 0.59); efecto pequeño, sin mejora significativa de la discapacidad funcional.',
     'ergonomic_setup.description':
         'Borde superior del monitor a la altura de los ojos o un poco más abajo, a 50-70 cm; codos ~90°, muñecas neutras; silla con apoyo lumbar, caderas ~90-100°. Combina con ejercicio.',
     'ergonomic_setup.duration': 'Configura una vez y mantén los ajustes',
-    'ergonomic_setup.evidence.caveat':
-        'La altura del monitor y el ángulo del codo proceden de consenso experto y modelos biomecánicos, no de ensayos; la anatomía individual limita una prescripción universal. La ergonomía sin ejercicio es menos eficaz para el dolor.',
-    'ergonomic_setup.evidence.safety':
-        'Si tienes una enfermedad de columna cervical, consulta a un fisioterapeuta antes de hacer grandes cambios en tu puesto de trabajo.',
     'ergonomic_setup.item.0.detail':
         'Borde superior a la altura de los ojos, a 50-70 cm',
     'ergonomic_setup.item.0.name': 'Monitor',
@@ -903,14 +882,15 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'ergonomic_setup.item.1.name': 'Codo/muñeca',
     'ergonomic_setup.item.2.detail': 'Apoyo lumbar, caderas ~90-100°',
     'ergonomic_setup.item.2.name': 'Silla',
+    'ergonomic_setup.item.3.detail':
+        'Si tienes una enfermedad de columna cervical, consulta a un fisioterapeuta antes de hacer grandes cambios en tu puesto de trabajo.',
+    'ergonomic_setup.item.3.name': 'Precaución',
     'ergonomic_setup.rationale':
-        'Un ajuste ergonómico de varios componentes reduce el dolor cervical; los ángulos y distancias específicos se basan en consenso experto y modelos biomecánicos.',
+        'Las medidas son un punto de partida; ajústalas a lo que te resulte cómodo.',
     'ergonomic_setup.subtitle': 'Monitor · codo · muñeca · silla',
     'ergonomic_setup.title': 'Puesto de trabajo ergonómico',
     'evening_routine_45.citation.0.finding':
         'Una ducha a 40-42.5°C unos 90 min antes de dormir redujo la latencia del sueño ~36% en promedio (17 estudios).',
-    'evening_routine_45.citation.1.finding':
-        'La regularidad del sueño predice mejor la mortalidad que su duración (60,977 personas, UK Biobank).',
     'evening_routine_45.description':
         'Una rutina que comienza 90 minutos antes de acostarte. Se apagan las pantallas, baja la luz y la temperatura, y la mente se calma.',
     'evening_routine_45.duration': 'Continuo',
@@ -1002,7 +982,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'expense_journal.subtitle': 'Registro manual · conciencia',
     'expense_journal.title': 'Diario manual de gastos',
     'fermented_foods.citation.0.finding':
-        'Ensayo de 10 semanas (n=36): muchos fermentados aumentaron la diversidad alfa y redujeron 19 citocinas inflamatorias.',
+        'Ensayo de 10 semanas (n=36): aumentó la diversidad alfa de la microbiota.',
     'fermented_foods.description':
         'Come 1-6 porciones diarias de fermentados como yogur, kéfir, kimchi, chucrut o kombucha. Importa más la variedad que comer mucho de uno.',
     'fermented_foods.duration': 'Diaria',
@@ -1017,7 +997,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'fermented_foods.item.2.detail': 'Empieza gradualmente',
     'fermented_foods.item.2.name': '1-6 porciones al día',
     'fermented_foods.rationale':
-        'Una dieta alta en fermentados aumentó la diversidad del microbioma y redujo marcadores inflamatorios en un ensayo pequeño, aún sin confirmación independiente.',
+        'En un ensayo pequeño aumentó la diversidad del microbioma; el hallazgo aún no tiene confirmación independiente.',
     'fermented_foods.subtitle': 'Yogur/kéfir/kimchi · cultivos vivos',
     'fermented_foods.title': 'Variedad de alimentos fermentados',
     'feynman.citation.0.finding':
@@ -1130,8 +1110,6 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'full_body_3x.subtitle': 'Óptimo para quienes tienen poco tiempo',
     'full_body_3x.title': 'Cuerpo completo (3 días)',
     'gratitude_3.citation.0.finding':
-        '9 ensayos: más de 6 sesiones de gratitud reducen síntomas de estrés y depresión; menos de 4 no mostraron efecto.',
-    'gratitude_3.citation.1.finding':
         'El diario regular de gratitud aumenta la emoción positiva; los efectos físicos son más débiles.',
     'gratitude_3.description':
         'Escribe cada noche 3 cosas por las que agradeces. Sé ESPECÍFICO: no “mi familia”, sino “la sonrisa de mi mamá en la cena”. Detalle = intensidad emocional.',
@@ -1150,7 +1128,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'gratitude_3.item.2.name': '3. Algo propio',
     'gratitude_3.item.2.note': 'Reconoce lo que das por sentado.',
     'gratitude_3.rationale':
-        'Sonja Lyubomirsky (The How of Happiness): 6 semanas de práctica aumentaron un 25% la felicidad. Estudios de Robert Emmons en UC Davis: reducción clínica de depresión y ansiedad.',
+        'Sonja Lyubomirsky (The How of Happiness): 6 semanas de práctica aumentaron un 25% la felicidad.',
     'gratitude_3.subtitle': 'Clásica · 5 minutos · basada en evidencia',
     'gratitude_3.title': 'Práctica de 3 agradecimientos',
     'immunity.description':
@@ -1181,8 +1159,6 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'interleaving.subtitle': 'Alterna en vez de estudiar por bloques',
     'interleaving.title': 'Intercalado — Práctica mixta',
     'intermittent_fasting.citation.0.finding':
-        '41 ensayos (2,287 personas): comer en horario restringido temprano redujo más el peso y la insulina en ayunas que una ventana tardía, con alta certeza.',
-    'intermittent_fasting.citation.1.finding':
         '9 ensayos: la restricción horaria redujo peso -1.28 kg y grasa -0.72 kg; sin efecto significativo en glucosa en ayunas.',
     'intermittent_fasting.description':
         'El protocolo de ayuno intermitente más común. Suele usar una ventana de comida de 13:00-21:00. Omite el desayuno y empieza por la tarde. Por la mañana, solo agua, café o té.',
@@ -1202,7 +1178,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
         'Última comida: prioriza carbohidratos',
     'intermittent_fasting.item.3.name': '20:30',
     'intermittent_fasting.rationale':
-        'Investigación de Krista Varady: poco beneficio adicional al control calórico, pero mejora el apetito y la sensibilidad a la insulina. Fácil de integrar en la vida social. La ventana debe incluir tu entrenamiento.',
+        'Fácil de integrar en la vida social. La ventana debe incluir tu entrenamiento.',
     'intermittent_fasting.subtitle': '16h de ayuno · ventana de comida de 8h',
     'intermittent_fasting.title': 'Ayuno intermitente (16/8)',
     'interval_runner.citation.0.finding':
@@ -1248,7 +1224,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'keto.evidence.caveat':
         'La evidencia es principalmente a corto o mediano plazo, de semanas a 24 meses. Faltan datos de más de 5 años sobre infarto o muerte, y la calidad GRADE es baja o muy baja en la mayoría de resultados. El efecto sobre LDL varía: controlar los lípidos individualmente es esencial. No está probada su SUPERIORIDAD a largo plazo frente a la mediterránea o baja en carbohidratos equilibrada; el beneficio depende sobre todo de bajar de peso y mantenerla.',
     'keto.evidence.safety':
-        'No debe iniciarse sin consultar al médico en diabetes tipo 1 por cetoacidosis; uso de SGLT2, insulina o sulfonilureas por cetoacidosis euglucémica y necesidad de ajuste médico; embarazo o lactancia; pancreatitis aguda; enfermedad hepática o renal avanzada; hipercolesterolemia familiar; antecedentes de trastorno alimentario. Mide lípidos al inicio y a las 8-12 semanas. Agua suficiente por cálculos renales (~5.9%); vigila fibra, potasio, magnesio y vitamina D. En diabetes tipo 2, las dosis pueden cambiar rápido: no la apliques por tu cuenta.',
+        'No debe iniciarse sin consultar al médico en diabetes tipo 1 por cetoacidosis; uso de SGLT2, insulina o sulfonilureas por cetoacidosis euglucémica y necesidad de ajuste médico; embarazo o lactancia; pancreatitis aguda; enfermedad hepática o renal avanzada; hipercolesterolemia familiar; antecedentes de trastorno alimentario. En diabetes tipo 2, las dosis pueden cambiar rápido: no la apliques por tu cuenta.',
     'keto.item.0.detail': 'Aguacate, aceite de oliva y frutos secos',
     'keto.item.0.name': 'Grasas 70%',
     'keto.item.1.detail': 'Carne, pescado y huevos',
@@ -1313,7 +1289,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'loving_kindness.item.4.detail': '3-5 min',
     'loving_kindness.item.4.name': '5. Todos los seres',
     'loving_kindness.rationale':
-        'Loving-Kindness Lab de Barbara Fredrickson: 7 semanas de práctica aumentaron un 32% las emociones positivas, mejoraron el tono vagal y reforzaron la conexión social. Un protocolo clínico complementario para la depresión.',
+        'Loving-Kindness Lab de Barbara Fredrickson: 7 semanas de práctica aumentaron un 32% las emociones positivas, mejoraron el tono vagal y reforzaron la conexión social.',
     'loving_kindness.subtitle': 'Empatía y autocompasión',
     'loving_kindness.title': 'Bondad amorosa (Metta)',
     'luteal_hrv_rest.citation.0.finding':
@@ -1361,7 +1337,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'maintain_diet.evidence.caveat':
         'Prioriza el total diario de proteína; la importancia de distribuirla de forma uniforme o desigual sigue en debate.',
     'maintain_diet.evidence.safety':
-        'Con enfermedad renal crónica, limita la proteína a 0.6-0.8 g/kg bajo supervisión médica.',
+        'Si tienes una enfermedad renal, define la cantidad de proteína con tu médico.',
     'maintain_diet.item.0.detail': 'GETD (p. ej., 2500 kcal)',
     'maintain_diet.item.0.name': 'Calorías',
     'maintain_diet.item.1.detail': '2.0 g/kg',
@@ -1374,15 +1350,9 @@ const Map<String, Map<String, String>> _catalogLocales = {
         'Alternar definición y volumen sin parar cansa. La recomposición funciona especialmente para principiantes, quienes vuelven al deporte y deportistas mujeres. Rendimiento estable y equilibrio hormonal.',
     'maintain_diet.subtitle': 'GETD equilibrado · rendimiento y salud',
     'maintain_diet.title': 'Mantenimiento — Conserva tu estado físico',
-    'mediterranean.citation.0.finding':
-        '238 ensayos y 18 metaanálisis: la dieta mediterránea redujo la mortalidad cardiovascular entre 10-67%.',
-    'mediterranean.citation.1.finding':
-        '76 estudios (2.23M de personas): una alimentación saludable centrada en plantas redujo el riesgo de T2D un 21%, cardiovascular un 15% y de mortalidad un 16%.',
     'mediterranean.description':
         'Aceite de oliva, pescado, verduras, cereales integrales, frutos secos y legumbres. Carne roja 1-2 veces por semana. Vino moderado, opcional. Azúcar mínima.',
     'mediterranean.duration': 'Estilo de vida',
-    'mediterranean.evidence.caveat':
-        'Aunque es el patrón con más evidencia, el 84% de los metaanálisis tiene calidad baja o muy baja (Hareer 2024), y los datos son sobre todo observacionales: interpreta la causalidad con cautela.',
     'mediterranean.item.0.detail': 'Principal fuente diaria de grasa',
     'mediterranean.item.0.name': 'Aceite de oliva',
     'mediterranean.item.1.detail': '2-3 veces por semana (salmón, sardinas)',
@@ -1399,8 +1369,9 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'mediterranean.item.6.detail': 'Máximo 1-2 veces por semana',
     'mediterranean.item.6.name': 'Carne roja',
     'mediterranean.rationale':
-        'PREDIMED (n=7447): reducción del 30% de infartos. Lancet 2021: riesgo de Alzheimer 33% menor. La dieta de longevidad con evidencia clínica más sólida.',
-    'mediterranean.subtitle': 'Respaldo clínico · corazón y longevidad',
+        'Una alimentación variada, basada en alimentos cotidianos y fáciles de conseguir.',
+    'mediterranean.subtitle':
+        'Aceite de oliva · pescado · verduras · granos integrales',
     'mediterranean.title': 'Dieta mediterránea',
     'menstrual_iron.description':
         'Eliminamos esta plantilla porque contenía consejos de salud. Las rutinas que ya creaste siguen tal como están.',
@@ -1409,11 +1380,9 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'menstrual_iron.subtitle': 'Esta plantilla ya no está en la lista',
     'menstrual_iron.title': 'Plantilla eliminada',
     'mict_cardio.citation.0.finding':
-        '25 estudios: MICT y HIIT tienen efectos similares en calidad de vida y salud mental; ambos superaron el 70% de adherencia.',
-    'mict_cardio.citation.1.finding':
         'WHO recomienda 150-300 min semanales de actividad aeróbica moderada.',
     'mict_cardio.description':
-        '3-5 días por semana, 30-60 min continuos de caminar rápido, nadar o andar en bicicleta a intensidad moderada, 60-75% de FC máxima. Adecuado si no toleras HIIT y para rehabilitación cardíaca.',
+        '3-5 días por semana, 30-60 min continuos de caminar rápido, nadar o andar en bicicleta a intensidad moderada, 60-75% de FC máxima.',
     'mict_cardio.duration': '3-5 × 30-60 min/semana',
     'mict_cardio.evidence.caveat':
         'Por unidad de tiempo aumenta menos VO2max que HIIT; con poco tiempo, HIIT puede ser más eficiente.',
@@ -1426,12 +1395,10 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'mict_cardio.item.2.detail': '3-5 días semanales',
     'mict_cardio.item.2.name': 'Frecuencia',
     'mict_cardio.rationale':
-        'El ejercicio moderado continuo da beneficios de calidad de vida y salud mental similares a HIIT, con alta adherencia.',
-    'mict_cardio.subtitle': 'Alternativa al HIIT · favorable para el corazón',
+        'Una meta de movimiento fácil de incluir en la vida diaria.',
+    'mict_cardio.subtitle': 'Alternativa al HIIT',
     'mict_cardio.title': 'Cardio continuo de intensidad moderada (MICT)',
     'mindfulness_10day.citation.0.finding':
-        '29 ensayos: MBSR reduce ansiedad (SMD -0.29), depresión (-0.32) y estrés percibido (-0.41).',
-    'mindfulness_10day.citation.1.finding':
         'La meditación reduce moderadamente el cortisol; el efecto es más claro en grupos con mucho estrés.',
     'mindfulness_10day.description':
         '10 días × 10 minutos. Conciencia guiada cada día. Empieza por la respiración y amplía la práctica día a día.',
@@ -1452,13 +1419,9 @@ const Map<String, Map<String, String>> _catalogLocales = {
         'Andy Puddicombe (fundador de Headspace): 10×10 es el umbral mínimo para comenzar a meditar. Los cambios cerebrales aparecen en resonancia funcional tras 8 semanas (Sara Lazar, Harvard). 10 días para la motivación inicial.',
     'mindfulness_10day.subtitle': 'Inicio al estilo Headspace',
     'mindfulness_10day.title': 'Atención plena de 10 días',
-    'miracle_morning.citation.0.finding':
-        'Entre los componentes, la meditación ofrece mejoras moderadas en ansiedad, depresión y dolor (47 ensayos aleatorizados).',
     'miracle_morning.description':
         'Seis hábitos SAVERS: silencio, afirmaciones, visualización, ejercicio, lectura y escritura. Diez minutos cada uno. Un total matutino de 60 minutos.',
     'miracle_morning.duration': 'Reto de 30 días',
-    'miracle_morning.evidence.caveat':
-        'Los componentes de SAVERS (meditación, ejercicio, escritura) tienen evidencia individual, pero ningún ensayo prueba el paquete “Miracle Morning” completo. El abandono de rutinas matutinas intensivas es alto.',
     'miracle_morning.item.0.detail': '10 min de meditación/silencio',
     'miracle_morning.item.0.name': 'S — Silencio',
     'miracle_morning.item.1.detail': '10 min de afirmaciones positivas',
@@ -1477,8 +1440,6 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'miracle_morning.subtitle': 'Hal Elrod · rutina matutina de 60 minutos',
     'miracle_morning.title': 'Miracle Morning (SAVERS)',
     'morning_meditation_10.citation.0.finding':
-        '47 ensayos (n=3,515): los programas de atención plena mejoran ansiedad (SMD 0.38), depresión (0.30) y dolor (0.33).',
-    'morning_meditation_10.citation.1.finding':
         'La frecuencia de práctica predice el beneficio ~2× mejor que la duración de la sesión.',
     'morning_meditation_10.description':
         '10 min al salir de la cama. 5 min de conciencia de la respiración, 3 min de intenciones diarias y 2 min de gratitud.',
@@ -1497,14 +1458,12 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'morning_meditation_10.subtitle': 'Para preparar el día',
     'morning_meditation_10.title': 'Meditación matutina — 10 min',
     'morning_pages.citation.0.finding':
-        'La escritura expresiva tiene un efecto moderado a grande en muestras de trauma o TEPT, y pequeño en la población general.',
-    'morning_pages.citation.1.finding':
         '42 ensayos: no se halló efecto significativo en la población general sana y solo uno muy pequeño en muestras clínicas.',
     'morning_pages.description':
         '3 páginas a mano al despertar. Sin filtrar, detenerte ni editar. Despeja el subconsciente.',
     'morning_pages.duration': '20-30 min',
     'morning_pages.evidence.caveat':
-        'En personas sanas el efecto es débil e inconsistente; el beneficio real corresponde al estrés crónico o después de un trauma. Es normal sentir incomodidad emocional transitoria los primeros 1-2 días.',
+        'Es normal sentir incomodidad emocional transitoria los primeros 1-2 días.',
     'morning_pages.evidence.safety':
         'Con TEPT activo, depresión grave o trauma en curso, debe hacerse bajo supervisión clínica.',
     'morning_pages.item.0.detail': 'Antes de salir de la cama o justo después',
@@ -1667,51 +1626,30 @@ const Map<String, Map<String, String>> _catalogLocales = {
         'The Automatic Millionaire (David Bach): “No gastas el dinero que nunca ves”. Las transferencias automáticas pueden ayudar a ahorrar con regularidad; no garantizan mejores rendimientos que otros enfoques de inversión.',
     'pay_yourself_first.subtitle': 'David Bach · ahorro automático',
     'pay_yourself_first.title': 'Págate primero',
-    'perimenopause_cbti.citation.0.finding':
-        'Ensayo n=106: con TCC-I telefónica, el ISI bajó 9.9 puntos; 70-84% quedó en rango sin insomnio. La frecuencia de sofocos no cambió.',
     'perimenopause_cbti.description':
-        'Para problemas de sueño en perimenopausia, sobre todo por sofocos, aplica un protocolo cognitivo-conductual: despertar a hora fija, acostarte solo con sueño, salir de la cama si no duermes en 20 min y reducir el tiempo en cama al sueño real. Lleva un diario de sueño y sofocos.',
-    'perimenopause_cbti.duration': '6-8 semanas',
-    'perimenopause_cbti.evidence.caveat':
-        'Un ensayo MsFLASH de un solo centro: la TCC-I mejora el sueño, no la frecuencia de sofocos. Puede requerirse un programa estructurado con apoyo terapéutico para mejores resultados.',
-    'perimenopause_cbti.evidence.safety':
-        'Restringir el sueño puede aumentar la somnolencia diurna; ten cuidado al conducir. Con síntomas vasomotores graves o persistentes, pérdida de peso con sudores nocturnos o sangrado irregular o recurrente, consulta al médico; la terapia hormonal menopáusica podría ser una opción, pero debes hablarlo con tu médico.',
-    'perimenopause_cbti.item.0.detail': 'También los fines de semana',
-    'perimenopause_cbti.item.0.name': 'Hora fija de despertar',
-    'perimenopause_cbti.item.1.detail': 'La regla de 20 minutos',
-    'perimenopause_cbti.item.1.name': 'Sal de la cama si no tienes sueño',
-    'perimenopause_cbti.item.1.note':
-        'Asocia la cama solo con el sueño (control de estímulos).',
-    'perimenopause_cbti.item.2.detail': 'Una nota breve cada día',
-    'perimenopause_cbti.item.2.name': 'Diario de sueño y sofocos',
+        'Eliminamos esta plantilla porque contenía consejos de salud. Las rutinas que ya creaste siguen tal como están.',
     'perimenopause_cbti.rationale':
-        'Ensayo MsFLASH: la TCC-I redujo mucho la gravedad del insomnio en mujeres peri y posmenopáusicas con sofocos (ISI -9.9 puntos; 70-84% llegó a “sin insomnio”). Mejora el sueño y el impacto del síntoma, no la FRECUENCIA de los sofocos.',
-    'perimenopause_cbti.subtitle':
-        'Restricción del sueño y control de estímulos',
-    'perimenopause_cbti.title': 'TCC-I para el sueño en perimenopausia',
-    'perimenopause_resistance.citation.0.finding':
-        '17 ensayos (690 personas): resistencia ≥70% de 1RM, 3×/semana y ≥48 semanas aumentó significativamente la densidad lumbar, femoral y de cadera (ES 0.30-0.89).',
+        'Si tienes preguntas sobre tu salud, consulta a tu médico o farmacéutico.',
+    'perimenopause_cbti.subtitle': 'Esta plantilla ya no está en la lista',
+    'perimenopause_cbti.title': 'Plantilla eliminada',
     'perimenopause_resistance.description':
-        'Para conservar músculo y densidad ósea en peri o posmenopausia, entrena resistencia progresiva 2-3 veces por semana con ≥70% de 1RM, para todos los grupos principales. Mantén al menos 48 semanas y acompaña con 1.2-1.6 g/kg diarios de proteína.',
+        'Entrenamiento de resistencia progresivo 2-3 veces por semana con cargas ≥70% de 1RM para todos los grandes grupos musculares. Mantenlo al menos 48 semanas; acompáñalo con 1.2-1.6 g/kg de proteína al día.',
     'perimenopause_resistance.duration': '2-3 × ≥48 semanas',
-    'perimenopause_resistance.evidence.caveat':
-        'La mayoría de la evidencia viene de mujeres POSmenopáusicas; hay menos ensayos específicos de perimenopausia. Con osteoporosis o problemas articulares, empieza más suave.',
-    'perimenopause_resistance.evidence.safety':
-        'Con osteoporosis no diagnosticada o posible fragilidad ósea, hazte DEXA antes de empezar con ≥70% de 1RM. Con hipertensión no controlada o enfermedad cardiovascular, adapta el programa con supervisión médica.',
     'perimenopause_resistance.item.0.detail': '≥70% de 1RM, aumento progresivo',
     'perimenopause_resistance.item.0.name': 'Carga',
     'perimenopause_resistance.item.1.detail':
         '2-3 días semanales · todos los grupos principales',
     'perimenopause_resistance.item.1.name': 'Frecuencia',
-    'perimenopause_resistance.item.2.detail':
-        'Al menos 48 semanas (el hueso se adapta lentamente)',
+    'perimenopause_resistance.item.2.detail': 'Al menos 48 semanas',
     'perimenopause_resistance.item.2.name': 'Duración',
     'perimenopause_resistance.item.3.detail': '1.2-1.6 g/kg de proteína al día',
     'perimenopause_resistance.item.3.name': 'Apoyo',
+    'perimenopause_resistance.item.4.detail':
+        'Con osteoporosis no diagnosticada o posible fragilidad ósea, hazte DEXA antes de empezar con ≥70% de 1RM. Con hipertensión no controlada o enfermedad cardiovascular, adapta el programa con supervisión médica.',
+    'perimenopause_resistance.item.4.name': 'Precaución',
     'perimenopause_resistance.rationale':
-        'La caída de estrógeno acelera la pérdida ósea; una resistencia suficientemente exigente (≥70% de 1RM) aumenta la densidad mineral ósea y frena la pérdida muscular.',
-    'perimenopause_resistance.subtitle':
-        'Protección muscular y ósea · 2-3×/semana',
+        'Una meta de movimiento fácil de incluir en la vida diaria.',
+    'perimenopause_resistance.subtitle': 'Fuerza progresiva · 2-3×/semana',
     'perimenopause_resistance.title':
         'Entrenamiento de resistencia en perimenopausia',
     'period_ginger.description':
@@ -1798,25 +1736,12 @@ const Map<String, Map<String, String>> _catalogLocales = {
         'Quienes comen mayor variedad vegetal tienen más diversidad intestinal; importa más la VARIEDAD que comer mucho de un solo alimento.',
     'plant_variety_30.subtitle': 'Diversidad del microbioma',
     'plant_variety_30.title': '30 plantas diferentes por semana',
-    'pms_aerobic.citation.0.finding':
-        'Metaanálisis de 7 ensayos (n=265): el ejercicio redujo la puntuación global de SPM (SMD -1.08), pero el 87% tenía alto riesgo de sesgo, I²=87%.',
     'pms_aerobic.description':
-        '3-5 días por semana, haz 30 min de ejercicio aeróbico moderado: caminar rápido, trotar, nadar o ciclismo. Mantenlo como rutina continua durante todo el ciclo. En días premenstruales o lúteos, registra junto al ejercicio el ánimo y los síntomas físicos.',
-    'pms_aerobic.duration': 'Continuo (3-5×/semana)',
-    'pms_aerobic.evidence.caveat':
-        'Se asignó HONESTAMENTE el nivel de ensayo aleatorizado: aunque procede de una revisión sistemática, el 87% presenta alto riesgo de sesgo y mucha heterogeneidad (I²=87%); el efecto real puede ser menor.',
-    'pms_aerobic.evidence.safety':
-        'Con trastorno grave del ánimo o síntomas de TDPM que afectan el funcionamiento, como depresión intensa o ideas suicidas, el ejercicio solo no basta: consulta al médico. Los anticonceptivos hormonales pueden alterar SPM y TDPM.',
-    'pms_aerobic.item.0.detail': '30 min de intensidad moderada',
-    'pms_aerobic.item.0.name': '3-5 días semanales',
-    'pms_aerobic.item.1.detail': 'No solo en fase lútea',
-    'pms_aerobic.item.1.name': 'Durante todo el ciclo',
-    'pms_aerobic.item.2.detail': 'Ánimo en días lúteos',
-    'pms_aerobic.item.2.name': 'Registra el síntoma',
+        'Eliminamos esta plantilla porque contenía consejos de salud. Las rutinas que ya creaste siguen tal como están.',
     'pms_aerobic.rationale':
-        'El ejercicio aeróbico regular reduce los síntomas globales del SPM, psicológicos, físicos y conductuales, frente a controles. Nota HONESTA: la mayoría de los estudios tiene alto sesgo y heterogeneidad; el efecto puede estar inflado. Aun así, es una intervención de bajo riesgo beneficiosa para la salud general.',
-    'pms_aerobic.subtitle': '3-5 días por semana · 30 min',
-    'pms_aerobic.title': 'Ejercicio aeróbico para el SPM',
+        'Si tienes preguntas sobre tu salud, consulta a tu médico o farmacéutico.',
+    'pms_aerobic.subtitle': 'Esta plantilla ya no está en la lista',
+    'pms_aerobic.title': 'Plantilla eliminada',
     'pms_calcium.description':
         'Eliminamos esta plantilla porque contenía consejos de salud. Las rutinas que ya creaste siguen tal como están.',
     'pms_calcium.rationale':
@@ -2053,42 +1978,36 @@ const Map<String, Map<String, String>> _catalogLocales = {
         'Un experimento de supermercado en línea: preparar una lista redujo el gasto promedio y las compras no planificadas. La lista convierte la compra en un plan concreto de acción, una intención de implementación, y reduce las distracciones del momento.',
     'shopping_list_first.subtitle': 'Reduce las compras impulsivas',
     'shopping_list_first.title': 'Primero la lista, después las compras',
-    'sit_stand_desk.citation.0.finding':
-        '24 ensayos (n=4,086): las intervenciones ergonómicas redujeron el dolor lumbar (OR 0.53), dorsal (0.61) y cervical (0.59); los efectos fueron pequeños.',
     'sit_stand_desk.description':
         'Al usar ACTIVAMENTE un escritorio para sentarse y ponerse de pie, reduce el tiempo sentado ~68-88 minutos diarios. Para que funcione, acompáñalo de recordatorios conductuales.',
     'sit_stand_desk.duration': 'Continuo',
-    'sit_stand_desk.evidence.caveat':
-        'Sin recordatorios conductuales, los escritorios de altura ajustable no reducen de forma sostenida el tiempo sentado. Los efectos son pequeños (OR ~0.5-0.6); la mayoría de los ensayos siguió a los participantes <6 meses.',
-    'sit_stand_desk.evidence.safety':
-        'Estar inmóvil de pie mucho tiempo también implica fatiga en piernas y riesgo de várices; no sustituye la actividad física general.',
     'sit_stand_desk.item.0.detail': 'Cambia durante el día',
     'sit_stand_desk.item.0.name': 'Alterna sentarte y pararte',
     'sit_stand_desk.item.1.detail': 'El escritorio por sí solo no basta',
     'sit_stand_desk.item.1.name': 'Configura recordatorios',
     'sit_stand_desk.item.2.detail': 'Con pausas para caminar',
     'sit_stand_desk.item.2.name': 'Combínalo con movimiento',
+    'sit_stand_desk.item.3.detail':
+        'Estar inmóvil de pie mucho tiempo también implica fatiga en piernas y riesgo de várices; no sustituye la actividad física general.',
+    'sit_stand_desk.item.3.name': 'Precaución',
     'sit_stand_desk.rationale':
-        'Las intervenciones ergonómicas reducen un poco, pero de forma significativa, el dolor lumbar, dorsal y cervical; el escritorio ayuda junto con recordatorios y movimiento, no por sí solo.',
-    'sit_stand_desk.subtitle': 'Reduce el tiempo sentado · dolor',
+        'Una meta de movimiento fácil de incluir en la vida diaria.',
+    'sit_stand_desk.subtitle': 'Reduce el tiempo sentado',
     'sit_stand_desk.title': 'Escritorio de altura ajustable',
-    'sitting_breaks.citation.0.finding':
-        '7 ensayos (n=461): las pausas de caminata ligera redujeron glucosa e insulina después de comer; caminar superó a estar de pie.',
     'sitting_breaks.description':
-        'Después de cada 20-30 minutos sentado sin interrupción, camina a ritmo ligero 2-5 minutos. Solo ponerse de pie no basta: caminar reduce glucosa e insulina.',
+        'Después de cada 20-30 minutos sentado sin interrupción, camina a ritmo ligero 2-5 minutos.',
     'sitting_breaks.duration': 'Durante la jornada laboral',
-    'sitting_breaks.evidence.caveat':
-        'Casi todos fueron estudios de laboratorio de un día; el efecto clínico a largo plazo de esta frecuencia no está probado en estudios grandes (WHO 2020: evidencia insuficiente para un intervalo cuantitativo). El beneficio es mayor con riesgo metabólico.',
-    'sitting_breaks.evidence.safety':
-        'Con hipotensión ortostática, levántate despacio, sobre todo si eres mayor o tomas antihipertensivos. Con artrosis de rodilla o cadera, puede preferirse movimiento adaptado a caminar.',
     'sitting_breaks.item.0.detail': 'Un recordatorio cada 30 min',
     'sitting_breaks.item.0.name': 'Pon un temporizador',
     'sitting_breaks.item.1.detail': 'Ritmo ligero',
     'sitting_breaks.item.1.name': 'Camina 2-5 min',
     'sitting_breaks.item.2.detail': 'Solo ponerse de pie no basta',
     'sitting_breaks.item.2.name': 'Muévete',
+    'sitting_breaks.item.3.detail':
+        'Con hipotensión ortostática, levántate despacio, sobre todo si eres mayor o tomas antihipertensivos. Con artrosis de rodilla o cadera, puede preferirse movimiento adaptado a caminar.',
+    'sitting_breaks.item.3.name': 'Precaución',
     'sitting_breaks.rationale':
-        'Las pausas breves de caminata después de comer reducen el aumento de glucosa e insulina; el efecto destaca en personas con riesgo metabólico.',
+        'Una meta de movimiento fácil de incluir en la vida diaria.',
     'sitting_breaks.subtitle': 'Cada 30 min sentado · camina 2-5 min',
     'sitting_breaks.title': 'Pausa de movimiento cada 30 minutos',
     'sleep.description':
@@ -2196,7 +2115,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
         'De Meditations de Marcus Aurelius: ¿qué hice mal hoy?, ¿qué hice bien?, ¿qué aprendí para mañana? Dedica 10 min por escrito o de memoria.',
     'stoic_evening.duration': '10 min/noche',
     'stoic_evening.evidence.caveat':
-        'Los estudios incluidos son de calidad baja a moderada y mayormente universitarios; hace falta repetición regular para un efecto duradero. La terapia cognitivo-conductual moderna se inspiró en esta reflexión.',
+        'Los estudios incluidos son de calidad baja a moderada y mayormente universitarios; hace falta repetición regular para un efecto duradero.',
     'stoic_evening.item.0.detail': 'Sin juzgar, solo observar',
     'stoic_evening.item.0.name': '1. ¿Qué hice mal?',
     'stoic_evening.item.0.note': 'No es culpa, sino darse cuenta.',
@@ -2205,7 +2124,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'stoic_evening.item.2.detail': 'Lo que aprendí hoy',
     'stoic_evening.item.2.name': '3. ¿Para mañana?',
     'stoic_evening.rationale':
-        'Los estoicos lo usan desde hace 2000 años. La TCC moderna nació de esta práctica. Un referente para tomar conciencia de pensamientos y conductas.',
+        'Los estoicos lo usan desde hace 2000 años. Un referente para tomar conciencia de pensamientos y conductas.',
     'stoic_evening.subtitle': 'Marcus Aurelius · 3 preguntas',
     'stoic_evening.title': 'Reflexión estoica nocturna',
     'stronglifts_5x5.citation.0.finding':
@@ -2352,15 +2271,9 @@ const Map<String, Map<String, String>> _catalogLocales = {
         'Equilibrio ideal entre recuperación y volumen. Menos fatiga que PPL y más frecuencia que cuerpo completo. El punto adecuado para la mayoría.',
     'upper_lower.subtitle': 'Equilibrio entre fuerza e hipertrofia',
     'upper_lower.title': 'Tren superior / Inferior (4 días)',
-    'urge_surfing.citation.0.finding':
-        'Ensayo aleatorizado (n=286, 12 meses): la prevención de recaídas con atención plena redujo la recaída en consumo de sustancias y los días de consumo intenso (HR 0.47).',
     'urge_surfing.description':
         'Cuando aparezcan ganas de beber, registra la hora, intensidad (0-10) y desencadenante. En vez de ceder al impulso, obsérvalo como una ola que pasará. Al acumular registros aparecerán patrones de desencadenantes.',
     'urge_surfing.duration': 'Según lo necesites',
-    'urge_surfing.evidence.caveat':
-        'El metaanálisis relacionado tuvo alta heterogeneidad (I²=92%) y calidad GRADE baja. La mayoría de los ensayos incluyó personas con trastorno por alcohol; no está probado directamente el efecto clínico de una app digital sola.',
-    'urge_surfing.evidence.safety':
-        'Con ansiedad o depresión concurrentes, observar el deseo sin otro apoyo puede ser desencadenante; se recomienda orientación clínica y combinarlo con apoyo social.',
     'urge_surfing.item.0.detail': 'No lo suprimas; obsérvalo',
     'urge_surfing.item.0.name': 'Reconoce el impulso',
     'urge_surfing.item.1.detail': 'Hora · intensidad (0-10) · desencadenante',
@@ -2368,8 +2281,11 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'urge_surfing.item.2.detail': 'Espera a que pase',
     'urge_surfing.item.2.name': 'Observa la ola',
     'urge_surfing.item.2.note': 'El deseo sube y baja como una ola.',
+    'urge_surfing.item.3.detail':
+        'Con ansiedad o depresión concurrentes, observar el deseo sin otro apoyo puede ser desencadenante; se recomienda orientación clínica y combinarlo con apoyo social.',
+    'urge_surfing.item.3.name': 'Precaución',
     'urge_surfing.rationale':
-        'Las técnicas de atención plena reducen el deseo; observar el impulso sin juzgarlo, en vez de suprimirlo, facilita esperar a que pase la “ola”.',
+        'Observas el impulso sin juzgarlo, en lugar de reprimirlo.',
     'urge_surfing.subtitle': 'Observa el impulso como una ola',
     'urge_surfing.title': 'Surfear el impulso — Conciencia del deseo',
     'vegan.description':
@@ -2395,13 +2311,9 @@ const Map<String, Map<String, String>> _catalogLocales = {
         'Si anotas lo que tomas, podrás dar información correcta a tu médico y a tu farmacéutico.',
     'vegan.subtitle': 'Para lo que ya tomas',
     'vegan.title': 'Mi lista de suplementos vegana/vegetariana',
-    'vipassana.citation.0.finding':
-        '47 ensayos: los programas de atención plena ofrecen mejoras moderadas en ansiedad, depresión y dolor.',
     'vipassana.description':
         'Meditación silenciosa tradicional. 45 min por la mañana y 45 min por la noche. Sin guía de audio. Observación pura de las sensaciones corporales: Vipassana significa “ver tal como es”.',
     'vipassana.duration': 'Continuo (45 min × 2)',
-    'vipassana.evidence.caveat':
-        'La evidencia corresponde sobre todo a programas de atención plena o MBSR; los retiros intensivos tradicionales de Vipassana de 10 días se estudian menos directamente. Se han reportado eventos adversos graves poco frecuentes en formatos intensivos.',
     'vipassana.item.0.detail': '45 min sentado',
     'vipassana.item.0.name': 'Mañana 06:00',
     'vipassana.item.1.detail': '45 min sentado',
@@ -2409,6 +2321,9 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'vipassana.item.2.detail': 'Recorre el cuerpo sistemáticamente',
     'vipassana.item.2.name': 'Una sola tarea',
     'vipassana.item.2.note': 'De cabeza a pies y de pies a cabeza, sin juzgar.',
+    'vipassana.item.3.detail':
+        'Se han reportado eventos adversos graves poco frecuentes en formatos intensivos.',
+    'vipassana.item.3.name': 'Precaución',
     'vipassana.rationale':
         'Técnica tradicional del budismo Theravada. Se aprende en un retiro de 10 días, pero la práctica diaria es para todos. Desarrolla ecuanimidad: baja la reactividad y aumenta la resiliencia.',
     'vipassana.subtitle': 'S.N. Goenka · 45 min × dos veces al día',
@@ -2460,7 +2375,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'wim_hof.citation.0.finding':
         'Metaanálisis de 11 estudios: exponerse a agua fría ≤15°C redujo significativamente el estrés a las 12 horas (SMD -1.00).',
     'wim_hof.description':
-        '30-40 respiraciones profundas y rápidas → exhala por completo → mantén hasta sentir necesidad de aire. 3-4 rondas. Inmunidad, tolerancia al frío y energía.',
+        '30-40 respiraciones profundas y rápidas → exhala por completo → mantén hasta sentir necesidad de aire. 3-4 rondas.',
     'wim_hof.duration': '10-15 min',
     'wim_hof.evidence.caveat':
         'La evidencia se limita a pocos ensayos y muestras pequeñas (grado B); solo 1 de los 11 estudios incluyó mujeres. La reducción del estrés no es inmediata: se hace clara unas 12 horas después.',
@@ -2479,7 +2394,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'wim_hof.item.3.detail': 'El mismo protocolo',
     'wim_hof.item.3.name': 'Rondas 2-4',
     'wim_hof.rationale':
-        'Estudios clínicos neerlandeses: modulación de la respuesta inmune (Kox et al. PNAS 2014). Estrés controlado → resiliencia. Hazlo solo acostado o sentado: PROHIBIDO en agua o al conducir.',
+        'Estrés controlado → resiliencia. Hazlo solo acostado o sentado: PROHIBIDO en agua o al conducir.',
     'wim_hof.subtitle': 'Hiperventilación y retenciones de respiración',
     'wim_hof.title': 'Método Wim Hof',
     'winter_prep.description':
@@ -2533,8 +2448,6 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'zero_based.subtitle': 'YNAB · cada dólar tiene una tarea',
     'zero_based.title': 'Presupuesto de base cero',
     'zone2_cardio.citation.0.finding':
-        '15 cohortes (n=47,471): la actividad aeróbica moderada regular redujo significativamente la mortalidad cardiovascular.',
-    'zone2_cardio.citation.1.finding':
         'Revisión de 167 fuentes: el beneficio es del ejercicio aeróbico general; no se respalda que la etiqueta “zona 2” sea óptima para las mitocondrias.',
     'zone2_cardio.description':
         '3-5 días semanales, 45-90 min de caminar rápido, ciclismo o trote suave a ritmo que permita conversar, 60-70% de FC máxima. Busca 180-240 min semanales.',
@@ -2560,7 +2473,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     '4_7_8_breathing.citation.0.finding':
         'Respiração lenta com expiração longa aumenta a atividade parassimpática (vagal).',
     '4_7_8_breathing.description':
-        'Inspire 4 s, segure 7 s, expire 8 s. 4 repetições = 1 série. Na cama antes de dormir. Dr. Andrew Weil: "um tranquilizante natural para ansiedade".',
+        'Inspire 4 s, segure 7 s, expire 8 s. 4 repetições = 1 série. Na cama antes de dormir.',
     '4_7_8_breathing.duration': '60 segundos',
     '4_7_8_breathing.evidence.caveat':
         'O mecanismo calmante da expiração longa é plausível; porém, não há ECR independente do protocolo específico 4-7-8.',
@@ -2573,7 +2486,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     '4_7_8_breathing.item.3.detail': '4 vezes',
     '4_7_8_breathing.item.3.name': 'Repita',
     '4_7_8_breathing.rationale':
-        'Expiração de 8 s desencadeia domínio parassimpático. A leve elevação do CO2 pela expiração longa acelera o sono. Eficaz já na primeira sessão para a maioria.',
+        'Expiração de 8 s desencadeia domínio parassimpático.',
     '4_7_8_breathing.subtitle': 'Indução do sono · 60 segundos',
     '4_7_8_breathing.title': 'Respiração 4-7-8 (Dr. Weil)',
     '52_17.citation.0.finding':
@@ -2929,7 +2842,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'body_scan.item.3.detail': 'O corpo inteiro como um só',
     'body_scan.item.3.name': 'Finalizar',
     'body_scan.rationale':
-        'Técnica principal de MBSR (Redução de Estresse Baseada em Atenção Plena). Estudos clínicos de Jon Kabat-Zinn: evidências para dor crônica, ansiedade, distúrbios do sono.',
+        'Técnica principal de MBSR (Redução de Estresse Baseada em Atenção Plena).',
     'body_scan.subtitle': 'Yoga Nidra · relaxamento profundo',
     'body_scan.title': 'Varredura corporal',
     'bodyweight_beginner.citation.0.finding':
@@ -2948,7 +2861,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'bodyweight_beginner.item.3.detail': 'Elástico → Excêntrica → Clássica',
     'bodyweight_beginner.item.3.name': 'Progressão de barra fixa',
     'bodyweight_beginner.rationale':
-        'Para ansiedade de academia/condições de pandemia. Base de peso corporal desenvolve padrões fortes de movimento. Início ideal para calistenia.',
+        'Base de peso corporal desenvolve padrões fortes de movimento. Início ideal para calistenia.',
     'bodyweight_beginner.subtitle': 'Sem academia — comece em casa',
     'bodyweight_beginner.title': 'Iniciante com peso corporal',
     'box_breathing.citation.0.finding':
@@ -2970,7 +2883,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'box_breathing.item.4.name': 'Repita',
     'box_breathing.rationale':
         'Ativa o nervo vago → mudança para modo parassimpático. SEALs usam antes do combate. Frequência cardíaca cai 5-10 batimentos, cortisol é suprimido.',
-    'box_breathing.subtitle': 'Navy SEAL · controle da ansiedade',
+    'box_breathing.subtitle': 'Navy SEAL · quatro etapas iguais',
     'box_breathing.title': 'Respiração quadrada (4-4-4-4)',
     'budget_50_30_20.citation.0.finding':
         'A regra deriva de uma análise observacional de milhares de falências nos EUA: custos fixos acima de ~50% estão associados ao fracasso financeiro.',
@@ -3004,7 +2917,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'bulking_diet.evidence.caveat':
         'Pequeno superávit (+5-10%) limita o ganho de gordura; excesso grande é armazenado sobretudo como gordura.',
     'bulking_diet.evidence.safety':
-        'Na doença renal crônica, alta ingestão proteica exige aprovação médica.',
+        'Se você tem doença renal, defina a quantidade de proteína com seu médico.',
     'bulking_diet.item.0.detail': 'GET + 250 (ex.: 2750 kcal)',
     'bulking_diet.item.0.name': 'Calorias',
     'bulking_diet.item.1.detail': '1,8-2,0 g/kg (ex.: 140 g)',
@@ -3067,7 +2980,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'carnivore.item.4.detail': 'Eliminação por 30 dias → avaliar',
     'carnivore.item.4.name': 'Duração',
     'carnivore.rationale':
-        'Evidência científica limitada. Eliminação que funciona para algumas pessoas com autoimunidade (Crohn, reumatoide). Deficiência de fibras e alterações do microbioma são debatidas no longo prazo.',
+        'Evidência científica limitada. Deficiência de fibras e alterações do microbioma são debatidas no longo prazo.',
     'carnivore.subtitle':
         'Somente alimentos de origem animal · protocolo de eliminação',
     'carnivore.title': 'Dieta carnívora',
@@ -3141,20 +3054,12 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'coherent_breathing.item.3.detail': 'Sem parar',
     'coherent_breathing.item.3.name': '5-20 min contínuos',
     'coherent_breathing.rationale':
-        'Pesquisa de Stephen Elliott: 5-6 respirações por minuto é o tônus vagal ideal. Protocolo central das clínicas de biofeedback de VFC. Evidências para ansiedade, depressão, hipertensão.',
+        'Pesquisa de Stephen Elliott: 5-6 respirações por minuto é o tônus vagal ideal.',
     'coherent_breathing.subtitle': 'Aumente a VFC · preparação para meditar',
     'coherent_breathing.title': 'Respiração coerente (5,5/5,5)',
-    'consistent_sleep_schedule.citation.0.finding':
-        '60977 participantes do UK Biobank: regularidade do sono previu mortalidade por todas as causas melhor que duração (risco 20-48% menor).',
-    'consistent_sleep_schedule.citation.1.finding':
-        'Painel de especialistas da National Sleep Foundation: horários consistentes de sono se associam à saúde cardiovascular, metabólica e mental.',
     'consistent_sleep_schedule.description':
         'Mantenha deitar e acordar numa faixa de ±30-60 minutos diariamente (inclusive fins de semana). Priorize fixar o horário de ACORDAR — ele ancora o ritmo circadiano.',
     'consistent_sleep_schedule.duration': 'Contínuo',
-    'consistent_sleep_schedule.evidence.caveat':
-        'Desenho de coorte — não estabelece causalidade; idade média de 62,8, sem generalização completa para adultos jovens.',
-    'consistent_sleep_schedule.evidence.safety':
-        'Horário fixo rígido pode ser contraproducente em turnos e jet lag; nesses casos, consulte especialista em sono circadiano.',
     'consistent_sleep_schedule.item.0.detail':
         '±30 min, inclusive fins de semana',
     'consistent_sleep_schedule.item.0.name': 'Fixe o horário de acordar',
@@ -3164,8 +3069,11 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'consistent_sleep_schedule.item.1.name': 'Fixe o horário de deitar',
     'consistent_sleep_schedule.item.2.detail': '10-30 min de luz do dia',
     'consistent_sleep_schedule.item.2.name': 'Receba luz ao acordar',
+    'consistent_sleep_schedule.item.3.detail':
+        'Horário fixo rígido pode ser contraproducente em turnos e jet lag; nesses casos, consulte especialista em sono circadiano.',
+    'consistent_sleep_schedule.item.3.name': 'Atenção',
     'consistent_sleep_schedule.rationale':
-        'Regularidade do sono se mostrou preditor de mortalidade mais forte que DURAÇÃO. Acordar em horário fixo + luz matinal estabiliza o ritmo.',
+        'Acordar em horário fixo + luz matinal estabiliza o ritmo.',
     'consistent_sleep_schedule.subtitle':
         'Mesmo horário para deitar/acordar · a regra nº 1 do sono',
     'consistent_sleep_schedule.title': 'Horários consistentes de sono',
@@ -3194,15 +3102,9 @@ const Map<String, Map<String, String>> _catalogLocales = {
         'Uma taxa menor, como no exemplo de 12–15% em comparação com 25%, pode reduzir os juros, mas o prazo e as tarifas afetam o total a pagar. Um único pagamento pode simplificar o acompanhamento; contrair novas dívidas continua sendo um risco.',
     'consolidation.subtitle': 'Um único empréstimo com juros baixos',
     'consolidation.title': 'Consolidação de dívidas',
-    'couch_to_5k.citation.0.finding':
-        'OMS: 150-300 min/semana de aeróbico moderado melhoram desfechos cardiometabólicos, câncer e saúde mental (GRADE).',
     'couch_to_5k.description':
         'De nunca correr a 5 km. Semana 1: corra 1 min/caminhe 90 s × 8. Semana 9: corra 30 min contínuos. 3 dias/semana.',
     'couch_to_5k.duration': '9 semanas',
-    'couch_to_5k.evidence.caveat':
-        'Progressão gradual reduz lesões; por isso C25K aumenta lentamente a proporção corrida/caminhada.',
-    'couch_to_5k.evidence.safety':
-        'Com hipertensão não controlada ou evento cardíaco recente, obtenha liberação médica antes.',
     'couch_to_5k.item.0.detail': 'Corra 1 min / caminhe 90 s × 8',
     'couch_to_5k.item.0.name': 'Semanas 1-2',
     'couch_to_5k.item.1.detail': 'Corra 3 min / caminhe 90 s × 5',
@@ -3213,8 +3115,11 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'couch_to_5k.item.3.name': 'Semanas 7-8',
     'couch_to_5k.item.4.detail': 'Corra 30 min sem parar (5 km)',
     'couch_to_5k.item.4.name': 'Semana 9',
+    'couch_to_5k.item.5.detail':
+        'Com hipertensão não controlada ou evento cardíaco recente, obtenha liberação médica antes.',
+    'couch_to_5k.item.5.name': 'Atenção',
     'couch_to_5k.rationale':
-        'Validado clinicamente pelo NHS britânico. Conclusão >85% em 9 semanas. Desenvolve capacidade aeróbica sistematicamente, minimizando lesões.',
+        'Conclusão >85% em 9 semanas. Desenvolve capacidade aeróbica sistematicamente, minimizando lesões.',
     'couch_to_5k.subtitle': 'NHS · do sedentarismo à corrida',
     'couch_to_5k.title': 'Do sofá aos 5 km (C25K)',
     'cutting_diet.citation.0.finding':
@@ -3225,7 +3130,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'cutting_diet.evidence.caveat':
         'A meta de 2,0-2,4 g/kg vem do limite superior do intervalo de confiança; ~1,6 g/kg basta à maioria (o extremo superior pode preservar músculo na definição). 1,0-1,2 g/kg após 65 anos.',
     'cutting_diet.evidence.safety':
-        'Na doença renal crônica (estágio 3-5), proteína alta pode acelerar a queda da TFG → limitar a 0,6-0,8 g/kg; aprovação médica obrigatória. Contraindicado em distúrbios do metabolismo de aminoácidos (ex.: fenilcetonúria).',
+        'Se você tem doença renal, defina a quantidade de proteína com seu médico. Contraindicado em distúrbios do metabolismo de aminoácidos (ex.: fenilcetonúria).',
     'cutting_diet.item.0.detail': 'GET − 500 (ex.: 2000 kcal)',
     'cutting_diet.item.0.name': 'Calorias',
     'cutting_diet.item.1.detail': '2,0-2,4 g/kg (ex.: 155 g)',
@@ -3263,8 +3168,6 @@ const Map<String, Map<String, String>> _catalogLocales = {
         'Em debate · opcional, ferramenta de apoio',
     'cycle_phase_strength.title': 'Força por fase do ciclo (exploratório)',
     'daily_steps.citation.0.finding':
-        '15 coortes: 7.000-10.000 passos reduziram mortalidade geral em ~40-53% versus menor quartil; sem benefício extra acima de 10.000.',
-    'daily_steps.citation.1.finding':
         'Número ideal depende da idade: ~6-8 mil em idosos, ~8-10 mil em jovens.',
     'daily_steps.description':
         'Busque pelo menos 7.000 passos diários. Ideal: 8.000-10.000 abaixo dos 60 anos, 6.000-8.000 acima. Contador do celular/relógio basta.',
@@ -3281,8 +3184,8 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'daily_steps.item.2.detail': 'Contador de passos do celular/relógio',
     'daily_steps.item.2.name': 'Medição',
     'daily_steps.rationale':
-        'Passos são meta diária acessível e fácil de medir; o benefício na mortalidade estabiliza perto de 7-10 mil.',
-    'daily_steps.subtitle': '7.000-10.000 passos · redução de mortalidade',
+        'Uma meta de movimento fácil de incluir no dia a dia.',
+    'daily_steps.subtitle': '7.000-10.000 passos',
     'daily_steps.title': 'Meta diária de passos',
     'dca.citation.0.finding':
         'MSCI World 1976-2022: o aporte único superou o DCA em RETORNO em ~68% das vezes (mediana ~2,2% maior).',
@@ -3354,36 +3257,31 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'digital_detox.item.1.name': 'Dias 2-3',
     'digital_detox.item.2.detail': 'Foco e sono começam a melhorar',
     'digital_detox.item.2.name': 'Dias 4-5',
-    'digital_detox.item.3.detail': 'Mente clara. Dependência rompida.',
+    'digital_detox.item.3.detail': 'Mente clara.',
     'digital_detox.item.3.name': 'Dias 6-7',
     'digital_detox.item.4.detail': 'Defina regras ao restaurar os apps',
     'digital_detox.item.4.name': 'Depois',
     'digital_detox.item.4.note':
         'Janela de horário específica, conta só no computador etc.',
     'digital_detox.rationale':
-        'Cal Newport (Minimalismo Digital): embora sugira 30 dias, 7 já bastam para reajustar a referência de dopamina. Foram relatadas melhoras de ~40% na ansiedade + foco (estudos de Stanford).',
-    'digital_detox.subtitle': 'Rompa o vício em redes sociais',
+        'Cal Newport (Minimalismo Digital): embora sugira 30 dias, 7 já bastam para reajustar a referência de dopamina.',
+    'digital_detox.subtitle': '7 dias sem redes sociais',
     'digital_detox.title': 'Detox digital — 7 dias',
-    'dry_january.citation.0.finding':
-        'Um mês de abstinência (n=94): queda de 25% na resistência à insulina, redução de GGT/ALT/AST e pressão ~5 mmHg menor.',
-    'dry_january.citation.1.finding':
-        '16 estudos: entre participantes bem-sucedidos, escores AUDIT caíram em 1-6 meses e qualidade do sono subiu 10%.',
     'dry_january.description':
-        'Não beba álcool por pelo menos 28 dias. Registre a data inicial e marque cada dia sem beber. Ganhos nas enzimas hepáticas, resistência à insulina e pressão tendem a ficar claros na semana 4.',
+        'Não beba álcool por pelo menos 28 dias. Registre a data inicial e marque cada dia sem beber.',
     'dry_january.duration': '28 dias',
-    'dry_january.evidence.caveat':
-        'Só 1 dos 16 estudos era ECR; os demais eram observacionais com voluntários motivados (viés de sobrevivência). O limiar da "semana 4" não é diretamente referenciado; redução parcial também pode ajudar.',
-    'dry_january.evidence.safety':
-        'CRÍTICO: no transtorno por uso de álcool, abstinência abrupta sem acompanhamento traz risco de crise — é necessária supervisão médica. Escore AUDIT ≥15 exige encaminhamento clínico.',
     'dry_january.item.0.detail': 'Registre a data',
     'dry_january.item.0.name': 'Início',
     'dry_january.item.1.detail': 'Marque, construa a sequência',
     'dry_january.item.1.name': 'Cada dia sem beber',
-    'dry_january.item.2.detail': 'Ganhos por volta da semana 4',
+    'dry_january.item.2.detail': 'Anote a data de término',
     'dry_january.item.2.name': 'Complete 28 dias',
+    'dry_january.item.3.detail':
+        'CRÍTICO: no transtorno por uso de álcool, abstinência abrupta sem acompanhamento traz risco de crise — é necessária supervisão médica. Escore AUDIT ≥15 exige encaminhamento clínico.',
+    'dry_january.item.3.name': 'Atenção',
     'dry_january.rationale':
-        'Um mês de abstinência melhora resistência à insulina, enzimas hepáticas e pressão; a maioria bebe menos mesmo 6 meses depois.',
-    'dry_january.subtitle': '28 ou mais dias sem álcool · reajuste biológico',
+        'Um mês de pausa é uma oportunidade de observar seus próprios hábitos com o álcool.',
+    'dry_january.subtitle': '28 ou mais dias sem álcool',
     'dry_january.title': 'Abstinência temporária (Janeiro sem Álcool)',
     'earmark_partition.citation.0.finding':
         'Ensaio de campo randomizado com trabalhadores de baixa renda: nomear + dividir o dinheiro em dois envelopes aumentou a economia em ~72% ante um único envelope.',
@@ -3434,29 +3332,24 @@ const Map<String, Map<String, String>> _catalogLocales = {
         'Envelopes ou contas separados podem tornar mais visíveis os limites de cada categoria. O efeito sobre os gastos varia; também é possível usar um sistema digital de envelopes.',
     'envelope.subtitle': 'Disciplina clássica com dinheiro em espécie',
     'envelope.title': 'Método dos envelopes',
-    'ergonomic_setup.citation.0.finding':
-        '24 ECRs: intervenções ergonômicas multicomponentes reduziram dor cervical (OR 0,59); efeito pequeno, sem melhora significativa da incapacidade funcional.',
     'ergonomic_setup.description':
         'Topo do monitor na altura dos olhos ou pouco abaixo, a 50-70 cm; cotovelos ~90°, punhos neutros; cadeira com apoio lombar, quadris ~90-100°. Combine com exercício.',
     'ergonomic_setup.duration': 'Configure uma vez + mantenha',
-    'ergonomic_setup.evidence.caveat':
-        'Parâmetros específicos (altura do monitor, ângulo do cotovelo) vêm de consenso e modelagem, não de ECRs; a anatomia individual limita prescrições universais. Ergonomia sem exercício é menos eficaz contra dor.',
-    'ergonomic_setup.evidence.safety':
-        'Quem tem condição na coluna cervical deve consultar fisioterapeuta antes de grandes mudanças no posto de trabalho.',
     'ergonomic_setup.item.0.detail': 'Topo na altura dos olhos, a 50-70 cm',
     'ergonomic_setup.item.0.name': 'Monitor',
     'ergonomic_setup.item.1.detail': '~90°, punho neutro',
     'ergonomic_setup.item.1.name': 'Cotovelo/punho',
     'ergonomic_setup.item.2.detail': 'Apoio lombar, quadris ~90-100°',
     'ergonomic_setup.item.2.name': 'Cadeira',
+    'ergonomic_setup.item.3.detail':
+        'Quem tem condição na coluna cervical deve consultar fisioterapeuta antes de grandes mudanças no posto de trabalho.',
+    'ergonomic_setup.item.3.name': 'Atenção',
     'ergonomic_setup.rationale':
-        'Configuração ergonômica multicomponente reduz dor cervical; ângulos/distâncias específicos se baseiam em consenso de especialistas + modelagem biomecânica.',
+        'As medidas são um ponto de partida; ajuste ao que for confortável para você.',
     'ergonomic_setup.subtitle': 'Monitor · cotovelo · punho · cadeira',
     'ergonomic_setup.title': 'Estação de trabalho ergonômica',
     'evening_routine_45.citation.0.finding':
         'Banho quente de 40-42,5°C ~90 min antes de dormir reduziu a latência do sono em ~36% em média (17 estudos).',
-    'evening_routine_45.citation.1.finding':
-        'Regularidade do sono prediz mortalidade melhor que duração (60977 pessoas, UK Biobank).',
     'evening_routine_45.description':
         'Rotina iniciada 90 minutos antes de dormir. Telas diminuem, luzes baixam, temperatura cai, mente desacelera.',
     'evening_routine_45.duration': 'Contínuo',
@@ -3547,7 +3440,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'expense_journal.subtitle': 'Registro manual · consciência',
     'expense_journal.title': 'Diário manual de despesas',
     'fermented_foods.citation.0.finding':
-        'ECR de 10 semanas (n=36): dieta rica em fermentados aumentou diversidade alfa e reduziu 19 citocinas inflamatórias.',
+        'ECR de 10 semanas (n=36): a diversidade alfa da microbiota aumentou.',
     'fermented_foods.description':
         'Coma 1-6 porções diárias de fermentados (iogurte, kefir, kimchi, chucrute, kombucha). Variedade importa mais que muita quantidade de um produto.',
     'fermented_foods.duration': 'Diário',
@@ -3562,7 +3455,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'fermented_foods.item.2.detail': 'Comece gradualmente',
     'fermented_foods.item.2.name': '1-6 porções diárias',
     'fermented_foods.rationale':
-        'Dieta rica em fermentados aumentou diversidade e reduziu marcadores inflamatórios num ensaio pequeno — o achado ainda não teve confirmação independente.',
+        'Em um ensaio pequeno, a diversidade do microbioma aumentou; o achado ainda não teve confirmação independente.',
     'fermented_foods.subtitle': 'Iogurte/kefir/kimchi · culturas vivas',
     'fermented_foods.title': 'Variedade de alimentos fermentados',
     'feynman.citation.0.finding':
@@ -3673,8 +3566,6 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'full_body_3x.subtitle': 'Ideal para quem tem pouco tempo',
     'full_body_3x.title': 'Corpo inteiro (3 dias)',
     'gratitude_3.citation.0.finding':
-        '9 ECRs: 6 ou mais sessões de gratidão reduzem estresse e sintomas depressivos (sem efeito abaixo de 4).',
-    'gratitude_3.citation.1.finding':
         'Diário regular de gratidão aumenta emoção positiva; efeitos físicos são mais fracos.',
     'gratitude_3.description':
         'Escreva 3 motivos de gratidão a cada noite. Seja ESPECÍFICO — não "minha família", mas "o sorriso da minha mãe no jantar". Detalhe = intensidade emocional.',
@@ -3693,7 +3584,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'gratitude_3.item.2.name': '3. Algo seu',
     'gratitude_3.item.2.note': 'Perceba o que você toma como garantido.',
     'gratitude_3.rationale':
-        'Sonja Lyubomirsky (The How of Happiness): 6 semanas → felicidade 25% maior. Estudos de Robert Emmons na UC Davis: queda clínica de depressão e ansiedade.',
+        'Sonja Lyubomirsky (The How of Happiness): 6 semanas → felicidade 25% maior.',
     'gratitude_3.subtitle': 'Clássica · 5 minutos · baseada em evidências',
     'gratitude_3.title': 'Prática das 3 gratidões',
     'immunity.description':
@@ -3724,8 +3615,6 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'interleaving.subtitle': 'Misture em vez de estudar em blocos',
     'interleaving.title': 'Intercalação — prática mista',
     'intermittent_fasting.citation.0.finding':
-        '41 ECRs (2287 pessoas): janela alimentar precoce reduziu mais peso e insulina em jejum que janela tardia (alta certeza).',
-    'intermittent_fasting.citation.1.finding':
         '9 ECRs: alimentação com horário restrito reduziu peso em -1,28 kg e gordura em -0,72 kg; sem efeito significativo na glicemia em jejum.',
     'intermittent_fasting.description':
         'Protocolo mais comum de jejum intermitente. Janela usual de 13:00-21:00. Pule o café da manhã, comece à tarde. De manhã, só água/café/chá.',
@@ -3745,7 +3634,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
         'Última refeição — rica em carboidratos',
     'intermittent_fasting.item.3.name': '20:30',
     'intermittent_fasting.rationale':
-        'Pesquisa de Krista Varady: pouco benefício além do controle calórico, mas melhora apetite e sensibilidade à insulina. Fácil integrar à vida social. A janela deve incluir seu treino.',
+        'Fácil integrar à vida social. A janela deve incluir seu treino.',
     'intermittent_fasting.subtitle': '16h de jejum · janela alimentar de 8h',
     'intermittent_fasting.title': 'Jejum intermitente (16/8)',
     'interval_runner.citation.0.finding':
@@ -3787,7 +3676,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'keto.evidence.caveat':
         'A evidência é sobretudo de curto/médio prazo (semanas-24 meses); dados de desfechos graves após 5 anos (infarto/morte) são insuficientes e a qualidade GRADE é baixa/muito baixa para a maioria. O LDL varia entre pessoas — monitoramento individual é essencial. A SUPERIORIDADE de longo prazo sobre mediterrânea/baixo carboidrato equilibrado não está comprovada; o benefício depende de perda de peso + adesão.',
     'keto.evidence.safety':
-        'Não iniciar sem médico: diabetes tipo 1 (cetoacidose), uso de inibidores SGLT2/insulina/sulfonilureias (cetoacidose euglicêmica — ajuste médico de dose), gravidez/amamentação, pancreatite aguda, doença hepática/renal avançada, hipercolesterolemia familiar, histórico de transtorno alimentar. Faça perfil lipídico inicial e em 8-12 semanas; muita água pelo risco de cálculo renal (~5,9%); atenção a deficiências de fibras/potássio/magnésio/vitamina D. No diabetes tipo 2, doses mudam rápido; não faça por conta própria.',
+        'Não iniciar sem médico: diabetes tipo 1 (cetoacidose), uso de inibidores SGLT2/insulina/sulfonilureias (cetoacidose euglicêmica — ajuste médico de dose), gravidez/amamentação, pancreatite aguda, doença hepática/renal avançada, hipercolesterolemia familiar, histórico de transtorno alimentar. No diabetes tipo 2, doses mudam rápido; não faça por conta própria.',
     'keto.item.0.detail': 'Abacate, azeite, castanhas',
     'keto.item.0.name': 'Gordura 70%',
     'keto.item.1.detail': 'Carne, peixe, ovos',
@@ -3851,7 +3740,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'loving_kindness.item.4.detail': '3-5 min',
     'loving_kindness.item.4.name': '5. Todos os seres',
     'loving_kindness.rationale':
-        'Loving-Kindness Lab de Barbara Fredrickson: 7 semanas → aumento de 32% nas emoções positivas, melhora do tônus vagal e conexão social. Protocolo clínico complementar para depressão.',
+        'Loving-Kindness Lab de Barbara Fredrickson: 7 semanas → aumento de 32% nas emoções positivas, melhora do tônus vagal e conexão social.',
     'loving_kindness.subtitle': 'Empatia + autocompaixão',
     'loving_kindness.title': 'Bondade amorosa (Metta)',
     'luteal_hrv_rest.citation.0.finding':
@@ -3899,7 +3788,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'maintain_diet.evidence.caveat':
         'Priorize o total diário de proteína; a importância da distribuição (uniforme ou não) ainda é debatida.',
     'maintain_diet.evidence.safety':
-        'Na doença renal crônica, limitar proteína a 0,6-0,8 g/kg (supervisão médica).',
+        'Se você tem doença renal, defina a quantidade de proteína com seu médico.',
     'maintain_diet.item.0.detail': 'GET (ex.: 2500 kcal)',
     'maintain_diet.item.0.name': 'Calorias',
     'maintain_diet.item.1.detail': '2,0 g/kg',
@@ -3912,15 +3801,9 @@ const Map<String, Map<String, String>> _catalogLocales = {
         'Alternar definição/ganho cansa. Recomposição funciona sobretudo em iniciantes, atletas retornando ou mulheres atletas. Desempenho estável + equilíbrio hormonal.',
     'maintain_diet.subtitle': 'GET equilibrado · desempenho + saúde',
     'maintain_diet.title': 'Manutenção — mantenha sua forma',
-    'mediterranean.citation.0.finding':
-        '238 ECRs + 18 metanálises: dieta mediterrânea reduziu mortalidade cardiovascular em 10-67%.',
-    'mediterranean.citation.1.finding':
-        '76 estudos (2,23M de pessoas): padrão saudável rico em plantas reduziu risco de diabetes tipo 2 em 21%, doença cardiovascular em 15% e mortalidade em 16%.',
     'mediterranean.description':
         'Azeite, peixe, vegetais, grãos integrais, castanhas, leguminosas. Carne vermelha 1-2 vezes por semana. Vinho moderado (opcional). Mínimo de açúcar.',
     'mediterranean.duration': 'Estilo de vida',
-    'mediterranean.evidence.caveat':
-        'Embora seja o padrão alimentar com evidência mais forte, 84% das metanálises têm qualidade baixa/muito baixa (Hareer 2024) e os dados são sobretudo observacionais — cautela com causalidade.',
     'mediterranean.item.0.detail': 'Principal fonte diária de gordura',
     'mediterranean.item.0.name': 'Azeite',
     'mediterranean.item.1.detail': '2-3 vezes por semana (salmão, sardinha)',
@@ -3937,8 +3820,8 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'mediterranean.item.6.detail': 'Máximo de 1-2 vezes por semana',
     'mediterranean.item.6.name': 'Carne vermelha',
     'mediterranean.rationale':
-        'PREDIMED (n=7447): redução de 30% nos ataques cardíacos. Lancet 2021: risco de Alzheimer 33% menor. Evidência clínica mais forte entre dietas de longevidade.',
-    'mediterranean.subtitle': 'Respaldada clinicamente · coração + longevidade',
+        'Uma alimentação variada, baseada em alimentos do dia a dia e fáceis de encontrar.',
+    'mediterranean.subtitle': 'Azeite · peixe · vegetais · grãos integrais',
     'mediterranean.title': 'Dieta mediterrânea',
     'menstrual_iron.description':
         'Removemos este modelo porque ele continha orientações de saúde. As rotinas que você já criou continuam como estão.',
@@ -3947,11 +3830,9 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'menstrual_iron.subtitle': 'Este modelo não está mais na lista',
     'menstrual_iron.title': 'Modelo removido',
     'mict_cardio.citation.0.finding':
-        '25 estudos: MICT e HIIT têm efeito semelhante em qualidade de vida/saúde mental; ambos com adesão superior a 70%.',
-    'mict_cardio.citation.1.finding':
         'OMS: recomenda-se 150-300 min/semana de aeróbico moderado.',
     'mict_cardio.description':
-        '3-5 dias/semana, 30-60 min contínuos moderados (60-75% FCmáx) de caminhada rápida, natação ou bicicleta. Para quem não tolera HIIT e reabilitação cardíaca.',
+        '3-5 dias/semana, 30-60 min contínuos moderados (60-75% FCmáx) de caminhada rápida, natação ou bicicleta.',
     'mict_cardio.duration': '3-5 × 30-60 min/semana',
     'mict_cardio.evidence.caveat':
         'Por unidade de tempo, aumenta menos o VO2max que HIIT; com pouco tempo, HIIT pode ser mais eficiente.',
@@ -3964,12 +3845,10 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'mict_cardio.item.2.detail': '3-5 dias por semana',
     'mict_cardio.item.2.name': 'Frequência',
     'mict_cardio.rationale':
-        'Exercício moderado contínuo traz benefício semelhante ao HIIT em qualidade de vida e saúde mental, com alta adesão.',
-    'mict_cardio.subtitle': 'Alternativa ao HIIT · favorável ao coração',
+        'Uma meta de movimento fácil de incluir no dia a dia.',
+    'mict_cardio.subtitle': 'Alternativa ao HIIT',
     'mict_cardio.title': 'Cardio contínuo de intensidade moderada (MICT)',
     'mindfulness_10day.citation.0.finding':
-        '29 ECRs: MBSR reduz ansiedade (SMD -0,29), depressão (-0,32) e estresse percebido (-0,41).',
-    'mindfulness_10day.citation.1.finding':
         'Meditação reduz moderadamente o cortisol; o efeito se destaca em grupos de alto estresse.',
     'mindfulness_10day.description':
         '10 dias × 10 minutos. Atenção guiada a cada dia. Comece na respiração e amplie dia a dia.',
@@ -3990,13 +3869,9 @@ const Map<String, Map<String, String>> _catalogLocales = {
         'Andy Puddicombe (fundador do Headspace): 10×10 é o menor limiar para iniciar meditação. Alterações cerebrais aparecem na fMRI após 8 semanas (Sara Lazar, Harvard). Dez dias para motivar o começo.',
     'mindfulness_10day.subtitle': 'Início no estilo Headspace',
     'mindfulness_10day.title': 'Atenção plena de 10 dias',
-    'miracle_morning.citation.0.finding':
-        'Entre os componentes, a meditação melhora moderadamente ansiedade/depressão/dor (47 ECRs).',
     'miracle_morning.description':
         'Seis hábitos (SAVERS): Silêncio, Afirmações, Visualização, Exercício, Leitura, Escrita. Dez minutos cada. Total matinal de 60 minutos.',
     'miracle_morning.duration': 'Desafio de 30 dias',
-    'miracle_morning.evidence.caveat':
-        'Os componentes SAVERS (meditação, exercício, escrita) têm evidências individuais, mas nenhum ECR testa o pacote "Miracle Morning". Rotinas matinais intensas têm alta desistência.',
     'miracle_morning.item.0.detail': '10 min de meditação/silêncio',
     'miracle_morning.item.0.name': 'S — Silêncio',
     'miracle_morning.item.1.detail': '10 min de afirmações positivas',
@@ -4014,8 +3889,6 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'miracle_morning.subtitle': 'Hal Elrod · rotina matinal de 60 minutos',
     'miracle_morning.title': 'O Milagre da Manhã (SAVERS)',
     'morning_meditation_10.citation.0.finding':
-        '47 ECRs (n=3515): programas de atenção plena melhoram ansiedade (SMD 0,38), depressão (0,30) e dor (0,33).',
-    'morning_meditation_10.citation.1.finding':
         'A frequência da prática prediz o benefício ~2× melhor que a duração da sessão.',
     'morning_meditation_10.description':
         '10 min assim que sair da cama. 5 min de atenção à respiração + 3 min de intenções diárias + 2 min de gratidão.',
@@ -4033,14 +3906,12 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'morning_meditation_10.subtitle': 'Para preparar o dia',
     'morning_meditation_10.title': 'Meditação matinal — 10 min',
     'morning_pages.citation.0.finding':
-        'Escrita expressiva tem efeito moderado a grande em amostras de trauma/TEPT; pequeno na população geral.',
-    'morning_pages.citation.1.finding':
         '42 ECRs: nenhum efeito significativo em saudáveis da população geral; apenas efeito muito pequeno em amostras clínicas.',
     'morning_pages.description':
         '3 páginas à mão ao acordar. Sem filtro, sem parar, sem editar. Limpa o subconsciente.',
     'morning_pages.duration': '20-30 min',
     'morning_pages.evidence.caveat':
-        'Em saudáveis, o efeito é fraco e inconsistente; o benefício real ocorre em estresse crônico/pós-trauma. Desconforto emocional transitório nos primeiros 1-2 dias é normal.',
+        'Desconforto emocional transitório nos primeiros 1-2 dias é normal.',
     'morning_pages.evidence.safety':
         'Em TEPT ativo, depressão grave ou trauma em curso, deve ser feita com supervisão clínica.',
     'morning_pages.item.0.detail': 'Antes de sair da cama ou logo depois',
@@ -4202,51 +4073,31 @@ const Map<String, Map<String, String>> _catalogLocales = {
         'The Automatic Millionaire (David Bach): "Você não gasta o dinheiro que nunca vê." Transferências automáticas podem ajudar a poupar regularmente; não garantem retornos melhores do que outras abordagens de investimento.',
     'pay_yourself_first.subtitle': 'David Bach · economia automática',
     'pay_yourself_first.title': 'Pague-se primeiro',
-    'perimenopause_cbti.citation.0.finding':
-        'ECR n=106: TCC-I por telefone reduziu ISI em 9,9 pontos; 70-84% ficaram sem insônia. A frequência das ondas de calor não mudou.',
     'perimenopause_cbti.description':
-        'Para problemas de sono na perimenopausa (sobretudo interrompido por ondas de calor), aplique protocolo cognitivo-comportamental: acordar em horário fixo, deitar só com sono, sair da cama se não dormir em 20 min e restringir o tempo na cama ao sono real. Acompanhe em diário de sono/ondas de calor.',
-    'perimenopause_cbti.duration': '6-8 semanas',
-    'perimenopause_cbti.evidence.caveat':
-        'ECR MsFLASH de centro único; TCC-I melhora sono, não frequência das ondas de calor. Melhor resultado pode exigir programa estruturado/com terapeuta.',
-    'perimenopause_cbti.evidence.safety':
-        'Restringir o sono pode aumentar a sonolência diurna; cuidado ao dirigir. Sintomas vasomotores graves/refratários, perda de peso com suor noturno ou sangramento irregular/recorrente exigem médico; terapia hormonal da menopausa pode ser opção — converse com seu médico.',
-    'perimenopause_cbti.item.0.detail': 'Incluindo fins de semana',
-    'perimenopause_cbti.item.0.name': 'Horário fixo de acordar',
-    'perimenopause_cbti.item.1.detail': 'Regra dos 20 minutos',
-    'perimenopause_cbti.item.1.name': 'Saia da cama se não estiver com sono',
-    'perimenopause_cbti.item.1.note':
-        'Associe a cama apenas ao sono (controle de estímulos).',
-    'perimenopause_cbti.item.2.detail': 'Uma nota curta por dia',
-    'perimenopause_cbti.item.2.name': 'Diário de sono/ondas de calor',
+        'Removemos este modelo porque ele continha orientações de saúde. As rotinas que você já criou continuam como estão.',
     'perimenopause_cbti.rationale':
-        'ECR MsFLASH: TCC-I reduziu bastante a gravidade da insônia em mulheres na peri/pós-menopausa com ondas de calor (ISI -9,9 pontos; 70-84% sem insônia). Melhora o sono e o impacto do sintoma, não a FREQUÊNCIA das ondas.',
-    'perimenopause_cbti.subtitle': 'Restrição de sono + controle de estímulos',
-    'perimenopause_cbti.title': 'TCC-I para sono na perimenopausa',
-    'perimenopause_resistance.citation.0.finding':
-        '17 ECRs (690 pessoas): resistência ≥70% de 1RM, 3×/semana, ≥48 semanas aumentou densidade lombar/femoral/quadril (ES 0,30-0,89).',
+        'Se tiver dúvidas sobre sua saúde, consulte seu médico ou farmacêutico.',
+    'perimenopause_cbti.subtitle': 'Este modelo não está mais na lista',
+    'perimenopause_cbti.title': 'Modelo removido',
     'perimenopause_resistance.description':
-        'Para preservar músculo e densidade óssea na peri/pós-menopausa, faça resistência progressiva 2-3 vezes/semana, cargas ≥70% de 1RM, todos os grandes grupos. Mantenha ≥48 semanas; apoie com 1,2-1,6 g/kg de proteína diária.',
+        'Treino de resistência progressivo 2-3 vezes por semana com cargas ≥70% de 1RM para todos os grandes grupos musculares. Mantenha por pelo menos 48 semanas; acompanhe com 1,2-1,6 g/kg de proteína por dia.',
     'perimenopause_resistance.duration': '2-3 × ≥48 semanas',
-    'perimenopause_resistance.evidence.caveat':
-        'Maioria da evidência é de mulheres PÓS-menopausa; ECRs específicos de perimenopausa limitados. Com osteoporose/problemas articulares, comece mais leve.',
-    'perimenopause_resistance.evidence.safety':
-        'Osteoporose não diagnosticada ou suspeita de fragilidade: faça DEXA antes de ≥70% de 1RM. Hipertensão não controlada/doença cardiovascular exigem programa adaptado com médico.',
     'perimenopause_resistance.item.0.detail':
         '≥70% de 1RM, aumento progressivo',
     'perimenopause_resistance.item.0.name': 'Carga',
     'perimenopause_resistance.item.1.detail':
         '2-3 dias/semana · todos os grandes grupos',
     'perimenopause_resistance.item.1.name': 'Frequência',
-    'perimenopause_resistance.item.2.detail':
-        'Pelo menos 48 semanas (adaptação óssea lenta)',
+    'perimenopause_resistance.item.2.detail': 'Pelo menos 48 semanas',
     'perimenopause_resistance.item.2.name': 'Duração',
     'perimenopause_resistance.item.3.detail': '1,2-1,6 g/kg de proteína diária',
     'perimenopause_resistance.item.3.name': 'Apoio',
+    'perimenopause_resistance.item.4.detail':
+        'Osteoporose não diagnosticada ou suspeita de fragilidade: faça DEXA antes de ≥70% de 1RM. Hipertensão não controlada/doença cardiovascular exigem programa adaptado com médico.',
+    'perimenopause_resistance.item.4.name': 'Atenção',
     'perimenopause_resistance.rationale':
-        'Queda de estrogênio acelera perda óssea; resistência suficientemente difícil (≥70% de 1RM) aumenta densidade mineral e desacelera perda muscular.',
-    'perimenopause_resistance.subtitle':
-        'Proteção muscular + óssea · 2-3×/semana',
+        'Uma meta de movimento fácil de incluir no dia a dia.',
+    'perimenopause_resistance.subtitle': 'Força progressiva · 2-3×/semana',
     'perimenopause_resistance.title': 'Treino de resistência na perimenopausa',
     'period_ginger.description':
         'Removemos este modelo porque ele continha orientações de saúde. As rotinas que você já criou continuam como estão.',
@@ -4330,25 +4181,12 @@ const Map<String, Map<String, String>> _catalogLocales = {
         'Alta variedade vegetal se associa a maior diversidade intestinal; VARIEDADE importa mais que muita quantidade de um alimento.',
     'plant_variety_30.subtitle': 'Diversidade do microbioma',
     'plant_variety_30.title': '30 vegetais diferentes por semana',
-    'pms_aerobic.citation.0.finding':
-        'Metanálise de 7 ECRs (n=265): exercício reduziu escore global da TPM (SMD -1,08). Porém 87% tinham alto risco de viés, I²=87%.',
     'pms_aerobic.description':
-        '3-5 dias/semana, faça 30 minutos de aeróbico moderado (caminhada rápida, corrida leve, natação, bicicleta) continuamente ao longo do ciclo. Nos dias pré-menstruais (lúteos), registre humor/sintomas físicos junto do exercício.',
-    'pms_aerobic.duration': 'Contínuo (3-5×/semana)',
-    'pms_aerobic.evidence.caveat':
-        'Nível HONESTAMENTE definido como ECR: embora seja revisão sistemática, 87% dos estudos têm alto viés e heterogeneidade muito alta (I²=87%); efeito real pode ser menor.',
-    'pms_aerobic.evidence.safety':
-        'Transtorno de humor grave ou sintomas de TDPM que prejudicam a vida (depressão intensa, pensamentos suicidas): exercício sozinho não basta; procure médico. Anticoncepcionais hormonais podem alterar TPM/TDPM.',
-    'pms_aerobic.item.0.detail': '30 min de intensidade moderada',
-    'pms_aerobic.item.0.name': '3-5 dias por semana',
-    'pms_aerobic.item.1.detail': 'Não só na fase lútea',
-    'pms_aerobic.item.1.name': 'Ao longo do ciclo',
-    'pms_aerobic.item.2.detail': 'Humor nos dias lúteos',
-    'pms_aerobic.item.2.name': 'Registre o sintoma',
+        'Removemos este modelo porque ele continha orientações de saúde. As rotinas que você já criou continuam como estão.',
     'pms_aerobic.rationale':
-        'Aeróbico regular reduz carga geral da TPM (psicológica, física, comportamental) versus controles. Nota HONESTA: maioria dos estudos com alto viés e heterogeneidade, efeito pode estar inflado — ainda é intervenção de baixo risco benéfica à saúde geral.',
-    'pms_aerobic.subtitle': '3-5 dias por semana · 30 min',
-    'pms_aerobic.title': 'Exercício aeróbico para TPM',
+        'Se tiver dúvidas sobre sua saúde, consulte seu médico ou farmacêutico.',
+    'pms_aerobic.subtitle': 'Este modelo não está mais na lista',
+    'pms_aerobic.title': 'Modelo removido',
     'pms_calcium.description':
         'Removemos este modelo porque ele continha orientações de saúde. As rotinas que você já criou continuam como estão.',
     'pms_calcium.rationale':
@@ -4583,42 +4421,36 @@ const Map<String, Map<String, String>> _catalogLocales = {
         'Experimento em supermercado online: preparar uma lista reduziu o gasto médio e compras não planejadas. A lista transforma compras num plano concreto (intenção de implementação), reduzindo distrações do momento.',
     'shopping_list_first.subtitle': 'Reduza compras por impulso',
     'shopping_list_first.title': 'Primeiro a lista, depois as compras',
-    'sit_stand_desk.citation.0.finding':
-        '24 ECRs (n=4086): intervenções ergonômicas reduziram dor lombar (OR 0,53), dorsal (0,61) e cervical (0,59); efeitos pequenos.',
     'sit_stand_desk.description':
         'Use ATIVAMENTE uma mesa para sentar/ficar em pé e reduza o tempo sentado em ~68-88 minutos diários. Para funcionar, apoie seu uso com lembretes comportamentais.',
     'sit_stand_desk.duration': 'Contínuo',
-    'sit_stand_desk.evidence.caveat':
-        'Sem lembretes comportamentais, mesas para sentar/em pé não reduzem duradouramente o tempo sentado. Efeitos pequenos (OR ~0,5-0,6); maioria dos ECRs com acompanhamento <6 meses.',
-    'sit_stand_desk.evidence.safety':
-        'Ficar imóvel em pé por muito tempo também traz risco de fadiga nas pernas e varizes; não substitui atividade física geral.',
     'sit_stand_desk.item.0.detail': 'Mude ao longo do dia',
     'sit_stand_desk.item.0.name': 'Alterne sentado/em pé',
     'sit_stand_desk.item.1.detail': 'A mesa sozinha não basta',
     'sit_stand_desk.item.1.name': 'Configure lembretes',
     'sit_stand_desk.item.2.detail': 'Com pausas para caminhar',
     'sit_stand_desk.item.2.name': 'Combine com movimento',
+    'sit_stand_desk.item.3.detail':
+        'Ficar imóvel em pé por muito tempo também traz risco de fadiga nas pernas e varizes; não substitui atividade física geral.',
+    'sit_stand_desk.item.3.name': 'Atenção',
     'sit_stand_desk.rationale':
-        'Intervenções ergonômicas reduzem dor lombar/dorsal/cervical em pequena, mas significativa medida; a mesa ajuda com lembretes + movimento, não sozinha.',
-    'sit_stand_desk.subtitle': 'Reduza o tempo sentado · dor',
+        'Uma meta de movimento fácil de incluir no dia a dia.',
+    'sit_stand_desk.subtitle': 'Reduza o tempo sentado',
     'sit_stand_desk.title': 'Mesa com altura ajustável',
-    'sitting_breaks.citation.0.finding':
-        '7 ECRs (n=461): pausas de caminhada leve reduziram glicose e insulina após refeições; caminhar superou ficar em pé.',
     'sitting_breaks.description':
-        'Após cada 20-30 minutos sentado sem parar, caminhe leve por 2-5 minutos. Só ficar em pé não basta — caminhar reduz glicose e insulina.',
+        'Após cada 20-30 minutos sentado sem parar, caminhe leve por 2-5 minutos.',
     'sitting_breaks.duration': 'Ao longo do dia de trabalho',
-    'sitting_breaks.evidence.caveat':
-        'Quase todos os ECRs foram de laboratório em um único dia; o efeito clínico de longo prazo dessa frequência não foi comprovado em grandes estudos (OMS 2020: evidência insuficiente para intervalo quantitativo). O benefício é maior em quem tem risco metabólico.',
-    'sitting_breaks.evidence.safety':
-        'Na hipotensão ortostática, levante devagar (sobretudo idosos/usuários de anti-hipertensivos). Na artrose de joelho/quadril, movimento adaptado pode ser preferível à caminhada.',
     'sitting_breaks.item.0.detail': 'Lembrete a cada 30 min',
     'sitting_breaks.item.0.name': 'Configure um cronômetro',
     'sitting_breaks.item.1.detail': 'Ritmo leve',
     'sitting_breaks.item.1.name': 'Caminhe 2-5 min',
     'sitting_breaks.item.2.detail': 'Só ficar em pé não basta',
     'sitting_breaks.item.2.name': 'Movimente-se',
+    'sitting_breaks.item.3.detail':
+        'Na hipotensão ortostática, levante devagar (sobretudo idosos/usuários de anti-hipertensivos). Na artrose de joelho/quadril, movimento adaptado pode ser preferível à caminhada.',
+    'sitting_breaks.item.3.name': 'Atenção',
     'sitting_breaks.rationale':
-        'Pausas curtas para caminhar após refeições reduzem a elevação de glicose e insulina; o efeito é mais forte em quem tem risco metabólico.',
+        'Uma meta de movimento fácil de incluir no dia a dia.',
     'sitting_breaks.subtitle': 'A cada 30 min sentado · caminhe 2-5 min',
     'sitting_breaks.title': 'Pausa para se mover a cada 30 minutos',
     'sleep.description':
@@ -4725,7 +4557,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
         'Das Meditações de Marco Aurélio: o que fiz mal hoje? O que fiz bem? O que aprendi para amanhã? Dez minutos por escrito ou de memória.',
     'stoic_evening.duration': '10 min/noite',
     'stoic_evening.evidence.caveat':
-        'Estudos de qualidade baixa a moderada, sobretudo com universitários; repetição regular é necessária para efeito duradouro. A terapia cognitivo-comportamental moderna (TCC) se inspirou nesta reflexão.',
+        'Estudos de qualidade baixa a moderada, sobretudo com universitários; repetição regular é necessária para efeito duradouro.',
     'stoic_evening.item.0.detail': 'Sem julgamento, só observação',
     'stoic_evening.item.0.name': '1. O que fiz mal?',
     'stoic_evening.item.0.note': 'Não é culpa, mas percepção.',
@@ -4734,7 +4566,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'stoic_evening.item.2.detail': 'O que aprendi com hoje',
     'stoic_evening.item.2.name': '3. Para amanhã?',
     'stoic_evening.rationale':
-        'Estoicos usam há 2000 anos. A TCC moderna nasceu desta prática. Padrão-ouro para consciência de pensamento e comportamento.',
+        'Estoicos usam há 2000 anos. Padrão-ouro para consciência de pensamento e comportamento.',
     'stoic_evening.subtitle': 'Marco Aurélio · 3 perguntas',
     'stoic_evening.title': 'Reflexão estoica noturna',
     'stronglifts_5x5.citation.0.finding':
@@ -4876,15 +4708,9 @@ const Map<String, Map<String, String>> _catalogLocales = {
         'Equilíbrio ideal de recuperação e volume. Menos fadiga que PPL e frequência não tão baixa quanto corpo inteiro. Ponto ideal à maioria.',
     'upper_lower.subtitle': 'Equilíbrio de força + hipertrofia',
     'upper_lower.title': 'Superiores / Inferiores (4 dias)',
-    'urge_surfing.citation.0.finding':
-        'ECR (n=286, 12 meses): prevenção de recaída baseada em atenção plena reduziu recaída no uso de substâncias e dias de consumo intenso (HR 0,47).',
     'urge_surfing.description':
         'Quando surgir vontade de beber, registre horário, intensidade (0-10) e gatilho. Em vez de ceder, observe como uma onda passageira. Com os registros, padrões de gatilhos aparecem.',
     'urge_surfing.duration': 'Conforme necessário',
-    'urge_surfing.evidence.caveat':
-        'Na metanálise relacionada, a heterogeneidade alta (I²=92%) resultou em baixa qualidade GRADE. A maioria dos ECRs foi com pessoas diagnosticadas com transtorno por uso de álcool; o efeito clínico de um app digital sozinho não está diretamente comprovado.',
-    'urge_surfing.evidence.safety':
-        'Com ansiedade/depressão concomitante, observar vontades pode ser desencadeador — recomenda-se orientação clínica; combine com apoio social.',
     'urge_surfing.item.0.detail': 'Não suprima, observe',
     'urge_surfing.item.0.name': 'Perceba a vontade',
     'urge_surfing.item.1.detail': 'Horário · intensidade (0-10) · gatilho',
@@ -4892,8 +4718,11 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'urge_surfing.item.2.detail': 'Espere passar',
     'urge_surfing.item.2.name': 'Observe a onda',
     'urge_surfing.item.2.note': 'A vontade sobe e desce como uma onda.',
+    'urge_surfing.item.3.detail':
+        'Com ansiedade/depressão concomitante, observar vontades pode ser desencadeador — recomenda-se orientação clínica; combine com apoio social.',
+    'urge_surfing.item.3.name': 'Atenção',
     'urge_surfing.rationale':
-        'Técnicas de atenção plena reduzem a vontade; observar sem julgamento, em vez de suprimir, facilita esperar a "onda" passar.',
+        'Você observa o impulso sem julgamento, em vez de reprimi-lo.',
     'urge_surfing.subtitle': 'Observe a vontade como uma onda',
     'urge_surfing.title': 'Surfar o impulso — consciência da vontade',
     'vegan.description':
@@ -4919,13 +4748,9 @@ const Map<String, Map<String, String>> _catalogLocales = {
         'Anotar o que você toma ajuda a passar informações corretas ao seu médico e ao farmacêutico.',
     'vegan.subtitle': 'Para o que você já toma',
     'vegan.title': 'Minha lista de suplementos vegana/vegetariana',
-    'vipassana.citation.0.finding':
-        '47 ECRs: programas de meditação de atenção plena melhoram moderadamente ansiedade, depressão e dor.',
     'vipassana.description':
         'Meditação silenciosa tradicional. 45 min pela manhã, 45 min à noite. Sem guia de áudio. Observação pura das sensações corporais (Vipassana = "ver como é").',
     'vipassana.duration': 'Contínuo (45 min × 2)',
-    'vipassana.evidence.caveat':
-        'A evidência é principalmente de atenção plena/MBSR; retiros intensivos tradicionais de Vipassana (10 dias) têm menos estudo direto. Há relatos raros de eventos adversos graves em formatos intensivos.',
     'vipassana.item.0.detail': '45 min sentado',
     'vipassana.item.0.name': 'Manhã 06:00',
     'vipassana.item.1.detail': '45 min sentado',
@@ -4934,6 +4759,9 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'vipassana.item.2.name': 'Uma única tarefa',
     'vipassana.item.2.note':
         'Da cabeça aos pés e de volta, observação sem julgamento.',
+    'vipassana.item.3.detail':
+        'Há relatos raros de eventos adversos graves em formatos intensivos.',
+    'vipassana.item.3.name': 'Atenção',
     'vipassana.rationale':
         'Técnica budista Theravada tradicional. Aprendida em retiro de 10 dias, mas a prática diária é para todos. Desenvolve equanimidade — menos reatividade, mais resiliência.',
     'vipassana.subtitle': 'S.N. Goenka · 45 min × duas vezes ao dia',
@@ -4985,7 +4813,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'wim_hof.citation.0.finding':
         'Metanálise de 11 estudos: exposição à água fria ≤15°C reduziu significativamente o estresse na hora 12 (SMD -1,00).',
     'wim_hof.description':
-        '30-40 respirações profundas rápidas → expire totalmente → segure (até sentir falta de ar). 3-4 rodadas. Imunidade + tolerância ao frio + energia.',
+        '30-40 respirações profundas rápidas → expire totalmente → segure (até sentir falta de ar). 3-4 rodadas.',
     'wim_hof.duration': '10-15 min',
     'wim_hof.evidence.caveat':
         'A evidência limita-se a poucos ECRs e pequenas amostras (Grau B); só 1 de 11 estudos incluiu mulheres. O estresse não diminui imediatamente, mas ~12 horas depois.',
@@ -5003,7 +4831,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'wim_hof.item.3.detail': 'O mesmo protocolo',
     'wim_hof.item.3.name': 'Rodadas 2-4',
     'wim_hof.rationale':
-        'Estudos clínicos holandeses: modulação da resposta imune (Kox et al. PNAS 2014). Estresse controlado → resiliência. Faça apenas na cama/sentado — PROIBIDO na água/ao dirigir.',
+        'Estresse controlado → resiliência. Faça apenas na cama/sentado — PROIBIDO na água/ao dirigir.',
     'wim_hof.subtitle': 'Hiperventilação + retenção da respiração',
     'wim_hof.title': 'Método Wim Hof',
     'winter_prep.description':
@@ -5055,8 +4883,6 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'zero_based.subtitle': 'YNAB · cada dólar tem uma função',
     'zero_based.title': 'Orçamento base zero',
     'zone2_cardio.citation.0.finding':
-        '15 coortes (n=47471): aeróbico moderado regular reduziu significativamente mortalidade cardiovascular.',
-    'zone2_cardio.citation.1.finding':
         'Revisão de 167 fontes: benefício vem do aeróbico geral; rótulo "zona 2" como ideal para mitocôndrias não tem respaldo.',
     'zone2_cardio.description':
         '3-5 dias/semana, 45-90 min de caminhada rápida, bicicleta ou corrida leve em ritmo de conversa (60-70% da FCmáx). Meta total semanal de 180-240 min.',
@@ -5081,7 +4907,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     '4_7_8_breathing.citation.0.finding':
         'Langsames Atmen mit langer Ausatmung erhöht die parasympathische (vagale) Aktivität.',
     '4_7_8_breathing.description':
-        '4 Sek. einatmen, 7 Sek. halten, 8 Sek. ausatmen. 4 Wiederholungen = 1 Satz. Vor dem Einschlafen im Bett. Dr. Andrew Weil: „ein natürliches Beruhigungsmittel gegen Angst“.',
+        '4 Sek. einatmen, 7 Sek. halten, 8 Sek. ausatmen. 4 Wiederholungen = 1 Satz. Vor dem Einschlafen im Bett.',
     '4_7_8_breathing.duration': '60 Sekunden',
     '4_7_8_breathing.evidence.caveat':
         'Der beruhigende Mechanismus einer langen Ausatmung ist plausibel; eine unabhängige RCT zum konkreten 4-7-8-Protokoll fehlt jedoch.',
@@ -5094,7 +4920,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     '4_7_8_breathing.item.3.detail': '4-mal',
     '4_7_8_breathing.item.3.name': 'Wiederholen',
     '4_7_8_breathing.rationale':
-        '8 Sek. Ausatmen lösen eine parasympathische Dominanz aus. Der leichte CO2-Anstieg durch langes Ausatmen beschleunigt das Einschlafen. Bei den meisten Menschen schon in der ersten Sitzung wirksam.',
+        '8 Sek. Ausatmen lösen eine parasympathische Dominanz aus.',
     '4_7_8_breathing.subtitle': 'Einschlafhilfe · 60 Sekunden',
     '4_7_8_breathing.title': '4-7-8-Atmung (Dr. Weil)',
     '52_17.citation.0.finding':
@@ -5454,7 +5280,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'body_scan.item.3.detail': 'Den ganzen Körper als Einheit wahrnehmen',
     'body_scan.item.3.name': 'Abschließen',
     'body_scan.rationale':
-        'Die Haupttechnik von MBSR (achtsamkeitsbasierte Stressreduktion). Jon Kabat-Zinns klinische Studien: Evidenz bei chronischen Schmerzen, Angst und Schlafstörungen.',
+        'Die Haupttechnik von MBSR (achtsamkeitsbasierte Stressreduktion).',
     'body_scan.subtitle': 'Yoga Nidra · tiefe Entspannung',
     'body_scan.title': 'Körperreise',
     'bodyweight_beginner.citation.0.finding':
@@ -5474,7 +5300,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'bodyweight_beginner.item.3.detail': 'Mit Band → exzentrisch → klassisch',
     'bodyweight_beginner.item.3.name': 'Klimmzug-Steigerung',
     'bodyweight_beginner.rationale':
-        'Bei Angst vorm Fitnessstudio/Pandemiebedingungen. Eigengewichtstraining schafft starke Bewegungsmuster. Ein idealer Einstieg für den Übergang zu Calisthenics.',
+        'Eigengewichtstraining schafft starke Bewegungsmuster. Ein idealer Einstieg für den Übergang zu Calisthenics.',
     'bodyweight_beginner.subtitle': 'Ohne Fitnessstudio — zu Hause beginnen',
     'bodyweight_beginner.title': 'Eigengewichtstraining für Anfänger',
     'box_breathing.citation.0.finding':
@@ -5496,7 +5322,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'box_breathing.item.4.name': 'Wiederholen',
     'box_breathing.rationale':
         'Aktiviert den Vagusnerv → Wechsel in den parasympathischen Modus. SEALs nutzen es vor Kampfeinsätzen. Der Puls sinkt um 5–10 Schläge, Cortisol wird unterdrückt.',
-    'box_breathing.subtitle': 'Navy SEAL · Angstkontrolle',
+    'box_breathing.subtitle': 'Navy SEAL · vier gleiche Schritte',
     'box_breathing.title': 'Boxatmung (4-4-4-4)',
     'budget_50_30_20.citation.0.finding':
         'Die Regel wurde aus einer Beobachtungsanalyse Tausender Privatinsolvenzen in den USA abgeleitet: Fixkosten über etwa 50 % stehen mit finanziellem Scheitern in Zusammenhang.',
@@ -5530,7 +5356,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'bulking_diet.evidence.caveat':
         'Ein leichter Kalorienüberschuss (+5–10 %) begrenzt die Fettzunahme; ein übermäßiger Überschuss wird überwiegend als Fett gespeichert.',
     'bulking_diet.evidence.safety':
-        'Bei chronischer Nierenerkrankung erfordert eine hohe Eiweißzufuhr ärztliche Freigabe.',
+        'Wenn du eine Nierenerkrankung hast, lege deine Eiweißmenge ärztlich begleitet fest.',
     'bulking_diet.item.0.detail': 'TDEE + 250 (z. B. 2750 kcal)',
     'bulking_diet.item.0.name': 'Kalorien',
     'bulking_diet.item.1.detail': '1,8–2,0 g/kg (z. B. 140 g)',
@@ -5592,7 +5418,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'carnivore.item.4.detail': '30 Tage Eliminationsphase → auswerten',
     'carnivore.item.4.name': 'Dauer',
     'carnivore.rationale':
-        'Die wissenschaftliche Evidenz ist begrenzt. Ein Eliminationsansatz, der manchen Menschen bei Autoimmunerkrankungen hilft (Morbus Crohn, rheumatoide Erkrankungen). Ballaststoffmangel und Mikrobiomveränderungen sind langfristig umstritten.',
+        'Die wissenschaftliche Evidenz ist begrenzt. Ballaststoffmangel und Mikrobiomveränderungen sind langfristig umstritten.',
     'carnivore.subtitle': 'Nur tierische Lebensmittel · Ausschlussprotokoll',
     'carnivore.title': 'Carnivore-Ernährung',
     'classic_pomodoro.citation.0.finding':
@@ -5664,20 +5490,12 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'coherent_breathing.item.3.detail': 'Ohne Unterbrechung',
     'coherent_breathing.item.3.name': '5–20 Min. durchgehend',
     'coherent_breathing.rationale':
-        'Stephen Elliotts Forschung: 5–6 Atemzüge pro Minute ergeben den optimalen Vagustonus. Das Kernprotokoll von HRV-Biofeedback-Kliniken. Evidenz bei Angst, Depression und Bluthochdruck.',
+        'Stephen Elliotts Forschung: 5–6 Atemzüge pro Minute ergeben den optimalen Vagustonus.',
     'coherent_breathing.subtitle': 'HRV erhöhen · Meditationsvorbereitung',
     'coherent_breathing.title': 'Kohärente Atmung (5,5/5,5)',
-    'consistent_sleep_schedule.citation.0.finding':
-        '60.977 Teilnehmende der UK Biobank: Schlafregelmäßigkeit sagte die Gesamtsterblichkeit stärker voraus als Schlafdauer (20–48 % geringeres Risiko).',
-    'consistent_sleep_schedule.citation.1.finding':
-        'Expertengremium der National Sleep Foundation: Regelmäßige Schlafzeiten stehen mit Herz-Kreislauf-, Stoffwechsel- und psychischer Gesundheit in Zusammenhang.',
     'consistent_sleep_schedule.description':
         'Schlafens- und Aufstehzeit jeden Tag innerhalb von ±30–60 Minuten halten (auch am Wochenende). Zuerst die AUFSTEHZEIT festlegen — sie ist der Anker deines zirkadianen Rhythmus.',
     'consistent_sleep_schedule.duration': 'Laufend',
-    'consistent_sleep_schedule.evidence.caveat':
-        'Kohortendesign — Kausalität ist nicht nachweisbar; das Durchschnittsalter der Stichprobe lag bei 62,8 Jahren, die Übertragbarkeit auf junge Erwachsene ist begrenzt.',
-    'consistent_sleep_schedule.evidence.safety':
-        'Ein strikt fester Zeitplan kann bei Schichtarbeit und Jetlag nachteilig sein; in diesen Fällen eine Fachperson für zirkadiane Schlafmedizin konsultieren.',
     'consistent_sleep_schedule.item.0.detail': '±30 Min., auch am Wochenende',
     'consistent_sleep_schedule.item.0.name': 'Aufstehzeit festlegen',
     'consistent_sleep_schedule.item.0.note':
@@ -5687,8 +5505,11 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'consistent_sleep_schedule.item.1.name': 'Schlafenszeit festlegen',
     'consistent_sleep_schedule.item.2.detail': '10–30 Min. Tageslicht',
     'consistent_sleep_schedule.item.2.name': 'Nach dem Aufwachen Licht tanken',
+    'consistent_sleep_schedule.item.3.detail':
+        'Ein strikt fester Zeitplan kann bei Schichtarbeit und Jetlag nachteilig sein; in diesen Fällen eine Fachperson für zirkadiane Schlafmedizin konsultieren.',
+    'consistent_sleep_schedule.item.3.name': 'Vorsicht',
     'consistent_sleep_schedule.rationale':
-        'Schlafregelmäßigkeit erwies sich als noch stärkerer Prädiktor der Sterblichkeit als SchlafDAUER. Eine feste Aufstehzeit + Morgenlicht stabilisieren den Rhythmus.',
+        'Eine feste Aufstehzeit + Morgenlicht stabilisieren den Rhythmus.',
     'consistent_sleep_schedule.subtitle':
         'Gleiche Schlaf- und Aufwachzeit · Schlafregel Nr. 1',
     'consistent_sleep_schedule.title': 'Regelmäßige Schlafzeiten',
@@ -5718,15 +5539,9 @@ const Map<String, Map<String, String>> _catalogLocales = {
         'Ein niedrigerer Zinssatz, zum Beispiel 12-15% statt 25%, kann die Zinsen senken, doch Laufzeit und Gebühren beeinflussen die Gesamtrückzahlung. Eine Zahlung kann die Übersicht erleichtern; neue Schulden aufzunehmen bleibt ein Risiko.',
     'consolidation.subtitle': 'Ein einzelner Kredit mit niedrigen Zinsen',
     'consolidation.title': 'Schuldenkonsolidierung',
-    'couch_to_5k.citation.0.finding':
-        'WHO: 150–300 Min./Woche mäßig intensive Ausdaueraktivität verbessert kardiometabolische, Krebs- und psychische Gesundheitsergebnisse (GRADE).',
     'couch_to_5k.description':
         'Vom völligen Laufanfänger zu 5 km. Woche 1: 1 Min. laufen / 90 Sek. gehen × 8. Woche 9: 30 Min. ohne Pause laufen. 3 Tage pro Woche.',
     'couch_to_5k.duration': '9 Wochen',
-    'couch_to_5k.evidence.caveat':
-        'Schrittweise Steigerung senkt das Verletzungsrisiko; deshalb erhöht C25K das Lauf-Geh-Verhältnis langsam.',
-    'couch_to_5k.evidence.safety':
-        'Bei unkontrolliertem Bluthochdruck oder kürzlichem Herzereignis vor dem Beginn ärztliche Freigabe einholen.',
     'couch_to_5k.item.0.detail': '1 Min. laufen / 90 Sek. gehen × 8',
     'couch_to_5k.item.0.name': 'Wochen 1–2',
     'couch_to_5k.item.1.detail': '3 Min. laufen / 90 Sek. gehen × 5',
@@ -5737,8 +5552,11 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'couch_to_5k.item.3.name': 'Wochen 7–8',
     'couch_to_5k.item.4.detail': '30 Min. ohne Pause laufen (5 km)',
     'couch_to_5k.item.4.name': 'Woche 9',
+    'couch_to_5k.item.5.detail':
+        'Bei unkontrolliertem Bluthochdruck oder kürzlichem Herzereignis vor dem Beginn ärztliche Freigabe einholen.',
+    'couch_to_5k.item.5.name': 'Vorsicht',
     'couch_to_5k.rationale':
-        'Vom britischen National Health Service klinisch validiert. Über 85 % Abschlussquote in 9 Wochen. Baut systematisch Ausdauer auf und minimiert das Verletzungsrisiko.',
+        'Über 85 % Abschlussquote in 9 Wochen. Baut systematisch Ausdauer auf und minimiert das Verletzungsrisiko.',
     'couch_to_5k.subtitle': 'NHS · vom Sitzen zum Laufen',
     'couch_to_5k.title': 'Vom Sofa → zum 5-km-Lauf (C25K)',
     'cutting_diet.citation.0.finding':
@@ -5749,7 +5567,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'cutting_diet.evidence.caveat':
         'Das Vorlagenziel von 2,0–2,4 g/kg stammt aus der Obergrenze des Konfidenzintervalls; für die meisten reichen etwa 1,6 g/kg (in einer Reduktionsphase kann die Obergrenze zum Muskelerhalt bevorzugt werden). Für über 65-Jährige 1,0–1,2 g/kg.',
     'cutting_diet.evidence.safety':
-        'Bei chronischer Nierenerkrankung (Stadium 3–5) kann viel Eiweiß den GFR-Rückgang beschleunigen → auf 0,6–0,8 g/kg begrenzen; ärztliche Freigabe zwingend. Bei Störungen des Aminosäurestoffwechsels (z. B. Phenylketonurie) kontraindiziert.',
+        'Wenn du eine Nierenerkrankung hast, lege deine Eiweißmenge ärztlich begleitet fest. Bei Störungen des Aminosäurestoffwechsels (z. B. Phenylketonurie) kontraindiziert.',
     'cutting_diet.item.0.detail': 'TDEE − 500 (z. B. 2000 kcal)',
     'cutting_diet.item.0.name': 'Kalorien',
     'cutting_diet.item.1.detail': '2,0–2,4 g/kg (z. B. 155 g)',
@@ -5787,8 +5605,6 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'cycle_phase_strength.subtitle': 'Umstritten · optionales Hilfsmittel',
     'cycle_phase_strength.title': 'Krafttraining nach Zyklusphase (explorativ)',
     'daily_steps.citation.0.finding':
-        '15 Kohorten: 7.000–10.000 Schritte senkten die Gesamtsterblichkeit gegenüber dem niedrigsten Viertel um etwa 40–53 %; über 10.000 kein Zusatznutzen.',
-    'daily_steps.citation.1.finding':
         'Die optimale Schrittzahl ist altersabhängig: etwa 6.000–8.000 bei Älteren, etwa 8.000–10.000 bei Jüngeren.',
     'daily_steps.description':
         'Mindestens 7.000 Schritte täglich anstreben. Für unter 60-Jährige sind 8.000–10.000, für über 60-Jährige 6.000–8.000 optimal. Der Schrittzähler in Handy oder Uhr reicht.',
@@ -5806,8 +5622,8 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'daily_steps.item.2.detail': 'Schrittzähler in Handy/Uhr',
     'daily_steps.item.2.name': 'Messung',
     'daily_steps.rationale':
-        'Die Schrittzahl ist ein niedrigschwelliges, leicht messbares tägliches Aktivitätsziel; der Sterblichkeitsnutzen erreicht bei etwa 7.000–10.000 Schritten ein Plateau.',
-    'daily_steps.subtitle': '7.000–10.000 Schritte · geringere Sterblichkeit',
+        'Ein Bewegungsziel, das leicht in den Alltag passt.',
+    'daily_steps.subtitle': '7.000–10.000 Schritte',
     'daily_steps.title': 'Tägliches Schrittziel',
     'dca.citation.0.finding':
         'MSCI World 1976–2022: Die Einmalanlage übertraf DCA bei der RENDITE in etwa 68 % der Fälle (Median etwa 2,2 % höher).',
@@ -5880,8 +5696,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'digital_detox.item.2.detail':
         'Konzentration und Schlaf verbessern sich allmählich',
     'digital_detox.item.2.name': 'Tage 4–5',
-    'digital_detox.item.3.detail':
-        'Klarer Kopf. Die Abhängigkeit ist durchbrochen.',
+    'digital_detox.item.3.detail': 'Klarer Kopf.',
     'digital_detox.item.3.name': 'Tage 6–7',
     'digital_detox.item.4.detail':
         'Bei erneuter App-Installation Regeln festlegen',
@@ -5889,30 +5704,24 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'digital_detox.item.4.note':
         'Ein bestimmtes Zeitfenster, Konto nur am Computer usw.',
     'digital_detox.rationale':
-        'Cal Newport („Digital Minimalism“): Er schlägt zwar 30 Tage vor, aber schon 7 Tage reichen, um den Dopamin-Basiswert zurückzusetzen. Verbesserungen von etwa 40 % bei Angst + Konzentration wurden berichtet (Stanford-Studien).',
-    'digital_detox.subtitle':
-        'Die Abhängigkeit von sozialen Medien durchbrechen',
+        'Cal Newport („Digital Minimalism“): Er schlägt zwar 30 Tage vor, aber schon 7 Tage reichen, um den Dopamin-Basiswert zurückzusetzen.',
+    'digital_detox.subtitle': '7 Tage ohne soziale Medien',
     'digital_detox.title': 'Digital Detox — 7 Tage',
-    'dry_january.citation.0.finding':
-        'Ein Monat Abstinenz (n=94): 25 % weniger Insulinresistenz, Rückgang von GGT/ALT/AST und etwa 5 mmHg niedrigerer Blutdruck.',
-    'dry_january.citation.1.finding':
-        '16 Studien: Bei erfolgreichen Teilnehmenden sanken AUDIT-Werte über 1–6 Monate und die Schlafqualität stieg um 10 %.',
     'dry_january.description':
-        'Mindestens 28 Tage keinen Alkohol trinken. Das Startdatum notieren und jeden alkoholfreien Tag markieren. Verbesserungen bei Leberenzymen, Insulinresistenz und Blutdruck werden meist um Woche 4 deutlich.',
+        'Mindestens 28 Tage keinen Alkohol trinken. Das Startdatum notieren und jeden alkoholfreien Tag markieren.',
     'dry_january.duration': '28 Tage',
-    'dry_january.evidence.caveat':
-        'Nur 1 der 16 Studien war eine RCT; die übrigen waren Beobachtungsstudien mit motivierten Freiwilligen (Überlebendenverzerrung). Die Schwelle „Woche 4“ ist in den Studien nicht direkt belegt; auch teilweise Reduzierung kann helfen.',
-    'dry_january.evidence.safety':
-        'KRITISCH: Bei einer Alkoholkonsumstörung birgt unbegleitete abrupte Abstinenz die Gefahr einer Entzugskrise — ärztliche Begleitung ist nötig. Personen mit AUDIT-Wert ≥15 sollten an eine klinische Fachperson verwiesen werden.',
     'dry_january.item.0.detail': 'Datum notieren',
     'dry_january.item.0.name': 'Beginn',
     'dry_january.item.1.detail': 'Markieren und die Serie ausbauen',
     'dry_january.item.1.name': 'Jeder alkoholfreie Tag',
-    'dry_january.item.2.detail': 'Verbesserungen um Woche 4',
+    'dry_january.item.2.detail': 'Enddatum notieren',
     'dry_january.item.2.name': '28 Tage abschließen',
+    'dry_january.item.3.detail':
+        'KRITISCH: Bei einer Alkoholkonsumstörung birgt unbegleitete abrupte Abstinenz die Gefahr einer Entzugskrise — ärztliche Begleitung ist nötig. Personen mit AUDIT-Wert ≥15 sollten an eine klinische Fachperson verwiesen werden.',
+    'dry_january.item.3.name': 'Vorsicht',
     'dry_january.rationale':
-        'Ein Monat Abstinenz verbessert Insulinresistenz, Leberenzyme und Blutdruck; die meisten Menschen trinken auch 6 Monate später weniger.',
-    'dry_january.subtitle': '28+ alkoholfreie Tage · biologischer Neustart',
+        'Ein Monat Pause ist eine Gelegenheit, die eigenen Trinkgewohnheiten zu beobachten.',
+    'dry_january.subtitle': '28+ alkoholfreie Tage',
     'dry_january.title': 'Zeitweiser Alkoholverzicht (Dry January)',
     'earmark_partition.citation.0.finding':
         'Eine randomisierte Feldstudie mit Beschäftigten mit niedrigem Einkommen: Beschriften + Aufteilen des Geldes auf zwei Umschläge erhöhte die Ersparnisse gegenüber einem Umschlag um etwa 72 %.',
@@ -5964,15 +5773,9 @@ const Map<String, Map<String, String>> _catalogLocales = {
         'Getrennte Umschläge oder Konten können die Limits je Kategorie deutlicher sichtbar machen. Die Wirkung auf die Ausgaben ist unterschiedlich; auch ein digitales Umschlagsystem kann verwendet werden.',
     'envelope.subtitle': 'Klassische Bargelddisziplin',
     'envelope.title': 'Umschlagmethode',
-    'ergonomic_setup.citation.0.finding':
-        '24 RCTs: Ergonomische Maßnahmen aus mehreren Komponenten reduzierten Nackenschmerzen (OR 0,59); der Effekt ist klein, ohne signifikante Verbesserung funktioneller Einschränkungen.',
     'ergonomic_setup.description':
         'Monitoroberkante auf Augenhöhe oder knapp darunter, 50–70 cm entfernt; Ellbogen etwa 90°, Handgelenke neutral; Stuhl mit Lendenstütze, Hüfte etwa 90–100°. Mit Bewegung kombinieren.',
     'ergonomic_setup.duration': 'Einmal einrichten und beibehalten',
-    'ergonomic_setup.evidence.caveat':
-        'Die konkreten Parameter (Monitorhöhe, Ellbogenwinkel) stammen aus Expertenkonsens und biomechanischer Modellierung, nicht aus RCTs; individuelle Anatomie begrenzt allgemeingültige Vorgaben. Ergonomie allein wirkt ohne Bewegung weniger gegen Schmerzen.',
-    'ergonomic_setup.evidence.safety':
-        'Bei Erkrankungen der Halswirbelsäule vor größeren Änderungen des Arbeitsplatzes physiotherapeutischen Rat einholen.',
     'ergonomic_setup.item.0.detail':
         'Oberkante auf Augenhöhe, 50–70 cm entfernt',
     'ergonomic_setup.item.0.name': 'Bildschirm',
@@ -5980,14 +5783,15 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'ergonomic_setup.item.1.name': 'Ellbogen/Handgelenk',
     'ergonomic_setup.item.2.detail': 'Lendenstütze, Hüfte etwa 90–100°',
     'ergonomic_setup.item.2.name': 'Stuhl',
+    'ergonomic_setup.item.3.detail':
+        'Bei Erkrankungen der Halswirbelsäule vor größeren Änderungen des Arbeitsplatzes physiotherapeutischen Rat einholen.',
+    'ergonomic_setup.item.3.name': 'Vorsicht',
     'ergonomic_setup.rationale':
-        'Eine ergonomische Einrichtung aus mehreren Komponenten reduziert Nackenschmerzen; die konkreten Winkel-/Abstandsparameter beruhen auf Expertenkonsens + biomechanischer Modellierung.',
+        'Die Maße sind ein Ausgangspunkt; passe sie so an, dass es für dich bequem ist.',
     'ergonomic_setup.subtitle': 'Monitor · Ellbogen · Handgelenk · Stuhl',
     'ergonomic_setup.title': 'Ergonomischer Arbeitsplatz',
     'evening_routine_45.citation.0.finding':
         'Eine heiße Dusche bei 40–42,5 °C etwa 90 Min. vor dem Zubettgehen verkürzte die Einschlafzeit im Durchschnitt um etwa 36 % (17 Studien).',
-    'evening_routine_45.citation.1.finding':
-        'Schlafregelmäßigkeit sagt die Sterblichkeit stärker voraus als Schlafdauer (60.977 Menschen, UK Biobank).',
     'evening_routine_45.description':
         'Eine Routine, die 90 Minuten vor dem Schlafengehen beginnt. Bildschirme aus, Licht dimmen, Temperatur senken, den Geist beruhigen.',
     'evening_routine_45.duration': 'Laufend',
@@ -6079,7 +5883,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'expense_journal.subtitle': 'Manuell erfassen · Bewusstsein',
     'expense_journal.title': 'Manuelles Ausgabentagebuch',
     'fermented_foods.citation.0.finding':
-        'Eine 10-wöchige RCT (n=36): Eine Ernährung mit vielen fermentierten Lebensmitteln erhöhte die Alpha-Diversität der Mikrobiota und senkte 19 entzündliche Zytokine.',
+        '10-wöchige RCT (n=36): Die Alpha-Diversität der Mikrobiota nahm zu.',
     'fermented_foods.description':
         'Täglich 1–6 Portionen fermentierter Lebensmittel essen (Joghurt, Kefir, Kimchi, Sauerkraut, Kombucha). Vielfalt zählt mehr als große Mengen eines Produkts.',
     'fermented_foods.duration': 'Täglich',
@@ -6094,7 +5898,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'fermented_foods.item.2.detail': 'Langsam beginnen',
     'fermented_foods.item.2.name': '1–6 Portionen täglich',
     'fermented_foods.rationale':
-        'Eine Ernährung mit vielen fermentierten Lebensmitteln erhöhte in einer kleinen Studie die Mikrobiomvielfalt und senkte Entzündungsmarker — der Befund ist bisher jedoch nicht unabhängig bestätigt.',
+        'In einer kleinen Studie nahm die Mikrobiomvielfalt zu; der Befund ist noch nicht unabhängig bestätigt.',
     'fermented_foods.subtitle': 'Joghurt/Kefir/Kimchi · lebende Kulturen',
     'fermented_foods.title': 'Verschiedene fermentierte Lebensmittel',
     'feynman.citation.0.finding':
@@ -6209,8 +6013,6 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'full_body_3x.subtitle': 'Optimal bei wenig Zeit',
     'full_body_3x.title': 'Ganzkörper (3 Tage)',
     'gratitude_3.citation.0.finding':
-        '9 RCTs: Mindestens 6 Dankbarkeitssitzungen reduzieren Stress- und Depressionssymptome (kein Effekt bei weniger als 4 Sitzungen).',
-    'gratitude_3.citation.1.finding':
         'Ein regelmäßiges Dankbarkeitstagebuch verstärkt positive Gefühle; körperliche Effekte bleiben schwächer.',
     'gratitude_3.description':
         'Jeden Abend 3 Dinge aufschreiben, für die du dankbar bist. KONKRET sein — nicht „meine Familie“, sondern „das Lächeln meiner Mutter beim Abendessen“. Details = emotionale Intensität.',
@@ -6230,7 +6032,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'gratitude_3.item.2.note':
         'Wahrnehmen, was du für selbstverständlich hältst.',
     'gratitude_3.rationale':
-        'Sonja Lyubomirsky („The How of Happiness“): 6 Wochen Praxis → 25 % mehr Glück. Robert Emmons’ Studien an der UC Davis: klinischer Rückgang von Depression und Angst.',
+        'Sonja Lyubomirsky („The How of Happiness“): 6 Wochen Praxis → 25 % mehr Glück.',
     'gratitude_3.subtitle': 'Klassisch · 5 Minuten · evidenzbasiert',
     'gratitude_3.title': '3-Dinge-Dankbarkeitsübung',
     'immunity.description':
@@ -6261,8 +6063,6 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'interleaving.subtitle': 'Abwechseln statt in Themenblöcken lernen',
     'interleaving.title': 'Verschachteltes Lernen — gemischtes Üben',
     'intermittent_fasting.citation.0.finding':
-        '41 RCTs (2.287 Personen): Frühes zeitbegrenztes Essen senkte Gewicht und Nüchterninsulin stärker als ein spätes Fenster (hohe Sicherheit).',
-    'intermittent_fasting.citation.1.finding':
         '9 RCTs: TRE senkte Gewicht um −1,28 kg, Fettmasse um −0,72 kg; kein signifikanter Effekt auf Nüchternglukose.',
     'intermittent_fasting.description':
         'Das häufigste IF-Protokoll. Meist ein Essensfenster von 13:00–21:00. Frühstück auslassen, nachmittags beginnen. Morgens nur Wasser/Kaffee/Tee.',
@@ -6283,7 +6083,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
         'Letzte Mahlzeit — kohlenhydratbetont',
     'intermittent_fasting.item.3.name': '20:30',
     'intermittent_fasting.rationale':
-        'Krista Varadys Forschung: Wenig Zusatznutzen über die Kalorienkontrolle hinaus, aber Appetitmanagement und Insulinsensitivität verbessern sich. Leicht ins soziale Leben einzubinden. Das Fenster sollte dein Training einschließen.',
+        'Leicht ins soziale Leben einzubinden. Das Fenster sollte dein Training einschließen.',
     'intermittent_fasting.subtitle': '16 Std. fasten · 8 Std. Essensfenster',
     'intermittent_fasting.title': 'Intervallfasten (16/8)',
     'interval_runner.citation.0.finding':
@@ -6329,7 +6129,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'keto.evidence.caveat':
         'Die Evidenz ist überwiegend kurz- bis mittelfristig (Wochen bis 24 Monate); Daten zu harten Endpunkten (Herzinfarkt/Tod) über mindestens 5 Jahre sind unzureichend, die GRADE-Qualität ist für die meisten Ergebnisse niedrig/sehr niedrig. Der LDL-Effekt variiert individuell — persönliche Lipidkontrollen sind wesentlich. Eine langfristige ÜBERLEGENHEIT gegenüber mediterraner/ausgewogen kohlenhydratarmer Ernährung ist nicht belegt; der Nutzen hängt wesentlich von Gewichtsverlust + Einhaltung ab.',
     'keto.evidence.safety':
-        'Nicht ohne ärztliche Rücksprache beginnen: Typ-1-Diabetes (Ketoazidose), Einnahme von SGLT2-Hemmern/Insulin/Sulfonylharnstoffen (euglykämische DKA — Dosis muss ärztlich angepasst werden), Schwangerschaft/Stillzeit, akute Pankreatitis, fortgeschrittene Leber-/Nierenerkrankung, familiäre Hypercholesterinämie, frühere Essstörung. Lipidprofil zu Beginn und nach 8–12 Wochen kontrollieren lassen; reichlich Wasser wegen Nierensteinen (etwa 5,9 %); auf Ballaststoff-/Kalium-/Magnesium-/Vitamin-D-Mangel achten. Bei Typ-2-Diabetes können sich Medikamentendosen schnell ändern, daher nicht eigenständig anwenden.',
+        'Nicht ohne ärztliche Rücksprache beginnen: Typ-1-Diabetes (Ketoazidose), Einnahme von SGLT2-Hemmern/Insulin/Sulfonylharnstoffen (euglykämische DKA — Dosis muss ärztlich angepasst werden), Schwangerschaft/Stillzeit, akute Pankreatitis, fortgeschrittene Leber-/Nierenerkrankung, familiäre Hypercholesterinämie, frühere Essstörung. Bei Typ-2-Diabetes können sich Medikamentendosen schnell ändern, daher nicht eigenständig anwenden.',
     'keto.item.0.detail': 'Avocado, Olivenöl, Nüsse',
     'keto.item.0.name': 'Fett 70 %',
     'keto.item.1.detail': 'Fleisch, Fisch, Eier',
@@ -6393,7 +6193,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'loving_kindness.item.4.detail': '3–5 Min.',
     'loving_kindness.item.4.name': '5. Alle Wesen',
     'loving_kindness.rationale':
-        'Barbara Fredricksons Loving-Kindness Lab: 7 Wochen Praxis → 32 % mehr positive Gefühle, verbesserter Vagustonus, stärkere soziale Verbundenheit. Ein ergänzendes klinisches Protokoll bei Depression.',
+        'Barbara Fredricksons Loving-Kindness Lab: 7 Wochen Praxis → 32 % mehr positive Gefühle, verbesserter Vagustonus, stärkere soziale Verbundenheit.',
     'loving_kindness.subtitle': 'Einfühlungsvermögen und Selbstmitgefühl',
     'loving_kindness.title': 'Liebende Güte (Metta)',
     'luteal_hrv_rest.citation.0.finding':
@@ -6441,7 +6241,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'maintain_diet.evidence.caveat':
         'Die tägliche Gesamteiweißzufuhr priorisieren; die Bedeutung der Mahlzeitenverteilung (gleichmäßig/ungleichmäßig) ist in der Literatur weiter umstritten.',
     'maintain_diet.evidence.safety':
-        'Bei chronischer Nierenerkrankung sollte Eiweiß auf 0,6–0,8 g/kg begrenzt werden (ärztliche Begleitung).',
+        'Wenn du eine Nierenerkrankung hast, lege deine Eiweißmenge ärztlich begleitet fest.',
     'maintain_diet.item.0.detail': 'TDEE (z. B. 2500 kcal)',
     'maintain_diet.item.0.name': 'Kalorien',
     'maintain_diet.item.1.detail': '2,0 g/kg',
@@ -6454,15 +6254,9 @@ const Map<String, Map<String, String>> _catalogLocales = {
         'Ständiger Wechsel zwischen Reduktion und Aufbau ist ermüdend. Körperrekomposition funktioniert besonders bei Anfängern, Wiedereinsteigenden oder Sportlerinnen. Stabile Leistung + hormonelles Gleichgewicht.',
     'maintain_diet.subtitle': 'TDEE-Ausgleich · Leistung und Gesundheit',
     'maintain_diet.title': 'Erhaltung — deine Form halten',
-    'mediterranean.citation.0.finding':
-        '238 RCTs + 18 Metaanalysen: Mediterrane Ernährung senkte die kardiovaskuläre Sterblichkeit um 10–67 %.',
-    'mediterranean.citation.1.finding':
-        '76 Studien (2,23 Mio. Personen): Ein gesundes pflanzenbetontes Muster senkte das Typ-2-Diabetes-Risiko um 21 %, Herz-Kreislauf-Erkrankungen um 15 %, Sterblichkeit um 16 %.',
     'mediterranean.description':
         'Olivenöl, Fisch, Gemüse, Vollkorn, Nüsse, Hülsenfrüchte. Rotes Fleisch 1–2-mal pro Woche. Mäßig Wein (optional). Minimal Zucker.',
     'mediterranean.duration': 'Lebensstil',
-    'mediterranean.evidence.caveat':
-        'Obwohl dieses Ernährungsmuster die stärkste Evidenz hat, sind 84 % der Metaanalysen von niedriger/sehr niedriger Qualität (Hareer 2024), und die Daten stammen großteils aus Beobachtungen — Kausalität ist vorsichtig zu deuten.',
     'mediterranean.item.0.detail': 'Die wichtigste tägliche Fettquelle',
     'mediterranean.item.0.name': 'Olivenöl',
     'mediterranean.item.1.detail': '2–3-mal pro Woche (Lachs, Sardinen)',
@@ -6479,8 +6273,8 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'mediterranean.item.6.detail': 'Höchstens 1–2-mal pro Woche',
     'mediterranean.item.6.name': 'Rotes Fleisch',
     'mediterranean.rationale':
-        'PREDIMED-Studie (n=7447): 30 % weniger Herzinfarkte. Lancet 2021: 33 % geringeres Alzheimer-Risiko. Unter Ernährungsweisen für Langlebigkeit die stärkste klinische Evidenz.',
-    'mediterranean.subtitle': 'Klinisch gestützt · Herz und Langlebigkeit',
+        'Eine abwechslungsreiche Ernährung aus alltäglichen, leicht erhältlichen Lebensmitteln.',
+    'mediterranean.subtitle': 'Olivenöl · Fisch · Gemüse · Vollkorn',
     'mediterranean.title': 'Mediterrane Ernährung',
     'menstrual_iron.description':
         'Wir haben diese Vorlage entfernt, weil sie Gesundheitsratschläge enthielt. Routinen, die du bereits erstellt hast, bleiben unverändert.',
@@ -6489,11 +6283,9 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'menstrual_iron.subtitle': 'Diese Vorlage ist nicht mehr in der Liste',
     'menstrual_iron.title': 'Entfernte Vorlage',
     'mict_cardio.citation.0.finding':
-        '25 Studien: MICT und HIIT wirken ähnlich auf Lebensqualität und psychische Gesundheit; beide hatten mindestens 70 % Einhaltung.',
-    'mict_cardio.citation.1.finding':
         'WHO: 150–300 Min./Woche mäßig intensive Ausdaueraktivität werden empfohlen.',
     'mict_cardio.description':
-        '3–5 Tage wöchentlich 30–60 Min. durchgehend mäßig intensives (60–75 % maximale Herzfrequenz) zügiges Gehen, Schwimmen oder Radfahren. Geeignet bei fehlender HIIT-Verträglichkeit und zur Herzrehabilitation.',
+        '3–5 Tage wöchentlich 30–60 Min. durchgehend mäßig intensives (60–75 % maximale Herzfrequenz) zügiges Gehen, Schwimmen oder Radfahren.',
     'mict_cardio.duration': '3–5 × 30–60 Min./Woche',
     'mict_cardio.evidence.caveat':
         'Pro Zeiteinheit weniger VO2max-Zuwachs als HIIT; bei Zeitmangel kann HIIT effizienter sein.',
@@ -6506,13 +6298,11 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'mict_cardio.item.2.detail': '3–5 Tage pro Woche',
     'mict_cardio.item.2.name': 'Häufigkeit',
     'mict_cardio.rationale':
-        'Kontinuierliches mäßig intensives Training bringt ähnlichen Nutzen für Lebensqualität und psychische Gesundheit wie HIIT, bei hoher Einhaltungsquote.',
-    'mict_cardio.subtitle': 'Alternative zu HIIT · herzfreundlich',
+        'Ein Bewegungsziel, das leicht in den Alltag passt.',
+    'mict_cardio.subtitle': 'Alternative zu HIIT',
     'mict_cardio.title':
         'Kontinuierliches Ausdauertraining mit mäßiger Intensität (MICT)',
     'mindfulness_10day.citation.0.finding':
-        '29 RCTs: MBSR reduziert Angst (SMD −0,29), Depression (−0,32) und wahrgenommenen Stress (−0,41).',
-    'mindfulness_10day.citation.1.finding':
         'Meditation senkt Cortisol mäßig; der Effekt wird in stark gestressten Gruppen deutlich.',
     'mindfulness_10day.description':
         '10 Tage × 10 Minuten. Täglich angeleitete Achtsamkeit. Mit Atemwahrnehmung beginnen und Tag für Tag erweitern.',
@@ -6533,13 +6323,9 @@ const Map<String, Map<String, String>> _catalogLocales = {
         'Andy Puddicombe (Headspace-Gründer): 10×10 ist die niedrigste Einstiegsschwelle für Meditation. Nach 8 Wochen sind Gehirnveränderungen im fMRT sichtbar (Sara Lazar, Harvard). 10 Tage für die Startmotivation.',
     'mindfulness_10day.subtitle': 'Einstieg im Stil von Headspace',
     'mindfulness_10day.title': '10 Tage Achtsamkeit',
-    'miracle_morning.citation.0.finding':
-        'Unter den Bestandteilen führt Meditation zu mäßigen Verbesserungen bei Angst/Depression/Schmerzen (47 RCTs).',
     'miracle_morning.description':
         'Sechs Gewohnheiten (SAVERS): Stille, Affirmationen, Visualisierung, Bewegung, Lesen, Schreiben. Je zehn Minuten. Insgesamt 60 Minuten am Morgen.',
     'miracle_morning.duration': '30-Tage-Challenge',
-    'miracle_morning.evidence.caveat':
-        'Die SAVERS-Bestandteile (Meditation, Bewegung, Schreiben) haben jeweils eigene Evidenz; keine RCT prüft jedoch das Gesamtpaket „Miracle Morning“. Intensive Morgenroutinen haben hohe Abbruchquoten.',
     'miracle_morning.item.0.detail': '10 Min. Meditation/Stille',
     'miracle_morning.item.0.name': 'S — Stille',
     'miracle_morning.item.1.detail': '10 Min. positive Affirmationen',
@@ -6558,8 +6344,6 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'miracle_morning.subtitle': 'Hal Elrod · 60-minütige Morgenroutine',
     'miracle_morning.title': 'Miracle Morning (SAVERS)',
     'morning_meditation_10.citation.0.finding':
-        '47 RCTs (n=3.515): Achtsamkeitsprogramme verbessern Angst (SMD 0,38), Depression (0,30) und Schmerzen (0,33).',
-    'morning_meditation_10.citation.1.finding':
         'Die Übungshäufigkeit sagt den Nutzen etwa doppelt so stark voraus wie die Sitzungsdauer.',
     'morning_meditation_10.description':
         '10 Min. direkt nach dem Aufstehen. 5 Min. Atemwahrnehmung + 3 Min. Tagesabsichten + 2 Min. Dankbarkeit.',
@@ -6577,14 +6361,12 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'morning_meditation_10.subtitle': 'Um den Tag auszurichten',
     'morning_meditation_10.title': 'Morgenmeditation — 10 Min.',
     'morning_pages.citation.0.finding':
-        'Expressives Schreiben hat in Trauma-/PTBS-Stichproben einen mittleren bis großen Effekt; in der Allgemeinbevölkerung einen kleinen.',
-    'morning_pages.citation.1.finding':
         '42 RCTs: Bei gesunden Menschen der Allgemeinbevölkerung wurde kein signifikanter Effekt gefunden; in klinischen Stichproben nur ein sehr kleiner.',
     'morning_pages.description':
         'Direkt nach dem Aufwachen 3 Seiten von Hand schreiben. Ungefiltert, ohne Pause, ohne Überarbeitung. Das klärt das Unterbewusstsein.',
     'morning_pages.duration': '20–30 Min.',
     'morning_pages.evidence.caveat':
-        'Bei gesunden Menschen ist die Wirkung schwach und uneinheitlich; der eigentliche Nutzen liegt bei chronischem Stress/nach Trauma. Vorübergehendes emotionales Unbehagen in den ersten 1–2 Tagen ist normal.',
+        'Vorübergehendes emotionales Unbehagen in den ersten 1–2 Tagen ist normal.',
     'morning_pages.evidence.safety':
         'Bei aktiver PTBS, schwerer Depression oder anhaltendem Trauma sollte die Anwendung klinisch begleitet werden.',
     'morning_pages.item.0.detail': 'Vor oder unmittelbar nach dem Aufstehen',
@@ -6749,53 +6531,32 @@ const Map<String, Map<String, String>> _catalogLocales = {
         'The Automatic Millionaire (David Bach): „Geld, das du nie siehst, gibst du nicht aus.“ Automatische Überweisungen können regelmäßiges Sparen unterstützen; bessere Renditen als bei anderen Anlageansätzen garantieren sie nicht.',
     'pay_yourself_first.subtitle': 'David Bach · automatisches Sparen',
     'pay_yourself_first.title': 'Bezahle dich zuerst',
-    'perimenopause_cbti.citation.0.finding':
-        'RCT mit n=106: Durch telefonische KVT-I sank der ISI-Wert um 9,9 Punkte; 70–84 % lagen im Bereich ohne Schlaflosigkeit. Die Häufigkeit von Hitzewallungen änderte sich nicht.',
     'perimenopause_cbti.description':
-        'Bei Schlafproblemen in der Perimenopause (besonders durch Hitzewallungen unterbrochenem Schlaf) ein kognitiv-verhaltenstherapeutisches Schlafprotokoll anwenden: feste Aufstehzeit, nur bei Müdigkeit hinlegen, das Bett nach 20 Min. ohne Schlaf verlassen und die Bettzeit auf die tatsächliche Schlafdauer begrenzen. Mit einem Schlaf-/Hitzewallungstagebuch verfolgen.',
-    'perimenopause_cbti.duration': '6–8 Wochen',
-    'perimenopause_cbti.evidence.caveat':
-        'Eine monozentrische MsFLASH-RCT; KVT-I verbessert den Schlaf, nicht die Häufigkeit der Hitzewallungen. Für optimale Ergebnisse kann ein therapeutisch begleitetes/strukturiertes Programm nötig sein.',
-    'perimenopause_cbti.evidence.safety':
-        'Schlafrestriktion kann Tagesmüdigkeit verstärken; beim Autofahren vorsichtig sein. Bei schweren/therapieresistenten vasomotorischen Symptomen, Gewichtsverlust mit Nachtschweiß oder unregelmäßigen/wiederkehrenden Blutungen ärztlichen Rat einholen; menopausale Hormontherapie kann eine Option sein — mit der Ärztin oder dem Arzt besprechen.',
-    'perimenopause_cbti.item.0.detail': 'Auch am Wochenende',
-    'perimenopause_cbti.item.0.name': 'Feste Aufstehzeit',
-    'perimenopause_cbti.item.1.detail': 'Die 20-Minuten-Regel',
-    'perimenopause_cbti.item.1.name':
-        'Bei fehlender Müdigkeit das Bett verlassen',
-    'perimenopause_cbti.item.1.note':
-        'Das Bett nur mit Schlaf verbinden (Stimuluskontrolle).',
-    'perimenopause_cbti.item.2.detail': 'Täglich eine kurze Notiz',
-    'perimenopause_cbti.item.2.name': 'Schlaf-/Hitzewallungstagebuch',
+        'Wir haben diese Vorlage entfernt, weil sie Gesundheitsratschläge enthielt. Routinen, die du bereits erstellt hast, bleiben unverändert.',
     'perimenopause_cbti.rationale':
-        'MsFLASH-RCT: KVT-I verringerte die Schwere von Schlaflosigkeit bei Frauen in Peri-/Postmenopause mit Hitzewallungen deutlich (ISI −9,9 Punkte; 70–84 % erreichten „keine Schlaflosigkeit“). Sie verbessert Schlaf und Alltagsbelastung, nicht die HÄUFIGKEIT der Hitzewallungen.',
-    'perimenopause_cbti.subtitle': 'Schlafrestriktion und Stimuluskontrolle',
-    'perimenopause_cbti.title':
-        'KVT-I bei Schlafproblemen in der Perimenopause',
-    'perimenopause_resistance.citation.0.finding':
-        '17 RCTs (690 Personen): Krafttraining mit ≥70 % 1RM, 3×/Woche über ≥48 Wochen erhöhte Lendenwirbelsäulen-/Oberschenkel-/Hüftknochendichte deutlich (ES 0,30–0,89).',
+        'Bei Fragen zu deiner Gesundheit wende dich an deine Arztpraxis oder Apotheke.',
+    'perimenopause_cbti.subtitle': 'Diese Vorlage ist nicht mehr in der Liste',
+    'perimenopause_cbti.title': 'Entfernte Vorlage',
     'perimenopause_resistance.description':
-        'Zum Erhalt von Muskelmasse und Knochendichte in der Perimenopause oder nach der Menopause 2–3-mal wöchentlich progressives Krafttraining mit ≥70 % 1RM für alle großen Muskelgruppen durchführen. Mindestens 48 Wochen fortsetzen; täglich mit 1,2–1,6 g/kg Eiweiß unterstützen.',
+        'Progressives Krafttraining 2–3-mal pro Woche mit ≥70 % 1RM für alle großen Muskelgruppen. Mindestens 48 Wochen fortführen; mit täglich 1,2–1,6 g/kg Eiweiß begleiten.',
     'perimenopause_resistance.duration': '2–3 × ≥48 Wochen',
-    'perimenopause_resistance.evidence.caveat':
-        'Die meiste Evidenz stammt von Frauen NACH der Menopause; perimenopausespezifische RCTs sind begrenzter. Bei Osteoporose/Gelenkproblemen mit niedrigerer Intensität beginnen.',
-    'perimenopause_resistance.evidence.safety':
-        'Bei nicht abgeklärter Osteoporose oder Verdacht auf Knochenbrüchigkeit vor ≥70 % 1RM einen DEXA-Scan durchführen lassen. Bei unkontrolliertem Bluthochdruck/Herz-Kreislauf-Erkrankung muss das Programm ärztlich begleitet angepasst werden.',
     'perimenopause_resistance.item.0.detail':
         '≥70 % 1RM, schrittweise steigern',
     'perimenopause_resistance.item.0.name': 'Last',
     'perimenopause_resistance.item.1.detail':
         '2–3 Tage wöchentlich · alle großen Muskelgruppen',
     'perimenopause_resistance.item.1.name': 'Häufigkeit',
-    'perimenopause_resistance.item.2.detail':
-        'Mindestens 48 Wochen (Knochenanpassung dauert)',
+    'perimenopause_resistance.item.2.detail': 'Mindestens 48 Wochen',
     'perimenopause_resistance.item.2.name': 'Dauer',
     'perimenopause_resistance.item.3.detail': 'Täglich 1,2–1,6 g/kg Eiweiß',
     'perimenopause_resistance.item.3.name': 'Unterstützung',
+    'perimenopause_resistance.item.4.detail':
+        'Bei nicht abgeklärter Osteoporose oder Verdacht auf Knochenbrüchigkeit vor ≥70 % 1RM einen DEXA-Scan durchführen lassen. Bei unkontrolliertem Bluthochdruck/Herz-Kreislauf-Erkrankung muss das Programm ärztlich begleitet angepasst werden.',
+    'perimenopause_resistance.item.4.name': 'Vorsicht',
     'perimenopause_resistance.rationale':
-        'Der Östrogenabfall beschleunigt Knochenverlust; ausreichend anspruchsvolles Krafttraining (≥70 % 1RM) erhöht die Knochenmineraldichte und verlangsamt Muskelverlust.',
+        'Ein Bewegungsziel, das leicht in den Alltag passt.',
     'perimenopause_resistance.subtitle':
-        'Muskeln + Knochen schützen · 2–3×/Woche',
+        'Progressives Krafttraining · 2-3×/Woche',
     'perimenopause_resistance.title': 'Krafttraining in der Perimenopause',
     'period_ginger.description':
         'Wir haben diese Vorlage entfernt, weil sie Gesundheitsratschläge enthielt. Routinen, die du bereits erstellt hast, bleiben unverändert.',
@@ -6882,25 +6643,12 @@ const Map<String, Map<String, String>> _catalogLocales = {
         'Menschen mit vielfältiger pflanzlicher Ernährung haben ein vielfältigeres Darmmikrobiom; VIELFALT ist wichtiger als große Mengen eines einzigen Lebensmittels.',
     'plant_variety_30.subtitle': 'Vielfalt des Mikrobioms',
     'plant_variety_30.title': '30 verschiedene Pflanzen pro Woche',
-    'pms_aerobic.citation.0.finding':
-        'Eine Metaanalyse aus 7 RCTs (n=265): Bewegung senkte den globalen PMS-Wert (SMD −1,08). Allerdings hatten 87 % ein hohes Verzerrungsrisiko, I²=87 %.',
     'pms_aerobic.description':
-        '3–5 Tage pro Woche 30 Minuten mäßig intensives Ausdauertraining durchführen (zügiges Gehen, leichtes Laufen, Schwimmen, Radfahren) und als kontinuierliche Routine über den gesamten Zyklus beibehalten. An prämenstruellen (lutealen) Tagen zusätzlich zum Training Stimmung/körperliche Symptome bewerten und erfassen.',
-    'pms_aerobic.duration': 'Fortlaufend (3–5×/Woche)',
-    'pms_aerobic.evidence.caveat':
-        'Das Niveau wurde EHRLICH als RCT eingestuft: Die Evidenz stammt zwar aus einer systematischen Übersicht, aber 87 % der Studien haben ein hohes Verzerrungsrisiko, bei sehr hoher Heterogenität (I²=87 %); die tatsächliche Wirkung kann kleiner sein.',
-    'pms_aerobic.evidence.safety':
-        'Bei schwerer Stimmungsstörung oder alltagsbeeinträchtigenden PMDS-Symptomen (starke Depression, Suizidgedanken) reicht Bewegung allein nicht aus; ärztliche Hilfe aufsuchen. Hormonelle Verhütung kann PMS/PMDS verändern.',
-    'pms_aerobic.item.0.detail': '30 Min. mäßige Intensität',
-    'pms_aerobic.item.0.name': '3–5 Tage pro Woche',
-    'pms_aerobic.item.1.detail': 'Nicht nur in der Lutealphase',
-    'pms_aerobic.item.1.name': 'Über den gesamten Zyklus',
-    'pms_aerobic.item.2.detail': 'Stimmung an lutealen Tagen',
-    'pms_aerobic.item.2.name': 'Symptome erfassen',
+        'Wir haben diese Vorlage entfernt, weil sie Gesundheitsratschläge enthielt. Routinen, die du bereits erstellt hast, bleiben unverändert.',
     'pms_aerobic.rationale':
-        'Regelmäßiges Ausdauertraining verringert die gesamte PMS-Symptombelastung (psychisch, körperlich, verhaltensbezogen) gegenüber Kontrollgruppen. EHRLICHER Hinweis: Die meisten Studien haben ein hohes Verzerrungsrisiko und sind heterogen, der Effekt könnte daher überschätzt sein — dennoch eine risikoarme Maßnahme mit allgemeinem Gesundheitsnutzen.',
-    'pms_aerobic.subtitle': '3–5 Tage pro Woche · 30 Min.',
-    'pms_aerobic.title': 'Ausdauertraining bei PMS',
+        'Bei Fragen zu deiner Gesundheit wende dich an deine Arztpraxis oder Apotheke.',
+    'pms_aerobic.subtitle': 'Diese Vorlage ist nicht mehr in der Liste',
+    'pms_aerobic.title': 'Entfernte Vorlage',
     'pms_calcium.description':
         'Wir haben diese Vorlage entfernt, weil sie Gesundheitsratschläge enthielt. Routinen, die du bereits erstellt hast, bleiben unverändert.',
     'pms_calcium.rationale':
@@ -7136,42 +6884,36 @@ const Map<String, Map<String, String>> _catalogLocales = {
         'Ein Experiment mit Online-Lebensmitteleinkäufen: Eine vorherige Liste senkte durchschnittliche Ausgaben und ungeplante Käufe. Die Liste macht den Einkauf zu einem konkreten Handlungsplan (Umsetzungsabsicht) und verringert Ablenkung im Moment.',
     'shopping_list_first.subtitle': 'Impulskäufe reduzieren',
     'shopping_list_first.title': 'Erst die Liste, dann der Einkauf',
-    'sit_stand_desk.citation.0.finding':
-        '24 RCTs (n=4.086): Ergonomische Maßnahmen verringerten Schmerzen im unteren Rücken (OR 0,53), oberen Rücken (0,61) und Nacken (0,59); die Effektgrößen waren klein.',
     'sit_stand_desk.description':
         'Durch AKTIVE Nutzung eines Sitz-Steh-Schreibtischs die tägliche Sitzzeit um etwa 68–88 Minuten verkürzen. Seine Wirkung durch Erinnerungen an Verhaltensänderungen unterstützen.',
     'sit_stand_desk.duration': 'Laufend',
-    'sit_stand_desk.evidence.caveat':
-        'Ohne Verhaltenserinnerungen reduzieren Sitz-Steh-Schreibtische die Sitzzeit nicht dauerhaft. Die Effektgrößen sind klein (OR etwa 0,5–0,6); die meisten RCTs hatten eine Nachbeobachtung von <6 Monaten.',
-    'sit_stand_desk.evidence.safety':
-        'Auch langes unbewegtes Stehen birgt Risiken für Ermüdung der unteren Gliedmaßen und Krampfadern; es ersetzt keine allgemeine körperliche Aktivität.',
     'sit_stand_desk.item.0.detail': 'Über den Tag wechseln',
     'sit_stand_desk.item.0.name': 'Sitzen und Stehen abwechseln',
     'sit_stand_desk.item.1.detail': 'Der Tisch allein reicht nicht',
     'sit_stand_desk.item.1.name': 'Erinnerungen einrichten',
     'sit_stand_desk.item.2.detail': 'Mit Gehpausen',
     'sit_stand_desk.item.2.name': 'Mit Bewegung verbinden',
+    'sit_stand_desk.item.3.detail':
+        'Auch langes unbewegtes Stehen birgt Risiken für Ermüdung der unteren Gliedmaßen und Krampfadern; es ersetzt keine allgemeine körperliche Aktivität.',
+    'sit_stand_desk.item.3.name': 'Vorsicht',
     'sit_stand_desk.rationale':
-        'Ergonomische Maßnahmen verringern Schmerzen im unteren/oberen Rücken und Nacken geringfügig, aber signifikant; der Tisch hilft jedoch nur zusammen mit Erinnerungen + Bewegung, nicht allein.',
-    'sit_stand_desk.subtitle': 'Sitzzeit reduzieren · Schmerzen',
+        'Ein Bewegungsziel, das leicht in den Alltag passt.',
+    'sit_stand_desk.subtitle': 'Sitzzeit reduzieren',
     'sit_stand_desk.title': 'Höhenverstellbarer Schreibtisch',
-    'sitting_breaks.citation.0.finding':
-        '7 RCTs (n=461): Gehpausen in leichtem Tempo senkten Glukose und Insulin nach Mahlzeiten; Gehen war dem Stehen überlegen.',
     'sitting_breaks.description':
-        'Nach jeweils 20–30 Minuten ununterbrochenem Sitzen 2–5 Minuten in leichtem Tempo gehen. Nur aufzustehen reicht nicht — Gehen senkt sowohl Glukose als auch Insulin.',
+        'Nach jeweils 20–30 Minuten ununterbrochenem Sitzen 2–5 Minuten in leichtem Tempo gehen.',
     'sitting_breaks.duration': 'Während des gesamten Arbeitstags',
-    'sitting_breaks.evidence.caveat':
-        'Fast alle RCTs waren eintägige Laborstudien; die langfristige klinische Wirkung dieser Häufigkeit ist nicht in großen Studien belegt (WHO 2020: unzureichende Evidenz für ein zahlenmäßig bestimmtes Pausenintervall). Der Nutzen ist bei Stoffwechselrisiken am größten.',
-    'sitting_breaks.evidence.safety':
-        'Bei orthostatischer Hypotonie langsam aufstehen (besonders ältere Menschen/Personen mit Blutdrucksenkern). Bei Knie-/Hüftarthrose können angepasste Bewegungen dem Gehen vorzuziehen sein.',
     'sitting_breaks.item.0.detail': 'Alle 30 Min. eine Erinnerung',
     'sitting_breaks.item.0.name': 'Einen Timer stellen',
     'sitting_breaks.item.1.detail': 'Leichtes Tempo',
     'sitting_breaks.item.1.name': '2–5 Min. gehen',
     'sitting_breaks.item.2.detail': 'Nur Stehen reicht nicht',
     'sitting_breaks.item.2.name': 'Bewegen',
+    'sitting_breaks.item.3.detail':
+        'Bei orthostatischer Hypotonie langsam aufstehen (besonders ältere Menschen/Personen mit Blutdrucksenkern). Bei Knie-/Hüftarthrose können angepasste Bewegungen dem Gehen vorzuziehen sein.',
+    'sitting_breaks.item.3.name': 'Vorsicht',
     'sitting_breaks.rationale':
-        'Kurze Gehpausen nach Mahlzeiten verringern den Anstieg von Blutzucker und Insulin; am stärksten ist der Effekt bei Menschen mit Stoffwechselrisiken.',
+        'Ein Bewegungsziel, das leicht in den Alltag passt.',
     'sitting_breaks.subtitle': 'Nach jeweils 30 Min. Sitzen · 2–5 Min. gehen',
     'sitting_breaks.title': 'Bewegungspause alle 30 Minuten',
     'sleep.description':
@@ -7280,7 +7022,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
         'Aus Marc Aurels „Meditationen“: Was habe ich heute schlecht gemacht? Was gut? Was habe ich für morgen gelernt? 10 Min. schriftlich oder gedanklich.',
     'stoic_evening.duration': '10 Min./Abend',
     'stoic_evening.evidence.caveat':
-        'Die eingeschlossenen Studien haben niedrige bis mittlere Qualität und meist studentische Stichproben; für einen dauerhaften Effekt ist regelmäßige Wiederholung nötig. Die moderne kognitive Verhaltenstherapie (KVT) wurde von dieser Reflexionspraxis inspiriert.',
+        'Die eingeschlossenen Studien haben niedrige bis mittlere Qualität und meist studentische Stichproben; für einen dauerhaften Effekt ist regelmäßige Wiederholung nötig.',
     'stoic_evening.item.0.detail': 'Wertfrei, nur beobachten',
     'stoic_evening.item.0.name': '1. Was habe ich schlecht gemacht?',
     'stoic_evening.item.0.note': 'Keine Schuldgefühle, sondern Wahrnehmen.',
@@ -7290,7 +7032,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'stoic_evening.item.2.detail': 'Was ich aus dem heutigen Tag gelernt habe',
     'stoic_evening.item.2.name': '3. Was für morgen?',
     'stoic_evening.rationale':
-        'Die Stoiker nutzen es seit 2000 Jahren. Die moderne KVT (kognitive Verhaltenstherapie) ging aus dieser Praxis hervor. Der Goldstandard für das Bewusstsein von Gedanken und Verhalten.',
+        'Die Stoiker nutzen es seit 2000 Jahren. Der Goldstandard für das Bewusstsein von Gedanken und Verhalten.',
     'stoic_evening.subtitle': 'Marcus Aurelius · 3 Fragen',
     'stoic_evening.title': 'Stoischer Abendrückblick',
     'stronglifts_5x5.citation.0.finding':
@@ -7432,15 +7174,9 @@ const Map<String, Map<String, String>> _catalogLocales = {
         'Die goldene Balance zwischen Erholung und Volumen. Weniger Ermüdung als PPL, höhere Häufigkeit als Ganzkörpertraining. Für die meisten die ideale Mitte.',
     'upper_lower.subtitle': 'Kraft + Hypertrophie im Gleichgewicht',
     'upper_lower.title': 'Oberkörper / Unterkörper (4 Tage)',
-    'urge_surfing.citation.0.finding':
-        'RCT (n=286, 12 Monate): Achtsamkeitsbasierte Rückfallprävention reduzierte Rückfälle beim Substanzkonsum und Tage mit starkem Alkoholkonsum (HR 0,47).',
     'urge_surfing.description':
         'Bei Trinkverlangen Zeitpunkt, Stärke (0–10) und Auslöser notieren. Statt dem Drang nachzugeben, beobachte ihn wie eine vorüberziehende Welle. Mit mehr Einträgen werden Auslösermuster sichtbar.',
     'urge_surfing.duration': 'Nach Bedarf',
-    'urge_surfing.evidence.caveat':
-        'In der zugehörigen Metaanalyse führte hohe Heterogenität (I²=92 %) zu niedriger GRADE-Qualität. Die meisten RCTs betrafen Menschen mit diagnostizierter Alkoholkonsumstörung; die klinische Wirkung einer digitalen App allein ist nicht direkt belegt.',
-    'urge_surfing.evidence.safety':
-        'Bei gleichzeitig bestehender Angst/Depression kann das alleinige Beobachten des Verlangens belastend wirken — klinische Anleitung wird empfohlen; mit sozialer Unterstützung verbinden.',
     'urge_surfing.item.0.detail': 'Nicht unterdrücken, beobachten',
     'urge_surfing.item.0.name': 'Den Drang bemerken',
     'urge_surfing.item.1.detail': 'Zeitpunkt · Stärke (0–10) · Auslöser',
@@ -7448,8 +7184,11 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'urge_surfing.item.2.detail': 'Abwarten, bis sie vorbeigeht',
     'urge_surfing.item.2.name': 'Die Welle beobachten',
     'urge_surfing.item.2.note': 'Verlangen steigt und fällt wie eine Welle.',
+    'urge_surfing.item.3.detail':
+        'Bei gleichzeitig bestehender Angst/Depression kann das alleinige Beobachten des Verlangens belastend wirken — klinische Anleitung wird empfohlen; mit sozialer Unterstützung verbinden.',
+    'urge_surfing.item.3.name': 'Vorsicht',
     'urge_surfing.rationale':
-        'Achtsamkeitsbasierte Techniken verringern Verlangen; den Drang wertfrei zu beobachten statt zu unterdrücken macht es leichter, bis zum Abklingen der „Welle“ durchzuhalten.',
+        'Du beobachtest den Drang, ohne zu urteilen, statt ihn zu unterdrücken.',
     'urge_surfing.subtitle': 'Beobachte das Verlangen wie eine Welle',
     'urge_surfing.title': 'Urge Surfing — Verlangen bewusst wahrnehmen',
     'vegan.description':
@@ -7475,13 +7214,9 @@ const Map<String, Map<String, String>> _catalogLocales = {
         'Wenn du aufschreibst, was du nimmst, kannst du in der Arztpraxis und Apotheke genaue Angaben machen.',
     'vegan.subtitle': 'Für das, was du bereits nimmst',
     'vegan.title': 'Meine vegane/vegetarische Supplement-Liste',
-    'vipassana.citation.0.finding':
-        '47 RCTs: Achtsamkeitsmeditationsprogramme verbessern Angst, Depression und Schmerzen mäßig.',
     'vipassana.description':
         'Traditionelle stille Meditation. Morgens 45 Min., abends 45 Min. Ohne Audioanleitung. Reines Beobachten von Körperempfindungen (Vipassana = „sehen, wie es ist“).',
     'vipassana.duration': 'Laufend (45 Min. × 2)',
-    'vipassana.evidence.caveat':
-        'Die Evidenz betrifft überwiegend Achtsamkeits-/MBSR-Programme; traditionelle intensive (10-tägige) Vipassana-Retreats sind weniger direkt untersucht. Bei intensiven Formaten wurden seltene schwere unerwünschte Ereignisse berichtet.',
     'vipassana.item.0.detail': '45 Min. sitzen',
     'vipassana.item.0.name': 'Morgens 06:00',
     'vipassana.item.1.detail': '45 Min. sitzen',
@@ -7490,6 +7225,9 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'vipassana.item.2.name': 'Eine einzige Aufgabe',
     'vipassana.item.2.note':
         'Vom Kopf zu den Zehen, von den Zehen zum Kopf, wertfrei beobachten.',
+    'vipassana.item.3.detail':
+        'Bei intensiven Formaten wurden seltene schwere unerwünschte Ereignisse berichtet.',
+    'vipassana.item.3.name': 'Vorsicht',
     'vipassana.rationale':
         'Eine traditionelle Technik des Theravada-Buddhismus. In einem 10-tägigen Retreat erlernt, die tägliche Praxis ist jedoch für alle. Sie entwickelt Gleichmut — Reaktivität sinkt, Widerstandskraft steigt.',
     'vipassana.subtitle': 'S.N. Goenka · 45 Min. × zweimal täglich',
@@ -7542,7 +7280,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'wim_hof.citation.0.finding':
         'Eine Metaanalyse aus 11 Studien: Kaltwasserexposition bei ≤15 °C senkte Stress nach 12 Stunden deutlich (SMD −1,00).',
     'wim_hof.description':
-        '30–40 tiefe, schnelle Atemzüge → vollständig ausatmen → halten (bis zum Lufthunger). 3–4 Runden. Immunsystem + Kältetoleranz + Energie.',
+        '30–40 tiefe, schnelle Atemzüge → vollständig ausatmen → halten (bis zum Lufthunger). 3–4 Runden.',
     'wim_hof.duration': '10–15 Min.',
     'wim_hof.evidence.caveat':
         'Die Evidenz beschränkt sich auf wenige RCTs und kleine Stichproben (Grad B); nur 1 der 11 Studien schloss Frauen ein. Der Stressrückgang erfolgt nicht sofort, sondern wird nach etwa 12 Stunden deutlich.',
@@ -7560,7 +7298,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'wim_hof.item.3.detail': 'Dasselbe Protokoll',
     'wim_hof.item.3.name': 'Runden 2–4',
     'wim_hof.rationale':
-        'Niederländische klinische Studien: Modulation der Immunantwort (Kox et al. PNAS 2014). Kontrollierter Stress → Widerstandskraft. Nur im Bett/sitzend durchführen — im Wasser/beim Autofahren VERBOTEN.',
+        'Kontrollierter Stress → Widerstandskraft. Nur im Bett/sitzend durchführen — im Wasser/beim Autofahren VERBOTEN.',
     'wim_hof.subtitle': 'Hyperventilation und Atemanhalten',
     'wim_hof.title': 'Wim-Hof-Methode',
     'winter_prep.description':
@@ -7614,8 +7352,6 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'zero_based.subtitle': 'YNAB · jeder Dollar hat eine Aufgabe',
     'zero_based.title': 'Nullbasiertes Budget',
     'zone2_cardio.citation.0.finding':
-        '15 Kohorten (n=47.471): Regelmäßige mäßig intensive Ausdaueraktivität senkte die kardiovaskuläre Sterblichkeit deutlich.',
-    'zone2_cardio.citation.1.finding':
         'Übersicht aus 167 Quellen: Der Nutzen stammt aus allgemeinem Ausdauertraining; die spezifische Bezeichnung „Zone 2“ als Optimum für Mitochondrien ist nicht gestützt.',
     'zone2_cardio.description':
         '3–5 Tage wöchentlich 45–90 Min. zügiges Gehen, Radfahren oder leichtes Laufen in einem Tempo, bei dem du sprechen kannst (60–70 % maximale Herzfrequenz). Wöchentlich insgesamt 180–240 Min. anstreben.',
@@ -7641,7 +7377,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     '4_7_8_breathing.citation.0.finding':
         'La respiration lente avec expiration prolongée augmente l’activité parasympathique vagale.',
     '4_7_8_breathing.description':
-        'Inspirez 4 s, retenez 7 s, expirez 8 s. Quatre répétitions constituent une série. À pratiquer au lit avant le sommeil. Dr. Andrew Weil : « un tranquillisant naturel pour l’anxiété ».',
+        'Inspirez 4 s, retenez 7 s, expirez 8 s. Quatre répétitions constituent une série. À pratiquer au lit avant le sommeil.',
     '4_7_8_breathing.duration': '60 secondes',
     '4_7_8_breathing.evidence.caveat':
         'Le mécanisme apaisant d’une longue expiration est plausible, mais aucun essai indépendant ne teste directement le protocole 4-7-8.',
@@ -7654,7 +7390,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     '4_7_8_breathing.item.3.detail': '4 fois',
     '4_7_8_breathing.item.3.name': 'Répéter',
     '4_7_8_breathing.rationale':
-        'Une expiration de 8 s favorise la dominance parasympathique. La légère hausse du CO2 associée à l’expiration longue accélère l’endormissement. Efficace dès la première séance pour la plupart.',
+        'Une expiration de 8 s favorise la dominance parasympathique.',
     '4_7_8_breathing.subtitle': 'Pour s’endormir · 60 secondes',
     '4_7_8_breathing.title': 'Respiration 4-7-8 (Dr. Weil)',
     '52_17.citation.0.finding':
@@ -8014,7 +7750,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'body_scan.item.3.detail': 'Le corps entier comme un tout',
     'body_scan.item.3.name': 'Terminer',
     'body_scan.rationale':
-        'Technique centrale de la MBSR (réduction du stress par la pleine conscience). Études cliniques de Jon Kabat-Zinn : preuves pour la douleur chronique, l’anxiété et les troubles du sommeil.',
+        'Technique centrale de la MBSR (réduction du stress par la pleine conscience).',
     'body_scan.subtitle': 'Yoga Nidra · relaxation profonde',
     'body_scan.title': 'Balayage corporel',
     'bodyweight_beginner.citation.0.finding':
@@ -8034,7 +7770,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'bodyweight_beginner.item.3.detail': 'Élastique → excentrique → classique',
     'bodyweight_beginner.item.3.name': 'Progression des tractions',
     'bodyweight_beginner.rationale':
-        'Pour l’anxiété de la salle ou les contraintes de pandémie. Le poids du corps construit de solides schémas de mouvement. Une initiation idéale à la callisthénie.',
+        'Le poids du corps construit de solides schémas de mouvement. Une initiation idéale à la callisthénie.',
     'bodyweight_beginner.subtitle': 'Sans salle — commencer à la maison',
     'bodyweight_beginner.title': 'Débutant au poids du corps',
     'box_breathing.citation.0.finding':
@@ -8056,7 +7792,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'box_breathing.item.4.name': 'Répéter',
     'box_breathing.rationale':
         'Active le nerf vague et favorise le mode parasympathique. Les SEALs l’utilisent avant le combat. La fréquence cardiaque baisse de 5 à 10 battements et le cortisol diminue.',
-    'box_breathing.subtitle': 'Navy SEAL · maîtrise de l’anxiété',
+    'box_breathing.subtitle': 'Navy SEAL · quatre étapes égales',
     'box_breathing.title': 'Respiration carrée (4-4-4-4)',
     'budget_50_30_20.citation.0.finding':
         'Cette règle découle d’une analyse observationnelle de milliers de faillites américaines : des charges fixes supérieures à environ 50% sont associées à des difficultés financières.',
@@ -8090,7 +7826,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'bulking_diet.evidence.caveat':
         'Un léger surplus de +5 à 10% limite la prise de graisse ; l’excès important est surtout stocké en graisse.',
     'bulking_diet.evidence.safety':
-        'En cas de maladie rénale chronique, un apport élevé en protéines nécessite un accord médical.',
+        'En cas de maladie rénale, fixez votre quantité de protéines avec votre médecin.',
     'bulking_diet.item.0.detail': 'Dépense totale + 250 (ex. : 2 750 kcal)',
     'bulking_diet.item.0.name': 'Calories',
     'bulking_diet.item.1.detail': '1,8 à 2,0 g/kg (ex. : 140 g)',
@@ -8155,7 +7891,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'carnivore.item.4.detail': 'Élimination de 30 jours, puis évaluation',
     'carnivore.item.4.name': 'Durée',
     'carnivore.rationale':
-        'Les preuves scientifiques sont limitées. Une approche d’élimination utile à certaines personnes avec maladies auto-immunes, comme Crohn ou la polyarthrite. Le manque de fibres et l’évolution du microbiote à long terme sont débattus.',
+        'Les preuves scientifiques sont limitées. Le manque de fibres et l’évolution du microbiote à long terme sont débattus.',
     'carnivore.subtitle':
         'Aliments animaux uniquement · protocole d’élimination',
     'carnivore.title': 'Régime carnivore',
@@ -8230,21 +7966,13 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'coherent_breathing.item.3.detail': 'Sans interruption',
     'coherent_breathing.item.3.name': '5 à 20 min en continu',
     'coherent_breathing.rationale':
-        'Recherche Stephen Elliott : 5 à 6 respirations/min optimisent le tonus vagal. Protocole central du biofeedback de VFC, étayé pour l’anxiété, la dépression et l’hypertension.',
+        'Recherche Stephen Elliott : 5 à 6 respirations/min optimisent le tonus vagal.',
     'coherent_breathing.subtitle':
         'Augmenter la VFC · préparation à la méditation',
     'coherent_breathing.title': 'Respiration cohérente (5,5/5,5)',
-    'consistent_sleep_schedule.citation.0.finding':
-        '60977 participants UK Biobank : la régularité prédisait mieux la mortalité toutes causes que la durée du sommeil (risque inférieur de 20 à 48%).',
-    'consistent_sleep_schedule.citation.1.finding':
-        'Groupe d’experts de la National Sleep Foundation : des horaires réguliers sont associés à la santé cardiovasculaire, métabolique et mentale.',
     'consistent_sleep_schedule.description':
         'Gardez vos heures de coucher et de réveil dans une marge de ±30 à 60 minutes chaque jour, week-ends compris. Fixez d’abord l’heure du RÉVEIL, point d’ancrage du rythme circadien.',
     'consistent_sleep_schedule.duration': 'En continu',
-    'consistent_sleep_schedule.evidence.caveat':
-        'Étude de cohorte : causalité non démontrée. Âge moyen de 62,8 ans, donc généralisation incomplète aux jeunes adultes.',
-    'consistent_sleep_schedule.evidence.safety':
-        'Un horaire strict peut être contre-productif pour les travailleurs postés ou lors d’un décalage horaire. Consultez alors un spécialiste du sommeil circadien.',
     'consistent_sleep_schedule.item.0.detail': '±30 min, week-ends compris',
     'consistent_sleep_schedule.item.0.name': 'Fixer l’heure de réveil',
     'consistent_sleep_schedule.item.0.note':
@@ -8253,8 +7981,11 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'consistent_sleep_schedule.item.1.name': 'Fixer l’heure du coucher',
     'consistent_sleep_schedule.item.2.detail': '10 à 30 min de lumière du jour',
     'consistent_sleep_schedule.item.2.name': 'Prendre la lumière au réveil',
+    'consistent_sleep_schedule.item.3.detail':
+        'Un horaire strict peut être contre-productif pour les travailleurs postés ou lors d’un décalage horaire. Consultez alors un spécialiste du sommeil circadien.',
+    'consistent_sleep_schedule.item.3.name': 'Attention',
     'consistent_sleep_schedule.rationale':
-        'La régularité du sommeil prédit encore mieux la mortalité que sa DURÉE. Une heure de réveil fixe associée à la lumière du matin stabilise le rythme.',
+        'Une heure de réveil fixe associée à la lumière du matin stabilise le rythme.',
     'consistent_sleep_schedule.subtitle':
         'Mêmes heures de coucher/réveil · règle nº 1 du sommeil',
     'consistent_sleep_schedule.title': 'Horaires de sommeil réguliers',
@@ -8283,15 +8014,9 @@ const Map<String, Map<String, String>> _catalogLocales = {
         'Un taux inférieur, comme dans l’exemple de 12–15 % contre 25 %, peut réduire les intérêts, mais la durée et les frais influent sur le montant total à rembourser. Un seul paiement peut simplifier le suivi ; contracter de nouvelles dettes reste un risque.',
     'consolidation.subtitle': 'Un seul prêt à faible taux',
     'consolidation.title': 'Regroupement de dettes',
-    'couch_to_5k.citation.0.finding':
-        'WHO : 150 à 300 min/semaine d’aérobie modérée améliorent les résultats cardiométaboliques, oncologiques et mentaux (GRADE).',
     'couch_to_5k.description':
         'De jamais courir à un 5 km. Semaine 1 : 1 min de course et 90 s de marche, huit fois. Semaine 9 : 30 min sans arrêt. Trois jours par semaine.',
     'couch_to_5k.duration': '9 semaines',
-    'couch_to_5k.evidence.caveat':
-        'Une progression graduelle réduit le risque de blessure. C’est pourquoi C25K augmente lentement le ratio course/marche.',
-    'couch_to_5k.evidence.safety':
-        'Avec une hypertension non contrôlée ou un événement cardiaque récent, obtenez un accord médical avant de commencer.',
     'couch_to_5k.item.0.detail': 'Courir 1 min / marcher 90 s × 8',
     'couch_to_5k.item.0.name': 'Semaines 1 et 2',
     'couch_to_5k.item.1.detail': 'Courir 3 min / marcher 90 s × 5',
@@ -8302,8 +8027,11 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'couch_to_5k.item.3.name': 'Semaines 7 et 8',
     'couch_to_5k.item.4.detail': 'Courir 30 min sans arrêt (5 km)',
     'couch_to_5k.item.4.name': 'Semaine 9',
+    'couch_to_5k.item.5.detail':
+        'Avec une hypertension non contrôlée ou un événement cardiaque récent, obtenez un accord médical avant de commencer.',
+    'couch_to_5k.item.5.name': 'Attention',
     'couch_to_5k.rationale':
-        'Validé cliniquement par le National Health Service britannique. Plus de 85% terminent les 9 semaines. Développe systématiquement l’aérobie en minimisant le risque de blessure.',
+        'Plus de 85% terminent les 9 semaines. Développe systématiquement l’aérobie en minimisant le risque de blessure.',
     'couch_to_5k.subtitle': 'NHS · de la sédentarité à la course',
     'couch_to_5k.title': 'Du canapé au 5 km (C25K)',
     'cutting_diet.citation.0.finding':
@@ -8314,7 +8042,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'cutting_diet.evidence.caveat':
         'La cible de 2,0–2,4 g/kg vient du haut de l’intervalle de confiance. Environ 1,6 g/kg suffit à la plupart ; le haut peut aider à préserver le muscle en sèche. Après 65 ans : 1,0–1,2 g/kg.',
     'cutting_diet.evidence.safety':
-        'Avec une maladie rénale chronique de stade 3 à 5, trop de protéines peut accélérer la baisse du DFG : limiter à 0,6–0,8 g/kg avec accord médical obligatoire. Contre-indiqué dans les troubles du métabolisme des acides aminés, comme la phénylcétonurie.',
+        'En cas de maladie rénale, fixez votre quantité de protéines avec votre médecin. Contre-indiqué dans les troubles du métabolisme des acides aminés, comme la phénylcétonurie.',
     'cutting_diet.item.0.detail': 'Dépense totale − 500 (ex. : 2 000 kcal)',
     'cutting_diet.item.0.name': 'Calories',
     'cutting_diet.item.1.detail': '2,0 à 2,4 g/kg (ex. : 155 g)',
@@ -8355,8 +8083,6 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'cycle_phase_strength.title':
         'Force selon les phases du cycle (exploratoire)',
     'daily_steps.citation.0.finding':
-        '15 cohortes : 7 000 à 10 000 pas réduisaient la mortalité toutes causes d’environ 40 à 53% face au quartile le plus bas, sans bénéfice supplémentaire au-delà de 10 000.',
-    'daily_steps.citation.1.finding':
         'L’optimum dépend de l’âge : environ 6 000 à 8 000 chez les personnes âgées et 8 000 à 10 000 chez les jeunes.',
     'daily_steps.description':
         'Visez au moins 7 000 pas par jour. L’optimum est de 8 000 à 10 000 avant 60 ans et de 6 000 à 8 000 après. Le compteur du téléphone ou de la montre suffit.',
@@ -8374,8 +8100,8 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'daily_steps.item.2.detail': 'Compteur de pas du téléphone/de la montre',
     'daily_steps.item.2.name': 'Mesure',
     'daily_steps.rationale':
-        'Le nombre de pas est un objectif quotidien accessible et facile à mesurer. Le bénéfice sur la mortalité plafonne vers 7 000 à 10 000 pas.',
-    'daily_steps.subtitle': '7 000 à 10 000 pas · réduction de la mortalité',
+        'Un objectif de mouvement facile à intégrer au quotidien.',
+    'daily_steps.subtitle': '7 000 à 10 000 pas',
     'daily_steps.title': 'Objectif de pas quotidien',
     'dca.citation.0.finding':
         'MSCI World 1976–2022 : l’investissement immédiat en une fois a dépassé le DCA en RENDEMENT dans environ 68% des cas (médiane supérieure d’environ 2,2%).',
@@ -8450,7 +8176,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'digital_detox.item.2.detail':
         'La concentration et le sommeil commencent à s’améliorer',
     'digital_detox.item.2.name': 'Jours 4 et 5',
-    'digital_detox.item.3.detail': 'Esprit clair. La dépendance est rompue.',
+    'digital_detox.item.3.detail': 'Esprit clair.',
     'digital_detox.item.3.name': 'Jours 6 et 7',
     'digital_detox.item.4.detail':
         'Fixer des règles avant de réinstaller les applications',
@@ -8458,30 +8184,24 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'digital_detox.item.4.note':
         'Créneau précis, compte accessible uniquement sur ordinateur, etc.',
     'digital_detox.rationale':
-        'Cal Newport (Digital Minimalism) : même s’il propose 30 jours, 7 jours suffisent pour réinitialiser le niveau de dopamine. Des améliorations d’environ 40% de l’anxiété et de la concentration ont été rapportées (études Stanford).',
-    'digital_detox.subtitle': 'Rompre la dépendance aux réseaux sociaux',
+        'Cal Newport (Digital Minimalism) : même s’il propose 30 jours, 7 jours suffisent pour réinitialiser le niveau de dopamine.',
+    'digital_detox.subtitle': '7 jours sans réseaux sociaux',
     'digital_detox.title': 'Déconnexion numérique — 7 jours',
-    'dry_january.citation.0.finding':
-        'Un mois d’abstinence (n=94) : baisse de 25% de l’insulinorésistance, diminution des GGT/ALT/AST et pression artérielle réduite d’environ 5 mmHg.',
-    'dry_january.citation.1.finding':
-        '16 études : chez les participants ayant réussi, le score AUDIT a baissé sur 1 à 6 mois et la qualité du sommeil a augmenté de 10%.',
     'dry_january.description':
-        'Ne buvez pas pendant au moins 28 jours. Notez la date de début et chaque jour sans alcool. Les améliorations des enzymes hépatiques, de l’insulinorésistance et de la pression artérielle se précisent vers la quatrième semaine.',
+        'Ne buvez pas pendant au moins 28 jours. Notez la date de début et chaque jour sans alcool.',
     'dry_january.duration': '28 jours',
-    'dry_january.evidence.caveat':
-        'Une seule des 16 études était randomisée ; les autres portaient sur des volontaires motivés, avec biais de survivance. Le seuil de la quatrième semaine n’est pas directement référencé ; une réduction partielle peut aussi aider.',
-    'dry_january.evidence.safety':
-        'CRITIQUE : en cas de trouble de l’usage de l’alcool, un arrêt brutal non encadré risque une crise de sevrage. Une supervision médicale est nécessaire. Un score AUDIT ≥15 doit conduire à une orientation clinique.',
     'dry_january.item.0.detail': 'Noter la date',
     'dry_january.item.0.name': 'Commencer',
     'dry_january.item.1.detail': 'Le marquer pour construire la série',
     'dry_january.item.1.name': 'Chaque jour sans alcool',
-    'dry_january.item.2.detail': 'Bénéfices vers la quatrième semaine',
+    'dry_january.item.2.detail': 'Notez la date de fin',
     'dry_january.item.2.name': 'Terminer les 28 jours',
+    'dry_january.item.3.detail':
+        'CRITIQUE : en cas de trouble de l’usage de l’alcool, un arrêt brutal non encadré risque une crise de sevrage. Une supervision médicale est nécessaire. Un score AUDIT ≥15 doit conduire à une orientation clinique.',
+    'dry_january.item.3.name': 'Attention',
     'dry_january.rationale':
-        'Un mois d’abstinence améliore l’insulinorésistance, les enzymes hépatiques et la pression artérielle ; la plupart boivent moins même 6 mois après.',
-    'dry_january.subtitle':
-        'Au moins 28 jours sans alcool · réajustement biologique',
+        'Un mois de pause est l’occasion d’observer vos propres habitudes de consommation d’alcool.',
+    'dry_january.subtitle': 'Au moins 28 jours sans alcool',
     'dry_january.title': 'Abstinence temporaire (Dry January)',
     'earmark_partition.citation.0.finding':
         'Essai randomisé auprès de travailleurs à faibles revenus : nommer et séparer l’argent en deux enveloppes a accru l’épargne d’environ 72% par rapport à une seule.',
@@ -8534,15 +8254,9 @@ const Map<String, Map<String, String>> _catalogLocales = {
         'Des enveloppes ou des comptes séparés peuvent rendre les limites de chaque catégorie plus visibles. L’effet sur les dépenses varie ; un système d’enveloppes numérique peut aussi être utilisé.',
     'envelope.subtitle': 'Discipline classique des espèces',
     'envelope.title': 'Méthode des enveloppes',
-    'ergonomic_setup.citation.0.finding':
-        '24 essais randomisés : les interventions ergonomiques à plusieurs composantes ont réduit les douleurs cervicales (OR 0,59). Effet faible, sans amélioration significative de l’incapacité fonctionnelle.',
     'ergonomic_setup.description':
         'Placez le haut de l’écran à hauteur des yeux ou légèrement plus bas, à 50–70 cm. Coudes à environ 90°, poignets neutres. Chaise avec soutien lombaire, hanches à 90–100°. Associez des exercices.',
     'ergonomic_setup.duration': 'Installation initiale et entretien',
-    'ergonomic_setup.evidence.caveat':
-        'La hauteur d’écran et l’angle du coude viennent de consensus d’experts et de modèles biomécaniques, pas d’essais randomisés. L’anatomie limite une prescription universelle. L’ergonomie sans exercice soulage moins la douleur.',
-    'ergonomic_setup.evidence.safety':
-        'En cas d’affection cervicale, consultez un kinésithérapeute avant de modifier fortement votre poste de travail.',
     'ergonomic_setup.item.0.detail':
         'Bord supérieur à hauteur des yeux, à 50–70 cm',
     'ergonomic_setup.item.0.name': 'Écran',
@@ -8551,14 +8265,15 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'ergonomic_setup.item.2.detail':
         'Soutien lombaire, hanches à environ 90–100°',
     'ergonomic_setup.item.2.name': 'Chaise',
+    'ergonomic_setup.item.3.detail':
+        'En cas d’affection cervicale, consultez un kinésithérapeute avant de modifier fortement votre poste de travail.',
+    'ergonomic_setup.item.3.name': 'Attention',
     'ergonomic_setup.rationale':
-        'Un aménagement ergonomique à plusieurs composantes diminue les douleurs cervicales. Les angles et distances précis reposent sur un consensus d’experts et des modèles biomécaniques.',
+        'Les mesures sont un point de départ ; ajustez-les selon votre confort.',
     'ergonomic_setup.subtitle': 'Écran · coude · poignet · chaise',
     'ergonomic_setup.title': 'Poste de travail ergonomique',
     'evening_routine_45.citation.0.finding':
         'Une douche à 40–42,5 °C environ 90 min avant le coucher a réduit le temps d’endormissement d’environ 36% en moyenne (17 études).',
-    'evening_routine_45.citation.1.finding':
-        'La régularité du sommeil prédit mieux la mortalité que sa durée (60977 personnes, UK Biobank).',
     'evening_routine_45.description':
         'Une routine qui commence 90 minutes avant le coucher. Les écrans s’éteignent, les lumières baissent, la température diminue et l’esprit ralentit.',
     'evening_routine_45.duration': 'En continu',
@@ -8653,7 +8368,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'expense_journal.subtitle': 'Saisie manuelle · prise de conscience',
     'expense_journal.title': 'Journal manuel des dépenses',
     'fermented_foods.citation.0.finding':
-        'Essai de 10 semaines (n=36) : les aliments fermentés ont augmenté la diversité alpha du microbiote et réduit 19 cytokines inflammatoires.',
+        'Essai de 10 semaines (n=36) : la diversité alpha du microbiote a augmenté.',
     'fermented_foods.description':
         'Consommez 1 à 6 portions d’aliments fermentés par jour : yaourt, kéfir, kimchi, choucroute, kombucha. La variété compte davantage qu’une grande quantité d’un seul produit.',
     'fermented_foods.duration': 'Quotidien',
@@ -8669,7 +8384,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'fermented_foods.item.2.detail': 'Commencer progressivement',
     'fermented_foods.item.2.name': '1 à 6 portions par jour',
     'fermented_foods.rationale':
-        'Un petit essai a montré une hausse de diversité du microbiote et une baisse des marqueurs inflammatoires avec une alimentation riche en fermentés. Le résultat n’est pas encore confirmé indépendamment.',
+        'Dans un petit essai, la diversité du microbiote a augmenté ; le résultat n’est pas encore confirmé indépendamment.',
     'fermented_foods.subtitle': 'Yaourt/kéfir/kimchi · cultures vivantes',
     'fermented_foods.title': 'Variété d’aliments fermentés',
     'feynman.citation.0.finding':
@@ -8783,8 +8498,6 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'full_body_3x.subtitle': 'Optimal quand le temps manque',
     'full_body_3x.title': 'Corps entier (3 jours)',
     'gratitude_3.citation.0.finding':
-        '9 essais randomisés : au moins 6 séances de gratitude réduisent le stress et les symptômes dépressifs ; aucun effet sous 4 séances.',
-    'gratitude_3.citation.1.finding':
         'Un journal de gratitude régulier accroît les émotions positives ; les effets physiques restent plus faibles.',
     'gratitude_3.description':
         'Chaque soir, notez 3 raisons d’éprouver de la gratitude. Soyez PRÉCIS : pas « ma famille », mais « le sourire de ma mère au dîner ». Les détails renforcent l’émotion.',
@@ -8804,7 +8517,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'gratitude_3.item.2.name': '3. Quelque chose qui vous appartient',
     'gratitude_3.item.2.note': 'Remarquez ce qui vous paraît acquis.',
     'gratitude_3.rationale':
-        'Sonja Lyubomirsky (The How of Happiness) : 6 semaines de pratique augmentent le bonheur de 25%. Études de Robert Emmons à UC Davis : diminution clinique de la dépression et de l’anxiété.',
+        'Sonja Lyubomirsky (The How of Happiness) : 6 semaines de pratique augmentent le bonheur de 25%.',
     'gratitude_3.subtitle': 'Classique · 5 minutes · étayée par la recherche',
     'gratitude_3.title': 'Pratique des 3 gratitudes',
     'immunity.description':
@@ -8835,8 +8548,6 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'interleaving.subtitle': 'Alterner plutôt qu’étudier par blocs',
     'interleaving.title': 'Entrelacement — pratique mélangée',
     'intermittent_fasting.citation.0.finding':
-        '41 essais randomisés (2287 personnes) : une fenêtre alimentaire précoce réduisait davantage le poids et l’insuline à jeun qu’une fenêtre tardive, avec forte certitude.',
-    'intermittent_fasting.citation.1.finding':
         '9 essais randomisés : la fenêtre restreinte réduisait le poids de 1,28 kg et la masse grasse de 0,72 kg, sans effet significatif sur la glycémie à jeun.',
     'intermittent_fasting.description':
         'Le protocole de jeûne intermittent le plus courant : fenêtre alimentaire généralement de 13:00 à 21:00. Sauter le petit-déjeuner et commencer l’après-midi. Le matin, seulement eau, café ou thé.',
@@ -8856,7 +8567,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
         'Dernier repas — priorité aux glucides',
     'intermittent_fasting.item.3.name': '20:30',
     'intermittent_fasting.rationale':
-        'Recherche de Krista Varady : peu de bénéfice supplémentaire au-delà du contrôle calorique, mais meilleure gestion de l’appétit et sensibilité à l’insuline. Facile à intégrer socialement. La fenêtre doit inclure l’entraînement.',
+        'Facile à intégrer socialement. La fenêtre doit inclure l’entraînement.',
     'intermittent_fasting.subtitle':
         '16 h de jeûne · fenêtre alimentaire de 8 h',
     'intermittent_fasting.title': 'Jeûne intermittent (16/8)',
@@ -8899,7 +8610,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'keto.evidence.caveat':
         'Les preuves concernent surtout quelques semaines à 24 mois. Les données sur les infarctus ou décès après plus de 5 ans sont insuffisantes ; la qualité GRADE est faible ou très faible pour la plupart des critères. L’effet sur le LDL varie : un suivi lipidique individuel est essentiel. Aucune SUPÉRIORITÉ durable sur les régimes méditerranéen ou équilibré pauvre en glucides n’est démontrée. Le bénéfice dépend surtout de la perte de poids et de l’adhésion.',
     'keto.evidence.safety':
-        'Ne pas commencer sans avis médical en cas de diabète de type 1 (acidocétose), de traitement par inhibiteur SGLT2, insuline ou sulfamide (acidocétose euglycémique, dose à ajuster), de grossesse/allaitement, pancréatite aiguë, maladie hépatique ou rénale avancée, hypercholestérolémie familiale ou antécédent de trouble alimentaire. Contrôlez les lipides au départ puis à 8–12 semaines. Buvez suffisamment contre les calculs rénaux (environ 5,9%) et surveillez fibres, potassium, magnésium et vitamine D. Dans le diabète de type 2, les doses peuvent changer rapidement : pas d’application autonome.',
+        'Ne pas commencer sans avis médical en cas de diabète de type 1 (acidocétose), de traitement par inhibiteur SGLT2, insuline ou sulfamide (acidocétose euglycémique, dose à ajuster), de grossesse/allaitement, pancréatite aiguë, maladie hépatique ou rénale avancée, hypercholestérolémie familiale ou antécédent de trouble alimentaire. Dans le diabète de type 2, les doses peuvent changer rapidement : pas d’application autonome.',
     'keto.item.0.detail': 'Avocat, huile d’olive et noix',
     'keto.item.0.name': 'Lipides 70%',
     'keto.item.1.detail': 'Viande, poisson et œufs',
@@ -8964,7 +8675,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'loving_kindness.item.4.detail': '3 à 5 min',
     'loving_kindness.item.4.name': '5. Tous les êtres',
     'loving_kindness.rationale':
-        'Loving-Kindness Lab de Barbara Fredrickson : 7 semaines de pratique ont accru les émotions positives de 32%, amélioré le tonus vagal et renforcé les liens sociaux. Un protocole complémentaire clinique pour la dépression.',
+        'Loving-Kindness Lab de Barbara Fredrickson : 7 semaines de pratique ont accru les émotions positives de 32%, amélioré le tonus vagal et renforcé les liens sociaux.',
     'loving_kindness.subtitle': 'Empathie et compassion envers soi',
     'loving_kindness.title': 'Bienveillance (Metta)',
     'luteal_hrv_rest.citation.0.finding':
@@ -9013,7 +8724,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'maintain_diet.evidence.caveat':
         'Privilégiez le total protéique quotidien. L’importance d’une répartition régulière ou irrégulière entre les repas reste débattue.',
     'maintain_diet.evidence.safety':
-        'Avec une maladie rénale chronique, les protéines doivent être limitées à 0,6–0,8 g/kg sous supervision médicale.',
+        'En cas de maladie rénale, fixez votre quantité de protéines avec votre médecin.',
     'maintain_diet.item.0.detail': 'Dépense totale (ex. : 2 500 kcal)',
     'maintain_diet.item.0.name': 'Calories',
     'maintain_diet.item.1.detail': '2,0 g/kg',
@@ -9027,15 +8738,9 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'maintain_diet.subtitle':
         'Dépense énergétique équilibrée · performance et santé',
     'maintain_diet.title': 'Maintien — préserver sa forme',
-    'mediterranean.citation.0.finding':
-        '238 essais randomisés et 18 méta-analyses : le régime méditerranéen a réduit la mortalité cardiovasculaire de 10 à 67%.',
-    'mediterranean.citation.1.finding':
-        '76 études (2,23 millions de personnes) : une alimentation saine principalement végétale a réduit le risque de diabète de type 2 de 21%, de maladie cardiovasculaire de 15% et la mortalité de 16%.',
     'mediterranean.description':
         'Huile d’olive, poisson, légumes, céréales complètes, noix et légumineuses. Viande rouge 1 à 2 fois par semaine. Vin modéré facultatif. Sucre minimal.',
     'mediterranean.duration': 'Mode de vie',
-    'mediterranean.evidence.caveat':
-        'Malgré les preuves alimentaires les plus solides, 84% des méta-analyses sont de qualité faible ou très faible (Hareer 2024). Les données sont largement observationnelles : interprétez prudemment la causalité.',
     'mediterranean.item.0.detail': 'Principale matière grasse quotidienne',
     'mediterranean.item.0.name': 'Huile d’olive',
     'mediterranean.item.1.detail': '2 à 3 fois par semaine (saumon, sardines)',
@@ -9052,8 +8757,9 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'mediterranean.item.6.detail': 'Au maximum 1 à 2 fois par semaine',
     'mediterranean.item.6.name': 'Viande rouge',
     'mediterranean.rationale':
-        'Étude PREDIMED (n=7447) : réduction de 30% des infarctus. Lancet 2021 : risque d’Alzheimer inférieur de 33%. Les preuves cliniques les plus fortes parmi les régimes de longévité.',
-    'mediterranean.subtitle': 'Étayé cliniquement · cœur et longévité',
+        'Une alimentation variée, fondée sur des aliments courants et faciles à trouver.',
+    'mediterranean.subtitle':
+        'Huile d’olive · poisson · légumes · céréales complètes',
     'mediterranean.title': 'Régime méditerranéen',
     'menstrual_iron.description':
         'Nous avons supprimé ce modèle car il contenait des conseils de santé. Les routines que vous avez déjà créées restent telles quelles.',
@@ -9062,11 +8768,9 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'menstrual_iron.subtitle': 'Ce modèle n’est plus dans la liste',
     'menstrual_iron.title': 'Modèle supprimé',
     'mict_cardio.citation.0.finding':
-        '25 études : MICT et HIIT ont des effets similaires sur la qualité de vie et la santé mentale ; adhésion supérieure à 70% dans les deux.',
-    'mict_cardio.citation.1.finding':
         'WHO : 150 à 300 min/semaine d’aérobie modérée recommandées.',
     'mict_cardio.description':
-        'Trois à cinq jours par semaine, 30 à 60 min continues de marche rapide, natation ou vélo à intensité modérée, 60–75% de FC max. Adapté aux personnes tolérant mal le HIIT et à la rééducation cardiaque.',
+        'Trois à cinq jours par semaine, 30 à 60 min continues de marche rapide, natation ou vélo à intensité modérée, 60–75 % de FC max.',
     'mict_cardio.duration': '3 à 5 × 30 à 60 min/semaine',
     'mict_cardio.evidence.caveat':
         'À durée égale, le gain de VO2max est inférieur au HIIT, qui peut être plus efficace quand le temps manque.',
@@ -9079,12 +8783,10 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'mict_cardio.item.2.detail': '3 à 5 jours par semaine',
     'mict_cardio.item.2.name': 'Fréquence',
     'mict_cardio.rationale':
-        'L’exercice modéré continu offre un bénéfice similaire au HIIT pour la qualité de vie et la santé mentale, avec une forte adhésion.',
-    'mict_cardio.subtitle': 'Alternative au HIIT · adapté au cœur',
+        'Un objectif de mouvement facile à intégrer au quotidien.',
+    'mict_cardio.subtitle': 'Alternative au HIIT',
     'mict_cardio.title': 'Cardio continu d’intensité modérée (MICT)',
     'mindfulness_10day.citation.0.finding':
-        '29 essais randomisés : la MBSR réduit l’anxiété (SMD -0,29), la dépression (-0,32) et le stress perçu (-0,41).',
-    'mindfulness_10day.citation.1.finding':
         'La méditation réduit modérément le cortisol ; l’effet se précise dans les groupes très stressés.',
     'mindfulness_10day.description':
         '10 jours de 10 minutes. Une pratique guidée chaque jour. Commencez par le souffle et élargissez progressivement l’attention.',
@@ -9105,13 +8807,9 @@ const Map<String, Map<String, String>> _catalogLocales = {
         'Andy Puddicombe, fondateur de Headspace : 10×10 est le seuil minimal pour commencer à méditer. Des changements cérébraux apparaissent en IRMf après 8 semaines (Sara Lazar, Harvard). Dix jours amorcent la motivation.',
     'mindfulness_10day.subtitle': 'Initiation de style Headspace',
     'mindfulness_10day.title': 'Pleine conscience en 10 jours',
-    'miracle_morning.citation.0.finding':
-        'Parmi les composantes, la méditation apporte une amélioration modérée de l’anxiété, de la dépression et de la douleur (47 essais randomisés).',
     'miracle_morning.description':
         'Six habitudes (SAVERS) : silence, affirmations, visualisation, exercice, lecture et écriture. Dix minutes chacune, soit 60 minutes le matin.',
     'miracle_morning.duration': 'Défi de 30 jours',
-    'miracle_morning.evidence.caveat':
-        'Chaque composante SAVERS, comme méditer, bouger ou écrire, dispose de preuves individuelles. Aucun essai randomisé ne teste toutefois l’ensemble Miracle Morning. Les abandons des routines matinales intensives sont nombreux.',
     'miracle_morning.item.0.detail': '10 min de méditation/silence',
     'miracle_morning.item.0.name': 'S — Silence',
     'miracle_morning.item.1.detail': '10 min d’affirmations positives',
@@ -9131,8 +8829,6 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'miracle_morning.subtitle': 'Hal Elrod · routine matinale de 60 minutes',
     'miracle_morning.title': 'Miracle Morning (SAVERS)',
     'morning_meditation_10.citation.0.finding':
-        '47 essais randomisés (n=3515) : les programmes de pleine conscience améliorent l’anxiété (SMD 0,38), la dépression (0,30) et la douleur (0,33).',
-    'morning_meditation_10.citation.1.finding':
         'La fréquence de pratique prédit les bénéfices environ deux fois mieux que la durée des séances.',
     'morning_meditation_10.description':
         '10 min dès la sortie du lit : 5 min d’attention au souffle, 3 min d’intentions quotidiennes, 2 min de gratitude.',
@@ -9150,14 +8846,12 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'morning_meditation_10.subtitle': 'Pour préparer la journée',
     'morning_meditation_10.title': 'Méditation du matin — 10 min',
     'morning_pages.citation.0.finding':
-        'L’écriture expressive a un effet modéré à important chez les personnes traumatisées ou avec un TSPT, faible dans la population générale.',
-    'morning_pages.citation.1.finding':
         '42 essais randomisés : aucun effet significatif dans la population générale saine ; effet très faible dans les échantillons cliniques.',
     'morning_pages.description':
         'Trois pages manuscrites au réveil, sans filtre, sans arrêt, sans correction. Cela libère le subconscient.',
     'morning_pages.duration': '20 à 30 min',
     'morning_pages.evidence.caveat':
-        'Chez les personnes en bonne santé, l’effet est faible et irrégulier. Le bénéfice réel concerne le stress chronique et l’après-traumatisme. Un inconfort émotionnel transitoire les 1 à 2 premiers jours est normal.',
+        'Un inconfort émotionnel transitoire les 1 à 2 premiers jours est normal.',
     'morning_pages.evidence.safety':
         'Avec un TSPT actif, une dépression sévère ou un traumatisme en cours, un accompagnement clinique est nécessaire.',
     'morning_pages.item.0.detail': 'Avant de sortir du lit ou juste après',
@@ -9325,54 +9019,32 @@ const Map<String, Map<String, String>> _catalogLocales = {
         'The Automatic Millionaire (David Bach) : « Vous ne dépensez pas l’argent que vous ne voyez jamais. » Les virements automatiques peuvent favoriser une épargne régulière ; ils ne garantissent pas de meilleurs rendements que d’autres approches d’investissement.',
     'pay_yourself_first.subtitle': 'David Bach · épargne automatique',
     'pay_yourself_first.title': 'Se payer en premier',
-    'perimenopause_cbti.citation.0.finding':
-        'Essai randomisé, n=106 : la TCC-I par téléphone a réduit l’ISI de 9,9 points ; 70–84% avaient un score sans insomnie. La fréquence des bouffées de chaleur n’a pas changé.',
     'perimenopause_cbti.description':
-        'Pour les troubles du sommeil en périménopause, notamment les réveils liés aux bouffées de chaleur, suivez un protocole cognitivo-comportemental : réveil fixe, coucher seulement avec somnolence, lever après 20 min sans dormir et réduction du temps au lit au temps réellement dormi. Tenez un journal du sommeil et des bouffées de chaleur.',
-    'perimenopause_cbti.duration': '6 à 8 semaines',
-    'perimenopause_cbti.evidence.caveat':
-        'Un essai monocentrique MsFLASH : la TCC-I améliore le sommeil, pas la fréquence des bouffées. Un programme structuré avec thérapeute peut être nécessaire pour un résultat optimal.',
-    'perimenopause_cbti.evidence.safety':
-        'La restriction du sommeil peut accroître la somnolence diurne : prudence au volant. Consultez en cas de symptômes vasomoteurs sévères ou résistants, de perte de poids avec sueurs nocturnes ou de saignements irréguliers/récurrents. Un traitement hormonal peut être une option à discuter avec votre médecin.',
-    'perimenopause_cbti.item.0.detail': 'Week-ends compris',
-    'perimenopause_cbti.item.0.name': 'Heure de réveil fixe',
-    'perimenopause_cbti.item.1.detail': 'La règle des 20 minutes',
-    'perimenopause_cbti.item.1.name': 'Se lever si le sommeil ne vient pas',
-    'perimenopause_cbti.item.1.note':
-        'Associer le lit uniquement au sommeil : contrôle du stimulus.',
-    'perimenopause_cbti.item.2.detail': 'Une courte note chaque jour',
-    'perimenopause_cbti.item.2.name':
-        'Journal du sommeil et des bouffées de chaleur',
+        'Nous avons supprimé ce modèle car il contenait des conseils de santé. Les routines que vous avez déjà créées restent telles quelles.',
     'perimenopause_cbti.rationale':
-        'Essai MsFLASH : la TCC-I a nettement réduit l’insomnie chez les femmes en péri/postménopause avec bouffées de chaleur (ISI -9,9 points ; 70–84% sans insomnie). Elle améliore le sommeil et l’impact des symptômes, pas la FRÉQUENCE des bouffées.',
-    'perimenopause_cbti.subtitle':
-        'Restriction du sommeil et contrôle du stimulus',
-    'perimenopause_cbti.title': 'TCC-I pour le sommeil en périménopause',
-    'perimenopause_resistance.citation.0.finding':
-        '17 essais randomisés (690 personnes) : renforcement à ≥70% du 1RM, trois fois par semaine pendant ≥48 semaines, avec hausse significative de densité lombaire, fémorale et de hanche (ES 0,30–0,89).',
+        'Pour toute question sur votre santé, demandez conseil à votre médecin ou à votre pharmacien.',
+    'perimenopause_cbti.subtitle': 'Ce modèle n’est plus dans la liste',
+    'perimenopause_cbti.title': 'Modèle supprimé',
     'perimenopause_resistance.description':
-        'Pour préserver muscles et densité osseuse en péri/postménopause, faites du renforcement progressif 2 à 3 fois par semaine, à ≥70% du 1RM, pour tous les grands groupes. Maintenez au moins 48 semaines et soutenez par 1,2–1,6 g/kg de protéines par jour.',
+        'Entraînement de résistance progressif 2 à 3 fois par semaine, à ≥70 % de 1RM, pour tous les grands groupes musculaires. Continuez au moins 48 semaines, avec 1,2 à 1,6 g/kg de protéines par jour.',
     'perimenopause_resistance.duration': '2 à 3 × ≥48 semaines',
-    'perimenopause_resistance.evidence.caveat':
-        'La plupart des preuves viennent de femmes APRÈS la ménopause ; les essais propres à la périménopause sont plus rares. Avec ostéoporose ou problèmes articulaires, commencez plus doucement.',
-    'perimenopause_resistance.evidence.safety':
-        'Avec ostéoporose non diagnostiquée ou fragilité osseuse suspectée, faites une DEXA avant de débuter à ≥70% du 1RM. En cas d’hypertension ou de maladie cardiovasculaire non contrôlée, adaptez sous contrôle médical.',
     'perimenopause_resistance.item.0.detail':
         '≥70% du 1RM, progression graduelle',
     'perimenopause_resistance.item.0.name': 'Charge',
     'perimenopause_resistance.item.1.detail':
         '2 à 3 jours par semaine · tous les grands groupes',
     'perimenopause_resistance.item.1.name': 'Fréquence',
-    'perimenopause_resistance.item.2.detail':
-        'Au moins 48 semaines, car l’adaptation osseuse est lente',
+    'perimenopause_resistance.item.2.detail': 'Au moins 48 semaines',
     'perimenopause_resistance.item.2.name': 'Durée',
     'perimenopause_resistance.item.3.detail':
         '1,2 à 1,6 g/kg de protéines par jour',
     'perimenopause_resistance.item.3.name': 'Soutien',
+    'perimenopause_resistance.item.4.detail':
+        'Avec ostéoporose non diagnostiquée ou fragilité osseuse suspectée, faites une DEXA avant de débuter à ≥70% du 1RM. En cas d’hypertension ou de maladie cardiovasculaire non contrôlée, adaptez sous contrôle médical.',
+    'perimenopause_resistance.item.4.name': 'Attention',
     'perimenopause_resistance.rationale':
-        'La chute des œstrogènes accélère la perte osseuse. Un renforcement suffisamment exigeant, ≥70% du 1RM, augmente la densité osseuse et ralentit la perte musculaire.',
-    'perimenopause_resistance.subtitle':
-        'Protection musculaire et osseuse · 2 à 3×/semaine',
+        'Un objectif de mouvement facile à intégrer au quotidien.',
+    'perimenopause_resistance.subtitle': 'Force progressive · 2-3×/semaine',
     'perimenopause_resistance.title': 'Renforcement en périménopause',
     'period_ginger.description':
         'Nous avons supprimé ce modèle car il contenait des conseils de santé. Les routines que vous avez déjà créées restent telles quelles.',
@@ -9460,25 +9132,12 @@ const Map<String, Map<String, String>> _catalogLocales = {
         'Une grande variété végétale est associée à un microbiote intestinal plus diversifié. La VARIÉTÉ importe plus qu’une grande quantité d’un seul aliment.',
     'plant_variety_30.subtitle': 'Diversité du microbiote',
     'plant_variety_30.title': '30 végétaux différents par semaine',
-    'pms_aerobic.citation.0.finding':
-        'Méta-analyse de 7 essais randomisés (n=265) : l’exercice réduisait le score global du SPM (SMD -1,08), mais 87% avaient un haut risque de biais, I²=87%.',
     'pms_aerobic.description':
-        'Trois à cinq jours par semaine, faites 30 min d’aérobie modérée : marche rapide, course légère, natation ou vélo. Maintenez la routine sur tout le cycle. En phase prémenstruelle lutéale, notez l’humeur et les symptômes physiques avec l’exercice.',
-    'pms_aerobic.duration': 'En continu (3 à 5×/semaine)',
-    'pms_aerobic.evidence.caveat':
-        'Le niveau a été fixé avec TRANSPARENCE à RCT : malgré une revue systématique, 87% des études ont un haut risque de biais et l’hétérogénéité est très élevée (I²=87%). L’effet réel peut être moindre.',
-    'pms_aerobic.evidence.safety':
-        'Avec un trouble de l’humeur sévère ou un trouble dysphorique prémenstruel invalidant, dépression intense ou pensées suicidaires, l’exercice seul ne suffit pas : consultez. La contraception hormonale peut modifier SPM et trouble dysphorique.',
-    'pms_aerobic.item.0.detail': '30 min à intensité modérée',
-    'pms_aerobic.item.0.name': '3 à 5 jours par semaine',
-    'pms_aerobic.item.1.detail': 'Pas seulement en phase lutéale',
-    'pms_aerobic.item.1.name': 'Tout au long du cycle',
-    'pms_aerobic.item.2.detail': 'Humeur pendant les jours lutéaux',
-    'pms_aerobic.item.2.name': 'Noter les symptômes',
+        'Nous avons supprimé ce modèle car il contenait des conseils de santé. Les routines que vous avez déjà créées restent telles quelles.',
     'pms_aerobic.rationale':
-        'L’aérobie régulière réduit la charge globale du SPM, psychologique, physique et comportementale, face aux témoins. Note TRANSPARENTE : études surtout à haut risque de biais et hétérogènes, donc effet possiblement gonflé. Cela reste une intervention peu risquée, bénéfique à la santé générale.',
-    'pms_aerobic.subtitle': '3 à 5 jours par semaine · 30 min',
-    'pms_aerobic.title': 'Exercice aérobie pour le SPM',
+        'Pour toute question sur votre santé, demandez conseil à votre médecin ou à votre pharmacien.',
+    'pms_aerobic.subtitle': 'Ce modèle n’est plus dans la liste',
+    'pms_aerobic.title': 'Modèle supprimé',
     'pms_calcium.description':
         'Nous avons supprimé ce modèle car il contenait des conseils de santé. Les routines que vous avez déjà créées restent telles quelles.',
     'pms_calcium.rationale':
@@ -9718,42 +9377,36 @@ const Map<String, Map<String, String>> _catalogLocales = {
         'Expérience de courses en ligne : une liste préparée a réduit la dépense moyenne et les achats imprévus. Elle transforme les courses en plan d’action concret, une intention de mise en œuvre, et réduit les distractions du moment.',
     'shopping_list_first.subtitle': 'Réduire les achats impulsifs',
     'shopping_list_first.title': 'Faire une liste avant les courses',
-    'sit_stand_desk.citation.0.finding':
-        '24 essais randomisés (n=4086) : les interventions ergonomiques ont réduit les douleurs lombaires (OR 0,53), dorsales (0,61) et cervicales (0,59), avec de faibles effets.',
     'sit_stand_desk.description':
         'Utilisez ACTIVEMENT un bureau assis-debout pour réduire le temps assis quotidien d’environ 68 à 88 minutes. Pour qu’il soit utile, associez-le à des rappels comportementaux.',
     'sit_stand_desk.duration': 'En continu',
-    'sit_stand_desk.evidence.caveat':
-        'Sans rappels comportementaux, les bureaux assis-debout ne réduisent pas durablement le temps assis. Les effets sont faibles (OR environ 0,5–0,6) et la plupart des suivis durent moins de 6 mois.',
-    'sit_stand_desk.evidence.safety':
-        'Rester longtemps immobile debout expose aussi à la fatigue des jambes et aux varices ; cela ne remplace pas l’activité physique générale.',
     'sit_stand_desk.item.0.detail': 'Changer de position pendant la journée',
     'sit_stand_desk.item.0.name': 'Alterner assis et debout',
     'sit_stand_desk.item.1.detail': 'Le bureau seul ne suffit pas',
     'sit_stand_desk.item.1.name': 'Programmer des rappels',
     'sit_stand_desk.item.2.detail': 'Avec des pauses de marche',
     'sit_stand_desk.item.2.name': 'Associer du mouvement',
+    'sit_stand_desk.item.3.detail':
+        'Rester longtemps immobile debout expose aussi à la fatigue des jambes et aux varices ; cela ne remplace pas l’activité physique générale.',
+    'sit_stand_desk.item.3.name': 'Attention',
     'sit_stand_desk.rationale':
-        'Les interventions ergonomiques réduisent faiblement mais significativement les douleurs lombaires, dorsales et cervicales. Le bureau aide avec des rappels et du mouvement, pas à lui seul.',
-    'sit_stand_desk.subtitle': 'Réduire le temps assis · douleur',
+        'Un objectif de mouvement facile à intégrer au quotidien.',
+    'sit_stand_desk.subtitle': 'Réduire le temps assis',
     'sit_stand_desk.title': 'Bureau réglable en hauteur',
-    'sitting_breaks.citation.0.finding':
-        '7 essais randomisés (n=461) : les pauses de marche légère ont réduit la glycémie et l’insuline après les repas ; marcher était plus efficace que rester debout.',
     'sitting_breaks.description':
-        'Après 20 à 30 minutes assis sans interruption, marchez doucement 2 à 5 minutes. Se lever sans marcher ne suffit pas : la marche diminue la glycémie et l’insuline.',
+        'Après 20 à 30 minutes assis sans interruption, marchez doucement 2 à 5 minutes.',
     'sitting_breaks.duration': 'Tout au long de la journée de travail',
-    'sitting_breaks.evidence.caveat':
-        'Presque tous les essais étaient des expériences de laboratoire d’une journée. L’effet clinique à long terme de cette fréquence n’a pas été démontré dans de grandes études (WHO 2020 : preuves insuffisantes pour fixer un intervalle). Le bénéfice est maximal en cas de risque métabolique.',
-    'sitting_breaks.evidence.safety':
-        'En cas d’hypotension orthostatique, levez-vous lentement, surtout chez les personnes âgées ou sous antihypertenseurs. Avec une arthrose du genou ou de la hanche, un mouvement adapté peut remplacer la marche.',
     'sitting_breaks.item.0.detail': 'Un rappel toutes les 30 min',
     'sitting_breaks.item.0.name': 'Régler un minuteur',
     'sitting_breaks.item.1.detail': 'Allure légère',
     'sitting_breaks.item.1.name': 'Marcher 2 à 5 min',
     'sitting_breaks.item.2.detail': 'Rester simplement debout ne suffit pas',
     'sitting_breaks.item.2.name': 'Bouger',
+    'sitting_breaks.item.3.detail':
+        'En cas d’hypotension orthostatique, levez-vous lentement, surtout chez les personnes âgées ou sous antihypertenseurs. Avec une arthrose du genou ou de la hanche, un mouvement adapté peut remplacer la marche.',
+    'sitting_breaks.item.3.name': 'Attention',
     'sitting_breaks.rationale':
-        'De courtes marches après les repas réduisent la hausse de glycémie et d’insuline ; l’effet est surtout marqué chez les personnes à risque métabolique.',
+        'Un objectif de mouvement facile à intégrer au quotidien.',
     'sitting_breaks.subtitle': 'Toutes les 30 min assis · marcher 2 à 5 min',
     'sitting_breaks.title': 'Pause active toutes les 30 minutes',
     'sleep.description':
@@ -9862,7 +9515,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
         'D’après les Pensées de Marc Aurèle : qu’ai-je mal fait aujourd’hui ? Qu’ai-je bien fait ? Qu’ai-je appris pour demain ? Dix minutes par écrit ou de mémoire.',
     'stoic_evening.duration': '10 min/soir',
     'stoic_evening.evidence.caveat':
-        'Les études sont de qualité faible à modérée et surtout universitaires. Un effet durable nécessite une répétition régulière. La TCC moderne s’est inspirée de cette réflexion.',
+        'Les études sont de qualité faible à modérée et surtout universitaires. Un effet durable nécessite une répétition régulière.',
     'stoic_evening.item.0.detail': 'Sans jugement, simplement observer',
     'stoic_evening.item.0.name': '1. Qu’ai-je mal fait ?',
     'stoic_evening.item.0.note': 'Pas de culpabilité, seulement remarquer.',
@@ -9872,7 +9525,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'stoic_evening.item.2.detail': 'Ce que j’ai appris aujourd’hui',
     'stoic_evening.item.2.name': '3. Pour demain ?',
     'stoic_evening.rationale':
-        'Les stoïciens la pratiquent depuis 2 000 ans. La TCC moderne est née de cette pratique. Une référence pour la conscience des pensées et des comportements.',
+        'Les stoïciens la pratiquent depuis 2 000 ans. Une référence pour la conscience des pensées et des comportements.',
     'stoic_evening.subtitle': 'Marc Aurèle · 3 questions',
     'stoic_evening.title': 'Réflexion stoïcienne du soir',
     'stronglifts_5x5.citation.0.finding':
@@ -10017,15 +9670,9 @@ const Map<String, Map<String, String>> _catalogLocales = {
         'L’équilibre idéal entre récupération et volume. Moins fatigant que le PPL, plus fréquent que le corps entier. Le juste milieu pour la plupart.',
     'upper_lower.subtitle': 'Équilibre entre force et hypertrophie',
     'upper_lower.title': 'Haut / Bas du corps (4 jours)',
-    'urge_surfing.citation.0.finding':
-        'Essai randomisé (n=286, 12 mois) : la prévention des rechutes par pleine conscience a réduit les rechutes et les jours de forte consommation (HR 0,47).',
     'urge_surfing.description':
         'Quand l’envie de boire apparaît, notez l’heure, l’intensité de 0 à 10 et le déclencheur. Plutôt que d’y céder, observez-la comme une vague qui passera. Les données accumulées révéleront des déclencheurs récurrents.',
     'urge_surfing.duration': 'Au besoin',
-    'urge_surfing.evidence.caveat':
-        'Dans la méta-analyse associée, la forte hétérogénéité (I²=92%) donne une qualité GRADE faible. La plupart des essais portent sur des personnes ayant un trouble de l’usage de l’alcool diagnostiqué ; l’effet clinique d’une application seule n’est pas directement prouvé.',
-    'urge_surfing.evidence.safety':
-        'Avec une anxiété ou une dépression associée, observer seul ses envies peut être déclencheur. Un accompagnement clinique est recommandé, avec soutien social.',
     'urge_surfing.item.0.detail': 'Ne pas supprimer, observer',
     'urge_surfing.item.0.name': 'Remarquer l’envie',
     'urge_surfing.item.1.detail': 'Heure · intensité (0–10) · déclencheur',
@@ -10033,8 +9680,11 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'urge_surfing.item.2.detail': 'Attendre qu’elle passe',
     'urge_surfing.item.2.name': 'Observer la vague',
     'urge_surfing.item.2.note': 'L’envie monte et redescend comme une vague.',
+    'urge_surfing.item.3.detail':
+        'Avec une anxiété ou une dépression associée, observer seul ses envies peut être déclencheur. Un accompagnement clinique est recommandé, avec soutien social.',
+    'urge_surfing.item.3.name': 'Attention',
     'urge_surfing.rationale':
-        'Les techniques de pleine conscience diminuent l’envie. L’observer sans jugement au lieu de la supprimer aide à tenir jusqu’au passage de la « vague ».',
+        'Vous observez l’envie sans la juger, au lieu de la réprimer.',
     'urge_surfing.subtitle': 'Regarder l’envie comme une vague',
     'urge_surfing.title': 'Observer l’envie — conscience des pulsions',
     'vegan.description':
@@ -10061,13 +9711,9 @@ const Map<String, Map<String, String>> _catalogLocales = {
         'Noter ce que vous prenez vous aide à donner des informations exactes à votre médecin et à votre pharmacien.',
     'vegan.subtitle': 'Pour ce que vous prenez déjà',
     'vegan.title': 'Ma liste de compléments végane/végétarienne',
-    'vipassana.citation.0.finding':
-        '47 essais randomisés : les programmes de pleine conscience améliorent modérément l’anxiété, la dépression et la douleur.',
     'vipassana.description':
         'Méditation silencieuse traditionnelle : 45 min le matin et 45 min le soir, sans guide audio. Pure observation des sensations corporelles. Vipassana signifie « voir les choses telles qu’elles sont ».',
     'vipassana.duration': 'En continu (45 min × 2)',
-    'vipassana.evidence.caveat':
-        'Les preuves concernent surtout la pleine conscience et la MBSR. Les retraites Vipassana intensives traditionnelles de 10 jours sont moins étudiées directement. De rares effets indésirables graves ont été signalés dans les formats intensifs.',
     'vipassana.item.0.detail': '45 min assis',
     'vipassana.item.0.name': 'Matin à 06:00',
     'vipassana.item.1.detail': '45 min assis',
@@ -10076,6 +9722,9 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'vipassana.item.2.name': 'Une seule tâche',
     'vipassana.item.2.note':
         'De la tête aux pieds, puis des pieds à la tête, sans jugement.',
+    'vipassana.item.3.detail':
+        'De rares effets indésirables graves ont été signalés dans les formats intensifs.',
+    'vipassana.item.3.name': 'Attention',
     'vipassana.rationale':
         'Technique bouddhiste Theravada traditionnelle, apprise en retraite de 10 jours ; la pratique quotidienne est accessible à tous. Elle développe l’équanimité : moins de réactivité, davantage de résilience.',
     'vipassana.subtitle': 'S.N. Goenka · 45 min × deux fois par jour',
@@ -10128,7 +9777,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'wim_hof.citation.0.finding':
         'Méta-analyse de 11 études : l’immersion dans une eau ≤15 °C a significativement réduit le stress à la douzième heure (SMD -1,00).',
     'wim_hof.description':
-        '30 à 40 respirations profondes et rapides → expirer complètement → retenir jusqu’au besoin d’air. Trois à quatre cycles. Immunité, tolérance au froid et énergie.',
+        '30 à 40 respirations profondes et rapides → expirer complètement → retenir jusqu’au besoin d’air. Trois à quatre cycles.',
     'wim_hof.duration': '10 à 15 min',
     'wim_hof.evidence.caveat':
         'Les preuves reposent sur quelques essais et de petits échantillons (Grade B). Une seule des 11 études incluait des femmes. La baisse de stress n’est pas immédiate : elle se précise environ 12 heures après.',
@@ -10147,7 +9796,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'wim_hof.item.3.detail': 'Même protocole',
     'wim_hof.item.3.name': 'Cycles 2 à 4',
     'wim_hof.rationale':
-        'Études cliniques néerlandaises : modulation de la réponse immunitaire (Kox et al. PNAS 2014). Stress contrôlé et résilience. Uniquement au lit ou assis : INTERDIT dans l’eau ou en conduisant.',
+        'Stress contrôlé et résilience. Uniquement au lit ou assis : INTERDIT dans l’eau ou en conduisant.',
     'wim_hof.subtitle': 'Hyperventilation et rétention du souffle',
     'wim_hof.title': 'Méthode Wim Hof',
     'winter_prep.description':
@@ -10199,8 +9848,6 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'zero_based.subtitle': 'YNAB · chaque dollar a un rôle',
     'zero_based.title': 'Budget base zéro',
     'zone2_cardio.citation.0.finding':
-        '15 cohortes (n=47471) : l’aérobie régulière modérée réduisait significativement la mortalité cardiovasculaire.',
-    'zone2_cardio.citation.1.finding':
         'Revue de 167 sources : le bénéfice vient de l’aérobie générale. L’étiquette précise « zone 2 optimale pour les mitochondries » n’est pas étayée.',
     'zone2_cardio.description':
         'Trois à cinq jours par semaine, 45 à 90 min de marche rapide, vélo ou course légère permettant de parler, à 60–70% de FC max. Visez 180 à 240 min par semaine.',
@@ -10222,8 +9869,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
   },
   'ja': <String, String>{
     '4_7_8_breathing.citation.0.finding': '長く吐くゆっくりした呼吸は、副交感神経（迷走神経）の活動を高めます。',
-    '4_7_8_breathing.description':
-        '4秒吸い、7秒止め、8秒吐きます。4回で1セット。就寝前、ベッドで行います。Andrew Weil医師は「不安に対する自然の鎮静剤」と呼びます。',
+    '4_7_8_breathing.description': '4秒吸い、7秒止め、8秒吐きます。4回で1セット。就寝前、ベッドで行います。',
     '4_7_8_breathing.duration': '60秒',
     '4_7_8_breathing.evidence.caveat':
         '長い呼気の鎮静作用は妥当ですが、特定の4-7-8法を直接検証した独立RCTはありません。',
@@ -10235,8 +9881,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     '4_7_8_breathing.item.2.name': '3. 吐く',
     '4_7_8_breathing.item.3.detail': '4回',
     '4_7_8_breathing.item.3.name': '繰り返す',
-    '4_7_8_breathing.rationale':
-        '8秒の呼気が副交感神経優位を促します。長い呼気による緩やかなCO2上昇が、入眠を早めます。多くの人は初回から効果を感じます。',
+    '4_7_8_breathing.rationale': '8秒の呼気が副交感神経優位を促します。',
     '4_7_8_breathing.subtitle': '眠りへのきっかけ · 60秒',
     '4_7_8_breathing.title': '4-7-8呼吸法（Dr. Weil）',
     '52_17.citation.0.finding':
@@ -10570,8 +10215,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'body_scan.item.2.name': '判断せずに観察',
     'body_scan.item.3.detail': '体全体を1つとして感じる',
     'body_scan.item.3.name': '終了',
-    'body_scan.rationale':
-        'MBSR（マインドフルネスストレス低減法）の中心的な方法です。Jon Kabat-Zinnの臨床研究で、慢性痛、不安、睡眠障害について根拠があります。',
+    'body_scan.rationale': 'MBSR（マインドフルネスストレス低減法）の中心的な方法です。',
     'body_scan.subtitle': 'ヨガニドラ · 深いリラックス',
     'body_scan.title': 'ボディスキャン',
     'bodyweight_beginner.citation.0.finding':
@@ -10590,7 +10234,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'bodyweight_beginner.item.3.detail': 'バンド補助 → 下ろす動作 → 通常',
     'bodyweight_beginner.item.3.name': '懸垂の段階',
     'bodyweight_beginner.rationale':
-        'ジムへの不安やパンデミック下の状況に。自重での基礎が、強い動作パターンを作ります。カリステニクスへの移行の理想的な始め方です。',
+        '自重での基礎が、強い動作パターンを作ります。カリステニクスへの移行の理想的な始め方です。',
     'bodyweight_beginner.subtitle': 'ジム不要 — 自宅で開始',
     'bodyweight_beginner.title': '初心者の自重トレーニング',
     'box_breathing.citation.0.finding':
@@ -10612,7 +10256,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'box_breathing.item.4.name': '繰り返す',
     'box_breathing.rationale':
         '迷走神経を活性化し、副交感神経優位へ移します。SEALsは戦闘前に使います。心拍数が5～10拍下がり、コルチゾールが抑えられます。',
-    'box_breathing.subtitle': 'Navy SEAL · 不安の管理',
+    'box_breathing.subtitle': 'Navy SEAL · 4つの均等なステップ',
     'box_breathing.title': 'ボックス呼吸（4-4-4-4）',
     'budget_50_30_20.citation.0.finding':
         '米国の数千件の破産を観察分析して生まれたルールです。固定費が約50%を超えることと、家計の破綻に関連がありました。',
@@ -10641,7 +10285,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'bulking_diet.duration': '12〜20週間',
     'bulking_diet.evidence.caveat':
         'わずかなカロリー余剰（+5～10%）は脂肪増加を抑えます。過剰な余剰は主に脂肪として蓄えられます。',
-    'bulking_diet.evidence.safety': '慢性腎臓病での高たんぱく摂取には、医師の承認が必要です。',
+    'bulking_diet.evidence.safety': '腎臓病がある場合は、たんぱく質の量を医師と決めてください。',
     'bulking_diet.item.0.detail': 'TDEE + 250（例：2750 kcal）',
     'bulking_diet.item.0.name': 'カロリー',
     'bulking_diet.item.1.detail': '1.8～2.0 g/kg（例：140 g）',
@@ -10702,8 +10346,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'carnivore.item.3.name': '避けるもの',
     'carnivore.item.4.detail': '30日間の除去 → 評価',
     'carnivore.item.4.name': '時間',
-    'carnivore.rationale':
-        '科学的根拠は限られます。自己免疫の病気（Crohn病、リウマチなど）の一部で役立つ除去法です。長期的な食物繊維不足や腸内細菌の変化は議論されています。',
+    'carnivore.rationale': '科学的根拠は限られます。長期的な食物繊維不足や腸内細菌の変化は議論されています。',
     'carnivore.subtitle': '動物性食品のみ · 除去食の手順',
     'carnivore.title': '肉食中心の食事法',
     'classic_pomodoro.citation.0.finding':
@@ -10773,20 +10416,12 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'coherent_breathing.item.3.detail': '途中で止めずに',
     'coherent_breathing.item.3.name': '5～20分続ける',
     'coherent_breathing.rationale':
-        'Stephen Elliottの研究では、毎分5～6回が最適な迷走神経緊張とされています。HRVバイオフィードバック施設の基本的な方法で、不安、抑うつ、高血圧について根拠があります。',
+        'Stephen Elliottの研究では、毎分5～6回が最適な迷走神経緊張とされています。',
     'coherent_breathing.subtitle': 'HRVを高める · 瞑想の準備',
     'coherent_breathing.title': 'コヒーレント呼吸（5.5/5.5）',
-    'consistent_sleep_schedule.citation.0.finding':
-        'UK Biobankの60,977人では、睡眠の規則性は睡眠時間より強い全死亡率の予測因子でした（リスク20～48%低下）。',
-    'consistent_sleep_schedule.citation.1.finding':
-        'National Sleep Foundationの専門家パネル：一貫した睡眠時刻は、心血管、代謝、心の健康と関連しています。',
     'consistent_sleep_schedule.description':
         '毎日の就寝時刻と起床時刻を、週末も含め±30～60分以内に保ちます。概日リズムの基準となる起床時刻を、まず固定してください。',
     'consistent_sleep_schedule.duration': '継続',
-    'consistent_sleep_schedule.evidence.caveat':
-        'コホート研究のため因果関係は示せません。平均年齢は62.8歳で、若年成人に完全には一般化できません。',
-    'consistent_sleep_schedule.evidence.safety':
-        '交代勤務や時差ぼけでは、厳格な固定時間が逆効果になることがあります。その場合は概日リズムの睡眠専門家に相談してください。',
     'consistent_sleep_schedule.item.0.detail': '週末も含め±30分',
     'consistent_sleep_schedule.item.0.name': '起床時刻を固定',
     'consistent_sleep_schedule.item.0.note': '概日リズムの基準です。最初に整えましょう。',
@@ -10794,8 +10429,10 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'consistent_sleep_schedule.item.1.name': '就寝時刻を固定',
     'consistent_sleep_schedule.item.2.detail': '10～30分の日光',
     'consistent_sleep_schedule.item.2.name': '起きたら光を浴びる',
-    'consistent_sleep_schedule.rationale':
-        '睡眠の規則性は、睡眠時間より強い死亡率の予測因子でした。固定の起床時刻と朝の光がリズムを安定させます。',
+    'consistent_sleep_schedule.item.3.detail':
+        '交代勤務や時差ぼけでは、厳格な固定時間が逆効果になることがあります。その場合は概日リズムの睡眠専門家に相談してください。',
+    'consistent_sleep_schedule.item.3.name': '注意',
+    'consistent_sleep_schedule.rationale': '固定の起床時刻と朝の光がリズムを安定させます。',
     'consistent_sleep_schedule.subtitle': '毎日同じ就寝・起床時刻 · 睡眠の第一原則',
     'consistent_sleep_schedule.title': '一定の睡眠スケジュール',
     'consolidation.citation.0.finding':
@@ -10822,15 +10459,9 @@ const Map<String, Map<String, String>> _catalogLocales = {
         '例として25%から12～15%のように金利が下がると、利息を減らせる可能性があります。ただし、期間と手数料も返済総額に影響します。支払いを1つにすると管理しやすくなることがありますが、新たな借金をするリスクは残ります。',
     'consolidation.subtitle': '低金利のローン一つにまとめる',
     'consolidation.title': '借入の一本化',
-    'couch_to_5k.citation.0.finding':
-        'WHO：週150～300分の中強度有酸素活動は、心血管・代謝、がん、心の健康の結果を改善します（GRADE）。',
     'couch_to_5k.description':
         '未経験から5Kへ。1週目は1分走る・90秒歩くを8回。9週目は30分連続で走ります。週3日です。',
     'couch_to_5k.duration': '9週間',
-    'couch_to_5k.evidence.caveat':
-        '段階的な進歩は負傷リスクを下げます。そのためC25Kは、走る時間と歩く時間の比率をゆっくり変えます。',
-    'couch_to_5k.evidence.safety':
-        '管理されていない高血圧や最近の心イベントがある場合、開始前に医療上の許可を得てください。',
     'couch_to_5k.item.0.detail': '1分走る / 90秒歩く × 8',
     'couch_to_5k.item.0.name': '1～2週目',
     'couch_to_5k.item.1.detail': '3分走る / 90秒歩く × 5',
@@ -10841,8 +10472,9 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'couch_to_5k.item.3.name': '7～8週目',
     'couch_to_5k.item.4.detail': '30分連続で走る（5K）',
     'couch_to_5k.item.4.name': '9週目',
-    'couch_to_5k.rationale':
-        '英国National Health Serviceによる臨床的検証があります。9週間の完了率は85%超。負傷リスクを抑えながら、有酸素能力を段階的に育てます。',
+    'couch_to_5k.item.5.detail': '管理されていない高血圧や最近の心イベントがある場合、開始前に医療上の許可を得てください。',
+    'couch_to_5k.item.5.name': '注意',
+    'couch_to_5k.rationale': '9週間の完了率は85%超。負傷リスクを抑えながら、有酸素能力を段階的に育てます。',
     'couch_to_5k.subtitle': 'NHS · 座りがちな生活からランナーへ',
     'couch_to_5k.title': '運動ゼロから5kmラン（C25K）',
     'cutting_diet.citation.0.finding':
@@ -10853,7 +10485,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'cutting_diet.evidence.caveat':
         'このテンプレートの2.0～2.4 g/kgは信頼区間の上限から来ています。多くの人は約1.6 g/kgで十分ですが、減量中の筋肉維持には上限を選ぶ場合があります。65歳超では1.0～1.2 g/kgです。',
     'cutting_diet.evidence.safety':
-        '慢性腎臓病のステージ3～5では、高たんぱくがGFR低下を早める場合があるため0.6～0.8 g/kgに制限し、医師の承認が必須です。フェニルケトン尿症などのアミノ酸代謝疾患では禁忌です。',
+        '腎臓病がある場合は、たんぱく質の量を医師と決めてください。フェニルケトン尿症などのアミノ酸代謝疾患では禁忌です。',
     'cutting_diet.item.0.detail': 'TDEE − 500（例：2000 kcal）',
     'cutting_diet.item.0.name': 'カロリー',
     'cutting_diet.item.1.detail': '2.0～2.4 g/kg（例：155 g）',
@@ -10890,8 +10522,6 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'cycle_phase_strength.subtitle': '議論のある方法 · 任意の補助ツール',
     'cycle_phase_strength.title': '周期の段階に合わせた筋力トレーニング（探索的）',
     'daily_steps.citation.0.finding':
-        '15コホートでは、7,000～10,000歩が最少四分位群に比べ全死亡率を約40～53%減らし、10,000歩超の追加効果はありませんでした。',
-    'daily_steps.citation.1.finding':
         '最適な歩数は年齢によります。高齢者では約6～8千歩、若い人では約8～10千歩です。',
     'daily_steps.description':
         '毎日少なくとも7,000歩を目指します。60歳未満は8,000～10,000歩、60歳以上は6,000～8,000歩が最適です。電話や時計の歩数計で十分です。',
@@ -10905,9 +10535,8 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'daily_steps.item.1.name': 'ペースによる追加効果',
     'daily_steps.item.2.detail': '電話・時計の歩数計',
     'daily_steps.item.2.name': '測定',
-    'daily_steps.rationale':
-        '歩数は取り組みやすく、測りやすい日々の活動目標です。死亡率への利点は、約7,000～10,000歩で頭打ちになります。',
-    'daily_steps.subtitle': '7,000〜10,000歩 · 死亡リスクの軽減',
+    'daily_steps.rationale': '毎日の生活に取り入れやすい運動の目標です。',
+    'daily_steps.subtitle': '7,000〜10,000歩',
     'daily_steps.title': '毎日の歩数目標',
     'dca.citation.0.finding':
         'MSCI Worldの1976～2022年のデータでは、一括投資がDCAをリターンで上回った割合は約68%でした（中央値で約2.2%上回る）。',
@@ -10975,35 +10604,28 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'digital_detox.item.1.name': '2～3日目',
     'digital_detox.item.2.detail': '集中力と睡眠が改善し始める',
     'digital_detox.item.2.name': '4～5日目',
-    'digital_detox.item.3.detail': '頭がすっきりし、依存が断たれる',
+    'digital_detox.item.3.detail': '頭がすっきりする',
     'digital_detox.item.3.name': '6～7日目',
     'digital_detox.item.4.detail': 'アプリを戻すときにルールを決める',
     'digital_detox.item.4.name': '終了後',
     'digital_detox.item.4.note': '時間帯を限定する、パソコンだけで使うなど。',
     'digital_detox.rationale':
-        'Cal Newport（『Digital Minimalism』）は30日を提案していますが、7日でもドーパミンの基準値のリセットには十分です。不安と集中力に約40%の改善が報告されました（Stanfordの研究）。',
-    'digital_detox.subtitle': 'SNSへの依存を断つ',
+        'Cal Newport（『Digital Minimalism』）は30日を提案していますが、7日でもドーパミンの基準値のリセットには十分です。',
+    'digital_detox.subtitle': 'SNSなしの7日間',
     'digital_detox.title': '7日間のデジタルデトックス',
-    'dry_january.citation.0.finding':
-        '1か月の断酒（n=94）で、インスリン抵抗性が25%低下し、GGT/ALT/ASTが下がり、血圧も約5 mmHg低下しました。',
-    'dry_january.citation.1.finding':
-        '16研究では、達成者のAUDITスコアが1～6か月で低下し、睡眠の質が10%上がりました。',
-    'dry_january.description':
-        '少なくとも28日間飲酒しません。開始日を記録し、飲まなかった日に印をつけます。肝酵素、インスリン抵抗性、血圧の改善は、4週目前後にはっきりしやすくなります。',
+    'dry_january.description': '少なくとも28日間飲酒しません。開始日を記録し、飲まなかった日に印をつけます。',
     'dry_january.duration': '28日間',
-    'dry_january.evidence.caveat':
-        '16研究のうちRCTは1件だけで、残りは意欲の高い志願者の観察研究でした（生存者バイアス）。「4週目」という区切りは研究で直接示されていません。部分的な減酒にも利点があります。',
-    'dry_january.evidence.safety':
-        '重要：アルコール使用障害で、管理のない急な断酒は離脱症状の危機を招きます。医療管理が必要です。AUDITが15点以上の場合は、医療者への相談につなぐ必要があります。',
     'dry_january.item.0.detail': '日付を記録',
     'dry_january.item.0.name': '開始',
     'dry_january.item.1.detail': '印をつけ、連続記録をつなぐ',
     'dry_january.item.1.name': '飲まなかった日ごとに',
-    'dry_january.item.2.detail': '4週目前後の改善',
+    'dry_january.item.2.detail': '終了日を記録',
     'dry_january.item.2.name': '28日間を完了',
-    'dry_january.rationale':
-        '1か月の断酒はインスリン抵抗性、肝酵素、血圧を改善します。多くの人は6か月後も飲酒量が少なくなっています。',
-    'dry_january.subtitle': '28日以上の禁酒 · 身体のリセット',
+    'dry_january.item.3.detail':
+        '重要：アルコール使用障害で、管理のない急な断酒は離脱症状の危機を招きます。医療管理が必要です。AUDITが15点以上の場合は、医療者への相談につなぐ必要があります。',
+    'dry_january.item.3.name': '注意',
+    'dry_january.rationale': '1か月の休止は、自分の飲酒習慣を観察する機会になります。',
+    'dry_january.subtitle': '28日以上の禁酒',
     'dry_january.title': '一定期間の禁酒（Dry January）',
     'earmark_partition.citation.0.finding':
         '低所得の労働者を対象にした無作為化実地試験では、名前をつけて2つの封筒に分けると、1つの封筒より貯蓄が約72%増えました。',
@@ -11053,29 +10675,22 @@ const Map<String, Map<String, String>> _catalogLocales = {
         '封筒や口座を分けると、費目ごとの上限が見えやすくなることがあります。支出への効果は状況によって異なり、デジタルの封筒式管理も利用できます。',
     'envelope.subtitle': '昔ながらの現金管理',
     'envelope.title': '封筒式家計管理',
-    'ergonomic_setup.citation.0.finding':
-        '24件のRCTでは、複数要素の人間工学的介入が首の痛みを減らしました（OR 0.59）。効果は小さく、機能障害に有意な改善はありませんでした。',
     'ergonomic_setup.description':
         'モニター上端は目の高さか少し下、距離50～70 cm。肘は約90°、手首は自然な位置。椅子には腰の支えをつけ、股関節は約90～100°に。運動も組み合わせます。',
     'ergonomic_setup.duration': '一度整えて、維持する',
-    'ergonomic_setup.evidence.caveat':
-        'モニターの高さや肘の角度などの数値は、RCTではなく専門家の合意と生体力学モデルによります。個人の体の違いがあるため、万能な設定には限界があります。運動を伴わない環境調整だけでは、痛みへの効果が弱まります。',
-    'ergonomic_setup.evidence.safety':
-        '頸椎の疾患がある場合は、作業環境を大きく変える前に理学療法士に相談してください。',
     'ergonomic_setup.item.0.detail': '上端は目の高さ、距離50～70 cm',
     'ergonomic_setup.item.0.name': 'モニター',
     'ergonomic_setup.item.1.detail': '約90°、手首は自然な位置',
     'ergonomic_setup.item.1.name': '肘・手首',
     'ergonomic_setup.item.2.detail': '腰を支え、股関節は約90～100°',
     'ergonomic_setup.item.2.name': '椅子',
-    'ergonomic_setup.rationale':
-        '複数要素の作業環境調整は首の痛みを減らします。具体的な角度や距離は、専門家の合意と生体力学モデルに基づきます。',
+    'ergonomic_setup.item.3.detail': '頸椎の疾患がある場合は、作業環境を大きく変える前に理学療法士に相談してください。',
+    'ergonomic_setup.item.3.name': '注意',
+    'ergonomic_setup.rationale': '寸法は出発点です。自分が楽に感じるように調整してください。',
     'ergonomic_setup.subtitle': '画面、肘、手首、椅子',
     'ergonomic_setup.title': '人間工学に配慮した作業環境',
     'evening_routine_45.citation.0.finding':
         '就寝約90分前の40～42.5°Cのシャワーは、入眠までの時間を平均約36%短縮しました（17研究）。',
-    'evening_routine_45.citation.1.finding':
-        '睡眠の規則性は、睡眠時間より強い死亡率の予測因子です（UK Biobank、60,977人）。',
     'evening_routine_45.description':
         '就寝90分前から始めるルーティン。画面を消し、照明を落とし、温度を下げ、心を静めます。',
     'evening_routine_45.duration': '継続',
@@ -11158,8 +10773,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
         'バングラデシュ農村部のRCT（n=2,364）では、家計日記が正式な金融教育と同程度に、貯蓄と借金管理を改善しました。自分で積極的に記録することが、注意と自己認識を高めます。',
     'expense_journal.subtitle': '手動の記録で気づきを',
     'expense_journal.title': '手書きの支出日記',
-    'fermented_foods.citation.0.finding':
-        '10週間のRCT（n=36）では、発酵食品の多い食事が腸内細菌のα多様性を高め、19種類の炎症性サイトカインを下げました。',
+    'fermented_foods.citation.0.finding': '10週間のRCT（n=36）：腸内細菌のα多様性が高まりました。',
     'fermented_foods.description':
         '毎日1～6サービングの発酵食品（ヨーグルト、ケフィア、キムチ、ザワークラウト、コンブチャ）を食べます。1製品を多く食べるより、種類の多さが重要です。',
     'fermented_foods.duration': '毎日',
@@ -11173,8 +10787,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'fermented_foods.item.1.name': '生きた菌を確認',
     'fermented_foods.item.2.detail': '少しずつ始める',
     'fermented_foods.item.2.name': '1日1～6サービング',
-    'fermented_foods.rationale':
-        '小規模試験では、発酵食品の多い食事で腸内細菌の多様性が高まり、炎症マーカーが低下しました。ただし、独立した確認はまだありません。',
+    'fermented_foods.rationale': '小規模試験で腸内細菌の多様性が高まりましたが、独立した確認はまだありません。',
     'fermented_foods.subtitle': 'ヨーグルト、ケフィア、キムチ · 生きた菌',
     'fermented_foods.title': 'さまざまな発酵食品',
     'feynman.citation.0.finding': '自己説明と精緻化質問は、「有用性」が中程度の評価でした。',
@@ -11276,9 +10889,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
         '週3回で筋肥大には十分です。時間が少なく週4日以上通えない人に最適。空いた日に有酸素運動や可動域の運動ができます。',
     'full_body_3x.subtitle': '時間が限られる人に最適',
     'full_body_3x.title': '全身（3日）',
-    'gratitude_3.citation.0.finding':
-        '9件のRCTでは、感謝の実践を6回以上行うとストレスと抑うつ症状が減りました（4回未満では効果なし）。',
-    'gratitude_3.citation.1.finding': '定期的な感謝の日記は肯定的感情を高めます。身体への効果の根拠は弱いままです。',
+    'gratitude_3.citation.0.finding': '定期的な感謝の日記は肯定的感情を高めます。身体への効果の根拠は弱いままです。',
     'gratitude_3.description':
         '毎晩、感謝することを3つ書きます。具体的に。「家族」ではなく、「夕食での母の笑顔」のように。細部が感情を深めます。',
     'gratitude_3.duration': '毎晩5分',
@@ -11295,7 +10906,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'gratitude_3.item.2.name': '3. 自分にあるもの',
     'gratitude_3.item.2.note': '当たり前だと思っているものに気づきます。',
     'gratitude_3.rationale':
-        'Sonja Lyubomirsky（『The How of Happiness』）では、6週間の実践で幸福感が25%上がりました。UC DavisのRobert Emmonsの研究では、抑うつと不安が臨床的に低下しました。',
+        'Sonja Lyubomirsky（『The How of Happiness』）では、6週間の実践で幸福感が25%上がりました。',
     'gratitude_3.subtitle': '定番 · 5分 · 根拠に基づく方法',
     'gratitude_3.title': '3つの感謝の練習',
     'immunity.description':
@@ -11325,8 +10936,6 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'interleaving.subtitle': '一つずつ固めず、内容を混ぜて学ぶ',
     'interleaving.title': 'インターリービング — 混ぜて練習',
     'intermittent_fasting.citation.0.finding':
-        '41件のRCT（2,287人）では、早い時間の時間制限食は、遅い時間より体重と空腹時インスリンを減らしました（確実性が高い）。',
-    'intermittent_fasting.citation.1.finding':
         '9件のRCTでは、TREが体重を-1.28 kg、脂肪量を-0.72 kg減らしました。空腹時血糖に有意な効果はありませんでした。',
     'intermittent_fasting.description':
         '最も一般的なIF法。通常は13:00～21:00を食事時間にします。朝食を抜き、午後から食べます。朝は水、コーヒー、お茶だけに。',
@@ -11343,8 +10952,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'intermittent_fasting.item.2.name': '17:00',
     'intermittent_fasting.item.3.detail': '最後の食事 — 炭水化物中心',
     'intermittent_fasting.item.3.name': '20:30',
-    'intermittent_fasting.rationale':
-        'Krista Varadyの研究では、カロリー管理を超える追加効果はわずかですが、食欲管理とインスリン感受性が改善します。社会生活にも取り入れやすい方法です。食事時間帯には運動を含めてください。',
+    'intermittent_fasting.rationale': '社会生活にも取り入れやすい方法です。食事時間帯には運動を含めてください。',
     'intermittent_fasting.subtitle': '16時間の断食と8時間の食事時間帯',
     'intermittent_fasting.title': '間欠的断食（16/8）',
     'interval_runner.citation.0.finding':
@@ -11386,7 +10994,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'keto.evidence.caveat':
         '根拠の多くは短～中期（数週間～24か月）です。5年以上の心筋梗塞や死亡などのデータは不十分で、大半の結果のGRADEは低いか非常に低い評価です。LDLへの影響には個人差があり、個別の脂質測定が不可欠です。地中海食やバランスのよい低炭水化物食に対する長期的な優位性は証明されていません。利点の多くは減量と継続に左右されます。',
     'keto.evidence.safety':
-        '医師に相談せず始めないでください。対象は1型糖尿病（ケトアシドーシス）、SGLT2阻害薬・インスリン・スルホニル尿素薬の使用中（正常血糖DKA、医師による用量調整が必要）、妊娠・授乳中、急性膵炎、進行した肝臓・腎臓疾患、家族性高コレステロール血症、摂食障害の既往です。開始時と8～12週に脂質検査を受け、腎結石（約5.9%）に備え十分に水分を取り、食物繊維、カリウム、マグネシウム、ビタミンDの不足に注意してください。2型糖尿病では薬の量が急に変わるため、自己判断で行うべきではありません。',
+        '医師に相談せず始めないでください。対象は1型糖尿病（ケトアシドーシス）、SGLT2阻害薬・インスリン・スルホニル尿素薬の使用中（正常血糖DKA、医師による用量調整が必要）、妊娠・授乳中、急性膵炎、進行した肝臓・腎臓疾患、家族性高コレステロール血症、摂食障害の既往です。2型糖尿病では薬の量が急に変わるため、自己判断で行うべきではありません。',
     'keto.item.0.detail': 'アボカド、オリーブ油、ナッツ',
     'keto.item.0.name': '脂質70%',
     'keto.item.1.detail': '肉、魚、卵',
@@ -11448,7 +11056,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'loving_kindness.item.4.detail': '3～5分',
     'loving_kindness.item.4.name': '5. すべての生き物へ',
     'loving_kindness.rationale':
-        'Barbara FredricksonのLoving-Kindness Labでは、7週間の実践で肯定的感情が32%上がり、迷走神経緊張が改善し、人とのつながりが強まりました。うつ病への臨床的な補助法です。',
+        'Barbara FredricksonのLoving-Kindness Labでは、7週間の実践で肯定的感情が32%上がり、迷走神経緊張が改善し、人とのつながりが強まりました。',
     'loving_kindness.subtitle': '共感と自分への思いやり',
     'loving_kindness.title': '慈悲の瞑想（メッタ）',
     'luteal_hrv_rest.citation.0.finding':
@@ -11489,8 +11097,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'maintain_diet.duration': '継続',
     'maintain_diet.evidence.caveat':
         '1日のたんぱく質総量を優先してください。食事への配分を均等にするかどうかは、文献でも議論が続いています。',
-    'maintain_diet.evidence.safety':
-        '慢性腎臓病では、医師の管理下でたんぱく質を0.6～0.8 g/kgに制限する必要があります。',
+    'maintain_diet.evidence.safety': '腎臓病がある場合は、たんぱく質の量を医師と決めてください。',
     'maintain_diet.item.0.detail': 'TDEE（例：2500 kcal）',
     'maintain_diet.item.0.name': 'カロリー',
     'maintain_diet.item.1.detail': '2.0 g/kg',
@@ -11503,15 +11110,9 @@ const Map<String, Map<String, String>> _catalogLocales = {
         '減量期と増量期の繰り返しは疲れます。体組成の改善は、特に初心者、運動再開者、女性アスリートで効果があります。安定した成績とホルモンのバランスを目指します。',
     'maintain_diet.subtitle': 'TDEEと均衡 · パフォーマンスと健康',
     'maintain_diet.title': '維持 — 体型を保つ',
-    'mediterranean.citation.0.finding':
-        '238件のRCTと18件のメタ分析では、地中海食が心血管死亡率を10～67%減らしました。',
-    'mediterranean.citation.1.finding':
-        '76研究（223万人）では、健康的な植物中心の食事で、2型糖尿病のリスクが21%、心血管疾患が15%、死亡率が16%減りました。',
     'mediterranean.description':
         'オリーブ油、魚、野菜、全粒穀物、ナッツ、豆類。赤身肉は週1～2回。ワインは適量（任意）、砂糖は最小限に。',
     'mediterranean.duration': 'ライフスタイル',
-    'mediterranean.evidence.caveat':
-        '最も強い根拠を持つ食事パターンですが、メタ分析の84%は質が低いか非常に低く（Hareer 2024）、データの多くは観察的です。因果関係は慎重に解釈してください。',
     'mediterranean.item.0.detail': '毎日の主な脂質源',
     'mediterranean.item.0.name': 'オリーブ油',
     'mediterranean.item.1.detail': '週2～3回（鮭、イワシ）',
@@ -11526,20 +11127,16 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'mediterranean.item.5.name': 'ナッツ',
     'mediterranean.item.6.detail': '多くても週1～2回',
     'mediterranean.item.6.name': '赤身肉',
-    'mediterranean.rationale':
-        'PREDIMED研究（n=7447）では心筋梗塞が30%減少。Lancet 2021ではAlzheimer病のリスクが33%低下しました。長寿を目指す食事法の中で、最も強い臨床的根拠があります。',
-    'mediterranean.subtitle': '臨床的根拠 · 心臓と長寿',
+    'mediterranean.rationale': '手に入りやすい日常の食品を中心にした、多様な食事です。',
+    'mediterranean.subtitle': 'オリーブ油・魚・野菜・全粒穀物',
     'mediterranean.title': '地中海式食事法',
     'menstrual_iron.description':
         '健康に関する助言が含まれていたため、このテンプレートを削除しました。すでに作成したルーティンはそのまま残ります。',
     'menstrual_iron.rationale': '健康について質問があるときは、医師または薬剤師に相談してください。',
     'menstrual_iron.subtitle': 'このテンプレートはもう一覧にありません',
     'menstrual_iron.title': '削除されたテンプレート',
-    'mict_cardio.citation.0.finding':
-        '25研究では、MICTとHIITは生活の質と心の健康に同程度の効果があり、どちらも継続率70%以上でした。',
-    'mict_cardio.citation.1.finding': 'WHOは、週150～300分の中強度有酸素活動を推奨しています。',
-    'mict_cardio.description':
-        '週3～5日、30～60分、中強度（最大心拍の60～75%）で連続した速歩き、水泳、自転車を。HIITに耐えられない人や心臓リハビリに適しています。',
+    'mict_cardio.citation.0.finding': 'WHOは、週150～300分の中強度有酸素活動を推奨しています。',
+    'mict_cardio.description': '週3～5日、30～60分、中強度（最大心拍の60～75%）で連続した速歩き、水泳、自転車を。',
     'mict_cardio.duration': '週3〜5回 × 30〜60分',
     'mict_cardio.evidence.caveat':
         '単位時間あたりのVO2max増加はHIITより少ないため、時間が限られる人にはHIITが効率的な場合があります。',
@@ -11551,12 +11148,10 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'mict_cardio.item.1.name': '時間',
     'mict_cardio.item.2.detail': '週3～5日',
     'mict_cardio.item.2.name': '頻度',
-    'mict_cardio.rationale': '連続中強度運動は、生活の質と心の健康にHIITと同程度の利点を与え、継続率も高い方法です。',
-    'mict_cardio.subtitle': 'HIITの代替 · 心臓に配慮',
+    'mict_cardio.rationale': '毎日の生活に取り入れやすい運動の目標です。',
+    'mict_cardio.subtitle': 'HIITの代替',
     'mict_cardio.title': '中強度の持続的有酸素運動（MICT）',
     'mindfulness_10day.citation.0.finding':
-        '29件のRCTでは、MBSRが不安（SMD -0.29）、抑うつ（-0.32）、知覚ストレス（-0.41）を減らします。',
-    'mindfulness_10day.citation.1.finding':
         '瞑想はコルチゾールを中程度減らします。ストレスの高い集団で効果が明確になります。',
     'mindfulness_10day.description':
         '10日間、1日10分。毎日ガイドに沿って気づきを練習します。呼吸への気づきから始め、日ごとに広げます。',
@@ -11577,13 +11172,9 @@ const Map<String, Map<String, String>> _catalogLocales = {
         'Andy Puddicombe（Headspace創設者）は、10×10を瞑想を始める最も低いハードルとしています。8週間後にfMRIで脳の変化が現れます（HarvardのSara Lazar）。10日間で始める意欲を養います。',
     'mindfulness_10day.subtitle': 'Headspace式の入門',
     'mindfulness_10day.title': '10日間のマインドフルネス',
-    'miracle_morning.citation.0.finding':
-        '構成要素のうち瞑想は、不安、抑うつ、痛みを中程度改善します（47件のRCT）。',
     'miracle_morning.description':
         '6つの習慣（SAVERS）：静寂、肯定の言葉、イメージ、運動、読書、書くこと。各10分、朝の合計60分です。',
     'miracle_morning.duration': '30日間チャレンジ',
-    'miracle_morning.evidence.caveat':
-        'SAVERSの構成要素（瞑想、運動、書くこと）には、それぞれ根拠があります。ただし「Miracle Morning」という組み合わせ自体を検証したRCTはありません。負荷の高い朝のルーティンでは、中断する割合が高くなります。',
     'miracle_morning.item.0.detail': '10分の瞑想・静かな時間',
     'miracle_morning.item.0.name': 'S — 静寂',
     'miracle_morning.item.1.detail': '10分の前向きな言葉がけ',
@@ -11600,9 +11191,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
         '早起きは意欲ではなく仕組みです。6習慣がきっかけの鎖になり、1つが次を始めます。200万人以上が実践しています（書籍販売数）。',
     'miracle_morning.subtitle': 'Hal Elrod · 60分の朝のルーティン',
     'miracle_morning.title': 'Miracle Morning（SAVERS）',
-    'morning_meditation_10.citation.0.finding':
-        '47件のRCT（n=3,515）では、マインドフルネスのプログラムが、不安（SMD 0.38）、抑うつ（0.30）、痛み（0.33）を改善します。',
-    'morning_meditation_10.citation.1.finding': '実践頻度は、1回の長さより約2倍強い効果の予測因子です。',
+    'morning_meditation_10.citation.0.finding': '実践頻度は、1回の長さより約2倍強い効果の予測因子です。',
     'morning_meditation_10.description': '起床後すぐに10分。呼吸への気づき5分、1日の意図3分、感謝2分。',
     'morning_meditation_10.duration': '10分',
     'morning_meditation_10.evidence.caveat':
@@ -11618,14 +11207,11 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'morning_meditation_10.subtitle': '一日を整えるために',
     'morning_meditation_10.title': '朝の瞑想 — 10分',
     'morning_pages.citation.0.finding':
-        '感情を表現する筆記は、トラウマやPTSDの標本では中～大の効果、一般集団では小さな効果があります。',
-    'morning_pages.citation.1.finding':
         '42件のRCTでは、健康な一般集団に有意な効果はなく、臨床標本でもごく小さな効果だけでした。',
     'morning_pages.description':
         '起きてすぐ、手書きで3ページ。選別せず、止まらず、直さずに書きます。潜在意識をすっきりさせます。',
     'morning_pages.duration': '20〜30分',
-    'morning_pages.evidence.caveat':
-        '健康な人での効果は弱く一貫していません。実際の利点は慢性ストレスやトラウマ後の状況にあります。最初の1～2日の一時的な感情のつらさは通常起こります。',
+    'morning_pages.evidence.caveat': '最初の1～2日の一時的な感情のつらさは通常起こります。',
     'morning_pages.evidence.safety':
         '活動期のPTSD、重いうつ病、現在進行のトラウマでは、医療者の管理下で行う必要があります。',
     'morning_pages.item.0.detail': 'ベッドを出る前か直後',
@@ -11771,46 +11357,27 @@ const Map<String, Map<String, String>> _catalogLocales = {
         'David Bachの『The Automatic Millionaire』：「目にしないお金は使わない」。自動送金は定期的な貯蓄に役立つ可能性がありますが、他の投資手法より高いリターンを保証するものではありません。',
     'pay_yourself_first.subtitle': 'David Bach · 自動積立',
     'pay_yourself_first.title': '先取り貯蓄',
-    'perimenopause_cbti.citation.0.finding':
-        'n=106のRCTでは、電話によるCBT-IでISIが9.9点下がり、70～84%が不眠なしの範囲になりました。ほてりの頻度は変わりませんでした。',
     'perimenopause_cbti.description':
-        '更年期移行期の睡眠の問題、特にほてりで目が覚める場合に、認知行動療法の睡眠法を使います。起床時刻の固定、眠いときだけ横になる、20分で眠れなければベッドを出る、床にいる時間を実際の睡眠時間に近づける方法です。睡眠とほてりの日記をつけます。',
-    'perimenopause_cbti.duration': '6〜8週間',
-    'perimenopause_cbti.evidence.caveat':
-        '単施設のMsFLASHのRCTです。CBT-Iは睡眠を改善しますが、ほてりの頻度は変えません。最良の結果には、療法士の支援や体系的なプログラムが必要な場合があります。',
-    'perimenopause_cbti.evidence.safety':
-        '睡眠制限は日中の眠気を増すことがあるため、運転には注意してください。重い・治りにくい血管運動症状、寝汗を伴う体重減少、不規則・反復する出血がある場合は受診してください。更年期ホルモン療法が選択肢になる場合もあるため、医師と話し合ってください。',
-    'perimenopause_cbti.item.0.detail': '週末も含める',
-    'perimenopause_cbti.item.0.name': '起床時刻を固定',
-    'perimenopause_cbti.item.1.detail': '20分ルール',
-    'perimenopause_cbti.item.1.name': '眠くなければベッドを出る',
-    'perimenopause_cbti.item.1.note': 'ベッドを睡眠だけに結びつけます（刺激制御）。',
-    'perimenopause_cbti.item.2.detail': '毎日短く記録',
-    'perimenopause_cbti.item.2.name': '睡眠・ほてりの日記',
-    'perimenopause_cbti.rationale':
-        'MsFLASHのRCTでは、ほてりのある更年期移行期・閉経後の女性で、CBT-Iが不眠の重症度を大きく下げました（ISI -9.9点、70～84%が「不眠なし」）。睡眠と症状の生活への影響を改善しますが、ほてりの頻度は減らしません。',
-    'perimenopause_cbti.subtitle': '睡眠制限と刺激統制',
-    'perimenopause_cbti.title': '更年期移行期の睡眠のためのCBT-I',
-    'perimenopause_resistance.citation.0.finding':
-        '17件のRCT（690人）では、1RMの70%以上、週3回、48週間以上の筋力トレーニングが、腰椎、大腿骨、股関節の骨密度を有意に高めました（ES 0.30～0.89）。',
+        '健康に関する助言が含まれていたため、このテンプレートを削除しました。すでに作成したルーティンはそのまま残ります。',
+    'perimenopause_cbti.rationale': '健康について質問があるときは、医師または薬剤師に相談してください。',
+    'perimenopause_cbti.subtitle': 'このテンプレートはもう一覧にありません',
+    'perimenopause_cbti.title': '削除されたテンプレート',
     'perimenopause_resistance.description':
-        '更年期移行期や閉経後の筋肉量と骨密度を保つため、主要な筋群すべてを対象に、1RMの70%以上の負荷で週2～3回、段階的な筋力トレーニングを行います。少なくとも48週間続け、毎日たんぱく質1.2～1.6 g/kgで支えます。',
+        '週2～3回、1RMの70%以上の負荷で、すべての大筋群を対象にした漸進的なレジスタンストレーニングを行います。少なくとも48週間続け、1日1.2～1.6 g/kgのたんぱく質と組み合わせます。',
     'perimenopause_resistance.duration': '週2〜3回、48週間以上',
-    'perimenopause_resistance.evidence.caveat':
-        '根拠の大半は閉経後の女性で、更年期移行期に特化したRCTは限られます。骨粗しょう症や関節の問題があれば、より低い強度から始めてください。',
-    'perimenopause_resistance.evidence.safety':
-        '未診断の骨粗しょう症や骨の弱さが疑われる場合、1RMの70%以上で始める前にDEXAを受けてください。管理されていない高血圧や心血管疾患では、医療管理下でプログラムを調整する必要があります。',
     'perimenopause_resistance.item.0.detail': '1RMの70%以上、段階的に増やす',
     'perimenopause_resistance.item.0.name': '負荷',
     'perimenopause_resistance.item.1.detail': '週2～3日 · すべての主要筋群',
     'perimenopause_resistance.item.1.name': '頻度',
-    'perimenopause_resistance.item.2.detail': '少なくとも48週間（骨の適応はゆっくり）',
+    'perimenopause_resistance.item.2.detail': '少なくとも48週間',
     'perimenopause_resistance.item.2.name': '時間',
     'perimenopause_resistance.item.3.detail': '毎日たんぱく質1.2～1.6 g/kg',
     'perimenopause_resistance.item.3.name': '栄養の支え',
-    'perimenopause_resistance.rationale':
-        'エストロゲン低下は骨量減少を早めます。十分に難しい負荷（1RMの70%以上）の筋力トレーニングは、骨密度を高め、筋肉減少を遅らせます。',
-    'perimenopause_resistance.subtitle': '筋肉と骨の保護 · 週2〜3回',
+    'perimenopause_resistance.item.4.detail':
+        '未診断の骨粗しょう症や骨の弱さが疑われる場合、1RMの70%以上で始める前にDEXAを受けてください。管理されていない高血圧や心血管疾患では、医療管理下でプログラムを調整する必要があります。',
+    'perimenopause_resistance.item.4.name': '注意',
+    'perimenopause_resistance.rationale': '毎日の生活に取り入れやすい運動の目標です。',
+    'perimenopause_resistance.subtitle': '漸進的な筋力トレーニング · 週2～3回',
     'perimenopause_resistance.title': '更年期移行期の筋力トレーニング',
     'period_ginger.description':
         '健康に関する助言が含まれていたため、このテンプレートを削除しました。すでに作成したルーティンはそのまま残ります。',
@@ -11887,25 +11454,11 @@ const Map<String, Map<String, String>> _catalogLocales = {
         '植物の種類が多い人は、腸内細菌の多様性が高くなります。同じ食品を多く食べるより、種類の多さが重要です。',
     'plant_variety_30.subtitle': '腸内細菌叢の多様性',
     'plant_variety_30.title': '一週間に30種類の植物性食品',
-    'pms_aerobic.citation.0.finding':
-        '7件のRCT（n=265）のメタ分析では、運動がPMS全体スコアを下げました（SMD -1.08）。ただし87%はバイアスのリスクが高く、I²=87%でした。',
     'pms_aerobic.description':
-        '週3～5日、中強度の有酸素運動（速歩き、軽いランニング、水泳、自転車）を30分行い、周期全体で継続するルーティンにします。月経前の黄体期には、運動と合わせて気分や身体症状のスコアも記録します。',
-    'pms_aerobic.duration': '継続（週3～5回）',
-    'pms_aerobic.evidence.caveat':
-        '根拠レベルは、限界を踏まえてRCTに設定しました。システマティックレビューの結果ですが、87%の研究はバイアスのリスクが高く、異質性も非常に高い（I²=87%）ため、実際の効果は小さい可能性があります。',
-    'pms_aerobic.evidence.safety':
-        '重い気分障害や、生活機能を損なうPMDD症状（強いうつ状態、自殺念慮）があれば、運動だけでは不十分です。医師に相談してください。ホルモン避妊薬はPMSやPMDDを変化させる場合があります。',
-    'pms_aerobic.item.0.detail': '中強度で30分',
-    'pms_aerobic.item.0.name': '週3～5日',
-    'pms_aerobic.item.1.detail': '黄体期だけでなく',
-    'pms_aerobic.item.1.name': '周期全体を通して',
-    'pms_aerobic.item.2.detail': '黄体期の日の気分',
-    'pms_aerobic.item.2.name': '症状を記録',
-    'pms_aerobic.rationale':
-        '定期的な有酸素運動は、対照群よりPMSの全体的な症状負担（精神、身体、行動）を減らします。注意：多くの研究はバイアスのリスクが高く、異質性もあるため、効果が過大な可能性があります。それでも、一般的な健康に役立つ低リスクの介入です。',
-    'pms_aerobic.subtitle': '週3～5日 · 30分',
-    'pms_aerobic.title': 'PMSのための有酸素運動',
+        '健康に関する助言が含まれていたため、このテンプレートを削除しました。すでに作成したルーティンはそのまま残ります。',
+    'pms_aerobic.rationale': '健康について質問があるときは、医師または薬剤師に相談してください。',
+    'pms_aerobic.subtitle': 'このテンプレートはもう一覧にありません',
+    'pms_aerobic.title': '削除されたテンプレート',
     'pms_calcium.description':
         '健康に関する助言が含まれていたため、このテンプレートを削除しました。すでに作成したルーティンはそのまま残ります。',
     'pms_calcium.rationale': '健康について質問があるときは、医師または薬剤師に相談してください。',
@@ -12121,42 +11674,33 @@ const Map<String, Map<String, String>> _catalogLocales = {
         'オンライン食料品店の実験では、事前のリスト作成で平均支出と予定外の購入が減りました。リストは買い物を具体的な行動計画（実行意図）にし、その場の気の散りを減らします。',
     'shopping_list_first.subtitle': '衝動買いを減らす',
     'shopping_list_first.title': 'リストを作ってから買い物',
-    'sit_stand_desk.citation.0.finding':
-        '24件のRCT（n=4,086）では、人間工学的介入が腰痛（OR 0.53）、背中の痛み（0.61）、首の痛み（0.59）を減らしました。効果量は小さいものでした。',
     'sit_stand_desk.description':
         '昇降デスクを積極的に使い、1日の座位時間を約68～88分減らします。デスクを生かすには、行動を促すリマインダーを併用してください。',
     'sit_stand_desk.duration': '継続',
-    'sit_stand_desk.evidence.caveat':
-        '行動を促すリマインダーがなければ、昇降デスクによる座位時間の減少は持続しません。効果量は小さく（OR約0.5～0.6）、大半のRCTの追跡期間は6か月未満でした。',
-    'sit_stand_desk.evidence.safety':
-        '長時間動かずに立つことにも、下肢の疲れや静脈瘤のリスクがあります。一般的な身体活動の代わりにはなりません。',
     'sit_stand_desk.item.0.detail': '日中に切り替える',
     'sit_stand_desk.item.0.name': '座る・立つを交互に',
     'sit_stand_desk.item.1.detail': 'デスクだけでは不十分',
     'sit_stand_desk.item.1.name': 'リマインダーを設定',
     'sit_stand_desk.item.2.detail': '歩行休憩を取り入れる',
     'sit_stand_desk.item.2.name': '運動と組み合わせる',
-    'sit_stand_desk.rationale':
-        '人間工学的な介入は、腰、背中、首の痛みを小さいながら有意に減らします。ただし、デスク単独ではなく、リマインダーと運動を合わせて役立ちます。',
-    'sit_stand_desk.subtitle': '座る時間と痛みを減らす',
+    'sit_stand_desk.item.3.detail':
+        '長時間動かずに立つことにも、下肢の疲れや静脈瘤のリスクがあります。一般的な身体活動の代わりにはなりません。',
+    'sit_stand_desk.item.3.name': '注意',
+    'sit_stand_desk.rationale': '毎日の生活に取り入れやすい運動の目標です。',
+    'sit_stand_desk.subtitle': '座る時間を減らす',
     'sit_stand_desk.title': '高さ調節式デスク',
-    'sitting_breaks.citation.0.finding':
-        '7件のRCT（n=461）では、軽い歩行休憩が食後血糖とインスリンを下げ、立位より優れていました。',
-    'sitting_breaks.description':
-        '20～30分座り続けたら、2～5分、軽いペースで歩きます。立つだけでは不十分です。歩行は血糖とインスリンの両方を下げます。',
+    'sitting_breaks.description': '20～30分座り続けたら、2～5分、軽いペースで歩きます。',
     'sitting_breaks.duration': '仕事の間を通して',
-    'sitting_breaks.evidence.caveat':
-        'ほぼすべてのRCTは1日の実験室研究です。この頻度の長期的な臨床効果は、大規模研究で証明されていません（WHO 2020：休憩間隔の数値的根拠は不十分）。代謝リスクのある人で利点が最大です。',
-    'sitting_breaks.evidence.safety':
-        '起立性低血圧がある場合、特に高齢者や降圧薬の使用中は、ゆっくり立ってください。膝や股関節の変形性関節症では、歩行より調整した運動が適する場合があります。',
     'sitting_breaks.item.0.detail': '30分ごとにリマインダー',
     'sitting_breaks.item.0.name': 'タイマーを設定',
     'sitting_breaks.item.1.detail': '軽いペース',
     'sitting_breaks.item.1.name': '2～5分歩く',
     'sitting_breaks.item.2.detail': '立つだけでは不十分',
     'sitting_breaks.item.2.name': '体を動かす',
-    'sitting_breaks.rationale':
-        '食後の短い歩行休憩は、血糖とインスリンの上昇を抑えます。代謝リスクがある人で最も効果が明確です。',
+    'sitting_breaks.item.3.detail':
+        '起立性低血圧がある場合、特に高齢者や降圧薬の使用中は、ゆっくり立ってください。膝や股関節の変形性関節症では、歩行より調整した運動が適する場合があります。',
+    'sitting_breaks.item.3.name': '注意',
+    'sitting_breaks.rationale': '毎日の生活に取り入れやすい運動の目標です。',
     'sitting_breaks.subtitle': '30分座ったら2〜5分歩く',
     'sitting_breaks.title': '30分ごとの運動休憩',
     'sleep.description':
@@ -12259,7 +11803,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
         'Marcus Aureliusの『Meditations』から：今日、何がうまくできなかったか？何がよかったか？明日に向けて何を学んだか？10分、書くか心の中で振り返ります。',
     'stoic_evening.duration': '毎晩10分',
     'stoic_evening.evidence.caveat':
-        '研究の質は低～中程度で、大半は大学生の標本です。持続的な効果には定期的な反復が必要です。現代の認知行動療法（CBT）は、この振り返りの実践から着想を得ました。',
+        '研究の質は低～中程度で、大半は大学生の標本です。持続的な効果には定期的な反復が必要です。',
     'stoic_evening.item.0.detail': '判断せず、ただ観察',
     'stoic_evening.item.0.name': '1. 何がうまくできなかった？',
     'stoic_evening.item.0.note': '責めるのではなく、気づくために。',
@@ -12267,8 +11811,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'stoic_evening.item.1.name': '2. 何がよくできた？',
     'stoic_evening.item.2.detail': '今日から学んだこと',
     'stoic_evening.item.2.name': '3. 明日に向けて？',
-    'stoic_evening.rationale':
-        'ストア派が2000年使ってきた方法です。現代のCBT（認知行動療法）はこの実践から生まれました。思考と行動への気づきの標準的な方法です。',
+    'stoic_evening.rationale': 'ストア派が2000年使ってきた方法です。思考と行動への気づきの標準的な方法です。',
     'stoic_evening.subtitle': 'Marcus Aurelius · 3つの問い',
     'stoic_evening.title': 'ストア哲学の夜の振り返り',
     'stronglifts_5x5.citation.0.finding':
@@ -12402,15 +11945,9 @@ const Map<String, Map<String, String>> _catalogLocales = {
         '回復と量の理想的なバランス。PPLほど疲れず、全身法ほど頻度が低くありません。多くの人にちょうどよい方法です。',
     'upper_lower.subtitle': '筋力と筋肥大のバランス',
     'upper_lower.title': '上半身／下半身（4日）',
-    'urge_surfing.citation.0.finding':
-        'RCT（n=286、12か月）では、マインドフルネスに基づく再発予防が、物質使用の再発と大量飲酒の日数を減らしました（HR 0.47）。',
     'urge_surfing.description':
         '飲みたい衝動が起きたら、時刻、強さ（0～10）、きっかけを記録します。衝動に従う代わりに、やがて過ぎる波として観察します。記録がたまると、きっかけの傾向が見えてきます。',
     'urge_surfing.duration': '必要に応じて',
-    'urge_surfing.evidence.caveat':
-        '関連メタ分析は異質性が高く（I²=92%）、GRADEの質は低い評価でした。大半のRCTはAUDと診断された人が対象で、デジタルアプリ単独の臨床効果は直接証明されていません。',
-    'urge_surfing.evidence.safety':
-        '不安や抑うつが併存すると、渇望の観察だけでは症状の引き金になる場合があります。医療者の指導が推奨され、周囲の支援と組み合わせてください。',
     'urge_surfing.item.0.detail': '抑えずに観察',
     'urge_surfing.item.0.name': '衝動に気づく',
     'urge_surfing.item.1.detail': '時刻 · 強さ（0～10）· きっかけ',
@@ -12418,8 +11955,10 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'urge_surfing.item.2.detail': '過ぎるのを待つ',
     'urge_surfing.item.2.name': '波を眺める',
     'urge_surfing.item.2.note': '渇望は波のように強まり、弱まります。',
-    'urge_surfing.rationale':
-        'マインドフルネスに基づく方法は渇望を減らします。抑え込まず、判断せずに衝動を観察すると、「波」が過ぎるまで待ちやすくなります。',
+    'urge_surfing.item.3.detail':
+        '不安や抑うつが併存すると、渇望の観察だけでは症状の引き金になる場合があります。医療者の指導が推奨され、周囲の支援と組み合わせてください。',
+    'urge_surfing.item.3.name': '注意',
+    'urge_surfing.rationale': '衝動を抑え込まず、判断せずに観察します。',
     'urge_surfing.subtitle': '欲求を波のように見守る',
     'urge_surfing.title': '衝動を波として観察する — アージサーフィン',
     'vegan.description':
@@ -12443,13 +11982,9 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'vegan.rationale': '摂っているものを書き留めておくと、医師や薬剤師に正確に伝えられます。',
     'vegan.subtitle': 'すでに摂っているもののために',
     'vegan.title': 'ヴィーガン・ベジタリアンのサプリメントリスト',
-    'vipassana.citation.0.finding':
-        '47件のRCTでは、マインドフルネス瞑想のプログラムが、不安、抑うつ、痛みを中程度改善します。',
     'vipassana.description':
         '伝統的な無言の瞑想。朝45分、夕方45分。音声ガイドは使いません。体の感覚をありのままに観察します（ヴィパッサナー = 「ありのままに見る」）。',
     'vipassana.duration': '継続（45分 × 2回）',
-    'vipassana.evidence.caveat':
-        '根拠の大半はマインドフルネスやMBSRです。伝統的な集中的ヴィパッサナー（10日間の合宿）の直接研究は少なく、集中的な形式ではまれに重い有害事象が報告されています。',
     'vipassana.item.0.detail': '45分座る',
     'vipassana.item.0.name': '朝 06:00',
     'vipassana.item.1.detail': '45分座る',
@@ -12457,6 +11992,9 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'vipassana.item.2.detail': '体を順番にスキャン',
     'vipassana.item.2.name': '行うことは1つ',
     'vipassana.item.2.note': '頭から足先、足先から頭へ、判断せずに観察します。',
+    'vipassana.item.3.detail':
+        '伝統的な集中的ヴィパッサナー（10日間の合宿）の直接研究は少なく、集中的な形式ではまれに重い有害事象が報告されています。',
+    'vipassana.item.3.name': '注意',
     'vipassana.rationale':
         '上座部仏教の伝統的な方法です。10日間の合宿で学びますが、日々の実践は誰でもできます。平静さを育て、反応の強さを下げ、適応力を高めます。',
     'vipassana.subtitle': 'S.N. Goenka · 45分を一日2回',
@@ -12505,8 +12043,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'whole_life.title': '人生全体の目標 — 8分野',
     'wim_hof.citation.0.finding':
         '11研究のメタ分析では、15°C以下の冷水への曝露は12時間後のストレスを有意に減らしました（SMD -1.00）。',
-    'wim_hof.description':
-        '深く速い呼吸を30～40回 → 完全に吐く → 息を止める（息苦しさを感じるまで）。3～4ラウンド。免疫、寒さへの耐性、活力のために。',
+    'wim_hof.description': '深く速い呼吸を30～40回 → 完全に吐く → 息を止める（息苦しさを感じるまで）。3～4ラウンド。',
     'wim_hof.duration': '10〜15分',
     'wim_hof.evidence.caveat':
         '根拠は少数のRCTと小標本に限られます（Grade B）。11研究のうち女性が参加したのは1件だけです。ストレス低下は直後ではなく、約12時間後に明確になります。',
@@ -12523,8 +12060,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'wim_hof.item.2.note': '限界で深く吸い、15秒止めます。',
     'wim_hof.item.3.detail': '同じ手順',
     'wim_hof.item.3.name': 'ラウンド2～4',
-    'wim_hof.rationale':
-        'オランダの臨床研究では免疫反応の調整が示されています（Koxほか、PNAS 2014）。制御したストレスで適応力を養います。必ずベッド上か座位で行い、水中や運転中は禁止です。',
+    'wim_hof.rationale': '制御したストレスで適応力を養います。必ずベッド上か座位で行い、水中や運転中は禁止です。',
     'wim_hof.subtitle': '過換気と息止め',
     'wim_hof.title': 'Wim Hofメソッド',
     'winter_prep.description': '10月下旬～11月上旬に行う点検。不凍液、バッテリー、タイヤ、ワイパーを忘れずに。',
@@ -12573,8 +12109,6 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'zero_based.subtitle': 'YNAB · すべてのお金に役割を',
     'zero_based.title': 'ゼロベース予算',
     'zone2_cardio.citation.0.finding':
-        '15コホート（n=47,471）では、定期的な中強度有酸素活動が心血管死亡率を有意に下げました。',
-    'zone2_cardio.citation.1.finding':
         '167資料のレビューでは、利点は有酸素運動全般によります。「ゾーン2」がミトコンドリアに最適という特定の呼称には裏づけがありません。',
     'zone2_cardio.description':
         '週3～5日、会話できるペース（最大心拍の60～70%）で45～90分、速歩き、自転車、軽いランニングを。週合計180～240分を目指します。',
@@ -12598,7 +12132,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     '4_7_8_breathing.citation.0.finding':
         'يزيد التنفس البطيء بزفير طويل نشاط الجهاز نظير الودي (المبهمي).',
     '4_7_8_breathing.description':
-        'شهيق 4 ثوانٍ، حبس 7 ثوانٍ، زفير 8 ثوانٍ.4 تكرارات = مجموعة واحدة. في الفراش قبل النوم. Dr. Andrew Weil: «مهدّئ طبيعي للقلق».',
+        'شهيق 4 ثوانٍ، حبس 7 ثوانٍ، زفير 8 ثوانٍ.4 تكرارات = مجموعة واحدة. في الفراش قبل النوم.',
     '4_7_8_breathing.duration': '60 ثانية',
     '4_7_8_breathing.evidence.caveat':
         'آلية تهدئة الزفير الطويل معقولة؛ لكن لا توجد تجربة عشوائية مستقلة تختبر مباشرة بروتوكول 4-7-8.',
@@ -12611,7 +12145,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     '4_7_8_breathing.item.3.detail': '4 مرات',
     '4_7_8_breathing.item.3.name': 'كرّر',
     '4_7_8_breathing.rationale':
-        'يحفّز الزفير لمدة 8 ثوانٍ سيطرة الجهاز نظير الودي. الارتفاع الطفيف في CO2 نتيجة الزفير الطويل يسرّع الاستغراق في النوم. فعّال من أول جلسة لمعظم الناس.',
+        'يحفّز الزفير لمدة 8 ثوانٍ سيطرة الجهاز نظير الودي.',
     '4_7_8_breathing.subtitle': 'تمهيد للنوم · 60 ثانية',
     '4_7_8_breathing.title': 'تنفّس 4-7-8 (Dr. Weil)',
     '52_17.citation.0.finding':
@@ -12963,7 +12497,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'body_scan.item.3.detail': 'الجسم كله كوحدة واحدة',
     'body_scan.item.3.name': 'الختام',
     'body_scan.rationale':
-        'التقنية الرئيسية في MBSR (خفض الضغط القائم على اليقظة الذهنية). دراسات Jon Kabat-Zinn السريرية: أدلة للألم المزمن والقلق واضطرابات النوم.',
+        'التقنية الرئيسية في MBSR (خفض الضغط القائم على اليقظة الذهنية).',
     'body_scan.subtitle': 'يوغا نيدرا · استرخاء عميق',
     'body_scan.title': 'مسح الجسم',
     'bodyweight_beginner.citation.0.finding':
@@ -12982,7 +12516,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'bodyweight_beginner.item.3.detail': 'بشريط مقاومة ←مرحلة النزول ←كلاسيكية',
     'bodyweight_beginner.item.3.name': 'تدرّج العقلة',
     'bodyweight_beginner.rationale':
-        'لقلق النادي أو ظروف الجائحة. تبني قاعدة وزن الجسم أنماط حركة قوية. بداية مثالية للانتقال لتمارين وزن الجسم المتقدمة.',
+        'تبني قاعدة وزن الجسم أنماط حركة قوية. بداية مثالية للانتقال لتمارين وزن الجسم المتقدمة.',
     'bodyweight_beginner.subtitle': 'دون نادٍ رياضي — ابدأ في المنزل',
     'bodyweight_beginner.title': 'تمارين وزن الجسم للمبتدئين',
     'box_breathing.citation.0.finding':
@@ -13004,7 +12538,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'box_breathing.item.4.name': 'كرّر',
     'box_breathing.rationale':
         'ينشّط العصب المبهم ← انتقال إلى نمط الجهاز نظير الودي. تستخدمه قوات SEALs قبل القتال. ينخفض النبض 5-10 ضربات ويُثبَّط الكورتيزول.',
-    'box_breathing.subtitle': 'Navy SEAL · التحكّم في القلق',
+    'box_breathing.subtitle': 'Navy SEAL · أربع خطوات متساوية',
     'box_breathing.title': 'التنفّس المربّع (4-4-4-4)',
     'budget_50_30_20.citation.0.finding':
         'اشتُقّت القاعدة من تحليل رصدي لآلاف حالات الإفلاس الأمريكية: ترتبط التكاليف الثابتة التي تتجاوز نحو 50% بالتعثّر المالي.',
@@ -13036,7 +12570,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'bulking_diet.evidence.caveat':
         'يحد فائض سعرات طفيف (+5-10%) من اكتساب الدهون؛ ويُخزَّن الفائض الكبير غالبًا دهونًا.',
     'bulking_diet.evidence.safety':
-        'في مرض الكلى المزمن، يحتاج تناول بروتين عالٍ إلى موافقة الطبيب.',
+        'إن كنت مصابًا بمرض في الكلى، فحدّد كمية البروتين مع طبيبك.',
     'bulking_diet.item.0.detail': 'TDEE + 250 (مثل 2750 kcal)',
     'bulking_diet.item.0.name': 'السعرات الحرارية',
     'bulking_diet.item.1.detail': '1.8-2.0 g/kg (مثل 140 g)',
@@ -13098,7 +12632,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'carnivore.item.4.detail': 'استبعاد 30 يومًا ثم تقييم',
     'carnivore.item.4.name': 'المدة',
     'carnivore.rationale':
-        'الأدلة العلمية محدودة. نهج استبعادي يفيد بعض الأشخاص في حالات المناعة الذاتية (كرون والروماتويد). نقص الألياف وتغير الميكروبيوم محل نقاش على المدى الطويل.',
+        'الأدلة العلمية محدودة. نقص الألياف وتغير الميكروبيوم محل نقاش على المدى الطويل.',
     'carnivore.subtitle': 'أطعمة حيوانية فقط · بروتوكول استبعاد',
     'carnivore.title': 'حمية اللحوم',
     'classic_pomodoro.citation.0.finding':
@@ -13169,20 +12703,12 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'coherent_breathing.item.3.detail': 'دون توقّف',
     'coherent_breathing.item.3.name': '5-20 دقيقة متواصلة',
     'coherent_breathing.rationale':
-        'أبحاث Stephen Elliott:5-6 أنفاس في الدقيقة هي الوتيرة المثلى لنشاط المبهم. البروتوكول الأساسي لعيادات التغذية الراجعة الحيوية لـHRV. تدعمه أدلة للقلق والاكتئاب وارتفاع الضغط.',
+        'أبحاث Stephen Elliott:5-6 أنفاس في الدقيقة هي الوتيرة المثلى لنشاط المبهم.',
     'coherent_breathing.subtitle': 'زيادة HRV · التحضير للتأمل',
     'coherent_breathing.title': 'التنفّس المتناغم (5.5/5.5)',
-    'consistent_sleep_schedule.citation.0.finding':
-        '60,977 مشاركًا من UK Biobank: كان انتظام النوم مؤشر تنبؤ بالوفاة لأي سبب أقوى من مدة النوم (خطر أقل بنسبة 20-48%).',
-    'consistent_sleep_schedule.citation.1.finding':
-        'لجنة خبراء National Sleep Foundation: يرتبط ثبات مواعيد النوم بصحة القلب والتمثيل الغذائي والصحة النفسية.',
     'consistent_sleep_schedule.description':
         'حافظ على موعدَي نومك واستيقاظك ضمن هامش ±30-60 دقيقة يوميًا (بما في ذلك عطلة نهاية الأسبوع). أعطِ الأولوية لتثبيت وقت الاستيقاظ، فهو مرساة إيقاعك اليومي.',
     'consistent_sleep_schedule.duration': 'مستمر',
-    'consistent_sleep_schedule.evidence.caveat':
-        'تصميم دراسة أتراب؛ لا يمكن إثبات السببية. بلغ متوسط عمر العينة 62.8، فلا تُعمَّم بالكامل على الشباب.',
-    'consistent_sleep_schedule.evidence.safety':
-        'قد يأتي الالتزام الصارم بجدول ثابت بنتيجة عكسية للعاملين بنظام المناوبات وخلال اضطراب الرحلات الجوية؛ استشر مختصًا بإيقاع النوم اليومي في هذه الحالات.',
     'consistent_sleep_schedule.item.0.detail':
         '±30 دقيقة، بما في ذلك عطلة نهاية الأسبوع',
     'consistent_sleep_schedule.item.0.name': 'ثبّت وقت استيقاظك',
@@ -13192,8 +12718,11 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'consistent_sleep_schedule.item.1.name': 'ثبّت موعد نومك',
     'consistent_sleep_schedule.item.2.detail': '10-30 دقيقة من ضوء النهار',
     'consistent_sleep_schedule.item.2.name': 'تعرّض للضوء عند الاستيقاظ',
+    'consistent_sleep_schedule.item.3.detail':
+        'قد يأتي الالتزام الصارم بجدول ثابت بنتيجة عكسية للعاملين بنظام المناوبات وخلال اضطراب الرحلات الجوية؛ استشر مختصًا بإيقاع النوم اليومي في هذه الحالات.',
+    'consistent_sleep_schedule.item.3.name': 'تنبيه',
     'consistent_sleep_schedule.rationale':
-        'اتضح أن انتظام النوم مؤشر تنبؤ بالوفيات أقوى حتى من مدة النوم. وقت الاستيقاظ الثابت مع ضوء الصباح يثبّت الإيقاع.',
+        'وقت الاستيقاظ الثابت مع ضوء الصباح يثبّت الإيقاع.',
     'consistent_sleep_schedule.subtitle':
         'موعد ثابت للنوم والاستيقاظ · القاعدة الأولى للنوم',
     'consistent_sleep_schedule.title': 'جدول نوم ثابت',
@@ -13221,15 +12750,9 @@ const Map<String, Map<String, String>> _catalogLocales = {
         'قد يقلّل معدل فائدة أدنى، مثل 12-15% بدلًا من 25% في المثال التوضيحي، من الفوائد، لكن المدة والرسوم تؤثران في إجمالي السداد. وقد تسهّل دفعة واحدة المتابعة؛ ويظل تحمّل ديون جديدة خطرًا.',
     'consolidation.subtitle': 'قرض واحد منخفض الفائدة',
     'consolidation.title': 'توحيد الديون',
-    'couch_to_5k.citation.0.finding':
-        'WHO: تحسّن 150-300 دقيقة أسبوعيًا من النشاط الهوائي المعتدل نتائج القلب والاستقلاب والسرطان والصحة النفسية (GRADE).',
     'couch_to_5k.description':
         'من شخص لم يجرِ قط إلى 5K. الأسبوع 1: جري دقيقة/مشي 90 ثانية ×8. الأسبوع 9: جري 30 دقيقة متواصلة.3 أيام أسبوعيًا.',
     'couch_to_5k.duration': 'تسعة أسابيع',
-    'couch_to_5k.evidence.caveat':
-        'يخفض التدرّج خطر الإصابة؛ لذلك يرفع C25K نسبة الجري إلى المشي ببطء.',
-    'couch_to_5k.evidence.safety':
-        'احصل على موافقة طبية قبل البدء عند ارتفاع ضغط غير مضبوط أو حدث قلبي حديث.',
     'couch_to_5k.item.0.detail': 'جري دقيقة/مشي 90 ثانية ×8',
     'couch_to_5k.item.0.name': 'الأسبوعان 1-2',
     'couch_to_5k.item.1.detail': 'جري 3 دقائق/مشي 90 ثانية ×5',
@@ -13240,8 +12763,11 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'couch_to_5k.item.3.name': 'الأسبوعان 7-8',
     'couch_to_5k.item.4.detail': 'جري 30 دقيقة متواصلة (5K)',
     'couch_to_5k.item.4.name': 'الأسبوع 9',
+    'couch_to_5k.item.5.detail':
+        'احصل على موافقة طبية قبل البدء عند ارتفاع ضغط غير مضبوط أو حدث قلبي حديث.',
+    'couch_to_5k.item.5.name': 'تنبيه',
     'couch_to_5k.rationale':
-        'متحقق سريريًا لدى هيئة الصحة الوطنية البريطانية. معدل إكمال>85% خلال 9 أسابيع. يطوّر القدرة الهوائية منهجيًا مع تقليل خطر الإصابة.',
+        'معدل إكمال>85% خلال 9 أسابيع. يطوّر القدرة الهوائية منهجيًا مع تقليل خطر الإصابة.',
     'couch_to_5k.subtitle': 'NHS · من قلة الحركة إلى الركض',
     'couch_to_5k.title': 'من الأريكة إلى ركض 5 كم (C25K)',
     'cutting_diet.citation.0.finding':
@@ -13252,7 +12778,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'cutting_diet.evidence.caveat':
         'هدف القالب 2.0-2.4 g/kg مأخوذ من الحد الأعلى لفاصل الثقة؛ ويكفي نحو 1.6 g/kg لمعظم الناس (قد يُفضَّل الحد الأعلى للحفاظ على العضلات أثناء التنشيف).1.0-1.2 g/kg لمن فوق 65 عامًا.',
     'cutting_diet.evidence.safety':
-        'في مرض الكلى المزمن (المرحلة 3-5)، قد يسرّع البروتين العالي انخفاض GFR ← تقييده إلى 0.6-0.8 g/kg؛ وموافقة الطبيب إلزامية. يُمنع عند اضطرابات استقلاب الأحماض الأمينية (مثل بيلة الفينيل كيتون).',
+        'إن كنت مصابًا بمرض في الكلى، فحدّد كمية البروتين مع طبيبك. يُمنع عند اضطرابات استقلاب الأحماض الأمينية (مثل بيلة الفينيل كيتون).',
     'cutting_diet.item.0.detail': 'TDEE − 500 (مثل 2000 kcal)',
     'cutting_diet.item.0.name': 'السعرات الحرارية',
     'cutting_diet.item.1.detail': '2.0-2.4 g/kg (مثل 155 g)',
@@ -13289,8 +12815,6 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'cycle_phase_strength.subtitle': 'موضع نقاش · اختياري وأداة مساعدة',
     'cycle_phase_strength.title': 'القوة بحسب مرحلة الدورة (استكشافي)',
     'daily_steps.citation.0.finding':
-        '15 دراسة أتراب: قلّلت 7,000-10,000 خطوة الوفيات لأي سبب بنحو 40-53% مقابل الربع الأدنى؛ دون فائدة إضافية فوق 10,000.',
-    'daily_steps.citation.1.finding':
         'عدد الخطوات الأمثل بحسب العمر: نحو 6-8 آلاف للمسنين، و 8-10 آلاف للشباب.',
     'daily_steps.description':
         'استهدف 7,000 خطوة يوميًا على الأقل. الأمثل 8,000-10,000 لمن دون 60 عامًا، و 6,000-8,000 لمن فوق 60. يكفي عداد الهاتف أو الساعة.',
@@ -13306,9 +12830,8 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'daily_steps.item.1.name': 'فائدة الوتيرة الإضافية',
     'daily_steps.item.2.detail': 'عداد خطوات الهاتف أو الساعة',
     'daily_steps.item.2.name': 'القياسات',
-    'daily_steps.rationale':
-        'عدد الخطوات هدف نشاط يومي يسهل بلوغه وقياسه؛ وتبلغ فائدة الوفيات سقفها قرب 7-10 آلاف خطوة.',
-    'daily_steps.subtitle': '7,000–10,000 خطوة · خفض الوفيات',
+    'daily_steps.rationale': 'هدف حركة يسهل إدخاله في الحياة اليومية.',
+    'daily_steps.subtitle': '7,000–10,000 خطوة',
     'daily_steps.title': 'هدف الخطوات اليومي',
     'dca.citation.0.finding':
         'MSCI World 1976–2022: تفوّق الاستثمار دفعة واحدة على DCA في العائد نحو 68% من المرات (بفارق وسيط نحو 2.2%).',
@@ -13378,36 +12901,30 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'digital_detox.item.1.name': 'اليومان 2-3',
     'digital_detox.item.2.detail': 'يبدأ التركيز والنوم بالتحسن',
     'digital_detox.item.2.name': 'اليومان 4-5',
-    'digital_detox.item.3.detail': 'صفاء الذهن. تنكسر التبعية.',
+    'digital_detox.item.3.detail': 'صفاء الذهن.',
     'digital_detox.item.3.name': 'اليومان 6-7',
     'digital_detox.item.4.detail': 'ضع قواعد عند إعادة التطبيقات',
     'digital_detox.item.4.name': 'بعد ذلك',
     'digital_detox.item.4.note':
         'فترة زمنية محددة، وحساب يُستخدم من الكمبيوتر فقط، ونحو ذلك.',
     'digital_detox.rationale':
-        'Cal Newport (Digital Minimalism): رغم أنه يقترح 30 يومًا، تكفي حتى 7 أيام لإعادة ضبط المستوى الأساسي للدوبامين. أُبلغ عن تحسن يقارب 40% في القلق والتركيز (دراسات Stanford).',
-    'digital_detox.subtitle': 'كسر إدمان وسائل التواصل الاجتماعي',
+        'Cal Newport (Digital Minimalism): رغم أنه يقترح 30 يومًا، تكفي حتى 7 أيام لإعادة ضبط المستوى الأساسي للدوبامين.',
+    'digital_detox.subtitle': '7 أيام دون وسائل التواصل الاجتماعي',
     'digital_detox.title': 'الابتعاد عن الأجهزة — سبعة أيام',
-    'dry_january.citation.0.finding':
-        'شهر من الامتناع (n=94): انخفاض مقاومة الإنسولين 25%، وانخفاض GGT/ALT/AST، وضغط الدم بنحو 5 mmHg.',
-    'dry_january.citation.1.finding':
-        '16 دراسة: لدى المشاركين الناجحين، انخفضت درجات AUDIT خلال 1-6 أشهر، وارتفعت جودة النوم 10%.',
     'dry_january.description':
-        'امتنع عن الكحول 28 يومًا على الأقل. سجّل تاريخ البدء، وضع علامة على كل يوم بلا كحول. تميل التحسينات في إنزيمات الكبد ومقاومة الإنسولين وضغط الدم إلى الظهور قرب الأسبوع 4.',
+        'امتنع عن الكحول 28 يومًا على الأقل. سجّل تاريخ البدء، وضع علامة على كل يوم بلا كحول.',
     'dry_january.duration': '28 يومًا',
-    'dry_january.evidence.caveat':
-        'كانت دراسة واحدة فقط من 16 تجربة عشوائية؛ أما البقية فدراسات رصدية على متطوعين متحمسين (تحيّز البقاء). ولم تذكر الدراسات مباشرة عتبة «الأسبوع 4»؛ وقد يفيد الخفض الجزئي أيضًا.',
-    'dry_january.evidence.safety':
-        'تحذير بالغ الأهمية: عند اضطراب استخدام الكحول، ينطوي الامتناع المفاجئ دون إشراف على خطر أزمة انسحاب؛ وتلزم مراقبة طبية. ينبغي إحالة أصحاب درجة AUDIT ≥15 إلى مختص سريري.',
     'dry_january.item.0.detail': 'سجّل التاريخ',
     'dry_january.item.0.name': 'البداية',
     'dry_january.item.1.detail': 'ضع علامة عليه وابنِ سلسلة الاستمرار',
     'dry_january.item.1.name': 'كل يوم بلا كحول',
-    'dry_january.item.2.detail': 'تحسينات قرب الأسبوع 4',
+    'dry_january.item.2.detail': 'سجّل تاريخ الانتهاء',
     'dry_january.item.2.name': 'أكمل 28 يومًا',
-    'dry_january.rationale':
-        'يحسّن شهر من الامتناع مقاومة الإنسولين وإنزيمات الكبد وضغط الدم؛ ويشرب معظم الأشخاص أقل حتى بعد 6 أشهر.',
-    'dry_january.subtitle': '28 يومًا أو أكثر دون كحول · إعادة ضبط بيولوجية',
+    'dry_january.item.3.detail':
+        'تحذير بالغ الأهمية: عند اضطراب استخدام الكحول، ينطوي الامتناع المفاجئ دون إشراف على خطر أزمة انسحاب؛ وتلزم مراقبة طبية. ينبغي إحالة أصحاب درجة AUDIT ≥15 إلى مختص سريري.',
+    'dry_january.item.3.name': 'تنبيه',
+    'dry_january.rationale': 'التوقف لمدة شهر فرصة لملاحظة عاداتك في الشرب.',
+    'dry_january.subtitle': '28 يومًا أو أكثر دون كحول',
     'dry_january.title': 'امتناع مؤقت (Dry January)',
     'earmark_partition.citation.0.finding':
         'تجربة ميدانية عشوائية على عمّال منخفضي الدخل: زادت تسمية المال وتقسيمه إلى مظروفين الادخار بنحو 72% مقارنة بمظروف واحد.',
@@ -13457,15 +12974,9 @@ const Map<String, Map<String, String>> _catalogLocales = {
         'قد تجعل المظاريف أو الحسابات المنفصلة حدود كل فئة أوضح. ويختلف أثر ذلك على الإنفاق؛ ويمكن أيضًا استخدام نظام مظاريف رقمي.',
     'envelope.subtitle': 'انضباط نقدي تقليدي',
     'envelope.title': 'طريقة المظاريف',
-    'ergonomic_setup.citation.0.finding':
-        '24 تجربة عشوائية: قلّلت تدخلات بيئة العمل متعددة المكونات ألم الرقبة (OR 0.59)؛ والأثر صغير، دون تحسن ملحوظ في العجز الوظيفي.',
     'ergonomic_setup.description':
         'الحافة العلوية للشاشة بمستوى العين أو أدنى قليلًا، وعلى بُعد 50-70 cm؛ المرفقان بزاوية نحو 90° والرسغان بوضع محايد؛ كرسي بدعم قطني والوركان بزاوية نحو 90-100°. اجمع ذلك مع التمارين.',
     'ergonomic_setup.duration': 'إعداد مرة واحدة وصيانة مستمرة',
-    'ergonomic_setup.evidence.caveat':
-        'تأتي المقاييس المحددة (ارتفاع الشاشة وزاوية المرفق) من توافق الخبراء والنمذجة الميكانيكية الحيوية لا من تجارب عشوائية؛ وتحدّ الفروق التشريحية من الوصفة الموحدة. وملاءمة بيئة العمل دون تمارين أقل فاعلية للألم.',
-    'ergonomic_setup.evidence.safety':
-        'ينبغي لمن لديهم حالة في الفقرات العنقية استشارة اختصاصي علاج طبيعي قبل تغييرات كبيرة في محطة العمل.',
     'ergonomic_setup.item.0.detail':
         'الحافة العلوية بمستوى العين، وعلى بُعد 50-70 cm',
     'ergonomic_setup.item.0.name': 'الشاشة',
@@ -13473,14 +12984,14 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'ergonomic_setup.item.1.name': 'المرفق/الرسغ',
     'ergonomic_setup.item.2.detail': 'دعم قطني، والوركان بزاوية نحو 90-100°',
     'ergonomic_setup.item.2.name': 'الكرسي',
-    'ergonomic_setup.rationale':
-        'تقلّل تهيئة بيئة العمل متعددة المكونات ألم الرقبة؛ وتستند مقاييس الزوايا والمسافات المحددة إلى توافق الخبراء والنمذجة الميكانيكية الحيوية.',
+    'ergonomic_setup.item.3.detail':
+        'ينبغي لمن لديهم حالة في الفقرات العنقية استشارة اختصاصي علاج طبيعي قبل تغييرات كبيرة في محطة العمل.',
+    'ergonomic_setup.item.3.name': 'تنبيه',
+    'ergonomic_setup.rationale': 'القياسات نقطة بداية؛ عدّلها بما يريحك.',
     'ergonomic_setup.subtitle': 'الشاشة والمرفق والمعصم والكرسي',
     'ergonomic_setup.title': 'محطة عمل مريحة',
     'evening_routine_45.citation.0.finding':
         'قلّل الاستحمام بماء ساخن بدرجة 40-42.5°C قبل النوم بنحو 90 دقيقة زمن الاستغراق في النوم بمتوسط يقارب 36% (17 دراسة).',
-    'evening_routine_45.citation.1.finding':
-        'انتظام النوم مؤشر تنبؤ بالوفيات أقوى من مدة النوم (60,977 شخصًا، UK Biobank).',
     'evening_routine_45.description':
         'روتين يبدأ قبل النوم بـ 90 دقيقة. تُطفأ الشاشات، وتُخفَّض الإضاءة، وتنخفض الحرارة، ويهدأ الذهن.',
     'evening_routine_45.duration': 'مستمر',
@@ -13567,7 +13078,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'expense_journal.subtitle': 'تسجيل يدوي · وعي',
     'expense_journal.title': 'سجل المصروفات اليدوي',
     'fermented_foods.citation.0.finding':
-        'تجربة عشوائية 10 أسابيع (n=36): زادت حمية غنية بالمخمّرات تنوع ألفا للميكروبيوتا وخفّضت 19 سيتوكينًا التهابيًا.',
+        'تجربة عشوائية لمدة 10 أسابيع (n=36): ازداد تنوع ألفا للميكروبيوتا.',
     'fermented_foods.description':
         'تناول 1-6 حصص من الأغذية المخمّرة يوميًا (زبادي وكفير وكيمتشي ومخلل ملفوف وكومبوتشا). التنوع أهم من الإكثار من منتج واحد.',
     'fermented_foods.duration': 'يومي',
@@ -13582,7 +13093,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'fermented_foods.item.2.detail': 'ابدأ تدريجيًا',
     'fermented_foods.item.2.name': '1-6 حصص يوميًا',
     'fermented_foods.rationale':
-        'زادت حمية غنية بالمخمّرات تنوع الميكروبيوم وخفّضت مؤشرات الالتهاب في تجربة صغيرة؛ لكن النتيجة لم تُؤكَّد مستقلًا بعد.',
+        'في تجربة صغيرة ازداد تنوع الميكروبيوم؛ ولم تُؤكَّد النتيجة بشكل مستقل بعد.',
     'fermented_foods.subtitle': 'الزبادي/الكفير/الكيمتشي · مزارع حية',
     'fermented_foods.title': 'تنوّع الأطعمة المخمّرة',
     'feynman.citation.0.finding':
@@ -13691,8 +13202,6 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'full_body_3x.subtitle': 'ملائم لضيق الوقت',
     'full_body_3x.title': 'الجسم بالكامل (ثلاثة أيام)',
     'gratitude_3.citation.0.finding':
-        '9 تجارب عشوائية: تقلّل 6 جلسات أو أكثر من ممارسة الامتنان أعراض الضغط والاكتئاب (لا أثر دون 4 جلسات).',
-    'gratitude_3.citation.1.finding':
         'تزيد يوميات الامتنان المنتظمة المشاعر الإيجابية؛ وتبقى الآثار الجسدية أضعف.',
     'gratitude_3.description':
         'اكتب كل ليلة 3 أمور تمتن لها. كن محددًا؛ لا تقل «عائلتي» بل «ابتسامة أمي على العشاء». التفاصيل تعني كثافة عاطفية.',
@@ -13711,7 +13220,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'gratitude_3.item.2.name': '3. أمر يخصك',
     'gratitude_3.item.2.note': 'لاحظ ما تعتبره أمرًا مسلّمًا به.',
     'gratitude_3.rationale':
-        'Sonja Lyubomirsky (The How of Happiness):6 أسابيع من الممارسة ← زيادة السعادة 25%. دراسات Robert Emmons في UC Davis: انخفاض سريري في الاكتئاب والقلق.',
+        'Sonja Lyubomirsky (The How of Happiness):6 أسابيع من الممارسة ← زيادة السعادة 25%.',
     'gratitude_3.subtitle': 'تقليدية · خمس دقائق · قائمة على الأدلة',
     'gratitude_3.title': 'ممارسة ثلاثة أوجه للامتنان',
     'immunity.description':
@@ -13742,8 +13251,6 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'interleaving.subtitle': 'نوّع بدل دراسة موضوع واحد متواصلًا',
     'interleaving.title': 'التداخل — تدريب مختلط',
     'intermittent_fasting.citation.0.finding':
-        '41 تجربة عشوائية (2,287 شخصًا): قلّل الأكل المبكر المقيد بزمن الوزن والإنسولين الصائم أكثر من النافذة المتأخرة (يقين مرتفع).',
-    'intermittent_fasting.citation.1.finding':
         '9 تجارب عشوائية: قلّل TRE الوزن بمقدار-1.28 kg والكتلة الدهنية-0.72 kg؛ دون أثر دال في الغلوكوز الصائم.',
     'intermittent_fasting.description':
         'أشيع بروتوكول للصيام المتقطع IF. عادةً نافذة أكل 13:00-21:00. تخطَّ الفطور وابدأ بعد الظهر. صباحًا ماء أو قهوة أو شاي فقط.',
@@ -13761,7 +13268,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'intermittent_fasting.item.3.detail': 'آخر وجبة؛ غنية بالكربوهيدرات',
     'intermittent_fasting.item.3.name': '20:30',
     'intermittent_fasting.rationale':
-        'أبحاث Krista Varady: فائدة إضافية قليلة بعد ضبط السعرات، لكن يتحسّن ضبط الشهية وحساسية الإنسولين. يسهل دمجه في الحياة الاجتماعية. ينبغي أن تشمل النافذة تمرينك.',
+        'يسهل دمجه في الحياة الاجتماعية. ينبغي أن تشمل النافذة تمرينك.',
     'intermittent_fasting.subtitle': 'صيام 16 ساعة · نافذة طعام لثماني ساعات',
     'intermittent_fasting.title': 'الصيام المتقطع (16/8)',
     'interval_runner.citation.0.finding':
@@ -13803,7 +13310,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'keto.evidence.caveat':
         'الأدلة غالبًا قصيرة إلى متوسطة الأمد (أسابيع إلى 24 شهرًا)؛ ولا تكفي بيانات 5 سنوات أو أكثر للنتائج الحاسمة (النوبات القلبية/الوفاة)، وجودة GRADE منخفضة أو منخفضة جدًا لمعظم النتائج. يختلف أثر LDL بين الأشخاص؛ فالمراقبة الفردية للدهون ضرورية. لم تثبت أفضليتها الطويلة على حميات المتوسط أو قليلة الكربوهيدرات المتوازنة؛ وتعتمد الفائدة بدرجة كبيرة على خسارة الوزن والالتزام.',
     'keto.evidence.safety':
-        'لا تبدأ دون استشارة طبيب: السكري النوع 1 (الحماض الكيتوني)، ومستخدمو مثبطات SGLT2 أو الإنسولين أو السلفونيل يوريا (حماض كيتوني بسكر طبيعي؛ يضبط الطبيب الجرعة)، والحمل والرضاعة، والتهاب البنكرياس الحاد، ومرض الكبد أو الكلى المتقدم، وفرط كوليسترول الدم العائلي، وتاريخ اضطراب الأكل. افحص الدهون عند البدء وبعد 8-12 أسبوعًا؛ وأكثر من الماء لحصوات الكلى (نحو 5.9%)؛ وانتبه لنقص الألياف والبوتاسيوم والمغنيسيوم وفيتامين D. قد تتغير جرعات أدوية السكري النوع 2 سريعًا؛ فلا تُطبَّق ذاتيًا.',
+        'لا تبدأ دون استشارة طبيب: السكري النوع 1 (الحماض الكيتوني)، ومستخدمو مثبطات SGLT2 أو الإنسولين أو السلفونيل يوريا (حماض كيتوني بسكر طبيعي؛ يضبط الطبيب الجرعة)، والحمل والرضاعة، والتهاب البنكرياس الحاد، ومرض الكبد أو الكلى المتقدم، وفرط كوليسترول الدم العائلي، وتاريخ اضطراب الأكل. قد تتغير جرعات أدوية السكري النوع 2 سريعًا؛ فلا تُطبَّق ذاتيًا.',
     'keto.item.0.detail': 'أفوكادو وزيت زيتون ومكسرات',
     'keto.item.0.name': 'دهون 70%',
     'keto.item.1.detail': 'لحم وسمك وبيض',
@@ -13867,7 +13374,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'loving_kindness.item.4.detail': '3-5 دقائق',
     'loving_kindness.item.4.name': '5. جميع الكائنات',
     'loving_kindness.rationale':
-        'Loving-Kindness Lab لدى Barbara Fredrickson:7 أسابيع من الممارسة ← ارتفاع المشاعر الإيجابية 32%، وتحسن نشاط المبهم، وتقوّي الروابط الاجتماعية. بروتوكول سريري مساعد للاكتئاب.',
+        'Loving-Kindness Lab لدى Barbara Fredrickson:7 أسابيع من الممارسة ← ارتفاع المشاعر الإيجابية 32%، وتحسن نشاط المبهم، وتقوّي الروابط الاجتماعية.',
     'loving_kindness.subtitle': 'التعاطف والرفق بالذات',
     'loving_kindness.title': 'المحبّة واللطف (ميتا)',
     'luteal_hrv_rest.citation.0.finding':
@@ -13913,7 +13420,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'maintain_diet.evidence.caveat':
         'أعطِ الأولوية لمجموع البروتين اليومي؛ وأهمية توزيعه بين الوجبات (متساويًا أو غير متساوٍ) ما زالت موضع نقاش في الأدبيات.',
     'maintain_diet.evidence.safety':
-        'في مرض الكلى المزمن، ينبغي تقييد البروتين إلى 0.6-0.8 g/kg (بإشراف الطبيب).',
+        'إن كنت مصابًا بمرض في الكلى، فحدّد كمية البروتين مع طبيبك.',
     'maintain_diet.item.0.detail': 'TDEE (مثل 2500 kcal)',
     'maintain_diet.item.0.name': 'السعرات الحرارية',
     'maintain_diet.item.1.detail': '2.0 g/kg',
@@ -13926,15 +13433,9 @@ const Map<String, Map<String, String>> _catalogLocales = {
         'التنشيف والتضخيم المستمران مرهقان. تنجح إعادة تشكيل الجسم خاصة للمبتدئين والعائدين للرياضة أو الرياضيات. أداء ثابت وتوازن هرموني.',
     'maintain_diet.subtitle': 'توازن TDEE · الأداء والصحة',
     'maintain_diet.title': 'الحفاظ — ثبّت قوامك',
-    'mediterranean.citation.0.finding':
-        '238 تجربة عشوائية و 18 تحليلًا تلويًا: خفّضت حمية البحر المتوسط وفيات القلب والأوعية بنسبة 10-67%.',
-    'mediterranean.citation.1.finding':
-        '76 دراسة (2.23 مليون شخص): خفّض النمط الصحي المائل للنباتات خطر السكري النوع 2 بنسبة 21%، وأمراض القلب والأوعية 15%، والوفيات 16%.',
     'mediterranean.description':
         'زيت الزيتون والسمك والخضروات والحبوب الكاملة والمكسرات والبقول. لحم أحمر 1-2 مرة أسبوعيًا. نبيذ باعتدال (اختياري). سكر بأدنى حد.',
     'mediterranean.duration': 'نمط الحياة',
-    'mediterranean.evidence.caveat':
-        'رغم أنها النمط الغذائي الأقوى دليلًا، فإن 84% من التحليلات التلوية منخفضة أو منخفضة جدًا الجودة (Hareer 2024)، والبيانات رصدية غالبًا؛ لذا ينبغي تفسير السببية بحذر.',
     'mediterranean.item.0.detail': 'المصدر الأساسي اليومي للدهون',
     'mediterranean.item.0.name': 'زيت الزيتون',
     'mediterranean.item.1.detail': '2-3 مرات أسبوعيًا (سلمون وسردين)',
@@ -13950,8 +13451,8 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'mediterranean.item.6.detail': '1-2 مرة أسبوعيًا كحد أقصى',
     'mediterranean.item.6.name': 'اللحم الأحمر',
     'mediterranean.rationale':
-        'دراسة PREDIMED (n=7447): انخفاض النوبات القلبية 30%. Lancet 2021: خطر ألزهايمر أقل 33%. أقوى الأدلة السريرية بين حميات إطالة العمر.',
-    'mediterranean.subtitle': 'مدعومة سريريًا · القلب وطول العمر',
+        'نمط غذائي متنوع يعتمد على أطعمة يومية يسهل العثور عليها.',
+    'mediterranean.subtitle': 'زيت الزيتون · السمك · الخضار · الحبوب الكاملة',
     'mediterranean.title': 'حمية البحر الأبيض المتوسط',
     'menstrual_iron.description':
         'حذفنا هذا القالب لأنه كان يحتوي على نصائح صحية. تبقى الروتينات التي أنشأتها سابقًا كما هي.',
@@ -13960,11 +13461,9 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'menstrual_iron.subtitle': 'لم يعد هذا القالب في القائمة',
     'menstrual_iron.title': 'قالب محذوف',
     'mict_cardio.citation.0.finding':
-        '25 دراسة: لـMICT وHIIT أثر مشابه في جودة الحياة والصحة النفسية؛ والتزام كليهما أكثر من 70%.',
-    'mict_cardio.citation.1.finding':
         'WHO: يُنصح بـ 150-300 دقيقة أسبوعيًا من النشاط الهوائي المعتدل.',
     'mict_cardio.description':
-        '3-5 أيام أسبوعيًا،30-60 دقيقة متواصلة معتدلة (60-75% من أقصى نبض) من المشي السريع أو السباحة أو الدراجة. يناسب من لا يتحملون HIIT والتأهيل القلبي.',
+        '3-5 أيام أسبوعيًا،30-60 دقيقة متواصلة معتدلة (60-75% من أقصى نبض) من المشي السريع أو السباحة أو الدراجة.',
     'mict_cardio.duration': '3–5 جلسات أسبوعيًا، كل منها 30–60 دقيقة',
     'mict_cardio.evidence.caveat':
         'زيادة VO2max لكل وحدة زمن أقل من HIIT؛ وقد يكون HIIT أكفأ لضيق الوقت.',
@@ -13976,13 +13475,10 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'mict_cardio.item.1.name': 'المدة',
     'mict_cardio.item.2.detail': '3-5 أيام أسبوعيًا',
     'mict_cardio.item.2.name': 'التكرار',
-    'mict_cardio.rationale':
-        'يوفّر التمرين المعتدل المتواصل فائدة مشابهة لـHIIT لجودة الحياة والصحة النفسية، مع التزام مرتفع.',
-    'mict_cardio.subtitle': 'بديل HIIT · ملائم للقلب',
+    'mict_cardio.rationale': 'هدف حركة يسهل إدخاله في الحياة اليومية.',
+    'mict_cardio.subtitle': 'بديل HIIT',
     'mict_cardio.title': 'تمارين قلب مستمرة متوسطة الشدة (MICT)',
     'mindfulness_10day.citation.0.finding':
-        '29 تجربة عشوائية: يقلّل MBSR القلق (SMD -0.29) والاكتئاب (-0.32) والضغط المدرك (-0.41).',
-    'mindfulness_10day.citation.1.finding':
         'يقلّل التأمل الكورتيزول بدرجة متوسطة؛ ويتضح الأثر لدى الفئات عالية الضغط.',
     'mindfulness_10day.description':
         '10 أيام ×10 دقائق. وعي موجّه كل يوم. ابدأ بالوعي بالتنفس ووسّعه يومًا بعد يوم.',
@@ -14003,13 +13499,9 @@ const Map<String, Map<String, String>> _catalogLocales = {
         'Andy Puddicombe (مؤسس Headspace):10×10 هي العتبة الأدنى لبدء التأمل. تظهر تغيرات دماغية في fMRI بعد 8 أسابيع (Sara Lazar، Harvard).10 أيام لتحفيز البداية.',
     'mindfulness_10day.subtitle': 'بداية بأسلوب Headspace',
     'mindfulness_10day.title': 'اليقظة الذهنية في عشرة أيام',
-    'miracle_morning.citation.0.finding':
-        'من مكوّناتها، يحقّق التأمل تحسّنًا متوسطًا للقلق والاكتئاب والألم (47 تجربة عشوائية).',
     'miracle_morning.description':
         'ست عادات (SAVERS): الصمت والتأكيدات والتصوّر والتمرين والقراءة والكتابة. عشر دقائق لكل منها؛ ومجموع الصباح 60 دقيقة.',
     'miracle_morning.duration': 'تحدّي 30 يومًا',
-    'miracle_morning.evidence.caveat':
-        'لكل مكوّن من SAVERS، كالتأمل والتمرين والكتابة، أدلته الفردية؛ لكن لا توجد تجربة عشوائية تختبر حزمة «Miracle Morning» نفسها. الانسحاب من الروتينات الصباحية المكثفة مرتفع.',
     'miracle_morning.item.0.detail': 'عشر دقائق تأمل/صمت',
     'miracle_morning.item.0.name': 'S — الصمت',
     'miracle_morning.item.1.detail': 'عشر دقائق تأكيدات إيجابية',
@@ -14027,8 +13519,6 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'miracle_morning.subtitle': 'Hal Elrod · روتين صباحي لستين دقيقة',
     'miracle_morning.title': 'الصباح المعجزة (Miracle Morning · SAVERS)',
     'morning_meditation_10.citation.0.finding':
-        '47 تجربة عشوائية (n=3,515): تحسّن برامج اليقظة القلق (SMD 0.38) والاكتئاب (0.30) والألم (0.33).',
-    'morning_meditation_10.citation.1.finding':
         'وتيرة الممارسة مؤشر تنبؤ بالفائدة أقوى بنحو 2× من طول الجلسة.',
     'morning_meditation_10.description':
         '10 دقائق فور النهوض من الفراش.5 دقائق للوعي بالتنفس +3 دقائق لنيّات اليوم +دقيقتان للامتنان.',
@@ -14046,14 +13536,12 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'morning_meditation_10.subtitle': 'للتهيؤ لليوم',
     'morning_meditation_10.title': 'تأمل صباحي — عشر دقائق',
     'morning_pages.citation.0.finding':
-        'للكتابة التعبيرية أثر متوسط إلى كبير في عينات الصدمة واضطراب ما بعد الصدمة؛ وأثر صغير في عموم السكان.',
-    'morning_pages.citation.1.finding':
         '42 تجربة عشوائية: لم يُرصد أثر دال لدى عموم الأصحاء؛ وأثر صغير جدًا فقط في العينات السريرية.',
     'morning_pages.description':
         '3 صفحات بخط اليد فور الاستيقاظ. دون تصفية أو توقف أو تعديل. تصفّي العقل الباطن.',
     'morning_pages.duration': 'من 20 إلى 30 دقيقة',
     'morning_pages.evidence.caveat':
-        'الأثر لدى الأصحاء ضعيف وغير متسق؛ وتظهر الفائدة الفعلية في سياق الضغط المزمن أو ما بعد الصدمة. الانزعاج العاطفي العابر أول يوم أو يومين طبيعي.',
+        'الانزعاج العاطفي العابر أول يوم أو يومين طبيعي.',
     'morning_pages.evidence.safety':
         'ينبغي ممارستها تحت إشراف مختص سريري عند اضطراب ما بعد الصدمة النشط أو الاكتئاب الشديد أو الصدمة المستمرة.',
     'morning_pages.item.0.detail': 'قبل النهوض من الفراش أو بعده مباشرة',
@@ -14211,50 +13699,30 @@ const Map<String, Map<String, String>> _catalogLocales = {
         'The Automatic Millionaire (David Bach): «لن تنفق مالًا لا تراه». قد تساعد التحويلات التلقائية على الادخار بانتظام؛ لكنها لا تضمن عوائد أفضل من أساليب الاستثمار الأخرى.',
     'pay_yourself_first.subtitle': 'David Bach · الادخار التلقائي',
     'pay_yourself_first.title': 'ادفع لنفسك أولًا',
-    'perimenopause_cbti.citation.0.finding':
-        'تجربة عشوائية n=106: مع CBT-I عبر الهاتف، انخفض ISI بمقدار 9.9 نقطة؛ وبلغ 70-84% نطاق غياب الأرق. لم تتغير وتيرة الهبّات الساخنة.',
     'perimenopause_cbti.description':
-        'لمشكلات النوم في مرحلة ما قبل انقطاع الطمث (خاصة النوم المتقطع بسبب الهبّات الساخنة)، طبّقي بروتوكول النوم السلوكي المعرفي: وقت استيقاظ ثابت، والاستلقاء عند النعاس فقط، ومغادرة الفراش عند عدم النوم خلال 20 دقيقة، وتقليص وقت الفراش لوقت النوم الفعلي. تتبّعي بمفكرة للنوم والهبّات الساخنة.',
-    'perimenopause_cbti.duration': 'من ستة إلى ثمانية أسابيع',
-    'perimenopause_cbti.evidence.caveat':
-        'تجربة MsFLASH أحادية المركز؛ يحسّن CBT-I النوم لا وتيرة الهبّات الساخنة. قد يلزم برنامج منظم أو مدعوم بمعالج لأفضل نتيجة.',
-    'perimenopause_cbti.evidence.safety':
-        'قد يزيد تقييد النوم النعاس نهارًا؛ توخّي الحذر عند القيادة. راجعي طبيبًا عند أعراض وعائية حركية شديدة أو مقاومة للعلاج، أو فقدان وزن مع تعرّق ليلي، أو نزيف غير منتظم أو متكرر؛ قد يكون العلاج الهرموني لانقطاع الطمث خيارًا، فناقشيه مع طبيبك.',
-    'perimenopause_cbti.item.0.detail': 'بما في ذلك عطلة نهاية الأسبوع',
-    'perimenopause_cbti.item.0.name': 'وقت استيقاظ ثابت',
-    'perimenopause_cbti.item.1.detail': 'قاعدة 20 دقيقة',
-    'perimenopause_cbti.item.1.name': 'غادري الفراش إن لم تشعري بالنعاس',
-    'perimenopause_cbti.item.1.note':
-        'اربطي الفراش بالنوم وحده (ضبط المثيرات).',
-    'perimenopause_cbti.item.2.detail': 'ملاحظة قصيرة يوميًا',
-    'perimenopause_cbti.item.2.name': 'مفكرة النوم والهبّات الساخنة',
+        'حذفنا هذا القالب لأنه كان يحتوي على نصائح صحية. تبقى الروتينات التي أنشأتها سابقًا كما هي.',
     'perimenopause_cbti.rationale':
-        'تجربة MsFLASH العشوائية: خفّض CBT-I شدة الأرق بوضوح لدى النساء في مرحلة ما قبل انقطاع الطمث وبعدها مع هبّات ساخنة (ISI -9.9 نقطة؛ بلغ 70-84% نطاق «لا أرق»). يحسّن النوم وأثر الأعراض في الحياة، لا وتيرة الهبّات الساخنة.',
-    'perimenopause_cbti.subtitle': 'تقييد النوم والتحكّم في المثيرات',
-    'perimenopause_cbti.title': 'CBT-I لنوم مرحلة ما قبل انقطاع الطمث',
-    'perimenopause_resistance.citation.0.finding':
-        '17 تجربة عشوائية (690 شخصًا): زادت مقاومة≥70% 1RM،3× أسبوعيًا لمدة≥48 أسبوعًا كثافة الفقرات القطنية والفخذ والورك بوضوح (ES 0.30-0.89).',
+        'إذا كانت لديك أسئلة عن صحتك، فاستشر طبيبك أو الصيدلي.',
+    'perimenopause_cbti.subtitle': 'لم يعد هذا القالب في القائمة',
+    'perimenopause_cbti.title': 'قالب محذوف',
     'perimenopause_resistance.description':
-        'للحفاظ على كتلة العضلات وكثافة العظام قبل انقطاع الطمث أو بعده، مارسي مقاومة متدرجة 2-3 مرات أسبوعيًا بأحمال≥70% 1RM تستهدف جميع المجموعات الرئيسية. استمري 48 أسبوعًا على الأقل؛ وادعميها ببروتين 1.2-1.6 g/kg يوميًا.',
+        'تمارين مقاومة تدريجية 2-3 مرات أسبوعيًا بحمل ≥70% من 1RM لكل المجموعات العضلية الكبرى. استمر 48 أسبوعًا على الأقل، مع 1.2-1.6 g/kg من البروتين يوميًا.',
     'perimenopause_resistance.duration': 'مرتان إلى ثلاث × 48 أسبوعًا فأكثر',
-    'perimenopause_resistance.evidence.caveat':
-        'معظم الأدلة لنساء بعد انقطاع الطمث؛ وتجارب ما قبله أندر. مع هشاشة العظام أو مشكلات المفاصل، ابدئي بشدة أقل.',
-    'perimenopause_resistance.evidence.safety':
-        'مع هشاشة عظام غير مشخّصة أو اشتباه هشاشة بنيوية، أجري فحص DEXA قبل البدء بـ≥70% 1RM. ومع ضغط غير مضبوط أو مرض قلبي، يجب تكييف البرنامج بإشراف طبي.',
     'perimenopause_resistance.item.0.detail': '≥70% 1RM، زيادة متدرجة',
     'perimenopause_resistance.item.0.name': 'الحمل',
     'perimenopause_resistance.item.1.detail':
         '2-3 أيام أسبوعيًا ·جميع المجموعات الرئيسية',
     'perimenopause_resistance.item.1.name': 'التكرار',
-    'perimenopause_resistance.item.2.detail':
-        '48 أسبوعًا على الأقل (تكيّف العظم بطيء)',
+    'perimenopause_resistance.item.2.detail': '48 أسبوعًا على الأقل',
     'perimenopause_resistance.item.2.name': 'المدة',
     'perimenopause_resistance.item.3.detail': '1.2-1.6 g/kg بروتين يوميًا',
     'perimenopause_resistance.item.3.name': 'الدعم',
+    'perimenopause_resistance.item.4.detail':
+        'مع هشاشة عظام غير مشخّصة أو اشتباه هشاشة بنيوية، أجري فحص DEXA قبل البدء بـ≥70% 1RM. ومع ضغط غير مضبوط أو مرض قلبي، يجب تكييف البرنامج بإشراف طبي.',
+    'perimenopause_resistance.item.4.name': 'تنبيه',
     'perimenopause_resistance.rationale':
-        'يسرّع انخفاض الإستروجين فقدان العظام؛ وتزيد المقاومة الصعبة كفاية (≥70% 1RM) كثافة المعادن وتبطئ فقدان العضلات.',
-    'perimenopause_resistance.subtitle':
-        'حماية العضلات والعظام · مرتان إلى ثلاث أسبوعيًا',
+        'هدف حركة يسهل إدخاله في الحياة اليومية.',
+    'perimenopause_resistance.subtitle': 'قوة تدريجية · 2-3× أسبوعيًا',
     'perimenopause_resistance.title': 'تمارين المقاومة قبل انقطاع الطمث',
     'period_ginger.description':
         'حذفنا هذا القالب لأنه كان يحتوي على نصائح صحية. تبقى الروتينات التي أنشأتها سابقًا كما هي.',
@@ -14336,25 +13804,12 @@ const Map<String, Map<String, String>> _catalogLocales = {
         'لدى ذوي التنوع النباتي العالي تنوع أعلى لميكروبيوم الأمعاء؛ والتنوع أهم من الإكثار من طعام واحد.',
     'plant_variety_30.subtitle': 'تنوّع الميكروبيوم',
     'plant_variety_30.title': '30 نوعًا نباتيًا مختلفًا أسبوعيًا',
-    'pms_aerobic.citation.0.finding':
-        'تحليل تلوي لـ 7 تجارب عشوائية (n=265): قلّل التمرين درجة PMS العامة (SMD -1.08). لكن 87% عالية خطر التحيّز، وI²=87%.',
     'pms_aerobic.description':
-        'مارسي 30 دقيقة من النشاط الهوائي المعتدل (مشي سريع أو جري خفيف أو سباحة أو دراجة)3-5 أيام أسبوعيًا، واستمري به روتينًا طوال الدورة. في أيام ما قبل الحيض (الطور الأصفري)، سجّلي درجة المزاج والأعراض الجسدية مع التمرين.',
-    'pms_aerobic.duration': 'مستمر (3–5 مرات أسبوعيًا)',
-    'pms_aerobic.evidence.caveat':
-        'حُدِّد المستوى صراحةً بأنه تجربة عشوائية RCT: رغم أن الدليل من مراجعة منهجية، فإن 87% من الدراسات عالية خطر التحيّز والتغاير عالٍ جدًا (I²=87%)؛ وقد يكون الأثر الفعلي أصغر.',
-    'pms_aerobic.evidence.safety':
-        'مع اضطراب مزاج شديد أو أعراض PMDD تعيق الوظائف (اكتئاب شديد أو أفكار انتحارية)، لا تكفي التمارين وحدها؛ راجعي طبيبًا. قد تغيّر موانع الحمل الهرمونية PMS/PMDD.',
-    'pms_aerobic.item.0.detail': '30 دقيقة بشدة معتدلة',
-    'pms_aerobic.item.0.name': '3-5 أيام أسبوعيًا',
-    'pms_aerobic.item.1.detail': 'ليس الطور الأصفري فقط',
-    'pms_aerobic.item.1.name': 'طوال الدورة',
-    'pms_aerobic.item.2.detail': 'المزاج في أيام الطور الأصفري',
-    'pms_aerobic.item.2.name': 'سجّلي العَرَض',
+        'حذفنا هذا القالب لأنه كان يحتوي على نصائح صحية. تبقى الروتينات التي أنشأتها سابقًا كما هي.',
     'pms_aerobic.rationale':
-        'تقلّل التمارين الهوائية المنتظمة العبء الإجمالي لأعراض PMS (النفسية والجسدية والسلوكية) مقابل مجموعات الضبط. ملاحظة صريحة: معظم الدراسات عالية خطر التحيّز ومتغايرة؛ فقد يُبالَغ بالأثر، لكنه يظل تدخلًا منخفض الخطر يفيد الصحة العامة.',
-    'pms_aerobic.subtitle': 'ثلاثة إلى خمسة أيام أسبوعيًا · 30 دقيقة',
-    'pms_aerobic.title': 'تمارين هوائية لمتلازمة ما قبل الحيض',
+        'إذا كانت لديك أسئلة عن صحتك، فاستشر طبيبك أو الصيدلي.',
+    'pms_aerobic.subtitle': 'لم يعد هذا القالب في القائمة',
+    'pms_aerobic.title': 'قالب محذوف',
     'pms_calcium.description':
         'حذفنا هذا القالب لأنه كان يحتوي على نصائح صحية. تبقى الروتينات التي أنشأتها سابقًا كما هي.',
     'pms_calcium.rationale':
@@ -14584,42 +14039,34 @@ const Map<String, Map<String, String>> _catalogLocales = {
         'تجربة بقالة عبر الإنترنت: خفّض إعداد قائمة مسبقة متوسط الإنفاق والمشتريات غير المخطّطة. تحوّل القائمة التسوّق إلى خطة عمل محدّدة (نية تنفيذ)، فتقلّل التشتّت الآني.',
     'shopping_list_first.subtitle': 'تقليل الشراء الاندفاعي',
     'shopping_list_first.title': 'القائمة أولًا، ثم التسوّق',
-    'sit_stand_desk.citation.0.finding':
-        '24 تجربة عشوائية (n=4,086): قلّلت تدخلات ملاءمة بيئة العمل ألم أسفل الظهر (OR 0.53) وأعلاه (0.61) والرقبة (0.59)؛ وكانت أحجام الأثر صغيرة.',
     'sit_stand_desk.description':
         'باستخدام مكتب الجلوس والوقوف فعليًا، قلّل جلوسك اليومي بنحو 68-88 دقيقة. ادعم المكتب بتذكيرات سلوكية ليستمر أثره.',
     'sit_stand_desk.duration': 'مستمر',
-    'sit_stand_desk.evidence.caveat':
-        'دون تذكيرات سلوكية، لا تُحدث مكاتب الجلوس والوقوف خفضًا مستدامًا لمدة الجلوس. أحجام الأثر صغيرة (OR ~0.5-0.6)؛ ومتابعة معظم التجارب أقل من 6 أشهر.',
-    'sit_stand_desk.evidence.safety':
-        'الوقوف الثابت لفترات طويلة ينطوي أيضًا على خطر إرهاق الأطراف السفلية والدوالي؛ ولا يحل محل النشاط البدني العام.',
     'sit_stand_desk.item.0.detail': 'بدّل على مدار اليوم',
     'sit_stand_desk.item.0.name': 'ناوب بين الجلوس والوقوف',
     'sit_stand_desk.item.1.detail': 'المكتب وحده لا يكفي',
     'sit_stand_desk.item.1.name': 'اضبط تذكيرات',
     'sit_stand_desk.item.2.detail': 'مع استراحات مشي',
     'sit_stand_desk.item.2.name': 'اجمعه مع الحركة',
-    'sit_stand_desk.rationale':
-        'تقلّل تدخلات ملاءمة بيئة العمل ألم أسفل الظهر وأعلاه والرقبة بمقدار صغير لكنه ملحوظ؛ لكن المكتب يفيد مع التذكيرات والحركة، لا بمفرده.',
-    'sit_stand_desk.subtitle': 'تقليل وقت الجلوس والألم',
+    'sit_stand_desk.item.3.detail':
+        'الوقوف الثابت لفترات طويلة ينطوي أيضًا على خطر إرهاق الأطراف السفلية والدوالي؛ ولا يحل محل النشاط البدني العام.',
+    'sit_stand_desk.item.3.name': 'تنبيه',
+    'sit_stand_desk.rationale': 'هدف حركة يسهل إدخاله في الحياة اليومية.',
+    'sit_stand_desk.subtitle': 'تقليل وقت الجلوس',
     'sit_stand_desk.title': 'مكتب قابل لتعديل الارتفاع',
-    'sitting_breaks.citation.0.finding':
-        '7 تجارب عشوائية (n=461): قلّلت استراحات المشي الخفيف الغلوكوز والإنسولين بعد الوجبات؛ وكان المشي أفضل من الوقوف.',
     'sitting_breaks.description':
-        'بعد كل 20-30 دقيقة من الجلوس المتواصل، امشِ بخطى خفيفة لمدة 2-5 دقائق. الوقوف وحده لا يكفي؛ فالمشي يقلّل الغلوكوز والإنسولين معًا.',
+        'بعد كل 20-30 دقيقة من الجلوس المتواصل، امشِ بخطى خفيفة لمدة 2-5 دقائق.',
     'sitting_breaks.duration': 'طوال يوم العمل',
-    'sitting_breaks.evidence.caveat':
-        'كانت معظم التجارب تقريبًا مخبرية ليوم واحد؛ ولم تثبت الدراسات الكبيرة الأثر السريري الطويل الأمد لهذه الوتيرة (WHO 2020: لا تكفي الأدلة لتحديد فاصل كمي للاستراحات). الفائدة أكبر لدى ذوي المخاطر الأيضية.',
-    'sitting_breaks.evidence.safety':
-        'عند انخفاض الضغط الانتصابي، انهض ببطء (خاصة كبار السن ومستخدمي أدوية الضغط). وعند خشونة الركبة أو الورك، قد تُفضَّل حركة مكيّفة بدل المشي.',
     'sitting_breaks.item.0.detail': 'تذكير كل 30 دقيقة',
     'sitting_breaks.item.0.name': 'اضبط مؤقّتًا',
     'sitting_breaks.item.1.detail': 'بخطى خفيفة',
     'sitting_breaks.item.1.name': 'امشِ2-5 دقائق',
     'sitting_breaks.item.2.detail': 'الوقوف وحده لا يكفي',
     'sitting_breaks.item.2.name': 'تحرّك',
-    'sitting_breaks.rationale':
-        'تقلّل استراحات المشي القصيرة بعد الوجبات ارتفاع سكر الدم والإنسولين؛ ويكون الأثر أوضح لدى ذوي المخاطر الأيضية.',
+    'sitting_breaks.item.3.detail':
+        'عند انخفاض الضغط الانتصابي، انهض ببطء (خاصة كبار السن ومستخدمي أدوية الضغط). وعند خشونة الركبة أو الورك، قد تُفضَّل حركة مكيّفة بدل المشي.',
+    'sitting_breaks.item.3.name': 'تنبيه',
+    'sitting_breaks.rationale': 'هدف حركة يسهل إدخاله في الحياة اليومية.',
     'sitting_breaks.subtitle': 'بعد كل 30 دقيقة جلوس · امشِ دقيقتين إلى خمس',
     'sitting_breaks.title': 'استراحة حركة كل 30 دقيقة',
     'sleep.description':
@@ -14725,7 +14172,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
         'من تأملات Marcus Aurelius: ما الذي أسأت فعله اليوم؟ وما الذي أحسنت فعله؟ وماذا تعلّمت للغد؟10 دقائق كتابةً أو استذكارًا.',
     'stoic_evening.duration': 'عشر دقائق مساءً',
     'stoic_evening.evidence.caveat':
-        'جودة الدراسات المشمولة منخفضة إلى متوسطة، ومعظم العينات جامعية؛ ويلزم تكرار منتظم لأثر مستدام. استُلهم العلاج السلوكي المعرفي الحديث CBT من ممارسة التأمل هذه.',
+        'جودة الدراسات المشمولة منخفضة إلى متوسطة، ومعظم العينات جامعية؛ ويلزم تكرار منتظم لأثر مستدام.',
     'stoic_evening.item.0.detail': 'دون أحكام، مجرد ملاحظة',
     'stoic_evening.item.0.name': '1. ما الذي أسأت فعله؟',
     'stoic_evening.item.0.note': 'ليس الشعور بالذنب، بل الانتباه.',
@@ -14734,7 +14181,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'stoic_evening.item.2.detail': 'ما تعلّمته من اليوم',
     'stoic_evening.item.2.name': '3. ماذا للغد؟',
     'stoic_evening.rationale':
-        'استخدمها الرواقيون منذ 2000 عام. نشأ العلاج السلوكي المعرفي الحديث CBT من هذه الممارسة. المعيار الذهبي للوعي بالفكر والسلوك.',
+        'استخدمها الرواقيون منذ 2000 عام. المعيار الذهبي للوعي بالفكر والسلوك.',
     'stoic_evening.subtitle': 'Marcus Aurelius · ثلاثة أسئلة',
     'stoic_evening.title': 'تأمل مسائي رواقي',
     'stronglifts_5x5.citation.0.finding':
@@ -14873,15 +14320,9 @@ const Map<String, Map<String, String>> _catalogLocales = {
         'التوازن الذهبي للتعافي والحجم. إرهاق أقل من PPL، ووتيرة ليست منخفضة كتمرين الجسم الكامل. الخيار المتوازن لمعظم الناس.',
     'upper_lower.subtitle': 'توازن القوة والتضخّم العضلي',
     'upper_lower.title': 'علوي / سفلي (أربعة أيام)',
-    'urge_surfing.citation.0.finding':
-        'تجربة عشوائية (n=286، 12 شهرًا): قلّلت الوقاية من الانتكاس القائمة على اليقظة الذهنية انتكاس استخدام المواد وأيام الشرب الكثيف (HR 0.47).',
     'urge_surfing.description':
         'حين تظهر رغبة في الشرب، سجّل الوقت والشدة (0-10) والمحفّز. بدل الاستجابة للرغبة، راقبها كموجة ستنقضي. ومع تراكم السجلات، تظهر أنماط المحفّزات.',
     'urge_surfing.duration': 'عند الحاجة',
-    'urge_surfing.evidence.caveat':
-        'في التحليل التلوي ذي الصلة، أدّى التغاير المرتفع (I²=92%) إلى تصنيف جودة منخفض وفق GRADE. أُجريت معظم التجارب على أشخاص شُخّصوا باضطراب استخدام الكحول AUD؛ ولم يثبت مباشرة الأثر السريري لتطبيق رقمي وحده.',
-    'urge_surfing.evidence.safety':
-        'عند وجود قلق أو اكتئاب مرافق، قد تكون مراقبة الرغبة وحدها مثيرة للضيق؛ يُنصح بإرشاد سريري مع الدعم الاجتماعي.',
     'urge_surfing.item.0.detail': 'لا تقمعها، بل راقبها',
     'urge_surfing.item.0.name': 'لاحظ الرغبة',
     'urge_surfing.item.1.detail': 'الوقت · الشدة (0-10) · المحفّز',
@@ -14889,8 +14330,10 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'urge_surfing.item.2.detail': 'انتظر حتى تنقضي',
     'urge_surfing.item.2.name': 'راقب الموجة',
     'urge_surfing.item.2.note': 'ترتفع الرغبة الملحّة وتهبط كالموجة.',
-    'urge_surfing.rationale':
-        'تقلّل تقنيات اليقظة الذهنية الرغبة الملحّة؛ ومراقبتها دون حكم بدل قمعها تسهّل الصمود حتى تنقضي «الموجة».',
+    'urge_surfing.item.3.detail':
+        'عند وجود قلق أو اكتئاب مرافق، قد تكون مراقبة الرغبة وحدها مثيرة للضيق؛ يُنصح بإرشاد سريري مع الدعم الاجتماعي.',
+    'urge_surfing.item.3.name': 'تنبيه',
+    'urge_surfing.rationale': 'تراقب الرغبة دون حكم بدلًا من كبتها.',
     'urge_surfing.subtitle': 'راقب الرغبة كموجة',
     'urge_surfing.title': 'ركوب موجة الرغبة — الوعي بالاشتهاء',
     'vegan.description':
@@ -14916,13 +14359,9 @@ const Map<String, Map<String, String>> _catalogLocales = {
         'تدوين ما تستخدمه يساعدك على إعطاء طبيبك والصيدلي معلومات دقيقة.',
     'vegan.subtitle': 'لما تستخدمه بالفعل',
     'vegan.title': 'قائمة مكمّلاتي كنباتي',
-    'vipassana.citation.0.finding':
-        '47 تجربة عشوائية: توفّر برامج تأمل اليقظة الذهنية تحسنًا متوسطًا في القلق والاكتئاب والألم.',
     'vipassana.description':
         'تأمل تقليدي صامت.45 دقيقة صباحًا و 45 دقيقة مساءً. دون دليل صوتي. ملاحظة خالصة لأحاسيس الجسم (Vipassana = «رؤية الأشياء كما هي»).',
     'vipassana.duration': 'مستمر (45 دقيقة × 2)',
-    'vipassana.evidence.caveat':
-        'تخص الأدلة غالبًا برامج اليقظة وMBSR؛ أما خلوات Vipassana التقليدية المكثفة (10 أيام) فدراستها المباشرة أقل. أُبلغ عن أحداث سلبية خطيرة نادرة في الأشكال المكثفة.',
     'vipassana.item.0.detail': '45 دقيقة جلوس',
     'vipassana.item.0.name': 'الصباح 06:00',
     'vipassana.item.1.detail': '45 دقيقة جلوس',
@@ -14931,6 +14370,9 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'vipassana.item.2.name': 'مهمة واحدة',
     'vipassana.item.2.note':
         'من الرأس للقدمين ومن القدمين للرأس، بملاحظة بلا أحكام.',
+    'vipassana.item.3.detail':
+        'أُبلغ عن أحداث سلبية خطيرة نادرة في الأشكال المكثفة.',
+    'vipassana.item.3.name': 'تنبيه',
     'vipassana.rationale':
         'تقنية بوذية تقليدية من Theravada. تُتعلَّم في خلوة 10 أيام، لكن الممارسة اليومية للجميع. تنمّي الاتزان؛ فيقل التفاعل الانفعالي وتزداد القدرة على التحمّل.',
     'vipassana.subtitle': 'S.N. Goenka · 45 دقيقة مرتين يوميًا',
@@ -14982,7 +14424,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'wim_hof.citation.0.finding':
         'تحليل تلوي لـ 11 دراسة: قلّل التعرض للماء البارد بدرجة≤15°C الضغط بدرجة ملحوظة عند الساعة 12 (SMD -1.00).',
     'wim_hof.description':
-        '30-40 نفسًا عميقًا سريعًا ← زفير كامل ← حبس النفس (حتى الحاجة للهواء).3-4 جولات. المناعة وتحمل البرد والطاقة.',
+        '30-40 نفسًا عميقًا سريعًا ← زفير كامل ← حبس النفس (حتى الحاجة للهواء).3-4 جولات.',
     'wim_hof.duration': 'من 10 إلى 15 دقيقة',
     'wim_hof.evidence.caveat':
         'الأدلة محدودة ببضع تجارب وعينات صغيرة (Grade B)؛ وشملت دراسة واحدة فقط من 11 مشاركات إناثًا. لا ينخفض الضغط فورًا، بل يتضح الأثر بعد نحو 12 ساعة.',
@@ -15000,7 +14442,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'wim_hof.item.3.detail': 'البروتوكول نفسه',
     'wim_hof.item.3.name': 'الجولات 2-4',
     'wim_hof.rationale':
-        'دراسات سريرية هولندية: تعديل الاستجابة المناعية (Kox et al. PNAS 2014). ضغط مضبوط ← قدرة على التحمّل. افعله في الفراش أو جالسًا فقط؛ ممنوع في الماء أو أثناء القيادة.',
+        'ضغط مضبوط ← قدرة على التحمّل. افعله في الفراش أو جالسًا فقط؛ ممنوع في الماء أو أثناء القيادة.',
     'wim_hof.subtitle': 'فرط التنفّس وحبس النفس',
     'wim_hof.title': 'طريقة Wim Hof',
     'winter_prep.description':
@@ -15051,8 +14493,6 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'zero_based.subtitle': 'YNAB · لكل دولار مهمة',
     'zero_based.title': 'الميزانية الصفرية',
     'zone2_cardio.citation.0.finding':
-        '15 دراسة أتراب (n=47,471): خفّض النشاط الهوائي المعتدل المنتظم وفيات القلب والأوعية بوضوح.',
-    'zone2_cardio.citation.1.finding':
         'مراجعة 167 مصدرًا: الفائدة من التمرين الهوائي العام؛ ولا دعم لكون مسمى «المنطقة 2» تحديدًا الأمثل للميتوكوندريا.',
     'zone2_cardio.description':
         '3-5 أيام أسبوعيًا،45-90 دقيقة مشي سريع أو ركوب دراجة أو جري خفيف بوتيرة تسمح بالكلام (60-70% من أقصى نبض). استهدف إجمالي 180-240 دقيقة أسبوعيًا.',
@@ -15076,7 +14516,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     '4_7_8_breathing.citation.0.finding':
         'La respirazione lenta con espirazione lunga aumenta l\'attività parasimpatica (vagale).',
     '4_7_8_breathing.description':
-        'Inspira 4 sec, trattieni 7 sec, espira 8 sec. 4 ripetizioni = 1 serie. A letto prima di dormire. Dr. Andrew Weil: «un tranquillante naturale per l\'ansia».',
+        'Inspira 4 sec, trattieni 7 sec, espira 8 sec. 4 ripetizioni = 1 serie. A letto prima di dormire.',
     '4_7_8_breathing.duration': '60 secondi',
     '4_7_8_breathing.evidence.caveat':
         'Il meccanismo calmante dell\'espirazione lunga è plausibile; non esiste però uno studio randomizzato indipendente che testi direttamente il protocollo specifico 4-7-8.',
@@ -15089,7 +14529,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     '4_7_8_breathing.item.3.detail': '4 volte',
     '4_7_8_breathing.item.3.name': 'Ripeti',
     '4_7_8_breathing.rationale':
-        'Un\'espirazione di 8 sec favorisce il predominio parasimpatico. Il lieve aumento di CO2 con l\'espirazione lunga accelera l\'addormentamento. Efficace dalla prima sessione per la maggior parte delle persone.',
+        'Un\'espirazione di 8 sec favorisce il predominio parasimpatico.',
     '4_7_8_breathing.subtitle': 'Per favorire il sonno · 60 secondi',
     '4_7_8_breathing.title': 'Respirazione 4-7-8 (Dr. Weil)',
     '52_17.citation.0.finding':
@@ -15451,7 +14891,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'body_scan.item.3.detail': 'Il corpo intero come un\'unica cosa',
     'body_scan.item.3.name': 'Concludi',
     'body_scan.rationale':
-        'Tecnica principale di MBSR (riduzione dello stress basata sulla consapevolezza). Studi clinici di Jon Kabat-Zinn: evidenze per dolore cronico, ansia e disturbi del sonno.',
+        'Tecnica principale di MBSR (riduzione dello stress basata sulla consapevolezza).',
     'body_scan.subtitle': 'Yoga Nidra · rilassamento profondo',
     'body_scan.title': 'Scansione corporea',
     'bodyweight_beginner.citation.0.finding':
@@ -15471,7 +14911,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'bodyweight_beginner.item.3.detail': 'Elastico → Eccentriche → Classiche',
     'bodyweight_beginner.item.3.name': 'Progressione delle trazioni',
     'bodyweight_beginner.rationale':
-        'Per ansia da palestra o condizioni pandemiche. Una base a corpo libero costruisce schemi di movimento solidi. Inizio ideale per passare al calisthenics.',
+        'Una base a corpo libero costruisce schemi di movimento solidi. Inizio ideale per passare al calisthenics.',
     'bodyweight_beginner.subtitle': 'Niente palestra — inizia a casa',
     'bodyweight_beginner.title': 'Corpo libero per principianti',
     'box_breathing.citation.0.finding':
@@ -15493,7 +14933,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'box_breathing.item.4.name': 'Ripeti',
     'box_breathing.rationale':
         'Attiva il nervo vago → passaggio alla modalità parasimpatica. I SEAL la usano prima del combattimento. La frequenza cardiaca scende di 5-10 battiti e il cortisolo viene soppresso.',
-    'box_breathing.subtitle': 'Navy SEAL · controllo dell\'ansia',
+    'box_breathing.subtitle': 'Navy SEAL · quattro passi uguali',
     'box_breathing.title': 'Respirazione quadrata (4-4-4-4)',
     'budget_50_30_20.citation.0.finding':
         'La regola deriva da un\'analisi osservazionale di migliaia di fallimenti personali negli Stati Uniti: costi fissi superiori a circa il 50% sono associati a difficoltà finanziarie.',
@@ -15528,7 +14968,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'bulking_diet.evidence.caveat':
         'Un piccolo surplus calorico (+5-10%) limita l\'aumento di grasso; un surplus eccessivo viene immagazzinato soprattutto come grasso.',
     'bulking_diet.evidence.safety':
-        'Nella malattia renale cronica, un alto apporto proteico richiede approvazione medica.',
+        'Se hai una malattia renale, stabilisci la quantità di proteine con il tuo medico.',
     'bulking_diet.item.0.detail': 'TDEE + 250 (ad es. 2750 kcal)',
     'bulking_diet.item.0.name': 'Calorie',
     'bulking_diet.item.1.detail': '1,8-2,0 g/kg (ad es. 140 g)',
@@ -15591,7 +15031,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'carnivore.item.4.detail': 'Eliminazione di 30 giorni → valuta',
     'carnivore.item.4.name': 'Durata',
     'carnivore.rationale':
-        'Le evidenze scientifiche sono limitate. Un approccio di eliminazione che funziona per alcune persone con condizioni autoimmuni (Crohn, artrite reumatoide). Carenza di fibre e cambiamenti del microbiota sono dibattuti a lungo termine.',
+        'Le evidenze scientifiche sono limitate. Carenza di fibre e cambiamenti del microbiota sono dibattuti a lungo termine.',
     'carnivore.subtitle': 'Solo alimenti animali · protocollo di eliminazione',
     'carnivore.title': 'Dieta carnivora',
     'classic_pomodoro.citation.0.finding':
@@ -15663,21 +15103,13 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'coherent_breathing.item.3.detail': 'Senza mai fermarti',
     'coherent_breathing.item.3.name': '5-20 min continuativi',
     'coherent_breathing.rationale':
-        'Ricerca di Stephen Elliott: 5-6 respiri al minuto rappresentano il tono vagale ottimale. Protocollo di base delle cliniche di biofeedback HRV. Evidenze per ansia, depressione e ipertensione.',
+        'Ricerca di Stephen Elliott: 5-6 respiri al minuto rappresentano il tono vagale ottimale.',
     'coherent_breathing.subtitle':
         'Aumenta l\'HRV · preparazione alla meditazione',
     'coherent_breathing.title': 'Respirazione coerente (5,5/5,5)',
-    'consistent_sleep_schedule.citation.0.finding':
-        '60977 partecipanti UK Biobank: la regolarità del sonno prediceva la mortalità per tutte le cause meglio della durata (rischio inferiore del 20-48%).',
-    'consistent_sleep_schedule.citation.1.finding':
-        'Gruppo di esperti della National Sleep Foundation: orari del sonno regolari sono associati alla salute cardiovascolare, metabolica e mentale.',
     'consistent_sleep_schedule.description':
         'Mantieni ogni giorno gli orari di coricamento e risveglio entro ±30-60 minuti (fine settimana inclusi). Dai priorità all\'orario del RISVEGLIO: è l\'ancora del ritmo circadiano.',
     'consistent_sleep_schedule.duration': 'Continuativo',
-    'consistent_sleep_schedule.evidence.caveat':
-        'Disegno di coorte: non consente di stabilire causalità; età media del campione 62,8 anni, non pienamente generalizzabile ai giovani adulti.',
-    'consistent_sleep_schedule.evidence.safety':
-        'Orari fissi rigorosi possono essere controproducenti per i turnisti e durante il jet lag; in questi casi consulta uno specialista del ritmo circadiano del sonno.',
     'consistent_sleep_schedule.item.0.detail':
         '±30 min, fine settimana inclusi',
     'consistent_sleep_schedule.item.0.name': 'Fissa l\'orario di risveglio',
@@ -15687,8 +15119,11 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'consistent_sleep_schedule.item.1.name': 'Fissa l\'orario di coricamento',
     'consistent_sleep_schedule.item.2.detail': '10-30 min di luce diurna',
     'consistent_sleep_schedule.item.2.name': 'Prendi luce al risveglio',
+    'consistent_sleep_schedule.item.3.detail':
+        'Orari fissi rigorosi possono essere controproducenti per i turnisti e durante il jet lag; in questi casi consulta uno specialista del ritmo circadiano del sonno.',
+    'consistent_sleep_schedule.item.3.name': 'Attenzione',
     'consistent_sleep_schedule.rationale':
-        'La regolarità del sonno si è rivelata un fattore predittivo della mortalità ancora più forte della DURATA. Orario fisso di risveglio e luce mattutina stabilizzano il ritmo.',
+        'Orario fisso di risveglio e luce mattutina stabilizzano il ritmo.',
     'consistent_sleep_schedule.subtitle':
         'Stessa ora per coricarsi e svegliarsi · la regola n. 1 del sonno',
     'consistent_sleep_schedule.title': 'Orari del sonno regolari',
@@ -15718,15 +15153,9 @@ const Map<String, Map<String, String>> _catalogLocales = {
         'Un tasso più basso, ad esempio il 12-15% anziché il 25%, può ridurre gli interessi, ma durata e commissioni influiscono sul rimborso totale. Un solo pagamento può semplificare il monitoraggio; contrarre nuovi debiti resta un rischio.',
     'consolidation.subtitle': 'Un unico prestito a basso interesse',
     'consolidation.title': 'Consolidamento dei debiti',
-    'couch_to_5k.citation.0.finding':
-        'WHO: 150-300 min/settimana di attività aerobica moderata migliorano esiti cardiometabolici, oncologici e di salute mentale (GRADE).',
     'couch_to_5k.description':
         'Da non aver mai corso a 5K. Settimana 1: corri 1 min / cammina 90 sec × 8. Settimana 9: corri 30 min senza fermarti. 3 giorni alla settimana.',
     'couch_to_5k.duration': '9 settimane',
-    'couch_to_5k.evidence.caveat':
-        'La progressione graduale riduce il rischio di infortunio; per questo C25K aumenta lentamente il rapporto corsa/cammino.',
-    'couch_to_5k.evidence.safety':
-        'Con ipertensione non controllata o evento cardiaco recente, richiedi nulla osta medico prima di iniziare.',
     'couch_to_5k.item.0.detail': 'Corri 1 min / cammina 90 sec × 8',
     'couch_to_5k.item.0.name': 'Settimane 1-2',
     'couch_to_5k.item.1.detail': 'Corri 3 min / cammina 90 sec × 5',
@@ -15737,8 +15166,11 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'couch_to_5k.item.3.name': 'Settimane 7-8',
     'couch_to_5k.item.4.detail': 'Corri 30 min senza fermarti (5K)',
     'couch_to_5k.item.4.name': 'Settimana 9',
+    'couch_to_5k.item.5.detail':
+        'Con ipertensione non controllata o evento cardiaco recente, richiedi nulla osta medico prima di iniziare.',
+    'couch_to_5k.item.5.name': 'Attenzione',
     'couch_to_5k.rationale':
-        'Convalidato clinicamente dal National Health Service del Regno Unito. Tasso di completamento >85% in 9 settimane. Sviluppa sistematicamente la capacità aerobica minimizzando il rischio di infortunio.',
+        'Tasso di completamento >85% in 9 settimane. Sviluppa sistematicamente la capacità aerobica minimizzando il rischio di infortunio.',
     'couch_to_5k.subtitle': 'NHS · da sedentario a corridore',
     'couch_to_5k.title': 'Dal divano → corsa di 5K (C25K)',
     'cutting_diet.citation.0.finding':
@@ -15749,7 +15181,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'cutting_diet.evidence.caveat':
         'L\'obiettivo del modello di 2,0-2,4 g/kg deriva dal limite superiore dell\'intervallo di confidenza; circa 1,6 g/kg bastano alla maggior parte delle persone (il limite alto può essere preferito per preservare i muscoli in definizione). 1,0-1,2 g/kg per chi ha più di 65 anni.',
     'cutting_diet.evidence.safety':
-        'Nella malattia renale cronica (stadi 3-5), molte proteine possono accelerare il calo del GFR → limitare a 0,6-0,8 g/kg; è obbligatoria l\'approvazione medica. Controindicato nei disturbi del metabolismo degli aminoacidi (ad es. fenilchetonuria).',
+        'Se hai una malattia renale, stabilisci la quantità di proteine con il tuo medico. Controindicato nei disturbi del metabolismo degli aminoacidi (ad es. fenilchetonuria).',
     'cutting_diet.item.0.detail': 'TDEE − 500 (ad es. 2000 kcal)',
     'cutting_diet.item.0.name': 'Calorie',
     'cutting_diet.item.1.detail': '2,0-2,4 g/kg (ad es. 155 g)',
@@ -15788,8 +15220,6 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'cycle_phase_strength.title':
         'Forza secondo le fasi del ciclo (esplorativo)',
     'daily_steps.citation.0.finding':
-        '15 coorti: 7000-10000 passi hanno ridotto la mortalità per tutte le cause di circa il 40-53% rispetto al quartile più basso; nessun beneficio aggiuntivo oltre 10000.',
-    'daily_steps.citation.1.finding':
         'Il numero ottimale di passi dipende dall\'età: circa 6-8 mila negli anziani, circa 8-10 mila nei giovani.',
     'daily_steps.description':
         'Punta ad almeno 7000 passi al giorno. Ottimali 8000-10000 sotto i 60 anni e 6000-8000 sopra i 60. Basta il contapassi del telefono o dell\'orologio.',
@@ -15806,8 +15236,8 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'daily_steps.item.2.detail': 'Contapassi del telefono/orologio',
     'daily_steps.item.2.name': 'Misurazione',
     'daily_steps.rationale':
-        'I passi sono un obiettivo quotidiano accessibile e facile da misurare; il beneficio sulla mortalità raggiunge un plateau intorno a 7-10 mila passi.',
-    'daily_steps.subtitle': '7000-10000 passi · riduzione della mortalità',
+        'Un obiettivo di movimento facile da inserire nella vita quotidiana.',
+    'daily_steps.subtitle': '7000-10000 passi',
     'daily_steps.title': 'Obiettivo giornaliero di passi',
     'dca.citation.0.finding':
         'MSCI World 1976-2022: l\'investimento in un\'unica soluzione ha superato il DCA in termini di RENDIMENTO circa il 68% delle volte (mediana superiore di circa il 2,2%).',
@@ -15881,36 +15311,31 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'digital_detox.item.2.detail':
         'Concentrazione e sonno iniziano a migliorare',
     'digital_detox.item.2.name': 'Giorni 4-5',
-    'digital_detox.item.3.detail': 'Mente lucida. La dipendenza è interrotta.',
+    'digital_detox.item.3.detail': 'Mente lucida.',
     'digital_detox.item.3.name': 'Giorni 6-7',
     'digital_detox.item.4.detail': 'Stabilisci regole quando ripristini le app',
     'digital_detox.item.4.name': 'Dopo',
     'digital_detox.item.4.note':
         'Una fascia oraria specifica, account solo da computer, ecc.',
     'digital_detox.rationale':
-        'Cal Newport (Digital Minimalism): sebbene suggerisca 30 giorni, anche 7 bastano per reimpostare il livello di base della dopamina. Sono stati riportati miglioramenti di circa il 40% in ansia e concentrazione (studi di Stanford).',
-    'digital_detox.subtitle': 'Interrompi la dipendenza dai social media',
+        'Cal Newport (Digital Minimalism): sebbene suggerisca 30 giorni, anche 7 bastano per reimpostare il livello di base della dopamina.',
+    'digital_detox.subtitle': '7 giorni senza social media',
     'digital_detox.title': 'Disintossicazione digitale — 7 giorni',
-    'dry_january.citation.0.finding':
-        'Un mese di astinenza (n=94): resistenza insulinica ridotta del 25%, calo di GGT/ALT/AST e pressione inferiore di circa 5 mmHg.',
-    'dry_january.citation.1.finding':
-        '16 studi: tra i partecipanti che hanno completato il percorso, i punteggi AUDIT sono diminuiti in 1-6 mesi e la qualità del sonno è aumentata del 10%.',
     'dry_january.description':
-        'Non bere alcol per almeno 28 giorni. Registra la data di inizio e segna ogni giorno senza alcol. I miglioramenti di enzimi epatici, resistenza insulinica e pressione tendono a diventare evidenti intorno alla settimana 4.',
+        'Non bere alcol per almeno 28 giorni. Registra la data di inizio e segna ogni giorno senza alcol.',
     'dry_january.duration': '28 giorni',
-    'dry_january.evidence.caveat':
-        'Solo 1 dei 16 studi era randomizzato; gli altri erano osservazionali con volontari motivati (distorsione di sopravvivenza). La soglia «settimana 4» non è direttamente indicata negli studi; anche una riduzione parziale può aiutare.',
-    'dry_january.evidence.safety':
-        'CRITICO: nel disturbo da uso di alcol, l\'astinenza improvvisa non gestita comporta rischio di crisi; è necessaria la supervisione medica. Chi ha un punteggio AUDIT ≥15 dovrebbe essere indirizzato a un professionista sanitario.',
     'dry_january.item.0.detail': 'Registra la data',
     'dry_january.item.0.name': 'Inizia',
     'dry_january.item.1.detail': 'Segnalo e costruisci la serie',
     'dry_january.item.1.name': 'Ogni giorno senza alcol',
-    'dry_january.item.2.detail': 'Miglioramenti intorno alla settimana 4',
+    'dry_january.item.2.detail': 'Annota la data di fine',
     'dry_january.item.2.name': 'Completa 28 giorni',
+    'dry_january.item.3.detail':
+        'CRITICO: nel disturbo da uso di alcol, l\'astinenza improvvisa non gestita comporta rischio di crisi; è necessaria la supervisione medica. Chi ha un punteggio AUDIT ≥15 dovrebbe essere indirizzato a un professionista sanitario.',
+    'dry_january.item.3.name': 'Attenzione',
     'dry_january.rationale':
-        'Un mese di astinenza migliora resistenza insulinica, enzimi epatici e pressione; la maggior parte delle persone beve meno anche 6 mesi dopo.',
-    'dry_january.subtitle': '28+ giorni senza alcol · ripartenza biologica',
+        'Un mese di pausa è un’occasione per osservare le tue abitudini nel bere.',
+    'dry_january.subtitle': '28+ giorni senza alcol',
     'dry_january.title': 'Astinenza temporanea (Dry January)',
     'earmark_partition.citation.0.finding':
         'Uno studio randomizzato sul campo con lavoratori a basso reddito: dare un nome e dividere il denaro in due buste ha aumentato i risparmi di circa il 72% rispetto a una sola busta.',
@@ -15964,15 +15389,9 @@ const Map<String, Map<String, String>> _catalogLocales = {
         'Buste o conti separati possono rendere più visibili i limiti per categoria. L\'effetto sulla spesa varia; si può usare anche un sistema di buste digitali.',
     'envelope.subtitle': 'La classica disciplina dei contanti',
     'envelope.title': 'Metodo delle buste',
-    'ergonomic_setup.citation.0.finding':
-        '24 studi randomizzati: interventi ergonomici con più componenti hanno ridotto il dolore cervicale (OR 0,59); l\'effetto è piccolo, senza miglioramento significativo della disabilità funzionale.',
     'ergonomic_setup.description':
         'Bordo superiore del monitor all\'altezza degli occhi o poco sotto, a 50-70 cm; gomiti circa 90°, polsi neutri; sedia con sostegno lombare, anche circa 90-100°. Abbina all\'esercizio.',
     'ergonomic_setup.duration': 'Configura una volta e mantieni',
-    'ergonomic_setup.evidence.caveat':
-        'I parametri specifici (altezza del monitor, angolo del gomito) derivano da consenso esperto e modellazione biomeccanica, non da studi randomizzati; l\'anatomia individuale limita una prescrizione universale. L\'ergonomia da sola, senza esercizio, è meno efficace per il dolore.',
-    'ergonomic_setup.evidence.safety':
-        'Chi ha una patologia cervicale dovrebbe consultare un fisioterapista prima di modifiche importanti alla postazione.',
     'ergonomic_setup.item.0.detail':
         'Bordo superiore all\'altezza degli occhi, a 50-70 cm',
     'ergonomic_setup.item.0.name': 'Monitor',
@@ -15980,14 +15399,15 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'ergonomic_setup.item.1.name': 'Gomito/polso',
     'ergonomic_setup.item.2.detail': 'Sostegno lombare, anche circa 90-100°',
     'ergonomic_setup.item.2.name': 'Sedia',
+    'ergonomic_setup.item.3.detail':
+        'Chi ha una patologia cervicale dovrebbe consultare un fisioterapista prima di modifiche importanti alla postazione.',
+    'ergonomic_setup.item.3.name': 'Attenzione',
     'ergonomic_setup.rationale':
-        'Una postazione ergonomica con più componenti riduce il dolore cervicale; i parametri specifici di angolo e distanza derivano da consenso esperto e modellazione biomeccanica.',
+        'Le misure sono un punto di partenza; adattale a ciò che ti è comodo.',
     'ergonomic_setup.subtitle': 'Monitor · gomito · polso · sedia',
     'ergonomic_setup.title': 'Postazione di lavoro ergonomica',
     'evening_routine_45.citation.0.finding':
         'Una doccia calda a 40-42,5°C circa 90 min prima di coricarsi ha ridotto in media la latenza del sonno di circa il 36% (17 studi).',
-    'evening_routine_45.citation.1.finding':
-        'La regolarità del sonno predice la mortalità meglio della durata (60977 persone, UK Biobank).',
     'evening_routine_45.description':
         'Una routine che inizia 90 minuti prima di coricarti. Gli schermi si spengono, le luci si abbassano, la temperatura cala e la mente rallenta.',
     'evening_routine_45.duration': 'Continuativo',
@@ -16078,7 +15498,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'expense_journal.subtitle': 'Registrazione manuale · consapevolezza',
     'expense_journal.title': 'Diario manuale delle spese',
     'fermented_foods.citation.0.finding':
-        'Studio randomizzato di 10 settimane (n=36): una dieta ricca di fermentati ha aumentato la diversità alfa del microbiota e ridotto 19 citochine infiammatorie.',
+        'Studio randomizzato di 10 settimane (n=36): la diversità alfa del microbiota è aumentata.',
     'fermented_foods.description':
         'Mangia 1-6 porzioni di alimenti fermentati al giorno (yogurt, kefir, kimchi, crauti, kombucha). La varietà conta più che mangiare molto di un solo prodotto.',
     'fermented_foods.duration': 'Giornaliero',
@@ -16093,7 +15513,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'fermented_foods.item.2.detail': 'Inizia gradualmente',
     'fermented_foods.item.2.name': '1-6 porzioni al giorno',
     'fermented_foods.rationale':
-        'Una dieta ricca di fermentati ha aumentato la diversità del microbiota e ridotto gli indicatori infiammatori in un piccolo studio; il risultato non è ancora confermato indipendentemente.',
+        'In un piccolo studio la diversità del microbiota è aumentata; il risultato non è ancora confermato in modo indipendente.',
     'fermented_foods.subtitle': 'Yogurt/kefir/kimchi · colture vive',
     'fermented_foods.title': 'Varietà di alimenti fermentati',
     'feynman.citation.0.finding':
@@ -16204,8 +15624,6 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'full_body_3x.subtitle': 'Ottimale per chi ha poco tempo',
     'full_body_3x.title': 'Corpo intero (3 giorni)',
     'gratitude_3.citation.0.finding':
-        '9 studi randomizzati: 6+ sessioni di gratitudine riducono stress e sintomi depressivi (nessun effetto sotto 4 sessioni).',
-    'gratitude_3.citation.1.finding':
         'Un diario regolare della gratitudine aumenta le emozioni positive; gli effetti fisici restano più deboli.',
     'gratitude_3.description':
         'Ogni sera scrivi 3 cose per cui provi gratitudine. Sii SPECIFICO: non «la mia famiglia», ma «il sorriso di mia madre a cena». Dettaglio = intensità emotiva.',
@@ -16225,7 +15643,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'gratitude_3.item.2.name': '3. Qualcosa di tuo',
     'gratitude_3.item.2.note': 'Nota ciò che dai per scontato.',
     'gratitude_3.rationale':
-        'Sonja Lyubomirsky (The How of Happiness): 6 settimane di pratica → aumento del 25% della felicità. Studi di Robert Emmons a UC Davis: calo clinico di depressione e ansia.',
+        'Sonja Lyubomirsky (The How of Happiness): 6 settimane di pratica → aumento del 25% della felicità.',
     'gratitude_3.subtitle': 'Classica · 5 minuti · basata su evidenze',
     'gratitude_3.title': 'Pratica delle 3 gratitudini',
     'immunity.description':
@@ -16257,8 +15675,6 @@ const Map<String, Map<String, String>> _catalogLocales = {
         'Alterna gli argomenti invece di studiarli in blocchi',
     'interleaving.title': 'Interleaving — Pratica alternata',
     'intermittent_fasting.citation.0.finding':
-        '41 studi randomizzati (2287 persone): una finestra alimentare anticipata ha ridotto peso e insulina a digiuno più di una tardiva (certezza alta).',
-    'intermittent_fasting.citation.1.finding':
         '9 studi randomizzati: TRE ha ridotto il peso di -1,28 kg e la massa grassa di -0,72 kg; nessun effetto significativo sulla glicemia a digiuno.',
     'intermittent_fasting.description':
         'Il protocollo IF più comune. Di solito finestra alimentare 13:00-21:00. Salta la colazione, inizia nel pomeriggio. Al mattino solo acqua, caffè o tè.',
@@ -16279,7 +15695,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
         'Ultimo pasto: privilegiando i carboidrati',
     'intermittent_fasting.item.3.name': '20:30',
     'intermittent_fasting.rationale':
-        'Ricerca di Krista Varady: poco beneficio aggiuntivo oltre al controllo calorico, ma migliorano gestione dell\'appetito e sensibilità insulinica. Facile da integrare nella vita sociale. La finestra dovrebbe includere l\'allenamento.',
+        'Facile da integrare nella vita sociale. La finestra dovrebbe includere l\'allenamento.',
     'intermittent_fasting.subtitle':
         '16h di digiuno · finestra alimentare di 8h',
     'intermittent_fasting.title': 'Digiuno intermittente (16/8)',
@@ -16326,7 +15742,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'keto.evidence.caveat':
         'Le evidenze riguardano soprattutto breve e medio termine (settimane-24 mesi); i dati su esiti clinici definitivi (infarto/morte) a 5+ anni sono insufficienti e la qualità GRADE è bassa o molto bassa per la maggior parte degli esiti. L\'effetto sull\'LDL varia da persona a persona: il monitoraggio individuale dei lipidi è essenziale. La SUPERIORITÀ a lungo termine rispetto a diete mediterranee o equilibrate a pochi carboidrati non è dimostrata; il beneficio dipende soprattutto da perdita di peso e aderenza.',
     'keto.evidence.safety':
-        'Non iniziare senza consultare un medico: diabete di tipo 1 (chetoacidosi), uso di inibitori SGLT2/insulina/sulfoniluree (DKA euglicemica: il medico deve adattare le dosi), gravidanza/allattamento, pancreatite acuta, malattia epatica/renale avanzata, ipercolesterolemia familiare, precedenti disturbi alimentari. Controlla il profilo lipidico all\'inizio e a 8-12 settimane; molta acqua per i calcoli renali (circa 5,9%); attenzione a carenze di fibre, potassio, magnesio e vitamina D. Nel diabete di tipo 2, le dosi dei farmaci possono cambiare rapidamente: non va applicata autonomamente.',
+        'Non iniziare senza consultare un medico: diabete di tipo 1 (chetoacidosi), uso di inibitori SGLT2/insulina/sulfoniluree (DKA euglicemica: il medico deve adattare le dosi), gravidanza/allattamento, pancreatite acuta, malattia epatica/renale avanzata, ipercolesterolemia familiare, precedenti disturbi alimentari. Nel diabete di tipo 2, le dosi dei farmaci possono cambiare rapidamente: non va applicata autonomamente.',
     'keto.item.0.detail': 'Avocado, olio d\'oliva, frutta secca',
     'keto.item.0.name': 'Grassi 70%',
     'keto.item.1.detail': 'Carne, pesce, uova',
@@ -16390,7 +15806,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'loving_kindness.item.4.detail': '3-5 min',
     'loving_kindness.item.4.name': '5. Tutti gli esseri',
     'loving_kindness.rationale':
-        'Loving-Kindness Lab di Barbara Fredrickson: 7 settimane di pratica → aumento del 32% delle emozioni positive, tono vagale migliorato e legami sociali più forti. Un protocollo clinico aggiuntivo per la depressione.',
+        'Loving-Kindness Lab di Barbara Fredrickson: 7 settimane di pratica → aumento del 32% delle emozioni positive, tono vagale migliorato e legami sociali più forti.',
     'loving_kindness.subtitle': 'Empatia e autocompassione',
     'loving_kindness.title': 'Gentilezza amorevole (Metta)',
     'luteal_hrv_rest.citation.0.finding':
@@ -16438,7 +15854,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'maintain_diet.evidence.caveat':
         'Dai priorità all\'apporto proteico totale giornaliero; l\'importanza della distribuzione tra i pasti (uniforme o meno) è ancora dibattuta in letteratura.',
     'maintain_diet.evidence.safety':
-        'Nella malattia renale cronica le proteine vanno limitate a 0,6-0,8 g/kg (supervisione medica).',
+        'Se hai una malattia renale, stabilisci la quantità di proteine con il tuo medico.',
     'maintain_diet.item.0.detail': 'TDEE (ad es. 2500 kcal)',
     'maintain_diet.item.0.name': 'Calorie',
     'maintain_diet.item.1.detail': '2,0 g/kg',
@@ -16451,15 +15867,9 @@ const Map<String, Map<String, String>> _catalogLocales = {
         'Alternare continuamente definizione e massa è stancante. La ricomposizione funziona soprattutto per principianti, atleti che riprendono o atlete. Prestazioni stabili ed equilibrio ormonale.',
     'maintain_diet.subtitle': 'TDEE in equilibrio · prestazioni e salute',
     'maintain_diet.title': 'Mantenimento — Conserva la forma',
-    'mediterranean.citation.0.finding':
-        '238 studi randomizzati e 18 metanalisi: la dieta mediterranea ha ridotto la mortalità cardiovascolare del 10-67%.',
-    'mediterranean.citation.1.finding':
-        '76 studi (2,23M persone): uno schema sano prevalentemente vegetale ha ridotto il rischio di T2D del 21%, cardiovascolare del 15% e la mortalità del 16%.',
     'mediterranean.description':
         'Olio d\'oliva, pesce, verdure, cereali integrali, frutta secca, legumi. Carne rossa 1-2 volte alla settimana. Vino moderato (facoltativo). Zuccheri minimi.',
     'mediterranean.duration': 'Stile di vita',
-    'mediterranean.evidence.caveat':
-        'Pur essendo lo schema alimentare con le evidenze più forti, l\'84% delle metanalisi è di qualità bassa o molto bassa (Hareer 2024) e i dati sono in gran parte osservazionali: la causalità va interpretata con prudenza.',
     'mediterranean.item.0.detail': 'La principale fonte giornaliera di grassi',
     'mediterranean.item.0.name': 'Olio d\'oliva',
     'mediterranean.item.1.detail':
@@ -16476,8 +15886,9 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'mediterranean.item.6.detail': 'Al massimo 1-2 volte alla settimana',
     'mediterranean.item.6.name': 'Carne rossa',
     'mediterranean.rationale':
-        'Studio PREDIMED (n=7447): riduzione del 30% degli infarti. Lancet 2021: rischio di Alzheimer inferiore del 33%. Tra le diete per la longevità, le evidenze cliniche più forti.',
-    'mediterranean.subtitle': 'Supportata clinicamente · cuore e longevità',
+        'Un’alimentazione varia, basata su cibi quotidiani e facili da trovare.',
+    'mediterranean.subtitle':
+        'Olio d’oliva · pesce · verdure · cereali integrali',
     'mediterranean.title': 'Dieta mediterranea',
     'menstrual_iron.description':
         'Abbiamo rimosso questo modello perché conteneva consigli sulla salute. Le routine che hai già creato restano come sono.',
@@ -16486,11 +15897,9 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'menstrual_iron.subtitle': 'Questo modello non è più nell’elenco',
     'menstrual_iron.title': 'Modello rimosso',
     'mict_cardio.citation.0.finding':
-        '25 studi: MICT e HIIT hanno effetti simili su qualità della vita e salute mentale; entrambi con aderenza 70%+.',
-    'mict_cardio.citation.1.finding':
         'WHO: consigliati 150-300 min/settimana di attività aerobica moderata.',
     'mict_cardio.description':
-        '3-5 giorni alla settimana, 30-60 min continui di camminata veloce, nuoto o ciclismo a intensità moderata (60-75% FC massima). Adatto a chi non tollera HIIT e alla riabilitazione cardiaca.',
+        '3-5 giorni alla settimana, 30-60 min continui di camminata veloce, nuoto o ciclismo a intensità moderata (60-75% FC massima).',
     'mict_cardio.duration': '3-5 × 30-60 min/settimana',
     'mict_cardio.evidence.caveat':
         'Per unità di tempo dà un aumento VO2max minore dell\'HIIT; per chi ha poco tempo, HIIT può essere più efficiente.',
@@ -16503,12 +15912,10 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'mict_cardio.item.2.detail': '3-5 giorni alla settimana',
     'mict_cardio.item.2.name': 'Frequenza',
     'mict_cardio.rationale':
-        'L\'esercizio moderato continuo offre benefici simili all\'HIIT per qualità della vita e salute mentale, con alta aderenza.',
-    'mict_cardio.subtitle': 'Alternativa all\'HIIT · favorevole al cuore',
+        'Un obiettivo di movimento facile da inserire nella vita quotidiana.',
+    'mict_cardio.subtitle': 'Alternativa all\'HIIT',
     'mict_cardio.title': 'Cardio continuo a intensità moderata (MICT)',
     'mindfulness_10day.citation.0.finding':
-        '29 studi randomizzati: MBSR riduce ansia (SMD -0,29), depressione (-0,32) e stress percepito (-0,41).',
-    'mindfulness_10day.citation.1.finding':
         'La meditazione riduce moderatamente il cortisolo; l\'effetto diventa evidente nei gruppi ad alto stress.',
     'mindfulness_10day.description':
         '10 giorni × 10 minuti. Consapevolezza guidata ogni giorno. Inizia dalla consapevolezza del respiro ed estendi giorno per giorno.',
@@ -16529,13 +15936,9 @@ const Map<String, Map<String, String>> _catalogLocales = {
         'Andy Puddicombe (fondatore di Headspace): 10×10 è la soglia minima per iniziare a meditare. I cambiamenti cerebrali appaiono alla fMRI dopo 8 settimane (Sara Lazar, Harvard). 10 giorni per la motivazione iniziale.',
     'mindfulness_10day.subtitle': 'Introduzione in stile Headspace',
     'mindfulness_10day.title': 'Consapevolezza in 10 giorni',
-    'miracle_morning.citation.0.finding':
-        'Tra i componenti, la meditazione offre miglioramenti moderati di ansia, depressione e dolore (47 studi randomizzati).',
     'miracle_morning.description':
         'Sei abitudini (SAVERS): Silence, Affirmations, Visualization, Exercise, Reading, Scribing, ossia silenzio, affermazioni, visualizzazione, esercizio, lettura e scrittura. Dieci minuti ciascuna. Totale mattutino di 60 minuti.',
     'miracle_morning.duration': 'Sfida di 30 giorni',
-    'miracle_morning.evidence.caveat':
-        'I componenti SAVERS (meditazione, esercizio, scrittura) hanno evidenze individuali; nessuno studio randomizzato testa però l\'intero pacchetto «Miracle Morning». I tassi di abbandono delle routine mattutine intense sono alti.',
     'miracle_morning.item.0.detail': '10 min di meditazione/silenzio',
     'miracle_morning.item.0.name': 'S — Silenzio',
     'miracle_morning.item.1.detail': '10 min di affermazioni positive',
@@ -16554,8 +15957,6 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'miracle_morning.subtitle': 'Hal Elrod · routine mattutina di 60 minuti',
     'miracle_morning.title': 'Miracle Morning (SAVERS)',
     'morning_meditation_10.citation.0.finding':
-        '47 studi randomizzati (n=3515): i programmi di consapevolezza migliorano ansia (SMD 0,38), depressione (0,30) e dolore (0,33).',
-    'morning_meditation_10.citation.1.finding':
         'La frequenza della pratica predice il beneficio circa 2× meglio della durata delle sessioni.',
     'morning_meditation_10.description':
         '10 min appena ti alzi dal letto. 5 min di consapevolezza del respiro + 3 min di intenzioni giornaliere + 2 min di gratitudine.',
@@ -16574,14 +15975,12 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'morning_meditation_10.subtitle': 'Per preparare la giornata',
     'morning_meditation_10.title': 'Meditazione mattutina — 10 min',
     'morning_pages.citation.0.finding':
-        'La scrittura espressiva ha un effetto da moderato a grande nei campioni con trauma/PTSD e piccolo nella popolazione generale.',
-    'morning_pages.citation.1.finding':
         '42 studi randomizzati: nessun effetto significativo nella popolazione generale sana; solo un effetto molto piccolo nei campioni clinici.',
     'morning_pages.description':
         '3 pagine scritte a mano appena ti svegli. Senza filtri, senza fermarti e senza correggere. Libera il subconscio.',
     'morning_pages.duration': '20-30 min',
     'morning_pages.evidence.caveat':
-        'Nelle persone sane l\'effetto è debole e incoerente; il beneficio reale riguarda stress cronico o post-trauma. Un disagio emotivo transitorio nei primi 1-2 giorni è normale.',
+        'Un disagio emotivo transitorio nei primi 1-2 giorni è normale.',
     'morning_pages.evidence.safety':
         'In PTSD attivo, depressione grave o trauma in corso, va praticata sotto supervisione clinica.',
     'morning_pages.item.0.detail': 'Prima di alzarti dal letto o subito dopo',
@@ -16743,52 +16142,31 @@ const Map<String, Map<String, String>> _catalogLocales = {
         'The Automatic Millionaire (David Bach): «Non spendi il denaro che non vedi mai». I trasferimenti automatici possono favorire un risparmio regolare; non garantiscono rendimenti migliori rispetto ad altri approcci d\'investimento.',
     'pay_yourself_first.subtitle': 'David Bach · risparmio automatico',
     'pay_yourself_first.title': 'Paga prima te stesso',
-    'perimenopause_cbti.citation.0.finding':
-        'Studio randomizzato n=106: con CBT-I telefonica il punteggio ISI è sceso di 9,9 punti; il 70-84% rientrava nell\'intervallo senza insonnia. La frequenza delle vampate non è cambiata.',
     'perimenopause_cbti.description':
-        'Per problemi di sonno in perimenopausa (soprattutto sonno interrotto dalle vampate), applica un protocollo cognitivo-comportamentale: risveglio a orario fisso, coricarti solo quando hai sonno, alzarti se non dormi entro 20 min e restringere il tempo a letto a quello effettivo di sonno. Monitora con un diario di sonno e vampate.',
-    'perimenopause_cbti.duration': '6-8 settimane',
-    'perimenopause_cbti.evidence.caveat':
-        'Uno studio randomizzato monocentrico MsFLASH; la CBT-I migliora il sonno, non la frequenza delle vampate. Per i risultati migliori può servire un programma strutturato con supporto terapeutico.',
-    'perimenopause_cbti.evidence.safety':
-        'La restrizione del sonno può aumentare la sonnolenza diurna: fai attenzione se guidi. Con sintomi vasomotori gravi o resistenti, calo di peso con sudorazioni notturne o sanguinamenti irregolari/ricorrenti, consulta un medico; la terapia ormonale della menopausa può essere un\'opzione, da discutere con il medico.',
-    'perimenopause_cbti.item.0.detail': 'Fine settimana inclusi',
-    'perimenopause_cbti.item.0.name': 'Risveglio a orario fisso',
-    'perimenopause_cbti.item.1.detail': 'La regola dei 20 minuti',
-    'perimenopause_cbti.item.1.name': 'Alzati dal letto se non hai sonno',
-    'perimenopause_cbti.item.1.note':
-        'Associa il letto solo al sonno (controllo degli stimoli).',
-    'perimenopause_cbti.item.2.detail': 'Una breve nota ogni giorno',
-    'perimenopause_cbti.item.2.name': 'Diario di sonno e vampate',
+        'Abbiamo rimosso questo modello perché conteneva consigli sulla salute. Le routine che hai già creato restano come sono.',
     'perimenopause_cbti.rationale':
-        'Studio randomizzato MsFLASH: la CBT-I ha ridotto nettamente la gravità dell\'insonnia nelle donne in peri/postmenopausa con vampate (ISI -9,9 punti; 70-84% senza insonnia). Migliora sonno e impatto del sintomo sulla vita, non la FREQUENZA delle vampate.',
-    'perimenopause_cbti.subtitle':
-        'Restrizione del sonno e controllo degli stimoli',
-    'perimenopause_cbti.title': 'CBT-I per il sonno in perimenopausa',
-    'perimenopause_resistance.citation.0.finding':
-        '17 studi randomizzati (690 persone): ≥70% 1RM, 3×/settimana, ≥48 settimane di allenamento contro resistenza hanno aumentato significativamente la densità ossea lombare/femorale/dell\'anca (ES 0,30-0,89).',
+        'Se hai domande sulla tua salute, chiedi al tuo medico o farmacista.',
+    'perimenopause_cbti.subtitle': 'Questo modello non è più nell’elenco',
+    'perimenopause_cbti.title': 'Modello rimosso',
     'perimenopause_resistance.description':
-        'Per preservare massa muscolare e densità ossea in perimenopausa o dopo la menopausa, esegui allenamento progressivo contro resistenza 2-3 volte alla settimana, con carichi ≥70% 1RM, per tutti i gruppi muscolari principali. Continua per almeno 48 settimane; sostieni con 1,2-1,6 g/kg di proteine al giorno.',
+        'Allenamento di resistenza progressivo 2-3 volte a settimana a ≥70% 1RM per tutti i grandi gruppi muscolari. Continua per almeno 48 settimane, con 1,2-1,6 g/kg di proteine al giorno.',
     'perimenopause_resistance.duration': '2-3 × ≥48 settimane',
-    'perimenopause_resistance.evidence.caveat':
-        'La maggior parte delle evidenze riguarda donne in POST-menopausa; gli studi specifici sulla perimenopausa sono più limitati. Con osteoporosi o problemi articolari, inizia a intensità inferiore.',
-    'perimenopause_resistance.evidence.safety':
-        'Con osteoporosi non diagnosticata o sospetta fragilità ossea, esegui una DEXA prima di iniziare ≥70% 1RM. Con ipertensione non controllata o malattia cardiovascolare, il programma va adattato sotto supervisione medica.',
     'perimenopause_resistance.item.0.detail': '≥70% 1RM, aumento progressivo',
     'perimenopause_resistance.item.0.name': 'Carico',
     'perimenopause_resistance.item.1.detail':
         '2-3 giorni alla settimana · tutti i gruppi principali',
     'perimenopause_resistance.item.1.name': 'Frequenza',
-    'perimenopause_resistance.item.2.detail':
-        'Almeno 48 settimane (adattamento osseo lento)',
+    'perimenopause_resistance.item.2.detail': 'Almeno 48 settimane',
     'perimenopause_resistance.item.2.name': 'Durata',
     'perimenopause_resistance.item.3.detail':
         '1,2-1,6 g/kg di proteine al giorno',
     'perimenopause_resistance.item.3.name': 'Supporto',
+    'perimenopause_resistance.item.4.detail':
+        'Con osteoporosi non diagnosticata o sospetta fragilità ossea, esegui una DEXA prima di iniziare ≥70% 1RM. Con ipertensione non controllata o malattia cardiovascolare, il programma va adattato sotto supervisione medica.',
+    'perimenopause_resistance.item.4.name': 'Attenzione',
     'perimenopause_resistance.rationale':
-        'Il calo degli estrogeni accelera la perdita ossea; allenamento contro resistenza sufficientemente impegnativo (≥70% 1RM) aumenta la densità minerale ossea e rallenta la perdita muscolare.',
-    'perimenopause_resistance.subtitle':
-        'Protezione di muscoli e ossa · 2-3×/settimana',
+        'Un obiettivo di movimento facile da inserire nella vita quotidiana.',
+    'perimenopause_resistance.subtitle': 'Forza progressiva · 2-3×/settimana',
     'perimenopause_resistance.title':
         'Allenamento contro resistenza in perimenopausa',
     'period_ginger.description':
@@ -16876,25 +16254,12 @@ const Map<String, Map<String, String>> _catalogLocales = {
         'Chi consuma più varietà vegetale ha una maggiore diversità del microbiota intestinale; la VARIETÀ conta più che mangiare molto di un solo alimento.',
     'plant_variety_30.subtitle': 'Diversità del microbiota',
     'plant_variety_30.title': '30 vegetali diversi alla settimana',
-    'pms_aerobic.citation.0.finding':
-        'Metanalisi di 7 studi randomizzati (n=265): l\'esercizio ha ridotto il punteggio premestruale globale (SMD -1,08). Tuttavia l\'87% aveva alto rischio di distorsione, I²=87%.',
     'pms_aerobic.description':
-        '3-5 giorni alla settimana, fai 30 minuti di attività aerobica moderata (camminata veloce, corsa leggera, nuoto, ciclismo) e mantienila come routine continua durante tutto il ciclo. Nei giorni premestruali (luteali), registra umore e sintomi fisici insieme all\'esercizio.',
-    'pms_aerobic.duration': 'Continuativo (3-5×/settimana)',
-    'pms_aerobic.evidence.caveat':
-        'Il livello è stato impostato ONESTAMENTE a studio randomizzato: sebbene le evidenze derivino da una revisione sistematica, l\'87% degli studi ha alto rischio di distorsione ed eterogeneità molto alta (I²=87%); l\'effetto reale potrebbe essere minore.',
-    'pms_aerobic.evidence.safety':
-        'Con disturbo dell\'umore grave o sintomi PMDD che compromettono il funzionamento (depressione intensa, pensieri suicidari), l\'esercizio da solo non basta: consulta un medico. I contraccettivi ormonali possono modificare PMS/PMDD.',
-    'pms_aerobic.item.0.detail': '30 min a intensità moderata',
-    'pms_aerobic.item.0.name': '3-5 giorni alla settimana',
-    'pms_aerobic.item.1.detail': 'Non solo fase luteale',
-    'pms_aerobic.item.1.name': 'Durante tutto il ciclo',
-    'pms_aerobic.item.2.detail': 'Umore nei giorni luteali',
-    'pms_aerobic.item.2.name': 'Registra il sintomo',
+        'Abbiamo rimosso questo modello perché conteneva consigli sulla salute. Le routine che hai già creato restano come sono.',
     'pms_aerobic.rationale':
-        'L\'esercizio aerobico regolare riduce il carico complessivo dei sintomi premestruali (psicologici, fisici, comportamentali) rispetto ai controlli. Nota ONESTA: molti studi hanno alto rischio di distorsione e sono eterogenei, quindi l\'effetto può essere gonfiato; resta un intervento a basso rischio utile alla salute generale.',
-    'pms_aerobic.subtitle': '3-5 giorni alla settimana · 30 min',
-    'pms_aerobic.title': 'Attività aerobica per la sindrome premestruale',
+        'Se hai domande sulla tua salute, chiedi al tuo medico o farmacista.',
+    'pms_aerobic.subtitle': 'Questo modello non è più nell’elenco',
+    'pms_aerobic.title': 'Modello rimosso',
     'pms_calcium.description':
         'Abbiamo rimosso questo modello perché conteneva consigli sulla salute. Le routine che hai già creato restano come sono.',
     'pms_calcium.rationale':
@@ -17136,42 +16501,36 @@ const Map<String, Map<String, String>> _catalogLocales = {
         'Esperimento su un supermercato online: preparare prima una lista ha ridotto la spesa media e gli acquisti non pianificati. La lista trasforma la spesa in un piano d\'azione concreto (intenzione di attuazione), riducendo le distrazioni del momento.',
     'shopping_list_first.subtitle': 'Riduci gli acquisti d\'impulso',
     'shopping_list_first.title': 'Prima la lista, poi gli acquisti',
-    'sit_stand_desk.citation.0.finding':
-        '24 studi randomizzati (n=4086): gli interventi ergonomici hanno ridotto il dolore lombare (OR 0,53), dorsale (0,61) e cervicale (0,59); gli effetti erano piccoli.',
     'sit_stand_desk.description':
         'Usando ATTIVAMENTE una scrivania seduto-in piedi, riduci il tempo giornaliero da seduto di circa 68-88 minuti. Perché la scrivania funzioni da sola, affiancala a promemoria comportamentali.',
     'sit_stand_desk.duration': 'Continuativo',
-    'sit_stand_desk.evidence.caveat':
-        'Senza promemoria comportamentali, le scrivanie seduto-in piedi non producono una riduzione duratura del tempo seduto. Gli effetti sono piccoli (OR circa 0,5-0,6); la maggior parte degli studi aveva un follow-up <6 mesi.',
-    'sit_stand_desk.evidence.safety':
-        'Anche stare fermi in piedi a lungo comporta rischio di affaticamento degli arti inferiori e vene varicose; non sostituisce l\'attività fisica generale.',
     'sit_stand_desk.item.0.detail': 'Cambia durante la giornata',
     'sit_stand_desk.item.0.name': 'Alterna seduto e in piedi',
     'sit_stand_desk.item.1.detail': 'La scrivania da sola non basta',
     'sit_stand_desk.item.1.name': 'Imposta promemoria',
     'sit_stand_desk.item.2.detail': 'Con pause di cammino',
     'sit_stand_desk.item.2.name': 'Abbina al movimento',
+    'sit_stand_desk.item.3.detail':
+        'Anche stare fermi in piedi a lungo comporta rischio di affaticamento degli arti inferiori e vene varicose; non sostituisce l\'attività fisica generale.',
+    'sit_stand_desk.item.3.name': 'Attenzione',
     'sit_stand_desk.rationale':
-        'Gli interventi ergonomici riducono il dolore lombare, dorsale e cervicale in misura piccola ma significativa; la scrivania aiuta però solo insieme a promemoria e movimento, non da sola.',
-    'sit_stand_desk.subtitle': 'Riduci il tempo seduto · dolore',
+        'Un obiettivo di movimento facile da inserire nella vita quotidiana.',
+    'sit_stand_desk.subtitle': 'Riduci il tempo seduto',
     'sit_stand_desk.title': 'Scrivania regolabile in altezza',
-    'sitting_breaks.citation.0.finding':
-        '7 studi randomizzati (n=461): pause di cammino a passo leggero hanno ridotto glucosio e insulina dopo i pasti; camminare era superiore allo stare in piedi.',
     'sitting_breaks.description':
-        'Dopo ogni 20-30 minuti ininterrotti da seduto, cammina a passo leggero per 2-5 minuti. Stare solo in piedi non basta: camminare riduce sia glucosio sia insulina.',
+        'Dopo ogni 20-30 minuti ininterrotti da seduto, cammina a passo leggero per 2-5 minuti.',
     'sitting_breaks.duration': 'Durante la giornata lavorativa',
-    'sitting_breaks.evidence.caveat':
-        'Quasi tutti gli studi randomizzati avevano un disegno di laboratorio di un giorno; l\'effetto clinico a lungo termine di questa frequenza non è dimostrato da studi ampi (WHO 2020: evidenze insufficienti per un intervallo quantitativo delle pause). Il vantaggio è maggiore in chi ha rischio metabolico.',
-    'sitting_breaks.evidence.safety':
-        'Con ipotensione ortostatica, alzati lentamente (soprattutto anziani e chi assume antipertensivi). Nell\'artrosi di ginocchio o anca si può preferire un movimento adattato al cammino.',
     'sitting_breaks.item.0.detail': 'Un promemoria ogni 30 min',
     'sitting_breaks.item.0.name': 'Imposta un timer',
     'sitting_breaks.item.1.detail': 'Passo leggero',
     'sitting_breaks.item.1.name': 'Cammina per 2-5 min',
     'sitting_breaks.item.2.detail': 'Stare solo in piedi non basta',
     'sitting_breaks.item.2.name': 'Muoviti',
+    'sitting_breaks.item.3.detail':
+        'Con ipotensione ortostatica, alzati lentamente (soprattutto anziani e chi assume antipertensivi). Nell\'artrosi di ginocchio o anca si può preferire un movimento adattato al cammino.',
+    'sitting_breaks.item.3.name': 'Attenzione',
     'sitting_breaks.rationale':
-        'Brevi pause di cammino dopo i pasti riducono l\'aumento di glicemia e insulina; l\'effetto è maggiore in chi ha rischio metabolico.',
+        'Un obiettivo di movimento facile da inserire nella vita quotidiana.',
     'sitting_breaks.subtitle': 'Ogni 30 min seduto · cammina per 2-5 min',
     'sitting_breaks.title': 'Pausa di movimento ogni 30 minuti',
     'sleep.description':
@@ -17278,7 +16637,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
         'Dai Pensieri di Marco Aurelio: che cosa ho fatto male oggi? Che cosa bene? Che cosa ho imparato per domani? 10 min per iscritto o a memoria.',
     'stoic_evening.duration': '10 min/sera',
     'stoic_evening.evidence.caveat':
-        'Gli studi inclusi sono di qualità da bassa a moderata e soprattutto su studenti universitari; per un effetto duraturo serve ripetizione regolare. La moderna terapia cognitivo-comportamentale (CBT) si è ispirata a questa pratica di riflessione.',
+        'Gli studi inclusi sono di qualità da bassa a moderata e soprattutto su studenti universitari; per un effetto duraturo serve ripetizione regolare.',
     'stoic_evening.item.0.detail': 'Senza giudizio, solo osservazione',
     'stoic_evening.item.0.name': '1. Che cosa ho fatto male?',
     'stoic_evening.item.0.note': 'Non senso di colpa, ma consapevolezza.',
@@ -17287,7 +16646,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'stoic_evening.item.2.detail': 'Che cosa ho imparato oggi',
     'stoic_evening.item.2.name': '3. Per domani?',
     'stoic_evening.rationale':
-        'Gli stoici la usano da 2000 anni. La moderna CBT (terapia cognitivo-comportamentale) nasce da questa pratica. Il riferimento per la consapevolezza di pensieri e comportamenti.',
+        'Gli stoici la usano da 2000 anni. Il riferimento per la consapevolezza di pensieri e comportamenti.',
     'stoic_evening.subtitle': 'Marco Aurelio · 3 domande',
     'stoic_evening.title': 'Riflessione stoica serale',
     'stronglifts_5x5.citation.0.finding':
@@ -17432,15 +16791,9 @@ const Map<String, Map<String, String>> _catalogLocales = {
         'L\'equilibrio ideale tra recupero e volume. Meno stanchezza del PPL, frequenza non bassa come il corpo intero. Il giusto compromesso per molti.',
     'upper_lower.subtitle': 'Equilibrio tra forza e ipertrofia',
     'upper_lower.title': 'Parte superiore / inferiore (4 giorni)',
-    'urge_surfing.citation.0.finding':
-        'Studio randomizzato (n=286, 12 mesi): la prevenzione delle ricadute basata sulla consapevolezza ha ridotto ricadute nell\'uso di sostanze e giorni di consumo pesante di alcol (HR 0,47).',
     'urge_surfing.description':
         'Quando arriva il desiderio di bere, registra ora, intensità (0-10) e fattore scatenante. Anziché cedere, osservalo come un\'onda che passerà. Con l\'accumularsi dei dati emergono schemi dei fattori scatenanti.',
     'urge_surfing.duration': 'Al bisogno',
-    'urge_surfing.evidence.caveat':
-        'Nella relativa metanalisi, l\'elevata eterogeneità (I²=92%) ha determinato una qualità GRADE bassa. La maggior parte degli studi riguardava persone con diagnosi di AUD; l\'effetto clinico di un\'app digitale da sola non è direttamente dimostrato.',
-    'urge_surfing.evidence.safety':
-        'Con ansia o depressione concomitanti, osservare da soli il desiderio può essere destabilizzante: si consiglia la guida di un professionista sanitario e il sostegno sociale.',
     'urge_surfing.item.0.detail': 'Non reprimere, osserva',
     'urge_surfing.item.0.name': 'Nota l\'impulso',
     'urge_surfing.item.1.detail': 'Ora · intensità (0-10) · fattore scatenante',
@@ -17448,8 +16801,11 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'urge_surfing.item.2.detail': 'Aspetta che passi',
     'urge_surfing.item.2.name': 'Osserva l\'onda',
     'urge_surfing.item.2.note': 'Il desiderio sale e scende come un\'onda.',
+    'urge_surfing.item.3.detail':
+        'Con ansia o depressione concomitanti, osservare da soli il desiderio può essere destabilizzante: si consiglia la guida di un professionista sanitario e il sostegno sociale.',
+    'urge_surfing.item.3.name': 'Attenzione',
     'urge_surfing.rationale':
-        'Le tecniche di consapevolezza riducono il desiderio; osservare l\'impulso senza giudicarlo, anziché reprimerlo, aiuta a resistere finché passa l\'«onda».',
+        'Osservi l’impulso senza giudicarlo, invece di reprimerlo.',
     'urge_surfing.subtitle': 'Osserva il desiderio come un\'onda',
     'urge_surfing.title': 'Urge Surfing — Consapevolezza del desiderio',
     'vegan.description':
@@ -17475,13 +16831,9 @@ const Map<String, Map<String, String>> _catalogLocales = {
         'Annotare ciò che prendi ti aiuta a dare informazioni corrette al medico e al farmacista.',
     'vegan.subtitle': 'Per ciò che prendi già',
     'vegan.title': 'La mia lista di integratori vegana/vegetariana',
-    'vipassana.citation.0.finding':
-        '47 studi randomizzati: i programmi di meditazione di consapevolezza offrono miglioramenti moderati di ansia, depressione e dolore.',
     'vipassana.description':
         'Meditazione silenziosa tradizionale. 45 min al mattino e 45 min alla sera. Senza guida audio. Pura osservazione delle sensazioni corporee (Vipassana = «vedere le cose come sono»).',
     'vipassana.duration': 'Continuativo (45 min × 2)',
-    'vipassana.evidence.caveat':
-        'Le evidenze riguardano soprattutto programmi di consapevolezza/MBSR; i ritiri Vipassana tradizionali intensivi (10 giorni) sono meno studiati direttamente. Nei formati intensivi sono stati segnalati rari eventi avversi gravi.',
     'vipassana.item.0.detail': '45 min seduto',
     'vipassana.item.0.name': 'Mattina 06:00',
     'vipassana.item.1.detail': '45 min seduto',
@@ -17490,6 +16842,9 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'vipassana.item.2.name': 'Un solo compito',
     'vipassana.item.2.note':
         'Dalla testa ai piedi e dai piedi alla testa, osservazione senza giudizio.',
+    'vipassana.item.3.detail':
+        'Nei formati intensivi sono stati segnalati rari eventi avversi gravi.',
+    'vipassana.item.3.name': 'Attenzione',
     'vipassana.rationale':
         'Una tecnica buddhista Theravada tradizionale. Si apprende in un ritiro di 10 giorni, ma la pratica quotidiana è per tutti. Sviluppa equanimità: diminuisce la reattività e aumenta la resilienza.',
     'vipassana.subtitle': 'S.N. Goenka · 45 min × due volte al giorno',
@@ -17541,7 +16896,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'wim_hof.citation.0.finding':
         'Metanalisi di 11 studi: l\'esposizione ad acqua fredda ≤15°C ha ridotto significativamente lo stress all\'ora 12 (SMD -1,00).',
     'wim_hof.description':
-        '30-40 respiri profondi e rapidi → espira completamente → trattieni fino al bisogno d\'aria. 3-4 cicli. Difese immunitarie, tolleranza al freddo ed energia.',
+        '30-40 respiri profondi e rapidi → espira completamente → trattieni fino al bisogno d\'aria. 3-4 cicli.',
     'wim_hof.duration': '10-15 min',
     'wim_hof.evidence.caveat':
         'Le evidenze si limitano a pochi studi randomizzati e piccoli campioni (grado B); solo 1 degli 11 studi includeva donne. La riduzione dello stress non è immediata: diventa chiara circa 12 ore dopo.',
@@ -17560,7 +16915,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'wim_hof.item.3.detail': 'Lo stesso protocollo',
     'wim_hof.item.3.name': 'Cicli 2-4',
     'wim_hof.rationale':
-        'Studi clinici olandesi: modulazione della risposta immunitaria (Kox et al. PNAS 2014). Stress controllato → resilienza. Pratica solo a letto o seduto: VIETATO in acqua o mentre guidi.',
+        'Stress controllato → resilienza. Pratica solo a letto o seduto: VIETATO in acqua o mentre guidi.',
     'wim_hof.subtitle': 'Iperventilazione e apnea',
     'wim_hof.title': 'Metodo Wim Hof',
     'winter_prep.description':
@@ -17611,8 +16966,6 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'zero_based.subtitle': 'YNAB · ogni dollaro ha uno scopo',
     'zero_based.title': 'Budget a base zero',
     'zone2_cardio.citation.0.finding':
-        '15 coorti (n=47471): l\'attività aerobica moderata regolare ha ridotto significativamente la mortalità cardiovascolare.',
-    'zone2_cardio.citation.1.finding':
         'Revisione di 167 fonti: il beneficio deriva dall\'attività aerobica generale; non è supportata l\'idea che l\'etichetta specifica «zona 2» sia ottimale per i mitocondri.',
     'zone2_cardio.description':
         '3-5 giorni alla settimana, 45-90 min di camminata veloce, ciclismo o corsa leggera a un ritmo che permette di parlare (60-70% della frequenza cardiaca massima). Punta a 180-240 min settimanali.',
@@ -17637,7 +16990,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
   'ko': <String, String>{
     '4_7_8_breathing.citation.0.finding': '날숨이 긴 느린 호흡은 부교감신경(미주신경) 활동을 높입니다.',
     '4_7_8_breathing.description':
-        '4초 들이쉬고, 7초 멈추고, 8초 내쉽니다. 4회 반복이 1세트입니다. 잠들기 전 침대에서 합니다. Dr. Andrew Weil은 이를 ‘불안을 위한 천연 진정제’라고 표현합니다.',
+        '4초 들이쉬고, 7초 멈추고, 8초 내쉽니다. 4회 반복이 1세트입니다. 잠들기 전 침대에서 합니다.',
     '4_7_8_breathing.duration': '60초',
     '4_7_8_breathing.evidence.caveat':
         '긴 날숨이 진정에 도움을 주는 원리는 그럴듯하지만 특정 4-7-8 절차를 직접 시험한 독립 RCT는 없습니다.',
@@ -17649,8 +17002,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     '4_7_8_breathing.item.2.name': '3. 내쉬기',
     '4_7_8_breathing.item.3.detail': '4회',
     '4_7_8_breathing.item.3.name': '반복',
-    '4_7_8_breathing.rationale':
-        '8초 날숨은 부교감신경 우세를 유도합니다. 긴 날숨에 따른 완만한 CO2 증가는 잠드는 속도를 높입니다. 대부분에게 첫 연습부터 효과가 있습니다.',
+    '4_7_8_breathing.rationale': '8초 날숨은 부교감신경 우세를 유도합니다.',
     '4_7_8_breathing.subtitle': '수면 유도 · 60초',
     '4_7_8_breathing.title': '4-7-8 호흡(Dr. Weil)',
     '52_17.citation.0.finding':
@@ -17988,8 +17340,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'body_scan.item.2.name': '판단 없는 관찰',
     'body_scan.item.3.detail': '온몸을 하나로 느끼기',
     'body_scan.item.3.name': '마무리',
-    'body_scan.rationale':
-        'MBSR(마음챙김 기반 스트레스 감소)의 주요 기법입니다. Jon Kabat-Zinn의 임상 연구에서 만성 통증, 불안 및 수면 장애에 대한 근거가 제시되었습니다.',
+    'body_scan.rationale': 'MBSR(마음챙김 기반 스트레스 감소)의 주요 기법입니다.',
     'body_scan.subtitle': '요가 니드라 · 깊은 이완',
     'body_scan.title': '바디 스캔',
     'bodyweight_beginner.citation.0.finding':
@@ -18008,7 +17359,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'bodyweight_beginner.item.3.detail': '밴드 → 편심성 → 기본',
     'bodyweight_beginner.item.3.name': '풀업 발전 단계',
     'bodyweight_beginner.rationale':
-        '헬스장 불안이나 팬데믹 상황을 위한 방식입니다. 맨몸 운동의 기초는 튼튼한 움직임 패턴을 만듭니다. 칼리스테닉스로 넘어가기 좋은 시작입니다.',
+        '맨몸 운동의 기초는 튼튼한 움직임 패턴을 만듭니다. 칼리스테닉스로 넘어가기 좋은 시작입니다.',
     'bodyweight_beginner.subtitle': '헬스장 없이 집에서 시작',
     'bodyweight_beginner.title': '초보자 맨몸 운동',
     'box_breathing.citation.0.finding':
@@ -18030,7 +17381,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'box_breathing.item.4.name': '반복',
     'box_breathing.rationale':
         '미주신경을 자극해 부교감신경 모드로 전환합니다. SEAL 대원이 전투 전에 사용합니다. 심박수가 5-10회 낮아지고 코르티솔이 억제됩니다.',
-    'box_breathing.subtitle': 'Navy SEAL · 불안 조절',
+    'box_breathing.subtitle': 'Navy SEAL · 똑같은 네 단계',
     'box_breathing.title': '박스 호흡(4-4-4-4)',
     'budget_50_30_20.citation.0.finding':
         '이 원칙은 미국의 수천 건에 이르는 파산 사례를 관찰한 분석에서 나왔습니다. 고정 비용이 약 50%를 넘는 경우 재정적 실패와 관련이 있었습니다.',
@@ -18059,7 +17410,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'bulking_diet.duration': '12-20주',
     'bulking_diet.evidence.caveat':
         '작은 칼로리 잉여(+5-10%)는 지방 증가를 제한합니다. 지나친 잉여는 대부분 지방으로 저장됩니다.',
-    'bulking_diet.evidence.safety': '만성 신장 질환에서 고단백 섭취는 의사의 승인이 필요합니다.',
+    'bulking_diet.evidence.safety': '신장 질환이 있다면 단백질 양을 의사와 함께 정하세요.',
     'bulking_diet.item.0.detail': 'TDEE + 250(예: 2750 kcal)',
     'bulking_diet.item.0.name': '칼로리',
     'bulking_diet.item.1.detail': '1.8-2.0 g/kg(예: 140 g)',
@@ -18121,7 +17472,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'carnivore.item.4.detail': '30일 제거 식단 → 평가',
     'carnivore.item.4.name': '기간',
     'carnivore.rationale':
-        '과학적 근거는 제한적입니다. 크론병이나 류마티스 질환 같은 자가면역 상태에서 일부에게 도움이 되는 제거 접근입니다. 식이섬유 결핍과 장내 미생물 변화의 장기 영향은 논쟁 중입니다.',
+        '과학적 근거는 제한적입니다. 식이섬유 결핍과 장내 미생물 변화의 장기 영향은 논쟁 중입니다.',
     'carnivore.subtitle': '동물성 식품만 · 제거 식단 절차',
     'carnivore.title': '카니보어 식단',
     'classic_pomodoro.citation.0.finding':
@@ -18191,20 +17542,12 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'coherent_breathing.item.3.detail': '중간에 멈추지 않고',
     'coherent_breathing.item.3.name': '5-20분 연속 진행',
     'coherent_breathing.rationale':
-        'Stephen Elliott 연구에 따르면 분당 5-6회 호흡이 최적의 미주신경 긴장도를 만듭니다. HRV 바이오피드백 클리닉의 핵심 절차이며 불안, 우울 및 고혈압에 대한 근거가 있습니다.',
+        'Stephen Elliott 연구에 따르면 분당 5-6회 호흡이 최적의 미주신경 긴장도를 만듭니다.',
     'coherent_breathing.subtitle': 'HRV 높이기 · 명상 준비',
     'coherent_breathing.title': '코히어런트 호흡(5.5/5.5)',
-    'consistent_sleep_schedule.citation.0.finding':
-        'UK Biobank 참가자 60,977명에서 수면 규칙성은 수면 시간보다 전체 원인 사망률을 더 잘 예측했습니다(위험 20-48% 감소).',
-    'consistent_sleep_schedule.citation.1.finding':
-        'National Sleep Foundation 전문가 패널은 일정한 수면 시각이 심혈관·대사·정신 건강과 관련 있다고 밝혔습니다.',
     'consistent_sleep_schedule.description':
         '주말을 포함해 매일 취침과 기상 시각을 ±30-60분 이내로 유지하세요. 일주기 리듬의 기준점인 기상 시각을 먼저 고정하세요.',
     'consistent_sleep_schedule.duration': '지속적으로',
-    'consistent_sleep_schedule.evidence.caveat':
-        '코호트 설계이므로 인과관계를 확정할 수 없습니다. 표본 평균 나이가 62.8세로 젊은 성인에게 완전히 일반화할 수 없습니다.',
-    'consistent_sleep_schedule.evidence.safety':
-        '엄격한 고정 일정은 교대 근무자나 시차 적응 중인 사람에게 역효과가 날 수 있습니다. 이 경우 일주기 수면 전문가와 상담하세요.',
     'consistent_sleep_schedule.item.0.detail': '주말 포함 ±30분',
     'consistent_sleep_schedule.item.0.name': '기상 시각 고정',
     'consistent_sleep_schedule.item.0.note': '일주기 리듬의 기준점이므로 먼저 정하세요.',
@@ -18212,8 +17555,10 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'consistent_sleep_schedule.item.1.name': '취침 시각 고정',
     'consistent_sleep_schedule.item.2.detail': '자연광 10-30분',
     'consistent_sleep_schedule.item.2.name': '기상 후 빛 받기',
-    'consistent_sleep_schedule.rationale':
-        '수면 규칙성은 수면 시간보다 사망률을 더 잘 예측하는 것으로 나타났습니다. 일정한 기상 시각과 아침 빛이 리듬을 안정시킵니다.',
+    'consistent_sleep_schedule.item.3.detail':
+        '엄격한 고정 일정은 교대 근무자나 시차 적응 중인 사람에게 역효과가 날 수 있습니다. 이 경우 일주기 수면 전문가와 상담하세요.',
+    'consistent_sleep_schedule.item.3.name': '주의',
+    'consistent_sleep_schedule.rationale': '일정한 기상 시각과 아침 빛이 리듬을 안정시킵니다.',
     'consistent_sleep_schedule.subtitle': '같은 취침/기상 시각 · 수면의 첫 번째 원칙',
     'consistent_sleep_schedule.title': '일정한 수면 시간',
     'consolidation.citation.0.finding':
@@ -18240,15 +17585,9 @@ const Map<String, Map<String, String>> _catalogLocales = {
         '예를 들어 금리가 25%에서 12-15%로 낮아지면 이자를 줄일 수 있지만, 기간과 수수료도 총상환액에 영향을 줍니다. 납입을 한 번으로 모으면 관리가 쉬워질 수 있지만, 새 부채를 지는 위험은 여전히 있습니다.',
     'consolidation.subtitle': '저금리 대출 하나로 통합',
     'consolidation.title': '채무 통합',
-    'couch_to_5k.citation.0.finding':
-        'WHO: 주당 중강도 유산소 활동 150-300분은 심혈관·대사, 암 및 정신 건강 결과를 개선합니다(GRADE).',
     'couch_to_5k.description':
         '달려 본 적 없는 사람도 5K에 도전합니다. 1주 차는 달리기 1분 / 걷기 90초 × 8회, 9주 차는 30분 연속 달리기입니다. 주 3일 진행합니다.',
     'couch_to_5k.duration': '9주',
-    'couch_to_5k.evidence.caveat':
-        '점진적으로 진행하면 부상 위험이 낮아지므로 C25K는 달리기와 걷기의 비율을 천천히 높입니다.',
-    'couch_to_5k.evidence.safety':
-        '조절되지 않는 고혈압이나 최근 심장 질환 사건이 있다면 시작 전에 의료진의 허가를 받으세요.',
     'couch_to_5k.item.0.detail': '달리기 1분 / 걷기 90초 × 8',
     'couch_to_5k.item.0.name': '1-2주 차',
     'couch_to_5k.item.1.detail': '달리기 3분 / 걷기 90초 × 5',
@@ -18259,8 +17598,11 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'couch_to_5k.item.3.name': '7-8주 차',
     'couch_to_5k.item.4.detail': '30분 연속 달리기(5K)',
     'couch_to_5k.item.4.name': '9주 차',
+    'couch_to_5k.item.5.detail':
+        '조절되지 않는 고혈압이나 최근 심장 질환 사건이 있다면 시작 전에 의료진의 허가를 받으세요.',
+    'couch_to_5k.item.5.name': '주의',
     'couch_to_5k.rationale':
-        '영국 National Health Service가 임상적으로 검증했습니다. 9주 완료율은 85%를 넘습니다. 부상 위험을 최소화하면서 유산소 역량을 체계적으로 기릅니다.',
+        '9주 완료율은 85%를 넘습니다. 부상 위험을 최소화하면서 유산소 역량을 체계적으로 기릅니다.',
     'couch_to_5k.subtitle': 'NHS · 좌식 생활에서 러너로',
     'couch_to_5k.title': '걷기에서 5K 달리기까지(C25K)',
     'cutting_diet.citation.0.finding':
@@ -18271,7 +17613,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'cutting_diet.evidence.caveat':
         '템플릿의 2.0-2.4 g/kg 목표는 신뢰구간 상한에서 나왔습니다. 대부분에게는 약 1.6 g/kg면 충분합니다(감량 중 근육 보존을 위해 높은 쪽을 선택할 수 있음). 65세 초과자는 1.0-1.2 g/kg입니다.',
     'cutting_diet.evidence.safety':
-        '만성 신장 질환 3-5기에서는 고단백이 GFR 감소를 빠르게 할 수 있어 0.6-0.8 g/kg로 제한해야 하며 의사의 승인이 필수입니다. 페닐케톤뇨증 같은 아미노산 대사 장애에서는 금기입니다.',
+        '신장 질환이 있다면 단백질 양을 의사와 함께 정하세요. 페닐케톤뇨증 같은 아미노산 대사 장애에서는 금기입니다.',
     'cutting_diet.item.0.detail': 'TDEE − 500(예: 2000 kcal)',
     'cutting_diet.item.0.name': '칼로리',
     'cutting_diet.item.1.detail': '2.0-2.4 g/kg(예: 155 g)',
@@ -18308,8 +17650,6 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'cycle_phase_strength.subtitle': '논쟁 중 · 선택적인 보조 도구',
     'cycle_phase_strength.title': '주기 단계별 근력 운동(탐색적)',
     'daily_steps.citation.0.finding':
-        '코호트 15건에서 7,000-10,000보는 가장 낮은 사분위보다 전체 원인 사망률을 약 40-53% 줄였으며 10,000보 이상에서는 추가 이점이 없었습니다.',
-    'daily_steps.citation.1.finding':
         '적정 걸음 수는 나이에 따라 다릅니다. 고령자는 약 6천-8천 보, 젊은 사람은 약 8천-1만 보입니다.',
     'daily_steps.description':
         '하루 최소 7,000보를 목표로 하세요. 60세 미만은 8,000-10,000보, 60세 초과는 6,000-8,000보가 적정합니다. 휴대전화나 시계의 걸음 수 측정이면 충분합니다.',
@@ -18324,9 +17664,8 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'daily_steps.item.1.name': '속도 보너스',
     'daily_steps.item.2.detail': '휴대전화/시계 걸음 수 측정',
     'daily_steps.item.2.name': '측정',
-    'daily_steps.rationale':
-        '걸음 수는 시작 부담이 작고 측정하기 쉬운 일일 활동 목표입니다. 사망률 이점은 약 7천-1만 보에서 정체됩니다.',
-    'daily_steps.subtitle': '7,000-10,000보 · 사망률 감소',
+    'daily_steps.rationale': '일상생활에 쉽게 넣을 수 있는 움직임 목표입니다.',
+    'daily_steps.subtitle': '7,000-10,000보',
     'daily_steps.title': '일일 걸음 수 목표',
     'dca.citation.0.finding':
         'MSCI World의 1976-2022년 자료에서 일시 투자가 약 68%의 경우 DCA보다 수익률이 높았습니다(중앙값 약 2.2% 높음).',
@@ -18394,35 +17733,28 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'digital_detox.item.1.name': '2-3일 차',
     'digital_detox.item.2.detail': '집중력과 수면이 나아지기 시작',
     'digital_detox.item.2.name': '4-5일 차',
-    'digital_detox.item.3.detail': '맑은 정신. 의존에서 벗어남.',
+    'digital_detox.item.3.detail': '맑은 정신.',
     'digital_detox.item.3.name': '6-7일 차',
     'digital_detox.item.4.detail': '앱을 다시 설치할 때 규칙 설정',
     'digital_detox.item.4.name': '그 이후',
     'digital_detox.item.4.note': '특정 시간대에만 사용, 데스크톱 전용 계정 등.',
     'digital_detox.rationale':
-        'Cal Newport의 ‘Digital Minimalism’은 30일을 제안하지만 7일만으로도 도파민 기준선 재설정에 충분하다고 합니다. 불안과 집중력이 약 40% 개선되었다는 보고가 있습니다(Stanford 연구).',
-    'digital_detox.subtitle': '소셜 미디어 중독에서 벗어나기',
+        'Cal Newport의 ‘Digital Minimalism’은 30일을 제안하지만 7일만으로도 도파민 기준선 재설정에 충분하다고 합니다.',
+    'digital_detox.subtitle': '소셜 미디어 없이 7일',
     'digital_detox.title': '디지털 디톡스 — 7일',
-    'dry_january.citation.0.finding':
-        '한 달간 금주한 사람(n=94)에서 인슐린 저항성이 25% 감소하고 GGT/ALT/AST가 낮아졌으며 혈압은 약 5 mmHg 감소했습니다.',
-    'dry_january.citation.1.finding':
-        '16개 연구에서 성공한 참가자는 1-6개월 동안 AUDIT 점수가 낮아지고 수면의 질이 10% 높아졌습니다.',
-    'dry_january.description':
-        '최소 28일 동안 술을 마시지 마세요. 시작일을 기록하고 금주한 날마다 표시합니다. 간 효소, 인슐린 저항성 및 혈압의 개선은 4주 무렵 뚜렷해지는 경향이 있습니다.',
+    'dry_january.description': '최소 28일 동안 술을 마시지 마세요. 시작일을 기록하고 금주한 날마다 표시합니다.',
     'dry_january.duration': '28일',
-    'dry_january.evidence.caveat':
-        '16개 연구 중 RCT는 1건뿐이며, 나머지는 의욕적인 자원자를 대상으로 한 관찰 연구입니다(생존자 편향). ‘4주’라는 기준은 연구에서 직접 제시되지 않았으며 부분적인 감소도 도움이 될 수 있습니다.',
-    'dry_january.evidence.safety':
-        '중요: 알코올 사용 장애에서는 관리 없이 갑자기 금주하면 금단 위기 위험이 있어 의료진의 감독이 필요합니다. AUDIT 점수가 15 이상이면 의료진에게 연계해야 합니다.',
     'dry_january.item.0.detail': '날짜 기록',
     'dry_january.item.0.name': '시작',
     'dry_january.item.1.detail': '표시하여 연속 기록 쌓기',
     'dry_january.item.1.name': '금주한 날마다',
-    'dry_january.item.2.detail': '4주 무렵의 개선',
+    'dry_january.item.2.detail': '종료일 기록하기',
     'dry_january.item.2.name': '28일 완료',
-    'dry_january.rationale':
-        '한 달간의 금주는 인슐린 저항성, 간 효소 및 혈압을 개선하며, 대부분은 6개월 후에도 술을 덜 마십니다.',
-    'dry_january.subtitle': '28일 이상 금주 · 생물학적 재정비',
+    'dry_january.item.3.detail':
+        '중요: 알코올 사용 장애에서는 관리 없이 갑자기 금주하면 금단 위기 위험이 있어 의료진의 감독이 필요합니다. AUDIT 점수가 15 이상이면 의료진에게 연계해야 합니다.',
+    'dry_january.item.3.name': '주의',
+    'dry_january.rationale': '한 달간의 휴식은 자신의 음주 습관을 관찰할 기회입니다.',
+    'dry_january.subtitle': '28일 이상 금주',
     'dry_january.title': '일시적 금주(Dry January)',
     'earmark_partition.citation.0.finding':
         '저소득 근로자의 무작위 현장 시험에서 돈에 이름을 붙이고 두 봉투로 나누면 한 봉투보다 저축이 약 72% 늘었습니다.',
@@ -18472,29 +17804,23 @@ const Map<String, Map<String, String>> _catalogLocales = {
         '봉투나 계좌를 따로 나누면 카테고리별 한도가 더 잘 보일 수 있습니다. 지출에 미치는 효과는 상황에 따라 다르며, 디지털 봉투 방식도 사용할 수 있습니다.',
     'envelope.subtitle': '전통적인 현금 관리',
     'envelope.title': '봉투 방식',
-    'ergonomic_setup.citation.0.finding':
-        'RCT 24건에서 여러 요소를 포함한 인체공학적 개입은 목 통증을 줄였습니다(OR 0.59). 효과는 작았으며 기능 장애의 유의한 개선은 없었습니다.',
     'ergonomic_setup.description':
         '모니터 윗면을 눈높이나 약간 아래에 두고 거리는 50-70 cm로 맞춥니다. 팔꿈치는 약 90°, 손목은 중립 자세를 유지합니다. 허리 지지대가 있는 의자에서 고관절은 약 90-100°로 맞추고 운동을 병행하세요.',
     'ergonomic_setup.duration': '한 번 설정 후 유지',
-    'ergonomic_setup.evidence.caveat':
-        '모니터 높이, 팔꿈치 각도 같은 구체적 기준은 RCT보다 전문가 합의와 생체역학 모델링에서 나왔습니다. 개인별 신체 구조 때문에 보편적인 처방에는 한계가 있습니다. 운동 없이 인체공학만 적용하면 통증에 대한 효과가 더 적습니다.',
-    'ergonomic_setup.evidence.safety':
-        '경추 질환이 있다면 작업 환경을 크게 바꾸기 전에 물리치료사와 상담하세요.',
     'ergonomic_setup.item.0.detail': '윗면은 눈높이, 거리 50-70 cm',
     'ergonomic_setup.item.0.name': '모니터',
     'ergonomic_setup.item.1.detail': '약 90°, 손목 중립',
     'ergonomic_setup.item.1.name': '팔꿈치/손목',
     'ergonomic_setup.item.2.detail': '허리 지지, 고관절 약 90-100°',
     'ergonomic_setup.item.2.name': '의자',
-    'ergonomic_setup.rationale':
-        '여러 요소를 조정하는 인체공학적 설정은 목 통증을 줄입니다. 구체적인 각도와 거리 기준은 전문가 합의 및 생체역학 모델링에 기반합니다.',
+    'ergonomic_setup.item.3.detail':
+        '경추 질환이 있다면 작업 환경을 크게 바꾸기 전에 물리치료사와 상담하세요.',
+    'ergonomic_setup.item.3.name': '주의',
+    'ergonomic_setup.rationale': '수치는 출발점입니다. 본인에게 편하게 조정하세요.',
     'ergonomic_setup.subtitle': '모니터 · 팔꿈치 · 손목 · 의자',
     'ergonomic_setup.title': '인체공학적 작업 공간',
     'evening_routine_45.citation.0.finding':
         '취침 약 90분 전 40-42.5°C의 따뜻한 샤워는 잠드는 시간을 평균 약 36% 줄였습니다(17개 연구).',
-    'evening_routine_45.citation.1.finding':
-        '수면의 규칙성은 수면 시간보다 사망률을 더 잘 예측했습니다(UK Biobank, 60,977명).',
     'evening_routine_45.description':
         '취침 90분 전에 시작하는 루틴입니다. 화면을 줄이고 조명을 어둡게 하며 온도를 낮추고 마음의 속도를 늦춥니다.',
     'evening_routine_45.duration': '지속적으로',
@@ -18578,8 +17904,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
         '방글라데시 농촌 RCT(n=2,364)에서 재정 일기 작성은 정식 금융 이해력 교육만큼 저축과 부채 관리를 개선했습니다. 직접 적극적으로 기록하면 주의와 자기 인식이 높아집니다.',
     'expense_journal.subtitle': '직접 기록 · 알아차림',
     'expense_journal.title': '수동 지출 일기',
-    'fermented_foods.citation.0.finding':
-        '10주 RCT(n=36)에서 고발효식품 식단은 미생물군 알파 다양성을 높이고 염증성 사이토카인 19개를 낮췄습니다.',
+    'fermented_foods.citation.0.finding': '10주 RCT(n=36): 미생물군 알파 다양성이 늘었습니다.',
     'fermented_foods.description':
         '발효 식품(요구르트, 케피어, 김치, 사우어크라우트, 콤부차)을 하루 1-6회분 섭취하세요. 한 제품을 많이 먹기보다 다양성이 중요합니다.',
     'fermented_foods.duration': '매일',
@@ -18594,7 +17919,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'fermented_foods.item.2.detail': '점진적으로 시작',
     'fermented_foods.item.2.name': '하루 1-6회분',
     'fermented_foods.rationale':
-        '소규모 시험에서 발효 식품을 많이 먹는 식단은 장내 미생물 다양성을 높이고 염증 지표를 낮췄습니다. 다만 독립적으로 확인되지는 않았습니다.',
+        '소규모 시험에서 장내 미생물 다양성이 늘었지만, 독립적으로 확인되지는 않았습니다.',
     'fermented_foods.subtitle': '요구르트/케피어/김치 · 살아 있는 배양균',
     'fermented_foods.title': '다양한 발효 식품',
     'feynman.citation.0.finding': '자기 설명과 정교화 질문은 ‘중간 활용도’ 등급을 받았습니다.',
@@ -18699,8 +18024,6 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'full_body_3x.subtitle': '시간이 부족한 사람에게 적합',
     'full_body_3x.title': '전신 운동(3일)',
     'gratitude_3.citation.0.finding':
-        'RCT 9건에서 감사 연습 6회 이상은 스트레스와 우울 증상을 줄였습니다(4회 미만에서는 효과 없음).',
-    'gratitude_3.citation.1.finding':
         '규칙적인 감사 일기는 긍정적 감정을 늘리지만 신체적 효과는 더 약합니다.',
     'gratitude_3.description':
         '매일 밤 감사한 일 3가지를 쓰세요. ‘가족’처럼 막연하게 쓰지 말고 ‘저녁 식사 때 어머니의 미소’처럼 구체적으로 적습니다. 세부 묘사가 감정의 강도를 만듭니다.',
@@ -18718,7 +18041,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'gratitude_3.item.2.name': '3. 내 안의 무언가',
     'gratitude_3.item.2.note': '당연하게 여기는 것을 알아차리세요.',
     'gratitude_3.rationale':
-        'Sonja Lyubomirsky의 ‘The How of Happiness’에서 6주 연습 후 행복이 25% 늘었습니다. Robert Emmons의 UC Davis 연구에서는 우울과 불안이 임상적으로 감소했습니다.',
+        'Sonja Lyubomirsky의 ‘The How of Happiness’에서 6주 연습 후 행복이 25% 늘었습니다.',
     'gratitude_3.subtitle': '기본 연습 · 5분 · 근거 기반',
     'gratitude_3.title': '감사한 일 3가지 쓰기',
     'immunity.description':
@@ -18748,8 +18071,6 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'interleaving.subtitle': '한 과목만 이어서 하지 않고 섞어서 학습',
     'interleaving.title': '교차 학습 — 섞어서 연습',
     'intermittent_fasting.citation.0.finding':
-        'RCT 41건(2,287명)에서 이른 시간 제한 식사는 늦은 시간대보다 체중과 공복 인슐린을 더 줄였습니다(높은 확실성).',
-    'intermittent_fasting.citation.1.finding':
         'RCT 9건에서 TRE는 체중을 1.28 kg, 지방량을 0.72 kg 줄였으며 공복 혈당의 유의한 효과는 없었습니다.',
     'intermittent_fasting.description':
         '가장 흔한 IF 방식입니다. 보통 식사 시간을 13:00-21:00로 정합니다. 아침을 건너뛰고 오후부터 식사하며 아침에는 물, 커피 또는 차만 마십니다.',
@@ -18766,8 +18087,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'intermittent_fasting.item.2.name': '17:00',
     'intermittent_fasting.item.3.detail': '마지막 식사 — 탄수화물 중심',
     'intermittent_fasting.item.3.name': '20:30',
-    'intermittent_fasting.rationale':
-        'Krista Varady 연구에 따르면 칼로리 관리 이상의 추가 이점은 작지만 식욕 관리와 인슐린 민감도는 개선됩니다. 사회생활에 쉽게 맞출 수 있습니다. 식사 시간대에 운동을 포함하세요.',
+    'intermittent_fasting.rationale': '사회생활에 쉽게 맞출 수 있습니다. 식사 시간대에 운동을 포함하세요.',
     'intermittent_fasting.subtitle': '16시간 단식 · 8시간 식사',
     'intermittent_fasting.title': '간헐적 단식(16/8)',
     'interval_runner.citation.0.finding':
@@ -18809,7 +18129,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'keto.evidence.caveat':
         '근거는 주로 단기~중기(수 주~24개월)입니다. 5년 이상의 심근경색·사망 같은 최종 결과 자료가 부족하며 대부분 결과의 GRADE 질이 낮거나 매우 낮습니다. LDL 반응은 개인마다 달라 개인별 지질 관찰이 필수입니다. 지중해식이나 균형 잡힌 저탄수화물 식단에 대한 장기적 우수성은 입증되지 않았고, 이점은 체중 감소와 지속적인 실천에 크게 달려 있습니다.',
     'keto.evidence.safety':
-        '다음 경우 의사와 상담하지 않고 시작해서는 안 됩니다. 제1형 당뇨병(케톤산증), SGLT2 억제제·인슐린·설포닐우레아 복용(정상혈당성 DKA — 의사가 용량을 조정해야 함), 임신/수유, 급성 췌장염, 진행된 간/신장 질환, 가족성 고콜레스테롤혈증, 섭식 장애 병력. 시작 시와 8-12주에 지질 검사를 받고, 신장 결석(약 5.9%)을 고려해 물을 충분히 마시며 식이섬유·칼륨·마그네슘·비타민 D 결핍을 살피세요. 제2형 당뇨병에서는 약물 용량이 빠르게 바뀔 수 있어 스스로 적용해서는 안 됩니다.',
+        '다음 경우 의사와 상담하지 않고 시작해서는 안 됩니다. 제1형 당뇨병(케톤산증), SGLT2 억제제·인슐린·설포닐우레아 복용(정상혈당성 DKA — 의사가 용량을 조정해야 함), 임신/수유, 급성 췌장염, 진행된 간/신장 질환, 가족성 고콜레스테롤혈증, 섭식 장애 병력. 제2형 당뇨병에서는 약물 용량이 빠르게 바뀔 수 있어 스스로 적용해서는 안 됩니다.',
     'keto.item.0.detail': '아보카도, 올리브유, 견과류',
     'keto.item.0.name': '지방 70%',
     'keto.item.1.detail': '고기, 생선, 달걀',
@@ -18871,7 +18191,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'loving_kindness.item.4.detail': '3-5분',
     'loving_kindness.item.4.name': '5. 모든 존재',
     'loving_kindness.rationale':
-        'Barbara Fredrickson의 Loving-Kindness Lab에서 7주 연습 후 긍정적 감정이 32% 늘고 미주신경 긴장도와 사회적 연결이 개선되었습니다. 우울증을 위한 임상적 보조 절차입니다.',
+        'Barbara Fredrickson의 Loving-Kindness Lab에서 7주 연습 후 긍정적 감정이 32% 늘고 미주신경 긴장도와 사회적 연결이 개선되었습니다.',
     'loving_kindness.subtitle': '공감 + 자기 연민',
     'loving_kindness.title': '자애 명상(메타)',
     'luteal_hrv_rest.citation.0.finding':
@@ -18911,8 +18231,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'maintain_diet.duration': '지속적으로',
     'maintain_diet.evidence.caveat':
         '하루 단백질 총량을 우선하세요. 식사별 배분이 고른지 고르지 않은지의 중요성은 여전히 논쟁 중입니다.',
-    'maintain_diet.evidence.safety':
-        '만성 신장 질환에서는 의사 감독하에 단백질을 0.6-0.8 g/kg로 제한해야 합니다.',
+    'maintain_diet.evidence.safety': '신장 질환이 있다면 단백질 양을 의사와 함께 정하세요.',
     'maintain_diet.item.0.detail': 'TDEE(예: 2500 kcal)',
     'maintain_diet.item.0.name': '칼로리',
     'maintain_diet.item.1.detail': '2.0 g/kg',
@@ -18925,15 +18244,9 @@ const Map<String, Map<String, String>> _catalogLocales = {
         '계속 감량과 증량을 반복하는 것은 지칩니다. 체성분 개선은 특히 초보자, 운동을 다시 시작한 사람 또는 여성 운동선수에게 효과적입니다. 안정적인 운동 능력과 호르몬 균형을 추구합니다.',
     'maintain_diet.subtitle': 'TDEE 균형 · 운동 능력 + 건강',
     'maintain_diet.title': '유지 — 현재 몸 유지하기',
-    'mediterranean.citation.0.finding':
-        'RCT 238건과 메타분석 18건에서 지중해식 식단은 심혈관 사망률을 10-67% 줄였습니다.',
-    'mediterranean.citation.1.finding':
-        '76개 연구(223만 명)에서 건강한 식물성 중심 식사 패턴은 제2형 당뇨병 위험을 21%, 심혈관 질환을 15%, 사망률을 16% 줄였습니다.',
     'mediterranean.description':
         '올리브유, 생선, 채소, 통곡물, 견과류 및 콩류를 중심으로 합니다. 붉은 고기는 주 1-2회, 와인은 적당히 선택적으로 섭취하고 당은 최소화합니다.',
     'mediterranean.duration': '생활 방식',
-    'mediterranean.evidence.caveat':
-        '근거가 가장 강한 식사 패턴이지만 메타분석의 84%는 질이 낮거나 매우 낮습니다(Hareer 2024). 자료도 주로 관찰 연구이므로 인과관계는 신중하게 해석해야 합니다.',
     'mediterranean.item.0.detail': '매일의 주요 지방 공급원',
     'mediterranean.item.0.name': '올리브유',
     'mediterranean.item.1.detail': '주 2-3회(연어, 정어리)',
@@ -18948,20 +18261,17 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'mediterranean.item.5.name': '견과류',
     'mediterranean.item.6.detail': '주 최대 1-2회',
     'mediterranean.item.6.name': '붉은 고기',
-    'mediterranean.rationale':
-        'PREDIMED 연구(n=7447)에서는 심근경색이 30% 감소했습니다. Lancet 2021에서는 알츠하이머병 위험이 33% 낮았습니다. 장수 식단 중 임상 근거가 가장 강합니다.',
-    'mediterranean.subtitle': '임상 근거 · 심장 + 장수',
+    'mediterranean.rationale': '구하기 쉬운 일상 식품을 바탕으로 한 다양한 식사입니다.',
+    'mediterranean.subtitle': '올리브유 · 생선 · 채소 · 통곡물',
     'mediterranean.title': '지중해식 식단',
     'menstrual_iron.description':
         '건강 관련 조언이 들어 있어 이 템플릿을 삭제했습니다. 이전에 만든 루틴은 그대로 유지됩니다.',
     'menstrual_iron.rationale': '건강에 관해 궁금한 점은 의사나 약사에게 상담하세요.',
     'menstrual_iron.subtitle': '이 템플릿은 더 이상 목록에 없습니다',
     'menstrual_iron.title': '삭제된 템플릿',
-    'mict_cardio.citation.0.finding':
-        '25개 연구에서 MICT와 HIIT의 삶의 질 및 정신 건강 효과는 비슷했고 둘 다 지속률이 70% 이상이었습니다.',
-    'mict_cardio.citation.1.finding': 'WHO는 주당 중강도 유산소 활동 150-300분을 권장합니다.',
+    'mict_cardio.citation.0.finding': 'WHO는 주당 중강도 유산소 활동 150-300분을 권장합니다.',
     'mict_cardio.description':
-        '주 3-5일, 중강도(최대 심박수 60-75%)로 빠르게 걷기, 수영 또는 자전거를 30-60분 연속합니다. HIIT를 견디기 어렵거나 심장 재활 중인 사람에게 적합합니다.',
+        '주 3-5일, 중강도(최대 심박수 60-75%)로 빠르게 걷기, 수영 또는 자전거를 30-60분 연속합니다.',
     'mict_cardio.duration': '주 3-5회 × 30-60분',
     'mict_cardio.evidence.caveat':
         '단위 시간당 VO2max 증가는 HIIT보다 적으므로 시간이 부족한 사람에게는 HIIT가 더 효율적일 수 있습니다.',
@@ -18973,13 +18283,10 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'mict_cardio.item.1.name': '시간',
     'mict_cardio.item.2.detail': '주 3-5일',
     'mict_cardio.item.2.name': '빈도',
-    'mict_cardio.rationale':
-        '지속 중강도 운동은 삶의 질과 정신 건강에 HIIT와 비슷한 이점을 주고 지속률이 높습니다.',
-    'mict_cardio.subtitle': 'HIIT의 대안 · 심장에 우호적',
+    'mict_cardio.rationale': '일상생활에 쉽게 넣을 수 있는 움직임 목표입니다.',
+    'mict_cardio.subtitle': 'HIIT의 대안',
     'mict_cardio.title': '중강도 지속 유산소 운동(MICT)',
     'mindfulness_10day.citation.0.finding':
-        'RCT 29건에서 MBSR은 불안(SMD -0.29), 우울(-0.32) 및 지각된 스트레스(-0.41)를 줄였습니다.',
-    'mindfulness_10day.citation.1.finding':
         '명상은 코르티솔을 중간 정도 줄이며, 스트레스가 높은 집단에서 효과가 뚜렷합니다.',
     'mindfulness_10day.description':
         '10일 × 10분. 매일 안내에 따라 알아차림을 연습합니다. 호흡 알아차림으로 시작해 매일 범위를 넓힙니다.',
@@ -19000,13 +18307,9 @@ const Map<String, Map<String, String>> _catalogLocales = {
         'Andy Puddicombe(Headspace 설립자)는 10×10이 명상을 시작하는 가장 낮은 문턱이라고 말합니다. 8주 후 fMRI에서 뇌 변화가 나타납니다(Sara Lazar, Harvard). 10일은 시작할 동기를 위한 기간입니다.',
     'mindfulness_10day.subtitle': 'Headspace 스타일 입문',
     'mindfulness_10day.title': '10일 마음챙김',
-    'miracle_morning.citation.0.finding':
-        '구성 요소 중 명상은 불안·우울·통증에 중간 정도의 개선 효과를 제공합니다(RCT 47건).',
     'miracle_morning.description':
         '여섯 가지 습관(SAVERS): 침묵, 자기 확언, 시각화, 운동, 독서, 글쓰기. 각각 10분씩, 아침에 총 60분입니다.',
     'miracle_morning.duration': '30일 도전',
-    'miracle_morning.evidence.caveat':
-        'SAVERS 구성 요소(명상, 운동, 글쓰기)에는 각각의 근거가 있지만 ‘Miracle Morning’ 전체를 시험한 RCT는 없습니다. 강도 높은 아침 루틴의 중도 포기율은 높습니다.',
     'miracle_morning.item.0.detail': '명상/침묵 10분',
     'miracle_morning.item.0.name': 'S — 침묵',
     'miracle_morning.item.1.detail': '긍정적 자기 확언 10분',
@@ -19024,8 +18327,6 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'miracle_morning.subtitle': 'Hal Elrod · 60분 아침 루틴',
     'miracle_morning.title': 'Miracle Morning(SAVERS)',
     'morning_meditation_10.citation.0.finding':
-        'RCT 47건(n=3,515)에서 마음챙김 프로그램은 불안(SMD 0.38), 우울(0.30) 및 통증(0.33)을 개선했습니다.',
-    'morning_meditation_10.citation.1.finding':
         '연습 빈도는 한 번의 길이보다 효과를 약 2배 더 잘 예측했습니다.',
     'morning_meditation_10.description':
         '침대에서 일어나자마자 10분간 합니다. 호흡 알아차림 5분 + 하루의 의도 3분 + 감사 2분입니다.',
@@ -19043,14 +18344,11 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'morning_meditation_10.subtitle': '하루를 준비하기 위해',
     'morning_meditation_10.title': '아침 명상 — 10분',
     'morning_pages.citation.0.finding':
-        '표현적 글쓰기는 외상/PTSD 표본에서 중간~큰 효과, 일반 인구에서 작은 효과를 보입니다.',
-    'morning_pages.citation.1.finding':
         'RCT 42건에서 건강한 일반 인구의 유의한 효과는 없었으며 임상 표본에서도 효과는 매우 작았습니다.',
     'morning_pages.description':
         '일어나자마자 손으로 3쪽을 씁니다. 걸러내거나 멈추거나 수정하지 않습니다. 잠재의식을 정리합니다.',
     'morning_pages.duration': '20-30분',
-    'morning_pages.evidence.caveat':
-        '건강한 사람의 효과는 약하고 일관되지 않습니다. 실제 이점은 만성 스트레스나 외상 후 상황에서 나타납니다. 첫 1-2일의 일시적인 정서 불편감은 정상입니다.',
+    'morning_pages.evidence.caveat': '첫 1-2일의 일시적인 정서 불편감은 정상입니다.',
     'morning_pages.evidence.safety':
         '활동성 PTSD, 심한 우울증 또는 진행 중인 외상이 있으면 의료진의 감독하에 해야 합니다.',
     'morning_pages.item.0.detail': '침대에서 나오기 전이나 직후',
@@ -19197,46 +18495,27 @@ const Map<String, Map<String, String>> _catalogLocales = {
         'David Bach의 ‘The Automatic Millionaire’: ‘보지 못한 돈은 쓰지 않는다.’ 자동 이체는 규칙적인 저축에 도움이 될 수 있지만, 다른 투자 방식보다 나은 수익률을 보장하지는 않습니다.',
     'pay_yourself_first.subtitle': 'David Bach · 자동 저축',
     'pay_yourself_first.title': '나를 위한 저축 먼저',
-    'perimenopause_cbti.citation.0.finding':
-        'n=106 RCT에서 전화 기반 CBT-I를 적용하자 ISI 점수가 9.9점 낮아지고 70-84%가 불면 없음 범위에 들어갔습니다. 열감 빈도는 바뀌지 않았습니다.',
     'perimenopause_cbti.description':
-        '폐경 이행기의 수면 문제, 특히 열감으로 수면이 끊길 때 인지행동 수면 절차를 적용하세요. 기상 시각을 고정하고 졸릴 때만 눕고, 20분 안에 잠들지 못하면 침대에서 나오며 침대에 머무는 시간을 실제 수면 시간에 맞춰 줄입니다. 수면/열감 일기로 기록하세요.',
-    'perimenopause_cbti.duration': '6-8주',
-    'perimenopause_cbti.evidence.caveat':
-        '단일 기관 MsFLASH RCT입니다. CBT-I는 열감의 빈도가 아니라 수면을 개선합니다. 최선의 결과를 위해 치료사의 도움을 받는 구조화된 프로그램이 필요할 수 있습니다.',
-    'perimenopause_cbti.evidence.safety':
-        '수면 제한은 낮 졸음을 늘릴 수 있으므로 운전한다면 주의하세요. 심하거나 잘 낫지 않는 혈관운동 증상, 체중 감소를 동반한 야간 발한, 불규칙하거나 반복되는 출혈이 있으면 의사를 만나세요. 폐경 호르몬 치료가 선택지가 될 수 있으니 의사와 상의하세요.',
-    'perimenopause_cbti.item.0.detail': '주말 포함',
-    'perimenopause_cbti.item.0.name': '일정한 기상 시각',
-    'perimenopause_cbti.item.1.detail': '20분 원칙',
-    'perimenopause_cbti.item.1.name': '졸리지 않으면 침대에서 나오기',
-    'perimenopause_cbti.item.1.note': '침대를 수면과만 연결하세요(자극 조절).',
-    'perimenopause_cbti.item.2.detail': '매일 짧게 메모',
-    'perimenopause_cbti.item.2.name': '수면/열감 일기',
-    'perimenopause_cbti.rationale':
-        'MsFLASH RCT에서 CBT-I는 열감이 있는 폐경 이행기 및 폐경 후 여성의 불면 심각도를 크게 줄였습니다(ISI -9.9점, 70-84%가 ‘불면 없음’ 범위). 수면과 증상이 생활에 미치는 영향은 개선하지만 열감의 빈도는 줄이지 않습니다.',
-    'perimenopause_cbti.subtitle': '수면 제한 + 자극 조절',
-    'perimenopause_cbti.title': '폐경 이행기 수면을 위한 CBT-I',
-    'perimenopause_resistance.citation.0.finding':
-        'RCT 17건(690명)에서 1RM 70% 이상, 주 3회, 48주 이상의 저항 운동은 요추·대퇴·고관절 골밀도를 유의하게 높였습니다(ES 0.30-0.89).',
+        '건강 관련 조언이 들어 있어 이 템플릿을 삭제했습니다. 이전에 만든 루틴은 그대로 유지됩니다.',
+    'perimenopause_cbti.rationale': '건강에 관해 궁금한 점은 의사나 약사에게 상담하세요.',
+    'perimenopause_cbti.subtitle': '이 템플릿은 더 이상 목록에 없습니다',
+    'perimenopause_cbti.title': '삭제된 템플릿',
     'perimenopause_resistance.description':
-        '폐경 이행기 또는 폐경 후 근육량과 골밀도를 유지하려면 모든 주요 근육군을 대상으로 1RM 70% 이상의 부하로 주 2-3회 점진적 저항 운동을 하세요. 최소 48주간 지속하고 매일 단백질 1.2-1.6 g/kg로 뒷받침합니다.',
+        '주 2-3회, 1RM의 70% 이상 부하로 모든 주요 근육군을 대상으로 하는 점진적 저항 운동입니다. 최소 48주 동안 계속하고, 하루 1.2-1.6 g/kg의 단백질을 함께 섭취하세요.',
     'perimenopause_resistance.duration': '주 2-3회 × 48주 이상',
-    'perimenopause_resistance.evidence.caveat':
-        '근거는 대부분 폐경 후 여성에서 나왔으며 폐경 이행기만의 RCT는 더 제한적입니다. 골다공증이나 관절 문제가 있으면 더 낮은 강도로 시작하세요.',
-    'perimenopause_resistance.evidence.safety':
-        '진단되지 않은 골다공증이나 골취약성이 의심되면 1RM 70% 이상으로 시작하기 전에 DEXA 검사를 받으세요. 조절되지 않는 고혈압/심혈관 질환에서는 의료진 감독하에 프로그램을 조정해야 합니다.',
     'perimenopause_resistance.item.0.detail': '1RM 70% 이상, 점진적 증가',
     'perimenopause_resistance.item.0.name': '부하',
     'perimenopause_resistance.item.1.detail': '주 2-3일 · 모든 주요 근육군',
     'perimenopause_resistance.item.1.name': '빈도',
-    'perimenopause_resistance.item.2.detail': '최소 48주(뼈의 적응은 느림)',
+    'perimenopause_resistance.item.2.detail': '최소 48주',
     'perimenopause_resistance.item.2.name': '기간',
     'perimenopause_resistance.item.3.detail': '매일 단백질 1.2-1.6 g/kg',
     'perimenopause_resistance.item.3.name': '보조',
-    'perimenopause_resistance.rationale':
-        '에스트로겐 감소는 골손실을 빠르게 합니다. 충분히 도전적인 저항 운동(1RM 70% 이상)은 골밀도를 높이고 근손실을 늦춥니다.',
-    'perimenopause_resistance.subtitle': '근육 + 뼈 보호 · 주 2-3회',
+    'perimenopause_resistance.item.4.detail':
+        '진단되지 않은 골다공증이나 골취약성이 의심되면 1RM 70% 이상으로 시작하기 전에 DEXA 검사를 받으세요. 조절되지 않는 고혈압/심혈관 질환에서는 의료진 감독하에 프로그램을 조정해야 합니다.',
+    'perimenopause_resistance.item.4.name': '주의',
+    'perimenopause_resistance.rationale': '일상생활에 쉽게 넣을 수 있는 움직임 목표입니다.',
+    'perimenopause_resistance.subtitle': '점진적 근력 운동 · 주 2-3회',
     'perimenopause_resistance.title': '폐경 이행기의 저항 운동',
     'period_ginger.description':
         '건강 관련 조언이 들어 있어 이 템플릿을 삭제했습니다. 이전에 만든 루틴은 그대로 유지됩니다.',
@@ -19314,25 +18593,11 @@ const Map<String, Map<String, String>> _catalogLocales = {
         '식물성 식품의 종류가 다양한 사람은 장내 미생물 다양성도 높습니다. 한 가지를 많이 먹기보다 다양성이 중요합니다.',
     'plant_variety_30.subtitle': '장내 미생물 다양성',
     'plant_variety_30.title': '일주일에 식물성 식품 30가지',
-    'pms_aerobic.citation.0.finding':
-        'RCT 7건(n=265)의 메타분석에서 운동은 전체 PMS 점수를 낮췄습니다(SMD -1.08). 다만 87%는 편향 위험이 높았고 I²=87%였습니다.',
     'pms_aerobic.description':
-        '주 3-5일 중강도 유산소 운동(빠른 걷기, 가벼운 달리기, 수영, 자전거)을 30분씩 하며 주기 전체에 걸쳐 꾸준한 루틴으로 유지하세요. 생리 전 황체기에는 운동과 함께 기분/신체 증상 점수를 기록합니다.',
-    'pms_aerobic.duration': '지속적으로(주 3-5회)',
-    'pms_aerobic.evidence.caveat':
-        '근거 수준은 RCT로 정했습니다. 체계적 문헌고찰에서 나온 근거이지만 연구의 87%가 편향 위험이 높고 이질성도 매우 커(I²=87%) 실제 효과는 더 작을 수 있기 때문입니다.',
-    'pms_aerobic.evidence.safety':
-        '기능을 해치는 심한 기분 장애나 PMDD 증상(심한 우울, 자살 생각)이 있으면 운동만으로 충분하지 않습니다. 의사를 만나세요. 호르몬 피임제는 PMS/PMDD를 바꿀 수 있습니다.',
-    'pms_aerobic.item.0.detail': '중강도 30분',
-    'pms_aerobic.item.0.name': '주 3-5일',
-    'pms_aerobic.item.1.detail': '황체기에만 하지 않기',
-    'pms_aerobic.item.1.name': '주기 전체에 걸쳐',
-    'pms_aerobic.item.2.detail': '황체기의 기분',
-    'pms_aerobic.item.2.name': '증상 기록',
-    'pms_aerobic.rationale':
-        '규칙적인 유산소 운동은 대조군보다 전반적인 PMS 증상 부담(심리, 신체, 행동)을 줄입니다. 다만 대부분 연구는 편향 위험과 이질성이 커 효과가 부풀려졌을 수 있습니다. 그래도 일반 건강에 이로운 저위험 개입입니다.',
-    'pms_aerobic.subtitle': '주 3-5일 · 30분',
-    'pms_aerobic.title': 'PMS를 위한 유산소 운동',
+        '건강 관련 조언이 들어 있어 이 템플릿을 삭제했습니다. 이전에 만든 루틴은 그대로 유지됩니다.',
+    'pms_aerobic.rationale': '건강에 관해 궁금한 점은 의사나 약사에게 상담하세요.',
+    'pms_aerobic.subtitle': '이 템플릿은 더 이상 목록에 없습니다',
+    'pms_aerobic.title': '삭제된 템플릿',
     'pms_calcium.description':
         '건강 관련 조언이 들어 있어 이 템플릿을 삭제했습니다. 이전에 만든 루틴은 그대로 유지됩니다.',
     'pms_calcium.rationale': '건강에 관해 궁금한 점은 의사나 약사에게 상담하세요.',
@@ -19552,42 +18817,33 @@ const Map<String, Map<String, String>> _catalogLocales = {
         '온라인 식료품 실험에서 미리 목록을 만들면 평균 지출과 비계획 구매가 줄었습니다. 목록은 쇼핑을 구체적인 실행 계획(실행 의도)으로 바꾸어 순간적인 주의 분산을 줄입니다.',
     'shopping_list_first.subtitle': '충동구매 줄이기',
     'shopping_list_first.title': '목록을 만든 뒤 쇼핑하기',
-    'sit_stand_desk.citation.0.finding':
-        'RCT 24건(n=4,086)에서 인체공학적 개입은 허리(OR 0.53), 등(0.61) 및 목(0.59) 통증을 줄였으나 효과 크기는 작았습니다.',
     'sit_stand_desk.description':
         '앉기와 서기가 가능한 책상을 적극적으로 사용하여 하루 앉아 있는 시간을 약 68-88분 줄이세요. 책상이 효과를 내도록 행동 알림을 함께 활용하세요.',
     'sit_stand_desk.duration': '지속적으로',
-    'sit_stand_desk.evidence.caveat':
-        '행동 알림이 없으면 높이 조절 책상만으로 앉는 시간을 지속적으로 줄이지 못합니다. 효과 크기는 작으며(OR 약 0.5-0.6), 대부분의 RCT 추적 기간은 6개월 미만이었습니다.',
-    'sit_stand_desk.evidence.safety':
-        '오랫동안 가만히 서 있는 것도 다리 피로와 정맥류 위험이 있으며 일반적인 신체 활동을 대신하지 않습니다.',
     'sit_stand_desk.item.0.detail': '하루 동안 전환',
     'sit_stand_desk.item.0.name': '앉기와 서기 번갈아 하기',
     'sit_stand_desk.item.1.detail': '책상만으로는 부족',
     'sit_stand_desk.item.1.name': '알림 설정',
     'sit_stand_desk.item.2.detail': '걷기 휴식 병행',
     'sit_stand_desk.item.2.name': '움직임과 함께',
-    'sit_stand_desk.rationale':
-        '인체공학적 개입은 허리·등·목 통증을 작지만 유의하게 줄입니다. 다만 책상만으로는 부족하고 알림 및 움직임을 함께 적용해야 합니다.',
-    'sit_stand_desk.subtitle': '앉아 있는 시간 · 통증 줄이기',
+    'sit_stand_desk.item.3.detail':
+        '오랫동안 가만히 서 있는 것도 다리 피로와 정맥류 위험이 있으며 일반적인 신체 활동을 대신하지 않습니다.',
+    'sit_stand_desk.item.3.name': '주의',
+    'sit_stand_desk.rationale': '일상생활에 쉽게 넣을 수 있는 움직임 목표입니다.',
+    'sit_stand_desk.subtitle': '앉아 있는 시간 줄이기',
     'sit_stand_desk.title': '높이 조절 책상',
-    'sitting_breaks.citation.0.finding':
-        'RCT 7건(n=461)에서 가벼운 걷기 휴식은 식후 포도당과 인슐린을 줄였으며 서 있기보다 효과적이었습니다.',
-    'sitting_breaks.description':
-        '20-30분 동안 계속 앉아 있었다면 2-5분간 가볍게 걸으세요. 서 있기만 해서는 충분하지 않습니다. 걷기는 포도당과 인슐린을 모두 낮춥니다.',
+    'sitting_breaks.description': '20-30분 동안 계속 앉아 있었다면 2-5분간 가볍게 걸으세요.',
     'sitting_breaks.duration': '근무 시간 전반',
-    'sitting_breaks.evidence.caveat':
-        '거의 모든 RCT가 하루짜리 실험실 설계였습니다. 이 빈도의 장기 임상 효과는 대규모 연구로 입증되지 않았습니다(WHO 2020: 정량적인 휴식 간격의 근거 부족). 대사 위험이 있는 사람에게 효과가 가장 큽니다.',
-    'sitting_breaks.evidence.safety':
-        '기립성 저혈압이 있으면 천천히 일어나세요(특히 고령자나 혈압약 복용자). 무릎이나 고관절 골관절염이 있으면 걷기 대신 상태에 맞춘 움직임을 선택할 수 있습니다.',
     'sitting_breaks.item.0.detail': '30분마다 알림',
     'sitting_breaks.item.0.name': '타이머 설정',
     'sitting_breaks.item.1.detail': '가벼운 속도',
     'sitting_breaks.item.1.name': '2-5분 걷기',
     'sitting_breaks.item.2.detail': '서 있기만 해서는 부족',
     'sitting_breaks.item.2.name': '움직이기',
-    'sitting_breaks.rationale':
-        '식후 짧게 걷는 휴식은 혈당과 인슐린 상승을 줄입니다. 대사 위험이 있는 사람에게 효과가 가장 뚜렷합니다.',
+    'sitting_breaks.item.3.detail':
+        '기립성 저혈압이 있으면 천천히 일어나세요(특히 고령자나 혈압약 복용자). 무릎이나 고관절 골관절염이 있으면 걷기 대신 상태에 맞춘 움직임을 선택할 수 있습니다.',
+    'sitting_breaks.item.3.name': '주의',
+    'sitting_breaks.rationale': '일상생활에 쉽게 넣을 수 있는 움직임 목표입니다.',
     'sitting_breaks.subtitle': '앉은 지 30분마다 · 2-5분 걷기',
     'sitting_breaks.title': '30분마다 움직이며 쉬기',
     'sleep.description': '건강 관련 조언이 들어 있어 이 템플릿을 삭제했습니다. 이전에 만든 루틴은 그대로 유지됩니다.',
@@ -19691,7 +18947,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
         'Marcus Aurelius의 ‘Meditations’에서 가져온 질문입니다. 오늘 무엇을 잘못했나? 무엇을 잘했나? 내일을 위해 무엇을 배웠나? 10분 동안 글로 쓰거나 머릿속으로 돌아봅니다.',
     'stoic_evening.duration': '매일 저녁 10분',
     'stoic_evening.evidence.caveat':
-        '포함된 연구의 질은 낮음~중간 수준이며 대부분 대학생 표본입니다. 효과를 유지하려면 규칙적인 반복이 필요합니다. 현대 인지행동치료(CBT)는 이 성찰 연습에서 영감을 얻었습니다.',
+        '포함된 연구의 질은 낮음~중간 수준이며 대부분 대학생 표본입니다. 효과를 유지하려면 규칙적인 반복이 필요합니다.',
     'stoic_evening.item.0.detail': '판단 없이 관찰만',
     'stoic_evening.item.0.name': '1. 무엇을 잘못했나요?',
     'stoic_evening.item.0.note': '죄책감이 아니라 알아차림입니다.',
@@ -19700,7 +18956,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'stoic_evening.item.2.detail': '오늘 배운 것',
     'stoic_evening.item.2.name': '3. 내일을 위해?',
     'stoic_evening.rationale':
-        '스토아 철학자는 2000년 동안 이 연습을 해 왔습니다. 현대의 CBT(인지행동치료)는 이 연습에서 탄생했습니다. 생각과 행동을 알아차리는 대표적인 기준입니다.',
+        '스토아 철학자는 2000년 동안 이 연습을 해 왔습니다. 생각과 행동을 알아차리는 대표적인 기준입니다.',
     'stoic_evening.subtitle': 'Marcus Aurelius · 3가지 질문',
     'stoic_evening.title': '스토아식 저녁 돌아보기',
     'stronglifts_5x5.citation.0.finding':
@@ -19835,15 +19091,9 @@ const Map<String, Map<String, String>> _catalogLocales = {
         '회복과 훈련량의 균형을 잡습니다. PPL만큼 피로하지 않고 전신 운동만큼 빈도가 낮지도 않습니다. 대부분에게 적절한 중간 지점입니다.',
     'upper_lower.subtitle': '근력 + 근비대 균형',
     'upper_lower.title': '상체 / 하체(4일)',
-    'urge_surfing.citation.0.finding':
-        'RCT(n=286, 12개월)에서 마음챙김 기반 재발 방지는 물질 사용 재발과 과음 일수를 줄였습니다(HR 0.47).',
     'urge_surfing.description':
         '술을 마시고 싶은 충동이 생기면 시각, 강도(0-10) 및 계기를 기록하세요. 충동에 따르기보다 지나갈 파도처럼 관찰합니다. 기록이 쌓이면 계기의 패턴이 나타납니다.',
     'urge_surfing.duration': '필요할 때',
-    'urge_surfing.evidence.caveat':
-        '관련 메타분석에서는 이질성이 높아(I²=92%) GRADE 근거의 질이 낮았습니다. 대부분의 RCT는 AUD 진단자 대상이며 디지털 앱만의 임상 효과는 직접 입증되지 않았습니다.',
-    'urge_surfing.evidence.safety':
-        '불안이나 우울이 함께 있으면 갈망을 관찰하는 것만으로도 자극이 될 수 있습니다. 의료진의 지도를 권장하며 사회적 지지와 함께 활용하세요.',
     'urge_surfing.item.0.detail': '억누르지 말고 관찰',
     'urge_surfing.item.0.name': '충동 알아차리기',
     'urge_surfing.item.1.detail': '시각 · 강도(0-10) · 계기',
@@ -19851,8 +19101,10 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'urge_surfing.item.2.detail': '지나가기를 기다리기',
     'urge_surfing.item.2.name': '파도 바라보기',
     'urge_surfing.item.2.note': '갈망은 파도처럼 올라왔다 내려갑니다.',
-    'urge_surfing.rationale':
-        '마음챙김 기반 기법은 갈망을 줄입니다. 충동을 억누르기보다 판단 없이 관찰하면 ‘파도’가 지나갈 때까지 견디기 쉬워집니다.',
+    'urge_surfing.item.3.detail':
+        '불안이나 우울이 함께 있으면 갈망을 관찰하는 것만으로도 자극이 될 수 있습니다. 의료진의 지도를 권장하며 사회적 지지와 함께 활용하세요.',
+    'urge_surfing.item.3.name': '주의',
+    'urge_surfing.rationale': '충동을 억누르는 대신 판단하지 않고 관찰합니다.',
     'urge_surfing.subtitle': '충동을 파도처럼 관찰하기',
     'urge_surfing.title': '충동 서핑 — 갈망 알아차리기',
     'vegan.description':
@@ -19876,13 +19128,9 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'vegan.rationale': '섭취하는 것을 적어 두면 의사와 약사에게 정확히 알려 줄 수 있습니다.',
     'vegan.subtitle': '이미 섭취 중인 보충제용',
     'vegan.title': '비건/채식 보충제 목록',
-    'vipassana.citation.0.finding':
-        'RCT 47건에서 마음챙김 명상 프로그램은 불안, 우울 및 통증을 중간 정도 개선했습니다.',
     'vipassana.description':
         '전통적인 침묵 명상입니다. 아침 45분, 저녁 45분 동안 음성 안내 없이 신체 감각을 순수하게 관찰합니다(위빠사나 = ‘있는 그대로 보기’).',
     'vipassana.duration': '지속적으로(45분 × 2)',
-    'vipassana.evidence.caveat':
-        '근거는 주로 마음챙김/MBSR 프로그램에 관한 것입니다. 전통적인 집중 위빠사나 수련회(10일)는 직접 연구가 더 적습니다. 집중 형식에서 드물지만 심각한 이상 사례가 보고되었습니다.',
     'vipassana.item.0.detail': '앉아서 45분',
     'vipassana.item.0.name': '아침 06:00',
     'vipassana.item.1.detail': '앉아서 45분',
@@ -19890,6 +19138,8 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'vipassana.item.2.detail': '신체를 체계적으로 살펴보기',
     'vipassana.item.2.name': '한 가지 과제',
     'vipassana.item.2.note': '머리에서 발끝으로, 발끝에서 머리로 판단 없이 관찰합니다.',
+    'vipassana.item.3.detail': '집중 형식에서 드물지만 심각한 이상 사례가 보고되었습니다.',
+    'vipassana.item.3.name': '주의',
     'vipassana.rationale':
         '전통적인 상좌부 불교 기법입니다. 10일 수련회에서 배우지만 일일 연습은 누구나 할 수 있습니다. 평정심을 길러 반응성을 낮추고 회복 탄력성을 높입니다.',
     'vipassana.subtitle': 'S.N. Goenka · 하루 두 번 45분',
@@ -19939,7 +19189,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'wim_hof.citation.0.finding':
         '11개 연구의 메타분석에서 15°C 이하 냉수 노출은 12시간 후 스트레스를 유의하게 줄였습니다(SMD -1.00).',
     'wim_hof.description':
-        '빠르고 깊은 호흡 30-40회 → 완전히 내쉬기 → 숨 참기(숨이 필요할 때까지). 3-4라운드 진행합니다. 면역 + 추위 내성 + 에너지.',
+        '빠르고 깊은 호흡 30-40회 → 완전히 내쉬기 → 숨 참기(숨이 필요할 때까지). 3-4라운드 진행합니다.',
     'wim_hof.duration': '10-15분',
     'wim_hof.evidence.caveat':
         '근거는 소수의 RCT와 작은 표본에 한정됩니다(Grade B). 11개 연구 중 여성 참가자를 포함한 것은 1개뿐입니다. 스트레스 감소는 즉각적이지 않고 약 12시간 후 뚜렷해집니다.',
@@ -19957,7 +19207,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'wim_hof.item.3.detail': '동일한 절차',
     'wim_hof.item.3.name': '2-4라운드',
     'wim_hof.rationale':
-        '네덜란드 임상 연구는 면역 반응 조절을 보여 줍니다(Kox et al. PNAS 2014). 통제된 스트레스로 회복 탄력성을 기릅니다. 침대나 앉은 자세에서만 하세요. 물속이나 운전 중에는 금지입니다.',
+        '통제된 스트레스로 회복 탄력성을 기릅니다. 침대나 앉은 자세에서만 하세요. 물속이나 운전 중에는 금지입니다.',
     'wim_hof.subtitle': '과호흡 + 숨 참기',
     'wim_hof.title': 'Wim Hof 기법',
     'winter_prep.description':
@@ -20007,8 +19257,6 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'zero_based.subtitle': 'YNAB · 모든 돈에 용도 지정',
     'zero_based.title': '제로 기반 예산',
     'zone2_cardio.citation.0.finding':
-        '코호트 15건(n=47,471)에서 규칙적인 중강도 유산소 활동은 심혈관 사망률을 유의하게 줄였습니다.',
-    'zone2_cardio.citation.1.finding':
         '167개 출처 리뷰에 따르면 이점은 일반 유산소 운동에서 나옵니다. ‘존 2’라는 명칭이 미토콘드리아에 최적이라는 주장은 뒷받침되지 않습니다.',
     'zone2_cardio.description':
         '주 3-5일, 대화할 수 있는 속도(최대 심박수 60-70%)로 빠르게 걷기, 자전거 또는 가벼운 달리기를 45-90분 합니다. 주간 합계 180-240분을 목표로 하세요.',
@@ -20032,7 +19280,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     '4_7_8_breathing.citation.0.finding':
         'Pernapasan lambat dengan embusan panjang meningkatkan aktivitas parasimpatis (vagal).',
     '4_7_8_breathing.description':
-        'Tarik napas 4 detik, tahan 7 detik, embuskan 8 detik. 4 pengulangan = 1 set. Di tempat tidur sebelum tidur. Dr. Andrew Weil: "penenang alami untuk kecemasan".',
+        'Tarik napas 4 detik, tahan 7 detik, embuskan 8 detik. 4 pengulangan = 1 set. Di tempat tidur sebelum tidur.',
     '4_7_8_breathing.duration': '60 detik',
     '4_7_8_breathing.evidence.caveat':
         'Mekanisme menenangkan dari embusan panjang masuk akal; tetapi tidak ada RCT independen yang langsung menguji protokol 4-7-8 khusus.',
@@ -20046,7 +19294,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     '4_7_8_breathing.item.3.detail': '4 kali',
     '4_7_8_breathing.item.3.name': 'Ulangi',
     '4_7_8_breathing.rationale':
-        'Embusan 8 detik memicu dominasi parasimpatis. Kenaikan CO2 ringan dari embusan panjang mempercepat mulai tidur. Efektif pada sesi pertama bagi kebanyakan orang.',
+        'Embusan 8 detik memicu dominasi parasimpatis.',
     '4_7_8_breathing.subtitle': 'Pengantar tidur · 60 detik',
     '4_7_8_breathing.title': 'Pernapasan 4-7-8 (Dr. Weil)',
     '52_17.citation.0.finding':
@@ -20404,7 +19652,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'body_scan.item.3.detail': 'Seluruh tubuh sebagai satu kesatuan',
     'body_scan.item.3.name': 'Selesai',
     'body_scan.rationale':
-        'Teknik utama MBSR (Mindfulness-Based Stress Reduction). Studi klinis Jon Kabat-Zinn: memiliki bukti untuk nyeri kronis, kecemasan, gangguan tidur.',
+        'Teknik utama MBSR (Mindfulness-Based Stress Reduction).',
     'body_scan.subtitle': 'Yoga Nidra · relaksasi mendalam',
     'body_scan.title': 'Pemindaian Tubuh',
     'bodyweight_beginner.citation.0.finding':
@@ -20424,7 +19672,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'bodyweight_beginner.item.3.detail': 'Band → Eksentrik → Klasik',
     'bodyweight_beginner.item.3.name': 'Progresi Pull-up',
     'bodyweight_beginner.rationale':
-        'Untuk kecemasan pergi ke gym / kondisi pandemi. Dasar berat tubuh membangun pola gerak kuat. Awal ideal untuk beralih ke kalistenik.',
+        'Dasar berat tubuh membangun pola gerak kuat. Awal ideal untuk beralih ke kalistenik.',
     'bodyweight_beginner.subtitle': 'Tanpa gym — mulai di rumah',
     'bodyweight_beginner.title': 'Pemula dengan Berat Tubuh',
     'box_breathing.citation.0.finding':
@@ -20446,7 +19694,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'box_breathing.item.4.name': 'Ulangi',
     'box_breathing.rationale':
         'Mengaktifkan saraf vagus → beralih ke mode parasimpatis. SEAL menggunakannya sebelum pertempuran. Detak jantung turun 5-10 denyut, kortisol ditekan.',
-    'box_breathing.subtitle': 'Navy SEAL · kendali kecemasan',
+    'box_breathing.subtitle': 'Navy SEAL · empat langkah yang sama',
     'box_breathing.title': 'Pernapasan Kotak (4-4-4-4)',
     'budget_50_30_20.citation.0.finding':
         'Aturan ini berasal dari analisis observasional ribuan kebangkrutan di AS: biaya tetap yang melebihi ~50% berkaitan dengan kegagalan keuangan.',
@@ -20480,7 +19728,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'bulking_diet.evidence.caveat':
         'Surplus kalori kecil (+5-10%) membatasi penambahan lemak; surplus berlebihan terutama disimpan sebagai lemak.',
     'bulking_diet.evidence.safety':
-        'Pada penyakit ginjal kronis, asupan protein tinggi memerlukan persetujuan dokter.',
+        'Jika Anda memiliki penyakit ginjal, tentukan jumlah protein bersama dokter.',
     'bulking_diet.item.0.detail': 'TDEE + 250 (mis. 2750 kkal)',
     'bulking_diet.item.0.name': 'Kalori',
     'bulking_diet.item.1.detail': '1,8-2,0 g/kg (mis. 140 g)',
@@ -20542,7 +19790,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'carnivore.item.4.detail': 'Eliminasi 30 hari → evaluasi',
     'carnivore.item.4.name': 'Durasi',
     'carnivore.rationale':
-        'Bukti ilmiah terbatas. Pendekatan eliminasi yang berhasil bagi sebagian orang pada kondisi autoimun (Crohn, reumatoid). Kekurangan serat dan perubahan mikrobioma masih diperdebatkan untuk jangka panjang.',
+        'Bukti ilmiah terbatas. Kekurangan serat dan perubahan mikrobioma masih diperdebatkan untuk jangka panjang.',
     'carnivore.subtitle': 'Hanya makanan hewani · protokol eliminasi',
     'carnivore.title': 'Pola Makan Karnivora',
     'classic_pomodoro.citation.0.finding':
@@ -20615,20 +19863,12 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'coherent_breathing.item.3.detail': 'Tanpa berhenti',
     'coherent_breathing.item.3.name': 'Terus-menerus 5-20 menit',
     'coherent_breathing.rationale':
-        'Penelitian Stephen Elliott: 5-6 napas per menit adalah tonus vagal optimal. Protokol inti klinik biofeedback HRV. Memiliki bukti untuk kecemasan, depresi, hipertensi.',
+        'Penelitian Stephen Elliott: 5-6 napas per menit adalah tonus vagal optimal.',
     'coherent_breathing.subtitle': 'Tingkatkan HRV · persiapan meditasi',
     'coherent_breathing.title': 'Pernapasan Koheren (5,5/5,5)',
-    'consistent_sleep_schedule.citation.0.finding':
-        '60.977 peserta UK Biobank: keteraturan tidur merupakan prediktor mortalitas semua sebab yang lebih kuat daripada durasi tidur (risiko 20-48% lebih rendah).',
-    'consistent_sleep_schedule.citation.1.finding':
-        'Panel ahli National Sleep Foundation: waktu tidur konsisten berkaitan dengan kesehatan kardiovaskular, metabolik, dan mental.',
     'consistent_sleep_schedule.description':
         'Pertahankan waktu tidur dan bangun dalam ±30-60 menit setiap hari (termasuk akhir pekan). Utamakan waktu BANGUN tetap — itu jangkar irama sirkadian Anda.',
     'consistent_sleep_schedule.duration': 'Berkelanjutan',
-    'consistent_sleep_schedule.evidence.caveat':
-        'Desain kohort — sebab akibat tidak dapat dipastikan; usia rata-rata sampel 62,8, tidak sepenuhnya dapat digeneralisasi ke dewasa muda.',
-    'consistent_sleep_schedule.evidence.safety':
-        'Jadwal tetap yang ketat dapat merugikan pekerja sif dan saat jet lag; dalam kasus itu, konsultasikan dengan spesialis tidur sirkadian.',
     'consistent_sleep_schedule.item.0.detail':
         '±30 menit, termasuk akhir pekan',
     'consistent_sleep_schedule.item.0.name': 'Tetapkan waktu bangun',
@@ -20638,8 +19878,11 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'consistent_sleep_schedule.item.1.name': 'Tetapkan waktu tidur',
     'consistent_sleep_schedule.item.2.detail': '10-30 menit cahaya siang',
     'consistent_sleep_schedule.item.2.name': 'Dapatkan cahaya setelah bangun',
+    'consistent_sleep_schedule.item.3.detail':
+        'Jadwal tetap yang ketat dapat merugikan pekerja sif dan saat jet lag; dalam kasus itu, konsultasikan dengan spesialis tidur sirkadian.',
+    'consistent_sleep_schedule.item.3.name': 'Perhatian',
     'consistent_sleep_schedule.rationale':
-        'Keteraturan tidur ternyata merupakan prediktor mortalitas yang lebih kuat daripada DURASI tidur. Waktu bangun tetap + cahaya pagi menstabilkan irama.',
+        'Waktu bangun tetap + cahaya pagi menstabilkan irama.',
     'consistent_sleep_schedule.subtitle':
         'Waktu tidur/bangun sama · aturan tidur #1',
     'consistent_sleep_schedule.title': 'Jadwal Tidur Konsisten',
@@ -20668,15 +19911,9 @@ const Map<String, Map<String, String>> _catalogLocales = {
         'Penurunan suku bunga, seperti contoh dari 25% menjadi 12-15%, dapat mengurangi bunga, tetapi jangka waktu dan biaya memengaruhi total pembayaran. Satu pembayaran dapat mempermudah pemantauan; risiko mengambil utang baru tetap ada.',
     'consolidation.subtitle': 'Satu pinjaman berbunga rendah',
     'consolidation.title': 'Konsolidasi Utang',
-    'couch_to_5k.citation.0.finding':
-        'WHO: aktivitas aerobik intensitas sedang 150-300 menit/minggu memperbaiki hasil kardiometabolik, kanker, dan kesehatan mental (GRADE).',
     'couch_to_5k.description':
         'Dari belum pernah berlari menjadi 5K. Minggu 1: lari 1 menit / jalan 90 detik × 8. Minggu 9: lari 30 menit tanpa henti. 3 hari seminggu.',
     'couch_to_5k.duration': '9 minggu',
-    'couch_to_5k.evidence.caveat':
-        'Progresi bertahap menurunkan risiko cedera; karena itu C25K meningkatkan rasio lari/jalan secara perlahan.',
-    'couch_to_5k.evidence.safety':
-        'Dengan hipertensi tidak terkontrol atau kejadian jantung baru-baru ini, dapatkan izin medis sebelum mulai.',
     'couch_to_5k.item.0.detail': 'Lari 1 menit / jalan 90 detik × 8',
     'couch_to_5k.item.0.name': 'Minggu 1-2',
     'couch_to_5k.item.1.detail': 'Lari 3 menit / jalan 90 detik × 5',
@@ -20687,8 +19924,11 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'couch_to_5k.item.3.name': 'Minggu 7-8',
     'couch_to_5k.item.4.detail': 'Lari 30 menit tanpa henti (5K)',
     'couch_to_5k.item.4.name': 'Minggu 9',
+    'couch_to_5k.item.5.detail':
+        'Dengan hipertensi tidak terkontrol atau kejadian jantung baru-baru ini, dapatkan izin medis sebelum mulai.',
+    'couch_to_5k.item.5.name': 'Perhatian',
     'couch_to_5k.rationale':
-        'Divalidasi secara klinis oleh National Health Service Inggris. Tingkat penyelesaian >85% dalam 9 minggu. Mengembangkan kapasitas aerobik secara sistematis sambil meminimalkan risiko cedera.',
+        'Tingkat penyelesaian >85% dalam 9 minggu. Mengembangkan kapasitas aerobik secara sistematis sambil meminimalkan risiko cedera.',
     'couch_to_5k.subtitle': 'NHS · dari sedenter menjadi pelari',
     'couch_to_5k.title': 'Dari Sofa → Lari 5K (C25K)',
     'cutting_diet.citation.0.finding':
@@ -20699,7 +19939,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'cutting_diet.evidence.caveat':
         'Target templat 2,0-2,4 g/kg berasal dari batas atas interval kepercayaan; ~1,6 g/kg cukup untuk kebanyakan orang (ujung atas dapat dipilih untuk mempertahankan otot saat cut). 1,0-1,2 g/kg untuk usia di atas 65.',
     'cutting_diet.evidence.safety':
-        'Pada penyakit ginjal kronis (stadium 3-5), protein tinggi dapat mempercepat penurunan GFR → batasi menjadi 0,6-0,8 g/kg; persetujuan dokter wajib. Kontraindikasi pada gangguan metabolisme asam amino (mis. fenilketonuria).',
+        'Jika Anda memiliki penyakit ginjal, tentukan jumlah protein bersama dokter. Kontraindikasi pada gangguan metabolisme asam amino (mis. fenilketonuria).',
     'cutting_diet.item.0.detail': 'TDEE − 500 (mis. 2000 kkal)',
     'cutting_diet.item.0.name': 'Kalori',
     'cutting_diet.item.1.detail': '2,0-2,4 g/kg (mis. 155 g)',
@@ -20738,8 +19978,6 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'cycle_phase_strength.title':
         'Latihan Kekuatan Sesuai Fase Siklus (Eksploratif)',
     'daily_steps.citation.0.finding':
-        '15 kohort: 7.000-10.000 langkah mengurangi mortalitas semua sebab ~40-53% dibanding kuartil terendah; tidak ada manfaat tambahan di atas 10.000.',
-    'daily_steps.citation.1.finding':
         'Jumlah langkah optimal bergantung usia: ~6-8 ribu pada lansia, ~8-10 ribu pada usia muda.',
     'daily_steps.description':
         'Upayakan minimal 7.000 langkah sehari. Optimal 8.000-10.000 untuk di bawah 60 tahun, 6.000-8.000 untuk di atas 60 tahun. Penghitung langkah ponsel atau jam cukup.',
@@ -20757,8 +19995,8 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'daily_steps.item.2.detail': 'Penghitung langkah ponsel/jam',
     'daily_steps.item.2.name': 'Pengukuran',
     'daily_steps.rationale':
-        'Jumlah langkah adalah target aktivitas harian berambang rendah dan mudah diukur; manfaat mortalitas mendatar sekitar 7-10 ribu langkah.',
-    'daily_steps.subtitle': '7.000-10.000 langkah · pengurangan mortalitas',
+        'Target gerak yang mudah dimasukkan ke kehidupan sehari-hari.',
+    'daily_steps.subtitle': '7.000-10.000 langkah',
     'daily_steps.title': 'Target Langkah Harian',
     'dca.citation.0.finding':
         'MSCI World 1976-2022: investasi sekaligus mengalahkan DCA dalam IMBAL HASIL pada ~68% waktu (median ~2,2% lebih tinggi).',
@@ -20830,36 +20068,31 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'digital_detox.item.1.name': 'Hari 2-3',
     'digital_detox.item.2.detail': 'Fokus dan tidur mulai membaik',
     'digital_detox.item.2.name': 'Hari 4-5',
-    'digital_detox.item.3.detail': 'Pikiran jernih. Ketergantungan terputus.',
+    'digital_detox.item.3.detail': 'Pikiran jernih.',
     'digital_detox.item.3.name': 'Hari 6-7',
     'digital_detox.item.4.detail': 'Tetapkan aturan saat memulihkan aplikasi',
     'digital_detox.item.4.name': 'Setelahnya',
     'digital_detox.item.4.note':
         'Jendela waktu tertentu, akun hanya di desktop, dan lainnya.',
     'digital_detox.rationale':
-        'Cal Newport (Digital Minimalism): meski menyarankan 30 hari, 7 hari pun cukup untuk mereset nilai dasar dopamin. Perbaikan ~40% pada kecemasan + fokus dilaporkan (studi Stanford).',
-    'digital_detox.subtitle': 'Putus kecanduan media sosial',
+        'Cal Newport (Digital Minimalism): meski menyarankan 30 hari, 7 hari pun cukup untuk mereset nilai dasar dopamin.',
+    'digital_detox.subtitle': '7 hari tanpa media sosial',
     'digital_detox.title': 'Detoks Digital — 7 Hari',
-    'dry_january.citation.0.finding':
-        'Sebulan pantang (n=94): resistensi insulin turun 25%, GGT/ALT/AST turun, dan tekanan darah ~5 mmHg lebih rendah.',
-    'dry_january.citation.1.finding':
-        '16 studi: di antara peserta yang berhasil, skor AUDIT turun selama 1-6 bulan dan kualitas tidur naik 10%.',
     'dry_january.description':
-        'Jangan minum alkohol selama minimal 28 hari. Catat tanggal mulai dan tandai setiap hari bersih. Perbaikan enzim hati, resistensi insulin, dan tekanan darah cenderung jelas sekitar minggu 4.',
+        'Jangan minum alkohol selama minimal 28 hari. Catat tanggal mulai dan tandai setiap hari bersih.',
     'dry_january.duration': '28 hari',
-    'dry_january.evidence.caveat':
-        'Hanya 1 dari 16 studi merupakan RCT; sisanya observasional dengan relawan termotivasi (bias penyintas). Ambang "minggu 4" tidak dirujuk langsung dalam studi; pengurangan sebagian juga dapat membantu.',
-    'dry_january.evidence.safety':
-        'PENTING: Pada gangguan penggunaan alkohol, pantang mendadak tanpa pengelolaan membawa risiko krisis putus alkohol — pengawasan medis diperlukan. Skor AUDIT ≥15 harus dirujuk ke tenaga medis.',
     'dry_january.item.0.detail': 'Catat tanggal',
     'dry_january.item.0.name': 'Mulai',
     'dry_january.item.1.detail': 'Tandai, bangun rentetan',
     'dry_january.item.1.name': 'Setiap hari bersih',
-    'dry_january.item.2.detail': 'Perbaikan sekitar minggu 4',
+    'dry_january.item.2.detail': 'Catat tanggal selesai',
     'dry_january.item.2.name': 'Selesaikan 28 hari',
+    'dry_january.item.3.detail':
+        'PENTING: Pada gangguan penggunaan alkohol, pantang mendadak tanpa pengelolaan membawa risiko krisis putus alkohol — pengawasan medis diperlukan. Skor AUDIT ≥15 harus dirujuk ke tenaga medis.',
+    'dry_january.item.3.name': 'Perhatian',
     'dry_january.rationale':
-        'Sebulan pantang memperbaiki resistensi insulin, enzim hati, dan tekanan darah; kebanyakan orang masih minum lebih sedikit 6 bulan kemudian.',
-    'dry_january.subtitle': 'Minimal 28 hari bebas alkohol · reset biologis',
+        'Jeda sebulan adalah kesempatan untuk mengamati kebiasaan minum Anda sendiri.',
+    'dry_january.subtitle': 'Minimal 28 hari bebas alkohol',
     'dry_january.title': 'Pantang Sementara (Dry January)',
     'earmark_partition.citation.0.finding':
         'Uji lapangan acak pada pekerja berpendapatan rendah: memberi label + membagi uang ke dua amplop meningkatkan tabungan ~72% dibanding satu amplop.',
@@ -20911,29 +20144,24 @@ const Map<String, Map<String, String>> _catalogLocales = {
         'Amplop atau rekening yang terpisah dapat membuat batas tiap kategori lebih terlihat. Dampaknya terhadap pengeluaran bervariasi; sistem amplop digital juga dapat digunakan.',
     'envelope.subtitle': 'Disiplin uang tunai klasik',
     'envelope.title': 'Metode Amplop',
-    'ergonomic_setup.citation.0.finding':
-        '24 RCT: intervensi ergonomis multikomponen mengurangi nyeri leher (OR 0,59); dampak kecil, tanpa perbaikan signifikan pada disabilitas fungsional.',
     'ergonomic_setup.description':
         'Tepi atas monitor sejajar mata atau sedikit di bawahnya, berjarak 50-70 cm; siku ~90°, pergelangan netral; kursi dengan penyangga pinggang, pinggul ~90-100°. Gabungkan dengan olahraga.',
     'ergonomic_setup.duration': 'Atur sekali + rawat',
-    'ergonomic_setup.evidence.caveat':
-        'Parameter khusus (tinggi monitor, sudut siku) berasal dari konsensus ahli dan pemodelan biomekanis, bukan RCT; anatomi individu membatasi resep universal. Ergonomi saja, tanpa olahraga, kurang efektif untuk nyeri.',
-    'ergonomic_setup.evidence.safety':
-        'Orang dengan kondisi tulang belakang leher perlu berkonsultasi dengan fisioterapis sebelum perubahan besar tempat kerja.',
     'ergonomic_setup.item.0.detail': 'Tepi atas sejajar mata, jarak 50-70 cm',
     'ergonomic_setup.item.0.name': 'Monitor',
     'ergonomic_setup.item.1.detail': '~90°, pergelangan netral',
     'ergonomic_setup.item.1.name': 'Siku/pergelangan',
     'ergonomic_setup.item.2.detail': 'Penyangga pinggang, pinggul ~90-100°',
     'ergonomic_setup.item.2.name': 'Kursi',
+    'ergonomic_setup.item.3.detail':
+        'Orang dengan kondisi tulang belakang leher perlu berkonsultasi dengan fisioterapis sebelum perubahan besar tempat kerja.',
+    'ergonomic_setup.item.3.name': 'Perhatian',
     'ergonomic_setup.rationale':
-        'Pengaturan ergonomis multikomponen mengurangi nyeri leher; parameter sudut/jarak khusus berdasarkan konsensus ahli + pemodelan biomekanis.',
+        'Ukuran ini adalah titik awal; sesuaikan dengan yang nyaman bagi Anda.',
     'ergonomic_setup.subtitle': 'Monitor · siku · pergelangan tangan · kursi',
     'ergonomic_setup.title': 'Tempat Kerja Ergonomis',
     'evening_routine_45.citation.0.finding':
         'Mandi air hangat 40-42,5°C ~90 menit sebelum tidur mengurangi latensi mulai tidur rata-rata ~36% (17 studi).',
-    'evening_routine_45.citation.1.finding':
-        'Keteraturan tidur merupakan prediktor mortalitas yang lebih kuat daripada durasi tidur (60.977 orang, UK Biobank).',
     'evening_routine_45.description':
         'Rutinitas dimulai 90 menit sebelum tidur. Layar diredupkan, cahaya berkurang, suhu turun, pikiran melambat.',
     'evening_routine_45.duration': 'Berkelanjutan',
@@ -21022,7 +20250,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'expense_journal.subtitle': 'Pencatatan manual · kesadaran',
     'expense_journal.title': 'Jurnal Pengeluaran Manual',
     'fermented_foods.citation.0.finding':
-        'RCT 10 minggu (n=36): pola makan tinggi fermentasi meningkatkan keragaman alfa mikrobiota dan menurunkan 19 sitokin peradangan.',
+        'RCT 10 minggu (n=36): keragaman alfa mikrobiota meningkat.',
     'fermented_foods.description':
         'Makan 1-6 porsi makanan fermentasi sehari (yogurt, kefir, kimchi, sauerkraut, kombucha). Ragam lebih penting daripada banyak makan satu produk.',
     'fermented_foods.duration': 'Harian',
@@ -21037,7 +20265,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'fermented_foods.item.2.detail': 'Mulai bertahap',
     'fermented_foods.item.2.name': '1-6 porsi sehari',
     'fermented_foods.rationale':
-        'Pola makan tinggi makanan fermentasi meningkatkan keragaman mikrobioma dan menurunkan penanda peradangan dalam uji kecil — tetapi temuan belum dikonfirmasi secara independen.',
+        'Dalam uji kecil, keragaman mikrobioma meningkat; temuan ini belum dikonfirmasi secara independen.',
     'fermented_foods.subtitle': 'Yogurt/kefir/kimchi · kultur hidup',
     'fermented_foods.title': 'Ragam Makanan Fermentasi',
     'feynman.citation.0.finding':
@@ -21146,8 +20374,6 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'full_body_3x.subtitle': 'Optimal untuk waktu terbatas',
     'full_body_3x.title': 'Seluruh Tubuh (3 Hari)',
     'gratitude_3.citation.0.finding':
-        '9 RCT: minimal 6 sesi latihan syukur mengurangi stres dan gejala depresi (tidak berdampak di bawah 4 sesi).',
-    'gratitude_3.citation.1.finding':
         'Jurnal syukur teratur meningkatkan emosi positif; dampak fisik tetap lebih lemah.',
     'gratitude_3.description':
         'Tulis 3 hal yang Anda syukuri setiap malam. Harus SPESIFIK — bukan "keluarga saya", tetapi "senyum ibu saat makan malam". Detail = intensitas emosi.',
@@ -21166,7 +20392,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'gratitude_3.item.2.name': '3. Sesuatu dari diri sendiri',
     'gratitude_3.item.2.note': 'Sadari hal yang selama ini dianggap biasa.',
     'gratitude_3.rationale':
-        'Sonja Lyubomirsky (The How of Happiness): latihan 6 minggu → kebahagiaan naik 25%. Studi UC Davis Robert Emmons: penurunan klinis depresi dan kecemasan.',
+        'Sonja Lyubomirsky (The How of Happiness): latihan 6 minggu → kebahagiaan naik 25%.',
     'gratitude_3.subtitle': 'Klasik · 5 menit · berbasis bukti',
     'gratitude_3.title': 'Latihan 3 Hal yang Disyukuri',
     'immunity.description':
@@ -21197,8 +20423,6 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'interleaving.subtitle': 'Campurkan materi, bukan belajar per blok',
     'interleaving.title': 'Interleaving — Latihan Campuran',
     'intermittent_fasting.citation.0.finding':
-        '41 RCT (2287 orang): makan berbatas waktu lebih awal mengurangi berat dan insulin puasa lebih banyak daripada jendela terlambat (kepastian tinggi).',
-    'intermittent_fasting.citation.1.finding':
         '9 RCT: TRE mengurangi berat -1,28 kg, massa lemak -0,72 kg; tidak berdampak signifikan pada glukosa puasa.',
     'intermittent_fasting.description':
         'Protokol IF paling umum. Biasanya jendela makan 13:00-21:00. Lewati sarapan, mulai siang. Pagi hanya air/kopi/teh.',
@@ -21218,7 +20442,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
         'Makanan terakhir — utamakan karbohidrat',
     'intermittent_fasting.item.3.name': '20:30',
     'intermittent_fasting.rationale':
-        'Penelitian Krista Varady: sedikit manfaat tambahan di luar kontrol kalori, tetapi pengelolaan nafsu makan dan sensitivitas insulin membaik. Mudah dipadukan dengan kehidupan sosial. Jendela perlu mencakup latihan Anda.',
+        'Mudah dipadukan dengan kehidupan sosial. Jendela perlu mencakup latihan Anda.',
     'intermittent_fasting.subtitle': 'Puasa 16j · jendela makan 8j',
     'intermittent_fasting.title': 'Puasa Intermiten (16/8)',
     'interval_runner.citation.0.finding':
@@ -21260,7 +20484,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'keto.evidence.caveat':
         'Bukti terutama jangka pendek hingga menengah (minggu-24 bulan); data hasil klinis keras (serangan jantung/kematian) minimal 5 tahun tidak cukup dan kualitas GRADE rendah/sangat rendah untuk kebanyakan hasil. Dampak LDL berbeda antarorang — pemantauan lipid individual esensial. KEUNGGULAN jangka panjang dibanding pola seperti Mediterania/rendah karbohidrat seimbang belum terbukti; manfaat terutama bergantung pada penurunan berat + kepatuhan.',
     'keto.evidence.safety':
-        'Tidak boleh dimulai tanpa berkonsultasi dengan dokter: diabetes tipe 1 (ketoasidosis), pengguna inhibitor SGLT2/insulin/sulfonilurea (DKA euglikemik — dosis harus disesuaikan dokter), hamil/menyusui, pankreatitis akut, penyakit hati/ginjal lanjut, hiperkolesterolemia familial, riwayat gangguan makan. Periksa panel lipid awal dan pada 8-12 minggu; cukup air untuk batu ginjal (~5,9%); waspadai kekurangan serat/kalium/magnesium/vitamin D. Pada diabetes tipe 2, dosis obat dapat berubah cepat, jadi tidak boleh diterapkan sendiri.',
+        'Tidak boleh dimulai tanpa berkonsultasi dengan dokter: diabetes tipe 1 (ketoasidosis), pengguna inhibitor SGLT2/insulin/sulfonilurea (DKA euglikemik — dosis harus disesuaikan dokter), hamil/menyusui, pankreatitis akut, penyakit hati/ginjal lanjut, hiperkolesterolemia familial, riwayat gangguan makan. Pada diabetes tipe 2, dosis obat dapat berubah cepat, jadi tidak boleh diterapkan sendiri.',
     'keto.item.0.detail': 'Alpukat, minyak zaitun, kacang',
     'keto.item.0.name': 'Lemak 70%',
     'keto.item.1.detail': 'Daging, ikan, telur',
@@ -21324,7 +20548,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'loving_kindness.item.4.detail': '3-5 menit',
     'loving_kindness.item.4.name': '5. Semua makhluk',
     'loving_kindness.rationale':
-        'Loving-Kindness Lab Barbara Fredrickson: latihan 7 minggu → emosi positif naik 32%, tonus vagal membaik, hubungan sosial lebih kuat. Protokol tambahan klinis untuk depresi.',
+        'Loving-Kindness Lab Barbara Fredrickson: latihan 7 minggu → emosi positif naik 32%, tonus vagal membaik, hubungan sosial lebih kuat.',
     'loving_kindness.subtitle': 'Empati + kasih kepada diri sendiri',
     'loving_kindness.title': 'Cinta Kasih (Metta)',
     'luteal_hrv_rest.citation.0.finding':
@@ -21370,7 +20594,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'maintain_diet.evidence.caveat':
         'Utamakan total asupan protein harian; pentingnya distribusi antarmakan (merata vs tidak merata) masih diperdebatkan dalam literatur.',
     'maintain_diet.evidence.safety':
-        'Pada penyakit ginjal kronis, protein perlu dibatasi menjadi 0,6-0,8 g/kg (pengawasan dokter).',
+        'Jika Anda memiliki penyakit ginjal, tentukan jumlah protein bersama dokter.',
     'maintain_diet.item.0.detail': 'TDEE (mis. 2500 kkal)',
     'maintain_diet.item.0.name': 'Kalori',
     'maintain_diet.item.1.detail': '2,0 g/kg',
@@ -21383,15 +20607,9 @@ const Map<String, Map<String, String>> _catalogLocales = {
         'Cut/bulk terus-menerus melelahkan. Rekomposisi tubuh terutama berhasil pada pemula, atlet yang kembali, atau atlet perempuan. Kinerja stabil + keseimbangan hormonal.',
     'maintain_diet.subtitle': 'TDEE seimbang · kinerja + kesehatan',
     'maintain_diet.title': 'Pemeliharaan — Pertahankan Bentuk Tubuh',
-    'mediterranean.citation.0.finding':
-        '238 RCT + 18 meta-analisis: pola makan Mediterania mengurangi mortalitas kardiovaskular 10-67%.',
-    'mediterranean.citation.1.finding':
-        '76 studi (2,23M orang): pola sehat yang mengutamakan tumbuhan mengurangi risiko T2D 21%, CVD 15%, mortalitas 16%.',
     'mediterranean.description':
         'Minyak zaitun, ikan, sayuran, biji-bijian utuh, kacang, polong-polongan. Daging merah 1-2 kali seminggu. Anggur secukupnya (opsional). Gula minimal.',
     'mediterranean.duration': 'Gaya Hidup',
-    'mediterranean.evidence.caveat':
-        'Meski merupakan pola makan dengan bukti terkuat, 84% meta-analisis berkualitas rendah/sangat rendah (Hareer 2024) dan data sebagian besar observasional — sebab akibat perlu ditafsirkan hati-hati.',
     'mediterranean.item.0.detail': 'Sumber lemak harian utama',
     'mediterranean.item.0.name': 'Minyak zaitun',
     'mediterranean.item.1.detail': '2-3 kali seminggu (salmon, sarden)',
@@ -21408,8 +20626,8 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'mediterranean.item.6.detail': 'Maksimal 1-2 kali seminggu',
     'mediterranean.item.6.name': 'Daging merah',
     'mediterranean.rationale':
-        'Studi PREDIMED (n=7447): penurunan serangan jantung 30%. Lancet 2021: risiko Alzheimer 33% lebih rendah. Di antara pola makan umur panjang, bukti klinis terkuat.',
-    'mediterranean.subtitle': 'Didukung secara klinis · jantung + umur panjang',
+        'Pola makan beragam dari bahan sehari-hari yang mudah ditemukan.',
+    'mediterranean.subtitle': 'Minyak zaitun · ikan · sayur · biji-bijian utuh',
     'mediterranean.title': 'Pola Makan Mediterania',
     'menstrual_iron.description':
         'Kami menghapus templat ini karena berisi saran kesehatan. Rutinitas yang sudah Anda buat tetap seperti semula.',
@@ -21418,11 +20636,9 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'menstrual_iron.subtitle': 'Templat ini tidak ada lagi di daftar',
     'menstrual_iron.title': 'Templat yang Dihapus',
     'mict_cardio.citation.0.finding':
-        '25 studi: MICT dan HIIT berdampak serupa pada kualitas hidup dan kesehatan mental; keduanya memiliki kepatuhan minimal 70%.',
-    'mict_cardio.citation.1.finding':
         'WHO: aktivitas aerobik intensitas sedang 150-300 menit/minggu disarankan.',
     'mict_cardio.description':
-        '3-5 hari seminggu, 30-60 menit jalan cepat, berenang, atau bersepeda kontinu intensitas sedang (60-75% detak jantung maksimal). Sesuai bagi yang tidak tahan HIIT dan untuk rehabilitasi jantung.',
+        '3-5 hari seminggu, 30-60 menit jalan cepat, berenang, atau bersepeda kontinu intensitas sedang (60-75% detak jantung maksimal).',
     'mict_cardio.duration': '3-5 × 30-60 menit/minggu',
     'mict_cardio.evidence.caveat':
         'Per satuan waktu memberi kenaikan VO2max lebih sedikit daripada HIIT; bagi yang waktunya terbatas, HIIT mungkin lebih efisien.',
@@ -21435,12 +20651,10 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'mict_cardio.item.2.detail': '3-5 hari seminggu',
     'mict_cardio.item.2.name': 'Frekuensi',
     'mict_cardio.rationale':
-        'Latihan intensitas sedang kontinu memberi manfaat serupa HIIT pada kualitas hidup dan kesehatan mental, dengan tingkat kepatuhan tinggi.',
-    'mict_cardio.subtitle': 'Alternatif HIIT · ramah jantung',
+        'Target gerak yang mudah dimasukkan ke kehidupan sehari-hari.',
+    'mict_cardio.subtitle': 'Alternatif HIIT',
     'mict_cardio.title': 'Kardio Kontinu Intensitas Sedang (MICT)',
     'mindfulness_10day.citation.0.finding':
-        '29 RCT: MBSR mengurangi kecemasan (SMD -0,29), depresi (-0,32), dan stres yang dirasakan (-0,41).',
-    'mindfulness_10day.citation.1.finding':
         'Meditasi mengurangi kortisol dalam kadar sedang; dampak jelas pada kelompok stres tinggi.',
     'mindfulness_10day.description':
         '10 hari × 10 menit. Kesadaran terpandu setiap hari. Mulai dari kesadaran napas, perluas hari demi hari.',
@@ -21461,13 +20675,9 @@ const Map<String, Map<String, String>> _catalogLocales = {
         'Andy Puddicombe (pendiri Headspace): 10×10 adalah ambang terendah untuk mulai meditasi. Perubahan otak terlihat pada fMRI setelah 8 minggu (Sara Lazar, Harvard). 10 hari untuk motivasi awal.',
     'mindfulness_10day.subtitle': 'Pemula bergaya Headspace',
     'mindfulness_10day.title': 'Kesadaran Penuh 10 Hari',
-    'miracle_morning.citation.0.finding':
-        'Di antara komponennya, meditasi memberikan perbaikan sedang untuk kecemasan/depresi/nyeri (47 RCT).',
     'miracle_morning.description':
         'Enam kebiasaan (SAVERS): Silence, Affirmations, Visualization, Exercise, Reading, Scribing. Masing-masing sepuluh menit. Total pagi 60 menit.',
     'miracle_morning.duration': 'Tantangan 30 hari',
-    'miracle_morning.evidence.caveat':
-        'Komponen SAVERS (meditasi, olahraga, menulis) masing-masing memiliki bukti; tetapi tidak ada RCT yang menguji paket "Miracle Morning" itu sendiri. Angka berhenti untuk rutinitas pagi intensif tinggi.',
     'miracle_morning.item.0.detail': '10 menit meditasi/hening',
     'miracle_morning.item.0.name': 'S — Silence (Keheningan)',
     'miracle_morning.item.1.detail': '10 menit afirmasi positif',
@@ -21485,8 +20695,6 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'miracle_morning.subtitle': 'Hal Elrod · rutinitas pagi 60 menit',
     'miracle_morning.title': 'Miracle Morning (SAVERS)',
     'morning_meditation_10.citation.0.finding':
-        '47 RCT (n=3515): program kesadaran penuh memperbaiki kecemasan (SMD 0,38), depresi (0,30), dan nyeri (0,33).',
-    'morning_meditation_10.citation.1.finding':
         'Frekuensi latihan adalah prediktor manfaat ~2× lebih kuat daripada durasi sesi.',
     'morning_meditation_10.description':
         '10 menit segera setelah bangun dari tempat tidur. 5 menit kesadaran napas + 3 menit niat harian + 2 menit syukur.',
@@ -21504,14 +20712,12 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'morning_meditation_10.subtitle': 'Untuk menyiapkan hari',
     'morning_meditation_10.title': 'Meditasi Pagi — 10 menit',
     'morning_pages.citation.0.finding':
-        'Menulis ekspresif berdampak sedang hingga besar pada sampel trauma/PTSD; kecil pada populasi umum.',
-    'morning_pages.citation.1.finding':
         '42 RCT: tidak ditemukan dampak signifikan pada populasi umum sehat; hanya dampak sangat kecil pada sampel klinis.',
     'morning_pages.description':
         '3 halaman tulisan tangan segera setelah bangun. Tanpa saringan, tanpa berhenti, tanpa mengedit apa pun. Membersihkan alam bawah sadar.',
     'morning_pages.duration': '20-30 menit',
     'morning_pages.evidence.caveat':
-        'Pada individu sehat, dampak lemah dan tidak konsisten; manfaat nyata dalam konteks stres kronis / pascatrauma. Ketidaknyamanan emosi sementara pada 1-2 hari pertama normal.',
+        'Ketidaknyamanan emosi sementara pada 1-2 hari pertama normal.',
     'morning_pages.evidence.safety':
         'Pada PTSD aktif, depresi berat, atau trauma berkelanjutan, perlu dilakukan di bawah pengawasan tenaga medis.',
     'morning_pages.item.0.detail':
@@ -21670,52 +20876,31 @@ const Map<String, Map<String, String>> _catalogLocales = {
         'The Automatic Millionaire (David Bach): "Anda tidak membelanjakan uang yang tidak pernah Anda lihat." Transfer otomatis dapat mendukung kebiasaan menabung secara teratur; tidak menjamin imbal hasil yang lebih baik daripada pendekatan investasi lainnya.',
     'pay_yourself_first.subtitle': 'David Bach · menabung otomatis',
     'pay_yourself_first.title': 'Bayar Diri Sendiri Dahulu',
-    'perimenopause_cbti.citation.0.finding':
-        'RCT n=106: dengan CBT-I melalui telepon, skor ISI turun 9,9 poin; 70-84% berada dalam rentang tanpa insomnia. Frekuensi hot flash tidak berubah.',
     'perimenopause_cbti.description':
-        'Untuk masalah tidur pada perimenopause (terutama tidur terputus karena hot flash), terapkan protokol tidur kognitif-perilaku: waktu bangun tetap, berbaring hanya saat mengantuk, keluar dari tempat tidur jika tidak tertidur dalam 20 menit, dan mempersempit waktu di tempat tidur ke waktu tidur nyata. Lacak dengan jurnal tidur/hot flash.',
-    'perimenopause_cbti.duration': '6-8 minggu',
-    'perimenopause_cbti.evidence.caveat':
-        'RCT MsFLASH satu pusat; CBT-I memperbaiki tidur, bukan frekuensi hot flash. Untuk hasil terbaik, program terstruktur/didukung terapis mungkin diperlukan.',
-    'perimenopause_cbti.evidence.safety':
-        'Pembatasan tidur dapat meningkatkan kantuk siang; berhati-hatilah jika mengemudi. Jika ada gejala vasomotor berat/sulit diatasi, penurunan berat badan dengan keringat malam, atau perdarahan tidak teratur/berulang, temui dokter; terapi hormon menopause mungkin pilihan — diskusikan dengan dokter Anda.',
-    'perimenopause_cbti.item.0.detail': 'Termasuk akhir pekan',
-    'perimenopause_cbti.item.0.name': 'Waktu bangun tetap',
-    'perimenopause_cbti.item.1.detail': 'Aturan 20 menit',
-    'perimenopause_cbti.item.1.name':
-        'Keluar dari tempat tidur jika tidak mengantuk',
-    'perimenopause_cbti.item.1.note':
-        'Kaitkan tempat tidur hanya dengan tidur (kontrol stimulus).',
-    'perimenopause_cbti.item.2.detail': 'Catatan singkat setiap hari',
-    'perimenopause_cbti.item.2.name': 'Jurnal tidur/hot flash',
+        'Kami menghapus templat ini karena berisi saran kesehatan. Rutinitas yang sudah Anda buat tetap seperti semula.',
     'perimenopause_cbti.rationale':
-        'RCT MsFLASH: CBT-I sangat mengurangi keparahan insomnia pada perempuan peri/pascamenopause dengan hot flash (ISI -9,9 poin; 70-84% mencapai "tanpa insomnia"). Memperbaiki tidur dan dampak gejala pada hidup, bukan FREKUENSI hot flash.',
-    'perimenopause_cbti.subtitle': 'Pembatasan tidur + kontrol stimulus',
-    'perimenopause_cbti.title': 'CBT-I untuk Tidur saat Perimenopause',
-    'perimenopause_resistance.citation.0.finding':
-        '17 RCT (690 orang): latihan resistensi ≥70% 1RM, 3×/minggu, ≥48 minggu meningkatkan kepadatan tulang lumbal/femur/pinggul secara signifikan (ES 0,30-0,89).',
+        'Jika punya pertanyaan tentang kesehatan Anda, tanyakan kepada dokter atau apoteker.',
+    'perimenopause_cbti.subtitle': 'Templat ini tidak ada lagi di daftar',
+    'perimenopause_cbti.title': 'Templat yang Dihapus',
     'perimenopause_resistance.description':
-        'Untuk menjaga massa otot dan kepadatan tulang saat perimenopause atau setelah menopause, lakukan latihan resistensi progresif 2-3 kali seminggu, pada beban ≥70% 1RM, menargetkan semua kelompok otot utama. Pertahankan minimal 48 minggu; dukung dengan protein 1,2-1,6 g/kg setiap hari.',
+        'Latihan beban bertahap 2-3 kali seminggu dengan beban ≥70% 1RM untuk semua kelompok otot besar. Lanjutkan setidaknya 48 minggu, disertai protein 1,2-1,6 g/kg per hari.',
     'perimenopause_resistance.duration': '2-3 × ≥48 minggu',
-    'perimenopause_resistance.evidence.caveat':
-        'Kebanyakan bukti dari perempuan PASCAMENOPAUSE; RCT khusus perimenopause lebih terbatas. Dengan osteoporosis/masalah sendi, mulai pada intensitas lebih rendah.',
-    'perimenopause_resistance.evidence.safety':
-        'Dengan osteoporosis belum didiagnosis atau dugaan kerapuhan tulang, lakukan pemindaian DEXA sebelum mulai ≥70% 1RM. Dengan hipertensi/CVD tidak terkontrol, program harus disesuaikan di bawah pengawasan medis.',
     'perimenopause_resistance.item.0.detail': '≥70% 1RM, kenaikan progresif',
     'perimenopause_resistance.item.0.name': 'Beban',
     'perimenopause_resistance.item.1.detail':
         '2-3 hari seminggu · semua kelompok otot utama',
     'perimenopause_resistance.item.1.name': 'Frekuensi',
-    'perimenopause_resistance.item.2.detail':
-        'Minimal 48 minggu (adaptasi tulang lambat)',
+    'perimenopause_resistance.item.2.detail': 'Minimal 48 minggu',
     'perimenopause_resistance.item.2.name': 'Durasi',
     'perimenopause_resistance.item.3.detail':
         'Protein 1,2-1,6 g/kg setiap hari',
     'perimenopause_resistance.item.3.name': 'Dukungan',
+    'perimenopause_resistance.item.4.detail':
+        'Dengan osteoporosis belum didiagnosis atau dugaan kerapuhan tulang, lakukan pemindaian DEXA sebelum mulai ≥70% 1RM. Dengan hipertensi/CVD tidak terkontrol, program harus disesuaikan di bawah pengawasan medis.',
+    'perimenopause_resistance.item.4.name': 'Perhatian',
     'perimenopause_resistance.rationale':
-        'Penurunan estrogen mempercepat kehilangan tulang; latihan resistensi yang cukup menantang (≥70% 1RM) meningkatkan kepadatan mineral tulang dan memperlambat kehilangan otot.',
-    'perimenopause_resistance.subtitle':
-        'Perlindungan otot + tulang · 2-3×/minggu',
+        'Target gerak yang mudah dimasukkan ke kehidupan sehari-hari.',
+    'perimenopause_resistance.subtitle': 'Kekuatan bertahap · 2-3×/minggu',
     'perimenopause_resistance.title': 'Latihan Resistensi saat Perimenopause',
     'period_ginger.description':
         'Kami menghapus templat ini karena berisi saran kesehatan. Rutinitas yang sudah Anda buat tetap seperti semula.',
@@ -21799,25 +20984,12 @@ const Map<String, Map<String, String>> _catalogLocales = {
         'Orang dengan ragam tumbuhan tinggi memiliki keragaman mikrobioma usus lebih tinggi; RAGAM lebih penting daripada banyak makan satu makanan.',
     'plant_variety_30.subtitle': 'Keragaman mikrobioma',
     'plant_variety_30.title': '30 Jenis Tumbuhan Seminggu',
-    'pms_aerobic.citation.0.finding':
-        'Meta-analisis 7 RCT (n=265): olahraga mengurangi skor PMS global (SMD -1,08). Namun 87% berisiko bias tinggi, I²=87%.',
     'pms_aerobic.description':
-        '3-5 hari seminggu, lakukan latihan aerobik intensitas sedang 30 menit (jalan cepat, lari ringan, berenang, bersepeda) dan pertahankan sebagai rutinitas berkelanjutan sepanjang siklus. Pada hari pramenstruasi (luteal), catat skor suasana hati/gejala fisik bersama olahraga.',
-    'pms_aerobic.duration': 'Berkelanjutan (3-5×/minggu)',
-    'pms_aerobic.evidence.caveat':
-        'Tingkatnya ditetapkan JUJUR sebagai RCT: meski bukti dari tinjauan sistematis, 87% studi berisiko bias tinggi dan heterogenitas sangat tinggi (I²=87%); dampak nyata mungkin lebih kecil.',
-    'pms_aerobic.evidence.safety':
-        'Jika ada gangguan suasana hati berat atau gejala PMDD yang mengganggu fungsi (depresi berat, pikiran bunuh diri), olahraga saja tidak cukup; temui dokter. Kontrasepsi hormonal dapat mengubah PMS/PMDD.',
-    'pms_aerobic.item.0.detail': '30 menit intensitas sedang',
-    'pms_aerobic.item.0.name': '3-5 hari seminggu',
-    'pms_aerobic.item.1.detail': 'Bukan hanya luteal',
-    'pms_aerobic.item.1.name': 'Sepanjang siklus',
-    'pms_aerobic.item.2.detail': 'Suasana hati pada hari luteal',
-    'pms_aerobic.item.2.name': 'Catat gejala',
+        'Kami menghapus templat ini karena berisi saran kesehatan. Rutinitas yang sudah Anda buat tetap seperti semula.',
     'pms_aerobic.rationale':
-        'Olahraga aerobik teratur mengurangi beban gejala PMS keseluruhan (psikologis, fisik, perilaku) dibanding kelompok kontrol. Catatan JUJUR: kebanyakan studi berisiko bias tinggi dan heterogen, sehingga dampak mungkin berlebihan — tetap intervensi berisiko rendah yang bermanfaat bagi kesehatan umum.',
-    'pms_aerobic.subtitle': '3-5 hari seminggu · 30 menit',
-    'pms_aerobic.title': 'Latihan Aerobik untuk PMS',
+        'Jika punya pertanyaan tentang kesehatan Anda, tanyakan kepada dokter atau apoteker.',
+    'pms_aerobic.subtitle': 'Templat ini tidak ada lagi di daftar',
+    'pms_aerobic.title': 'Templat yang Dihapus',
     'pms_calcium.description':
         'Kami menghapus templat ini karena berisi saran kesehatan. Rutinitas yang sudah Anda buat tetap seperti semula.',
     'pms_calcium.rationale':
@@ -22049,42 +21221,36 @@ const Map<String, Map<String, String>> _catalogLocales = {
         'Eksperimen belanja bahan makanan daring: membuat daftar lebih dahulu mengurangi pengeluaran rata-rata dan pembelian tak terencana. Daftar mengubah belanja menjadi rencana tindakan konkret (niat implementasi), mengurangi gangguan sesaat.',
     'shopping_list_first.subtitle': 'Kurangi pembelian impulsif',
     'shopping_list_first.title': 'Buat Daftar Dahulu, Lalu Belanja',
-    'sit_stand_desk.citation.0.finding':
-        '24 RCT (n=4086): intervensi ergonomis mengurangi nyeri punggung bawah (OR 0,53), punggung atas (0,61), dan leher (0,59); ukuran dampak kecil.',
     'sit_stand_desk.description':
         'Dengan AKTIF menggunakan meja duduk-berdiri, kurangi waktu duduk harian ~68-88 menit. Agar meja berguna, dukung dengan pengingat perilaku.',
     'sit_stand_desk.duration': 'Berkelanjutan',
-    'sit_stand_desk.evidence.caveat':
-        'Tanpa pengingat perilaku, meja duduk-berdiri tidak menghasilkan pengurangan waktu duduk yang bertahan lama. Ukuran dampak kecil (OR ~0,5-0,6); kebanyakan RCT memiliki tindak lanjut <6 bulan.',
-    'sit_stand_desk.evidence.safety':
-        'Berdiri diam lama juga membawa risiko kelelahan tungkai bawah dan varises; tidak menggantikan aktivitas fisik umum.',
     'sit_stand_desk.item.0.detail': 'Berganti sepanjang hari',
     'sit_stand_desk.item.0.name': 'Bergantian duduk-berdiri',
     'sit_stand_desk.item.1.detail': 'Meja saja tidak cukup',
     'sit_stand_desk.item.1.name': 'Atur pengingat',
     'sit_stand_desk.item.2.detail': 'Dengan jeda berjalan',
     'sit_stand_desk.item.2.name': 'Gabungkan dengan gerak',
+    'sit_stand_desk.item.3.detail':
+        'Berdiri diam lama juga membawa risiko kelelahan tungkai bawah dan varises; tidak menggantikan aktivitas fisik umum.',
+    'sit_stand_desk.item.3.name': 'Perhatian',
     'sit_stand_desk.rationale':
-        'Intervensi ergonomis mengurangi nyeri punggung bawah/punggung atas/leher sedikit tetapi signifikan; meja membantu hanya bersama pengingat + gerak, bukan sendirian.',
-    'sit_stand_desk.subtitle': 'Kurangi waktu duduk · nyeri',
+        'Target gerak yang mudah dimasukkan ke kehidupan sehari-hari.',
+    'sit_stand_desk.subtitle': 'Kurangi waktu duduk',
     'sit_stand_desk.title': 'Meja dengan Tinggi yang Dapat Diatur',
-    'sitting_breaks.citation.0.finding':
-        '7 RCT (n=461): jeda jalan ringan mengurangi glukosa dan insulin setelah makan; berjalan lebih unggul daripada berdiri.',
     'sitting_breaks.description':
-        'Setelah setiap 20-30 menit duduk tanpa jeda, berjalanlah dengan laju ringan selama 2-5 menit. Berdiri saja tidak cukup — berjalan menurunkan glukosa dan insulin.',
+        'Setelah setiap 20-30 menit duduk tanpa jeda, berjalanlah dengan laju ringan selama 2-5 menit.',
     'sitting_breaks.duration': 'Sepanjang hari kerja',
-    'sitting_breaks.evidence.caveat':
-        'Hampir semua RCT berupa desain laboratorium satu hari; dampak klinis jangka panjang frekuensi ini belum terbukti dalam studi besar (WHO 2020: bukti tidak cukup untuk interval jeda kuantitatif). Manfaat terbesar pada orang dengan risiko metabolik.',
-    'sitting_breaks.evidence.safety':
-        'Pada hipotensi ortostatik, berdirilah perlahan (terutama lansia / pengguna antihipertensi). Pada osteoartritis lutut/pinggul, gerakan yang disesuaikan mungkin lebih baik daripada berjalan.',
     'sitting_breaks.item.0.detail': 'Pengingat setiap 30 menit',
     'sitting_breaks.item.0.name': 'Atur pengatur waktu',
     'sitting_breaks.item.1.detail': 'Laju ringan',
     'sitting_breaks.item.1.name': 'Berjalan 2-5 menit',
     'sitting_breaks.item.2.detail': 'Berdiri saja tidak cukup',
     'sitting_breaks.item.2.name': 'Bergerak',
+    'sitting_breaks.item.3.detail':
+        'Pada hipotensi ortostatik, berdirilah perlahan (terutama lansia / pengguna antihipertensi). Pada osteoartritis lutut/pinggul, gerakan yang disesuaikan mungkin lebih baik daripada berjalan.',
+    'sitting_breaks.item.3.name': 'Perhatian',
     'sitting_breaks.rationale':
-        'Jeda jalan singkat setelah makan mengurangi kenaikan gula darah dan insulin; dampak paling jelas pada orang dengan risiko metabolik.',
+        'Target gerak yang mudah dimasukkan ke kehidupan sehari-hari.',
     'sitting_breaks.subtitle': 'Setiap 30 menit duduk · berjalan 2-5 menit',
     'sitting_breaks.title': 'Jeda Gerak Setiap 30 Menit',
     'sleep.description':
@@ -22191,7 +21357,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
         'Dari Meditations karya Marcus Aurelius: Apa yang saya lakukan kurang baik hari ini? Apa yang baik? Apa yang saya pelajari untuk besok? 10 menit tertulis atau dari ingatan.',
     'stoic_evening.duration': '10 menit/malam',
     'stoic_evening.evidence.caveat':
-        'Studi yang disertakan berkualitas rendah hingga sedang dan kebanyakan sampel universitas; pengulangan teratur diperlukan agar dampak bertahan. Terapi kognitif perilaku modern (CBT) terinspirasi oleh praktik refleksi ini.',
+        'Studi yang disertakan berkualitas rendah hingga sedang dan kebanyakan sampel universitas; pengulangan teratur diperlukan agar dampak bertahan.',
     'stoic_evening.item.0.detail': 'Tanpa menghakimi, hanya mengamati',
     'stoic_evening.item.0.name': '1. Apa yang saya lakukan kurang baik?',
     'stoic_evening.item.0.note': 'Bukan rasa bersalah, tetapi kesadaran.',
@@ -22200,7 +21366,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'stoic_evening.item.2.detail': 'Yang saya pelajari dari hari ini',
     'stoic_evening.item.2.name': '3. Untuk besok?',
     'stoic_evening.rationale':
-        'Kaum Stoa menggunakannya selama 2000 tahun. CBT modern (Terapi Kognitif Perilaku) lahir dari praktik ini. Standar emas kesadaran pikiran-perilaku.',
+        'Kaum Stoa menggunakannya selama 2000 tahun. Standar emas kesadaran pikiran-perilaku.',
     'stoic_evening.subtitle': 'Marcus Aurelius · 3 pertanyaan',
     'stoic_evening.title': 'Refleksi Malam Stoa',
     'stronglifts_5x5.citation.0.finding':
@@ -22345,15 +21511,9 @@ const Map<String, Map<String, String>> _catalogLocales = {
         'Keseimbangan ideal untuk pemulihan dan volume. Tidak selelah PPL, tidak serendah frekuensi seluruh tubuh. Titik pas untuk kebanyakan orang.',
     'upper_lower.subtitle': 'Kekuatan + hipertrofi seimbang',
     'upper_lower.title': 'Tubuh Atas / Bawah (4 Hari)',
-    'urge_surfing.citation.0.finding':
-        'RCT (n=286, 12 bulan): pencegahan kekambuhan berbasis kesadaran penuh mengurangi kekambuhan penggunaan zat dan hari minum berat (HR 0,47).',
     'urge_surfing.description':
         'Saat dorongan minum muncul, catat waktu, intensitas (0-10), dan pemicunya. Alih-alih mengikuti dorongan, amati seperti gelombang yang akan berlalu. Saat catatan terkumpul, pola pemicu muncul.',
     'urge_surfing.duration': 'Sesuai kebutuhan',
-    'urge_surfing.evidence.caveat':
-        'Dalam meta-analisis terkait, heterogenitas tinggi (I²=92%) menghasilkan kualitas GRADE rendah. Kebanyakan RCT melibatkan orang yang didiagnosis AUD; dampak klinis aplikasi digital saja tidak terbukti langsung.',
-    'urge_surfing.evidence.safety':
-        'Dengan kecemasan/depresi yang menyertai, mengamati dorongan saja dapat memicu gejala — panduan tenaga medis disarankan; gabungkan dengan dukungan sosial.',
     'urge_surfing.item.0.detail': 'Jangan ditekan, amati',
     'urge_surfing.item.0.name': 'Sadari dorongan',
     'urge_surfing.item.1.detail': 'Waktu · intensitas (0-10) · pemicu',
@@ -22361,8 +21521,11 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'urge_surfing.item.2.detail': 'Tunggu hingga berlalu',
     'urge_surfing.item.2.name': 'Amati gelombang',
     'urge_surfing.item.2.note': 'Dorongan naik dan turun seperti gelombang.',
+    'urge_surfing.item.3.detail':
+        'Dengan kecemasan/depresi yang menyertai, mengamati dorongan saja dapat memicu gejala — panduan tenaga medis disarankan; gabungkan dengan dukungan sosial.',
+    'urge_surfing.item.3.name': 'Perhatian',
     'urge_surfing.rationale':
-        'Teknik berbasis kesadaran penuh mengurangi dorongan; mengamati dorongan tanpa menghakimi alih-alih menekannya mempermudah bertahan hingga "gelombang" berlalu.',
+        'Anda mengamati dorongan tanpa menghakimi, bukan menekannya.',
     'urge_surfing.subtitle': 'Amati dorongan seperti gelombang',
     'urge_surfing.title': 'Urge Surfing — Kesadaran Dorongan',
     'vegan.description':
@@ -22388,13 +21551,9 @@ const Map<String, Map<String, String>> _catalogLocales = {
         'Dengan mencatat apa yang Anda konsumsi, Anda bisa memberi informasi yang tepat kepada dokter dan apoteker.',
     'vegan.subtitle': 'Untuk yang sudah Anda konsumsi',
     'vegan.title': 'Daftar Suplemen Vegan/Vegetarian Saya',
-    'vipassana.citation.0.finding':
-        '47 RCT: program meditasi kesadaran penuh memberi perbaikan sedang pada kecemasan, depresi, dan nyeri.',
     'vipassana.description':
         'Meditasi hening tradisional. 45 menit pagi, 45 menit malam. Tanpa panduan audio. Pengamatan murni sensasi tubuh (Vipassana = "melihat sebagaimana adanya").',
     'vipassana.duration': 'Berkelanjutan (45 menit × 2)',
-    'vipassana.evidence.caveat':
-        'Bukti terutama untuk program kesadaran penuh/MBSR; retret Vipassana intensif tradisional (10 hari) lebih sedikit diteliti langsung. Kejadian buruk serius yang jarang telah dilaporkan pada format intensif.',
     'vipassana.item.0.detail': 'Duduk 45 menit',
     'vipassana.item.0.name': 'Pagi 06:00',
     'vipassana.item.1.detail': 'Duduk 45 menit',
@@ -22403,6 +21562,9 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'vipassana.item.2.name': 'Satu tugas',
     'vipassana.item.2.note':
         'Kepala ke kaki, kaki ke kepala, pengamatan tanpa menghakimi.',
+    'vipassana.item.3.detail':
+        'Kejadian buruk serius yang jarang telah dilaporkan pada format intensif.',
+    'vipassana.item.3.name': 'Perhatian',
     'vipassana.rationale':
         'Teknik Buddhis Theravada tradisional. Dipelajari dalam retret 10 hari tetapi latihan harian untuk semua orang. Mengembangkan keseimbangan batin — reaktivitas turun, ketahanan naik.',
     'vipassana.subtitle': 'S.N. Goenka · 45 menit × dua kali sehari',
@@ -22454,7 +21616,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'wim_hof.citation.0.finding':
         'Meta-analisis 11 studi: paparan air dingin ≤15°C mengurangi stres secara signifikan pada jam ke-12 (SMD -1,00).',
     'wim_hof.description':
-        '30-40 napas dalam cepat → embuskan penuh → tahan (sampai ingin bernapas). 3-4 putaran. Imunitas + toleransi dingin + energi.',
+        '30-40 napas dalam cepat → embuskan penuh → tahan (sampai ingin bernapas). 3-4 putaran.',
     'wim_hof.duration': '10-15 menit',
     'wim_hof.evidence.caveat':
         'Bukti terbatas pada beberapa RCT dan sampel kecil (Grade B); hanya 1 dari 11 studi menyertakan peserta perempuan. Pengurangan stres tidak langsung, melainkan jelas ~12 jam kemudian.',
@@ -22473,7 +21635,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'wim_hof.item.3.detail': 'Protokol yang sama',
     'wim_hof.item.3.name': 'Putaran 2-4',
     'wim_hof.rationale':
-        'Studi klinis Belanda: modulasi respons imun (Kox et al. PNAS 2014). Stres terkontrol → ketahanan. Lakukan hanya di tempat tidur/sambil duduk — DILARANG di air/saat mengemudi.',
+        'Stres terkontrol → ketahanan. Lakukan hanya di tempat tidur/sambil duduk — DILARANG di air/saat mengemudi.',
     'wim_hof.subtitle': 'Hiperventilasi + tahan napas',
     'wim_hof.title': 'Metode Wim Hof',
     'winter_prep.description':
@@ -22525,8 +21687,6 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'zero_based.subtitle': 'YNAB · setiap dolar memiliki tujuan',
     'zero_based.title': 'Anggaran Berbasis Nol',
     'zone2_cardio.citation.0.finding':
-        '15 kohort (n=47471): aktivitas aerobik intensitas sedang teratur mengurangi mortalitas kardiovaskular secara signifikan.',
-    'zone2_cardio.citation.1.finding':
         'Tinjauan 167 sumber: manfaat berasal dari olahraga aerobik umum; label khusus "Zona 2" sebagai yang optimal untuk mitokondria tidak didukung.',
     'zone2_cardio.description':
         '3-5 hari seminggu, 45-90 menit jalan cepat, bersepeda, atau lari ringan dengan laju masih bisa berbicara (60-70% detak jantung maksimal). Upayakan total mingguan 180-240 menit.',
@@ -22551,7 +21711,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     '4_7_8_breathing.citation.0.finding':
         'Wolny oddech z długim wydechem zwiększa aktywność przywspółczulną (nerwu błędnego).',
     '4_7_8_breathing.description':
-        'Wdech 4 s, wstrzymanie 7 s, wydech 8 s. Cztery powtórzenia = 1 seria. W łóżku przed snem. Dr Andrew Weil: „naturalny środek uspokajający na lęk”.',
+        'Wdech 4 s, wstrzymanie 7 s, wydech 8 s. Cztery powtórzenia = 1 seria. W łóżku przed snem.',
     '4_7_8_breathing.duration': '60 sekund',
     '4_7_8_breathing.evidence.caveat':
         'Uspokajający mechanizm długiego wydechu jest wiarygodny; brak jednak niezależnego RCT bezpośrednio testującego konkretny schemat 4-7-8.',
@@ -22564,7 +21724,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     '4_7_8_breathing.item.3.detail': '4 razy',
     '4_7_8_breathing.item.3.name': 'Powtórz',
     '4_7_8_breathing.rationale':
-        'Wydech 8 s wywołuje przewagę przywspółczulną. Łagodny wzrost CO2 po długim wydechu przyspiesza zasypianie. U większości osób działa przy pierwszej sesji.',
+        'Wydech 8 s wywołuje przewagę przywspółczulną.',
     '4_7_8_breathing.subtitle': 'Ułatwienie zasypiania · 60 sekund',
     '4_7_8_breathing.title': 'Oddychanie 4-7-8 (dr Weil)',
     '52_17.citation.0.finding':
@@ -22922,7 +22082,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'body_scan.item.3.detail': 'Całe ciało jako jedność',
     'body_scan.item.3.name': 'Zakończ',
     'body_scan.rationale':
-        'Główna technika MBSR (redukcji stresu opartej na uważności). Badania kliniczne Jona Kabat-Zinna: dowody dla bólu przewlekłego, lęku i zaburzeń snu.',
+        'Główna technika MBSR (redukcji stresu opartej na uważności).',
     'body_scan.subtitle': 'Joga nidra · głębokie rozluźnienie',
     'body_scan.title': 'Skanowanie ciała',
     'bodyweight_beginner.citation.0.finding':
@@ -22942,7 +22102,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'bodyweight_beginner.item.3.detail': 'Z gumą → ekscentryczne → klasyczne',
     'bodyweight_beginner.item.3.name': 'Progresja podciągania',
     'bodyweight_beginner.rationale':
-        'Przy lęku przed siłownią lub warunkach pandemicznych. Baza z masą własnego ciała buduje mocne wzorce ruchowe. Idealny początek przejścia do kalisteniki.',
+        'Baza z masą własnego ciała buduje mocne wzorce ruchowe. Idealny początek przejścia do kalisteniki.',
     'bodyweight_beginner.subtitle': 'Bez siłowni — zacznij w domu',
     'bodyweight_beginner.title': 'Masa własnego ciała dla początkujących',
     'box_breathing.citation.0.finding':
@@ -22964,7 +22124,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'box_breathing.item.4.name': 'Powtórz',
     'box_breathing.rationale':
         'Aktywuje nerw błędny → przejście w tryb przywspółczulny. SEALs używają przed walką. Tętno spada o 5–10 uderzeń, kortyzol jest tłumiony.',
-    'box_breathing.subtitle': 'Navy SEAL · kontrola lęku',
+    'box_breathing.subtitle': 'Navy SEAL · cztery równe kroki',
     'box_breathing.title': 'Oddychanie kwadratowe (4-4-4-4)',
     'budget_50_30_20.citation.0.finding':
         'Reguła wywodzi się z obserwacyjnej analizy tysięcy bankructw w USA: koszty stałe przekraczające około 50% są związane z problemami finansowymi.',
@@ -22998,7 +22158,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'bulking_diet.evidence.caveat':
         'Niewielka nadwyżka kalorii (+5–10%) ogranicza przyrost tłuszczu; nadmierna nadwyżka jest w większości magazynowana jako tłuszcz.',
     'bulking_diet.evidence.safety':
-        'W przewlekłej chorobie nerek wysokie spożycie białka wymaga zgody lekarza.',
+        'Przy chorobie nerek ustal ilość białka z lekarzem.',
     'bulking_diet.item.0.detail': 'TDEE + 250 (np. 2750 kcal)',
     'bulking_diet.item.0.name': 'Kalorie',
     'bulking_diet.item.1.detail': '1,8–2,0 g/kg (np. 140 g)',
@@ -23060,7 +22220,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'carnivore.item.4.detail': '30 dni eliminacji → ocena',
     'carnivore.item.4.name': 'Czas trwania',
     'carnivore.rationale':
-        'Dowody naukowe są ograniczone. Podejście eliminacyjne działające u niektórych osób w chorobach autoimmunologicznych (Crohna, reumatoidalnych). Długoterminowy niedobór błonnika i zmiany mikrobiomu są przedmiotem dyskusji.',
+        'Dowody naukowe są ograniczone. Długoterminowy niedobór błonnika i zmiany mikrobiomu są przedmiotem dyskusji.',
     'carnivore.subtitle': 'Wyłącznie produkty zwierzęce · schemat eliminacyjny',
     'carnivore.title': 'Dieta carnivore',
     'classic_pomodoro.citation.0.finding':
@@ -23132,21 +22292,13 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'coherent_breathing.item.3.detail': 'Bez zatrzymywania',
     'coherent_breathing.item.3.name': 'Nieprzerwanie przez 5–20 min',
     'coherent_breathing.rationale':
-        'Badania Stephena Elliotta: 5–6 oddechów na minutę to optymalne napięcie nerwu błędnego. Podstawowy schemat klinik biofeedbacku HRV. Dowody dotyczą lęku, depresji i nadciśnienia.',
+        'Badania Stephena Elliotta: 5–6 oddechów na minutę to optymalne napięcie nerwu błędnego.',
     'coherent_breathing.subtitle':
         'Zwiększenie HRV · przygotowanie do medytacji',
     'coherent_breathing.title': 'Oddychanie koherentne (5,5/5,5)',
-    'consistent_sleep_schedule.citation.0.finding':
-        '60 977 uczestników UK Biobank: regularność snu silniej przewidywała śmiertelność ogólną niż czas snu (ryzyko niższe o 20–48%).',
-    'consistent_sleep_schedule.citation.1.finding':
-        'Panel ekspertów National Sleep Foundation: stałe godziny snu wiążą się ze zdrowiem sercowo-naczyniowym, metabolicznym i psychicznym.',
     'consistent_sleep_schedule.description':
         'Codziennie utrzymuj porę snu i pobudki w granicach ±30–60 minut (także w weekendy). Najpierw ustal porę POBUDKI — to kotwica rytmu dobowego.',
     'consistent_sleep_schedule.duration': 'Na bieżąco',
-    'consistent_sleep_schedule.evidence.caveat':
-        'Projekt kohortowy — nie można ustalić przyczynowości; średni wiek próby wynosił 62,8, więc wyniku nie można w pełni uogólnić na młodych dorosłych.',
-    'consistent_sleep_schedule.evidence.safety':
-        'Ściśle stały harmonogram może szkodzić przy pracy zmianowej i jet lagu; w takich sytuacjach skonsultuj się ze specjalistą rytmu dobowego snu.',
     'consistent_sleep_schedule.item.0.detail': '±30 min, także w weekendy',
     'consistent_sleep_schedule.item.0.name': 'Ustal porę pobudki',
     'consistent_sleep_schedule.item.0.note':
@@ -23155,8 +22307,11 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'consistent_sleep_schedule.item.1.name': 'Ustal porę snu',
     'consistent_sleep_schedule.item.2.detail': '10–30 min światła dziennego',
     'consistent_sleep_schedule.item.2.name': 'Zadbaj o światło po przebudzeniu',
+    'consistent_sleep_schedule.item.3.detail':
+        'Ściśle stały harmonogram może szkodzić przy pracy zmianowej i jet lagu; w takich sytuacjach skonsultuj się ze specjalistą rytmu dobowego snu.',
+    'consistent_sleep_schedule.item.3.name': 'Uwaga',
     'consistent_sleep_schedule.rationale':
-        'Regularność snu okazała się silniejszym predyktorem śmiertelności niż DŁUGOŚĆ snu. Stała pobudka i poranne światło stabilizują rytm.',
+        'Stała pobudka i poranne światło stabilizują rytm.',
     'consistent_sleep_schedule.subtitle':
         'Stała pora snu i pobudki · najważniejsza zasada snu',
     'consistent_sleep_schedule.title': 'Stałe godziny snu',
@@ -23185,15 +22340,9 @@ const Map<String, Map<String, String>> _catalogLocales = {
         'Niższe oprocentowanie, na przykład 12–15% zamiast przykładowych 25%, może zmniejszyć odsetki, ale okres spłaty i opłaty wpływają na łączną kwotę do spłaty. Jedna rata może ułatwić kontrolę spłat; ryzyko zaciągnięcia nowego długu pozostaje.',
     'consolidation.subtitle': 'Jeden kredyt o niskim oprocentowaniu',
     'consolidation.title': 'Konsolidacja zadłużenia',
-    'couch_to_5k.citation.0.finding':
-        'WHO: 150–300 min umiarkowanej aktywności aerobowej tygodniowo poprawia wyniki kardiometaboliczne, onkologiczne i zdrowia psychicznego (GRADE).',
     'couch_to_5k.description':
         'Od osoby, która nigdy nie biegała, do 5 km. Tydzień 1: 1 min biegu / 90 s marszu × 8. Tydzień 9: 30 min biegu bez przerwy. 3 dni w tygodniu.',
     'couch_to_5k.duration': '9 tygodni',
-    'couch_to_5k.evidence.caveat':
-        'Stopniowa progresja obniża ryzyko urazu; dlatego C25K powoli zwiększa proporcję biegu do marszu.',
-    'couch_to_5k.evidence.safety':
-        'Przy niekontrolowanym nadciśnieniu lub niedawnym zdarzeniu sercowym uzyskaj zgodę lekarza przed rozpoczęciem.',
     'couch_to_5k.item.0.detail': '1 min biegu / 90 s marszu × 8',
     'couch_to_5k.item.0.name': 'Tygodnie 1–2',
     'couch_to_5k.item.1.detail': '3 min biegu / 90 s marszu × 5',
@@ -23204,8 +22353,11 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'couch_to_5k.item.3.name': 'Tygodnie 7–8',
     'couch_to_5k.item.4.detail': '30 min biegu bez przerwy (5 km)',
     'couch_to_5k.item.4.name': 'Tydzień 9',
+    'couch_to_5k.item.5.detail':
+        'Przy niekontrolowanym nadciśnieniu lub niedawnym zdarzeniu sercowym uzyskaj zgodę lekarza przed rozpoczęciem.',
+    'couch_to_5k.item.5.name': 'Uwaga',
     'couch_to_5k.rationale':
-        'Zwalidowane klinicznie przez brytyjski National Health Service. Ponad 85% ukończeń w 9 tygodni. Systematycznie rozwija wydolność tlenową, minimalizując ryzyko urazu.',
+        'Ponad 85% ukończeń w 9 tygodni. Systematycznie rozwija wydolność tlenową, minimalizując ryzyko urazu.',
     'couch_to_5k.subtitle': 'NHS · od siedzącego trybu do biegania',
     'couch_to_5k.title': 'Z kanapy → bieg 5 km (C25K)',
     'cutting_diet.citation.0.finding':
@@ -23216,7 +22368,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'cutting_diet.evidence.caveat':
         'Cel szablonu 2,0–2,4 g/kg pochodzi z górnej granicy przedziału ufności; dla większości osób wystarcza około 1,6 g/kg (górny zakres można wybrać, by zachować mięśnie podczas redukcji). 1,0–1,2 g/kg dla osób powyżej 65 lat.',
     'cutting_diet.evidence.safety':
-        'W przewlekłej chorobie nerek (stadium 3–5) wysokie spożycie białka może przyspieszyć spadek GFR → ograniczenie do 0,6–0,8 g/kg; zgoda lekarza jest obowiązkowa. Przeciwwskazane w zaburzeniach metabolizmu aminokwasów (np. fenyloketonurii).',
+        'Przy chorobie nerek ustal ilość białka z lekarzem. Przeciwwskazane w zaburzeniach metabolizmu aminokwasów (np. fenyloketonurii).',
     'cutting_diet.item.0.detail': 'TDEE − 500 (np. 2000 kcal)',
     'cutting_diet.item.0.name': 'Kalorie',
     'cutting_diet.item.1.detail': '2,0–2,4 g/kg (np. 155 g)',
@@ -23255,8 +22407,6 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'cycle_phase_strength.title':
         'Trening siłowy według faz cyklu (eksploracyjny)',
     'daily_steps.citation.0.finding':
-        '15 kohort: 7000–10 000 kroków zmniejszało śmiertelność ogólną o około 40–53% wobec najniższego kwartyla; brak dodatkowej korzyści powyżej 10 000.',
-    'daily_steps.citation.1.finding':
         'Optymalna liczba kroków zależy od wieku: około 6–8 tys. u osób starszych, 8–10 tys. u młodszych.',
     'daily_steps.description':
         'Celuj w co najmniej 7000 kroków dziennie. Optymalne jest 8000–10 000 dla osób poniżej 60 lat i 6000–8000 dla osób powyżej 60 lat. Wystarczy krokomierz telefonu lub zegarka.',
@@ -23274,8 +22424,8 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'daily_steps.item.2.detail': 'Krokomierz telefonu lub zegarka',
     'daily_steps.item.2.name': 'Pomiar',
     'daily_steps.rationale':
-        'Liczba kroków to łatwy do zmierzenia codzienny cel aktywności z niskim progiem wejścia; korzyść dla śmiertelności osiąga plateau przy około 7–10 tys. kroków.',
-    'daily_steps.subtitle': '7000–10 000 kroków · zmniejszenie śmiertelności',
+        'Cel ruchowy, który łatwo włączyć do codziennego życia.',
+    'daily_steps.subtitle': '7000–10 000 kroków',
     'daily_steps.title': 'Dzienny cel kroków',
     'dca.citation.0.finding':
         'MSCI World 1976–2022: inwestycja jednorazowa przewyższała DCA pod względem ZWROTU w około 68% przypadków (mediana wyższa o około 2,2%).',
@@ -23347,38 +22497,31 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'digital_detox.item.1.name': 'Dni 2–3',
     'digital_detox.item.2.detail': 'Skupienie i sen zaczynają się poprawiać',
     'digital_detox.item.2.name': 'Dni 4–5',
-    'digital_detox.item.3.detail': 'Jasny umysł. Zależność zostaje przerwana.',
+    'digital_detox.item.3.detail': 'Jasny umysł.',
     'digital_detox.item.3.name': 'Dni 6–7',
     'digital_detox.item.4.detail': 'Ustal reguły przy przywracaniu aplikacji',
     'digital_detox.item.4.name': 'Później',
     'digital_detox.item.4.note':
         'Konkretne okno czasowe, konto tylko na komputerze itp.',
     'digital_detox.rationale':
-        'Cal Newport (Digital Minimalism): choć sugeruje 30 dni, nawet 7 dni wystarcza do resetu bazowego poziomu dopaminy. Zgłaszano około 40% poprawy lęku i skupienia (badania Stanford).',
-    'digital_detox.subtitle':
-        'Przerwij uzależnienie od mediów społecznościowych',
+        'Cal Newport (Digital Minimalism): choć sugeruje 30 dni, nawet 7 dni wystarcza do resetu bazowego poziomu dopaminy.',
+    'digital_detox.subtitle': '7 dni bez mediów społecznościowych',
     'digital_detox.title': 'Cyfrowy detoks — 7 dni',
-    'dry_january.citation.0.finding':
-        'Miesiąc abstynencji (n=94): spadek insulinooporności o 25%, spadek GGT/ALT/AST i ciśnienie niższe o około 5 mmHg.',
-    'dry_january.citation.1.finding':
-        '16 badań: u osób, którym się udało, wyniki AUDIT spadły w ciągu 1–6 miesięcy, a jakość snu wzrosła o 10%.',
     'dry_january.description':
-        'Nie pij alkoholu przez co najmniej 28 dni. Zapisz datę rozpoczęcia i oznaczaj każdy dzień bez alkoholu. Poprawa enzymów wątrobowych, insulinooporności i ciśnienia zwykle staje się wyraźna około 4. tygodnia.',
+        'Nie pij alkoholu przez co najmniej 28 dni. Zapisz datę rozpoczęcia i oznaczaj każdy dzień bez alkoholu.',
     'dry_january.duration': '28 dni',
-    'dry_january.evidence.caveat':
-        'Tylko 1 z 16 badań było RCT; reszta była obserwacyjna z zmotywowanymi ochotnikami (błąd przeżywalności). Próg „4. tygodnia” nie jest bezpośrednio wskazany w badaniach; częściowe ograniczenie też może pomagać.',
-    'dry_january.evidence.safety':
-        'KRYTYCZNE: przy zaburzeniu używania alkoholu nagła abstynencja bez nadzoru grozi kryzysem odstawiennym — potrzebny jest nadzór medyczny. Osoby z wynikiem AUDIT ≥15 należy skierować do specjalisty klinicznego.',
     'dry_january.item.0.detail': 'Zapisz datę',
     'dry_january.item.0.name': 'Początek',
     'dry_january.item.1.detail': 'Oznacz go i buduj serię',
     'dry_january.item.1.name': 'Każdy dzień bez alkoholu',
-    'dry_january.item.2.detail': 'Korzyści około 4. tygodnia',
+    'dry_january.item.2.detail': 'Zapisz datę zakończenia',
     'dry_january.item.2.name': 'Ukończ 28 dni',
+    'dry_january.item.3.detail':
+        'KRYTYCZNE: przy zaburzeniu używania alkoholu nagła abstynencja bez nadzoru grozi kryzysem odstawiennym — potrzebny jest nadzór medyczny. Osoby z wynikiem AUDIT ≥15 należy skierować do specjalisty klinicznego.',
+    'dry_january.item.3.name': 'Uwaga',
     'dry_january.rationale':
-        'Miesiąc abstynencji poprawia insulinooporność, enzymy wątrobowe i ciśnienie; większość osób pije mniej nawet po 6 miesiącach.',
-    'dry_january.subtitle':
-        'Co najmniej 28 dni bez alkoholu · biologiczny reset',
+        'Miesiąc przerwy to okazja, by przyjrzeć się własnym nawykom picia.',
+    'dry_january.subtitle': 'Co najmniej 28 dni bez alkoholu',
     'dry_january.title': 'Czasowa abstynencja (Dry January)',
     'earmark_partition.citation.0.finding':
         'Losowe badanie terenowe pracowników o niskich dochodach: nazwanie i podział pieniędzy na dwie koperty zwiększyły oszczędności o około 72% względem jednej koperty.',
@@ -23429,15 +22572,9 @@ const Map<String, Map<String, String>> _catalogLocales = {
         'Oddzielne koperty lub konta mogą lepiej uwidaczniać limity w poszczególnych kategoriach. Wpływ na wydatki bywa różny; można też korzystać z cyfrowego systemu kopert.',
     'envelope.subtitle': 'Klasyczna dyscyplina gotówkowa',
     'envelope.title': 'Metoda kopertowa',
-    'ergonomic_setup.citation.0.finding':
-        '24 RCT: wieloskładnikowe interwencje ergonomiczne ograniczały ból szyi (OR 0,59); efekt jest mały, bez istotnej poprawy niepełnosprawności funkcjonalnej.',
     'ergonomic_setup.description':
         'Górna krawędź monitora na wysokości oczu lub trochę niżej, 50–70 cm od twarzy; łokcie około 90°, nadgarstki neutralnie; fotel z podparciem lędźwiowym, biodra około 90–100°. Połącz z ćwiczeniami.',
     'ergonomic_setup.duration': 'Jednorazowe ustawienie i utrzymanie',
-    'ergonomic_setup.evidence.caveat':
-        'Konkretne parametry (wysokość monitora, kąt łokcia) pochodzą z konsensusu ekspertów i modelowania, nie z RCT; indywidualna anatomia ogranicza uniwersalne zalecenie. Sama ergonomia bez ćwiczeń słabiej działa na ból.',
-    'ergonomic_setup.evidence.safety':
-        'Przy chorobie odcinka szyjnego skonsultuj większe zmiany stanowiska z fizjoterapeutą.',
     'ergonomic_setup.item.0.detail':
         'Górna krawędź na wysokości oczu, odległość 50–70 cm',
     'ergonomic_setup.item.0.name': 'Monitor',
@@ -23446,14 +22583,15 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'ergonomic_setup.item.2.detail':
         'Podparcie lędźwiowe, biodra około 90–100°',
     'ergonomic_setup.item.2.name': 'Fotel',
+    'ergonomic_setup.item.3.detail':
+        'Przy chorobie odcinka szyjnego skonsultuj większe zmiany stanowiska z fizjoterapeutą.',
+    'ergonomic_setup.item.3.name': 'Uwaga',
     'ergonomic_setup.rationale':
-        'Wieloskładnikowe ustawienie ergonomiczne ogranicza ból szyi; konkretne kąty i odległości opierają się na konsensusie ekspertów i modelowaniu biomechanicznym.',
+        'Wymiary są punktem wyjścia; dostosuj je tak, aby było ci wygodnie.',
     'ergonomic_setup.subtitle': 'Monitor · łokieć · nadgarstek · krzesło',
     'ergonomic_setup.title': 'Ergonomiczne stanowisko pracy',
     'evening_routine_45.citation.0.finding':
         'Gorący prysznic 40–42,5°C około 90 min przed snem skracał zasypianie średnio o około 36% (17 badań).',
-    'evening_routine_45.citation.1.finding':
-        'Regularność snu silniej przewiduje śmiertelność niż czas snu (60 977 osób, UK Biobank).',
     'evening_routine_45.description':
         'Rutyna rozpoczynająca się 90 minut przed snem. Ekrany gasną, światło przygasa, temperatura spada, umysł zwalnia.',
     'evening_routine_45.duration': 'Na bieżąco',
@@ -23547,7 +22685,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'expense_journal.subtitle': 'Ręczne zapisy · świadomość',
     'expense_journal.title': 'Ręczny dziennik wydatków',
     'fermented_foods.citation.0.finding':
-        '10-tygodniowe RCT (n=36): dieta bogata w produkty fermentowane zwiększyła różnorodność alfa mikrobioty i obniżyła 19 cytokin zapalnych.',
+        '10-tygodniowe RCT (n=36): różnorodność alfa mikrobioty wzrosła.',
     'fermented_foods.description':
         'Jedz 1–6 porcji produktów fermentowanych dziennie (jogurt, kefir, kimchi, kapusta kiszona, kombucha). Różnorodność jest ważniejsza niż duża ilość jednego produktu.',
     'fermented_foods.duration': 'Codziennie',
@@ -23562,7 +22700,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'fermented_foods.item.2.detail': 'Zacznij stopniowo',
     'fermented_foods.item.2.name': '1–6 porcji dziennie',
     'fermented_foods.rationale':
-        'Dieta bogata w produkty fermentowane zwiększyła różnorodność mikrobiomu i obniżyła markery zapalne w małym badaniu — ustalenia nie potwierdzono jeszcze niezależnie.',
+        'W małym badaniu różnorodność mikrobiomu wzrosła; wyniku nie potwierdzono jeszcze niezależnie.',
     'fermented_foods.subtitle': 'Jogurt/kefir/kimchi · żywe kultury',
     'fermented_foods.title': 'Różnorodność produktów fermentowanych',
     'feynman.citation.0.finding':
@@ -23675,8 +22813,6 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'full_body_3x.subtitle': 'Optymalne przy ograniczonym czasie',
     'full_body_3x.title': 'Całe ciało (3 dni)',
     'gratitude_3.citation.0.finding':
-        '9 RCT: co najmniej 6 sesji wdzięczności ogranicza stres i objawy depresji (brak efektu poniżej 4 sesji).',
-    'gratitude_3.citation.1.finding':
         'Regularny dziennik wdzięczności zwiększa pozytywne emocje; efekty fizyczne pozostają słabsze.',
     'gratitude_3.description':
         'Co wieczór zapisz 3 rzeczy, za które czujesz wdzięczność. Bądź KONKRETNY — nie „moja rodzina”, ale „uśmiech mamy przy kolacji”. Szczegół = intensywność emocjonalna.',
@@ -23695,7 +22831,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'gratitude_3.item.2.name': '3. Coś własnego',
     'gratitude_3.item.2.note': 'Zauważ to, co uznajesz za oczywiste.',
     'gratitude_3.rationale':
-        'Sonja Lyubomirsky (The How of Happiness): 6 tygodni praktyki → wzrost szczęścia o 25%. Badania Roberta Emmonsa z UC Davis: kliniczny spadek depresji i lęku.',
+        'Sonja Lyubomirsky (The How of Happiness): 6 tygodni praktyki → wzrost szczęścia o 25%.',
     'gratitude_3.subtitle': 'Klasyka · 5 minut · oparte na dowodach',
     'gratitude_3.title': 'Praktyka 3 powodów do wdzięczności',
     'immunity.description':
@@ -23726,8 +22862,6 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'interleaving.subtitle': 'Mieszaj zagadnienia zamiast uczyć się blokowo',
     'interleaving.title': 'Przeplatanie — praktyka mieszana',
     'intermittent_fasting.citation.0.finding':
-        '41 RCT (2287 osób): wczesne jedzenie ograniczone czasowo bardziej obniżało masę i insulinę na czczo niż późne okno (wysoka pewność).',
-    'intermittent_fasting.citation.1.finding':
         '9 RCT: TRE obniżało masę o −1,28 kg i masę tłuszczu o −0,72 kg; brak istotnego wpływu na glukozę na czczo.',
     'intermittent_fasting.description':
         'Najpopularniejszy protokół IF. Zazwyczaj okno jedzenia 13:00–21:00. Pomiń śniadanie, zacznij po południu. Rano tylko woda, kawa lub herbata.',
@@ -23748,7 +22882,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
         'Ostatni posiłek — z przewagą węglowodanów',
     'intermittent_fasting.item.3.name': '20:30',
     'intermittent_fasting.rationale':
-        'Badania Kristy Varady: niewielka dodatkowa korzyść ponad kontrolę kalorii, ale poprawa kontroli apetytu i wrażliwości na insulinę. Łatwo połączyć z życiem towarzyskim. Okno powinno obejmować trening.',
+        'Łatwo połączyć z życiem towarzyskim. Okno powinno obejmować trening.',
     'intermittent_fasting.subtitle':
         '16 godz. postu · 8 godz. okna żywieniowego',
     'intermittent_fasting.title': 'Post przerywany (16/8)',
@@ -23791,7 +22925,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'keto.evidence.caveat':
         'Dowody dotyczą głównie krótkiego i średniego okresu (tygodnie–24 miesiące); dane o twardych punktach końcowych (zawał, śmierć) po co najmniej 5 latach są niewystarczające, a jakość GRADE dla większości wyników jest niska lub bardzo niska. Wpływ na LDL różni się między osobami — niezbędna jest indywidualna kontrola lipidów. Nie udowodniono długoterminowej PRZEWAGI nad dietą śródziemnomorską lub zbilansowaną niskowęglowodanową; korzyści zależą głównie od utraty masy i przestrzegania diety.',
     'keto.evidence.safety':
-        'Nie rozpoczynać bez konsultacji z lekarzem: cukrzyca typu 1 (kwasica ketonowa), przyjmowanie inhibitorów SGLT2, insuliny lub pochodnych sulfonylomocznika (euglikemiczna DKA — dawkę musi dostosować lekarz), ciąża lub karmienie piersią, ostre zapalenie trzustki, zaawansowana choroba wątroby lub nerek, hipercholesterolemia rodzinna, historia zaburzeń odżywiania. Zbadaj lipidogram przed rozpoczęciem i po 8–12 tygodniach; pij dużo wody z uwagi na kamienie nerkowe (około 5,9%); uważaj na niedobór błonnika, potasu, magnezu i witaminy D. W cukrzycy typu 2 dawki leków mogą szybko się zmieniać, więc nie należy stosować diety samodzielnie.',
+        'Nie rozpoczynać bez konsultacji z lekarzem: cukrzyca typu 1 (kwasica ketonowa), przyjmowanie inhibitorów SGLT2, insuliny lub pochodnych sulfonylomocznika (euglikemiczna DKA — dawkę musi dostosować lekarz), ciąża lub karmienie piersią, ostre zapalenie trzustki, zaawansowana choroba wątroby lub nerek, hipercholesterolemia rodzinna, historia zaburzeń odżywiania. W cukrzycy typu 2 dawki leków mogą szybko się zmieniać, więc nie należy stosować diety samodzielnie.',
     'keto.item.0.detail': 'Awokado, oliwa, orzechy',
     'keto.item.0.name': 'Tłuszcz 70%',
     'keto.item.1.detail': 'Mięso, ryby, jaja',
@@ -23855,7 +22989,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'loving_kindness.item.4.detail': '3–5 min',
     'loving_kindness.item.4.name': '5. Wszystkie istoty',
     'loving_kindness.rationale':
-        'Loving-Kindness Lab Barbary Fredrickson: 7 tygodni praktyki → wzrost pozytywnych emocji o 32%, lepsze napięcie nerwu błędnego, silniejsze relacje. Kliniczny schemat uzupełniający przy depresji.',
+        'Loving-Kindness Lab Barbary Fredrickson: 7 tygodni praktyki → wzrost pozytywnych emocji o 32%, lepsze napięcie nerwu błędnego, silniejsze relacje.',
     'loving_kindness.subtitle': 'Empatia i współczucie dla siebie',
     'loving_kindness.title': 'Życzliwość (Metta)',
     'luteal_hrv_rest.citation.0.finding':
@@ -23902,7 +23036,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'maintain_diet.evidence.caveat':
         'Priorytetem jest całkowite dzienne spożycie białka; znaczenie rozkładu posiłków (równomiernego lub nierównomiernego) pozostaje przedmiotem dyskusji w literaturze.',
     'maintain_diet.evidence.safety':
-        'W przewlekłej chorobie nerek białko należy ograniczyć do 0,6–0,8 g/kg (pod nadzorem lekarza).',
+        'Przy chorobie nerek ustal ilość białka z lekarzem.',
     'maintain_diet.item.0.detail': 'TDEE (np. 2500 kcal)',
     'maintain_diet.item.0.name': 'Kalorie',
     'maintain_diet.item.1.detail': '2,0 g/kg',
@@ -23915,15 +23049,9 @@ const Map<String, Map<String, String>> _catalogLocales = {
         'Ciągła redukcja i masa są męczące. Rekompozycja działa szczególnie u początkujących, osób wracających do sportu i sportsmenek. Stabilna wydajność + równowaga hormonalna.',
     'maintain_diet.subtitle': 'Bilans TDEE · sprawność i zdrowie',
     'maintain_diet.title': 'Utrzymanie — zachowaj formę',
-    'mediterranean.citation.0.finding':
-        '238 RCT + 18 metaanaliz: dieta śródziemnomorska zmniejszała śmiertelność sercowo-naczyniową o 10–67%.',
-    'mediterranean.citation.1.finding':
-        '76 badań (2,23 mln osób): zdrowy wzorzec z przewagą roślin obniżał ryzyko cukrzycy typu 2 o 21%, chorób sercowo-naczyniowych o 15%, a śmiertelność o 16%.',
     'mediterranean.description':
         'Oliwa, ryby, warzywa, pełne ziarna, orzechy i rośliny strączkowe. Czerwone mięso 1–2 razy w tygodniu. Umiarkowana ilość wina (opcjonalnie). Minimum cukru.',
     'mediterranean.duration': 'Styl życia',
-    'mediterranean.evidence.caveat':
-        'Choć jest to wzorzec żywienia o najsilniejszych dowodach, 84% metaanaliz ma niską lub bardzo niską jakość (Hareer 2024), a dane są w dużej mierze obserwacyjne — związek przyczynowy należy interpretować ostrożnie.',
     'mediterranean.item.0.detail': 'Główne codzienne źródło tłuszczu',
     'mediterranean.item.0.name': 'Oliwa',
     'mediterranean.item.1.detail': '2–3 razy w tygodniu (łosoś, sardynki)',
@@ -23940,8 +23068,8 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'mediterranean.item.6.detail': 'Maksymalnie 1–2 razy w tygodniu',
     'mediterranean.item.6.name': 'Czerwone mięso',
     'mediterranean.rationale':
-        'Badanie PREDIMED (n=7447): spadek liczby zawałów o 30%. Lancet 2021: ryzyko choroby Alzheimera niższe o 33%. Najsilniejsze dowody kliniczne wśród diet długowieczności.',
-    'mediterranean.subtitle': 'Poparta klinicznie · serce i długowieczność',
+        'Urozmaicony sposób odżywiania oparty na codziennych, łatwo dostępnych produktach.',
+    'mediterranean.subtitle': 'Oliwa · ryby · warzywa · pełne ziarna',
     'mediterranean.title': 'Dieta śródziemnomorska',
     'menstrual_iron.description':
         'Usunęliśmy ten szablon, ponieważ zawierał porady zdrowotne. Utworzone wcześniej rutyny pozostają bez zmian.',
@@ -23950,11 +23078,9 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'menstrual_iron.subtitle': 'Tego szablonu nie ma już na liście',
     'menstrual_iron.title': 'Usunięty szablon',
     'mict_cardio.citation.0.finding':
-        '25 badań: MICT i HIIT podobnie wpływają na jakość życia i zdrowie psychiczne; w obu przestrzeganie programu wynosiło co najmniej 70%.',
-    'mict_cardio.citation.1.finding':
         'WHO: zalecane 150–300 min umiarkowanej aktywności aerobowej tygodniowo.',
     'mict_cardio.description':
-        '3–5 dni w tygodniu, 30–60 min ciągłego umiarkowanego wysiłku (60–75% maksymalnego tętna): szybki marsz, pływanie lub rower. Dla osób nietolerujących HIIT i do rehabilitacji kardiologicznej.',
+        '3–5 dni w tygodniu, 30–60 min ciągłego umiarkowanego wysiłku (60–75% maksymalnego tętna): szybki marsz, pływanie lub rower.',
     'mict_cardio.duration': '3–5 × 30–60 min/tydzień',
     'mict_cardio.evidence.caveat':
         'Na jednostkę czasu daje mniejszy wzrost VO2max niż HIIT; dla osób z ograniczonym czasem HIIT może być wydajniejsze.',
@@ -23967,12 +23093,10 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'mict_cardio.item.2.detail': '3–5 dni w tygodniu',
     'mict_cardio.item.2.name': 'Częstotliwość',
     'mict_cardio.rationale':
-        'Ciągły umiarkowany wysiłek daje podobną korzyść dla jakości życia i zdrowia psychicznego jak HIIT, z wysokim przestrzeganiem programu.',
-    'mict_cardio.subtitle': 'Alternatywa dla HIIT · przyjazne sercu',
+        'Cel ruchowy, który łatwo włączyć do codziennego życia.',
+    'mict_cardio.subtitle': 'Alternatywa dla HIIT',
     'mict_cardio.title': 'Ciągłe cardio o umiarkowanej intensywności (MICT)',
     'mindfulness_10day.citation.0.finding':
-        '29 RCT: MBSR ogranicza lęk (SMD -0,29), depresję (-0,32) i odczuwany stres (-0,41).',
-    'mindfulness_10day.citation.1.finding':
         'Medytacja umiarkowanie obniża kortyzol; efekt staje się wyraźny w grupach o wysokim stresie.',
     'mindfulness_10day.description':
         '10 dni × 10 minut. Codzienna uważność z przewodnikiem. Zacznij od świadomości oddechu i stopniowo rozwijaj.',
@@ -23993,13 +23117,9 @@ const Map<String, Map<String, String>> _catalogLocales = {
         'Andy Puddicombe (założyciel Headspace): 10×10 to najniższy próg rozpoczęcia medytacji. Po 8 tygodniach zmiany mózgu widać w fMRI (Sara Lazar, Harvard). Dziesięć dni buduje motywację na start.',
     'mindfulness_10day.subtitle': 'Początek w stylu Headspace',
     'mindfulness_10day.title': 'Uważność w 10 dni',
-    'miracle_morning.citation.0.finding':
-        'Spośród składników medytacja daje umiarkowaną poprawę w lęku/depresji/bólu (47 RCT).',
     'miracle_morning.description':
         'Sześć nawyków (SAVERS): cisza, afirmacje, wizualizacja, ćwiczenia, czytanie i pisanie. Po dziesięć minut. Łącznie 60 minut rano.',
     'miracle_morning.duration': 'Wyzwanie na 30 dni',
-    'miracle_morning.evidence.caveat':
-        'Składniki SAVERS (medytacja, ćwiczenia, pisanie) mają własne dowody, ale żadne RCT nie testuje całego pakietu „Miracle Morning”. Odsetek rezygnacji z intensywnych porannych rutyn jest wysoki.',
     'miracle_morning.item.0.detail': '10 min medytacji/ciszy',
     'miracle_morning.item.0.name': 'S — Cisza (Silence)',
     'miracle_morning.item.1.detail': '10 min pozytywnych afirmacji',
@@ -24017,8 +23137,6 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'miracle_morning.subtitle': 'Hal Elrod · 60-minutowa poranna rutyna',
     'miracle_morning.title': 'Miracle Morning (SAVERS)',
     'morning_meditation_10.citation.0.finding':
-        '47 RCT (n=3515): programy uważności poprawiają lęk (SMD 0,38), depresję (0,30) i ból (0,33).',
-    'morning_meditation_10.citation.1.finding':
         'Częstotliwość praktyki przewiduje korzyść około 2× silniej niż długość sesji.',
     'morning_meditation_10.description':
         '10 min zaraz po wyjściu z łóżka. 5 min świadomości oddechu, 3 min intencji na dzień i 2 min wdzięczności.',
@@ -24036,14 +23154,12 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'morning_meditation_10.subtitle': 'Na dobry początek dnia',
     'morning_meditation_10.title': 'Poranna medytacja — 10 min',
     'morning_pages.citation.0.finding':
-        'Pisanie ekspresywne ma umiarkowany do dużego efekt w próbach traumy/PTSD, mały w populacji ogólnej.',
-    'morning_pages.citation.1.finding':
         '42 RCT: nie wykryto istotnego efektu w zdrowej populacji ogólnej; tylko bardzo mały efekt w próbach klinicznych.',
     'morning_pages.description':
         'Trzy strony pisane ręcznie zaraz po pobudce. Bez filtra, zatrzymywania i edycji. Oczyszcza podświadomość.',
     'morning_pages.duration': '20–30 min',
     'morning_pages.evidence.caveat':
-        'U zdrowych osób efekt jest słaby i niespójny; rzeczywista korzyść dotyczy przewlekłego stresu/okresu po traumie. Przemijający dyskomfort emocjonalny w pierwszych 1–2 dniach jest normalny.',
+        'Przemijający dyskomfort emocjonalny w pierwszych 1–2 dniach jest normalny.',
     'morning_pages.evidence.safety':
         'Przy aktywnym PTSD, ciężkiej depresji lub trwającej traumie praktykuj pod nadzorem specjalisty klinicznego.',
     'morning_pages.item.0.detail': 'Przed wyjściem z łóżka lub tuż po',
@@ -24207,51 +23323,31 @@ const Map<String, Map<String, String>> _catalogLocales = {
         'The Automatic Millionaire (David Bach): „Nie wydajesz pieniędzy, których nie widzisz”. Automatyczne przelewy mogą wspierać regularne oszczędzanie; nie gwarantują wyższych stóp zwrotu niż inne podejścia do inwestowania.',
     'pay_yourself_first.subtitle': 'David Bach · automatyczne oszczędzanie',
     'pay_yourself_first.title': 'Najpierw zapłać sobie',
-    'perimenopause_cbti.citation.0.finding':
-        'RCT n=106: przy telefonicznym CBT-I wynik ISI spadł o 9,9 punktu; 70–84% znalazło się w zakresie bez bezsenności. Częstotliwość uderzeń gorąca nie zmieniła się.',
     'perimenopause_cbti.description':
-        'Przy problemach snu w perimenopauzie (zwłaszcza przerywaniu go uderzeniami gorąca) stosuj schemat poznawczo-behawioralny: stała pobudka, kładzenie się tylko przy senności, wstawanie z łóżka po 20 min bez snu oraz dopasowanie czasu w łóżku do rzeczywistego snu. Śledź w dzienniku snu/uderzeń gorąca.',
-    'perimenopause_cbti.duration': '6–8 tygodni',
-    'perimenopause_cbti.evidence.caveat':
-        'Jednoośrodkowe RCT MsFLASH; CBT-I poprawia sen, nie częstotliwość uderzeń gorąca. Najlepszy wynik może wymagać ustrukturyzowanego programu/wsparcia terapeuty.',
-    'perimenopause_cbti.evidence.safety':
-        'Ograniczenie snu może zwiększać senność dzienną; uważaj przy prowadzeniu. Przy silnych/opornych objawach naczynioruchowych, utracie masy z nocnymi potami lub nieregularnym/nawracającym krwawieniu zgłoś się do lekarza; hormonalna terapia menopauzalna może być opcją — omów ją z lekarzem.',
-    'perimenopause_cbti.item.0.detail': 'Także w weekendy',
-    'perimenopause_cbti.item.0.name': 'Stała pora pobudki',
-    'perimenopause_cbti.item.1.detail': 'Zasada 20 minut',
-    'perimenopause_cbti.item.1.name':
-        'Wyjdź z łóżka, jeśli nie czujesz senności',
-    'perimenopause_cbti.item.1.note':
-        'Kojarz łóżko wyłącznie ze snem (kontrola bodźców).',
-    'perimenopause_cbti.item.2.detail': 'Krótka notatka codziennie',
-    'perimenopause_cbti.item.2.name': 'Dziennik snu/uderzeń gorąca',
+        'Usunęliśmy ten szablon, ponieważ zawierał porady zdrowotne. Utworzone wcześniej rutyny pozostają bez zmian.',
     'perimenopause_cbti.rationale':
-        'RCT MsFLASH: CBT-I znacznie ograniczało nasilenie bezsenności u kobiet w peri-/postmenopauzie z uderzeniami gorąca (ISI -9,9 punktu; 70–84% osiągało „brak bezsenności”). Poprawia sen i wpływ objawu na życie, nie CZĘSTOTLIWOŚĆ uderzeń gorąca.',
-    'perimenopause_cbti.subtitle': 'Ograniczenie snu i kontrola bodźców',
-    'perimenopause_cbti.title': 'CBT-I na sen w perimenopauzie',
-    'perimenopause_resistance.citation.0.finding':
-        '17 RCT (690 osób): trening oporowy ≥70% 1RM, 3×/tydzień, ≥48 tygodni istotnie zwiększał gęstość kości lędźwi, kości udowej i biodra (ES 0,30–0,89).',
+        'W razie pytań o zdrowie zapytaj lekarza lub farmaceutę.',
+    'perimenopause_cbti.subtitle': 'Tego szablonu nie ma już na liście',
+    'perimenopause_cbti.title': 'Usunięty szablon',
     'perimenopause_resistance.description':
-        'Aby zachować masę mięśniową i gęstość kości w perimenopauzie lub po menopauzie, wykonuj progresywny trening oporowy 2–3 razy tygodniowo, z obciążeniem ≥70% 1RM, na wszystkie główne grupy mięśniowe. Utrzymuj przez co najmniej 48 tygodni; wspieraj codziennym białkiem 1,2–1,6 g/kg.',
+        'Stopniowany trening oporowy 2–3 razy w tygodniu z obciążeniem ≥70% 1RM na wszystkie duże grupy mięśni. Kontynuuj co najmniej 48 tygodni, przy 1,2–1,6 g/kg białka dziennie.',
     'perimenopause_resistance.duration': '2–3 × ≥48 tygodni',
-    'perimenopause_resistance.evidence.caveat':
-        'Większość dowodów pochodzi od kobiet PO menopauzie; RCT specyficzne dla perimenopauzy są bardziej ograniczone. Przy osteoporozie lub problemach stawowych zacznij od niższej intensywności.',
-    'perimenopause_resistance.evidence.safety':
-        'Przy niezdiagnozowanej osteoporozie lub podejrzeniu kruchości kości wykonaj DEXA przed rozpoczęciem ≥70% 1RM. Przy niekontrolowanym nadciśnieniu lub CVD program trzeba dostosować pod nadzorem lekarza.',
     'perimenopause_resistance.item.0.detail': '≥70% 1RM, stopniowy wzrost',
     'perimenopause_resistance.item.0.name': 'Obciążenie',
     'perimenopause_resistance.item.1.detail':
         '2–3 dni w tygodniu · wszystkie główne grupy mięśniowe',
     'perimenopause_resistance.item.1.name': 'Częstotliwość',
-    'perimenopause_resistance.item.2.detail':
-        'Co najmniej 48 tygodni (adaptacja kości jest powolna)',
+    'perimenopause_resistance.item.2.detail': 'Co najmniej 48 tygodni',
     'perimenopause_resistance.item.2.name': 'Czas trwania',
     'perimenopause_resistance.item.3.detail': 'Codziennie 1,2–1,6 g/kg białka',
     'perimenopause_resistance.item.3.name': 'Wsparcie',
+    'perimenopause_resistance.item.4.detail':
+        'Przy niezdiagnozowanej osteoporozie lub podejrzeniu kruchości kości wykonaj DEXA przed rozpoczęciem ≥70% 1RM. Przy niekontrolowanym nadciśnieniu lub CVD program trzeba dostosować pod nadzorem lekarza.',
+    'perimenopause_resistance.item.4.name': 'Uwaga',
     'perimenopause_resistance.rationale':
-        'Spadek estrogenów przyspiesza utratę kości; odpowiednio wymagający (≥70% 1RM) trening oporowy zwiększa gęstość mineralną kości i spowalnia utratę mięśni.',
+        'Cel ruchowy, który łatwo włączyć do codziennego życia.',
     'perimenopause_resistance.subtitle':
-        'Ochrona mięśni i kości · 2–3×/tydzień',
+        'Stopniowany trening siłowy · 2-3×/tydzień',
     'perimenopause_resistance.title': 'Trening oporowy w perimenopauzie',
     'period_ginger.description':
         'Usunęliśmy ten szablon, ponieważ zawierał porady zdrowotne. Utworzone wcześniej rutyny pozostają bez zmian.',
@@ -24336,25 +23432,12 @@ const Map<String, Map<String, String>> _catalogLocales = {
         'Osoby jedzące różnorodne rośliny mają większą różnorodność mikrobiomu jelitowego; RÓŻNORODNOŚĆ ma większe znaczenie niż duża ilość jednego produktu.',
     'plant_variety_30.subtitle': 'Różnorodność mikrobiomu',
     'plant_variety_30.title': '30 różnych roślin tygodniowo',
-    'pms_aerobic.citation.0.finding':
-        'Metaanaliza 7 RCT (n=265): ćwiczenia zmniejszały ogólny wynik PMS (SMD −1,08). Jednak 87% miało duże ryzyko błędu, I²=87%.',
     'pms_aerobic.description':
-        '3–5 dni w tygodniu wykonuj 30 minut umiarkowanego wysiłku aerobowego (szybki marsz, lekki bieg, pływanie, rower), utrzymując go jako stałą rutynę przez cały cykl. W dniach przedmiesiączkowych (lutealnych) zapisuj nastrój i nasilenie objawów fizycznych obok ćwiczeń.',
-    'pms_aerobic.duration': 'Na bieżąco (3–5×/tydzień)',
-    'pms_aerobic.evidence.caveat':
-        'Poziom UCZCIWIE określono jako RCT: choć dowody pochodzą z przeglądu systematycznego, 87% badań ma duże ryzyko błędu, a heterogeniczność jest bardzo wysoka (I²=87%); rzeczywisty efekt może być mniejszy.',
-    'pms_aerobic.evidence.safety':
-        'Przy ciężkich zaburzeniach nastroju lub objawach PMDD utrudniających funkcjonowanie (silna depresja, myśli samobójcze) same ćwiczenia nie wystarczą; zgłoś się do lekarza. Antykoncepcja hormonalna może zmieniać PMS/PMDD.',
-    'pms_aerobic.item.0.detail': '30 min umiarkowanej intensywności',
-    'pms_aerobic.item.0.name': '3–5 dni w tygodniu',
-    'pms_aerobic.item.1.detail': 'Nie tylko faza lutealna',
-    'pms_aerobic.item.1.name': 'Przez cały cykl',
-    'pms_aerobic.item.2.detail': 'Nastrój w dniach lutealnych',
-    'pms_aerobic.item.2.name': 'Zapisuj objaw',
+        'Usunęliśmy ten szablon, ponieważ zawierał porady zdrowotne. Utworzone wcześniej rutyny pozostają bez zmian.',
     'pms_aerobic.rationale':
-        'Regularny wysiłek aerobowy zmniejsza ogólne obciążenie objawami PMS (psychicznymi, fizycznymi, behawioralnymi) wobec grup kontrolnych. UCZCIWA uwaga: większość badań ma duże ryzyko błędu i jest niejednorodna, więc efekt może być zawyżony — nadal jest to interwencja niskiego ryzyka korzystna dla ogólnego zdrowia.',
-    'pms_aerobic.subtitle': '3–5 dni w tygodniu · 30 min',
-    'pms_aerobic.title': 'Ćwiczenia aerobowe na PMS',
+        'W razie pytań o zdrowie zapytaj lekarza lub farmaceutę.',
+    'pms_aerobic.subtitle': 'Tego szablonu nie ma już na liście',
+    'pms_aerobic.title': 'Usunięty szablon',
     'pms_calcium.description':
         'Usunęliśmy ten szablon, ponieważ zawierał porady zdrowotne. Utworzone wcześniej rutyny pozostają bez zmian.',
     'pms_calcium.rationale':
@@ -24594,42 +23677,36 @@ const Map<String, Map<String, String>> _catalogLocales = {
         'Eksperyment internetowych zakupów spożywczych: wcześniejsze sporządzenie listy ograniczało średnie wydatki i nieplanowane zakupy. Lista zmienia zakupy w konkretny plan działania (intencję wdrożeniową), ograniczając rozproszenie w danej chwili.',
     'shopping_list_first.subtitle': 'Ogranicz zakupy impulsywne',
     'shopping_list_first.title': 'Najpierw lista, potem zakupy',
-    'sit_stand_desk.citation.0.finding':
-        '24 RCT (n=4086): interwencje ergonomiczne ograniczały ból dolnych pleców (OR 0,53), górnych pleców (0,61) i szyi (0,59); efekty były niewielkie.',
     'sit_stand_desk.description':
         'AKTYWNIE korzystając z biurka siedząco-stojącego, ogranicz dzienne siedzenie o około 68–88 minut. Aby biurko przynosiło efekt, wspieraj je przypomnieniami behawioralnymi.',
     'sit_stand_desk.duration': 'Na bieżąco',
-    'sit_stand_desk.evidence.caveat':
-        'Bez przypomnień behawioralnych biurka siedząco-stojące nie dają trwałego ograniczenia siedzenia. Efekty są niewielkie (OR około 0,5–0,6); większość RCT miała obserwację krótszą niż 6 miesięcy.',
-    'sit_stand_desk.evidence.safety':
-        'Długie stanie bez ruchu też niesie ryzyko zmęczenia kończyn dolnych i żylaków; nie zastępuje ogólnej aktywności fizycznej.',
     'sit_stand_desk.item.0.detail': 'Zmieniaj pozycję w ciągu dnia',
     'sit_stand_desk.item.0.name': 'Zmieniaj siedzenie i stanie',
     'sit_stand_desk.item.1.detail': 'Samo biurko nie wystarcza',
     'sit_stand_desk.item.1.name': 'Ustaw przypomnienia',
     'sit_stand_desk.item.2.detail': 'Z przerwami na spacer',
     'sit_stand_desk.item.2.name': 'Połącz z ruchem',
+    'sit_stand_desk.item.3.detail':
+        'Długie stanie bez ruchu też niesie ryzyko zmęczenia kończyn dolnych i żylaków; nie zastępuje ogólnej aktywności fizycznej.',
+    'sit_stand_desk.item.3.name': 'Uwaga',
     'sit_stand_desk.rationale':
-        'Interwencje ergonomiczne niewiele, ale istotnie ograniczają ból dolnych/górnych pleców i szyi; biurko pomaga jednak łącznie z przypomnieniami i ruchem, nie samo.',
-    'sit_stand_desk.subtitle': 'Ogranicz czas siedzenia · ból',
+        'Cel ruchowy, który łatwo włączyć do codziennego życia.',
+    'sit_stand_desk.subtitle': 'Ogranicz czas siedzenia',
     'sit_stand_desk.title': 'Biurko z regulacją wysokości',
-    'sitting_breaks.citation.0.finding':
-        '7 RCT (n=461): przerwy na lekki spacer obniżały poposiłkową glukozę i insulinę; spacer był lepszy niż stanie.',
     'sitting_breaks.description':
-        'Po każdych 20–30 minutach siedzenia bez przerwy spaceruj lekko przez 2–5 minut. Samo stanie nie wystarcza — chodzenie obniża glukozę i insulinę.',
+        'Po każdych 20–30 minutach siedzenia bez przerwy spaceruj lekko przez 2–5 minut.',
     'sitting_breaks.duration': 'Przez cały dzień pracy',
-    'sitting_breaks.evidence.caveat':
-        'Prawie wszystkie RCT były jednodniowymi badaniami laboratoryjnymi; długoterminowego efektu klinicznego tej częstotliwości nie wykazano w dużych badaniach (WHO 2020: za mało dowodów na ilościowy odstęp przerw). Największa korzyść dotyczy osób z ryzykiem metabolicznym.',
-    'sitting_breaks.evidence.safety':
-        'Przy niedociśnieniu ortostatycznym wstawaj powoli (zwłaszcza w starszym wieku/przy lekach na nadciśnienie). Przy chorobie zwyrodnieniowej kolan/bioder odpowiedniejszy może być dostosowany ruch zamiast chodzenia.',
     'sitting_breaks.item.0.detail': 'Przypomnienie co 30 min',
     'sitting_breaks.item.0.name': 'Ustaw minutnik',
     'sitting_breaks.item.1.detail': 'Spokojne tempo',
     'sitting_breaks.item.1.name': 'Spaceruj 2–5 min',
     'sitting_breaks.item.2.detail': 'Samo stanie nie wystarcza',
     'sitting_breaks.item.2.name': 'Ruszaj się',
+    'sitting_breaks.item.3.detail':
+        'Przy niedociśnieniu ortostatycznym wstawaj powoli (zwłaszcza w starszym wieku/przy lekach na nadciśnienie). Przy chorobie zwyrodnieniowej kolan/bioder odpowiedniejszy może być dostosowany ruch zamiast chodzenia.',
+    'sitting_breaks.item.3.name': 'Uwaga',
     'sitting_breaks.rationale':
-        'Krótkie przerwy na spacer po posiłku ograniczają wzrost glukozy i insuliny; efekt jest najwyraźniejszy przy ryzyku metabolicznym.',
+        'Cel ruchowy, który łatwo włączyć do codziennego życia.',
     'sitting_breaks.subtitle': 'Co 30 min siedzenia · 2–5 min chodzenia',
     'sitting_breaks.title': 'Przerwa na ruch co 30 minut',
     'sleep.description':
@@ -24736,7 +23813,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
         'Z Meditations Marcusa Aureliusa: Co zrobiłem dziś źle? Co dobrze? Czego nauczyłem się na jutro? 10 min pisemnie lub z pamięci.',
     'stoic_evening.duration': '10 min/wieczorem',
     'stoic_evening.evidence.caveat':
-        'Uwzględnione badania są niskiej do umiarkowanej jakości, głównie na próbach studenckich; trwały efekt wymaga regularnych powtórzeń. Współczesna CBT inspirowała się tą refleksją.',
+        'Uwzględnione badania są niskiej do umiarkowanej jakości, głównie na próbach studenckich; trwały efekt wymaga regularnych powtórzeń.',
     'stoic_evening.item.0.detail': 'Bez oceniania, sama obserwacja',
     'stoic_evening.item.0.name': '1. Co zrobiłem źle?',
     'stoic_evening.item.0.note': 'Nie poczucie winy, lecz zauważanie.',
@@ -24745,7 +23822,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'stoic_evening.item.2.detail': 'Czego nauczył mnie dzisiejszy dzień',
     'stoic_evening.item.2.name': '3. Na jutro?',
     'stoic_evening.rationale':
-        'Stoicy stosują to od 2000 lat. Z tej praktyki wyrosła współczesna terapia poznawczo-behawioralna (CBT). Złoty standard świadomości myśli i zachowań.',
+        'Stoicy stosują to od 2000 lat. Złoty standard świadomości myśli i zachowań.',
     'stoic_evening.subtitle': 'Marcus Aurelius · 3 pytania',
     'stoic_evening.title': 'Stoicka refleksja wieczorna',
     'stronglifts_5x5.citation.0.finding':
@@ -24887,15 +23964,9 @@ const Map<String, Map<String, String>> _catalogLocales = {
         'Złota równowaga regeneracji i objętości. Mniej zmęczenia niż PPL, częstotliwość nie tak niska jak w treningu całego ciała. Optymalny punkt dla większości osób.',
     'upper_lower.subtitle': 'Równowaga siły i hipertrofii',
     'upper_lower.title': 'Góra / dół (4 dni)',
-    'urge_surfing.citation.0.finding':
-        'RCT (n=286, 12 miesięcy): zapobieganie nawrotom oparte na uważności ograniczało nawroty używania substancji i dni intensywnego picia (HR 0,47).',
     'urge_surfing.description':
         'Gdy pojawia się pragnienie alkoholu, zapisz czas, intensywność (0–10) i bodziec. Zamiast ulec, obserwuj je jak przemijającą falę. W miarę gromadzenia zapisów wyłaniają się wzorce wyzwalaczy.',
     'urge_surfing.duration': 'W razie potrzeby',
-    'urge_surfing.evidence.caveat':
-        'W powiązanej metaanalizie duża heterogeniczność (I²=92%) oznaczała niską jakość GRADE. Większość RCT dotyczyła osób z rozpoznanym AUD; klinicznego działania samej aplikacji cyfrowej nie wykazano bezpośrednio.',
-    'urge_surfing.evidence.safety':
-        'Przy współistniejącym lęku/depresji samo obserwowanie pragnień może wyzwalać trudne reakcje — zaleca się wskazówki specjalisty klinicznego i wsparcie społeczne.',
     'urge_surfing.item.0.detail': 'Nie tłum, obserwuj',
     'urge_surfing.item.0.name': 'Zauważ pragnienie',
     'urge_surfing.item.1.detail': 'Czas · intensywność (0–10) · bodziec',
@@ -24903,8 +23974,11 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'urge_surfing.item.2.detail': 'Poczekaj, aż przeminie',
     'urge_surfing.item.2.name': 'Obserwuj falę',
     'urge_surfing.item.2.note': 'Pragnienie narasta i opada jak fala.',
+    'urge_surfing.item.3.detail':
+        'Przy współistniejącym lęku/depresji samo obserwowanie pragnień może wyzwalać trudne reakcje — zaleca się wskazówki specjalisty klinicznego i wsparcie społeczne.',
+    'urge_surfing.item.3.name': 'Uwaga',
     'urge_surfing.rationale':
-        'Techniki oparte na uważności ograniczają głód; obserwowanie pragnienia bez oceniania, zamiast tłumienia go, ułatwia przeczekanie „fali”.',
+        'Obserwujesz chęć bez oceniania, zamiast ją tłumić.',
     'urge_surfing.subtitle': 'Obserwuj pragnienie jak falę',
     'urge_surfing.title': 'Urge Surfing — świadomość głodu',
     'vegan.description':
@@ -24930,13 +24004,9 @@ const Map<String, Map<String, String>> _catalogLocales = {
         'Zapisując, co przyjmujesz, łatwiej przekażesz lekarzowi i farmaceucie dokładne informacje.',
     'vegan.subtitle': 'Dla tego, co już przyjmujesz',
     'vegan.title': 'Moja wegańska/wegetariańska lista suplementów',
-    'vipassana.citation.0.finding':
-        '47 RCT: programy medytacji uważności dają umiarkowaną poprawę w lęku, depresji i bólu.',
     'vipassana.description':
         'Tradycyjna medytacja w ciszy. 45 min rano i 45 min wieczorem. Bez nagranego przewodnika. Czysta obserwacja doznań ciała (Vipassana = „widzieć takim, jakie jest”).',
     'vipassana.duration': 'Na bieżąco (45 min × 2)',
-    'vipassana.evidence.caveat':
-        'Dowody dotyczą głównie programów uważności/MBSR; tradycyjne intensywne 10-dniowe odosobnienia Vipassana są słabiej zbadane bezpośrednio. Przy intensywnych formatach zgłaszano rzadkie poważne zdarzenia niepożądane.',
     'vipassana.item.0.detail': '45 min na siedząco',
     'vipassana.item.0.name': 'Rano 06:00',
     'vipassana.item.1.detail': '45 min na siedząco',
@@ -24945,6 +24015,9 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'vipassana.item.2.name': 'Jedno zadanie',
     'vipassana.item.2.note':
         'Od głowy do stóp i z powrotem, obserwując bez oceniania.',
+    'vipassana.item.3.detail':
+        'Przy intensywnych formatach zgłaszano rzadkie poważne zdarzenia niepożądane.',
+    'vipassana.item.3.name': 'Uwaga',
     'vipassana.rationale':
         'Tradycyjna technika buddyzmu Theravada. Nauka podczas 10-dniowego odosobnienia, ale codzienna praktyka jest dla wszystkich. Rozwija równowagę — reaktywność spada, odporność rośnie.',
     'vipassana.subtitle': 'S.N. Goenka · 45 min × dwa razy dziennie',
@@ -24997,7 +24070,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'wim_hof.citation.0.finding':
         'Metaanaliza 11 badań: kontakt z zimną wodą ≤15°C istotnie obniżał stres po 12 godzinach (SMD -1,00).',
     'wim_hof.description':
-        '30–40 głębokich szybkich oddechów → pełny wydech → wstrzymanie (do potrzeby zaczerpnięcia powietrza). 3–4 rundy. Odporność, tolerancja zimna i energia.',
+        '30–40 głębokich szybkich oddechów → pełny wydech → wstrzymanie (do potrzeby zaczerpnięcia powietrza). 3–4 rundy.',
     'wim_hof.duration': '10–15 min',
     'wim_hof.evidence.caveat':
         'Dowody obejmują kilka RCT i małe próby (Grade B); tylko 1 z 11 badań uwzględniało kobiety. Spadek stresu nie jest natychmiastowy, staje się wyraźny około 12 godzin później.',
@@ -25015,7 +24088,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'wim_hof.item.3.detail': 'Ten sam schemat',
     'wim_hof.item.3.name': 'Rundy 2–4',
     'wim_hof.rationale':
-        'Holenderskie badania kliniczne: modulacja odpowiedzi immunologicznej (Kox et al. PNAS 2014). Kontrolowany stres → odporność. Wykonuj tylko w łóżku/na siedząco — ZAKAZANE w wodzie/podczas prowadzenia.',
+        'Kontrolowany stres → odporność. Wykonuj tylko w łóżku/na siedząco — ZAKAZANE w wodzie/podczas prowadzenia.',
     'wim_hof.subtitle': 'Hiperwentylacja i wstrzymywanie oddechu',
     'wim_hof.title': 'Metoda Wima Hofa',
     'winter_prep.description':
@@ -25067,8 +24140,6 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'zero_based.subtitle': 'YNAB · każdy dolar ma swoje zadanie',
     'zero_based.title': 'Budżet od zera',
     'zone2_cardio.citation.0.finding':
-        '15 kohort (n=47 471): regularna umiarkowana aktywność aerobowa istotnie zmniejszała śmiertelność sercowo-naczyniową.',
-    'zone2_cardio.citation.1.finding':
         'Przegląd 167 źródeł: korzyść wynika z ogólnych ćwiczeń aerobowych; specyficzna etykieta „strefa 2” jako optymalna dla mitochondriów nie ma wsparcia.',
     'zone2_cardio.description':
         '3–5 dni w tygodniu, 45–90 min szybkiego marszu, jazdy na rowerze lub lekkiego biegu w tempie pozwalającym rozmawiać (60–70% maksymalnego tętna). Celuj w łącznie 180–240 min tygodniowo.',
@@ -25094,7 +24165,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     '4_7_8_breathing.citation.0.finding':
         'लंबी साँस छोड़ने वाला धीमा श्वसन पैरासिम्पैथेटिक (वेगल) गतिविधि बढ़ाता है।',
     '4_7_8_breathing.description':
-        '4 सेकंड साँस लें, 7 सेकंड रोकें, 8 सेकंड छोड़ें। 4 दोहराव = 1 सेट। सोने से पहले बिस्तर में। Dr. Andrew Weil: "बेचैनी के लिए प्राकृतिक शांतिदायक"।',
+        '4 सेकंड साँस लें, 7 सेकंड रोकें, 8 सेकंड छोड़ें। 4 दोहराव = 1 सेट। सोने से पहले बिस्तर में।',
     '4_7_8_breathing.duration': '60 सेकंड',
     '4_7_8_breathing.evidence.caveat':
         'लंबी साँस छोड़ने का शांत करने वाला तंत्र संभव है; लेकिन खास 4-7-8 प्रोटोकॉल को सीधे जाँचने वाला स्वतंत्र RCT नहीं।',
@@ -25107,7 +24178,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     '4_7_8_breathing.item.3.detail': '4 बार',
     '4_7_8_breathing.item.3.name': 'दोहराएँ',
     '4_7_8_breathing.rationale':
-        '8 सेकंड साँस छोड़ने से पैरासिम्पैथेटिक प्रभुत्व शुरू होता है। लंबी साँस छोड़ने से CO2 की हल्की बढ़ोतरी नींद जल्दी लाती है। अधिकतर लोगों में पहले सत्र में प्रभावी।',
+        '8 सेकंड साँस छोड़ने से पैरासिम्पैथेटिक प्रभुत्व शुरू होता है।',
     '4_7_8_breathing.subtitle': 'नींद की शुरुआत · 60 सेकंड',
     '4_7_8_breathing.title': '4-7-8 श्वसन (Dr. Weil)',
     '52_17.citation.0.finding':
@@ -25461,8 +24532,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'body_scan.item.2.name': 'बिना निर्णय अवलोकन',
     'body_scan.item.3.detail': 'पूरे शरीर को एक इकाई की तरह',
     'body_scan.item.3.name': 'समाप्त करें',
-    'body_scan.rationale':
-        'MBSR (सचेतनता-आधारित तनाव कमी) की मुख्य तकनीक। Jon Kabat-Zinn के चिकित्सकीय अध्ययन: पुराने दर्द, बेचैनी, नींद विकार के साक्ष्य।',
+    'body_scan.rationale': 'MBSR (सचेतनता-आधारित तनाव कमी) की मुख्य तकनीक।',
     'body_scan.subtitle': 'योग निद्रा · गहरा आराम',
     'body_scan.title': 'शरीर का अवलोकन',
     'bodyweight_beginner.citation.0.finding':
@@ -25481,7 +24551,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'bodyweight_beginner.item.3.detail': 'बैंड → एक्सेंट्रिक → सामान्य',
     'bodyweight_beginner.item.3.name': 'पुल-अप प्रगति',
     'bodyweight_beginner.rationale':
-        'जिम की बेचैनी / महामारी की स्थिति में। शरीर-वज़न का आधार मज़बूत चाल पैटर्न बनाता है। कैलिस्थेनिक्स की शुरुआत के लिए उपयुक्त।',
+        'शरीर-वज़न का आधार मज़बूत चाल पैटर्न बनाता है। कैलिस्थेनिक्स की शुरुआत के लिए उपयुक्त।',
     'bodyweight_beginner.subtitle': 'जिम के बिना — घर पर शुरू करें',
     'bodyweight_beginner.title': 'शरीर के वज़न से व्यायाम — शुरुआती',
     'box_breathing.citation.0.finding':
@@ -25503,7 +24573,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'box_breathing.item.4.name': 'दोहराएँ',
     'box_breathing.rationale':
         'वेगस तंत्रिका सक्रिय होती है → पैरासिम्पैथेटिक स्थिति की ओर बदलाव। SEAL लड़ाई से पहले इस्तेमाल करते हैं। हृदय गति 5–10 धड़कन घटती है, कॉर्टिसोल दबता है।',
-    'box_breathing.subtitle': 'Navy SEAL · बेचैनी पर नियंत्रण',
+    'box_breathing.subtitle': 'Navy SEAL · चार बराबर चरण',
     'box_breathing.title': 'बॉक्स ब्रीदिंग (4-4-4-4)',
     'budget_50_30_20.citation.0.finding':
         'यह नियम अमेरिका के हज़ारों दिवालियापन मामलों के अवलोकन से निकला है: लगभग 50% से अधिक तय खर्च का संबंध वित्तीय विफलता से है।',
@@ -25535,7 +24605,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'bulking_diet.evidence.caveat':
         'हल्की अतिरिक्त कैलोरी (+5–10%) चर्बी बढ़ना सीमित करती है; बहुत अधिक अतिरिक्त कैलोरी मुख्यतः चर्बी बनती है।',
     'bulking_diet.evidence.safety':
-        'पुराने गुर्दा रोग में अधिक प्रोटीन के लिए डॉक्टर की अनुमति चाहिए।',
+        'अगर आपको गुर्दे की बीमारी है, तो प्रोटीन की मात्रा डॉक्टर के साथ तय करें।',
     'bulking_diet.item.0.detail': 'TDEE + 250 (जैसे 2750 kcal)',
     'bulking_diet.item.0.name': 'कैलोरी',
     'bulking_diet.item.1.detail': '1.8–2.0 g/kg (जैसे 140 g)',
@@ -25598,7 +24668,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'carnivore.item.4.detail': '30 दिन खाद्य हटाना → मूल्यांकन',
     'carnivore.item.4.name': 'अवधि',
     'carnivore.rationale':
-        'वैज्ञानिक साक्ष्य सीमित हैं। कुछ लोगों की स्वप्रतिरक्षी स्थितियों (Crohn\'s, रूमेटॉइड) में काम करने वाला खाद्य-हटाव तरीका। फ़ाइबर कमी और सूक्ष्मजीव बदलाव पर दीर्घकालीन विवाद।',
+        'वैज्ञानिक साक्ष्य सीमित हैं। फ़ाइबर कमी और सूक्ष्मजीव बदलाव पर दीर्घकालीन विवाद।',
     'carnivore.subtitle': 'केवल पशु खाद्य · अन्य खाद्य हटाने का प्रोटोकॉल',
     'carnivore.title': 'केवल पशु-आधारित आहार',
     'classic_pomodoro.citation.0.finding':
@@ -25670,20 +24740,12 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'coherent_breathing.item.3.detail': 'बिना रुके',
     'coherent_breathing.item.3.name': 'लगातार 5–20 मिनट',
     'coherent_breathing.rationale':
-        'Stephen Elliott का शोध: प्रति मिनट 5–6 साँसें सर्वोत्तम वेगल टोन देती हैं। HRV बायोफ़ीडबैक क्लिनिक का मुख्य प्रोटोकॉल। बेचैनी, अवसाद, उच्च रक्तचाप के साक्ष्य।',
+        'Stephen Elliott का शोध: प्रति मिनट 5–6 साँसें सर्वोत्तम वेगल टोन देती हैं।',
     'coherent_breathing.subtitle': 'HRV बढ़ाएँ · ध्यान की तैयारी',
     'coherent_breathing.title': 'लयबद्ध श्वसन (5.5/5.5)',
-    'consistent_sleep_schedule.citation.0.finding':
-        'UK Biobank के 60,977 प्रतिभागी: नींद की नियमितता, अवधि से अधिक मज़बूत सर्व-कारण मृत्यु दर पूर्वानुमान थी (20–48% कम जोखिम)।',
-    'consistent_sleep_schedule.citation.1.finding':
-        'National Sleep Foundation विशेषज्ञ पैनल: नियमित नींद का समय हृदय, चयापचय और मानसिक स्वास्थ्य से जुड़ा है।',
     'consistent_sleep_schedule.description':
         'हर दिन (सप्ताहांत भी) सोने और जागने का समय ±30–60 मिनट में रखें। पहले जागने का समय तय करें — यह जैविक घड़ी का आधार है।',
     'consistent_sleep_schedule.duration': 'निरंतर',
-    'consistent_sleep_schedule.evidence.caveat':
-        'कोहोर्ट अध्ययन — कारण तय नहीं किया जा सकता; नमूने की औसत उम्र 62.8 थी, युवा वयस्कों पर पूरी तरह लागू नहीं।',
-    'consistent_sleep_schedule.evidence.safety':
-        'पाली में काम करने वालों और जेट लैग में कठोर तय कार्यक्रम उलटा पड़ सकता है; ऐसे में जैविक घड़ी के नींद विशेषज्ञ से सलाह लें।',
     'consistent_sleep_schedule.item.0.detail': '±30 मिनट, सप्ताहांत भी',
     'consistent_sleep_schedule.item.0.name': 'जागने का समय तय करें',
     'consistent_sleep_schedule.item.0.note':
@@ -25692,8 +24754,11 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'consistent_sleep_schedule.item.1.name': 'सोने का समय तय करें',
     'consistent_sleep_schedule.item.2.detail': '10–30 मिनट दिन की रोशनी',
     'consistent_sleep_schedule.item.2.name': 'जागने पर रोशनी लें',
+    'consistent_sleep_schedule.item.3.detail':
+        'पाली में काम करने वालों और जेट लैग में कठोर तय कार्यक्रम उलटा पड़ सकता है; ऐसे में जैविक घड़ी के नींद विशेषज्ञ से सलाह लें।',
+    'consistent_sleep_schedule.item.3.name': 'सावधानी',
     'consistent_sleep_schedule.rationale':
-        'नींद की नियमितता, अवधि से भी मज़बूत मृत्यु दर पूर्वानुमान निकली। तय जागने का समय + सुबह की रोशनी चक्र स्थिर करते हैं।',
+        'तय जागने का समय + सुबह की रोशनी चक्र स्थिर करते हैं।',
     'consistent_sleep_schedule.subtitle':
         'सोने/जागने का एक ही समय · नींद का पहला नियम',
     'consistent_sleep_schedule.title': 'नियमित सोने-जागने का समय',
@@ -25721,15 +24786,9 @@ const Map<String, Map<String, String>> _catalogLocales = {
         'उदाहरण के लिए 25% की तुलना में 12–15% जैसी कम दर ब्याज घटा सकती है, लेकिन अवधि और शुल्क कुल चुकौती को प्रभावित करते हैं। एक भुगतान से हिसाब रखना आसान हो सकता है; नया ऋण लेने का जोखिम बना रहता है।',
     'consolidation.subtitle': 'एक ही कम ब्याज वाला ऋण',
     'consolidation.title': 'ऋण समेकन',
-    'couch_to_5k.citation.0.finding':
-        'WHO: 150–300 मिनट/सप्ताह मध्यम एरोबिक गतिविधि से हृदय-चयापचय, कैंसर और मानसिक स्वास्थ्य परिणाम सुधरते हैं (GRADE)।',
     'couch_to_5k.description':
         'कभी न दौड़ने से 5K तक। सप्ताह 1: 1 मिनट दौड़ / 90 सेकंड चलना × 8। सप्ताह 9: लगातार 30 मिनट दौड़। सप्ताह में 3 दिन।',
     'couch_to_5k.duration': '9 सप्ताह',
-    'couch_to_5k.evidence.caveat':
-        'धीमी प्रगति चोट जोखिम घटाती है; इसलिए C25K दौड़/चलने का अनुपात धीरे बढ़ाता है।',
-    'couch_to_5k.evidence.safety':
-        'अनियंत्रित उच्च रक्तचाप या हाल की हृदय घटना में शुरू करने से पहले चिकित्सा अनुमति लें।',
     'couch_to_5k.item.0.detail': '1 मिनट दौड़ / 90 सेकंड चलना × 8',
     'couch_to_5k.item.0.name': 'सप्ताह 1–2',
     'couch_to_5k.item.1.detail': '3 मिनट दौड़ / 90 सेकंड चलना × 5',
@@ -25740,8 +24799,11 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'couch_to_5k.item.3.name': 'सप्ताह 7–8',
     'couch_to_5k.item.4.detail': 'लगातार 30 मिनट दौड़ (5K)',
     'couch_to_5k.item.4.name': 'सप्ताह 9',
+    'couch_to_5k.item.5.detail':
+        'अनियंत्रित उच्च रक्तचाप या हाल की हृदय घटना में शुरू करने से पहले चिकित्सा अनुमति लें।',
+    'couch_to_5k.item.5.name': 'सावधानी',
     'couch_to_5k.rationale':
-        'ब्रिटेन की National Health Service से चिकित्सकीय सत्यापित। 9 सप्ताह में >85% पूरा करने की दर। चोट जोखिम न्यूनतम रखते हुए एरोबिक क्षमता बढ़ाता है।',
+        '9 सप्ताह में >85% पूरा करने की दर। चोट जोखिम न्यूनतम रखते हुए एरोबिक क्षमता बढ़ाता है।',
     'couch_to_5k.subtitle': 'NHS · निष्क्रिय जीवन से धावक बनने तक',
     'couch_to_5k.title': 'सोफ़े से → 5K दौड़ (C25K)',
     'cutting_diet.citation.0.finding':
@@ -25752,7 +24814,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'cutting_diet.evidence.caveat':
         'टेम्पलेट का 2.0–2.4 g/kg लक्ष्य विश्वास अंतराल के ऊपरी छोर से है; अधिकतर लोगों के लिए लगभग 1.6 g/kg पर्याप्त (कट में मांसपेशी बचाने के लिए ऊपरी छोर चुन सकते हैं)। 65 से अधिक उम्र में 1.0–1.2 g/kg।',
     'cutting_diet.evidence.safety':
-        'पुराने गुर्दा रोग (चरण 3–5) में अधिक प्रोटीन GFR गिरावट तेज़ कर सकता है → 0.6–0.8 g/kg तक सीमित करें; डॉक्टर की अनुमति अनिवार्य। एमिनो-एसिड चयापचय विकारों (जैसे फ़ेनिलकीटोन्यूरिया) में निषिद्ध।',
+        'अगर आपको गुर्दे की बीमारी है, तो प्रोटीन की मात्रा डॉक्टर के साथ तय करें। एमिनो-एसिड चयापचय विकारों (जैसे फ़ेनिलकीटोन्यूरिया) में निषिद्ध।',
     'cutting_diet.item.0.detail': 'TDEE − 500 (जैसे 2000 kcal)',
     'cutting_diet.item.0.name': 'कैलोरी',
     'cutting_diet.item.1.detail': '2.0–2.4 g/kg (जैसे 155 g)',
@@ -25790,8 +24852,6 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'cycle_phase_strength.title':
         'चक्र के चरण के अनुसार शक्ति प्रशिक्षण (अन्वेषणात्मक)',
     'daily_steps.citation.0.finding':
-        '15 कोहोर्ट: 7,000–10,000 कदम से सबसे निचली चौथाई की तुलना में सर्व-कारण मृत्यु दर लगभग 40–53% घटी; 10,000 से ऊपर अतिरिक्त लाभ नहीं।',
-    'daily_steps.citation.1.finding':
         'अनुकूल कदम उम्र पर निर्भर: वृद्धों में लगभग 6–8 हज़ार, युवाओं में 8–10 हज़ार।',
     'daily_steps.description':
         'रोज़ कम से कम 7,000 कदम का लक्ष्य। 60 से कम उम्र में 8,000–10,000, 60 से अधिक में 6,000–8,000 अनुकूल। फ़ोन या घड़ी का कदम काउंटर पर्याप्त।',
@@ -25808,8 +24868,8 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'daily_steps.item.2.detail': 'फ़ोन/घड़ी कदम काउंटर',
     'daily_steps.item.2.name': 'माप',
     'daily_steps.rationale':
-        'कदमों का लक्ष्य आसान शुरुआत और मापने योग्य दैनिक गतिविधि है; मृत्यु दर का लाभ लगभग 7–10 हज़ार पर स्थिर होता है।',
-    'daily_steps.subtitle': '7,000–10,000 कदम · मृत्यु दर में कमी',
+        'रोज़मर्रा के जीवन में आसानी से जुड़ने वाला गतिविधि लक्ष्य।',
+    'daily_steps.subtitle': '7,000–10,000 कदम',
     'daily_steps.title': 'रोज़ के कदमों का लक्ष्य',
     'dca.citation.0.finding':
         'MSCI World 1976–2022: प्रतिफल के मामले में एकमुश्त निवेश लगभग 68% बार DCA से बेहतर रहा (माध्यिका लगभग 2.2% अधिक)।',
@@ -25879,35 +24939,30 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'digital_detox.item.1.name': 'दिन 2–3',
     'digital_detox.item.2.detail': 'एकाग्रता और नींद बेहतर होने लगती हैं',
     'digital_detox.item.2.name': 'दिन 4–5',
-    'digital_detox.item.3.detail': 'साफ़ मन। निर्भरता टूट गई।',
+    'digital_detox.item.3.detail': 'साफ़ मन।',
     'digital_detox.item.3.name': 'दिन 6–7',
     'digital_detox.item.4.detail': 'ऐप वापस लाते समय नियम तय करें',
     'digital_detox.item.4.name': 'इसके बाद',
     'digital_detox.item.4.note': 'खास समय सीमा, केवल डेस्कटॉप खाता आदि।',
     'digital_detox.rationale':
-        'Cal Newport (Digital Minimalism): वे 30 दिन सुझाते हैं, लेकिन डोपामीन का आधार स्तर रीसेट करने के लिए 7 दिन भी पर्याप्त हैं। बेचैनी + एकाग्रता में लगभग 40% सुधार बताया गया (Stanford अध्ययन)।',
-    'digital_detox.subtitle': 'सोशल मीडिया की लत से बाहर निकलें',
+        'Cal Newport (Digital Minimalism): वे 30 दिन सुझाते हैं, लेकिन डोपामीन का आधार स्तर रीसेट करने के लिए 7 दिन भी पर्याप्त हैं।',
+    'digital_detox.subtitle': 'सोशल मीडिया के बिना 7 दिन',
     'digital_detox.title': 'डिजिटल विराम — 7 दिन',
-    'dry_january.citation.0.finding':
-        'एक महीने का परहेज़ (n=94): इंसुलिन प्रतिरोध 25% घटा, GGT/ALT/AST कम हुए और रक्तचाप लगभग 5 mmHg घटा।',
-    'dry_january.citation.1.finding':
-        '16 अध्ययन: सफल प्रतिभागियों में 1–6 महीने में AUDIT स्कोर घटे और नींद की गुणवत्ता 10% बढ़ी।',
     'dry_january.description':
-        'कम से कम 28 दिन शराब न पिएँ। शुरू की तारीख दर्ज करें और हर शराब-मुक्त दिन चिह्नित करें। यकृत एंज़ाइम, इंसुलिन प्रतिरोध और रक्तचाप के लाभ अक्सर चौथे सप्ताह में स्पष्ट होते हैं।',
+        'कम से कम 28 दिन शराब न पिएँ। शुरू की तारीख दर्ज करें और हर शराब-मुक्त दिन चिह्नित करें।',
     'dry_january.duration': '28 दिन',
-    'dry_january.evidence.caveat':
-        '16 में केवल 1 अध्ययन RCT था; बाकी प्रेरित स्वयंसेवकों के अवलोकन थे (सफल बचे लोगों का पक्षपात)। "चौथे सप्ताह" की सीमा अध्ययन में सीधे संदर्भित नहीं; आंशिक कमी भी मदद कर सकती है।',
-    'dry_january.evidence.safety':
-        'गंभीर: शराब उपयोग विकार में बिना निगरानी अचानक परहेज़ से वापसी का संकट हो सकता है — चिकित्सकीय निगरानी चाहिए। AUDIT स्कोर ≥15 वालों को चिकित्सक के पास भेजना चाहिए।',
     'dry_january.item.0.detail': 'तारीख दर्ज करें',
     'dry_january.item.0.name': 'शुरुआत',
     'dry_january.item.1.detail': 'चिह्नित करें, सिलसिला बनाएँ',
     'dry_january.item.1.name': 'हर शराब-मुक्त दिन',
-    'dry_january.item.2.detail': 'लगभग चौथे सप्ताह में लाभ',
+    'dry_january.item.2.detail': 'समाप्ति तिथि लिखें',
     'dry_january.item.2.name': '28 दिन पूरे करें',
+    'dry_january.item.3.detail':
+        'गंभीर: शराब उपयोग विकार में बिना निगरानी अचानक परहेज़ से वापसी का संकट हो सकता है — चिकित्सकीय निगरानी चाहिए। AUDIT स्कोर ≥15 वालों को चिकित्सक के पास भेजना चाहिए।',
+    'dry_january.item.3.name': 'सावधानी',
     'dry_january.rationale':
-        'एक महीने का परहेज़ इंसुलिन प्रतिरोध, यकृत एंज़ाइम और रक्तचाप सुधारता है; अधिकतर लोग 6 महीने बाद भी कम पीते हैं।',
-    'dry_january.subtitle': '28 या अधिक शराब-मुक्त दिन · जैविक रीसेट',
+        'एक महीने का विराम अपनी पीने की आदतों को देखने का अवसर है।',
+    'dry_january.subtitle': '28 या अधिक शराब-मुक्त दिन',
     'dry_january.title': 'कुछ समय के लिए शराब से परहेज़ (Dry January)',
     'earmark_partition.citation.0.finding':
         'कम आय वाले कामगारों के यादृच्छिक फ़ील्ड परीक्षण में: पैसे को नाम देकर दो लिफ़ाफ़ों में बाँटने से एक लिफ़ाफ़े के मुकाबले बचत लगभग 72% बढ़ी।',
@@ -25958,29 +25013,24 @@ const Map<String, Map<String, String>> _catalogLocales = {
         'अलग-अलग लिफ़ाफ़े या खाते हर श्रेणी की सीमा अधिक स्पष्ट कर सकते हैं। खर्च पर इसका असर अलग-अलग होता है; डिजिटल लिफ़ाफ़ा प्रणाली भी इस्तेमाल की जा सकती है।',
     'envelope.subtitle': 'नकद खर्च का पारंपरिक अनुशासन',
     'envelope.title': 'लिफ़ाफ़ा तरीका',
-    'ergonomic_setup.citation.0.finding':
-        '24 RCT: बहुघटक शरीर-अनुकूल बदलावों से गर्दन का दर्द घटा (OR 0.59); असर छोटा है, कार्यात्मक अक्षमता में महत्वपूर्ण सुधार नहीं।',
     'ergonomic_setup.description':
         'मॉनिटर का ऊपरी किनारा आँखों के बराबर या थोड़ा नीचे, 50–70 cm दूर; कोहनी लगभग 90°, कलाई सीधी; कमर के सहारे वाली कुर्सी, कूल्हे लगभग 90–100°। व्यायाम जोड़ें।',
     'ergonomic_setup.duration': 'एक बार व्यवस्थित करें + बनाए रखें',
-    'ergonomic_setup.evidence.caveat':
-        'खास माप (मॉनिटर की ऊँचाई, कोहनी का कोण) RCT के बजाय विशेषज्ञ सहमति और जैवयांत्रिक मॉडल से हैं; व्यक्तिगत शरीर-रचना सार्वभौमिक निर्देश सीमित करती है। व्यायाम के बिना केवल एर्गोनॉमिक्स दर्द में कम प्रभावी है।',
-    'ergonomic_setup.evidence.safety':
-        'गर्दन की रीढ़ की समस्या वाले कार्यस्थल में बड़े बदलाव से पहले फ़िज़ियोथेरेपिस्ट से सलाह लें।',
     'ergonomic_setup.item.0.detail': 'ऊपरी किनारा आँखों के बराबर, 50–70 cm दूर',
     'ergonomic_setup.item.0.name': 'मॉनिटर',
     'ergonomic_setup.item.1.detail': 'लगभग 90°, कलाई सीधी',
     'ergonomic_setup.item.1.name': 'कोहनी/कलाई',
     'ergonomic_setup.item.2.detail': 'कमर का सहारा, कूल्हे लगभग 90–100°',
     'ergonomic_setup.item.2.name': 'कुर्सी',
+    'ergonomic_setup.item.3.detail':
+        'गर्दन की रीढ़ की समस्या वाले कार्यस्थल में बड़े बदलाव से पहले फ़िज़ियोथेरेपिस्ट से सलाह लें।',
+    'ergonomic_setup.item.3.name': 'सावधानी',
     'ergonomic_setup.rationale':
-        'कई घटकों वाला शरीर-अनुकूल सेटअप गर्दन का दर्द घटाता है; खास कोण/दूरी विशेषज्ञ सहमति + जैवयांत्रिक मॉडल पर आधारित हैं।',
+        'ये माप शुरुआती बिंदु हैं; इन्हें अपनी सुविधा के अनुसार बदलें।',
     'ergonomic_setup.subtitle': 'मॉनिटर · कोहनी · कलाई · कुर्सी',
     'ergonomic_setup.title': 'शरीर के अनुकूल कार्यस्थल',
     'evening_routine_45.citation.0.finding':
         'सोने से लगभग 90 मिनट पहले 40–42.5°C गर्म स्नान से नींद आने का समय औसतन लगभग 36% घटा (17 अध्ययन)।',
-    'evening_routine_45.citation.1.finding':
-        'नींद की नियमितता, उसकी अवधि से अधिक मज़बूत मृत्यु दर पूर्वानुमान है (60,977 लोग, UK Biobank)।',
     'evening_routine_45.description':
         'सोने से 90 मिनट पहले शुरू होने वाली दिनचर्या। स्क्रीन बंद होने लगें, रोशनी मंद हो, तापमान घटे, मन धीमा हो।',
     'evening_routine_45.duration': 'निरंतर',
@@ -26068,7 +25118,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'expense_journal.subtitle': 'खुद दर्ज करना · जागरूकता',
     'expense_journal.title': 'खुद खर्च दर्ज करने की डायरी',
     'fermented_foods.citation.0.finding':
-        '10 सप्ताह का RCT (n=36): अधिक किण्वित भोजन से सूक्ष्मजीव अल्फ़ा विविधता बढ़ी और 19 सूजन साइटोकाइन घटे।',
+        '10 सप्ताह का RCT (n=36): सूक्ष्मजीव अल्फ़ा विविधता बढ़ी।',
     'fermented_foods.description':
         'रोज़ किण्वित भोजन के 1–6 हिस्से खाएँ (दही, केफ़िर, किमची, खट्टी गोभी, कोम्बुचा)। एक उत्पाद अधिक खाने से विविधता अधिक महत्वपूर्ण है।',
     'fermented_foods.duration': 'दैनिक',
@@ -26083,7 +25133,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'fermented_foods.item.2.detail': 'धीरे शुरू करें',
     'fermented_foods.item.2.name': 'रोज़ 1–6 हिस्से',
     'fermented_foods.rationale':
-        'छोटे परीक्षण में अधिक किण्वित भोजन से सूक्ष्मजीव विविधता बढ़ी और सूजन मार्कर घटे — लेकिन स्वतंत्र पुष्टि अभी नहीं।',
+        'एक छोटे परीक्षण में सूक्ष्मजीव विविधता बढ़ी; स्वतंत्र पुष्टि अभी नहीं हुई है।',
     'fermented_foods.subtitle': 'दही/केफ़िर/किमची · जीवित सूक्ष्मजीव',
     'fermented_foods.title': 'विविध किण्वित खाद्य',
     'feynman.citation.0.finding':
@@ -26192,8 +25242,6 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'full_body_3x.subtitle': 'कम समय वाले लोगों के लिए उपयुक्त',
     'full_body_3x.title': 'पूरा शरीर (3 दिन)',
     'gratitude_3.citation.0.finding':
-        '9 RCT: कृतज्ञता अभ्यास के 6 या अधिक सत्र तनाव और अवसाद के लक्षण घटाते हैं (4 से कम पर असर नहीं)।',
-    'gratitude_3.citation.1.finding':
         'नियमित कृतज्ञता डायरी सकारात्मक भावनाएँ बढ़ाती है; शारीरिक असर कमज़ोर रहता है।',
     'gratitude_3.description':
         'हर रात 3 आभार की चीज़ें लिखें। खास विवरण दें — "मेरा परिवार" नहीं, "खाने पर माँ की मुस्कान"। बारीकी = भावना की तीव्रता।',
@@ -26212,7 +25260,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'gratitude_3.item.2.name': '3. अपनी कोई चीज़',
     'gratitude_3.item.2.note': 'जो सहज मानते हैं, उसे पहचानें।',
     'gratitude_3.rationale':
-        'Sonja Lyubomirsky (The How of Happiness): 6 सप्ताह अभ्यास → खुशी 25% बढ़ी। Robert Emmons के UC Davis अध्ययन: अवसाद और बेचैनी में चिकित्सकीय कमी।',
+        'Sonja Lyubomirsky (The How of Happiness): 6 सप्ताह अभ्यास → खुशी 25% बढ़ी।',
     'gratitude_3.subtitle': 'पारंपरिक · 5 मिनट · साक्ष्य आधारित',
     'gratitude_3.title': '3 कृतज्ञताएँ लिखने का अभ्यास',
     'immunity.description':
@@ -26243,8 +25291,6 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'interleaving.subtitle': 'एक ही विषय लगातार पढ़ने के बजाय मिलाकर पढ़ें',
     'interleaving.title': 'मिश्रित अभ्यास',
     'intermittent_fasting.citation.0.finding':
-        '41 RCT (2,287 लोग): जल्दी सीमित समय में खाने से देर वाले समय की तुलना में वज़न और खाली पेट इंसुलिन अधिक घटे (ऊँची निश्चितता)।',
-    'intermittent_fasting.citation.1.finding':
         '9 RCT: TRE से वज़न -1.28 kg, चर्बी -0.72 kg; खाली पेट ग्लूकोज़ पर महत्वपूर्ण असर नहीं।',
     'intermittent_fasting.description':
         'सबसे आम IF प्रोटोकॉल। आमतौर पर खाने का समय 13:00–21:00। नाश्ता छोड़ें, दोपहर से शुरू करें। सुबह केवल पानी/कॉफ़ी/चाय।',
@@ -26262,7 +25308,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'intermittent_fasting.item.3.detail': 'अंतिम भोजन — कार्बोहाइड्रेट प्रधान',
     'intermittent_fasting.item.3.name': '20:30',
     'intermittent_fasting.rationale':
-        'Krista Varady का शोध: कैलोरी नियंत्रण से आगे थोड़ा अतिरिक्त लाभ, लेकिन भूख प्रबंधन और इंसुलिन संवेदनशीलता सुधरती है। सामाजिक जीवन में जोड़ना आसान। खाने के समय में व्यायाम शामिल हो।',
+        'सामाजिक जीवन में जोड़ना आसान। खाने के समय में व्यायाम शामिल हो।',
     'intermittent_fasting.subtitle': '16घं. उपवास · खाने के लिए 8घं.',
     'intermittent_fasting.title': 'आंतरायिक उपवास (16/8)',
     'interval_runner.citation.0.finding':
@@ -26304,7 +25350,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'keto.evidence.caveat':
         'साक्ष्य मुख्यतः छोटी-मध्यम अवधि (हफ्तों–24 महीने) के हैं; 5 या अधिक साल के ठोस परिणाम (हृदयाघात/मृत्यु) अपर्याप्त हैं और अधिकतर के लिए GRADE कम/बहुत कम है। LDL असर व्यक्ति से बदलता है — निजी लिपिड निगरानी ज़रूरी। भूमध्यसागरीय/संतुलित कम कार्ब जैसे आहारों पर लंबे समय की श्रेष्ठता सिद्ध नहीं; लाभ अधिकतर वज़न घटने + पालन पर निर्भर है।',
     'keto.evidence.safety':
-        'डॉक्टर से पूछे बिना शुरू न करें: टाइप-1 मधुमेह (कीटोएसिडोसिस), SGLT2 अवरोधक/इंसुलिन/सल्फ़ोनिलयूरिया लेने वाले (सामान्य ग्लूकोज़ वाला DKA — खुराक डॉक्टर बदलें), गर्भवती/स्तनपान, तीव्र अग्नाशयशोथ, उन्नत यकृत/गुर्दा रोग, पारिवारिक हाइपरकोलेस्ट्रोलेमिया, खानपान विकार का इतिहास। शुरुआत और 8–12 सप्ताह पर लिपिड पैनल जाँचें; गुर्दे की पथरी (लगभग 5.9%) के लिए खूब पानी; फ़ाइबर/पोटैशियम/मैग्नीशियम/विटामिन D की कमी देखें। टाइप-2 मधुमेह में दवा की खुराक जल्दी बदल सकती है, इसलिए खुद लागू न करें।',
+        'डॉक्टर से पूछे बिना शुरू न करें: टाइप-1 मधुमेह (कीटोएसिडोसिस), SGLT2 अवरोधक/इंसुलिन/सल्फ़ोनिलयूरिया लेने वाले (सामान्य ग्लूकोज़ वाला DKA — खुराक डॉक्टर बदलें), गर्भवती/स्तनपान, तीव्र अग्नाशयशोथ, उन्नत यकृत/गुर्दा रोग, पारिवारिक हाइपरकोलेस्ट्रोलेमिया, खानपान विकार का इतिहास। टाइप-2 मधुमेह में दवा की खुराक जल्दी बदल सकती है, इसलिए खुद लागू न करें।',
     'keto.item.0.detail': 'एवोकाडो, जैतून तेल, मेवे',
     'keto.item.0.name': 'वसा 70%',
     'keto.item.1.detail': 'मांस, मछली, अंडे',
@@ -26367,7 +25413,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'loving_kindness.item.4.detail': '3–5 मिनट',
     'loving_kindness.item.4.name': '5. सभी जीव',
     'loving_kindness.rationale':
-        'Barbara Fredrickson की Loving-Kindness Lab: 7 सप्ताह अभ्यास → सकारात्मक भावनाएँ 32% बढ़ीं, वेगल टोन सुधरा, सामाजिक जुड़ाव मज़बूत हुआ। अवसाद में अतिरिक्त चिकित्सकीय प्रोटोकॉल।',
+        'Barbara Fredrickson की Loving-Kindness Lab: 7 सप्ताह अभ्यास → सकारात्मक भावनाएँ 32% बढ़ीं, वेगल टोन सुधरा, सामाजिक जुड़ाव मज़बूत हुआ।',
     'loving_kindness.subtitle': 'सहानुभूति + अपने प्रति करुणा',
     'loving_kindness.title': 'मैत्री ध्यान (Metta)',
     'luteal_hrv_rest.citation.0.finding':
@@ -26412,7 +25458,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'maintain_diet.evidence.caveat':
         'रोज़ के कुल प्रोटीन को प्राथमिकता दें; भोजन में वितरण (बराबर बनाम असमान) का महत्व साहित्य में अभी विवादित है।',
     'maintain_diet.evidence.safety':
-        'पुराने गुर्दा रोग में प्रोटीन 0.6–0.8 g/kg तक सीमित होना चाहिए (डॉक्टर की निगरानी)।',
+        'अगर आपको गुर्दे की बीमारी है, तो प्रोटीन की मात्रा डॉक्टर के साथ तय करें।',
     'maintain_diet.item.0.detail': 'TDEE (जैसे 2500 kcal)',
     'maintain_diet.item.0.name': 'कैलोरी',
     'maintain_diet.item.1.detail': '2.0 g/kg',
@@ -26425,15 +25471,9 @@ const Map<String, Map<String, String>> _catalogLocales = {
         'लगातार कट/बल्क थकाता है। शरीर पुनर्गठन खासकर शुरुआती, लौटते खिलाड़ी या महिला खिलाड़ियों में काम करता है। स्थिर प्रदर्शन + हार्मोन संतुलन।',
     'maintain_diet.subtitle': 'TDEE संतुलित · प्रदर्शन + स्वास्थ्य',
     'maintain_diet.title': 'रखरखाव — अपना शरीर बनाए रखें',
-    'mediterranean.citation.0.finding':
-        '238 RCT + 18 मेटा-विश्लेषण: भूमध्यसागरीय आहार से हृदय-संबंधी मृत्यु दर 10–67% घटी।',
-    'mediterranean.citation.1.finding':
-        '76 अध्ययन (2.23M लोग): स्वस्थ वनस्पति-प्रधान आहार से T2D जोखिम 21%, CVD 15%, मृत्यु दर 16% घटी।',
     'mediterranean.description':
         'जैतून तेल, मछली, सब्ज़ियाँ, साबुत अनाज, मेवे, दालें। लाल मांस सप्ताह में 1–2 बार। सीमित वाइन (वैकल्पिक)। चीनी न्यूनतम।',
     'mediterranean.duration': 'जीवनशैली',
-    'mediterranean.evidence.caveat':
-        'सबसे मज़बूत साक्ष्य वाला आहार होने पर भी 84% मेटा-विश्लेषण कम/बहुत कम गुणवत्ता के हैं (Hareer 2024) और डेटा अधिकतर अवलोकन है — कारण सावधानी से समझें।',
     'mediterranean.item.0.detail': 'रोज़ की वसा का मुख्य स्रोत',
     'mediterranean.item.0.name': 'जैतून का तेल',
     'mediterranean.item.1.detail': 'सप्ताह में 2–3 बार (सैल्मन, सार्डिन)',
@@ -26449,8 +25489,8 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'mediterranean.item.6.detail': 'अधिकतम सप्ताह में 1–2 बार',
     'mediterranean.item.6.name': 'लाल मांस',
     'mediterranean.rationale':
-        'PREDIMED अध्ययन (n=7447): हृदयाघात 30% कम। Lancet 2021: अल्ज़ाइमर जोखिम 33% कम। दीर्घायु आहारों में सबसे मज़बूत चिकित्सकीय साक्ष्य।',
-    'mediterranean.subtitle': 'चिकित्सकीय समर्थन · हृदय + दीर्घायु',
+        'आसानी से मिलने वाले रोज़मर्रा के खाद्य पर आधारित विविध भोजन।',
+    'mediterranean.subtitle': 'जैतून का तेल · मछली · सब्ज़ियाँ · साबुत अनाज',
     'mediterranean.title': 'भूमध्यसागरीय आहार',
     'menstrual_iron.description':
         'हमने यह टेम्पलेट हटा दिया क्योंकि इसमें स्वास्थ्य संबंधी सलाह थी। आपकी पहले बनाई गई दिनचर्याएँ वैसी ही रहेंगी।',
@@ -26459,11 +25499,9 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'menstrual_iron.subtitle': 'यह टेम्पलेट अब सूची में नहीं है',
     'menstrual_iron.title': 'हटाया गया टेम्पलेट',
     'mict_cardio.citation.0.finding':
-        '25 अध्ययन: जीवन गुणवत्ता और मानसिक स्वास्थ्य पर MICT और HIIT का समान असर; दोनों में 70% या अधिक पालन।',
-    'mict_cardio.citation.1.finding':
         'WHO: 150–300 मिनट/सप्ताह मध्यम एरोबिक गतिविधि सुझाई जाती है।',
     'mict_cardio.description':
-        'सप्ताह में 3–5 दिन, 30–60 मिनट लगातार मध्यम (अधिकतम हृदय गति का 60–75%) तेज़ चलना, तैरना या साइकिल। HIIT न सहने वालों और हृदय पुनर्वास के लिए उपयुक्त।',
+        'सप्ताह में 3–5 दिन, 30–60 मिनट लगातार मध्यम (अधिकतम हृदय गति का 60–75%) तेज़ चलना, तैरना या साइकिल।',
     'mict_cardio.duration': '3–5 × 30–60 मिनट/सप्ताह',
     'mict_cardio.evidence.caveat':
         'समय की प्रति इकाई HIIT से कम VO2max वृद्धि; कम समय वालों के लिए HIIT अधिक दक्ष हो सकता है।',
@@ -26476,12 +25514,10 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'mict_cardio.item.2.detail': 'सप्ताह में 3–5 दिन',
     'mict_cardio.item.2.name': 'आवृत्ति',
     'mict_cardio.rationale':
-        'लगातार मध्यम व्यायाम जीवन गुणवत्ता और मानसिक स्वास्थ्य में HIIT जैसा लाभ, ऊँची पालन दर के साथ देता है।',
-    'mict_cardio.subtitle': 'HIIT का विकल्प · हृदय के अनुकूल',
+        'रोज़मर्रा के जीवन में आसानी से जुड़ने वाला गतिविधि लक्ष्य।',
+    'mict_cardio.subtitle': 'HIIT का विकल्प',
     'mict_cardio.title': 'मध्यम तीव्रता का लगातार कार्डियो (MICT)',
     'mindfulness_10day.citation.0.finding':
-        '29 RCT: MBSR बेचैनी (SMD -0.29), अवसाद (-0.32) और महसूस किया तनाव (-0.41) घटाता है।',
-    'mindfulness_10day.citation.1.finding':
         'ध्यान कॉर्टिसोल मध्यम मात्रा में घटाता है; अधिक तनाव वाले समूहों में असर स्पष्ट होता है।',
     'mindfulness_10day.description':
         '10 दिन × 10 मिनट। रोज़ निर्देशित जागरूकता। साँस की जागरूकता से शुरू करें और रोज़ बढ़ाएँ।',
@@ -26502,13 +25538,9 @@ const Map<String, Map<String, String>> _catalogLocales = {
         'Andy Puddicombe (Headspace के संस्थापक): ध्यान शुरू करने की सबसे छोटी सीमा 10×10 है। 8 सप्ताह बाद fMRI पर दिमाग में बदलाव दिखते हैं (Sara Lazar, Harvard)। शुरू करने की प्रेरणा के लिए 10 दिन।',
     'mindfulness_10day.subtitle': 'Headspace शैली में शुरुआत',
     'mindfulness_10day.title': '10 दिनों की सचेतनता',
-    'miracle_morning.citation.0.finding':
-        'इन घटकों में ध्यान से बेचैनी/अवसाद/दर्द में मध्यम सुधार मिलता है (47 RCT)।',
     'miracle_morning.description':
         'छह आदतें (SAVERS): मौन, सकारात्मक वचन, कल्पना, व्यायाम, पढ़ना, लिखना। हर एक 10 मिनट। सुबह के कुल 60 मिनट।',
     'miracle_morning.duration': '30 दिनों की चुनौती',
-    'miracle_morning.evidence.caveat':
-        'SAVERS के घटकों (ध्यान, व्यायाम, लेखन) के अलग-अलग साक्ष्य हैं; लेकिन "Miracle Morning" पैकेज को कोई RCT नहीं जाँचता। सघन सुबह की दिनचर्याएँ छोड़ने की दर अधिक है।',
     'miracle_morning.item.0.detail': '10 मिनट ध्यान/मौन',
     'miracle_morning.item.0.name': 'S — मौन',
     'miracle_morning.item.1.detail': '10 मिनट सकारात्मक वचन',
@@ -26526,8 +25558,6 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'miracle_morning.subtitle': 'Hal Elrod · 60 मिनट की सुबह की दिनचर्या',
     'miracle_morning.title': 'Miracle Morning (SAVERS)',
     'morning_meditation_10.citation.0.finding':
-        '47 RCT (n=3,515): सचेतनता कार्यक्रम बेचैनी (SMD 0.38), अवसाद (0.30) और दर्द (0.33) सुधारते हैं।',
-    'morning_meditation_10.citation.1.finding':
         'अभ्यास की आवृत्ति लाभ का लगभग 2× अधिक मज़बूत पूर्वानुमान है, सत्र की अवधि से।',
     'morning_meditation_10.description':
         'बिस्तर से उठते ही 10 मिनट। 5 मिनट साँस की जागरूकता + 3 मिनट दैनिक संकल्प + 2 मिनट कृतज्ञता।',
@@ -26545,14 +25575,12 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'morning_meditation_10.subtitle': 'दिन की तैयारी के लिए',
     'morning_meditation_10.title': 'सुबह का ध्यान — 10 मिनट',
     'morning_pages.citation.0.finding':
-        'अभिव्यंजक लेखन का आघात/PTSD नमूनों में मध्यम से बड़ा असर है; सामान्य आबादी में छोटा।',
-    'morning_pages.citation.1.finding':
         '42 RCT: स्वस्थ सामान्य आबादी में महत्वपूर्ण असर नहीं मिला; चिकित्सकीय नमूनों में केवल बहुत छोटा असर।',
     'morning_pages.description':
         'जागते ही हाथ से 3 पन्ने लिखें। बिना छाँटे, बिना रुके, बिना संपादन। यह अवचेतन को साफ़ करता है।',
     'morning_pages.duration': '20–30 मिनट',
     'morning_pages.evidence.caveat':
-        'स्वस्थ लोगों में असर कमज़ोर और असंगत है; असली लाभ पुराने तनाव / आघात के बाद के संदर्भ में है। पहले 1–2 दिन अस्थायी भावनात्मक असहजता सामान्य है।',
+        'पहले 1–2 दिन अस्थायी भावनात्मक असहजता सामान्य है।',
     'morning_pages.evidence.safety':
         'सक्रिय PTSD, गंभीर अवसाद या जारी आघात में चिकित्सक की निगरानी में करना चाहिए।',
     'morning_pages.item.0.detail': 'बिस्तर छोड़ने से पहले या तुरंत बाद',
@@ -26711,51 +25739,31 @@ const Map<String, Map<String, String>> _catalogLocales = {
         'The Automatic Millionaire (David Bach): "जो पैसा आप कभी देखते ही नहीं, उसे खर्च नहीं करते।" स्वचालित ट्रांसफ़र से नियमित बचत में मदद मिल सकती है; वे अन्य निवेश तरीकों से बेहतर प्रतिफल की गारंटी नहीं देते।',
     'pay_yourself_first.subtitle': 'David Bach · अपने आप बचत',
     'pay_yourself_first.title': 'पहले अपने लिए बचाएँ',
-    'perimenopause_cbti.citation.0.finding':
-        'n=106 RCT: फ़ोन-आधारित CBT-I से ISI स्कोर 9.9 अंक घटा; 70–84% अनिद्रा-रहित सीमा में थीं। गर्म लहरों की आवृत्ति नहीं बदली।',
     'perimenopause_cbti.description':
-        'पेरिमेनोपॉज़ में नींद की समस्या (खासकर गर्म लहरों से टूटती नींद) के लिए संज्ञानात्मक-व्यवहारिक नींद प्रोटोकॉल अपनाएँ: तय जागने का समय, नींद आए तभी लेटना, 20 मिनट में नींद न आए तो बिस्तर से उठना और बिस्तर का समय असली नींद तक सीमित करना। नींद/गर्म लहरों की डायरी रखें।',
-    'perimenopause_cbti.duration': '6–8 सप्ताह',
-    'perimenopause_cbti.evidence.caveat':
-        'एक केंद्र का MsFLASH RCT; CBT-I नींद सुधारता है, गर्म लहरों की आवृत्ति नहीं। सर्वोत्तम नतीजे के लिए चिकित्सक-समर्थित/संरचित कार्यक्रम चाहिए हो सकता है।',
-    'perimenopause_cbti.evidence.safety':
-        'नींद सीमित करने से दिन में नींद बढ़ सकती है; गाड़ी चलाते हों तो सावधान रहें। गंभीर/इलाज से न सुधरने वाले वासोमोटर लक्षण, रात के पसीने के साथ वज़न घटना या अनियमित/बार-बार रक्तस्राव हो तो डॉक्टर से मिलें; मेनोपॉज़ हार्मोन थेरेपी विकल्प हो सकती है — अपने डॉक्टर से चर्चा करें।',
-    'perimenopause_cbti.item.0.detail': 'सप्ताहांत भी',
-    'perimenopause_cbti.item.0.name': 'जागने का तय समय',
-    'perimenopause_cbti.item.1.detail': '20 मिनट का नियम',
-    'perimenopause_cbti.item.1.name': 'नींद न आए तो बिस्तर से उठें',
-    'perimenopause_cbti.item.1.note':
-        'बिस्तर को केवल नींद से जोड़ें (उद्दीपन नियंत्रण)।',
-    'perimenopause_cbti.item.2.detail': 'हर दिन छोटा नोट',
-    'perimenopause_cbti.item.2.name': 'नींद/गर्म लहरों की डायरी',
+        'हमने यह टेम्पलेट हटा दिया क्योंकि इसमें स्वास्थ्य संबंधी सलाह थी। आपकी पहले बनाई गई दिनचर्याएँ वैसी ही रहेंगी।',
     'perimenopause_cbti.rationale':
-        'MsFLASH RCT: गर्म लहरों वाली पेरि/पोस्टमेनोपॉज़ महिलाओं में CBT-I ने अनिद्रा की तीव्रता काफ़ी घटाई (ISI -9.9 अंक; 70–84% "अनिद्रा नहीं" तक पहुँचीं)। यह नींद और जीवन पर लक्षण का असर सुधारता है, गर्म लहरों की आवृत्ति नहीं।',
-    'perimenopause_cbti.subtitle':
-        'बिस्तर में समय सीमित करना + उद्दीपन नियंत्रण',
-    'perimenopause_cbti.title': 'पेरिमेनोपॉज़ में नींद के लिए CBT-I',
-    'perimenopause_resistance.citation.0.finding':
-        '17 RCT (690 लोग): ≥70% 1RM, 3×/सप्ताह, ≥48 सप्ताह प्रतिरोध प्रशिक्षण से कमर/जाँघ/कूल्हे का हड्डी घनत्व महत्वपूर्ण बढ़ा (ES 0.30–0.89)।',
+        'स्वास्थ्य से जुड़े सवालों के लिए डॉक्टर या फ़ार्मासिस्ट से पूछें।',
+    'perimenopause_cbti.subtitle': 'यह टेम्पलेट अब सूची में नहीं है',
+    'perimenopause_cbti.title': 'हटाया गया टेम्पलेट',
     'perimenopause_resistance.description':
-        'पेरिमेनोपॉज़ या मेनोपॉज़ के बाद मांसपेशी और हड्डी घनत्व बचाने के लिए सप्ताह में 2–3 बार ≥70% 1RM पर धीरे बढ़ता प्रतिरोध प्रशिक्षण करें, सभी प्रमुख मांसपेशी समूहों के लिए। कम से कम 48 सप्ताह जारी रखें; रोज़ 1.2–1.6 g/kg प्रोटीन का समर्थन दें।',
+        'सप्ताह में 2–3 बार, ≥70% 1RM भार पर, सभी बड़े मांसपेशी समूहों के लिए क्रमिक प्रतिरोध व्यायाम। कम से कम 48 सप्ताह जारी रखें; साथ में प्रतिदिन 1.2–1.6 g/kg प्रोटीन लें।',
     'perimenopause_resistance.duration': '2–3 × ≥48 सप्ताह',
-    'perimenopause_resistance.evidence.caveat':
-        'अधिकतर साक्ष्य मेनोपॉज़ के बाद की महिलाओं से; पेरिमेनोपॉज़-विशिष्ट RCT सीमित। ऑस्टियोपोरोसिस/जोड़ समस्या में कम तीव्रता से शुरू करें।',
-    'perimenopause_resistance.evidence.safety':
-        'बिना निदान ऑस्टियोपोरोसिस या हड्डी नाज़ुकता के संदेह में ≥70% 1RM से पहले DEXA जाँच लें। अनियंत्रित उच्च रक्तचाप/CVD में चिकित्सा निगरानी में कार्यक्रम बदलें।',
     'perimenopause_resistance.item.0.detail': '≥70% 1RM, धीरे बढ़ाएँ',
     'perimenopause_resistance.item.0.name': 'भार',
     'perimenopause_resistance.item.1.detail':
         'सप्ताह में 2–3 दिन · सभी प्रमुख मांसपेशी समूह',
     'perimenopause_resistance.item.1.name': 'आवृत्ति',
-    'perimenopause_resistance.item.2.detail':
-        'कम से कम 48 सप्ताह (हड्डी का अनुकूलन धीमा)',
+    'perimenopause_resistance.item.2.detail': 'कम से कम 48 सप्ताह',
     'perimenopause_resistance.item.2.name': 'अवधि',
     'perimenopause_resistance.item.3.detail': 'रोज़ 1.2–1.6 g/kg प्रोटीन',
     'perimenopause_resistance.item.3.name': 'समर्थन',
+    'perimenopause_resistance.item.4.detail':
+        'बिना निदान ऑस्टियोपोरोसिस या हड्डी नाज़ुकता के संदेह में ≥70% 1RM से पहले DEXA जाँच लें। अनियंत्रित उच्च रक्तचाप/CVD में चिकित्सा निगरानी में कार्यक्रम बदलें।',
+    'perimenopause_resistance.item.4.name': 'सावधानी',
     'perimenopause_resistance.rationale':
-        'एस्ट्रोजन घटने से हड्डी हानि तेज़; पर्याप्त कठिन (≥70% 1RM) प्रतिरोध प्रशिक्षण खनिज घनत्व बढ़ाता और मांसपेशी हानि धीमी करता है।',
+        'रोज़मर्रा के जीवन में आसानी से जुड़ने वाला गतिविधि लक्ष्य।',
     'perimenopause_resistance.subtitle':
-        'मांसपेशी + हड्डियों की सुरक्षा · 2–3×/सप्ताह',
+        'क्रमिक शक्ति व्यायाम · सप्ताह में 2-3×',
     'perimenopause_resistance.title': 'पेरिमेनोपॉज़ में प्रतिरोध प्रशिक्षण',
     'period_ginger.description':
         'हमने यह टेम्पलेट हटा दिया क्योंकि इसमें स्वास्थ्य संबंधी सलाह थी। आपकी पहले बनाई गई दिनचर्याएँ वैसी ही रहेंगी।',
@@ -26837,25 +25845,12 @@ const Map<String, Map<String, String>> _catalogLocales = {
         'अधिक वनस्पति विविधता वालों में आँत के सूक्ष्मजीव अधिक विविध हैं; एक भोजन अधिक खाने से विविधता अधिक मायने रखती है।',
     'plant_variety_30.subtitle': 'आँत के सूक्ष्मजीवों की विविधता',
     'plant_variety_30.title': 'हर सप्ताह 30 अलग वनस्पति खाद्य',
-    'pms_aerobic.citation.0.finding':
-        '7 RCT का मेटा-विश्लेषण (n=265): व्यायाम से कुल PMS स्कोर घटा (SMD -1.08)। लेकिन 87% में अधिक पक्षपात जोखिम, I²=87%।',
     'pms_aerobic.description':
-        'सप्ताह में 3–5 दिन 30 मिनट मध्यम एरोबिक व्यायाम (तेज़ चलना, हल्की दौड़, तैरना, साइकिल) करें और पूरे चक्र में नियमित रखें। माहवारी से पहले (ल्यूटियल) दिनों में व्यायाम के साथ मनोदशा/शारीरिक लक्षण स्कोर दर्ज करें।',
-    'pms_aerobic.duration': 'निरंतर (3–5×/सप्ताह)',
-    'pms_aerobic.evidence.caveat':
-        'स्तर स्पष्ट रूप से RCT रखा गया: व्यवस्थित समीक्षा के बावजूद 87% अध्ययनों में अधिक पक्षपात और बहुत अधिक विषमता (I²=87%); असली असर कम हो सकता है।',
-    'pms_aerobic.evidence.safety':
-        'गंभीर मनोदशा विकार या कामकाज बिगाड़ने वाले PMDD लक्षण (तीव्र अवसाद, आत्महत्या के विचार) हों तो केवल व्यायाम पर्याप्त नहीं; डॉक्टर से मिलें। हार्मोनल गर्भनिरोधक PMS/PMDD बदल सकते हैं।',
-    'pms_aerobic.item.0.detail': '30 मिनट मध्यम तीव्रता',
-    'pms_aerobic.item.0.name': 'सप्ताह में 3–5 दिन',
-    'pms_aerobic.item.1.detail': 'केवल ल्यूटियल नहीं',
-    'pms_aerobic.item.1.name': 'पूरे चक्र में',
-    'pms_aerobic.item.2.detail': 'ल्यूटियल दिनों की मनोदशा',
-    'pms_aerobic.item.2.name': 'लक्षण दर्ज करें',
+        'हमने यह टेम्पलेट हटा दिया क्योंकि इसमें स्वास्थ्य संबंधी सलाह थी। आपकी पहले बनाई गई दिनचर्याएँ वैसी ही रहेंगी।',
     'pms_aerobic.rationale':
-        'नियमित एरोबिक व्यायाम नियंत्रण समूह की तुलना में कुल PMS लक्षण (मानसिक, शारीरिक, व्यवहारिक) घटाता है। स्पष्ट टिप्पणी: अधिकतर अध्ययन में अधिक पक्षपात और विषमता है, असर बढ़ा हो सकता है — फिर भी सामान्य स्वास्थ्य लाभ वाला कम-जोखिम उपाय।',
-    'pms_aerobic.subtitle': 'सप्ताह में 3–5 दिन · 30 मिनट',
-    'pms_aerobic.title': 'PMS के लिए एरोबिक व्यायाम',
+        'स्वास्थ्य से जुड़े सवालों के लिए डॉक्टर या फ़ार्मासिस्ट से पूछें।',
+    'pms_aerobic.subtitle': 'यह टेम्पलेट अब सूची में नहीं है',
+    'pms_aerobic.title': 'हटाया गया टेम्पलेट',
     'pms_calcium.description':
         'हमने यह टेम्पलेट हटा दिया क्योंकि इसमें स्वास्थ्य संबंधी सलाह थी। आपकी पहले बनाई गई दिनचर्याएँ वैसी ही रहेंगी।',
     'pms_calcium.rationale':
@@ -27085,42 +26080,36 @@ const Map<String, Map<String, String>> _catalogLocales = {
         'ऑनलाइन राशन प्रयोग: पहले सूची बनाने से औसत खर्च और अनियोजित खरीद घटी। सूची खरीदारी को ठोस कार्य योजना बनाती है (कार्यान्वयन संकल्प), जिससे उसी क्षण ध्यान भटकना घटता है।',
     'shopping_list_first.subtitle': 'बिना सोचे की गई खरीद कम करें',
     'shopping_list_first.title': 'पहले सूची, फिर खरीदारी',
-    'sit_stand_desk.citation.0.finding':
-        '24 RCT (n=4,086): शरीर के अनुकूल बदलावों ने कमर (OR 0.53), ऊपरी पीठ (0.61) और गर्दन (0.59) का दर्द घटाया; असर छोटे थे।',
     'sit_stand_desk.description':
         'बैठने-खड़े होने वाली मेज़ सक्रिय रूप से इस्तेमाल करके रोज़ बैठना लगभग 68–88 मिनट घटाएँ। मेज़ से लाभ के लिए व्यवहारिक अनुस्मारक जोड़ें।',
     'sit_stand_desk.duration': 'निरंतर',
-    'sit_stand_desk.evidence.caveat':
-        'व्यवहारिक अनुस्मारक बिना बैठने-खड़े होने वाली मेज़ से बैठने के समय में स्थायी कमी नहीं आती। असर छोटे हैं (OR लगभग 0.5–0.6); अधिकतर RCT का अनुवर्तन <6 महीने था।',
-    'sit_stand_desk.evidence.safety':
-        'लंबे समय स्थिर खड़े रहने से भी निचले अंगों में थकान और वैरिकोज़ नसों का जोखिम है; यह सामान्य शारीरिक गतिविधि की जगह नहीं लेता।',
     'sit_stand_desk.item.0.detail': 'दिन भर बदलते रहें',
     'sit_stand_desk.item.0.name': 'बैठने और खड़े होने को बदलें',
     'sit_stand_desk.item.1.detail': 'मेज़ अकेली पर्याप्त नहीं',
     'sit_stand_desk.item.1.name': 'अनुस्मारक लगाएँ',
     'sit_stand_desk.item.2.detail': 'पैदल विरामों के साथ',
     'sit_stand_desk.item.2.name': 'चलने-फिरने के साथ जोड़ें',
+    'sit_stand_desk.item.3.detail':
+        'लंबे समय स्थिर खड़े रहने से भी निचले अंगों में थकान और वैरिकोज़ नसों का जोखिम है; यह सामान्य शारीरिक गतिविधि की जगह नहीं लेता।',
+    'sit_stand_desk.item.3.name': 'सावधानी',
     'sit_stand_desk.rationale':
-        'शरीर के अनुकूल बदलाव कमर/ऊपरी पीठ/गर्दन का दर्द थोड़ी लेकिन महत्वपूर्ण मात्रा में घटाते हैं; मेज़ अकेली नहीं, अनुस्मारक + चलने-फिरने के साथ मदद करती है।',
-    'sit_stand_desk.subtitle': 'बैठने का समय कम करें · दर्द',
+        'रोज़मर्रा के जीवन में आसानी से जुड़ने वाला गतिविधि लक्ष्य।',
+    'sit_stand_desk.subtitle': 'बैठने का समय घटाएँ',
     'sit_stand_desk.title': 'ऊँचाई बदलने योग्य मेज़',
-    'sitting_breaks.citation.0.finding':
-        '7 RCT (n=461): हल्के पैदल विराम से भोजन के बाद ग्लूकोज़ और इंसुलिन घटे; चलना खड़े रहने से बेहतर था।',
     'sitting_breaks.description':
-        'लगातार बैठने के हर 20–30 मिनट बाद 2–5 मिनट हल्के चलें। सिर्फ़ खड़े रहना पर्याप्त नहीं — चलने से ग्लूकोज़ और इंसुलिन दोनों घटते हैं।',
+        'लगातार बैठने के हर 20–30 मिनट बाद 2–5 मिनट हल्के चलें।',
     'sitting_breaks.duration': 'पूरे कार्यदिवस में',
-    'sitting_breaks.evidence.caveat':
-        'लगभग सभी RCT एक-दिन के प्रयोगशाला अध्ययन थे; इस आवृत्ति का दीर्घकालीन चिकित्सकीय असर बड़े अध्ययनों में सिद्ध नहीं (WHO 2020: विराम के संख्यात्मक अंतराल के लिए अपर्याप्त साक्ष्य)। चयापचय जोखिम वालों में लाभ सबसे अधिक है।',
-    'sitting_breaks.evidence.safety':
-        'खड़े होने पर रक्तचाप गिरता हो तो धीरे उठें (खासकर वृद्ध / रक्तचाप की दवा लेने वाले)। घुटने/कूल्हे के ऑस्टियोआर्थराइटिस में चलने के बजाय अनुकूलित गतिविधि बेहतर हो सकती है।',
     'sitting_breaks.item.0.detail': 'हर 30 मिनट अनुस्मारक',
     'sitting_breaks.item.0.name': 'टाइमर लगाएँ',
     'sitting_breaks.item.1.detail': 'हल्की गति',
     'sitting_breaks.item.1.name': '2–5 मिनट चलें',
     'sitting_breaks.item.2.detail': 'केवल खड़े रहना पर्याप्त नहीं',
     'sitting_breaks.item.2.name': 'चलें-फिरें',
+    'sitting_breaks.item.3.detail':
+        'खड़े होने पर रक्तचाप गिरता हो तो धीरे उठें (खासकर वृद्ध / रक्तचाप की दवा लेने वाले)। घुटने/कूल्हे के ऑस्टियोआर्थराइटिस में चलने के बजाय अनुकूलित गतिविधि बेहतर हो सकती है।',
+    'sitting_breaks.item.3.name': 'सावधानी',
     'sitting_breaks.rationale':
-        'भोजन के बाद छोटे पैदल विराम रक्त शर्करा और इंसुलिन की बढ़ोतरी घटाते हैं; चयापचय जोखिम वालों में असर सबसे स्पष्ट है।',
+        'रोज़मर्रा के जीवन में आसानी से जुड़ने वाला गतिविधि लक्ष्य।',
     'sitting_breaks.subtitle': 'बैठने के हर 30 मिनट बाद · 2–5 मिनट चलें',
     'sitting_breaks.title': 'हर 30 मिनट में चलने-फिरने का विराम',
     'sleep.description':
@@ -27227,7 +26216,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
         'Marcus Aurelius की Meditations से: आज मैंने क्या गलत किया? क्या अच्छा किया? कल के लिए क्या सीखा? लिखकर या याद से 10 मिनट।',
     'stoic_evening.duration': '10 मिनट/शाम',
     'stoic_evening.evidence.caveat':
-        'अध्ययनों की गुणवत्ता कम से मध्यम है और अधिकतर विश्वविद्यालय नमूने हैं; स्थायी असर के लिए नियमित दोहराव चाहिए। आधुनिक संज्ञानात्मक व्यवहार चिकित्सा (CBT) इस चिंतन अभ्यास से प्रेरित हुई।',
+        'अध्ययनों की गुणवत्ता कम से मध्यम है और अधिकतर विश्वविद्यालय नमूने हैं; स्थायी असर के लिए नियमित दोहराव चाहिए।',
     'stoic_evening.item.0.detail': 'बिना निर्णय, केवल अवलोकन',
     'stoic_evening.item.0.name': '1. मैंने क्या गलत किया?',
     'stoic_evening.item.0.note': 'अपराधबोध नहीं, पहचानना।',
@@ -27236,7 +26225,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'stoic_evening.item.2.detail': 'आज से मैंने क्या सीखा',
     'stoic_evening.item.2.name': '3. कल के लिए?',
     'stoic_evening.rationale':
-        'स्टोइक 2000 साल से करते आए हैं। आधुनिक CBT (संज्ञानात्मक व्यवहार चिकित्सा) इसी अभ्यास से निकली। विचार-व्यवहार जागरूकता का सर्वोत्तम मानक।',
+        'स्टोइक 2000 साल से करते आए हैं। विचार-व्यवहार जागरूकता का सर्वोत्तम मानक।',
     'stoic_evening.subtitle': 'Marcus Aurelius · 3 सवाल',
     'stoic_evening.title': 'स्टोइक शाम का चिंतन',
     'stronglifts_5x5.citation.0.finding':
@@ -27377,15 +26366,9 @@ const Map<String, Map<String, String>> _catalogLocales = {
         'रिकवरी और मात्रा का आदर्श संतुलन। PPL जितनी थकान नहीं, पूरे शरीर जितनी कम आवृत्ति नहीं। अधिकतर के लिए अनुकूल बिंदु।',
     'upper_lower.subtitle': 'ताकत + मांसपेशी वृद्धि का संतुलन',
     'upper_lower.title': 'ऊपरी / निचला शरीर (4 दिन)',
-    'urge_surfing.citation.0.finding':
-        'RCT (n=286, 12 महीने): सचेतनता-आधारित पुनरावृत्ति रोकथाम ने नशीले पदार्थों का दोबारा सेवन और अधिक पीने के दिन घटाए (HR 0.47)।',
     'urge_surfing.description':
         'शराब की तलब आए तो समय, तीव्रता (0–10) और कारण दर्ज करें। इच्छा के आगे झुकने के बजाय उसे गुज़रने वाली लहर की तरह देखें। रिकॉर्ड बढ़ने पर कारणों के पैटर्न दिखेंगे।',
     'urge_surfing.duration': 'ज़रूरत के अनुसार',
-    'urge_surfing.evidence.caveat':
-        'संबंधित मेटा-विश्लेषण में अधिक विषमता (I²=92%) से GRADE गुणवत्ता कम थी। अधिकतर RCT AUD निदान वाले लोगों में थे; केवल डिजिटल ऐप का चिकित्सकीय असर सीधे सिद्ध नहीं।',
-    'urge_surfing.evidence.safety':
-        'साथ में बेचैनी/अवसाद हो तो केवल तलब देखना भी उकसा सकता है — चिकित्सकीय मार्गदर्शन सुझाया जाता है; सामाजिक सहयोग जोड़ें।',
     'urge_surfing.item.0.detail': 'दबाएँ नहीं, देखें',
     'urge_surfing.item.0.name': 'इच्छा पहचानें',
     'urge_surfing.item.1.detail': 'समय · तीव्रता (0–10) · कारण',
@@ -27393,8 +26376,10 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'urge_surfing.item.2.detail': 'गुज़रने का इंतज़ार करें',
     'urge_surfing.item.2.name': 'लहर देखें',
     'urge_surfing.item.2.note': 'तलब लहर की तरह उठती और घटती है।',
-    'urge_surfing.rationale':
-        'सचेतनता तकनीकें तलब घटाती हैं; दबाने के बजाय बिना निर्णय देखना "लहर" गुज़रने तक रुकना आसान करता है।',
+    'urge_surfing.item.3.detail':
+        'साथ में बेचैनी/अवसाद हो तो केवल तलब देखना भी उकसा सकता है — चिकित्सकीय मार्गदर्शन सुझाया जाता है; सामाजिक सहयोग जोड़ें।',
+    'urge_surfing.item.3.name': 'सावधानी',
+    'urge_surfing.rationale': 'आप इच्छा को दबाने के बजाय बिना आँके देखते हैं।',
     'urge_surfing.subtitle': 'इच्छा को एक लहर की तरह देखें',
     'urge_surfing.title': 'इच्छा की लहर पर सवार होना — तलब के प्रति जागरूकता',
     'vegan.description':
@@ -27420,13 +26405,9 @@ const Map<String, Map<String, String>> _catalogLocales = {
         'आप क्या लेते हैं, यह लिखकर रखने से आप डॉक्टर और फ़ार्मासिस्ट को सही जानकारी दे पाते हैं।',
     'vegan.subtitle': 'जो आप पहले से लेते हैं, उसके लिए',
     'vegan.title': 'मेरी वीगन/शाकाहारी सप्लीमेंट सूची',
-    'vipassana.citation.0.finding':
-        '47 RCT: सचेतनता ध्यान कार्यक्रम बेचैनी, अवसाद और दर्द में मध्यम सुधार देते हैं।',
     'vipassana.description':
         'पारंपरिक मौन ध्यान। सुबह 45 मिनट, शाम 45 मिनट। ऑडियो निर्देश नहीं। शारीरिक संवेदनाओं का शुद्ध अवलोकन (विपश्यना = "जैसा है वैसा देखना")।',
     'vipassana.duration': 'निरंतर (45 मिनट × 2)',
-    'vipassana.evidence.caveat':
-        'साक्ष्य अधिकतर सचेतनता/MBSR कार्यक्रमों के हैं; पारंपरिक सघन (10 दिन) विपश्यना शिविर कम सीधे अध्ययन किए गए हैं। सघन रूपों में दुर्लभ गंभीर प्रतिकूल घटनाएँ दर्ज हैं।',
     'vipassana.item.0.detail': '45 मिनट बैठना',
     'vipassana.item.0.name': 'सुबह 06:00',
     'vipassana.item.1.detail': '45 मिनट बैठना',
@@ -27434,6 +26415,9 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'vipassana.item.2.detail': 'व्यवस्थित रूप से शरीर का अवलोकन करें',
     'vipassana.item.2.name': 'एक ही काम',
     'vipassana.item.2.note': 'सिर से पैर, पैर से सिर, बिना निर्णय अवलोकन।',
+    'vipassana.item.3.detail':
+        'सघन रूपों में दुर्लभ गंभीर प्रतिकूल घटनाएँ दर्ज हैं।',
+    'vipassana.item.3.name': 'सावधानी',
     'vipassana.rationale':
         'पारंपरिक थेरवाद बौद्ध तकनीक। 10 दिन के शिविर में सीखी जाती है, लेकिन रोज़ का अभ्यास सबके लिए है। समभाव बढ़ाती है — प्रतिक्रिया घटती, सहनक्षमता बढ़ती है।',
     'vipassana.subtitle': 'S.N. Goenka · 45 मिनट × दिन में दो बार',
@@ -27485,7 +26469,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'wim_hof.citation.0.finding':
         '11 अध्ययनों का मेटा-विश्लेषण: ≤15°C ठंडे पानी से 12वें घंटे तनाव महत्वपूर्ण रूप से घटा (SMD -1.00)।',
     'wim_hof.description':
-        '30–40 गहरी तेज़ साँसें → पूरी साँस छोड़ें → रोकें (साँस की ज़रूरत तक)। 3–4 चक्र। प्रतिरक्षा + ठंड सहने की क्षमता + ऊर्जा।',
+        '30–40 गहरी तेज़ साँसें → पूरी साँस छोड़ें → रोकें (साँस की ज़रूरत तक)। 3–4 चक्र।',
     'wim_hof.duration': '10–15 मिनट',
     'wim_hof.evidence.caveat':
         'साक्ष्य कुछ RCT और छोटे नमूनों तक सीमित हैं (Grade B); 11 में केवल 1 अध्ययन में महिलाएँ थीं। तनाव में कमी तुरंत नहीं, लगभग 12 घंटे बाद स्पष्ट होती है।',
@@ -27503,7 +26487,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'wim_hof.item.3.detail': 'वही प्रोटोकॉल',
     'wim_hof.item.3.name': 'चक्र 2–4',
     'wim_hof.rationale':
-        'डच चिकित्सकीय अध्ययन: प्रतिरक्षा प्रतिक्रिया का समायोजन (Kox et al. PNAS 2014)। नियंत्रित तनाव → सहनक्षमता। केवल बिस्तर/बैठकर करें — पानी में/गाड़ी चलाते समय निषिद्ध।',
+        'नियंत्रित तनाव → सहनक्षमता। केवल बिस्तर/बैठकर करें — पानी में/गाड़ी चलाते समय निषिद्ध।',
     'wim_hof.subtitle': 'तेज़ श्वसन + साँस रोकना',
     'wim_hof.title': 'Wim Hof विधि',
     'winter_prep.description':
@@ -27553,8 +26537,6 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'zero_based.subtitle': 'YNAB · हर डॉलर का काम तय है',
     'zero_based.title': 'शून्य-आधारित बजट',
     'zone2_cardio.citation.0.finding':
-        '15 कोहोर्ट (n=47,471): नियमित मध्यम एरोबिक गतिविधि से हृदय-संबंधी मृत्यु दर महत्वपूर्ण घटी।',
-    'zone2_cardio.citation.1.finding':
         '167 स्रोतों की समीक्षा: लाभ सामान्य एरोबिक व्यायाम से; माइटोकॉन्ड्रिया के लिए खास "ज़ोन 2" सर्वोत्तम है, समर्थन नहीं।',
     'zone2_cardio.description':
         'सप्ताह में 3–5 दिन, 45–90 मिनट तेज़ चलना, साइकिल या हल्की दौड़, बातचीत योग्य गति (अधिकतम हृदय गति का 60–70%)। साप्ताहिक कुल 180–240 मिनट लक्ष्य।',
@@ -27577,8 +26559,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
   },
   'zh-Hans': <String, String>{
     '4_7_8_breathing.citation.0.finding': '长呼气的慢呼吸增加副交感（迷走神经）活动。',
-    '4_7_8_breathing.description':
-        '吸气 4 秒，屏息 7 秒，呼气 8 秒。重复 4 次为 1 组，睡前在床上进行。Dr. Andrew Weil 称之为“焦虑的天然镇静剂”。',
+    '4_7_8_breathing.description': '吸气 4 秒，屏息 7 秒，呼气 8 秒。重复 4 次为 1 组，睡前在床上进行。',
     '4_7_8_breathing.duration': '60 秒',
     '4_7_8_breathing.evidence.caveat': '长呼气的平静机制合理，但没有独立随机试验直接检验具体 4-7-8 方案。',
     '4_7_8_breathing.item.0.detail': '经鼻 4 秒',
@@ -27589,8 +26570,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     '4_7_8_breathing.item.2.name': '3. 呼气',
     '4_7_8_breathing.item.3.detail': '4 次',
     '4_7_8_breathing.item.3.name': '重复',
-    '4_7_8_breathing.rationale':
-        '8 秒呼气促进副交感占优势，长呼气带来轻微 CO2 升高，加快入睡。多数人首次练习即有效。',
+    '4_7_8_breathing.rationale': '8 秒呼气促进副交感占优势，长呼气带来轻微 CO2 升高，加快入睡。',
     '4_7_8_breathing.subtitle': '入睡起点 · 60 秒',
     '4_7_8_breathing.title': '4-7-8 呼吸（Dr. Weil）',
     '52_17.citation.0.finding': '微休息提高精力（d=0.36）、减少疲劳（d=0.35），对整体表现的影响不显著。',
@@ -27900,8 +26880,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'body_scan.item.2.name': '不评判地观察',
     'body_scan.item.3.detail': '感受全身为整体',
     'body_scan.item.3.name': '结束',
-    'body_scan.rationale':
-        'MBSR（正念减压）主要技巧。Jon Kabat-Zinn 临床研究支持其用于慢性疼痛、焦虑和睡眠障碍。',
+    'body_scan.rationale': 'MBSR（正念减压）主要技巧。',
     'body_scan.subtitle': 'Yoga Nidra · 深度放松',
     'body_scan.title': '身体扫描',
     'bodyweight_beginner.citation.0.finding':
@@ -27919,7 +26898,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'bodyweight_beginner.item.2.name': '平板支撑进阶',
     'bodyweight_beginner.item.3.detail': '弹力带辅助 → 离心 → 标准',
     'bodyweight_beginner.item.3.name': '引体向上进阶',
-    'bodyweight_beginner.rationale': '适合健身房焦虑或疫情环境，自重基础建立良好动作模式，是街头健身的理想起点。',
+    'bodyweight_beginner.rationale': '自重基础建立良好动作模式，是街头健身的理想起点。',
     'bodyweight_beginner.subtitle': '无需健身房，在家开始',
     'bodyweight_beginner.title': '初级自重训练',
     'box_breathing.citation.0.finding':
@@ -27941,7 +26920,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'box_breathing.item.4.name': '重复',
     'box_breathing.rationale':
         '激活迷走神经，转向副交感模式。SEALs 在战斗前使用，心率下降 5–10 次，皮质醇受到抑制。',
-    'box_breathing.subtitle': 'Navy SEAL · 焦虑控制',
+    'box_breathing.subtitle': 'Navy SEAL · 四个等长步骤',
     'box_breathing.title': '箱式呼吸（4-4-4-4）',
     'budget_50_30_20.citation.0.finding':
         '规则来自对美国数千宗破产案例的观察分析：固定费用超过约 50% 与财务失败相关。',
@@ -27968,7 +26947,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'bulking_diet.description': '热量高于 TDEE 5–10%，缓慢、较少增脂地增肌。碳水自由，蛋白质仍高，脂肪适中。',
     'bulking_diet.duration': '12–20 周',
     'bulking_diet.evidence.caveat': '轻微热量盈余（+5–10%）限制增脂，过多盈余主要储存为脂肪。',
-    'bulking_diet.evidence.safety': '慢性肾病者高蛋白摄入需医生批准。',
+    'bulking_diet.evidence.safety': '如果你有肾病，请与医生一起确定蛋白质摄入量。',
     'bulking_diet.item.0.detail': 'TDEE + 250（例如 2750 kcal）',
     'bulking_diet.item.0.name': '热量',
     'bulking_diet.item.1.detail': '1.8–2.0 g/kg（例如 140 g）',
@@ -28025,8 +27004,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'carnivore.item.3.name': '禁止',
     'carnivore.item.4.detail': '30 天排除后评估',
     'carnivore.item.4.name': '时长',
-    'carnivore.rationale':
-        '科学证据有限。部分自身免疫病者（克罗恩病、类风湿）认为排除法有效，长期纤维缺乏和微生物群变化仍有争议。',
+    'carnivore.rationale': '科学证据有限。长期纤维缺乏和微生物群变化仍有争议。',
     'carnivore.subtitle': '仅动物性食物 · 排除饮食方案',
     'carnivore.title': '肉食饮食',
     'classic_pomodoro.citation.0.finding':
@@ -28093,21 +27071,12 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'coherent_breathing.item.2.name': '呼气',
     'coherent_breathing.item.3.detail': '不中断',
     'coherent_breathing.item.3.name': '连续 5–20 分钟',
-    'coherent_breathing.rationale':
-        'Stephen Elliott 研究：每分钟 5–6 次呼吸对应最佳迷走张力，是 HRV 生物反馈诊所核心方案，对焦虑、抑郁及高血压有证据。',
+    'coherent_breathing.rationale': 'Stephen Elliott 研究：每分钟 5–6 次呼吸对应最佳迷走张力。',
     'coherent_breathing.subtitle': '提高 HRV · 冥想准备',
     'coherent_breathing.title': '协调呼吸（5.5/5.5）',
-    'consistent_sleep_schedule.citation.0.finding':
-        '60,977 名 UK Biobank 参与者：睡眠规律性比时长更能预测全因死亡率，风险低 20–48%。',
-    'consistent_sleep_schedule.citation.1.finding':
-        'National Sleep Foundation 专家组：规律睡眠时间与心血管、代谢和心理健康相关。',
     'consistent_sleep_schedule.description':
         '每天（含周末）让就寝和起床时间保持在 ±30–60 分钟内。先固定起床时间，它是昼夜节律的锚点。',
     'consistent_sleep_schedule.duration': '持续进行',
-    'consistent_sleep_schedule.evidence.caveat':
-        '队列设计无法确定因果；样本平均年龄 62.8 岁，不能完全推广至年轻成年人。',
-    'consistent_sleep_schedule.evidence.safety':
-        '严格作息对轮班者和时差调整可能适得其反，此时应咨询昼夜节律睡眠专家。',
     'consistent_sleep_schedule.item.0.detail': '±30 分钟，含周末',
     'consistent_sleep_schedule.item.0.name': '固定起床时间',
     'consistent_sleep_schedule.item.0.note': '这是昼夜节律锚点，先确定它。',
@@ -28115,8 +27084,10 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'consistent_sleep_schedule.item.1.name': '固定就寝时间',
     'consistent_sleep_schedule.item.2.detail': '10–30 分钟日光',
     'consistent_sleep_schedule.item.2.name': '起床后接触光照',
-    'consistent_sleep_schedule.rationale':
-        '睡眠规律性甚至比睡眠时长更能预测死亡率。固定起床时间加晨光可稳定节律。',
+    'consistent_sleep_schedule.item.3.detail':
+        '严格作息对轮班者和时差调整可能适得其反，此时应咨询昼夜节律睡眠专家。',
+    'consistent_sleep_schedule.item.3.name': '注意',
+    'consistent_sleep_schedule.rationale': '固定起床时间加晨光可稳定节律。',
     'consistent_sleep_schedule.subtitle': '固定就寝和起床时间 · 睡眠首要规则',
     'consistent_sleep_schedule.title': '稳定的睡眠作息',
     'consolidation.citation.0.finding': '整合后余额会下降，但若行为不变，约 18 个月后可能恢复原有水平。',
@@ -28141,13 +27112,9 @@ const Map<String, Map<String, String>> _catalogLocales = {
         '较低的利率，例如示例中的 12-15% 而非 25%，可能减少利息，但期限和费用会影响还款总额。只需一笔付款可能便于跟踪；再次举债仍是风险。',
     'consolidation.subtitle': '一笔低息贷款',
     'consolidation.title': '债务整合',
-    'couch_to_5k.citation.0.finding':
-        'WHO：每周 150–300 分钟中等强度有氧，改善心血管代谢、癌症及心理健康结果（GRADE）。',
     'couch_to_5k.description':
         '从从未跑步到 5K。第 1 周跑 1 分钟、走 90 秒，共 8 轮。第 9 周连续跑 30 分钟，每周 3 天。',
     'couch_to_5k.duration': '9 周',
-    'couch_to_5k.evidence.caveat': '循序渐进降低受伤风险，因此 C25K 缓慢提高跑走比例。',
-    'couch_to_5k.evidence.safety': '未控制高血压或近期心脏事件者，开始前须医疗许可。',
     'couch_to_5k.item.0.detail': '跑 1 分钟 / 走 90 秒 × 8',
     'couch_to_5k.item.0.name': '第 1–2 周',
     'couch_to_5k.item.1.detail': '跑 3 分钟 / 走 90 秒 × 5',
@@ -28158,8 +27125,9 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'couch_to_5k.item.3.name': '第 7–8 周',
     'couch_to_5k.item.4.detail': '连续跑 30 分钟（5K）',
     'couch_to_5k.item.4.name': '第 9 周',
-    'couch_to_5k.rationale':
-        '英国 National Health Service 临床验证，9 周完成率 >85%。系统发展有氧能力，尽量降低受伤风险。',
+    'couch_to_5k.item.5.detail': '未控制高血压或近期心脏事件者，开始前须医疗许可。',
+    'couch_to_5k.item.5.name': '注意',
+    'couch_to_5k.rationale': '9 周完成率 >85%。系统发展有氧能力，尽量降低受伤风险。',
     'couch_to_5k.subtitle': 'NHS · 从久坐到跑步',
     'couch_to_5k.title': '从沙发到 5K 跑（C25K）',
     'cutting_diet.citation.0.finding':
@@ -28169,8 +27137,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'cutting_diet.duration': '8–16 周',
     'cutting_diet.evidence.caveat':
         '模板 2.0–2.4 g/kg 来自置信区间上限。多数人约 1.6 g/kg 足够，减脂保肌时可偏上限。超过 65 岁者为 1.0–1.2 g/kg。',
-    'cutting_diet.evidence.safety':
-        '慢性肾病 3–5 期高蛋白可加快 GFR 下降，应限 0.6–0.8 g/kg，必须医生批准。氨基酸代谢障碍（如苯丙酮尿症）禁用。',
+    'cutting_diet.evidence.safety': '如果你有肾病，请与医生一起确定蛋白质摄入量。氨基酸代谢障碍（如苯丙酮尿症）禁用。',
     'cutting_diet.item.0.detail': 'TDEE − 500（例如 2000 kcal）',
     'cutting_diet.item.0.name': '热量',
     'cutting_diet.item.1.detail': '2.0–2.4 g/kg（例如 155 g）',
@@ -28206,9 +27173,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
         '部分研究发现卵泡晚期力量有小到中等优势，但多数高质量研究无显著差异。把它当个人实验，不是规则。',
     'cycle_phase_strength.subtitle': '存在争议 · 可选辅助工具',
     'cycle_phase_strength.title': '按周期阶段安排力量训练（探索性）',
-    'daily_steps.citation.0.finding':
-        '15 项队列：7,000–10,000 步相比最低四分位，全因死亡率低约 40–53%；超过 10,000 无额外益处。',
-    'daily_steps.citation.1.finding': '最佳步数依年龄而异，老人约 6–8 千，年轻人约 8–10 千。',
+    'daily_steps.citation.0.finding': '最佳步数依年龄而异，老人约 6–8 千，年轻人约 8–10 千。',
     'daily_steps.description':
         '每天至少 7,000 步。60 岁以下 8,000–10,000 步、60 岁及以上 6,000–8,000 步最佳，手机或手表计步已足够。',
     'daily_steps.duration': '每天',
@@ -28220,8 +27185,8 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'daily_steps.item.1.name': '配速加分',
     'daily_steps.item.2.detail': '手机 / 手表计步器',
     'daily_steps.item.2.name': '测量',
-    'daily_steps.rationale': '步数是低门槛、易测的每日活动目标，死亡率益处在约 7 千至 1 万步趋于平台。',
-    'daily_steps.subtitle': '7,000–10,000 步 · 降低死亡率',
+    'daily_steps.rationale': '容易融入日常生活的活动目标。',
+    'daily_steps.subtitle': '7,000–10,000 步',
     'daily_steps.title': '每日步数目标',
     'dca.citation.0.finding':
         'MSCI World 1976–2022：一次性投资约 68% 的时候收益高于 DCA（中位数高约 2.2%）。',
@@ -28285,34 +27250,28 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'digital_detox.item.1.name': '第 2–3 天',
     'digital_detox.item.2.detail': '专注和睡眠开始改善',
     'digital_detox.item.2.name': '第 4–5 天',
-    'digital_detox.item.3.detail': '头脑清晰，依赖已被打破。',
+    'digital_detox.item.3.detail': '头脑清晰。',
     'digital_detox.item.3.name': '第 6–7 天',
     'digital_detox.item.4.detail': '恢复应用时制定规则',
     'digital_detox.item.4.name': '之后',
     'digital_detox.item.4.note': '例如固定使用时段、仅用桌面账户等。',
     'digital_detox.rationale':
-        'Cal Newport（《Digital Minimalism》）建议 30 天，但即使 7 天也足以重置多巴胺基线。Stanford 研究报告焦虑与专注改善约 40%。',
-    'digital_detox.subtitle': '摆脱社交媒体成瘾',
+        'Cal Newport（《Digital Minimalism》）建议 30 天，但即使 7 天也足以重置多巴胺基线。',
+    'digital_detox.subtitle': '7 天不用社交媒体',
     'digital_detox.title': '数字排毒——7 天',
-    'dry_january.citation.0.finding':
-        '戒酒一个月（n=94）：胰岛素抵抗下降 25%，GGT/ALT/AST 下降，血压约降低 5 mmHg。',
-    'dry_january.citation.1.finding':
-        '16 项研究：成功参与者在 1–6 个月内 AUDIT 评分下降，睡眠质量提高 10%。',
-    'dry_january.description':
-        '至少 28 天不饮酒，记录开始日期并标记每天。肝酶、胰岛素抵抗及血压改善通常在第 4 周左右更明显。',
+    'dry_january.description': '至少 28 天不饮酒，记录开始日期并标记每天。',
     'dry_january.duration': '28 天',
-    'dry_january.evidence.caveat':
-        '16 项研究仅 1 项为随机试验，其余是积极志愿者观察研究，存在幸存者偏差。研究未直接支持“第 4 周”阈值，部分减量也有益。',
-    'dry_january.evidence.safety':
-        '关键：酒精使用障碍者突然自行戒酒，有戒断危象风险，需医疗监督。AUDIT ≥15 者应转诊临床人员。',
     'dry_january.item.0.detail': '记录日期',
     'dry_january.item.0.name': '开始',
     'dry_january.item.1.detail': '标记并积累连续记录',
     'dry_january.item.1.name': '每个无酒精日',
-    'dry_january.item.2.detail': '约第 4 周出现改善',
+    'dry_january.item.2.detail': '记录结束日期',
     'dry_january.item.2.name': '完成 28 天',
-    'dry_january.rationale': '戒酒一个月可改善胰岛素抵抗、肝酶和血压，多数人 6 个月后仍饮酒更少。',
-    'dry_january.subtitle': '28 天以上不饮酒 · 生理重置',
+    'dry_january.item.3.detail':
+        '关键：酒精使用障碍者突然自行戒酒，有戒断危象风险，需医疗监督。AUDIT ≥15 者应转诊临床人员。',
+    'dry_january.item.3.name': '注意',
+    'dry_january.rationale': '停酒一个月，是观察自己饮酒习惯的机会。',
+    'dry_january.subtitle': '28 天以上不饮酒',
     'dry_january.title': '暂时戒酒（Dry January）',
     'earmark_partition.citation.0.finding':
         '低收入工人随机实地试验：命名并分成两个信封，储蓄比单信封增加约 72%。',
@@ -28359,27 +27318,22 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'envelope.rationale': '使用不同的信封或账户，可以让各类支出限额更直观。对支出的影响因情况而异；也可以使用数字信封系统。',
     'envelope.subtitle': '经典现金管理纪律',
     'envelope.title': '信封法',
-    'ergonomic_setup.citation.0.finding':
-        '24 项随机试验：多组成人体工学干预减少颈痛（OR 0.59），效应小，对功能障碍无显著改善。',
     'ergonomic_setup.description':
         '显示器上沿与眼睛齐平或略低，距离 50–70 cm；肘约 90°、腕中立；椅有腰托，髋约 90–100°。配合运动。',
     'ergonomic_setup.duration': '一次设置，持续维护',
-    'ergonomic_setup.evidence.caveat':
-        '显示器高度、肘角等参数来自专家共识和生物力学模型，而非随机试验；个人解剖差异限制统一处方。只调人体工学、不运动，对疼痛效果较弱。',
-    'ergonomic_setup.evidence.safety': '颈椎疾病者大幅调整工作区前应咨询物理治疗师。',
     'ergonomic_setup.item.0.detail': '上沿与眼齐平，距离 50–70 cm',
     'ergonomic_setup.item.0.name': '显示器',
     'ergonomic_setup.item.1.detail': '约 90°，手腕中立',
     'ergonomic_setup.item.1.name': '肘 / 腕',
     'ergonomic_setup.item.2.detail': '腰部支撑，髋约 90–100°',
     'ergonomic_setup.item.2.name': '椅子',
-    'ergonomic_setup.rationale': '多组成部分人体工学设置可减轻颈痛，具体角度和距离来自专家共识及生物力学建模。',
+    'ergonomic_setup.item.3.detail': '颈椎疾病者大幅调整工作区前应咨询物理治疗师。',
+    'ergonomic_setup.item.3.name': '注意',
+    'ergonomic_setup.rationale': '这些尺寸只是起点，请按自己的舒适度调整。',
     'ergonomic_setup.subtitle': '显示器 · 肘部 · 手腕 · 椅子',
     'ergonomic_setup.title': '人体工学工作区',
     'evening_routine_45.citation.0.finding':
         '睡前约 90 分钟洗 40–42.5°C 热水澡，入睡潜伏期平均缩短约 36%（17 项研究）。',
-    'evening_routine_45.citation.1.finding':
-        '睡眠规律性比睡眠时长更能预测死亡率（UK Biobank，60,977 人）。',
     'evening_routine_45.description': '睡前 90 分钟开始：减少屏幕、调暗灯光、降低温度，让思绪放缓。',
     'evening_routine_45.duration': '持续进行',
     'evening_routine_45.evidence.caveat':
@@ -28456,8 +27410,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
         '孟加拉国农村随机试验（n=2,364）：财务日记改善储蓄和债务管理，与正式金融素养培训同样有效。主动手动记录提高注意与自我觉察。',
     'expense_journal.subtitle': '手动记录 · 提升觉察',
     'expense_journal.title': '手动支出日记',
-    'fermented_foods.citation.0.finding':
-        '10 周随机试验（n=36）：高发酵食物饮食增加菌群 α 多样性，降低 19 种炎症细胞因子。',
+    'fermented_foods.citation.0.finding': '10 周随机试验（n=36）：菌群 α 多样性增加。',
     'fermented_foods.description':
         '每天吃 1–6 份发酵食物，如酸奶、开菲尔、泡菜、酸菜、康普茶。多样性比大量吃单一产品更重要。',
     'fermented_foods.duration': '每日',
@@ -28471,7 +27424,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'fermented_foods.item.1.name': '寻找活菌',
     'fermented_foods.item.2.detail': '逐步开始',
     'fermented_foods.item.2.name': '每天 1–6 份',
-    'fermented_foods.rationale': '小型试验中，高发酵食物饮食增加菌群多样性、降低炎症标志，但尚无独立重复验证。',
+    'fermented_foods.rationale': '一项小型试验中菌群多样性有所增加，但尚无独立验证。',
     'fermented_foods.subtitle': '酸奶 / 开菲尔 / 泡菜 · 活菌',
     'fermented_foods.title': '多种发酵食物',
     'feynman.citation.0.finding': '自我解释和精细追问获得中等效用评级。',
@@ -28562,8 +27515,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'full_body_3x.rationale': '每周 3 次足够增肌，适合时间有限、无法去 4 天以上的人，留出一天用于有氧和活动度。',
     'full_body_3x.subtitle': '适合时间有限的人',
     'full_body_3x.title': '全身（3 天）',
-    'gratitude_3.citation.0.finding': '9 项随机试验：至少 6 次感恩练习减轻压力和抑郁症状，少于 4 次无效。',
-    'gratitude_3.citation.1.finding': '规律感恩日记增加积极情绪，身体效应较弱。',
+    'gratitude_3.citation.0.finding': '规律感恩日记增加积极情绪，身体效应较弱。',
     'gratitude_3.description': '每晚写 3 件感恩的事。要具体，不只写“家人”，而写“晚餐时妈妈的微笑”。细节带来情绪强度。',
     'gratitude_3.duration': '每晚 5 分钟',
     'gratitude_3.evidence.caveat': '主要效果在积极情绪，单独使用不足以应对抑郁。',
@@ -28578,7 +27530,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'gratitude_3.item.2.name': '3. 自己拥有的东西',
     'gratitude_3.item.2.note': '注意习以为常的事物。',
     'gratitude_3.rationale':
-        'Sonja Lyubomirsky（《The How of Happiness》）：练习 6 周，幸福感提高 25%。Robert Emmons 的 UC Davis 研究显示抑郁和焦虑临床下降。',
+        'Sonja Lyubomirsky（《The How of Happiness》）：练习 6 周，幸福感提高 25%。',
     'gratitude_3.subtitle': '经典 · 5 分钟 · 有证据支持',
     'gratitude_3.title': '三件感恩事练习',
     'immunity.description': '此模板包含健康建议，因此已被移除。你之前创建的例行事项保持不变。',
@@ -28605,8 +27557,6 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'interleaving.subtitle': '混合练习，代替集中学习单一内容',
     'interleaving.title': '交错练习——混合学习',
     'intermittent_fasting.citation.0.finding':
-        '41 项随机试验（2,287 人）：早时段限时进食比晚时段更能降低体重和空腹胰岛素，证据确定性高。',
-    'intermittent_fasting.citation.1.finding':
         '9 项随机试验：限时进食减重 -1.28 kg、脂肪量 -0.72 kg，对空腹血糖无显著影响。',
     'intermittent_fasting.description':
         '最常见间歇性禁食方案，通常 13:00–21:00 进食，跳过早餐，下午开始。上午仅水、咖啡、茶。',
@@ -28623,8 +27573,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'intermittent_fasting.item.2.name': '17:00',
     'intermittent_fasting.item.3.detail': '最后一餐，优先碳水',
     'intermittent_fasting.item.3.name': '20:30',
-    'intermittent_fasting.rationale':
-        'Krista Varady 研究：超出热量控制的额外收益少，但食欲管理和胰岛素敏感性改善。易融入社交，窗口应包含训练。',
+    'intermittent_fasting.rationale': '易融入社交，窗口应包含训练。',
     'intermittent_fasting.subtitle': '禁食 16 小时 · 进食窗口 8 小时',
     'intermittent_fasting.title': '间歇性禁食（16/8）',
     'interval_runner.citation.0.finding':
@@ -28664,7 +27613,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'keto.evidence.caveat':
         '证据主要为短中期（数周至 24 个月），5 年以上心梗或死亡硬终点数据不足，多数结果 GRADE 低或极低。LDL 反应因人而异，需个人血脂监测。未证实长期优于地中海或均衡低碳饮食，益处主要依赖减重和坚持。',
     'keto.evidence.safety':
-        '以下情况开始前须咨询医生：1 型糖尿病（酮症酸中毒）、使用 SGLT2 抑制剂 / 胰岛素 / 磺脲类（正常血糖 DKA，需医生调药）、孕哺期、急性胰腺炎、严重肝肾病、家族高胆固醇、进食障碍史。开始及 8–12 周查血脂，多饮水预防肾结石（约 5.9%），关注纤维、钾、镁、维生素 D 缺乏。2 型糖尿病药量可快速变化，不应自行实施。',
+        '以下情况开始前须咨询医生：1 型糖尿病（酮症酸中毒）、使用 SGLT2 抑制剂 / 胰岛素 / 磺脲类（正常血糖 DKA，需医生调药）、孕哺期、急性胰腺炎、严重肝肾病、家族高胆固醇、进食障碍史。2 型糖尿病药量可快速变化，不应自行实施。',
     'keto.item.0.detail': '牛油果、橄榄油、坚果',
     'keto.item.0.name': '脂肪 70%',
     'keto.item.1.detail': '肉、鱼、蛋',
@@ -28722,7 +27671,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'loving_kindness.item.4.detail': '3–5 分钟',
     'loving_kindness.item.4.name': '5. 给一切众生',
     'loving_kindness.rationale':
-        'Barbara Fredrickson 的 Loving-Kindness Lab：练习 7 周，积极情绪提高 32%，迷走张力改善，社会联系增强，可作抑郁临床辅助方案。',
+        'Barbara Fredrickson 的 Loving-Kindness Lab：练习 7 周，积极情绪提高 32%，迷走张力改善，社会联系增强。',
     'loving_kindness.subtitle': '共情 + 自我慈悲',
     'loving_kindness.title': '慈心（Metta）',
     'luteal_hrv_rest.citation.0.finding':
@@ -28760,7 +27709,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'maintain_diet.description': '关注食物质量，热量平衡、宏量营养素优化，适合体态重塑，即同时减脂增肌。',
     'maintain_diet.duration': '持续进行',
     'maintain_diet.evidence.caveat': '优先每日蛋白质总量，各餐均匀或不均匀分配的重要性仍有争议。',
-    'maintain_diet.evidence.safety': '慢性肾病者应在医生监督下将蛋白质限至 0.6–0.8 g/kg。',
+    'maintain_diet.evidence.safety': '如果你有肾病，请与医生一起确定蛋白质摄入量。',
     'maintain_diet.item.0.detail': 'TDEE（例如 2500 kcal）',
     'maintain_diet.item.0.name': '热量',
     'maintain_diet.item.1.detail': '2.0 g/kg',
@@ -28773,15 +27722,9 @@ const Map<String, Map<String, String>> _catalogLocales = {
         '不断减脂、增肌循环令人疲倦。体态重塑尤其适合初学者、回归运动者或女性运动员，维持表现与激素平衡。',
     'maintain_diet.subtitle': 'TDEE 平衡 · 表现与健康',
     'maintain_diet.title': '维持——保持体态',
-    'mediterranean.citation.0.finding':
-        '238 项随机试验及 18 篇荟萃分析：地中海饮食使心血管死亡率降低 10–67%。',
-    'mediterranean.citation.1.finding':
-        '76 项研究（223 万人）：健康植物为主饮食使 2 型糖尿病风险低 21%、心血管疾病低 15%、死亡率低 16%。',
     'mediterranean.description':
         '橄榄油、鱼、蔬菜、全谷物、坚果、豆类。每周红肉 1–2 次，适量葡萄酒（可选），尽量少糖。',
     'mediterranean.duration': '生活方式',
-    'mediterranean.evidence.caveat':
-        '虽是证据最强的饮食模式，但 84% 荟萃分析质量低或极低（Hareer 2024），数据主要为观察性，因果须谨慎解释。',
     'mediterranean.item.0.detail': '每日主要脂肪来源',
     'mediterranean.item.0.name': '橄榄油',
     'mediterranean.item.1.detail': '每周 2–3 次（三文鱼、沙丁鱼）',
@@ -28796,19 +27739,15 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'mediterranean.item.5.name': '坚果',
     'mediterranean.item.6.detail': '每周最多 1–2 次',
     'mediterranean.item.6.name': '红肉',
-    'mediterranean.rationale':
-        'PREDIMED（n=7447）：心脏病发作减少 30%。Lancet 2021：阿尔茨海默病风险低 33%。长寿饮食中临床证据最强。',
-    'mediterranean.subtitle': '临床支持 · 心脏与长寿',
+    'mediterranean.rationale': '以容易买到的日常食物为基础的多样化饮食。',
+    'mediterranean.subtitle': '橄榄油 · 鱼 · 蔬菜 · 全谷物',
     'mediterranean.title': '地中海饮食',
     'menstrual_iron.description': '此模板包含健康建议，因此已被移除。你之前创建的例行事项保持不变。',
     'menstrual_iron.rationale': '如有健康方面的问题，请咨询医生或药剂师。',
     'menstrual_iron.subtitle': '此模板已不在列表中',
     'menstrual_iron.title': '已移除的模板',
-    'mict_cardio.citation.0.finding':
-        '25 项研究：MICT 与 HIIT 对生活质量和心理健康效果相近，两者坚持率均超过 70%。',
-    'mict_cardio.citation.1.finding': 'WHO 建议每周 150–300 分钟中强度有氧。',
-    'mict_cardio.description':
-        '每周 3–5 天，连续中强度（最大心率 60–75%）快走、游泳或骑车 30–60 分钟。适合不能耐受 HIIT 者及心脏康复。',
+    'mict_cardio.citation.0.finding': 'WHO 建议每周 150–300 分钟中强度有氧。',
+    'mict_cardio.description': '每周 3–5 天，连续中强度（最大心率 60–75%）快走、游泳或骑车 30–60 分钟。',
     'mict_cardio.duration': '每周 3–5 次，每次 30–60 分钟',
     'mict_cardio.evidence.caveat': '单位时间 VO2max 提升少于 HIIT，时间有限者 HIIT 可能更高效。',
     'mict_cardio.evidence.safety':
@@ -28819,12 +27758,10 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'mict_cardio.item.1.name': '时长',
     'mict_cardio.item.2.detail': '每周 3–5 天',
     'mict_cardio.item.2.name': '频率',
-    'mict_cardio.rationale': '持续中强度运动对生活质量和心理健康的益处类似 HIIT，坚持率高。',
-    'mict_cardio.subtitle': 'HIIT 替代方案 · 对心脏友好',
+    'mict_cardio.rationale': '容易融入日常生活的活动目标。',
+    'mict_cardio.subtitle': 'HIIT 替代方案',
     'mict_cardio.title': '中等强度持续有氧（MICT）',
-    'mindfulness_10day.citation.0.finding':
-        '29 项随机试验：MBSR 减轻焦虑（SMD -0.29）、抑郁（-0.32）和感知压力（-0.41）。',
-    'mindfulness_10day.citation.1.finding': '冥想中等幅度降低皮质醇，高压力群体效果更明显。',
+    'mindfulness_10day.citation.0.finding': '冥想中等幅度降低皮质醇，高压力群体效果更明显。',
     'mindfulness_10day.description': '10 天，每天 10 分钟引导觉察。从呼吸觉察开始，逐日扩展。',
     'mindfulness_10day.duration': '10 天 × 10 分钟',
     'mindfulness_10day.evidence.caveat': '效应为中等，健康人群较小。部分参与者报告短暂不良反应，如焦虑、人格解体。',
@@ -28842,12 +27779,9 @@ const Map<String, Map<String, String>> _catalogLocales = {
         'Andy Puddicombe（Headspace 创始人）：10×10 是冥想入门的最低门槛。8 周后 fMRI 可见脑变化（Harvard，Sara Lazar），10 天用于建立初始动力。',
     'mindfulness_10day.subtitle': 'Headspace 风格入门',
     'mindfulness_10day.title': '10 天正念',
-    'miracle_morning.citation.0.finding': '各组成部分中，冥想对焦虑、抑郁和疼痛有中等改善（47 项随机试验）。',
     'miracle_morning.description':
         '六项习惯（SAVERS）：静心、肯定、想象、运动、阅读、书写。每项 10 分钟，共 60 分钟。',
     'miracle_morning.duration': '30 天挑战',
-    'miracle_morning.evidence.caveat':
-        'SAVERS 各部分（冥想、运动、书写）分别有证据，但没有随机试验检验“奇迹早晨”整体。高强度晨间安排的退出率较高。',
     'miracle_morning.item.0.detail': '冥想 / 静默 10 分钟',
     'miracle_morning.item.0.name': 'S——静心',
     'miracle_morning.item.1.detail': '积极肯定练习 10 分钟',
@@ -28864,9 +27798,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
         '早起靠系统，不靠动力。六项习惯形成触发链，一项带动下一项。超过 200 万人实践（按图书销量）。',
     'miracle_morning.subtitle': 'Hal Elrod · 60 分钟晨间例行安排',
     'miracle_morning.title': '奇迹早晨（SAVERS）',
-    'morning_meditation_10.citation.0.finding':
-        '47 项随机试验（n=3,515）：正念计划改善焦虑（SMD 0.38）、抑郁（0.30）和疼痛（0.33）。',
-    'morning_meditation_10.citation.1.finding': '练习频率对获益的预测力约为单次时长的 2 倍。',
+    'morning_meditation_10.citation.0.finding': '练习频率对获益的预测力约为单次时长的 2 倍。',
     'morning_meditation_10.description':
         '起床后立即进行 10 分钟：呼吸觉察 5 分钟、每日意图 3 分钟、感恩 2 分钟。',
     'morning_meditation_10.duration': '10 分钟',
@@ -28882,12 +27814,10 @@ const Map<String, Map<String, String>> _catalogLocales = {
         '晨间冥想调节下丘脑—垂体—肾上腺轴，全天反应性思维减少，主动行动增加。Tim Ferriss：“不要做 5 小时以上”，只需 10 分钟。',
     'morning_meditation_10.subtitle': '为一天做好准备',
     'morning_meditation_10.title': '晨间冥想——10 分钟',
-    'morning_pages.citation.0.finding': '表达性写作对创伤 / PTSD 样本有中到大效应，对一般人群效应小。',
-    'morning_pages.citation.1.finding': '42 项随机试验：健康一般人群未发现显著效果，临床样本仅有很小效果。',
+    'morning_pages.citation.0.finding': '42 项随机试验：健康一般人群未发现显著效果，临床样本仅有很小效果。',
     'morning_pages.description': '醒来立即手写 3 页，不筛选、不停顿、不编辑，清理潜意识。',
     'morning_pages.duration': '20–30 分钟',
-    'morning_pages.evidence.caveat':
-        '健康人群效应弱且不一致，真正益处多在慢性压力或创伤后情境。最初 1–2 天短暂情绪不适正常。',
+    'morning_pages.evidence.caveat': '最初 1–2 天短暂情绪不适正常。',
     'morning_pages.evidence.safety': '活动性 PTSD、重度抑郁或持续创伤者，应在临床人员监督下进行。',
     'morning_pages.item.0.detail': '起床前或刚起床后',
     'morning_pages.item.0.name': '醒来立即',
@@ -29025,46 +27955,26 @@ const Map<String, Map<String, String>> _catalogLocales = {
         '《The Automatic Millionaire》（David Bach）：“看不到的钱就不会花掉。”自动转账可能有助于定期储蓄，但不保证回报优于其他投资方式。',
     'pay_yourself_first.subtitle': 'David Bach · 自动储蓄',
     'pay_yourself_first.title': '先支付自己',
-    'perimenopause_cbti.citation.0.finding':
-        'n=106 随机试验：电话 CBT-I 使 ISI 降 9.9 分，70–84% 进入无失眠范围，潮热频率未变。',
-    'perimenopause_cbti.description':
-        '围绝经期睡眠问题，尤其潮热打断睡眠时，可采用认知行为睡眠方案：固定起床时间，仅困倦时上床，20 分钟内睡不着就离床，把卧床时间缩至实际睡眠时长。使用睡眠 / 潮热日记追踪。',
-    'perimenopause_cbti.duration': '6–8 周',
-    'perimenopause_cbti.evidence.caveat':
-        '单中心 MsFLASH 随机试验；CBT-I 改善睡眠，不改变潮热频率。最佳结果可能需要治疗师支持或结构化计划。',
-    'perimenopause_cbti.evidence.safety':
-        '睡眠限制可增加日间困倦，驾驶时须小心。若血管舒缩症状严重、难治，盗汗伴体重下降，或不规则、反复出血，请就医。绝经激素治疗可能是选项，应与医生讨论。',
-    'perimenopause_cbti.item.0.detail': '包括周末',
-    'perimenopause_cbti.item.0.name': '固定起床时间',
-    'perimenopause_cbti.item.1.detail': '20 分钟规则',
-    'perimenopause_cbti.item.1.name': '不困就离床',
-    'perimenopause_cbti.item.1.note': '让床只与睡眠联系，进行刺激控制。',
-    'perimenopause_cbti.item.2.detail': '每天简短记录',
-    'perimenopause_cbti.item.2.name': '睡眠 / 潮热日记',
-    'perimenopause_cbti.rationale':
-        'MsFLASH 随机试验：CBT-I 显著减轻伴潮热的围绝经期及绝经后女性失眠（ISI 降 9.9 分，70–84% 达到无失眠范围）。改善睡眠和症状的生活影响，而非潮热频率。',
-    'perimenopause_cbti.subtitle': '睡眠限制 + 刺激控制',
-    'perimenopause_cbti.title': '围绝经期睡眠 CBT-I',
-    'perimenopause_resistance.citation.0.finding':
-        '17 项随机试验（690 人）：≥70% 1RM、每周 3 次、≥48 周抗阻，显著提高腰椎、股骨、髋部骨密度（ES 0.30–0.89）。',
+    'perimenopause_cbti.description': '此模板包含健康建议，因此已被移除。你之前创建的例行事项保持不变。',
+    'perimenopause_cbti.rationale': '如有健康方面的问题，请咨询医生或药剂师。',
+    'perimenopause_cbti.subtitle': '此模板已不在列表中',
+    'perimenopause_cbti.title': '已移除的模板',
     'perimenopause_resistance.description':
-        '为保持围绝经期或绝经后肌肉与骨密度，每周 2–3 次渐进抗阻，负荷 ≥70% 1RM，覆盖主要肌群。至少持续 48 周，并每日摄入蛋白质 1.2–1.6 g/kg。',
+        '每周 2–3 次，以 ≥70% 1RM 的负荷进行覆盖所有大肌群的渐进抗阻训练。至少坚持 48 周，每日配合 1.2–1.6 g/kg 蛋白质。',
     'perimenopause_resistance.duration': '每周 2–3 次，持续至少 48 周',
-    'perimenopause_resistance.evidence.caveat':
-        '多数证据来自绝经后女性，围绝经期专门随机试验较少。骨质疏松、关节问题者从低强度开始。',
-    'perimenopause_resistance.evidence.safety':
-        '未确诊骨质疏松或疑骨脆弱者，开始 ≥70% 1RM 前做 DEXA。未控制高血压、心血管疾病者须在医疗监督下调整方案。',
     'perimenopause_resistance.item.0.detail': '≥70% 1RM，逐步增加',
     'perimenopause_resistance.item.0.name': '负荷',
     'perimenopause_resistance.item.1.detail': '每周 2–3 天 · 全部主要肌群',
     'perimenopause_resistance.item.1.name': '频率',
-    'perimenopause_resistance.item.2.detail': '至少 48 周，骨适应较慢',
+    'perimenopause_resistance.item.2.detail': '至少 48 周',
     'perimenopause_resistance.item.2.name': '时长',
     'perimenopause_resistance.item.3.detail': '每天蛋白质 1.2–1.6 g/kg',
     'perimenopause_resistance.item.3.name': '支持',
-    'perimenopause_resistance.rationale':
-        '雌激素下降加快骨丢失，足够挑战的抗阻（≥70% 1RM）增加骨密度并减慢肌肉损失。',
-    'perimenopause_resistance.subtitle': '保护肌肉与骨骼 · 每周 2–3 次',
+    'perimenopause_resistance.item.4.detail':
+        '未确诊骨质疏松或疑骨脆弱者，开始 ≥70% 1RM 前做 DEXA。未控制高血压、心血管疾病者须在医疗监督下调整方案。',
+    'perimenopause_resistance.item.4.name': '注意',
+    'perimenopause_resistance.rationale': '容易融入日常生活的活动目标。',
+    'perimenopause_resistance.subtitle': '渐进力量训练 · 每周 2–3 次',
     'perimenopause_resistance.title': '围绝经期抗阻训练',
     'period_ginger.description': '此模板包含健康建议，因此已被移除。你之前创建的例行事项保持不变。',
     'period_ginger.rationale': '如有健康方面的问题，请咨询医生或药剂师。',
@@ -29136,25 +28046,10 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'plant_variety_30.rationale': '植物种类多的人肠道菌群更丰富，种类比大量吃单一食物更重要。',
     'plant_variety_30.subtitle': '微生物群多样性',
     'plant_variety_30.title': '每周 30 种不同植物',
-    'pms_aerobic.citation.0.finding':
-        '7 项随机试验（n=265）荟萃分析：运动降低整体 PMS 评分（SMD -1.08）。但 87% 研究偏倚风险高，I²=87%。',
-    'pms_aerobic.description':
-        '每周 3–5 天，每次 30 分钟中强度有氧（快走、轻跑、游泳、骑车），作为整个周期持续的例行事项。经前黄体期，同时记录心情和身体症状评分。',
-    'pms_aerobic.duration': '持续进行（每周 3–5 次）',
-    'pms_aerobic.evidence.caveat':
-        '证据等级如实设为随机试验：虽来自系统综述，87% 研究偏倚风险高，异质性极高（I²=87%），真实效果可能更小。',
-    'pms_aerobic.evidence.safety':
-        '若严重心境障碍或 PMDD 损害功能，如重度抑郁、自杀想法，运动单独不够，请就医。激素避孕药可改变 PMS / PMDD。',
-    'pms_aerobic.item.0.detail': '中等强度 30 分钟',
-    'pms_aerobic.item.0.name': '每周 3–5 天',
-    'pms_aerobic.item.1.detail': '不只黄体期',
-    'pms_aerobic.item.1.name': '整个周期',
-    'pms_aerobic.item.2.detail': '黄体期的心情',
-    'pms_aerobic.item.2.name': '记录症状',
-    'pms_aerobic.rationale':
-        '规律有氧相比对照组减少整体 PMS 症状，包括心理、身体、行为。需如实说明：多数研究偏倚风险高且异质，效应可能夸大，但仍是有益一般健康的低风险干预。',
-    'pms_aerobic.subtitle': '每周 3–5 天 · 每次 30 分钟',
-    'pms_aerobic.title': '有氧运动用于 PMS',
+    'pms_aerobic.description': '此模板包含健康建议，因此已被移除。你之前创建的例行事项保持不变。',
+    'pms_aerobic.rationale': '如有健康方面的问题，请咨询医生或药剂师。',
+    'pms_aerobic.subtitle': '此模板已不在列表中',
+    'pms_aerobic.title': '已移除的模板',
     'pms_calcium.description': '此模板包含健康建议，因此已被移除。你之前创建的例行事项保持不变。',
     'pms_calcium.rationale': '如有健康方面的问题，请咨询医生或药剂师。',
     'pms_calcium.subtitle': '此模板已不在列表中',
@@ -29353,39 +28248,32 @@ const Map<String, Map<String, String>> _catalogLocales = {
         '线上食品购物实验：事先列单减少平均消费和计划外购买。清单使购物变为具体行动计划（执行意图），减少当下分心。',
     'shopping_list_first.subtitle': '减少冲动购买',
     'shopping_list_first.title': '先列清单，再购物',
-    'sit_stand_desk.citation.0.finding':
-        '24 项随机试验（n=4,086）：人体工学干预减少下背（OR 0.53）、上背（0.61）和颈部（0.59）疼痛，效应较小。',
     'sit_stand_desk.description':
         '主动使用坐站交替桌，将每日久坐减少约 68–88 分钟。要让桌子发挥作用，还需行为提醒支持。',
     'sit_stand_desk.duration': '持续进行',
-    'sit_stand_desk.evidence.caveat':
-        '没有行为提醒，坐站桌无法持续减少久坐。效应较小（OR 约 0.5–0.6），多数随机试验随访不足 6 个月。',
-    'sit_stand_desk.evidence.safety': '长时间站立不动也有下肢疲劳、静脉曲张风险，不能替代一般身体活动。',
     'sit_stand_desk.item.0.detail': '全天轮换',
     'sit_stand_desk.item.0.name': '交替坐与站',
     'sit_stand_desk.item.1.detail': '只靠桌子不够',
     'sit_stand_desk.item.1.name': '设置提醒',
     'sit_stand_desk.item.2.detail': '配合步行休息',
     'sit_stand_desk.item.2.name': '结合活动',
-    'sit_stand_desk.rationale': '人体工学干预小幅但显著减少下背、上背和颈痛，但桌子必须配合提醒与活动，单靠桌子不够。',
-    'sit_stand_desk.subtitle': '减少久坐时间 · 疼痛',
+    'sit_stand_desk.item.3.detail': '长时间站立不动也有下肢疲劳、静脉曲张风险，不能替代一般身体活动。',
+    'sit_stand_desk.item.3.name': '注意',
+    'sit_stand_desk.rationale': '容易融入日常生活的活动目标。',
+    'sit_stand_desk.subtitle': '减少久坐时间',
     'sit_stand_desk.title': '可升降办公桌',
-    'sitting_breaks.citation.0.finding':
-        '7 项随机试验（n=461）：轻松步行休息降低餐后血糖和胰岛素，步行优于站立。',
-    'sitting_breaks.description':
-        '每连续坐 20–30 分钟，以轻松步速行走 2–5 分钟。仅站立不够，步行可同时降低血糖与胰岛素。',
+    'sitting_breaks.description': '每连续坐 20–30 分钟，以轻松步速行走 2–5 分钟。',
     'sitting_breaks.duration': '整个工作日',
-    'sitting_breaks.evidence.caveat':
-        '几乎全部随机试验为单日实验室设计，此频率的长期临床效果尚未获大型研究证实（WHO 2020：不足以给出定量休息间隔）。代谢高风险者获益最大。',
-    'sitting_breaks.evidence.safety':
-        '体位性低血压者应缓慢起身，尤其老年人或服降压药者。膝髋骨关节炎者可优先选择适配活动而非步行。',
     'sitting_breaks.item.0.detail': '每 30 分钟提醒',
     'sitting_breaks.item.0.name': '设置计时器',
     'sitting_breaks.item.1.detail': '轻松步速',
     'sitting_breaks.item.1.name': '步行 2–5 分钟',
     'sitting_breaks.item.2.detail': '仅站立还不够',
     'sitting_breaks.item.2.name': '活动起来',
-    'sitting_breaks.rationale': '餐后短暂步行休息可减轻血糖和胰岛素上升，代谢高风险者效果最明显。',
+    'sitting_breaks.item.3.detail':
+        '体位性低血压者应缓慢起身，尤其老年人或服降压药者。膝髋骨关节炎者可优先选择适配活动而非步行。',
+    'sitting_breaks.item.3.name': '注意',
+    'sitting_breaks.rationale': '容易融入日常生活的活动目标。',
     'sitting_breaks.subtitle': '每坐 30 分钟 · 步行 2–5 分钟',
     'sitting_breaks.title': '每坐 30 分钟活动一次',
     'sleep.description': '此模板包含健康建议，因此已被移除。你之前创建的例行事项保持不变。',
@@ -29479,8 +28367,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'stoic_evening.description':
         '源于 Marcus Aurelius《Meditations》：今天哪里做得不好？哪里做得好？为明天学到什么？书写或心中反思 10 分钟。',
     'stoic_evening.duration': '每晚 10 分钟',
-    'stoic_evening.evidence.caveat':
-        '研究质量低到中等，多为大学生样本，持续效果需规律重复。现代 CBT 受此反思实践启发。',
+    'stoic_evening.evidence.caveat': '研究质量低到中等，多为大学生样本，持续效果需规律重复。',
     'stoic_evening.item.0.detail': '不评判，只观察',
     'stoic_evening.item.0.name': '1. 今天哪里做得不好？',
     'stoic_evening.item.0.note': '不是内疚，而是觉察。',
@@ -29488,8 +28375,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'stoic_evening.item.1.name': '2. 今天哪里做得好？',
     'stoic_evening.item.2.detail': '今天学到的东西',
     'stoic_evening.item.2.name': '3. 明天呢？',
-    'stoic_evening.rationale':
-        '斯多葛学派使用已有 2000 年，现代 CBT（认知行为疗法）由此实践发展，是思想行为觉察的黄金标准。',
+    'stoic_evening.rationale': '斯多葛学派使用已有 2000 年，是思想行为觉察的黄金标准。',
     'stoic_evening.subtitle': 'Marcus Aurelius · 3 个问题',
     'stoic_evening.title': '斯多葛晚间反思',
     'stronglifts_5x5.citation.0.finding':
@@ -29613,14 +28499,9 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'upper_lower.rationale': '恢复与训练量的黄金平衡，不像 PPL 那样疲劳，也不像全身训练频率低，多数人的适宜平衡点。',
     'upper_lower.subtitle': '力量与增肌均衡',
     'upper_lower.title': '上肢 / 下肢（4 天）',
-    'urge_surfing.citation.0.finding':
-        '随机试验（n=286，12 个月）：正念复发预防减少物质使用复发与重度饮酒天数（HR 0.47）。',
     'urge_surfing.description':
         '想喝酒时，记录时间、强度（0–10）和诱因。不立即顺从冲动，而像看波浪一样观察其来去。记录积累后，诱因模式会显现。',
     'urge_surfing.duration': '按需',
-    'urge_surfing.evidence.caveat':
-        '相关荟萃分析异质性高（I²=92%），GRADE 质量低。多数随机试验对象已确诊酒精使用障碍，单独数字应用的临床效果未获直接证实。',
-    'urge_surfing.evidence.safety': '伴随焦虑或抑郁时，独自观察渴望可能触发不适，建议临床指导并结合社会支持。',
     'urge_surfing.item.0.detail': '不压抑，观察它',
     'urge_surfing.item.0.name': '觉察冲动',
     'urge_surfing.item.1.detail': '时间 · 强度（0–10）· 诱因',
@@ -29628,7 +28509,9 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'urge_surfing.item.2.detail': '等待它过去',
     'urge_surfing.item.2.name': '观察波浪',
     'urge_surfing.item.2.note': '渴望像波浪一样起伏。',
-    'urge_surfing.rationale': '正念技巧可减轻渴望；不评判地观察，而非压抑，更容易坚持到“波浪”过去。',
+    'urge_surfing.item.3.detail': '伴随焦虑或抑郁时，独自观察渴望可能触发不适，建议临床指导并结合社会支持。',
+    'urge_surfing.item.3.name': '注意',
+    'urge_surfing.rationale': '不压抑冲动，而是不加评判地观察它。',
     'urge_surfing.subtitle': '像观察波浪一样观察冲动',
     'urge_surfing.title': '冲动冲浪——渴望觉察',
     'vegan.description': '这份清单用于记录你已在服用的补充剂。它不是推荐；没有服用的可以跳过。',
@@ -29651,12 +28534,9 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'vegan.rationale': '记下你在服用什么，便于向医生和药剂师提供准确信息。',
     'vegan.subtitle': '用于你已在服用的补充剂',
     'vegan.title': '我的纯素/素食补充剂清单',
-    'vipassana.citation.0.finding': '47 项随机试验：正念冥想计划中等程度改善焦虑、抑郁和疼痛。',
     'vipassana.description':
         '传统静默冥想，早晚各 45 分钟，无音频引导，纯粹观察身体感觉。Vipassana 意为“如实看见”。',
     'vipassana.duration': '持续进行（45 分钟 × 2）',
-    'vipassana.evidence.caveat':
-        '证据主要针对正念 / MBSR，传统密集 10 天 Vipassana 静修的直接研究较少。密集形式曾报告罕见严重不良事件。',
     'vipassana.item.0.detail': '静坐 45 分钟',
     'vipassana.item.0.name': '早晨 06:00',
     'vipassana.item.1.detail': '静坐 45 分钟',
@@ -29664,6 +28544,8 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'vipassana.item.2.detail': '系统扫描身体',
     'vipassana.item.2.name': '单一任务',
     'vipassana.item.2.note': '从头到脚，再从脚到头，不评判地观察。',
+    'vipassana.item.3.detail': '密集形式曾报告罕见严重不良事件。',
+    'vipassana.item.3.name': '注意',
     'vipassana.rationale': '传统上座部佛教技巧，可通过 10 天静修学习，日常练习面向所有人。培养平等心，减少反应性、增强韧性。',
     'vipassana.subtitle': 'S.N. Goenka · 每天两次，每次 45 分钟',
     'vipassana.title': '传统 Vipassana 内观',
@@ -29707,7 +28589,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'whole_life.title': '全生活目标——8 大领域',
     'wim_hof.citation.0.finding':
         '11 项研究荟萃分析：≤15°C 冷水暴露在第 12 小时显著减轻压力（SMD -1.00）。',
-    'wim_hof.description': '30–40 次快速深呼吸 → 完全呼气 → 屏息至想吸气。3–4 轮，用于免疫、耐寒和精力。',
+    'wim_hof.description': '30–40 次快速深呼吸 → 完全呼气 → 屏息至想吸气。3–4 轮。',
     'wim_hof.duration': '10–15 分钟',
     'wim_hof.evidence.caveat':
         '证据限于少数随机试验和小样本（B 级）；11 项中仅 1 项有女性。减压并非立即出现，约 12 小时后才明显。',
@@ -29724,8 +28606,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'wim_hof.item.2.note': '达到极限时深吸一口，屏息 15 秒。',
     'wim_hof.item.3.detail': '相同方案',
     'wim_hof.item.3.name': '第 2–4 轮',
-    'wim_hof.rationale':
-        '荷兰临床研究显示免疫反应调节（Kox et al. PNAS 2014）。可控压力促进韧性。仅躺床或坐着做，严禁在水中或驾驶时进行。',
+    'wim_hof.rationale': '可控压力促进韧性。仅躺床或坐着做，严禁在水中或驾驶时进行。',
     'wim_hof.subtitle': '过度换气 + 屏息',
     'wim_hof.title': 'Wim Hof 方法',
     'winter_prep.description': '10 月末至 11 月初进行检查，不要忘记防冻液、电池、轮胎和雨刷。',
@@ -29770,8 +28651,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
         'You Need A Budget（YNAB）的理念：为每个类别设定用途，可能有助于控制支出。仍可能出现意外开支。',
     'zero_based.subtitle': 'YNAB · 每一元都有任务',
     'zero_based.title': '零基预算',
-    'zone2_cardio.citation.0.finding': '15 项队列（n=47,471）：规律中等强度有氧显著降低心血管死亡率。',
-    'zone2_cardio.citation.1.finding': '167 个来源综述：益处来自一般有氧运动，不支持“二区”标签对线粒体最优。',
+    'zone2_cardio.citation.0.finding': '167 个来源综述：益处来自一般有氧运动，不支持“二区”标签对线粒体最优。',
     'zone2_cardio.description':
         '每周 3–5 天，以能交谈的配速（最大心率 60–70%）快走、骑车或轻跑 45–90 分钟，目标每周共 180–240 分钟。',
     'zone2_cardio.duration': '每周 180–240 分钟',

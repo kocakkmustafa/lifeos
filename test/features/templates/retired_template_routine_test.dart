@@ -20,6 +20,8 @@ const _retiredIds = [
   'probiotic_gut_brain',
   'period_omega3',
   'period_heat_therapy',
+  'perimenopause_cbti',
+  'pms_aerobic',
 ];
 
 /// The 'period_ginger' template as it was written before L2-197-R1.

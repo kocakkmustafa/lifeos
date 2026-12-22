@@ -27,7 +27,7 @@ class MindfulnessTemplates {
   static final _boxBreathing = const PresetTemplate(
     id: 'box_breathing',
     title: 'Box Breathing (4-4-4-4)',
-    subtitle: 'Navy SEAL · Anksiyete kontrolü',
+    subtitle: 'Navy SEAL · dört eşit adım',
     description:
         '4 sn nefes al, 4 sn tut, 4 sn ver, 4 sn boş tut. 5-10 dakika '
         'tekrarla. Stres anlarında, sunum öncesi, uyku öncesi.',
@@ -70,11 +70,9 @@ class MindfulnessTemplates {
     subtitle: 'Uyku başlatıcı · 60 saniye',
     description:
         '4 sn nefes al, 7 sn tut, 8 sn ver. 4 tekrar = 1 set. Yatakta '
-        'uyumadan önce. Dr. Andrew Weil "anksiyete için doğal trankilizan".',
+        'uyumadan önce.',
     rationale:
-        '8 sn nefes verme parasempatik baskınlaşmayı tetikler. Uzun nefes '
-        'vermenin CO2 yumuşak artışı uyku başlangıcını hızlandırır. '
-        'Çoğu kişide ilk seansta etkili.',
+        '8 sn nefes verme parasempatik baskınlaşmayı tetikler.',
     icon: Icons.bedtime_outlined,
     domain: TemplateDomain.breathing,
     difficulty: TemplateDifficulty.beginner,
@@ -110,11 +108,10 @@ class MindfulnessTemplates {
     subtitle: 'Hiperventilasyon + nefes tutma',
     description:
         '30-40 derin hızlı nefes → tüm nefesi ver → tut (nefes açlığına '
-        'kadar). 3-4 tur. Bağışıklık + soğuk toleransı + enerji.',
+        'kadar). 3-4 tur.',
     rationale:
-        'Hollanda klinik çalışmaları: bağışıklık tepkisi modülasyonu (Kox '
-        'et al. PNAS 2014). Kontrollü stres → resilience. Sadece yatakta/'
-        'oturarak yap — suda/araba kullanırken YASAK.',
+        'Kontrollü stres → resilience. Sadece yatakta/oturarak yap — '
+        'suda/araba kullanırken YASAK.',
     icon: Icons.air_outlined,
     domain: TemplateDomain.breathing,
     difficulty: TemplateDifficulty.intermediate,
@@ -213,9 +210,8 @@ class MindfulnessTemplates {
         '5.5 sn nefes al, 5.5 sn nefes ver. Dakikada 5.5 nefes. 5-20 dk '
         'her gün. Heart Rate Variability\'yi maksimize eder.',
     rationale:
-        'Stephen Elliott araştırması: dakikada 5-6 nefes optimum vagal tonu. '
-        'HRV biofeedback kliniklerinin temel protokolü. Anksiyete, '
-        'depresyon, hipertansiyon için kanıtlı.',
+        'Stephen Elliott araştırması: dakikada 5-6 nefes optimum vagal '
+        'tonu.',
     icon: Icons.favorite_border_outlined,
     domain: TemplateDomain.breathing,
     difficulty: TemplateDifficulty.beginner,
@@ -286,14 +282,6 @@ class MindfulnessTemplates {
       level: EvidenceLevel.metaAnalysis,
       citations: [
         Citation(
-          source:
-              'Pan X et al. (2024) — Evidence-Based Compl. & Alt. Medicine',
-          level: EvidenceLevel.metaAnalysis,
-          finding:
-              '29 RKÇ: MBSR anksiyete (SMD -0.29), depresyon (-0.32) ve algılanan stresi (-0.41) azaltır.',
-          url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC10898947/',
-        ),
-        Citation(
           source: 'Koncz A et al. (2020) — Health Psychology Review',
           level: EvidenceLevel.metaAnalysis,
           finding:
@@ -332,21 +320,6 @@ class MindfulnessTemplates {
     difficulty: TemplateDifficulty.advanced,
     duration: 'Sürekli (45 dk × 2)',
     metadata: {'tradition': 'Theravada', 'lineage': 'Goenka'},
-    evidence: EvidenceCard(
-      level: EvidenceLevel.preliminary,
-      citations: [
-        Citation(
-          source: 'Goyal M et al. (2014) — JAMA Internal Medicine',
-          level: EvidenceLevel.metaAnalysis,
-          finding:
-              '47 RKÇ: farkındalık meditasyon programları anksiyete, depresyon ve ağrıda orta düzey iyileşme sağlar.',
-          url:
-              'https://jamanetwork.com/journals/jamainternalmedicine/fullarticle/1809754',
-        ),
-      ],
-      caveat:
-          'Kanıt çoğunlukla farkındalık/MBSR programlarına aittir; geleneksel yoğun (10 günlük) Vipassana inzivaları doğrudan daha az çalışılmıştır. Yoğun formatlarda nadir ciddi advers olaylar bildirilmiştir.',
-    ),
     items: [
       TemplateItem(name: 'Sabah 06:00', detail: '45 dk oturuş'),
       TemplateItem(name: 'Akşam 19:00', detail: '45 dk oturuş'),
@@ -354,6 +327,11 @@ class MindfulnessTemplates {
         name: 'Tek görev',
         detail: 'Vücudu sistematik tarama',
         note: 'Tepeden tırnağa, tırnaktan tepeye, yargısız gözlem.',
+      ),
+      TemplateItem(
+        name: 'Dikkat',
+        detail:
+            'Yoğun formatlarda nadir ciddi advers olaylar bildirilmiştir.',
       ),
     ],
   );
@@ -368,8 +346,8 @@ class MindfulnessTemplates {
         'kişilere, sonra tüm varlıklara.',
     rationale:
         'Barbara Fredrickson Loving-Kindness Lab: 7 hafta pratik → pozitif '
-        'duygular %32 artış, vagal ton iyileşmesi, sosyal bağlılık güçlenmesi. '
-        'Depresyon için klinik ek protokol.',
+        'duygular %32 artış, vagal ton iyileşmesi, sosyal bağlılık '
+        'güçlenmesi.',
     icon: Icons.favorite_outline,
     domain: TemplateDomain.meditation,
     difficulty: TemplateDifficulty.intermediate,
@@ -410,9 +388,7 @@ class MindfulnessTemplates {
         '20-45 dk yatarak. Tepeden tırnağa sistematik dikkat. Uyku için '
         'mükemmel, gergin kasları çözer.',
     rationale:
-        'MBSR (Mindfulness-Based Stress Reduction) ana tekniği. Jon '
-        'Kabat-Zinn klinik çalışmaları: kronik ağrı, anksiyete, uyku '
-        'bozuklukları için kanıtlı.',
+        'MBSR (Mindfulness-Based Stress Reduction) ana tekniği.',
     icon: Icons.airline_seat_recline_normal_outlined,
     domain: TemplateDomain.meditation,
     difficulty: TemplateDifficulty.beginner,
@@ -460,16 +436,8 @@ class MindfulnessTemplates {
     duration: '10 dk',
     metadata: {'timeOfDay': 'morning'},
     evidence: EvidenceCard(
-      level: EvidenceLevel.metaAnalysis,
+      level: EvidenceLevel.cohort,
       citations: [
-        Citation(
-          source: 'Goyal M et al. (2014) — JAMA Internal Medicine',
-          level: EvidenceLevel.metaAnalysis,
-          finding:
-              '47 RKÇ (n=3.515): farkındalık programları anksiyete (SMD 0.38), depresyon (0.30) ve ağrıyı (0.33) iyileştirir.',
-          url:
-              'https://jamanetwork.com/journals/jamainternalmedicine/fullarticle/1809754',
-        ),
         Citation(
           source:
               'Bowles NL et al. (2025) — Applied Psychology: Health & Well-Being',
@@ -508,23 +476,15 @@ class MindfulnessTemplates {
         '"akşam yemeğinde annemin gülüşü". Detay = duygu yoğunluğu.',
     rationale:
         'Sonja Lyubomirsky (How of Happiness): 6 hafta pratik → mutluluk '
-        '%25 artış. Robert Emmons UC Davis çalışmaları: depresyon ve '
-        'anksiyetede klinik düşüş.',
+        '%25 artış.',
     icon: Icons.favorite_outline,
     domain: TemplateDomain.gratitude,
     difficulty: TemplateDifficulty.beginner,
     duration: '5 dk/gece',
     metadata: {'evidenceLevel': 'A'},
     evidence: EvidenceCard(
-      level: EvidenceLevel.systematicReview,
+      level: EvidenceLevel.rct,
       citations: [
-        Citation(
-          source: 'Komase Y et al. (2021) — Journal of Occupational Health',
-          level: EvidenceLevel.systematicReview,
-          finding:
-              '9 RKÇ: 6+ seanslık şükran pratiği stres ve depresyon belirtilerini azaltır (4 seans altında etki yok).',
-          url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC8582291/',
-        ),
         Citation(
           source:
               'Emmons RA, McCullough ME (2003) — J. of Personality & Social Psych.',
@@ -578,14 +538,6 @@ class MindfulnessTemplates {
       level: EvidenceLevel.metaAnalysis,
       citations: [
         Citation(
-          source: 'Pavlacic JM et al. (2019) — Review of General Psychology',
-          level: EvidenceLevel.metaAnalysis,
-          finding:
-              'Ekspresif yazma travma/PTSD örneklerinde orta-büyük etki; genel popülasyonda küçük.',
-          url:
-              'https://consensus.app/papers/details/3faa18f94fd153fea77112f4c0fd08de/',
-        ),
-        Citation(
           source: 'Mogk C et al. (2006) — GMS Psycho-Social Medicine',
           level: EvidenceLevel.metaAnalysis,
           finding:
@@ -594,7 +546,7 @@ class MindfulnessTemplates {
         ),
       ],
       caveat:
-          'Sağlıklı bireylerde etki zayıf ve tutarsız; asıl fayda kronik stres / travma sonrası bağlamında. İlk 1-2 günde geçici duygusal rahatsızlık normaldir.',
+          'İlk 1-2 günde geçici duygusal rahatsızlık normaldir.',
       safety:
           'Aktif PTSD, ağır depresyon veya devam eden travmada klinisyen gözetiminde yapılmalıdır.',
     ),
@@ -627,9 +579,8 @@ class MindfulnessTemplates {
         'Marcus Aurelius\'un Meditations\'tan: Bugün ne kötü yaptım? Ne '
         'iyi? Yarın için ne öğrendim? 10 dk yazılı veya zihinden.',
     rationale:
-        'Stoacılar 2000 yıldır kullanıyor. Modern CBT (Cognitive Behavioral '
-        'Therapy) bu pratikten doğdu. Düşünce-davranış farkındalığı için '
-        'altın standart.',
+        'Stoacılar 2000 yıldır kullanıyor. Düşünce-davranış farkındalığı '
+        'için altın standart.',
     icon: Icons.brightness_3_outlined,
     domain: TemplateDomain.gratitude,
     difficulty: TemplateDifficulty.intermediate,
@@ -647,7 +598,8 @@ class MindfulnessTemplates {
         ),
       ],
       caveat:
-          'Dahil edilen çalışmaların kalitesi düşük-orta ve çoğu üniversite örneklemi; kalıcı etki için düzenli tekrar gerekir. Modern bilişsel davranışçı terapi (BDT) bu yansıtma pratiğinden esinlenmiştir.',
+          'Dahil edilen çalışmaların kalitesi düşük-orta ve çoğu üniversite '
+          'örneklemi; kalıcı etki için düzenli tekrar gerekir.',
     ),
     items: [
       TemplateItem(
