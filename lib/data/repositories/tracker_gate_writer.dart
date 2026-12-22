@@ -4,7 +4,9 @@
 /// yürütücü `TrackerEntryGateWriter.executor`; kapı yokken eski doğrudan yol
 /// `HiveService.writeTracker(s)`; kapı bağlıyken rejected/ham istisna ya da
 /// günlüğe hiç yazılmadan failed → plandaki kapsama doğrudan yazım, günlüğe
-/// yazılmış rolledBack/failed → StateError). Değer olduğu gibi yazılır.
+/// yazılmış rolledBack/failed → StateError). Değer olduğu gibi yazılır; yalnız
+/// güncellemenin damgası saklı sürümden sonraya alınır
+/// ([TrackerEntryGateWriter.laterThanStored]).
 ///
 /// Toplu yazım (`writeAll`) kapı bağlıyken tek Hive putAll DEĞİL, kayıt başına
 /// ayrı tek adımlı commit'tir (WriteGate.planHive tek adımlıdır). Süreç
@@ -28,9 +30,21 @@ abstract final class TrackerGateWriter {
     required WriteOp op,
   }) async {
     final ex = TrackerEntryGateWriter.executor;
-    if (ex == null) return HiveService.writeTracker(id, data);
-    return _commit(ex, HiveService.currentScope(), id, data, op);
+    final scope = HiveService.currentScope();
+    if (ex == null) {
+      return HiveService.writeTracker(id, _edited(scope, id, data, op));
+    }
+    return _commit(ex, scope, id, data, op);
   }
+
+  static Map<String, dynamic> _edited(
+    String scope,
+    String id,
+    Map<String, dynamic> data,
+    WriteOp op,
+  ) => op == WriteOp.update
+      ? TrackerEntryGateWriter.laterThanStored(_box, scope, id, data)
+      : data;
 
   /// Çok kayıtlı yazım. Kapı yokken eski tek toplu yol; kapı bağlıyken kayıtlar
   /// SIRAYLA ayrı commit edilir (op: [existingIds] içindeyse update, değilse
@@ -41,17 +55,18 @@ abstract final class TrackerGateWriter {
     void Function()? beforeEach,
   }) async {
     final ex = TrackerEntryGateWriter.executor;
-    if (ex == null) return HiveService.writeTrackers(records);
     final scope = HiveService.currentScope();
+    WriteOp opOf(String id) =>
+        existingIds.contains(id) ? WriteOp.update : WriteOp.create;
+    if (ex == null) {
+      return HiveService.writeTrackers({
+        for (final e in records.entries)
+          e.key: _edited(scope, e.key, e.value, opOf(e.key)),
+      });
+    }
     for (final e in records.entries) {
       beforeEach?.call();
-      await _commit(
-        ex,
-        scope,
-        e.key,
-        e.value,
-        existingIds.contains(e.key) ? WriteOp.update : WriteOp.create,
-      );
+      await _commit(ex, scope, e.key, e.value, opOf(e.key));
     }
   }
 
@@ -63,12 +78,14 @@ abstract final class TrackerGateWriter {
     WriteOp op,
   ) {
     // Doğrudan yol PLANDAKİ kapsama yazar (girdi yazıcısıyla aynı).
+    Map<String, dynamic> edited() => _edited(scope, id, data, op);
     Future<void> direct() =>
-        HiveService.putTrackerRecordInScope(_box, scope, id, data);
+        HiveService.putTrackerRecordInScope(_box, scope, id, edited());
     if (HiveService.isPermanentlyErased(id)) {
       throw StateError('Record was permanently erased');
     }
-    final updatedAt = data['updatedAtEpochMs'];
+    final stored = edited();
+    final updatedAt = stored['updatedAtEpochMs'];
     return TrackerEntryGateWriter.commitRecord(
       ex,
       box: _box,
@@ -76,10 +93,11 @@ abstract final class TrackerGateWriter {
       label: 'tracker',
       scope: scope,
       id: id,
-      stored: data,
+      stored: stored,
       op: op,
       occurredAt: updatedAt is int ? updatedAt : null,
       direct: direct,
+      freshStored: edited,
     );
   }
 }
