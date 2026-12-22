@@ -207,16 +207,32 @@ fn undefined_symbols(library: &Path) -> Vec<String> {
         .collect()
 }
 
+/// Gönderilen profille (release) ana makine kitaplığı. `cargo test` cdylib derlemez; burada derlenir.
+fn build_host_library() -> PathBuf {
+    let target = Path::new(env!("CARGO_TARGET_TMPDIR")).parent().unwrap();
+    let out = Command::new(std::env::var("CARGO").unwrap())
+        .args(["build", "--locked", "--release", "--lib", "--target-dir"])
+        .arg(target)
+        .current_dir(env!("CARGO_MANIFEST_DIR"))
+        .output()
+        .unwrap();
+    assert!(
+        out.status.success(),
+        "kitaplık derlenmedi: {}",
+        String::from_utf8_lossy(&out.stderr)
+    );
+    target.join("release").join(format!(
+        "{}lifeos_rust{}",
+        std::env::consts::DLL_PREFIX,
+        std::env::consts::DLL_SUFFIX
+    ))
+}
+
 /// Ana makine kitaplığı her koşuda denetlenir. iOS/Android ikilileri için yolları ver:
 /// `LIFEOS_RUST_LIBS=a.so:b.dylib cargo test --locked --test gate`.
 #[test]
 fn library_imports_no_forbidden_symbol() {
-    // Cargo, bu testten önce cdylib'i testin yanına (target/<profil>/deps) derler.
-    let host = std::env::current_exe().unwrap().with_file_name(format!(
-        "{}lifeos_rust{}",
-        std::env::consts::DLL_PREFIX,
-        std::env::consts::DLL_SUFFIX
-    ));
+    let host = build_host_library();
     let extra = std::env::var_os("LIFEOS_RUST_LIBS").unwrap_or_default();
     let libraries: Vec<PathBuf> = std::iter::once(host)
         .chain(std::env::split_paths(&extra).filter(|p| !p.as_os_str().is_empty()))
