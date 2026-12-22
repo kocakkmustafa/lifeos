@@ -12,6 +12,7 @@ import 'package:lifeos/core/export/export_finance_scope.dart';
 import 'package:lifeos/core/security/encrypted_box_opener.dart';
 import 'package:lifeos/core/services/scope_service.dart';
 import 'package:lifeos/core/storage/backup_lifecycle.dart';
+import 'package:lifeos/core/storage/bloodwork_entry_store.dart';
 import 'package:lifeos/core/storage/capture_erase_intents.dart';
 import 'package:lifeos/core/storage/guest_data_claim.dart';
 import 'package:lifeos/core/storage/hive_service.dart';
@@ -642,7 +643,8 @@ class FullExportService {
       // kapsamsız, misafir ve başka hesap kaydı dökülmez.
       if (HiveService.allAccountScopedBoxNames.contains(name) &&
           !key.toString().startsWith('$accountScope::') &&
-          !_isOwnLegacyMemoryFact(name, key, box.get(key), accountScope)) {
+          !_isOwnLegacyMemoryFact(name, key, box.get(key), accountScope) &&
+          !BloodworkEntryStore.isOwnLegacy(name, key, accountScope)) {
         excluded++;
         continue;
       }
