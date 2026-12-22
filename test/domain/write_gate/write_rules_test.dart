@@ -21,7 +21,7 @@ void main() {
 
   test('number of examples is fixed and every answer occurs', () {
     expect(writes, hasLength(45));
-    expect(undos, hasLength(49));
+    expect(undos, hasLength(52));
     Set<Object?> seen(String key) => {
       for (final v in [...writes, ...undos]) (v['expected']! as Json)[key],
     };

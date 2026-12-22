@@ -5,8 +5,12 @@
 //! yazılır; yanıt gelmezse aynı istek aynı işlem kimliğiyle yeniden sorulur. Bu kurallarla tekrar,
 //! zaman aşımı ve araya giren değişiklik aynı güvenli sonuca varır.
 //!
-//! Silinen kaydın satırı silindi işareti ve sürümüyle kalır; yalnız kalıcı silme onu kaldırır ve o
-//! kayıt kimliği bir daha kullanılmaz. Böylece bir kimliğin sürümü hiç baştan başlamaz.
+//! Buradan görülemeyen, çağıranın sağladığı üç şey:
+//! - Saklanan her değişiklik sürümü artırır; geri sarma, yedekten dönüş, içe aktarma ve eşitleme de.
+//!   Eski bir sürüm numarası geri yazılmaz.
+//! - Silinen kaydın satırı silindi işareti ve sürümüyle kalır. Yalnız kalıcı silme onu kaldırır; o
+//!   kimliğin kullanıldığı bilinir ve onun için hiçbir istek, tekrarı bile, buraya sorulmaz.
+//! - Yarım kalmış işlem, aynı kayda başka bir yazımdan önce kapatılır.
 //!
 //! Dart eşi: `lib/domain/write_gate/write_rules.dart`; ortak örnekler
 //! `test/fixtures/write_rules/vectors.json`.

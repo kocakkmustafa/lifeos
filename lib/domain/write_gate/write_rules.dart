@@ -7,9 +7,13 @@
 /// the same request is asked again under the same operation id. A repeat, a
 /// timeout and a change in between then end in the same safe result.
 ///
-/// A deleted record keeps its row with the deletion mark and its version; only
-/// permanent deletion removes it, and that record id is never used again. So
-/// the versions of an id never start again.
+/// What the caller must guarantee, because it cannot be seen here:
+/// - Every stored change raises the version, also a rollback, a restored
+///   backup, an import and sync. No older version number is written back.
+/// - A deleted record keeps its row with the deletion mark and its version.
+///   Only permanent deletion removes it; that id stays known as used, and no
+///   request for it, not even a repeated one, is asked here again.
+/// - An unfinished operation is recovered before any other write to its record.
 ///
 /// Rust twin: `rust/crate/src/write_rules.rs` (bridge: `writeDecide`,
 /// `undoDecide`). Both pass `test/fixtures/write_rules/vectors.json`. Not yet

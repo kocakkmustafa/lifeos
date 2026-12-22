@@ -95,7 +95,7 @@ fn shared_examples() {
     let doc: Value = serde_json::from_str(VECTORS_JSON).unwrap();
     let writes = doc["writes"].as_array().unwrap();
     let undos = doc["undos"].as_array().unwrap();
-    assert_eq!((writes.len(), undos.len()), (45, 49));
+    assert_eq!((writes.len(), undos.len()), (45, 52));
     for v in writes {
         let a = &v["ask"];
         let ask = WriteAsk {
@@ -289,7 +289,7 @@ proptest! {
     #![proptest_config(ProptestConfig::with_cases(512))]
 
     /// Her istek 1-3 kez, en sonda bir kez daha sorulur (yanıt kaybolmuş gibi). Tekrar hiçbir şeyi
-    /// değiştirmez; eski kaydı gören istek yazmaz; geri alma tam önceki değere döner.
+    /// değiştirmez; yalnız şimdiki kaydı gören istek yazar; geri alma tam önceki değere döner.
     #[test]
     fn repeats_timeouts_and_changes_are_safe(
         steps in prop::collection::vec((arb_step(), 0usize..3), 1..25),
@@ -321,7 +321,21 @@ proptest! {
                 Step::Delete(_) => s.write(&id, RecordOp::Delete, 0, Some(looked_at.0)),
                 Step::Undo(_) => s.undo(&id, target.as_ref().unwrap()),
             };
+            // Yazması gereken istek yazar, başkası yazmaz.
+            let now = before.row.as_ref().map(|(r, _)| r);
+            let expected = match step {
+                Step::Create(_) => now.is_none(),
+                Step::Update(..) | Step::Delete(_) => {
+                    now.is_some_and(|r| !r.deleted && r.revision == looked_at.0)
+                }
+                Step::Undo(_) => before.journal.get(undoes.as_ref().unwrap()).is_some_and(|(f, _)| {
+                    !f.undone
+                        && !f.content_key.starts_with("undo:")
+                        && now.is_some_and(|r| r.revision == f.revision)
+                }),
+            };
             let first = ask(&mut s);
+            prop_assert_eq!(first.verdict == WriteVerdict::Apply, expected);
             let after = s.clone();
             match first.verdict {
                 WriteVerdict::Apply => {
