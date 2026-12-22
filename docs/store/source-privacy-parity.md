@@ -5,6 +5,8 @@ policy, a legal conclusion or a final signed-binary privacy receipt. The final
 privacy gate remains OPEN. The April policy and June form table are explicitly
 historical; their blanket statements are not current release inputs.
 
+Draft store claims checked against source: [claims-draft-2.0.md](claims-draft-2.0.md).
+
 | Active surface / fact | Source to verify | Boundary for release |
 | --- | --- | --- |
 | About your data and settings subtitle: optional sync, online AI, external data and diagnostics can involve service providers | `lib/features/privacy/privacy_data_screen.dart`; `lib/features/settings/settings_screen.dart`; EN/TR `privacyYourDataBody3`, `settingsRowPrivacySub` | No universal no-sharing statement. Each connection/approval has its own scope. |
