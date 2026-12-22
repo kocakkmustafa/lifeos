@@ -31,6 +31,7 @@ import 'package:lifeos/core/services/supabase_service.dart';
 import 'package:lifeos/core/services/sync_service.dart';
 import 'package:lifeos/core/services/performance_logger.dart';
 import 'package:lifeos/core/error/error_handler.dart';
+import 'package:lifeos/core/rust/rust_core.dart';
 import 'package:lifeos/core/utils/startup_tracker.dart';
 import 'package:lifeos/app/di/consent_providers.dart';
 import 'package:lifeos/core/privacy/consent_providers.dart';
@@ -282,6 +283,14 @@ Future<void> main() async {
             child: const LifeOSApp(),
           ),
         ),
+      ),
+    );
+
+    // LIFE-204: after the first frame, so that loading costs the start nothing.
+    // start() never throws; without the library the Dart code stays in use.
+    unawaited(
+      WidgetsBinding.instance.waitUntilFirstFrameRasterized.then(
+        (_) => container.read(rustCoreProvider).start(),
       ),
     );
   }

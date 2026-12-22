@@ -26,8 +26,17 @@ Map<String, String> _androidPageSizeEnv(CodeConfig config) {
   };
 }
 
+/// Kitaplık yalnız telefona giden pakete derlenir. Ana makine derlemesini kök paket ister
+/// (`hooks: user_defines: lifeos_rust: host_library: true`; `rust/pubspec.yaml` ister, uygulama
+/// istemez): böylece uygulamanın `flutter test` ve macOS koşuları Rust araç zinciri gerektirmez.
+bool _wanted(BuildInput input) =>
+    input.config.buildCodeAssets &&
+    (const [OS.android, OS.iOS].contains(input.config.code.targetOS) ||
+        input.userDefines['host_library'] == true);
+
 void main(List<String> args) async {
   await build(args, (input, output) async {
+    if (!_wanted(input)) return;
     await FlutterRustBridgeNativeAssetsBuilder(
       cratePath: 'crate',
       extraCargoEnvironmentVariables: _androidPageSizeEnv(input.config.code),

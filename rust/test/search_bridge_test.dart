@@ -4,8 +4,6 @@
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart'
-    show ExternalLibrary;
 import 'package:lifeos_rust/lifeos_rust.dart';
 import 'package:test/test.dart';
 
