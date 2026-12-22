@@ -49,6 +49,8 @@ Tabloda olmayan her test dosyası uzakta 1, yerelde 1 kez koşmalıdır.
 | `integration_test/*_test.dart` | 0 | 0 | Cihaz ya da simülatör ister; elle koşulur. |
 | `tool/test_ai_gateway_sql.py` | 0 | 0 | Elle: tek kullanımlık PostgreSQL (`--pg-bin`, `--migration`) ister. |
 | `supabase/drafts/*_contract.sql` | 0 | 0 | Taslak; uygulanmamış göçün sözleşmesi. |
+| `ios/RunnerTests/RunnerTests.swift` | 0 | 0 | Boş Xcode şablonu; hiçbir iş koşmaz. |
+| `macos/RunnerTests/RunnerTests.swift` | 0 | 0 | Boş Xcode şablonu; hiçbir iş koşmaz. |
 
 ### Koşulla atlanan vakalar
 

@@ -50,7 +50,20 @@ def bare(cell):
     return cell.strip('`')
 
 
+IF_FALSE = r'if:\s*(false|\$\{\{\s*false\s*\}\})\s*(#.*)?$'
+
+
+def live(job):
+    """İşin gerçekten koşan metni: `if: false` iş boştur, `if: false` adım atılır."""
+    if re.search(r'^    ' + IF_FALSE, job, re.M):
+        return ''
+    head, *steps = re.split(r'^(?=      - )', job, flags=re.M)
+    off = re.compile(r'^(      - |        )' + IF_FALSE, re.M)
+    return head + ''.join(s for s in steps if not off.search(s))
+
+
 def job_blocks(text):
+    text = '\n'.join(code(text)) + '\n'
     body = text.split('\njobs:\n', 1)[1]
     parts = re.split(r'^  ([A-Za-z0-9_-]+):\s*$', body, flags=re.M)
     return dict(zip(parts[1::2], parts[2::2]))
@@ -63,7 +76,8 @@ ci_local = read('tool/ci_local.sh')
 local_files = ['tool/ci_local.sh', 'tool/ci_local_extra.sh', 'tool/ci_local_test.sh'] + sorted(
     str(p.relative_to(ROOT)) for p in (ROOT / 'tool/ci_local.d').glob('*.sh'))
 local_lines = [l for f in local_files for l in code(read(f))]
-remote_lines = [l for t in workflows.values() for l in code(t)]
+live_jobs = {name: {j: live(b) for j, b in job_blocks(t).items()} for name, t in workflows.items()}
+remote_lines = [l for blocks in live_jobs.values() for b in blocks.values() for l in b.splitlines()]
 
 # ── 1. iş haritası ──────────────────────────────────────────────────────────
 known = set(re.search(r'^KNOWN_STEPS=" (.*) "$', ci_local, re.M).group(1).split())
@@ -98,7 +112,7 @@ for script in sorted(referenced(remote_lines) - referenced(local_lines) - REPORT
 
 # ── 2. test dosyaları ───────────────────────────────────────────────────────
 PATTERNS = ('*_test.dart', '*_test.ts', '*_test.py', 'test_*.py', 'test_*.sh',
-            '*.test.mjs', '*.test.js', '*.test.ts', '*_contract.sql')
+            '*.test.mjs', '*.test.js', '*.test.ts', '*_contract.sql', '*Tests.swift')
 files = []
 for base, dirs, names in os.walk(ROOT):
     dirs[:] = [d for d in dirs if d not in SKIP_DIRS and not d.startswith('.')]
@@ -110,14 +124,20 @@ for base, dirs, names in os.walk(ROOT):
 files.sort()
 
 # Parçalar: iş akışının kendi find satırı ve awk programı.
-ci = job_blocks(workflows['ci.yml'])
+ci = live_jobs['ci.yml']
+test_job = ci.get('test', '')
 dart = sorted(f for f in files if f.startswith('test/') and f.endswith('_test.dart'))
 shards = {f: 0 for f in dart}
 FIND = "find test -name '*_test.dart' -xtype f | LC_ALL=C sort > all_tests.txt"
-awk = re.search(r"awk -v n=\"\$SHARD_TOTAL\" -v i=\"\$\(\(SHARD - 1\)\)\" '([^']+)' all_tests\.txt", ci['test'])
-matrix = re.search(r'shard:\s*\[([0-9,\s]+)\]', ci['test'])
-if FIND not in ci['test'] or not awk or not matrix or 'SHARD_TOTAL: ${{ strategy.job-total }}' not in ci['test']:
-    errors.append('ci.yml test işi: parça bölme satırları tanınmıyor (sözleşmeyi güncelle)')
+awk = re.search(r"awk -v n=\"\$SHARD_TOTAL\" -v i=\"\$\(\(SHARD - 1\)\)\" '([^']+)' all_tests\.txt", test_job)
+matrix = re.search(r'shard:\s*\[([0-9,\s]+)\]', test_job)
+# Parça listesinin gerçekten koşulduğu satırlar harfi harfine; başka `flutter test` satırı olamaz.
+RUN = ['mapfile -t files < shard_tests.txt',
+       'flutter test --coverage --reporter compact "${files[@]}" 2>&1 | tee test.log']
+runs = [l.strip() for l in test_job.splitlines() if re.match(r'\s*(mapfile|flutter test)\b', l)]
+if FIND not in test_job or not awk or not matrix or runs != RUN \
+        or 'SHARD_TOTAL: ${{ strategy.job-total }}' not in test_job:
+    errors.append('ci.yml test işi: parça bölme ya da koşma satırları tanınmıyor (sözleşmeyi güncelle)')
 else:
     values = [int(v) for v in matrix.group(1).split(',')]
     for shard in values:
@@ -188,6 +208,9 @@ def count(f):
         return n * deno_remote, n * deno_local
     if re.fullmatch(r'supabase/tests/[^/]+\.sql', f):
         return step_calls('sql', remote_lines), step_calls('sql', local_lines)
+    if f.endswith('.swift'):
+        return tuple(sum(1 for l in ls if re.search(r'\bxcodebuild\b.*\btest\b', l))
+                     for ls in (remote_lines, local_lines))
     if f.startswith(('rust/test/', 'integration_test/')):
         pat = r'\bdart test\b' if f.startswith('rust/') else r'\bflutter (test|drive)\b.*integration_test'
         return tuple(sum(1 for l in ls if re.search(pat, l)) for ls in (remote_lines, local_lines))
@@ -211,7 +234,8 @@ for pattern, _, _ in rows:
         errors.append(f'sapma satırı hiçbir dosyayla eşleşmiyor: {pattern}')
 
 # ── 3. koşulla atlanan vakalar ──────────────────────────────────────────────
-SKIP_MARK = {'.dart': r'\bskip:|@Skip\b|markTestSkipped', '.ts': r'(?<![-\w])ignore:|\.ignore\('}
+SKIP_MARK = {'.dart': r'''\bskip:|@Skip\b|markTestSkipped|\bonPlatform\b|\btestOn:|@TestOn\((?!\s*['"]vm['"]\s*\))''',
+             '.ts': r'(?<![-\w])ignore:|\.ignore\('}
 skipping = {f for f in files
             if os.path.splitext(f)[1] in SKIP_MARK
             and re.search(SKIP_MARK[os.path.splitext(f)[1]], read(f))}
@@ -220,6 +244,13 @@ for f in sorted(skipping - listed):
     errors.append(f'atlanan vaka listede yok: {f}')
 for f in sorted(listed - skipping):
     errors.append(f'listede ama atlanan vakası yok: {f}')
+
+# Paket ayarı dosyayı ya da vakayı sessizce eleyemez.
+CONFIG_KEY = re.compile(r'(?:^|[{,])\s*(skip|test_on|on_os|on_platform|exclude_tags|include_tags|'
+                        r'paths|filename|names|plain_names)\s*:')
+for line in code(read('dart_test.yaml')):
+    for key in CONFIG_KEY.findall(line.split('#')[0]):
+        errors.append(f'dart_test.yaml testleri eleyen anahtar: {key}')
 
 for e in errors:
     print(f'FAIL - {e}')
