@@ -631,8 +631,13 @@ void main() {
         await _send(tester, 'su kaydını sil');
         expect(find.textContaining('hangisini'), findsOneWidget);
         await _send(tester, answer);
-        // Eski mesajlar yukarı kayıp çizilmez; görünen son söz sayılır.
-        expect(find.textContaining(unfinished), findsWidgets);
+        // Eski mesajlar yukarı kayıp çizilmeyebilir: sayı değil, bu cevabın
+        // ALTINDAKİ söz aranır.
+        double top(Finder f) => tester.getTopLeft(f.last).dy;
+        expect(
+          top(find.textContaining(unfinished)),
+          greaterThan(top(find.text(answer))),
+        );
         noDenial();
       });
     }
