@@ -82,8 +82,7 @@ class _Auth extends Fake implements AuthService {
   AuthUser? get currentUser =>
       const AuthUser(id: 'user-a', email: 'fake@example.com');
   @override
-  Future<void> deleteAccount({String? idempotencyKey}) async =>
-      deleted++;
+  Future<void> deleteAccount({String? idempotencyKey}) async => deleted++;
 }
 
 const _sentinel = 'ornek-profil-adi-123';
@@ -394,6 +393,16 @@ void main() {
     expect(shared.existsSync(), isFalse);
     expect(recording.existsSync(), isTrue);
     expect(picked.existsSync(), isTrue);
+  });
+
+  test('taşıma paketi öne gelince kalır (ekran hâlâ sunuyor), sonraki '
+      'açılışta gider', () async {
+    layout(TargetPlatform.android);
+    final package = old(cache, 'lifeos_tasima_cikti/paket.lxt');
+    await AppTempFiles.sweepShared();
+    expect(package.existsSync(), isTrue);
+    await AppTempFiles.sweepAtStart();
+    expect(package.existsSync(), isFalse);
   });
 
   group('silinemeyen girdi', () {

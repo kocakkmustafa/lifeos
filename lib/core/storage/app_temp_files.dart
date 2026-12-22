@@ -93,8 +93,12 @@ abstract final class AppTempFiles {
   static Future<void> sweepAtStart({DateTime? now}) =>
       _sweep(now ?? DateTime.now(), scratch: true);
 
+  /// Açık ekranın hâlâ sunduğu paket: ekran kapanırken kendisi siler, çökmeden
+  /// kalanı açılış temizler. Öne gelişteki temizlik dokunmaz.
+  static const String _heldByScreen = 'lifeos_tasima_cikti';
+
   /// Uygulama öne gelince: yalnız paylaşım kopyaları (süre kuralı aynı). Süren
-  /// bir seçim ya da kayda dokunmaz.
+  /// bir seçime, kayda ve [_heldByScreen] klasörüne dokunmaz.
   static Future<void> sweepShared({DateTime? now}) =>
       _sweep(now ?? DateTime.now(), scratch: false);
 
@@ -116,6 +120,7 @@ abstract final class AppTempFiles {
       for (final entity in _children(root)) {
         final name = p.basename(entity.path);
         final folder = entity is Directory;
+        if (!scratch && name == _heldByScreen) continue;
         if (_isShared(name, folder: folder)) {
           // Klasör yerinde kalır: eklenti o sırada içine yazıyor olabilir.
           final files = folder ? _children(entity) : [entity];

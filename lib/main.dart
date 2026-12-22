@@ -1,4 +1,3 @@
-import 'package:lifeos/app/set_aside_retirement.dart';
 import 'package:lifeos/core/localization/locale_preferences.dart';
 import 'package:lifeos/features/settings/appearance_preferences.dart';
 
@@ -418,7 +417,6 @@ Future<void> _rehydrateRoutineNotifications(ProviderContainer container) async {
         // v2 L9.2 — widget canlı kalsın: soğuk boot'ta bir kez ana ekran
         // widget'ını günceller (fire-and-forget, hatası burayı etkilemez).
         unawaited(container.read(homeWidgetServiceProvider).updateToday());
-        unawaited(retireSetAsideFolders(container));
         // YENİ-61c: silinen hafıza olgularının 30 günlük süresi (günde en çok
         // bir kez). Hive ancak açılış başarılı olunca açıktır; hata açılışı
         // düşürmez, sonraki açılışta yeniden denenir.
