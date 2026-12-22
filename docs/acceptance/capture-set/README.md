@@ -1,0 +1,35 @@
+# Capture acceptance set (L2-089)
+
+The blind set behind roadmap section 4.3: 14 languages, at least 300 examples each (100 text, 100 real voice, 50 selected image, 50 mixed or misleading), 4,200 in total, with source permission, two independent labels and no overlap with development.
+
+**Status: preparation only. No example has been collected.** L2-089 stays PART until people have written, recorded and labelled the set.
+
+| File | What it is |
+|---|---|
+| `LABELLING-GUIDE.md` | Rules for contributors and labellers |
+| `FOR-THE-FOUNDER.md` | People, hours, permission form, what can start now |
+| `example.schema.json` | One example (one JSON line) |
+| `templates/` | Synthetic example, permission register, empty development list |
+| `check_capture_set.py`, `test_check_capture_set.py` | Checker and its tests |
+
+## The data stays outside the repository
+
+A set that developers or coding assistants can read is not blind. Keep it in a private folder with named access only. Nothing from it is committed, pasted into a chat or sent to a model before its label is fixed.
+
+Run from this folder:
+
+```
+python3 check_capture_set.py <data folder> --init
+python3 check_capture_set.py <data folder> --development-list <dev.json>
+python3 -B -m unittest test_check_capture_set
+```
+
+`--init` creates `examples/<language>/<channel>.jsonl`, `media/<language>/` and `permissions.json`. `<dev.json>` lists the `person_ids` and `event_families` used in development (start from `templates/development-list.json`). Exit code: 0 complete, 1 violations, 2 no violation but incomplete.
+
+Examples marked `synthetic: true` are checked but never counted. Never clear that mark on a fixture.
+
+## What the checker does not prove
+
+- That a person really wrote, spoke or signed anything, or that two labellers worked apart.
+- That the development list is complete.
+- Near-duplicates by meaning or across languages: it compares character trigrams (similarity 0.8 or more, digit values ignored) with strings of at least 8 characters in `lib`, `test`, `integration_test`, the Rust sources and tests, and Supabase functions. Voice and image are compared through their transcript only.
