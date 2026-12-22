@@ -4,6 +4,7 @@
 #![allow(
     clippy::unwrap_used,
     clippy::panic,
+    clippy::indexing_slicing,
     clippy::disallowed_methods,
     clippy::disallowed_types
 )]
@@ -11,9 +12,15 @@
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
+/// Koşan crate'in kökü. `env!` değil: başka worktree'den kopyalanan sıcak `target` eski yolu taşır
+/// ve test yanlış ağacı denetler.
+fn crate_dir() -> PathBuf {
+    std::env::var_os("CARGO_MANIFEST_DIR").unwrap().into()
+}
+
 /// `rust/crate` altındaki (ya da ona göreli) dosya; yoksa test düşer.
 fn read(rel: &str) -> String {
-    let path = Path::new(env!("CARGO_MANIFEST_DIR")).join(rel);
+    let path = crate_dir().join(rel);
     std::fs::read_to_string(&path).unwrap_or_else(|e| panic!("{}: {e}", path.display()))
 }
 
@@ -209,11 +216,10 @@ fn undefined_symbols(library: &Path) -> Vec<String> {
 
 /// Gönderilen profille (release) ana makine kitaplığı. `cargo test` cdylib derlemez; burada derlenir.
 fn build_host_library() -> PathBuf {
-    let target = Path::new(env!("CARGO_TARGET_TMPDIR")).parent().unwrap();
     let out = Command::new(std::env::var("CARGO").unwrap())
-        .args(["build", "--locked", "--release", "--lib", "--target-dir"])
-        .arg(target)
-        .current_dir(env!("CARGO_MANIFEST_DIR"))
+        .args(["build", "--locked", "--release", "--lib"])
+        .arg("--message-format=json")
+        .current_dir(crate_dir())
         .output()
         .unwrap();
     assert!(
@@ -221,11 +227,20 @@ fn build_host_library() -> PathBuf {
         "kitaplık derlenmedi: {}",
         String::from_utf8_lossy(&out.stderr)
     );
-    target.join("release").join(format!(
-        "{}lifeos_rust{}",
-        std::env::consts::DLL_PREFIX,
-        std::env::consts::DLL_SUFFIX
-    ))
+    // Yolu cargo söyler; hedef dizin düzeni sürüme göre değişir.
+    String::from_utf8(out.stdout)
+        .unwrap()
+        .lines()
+        .filter_map(|line| serde_json::from_str::<serde_json::Value>(line).ok())
+        .filter(|message| message["target"]["name"] == "lifeos_rust")
+        .filter_map(|message| message["filenames"].as_array().cloned())
+        .flatten()
+        .filter_map(|file| file.as_str().map(PathBuf::from))
+        .find(|file| {
+            file.to_string_lossy()
+                .ends_with(std::env::consts::DLL_SUFFIX)
+        })
+        .unwrap_or_else(|| panic!("cargo kitaplık yolunu bildirmedi"))
 }
 
 /// Ana makine kitaplığı her koşuda denetlenir. iOS/Android ikilileri için yolları ver:
