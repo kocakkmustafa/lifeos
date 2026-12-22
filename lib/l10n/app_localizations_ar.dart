@@ -14146,7 +14146,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get xferDeviceBackupNotice =>
-      'لا تتضمن النسخة الاحتياطية الخاصة بهاتفك (iCloud أو Google) بيانات LifeOS. قبل تغيير الهاتف، أنشئ ملف نقل من هنا أو فعّل مزامنة الحساب. قد لا تنقل المزامنة كل شيء.';
+      'لا تتضمن النسخة الاحتياطية الخاصة بهاتفك (iCloud أو Google) بيانات LifeOS. قبل تغيير الهاتف، أنشئ ملف نقل من هنا. لا يتضمن هذا الملف سطور يوميات الامتنان بعد.';
 
   @override
   String xferBackupNotice(String feature) {

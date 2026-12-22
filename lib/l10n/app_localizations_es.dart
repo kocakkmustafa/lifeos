@@ -14255,7 +14255,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get xferDeviceBackupNotice =>
-      'La copia de seguridad de su teléfono (iCloud o Google) no incluye sus datos de LifeOS. Antes de cambiar de teléfono, cree aquí un archivo de traslado o active la sincronización de la cuenta. Es posible que la sincronización no lo traslade todo.';
+      'La copia de seguridad de su teléfono (iCloud o Google) no incluye sus datos de LifeOS. Antes de cambiar de teléfono, cree aquí un archivo de traslado. Las líneas del diario de gratitud aún no están en ese archivo.';
 
   @override
   String xferBackupNotice(String feature) {
@@ -30620,7 +30620,8 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
 
   @override
   String get xferDeviceBackupNotice =>
-      'La copia de seguridad de su teléfono (iCloud o Google) no incluye sus datos de LifeOS. Antes de cambiar de teléfono, cree aquí un archivo de traslado o active la sincronización de la cuenta. Es posible que la sincronización no lo traslade todo.';
+      'La copia de seguridad de su teléfono (iCloud o Google) no incluye sus datos de LifeOS. Antes de cambiar de teléfono, cree aquí un archivo de traslado. Las líneas del diario de gratitud aún no están en ese archivo.';
+
   @override
   String xferBackupNotice(String feature) {
     return 'Ya no se crean copias de seguridad nuevas en texto sin formato. Para respaldar o trasladar sus datos, use “$feature” en Configuración.';

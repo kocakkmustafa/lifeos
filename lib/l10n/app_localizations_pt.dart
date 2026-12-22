@@ -14235,7 +14235,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get xferDeviceBackupNotice =>
-      'O backup do seu celular (iCloud ou Google) não inclui seus dados do LifeOS. Antes de trocar de celular, crie aqui um arquivo de transferência ou ative a sincronização da conta. A sincronização pode não levar tudo.';
+      'O backup do seu celular (iCloud ou Google) não inclui seus dados do LifeOS. Antes de trocar de celular, crie aqui um arquivo de transferência. As linhas do diário de gratidão ainda não estão nesse arquivo.';
 
   @override
   String xferBackupNotice(String feature) {
@@ -30579,7 +30579,7 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String get xferDeviceBackupNotice =>
-      'O backup do seu celular (iCloud ou Google) não inclui seus dados do LifeOS. Antes de trocar de celular, crie aqui um arquivo de transferência ou ative a sincronização da conta. A sincronização pode não levar tudo.';
+      'O backup do seu celular (iCloud ou Google) não inclui seus dados do LifeOS. Antes de trocar de celular, crie aqui um arquivo de transferência. As linhas do diário de gratidão ainda não estão nesse arquivo.';
 
   @override
   String xferBackupNotice(String feature) {

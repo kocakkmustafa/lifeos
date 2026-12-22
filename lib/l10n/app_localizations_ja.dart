@@ -13730,7 +13730,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get xferDeviceBackupNotice =>
-      'スマートフォン本体のバックアップ（iCloud または Google）には、LifeOS のデータは含まれません。機種変更の前に、ここで移行ファイルを作成するか、アカウント同期をオンにしてください。同期ではすべてが移行されない場合があります。';
+      'スマートフォン本体のバックアップ（iCloud または Google）には、LifeOS のデータは含まれません。機種変更の前に、ここで移行ファイルを作成してください。感謝日記の内容は、まだこのファイルに含まれません。';
 
   @override
   String xferBackupNotice(String feature) {

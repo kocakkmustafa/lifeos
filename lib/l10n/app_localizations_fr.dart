@@ -14299,7 +14299,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get xferDeviceBackupNotice =>
-      'La sauvegarde de votre téléphone (iCloud ou Google) ne contient pas vos données LifeOS. Avant de changer de téléphone, créez ici un fichier de transfert ou activez la synchronisation du compte. La synchronisation peut ne pas tout transférer.';
+      'La sauvegarde de votre téléphone (iCloud ou Google) ne contient pas vos données LifeOS. Avant de changer de téléphone, créez ici un fichier de transfert. Les lignes du journal de gratitude ne figurent pas encore dans ce fichier.';
 
   @override
   String xferBackupNotice(String feature) {

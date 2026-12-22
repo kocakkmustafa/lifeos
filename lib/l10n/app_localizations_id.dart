@@ -14182,7 +14182,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get xferDeviceBackupNotice =>
-      'Cadangan bawaan ponsel Anda (iCloud atau Google) tidak mencakup data LifeOS Anda. Sebelum berganti ponsel, buat file pemindahan di sini atau aktifkan sinkronisasi akun. Sinkronisasi mungkin tidak membawa semuanya.';
+      'Cadangan bawaan ponsel Anda (iCloud atau Google) tidak mencakup data LifeOS Anda. Sebelum berganti ponsel, buat file pemindahan di sini. Baris jurnal syukur belum ada di file itu.';
 
   @override
   String xferBackupNotice(String feature) {

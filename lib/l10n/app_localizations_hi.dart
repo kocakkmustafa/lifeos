@@ -14164,7 +14164,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get xferDeviceBackupNotice =>
-      'आपके फ़ोन के अपने बैकअप (iCloud या Google) में आपका LifeOS डेटा शामिल नहीं होता। फ़ोन बदलने से पहले यहाँ ट्रांसफ़र फ़ाइल बनाएँ या खाता सिंक चालू करें। हो सकता है कि सिंक सब कुछ न ले जाए।';
+      'आपके फ़ोन के अपने बैकअप (iCloud या Google) में आपका LifeOS डेटा शामिल नहीं होता। फ़ोन बदलने से पहले यहाँ ट्रांसफ़र फ़ाइल बनाएँ। कृतज्ञता डायरी की पंक्तियाँ अभी उस फ़ाइल में नहीं हैं।';
 
   @override
   String xferBackupNotice(String feature) {

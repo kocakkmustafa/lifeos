@@ -6586,7 +6586,7 @@
   "xferLegacyShared": "这些文件中也可能包含在这部手机上使用过本应用的其他人的记录。",
   "xferLegacyReview": "查看",
   "xferLegacyDeleteFailed": "无法删除旧的备份文件。请重试。",
-  "xferDeviceBackupNotice": "手机自带的备份（iCloud 或 Google）不包含您的 LifeOS 数据。更换手机前，请在此创建迁移文件或开启账号同步。同步可能不会转移全部内容。",
+  "xferDeviceBackupNotice": "手机自带的备份（iCloud 或 Google）不包含您的 LifeOS 数据。更换手机前，请在此创建迁移文件。感恩日记的内容目前还不在该文件中。",
   "xferBackupNotice": "不再创建新的纯文本备份。如需备份或迁移您的数据，请使用设置中的“{feature}”。",
   "backupFileUnusable": "无法使用此备份文件。请检查文件后重试。",
   "fullExportRowTitle": "下载我的全部数据（可读）",

@@ -13776,7 +13776,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get xferDeviceBackupNotice =>
-      '휴대전화 자체 백업(iCloud 또는 Google)에는 LifeOS 데이터가 포함되지 않습니다. 휴대전화를 바꾸기 전에 여기에서 전송 파일을 만들거나 계정 동기화를 켜세요. 동기화로 모든 데이터가 옮겨지지 않을 수 있습니다.';
+      '휴대전화 자체 백업(iCloud 또는 Google)에는 LifeOS 데이터가 포함되지 않습니다. 휴대전화를 바꾸기 전에 여기에서 전송 파일을 만드세요. 감사 일기 내용은 아직 이 파일에 포함되지 않습니다.';
 
   @override
   String xferBackupNotice(String feature) {

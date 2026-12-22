@@ -14235,7 +14235,7 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get xferDeviceBackupNotice =>
-      'Kopia zapasowa telefonu (iCloud lub Google) nie obejmuje danych LifeOS. Przed zmianą telefonu należy utworzyć tutaj plik przenoszenia lub włączyć synchronizację konta. Synchronizacja może nie przenieść wszystkiego.';
+      'Kopia zapasowa telefonu (iCloud lub Google) nie obejmuje danych LifeOS. Przed zmianą telefonu należy utworzyć tutaj plik przenoszenia. Wpisów z dziennika wdzięczności jeszcze w nim nie ma.';
 
   @override
   String xferBackupNotice(String feature) {

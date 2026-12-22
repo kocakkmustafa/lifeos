@@ -14251,7 +14251,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get xferDeviceBackupNotice =>
-      'Die Sicherung Ihres Telefons (iCloud oder Google) enthält Ihre LifeOS-Daten nicht. Erstellen Sie vor einem Telefonwechsel hier eine Übertragungsdatei oder schalten Sie die Kontosynchronisierung ein. Die Synchronisierung überträgt möglicherweise nicht alles.';
+      'Die Sicherung Ihres Telefons (iCloud oder Google) enthält Ihre LifeOS-Daten nicht. Erstellen Sie vor einem Telefonwechsel hier eine Übertragungsdatei. Einträge des Dankbarkeitstagebuchs sind in dieser Datei noch nicht enthalten.';
 
   @override
   String xferBackupNotice(String feature) {

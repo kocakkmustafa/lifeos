@@ -6586,7 +6586,7 @@
   "xferLegacyShared": "Esses arquivos também podem conter registros de outras pessoas que usaram o aplicativo neste celular.",
   "xferLegacyReview": "Ver",
   "xferLegacyDeleteFailed": "Não foi possível excluir os arquivos de backup antigos. Tente novamente.",
-  "xferDeviceBackupNotice": "O backup do seu celular (iCloud ou Google) não inclui seus dados do LifeOS. Antes de trocar de celular, crie aqui um arquivo de transferência ou ative a sincronização da conta. A sincronização pode não levar tudo.",
+  "xferDeviceBackupNotice": "O backup do seu celular (iCloud ou Google) não inclui seus dados do LifeOS. Antes de trocar de celular, crie aqui um arquivo de transferência. As linhas do diário de gratidão ainda não estão nesse arquivo.",
   "xferBackupNotice": "Novos backups em texto simples não são mais criados. Para fazer backup ou levar seus dados, use “{feature}” em Configurações.",
   "backupFileUnusable": "Não foi possível usar este arquivo de backup. Verifique o arquivo e tente novamente.",
   "fullExportRowTitle": "Baixar todos os meus dados (legíveis)",

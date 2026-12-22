@@ -6586,7 +6586,7 @@
   "xferLegacyShared": "Te pliki mogą zawierać także wpisy innych osób, które korzystały z aplikacji na tym telefonie.",
   "xferLegacyReview": "Zobacz",
   "xferLegacyDeleteFailed": "Nie udało się usunąć starych plików kopii zapasowych. Spróbuj ponownie.",
-  "xferDeviceBackupNotice": "Kopia zapasowa telefonu (iCloud lub Google) nie obejmuje danych LifeOS. Przed zmianą telefonu należy utworzyć tutaj plik przenoszenia lub włączyć synchronizację konta. Synchronizacja może nie przenieść wszystkiego.",
+  "xferDeviceBackupNotice": "Kopia zapasowa telefonu (iCloud lub Google) nie obejmuje danych LifeOS. Przed zmianą telefonu należy utworzyć tutaj plik przenoszenia. Wpisów z dziennika wdzięczności jeszcze w nim nie ma.",
   "xferBackupNotice": "Nowe kopie zapasowe w postaci zwykłego tekstu nie są już tworzone. Aby wykonać kopię zapasową lub przenieść dane, proszę użyć „{feature}” w Ustawieniach.",
   "backupFileUnusable": "Nie udało się użyć tego pliku kopii zapasowej. Proszę sprawdzić plik i spróbować ponownie.",
   "fullExportRowTitle": "Pobierz wszystkie moje dane (czytelne)",

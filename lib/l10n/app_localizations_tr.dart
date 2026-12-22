@@ -14075,7 +14075,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get xferDeviceBackupNotice =>
-      'Telefonunuzun kendi yedeği (iCloud ya da Google) LifeOS verilerinizi içermez. Telefon değiştirmeden önce buradan taşıma dosyası oluşturun ya da hesap eşitlemesini açın. Hesap eşitlemesi her şeyi taşımayabilir.';
+      'Telefonunuzun kendi yedeği (iCloud ya da Google) LifeOS verilerinizi içermez. Telefon değiştirmeden önce buradan taşıma dosyası oluşturun. Şükran günlüğü satırları bu dosyada henüz yok.';
 
   @override
   String xferBackupNotice(String feature) {

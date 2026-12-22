@@ -6951,7 +6951,7 @@
   "xferLegacyShared": "These files may also hold entries of other people who used the app on this phone.",
   "xferLegacyReview": "Review",
   "xferLegacyDeleteFailed": "The old backup files could not be deleted. Please try again.",
-  "xferDeviceBackupNotice": "Your phone's own backup (iCloud or Google) does not include your LifeOS data. Before you change phones, make a transfer file here or turn on account sync. Account sync may not carry everything.",
+  "xferDeviceBackupNotice": "Your phone's own backup (iCloud or Google) does not include your LifeOS data. Before you change phones, make a transfer file here. Gratitude journal lines are not in that file yet.",
   "xferBackupNotice": "New plain-text backups are no longer created. To back up or move your data, use “{feature}” in Settings.",
   "@xferBackupNotice": {
     "placeholders": {
