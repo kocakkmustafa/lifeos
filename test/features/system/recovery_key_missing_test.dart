@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lifeos/core/database/database_boot_manager.dart';
@@ -147,6 +149,75 @@ void main() {
     expect(trBody, isNot(contains('bilgisayar')));
     expect(enBody, isNot(contains('computer')));
   });
+
+  // L2-013-R1: her durum kendi (doğru) metnini söyler, 14 dilde.
+  for (final locale in AppLocalizations.supportedLocales) {
+    testWidgets('durum metinleri · $locale', (tester) async {
+      final l10n = await AppLocalizations.delegate.load(locale);
+      Future<void> show({
+        Object? error,
+        bool? resetPending = false,
+        bool dataErased = false,
+      }) => tester.pumpWidget(
+        MaterialApp(
+          locale: locale,
+          supportedLocales: AppLocalizations.supportedLocales,
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          home: RecoveryScreen(
+            key: UniqueKey(),
+            status: DbBootStatus.failedUnknown,
+            error: error,
+            resetPending: resetPending,
+            dataErased: dataErased,
+            onRetry: () {},
+          ),
+        ),
+      );
+      final title = find.text(l10n.sysRecoverySecurityWarning);
+      final retry = find.widgetWithText(FilledButton, l10n.sysRecoveryRetry);
+      final reset = find.text(l10n.sysRecoveryResetLocalDestructive);
+      final transfer = find.byKey(const ValueKey('recovery-transfer-entry'));
+      const full = FileSystemException('write failed');
+
+      await show(error: full);
+      expect(find.text(l10n.sysRecoveryTemporaryFault), findsOneWidget);
+      expect(title, findsNothing);
+      expect(retry, findsOneWidget);
+      expect(reset, findsNothing);
+
+      // Silme çalıştıysa «veriler hâlâ bu telefonda» denmez.
+      await show(error: full, dataErased: true);
+      expect(find.text(l10n.sysRecoveryTemporaryFault), findsNothing);
+      expect(find.text(l10n.genericError), findsOneWidget);
+
+      await show(error: full, resetPending: true);
+      expect(find.text(l10n.sysRecoveryResetUnfinished), findsOneWidget);
+      expect(title, findsNothing);
+      expect(retry, findsNothing);
+      expect(
+        find.widgetWithText(FilledButton, l10n.sysRecoveryResetEverything),
+        findsOneWidget,
+      );
+
+      // İşaret okunamadı: geri yükleme kapalı, ama sıfırlama iddiası yok.
+      await show(
+        error: const LocalDataKeyMissingException('sqlcipher'),
+        resetPending: null,
+      );
+      expect(find.text(l10n.genericError), findsOneWidget);
+      expect(find.text(l10n.sysRecoveryResetUnfinished), findsNothing);
+      expect(find.text(l10n.sysRecoveryResetEverything), findsNothing);
+      expect(title, findsNothing);
+      expect(retry, findsOneWidget);
+      expect(reset, findsNothing);
+      expect(transfer, findsNothing);
+
+      // Güvenlik nedeni olan durumda başlık durur.
+      await show(error: const LocalDataKeyMissingException('sqlcipher'));
+      expect(title, findsOneWidget);
+      expect(transfer, findsOneWidget);
+    });
+  }
 
   testWidgets('other failures keep their existing screen unchanged', (
     tester,

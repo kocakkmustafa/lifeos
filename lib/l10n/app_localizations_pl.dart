@@ -7482,9 +7482,6 @@ class AppLocalizationsPl extends AppLocalizations {
   String get onboardingSupplementNamePlaceholder => 'Nazwa suplementu';
 
   @override
-  String get onboardingSupplementDosePlaceholder => 'Dawka (np. 1000 IU)';
-
-  @override
   String get onboardingSupplementFreqPlaceholder =>
       'Częstotliwość (np. codziennie)';
 
@@ -10710,6 +10707,14 @@ class AppLocalizationsPl extends AppLocalizations {
   @override
   String get sysRecoveryKeyMissingResetNote =>
       'Reset trwale usuwa dane z tego telefonu. Tej operacji nie można cofnąć.';
+
+  @override
+  String get sysRecoveryTemporaryFault =>
+      'Dane nadal są na tym telefonie. Proszę zwolnić miejsce lub odczekać chwilę, a potem spróbować ponownie.';
+
+  @override
+  String get sysRecoveryResetUnfinished =>
+      'Reset nie został ukończony. Część danych mogła już zostać usunięta. Kontynuowanie usunie resztę.';
 
   @override
   String get sysRecoveryRetry => 'Spróbuj ponownie';

@@ -7501,9 +7501,6 @@ class AppLocalizationsPt extends AppLocalizations {
   String get onboardingSupplementNamePlaceholder => 'Nome do suplemento';
 
   @override
-  String get onboardingSupplementDosePlaceholder => 'Dose (ex.: 1000 UI)';
-
-  @override
   String get onboardingSupplementFreqPlaceholder =>
       'Frequência (ex.: diariamente)';
 
@@ -10732,6 +10729,14 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get sysRecoveryKeyMissingResetNote =>
       'Redefinir apaga permanentemente os dados deste telefone. Não é possível desfazer.';
+
+  @override
+  String get sysRecoveryTemporaryFault =>
+      'Seus dados ainda estão neste telefone. Libere espaço ou aguarde um momento e tente de novo.';
+
+  @override
+  String get sysRecoveryResetUnfinished =>
+      'A redefinição não terminou. Alguns dados talvez já tenham sido apagados. Se você continuar, o restante será apagado.';
 
   @override
   String get sysRecoveryRetry => 'Tentar de novo';
@@ -20804,9 +20809,6 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   String get onboardingSupplementNamePlaceholder => 'Nome do suplemento';
 
   @override
-  String get onboardingSupplementDosePlaceholder => 'Dose (ex.: 1000 UI)';
-
-  @override
   String get onboardingSupplementFreqPlaceholder =>
       'Frequência (ex.: diariamente)';
 
@@ -24035,6 +24037,14 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   @override
   String get sysRecoveryKeyMissingResetNote =>
       'Redefinir apaga permanentemente os dados deste telefone. Não é possível desfazer.';
+
+  @override
+  String get sysRecoveryTemporaryFault =>
+      'Seus dados ainda estão neste telefone. Libere espaço ou aguarde um momento e tente de novo.';
+
+  @override
+  String get sysRecoveryResetUnfinished =>
+      'A redefinição não terminou. Alguns dados talvez já tenham sido apagados. Se você continuar, o restante será apagado.';
 
   @override
   String get sysRecoveryRetry => 'Tentar de novo';

@@ -7473,9 +7473,6 @@ class AppLocalizationsId extends AppLocalizations {
   String get onboardingSupplementNamePlaceholder => 'Nama suplemen';
 
   @override
-  String get onboardingSupplementDosePlaceholder => 'Dosis (mis. 1000 IU)';
-
-  @override
   String get onboardingSupplementFreqPlaceholder =>
       'Frekuensi (mis. setiap hari)';
 
@@ -10685,6 +10682,14 @@ class AppLocalizationsId extends AppLocalizations {
   @override
   String get sysRecoveryKeyMissingResetNote =>
       'Mereset akan menghapus permanen data di ponsel ini. Tindakan ini tidak dapat dibatalkan.';
+
+  @override
+  String get sysRecoveryTemporaryFault =>
+      'Data Anda masih ada di ponsel ini. Kosongkan ruang penyimpanan atau tunggu sebentar, lalu coba lagi.';
+
+  @override
+  String get sysRecoveryResetUnfinished =>
+      'Reset belum selesai. Sebagian data mungkin sudah terhapus. Jika dilanjutkan, sisanya akan dihapus.';
 
   @override
   String get sysRecoveryRetry => 'Coba lagi';

@@ -7417,9 +7417,6 @@ class AppLocalizationsTr extends AppLocalizations {
   String get onboardingSupplementNamePlaceholder => 'Takviye adı';
 
   @override
-  String get onboardingSupplementDosePlaceholder => 'Doz (örn. 1000 IU)';
-
-  @override
   String get onboardingSupplementFreqPlaceholder => 'Sıklık (örn. her gün)';
 
   @override
@@ -10615,6 +10612,14 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String get sysRecoveryKeyMissingResetNote =>
       'Sıfırlamak, bu telefondaki verileri kalıcı olarak siler ve geri alınamaz.';
+
+  @override
+  String get sysRecoveryTemporaryFault =>
+      'Verileriniz hâlâ bu telefonda. Depolama alanı açın ya da biraz bekleyin, sonra tekrar deneyin.';
+
+  @override
+  String get sysRecoveryResetUnfinished =>
+      'Sıfırlama bitmedi. Bazı veriler silinmiş olabilir. Devam ederseniz kalanlar da silinir.';
 
   @override
   String get sysRecoveryRetry => 'Tekrar dene';

@@ -7267,9 +7267,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get onboardingSupplementNamePlaceholder => 'サプリメント名';
 
   @override
-  String get onboardingSupplementDosePlaceholder => '摂取量（例：1000IU）';
-
-  @override
   String get onboardingSupplementFreqPlaceholder => '頻度（例：毎日）';
 
   @override
@@ -10370,6 +10367,14 @@ class AppLocalizationsJa extends AppLocalizations {
   @override
   String get sysRecoveryKeyMissingResetNote =>
       'リセットすると、このスマートフォン内のデータは完全に削除され、元に戻せません。';
+
+  @override
+  String get sysRecoveryTemporaryFault =>
+      'データはまだこのスマートフォンにあります。空き容量を増やすか、しばらく待ってから再試行してください。';
+
+  @override
+  String get sysRecoveryResetUnfinished =>
+      'リセットは完了していません。一部のデータはすでに削除されている可能性があります。続行すると残りも削除されます。';
 
   @override
   String get sysRecoveryRetry => '再試行';

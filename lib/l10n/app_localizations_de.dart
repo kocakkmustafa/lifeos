@@ -7505,9 +7505,6 @@ class AppLocalizationsDe extends AppLocalizations {
   String get onboardingSupplementNamePlaceholder => 'Name des Präparats';
 
   @override
-  String get onboardingSupplementDosePlaceholder => 'Dosis (z. B. 1000 IU)';
-
-  @override
   String get onboardingSupplementFreqPlaceholder =>
       'Häufigkeit (z. B. täglich)';
 
@@ -10738,6 +10735,14 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get sysRecoveryKeyMissingResetNote =>
       'Beim Zurücksetzen werden die Daten auf diesem Telefon dauerhaft gelöscht. Das lässt sich nicht rückgängig machen.';
+
+  @override
+  String get sysRecoveryTemporaryFault =>
+      'Ihre Daten sind noch auf diesem Telefon. Geben Sie Speicherplatz frei oder warten Sie einen Moment und versuchen Sie es dann erneut.';
+
+  @override
+  String get sysRecoveryResetUnfinished =>
+      'Das Zurücksetzen ist nicht abgeschlossen. Einige Daten sind möglicherweise schon gelöscht. Wenn Sie fortfahren, wird der Rest gelöscht.';
 
   @override
   String get sysRecoveryRetry => 'Erneut versuchen';

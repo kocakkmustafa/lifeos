@@ -194,6 +194,22 @@ void main() {
     expect(FinanceRollbackPoint.pointFor(main).existsSync(), isFalse);
   });
 
+  test('a read failure keeps the SQLite code (wrong key: 26)', () {
+    expect(
+      () => FinanceRollbackPoint.ensureBeforeOwnerMigration(
+        mainDb: main,
+        key: 'not-the-key',
+      ),
+      throwsA(
+        isA<FinanceRollbackPointUnavailable>().having(
+          (e) => e.reason,
+          'reason',
+          'read: SqliteException(26)',
+        ),
+      ),
+    );
+  });
+
   test('no point is taken for a fresh or already-migrated database', () async {
     final db = _open(main);
     await db.customSelect('SELECT 1').get();

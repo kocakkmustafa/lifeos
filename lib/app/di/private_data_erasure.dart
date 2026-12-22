@@ -15,17 +15,56 @@ final class PrivateDataErasure implements PrivateDataResource {
 
   @override
   Future<void> closeForErasure() async {
-    if (_container.exists(brainStoreProvider)) {
-      await _container.read(brainStoreProvider).close();
+    // LIFE-229A: her kapatma ayrı yalıtılır; biri fırlatsa da öbürleri kapanır.
+    // İlk hata en sonda yeniden fırlatılır (kapanış tam değildi).
+    Object? firstError;
+    StackTrace? firstStack;
+    Future<void> isolated(Future<void> Function() close) async {
+      try {
+        await close();
+      } catch (error, stack) {
+        if (firstError == null) {
+          firstError = error;
+          firstStack = stack;
+        }
+      }
     }
-    await _container.read(brainPersistenceOwnerProvider)?.close();
+
+    if (_container.exists(brainStoreProvider)) {
+      await isolated(() => _container.read(brainStoreProvider).close());
+    }
+    await isolated(
+      () async => _container.read(brainPersistenceOwnerProvider)?.close(),
+    );
     if (_container.exists(appDatabaseProvider)) {
-      await _container.read(appDatabaseProvider).close();
+      await isolated(() => _container.read(appDatabaseProvider).close());
+    }
+    if (firstError != null) {
+      Error.throwWithStackTrace(firstError!, firstStack!);
     }
   }
 
   Future<void> reopenBrain() async {
     await _container.read(brainPersistenceOwnerProvider)?.reopen();
+  }
+
+  /// L2-013-R1: beyin deposu `main()`de, anahtar yokken bellek içine düşer.
+  /// Kurtarma ekranından sonra ana veri tabanı açıldıysa depo yeniden denenir;
+  /// uygulama henüz görünmediği için bellek içi depoda kullanıcı kaydı yoktur.
+  /// Kalıcı depoya dokunmaz. Yine açılamazsa bellek içi kalır (eskisi gibi).
+  Future<void> retryBrainPersistence() async {
+    final owner = _container.read(brainPersistenceOwnerProvider);
+    if (owner == null || owner.mode == BrainStorageMode.encrypted) return;
+    try {
+      if (_container.exists(brainStoreProvider)) {
+        await _container.read(brainStoreProvider).close();
+      }
+      await owner.close();
+      await owner.reopen();
+    } finally {
+      _container.invalidate(brainStoreProvider);
+      _container.invalidate(brainStorageModeProvider);
+    }
   }
 
   @override

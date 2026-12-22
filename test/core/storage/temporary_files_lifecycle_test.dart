@@ -1,0 +1,313 @@
+import 'dart:convert';
+import 'dart:io';
+import 'dart:math';
+
+import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:hive_ce/hive.dart';
+import 'package:path/path.dart' as p;
+import 'package:path_provider_platform_interface/path_provider_platform_interface.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:sqlite3/sqlite3.dart';
+
+import 'package:lifeos/core/database/db_instance_guard.dart';
+import 'package:lifeos/core/database/encryption_key_manager.dart';
+import 'package:lifeos/core/database/sqlcipher_key_escape.dart';
+import 'package:lifeos/core/integrity/secure_wipe_service.dart';
+import 'package:lifeos/core/localization/locale_preferences.dart';
+import 'package:lifeos/core/security/hive_encryption_service.dart';
+import 'package:lifeos/core/storage/hive_service.dart';
+import 'package:lifeos/core/transfer/transfer_code.dart';
+import 'package:lifeos/core/transfer/transfer_export_service.dart';
+import 'package:lifeos/core/transfer/transfer_keys.dart';
+import 'package:lifeos/core/transfer/transfer_restore_service.dart';
+import 'package:lifeos/features/settings/appearance_preferences.dart';
+import 'package:lifeos/features/system/recovery/boot_preparation.dart';
+import 'package:lifeos/features/transfer/transfer_boot_gate.dart';
+
+// L2-021 · geçici dosyaların ve yana alınan klasörlerin yaşam döngüsü.
+//
+// Klasör düzeni iki platformun düzeniyle kurulur; eklentilerin yazdığı adlar
+// `pubspec.lock` sürümlerinin kaynağından alınmıştır. Gerçek cihaz klasörleri
+// burada DENENMEZ (cihaz denetim listesi).
+
+class _Paths extends PathProviderPlatform {
+  _Paths(this.documents, this.cache, this.support);
+  final Directory documents;
+  final Directory cache;
+  final Directory support;
+  @override
+  Future<String?> getApplicationDocumentsPath() async => documents.path;
+  @override
+  Future<String?> getTemporaryPath() async => cache.path;
+  @override
+  Future<String?> getApplicationSupportPath() async => support.path;
+}
+
+class _Live implements TransferLiveData {
+  @override
+  Future<void> close() async {}
+  @override
+  Future<void> reopen() async {}
+}
+
+class _Keys implements TransferKeyStore {
+  _Keys(this.map);
+  final Map<String, String> map;
+  @override
+  Future<Map<String, String>> readTransferKeys() async => Map.of(map);
+  @override
+  Future<String?> read(String name) async => map[name];
+  @override
+  Future<void> write(String name, String value) async => map[name] = value;
+  @override
+  Future<void> delete(String name) async => map.remove(name);
+}
+
+const _sentinel = 'ornek-profil-adi-123';
+
+void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+  const channel = MethodChannel('plugins.it_nomads.com/flutter_secure_storage');
+  final messenger =
+      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+
+  late Directory root;
+  late Directory documents;
+  late Directory support;
+  late Directory cache;
+  late Directory tmp;
+  late PathProviderPlatform previous;
+  late Map<String, String> secure;
+
+  void layout(TargetPlatform platform) {
+    debugDefaultTargetPlatformOverride = platform;
+    final ios = platform == TargetPlatform.iOS;
+    documents = Directory(p.join(root.path, ios ? 'Documents' : 'app_flutter'))
+      ..createSync(recursive: true);
+    support = Directory(
+      p.join(root.path, ios ? 'Library/Application Support' : 'files'),
+    )..createSync(recursive: true);
+    cache = Directory(p.join(root.path, ios ? 'Library/Caches' : 'cache'))
+      ..createSync(recursive: true);
+    tmp = Directory(p.join(root.path, 'tmp'))..createSync(recursive: true);
+    PathProviderPlatform.instance = _Paths(documents, cache, support);
+  }
+
+  /// Bir gün önce yazılmış dosya (başka uygulama artık okumuyor).
+  File old(Directory dir, String name) {
+    final f = File(p.join(dir.path, name))
+      ..createSync(recursive: true)
+      ..writeAsStringSync(_sentinel);
+    f.setLastModifiedSync(DateTime.now().subtract(const Duration(days: 1)));
+    return f;
+  }
+
+  /// Üretimdeki açılış hazırlığının kendisi (elle kopya değil).
+  Future<void> nextStart() async {
+    final container = ProviderContainer();
+    try {
+      final prep = await BootPreparation.run(
+        transferGate: () async => TransferGateOutcome.proceed,
+        onTransferGateProceed: () {},
+        isMounted: () => true,
+        hydrateAppearance: () => container
+            .read(appearancePreferencesProvider.notifier)
+            .hydrateFromStorage(),
+        hydrateLocale: () => container
+            .read(localePreferencesProvider.notifier)
+            .hydrateFromStorage(),
+      );
+      expect(prep.status, BootPreparationStatus.completed);
+    } finally {
+      container.dispose();
+    }
+    await HiveService.closeForTransfer();
+  }
+
+  /// [dir] altında örnek değeri düz metin olarak taşıyan dosyalar.
+  List<String> readable(Directory dir) => [
+    if (dir.existsSync())
+      for (final f in dir.listSync(recursive: true).whereType<File>())
+        if (latin1.decode(f.readAsBytesSync()).contains(_sentinel))
+          p.relative(f.path, from: root.path),
+  ];
+
+  setUp(() {
+    SharedPreferences.setMockInitialValues({});
+    EncryptionKeyManager.disableDevFallbackForTesting = true;
+    HiveEncryptionService.disableDevFallbackForTesting = true;
+    HiveEncryptionService.forgetCachedCipherAfterErasure();
+    HiveService.debugResetInitializedForTesting();
+    DbInstanceGuard.reset();
+    root = Directory.systemTemp.createTempSync('lifeos_temp_files_');
+    previous = PathProviderPlatform.instance;
+    secure = {};
+    messenger.setMockMethodCallHandler(channel, (call) async {
+      final args = Map<Object?, Object?>.from(
+        (call.arguments as Map?) ?? const {},
+      );
+      final key = args['key'] as String?;
+      switch (call.method) {
+        case 'read':
+          return secure[key];
+        case 'write':
+          secure[key!] = args['value'] as String;
+          return null;
+        case 'delete':
+          secure.remove(key);
+          return null;
+        case 'deleteAll':
+          secure.clear();
+          return null;
+        case 'readAll':
+          return Map.of(secure);
+        default:
+          return null;
+      }
+    });
+  });
+
+  tearDown(() async {
+    await Hive.close();
+    messenger.setMockMethodCallHandler(channel, null);
+    PathProviderPlatform.instance = previous;
+    debugDefaultTargetPlatformOverride = null;
+    EncryptionKeyManager.disableDevFallbackForTesting = false;
+    HiveEncryptionService.disableDevFallbackForTesting = false;
+    HiveEncryptionService.forgetCachedCipherAfterErasure();
+    HiveService.debugResetInitializedForTesting();
+    root.deleteSync(recursive: true);
+  });
+
+  /// Anahtarı kayıtlı olmayan yerel kutuların üzerine GERÇEK geri yükleme.
+  Future<TransferRestoreResult> restoreOverLocalBoxes() async {
+    final dbKey = base64Encode(List<int>.generate(32, (i) => i));
+    final oldDocs = Directory(p.join(root.path, 'src_docs'))..createSync();
+    final oldSupport = Directory(p.join(root.path, 'src_sup'))..createSync();
+    final db = sqlite3.open(p.join(oldDocs.path, 'lifeos_encrypted.sqlite'));
+    db.execute("PRAGMA cipher = 'sqlcipher'");
+    db.execute('PRAGMA legacy = 4');
+    db.execute("PRAGMA key = '${escapeSqlCipherKey(dbKey)}'");
+    db.execute('CREATE TABLE notes (id INTEGER PRIMARY KEY, body TEXT)');
+    db.execute('PRAGMA user_version = 22');
+    db.close();
+    final code = TransferCode.generate(Random(3));
+    final package = await TransferExportService(
+      documentsDir: oldDocs,
+      supportDir: oldSupport,
+      keyStore: _Keys({
+        TransferKeys.activeIdName: 'v1',
+        '${TransferKeys.dbKeyPrefix}v1': dbKey,
+        TransferKeys.hiveKeyName: base64Url.encode(
+          List<int>.generate(32, (i) => 200 - i),
+        ),
+      }),
+      live: _Live(),
+      appVersion: '1.0.0+1',
+      workDir: Directory(p.join(root.path, 'src_work'))..createSync(),
+    ).export(
+      code: code,
+      outputDir: Directory(p.join(root.path, 'src_out'))..createSync(),
+    );
+
+    Hive.init(support.path);
+    final meta = await Hive.openBox<dynamic>('app_meta');
+    await meta.put('userProfile', {'name': _sentinel});
+    await meta.close();
+    File(
+      p.join(documents.path, 'lifeos_encrypted.sqlite'),
+    ).writeAsBytesSync(List<int>.filled(4096, 7));
+
+    return TransferRestoreService(
+      documentsDir: documents,
+      supportDir: support,
+      keyStore: _Keys(secure),
+      live: _Live(),
+      afterKeysWritten: () {},
+    ).restore(package: package, code: code);
+  }
+
+  test('tam silme yana alınan klasörleri de kapsar', () async {
+    layout(TargetPlatform.android);
+    final result = await restoreOverLocalBoxes();
+    expect(result.setAside, contains('app_meta.hive'));
+    expect(result.setAside, contains('lifeos_encrypted.sqlite'));
+    expect(readable(support), hasLength(1), reason: 'kurulum: kutu yanda');
+
+    await SecureWipeService.wipeAllData();
+
+    expect(readable(support), isEmpty);
+    expect(
+      [
+        ...documents.listSync(),
+        ...support.listSync(),
+      ].map((e) => p.basename(e.path)).where((n) => n.startsWith('lifeos_y')),
+      isEmpty,
+    );
+  });
+
+  test('iOS düzeni: tam silme iki geçici klasörü de boşaltır', () async {
+    layout(TargetPlatform.iOS);
+    old(tmp, 'lifeos-health-report.pdf');
+    old(tmp, 'lifeos_export_entries_all_x.csv');
+    old(tmp, 'image_picker_0F1E.jpg');
+    old(tmp, 'com.example.app-Inbox/ekstre.csv');
+    old(cache, 'zreport_1.m4a');
+
+    await SecureWipeService.wipeAllData();
+
+    expect(readable(cache), isEmpty);
+    expect(readable(tmp), isEmpty);
+    expect(tmp.existsSync(), isTrue, reason: 'sistem klasörü yerinde kalır');
+  });
+
+  group('sonraki açılış', () {
+    test('Android: paylaşılan ZIP kopyası kalmaz', () async {
+      layout(TargetPlatform.android);
+      old(cache, 'share_plus/lifeos-veri-2026-12-01.zip');
+      await nextStart();
+      expect(readable(cache), isEmpty);
+    });
+
+    test('Android: paylaşılan PDF, CSV ve JSON kopyası kalmaz', () async {
+      layout(TargetPlatform.android);
+      old(cache, 'share/lifeos-health-report.pdf');
+      old(cache, 'share/lifeos_export_entries_all_x.csv');
+      old(cache, 'share/lifeos_export_entries_all_x.json');
+      await nextStart();
+      expect(readable(cache), isEmpty);
+    });
+
+    test('Android: seçilen dosya ve fotoğraf kopyası kalmaz', () async {
+      layout(TargetPlatform.android);
+      old(cache, '1b4e28ba-2fa1-31d2-883f-0016d3cca427/ekstre.csv');
+      old(cache, '7c9e6679-7425-40de-944b-e07fc1f90ae7/foto.jpg');
+      old(cache, 'scaled_foto.jpg');
+      old(cache, '7c9e6679-7425-40de-944b-e07fc1f90ae71234567890.jpg');
+      await nextStart();
+      expect(readable(cache), isEmpty);
+    });
+
+    test('iOS: paylaşılan, seçilen ve içe alınan kopyalar kalmaz', () async {
+      layout(TargetPlatform.iOS);
+      old(tmp, 'lifeos-health-report.pdf');
+      old(tmp, 'lifeos_export_entries_all_x.csv');
+      old(tmp, 'image_picker_0F1E.jpg');
+      old(tmp, 'com.example.app-Inbox/ekstre.csv');
+      await nextStart();
+      expect(readable(tmp), isEmpty);
+    });
+
+    for (final platform in [TargetPlatform.android, TargetPlatform.iOS]) {
+      test('${platform.name}: Z-Rapor ses dosyası kalmaz', () async {
+        layout(platform);
+        old(cache, 'zreport_1766400000000.m4a');
+        await nextStart();
+        expect(readable(cache), isEmpty);
+      });
+    }
+  });
+}

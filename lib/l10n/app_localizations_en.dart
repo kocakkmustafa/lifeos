@@ -7442,9 +7442,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get onboardingSupplementNamePlaceholder => 'Supplement name';
 
   @override
-  String get onboardingSupplementDosePlaceholder => 'Dose (e.g. 1000 IU)';
-
-  @override
   String get onboardingSupplementFreqPlaceholder => 'Frequency (e.g. daily)';
 
   @override
@@ -10637,6 +10634,14 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get sysRecoveryKeyMissingResetNote =>
       'Resetting permanently deletes the data stored on this phone. It cannot be undone.';
+
+  @override
+  String get sysRecoveryTemporaryFault =>
+      'Your data is still on this phone. Free up storage or wait a moment, then try again.';
+
+  @override
+  String get sysRecoveryResetUnfinished =>
+      'The reset is not finished. Some data may already be deleted. Continuing deletes the rest.';
 
   @override
   String get sysRecoveryRetry => 'Try again';

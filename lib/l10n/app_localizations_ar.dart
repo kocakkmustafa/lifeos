@@ -7431,10 +7431,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get onboardingSupplementNamePlaceholder => 'اسم المكمّل';
 
   @override
-  String get onboardingSupplementDosePlaceholder =>
-      'الجرعة (مثل 1000 وحدة دولية)';
-
-  @override
   String get onboardingSupplementFreqPlaceholder => 'التكرار (مثل يوميًا)';
 
   @override
@@ -10626,6 +10622,14 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get sysRecoveryKeyMissingResetNote =>
       'تؤدي إعادة الضبط إلى حذف البيانات الموجودة على هذا الهاتف نهائيًا، ولا يمكن التراجع عن ذلك.';
+
+  @override
+  String get sysRecoveryTemporaryFault =>
+      'لا تزال بياناتك على هذا الهاتف. وفّر مساحة تخزين أو انتظر قليلًا، ثم حاول مجددًا.';
+
+  @override
+  String get sysRecoveryResetUnfinished =>
+      'لم تكتمل إعادة الضبط. ربما حُذفت بعض البيانات بالفعل. ستؤدي المتابعة إلى حذف الباقي.';
 
   @override
   String get sysRecoveryRetry => 'المحاولة مجددًا';

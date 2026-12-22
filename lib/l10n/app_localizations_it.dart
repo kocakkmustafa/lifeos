@@ -7523,9 +7523,6 @@ class AppLocalizationsIt extends AppLocalizations {
   String get onboardingSupplementNamePlaceholder => 'Nome dell\'integratore';
 
   @override
-  String get onboardingSupplementDosePlaceholder => 'Dose (ad es. 1000 IU)';
-
-  @override
   String get onboardingSupplementFreqPlaceholder =>
       'Frequenza (ad es. ogni giorno)';
 
@@ -10760,6 +10757,14 @@ class AppLocalizationsIt extends AppLocalizations {
   @override
   String get sysRecoveryKeyMissingResetNote =>
       'La reimpostazione cancella in modo permanente i dati di questo telefono. L\'operazione non può essere annullata.';
+
+  @override
+  String get sysRecoveryTemporaryFault =>
+      'I suoi dati sono ancora su questo telefono. Liberi spazio o attenda un momento, poi riprovi.';
+
+  @override
+  String get sysRecoveryResetUnfinished =>
+      'La reimpostazione non è terminata. Alcuni dati potrebbero essere già stati cancellati. Continuando verrà cancellato il resto.';
 
   @override
   String get sysRecoveryRetry => 'Riprova';

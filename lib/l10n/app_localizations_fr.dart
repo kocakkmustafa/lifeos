@@ -7533,9 +7533,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String get onboardingSupplementNamePlaceholder => 'Nom du complément';
 
   @override
-  String get onboardingSupplementDosePlaceholder => 'Dose (ex. : 1 000 UI)';
-
-  @override
   String get onboardingSupplementFreqPlaceholder =>
       'Fréquence (ex. : chaque jour)';
 
@@ -10777,6 +10774,14 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get sysRecoveryKeyMissingResetNote =>
       'La réinitialisation supprime définitivement les données de ce téléphone. Cette action est irréversible.';
+
+  @override
+  String get sysRecoveryTemporaryFault =>
+      'Vos données sont toujours sur ce téléphone. Libérez de l’espace ou patientez un instant, puis réessayez.';
+
+  @override
+  String get sysRecoveryResetUnfinished =>
+      'La réinitialisation n’est pas terminée. Certaines données sont peut-être déjà supprimées. Continuer supprime le reste.';
 
   @override
   String get sysRecoveryRetry => 'Réessayer';
