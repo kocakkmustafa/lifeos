@@ -64,6 +64,33 @@ String? authLinkRedirect(Uri uri) {
   return isWeb || isAuthPath ? kAuthLinkRefusedPath : null;
 }
 
+/// Supabase SDK'sının kendi bağlantı dinleyicisi [uri]'yi oturuma çevirmeyi
+/// denesin mi? Yalnız uygulamanın başlattığı PKCE dönüşü (`code`) ve hata
+/// dönüşü geçer.
+///
+/// SDK, PKCE akışında bile hazır `access_token` kabul eder; süzülmezse bir web
+/// bağlantısı kullanıcıyı sessizce başkasının hesabına geçirir. http(s)
+/// adresini hiçbir zaman SDK işlemez.
+bool isAuthCallbackLink(Uri uri) {
+  if (uri.isScheme('https') || uri.isScheme('http')) return false;
+  final Set<String> keys;
+  try {
+    keys = {
+      ...uri.queryParametersAll.keys,
+      ...Uri.splitQueryString(uri.fragment).keys,
+    };
+  } on FormatException {
+    return false;
+  }
+  if (keys.contains('access_token') || keys.contains('refresh_token')) {
+    return false;
+  }
+  return keys.contains('code') ||
+      keys.contains('error') ||
+      keys.contains('error_code') ||
+      keys.contains('error_description');
+}
+
 /// Yalnız tam eşleşen güvenli bağlantıyı döndürür; aksi hâlde `null`.
 AuthLink? parseAuthLink(Uri uri) {
   if (!_isAuthLinkOrigin(uri)) return null;
