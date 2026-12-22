@@ -35,6 +35,7 @@ import 'package:lifeos/core/services/auth_service.dart';
 import 'package:lifeos/core/services/scope_service.dart';
 import 'package:lifeos/core/storage/account_erasure_ui.dart';
 import 'package:lifeos/core/storage/backup_lifecycle.dart';
+import 'package:lifeos/core/storage/user_profile_store.dart';
 import 'package:lifeos/core/transfer/set_aside_folders.dart';
 import 'package:lifeos/data/database/app_database.dart';
 import 'package:lifeos/features/finance/data/finance_prefs_store.dart';
@@ -641,6 +642,10 @@ void main() {
     switch (otherTrace) {
       case 'hive':
         await Hive.box<Map>('lifeos_categories').put('user-b::x', {'v': 1});
+      case 'profile':
+        await (await Hive.openBox<dynamic>(
+          UserProfileStore.boxName,
+        )).put(UserProfileStore.scopedKey('user-b'), {'v': 1});
       case 'app_meta':
         await HiveService.writeAppMeta({
           'scopes': {'user-b': <String, Object?>{}},
@@ -1016,6 +1021,12 @@ void main() {
     });
 
     test('one account: everything goes', () async {
+      // The other account-scoped boxes, opened with their production types.
+      final profile = await Hive.openBox<dynamic>(UserProfileStore.boxName);
+      await profile.put(UserProfileStore.scopedKey('user-a'), {'v': 1});
+      for (final name in HiveService.accountScopedPersonalBoxNames.skip(1)) {
+        await (await Hive.openBox<Map>(name)).put('user-a::x', {'v': 1});
+      }
       final run = await runAccountOperation(
         onlyOwner: 'user-a',
         operation: purge,
@@ -1027,7 +1038,7 @@ void main() {
       expect(unlisted.existsSync(), isTrue);
     });
 
-    for (final trace in ['hive', 'app_meta', 'sql']) {
+    for (final trace in ['hive', 'profile', 'app_meta', 'sql']) {
       test('one trace of another account ($trace) is enough to keep', () async {
         await runAccountOperation(
           onlyOwner: 'user-a',

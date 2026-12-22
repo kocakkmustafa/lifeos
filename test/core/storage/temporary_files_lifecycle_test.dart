@@ -462,6 +462,24 @@ void main() {
     });
   });
 
+  test('hatırlanan ad, onu atlayan sonraki bir hesap silmede '
+      'unutulmaz', () async {
+    layout(TargetPlatform.android);
+    final aside = old(support, 'lifeos_yana_2026-12-01/app_meta.hive');
+    void chmod(String mode) =>
+        Process.runSync('chmod', [mode, aside.parent.path]);
+    chmod('555');
+    addTearDown(() {
+      if (aside.parent.existsSync()) chmod('755');
+    });
+    await SecureWipeService.wipeAllData();
+    await SetAsideFolders.eraseForOwner(keepUnproven: true);
+    expect(aside.existsSync(), isTrue);
+    chmod('755');
+    await nextStart();
+    expect(aside.existsSync(), isFalse);
+  });
+
   test('canlı veride kesilen silme sonraki açılışta biter', () async {
     layout(TargetPlatform.android);
     // Veri tabanı adında bir klasör silmeyi durdurur (kesinti).
