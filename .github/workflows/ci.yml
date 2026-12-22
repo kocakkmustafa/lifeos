@@ -252,8 +252,28 @@ jobs:
         run: |
           flutter pub get --enforce-lockfile
           git diff --exit-code -- pubspec.lock
+      # L2-020: Maven 429'a karşı yalnız indirilen bağımlılıklar ve wrapper dağıtımı önbelleklenir
+      # (derleme çıktısı yok). Yalnız main yazar; PR koşuları sadece okur.
+      - name: Restore Gradle dependency cache
+        id: gradle_cache
+        uses: actions/cache/restore@caa296126883cff596d87d8935842f9db880ef25 # v5.1.0
+        with:
+          path: |
+            ~/.gradle/caches/modules-2
+            ~/.gradle/wrapper/dists
+          key: gradle-debug-${{ runner.os }}-${{ hashFiles('android/gradle/wrapper/gradle-wrapper.properties', 'android/**/*.gradle*', 'android/gradle.properties', 'pubspec.lock') }}
+          restore-keys: |
+            gradle-debug-${{ runner.os }}-
       - name: Build debug APK (smoke)
         run: flutter build apk --debug
+      - name: Save Gradle dependency cache (main only)
+        if: github.ref == 'refs/heads/main' && steps.gradle_cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@caa296126883cff596d87d8935842f9db880ef25 # v5.1.0
+        with:
+          path: |
+            ~/.gradle/caches/modules-2
+            ~/.gradle/wrapper/dists
+          key: ${{ steps.gradle_cache.outputs.cache-primary-key }}
 
   # KAPI: eski zorunlu kontrol adı. Hepsi success değilse fail.
   analyze_test:
@@ -307,10 +327,30 @@ jobs:
         run: |
           flutter pub get --enforce-lockfile
           git diff --exit-code -- pubspec.lock
+      # L2-020: see apk_smoke. Falls back to the debug cache on a cold release key.
+      - name: Restore Gradle dependency cache
+        id: gradle_cache
+        uses: actions/cache/restore@caa296126883cff596d87d8935842f9db880ef25 # v5.1.0
+        with:
+          path: |
+            ~/.gradle/caches/modules-2
+            ~/.gradle/wrapper/dists
+          key: gradle-release-${{ runner.os }}-${{ hashFiles('android/gradle/wrapper/gradle-wrapper.properties', 'android/**/*.gradle*', 'android/gradle.properties', 'pubspec.lock') }}
+          restore-keys: |
+            gradle-release-${{ runner.os }}-
+            gradle-debug-${{ runner.os }}-
       - name: Build unsigned release smoke bundle (not for submission)
         env:
           LIFEOS_UNSIGNED_PREPARATION: '1'
         run: flutter build appbundle --release
+      - name: Save Gradle dependency cache (main only)
+        if: github.ref == 'refs/heads/main' && steps.gradle_cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@caa296126883cff596d87d8935842f9db880ef25 # v5.1.0
+        with:
+          path: |
+            ~/.gradle/caches/modules-2
+            ~/.gradle/wrapper/dists
+          key: ${{ steps.gradle_cache.outputs.cache-primary-key }}
       - name: Verify Android 16 KiB ELF alignment
         run: python3 tool/android_16kb_elf_check.py build/app/outputs/bundle/release/app-release.aab
       - name: Check CI artifact budget
