@@ -9,6 +9,7 @@ import 'package:path/path.dart' as p;
 import 'package:lifeos/core/database/db_factory.dart' show appSchemaVersion;
 import 'package:lifeos/core/database/encrypted_migration_guard.dart';
 import 'package:lifeos/core/security/hive_encryption_service.dart';
+import 'package:lifeos/core/transfer/set_aside_folders.dart';
 import 'package:lifeos/core/transfer/transfer_database.dart';
 import 'package:lifeos/core/transfer/transfer_export_service.dart'
     show TransferLiveData;
@@ -541,15 +542,13 @@ class TransferRestoreService {
   final Future<void> Function(List<String> names) _refusalLog;
   List<String> _fullReasons = const [];
 
-  static const String markerName = 'tasima_geri_yukleme.json';
+  static const String markerName = SetAsideFolders.restoreMarkerName;
   static const String stagingPrefix = 'tasima_hazirlik_';
   static const String pendingKeysName = 'lifeos_transfer_pending_keys';
   static const String mainDbName = 'lifeos_encrypted.sqlite';
   static const String brainDbName = 'brain.sqlite';
   static const String _manifestName = '_manifest.json';
-  static final RegExp _yanaPattern = RegExp(
-    r'^lifeos_yana_\d{4}-\d{2}-\d{2}(_\d{1,3})?$',
-  );
+  static final RegExp _yanaPattern = SetAsideFolders.folderPattern;
   static final RegExp _stagingPattern = RegExp(r'^tasima_hazirlik_\d{1,20}$');
 
   final Directory documentsDir;
@@ -1017,9 +1016,10 @@ class TransferRestoreService {
     }
     _deleteDir(Directory(p.join(supportDir.path, marker.staging)));
     _sweepStaleStaging(keep: null);
-    if (_marker.existsSync()) _marker.deleteSync();
     final yanaDocs = Directory(p.join(documentsDir.path, marker.yana));
     final yanaSup = Directory(p.join(supportDir.path, marker.yana));
+    SetAsideFolders.markCompleted([yanaDocs, yanaSup], _now());
+    if (_marker.existsSync()) _marker.deleteSync();
     return TransferRestoreResult(
       setAside: moved,
       yanaDocuments: yanaDocs.existsSync() ? yanaDocs : null,

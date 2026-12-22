@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # LIFE-203 — rust/gates.sh sözleşme testi, SAHTE cargo ile (gerçek cargo gerekmez).
-# Sözleşme: 0 PASS · 1 FAIL · 77 UNRUN · 78 SKIP; bir adım düşse de dört adım koşar; FAIL, UNRUN'a baskın.
+# Sözleşme: 0 PASS · 1 FAIL · 77 UNRUN · 78 SKIP; bir adım düşse de beş adım koşar; FAIL, UNRUN'a baskın.
 set -u
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 TMP="$(mktemp -d "${TMPDIR:-/tmp}/rust_gates_test.XXXXXX")" || exit 70
@@ -44,11 +44,11 @@ R="$(mk a)"
 run "$R"; rc=$?
 [ "$rc" -eq 0 ] && ok "hepsi geçer: 0" || bad "PASS rc=$rc"
 
-# 2) bir adım düşer: sonuç 1, dört denetim de koşar
+# 2) bir adım düşer: sonuç 1, beş adım da koşar (cargo-deny iki kez)
 for s in fmt clippy test deny; do
   FAKE_FAIL="$s" run "$R"; rc=$?
-  n=$(( $(grep -c '^fmt --check' "$TMP/log") + $(grep -c '^clippy --locked' "$TMP/log") + $(grep -c '^test --locked' "$TMP/log") + $(grep -c '^deny --locked check' "$TMP/log") ))
-  { [ "$rc" -eq 1 ] && [ "$n" -eq 4 ]; } && ok "$s düşer: sonuç 1, dört adım da koştu" || bad "$s düşer: rc=$rc koşan=$n"
+  n=$(( $(grep -c '^fmt --check' "$TMP/log") + $(grep -c '^clippy --locked' "$TMP/log") + $(grep -c '^test --locked' "$TMP/log") + $(grep -c '^deny --locked check' "$TMP/log") + $(grep -c '^deny --config deny-shipped.toml --locked check bans$' "$TMP/log") ))
+  { [ "$rc" -eq 1 ] && [ "$n" -eq 5 ]; } && ok "$s düşer: sonuç 1, beş adım da koştu" || bad "$s düşer: rc=$rc koşan=$n"
 done
 
 # 3) cargo-deny yok: 77, UNRUN(cargo-deny yok); diğer üçü koşar

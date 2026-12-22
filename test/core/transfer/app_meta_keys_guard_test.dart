@@ -248,9 +248,44 @@ void main() {
     }
   });
 
-  test('secure_settings kutusuna yazan TEK çıkış HiveService.'
-      'writeSecureSetting\'tir', () {
+  // YENİ-66c (L2-021): `CaptureEraseIntents` anahtarı çalışma anında kurar
+  // (`capture_erase_v1::<kapsam>::<işlem>`) ve kapsamın anahtarlarını listeler;
+  // `writeSecureSetting` bunu veremez. İzin TEK dosyaya, bilinen çağrı sayısıyla
+  // ve sınıfı belli tek önekedir: başka yazan ya da bu dosyada yeni bir çağrı
+  // testi düşürür.
+  test('secure_settings: silme niyeti öneki KULLANICI verisi sayılır ve o '
+      'dosyanın tek anahtar kaynağıdır', () {
+    const file = 'lib/core/storage/capture_erase_intents.dart';
+    final code = sources[file]!;
+    expect(code, contains("static const _base = 'capture_erase_v1';"));
+    expect(
+      code,
+      contains(r"static String _prefix(String scope) => '$_base::$scope::';"),
+    );
+    expect(code, contains(r"final key = '${_prefix(scope)}$now-${_seq++}';"));
+    expect(
+      RegExp(r'box\.put\(\s*(\w+)').allMatches(code).map((m) => m.group(1)),
+      ['key', 'key'],
+    );
+    // Hesaba bağlı ve bitmemiş işi anlatır: sistem kaydı sayılmaz, geri
+    // yükleme onu sessizce ezmez.
+    expect(
+      HiveBoxTransferValidator.secureSettingsSystemKeys.where(
+        (k) => k.startsWith('capture_erase'),
+      ),
+      isEmpty,
+    );
+  });
+
+  test('secure_settings kutusuna yazan çıkışlar yalnız HiveService.'
+      'writeSecureSetting ve silme niyeti deposudur', () {
     expect(boxExits(sources, consts, 'secure_settings'), [
+      for (var i = 0; i < 3; i++)
+        'lib/core/storage/capture_erase_intents.dart:Hive.box(secure_settings)',
+      for (var i = 0; i < 2; i++)
+        'lib/core/storage/capture_erase_intents.dart:delete',
+      for (var i = 0; i < 2; i++)
+        'lib/core/storage/capture_erase_intents.dart:put',
       'lib/core/storage/hive_service.dart:Hive.box(secure_settings)',
       'lib/core/storage/hive_service.dart:Hive.openBox(secure_settings)',
       'lib/core/storage/hive_service.dart:delete',

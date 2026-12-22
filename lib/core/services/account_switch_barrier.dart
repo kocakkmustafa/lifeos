@@ -5,8 +5,8 @@
 /// CaptureRecordEraser.erase). [switchTo] önce kapıyı kapatır: yeni [hold]
 /// çağrıları geçiş uygulanana dek bekler (sonra yeni kapsamda başlar); süren
 /// [hold] sayısı 0'a inince ya da [timeout] dolunca geçiş uygulanır, kapı açılır.
-/// Süre dolarsa süren iş nesil denetimiyle `interrupted` döner (K2c);
-/// yakınsama ayrı dilimdir (YENİ-66c).
+/// Süre dolarsa süren iş nesil denetimiyle `interrupted` döner (K2c); kalan
+/// adımları kalıcı niyet tamamlar (YENİ-66c: açılış adımı ve [onSwitched]).
 ///
 /// Sıra: süren iş yokken geçiş EŞZAMANLI uygulanır (dönüş `void`), böylece
 /// açılış ve olağan oturum olayları bugünkü gibi aynı karede kapsamı görür.
@@ -29,6 +29,13 @@ abstract final class AccountSwitchBarrier {
 
   /// Geçişin süren işi bekleme üst sınırı (tasarım: 3 sn).
   static Duration timeout = const Duration(seconds: 3);
+
+  /// YENİ-66c: kapsam değişip kapı açılınca çağrılır (yeni hesabın yarım
+  /// kalmış silmelerini başlatır). [switchTo] onu BEKLEMEZ: bekleseydi arka
+  /// arkaya iki geçişin [whenApplied] işleri ters sırada koşabilir, widget
+  /// temizliği gecikirdi. Bitince ekranları işin kendisi tazeler. Güvenli
+  /// silme (force) çağırmaz; fırlatmamalıdır.
+  static void Function()? onSwitched;
 
   static int _active = 0;
   static Completer<void>? _drained;
@@ -90,8 +97,10 @@ abstract final class AccountSwitchBarrier {
       ScopeService.setCurrentUserId(userId);
       return null;
     }
+    final before = ScopeService.generation;
     if (_pending == 0 && _active == 0) {
       ScopeService.setCurrentUserId(userId);
+      _notify(before);
       return null;
     }
     // Kapı EŞZAMANLI kapanır: bu çağrıdan sonra başlayan hold geçişi bekler.
@@ -104,7 +113,7 @@ abstract final class AccountSwitchBarrier {
         .catchError((Object _) {})
         .then((_) => _apply(userId, epoch));
     _tail = next;
-    return next.whenComplete(() {
+    final opened = next.whenComplete(() {
       _pending--;
       if (_pending == 0) {
         _tail = null;
@@ -113,6 +122,14 @@ abstract final class AccountSwitchBarrier {
         c?.complete();
       }
     });
+    // Kapı açıldıktan SONRA: tamamlama işi [hold] kullanır.
+    return opened.then((_) => _notify(before));
+  }
+
+  /// Kapsam değişmediyse (belirteç yenileme) ya da sırada geçiş varsa çağırmaz.
+  static void _notify(int before) {
+    if (ScopeService.generation == before || _pending > 0) return;
+    onSwitched?.call();
   }
 
   /// [switchTo] dönüşünün ardından [then]: geçiş eşzamanlı uygulandıysa hemen
@@ -160,6 +177,7 @@ abstract final class AccountSwitchBarrier {
     _pending = 0;
     _timeouts = 0;
     timeout = const Duration(seconds: 3);
+    onSwitched = null;
   }
 }
 

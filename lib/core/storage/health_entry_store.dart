@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:hive_ce/hive.dart';
 
 import 'package:lifeos/core/services/scope_service.dart';
+import 'package:lifeos/core/storage/capture_erase_intents.dart';
 import 'package:lifeos/core/storage/guest_data_claim.dart';
 import 'package:lifeos/core/storage/scope_key_move.dart';
 
@@ -26,9 +27,17 @@ class HealthEntryStore {
 
   static String key(String scope, String id) => '$scope::$id';
 
-  /// [box] içinde yalnız [scope]'a ait anahtarlar.
-  static Iterable<dynamic> keysOf(Box<Map> box, String scope) =>
-      box.keys.where((k) => k.toString().startsWith('$scope::'));
+  /// [box] içinde yalnız [scope]'a ait anahtarlar. Silmesi başlamış ama
+  /// bitmemiş kayıt (YENİ-66c) sıradan kayıt gibi listelenmez.
+  static Iterable<dynamic> keysOf(Box<Map> box, String scope) {
+    final erasing = {
+      for (final id in CaptureEraseIntents.pendingEntryIds(scope))
+        key(scope, id),
+    };
+    return box.keys.where(
+      (k) => k.toString().startsWith('$scope::') && !erasing.contains(k),
+    );
+  }
 
   /// Son [days] günün kayıtları (`dateKey` değeri eşiğe uyanlar), yalnız
   /// [scope]'un.

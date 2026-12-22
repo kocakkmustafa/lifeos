@@ -22,6 +22,7 @@ import 'package:go_router/go_router.dart';
 import 'package:lifeos/core/error/app_failure.dart';
 import 'package:lifeos/core/error/app_failure_from.dart';
 import 'package:lifeos/core/services/routine_repository.dart';
+import 'package:lifeos/core/storage/app_temp_files.dart';
 import 'package:lifeos/shared/widgets/failure_detail.dart';
 import 'package:lifeos/data/database/app_database.dart';
 import 'package:lifeos/domain/compute/import_model.dart';
@@ -281,6 +282,8 @@ class _ImportScreenState extends ConsumerState<ImportScreen> {
       // iletisi görünür, ham metin yalnız katlanır "Ayrıntı" alanındadır.
       if (mounted) setState(() => _failure = appFailureFrom(e, st));
     } finally {
+      // İçerik bellekte; seçicinin kopyası artık gerekmez.
+      await AppTempFiles.deleteAfterUse(file.path);
       if (mounted) setState(() => _loading = false);
     }
   }
