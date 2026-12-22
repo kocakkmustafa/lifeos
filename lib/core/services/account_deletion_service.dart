@@ -223,7 +223,7 @@ final class _OwnerPurgePlan {
   String get financeOwnerRef => FinanceOwnerRefs.forScope(scope);
 
   static _OwnerPurgePlan? capture({
-    required Ref ref,
+    required ProviderContainer container,
     required bool account,
     String? requestedUserId,
   }) {
@@ -231,7 +231,7 @@ final class _OwnerPurgePlan {
     final current = ScopeService.currentUserId();
     if (account) {
       if (current == null) return null;
-      final authUser = ref.read(authServiceProvider).currentUser?.id;
+      final authUser = container.read(authServiceProvider).currentUser?.id;
       if (authUser != current) return null;
       return _OwnerPurgePlan._(current, BackupLifecycle.revision);
     }
@@ -239,7 +239,7 @@ final class _OwnerPurgePlan {
     // scope (an account must also be the authenticated user).
     if (requestedUserId != current) return null;
     if (current != null &&
-        ref.read(authServiceProvider).currentUser?.id != current) {
+        container.read(authServiceProvider).currentUser?.id != current) {
       return null;
     }
     return _OwnerPurgePlan._(current, BackupLifecycle.revision);
@@ -283,7 +283,7 @@ final class _OwnerPurgePlan {
 /// current scope only (an account or the guest area); it does not sign out.
 class AccountDeletionService {
   AccountDeletionService(
-    this._ref, {
+    Ref ref, {
     @visibleForTesting DeleteProviderCredentials? deleteProviderCredentials,
     @visibleForTesting bool Function()? sessionReady,
     @visibleForTesting this.sessionWait = const Duration(seconds: 10),
@@ -302,7 +302,8 @@ class AccountDeletionService {
     @visibleForTesting PurgeScopeData? purgeScopeData,
     @visibleForTesting Directory? supportDir,
     @visibleForTesting Directory? tempDir,
-  }) : _deleteProviderCredentialsOverride = deleteProviderCredentials,
+  }) : _container = ref.container,
+       _deleteProviderCredentialsOverride = deleteProviderCredentials,
        _deleteSyncKeysOverride = deleteSyncKeys,
        _purgeFinanceOwnerOverride = purgeFinanceOwner,
        _purgeScopeDataOverride = purgeScopeData,
@@ -310,7 +311,9 @@ class AccountDeletionService {
        _supportDirOverride = supportDir,
        _tempDirOverride = tempDir;
 
-  final Ref _ref;
+  /// The container, not the `Ref`: a running request outlives a rebuild of
+  /// its provider and still reads stores after its waits.
+  final ProviderContainer _container;
   static const _uuid = Uuid();
   final DeleteProviderCredentials? _deleteProviderCredentialsOverride;
   final DeleteSyncKeys? _deleteSyncKeysOverride;
@@ -331,7 +334,7 @@ class AccountDeletionService {
   Future<List<ProviderDeletionReceipt>> _deleteProviderCredentials() async {
     final override = _deleteProviderCredentialsOverride;
     if (override != null) return override();
-    final service = _ref.read(providerCredentialServiceProvider);
+    final service = _container.read(providerCredentialServiceProvider);
     final receipts = <ProviderDeletionReceipt>[];
     for (final provider in ProviderId.values) {
       receipts.add(await service.delete(provider));
@@ -343,9 +346,9 @@ class AccountDeletionService {
     final override = _purgeFinanceOwnerOverride;
     if (override != null) return override(ownerRef);
     final rows = await FinanceOwnerPurge(
-      _ref.read(appDatabaseProvider),
+      _container.read(appDatabaseProvider),
     ).purge(ownerRef);
-    final cells = await _ref
+    final cells = await _container
         .read(brainStoreProvider)
         .purgeFinanceOwner(ownerRef);
     return rows + cells;
@@ -399,7 +402,8 @@ class AccountDeletionService {
   /// start whose brain fell back to memory keeps the marker and the next start
   /// repeats the (idempotent) purge.
   Future<void> _clearMarkerIfProven(String userId) async {
-    if (_ref.read(brainStorageModeProvider) == BrainStorageMode.encrypted) {
+    if (_container.read(brainStorageModeProvider) ==
+        BrainStorageMode.encrypted) {
       await AccountPurgeMarker.clear(userId);
     }
   }
@@ -445,7 +449,7 @@ class AccountDeletionService {
         debugPrint('Account purge: not finished (${error.runtimeType})');
       }
       final sessionLoaded = await _waitForSession(waited);
-      final auth = _ref.read(authServiceProvider);
+      final auth = _container.read(authServiceProvider);
       if (auth.currentUser?.id == userId) {
         try {
           await auth.signOut().timeout(const Duration(seconds: 10));
@@ -473,7 +477,7 @@ class AccountDeletionService {
     if (_localPending != null) {
       return Future.error(const AccountOwnerPurgeUnavailable());
     }
-    final plan = _OwnerPurgePlan.capture(ref: _ref, account: true);
+    final plan = _OwnerPurgePlan.capture(container: _container, account: true);
     if (plan == null) {
       return Future.error(const AccountOwnerPurgeUnavailable());
     }
@@ -487,7 +491,7 @@ class AccountDeletionService {
     _OwnerPurgePlan plan,
     String? idempotencyKeyOverride,
   ) async {
-    final auth = _ref.read(authServiceProvider);
+    final auth = _container.read(authServiceProvider);
     // Recheck after one async boundary, before ANY side effect.
     await Future<void>.value();
     plan.checkBeforeIrreversible();
@@ -573,7 +577,7 @@ class AccountDeletionService {
       return Future.error(const AccountOwnerPurgeUnavailable());
     }
     final plan = _OwnerPurgePlan.capture(
-      ref: _ref,
+      container: _container,
       account: false,
       requestedUserId: userId,
     );
