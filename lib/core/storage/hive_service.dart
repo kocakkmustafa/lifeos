@@ -1364,8 +1364,8 @@ class HiveService {
     _notifyDataChanged();
   }
 
-  static Map<String, dynamic>? readAppMeta() {
-    if (!_initialized) return null;
+  static Map<String, dynamic>? readAppMeta({bool orThrow = false}) {
+    if (!_initialized && !orThrow) return null; // [orThrow]: kapalı kutu atar
     final value = _metaBox.get('meta');
     return value == null ? null : Map<String, dynamic>.from(value);
   }
