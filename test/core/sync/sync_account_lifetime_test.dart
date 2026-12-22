@@ -1250,6 +1250,10 @@ void main() {
     }
     final inner = responder;
     var erased = false;
+    // Sondaki eşitleme kopyayı yeniden temizler: her yazım tek tek izlenir.
+    final written = <String>[];
+    StreamSubscription<BoxEvent>? watch;
+    addTearDown(() => watch?.cancel());
     responder = (request) async {
       if (!erased && request.url.pathSegments.last == kEncryptedSyncTable) {
         erased = true;
@@ -1257,11 +1261,18 @@ void main() {
         await HiveService.writePermanentErasures({'e-gone': 'entry'});
         await ErasedRecordCopies.purge();
         expect(jsonEncode(ResyncBackupStore.read()), isNot(contains('e-gone')));
+        await pumpEventQueue();
+        watch = Hive.box<dynamic>(
+          ResyncBackupStore.boxName,
+        ).watch().listen((event) => written.add(jsonEncode(event.value)));
       }
       return inner(request);
     };
     expect(await SyncService.resync(), isNotNull);
     expect(erased, isTrue);
+    await pumpEventQueue();
+    expect(written, isNotEmpty);
+    expect(written.join(), isNot(contains('e-gone')));
     final backup = jsonEncode(ResyncBackupStore.read());
     expect(backup, contains('e-stay'));
     expect(backup, isNot(contains('e-gone')));
