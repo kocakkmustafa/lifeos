@@ -42,9 +42,10 @@ BEGIN
      EXISTS (SELECT 1 FROM pg_policy WHERE polrelid = table_id) THEN
     RAISE EXCEPTION 'webhook_events must retain RLS with no client policies';
   END IF;
+  -- L2-110: the job role reaches the ledger only through webhook_event_*.
   FOREACH privilege_name IN ARRAY ARRAY['SELECT', 'INSERT', 'UPDATE', 'DELETE'] LOOP
-    IF NOT has_table_privilege('service_role', table_id, privilege_name) THEN
-      RAISE EXCEPTION 'service webhook ledger privilege lost: %', privilege_name;
+    IF has_table_privilege('service_role', table_id, privilege_name) THEN
+      RAISE EXCEPTION 'service webhook ledger table privilege: %', privilege_name;
     END IF;
   END LOOP;
 END
@@ -155,27 +156,29 @@ $identity$;
 
 SET LOCAL ROLE service_role;
 SELECT set_config('request.jwt.claims', '{}', true);
-INSERT INTO public.webhook_events(store, event_id) VALUES ('apple', 'synthetic-service-event');
 DO $service$
 BEGIN
-  IF (SELECT count(*) FROM public.webhook_events
-       WHERE store = 'apple' AND event_id = 'synthetic-service-event') <> 1 THEN
-    RAISE EXCEPTION 'service webhook positive read/write control failed';
+  BEGIN
+    INSERT INTO public.webhook_events(store, event_id) VALUES ('apple', 'synthetic-service-event');
+    RAISE EXCEPTION USING ERRCODE = 'P0002', MESSAGE = 'direct service ledger write accepted';
+  EXCEPTION WHEN insufficient_privilege THEN NULL;
+  END;
+  BEGIN
+    PERFORM 1 FROM public.webhook_events;
+    RAISE EXCEPTION USING ERRCODE = 'P0002', MESSAGE = 'direct service ledger read accepted';
+  EXCEPTION WHEN insufficient_privilege THEN NULL;
+  END;
+  PERFORM public.webhook_event_insert('apple', 'synthetic-service-event', null, null, null, 'received', null, null, null);
+  PERFORM public.webhook_event_settle('apple', 'synthetic-service-event', 'applied');
+  IF public.webhook_event_outcome('apple', 'synthetic-service-event') IS DISTINCT FROM 'applied' THEN
+    RAISE EXCEPTION 'service webhook insert/settle/read control failed';
   END IF;
-  UPDATE public.webhook_events SET event_id = 'synthetic-service-updated'
-    WHERE store = 'apple' AND event_id = 'synthetic-service-event';
-  IF (SELECT count(*) FROM public.webhook_events
-       WHERE store = 'apple' AND event_id = 'synthetic-service-updated') <> 1 THEN
-    RAISE EXCEPTION 'service webhook update control failed';
-  END IF;
-  DELETE FROM public.webhook_events
-    WHERE store = 'apple' AND event_id = 'synthetic-service-updated';
-  IF EXISTS (SELECT 1 FROM public.webhook_events
-       WHERE store = 'apple' AND event_id = 'synthetic-service-updated') THEN
+  PERFORM public.webhook_event_release('apple', 'synthetic-service-event');
+  IF public.webhook_event_outcome('apple', 'synthetic-service-event') IS NOT NULL THEN
     RAISE EXCEPTION 'service webhook retry-delete control failed';
   END IF;
 END
 $service$;
 RESET ROLE;
-\echo 'PASS service: webhook ledger SELECT/INSERT/UPDATE/DELETE retained'
+\echo 'PASS service: webhook ledger only through its RPCs, no direct table access'
 ROLLBACK;
