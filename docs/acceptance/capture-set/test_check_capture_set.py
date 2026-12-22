@@ -126,6 +126,56 @@ class CheckerTest(unittest.TestCase):
         audio.write_bytes(b"changed")
         self.assert_error("does not match the file")
 
+    def test_mixed_needs_what_its_source_needs(self):
+        media = self.data / "media/en/a.bin"
+        media.write_bytes(b"synthetic")
+        file = {"media_path": "media/en/a.bin",
+                "media_sha256": hashlib.sha256(b"synthetic").hexdigest()}
+        text = self.example["input"]
+        self.example.update(channel="mixed")
+        self.permissions["records"][0]["channels"] = ["mixed"]
+        self.assertEqual(self.run_check()[0], [])  # written: text is enough
+        self.example["source"]["origin"] = "spoken_by_contributor"
+        self.assert_error("input.media_path: required for mixed")
+        self.example["input"] = file
+        self.assert_error("input.transcript: required for mixed")
+        self.example["input"] = {**file, "transcript": "synthetic voice placeholder"}
+        self.assertEqual(self.run_check()[0], [])
+        self.example["source"]["origin"] = "image_by_contributor"
+        self.example["input"] = text
+        self.assert_error("input.media_path: required for mixed")
+        self.example["input"] = file
+        self.assertEqual(self.run_check()[0], [])
+        self.example["source"]["origin"] = "written_by_contributor"
+        self.assert_error("input.text: required for mixed")
+
+    def when(self, **when):
+        for key in ("labeller_1", "labeller_2", "final"):
+            for event in self.example[key]["answer"]["events"]:
+                event["when"] = when
+
+    def test_date_that_does_not_exist(self):
+        for day in ("2000-02-30", "2001-02-29", "2000-13-01", "2000-00-10"):
+            self.when(precision="day", date=day)
+            self.assert_error("when.date: no such date or time")
+        self.when(precision="day", date="2000-02-29")
+        self.assertEqual(self.run_check()[0], [])
+
+    def test_clock_time_that_does_not_exist(self):
+        for clock in ("29:99", "24:00", "12:60"):
+            self.when(precision="minute", date="2000-01-01", time=clock)
+            self.assert_error("when.time: no such date or time")
+        self.when(precision="minute", date="2000-01-01", time="23:59")
+        self.assertEqual(self.run_check()[0], [])
+
+    def test_instants_and_permission_dates_exist(self):
+        self.example["first_model_run_at"] = "2030-02-30T10:00Z"
+        self.assert_error("$.first_model_run_at: no such date or time")
+        self.example["first_model_run_at"] = "never"
+        for day in ("1999-02-30", "1 January", None):
+            self.permissions["records"][0]["granted_on"] = day
+            self.assert_error("permission: not granted before collection")
+
     def test_duplicate_id(self):
         self.assert_error("used twice", self.example, copy.deepcopy(self.example))
 

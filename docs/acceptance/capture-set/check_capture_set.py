@@ -6,6 +6,7 @@ Exit code: 0 acceptance counts met with no violation, 1 violations,
 """
 import argparse
 import collections
+import datetime
 import hashlib
 import json
 import re
@@ -33,10 +34,25 @@ METRICS = {
 TYPE_FIELDS = {"movement": {"amount_minor", "currency", "direction"},
                "measurement": {"metric", "unit", "value", "absent"},
                "asset": {"amount_minor", "currency"}}
-ORIGIN = {"text": {"written_by_contributor"}, "voice": {"spoken_by_contributor"},
-          "image": {"image_by_contributor"}}
+ORIGIN = {"text": "written_by_contributor", "voice": "spoken_by_contributor",
+          "image": "image_by_contributor"}  # mixed takes any of them
+NEEDED = {"written_by_contributor": ["text"],
+          "spoken_by_contributor": ["media_path", "media_sha256", "transcript"],
+          "image_by_contributor": ["media_path", "media_sha256"]}
 SIMILARITY = 0.8
 MIN_FUZZY_LENGTH = 8  # shorter strings are compared exactly
+
+
+def impossible(value):
+    """A date or clock time of the right shape that does not exist."""
+    day = re.match(r"\d{4}-\d{2}-\d{2}", value)
+    if day:
+        try:
+            datetime.date.fromisoformat(day[0])
+        except ValueError:
+            return True
+    clocks = re.findall(r"(\d{2}):(\d{2})(?::(\d{2}))?", value[10:] if day else value)
+    return any(int(h) > 23 or int(m) > 59 or int(s or 0) > 59 for h, m, s in clocks)
 
 
 def validate(value, schema, path="$"):
@@ -67,6 +83,8 @@ def validate(value, schema, path="$"):
             errors.append(f"{path}: too short")
         if "pattern" in schema and not re.fullmatch(schema["pattern"].strip("^$"), value, re.ASCII):
             errors.append(f"{path}: wrong format")
+        elif r"\d{2}" in schema.get("pattern", "") and impossible(value):
+            errors.append(f"{path}: no such date or time")
     elif "minimum" in schema and value < schema["minimum"]:
         errors.append(f"{path}: below {schema['minimum']}")
     return errors
@@ -162,12 +180,10 @@ def check_example(example, permissions, development, data_dir):
     if errors:
         return errors
     channel, given, source = example["channel"], example["input"], example["source"]
-    needed = {"text": ["text"], "voice": ["media_path", "media_sha256", "transcript"],
-              "image": ["media_path", "media_sha256"], "mixed": []}[channel]
-    errors += [f"input.{k}: required for {channel}" for k in needed if k not in given]
-    if not {"text", "media_path"} & given.keys():
-        errors.append("input: neither text nor media")
-    if channel in ORIGIN and source["origin"] not in ORIGIN[channel]:
+    origin = ORIGIN.get(channel, source["origin"])
+    errors += [f"input.{k}: required for {channel}, {origin}"
+               for k in NEEDED[origin] if k not in given]
+    if source["origin"] != origin:
         errors.append(f"source.origin does not fit channel {channel}")
     if "media_path" in given:
         media = (data_dir / given["media_path"]).resolve()
@@ -186,8 +202,8 @@ def check_example(example, permissions, development, data_dir):
             errors.append("permission: channel not covered")
         if permission.get("withdrawn_on"):
             errors.append("permission: withdrawn, remove the example")
-        granted = permission.get("granted_on", "")
-        if not granted or granted > source["collected_on"]:
+        granted = permission.get("granted_on")
+        if validate(granted, {"$ref": "#/$defs/date"}) or granted > source["collected_on"]:
             errors.append("permission: not granted before collection")
         if not permission.get("signed_form"):
             errors.append("permission: signed form reference missing")

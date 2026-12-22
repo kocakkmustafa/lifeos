@@ -2,6 +2,23 @@
 
 Nothing has been collected yet. An assistant cannot produce this set: the sentences, voices and labels must come from people.
 
+## The small trial (your decision, 2026-12-22)
+
+Turkish and English first, 20 examples each. The other 12 languages are decided later. No spending is approved: contributors are unpaid, and a paid legal check or paid labellers need your word first. **Nothing is collected before the permission form is checked.**
+
+Texts are in `trial/`: the invitation and the permission form, each in Turkish and English.
+
+In this order:
+
+1. **Form checked.** Fill the placeholders in the form (contact, who has access, storage place, providers and countries, retention, deleting provider copies), confirm "no model training", have a lawyer check it, then remove its draft line.
+2. **Invitations.** Fill the address for sending back and send the invitation with the checked form.
+3. **Samples.** Accept a sample only with a signed form. Keep samples outside the repository (`README.md`).
+4. **Labels.** Two labellers and one adjudicator per language, as in `LABELLING-GUIDE.md`; none of them contributes the examples they label.
+
+Split of the 20 per language: 7 text, 7 voice, 3 image, 3 mixed, the full set's 2:2:1:1 rounded to 20. Each person is asked for 6 (2, 2, 1, 1), so four people per language cover it with 4 spares.
+
+The checker runs on the trial as it is. It will report the set incomplete (exit code 2, `SHORT` lines), which is expected; what matters is that there is no `ERROR` line. It also needs the development list filled in.
+
 ## Who, per language (14 languages)
 
 - 2 native-speaker labellers, working alone.
@@ -46,11 +63,11 @@ In `permissions.json`, `signed_form` is only a reference to where the signed for
 ## What can start now
 
 - Read and correct the labelling guide.
-- Draft the permission form and send it for legal review.
+- Fill the placeholders in the drafted permission form (`trial/`) and send it for legal review.
 - Choose a private storage place with named access.
 - Write the development list (people and event families used so far in development).
 - Find the people, language by language; a finished language can be tested on its own.
-- After the form is approved: a trial of 20 examples in Turkish and English.
+- After the form is checked: the trial above.
 
 ## Your decisions
 
