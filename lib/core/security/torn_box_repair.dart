@@ -22,12 +22,14 @@ abstract final class TornBoxRepair {
   static const String suffix = '.torn';
   static const _le = Endian.little;
 
+  static File copyOf(File file) => File('${file.path}$suffix');
+
   /// [file] onarıldıysa true. Anahtar denetimi çağırandadır; yine de ilk satırı
   /// [keyCrc] ile doğrulanmayan dosyaya dokunulmaz.
   static bool run(File file, int keyCrc) {
     if (!file.existsSync()) return false;
     final bytes = file.readAsBytesSync();
-    final copy = File('${file.path}$suffix');
+    final copy = copyOf(file);
     final end = _headerEnd(bytes);
     if (end == bytes.length) {
       if (end > 0 && copy.existsSync() && _allValid(bytes, end, keyCrc)) {

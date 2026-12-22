@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:io';
 
 import 'package:flutter/foundation.dart';
 import 'package:hive_ce/hive.dart';
@@ -133,24 +134,39 @@ class EncryptedBoxOpener {
     HiveAesCipher cipher,
   ) async {
     final probe = HiveFileKeyProbe(directory);
-    void repair(String name, int keyCrc) {
-      final file = probe.dataFile(name);
-      if (file != null) TornBoxRepair.run(file, keyCrc);
-    }
-
-    if (!Hive.isBoxOpen(_registryBoxName)) repair(_registryBoxName, 0);
+    final ledger = probe.dataFile(_registryBoxName);
     // Defter yoksa şifreli kutu da yoktur; yaratmak ilk açılışa kalır.
-    if (probe.dataFile(_registryBoxName) == null) return;
+    if (ledger == null) return;
+    var ledgerWasCut = false;
+    if (!Hive.isBoxOpen(_registryBoxName)) {
+      ledgerWasCut = TornBoxRepair.copyOf(ledger).existsSync();
+      ledgerWasCut = TornBoxRepair.run(ledger, 0) || ledgerWasCut;
+    }
     final reg = await _registry();
     if (_keyContradicted(cipher, reg, probe)) {
       throw EncryptedBoxKeyUnavailableException(
         'The key opens none of the encrypted boxes; refusing to start.',
       );
     }
+    if (ledgerWasCut) {
+      // Atılan son kayıt bir kutuyu "şifreli" yazıyor olabilir. İlk satırı bu
+      // anahtarla yazılmış kutu düz kaynak değildir; deftere yeniden işlenir.
+      for (final file in Directory(directory).listSync().whereType<File>()) {
+        final name = p.basenameWithoutExtension(file.path);
+        if (p.extension(file.path) == '.hive' &&
+            !name.endsWith('__enc') &&
+            reg.get(name) == null &&
+            probe.length('${name}__enc') == 0 &&
+            probe.check(name, cipher) == HiveKeyProbe.matches) {
+          await reg.put(name, true);
+        }
+      }
+      await reg.flush();
+    }
     for (final name in reg.keys) {
       if (reg.get(name) != true || Hive.isBoxOpen('$name')) continue;
       if (probe.check('$name', cipher) != HiveKeyProbe.matches) continue;
-      repair('$name', cipher.calculateKeyCrc());
+      TornBoxRepair.run(probe.dataFile('$name')!, cipher.calculateKeyCrc());
     }
   }
 
@@ -343,20 +359,13 @@ class EncryptedBoxOpener {
     if (Hive.isBoxOpen(name)) return Hive.box<T>(name);
     final reg = await _registry();
     final state = reg.get(name);
+    final registered = state == true;
     final stagingName = '${name}__enc';
     // LIFE-234: anahtar yoksa fırlatır; hiçbir kutu düz metin açılmaz.
     final cipher = await _cipher();
     final probe = _probe(reg);
     if (probe != null) _refuseWrongKey(name, cipher, reg, probe);
     final staged = await _dataExists(stagingName, probe);
-    // Defterin son kaydı yarım kalıp atılmış olabilir: ilk satırı bu anahtarla
-    // yazılmış kutu düz kaynak değildir, deftere yeniden işlenir.
-    final registered =
-        state == true ||
-        (state == null &&
-            !staged &&
-            probe?.check(name, cipher) == HiveKeyProbe.matches);
-    if (registered && state != true) await reg.put(name, true);
     var exists = await _dataExists(name, probe);
     // Tam hazırlık kopyasının yanındaki 0 baytlık asıl kutu sonradan boş
     // yaratılmıştır: düz kaynak sayılırsa hazırlık kopyası boşaltılırdı.
