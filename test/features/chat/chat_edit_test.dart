@@ -230,6 +230,15 @@ Future<void> _send(WidgetTester tester, String text) async {
 
 String get _today => DateTime.now().toIso8601String().substring(0, 10);
 
+/// Kartta sonuç yazısı çıkınca düğmeler aşağı kayar: kullanıcı gibi sona in.
+Future<void> _again(WidgetTester tester, String label) async {
+  final pos = Scrollable.of(tester.element(find.text(label).last)).position;
+  pos.jumpTo(pos.maxScrollExtent);
+  await tester.pumpAndSettle();
+  await tester.tap(find.text(label).last);
+  await tester.pumpAndSettle();
+}
+
 Future<void> _approve(WidgetTester tester, String label) async {
   await tester.tap(find.text(label));
   await tester.pumpAndSettle();
@@ -591,7 +600,7 @@ void main() {
       final (w, _) = await card(tester);
       w.deleteFails = true;
       await _approve(tester, 'Sil');
-      await _approve(tester, 'Vazgeç');
+      await _again(tester, 'Vazgeç');
       expect(find.text('Sil'), findsNothing);
       expect(find.textContaining(unfinished), findsNWidgets(2));
       noDenial();
@@ -602,7 +611,7 @@ void main() {
       w.candidateFails = true;
       await _approve(tester, 'Sil');
       w.candidateFails = false;
-      await _approve(tester, 'Sil');
+      await _again(tester, 'Sil');
       expect(find.text('Silindi.'), findsOneWidget);
       expect(await w.empty, isTrue);
       expect(i.rows, isEmpty);
@@ -616,7 +625,7 @@ void main() {
         final (w, _) = await card(tester);
         w.deleteFails = true;
         await _approve(tester, 'Sil');
-        await _approve(tester, 'Vazgeç');
+        await _again(tester, 'Vazgeç');
         await _send(tester, '300 ml su içtim');
         await _approve(tester, 'Onayla');
         await _send(tester, 'su kaydını sil');
@@ -658,8 +667,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.textContaining(unfinished), findsOneWidget);
       w.candidateFails = false;
-      await tester.tap(find.text('Sil').last);
-      await tester.pumpAndSettle();
+      await _again(tester, 'Sil');
       expect(find.text('Silindi.'), findsOneWidget);
       expect(find.textContaining(unfinished), findsNothing);
       expect(find.text('Sil'), findsNothing);
