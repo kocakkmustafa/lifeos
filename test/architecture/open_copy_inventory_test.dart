@@ -221,6 +221,15 @@ void main() {
       );
     });
 
+    test('iki ekran da söyler: telefonun yedeği LifeOS verisini taşımaz', () {
+      for (final path in [
+        'lib/features/backup_restore/backup_restore_screen.dart',
+        'lib/features/transfer/presentation/transfer_export_screen.dart',
+      ]) {
+        expect(read(path), contains('.xferDeviceBackupNotice'), reason: path);
+      }
+    });
+
     test('iOS: uygulama klasörü Dosyalar uygulamasına açılmaz', () {
       final plist = read('ios/Runner/Info.plist');
       expect(plist, isNot(contains('UIFileSharingEnabled')));

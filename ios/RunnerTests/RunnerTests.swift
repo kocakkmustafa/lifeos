@@ -28,6 +28,14 @@ class RunnerTests: XCTestCase {
       try FileManager.default.removeItem(at: url)
       try Data("b".utf8).write(to: url)
     }
+    // Files made new in a marked folder are covered by the folder.
+    for name in names { XCTAssertTrue(try excluded(name), name) }
+
+    // Folder and files made new: the mark is gone until it is set again.
+    try FileManager.default.removeItem(at: root)
+    try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
+    for name in names { try Data("c".utf8).write(to: root.appendingPathComponent(name)) }
+    for name in names { XCTAssertTrue(try !excluded(name), name) }
     XCTAssertTrue(DeviceBackupExclusion.apply(to: [root]))
     for name in names { XCTAssertTrue(try excluded(name), name) }
   }
