@@ -135,6 +135,8 @@ Future<void> main() async {
 
     // ── Init local storage (Deferred to BootScreen) ──
     // ── Init Supabase (deferred to prevent blocking cold start) ──
+    // Only the stored session is read here; its first request waits until
+    // the consent records were read (StartNetworkGate, L2-024).
     unawaited(
       Future(() async {
         if (!kE2E) {
