@@ -667,6 +667,8 @@ void main() {
         await (await Hive.openBox<dynamic>(
           'lifeos',
         )).put(JournalStore.key('user-b'), '[]');
+      case 'app_meta-unreadable':
+        await HiveService.writeAppMeta({'scopes': 'x'});
       case 'app_meta':
         await HiveService.writeAppMeta({
           'scopes': {'user-b': <String, Object?>{}},
@@ -1087,7 +1089,14 @@ void main() {
       expect(proven.existsSync(), isFalse);
     });
 
-    for (final trace in ['hive', 'profile', 'app_meta', 'sql', 'closed']) {
+    for (final trace in [
+      'hive',
+      'profile',
+      'app_meta',
+      'app_meta-unreadable',
+      'sql',
+      'closed',
+    ]) {
       test('one trace of another account ($trace) is enough to keep the old '
           'backups', () async {
         unproven.parent.deleteSync(recursive: true);

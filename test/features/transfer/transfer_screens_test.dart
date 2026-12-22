@@ -302,6 +302,38 @@ void main() {
         expect(file.existsSync(), isFalse);
       });
 
+      for (final (name, error, pending) in [
+        (
+          'yerleştirme yarıda',
+          const TransferRestoreException(
+            TransferRestoreFailure.placementFailed,
+          ),
+          false,
+        ),
+        ('bilinmeyen hata, işaret kalmış', StateError('x'), true),
+      ]) {
+        testWidgets('yalnız yeniden açılış kaldıysa silinir: $name', (
+          tester,
+        ) async {
+          final file = copy(1);
+          await open(
+            tester,
+            FakeTransferActions(
+              picked: file,
+              restoreError: error,
+              pendingResume: pending,
+            ),
+          );
+          await fill(tester, code);
+          await start(tester);
+          expect(
+            find.byKey(const ValueKey('transfer-restore-start')),
+            findsNothing,
+          );
+          expect(file.existsSync(), isFalse);
+        });
+      }
+
       testWidgets('kullanıcının kendi dosyasına dokunulmaz', (tester) async {
         final own = File('${root.path}/yedek.lxt')..writeAsStringSync('x');
         await open(

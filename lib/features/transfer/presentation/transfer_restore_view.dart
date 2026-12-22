@@ -112,6 +112,8 @@ class _TransferRestoreViewState extends ConsumerState<TransferRestoreView> {
         _phase = _RestorePhase.form;
         _problem = problem;
       });
+      // Yeniden açılış hazırlık klasöründen sürer; bu kopya artık okunmaz.
+      if (problem.needsRestart) _discard(file);
     } finally {
       if (!mounted) _discard(file);
     }
