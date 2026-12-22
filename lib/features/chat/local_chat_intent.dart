@@ -4,9 +4,10 @@
 // sonra CaptureCommitService'tedir. Miktarı belirsiz/eksik metne VARSAYILAN
 // miktar uydurulmaz; [LocalChatParse.needAmount] ile kullanıcıya sorulur.
 import 'package:lifeos/domain/capture/capture_candidate.dart';
+import 'package:lifeos/domain/capture/capture_candidate_days.dart';
 import 'package:lifeos/domain/capture/capture_candidate_parser.dart';
 import 'package:lifeos/domain/compute/quick_capture_parser.dart'
-    show CaptureDay, captureDayOf, parseQuickCapture, splitCaptureSegments;
+    show CaptureDay, captureDayOf, splitCaptureSegments;
 
 /// Bu dilimde (08a) sohbetten yerel yazılan türler.
 const kLocalChatKinds = <CandidateKind>{
@@ -86,14 +87,6 @@ CandidateKind? _ambiguousKind(String raw) {
   if (_expense.hasMatch(raw)) return CandidateKind.expense;
   if (_water.hasMatch(raw)) return CandidateKind.water;
   return null;
-}
-
-/// Miktar yorumu güvenli mi. [parseCaptureCandidates] günü bilinmeyen satırın
-/// güvenini de düşürür; sohbet günü kendisi okuduğu için onu saymaz.
-bool _sure(CaptureCandidate c) {
-  if (c.provenance.confidence >= CaptureCandidate.reviewThreshold) return true;
-  final parts = parseQuickCapture(c.raw);
-  return parts.length == 1 && parts.single.confident;
 }
 
 CaptureCandidate _dated(CaptureCandidate c, DateTime? date) => CaptureCandidate(
@@ -204,7 +197,8 @@ LocalChatParse parseLocalChat(
       continue;
     }
     if (kLocalChatKinds.contains(c.kind)) {
-      if (c.missingFields.isEmpty && _sure(c)) {
+      if (c.missingFields.isEmpty &&
+          captureAmountSure(c, languageCode: languageCode)) {
         final sleep = c.kind == CandidateKind.sleep;
         var day = dayOf(c.raw, sleep: sleep);
         if (!day.mentioned && carried != null) {

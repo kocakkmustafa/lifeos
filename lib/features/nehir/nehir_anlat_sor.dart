@@ -83,6 +83,7 @@ class _NehirAnlatSorState extends ConsumerState<NehirAnlatSor> {
       ),
       seciliGun: ref.read(nehirSeciliGunProvider),
       bugun: now,
+      languageCode: Localizations.localeOf(context).languageCode,
       dayOf: _gunOkuyucu(now, dayFirst),
     );
     final yanit = ref.read(nehirYanitProvider.notifier);

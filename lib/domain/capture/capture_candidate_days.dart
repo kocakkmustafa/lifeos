@@ -44,8 +44,9 @@ List<ResolvedDay> resolveCaptureDays(
 
 /// Miktar yorumu güvenli mi. `parseCaptureCandidates` günü bilinmeyen satırın
 /// güvenini de düşürür; günü kendisi okuyan yüzey onu saymaz.
-bool captureAmountSure(CaptureCandidate c) {
+/// [languageCode]: metni ilk okuyan dil; "1.500 EUR" ancak onunla tek okunur.
+bool captureAmountSure(CaptureCandidate c, {String? languageCode}) {
   if (c.provenance.confidence >= CaptureCandidate.reviewThreshold) return true;
-  final parts = parseQuickCapture(c.raw);
+  final parts = parseQuickCapture(c.raw, languageCode: languageCode);
   return parts.length == 1 && parts.single.confident;
 }

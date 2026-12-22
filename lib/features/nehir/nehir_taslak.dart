@@ -33,6 +33,7 @@ List<CaptureCandidate> nehirGunleri(
   List<CaptureCandidate> adaylar, {
   required DateTime seciliGun,
   required DateTime bugun,
+  String? languageCode,
   required CaptureDayReader dayOf,
 }) {
   final secili = nehirGunu(seciliGun);
@@ -68,7 +69,9 @@ List<CaptureCandidate> nehirGunleri(
             sourceRef: c.provenance.sourceRef,
             createdAt: c.provenance.createdAt,
             // Gün okundu ya da soruluyor; geriye yalnız miktarın güveni kalır.
-            confidence: captureAmountSure(c) ? 1 : c.provenance.confidence,
+            confidence: captureAmountSure(c, languageCode: languageCode)
+                ? 1
+                : c.provenance.confidence,
             editHistory: [
               if (gunler[i].ask)
                 EditRecord(

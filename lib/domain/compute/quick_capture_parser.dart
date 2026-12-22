@@ -421,9 +421,18 @@ final _monthDay = _dayRe(
 final _cjkDate = RegExp(
   r'(?:(\d{4})\s*[年년]\s*)?(?<!\d)(\d{1,2})\s*[月월]\s*(\d{1,2})\s*[日号號일]',
 );
-// "12日": bu ayın günü ("3日間", "2日目" değil).
+// "12日": bu ayın günü. Yalnız boşluk, ek, tutar ya da metin sonu önünde;
+// "3号线", "2日分", "1日乗車券", "3日間", "3일 동안" gün değildir.
+const _cjkDayEnd = r'(?=[\s\d¤¥￥$€₩、，,。.]|$';
 final _cjkDay = RegExp(
-  r'(?<!\d)(\d{1,2})\s*(?:[日號号](?!\s*[間间目前以曜])|일(?!\s*(?:전|간|째|차)))',
+  r'(?<!\d)(\d{1,2})\s*(?:'
+  '[日號号](?!\\s*[間间分目前以曜])$_cjkDayEnd|[にはのもが在的])|'
+  '일(?!\\s*(?:전|간|째|차|분|동안|연속))$_cjkDayEnd|에|은|날))',
+);
+// "12日ランチ": gün mü süre mi belli değil, sorulur.
+final _cjkDayUnclear = RegExp(
+  r'(?<!\d)\d{1,2}\s*日(?!\s*[間间分目前以曜乗券])(?=\p{L})',
+  unicode: true,
 );
 final _dayNumeric = RegExp(
   r'(?<![\d/.,])(\d{1,2})([/.])(\d{1,2})(?:[/.](\d{4}|\d{2}))?(?![\d/]|[.,]\d)'
@@ -816,6 +825,7 @@ class _DayScan {
       _add(_recentDay(d));
       return true;
     });
+    _take(_cjkDayUnclear, (_) => open = true);
 
     // 3) Göreli günler; geniş kalıp içerdiği sözcükten önce denenir.
     _take(_dayAgo, (m) {
