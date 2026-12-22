@@ -384,7 +384,8 @@ class FinanceRepository {
 
   Future<void> deleteEntry(String id) => _entryWrite(id, (token, owner) async {
     // Missing, legacy and foreign IDs: the same no-op; nothing is deleted.
-    if (_ownedOrNull(id, owner) == null) return;
+    // Yarım kalmış bir silme satırı bellekten kaldırmış ama basmamış olabilir.
+    if (_ownedOrNull(id, owner) == null) return _entries.flush();
     await _cancelManualLocked(id, token, owner);
     token.check(id);
     owner.check();
