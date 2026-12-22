@@ -1,0 +1,73 @@
+import 'dart:io';
+import 'dart:typed_data';
+
+import 'package:archive/archive.dart' show getCrc32;
+import 'package:hive_ce/hive.dart' show HiveCipher;
+import 'package:path/path.dart' as p;
+
+/// Bir kutu dosyasının ilk kaydına göre anahtarın durumu.
+enum HiveKeyProbe {
+  /// İlk kayıt tam ve bu anahtarla yazılmış.
+  matches,
+
+  /// İlk kayıt tam ama bu anahtarla yazılmamış (ya da bozuk).
+  mismatch,
+
+  /// Kanıt yok: dosya yok, boş ya da ilk kayıt yarım/geçersiz.
+  unknown,
+}
+
+/// L2-025: kutuyu Hive'a VERMEDEN, salt-okur anahtar denetimi.
+///
+/// `Hive.openBox` anahtarı ancak dosyalara dokunduktan sonra sınar: `.hivec`
+/// dosyasını siler ya da yeniden adlandırır, `.lock` yazar, olmayan kutuyu boş
+/// yaratır; kurtarma açıksa dosyayı kısaltır. Burada yalnız ilk kaydın CRC'si
+/// okunur (Hive CE bunu anahtarın özetiyle tohumlar); hiçbir şey yazılmaz.
+class HiveFileKeyProbe {
+  const HiveFileKeyProbe(this.directory);
+
+  final String directory;
+
+  /// Hive'ın açacağı veri dosyası: `.hive`, o yoksa `.hivec`. `.lock` veri
+  /// değildir (`Hive.boxExists` onu da "var" sayar).
+  File? dataFile(String name) {
+    for (final extension in const ['.hive', '.hivec']) {
+      final file = File(p.join(directory, '$name$extension'));
+      if (file.existsSync()) return file;
+    }
+    return null;
+  }
+
+  int length(String name) => dataFile(name)?.lengthSync() ?? 0;
+
+  HiveKeyProbe check(String name, HiveCipher cipher) {
+    final file = dataFile(name);
+    if (file == null) return HiveKeyProbe.unknown;
+    final RandomAccessFile raf;
+    try {
+      raf = file.openSync();
+    } on PathNotFoundException {
+      return HiveKeyProbe.unknown; // bu arada silindi (tam silme)
+    }
+    try {
+      final total = raf.lengthSync();
+      if (total < 4) return HiveKeyProbe.unknown;
+      // Kayıt: uzunluk (4 bayt, LE) · içerik · CRC (4 bayt, LE).
+      final size = raf.readSync(4).buffer.asByteData().getUint32(0, _le);
+      // 8'den kısa kayıt olmaz (ör. güç kesintisinde sıfırla dolan dosya).
+      if (size < 8 || size > total) return HiveKeyProbe.unknown;
+      raf.setPositionSync(0);
+      final frame = raf.readSync(size);
+      final stored = ByteData.sublistView(frame).getUint32(size - 4, _le);
+      final computed = getCrc32(
+        Uint8List.sublistView(frame, 0, size - 4),
+        cipher.calculateKeyCrc(),
+      );
+      return computed == stored ? HiveKeyProbe.matches : HiveKeyProbe.mismatch;
+    } finally {
+      raf.closeSync();
+    }
+  }
+
+  static const _le = Endian.little;
+}

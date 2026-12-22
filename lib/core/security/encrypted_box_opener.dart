@@ -2,9 +2,11 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 import 'package:hive_ce/hive.dart';
+import 'package:path/path.dart' as p;
 
 import 'package:lifeos/core/storage/hive_service.dart';
 import 'package:lifeos/core/security/hive_encryption_service.dart';
+import 'package:lifeos/core/security/hive_file_key_probe.dart';
 import 'package:lifeos/core/security/hive_key_cross_guard.dart';
 import 'package:lifeos/core/security/local_data_key_missing.dart';
 
@@ -46,6 +48,9 @@ class EncryptedBoxKeyUnavailableException extends StateError {
 ///   • Şifreli her açılış `crashRecovery: false` ile yapılır (F2): checksum
 ///     uymayan kutuyu Hive sessizce `truncate(0)` etmek yerine HiveError
 ///     fırlatır — sessiz imha yerine kurtarılabilir hata.
+///   • L2-025: anahtar, Hive'a verilmeden ÖNCE salt-okur sınanır
+///     ([HiveFileKeyProbe]). Uymayan anahtarla hiçbir dosyaya dokunulmaz:
+///     göç başlamaz, boş kutu yaratılmaz, `.hivec`/`.lock` değişmez.
 ///
 /// Defter kutusu kullanıcı verisi içermez (yalnız kutu adı → format/geçiş durumu) ve bu
 /// yüzden düz metindir.
@@ -117,10 +122,28 @@ class EncryptedBoxOpener {
   /// kutu adlarını deftere işler — buradan açılma ihtimaline karşı
   /// (boot-sırası yarışı) düz-metin denemesi ve Hive'ın sessiz silmesi
   /// imkânsızlaşır.
+  ///
+  /// L2-025: taşıması yarım kalmış kutu "tamam" yazılamaz. Yazılırsa sonraki
+  /// açılış, verinin tek kopyası olan hazırlık kutusunu bayat sanıp siler
+  /// (çağıran asıl kutuyu bu arada boş yaratmıştır). Bütün kutular kapatılıp
+  /// [StateError] fırlatılır; açılış yeniden denenince taşıma sürer.
   static Future<void> registerExternallyEncrypted(
     Iterable<String> names,
   ) async {
     final reg = await _registry();
+    final probe = _probe(reg);
+    for (final name in names) {
+      final state = reg.get(name);
+      if (state == true) continue;
+      if (state == _copying ||
+          state == _promoting ||
+          (probe != null &&
+              probe.length(name) == 0 &&
+              probe.length('${name}__enc') > 0)) {
+        await Hive.close();
+        throw StateError('Migration "$name" is unfinished.');
+      }
+    }
     for (final name in names) {
       if (reg.get(name) != true) {
         await reg.put(name, true);
@@ -225,16 +248,72 @@ class EncryptedBoxOpener {
     return result;
   }
 
+  static HiveFileKeyProbe? _probe(Box<dynamic> reg) {
+    final path = reg.path;
+    return path == null ? null : HiveFileKeyProbe(p.dirname(path));
+  }
+
+  /// Yalnız `.lock` kalmış kutu "var" değildir (`Hive.boxExists` öyle sayar ve
+  /// açılış onu boş yaratırdı).
+  static Future<bool> _dataExists(String name, HiveFileKeyProbe? probe) async =>
+      probe == null ? await Hive.boxExists(name) : probe.dataFile(name) != null;
+
+  /// L2-025: [cipher] bu kutuyu açamayacaksa, hiçbir dosyaya dokunmadan
+  /// fırlatır. Kutunun kendisi kanıt vermiyorsa (yok, boş, eski düz metin)
+  /// defterdeki şifreli kutulara bakılır: dolu olanlardan hiçbiri bu anahtarla
+  /// yazılmamışsa anahtar yanlıştır; onunla göç ya da yeni kutu, doğru anahtar
+  /// geri geldiğinde okunamayan veri demektir.
+  static void _refuseWrongKey(
+    String name,
+    HiveAesCipher cipher,
+    Box<dynamic> reg,
+    HiveFileKeyProbe probe,
+  ) {
+    var own = probe.check('${name}__enc', cipher);
+    if (reg.get(name) == true) own = probe.check(name, cipher);
+    if (own == HiveKeyProbe.matches) return;
+    if (own == HiveKeyProbe.mismatch) {
+      throw HiveError('Encrypted box "$name" does not open with this key.');
+    }
+    var contradicted = false;
+    for (final other in reg.keys) {
+      if (reg.get(other) != true) continue;
+      switch (probe.check('$other', cipher)) {
+        case HiveKeyProbe.matches:
+          return;
+        case HiveKeyProbe.mismatch:
+          contradicted = true;
+        case HiveKeyProbe.unknown:
+      }
+    }
+    if (contradicted) {
+      throw EncryptedBoxKeyUnavailableException(
+        'The key opens none of the encrypted boxes; refusing "$name".',
+      );
+    }
+  }
+
   static Future<Box<T>> _open<T>(String name) async {
     if (Hive.isBoxOpen(name)) return Hive.box<T>(name);
     final reg = await _registry();
     final state = reg.get(name);
     final registered = state == true;
     final stagingName = '${name}__enc';
-    final staged = await Hive.boxExists(stagingName);
-    final exists = await Hive.boxExists(name);
     // LIFE-234: anahtar yoksa fırlatır; hiçbir kutu düz metin açılmaz.
     final cipher = await _cipher();
+    final probe = _probe(reg);
+    if (probe != null) _refuseWrongKey(name, cipher, reg, probe);
+    final staged = await _dataExists(stagingName, probe);
+    var exists = await _dataExists(name, probe);
+    // Tam hazırlık kopyasının yanındaki 0 baytlık asıl kutu sonradan boş
+    // yaratılmıştır: düz kaynak sayılırsa hazırlık kopyası boşaltılırdı.
+    if (exists &&
+        !registered &&
+        probe != null &&
+        probe.length(name) == 0 &&
+        probe.length(stagingName) > 0) {
+      exists = false;
+    }
     if (state == _promoting || (!exists && staged && state != _copying)) {
       return _promote<T>(name, cipher, reg);
     }
@@ -286,12 +365,14 @@ class EncryptedBoxOpener {
       final copy = plain.toMap();
       await reg.put(name, _copying);
       await reg.flush();
+      // Düz kaynak esastır; önceki denemenin yarım kalmış kopyası okunmadan
+      // atılır (yarım son kayıt açılışı kalıcı olarak düşürürdü).
+      await Hive.deleteBoxFromDisk('${name}__enc');
       staging = await Hive.openBox<T>(
         '${name}__enc',
         encryptionCipher: cipher,
         crashRecovery: false,
       );
-      await staging.clear();
       await staging.putAll(copy);
       await staging.flush();
       await staging.close();
@@ -375,7 +456,7 @@ class EncryptedBoxOpener {
     Box<dynamic> reg,
   ) async {
     final stagingName = '${name}__enc';
-    if (!await Hive.boxExists(stagingName)) {
+    if (!await _dataExists(stagingName, _probe(reg))) {
       throw StateError('Migration "$name" has no complete staging copy.');
     }
     Box<T>? staging;
