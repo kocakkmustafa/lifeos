@@ -235,17 +235,33 @@ void main() {
     expect(FinanceRollbackPoint.pointFor(main).existsSync(), isFalse);
   });
 
-  test('a read failure keeps the SQLite code (wrong key: 26)', () {
+  test('a wrong key keeps the original error for the boot classifier', () {
     expect(
       () => FinanceRollbackPoint.ensureBeforeOwnerMigration(
         mainDb: main,
         key: 'not-the-key',
       ),
+      throwsA(isA<SqliteException>().having((e) => e.resultCode, 'code', 26)),
+    );
+  });
+
+  test('a read failure keeps the SQLite code', () {
+    // Page 1 stays readable (key and version), everything after it does not.
+    final bytes = main.readAsBytesSync();
+    for (var i = 4096; i < bytes.length; i++) {
+      bytes[i] ^= 0xff;
+    }
+    main.writeAsBytesSync(bytes);
+    expect(
+      () => FinanceRollbackPoint.ensureBeforeOwnerMigration(
+        mainDb: main,
+        key: _key,
+      ),
       throwsA(
         isA<FinanceRollbackPointUnavailable>().having(
           (e) => e.reason,
           'reason',
-          'read: SqliteException(26)',
+          startsWith('read: SqliteException('),
         ),
       ),
     );

@@ -217,6 +217,24 @@ void main() {
       },
     );
   }
+  // L2-013: a read that failed right now, inside the checks around a migration.
+  for (final failure in [
+    'EncryptedMigrationPreflightFailed(quick_check: SqliteException(266))',
+    'FinanceRollbackPointUnavailable(verification: SqliteException(10))',
+  ]) {
+    test('temporary: $failure', () {
+      expect(RecoveryOrchestrator.isTemporaryFault(failure), isTrue);
+    });
+  }
+  for (final failure in [
+    'EncryptedMigrationPreflightFailed(quick_check)',
+    'FinanceRollbackPointUnavailable(verification)',
+  ]) {
+    test('damage, not temporary: $failure', () {
+      expect(RecoveryOrchestrator.isTemporaryFault(failure), isFalse);
+    });
+  }
+
   // L2-013: only faults that can be a broken key store or a damaged spot in the
   // storage may ever become "persistent"; waiting or freeing space solves the rest.
   for (final (failure, permanent) in <(Object?, bool)>[

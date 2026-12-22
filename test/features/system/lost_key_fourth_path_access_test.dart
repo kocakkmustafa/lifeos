@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:awesome_notifications/awesome_notifications_method_channel.dart';
@@ -10,6 +11,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:hive_ce/hive.dart';
 import 'package:path_provider_platform_interface/path_provider_platform_interface.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:shared_preferences_platform_interface/shared_preferences_platform_interface.dart';
 
 import 'package:lifeos/app/di/onboarding_providers.dart';
 import 'package:lifeos/app/di/private_data_erasure.dart';
@@ -76,6 +78,14 @@ class _ObservedErase extends CaptureEraseRecovery {
   }
 }
 
+/// Depo dolu: hiçbir ayar yazılamaz.
+class _RefusingPreferences extends InMemorySharedPreferencesStore {
+  _RefusingPreferences() : super.empty();
+  @override
+  Future<bool> setValue(String valueType, String key, Object value) async =>
+      false;
+}
+
 class _Paths extends PathProviderPlatform {
   _Paths(this.documents, this.cache, this.support);
   final Directory documents;
@@ -120,6 +130,7 @@ void main() {
 
   /// Telefonda uygulamanın dışında duran izler.
   late int notificationCancels;
+  late bool notificationsHang;
   late Map<String, Object?> widgetData;
   late bool dbKeyWrittenBeforeErasure;
   late AppLocalizations l10n;
@@ -151,6 +162,7 @@ void main() {
     keyStoreBroken = false;
     keyStoreRepairable = true;
     notificationCancels = 0;
+    notificationsHang = false;
     widgetData = {'summary': 'old-summary', 'date': 'old-date'};
     _ObservedErase.seen.clear();
     // Test makinesinde eklenti boş bir uygulama seçer; telefondaki konur.
@@ -159,6 +171,7 @@ void main() {
       const MethodChannel('awesome_notifications'),
       (call) async {
         if (call.method == 'cancelAllNotifications') notificationCancels++;
+        if (notificationsHang) await Completer<void>().future;
         return null;
       },
     );
@@ -182,6 +195,11 @@ void main() {
         if (!keyStoreRepairable || options?['resetOnError'] != 'true') {
           throw PlatformException(code: 'Exception', message: 'BadPadding');
         }
+        // Onarım ayrı ön ekle (asıl deponun ayarı değişmez) ve ancak veri
+        // dosyaları gittikten sonra istenir.
+        expect(options!['preferencesKeyPrefix'], 'lifeos_reset');
+        expect(_bytes(documents), isEmpty);
+        expect(_bytes(support).keys.where((k) => k.endsWith('.hive')), isEmpty);
         keyStoreBroken = false;
         secure.clear();
       }
@@ -1195,6 +1213,12 @@ void main() {
     expect(secure, isEmpty);
     expect(await tester.runAsync(FailureJournal.getWipeState), 'started');
 
+    // Yeni süreç: beyin açıcısı `main()`de, sıfırlama sürdürülmeden önce koşar.
+    await killProcess(tester);
+    await reachRecovery(tester);
+    expect(writes, isEmpty, reason: 'soğuk açılış da anahtar üretmez');
+    expect(secure, isEmpty);
+
     blocker.deleteSync();
     await tester.tap(resumeReset);
     await tester.pump();
@@ -1205,6 +1229,60 @@ void main() {
     );
     expect(HiveService.isInitialized, isTrue);
     expect(await tester.runAsync(FailureJournal.getWipeState), 'completed');
+    expect(
+      container!.read(brainPersistenceOwnerProvider)!.mode,
+      BrainStorageMode.encrypted,
+    );
+  });
+
+  appTest('GERÇEK KÖK · bildirim eklentisi hiç yanıt vermese de sıfırlama '
+      'biter', (tester) async {
+    await firstLaunchWithData(tester);
+    loseDbKeyOnly();
+    await expectFourthPath(tester, realRoot: true);
+    notificationsHang = true;
+    await resetViaScreen(tester);
+    // Sınır ekranın (sahte) zamanıyla işler.
+    for (var i = 0; i < 40 && notificationCancels == 0; i++) {
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 25)),
+      );
+      await tester.pump();
+    }
+    expect(notificationCancels, 1);
+    await tester.pump(const Duration(seconds: 6));
+    await pumpUntil(
+      tester,
+      () => appOpened.evaluate().isNotEmpty,
+      'takılan eklenti silmeyi durdurdu',
+    );
+    expect(await tester.runAsync(FailureJournal.getWipeState), 'completed');
+  });
+
+  appTest('GERÇEK KÖK · silmeden duran sıfırlama: veri yerinde, sıfırlama yine '
+      'önerilir', (tester) async {
+    await firstLaunchWithData(tester);
+    failDbKeyRead = true;
+    await reachRecovery(tester);
+    await relaunch(tester);
+    await relaunch(tester);
+    await retryUntilSettled(tester);
+    final oldDatabases = _bytes(documents);
+    final store = _RefusingPreferences();
+    final previousStore = SharedPreferencesStorePlatform.instance;
+    SharedPreferencesStorePlatform.instance = store;
+    await tester.ensureVisible(resetEntry);
+    await resetViaScreen(tester);
+    await pumpUntil(
+      tester,
+      () => find.byType(SnackBar).evaluate().isNotEmpty,
+      'silme hatası söylenmedi',
+    );
+    SharedPreferencesStorePlatform.instance = previousStore;
+    expect(_bytes(documents).keys, containsAll(oldDatabases.keys));
+    expect(deletes, isEmpty);
+    expect(persistsText, findsOneWidget, reason: 'metin hâlâ doğru');
+    expect(resetEntry, findsOneWidget);
   });
 
   // Yapıştırma menüsü de bir Overlay ister; o da Navigator'dan gelir.

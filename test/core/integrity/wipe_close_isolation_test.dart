@@ -14,6 +14,7 @@ import 'package:lifeos/core/integrity/secure_wipe_service.dart';
 import 'package:lifeos/core/services/account_switch_barrier.dart';
 import 'package:lifeos/core/services/scope_service.dart';
 import 'package:lifeos/core/storage/private_data_lifetime.dart';
+import 'package:lifeos/core/transfer/set_aside_folders.dart';
 import 'package:lifeos/data/database/app_database.dart';
 import 'package:lifeos/features/brain/brain_persistence.dart';
 import 'package:lifeos/features/brain/data/brain_database.dart';
@@ -209,6 +210,47 @@ void main() {
     expect(await FailureJournal.getWipeState(), 'started');
     expect(probe.closes, 1);
     expect(probe.reopens, 0, reason: 'anahtarsız yeniden açma yok');
+  });
+
+  // L2-013: açılış, yarım geri yüklemeye yarım sıfırlamadan ÖNCE bakar.
+  test('yarım geri yükleme işareti, başlayan sıfırlamanın ilk işi olarak '
+      'kalkar', () async {
+    final marker = File(
+      '${fixture.path}/support/${SetAsideFolders.restoreMarkerName}',
+    )..writeAsStringSync('{}');
+    final main = dbFile('lifeos_encrypted.sqlite');
+    final messenger =
+        TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+    const widgetChannel = MethodChannel('home_widget');
+    (bool, bool, String?)? seen;
+    messenger.setMockMethodCallHandler(widgetChannel, (call) async {
+      seen ??= (
+        marker.existsSync(),
+        main.existsSync(),
+        await FailureJournal.getWipeState(),
+      );
+      return true;
+    });
+    addTearDown(() => messenger.setMockMethodCallHandler(widgetChannel, null));
+
+    await wipe();
+
+    expect(seen, (false, true, 'started'));
+  });
+
+  test('sürdürülen sıfırlama silmeye varmadan durursa da reopenAll '
+      'DENENMEZ', () async {
+    await FailureJournal.setWipeState('started');
+    final probe = _Probe();
+    PrivateDataResources.register(probe);
+    addTearDown(() => PrivateDataResources.unregister(probe));
+
+    await expectLater(
+      wipe(authClient: _StuckClient()),
+      throwsA(isA<StateError>()),
+    );
+
+    expect(probe.reopens, 0);
   });
 
   test('hiçbir şey silinmeden duran sıfırlama işaret bırakmaz', () async {

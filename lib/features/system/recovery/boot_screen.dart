@@ -12,7 +12,6 @@ import 'package:lifeos/core/integrity/failure_journal.dart';
 import 'package:lifeos/core/integrity/recovery_orchestrator.dart';
 import 'package:lifeos/core/integrity/secure_wipe_service.dart';
 import 'package:lifeos/core/services/subscription_service.dart';
-import 'package:lifeos/core/storage/backup_lifecycle.dart';
 import 'package:lifeos/core/utils/completion_tracker.dart';
 import 'package:lifeos/core/utils/startup_tracker.dart';
 import 'package:lifeos/app/di/private_data_erasure.dart';
@@ -63,10 +62,12 @@ class _BootScreenState extends ConsumerState<BootScreen>
 
   /// Bu açılışta silme çalıştı mı (kurtarma ekranından ya da yarım kalmış bir
   /// sıfırlama soğuk açılışta sürdürülerek).
-  final int _erasureAtStart = BackupLifecycle.erasureRevision;
-  bool get _erasedHere => BackupLifecycle.erasureRevision != _erasureAtStart;
+  final int _deletionsAtStart = SecureWipeService.deletionsStarted;
+  bool get _erasedHere =>
+      SecureWipeService.deletionsStarted != _deletionsAtStart;
 
-  /// Aynı arıza kaç ayrı açılışta görüldü (L2-013). Bu açılış bir kez sayılır.
+  /// Kalıcı olabilecek arızayla biten açılış sayısı, son iyi açılıştan beri
+  /// (L2-013). Bu açılış bir kez sayılır.
   int? _stuckStarts;
   bool _faultPersists = false;
 

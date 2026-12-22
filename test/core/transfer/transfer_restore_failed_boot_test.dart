@@ -554,7 +554,7 @@ void main() {
         expect(b.journal['integrity_retry_count'], i);
       }
       final forced = await boot();
-      expect(forced.dbStatus, DbBootStatus.failedUnknown);
+      expect(forced.dbStatus, DbBootStatus.failedCipherMismatch);
       // L2-013-R1: üç hatadan sonra kilit yok; dördüncü deneme de sayılır.
       expect(forced.journal['integrity_retry_count'], 4);
 

@@ -148,7 +148,8 @@ class FailureJournal {
     return raw is String ? raw : null;
   }
 
-  /// One more app start that ended in a fault which may be permanent (L2-013).
+  /// One more app start that ended in a fault which may be permanent (L2-013);
+  /// different such faults count together.
   /// Returns how many there were since the last good start; 0 when unknown.
   static Future<int> recordStuckStart() async {
     try {

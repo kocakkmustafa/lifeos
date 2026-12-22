@@ -181,17 +181,18 @@ void main() {
     expect(_digest(dbFile), digestBefore);
   });
 
-  test('tekrarlanan yanlış anahtar denemeleri (maxRetries aşılsa da) otomatik '
-      'silme üretmez', () async {
+  test('tekrarlanan yanlış anahtar denemeleri otomatik silme üretmez ve gerçek '
+      'nedeni örtmez', () async {
     final digestBefore = _digest(dbFile);
-    for (var i = 0; i < DbOpenGuard.maxRetries; i++) {
-      await DbOpenGuard.open(track(_open(dbFile, _wrongKey)));
+    // L2-013: üç hatadan sonra kilit yok; her deneme gerçekten dener.
+    for (var i = 1; i <= 5; i++) {
+      expect(
+        await DbOpenGuard.open(track(_open(dbFile, _wrongKey))),
+        DbBootStatus.failedCipherMismatch,
+        reason: '$i. deneme',
+      );
     }
-    // maxRetries sonrası "zorunlu recovery" (failedUnknown) döner; silme yok.
-    expect(
-      await DbOpenGuard.open(track(_open(dbFile, _wrongKey))),
-      DbBootStatus.failedUnknown,
-    );
+    expect(await FailureJournal.getRetryCount(), 5);
     expect(await FailureJournal.getWipeState(), isNull);
     expect(dbFile.existsSync(), isTrue);
     expect(_digest(dbFile), digestBefore);

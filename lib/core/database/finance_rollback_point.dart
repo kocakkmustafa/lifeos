@@ -153,6 +153,7 @@ abstract final class FinanceRollbackPoint {
           e.message.toLowerCase().contains('not a database')) {
         rethrow;
       }
+      if (e is FinanceRollbackPointUnavailable) rethrow;
       throw FinanceRollbackPointUnavailable('read: ${_cause(e)}');
     } finally {
       source.close();
@@ -196,6 +197,12 @@ abstract final class FinanceRollbackPoint {
       if (expected == null) return true;
       final actual = financeDigests(db);
       return expected.keys.every((t) => expected[t] == actual[t]);
+    } on SqliteException catch (e) {
+      // L2-013: could not be read right now is not "the copy is damaged".
+      if (const {5, 6, 7, 10, 13, 14}.contains(e.resultCode)) {
+        throw FinanceRollbackPointUnavailable('verification: ${_cause(e)}');
+      }
+      return false;
     } catch (_) {
       return false;
     } finally {

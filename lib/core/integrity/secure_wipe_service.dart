@@ -38,6 +38,11 @@ class SecureWipeService {
   @visibleForTesting
   static int get debugWipesStarted => _wipes.startedCount;
 
+  /// Kaç silme gerçekten silmeye BAŞLADI. Silmeden duran bir sıfırlama
+  /// saymaz: veri hâlâ telefondadır.
+  static int get deletionsStarted => _deletionsStarted;
+  static int _deletionsStarted = 0;
+
   /// [documentsDir]/[tempDir]/[supportDir] are injection points for tests and
   /// for AccountDeletionService's test seam — production callers never pass
   /// them and get the real platform directories.
@@ -56,8 +61,8 @@ class SecureWipeService {
       // LIFE-229A, L2-013: silme başladıktan sonra başarısız olursa `reopenAll`
       // denenmez. Anahtarsız yeniden açma asıl hatayı örter; anahtarı yitik
       // telefonda beyin açıcısı, silinemeyen eski Hive dosyalarının yanına yeni
-      // bir anahtar yazardı.
-      var deletionStarted = false;
+      // bir anahtar yazardı. Sürdürülen silme önceki açılışta başlamıştır.
+      var deletionStarted = await isResetPending() == true;
       var completed = false;
 
       try {
@@ -89,13 +94,15 @@ class SecureWipeService {
         AccountSwitchBarrier.switchTo(null, force: true);
         await _markStarted();
         deletionStarted = true;
+        _deletionsStarted++;
+        // A half-done transfer restore must not resume: the next start looks at
+        // it before it finishes this wipe. Its folders go last.
+        await SetAsideFolders.dropRestoreMarker(supportDir: supportDir);
         // Kurulu bildirimler (rutin adı) ve ana ekran özeti veri tabanından
         // uzun yaşar. Burada durduğu için her silmede koşar: kurtarma ekranları,
         // hesap silme ve açılışta sürdürülen silme.
         await _clearSystemSurfaces();
         await BackupLifecycle.deleteManagedFiles(documentsDir: documentsDir);
-        // A half-done transfer restore must not resume; its folders go last.
-        await SetAsideFolders.dropRestoreMarker(supportDir: supportDir);
         // 1. Delete DB files (main Drift + Brain — see DatabaseFileWipe for
         // why this list lives in one shared place).
         final deleted = await DatabaseFileWipe.deleteAll(
@@ -131,8 +138,13 @@ class SecureWipeService {
 
         // 4. Mark as completed
         await FailureJournal.setWipeState('completed');
-        await FailureJournal.reset();
         completed = true;
+        try {
+          await FailureJournal.reset();
+        } catch (e) {
+          // The counters are diagnostics; the wipe itself is done.
+          debugPrint('[Wipe] Failure journal not reset: ${e.runtimeType}');
+        }
         debugPrint('[Wipe] Secure wipe protocol completed successfully.');
         return databaseFilesDeleted;
       } catch (e) {
@@ -186,7 +198,11 @@ class SecureWipeService {
       // başlarken reddeder. Kullanıcı silmeyi sözcüğü yazarak onayladı ve veri
       // dosyaları gitti: bozuk depo anahtarı burada bırakılır. Ayrı ön ek, bu
       // seçeneğin yalnız bu çağrıda kalmasını sağlar; asıl depo hatada
-      // kendiliğinden silmeyen ayarını korur.
+      // kendiliğinden silmeyen ayarını korur. SINIR: eklenti (11.2.0) yalnız
+      // anahtar uyuşmazlığını (BadPadding, InvalidKey, IllegalBlockSize ve
+      // algoritma değişimi) böyle onarır. Öbür depo hatalarında silme yarım
+      // kalır, her açılışta sürdürülür; onları ancak uygulamayı kaldırıp yeniden
+      // kurmak çözer.
       await const FlutterSecureStorage(
         aOptions: AndroidOptions(
           resetOnError: true,

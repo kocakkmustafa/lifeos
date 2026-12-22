@@ -628,9 +628,10 @@ class TransferRestoreService {
     required List<int> code,
   }) async {
     // L2-013-R1: yarım kalmış sıfırlama sonraki açılışta her şeyi siler; geri
-    // yüklenen veri de giderdi. (Ekran bu sırada geri yükleme zaten önermez.)
+    // yüklenen veri de giderdi. İşaret okunamıyorsa da başlanmaz. (Ekran bu
+    // iki durumda geri yükleme zaten önermez.)
     if (_marker.existsSync() ||
-        await SecureWipeService.isResetPending() == true) {
+        await SecureWipeService.isResetPending() != false) {
       throw const TransferRestoreException(
         TransferRestoreFailure.resumePending,
       );

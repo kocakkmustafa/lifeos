@@ -50,7 +50,7 @@ class _RecoveryScreenState extends State<RecoveryScreen> {
 
   /// Bu ekrandan başlatılan sıfırlama silme sırasında kaldı.
   bool? _resetInterrupted = false;
-  bool _wipeAttempted = false;
+  bool _deletedHere = false;
 
   bool get _resetPending =>
       widget.resetPending == true || _resetInterrupted == true;
@@ -60,7 +60,7 @@ class _RecoveryScreenState extends State<RecoveryScreen> {
       (widget.resetPending == null || _resetInterrupted == null);
 
   /// LIFE-142 PR3: "Eski telefonumdan yedeğim var" akışı bu ekranın içinde
-  /// açılır (bu noktada bir Navigator/yönlendirici yoktur).
+  /// açılır (uygulamanın yönlendiricisi bu noktada henüz yoktur).
   bool _showTransfer = false;
 
   bool get _keyAccessUnavailable =>
@@ -94,7 +94,7 @@ class _RecoveryScreenState extends State<RecoveryScreen> {
       !_resetPending &&
       !_resetUnknown &&
       !widget.dataErased &&
-      !_wipeAttempted;
+      !_deletedHere;
 
   String get _errorMessage {
     final l10n = AppLocalizations.of(context)!;
@@ -105,7 +105,7 @@ class _RecoveryScreenState extends State<RecoveryScreen> {
     if (_faultPersists) return l10n.sysRecoveryFaultPersists;
     if (_keyAccessUnavailable) return l10n.sysRecoveryKeyAccessUnavailable;
     if (_temporaryFault) {
-      return widget.dataErased || _wipeAttempted
+      return widget.dataErased || _deletedHere
           ? l10n.genericError
           : l10n.sysRecoveryTemporaryFault;
     }
@@ -151,12 +151,10 @@ class _RecoveryScreenState extends State<RecoveryScreen> {
       ),
     );
 
-    if (confirmed == true) {
-      if (await confirmResetByWord(context)) {
-        setState(() {
-          _isWiping = true;
-          _wipeAttempted = true;
-        });
+    if (confirmed == true && mounted) {
+      if (await confirmResetByWord(context) && mounted) {
+        final deletions = SecureWipeService.deletionsStarted;
+        setState(() => _isWiping = true);
         try {
           await SecureWipeService.wipeAllData();
           if (mounted) {
@@ -165,7 +163,11 @@ class _RecoveryScreenState extends State<RecoveryScreen> {
         } catch (e, st) {
           final pending = await SecureWipeService.isResetPending();
           if (mounted) {
-            setState(() => _resetInterrupted = pending);
+            setState(() {
+              _resetInterrupted = pending;
+              // Silmeden duran sıfırlamada veri yerindedir; ekran değişmez.
+              _deletedHere |= SecureWipeService.deletionsStarted != deletions;
+            });
             ScaffoldMessenger.of(
               context,
             ).showSnackBar(failureSnackBar(context, appFailureFrom(e, st)));
