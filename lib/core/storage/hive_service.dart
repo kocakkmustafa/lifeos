@@ -2472,6 +2472,7 @@ class HiveService {
       final rest = AppMetaProfileMigration.withoutAccount(meta, scope);
       if (rest == null) return;
       await writeAppMeta(rest);
+      await _compactSafely(_metaBox, progress);
       deleted++;
     });
     // LIFE-DEL-01, YENI-66c: `secure_settings` is device-global: only this
