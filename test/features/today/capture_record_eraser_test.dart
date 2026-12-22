@@ -1309,6 +1309,8 @@ class _ScopedStores implements CaptureEraseStores {
   @override
   Future<bool> journalHas(String id) => _w.journalHas(id);
   @override
+  Future<double?> financeAmount(String id) => _w.financeAmount(id);
+  @override
   String spendingCellId(DateTime day) => _w.spendingCellId(day);
   @override
   Future<Cell?> brainCell(String id) => _w.brainCell(id);
@@ -1412,6 +1414,8 @@ class _GateBrain implements CaptureEraseStores {
   @override
   Future<bool> journalHas(String id) => _w.journalHas(id);
   @override
+  Future<double?> financeAmount(String id) => _w.financeAmount(id);
+  @override
   Future<Cell?> brainCell(String id) => _w.brainCell(id);
   @override
   Future<void> removeBrainCell(String id) => _w.removeBrainCell(id);
@@ -1460,6 +1464,8 @@ class _FlakyBrain implements CaptureEraseStores {
 
   @override
   Future<bool> journalHas(String id) => _w.journalHas(id);
+  @override
+  Future<double?> financeAmount(String id) => _w.financeAmount(id);
   @override
   String spendingCellId(DateTime day) => _w.spendingCellId(day);
   @override
