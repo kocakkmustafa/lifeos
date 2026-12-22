@@ -5,6 +5,7 @@ import 'package:hive_ce/hive.dart';
 import 'package:http/http.dart' as http;
 
 import 'package:lifeos/core/privacy/consent_store.dart';
+import 'package:lifeos/core/storage/backup_lifecycle.dart';
 import 'package:lifeos/core/storage/hive_service.dart';
 
 /// L2-024: açılışta hiçbir bağlantı, izin kayıtları ve hata günlüğü ayarı
@@ -49,16 +50,35 @@ abstract final class StartNetworkGate {
   static void debugReset() => _opened = Completer<void>();
 }
 
-/// Her isteği [StartNetworkGate] açılana kadar bekleten HTTP istemcisi. İstek
-/// düşmez: kapı açılınca aynı sırayla gider.
+/// [StartNetworkGate] kapalıyken ağa çıkmayan HTTP istemcisi.
+///
+/// Bekleyen istek kapı açılınca aynı sırayla gider. Beklerken cihaz verisi
+/// silinirse gitmez: silmeden önceki bir giriş bağlantısı silinen cihazda
+/// oturum açamaz. Silme sürerken yapılan istek de beklemez, hemen düşer.
 class StartGatedHttpClient extends http.BaseClient {
-  StartGatedHttpClient([http.Client? inner]) : _inner = inner ?? http.Client();
+  StartGatedHttpClient([http.Client? inner])
+    : _inner = inner ?? http.Client(),
+      _holds = true;
+
+  /// Bekletmez, hemen hata verir. Sırası önemli olan istekler için: çağıran
+  /// vazgeçtikten sonra giden eski bir istek yeni bir kararı ezerdi.
+  StartGatedHttpClient.failing([http.Client? inner])
+    : _inner = inner ?? http.Client(),
+      _holds = false;
 
   final http.Client _inner;
+  final bool _holds;
 
   @override
   Future<http.StreamedResponse> send(http.BaseRequest request) async {
-    if (!StartNetworkGate.isOpen) await StartNetworkGate.opened;
+    if (!StartNetworkGate.isOpen) {
+      final erasure = BackupLifecycle.erasureRevision;
+      if (_holds && !BackupLifecycle.isWiping) await StartNetworkGate.opened;
+      if (!StartNetworkGate.isOpen ||
+          BackupLifecycle.erasureRevision != erasure) {
+        throw http.ClientException('Start network gate closed', request.url);
+      }
+    }
     return _inner.send(request);
   }
 

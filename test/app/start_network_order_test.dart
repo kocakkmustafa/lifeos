@@ -125,7 +125,10 @@ void main() {
     for (final e in events)
       if (!e.consentReadable) e.what,
   ];
-  bool refreshed() => events.any((e) => e.what.contains('/auth/v1/token'));
+  // Her testin kendi sunucu adı var: önceki testten kalan istek sayılmaz.
+  var run = 0;
+  bool refreshed() =>
+      events.any((e) => e.what.contains('start$run.invalid/auth/v1/token'));
   bool store() => events.any((e) => e.what.startsWith('store '));
 
   Future<void> until(bool Function() done, String what) async {
@@ -173,7 +176,7 @@ void main() {
     DbInstanceGuard.reset();
     StartNetworkGate.debugReset();
     SupabaseConfig.debugOverride = (
-      url: 'https://start.invalid',
+      url: 'https://start${++run}.invalid',
       key: 'publishable',
     );
     root = Directory.systemTemp.createTempSync('lifeos_start_net_');
@@ -304,6 +307,7 @@ void main() {
         () => refreshed() || find.byType(RecoveryScreen).evaluate().isNotEmpty,
         'açılışın sonucu',
       );
+      await settle();
       expect(beforeRead(), isEmpty);
     });
   });

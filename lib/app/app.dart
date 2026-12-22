@@ -172,7 +172,10 @@ class _LifeOSAppState extends ConsumerState<LifeOSApp>
       // ASLA okumuyordu; yerel yetki yalnız satın-alma anındaki önbellekti.
       // Fail-safe tasarımı gereği (belirsiz okumada düşürmez) her devam
       // edişte fırsatçı çağrılması güvenlidir.
-      unawaited(const PremiumService().reconcileFromServer());
+      // Kapı kapalıyken atlanır; bekleyen istekler birikmesin.
+      if (StartNetworkGate.isOpen) {
+        unawaited(const PremiumService().reconcileFromServer());
+      }
     }
   }
 

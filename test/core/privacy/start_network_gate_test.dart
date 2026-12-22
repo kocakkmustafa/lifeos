@@ -10,6 +10,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:lifeos/core/privacy/consent_store.dart';
 import 'package:lifeos/core/privacy/start_network_gate.dart';
+import 'package:lifeos/core/storage/backup_lifecycle.dart';
 import 'package:lifeos/core/storage/hive_service.dart';
 
 import '../../helpers/consent_fixtures.dart' show resetConsentProcessState;
@@ -57,6 +58,57 @@ void main() {
     );
     expect(StartNetworkGate.openAfterRead(), isTrue);
     expect(const SecureSettingsConsentStore().read().entries, isEmpty);
+  });
+
+  group('kapı kapalıyken', () {
+    late List<String> sent;
+    late MockClient inner;
+    Matcher dropped() => throwsA(isA<http.ClientException>());
+
+    setUp(() {
+      BackupLifecycle.debugResetForTesting();
+      sent = [];
+      inner = MockClient((request) async {
+        sent.add(request.url.path);
+        return http.Response('', 200);
+      });
+    });
+
+    test('bekleyen istek, arada cihaz verisi silinirse gitmez', () async {
+      final link = expectLater(
+        StartGatedHttpClient(inner).post(Uri.https('gate.invalid', '/token')),
+        dropped(),
+      );
+      await Future<void>.delayed(Duration.zero);
+      await BackupLifecycle.wipe(() async {});
+      expect(StartNetworkGate.openAfterRead(), isTrue);
+      await link;
+      expect(sent, isEmpty);
+    });
+
+    test('silme sürerken istek bekletilmez', () async {
+      await BackupLifecycle.wipe(
+        () => expectLater(
+          StartGatedHttpClient(
+            inner,
+          ).post(Uri.https('gate.invalid', '/logout')),
+          dropped(),
+        ),
+      );
+      expect(sent, isEmpty);
+    });
+
+    test('izin eşitlemesi hemen düşer, sonradan gönderilmez', () async {
+      await expectLater(
+        StartGatedHttpClient.failing(
+          inner,
+        ).delete(Uri.https('gate.invalid', '/')),
+        dropped(),
+      );
+      expect(StartNetworkGate.openAfterRead(), isTrue);
+      await Future<void>.delayed(Duration.zero);
+      expect(sent, isEmpty);
+    });
   });
 
   test('istek kapı açılana kadar bekler, sonra sırayla gider', () async {

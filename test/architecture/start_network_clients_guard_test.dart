@@ -16,7 +16,10 @@ final _clients = RegExp(
   r'|\bInternetAddress\.lookup\(|\bImage\.network\(|\bGoogleFonts\.'
   r'|\bSupabase\.initialize\(|\bSentryFlutter\.init\b|\bInAppPurchase\.instance\b'
   r'|\bInAppReview\.instance\b|\.realtime\b|\bRealtimeChannel\b'
-  r'|\bStartGatedHttpClient\(',
+  r'|\bStartGatedHttpClient(\.failing)?\(|\bHttpClient\.new\b|\.send\(\)'
+  r'|\.channel\(|\.stream\(\s*primaryKey|\bPdfGoogleFonts\.|\bFileDownloader\('
+  // Takma adsız `package:http` çağrıları yukarıdaki kalıba uymaz.
+  r"|package:http/[\w/]+\.dart'(?! as http;)",
 );
 
 /// Açılışta bağlanan istemciler → izin okumasını beklediğini gösteren satır:
@@ -39,11 +42,10 @@ const _start = <String, (String, String)>{
     r'HiveService\.init\(\)[\s\S]*'
         r'CrashReportingRuntime\.apply\(crashReportingAllowed\(\)\)',
   ),
-  // İzin eşitlemesi: `ConsentService` kaydı kendisi okur; depo kapalıyken
-  // yalnız geri çekme bildirir ve açılışta öyle bir karar olamaz.
+  // İzin eşitlemesi hesap belli olunca başlar.
   'lib/app/di/ai_gateway_providers.dart': (
-    'lib/core/privacy/consent_service.dart',
-    r'if \(!store\.isReadable\)',
+    'lib/app/di/ai_gateway_providers.dart',
+    r'client = StartGatedHttpClient\.failing\(\)',
   ),
   // Kapının kendisi (sardığı istemci).
   'lib/core/privacy/start_network_gate.dart': (
@@ -77,6 +79,9 @@ String _code(File file) => file
     .readAsLinesSync()
     .where((line) => !line.trimLeft().startsWith('//'))
     .join('\n');
+
+/// Android'e doğrudan eklenen yerel kitaplıklar (metin tanıma cihazda koşar).
+const _nativeDependencies = {'com.google.mlkit:text-recognition'};
 
 void main() {
   final found = {
@@ -113,6 +118,17 @@ void main() {
           file.path.replaceAll(r'\', '/'),
     };
     expect(openers, {'lib/core/privacy/consent_store.dart'});
+  });
+
+  test('yeni yerel Android kitaplığı: açılışta bağlanıyor mu bakılır', () {
+    final gradle = File('android/app/build.gradle.kts').readAsStringSync();
+    expect({
+      for (final m in RegExp(
+        r'^\s*(?:implementation|api|runtimeOnly)\("([^":]+:[^":]+)',
+        multiLine: true,
+      ).allMatches(gradle))
+        m[1],
+    }, _nativeDependencies);
   });
 
   test('kendi başına bağlanan ölçüm / uzak ayar paketi yok', () {
