@@ -272,6 +272,11 @@ const Map<String, Decision> _persistentDirUsers = {
     Scope.covered,
     'Hive dizini (supportDir): taşıma paketi tüm .hive dosyaları',
   ),
+  'lib/core/transfer/set_aside_folders.dart': Decision(
+    Scope.outOfScope,
+    'geri yüklemede kenara konan klasörler: bulur ve tam silmede siler, '
+    'yeni kullanıcı verisi yazmaz',
+  ),
   'lib/core/transfer/transfer_runtime.dart': Decision(
     Scope.covered,
     'taşıma paketinin kendi dizin bağlantısı',
@@ -340,6 +345,12 @@ const Map<String, ({int count, String reason})> _dynamicBoxExceptions = {
   'lib/core/security/encrypted_box_opener.dart::key': (
     count: 1,
     reason: '`_open<T>(key)`: key = name.toLowerCase(); asıl ad sınıflı',
+  ),
+  'lib/core/services/account_deletion_service.dart::name': (
+    count: 2,
+    reason:
+        'yalnız okur: HiveService.allAccountScopedBoxNames sabitleri üzerinde '
+        'döner, açık kutuda başka hesabın anahtarı var mı bakar; kutu açmaz',
   ),
   'lib/features/templates/screens/template_preview_screen.dart::c.url!': (
     count: 1,

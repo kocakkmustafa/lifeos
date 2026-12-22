@@ -1,13 +1,13 @@
 import 'dart:io';
 
 import 'package:flutter/foundation.dart';
-import 'package:path_provider/path_provider.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'package:lifeos/core/database/database_file_wipe.dart';
 import 'package:lifeos/core/integrity/failure_journal.dart';
 import 'package:lifeos/core/privacy/consent_store.dart';
+import 'package:lifeos/core/storage/app_temp_files.dart';
 import 'package:lifeos/core/storage/backup_lifecycle.dart';
 import 'package:lifeos/core/storage/gratitude_journal_store.dart';
 import 'package:lifeos/core/storage/private_data_lifetime.dart';
@@ -15,6 +15,7 @@ import 'package:lifeos/core/storage/hive_service.dart';
 import 'package:lifeos/core/security/hive_encryption_service.dart';
 import 'package:lifeos/core/services/supabase_service.dart';
 import 'package:lifeos/core/services/account_switch_barrier.dart';
+import 'package:lifeos/core/transfer/set_aside_folders.dart';
 import 'package:lifeos/core/utils/completion_tracker.dart';
 import 'package:lifeos/core/storage/private_preferences_erasure.dart';
 
@@ -83,6 +84,8 @@ class SecureWipeService {
         // siliniyor); kuyruktaki eski hesap geçişleri düşer.
         AccountSwitchBarrier.switchTo(null, force: true);
         await BackupLifecycle.deleteManagedFiles(documentsDir: documentsDir);
+        // A half-done transfer restore must not resume; its folders go last.
+        await SetAsideFolders.dropRestoreMarker(supportDir: supportDir);
         // 1. Delete DB files (main Drift + Brain — see DatabaseFileWipe for
         // why this list lives in one shared place).
         final deleted = await DatabaseFileWipe.deleteAll(
@@ -114,15 +117,14 @@ class SecureWipeService {
         // izin yazımı onları temiz depoya geri yazardı.
         SecureSettingsConsentStore.forgetPendingAfterErasure();
 
-        // 3. Clear Caches
-        final cacheDir = tempDir ?? await getTemporaryDirectory();
-        if (await cacheDir.exists()) {
-          await cacheDir.delete(recursive: true);
-          // The running app (account deletion) keeps using this folder: an
-          // OS-provided cache root (iOS Library/Caches) is not recreated for it.
-          await cacheDir.create(recursive: true);
-          debugPrint('[Wipe] Cleared temporary cache.');
-        }
+        // 3. Temporary files and set-aside folders, after the live data. An
+        // entry that cannot be deleted never fails the wipe: these steps
+        // remember it and every start tries again.
+        await AppTempFiles.eraseAll(cacheDir: tempDir);
+        await SetAsideFolders.eraseAll(
+          documentsDir: documentsDir,
+          supportDir: supportDir,
+        );
 
         // 4. Mark as completed
         await FailureJournal.setWipeState('completed');
