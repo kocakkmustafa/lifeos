@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:lifeos/features/brain/brain_service.dart';
@@ -219,7 +220,43 @@ class _FilePhoto extends _FakePhoto {
   Future<String?> pickFromGallery() async => file.path;
 }
 
+class _HeldPhoto extends _FakePhoto {
+  _HeldPhoto(this.picked);
+  final Completer<String?> picked;
+  @override
+  Future<String?> pickFromGallery() => picked.future;
+}
+
 void _temporaryFileTests() {
+  testWidgets('L2-021: ekran seçici açıkken kapanırsa fotoğraf kopyası yine '
+      'silinir', (tester) async {
+    _useTallView(tester);
+    final previous = PathProviderPlatform.instance;
+    final cache = Directory.systemTemp.createTempSync('lifeos_zreport_');
+    PathProviderPlatform.instance = _CachePath(cache);
+    addTearDown(() {
+      PathProviderPlatform.instance = previous;
+      cache.deleteSync(recursive: true);
+    });
+    final photo = File('${cache.path}/scaled_a.jpg')..writeAsStringSync('x');
+    final picked = Completer<String?>();
+    await tester.pumpWidget(
+      _harness(
+        repo: InMemoryBrainRepository(),
+        index: InMemorySemanticIndex(),
+        extractor: _Extractor(),
+        photo: _HeldPhoto(picked),
+      ),
+    );
+    await tester.pump();
+    await tester.tap(find.widgetWithText(LifeButton, 'Galeriden seç'));
+    await tester.pump();
+    await tester.pumpWidget(const SizedBox());
+    picked.complete(photo.path);
+    await tester.pump(const Duration(milliseconds: 50));
+    expect(photo.existsSync(), isFalse);
+  });
+
   testWidgets('L2-021: ses dosyası kayıt bitince, fotoğraf kopyası ekran '
       'kapanınca silinir', (tester) async {
     _useTallView(tester);

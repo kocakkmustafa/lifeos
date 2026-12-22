@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
@@ -12,6 +13,7 @@ import 'package:lifeos/features/transfer/presentation/transfer_restore_view.dart
 import 'package:lifeos/features/transfer/transfer_actions.dart';
 import 'package:lifeos/features/transfer/transfer_problem.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
+import 'package:path_provider_platform_interface/path_provider_platform_interface.dart';
 
 import 'transfer_test_support.dart';
 
@@ -23,6 +25,13 @@ class _NoLegacy implements LegacyBackupGateway {
 }
 
 final _noLegacy = legacyBackupGatewayProvider.overrideWithValue(_NoLegacy());
+
+class _CachePath extends PathProviderPlatform {
+  _CachePath(this.cache);
+  final Directory cache;
+  @override
+  Future<String?> getTemporaryPath() async => cache.path;
+}
 
 void main() {
   const code = 'TC1-ABCD-EFGH-JKMN-PQRS-TVWX-YZ01-2345-6789';
@@ -180,6 +189,132 @@ void main() {
       );
       await tester.pump();
     }
+
+    group('L2-021: seçicinin kopyası', () {
+      late Directory root;
+      late PathProviderPlatform previous;
+
+      setUp(() {
+        previous = PathProviderPlatform.instance;
+        root = Directory.systemTemp.createTempSync('lifeos_restore_view_');
+        PathProviderPlatform.instance = _CachePath(
+          Directory('${root.path}/cache')..createSync(),
+        );
+      });
+      tearDown(() {
+        PathProviderPlatform.instance = previous;
+        root.deleteSync(recursive: true);
+      });
+
+      File copy(int n) =>
+          File('${root.path}/cache/1b4e28ba-2fa1-31d2-883f-0016d3cca42$n/y.lxt')
+            ..createSync(recursive: true)
+            ..writeAsStringSync('x');
+
+      Future<void> open(WidgetTester tester, FakeTransferActions actions) =>
+          tester.pumpWidget(
+            transferHost(const TransferRestoreScreen(), actions: actions),
+          );
+      Future<void> settle(WidgetTester tester) =>
+          tester.pump(const Duration(milliseconds: 50));
+      Future<void> start(WidgetTester tester) async {
+        await tester.tap(find.byKey(const ValueKey('transfer-restore-start')));
+        await settle(tester);
+      }
+
+      testWidgets('taşıma bitince silinir', (tester) async {
+        final file = copy(1);
+        await open(
+          tester,
+          FakeTransferActions(picked: file, restoreResult: ok()),
+        );
+        await fill(tester, code);
+        expect(file.existsSync(), isTrue);
+        await start(tester);
+        expect(find.byKey(const ValueKey('transfer-done')), findsOneWidget);
+        expect(file.existsSync(), isFalse);
+      });
+
+      testWidgets('yanlış kodda kalır (yeniden denenir), ekran kapanınca '
+          'silinir', (tester) async {
+        final file = copy(1);
+        final actions = FakeTransferActions(
+          picked: file,
+          restoreError: const TransferRestoreException(
+            TransferRestoreFailure.packageRejected,
+            packageFailure: TransferFailure.wrongCodeOrCorrupted,
+          ),
+        );
+        await open(tester, actions);
+        await fill(tester, code);
+        await start(tester);
+        expect(file.existsSync(), isTrue);
+        await start(tester);
+        expect(actions.restoreCalls, hasLength(2));
+        await tester.pumpWidget(const SizedBox());
+        await settle(tester);
+        expect(file.existsSync(), isFalse);
+      });
+
+      testWidgets('başka dosya seçilince eskisi silinir, aynısı kalır', (
+        tester,
+      ) async {
+        final first = copy(1);
+        final second = copy(2);
+        final actions = FakeTransferActions(picked: first);
+        await open(tester, actions);
+        await fill(tester, code);
+        await fill(tester, code);
+        expect(first.existsSync(), isTrue);
+        actions.picked = second;
+        await fill(tester, code);
+        await settle(tester);
+        expect(first.existsSync(), isFalse);
+        expect(second.existsSync(), isTrue);
+      });
+
+      testWidgets('ekran seçici açıkken kapanırsa silinir', (tester) async {
+        final file = copy(1);
+        final actions = FakeTransferActions()..pickGate = Completer<File?>();
+        await open(tester, actions);
+        await tester.tap(find.byKey(const ValueKey('transfer-pick')));
+        await tester.pump();
+        await tester.pumpWidget(const SizedBox());
+        actions.pickGate!.complete(file);
+        await settle(tester);
+        expect(file.existsSync(), isFalse);
+      });
+
+      testWidgets('ekran taşıma sürerken kapanırsa dosya iş bitene dek kalır', (
+        tester,
+      ) async {
+        final file = copy(1);
+        final actions = FakeTransferActions(picked: file, restoreResult: ok())
+          ..restoreGate = Completer<void>();
+        await open(tester, actions);
+        await fill(tester, code);
+        await start(tester);
+        await tester.pumpWidget(const SizedBox());
+        await settle(tester);
+        expect(file.existsSync(), isTrue);
+        actions.restoreGate!.complete();
+        await settle(tester);
+        expect(file.existsSync(), isFalse);
+      });
+
+      testWidgets('kullanıcının kendi dosyasına dokunulmaz', (tester) async {
+        final own = File('${root.path}/yedek.lxt')..writeAsStringSync('x');
+        await open(
+          tester,
+          FakeTransferActions(picked: own, restoreResult: ok()),
+        );
+        await fill(tester, code);
+        await start(tester);
+        await tester.pumpWidget(const SizedBox());
+        await settle(tester);
+        expect(own.existsSync(), isTrue);
+      });
+    });
 
     testWidgets('dosya seçilmeden taşıma düğmesi kapalı', (tester) async {
       final actions = FakeTransferActions();

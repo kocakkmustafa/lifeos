@@ -1,9 +1,11 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:path/path.dart' as p;
 
+import 'package:lifeos/core/storage/app_temp_files.dart';
 import 'package:lifeos/features/transfer/presentation/transfer_widgets.dart';
 import 'package:lifeos/features/transfer/transfer_actions.dart';
 import 'package:lifeos/features/transfer/transfer_problem.dart';
@@ -38,19 +40,33 @@ class _TransferRestoreViewState extends ConsumerState<TransferRestoreView> {
 
   @override
   void dispose() {
+    // Süren taşıma dosyayı hâlâ okur; o zaman [_start] bitince siler.
+    if (_phase != _RestorePhase.working) _discard(_file);
     _code.dispose();
     super.dispose();
   }
 
+  /// Seçicinin geçici kopyasını siler; kullanıcının kendi dosyası kalır.
+  void _discard(File? file) =>
+      unawaited(AppTempFiles.deleteAfterUse(file?.path));
+
   Future<void> _pick() async {
     try {
       final file = await ref.read(transferActionsProvider).pickPackageFile();
-      if (file != null && mounted) {
-        setState(() {
-          _file = file;
-          _problem = null;
-        });
+      if (file == null) return;
+      final previous = _file;
+      if (!mounted || _phase != _RestorePhase.form) {
+        // Süren taşımanın okuduğu dosya ise ona [_start] bakar.
+        if (_phase != _RestorePhase.working || file.path != previous?.path) {
+          _discard(file);
+        }
+        return;
       }
+      setState(() {
+        _file = file;
+        _problem = null;
+      });
+      if (previous?.path != file.path) _discard(previous);
     } catch (_) {
       if (mounted) setState(() => _problem = TransferRestoreProblem.other);
     }
@@ -79,6 +95,7 @@ class _TransferRestoreViewState extends ConsumerState<TransferRestoreView> {
         _setAside = result.setAside.isNotEmpty;
         _phase = _RestorePhase.done;
       });
+      _discard(file);
     } catch (error) {
       var problem = TransferRestoreProblem.from(error);
       if (problem == TransferRestoreProblem.other) {
@@ -95,6 +112,8 @@ class _TransferRestoreViewState extends ConsumerState<TransferRestoreView> {
         _phase = _RestorePhase.form;
         _problem = problem;
       });
+    } finally {
+      if (!mounted) _discard(file);
     }
   }
 
