@@ -86,6 +86,9 @@ void main() {
     'rollback copy': const FinanceRollbackPointUnavailable(
       'copy: PathAccessException',
     ),
+    'rollback read, storage full': const FinanceRollbackPointUnavailable(
+      'read: SqliteException(13)',
+    ),
     'rollback open': const FinanceRollbackPointUnavailable(
       'open: SqliteException',
     ),
@@ -110,9 +113,8 @@ void main() {
     'none': null,
     'not a database': 'SqliteException(26): file is not a database',
     'corrupt': 'SqliteException(11): database disk image is malformed',
-    'rollback read (cause unknown)': const FinanceRollbackPointUnavailable(
-      'read: SqliteException',
-    ),
+    'rollback read, damaged or wrong key':
+        const FinanceRollbackPointUnavailable('read: SqliteException(26)'),
     'rollback verification': const FinanceRollbackPointUnavailable(
       'verification',
     ),
