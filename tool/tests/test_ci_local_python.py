@@ -443,6 +443,21 @@ class License(unittest.TestCase):
             allow = Path(d, "allow.txt"); allow.write_text("fork  # gerekçe\n")
             self.assertEqual(self.run_cli(Path(d), lock, allow).returncode, 0)
 
+    def test_own_package_is_allowed_only_at_its_recorded_place(self):
+        with tempfile.TemporaryDirectory() as d:
+            pkg = Path(d, "hosted", "pub.dev", "good-1.0.0")
+            pkg.mkdir(parents=True)
+            (pkg / "LICENSE").write_text("Apache License, Version 2.0")
+            lock = Path(d, "pubspec.lock")
+            allow = Path(d, "allow.txt"); allow.write_text("own path:rust  # gerekçe\n")
+            for source, path, relative, code in (("path", "rust", "true", 0), ("path", "vendor/x", "true", 1), ("path", "../rust", "true", 1),
+                                                 ("path", "/x/rust", "false", 1), ("git", "rust", "true", 1)):
+                with self.subTest(source=source, path=path):
+                    lock.write_text(self.LOCK.split("  bad:")[0] + f'  own:\n    dependency: "direct main"\n    description:\n      path: {path}\n'
+                                    f'      relative: {relative}\n    source: {source}\n    version: "0.0.1"\n')
+                    r = self.run_cli(Path(d), lock, allow)
+                    self.assertEqual(r.returncode, code, r.stdout)
+
     def test_copyleft_behind_a_permissive_text_fails(self):
         mit = "Permission is hereby granted, free of charge\n"
         self.assertEqual(self.one(mit + "x\n" * 15000 + "GNU GENERAL PUBLIC LICENSE\n")[0], 1)

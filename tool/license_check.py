@@ -67,6 +67,9 @@ def packages(text):
         m = re.match(r'^    (dependency|source|version):\s*"?([^"\n]+)"?\s*$', line)
         if m:
             cur[m.group(1)] = m.group(2).strip()
+        m = re.match(r'^      (path|relative):\s*"?([^"\n]+)"?\s*$', line)
+        if m:
+            cur["at_" + m.group(1)] = m.group(2).strip()
     return pkgs
 
 
@@ -76,8 +79,16 @@ def parse_lock(text):
 
 
 def foreign(text):
-    """pub.dev ve Flutter SDK dışından gelen (git, path, okunamayan) paket adları: lisansı okunamaz, sessizce geçmez."""
-    return [p["name"] for p in packages(text) if p.get("source") not in ("hosted", "sdk") or "version" not in p]
+    """pub.dev ve Flutter SDK dışından gelen (git, path, okunamayan) paketler → [(ad, yer)]: lisansı okunamaz, sessizce geçmez.
+
+    Yer, yalnız depo içindeki klasör için `path:<klasör>`; izin satırı tam bu yeri yazar (paket başka yere taşınırsa düşer)."""
+    out = []
+    for p in packages(text):
+        if p.get("source") in ("hosted", "sdk") and "version" in p:
+            continue
+        inside = p.get("source") == "path" and p.get("at_relative") == "true" and ".." not in p.get("at_path", "..").split("/")
+        out.append((p["name"], f"path:{p['at_path']}" if inside else "?"))
+    return out
 
 
 def first(rules, text):
@@ -156,8 +167,8 @@ def main():
         if label and allow_only.get(p["name"]) != label:
             bad.append((p["name"], p["version"], label))
 
-    for n in foreign(lock.read_text(encoding="utf-8")):
-        if n not in allow:
+    for n, place in foreign(lock.read_text(encoding="utf-8")):
+        if n not in allow and (place == "?" or allow_only.get(n) != place):
             bad.append((n, "?", "KAYNAK (git/path; pub.dev dışı paketin lisansı okunamaz)"))
     for n, v, lab in bad:
         print(f"YASAK lisans: {n} {v} → {lab}")
