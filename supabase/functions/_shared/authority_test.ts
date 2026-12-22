@@ -27,6 +27,7 @@ type Authority = {
   rpc: string[];
   authAdmin: boolean;
   dynamicTablesFrom?: string;
+  wideKeyReason?: string;
 };
 
 const OPS = "select|insert|upsert|update|delete";
@@ -245,6 +246,19 @@ Deno.test("authority.json lists exactly the function directories", async () => {
     JSON.stringify(sorted(Object.keys(table))) === JSON.stringify(dirs),
     `authority.json: ${sorted(Object.keys(table))} vs directories: ${dirs}`,
   );
+});
+
+Deno.test("each function has a written reason for the service key, and none is a copy", async () => {
+  const table: Record<string, Authority> = JSON.parse(
+    await Deno.readTextFile(new URL("authority.json", import.meta.url)),
+  );
+  delete (table as Record<string, unknown>)._comment;
+  const reasons = Object.entries(table).map(([name, row]) => {
+    const why = row.wideKeyReason?.trim() ?? "";
+    assert(why.length >= 60, `${name}: no reason for the service key`);
+    return why;
+  });
+  assert(reasons.length >= 5 && new Set(reasons).size === reasons.length);
 });
 
 Deno.test("what each function does with the service key equals the authority table", async () => {

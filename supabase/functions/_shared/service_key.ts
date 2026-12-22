@@ -40,3 +40,14 @@ export function serviceKeyFor(fn: FunctionName, env: EnvLike = Deno.env) {
   const own = (dict as Record<string, unknown>)[name];
   return typeof own === "string" && own.startsWith("sb_secret_") ? own : legacy;
 }
+
+/** The name a missing service key is reported under. */
+export const LEGACY_KEY_NAME = "SUPABASE_SERVICE_ROLE_KEY";
+
+/** True when neither the function's own key nor the legacy key has a value. */
+export function lacksServiceKey(
+  fn: FunctionName,
+  env: EnvLike = Deno.env,
+): boolean {
+  return serviceKeyFor(fn, env).trim() === "";
+}

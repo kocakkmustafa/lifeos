@@ -19,6 +19,8 @@ spec.loader.exec_module(replay)
 CONTRACT = ROOT / "supabase/tests/final_rights_contract.sql"
 NARROW = "20261223000000"
 BACK = ROOT / f"supabase/rollbacks/{NARROW}_narrow_job_role_rights.sql"
+FUNCTIONS = "20261223010000"
+FUNCTIONS_BACK = ROOT / f"supabase/rollbacks/{FUNCTIONS}_narrow_server_function_rights.sql"
 
 # (change, way back, what the contract has to say)
 CASES = {
@@ -62,7 +64,7 @@ CASES = {
         "table public.user_profiles anon=r authenticated=r"),
     "job role may empty a table": (
         "grant truncate on public.trackers to service_role", "revoke truncate on public.trackers from service_role",
-        "table public.trackers authenticated=rawd service_role=dD"),
+        "table public.trackers authenticated=rawd service_role=D"),
     "right for a new role": (
         "create role extra_job; grant select on public.trackers to extra_job",
         "drop owned by extra_job; drop role extra_job", "other role extra_job on public.trackers"),
@@ -229,6 +231,16 @@ class FinalRights(unittest.TestCase):
                 self.assertIn(said, before)
             db.migrate(after="20261222999999", until=NARROW)
             db.file(BACK)
+            self.assertEqual(self.complaint(db), before)
+
+    def test_the_way_back_of_the_server_function_rights_restores_exactly_the_earlier_state(self):
+        with replay.Replay(replay.server_tools()) as db:
+            db.migrate(until=NARROW + "~")
+            before = self.complaint(db)
+            self.assertIn("table public.subscriptions service_role=rawd", before)
+            db.migrate(after=NARROW + "~", until=FUNCTIONS + "~")
+            self.assertNotIn("table public.subscriptions service_role=rawd", self.complaint(db))
+            db.file(FUNCTIONS_BACK)
             self.assertEqual(self.complaint(db), before)
 
 

@@ -729,3 +729,29 @@ Deno.test("api client: Production 404 falls back to Sandbox only when allowed", 
   }
   assert(threw && urls.length === 1 && !urls[0].includes("sandbox"));
 });
+
+Deno.test("verify: an oversize body is 413, also without a Content-Length", async () => {
+  const chunk = new TextEncoder().encode("x".repeat(4 * 1024));
+  for (const chunked of [false, true]) {
+    let sent = 0;
+    const stream = new ReadableStream<Uint8Array>({
+      pull(controller) {
+        if (sent++ < 64) controller.enqueue(chunk);
+        else controller.close();
+      },
+    });
+    const s = setup();
+    const res = await s.handler(
+      new Request("https://x.test/apple-asn-v2/verify", {
+        method: "POST",
+        headers: { authorization: "Bearer user.jwt.value" },
+        body: chunked ? stream : "x".repeat(256 * 1024),
+        // deno-lint-ignore no-explicit-any
+        duplex: "half",
+      } as any),
+    );
+    assert(res.status === 413, `status ${res.status}`);
+    // Reading stopped at the limit: most of the 64 chunks were never asked for.
+    assert(sent < 8, `${sent} chunks were read`);
+  }
+});

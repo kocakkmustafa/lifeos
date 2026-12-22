@@ -33,22 +33,17 @@ SET LOCAL search_path = '';
 CREATE TEMP TABLE _expected (line text PRIMARY KEY) ON COMMIT DROP;
 INSERT INTO _expected (line)
 SELECT btrim(l) FROM regexp_split_to_table($list$
-columns public.ai_memory_facts service_role=r (user_id)
-columns public.device_health_kit service_role=r (user_id)
-columns public.household_invitations service_role=r (consumed_by,invited_by)
-columns public.household_invitations service_role=w (consumed_by)
-columns public.household_members service_role=r (user_id)
-columns public.households service_role=r (owner_id)
+columns ai_gateway_private.policy service_role=w (singleton)
+columns ai_gateway_private.totals service_role=w (admission_stopped,held_nano_usd,spent_nano_usd)
+columns public.account_deletion_receipts service_role=a (idempotency_key,user_id)
+columns public.account_deletion_receipts service_role=r (completed_at,idempotency_key,tables_processed,user_id,warnings)
+columns public.account_deletion_receipts service_role=w (completed_at,tables_processed,warnings)
 columns public.subscriptions authenticated=r (expires_at,grace_period_expires_at,last_notification_at,latest_transaction_id,original_transaction_id,product_id,status,tier,user_id)
 columns public.subscriptions service_role=r (environment,expires_at,grace_period_expires_at,product_id,status,tier,user_id)
 columns public.sync_pairing_sessions authenticated=a (requester_device_id,requester_key_digest_b64,requester_public_key_b64,user_id)
 columns public.sync_pairing_sessions authenticated=w (approved_wrapper_b64,approver_device_id,approver_public_key_b64,consumed_at)
 columns public.sync_pairing_sessions service_role=r (approved_at,consumed_at,expires_at,id)
 columns public.sync_recovery_wrappers authenticated=a (generation,key_version,locator_b64,rotation_proof_b64,rotation_verifier_b64,user_id,wrapper_b64,wrapper_version)
-columns public.tracker_entries service_role=r (user_id)
-columns public.trackers service_role=r (user_id)
-columns public.user_profiles service_role=r (user_id)
-columns public.weekly_insights service_role=r (user_id)
 function ai_gateway_private.actual_usage_cost(jsonb,integer,integer) caller-rights service_role
 function ai_gateway_private.bump_policy_version() caller-rights
 function ai_gateway_private.estimated_reserve(jsonb,integer) caller-rights service_role
@@ -168,35 +163,35 @@ role service_role BYPASSRLS
 schema ai_gateway_private service_role=U
 schema mcp_private service_role=U
 schema public anon=U authenticated=U service_role=U
-sequence mcp_private.access_log_id_seq service_role=U
+sequence mcp_private.access_log_id_seq
 table ai_gateway_private.consents service_role=raw
 table ai_gateway_private.manual_reviews service_role=ra
-table ai_gateway_private.policy service_role=rawd
+table ai_gateway_private.policy service_role=r
 table ai_gateway_private.requests service_role=rawd
 table ai_gateway_private.terminal_receipts service_role=ra
-table ai_gateway_private.totals service_role=rawd
-table mcp_private.access_log service_role=rawd
-table mcp_private.snapshots service_role=rawd
-table mcp_private.tokens service_role=rawd
-table public.account_deletion_receipts service_role=raw
-table public.ai_memory_facts service_role=d
+table ai_gateway_private.totals service_role=r
+table mcp_private.access_log service_role=r
+table mcp_private.snapshots service_role=rd
+table mcp_private.tokens service_role=rd
+table public.account_deletion_receipts
+table public.ai_memory_facts
 table public.daily_snapshots
-table public.device_health_kit service_role=d
+table public.device_health_kit
 table public.encrypted_sync_records authenticated=rawd
-table public.household_invitations service_role=d
-table public.household_members service_role=d
-table public.households service_role=d
-table public.subscriptions service_role=rawd
+table public.household_invitations
+table public.household_members
+table public.households
+table public.subscriptions
 table public.sync_pairing_sessions authenticated=r service_role=d
 table public.sync_recovery_wrappers authenticated=rd
-table public.tracker_entries authenticated=rawd service_role=d
-table public.tracker_erasure_markers authenticated=ra service_role=r
-table public.trackers authenticated=rawd service_role=d
+table public.tracker_entries authenticated=rawd
+table public.tracker_erasure_markers authenticated=ra
+table public.trackers authenticated=rawd
 table public.user_categories authenticated=rawd
 table public.user_entries authenticated=rawd
-table public.user_profiles service_role=d
-table public.webhook_events service_role=rawd
-table public.weekly_insights service_role=d
+table public.user_profiles
+table public.webhook_events
+table public.weekly_insights
 trigger lifeos_erasure_guard BEFORE INSERT OR UPDATE ON public.encrypted_sync_records FOR EACH ROW EXECUTE FUNCTION public.lifeos_guard_erased_tracker_record()
 trigger lifeos_erasure_guard BEFORE INSERT OR UPDATE ON public.tracker_entries FOR EACH ROW EXECUTE FUNCTION public.lifeos_guard_erased_tracker_record()
 trigger lifeos_erasure_guard BEFORE INSERT OR UPDATE ON public.tracker_erasure_markers FOR EACH ROW EXECUTE FUNCTION public.lifeos_guard_erased_tracker_record()
