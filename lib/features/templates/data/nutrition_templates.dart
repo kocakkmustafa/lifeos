@@ -201,9 +201,8 @@ class NutritionTemplates {
         'Karb <50 g/gün → glikoz tükenir → vücut ketonları kullanır. Yağ %70, '
         'Protein %25, Karb %5. İlk 2 hafta "keto flu" mümkün.',
     rationale:
-        'Klinik kanıt: epilepsi, PCOS, Tip 2 diyabet yönetimi. Hızlı su '
-        'kaybı + iştah baskılama. Uzun vadede sürdürülebilirlik düşük (%50 '
-        'yıllık drop-off). Lifting performansı düşebilir.',
+        'Hızlı su kaybı + iştah baskılama. Uzun vadede sürdürülebilirlik '
+        'düşük (%50 yıllık drop-off). Lifting performansı düşebilir.',
     icon: Icons.fastfood,
     domain: TemplateDomain.nutrition,
     difficulty: TemplateDifficulty.advanced,
@@ -218,13 +217,6 @@ class NutritionTemplates {
           finding:
               '12 ay+ VLCKD: düşük-yağlıya göre biraz daha fazla kilo kaybı (-0.91 kg) + TG düşüşü/HDL artışı; ANCAK LDL de yükseldi (+0.12 mmol/L).',
           url: 'https://doi.org/10.1017/S0007114513000548',
-        ),
-        Citation(
-          source: 'Ghasemi P et al. (2024) — Nutrition & Metabolism 21:50 (GRADE)',
-          level: EvidenceLevel.metaAnalysis,
-          finding:
-              'Tip-2 diyabette HbA1c -0.29%, TG -18 mg/dL; LDL artışı anlamlı değil. Çoğu sonuç için kanıt kalitesi düşük/çok düşük.',
-          url: 'https://doi.org/10.1186/s12986-024-00824-w',
         ),
         Citation(
           source: 'Gardner CD et al. — DIETFITS, JAMA (2018)',
@@ -312,37 +304,23 @@ class NutritionTemplates {
         'Hayvansal protein yok/minimum. Baklagil, tofu, tempeh, seitan, '
         'kuruyemiş ana protein. B12, D3 ve omega-3 için doktoruna danış.',
     rationale:
-        'EPIC-Oxford çalışması: %30 daha düşük tip 2 diyabet, %20 daha düşük '
-        'kalp hastalığı riski. Çevresel ayak izi en düşük diyet. Protein '
-        'planlanırsa eksiklik yok.',
+        'Çevresel ayak izi en düşük diyet.',
     icon: Icons.eco,
     domain: TemplateDomain.nutrition,
     difficulty: TemplateDifficulty.intermediate,
     duration: 'Yaşam tarzı',
     metadata: {'animalProducts': 'none'},
-    evidence: EvidenceCard(
-      level: EvidenceLevel.metaAnalysis,
-      citations: [
-        Citation(
-          source: 'Wang Y et al. (2023) — Nutrition Journal',
-          level: EvidenceLevel.metaAnalysis,
-          finding:
-              '76 çalışma (2.23M kişi): SAĞLIKLI bitki bazlı diyet T2D riskini %21, KVH\'yi %15, mortaliteyi %16 azalttı.',
-          url:
-              'https://consensus.app/papers/details/71b710504d4950e9bea5f97c924ad4d4/',
-        ),
-      ],
-      caveat:
-          'Fayda "sağlıklı" bitki bazlı örüntüye özgüdür; işlenmiş vegan ürünler bu faydayı sağlamaz. Kanıt gözlemsel (konfonder riski).',
-      safety:
-          'B12, D vitamini, omega-3, demir ve çinko konusunda doktoruna danış. Kronik böbrek hastalığında yüksek potasyumlu gıdalar hiperkalemi riski taşır (planlı tüketim, hekim gözetimi).',
-    ),
     items: [
       TemplateItem(name: 'Protein', detail: 'Mercimek, nohut, tofu, tempeh, seitan'),
       TemplateItem(name: 'Karbonhidrat', detail: 'Tam tahıl, kinoa, batates'),
       TemplateItem(name: 'Yağ', detail: 'Avokado, zeytin yağı, ceviz'),
       TemplateItem(name: 'Doktoruna ya da eczacına danış', detail: 'B12, D3, omega-3'),
-      TemplateItem(name: 'Dikkat', detail: 'Demir, çinko, kalsiyum, iyot'),
+      TemplateItem(name: 'Dikkat', detail: 'Demir, çinko, kalsiyum, iyot',
+        note:
+            'B12, D vitamini, omega-3, demir ve çinko konusunda doktoruna '
+            'danış. Kronik böbrek hastalığında yüksek potasyumlu gıdalar '
+            'hiperkalemi riski taşır (planlı tüketim, hekim gözetimi).',
+      ),
     ],
   );
 
@@ -388,7 +366,7 @@ class NutritionTemplates {
     items: [
       TemplateItem(name: 'İzin verilen', detail: 'Sığır, kuzu, balık, yumurta, tereyağı'),
       TemplateItem(name: 'Süt ürünleri', detail: 'Toleranslıysa peynir, tereyağı, ekşi krema'),
-      TemplateItem(name: 'Tuz + su', detail: 'Yüksek sodyum + elektrolit'),
+      TemplateItem(name: 'Tuz + su', detail: 'Kendi alışkanlığına göre'),
       TemplateItem(name: 'Yasak', detail: 'Tahıl, baklagil, sebze, meyve, şeker'),
       TemplateItem(name: 'Süre', detail: '30 gün eliminasyon → değerlendir'),
     ],

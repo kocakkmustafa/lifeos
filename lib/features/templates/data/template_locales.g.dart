@@ -512,7 +512,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'carnivore.item.1.detail':
         'Si se toleran: queso, mantequilla y crema ácida',
     'carnivore.item.1.name': 'Lácteos',
-    'carnivore.item.2.detail': 'Sodio alto y electrolitos',
+    'carnivore.item.2.detail': 'Como acostumbras',
     'carnivore.item.2.name': 'Sal y agua',
     'carnivore.item.3.detail': 'Cereales, legumbres, verduras, fruta y azúcar',
     'carnivore.item.3.name': 'Prohibidos',
@@ -935,15 +935,15 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'evening_routine_45.subtitle': 'Higiene del sueño de Matt Walker',
     'evening_routine_45.title': 'Rutina nocturna — Preparación para dormir',
     'evening_stack.description':
-        'Esta lista te ayuda a llevar un registro de los suplementos que ya tomas. No es una recomendación; omite los que no tomes. Tú anotas la cantidad.',
+        'Esta lista te ayuda a llevar un registro de los suplementos que ya tomas. No es una recomendación; omite los que no tomes.',
     'evening_stack.duration': 'Según tu propio plan',
-    'evening_stack.item.0.detail': 'Si lo tomas, anota tu propia cantidad',
+    'evening_stack.item.0.detail': 'Solo si ya lo tomas',
     'evening_stack.item.0.name': 'Glicinato de magnesio',
-    'evening_stack.item.1.detail': 'Si lo tomas, anota tu propia cantidad',
+    'evening_stack.item.1.detail': 'Solo si ya lo tomas',
     'evening_stack.item.1.name': 'Glicina',
-    'evening_stack.item.2.detail': 'Si lo tomas, anota tu propia cantidad',
+    'evening_stack.item.2.detail': 'Solo si ya lo tomas',
     'evening_stack.item.2.name': 'Ashwagandha',
-    'evening_stack.item.3.detail': 'Si lo tomas, anota tu propia cantidad',
+    'evening_stack.item.3.detail': 'Solo si ya lo tomas',
     'evening_stack.item.3.name': 'L-teanina',
     'evening_stack.item.4.detail':
         'Antes de empezar, cambiar o dejar de tomarlo',
@@ -1091,13 +1091,13 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'flowmodoro.subtitle': 'Mihaly Csikszentmihalyi · flexible',
     'flowmodoro.title': 'Flowmodoro — Protege el estado de flujo',
     'foundational.description':
-        'Esta lista te ayuda a llevar un registro de los suplementos que ya tomas. No es una recomendación; omite los que no tomes. Tú anotas la cantidad.',
+        'Esta lista te ayuda a llevar un registro de los suplementos que ya tomas. No es una recomendación; omite los que no tomes.',
     'foundational.duration': 'Según tu propio plan',
-    'foundational.item.0.detail': 'Si lo tomas, anota tu propia cantidad',
+    'foundational.item.0.detail': 'Solo si ya lo tomas',
     'foundational.item.0.name': 'Vitamina D3',
-    'foundational.item.1.detail': 'Si lo tomas, anota tu propia cantidad',
+    'foundational.item.1.detail': 'Solo si ya lo tomas',
     'foundational.item.1.name': 'Glicinato de magnesio',
-    'foundational.item.2.detail': 'Si lo tomas, anota tu propia cantidad',
+    'foundational.item.2.detail': 'Solo si ya lo tomas',
     'foundational.item.2.name': 'Omega-3 (EPA+DHA)',
     'foundational.item.3.detail':
         'Antes de empezar, cambiar o dejar de tomarlo',
@@ -1239,10 +1239,8 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'keto.citation.0.finding':
         'VLCKD durante más de 12 meses: algo más de pérdida de peso que una dieta baja en grasa (-0.91 kg), con TG menores y HDL mayor; PERO también aumentó LDL (+0.12 mmol/L).',
     'keto.citation.1.finding':
-        'En diabetes tipo 2, HbA1c -0.29% y TG -18 mg/dL; el aumento de LDL no fue significativo. Para la mayoría de los resultados, la evidencia es baja o muy baja.',
-    'keto.citation.2.finding':
         '609 personas: a los 12 meses NO hubo diferencia de peso entre dieta baja en carbohidratos y baja en grasa; <10% pudo mantener el criterio keto.',
-    'keto.citation.3.finding':
+    'keto.citation.2.finding':
         'En mujeres jóvenes sanas, una dieta cetogénica LCHF elevó significativamente LDL: un perfil lipídico perjudicial.',
     'keto.description':
         'Carbohidratos <50 g/día → se agota la glucosa → el cuerpo usa cetonas. Grasa 70%, proteína 25%, carbohidratos 5%. Puede haber “gripe keto” las primeras 2 semanas.',
@@ -1262,7 +1260,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'keto.item.4.detail': 'Azúcar, pan, pasta y fruta',
     'keto.item.4.name': 'Prohibidos',
     'keto.rationale':
-        'Evidencia clínica para epilepsia, SOP y manejo de diabetes tipo 2. Pérdida rápida de agua y supresión del apetito. Baja sostenibilidad a largo plazo (50% de abandono anual). Puede bajar el rendimiento con pesas.',
+        'Pérdida rápida de agua y supresión del apetito. Baja sostenibilidad a largo plazo (50% de abandono anual). Puede bajar el rendimiento con pesas.',
     'keto.subtitle': '<50g de carbohidratos · cetosis · pérdida rápida',
     'keto.title': 'Dieta cetogénica',
     'lean_fire.citation.0.finding':
@@ -1343,9 +1341,9 @@ const Map<String, Map<String, String>> _catalogLocales = {
         'Recuperación según el ciclo · dispositivo de seguimiento',
     'luteal_hrv_rest.title': 'Descanso guiado por VFC en la fase lútea',
     'magnesium.description':
-        'Esta plantilla te ayuda a llevar un registro de un suplemento que ya tomas. No es una recomendación para empezar a tomarlo. Tú anotas la cantidad.',
+        'Esta plantilla te ayuda a llevar un registro de un suplemento que ya tomas. No es una recomendación para empezar a tomarlo.',
     'magnesium.duration': 'Según tu propio plan',
-    'magnesium.item.0.detail': 'Si lo tomas, anota tu propia cantidad',
+    'magnesium.item.0.detail': 'Solo si ya lo tomas',
     'magnesium.item.0.name': 'Magnesio',
     'magnesium.item.1.detail': 'Antes de empezar, cambiar o dejar de tomarlo',
     'magnesium.item.1.name': 'Consulta a tu médico o farmacéutico',
@@ -1538,7 +1536,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'morning_routine_60.item.0.name': '06:30 Despertar',
     'morning_routine_60.item.1.detail': '10 min afuera (protocolo de Huberman)',
     'morning_routine_60.item.1.name': '06:35 Luz solar',
-    'morning_routine_60.item.2.detail': 'Sodio y limón opcionales',
+    'morning_routine_60.item.2.detail': 'Limón opcional',
     'morning_routine_60.item.2.name': '06:45 1 vaso de agua',
     'morning_routine_60.item.3.detail': '15 min de yoga, caminata o movilidad',
     'morning_routine_60.item.3.name': '06:50 Movimiento',
@@ -1554,15 +1552,15 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'morning_routine_60.subtitle': 'Práctica · sostenible',
     'morning_routine_60.title': 'Rutina matutina — versión mínima de 60 min',
     'morning_stack.description':
-        'Esta lista te ayuda a llevar un registro de los suplementos que ya tomas. No es una recomendación; omite los que no tomes. Tú anotas la cantidad.',
+        'Esta lista te ayuda a llevar un registro de los suplementos que ya tomas. No es una recomendación; omite los que no tomes.',
     'morning_stack.duration': 'Según tu propio plan',
-    'morning_stack.item.0.detail': 'Si lo tomas, anota tu propia cantidad',
+    'morning_stack.item.0.detail': 'Solo si ya lo tomas',
     'morning_stack.item.0.name': 'Vitamina D3',
-    'morning_stack.item.1.detail': 'Si lo tomas, anota tu propia cantidad',
+    'morning_stack.item.1.detail': 'Solo si ya lo tomas',
     'morning_stack.item.1.name': 'Complejo B',
-    'morning_stack.item.2.detail': 'Si lo tomas, anota tu propia cantidad',
+    'morning_stack.item.2.detail': 'Solo si ya lo tomas',
     'morning_stack.item.2.name': 'Monohidrato de creatina',
-    'morning_stack.item.3.detail': 'Si lo tomas, anota tu propia cantidad',
+    'morning_stack.item.3.detail': 'Solo si ya lo tomas',
     'morning_stack.item.3.name': 'Rodiola',
     'morning_stack.item.4.detail':
         'Antes de empezar, cambiar o dejar de tomarlo',
@@ -1631,9 +1629,9 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'okr.subtitle': 'Google · John Doerr · ciclo de 3 meses',
     'okr.title': 'OKR (objetivos y resultados clave)',
     'omega3.description':
-        'Esta plantilla te ayuda a llevar un registro de un suplemento que ya tomas. No es una recomendación para empezar a tomarlo. Tú anotas la cantidad.',
+        'Esta plantilla te ayuda a llevar un registro de un suplemento que ya tomas. No es una recomendación para empezar a tomarlo.',
     'omega3.duration': 'Según tu propio plan',
-    'omega3.item.0.detail': 'Si lo tomas, anota tu propia cantidad',
+    'omega3.item.0.detail': 'Solo si ya lo tomas',
     'omega3.item.0.name': 'Omega-3 (EPA+DHA)',
     'omega3.item.1.detail': 'Antes de empezar, cambiar o dejar de tomarlo',
     'omega3.item.1.name': 'Consulta a tu médico o farmacéutico',
@@ -1762,15 +1760,9 @@ const Map<String, Map<String, String>> _catalogLocales = {
         'Stanford Huberman Lab: el reflejo de suspiro es un mecanismo natural del sistema autónomo para liberar estrés. Los alvéolos se reabren y se expulsa CO2 rápidamente. El método más rápido de reducción de estrés.',
     'physiological_sigh.subtitle': 'Huberman · reduce el estrés en 30 segundos',
     'physiological_sigh.title': 'Suspiro fisiológico',
-    'plant_based.citation.0.finding':
-        '76 estudios (2.23M de personas): una dieta vegetal SALUDABLE redujo el riesgo de T2D un 21%, cardiovascular un 15% y de mortalidad un 16%.',
     'plant_based.description':
         'Proteína animal nula o mínima. Las fuentes principales son legumbres, tofu, tempeh, seitán y frutos secos. Consulta a tu médico sobre B12, D3 y omega-3.',
     'plant_based.duration': 'Estilo de vida',
-    'plant_based.evidence.caveat':
-        'El beneficio corresponde a un patrón vegetal “saludable”; los productos veganos procesados no lo ofrecen. La evidencia es observacional y puede tener confusores.',
-    'plant_based.evidence.safety':
-        'Consulta a tu médico sobre B12, vitamina D, omega-3, hierro y zinc. Con enfermedad renal crónica, los alimentos altos en potasio implican riesgo de hiperpotasemia: consumo planificado y supervisión médica.',
     'plant_based.item.0.detail': 'Lentejas, garbanzos, tofu, tempeh y seitán',
     'plant_based.item.0.name': 'Proteínas',
     'plant_based.item.1.detail': 'Cereales integrales, quinoa y camote',
@@ -1781,8 +1773,9 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'plant_based.item.3.name': 'Consulta a tu médico o farmacéutico',
     'plant_based.item.4.detail': 'Hierro, zinc, calcio y yodo',
     'plant_based.item.4.name': 'Vigila',
-    'plant_based.rationale':
-        'EPIC-Oxford: riesgo de diabetes tipo 2 un 30% menor y de enfermedad cardíaca un 20% menor. La dieta con menor huella ambiental. Planificando proteínas, no hay deficiencia.',
+    'plant_based.item.4.note':
+        'Consulta a tu médico sobre B12, vitamina D, omega-3, hierro y zinc. Con enfermedad renal crónica, los alimentos altos en potasio implican riesgo de hiperpotasemia: consumo planificado y supervisión médica.',
+    'plant_based.rationale': 'La dieta con menor huella ambiental.',
     'plant_based.subtitle': 'Vegana/vegetariana · ética y salud',
     'plant_based.title': 'Alimentación vegetal',
     'plant_variety_30.citation.0.finding':
@@ -1877,15 +1870,15 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'ppl_6day.subtitle': 'Avanzado — máximo crecimiento muscular',
     'ppl_6day.title': 'PPL de 6 días — Hipertrofia',
     'pre_workout.description':
-        'Esta lista te ayuda a llevar un registro de los suplementos que ya tomas. No es una recomendación; omite los que no tomes. Tú anotas la cantidad.',
+        'Esta lista te ayuda a llevar un registro de los suplementos que ya tomas. No es una recomendación; omite los que no tomes.',
     'pre_workout.duration': 'Según tu propio plan',
-    'pre_workout.item.0.detail': 'Si lo tomas, anota tu propia cantidad',
+    'pre_workout.item.0.detail': 'Solo si ya lo tomas',
     'pre_workout.item.0.name': 'Cafeína',
-    'pre_workout.item.1.detail': 'Si lo tomas, anota tu propia cantidad',
+    'pre_workout.item.1.detail': 'Solo si ya lo tomas',
     'pre_workout.item.1.name': 'Beta-alanina',
-    'pre_workout.item.2.detail': 'Si lo tomas, anota tu propia cantidad',
+    'pre_workout.item.2.detail': 'Solo si ya lo tomas',
     'pre_workout.item.2.name': 'Malato de citrulina',
-    'pre_workout.item.3.detail': 'Si lo tomas, anota tu propia cantidad',
+    'pre_workout.item.3.detail': 'Solo si ya lo tomas',
     'pre_workout.item.3.name': 'Creatina',
     'pre_workout.item.4.detail': 'Antes de empezar, cambiar o dejar de tomarlo',
     'pre_workout.item.4.name': 'Consulta a tu médico o farmacéutico',
@@ -1896,9 +1889,9 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'pre_workout.subtitle': 'Para lo que ya tomas',
     'pre_workout.title': 'Mis suplementos para días de entrenamiento',
     'prebiotic_fiber.description':
-        'Esta plantilla te ayuda a llevar un registro de un suplemento que ya tomas. No es una recomendación para empezar a tomarlo. Tú anotas la cantidad.',
+        'Esta plantilla te ayuda a llevar un registro de un suplemento que ya tomas. No es una recomendación para empezar a tomarlo.',
     'prebiotic_fiber.duration': 'Según tu propio plan',
-    'prebiotic_fiber.item.0.detail': 'Si lo tomas, anota tu propia cantidad',
+    'prebiotic_fiber.item.0.detail': 'Solo si ya lo tomas',
     'prebiotic_fiber.item.0.name': 'Fibra prebiótica',
     'prebiotic_fiber.item.1.detail':
         'Antes de empezar, cambiar o dejar de tomarlo',
@@ -2380,19 +2373,19 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'urge_surfing.subtitle': 'Observa el impulso como una ola',
     'urge_surfing.title': 'Surfear el impulso — Conciencia del deseo',
     'vegan.description':
-        'Esta lista te ayuda a llevar un registro de los suplementos que ya tomas. No es una recomendación; omite los que no tomes. Tú anotas la cantidad.',
+        'Esta lista te ayuda a llevar un registro de los suplementos que ya tomas. No es una recomendación; omite los que no tomes.',
     'vegan.duration': 'Según tu propio plan',
-    'vegan.item.0.detail': 'Si lo tomas, anota tu propia cantidad',
+    'vegan.item.0.detail': 'Solo si ya lo tomas',
     'vegan.item.0.name': 'B12 (metilcobalamina)',
-    'vegan.item.1.detail': 'Si lo tomas, anota tu propia cantidad',
+    'vegan.item.1.detail': 'Solo si ya lo tomas',
     'vegan.item.1.name': 'D3 (de líquenes)',
-    'vegan.item.2.detail': 'Si lo tomas, anota tu propia cantidad',
+    'vegan.item.2.detail': 'Solo si ya lo tomas',
     'vegan.item.2.name': 'Omega-3 de algas',
-    'vegan.item.3.detail': 'Si lo tomas, anota tu propia cantidad',
+    'vegan.item.3.detail': 'Solo si ya lo tomas',
     'vegan.item.3.name': 'Hierro',
-    'vegan.item.4.detail': 'Si lo tomas, anota tu propia cantidad',
+    'vegan.item.4.detail': 'Solo si ya lo tomas',
     'vegan.item.4.name': 'Zinc',
-    'vegan.item.5.detail': 'Si lo tomas, anota tu propia cantidad',
+    'vegan.item.5.detail': 'Solo si ya lo tomas',
     'vegan.item.5.name': 'Yodo',
     'vegan.item.6.detail': 'Antes de empezar, cambiar o dejar de tomarlo',
     'vegan.item.6.name': 'Consulta a tu médico o farmacéutico',
@@ -2421,9 +2414,9 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'vipassana.subtitle': 'S.N. Goenka · 45 min × dos veces al día',
     'vipassana.title': 'Vipassana — Tradicional',
     'vitamin_d3.description':
-        'Esta plantilla te ayuda a llevar un registro de un suplemento que ya tomas. No es una recomendación para empezar a tomarlo. Tú anotas la cantidad.',
+        'Esta plantilla te ayuda a llevar un registro de un suplemento que ya tomas. No es una recomendación para empezar a tomarlo.',
     'vitamin_d3.duration': 'Según tu propio plan',
-    'vitamin_d3.item.0.detail': 'Si lo tomas, anota tu propia cantidad',
+    'vitamin_d3.item.0.detail': 'Solo si ya lo tomas',
     'vitamin_d3.item.0.name': 'Vitamina D3',
     'vitamin_d3.item.1.detail': 'Antes de empezar, cambiar o dejar de tomarlo',
     'vitamin_d3.item.1.name': 'Consulta a tu médico o farmacéutico',
@@ -3067,7 +3060,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'carnivore.item.0.name': 'Permitidos',
     'carnivore.item.1.detail': 'Se tolerados, queijo, manteiga, creme azedo',
     'carnivore.item.1.name': 'Laticínios',
-    'carnivore.item.2.detail': 'Muito sódio + eletrólitos',
+    'carnivore.item.2.detail': 'Como você costuma fazer',
     'carnivore.item.2.name': 'Sal + água',
     'carnivore.item.3.detail': 'Grãos, leguminosas, vegetais, frutas, açúcar',
     'carnivore.item.3.name': 'Proibidos',
@@ -3489,15 +3482,15 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'evening_routine_45.subtitle': 'Higiene do sono de Matt Walker',
     'evening_routine_45.title': 'Rotina noturna — preparação para o sono',
     'evening_stack.description':
-        'Esta lista ajuda você a acompanhar os suplementos que já toma. Não é uma recomendação; pule os que você não toma. Você anota a quantidade.',
+        'Esta lista ajuda você a acompanhar os suplementos que já toma. Não é uma recomendação; pule os que você não toma.',
     'evening_stack.duration': 'Conforme seu próprio plano',
-    'evening_stack.item.0.detail': 'Se você toma, anote sua própria quantidade',
+    'evening_stack.item.0.detail': 'Somente se você já toma',
     'evening_stack.item.0.name': 'Glicinato de magnésio',
-    'evening_stack.item.1.detail': 'Se você toma, anote sua própria quantidade',
+    'evening_stack.item.1.detail': 'Somente se você já toma',
     'evening_stack.item.1.name': 'Glicina',
-    'evening_stack.item.2.detail': 'Se você toma, anote sua própria quantidade',
+    'evening_stack.item.2.detail': 'Somente se você já toma',
     'evening_stack.item.2.name': 'Ashwagandha',
-    'evening_stack.item.3.detail': 'Se você toma, anote sua própria quantidade',
+    'evening_stack.item.3.detail': 'Somente se você já toma',
     'evening_stack.item.3.name': 'L-teanina',
     'evening_stack.item.4.detail': 'Antes de começar, mudar ou parar',
     'evening_stack.item.4.name': 'Consulte seu médico ou farmacêutico',
@@ -3642,13 +3635,13 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'flowmodoro.subtitle': 'Mihaly Csikszentmihalyi · flexível',
     'flowmodoro.title': 'Flowmodoro — fluxo preservado',
     'foundational.description':
-        'Esta lista ajuda você a acompanhar os suplementos que já toma. Não é uma recomendação; pule os que você não toma. Você anota a quantidade.',
+        'Esta lista ajuda você a acompanhar os suplementos que já toma. Não é uma recomendação; pule os que você não toma.',
     'foundational.duration': 'Conforme seu próprio plano',
-    'foundational.item.0.detail': 'Se você toma, anote sua própria quantidade',
+    'foundational.item.0.detail': 'Somente se você já toma',
     'foundational.item.0.name': 'Vitamina D3',
-    'foundational.item.1.detail': 'Se você toma, anote sua própria quantidade',
+    'foundational.item.1.detail': 'Somente se você já toma',
     'foundational.item.1.name': 'Glicinato de magnésio',
-    'foundational.item.2.detail': 'Se você toma, anote sua própria quantidade',
+    'foundational.item.2.detail': 'Somente se você já toma',
     'foundational.item.2.name': 'Ômega-3 (EPA+DHA)',
     'foundational.item.3.detail': 'Antes de começar, mudar ou parar',
     'foundational.item.3.name': 'Consulte seu médico ou farmacêutico',
@@ -3785,10 +3778,8 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'keto.citation.0.finding':
         'Mais de 12 meses de dieta cetogênica de muito baixa caloria: perda um pouco maior que baixo teor de gordura (-0,91 kg), queda de TG/alta de HDL; MAS LDL também subiu (+0,12 mmol/L).',
     'keto.citation.1.finding':
-        'No diabetes tipo 2, HbA1c -0,29%, TG -18 mg/dL; a alta de LDL não foi significativa. Na maioria dos desfechos, evidência baixa/muito baixa.',
-    'keto.citation.2.finding':
         '609 pessoas: em 12 meses NÃO houve diferença de peso entre baixo carboidrato e baixa gordura; menos de 10% sustentaram o critério keto.',
-    'keto.citation.3.finding':
+    'keto.citation.2.finding':
         'Em mulheres jovens saudáveis, dieta cetogênica rica em gordura e baixa em carboidratos elevou significativamente LDL (perfil lipídico prejudicial).',
     'keto.description':
         'Carboidratos <50 g/dia → glicose se esgota → corpo usa cetonas. Gordura 70%, proteína 25%, carboidratos 5%. Possível "gripe keto" nas primeiras 2 semanas.',
@@ -3808,7 +3799,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'keto.item.4.detail': 'Açúcar, pão, massa, frutas',
     'keto.item.4.name': 'Proibidos',
     'keto.rationale':
-        'Evidência clínica: epilepsia, SOP, manejo de diabetes tipo 2. Perda rápida de água + redução de apetite. Baixa sustentabilidade (50% desistem por ano). Desempenho na musculação pode cair.',
+        'Perda rápida de água + redução de apetite. Baixa sustentabilidade (50% desistem por ano). Desempenho na musculação pode cair.',
     'keto.subtitle': '<50g de carboidratos · cetose · perda rápida',
     'keto.title': 'Dieta cetogênica',
     'lean_fire.citation.0.finding':
@@ -3888,9 +3879,9 @@ const Map<String, Map<String, String>> _catalogLocales = {
         'Recuperação atenta ao ciclo · dispositivo vestível',
     'luteal_hrv_rest.title': 'Descanso guiado pela VFC na fase lútea',
     'magnesium.description':
-        'Este modelo ajuda você a acompanhar um suplemento que já toma. Não é uma recomendação para começar a tomá-lo. Você anota a quantidade.',
+        'Este modelo ajuda você a acompanhar um suplemento que já toma. Não é uma recomendação para começar a tomá-lo.',
     'magnesium.duration': 'Conforme seu próprio plano',
-    'magnesium.item.0.detail': 'Se você toma, anote sua própria quantidade',
+    'magnesium.item.0.detail': 'Somente se você já toma',
     'magnesium.item.0.name': 'Magnésio',
     'magnesium.item.1.detail': 'Antes de começar, mudar ou parar',
     'magnesium.item.1.name': 'Consulte seu médico ou farmacêutico',
@@ -4081,7 +4072,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'morning_routine_60.item.1.detail':
         '10 min ao ar livre (protocolo Huberman)',
     'morning_routine_60.item.1.name': '06:35 Luz solar',
-    'morning_routine_60.item.2.detail': 'Sódio + limão opcionais',
+    'morning_routine_60.item.2.detail': 'Limão opcional',
     'morning_routine_60.item.2.name': '06:45 1 copo de água',
     'morning_routine_60.item.3.detail': '15 min de yoga/caminhada/mobilidade',
     'morning_routine_60.item.3.name': '06:50 Movimento',
@@ -4097,15 +4088,15 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'morning_routine_60.subtitle': 'Prática · sustentável',
     'morning_routine_60.title': 'Rotina matinal — mínimo de 60 min',
     'morning_stack.description':
-        'Esta lista ajuda você a acompanhar os suplementos que já toma. Não é uma recomendação; pule os que você não toma. Você anota a quantidade.',
+        'Esta lista ajuda você a acompanhar os suplementos que já toma. Não é uma recomendação; pule os que você não toma.',
     'morning_stack.duration': 'Conforme seu próprio plano',
-    'morning_stack.item.0.detail': 'Se você toma, anote sua própria quantidade',
+    'morning_stack.item.0.detail': 'Somente se você já toma',
     'morning_stack.item.0.name': 'Vitamina D3',
-    'morning_stack.item.1.detail': 'Se você toma, anote sua própria quantidade',
+    'morning_stack.item.1.detail': 'Somente se você já toma',
     'morning_stack.item.1.name': 'Complexo B',
-    'morning_stack.item.2.detail': 'Se você toma, anote sua própria quantidade',
+    'morning_stack.item.2.detail': 'Somente se você já toma',
     'morning_stack.item.2.name': 'Creatina monohidratada',
-    'morning_stack.item.3.detail': 'Se você toma, anote sua própria quantidade',
+    'morning_stack.item.3.detail': 'Somente se você já toma',
     'morning_stack.item.3.name': 'Rhodiola',
     'morning_stack.item.4.detail': 'Antes de começar, mudar ou parar',
     'morning_stack.item.4.name': 'Consulte seu médico ou farmacêutico',
@@ -4172,9 +4163,9 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'okr.subtitle': 'Google · John Doerr · ciclo de 3 meses',
     'okr.title': 'OKR (Objetivos e Resultados-Chave)',
     'omega3.description':
-        'Este modelo ajuda você a acompanhar um suplemento que já toma. Não é uma recomendação para começar a tomá-lo. Você anota a quantidade.',
+        'Este modelo ajuda você a acompanhar um suplemento que já toma. Não é uma recomendação para começar a tomá-lo.',
     'omega3.duration': 'Conforme seu próprio plano',
-    'omega3.item.0.detail': 'Se você toma, anote sua própria quantidade',
+    'omega3.item.0.detail': 'Somente se você já toma',
     'omega3.item.0.name': 'Ômega-3 (EPA+DHA)',
     'omega3.item.1.detail': 'Antes de começar, mudar ou parar',
     'omega3.item.1.name': 'Consulte seu médico ou farmacêutico',
@@ -4301,15 +4292,9 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'physiological_sigh.subtitle':
         'Huberman · reduza o estresse em 30 segundos',
     'physiological_sigh.title': 'Suspiro fisiológico',
-    'plant_based.citation.0.finding':
-        '76 estudos (2,23M de pessoas): dieta SAUDÁVEL à base de plantas reduziu risco de diabetes tipo 2 em 21%, doença cardiovascular em 15% e mortalidade em 16%.',
     'plant_based.description':
         'Proteína animal ausente/mínima. Leguminosas, tofu, tempeh, seitan e castanhas como fontes principais. Consulte seu médico sobre B12, D3 e ômega-3.',
     'plant_based.duration': 'Estilo de vida',
-    'plant_based.evidence.caveat':
-        'O benefício é de padrão vegetal "saudável"; produtos veganos processados não o oferecem. Evidência observacional (risco de confundimento).',
-    'plant_based.evidence.safety':
-        'Consulte seu médico sobre B12, vitamina D, ômega-3, ferro e zinco. Na doença renal crônica, alimentos ricos em potássio trazem risco de hipercalemia (planejamento, supervisão médica).',
     'plant_based.item.0.detail': 'Lentilha, grão-de-bico, tofu, tempeh, seitan',
     'plant_based.item.0.name': 'Proteína',
     'plant_based.item.1.detail': 'Grãos integrais, quinoa, batata-doce',
@@ -4320,8 +4305,9 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'plant_based.item.3.name': 'Consulte seu médico ou farmacêutico',
     'plant_based.item.4.detail': 'Ferro, zinco, cálcio, iodo',
     'plant_based.item.4.name': 'Acompanhe',
-    'plant_based.rationale':
-        'EPIC-Oxford: 30% menos diabetes tipo 2 e risco cardíaco 20% menor. Dieta de menor pegada ambiental. Proteína planejada evita deficiência.',
+    'plant_based.item.4.note':
+        'Consulte seu médico sobre B12, vitamina D, ômega-3, ferro e zinco. Na doença renal crônica, alimentos ricos em potássio trazem risco de hipercalemia (planejamento, supervisão médica).',
+    'plant_based.rationale': 'Dieta de menor pegada ambiental.',
     'plant_based.subtitle': 'Vegana/vegetariana · ética + saúde',
     'plant_based.title': 'À base de plantas',
     'plant_variety_30.citation.0.finding':
@@ -4416,15 +4402,15 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'ppl_6day.subtitle': 'Avançado — crescimento muscular máximo',
     'ppl_6day.title': 'PPL 6 dias — hipertrofia',
     'pre_workout.description':
-        'Esta lista ajuda você a acompanhar os suplementos que já toma. Não é uma recomendação; pule os que você não toma. Você anota a quantidade.',
+        'Esta lista ajuda você a acompanhar os suplementos que já toma. Não é uma recomendação; pule os que você não toma.',
     'pre_workout.duration': 'Conforme seu próprio plano',
-    'pre_workout.item.0.detail': 'Se você toma, anote sua própria quantidade',
+    'pre_workout.item.0.detail': 'Somente se você já toma',
     'pre_workout.item.0.name': 'Cafeína',
-    'pre_workout.item.1.detail': 'Se você toma, anote sua própria quantidade',
+    'pre_workout.item.1.detail': 'Somente se você já toma',
     'pre_workout.item.1.name': 'Beta-alanina',
-    'pre_workout.item.2.detail': 'Se você toma, anote sua própria quantidade',
+    'pre_workout.item.2.detail': 'Somente se você já toma',
     'pre_workout.item.2.name': 'Malato de citrulina',
-    'pre_workout.item.3.detail': 'Se você toma, anote sua própria quantidade',
+    'pre_workout.item.3.detail': 'Somente se você já toma',
     'pre_workout.item.3.name': 'Creatina',
     'pre_workout.item.4.detail': 'Antes de começar, mudar ou parar',
     'pre_workout.item.4.name': 'Consulte seu médico ou farmacêutico',
@@ -4435,10 +4421,9 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'pre_workout.subtitle': 'Para o que você já toma',
     'pre_workout.title': 'Meus suplementos para dias de treino',
     'prebiotic_fiber.description':
-        'Este modelo ajuda você a acompanhar um suplemento que já toma. Não é uma recomendação para começar a tomá-lo. Você anota a quantidade.',
+        'Este modelo ajuda você a acompanhar um suplemento que já toma. Não é uma recomendação para começar a tomá-lo.',
     'prebiotic_fiber.duration': 'Conforme seu próprio plano',
-    'prebiotic_fiber.item.0.detail':
-        'Se você toma, anote sua própria quantidade',
+    'prebiotic_fiber.item.0.detail': 'Somente se você já toma',
     'prebiotic_fiber.item.0.name': 'Fibra prebiótica',
     'prebiotic_fiber.item.1.detail': 'Antes de começar, mudar ou parar',
     'prebiotic_fiber.item.1.name': 'Consulte seu médico ou farmacêutico',
@@ -4912,19 +4897,19 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'urge_surfing.subtitle': 'Observe a vontade como uma onda',
     'urge_surfing.title': 'Surfar o impulso — consciência da vontade',
     'vegan.description':
-        'Esta lista ajuda você a acompanhar os suplementos que já toma. Não é uma recomendação; pule os que você não toma. Você anota a quantidade.',
+        'Esta lista ajuda você a acompanhar os suplementos que já toma. Não é uma recomendação; pule os que você não toma.',
     'vegan.duration': 'Conforme seu próprio plano',
-    'vegan.item.0.detail': 'Se você toma, anote sua própria quantidade',
+    'vegan.item.0.detail': 'Somente se você já toma',
     'vegan.item.0.name': 'B12 (metilcobalamina)',
-    'vegan.item.1.detail': 'Se você toma, anote sua própria quantidade',
+    'vegan.item.1.detail': 'Somente se você já toma',
     'vegan.item.1.name': 'D3 (de líquen)',
-    'vegan.item.2.detail': 'Se você toma, anote sua própria quantidade',
+    'vegan.item.2.detail': 'Somente se você já toma',
     'vegan.item.2.name': 'Ômega-3 de algas',
-    'vegan.item.3.detail': 'Se você toma, anote sua própria quantidade',
+    'vegan.item.3.detail': 'Somente se você já toma',
     'vegan.item.3.name': 'Ferro',
-    'vegan.item.4.detail': 'Se você toma, anote sua própria quantidade',
+    'vegan.item.4.detail': 'Somente se você já toma',
     'vegan.item.4.name': 'Zinco',
-    'vegan.item.5.detail': 'Se você toma, anote sua própria quantidade',
+    'vegan.item.5.detail': 'Somente se você já toma',
     'vegan.item.5.name': 'Iodo',
     'vegan.item.6.detail': 'Antes de começar, mudar ou parar',
     'vegan.item.6.name': 'Consulte seu médico ou farmacêutico',
@@ -4954,9 +4939,9 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'vipassana.subtitle': 'S.N. Goenka · 45 min × duas vezes ao dia',
     'vipassana.title': 'Vipassana — tradicional',
     'vitamin_d3.description':
-        'Este modelo ajuda você a acompanhar um suplemento que já toma. Não é uma recomendação para começar a tomá-lo. Você anota a quantidade.',
+        'Este modelo ajuda você a acompanhar um suplemento que já toma. Não é uma recomendação para começar a tomá-lo.',
     'vitamin_d3.duration': 'Conforme seu próprio plano',
-    'vitamin_d3.item.0.detail': 'Se você toma, anote sua própria quantidade',
+    'vitamin_d3.item.0.detail': 'Somente se você já toma',
     'vitamin_d3.item.0.name': 'Vitamina D3',
     'vitamin_d3.item.1.detail': 'Antes de começar, mudar ou parar',
     'vitamin_d3.item.1.name': 'Consulte seu médico ou farmacêutico',
@@ -5600,7 +5585,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'carnivore.item.0.name': 'Erlaubt',
     'carnivore.item.1.detail': 'Bei Verträglichkeit Käse, Butter, saure Sahne',
     'carnivore.item.1.name': 'Milchprodukte',
-    'carnivore.item.2.detail': 'Viel Natrium + Elektrolyte',
+    'carnivore.item.2.detail': 'So, wie du es gewohnt bist',
     'carnivore.item.2.name': 'Salz + Wasser',
     'carnivore.item.3.detail': 'Getreide, Hülsenfrüchte, Gemüse, Obst, Zucker',
     'carnivore.item.3.name': 'Verboten',
@@ -6029,19 +6014,15 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'evening_routine_45.subtitle': 'Schlafhygiene nach Matt Walker',
     'evening_routine_45.title': 'Abendroutine — Schlafvorbereitung',
     'evening_stack.description':
-        'Mit dieser Liste behältst du Supplemente im Blick, die du bereits nimmst. Sie ist keine Empfehlung; überspringe, was du nicht nimmst. Die Menge trägst du selbst ein.',
+        'Mit dieser Liste behältst du Supplemente im Blick, die du bereits nimmst. Sie ist keine Empfehlung; überspringe, was du nicht nimmst.',
     'evening_stack.duration': 'Nach deinem eigenen Plan',
-    'evening_stack.item.0.detail':
-        'Falls du es nimmst, trage deine eigene Menge ein',
+    'evening_stack.item.0.detail': 'Nur, wenn du es bereits nimmst',
     'evening_stack.item.0.name': 'Magnesiumglycinat',
-    'evening_stack.item.1.detail':
-        'Falls du es nimmst, trage deine eigene Menge ein',
+    'evening_stack.item.1.detail': 'Nur, wenn du es bereits nimmst',
     'evening_stack.item.1.name': 'Glycin',
-    'evening_stack.item.2.detail':
-        'Falls du es nimmst, trage deine eigene Menge ein',
+    'evening_stack.item.2.detail': 'Nur, wenn du es bereits nimmst',
     'evening_stack.item.2.name': 'Ashwagandha',
-    'evening_stack.item.3.detail':
-        'Falls du es nimmst, trage deine eigene Menge ein',
+    'evening_stack.item.3.detail': 'Nur, wenn du es bereits nimmst',
     'evening_stack.item.3.name': 'L-Theanin',
     'evening_stack.item.4.detail':
         'Bevor du anfängst, etwas änderst oder aufhörst',
@@ -6188,16 +6169,13 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'flowmodoro.subtitle': 'Mihaly Csikszentmihalyi · flexibel',
     'flowmodoro.title': 'Flowmodoro — Flow bewahren',
     'foundational.description':
-        'Mit dieser Liste behältst du Supplemente im Blick, die du bereits nimmst. Sie ist keine Empfehlung; überspringe, was du nicht nimmst. Die Menge trägst du selbst ein.',
+        'Mit dieser Liste behältst du Supplemente im Blick, die du bereits nimmst. Sie ist keine Empfehlung; überspringe, was du nicht nimmst.',
     'foundational.duration': 'Nach deinem eigenen Plan',
-    'foundational.item.0.detail':
-        'Falls du es nimmst, trage deine eigene Menge ein',
+    'foundational.item.0.detail': 'Nur, wenn du es bereits nimmst',
     'foundational.item.0.name': 'Vitamin D3',
-    'foundational.item.1.detail':
-        'Falls du es nimmst, trage deine eigene Menge ein',
+    'foundational.item.1.detail': 'Nur, wenn du es bereits nimmst',
     'foundational.item.1.name': 'Magnesiumglycinat',
-    'foundational.item.2.detail':
-        'Falls du es nimmst, trage deine eigene Menge ein',
+    'foundational.item.2.detail': 'Nur, wenn du es bereits nimmst',
     'foundational.item.2.name': 'Omega-3 (EPA+DHA)',
     'foundational.item.3.detail':
         'Bevor du anfängst, etwas änderst oder aufhörst',
@@ -6342,10 +6320,8 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'keto.citation.0.finding':
         'Mindestens 12 Monate VLCKD: etwas mehr Gewichtsverlust als fettarm (−0,91 kg) + niedrigere TG/höheres HDL; ABER auch höheres LDL (+0,12 mmol/l).',
     'keto.citation.1.finding':
-        'Bei Typ-2-Diabetes HbA1c −0,29 %, TG −18 mg/dl; der LDL-Anstieg war nicht signifikant. Für die meisten Ergebnisse ist die Evidenzqualität niedrig/sehr niedrig.',
-    'keto.citation.2.finding':
         '609 Personen: Nach 12 Monaten KEIN Gewichtsunterschied zwischen kohlenhydratarm und fettarm; <10 % konnten das Keto-Kriterium aufrechterhalten.',
-    'keto.citation.3.finding':
+    'keto.citation.2.finding':
         'Bei gesunden jungen Frauen erhöhte ketogene LCHF-Ernährung das LDL-Cholesterin deutlich (schädliches Lipidprofil).',
     'keto.description':
         'Kohlenhydrate <50 g/Tag → Glukose wird aufgebraucht → der Körper nutzt Ketone. Fett 70 %, Eiweiß 25 %, Kohlenhydrate 5 %. „Keto-Grippe“ in den ersten 2 Wochen möglich.',
@@ -6365,7 +6341,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'keto.item.4.detail': 'Zucker, Brot, Nudeln, Obst',
     'keto.item.4.name': 'Verboten',
     'keto.rationale':
-        'Klinische Evidenz: Epilepsie, PCOS, Typ-2-Diabetes-Management. Schneller Wasserverlust + Appetithemmung. Langfristig schwer durchzuhalten (50 % jährliche Abbruchquote). Die Leistung beim Krafttraining kann sinken.',
+        'Schneller Wasserverlust + Appetithemmung. Langfristig schwer durchzuhalten (50 % jährliche Abbruchquote). Die Leistung beim Krafttraining kann sinken.',
     'keto.subtitle': '<50 g Kohlenhydrate · Ketose · schneller Gewichtsverlust',
     'keto.title': 'Ketogene Ernährung',
     'lean_fire.citation.0.finding':
@@ -6445,10 +6421,9 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'luteal_hrv_rest.subtitle': 'Zyklusbewusste Erholung · Wearable',
     'luteal_hrv_rest.title': 'HRV-gesteuerte Erholung in der Lutealphase',
     'magnesium.description':
-        'Mit dieser Vorlage behältst du ein Supplement im Blick, das du bereits nimmst. Sie ist keine Empfehlung, damit anzufangen. Die Menge trägst du selbst ein.',
+        'Mit dieser Vorlage behältst du ein Supplement im Blick, das du bereits nimmst. Sie ist keine Empfehlung, damit anzufangen.',
     'magnesium.duration': 'Nach deinem eigenen Plan',
-    'magnesium.item.0.detail':
-        'Falls du es nimmst, trage deine eigene Menge ein',
+    'magnesium.item.0.detail': 'Nur, wenn du es bereits nimmst',
     'magnesium.item.0.name': 'Magnesium',
     'magnesium.item.1.detail': 'Bevor du anfängst, etwas änderst oder aufhörst',
     'magnesium.item.1.name': 'Frag in der Arztpraxis oder Apotheke nach',
@@ -6642,7 +6617,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'morning_routine_60.item.0.name': '06:30 Aufstehen',
     'morning_routine_60.item.1.detail': '10 Min. draußen (Huberman-Protokoll)',
     'morning_routine_60.item.1.name': '06:35 Sonnenlicht',
-    'morning_routine_60.item.2.detail': 'Optional Natrium + Zitrone',
+    'morning_routine_60.item.2.detail': 'Zitrone optional',
     'morning_routine_60.item.2.name': '06:45 1 Glas Wasser',
     'morning_routine_60.item.3.detail': '15 Min. Yoga/Spazieren/Beweglichkeit',
     'morning_routine_60.item.3.name': '06:50 Bewegung',
@@ -6657,19 +6632,15 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'morning_routine_60.subtitle': 'Praktisch · nachhaltig',
     'morning_routine_60.title': 'Morgenroutine — minimalistisch in 60 Min.',
     'morning_stack.description':
-        'Mit dieser Liste behältst du Supplemente im Blick, die du bereits nimmst. Sie ist keine Empfehlung; überspringe, was du nicht nimmst. Die Menge trägst du selbst ein.',
+        'Mit dieser Liste behältst du Supplemente im Blick, die du bereits nimmst. Sie ist keine Empfehlung; überspringe, was du nicht nimmst.',
     'morning_stack.duration': 'Nach deinem eigenen Plan',
-    'morning_stack.item.0.detail':
-        'Falls du es nimmst, trage deine eigene Menge ein',
+    'morning_stack.item.0.detail': 'Nur, wenn du es bereits nimmst',
     'morning_stack.item.0.name': 'Vitamin D3',
-    'morning_stack.item.1.detail':
-        'Falls du es nimmst, trage deine eigene Menge ein',
+    'morning_stack.item.1.detail': 'Nur, wenn du es bereits nimmst',
     'morning_stack.item.1.name': 'B-Komplex',
-    'morning_stack.item.2.detail':
-        'Falls du es nimmst, trage deine eigene Menge ein',
+    'morning_stack.item.2.detail': 'Nur, wenn du es bereits nimmst',
     'morning_stack.item.2.name': 'Kreatinmonohydrat',
-    'morning_stack.item.3.detail':
-        'Falls du es nimmst, trage deine eigene Menge ein',
+    'morning_stack.item.3.detail': 'Nur, wenn du es bereits nimmst',
     'morning_stack.item.3.name': 'Rosenwurz',
     'morning_stack.item.4.detail':
         'Bevor du anfängst, etwas änderst oder aufhörst',
@@ -6738,9 +6709,9 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'okr.subtitle': 'Google · John Doerr · 3-Monats-Zyklus',
     'okr.title': 'OKR (Ziele und Schlüsselergebnisse)',
     'omega3.description':
-        'Mit dieser Vorlage behältst du ein Supplement im Blick, das du bereits nimmst. Sie ist keine Empfehlung, damit anzufangen. Die Menge trägst du selbst ein.',
+        'Mit dieser Vorlage behältst du ein Supplement im Blick, das du bereits nimmst. Sie ist keine Empfehlung, damit anzufangen.',
     'omega3.duration': 'Nach deinem eigenen Plan',
-    'omega3.item.0.detail': 'Falls du es nimmst, trage deine eigene Menge ein',
+    'omega3.item.0.detail': 'Nur, wenn du es bereits nimmst',
     'omega3.item.0.name': 'Omega-3 (EPA+DHA)',
     'omega3.item.1.detail': 'Bevor du anfängst, etwas änderst oder aufhörst',
     'omega3.item.1.name': 'Frag in der Arztpraxis oder Apotheke nach',
@@ -6872,15 +6843,9 @@ const Map<String, Map<String, String>> _catalogLocales = {
         'Stanford Huberman Lab: Der Seufzreflex ist der natürliche Stressentlastungsmechanismus des autonomen Nervensystems. Die Lungenbläschen öffnen sich wieder, CO2 wird rasch abgegeben. Die schnellste Methode zur Stressreduktion.',
     'physiological_sigh.subtitle': 'Huberman · Stress in 30 Sekunden senken',
     'physiological_sigh.title': 'Physiologisches Seufzen',
-    'plant_based.citation.0.finding':
-        '76 Studien (2,23 Mio. Personen): Eine GESUNDE pflanzliche Ernährung senkte das Typ-2-Diabetes-Risiko um 21 %, Herz-Kreislauf-Erkrankungen um 15 %, Sterblichkeit um 16 %.',
     'plant_based.description':
         'Kein/minimales tierisches Eiweiß. Hülsenfrüchte, Tofu, Tempeh, Seitan, Nüsse als Hauptquellen. Sprich mit deiner Ärztin oder deinem Arzt über B12, D3 und Omega-3.',
     'plant_based.duration': 'Lebensstil',
-    'plant_based.evidence.caveat':
-        'Der Nutzen gilt speziell für ein „gesundes“ pflanzliches Muster; verarbeitete vegane Produkte bieten ihn nicht. Die Evidenz beruht auf Beobachtungen (Risiko von Störfaktoren).',
-    'plant_based.evidence.safety':
-        'Sprich mit deiner Ärztin oder deinem Arzt über B12, Vitamin D, Omega-3, Eisen und Zink. Bei chronischer Nierenerkrankung bergen kaliumreiche Lebensmittel ein Hyperkaliämierisiko (geplante Zufuhr, ärztliche Begleitung).',
     'plant_based.item.0.detail': 'Linsen, Kichererbsen, Tofu, Tempeh, Seitan',
     'plant_based.item.0.name': 'Eiweiß',
     'plant_based.item.1.detail': 'Vollkorn, Quinoa, Süßkartoffel',
@@ -6891,8 +6856,10 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'plant_based.item.3.name': 'Frag in der Arztpraxis oder Apotheke nach',
     'plant_based.item.4.detail': 'Eisen, Zink, Kalzium, Jod',
     'plant_based.item.4.name': 'Im Blick behalten',
+    'plant_based.item.4.note':
+        'Sprich mit deiner Ärztin oder deinem Arzt über B12, Vitamin D, Omega-3, Eisen und Zink. Bei chronischer Nierenerkrankung bergen kaliumreiche Lebensmittel ein Hyperkaliämierisiko (geplante Zufuhr, ärztliche Begleitung).',
     'plant_based.rationale':
-        'EPIC-Oxford-Studie: 30 % weniger Typ-2-Diabetes, 20 % geringeres Herzerkrankungsrisiko. Die Ernährungsweise mit dem kleinsten ökologischen Fußabdruck. Bei geplanter Eiweißzufuhr kein Mangel.',
+        'Die Ernährungsweise mit dem kleinsten ökologischen Fußabdruck.',
     'plant_based.subtitle': 'Vegan/vegetarisch · Ethik und Gesundheit',
     'plant_based.title': 'Pflanzenbasiert',
     'plant_variety_30.citation.0.finding':
@@ -6987,19 +6954,15 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'ppl_6day.subtitle': 'Für weit Fortgeschrittene — maximaler Muskelaufbau',
     'ppl_6day.title': 'PPL an 6 Tagen — Hypertrophie',
     'pre_workout.description':
-        'Mit dieser Liste behältst du Supplemente im Blick, die du bereits nimmst. Sie ist keine Empfehlung; überspringe, was du nicht nimmst. Die Menge trägst du selbst ein.',
+        'Mit dieser Liste behältst du Supplemente im Blick, die du bereits nimmst. Sie ist keine Empfehlung; überspringe, was du nicht nimmst.',
     'pre_workout.duration': 'Nach deinem eigenen Plan',
-    'pre_workout.item.0.detail':
-        'Falls du es nimmst, trage deine eigene Menge ein',
+    'pre_workout.item.0.detail': 'Nur, wenn du es bereits nimmst',
     'pre_workout.item.0.name': 'Koffein',
-    'pre_workout.item.1.detail':
-        'Falls du es nimmst, trage deine eigene Menge ein',
+    'pre_workout.item.1.detail': 'Nur, wenn du es bereits nimmst',
     'pre_workout.item.1.name': 'Beta-Alanin',
-    'pre_workout.item.2.detail':
-        'Falls du es nimmst, trage deine eigene Menge ein',
+    'pre_workout.item.2.detail': 'Nur, wenn du es bereits nimmst',
     'pre_workout.item.2.name': 'Citrullinmalat',
-    'pre_workout.item.3.detail':
-        'Falls du es nimmst, trage deine eigene Menge ein',
+    'pre_workout.item.3.detail': 'Nur, wenn du es bereits nimmst',
     'pre_workout.item.3.name': 'Kreatin',
     'pre_workout.item.4.detail':
         'Bevor du anfängst, etwas änderst oder aufhörst',
@@ -7011,10 +6974,9 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'pre_workout.subtitle': 'Für das, was du bereits nimmst',
     'pre_workout.title': 'Meine Supplemente an Trainingstagen',
     'prebiotic_fiber.description':
-        'Mit dieser Vorlage behältst du ein Supplement im Blick, das du bereits nimmst. Sie ist keine Empfehlung, damit anzufangen. Die Menge trägst du selbst ein.',
+        'Mit dieser Vorlage behältst du ein Supplement im Blick, das du bereits nimmst. Sie ist keine Empfehlung, damit anzufangen.',
     'prebiotic_fiber.duration': 'Nach deinem eigenen Plan',
-    'prebiotic_fiber.item.0.detail':
-        'Falls du es nimmst, trage deine eigene Menge ein',
+    'prebiotic_fiber.item.0.detail': 'Nur, wenn du es bereits nimmst',
     'prebiotic_fiber.item.0.name': 'Präbiotische Ballaststoffe',
     'prebiotic_fiber.item.1.detail':
         'Bevor du anfängst, etwas änderst oder aufhörst',
@@ -7491,19 +7453,19 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'urge_surfing.subtitle': 'Beobachte das Verlangen wie eine Welle',
     'urge_surfing.title': 'Urge Surfing — Verlangen bewusst wahrnehmen',
     'vegan.description':
-        'Mit dieser Liste behältst du Supplemente im Blick, die du bereits nimmst. Sie ist keine Empfehlung; überspringe, was du nicht nimmst. Die Menge trägst du selbst ein.',
+        'Mit dieser Liste behältst du Supplemente im Blick, die du bereits nimmst. Sie ist keine Empfehlung; überspringe, was du nicht nimmst.',
     'vegan.duration': 'Nach deinem eigenen Plan',
-    'vegan.item.0.detail': 'Falls du es nimmst, trage deine eigene Menge ein',
+    'vegan.item.0.detail': 'Nur, wenn du es bereits nimmst',
     'vegan.item.0.name': 'B12 (Methylcobalamin)',
-    'vegan.item.1.detail': 'Falls du es nimmst, trage deine eigene Menge ein',
+    'vegan.item.1.detail': 'Nur, wenn du es bereits nimmst',
     'vegan.item.1.name': 'D3 (aus Flechten)',
-    'vegan.item.2.detail': 'Falls du es nimmst, trage deine eigene Menge ein',
+    'vegan.item.2.detail': 'Nur, wenn du es bereits nimmst',
     'vegan.item.2.name': 'Algen-Omega-3',
-    'vegan.item.3.detail': 'Falls du es nimmst, trage deine eigene Menge ein',
+    'vegan.item.3.detail': 'Nur, wenn du es bereits nimmst',
     'vegan.item.3.name': 'Eisen',
-    'vegan.item.4.detail': 'Falls du es nimmst, trage deine eigene Menge ein',
+    'vegan.item.4.detail': 'Nur, wenn du es bereits nimmst',
     'vegan.item.4.name': 'Zink',
-    'vegan.item.5.detail': 'Falls du es nimmst, trage deine eigene Menge ein',
+    'vegan.item.5.detail': 'Nur, wenn du es bereits nimmst',
     'vegan.item.5.name': 'Jod',
     'vegan.item.6.detail': 'Bevor du anfängst, etwas änderst oder aufhörst',
     'vegan.item.6.name': 'Frag in der Arztpraxis oder Apotheke nach',
@@ -7533,10 +7495,9 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'vipassana.subtitle': 'S.N. Goenka · 45 Min. × zweimal täglich',
     'vipassana.title': 'Vipassana — traditionell',
     'vitamin_d3.description':
-        'Mit dieser Vorlage behältst du ein Supplement im Blick, das du bereits nimmst. Sie ist keine Empfehlung, damit anzufangen. Die Menge trägst du selbst ein.',
+        'Mit dieser Vorlage behältst du ein Supplement im Blick, das du bereits nimmst. Sie ist keine Empfehlung, damit anzufangen.',
     'vitamin_d3.duration': 'Nach deinem eigenen Plan',
-    'vitamin_d3.item.0.detail':
-        'Falls du es nimmst, trage deine eigene Menge ein',
+    'vitamin_d3.item.0.detail': 'Nur, wenn du es bereits nimmst',
     'vitamin_d3.item.0.name': 'Vitamin D3',
     'vitamin_d3.item.1.detail':
         'Bevor du anfängst, etwas änderst oder aufhörst',
@@ -8186,7 +8147,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'carnivore.item.0.name': 'Autorisés',
     'carnivore.item.1.detail': 'Si tolérés : fromage, beurre et crème aigre',
     'carnivore.item.1.name': 'Laitages',
-    'carnivore.item.2.detail': 'Sodium élevé et électrolytes',
+    'carnivore.item.2.detail': 'Selon vos habitudes',
     'carnivore.item.2.name': 'Sel et eau',
     'carnivore.item.3.detail':
         'Céréales, légumineuses, légumes, fruits et sucre',
@@ -8624,19 +8585,15 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'evening_routine_45.subtitle': 'Hygiène du sommeil de Matt Walker',
     'evening_routine_45.title': 'Routine du soir — préparation au sommeil',
     'evening_stack.description':
-        'Cette liste vous aide à suivre les compléments que vous prenez déjà. Ce n’est pas une recommandation ; ignorez ceux que vous ne prenez pas. Vous notez vous-même la quantité.',
+        'Cette liste vous aide à suivre les compléments que vous prenez déjà. Ce n’est pas une recommandation ; ignorez ceux que vous ne prenez pas.',
     'evening_stack.duration': 'Selon votre propre planning',
-    'evening_stack.item.0.detail':
-        'Si vous en prenez, notez votre propre quantité',
+    'evening_stack.item.0.detail': 'Seulement si vous en prenez déjà',
     'evening_stack.item.0.name': 'Glycinate de magnésium',
-    'evening_stack.item.1.detail':
-        'Si vous en prenez, notez votre propre quantité',
+    'evening_stack.item.1.detail': 'Seulement si vous en prenez déjà',
     'evening_stack.item.1.name': 'Glycine',
-    'evening_stack.item.2.detail':
-        'Si vous en prenez, notez votre propre quantité',
+    'evening_stack.item.2.detail': 'Seulement si vous en prenez déjà',
     'evening_stack.item.2.name': 'Ashwagandha',
-    'evening_stack.item.3.detail':
-        'Si vous en prenez, notez votre propre quantité',
+    'evening_stack.item.3.detail': 'Seulement si vous en prenez déjà',
     'evening_stack.item.3.name': 'L-théanine',
     'evening_stack.item.4.detail':
         'Avant de commencer, de changer ou d’arrêter',
@@ -8786,16 +8743,13 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'flowmodoro.subtitle': 'Mihaly Csikszentmihalyi · flexible',
     'flowmodoro.title': 'Flowmodoro — préserver le flux',
     'foundational.description':
-        'Cette liste vous aide à suivre les compléments que vous prenez déjà. Ce n’est pas une recommandation ; ignorez ceux que vous ne prenez pas. Vous notez vous-même la quantité.',
+        'Cette liste vous aide à suivre les compléments que vous prenez déjà. Ce n’est pas une recommandation ; ignorez ceux que vous ne prenez pas.',
     'foundational.duration': 'Selon votre propre planning',
-    'foundational.item.0.detail':
-        'Si vous en prenez, notez votre propre quantité',
+    'foundational.item.0.detail': 'Seulement si vous en prenez déjà',
     'foundational.item.0.name': 'Vitamine D3',
-    'foundational.item.1.detail':
-        'Si vous en prenez, notez votre propre quantité',
+    'foundational.item.1.detail': 'Seulement si vous en prenez déjà',
     'foundational.item.1.name': 'Glycinate de magnésium',
-    'foundational.item.2.detail':
-        'Si vous en prenez, notez votre propre quantité',
+    'foundational.item.2.detail': 'Seulement si vous en prenez déjà',
     'foundational.item.2.name': 'Oméga-3 (EPA+DHA)',
     'foundational.item.3.detail': 'Avant de commencer, de changer ou d’arrêter',
     'foundational.item.3.name':
@@ -8936,10 +8890,8 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'keto.citation.0.finding':
         'VLCKD sur au moins 12 mois : perte de poids légèrement supérieure au pauvre en lipides (-0,91 kg), baisse des TG et hausse du HDL, MAIS hausse du LDL aussi (+0,12 mmol/L).',
     'keto.citation.1.finding':
-        'Dans le diabète de type 2 : HbA1c -0,29%, TG -18 mg/dL ; hausse du LDL non significative. Pour la plupart des critères, preuves de qualité faible ou très faible.',
-    'keto.citation.2.finding':
         '609 personnes : après 12 mois, AUCUNE différence de poids entre régimes pauvres en glucides et en lipides. Moins de 10% maintenaient les critères cétogènes.',
-    'keto.citation.3.finding':
+    'keto.citation.2.finding':
         'Chez de jeunes femmes en bonne santé, le régime cétogène LCHF a significativement accru le LDL, créant un profil lipidique défavorable.',
     'keto.description':
         'Glucides <50 g/jour : le glucose s’épuise et le corps utilise les cétones. Lipides 70%, protéines 25%, glucides 5%. Une « grippe cétogène » est possible les deux premières semaines.',
@@ -8959,7 +8911,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'keto.item.4.detail': 'Sucre, pain, pâtes et fruits',
     'keto.item.4.name': 'Interdits',
     'keto.rationale':
-        'Preuves cliniques pour l’épilepsie, le SOPK et la gestion du diabète de type 2. Perte d’eau rapide et baisse d’appétit. Faible maintien à long terme : 50% d’abandons annuels. Les performances en musculation peuvent baisser.',
+        'Perte d’eau rapide et baisse d’appétit. Faible maintien à long terme : 50% d’abandons annuels. Les performances en musculation peuvent baisser.',
     'keto.subtitle': '<50 g de glucides · cétose · perte rapide',
     'keto.title': 'Régime cétogène',
     'lean_fire.citation.0.finding':
@@ -9040,9 +8992,9 @@ const Map<String, Map<String, String>> _catalogLocales = {
         'Récupération adaptée au cycle · accessoire connecté',
     'luteal_hrv_rest.title': 'Repos guidé par la VFC en phase lutéale',
     'magnesium.description':
-        'Ce modèle vous aide à suivre un complément que vous prenez déjà. Ce n’est pas une recommandation pour commencer à en prendre. Vous notez vous-même la quantité.',
+        'Ce modèle vous aide à suivre un complément que vous prenez déjà. Ce n’est pas une recommandation pour commencer à en prendre.',
     'magnesium.duration': 'Selon votre propre planning',
-    'magnesium.item.0.detail': 'Si vous en prenez, notez votre propre quantité',
+    'magnesium.item.0.detail': 'Seulement si vous en prenez déjà',
     'magnesium.item.0.name': 'Magnésium',
     'magnesium.item.1.detail': 'Avant de commencer, de changer ou d’arrêter',
     'magnesium.item.1.name':
@@ -9238,7 +9190,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'morning_routine_60.item.0.name': '06:30 Réveil',
     'morning_routine_60.item.1.detail': '10 min dehors (protocole Huberman)',
     'morning_routine_60.item.1.name': '06:35 Lumière du jour',
-    'morning_routine_60.item.2.detail': 'Sodium et citron facultatifs',
+    'morning_routine_60.item.2.detail': 'Citron facultatif',
     'morning_routine_60.item.2.name': '06:45 1 verre d’eau',
     'morning_routine_60.item.3.detail': '15 min de yoga, marche ou mobilité',
     'morning_routine_60.item.3.name': '06:50 Mouvement',
@@ -9254,19 +9206,15 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'morning_routine_60.subtitle': 'Pratique · durable',
     'morning_routine_60.title': 'Routine du matin — minimaliste, 60 min',
     'morning_stack.description':
-        'Cette liste vous aide à suivre les compléments que vous prenez déjà. Ce n’est pas une recommandation ; ignorez ceux que vous ne prenez pas. Vous notez vous-même la quantité.',
+        'Cette liste vous aide à suivre les compléments que vous prenez déjà. Ce n’est pas une recommandation ; ignorez ceux que vous ne prenez pas.',
     'morning_stack.duration': 'Selon votre propre planning',
-    'morning_stack.item.0.detail':
-        'Si vous en prenez, notez votre propre quantité',
+    'morning_stack.item.0.detail': 'Seulement si vous en prenez déjà',
     'morning_stack.item.0.name': 'Vitamine D3',
-    'morning_stack.item.1.detail':
-        'Si vous en prenez, notez votre propre quantité',
+    'morning_stack.item.1.detail': 'Seulement si vous en prenez déjà',
     'morning_stack.item.1.name': 'Complexe B',
-    'morning_stack.item.2.detail':
-        'Si vous en prenez, notez votre propre quantité',
+    'morning_stack.item.2.detail': 'Seulement si vous en prenez déjà',
     'morning_stack.item.2.name': 'Créatine monohydrate',
-    'morning_stack.item.3.detail':
-        'Si vous en prenez, notez votre propre quantité',
+    'morning_stack.item.3.detail': 'Seulement si vous en prenez déjà',
     'morning_stack.item.3.name': 'Rhodiole',
     'morning_stack.item.4.detail':
         'Avant de commencer, de changer ou d’arrêter',
@@ -9337,9 +9285,9 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'okr.subtitle': 'Google · John Doerr · cycle de 3 mois',
     'okr.title': 'OKR (objectifs et résultats clés)',
     'omega3.description':
-        'Ce modèle vous aide à suivre un complément que vous prenez déjà. Ce n’est pas une recommandation pour commencer à en prendre. Vous notez vous-même la quantité.',
+        'Ce modèle vous aide à suivre un complément que vous prenez déjà. Ce n’est pas une recommandation pour commencer à en prendre.',
     'omega3.duration': 'Selon votre propre planning',
-    'omega3.item.0.detail': 'Si vous en prenez, notez votre propre quantité',
+    'omega3.item.0.detail': 'Seulement si vous en prenez déjà',
     'omega3.item.0.name': 'Oméga-3 (EPA+DHA)',
     'omega3.item.1.detail': 'Avant de commencer, de changer ou d’arrêter',
     'omega3.item.1.name':
@@ -9472,15 +9420,9 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'physiological_sigh.subtitle':
         'Huberman · diminuer le stress en 30 secondes',
     'physiological_sigh.title': 'Soupir physiologique',
-    'plant_based.citation.0.finding':
-        '76 études (2,23 millions de personnes) : une alimentation végétale SAINE réduisait le risque de diabète de type 2 de 21%, de maladie cardiovasculaire de 15% et la mortalité de 16%.',
     'plant_based.description':
         'Protéines animales absentes ou minimales. Légumineuses, tofu, tempeh, seitan et noix comme sources principales. Demandez conseil à votre médecin pour la B12, la D3 et les oméga-3.',
     'plant_based.duration': 'Mode de vie',
-    'plant_based.evidence.caveat':
-        'Le bénéfice concerne une alimentation végétale saine, pas les produits véganes transformés. Les preuves sont observationnelles, avec risque de facteurs confondants.',
-    'plant_based.evidence.safety':
-        'Demandez conseil à votre médecin pour la B12, la vitamine D, les oméga-3, le fer et le zinc. Avec une maladie rénale chronique, les aliments riches en potassium exposent à l’hyperkaliémie : apports planifiés et supervision médicale.',
     'plant_based.item.0.detail':
         'Lentilles, pois chiches, tofu, tempeh et seitan',
     'plant_based.item.0.name': 'Protéines',
@@ -9493,8 +9435,9 @@ const Map<String, Map<String, String>> _catalogLocales = {
         'Demandez conseil à votre médecin ou à votre pharmacien',
     'plant_based.item.4.detail': 'Fer, zinc, calcium et iode',
     'plant_based.item.4.name': 'À surveiller',
-    'plant_based.rationale':
-        'Étude EPIC-Oxford : risque de diabète de type 2 réduit de 30%, de maladie cardiaque de 20%. L’empreinte environnementale la plus faible. Avec des protéines planifiées, pas de carence.',
+    'plant_based.item.4.note':
+        'Demandez conseil à votre médecin pour la B12, la vitamine D, les oméga-3, le fer et le zinc. Avec une maladie rénale chronique, les aliments riches en potassium exposent à l’hyperkaliémie : apports planifiés et supervision médicale.',
+    'plant_based.rationale': 'L’empreinte environnementale la plus faible.',
     'plant_based.subtitle': 'Végane/végétarienne · éthique et santé',
     'plant_based.title': 'Alimentation végétale',
     'plant_variety_30.citation.0.finding':
@@ -9590,19 +9533,15 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'ppl_6day.subtitle': 'Avancé — croissance musculaire maximale',
     'ppl_6day.title': 'PPL 6 jours — hypertrophie',
     'pre_workout.description':
-        'Cette liste vous aide à suivre les compléments que vous prenez déjà. Ce n’est pas une recommandation ; ignorez ceux que vous ne prenez pas. Vous notez vous-même la quantité.',
+        'Cette liste vous aide à suivre les compléments que vous prenez déjà. Ce n’est pas une recommandation ; ignorez ceux que vous ne prenez pas.',
     'pre_workout.duration': 'Selon votre propre planning',
-    'pre_workout.item.0.detail':
-        'Si vous en prenez, notez votre propre quantité',
+    'pre_workout.item.0.detail': 'Seulement si vous en prenez déjà',
     'pre_workout.item.0.name': 'Caféine',
-    'pre_workout.item.1.detail':
-        'Si vous en prenez, notez votre propre quantité',
+    'pre_workout.item.1.detail': 'Seulement si vous en prenez déjà',
     'pre_workout.item.1.name': 'Bêta-alanine',
-    'pre_workout.item.2.detail':
-        'Si vous en prenez, notez votre propre quantité',
+    'pre_workout.item.2.detail': 'Seulement si vous en prenez déjà',
     'pre_workout.item.2.name': 'Malate de citrulline',
-    'pre_workout.item.3.detail':
-        'Si vous en prenez, notez votre propre quantité',
+    'pre_workout.item.3.detail': 'Seulement si vous en prenez déjà',
     'pre_workout.item.3.name': 'Créatine',
     'pre_workout.item.4.detail': 'Avant de commencer, de changer ou d’arrêter',
     'pre_workout.item.4.name':
@@ -9614,10 +9553,9 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'pre_workout.subtitle': 'Pour ce que vous prenez déjà',
     'pre_workout.title': 'Mes compléments des jours d’entraînement',
     'prebiotic_fiber.description':
-        'Ce modèle vous aide à suivre un complément que vous prenez déjà. Ce n’est pas une recommandation pour commencer à en prendre. Vous notez vous-même la quantité.',
+        'Ce modèle vous aide à suivre un complément que vous prenez déjà. Ce n’est pas une recommandation pour commencer à en prendre.',
     'prebiotic_fiber.duration': 'Selon votre propre planning',
-    'prebiotic_fiber.item.0.detail':
-        'Si vous en prenez, notez votre propre quantité',
+    'prebiotic_fiber.item.0.detail': 'Seulement si vous en prenez déjà',
     'prebiotic_fiber.item.0.name': 'Fibres prébiotiques',
     'prebiotic_fiber.item.1.detail':
         'Avant de commencer, de changer ou d’arrêter',
@@ -10100,19 +10038,19 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'urge_surfing.subtitle': 'Regarder l’envie comme une vague',
     'urge_surfing.title': 'Observer l’envie — conscience des pulsions',
     'vegan.description':
-        'Cette liste vous aide à suivre les compléments que vous prenez déjà. Ce n’est pas une recommandation ; ignorez ceux que vous ne prenez pas. Vous notez vous-même la quantité.',
+        'Cette liste vous aide à suivre les compléments que vous prenez déjà. Ce n’est pas une recommandation ; ignorez ceux que vous ne prenez pas.',
     'vegan.duration': 'Selon votre propre planning',
-    'vegan.item.0.detail': 'Si vous en prenez, notez votre propre quantité',
+    'vegan.item.0.detail': 'Seulement si vous en prenez déjà',
     'vegan.item.0.name': 'B12 (méthylcobalamine)',
-    'vegan.item.1.detail': 'Si vous en prenez, notez votre propre quantité',
+    'vegan.item.1.detail': 'Seulement si vous en prenez déjà',
     'vegan.item.1.name': 'D3 issue du lichen',
-    'vegan.item.2.detail': 'Si vous en prenez, notez votre propre quantité',
+    'vegan.item.2.detail': 'Seulement si vous en prenez déjà',
     'vegan.item.2.name': 'Oméga-3 d’algues',
-    'vegan.item.3.detail': 'Si vous en prenez, notez votre propre quantité',
+    'vegan.item.3.detail': 'Seulement si vous en prenez déjà',
     'vegan.item.3.name': 'Fer',
-    'vegan.item.4.detail': 'Si vous en prenez, notez votre propre quantité',
+    'vegan.item.4.detail': 'Seulement si vous en prenez déjà',
     'vegan.item.4.name': 'Zinc',
-    'vegan.item.5.detail': 'Si vous en prenez, notez votre propre quantité',
+    'vegan.item.5.detail': 'Seulement si vous en prenez déjà',
     'vegan.item.5.name': 'Iode',
     'vegan.item.6.detail': 'Avant de commencer, de changer ou d’arrêter',
     'vegan.item.6.name':
@@ -10143,10 +10081,9 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'vipassana.subtitle': 'S.N. Goenka · 45 min × deux fois par jour',
     'vipassana.title': 'Vipassana — traditionnelle',
     'vitamin_d3.description':
-        'Ce modèle vous aide à suivre un complément que vous prenez déjà. Ce n’est pas une recommandation pour commencer à en prendre. Vous notez vous-même la quantité.',
+        'Ce modèle vous aide à suivre un complément que vous prenez déjà. Ce n’est pas une recommandation pour commencer à en prendre.',
     'vitamin_d3.duration': 'Selon votre propre planning',
-    'vitamin_d3.item.0.detail':
-        'Si vous en prenez, notez votre propre quantité',
+    'vitamin_d3.item.0.detail': 'Seulement si vous en prenez déjà',
     'vitamin_d3.item.0.name': 'Vitamine D3',
     'vitamin_d3.item.1.detail': 'Avant de commencer, de changer ou d’arrêter',
     'vitamin_d3.item.1.name':
@@ -10759,7 +10696,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'carnivore.item.0.name': '食べられるもの',
     'carnivore.item.1.detail': '問題なければチーズ、バター、サワークリーム',
     'carnivore.item.1.name': '乳製品',
-    'carnivore.item.2.detail': '多めのナトリウムと電解質',
+    'carnivore.item.2.detail': 'いつもの習慣に合わせて',
     'carnivore.item.2.name': '塩と水',
     'carnivore.item.3.detail': '穀物、豆類、野菜、果物、砂糖',
     'carnivore.item.3.name': '避けるもの',
@@ -11163,15 +11100,15 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'evening_routine_45.subtitle': 'Matt Walkerの睡眠衛生',
     'evening_routine_45.title': '夜のルーティン — 睡眠の準備',
     'evening_stack.description':
-        'すでに摂っているサプリメントを記録するためのリストです。おすすめではありません。摂っていないものは飛ばしてください。量は自分で入力します。',
+        'すでに摂っているサプリメントを記録するためのリストです。おすすめではありません。摂っていないものは飛ばしてください。',
     'evening_stack.duration': '自分の予定に合わせて',
-    'evening_stack.item.0.detail': '摂っている場合は、自分の量を入力',
+    'evening_stack.item.0.detail': 'すでに摂っている場合のみ',
     'evening_stack.item.0.name': 'マグネシウムグリシネート',
-    'evening_stack.item.1.detail': '摂っている場合は、自分の量を入力',
+    'evening_stack.item.1.detail': 'すでに摂っている場合のみ',
     'evening_stack.item.1.name': 'グリシン',
-    'evening_stack.item.2.detail': '摂っている場合は、自分の量を入力',
+    'evening_stack.item.2.detail': 'すでに摂っている場合のみ',
     'evening_stack.item.2.name': 'アシュワガンダ',
-    'evening_stack.item.3.detail': '摂っている場合は、自分の量を入力',
+    'evening_stack.item.3.detail': 'すでに摂っている場合のみ',
     'evening_stack.item.3.name': 'L-テアニン',
     'evening_stack.item.4.detail': '始める前、変える前、やめる前に',
     'evening_stack.item.4.name': '医師または薬剤師に相談する',
@@ -11308,13 +11245,13 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'flowmodoro.subtitle': 'Mihaly Csikszentmihalyi · 柔軟な方法',
     'flowmodoro.title': 'フローモドーロ — 集中の流れを守る',
     'foundational.description':
-        'すでに摂っているサプリメントを記録するためのリストです。おすすめではありません。摂っていないものは飛ばしてください。量は自分で入力します。',
+        'すでに摂っているサプリメントを記録するためのリストです。おすすめではありません。摂っていないものは飛ばしてください。',
     'foundational.duration': '自分の予定に合わせて',
-    'foundational.item.0.detail': '摂っている場合は、自分の量を入力',
+    'foundational.item.0.detail': 'すでに摂っている場合のみ',
     'foundational.item.0.name': 'ビタミンD3',
-    'foundational.item.1.detail': '摂っている場合は、自分の量を入力',
+    'foundational.item.1.detail': 'すでに摂っている場合のみ',
     'foundational.item.1.name': 'マグネシウムグリシネート',
-    'foundational.item.2.detail': '摂っている場合は、自分の量を入力',
+    'foundational.item.2.detail': 'すでに摂っている場合のみ',
     'foundational.item.2.name': 'オメガ3（EPA＋DHA）',
     'foundational.item.3.detail': '始める前、変える前、やめる前に',
     'foundational.item.3.name': '医師または薬剤師に相談する',
@@ -11364,7 +11301,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'immunity.description':
         '健康に関する助言が含まれていたため、このテンプレートを削除しました。すでに作成したルーティンはそのまま残ります。',
     'immunity.rationale': '健康について質問があるときは、医師または薬剤師に相談してください。',
-    'immunity.subtitle': 'このテンプレートは一覧にありません',
+    'immunity.subtitle': 'このテンプレートはもう一覧にありません',
     'immunity.title': '削除されたテンプレート',
     'interleaving.citation.0.finding':
         '59研究、238効果では、交互・混合学習に中程度の全体効果があります（g=0.42）。似た分類の区別に最も有効です。',
@@ -11440,10 +11377,8 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'keto.citation.0.finding':
         '12か月以上のVLCKDでは、低脂肪食より体重が少し多く減り（-0.91 kg）、TGが低下、HDLが上昇しました。ただしLDLも上昇しました（+0.12 mmol/L）。',
     'keto.citation.1.finding':
-        '2型糖尿病ではHbA1cが-0.29%、TGが-18 mg/dL。LDLの上昇は有意ではありませんでした。大半の結果で根拠の質は低いか非常に低いものです。',
-    'keto.citation.2.finding':
         '609人では、12か月後の体重に低炭水化物食と低脂肪食の差はありませんでした。ケトの基準を維持できた参加者は10%未満でした。',
-    'keto.citation.3.finding':
+    'keto.citation.2.finding':
         '健康な若年女性では、ケトジェニックLCHF食がLDLコレステロールを有意に上げました（有害な脂質状態）。',
     'keto.description':
         '炭水化物を1日50 g未満にすると、ブドウ糖が減り、体はケトン体を使います。脂質70%、たんぱく質25%、炭水化物5%。最初の2週間は「ケトフルー」が起こる場合があります。',
@@ -11463,7 +11398,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'keto.item.4.detail': '砂糖、パン、パスタ、果物',
     'keto.item.4.name': '避けるもの',
     'keto.rationale':
-        'てんかん、PCOS、2型糖尿病の管理で臨床的根拠があります。急速な水分減少と食欲抑制が起こります。長期継続は難しく、年間の中断率は50%です。筋力トレーニングの成績が下がる場合があります。',
+        '急速な水分減少と食欲抑制が起こります。長期継続は難しく、年間の中断率は50%です。筋力トレーニングの成績が下がる場合があります。',
     'keto.subtitle': '炭水化物50g未満 · ケトーシス · 速やかな減量',
     'keto.title': 'ケトジェニック食',
     'lean_fire.citation.0.finding':
@@ -11492,7 +11427,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'longevity.description':
         '健康に関する助言が含まれていたため、このテンプレートを削除しました。すでに作成したルーティンはそのまま残ります。',
     'longevity.rationale': '健康について質問があるときは、医師または薬剤師に相談してください。',
-    'longevity.subtitle': 'このテンプレートは一覧にありません',
+    'longevity.subtitle': 'このテンプレートはもう一覧にありません',
     'longevity.title': '削除されたテンプレート',
     'loving_kindness.citation.0.finding':
         '24研究（n=1,759）では、慈悲の瞑想が肯定的感情を中程度高めます。',
@@ -11537,9 +11472,9 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'luteal_hrv_rest.subtitle': '周期に配慮した回復 · ウェアラブル',
     'luteal_hrv_rest.title': '黄体期のHRVを目安にした休息',
     'magnesium.description':
-        'すでに摂っているサプリメントを記録するためのテンプレートです。新しく始めることをすすめるものではありません。量は自分で入力します。',
+        'すでに摂っているサプリメントを記録するためのテンプレートです。新しく始めることをすすめるものではありません。',
     'magnesium.duration': '自分の予定に合わせて',
-    'magnesium.item.0.detail': '摂っている場合は、自分の量を入力',
+    'magnesium.item.0.detail': 'すでに摂っている場合のみ',
     'magnesium.item.0.name': 'マグネシウム',
     'magnesium.item.1.detail': '始める前、変える前、やめる前に',
     'magnesium.item.1.name': '医師または薬剤師に相談する',
@@ -11598,7 +11533,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'menstrual_iron.description':
         '健康に関する助言が含まれていたため、このテンプレートを削除しました。すでに作成したルーティンはそのまま残ります。',
     'menstrual_iron.rationale': '健康について質問があるときは、医師または薬剤師に相談してください。',
-    'menstrual_iron.subtitle': 'このテンプレートは一覧にありません',
+    'menstrual_iron.subtitle': 'このテンプレートはもう一覧にありません',
     'menstrual_iron.title': '削除されたテンプレート',
     'mict_cardio.citation.0.finding':
         '25研究では、MICTとHIITは生活の質と心の健康に同程度の効果があり、どちらも継続率70%以上でした。',
@@ -11718,7 +11653,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'morning_routine_60.item.0.name': '06:30 起床',
     'morning_routine_60.item.1.detail': '屋外で10分（Hubermanの方法）',
     'morning_routine_60.item.1.name': '06:35 日光',
-    'morning_routine_60.item.2.detail': '必要に応じてナトリウムとレモン',
+    'morning_routine_60.item.2.detail': 'レモンはお好みで',
     'morning_routine_60.item.2.name': '06:45 水1杯',
     'morning_routine_60.item.3.detail': 'ヨガ、散歩、可動域の運動を15分',
     'morning_routine_60.item.3.name': '06:50 運動',
@@ -11733,15 +11668,15 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'morning_routine_60.subtitle': '実用的で無理なく続けられる',
     'morning_routine_60.title': '朝のルーティン — シンプルな60分',
     'morning_stack.description':
-        'すでに摂っているサプリメントを記録するためのリストです。おすすめではありません。摂っていないものは飛ばしてください。量は自分で入力します。',
+        'すでに摂っているサプリメントを記録するためのリストです。おすすめではありません。摂っていないものは飛ばしてください。',
     'morning_stack.duration': '自分の予定に合わせて',
-    'morning_stack.item.0.detail': '摂っている場合は、自分の量を入力',
+    'morning_stack.item.0.detail': 'すでに摂っている場合のみ',
     'morning_stack.item.0.name': 'ビタミンD3',
-    'morning_stack.item.1.detail': '摂っている場合は、自分の量を入力',
+    'morning_stack.item.1.detail': 'すでに摂っている場合のみ',
     'morning_stack.item.1.name': 'ビタミンB群',
-    'morning_stack.item.2.detail': '摂っている場合は、自分の量を入力',
+    'morning_stack.item.2.detail': 'すでに摂っている場合のみ',
     'morning_stack.item.2.name': 'クレアチンモノハイドレート',
-    'morning_stack.item.3.detail': '摂っている場合は、自分の量を入力',
+    'morning_stack.item.3.detail': 'すでに摂っている場合のみ',
     'morning_stack.item.3.name': 'ロディオラ',
     'morning_stack.item.4.detail': '始める前、変える前、やめる前に',
     'morning_stack.item.4.name': '医師または薬剤師に相談する',
@@ -11802,9 +11737,9 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'okr.subtitle': 'Google · John Doerr · 3か月サイクル',
     'okr.title': 'OKR（目標と主要な成果）',
     'omega3.description':
-        'すでに摂っているサプリメントを記録するためのテンプレートです。新しく始めることをすすめるものではありません。量は自分で入力します。',
+        'すでに摂っているサプリメントを記録するためのテンプレートです。新しく始めることをすすめるものではありません。',
     'omega3.duration': '自分の予定に合わせて',
-    'omega3.item.0.detail': '摂っている場合は、自分の量を入力',
+    'omega3.item.0.detail': 'すでに摂っている場合のみ',
     'omega3.item.0.name': 'オメガ3（EPA＋DHA）',
     'omega3.item.1.detail': '始める前、変える前、やめる前に',
     'omega3.item.1.name': '医師または薬剤師に相談する',
@@ -11880,22 +11815,22 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'period_ginger.description':
         '健康に関する助言が含まれていたため、このテンプレートを削除しました。すでに作成したルーティンはそのまま残ります。',
     'period_ginger.rationale': '健康について質問があるときは、医師または薬剤師に相談してください。',
-    'period_ginger.subtitle': 'このテンプレートは一覧にありません',
+    'period_ginger.subtitle': 'このテンプレートはもう一覧にありません',
     'period_ginger.title': '削除されたテンプレート',
     'period_heat_therapy.description':
         '健康に関する助言が含まれていたため、このテンプレートを削除しました。すでに作成したルーティンはそのまま残ります。',
     'period_heat_therapy.rationale': '健康について質問があるときは、医師または薬剤師に相談してください。',
-    'period_heat_therapy.subtitle': 'このテンプレートは一覧にありません',
+    'period_heat_therapy.subtitle': 'このテンプレートはもう一覧にありません',
     'period_heat_therapy.title': '削除されたテンプレート',
     'period_omega3.description':
         '健康に関する助言が含まれていたため、このテンプレートを削除しました。すでに作成したルーティンはそのまま残ります。',
     'period_omega3.rationale': '健康について質問があるときは、医師または薬剤師に相談してください。',
-    'period_omega3.subtitle': 'このテンプレートは一覧にありません',
+    'period_omega3.subtitle': 'このテンプレートはもう一覧にありません',
     'period_omega3.title': '削除されたテンプレート',
     'period_zinc.description':
         '健康に関する助言が含まれていたため、このテンプレートを削除しました。すでに作成したルーティンはそのまま残ります。',
     'period_zinc.rationale': '健康について質問があるときは、医師または薬剤師に相談してください。',
-    'period_zinc.subtitle': 'このテンプレートは一覧にありません',
+    'period_zinc.subtitle': 'このテンプレートはもう一覧にありません',
     'period_zinc.title': '削除されたテンプレート',
     'physiological_sigh.citation.0.finding':
         '1日5分の「周期的なため息」（生理的ため息）は、マインドフルネス瞑想より気分と落ち着きを改善しました（RCT、n=114）。',
@@ -11915,15 +11850,9 @@ const Map<String, Map<String, String>> _catalogLocales = {
         'StanfordのHuberman Labによると、ため息の反射は自律神経系に備わる自然なストレス解放の仕組みです。肺胞が開き直し、CO2が速く排出されます。最も速いストレス低減法です。',
     'physiological_sigh.subtitle': 'Huberman · 30秒でストレスを軽減',
     'physiological_sigh.title': '生理的ため息',
-    'plant_based.citation.0.finding':
-        '76研究（223万人）では、健康的な植物性食が、2型糖尿病のリスクを21%、心血管疾患を15%、死亡率を16%減らしました。',
     'plant_based.description':
         '動物性たんぱく質を使わないか、最小限にします。主なたんぱく源は豆類、豆腐、テンペ、セイタン、ナッツ。B12、D3、オメガ3については医師に相談してください。',
     'plant_based.duration': 'ライフスタイル',
-    'plant_based.evidence.caveat':
-        '利点は「健康的な」植物性食に限られ、加工されたヴィーガン食品では得られません。根拠は観察的で、交絡のリスクがあります。',
-    'plant_based.evidence.safety':
-        'B12、ビタミンD、オメガ3、鉄、亜鉛については医師に相談してください。慢性腎臓病では、高カリウム食品に高カリウム血症のリスクがあり、計画的な摂取と医師の管理が必要です。',
     'plant_based.item.0.detail': 'レンズ豆、ひよこ豆、豆腐、テンペ、セイタン',
     'plant_based.item.0.name': 'たんぱく質',
     'plant_based.item.1.detail': '全粒穀物、キヌア、サツマイモ',
@@ -11934,8 +11863,9 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'plant_based.item.3.name': '医師または薬剤師に相談する',
     'plant_based.item.4.detail': '鉄、亜鉛、カルシウム、ヨウ素',
     'plant_based.item.4.name': '注意する栄養素',
-    'plant_based.rationale':
-        'EPIC-Oxford研究では、2型糖尿病が30%、心疾患リスクが20%低くなりました。環境負荷が最も低い食事法です。たんぱく質を計画すれば、不足は起きません。',
+    'plant_based.item.4.note':
+        'B12、ビタミンD、オメガ3、鉄、亜鉛については医師に相談してください。慢性腎臓病では、高カリウム食品に高カリウム血症のリスクがあり、計画的な摂取と医師の管理が必要です。',
+    'plant_based.rationale': '環境負荷が最も低い食事法です。',
     'plant_based.subtitle': 'ヴィーガン・ベジタリアン · 倫理と健康',
     'plant_based.title': '植物性中心の食事',
     'plant_variety_30.citation.0.finding':
@@ -11979,7 +11909,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'pms_calcium.description':
         '健康に関する助言が含まれていたため、このテンプレートを削除しました。すでに作成したルーティンはそのまま残ります。',
     'pms_calcium.rationale': '健康について質問があるときは、医師または薬剤師に相談してください。',
-    'pms_calcium.subtitle': 'このテンプレートは一覧にありません',
+    'pms_calcium.subtitle': 'このテンプレートはもう一覧にありません',
     'pms_calcium.title': '削除されたテンプレート',
     'ppl_3day.citation.0.finding':
         '22研究では、トレーニング頻度を増やすと筋力に利点がありました（ES 0.74→1.08）。',
@@ -12025,15 +11955,15 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'ppl_6day.subtitle': '上級者向け — 最大限の筋肉成長',
     'ppl_6day.title': 'PPL週6日 — 筋肥大',
     'pre_workout.description':
-        'すでに摂っているサプリメントを記録するためのリストです。おすすめではありません。摂っていないものは飛ばしてください。量は自分で入力します。',
+        'すでに摂っているサプリメントを記録するためのリストです。おすすめではありません。摂っていないものは飛ばしてください。',
     'pre_workout.duration': '自分の予定に合わせて',
-    'pre_workout.item.0.detail': '摂っている場合は、自分の量を入力',
+    'pre_workout.item.0.detail': 'すでに摂っている場合のみ',
     'pre_workout.item.0.name': 'カフェイン',
-    'pre_workout.item.1.detail': '摂っている場合は、自分の量を入力',
+    'pre_workout.item.1.detail': 'すでに摂っている場合のみ',
     'pre_workout.item.1.name': 'βアラニン',
-    'pre_workout.item.2.detail': '摂っている場合は、自分の量を入力',
+    'pre_workout.item.2.detail': 'すでに摂っている場合のみ',
     'pre_workout.item.2.name': 'シトルリンマレート',
-    'pre_workout.item.3.detail': '摂っている場合は、自分の量を入力',
+    'pre_workout.item.3.detail': 'すでに摂っている場合のみ',
     'pre_workout.item.3.name': 'クレアチン',
     'pre_workout.item.4.detail': '始める前、変える前、やめる前に',
     'pre_workout.item.4.name': '医師または薬剤師に相談する',
@@ -12042,9 +11972,9 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'pre_workout.subtitle': 'すでに摂っているもののために',
     'pre_workout.title': '運動する日のサプリメント',
     'prebiotic_fiber.description':
-        'すでに摂っているサプリメントを記録するためのテンプレートです。新しく始めることをすすめるものではありません。量は自分で入力します。',
+        'すでに摂っているサプリメントを記録するためのテンプレートです。新しく始めることをすすめるものではありません。',
     'prebiotic_fiber.duration': '自分の予定に合わせて',
-    'prebiotic_fiber.item.0.detail': '摂っている場合は、自分の量を入力',
+    'prebiotic_fiber.item.0.detail': 'すでに摂っている場合のみ',
     'prebiotic_fiber.item.0.name': 'プレバイオティクス食物繊維',
     'prebiotic_fiber.item.1.detail': '始める前、変える前、やめる前に',
     'prebiotic_fiber.item.1.name': '医師または薬剤師に相談する',
@@ -12055,7 +11985,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'probiotic_gut_brain.description':
         '健康に関する助言が含まれていたため、このテンプレートを削除しました。すでに作成したルーティンはそのまま残ります。',
     'probiotic_gut_brain.rationale': '健康について質問があるときは、医師または薬剤師に相談してください。',
-    'probiotic_gut_brain.subtitle': 'このテンプレートは一覧にありません',
+    'probiotic_gut_brain.subtitle': 'このテンプレートはもう一覧にありません',
     'probiotic_gut_brain.title': '削除されたテンプレート',
     'savings_reminder.citation.0.finding':
         '3か国の実地RCTでは、リマインダーで貯蓄が増えました。目標を具体的に示すものは、一般的なものの約2倍有効でした。',
@@ -12232,7 +12162,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'sleep.description':
         '健康に関する助言が含まれていたため、このテンプレートを削除しました。すでに作成したルーティンはそのまま残ります。',
     'sleep.rationale': '健康について質問があるときは、医師または薬剤師に相談してください。',
-    'sleep.subtitle': 'このテンプレートは一覧にありません',
+    'sleep.subtitle': 'このテンプレートはもう一覧にありません',
     'sleep.title': '削除されたテンプレート',
     'sleep_alcohol_link.citation.0.finding':
         '27研究のメタ分析では、少量のアルコール（約3杯以下）でも、レム睡眠の開始までの時間と持続時間を有意に短くしました（用量反応）。',
@@ -12493,19 +12423,19 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'urge_surfing.subtitle': '欲求を波のように見守る',
     'urge_surfing.title': '衝動を波として観察する — アージサーフィン',
     'vegan.description':
-        'すでに摂っているサプリメントを記録するためのリストです。おすすめではありません。摂っていないものは飛ばしてください。量は自分で入力します。',
+        'すでに摂っているサプリメントを記録するためのリストです。おすすめではありません。摂っていないものは飛ばしてください。',
     'vegan.duration': '自分の予定に合わせて',
-    'vegan.item.0.detail': '摂っている場合は、自分の量を入力',
+    'vegan.item.0.detail': 'すでに摂っている場合のみ',
     'vegan.item.0.name': 'B12（メチルコバラミン）',
-    'vegan.item.1.detail': '摂っている場合は、自分の量を入力',
+    'vegan.item.1.detail': 'すでに摂っている場合のみ',
     'vegan.item.1.name': 'D3（地衣類由来）',
-    'vegan.item.2.detail': '摂っている場合は、自分の量を入力',
+    'vegan.item.2.detail': 'すでに摂っている場合のみ',
     'vegan.item.2.name': '藻類由来オメガ3',
-    'vegan.item.3.detail': '摂っている場合は、自分の量を入力',
+    'vegan.item.3.detail': 'すでに摂っている場合のみ',
     'vegan.item.3.name': '鉄',
-    'vegan.item.4.detail': '摂っている場合は、自分の量を入力',
+    'vegan.item.4.detail': 'すでに摂っている場合のみ',
     'vegan.item.4.name': '亜鉛',
-    'vegan.item.5.detail': '摂っている場合は、自分の量を入力',
+    'vegan.item.5.detail': 'すでに摂っている場合のみ',
     'vegan.item.5.name': 'ヨウ素',
     'vegan.item.6.detail': '始める前、変える前、やめる前に',
     'vegan.item.6.name': '医師または薬剤師に相談する',
@@ -12532,9 +12462,9 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'vipassana.subtitle': 'S.N. Goenka · 45分を一日2回',
     'vipassana.title': '伝統的なヴィパッサナー',
     'vitamin_d3.description':
-        'すでに摂っているサプリメントを記録するためのテンプレートです。新しく始めることをすすめるものではありません。量は自分で入力します。',
+        'すでに摂っているサプリメントを記録するためのテンプレートです。新しく始めることをすすめるものではありません。',
     'vitamin_d3.duration': '自分の予定に合わせて',
-    'vitamin_d3.item.0.detail': '摂っている場合は、自分の量を入力',
+    'vitamin_d3.item.0.detail': 'すでに摂っている場合のみ',
     'vitamin_d3.item.0.name': 'ビタミンD3',
     'vitamin_d3.item.1.detail': '始める前、変える前、やめる前に',
     'vitamin_d3.item.1.name': '医師または薬剤師に相談する',
@@ -13161,7 +13091,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'carnivore.item.0.name': 'المسموح',
     'carnivore.item.1.detail': 'إن أمكن تحمّلها: جبن وزبدة وقشدة حامضة',
     'carnivore.item.1.name': 'الألبان',
-    'carnivore.item.2.detail': 'صوديوم مرتفع وشوارد',
+    'carnivore.item.2.detail': 'كما اعتدت',
     'carnivore.item.2.name': 'ملح وماء',
     'carnivore.item.3.detail': 'حبوب وبقول وخضروات وفاكهة وسكر',
     'carnivore.item.3.name': 'الممنوع',
@@ -13575,15 +13505,15 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'evening_routine_45.subtitle': 'عادات النوم الصحية لدى Matt Walker',
     'evening_routine_45.title': 'روتين مسائي — الاستعداد للنوم',
     'evening_stack.description':
-        'تساعدك هذه القائمة على متابعة المكمّلات التي تستخدمها بالفعل. هي ليست توصية؛ تجاوز ما لا تستخدمه. أنت من يكتب الكمية.',
+        'تساعدك هذه القائمة على متابعة المكمّلات التي تستخدمها بالفعل. هي ليست توصية؛ تجاوز ما لا تستخدمه.',
     'evening_stack.duration': 'وفق خطتك الخاصة',
-    'evening_stack.item.0.detail': 'إن كنت تستخدمه، فاكتب كميتك الخاصة',
+    'evening_stack.item.0.detail': 'فقط إن كنت تستخدمه بالفعل',
     'evening_stack.item.0.name': 'غليسينات المغنيسيوم',
-    'evening_stack.item.1.detail': 'إن كنت تستخدمه، فاكتب كميتك الخاصة',
+    'evening_stack.item.1.detail': 'فقط إن كنت تستخدمه بالفعل',
     'evening_stack.item.1.name': 'غليسين',
-    'evening_stack.item.2.detail': 'إن كنت تستخدمه، فاكتب كميتك الخاصة',
+    'evening_stack.item.2.detail': 'فقط إن كنت تستخدمه بالفعل',
     'evening_stack.item.2.name': 'أشواغاندا',
-    'evening_stack.item.3.detail': 'إن كنت تستخدمه، فاكتب كميتك الخاصة',
+    'evening_stack.item.3.detail': 'فقط إن كنت تستخدمه بالفعل',
     'evening_stack.item.3.name': 'L-Theanine',
     'evening_stack.item.4.detail': 'قبل البدء أو التغيير أو التوقف',
     'evening_stack.item.4.name': 'استشر طبيبك أو الصيدلي',
@@ -13725,13 +13655,13 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'flowmodoro.subtitle': 'Mihaly Csikszentmihalyi · مرن',
     'flowmodoro.title': 'Flowmodoro — حماية التدفّق',
     'foundational.description':
-        'تساعدك هذه القائمة على متابعة المكمّلات التي تستخدمها بالفعل. هي ليست توصية؛ تجاوز ما لا تستخدمه. أنت من يكتب الكمية.',
+        'تساعدك هذه القائمة على متابعة المكمّلات التي تستخدمها بالفعل. هي ليست توصية؛ تجاوز ما لا تستخدمه.',
     'foundational.duration': 'وفق خطتك الخاصة',
-    'foundational.item.0.detail': 'إن كنت تستخدمه، فاكتب كميتك الخاصة',
+    'foundational.item.0.detail': 'فقط إن كنت تستخدمه بالفعل',
     'foundational.item.0.name': 'فيتامين D3',
-    'foundational.item.1.detail': 'إن كنت تستخدمه، فاكتب كميتك الخاصة',
+    'foundational.item.1.detail': 'فقط إن كنت تستخدمه بالفعل',
     'foundational.item.1.name': 'غليسينات المغنيسيوم',
-    'foundational.item.2.detail': 'إن كنت تستخدمه، فاكتب كميتك الخاصة',
+    'foundational.item.2.detail': 'فقط إن كنت تستخدمه بالفعل',
     'foundational.item.2.name': 'أوميغا-3 (EPA+DHA)',
     'foundational.item.3.detail': 'قبل البدء أو التغيير أو التوقف',
     'foundational.item.3.name': 'استشر طبيبك أو الصيدلي',
@@ -13864,10 +13794,8 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'keto.citation.0.finding':
         'VLCKD لمدة 12 شهرًا أو أكثر: خسارة وزن أكثر قليلًا من قليل الدهون (-0.91 kg)، وانخفاض TG وارتفاع HDL؛ لكن LDL ارتفع أيضًا (+0.12 mmol/L).',
     'keto.citation.1.finding':
-        'في السكري النوع 2، HbA1c -0.29% وTG -18 mg/dL؛ ولم يكن ارتفاع LDL دالًا. جودة الأدلة منخفضة أو منخفضة جدًا لمعظم النتائج.',
-    'keto.citation.2.finding':
         '609 أشخاص: بعد 12 شهرًا، لا فرق في الوزن بين قليل الكربوهيدرات وقليل الدهون؛ واستطاع أقل من 10% الاستمرار وفق معيار الكيتو.',
-    'keto.citation.3.finding':
+    'keto.citation.2.finding':
         'لدى شابات أصحاء، رفعت الحمية الكيتونية LCHF كوليسترول LDL بدرجة ملحوظة (ملف دهني ضار).',
     'keto.description':
         'كربوهيدرات <50 g يوميًا ← ينفد الغلوكوز ← يستخدم الجسم الكيتونات. دهون 70%، بروتين 25%، كربوهيدرات 5%. قد تظهر «إنفلونزا الكيتو» أول أسبوعين.',
@@ -13887,7 +13815,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'keto.item.4.detail': 'سكر وخبز ومعكرونة وفاكهة',
     'keto.item.4.name': 'الممنوع',
     'keto.rationale':
-        'أدلة سريرية: الصرع ومتلازمة تكيّس المبايض وضبط السكري النوع 2. فقدان سريع للماء وكبح الشهية. استدامة طويلة الأمد منخفضة (انسحاب 50% سنويًا). وقد ينخفض أداء رفع الأثقال.',
+        'فقدان سريع للماء وكبح الشهية. استدامة طويلة الأمد منخفضة (انسحاب 50% سنويًا). وقد ينخفض أداء رفع الأثقال.',
     'keto.subtitle': 'أقل من 50 غ كربوهيدرات · الكيتوزية · خسارة سريعة',
     'keto.title': 'الحمية الكيتونية',
     'lean_fire.citation.0.finding':
@@ -13965,9 +13893,9 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'luteal_hrv_rest.subtitle': 'تعافٍ يراعي الدورة · جهاز قابل للارتداء',
     'luteal_hrv_rest.title': 'راحة موجّهة بـ HRV في المرحلة الأصفرية',
     'magnesium.description':
-        'يساعدك هذا القالب على متابعة مكمّل تستخدمه بالفعل. هو ليس توصية بالبدء في استخدامه. أنت من يكتب الكمية.',
+        'يساعدك هذا القالب على متابعة مكمّل تستخدمه بالفعل. هو ليس توصية بالبدء في استخدامه.',
     'magnesium.duration': 'وفق خطتك الخاصة',
-    'magnesium.item.0.detail': 'إن كنت تستخدمه، فاكتب كميتك الخاصة',
+    'magnesium.item.0.detail': 'فقط إن كنت تستخدمه بالفعل',
     'magnesium.item.0.name': 'المغنيسيوم',
     'magnesium.item.1.detail': 'قبل البدء أو التغيير أو التوقف',
     'magnesium.item.1.name': 'استشر طبيبك أو الصيدلي',
@@ -14156,7 +14084,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'morning_routine_60.item.0.name': '06:30 الاستيقاظ',
     'morning_routine_60.item.1.detail': 'عشر دقائق خارجًا (بروتوكول Huberman)',
     'morning_routine_60.item.1.name': '06:35 ضوء الشمس',
-    'morning_routine_60.item.2.detail': 'صوديوم وليمون اختياريان',
+    'morning_routine_60.item.2.detail': 'الليمون اختياري',
     'morning_routine_60.item.2.name': '06:45 كوب ماء',
     'morning_routine_60.item.3.detail': '15 دقيقة يوغا/مشي/تحسين حركة',
     'morning_routine_60.item.3.name': '06:50 الحركة',
@@ -14171,15 +14099,15 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'morning_routine_60.subtitle': 'عملي · قابل للاستمرار',
     'morning_routine_60.title': 'روتين صباحي — الحد الأدنى في 60 دقيقة',
     'morning_stack.description':
-        'تساعدك هذه القائمة على متابعة المكمّلات التي تستخدمها بالفعل. هي ليست توصية؛ تجاوز ما لا تستخدمه. أنت من يكتب الكمية.',
+        'تساعدك هذه القائمة على متابعة المكمّلات التي تستخدمها بالفعل. هي ليست توصية؛ تجاوز ما لا تستخدمه.',
     'morning_stack.duration': 'وفق خطتك الخاصة',
-    'morning_stack.item.0.detail': 'إن كنت تستخدمه، فاكتب كميتك الخاصة',
+    'morning_stack.item.0.detail': 'فقط إن كنت تستخدمه بالفعل',
     'morning_stack.item.0.name': 'فيتامين D3',
-    'morning_stack.item.1.detail': 'إن كنت تستخدمه، فاكتب كميتك الخاصة',
+    'morning_stack.item.1.detail': 'فقط إن كنت تستخدمه بالفعل',
     'morning_stack.item.1.name': 'مجموعة فيتامينات B',
-    'morning_stack.item.2.detail': 'إن كنت تستخدمه، فاكتب كميتك الخاصة',
+    'morning_stack.item.2.detail': 'فقط إن كنت تستخدمه بالفعل',
     'morning_stack.item.2.name': 'كرياتين أحادي الهيدرات',
-    'morning_stack.item.3.detail': 'إن كنت تستخدمه، فاكتب كميتك الخاصة',
+    'morning_stack.item.3.detail': 'فقط إن كنت تستخدمه بالفعل',
     'morning_stack.item.3.name': 'روديولا',
     'morning_stack.item.4.detail': 'قبل البدء أو التغيير أو التوقف',
     'morning_stack.item.4.name': 'استشر طبيبك أو الصيدلي',
@@ -14247,9 +14175,9 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'okr.subtitle': 'Google · John Doerr · دورة من ثلاثة أشهر',
     'okr.title': 'OKR (الأهداف والنتائج الرئيسية)',
     'omega3.description':
-        'يساعدك هذا القالب على متابعة مكمّل تستخدمه بالفعل. هو ليس توصية بالبدء في استخدامه. أنت من يكتب الكمية.',
+        'يساعدك هذا القالب على متابعة مكمّل تستخدمه بالفعل. هو ليس توصية بالبدء في استخدامه.',
     'omega3.duration': 'وفق خطتك الخاصة',
-    'omega3.item.0.detail': 'إن كنت تستخدمه، فاكتب كميتك الخاصة',
+    'omega3.item.0.detail': 'فقط إن كنت تستخدمه بالفعل',
     'omega3.item.0.name': 'أوميغا-3 (EPA+DHA)',
     'omega3.item.1.detail': 'قبل البدء أو التغيير أو التوقف',
     'omega3.item.1.name': 'استشر طبيبك أو الصيدلي',
@@ -14371,15 +14299,9 @@ const Map<String, Map<String, String>> _catalogLocales = {
         'Stanford Huberman Lab: منعكس التنهد آلية الجهاز العصبي الذاتي الطبيعية لتخفيف الضغط. تنفتح الحويصلات الرئوية مجددًا ويُطرَد CO2 بسرعة. أسرع طريقة لخفض الضغط.',
     'physiological_sigh.subtitle': 'Huberman · خفض التوتر خلال 30 ثانية',
     'physiological_sigh.title': 'التنهيدة الفسيولوجية',
-    'plant_based.citation.0.finding':
-        '76 دراسة (2.23 مليون شخص): خفّضت الحمية النباتية الصحية خطر السكري النوع 2 بنسبة 21%، وأمراض القلب والأوعية 15%، والوفيات 16%.',
     'plant_based.description':
         'بلا بروتين حيواني أو بأدنى حد. البقول والتوفو والتمبيه والسيتان والمكسرات مصادر البروتين الرئيسية. استشر طبيبك بشأن B12 وD3 وأوميغا-3.',
     'plant_based.duration': 'نمط الحياة',
-    'plant_based.evidence.caveat':
-        'تخص الفائدة النمط النباتي «الصحي»؛ ولا توفّرها المنتجات النباتية المصنّعة. الأدلة رصدية (خطر العوامل المربكة).',
-    'plant_based.evidence.safety':
-        'استشر طبيبك بشأن B12 وفيتامين D وأوميغا-3 والحديد والزنك. في مرض الكلى المزمن، تنطوي الأغذية الغنية بالبوتاسيوم على خطر فرط بوتاسيوم الدم (تناول مخطط وإشراف طبي).',
     'plant_based.item.0.detail': 'عدس وحمص وتوفو وتمبيه وسيتان',
     'plant_based.item.0.name': 'البروتين',
     'plant_based.item.1.detail': 'حبوب كاملة وكينوا وبطاطا حلوة',
@@ -14390,8 +14312,9 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'plant_based.item.3.name': 'استشر طبيبك أو الصيدلي',
     'plant_based.item.4.detail': 'الحديد والزنك والكالسيوم واليود',
     'plant_based.item.4.name': 'راقب',
-    'plant_based.rationale':
-        'دراسة EPIC-Oxford: خطر السكري النوع 2 أقل 30%، وأمراض القلب أقل 20%. الحمية الأقل أثرًا بيئيًا. مع تخطيط البروتين، لا نقص.',
+    'plant_based.item.4.note':
+        'استشر طبيبك بشأن B12 وفيتامين D وأوميغا-3 والحديد والزنك. في مرض الكلى المزمن، تنطوي الأغذية الغنية بالبوتاسيوم على خطر فرط بوتاسيوم الدم (تناول مخطط وإشراف طبي).',
+    'plant_based.rationale': 'الحمية الأقل أثرًا بيئيًا.',
     'plant_based.subtitle': 'نباتي صرف/نباتي · الأخلاق والصحة',
     'plant_based.title': 'غذاء قائم على النباتات',
     'plant_variety_30.citation.0.finding':
@@ -14485,15 +14408,15 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'ppl_6day.subtitle': 'متقدم — أقصى نمو عضلي',
     'ppl_6day.title': 'PPL لستة أيام — تضخّم عضلي',
     'pre_workout.description':
-        'تساعدك هذه القائمة على متابعة المكمّلات التي تستخدمها بالفعل. هي ليست توصية؛ تجاوز ما لا تستخدمه. أنت من يكتب الكمية.',
+        'تساعدك هذه القائمة على متابعة المكمّلات التي تستخدمها بالفعل. هي ليست توصية؛ تجاوز ما لا تستخدمه.',
     'pre_workout.duration': 'وفق خطتك الخاصة',
-    'pre_workout.item.0.detail': 'إن كنت تستخدمه، فاكتب كميتك الخاصة',
+    'pre_workout.item.0.detail': 'فقط إن كنت تستخدمه بالفعل',
     'pre_workout.item.0.name': 'الكافيين',
-    'pre_workout.item.1.detail': 'إن كنت تستخدمه، فاكتب كميتك الخاصة',
+    'pre_workout.item.1.detail': 'فقط إن كنت تستخدمه بالفعل',
     'pre_workout.item.1.name': 'بيتا ألانين',
-    'pre_workout.item.2.detail': 'إن كنت تستخدمه، فاكتب كميتك الخاصة',
+    'pre_workout.item.2.detail': 'فقط إن كنت تستخدمه بالفعل',
     'pre_workout.item.2.name': 'سيترولين مالات',
-    'pre_workout.item.3.detail': 'إن كنت تستخدمه، فاكتب كميتك الخاصة',
+    'pre_workout.item.3.detail': 'فقط إن كنت تستخدمه بالفعل',
     'pre_workout.item.3.name': 'كرياتين',
     'pre_workout.item.4.detail': 'قبل البدء أو التغيير أو التوقف',
     'pre_workout.item.4.name': 'استشر طبيبك أو الصيدلي',
@@ -14504,9 +14427,9 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'pre_workout.subtitle': 'لما تستخدمه بالفعل',
     'pre_workout.title': 'مكمّلاتي في أيام التمرين',
     'prebiotic_fiber.description':
-        'يساعدك هذا القالب على متابعة مكمّل تستخدمه بالفعل. هو ليس توصية بالبدء في استخدامه. أنت من يكتب الكمية.',
+        'يساعدك هذا القالب على متابعة مكمّل تستخدمه بالفعل. هو ليس توصية بالبدء في استخدامه.',
     'prebiotic_fiber.duration': 'وفق خطتك الخاصة',
-    'prebiotic_fiber.item.0.detail': 'إن كنت تستخدمه، فاكتب كميتك الخاصة',
+    'prebiotic_fiber.item.0.detail': 'فقط إن كنت تستخدمه بالفعل',
     'prebiotic_fiber.item.0.name': 'ألياف البريبايوتيك',
     'prebiotic_fiber.item.1.detail': 'قبل البدء أو التغيير أو التوقف',
     'prebiotic_fiber.item.1.name': 'استشر طبيبك أو الصيدلي',
@@ -14971,19 +14894,19 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'urge_surfing.subtitle': 'راقب الرغبة كموجة',
     'urge_surfing.title': 'ركوب موجة الرغبة — الوعي بالاشتهاء',
     'vegan.description':
-        'تساعدك هذه القائمة على متابعة المكمّلات التي تستخدمها بالفعل. هي ليست توصية؛ تجاوز ما لا تستخدمه. أنت من يكتب الكمية.',
+        'تساعدك هذه القائمة على متابعة المكمّلات التي تستخدمها بالفعل. هي ليست توصية؛ تجاوز ما لا تستخدمه.',
     'vegan.duration': 'وفق خطتك الخاصة',
-    'vegan.item.0.detail': 'إن كنت تستخدمه، فاكتب كميتك الخاصة',
+    'vegan.item.0.detail': 'فقط إن كنت تستخدمه بالفعل',
     'vegan.item.0.name': 'B12 (ميثيل كوبالامين)',
-    'vegan.item.1.detail': 'إن كنت تستخدمه، فاكتب كميتك الخاصة',
+    'vegan.item.1.detail': 'فقط إن كنت تستخدمه بالفعل',
     'vegan.item.1.name': 'D3 (من الأشنات)',
-    'vegan.item.2.detail': 'إن كنت تستخدمه، فاكتب كميتك الخاصة',
-    'vegan.item.2.name': 'أوميغا 3 من الطحالب',
-    'vegan.item.3.detail': 'إن كنت تستخدمه، فاكتب كميتك الخاصة',
+    'vegan.item.2.detail': 'فقط إن كنت تستخدمه بالفعل',
+    'vegan.item.2.name': 'أوميغا-3 من الطحالب',
+    'vegan.item.3.detail': 'فقط إن كنت تستخدمه بالفعل',
     'vegan.item.3.name': 'حديد',
-    'vegan.item.4.detail': 'إن كنت تستخدمه، فاكتب كميتك الخاصة',
+    'vegan.item.4.detail': 'فقط إن كنت تستخدمه بالفعل',
     'vegan.item.4.name': 'زنك',
-    'vegan.item.5.detail': 'إن كنت تستخدمه، فاكتب كميتك الخاصة',
+    'vegan.item.5.detail': 'فقط إن كنت تستخدمه بالفعل',
     'vegan.item.5.name': 'يود',
     'vegan.item.6.detail': 'قبل البدء أو التغيير أو التوقف',
     'vegan.item.6.name': 'استشر طبيبك أو الصيدلي',
@@ -14992,7 +14915,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'vegan.rationale':
         'تدوين ما تستخدمه يساعدك على إعطاء طبيبك والصيدلي معلومات دقيقة.',
     'vegan.subtitle': 'لما تستخدمه بالفعل',
-    'vegan.title': 'قائمة مكمّلاتي النباتية',
+    'vegan.title': 'قائمة مكمّلاتي كنباتي',
     'vipassana.citation.0.finding':
         '47 تجربة عشوائية: توفّر برامج تأمل اليقظة الذهنية تحسنًا متوسطًا في القلق والاكتئاب والألم.',
     'vipassana.description':
@@ -15013,9 +14936,9 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'vipassana.subtitle': 'S.N. Goenka · 45 دقيقة مرتين يوميًا',
     'vipassana.title': 'فيباسانا — التقليدية',
     'vitamin_d3.description':
-        'يساعدك هذا القالب على متابعة مكمّل تستخدمه بالفعل. هو ليس توصية بالبدء في استخدامه. أنت من يكتب الكمية.',
+        'يساعدك هذا القالب على متابعة مكمّل تستخدمه بالفعل. هو ليس توصية بالبدء في استخدامه.',
     'vitamin_d3.duration': 'وفق خطتك الخاصة',
-    'vitamin_d3.item.0.detail': 'إن كنت تستخدمه، فاكتب كميتك الخاصة',
+    'vitamin_d3.item.0.detail': 'فقط إن كنت تستخدمه بالفعل',
     'vitamin_d3.item.0.name': 'فيتامين D3',
     'vitamin_d3.item.1.detail': 'قبل البدء أو التغيير أو التوقف',
     'vitamin_d3.item.1.name': 'استشر طبيبك أو الصيدلي',
@@ -15661,7 +15584,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'carnivore.item.0.name': 'Consentiti',
     'carnivore.item.1.detail': 'Se tollerati, formaggio, burro, panna acida',
     'carnivore.item.1.name': 'Latticini',
-    'carnivore.item.2.detail': 'Sodio alto ed elettroliti',
+    'carnivore.item.2.detail': 'Secondo le tue abitudini',
     'carnivore.item.2.name': 'Sale e acqua',
     'carnivore.item.3.detail': 'Cereali, legumi, verdura, frutta, zucchero',
     'carnivore.item.3.name': 'Vietati',
@@ -16090,15 +16013,15 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'evening_routine_45.subtitle': 'Igiene del sonno di Matt Walker',
     'evening_routine_45.title': 'Routine serale — Preparazione al sonno',
     'evening_stack.description':
-        'Questo elenco ti aiuta a tenere traccia degli integratori che prendi già. Non è una raccomandazione; salta quelli che non prendi. La quantità la scrivi tu.',
+        'Questo elenco ti aiuta a tenere traccia degli integratori che prendi già. Non è una raccomandazione; salta quelli che non prendi.',
     'evening_stack.duration': 'Secondo il tuo programma',
-    'evening_stack.item.0.detail': 'Se lo prendi, scrivi la tua quantità',
+    'evening_stack.item.0.detail': 'Solo se lo prendi già',
     'evening_stack.item.0.name': 'Magnesio glicinato',
-    'evening_stack.item.1.detail': 'Se lo prendi, scrivi la tua quantità',
+    'evening_stack.item.1.detail': 'Solo se lo prendi già',
     'evening_stack.item.1.name': 'Glicina',
-    'evening_stack.item.2.detail': 'Se lo prendi, scrivi la tua quantità',
+    'evening_stack.item.2.detail': 'Solo se lo prendi già',
     'evening_stack.item.2.name': 'Ashwagandha',
-    'evening_stack.item.3.detail': 'Se lo prendi, scrivi la tua quantità',
+    'evening_stack.item.3.detail': 'Solo se lo prendi già',
     'evening_stack.item.3.name': 'L-teanina',
     'evening_stack.item.4.detail': 'Prima di iniziare, cambiare o smettere',
     'evening_stack.item.4.name': 'Chiedi al tuo medico o farmacista',
@@ -16244,13 +16167,13 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'flowmodoro.subtitle': 'Mihaly Csikszentmihalyi · flessibile',
     'flowmodoro.title': 'Flowmodoro — Proteggi il flusso',
     'foundational.description':
-        'Questo elenco ti aiuta a tenere traccia degli integratori che prendi già. Non è una raccomandazione; salta quelli che non prendi. La quantità la scrivi tu.',
+        'Questo elenco ti aiuta a tenere traccia degli integratori che prendi già. Non è una raccomandazione; salta quelli che non prendi.',
     'foundational.duration': 'Secondo il tuo programma',
-    'foundational.item.0.detail': 'Se lo prendi, scrivi la tua quantità',
+    'foundational.item.0.detail': 'Solo se lo prendi già',
     'foundational.item.0.name': 'Vitamina D3',
-    'foundational.item.1.detail': 'Se lo prendi, scrivi la tua quantità',
+    'foundational.item.1.detail': 'Solo se lo prendi già',
     'foundational.item.1.name': 'Magnesio glicinato',
-    'foundational.item.2.detail': 'Se lo prendi, scrivi la tua quantità',
+    'foundational.item.2.detail': 'Solo se lo prendi già',
     'foundational.item.2.name': 'Omega-3 (EPA+DHA)',
     'foundational.item.3.detail': 'Prima di iniziare, cambiare o smettere',
     'foundational.item.3.name': 'Chiedi al tuo medico o farmacista',
@@ -16394,10 +16317,8 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'keto.citation.0.finding':
         'VLCKD per 12 mesi o più: perdita di peso leggermente maggiore rispetto a una dieta povera di grassi (-0,91 kg), calo dei TG e aumento dell\'HDL; MA anche l\'LDL è aumentato (+0,12 mmol/L).',
     'keto.citation.1.finding':
-        'Nel diabete di tipo 2 HbA1c -0,29%, TG -18 mg/dL; l\'aumento di LDL non era significativo. Per la maggior parte degli esiti la qualità delle evidenze è bassa o molto bassa.',
-    'keto.citation.2.finding':
         '609 persone: a 12 mesi NESSUNA differenza di peso tra pochi carboidrati e pochi grassi; <10% dei partecipanti riusciva a mantenere il criterio chetogenico.',
-    'keto.citation.3.finding':
+    'keto.citation.2.finding':
         'In giovani donne sane, una dieta chetogenica LCHF ha aumentato significativamente il colesterolo LDL (profilo lipidico dannoso).',
     'keto.description':
         'Carboidrati <50 g/giorno → il glucosio si esaurisce → il corpo usa chetoni. Grassi 70%, proteine 25%, carboidrati 5%. Possibile «influenza chetogenica» nelle prime 2 settimane.',
@@ -16417,7 +16338,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'keto.item.4.detail': 'Zucchero, pane, pasta, frutta',
     'keto.item.4.name': 'Vietati',
     'keto.rationale':
-        'Evidenze cliniche: epilessia, PCOS, gestione del diabete di tipo 2. Perdita rapida di acqua e riduzione dell\'appetito. Sostenibilità a lungo termine bassa (abbandono annuo del 50%). Le prestazioni con i pesi possono calare.',
+        'Perdita rapida di acqua e riduzione dell\'appetito. Sostenibilità a lungo termine bassa (abbandono annuo del 50%). Le prestazioni con i pesi possono calare.',
     'keto.subtitle': '<50g di carboidrati · chetosi · perdita rapida',
     'keto.title': 'Dieta chetogenica',
     'lean_fire.citation.0.finding':
@@ -16497,9 +16418,9 @@ const Map<String, Map<String, String>> _catalogLocales = {
         'Recupero attento al ciclo · dispositivo indossabile',
     'luteal_hrv_rest.title': 'Riposo guidato dall\'HRV nella fase luteale',
     'magnesium.description':
-        'Questo modello ti aiuta a tenere traccia di un integratore che prendi già. Non è una raccomandazione a iniziare. La quantità la scrivi tu.',
+        'Questo modello ti aiuta a tenere traccia di un integratore che prendi già. Non è una raccomandazione a iniziare.',
     'magnesium.duration': 'Secondo il tuo programma',
-    'magnesium.item.0.detail': 'Se lo prendi, scrivi la tua quantità',
+    'magnesium.item.0.detail': 'Solo se lo prendi già',
     'magnesium.item.0.name': 'Magnesio',
     'magnesium.item.1.detail': 'Prima di iniziare, cambiare o smettere',
     'magnesium.item.1.name': 'Chiedi al tuo medico o farmacista',
@@ -16693,7 +16614,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'morning_routine_60.item.1.detail':
         '10 min all\'aperto (protocollo Huberman)',
     'morning_routine_60.item.1.name': '06:35 Luce solare',
-    'morning_routine_60.item.2.detail': 'Sodio e limone facoltativi',
+    'morning_routine_60.item.2.detail': 'Limone facoltativo',
     'morning_routine_60.item.2.name': '06:45 1 bicchiere d\'acqua',
     'morning_routine_60.item.3.detail': '15 min di yoga/camminata/mobilità',
     'morning_routine_60.item.3.name': '06:50 Movimento',
@@ -16709,15 +16630,15 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'morning_routine_60.subtitle': 'Pratica · sostenibile',
     'morning_routine_60.title': 'Routine mattutina — 60 min essenziali',
     'morning_stack.description':
-        'Questo elenco ti aiuta a tenere traccia degli integratori che prendi già. Non è una raccomandazione; salta quelli che non prendi. La quantità la scrivi tu.',
+        'Questo elenco ti aiuta a tenere traccia degli integratori che prendi già. Non è una raccomandazione; salta quelli che non prendi.',
     'morning_stack.duration': 'Secondo il tuo programma',
-    'morning_stack.item.0.detail': 'Se lo prendi, scrivi la tua quantità',
+    'morning_stack.item.0.detail': 'Solo se lo prendi già',
     'morning_stack.item.0.name': 'Vitamina D3',
-    'morning_stack.item.1.detail': 'Se lo prendi, scrivi la tua quantità',
+    'morning_stack.item.1.detail': 'Solo se lo prendi già',
     'morning_stack.item.1.name': 'Complesso B',
-    'morning_stack.item.2.detail': 'Se lo prendi, scrivi la tua quantità',
+    'morning_stack.item.2.detail': 'Solo se lo prendi già',
     'morning_stack.item.2.name': 'Creatina monoidrato',
-    'morning_stack.item.3.detail': 'Se lo prendi, scrivi la tua quantità',
+    'morning_stack.item.3.detail': 'Solo se lo prendi già',
     'morning_stack.item.3.name': 'Rodiola',
     'morning_stack.item.4.detail': 'Prima di iniziare, cambiare o smettere',
     'morning_stack.item.4.name': 'Chiedi al tuo medico o farmacista',
@@ -16784,9 +16705,9 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'okr.subtitle': 'Google · John Doerr · ciclo di 3 mesi',
     'okr.title': 'OKR (obiettivi e risultati chiave)',
     'omega3.description':
-        'Questo modello ti aiuta a tenere traccia di un integratore che prendi già. Non è una raccomandazione a iniziare. La quantità la scrivi tu.',
+        'Questo modello ti aiuta a tenere traccia di un integratore che prendi già. Non è una raccomandazione a iniziare.',
     'omega3.duration': 'Secondo il tuo programma',
-    'omega3.item.0.detail': 'Se lo prendi, scrivi la tua quantità',
+    'omega3.item.0.detail': 'Solo se lo prendi già',
     'omega3.item.0.name': 'Omega-3 (EPA+DHA)',
     'omega3.item.1.detail': 'Prima di iniziare, cambiare o smettere',
     'omega3.item.1.name': 'Chiedi al tuo medico o farmacista',
@@ -16917,15 +16838,9 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'physiological_sigh.subtitle':
         'Huberman · riduzione dello stress in 30 secondi',
     'physiological_sigh.title': 'Sospiro fisiologico',
-    'plant_based.citation.0.finding':
-        '76 studi (2,23M persone): un\'alimentazione vegetale SANA ha ridotto il rischio di T2D del 21%, cardiovascolare del 15% e la mortalità del 16%.',
     'plant_based.description':
         'Proteine animali assenti o minime. Legumi, tofu, tempeh, seitan e frutta secca come fonti proteiche principali. Chiedi al tuo medico informazioni su B12, D3 e omega-3.',
     'plant_based.duration': 'Stile di vita',
-    'plant_based.evidence.caveat':
-        'Il beneficio riguarda uno schema vegetale «sano»; i prodotti vegani trasformati non lo offrono. Le evidenze sono osservazionali (rischio di fattori confondenti).',
-    'plant_based.evidence.safety':
-        'Chiedi al tuo medico informazioni su B12, vitamina D, omega-3, ferro e zinco. Nella malattia renale cronica, gli alimenti ricchi di potassio comportano rischio di iperkaliemia (apporto pianificato, supervisione medica).',
     'plant_based.item.0.detail': 'Lenticchie, ceci, tofu, tempeh, seitan',
     'plant_based.item.0.name': 'Proteine',
     'plant_based.item.1.detail': 'Cereali integrali, quinoa, patata dolce',
@@ -16936,8 +16851,9 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'plant_based.item.3.name': 'Chiedi al tuo medico o farmacista',
     'plant_based.item.4.detail': 'Ferro, zinco, calcio, iodio',
     'plant_based.item.4.name': 'Controlla',
-    'plant_based.rationale':
-        'Studio EPIC-Oxford: rischio di diabete di tipo 2 inferiore del 30% e cardiopatie del 20%. La dieta con l\'impronta ambientale più bassa. Con proteine pianificate, nessuna carenza.',
+    'plant_based.item.4.note':
+        'Chiedi al tuo medico informazioni su B12, vitamina D, omega-3, ferro e zinco. Nella malattia renale cronica, gli alimenti ricchi di potassio comportano rischio di iperkaliemia (apporto pianificato, supervisione medica).',
+    'plant_based.rationale': 'La dieta con l\'impronta ambientale più bassa.',
     'plant_based.subtitle': 'Vegana/vegetariana · etica e salute',
     'plant_based.title': 'Alimentazione vegetale',
     'plant_variety_30.citation.0.finding':
@@ -17032,15 +16948,15 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'ppl_6day.subtitle': 'Avanzato — massima crescita muscolare',
     'ppl_6day.title': 'PPL 6 giorni — Ipertrofia',
     'pre_workout.description':
-        'Questo elenco ti aiuta a tenere traccia degli integratori che prendi già. Non è una raccomandazione; salta quelli che non prendi. La quantità la scrivi tu.',
+        'Questo elenco ti aiuta a tenere traccia degli integratori che prendi già. Non è una raccomandazione; salta quelli che non prendi.',
     'pre_workout.duration': 'Secondo il tuo programma',
-    'pre_workout.item.0.detail': 'Se lo prendi, scrivi la tua quantità',
+    'pre_workout.item.0.detail': 'Solo se lo prendi già',
     'pre_workout.item.0.name': 'Caffeina',
-    'pre_workout.item.1.detail': 'Se lo prendi, scrivi la tua quantità',
+    'pre_workout.item.1.detail': 'Solo se lo prendi già',
     'pre_workout.item.1.name': 'Beta-alanina',
-    'pre_workout.item.2.detail': 'Se lo prendi, scrivi la tua quantità',
+    'pre_workout.item.2.detail': 'Solo se lo prendi già',
     'pre_workout.item.2.name': 'Citrullina malato',
-    'pre_workout.item.3.detail': 'Se lo prendi, scrivi la tua quantità',
+    'pre_workout.item.3.detail': 'Solo se lo prendi già',
     'pre_workout.item.3.name': 'Creatina',
     'pre_workout.item.4.detail': 'Prima di iniziare, cambiare o smettere',
     'pre_workout.item.4.name': 'Chiedi al tuo medico o farmacista',
@@ -17051,9 +16967,9 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'pre_workout.subtitle': 'Per ciò che prendi già',
     'pre_workout.title': 'I miei integratori nei giorni di allenamento',
     'prebiotic_fiber.description':
-        'Questo modello ti aiuta a tenere traccia di un integratore che prendi già. Non è una raccomandazione a iniziare. La quantità la scrivi tu.',
+        'Questo modello ti aiuta a tenere traccia di un integratore che prendi già. Non è una raccomandazione a iniziare.',
     'prebiotic_fiber.duration': 'Secondo il tuo programma',
-    'prebiotic_fiber.item.0.detail': 'Se lo prendi, scrivi la tua quantità',
+    'prebiotic_fiber.item.0.detail': 'Solo se lo prendi già',
     'prebiotic_fiber.item.0.name': 'Fibre prebiotiche',
     'prebiotic_fiber.item.1.detail': 'Prima di iniziare, cambiare o smettere',
     'prebiotic_fiber.item.1.name': 'Chiedi al tuo medico o farmacista',
@@ -17537,19 +17453,19 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'urge_surfing.subtitle': 'Osserva il desiderio come un\'onda',
     'urge_surfing.title': 'Urge Surfing — Consapevolezza del desiderio',
     'vegan.description':
-        'Questo elenco ti aiuta a tenere traccia degli integratori che prendi già. Non è una raccomandazione; salta quelli che non prendi. La quantità la scrivi tu.',
+        'Questo elenco ti aiuta a tenere traccia degli integratori che prendi già. Non è una raccomandazione; salta quelli che non prendi.',
     'vegan.duration': 'Secondo il tuo programma',
-    'vegan.item.0.detail': 'Se lo prendi, scrivi la tua quantità',
+    'vegan.item.0.detail': 'Solo se lo prendi già',
     'vegan.item.0.name': 'B12 (metilcobalamina)',
-    'vegan.item.1.detail': 'Se lo prendi, scrivi la tua quantità',
+    'vegan.item.1.detail': 'Solo se lo prendi già',
     'vegan.item.1.name': 'D3 (da licheni)',
-    'vegan.item.2.detail': 'Se lo prendi, scrivi la tua quantità',
+    'vegan.item.2.detail': 'Solo se lo prendi già',
     'vegan.item.2.name': 'Omega-3 da alghe',
-    'vegan.item.3.detail': 'Se lo prendi, scrivi la tua quantità',
+    'vegan.item.3.detail': 'Solo se lo prendi già',
     'vegan.item.3.name': 'Ferro',
-    'vegan.item.4.detail': 'Se lo prendi, scrivi la tua quantità',
+    'vegan.item.4.detail': 'Solo se lo prendi già',
     'vegan.item.4.name': 'Zinco',
-    'vegan.item.5.detail': 'Se lo prendi, scrivi la tua quantità',
+    'vegan.item.5.detail': 'Solo se lo prendi già',
     'vegan.item.5.name': 'Iodio',
     'vegan.item.6.detail': 'Prima di iniziare, cambiare o smettere',
     'vegan.item.6.name': 'Chiedi al tuo medico o farmacista',
@@ -17579,9 +17495,9 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'vipassana.subtitle': 'S.N. Goenka · 45 min × due volte al giorno',
     'vipassana.title': 'Vipassana — Tradizionale',
     'vitamin_d3.description':
-        'Questo modello ti aiuta a tenere traccia di un integratore che prendi già. Non è una raccomandazione a iniziare. La quantità la scrivi tu.',
+        'Questo modello ti aiuta a tenere traccia di un integratore che prendi già. Non è una raccomandazione a iniziare.',
     'vitamin_d3.duration': 'Secondo il tuo programma',
-    'vitamin_d3.item.0.detail': 'Se lo prendi, scrivi la tua quantità',
+    'vitamin_d3.item.0.detail': 'Solo se lo prendi già',
     'vitamin_d3.item.0.name': 'Vitamina D3',
     'vitamin_d3.item.1.detail': 'Prima di iniziare, cambiare o smettere',
     'vitamin_d3.item.1.name': 'Chiedi al tuo medico o farmacista',
@@ -18198,7 +18114,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'carnivore.item.0.name': '허용',
     'carnivore.item.1.detail': '견딜 수 있다면 치즈, 버터, 사워크림',
     'carnivore.item.1.name': '유제품',
-    'carnivore.item.2.detail': '높은 나트륨 + 전해질',
+    'carnivore.item.2.detail': '평소 습관대로',
     'carnivore.item.2.name': '소금 + 물',
     'carnivore.item.3.detail': '곡물, 콩류, 채소, 과일, 설탕',
     'carnivore.item.3.name': '금지',
@@ -18603,21 +18519,21 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'evening_routine_45.subtitle': 'Matt Walker의 수면 위생',
     'evening_routine_45.title': '저녁 루틴 — 수면 준비',
     'evening_stack.description':
-        '이미 섭취 중인 보충제를 기록하기 위한 목록입니다. 권장 사항이 아니니 섭취하지 않는 것은 건너뛰세요. 양은 직접 입력합니다.',
+        '이미 섭취 중인 보충제를 기록하기 위한 목록입니다. 권장 사항이 아니니 섭취하지 않는 것은 건너뛰세요.',
     'evening_stack.duration': '내 계획에 맞춰',
-    'evening_stack.item.0.detail': '섭취 중이라면 본인의 양을 입력하세요',
+    'evening_stack.item.0.detail': '이미 섭취 중인 경우에만',
     'evening_stack.item.0.name': '마그네슘 글리시네이트',
-    'evening_stack.item.1.detail': '섭취 중이라면 본인의 양을 입력하세요',
+    'evening_stack.item.1.detail': '이미 섭취 중인 경우에만',
     'evening_stack.item.1.name': '글리신',
-    'evening_stack.item.2.detail': '섭취 중이라면 본인의 양을 입력하세요',
+    'evening_stack.item.2.detail': '이미 섭취 중인 경우에만',
     'evening_stack.item.2.name': '아슈와간다',
-    'evening_stack.item.3.detail': '섭취 중이라면 본인의 양을 입력하세요',
+    'evening_stack.item.3.detail': '이미 섭취 중인 경우에만',
     'evening_stack.item.3.name': 'L-테아닌',
     'evening_stack.item.4.detail': '시작하거나 바꾸거나 중단하기 전에',
     'evening_stack.item.4.name': '의사나 약사에게 상담하기',
     'evening_stack.item.4.note': '임신 또는 수유 중이거나, 질환이 있거나, 약을 복용 중이라면 더욱 중요합니다.',
     'evening_stack.rationale': '섭취하는 것을 적어 두면 의사와 약사에게 정확히 알려 줄 수 있습니다.',
-    'evening_stack.subtitle': '이미 섭취 중인 것을 위해',
+    'evening_stack.subtitle': '이미 섭취 중인 보충제용',
     'evening_stack.title': '내 저녁 보충제',
     'exam_prep_30.citation.0.finding':
         '10개 기법 리뷰에서 분산 연습과 연습 시험의 활용도가 가장 높았습니다. 이 계획은 두 가지를 결합합니다.',
@@ -18750,19 +18666,19 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'flowmodoro.subtitle': 'Mihaly Csikszentmihalyi · 유연하게',
     'flowmodoro.title': 'Flowmodoro — 몰입 유지',
     'foundational.description':
-        '이미 섭취 중인 보충제를 기록하기 위한 목록입니다. 권장 사항이 아니니 섭취하지 않는 것은 건너뛰세요. 양은 직접 입력합니다.',
+        '이미 섭취 중인 보충제를 기록하기 위한 목록입니다. 권장 사항이 아니니 섭취하지 않는 것은 건너뛰세요.',
     'foundational.duration': '내 계획에 맞춰',
-    'foundational.item.0.detail': '섭취 중이라면 본인의 양을 입력하세요',
+    'foundational.item.0.detail': '이미 섭취 중인 경우에만',
     'foundational.item.0.name': '비타민 D3',
-    'foundational.item.1.detail': '섭취 중이라면 본인의 양을 입력하세요',
+    'foundational.item.1.detail': '이미 섭취 중인 경우에만',
     'foundational.item.1.name': '마그네슘 글리시네이트',
-    'foundational.item.2.detail': '섭취 중이라면 본인의 양을 입력하세요',
+    'foundational.item.2.detail': '이미 섭취 중인 경우에만',
     'foundational.item.2.name': '오메가-3(EPA+DHA)',
     'foundational.item.3.detail': '시작하거나 바꾸거나 중단하기 전에',
     'foundational.item.3.name': '의사나 약사에게 상담하기',
     'foundational.item.3.note': '임신 또는 수유 중이거나, 질환이 있거나, 약을 복용 중이라면 더욱 중요합니다.',
     'foundational.rationale': '섭취하는 것을 적어 두면 의사와 약사에게 정확히 알려 줄 수 있습니다.',
-    'foundational.subtitle': '이미 섭취 중인 것을 위해',
+    'foundational.subtitle': '이미 섭취 중인 보충제용',
     'foundational.title': '내 보충제 목록',
     'full_body_3x.citation.0.finding':
         '전신 운동 3일은 각 근육군을 주 3회 훈련하여 ACSM의 주 2회 이상 권고를 충분히 충족합니다.',
@@ -18884,10 +18800,8 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'keto.citation.0.finding':
         '12개월 이상 VLCKD에서는 저지방보다 체중이 조금 더 줄었고(-0.91 kg) TG가 감소하며 HDL이 증가했습니다. 다만 LDL도 증가했습니다(+0.12 mmol/L).',
     'keto.citation.1.finding':
-        '제2형 당뇨병에서 HbA1c는 -0.29%, TG는 -18 mg/dL였으며 LDL 증가는 유의하지 않았습니다. 대부분 결과의 근거 질은 낮거나 매우 낮습니다.',
-    'keto.citation.2.finding':
         '609명을 대상으로 12개월 후 저탄수화물과 저지방 사이의 체중 차이는 없었습니다. 키토 기준을 유지한 참가자는 10% 미만이었습니다.',
-    'keto.citation.3.finding':
+    'keto.citation.2.finding':
         '건강한 젊은 여성에게 케토제닉 LCHF 식단은 LDL 콜레스테롤을 유의하게 높였습니다(해로운 지질 양상).',
     'keto.description':
         '하루 탄수화물 50 g 미만 → 포도당 고갈 → 신체가 케톤 사용. 지방 70%, 단백질 25%, 탄수화물 5%입니다. 첫 2주에는 ‘키토 플루’가 나타날 수 있습니다.',
@@ -18907,7 +18821,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'keto.item.4.detail': '설탕, 빵, 파스타, 과일',
     'keto.item.4.name': '금지',
     'keto.rationale':
-        '임상 근거는 뇌전증, PCOS 및 제2형 당뇨병 관리에 있습니다. 빠른 수분 손실과 식욕 억제가 나타납니다. 장기 지속성이 낮고 연간 중도 포기율은 50%입니다. 근력 운동 수행이 낮아질 수 있습니다.',
+        '빠른 수분 손실과 식욕 억제가 나타납니다. 장기 지속성이 낮고 연간 중도 포기율은 50%입니다. 근력 운동 수행이 낮아질 수 있습니다.',
     'keto.subtitle': '탄수화물 50g 미만 · 케토시스 · 빠른 감량',
     'keto.title': '케토제닉 식단',
     'lean_fire.citation.0.finding':
@@ -18980,16 +18894,15 @@ const Map<String, Map<String, String>> _catalogLocales = {
         '프로게스테론이 높은 기간에는 회복 지표인 HRV가 낮아지는 경향이 있습니다. 운동 강도를 조정하는 보조 신호로 쓸 수 있지만 유일한 결정 기준으로 삼지는 마세요.',
     'luteal_hrv_rest.subtitle': '주기를 고려한 회복 · 웨어러블',
     'luteal_hrv_rest.title': '황체기의 HRV 기반 휴식',
-    'magnesium.description':
-        '이미 섭취 중인 보충제를 기록하기 위한 템플릿입니다. 새로 시작하라는 권장이 아닙니다. 양은 직접 입력합니다.',
+    'magnesium.description': '이미 섭취 중인 보충제를 기록하기 위한 템플릿입니다. 새로 시작하라는 권장이 아닙니다.',
     'magnesium.duration': '내 계획에 맞춰',
-    'magnesium.item.0.detail': '섭취 중이라면 본인의 양을 입력하세요',
+    'magnesium.item.0.detail': '이미 섭취 중인 경우에만',
     'magnesium.item.0.name': '마그네슘',
     'magnesium.item.1.detail': '시작하거나 바꾸거나 중단하기 전에',
     'magnesium.item.1.name': '의사나 약사에게 상담하기',
     'magnesium.item.1.note': '임신 또는 수유 중이거나, 질환이 있거나, 약을 복용 중이라면 더욱 중요합니다.',
     'magnesium.rationale': '섭취하는 것을 적어 두면 의사와 약사에게 정확히 알려 줄 수 있습니다.',
-    'magnesium.subtitle': '이미 섭취 중인 것을 위해',
+    'magnesium.subtitle': '이미 섭취 중인 보충제용',
     'magnesium.title': '마그네슘 기록',
     'maintain_diet.citation.0.finding':
         'RCT 49건에서 근육과 근력에는 단백질 약 1.6 g/kg면 충분했고, 그 이상에서는 추가 이점이 없었습니다.',
@@ -19166,7 +19079,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'morning_routine_60.item.0.name': '06:30 기상',
     'morning_routine_60.item.1.detail': '야외에서 10분(Huberman 방식)',
     'morning_routine_60.item.1.name': '06:35 햇빛',
-    'morning_routine_60.item.2.detail': '선택 사항: 나트륨 + 레몬',
+    'morning_routine_60.item.2.detail': '레몬은 선택 사항',
     'morning_routine_60.item.2.name': '06:45 물 1잔',
     'morning_routine_60.item.3.detail': '요가/걷기/가동성 운동 15분',
     'morning_routine_60.item.3.name': '06:50 움직임',
@@ -19181,21 +19094,21 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'morning_routine_60.subtitle': '실용적 · 지속 가능',
     'morning_routine_60.title': '아침 루틴 — 최소한의 60분',
     'morning_stack.description':
-        '이미 섭취 중인 보충제를 기록하기 위한 목록입니다. 권장 사항이 아니니 섭취하지 않는 것은 건너뛰세요. 양은 직접 입력합니다.',
+        '이미 섭취 중인 보충제를 기록하기 위한 목록입니다. 권장 사항이 아니니 섭취하지 않는 것은 건너뛰세요.',
     'morning_stack.duration': '내 계획에 맞춰',
-    'morning_stack.item.0.detail': '섭취 중이라면 본인의 양을 입력하세요',
+    'morning_stack.item.0.detail': '이미 섭취 중인 경우에만',
     'morning_stack.item.0.name': '비타민 D3',
-    'morning_stack.item.1.detail': '섭취 중이라면 본인의 양을 입력하세요',
+    'morning_stack.item.1.detail': '이미 섭취 중인 경우에만',
     'morning_stack.item.1.name': 'B군 복합제',
-    'morning_stack.item.2.detail': '섭취 중이라면 본인의 양을 입력하세요',
+    'morning_stack.item.2.detail': '이미 섭취 중인 경우에만',
     'morning_stack.item.2.name': '크레아틴 모노하이드레이트',
-    'morning_stack.item.3.detail': '섭취 중이라면 본인의 양을 입력하세요',
+    'morning_stack.item.3.detail': '이미 섭취 중인 경우에만',
     'morning_stack.item.3.name': '홍경천',
     'morning_stack.item.4.detail': '시작하거나 바꾸거나 중단하기 전에',
     'morning_stack.item.4.name': '의사나 약사에게 상담하기',
     'morning_stack.item.4.note': '임신 또는 수유 중이거나, 질환이 있거나, 약을 복용 중이라면 더욱 중요합니다.',
     'morning_stack.rationale': '섭취하는 것을 적어 두면 의사와 약사에게 정확히 알려 줄 수 있습니다.',
-    'morning_stack.subtitle': '이미 섭취 중인 것을 위해',
+    'morning_stack.subtitle': '이미 섭취 중인 보충제용',
     'morning_stack.title': '내 아침 보충제',
     'morning_sunlight.citation.0.finding':
         '아침의 밝은 빛은 기상 시 코르티솔 반응을 50% 넘게 높였지만, 같은 강도의 오후 빛에는 효과가 없었습니다.',
@@ -19250,16 +19163,15 @@ const Map<String, Map<String, String>> _catalogLocales = {
         'Andy Grove(Intel)가 만들고 John Doerr가 Google에 도입했습니다. 현재 기술 기업의 표준이며 비전과 측정의 균형을 잡습니다. 개인의 삶에도 적용할 수 있습니다.',
     'okr.subtitle': 'Google · John Doerr · 3개월 주기',
     'okr.title': 'OKR(목표와 핵심 결과)',
-    'omega3.description':
-        '이미 섭취 중인 보충제를 기록하기 위한 템플릿입니다. 새로 시작하라는 권장이 아닙니다. 양은 직접 입력합니다.',
+    'omega3.description': '이미 섭취 중인 보충제를 기록하기 위한 템플릿입니다. 새로 시작하라는 권장이 아닙니다.',
     'omega3.duration': '내 계획에 맞춰',
-    'omega3.item.0.detail': '섭취 중이라면 본인의 양을 입력하세요',
+    'omega3.item.0.detail': '이미 섭취 중인 경우에만',
     'omega3.item.0.name': '오메가-3(EPA+DHA)',
     'omega3.item.1.detail': '시작하거나 바꾸거나 중단하기 전에',
     'omega3.item.1.name': '의사나 약사에게 상담하기',
     'omega3.item.1.note': '임신 또는 수유 중이거나, 질환이 있거나, 약을 복용 중이라면 더욱 중요합니다.',
     'omega3.rationale': '섭취하는 것을 적어 두면 의사와 약사에게 정확히 알려 줄 수 있습니다.',
-    'omega3.subtitle': '이미 섭취 중인 것을 위해',
+    'omega3.subtitle': '이미 섭취 중인 보충제용',
     'omega3.title': '오메가-3 기록',
     'pay_yourself_first.citation.0.finding':
         '‘Save More Tomorrow’에서 자동으로 점진적인 증액을 적용하자 40개월 동안 평균 저축률이 3.5%에서 13.6%로 높아졌습니다.',
@@ -19365,15 +19277,9 @@ const Map<String, Map<String, String>> _catalogLocales = {
         'Stanford Huberman Lab에 따르면 한숨 반사는 자율신경계의 자연스러운 스트레스 해소 장치입니다. 폐포가 다시 열리고 CO2가 빠르게 배출됩니다. 가장 빠른 스트레스 감소 방식입니다.',
     'physiological_sigh.subtitle': 'Huberman · 30초 만에 스트레스 낮추기',
     'physiological_sigh.title': '생리적 한숨',
-    'plant_based.citation.0.finding':
-        '76개 연구(223만 명)에서 건강한 식물성 식단은 제2형 당뇨병 위험을 21%, 심혈관 질환을 15%, 사망률을 16% 줄였습니다.',
     'plant_based.description':
         '동물성 단백질을 없애거나 최소화합니다. 주요 단백질은 콩류, 두부, 템페, 세이탄 및 견과류입니다. B12, D3, 오메가-3는 의사와 상담하세요.',
     'plant_based.duration': '생활 방식',
-    'plant_based.evidence.caveat':
-        '이점은 ‘건강한’ 식물성 패턴에 한정되며 가공 비건 식품에는 해당하지 않습니다. 근거는 관찰 연구로 교란 요인 위험이 있습니다.',
-    'plant_based.evidence.safety':
-        'B12, 비타민 D, 오메가-3, 철, 아연은 의사와 상담하세요. 만성 신장 질환에서는 고칼륨 식품이 고칼륨혈증 위험을 만들므로 섭취 계획과 의사 감독이 필요합니다.',
     'plant_based.item.0.detail': '렌틸콩, 병아리콩, 두부, 템페, 세이탄',
     'plant_based.item.0.name': '단백질',
     'plant_based.item.1.detail': '통곡물, 퀴노아, 고구마',
@@ -19384,8 +19290,9 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'plant_based.item.3.name': '의사나 약사에게 상담하기',
     'plant_based.item.4.detail': '철, 아연, 칼슘, 요오드',
     'plant_based.item.4.name': '확인할 항목',
-    'plant_based.rationale':
-        'EPIC-Oxford 연구에서 제2형 당뇨병 위험은 30%, 심장병 위험은 20% 낮았습니다. 환경 발자국이 가장 작은 식단입니다. 단백질을 계획하면 결핍이 없습니다.',
+    'plant_based.item.4.note':
+        'B12, 비타민 D, 오메가-3, 철, 아연은 의사와 상담하세요. 만성 신장 질환에서는 고칼륨 식품이 고칼륨혈증 위험을 만들므로 섭취 계획과 의사 감독이 필요합니다.',
+    'plant_based.rationale': '환경 발자국이 가장 작은 식단입니다.',
     'plant_based.subtitle': '비건/채식 · 윤리 + 건강',
     'plant_based.title': '식물성 식단',
     'plant_variety_30.citation.0.finding':
@@ -19477,33 +19384,33 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'ppl_6day.subtitle': '고급 — 최대 근육 성장',
     'ppl_6day.title': 'PPL 6일 — 근비대',
     'pre_workout.description':
-        '이미 섭취 중인 보충제를 기록하기 위한 목록입니다. 권장 사항이 아니니 섭취하지 않는 것은 건너뛰세요. 양은 직접 입력합니다.',
+        '이미 섭취 중인 보충제를 기록하기 위한 목록입니다. 권장 사항이 아니니 섭취하지 않는 것은 건너뛰세요.',
     'pre_workout.duration': '내 계획에 맞춰',
-    'pre_workout.item.0.detail': '섭취 중이라면 본인의 양을 입력하세요',
+    'pre_workout.item.0.detail': '이미 섭취 중인 경우에만',
     'pre_workout.item.0.name': '카페인',
-    'pre_workout.item.1.detail': '섭취 중이라면 본인의 양을 입력하세요',
+    'pre_workout.item.1.detail': '이미 섭취 중인 경우에만',
     'pre_workout.item.1.name': '베타알라닌',
-    'pre_workout.item.2.detail': '섭취 중이라면 본인의 양을 입력하세요',
+    'pre_workout.item.2.detail': '이미 섭취 중인 경우에만',
     'pre_workout.item.2.name': '시트룰린 말레이트',
-    'pre_workout.item.3.detail': '섭취 중이라면 본인의 양을 입력하세요',
+    'pre_workout.item.3.detail': '이미 섭취 중인 경우에만',
     'pre_workout.item.3.name': '크레아틴',
     'pre_workout.item.4.detail': '시작하거나 바꾸거나 중단하기 전에',
     'pre_workout.item.4.name': '의사나 약사에게 상담하기',
     'pre_workout.item.4.note': '임신 또는 수유 중이거나, 질환이 있거나, 약을 복용 중이라면 더욱 중요합니다.',
     'pre_workout.rationale': '섭취하는 것을 적어 두면 의사와 약사에게 정확히 알려 줄 수 있습니다.',
-    'pre_workout.subtitle': '이미 섭취 중인 것을 위해',
+    'pre_workout.subtitle': '이미 섭취 중인 보충제용',
     'pre_workout.title': '운동하는 날의 보충제',
     'prebiotic_fiber.description':
-        '이미 섭취 중인 보충제를 기록하기 위한 템플릿입니다. 새로 시작하라는 권장이 아닙니다. 양은 직접 입력합니다.',
+        '이미 섭취 중인 보충제를 기록하기 위한 템플릿입니다. 새로 시작하라는 권장이 아닙니다.',
     'prebiotic_fiber.duration': '내 계획에 맞춰',
-    'prebiotic_fiber.item.0.detail': '섭취 중이라면 본인의 양을 입력하세요',
+    'prebiotic_fiber.item.0.detail': '이미 섭취 중인 경우에만',
     'prebiotic_fiber.item.0.name': '프리바이오틱 식이섬유',
     'prebiotic_fiber.item.1.detail': '시작하거나 바꾸거나 중단하기 전에',
     'prebiotic_fiber.item.1.name': '의사나 약사에게 상담하기',
     'prebiotic_fiber.item.1.note':
         '임신 또는 수유 중이거나, 질환이 있거나, 약을 복용 중이라면 더욱 중요합니다.',
     'prebiotic_fiber.rationale': '섭취하는 것을 적어 두면 의사와 약사에게 정확히 알려 줄 수 있습니다.',
-    'prebiotic_fiber.subtitle': '이미 섭취 중인 것을 위해',
+    'prebiotic_fiber.subtitle': '이미 섭취 중인 보충제용',
     'prebiotic_fiber.title': '프리바이오틱 식이섬유 기록',
     'probiotic_gut_brain.description':
         '건강 관련 조언이 들어 있어 이 템플릿을 삭제했습니다. 이전에 만든 루틴은 그대로 유지됩니다.',
@@ -19949,25 +19856,25 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'urge_surfing.subtitle': '충동을 파도처럼 관찰하기',
     'urge_surfing.title': '충동 서핑 — 갈망 알아차리기',
     'vegan.description':
-        '이미 섭취 중인 보충제를 기록하기 위한 목록입니다. 권장 사항이 아니니 섭취하지 않는 것은 건너뛰세요. 양은 직접 입력합니다.',
+        '이미 섭취 중인 보충제를 기록하기 위한 목록입니다. 권장 사항이 아니니 섭취하지 않는 것은 건너뛰세요.',
     'vegan.duration': '내 계획에 맞춰',
-    'vegan.item.0.detail': '섭취 중이라면 본인의 양을 입력하세요',
+    'vegan.item.0.detail': '이미 섭취 중인 경우에만',
     'vegan.item.0.name': 'B12(메틸코발라민)',
-    'vegan.item.1.detail': '섭취 중이라면 본인의 양을 입력하세요',
+    'vegan.item.1.detail': '이미 섭취 중인 경우에만',
     'vegan.item.1.name': 'D3(지의류 유래)',
-    'vegan.item.2.detail': '섭취 중이라면 본인의 양을 입력하세요',
+    'vegan.item.2.detail': '이미 섭취 중인 경우에만',
     'vegan.item.2.name': '해조류 오메가-3',
-    'vegan.item.3.detail': '섭취 중이라면 본인의 양을 입력하세요',
+    'vegan.item.3.detail': '이미 섭취 중인 경우에만',
     'vegan.item.3.name': '철',
-    'vegan.item.4.detail': '섭취 중이라면 본인의 양을 입력하세요',
+    'vegan.item.4.detail': '이미 섭취 중인 경우에만',
     'vegan.item.4.name': '아연',
-    'vegan.item.5.detail': '섭취 중이라면 본인의 양을 입력하세요',
+    'vegan.item.5.detail': '이미 섭취 중인 경우에만',
     'vegan.item.5.name': '요오드',
     'vegan.item.6.detail': '시작하거나 바꾸거나 중단하기 전에',
     'vegan.item.6.name': '의사나 약사에게 상담하기',
     'vegan.item.6.note': '임신 또는 수유 중이거나, 질환이 있거나, 약을 복용 중이라면 더욱 중요합니다.',
     'vegan.rationale': '섭취하는 것을 적어 두면 의사와 약사에게 정확히 알려 줄 수 있습니다.',
-    'vegan.subtitle': '이미 섭취 중인 것을 위해',
+    'vegan.subtitle': '이미 섭취 중인 보충제용',
     'vegan.title': '비건/채식 보충제 목록',
     'vipassana.citation.0.finding':
         'RCT 47건에서 마음챙김 명상 프로그램은 불안, 우울 및 통증을 중간 정도 개선했습니다.',
@@ -19988,15 +19895,15 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'vipassana.subtitle': 'S.N. Goenka · 하루 두 번 45분',
     'vipassana.title': '전통 위빠사나',
     'vitamin_d3.description':
-        '이미 섭취 중인 보충제를 기록하기 위한 템플릿입니다. 새로 시작하라는 권장이 아닙니다. 양은 직접 입력합니다.',
+        '이미 섭취 중인 보충제를 기록하기 위한 템플릿입니다. 새로 시작하라는 권장이 아닙니다.',
     'vitamin_d3.duration': '내 계획에 맞춰',
-    'vitamin_d3.item.0.detail': '섭취 중이라면 본인의 양을 입력하세요',
+    'vitamin_d3.item.0.detail': '이미 섭취 중인 경우에만',
     'vitamin_d3.item.0.name': '비타민 D3',
     'vitamin_d3.item.1.detail': '시작하거나 바꾸거나 중단하기 전에',
     'vitamin_d3.item.1.name': '의사나 약사에게 상담하기',
     'vitamin_d3.item.1.note': '임신 또는 수유 중이거나, 질환이 있거나, 약을 복용 중이라면 더욱 중요합니다.',
     'vitamin_d3.rationale': '섭취하는 것을 적어 두면 의사와 약사에게 정확히 알려 줄 수 있습니다.',
-    'vitamin_d3.subtitle': '이미 섭취 중인 것을 위해',
+    'vitamin_d3.subtitle': '이미 섭취 중인 보충제용',
     'vitamin_d3.title': '비타민 D(D3) 기록',
     'whole_life.citation.0.finding':
         '여러 영역의 웰빙 개념을 뒷받침하지만 ‘8개 영역의 균형’ 논리를 직접 입증하지는 않습니다.',
@@ -20628,7 +20535,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'carnivore.item.0.name': 'Diperbolehkan',
     'carnivore.item.1.detail': 'Jika ditoleransi, keju, mentega, krim asam',
     'carnivore.item.1.name': 'Produk susu',
-    'carnivore.item.2.detail': 'Natrium tinggi + elektrolit',
+    'carnivore.item.2.detail': 'Sesuai kebiasaan Anda',
     'carnivore.item.2.name': 'Garam + air',
     'carnivore.item.3.detail': 'Biji-bijian, polong, sayuran, buah, gula',
     'carnivore.item.3.name': 'Dilarang',
@@ -21051,19 +20958,15 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'evening_routine_45.subtitle': 'Kebiasaan tidur sehat Matt Walker',
     'evening_routine_45.title': 'Rutinitas Malam — Persiapan Tidur',
     'evening_stack.description':
-        'Daftar ini membantu Anda mencatat suplemen yang sudah Anda konsumsi. Ini bukan rekomendasi; lewati yang tidak Anda konsumsi. Jumlahnya Anda isi sendiri.',
+        'Daftar ini membantu Anda mencatat suplemen yang sudah Anda konsumsi. Ini bukan rekomendasi; lewati yang tidak Anda konsumsi.',
     'evening_stack.duration': 'Sesuai rencana Anda sendiri',
-    'evening_stack.item.0.detail':
-        'Jika Anda mengonsumsinya, isi jumlah Anda sendiri',
+    'evening_stack.item.0.detail': 'Hanya jika Anda sudah mengonsumsinya',
     'evening_stack.item.0.name': 'Magnesium Glisinat',
-    'evening_stack.item.1.detail':
-        'Jika Anda mengonsumsinya, isi jumlah Anda sendiri',
+    'evening_stack.item.1.detail': 'Hanya jika Anda sudah mengonsumsinya',
     'evening_stack.item.1.name': 'Glisin',
-    'evening_stack.item.2.detail':
-        'Jika Anda mengonsumsinya, isi jumlah Anda sendiri',
+    'evening_stack.item.2.detail': 'Hanya jika Anda sudah mengonsumsinya',
     'evening_stack.item.2.name': 'Ashwagandha',
-    'evening_stack.item.3.detail':
-        'Jika Anda mengonsumsinya, isi jumlah Anda sendiri',
+    'evening_stack.item.3.detail': 'Hanya jika Anda sudah mengonsumsinya',
     'evening_stack.item.3.name': 'L-Theanine',
     'evening_stack.item.4.detail': 'Sebelum memulai, mengubah, atau berhenti',
     'evening_stack.item.4.name': 'Tanyakan kepada dokter atau apoteker',
@@ -21207,16 +21110,13 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'flowmodoro.subtitle': 'Mihaly Csikszentmihalyi · fleksibel',
     'flowmodoro.title': 'Flowmodoro — Menjaga Flow',
     'foundational.description':
-        'Daftar ini membantu Anda mencatat suplemen yang sudah Anda konsumsi. Ini bukan rekomendasi; lewati yang tidak Anda konsumsi. Jumlahnya Anda isi sendiri.',
+        'Daftar ini membantu Anda mencatat suplemen yang sudah Anda konsumsi. Ini bukan rekomendasi; lewati yang tidak Anda konsumsi.',
     'foundational.duration': 'Sesuai rencana Anda sendiri',
-    'foundational.item.0.detail':
-        'Jika Anda mengonsumsinya, isi jumlah Anda sendiri',
+    'foundational.item.0.detail': 'Hanya jika Anda sudah mengonsumsinya',
     'foundational.item.0.name': 'Vitamin D3',
-    'foundational.item.1.detail':
-        'Jika Anda mengonsumsinya, isi jumlah Anda sendiri',
+    'foundational.item.1.detail': 'Hanya jika Anda sudah mengonsumsinya',
     'foundational.item.1.name': 'Magnesium Glisinat',
-    'foundational.item.2.detail':
-        'Jika Anda mengonsumsinya, isi jumlah Anda sendiri',
+    'foundational.item.2.detail': 'Hanya jika Anda sudah mengonsumsinya',
     'foundational.item.2.name': 'Omega-3 (EPA+DHA)',
     'foundational.item.3.detail': 'Sebelum memulai, mengubah, atau berhenti',
     'foundational.item.3.name': 'Tanyakan kepada dokter atau apoteker',
@@ -21351,10 +21251,8 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'keto.citation.0.finding':
         'VLCKD minimal 12 bulan: penurunan berat sedikit lebih besar daripada rendah lemak (-0,91 kg) + TG turun/HDL naik; TETAPI LDL juga naik (+0,12 mmol/L).',
     'keto.citation.1.finding':
-        'Pada diabetes tipe 2 HbA1c -0,29%, TG -18 mg/dL; kenaikan LDL tidak signifikan. Untuk kebanyakan hasil, kualitas bukti rendah/sangat rendah.',
-    'keto.citation.2.finding':
         '609 orang: pada 12 bulan TIDAK ADA perbedaan berat antara rendah karbohidrat dan rendah lemak; <10% peserta dapat mempertahankan kriteria keto.',
-    'keto.citation.3.finding':
+    'keto.citation.2.finding':
         'Pada perempuan muda sehat, pola makan ketogenik LCHF meningkatkan kolesterol LDL secara signifikan (profil lipid merugikan).',
     'keto.description':
         'Karbohidrat <50 g/hari → glukosa menipis → tubuh menggunakan keton. Lemak 70%, Protein 25%, Karbohidrat 5%. "Flu keto" mungkin terjadi pada 2 minggu pertama.',
@@ -21374,7 +21272,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'keto.item.4.detail': 'Gula, roti, pasta, buah',
     'keto.item.4.name': 'Dilarang',
     'keto.rationale':
-        'Bukti klinis: epilepsi, PCOS, pengelolaan diabetes tipe 2. Kehilangan air cepat + penekanan nafsu makan. Keberlanjutan jangka panjang rendah (50% berhenti per tahun). Kinerja angkat beban dapat turun.',
+        'Kehilangan air cepat + penekanan nafsu makan. Keberlanjutan jangka panjang rendah (50% berhenti per tahun). Kinerja angkat beban dapat turun.',
     'keto.subtitle': '<50g karbohidrat · ketosis · penurunan cepat',
     'keto.title': 'Pola Makan Ketogenik',
     'lean_fire.citation.0.finding':
@@ -21452,10 +21350,9 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'luteal_hrv_rest.subtitle': 'Pemulihan sesuai siklus · wearable',
     'luteal_hrv_rest.title': 'Istirahat Terpandu HRV pada Fase Luteal',
     'magnesium.description':
-        'Templat ini membantu Anda mencatat suplemen yang sudah Anda konsumsi. Ini bukan rekomendasi untuk mulai mengonsumsinya. Jumlahnya Anda isi sendiri.',
+        'Templat ini membantu Anda mencatat suplemen yang sudah Anda konsumsi. Ini bukan rekomendasi untuk mulai mengonsumsinya.',
     'magnesium.duration': 'Sesuai rencana Anda sendiri',
-    'magnesium.item.0.detail':
-        'Jika Anda mengonsumsinya, isi jumlah Anda sendiri',
+    'magnesium.item.0.detail': 'Hanya jika Anda sudah mengonsumsinya',
     'magnesium.item.0.name': 'Magnesium',
     'magnesium.item.1.detail': 'Sebelum memulai, mengubah, atau berhenti',
     'magnesium.item.1.name': 'Tanyakan kepada dokter atau apoteker',
@@ -21646,7 +21543,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'morning_routine_60.item.0.name': '06:30 Bangun',
     'morning_routine_60.item.1.detail': '10 menit di luar (protokol Huberman)',
     'morning_routine_60.item.1.name': '06:35 Sinar matahari',
-    'morning_routine_60.item.2.detail': 'Natrium + lemon opsional',
+    'morning_routine_60.item.2.detail': 'Lemon opsional',
     'morning_routine_60.item.2.name': '06:45 1 gelas air',
     'morning_routine_60.item.3.detail': '15 menit yoga/jalan/mobilitas',
     'morning_routine_60.item.3.name': '06:50 Gerak',
@@ -21661,19 +21558,15 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'morning_routine_60.subtitle': 'Praktis · berkelanjutan',
     'morning_routine_60.title': 'Rutinitas Pagi — minimal 60 menit',
     'morning_stack.description':
-        'Daftar ini membantu Anda mencatat suplemen yang sudah Anda konsumsi. Ini bukan rekomendasi; lewati yang tidak Anda konsumsi. Jumlahnya Anda isi sendiri.',
+        'Daftar ini membantu Anda mencatat suplemen yang sudah Anda konsumsi. Ini bukan rekomendasi; lewati yang tidak Anda konsumsi.',
     'morning_stack.duration': 'Sesuai rencana Anda sendiri',
-    'morning_stack.item.0.detail':
-        'Jika Anda mengonsumsinya, isi jumlah Anda sendiri',
+    'morning_stack.item.0.detail': 'Hanya jika Anda sudah mengonsumsinya',
     'morning_stack.item.0.name': 'Vitamin D3',
-    'morning_stack.item.1.detail':
-        'Jika Anda mengonsumsinya, isi jumlah Anda sendiri',
+    'morning_stack.item.1.detail': 'Hanya jika Anda sudah mengonsumsinya',
     'morning_stack.item.1.name': 'B-Kompleks',
-    'morning_stack.item.2.detail':
-        'Jika Anda mengonsumsinya, isi jumlah Anda sendiri',
+    'morning_stack.item.2.detail': 'Hanya jika Anda sudah mengonsumsinya',
     'morning_stack.item.2.name': 'Kreatin Monohidrat',
-    'morning_stack.item.3.detail':
-        'Jika Anda mengonsumsinya, isi jumlah Anda sendiri',
+    'morning_stack.item.3.detail': 'Hanya jika Anda sudah mengonsumsinya',
     'morning_stack.item.3.name': 'Rhodiola',
     'morning_stack.item.4.detail': 'Sebelum memulai, mengubah, atau berhenti',
     'morning_stack.item.4.name': 'Tanyakan kepada dokter atau apoteker',
@@ -21740,9 +21633,9 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'okr.subtitle': 'Google · John Doerr · siklus 3 bulan',
     'okr.title': 'OKR (Tujuan & Hasil Kunci)',
     'omega3.description':
-        'Templat ini membantu Anda mencatat suplemen yang sudah Anda konsumsi. Ini bukan rekomendasi untuk mulai mengonsumsinya. Jumlahnya Anda isi sendiri.',
+        'Templat ini membantu Anda mencatat suplemen yang sudah Anda konsumsi. Ini bukan rekomendasi untuk mulai mengonsumsinya.',
     'omega3.duration': 'Sesuai rencana Anda sendiri',
-    'omega3.item.0.detail': 'Jika Anda mengonsumsinya, isi jumlah Anda sendiri',
+    'omega3.item.0.detail': 'Hanya jika Anda sudah mengonsumsinya',
     'omega3.item.0.name': 'Omega-3 (EPA+DHA)',
     'omega3.item.1.detail': 'Sebelum memulai, mengubah, atau berhenti',
     'omega3.item.1.name': 'Tanyakan kepada dokter atau apoteker',
@@ -21869,15 +21762,9 @@ const Map<String, Map<String, String>> _catalogLocales = {
         'Stanford Huberman Lab: refleks desahan adalah mekanisme pelepasan stres alami sistem otonom. Alveoli paru terbuka kembali, CO2 dikeluarkan cepat. Metode pengurangan stres tercepat.',
     'physiological_sigh.subtitle': 'Huberman · kurangi stres dalam 30 detik',
     'physiological_sigh.title': 'Desahan Fisiologis',
-    'plant_based.citation.0.finding':
-        '76 studi (2,23M orang): pola makan berbasis tumbuhan yang SEHAT mengurangi risiko T2D 21%, CVD 15%, mortalitas 16%.',
     'plant_based.description':
         'Tanpa/minimal protein hewani. Polong, tahu, tempe, seitan, kacang sebagai protein utama. Tanyakan kepada dokter tentang B12, D3, dan omega-3.',
     'plant_based.duration': 'Gaya Hidup',
-    'plant_based.evidence.caveat':
-        'Manfaat khusus pada pola berbasis tumbuhan yang "sehat"; produk vegan olahan tidak memberikannya. Bukti observasional (risiko perancu).',
-    'plant_based.evidence.safety':
-        'Tanyakan kepada dokter tentang B12, vitamin D, omega-3, zat besi, dan seng. Pada penyakit ginjal kronis, makanan tinggi kalium membawa risiko hiperkalemia (asupan terencana, pengawasan dokter).',
     'plant_based.item.0.detail': 'Lentil, kacang arab, tahu, tempe, seitan',
     'plant_based.item.0.name': 'Protein',
     'plant_based.item.1.detail': 'Biji-bijian utuh, quinoa, ubi jalar',
@@ -21888,8 +21775,9 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'plant_based.item.3.name': 'Tanyakan kepada dokter atau apoteker',
     'plant_based.item.4.detail': 'Zat besi, seng, kalsium, yodium',
     'plant_based.item.4.name': 'Pantau',
-    'plant_based.rationale':
-        'Studi EPIC-Oxford: risiko diabetes tipe 2 30% lebih rendah, penyakit jantung 20% lebih rendah. Pola makan dengan jejak lingkungan terendah. Dengan protein terencana, tidak ada kekurangan.',
+    'plant_based.item.4.note':
+        'Tanyakan kepada dokter tentang B12, vitamin D, omega-3, zat besi, dan seng. Pada penyakit ginjal kronis, makanan tinggi kalium membawa risiko hiperkalemia (asupan terencana, pengawasan dokter).',
+    'plant_based.rationale': 'Pola makan dengan jejak lingkungan terendah.',
     'plant_based.subtitle': 'Vegan/vegetarian · etika + kesehatan',
     'plant_based.title': 'Berbasis Tumbuhan',
     'plant_variety_30.citation.0.finding':
@@ -21983,19 +21871,15 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'ppl_6day.subtitle': 'Mahir — pertumbuhan otot maksimal',
     'ppl_6day.title': 'PPL 6 Hari — Hipertrofi',
     'pre_workout.description':
-        'Daftar ini membantu Anda mencatat suplemen yang sudah Anda konsumsi. Ini bukan rekomendasi; lewati yang tidak Anda konsumsi. Jumlahnya Anda isi sendiri.',
+        'Daftar ini membantu Anda mencatat suplemen yang sudah Anda konsumsi. Ini bukan rekomendasi; lewati yang tidak Anda konsumsi.',
     'pre_workout.duration': 'Sesuai rencana Anda sendiri',
-    'pre_workout.item.0.detail':
-        'Jika Anda mengonsumsinya, isi jumlah Anda sendiri',
+    'pre_workout.item.0.detail': 'Hanya jika Anda sudah mengonsumsinya',
     'pre_workout.item.0.name': 'Kafein',
-    'pre_workout.item.1.detail':
-        'Jika Anda mengonsumsinya, isi jumlah Anda sendiri',
+    'pre_workout.item.1.detail': 'Hanya jika Anda sudah mengonsumsinya',
     'pre_workout.item.1.name': 'Beta-Alanin',
-    'pre_workout.item.2.detail':
-        'Jika Anda mengonsumsinya, isi jumlah Anda sendiri',
+    'pre_workout.item.2.detail': 'Hanya jika Anda sudah mengonsumsinya',
     'pre_workout.item.2.name': 'Sitrulin Malat',
-    'pre_workout.item.3.detail':
-        'Jika Anda mengonsumsinya, isi jumlah Anda sendiri',
+    'pre_workout.item.3.detail': 'Hanya jika Anda sudah mengonsumsinya',
     'pre_workout.item.3.name': 'Kreatin',
     'pre_workout.item.4.detail': 'Sebelum memulai, mengubah, atau berhenti',
     'pre_workout.item.4.name': 'Tanyakan kepada dokter atau apoteker',
@@ -22006,10 +21890,9 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'pre_workout.subtitle': 'Untuk yang sudah Anda konsumsi',
     'pre_workout.title': 'Suplemen Hari Latihan Saya',
     'prebiotic_fiber.description':
-        'Templat ini membantu Anda mencatat suplemen yang sudah Anda konsumsi. Ini bukan rekomendasi untuk mulai mengonsumsinya. Jumlahnya Anda isi sendiri.',
+        'Templat ini membantu Anda mencatat suplemen yang sudah Anda konsumsi. Ini bukan rekomendasi untuk mulai mengonsumsinya.',
     'prebiotic_fiber.duration': 'Sesuai rencana Anda sendiri',
-    'prebiotic_fiber.item.0.detail':
-        'Jika Anda mengonsumsinya, isi jumlah Anda sendiri',
+    'prebiotic_fiber.item.0.detail': 'Hanya jika Anda sudah mengonsumsinya',
     'prebiotic_fiber.item.0.name': 'Serat prebiotik',
     'prebiotic_fiber.item.1.detail': 'Sebelum memulai, mengubah, atau berhenti',
     'prebiotic_fiber.item.1.name': 'Tanyakan kepada dokter atau apoteker',
@@ -22483,19 +22366,19 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'urge_surfing.subtitle': 'Amati dorongan seperti gelombang',
     'urge_surfing.title': 'Urge Surfing — Kesadaran Dorongan',
     'vegan.description':
-        'Daftar ini membantu Anda mencatat suplemen yang sudah Anda konsumsi. Ini bukan rekomendasi; lewati yang tidak Anda konsumsi. Jumlahnya Anda isi sendiri.',
+        'Daftar ini membantu Anda mencatat suplemen yang sudah Anda konsumsi. Ini bukan rekomendasi; lewati yang tidak Anda konsumsi.',
     'vegan.duration': 'Sesuai rencana Anda sendiri',
-    'vegan.item.0.detail': 'Jika Anda mengonsumsinya, isi jumlah Anda sendiri',
+    'vegan.item.0.detail': 'Hanya jika Anda sudah mengonsumsinya',
     'vegan.item.0.name': 'B12 (Metilkobalamin)',
-    'vegan.item.1.detail': 'Jika Anda mengonsumsinya, isi jumlah Anda sendiri',
+    'vegan.item.1.detail': 'Hanya jika Anda sudah mengonsumsinya',
     'vegan.item.1.name': 'D3 (dari lumut kerak)',
-    'vegan.item.2.detail': 'Jika Anda mengonsumsinya, isi jumlah Anda sendiri',
+    'vegan.item.2.detail': 'Hanya jika Anda sudah mengonsumsinya',
     'vegan.item.2.name': 'Omega-3 Alga',
-    'vegan.item.3.detail': 'Jika Anda mengonsumsinya, isi jumlah Anda sendiri',
+    'vegan.item.3.detail': 'Hanya jika Anda sudah mengonsumsinya',
     'vegan.item.3.name': 'Zat Besi',
-    'vegan.item.4.detail': 'Jika Anda mengonsumsinya, isi jumlah Anda sendiri',
+    'vegan.item.4.detail': 'Hanya jika Anda sudah mengonsumsinya',
     'vegan.item.4.name': 'Seng',
-    'vegan.item.5.detail': 'Jika Anda mengonsumsinya, isi jumlah Anda sendiri',
+    'vegan.item.5.detail': 'Hanya jika Anda sudah mengonsumsinya',
     'vegan.item.5.name': 'Yodium',
     'vegan.item.6.detail': 'Sebelum memulai, mengubah, atau berhenti',
     'vegan.item.6.name': 'Tanyakan kepada dokter atau apoteker',
@@ -22525,10 +22408,9 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'vipassana.subtitle': 'S.N. Goenka · 45 menit × dua kali sehari',
     'vipassana.title': 'Vipassana — Tradisional',
     'vitamin_d3.description':
-        'Templat ini membantu Anda mencatat suplemen yang sudah Anda konsumsi. Ini bukan rekomendasi untuk mulai mengonsumsinya. Jumlahnya Anda isi sendiri.',
+        'Templat ini membantu Anda mencatat suplemen yang sudah Anda konsumsi. Ini bukan rekomendasi untuk mulai mengonsumsinya.',
     'vitamin_d3.duration': 'Sesuai rencana Anda sendiri',
-    'vitamin_d3.item.0.detail':
-        'Jika Anda mengonsumsinya, isi jumlah Anda sendiri',
+    'vitamin_d3.item.0.detail': 'Hanya jika Anda sudah mengonsumsinya',
     'vitamin_d3.item.0.name': 'Vitamin D3',
     'vitamin_d3.item.1.detail': 'Sebelum memulai, mengubah, atau berhenti',
     'vitamin_d3.item.1.name': 'Tanyakan kepada dokter atau apoteker',
@@ -23171,7 +23053,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'carnivore.item.0.name': 'Dozwolone',
     'carnivore.item.1.detail': 'Jeśli tolerowany: ser, masło, kwaśna śmietana',
     'carnivore.item.1.name': 'Nabiał',
-    'carnivore.item.2.detail': 'Dużo sodu + elektrolity',
+    'carnivore.item.2.detail': 'Według własnych przyzwyczajeń',
     'carnivore.item.2.name': 'Sól + woda',
     'carnivore.item.3.detail': 'Zboża, strączki, warzywa, owoce, cukier',
     'carnivore.item.3.name': 'Zabronione',
@@ -23598,15 +23480,15 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'evening_routine_45.subtitle': 'Higiena snu według Matta Walkera',
     'evening_routine_45.title': 'Wieczorna rutyna — przygotowanie do snu',
     'evening_stack.description':
-        'Ta lista pomaga notować suplementy, które już przyjmujesz. Nie jest zaleceniem; pomiń te, których nie przyjmujesz. Ilość wpisujesz samodzielnie.',
+        'Ta lista pomaga notować suplementy, które już przyjmujesz. Nie jest zaleceniem; pomiń te, których nie przyjmujesz.',
     'evening_stack.duration': 'Według własnego planu',
-    'evening_stack.item.0.detail': 'Jeśli to przyjmujesz, wpisz własną ilość',
+    'evening_stack.item.0.detail': 'Tylko jeśli już to przyjmujesz',
     'evening_stack.item.0.name': 'Glicynian magnezu',
-    'evening_stack.item.1.detail': 'Jeśli to przyjmujesz, wpisz własną ilość',
+    'evening_stack.item.1.detail': 'Tylko jeśli już to przyjmujesz',
     'evening_stack.item.1.name': 'Glicyna',
-    'evening_stack.item.2.detail': 'Jeśli to przyjmujesz, wpisz własną ilość',
+    'evening_stack.item.2.detail': 'Tylko jeśli już to przyjmujesz',
     'evening_stack.item.2.name': 'Ashwagandha',
-    'evening_stack.item.3.detail': 'Jeśli to przyjmujesz, wpisz własną ilość',
+    'evening_stack.item.3.detail': 'Tylko jeśli już to przyjmujesz',
     'evening_stack.item.3.name': 'L-teanina',
     'evening_stack.item.4.detail':
         'Zanim zaczniesz, coś zmienisz lub przestaniesz',
@@ -23753,13 +23635,13 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'flowmodoro.subtitle': 'Mihaly Csikszentmihalyi · elastycznie',
     'flowmodoro.title': 'Flowmodoro — ochrona stanu flow',
     'foundational.description':
-        'Ta lista pomaga notować suplementy, które już przyjmujesz. Nie jest zaleceniem; pomiń te, których nie przyjmujesz. Ilość wpisujesz samodzielnie.',
+        'Ta lista pomaga notować suplementy, które już przyjmujesz. Nie jest zaleceniem; pomiń te, których nie przyjmujesz.',
     'foundational.duration': 'Według własnego planu',
-    'foundational.item.0.detail': 'Jeśli to przyjmujesz, wpisz własną ilość',
+    'foundational.item.0.detail': 'Tylko jeśli już to przyjmujesz',
     'foundational.item.0.name': 'Witamina D3',
-    'foundational.item.1.detail': 'Jeśli to przyjmujesz, wpisz własną ilość',
+    'foundational.item.1.detail': 'Tylko jeśli już to przyjmujesz',
     'foundational.item.1.name': 'Glicynian magnezu',
-    'foundational.item.2.detail': 'Jeśli to przyjmujesz, wpisz własną ilość',
+    'foundational.item.2.detail': 'Tylko jeśli już to przyjmujesz',
     'foundational.item.2.name': 'Omega-3 (EPA+DHA)',
     'foundational.item.3.detail':
         'Zanim zaczniesz, coś zmienisz lub przestaniesz',
@@ -23900,10 +23782,8 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'keto.citation.0.finding':
         'VLCKD przez co najmniej 12 miesięcy: nieco większa utrata masy niż przy diecie niskotłuszczowej (−0,91 kg) + spadek TG i wzrost HDL; ALE wzrosło również LDL (+0,12 mmol/L).',
     'keto.citation.1.finding':
-        'W cukrzycy typu 2 HbA1c −0,29%, TG −18 mg/dL; wzrost LDL nie był istotny. Dla większości wyników jakość dowodów jest niska lub bardzo niska.',
-    'keto.citation.2.finding':
         '609 osób: po 12 miesiącach NIE BYŁO różnicy masy między dietą niskowęglowodanową a niskotłuszczową; <10% uczestników utrzymało kryterium keto.',
-    'keto.citation.3.finding':
+    'keto.citation.2.finding':
         'U zdrowych młodych kobiet ketogeniczna dieta LCHF istotnie zwiększała cholesterol LDL (szkodliwy profil lipidowy).',
     'keto.description':
         'Węglowodany <50 g/dzień → wyczerpanie glukozy → organizm korzysta z ketonów. Tłuszcz 70%, białko 25%, węglowodany 5%. W pierwszych 2 tygodniach możliwa „grypa ketonowa”.',
@@ -23923,7 +23803,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'keto.item.4.detail': 'Cukier, pieczywo, makaron, owoce',
     'keto.item.4.name': 'Zabronione',
     'keto.rationale':
-        'Dowody kliniczne: padaczka, PCOS, kontrola cukrzycy typu 2. Szybka utrata wody + tłumienie apetytu. Niska trwałość w długim okresie (50% rezygnuje rocznie). Wyniki siłowe mogą spaść.',
+        'Szybka utrata wody + tłumienie apetytu. Niska trwałość w długim okresie (50% rezygnuje rocznie). Wyniki siłowe mogą spaść.',
     'keto.subtitle': 'Poniżej 50 g węglowodanów · ketoza · szybka utrata masy',
     'keto.title': 'Dieta ketogeniczna',
     'lean_fire.citation.0.finding':
@@ -24002,9 +23882,9 @@ const Map<String, Map<String, String>> _catalogLocales = {
         'Regeneracja uwzględniająca cykl · urządzenie do noszenia',
     'luteal_hrv_rest.title': 'Odpoczynek w fazie lutealnej według HRV',
     'magnesium.description':
-        'Ten szablon pomaga notować suplement, który już przyjmujesz. Nie jest zaleceniem, aby zacząć go przyjmować. Ilość wpisujesz samodzielnie.',
+        'Ten szablon pomaga notować suplement, który już przyjmujesz. Nie jest zaleceniem, aby zacząć go przyjmować.',
     'magnesium.duration': 'Według własnego planu',
-    'magnesium.item.0.detail': 'Jeśli to przyjmujesz, wpisz własną ilość',
+    'magnesium.item.0.detail': 'Tylko jeśli już to przyjmujesz',
     'magnesium.item.0.name': 'Magnez',
     'magnesium.item.1.detail': 'Zanim zaczniesz, coś zmienisz lub przestaniesz',
     'magnesium.item.1.name': 'Zapytaj lekarza lub farmaceutę',
@@ -24196,7 +24076,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'morning_routine_60.item.1.detail':
         '10 min na zewnątrz (schemat Hubermana)',
     'morning_routine_60.item.1.name': '06:35 Światło słoneczne',
-    'morning_routine_60.item.2.detail': 'Opcjonalnie sód i cytryna',
+    'morning_routine_60.item.2.detail': 'Cytryna opcjonalnie',
     'morning_routine_60.item.2.name': '06:45 1 szklanka wody',
     'morning_routine_60.item.3.detail': '15 min jogi/spaceru/mobilności',
     'morning_routine_60.item.3.name': '06:50 Ruch',
@@ -24211,15 +24091,15 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'morning_routine_60.subtitle': 'Praktycznie · do utrzymania',
     'morning_routine_60.title': 'Poranna rutyna — minimum w 60 min',
     'morning_stack.description':
-        'Ta lista pomaga notować suplementy, które już przyjmujesz. Nie jest zaleceniem; pomiń te, których nie przyjmujesz. Ilość wpisujesz samodzielnie.',
+        'Ta lista pomaga notować suplementy, które już przyjmujesz. Nie jest zaleceniem; pomiń te, których nie przyjmujesz.',
     'morning_stack.duration': 'Według własnego planu',
-    'morning_stack.item.0.detail': 'Jeśli to przyjmujesz, wpisz własną ilość',
+    'morning_stack.item.0.detail': 'Tylko jeśli już to przyjmujesz',
     'morning_stack.item.0.name': 'Witamina D3',
-    'morning_stack.item.1.detail': 'Jeśli to przyjmujesz, wpisz własną ilość',
+    'morning_stack.item.1.detail': 'Tylko jeśli już to przyjmujesz',
     'morning_stack.item.1.name': 'Kompleks witamin B',
-    'morning_stack.item.2.detail': 'Jeśli to przyjmujesz, wpisz własną ilość',
+    'morning_stack.item.2.detail': 'Tylko jeśli już to przyjmujesz',
     'morning_stack.item.2.name': 'Monohydrat kreatyny',
-    'morning_stack.item.3.detail': 'Jeśli to przyjmujesz, wpisz własną ilość',
+    'morning_stack.item.3.detail': 'Tylko jeśli już to przyjmujesz',
     'morning_stack.item.3.name': 'Różeniec górski',
     'morning_stack.item.4.detail':
         'Zanim zaczniesz, coś zmienisz lub przestaniesz',
@@ -24288,9 +24168,9 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'okr.subtitle': 'Google · John Doerr · cykl 3-miesięczny',
     'okr.title': 'OKR (cele i kluczowe rezultaty)',
     'omega3.description':
-        'Ten szablon pomaga notować suplement, który już przyjmujesz. Nie jest zaleceniem, aby zacząć go przyjmować. Ilość wpisujesz samodzielnie.',
+        'Ten szablon pomaga notować suplement, który już przyjmujesz. Nie jest zaleceniem, aby zacząć go przyjmować.',
     'omega3.duration': 'Według własnego planu',
-    'omega3.item.0.detail': 'Jeśli to przyjmujesz, wpisz własną ilość',
+    'omega3.item.0.detail': 'Tylko jeśli już to przyjmujesz',
     'omega3.item.0.name': 'Omega-3 (EPA+DHA)',
     'omega3.item.1.detail': 'Zanim zaczniesz, coś zmienisz lub przestaniesz',
     'omega3.item.1.name': 'Zapytaj lekarza lub farmaceutę',
@@ -24418,15 +24298,9 @@ const Map<String, Map<String, String>> _catalogLocales = {
         'Stanford Huberman Lab: odruch westchnienia jest naturalnym sposobem uwalniania stresu przez układ autonomiczny. Pęcherzyki płucne otwierają się ponownie, CO2 szybko się wydala. Najszybsza metoda ograniczania stresu.',
     'physiological_sigh.subtitle': 'Huberman · mniej stresu w 30 sekund',
     'physiological_sigh.title': 'Fizjologiczne westchnienie',
-    'plant_based.citation.0.finding':
-        '76 badań (2,23 mln osób): ZDROWA dieta roślinna obniżała ryzyko cukrzycy typu 2 o 21%, chorób sercowo-naczyniowych o 15%, a śmiertelność o 16%.',
     'plant_based.description':
         'Brak lub minimum białka zwierzęcego. Główne źródła białka: rośliny strączkowe, tofu, tempeh, seitan i orzechy. Zapytaj lekarza o B12, D3 i omega-3.',
     'plant_based.duration': 'Styl życia',
-    'plant_based.evidence.caveat':
-        'Korzyść dotyczy „zdrowego” wzorca roślinnego; przetworzone produkty wegańskie jej nie zapewniają. Dowody są obserwacyjne (ryzyko czynników zakłócających).',
-    'plant_based.evidence.safety':
-        'Zapytaj lekarza o B12, witaminę D, omega-3, żelazo i cynk. W przewlekłej chorobie nerek produkty bogate w potas niosą ryzyko hiperkaliemii (zaplanowane spożycie, nadzór lekarza).',
     'plant_based.item.0.detail': 'Soczewica, ciecierzyca, tofu, tempeh, seitan',
     'plant_based.item.0.name': 'Białko',
     'plant_based.item.1.detail': 'Pełne ziarna, komosa ryżowa, bataty',
@@ -24437,8 +24311,9 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'plant_based.item.3.name': 'Zapytaj lekarza lub farmaceutę',
     'plant_based.item.4.detail': 'Żelazo, cynk, wapń, jod',
     'plant_based.item.4.name': 'Kontroluj',
-    'plant_based.rationale':
-        'Badanie EPIC-Oxford: ryzyko cukrzycy typu 2 niższe o 30%, chorób serca o 20%. Dieta o najniższym śladzie środowiskowym. Przy zaplanowanym białku bez niedoborów.',
+    'plant_based.item.4.note':
+        'Zapytaj lekarza o B12, witaminę D, omega-3, żelazo i cynk. W przewlekłej chorobie nerek produkty bogate w potas niosą ryzyko hiperkaliemii (zaplanowane spożycie, nadzór lekarza).',
+    'plant_based.rationale': 'Dieta o najniższym śladzie środowiskowym.',
     'plant_based.subtitle': 'Wegańska/wegetariańska · etyka i zdrowie',
     'plant_based.title': 'Dieta roślinna',
     'plant_variety_30.citation.0.finding':
@@ -24533,15 +24408,15 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'ppl_6day.subtitle': 'Poziom zaawansowany · maksymalny wzrost mięśni',
     'ppl_6day.title': 'PPL 6 dni — hipertrofia',
     'pre_workout.description':
-        'Ta lista pomaga notować suplementy, które już przyjmujesz. Nie jest zaleceniem; pomiń te, których nie przyjmujesz. Ilość wpisujesz samodzielnie.',
+        'Ta lista pomaga notować suplementy, które już przyjmujesz. Nie jest zaleceniem; pomiń te, których nie przyjmujesz.',
     'pre_workout.duration': 'Według własnego planu',
-    'pre_workout.item.0.detail': 'Jeśli to przyjmujesz, wpisz własną ilość',
+    'pre_workout.item.0.detail': 'Tylko jeśli już to przyjmujesz',
     'pre_workout.item.0.name': 'Kofeina',
-    'pre_workout.item.1.detail': 'Jeśli to przyjmujesz, wpisz własną ilość',
+    'pre_workout.item.1.detail': 'Tylko jeśli już to przyjmujesz',
     'pre_workout.item.1.name': 'Beta-alanina',
-    'pre_workout.item.2.detail': 'Jeśli to przyjmujesz, wpisz własną ilość',
+    'pre_workout.item.2.detail': 'Tylko jeśli już to przyjmujesz',
     'pre_workout.item.2.name': 'Jabłczan cytruliny',
-    'pre_workout.item.3.detail': 'Jeśli to przyjmujesz, wpisz własną ilość',
+    'pre_workout.item.3.detail': 'Tylko jeśli już to przyjmujesz',
     'pre_workout.item.3.name': 'Kreatyna',
     'pre_workout.item.4.detail':
         'Zanim zaczniesz, coś zmienisz lub przestaniesz',
@@ -24553,9 +24428,9 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'pre_workout.subtitle': 'Dla tego, co już przyjmujesz',
     'pre_workout.title': 'Moje suplementy w dni treningowe',
     'prebiotic_fiber.description':
-        'Ten szablon pomaga notować suplement, który już przyjmujesz. Nie jest zaleceniem, aby zacząć go przyjmować. Ilość wpisujesz samodzielnie.',
+        'Ten szablon pomaga notować suplement, który już przyjmujesz. Nie jest zaleceniem, aby zacząć go przyjmować.',
     'prebiotic_fiber.duration': 'Według własnego planu',
-    'prebiotic_fiber.item.0.detail': 'Jeśli to przyjmujesz, wpisz własną ilość',
+    'prebiotic_fiber.item.0.detail': 'Tylko jeśli już to przyjmujesz',
     'prebiotic_fiber.item.0.name': 'Błonnik prebiotyczny',
     'prebiotic_fiber.item.1.detail':
         'Zanim zaczniesz, coś zmienisz lub przestaniesz',
@@ -25033,19 +24908,19 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'urge_surfing.subtitle': 'Obserwuj pragnienie jak falę',
     'urge_surfing.title': 'Urge Surfing — świadomość głodu',
     'vegan.description':
-        'Ta lista pomaga notować suplementy, które już przyjmujesz. Nie jest zaleceniem; pomiń te, których nie przyjmujesz. Ilość wpisujesz samodzielnie.',
+        'Ta lista pomaga notować suplementy, które już przyjmujesz. Nie jest zaleceniem; pomiń te, których nie przyjmujesz.',
     'vegan.duration': 'Według własnego planu',
-    'vegan.item.0.detail': 'Jeśli to przyjmujesz, wpisz własną ilość',
+    'vegan.item.0.detail': 'Tylko jeśli już to przyjmujesz',
     'vegan.item.0.name': 'B12 (metylokobalamina)',
-    'vegan.item.1.detail': 'Jeśli to przyjmujesz, wpisz własną ilość',
+    'vegan.item.1.detail': 'Tylko jeśli już to przyjmujesz',
     'vegan.item.1.name': 'D3 (z porostów)',
-    'vegan.item.2.detail': 'Jeśli to przyjmujesz, wpisz własną ilość',
+    'vegan.item.2.detail': 'Tylko jeśli już to przyjmujesz',
     'vegan.item.2.name': 'Omega-3 z alg',
-    'vegan.item.3.detail': 'Jeśli to przyjmujesz, wpisz własną ilość',
+    'vegan.item.3.detail': 'Tylko jeśli już to przyjmujesz',
     'vegan.item.3.name': 'Żelazo',
-    'vegan.item.4.detail': 'Jeśli to przyjmujesz, wpisz własną ilość',
+    'vegan.item.4.detail': 'Tylko jeśli już to przyjmujesz',
     'vegan.item.4.name': 'Cynk',
-    'vegan.item.5.detail': 'Jeśli to przyjmujesz, wpisz własną ilość',
+    'vegan.item.5.detail': 'Tylko jeśli już to przyjmujesz',
     'vegan.item.5.name': 'Jod',
     'vegan.item.6.detail': 'Zanim zaczniesz, coś zmienisz lub przestaniesz',
     'vegan.item.6.name': 'Zapytaj lekarza lub farmaceutę',
@@ -25075,9 +24950,9 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'vipassana.subtitle': 'S.N. Goenka · 45 min × dwa razy dziennie',
     'vipassana.title': 'Vipassana — tradycyjna',
     'vitamin_d3.description':
-        'Ten szablon pomaga notować suplement, który już przyjmujesz. Nie jest zaleceniem, aby zacząć go przyjmować. Ilość wpisujesz samodzielnie.',
+        'Ten szablon pomaga notować suplement, który już przyjmujesz. Nie jest zaleceniem, aby zacząć go przyjmować.',
     'vitamin_d3.duration': 'Według własnego planu',
-    'vitamin_d3.item.0.detail': 'Jeśli to przyjmujesz, wpisz własną ilość',
+    'vitamin_d3.item.0.detail': 'Tylko jeśli już to przyjmujesz',
     'vitamin_d3.item.0.name': 'Witamina D3',
     'vitamin_d3.item.1.detail':
         'Zanim zaczniesz, coś zmienisz lub przestaniesz',
@@ -25716,7 +25591,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'carnivore.item.0.name': 'अनुमत',
     'carnivore.item.1.detail': 'सहन हो तो चीज़, मक्खन, खट्टी क्रीम',
     'carnivore.item.1.name': 'डेयरी',
-    'carnivore.item.2.detail': 'अधिक सोडियम + इलेक्ट्रोलाइट',
+    'carnivore.item.2.detail': 'अपनी आदत के अनुसार',
     'carnivore.item.2.name': 'नमक + पानी',
     'carnivore.item.3.detail': 'अनाज, दालें, सब्ज़ियाँ, फल, चीनी',
     'carnivore.item.3.name': 'निषिद्ध',
@@ -26130,15 +26005,15 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'evening_routine_45.subtitle': 'Matt Walker के स्वस्थ नींद के तरीके',
     'evening_routine_45.title': 'शाम की दिनचर्या — नींद की तैयारी',
     'evening_stack.description':
-        'यह सूची उन सप्लीमेंट का रिकॉर्ड रखने के लिए है जो आप पहले से लेते हैं। यह कोई सिफ़ारिश नहीं है; जो नहीं लेते, उसे छोड़ दें। मात्रा आप ख़ुद लिखते हैं।',
+        'यह सूची उन सप्लीमेंट का रिकॉर्ड रखने के लिए है जो आप पहले से लेते हैं। यह कोई सिफ़ारिश नहीं है; जो नहीं लेते, उसे छोड़ दें।',
     'evening_stack.duration': 'अपनी योजना के अनुसार',
-    'evening_stack.item.0.detail': 'अगर लेते हैं, तो अपनी मात्रा लिखें',
+    'evening_stack.item.0.detail': 'केवल अगर आप इसे पहले से लेते हैं',
     'evening_stack.item.0.name': 'मैग्नीशियम ग्लाइसिनेट',
-    'evening_stack.item.1.detail': 'अगर लेते हैं, तो अपनी मात्रा लिखें',
+    'evening_stack.item.1.detail': 'केवल अगर आप इसे पहले से लेते हैं',
     'evening_stack.item.1.name': 'ग्लाइसिन',
-    'evening_stack.item.2.detail': 'अगर लेते हैं, तो अपनी मात्रा लिखें',
+    'evening_stack.item.2.detail': 'केवल अगर आप इसे पहले से लेते हैं',
     'evening_stack.item.2.name': 'अश्वगंधा',
-    'evening_stack.item.3.detail': 'अगर लेते हैं, तो अपनी मात्रा लिखें',
+    'evening_stack.item.3.detail': 'केवल अगर आप इसे पहले से लेते हैं',
     'evening_stack.item.3.name': 'L-थिएनिन',
     'evening_stack.item.4.detail': 'शुरू करने, बदलने या बंद करने से पहले',
     'evening_stack.item.4.name': 'डॉक्टर या फ़ार्मासिस्ट से पूछें',
@@ -26281,13 +26156,13 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'flowmodoro.subtitle': 'Mihaly Csikszentmihalyi · लचीला',
     'flowmodoro.title': 'Flowmodoro — प्रवाह बनाए रखें',
     'foundational.description':
-        'यह सूची उन सप्लीमेंट का रिकॉर्ड रखने के लिए है जो आप पहले से लेते हैं। यह कोई सिफ़ारिश नहीं है; जो नहीं लेते, उसे छोड़ दें। मात्रा आप ख़ुद लिखते हैं।',
+        'यह सूची उन सप्लीमेंट का रिकॉर्ड रखने के लिए है जो आप पहले से लेते हैं। यह कोई सिफ़ारिश नहीं है; जो नहीं लेते, उसे छोड़ दें।',
     'foundational.duration': 'अपनी योजना के अनुसार',
-    'foundational.item.0.detail': 'अगर लेते हैं, तो अपनी मात्रा लिखें',
+    'foundational.item.0.detail': 'केवल अगर आप इसे पहले से लेते हैं',
     'foundational.item.0.name': 'विटामिन D3',
-    'foundational.item.1.detail': 'अगर लेते हैं, तो अपनी मात्रा लिखें',
+    'foundational.item.1.detail': 'केवल अगर आप इसे पहले से लेते हैं',
     'foundational.item.1.name': 'मैग्नीशियम ग्लाइसिनेट',
-    'foundational.item.2.detail': 'अगर लेते हैं, तो अपनी मात्रा लिखें',
+    'foundational.item.2.detail': 'केवल अगर आप इसे पहले से लेते हैं',
     'foundational.item.2.name': 'ओमेगा-3 (EPA+DHA)',
     'foundational.item.3.detail': 'शुरू करने, बदलने या बंद करने से पहले',
     'foundational.item.3.name': 'डॉक्टर या फ़ार्मासिस्ट से पूछें',
@@ -26420,10 +26295,8 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'keto.citation.0.finding':
         '12 या अधिक महीने VLCKD: कम वसा से थोड़ा अधिक वज़न घटा (-0.91 kg) + TG कम/HDL अधिक; लेकिन LDL भी बढ़ा (+0.12 mmol/L)।',
     'keto.citation.1.finding':
-        'टाइप-2 मधुमेह में HbA1c -0.29%, TG -18 mg/dL; LDL की वृद्धि महत्वपूर्ण नहीं थी। अधिकतर परिणामों के साक्ष्य कम/बहुत कम गुणवत्ता के हैं।',
-    'keto.citation.2.finding':
         '609 लोग: 12 महीने में कम कार्बोहाइड्रेट और कम वसा में वज़न का अंतर नहीं; <10% प्रतिभागी कीटो मानदंड निभा सके।',
-    'keto.citation.3.finding':
+    'keto.citation.2.finding':
         'स्वस्थ युवा महिलाओं में कीटोजेनिक LCHF आहार ने LDL कोलेस्ट्रॉल महत्वपूर्ण रूप से बढ़ाया (हानिकारक लिपिड प्रोफ़ाइल)।',
     'keto.description':
         'कार्बोहाइड्रेट <50 g/दिन → ग्लूकोज़ घटता है → शरीर कीटोन इस्तेमाल करता है। वसा 70%, प्रोटीन 25%, कार्बोहाइड्रेट 5%। पहले 2 सप्ताह "कीटो फ़्लू" संभव।',
@@ -26443,7 +26316,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'keto.item.4.detail': 'चीनी, ब्रेड, पास्ता, फल',
     'keto.item.4.name': 'निषिद्ध',
     'keto.rationale':
-        'चिकित्सकीय साक्ष्य: मिर्गी, PCOS, टाइप 2 मधुमेह प्रबंधन। पानी का तेज़ नुकसान + भूख कम। लंबे समय में निभाना कम (सालाना 50% छोड़ते हैं)। भारोत्तोलन प्रदर्शन घट सकता है।',
+        'पानी का तेज़ नुकसान + भूख कम। लंबे समय में निभाना कम (सालाना 50% छोड़ते हैं)। भारोत्तोलन प्रदर्शन घट सकता है।',
     'keto.subtitle': '<50g कार्बोहाइड्रेट · कीटोसिस · तेज़ कमी',
     'keto.title': 'कीटोजेनिक आहार',
     'lean_fire.citation.0.finding':
@@ -26519,9 +26392,9 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'luteal_hrv_rest.subtitle': 'चक्र के अनुसार रिकवरी · पहनने योग्य डिवाइस',
     'luteal_hrv_rest.title': 'ल्यूटियल चरण में HRV के अनुसार आराम',
     'magnesium.description':
-        'यह टेम्पलेट उस सप्लीमेंट का रिकॉर्ड रखने के लिए है जो आप पहले से लेते हैं। यह इसे शुरू करने की सिफ़ारिश नहीं है। मात्रा आप ख़ुद लिखते हैं।',
+        'यह टेम्पलेट उस सप्लीमेंट का रिकॉर्ड रखने के लिए है जो आप पहले से लेते हैं। यह इसे शुरू करने की सिफ़ारिश नहीं है।',
     'magnesium.duration': 'अपनी योजना के अनुसार',
-    'magnesium.item.0.detail': 'अगर लेते हैं, तो अपनी मात्रा लिखें',
+    'magnesium.item.0.detail': 'केवल अगर आप इसे पहले से लेते हैं',
     'magnesium.item.0.name': 'मैग्नीशियम',
     'magnesium.item.1.detail': 'शुरू करने, बदलने या बंद करने से पहले',
     'magnesium.item.1.name': 'डॉक्टर या फ़ार्मासिस्ट से पूछें',
@@ -26711,7 +26584,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'morning_routine_60.item.0.name': '06:30 जागें',
     'morning_routine_60.item.1.detail': '10 मिनट बाहर (Huberman प्रोटोकॉल)',
     'morning_routine_60.item.1.name': '06:35 धूप',
-    'morning_routine_60.item.2.detail': 'वैकल्पिक सोडियम + नींबू',
+    'morning_routine_60.item.2.detail': 'नींबू वैकल्पिक',
     'morning_routine_60.item.2.name': '06:45 1 गिलास पानी',
     'morning_routine_60.item.3.detail': '15 मिनट योग/टहलना/गतिशीलता',
     'morning_routine_60.item.3.name': '06:50 चलना-फिरना',
@@ -26726,15 +26599,15 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'morning_routine_60.subtitle': 'व्यावहारिक · लंबे समय तक अपनाने योग्य',
     'morning_routine_60.title': 'सुबह की दिनचर्या — न्यूनतम 60 मिनट',
     'morning_stack.description':
-        'यह सूची उन सप्लीमेंट का रिकॉर्ड रखने के लिए है जो आप पहले से लेते हैं। यह कोई सिफ़ारिश नहीं है; जो नहीं लेते, उसे छोड़ दें। मात्रा आप ख़ुद लिखते हैं।',
+        'यह सूची उन सप्लीमेंट का रिकॉर्ड रखने के लिए है जो आप पहले से लेते हैं। यह कोई सिफ़ारिश नहीं है; जो नहीं लेते, उसे छोड़ दें।',
     'morning_stack.duration': 'अपनी योजना के अनुसार',
-    'morning_stack.item.0.detail': 'अगर लेते हैं, तो अपनी मात्रा लिखें',
+    'morning_stack.item.0.detail': 'केवल अगर आप इसे पहले से लेते हैं',
     'morning_stack.item.0.name': 'विटामिन D3',
-    'morning_stack.item.1.detail': 'अगर लेते हैं, तो अपनी मात्रा लिखें',
+    'morning_stack.item.1.detail': 'केवल अगर आप इसे पहले से लेते हैं',
     'morning_stack.item.1.name': 'B-कॉम्प्लेक्स',
-    'morning_stack.item.2.detail': 'अगर लेते हैं, तो अपनी मात्रा लिखें',
+    'morning_stack.item.2.detail': 'केवल अगर आप इसे पहले से लेते हैं',
     'morning_stack.item.2.name': 'क्रिएटिन मोनोहाइड्रेट',
-    'morning_stack.item.3.detail': 'अगर लेते हैं, तो अपनी मात्रा लिखें',
+    'morning_stack.item.3.detail': 'केवल अगर आप इसे पहले से लेते हैं',
     'morning_stack.item.3.name': 'रोडियोला',
     'morning_stack.item.4.detail': 'शुरू करने, बदलने या बंद करने से पहले',
     'morning_stack.item.4.name': 'डॉक्टर या फ़ार्मासिस्ट से पूछें',
@@ -26801,9 +26674,9 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'okr.subtitle': 'Google · John Doerr · 3 महीने का चक्र',
     'okr.title': 'OKR (उद्देश्य और प्रमुख परिणाम)',
     'omega3.description':
-        'यह टेम्पलेट उस सप्लीमेंट का रिकॉर्ड रखने के लिए है जो आप पहले से लेते हैं। यह इसे शुरू करने की सिफ़ारिश नहीं है। मात्रा आप ख़ुद लिखते हैं।',
+        'यह टेम्पलेट उस सप्लीमेंट का रिकॉर्ड रखने के लिए है जो आप पहले से लेते हैं। यह इसे शुरू करने की सिफ़ारिश नहीं है।',
     'omega3.duration': 'अपनी योजना के अनुसार',
-    'omega3.item.0.detail': 'अगर लेते हैं, तो अपनी मात्रा लिखें',
+    'omega3.item.0.detail': 'केवल अगर आप इसे पहले से लेते हैं',
     'omega3.item.0.name': 'ओमेगा-3 (EPA+DHA)',
     'omega3.item.1.detail': 'शुरू करने, बदलने या बंद करने से पहले',
     'omega3.item.1.name': 'डॉक्टर या फ़ार्मासिस्ट से पूछें',
@@ -26927,15 +26800,9 @@ const Map<String, Map<String, String>> _catalogLocales = {
         'Stanford Huberman Lab: आह का प्रतिवर्त स्वायत्त तंत्र का प्राकृतिक तनाव-मुक्ति तंत्र है। फेफड़ों की वायुकोषिकाएँ फिर खुलती हैं, CO2 जल्दी निकलता है। तनाव घटाने का सबसे तेज़ तरीका।',
     'physiological_sigh.subtitle': 'Huberman · 30 सेकंड में तनाव कम करें',
     'physiological_sigh.title': 'शारीरिक आह',
-    'plant_based.citation.0.finding':
-        '76 अध्ययन (2.23M लोग): स्वस्थ वनस्पति-आधारित आहार से T2D जोखिम 21%, CVD 15%, मृत्यु दर 16% घटी।',
     'plant_based.description':
         'पशु प्रोटीन नहीं/न्यूनतम। मुख्य प्रोटीन दालें, टोफ़ू, टेम्पेह, सीटन, मेवे। B12, D3 और ओमेगा-3 के बारे में डॉक्टर से पूछें।',
     'plant_based.duration': 'जीवनशैली',
-    'plant_based.evidence.caveat':
-        'लाभ खास "स्वस्थ" वनस्पति-आधारित ढाँचे का है; प्रसंस्कृत वीगन उत्पाद नहीं देते। साक्ष्य अवलोकन हैं (अन्य कारकों का जोखिम)।',
-    'plant_based.evidence.safety':
-        'B12, विटामिन D, ओमेगा-3, आयरन और ज़िंक के बारे में डॉक्टर से पूछें। पुराने गुर्दा रोग में अधिक पोटैशियम खाद्य से हाइपरकलीमिया जोखिम (योजनाबद्ध सेवन, डॉक्टर की निगरानी)।',
     'plant_based.item.0.detail': 'मसूर, छोले, टोफ़ू, टेम्पेह, सीटन',
     'plant_based.item.0.name': 'प्रोटीन',
     'plant_based.item.1.detail': 'साबुत अनाज, किनोआ, शकरकंद',
@@ -26946,8 +26813,9 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'plant_based.item.3.name': 'डॉक्टर या फ़ार्मासिस्ट से पूछें',
     'plant_based.item.4.detail': 'आयरन, ज़िंक, कैल्शियम, आयोडीन',
     'plant_based.item.4.name': 'नज़र रखें',
-    'plant_based.rationale':
-        'EPIC-Oxford अध्ययन: टाइप 2 मधुमेह 30% और हृदय रोग जोखिम 20% कम। सबसे कम पर्यावरणीय प्रभाव वाला आहार। योजनाबद्ध प्रोटीन से कमी नहीं।',
+    'plant_based.item.4.note':
+        'B12, विटामिन D, ओमेगा-3, आयरन और ज़िंक के बारे में डॉक्टर से पूछें। पुराने गुर्दा रोग में अधिक पोटैशियम खाद्य से हाइपरकलीमिया जोखिम (योजनाबद्ध सेवन, डॉक्टर की निगरानी)।',
+    'plant_based.rationale': 'सबसे कम पर्यावरणीय प्रभाव वाला आहार।',
     'plant_based.subtitle': 'वीगन/शाकाहारी · नैतिकता + स्वास्थ्य',
     'plant_based.title': 'वनस्पति-आधारित',
     'plant_variety_30.citation.0.finding':
@@ -27041,15 +26909,15 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'ppl_6day.subtitle': 'उन्नत — अधिकतम मांसपेशी वृद्धि',
     'ppl_6day.title': 'PPL 6 दिन — मांसपेशी वृद्धि',
     'pre_workout.description':
-        'यह सूची उन सप्लीमेंट का रिकॉर्ड रखने के लिए है जो आप पहले से लेते हैं। यह कोई सिफ़ारिश नहीं है; जो नहीं लेते, उसे छोड़ दें। मात्रा आप ख़ुद लिखते हैं।',
+        'यह सूची उन सप्लीमेंट का रिकॉर्ड रखने के लिए है जो आप पहले से लेते हैं। यह कोई सिफ़ारिश नहीं है; जो नहीं लेते, उसे छोड़ दें।',
     'pre_workout.duration': 'अपनी योजना के अनुसार',
-    'pre_workout.item.0.detail': 'अगर लेते हैं, तो अपनी मात्रा लिखें',
+    'pre_workout.item.0.detail': 'केवल अगर आप इसे पहले से लेते हैं',
     'pre_workout.item.0.name': 'कैफ़ीन',
-    'pre_workout.item.1.detail': 'अगर लेते हैं, तो अपनी मात्रा लिखें',
+    'pre_workout.item.1.detail': 'केवल अगर आप इसे पहले से लेते हैं',
     'pre_workout.item.1.name': 'बीटा-एलेनिन',
-    'pre_workout.item.2.detail': 'अगर लेते हैं, तो अपनी मात्रा लिखें',
+    'pre_workout.item.2.detail': 'केवल अगर आप इसे पहले से लेते हैं',
     'pre_workout.item.2.name': 'सिट्रुलिन मैलेट',
-    'pre_workout.item.3.detail': 'अगर लेते हैं, तो अपनी मात्रा लिखें',
+    'pre_workout.item.3.detail': 'केवल अगर आप इसे पहले से लेते हैं',
     'pre_workout.item.3.name': 'क्रिएटिन',
     'pre_workout.item.4.detail': 'शुरू करने, बदलने या बंद करने से पहले',
     'pre_workout.item.4.name': 'डॉक्टर या फ़ार्मासिस्ट से पूछें',
@@ -27060,9 +26928,9 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'pre_workout.subtitle': 'जो आप पहले से लेते हैं, उसके लिए',
     'pre_workout.title': 'व्यायाम वाले दिन के मेरे सप्लीमेंट',
     'prebiotic_fiber.description':
-        'यह टेम्पलेट उस सप्लीमेंट का रिकॉर्ड रखने के लिए है जो आप पहले से लेते हैं। यह इसे शुरू करने की सिफ़ारिश नहीं है। मात्रा आप ख़ुद लिखते हैं।',
+        'यह टेम्पलेट उस सप्लीमेंट का रिकॉर्ड रखने के लिए है जो आप पहले से लेते हैं। यह इसे शुरू करने की सिफ़ारिश नहीं है।',
     'prebiotic_fiber.duration': 'अपनी योजना के अनुसार',
-    'prebiotic_fiber.item.0.detail': 'अगर लेते हैं, तो अपनी मात्रा लिखें',
+    'prebiotic_fiber.item.0.detail': 'केवल अगर आप इसे पहले से लेते हैं',
     'prebiotic_fiber.item.0.name': 'प्रीबायोटिक फ़ाइबर',
     'prebiotic_fiber.item.1.detail': 'शुरू करने, बदलने या बंद करने से पहले',
     'prebiotic_fiber.item.1.name': 'डॉक्टर या फ़ार्मासिस्ट से पूछें',
@@ -27530,19 +27398,19 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'urge_surfing.subtitle': 'इच्छा को एक लहर की तरह देखें',
     'urge_surfing.title': 'इच्छा की लहर पर सवार होना — तलब के प्रति जागरूकता',
     'vegan.description':
-        'यह सूची उन सप्लीमेंट का रिकॉर्ड रखने के लिए है जो आप पहले से लेते हैं। यह कोई सिफ़ारिश नहीं है; जो नहीं लेते, उसे छोड़ दें। मात्रा आप ख़ुद लिखते हैं।',
+        'यह सूची उन सप्लीमेंट का रिकॉर्ड रखने के लिए है जो आप पहले से लेते हैं। यह कोई सिफ़ारिश नहीं है; जो नहीं लेते, उसे छोड़ दें।',
     'vegan.duration': 'अपनी योजना के अनुसार',
-    'vegan.item.0.detail': 'अगर लेते हैं, तो अपनी मात्रा लिखें',
+    'vegan.item.0.detail': 'केवल अगर आप इसे पहले से लेते हैं',
     'vegan.item.0.name': 'B12 (मिथाइलकोबालामिन)',
-    'vegan.item.1.detail': 'अगर लेते हैं, तो अपनी मात्रा लिखें',
+    'vegan.item.1.detail': 'केवल अगर आप इसे पहले से लेते हैं',
     'vegan.item.1.name': 'D3 (लाइकेन से)',
-    'vegan.item.2.detail': 'अगर लेते हैं, तो अपनी मात्रा लिखें',
+    'vegan.item.2.detail': 'केवल अगर आप इसे पहले से लेते हैं',
     'vegan.item.2.name': 'शैवाल ओमेगा-3',
-    'vegan.item.3.detail': 'अगर लेते हैं, तो अपनी मात्रा लिखें',
+    'vegan.item.3.detail': 'केवल अगर आप इसे पहले से लेते हैं',
     'vegan.item.3.name': 'आयरन',
-    'vegan.item.4.detail': 'अगर लेते हैं, तो अपनी मात्रा लिखें',
+    'vegan.item.4.detail': 'केवल अगर आप इसे पहले से लेते हैं',
     'vegan.item.4.name': 'ज़िंक',
-    'vegan.item.5.detail': 'अगर लेते हैं, तो अपनी मात्रा लिखें',
+    'vegan.item.5.detail': 'केवल अगर आप इसे पहले से लेते हैं',
     'vegan.item.5.name': 'आयोडीन',
     'vegan.item.6.detail': 'शुरू करने, बदलने या बंद करने से पहले',
     'vegan.item.6.name': 'डॉक्टर या फ़ार्मासिस्ट से पूछें',
@@ -27571,9 +27439,9 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'vipassana.subtitle': 'S.N. Goenka · 45 मिनट × दिन में दो बार',
     'vipassana.title': 'विपश्यना — पारंपरिक',
     'vitamin_d3.description':
-        'यह टेम्पलेट उस सप्लीमेंट का रिकॉर्ड रखने के लिए है जो आप पहले से लेते हैं। यह इसे शुरू करने की सिफ़ारिश नहीं है। मात्रा आप ख़ुद लिखते हैं।',
+        'यह टेम्पलेट उस सप्लीमेंट का रिकॉर्ड रखने के लिए है जो आप पहले से लेते हैं। यह इसे शुरू करने की सिफ़ारिश नहीं है।',
     'vitamin_d3.duration': 'अपनी योजना के अनुसार',
-    'vitamin_d3.item.0.detail': 'अगर लेते हैं, तो अपनी मात्रा लिखें',
+    'vitamin_d3.item.0.detail': 'केवल अगर आप इसे पहले से लेते हैं',
     'vitamin_d3.item.0.name': 'विटामिन D3',
     'vitamin_d3.item.1.detail': 'शुरू करने, बदलने या बंद करने से पहले',
     'vitamin_d3.item.1.name': 'डॉक्टर या फ़ार्मासिस्ट से पूछें',
@@ -28151,7 +28019,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'carnivore.item.0.name': '允许',
     'carnivore.item.1.detail': '耐受时可用奶酪、黄油、酸奶油',
     'carnivore.item.1.name': '乳制品',
-    'carnivore.item.2.detail': '高钠与电解质',
+    'carnivore.item.2.detail': '按你平时的习惯',
     'carnivore.item.2.name': '盐与水',
     'carnivore.item.3.detail': '谷物、豆类、蔬菜、水果、糖',
     'carnivore.item.3.name': '禁止',
@@ -28533,15 +28401,15 @@ const Map<String, Map<String, String>> _catalogLocales = {
         '《Why We Sleep》（Walker）：蓝光抑制褪黑素 50%。热水澡扩张皮肤血管，使核心体温下降，触发睡眠。固定就寝时间有助稳定昼夜节律。',
     'evening_routine_45.subtitle': 'Matt Walker 睡眠卫生',
     'evening_routine_45.title': '晚间例行安排——睡前准备',
-    'evening_stack.description': '这份清单用于记录你已在服用的补充剂。它不是推荐；没有服用的可以跳过。用量由你自己填写。',
+    'evening_stack.description': '这份清单用于记录你已在服用的补充剂。它不是推荐；没有服用的可以跳过。',
     'evening_stack.duration': '按你自己的计划',
-    'evening_stack.item.0.detail': '如果你在服用，请填写自己的用量',
+    'evening_stack.item.0.detail': '仅限你已在服用时',
     'evening_stack.item.0.name': '甘氨酸镁',
-    'evening_stack.item.1.detail': '如果你在服用，请填写自己的用量',
+    'evening_stack.item.1.detail': '仅限你已在服用时',
     'evening_stack.item.1.name': '甘氨酸',
-    'evening_stack.item.2.detail': '如果你在服用，请填写自己的用量',
+    'evening_stack.item.2.detail': '仅限你已在服用时',
     'evening_stack.item.2.name': '南非醉茄',
-    'evening_stack.item.3.detail': '如果你在服用，请填写自己的用量',
+    'evening_stack.item.3.detail': '仅限你已在服用时',
     'evening_stack.item.3.name': 'L-茶氨酸',
     'evening_stack.item.4.detail': '在开始、更改或停止之前',
     'evening_stack.item.4.name': '咨询医生或药剂师',
@@ -28666,13 +28534,13 @@ const Map<String, Map<String, String>> _catalogLocales = {
         'Csikszentmihalyi 心流研究：计时器可打断心流。创作、编程等依赖心流的工作，经典番茄钟适得其反，自然周期更高效。',
     'flowmodoro.subtitle': 'Mihaly Csikszentmihalyi · 灵活',
     'flowmodoro.title': 'Flowmodoro——保护心流',
-    'foundational.description': '这份清单用于记录你已在服用的补充剂。它不是推荐；没有服用的可以跳过。用量由你自己填写。',
+    'foundational.description': '这份清单用于记录你已在服用的补充剂。它不是推荐；没有服用的可以跳过。',
     'foundational.duration': '按你自己的计划',
-    'foundational.item.0.detail': '如果你在服用，请填写自己的用量',
+    'foundational.item.0.detail': '仅限你已在服用时',
     'foundational.item.0.name': '维生素 D3',
-    'foundational.item.1.detail': '如果你在服用，请填写自己的用量',
+    'foundational.item.1.detail': '仅限你已在服用时',
     'foundational.item.1.name': '甘氨酸镁',
-    'foundational.item.2.detail': '如果你在服用，请填写自己的用量',
+    'foundational.item.2.detail': '仅限你已在服用时',
     'foundational.item.2.name': 'Omega-3（EPA+DHA）',
     'foundational.item.3.detail': '在开始、更改或停止之前',
     'foundational.item.3.name': '咨询医生或药剂师',
@@ -28788,10 +28656,8 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'interval_runner.title': '间歇训练（HIIT）',
     'keto.citation.0.finding':
         '12 个月以上 VLCKD 比低脂略多减重（-0.91 kg），TG 下降、HDL 上升，但 LDL 也上升（+0.12 mmol/L）。',
-    'keto.citation.1.finding':
-        '2 型糖尿病中 HbA1c -0.29%、TG -18 mg/dL，LDL 上升不显著。多数结果证据质量低或极低。',
-    'keto.citation.2.finding': '609 人：12 个月时低碳与低脂体重无差异；不足 10% 能持续达到生酮标准。',
-    'keto.citation.3.finding': '健康年轻女性中，生酮低碳高脂饮食显著提高 LDL 胆固醇，血脂情况不利。',
+    'keto.citation.1.finding': '609 人：12 个月时低碳与低脂体重无差异；不足 10% 能持续达到生酮标准。',
+    'keto.citation.2.finding': '健康年轻女性中，生酮低碳高脂饮食显著提高 LDL 胆固醇，血脂情况不利。',
     'keto.description':
         '碳水每日少于 50 g，葡萄糖耗尽后身体使用酮体。脂肪 70%、蛋白质 25%、碳水 5%。最初两周可能出现“生酮流感”。',
     'keto.duration': '8–24 周',
@@ -28809,8 +28675,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'keto.item.3.name': '电解质',
     'keto.item.4.detail': '糖、面包、意面、水果',
     'keto.item.4.name': '禁止',
-    'keto.rationale':
-        '临床证据涉及癫痫、PCOS、2 型糖尿病管理。快速失水和抑制食欲，长期持续性低（年退出率 50%），力量训练表现可下降。',
+    'keto.rationale': '快速失水和抑制食欲，长期持续性低（年退出率 50%），力量训练表现可下降。',
     'keto.subtitle': '碳水少于 50g · 酮症 · 快速减重',
     'keto.title': '生酮饮食',
     'lean_fire.citation.0.finding': '4% 规则基础（美国历史回测，30 年），是 FIRE 各变体依赖的提取率。',
@@ -28880,9 +28745,9 @@ const Map<String, Map<String, String>> _catalogLocales = {
         '高孕酮期 HRV（恢复指标）通常下降，可将其作为调整训练强度的辅助信号，而非唯一决策依据。',
     'luteal_hrv_rest.subtitle': '关注周期的恢复 · 可穿戴设备',
     'luteal_hrv_rest.title': '黄体期按 HRV 指导休息',
-    'magnesium.description': '这个模板用于记录你已在服用的一种补充剂。它并不建议你开始服用。用量由你自己填写。',
+    'magnesium.description': '这个模板用于记录你已在服用的一种补充剂。它并不建议你开始服用。',
     'magnesium.duration': '按你自己的计划',
-    'magnesium.item.0.detail': '如果你在服用，请填写自己的用量',
+    'magnesium.item.0.detail': '仅限你已在服用时',
     'magnesium.item.0.name': '镁',
     'magnesium.item.1.detail': '在开始、更改或停止之前',
     'magnesium.item.1.name': '咨询医生或药剂师',
@@ -29047,7 +28912,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'morning_routine_60.item.0.name': '06:30 起床',
     'morning_routine_60.item.1.detail': '户外 10 分钟（Huberman 方案）',
     'morning_routine_60.item.1.name': '06:35 日光',
-    'morning_routine_60.item.2.detail': '可选加钠和柠檬',
+    'morning_routine_60.item.2.detail': '柠檬可选',
     'morning_routine_60.item.2.name': '06:45 喝 1 杯水',
     'morning_routine_60.item.3.detail': '瑜伽 / 散步 / 活动度练习 15 分钟',
     'morning_routine_60.item.3.name': '06:50 活动',
@@ -29061,15 +28926,15 @@ const Map<String, Map<String, String>> _catalogLocales = {
         '奇迹早晨等高强度安排，约 80% 的人在两周后放弃。此安排最多 60 分钟，可持续并覆盖核心益处。',
     'morning_routine_60.subtitle': '实用 · 可持续',
     'morning_routine_60.title': '晨间例行安排——60 分钟精简版',
-    'morning_stack.description': '这份清单用于记录你已在服用的补充剂。它不是推荐；没有服用的可以跳过。用量由你自己填写。',
+    'morning_stack.description': '这份清单用于记录你已在服用的补充剂。它不是推荐；没有服用的可以跳过。',
     'morning_stack.duration': '按你自己的计划',
-    'morning_stack.item.0.detail': '如果你在服用，请填写自己的用量',
+    'morning_stack.item.0.detail': '仅限你已在服用时',
     'morning_stack.item.0.name': '维生素 D3',
-    'morning_stack.item.1.detail': '如果你在服用，请填写自己的用量',
+    'morning_stack.item.1.detail': '仅限你已在服用时',
     'morning_stack.item.1.name': '复合 B 族',
-    'morning_stack.item.2.detail': '如果你在服用，请填写自己的用量',
+    'morning_stack.item.2.detail': '仅限你已在服用时',
     'morning_stack.item.2.name': '一水肌酸',
-    'morning_stack.item.3.detail': '如果你在服用，请填写自己的用量',
+    'morning_stack.item.3.detail': '仅限你已在服用时',
     'morning_stack.item.3.name': '红景天',
     'morning_stack.item.4.detail': '在开始、更改或停止之前',
     'morning_stack.item.4.name': '咨询医生或药剂师',
@@ -29126,9 +28991,9 @@ const Map<String, Map<String, String>> _catalogLocales = {
         'Andy Grove（Intel）提出，John Doerr 带到 Google，现为科技企业标准。平衡愿景与衡量，也能用于个人生活。',
     'okr.subtitle': 'Google · John Doerr · 3 个月周期',
     'okr.title': 'OKR（目标与关键结果）',
-    'omega3.description': '这个模板用于记录你已在服用的一种补充剂。它并不建议你开始服用。用量由你自己填写。',
+    'omega3.description': '这个模板用于记录你已在服用的一种补充剂。它并不建议你开始服用。',
     'omega3.duration': '按你自己的计划',
-    'omega3.item.0.detail': '如果你在服用，请填写自己的用量',
+    'omega3.item.0.detail': '仅限你已在服用时',
     'omega3.item.0.name': 'Omega-3（EPA+DHA）',
     'omega3.item.1.detail': '在开始、更改或停止之前',
     'omega3.item.1.name': '咨询医生或药剂师',
@@ -29235,14 +29100,9 @@ const Map<String, Map<String, String>> _catalogLocales = {
         'Stanford Huberman Lab：叹息反射是自主神经天然减压机制，重新打开肺泡，快速排出 CO2，是最快的减压方法。',
     'physiological_sigh.subtitle': 'Huberman · 30 秒减轻压力',
     'physiological_sigh.title': '生理性叹息',
-    'plant_based.citation.0.finding':
-        '76 项研究（223 万人）：健康植物性饮食使 2 型糖尿病低 21%、心血管病低 15%、死亡率低 16%。',
     'plant_based.description':
         '不摄入或尽量少摄入动物蛋白，以豆类、豆腐、天贝、面筋、坚果为主要蛋白来源。关于 B12、D3 和 Omega-3，请咨询医生。',
     'plant_based.duration': '生活方式',
-    'plant_based.evidence.caveat': '益处针对健康植物饮食，加工纯素食品不提供同样益处。证据为观察性，有混杂风险。',
-    'plant_based.evidence.safety':
-        '关于 B12、维生素 D、Omega-3、铁和锌，请咨询医生。慢性肾病中高钾食物有高钾血症风险，需计划摄入、医生监督。',
     'plant_based.item.0.detail': '扁豆、鹰嘴豆、豆腐、天贝、面筋',
     'plant_based.item.0.name': '蛋白质',
     'plant_based.item.1.detail': '全谷物、藜麦、红薯',
@@ -29253,8 +29113,9 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'plant_based.item.3.name': '咨询医生或药剂师',
     'plant_based.item.4.detail': '铁、锌、钙、碘',
     'plant_based.item.4.name': '关注',
-    'plant_based.rationale':
-        'EPIC-Oxford：2 型糖尿病风险低 30%，心脏病风险低 20%，环境足迹最低。合理规划蛋白质则无缺乏。',
+    'plant_based.item.4.note':
+        '关于 B12、维生素 D、Omega-3、铁和锌，请咨询医生。慢性肾病中高钾食物有高钾血症风险，需计划摄入、医生监督。',
+    'plant_based.rationale': '环境足迹最低的饮食方式。',
     'plant_based.subtitle': '纯素 / 素食 · 伦理与健康',
     'plant_based.title': '植物性饮食',
     'plant_variety_30.citation.0.finding':
@@ -29335,15 +29196,15 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'ppl_6day.rationale': 'Schoenfeld 等研究：每周 2 次频率加足够训练量，增肌最快。适合恢复管理好的高级者。',
     'ppl_6day.subtitle': '高级——最大化肌肉增长',
     'ppl_6day.title': 'PPL 6 天——增肌',
-    'pre_workout.description': '这份清单用于记录你已在服用的补充剂。它不是推荐；没有服用的可以跳过。用量由你自己填写。',
+    'pre_workout.description': '这份清单用于记录你已在服用的补充剂。它不是推荐；没有服用的可以跳过。',
     'pre_workout.duration': '按你自己的计划',
-    'pre_workout.item.0.detail': '如果你在服用，请填写自己的用量',
+    'pre_workout.item.0.detail': '仅限你已在服用时',
     'pre_workout.item.0.name': '咖啡因',
-    'pre_workout.item.1.detail': '如果你在服用，请填写自己的用量',
+    'pre_workout.item.1.detail': '仅限你已在服用时',
     'pre_workout.item.1.name': 'β-丙氨酸',
-    'pre_workout.item.2.detail': '如果你在服用，请填写自己的用量',
+    'pre_workout.item.2.detail': '仅限你已在服用时',
     'pre_workout.item.2.name': '苹果酸瓜氨酸',
-    'pre_workout.item.3.detail': '如果你在服用，请填写自己的用量',
+    'pre_workout.item.3.detail': '仅限你已在服用时',
     'pre_workout.item.3.name': '肌酸',
     'pre_workout.item.4.detail': '在开始、更改或停止之前',
     'pre_workout.item.4.name': '咨询医生或药剂师',
@@ -29351,9 +29212,9 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'pre_workout.rationale': '记下你在服用什么，便于向医生和药剂师提供准确信息。',
     'pre_workout.subtitle': '用于你已在服用的补充剂',
     'pre_workout.title': '我的训练日补充剂',
-    'prebiotic_fiber.description': '这个模板用于记录你已在服用的一种补充剂。它并不建议你开始服用。用量由你自己填写。',
+    'prebiotic_fiber.description': '这个模板用于记录你已在服用的一种补充剂。它并不建议你开始服用。',
     'prebiotic_fiber.duration': '按你自己的计划',
-    'prebiotic_fiber.item.0.detail': '如果你在服用，请填写自己的用量',
+    'prebiotic_fiber.item.0.detail': '仅限你已在服用时',
     'prebiotic_fiber.item.0.name': '益生元纤维',
     'prebiotic_fiber.item.1.detail': '在开始、更改或停止之前',
     'prebiotic_fiber.item.1.name': '咨询医生或药剂师',
@@ -29770,19 +29631,19 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'urge_surfing.rationale': '正念技巧可减轻渴望；不评判地观察，而非压抑，更容易坚持到“波浪”过去。',
     'urge_surfing.subtitle': '像观察波浪一样观察冲动',
     'urge_surfing.title': '冲动冲浪——渴望觉察',
-    'vegan.description': '这份清单用于记录你已在服用的补充剂。它不是推荐；没有服用的可以跳过。用量由你自己填写。',
+    'vegan.description': '这份清单用于记录你已在服用的补充剂。它不是推荐；没有服用的可以跳过。',
     'vegan.duration': '按你自己的计划',
-    'vegan.item.0.detail': '如果你在服用，请填写自己的用量',
+    'vegan.item.0.detail': '仅限你已在服用时',
     'vegan.item.0.name': 'B12（甲钴胺）',
-    'vegan.item.1.detail': '如果你在服用，请填写自己的用量',
+    'vegan.item.1.detail': '仅限你已在服用时',
     'vegan.item.1.name': 'D3（地衣来源）',
-    'vegan.item.2.detail': '如果你在服用，请填写自己的用量',
+    'vegan.item.2.detail': '仅限你已在服用时',
     'vegan.item.2.name': '藻源 Omega-3',
-    'vegan.item.3.detail': '如果你在服用，请填写自己的用量',
+    'vegan.item.3.detail': '仅限你已在服用时',
     'vegan.item.3.name': '铁',
-    'vegan.item.4.detail': '如果你在服用，请填写自己的用量',
+    'vegan.item.4.detail': '仅限你已在服用时',
     'vegan.item.4.name': '锌',
-    'vegan.item.5.detail': '如果你在服用，请填写自己的用量',
+    'vegan.item.5.detail': '仅限你已在服用时',
     'vegan.item.5.name': '碘',
     'vegan.item.6.detail': '在开始、更改或停止之前',
     'vegan.item.6.name': '咨询医生或药剂师',
@@ -29806,9 +29667,9 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'vipassana.rationale': '传统上座部佛教技巧，可通过 10 天静修学习，日常练习面向所有人。培养平等心，减少反应性、增强韧性。',
     'vipassana.subtitle': 'S.N. Goenka · 每天两次，每次 45 分钟',
     'vipassana.title': '传统 Vipassana 内观',
-    'vitamin_d3.description': '这个模板用于记录你已在服用的一种补充剂。它并不建议你开始服用。用量由你自己填写。',
+    'vitamin_d3.description': '这个模板用于记录你已在服用的一种补充剂。它并不建议你开始服用。',
     'vitamin_d3.duration': '按你自己的计划',
-    'vitamin_d3.item.0.detail': '如果你在服用，请填写自己的用量',
+    'vitamin_d3.item.0.detail': '仅限你已在服用时',
     'vitamin_d3.item.0.name': '维生素 D3',
     'vitamin_d3.item.1.detail': '在开始、更改或停止之前',
     'vitamin_d3.item.1.name': '咨询医生或药剂师',

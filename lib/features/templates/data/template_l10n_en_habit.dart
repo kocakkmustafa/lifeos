@@ -157,7 +157,7 @@ const Map<String, String> _enContentHabit = {
   'morning_routine_60.item.1.name': '06:35 Sunlight',
   'morning_routine_60.item.1.detail': '10 min outside (Huberman protocol)',
   'morning_routine_60.item.2.name': '06:45 1 glass of water',
-  'morning_routine_60.item.2.detail': 'Optional sodium + lemon',
+  'morning_routine_60.item.2.detail': 'Lemon optional',
   'morning_routine_60.item.3.name': '06:50 Movement',
   'morning_routine_60.item.3.detail': '15 min yoga/walk/mobility',
   'morning_routine_60.item.4.name': '07:05 Shower + dress',
