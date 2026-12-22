@@ -96,6 +96,7 @@ class _Card {
     this.pendingId,
     this.health,
     this.note,
+    this.askDay = false,
     required this.day,
   });
   final String original;
@@ -105,7 +106,14 @@ class _Card {
   final AiParseResult? ai;
   final AiInput? input;
   final AiTextGrant? grant;
-  final List<CaptureCandidate>? candidates;
+
+  /// Günü kullanıcı seçince tarihli hâliyle değişir ([askDay]).
+  List<CaptureCandidate>? candidates;
+
+  /// Metindeki gün çözülemedi: kart gün seçtirir, seçilmeden onaylanamaz.
+  final bool askDay;
+  bool get dayMissing =>
+      askDay && (candidates?.any((x) => x.date == null) ?? false);
   final _HealthItem? health;
   final String? pendingId;
   final DateTime day;

@@ -12,6 +12,7 @@ import 'package:uuid/uuid.dart';
 import 'package:lifeos/features/today/domain/providers/ai_sleep_provider.dart';
 import 'package:lifeos/app/di/ai_gateway_providers.dart';
 import 'package:lifeos/app/di/today_providers.dart';
+import 'package:lifeos/application/providers/clock_provider.dart';
 import 'package:lifeos/core/services/ai_gateway.dart';
 import 'package:lifeos/core/storage/backup_lifecycle.dart';
 import 'package:lifeos/features/chat/chat_draft.dart';
@@ -134,6 +135,10 @@ class _ChatPageState extends ConsumerState<ChatPage> {
   /// ruh hâli, tahlil…) için [EditKind.multi]. Düzelt/sil bunu DEĞİŞTİRMEZ.
   EditKind? _lastWriteKind;
 
+  /// Miktarı sorulan ve bugünden başka gün söyleyen son mesaj ("dün su içtim"):
+  /// hemen ardından gelen günsüz miktar sessizce bugüne yazılmaz.
+  String? _askedText;
+
   @override
   void initState() {
     super.initState();
@@ -175,6 +180,7 @@ class _ChatPageState extends ConsumerState<ChatPage> {
       _pendingEdit = null;
       _writes.clear();
       _lastWriteKind = null;
+      _askedText = null;
       _promptShown = false;
     });
     // Sürmekte olan dikte de kapanır; metni yeni hesaba yazılmaz.
@@ -250,6 +256,9 @@ class _ChatPageState extends ConsumerState<ChatPage> {
         BackupLifecycle.isWiping ||
         Zone.current[#chatOwner] != currentCaptureOwnerRef();
   }
+
+  /// Kart durumunu değiştirir (görünüm uzantısı `setState` çağıramaz).
+  void _setCard(VoidCallback change) => setState(change);
 
   void _add(_Msg m) {
     if (!mounted || _flowStale) return;
@@ -348,7 +357,7 @@ class _ChatPageState extends ConsumerState<ChatPage> {
           await _localCapture(text, s, dayFirst);
         } else if (rest.isNotEmpty) {
           // Tahlil parçası çıkarıldı; kalan metin kaybolmaz (08a yolu).
-          await _localCapture(rest, s, dayFirst);
+          await _localCapture(rest, s, dayFirst, whole: text);
         }
         return;
       }
@@ -358,7 +367,7 @@ class _ChatPageState extends ConsumerState<ChatPage> {
         rawText: text,
         // Bekleyen not sonraki gün işlenirse göreli tarih ('bugün') notun
         // yazıldığı güne göre okunur.
-        createdAt: refDate ?? DateTime.now(),
+        createdAt: refDate ?? ref.read(clockProvider).now(),
         localId: const Uuid().v4(),
       );
       final parse = ref.read(aiParseServiceProvider);
@@ -389,7 +398,7 @@ class _ChatPageState extends ConsumerState<ChatPage> {
             input: input,
             grant: grant,
             pendingId: pendingId,
-            day: DateTime.now(),
+            day: ref.read(clockProvider).now(),
           ),
         ),
       );
@@ -514,7 +523,7 @@ class _ChatPageState extends ConsumerState<ChatPage> {
 
   // ── Onay kartı ────────────────────────────────────────────────────
   Future<void> _approve(_Card c) async {
-    if (c.state != _CardState.idle) return;
+    if (c.state != _CardState.idle || c.dayMissing) return;
     final s = ChatStrings.of(context);
     final startRevision = BackupLifecycle.revision;
     final startOwner = currentCaptureOwnerRef();
@@ -590,15 +599,35 @@ class _ChatPageState extends ConsumerState<ChatPage> {
   }
 
   /// LIFE-UI-08a: cihazda kural tabanlı tanıma; tanınmayan metin bekleyen nota.
-  Future<void> _localCapture(String text, ChatStrings s, bool dayFirst) async {
-    final local = parseLocalChat(text, now: DateTime.now(), dayFirst: dayFirst);
+  /// [whole]: [text] bir parçaysa mesajın tamamı (günü orada geçebilir).
+  Future<void> _localCapture(
+    String text,
+    ChatStrings s,
+    bool dayFirst, {
+    String? whole,
+  }) async {
+    final now = ref.read(clockProvider).now();
+    final asked = _askedText;
+    final local = parseLocalChat(
+      text,
+      now: now,
+      dayFirst: dayFirst,
+      languageCode: Localizations.localeOf(context).languageCode,
+      context: [?asked, ?whole].join('\n'),
+    );
+    _askedText = local.needAmount.isEmpty
+        ? null
+        : [?asked, whole ?? text].join('\n');
     if (local.recognized) {
       // Her aday kendi kartında: kısmi yazma hatasında diğer adayın yeniden
       // onayı çift yazım üretmez.
       for (final cand in local.ready) {
+        _add(_Msg.card(_Card(original: text, candidates: [cand], day: now)));
+      }
+      for (final cand in local.needDay) {
         _add(
           _Msg.card(
-            _Card(original: text, candidates: [cand], day: DateTime.now()),
+            _Card(original: text, candidates: [cand], askDay: true, day: now),
           ),
         );
       }
@@ -1157,7 +1186,8 @@ class _ChatPageState extends ConsumerState<ChatPage> {
           raw: cand.raw,
           candidateId: i < r.ids.length ? r.ids[i] : null,
           ownerRef: owner,
-          day: _ymd(day),
+          // Silme, kaydın yazıldığı günde arar ("dün" → dün).
+          day: _ymd(cand.date ?? day),
         ),
       );
     }

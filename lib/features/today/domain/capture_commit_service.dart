@@ -52,6 +52,8 @@ class CaptureCommitService {
   final CaptureCandidateStore _store;
   final QuickCaptureApplyService _legacy;
 
+  /// [day] yalnız günü olmayan adaylar içindir; adayın kendi günü önceliklidir
+  /// (aynı partide iki ayrı gün olabilir).
   Future<CaptureCommitResult> commit(
     List<CaptureCandidate> candidates, {
     required DateTime day,
@@ -107,7 +109,7 @@ class CaptureCommitService {
       try {
         final n = await _legacy.apply(
           [legacy],
-          day,
+          c.date ?? day,
           currencyCode: currencyCode,
         );
         if (n == 0) {

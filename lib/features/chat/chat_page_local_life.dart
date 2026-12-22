@@ -348,7 +348,11 @@ extension _ChatLocalLife on _ChatPageState {
       }
 
       final done = c.status == ActivityStatus.completed;
-      final when = DateTime.now().subtract(Duration(days: c.yesterday ? 1 : 0));
+      final now = DateTime.now();
+      // Takvim günü: yaz saati geçişinde 24 saat çıkarmak günü kaydırır.
+      final when = c.yesterday
+          ? DateTime(now.year, now.month, now.day - 1, now.hour, now.minute)
+          : now;
       final cur = same();
       if (cur != null) {
         // Aynı ad var. Durum ilerliyorsa (bitmemiş → bitti, listede → sürüyor)

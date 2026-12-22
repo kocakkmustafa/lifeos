@@ -224,6 +224,35 @@ extension _ChatPageView on _ChatPageState {
         '';
   }
 
+  String _dayText(BuildContext context, DateTime d) => DateFormat.yMMMEd(
+    Localizations.localeOf(context).toLanguageTag(),
+  ).format(d);
+
+  /// AI eylemi kartın gününden başka bir güne yazılacaksa o gün; değilse null.
+  String? _aiDayText(BuildContext context, _Card c, AiAction a) {
+    final d = DateTime.tryParse(a.date);
+    if (d == null || DateUtils.isSameDay(d, c.day)) return null;
+    return _dayText(context, d);
+  }
+
+  /// Günü çözülemeyen kayıt için kullanıcıya gün seçtirir (gelecek gün yok).
+  Future<void> _pickDay(_Card c) async {
+    if (c.state != _CardState.idle || !c.askDay) return;
+    final today = DateUtils.dateOnly(c.day);
+    final picked = await showDatePicker(
+      context: context,
+      initialDate: c.candidates!.first.date ?? today,
+      firstDate: DateTime(2000),
+      lastDate: today,
+    );
+    if (picked == null || !mounted || c.state != _CardState.idle) return;
+    _setCard(() {
+      c.candidates = [
+        for (final x in c.candidates!) x.edited(date: picked, at: c.day),
+      ];
+    });
+  }
+
   List<String> _rows(BuildContext context, _Card c, ChatStrings s) {
     final l10n = AppLocalizations.of(context)!;
     final symbol = ref.watch(currencySymbolProvider).asData?.value ?? '';
@@ -235,7 +264,10 @@ extension _ChatPageView on _ChatPageState {
           if (a.type == 'unknown')
             '${s.unknownRow}: ${a.reason ?? '—'}'
           else
-            aiActionSummary(l10n, a, currencySymbol: symbol),
+            [
+              aiActionSummary(l10n, a, currencySymbol: symbol),
+              ?_aiDayText(context, c, a),
+            ].join(' · '),
       ];
     }
     return [
@@ -250,6 +282,9 @@ extension _ChatPageView on _ChatPageState {
                 // uydurulmaz); açık işaret yoksa profil sembolü.
                 ? '${_moneySymbol(x, symbol, profile)}${_ChatPageState._num(x.amount!)}'
                 : '${_ChatPageState._num(x.amount!)}${x.unit == null ? '' : ' ${x.unit}'}',
+          // Fiş kartının günü zaten notta yazar.
+          if (x.date != null && c.note == null) _dayText(context, x.date!),
+          if (x.date == null && c.askDay) l10n.captureSheetDateNeeded,
           ?_currencyNote(c, profile),
         ].join(' · '),
     ];
@@ -296,13 +331,20 @@ extension _ChatPageView on _ChatPageState {
               spacing: 8,
               runSpacing: 8,
               children: [
+                if (c.askDay)
+                  _pill(
+                    context,
+                    MaterialLocalizations.of(context).datePickerHelpText,
+                    c.state == _CardState.busy ? null : () => _pickDay(c),
+                    filled: c.dayMissing,
+                  ),
                 _pill(
                   context,
                   c.health?.confirmLabel ?? s.approve,
-                  c.state == _CardState.busy || c.count == 0
+                  c.state == _CardState.busy || c.count == 0 || c.dayMissing
                       ? null
                       : () => _approve(c),
-                  filled: true,
+                  filled: !c.dayMissing,
                 ),
                 _pill(
                   context,
