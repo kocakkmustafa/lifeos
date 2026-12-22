@@ -1,0 +1,158 @@
+{
+  "version": 1,
+  "_comment": "Y11: permission record for every shipped component that is not a Dart package or a Cargo crate (those: tool/license_check.py, rust/crate/deny.toml). Read by tool/component_check.py. A component without a record, a licence outside allowed_licences without a reasoned 'exception', a changed asset or a record nobody uses fails CI. Write the licence only after reading it in the component itself.",
+  "allowed_licences": [
+    "MIT",
+    "MIT-0",
+    "Apache-2.0",
+    "BSD-2-Clause",
+    "BSD-3-Clause",
+    "0BSD",
+    "ISC",
+    "Zlib",
+    "Unlicense",
+    "CC0-1.0",
+    "OFL-1.1",
+    "Own work"
+  ],
+  "swift": {
+    "cwlcatchexception": {
+      "licence": "ISC",
+      "used_by": "speech_to_text"
+    },
+    "iosawncore": {
+      "licence": "Apache-2.0",
+      "used_by": "awesome_notifications"
+    },
+    "sentry-apple-binaries": {
+      "licence": "MIT",
+      "used_by": "sentry_flutter"
+    }
+  },
+  "pods": {},
+  "functions": {
+    "@peculiar/asn1-cms": {
+      "licence": "MIT"
+    },
+    "@peculiar/asn1-csr": {
+      "licence": "MIT"
+    },
+    "@peculiar/asn1-ecc": {
+      "licence": "MIT"
+    },
+    "@peculiar/asn1-pfx": {
+      "licence": "MIT"
+    },
+    "@peculiar/asn1-pkcs8": {
+      "licence": "MIT"
+    },
+    "@peculiar/asn1-pkcs9": {
+      "licence": "MIT"
+    },
+    "@peculiar/asn1-rsa": {
+      "licence": "MIT"
+    },
+    "@peculiar/asn1-schema": {
+      "licence": "MIT"
+    },
+    "@peculiar/asn1-x509": {
+      "licence": "MIT"
+    },
+    "@peculiar/asn1-x509-attr": {
+      "licence": "MIT"
+    },
+    "@peculiar/utils": {
+      "licence": "MIT"
+    },
+    "@peculiar/x509": {
+      "licence": "MIT"
+    },
+    "@supabase/auth-js": {
+      "licence": "MIT"
+    },
+    "@supabase/functions-js": {
+      "licence": "MIT"
+    },
+    "@supabase/node-fetch": {
+      "licence": "MIT"
+    },
+    "@supabase/postgrest-js": {
+      "licence": "MIT"
+    },
+    "@supabase/realtime-js": {
+      "licence": "MIT"
+    },
+    "@supabase/storage-js": {
+      "licence": "MIT"
+    },
+    "@supabase/supabase-js": {
+      "licence": "MIT"
+    },
+    "@types/node": {
+      "licence": "MIT"
+    },
+    "@types/phoenix": {
+      "licence": "MIT"
+    },
+    "@types/ws": {
+      "licence": "MIT"
+    },
+    "asn1js": {
+      "licence": "BSD-3-Clause"
+    },
+    "jose": {
+      "licence": "MIT"
+    },
+    "pvtsutils": {
+      "licence": "MIT"
+    },
+    "pvutils": {
+      "licence": "MIT"
+    },
+    "reflect-metadata": {
+      "licence": "Apache-2.0"
+    },
+    "tr46": {
+      "licence": "MIT"
+    },
+    "tslib": {
+      "licence": "0BSD"
+    },
+    "tsyringe": {
+      "licence": "MIT"
+    },
+    "undici-types": {
+      "licence": "MIT"
+    },
+    "webidl-conversions": {
+      "licence": "BSD-2-Clause"
+    },
+    "whatwg-url": {
+      "licence": "MIT"
+    },
+    "ws": {
+      "licence": "MIT"
+    }
+  },
+  "assets": {
+    "assets/brand/aurora-dark-l-master.png": {
+      "licence": "Own work",
+      "sha256": "b4bee9802cfd3fe817d77f5953997487c280b99562761123ce67de8e06071f55"
+    },
+    "assets/brand/README.md": {
+      "licence": "Own work",
+      "sha256": "5ff2d07590af95f503197d845ec75ca7174b648e920a48b8df25d56676f86c2f"
+    },
+    "assets/fonts/NotoSans-Medium.ttf": {
+      "licence": "OFL-1.1",
+      "source": "Noto Sans 2.008; the font file carries the licence text",
+      "sha256": "7bbe267354704c6ad18bde24b1dbc756c8e4380ca1c3f3c25c45ec5c4471510b"
+    },
+    "assets/fonts/NotoSans-Regular.ttf": {
+      "licence": "OFL-1.1",
+      "source": "Noto Sans 2.008; the font file carries the licence text",
+      "sha256": "b85c38ecea8a7cfb39c24e395a4007474fa5a4fc864f6ee33309eb4948d232d5"
+    }
+  },
+  "gradle": {}
+}

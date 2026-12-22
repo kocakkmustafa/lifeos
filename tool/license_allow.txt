@@ -1,0 +1,3 @@
+# Gerekçeli istisnalar: `paket LİSANS  # gerekçe`. Yalnız yazılı lisans bağışlanır (tool/license_check.py).
+dbus MPL-2.0  # yalnız Linux masaüstü eklentilerinin bağımlılığı; iOS ve Android paketinde kullanılmaz
+nm MPL-2.0    # yalnız Linux masaüstü eklentilerinin bağımlılığı; iOS ve Android paketinde kullanılmaz

@@ -267,6 +267,8 @@ jobs:
             gradle-debug-${{ runner.os }}-
       - name: Build debug APK (smoke)
         run: flutter build apk --debug
+      - name: Android library permission record (release graph)
+        run: bash tool/android_components.sh
       - name: Save Gradle dependency cache (main only)
         if: github.ref == 'refs/heads/main' && steps.gradle_cache.outputs.cache-hit != 'true'
         uses: actions/cache/save@caa296126883cff596d87d8935842f9db880ef25 # v5.1.0

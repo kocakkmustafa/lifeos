@@ -118,6 +118,11 @@ step_pubget() {
   bash tool/ci_local_rust_pubget.sh "$ROOT"
 }
 
+# ci.yml apk_smoke eşleniği: derleme, sonra pakete giren Android kitaplıklarının izin kaydı (L2-197).
+step_apk_smoke() {
+  flutter build apk --debug && bash tool/android_components.sh
+}
+
 step_analyze() {
   flutter analyze --fatal-warnings --no-fatal-infos
 }
@@ -259,7 +264,7 @@ if [ "$PROFILE" != quick ]; then
   # LIFE-025: kapsama (lcov) aynı koşuda toplanır; değişen satır kapısı onu okur.
   run_step test 1 env CI_LOCAL_COVERAGE_DIR="$OUT/coverage" bash tool/ci_local_test.sh
   run_step diff_cov 0 python3 -I tool/ci_local_diffcov.py --lcov "$OUT/coverage/a1.info" --lcov "$OUT/coverage/a2.info" --base "$BASE_REF" --min 80
-  run_step apk_smoke 1 flutter build apk --debug
+  run_step apk_smoke 1 step_apk_smoke
 fi
 if [ "$PROFILE" = main ]; then
   run_step aab_release 1 env LIFEOS_UNSIGNED_PREPARATION=1 flutter build appbundle --release
