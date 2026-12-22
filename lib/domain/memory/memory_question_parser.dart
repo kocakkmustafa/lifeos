@@ -326,9 +326,10 @@ class MemoryQuestionParser {
   // tr/en, normalleştirilmiş metin; genel kurallar yukarıda.
   static final _noWarrantyTrEn = RegExp(
     r' (?:garantisiz\w*|yok|olmayan\w*|bulunmayan\w*|kalma(?:yan|mis|di)\w*'
-    r'|bitenler\w*|dolanlar\w*|doldu|gecmis\w*|disi|disinda\w*'
+    r'|bitenler\w*|dolanlar\w*|doldu|gecmis\w*|gecersiz\w*|disi|disinda\w*'
     r'|sona er(?:en|mis|di)\w*'
-    r'|without|lapsed|void|out of|outside|no longer|(?<!to )r[au]n out'
+    r'|without|lapsed|void|out of|outside|no longer|ran out|ha(?:s|ve|d)(?: already)? run out'
+    r'|(?:is|are) over'
     r'|(?:isn|aren|wasn|weren|hasn|haven|won|can) t) ',
   );
 
@@ -410,8 +411,8 @@ class MemoryQuestionParser {
       _intl('保証'),
       _intl(
         r'(?<!少)ない|無い|なし|無し|(?<!はあり)ません|ません(?!か)'
-        r'|切れた|切れて|切れました|期限切れ|失効|過ぎ[たて]|終わった|終わりました'
-        r'|終了し[たて]|満了(?:し[たて]|しました|済)|対象外',
+        r'|切れた|切れて|切れました|期限切れ|失効|過ぎ(?:[たて]|ました)|終わった|終わりました'
+        r'|終了し(?:[たて]|ました)|満了(?:し[たて]|しました|済)|対象外',
       ),
     ),
     // zh: "有没有" soru.
@@ -419,7 +420,7 @@ class MemoryQuestionParser {
       _intl('保修|保固|质保|質保'),
       _intl(
         r'(?<!有)[没沒]|[无無未]保|不保|不在保|无需|失效|[过過]保|脱保|脫保'
-        r'|[过過]了|已(?:经|經)?(?:[过過]期|到期|超|结束|結束)',
+        r'|[过過]了|期[满滿]|已(?:经|經)?(?:[过過]期|到期|超|结束|結束)',
       ),
     ),
   ];
@@ -428,7 +429,7 @@ class MemoryQuestionParser {
     '(?:$_lb(?:habis|k[ea]dalu?w?arsa)$_rb)|[过過]期|到期[了的]',
   );
   static final _futureMark = _intl(
-    '(?:$_lb(?:akan|segera|hampir|kapan|mau|sebentar lagi)$_rb)'
+    '(?:$_lb(?:akan|segera|hampir|kapan|mau habis|sebentar lagi)$_rb)'
     '|[即快将將会會]|(?<!需)要|什么时候|什麼時候|何时|何時',
   );
 

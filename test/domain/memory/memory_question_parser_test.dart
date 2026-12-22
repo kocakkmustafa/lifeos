@@ -531,6 +531,12 @@ void main() {
         '保証期間が満了した製品は？',
         'किन डिवाइस की वारंटी एक्सपायर हो गई है?',
         'ما عندها ضمان',
+        '保証期間は終了しましたか？',
+        '保証期間は過ぎましたか？',
+        'My warranty is over',
+        'geçersiz garantiler',
+        '保修期满的设备',
+        'Saya mau lihat garansi yang habis',
       ]) {
         expect(_p(q), isNull, reason: q);
       }
@@ -549,6 +555,9 @@ void main() {
         'もうすぐ保証が切れる機器はありませんか？',
         '¿Cuáles son mis garantías?',
         'When does my warranty terminate?',
+        'When does my warranty run out?',
+        'Which warranties run out soon?',
+        'garansi yang mau habis',
         'Is my brake warranty still valid?',
         'non-stick pan warranty',
         'मेरी वॉरंटी',
