@@ -21,6 +21,7 @@ import 'package:lifeos/core/crypto/sync_envelope.dart';
 import 'package:lifeos/core/crypto/sync_key_service.dart';
 import 'package:lifeos/core/sync/encrypted_sync_repository.dart';
 import 'package:lifeos/core/sync/resync_backup_restore.dart';
+import 'package:lifeos/core/sync/sync_offline_guard.dart';
 import 'package:lifeos/core/storage/backup_lifecycle.dart';
 import 'package:lifeos/core/storage/hive_service.dart';
 import 'package:lifeos/data/database/app_database.dart';
@@ -1049,5 +1050,186 @@ void main() {
         }
       },
     );
+  }
+
+  /// Yazma kapısını günlükle bağlar; [onIntent] ilk niyetten sonra, kayıt
+  /// yazılmadan önce bir kez çalışır.
+  DriftWriteJournalStore bindGate({Future<void> Function()? onIntent}) {
+    final db = AppDatabase.forTesting(NativeDatabase.memory());
+    var hook = onIntent;
+    final journal = _HookedJournal(db, () async {
+      final run = hook;
+      hook = null;
+      await run?.call();
+    });
+    TrackerEntryGateWriter.executor = DriftJournalExecutor(
+      journal: journal,
+      data: TrackerHiveExecutor(others: FakeExecutor()),
+      inverseCipher: AesGcmInverseCipher(
+        () async => Uint8List.fromList(List<int>.generate(32, (i) => i + 9)),
+      ),
+    );
+    addTearDown(() async {
+      TrackerEntryGateWriter.executor = null;
+      await db.close();
+    });
+    return journal;
+  }
+
+  for (final deleted in [false, true]) {
+    test('girdinin eski düz satırı ile yeni şifreli sürümü yan yana: yeni '
+        'sürüm kalır, sonraki çekişler yazmaz, silinmiş=$deleted', () async {
+      final bytes = List<int>.generate(32, (i) => (i * 7 + 1) % 256);
+      FlutterSecureStorage.setMockInitialValues({
+        'lifeos_device_id': 'fixture-device',
+        'lifeos_sync_key_active_version_user-a': '1',
+        'lifeos_sync_key_v1_user-a': base64Encode(bytes),
+      });
+      SyncKeyService.setStorage(const FlutterSecureStorage());
+      final plain = {...remoteEntry(), 'device_id': 'fixture-device'};
+      final newer = timestamp.add(const Duration(seconds: 10)).toUtc();
+      final payload = {
+        ...TrackerEntryDto.fromRow(remoteEntry()).toLocal().toMap(),
+        'note': 'Yeni',
+        'isDeleted': deleted,
+        'deviceId': 'remote-device',
+        'updatedAtEpochMs': newer.millisecondsSinceEpoch,
+      };
+      final encrypted = await EncryptedSyncRowCodec.toRow(
+        payload: payload,
+        key: SecretKey(bytes),
+        context: SyncRecordContext(
+          userId: 'user-a',
+          recordType: 'entry',
+          id: 'remote-entry',
+          schemaVersion: 1,
+          keyVersion: 1,
+          updatedAt: newer,
+        ),
+        deviceId: 'remote-device',
+      );
+      responder = (request) async {
+        final id = request.url.queryParameters['id'];
+        final table = request.url.pathSegments.last;
+        if (id != null && id.startsWith('eq.')) return reply(request, null);
+        if (request.method != 'GET' || id != null) return reply(request, []);
+        return reply(request, [
+          if (table == 'tracker_entries') plain,
+          if (table == kEncryptedSyncTable) encrypted,
+        ]);
+      };
+      final journal = bindGate();
+      Future<int> rows() async =>
+          (await journal.journalByStatus(JournalStatus.applied)).length;
+
+      await SyncService.syncNow();
+      expect(HiveService.readScopedMeta()['syncStatus'], 'success');
+      await SyncService.syncNow();
+      final settled = await rows();
+      for (var i = 0; i < 3; i++) {
+        await SyncService.syncNow();
+      }
+      expect(HiveService.readScopedMeta()['syncStatus'], 'success');
+      expect(await rows(), settled);
+      final row = HiveService.readEntry('remote-entry')!;
+      expect(row['note'], 'Yeni');
+      expect(row['isDeleted'], deleted);
+      expect(row['updatedAtEpochMs'], newer.millisecondsSinceEpoch);
+      expect(row['deviceId'], 'remote-device');
+    });
+  }
+
+  for (final table in ['trackers', 'tracker_entries']) {
+    test('$table: çekiş yazılırken gelen daha yeni yerel düzenleme '
+        'kalır', () async {
+      heldTable = table;
+      release.complete();
+      final tracker = table == 'trackers';
+      final id = tracker ? 'remote-tracker' : 'remote-entry';
+      Map<String, dynamic>? row() =>
+          tracker ? HiveService.readTracker(id) : HiveService.readEntry(id);
+      Future<void> put(int at, String text) {
+        final base = tracker
+            ? TrackerDto.fromRow(remoteTracker()).toLocal().toMap()
+            : TrackerEntryDto.fromRow(remoteEntry()).toLocal().toMap();
+        final next = {
+          ...base,
+          tracker ? 'title' : 'note': text,
+          'updatedAtEpochMs': at,
+          'deviceId': 'fixture-device',
+        };
+        return tracker
+            ? HiveService.writeTracker(id, next)
+            : HiveService.writeTrackerEntry(id, next);
+      }
+
+      final at = timestamp.millisecondsSinceEpoch;
+      await put(at - 1000, 'Eski');
+      var reached = false;
+      bindGate(
+        onIntent: () async {
+          reached = true;
+          await put(at + 1000, 'Yerel');
+        },
+      );
+      await SyncService.syncNow();
+      expect(reached, isTrue);
+      expect(row()![tracker ? 'title' : 'note'], 'Yerel');
+      expect(row()!['updatedAtEpochMs'], at + 1000);
+    });
+  }
+
+  for (final edited in [false, true]) {
+    test('yeniden eşitleme: silinirken düzenlenen kayıt kalır, '
+        'düzenlendi=$edited', () async {
+      heldTable = 'none';
+      release.complete();
+      final at = timestamp.millisecondsSinceEpoch;
+      final entry = {
+        ...TrackerEntryDto.fromRow(remoteEntry()).toLocal().toMap(),
+        'updatedAtEpochMs': at,
+      };
+      await HiveService.writeTrackerEntry(
+        'remote-entry',
+        entry,
+        pendingSync: false,
+        locallyCreated: false,
+      );
+      await HiveService.updateScopedMeta({
+        'lastSyncAtEpochMs': at + 1000,
+        'lastSyncUserId': 'user-a',
+        kResurrectionHeldMetaKey: {'remote-entry': at},
+      });
+      var reached = false;
+      bindGate(
+        onIntent: () async {
+          reached = true;
+          if (!edited) return;
+          await HiveService.writeTrackerEntry('remote-entry', {
+            ...entry,
+            'note': 'Yerel',
+            'updatedAtEpochMs': at + 5000,
+          });
+        },
+      );
+      final result = await SyncService.resync();
+      expect(reached, isTrue);
+      expect(result!.removedAbsent, edited ? 0 : 1);
+      expect(
+        HiveService.readEntry('remote-entry')?['note'],
+        edited ? 'Yerel' : isNull,
+      );
+    });
+  }
+}
+
+class _HookedJournal extends DriftWriteJournalStore {
+  _HookedJournal(super.db, this._onIntent);
+  final Future<void> Function() _onIntent;
+
+  @override
+  Future<void> putJournal(JournalEntry e) async {
+    await super.putJournal(e);
+    if (e.status == JournalStatus.intent) await _onIntent();
   }
 }

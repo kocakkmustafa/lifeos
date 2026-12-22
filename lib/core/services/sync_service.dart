@@ -989,7 +989,14 @@ class SyncService {
           localDeviceId: localDeviceId,
           remoteDeleted: false,
         );
-        return result.merged.toMap()..['lastSyncedAtEpochMs'] = now;
+        final merged = result.merged.toMap()..['lastSyncedAtEpochMs'] = now;
+        // Görülmüş eski sürüm bir şey değiştirmediyse satırın yazarı da kalır.
+        if (remote.updatedAtEpochMs <= lastSync &&
+            remote.updatedAtEpochMs < local.updatedAtEpochMs &&
+            syncContentKey(result.merged) == syncContentKey(local)) {
+          merged['deviceId'] = local.deviceId;
+        }
+        return merged;
       },
       then: () async {
         final result = resolution;
@@ -1042,27 +1049,24 @@ class SyncService {
       deviceId: record.meta.deviceId,
       payload: remoteMap,
     );
-    bool wins(Map<String, dynamic>? local, String timestampKey) =>
-        local == null ||
-        compareEncryptedSyncVersions(
-              remoteVersion,
-              _localVersion(local, timestampKey),
-            ) >
-            0;
+    int against(Map<String, dynamic>? local, String timestampKey) =>
+        _orderAgainst(remoteVersion, local, timestampKey);
     final id = record.meta.id;
     await TrackerSyncGateWriter.apply(
       TrackerSyncGateWriter.plans,
       id,
       verify: checkCurrent,
-      decide: (local) =>
-          wins(local, 'updatedAtEpochMs') &&
-              wins(HiveService.readTombstone(id), 'deletedAtEpochMs')
-          ? remoteMap
-          : null,
+      // Aynı sürüm yeniden yazılmaz ama kalmış eski iz yine kalkar.
+      decide: (local) {
+        final order = against(local, 'updatedAtEpochMs');
+        final mark = HiveService.readTombstone(id);
+        if (order < 0 || against(mark, 'deletedAtEpochMs') <= 0) return null;
+        return order == 0 ? local : remoteMap;
+      },
       // Yalnız yenilen iz kalkar: yazımdan sonra gelen yeni silme durur.
       then: () async {
         final mark = HiveService.readTombstone(id);
-        if (mark != null && wins(mark, 'deletedAtEpochMs')) {
+        if (mark != null && against(mark, 'deletedAtEpochMs') > 0) {
           await HiveService.deleteTombstone(id);
         }
       },
@@ -1090,12 +1094,7 @@ class SyncService {
       payload: tombstone,
     );
     bool wins(Map<String, dynamic>? local, String timestampKey) =>
-        local == null ||
-        compareEncryptedSyncVersions(
-              remoteVersion,
-              _localVersion(local, timestampKey),
-            ) >
-            0;
+        _orderAgainst(remoteVersion, local, timestampKey) > 0;
     final id = record.meta.id;
     await TrackerSyncGateWriter.delete(
       _tombstonedBox(tombstone['entityType'] as String),
@@ -1113,16 +1112,20 @@ class SyncService {
     );
   }
 
-  static EncryptedSyncVersion _localVersion(
-    Map<String, dynamic> payload,
+  /// Artı: [remote] yerel satırı yener (satır yoksa da); 0: aynı sürüm.
+  static int _orderAgainst(
+    EncryptedSyncVersion remote,
+    Map<String, dynamic>? local,
     String timestampKey,
   ) {
-    final timestamp = payload[timestampKey] as int? ?? 0;
-    return EncryptedSyncVersion(
-      updatedAt: DateTime.fromMillisecondsSinceEpoch(timestamp, isUtc: true),
-      deviceId: payload['deviceId'] as String? ?? '',
-      payload: payload,
+    if (local == null) return 1;
+    final at = local[timestampKey] as int? ?? 0;
+    final current = EncryptedSyncVersion(
+      updatedAt: DateTime.fromMillisecondsSinceEpoch(at, isUtc: true),
+      deviceId: local['deviceId'] as String? ?? '',
+      payload: local,
     );
+    return compareEncryptedSyncVersions(remote, current);
   }
 
   static Map<String, dynamic>? _validatedRemoteTombstone(
