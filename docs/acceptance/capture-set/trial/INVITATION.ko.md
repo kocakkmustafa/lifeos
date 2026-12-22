@@ -1,4 +1,4 @@
-> Machine-written draft. No native speaker and no lawyer has checked this text.
+> Machine-written draft. No native speaker has checked this text.
 
 # LifeOS 테스트를 도와주시겠어요?
 

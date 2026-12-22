@@ -71,6 +71,7 @@ Use `ask` when a careful person could not record without guessing: two readings 
 4. Otherwise a third native speaker reads both and decides (`adjudicated`). If the guide does not settle it, the final answer is `ask` (`unresolved`). Do not reach agreement by talking someone round; the first two labels are never edited.
 5. A rule that was unclear is fixed in this guide; examples already labelled under the old rule are labelled again.
 6. Final labels are fixed before any model sees the example.
+7. A labeller or adjudicator works on a copy in which the contributor's name is replaced by the pseudonym, signs the confidentiality pledge (`trial/LABELLER-PLEDGE.*.md`) first, and deletes the copy when the work is done.
 
 `risk_group` follows the final answer. If it is `ask`: `delete_or_overwrite` for such a request, otherwise `must_ask`. If not, the first that applies: `health` (any health event), `money` (a movement or an amount), `negation` or `time` (any `absent` value is one of these two), else `time`, `negation` or `standard` as fits.
 

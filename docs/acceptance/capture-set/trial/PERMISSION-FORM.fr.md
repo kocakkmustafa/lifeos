@@ -1,64 +1,77 @@
-> Machine-written draft. No native speaker and no lawyer has checked this text.
+> Brouillon rédigé par machine. Aucun locuteur natif n'a relu ce texte. Remplir les passages [ENTRE CROCHETS] avant toute signature.
 
-**PROJET. Non vérifié par un juriste. À ne pas signer pour l'instant.**
+# Formulaire d'autorisation pour les échantillons LifeOS
 
-# Formulaire d'autorisation pour les exemples LifeOS
+Ce formulaire comporte deux parties sur la même feuille : la **partie A** explique ce qui arrive à mes échantillons, la **partie B** recueille mon consentement. Chaque partie a sa propre signature.
 
-## 1. Qui collecte
+## Partie A. Information
+
+### A1. Qui collecte
 
 Yula Lab, **[RAISON SOCIALE ET ADRESSE]**. Contact : support@yulalab.com
 
-## 2. Ce qui est collecté
+### A2. Ce qui est recueilli, et pourquoi
 
-Les phrases que je tape, les enregistrements de ma voix et les images que je choisis d'envoyer, pour les canaux texte, voix, image et mixte. Je coche ce que j'autorise :
+Les phrases que je saisis, les enregistrements de ma voix et les images que je choisis d'envoyer, pour les canaux texte, voix, image et mixte. Le but est de tester la précision avec laquelle LifeOS enregistre les entrées. Ce que j'envoie n'est **pas** utilisé pour entraîner des modèles d'IA.
 
-- [ ] Texte
-- [ ] Voix
-- [ ] Image
-- [ ] Mixte (exemples pièges en texte, voix ou image)
+La voix est une donnée personnelle et peut permettre d'identifier la personne qui parle. Certaines phrases peuvent concerner la santé. On me demande de ne pas écrire de vraies informations de santé ; des informations inventées conviennent.
 
-La voix est une donnée personnelle et peut identifier la personne qui parle.
+### A3. Qui y a accès et où c'est conservé
 
-## 3. Pourquoi
+Les échantillons sont conservés sur un disque chiffré en Türkiye, pas dans un service cloud. Seul le fondateur ouvre ce disque.
 
-Pour tester avec quelle exactitude LifeOS enregistre les saisies. Ce que j'envoie ne sert **pas** à entraîner des modèles d'IA.
+Les personnes qui étiquettent les échantillons reçoivent une copie où mon nom est remplacé par un code (par exemple p-017). Chacune signe un court engagement de confidentialité et supprime la copie à la fin du travail.
 
-## 4. Qui le voit et où c'est gardé
+### A4. Cela part-il à l'étranger ou chez des entreprises d'IA ?
 
-Dans un dossier privé sur le Google Drive de Yula Lab. Seule la personne fondatrice peut ouvrir le dossier.
+Non. Si un test l'exige, on me redemandera mon accord et on m'indiquera le nom de l'entreprise, son pays et la durée pendant laquelle elle conserve les données. Rien ne quitte la Türkiye avant cela.
 
-**[SI LES PERSONNES QUI ANNOTENT LES EXEMPLES LES VOIENT, ET COMMENT]**
+### A5. Durée de conservation
 
-## 5. Est-ce envoyé à des entreprises d'IA ?
+12 mois au plus, puis suppression.
 
-Non. Si un test l'exige, on me demandera de nouveau mon accord, en m'indiquant le nom de l'entreprise, son pays et la durée pendant laquelle elle garde les données.
+### A6. Mes droits et le retrait
 
-## 6. Durée de conservation
+Je peux me retirer à tout moment, sans donner de raison, en écrivant à support@yulalab.com. Mes échantillons sont alors supprimés immédiatement du disque de travail et de toutes les sauvegardes sous 30 jours. Je peux aussi demander ce qui est conservé à mon sujet, demander une rectification et déposer une plainte auprès de l'autorité de protection des données de mon pays.
 
-12 mois au maximum, puis suppression.
+Si je vis dans l'Union européenne : la base légale est mon consentement (partie B) ; je peux le retirer à tout moment, et ce retrait ne rend pas illicite le traitement antérieur.
 
-## 7. Retrait
+### A7. Rémunération
 
-Je peux retirer mon accord à tout moment, sans donner de raison, en écrivant à support@yulalab.com. Mes exemples sont alors supprimés.
+Aucune. La participation est volontaire et non rémunérée.
 
-## 8. Ce que je confirme
-
-- J'ai 18 ans ou plus.
-- J'ai fait moi-même ce que j'envoie.
-- Il n'y a aucune donnée d'une autre personne ni aucun vrai secret (mots de passe, clés, numéros d'identité, de carte ou de compte).
-
-## 9. Rémunération
-
-Aucune. La participation est libre et non rémunérée.
-
-## 10. Signature
+J'ai lu la partie A.
 
 Nom et prénom : ______________________
 
 Date : ______________________
 
-Signature : ______________________
+Signature 1 : ______________________
+
+## Partie B. Mon consentement
+
+Je ne coche que ce que j'autorise. Chaque case est un consentement distinct.
+
+- [ ] **Texte.** Yula Lab peut conserver et utiliser les phrases que j'ai saisies.
+- [ ] **Voix.** Yula Lab peut conserver et utiliser les enregistrements de ma voix.
+- [ ] **Image.** Yula Lab peut conserver et utiliser les images que j'envoie.
+- [ ] **Mixte.** Yula Lab peut conserver et utiliser mes échantillons piégeux en texte, voix ou image.
+- [ ] **Santé.** Mes échantillons peuvent contenir des phrases sur la santé, et Yula Lab peut les traiter pour ce test.
+
+Si je laisse une case vide, rien de ce type n'est utilisé.
+
+Je confirme aussi que :
+
+- J'ai 18 ans ou plus.
+- J'ai moi-même créé ce que j'envoie.
+- Cela ne contient aucune donnée sur une autre personne ni aucun vrai secret (mots de passe, clés, numéros de pièce d'identité, de carte ou de compte).
+
+Nom et prénom : ______________________
+
+Date : ______________________
+
+Signature 2 : ______________________
 
 Pseudonyme (rempli par Yula Lab) : p-______________
 
-Le même pseudonyme sert si j'annote aussi des exemples. La liste qui relie les noms aux pseudonymes est conservée à part des données.
+Le même pseudonyme est utilisé si j'étiquette aussi des échantillons. La liste associant les noms aux pseudonymes est conservée séparément des données.

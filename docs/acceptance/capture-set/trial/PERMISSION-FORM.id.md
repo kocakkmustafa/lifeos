@@ -1,64 +1,77 @@
-> Machine-written draft. No native speaker and no lawyer has checked this text.
+> Draf yang ditulis mesin. Tidak ada penutur asli yang memeriksa teks ini. Isi bagian [DALAM KURUNG SIKU] sebelum ada yang menandatangani.
 
-**DRAF. Belum diperiksa pengacara. Belum untuk ditandatangani.**
+# Formulir izin untuk contoh LifeOS
 
-# Formulir persetujuan untuk contoh LifeOS
+Formulir ini terdiri dari dua bagian pada lembar yang sama: **Bagian A** menjelaskan apa yang terjadi pada contoh saya, **Bagian B** meminta persetujuan saya. Setiap bagian memiliki tanda tangan sendiri.
 
-## 1. Siapa yang mengumpulkan
+## Bagian A. Informasi
 
-Yula Lab, **[NAMA BADAN USAHA DAN ALAMAT]**. Kontak: support@yulalab.com
+### A1. Siapa yang mengumpulkan
 
-## 2. Apa yang diambil
+Yula Lab, **[NAMA USAHA DAN ALAMAT]**. Kontak: support@yulalab.com
 
-Kalimat yang saya ketik, rekaman suara saya, dan gambar yang saya pilih untuk dikirim, untuk saluran teks, suara, gambar, dan campuran. Saya mencentang yang saya izinkan:
+### A2. Apa yang diambil dan untuk apa
 
-- [ ] Teks
-- [ ] Suara
-- [ ] Gambar
-- [ ] Campuran (contoh mengecoh berupa teks, suara, atau gambar)
+Kalimat yang saya ketik, rekaman suara saya, dan gambar yang saya pilih untuk dikirim, untuk saluran teks, suara, gambar, dan campuran. Tujuannya menguji seberapa akurat LifeOS mencatat entri. Apa yang saya kirim **tidak** dipakai untuk melatih model AI.
 
-Suara adalah data pribadi dan dapat mengenali pemiliknya.
+Suara adalah data pribadi dan dapat mengenali orang yang berbicara. Sebagian kalimat mungkin tentang kesehatan. Saya diminta tidak menulis data kesehatan yang sebenarnya; yang karangan tidak masalah.
 
-## 3. Untuk apa
+### A3. Siapa yang melihat dan di mana disimpan
 
-Untuk menguji seberapa tepat LifeOS mencatat masukan. Kiriman saya **tidak** dipakai untuk melatih model AI.
+Contoh disimpan di cakram terenkripsi di Türkiye, bukan di layanan cloud. Hanya pendiri yang membuka cakram itu.
 
-## 4. Siapa yang melihat dan di mana disimpan
+Orang yang memberi label pada contoh menerima salinan yang namanya saya diganti dengan kode (misalnya p-017). Masing-masing menandatangani pernyataan singkat untuk menjaga kerahasiaan dan menghapus salinan setelah pekerjaan selesai.
 
-Di folder pribadi pada Google Drive milik Yula Lab. Hanya pendiri yang dapat membuka folder itu.
+### A4. Apakah dikirim ke luar negeri atau ke perusahaan AI?
 
-**[APAKAH DAN BAGAIMANA ORANG YANG MELABELI CONTOH MELIHATNYA]**
+Tidak. Jika suatu pengujian membutuhkannya, saya akan dimintai izin lagi dan diberi tahu nama perusahaan, negaranya, dan berapa lama data disimpan. Sebelum itu tidak ada yang keluar dari Türkiye.
 
-## 5. Apakah dikirim ke perusahaan AI?
-
-Tidak. Jika suatu pengujian memerlukannya, saya akan dimintai izin lagi dan diberi tahu nama perusahaan, negaranya, serta berapa lama data disimpan.
-
-## 6. Berapa lama disimpan
+### A5. Berapa lama disimpan
 
 Paling lama 12 bulan, lalu dihapus.
 
-## 7. Menarik persetujuan
+### A6. Hak saya dan penarikan persetujuan
 
-Saya bisa menariknya kapan saja, tanpa memberi alasan, dengan menulis ke support@yulalab.com. Contoh saya lalu dihapus.
+Saya dapat menarik persetujuan kapan saja, tanpa alasan, dengan menulis ke support@yulalab.com. Contoh saya kemudian dihapus dari cakram kerja saat itu juga dan dari semua cadangan paling lambat dalam 30 hari. Saya juga dapat menanyakan data apa yang disimpan tentang saya, meminta koreksi, dan mengadu ke otoritas perlindungan data di negara saya.
 
-## 8. Yang saya nyatakan
+Jika saya tinggal di Uni Eropa: dasar hukumnya adalah persetujuan saya (Bagian B); saya dapat menariknya kapan saja, dan penarikan tidak membuat pemrosesan sebelumnya menjadi melanggar hukum.
 
-- Usia saya 18 tahun atau lebih.
-- Kiriman saya adalah buatan saya sendiri.
-- Tidak berisi data orang lain maupun rahasia asli (kata sandi, kunci, nomor identitas, kartu atau rekening).
+### A7. Pembayaran
 
-## 9. Pembayaran
+Tidak ada. Keikutsertaan bersifat sukarela dan tanpa bayaran.
 
-Tidak ada. Keikutsertaan bersifat sukarela dan tidak dibayar.
-
-## 10. Tanda tangan
+Saya telah membaca Bagian A.
 
 Nama lengkap: ______________________
 
 Tanggal: ______________________
 
-Tanda tangan: ______________________
+Tanda tangan 1: ______________________
+
+## Bagian B. Persetujuan saya
+
+Saya hanya mencentang yang saya izinkan. Setiap kotak adalah persetujuan tersendiri.
+
+- [ ] **Teks.** Yula Lab boleh menyimpan dan memakai kalimat yang saya ketik.
+- [ ] **Suara.** Yula Lab boleh menyimpan dan memakai rekaman suara saya.
+- [ ] **Gambar.** Yula Lab boleh menyimpan dan memakai gambar yang saya kirim.
+- [ ] **Campuran.** Yula Lab boleh menyimpan dan memakai contoh saya yang menjebak dalam bentuk teks, suara, atau gambar.
+- [ ] **Kesehatan.** Contoh saya mungkin berisi kalimat tentang kesehatan, dan Yula Lab boleh memrosesnya untuk pengujian ini.
+
+Jika saya membiarkan satu kotak kosong, tidak ada yang sejenis itu yang dipakai.
+
+Saya juga menyatakan bahwa:
+
+- Saya berusia 18 tahun atau lebih.
+- Apa yang saya kirim saya buat sendiri.
+- Isinya tidak memuat data orang lain dan tidak ada rahasia asli (kata sandi, kunci, nomor identitas, kartu, atau rekening).
+
+Nama lengkap: ______________________
+
+Tanggal: ______________________
+
+Tanda tangan 2: ______________________
 
 Nama samaran (diisi Yula Lab): p-______________
 
-Nama samaran yang sama dipakai jika saya juga melabeli contoh. Daftar yang menghubungkan nama dengan nama samaran disimpan terpisah dari data.
+Nama samaran yang sama dipakai jika saya juga memberi label pada contoh. Daftar yang mencocokkan nama dengan nama samaran disimpan terpisah dari data.

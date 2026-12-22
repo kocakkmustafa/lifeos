@@ -1,64 +1,77 @@
-> Machine-written draft. No native speaker and no lawyer has checked this text.
+> Borrador escrito por máquina. Ninguna persona hablante nativa ha revisado este texto. Rellenar los espacios [ENTRE CORCHETES] antes de firmar.
 
-**BORRADOR. No lo ha revisado un abogado. Todavía no se debe firmar.**
+# Formulario de permiso para las muestras de LifeOS
 
-# Formulario de permiso para muestras de LifeOS
+Este formulario tiene dos partes en la misma hoja: la **parte A** informa de lo que ocurre con mis muestras y la **parte B** pide mi consentimiento. Cada parte lleva su propia firma.
 
-## 1. Quién recopila
+## Parte A. Información
 
-Yula Lab, **[RAZÓN SOCIAL Y DIRECCIÓN]**. Contacto: support@yulalab.com
+### A1. Quién recoge
 
-## 2. Qué se recopila
+Yula Lab, **[DENOMINACIÓN SOCIAL Y DIRECCIÓN]**. Contacto: support@yulalab.com
 
-Frases que escribo, grabaciones de mi voz e imágenes que decido enviar, para los canales de texto, voz, imagen y mixto. Marco lo que permito:
+### A2. Qué se recoge y para qué
 
-- [ ] Texto
-- [ ] Voz
-- [ ] Imagen
-- [ ] Mixto (muestras con trampa en texto, voz o imagen)
+Frases que escribo, grabaciones de mi voz e imágenes que elijo enviar, para los canales de texto, voz, imagen y mixto. El fin es comprobar con qué exactitud LifeOS registra las entradas. Lo que envío **no** se usa para entrenar modelos de IA.
 
-La voz es un dato personal y puede identificar a quien habla.
+La voz es un dato personal y puede identificar a quien habla. Algunas frases pueden tratar de salud. Se me pide que no escriba datos de salud reales; los inventados están bien.
 
-## 3. Para qué
+### A3. Quién lo ve y dónde se guarda
 
-Para probar qué tan bien registra LifeOS las entradas. Lo que envío **no** se usa para entrenar modelos de IA.
+Las muestras se guardan en un disco cifrado en Türkiye, no en un servicio en la nube. Solo el fundador abre el disco.
 
-## 4. Quién lo ve y dónde se guarda
+Las personas que etiquetan las muestras reciben una copia en la que mi nombre se sustituye por un código (por ejemplo p-017). Cada una firma un breve compromiso de confidencialidad y borra la copia al terminar el trabajo.
 
-En una carpeta privada del Google Drive de Yula Lab. Solo la persona fundadora puede abrir la carpeta.
+### A4. ¿Sale al extranjero o va a empresas de IA?
 
-**[SI LAS PERSONAS QUE ETIQUETAN LAS MUESTRAS LAS VEN, Y CÓMO]**
+No. Si una prueba lo necesita, se me volverá a pedir permiso y se me dirá el nombre de la empresa, su país y cuánto tiempo conserva los datos. Antes de eso nada sale de Türkiye.
 
-## 5. ¿Se envía a empresas de IA?
+### A5. Cuánto tiempo se conserva
 
-No. Si una prueba lo necesita, se me pedirá permiso otra vez y se me dirá el nombre de la empresa, su país y cuánto tiempo guarda los datos.
+Como máximo 12 meses; después se borra.
 
-## 6. Cuánto tiempo se guarda
+### A6. Mis derechos y la retirada
 
-Máximo 12 meses; después se borra.
+Puedo retirarme en cualquier momento, sin dar motivo, escribiendo a support@yulalab.com. Mis muestras se borran entonces del disco de trabajo de inmediato y de todas las copias de seguridad en un plazo de 30 días. También puedo preguntar qué se conserva sobre mí, pedir su corrección y reclamar ante la autoridad de protección de datos de mi país.
 
-## 7. Retirar el permiso
+Si vivo en la Unión Europea: la base jurídica es mi consentimiento (parte B); puedo retirarlo en cualquier momento y su retirada no afecta a la licitud del tratamiento anterior.
 
-Puedo retirarlo en cualquier momento, sin dar explicaciones, escribiendo a support@yulalab.com. Entonces mis muestras se borran.
+### A7. Pago
 
-## 8. Lo que confirmo
+Ninguno. La participación es voluntaria y no está remunerada.
 
-- Tengo 18 años o más.
-- Yo mismo hice lo que envío.
-- No contiene datos de otra persona ni secretos reales (contraseñas, claves, números de identificación, de tarjeta o de cuenta).
+He leído la parte A.
 
-## 9. Pago
-
-No hay. La participación es voluntaria y no se paga.
-
-## 10. Firma
-
-Nombre completo: ______________________
+Nombre y apellidos: ______________________
 
 Fecha: ______________________
 
-Firma: ______________________
+Firma 1: ______________________
 
-Seudónimo (lo completa Yula Lab): p-______________
+## Parte B. Mi consentimiento
 
-Se usa el mismo seudónimo si también etiqueto muestras. La lista que une nombres y seudónimos se guarda aparte de los datos.
+Marco solo lo que autorizo. Cada casilla es un consentimiento distinto.
+
+- [ ] **Texto.** Yula Lab puede conservar y usar las frases que escribí.
+- [ ] **Voz.** Yula Lab puede conservar y usar grabaciones de mi voz.
+- [ ] **Imagen.** Yula Lab puede conservar y usar las imágenes que envío.
+- [ ] **Mixto.** Yula Lab puede conservar y usar mis muestras con trampa en texto, voz o imagen.
+- [ ] **Salud.** Mis muestras pueden contener frases sobre salud y Yula Lab puede tratarlas para esta prueba.
+
+Si dejo una casilla vacía, no se usa nada de ese tipo.
+
+También confirmo que:
+
+- Tengo 18 años o más.
+- Lo que envío lo he creado yo.
+- No contiene datos de otra persona ni secretos reales (contraseñas, claves, números de documento, tarjeta o cuenta).
+
+Nombre y apellidos: ______________________
+
+Fecha: ______________________
+
+Firma 2: ______________________
+
+Seudónimo (lo rellena Yula Lab): p-______________
+
+Se usa el mismo seudónimo si también etiqueto muestras. La lista que relaciona nombres con seudónimos se guarda aparte de los datos.

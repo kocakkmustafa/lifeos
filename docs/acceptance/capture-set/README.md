@@ -10,18 +10,19 @@ The blind set behind roadmap section 4.3: 14 languages, at least 300 examples ea
 | `FOR-THE-FOUNDER.md` | People, hours, permission form, what can start now |
 | `example.schema.json` | One example (one JSON line) |
 | `templates/` | Synthetic example, permission register, empty development list |
-| `check_capture_set.py`, `test_check_capture_set.py` | Checker and its tests |
+| `trial/` | Invitation and permission form in all 14 languages, labeller pledge in Turkish and English |
+| `check_capture_set.py`, `test_check_capture_set.py`, `test_trial_texts.py` | Checker and its tests; structure test of the 14-language trial texts |
 
 ## The data stays outside the repository
 
-A set that developers or coding assistants can read is not blind. Keep it in a private folder with named access only, outside every git checkout. Nothing from it is committed, pasted into a chat or sent to a model before its label is fixed.
+A set that developers or coding assistants can read is not blind. Keep it on an encrypted disk in Türkiye with named access only, outside every git checkout and not in a cloud folder (until a transfer contract exists). Nothing from it is committed, pasted into a chat or sent to a model before its label is fixed.
 
 Run from this folder:
 
 ```
 python3 check_capture_set.py <data folder> --init
 python3 check_capture_set.py <data folder> --development-list <dev.json>
-python3 -B -m unittest test_check_capture_set
+python3 -B -m unittest test_check_capture_set test_trial_texts
 ```
 
 `--init` creates `examples/<language>/<channel>.jsonl`, `media/<language>/` and `permissions.json`. `<dev.json>` lists the `person_ids` and `event_families` used in development (start from `templates/development-list.json`); while either list is empty or the file is missing, the set is never complete. Every example states `first_model_run_at`: the time, or `never` if no model has seen it. Exit code: 0 complete, 1 violations, 2 no violation but incomplete.
