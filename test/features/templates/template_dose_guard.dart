@@ -208,16 +208,13 @@ final _nameWithDigit = RegExp(
   unicode: true,
 );
 
-/// Melatonin the body makes itself ("blue light reduces melatonin").
-final _ownMelatonin = RegExp(
-  '(?:lumière bleue|blue light|mavi ışık)',
-  caseSensitive: false,
-  unicode: true,
-);
-
-/// "risk of vitamin C / magnesium deficiency" warns about a diet.
-final _lack = RegExp(
-  '${_deficiency.join('|')}|carencia|deficiên|kekurangan|不足',
+/// Not a product or an amount to take, so it is cut out before the check:
+/// melatonin the body makes itself ("blue light reduces melatonin") and a
+/// measured low intake ("fiber <1 g/day").
+final _notAProduct = RegExp(
+  r'(?:lumière bleue|blue light|mavi ışık)[^.;,]{0,20}(?:mélatonin|melatonin)\p{L}*'
+  r'|<\s*[0-9]+\s*g(?:\s*/\s*\p{L}+|\s+يوميًا)?'
+  r'|[0-9]+\s*g/日未満|하루 [0-9]+ g 미만',
   caseSensitive: false,
   unicode: true,
 );
@@ -242,9 +239,9 @@ Set<GuardRule> guardFindings(String text, {required bool strict}) {
     }
     return found;
   }
-  for (final clause in text.split(_clause)) {
+  for (final part in text.split(_clause)) {
+    final clause = part.replaceAll(_notAProduct, ' ');
     if (!_product.hasMatch(clause)) continue;
-    if (_lack.hasMatch(clause) || _ownMelatonin.hasMatch(clause)) continue;
     if (_frequencyPattern.hasMatch(clause)) found.add(GuardRule.frequency);
     if (_treatmentPattern.hasMatch(clause)) found.add(GuardRule.treatment);
   }

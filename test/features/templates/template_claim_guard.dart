@@ -12,7 +12,14 @@ enum ClaimRule { conditionBenefit, medicineComparison }
 
 const _condition = <String>[
   // tr
-  'depresyon', 'anksiyete', 'hipertansiyon', 'diyabet', 'kanser', 'alzheimer',
+  'depresyon',
+  'anksiyete',
+  'hipertansiyon',
+  'diyabet',
+  'kanser',
+  'alzheimer',
+  'kardiyometabolik',
+  'cardiometabol',
   'uykusuzluk', r'\bpms\b', 'menopoz', 'dismenore', 'epilepsi', 'kalp hastalı',
   'kalp krizi', 'mortalite', 'bağışıklık', 'otoimmün', 'ağrı', 'relaps',
   'kemik kayb', 'insülin direnci', 'uyku bozuk',
@@ -118,7 +125,7 @@ const _medicine = <String>[
   'acetaminophen', 'asetaminofen', 'aspirin', 'tranquili[sz]er', 'trankilizan',
   'tranquilizante', 'tranquillisant', 'tranquillante', 'beruhigungsmittel',
   'obat penenang', 'penenang alami', 'środek uspokajający na',
-  'शांतिदायक', 'painkiller', 'ağrı kesici',
+  'शांतिदायक', 'painkiller', 'ağrı kesici', 'en hızlı sakinleştirici',
   'イブプロフェン', '精神安定剤', '鎮静剤', '이부프로펜', '진정제', '布洛芬', 'الإيبوبروفين',
   '镇静剂', '止痛药', 'إيبوبروفين', r'مهد\S{0,2}ئ', 'इबुप्रोफ', 'ट्रैंक्विलाइज़र',
   'प्रशामक',
@@ -170,7 +177,7 @@ const _caution = <String>[
   'insufficient',
   'professional',
   'médic',
-  'clínic[oa]s?',
+  '(?:orientaci[óo]n|orientação|acompañamiento|acompanhamento) clínic[oa]',
   'contraindic',
   'controindic',
   'supervis',
