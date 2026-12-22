@@ -11,7 +11,8 @@ Uygulama koduna bağlı DEĞİLDİR. Amaç: `flutter_rust_bridge` 2.13.0 + Dart 
 ## Komutlar (yalnız ana makinede, cihaz gerekmez)
 ```
 export PATH="$HOME/.cargo/bin:$PATH"
-cd rust/crate && cargo fmt --check && cargo clippy --locked --all-targets -- -D warnings && cargo test --locked && cargo deny --locked check
+cd rust/crate && cargo fmt --check && cargo clippy --locked --all-targets -- -D warnings && cargo test --locked && cargo deny --locked check && cargo deny --config deny-shipped.toml --locked check bans
+bash rust/gates.sh                                   # üstteki satırın tamamı; sembolleri denetlenen hedefleri yazar
 cd rust && flutter_rust_bridge_codegen generate      # köprüyü yeniden üretir (sürüm 2.13.0 olmalı)
 cd rust && dart test                                 # köprü + hata + panik testleri
 ```
@@ -19,5 +20,7 @@ cd rust && dart test                                 # köprü + hata + panik te
 ## Kurallar
 - Üretilmiş kod değişmeden commit'lenmez: `generate` sonrası `git diff` boş olmalıdır.
 - `panic = "abort"` YOK: panik Dart istisnasına döner (`dart test` bunu doğrular).
-- Sır, ağ, dosya erişimi ve yan etki yok; işlevler saf.
+- Sır, ağ, dosya erişimi ve yan etki yok; işlevler saf. Denetim: `crate/clippy.toml` ve `crate/tests/gate.rs`.
+- Hedefe bağlı kod (`#[cfg(target_os = …)]`) kendi kaynağımızda yok; kapı düşürür.
+- Yeni gönderilen bağımlılık `crate/deny-shipped.toml` listesine bilerek eklenir.
 - Cihazda (iOS/Android) yükleme ve açılış testi H1'dedir (K-89).

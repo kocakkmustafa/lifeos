@@ -107,13 +107,13 @@ mkdir -p "$TMP/hbin"
 printf '#!/bin/sh\necho "cocuk tutuluyor=${AGIR_IS_KILIDI_TUTULUYOR:-bos}" >> "$FAKE_LOCK_LOG"\nexit 0\n' > "$TMP/hbin/cargo"
 chmod +x "$TMP/fakelock" "$TMP/hbin/cargo"
 R="$(mk h)"
-# H1) kilit tutulmuyor: üç ağır adım (rust, test, apk_smoke) kilidi ister; araç değişkeni görmez, çocuk (rust/gates.sh'in 7 cargo çağrısı: fmt --version, clippy --version, fmt --check, clippy, test, deny --version, deny check) görür; kilit=evet.
+# H1) kilit tutulmuyor: üç ağır adım (rust, test, apk_smoke) kilidi ister; araç değişkeni görmez, çocuk (rust/gates.sh'in 8 cargo çağrısı: fmt --version, clippy --version, fmt --check, clippy, test, deny --version, iki deny check) görür; kilit=evet.
 : > "$TMP/h1.lock"
 env -u AGIR_IS_KILIDI_TUTULUYOR FAKE_LOCK_LOG="$TMP/h1.lock" AGIR_IS_KILIDI="$TMP/fakelock" PATH="$TMP/hbin:$R/bin:/usr/bin:/bin" \
   "$R/tool/ci_local.sh" --out "$TMP/oh1" >/dev/null 2>&1; rc=$?; L="$(last oh1)"
 { [ "$rc" -eq 0 ] && echo "$L" | grep -q '^CI-LOCAL PASS · .* · kilit=evet · ' \
   && [ "$(grep -c '^arac tutuluyor=bos$' "$TMP/h1.lock")" = 3 ] && [ "$(grep -c '^arac ' "$TMP/h1.lock")" = 3 ] \
-  && [ "$(grep -c '^cocuk tutuluyor=1$' "$TMP/h1.lock")" = 7 ] && [ "$(grep -c '^cocuk ' "$TMP/h1.lock")" = 7 ]; } \
+  && [ "$(grep -c '^cocuk tutuluyor=1$' "$TMP/h1.lock")" = 8 ] && [ "$(grep -c '^cocuk ' "$TMP/h1.lock")" = 8 ]; } \
   && ok "kilit tutulmuyor: 3 ağır adım kilit ister, araç değişkeni görmez, çocuk tutuluyor=1, kilit=evet" \
   || bad "H1: rc=$rc son='$L' kilit-kaydı='$(tr '\n' ';' < "$TMP/h1.lock")'"
 # H2) çağıran kilidi tutuyor: hiçbir adım kilidi yeniden istemez (iç içe bekleme yok), makbuz kilit=dış, PASS.
