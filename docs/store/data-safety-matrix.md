@@ -1,9 +1,12 @@
-# Final-binary data map draft · 22 October 2026 (source `90a923a7`)
+# Final-binary data map draft · 22 October 2026 (source `90a923a7`), corrected 22 December 2026 (source `00278f7c`)
+
+Rows marked "corrected" or "new" were checked against the code on 22 December 2026.
 
 Draft answers for App Store privacy labels and Play Data Safety (lifeos-add-02),
 derived from source, not from a console readback. Re-check against the signed
 candidate's actual build defines (`SUPABASE_URL`/`SUPABASE_ANON_KEY`,
-`SENTRY_DSN`, `ENABLE_AI_GATEWAY`) and its merged manifests before entering
+`SENTRY_DSN`, `ENABLE_AI_GATEWAY`, `TURNSTILE_SITE_KEY`, `ENABLE_CLOUD_SYNC`,
+`ENABLE_MCP`) and its merged manifests before entering
 anything. The owner decides the final answers; nothing here was submitted.
 
 ## Flows present in the binary
@@ -14,13 +17,19 @@ anything. The owner decides the final answers; nothing here was submitted.
 | 2 | Purchase history: product, status, expiry, transaction IDs, store payload incl. price/currency/storefront | each purchase/renewal (store webhooks; app sets `applicationUserName` = user id) | Supabase `subscriptions` via `apple-asn-v2` / `google-rtdn` | yes when signed in | no |
 | 3 | IDs of erased trackers/entries | signed-in user permanently erases archived trackers | `erase_tracker_records` RPC, `tracker_erasure_markers` | yes | no |
 | 4 | Account deletion request + receipt (user id) | user deletes account | `delete-account` edge function | yes (receipt retention UNKNOWN) | no |
-| 5 | Exact user-approved text (journal / Z-Report / question, <=16 KB) | **only if online AI is enabled** and the user approves the exact text | `ai-gateway` → Anthropic Claude Haiku 5.5; server stores ids, text hash, task, usage/cost, timestamps — not raw text or reply | yes | no |
-| 6 | Crash/error events, 20% performance traces | **only if `SENTRY_DSN` is set and the user opts in** (default off); user/extras/headers stripped | Sentry | no | no |
-| 6b | Native crash/hang reports | **UNKNOWN**: native crash handling is not disabled; may bypass the opt-in | Sentry | possibly (installation id) | no |
+| 5 | Exact user-approved text (corrected: chat entry, journal and Z-Report; no screen calls the question task, which could add up to 8 earlier messages). Client limit 16 KB; the server policy can be lower | **only if online AI is enabled**, the user has an account, gave AI consent with the finance class and health consent, and approves the exact text | `ai-gateway` → Anthropic Claude Haiku 5.5; the text goes to the provider twice, first to count tokens; server stores ids (including the provider's request and message ids), SHA-256 of the text and of the reply, task, usage/cost, timestamps and the consent record — not raw text or reply | yes | no |
+| 6 | Crash/error events, 20% performance traces | **only if `SENTRY_DSN` is set, the switch is on and the crash report consent is given** (corrected; both default off, the consent needs an account); user/extras/headers stripped, technical error context can remain | Sentry | no | no |
+| 6b | Native crash/hang reports | corrected: the native handlers start only after the same switch and consent as row 6 (`lib/core/services/crash_reporting_runtime.dart`) | Sentry | possibly (installation id) | no |
 | 7 | Provider API keys the user saves (Hugging Face, CoinGecko) | user saves a key in Settings | validated directly with that provider; key stays in Keychain/Keystore | no | no |
+| 8 | new: robot check in a web view on the sign-in and "check your email" screens | **only if `TURNSTILE_SITE_KEY` is set** and one of these screens is opened | Cloudflare; a one-time token goes to Supabase Auth | owner decides | owner decides |
+| 9 | new: Google ML Kit text recognition on Android; the library is bundled with the app and LifeOS sends no picture | receipt scan | the library's own diagnostics: owner decides | owner decides | owner decides |
+| 10 | new: support mail and AI answer report | the user sends it from the own mail app | support mailbox | yes (email address) | no |
+| 11 | new: voice while dictating | user starts voice typing; on-device recognition is not requested | speech service of Apple or Google | owner decides | no by LifeOS |
 
-**Not in the binary's active flows at `90a923a7`:** cloud sync of trackers/entries
-and Device ID (code present, no UI can enable it), finance data (never synced),
+**Not in the binary's active flows (checked again at `00278f7c`):** cloud sync of trackers/entries
+and Device ID (the readable upload path is closed in code and nothing can switch the
+encrypted path on), weather/price/exchange services (code present, no caller), outside
+AI access (MCP, disabled connection), finance data (never synced),
 Apple Health / Health Connect data (read and stored locally only), location,
 contacts, analytics, ads, Firebase, push (notifications are local). Speech
 recognition uses the OS recognizer, so Apple/Google may process audio under
@@ -35,7 +44,7 @@ their own terms (not LifeOS servers).
 | Purchases → Purchase History | Yes | Yes | No | App Functionality |
 | User Content → Other User Content | Only if online AI ships enabled (approved text) | Yes | No | App Functionality |
 | Diagnostics → Crash Data, Performance Data | Only if the release sets `SENTRY_DSN` | No | No | App Functionality |
-| Health & Fitness | **No** (read locally, never transmitted) | — | — | — |
+| Health & Fitness | **No** for records (read locally, not transmitted). If online AI ships enabled, approved text can contain health information — **owner decides** | — | — | — |
 | Identifiers → Device ID | **No** while sync is unreachable | — | — | — |
 | Financial Info → Other Financial Info | **No** (refutes the current ASC entry) | — | — | — |
 | Usage Data → Product Interaction | **No** (no analytics; refutes the current ASC entry) | — | — | — |
@@ -46,11 +55,12 @@ what the binary does not transmit, and add Crash/Performance Data if a DSN is se
 
 ## Play Data Safety (draft)
 
-- Data collected: Personal info → Email; App info and performance → Crash logs and
+- Data collected: Personal info → Email and User IDs; App info and performance → Crash logs and
   Diagnostics (only if DSN); Financial info → Purchase history; App activity →
   Other user-generated content (only if online AI is enabled). None shared for
   advertising; processing by Supabase, Sentry, Anthropic and Google Play is
   "service provider" processing — **owner/legal confirms** the "shared" answer.
+- Rows 8 to 11 (robot check, ML Kit, support mail, voice): owner decides.
 - Encrypted in transit: Yes (HTTPS). Deletion: in app (Me → Account → Delete account) and
   `https://yulalab.com/delete-account/lifeos`.
 - Health Connect: read-only permissions for steps, heart rate, sleep, exercise,
@@ -62,8 +72,8 @@ what the binary does not transmit, and add Crash/Performance Data if a DSN is se
 
 ## Still UNKNOWN (owner/console)
 
-Deployed Supabase region; whether the release sets `SENTRY_DSN` or
-`ENABLE_AI_GATEWAY`; live AI policy state; retention of Supabase logs, store
+Deployed Supabase region; which of the build switches above the release sets;
+live AI policy state; retention of Supabase logs, store
 payloads, deletion receipts and Anthropic API data.
 
 ---
@@ -82,8 +92,9 @@ claim is not an acceptance result. The API-first candidate keeps AI disabled,
 provider registry empty and budget unset. If separately activated, only exact
 user-approved text is sent through the authenticated gateway to the named
 provider/model; saved records, audio and photos are not automatically attached.
-The gateway retains request/account/session identifiers, quota timestamps and
-usage/cost counters, without raw prompts or model replies in its quota ledger.
+The gateway retains request/account/session identifiers, the provider's request and
+message ids, SHA-256 of the text and of the reply, quota timestamps and usage/cost counters,
+without raw prompts or model replies in its quota ledger.
 The retired local inference route does not run at normal startup.
 
 Reconcile provider processing, diagnostics, optional sync, actual collected data,
