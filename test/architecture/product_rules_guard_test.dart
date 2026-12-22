@@ -43,7 +43,8 @@ final _urgencyCode = RegExp(
 );
 
 final _paywallKey = RegExp(
-  r'^(pw\d*[A-Z]|paywall|miscPaywall|onb2Pro|premium|subscription)',
+  r'^(pw\d*[A-Z]|paywall|miscPaywall|onb2Pro|onb2ContinueFree|premium|'
+  r'subscription|entitlement|restorePurchases)',
 );
 
 void main() {
@@ -156,6 +157,15 @@ void main() {
         'Letzte Chance',
         'Offre limitée',
         '期間限定',
+        'Última oportunidad',
+        'Última chance',
+        'Offerta limitata',
+        'Waktu terbatas',
+        'Ostatnia szansa',
+        '기간 한정',
+        '限时优惠',
+        'सीमित समय',
+        'لفترة محدودة',
       ]) {
         expect(_urgencyText.hasMatch(bad), isTrue, reason: bad);
       }

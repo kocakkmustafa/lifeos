@@ -204,6 +204,24 @@ class Y5PatternTests(Base):
         ("tr", "Çevrimdışı yapay zeka kullanır."),
     ]
 
+    OTHER = {
+        "de": "Die KI läuft auf deinem Gerät.", "fr": "L'IA fonctionne sur ton appareil.", "es": "La IA funciona en tu dispositivo.",
+        "pt": "A IA funciona no seu dispositivo.", "it": "Il modello funziona sul tuo dispositivo.", "id": "AI berjalan di perangkat Anda.",
+        "pl": "AI działa na twoim urządzeniu.", "ja": "端末内のAIが答えます。", "ko": "기기 내 AI가 답합니다.", "zh": "AI 在你的设备上运行。",
+        "hi": "एआई आपके डिवाइस पर चलता है।", "ar": "يعمل الذكاء الاصطناعي على جهازك.",
+    }
+
+    def test_claim_in_one_other_language_only_is_caught(self):
+        for lang, text in self.OTHER.items():
+            with self.subTest(lang):
+                r = self.run_policy({"lib/l10n/app_%s.arb" % lang: json.dumps({"k": text})})
+                self.assertEqual(self.rules_of(r), ["Y5-CLAIM"], text)
+
+    def test_other_language_text_about_data_on_the_device_passes(self):
+        for text in ("Deine Daten bleiben auf deinem Gerät; die KI erhält nur freigegebenen Text.", "端末内の手動記録にAI同意は不要です。",
+                     "你的数据保留在此设备上；在线 AI 只会收到你批准的文本。"):
+            self.assertEqual(self.rules_of(self.run_policy({"lib/l10n/app_de.arb": json.dumps({"k": text})})), [], text)
+
     def test_each_new_pattern_fires(self):
         for lang, text in self.CASES:
             r = self.run_policy({"README.md": text + "\n"})

@@ -292,6 +292,7 @@ def check_y5(root, rules, state):
             for ln, cid, snip in claim_hits(text or "", c, allowed_rx, claims_rx, ai_rx):
                 found.append(finding("Y5-CLAIM", "violation", rel, ln, "%s: \"%s\" but no on-device AI runner/model exists" % (cid, snip), match=snip))
     hit_keys = {}
+    other_rx = re.compile(c["other_languages_regex"]) if c.get("other_languages_regex") else None
     for rel in c["arb_sources"]:
         text = read_text(os.path.join(root, rel))
         if text is None:
@@ -311,6 +312,11 @@ def check_y5(root, rules, state):
             text = read_text(os.path.join(root, rel)) or ""
             state["scanned"].add(rel)
             vals = arb_values(text)
+            if other_rx and not rel.endswith(("app_en.arb", "app_tr.arb")):
+                for key, val in vals.items():
+                    m = other_rx.search(val)
+                    if m and key not in hit_keys:
+                        found.append(finding("Y5-CLAIM", "violation", rel, arb_key_line(text, key), "other-on-device-ai [%s]: \"%s\" but no on-device AI runner/model exists" % (key, m.group(0)), key=key, match=m.group(0)))
             for key, cid in hit_keys.items():
                 if key in vals:
                     found.append(finding("Y5-PROPAGATED", "violation", rel, arb_key_line(text, key), "key %s flagged in en/tr (%s); translation carries the same claim" % (key, cid), key=key))

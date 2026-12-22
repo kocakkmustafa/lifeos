@@ -36,6 +36,14 @@ Map<String, Object?> _snapshot(Set<McpCategory> categories) => buildMcpSnapshot(
       verdict: CorrelationVerdict.strong,
       note: '',
     ),
+    CrossMetricInsight(
+      metricA: 'cycle_phase',
+      metricB: 'sleep',
+      r: 0.7,
+      n: 14,
+      verdict: CorrelationVerdict.strong,
+      note: '',
+    ),
   ],
   now: _now,
 );
