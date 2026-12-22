@@ -92,6 +92,8 @@ abstract final class TrackerPlanGateWriter {
   /// yedekten geri yükleme ikisini birlikte yazdı). Kullanıcı planı DÜZENLİYOR:
   /// son açık niyeti düzenlemedir; plan canlı görünür ve hiçbir veri
   /// kaybedilmez, bu yüzden mezar taşı düşer ve plan yeniden düzenlenebilir olur.
+  /// "Bizim" ([_isOwnTombstone]): bu kurulum ya da yedeği buraya taşınan önceki
+  /// kurulum (L2-028).
   /// Silinmiş (canlı satırı olmayan), kalıcı, başka cihazın ya da başka türün
   /// mezar taşına DOKUNULMAZ (yazım eskisi gibi reddedilir). Kayıt kilidi
   /// altında, hesap denetimi ve canlı satır/mezar taşı yeniden okuması kilit
@@ -105,17 +107,39 @@ abstract final class TrackerPlanGateWriter {
       if (_deleting.containsKey('$scope::$id')) return null;
       final tomb = HiveService.readTombstoneInScope(scope, id);
       if (tomb == null || tomb['permanent'] == true) return null;
-      if (tomb['entityType'] != kind || tomb['deviceId'] != deviceId) {
-        return null;
-      }
-      if (HiveService.readTrackerRecordInScope('tracker_plans', scope, id) ==
-          null) {
+      final live = HiveService.readTrackerRecordInScope(
+        'tracker_plans',
+        scope,
+        id,
+      );
+      if (live == null) return null;
+      if (tomb['entityType'] != kind ||
+          !_isOwnTombstone(tomb, live: live, deviceId: deviceId)) {
         return null;
       }
       await HiveService.deleteTombstone(id);
       final at = tomb['deletedAtEpochMs'];
       return at is int ? at : null;
     });
+  }
+
+  /// Mezar taşını yazan cihaz bu kurulum mu, yoksa önceki kurulumumuz mu?
+  /// Yeni kurulumda cihaz kimliği değişir, geri yüklenen mezar taşı eskisini
+  /// taşır. Eski kimlik iki yerden tanınır: taşınan `app_meta` ya da planı ve
+  /// mezar taşını aynı cihazın yazmış olması (senkron böyle bir çifti canlı
+  /// satırla birlikte bırakmaz: önce satırı siler). Yazanı bilinmeyen mezar
+  /// taşı bizim sayılmaz.
+  static bool _isOwnTombstone(
+    Map<String, dynamic> tomb, {
+    required Map<String, dynamic> live,
+    required String deviceId,
+  }) {
+    final author = tomb['deviceId'];
+    return author is String &&
+        author.isNotEmpty &&
+        (author == deviceId ||
+            author == live['deviceId'] ||
+            author == HiveService.readAppMeta()?['deviceId']);
   }
 
   /// [data] = `TrackerPlan.toMap()`. Kalıcı silinmiş kimlik/izci: StateError.

@@ -13,6 +13,7 @@ import 'package:lifeos/core/domain/category_models.dart';
 import 'package:lifeos/core/services/category_providers.dart';
 import 'package:lifeos/core/services/device_id_service.dart';
 import 'package:lifeos/core/services/scope_service.dart';
+import 'package:lifeos/core/storage/backup_models.dart';
 import 'package:lifeos/core/storage/hive_service.dart';
 import 'package:lifeos/core/storage/record_write_lock.dart';
 import 'package:lifeos/data/database/app_database.dart';
@@ -644,6 +645,93 @@ void main() {
         );
       },
     );
+
+    group('yeni kurulumda geri yükleme (L2-028)', () {
+      Map<String, dynamic> plan(String id, {required String device}) => {
+        'id': id,
+        'trackerId': 'tr-1',
+        'cadence': PlanCadence.values.first.name,
+        'title': 'Yedek',
+        'deviceId': device,
+        'createdAtEpochMs': 1,
+        'updatedAtEpochMs': 2,
+      };
+
+      Map<String, dynamic> mark(String id, {required String device}) => {
+        'id': id,
+        'entityType': 'tracker_plan',
+        'deletedAtEpochMs': 3,
+        'deviceId': device,
+      };
+
+      Future<void> put(String id, String device) =>
+          HiveService.putTrackerRecordInScope(
+            'tracker_plans',
+            HiveService.currentScope(),
+            id,
+            plan(id, device: device),
+          );
+
+      setUp(() => TrackerEntryGateWriter.executor = exec);
+
+      test('yedek dosyası: düzenlenen plan kalır, silinmiş plan silinmiş '
+          'kalır', () async {
+        await put('live', 'old-install');
+        await HiveService.writeTombstoneRaw(
+          mark('live', device: 'old-install'),
+        );
+        await HiveService.writeTombstoneRaw(
+          mark('gone', device: 'old-install'),
+        );
+        final backup = await HiveService.exportBackupJson();
+        await HiveService.restoreBackupFromJson(
+          backup,
+          mode: RestoreMode.replace,
+        );
+
+        await expectEditable('live');
+        await expectLater(upsert(id: 'gone', title: 'X'), throwsStateError);
+        expect(HiveService.readTrackerPlan('gone'), isNull);
+        expect(HiveService.readTombstone('gone')!['deletedAtEpochMs'], 3);
+      });
+
+      test('taşınan kurulum: eski kurulumun kimliği kendi kimliğimizdir, planı '
+          'başka cihaz yazmış olsa da', () async {
+        await HiveService.writeAppMeta({
+          ...?HiveService.readAppMeta(),
+          'deviceId': 'old-install',
+        });
+        await put('p', 'third-device');
+        await HiveService.writeTombstoneRaw(mark('p', device: 'old-install'));
+        await expectEditable('p');
+      });
+
+      test('hiçbiri değilse eskisi gibi reddedilir', () async {
+        await HiveService.writeAppMeta({
+          ...?HiveService.readAppMeta(),
+          'deviceId': 'old-install',
+        });
+        await put('p', 'third-device');
+        await HiveService.writeTombstoneRaw(mark('p', device: 'fourth-device'));
+        await expectLater(upsert(id: 'p', title: 'X'), throwsStateError);
+        expect(HiveService.readTombstone('p')!['deviceId'], 'fourth-device');
+        expect(HiveService.readTrackerPlan('p')!['title'], 'Yedek');
+      });
+
+      test('cihazı yazılmamış mezar taşı kimseye ait sayılmaz', () async {
+        await HiveService.putTrackerRecordInScope(
+          'tracker_plans',
+          HiveService.currentScope(),
+          'p',
+          plan('p', device: 'x')..remove('deviceId'),
+        );
+        await HiveService.writeTombstoneRaw(
+          mark('p', device: 'x')..remove('deviceId'),
+        );
+        await expectLater(upsert(id: 'p', title: 'X'), throwsStateError);
+        expect(HiveService.readTombstone('p'), isNotNull);
+      });
+    });
 
     test('kapı yok (eski yol): mezar taşına dokunulmaz', () async {
       final id = await seedPlan();
