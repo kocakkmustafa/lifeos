@@ -6526,6 +6526,8 @@
   "chatHealthDeleteNote": "Data kesehatan: dihapus permanen dari rencana obatmu. Ini bukan saran medis; bicarakan dengan dokter sebelum menghentikan obat.",
   "chatDelTracesRow": "Semua turunannya (total harian, catatan terkait) dihapus bersamaan. Tidak bisa dibatalkan.",
   "chatEditBlocked": "Saya tidak menghapus apa pun: catatan atau faktor milikmu ada pada entri yang sama. Hapus lewat layarnya.",
+  "chatEraseUnfinished": "Penghapusan sudah dimulai tetapi belum selesai. Sisanya dilanjutkan saat aplikasi dibuka lagi.",
+  "chatEraseNotStarted": "Penghapusan tidak dapat dimulai. Catatan masih ada; kamu bisa mencoba lagi.",
   "chatFixRow": "Akan diubah: {item} → {to}",
   "chatLifestyleCatWatch": "Film / serial",
   "chatLifestyleCatRead": "Buku",

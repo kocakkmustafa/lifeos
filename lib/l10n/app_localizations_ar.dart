@@ -15546,6 +15546,14 @@ class AppLocalizationsAr extends AppLocalizations {
       'لم أحذف شيئًا: توجد ملاحظتك أو عوامل خاصة بك على السجل نفسه. احذفه من شاشته.';
 
   @override
+  String get chatEraseUnfinished =>
+      'بدأ الحذف لكنه لم يكتمل. سيُستكمل الباقي عند فتح التطبيق في المرة القادمة.';
+
+  @override
+  String get chatEraseNotStarted =>
+      'تعذّر بدء الحذف. السجل ما زال موجودًا؛ يمكنك المحاولة مرة أخرى.';
+
+  @override
   String chatFixRow(String item, String to) {
     return 'سيتغيّر: $item ← $to';
   }

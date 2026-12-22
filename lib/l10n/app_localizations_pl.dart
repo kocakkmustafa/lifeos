@@ -15635,6 +15635,14 @@ class AppLocalizationsPl extends AppLocalizations {
       'Niczego nie usunąłem: przy tym samym wpisie jest twoja własna notatka lub czynniki. Usuń go na jego ekranie.';
 
   @override
+  String get chatEraseUnfinished =>
+      'Usuwanie rozpoczęło się, ale nie zostało ukończone. Reszta będzie kontynuowana przy następnym otwarciu aplikacji.';
+
+  @override
+  String get chatEraseNotStarted =>
+      'Nie udało się rozpocząć usuwania. Zapis nadal istnieje; możesz spróbować ponownie.';
+
+  @override
   String chatFixRow(String item, String to) {
     return 'Zmieni się: $item → $to';
   }

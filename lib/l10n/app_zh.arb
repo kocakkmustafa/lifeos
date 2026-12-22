@@ -6526,6 +6526,8 @@
   "chatHealthDeleteNote": "健康数据：将从你的用药计划中永久删除。这不是医疗建议；停药前请咨询医生。",
   "chatDelTracesRow": "由它衍生的一切（当日合计、关联记录）会一并删除，无法撤销。",
   "chatEditBlocked": "我没有删除任何内容：同一条记录上有你自己的备注或因素。请在对应页面删除。",
+  "chatEraseUnfinished": "删除已开始，但尚未完成。其余部分会在下次打开应用时继续。",
+  "chatEraseNotStarted": "无法开始删除。记录仍在；你可以重试。",
   "chatFixRow": "将更改：{item} → {to}",
   "chatLifestyleCatWatch": "电影 / 剧集",
   "chatLifestyleCatRead": "书籍",

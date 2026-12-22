@@ -15641,6 +15641,14 @@ class AppLocalizationsDe extends AppLocalizations {
       'Ich habe nichts gelöscht: Auf demselben Eintrag liegen deine eigene Notiz oder Faktoren. Bitte lösche ihn auf seinem Bildschirm.';
 
   @override
+  String get chatEraseUnfinished =>
+      'Das Löschen hat begonnen, ist aber nicht fertig. Der Rest wird beim nächsten Öffnen der App fortgesetzt.';
+
+  @override
+  String get chatEraseNotStarted =>
+      'Das Löschen konnte nicht beginnen. Der Eintrag ist noch da; du kannst es erneut versuchen.';
+
+  @override
   String chatFixRow(String item, String to) {
     return 'Wird geändert: $item → $to';
   }

@@ -15452,6 +15452,14 @@ class AppLocalizationsTr extends AppLocalizations {
       'Hiçbir şeyi silmedim: aynı kayıtta senin kendi notun ya da faktörlerin var. İlgili ekrandan kendin sil.';
 
   @override
+  String get chatEraseUnfinished =>
+      'Silme başladı ama bitmedi. Kalanı, uygulama bir dahaki açılışında kaldığı yerden sürdürür.';
+
+  @override
+  String get chatEraseNotStarted =>
+      'Silmeye başlayamadım. Kayıt duruyor; tekrar deneyebilirsin.';
+
+  @override
   String chatFixRow(String item, String to) {
     return 'Değişecek: $item → $to';
   }

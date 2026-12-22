@@ -6526,6 +6526,8 @@
   "chatHealthDeleteNote": "Dane o zdrowiu: zostaną trwale usunięte z Twojego planu leków. To nie jest porada medyczna; przed odstawieniem leku porozmawiaj z lekarzem.",
   "chatDelTracesRow": "Wszystko, co z niego wynika (sumy dnia, powiązane wpisy), zostanie usunięte razem. Nie można tego cofnąć.",
   "chatEditBlocked": "Niczego nie usunąłem: przy tym samym wpisie jest twoja własna notatka lub czynniki. Usuń go na jego ekranie.",
+  "chatEraseUnfinished": "Usuwanie rozpoczęło się, ale nie zostało ukończone. Reszta będzie kontynuowana przy następnym otwarciu aplikacji.",
+  "chatEraseNotStarted": "Nie udało się rozpocząć usuwania. Zapis nadal istnieje; możesz spróbować ponownie.",
   "chatFixRow": "Zmieni się: {item} → {to}",
   "chatLifestyleCatWatch": "Film / serial",
   "chatLifestyleCatRead": "Książka",

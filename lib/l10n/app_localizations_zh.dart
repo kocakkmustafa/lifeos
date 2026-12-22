@@ -14920,6 +14920,12 @@ class AppLocalizationsZh extends AppLocalizations {
   String get chatEditBlocked => '我没有删除任何内容：同一条记录上有你自己的备注或因素。请在对应页面删除。';
 
   @override
+  String get chatEraseUnfinished => '删除已开始，但尚未完成。其余部分会在下次打开应用时继续。';
+
+  @override
+  String get chatEraseNotStarted => '无法开始删除。记录仍在；你可以重试。';
+
+  @override
   String chatFixRow(String item, String to) {
     return '将更改：$item → $to';
   }
@@ -30506,6 +30512,12 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get chatEditBlocked => '我没有删除任何内容：同一条记录上有你自己的备注或因素。请在对应页面删除。';
+
+  @override
+  String get chatEraseUnfinished => '删除已开始，但尚未完成。其余部分会在下次打开应用时继续。';
+
+  @override
+  String get chatEraseNotStarted => '无法开始删除。记录仍在；你可以重试。';
 
   @override
   String chatFixRow(String item, String to) {

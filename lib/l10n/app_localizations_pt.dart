@@ -15620,6 +15620,14 @@ class AppLocalizationsPt extends AppLocalizations {
       'Não excluí nada: no mesmo registro há uma nota ou fatores seus. Exclua pela tela dele.';
 
   @override
+  String get chatEraseUnfinished =>
+      'A exclusão começou, mas não terminou. O restante continua na próxima vez que o app for aberto.';
+
+  @override
+  String get chatEraseNotStarted =>
+      'Não consegui iniciar a exclusão. O registro continua lá; você pode tentar de novo.';
+
+  @override
   String chatFixRow(String item, String to) {
     return 'Vai mudar: $item → $to';
   }
@@ -31950,6 +31958,14 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   @override
   String get chatEditBlocked =>
       'Não excluí nada: no mesmo registro há uma nota ou fatores seus. Exclua pela tela dele.';
+
+  @override
+  String get chatEraseUnfinished =>
+      'A exclusão começou, mas não terminou. O restante continua na próxima vez que o app for aberto.';
+
+  @override
+  String get chatEraseNotStarted =>
+      'Não consegui iniciar a exclusão. O registro continua lá; você pode tentar de novo.';
 
   @override
   String chatFixRow(String item, String to) {

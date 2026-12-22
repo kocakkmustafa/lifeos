@@ -15079,6 +15079,12 @@ class AppLocalizationsJa extends AppLocalizations {
       '何も削除していません。同じ記録にあなた自身のメモや要因があります。その画面から削除してください。';
 
   @override
+  String get chatEraseUnfinished => '削除を始めましたが、完了していません。残りは次にアプリを開いたときに続行します。';
+
+  @override
+  String get chatEraseNotStarted => '削除を開始できませんでした。記録は残っています。もう一度お試しください。';
+
+  @override
   String chatFixRow(String item, String to) {
     return '変更内容：$item → $to';
   }

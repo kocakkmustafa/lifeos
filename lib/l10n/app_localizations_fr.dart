@@ -15693,6 +15693,14 @@ class AppLocalizationsFr extends AppLocalizations {
       'Je n\'ai rien supprimé : ta propre note ou tes facteurs figurent sur la même entrée. Supprime-la depuis son écran.';
 
   @override
+  String get chatEraseUnfinished =>
+      'La suppression a commencé mais n’est pas terminée. Le reste reprendra à la prochaine ouverture de l’application.';
+
+  @override
+  String get chatEraseNotStarted =>
+      'Je n’ai pas pu commencer la suppression. L’enregistrement est toujours là ; tu peux réessayer.';
+
+  @override
   String chatFixRow(String item, String to) {
     return 'Sera modifié : $item → $to';
   }

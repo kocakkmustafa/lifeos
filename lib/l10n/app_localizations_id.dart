@@ -15568,6 +15568,14 @@ class AppLocalizationsId extends AppLocalizations {
       'Saya tidak menghapus apa pun: catatan atau faktor milikmu ada pada entri yang sama. Hapus lewat layarnya.';
 
   @override
+  String get chatEraseUnfinished =>
+      'Penghapusan sudah dimulai tetapi belum selesai. Sisanya dilanjutkan saat aplikasi dibuka lagi.';
+
+  @override
+  String get chatEraseNotStarted =>
+      'Penghapusan tidak dapat dimulai. Catatan masih ada; kamu bisa mencoba lagi.';
+
+  @override
   String chatFixRow(String item, String to) {
     return 'Akan diubah: $item → $to';
   }

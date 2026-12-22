@@ -15663,6 +15663,14 @@ class AppLocalizationsIt extends AppLocalizations {
       'Non ho eliminato nulla: sulla stessa voce ci sono una tua nota o dei fattori. Eliminala dalla sua schermata.';
 
   @override
+  String get chatEraseUnfinished =>
+      'L’eliminazione è iniziata ma non è finita. Il resto continuerà alla prossima apertura dell’app.';
+
+  @override
+  String get chatEraseNotStarted =>
+      'Non ho potuto iniziare l’eliminazione. Il registro è ancora lì; puoi riprovare.';
+
+  @override
   String chatFixRow(String item, String to) {
     return 'Cambierà: $item → $to';
   }

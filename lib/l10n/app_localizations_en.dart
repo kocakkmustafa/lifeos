@@ -15501,6 +15501,14 @@ class AppLocalizationsEn extends AppLocalizations {
       'I deleted nothing: your own note or factors sit on the same entry. Please delete it on its screen.';
 
   @override
+  String get chatEraseUnfinished =>
+      'I started deleting but did not finish. The rest continues the next time the app opens.';
+
+  @override
+  String get chatEraseNotStarted =>
+      'I could not start deleting. The record is still there; you can try again.';
+
+  @override
   String chatFixRow(String item, String to) {
     return 'Will change: $item → $to';
   }

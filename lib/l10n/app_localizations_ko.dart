@@ -15132,6 +15132,14 @@ class AppLocalizationsKo extends AppLocalizations {
       '아무것도 삭제하지 않았습니다. 같은 기록에 직접 쓴 메모나 요인이 있습니다. 해당 화면에서 삭제하세요.';
 
   @override
+  String get chatEraseUnfinished =>
+      '삭제를 시작했지만 끝나지 않았습니다. 나머지는 다음에 앱을 열 때 이어서 진행됩니다.';
+
+  @override
+  String get chatEraseNotStarted =>
+      '삭제를 시작하지 못했습니다. 기록은 그대로 있으며 다시 시도할 수 있습니다.';
+
+  @override
   String chatFixRow(String item, String to) {
     return '변경 예정: $item → $to';
   }

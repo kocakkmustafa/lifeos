@@ -15546,6 +15546,14 @@ class AppLocalizationsHi extends AppLocalizations {
       'मैंने कुछ नहीं हटाया: उसी प्रविष्टि पर आपका अपना नोट या कारक हैं। कृपया उसकी स्क्रीन से हटाएँ।';
 
   @override
+  String get chatEraseUnfinished =>
+      'हटाना शुरू हुआ, पर पूरा नहीं हुआ। बाकी अगली बार ऐप खुलने पर जारी रहेगा।';
+
+  @override
+  String get chatEraseNotStarted =>
+      'हटाना शुरू नहीं हो सका। रिकॉर्ड अब भी मौजूद है; आप फिर से कोशिश कर सकते हैं।';
+
+  @override
   String chatFixRow(String item, String to) {
     return 'बदलेगा: $item → $to';
   }

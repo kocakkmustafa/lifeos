@@ -27243,6 +27243,18 @@ abstract class AppLocalizations {
   /// **'I deleted nothing: your own note or factors sit on the same entry. Please delete it on its screen.'**
   String get chatEditBlocked;
 
+  /// No description provided for @chatEraseUnfinished.
+  ///
+  /// In en, this message translates to:
+  /// **'I started deleting but did not finish. The rest continues the next time the app opens.'**
+  String get chatEraseUnfinished;
+
+  /// No description provided for @chatEraseNotStarted.
+  ///
+  /// In en, this message translates to:
+  /// **'I could not start deleting. The record is still there; you can try again.'**
+  String get chatEraseNotStarted;
+
   /// No description provided for @chatFixRow.
   ///
   /// In en, this message translates to:

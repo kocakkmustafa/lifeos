@@ -6526,6 +6526,8 @@
   "chatHealthDeleteNote": "Données de santé : supprimées définitivement de ton plan de médicaments. Ce n’est pas un avis médical ; parles-en à ton médecin avant d’arrêter un médicament.",
   "chatDelTracesRow": "Tout ce qui en découle (totaux du jour, entrées liées) est supprimé en même temps. Action irréversible.",
   "chatEditBlocked": "Je n'ai rien supprimé : ta propre note ou tes facteurs figurent sur la même entrée. Supprime-la depuis son écran.",
+  "chatEraseUnfinished": "La suppression a commencé mais n’est pas terminée. Le reste reprendra à la prochaine ouverture de l’application.",
+  "chatEraseNotStarted": "Je n’ai pas pu commencer la suppression. L’enregistrement est toujours là ; tu peux réessayer.",
   "chatFixRow": "Sera modifié : {item} → {to}",
   "chatLifestyleCatWatch": "Film / série",
   "chatLifestyleCatRead": "Livre",

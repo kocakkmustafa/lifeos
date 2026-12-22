@@ -15639,6 +15639,14 @@ class AppLocalizationsEs extends AppLocalizations {
       'No eliminé nada: en el mismo registro hay una nota o factores tuyos. Elimínalo desde su pantalla.';
 
   @override
+  String get chatEraseUnfinished =>
+      'La eliminación empezó, pero no terminó. El resto continuará la próxima vez que se abra la app.';
+
+  @override
+  String get chatEraseNotStarted =>
+      'No pude empezar a eliminar. El registro sigue ahí; puedes intentarlo de nuevo.';
+
+  @override
   String chatFixRow(String item, String to) {
     return 'Cambiará: $item → $to';
   }
@@ -31990,6 +31998,14 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
   @override
   String get chatEditBlocked =>
       'No eliminé nada: en el mismo registro hay una nota o factores tuyos. Elimínalo desde su pantalla.';
+
+  @override
+  String get chatEraseUnfinished =>
+      'La eliminación empezó, pero no terminó. El resto continuará la próxima vez que se abra la app.';
+
+  @override
+  String get chatEraseNotStarted =>
+      'No pude empezar a eliminar. El registro sigue ahí; puedes intentarlo de nuevo.';
 
   @override
   String chatFixRow(String item, String to) {
