@@ -459,8 +459,12 @@ class SyncService {
         }
       }
       await _persistResyncBackup(lifetime, runId, backup, byId);
-      for (final r in toDelete.values) {
-        await lifetime.local(() => _deleteLocal(r, lifetime.checkCurrent));
+      for (final r in toDelete.values.toList()) {
+        final deleted = await lifetime.local(
+          () => _deleteLocal(r, lifetime.checkCurrent),
+        );
+        // Bu sırada düzenlenen kayıt yerelde kaldı: silinen sayılmaz.
+        if (!deleted) toDelete.remove(r.id);
       }
       // Sayılar: atılan = tombstone'lu kimliğe ait gönderilmemiş güncellemeler
       // (çekim yerel kaydı zaten sildiyse de sayılır); yeniden gönderilecek =
@@ -865,9 +869,11 @@ class SyncService {
             ),
           );
         case 'entry':
+          final entry = models.TrackerEntry.fromMap(record.payload);
           await lifetime.local(
-            () => _applyRemoteEncryptedEntry(
-              models.TrackerEntry.fromMap(record.payload),
+            () => _pullEntry(
+              entry,
+              entry.updatedAtEpochMs,
               record.meta.deviceId,
               localDeviceId,
               lastSync,
@@ -942,23 +948,6 @@ class SyncService {
       },
     );
   }
-
-  static Future<void> _applyRemoteEncryptedEntry(
-    models.TrackerEntry remote,
-    String remoteDeviceId,
-    String localDeviceId,
-    int lastSync,
-    SyncConflictStats stats,
-    void Function() checkCurrent,
-  ) => _pullEntry(
-    remote,
-    remote.updatedAtEpochMs,
-    remoteDeviceId,
-    localDeviceId,
-    lastSync,
-    stats,
-    checkCurrent,
-  );
 
   /// Ortak girdi çekişi; çakışma birleştirmesi de yazım anındaki satırla.
   static Future<void> _pullEntry(
@@ -1115,7 +1104,12 @@ class SyncService {
       decide: (local) =>
           wins(local, 'updatedAtEpochMs') &&
           wins(HiveService.readTombstone(id), 'deletedAtEpochMs'),
-      then: () => HiveService.writeTombstoneRaw(tombstone),
+      // Silme sürerken gelen daha yeni iz durur.
+      then: () async {
+        if (wins(HiveService.readTombstone(id), 'deletedAtEpochMs')) {
+          await HiveService.writeTombstoneRaw(tombstone);
+        }
+      },
     );
   }
 

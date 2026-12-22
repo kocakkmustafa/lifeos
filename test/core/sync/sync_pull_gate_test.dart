@@ -31,6 +31,9 @@ void main() {
   /// Günlük niyeti yazıldıktan sonra, kayıt yazılmadan önce bir kez çalışır.
   Future<void> Function()? beforeWrite;
 
+  /// Kayıt yazılıp günlük `applied` olduktan sonra bir kez çalışır.
+  Future<void> Function()? afterApplied;
+
   setUp(() async {
     fixture = await Directory.systemTemp.createTemp('lifeos_pull_gate_');
     ScopeService.setCurrentUserId('user-a');
@@ -40,10 +43,19 @@ void main() {
     );
     db = AppDatabase.forTesting(NativeDatabase.memory());
     beforeWrite = null;
+    afterApplied = null;
     TrackerEntryGateWriter.executor = DriftJournalExecutor(
-      journal: _HookedJournal(db, () async {
-        final hook = beforeWrite;
-        beforeWrite = null;
+      journal: _HookedJournal(db, (status) async {
+        final Future<void> Function()? hook;
+        if (status == JournalStatus.intent) {
+          hook = beforeWrite;
+          beforeWrite = null;
+        } else if (status == JournalStatus.applied) {
+          hook = afterApplied;
+          afterApplied = null;
+        } else {
+          hook = null;
+        }
         await hook?.call();
       }),
       data: TrackerHiveExecutor(others: FakeExecutor()),
@@ -208,6 +220,39 @@ void main() {
     },
   );
 
+  final laterMark = {
+    'id': 'p1',
+    'entityType': 'tracker_plan',
+    'deletedAtEpochMs': 300,
+    'deviceId': 'device-c',
+  };
+
+  test('silme sürerken daha yeni silme izi gelirse o kalır', () async {
+    await HiveService.writeTrackerPlan('p1', plan(50, title: 'Eski'));
+    afterApplied = () => HiveService.writeTombstoneRaw(laterMark);
+    await pullDelete(100);
+    expect(afterApplied, isNull, reason: 'kanca çalıştı');
+    expect(HiveService.readTrackerPlan('p1'), isNull);
+    expect(HiveService.readTombstone('p1')!['deletedAtEpochMs'], 300);
+    expect(HiveService.readTombstone('p1')!['deviceId'], 'device-c');
+  });
+
+  test('yenilen silme izi plan yazılınca kalkar', () async {
+    await HiveService.writeTombstoneRaw({...laterMark, 'deletedAtEpochMs': 50});
+    await pullPlan(100);
+    expect(HiveService.readTrackerPlan('p1')!['title'], 'Uzak');
+    expect(HiveService.readTombstone('p1'), isNull);
+  });
+
+  test('plan yazıldıktan sonra gelen daha yeni silme izi kalkmaz', () async {
+    await HiveService.writeTombstoneRaw({...laterMark, 'deletedAtEpochMs': 50});
+    afterApplied = () => HiveService.writeTombstoneRaw(laterMark);
+    await pullPlan(100);
+    expect(afterApplied, isNull, reason: 'kanca çalıştı');
+    expect(HiveService.readTombstone('p1')!['deletedAtEpochMs'], 300);
+    expect(HiveService.readTombstone('p1')!['deviceId'], 'device-c');
+  });
+
   for (final box in [
     TrackerSyncGateWriter.trackers,
     TrackerSyncGateWriter.entries,
@@ -262,6 +307,70 @@ void main() {
           );
           expect(row()!['updatedAtEpochMs'], 100);
           expect(then, 1);
+        });
+
+        if (box != TrackerSyncGateWriter.plans) {
+          test('araya yerel silme girerse satır geri gelmez', () async {
+            await seed(50);
+            var then = 0;
+            interrupt(
+              () => HiveService.deleteTrackerRecordInScope(
+                box,
+                HiveService.currentScope(),
+                'p1',
+              ),
+            );
+            expect(
+              await TrackerSyncGateWriter.apply(
+                box,
+                'p1',
+                verify: () {},
+                decide: newer,
+                then: () async => then++,
+              ),
+              isFalse,
+            );
+            expect(row(), isNull);
+            expect(then, 0);
+          });
+        }
+
+        test('satır zaten aynıysa yazılmaz, sonraki adım çalışır', () async {
+          Map<String, dynamic> same() => {
+            ...plan(100),
+            'meta': {
+              'tags': ['a'],
+            },
+          };
+          await HiveService.putTrackerRecordInScope(
+            box,
+            HiveService.currentScope(),
+            'p1',
+            same(),
+          );
+          var writes = 0;
+          final name = switch (box) {
+            TrackerSyncGateWriter.trackers => 'lifeos_categories',
+            TrackerSyncGateWriter.entries => 'lifeos_category_entries',
+            _ => 'lifeos_category_plans',
+          };
+          final watcher = Hive.box<Map>(name).watch().listen((_) => writes++);
+          var then = 0;
+          expect(
+            await TrackerSyncGateWriter.apply(
+              box,
+              'p1',
+              verify: () {},
+              decide: (_) => {...same(), 'lastSyncedAtEpochMs': 7},
+              then: () async => then++,
+            ),
+            isTrue,
+          );
+          await pumpEventQueue();
+          await watcher.cancel();
+          expect(writes, 0);
+          expect(then, 1);
+          if (gate) expect(await applied(), isEmpty);
         });
 
         test('araya yerel düzenleme girerse o kalır', () async {
@@ -336,11 +445,11 @@ void main() {
 
 class _HookedJournal extends DriftWriteJournalStore {
   _HookedJournal(super.db, this._after);
-  final Future<void> Function() _after;
+  final Future<void> Function(JournalStatus status) _after;
 
   @override
   Future<void> putJournal(JournalEntry e) async {
     await super.putJournal(e);
-    if (e.status == JournalStatus.intent) await _after();
+    await _after(e.status);
   }
 }

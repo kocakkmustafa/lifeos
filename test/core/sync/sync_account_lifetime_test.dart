@@ -1,8 +1,10 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:cryptography/cryptography.dart';
+import 'package:drift/native.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hive_ce/hive.dart';
@@ -18,8 +20,17 @@ import 'package:lifeos/core/services/supabase_dtos.dart';
 import 'package:lifeos/core/crypto/sync_envelope.dart';
 import 'package:lifeos/core/crypto/sync_key_service.dart';
 import 'package:lifeos/core/sync/encrypted_sync_repository.dart';
+import 'package:lifeos/core/sync/resync_backup_restore.dart';
 import 'package:lifeos/core/storage/backup_lifecycle.dart';
 import 'package:lifeos/core/storage/hive_service.dart';
+import 'package:lifeos/data/database/app_database.dart';
+import 'package:lifeos/data/repositories/aes_gcm_inverse_cipher.dart';
+import 'package:lifeos/data/repositories/drift_write_journal_store.dart';
+import 'package:lifeos/data/repositories/tracker_entry_gate_writer.dart';
+import 'package:lifeos/data/repositories/tracker_hive_executor.dart';
+import 'package:lifeos/domain/write_gate/journal_entry.dart';
+
+import '../../domain/write_gate/write_gate_test_support.dart';
 
 void main() {
   // Senkron motoru testleri: yayında kapalı olan bulut senkronu burada açık.
@@ -801,6 +812,104 @@ void main() {
     },
   );
 
+  // L2-028: geri yükle, (eşitle,) düzenle, sunucudaki sürümü çek.
+  for (final table in ['trackers', 'tracker_entries']) {
+    for (final syncedBefore in [true, false]) {
+      test('$table: geri yüklenen kaydın düzenlemesi çekişten sonra kalır '
+          've gönderilir, önce eşitlendi=$syncedBefore', () async {
+        final tracker = table == 'trackers';
+        final id = tracker ? 'remote-tracker' : 'remote-entry';
+        final ahead = DateTime.now().millisecondsSinceEpoch + 3600000;
+        await HiveService.writeTombstoneRaw({
+          'id': id,
+          'entityType': tracker ? 'tracker' : 'entry',
+          'deletedAtEpochMs': ahead,
+          'deviceId': 'remote-device',
+        });
+        final restored = await restoreResyncBackup(
+          parseResyncBackups({
+            'r': {
+              'at': 1000,
+              'records': {
+                'remote-tracker': {
+                  'kind': 'tracker',
+                  'record': TrackerDto.fromRow(
+                    remoteTracker(),
+                  ).toLocal().toMap(),
+                },
+                'remote-entry': {
+                  'kind': 'entry',
+                  'record': TrackerEntryDto.fromRow(
+                    remoteEntry(),
+                  ).toLocal().toMap(),
+                },
+              },
+            },
+          }).single,
+          syncAfter: false,
+        );
+        expect(restored.restored, 2);
+        Map<String, dynamic> row() => (tracker
+            ? HiveService.readTracker(id)
+            : HiveService.readEntry(id))!;
+        expect(row()['updatedAtEpochMs'], ahead + 1);
+        // Sunucu bundan sonra geri yüklenen sürümü döndürür.
+        timestamp = DateTime.fromMillisecondsSinceEpoch(ahead + 1, isUtc: true);
+        heldTable = table;
+        release.complete();
+        if (syncedBefore) {
+          await SyncService.syncNow();
+          expect(HiveService.readScopedMeta()['syncStatus'], 'success');
+          expect(
+            HiveService.readScopedMeta()['lastSyncAtEpochMs'],
+            greaterThan(ahead),
+          );
+          requests.clear();
+        }
+
+        if (tracker) {
+          await TrackerWriter.updateTracker(id: id, title: 'Yeni');
+        } else {
+          await TrackerEntryWriter.updateEntry(
+            id: id,
+            trackerId: 'remote-tracker',
+            occurredAt: timestamp.toLocal(),
+            valueNum: 5,
+            note: 'Yeni',
+          );
+        }
+        await SyncService.syncNow();
+
+        expect(HiveService.readScopedMeta()['syncStatus'], 'success');
+        expect(
+          requests.where(
+            (r) => r.method == 'GET' && r.url.pathSegments.last == table,
+          ),
+          isNotEmpty,
+          reason: 'sunucudaki sürüm çekildi',
+        );
+        expect(row()['updatedAtEpochMs'], ahead + 2);
+        expect(row()[tracker ? 'title' : 'note'], 'Yeni');
+        if (!tracker) expect(row()['valueNum'], 5);
+        final sent = [
+          for (final r in requests)
+            if (r.method == 'POST' &&
+                r.url.pathSegments.last == 'encrypted_sync_records')
+              for (final raw in switch (jsonDecode(r.body)) {
+                final List<dynamic> list => list,
+                final Object single => [single],
+                _ => const <Object>[],
+              })
+                if ((raw as Map)['id'] == id)
+                  DateTime.parse(
+                    raw['updated_at'] as String,
+                  ).millisecondsSinceEpoch,
+        ];
+        expect(sent, contains(ahead + 2));
+      });
+    }
+  }
+
   test(
     'restore uploads a fresh copy without resurrecting the old synchronized tombstone',
     () async {
@@ -897,4 +1006,48 @@ void main() {
       expect(HiveService.readScopedMeta()['syncStatus'], 'success');
     },
   );
+
+  for (final table in ['trackers', 'tracker_entries']) {
+    test(
+      '$table: aynı satır yeniden çekilince günlüğe satır eklenmez',
+      () async {
+        heldTable = table;
+        release.complete();
+        final db = AppDatabase.forTesting(NativeDatabase.memory());
+        final journal = DriftWriteJournalStore(db);
+        TrackerEntryGateWriter.executor = DriftJournalExecutor(
+          journal: journal,
+          data: TrackerHiveExecutor(others: FakeExecutor()),
+          inverseCipher: AesGcmInverseCipher(
+            () async =>
+                Uint8List.fromList(List<int>.generate(32, (i) => i + 9)),
+          ),
+        );
+        addTearDown(() async {
+          TrackerEntryGateWriter.executor = null;
+          await db.close();
+        });
+        // İlk çekiş satırı yazar; sabitleme ve hedef yalnız bu cihazdadır.
+        await SyncService.syncNow();
+        Future<int> rows() async =>
+            (await journal.journalByStatus(JournalStatus.applied)).length;
+        expect(await rows(), 1);
+        if (table == 'trackers') {
+          await HiveService.writeTracker('remote-tracker', {
+            ...HiveService.readTracker('remote-tracker')!,
+            'pinnedRank': 1,
+            'targetValue': 8.0,
+          });
+        }
+        await SyncService.syncNow();
+        await SyncService.syncNow();
+        expect(HiveService.readScopedMeta()['syncStatus'], 'success');
+        expect(await rows(), 1);
+        if (table == 'trackers') {
+          final row = HiveService.readTracker('remote-tracker')!;
+          expect((row['pinnedRank'], row['targetValue']), (1, 8.0));
+        }
+      },
+    );
+  }
 }

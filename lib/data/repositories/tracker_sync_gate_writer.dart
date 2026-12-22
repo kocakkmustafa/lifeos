@@ -7,7 +7,8 @@
 /// Karar ([apply]/[delete] `decide`) iki kez verilir: işe değip değmediğini
 /// görmek için başta ve ASIL yazım anında, kayıt kilidi içinde, o anki yerel
 /// satırla (arada await yok). Beklerken yerelde daha yeni bir düzenleme
-/// yazıldıysa çekiş onu ezmez.
+/// yazıldıysa çekiş onu ezmez; beklerken silinen izci ya da girdi geri
+/// gelmez (planda silme izini `decide` kendisi karşılaştırır).
 ///
 /// Hesap denetimi (`verify` + kapsam) aynı iki noktada ve [then] adımından
 /// önce yapılır; başlangıçta hesap değişimi bariyerine girilir
@@ -22,6 +23,7 @@ import 'package:lifeos/core/services/account_switch_barrier.dart';
 import 'package:lifeos/core/storage/backup_lifecycle.dart';
 import 'package:lifeos/core/storage/hive_service.dart';
 import 'package:lifeos/core/storage/record_write_lock.dart';
+import 'package:lifeos/core/storage/scope_key_move.dart';
 import 'package:lifeos/data/repositories/tracker_entry_gate_writer.dart';
 import 'package:lifeos/data/repositories/tracker_erasure_gate_writer.dart';
 import 'package:lifeos/data/repositories/tracker_gate_writer.dart';
@@ -34,7 +36,9 @@ abstract final class TrackerSyncGateWriter {
   static const String plans = 'tracker_plans';
 
   /// [decide] yerel satırı (yoksa null) alır; yazılacak satırı ya da yerel
-  /// kalacaksa null döner. Eşzamanlı ve yan etkisiz olmalıdır. Dönüş: yazıldı mı.
+  /// kalacaksa null döner. Eşzamanlı ve yan etkisiz olmalıdır. Satır zaten
+  /// aynıysa yazılmaz ve günlüğe girmez, [then] yine çalışır. Dönüş: karar
+  /// uygulandı mı.
   static Future<bool> apply(
     String box,
     String id, {
@@ -79,9 +83,16 @@ abstract final class TrackerSyncGateWriter {
     Map<String, dynamic>? local() =>
         HiveService.readTrackerRecordInScope(box, scope, id);
 
+    var existed = false;
     Map<String, dynamic>? decideNow() {
       check();
-      final next = decide(local());
+      final current = local();
+      if (current != null) {
+        existed = true;
+      } else if (existed && op != WriteOp.delete && box != plans) {
+        return null;
+      }
+      final next = decide(current);
       if (next == null || op == WriteOp.delete) return next;
       final parent = box == trackers
           ? null
@@ -100,7 +111,11 @@ abstract final class TrackerSyncGateWriter {
     return AccountSwitchBarrier.hold<bool>(() async {
       final stored = decideNow();
       if (stored == null) return false;
-      if (op != WriteOp.delete || local() != null) {
+      final current = local();
+      final needed = op == WriteOp.delete
+          ? current != null
+          : !_same(current, stored);
+      if (needed) {
         if (!await _write(box, scope, id, op, stored, decideNow)) return false;
       }
       if (then != null) {
@@ -109,6 +124,13 @@ abstract final class TrackerSyncGateWriter {
       }
       return true;
     });
+  }
+
+  /// `lastSyncedAtEpochMs` her çekişte değişir ve hiçbir karar onu okumaz.
+  static bool _same(Map<String, dynamic>? a, Map<String, dynamic> b) {
+    Map<String, dynamic> content(Map<String, dynamic> m) =>
+        {...m}..remove('lastSyncedAtEpochMs');
+    return a != null && ScopeKeyMove.deepEq(content(a), content(b));
   }
 
   /// false = yazım anında karar değişti, yerel satır kaldı.

@@ -5,7 +5,8 @@
 /// `HiveService.writeTrackerPlan`; kapı bağlıyken rejected/ham istisna ya da
 /// günlüğe hiç yazılmadan failed → plandaki kapsama doğrudan yazım, günlüğe
 /// yazılmış rolledBack/failed → StateError). Değer olduğu gibi yazılır (plan
-/// kaydında localSync* bayrağı yoktur; ileri adım yükü yeniden kurulmaz).
+/// kaydında localSync* bayrağı yoktur); yalnız güncellemenin damgası saklı
+/// sürümden sonraya alınır ([TrackerEntryGateWriter.laterThanStored]).
 /// Plan silme [delete] ile aynı kapıdan geçer; mezar taşı yazımı kapsam dışıdır
 /// (çağıran `deletePlan` yazar).
 library;
@@ -149,8 +150,16 @@ abstract final class TrackerPlanGateWriter {
     required WriteOp op,
   }) async {
     final ex = TrackerEntryGateWriter.executor;
-    if (ex == null) return HiveService.writeTrackerPlan(id, data);
     final scope = HiveService.currentScope();
+    Map<String, dynamic> edited() => op == WriteOp.update
+        ? TrackerEntryGateWriter.laterThanStored(
+            'tracker_plans',
+            scope,
+            id,
+            data,
+          )
+        : data;
+    if (ex == null) return HiveService.writeTrackerPlan(id, edited());
     // Doğrudan yol PLANDAKİ kapsama yazar (girdi yazıcısıyla aynı): arada
     // hesap değişse de plan yanlış hesaba gitmez.
     Future<void> direct() {
@@ -161,7 +170,7 @@ abstract final class TrackerPlanGateWriter {
         'tracker_plans',
         scope,
         id,
-        data,
+        edited(),
       );
     }
 
@@ -186,7 +195,8 @@ abstract final class TrackerPlanGateWriter {
     if (HiveService.readTombstoneInScope(scope, id) != null) {
       throw StateError('Plan was deleted (tombstone present)');
     }
-    final updatedAt = data['updatedAtEpochMs'];
+    final stored = edited();
+    final updatedAt = stored['updatedAtEpochMs'];
     return TrackerEntryGateWriter.commitRecord(
       ex,
       box: 'tracker_plans',
@@ -194,10 +204,11 @@ abstract final class TrackerPlanGateWriter {
       label: 'tracker plan',
       scope: scope,
       id: id,
-      stored: data,
+      stored: stored,
       op: op,
       occurredAt: updatedAt is int ? updatedAt : null,
       direct: direct,
+      freshStored: edited,
       guardForward: () => _refuseIfTombstoned(scope, id),
     );
   }
