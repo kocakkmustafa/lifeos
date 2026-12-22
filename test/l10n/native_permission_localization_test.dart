@@ -2,7 +2,6 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 
 const _keys = {
-  'NSLocalNetworkUsageDescription',
   'NSCameraUsageDescription',
   'NSMicrophoneUsageDescription',
   'NSPhotoLibraryUsageDescription',

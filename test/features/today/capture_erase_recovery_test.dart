@@ -31,6 +31,7 @@ import 'package:lifeos/features/brain/brain_persistence.dart';
 import 'package:lifeos/features/brain/brain_service.dart';
 import 'package:lifeos/features/brain/data/brain_database.dart';
 import 'package:lifeos/features/brain/domain/cell.dart';
+import 'package:lifeos/features/brain/mood_brain_controller.dart';
 import 'package:lifeos/features/finance/data/finance_bridge_journal.dart';
 import 'package:lifeos/features/finance/data/models/finance_models.dart';
 import 'package:lifeos/features/finance/domain/providers/finance_today_providers.dart';
@@ -53,6 +54,7 @@ const _writesOf = {
   'expense-ledgersiz': 3,
   'income': 2,
   'mood': 2,
+  'mood-changed': 2,
   'lab': 1,
 };
 
@@ -236,7 +238,13 @@ void main() {
     final owner = currentCaptureOwnerRef();
     final r = await c
         .read(captureCommitProvider)
-        .commit(cands, day: _day, ownerRef: owner, currencyCode: 'TRY');
+        .commit(
+          cands,
+          day: _day,
+          ownerRef: owner,
+          currencyCode: 'TRY',
+          replaceMood: true, // the second yes for a day that has a mood
+        );
     return [
       for (var i = 0; i < cands.length; i++)
         if (r.outcomes[i] == CandidateWriteOutcome.written)
@@ -255,6 +263,21 @@ void main() {
       c.read(brainServiceProvider).repo.cellById(id);
   String spendingId() =>
       c.read(captureEraseStoresProvider).spendingCellId(_day);
+
+  /// The user's own mood of that day, with text and factors.
+  Future<void> checkIn() => c
+      .read(moodBrainControllerProvider)
+      .submit(
+        MoodEntry(
+          mood: 4,
+          energy: 3,
+          date: _day,
+          factors: const ['iş'],
+          note: 'iyi gündü',
+        ),
+      );
+  Future<Map<String, Object?>?> moodData() async =>
+      (await cell('mood:$_dayKey'))?.data;
 
   /// The record to erase plus one more of the same kind for the current owner.
   Future<CaptureRecordSpec> seed(String kind) async {
@@ -288,6 +311,9 @@ void main() {
         return (await write('maaş 30000 ₺ yattı')).single;
       case 'mood':
         return (await write('ruh halim 4')).single;
+      case 'mood-changed':
+        await checkIn();
+        return (await write('ruh halim 2')).single;
       default:
         await c.read(healthWriteRepositoryProvider).saveBloodworkEntry({
           'id': 'lab-1',
@@ -324,7 +350,9 @@ void main() {
       cells.add(
         '$id value=${x.data['value']} base=${x.data['base']} '
         'ledger=${ledger is Map ? (ledger.values.toList()..sort()) : null} '
-        'settled=${(x.data['settledErasures'] as List?)?.length}',
+        'settled=${(x.data['settledErasures'] as List?)?.length} '
+        'source=${x.data['source']} note=${x.data['note']} '
+        'factors=${x.data['factors']} replaced=${x.data['replaced'] != null}',
       );
     }
     final tx = await (db.select(
@@ -716,6 +744,88 @@ void main() {
       expect(records(), isEmpty);
     },
   );
+
+  test('erase of a changed past mood, stopped before or after the write: the '
+      'old mood is back with its text, and only once', () async {
+    for (final n in [1, 2, 3]) {
+      final w = await crashed('mood-changed', n);
+      await start();
+      final data = (await moodData())!;
+      expect(data['value'], 4, reason: 'step $n');
+      expect(data['note'], 'iyi gündü');
+      expect(data['factors'], ['iş']);
+      expect(data['source'], 'mood_checkin');
+      expect(data.containsKey('replaced'), isFalse);
+      // The card is tapped again: the old mood is not taken for the erased one.
+      expect(
+        await c.read(captureRecordEraserProvider).erase(w.spec),
+        CaptureEraseOutcome.erased,
+      );
+      expect((await moodData())!['value'], 4);
+      await close();
+      await temp.delete(recursive: true);
+      await temp.create();
+      await open();
+    }
+  });
+
+  test('changed twice, the last change is erased and stopped: the change '
+      'before it is back and can still be undone', () async {
+    ScopeService.setCurrentUserId('acct-a');
+    await checkIn();
+    final first = (await write('ruh halim 2')).single;
+    final second = (await write('ruh halim 5')).single;
+    final life = _Life()..dieAt = 1;
+    await expectLater(
+      CaptureRecordEraser(
+        _Faulty(c.read(captureEraseStoresProvider), life: life),
+        intents: _Intents(life),
+      ).erase(second),
+      throwsA(isA<_Died>()),
+    );
+    await reopen('acct-a');
+    await start();
+    expect((await moodData())!['value'], 2);
+    expect(records(), isEmpty);
+    final eraser = c.read(captureRecordEraserProvider);
+    expect(await eraser.erase(first), CaptureEraseOutcome.erased);
+    expect((await moodData())!['value'], 4);
+    expect((await moodData())!['note'], 'iyi gündü');
+  });
+
+  for (final n in [1, 2]) {
+    test('a change under a newer one is erased and stopped at step $n: the '
+        'newer mood stays, undoing it brings the first one back', () async {
+      ScopeService.setCurrentUserId('acct-a');
+      await checkIn();
+      final under = (await write('ruh halim 2')).single;
+      final top = (await write('ruh halim 5')).single;
+      final life = _Life()..dieAt = n;
+      await expectLater(
+        CaptureRecordEraser(
+          _Faulty(c.read(captureEraseStoresProvider), life: life),
+          intents: _Intents(life),
+        ).erase(under),
+        throwsA(isA<_Died>()),
+      );
+      await reopen('acct-a');
+      await start();
+      expect((await moodData())!['value'], 5);
+      expect(records(), isEmpty);
+      await c.read(captureRecordEraserProvider).erase(top);
+      expect((await moodData())!['value'], 4, reason: '2 was erased for good');
+    });
+  }
+
+  test('an erased mood does not come back when the one said after the crash '
+      'is undone', () async {
+    await crashed('mood', 1);
+    final again = (await write('ruh halim 2')).single;
+    await start();
+    expect((await moodData())!['value'], 2);
+    await c.read(captureRecordEraserProvider).erase(again);
+    expect(await moodData(), isNull);
+  });
 
   // Steps of an erase without a ledger: record, call, Drift, Hive, journal,
   // progress, then the total (6), progress (7).

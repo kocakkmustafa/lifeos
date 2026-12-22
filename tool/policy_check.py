@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """LIFE-090a dilim 1 — otomatik politika denetimi: Y4 (reklam/analitik SDK), Y5 ("cihazda AI" iddiası),
-Y11 (kaynak başlığı lisans izi) ve banka dili.
+Y11 (kaynak başlığı lisans izi) ve banka dili. L2-197: uçtan uca şifreleme iddiası (Y5), cihaz izni ve
+toplanan veri kaydı (Y4/Y5), Y1–Y12 kural -> koruyan test haritası.
 
 Koşu: python3 -I tool/policy_check.py [--root <depo>] [--out <klasör>] [--rules <klasör>]
 Yalnız standart kütüphane, ağ yok. Çıkış 1 yalnız kesin ihlalde ("violation");
@@ -11,8 +12,10 @@ import fnmatch
 import hashlib
 import json
 import os
+import plistlib
 import re
 import sys
+import xml.etree.ElementTree as ET
 
 RULE_VERSION = "1"
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -170,6 +173,15 @@ def check_y4(root, rules, state):
     baseline = set(base["packages"])
     lock_rel = "pubspec.lock"
     names = []
+    rust_rel = "rust/pubspec.lock"  # köprü paketinin kendi kilidi; adları aynı listelerden geçer
+    rust = read_text(os.path.join(root, rust_rel))
+    if rust is None and os.path.isfile(os.path.join(root, "rust/pubspec.yaml")):
+        found.append(finding("SCAN-MISSING", "violation", rust_rel, 0, "rust/pubspec.yaml has no lock file; its packages were not checked"))
+    for n in lock_names(rust or ""):
+        if n in deny_pub:
+            found.append(finding("Y4-DENY", "violation", rust_rel, 0, "ad/analytics package: %s" % n))
+        elif n not in allowed and n not in baseline:
+            found.append(finding("Y4-NEW", "violation", rust_rel, 0, "package outside baseline and allow list, needs a reviewed entry: %s" % n))
     text = read_text(os.path.join(root, lock_rel))
     if text is not None:
         names = lock_names(text)
@@ -184,7 +196,7 @@ def check_y4(root, rules, state):
         elif n in allowed:
             state["allowed_seen"].append({"name": n, "why": allowed[n]})
         elif n not in baseline:
-            found.append(finding("Y4-NEW", "review", lock_rel, ln, "package outside baseline and allow list: %s" % n))
+            found.append(finding("Y4-NEW", "violation", lock_rel, ln, "package outside baseline and allow list, needs a reviewed entry: %s" % n))
     nfiles = []
     for sub in ("ios", "android", "gradle"):
         nfiles += [p for p in walk(root, sub) if re.search(r"(^|/)(Podfile(\.lock)?|[^/]*\.gradle(\.kts)?|libs\.versions\.toml)$", p)]
@@ -280,6 +292,7 @@ def check_y5(root, rules, state):
             for ln, cid, snip in claim_hits(text or "", c, allowed_rx, claims_rx, ai_rx):
                 found.append(finding("Y5-CLAIM", "violation", rel, ln, "%s: \"%s\" but no on-device AI runner/model exists" % (cid, snip), match=snip))
     hit_keys = {}
+    other_rx = re.compile(c["other_languages_regex"]) if c.get("other_languages_regex") else None
     for rel in c["arb_sources"]:
         text = read_text(os.path.join(root, rel))
         if text is None:
@@ -299,6 +312,11 @@ def check_y5(root, rules, state):
             text = read_text(os.path.join(root, rel)) or ""
             state["scanned"].add(rel)
             vals = arb_values(text)
+            if other_rx and not rel.endswith(("app_en.arb", "app_tr.arb")):
+                for key, val in vals.items():
+                    m = other_rx.search(val)
+                    if m and key not in hit_keys:
+                        found.append(finding("Y5-CLAIM", "violation", rel, arb_key_line(text, key), "other-on-device-ai [%s]: \"%s\" but no on-device AI runner/model exists" % (key, m.group(0)), key=key, match=m.group(0)))
             for key, cid in hit_keys.items():
                 if key in vals:
                     found.append(finding("Y5-PROPAGATED", "violation", rel, arb_key_line(text, key), "key %s flagged in en/tr (%s); translation carries the same claim" % (key, cid), key=key))
@@ -361,6 +379,206 @@ def check_bank(root, rules, state):
     return found
 
 
+# ── Y5: uçtan uca şifreleme iddiası ─────────────────────────────────────────
+def check_encryption_claims(root, rules, state):
+    c = rules["encryption"]
+    on = bool(re.search(c["fact"]["on_regex"], read_text(os.path.join(root, c["fact"]["file"])) or ""))
+    state["facts"]["encryptedSyncDefaultOn"] = on
+    if on:
+        return []
+    rx = re.compile(c["regex"], re.I)
+    allowed = [re.compile(p, re.I) for p in c["allowed_phrases"]]
+    found = []
+    for pat in c["scan_files"]:
+        for rel in glob_files(root, pat):
+            if rel in c["exclude"]:
+                continue
+            state["scanned"].add(rel)
+            text = read_text(os.path.join(root, rel)) or ""
+            parts = list(arb_values(text).items()) if rel.endswith(".arb") else [(None, text)]
+            for key, val in parts:
+                flat = flatten(val)
+                for r in allowed:
+                    flat = r.sub(lambda m: " " * len(m.group(0)), flat)
+                for m in rx.finditer(flat):
+                    found.append(finding("Y5-ENCRYPT", "violation", rel, arb_key_line(text, key) if key else line_of(val, m.start()),
+                                         "end-to-end encryption claim%s: \"%s\" but encrypted sync is off by default" % (" [%s]" % key if key else "", m.group(0)),
+                                         key=key, match=m.group(0)))
+    return found
+
+
+# ── Y4/Y5: cihaz izni ve toplanan veri kaydı ───────────────────────────────
+ANDROID_NS = "{http://schemas.android.com/apk/res/android}"
+TOOLS_NS = "{http://schemas.android.com/tools}"
+
+
+def read_plist(root, rel):
+    try:
+        with open(os.path.join(root, rel), "rb") as fh:
+            data = plistlib.load(fh)
+        return data if isinstance(data, dict) else None
+    except Exception:  # bozuk plist türlü türlü hata atar; hepsi "okunamadı"
+        return None
+
+
+def android_permissions(text):
+    """uses-permission* adları; tools:node="remove" olan satır izin istemez. XML yorumları ayrıştırıcıda düşer."""
+    out = set()
+    for el in ET.fromstring(text).iter():
+        if isinstance(el.tag, str) and el.tag.startswith("uses-permission") and el.get(TOOLS_NS + "node") != "remove":
+            out.add(el.get(ANDROID_NS + "name") or "?")
+    return out
+
+
+def check_device_access(root, rules, state):
+    d = rules["device"]
+    found = []
+
+    def bad(rel, detail):
+        found.append(finding("Y5-DEVICE", "violation", rel, 0, detail))
+
+    def compare(rel, declared, entries, what):
+        for n in sorted(declared - set(entries)):
+            bad(rel, "%s without a recorded reason: %s" % (what, n))
+        for n in sorted(set(entries) - declared):
+            bad(rel, "recorded %s is no longer declared: %s" % (what, n))
+        for n in sorted(declared & set(entries)):
+            e = entries[n]
+            if not e.get("why", "").strip() or not e.get("text", "").strip():
+                bad(rel, "%s has no reason or no evidence text: %s" % (what, n))
+            elif e["text"] not in (read_text(os.path.join(root, e["file"])) or ""):
+                bad(rel, "%s has no code behind it: %s (\"%s\" not in %s)" % (what, n, e["text"], e["file"]))
+
+    present = [p for p in (d["ios_plist"], d["android_manifest"], d["privacy_manifest"]) if os.path.isfile(os.path.join(root, p))]
+    if not d.get("complete") and len(present) < 3:
+        return found  # yalnız sentetik test depoları; gerçek kural dosyasında complete=true
+    plist = read_plist(root, d["ios_plist"])
+    if plist is None:
+        bad(d["ios_plist"], "missing or unreadable")
+    else:
+        usage = {k for k in plist if re.search(r"UsageDescription$", k)}
+        for rel in glob_files(root, "ios/*/Info.plist"):  # uzantıların izni de aynı kayda tabidir
+            usage |= {k for k in read_plist(root, rel) or {} if re.search(r"UsageDescription$", k)}
+        compare(d["ios_plist"], usage, d["ios_usage"], "iOS permission text")
+        for rel in glob_files(root, d["ios_strings"]):
+            names = set(re.findall(r"^\s*\"?(\w+UsageDescription)\"?\s*=", read_text(os.path.join(root, rel)) or "", re.M))
+            for n in sorted(names - usage):
+                bad(rel, "translated permission text without a permission: %s" % n)
+    try:
+        perms = android_permissions(read_text(os.path.join(root, d["android_manifest"])) or "")
+        for rel in glob_files(root, "android/app/src/*/AndroidManifest.xml"):
+            if rel.split("/")[3] not in ("debug", "profile", "test", "androidTest"):  # yayına girmeyen kaynak kümeleri
+                perms |= android_permissions(read_text(os.path.join(root, rel)) or "")
+    except ET.ParseError:
+        perms = None
+    if perms is None:
+        bad(d["android_manifest"], "missing or unreadable")
+    else:
+        compare(d["android_manifest"], perms, d["android_permissions"], "Android permission")
+    priv = read_plist(root, d["privacy_manifest"])
+    if priv is None:
+        bad(d["privacy_manifest"], "missing or unreadable")
+    else:
+        types = priv.get("NSPrivacyCollectedDataTypes") or []
+        if priv.get("NSPrivacyTracking") is not False or priv.get("NSPrivacyTrackingDomains"):
+            bad(d["privacy_manifest"], "tracking is declared")
+        for t in types:
+            name = t.get("NSPrivacyCollectedDataType", "?")
+            if t.get("NSPrivacyCollectedDataTypeTracking") is not False:
+                bad(d["privacy_manifest"], "data type is used for tracking: %s" % name)
+            if t.get("NSPrivacyCollectedDataTypePurposes") != ["NSPrivacyCollectedDataTypePurposeAppFunctionality"]:
+                bad(d["privacy_manifest"], "data type has a purpose other than app functionality: %s" % name)
+        compare(d["privacy_manifest"], {t.get("NSPrivacyCollectedDataType", "?") for t in types}, d["collected_types"], "collected data type")
+    return found
+
+
+# ── Y1–Y12: kural -> koruyan test ──────────────────────────────────────────
+DART_TEST = re.compile(r"\b(?:test|testWidgets)\(\s*((?:r?'(?:[^'\\\n]|\\.)*'\s*|r?\"(?:[^\"\\\n]|\\.)*\"\s*)+)")
+
+
+def strip_line_comments(text, mark):
+    return "\n".join("" if ln.lstrip().startswith(mark) else ln for ln in text.splitlines())
+
+
+def dart_tests(text):
+    """[(ad, atlanmış mı)]; bitişik dizgeler birleşir, yorum satırındaki test sayılmaz."""
+    code = strip_line_comments(re.sub(r"^\s*/\*.*?\*/", "", text, flags=re.M | re.S), "//")
+    ms = DART_TEST.finditer(code)
+    skip = re.compile(r"\bskip:\s*(?!false\b|null\b)")
+    whole = re.search(r"^@Skip\b", code, re.M) is not None or skip.search(code) is not None  # grup atlaması da sayılır
+    out = []
+    for m in ms:
+        parts = re.findall(r"'((?:[^'\\\n]|\\.)*)'|\"((?:[^\"\\\n]|\\.)*)\"", m.group(1))
+        name = re.sub(r"\\(.)", r"\1", "".join(a or b for a, b in parts))
+        out.append((name, whole))
+    return out
+
+
+def runs(text, command):
+    """Yorum olmayan bir satır komutu koşuyor ve sonucunu yutmuyor (`|| true`)."""
+    pat = re.compile(re.escape(command) + r"(?![\w.-])")
+    return any(pat.search(ln) and not re.search(r"\|\|\s*(?:true|:)(?:\s|$)", ln) for ln in strip_line_comments(text, "#").splitlines())
+
+
+def ci_runs(text, command):
+    """İş akışı, PR'da koşulsuz bir işin koşulsuz adımında tam bu komutu koşuyor mu; sonuç yutulmuyor mu.
+
+    Bilerek dar: `if:`, `continue-on-error`, yol süzgeci ya da komuta eklenen her şey (`|| x`, `; exit 0`) sayılmaz."""
+    text = "\n".join(re.sub(r"\s+#.*$", "", ln) for ln in strip_line_comments(text, "#").splitlines()) + "\n"
+    on = re.search(r"^on:\s*\n((?:[ \t]+.*\n|\n)*)", text, re.M)
+    pr = re.search(r"^  pull_request:[^\n]*\n((?:   .*\n|\n)*)", on.group(1), re.M) if on else None
+    if not pr or re.search(r"^\s*(?:paths|paths-ignore|types|branches-ignore):", pr.group(1), re.M):
+        return False
+    branches = re.search(r"branches:\s*\[([^\]]*)\]", pr.group(1))
+    if "branches:" in pr.group(1) and not (branches and "main" in re.split(r"[\s,'\"]+", branches.group(1))):
+        return False
+    call = re.compile(r"(?:-\s+)?(?:run:\s*)?(?:PYTHONDONTWRITEBYTECODE=1\s+)?(?:bash|python3 -I)\s+" + re.escape(command))
+    unsafe = re.compile(r"^(?:      - |        )(?:if|continue-on-error|shell):|\bexit\s+0\b|\bset\s+\+|<<", re.M)
+    for job in re.split(r"^(?=  [\w-]+:\s*$)", text.split("\njobs:\n", 1)[-1], flags=re.M):
+        head, *steps = re.split(r"^(?=      - )", job, flags=re.M)
+        if re.search(r"^    (?:if|continue-on-error):", job, re.M):
+            continue
+        if any(not unsafe.search(s) and any(call.fullmatch(ln.strip()) for ln in s.splitlines()) for s in steps):
+            return True
+    return False
+
+
+def check_y_map(root, rules, state):
+    y = rules["y_rules"]
+    if not y.get("complete"):
+        return []  # yalnız sentetik test depoları
+    rel_map = "tool/policy/y_rules.json"
+    found = []
+
+    def bad(rel, detail):
+        found.append(finding("Y-GUARD", "violation", rel, 0, detail))
+
+    for n in range(1, 13):
+        rid = "Y%d" % n
+        guards = y["rules"].get(rid, {}).get("guards") or []
+        if not guards:
+            bad(rel_map, "%s has no guard" % rid)
+        for g in guards:
+            text = read_text(os.path.join(root, g["file"]))
+            if text is None:
+                bad(g["file"], "%s: guard file is missing" % rid)
+            elif "test" in g:
+                hits = [skipped for name, skipped in dart_tests(text) if name.startswith(g["test"])]
+                if not g["file"].startswith("test/") or not g["file"].endswith("_test.dart"):
+                    bad(g["file"], "%s: not a test file that CI runs" % rid)
+                elif not hits:
+                    bad(g["file"], "%s: guard test not found: %s" % (rid, g["test"]))
+                elif any(hits):
+                    bad(g["file"], "%s: guard test is skipped: %s" % (rid, g["test"]))
+            else:
+                # "via": "betik argüman" — iş akışı tam bu komutu, betik de koruyanı koşmalı.
+                steps = [(g["ci"], g.get("via", g["file"]), ci_runs)] + ([(g["via"].split()[0], g["file"], runs)] if "via" in g else [])
+                for host, needle, check in steps:
+                    if not check(read_text(os.path.join(root, host)) or "", needle):
+                        bad(host, "%s: does not run %s" % (rid, needle))
+    return found
+
+
 # ── Kapalı başarısızlık ────────────────────────────────────────────────────
 def check_inputs(root, rules, state):
     """Eksik kaynak dosya ya da bozuk ARB sessizce "temiz" sayılmaz: ihlaldir."""
@@ -388,12 +606,18 @@ def run(root, rules_dir):
         "claims": load(rules_dir, "on_device_claims.json"),
         "bank": load(rules_dir, "bank_language.json"),
         "license": load(rules_dir, "license_deny.json"),
+        "encryption": load(rules_dir, "encryption_claims.json"),
+        "device": load(rules_dir, "device_access.json"),
+        "y_rules": load(rules_dir, "y_rules.json"),
         "known": load(rules_dir, "known_violations.json"),
     }
     state = {"inputs": {}, "facts": {}, "scanned": set(), "allowed_seen": [], "lock_names": [], "native_deps": []}
     findings = []
     findings += check_y4(root, rules, state)
     findings += check_y5(root, rules, state)
+    findings += check_encryption_claims(root, rules, state)
+    findings += check_device_access(root, rules, state)
+    findings += check_y_map(root, rules, state)
     findings += check_y11(root, rules, state)
     findings += check_bank(root, rules, state)
     findings += check_inputs(root, rules, state)
@@ -415,12 +639,15 @@ def run(root, rules_dir):
                 "Y5: README.md, docs/**/*.md, tool/store_claims.json, ARB en+tr, key-based propagation to every app_*.arb",
                 "Y11: SPDX-License-Identifier in the first %d lines of lib/, rust/, assets/ source files" % rules["license"]["header_lines"],
                 "Bank language: en and tr hard patterns",
+                "Y5: end-to-end encryption claims in every language while encrypted sync is off by default",
+                "Y4/Y5: iOS permission texts, Android permissions and collected data types against tool/policy/device_access.json",
+                "Y1-Y12: every rule has a guard that exists and is not skipped (tool/policy/y_rules.json)",
             ],
             "outOfScope": [
-                "Y11 package licence scan (LIFE-031) and code provenance",
+                "Y11 package licence scan (LIFE-031) runs in tool/license_check.py, tool/component_check.py and tool/android_components.sh; code provenance is not scanned",
                 rules["bank"]["out_of_scope"],
                 "Y5 claim scan skips historical/internal docs: " + ", ".join(rules["claims"]["out_of_scope_docs"]),
-                "Runtime network traffic, compiled binaries, Gradle transitive dependencies",
+                "Runtime network traffic, compiled binaries, permissions that libraries add to the merged Android manifest",
             ],
         },
         "summary": {

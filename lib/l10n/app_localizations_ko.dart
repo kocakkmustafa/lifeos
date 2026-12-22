@@ -1,6 +1,5 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
-
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -834,7 +833,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get appLockTitle => 'LifeOS가 잠겨 있습니다';
 
   @override
-  String get appLockSubtitle => '데이터는 이 기기에 암호화된 상태로 유지됩니다. 계속하려면 잠금을 해제하세요.';
+  String get appLockSubtitle => '계속하려면 잠금을 해제하세요.';
 
   @override
   String get appLockUnlock => '잠금 해제';
@@ -1204,23 +1203,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get brainSettingsPrivacySection => '🔒 개인정보 보호';
 
   @override
-  String get brainSettingsAiModelSection => '🧩 AI 모델 상태';
-
-  @override
   String get brainSettingsPreparing => '준비 중…';
-
-  @override
-  String get brainSettingsDownloadAi => '브레인 AI 다운로드';
-
-  @override
-  String get brainModelDownloadConfirmTitle => 'AI 모델을 다운로드할까요?';
-
-  @override
-  String get brainModelDownloadConfirmBody =>
-      '기기 내 AI 모델은 용량이 큰 파일입니다(약 2.4 GB). Wi-Fi 사용을 권장하며, 모바일 데이터 요금이 발생할 수 있습니다. 다운로드는 선택 사항입니다. 모델 없이도 LifeOS의 다른 모든 기능을 사용할 수 있으며, 데이터는 기기 밖으로 나가지 않습니다.';
-
-  @override
-  String get brainModelDownloadConfirmCta => '다운로드';
 
   @override
   String get brainSettingsCycleSection => '🩸 생리 / 주기 기록';
@@ -1240,7 +1223,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get brainSettingsReportDesc =>
-      '기기 내 AI의 답변이 잘못되었거나 부적절한가요? 표시해 주세요. 신고 내용은 이 기기에만 비공개로 보관됩니다.';
+      'AI의 답변이 잘못되었거나 부적절한가요? 표시해 주세요. 신고 내용은 이 기기에만 비공개로 보관됩니다.';
 
   @override
   String get aiReportTitle => 'AI 응답 신고';
@@ -1300,10 +1283,6 @@ class AppLocalizationsKo extends AppLocalizations {
       '이 기기에서 암호화된 브레인 데이터베이스를 열지 못해 임시 메모리에서 실행 중입니다. 이번 실행 중에 작성한 내용은 저장되지 않으며 앱을 닫으면 사라집니다. 일반적으로 앱을 다시 시작하면 해결됩니다.';
 
   @override
-  String get brainSettingsModelNotDownloaded =>
-      '브레인 AI를 아직 다운로드하지 않았습니다. 다운로드하면 하루를 자동으로 정리하고 브레인에 개인적인 질문을 할 수 있습니다. 그전에는 수동으로 입력한 정보에서만 패턴을 찾습니다.';
-
-  @override
   String get brainSettingsModelLabel => '모델';
 
   @override
@@ -1314,12 +1293,6 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get brainSettingsStatusLoaded => '불러옴';
-
-  @override
-  String get brainSettingsStatusDownloaded => '다운로드됨';
-
-  @override
-  String get brainSettingsStatusNotDownloaded => '다운로드되지 않음';
 
   @override
   String get brainSettingsCapabilitiesLabel => '기능';
@@ -1359,14 +1332,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String brainSettingsCellCount(Object count) {
     return '브레인에 지식 셀이 $count개 있습니다.';
   }
-
-  @override
-  String get brainSettingsDownloadSnack =>
-      'AI 모델을 다운로드하거나 불러오는 중입니다… 첫 모델은 용량이 큽니다(약 2.4GB). Wi-Fi 사용을 권장합니다. 완료되면 상태가 업데이트됩니다.';
-
-  @override
-  String get brainSettingsDownloadSuccess =>
-      '브레인 AI가 준비되었습니다 ✅ 이제 기기 내에서 제안이 생성됩니다.';
 
   @override
   String get brainSettingsDownloadFailed =>
@@ -1512,7 +1477,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get brainZReportPhotosNotAnalyzed =>
-      '사진을 분석하지 못했습니다. 기기 내 AI가 준비되지 않았거나 이 모델이 이미지를 읽을 수 없습니다. 오늘 보고서에 추가되지 않았습니다.';
+      '사진을 분석하지 않았습니다. 지금은 사진 분석을 사용할 수 없습니다. 오늘 보고서에 추가되지 않았습니다.';
 
   @override
   String get brainZReportAbsentValue => '없었음';
@@ -1560,8 +1525,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get brainZReportEmptyNote => '처리하려면 먼저 몇 문장으로 하루를 설명하거나 음식 사진을 추가하세요.';
 
   @override
-  String get brainZReportNoMetrics =>
-      '이 보고서에서 아직 측정 가능한 항목을 추출하지 못했습니다. 브레인 AI를 다운로드하면 하루를 자동으로 정리합니다.';
+  String get brainZReportNoMetrics => '이 보고서에서 아직 측정 가능한 항목을 추출하지 못했습니다.';
 
   @override
   String brainZReportResultProcessed(Object count) {
@@ -5835,7 +5799,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get settingsRowBrainSettingsTitle => '브레인 설정';
 
   @override
-  String get settingsRowBrainSettingsSub => '모델 상태 + 다운로드 + 개인정보 + 브레인 초기화';
+  String get settingsRowBrainSettingsSub => '개인정보 + 브레인 초기화';
 
   @override
   String get settingsRowProgramsTitle => '프로그램';
@@ -6168,12 +6132,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get settingsMemoryDeleteUnconfirmed => '삭제를 확인하지 못했습니다.';
 
   @override
-  String get settingsMemoryAddPreviewAi =>
-      '이 기기에서 분류한 뒤, 해당 신뢰도 점수와 함께 메모를 저장합니다.';
-
-  @override
-  String get settingsMemoryAddPreviewNoAi =>
-      '기기 내 AI가 준비되지 않았습니다. 분류 없이 작성한 그대로 저장합니다.';
+  String get settingsMemoryAddPreviewNoAi => '분류 없이 작성한 그대로 저장합니다.';
 
   @override
   String settingsMemoryFilterAll(Object count) {
@@ -9372,10 +9331,6 @@ class AppLocalizationsKo extends AppLocalizations {
   @override
   String get healthConnectPreferManualDescription =>
       '둘 다 있는 경우 수동 입력을 자동 데이터보다 우선합니다.';
-
-  @override
-  String get healthConnectPrivacyNote =>
-      '건강 데이터는 기기에 저장되며 클라우드 동기화 전에 암호화됩니다. 건강 데이터를 제3자와 공유하지 않습니다. 유일한 예외는 온라인 AI를 사용하기로 선택한 경우로, 요청마다 승인한 텍스트만 AI 제공업체에 전송됩니다.';
 
   @override
   String get healthConnectMetricSteps => '걸음 수';
@@ -14769,7 +14724,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String chatLabRow(String marker, String value, String unit, String unitNote) {
-    return '검사 수치: $marker = $value $unit$unitNote · 날짜: 오늘';
+    return '검사 수치: $marker = $value $unit$unitNote';
   }
 
   @override
@@ -14849,7 +14804,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String chatHabitDoneRow(String name) {
-    return '습관 완료: $name · 날짜: 오늘';
+    return '습관 완료: $name';
   }
 
   @override
@@ -15139,6 +15094,17 @@ class AppLocalizationsKo extends AppLocalizations {
   @override
   String get chatEditBlocked =>
       '아무것도 삭제하지 않았습니다. 같은 기록에 직접 쓴 메모나 요인이 있습니다. 해당 화면에서 삭제하세요.';
+
+  @override
+  String get chatEraseUnfinished =>
+      '삭제를 시작했지만 끝나지 않았습니다. 나머지는 다음에 앱을 열 때 이어서 진행됩니다.';
+
+  @override
+  String get chatEraseNotStarted =>
+      '삭제를 시작하지 못해 아무것도 삭제되지 않았습니다. 다시 시도할 수 있습니다.';
+
+  @override
+  String get chatEraseGone => '이 기록은 더 이상 없거나 이후에 변경되었습니다.';
 
   @override
   String chatFixRow(String item, String to) {

@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:lifeos/app/di/repository_providers.dart';
+import 'package:lifeos/application/providers/clock_provider.dart';
 import 'package:lifeos/core/database/database_provider.dart';
 import 'package:lifeos/core/services/account_switch_barrier.dart';
 import 'package:lifeos/core/services/app_health_logger.dart';
@@ -297,6 +298,10 @@ final captureCommitProvider = Provider<CaptureCommitService>(
   (ref) => CaptureCommitService(
     store: ref.watch(captureCandidateStoreProvider),
     legacy: ref.watch(quickCaptureApplyProvider),
+    pastMood: (day) async =>
+        day.isBefore(captureDaysBefore(ref.read(clockProvider).now(), 0))
+        ? await ref.read(moodBrainControllerProvider).moodOn(day)
+        : null,
   ),
 );
 
